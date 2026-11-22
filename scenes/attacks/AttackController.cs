@@ -8,6 +8,10 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class AttackController : Node, IParryInterruptible
 {
+	/// <summary>One accepted wind-up and one committed release, independent of visual feedback.</summary>
+	[Signal] public delegate void AttackStartedEventHandler(AttackDefinition definition, SoundCueProfile voiceCue);
+	[Signal] public delegate void AttackReleasedEventHandler(AttackDefinition definition);
+
 	/// <summary>Scratch list the target searches reuse, so aiming allocates nothing per call.</summary>
 	private readonly List<Node3D> _hostileBuffer = [];
 
@@ -288,6 +292,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (attack.Playback != null) AnimationComponent.Begin(attack.Playback);
 		UpdateIndicator(AttackIndicatorStage.Aiming);
 		SetPhysicsProcess(true);
+		EmitSignalAttackStarted(def, attack.VoiceCue);
 		return true;
 	}
 
@@ -412,7 +417,7 @@ public partial class AttackController : Node, IParryInterruptible
 			{
 				_releaseStarted = true;
 				var execution = _preparedAttack;
-				ReleaseSpell(execution.Spell);
+				if (ReleaseSpell(execution.Spell)) EmitSignalAttackReleased(execution.Definition);
 				if (!ReferenceEquals(execution, _preparedAttack)) return;
 				// The shot replaces its aim lane immediately. Area outlines blend into the burst.
 				if (_warning.Shape == AttackWarningShape.Aimed) Indicator?.Clear();
@@ -452,6 +457,11 @@ public partial class AttackController : Node, IParryInterruptible
 			var profile = _currentAttack.MeleeContact;
 			var frame = new Transform3D(_contactBasis, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight);
 			var execution = _preparedAttack;
+			if (!_contactEvaluated)
+			{
+				EmitSignalAttackReleased(execution.Definition);
+				if (!ReferenceEquals(execution, _preparedAttack)) return;
+			}
 			if (!_contactEvaluated && CombatTrace.Enabled && _actor is Player) TraceCrowd(profile.Reach);
 			Node3D touched = null;
 			foreach (var target in MeleeDetector.Sample(frame).OrderBy(node =>
@@ -902,7 +912,7 @@ public partial class AttackController : Node, IParryInterruptible
 	/// Casts the attack's spell once at its contact time; a spell freed with its focus no longer casts. Like a projectile,
 	/// the cast rolls from its own seeded stream, so its lingering contacts never shift this controller's later draws.
 	/// </summary>
-	private void ReleaseSpell(SpellRelease release)
+	private bool ReleaseSpell(SpellRelease release)
 	{
 		ScenePool.SpawnAt<Node3D>(_currentAttack.CastEffectScene, _actor, _actor.GlobalPosition, GetActorForward());
 		var random = new RandomNumberGenerator { Seed = _random.Randi() };
@@ -913,9 +923,10 @@ public partial class AttackController : Node, IParryInterruptible
 			&& release.Revalidate?.Invoke(context) != false
 			&& release.Caster.Release(release, in context, random, EffectsEnabled, flareOrigin);
 		ReportFeedback(cast ? "Cast" : "Fizzled");
-		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.spell_released", ("execution", _executionSequence),
-			("execution_source", GetInstanceId()), ("spell", release.Spell?.DisplayName ?? ""), ("level", release.Context.Power.Level),
+		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.spell_released", ("execution", context.Parent.Sequence),
+			("execution_source", context.Parent.SourceInstanceId), ("spell", release.Spell?.DisplayName ?? ""), ("level", release.Context.Power.Level),
 			("cast", cast));
+		return cast;
 	}
 
 	/// <summary>
@@ -925,11 +936,14 @@ public partial class AttackController : Node, IParryInterruptible
 	private void ReleaseDueProjectiles()
 	{
 		int before = _projectilesReleased;
+		var execution = _preparedAttack;
 		while (_projectilesReleased < _releaseDirections.Count
 			&& _elapsedTime >= _currentAttack.HitWindowStart + _projectilesReleased * _currentAttack.ProjectileStagger)
 		{
 			SpawnProjectile(_projectilesReleased, _releaseDirections[_projectilesReleased]);
 			_projectilesReleased++;
+			if (_projectilesReleased == 1) EmitSignalAttackReleased(execution.Definition);
+			if (!ReferenceEquals(execution, _preparedAttack)) return;
 		}
 		if (_projectilesReleased == before) return;
 		if (_projectilesReleased == _releaseDirections.Count) Indicator?.Clear();

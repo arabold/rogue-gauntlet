@@ -13,6 +13,9 @@ public enum ProjectilePattern
 [GlobalClass]
 public partial class AttackDefinition : Resource
 {
+	[Export] public SoundCueProfile WindUpCue { get; set; }
+	[Export] public SoundCueProfile ReleaseCue { get; set; }
+
 	/// <summary>Poise damage of an attack that does not author its own, matching the property default.</summary>
 	public const float DefaultPoiseDamage = 10f;
 

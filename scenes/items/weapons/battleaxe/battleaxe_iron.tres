@@ -7,9 +7,12 @@
 [ext_resource type="Resource" uid="uid://beifa4gf8pcrl" path="res://scenes/attacks/combos/axe_2h.tres" id="primary_combo"]
 [ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
 [ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
 
 [resource]
 script = ExtResource("2_script")
+PrimaryReleaseCue = ExtResource("audio_attack_release")
+SecondaryReleaseCue = ExtResource("audio_attack_release")
 RequiredStrength = 17
 DamageMin = 15.0
 DamageMax = 59

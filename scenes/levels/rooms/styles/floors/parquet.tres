@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://c81640bow6b1c" path="res://scenes/levels/generators/assembly/surfaces/FloorMaterial.cs" id="2_floormaterial"]
 [ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="3_floormeshlibrary"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/footstep_wood.tres" id="audio_footstep_wood"]
 
 [resource]
 script = ExtResource("2_floormaterial")
+FootstepCue = ExtResource("audio_footstep_wood")
 Id = "parquet"
 Library = ExtResource("3_floormeshlibrary")
 Large = Dictionary[String, float]({

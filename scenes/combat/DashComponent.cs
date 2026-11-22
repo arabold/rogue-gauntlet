@@ -44,6 +44,7 @@ public partial class DashComponent : Node
 	private bool _finishPending;
 
 	public bool IsDashing => _clock.IsRunning;
+	internal DashProfile ActiveProfile => _profile;
 	/// <summary>Identity of the running dash; default when idle.</summary>
 	public AttackIdentity Execution { get; private set; }
 	public bool IsRunning(AttackIdentity execution) => IsDashing && execution != default && execution == Execution;

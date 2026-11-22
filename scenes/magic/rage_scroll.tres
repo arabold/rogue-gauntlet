@@ -4,9 +4,11 @@
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/magic/shared/rage_scroll_effect.tres" id="effect"]
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/spell_support_release.tres" id="audio_spell_support_release"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")
+ReleaseCue = ExtResource("audio_spell_support_release")
 AttackStyle = &"staff.cast"
 HitWindowStart = 0.25
 IsRanged = true

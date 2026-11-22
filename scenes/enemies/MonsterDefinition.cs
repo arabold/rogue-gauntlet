@@ -17,6 +17,9 @@ public partial class MonsterDefinition : Resource
 {
 	[Export] public string Id { get; set; } = "";
 	[Export] public string DisplayName { get; set; } = "";
+	[Export] public SoundCueProfile DeathCue { get; set; }
+	/// <summary>Optional theme for this monster when it seals a gatekeeper room.</summary>
+	[Export] public MusicProfile BossMusic { get; set; }
 	/// <summary>
 	/// The <see cref="Id"/> of the monster this is a summoned variant of. It carries that monster's name, and sighting it
 	/// fills that monster's bestiary page: players meet one kind of creature, however it got there. Empty for a monster

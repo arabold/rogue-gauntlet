@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
 [ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/guard_raise.tres" id="audio_guard_raise"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 1.6
@@ -255,5 +256,9 @@ explosiveness = 0.55
 visibility_aabb = AABB(-9, -5, -9, 18, 18, 18)
 process_material = SubResource("CloudMotion")
 draw_pass_1 = SubResource("ShedPuff")
+
+[node name="ActorAudioComponent" parent="." node_paths=PackedStringArray("Guard")]
+GuardCue = ExtResource("audio_guard_raise")
+Guard = NodePath("../GuardComponent")
 
 [editable path="Pivot/Model"]

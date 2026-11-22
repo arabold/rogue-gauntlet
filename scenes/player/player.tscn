@@ -103,6 +103,12 @@
 [ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_adventurer.tres" id="starting_pack"]
 [ext_resource type="Script" path="res://scenes/components/ActorSurfaceFinish.cs" id="surface_finish"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
+[ext_resource type="Script" path="res://scenes/audio/ActorAudioComponent.cs" id="audio_component_script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/footstep.tres" id="audio_footstep"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="audio_rush"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/attack_release.tres" id="audio_attack_release"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/item_pickup.tres" id="audio_item_pickup"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/item_drop.tres" id="audio_item_drop"]
 
 [sub_resource type="Resource" id="Resource_3j4b4"]
 script = ExtResource("3_uf5tr")
@@ -571,6 +577,8 @@ LevelUpEffect = ExtResource("level_up_effect")
 
 [node name="PlayerInventoryController" type="Node" parent="." unique_id=1371302877 node_paths=PackedStringArray("Player", "ActionManager", "StatsController")]
 script = ExtResource("15_gknh4")
+PickupCue = ExtResource("audio_item_pickup")
+DropCue = ExtResource("audio_item_drop")
 Player = NodePath("..")
 ActionManager = NodePath("../ActionManager")
 StatsController = NodePath("../PlayerStatsController")
@@ -595,6 +603,8 @@ DodgeDirectionMemoryDuration = 0.08
 
 [node name="PlayerAttackController" type="Node" parent="." unique_id=648653454 node_paths=PackedStringArray("AnimationComponent", "ActionGate", "MeleeDetector", "VisualMotion", "Movement")]
 script = ExtResource("17_sh3lf")
+UnarmedPrimaryReleaseCue = ExtResource("audio_attack_release")
+UnarmedSecondaryReleaseCue = ExtResource("audio_attack_release")
 Movement = NodePath("../MovementComponent")
 SpecialMeleeContact = ExtResource("melee_slam")
 AnimationComponent = NodePath("../CombatAnimationComponent")
@@ -786,5 +796,15 @@ HoverOutlineShader = ExtResource("hover_outline_shader")
 BodyShape = NodePath("../CollisionShape3D")
 Health = NodePath("../HealthComponent")
 Invisibility = NodePath("../InvisibilityComponent")
+
+[node name="ActorAudioComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Movement", "ActionGate", "Attack", "Dodge")]
+script = ExtResource("audio_component_script")
+Actor = NodePath("..")
+Movement = NodePath("../MovementComponent")
+ActionGate = NodePath("../ActorActionGateComponent")
+Attack = NodePath("../PlayerAttackController")
+Dodge = NodePath("../DodgeComponent")
+FootstepCue = ExtResource("audio_footstep")
+RushCue = ExtResource("audio_rush")
 
 [editable path="Pivot/Character"]

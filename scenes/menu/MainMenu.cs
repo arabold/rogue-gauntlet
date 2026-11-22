@@ -11,6 +11,9 @@ using System.Linq;
 /// </summary>
 public partial class MainMenu : Control
 {
+	[Export] public Button AudioSettingsButton { get; set; }
+	[Export] public AudioSettingsPanel AudioSettings { get; set; }
+
 	[Export] public MenuStage Stage { get; set; }
 	[Export] public CharacterCatalog Catalog { get; set; }
 
@@ -50,6 +53,7 @@ public partial class MainMenu : Control
 	{
 		ProcessMode = ProcessModeEnum.Always;
 		GetTree().Paused = false;
+		SignalBus.EmitMainMenuEntered();
 		_cards = CardRow.GetChildren().OfType<RunCard>().ToArray();
 
 		ContinueButton.Pressed += () => GameSession.Instance.LoadGame(_latest.SlotId);
@@ -62,6 +66,16 @@ public partial class MainMenu : Control
 			Journal.FocusDefault();
 		};
 		BestiaryScreen.Left += LeaveBestiary;
+		AudioSettingsButton.Pressed += () =>
+		{
+			Show(null);
+			AudioSettings.Open();
+		};
+		AudioSettings.Closed += () =>
+		{
+			Show(TitleScreen);
+			AudioSettingsButton.GrabFocus();
+		};
 		QuitButton.Pressed += () => GetTree().Quit();
 		RunsScreen.Left += LeaveRuns;
 		foreach (RunCard card in _cards)

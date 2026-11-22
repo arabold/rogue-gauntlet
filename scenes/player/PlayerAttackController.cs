@@ -6,6 +6,9 @@ using System.Linq;
 /// </summary>
 public partial class PlayerAttackController : AttackController
 {
+	[Export] public SoundCueProfile UnarmedPrimaryReleaseCue { get; set; }
+	[Export] public SoundCueProfile UnarmedSecondaryReleaseCue { get; set; }
+
 	[Export] public Player Player { get; set; }
 	/// <summary>The bare hands' heavy attack contact (a <see cref="MartialTechniqueAction"/> without a weapon); weapons bring their own.</summary>
 	[Export] public MeleeAttackProfile SpecialMeleeContact { get; set; }
@@ -166,6 +169,10 @@ public partial class PlayerAttackController : AttackController
 		duration *= step?.DurationScale ?? 1;
 		var contact = ResolveMeleeContact(weapon, isSpecial);
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
+		// Freeze the acting hand's cue on the private execution copy.
+		attack.Definition.ReleaseCue ??= weapon == null
+			? isSpecial ? UnarmedSecondaryReleaseCue : UnarmedPrimaryReleaseCue
+			: isSpecial ? weapon.SecondaryReleaseCue : weapon.PrimaryReleaseCue;
 		if (weapon?.HitEffects is { Length: > 0 } weaponEffects)
 		{
 			if (!Effect.AreValid(weaponEffects)) return false;

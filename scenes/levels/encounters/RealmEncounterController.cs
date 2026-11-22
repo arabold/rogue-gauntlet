@@ -15,6 +15,8 @@ public partial class RealmEncounterController : Node
 	public WayOutOpening Opening { get; private set; }
 	private Level _level;
 	private ArenaDoors _doors;
+	private bool _inBattle;
+	private MusicProfile _theme;
 
 	public void Initialize(Level level, EncounterPlan plan)
 	{
@@ -43,7 +45,9 @@ public partial class RealmEncounterController : Node
 	private void OnGatekeeperSpawned(Node3D node)
 	{
 		if (node is not EnemyBase enemy) return;
-		this.SubscribeUntilExit(enemy.HealthComponent, h => h.Died += _doors.Release, h => h.Died -= _doors.Release);
+		_theme = enemy.Definition.BossMusic;
+		_doors.HeroSealedIn += BeginBattle;
+		this.SubscribeUntilExit(enemy.HealthComponent, h => h.Died += OnGatekeeperDied, h => h.Died -= OnGatekeeperDied);
 		Opening = _level.WayOutOpeningScene.Instantiate<WayOutOpening>();
 		AddChild(Opening);
 		Opening.Prepare(_level, _level.Floor.GatekeeperRoom.WayOut);
@@ -58,4 +62,28 @@ public partial class RealmEncounterController : Node
 		}
 		foreach (var member in _level.Floor.GatekeeperCompany) member.Spawn(animate: false);
 	}
+
+	/// <summary>Floor generation places the boss offstage. The door closing commits the fight, even on a skipped entrance.</summary>
+	private void BeginBattle()
+	{
+		if (_inBattle) return;
+		_inBattle = true;
+		SignalBus.EmitBossEncounterChanged(_level, true, _theme);
+	}
+
+	private void OnGatekeeperDied()
+	{
+		_doors.HeroSealedIn -= BeginBattle;
+		_doors.Release();
+		EndBattle();
+	}
+
+	private void EndBattle()
+	{
+		if (!_inBattle) return;
+		_inBattle = false;
+		SignalBus.EmitBossEncounterChanged(_level, false, null);
+	}
+
+	public override void _ExitTree() => EndBattle();
 }

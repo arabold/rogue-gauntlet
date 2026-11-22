@@ -20,12 +20,16 @@ config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 run/max_fps.mobile=60
 
+[audio]
+
+default_bus_layout="res://default_bus_layout.tres"
+
 [autoload]
 
 UiScale="*res://scenes/ui/UiScale.cs"
 MouseCursor="*res://scenes/ui/MouseCursor.cs"
 SignalBus="*res://scripts/SignalBus.cs"
-GameSession="*res://scripts/GameSession.cs"
+GameSession="*res://scenes/session/game_session.tscn"
 ScenePool="*res://scripts/ScenePool.cs"
 LoadingScreen="*res://scenes/ui/loading/loading_screen.tscn"
 SceneDebugBootstrap="*res://scripts/SceneDebugBootstrap.cs"

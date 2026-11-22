@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="shortcut"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_tab.tscn" id="book"]
+[ext_resource type="Script" path="res://scenes/audio/UiAudioComponent.cs" id="ui_audio"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/ui_click.tres" id="ui_click"]
 
 [node name="RunMenu" type="Control" node_paths=PackedStringArray("InventoryTab", "NotesTab", "BestiaryTab", "SystemTab", "CloseButton", "BuyTab", "SellTab", "TabStrip", "GoldLabel", "Banner", "PreviousKey", "NextKey", "ActionMenu")]
 process_mode = 3
@@ -220,3 +222,8 @@ theme_type_variation = &"AccentLabel"
 horizontal_alignment = 1
 
 [node name="ActionMenu" type="PopupMenu" parent="."]
+
+[node name="UiAudioComponent" type="Node" parent="." node_paths=PackedStringArray("ButtonRoot")]
+script = ExtResource("ui_audio")
+ButtonRoot = NodePath("..")
+PressedCue = ExtResource("ui_click")

@@ -11,6 +11,9 @@ using Godot;
 [Tool]
 public partial class Room : Node3D
 {
+	/// <summary>Floor surfaces used by this room before merging its grids.</summary>
+	internal HashSet<FloorMaterial> FootstepMaterials { get; } = [];
+
 	/// <summary>Floor, pit (chasm) and doorway (connector) tiles in room-local tile coordinates.</summary>
 	public MapData Map { get; private set; }
 

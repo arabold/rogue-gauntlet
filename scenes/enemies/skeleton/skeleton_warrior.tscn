@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_guard.tres" id="shield_guard_def"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/guard_raise.tres" id="audio_guard_raise"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5rbcv"]
 radius = 0.75
@@ -184,5 +185,9 @@ ActionGate = NodePath("../ActorActionGateComponent")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+
+[node name="ActorAudioComponent" parent="." node_paths=PackedStringArray("Guard")]
+GuardCue = ExtResource("audio_guard_raise")
+Guard = NodePath("../GuardComponent")
 
 [editable path="Pivot/Model"]

@@ -7,6 +7,7 @@
 [ext_resource type="Resource" uid="uid://b1v7mv6pls722" path="res://scenes/items/loot/drops/chest_common.tres" id="5_loot_table"]
 [ext_resource type="Shader" uid="uid://bwdt8pn3armed" path="res://scenes/props/door_xray.gdshader" id="door_xray_shader"]
 [ext_resource type="Script" uid="uid://c2wpig74i81r4" path="res://scenes/components/OcclusionXrayComponent.cs" id="xray_script"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/door_open.tres" id="audio_door_open"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hy3g6"]
 resource_name = "texture"
@@ -90,6 +91,7 @@ shader_parameter/occlusion_bias = 0.0005
 
 [node name="Chest" type="Node3D" node_paths=PackedStringArray("Interactive", "LootTable", "Lid", "Xray") groups=["loot", "prop"]]
 script = ExtResource("1_3h5at")
+OpenCue = ExtResource("audio_door_open")
 Interactive = NodePath("InteractiveComponent")
 LootTable = NodePath("LootTableComponent")
 Lid = NodePath("chest/chest_lid")

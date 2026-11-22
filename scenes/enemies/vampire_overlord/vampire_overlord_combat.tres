@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://dq5esuyjrico2" path="res://scenes/enemies/actions/MonsterPursuitAction.cs" id="pursuit_action"]
 [ext_resource type="Script" uid="uid://cg6m3maih3xdj" path="res://scenes/enemies/strategies/MaintainDistanceStrategy.cs" id="keep_distance"]
 [ext_resource type="PackedScene" path="res://scenes/effects/combat/bite_snap.tscn" id="bite_snap"]
+[ext_resource type="Resource" path="res://scenes/audio/sound_cue_profiles/rush.tres" id="audio_rush"]
 
 [sub_resource type="Resource" id="drain_50"]
 script = ExtResource("health_effect")
@@ -81,6 +82,7 @@ WallImpactStagger = 0.45
 
 [sub_resource type="Resource" id="wing_backstep"]
 script = ExtResource("dash")
+TravelCue = ExtResource("audio_rush")
 Style = &"vampire.retreat"
 WindUpDuration = 0.0
 Distance = 4.3

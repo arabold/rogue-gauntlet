@@ -65,6 +65,8 @@ public abstract partial class FloorStyle : Resource
 			quads[x, z] = patch.Material;
 			splits[x, z] = default;
 		}
+		foreach (var material in quads)
+			if (material?.FootstepCue != null) room.Room.FootstepMaterials.Add(material);
 		var covered = new bool[quads.GetLength(0), quads.GetLength(1)];
 		PlaceChannels(room, covered, rng);
 		foreach (var inlay in Inlays) PlaceInlay(room, inlay, quads, splits, covered, rng);

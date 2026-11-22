@@ -93,6 +93,12 @@ Gaps found while balancing combat, kept here until each gets a decision or an is
 - **Ground warnings on plain swings (2026-12-12):** every monster attack used to paint its hit area on the floor, which read as excessive with many monsters about; most action games warn on the ground only where the body cannot show the reach. Plain swings (guardable melee that neither travels nor strikes all around — plus `SuppressWarning` fast beast lunges) now warn through their wind-up alone (`AttackController.WarnsPlainSwings`, off); heavy, unblockable, all-around, charging/pouncing and aimed attacks and spells still warn, and Combat's **Plain swing warnings** turns the old look back on. A 2026-12-12 playtest found it looks and feels better. Still open: the model's `REACTION` assumes every tell is seen, so plain swings may land more often than it counts; measure it in a recorded arena session before re-deriving monsters.
 - **Special bolts' effects:** the fire bolt's burn and the frost bolt's chill are not in the bolts' price (`model.bolt_hits` counts hits), and the simulator plays the chill but not the burn.
 
+## Audio
+
+The [audio system](audio-system.md) provides pooled positional cues, separate music/effects/UI mixing, saved volume/mono settings, looping exploration music and boss crossfades. It follows the shared combat executor, multi-action monster profiles, paired melee and either-hand spell casting; the production camera rig supplies the listener in gameplay and the arena. Footsteps follow authored floor materials, defense contacts use distinct impacts, and deaths/doors/chests/item pickup/drop have committed cues.
+
+The [combat listening pass](specs/audio-combat-integration-plan.md) remains outstanding, including new spell/volley/support/Tremor defaults, Warden overhead weight, stereo and crowd clarity. [Remaining content](specs/audio-system-plan.md) covers material/element impacts, more spell/item signatures, ambience and realm music. Automated event/resource checks do not establish the final mix.
+
 ## Later delivery
 
 - **Architecture cleanup** ([#39](https://github.com/arabold/rogue-gauntlet/issues/39)): item use through one context (consumable and scroll-effect signatures, `ActionManager` slot creation), and a scene autoload for the session-flow scene paths shared with `SceneDebugBootstrap`.
@@ -100,7 +106,6 @@ Gaps found while balancing combat, kept here until each gets a decision or an is
 - **Shops** ([#165](https://github.com/arabold/rogue-gauntlet/issues/165)): equipment stock beyond tier 1 (deeper shelves sell supplies only), playtesting gold and purchase choices after the Warden, then the [shop ward and realm merchants](specs/shop-design.md).
 - **Complete run** ([#40](https://github.com/arabold/rogue-gauntlet/issues/40)): the Depth 25 World-Anchor climax, opening and closing cutscenes, and `RunOutcome.Won` victory record are implemented ([cutscenes](cutscenes.md), [run lifecycle](run-lifecycle.md#victory)); a full end-to-end balance playthrough and restarting a fallen/won run from depth 1 with its seed remain. Permanent progression remains undecided.
 - **UI** ([#163](https://github.com/arabold/rogue-gauntlet/issues/163)): gamepad glyphs, readable item lines, settings and credits, later the touch HUD ([UI plan](specs/ui-system-plan.md)).
-- **Audio:** the game has no sound yet; a gameplay [audio system](https://github.com/arabold/rogue-gauntlet/pull/96) is an open pull request.
 - **Scale** ([#45](https://github.com/arabold/rogue-gauntlet/issues/45)): [attack slots](combat-system.md#attack-slots) bound simultaneous attackers; establish a readable crowd size and a measured performance budget before increasing density or adding coordinated AI.
 
 Further merchants, group shelter, crafting, hunger and permanent progression are not prerequisites for the current slice. Promote them when a playtested need supports the design pillars. Mark work complete only when its player-facing acceptance is met; keep implementation and test history in code and delivery reports.

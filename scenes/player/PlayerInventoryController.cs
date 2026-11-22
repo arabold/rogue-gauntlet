@@ -8,6 +8,9 @@ using System.Linq;
 /// </summary>
 public partial class PlayerInventoryController : Node
 {
+	[Export] public SoundCueProfile PickupCue { get; set; }
+	[Export] public SoundCueProfile DropCue { get; set; }
+
 	[Signal] public delegate void CursedItemEquippedEventHandler(EquipableItem item);
 
 	[Export] public Player Player { get; set; }
@@ -204,9 +207,16 @@ public partial class PlayerInventoryController : Node
 			item.OnPickup(Player, quantity);
 			Player?.QuickItemController?.OnItemAcquired(item, quantity);
 			SignalBus.EmitItemPickedUp(Player, item, quantity);
+			if (onCommit == null) PlayItemCue(PickupCue);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }
+	}
+
+	private void PlayItemCue(SoundCueProfile cue)
+	{
+		if (cue != null && IsInstanceValid(Player) && Player.IsInsideTree())
+			SignalBus.EmitWorldSoundEmitted(cue, Player, Player.GlobalPosition);
 	}
 
 	public readonly record struct CleanseConsent(Item Target, string Warning);
@@ -380,6 +390,7 @@ public partial class PlayerInventoryController : Node
 			item.OnDropped(Player, quantity);
 			Inventory.NotifyDropped(item, quantity);
 			SignalBus.EmitItemDropped(Player, item, quantity);
+			PlayItemCue(DropCue);
 			return Report(ItemFailure.None);
 		}
 		finally { IsCommittingItemOperation = false; }

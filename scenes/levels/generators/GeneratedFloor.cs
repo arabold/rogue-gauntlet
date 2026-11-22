@@ -21,7 +21,9 @@ public sealed class GeneratedFloor
 	private const uint SpawnObstructionMask = WorldSight.Blockers;
 
 	private readonly Node3D _world;
+	internal GridMap FloorGrid { get; init; }
 	private readonly GridMap _decoration;
+	private readonly Dictionary<int, SoundCueProfile> _footstepCuesByFloorItem = [];
 	private readonly List<RoomRegion> _rooms = new();
 	// Interior floor tile -> room id, for "which room is this in" queries.
 	private readonly Dictionary<Vector2I, int> _tileToRoom = new();
@@ -54,6 +56,47 @@ public sealed class GeneratedFloor
 	}
 
 	public MapData Map { get; }
+	/// <summary>Registers corridor floor pieces using their material's shared whole-tile library.</summary>
+	internal void RegisterFootstepMaterial(FloorMaterial material)
+	{
+		if (material?.FootstepCue == null || FloorGrid?.MeshLibrary == null) return;
+		RequireLive();
+		foreach (string item in material.Large.Keys.Concat(material.Small.Keys).Concat(material.Wear.Keys))
+		{
+			int itemId = FloorGrid.MeshLibrary.FindItemByName(item);
+			RegisterFootstepCue(itemId, material.FootstepCue);
+		}
+	}
+
+	/// <summary>Finds the closest authored floor piece under this point, or null for the generic actor cue.</summary>
+	public SoundCueProfile FootstepCueAt(Vector3 worldPosition)
+	{
+		if (_footstepCuesByFloorItem.Count == 0 || !GodotObject.IsInstanceValid(FloorGrid)) return null;
+		Vector3I center = FloorGrid.LocalToMap(FloorGrid.ToLocal(worldPosition));
+		center = new Vector3I(center.X, 0, center.Z);
+		SoundCueProfile nearestCue = null;
+		float nearestDistance = float.PositiveInfinity;
+		int extent = Room.TileSize / 2;
+		for (int dx = -extent; dx <= extent; dx++)
+		for (int dz = -extent; dz <= extent; dz++)
+		{
+			var cell = center + new Vector3I(dx, 0, dz);
+			int itemId = FloorGrid.GetCellItem(cell);
+			if (!_footstepCuesByFloorItem.TryGetValue(itemId, out var cue)) continue;
+			Vector3 cellPosition = FloorGrid.ToGlobal(FloorGrid.MapToLocal(cell));
+			float distance = new Vector2(cellPosition.X - worldPosition.X, cellPosition.Z - worldPosition.Z).LengthSquared();
+			if (distance >= nearestDistance) continue;
+			nearestDistance = distance;
+			nearestCue = cue;
+		}
+		return nearestCue;
+	}
+
+	private void RegisterFootstepCue(int itemId, SoundCueProfile cue)
+	{
+		if (itemId >= 0 && cue != null) _footstepCuesByFloorItem.TryAdd(itemId, cue);
+	}
+
 	/// <summary>Full floor regions, including connector thresholds, indexed by room id.</summary>
 	public IReadOnlyList<RoomRegion> Rooms => _rooms;
 	/// <summary>Exterior doors paired with the connector they guard; interior gates are not listed.</summary>

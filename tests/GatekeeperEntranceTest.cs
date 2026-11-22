@@ -67,6 +67,28 @@ public class GatekeeperEntranceTest
 		AssertLandmarkIsSpent(stage);
 	}
 
+	/// <summary>Spawning a hidden boss is silent. The battle lasts from the sealing door through the entrance until death.</summary>
+	[TestCase]
+	public async Task BattleMusicFollowsTheSealedRoomAndEndsOnDeath()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var scope = runner;
+		var (boss, hero, tree) = Stage(level, TestFactories.GarrisonGatekeeperDepth);
+		var music = GameSession.Instance.GetNode<MusicController>("AudioController/MusicController");
+		AssertString(music.CurrentContext).IsEqual("Exploration");
+
+		WalkIn(level, hero);
+		await TestFactories.AwaitPhysicsUntil(runner, () => tree.Paused, 2);
+		AssertString(music.CurrentContext).IsEqual("Boss");
+		await TestFactories.AwaitPhysicsUntil(runner, () => !tree.Paused, 12);
+		AssertString(music.CurrentContext).IsEqual("Boss");
+
+		boss.HealthComponent.TakeDamage(boss.HealthComponent.MaxHealth);
+		AssertString(music.CurrentContext).IsEqual("Exploration");
+		level.Generate();
+		AssertString(music.CurrentContext).IsEqual("Exploration");
+	}
+
 	/// <summary>A button held since before the cutscene, or merely tapped, changes nothing; a hold skips to the end, company included.</summary>
 	[TestCase(10u)]
 	[TestCase(20u)]
