@@ -276,12 +276,21 @@ def _scene_resources() -> dict:
     index = defaultdict(list)
     for scene in sorted(R.ROOT.glob("scenes/enemies/*/*.tscn")):
         found = None if "templates" in scene.parts else _definition_of(scene)
-        if found is None:
-            continue
-        for section in R.load(scene).sections:
-            if section.kind == "ext_resource" and section.attrs.get("path", "").endswith(".tres"):
-                index[found[0].path].append(R.load(section.attrs["path"]))
+        if found is not None:
+            index[found[0].path].extend(_resources(scene))
     return index
+
+
+def _resources(scene) -> list:
+    """The resource files a monster scene references, with those of the monster scene it inherits from: the giant
+    spider and the sewer rat keep their base's animation and combat resources."""
+    f = R.load(scene)
+    found = [R.load(s.attrs["path"]) for s in f.sections
+             if s.kind == "ext_resource" and s.attrs.get("path", "").endswith(".tres")]
+    base = re.search(r'ExtResource\("([^"]+)"\)', f.root.attrs.get("instance", ""))
+    if base and (path := f.ext_path(base.group(1))).endswith(".tscn") and _definition_of(path) is not None:
+        found += _resources(path)
+    return found
 
 
 def _poise(g: Group, definition: R.TextResource, name: str, archetype: str):
@@ -344,8 +353,11 @@ def _window(pack: dict, first: int, last: int) -> tuple[int, int]:
 def encounters(match=None) -> Group:
     """
     Each realm's packs against the model's (`params.PACKS`, which floor costs and the XP ladder come from). An entry
-    matches the model pack with the same archetypes and takes its weight and its depth window, clamped to the realm's
-    floors. Its monsters must be authored for the realm's middle floor, and its gatekeeper for its last.
+    matches the model pack with the same archetypes and takes its weight and its depth window, starting no earlier than
+    the realm's first floor and ending where the model's pack ends (open by default): a pack stays available after its
+    realm and returns on later realms' floors (`RealmEncounterFactory.ReturningWeight`). A realm may introduce a pack
+    later than the model does (the spider on the Garrison's third floor), so only an entry starting too early is off.
+    Its monsters must be authored for the realm's middle floor, and its gatekeeper for its last.
     """
     g = Group("Encounters", headers=["realm", "pack", "members", "weight", "derived", "depths", "derived"])
     model = {}
@@ -384,10 +396,11 @@ def encounters(match=None) -> Group:
                        f"{pack['first']}-{pack['last'] or ''}, outside the realm's {first}-{last}")
                 continue
             label = f"{realm}: {pack['name']}"
-            for key, target in (("Weight", pack["weight"]), ("MinimumDepth", lo), ("MaximumDepth", hi)):
+            lo = max(lo, int(ef.get(entry, "MinimumDepth", 1)))
+            for key, target in (("Weight", pack["weight"]), ("MinimumDepth", lo), ("MaximumDepth", pack["last"])):
                 g.add(label, ef, entry, key, target, exact=True)
             g.rows.append([realm, pack["name"], shown, ef.get(entry, "Weight"), pack["weight"],
-                           f"{ef.get(entry, 'MinimumDepth')}-{ef.get(entry, 'MaximumDepth') or ''}", f"{lo}-{hi}"])
+                           f"{ef.get(entry, 'MinimumDepth')}-{ef.get(entry, 'MaximumDepth') or ''}", f"{lo}-{pack['last'] or ''}"])
         for p in P.PACKS:
             lo, hi = _window(p, first, last)
             if lo <= hi and not matched[p["name"]]:

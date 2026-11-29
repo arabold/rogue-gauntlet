@@ -16,41 +16,53 @@ public class RealmEncounterTest
 	{
 		var factory = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
 		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
-		// Every realm down the fallback chain spends its floors' budgets the same way.
+		// Every floor down the chain spends its budget the same way, on its realm's packs and those returning to it.
 		bool limitReached = false;
 		var definitions = new Dictionary<string, MonsterDefinition>();
 		for (var realm = factory; realm != null; realm = realm.Fallback as RealmEncounterFactory)
 			for (uint depth = realm.FirstDepth; realm.ContainsDepth(depth); depth++)
-				limitReached |= AssertBudgetSpent(realm, depth, threat, definitions);
+				limitReached |= AssertBudgetSpent(factory, realm, depth, threat, definitions);
 		// Some limited monster spawns on a floor, up to its limit: limits thin a monster out without removing it.
 		AssertBool(limitReached).IsTrue();
-		using var fallbackA = GenerationRandom.Create(42, GenerationRandom.Monsters);
-		using var fallbackB = GenerationRandom.Create(42, GenerationRandom.Monsters);
-		AssertString(Fingerprint(Members(factory.CreatePacks(TestFactories.GarrisonGatekeeperDepth + 1, threat, fallbackA))))
-			.IsEqual(Fingerprint(Members(factory.Fallback.CreatePacks(TestFactories.GarrisonGatekeeperDepth + 1, threat, fallbackB))));
 		AssertBool(factory.ContainsDepth(0)).IsFalse();
 		AssertBool(factory.ContainsDepth(TestFactories.GarrisonGatekeeperDepth)).IsTrue();
 		AssertBool(factory.ContainsDepth(TestFactories.GarrisonGatekeeperDepth + 1)).IsFalse();
 	}
 
 	/// <summary>
-	/// Checks eight seeded floors at <paramref name="depth"/>: each spends its budget on whole packs and never fields more
-	/// of a monster than its <see cref="MonsterDefinition.MaximumPerFloor"/>. Returns whether a limited monster spawned.
-	/// <paramref name="definitions"/> caches each member scene's definition across depths, so each scene loads once.
+	/// The packs a floor at <paramref name="depth"/> of <paramref name="realm"/> draws when the chain starts at
+	/// <paramref name="head"/>: the realm's own and those of every earlier realm whose window still reaches the depth.
 	/// </summary>
-	private static bool AssertBudgetSpent(RealmEncounterFactory factory, uint depth, ThreatProfile threat,
+	private static MobSpawnEntry[] PoolAt(RealmEncounterFactory head, RealmEncounterFactory realm, uint depth)
+	{
+		var pool = new List<MobSpawnEntry>();
+		for (var link = head; link != null; link = link == realm ? null : link.Fallback as RealmEncounterFactory)
+			pool.AddRange(link.Entries.Where(entry => entry.EligibleAt(depth)));
+		return pool.ToArray();
+	}
+
+	/// <summary>
+	/// Checks eight seeded floors at <paramref name="depth"/>, drawn through <paramref name="head"/>: each spends its budget
+	/// on whole packs and never fields more of a monster than its <see cref="MonsterDefinition.MaximumPerFloor"/>. Returns
+	/// whether a limited monster spawned. <paramref name="definitions"/> caches each member scene's definition across
+	/// depths, so each scene loads once.
+	/// </summary>
+	private static bool AssertBudgetSpent(RealmEncounterFactory head, RealmEncounterFactory realm, uint depth, ThreatProfile threat,
 		Dictionary<string, MonsterDefinition> definitions)
 	{
-		var costs = factory.Entries.Where(e => e.EligibleAt(depth)).ToDictionary(e => e, e => RealmEncounterFactory.Cost(e, depth, threat));
-		foreach (string path in costs.Keys.SelectMany(e => e.Members).Distinct().Where(path => !definitions.ContainsKey(path)))
+		var pool = PoolAt(head, realm, depth);
+		foreach (string path in pool.SelectMany(e => e.Members).Distinct().Where(path => !definitions.ContainsKey(path)))
 			definitions[path] = RealmEncounterFactory.DefinitionOf(TestFactories.Load<PackedScene>(path));
+		// Without pools to lurk in, the floor draws no water packs.
+		var costs = pool.Where(e => !RealmEncounterFactory.LivesInWater(e.Members.Select(path => definitions[path])))
+			.ToDictionary(e => e, e => RealmEncounterFactory.Cost(e, depth, threat));
 		bool limited = false;
 		for (ulong seed = 1; seed <= 8; seed++)
 		{
 			using var a = GenerationRandom.Create(seed, GenerationRandom.Monsters);
 			using var b = GenerationRandom.Create(seed, GenerationRandom.Monsters);
-			var first = Members(factory.CreatePacks(depth, threat, a));
-			var second = Members(factory.CreatePacks(depth, threat, b));
+			var first = Members(head.CreatePacks(depth, threat, a));
+			var second = Members(head.CreatePacks(depth, threat, b));
 			AssertString(Fingerprint(first)).IsEqual(Fingerprint(second));
 			var spawned = first.SelectMany(pack => pack).GroupBy(path => definitions[path]).ToDictionary(kind => kind.Key, kind => kind.Count());
 			foreach (var (definition, count) in spawned.Where(pair => pair.Key.MaximumPerFloor > 0))
@@ -60,21 +72,64 @@ public class RealmEncounterTest
 				limited = true;
 			}
 			// The floor spends its budget on whole packs until no eligible pack still fits within the monsters' limits.
-			float spent = first.Sum(pack => costs[costs.Keys.Single(e => e.Members.SequenceEqual(pack))]);
+			float spent = first.Sum(pack => costs.First(pair => pair.Key.Members.SequenceEqual(pack)).Value);
 			var byId = spawned.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
 			float cheapest = costs.Where(pair => RealmEncounterFactory.WithinLimits(pair.Key.Members.Select(path => definitions[path]), byId))
 				.Select(pair => pair.Value).DefaultIfEmpty(float.PositiveInfinity).Min();
-			AssertBool(first.Length > 0 && spent <= factory.FloorBudget(depth, threat) + 1e-4f).IsTrue();
+			AssertBool(first.Length > 0 && spent <= realm.FloorBudget(depth, threat) + 1e-4f).IsTrue();
 			AssertBool(first.Sum(pack => pack.Length) >= RealmEncounterFactory.MaximumMonsters
-				|| factory.FloorBudget(depth, threat) - spent < cheapest).IsTrue();
+				|| realm.FloorBudget(depth, threat) - spent < cheapest).IsTrue();
 		}
 		return limited;
+	}
+
+	/// <summary>
+	/// A pack stays available after the realm that introduces it: drawn through the chain, later realms field earlier
+	/// realms' monsters, less often than their own, while a realm asked directly (or one with no returning weight) fields
+	/// only its own.
+	/// </summary>
+	[TestCase]
+	public void PacksReturnOnLaterRealmsLessOftenThanTheRealmsOwn()
+	{
+		var head = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
+		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
+		var sewer = (RealmEncounterFactory)((RealmEncounterFactory)head.Fallback).Fallback;
+		var earlier = head.Entries.Concat(((RealmEncounterFactory)head.Fallback).Entries).SelectMany(entry => entry.Members).ToHashSet();
+		var own = sewer.Entries.SelectMany(entry => entry.Members).ToHashSet();
+		int returning = 0, native = 0;
+		for (ulong seed = 1; seed <= 6; seed++)
+		{
+			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+			var packs = Members(head.CreatePacks(13, threat, rng));
+			returning += packs.Count(pack => pack.All(earlier.Contains) && !pack.All(own.Contains));
+			native += packs.Count(pack => pack.All(own.Contains));
+			using var direct = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+			AssertBool(Members(sewer.CreatePacks(13, threat, direct)).SelectMany(pack => pack).All(own.Contains)).IsTrue();
+		}
+		AssertInt(returning).IsGreater(0);
+		AssertInt(native).IsGreater(returning);
+		var closed = (RealmEncounterFactory)head.Duplicate();
+		var prison = (RealmEncounterFactory)head.Fallback.Duplicate();
+		var closedSewer = (RealmEncounterFactory)sewer.Duplicate();
+		closed.Fallback = prison;
+		prison.Fallback = closedSewer;
+		closedSewer.ReturningWeight = 0;
+		using var none = GenerationRandom.Create(1, GenerationRandom.Monsters);
+		AssertBool(Members(closed.CreatePacks(13, threat, none)).SelectMany(pack => pack).All(own.Contains)).IsTrue();
 	}
 
 	/// <summary>
 	/// The realms after the Garrison, down its fallback chain, with the monsters each fields, its nest and its gatekeeper
 	/// (null while the realm has none yet).
 	/// </summary>
+	private const string Tentacle = "res://scenes/enemies/tentacle/sewer_tentacle.tscn";
+
+	private static readonly string[] GarrisonCast =
+	[
+		"res://scenes/enemies/rat/rat.tscn", "res://scenes/enemies/skeleton/skeleton_minion.tscn", "res://scenes/enemies/skeleton/skeleton_warrior.tscn",
+		"res://scenes/enemies/skeleton/skeleton_crossbow.tscn", "res://scenes/enemies/skeleton/skeleton_mage.tscn", "res://scenes/enemies/spider/giant_spider.tscn", "res://scenes/enemies/spider/spiderling.tscn",
+	];
+
 	private static readonly (string Name, string[] Cast, string Nest, string Gatekeeper)[] LaterRealms =
 	[
 		("The Prison", ["res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_spearman.tscn",
@@ -82,7 +137,7 @@ public class RealmEncounterTest
 			"res://scenes/enemies/nymph/nymph.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/minotaur/minotaur.tscn"),
 		("The Sewer", ["res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/snake/snake.tscn",
-			"res://scenes/enemies/slime/spitting_slime.tscn"],
+			"res://scenes/enemies/slime/spitting_slime.tscn", Tentacle],
 			"res://scenes/levels/encounters/slime_vat.tscn", "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"),
 		("The Mines", ["res://scenes/enemies/golem/stone_golem.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/snake/snake.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", null),
@@ -118,14 +173,17 @@ public class RealmEncounterTest
 	[TestCase]
 	public async Task GeneratedLaterRealmFloorsSpawnTheirCastNestsAndGatekeeper()
 	{
-		// Each realm's nest floor and last floor: their nests release the realm's own monsters, and the last floor seals
-		// its descent behind the realm's gatekeeper, or stays open while the realm has none yet.
+		// Each realm's nest floor and last floor: their monsters are the realm's own or earlier realms' returning ones, their
+		// nests release the realm's own monsters, and the last floor seals its descent behind the realm's gatekeeper, or
+		// stays open while the realm has none yet.
 		(uint Depth, int Realm, int Nests)[] floors = [(7, 0, 2), (10, 0, 0), (12, 1, 2), (15, 1, 0), (17, 2, 2)];
 		var (runner, level) = await TestFactories.GenerateLevel(23, floors[0].Depth);
 		using var cleanup = runner;
 		foreach (var (depth, realm, nests) in floors)
 		{
 			var (_, cast, nest, gatekeeper) = LaterRealms[realm];
+			// Monsters introduced by earlier realms return.
+			var visitors = GarrisonCast.Concat(LaterRealms.Take(realm).SelectMany(earlier => earlier.Cast)).ToHashSet();
 			bool sealedByGatekeeper = gatekeeper != null && depth == floors.Where(f => f.Realm == realm).Max(f => f.Depth);
 			if (depth != floors[0].Depth)
 			{
@@ -135,10 +193,18 @@ public class RealmEncounterTest
 			// From the Prison on, a placed chest may also be a mimic.
 			var spawns = level.MapGenerator.EnemySpawnPoints;
 			AssertBool(spawns.Count > 0 && spawns.Where(spawn => !level.Floor.IsNest(spawn)).All(spawn => spawn.Scenes.All(scene => cast.Contains(scene.ResourcePath)
+				|| visitors.Contains(scene.ResourcePath)
 				|| scene.ResourcePath == "res://scenes/enemies/mimic/chest_mimic.tscn" && spawn.PersistentId.Contains(":chest:")
 				|| sealedByGatekeeper && scene.ResourcePath == gatekeeper && spawn.PersistentId == level.Encounters.GatekeeperId)))
 				.OverrideFailureMessage($"depth={depth}").IsTrue();
 			AssertInt(spawns.Count(spawn => level.Floor.IsNest(spawn) && spawn.Scenes[0].ResourcePath == nest)).OverrideFailureMessage($"depth={depth}").IsEqual(nests);
+			// Water monsters lurk inside a pool, facing a bank the hero reaches.
+			foreach (var lurker in spawns.Where(spawn => spawn.Scenes[0].ResourcePath == Tentacle))
+			{
+				var tile = level.Floor.Map.WorldToTile(lurker.GlobalPosition);
+				AssertBool(level.Floor.Rooms.Any(room => room.WaterTiles.Contains(tile))).OverrideFailureMessage($"depth={depth}: tentacle off the water").IsTrue();
+				AssertBool(level.Floor.IsReachable(lurker.GlobalPosition - lurker.GlobalBasis.Z * 2)).OverrideFailureMessage($"depth={depth}: tentacle faces no bank").IsTrue();
+			}
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 			var placed = level.FindChildren("*", "", true, false).OfType<DestructibleNest>().ToList();
 			AssertBool(placed.Count == nests && placed.All(n => cast.Contains(n.MinionScene.ResourcePath))).OverrideFailureMessage($"depth={depth}").IsTrue();
@@ -149,8 +215,8 @@ public class RealmEncounterTest
 		}
 	}
 
-	private static string[][] Members(System.Collections.Generic.List<PackedScene[]> packs) =>
-		packs.Select(pack => pack.Select(scene => scene.ResourcePath).ToArray()).ToArray();
+	private static string[][] Members(System.Collections.Generic.List<EncounterPack> packs) =>
+		packs.Select(pack => pack.Members.Select(scene => scene.ResourcePath).ToArray()).ToArray();
 
 	private static string Fingerprint(string[][] packs) => string.Join("|", packs.Select(pack => string.Join(",", pack)));
 

@@ -235,6 +235,20 @@ def map_palette(me, cells, labels, mat, smooth_angle):
     me.materials.append(mat)
 
 
+def label(config, procedural, atlas_png, atlas):
+    """Map each procedural `LP_` part into the palette by the slots its faces were built with; returns the face count
+    per part and slot like `paint`."""
+    mat = _material(config, atlas_png)
+    report = {}
+    for part, data in procedural.items():
+        slots = config["slots"][part]
+        labels = np.array([slots.index(s) for s in data["slots"]])
+        report[part] = {slots[i]: int(c) for i, c in enumerate(np.bincount(labels, minlength=len(slots)))}
+        map_palette(bpy.data.objects["LP_" + part].data, [atlas[s] for s in slots], labels, mat,
+                    config.get("smooth_angle", 35))
+    return report
+
+
 def paint(config, views_folder, atlas_png, atlas, colors):
     """Assign palette slots and UVs to every `LP_` part; returns the face count per part and slot. `colors` gives each
     slot's base color, the color the turnaround is matched against; `shades` (value multipliers, default `[1]`) also

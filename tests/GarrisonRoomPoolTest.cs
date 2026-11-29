@@ -57,7 +57,7 @@ public class GarrisonRoomPoolTest
 			var packs = encounters.CreatePacks(depth, level.ThreatProfile, encounterRng);
 			int floor = encounters.FloorIndex(depth);
 			int replaced = floor == encounters.GatekeeperFloorIndex ? 1 : floor == RealmEncounterFactory.NestFloorIndex ? MapGenerator.NestsPerFloor : 0;
-			AssertInt(generator.EnemySpawnPoints.Count).IsEqual(replaced + packs.Skip(replaced).Sum(pack => pack.Length));
+			AssertInt(generator.EnemySpawnPoints.Count).IsEqual(replaced + packs.Skip(replaced).Sum(pack => pack.Members.Length));
 			var ordinary = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:") && !generator.Floor.IsNest(spawn));
 			foreach (var pack in ordinary.GroupBy(spawn => spawn.PersistentId[..spawn.PersistentId.LastIndexOf(':')]))
 			{

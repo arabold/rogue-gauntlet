@@ -13,63 +13,61 @@ script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn")
 Weight = 6
 MinimumDepth = 11
-MaximumDepth = 15
 
 [sub_resource type="Resource" id="rat_horde"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/rat/sewer_rat.tscn")
 Weight = 3
 MinimumDepth = 11
-MaximumDepth = 15
 
 [sub_resource type="Resource" id="lone_blob"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn")
 Weight = 2
 MinimumDepth = 11
-MaximumDepth = 15
 
 [sub_resource type="Resource" id="blob_pair"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/slime/acid_blob.tscn")
 Weight = 2
 MinimumDepth = 11
-MaximumDepth = 15
 
 [sub_resource type="Resource" id="blob_trio"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/slime/acid_blob.tscn")
 Weight = 2
 MinimumDepth = 12
-MaximumDepth = 15
 
 [sub_resource type="Resource" id="lone_snake"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/snake/snake.tscn")
 Weight = 2
 MinimumDepth = 11
-MaximumDepth = 15
 
 [sub_resource type="Resource" id="snake_pair"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/snake/snake.tscn", "res://scenes/enemies/snake/snake.tscn")
 Weight = 2
 MinimumDepth = 12
-MaximumDepth = 15
 
 [sub_resource type="Resource" id="slime_sentry"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/slime/spitting_slime.tscn")
 Weight = 1
 MinimumDepth = 11
-MaximumDepth = 15
+
+[sub_resource type="Resource" id="lurking_tentacle"]
+script = ExtResource("entry")
+Members = PackedStringArray("res://scenes/enemies/tentacle/sewer_tentacle.tscn")
+Weight = 2
+MinimumDepth = 11
 
 [resource]
 script = ExtResource("factory")
 RealmName = "The Sewer"
 FirstDepth = 11
 FloorCount = 5
-Entries = [SubResource("rat_pack"), SubResource("rat_horde"), SubResource("lone_blob"), SubResource("blob_pair"), SubResource("blob_trio"), SubResource("lone_snake"), SubResource("snake_pair"), SubResource("slime_sentry")]
+Entries = [SubResource("rat_pack"), SubResource("rat_horde"), SubResource("lone_blob"), SubResource("blob_pair"), SubResource("blob_trio"), SubResource("lone_snake"), SubResource("snake_pair"), SubResource("slime_sentry"), SubResource("lurking_tentacle")]
 Fallback = ExtResource("fallback")
 NestScene = ExtResource("nest")
 GatekeeperScene = ExtResource("boss")

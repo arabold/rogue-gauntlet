@@ -1,6 +1,6 @@
 # Realm monster roster
 
-Status: partly implemented. The Prison's cast (the orc warrior, spearman, shaman and captain, the giant bat and its roost, the nymph and the Minotaur), the Sewer's sewer rat, acid blob, spitting slime, snake, slime vat and Gelatinous Cube, the Mines' stone golem and the chest mimic have landed, with the capabilities they needed: flight, lobs and ground patches, goo bind, contact corrosion, theft and escape with blinks, ambush, charge and revive. The [monster catalog](../monster-catalog/README.md) lists them, [monster design and authoring](../monster-authoring-design.md) describes their capabilities, [level design](../level-design.md#encounters) their encounters, and the [balance model](../balance-model.md) their stats and threat. This plan keeps the remaining casts, capabilities and decisions. It authorizes design, not implementation.
+Status: partly implemented. The Prison's cast (the orc warrior, spearman, shaman and captain, the giant bat and its roost, the nymph and the Minotaur), the Sewer's sewer rat, acid blob, spitting slime, snake, water-lurking tentacle, slime vat and Gelatinous Cube, the Mines' stone golem and the chest mimic have landed, with the capabilities they needed: flight, lobs and ground patches, goo bind, contact corrosion, theft and escape with blinks, ambush, charge and revive. The [monster catalog](../monster-catalog/README.md) lists them, [monster design and authoring](../monster-authoring-design.md) describes their capabilities, [level design](../level-design.md#encounters) their encounters, and the [balance model](../balance-model.md) their stats and threat. This plan keeps the remaining casts, capabilities and decisions. It authorizes design, not implementation.
 
 ## Goals
 
@@ -25,7 +25,6 @@ The cast is complete. The balance model's fodder pair has no Prison pack: the ny
 | Monster | Classic source | Archetype | Movement and attack |
 | --- | --- | --- | --- |
 | Aquator | Rogue `A` | Standard | Shambles in; its touch **rusts armor**, lowering the hero's armor for a while |
-| Sewer tentacles | Grasper family | Standard | Lie hidden under a drain or puddle like a trap; **grasp** the hero who steps close and squeeze with poison until the hero fights free |
 
 ### Mines, depths 16–20: the Gnomish Mines
 
@@ -67,7 +66,7 @@ Each capability is a reusable component, action or strategy, authored on the mon
 
 | Capability | Users | Builds on |
 | --- | --- | --- |
-| Grasp | Sewer tentacles, living roots | Ambush, poise, poison |
+| Grasp | Living roots | Ambush, poise |
 | Petrify | Medusa | The player's held-status components (as goo bind), `StatusCondition`, the Stone Skin look |
 | Armor rust and strength sap | Aquator, rattlesnake | Buff modifiers on armor and attributes |
 | Gold theft | Leprechaun | `TheftComponent`, gold, `MonsterBlinkAction` |
@@ -83,9 +82,9 @@ Flight, ambush and blink reuse the landed components: the gargoyle, wraith and v
 
 ### Grasp
 
-One monster type with two looks: **sewer tentacles** (slimy, poison) and **living roots** (bark, crushing, tougher). Like a trap, a grasper waits hidden in the floor; unlike a trap, the hero has to fight it.
+**Living roots** burst from the earth and hold the hero; the Sewer's tentacle, first planned as their slimy twin, landed instead as a single water lurker that strikes from its pool without grasping ([monster catalog](../monster-catalog/README.md)). Like a trap, a grasper waits hidden in the floor; unlike a trap, the hero has to fight it.
 
-- **Family:** `scenes/enemies/grasper/` holds one scene setup and two variants, `grasper_tentacles` and `grasper_roots`, that differ in model, health, poise, squeeze damage and status (poison for tentacles, none for roots).
+- **Family:** `scenes/enemies/grasper/` holds `grasper_roots`; a later grasper look would be a variant with its own model, health, poise and squeeze damage.
 - **Hidden:** an `AmbushComponent` keeps it under the floor in a dormant clip, marked only by a disturbed patch (a bubbling drain, cracked earth); it emerges as its wake clip. The Intelligence-based trap discovery may reveal it early (open decision 5).
 - **Grab (proposed):** `MonsterGraspAction : MonsterAction` erupts under the hero and applies a `grasped` `StatusCondition` (proposed). A grasped hero cannot move or dodge but can attack, guard and use items. The squeeze deals damage over time.
 - **Breaking free:** the grip ends when the grasper's poise breaks (blunt weapons break it faster), when it dies, or after `MaximumHold`. After a release it sinks back and can grab again after its cooldown. It never moves, so it needs no navigation.
@@ -102,7 +101,7 @@ The leprechaun steals gold instead of an item stack and escapes with blinks, as 
 
 ### Ambush, burrow, gaze and invisibility
 
-- **Ambush start actions:** a configured start action for the piercer's drop (a timed attack whose indicator marks the floor below) and the gargoyle's waking roar before it flies; the gargoyle uses a cathedral statue prop as its disguise.
+- **Ambush start actions:** an `OpensAmbush` action (landed for the sewer tentacle's eruption) is the move a monster springs out with in place of its wake clip, and a `Tell` node hints at a waiting monster (the tentacle's bubbles). Remaining: the piercer's drop (a timed attack whose indicator marks the floor below) and the gargoyle's waking roar before it flies, as opening actions; the gargoyle uses a cathedral statue prop as its disguise.
 - **Burrow (proposed):** `MonsterBurrowAction : MonsterAction`. The actor submerges (untargetable and hidden, with a moving dirt trail), travels the ground grid to a point beside the target and surfaces with a knockback burst. It moves under floors, never through walls, so it needs no digging rules.
 - **Gaze (proposed):** `MonsterGazeAction : MonsterTimedAction`, a telegraphed attack that deals no damage and applies an authored status instead: petrify for medusa, confusion for the umber hulk.
   - **Cone:** `ConeAngle` (120° default; see open decision 3) and `Range`, in front of the actor. `AttackIndicatorComponent` draws the cone through the whole wind-up.
@@ -127,7 +126,7 @@ The leprechaun steals gold instead of an item stack and escapes with blinks, as 
 
 - Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style. Humanoids use KayKit rigs: medium for gnomes, large for the umber hulk. They share the rig's clips where possible, and missing clips (cast, throw, hover) are authored per rig.
 - Families share one look per rig: each tier's concept is drawn over the family's approved first tier, so tiers keep its face, proportions and finish and change gear, size, palette and one silhouette mark. Concepts stay empty-handed: tiers hold the game's own weapons on their hand slots, so a tier can swap weapons in its scene.
-- The grasper's tentacles and roots share one simple chain rig and clip set (erupt, grab, squeeze, sink); only the mesh and materials differ.
+- The living roots get a simple chain rig and clip set (erupt, grab, squeeze, sink); the sewer tentacle's chain rig is a starting point.
 - The piercer animates by transform and shader (squash and stretch, wobble) with no skeleton, like the blobs.
 - Each monster lives in its own folder: `scenes/enemies/<family>/<family>_<tier>.tscn` and `<family>_<tier>_definition.tres`.
 
@@ -135,9 +134,9 @@ The leprechaun steals gold instead of an item stack and escapes with blinks, as 
 
 Each slice lands playable: its realm's floors spawn the new roster, and the harness can stage each monster. Every slice: `dotnet build "Rogue Gauntlet.sln"`, targeted GdUnit4 suites while iterating and the full suite at the end, `simulate.py audit` clean for the new monsters, `inspect_resource.gd` on new resources, and a windowed look at each monster from the game's camera. Tests check observable outcomes, never values restated from a `.tres`.
 
-1. **Sewer remainder.** Armor rust (aquator), grasp and its ambush under the floor (sewer tentacles).
-   - Verify: the aquator's touch lowers armor for its duration; a grasped hero can attack but not move, and breaking the tentacles' poise frees them.
-2. **Mines.** Gnome family, soldier ant, piercer, living roots (the grasper's second look), rattlesnake, leprechaun (gold theft), umber hulk (burrow and gaze), and the ant hill.
+1. **Sewer remainder.** Armor rust (aquator).
+   - Verify: the aquator's touch lowers armor for its duration.
+2. **Mines.** Gnome family, soldier ant, piercer, living roots (the grasp), rattlesnake, leprechaun (gold theft), umber hulk (burrow and gaze), and the ant hill.
    - Verify: a piercer stays hidden until triggered and its drop is telegraphed; burrowing never crosses walls; facing away avoids the gaze; a leprechaun that escapes keeps the gold and one killed first drops it.
 3. **Cathedral.** Gargoyle (ambush and flight), wraith (flight and drain), ghost (door phasing), vampire bat, phantom (permanent invisibility), medusa (petrifying gaze), lich (summon and blink), and the reliquary.
    - Verify: a ghost passes a closed door a walker cannot; drain heals by its share; the phantom never becomes visible; a hero facing medusa inside her cone when the gaze lands is petrified and takes no damage from it, while one turned around or behind cover is untouched; her snakes poison; summons are capped, unrewarded and collapse with the lich.

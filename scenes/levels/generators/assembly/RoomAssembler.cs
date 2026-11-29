@@ -125,7 +125,7 @@ public static partial class RoomAssembler
 			}
 			floor.Paint(blueprint, floorRng);
 			blueprint.EmitProps();
-			room.SetLayout(footprint, blueprint.Pits, blueprint.Doorways.Zip(doors).ToArray());
+			room.SetLayout(footprint, blueprint.Pits, blueprint.Doorways.Zip(doors).ToArray(), blueprint.WaterTiles);
 			failure = "";
 			return blueprint;
 		}

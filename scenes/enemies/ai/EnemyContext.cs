@@ -257,11 +257,9 @@ public sealed class EnemyContext
 		RecordTargetPosition();
 	}
 
-	/// <summary>True when this body can walk to <paramref name="target"/> (door-aware, size-aware).</summary>
-	public bool CanReachTarget(Node3D target)
-	{
-		return target != null && Navigation.CanReach(target);
-	}
+	/// <summary>Whether this body can get at <paramref name="target"/>, as its movement strategy judges (see <see cref="EnemyMovementStrategy.CanReach"/>).</summary>
+	public bool CanReachTarget(Node3D target) =>
+		target != null && (CombatProfile?.MovementStrategy?.CanReach(this, target) ?? Navigation.CanReach(target));
 
 	/// <summary>
 	/// Throttled reachability check for the current <see cref="Target"/>, caching the last answer so

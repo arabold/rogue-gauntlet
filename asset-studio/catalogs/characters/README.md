@@ -9,6 +9,7 @@ Selected current previews; new review renders go to OS temporary storage.
 - [demon/imp](demon/imp/lineup.png)
 - [goblin/goblin](goblin/goblin/lineup.png)
 - [golem/stone_golem](golem/stone_golem/lineup.png) · [motion](golem/stone_golem/lineup.gif) · [GLB](golem/stone_golem/model.glb)
+- [grasper/sewer_tentacle](grasper/sewer_tentacle/lineup.png) · [motion](grasper/sewer_tentacle/lineup.gif) · [GLB](grasper/sewer_tentacle/model.glb) · [source](../../characters/grasper/sewer_tentacle/README.md)
 - [heroes/barbarian_base](heroes/barbarian_base/lineup.png)
 - [mage/dark_wizard](mage/dark_wizard/lineup.png)
 - [mimic/chest_mimic](mimic/chest_mimic/lineup.png) · [motion](mimic/chest_mimic/lineup.gif) · [GLB](mimic/chest_mimic/model.glb) · [source](../../characters/mimic/chest_mimic/README.md)

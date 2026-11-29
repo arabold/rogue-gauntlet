@@ -72,6 +72,7 @@ public partial class PoolStep : FurnishingStep
 		int firstPit = room.Pits.Count;
 		int count = rng.RandiRange(MinimumCount, Limit(room)), placed = 0;
 		while (placed < count && PlaceOne(room, rng)) placed++;
+		room.MarkWater(room.Pits.Skip(firstPit));
 		if (Fence != null && placed > 0)
 		{
 			// An independent stream keeps fencing changes from rerolling water.

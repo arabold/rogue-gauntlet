@@ -5,7 +5,8 @@
 The job names the character's `reconstruction.json` settings, the reconstruction GLB, the turnaround views, the
 palette atlas and its coordinates, the rig template and the output `.blend`. One fresh Blender registers and reduces
 the parts, rebuilds the limbs, colors the faces, fits and binds the skeleton, then saves the source the
-`blender_source` recipe exports.
+`blender_source` recipe exports. A config with `procedural` parts sends them built, with their faces' slots, instead
+of a reconstruction.
 """
 
 import json
@@ -24,10 +25,15 @@ from reconstruction import chains, color, parts, props, rig  # noqa: E402
 def build(job):
     config = job["config"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    parts.import_parts(job["reconstruction"], config)
-    parts.decimate(config)
-    parts.rebuild_rings(config, chains.chains(config))
-    report = {"slots": color.paint(config, job["views"], job["atlas_png"], job["atlas"], job["colors"])}
+    if job["procedural"]:
+        # Procedural parts arrive built, slot by slot: no reconstruction to register, reduce or color from views.
+        parts.create_parts(job["procedural"])
+        report = {"slots": color.label(config, job["procedural"], job["atlas_png"], job["atlas"])}
+    else:
+        parts.import_parts(job["reconstruction"], config)
+        parts.decimate(config)
+        parts.rebuild_rings(config, chains.chains(config))
+        report = {"slots": color.paint(config, job["views"], job["atlas_png"], job["atlas"], job["colors"])}
 
     kind = config["rig"].get("kind", "humanoid")
     arm = rig.create_armature(config) if kind == "authored" else rig.import_template(job["template"], config)

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/tentacle/sewer_tentacle_combat.tres" id="combat"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+DetectionRange = 8.0
+DetectionAngle = 360.0
+RoamRadius = 0.0
+HitActionDuration = 0.3
+DyingActionDuration = 1.3
+Combat = ExtResource("combat")
+
+[resource]
+script = ExtResource("definition")
+Id = "sewer_tentacle"
+DisplayName = "Sewer Tentacle"
+Archetype = 3
+BalanceDepth = 13.0
+SpeedScale = 0.0
+Habitat = 1
+MaxHealth = 44.0
+MoveSpeed = 0.0
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")
+ThreatLevel = 7.5
+Armor = 0.5

@@ -256,6 +256,7 @@ public partial class MapGenerator : Node3D
 			}
 		}
 
+		foreach (var water in room.WaterTiles) region.WaterTiles.Add(position + water);
 		RegisterDoors(room, position, region, doors);
 		Floor.AddRoom(region);
 	}
@@ -585,13 +586,19 @@ public partial class MapGenerator : Node3D
 	/// Places the floor's packs and applies its plan. Each pack's first member takes a spawn point spaced from every
 	/// other pack; the rest stand around it in the same room. The gatekeeper takes the first pack's place at its resolved
 	/// site (or at the first picked point when it has neither a marker nor a fit), and the first two packs of a nest
-	/// floor become nests.
+	/// floor become nests. Water packs lurk in the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
 	/// </summary>
 	private void GenerateEnemySpawnPoints()
 	{
-		var packs = MobFactory.CreatePacks(DungeonDepth, _level?.ThreatProfile, _random.Encounters);
+		// Secret rooms hold no monsters.
+		var hidden = TilesBehindSecrets();
+		var pools = WaterSites(hidden);
+		var drawn = MobFactory.CreatePacks(DungeonDepth, _level?.ThreatProfile, _random.Encounters, pools.Count);
 		var plan = Floor.Encounter;
-		GD.Print($"Generating {packs.Count} packs of {packs.Sum(pack => pack.Length)} monsters...");
+		GD.Print($"Generating {drawn.Count} packs of {drawn.Sum(pack => pack.Members.Length)} monsters...");
+		// Pack IDs keep each pack's place in the draw, whichever habitat places it.
+		var byHabitat = drawn.Select((pack, index) => (pack, index)).ToLookup(entry => entry.pack.InWater, entry => (Pack: entry.pack.Members, Index: entry.index));
+		var packs = byHabitat[false].ToList();
 
 		// Monsters already waiting on the floor (chest mimics) keep packs at a distance like any other pack.
 		var spawnPoints = EnemySpawnPoints.Select(spawn => spawn.GlobalPosition).ToList();
@@ -604,8 +611,7 @@ public partial class MapGenerator : Node3D
 		}
 
 		// Candidate selection uses map tiles and collision clearance, not navigation routes.
-		// Keep the initial encounter baseline reproducible even in headless validation. Secret rooms hold no monsters.
-		var hidden = TilesBehindSecrets();
+		// Keep the initial encounter baseline reproducible even in headless validation.
 		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point))).ToList();
 		if (candidates.Count == 0)
 		{
@@ -614,9 +620,10 @@ public partial class MapGenerator : Node3D
 		}
 
 		int nests = plan?.Nest == null ? 0 : NestsPerFloor;
-		for (int p = first; p < packs.Count; p++)
+		for (int slot = first; slot < packs.Count; slot++)
 		{
-			if (!TryPickEnemySpawnPoint(candidates, spawnPoints, out var anchor))
+			var (pack, p) = packs[slot];
+			if (!TryPickSpawn(candidates, point => point, spawnPoints, out var anchor))
 			{
 				GD.PrintErr("Could not find a valid enemy spawn point.");
 				continue;
@@ -639,7 +646,7 @@ public partial class MapGenerator : Node3D
 			}
 
 			var members = new List<Vector3> { anchor };
-			for (int m = 0; m < packs[p].Length; m++)
+			for (int m = 0; m < pack.Length; m++)
 			{
 				var point = anchor;
 				if (m > 0)
@@ -653,8 +660,61 @@ public partial class MapGenerator : Node3D
 					spawnPoints.Add(point);
 				}
 				// Enemy scenes are loaded lazily by the factory to keep unused variants out of memory.
-				if (packs[p][m] != null) AddEnemySpawnPoint(packs[p][m], $"{id}:{m}", new Transform3D(heading, point));
+				if (pack[m] != null) AddEnemySpawnPoint(pack[m], $"{id}:{m}", new Transform3D(heading, point));
 			}
+		}
+		PlaceWaterPacks(byHabitat[true].ToList(), pools, spawnPoints);
+	}
+
+	/// <summary>How far inside a pool a water monster lurks from the bank it faces.</summary>
+	internal const float WaterSiteInset = .9f;
+
+	/// <summary>
+	/// Where water monsters may lurk, grouped by room: just inside each pool tile beside a bank the arrival reaches,
+	/// facing that bank, outside rooms behind secrets and the spawn clearances. A room's water holds at most one lurker.
+	/// </summary>
+	private List<List<Transform3D>> WaterSites(HashSet<Vector2I> hidden)
+	{
+		var pools = new List<List<Transform3D>>();
+		foreach (var region in Floor.Rooms)
+		{
+			var sites = new List<Transform3D>();
+			foreach (var tile in region.WaterTiles.Where(tile => !hidden.Contains(tile)).OrderBy(tile => tile.X).ThenBy(tile => tile.Y))
+			foreach (var offset in MapData.CardinalOffsets)
+			{
+				var bank = tile + offset;
+				if (!Map.IsWithinBounds(bank.X, bank.Y) || !Map.IsRoom(bank.X, bank.Y) || hidden.Contains(bank)) continue;
+				var toward = new Vector3(offset.X, 0, offset.Y);
+				Vector3 at = Map.TileToWorld(tile) + toward * (Room.TileSize / 2f - WaterSiteInset);
+				if (!Floor.IsReachable(at + toward * (WaterSiteInset + 1)) || Floor.IsInSpawnClearance(at)) continue;
+				sites.Add(new Transform3D(Basis.LookingAt(toward, Vector3.Up), at));
+			}
+			if (sites.Count > 0) pools.Add(sites);
+		}
+		return pools;
+	}
+
+	/// <summary>Puts each water pack in a pool of its own, at a bank spot spaced from the packs already placed.</summary>
+	private void PlaceWaterPacks(List<(PackedScene[] Pack, int Index)> packs, List<List<Transform3D>> pools, List<Vector3> spawnPoints)
+	{
+		var open = pools.ToList();
+		foreach (var (pack, p) in packs)
+		{
+			Transform3D spot = default;
+			bool placed = false;
+			while (!placed && open.Count > 0)
+			{
+				var pool = open[_random.Encounters.RandiRange(0, open.Count - 1)];
+				open.Remove(pool);
+				placed = TryPickSpawn(pool, site => site.Origin, spawnPoints, out spot);
+			}
+			if (!placed)
+			{
+				GD.PushWarning($"depth:{DungeonDepth}:pack:{p}: no pool left for its water monster.");
+				continue;
+			}
+			spawnPoints.Add(spot.Origin);
+			AddEnemySpawnPoint(pack[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
 		}
 	}
 
@@ -667,22 +727,26 @@ public partial class MapGenerator : Node3D
 		return spawnPoint;
 	}
 
-	private bool TryPickEnemySpawnPoint(IReadOnlyList<Vector3> candidates, List<Vector3> spawnPoints, out Vector3 point)
+	/// <summary>
+	/// A random candidate whose <paramref name="position"/> is clear of the spawn clearances and spaced from every spawn
+	/// point taken, drawn from the encounter stream until one is; false when none is.
+	/// </summary>
+	private bool TryPickSpawn<T>(IReadOnlyList<T> candidates, Func<T, Vector3> position, List<Vector3> spawnPoints, out T pick)
 	{
-		point = Vector3.Zero;
-		var remainingCandidates = new List<Vector3>(candidates);
+		pick = default;
+		var remainingCandidates = new List<T>(candidates);
 		while (remainingCandidates.Count > 0)
 		{
 			int index = _random.Encounters.RandiRange(0, remainingCandidates.Count - 1);
 			var candidate = remainingCandidates[index];
 			remainingCandidates.RemoveAt(index);
 
-			if (Floor.IsBlockedSpawnPoint(candidate, spawnPoints))
+			if (Floor.IsBlockedSpawnPoint(position(candidate), spawnPoints))
 			{
 				continue;
 			}
 
-			point = candidate;
+			pick = candidate;
 			return true;
 		}
 

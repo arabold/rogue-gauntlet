@@ -1,0 +1,54 @@
+{
+  "triangles": 4632,
+  "joints": 10,
+  "bounds": [
+    [
+      -2.647050460275887,
+      -5.349999785423279,
+      -1.7716159402090816
+    ],
+    [
+      2.7050984263556788,
+      2.994048713881293,
+      3.0884111268277854
+    ]
+  ],
+  "clips": [
+    "Dead",
+    "Death",
+    "Emerge",
+    "Erupt",
+    "Hit",
+    "Idle",
+    "Slam",
+    "Submerged",
+    "Sweep"
+  ],
+  "key": "grasper/sewer_tentacle",
+  "rig": "authored",
+  "roles": {
+    "Idle": "Idle",
+    "Attack": "Slam",
+    "Sweep": "Sweep",
+    "Emerge": "Emerge",
+    "Submerged": "Submerged",
+    "Erupt": "Erupt",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "loops": [
+    "Idle"
+  ],
+  "scale": 1,
+  "source_inputs": "cf236db8bfc8a6a811a3873448c019fd88aeee6ac225ba239d9fea65ad696c86",
+  "gameplay": false,
+  "provenance": {
+    "kind": "procedural_rigged",
+    "concept": {
+      "image": "../sewer_tentacles/reference.png",
+      "prompt": "../sewer_tentacles/reference.prompt.txt"
+    },
+    "construction": "No image-to-3D reconstruction: the body is the `sewer_tentacle` design of `items/creatures.py`, a tapered nine-sided tube with two rows of ring suckers and a slime-dripping tip, modeled after the concept's tall middle tentacle.",
+    "authoring": "sewer_tentacle_rigged.blend: built by `studio.py reconstruct build grasper/sewer_tentacle` from reconstruction.json: the procedural body palette-mapped by its slots; a chain rig authored in the config (a root at the bank's floor level, holding the base that runs down into the pool, and nine segments to the tip) with every clip keyed there."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "procedural_rigged",
+  "concept": {
+    "image": "../sewer_tentacles/reference.png",
+    "prompt": "../sewer_tentacles/reference.prompt.txt"
+  },
+  "construction": "No image-to-3D reconstruction: the body is the `sewer_tentacle` design of `items/creatures.py`, a tapered nine-sided tube with two rows of ring suckers and a slime-dripping tip, modeled after the concept's tall middle tentacle.",
+  "authoring": "sewer_tentacle_rigged.blend: built by `studio.py reconstruct build grasper/sewer_tentacle` from reconstruction.json: the procedural body palette-mapped by its slots; a chain rig authored in the config (a root at the bank's floor level, holding the base that runs down into the pool, and nine segments to the tip) with every clip keyed there."
+}
