@@ -102,6 +102,7 @@ public static partial class RoomAssembler
 					var memberOptions = new RoomAssemblyOptions
 					{
 						Realm = options.Realm,
+						Motifs = options.Motifs,
 						Furnish = options.Furnish,
 						AllowSecretDoors = member.AllowSecretDoors ? options.AllowSecretDoors : false,
 						DoorChance = member.DoorChanceOverride >= 0f ? member.DoorChanceOverride : options.DoorChance,
