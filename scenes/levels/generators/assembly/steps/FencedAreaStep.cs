@@ -6,7 +6,7 @@ public enum FencedAreaMode { WallBay, CornerBay, Walkway, Divider }
 
 /// <summary>
 /// Low fences or partitions from modular pieces: a bay against a wall or in a corner with one entrance (filled with
-/// <see cref="FurnishingStep.Content"/> along its back wall, optionally framed by a <see cref="Gate"/>), a walkway fenced along one or both sides of the room's
+/// <see cref="FurnishingStep.Content"/> in a row centered along its back wall, optionally framed by a <see cref="Gate"/>), a walkway fenced along one or both sides of the room's
 /// axis, or a short divider off a wall. Counts are content pieces placed inside bays. When <see cref="RequireFence"/>
 /// is set and no fence fits, the attempt fails and the room retries with a new shape.
 /// </summary>
@@ -100,19 +100,26 @@ public partial class FencedAreaStep : FurnishingStep
 		float a = RoomBlueprint.AlongRun(run, frame * new Vector3(x0, 0, 0));
 		float b = RoomBlueprint.AlongRun(run, frame * new Vector3(x0 + BaySize.X, 0, 0));
 		float start = Mathf.Min(a, b) + .6f, end = Mathf.Max(a, b) - .6f;
-		int count = 0, limit = Limit(room);
-		var plan = Next(room, rng, out var choice);
-		for (float along = start; count < limit && !plan.IsEmpty;)
+		// Draw the row first, so it stands centered in the bay instead of starting at one end.
+		var row = new List<(PlacementPlan Plan, Placeable Choice, float Width)>();
+		float total = 0;
+		for (int limit = Limit(room); row.Count < limit;)
 		{
-			float width = room.WidthAlong(plan, run);
+			var plan = Next(room, rng, out var choice);
+			if (plan.IsEmpty) break;
+			float width = room.WidthAlong(plan, run), added = width + (row.Count > 0 ? .2f : 0);
+			if (total + added > end - start) break;
+			row.Add((plan, choice, width));
+			total += added;
+		}
+		int count = 0;
+		float along = start + (end - start - total) / 2;
+		foreach (var (plan, choice, width) in row)
+		{
+			while (along + width <= end && !TryPlaceAgainstWall(room, choice, plan, run, along)) along += .5f;
 			if (along + width > end) break;
-			if (TryPlaceAgainstWall(room, choice, plan, run, along))
-			{
-				count++;
-				along += width + .2f;
-				plan = Next(room, rng, out choice);
-			}
-			else along += .5f;
+			count++;
+			along += width + .2f;
 		}
 		return count;
 	}

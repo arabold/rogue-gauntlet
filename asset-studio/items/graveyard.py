@@ -390,45 +390,47 @@ def _shingle(length, width, thickness=.09, bevel=.025):
     return mf.Manifold.batch_hull([core, face])
 
 
-def _tiles(a, rng, side, eave, ridge, half_span, z0, z1, courses=5):
+def _tiles(a, rng, side, eave, ridge, half_span, z0, z1, courses=5, size=1.0):
     """One roof slope from the eave at x = side * half_span up to the ridge on x = 0: round-butted terracotta tiles of
     uneven widths in staggered courses along Z, their butts kicked up over a dark underlay that shows in the joints.
-    Some are worn darker, some broken at the butt, a few gone."""
+    Some are worn darker, some broken at the butt, a few gone. `size` scales the tiles, not the roof."""
     rise = ridge - eave
     pitch = np.degrees(np.arctan2(rise, half_span))
     slope = np.hypot(half_span, rise)
-    a.add(block((slope + .1, .18, z1 - z0), (0, 0, (z0 + z1) / 2), .04).rotate((0, 0, -side * pitch))
-          .translate((side * half_span / 2, (eave + ridge) / 2 - .06, 0)), 'clay_dark')
+    a.add(block((slope + .1 * size, .18 * size, z1 - z0), (0, 0, (z0 + z1) / 2), .04 * size).rotate((0, 0, -side * pitch))
+          .translate((side * half_span / 2, (eave + ridge) / 2 - .06 * size, 0)), 'clay_dark')
     step = slope / courses
     for c in range(courses):
         u = (c + .5) * step
-        z = z0 - .22 * (c % 2)
-        while z < z1 - .12:
-            width = min(rng.uniform(.36, .5), z1 + .02 - z)
+        z = z0 - .22 * size * (c % 2)
+        while z < z1 - .12 * size:
+            width = min(rng.uniform(.36, .5) * size, z1 + .02 - z)
             roll = rng.random()
-            if width > .2 and roll > .05:
-                tile = _shingle(step + .16, width - .035)
+            if width > .2 * size and roll > .05:
+                tile = _shingle(step + .16 * size, width - .035 * size, .09 * size, .025 * size)
                 if roll < .12:
-                    corner = (step * .5 + .06, 0, rng.choice((-1, 1)) * width * .42)
-                    tile = tile - block((.26, .4, .26), (0, 0, 0), 0).rotate((0, rng.uniform(25, 65), 0)).translate(corner)
+                    corner = (step * .5 + .06 * size, 0, rng.choice((-1, 1)) * width * .42)
+                    cutter = block((.26 * size, .4 * size, .26 * size), (0, 0, 0), 0)
+                    tile = tile - cutter.rotate((0, rng.uniform(25, 65), 0)).translate(corner)
                 if side < 0:
                     tile = tile.rotate((0, 180, 0))
                 tile = tile.rotate((rng.uniform(-2, 2), rng.uniform(-3, 3), side * (5 + rng.uniform(-1.5, 1.5) - pitch)))
-                position = (side * (half_span - u * half_span / slope), eave + u * rise / slope + .05, z + width / 2)
+                position = (side * (half_span - u * half_span / slope), eave + u * rise / slope + .05 * size, z + width / 2)
                 a.add(tile.translate(position), 'clay_worn' if rng.random() < .2 else 'clay')
             z += width
 
 
-def _flagstones(a, rng, x0, x1, z0, z1, y):
-    """Uneven paving: rows of chipped flags of different sizes, a little tilted, laid on a surface at height y."""
+def _flagstones(a, rng, x0, x1, z0, z1, y, size=1.0):
+    """Uneven paving: rows of chipped flags of different sizes, a little tilted, laid on a surface at height y.
+    `size` scales the flags, not the paved area."""
     z = z0
-    while z < z1 - .1:
-        d = min(rng.uniform(.55, .8), z1 - z)
+    while z < z1 - .1 * size:
+        d = min(rng.uniform(.55, .8) * size, z1 - z)
         x = x0
-        while x < x1 - .1:
-            w = min(rng.uniform(.6, 1.0), x1 - x)
-            board(a, rng, (w - .05, .09, d - .05), (x + w / 2, y + .02, z + d / 2), 'stone', chips=1, wobble=1.5,
-                  chip_slot='stone_dark')
+        while x < x1 - .1 * size:
+            w = min(rng.uniform(.6, 1.0) * size, x1 - x)
+            board(a, rng, (w - .05, .09 * size, d - .05), (x + w / 2, y + .02 * size, z + d / 2), 'stone', chips=1,
+                  wobble=1.5, chip_slot='stone_dark')
             x += w
         z += d
 
@@ -436,83 +438,86 @@ def _flagstones(a, rng, x0, x1, z0, z1, y):
 def mausoleum():
     """A family tomb, back flat to a wall: a house of staggered stone courses with quoined corners on a paved plinth,
     a sealed and cracked stone door in a dark doorway, a two-column porch under a pediment with a carved skull, and a
-    gable roof of worn, round-butted tiles under a ridge of capping tiles and a cross."""
+    gable roof of worn, round-butted tiles under a ridge of capping tiles and a cross. A landmark, it is half again the
+    size of a house-sized prop: the doorway stands well over the hero and the ridge rises above the 4 m walls, while
+    its stones, flags and tiles stay near the size of the other graveyard pieces'."""
     a, rng = Assembly(), random('mausoleum')
-    back, width, depth = -2.45, 3.6, 3.7
+    back, width, depth = -3.7, 5.4, 5.6
     front, zc = back + depth, back + depth / 2
-    porch = front + 1.0
+    porch = front + 1.5
+    top = .36  # the plinth's top, where the house, the columns and the flags stand
     # The plinth: a dark slab, flagstones over the porch and a step of two stones.
-    board(a, rng, (4.4, .26, porch - back + .3), (0, .13, (back + porch + .3) / 2), 'stone_dark', chips=4, wobble=0,
-          chip_slot='stone_dark')
-    _flagstones(a, rng, -2.12, 2.12, front - .1, porch + .24, .26)
-    board(a, rng, (1.25, .16, .5), (-.6, .08, porch + .52), 'stone_dark', chips=2, wobble=1.5, chip_slot='stone_dark')
-    board(a, rng, (1.1, .13, .46), (.62, .065, porch + .5), 'stone_dark', chips=2, wobble=1.5, chip_slot='stone_dark')
+    board(a, rng, (6.6, top, porch - back + .45), (0, top / 2, (back + porch + .45) / 2), 'stone_dark', chips=6,
+          wobble=0, chip_slot='stone_dark')
+    _flagstones(a, rng, -3.18, 3.18, front - .15, porch + .36, top, size=1.3)
+    board(a, rng, (1.85, .22, .72), (-.9, .11, porch + .76), 'stone_dark', chips=2, wobble=1.5, chip_slot='stone_dark')
+    board(a, rng, (1.65, .18, .68), (.93, .09, porch + .73), 'stone_dark', chips=2, wobble=1.5, chip_slot='stone_dark')
     # The house: a hidden core faced with courses of uneven stones over a dark footing course, quoins at its corners.
-    a.add(block((width - .2, 2.3, depth - .1), (0, 1.45, back + (depth - .1) / 2)), 'stone_dark')
-    stones(a, rng, -width / 2 + .3, width / 2 - .3, .3, .54, .26, front - .13, 1, 'stone_dark', span=(.6, 1.0))
-    stones(a, rng, -width / 2 + .3, width / 2 - .3, .54, 2.48, .22, front - .11, 6, 'stone', span=(.45, .8))
+    a.add(block((width - .3, 3.45, depth - .15), (0, .4 + 3.45 / 2, back + (depth - .15) / 2)), 'stone_dark')
+    stones(a, rng, -width / 2 + .42, width / 2 - .42, .4, .76, .36, front - .18, 1, 'stone_dark', span=(.8, 1.3))
+    stones(a, rng, -width / 2 + .42, width / 2 - .42, .76, 3.72, .3, front - .15, 8, 'stone', span=(.6, 1.05))
     for s in (-1, 1):
-        frame = ((0, 90 * s, 0), (s * (width / 2 - .11), 0, zc))
-        stones(a, rng, -depth / 2 + .3, depth / 2 - .3, .3, .54, .26, -.02, 1, 'stone_dark', frame, span=(.6, 1.0))
-        stones(a, rng, -depth / 2 + .3, depth / 2 - .3, .54, 2.48, .22, 0, 6, 'stone', frame, span=(.45, .8))
+        frame = ((0, 90 * s, 0), (s * (width / 2 - .15), 0, zc))
+        stones(a, rng, -depth / 2 + .42, depth / 2 - .42, .4, .76, .36, -.03, 1, 'stone_dark', frame, span=(.8, 1.3))
+        stones(a, rng, -depth / 2 + .42, depth / 2 - .42, .76, 3.72, .3, 0, 8, 'stone', frame, span=(.6, 1.05))
     for x in (-1, 1):
         for z, inward in ((front, -1), (back, 1)):
-            y = .3
-            for k, h in enumerate(_courses(rng, 2.2, 6)):
-                along, across = (.72, .46) if k % 2 == 0 else (.46, .72)
-                center = (x * (width / 2 - along / 2 + .03), y + h / 2, z + inward * (across / 2 - .03))
-                board(a, rng, (along, h + .012, across), center, 'stone', chips=1, wobble=.8, chip_slot='stone_dark')
+            y = .4
+            for k, h in enumerate(_courses(rng, 3.32, 8)):
+                along, across = (.95, .62) if k % 2 == 0 else (.62, .95)
+                center = (x * (width / 2 - along / 2 + .045), y + h / 2, z + inward * (across / 2 - .045))
+                board(a, rng, (along, h + .015, across), center, 'stone', chips=1, wobble=.8, chip_slot='stone_dark')
                 y += h
-    board(a, rng, (width + .34, .24, depth + .18), (0, 2.6, back + (depth + .18) / 2), 'stone', chips=4, wobble=0,
+    board(a, rng, (width + .5, .36, depth + .27), (0, 3.9, back + (depth + .27) / 2), 'stone', chips=6, wobble=0,
           chip_slot='stone_dark')
-    _crack(a, rng, (-1.25, 2.4), rng.uniform(-85, -70), 1.0, front)
-    _crack(a, rng, (.6, 2.45), rng.uniform(-100, -85), .9, 0, ((0, 90, 0), (width / 2, 0, zc)))
-    _crack(a, rng, (-.4, 1.0), rng.uniform(-20, 20), .8, 0, ((0, -90, 0), (-width / 2, 0, zc)))
+    _crack(a, rng, (-1.9, 3.6), rng.uniform(-85, -70), 1.4, front)
+    _crack(a, rng, (.9, 3.65), rng.uniform(-100, -85), 1.3, 0, ((0, 90, 0), (width / 2, 0, zc)))
+    _crack(a, rng, (-.6, 1.5), rng.uniform(-20, 20), 1.2, 0, ((0, -90, 0), (-width / 2, 0, zc)))
     # The doorway: a dark recess with the sealed stone door set back in it under a cracked lintel.
-    a.cut(block((1.5, 2.0, .6), (0, 1.3, front), .02), 'socket')
-    board(a, rng, (1.3, 1.86, .16), (0, 1.25, front - .25), 'stone_dark', chips=2, wobble=.6, chip_slot='stone_dark')
-    a.cut(block((.12, .9, .06), (0, 1.4, front - .17), .01), 'socket')
-    a.cut(block((.5, .12, .06), (0, 1.62, front - .17), .01), 'socket')
-    _crack(a, rng, (-.62, .55), rng.uniform(20, 40), .7, front - .17, bends=3)
-    a.add(torus(.11, .025, 0, 10, 6).rotate((90, 0, 0)).translate((.4, 1.1, front - .15)), 'iron')
-    a.add(rivet((.4, 1.22, front - .17), .05), 'iron_dark')
-    board(a, rng, (1.9, .3, .32), (0, 2.38, front + .04), 'stone', chips=2, wobble=.6, chip_slot='stone_dark')
-    _crack(a, rng, (.3, 2.52), rng.uniform(-80, -60), .3, front + .2, bends=2)
+    a.cut(block((2.25, 3.0, .9), (0, 1.9, front), .03), 'socket')
+    board(a, rng, (1.95, 2.8, .24), (0, 1.86, front - .37), 'stone_dark', chips=2, wobble=.6, chip_slot='stone_dark')
+    a.cut(block((.18, 1.35, .09), (0, 2.1, front - .25), .015), 'socket')
+    a.cut(block((.75, .18, .09), (0, 2.43, front - .25), .015), 'socket')
+    _crack(a, rng, (-.93, .83), rng.uniform(20, 40), 1.05, front - .25, bends=3)
+    a.add(torus(.16, .036, 0, 10, 6).rotate((90, 0, 0)).translate((.6, 1.65, front - .22)), 'iron')
+    a.add(rivet((.6, 1.83, front - .25), .07), 'iron_dark')
+    board(a, rng, (2.85, .45, .48), (0, 3.57, front + .06), 'stone', chips=2, wobble=.6, chip_slot='stone_dark')
+    _crack(a, rng, (.45, 3.78), rng.uniform(-80, -60), .45, front + .3, bends=2)
     # The porch: two columns under a beam, one chipped at its foot.
-    for x in (-1.3, 1.3):
-        a.add(lathe([(.34, .29), (.34, .42), (.24, .48), (.22, 1.6), (.2, 2.2), (.28, 2.28), (.34, 2.38),
-                     (.34, 2.5)], 10).translate((x, 0, porch - .4)), 'stone')
-    _chip(a, rng, (1.6, .42, porch - .2), .18)
-    _chip(a, rng, (-1.0, 2.42, porch - .2), .14)
-    board(a, rng, (3.4, .3, 1.2), (0, 2.6, front + .4), 'stone', chips=3, wobble=0, chip_slot='stone_dark')
+    for x in (-1.95, 1.95):
+        a.add(lathe([(.51, .34), (.51, .63), (.36, .72), (.33, 2.4), (.3, 3.3), (.42, 3.42), (.51, 3.57),
+                     (.51, 3.75)], 10).translate((x, 0, porch - .6)), 'stone')
+    _chip(a, rng, (2.4, .63, porch - .3), .27)
+    _chip(a, rng, (-1.5, 3.63, porch - .3), .21)
+    board(a, rng, (5.1, .45, 1.8), (0, 3.9, front + .6), 'stone', chips=4, wobble=0, chip_slot='stone_dark')
     # Roof: gable along Z over the house and the porch; a pediment closes each end.
-    eave, ridge, span = 2.78, 3.85, 2.2
-    z0, z1 = back, porch + .15
+    eave, ridge, span = 4.17, 5.78, 3.3
+    z0, z1 = back, porch + .22
     for side in (-1, 1):
-        _tiles(a, rng, side, eave, ridge, span, z0, z1)
-    gable = outline([(-span + .12, eave - .05), (span - .12, eave - .05), (0, ridge - .08)])
-    a.add(facade(gable, .3, porch - .45), 'stone')
-    a.add(facade(gable, depth + .6, back), 'stone')
-    a.cut(facade(outline([(-1.3, eave + .04), (1.3, eave + .04), (0, ridge - .26)]), .1, porch - .2), 'stone_dark')
-    skull(a, 0, porch - .26, 0, eave + .02, 'stone', 'stone_dark', size=.52)
-    _crack(a, rng, (1.5, eave + .05), rng.uniform(110, 130), .5, porch - .15, bends=3)
+        _tiles(a, rng, side, eave, ridge, span, z0, z1, courses=7, size=1.3)
+    gable = outline([(-span + .18, eave - .08), (span - .18, eave - .08), (0, ridge - .12)])
+    a.add(facade(gable, .45, porch - .68), 'stone')
+    a.add(facade(gable, depth + .9, back), 'stone')
+    a.cut(facade(outline([(-1.95, eave + .06), (1.95, eave + .06), (0, ridge - .39)]), .15, porch - .3), 'stone_dark')
+    skull(a, 0, porch - .39, 0, eave + .03, 'stone', 'stone_dark', size=.78)
+    _crack(a, rng, (2.25, eave + .08), rng.uniform(110, 130), .75, porch - .23, bends=3)
     # Capping tiles along the ridge, each set a little off line, and the cross at its front end.
     z = z0
-    while z < z1 - .05:
-        length = min(rng.uniform(.42, .55), z1 - z)
-        cap = rod((0, 0, 0), (0, 0, length + .04), .15, 6).rotate((0, 0, 30)).translate((rng.uniform(-.02, .02), ridge + .03, z))
+    while z < z1 - .08:
+        length = min(rng.uniform(.5, .66), z1 - z)
+        cap = rod((0, 0, 0), (0, 0, length + .05), .22, 6).rotate((0, 0, 30)).translate((rng.uniform(-.03, .03), ridge + .045, z))
         a.add(cap, 'clay_worn')
         z += length
-    a.add(block((.15, .5, .13), (0, ridge + .26, z1 - .25), .03), 'stone')
-    a.add(block((.4, .13, .13), (0, ridge + .35, z1 - .25), .03), 'stone')
-    _chip(a, rng, (.2, ridge + .4, z1 - .2), .08)
+    a.add(block((.22, .75, .2), (0, ridge + .39, z1 - .38), .045), 'stone')
+    a.add(block((.6, .2, .2), (0, ridge + .52, z1 - .38), .045), 'stone')
+    _chip(a, rng, (.3, ridge + .6, z1 - .3), .12)
     # Two tiles slipped off onto the porch.
-    for x, turn in ((-1.75, 35), (1.85, -70)):
-        a.add(_shingle(.6, .42).rotate((0, turn, 0)).translate((x, .3, porch)), 'clay')
-    for x, z in ((-1.5, back + .5), (1.4, front - .6), (-.5, porch + .2)):
-        _chip(a, rng, (x, .26, z), .12)
+    for x, turn in ((-2.6, 35), (2.75, -70)):
+        a.add(_shingle(.9, .62, .12, .033).rotate((0, turn, 0)).translate((x, .42, porch)), 'clay')
+    for x, z in ((-2.25, back + .75), (2.1, front - .9), (-.75, porch + .3)):
+        _chip(a, rng, (x, top, z), .18)
     # The back stays one flat face against the wall.
-    a.cut(block((10, 10, 2), (0, 0, back - 1), 0), 'stone_dark')
+    a.cut(block((14, 14, 2), (0, 0, back - 1), 0), 'stone_dark')
     _trim(a, lo=0, axis=1, slot='stone_dark')
     return a.build()
 

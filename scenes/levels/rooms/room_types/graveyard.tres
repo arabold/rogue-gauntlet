@@ -62,7 +62,7 @@ Segments = [ExtResource("fence"), ExtResource("fence_broken")]
 Half = ExtResource("fence_half")
 Corner = ExtResource("fence_corner")
 Gate = ExtResource("gate")
-BaySize = Vector2(8, 8)
+BaySize = Vector2(12, 12)
 metadata/_custom_type_script = ExtResource("fenced_area")
 
 [sub_resource type="Resource" id="RowsStep_graves"]
@@ -70,8 +70,8 @@ script = ExtResource("rows")
 Id = "graves"
 Content = [ExtResource("grave")]
 MinimumCount = 2
-RowGap = 1.2
-ColumnGap = 0.9
+RowGap = 1.6
+ColumnGap = 1.4
 Margin = 1.0
 Density = 0.43
 metadata/_custom_type_script = ExtResource("rows")
