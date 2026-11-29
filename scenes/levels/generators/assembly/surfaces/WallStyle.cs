@@ -115,6 +115,24 @@ public partial class WallStyle : Resource
 		return true;
 	}
 
+	/// <summary>
+	/// Lays the plain straight piece on a perimeter edge whose own piece takes no decor (an accent, a pillar, a breached
+	/// wall), for a fixture the room cannot do without, such as a gauntlet row's spout. It keeps the piece's facing, as the
+	/// boundary fitter stands the plain piece wherever a variant does not fit, so it always fits. Walkability measured
+	/// for the old piece stays, which only keeps later furniture further from it. True when the edge now takes decor.
+	/// </summary>
+	public bool LayPlain(RoomBlueprint room, Vector2I tile, Vector2I outward)
+	{
+		var grid = room.Room.WallGridMap;
+		var cell = EdgeCell(tile, outward);
+		int item = grid.GetCellItem(cell), plain = Library.FindItemByName(FallbackStraight);
+		if (item < 0 || item == plain || room.DecorMounts(tile, outward).Length > 0) return false;
+		grid.SetCellItem(cell, plain, grid.GetCellItemOrientation(cell));
+		var edge = WallFootprints.MeasureEdge(grid, cell, -outward, Room.TileSize);
+		room.SetWall(tile, outward, edge.Face(IsPlain(edge.Item)));
+		return room.DecorMounts(tile, outward).Length > 0;
+	}
+
 	/// <summary>Whether decorations may hang in front of an edge's own piece (a library item): a plain straight piece
 	/// (excluding exterior-only breached pieces), or a run end's half piece (-1: corners alone) when <see cref="PlainEnds"/>.</summary>
 	public bool IsPlain(int item)
