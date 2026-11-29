@@ -259,4 +259,36 @@ public partial class CombatAccessibilityTest
 		attack._PhysicsProcess(1);
 		AssertInt(Shots().Length).IsEqual(0);
 	}
+
+	/// <summary>
+	/// A monster's forward spell warns like its shots: the skeleton mage's Fireball opens a wide aim cone toward the hero
+	/// as it winds up, narrows it to the one lane the fireball then flies along, and the warning fades once the cast ends.
+	/// </summary>
+	[TestCase]
+	public async Task AMonsterFireballWarnsWithAnAimConeThatNarrowsToItsFlight()
+	{
+		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 6, ai: false);
+		using var _ = runner;
+		var behavior = mage.EnemyBehaviorComponent;
+		var fireball = behavior.Actions.Actions.OfType<MonsterSpellAction>().Single(action => action.Spell.DisplayName == "Fireball");
+		// Everything else is cooling down, so the mage's own selection casts the Fireball.
+		foreach (var action in behavior.Actions.Actions.Where(action => action != fireball)) behavior.Actions.Accepted(action, harness.Player);
+		mage.MovementComponent.SetLookAtDirection(Vector3.Back);
+		await TestFactories.AwaitPhysicsUntil(runner, () => behavior.Actions.DecisionReady, 1);
+		AssertObject(behavior.TryRequestAction()).IsEqual(ActorActionRequestResult.Success);
+
+		var warning = mage.AttackController.Indicator;
+		AssertBool(warning.Visible).IsTrue();
+		AssertBool(warning.IsCommitted).IsFalse();
+		AssertFloat(warning.Mesh.GetAabb().Size.X).IsGreater(2);
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => warning.IsCommitted, 2);
+		AssertFloat(warning.Mesh.GetAabb().Size.X).IsLess(.5f);
+		Vector3 lane = (-warning.GlobalBasis.Z).Horizontal().Normalized();
+		AssertFloat(lane.Dot((harness.Player.GlobalPosition - mage.GlobalPosition).Horizontal().Normalized())).IsGreater(.98f);
+		var flight = mage.GetTree().GetNodesInGroup("projectile").OfType<Projectile>().Single(projectile => projectile.Attacker == mage);
+		AssertFloat(flight.Direction.Horizontal().Normalized().Dot(lane)).IsGreater(.98f);
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => !warning.Visible, 3);
+	}
 }

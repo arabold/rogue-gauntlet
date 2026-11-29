@@ -13,6 +13,9 @@ public partial class TargetedSpell : Node, ICombatSpell
 	public int LevelCount => Definition?.LevelCount ?? 0;
 	public DamageDeliveryKind? Delivery => Definition?.IsAreaTargeting == true ? DamageDeliveryKind.AreaImpact : DamageDeliveryKind.Projectile;
 	public IEnumerable<string> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
+	/// <summary>A forward spell warns with the cone it picks targets in; an area-targeted one with the reach its strikes land in.</summary>
+	public AttackWarning Warning(int level) => Definition?.IsValidLevel(level) != true ? default
+		: Definition.IsAreaTargeting ? AttackWarning.Circle(Definition.Radius) : AttackWarning.Aimed(Definition.Radius, Definition.AimingAngle);
 	public bool CanCast(in SpellCastContext context) => GodotObject.IsInstanceValid(context.Caster)
 		&& Definition?.IsValidLevel(context.Power.Level) == true && VisualScene != null && VisualRoot != null;
 	private readonly AreaCastLifecycle _cast = new();

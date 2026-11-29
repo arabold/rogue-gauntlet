@@ -132,6 +132,7 @@ public static partial class TestFactories
 	public const string MinionScene = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
 	public const string WarriorScene = "res://scenes/enemies/skeleton/skeleton_warrior.tscn";
 	public const string CrossbowScene = "res://scenes/enemies/skeleton/skeleton_crossbow.tscn";
+	public const string MageScene = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
 	public const string WardenScene = "res://scenes/enemies/forsaken_warden/forsaken_warden.tscn";
 	public const string RatScene = "res://scenes/enemies/rat/rat.tscn";
 

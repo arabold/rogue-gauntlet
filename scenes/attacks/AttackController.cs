@@ -26,7 +26,8 @@ public partial class AttackController : Node, IParryInterruptible
 	public AttackDefinition CurrentAttack => _currentAttack;
 	public bool IsRanged => _currentAttack?.IsRanged ?? false;
 	private PreparedAttack _preparedAttack;
-	private Vector2[] _indicatorFootprint = [];
+	/// <summary>How the running execution warns, resolved once when it starts.</summary>
+	private AttackWarning _warning;
 	/// <summary>The attacker's movement, which carries an attack that travels (<see cref="AttackDefinition.TravelDistance"/>).</summary>
 	[Export] public MovementComponent Movement { get; set; }
 	/// <summary>A run that meets a wall within about 60° of head-on ends there; a glancing wall slides it along.</summary>
@@ -214,7 +215,10 @@ public partial class AttackController : Node, IParryInterruptible
 		_executionSequence++;
 		_preparedAttack = attack;
 		_currentAttack = def;
-		_indicatorFootprint = def.IsRanged || attack.Spell != null ? [] : def.MeleeContact.FootprintOutline();
+		// A spell warns as the spell strikes, whatever cast plays it; weapon attacks as their delivery reaches.
+		_warning = attack.Spell is { } release ? release.Spell?.Warning(release.Context.Power.Level) ?? default
+			: def.IsRanged ? AttackWarning.Aimed(def.Range, def.AimingAngle)
+			: AttackWarning.Covering(def.MeleeContact.FootprintOutline());
 		_lane = null;
 		_currentHit = hit;
 		_targetMask = targetMask;
@@ -346,7 +350,12 @@ public partial class AttackController : Node, IParryInterruptible
 			if (!_releaseStarted && _elapsedTime >= _currentAttack.HitWindowStart)
 			{
 				_releaseStarted = true;
-				ReleaseSpell(_preparedAttack.Spell);
+				var execution = _preparedAttack;
+				ReleaseSpell(execution.Spell);
+				if (!ReferenceEquals(execution, _preparedAttack)) return;
+				// The spell shows its own strike, so its warning flashes once and fades rather than covering it.
+				UpdateIndicator(AttackIndicatorStage.Released);
+				Indicator?.End(CurrentExecutionId, false);
 			}
 		}
 		else if (_currentAttack.IsRanged)
@@ -409,7 +418,7 @@ public partial class AttackController : Node, IParryInterruptible
 						("has_geometry", swooshTriggered && _swoosh.Mesh?.GetSurfaceCount() > 0),
 						("triggered", swooshTriggered), ("reason", swooshReason));
 		}
-		if (!_releaseStarted || !_currentAttack.IsRanged)
+		if (!_releaseStarted)
 		{
 			bool overlapsContact = _elapsedTime >= _currentAttack.HitWindowStart && previous <= _currentAttack.HitWindowEnd;
 			if (overlapsContact) UpdateIndicator(AttackIndicatorStage.Attacking);
@@ -510,12 +519,13 @@ public partial class AttackController : Node, IParryInterruptible
 		float length = Mathf.Snapped(Mathf.Max(0, clear - reach), LaneStep);
 		if (_lane != null && Mathf.IsEqualApprox(length, _laneLength)) return _lane;
 		_laneLength = length;
-		int count = _indicatorFootprint.Length;
+		Vector2[] footprint = _warning.Footprint;
+		int count = footprint.Length;
 		var points = new Vector2[count * 2];
 		for (int i = 0; i < count; i++)
 		{
-			points[i] = _indicatorFootprint[i];
-			points[count + i] = _indicatorFootprint[i] + new Vector2(0, -length);
+			points[i] = footprint[i];
+			points[count + i] = footprint[i] + new Vector2(0, -length);
 		}
 		// The hull comes back closed, its first point repeated at the end.
 		var hull = Geometry2D.ConvexHull(points);
@@ -523,25 +533,28 @@ public partial class AttackController : Node, IParryInterruptible
 		return _lane;
 	}
 
-	/// <summary>Build the warning from this execution's current tracking or already captured release data.</summary>
+	/// <summary>
+	/// Build the execution's <see cref="AttackWarning"/> from its current tracking or already captured release data: an
+	/// aimed warning tracks its target like a shot, a footprint lies around the attacker.
+	/// </summary>
 	private void UpdateIndicator(AttackIndicatorStage stage)
 	{
-		if (Indicator == null || _currentAttack == null || _preparedAttack?.Spell != null) return;
+		if (Indicator == null || _currentAttack == null || _warning.Shape == AttackWarningShape.None) return;
 		if (!Indicator.Enabled || (_actor is EnemyBase { Invisibility.IsInvisible: true })) { Indicator.Clear(); return; }
+		bool aimed = _warning.Shape == AttackWarningShape.Aimed;
 		Vector3 origin = _actor.GlobalPosition;
 		Vector3 direction = HasCommittedFacing ? CommittedFacing : GetActorForward();
-		float length = _currentAttack.Range;
+		float length = _warning.Reach;
 		Vector3[] directions = null;
 		Vector2[] footprint = _currentAttack.Travels && stage is AttackIndicatorStage.Aiming or AttackIndicatorStage.Committed
-			? TravelLane(origin, direction) : _indicatorFootprint;
-		if (_currentAttack.IsRanged)
+			? TravelLane(origin, direction) : _warning.Footprint;
+		if (aimed)
 		{
 			Node3D warningTarget;
 			if (IsProjectileAimLocked)
 			{
 				origin = _projectileAimOrigin;
 				direction = _projectileAimDirection;
-				length = _currentAttack.Range;
 				warningTarget = _projectileAimTarget;
 			}
 			else if (_releaseStarted && _releaseDirections.Count > 0)
@@ -552,7 +565,7 @@ public partial class AttackController : Node, IParryInterruptible
 			}
 			else
 			{
-				warningTarget = FindReleaseTarget(_currentAttack.Range, _currentAttack.AimingAngle, out float fallbackHeight, _currentAttack.Flight.Lobs);
+				warningTarget = FindReleaseTarget(length, _warning.AimHalfAngleDegrees, out float fallbackHeight, _currentAttack.Flight.Lobs);
 				origin = GetProjectileOrigin();
 				if (warningTarget != null) direction = GetDirectionToTarget(origin, warningTarget, fallbackHeight);
 			}
@@ -562,18 +575,16 @@ public partial class AttackController : Node, IParryInterruptible
 			length = Mathf.Min(length, WorldSight.ClearDistance(_actor.GetWorld3D(), origin, direction, length));
 			if (length <= 0.05f || origin.DistanceTo(target.GlobalPosition) > length + 0.1f)
 			{ Indicator.Clear(); return; }
-			if (directions == null)
-				directions = GetProjectileDirections(direction).ToArray();
+			directions ??= GetProjectileDirections(direction).ToArray();
 		}
 		float aimProgress = 1;
-		if (_currentAttack.IsRanged && stage == AttackIndicatorStage.Aiming)
+		if (aimed && stage == AttackIndicatorStage.Aiming)
 		{
 			float lockTime = _currentAttack.HitWindowStart - _currentAttack.ProjectileAimLockDuration;
 			aimProgress = lockTime > 0 ? Mathf.Clamp(_elapsedTime / lockTime, 0, 1) : 1;
 		}
 		Indicator.Present(new AttackIndicatorFrame(CurrentExecutionId, stage, _currentAttack.ThreatTier,
-			_currentAttack.IsRanged, origin, direction, length, footprint, directions, aimProgress,
-			_currentAttack.IsRanged ? _currentAttack.AimingAngle : 0));
+			aimed, origin, direction, length, footprint, directions, aimProgress, _warning.AimHalfAngleDegrees));
 	}
 
 	private void CommitMeleeFacing()
