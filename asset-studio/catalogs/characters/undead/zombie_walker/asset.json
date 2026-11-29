@@ -1,0 +1,67 @@
+{
+  "triangles": 6182,
+  "joints": 41,
+  "bounds": [
+    [
+      -0.9469238665483691,
+      -0.10797381744817452,
+      -1.9838718861325537
+    ],
+    [
+      0.9304746262529432,
+      2.1773802293441284,
+      1.0508906168695225
+    ]
+  ],
+  "clips": [
+    "Death_A",
+    "Death_A_Pose",
+    "Hit_A",
+    "Unarmed_Idle",
+    "Unarmed_Melee_Attack_Punch_A",
+    "Walking_D_Skeletons"
+  ],
+  "key": "undead/zombie_walker",
+  "rig": "skeleton",
+  "roles": {
+    "Idle": "Unarmed_Idle",
+    "Walk": "Walking_D_Skeletons",
+    "Attack": "Unarmed_Melee_Attack_Punch_A",
+    "Death": "Death_A"
+  },
+  "loops": [
+    "Unarmed_Idle",
+    "Walking_D_Skeletons"
+  ],
+  "scale": 1,
+  "source_inputs": "f795f8188451e4fa275062f9037c6c64c202be72ead3b30362e84a24a26c228c",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "character.json#concept"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "Codex ImageGen edit of reference.png with the Orc Warrior lineup as the in-game style reference",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true,
+      "task_id": "6388c509-e415-4da8-b4c4-5aaedc538fad"
+    },
+    "authoring": "zombie_walker_rigged.blend is built with studio.py reconstruct build undead/zombie_walker. The untextured parts were registered at 2.16 m, reduced by part, fitted to the KayKit skeleton and shaded with a palette atlas. The boot and exposed foot are separate meshes in the Blender source."
+  }
+}

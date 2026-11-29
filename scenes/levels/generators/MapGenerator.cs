@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Godot.Collections;
 
 [Tool]
 public partial class MapGenerator : Node3D
@@ -84,7 +83,7 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	private const int OcclusionMargin = 2;
 
-	public Array<SpawnPoint> EnemySpawnPoints;
+	public Godot.Collections.Array<SpawnPoint> EnemySpawnPoints;
 
 	/// <summary>The level this generator builds, if any: its gatekeeper marker and threat profile.</summary>
 	private Level _level;
@@ -593,26 +592,27 @@ public partial class MapGenerator : Node3D
 		// Secret rooms hold no monsters.
 		var hidden = TilesBehindSecrets();
 		var pools = WaterSites(hidden);
-		var drawn = MobFactory.CreatePacks(DungeonDepth, _level?.ThreatProfile, _random.Encounters, pools.Count);
 		var plan = Floor.Encounter;
+		var gatekeeperSite = plan?.Gatekeeper != null ? Floor.GatekeeperSite : null;
+		// Chest mimics and the reserved gatekeeper site keep packs at a distance like any other pack.
+		var spawnPoints = EnemySpawnPoints.Select(spawn => spawn.GlobalPosition).ToList();
+		if (gatekeeperSite is Transform3D reserved) spawnPoints.Add(reserved.Origin);
+
+		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point))).ToList();
+		var roomSites = LandRoomSites(candidates, spawnPoints);
+		var drawn = MobFactory.CreatePacks(DungeonDepth, _level?.ThreatProfile, _random.Encounters, pools.Count, roomSites.Keys.ToHashSet());
 		GD.Print($"Generating {drawn.Count} packs of {drawn.Sum(pack => pack.Members.Length)} monsters...");
 		// Pack IDs keep each pack's place in the draw, whichever habitat places it.
-		var byHabitat = drawn.Select((pack, index) => (pack, index)).ToLookup(entry => entry.pack.InWater, entry => (Pack: entry.pack.Members, Index: entry.index));
+		var byHabitat = drawn.Select((pack, index) => (Pack: pack, Index: index)).ToLookup(entry => entry.Pack.InWater);
 		var packs = byHabitat[false].ToList();
 
-		// Monsters already waiting on the floor (chest mimics) keep packs at a distance like any other pack.
-		var spawnPoints = EnemySpawnPoints.Select(spawn => spawn.GlobalPosition).ToList();
 		int first = 0;
-		if (plan?.Gatekeeper != null && Floor.GatekeeperSite is Transform3D site)
+		if (gatekeeperSite is Transform3D site)
 		{
 			Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, site);
-			spawnPoints.Add(site.Origin);
 			first = 1;
 		}
 
-		// Candidate selection uses map tiles and collision clearance, not navigation routes.
-		// Keep the initial encounter baseline reproducible even in headless validation.
-		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point))).ToList();
 		if (candidates.Count == 0)
 		{
 			GD.PrintErr("Cannot generate enemy spawn points: no valid map tiles found.");
@@ -623,7 +623,10 @@ public partial class MapGenerator : Node3D
 		for (int slot = first; slot < packs.Count; slot++)
 		{
 			var (pack, p) = packs[slot];
-			if (!TryPickSpawn(candidates, point => point, spawnPoints, out var anchor))
+			bool special = nests > 0 || (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null);
+			Vector3 anchor = default;
+			bool preferred = !special && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
+			if (!preferred && !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
 			{
 				GD.PrintErr("Could not find a valid enemy spawn point.");
 				continue;
@@ -646,7 +649,7 @@ public partial class MapGenerator : Node3D
 			}
 
 			var members = new List<Vector3> { anchor };
-			for (int m = 0; m < pack.Length; m++)
+			for (int m = 0; m < pack.Members.Length; m++)
 			{
 				var point = anchor;
 				if (m > 0)
@@ -660,10 +663,66 @@ public partial class MapGenerator : Node3D
 					spawnPoints.Add(point);
 				}
 				// Enemy scenes are loaded lazily by the factory to keep unused variants out of memory.
-				if (pack[m] != null) AddEnemySpawnPoint(pack[m], $"{id}:{m}", new Transform3D(heading, point));
+				if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", new Transform3D(heading, point));
 			}
 		}
-		PlaceWaterPacks(byHabitat[true].ToList(), pools, spawnPoints);
+		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
+	}
+
+	/// <summary>Reachable room anchors with space around them before ordinary packs claim the floor.</summary>
+	private Dictionary<string, List<Vector3>> LandRoomSites(List<Vector3> candidates, List<Vector3> spawnPoints)
+	{
+		var sites = new Dictionary<string, List<Vector3>>();
+		foreach (var point in candidates)
+		{
+			int roomId = Floor.RoomIdAt(point);
+			if (roomId < 0 || !Floor.IsReachable(point) || Floor.IsInGatekeeperArena(point) || Floor.IsBlockedSpawnPoint(point, spawnPoints)) continue;
+			string typeId = Floor.Rooms[roomId].TypeId;
+			if (string.IsNullOrEmpty(typeId)) continue;
+			if (!sites.TryGetValue(typeId, out var room)) sites.Add(typeId, room = []);
+			room.Add(point);
+		}
+		return sites;
+	}
+
+	/// <summary>Among open room types, favor the most members' preferences, using their list order to break ties.</summary>
+	private bool TryPickPreferredSpawn(MonsterSpawnProfile[] profiles, IReadOnlyDictionary<string, List<Vector3>> roomSites,
+		List<Vector3> spawnPoints, out Vector3 anchor)
+	{
+		anchor = default;
+		if (profiles.Length == 0) return false;
+
+		var bestSites = new List<Vector3>();
+		int bestMatches = 0, bestRank = 0;
+		float chance = 0;
+		foreach (var (typeId, sites) in roomSites)
+		{
+			int matches = 0, rank = 0;
+			float roomChance = 0;
+			foreach (var profile in profiles)
+			{
+				int index = profile.PreferenceRank(typeId);
+				if (index < 0) continue;
+				matches++;
+				rank += index;
+				roomChance = Math.Max(roomChance, profile.PreferredRoomChance);
+			}
+			if (matches == 0 || matches < bestMatches || (matches == bestMatches && rank > bestRank)) continue;
+			var open = sites.Where(point => !Floor.IsBlockedSpawnPoint(point, spawnPoints)).ToArray();
+			if (open.Length == 0) continue;
+			if (matches > bestMatches || rank < bestRank)
+			{
+				bestSites.Clear();
+				bestMatches = matches;
+				bestRank = rank;
+				chance = 0;
+			}
+			bestSites.AddRange(open);
+			chance = Math.Max(chance, roomChance);
+		}
+		if (chance <= 0 || (chance < 1 && _random.Encounters.Randf() >= chance)) return false;
+		anchor = bestSites[_random.Encounters.RandiRange(0, bestSites.Count - 1)];
+		return true;
 	}
 
 	/// <summary>How far inside a pool a water monster lurks from the bank it faces.</summary>
@@ -695,7 +754,7 @@ public partial class MapGenerator : Node3D
 	}
 
 	/// <summary>Puts each water pack in a pool of its own, at a bank spot spaced from the packs already placed.</summary>
-	private void PlaceWaterPacks(List<(PackedScene[] Pack, int Index)> packs, List<List<Transform3D>> pools, List<Vector3> spawnPoints)
+	private void PlaceWaterPacks(IEnumerable<(EncounterPack Pack, int Index)> packs, List<List<Transform3D>> pools, List<Vector3> spawnPoints)
 	{
 		var open = pools.ToList();
 		foreach (var (pack, p) in packs)
@@ -714,7 +773,7 @@ public partial class MapGenerator : Node3D
 				continue;
 			}
 			spawnPoints.Add(spot.Origin);
-			AddEnemySpawnPoint(pack[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
+			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
 		}
 	}
 
@@ -941,7 +1000,7 @@ public partial class MapGenerator : Node3D
 				spawnPoint.QueueFree();
 			}
 		}
-		EnemySpawnPoints = new Array<SpawnPoint>();
+		EnemySpawnPoints = new Godot.Collections.Array<SpawnPoint>();
 
 		if (FloorContent != null)
 		{

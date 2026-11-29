@@ -1,0 +1,13 @@
+{
+  "key": "undead/ghoul",
+  "inputs": "e0aba76de90301955b30653a0a859bc49f60b8e2a721f7e108b1446ca22fef2e",
+  "files": {
+    "model.glb": "1b07a138ecbcd95b0fb07c82e28878f38f102a4a4752e40688dbef83a38517bf",
+    "lineup.png": "cc1f9574581f2dd91e4716e6216eeec12a9c3e5020ae02aa2b877fed2a852def",
+    "lineup.gif": "95529492f589b8f366e7f4e333ac9998bfa3995fce943a9f05322fbcd4c2d584",
+    "asset.json": "a5c82fb491129764fc47e241826af39e3ddaf8bd7cd54e68463af27917350942"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

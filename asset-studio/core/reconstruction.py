@@ -130,6 +130,12 @@ def check_config(config):
     unknown = {s for slots in config["slots"].values() for s in slots} - set(config["palette"])
     if unknown:
         problems.append(f"slots missing from the palette: {sorted(unknown)}")
+    if unknown := set(config.get("emissive_slots", ())) - set(config["palette"]):
+        problems.append(f"emissive_slots missing from the palette: {sorted(unknown)}")
+    for part, marks in config.get("front_marks", {}).items():
+        for mark in marks:
+            if mark["slot"] not in config["slots"].get(part, ()) or any(r <= 0 for r in mark["radii"]):
+                problems.append(f"front_marks for {part} need a part palette slot and positive radii")
     problems += [f"center_on names unknown part {p}" for p in config.get("center_on", ()) if p not in parts]
     problems += [f"rings name unknown part {p}" for p in config.get("rings", {}) if p not in parts]
     problems += [f"by_island names unknown part {p}" for p in config.get("by_island", ()) if p not in parts]

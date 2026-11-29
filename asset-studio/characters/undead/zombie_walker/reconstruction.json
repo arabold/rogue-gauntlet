@@ -1,0 +1,404 @@
+{
+  "height": 2.16,
+  "center_on": [
+    "Boot_L",
+    "BareFoot_R"
+  ],
+  "parts": {
+    "Hair": [
+      0
+    ],
+    "Head": [
+      1
+    ],
+    "Torso": [
+      2
+    ],
+    "Trousers": [
+      3
+    ],
+    "Arm_L": [
+      4
+    ],
+    "Arm_R": [
+      5
+    ],
+    "Boot_L": [
+      6
+    ],
+    "BareFoot_R": [
+      7
+    ],
+    "Teeth": [
+      8,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "Eyes": [
+      9,
+      10
+    ]
+  },
+  "budgets": {
+    "Hair": 1250,
+    "Head": 1250,
+    "Torso": 650,
+    "Trousers": 660,
+    "Arm_L": 560,
+    "Arm_R": 560,
+    "Boot_L": 370,
+    "BareFoot_R": 300,
+    "Teeth": 215,
+    "Eyes": 250
+  },
+  "by_island": [
+    "Teeth",
+    "Eyes"
+  ],
+  "joints": {
+    "shoulder.l": [
+      0.273,
+      -0.013,
+      1.125
+    ],
+    "forearm.l": [
+      0.438,
+      -0.005,
+      0.897
+    ],
+    "fist_tip.l": [
+      0.623,
+      -0.115,
+      0.43
+    ],
+    "hip.l": [
+      0.164,
+      0.037,
+      0.635
+    ],
+    "knee.l": [
+      0.209,
+      0.0,
+      0.421
+    ],
+    "ankle.l": [
+      0.241,
+      0.02,
+      0.212
+    ],
+    "foot_tip.l": [
+      0.262,
+      -0.108,
+      0.082
+    ],
+    "toe_tip.l": [
+      0.279,
+      -0.29,
+      0.043
+    ],
+    "hips": [
+      0,
+      0.031,
+      0.635
+    ],
+    "spine": [
+      0,
+      0.034,
+      0.812
+    ],
+    "chest": [
+      0,
+      0.034,
+      1.01
+    ],
+    "neck": [
+      0,
+      -0.014,
+      1.198
+    ]
+  },
+  "smooth_angle": 35,
+  "shades": [
+    0.55,
+    0.68,
+    0.78,
+    0.88,
+    1.0,
+    1.1
+  ],
+  "min_island": 8,
+  "palette": {
+    "skin": {
+      "base": [
+        158,
+        170,
+        146
+      ],
+      "match": [
+        155,
+        156,
+        134
+      ]
+    },
+    "skin_foot": {
+      "base": [
+        135,
+        157,
+        111
+      ],
+      "match": [
+        121,
+        140,
+        94
+      ]
+    },
+    "eye_white": {
+      "base": [
+        230,
+        222,
+        184
+      ],
+      "match": [
+        227,
+        215,
+        180
+      ]
+    },
+    "pupil": [
+      27,
+      26,
+      21
+    ],
+    "mouth": {
+      "base": [
+        66,
+        35,
+        32
+      ],
+      "match": [
+        83,
+        36,
+        24
+      ]
+    },
+    "hair": [
+      152,
+      119,
+      76
+    ],
+    "shirt": [
+      146,
+      107,
+      76
+    ],
+    "bandage": [
+      216,
+      195,
+      148
+    ],
+    "stitch": {
+      "base": [
+        183,
+        163,
+        113
+      ],
+      "match": [
+        170,
+        150,
+        110
+      ]
+    },
+    "pants": [
+      78,
+      87,
+      110
+    ],
+    "patch": {
+      "base": [
+        152,
+        118,
+        102
+      ],
+      "match": [
+        136,
+        112,
+        101
+      ]
+    },
+    "boot": [
+      126,
+      92,
+      61
+    ],
+    "boot_sole": [
+      69,
+      49,
+      30
+    ],
+    "tooth": [
+      230,
+      203,
+      111
+    ]
+  },
+  "slots": {
+    "Hair": [
+      "hair"
+    ],
+    "Head": [
+      "skin",
+      "mouth"
+    ],
+    "Torso": [
+      "shirt",
+      "skin"
+    ],
+    "Trousers": [
+      "pants",
+      "patch",
+      "stitch"
+    ],
+    "Arm_L": [
+      "skin",
+      "bandage"
+    ],
+    "Arm_R": [
+      "skin",
+      "bandage"
+    ],
+    "Boot_L": [
+      "boot",
+      "boot_sole",
+      "bandage"
+    ],
+    "BareFoot_R": [
+      "skin_foot"
+    ],
+    "Teeth": [
+      "tooth"
+    ],
+    "Eyes": [
+      "eye_white",
+      "pupil"
+    ]
+  },
+  "regions": {
+    "mouth": {
+      "z": [
+        1.24,
+        1.495
+      ],
+      "half_width": 0.215,
+      "facing": 0.26
+    }
+  },
+  "undersides": {
+    "Boot_L": {
+      "slot": "boot_sole",
+      "facing": 0.42
+    }
+  },
+  "rig": {
+    "kind": "humanoid",
+    "arm_fractions": {
+      "elbow": 0.41,
+      "wrist": 0.63,
+      "hand": 0.73
+    },
+    "head_length": 0.37,
+    "weights": {
+      "Hair": "head",
+      "Head": "head",
+      "Teeth": "head",
+      "Eyes": "head",
+      "Torso": {
+        "blend": [
+          "hips",
+          "spine",
+          "chest"
+        ],
+        "caps": {
+          "upperarm.l": "shoulder.l",
+          "upperarm.r": "shoulder.r"
+        },
+        "cap_radius": [
+          0.08,
+          0.23
+        ],
+        "cap_share": 0.83
+      },
+      "Trousers": {
+        "blend": [
+          "hips",
+          "upperleg.l",
+          "upperleg.r",
+          "lowerleg.l",
+          "lowerleg.r"
+        ],
+        "power": 8.0
+      },
+      "Arm_L": [
+        "upperarm.l",
+        "lowerarm.l",
+        "wrist.l",
+        "hand.l"
+      ],
+      "Arm_R": [
+        "upperarm.r",
+        "lowerarm.r",
+        "wrist.r",
+        "hand.r"
+      ],
+      "Boot_L": [
+        "lowerleg.l",
+        "foot.l",
+        "toes.l"
+      ],
+      "BareFoot_R": [
+        "lowerleg.r",
+        "foot.r",
+        "toes.r"
+      ]
+    },
+    "clips": [
+      "Unarmed_Idle",
+      "Walking_D_Skeletons",
+      "Unarmed_Melee_Attack_Punch_A",
+      "Death_A",
+      "Hit_A",
+      "Death_A_Pose"
+    ],
+    "idle": "Unarmed_Idle"
+  },
+  "name": "ZombieWalker",
+  "front_marks": {
+    "Eyes": [
+      {
+        "slot": "pupil",
+        "center": [
+          -0.185,
+          1.622
+        ],
+        "radii": [
+          0.024,
+          0.025
+        ]
+      },
+      {
+        "slot": "pupil",
+        "center": [
+          0.196,
+          1.593
+        ],
+        "radii": [
+          0.019,
+          0.021
+        ]
+      }
+    ]
+  }
+}

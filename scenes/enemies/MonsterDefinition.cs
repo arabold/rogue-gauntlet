@@ -49,6 +49,8 @@ public partial class MonsterDefinition : Resource
 	[Export(PropertyHint.Range, "0,32")] public int MaximumPerFloor { get; set; }
 	/// <summary>Where floors place it. A water monster lurks alone, so its packs hold only it.</summary>
 	[Export] public MonsterHabitat Habitat { get; set; }
+	/// <summary>Optional room and weight preferences for ordinary land packs.</summary>
+	[Export] public MonsterSpawnProfile SpawnProfile { get; set; }
 
 	[ExportGroup("Stats")]
 	[Export(PropertyHint.Range, "1,10000,1,or_greater")] public float MaxHealth { get; set; } = 10;
@@ -75,6 +77,8 @@ public partial class MonsterDefinition : Resource
 		context.Check(MonsterValidationContext.IsPositive(BalanceDepth), "Definition.BalanceDepth: must be positive and finite.");
 		context.Check(MonsterValidationContext.IsNonnegative(SpeedScale), "Definition.SpeedScale: must be nonnegative and finite.");
 		context.Check(MaximumPerFloor >= 0, "Definition.MaximumPerFloor: must be 0 (unlimited) or more.");
+		if (SpawnProfile != null)
+			using (context.Scope("SpawnProfile")) SpawnProfile.Validate(context);
 		context.Check(MonsterValidationContext.IsPositive(MaxHealth), "Definition.MaxHealth: must be positive and finite.");
 		context.Check(MonsterValidationContext.IsNonnegative(MoveSpeed), "Definition.MoveSpeed: must be nonnegative and finite.");
 		context.Check(MonsterValidationContext.IsNonnegative(Armor), "Definition.Armor: must be nonnegative and finite.");
