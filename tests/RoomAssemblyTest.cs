@@ -213,29 +213,34 @@ public class RoomAssemblyTest
 
 	/// <summary>
 	/// A step that names motifs runs only on a floor carrying one: an undead floor strews bones through the guardroom and
-	/// any other floor leaves it tidy. A preview without a floor (no motifs given) runs every step.
+	/// any other floor leaves it tidy, whether the guardroom stands alone or as a member of a room group (the way gauntlets
+	/// and boss halls are placed). A preview without a floor (no motifs given) runs every step.
 	/// </summary>
 	[TestCase]
 	public void MotifStepsRunOnlyOnFloorsCarryingTheirMotif()
 	{
 		var type = Load("garrison/guardroom");
-		int undead = 0, plain = 0;
+		var group = new RoomGroup { Id = "guardroom_group", Members = [new RoomGroupMember { Options = [type], SlotId = "guardroom" }] };
+		var bones = new Dictionary<(RoomDefinition Definition, bool Undead), int>();
 		for (ulong seed = 1; seed <= 8; seed++)
+		foreach (var definition in new RoomDefinition[] { type, group })
+		foreach (bool undead in new[] { true, false })
 		{
-			foreach (var (motifs, count) in new[] { (new HashSet<string> { "undead" }, 1), (new HashSet<string>(), 0) })
+			var motifs = undead ? new HashSet<string> { "undead" } : new HashSet<string>();
+			var cluster = RoomAssembler.AssembleCluster(definition, seed, new RoomAssemblyOptions { Realm = "garrison", Motifs = motifs });
+			try
 			{
-				var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Realm = "garrison", Motifs = motifs });
-				try
-				{
-					int bones = blueprint.Pieces.Count(piece => piece.Prop.Id == "bone_pile");
-					if (count == 1) undead += bones;
-					else plain += bones;
-				}
-				finally { blueprint.Room.Free(); }
+				bones[(definition, undead)] = bones.GetValueOrDefault((definition, undead)) + cluster.Members
+					.SelectMany(member => member.Room.GetNode("Props").GetChildren())
+					.Count(prop => prop.HasMeta("prop_id") && prop.GetMeta("prop_id").AsString() == "bone_pile");
 			}
+			finally { cluster.Free(); }
 		}
-		AssertInt(undead).IsGreater(0);
-		AssertInt(plain).IsEqual(0);
+		foreach (var definition in new RoomDefinition[] { type, group })
+		{
+			AssertInt(bones[(definition, true)]).OverrideFailureMessage($"{definition.Id}: no bones on undead floors").IsGreater(0);
+			AssertInt(bones[(definition, false)]).OverrideFailureMessage($"{definition.Id}: bones on a floor without undead").IsEqual(0);
+		}
 	}
 
 	/// <summary>Rugs fit whole on the floor, use fringed ends in narrow fields and skip fields too small for two pieces.</summary>
