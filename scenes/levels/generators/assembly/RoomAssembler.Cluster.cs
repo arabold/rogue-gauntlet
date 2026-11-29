@@ -99,10 +99,10 @@ public static partial class RoomAssembler
 					}
 
 					var selected = Weighted.Pick(unfailed, def => def.Weight, pickRng);
-					bool applyFit = options.RequiredFit != null && (member.SlotId == "boss" || (count == 1 && i == 0));
 					var memberOptions = new RoomAssemblyOptions
 					{
 						Realm = options.Realm,
+						Motifs = options.Motifs,
 						Furnish = options.Furnish,
 						AllowSecretDoors = member.AllowSecretDoors ? options.AllowSecretDoors : false,
 						DoorChance = member.DoorChanceOverride >= 0f ? member.DoorChanceOverride : options.DoorChance,
@@ -110,7 +110,6 @@ public static partial class RoomAssembler
 						SecretDetection = options.SecretDetection,
 						MinDoorways = minDoorways,
 						MaxDoorways = maxDoorways,
-						RequiredFit = applyFit ? options.RequiredFit : null,
 					};
 
 					RoomCluster child;

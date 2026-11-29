@@ -21,11 +21,11 @@ public partial class CornersStep : FurnishingStep
 			if (room.EndsAtCorner(run)) corners.Add((run, false));
 		}
 		Shuffle(corners, rng);
-		int count = 0;
+		int count = 0, limit = Limit(room);
 		var plan = Next(room, rng, out var choice);
 		foreach (var (run, atStart) in corners)
 		{
-			if (count >= MaximumCount || plan.IsEmpty) break;
+			if (count >= limit || plan.IsEmpty) break;
 			if (Diagonal)
 			{
 				if (!TryPlaceDiagonal(room, choice, plan, run, atStart)) continue;

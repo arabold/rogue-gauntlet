@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CrossFireStep.cs" id="hazard_step"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/crypt_walls.tres" id="w_crypt_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/catacomb_walls.tres" id="w_crypt_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="f_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="f_flagstones_ruined_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="f_checker_floor"]
@@ -28,7 +28,6 @@ script = ExtResource("rectangle")
 Weight = 1.0
 MinimumSize = Vector2i(3, 5)
 MaximumSize = Vector2i(3, 7)
-OddWidth = true
 metadata/_custom_type_script = ExtResource("rectangle")
 
 [sub_resource type="Resource" id="fire_rows"]
@@ -80,7 +79,6 @@ script = ExtResource("room_type")
 Id = "gargoyle_crypt"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Shapes = [SubResource("shape")]
-MinimumFloorTiles = 15
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

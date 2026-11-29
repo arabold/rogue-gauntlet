@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord.glb" id="human"]
+[ext_resource type="PackedScene" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord_transformed.glb" id="winged"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_definition.tres" id="definition"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/vampire_overlord_smoke.tscn" id="smoke"]
+[ext_resource type="Script" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase"]
+[ext_resource type="Script" path="res://scenes/enemies/TransformationComponent.cs" id="transformation"]
+[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
+
+[ext_resource type="Script" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("binding")
+Style = &"vampire.cast"
+Clip = &"Cast"
+ContactStart = 0.5
+ContactEnd = 0.64
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("binding")
+Style = &"vampire.bite"
+Clip = &"SwoopBite"
+ContactStart = 0.42
+ContactEnd = 0.91
+
+[sub_resource type="Resource" id="retreat"]
+script = ExtResource("binding")
+Style = &"vampire.retreat"
+Clip = &"SwoopRetreat"
+
+[sub_resource type="Resource" id="animation_profile"]
+script = ExtResource("profile")
+Bindings = [SubResource("cast"), SubResource("bite"), SubResource("retreat")]
+
+[sub_resource type="AnimationNodeAnimation" id="idle"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="walk"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeTimeScale" id="walk_speed"]
+
+[sub_resource type="AnimationNodeBlendTree" id="locomotion_walk"]
+nodes/Animation/node = SubResource("walk")
+nodes/TimeScale/node = SubResource("walk_speed")
+node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
+
+[sub_resource type="AnimationNodeAnimation" id="hit"]
+animation = &"Hit"
+
+[sub_resource type="AnimationNodeAnimation" id="death"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="dead"]
+animation = &"Dead"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="start"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="to_walk"]
+xfade_time = 0.16
+advance_mode = 2
+advance_expression = "IsMoving"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="to_idle"]
+xfade_time = 0.16
+advance_mode = 2
+advance_expression = "!IsMoving"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="to_hit"]
+xfade_time = 0.08
+advance_mode = 2
+advance_expression = "IsKnockedBack"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="after_hit"]
+xfade_time = 0.12
+advance_mode = 2
+advance_expression = "!IsKnockedBack"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="to_death"]
+xfade_time = 0.08
+advance_mode = 2
+advance_expression = "IsDead"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="after_death"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="states"]
+states/Idle/node = SubResource("idle")
+states/Idle/position = Vector2(230, 95)
+states/Walking/node = SubResource("locomotion_walk")
+states/Walking/position = Vector2(230, 245)
+states/Hit/node = SubResource("hit")
+states/Hit/position = Vector2(400, 245)
+states/Dying/node = SubResource("death")
+states/Dying/position = Vector2(580, 95)
+states/Dead/node = SubResource("dead")
+states/Dead/position = Vector2(740, 95)
+transitions = ["Start", "Idle", SubResource("start"), "Idle", "Walking", SubResource("to_walk"), "Walking", "Idle", SubResource("to_idle"), "Idle", "Hit", SubResource("to_hit"), "Walking", "Hit", SubResource("to_hit"), "Hit", "Idle", SubResource("after_hit"), "Idle", "Dying", SubResource("to_death"), "Walking", "Dying", SubResource("to_death"), "Hit", "Dying", SubResource("to_death"), "Dying", "Dead", SubResource("after_death")]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.88
+height = 3.26
+
+[sub_resource type="CapsuleShape3D" id="hurt"]
+radius = 1.04
+height = 3.42
+
+[node name="VampireOverlord" instance=ExtResource("base") node_paths=PackedStringArray("BodyShape", "ActionGate", "HealthPhases", "DashComponent")]
+Definition = ExtResource("definition")
+BodyShape = NodePath("CollisionShape3D")
+ActionGate = NodePath("ActorActionGateComponent")
+HealthPhases = NodePath("HealthPhaseComponent")
+DashComponent = NodePath("DashComponent")
+
+[node name="HumanModel" parent="Pivot" index="0" instance=ExtResource("human")]
+
+[node name="WingedModel" parent="Pivot" index="1" instance=ExtResource("winged")]
+visible = false
+
+[node name="VampireOverlordBody" parent="Pivot/HumanModel/VampireOverlordRig/Skeleton3D" index="0"]
+layers = 8
+
+[node name="VampireOverlordTransformedBody" parent="Pivot/WingedModel/VampireOverlordTransformedRig/Skeleton3D" index="0"]
+layers = 8
+
+[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent"]
+root_node = NodePath("../../Pivot/HumanModel")
+tree_root = SubResource("states")
+advance_expression_base_node = NodePath("..")
+anim_player = NodePath("../../Pivot/HumanModel/AnimationPlayer")
+
+[node name="AttackController" parent="." index="2" node_paths=PackedStringArray("ActionGate", "Movement")]
+ActionGate = NodePath("../ActorActionGateComponent")
+Movement = NodePath("../MovementComponent")
+
+[node name="MovementComponent" parent="." index="5" node_paths=PackedStringArray("ActionGate")]
+ActionGate = NodePath("../ActorActionGateComponent")
+MaxTurnRate = 135.0
+
+[node name="HurtBoxComponent" parent="." index="9"]
+position = Vector3(0, 1.71, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("hurt")
+
+[node name="Nameplate" parent="." index="10"]
+position = Vector3(0, 3.93, 0)
+
+[node name="CombatAnimationComponent" parent="." index="11"]
+AnimationPlayerPath = NodePath("../Pivot/HumanModel/AnimationPlayer")
+AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
+Profile = SubResource("animation_profile")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.63, 0)
+shape = SubResource("body")
+
+[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
+script = ExtResource("gate")
+AnimationComponent = NodePath("../CombatAnimationComponent")
+
+[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
+ActionGate = NodePath("../ActorActionGateComponent")
+Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
+
+[node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion")]
+Movement = NodePath("../MovementComponent")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+NaturalLocomotionSpeed = 3.0
+
+[node name="HealthPhaseComponent" type="Node" parent="." node_paths=PackedStringArray("Health")]
+script = ExtResource("phase")
+Health = NodePath("../HealthComponent")
+EnterHealthFractions = PackedFloat32Array(0.5)
+
+[node name="TransformationSmoke" parent="." instance=ExtResource("smoke")]
+position = Vector3(0, 1.7, 0)
+
+[node name="TransformationComponent" type="Node" parent="." node_paths=PackedStringArray("Phases", "HurtBox", "ActionGate", "CombatAnimation", "AnimationTree", "InitialModel", "TransformedModel", "TransformedAnimations", "Smoke")]
+script = ExtResource("transformation")
+Phases = NodePath("../HealthPhaseComponent")
+HurtBox = NodePath("../HurtBoxComponent")
+ActionGate = NodePath("../ActorActionGateComponent")
+CombatAnimation = NodePath("../CombatAnimationComponent")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+InitialModel = NodePath("../Pivot/HumanModel")
+TransformedModel = NodePath("../Pivot/WingedModel")
+TransformedAnimations = NodePath("../Pivot/WingedModel/AnimationPlayer")
+Smoke = NodePath("../TransformationSmoke")
+
+[node name="DashComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
+script = ExtResource("dash_script")
+Actor = NodePath("..")
+MovementComponent = NodePath("../MovementComponent")
+ActionGate = NodePath("../ActorActionGateComponent")
+AnimationComponent = NodePath("../CombatAnimationComponent")
+
+[editable path="Pivot/HumanModel"]
+[editable path="Pivot/WingedModel"]

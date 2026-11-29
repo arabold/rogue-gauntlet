@@ -18,7 +18,6 @@ public partial class RoomType : RoomDefinition
 {
 	[ExportGroup("Structure")]
 	[Export] public RoomShape[] Shapes { get; set; } = [];
-	[Export(PropertyHint.Range, "1,144")] public int MinimumFloorTiles { get; set; } = 1;
 	[Export(PropertyHint.Range, "1,4")] public int MinDoorways { get; set; } = 1;
 	[Export(PropertyHint.Range, "1,4")] public int MaxDoorways { get; set; } = 3;
 	[Export] public DoorwayPlacement DoorwayPlacement { get; set; }

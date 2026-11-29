@@ -41,7 +41,6 @@ public partial class FloorProfile : Resource
 	public RoomAssemblyOptions CreateRoomOptions(
 		string realm,
 		bool isProgressionRoom = false,
-		LargeActorFitProfile requiredFit = null,
 		int? minDoorways = null,
 		int? maxDoorways = null)
 	{
@@ -55,7 +54,6 @@ public partial class FloorProfile : Resource
 			SecretDetection = applySecretOverride ? SecretDetectionOverride : null,
 			MinDoorways = minDoorways,
 			MaxDoorways = maxDoorways,
-			RequiredFit = requiredFit,
 		};
 	}
 

@@ -117,7 +117,6 @@ Id = "root_cellar"
 Realms = PackedStringArray("garrison")
 Weight = 0.6
 Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("RectangleShape_Compact")]
-MinimumFloorTiles = 4
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.4

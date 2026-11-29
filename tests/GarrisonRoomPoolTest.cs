@@ -17,7 +17,7 @@ public class GarrisonRoomPoolTest
 	[TestCase]
 	public void EveryPooledRoomTypeIsDrawnByTheRealmsItBelongsTo()
 	{
-		var pool = TestFactories.Load<RoomPool>(Preset);
+		var pool = TestFactories.RoomPool();
 		var drawn = new HashSet<RoomDefinition>();
 		foreach (string realm in new[] { "garrison", "sewer", "jungle" })
 		{
@@ -31,30 +31,6 @@ public class GarrisonRoomPoolTest
 			}
 		}
 		AssertArray(pool.Rooms.Where(type => !drawn.Contains(type)).Select(type => type.Id).ToArray()).IsEmpty();
-	}
-
-	[TestCase]
-	public void EverySlotIsAssembledAndSeedReproducesItsGeometry()
-	{
-		var pool = TestFactories.Load<RoomPool>(Preset);
-		using var rng = new RandomNumberGenerator { Seed = 42 };
-		string first = "";
-		for (int index = 0; index < 8; index++)
-		{
-			var cluster = (index % 3) switch
-			{
-				0 => pool.CreateStandardRoom(rng),
-				1 => pool.CreateEntrance(rng),
-				_ => pool.CreateExit(rng),
-			};
-			AssertObject(cluster.PrimaryRoom.Type).IsNotNull();
-			if (index == 0) first = Signature(cluster.PrimaryRoom);
-			cluster.Free();
-		}
-		rng.Seed = 42;
-		var reset = pool.CreateStandardRoom(rng);
-		AssertString(Signature(reset.PrimaryRoom)).IsEqual(first);
-		reset.Free();
 	}
 
 	[TestCase]
@@ -124,10 +100,6 @@ public class GarrisonRoomPoolTest
 		}
 		return "";
 	}
-
-	private static string Signature(Room room) => string.Join("|", room.FloorGridMap.GetUsedCells().Select(cell =>
-			$"{cell}:{room.FloorGridMap.GetCellItem(cell)}:{room.FloorGridMap.GetCellItemOrientation(cell)}"))
-		+ string.Join("|", room.GetNode("Props").GetChildren().OfType<Node3D>().Select(prop => $"{prop.GetMeta("prop_id")}:{prop.Transform}"));
 
 	private static string Fingerprint(MapGenerator generator) => string.Join("|", generator.Map.Tiles.Cast<MapTile>())
 		+ string.Join("|", generator.EnemySpawnPoints.Select(spawn => $"{spawn.PersistentId}:{spawn.Scenes[0].ResourcePath}:{spawn.GlobalTransform}"))

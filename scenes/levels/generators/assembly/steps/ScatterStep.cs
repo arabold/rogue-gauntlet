@@ -10,10 +10,10 @@ public partial class ScatterStep : FurnishingStep
 
 	public override int Furnish(RoomBlueprint room, RandomNumberGenerator rng)
 	{
-		int count = 0;
+		int count = 0, limit = Limit(room);
 		var plan = Next(room, rng, out var choice);
 		var tiles = new System.Collections.Generic.List<Vector2I>(room.Footprint.Tiles);
-		for (int attempt = 0; attempt < Attempts && count < MaximumCount && !plan.IsEmpty; attempt++)
+		for (int attempt = 0; attempt < Attempts && count < limit && !plan.IsEmpty; attempt++)
 		{
 			bool wall = rng.Randf() < WallChance || plan.Pieces[0].Prop.BackToWall || plan.Pieces[0].Prop.Mount == PropMount.Wall;
 			bool placed;

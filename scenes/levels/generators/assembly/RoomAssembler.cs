@@ -26,8 +26,6 @@ public sealed record RoomAssemblyOptions
 	public SecretDetectionProfile SecretDetection { get; init; }
 	public int? MinDoorways { get; init; }
 	public int? MaxDoorways { get; init; }
-	/// <summary>Optional oversized-actor staging fit checked once structure and furnishing are placed.</summary>
-	public LargeActorFitProfile RequiredFit { get; init; }
 }
 
 /// <summary>
@@ -73,9 +71,9 @@ public static partial class RoomAssembler
 		int effectiveMinDoorways = options.MinDoorways ?? Math.Min(type.MinDoorways, effectiveMaxDoorways);
 		effectiveMaxDoorways = Math.Max(effectiveMinDoorways, effectiveMaxDoorways);
 		var doorways = ChooseDoorways(type, footprint, effectiveMinDoorways, effectiveMaxDoorways, shapeRng);
-		if (footprint.Count < type.MinimumFloorTiles || doorways.Count < effectiveMinDoorways || doorways.Count > effectiveMaxDoorways)
+		if (doorways.Count < effectiveMinDoorways || doorways.Count > effectiveMaxDoorways)
 		{
-			failure = "footprint too small or cannot fit the required doorways";
+			failure = "the shape cannot fit the required doorways";
 			return null;
 		}
 		using var wallRng = GenerationRandom.Create(seed, GenerationRandom.Decoration, $"{type.Id}:walls");
@@ -90,8 +88,7 @@ public static partial class RoomAssembler
 		var room = CreateRoom(type, floor.Library, walls.Library);
 		try
 		{
-			float maxClearance = options.RequiredFit != null ? Math.Max(ActorRadius, options.RequiredFit.MinimumClearance) : 0f;
-			var blueprint = new RoomBlueprint(room, type, footprint, doorways, seed, ActorRadius, maxClearance) { Shape = shape, Walls = walls, Floor = floor };
+			var blueprint = new RoomBlueprint(room, type, footprint, doorways, seed, ActorRadius) { Shape = shape, Walls = walls, Floor = floor };
 			var doors = AddDoorways(blueprint, options, doorRng, secretRng);
 			if (!walls.Build(blueprint, wallRng))
 			{
@@ -125,12 +122,6 @@ public static partial class RoomAssembler
 					room.Free();
 					return null;
 				}
-			}
-			if (options.RequiredFit != null && !blueprint.HasClearance(options.RequiredFit.MinimumClearance))
-			{
-				failure = $"no reachable space with clearance {options.RequiredFit.MinimumClearance:0.##}";
-				room.Free();
-				return null;
 			}
 			floor.Paint(blueprint, floorRng);
 			blueprint.EmitProps();

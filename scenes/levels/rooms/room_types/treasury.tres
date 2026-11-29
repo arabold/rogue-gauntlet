@@ -21,10 +21,11 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/sconce.tres" id="sconce"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/wall_shelf.tres" id="shelf"]
 
-[sub_resource type="Resource" id="shape"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("shape")
+Weight = 1.0
 MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(4, 4)
 metadata/_custom_type_script = ExtResource("shape")
 
 [sub_resource type="Resource" id="cache"]
@@ -51,7 +52,7 @@ script = ExtResource("corners")
 Id = "valuables"
 Content = [ExtResource("trunk"), ExtResource("box")]
 MinimumCount = 2
-MaximumCount = 3
+MaximumCount = 6
 metadata/_custom_type_script = ExtResource("corners")
 
 [sub_resource type="Resource" id="ledgers"]
@@ -59,7 +60,7 @@ script = ExtResource("along")
 Id = "ledger_shelves"
 Content = [ExtResource("bookcase")]
 MinimumCount = 1
-MaximumCount = 1
+MaximumCount = 2
 Sides = 1
 metadata/_custom_type_script = ExtResource("along")
 
@@ -87,8 +88,8 @@ script = ExtResource("scatter")
 Id = "decorative_coins"
 Content = [ExtResource("coins")]
 MinimumCount = 3
-MaximumCount = 5
 WallChance = 0.85
+Density = 0.75
 metadata/_custom_type_script = ExtResource("scatter")
 
 [sub_resource type="Resource" id="lighting"]
@@ -105,7 +106,7 @@ script = ExtResource("type")
 Id = "treasury"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
-Shapes = [SubResource("shape")]
+Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1
 MaxDoorways = 1
 DoorChance = 1.0

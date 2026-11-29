@@ -26,11 +26,11 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dark_wood_floor.tres" id="24_dark_wood_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planked_stone.tres" id="25_planked_stone"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(2, 2)
-MaximumSize = Vector2i(3, 3)
+MinimumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(4, 4)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
 
 [sub_resource type="Resource" id="step_desk"]
@@ -46,16 +46,16 @@ script = ExtResource("5_AlongWallsStep")
 Id = "records"
 Content = [ExtResource("6_bookcase"), ExtResource("7_scroll_rack"), ExtResource("8_trunk_large"), ExtResource("9_chest_treasury")]
 MinimumCount = 1
-MaximumCount = 3
 Spacing = 1.0
 AvoidDoorwayWalls = true
+Density = 0.38
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_regalia"]
 script = ExtResource("10_CornersStep")
 Id = "regalia"
 Content = [ExtResource("11_armor_stand"), ExtResource("12_candelabra")]
-MaximumCount = 2
+MaximumCount = 3
 metadata/_custom_type_script = ExtResource("10_CornersStep")
 
 [sub_resource type="Resource" id="step_trophies"]
@@ -70,8 +70,8 @@ metadata/_custom_type_script = ExtResource("13_WallDecorStep")
 script = ExtResource("18_ScatterStep")
 Id = "papers"
 Content = [ExtResource("19_book_stack"), ExtResource("20_coin_piles")]
-MaximumCount = 2
 WallChance = 0.7
+Density = 0.3
 metadata/_custom_type_script = ExtResource("18_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]
@@ -88,7 +88,7 @@ Id = "warden_office"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.7

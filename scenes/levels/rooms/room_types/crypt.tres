@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=53 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="4_lshape"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/crypt_walls.tres" id="5_crypt_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/catacomb_walls.tres" id="5_crypt_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="6_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="7_flagstones_ruine"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="8_checker_floor"]
@@ -38,21 +38,35 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="w_web_wall_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/grave_pedestal.tres" id="motif_grave_pedestal"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
 Weight = 2.0
 MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(5, 5)
-OddWidth = false
+MaximumSize = Vector2i(5, 7)
 metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
-[sub_resource type="Resource" id="LShape_2"]
+[sub_resource type="Resource" id="LShape_1"]
 script = ExtResource("4_lshape")
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(5, 5)
-ArmWidth = 2
+Weight = 1.0
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("4_lshape")
+
+[sub_resource type="Resource" id="CrossShape_2"]
+script = ExtResource("cross_shape")
+Weight = 0.6
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 6)
+metadata/_custom_type_script = ExtResource("cross_shape")
+
+[sub_resource type="Resource" id="RectangleShape_3"]
+script = ExtResource("3_rectangleshape")
+Weight = 1.0
+MinimumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(3, 3)
+metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
 [sub_resource type="Resource" id="AlongWallsStep_5"]
 script = ExtResource("16_alongwallsstep")
@@ -79,17 +93,17 @@ script = ExtResource("16_alongwallsstep")
 Id = "statues"
 Content = [ExtResource("21_statue"), ExtResource("22_statue_broken"), ExtResource("17_candle_pile"), ExtResource("c_candle_arc"), ExtResource("c_candle_plate")]
 MinimumCount = 1
-MaximumCount = 3
 Chance = 0.9
 Spacing = 2.0
+Density = 0.16
 metadata/_custom_type_script = ExtResource("16_alongwallsstep")
 
 [sub_resource type="Resource" id="ScatterStep_8"]
 script = ExtResource("26_scatterstep")
 Id = "bones"
 Content = [ExtResource("23_bone_pile"), ExtResource("24_floor_debris"), ExtResource("r_rubble_scatter"), ExtResource("25_vase_broken"), ExtResource("17_candle_pile"), ExtResource("c_candle_arc"), ExtResource("c_candle_stubs"), ExtResource("c_candle_plate"), ExtResource("c_candle_ring")]
-MaximumCount = 6
 WallChance = 0.5
+Density = 0.32
 metadata/_custom_type_script = ExtResource("26_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_9"]
@@ -115,13 +129,6 @@ Content = [ExtResource("p_sarcophagus"), ExtResource("p_sarcophagus_ro")]
 MinimumCount = 1
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("p_CenterStep")
-
-[sub_resource type="Resource" id="RectangleShape_Compact"]
-script = ExtResource("3_rectangleshape")
-Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 3)
-metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
 [sub_resource type="Resource" id="CornersStep_webs"]
 script = ExtResource("20_cornersstep")
@@ -166,8 +173,7 @@ Id = "crypt"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 0.5
-Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("RectangleShape_Compact")]
-MinimumFloorTiles = 8
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("CrossShape_2"), SubResource("RectangleShape_3")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.5

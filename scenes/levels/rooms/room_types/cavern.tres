@@ -30,36 +30,44 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_cluster.tres" id="motif_crystal_cluster"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_outcrop.tres" id="motif_crystal_outcrop"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
+Weight = 1.0
 MinimumSize = Vector2i(2, 3)
-MaximumSize = Vector2i(5, 5)
-OddWidth = false
+MaximumSize = Vector2i(6, 6)
 metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
-[sub_resource type="Resource" id="LShape_2"]
+[sub_resource type="Resource" id="LShape_1"]
 script = ExtResource("4_lshape")
+Weight = 1.0
 MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 6)
 ArmWidth = 2
 metadata/_custom_type_script = ExtResource("4_lshape")
 
-[sub_resource type="Resource" id="UShape_3"]
+[sub_resource type="Resource" id="UShape_2"]
 script = ExtResource("5_ushape")
 Weight = 0.7
-MinimumSize = Vector2i(3, 5)
-MaximumSize = Vector2i(4, 5)
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 7)
 WingWidth = 2
 BackDepth = 2
 metadata/_custom_type_script = ExtResource("5_ushape")
 
-[sub_resource type="Resource" id="CrossShape_4"]
+[sub_resource type="Resource" id="CrossShape_3"]
 script = ExtResource("6_crossshape")
 Weight = 0.7
 MinimumSize = Vector2i(4, 4)
-MaximumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 7)
 ArmWidth = 2
 metadata/_custom_type_script = ExtResource("6_crossshape")
+
+[sub_resource type="Resource" id="RectangleShape_4"]
+script = ExtResource("3_rectangleshape")
+Weight = 0.5
+MinimumSize = Vector2i(2, 3)
+MaximumSize = Vector2i(3, 3)
+metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
 [sub_resource type="Resource" id="CenterColumns_5"]
 script = ExtResource("10_centercolumns")
@@ -77,16 +85,16 @@ metadata/_custom_type_script = ExtResource("11_cornercolumns")
 script = ExtResource("13_scatterstep")
 Id = "rockfall"
 Content = [ExtResource("12_rubble"), ExtResource("r_rubble_boulders")]
-MaximumCount = 3
 WallChance = 0.8
+Density = 0.16
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [sub_resource type="Resource" id="ScatterStep_8"]
 script = ExtResource("13_scatterstep")
 Id = "remains"
 Content = [ExtResource("14_bone_pile"), ExtResource("15_floor_debris"), ExtResource("16_bucket"), ExtResource("17_hay_bale")]
-MaximumCount = 3
 WallChance = 0.5
+Density = 0.16
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_9"]
@@ -118,16 +126,9 @@ metadata/_custom_type_script = ExtResource("m_alongwalls")
 script = ExtResource("13_scatterstep")
 Id = "undergrowth"
 Content = [ExtResource("p_fern"), ExtResource("p_mushrooms"), ExtResource("p_roots_knot"), ExtResource("p_broadleaf")]
-MaximumCount = 5
 WallChance = 0.5
+Density = 0.27
 metadata/_custom_type_script = ExtResource("13_scatterstep")
-
-[sub_resource type="Resource" id="RectangleShape_Compact"]
-script = ExtResource("3_rectangleshape")
-Weight = 0.5
-MinimumSize = Vector2i(2, 3)
-MaximumSize = Vector2i(3, 3)
-metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
 [sub_resource type="Resource" id="WallDecorStep_crystal_veins"]
 script = ExtResource("20_walldecorstep")
@@ -142,8 +143,8 @@ metadata/_custom_type_script = ExtResource("20_walldecorstep")
 script = ExtResource("13_scatterstep")
 Id = "crystals"
 Content = [ExtResource("motif_crystal_cluster"), ExtResource("motif_crystal_outcrop")]
-MaximumCount = 3
 Motifs = PackedStringArray("crystals")
+Density = 0.16
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [resource]
@@ -151,8 +152,7 @@ script = ExtResource("2_roomtype")
 Id = "cavern"
 Realms = PackedStringArray("jungle")
 Weight = 2.0
-Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("UShape_3"), SubResource("CrossShape_4"), SubResource("RectangleShape_Compact")]
-MinimumFloorTiles = 6
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("UShape_2"), SubResource("CrossShape_3"), SubResource("RectangleShape_4")]
 MinDoorways = 1
 MaxDoorways = 3
 Circulation = 0

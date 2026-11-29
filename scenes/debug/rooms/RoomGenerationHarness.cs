@@ -454,22 +454,19 @@ public partial class RoomGenerationHarness : CanvasLayer
 	private float AddWalkabilityOverlay(RoomBlueprint blueprint)
 	{
 		var grid = blueprint.Grid;
-		var reached = grid.Reachable(blueprint.Doorways.Select(doorway => RoomBlueprint.XZ(doorway.Approach)));
+		var reached = blueprint.ReachableFromDoorways();
+		float pocketShare = 100f * grid.PocketShare(reached);
+		if (!ShowWalkability) return pocketShare;
 		var cells = new List<(Vector2 Center, Color Color)>();
-		int reachable = 0, pockets = 0;
 		for (int index = 0; index < reached.Length; index++)
 		{
-			var cell = new Vector2I(index % grid.Size.X, index / grid.Size.X);
+			var cell = grid.CellOf(index);
 			if (!grid.IsStandable(cell)) continue;
-			if (reached[index]) reachable++;
-			else pockets++;
-			if (!ShowWalkability) continue;
 			var center = grid.CellCenter(cell);
 			var color = !reached[index] ? new Color(1, .15f, .1f, .8f)
 				: blueprint.Reserved.Concat(blueprint.Landings).Any(area => area.HasPoint(center)) ? new Color(.3f, .55f, 1, .45f) : new Color(.2f, .95f, .35f, .3f);
 			cells.Add((center, color));
 		}
-		float pocketShare = reachable + pockets == 0 ? 0 : 100f * pockets / (reachable + pockets);
 		if (cells.Count == 0) return pocketShare;
 		var multimesh = new MultiMesh
 		{

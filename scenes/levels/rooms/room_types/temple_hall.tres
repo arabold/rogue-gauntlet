@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=51 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=54 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -41,13 +41,30 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_corner.tres" id="c_candle_corner"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="c_candle_stubs"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="c_candle_plate"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
+Weight = 1.0
 MinimumSize = Vector2i(5, 5)
 MaximumSize = Vector2i(7, 8)
 OddWidth = true
 metadata/_custom_type_script = ExtResource("3_rectangleshape")
+
+[sub_resource type="Resource" id="TShape_1"]
+script = ExtResource("t_shape")
+Weight = 0.4
+MinimumSize = Vector2i(6, 6)
+MaximumSize = Vector2i(7, 8)
+metadata/_custom_type_script = ExtResource("t_shape")
+
+[sub_resource type="Resource" id="CrossShape_2"]
+script = ExtResource("cross_shape")
+Weight = 0.4
+MinimumSize = Vector2i(6, 6)
+MaximumSize = Vector2i(7, 8)
+metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="AisleColumns_2"]
 script = ExtResource("11_aislecolumns")
@@ -61,8 +78,8 @@ script = ExtResource("16_alongwallsstep")
 Id = "statuary"
 Content = [ExtResource("12_statue"), ExtResource("13_statue_broken"), ExtResource("14_bust"), ExtResource("15_vase_pair")]
 MinimumCount = 2
-MaximumCount = 5
 Spacing = 1.2
+Density = 0.09
 metadata/_custom_type_script = ExtResource("16_alongwallsstep")
 
 [sub_resource type="Resource" id="CornersStep_4"]
@@ -77,16 +94,16 @@ metadata/_custom_type_script = ExtResource("20_cornersstep")
 script = ExtResource("24_scatterstep")
 Id = "debris"
 Content = [ExtResource("21_floor_debris"), ExtResource("r_rubble_scatter"), ExtResource("22_vase_broken"), ExtResource("23_bone_pile"), ExtResource("19_rubble"), ExtResource("r_rubble_boulders"), ExtResource("c_candle_pile"), ExtResource("c_candle_arc"), ExtResource("c_candle_stubs"), ExtResource("c_candle_plate")]
-MaximumCount = 6
 WallChance = 0.6
+Density = 0.11
 metadata/_custom_type_script = ExtResource("24_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_6"]
 script = ExtResource("27_walldecorstep")
 Id = "torches"
 Content = [ExtResource("25_lantern_wall")]
-MaximumCount = 4
 Spacing = 6.0
+Density = 0.07
 metadata/_custom_type_script = ExtResource("27_walldecorstep")
 
 [sub_resource type="Resource" id="PoolStep_reflecting"]
@@ -118,8 +135,7 @@ Id = "temple_hall"
 MaxPerFloor = 1
 Realms = PackedStringArray("jungle")
 Weight = 0.5
-Shapes = [SubResource("RectangleShape_1")]
-MinimumFloorTiles = 25
+Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1"), SubResource("CrossShape_2")]
 MinDoorways = 2
 MaxDoorways = 4
 DoorwayPlacement = 1

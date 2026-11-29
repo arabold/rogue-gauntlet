@@ -25,13 +25,13 @@ public partial class AlongWallsStep : FurnishingStep
 		var runs = room.WallRuns.Where(run => Sides.HasFlag(run.Outward.X != 0 ? WallSides.Long : WallSides.Short)
 			&& !(AvoidDoorwayWalls && room.Doorways.Any(doorway => doorway.Direction == run.Outward))).ToList();
 		Shuffle(runs, rng);
-		int count = 0;
+		int count = 0, limit = Limit(room);
 		var plan = Next(room, rng, out var choice);
 		foreach (var run in runs)
 		{
 			if (Centered)
 			{
-				if (count >= MaximumCount || plan.IsEmpty) break;
+				if (count >= limit || plan.IsEmpty) break;
 				if (!TryPlaceAgainstWall(room, choice, plan, run, (run.LengthUnits - room.WidthAlong(plan, run)) / 2)) continue;
 				count++;
 				plan = Next(room, rng, out choice);
@@ -39,7 +39,7 @@ public partial class AlongWallsStep : FurnishingStep
 			}
 			bool fromEnd = rng.Randf() < .5f;
 			float offset = EndClearance;
-			while (count < MaximumCount && !plan.IsEmpty)
+			while (count < limit && !plan.IsEmpty)
 			{
 				float width = room.WidthAlong(plan, run);
 				if (offset + width > run.LengthUnits - EndClearance) break;
@@ -56,7 +56,7 @@ public partial class AlongWallsStep : FurnishingStep
 					offset += .5f;
 				}
 			}
-			if (count >= MaximumCount) break;
+			if (count >= limit) break;
 		}
 		return count;
 	}

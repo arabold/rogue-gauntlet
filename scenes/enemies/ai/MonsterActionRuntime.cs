@@ -9,12 +9,14 @@ public enum MonsterActionFilter
 	All,
 	/// <summary>Only actions aimed at the actor or its allies; tactics that forbid attacking still allow these.</summary>
 	SupportOnly,
-	/// <summary>Only weapon attacks; harnesses and tests use it to trigger a monster's attack.</summary>
+	/// <summary>Only contact and projectile attack actions.</summary>
 	Attacks,
 	/// <summary>Only riposte-eligible attacks, after a successful guard.</summary>
 	Riposte,
 	/// <summary>Only an ambush opening (<see cref="MonsterAction.OpensAmbush"/>), as a lurking monster wakes.</summary>
-	Opening
+	Opening,
+	/// <summary>Hostile attacks and spell casts.</summary>
+	AttacksAndSpells
 }
 
 /// <summary>
@@ -274,6 +276,7 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 		MonsterActionFilter.SupportOnly => !action.IsOffensive,
 		MonsterActionFilter.Attacks => action is MonsterAttackAction,
 		MonsterActionFilter.Riposte => action.CanRiposte,
+		MonsterActionFilter.AttacksAndSpells => action is MonsterTimedAction { IsOffensive: true },
 		_ => true,
 	};
 

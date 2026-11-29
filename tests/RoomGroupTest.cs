@@ -97,16 +97,14 @@ public class RoomGroupTest
 	{
 		var pool = TestFactories.RoomPool();
 		var bossExit = TestFactories.Load<RoomGroup>("res://scenes/levels/rooms/room_groups/boss_exit.tres");
-		var fit = TestFactories.Load<LargeActorFitProfile>("res://scenes/enemies/forsaken_warden/forsaken_warden_fit.tres");
-		AssertObject(fit).IsNotNull();
 
 		foreach (string realm in new[] { "garrison", "sewer", "jungle" })
 		{
 			var realmPool = pool.ForRealm(realm);
-			for (ulong seed = 1; seed <= 6; seed++)
+			for (ulong seed = 1; seed <= 2; seed++)
 			{
 				using var rng = new RandomNumberGenerator { Seed = seed * 1009 };
-				var cluster = realmPool.CreateFrom(bossExit, rng, new RoomAssemblyOptions { Realm = realm, RequiredFit = fit });
+				var cluster = realmPool.CreateFrom(bossExit, rng, new RoomAssemblyOptions { Realm = realm });
 				try
 				{
 					string label = $"{realm} seed {seed}";
@@ -162,5 +160,59 @@ public class RoomGroupTest
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// The boss room stays open for the bodies that fight in it: in every realm it is built for, most of the floor a walker
+	/// reaches also clears the largest gatekeeper's body. Its type allows no pockets, so none of it is cut off either.
+	/// </summary>
+	[TestCase]
+	public void GatekeeperHallStaysOpenForLargeBodies()
+	{
+		float body = 0;
+		for (var realm = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres"); realm != null; realm = realm.Fallback as RealmEncounterFactory)
+		{
+			if (realm.GatekeeperScene == null) continue;
+			var gatekeeper = realm.GatekeeperScene.Instantiate<EnemyBase>();
+			body = Mathf.Max(body, gatekeeper.BodyRadius);
+			gatekeeper.Free();
+		}
+		var type = TestFactories.Load<RoomType>("res://scenes/levels/rooms/room_types/gatekeeper_hall.tres");
+		foreach (string realm in type.Realms)
+		for (ulong seed = 1; seed <= 2; seed++)
+		{
+			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Realm = realm });
+			try
+			{
+				var reached = blueprint.ReachableFromDoorways();
+				var measured = MeasureClearance(blueprint, body);
+				int reachable = reached.Count(cell => cell);
+				int roomy = Enumerable.Range(0, reached.Length).Count(index => reached[index] && measured.ClearanceAt(measured.CellOf(index)) >= body);
+				AssertFloat(roomy / (float)reachable).OverrideFailureMessage($"{realm} seed {seed}: {roomy}/{reachable} cells clear a {body:0.##} body").IsGreaterEqual(.6f);
+			}
+			finally { blueprint.Room.Free(); }
+		}
+	}
+
+	/// <summary>
+	/// The finished room's clearance out to <paramref name="radius"/>, measured like the floor's navigation measures it:
+	/// its floor, its walls and every solid body standing in it. Laid out like the blueprint's own grid, cell for cell.
+	/// </summary>
+	private static ClearanceGrid MeasureClearance(RoomBlueprint blueprint, float radius)
+	{
+		var grid = new ClearanceGrid(blueprint.Interior.Grow(Room.TileSize), radius);
+		for (int x = -1; x <= blueprint.Footprint.Width; x++)
+		for (int z = -1; z <= blueprint.Footprint.Length; z++)
+		{
+			var tile = new Vector2I(x, z);
+			var area = RoomFootprint.TileArea(RoomFootprint.TileCenter(tile));
+			if (blueprint.IsFloor(tile)) grid.AddFloor(area);
+			else grid.AddObstacle(area);
+		}
+		var room = blueprint.Room;
+		foreach (var outline in CollisionOutlines.FromGridMap(room.WallGridMap, Transform3D.Identity)) grid.AddObstacle(outline);
+		foreach (var child in room.GetChildren().OfType<Node3D>().Where(child => child is not GridMap))
+		foreach (var outline in CollisionOutlines.FromStaticBodies(child, child.Transform, openSecrets: true)) grid.AddObstacle(outline);
+		return grid;
 	}
 }

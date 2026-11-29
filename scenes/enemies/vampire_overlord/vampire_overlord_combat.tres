@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/HealthPhaseCondition.cs" id="phase"]
+[ext_resource type="Resource" path="res://scenes/magic/spells/fireball.tres" id="fireball"]
+[ext_resource type="Resource" path="res://scenes/magic/spells/frost_nova.tres" id="nova"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Script" path="res://scenes/attacks/MeleeAttackProfile.cs" id="melee"]
+[ext_resource type="Script" path="res://scenes/combat/DashProfile.cs" id="dash"]
+
+[sub_resource type="Resource" id="winged"]
+script = ExtResource("phase")
+MinimumPhase = 1
+
+[sub_resource type="Resource" id="fireball_cast"]
+resource_name = "Fireball"
+script = ExtResource("spell")
+Spell = ExtResource("fireball")
+MaximumRange = 9.0
+MaximumStartAngle = 70.0
+UsesAttackSlot = false
+Style = &"vampire.cast"
+Duration = 1.35
+Cooldown = 2.4
+MinDamage = 7.0
+MaxDamage = 11.0
+PaysMana = true
+
+[sub_resource type="Resource" id="frost_nova_cast"]
+resource_name = "Frost Nova"
+script = ExtResource("spell")
+Spell = ExtResource("nova")
+Priority = 1
+MaximumRange = 3.3
+Conditions = [SubResource("winged")]
+UsesAttackSlot = false
+Style = &"vampire.cast"
+Duration = 1.35
+Cooldown = 5.0
+MinDamage = 8.0
+MaxDamage = 12.0
+PaysMana = true
+
+[sub_resource type="Resource" id="fangs"]
+script = ExtResource("melee")
+Volume = 1
+Reach = 1.8
+Width = 1.45
+CenterHeight = 1.2
+EngagementMargin = 0.3
+
+[sub_resource type="Resource" id="bite_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = SubResource("fangs")
+PoiseDamage = 18.0
+Knockback = 2.0
+FacingLockLead = 0.12
+WindUpTurnRate = 210.0
+TravelDistance = 4.85
+WallImpactStagger = 0.45
+
+[sub_resource type="Resource" id="wing_backstep"]
+script = ExtResource("dash")
+Style = &"vampire.retreat"
+WindUpDuration = 0.0
+Distance = 4.3
+TravelDuration = 0.43
+RecoveryDuration = 0.0
+
+[sub_resource type="Resource" id="swoop"]
+resource_name = "Swooping Bite"
+script = ExtResource("attack")
+Attack = SubResource("bite_attack")
+Retreat = SubResource("wing_backstep")
+Priority = 2
+Cooldown = 6.0
+MinimumRange = 3.4
+MaximumRange = 6.9
+MaximumStartAngle = 60.0
+UsesAttackSlot = false
+Conditions = [SubResource("winged")]
+Style = &"vampire.bite"
+Duration = 0.96
+MinDamage = 11.0
+MaxDamage = 16.0
+
+[resource]
+script = ExtResource("profile")
+MovementStrategy = ExtResource("movement")
+TacticalStrategy = ExtResource("tactics")
+Actions = [SubResource("fireball_cast"), SubResource("frost_nova_cast"), SubResource("swoop")]

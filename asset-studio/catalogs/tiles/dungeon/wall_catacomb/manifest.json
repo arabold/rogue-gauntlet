@@ -1,0 +1,261 @@
+{
+  "key": "dungeon/wall_catacomb",
+  "inputs": "0635b53f57b128f92b0461dd69ec104b31c6d55f997e90584a9aefe4b4e60163",
+  "files": {
+    "lineup.png": "dc5e0bf196f661912d6fb53d5d6b80f7aaf8499aa78a57a07157e578e3c9728c"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "kind": "wall",
+      "style": "dressed",
+      "reference": "dungeon_walls.reference.png",
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "name": "Catacomb wall",
+      "concept": "KayKit dungeon walls dressed for catacombs so they mix seamlessly with regular stone walls: triple arched skull niches, a two-tier ossuary recess, skulls embedded in stonework pockets, stacked sealed and ajar wall tombs, a grand built-in sepulcher tomb, and a 2x2 crypt niche grid.",
+      "design": {
+        "patches": 0,
+        "grass": 0,
+        "vines": 0,
+        "cap_moss": 0,
+        "catacomb": {
+          "wall": [
+            "skull_niches",
+            "ossuary",
+            "embedded_skulls",
+            "wall_tombs",
+            "sepulcher",
+            "crypt_grid"
+          ],
+          "wall_half": [
+            "half_niche",
+            "half_embedded"
+          ]
+        }
+      },
+      "colors": {
+        "iron": [
+          86,
+          88,
+          94
+        ]
+      },
+      "materials": {
+        "iron": {
+          "metallic": 0.4,
+          "roughness": 0.55,
+          "crease": 40
+        }
+      },
+      "pieces": {
+        "wall": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "wall_half": [
+          "A",
+          "B"
+        ]
+      },
+      "budget": {
+        "triangles": 8000
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_catacomb_A": {
+          "triangles": 2416,
+          "components": 26,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ],
+          "source_open_edges": 196,
+          "decor_authored": {
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        "wall_catacomb_B": {
+          "triangles": 4528,
+          "components": 35,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ],
+          "source_open_edges": 196,
+          "decor_authored": {
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        "wall_catacomb_C": {
+          "triangles": 4194,
+          "components": 34,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ],
+          "source_open_edges": 196,
+          "decor_authored": {
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        "wall_catacomb_D": {
+          "triangles": 1736,
+          "components": 33,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ],
+          "source_open_edges": 196,
+          "decor_authored": {
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        "wall_catacomb_E": {
+          "triangles": 1464,
+          "components": 31,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ],
+          "source_open_edges": 196,
+          "decor_authored": {
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        "wall_catacomb_F": {
+          "triangles": 3230,
+          "components": 39,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ],
+          "source_open_edges": 196,
+          "decor_authored": {
+            "boundary_edges": 32,
+            "nonmanifold_edges": 0
+          }
+        },
+        "wall_catacomb_half_A": {
+          "triangles": 869,
+          "components": 11,
+          "bounds": [
+            [
+              -0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ],
+          "source_open_edges": 100,
+          "decor_authored": {
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        },
+        "wall_catacomb_half_B": {
+          "triangles": 1507,
+          "components": 15,
+          "bounds": [
+            [
+              -0.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ],
+          "source_open_edges": 100,
+          "decor_authored": {
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0
+          }
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_catacomb_A.glb": "52c14def1cc1131c35709ef45fa06b89defaaa9cd5a740b603796a58561ac04f",
+      "wall_catacomb_B.glb": "31348983cfcecbe41414e53827199b10f183f78e7d91bfaf824a340a18326112",
+      "wall_catacomb_C.glb": "6f76b9f458dc27fe65c4eb57fbd5ae12054118a0c7a68d92b16eea4d1ca9b299",
+      "wall_catacomb_D.glb": "b7eded2e788b9f3f4ea66c5c89610a476c5aa0d2eec970aebde81367407a70b3",
+      "wall_catacomb_E.glb": "f850fbe6519e629518f2e94f0b14cfd6e8b1b467c7bca299227784685367fd51",
+      "wall_catacomb_F.glb": "94bc607673f63093672c9e0de826d6d55b9054c794ea9b4dd5a4bc74d7efefdd",
+      "wall_catacomb_half_A.glb": "17675d742e5529a48e2961ddf48278d2644b614e01c1bf6abd85f3cbecb4f3dc",
+      "wall_catacomb_half_B.glb": "cd6f263c8c471b27834055db6489497a8691fc0020eeaa34039d1f720e52d565"
+    }
+  }
+}

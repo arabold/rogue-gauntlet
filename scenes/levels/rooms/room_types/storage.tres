@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=68 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=70 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -51,22 +51,35 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="motif_web_corner_small"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="motif_web_corner_large"]
 [ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="secret_detection"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
 Weight = 2.0
 MinimumSize = Vector2i(2, 2)
 MaximumSize = Vector2i(5, 5)
-OddWidth = false
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
-[sub_resource type="Resource" id="LShape_2"]
+[sub_resource type="Resource" id="LShape_1"]
 script = ExtResource("3_LShape")
 Weight = 1.0
 MinimumSize = Vector2i(3, 3)
 MaximumSize = Vector2i(4, 4)
-ArmWidth = 2
 metadata/_custom_type_script = ExtResource("3_LShape")
+
+[sub_resource type="Resource" id="UShape_2"]
+script = ExtResource("u_shape")
+Weight = 0.6
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("u_shape")
+
+[sub_resource type="Resource" id="RectangleShape_3"]
+script = ExtResource("2_RectangleSha")
+Weight = 1.0
+MinimumSize = Vector2i(2, 2)
+MaximumSize = Vector2i(3, 3)
+metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [sub_resource type="Resource" id="CenterColumns_3"]
 script = ExtResource("12_CenterColumn")
@@ -85,7 +98,7 @@ script = ExtResource("16_CornersStep")
 Id = "corner_supplies"
 Content = [ExtResource("17_supply_corne"), ExtResource("18_crate_stack"), ExtResource("19_barrel_stack")]
 MinimumCount = 1
-MaximumCount = 3
+MaximumCount = 4
 metadata/_custom_type_script = ExtResource("16_CornersStep")
 
 [sub_resource type="Resource" id="AlongWallsStep_6"]
@@ -93,17 +106,17 @@ script = ExtResource("20_AlongWallsSt")
 Id = "supply_stations"
 Content = [ExtResource("21_barrel_stati"), ExtResource("22_keg_station")]
 MinimumCount = 1
-MaximumCount = 3
 Sides = 3
 Spacing = 0.4
+Density = 0.44
 metadata/_custom_type_script = ExtResource("20_AlongWallsSt")
 
 [sub_resource type="Resource" id="ScatterStep_7"]
 script = ExtResource("23_ScatterStep")
 Id = "loose_supplies"
 Content = [ExtResource("24_crate"), ExtResource("25_small_box"), ExtResource("19_barrel_stack"), ExtResource("26_sack"), ExtResource("27_pot"), ExtResource("32_bucket")]
-MaximumCount = 3
 WallChance = 0.8
+Density = 0.37
 metadata/_custom_type_script = ExtResource("23_ScatterStep")
 
 [sub_resource type="Resource" id="CornersStep_8"]
@@ -167,13 +180,6 @@ MaximumCount = 2
 WallChance = 0.6
 metadata/_custom_type_script = ExtResource("23_ScatterStep")
 
-[sub_resource type="Resource" id="RectangleShape_Compact"]
-script = ExtResource("2_RectangleSha")
-Weight = 1.0
-MinimumSize = Vector2i(2, 2)
-MaximumSize = Vector2i(3, 3)
-metadata/_custom_type_script = ExtResource("2_RectangleSha")
-
 [sub_resource type="Resource" id="ScatterStep_decay"]
 script = ExtResource("23_ScatterStep")
 Id = "decay"
@@ -197,8 +203,7 @@ metadata/_custom_type_script = ExtResource("16_CornersStep")
 script = ExtResource("1_RoomType")
 Id = "storage"
 Realms = PackedStringArray("garrison", "sewer")
-Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("RectangleShape_Compact")]
-MinimumFloorTiles = 4
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("UShape_2"), SubResource("RectangleShape_3")]
 MinDoorways = 1
 MaxDoorways = 1
 DoorChance = 0.7

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -19,13 +19,21 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="17_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="18_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="19_cave_floor"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
 MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(4, 5)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
+
+[sub_resource type="Resource" id="LShape_1"]
+script = ExtResource("l_shape")
+Weight = 0.5
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(4, 5)
+metadata/_custom_type_script = ExtResource("l_shape")
 
 [sub_resource type="Resource" id="step_shaft"]
 script = ExtResource("3_CenterStep")
@@ -40,8 +48,8 @@ script = ExtResource("5_AlongWallsStep")
 Id = "stores"
 Content = [ExtResource("6_ore_pile"), ExtResource("7_crate_stack"), ExtResource("8_winch"), ExtResource("9_mine_cart")]
 MinimumCount = 1
-MaximumCount = 4
 Spacing = 1.0
+Density = 0.27
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_lanterns"]
@@ -56,8 +64,8 @@ metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 script = ExtResource("13_ScatterStep")
 Id = "tools"
 Content = [ExtResource("14_pickaxe_loose"), ExtResource("15_bucket"), ExtResource("16_rubble_scatter")]
-MaximumCount = 3
 WallChance = 0.5
+Density = 0.2
 metadata/_custom_type_script = ExtResource("13_ScatterStep")
 
 [resource]
@@ -66,7 +74,7 @@ Id = "mine_shaft"
 MaxPerFloor = 1
 Realms = PackedStringArray("jungle")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.3

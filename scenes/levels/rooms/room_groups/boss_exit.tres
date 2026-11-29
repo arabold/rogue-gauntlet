@@ -1,11 +1,12 @@
-[gd_resource type="Resource" script_class="RoomGroup" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="RoomGroup" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomGroup.cs" id="1_RoomGroup"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomGroupMember.cs" id="2_RoomGroupMem"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/gatekeeper_hall.tres" id="gatekeeper_hall"]
 
 [sub_resource type="Resource" id="RoomGroupMember_boss"]
 script = ExtResource("2_RoomGroupMem")
-PoolSlot = 0
+Options = [ExtResource("gatekeeper_hall")]
 AttachToIndex = -1
 SlotId = "boss"
 MustTraverse = true

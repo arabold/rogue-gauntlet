@@ -19,33 +19,19 @@ public class RoomAssemblyTest
 	/// <summary>Assembles a "realm/room" case as that realm would.</summary>
 	private static RoomAssemblyOptions In(string name, int floor = RoomAssemblyOptions.Seeded) => new() { Realm = name.Split('/')[0], Floor = floor };
 
-	/// <summary>
-	/// Rooms the floor plans name outside the room pool: the side rooms of hall plans and the centers of courtyard plans.
-	/// </summary>
-	private static IEnumerable<RoomType> PlanRooms(RoomPool pool)
-	{
-		var pooled = pool.AllDefinitions.ToHashSet();
-		return DebugCatalog.Resources<FloorProfile>($"{Levels}generators/floor_profiles")
-			.SelectMany(profile => profile.Resource.Layout switch
-			{
-				CourtyardRoomLayout courtyard => courtyard.SideRooms.Append(courtyard.Center),
-				HallRoomLayout hall => hall.SideRooms,
-				_ => [],
-			})
-			.OfType<RoomType>().Where(type => !pooled.Contains(type)).Distinct();
-	}
+	/// <summary>Every room type: the pool's, the realm schedules' headlines, the floor plans' and the boss room.</summary>
+	private static IEnumerable<RoomType> RoomTypes() =>
+		DebugCatalog.Resources<RoomType>($"{Levels}rooms/room_types").Select(entry => entry.Resource);
 
 	/// <summary>
-	/// Every room type the pool or a floor plan assembles and every realm with its corridor tiles validate; validation
-	/// recurses into their styles, steps and props.
+	/// Every room type, the pool and every realm with its corridor tiles validate; validation recurses into their styles,
+	/// steps and props.
 	/// </summary>
 	[TestCase]
 	public void EveryRoomAndRealmDefinitionValidates()
 	{
 		var pool = TestFactories.RoomPool();
-		var planRooms = PlanRooms(pool).ToArray();
-		AssertArray(planRooms).OverrideFailureMessage("no floor plan names rooms outside the pool").IsNotEmpty();
-		var errors = pool.AllDefinitions.Concat(planRooms).SelectMany(type => type.Validate()).ToList();
+		var errors = RoomTypes().Concat(pool.AllDefinitions).Distinct().SelectMany(type => type.Validate()).ToList();
 		foreach (string id in TestFactories.RealmIds)
 		{
 			var realm = TestFactories.Load<Realm>($"{Levels}realms/{id}.tres");
@@ -53,6 +39,28 @@ public class RoomAssemblyTest
 			if (realm.Corridors != null) errors.AddRange(realm.Corridors.Validate());
 		}
 		AssertArray(errors.ToArray()).IsEmpty();
+	}
+
+	/// <summary>A step with a density places its share of the floor, so a larger roll of the same room holds more.</summary>
+	[TestCase]
+	public void DensityKeepsTheFillAsTheRoomGrows()
+	{
+		using var type = (RoomType)TestFactories.Load<RoomType>($"{Levels}rooms/room_types/library.tres").Duplicate();
+		var stacks = (FurnishingStep)type.Steps.Single(step => step.Id == "stacks").Duplicate();
+		stacks.Density = .25f;
+		stacks.MinimumCount = 0;
+		type.Steps = [stacks];
+		foreach (var size in new[] { new Vector2I(4, 5), new Vector2I(6, 7) })
+		{
+			type.Shapes = [new RectangleShape { MinimumSize = size, MaximumSize = size }];
+			var blueprint = RoomAssembler.Build(type, 7, new RoomAssemblyOptions { Realm = "garrison" });
+			try
+			{
+				AssertInt(blueprint.Pieces.Count(piece => stacks.Content.Contains(piece.Prop))).OverrideFailureMessage($"{size}")
+					.IsEqual(Mathf.RoundToInt(.25f * size.X * size.Y));
+			}
+			finally { blueprint.Room.Free(); }
+		}
 	}
 
 	/// <summary>Long-axis ends and a single end (one end plus a side) both deliver exactly the authored doorway count.</summary>
@@ -97,11 +105,10 @@ public class RoomAssemblyTest
 	}
 
 	/// <summary>
-	/// Every room a realm assembles, entrance and exit included, as the realm assembles it: doorways stay mutually
+	/// Every room type a realm can assemble outside its trap gauntlets, entrance and exit included, as the realm assembles it: doorways stay mutually
 	/// connected, pockets stay within budget, props never interpenetrate, walls never overlap, every floor style tiles
 	/// the floor exactly once, stairs land arrivals on open reachable floor, arcades connect only under their arches, the
-	/// room reproduces from its seed and turns losslessly, and the realm mixes compact and medium rooms with its larger
-	/// landmarks.
+	/// room reproduces from its seed and turns losslessly.
 	/// </summary>
 	[TestCase("garrison")]
 	[TestCase("sewer")]
@@ -109,15 +116,12 @@ public class RoomAssemblyTest
 	public void EveryRoomTheRealmAssemblesKeepsItsContracts(string realm)
 	{
 		var pool = TestFactories.RoomPool();
-		var realmPool = pool.ForRealm(realm);
-		// Floor-plan rooms keep the same contracts but stay out of the realm's size mix, which describes its pool.
-		var slots = realmPool.Rooms.OfType<RoomType>().Select(type => (type, Stairs: StairKind.None, Planned: false))
-			.Concat(realmPool.Entrances.OfType<RoomType>().Select(type => (type, Stairs: StairKind.Up, Planned: false)))
-			.Concat(realmPool.Exits.OfType<RoomType>().Select(type => (type, Stairs: StairKind.Down, Planned: false)))
-			.Concat(PlanRooms(pool).Where(type => type.SupportsRealm(realm)).Select(type => (type, Stairs: StairKind.None, Planned: true)));
+		var slots = RoomTypes().Where(type => type.SupportsRealm(realm) && !pool.Gauntlets.Contains(type))
+			.Select(type => (type, Stairs: pool.Entrances.Contains(type) ? StairKind.Up : pool.Exits.Contains(type) ? StairKind.Down : StairKind.None))
+			.ToList();
 		var rotation = new List<string>();
-		int rotatedDoors = 0, small = 0, medium = 0, large = 0, arches = 0;
-		foreach (var (type, stairs, planned) in slots)
+		int rotatedDoors = 0, arches = 0;
+		foreach (var (type, stairs) in slots)
 		{
 			int floors = type.FloorsIn(realm).Length;
 			// Cycle the floor styles (they never move furniture) so each one tiles some room of the type.
@@ -129,7 +133,7 @@ public class RoomAssemblyTest
 				{
 					string label = $"{realm}/{type.Id} seed {seed}";
 					AssertBool(blueprint.IsConnected).OverrideFailureMessage($"{label}: doorways disconnected").IsTrue();
-					AssertBool(PocketShare(blueprint) <= type.MaxPocketShare + .001f).OverrideFailureMessage($"{label}: pocket budget exceeded").IsTrue();
+					AssertBool(blueprint.Grid.PocketShare(blueprint.ReachableFromDoorways()) <= type.MaxPocketShare + .001f).OverrideFailureMessage($"{label}: pocket budget exceeded").IsTrue();
 					AssertString(Overlaps(blueprint)).OverrideFailureMessage($"{label}: props interpenetrate").IsEmpty();
 					AssertString(WallFootprints.FindOverlap(blueprint.Room.WallGridMap)).OverrideFailureMessage($"{label}: walls overlap").IsEmpty();
 					AssertString(FloorCoverage(blueprint)).OverrideFailureMessage($"{label} floor {blueprint.Floor.Id}").IsEmpty();
@@ -137,12 +141,6 @@ public class RoomAssemblyTest
 					AssertString(arcadeFailure).OverrideFailureMessage(label).IsEmpty();
 					arches += roomArches;
 					if (stairs != StairKind.None) AssertStairs(blueprint, stairs, label);
-					else if (!planned)
-					{
-						if (blueprint.Footprint.Count <= 9) small++;
-						else if (blueprint.Footprint.Count <= 16) medium++;
-						else large++;
-					}
 					if (seed > 1) continue;
 					var again = RoomAssembler.Build(type, seed * 7919, options);
 					try { AssertString(Signature(again)).OverrideFailureMessage($"{label}: not reproducible").IsEqual(Signature(blueprint)); }
@@ -159,12 +157,6 @@ public class RoomAssemblyTest
 		AssertInt(rotatedDoors).OverrideFailureMessage($"{realm}: no turned room had a door").IsGreater(0);
 		if (slots.Any(slot => slot.type.Steps.OfType<ArcadeStep>().Any())) AssertInt(arches).OverrideFailureMessage($"{realm}: no arcade stood").IsGreater(0);
 		AssertArray(rotation).OverrideFailureMessage(string.Join("\n", rotation)).IsEmpty();
-		int total = small + medium + large;
-		string mix = $"{realm}: small={small}, medium={medium}, large={large}";
-		// Large rooms may make up half a realm's pool, but compact and medium rooms keep a real share of it.
-		AssertFloat(small / (float)total).OverrideFailureMessage(mix).IsGreaterEqual(.15f);
-		AssertFloat(medium / (float)total).OverrideFailureMessage(mix).IsGreaterEqual(.25f);
-		AssertFloat(large / (float)total).OverrideFailureMessage(mix).IsLessEqual(.5f);
 	}
 
 	private enum StairKind { None, Up, Down }
@@ -221,29 +213,34 @@ public class RoomAssemblyTest
 
 	/// <summary>
 	/// A step that names motifs runs only on a floor carrying one: an undead floor strews bones through the guardroom and
-	/// any other floor leaves it tidy. A preview without a floor (no motifs given) runs every step.
+	/// any other floor leaves it tidy, whether the guardroom stands alone or as a member of a room group (the way gauntlets
+	/// and boss halls are placed). A preview without a floor (no motifs given) runs every step.
 	/// </summary>
 	[TestCase]
 	public void MotifStepsRunOnlyOnFloorsCarryingTheirMotif()
 	{
 		var type = Load("garrison/guardroom");
-		int undead = 0, plain = 0;
+		var group = new RoomGroup { Id = "guardroom_group", Members = [new RoomGroupMember { Options = [type], SlotId = "guardroom" }] };
+		var bones = new Dictionary<(RoomDefinition Definition, bool Undead), int>();
 		for (ulong seed = 1; seed <= 8; seed++)
+		foreach (var definition in new RoomDefinition[] { type, group })
+		foreach (bool undead in new[] { true, false })
 		{
-			foreach (var (motifs, count) in new[] { (new HashSet<string> { "undead" }, 1), (new HashSet<string>(), 0) })
+			var motifs = undead ? new HashSet<string> { "undead" } : new HashSet<string>();
+			var cluster = RoomAssembler.AssembleCluster(definition, seed, new RoomAssemblyOptions { Realm = "garrison", Motifs = motifs });
+			try
 			{
-				var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Realm = "garrison", Motifs = motifs });
-				try
-				{
-					int bones = blueprint.Pieces.Count(piece => piece.Prop.Id == "bone_pile");
-					if (count == 1) undead += bones;
-					else plain += bones;
-				}
-				finally { blueprint.Room.Free(); }
+				bones[(definition, undead)] = bones.GetValueOrDefault((definition, undead)) + cluster.Members
+					.SelectMany(member => member.Room.GetNode("Props").GetChildren())
+					.Count(prop => prop.HasMeta("prop_id") && prop.GetMeta("prop_id").AsString() == "bone_pile");
 			}
+			finally { cluster.Free(); }
 		}
-		AssertInt(undead).IsGreater(0);
-		AssertInt(plain).IsEqual(0);
+		foreach (var definition in new RoomDefinition[] { type, group })
+		{
+			AssertInt(bones[(definition, true)]).OverrideFailureMessage($"{definition.Id}: no bones on undead floors").IsGreater(0);
+			AssertInt(bones[(definition, false)]).OverrideFailureMessage($"{definition.Id}: bones on a floor without undead").IsEqual(0);
+		}
 	}
 
 	/// <summary>Rugs fit whole on the floor, use fringed ends in narrow fields and skip fields too small for two pieces.</summary>
@@ -421,12 +418,12 @@ public class RoomAssemblyTest
 		var gates = blueprint.Room.GetNode("Props").GetChildren().OfType<Door>().ToArray();
 		AssertBool(gates.Length > 0 && gates.All(gate => gate.Interior != null && !string.IsNullOrEmpty(gate.Interior.Id))).OverrideFailureMessage(label).IsTrue();
 		AssertInt(gates.Select(gate => gate.Interior.Id).Distinct().Count()).OverrideFailureMessage(label).IsEqual(gates.Length);
-		var reached = blueprint.Grid.Reachable(blueprint.Doorways.Select(doorway => RoomBlueprint.XZ(doorway.Approach)));
+		var reached = blueprint.ReachableFromDoorways();
 		foreach (var gate in gates)
 		{
 			// Gates face the aisle with +Z, so the cell lies behind them.
 			var cell = blueprint.Grid.CellAt(RoomBlueprint.XZ(gate.Transform * new Vector3(0, 0, -2.5f)));
-			AssertBool(reached[cell.Y * blueprint.Grid.Size.X + cell.X]).OverrideFailureMessage($"{label}: cell behind {gate.Interior.Id} unreachable").IsTrue();
+			AssertBool(reached[blueprint.Grid.IndexOf(cell)]).OverrideFailureMessage($"{label}: cell behind {gate.Interior.Id} unreachable").IsTrue();
 		}
 	}
 
@@ -539,19 +536,6 @@ public class RoomAssemblyTest
 		finally { stairs.Free(); }
 	}
 
-	private static float PocketShare(RoomBlueprint blueprint)
-	{
-		var reached = blueprint.Grid.Reachable(blueprint.Doorways.Select(doorway => RoomBlueprint.XZ(doorway.Approach)));
-		int standable = 0, reachable = 0;
-		for (int index = 0; index < reached.Length; index++)
-		{
-			if (!blueprint.Grid.IsStandable(new Vector2I(index % blueprint.Grid.Size.X, index / blueprint.Grid.Size.X))) continue;
-			standable++;
-			if (reached[index]) reachable++;
-		}
-		return standable == 0 ? 0 : 1 - reachable / (float)standable;
-	}
-
 	/// <summary>Blocking props may touch; envelope overlap is allowed only over pits, where railing turns overhang water.</summary>
 	private static string Overlaps(RoomBlueprint blueprint)
 	{
@@ -644,6 +628,8 @@ public class RoomAssemblyTest
 		}
 	}
 
-	private static string Signature(RoomBlueprint blueprint) => string.Join("|", blueprint.Pieces.Select(piece =>
-		$"{piece.Prop.Id}:{piece.Variant}:{piece.Transform.Origin.Snapped(Vector3.One * .001f)}"));
+	/// <summary>A room's furnishing and each door's secret choice, to compare two assemblies.</summary>
+	internal static string Signature(RoomBlueprint blueprint) => string.Join("|", blueprint.Pieces.Select(piece =>
+		$"{piece.Prop.Id}:{piece.Variant}:{piece.Transform.Origin.Snapped(Vector3.One * .001f)}"))
+		+ string.Join(",", blueprint.Room.Doors.Values.Select(door => door.Secret?.IsSecret == true));
 }

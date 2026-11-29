@@ -55,16 +55,8 @@ public partial class MeleeAttackProfile : Resource
 	public Vector2[] FootprintOutline()
 	{
 		if (!IsValid) throw new InvalidOperationException("Invalid melee contact profile.");
+		if (Volume == MeleeVolume.Radial) return RadialOutline(Reach);
 		var outline = new List<Vector2>();
-		if (Volume == MeleeVolume.Radial)
-		{
-			for (int i = 0; i < 24; i++)
-			{
-				float angle = Mathf.Tau * i / 24;
-				outline.Add(new Vector2(Mathf.Sin(angle) * Reach, -Mathf.Cos(angle) * Reach));
-			}
-			return outline.ToArray();
-		}
 		// Every forward footprint starts at full width through the actor's center.
 		// A sector apex or a tangent capsule cap leaves point-blank targets beside
 		// the body outside the query, even while they are inside the swing's width.
@@ -94,5 +86,17 @@ public partial class MeleeAttackProfile : Resource
 		}
 		outline.Add(new Vector2(Width / 2, 0));
 		return outline.ToArray();
+	}
+
+	/// <summary>A circle of <paramref name="radius"/> around the actor, in the same actor-local XZ as <see cref="FootprintOutline"/>.</summary>
+	public static Vector2[] RadialOutline(float radius)
+	{
+		var outline = new Vector2[24];
+		for (int i = 0; i < outline.Length; i++)
+		{
+			float angle = Mathf.Tau * i / outline.Length;
+			outline[i] = new Vector2(Mathf.Sin(angle) * radius, -Mathf.Cos(angle) * radius);
+		}
+		return outline;
 	}
 }

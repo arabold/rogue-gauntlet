@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -23,13 +23,21 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_floor.tres" id="21_dirt_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="22_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="23_stone_floor"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 5)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
+
+[sub_resource type="Resource" id="CrossShape_1"]
+script = ExtResource("cross_shape")
+Weight = 0.6
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="step_ring"]
 script = ExtResource("3_CenterStep")
@@ -44,15 +52,15 @@ script = ExtResource("5_AlongWallsStep")
 Id = "spectators"
 Content = [ExtResource("6_bench"), ExtResource("7_barrel"), ExtResource("8_keg")]
 MinimumCount = 2
-MaximumCount = 5
 Spacing = 1.0
+Density = 0.37
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_arms"]
 script = ExtResource("9_CornersStep")
 Id = "arms"
 Content = [ExtResource("10_brazier"), ExtResource("11_weapon_rack")]
-MaximumCount = 3
+MaximumCount = 4
 metadata/_custom_type_script = ExtResource("9_CornersStep")
 
 [sub_resource type="Resource" id="step_banners"]
@@ -86,7 +94,7 @@ Id = "fighting_pit"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.4

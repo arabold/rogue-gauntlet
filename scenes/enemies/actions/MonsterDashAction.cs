@@ -52,16 +52,6 @@ public partial class MonsterDashAction : MonsterAction
 	{
 		base.Validate(context);
 		context.Check(EffectiveTarget.Intent != SpellTargetIntent.Self, "a dash needs a target to move relative to.");
-		if (!context.Check(Dash?.IsValid == true, "assign a valid DashProfile.")) return;
-		var component = MonsterValidationContext.Object<Node>(context.Actor, "DashComponent");
-		context.CheckWiring(context.Local(component) && MonsterValidationContext.Object<Node>(component, "Actor") == context.Actor
-			&& MonsterValidationContext.Object<Node>(component, "ActionGate") == context.ActionGate
-			&& MonsterValidationContext.Object<Node>(component, "MovementComponent") == MonsterValidationContext.Object<Node>(context.Actor, "MovementComponent")
-			&& MonsterValidationContext.Object<Node>(component, "AnimationComponent") == context.AnimationComponent,
-			"DashComponent: wire this actor's dash component to its actor, movement, gate and animation.");
-		context.CheckBinding(Dash.Style, windUpNeedsContactStart: false);
-		if (Dash.RecoveryDuration > 0)
-			context.Check(context.HasClip(MonsterValidationContext.Object<Resource>(context.ActionGate, "AnimationProfile")?.Get("RecoveryClip").AsStringName() ?? ""),
-				"a dash with recovery needs the action gate's recovery animation clip.");
+		context.CheckDash(Dash);
 	}
 }
