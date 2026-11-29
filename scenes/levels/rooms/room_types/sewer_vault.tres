@@ -95,7 +95,6 @@ script = ExtResource("room_type")
 Id = "sewer_vault"
 Realms = PackedStringArray("sewer")
 Shapes = [SubResource("RectangleShape_vault")]
-MinimumFloorTiles = 18
 MinDoorways = 2
 MaxDoorways = 3
 Walls = [ExtResource("slimy_walls"), ExtResource("arched_walls")]

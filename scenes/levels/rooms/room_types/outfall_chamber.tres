@@ -25,11 +25,11 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/channel_flagstones.tres" id="23_channel_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="24_drained_flagstones"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 4)
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
 
 [sub_resource type="Resource" id="step_outfall"]
@@ -53,7 +53,7 @@ script = ExtResource("11_AlongWallsStep")
 Id = "outfalls"
 Content = [ExtResource("12_pipe_outlet"), ExtResource("13_sluice_gate")]
 MinimumCount = 1
-MaximumCount = 3
+MaximumCount = 5
 Spacing = 1.0
 metadata/_custom_type_script = ExtResource("11_AlongWallsStep")
 
@@ -68,7 +68,7 @@ metadata/_custom_type_script = ExtResource("14_WallDecorStep")
 script = ExtResource("16_ScatterStep")
 Id = "flotsam"
 Content = [ExtResource("17_goo_barrel"), ExtResource("18_floor_debris"), ExtResource("19_bucket")]
-MaximumCount = 3
+MaximumCount = 5
 WallChance = 0.6
 metadata/_custom_type_script = ExtResource("16_ScatterStep")
 
@@ -86,7 +86,7 @@ Id = "outfall_chamber"
 MaxPerFloor = 1
 Realms = PackedStringArray("sewer")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.4

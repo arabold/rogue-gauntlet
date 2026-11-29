@@ -83,7 +83,6 @@ script = ExtResource("room_type")
 Id = "courtyard"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Shapes = [SubResource("RectangleShape_courtyard")]
-MinimumFloorTiles = 25
 MinDoorways = 2
 MaxDoorways = 4
 Walls = [ExtResource("arched"), ExtResource("windowed"), ExtResource("stone"), ExtResource("mossy"), ExtResource("overgrown")]

@@ -127,7 +127,6 @@ script = ExtResource("1_RoomType")
 Id = "exit"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("RectangleShape_3"), SubResource("CrossShape_4")]
-MinimumFloorTiles = 12
 MinDoorways = 1
 MaxDoorways = 2
 Walls = [ExtResource("5_stone_walls"), ExtResource("6_ruined_walls"), ExtResource("7_pillared_wal"), ExtResource("x_slimy_walls"), ExtResource("x_cave_walls")]

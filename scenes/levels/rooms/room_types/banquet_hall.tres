@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -19,20 +19,28 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dark_wood_floor.tres" id="17_dark_wood_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rug.tres" id="18_planks_rug"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_bordered.tres" id="19_decorated_bordered"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 4)
-MaximumSize = Vector2i(4, 5)
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(6, 7)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
+
+[sub_resource type="Resource" id="TShape_1"]
+script = ExtResource("t_shape")
+Weight = 0.5
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("t_shape")
 
 [sub_resource type="Resource" id="step_tables"]
 script = ExtResource("3_RowsStep")
 Id = "tables"
 Content = [ExtResource("4_set_long_table")]
 MinimumCount = 1
-MaximumCount = 3
+MaximumCount = 8
 ColumnGap = 2.6
 RowGap = 2.4
 Margin = 1.4
@@ -50,7 +58,7 @@ metadata/_custom_type_script = ExtResource("5_CornersStep")
 script = ExtResource("7_WallDecorStep")
 Id = "hangings"
 Content = [ExtResource("8_tapestry_red"), ExtResource("9_banner_red")]
-MaximumCount = 4
+MaximumCount = 6
 Uniform = true
 Spacing = 2.5
 metadata/_custom_type_script = ExtResource("7_WallDecorStep")
@@ -59,7 +67,7 @@ metadata/_custom_type_script = ExtResource("7_WallDecorStep")
 script = ExtResource("10_AlongWallsStep")
 Id = "cellar"
 Content = [ExtResource("11_keg"), ExtResource("12_barrel"), ExtResource("13_counter")]
-MaximumCount = 3
+MaximumCount = 5
 Spacing = 1.0
 metadata/_custom_type_script = ExtResource("10_AlongWallsStep")
 
@@ -77,7 +85,7 @@ Id = "banquet_hall"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.6

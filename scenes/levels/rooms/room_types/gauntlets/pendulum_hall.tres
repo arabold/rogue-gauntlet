@@ -27,7 +27,6 @@ script = ExtResource("rectangle")
 Weight = 1.0
 MinimumSize = Vector2i(3, 6)
 MaximumSize = Vector2i(3, 8)
-OddWidth = true
 metadata/_custom_type_script = ExtResource("rectangle")
 
 [sub_resource type="Resource" id="blade_rows"]
@@ -71,7 +70,6 @@ script = ExtResource("room_type")
 Id = "pendulum_hall"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Shapes = [SubResource("shape")]
-MinimumFloorTiles = 18
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

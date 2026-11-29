@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=42 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=43 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -30,21 +30,28 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="c_candle_plate"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="c_candle_stubs"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_pile.tres" id="c_candle_pile"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
 Weight = 1.0
-MinimumSize = Vector2i(2, 3)
-MaximumSize = Vector2i(4, 5)
-OddWidth = false
+MinimumSize = Vector2i(3, 4)
+MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
+
+[sub_resource type="Resource" id="LShape_1"]
+script = ExtResource("l_shape")
+Weight = 0.7
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("l_shape")
 
 [sub_resource type="Resource" id="AlongWallsStep_2"]
 script = ExtResource("8_AlongWallsSt")
 Id = "workbenches"
 Content = [ExtResource("9_work_station")]
 MinimumCount = 1
-MaximumCount = 2
+MaximumCount = 3
 Sides = 3
 metadata/_custom_type_script = ExtResource("8_AlongWallsSt")
 
@@ -53,7 +60,7 @@ script = ExtResource("8_AlongWallsSt")
 Id = "shelves"
 Content = [ExtResource("10_bookcase")]
 MinimumCount = 0
-MaximumCount = 3
+MaximumCount = 6
 Sides = 3
 Spacing = 0.0
 metadata/_custom_type_script = ExtResource("8_AlongWallsSt")
@@ -78,7 +85,7 @@ metadata/_custom_type_script = ExtResource("12_CenterStep")
 script = ExtResource("14_ScatterStep")
 Id = "supplies"
 Content = [ExtResource("15_small_box"), ExtResource("16_barrel_stack"), ExtResource("22_bucket"), ExtResource("23_globe"), ExtResource("c_candle_plate"), ExtResource("c_candle_stubs"), ExtResource("c_candle_pile")]
-MaximumCount = 4
+MaximumCount = 6
 metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
 [sub_resource type="Resource" id="WallDecorStep_7"]
@@ -100,7 +107,7 @@ metadata/_custom_type_script = ExtResource("17_WallDecorSte")
 script = ExtResource("14_ScatterStep")
 Id = "brewing"
 Content = [ExtResource("21_cauldron")]
-MaximumCount = 1
+MaximumCount = 2
 WallChance = 0.2
 metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
@@ -111,21 +118,13 @@ Content = [ExtResource("24_herb_rack")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("17_WallDecorSte")
 
-[sub_resource type="Resource" id="RectangleShape_Compact"]
-script = ExtResource("2_RectangleSha")
-Weight = 0.5
-MinimumSize = Vector2i(2, 3)
-MaximumSize = Vector2i(3, 3)
-metadata/_custom_type_script = ExtResource("2_RectangleSha")
-
 [resource]
 script = ExtResource("1_RoomType")
 Id = "alchemist"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 0.8
-Shapes = [SubResource("RectangleShape_1"), SubResource("RectangleShape_Compact")]
-MinimumFloorTiles = 6
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.6

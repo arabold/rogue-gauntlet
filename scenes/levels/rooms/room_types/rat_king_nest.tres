@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -20,13 +20,29 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="18_slimy_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/silt_floor.tres" id="19_silt_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="20_flagstones_ruined_flo"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 3)
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
+
+[sub_resource type="Resource" id="CrossShape_1"]
+script = ExtResource("cross_shape")
+Weight = 0.5
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("cross_shape")
+
+[sub_resource type="Resource" id="UShape_2"]
+script = ExtResource("u_shape")
+Weight = 0.4
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("u_shape")
 
 [sub_resource type="Resource" id="step_heap"]
 script = ExtResource("3_CenterStep")
@@ -41,7 +57,7 @@ script = ExtResource("5_ScatterStep")
 Id = "nests"
 Content = [ExtResource("6_hay_bale"), ExtResource("7_bone_pile"), ExtResource("8_goo_puddle"), ExtResource("9_sack")]
 MinimumCount = 2
-MaximumCount = 6
+MaximumCount = 10
 WallChance = 0.4
 metadata/_custom_type_script = ExtResource("5_ScatterStep")
 
@@ -58,7 +74,7 @@ metadata/_custom_type_script = ExtResource("10_CornersStep")
 script = ExtResource("5_ScatterStep")
 Id = "gnawed"
 Content = [ExtResource("13_floor_debris"), ExtResource("14_rubble_scatter")]
-MaximumCount = 3
+MaximumCount = 5
 metadata/_custom_type_script = ExtResource("5_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]
@@ -75,7 +91,7 @@ Id = "rat_king_nest"
 MaxPerFloor = 1
 Realms = PackedStringArray("sewer")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1"), SubResource("UShape_2")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.3

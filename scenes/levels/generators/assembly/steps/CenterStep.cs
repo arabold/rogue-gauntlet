@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 /// <summary>A centerpiece in the middle of the room, aligned with its axis, with nearby fallbacks when blocked.</summary>
@@ -11,7 +12,7 @@ public partial class CenterStep : FurnishingStep
 
 	public override int Furnish(RoomBlueprint room, RandomNumberGenerator rng)
 	{
-		var middle = room.Interior.GetCenter();
+		var middle = Middle(room);
 		int count = 0;
 		var plan = Next(room, rng, out var choice);
 		Vector2[] offsets = [Vector2.Zero, new(0, -2), new(0, 2), new(-2, 0), new(2, 0), new(0, -4), new(0, 4)];
@@ -30,5 +31,15 @@ public partial class CenterStep : FurnishingStep
 			}
 		}
 		return count;
+	}
+
+	/// <summary>The middle of the room's bounds, or the floor tile nearest it when an L's cut or a U's recess leaves it open.</summary>
+	private static Vector2 Middle(RoomBlueprint room)
+	{
+		var center = room.Interior.GetCenter();
+		var tile = new Vector2I(Mathf.RoundToInt(center.X / Room.TileSize), Mathf.RoundToInt(center.Y / Room.TileSize));
+		return room.Footprint.IsFloor(tile)
+			? center
+			: room.Footprint.Tiles.Select(floor => RoomBlueprint.XZ(RoomFootprint.TileCenter(floor))).MinBy(point => point.DistanceSquaredTo(center));
 	}
 }

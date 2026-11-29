@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -22,13 +22,21 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_floor.tres" id="20_decorated_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="21_checker_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_bordered.tres" id="22_decorated_bordered"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 3)
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(4, 5)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
+
+[sub_resource type="Resource" id="CrossShape_1"]
+script = ExtResource("cross_shape")
+Weight = 0.6
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 5)
+metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="step_font"]
 script = ExtResource("3_CenterStep")
@@ -50,7 +58,7 @@ metadata/_custom_type_script = ExtResource("5_CornersStep")
 script = ExtResource("8_AlongWallsStep")
 Id = "pews"
 Content = [ExtResource("9_bench")]
-MaximumCount = 4
+MaximumCount = 6
 Spacing = 1.0
 AvoidDoorwayWalls = true
 metadata/_custom_type_script = ExtResource("8_AlongWallsStep")
@@ -68,7 +76,7 @@ metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 script = ExtResource("13_ScatterStep")
 Id = "candles"
 Content = [ExtResource("14_candle_stubs"), ExtResource("15_candle_plate")]
-MaximumCount = 3
+MaximumCount = 5
 WallChance = 0.8
 metadata/_custom_type_script = ExtResource("13_ScatterStep")
 
@@ -86,7 +94,7 @@ Id = "baptistry"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.6

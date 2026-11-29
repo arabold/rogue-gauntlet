@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=48 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -39,14 +39,31 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_runner.tres" id="x_checker_runner"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/parquet_floor.tres" id="x_parquet_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="x_flagstones_floor"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
 Weight = 1.0
-MinimumSize = Vector2i(5, 5)
+MinimumSize = Vector2i(5, 6)
 MaximumSize = Vector2i(7, 9)
 OddWidth = true
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
+
+[sub_resource type="Resource" id="TShape_1"]
+script = ExtResource("t_shape")
+Weight = 0.4
+MinimumSize = Vector2i(6, 6)
+MaximumSize = Vector2i(7, 8)
+metadata/_custom_type_script = ExtResource("t_shape")
+
+[sub_resource type="Resource" id="CrossShape_2"]
+script = ExtResource("cross_shape")
+Weight = 0.4
+MinimumSize = Vector2i(7, 7)
+MaximumSize = Vector2i(7, 9)
+ArmWidth = 3
+metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="AisleColumns_2"]
 script = ExtResource("11_AisleColumns")
@@ -94,7 +111,7 @@ script = ExtResource("25_AlongWallsSt")
 Id = "statuary"
 Content = [ExtResource("30_statue"), ExtResource("31_bust"), ExtResource("32_armor_stand"), ExtResource("33_vase_pair")]
 MinimumCount = 1
-MaximumCount = 4
+MaximumCount = 6
 Spacing = 1.2
 metadata/_custom_type_script = ExtResource("25_AlongWallsSt")
 
@@ -111,8 +128,7 @@ script = ExtResource("1_RoomType")
 Id = "hall"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
-Shapes = [SubResource("RectangleShape_1")]
-MinimumFloorTiles = 25
+Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1"), SubResource("CrossShape_2")]
 MinDoorways = 2
 MaxDoorways = 4
 DoorwayPlacement = 1

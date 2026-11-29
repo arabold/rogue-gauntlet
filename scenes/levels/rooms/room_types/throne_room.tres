@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -18,13 +18,54 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/parquet_rug.tres" id="16_parquet_rug"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rug.tres" id="17_planks_rug"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_bordered.tres" id="18_decorated_bordered"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/columns/AisleColumns.cs" id="aisle_columns"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar.tres" id="pillar"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar_ornate.tres" id="pillar_ornate"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ArcadeStep.cs" id="arcade"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/arcade_pier.tres" id="arcade_pier"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/arcade_arch.tres" id="arcade_arch"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_runner.tres" id="checker_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="brazier"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
+MinimumSize = Vector2i(5, 6)
+MaximumSize = Vector2i(7, 8)
+OddWidth = true
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
+
+[sub_resource type="Resource" id="TShape_1"]
+script = ExtResource("t_shape")
+Weight = 0.5
+MinimumSize = Vector2i(5, 6)
+MaximumSize = Vector2i(7, 8)
+StemWidth = 3
+metadata/_custom_type_script = ExtResource("t_shape")
+
+[sub_resource type="Resource" id="AisleColumns_court"]
+script = ExtResource("aisle_columns")
+Id = "court"
+Column = [ExtResource("pillar_ornate"), ExtResource("pillar")]
+Spacing = 2
+metadata/_custom_type_script = ExtResource("aisle_columns")
+
+[sub_resource type="Resource" id="ArcadeStep_aisles"]
+script = ExtResource("arcade")
+Id = "arcades"
+Content = [ExtResource("arcade_arch")]
+Layout = 1
+Pier = ExtResource("arcade_pier")
+metadata/_custom_type_script = ExtResource("arcade")
+
+[sub_resource type="Resource" id="step_braziers"]
+script = ExtResource("3_AlongWallsStep")
+Id = "braziers"
+Content = [ExtResource("brazier")]
+MaximumCount = 4
+Spacing = 3.0
+metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_throne"]
 script = ExtResource("3_AlongWallsStep")
@@ -41,7 +82,7 @@ metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 script = ExtResource("3_AlongWallsStep")
 Id = "statues"
 Content = [ExtResource("5_statue"), ExtResource("6_armor_stand")]
-MaximumCount = 4
+MaximumCount = 6
 Spacing = 2.0
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
@@ -57,7 +98,7 @@ metadata/_custom_type_script = ExtResource("7_CornersStep")
 script = ExtResource("9_WallDecorStep")
 Id = "hangings"
 Content = [ExtResource("10_banner_red"), ExtResource("11_tapestry_red")]
-MaximumCount = 4
+MaximumCount = 6
 Uniform = true
 Spacing = 2.5
 metadata/_custom_type_script = ExtResource("9_WallDecorStep")
@@ -76,11 +117,14 @@ Id = "throne_room"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
+DoorwayPlacement = 3
 DoorChance = 0.7
 Walls = [ExtResource("13_arched_walls"), ExtResource("14_pillared_walls"), ExtResource("15_windowed_walls")]
-Floors = [ExtResource("16_parquet_rug"), ExtResource("17_planks_rug"), ExtResource("18_decorated_bordered")]
-Steps = [SubResource("step_throne"), SubResource("step_statues"), SubResource("step_candelabras"), SubResource("step_hangings"), SubResource("step_door_torches")]
+Floors = [ExtResource("checker_runner"), ExtResource("16_parquet_rug"), ExtResource("18_decorated_bordered"), ExtResource("17_planks_rug")]
+Columns = [SubResource("AisleColumns_court")]
+ColumnChance = 0.6
+Steps = [SubResource("ArcadeStep_aisles"), SubResource("step_throne"), SubResource("step_statues"), SubResource("step_candelabras"), SubResource("step_braziers"), SubResource("step_hangings"), SubResource("step_door_torches")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

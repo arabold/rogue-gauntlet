@@ -54,7 +54,6 @@ Id = "monk_cell"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Weight = 3.0
 Shapes = [SubResource("RectangleShape_cell")]
-MinimumFloorTiles = 4
 MinDoorways = 1
 MaxDoorways = 1
 DoorwayPlacement = 3

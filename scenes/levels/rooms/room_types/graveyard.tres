@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=43 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -33,14 +33,22 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="web_corner_large"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="web_wall_small"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="web_wall_large"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_large"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("rectangle")
-Weight = 2.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
-OddWidth = false
+Weight = 1.0
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(6, 7)
 metadata/_custom_type_script = ExtResource("rectangle")
+
+[sub_resource type="Resource" id="LShape_1"]
+script = ExtResource("l_shape")
+Weight = 0.6
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 7)
+ArmWidth = 3
+metadata/_custom_type_script = ExtResource("l_shape")
 
 [sub_resource type="Resource" id="FencedAreaStep_plot"]
 script = ExtResource("fenced_area")
@@ -62,7 +70,7 @@ script = ExtResource("rows")
 Id = "graves"
 Content = [ExtResource("grave")]
 MinimumCount = 2
-MaximumCount = 10
+MaximumCount = 18
 RowGap = 1.2
 ColumnGap = 0.9
 Margin = 1.0
@@ -80,7 +88,7 @@ metadata/_custom_type_script = ExtResource("corners")
 script = ExtResource("along")
 Id = "wall_graves"
 Content = [ExtResource("grave"), ExtResource("grave_pedestal")]
-MaximumCount = 3
+MaximumCount = 5
 Chance = 0.7
 Spacing = 1.0
 AvoidDoorwayWalls = true
@@ -90,7 +98,7 @@ metadata/_custom_type_script = ExtResource("along")
 script = ExtResource("scatter")
 Id = "remains"
 Content = [ExtResource("bone_pile"), ExtResource("candle_stubs"), ExtResource("rubble_scatter"), ExtResource("vase_broken")]
-MaximumCount = 4
+MaximumCount = 6
 WallChance = 0.4
 metadata/_custom_type_script = ExtResource("scatter")
 
@@ -127,8 +135,7 @@ Id = "graveyard"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 0.5
-Shapes = [SubResource("RectangleShape_large")]
-MinimumFloorTiles = 9
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.4

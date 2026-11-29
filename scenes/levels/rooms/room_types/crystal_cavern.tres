@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_rectangleshape"]
@@ -17,20 +17,29 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="14_rubble_scatter"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="15_rubble_boulders"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="16_mushrooms"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_hall"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_rectangleshape")
-MinimumSize = Vector2i(4, 4)
-MaximumSize = Vector2i(4, 5)
+Weight = 1.0
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(6, 6)
 metadata/_custom_type_script = ExtResource("2_rectangleshape")
 
-[sub_resource type="Resource" id="CrossShape_grotto"]
+[sub_resource type="Resource" id="CrossShape_1"]
 script = ExtResource("3_crossshape")
 Weight = 0.5
 MinimumSize = Vector2i(5, 5)
-MaximumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 6)
 ArmWidth = 3
 metadata/_custom_type_script = ExtResource("3_crossshape")
+
+[sub_resource type="Resource" id="UShape_2"]
+script = ExtResource("u_shape")
+Weight = 0.4
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("u_shape")
 
 [sub_resource type="Resource" id="CenterStep_heart"]
 script = ExtResource("6_centerstep")
@@ -52,7 +61,7 @@ script = ExtResource("8_alongwallsstep")
 Id = "wall_outcrops"
 Content = [ExtResource("17_outcrop")]
 MinimumCount = 2
-MaximumCount = 4
+MaximumCount = 6
 Spacing = 0.6
 metadata/_custom_type_script = ExtResource("8_alongwallsstep")
 
@@ -68,7 +77,7 @@ metadata/_custom_type_script = ExtResource("9_walldecorstep")
 script = ExtResource("10_scatterstep")
 Id = "open_outcrops"
 Content = [ExtResource("17_outcrop")]
-MaximumCount = 4
+MaximumCount = 6
 WallChance = 0.3
 metadata/_custom_type_script = ExtResource("10_scatterstep")
 
@@ -85,8 +94,7 @@ script = ExtResource("1_roomtype")
 Id = "crystal_cavern"
 Realms = PackedStringArray("jungle")
 Weight = 1.2
-Shapes = [SubResource("RectangleShape_hall"), SubResource("CrossShape_grotto")]
-MinimumFloorTiles = 16
+Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1"), SubResource("UShape_2")]
 MinDoorways = 1
 MaxDoorways = 3
 DoorChance = 0.0

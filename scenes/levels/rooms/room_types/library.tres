@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=37 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -29,35 +29,43 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="c_candle_plate"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_pile.tres" id="c_candle_pile"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="c_candle_stubs"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(5, 5)
-OddWidth = false
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(6, 7)
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
+
+[sub_resource type="Resource" id="TShape_1"]
+script = ExtResource("t_shape")
+Weight = 0.5
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("t_shape")
 
 [sub_resource type="Resource" id="RowsStep_2"]
 script = ExtResource("11_RowsStep")
 Id = "stacks"
 Content = [ExtResource("12_book_stack")]
 MinimumCount = 2
-MaximumCount = 10
+MaximumCount = 30
 CenterAisle = 2.6
-Columns = 1
-RowGap = 2.4
+Columns = 0
+RowGap = 1.4
 Margin = 0.6
 QuarterTurns = 1
+ColumnGap = 1.5
 metadata/_custom_type_script = ExtResource("11_RowsStep")
 
 [sub_resource type="Resource" id="AlongWallsStep_3"]
 script = ExtResource("13_AlongWallsSt")
 Id = "wall_shelves"
 Content = [ExtResource("14_bookcase"), ExtResource("15_bookcase_bro"), ExtResource("20_scroll_rack")]
-MinimumCount = 0
-MaximumCount = 4
-Sides = 2
+MinimumCount = 2
+MaximumCount = 14
+Sides = 3
 Spacing = 0.0
 EndClearance = 0.6
 metadata/_custom_type_script = ExtResource("13_AlongWallsSt")
@@ -81,24 +89,16 @@ metadata/_custom_type_script = ExtResource("16_WallDecorSte")
 script = ExtResource("23_ScatterStep")
 Id = "study"
 Content = [ExtResource("21_globe"), ExtResource("22_lectern"), ExtResource("c_candle_plate"), ExtResource("c_candle_pile"), ExtResource("c_candle_stubs")]
-MaximumCount = 4
+MaximumCount = 6
 WallChance = 0.4
 metadata/_custom_type_script = ExtResource("23_ScatterStep")
-
-[sub_resource type="Resource" id="RectangleShape_Compact"]
-script = ExtResource("2_RectangleSha")
-Weight = 0.3
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 3)
-metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [resource]
 script = ExtResource("1_RoomType")
 Id = "library"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
-Shapes = [SubResource("RectangleShape_1"), SubResource("RectangleShape_Compact")]
-MinimumFloorTiles = 9
+Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

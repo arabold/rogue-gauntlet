@@ -22,11 +22,11 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="20_checker_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_bordered.tres" id="21_decorated_bordered"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 4)
+MinimumSize = Vector2i(3, 5)
+MaximumSize = Vector2i(4, 6)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
 
 [sub_resource type="Resource" id="step_reliquaries"]
@@ -34,7 +34,7 @@ script = ExtResource("3_AlongWallsStep")
 Id = "reliquaries"
 Content = [ExtResource("4_reliquary")]
 MinimumCount = 2
-MaximumCount = 4
+MaximumCount = 12
 Spacing = 1.0
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
@@ -50,7 +50,7 @@ script = ExtResource("7_CornersStep")
 Id = "candles"
 Content = [ExtResource("8_candelabra"), ExtResource("9_candle_pile")]
 MinimumCount = 2
-MaximumCount = 4
+MaximumCount = 6
 metadata/_custom_type_script = ExtResource("7_CornersStep")
 
 [sub_resource type="Resource" id="step_hangings"]
@@ -65,7 +65,7 @@ metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 script = ExtResource("13_ScatterStep")
 Id = "offerings"
 Content = [ExtResource("14_candle_stubs"), ExtResource("15_coin_piles")]
-MaximumCount = 3
+MaximumCount = 5
 WallChance = 0.8
 metadata/_custom_type_script = ExtResource("13_ScatterStep")
 
@@ -83,7 +83,7 @@ Id = "reliquary_hall"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1
 MaxDoorways = 1
 DoorChance = 0.8

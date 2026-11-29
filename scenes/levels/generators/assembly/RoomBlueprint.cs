@@ -141,6 +141,9 @@ public sealed class RoomBlueprint
 	private readonly List<Vector2I> _pits = [];
 	private readonly List<Rect2> _walkingBarriers = [];
 	private readonly List<Rect2> _landings = [];
+	// What each obstacle of the placement in progress changed on the grid, oldest first: a rejected placement undoes only
+	// those regions instead of copying the whole grid per try.
+	private readonly List<ClearanceGrid.RegionSnapshot> _gridChanges = [];
 	private readonly Dictionary<object, int> _uses = [];
 	private readonly Dictionary<object, object> _memo = [];
 	private WallRun[] _wallRuns;
@@ -287,30 +290,25 @@ public sealed class RoomBlueprint
 			foreach (var approach in approaches)
 			{
 				var cell = Grid.CellAt(approach);
-				if (!Grid.Contains(cell) || !reached[cell.Y * Grid.Size.X + cell.X]) return false;
+				if (!Grid.Contains(cell) || !reached[Grid.IndexOf(cell)]) return false;
 			}
 			foreach (var landing in _landings)
 			{
 				var cell = Grid.CellAt(landing.GetCenter());
-				if (!Grid.Contains(cell) || !reached[cell.Y * Grid.Size.X + cell.X]) return false;
+				if (!Grid.Contains(cell) || !reached[Grid.IndexOf(cell)]) return false;
 			}
-			if (Type.MaxPocketShare >= 1) return true;
-			int standable = 0, reachable = 0;
-			for (int index = 0; index < reached.Length; index++)
-			{
-				if (!Grid.IsStandable(new Vector2I(index % Grid.Size.X, index / Grid.Size.X))) continue;
-				standable++;
-				if (reached[index]) reachable++;
-			}
-			return standable == 0 || 1 - reachable / (float)standable <= Type.MaxPocketShare;
+			return Type.MaxPocketShare >= 1 || Grid.PocketShare(reached) <= Type.MaxPocketShare;
 		}
 	}
+
+	/// <summary>The cells actors entering through the doorways reach, indexed like <see cref="WalkabilityGrid.IndexOf"/>.</summary>
+	public bool[] ReachableFromDoorways() => Grid.Reachable(Doorways.Select(doorway => XZ(doorway.Approach)));
 
 	/// <summary>Whether actors entering through the doorways reach <paramref name="point"/>.</summary>
 	public bool IsReachable(Vector2 point)
 	{
 		var cell = Grid.CellAt(point);
-		return Grid.Contains(cell) && Grid.Reachable(Doorways.Select(doorway => XZ(doorway.Approach)))[cell.Y * Grid.Size.X + cell.X];
+		return Grid.Contains(cell) && ReachableFromDoorways()[Grid.IndexOf(cell)];
 	}
 
 	/// <summary>Keeps floor props out of an area (doorway approaches, circulation, interaction space); actors may use it.</summary>
@@ -332,6 +330,8 @@ public sealed class RoomBlueprint
 	public bool TryPlace(PlacementPlan plan, Transform3D at, Rect2? landing = null, bool allowPitOverhang = false)
 	{
 		if (plan.IsEmpty) return false;
+		// Placements never nest, so nothing older can be undone.
+		_gridChanges.Clear();
 		var start = Save();
 		foreach (var piece in plan.Pieces.Where(piece => !piece.Optional))
 		{
@@ -343,7 +343,7 @@ public sealed class RoomBlueprint
 		foreach (var tile in Footprint.Tiles.Where(tile => XZ(sunken.Envelope).HasPoint(RoomFootprint.TileCenter(tile).Xz())))
 		{
 			_pits.Add(tile);
-			Grid.AddObstacle(RoomFootprint.TileArea(RoomFootprint.TileCenter(tile)));
+			Block(RoomFootprint.TileArea(RoomFootprint.TileCenter(tile)));
 		}
 		if (!IsAcceptable)
 		{
@@ -459,7 +459,12 @@ public sealed class RoomBlueprint
 				return Reject(piece, $"overlaps {other.Prop.Id}");
 		}
 		_pieces.Add(new(piece.Prop, piece.Variant, transform, envelope));
-		foreach (var solid in geometry.Solids) Grid.AddObstacle(transform * solid);
+		foreach (var solid in geometry.Solids)
+		{
+			var box = transform * solid;
+			_gridChanges.Add(Grid.SaveRegion(XZ(box)));
+			Grid.AddObstacle(box);
+		}
 		if (checkConnectivity && geometry.Solids.Count > 0 && !IsAcceptable) return Reject(piece, "would cut off a doorway or exceed the pocket budget");
 		if (piece.Prop.Interactive)
 		{
@@ -492,13 +497,22 @@ public sealed class RoomBlueprint
 		return true;
 	}
 
-	private readonly record struct Checkpoint(float[] Grid, int Pieces, int Reserved, int Pits, int Landings);
+	/// <summary>Blocks <paramref name="area"/> on the grid as part of the placement in progress.</summary>
+	private void Block(Rect2 area)
+	{
+		_gridChanges.Add(Grid.SaveRegion(area));
+		Grid.AddObstacle(area);
+	}
 
-	private Checkpoint Save() => new(Grid.Save(), _pieces.Count, _reserved.Count, _pits.Count, _landings.Count);
+	private readonly record struct Checkpoint(int GridChanges, int Pieces, int Reserved, int Pits, int Landings);
+
+	private Checkpoint Save() => new(_gridChanges.Count, _pieces.Count, _reserved.Count, _pits.Count, _landings.Count);
 
 	private void Restore(Checkpoint checkpoint)
 	{
-		Grid.Restore(checkpoint.Grid);
+		// Newest first, so overlapping regions end with the values from before the earliest change.
+		for (int index = _gridChanges.Count - 1; index >= checkpoint.GridChanges; index--) Grid.RestoreRegion(_gridChanges[index]);
+		_gridChanges.RemoveRange(checkpoint.GridChanges, _gridChanges.Count - checkpoint.GridChanges);
 		_pieces.RemoveRange(checkpoint.Pieces, _pieces.Count - checkpoint.Pieces);
 		_reserved.RemoveRange(checkpoint.Reserved, _reserved.Count - checkpoint.Reserved);
 		_pits.RemoveRange(checkpoint.Pits, _pits.Count - checkpoint.Pits);

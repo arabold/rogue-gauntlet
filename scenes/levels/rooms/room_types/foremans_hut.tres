@@ -79,7 +79,6 @@ Id = "foremans_hut"
 Realms = PackedStringArray("jungle")
 Weight = 2.8
 Shapes = [SubResource("RectangleShape_1")]
-MinimumFloorTiles = 6
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.75

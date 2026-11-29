@@ -133,8 +133,30 @@ public sealed class ClearanceGrid
 		MarkStale(min, max);
 	}
 
-	/// <summary>A solid area, such as a tile no body can stand on.</summary>
-	public void AddObstacle(Rect2 area) => AddObstacle(CollisionOutlines.Corners(area));
+	/// <summary>
+	/// A solid area, such as a tile no body can stand on. Measured directly rather than as its four-corner outline: the
+	/// same distances, without walking the outline's edges for every sample, which dominated room assembly.
+	/// </summary>
+	public void AddObstacle(Rect2 area)
+	{
+		RequireLive();
+		if (!NearbySamples(area, out int left, out int right, out int top, out int bottom)) return;
+		for (int z = top; z <= bottom; z++)
+		{
+			float pz = SamplePoint(0, z).Y;
+			float dz = Mathf.Max(0, Mathf.Max(area.Position.Y - pz, pz - area.End.Y));
+			for (int x = left; x <= right; x++)
+			{
+				int index = z * _samples.X + x;
+				if (_sample[index] <= 0) continue;
+				float px = SamplePoint(x, z).X;
+				float dx = Mathf.Max(0, Mathf.Max(area.Position.X - px, px - area.End.X));
+				float distance = Mathf.Sqrt(dx * dx + dz * dz);
+				if (distance < _sample[index]) _sample[index] = distance;
+			}
+		}
+		MarkSamplesStale(left, right, top, bottom);
+	}
 
 	/// <summary>Solid geometry counts only inside the blocking height band.</summary>
 	public void AddObstacle(SolidOutline solid)
@@ -147,14 +169,7 @@ public sealed class ClearanceGrid
 	public void AddObstacle(Vector2[] polygon)
 	{
 		RequireLive();
-		if (polygon.Length == 0) return;
-		var bounds = CollisionOutlines.Bounds(polygon).Grow(MaxClearance);
-		float spacing = CellSize / 2;
-		int left = Mathf.Max(0, Mathf.CeilToInt((bounds.Position.X - _origin.X) / spacing));
-		int right = Mathf.Min(_samples.X - 1, Mathf.FloorToInt((bounds.End.X - _origin.X) / spacing));
-		int top = Mathf.Max(0, Mathf.CeilToInt((bounds.Position.Y - _origin.Y) / spacing));
-		int bottom = Mathf.Min(_samples.Y - 1, Mathf.FloorToInt((bounds.End.Y - _origin.Y) / spacing));
-		if (left > right || top > bottom) return;
+		if (polygon.Length == 0 || !NearbySamples(CollisionOutlines.Bounds(polygon), out int left, out int right, out int top, out int bottom)) return;
 		for (int z = top; z <= bottom; z++)
 		for (int x = left; x <= right; x++)
 		{
@@ -163,9 +178,24 @@ public sealed class ClearanceGrid
 			float distance = CollisionOutlines.DistanceTo(polygon, SamplePoint(x, z));
 			if (distance < _sample[index]) _sample[index] = distance;
 		}
-		// Sample s is shared by cells (s - 1) / 2 through s / 2.
-		MarkStale(new((left - 1) / 2, (top - 1) / 2), new(Mathf.Min(Size.X - 1, right / 2), Mathf.Min(Size.Y - 1, bottom / 2)));
+		MarkSamplesStale(left, right, top, bottom);
 	}
+
+	/// <summary>The lattice samples within <see cref="MaxClearance"/> of <paramref name="bounds"/>: those an obstacle there can lower.</summary>
+	private bool NearbySamples(Rect2 bounds, out int left, out int right, out int top, out int bottom)
+	{
+		bounds = bounds.Grow(MaxClearance);
+		float spacing = CellSize / 2;
+		left = Mathf.Max(0, Mathf.CeilToInt((bounds.Position.X - _origin.X) / spacing));
+		right = Mathf.Min(_samples.X - 1, Mathf.FloorToInt((bounds.End.X - _origin.X) / spacing));
+		top = Mathf.Max(0, Mathf.CeilToInt((bounds.Position.Y - _origin.Y) / spacing));
+		bottom = Mathf.Min(_samples.Y - 1, Mathf.FloorToInt((bounds.End.Y - _origin.Y) / spacing));
+		return left <= right && top <= bottom;
+	}
+
+	/// <summary>Marks the cells sharing the samples in range stale: sample s is shared by cells (s - 1) / 2 through s / 2.</summary>
+	private void MarkSamplesStale(int left, int right, int top, int bottom) =>
+		MarkStale(new((left - 1) / 2, (top - 1) / 2), new(Mathf.Min(Size.X - 1, right / 2), Mathf.Min(Size.Y - 1, bottom / 2)));
 
 	/// <summary>
 	/// Records a door's closed footprint and returns its gate index: the cells within half a cell of the footprint are
@@ -278,6 +308,58 @@ public sealed class ClearanceGrid
 		RefreshBest();
 		int index = IndexOf(cell);
 		return _best[index] >= radius - Epsilon && IsGateOpen(index, openGates);
+	}
+
+	/// <summary>
+	/// The cells a body of <paramref name="radius"/> reaches from <paramref name="starts"/> by orthogonal moves
+	/// (<see cref="CanMove"/>), with every gate open, indexed like <see cref="IndexOf"/>. Starts it cannot stand on are
+	/// ignored. Reads the arrays directly: assembly floods the grid after nearly every placement.
+	/// </summary>
+	public bool[] Reachable(IEnumerable<Vector2I> starts, float radius)
+	{
+		RefreshBest();
+		float needed = radius - Epsilon;
+		var reached = new bool[Size.X * Size.Y];
+		var queue = new Queue<int>();
+		foreach (var start in starts)
+		{
+			if (!Contains(start)) continue;
+			int index = IndexOf(start);
+			if (reached[index] || _best[index] < needed) continue;
+			reached[index] = true;
+			queue.Enqueue(index);
+		}
+		while (queue.TryDequeue(out int index))
+		{
+			int x = index % Size.X, z = index / Size.X;
+			// The three samples on the shared edge, as CanStep reads them.
+			if (x + 1 < Size.X) Visit(index + 1, x * 2 + 2, z * 2 + 1, alongX: false);
+			if (x > 0) Visit(index - 1, x * 2, z * 2 + 1, alongX: false);
+			if (z + 1 < Size.Y) Visit(index + Size.X, x * 2 + 1, z * 2 + 2, alongX: true);
+			if (z > 0) Visit(index - Size.X, x * 2 + 1, z * 2, alongX: true);
+		}
+		return reached;
+
+		void Visit(int next, int sampleX, int sampleZ, bool alongX)
+		{
+			if (reached[next] || _best[next] < needed) return;
+			bool open = alongX
+				? SampleAt(sampleX - 1, sampleZ) >= needed || SampleAt(sampleX, sampleZ) >= needed || SampleAt(sampleX + 1, sampleZ) >= needed
+				: SampleAt(sampleX, sampleZ - 1) >= needed || SampleAt(sampleX, sampleZ) >= needed || SampleAt(sampleX, sampleZ + 1) >= needed;
+			if (!open) return;
+			reached[next] = true;
+			queue.Enqueue(next);
+		}
+	}
+
+	/// <summary>How many cells a body of <paramref name="radius"/> can stand in with every gate open.</summary>
+	public int CountTraversable(float radius)
+	{
+		RefreshBest();
+		float needed = radius - Epsilon;
+		int count = 0;
+		foreach (float best in _best) if (best >= needed) count++;
+		return count;
 	}
 
 	/// <summary>

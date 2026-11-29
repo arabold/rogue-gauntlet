@@ -29,11 +29,11 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence.tres" id="water_fence"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_corner.tres" id="water_fence_corner"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
-MinimumSize = Vector2i(3, 4)
-MaximumSize = Vector2i(3, 5)
-OddWidth = true
+Weight = 1.0
+MinimumSize = Vector2i(3, 5)
+MaximumSize = Vector2i(3, 8)
 metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
 [sub_resource type="Resource" id="ScatterStep_2"]
@@ -80,8 +80,7 @@ metadata/_custom_type_script = ExtResource("water_step")
 script = ExtResource("2_roomtype")
 Id = "drain_tunnel"
 Realms = PackedStringArray("sewer")
-Shapes = [SubResource("RectangleShape_1")]
-MinimumFloorTiles = 12
+Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

@@ -36,7 +36,6 @@
 script = ExtResource("rectangle")
 MinimumSize = Vector2i(5, 9)
 MaximumSize = Vector2i(5, 11)
-OddWidth = true
 
 [sub_resource type="Resource" id="AisleColumns_nave"]
 script = ExtResource("aisle")
@@ -95,7 +94,6 @@ script = ExtResource("room_type")
 Id = "nave"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Shapes = [SubResource("RectangleShape_nave")]
-MinimumFloorTiles = 45
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

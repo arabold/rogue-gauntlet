@@ -32,8 +32,8 @@ public class RoomStyleSamplesTest
 				if (chance == .5f && previous != null)
 					AssertBool(fixtures.Select(fixture => fixture.IsLit).SequenceEqual(previous)).IsTrue();
 				if (chance == .5f) previous = fixtures.Select(fixture => fixture.IsLit).ToArray();
-				if (signature != null) AssertString(Signature(blueprint)).IsEqual(signature);
-				signature = Signature(blueprint);
+				if (signature != null) AssertString(RoomAssemblyTest.Signature(blueprint)).IsEqual(signature);
+				signature = RoomAssemblyTest.Signature(blueprint);
 			}
 			finally { blueprint.Room.Free(); }
 		}
@@ -252,27 +252,6 @@ public class RoomStyleSamplesTest
 		finally { blueprint.Room.Free(); }
 	}
 
-	[TestCase]
-	public void TreasurySecretChoiceIsSeededAndIncludesBothDoorKinds()
-	{
-		var type = TestFactories.Load<RoomType>($"{RoomTypes}treasury.tres");
-		int secrets = 0;
-		for (ulong seed = 1; seed <= 20; seed++)
-		{
-			var first = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Furnish = false });
-			var second = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Furnish = false });
-			try
-			{
-				bool secret = first.Room.Doors.Values.Single().Secret.IsSecret;
-				AssertBool(second.Room.Doors.Values.Single().Secret.IsSecret).IsEqual(secret);
-				if (secret) secrets++;
-			}
-			finally { first.Room.Free(); second.Room.Free(); }
-		}
-		AssertInt(secrets).IsGreater(0);
-		AssertInt(secrets).IsLess(20);
-	}
-
 	/// <summary>The treasury's chest is the room's reward: whatever the seed or depth, opening it yields gold and nothing else.</summary>
 	[TestCase]
 	public void TreasuryChestAlwaysHoldsGold()
@@ -315,7 +294,4 @@ public class RoomStyleSamplesTest
 		}
 		finally { blueprint.Room.Free(); }
 	}
-
-	private static string Signature(RoomBlueprint blueprint) => string.Join("|", blueprint.Pieces.Select(piece =>
-		$"{piece.Prop.Id}:{piece.Variant}:{piece.Transform}"));
 }
