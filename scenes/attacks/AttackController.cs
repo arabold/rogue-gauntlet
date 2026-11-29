@@ -87,6 +87,8 @@ public partial class AttackController : Node, IParryInterruptible
 
 	private ulong _executionSequence = 0;
 	public AttackIdentity CurrentExecutionId => new((ulong)GetInstanceId(), _executionSequence);
+	/// <summary>The last attack to finish without interruption, so a follow-up only runs after recovery.</summary>
+	public AttackIdentity LastCompletedExecutionId { get; private set; }
 
 	// The first release captures the target and fan; staggered projectiles then leave one by one.
 	private bool _releaseStarted;
@@ -301,6 +303,7 @@ public partial class AttackController : Node, IParryInterruptible
 		_preparedAttack = null;
 		AnimationComponent?.End();
 		SetPhysicsProcess(false);
+		if (!interrupted) LastCompletedExecutionId = identity;
 		AttackFinished?.Invoke(identity, interrupted);
 	}
 

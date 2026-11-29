@@ -118,6 +118,22 @@ public sealed class MonsterValidationContext
 	/// <summary>The actor exports <paramref name="exportName"/> as one of its own nodes.</summary>
 	public bool CheckLocalNode(string exportName, string message) => CheckWiring(Local(Object<Node>(Actor, exportName)), message);
 
+	/// <summary>Validate a dash's timing, scene dependencies and animation on this actor.</summary>
+	public void CheckDash(DashProfile dash)
+	{
+		if (!Check(dash?.IsValid == true, "assign a valid DashProfile.")) return;
+		var component = Object<Node>(Actor, "DashComponent");
+		CheckWiring(Local(component) && Object<Node>(component, "Actor") == Actor
+			&& Object<Node>(component, "ActionGate") == ActionGate
+			&& Object<Node>(component, "MovementComponent") == Object<Node>(Actor, "MovementComponent")
+			&& Object<Node>(component, "AnimationComponent") == AnimationComponent,
+			"DashComponent: wire this actor's dash component to its actor, movement, gate and animation.");
+		CheckBinding(dash.Style, windUpNeedsContactStart: false);
+		if (dash.RecoveryDuration > 0)
+			Check(HasClip(Object<Resource>(ActionGate, "AnimationProfile")?.Get("RecoveryClip").AsStringName() ?? ""),
+				"a dash with recovery needs the action gate's recovery animation clip.");
+	}
+
 	public static bool IsNonnegative(float value) => float.IsFinite(value) && value >= 0;
 	public static bool IsPositive(float value) => float.IsFinite(value) && value > 0;
 	public static bool IsProbability(float value) => float.IsFinite(value) && value is >= 0 and <= 1;

@@ -9,6 +9,8 @@ public partial class MonsterAttackAction : MonsterTimedAction
 	[Export] public AttackDefinition Attack { get; set; }
 	/// <summary>A defense may answer a blocked or parried hit with this one at once, whatever its cooldown.</summary>
 	[Export] public bool RiposteEligible { get; set; }
+	/// <summary>Optional backward dash along the committed approach after the attack recovers.</summary>
+	[Export] public DashProfile Retreat { get; set; }
 
 	protected override AttackDefinition Definition => Attack;
 
@@ -40,7 +42,7 @@ public partial class MonsterAttackAction : MonsterTimedAction
 			return ActorActionRequestResult.InvalidDefinition;
 		}
 		context.NotifyAttackAccepted(controller.CurrentExecutionId);
-		run = new MonsterTimedRun(this, target, slots, controller, controller.CurrentExecutionId);
+		run = new MonsterTimedRun(this, target, slots, controller, controller.CurrentExecutionId, Retreat);
 		return ActorActionRequestResult.Success;
 	}
 
@@ -51,6 +53,11 @@ public partial class MonsterAttackAction : MonsterTimedAction
 		context.Check(Duration > 0, "attack Duration must be positive.");
 		if (!context.Check(Attack != null, "assign an AttackDefinition.")) return;
 		ValidateDelivery(context);
+		if (Retreat != null)
+		{
+			context.Check(Attack.Travels, "A retreat dash needs a travelling attack to backtrack from.");
+			context.CheckDash(Retreat);
+		}
 		ValidateTiming(context, Attack, Duration, context.ContactStart(ResolvedStyle) is { } start ? Duration * start : null);
 	}
 

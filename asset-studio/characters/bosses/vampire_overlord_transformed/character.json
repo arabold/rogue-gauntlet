@@ -1,0 +1,52 @@
+{
+  "builder": "blender_source",
+  "source": "vampire_overlord_transformed.blend",
+  "rig": "large",
+  "scale": 1.0,
+  "triangle_budget": 22000,
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Walk",
+    "Cast": "Cast",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "clips": [
+    "Idle",
+    "Walk",
+    "Cast",
+    "Hit",
+    "Death",
+    "Dead",
+    "SwoopBite",
+    "SwoopRetreat"
+  ],
+  "loops": [
+    "Idle",
+    "Walk"
+  ],
+  "animation_fps": 30,
+  "blender": {
+    "collection": "COL_VampireOverlordTransformed",
+    "rig_object": "ARM_VampireOverlordTransformed",
+    "rig_node": "VampireOverlordTransformedRig",
+    "body_object": "SM_VampireOverlordTransformed_Coat",
+    "body_node": "VampireOverlordTransformedBody"
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/vampire_overlord/vampire_overlord_transformed.glb"
+  },
+  "required_bones": [
+    "jaw",
+    "wing_root.l",
+    "wing_arm.l",
+    "wing_leading.l",
+    "wing_finger_outer.l",
+    "wing_finger_inner.l",
+    "wing_root.r",
+    "wing_arm.r",
+    "wing_leading.r",
+    "wing_finger_outer.r",
+    "wing_finger_inner.r"
+  ]
+}

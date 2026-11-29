@@ -369,7 +369,8 @@ public partial class CombatHarness : CanvasLayer
 			case "press_secondary": Player.InputController.PushIntent(PlayerIntent.Secondary); accepted = true; break;
 			case "press_dodge": Player.InputController.PushIntent(PlayerIntent.Dodge); accepted = true; break;
 			case "move": Player.InputComponent.InputDirection = direction.Normalized(); Player.MovementComponent.SetInputDirection(direction); accepted = true; break;
-			case "monster_attack": accepted = monsterAlive && monster.EnemyBehaviorComponent.TryAttack(); break;
+			case "monster_attack": accepted = monsterAlive
+				&& monster.EnemyBehaviorComponent.TryRequestAction(MonsterActionFilter.AttacksAndSpells) == ActorActionRequestResult.Success; break;
 			case "automation":
 				accepted = value is 0 or 1;
 				if (accepted) Monsters.AIEnabled = value == 1;
