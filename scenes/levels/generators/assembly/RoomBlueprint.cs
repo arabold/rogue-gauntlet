@@ -148,7 +148,7 @@ public sealed class RoomBlueprint
 	private readonly Dictionary<object, object> _memo = [];
 	private WallRun[] _wallRuns;
 
-	public RoomBlueprint(Room room, RoomType type, RoomFootprint footprint, IReadOnlyList<RoomDoorway> doorways, ulong seed, float actorRadius, float maxClearance = 0f)
+	public RoomBlueprint(Room room, RoomType type, RoomFootprint footprint, IReadOnlyList<RoomDoorway> doorways, ulong seed, float actorRadius)
 	{
 		Room = room;
 		Type = type;
@@ -159,7 +159,7 @@ public sealed class RoomBlueprint
 		float half = Room.TileSize / 2f;
 		Interior = new Rect2(-half, -half, footprint.Width * Room.TileSize, footprint.Length * Room.TileSize);
 		// One spare tile around the room keeps doorway thresholds and outer walls inside the grid.
-		Grid = new WalkabilityGrid(Interior.Grow(Room.TileSize), actorRadius, maxClearance);
+		Grid = new WalkabilityGrid(Interior.Grow(Room.TileSize), actorRadius);
 	}
 
 	public Room Room { get; }
@@ -272,10 +272,6 @@ public sealed class RoomBlueprint
 
 	/// <summary>Every doorway can reach every other one.</summary>
 	public bool IsConnected => Grid.AreConnected(Doorways.Select(doorway => XZ(doorway.Approach)).ToArray());
-
-	/// <summary>True when at least one reachable cell offers <paramref name="minClearance"/> distance from every solid obstacle.</summary>
-	public bool HasClearance(float minClearance) =>
-		Grid.HasClearance(minClearance, Doorways.Select(doorway => XZ(doorway.Approach)).Take(1));
 
 	/// <summary>
 	/// Doorways stay connected, stair landings stay reachable from them, and inaccessible pockets stay within the room

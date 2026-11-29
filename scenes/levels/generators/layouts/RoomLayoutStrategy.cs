@@ -233,16 +233,14 @@ public abstract partial class RoomLayoutStrategy : Resource
 	protected static RoomAssemblyOptions CreateRoomOptions(
 		FloorBuildContext context,
 		bool isProgressionRoom = false,
-		LargeActorFitProfile requiredFit = null,
 		int? minDoorways = null,
 		int? maxDoorways = null) =>
-		context.Profile?.CreateRoomOptions(context.Pool.RealmId, isProgressionRoom, requiredFit, minDoorways, maxDoorways)
+		context.Profile?.CreateRoomOptions(context.Pool.RealmId, isProgressionRoom, minDoorways, maxDoorways)
 			?? new RoomAssemblyOptions
 			{
 				Realm = context.Pool.RealmId,
 				MinDoorways = minDoorways,
 				MaxDoorways = maxDoorways,
-				RequiredFit = requiredFit,
 			};
 
 	protected static Vector2 PickCornerAnchor(MapData map, RandomNumberGenerator rng)
