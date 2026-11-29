@@ -1,0 +1,228 @@
+{
+  "key": "dungeon/wall_cave_crumbled",
+  "inputs": "0564ae40af892f2b92e5b684445de562b99c030f57a66979446e2064e053dcc6",
+  "files": {
+    "lineup.png": "48b2b4a475efd9471e379236ebd9b7eec780968ea7429c4f2977ee119d1e8f1a"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Crumbled cave wall",
+      "concept": "Half-crumbled mine rock walls sharing wall_cave's timber seam posts: slumped boulders, V-breached ridges, snapped mine timbers and heaped rubble at the base while staying solid up to waist height.",
+      "reference": "wall_cave.reference.png",
+      "kind": "wall",
+      "style": "cave",
+      "design": {
+        "seam_family": "dungeon/wall_cave",
+        "core": 0.24,
+        "face_relief": 0.25,
+        "crumbled": [
+          "dip",
+          "slump",
+          "stump"
+        ]
+      },
+      "colors": {
+        "rock": [
+          107,
+          92,
+          83
+        ],
+        "rock_light": [
+          116,
+          100,
+          90
+        ],
+        "rock_dark": [
+          92,
+          79,
+          72
+        ],
+        "footing": [
+          129,
+          140,
+          145
+        ],
+        "wood": [
+          138,
+          84,
+          56
+        ],
+        "wood_cut": [
+          84,
+          50,
+          34
+        ],
+        "iron": [
+          86,
+          88,
+          94
+        ]
+      },
+      "materials": {
+        "rock": {
+          "crease": 18,
+          "ramp": [
+            [
+              131,
+              114,
+              101
+            ],
+            [
+              83,
+              71,
+              65
+            ]
+          ]
+        },
+        "rock_light": {
+          "crease": 18,
+          "ramp": [
+            [
+              140,
+              122,
+              108
+            ],
+            [
+              90,
+              77,
+              70
+            ]
+          ]
+        },
+        "rock_dark": {
+          "crease": 18,
+          "ramp": [
+            [
+              112,
+              97,
+              88
+            ],
+            [
+              70,
+              60,
+              55
+            ]
+          ]
+        },
+        "wood": {
+          "crease": 30
+        },
+        "wood_cut": {
+          "crease": 30
+        },
+        "iron": {
+          "metallic": 0.4,
+          "roughness": 0.55,
+          "crease": 30
+        }
+      },
+      "pieces": {
+        "wall": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "budget": {
+        "triangles": 9000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_cave_crumbled_A": {
+          "triangles": 4428,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.4833
+            ],
+            [
+              2.0,
+              4.0,
+              0.4768
+            ]
+          ]
+        },
+        "wall_cave_crumbled_B": {
+          "triangles": 5328,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.4636
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ]
+        },
+        "wall_cave_crumbled_C": {
+          "triangles": 4868,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_cave_crumbled_A:front": [
+            0.247,
+            0.418
+          ],
+          "wall_cave_crumbled_A:back": [
+            0.246,
+            0.412
+          ],
+          "wall_cave_crumbled_B:front": [
+            0.25,
+            0.415
+          ],
+          "wall_cave_crumbled_B:back": [
+            0.245,
+            0.401
+          ],
+          "wall_cave_crumbled_C:front": [
+            0.251,
+            0.463
+          ],
+          "wall_cave_crumbled_C:back": [
+            0.249,
+            0.373
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_cave_crumbled_A.glb": "8d388f78eae4ef6f1a7ac64cb586bcff43f84a625c96e43ee0f7c40cf8a2ad1a",
+      "wall_cave_crumbled_B.glb": "c44742142ce3a3334c9a07621d684a2113327f1d934d8361360ef60d89e54f9e",
+      "wall_cave_crumbled_C.glb": "d98c6d9df5a68c1294eca78a7d245923fec1cf746de4e3bfc44d8adef4aa6283"
+    }
+  }
+}

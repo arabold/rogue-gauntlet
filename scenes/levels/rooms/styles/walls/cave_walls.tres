@@ -15,6 +15,22 @@ Straight = Dictionary[String, float]({
 "wall_cave_C": 1.0,
 "wall_cave_D": 1.0
 })
+Accents = Dictionary[String, float]({
+"wall_cave_crumbled_A": 0.9,
+"wall_cave_crumbled_B": 0.9,
+"wall_cave_crumbled_C": 0.8,
+"wall_cave_crystal_A": 0.4,
+"wall_cave_crystal_B": 0.4,
+"wall_cave_crystal_C": 0.4,
+"wall_cave_crystal_D": 0.4,
+"wall_cave_ore_A": 1.0,
+"wall_cave_ore_B": 1.0,
+"wall_cave_timbered_A": 1.2,
+"wall_cave_timbered_B": 1.2,
+"wall_cave_timbered_C": 1.1,
+"wall_cave_timbered_D": 1.1
+})
+AccentChance = 0.45
 Half = "wall_cave_half_A"
 Short = "wall_cave_junction_short_A"
 Corner = "wall_cave_corner_A"

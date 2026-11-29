@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Ore-vein cave wall",
+  "concept": "Mine rock walls sharing wall_cave's timber seam posts, inlaid with glinting gold-pyrite ore seams, dark fractured pockets, iron mining wedges and a leaning shore prop.",
+  "reference": "wall_cave.reference.png",
+  "kind": "wall",
+  "style": "cave",
+  "design": {
+    "seam_family": "dungeon/wall_cave",
+    "core": 0.24,
+    "face_relief": 0.22,
+    "ore": [
+      "diagonal",
+      "pocket"
+    ]
+  },
+  "colors": {
+    "rock": [107, 92, 83],
+    "rock_light": [116, 100, 90],
+    "rock_dark": [92, 79, 72],
+    "footing": [129, 140, 145],
+    "wood": [138, 84, 56],
+    "wood_cut": [84, 50, 34],
+    "iron": [86, 88, 94],
+    "ore_gold": [248, 155, 57]
+  },
+  "materials": {
+    "rock": {
+      "crease": 18,
+      "ramp": [[131, 114, 101], [83, 71, 65]]
+    },
+    "rock_light": {
+      "crease": 18,
+      "ramp": [[140, 122, 108], [90, 77, 70]]
+    },
+    "rock_dark": {
+      "crease": 18,
+      "ramp": [[112, 97, 88], [70, 60, 55]]
+    },
+    "wood": {
+      "crease": 30
+    },
+    "wood_cut": {
+      "crease": 30
+    },
+    "iron": {
+      "metallic": 0.4,
+      "roughness": 0.55,
+      "crease": 30
+    },
+    "ore_gold": {
+      "metallic": 0.35,
+      "roughness": 0.45,
+      "crease": 18,
+      "ramp": [[251, 231, 129], [233, 81, 41]]
+    }
+  },
+  "pieces": {
+    "wall": ["A", "B"],
+    "wall_half": ["A"]
+  },
+  "budget": {
+    "triangles": 9000
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  }
+}
