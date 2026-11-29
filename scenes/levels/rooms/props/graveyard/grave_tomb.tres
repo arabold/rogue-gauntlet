@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Prop" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/graveyard/grave_chest_tomb.glb" id="2_scene"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/graveyard/grave_table_tomb.glb" id="3_scene"]
+
+[resource]
+script = ExtResource("1_Prop")
+Id = "grave_tomb"
+Scenes = [ExtResource("2_scene"), ExtResource("3_scene")]
+BackToWall = true
+Gap = 0.3
+TurnJitter = 3.0
+ShiftJitter = 0.05
+Weight = 0.5
+metadata/_custom_type_script = ExtResource("1_Prop")

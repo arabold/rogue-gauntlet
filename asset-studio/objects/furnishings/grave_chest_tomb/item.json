@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "Chest Tomb",
+  "backend": "procedural",
+  "builder": "furnishing",
+  "design": {
+    "kind": "grave_tomb",
+    "style": "chest"
+  },
+  "color_mode": "world",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 5000,
+    "materials": 2,
+    "texture_size": 1024
+  },
+  "crease": 35,
+  "materials": {
+    "iron": {
+      "crease": 40
+    },
+    "iron_dark": {
+      "crease": 40
+    },
+    "steel": {
+      "crease": 40
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-props/graveyard/grave_chest_tomb.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Burial-ground furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; graves keep their marker at -Z; fence modules run along X in exact 4 m and 2 m lengths. Solid-unioned parts with material color regions. No gameplay data."
+  },
+  "concept": "Two above-ground stone graves for a dungeon graveyard, side by side at the same scale, taking the place of a buried grave in a row of graves. Each is about as long as the supplied bed and about as wide as the barrel is tall, and stands far below the stone wall's top. Left: a chest tomb, a chunky stone box built from a few large uneven chamfered stone blocks on a low dark stone plinth, about as tall as the supplied treasure chest's body, with sunk square panels on its long sides and a thick overhanging lid slab with a deep cross cut into its top; a chipped corner and a couple of jagged cracks. Right: a table tomb, a thick cracked stone ledger slab with a carved skull on its head end, raised knee-high on four squat legs of stacked chunky stones, with a dark gap under the slab where a skull and a couple of bones lie. Blue-grey stone of the supplied wall for the stones, darker blue-grey for plinths and recesses, no wood, no grass.",
+  "reference": "reference.png"
+}
