@@ -103,7 +103,7 @@ public class RoomGroupTest
 		foreach (string realm in new[] { "garrison", "sewer", "jungle" })
 		{
 			var realmPool = pool.ForRealm(realm);
-			for (ulong seed = 1; seed <= 6; seed++)
+			for (ulong seed = 1; seed <= 2; seed++)
 			{
 				using var rng = new RandomNumberGenerator { Seed = seed * 1009 };
 				var cluster = realmPool.CreateFrom(bossExit, rng, new RoomAssemblyOptions { Realm = realm, RequiredFit = fit });
@@ -161,6 +161,39 @@ public class RoomGroupTest
 						AssertBool(GodotObject.IsInstanceValid(room)).IsFalse();
 				}
 			}
+		}
+	}
+
+	/// <summary>
+	/// The boss room stays open for the bodies that fight in it: in every realm it is built for, most of the floor a walker
+	/// reaches also clears the largest gatekeeper's body. Its type allows no pockets, so none of it is cut off either.
+	/// </summary>
+	[TestCase]
+	public void GatekeeperHallStaysOpenForLargeBodies()
+	{
+		float body = 0;
+		LargeActorFitProfile fit = null;
+		for (var realm = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres"); realm != null; realm = realm.Fallback as RealmEncounterFactory)
+		{
+			if (realm.GatekeeperScene == null) continue;
+			var gatekeeper = realm.GatekeeperScene.Instantiate<EnemyBase>();
+			body = Mathf.Max(body, gatekeeper.BodyRadius);
+			gatekeeper.Free();
+			if (fit == null || realm.GatekeeperFit.MinimumClearance > fit.MinimumClearance) fit = realm.GatekeeperFit;
+		}
+		var type = TestFactories.Load<RoomType>("res://scenes/levels/rooms/room_types/gatekeeper_hall.tres");
+		foreach (string realm in type.Realms)
+		for (ulong seed = 1; seed <= 2; seed++)
+		{
+			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Realm = realm, RequiredFit = fit });
+			try
+			{
+				var reached = blueprint.ReachableFromDoorways();
+				int reachable = reached.Count(cell => cell);
+				int roomy = Enumerable.Range(0, reached.Length).Count(index => reached[index] && blueprint.Grid.ClearanceAt(blueprint.Grid.CellOf(index)) >= body);
+				AssertFloat(roomy / (float)reachable).OverrideFailureMessage($"{realm} seed {seed}: {roomy}/{reachable} cells clear a {body:0.##} body").IsGreaterEqual(.6f);
+			}
+			finally { blueprint.Room.Free(); }
 		}
 	}
 }

@@ -86,7 +86,6 @@ Id = "junction"
 Realms = PackedStringArray("sewer")
 Weight = 0.8
 Shapes = [SubResource("CrossShape_1"), SubResource("TShape_2")]
-MinimumFloorTiles = 15
 MinDoorways = 2
 MaxDoorways = 4
 Circulation = 0

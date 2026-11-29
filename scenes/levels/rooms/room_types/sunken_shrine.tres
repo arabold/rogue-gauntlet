@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -24,13 +24,21 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="22_arched_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="23_drained_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/grated_flagstones.tres" id="24_grated_flagstones"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 4)
-MaximumSize = Vector2i(4, 4)
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
+
+[sub_resource type="Resource" id="CrossShape_1"]
+script = ExtResource("cross_shape")
+Weight = 0.5
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="step_basin"]
 script = ExtResource("3_PoolStep")
@@ -63,15 +71,15 @@ script = ExtResource("12_CornersStep")
 Id = "statues"
 Content = [ExtResource("13_statue"), ExtResource("14_statue_broken")]
 MinimumCount = 1
-MaximumCount = 3
+MaximumCount = 4
 metadata/_custom_type_script = ExtResource("12_CornersStep")
 
 [sub_resource type="Resource" id="step_candles"]
 script = ExtResource("15_ScatterStep")
 Id = "candles"
 Content = [ExtResource("16_candle_stubs"), ExtResource("17_candle_arc"), ExtResource("18_goo_puddle")]
-MaximumCount = 4
 WallChance = 0.6
+Density = 0.17
 metadata/_custom_type_script = ExtResource("15_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]
@@ -88,7 +96,7 @@ Id = "sunken_shrine"
 MaxPerFloor = 1
 Realms = PackedStringArray("sewer")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.3

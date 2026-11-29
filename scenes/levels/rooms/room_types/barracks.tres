@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=58 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -44,22 +44,35 @@
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="41_CenterStep"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/guard_table.tres" id="42_guard_table"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
-Weight = 3.0
-MinimumSize = Vector2i(2, 3)
-MaximumSize = Vector2i(5, 5)
-OddWidth = false
+Weight = 2.0
+MinimumSize = Vector2i(3, 4)
+MaximumSize = Vector2i(6, 7)
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
-[sub_resource type="Resource" id="LShape_2"]
+[sub_resource type="Resource" id="LShape_1"]
 script = ExtResource("3_LShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(5, 5)
-ArmWidth = 2
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(6, 6)
 metadata/_custom_type_script = ExtResource("3_LShape")
+
+[sub_resource type="Resource" id="TShape_2"]
+script = ExtResource("t_shape")
+Weight = 0.5
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(6, 7)
+metadata/_custom_type_script = ExtResource("t_shape")
+
+[sub_resource type="Resource" id="RectangleShape_3"]
+script = ExtResource("2_RectangleSha")
+Weight = 0.6
+MinimumSize = Vector2i(2, 3)
+MaximumSize = Vector2i(3, 3)
+metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [sub_resource type="Resource" id="AisleColumns_3"]
 script = ExtResource("12_AisleColumns")
@@ -73,9 +86,9 @@ script = ExtResource("15_AlongWallsSt")
 Id = "beds"
 Content = [ExtResource("16_bed_cluster"), ExtResource("17_bedroll"), ExtResource("36_bunk_bed")]
 MinimumCount = 2
-MaximumCount = 6
 Sides = 1
 Spacing = 0.35
+Density = 0.54
 metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
 
 [sub_resource type="Resource" id="CornersStep_5"]
@@ -83,7 +96,7 @@ script = ExtResource("18_CornersStep")
 Id = "footlockers"
 Content = [ExtResource("19_trunk"), ExtResource("20_trunk_large"), ExtResource("21_crate")]
 MinimumCount = 0
-MaximumCount = 2
+MaximumCount = 4
 metadata/_custom_type_script = ExtResource("18_CornersStep")
 
 [sub_resource type="Resource" id="WallDecorStep_6"]
@@ -116,7 +129,7 @@ metadata/_custom_type_script = ExtResource("22_WallDecorSte")
 script = ExtResource("33_ScatterStep")
 Id = "clutter"
 Content = [ExtResource("34_stool"), ExtResource("35_small_box")]
-MaximumCount = 2
+Density = 0.09
 metadata/_custom_type_script = ExtResource("33_ScatterStep")
 
 [sub_resource type="Resource" id="AlongWallsStep_10"]
@@ -124,9 +137,9 @@ script = ExtResource("15_AlongWallsSt")
 Id = "arms"
 Content = [ExtResource("37_weapon_rack"), ExtResource("38_armor_stand")]
 MinimumCount = 0
-MaximumCount = 2
 Sides = 2
 Chance = 0.8
+Density = 0.13
 metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
 
 [sub_resource type="Resource" id="ScatterStep_11"]
@@ -137,13 +150,6 @@ MaximumCount = 1
 Chance = 0.5
 WallChance = 0.2
 metadata/_custom_type_script = ExtResource("33_ScatterStep")
-
-[sub_resource type="Resource" id="RectangleShape_Compact"]
-script = ExtResource("2_RectangleSha")
-Weight = 1.0
-MinimumSize = Vector2i(2, 3)
-MaximumSize = Vector2i(3, 3)
-metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [sub_resource type="Resource" id="CenterStep_SharedTable"]
 script = ExtResource("41_CenterStep")
@@ -166,8 +172,7 @@ metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
 script = ExtResource("1_RoomType")
 Id = "barracks"
 Realms = PackedStringArray("garrison")
-Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("RectangleShape_Compact")]
-MinimumFloorTiles = 6
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("TShape_2"), SubResource("RectangleShape_3")]
 MinDoorways = 1
 MaxDoorways = 2
 Walls = [ExtResource("4_stone_walls"), ExtResource("5_pillared_wal"), ExtResource("6_arched_walls")]

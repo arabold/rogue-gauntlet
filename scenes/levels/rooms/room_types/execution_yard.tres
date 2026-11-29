@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=32 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -23,13 +23,21 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="21_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_floor.tres" id="22_dirt_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="23_flagstones_ruined_flo"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 
-[sub_resource type="Resource" id="shape_0"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
+
+[sub_resource type="Resource" id="CrossShape_1"]
+script = ExtResource("cross_shape")
+Weight = 0.5
+MinimumSize = Vector2i(5, 5)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="step_gallows"]
 script = ExtResource("3_CenterStep")
@@ -44,9 +52,9 @@ script = ExtResource("5_AlongWallsStep")
 Id = "pillories"
 Content = [ExtResource("6_stocks"), ExtResource("7_chopping_block"), ExtResource("8_iron_maiden")]
 MinimumCount = 1
-MaximumCount = 3
 Spacing = 1.5
 AvoidDoorwayWalls = true
+Density = 0.22
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_cages"]
@@ -69,15 +77,15 @@ metadata/_custom_type_script = ExtResource("9_WallDecorStep")
 script = ExtResource("12_CornersStep")
 Id = "braziers"
 Content = [ExtResource("13_brazier")]
-MaximumCount = 2
+MaximumCount = 4
 metadata/_custom_type_script = ExtResource("12_CornersStep")
 
 [sub_resource type="Resource" id="step_remains"]
 script = ExtResource("14_ScatterStep")
 Id = "remains"
 Content = [ExtResource("15_bone_pile"), ExtResource("16_bucket"), ExtResource("17_hay_bale")]
-MaximumCount = 3
 WallChance = 0.5
+Density = 0.22
 metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]
@@ -94,7 +102,7 @@ Id = "execution_yard"
 MaxPerFloor = 1
 Realms = PackedStringArray("garrison")
 Weight = 1.0
-Shapes = [SubResource("shape_0")]
+Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.4

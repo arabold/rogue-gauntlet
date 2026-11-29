@@ -100,9 +100,9 @@ public partial class FencedAreaStep : FurnishingStep
 		float a = RoomBlueprint.AlongRun(run, frame * new Vector3(x0, 0, 0));
 		float b = RoomBlueprint.AlongRun(run, frame * new Vector3(x0 + BaySize.X, 0, 0));
 		float start = Mathf.Min(a, b) + .6f, end = Mathf.Max(a, b) - .6f;
-		int count = 0;
+		int count = 0, limit = Limit(room);
 		var plan = Next(room, rng, out var choice);
-		for (float along = start; count < MaximumCount && !plan.IsEmpty;)
+		for (float along = start; count < limit && !plan.IsEmpty;)
 		{
 			float width = room.WidthAlong(plan, run);
 			if (along + width > end) break;

@@ -36,7 +36,6 @@
 script = ExtResource("rectangle")
 MinimumSize = Vector2i(5, 9)
 MaximumSize = Vector2i(5, 11)
-OddWidth = true
 
 [sub_resource type="Resource" id="AisleColumns_nave"]
 script = ExtResource("aisle")
@@ -57,19 +56,19 @@ script = ExtResource("rows")
 Id = "pews"
 Content = [ExtResource("bench")]
 MinimumCount = 0
-MaximumCount = 48
 CenterAisle = 2.6
 ColumnGap = 0.3
 RowGap = 1.3
 Margin = 1.2
+Density = 0.87
 
 [sub_resource type="Resource" id="AlongWallsStep_statues"]
 script = ExtResource("along")
 Id = "statues"
 Content = [ExtResource("statue"), ExtResource("candle_pile"), ExtResource("candle_arc")]
-MaximumCount = 4
 Chance = 0.8
 Spacing = 2.0
+Density = 0.07
 
 [sub_resource type="Resource" id="CornersStep_fire"]
 script = ExtResource("corners")
@@ -81,7 +80,7 @@ MaximumCount = 4
 script = ExtResource("decor")
 Id = "hangings"
 Content = [ExtResource("tapestry_red"), ExtResource("tapestry_blue"), ExtResource("tapestry_green"), ExtResource("sconce")]
-MaximumCount = 4
+Density = 0.07
 
 [sub_resource type="Resource" id="WallDecorStep_torches"]
 script = ExtResource("decor")
@@ -95,7 +94,6 @@ script = ExtResource("room_type")
 Id = "nave"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Shapes = [SubResource("RectangleShape_nave")]
-MinimumFloorTiles = 45
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

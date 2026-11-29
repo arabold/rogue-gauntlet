@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -26,11 +26,21 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/globe.tres" id="globe"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/sconce.tres" id="sconce"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/wall_shelf.tres" id="wall_shelf"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_scriptorium"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("rectangle")
+Weight = 1.0
 MinimumSize = Vector2i(3, 4)
 MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("rectangle")
+
+[sub_resource type="Resource" id="LShape_1"]
+script = ExtResource("l_shape")
+Weight = 0.5
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(5, 6)
+metadata/_custom_type_script = ExtResource("l_shape")
 
 [sub_resource type="Resource" id="CenterStep_table"]
 script = ExtResource("center")
@@ -42,21 +52,21 @@ MaximumCount = 1
 script = ExtResource("along")
 Id = "lecterns"
 Content = [ExtResource("lectern")]
-MaximumCount = 2
 Spacing = 1.5
+Density = 0.24
 
 [sub_resource type="Resource" id="AlongWallsStep_shelves"]
 script = ExtResource("along")
 Id = "shelves"
 Content = [ExtResource("bookcase"), ExtResource("scroll_rack")]
-MaximumCount = 3
+Density = 0.29
 
 [sub_resource type="Resource" id="ScatterStep_desk_clutter"]
 script = ExtResource("scatter")
 Id = "clutter"
 Content = [ExtResource("book_stack"), ExtResource("candle_cluster"), ExtResource("globe")]
-MaximumCount = 3
 WallChance = 0.5
+Density = 0.24
 
 [sub_resource type="Resource" id="WallDecorStep_lights"]
 script = ExtResource("decor")
@@ -69,8 +79,7 @@ script = ExtResource("room_type")
 Id = "scriptorium"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Weight = 2.0
-Shapes = [SubResource("RectangleShape_scriptorium")]
-MinimumFloorTiles = 12
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 Walls = [ExtResource("shelved"), ExtResource("book_alcove"), ExtResource("arched"), ExtResource("stone"), ExtResource("crypt"), ExtResource("mossy")]

@@ -28,7 +28,6 @@ script = ExtResource("rectangle")
 Weight = 1.0
 MinimumSize = Vector2i(3, 5)
 MaximumSize = Vector2i(3, 7)
-OddWidth = true
 metadata/_custom_type_script = ExtResource("rectangle")
 
 [sub_resource type="Resource" id="fire_rows"]
@@ -80,7 +79,6 @@ script = ExtResource("room_type")
 Id = "gargoyle_crypt"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Shapes = [SubResource("shape")]
-MinimumFloorTiles = 15
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

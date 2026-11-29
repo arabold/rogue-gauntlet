@@ -29,19 +29,19 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence.tres" id="water_fence"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_corner.tres" id="water_fence_corner"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
-MinimumSize = Vector2i(3, 4)
-MaximumSize = Vector2i(3, 5)
-OddWidth = true
+Weight = 1.0
+MinimumSize = Vector2i(3, 5)
+MaximumSize = Vector2i(3, 8)
 metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
 [sub_resource type="Resource" id="ScatterStep_2"]
 script = ExtResource("13_scatterstep")
 Id = "clutter"
 Content = [ExtResource("8_barrel"), ExtResource("9_bucket"), ExtResource("10_bone_pile"), ExtResource("11_floor_debris"), ExtResource("12_small_box"), ExtResource("p_goo_puddle")]
-MaximumCount = 3
 WallChance = 1.0
+Density = 0.15
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_3"]
@@ -80,8 +80,7 @@ metadata/_custom_type_script = ExtResource("water_step")
 script = ExtResource("2_roomtype")
 Id = "drain_tunnel"
 Realms = PackedStringArray("sewer")
-Shapes = [SubResource("RectangleShape_1")]
-MinimumFloorTiles = 12
+Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

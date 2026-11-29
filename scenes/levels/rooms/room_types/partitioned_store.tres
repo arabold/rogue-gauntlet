@@ -131,7 +131,6 @@ Id = "partitioned_store"
 Realms = PackedStringArray("garrison", "sewer")
 Weight = 0.6
 Shapes = [SubResource("RectangleShape_1"), SubResource("RectangleShape_Compact")]
-MinimumFloorTiles = 9
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.6

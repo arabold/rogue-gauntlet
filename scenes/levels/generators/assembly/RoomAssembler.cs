@@ -73,9 +73,9 @@ public static partial class RoomAssembler
 		int effectiveMinDoorways = options.MinDoorways ?? Math.Min(type.MinDoorways, effectiveMaxDoorways);
 		effectiveMaxDoorways = Math.Max(effectiveMinDoorways, effectiveMaxDoorways);
 		var doorways = ChooseDoorways(type, footprint, effectiveMinDoorways, effectiveMaxDoorways, shapeRng);
-		if (footprint.Count < type.MinimumFloorTiles || doorways.Count < effectiveMinDoorways || doorways.Count > effectiveMaxDoorways)
+		if (doorways.Count < effectiveMinDoorways || doorways.Count > effectiveMaxDoorways)
 		{
-			failure = "footprint too small or cannot fit the required doorways";
+			failure = "the shape cannot fit the required doorways";
 			return null;
 		}
 		using var wallRng = GenerationRandom.Create(seed, GenerationRandom.Decoration, $"{type.Id}:walls");

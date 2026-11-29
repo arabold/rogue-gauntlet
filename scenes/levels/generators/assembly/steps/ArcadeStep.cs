@@ -47,7 +47,7 @@ public partial class ArcadeStep : FurnishingStep
 		int placed = 0;
 		foreach (var row in rows)
 		{
-			if (placed >= MaximumCount) break;
+			if (placed >= Limit(room)) break;
 			var plan = new PlacementPlan();
 			AddRow(room, arch, plan, row, rng);
 			if (TryPlace(room, arch, plan, Transform3D.Identity)) placed++;

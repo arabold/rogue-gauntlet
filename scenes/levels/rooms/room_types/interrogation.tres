@@ -78,7 +78,6 @@ script = ExtResource("room_type")
 Id = "interrogation"
 Realms = PackedStringArray("garrison", "sewer", "jungle")
 Shapes = [SubResource("RectangleShape_interrogation")]
-MinimumFloorTiles = 9
 MinDoorways = 1
 MaxDoorways = 1
 DoorwayPlacement = 3

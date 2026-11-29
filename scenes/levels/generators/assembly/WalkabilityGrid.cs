@@ -28,6 +28,9 @@ public sealed class WalkabilityGrid
 	public Vector2I CellAt(Vector2 point) => _clearance.CellAt(point);
 	public Vector2 CellCenter(Vector2I cell) => _clearance.CellCenter(cell);
 	public bool Contains(Vector2I cell) => _clearance.Contains(cell);
+	/// <summary>A cell's index into <see cref="Reachable"/> results.</summary>
+	public int IndexOf(Vector2I cell) => _clearance.IndexOf(cell);
+	public Vector2I CellOf(int index) => _clearance.CellOf(index);
 
 	/// <summary>Cells whose centers lie inside <paramref name="area"/> become walkable floor.</summary>
 	public void AddFloor(Rect2 area) => _clearance.AddFloor(area);
@@ -59,23 +62,19 @@ public sealed class WalkabilityGrid
 	/// cell within <paramref name="snapRadius"/> world units, or is ignored.</summary>
 	public bool[] Reachable(IEnumerable<Vector2> sources, float snapRadius = 0)
 	{
-		var reached = new bool[Size.X * Size.Y];
-		var queue = new Queue<Vector2I>();
+		var starts = new List<Vector2I>();
 		foreach (var source in sources)
-		{
-			if (!TryFindStandable(source, snapRadius, out var start) || reached[_clearance.IndexOf(start)]) continue;
-			reached[_clearance.IndexOf(start)] = true;
-			queue.Enqueue(start);
-		}
-		while (queue.TryDequeue(out var cell))
-			for (int step = 0; step < 4; step++)
-			{
-				var next = cell + ClearanceGrid.Steps[step];
-				if (!Contains(next) || reached[_clearance.IndexOf(next)] || !_clearance.CanMove(cell, next, ActorRadius, null)) continue;
-				reached[_clearance.IndexOf(next)] = true;
-				queue.Enqueue(next);
-			}
-		return reached;
+			if (TryFindStandable(source, snapRadius, out var start)) starts.Add(start);
+		return _clearance.Reachable(starts, ActorRadius);
+	}
+
+	/// <summary>The share of standable cells that <paramref name="reached"/> (a <see cref="Reachable"/> result) leaves out: inaccessible pockets.</summary>
+	public float PocketShare(bool[] reached)
+	{
+		// Reachable marks standable cells only, so the rest of the standable ones are the pockets.
+		int standable = _clearance.CountTraversable(ActorRadius), reachable = 0;
+		foreach (bool cell in reached) if (cell) reachable++;
+		return standable == 0 ? 0 : (standable - reachable) / (float)standable;
 	}
 
 	public bool TryFindStandable(Vector2 point, float searchRadius, out Vector2I cell) =>

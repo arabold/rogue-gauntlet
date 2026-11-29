@@ -30,8 +30,8 @@ public abstract partial class HazardRowsStep : FurnishingStep
 	{
 		var footprint = room.Footprint;
 		float period = rng.RandfRange(PeriodRange.X, PeriodRange.Y);
-		int placed = 0;
-		for (int row = EndMargin; row < footprint.Length - EndMargin && placed < MaximumCount; row += RowSpacing)
+		int placed = 0, limit = Limit(room);
+		for (int row = EndMargin; row < footprint.Length - EndMargin && placed < limit; row += RowSpacing)
 		{
 			var columns = Enumerable.Range(0, footprint.Width).Where(column => footprint.IsFloor(column, row)).ToArray();
 			if (columns.Length == 0) continue;

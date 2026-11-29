@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -15,13 +15,22 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="p_roots_surface"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="p_fern"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="p_mushrooms"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
+Weight = 1.0
 MinimumSize = Vector2i(1, 3)
 MaximumSize = Vector2i(2, 5)
-OddWidth = false
 metadata/_custom_type_script = ExtResource("3_rectangleshape")
+
+[sub_resource type="Resource" id="LShape_1"]
+script = ExtResource("l_shape")
+Weight = 0.4
+MinimumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(3, 5)
+ArmWidth = 1
+metadata/_custom_type_script = ExtResource("l_shape")
 
 [sub_resource type="Resource" id="ScatterStep_2"]
 script = ExtResource("11_scatterstep")
@@ -52,8 +61,7 @@ script = ExtResource("2_roomtype")
 Id = "root_passage"
 Realms = PackedStringArray("jungle")
 Weight = 0.8
-Shapes = [SubResource("RectangleShape_1")]
-MinimumFloorTiles = 3
+Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1

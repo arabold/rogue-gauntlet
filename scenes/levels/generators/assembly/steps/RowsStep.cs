@@ -44,13 +44,13 @@ public partial class RowsStep : FurnishingStep
 		{
 			columnCenters.AddRange(Centers(area.GetCenter().X, Limit(Fit(area.Size.X, slot.Size.X, ColumnGap)), slot.Size.X, ColumnGap));
 		}
-		int count = 0;
+		int count = 0, limit = Limit(room);
 		// Fill from the middle out, so a count limit trims both ends evenly instead of leaving one end bare.
 		var middle = area.GetCenter();
 		foreach (float z in Centers(middle.Y, rows, slot.Size.Z, RowGap).OrderBy(z => Mathf.Abs(z - middle.Y)))
 		foreach (float x in columnCenters.OrderBy(x => Mathf.Abs(x - middle.X)))
 		{
-			if (count >= MaximumCount || plan.IsEmpty) return count;
+			if (count >= limit || plan.IsEmpty) return count;
 			var bounds = turn * plan.Bounds();
 			var center = bounds.GetCenter();
 			if (!TryPlace(room, choice, plan, new Transform3D(turn.Basis, new Vector3(x - center.X, 0, z - center.Z)))) continue;

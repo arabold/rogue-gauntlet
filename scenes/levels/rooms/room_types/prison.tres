@@ -29,12 +29,11 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt.tres" id="cell_dirt"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
 
-[sub_resource type="Resource" id="RectangleShape_1"]
+[sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
 Weight = 1.0
-MinimumSize = Vector2i(4, 4)
-MaximumSize = Vector2i(5, 6)
-OddWidth = false
+MinimumSize = Vector2i(4, 5)
+MaximumSize = Vector2i(6, 7)
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [sub_resource type="Resource" id="CellsStep_2"]
@@ -102,8 +101,7 @@ script = ExtResource("1_RoomType")
 Id = "prison"
 Realms = PackedStringArray("garrison", "sewer")
 Weight = 0.7
-Shapes = [SubResource("RectangleShape_1")]
-MinimumFloorTiles = 16
+Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1
