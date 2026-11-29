@@ -12,6 +12,7 @@ public partial class AreaDamageSpell : Node, ICombatSpell
 	public int LevelCount => Definition?.LevelCount ?? 0;
 	public DamageDeliveryKind? Delivery => DamageDeliveryKind.AreaImpact;
 	public IEnumerable<string> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
+	public AttackWarning Warning(int level) => Definition?.IsValidLevel(level) == true ? AttackWarning.Circle(Definition.RadiusByLevel[level - 1]) : default;
 	private readonly AreaCastLifecycle _cast = new();
 	public bool CanCast(in SpellCastContext context) => GodotObject.IsInstanceValid(context.Caster)
 		&& Definition?.IsValidLevel(context.Power.Level) == true && VisualScene != null;

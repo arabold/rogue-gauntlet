@@ -253,6 +253,10 @@ public class WardenTest
 		harness.ExecuteCommand("automation", "", 1);
 		await TestFactories.AwaitPhysicsUntil(runner, () => boss.AttackController.IsAttacking, 4);
 		var slam = boss.AttackController.CurrentExecutionId;
+		// The slam warns the whole floor its wave reaches, out to the hero standing beyond sword reach.
+		var warning = boss.AttackController.Indicator;
+		AssertBool(warning.Visible).IsTrue();
+		AssertFloat(warning.Mesh.GetAabb().Size.X / 2).IsGreater(warning.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition));
 		boss.Frozen = true;
 		boss.MovementComponent.PushForced(Vector3.Back, 4);
 
