@@ -1,0 +1,54 @@
+{
+  "builder": "blender_source",
+  "source": "sewer_tentacle_rigged.blend",
+  "rig": "authored",
+  "required_bones": [
+    "Root",
+    "Segment1",
+    "Segment2",
+    "Segment3",
+    "Segment4",
+    "Segment5",
+    "Segment6",
+    "Segment7",
+    "Segment8",
+    "Tip"
+  ],
+  "scale": 1,
+  "triangle_budget": 5000,
+  "roles": {
+    "Idle": "Idle",
+    "Attack": "Slam",
+    "Sweep": "Sweep",
+    "Emerge": "Emerge",
+    "Submerged": "Submerged",
+    "Erupt": "Erupt",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "animation_fps": 60,
+  "clips": [
+    "Submerged",
+    "Emerge",
+    "Idle",
+    "Slam",
+    "Erupt",
+    "Sweep",
+    "Hit",
+    "Death",
+    "Dead"
+  ],
+  "loops": [
+    "Idle"
+  ],
+  "blender": {
+    "collection": "COL_SewerTentacle",
+    "rig_object": "ARM_SewerTentacle",
+    "rig_node": "SewerTentacleRig",
+    "body_object": "SM_SewerTentacle_Body",
+    "body_node": "SewerTentacleBody"
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/grasper/sewer_tentacle.glb"
+  }
+}

@@ -179,6 +179,12 @@ public sealed class RoomBlueprint
 	public IReadOnlyList<Rect2> Landings => _landings;
 	/// <summary>Footprint tiles cut out of the floor (stairwells, pools): the room maps them as chasms.</summary>
 	public IReadOnlyList<Vector2I> Pits => _pits;
+	/// <summary>Pits that hold water (pools), where water monsters lurk; stairwells are pits but not water.</summary>
+	public IReadOnlyCollection<Vector2I> WaterTiles => _water;
+	private readonly HashSet<Vector2I> _water = [];
+
+	/// <summary>Marks pits as water. Pool steps mark the pits their pieces cut once their water is final.</summary>
+	public void MarkWater(IEnumerable<Vector2I> pits) => _water.UnionWith(pits);
 	/// <summary>Why the most recent placement was refused, for failure messages and authoring diagnostics.</summary>
 	public string LastRejection { get; private set; } = "";
 

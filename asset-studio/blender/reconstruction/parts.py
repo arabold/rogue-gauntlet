@@ -83,6 +83,15 @@ def import_parts(path, config):
         bm.free()
 
 
+def create_parts(procedural):
+    """An `LP_` part per procedural part (`{part: {"verts", "faces", "slots"}}`, already in the rig frame)."""
+    for part, data in procedural.items():
+        me = bpy.data.meshes.new("LP_" + part)
+        me.from_pydata(data["verts"], [], data["faces"])
+        me.update()
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new(me.name, me))
+
+
 def _islands(bm):
     """The faces of each connected island of a bmesh."""
     islands, seen = [], set()

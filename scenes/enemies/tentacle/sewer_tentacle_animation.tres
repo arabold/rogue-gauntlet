@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackAnimationProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+
+[sub_resource type="Resource" id="slam"]
+script = ExtResource("binding")
+Style = &"tentacle.slam"
+Clip = &"Slam"
+ContactStart = 0.43
+ContactEnd = 0.58
+
+[sub_resource type="Resource" id="sweep"]
+script = ExtResource("binding")
+Style = &"tentacle.sweep"
+Clip = &"Sweep"
+ContactStart = 0.37
+ContactEnd = 0.56
+
+[sub_resource type="Resource" id="erupt"]
+script = ExtResource("binding")
+Style = &"tentacle.erupt"
+Clip = &"Erupt"
+ContactStart = 0.37
+ContactEnd = 0.52
+
+[resource]
+script = ExtResource("profile")
+Bindings = [SubResource("slam"), SubResource("sweep"), SubResource("erupt")]

@@ -38,7 +38,8 @@ class ConfigCheckTest(unittest.TestCase):
 
     def test_the_authored_configs_are_complete(self):
         for key in ("nymph/nymph", "slime/acid_blob", "bat/giant_bat", "mimic/chest_mimic", "snake/snake",
-                    "bosses/forsaken_warden", "orc/orc_spearman", "orc/orc_shaman", "orc/orc_captain"):
+                    "bosses/forsaken_warden", "orc/orc_spearman", "orc/orc_shaman", "orc/orc_captain",
+                    "grasper/sewer_tentacle"):
             config = json.loads((STUDIO / "characters" / key / "reconstruction.json").read_text())
             self.assertEqual(reconstruction.check_config(config), [], key)
 
@@ -54,6 +55,21 @@ class ConfigCheckTest(unittest.TestCase):
         self.assertIn("two parts", problems)
         for gap in ("unknown prefab club", "unknown frame staff", "oak, missing"):
             self.assertIn(gap, problems)
+
+    def test_procedural_parts_arrive_in_the_rig_frame_with_their_slots(self):
+        config = json.loads((STUDIO / "characters/grasper/sewer_tentacle/reconstruction.json").read_text())
+        body = reconstruction.procedural(config)["Body"]
+        verts, faces, slots = np.array(body["verts"]), np.array(body["faces"]), np.array(body["slots"])
+        self.assertLess(verts[:, 2].min(), 0)  # the base runs on under the water line
+        self.assertGreater(verts[:, 2].max(), 3)  # and the tentacle rises up the rig's Z
+        suckers = verts[faces[slots == "sucker"].ravel()]
+        self.assertLess(suckers[:, 1].max(), 0)  # on the front, which faces -Y like every rig
+        broken = copy.deepcopy(config)
+        broken["procedural"]["Body"]["kind"] = "kraken"
+        broken["budgets"] = {"Body": 900}
+        problems = " | ".join(reconstruction.check_config(broken))
+        self.assertIn("unknown design kraken", problems)
+        self.assertIn("budgets", problems)
 
 
     def test_a_match_tone_snaps_faces_while_the_game_keeps_the_albedo(self):

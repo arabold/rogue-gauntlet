@@ -199,7 +199,8 @@ POISE = dict(
 # careless hero with only occasional skeletons, and mixed groups take over from depth 3. From the Prison (depth 6) on,
 # swarms are bats, a lone fodder is a thieving nymph, and orc grunts come in pairs and threes. In the Sewer (depth 11)
 # rats return in packs and hordes, acid blobs ooze in alone or in twos and threes, snakes lie alone or in pairs, and
-# a spitting slime keeps watch alone.
+# a spitting slime keeps watch alone. A realm's packs also return on later realms' floors, at a third of their weight
+# (RealmEncounterFactory.ReturningWeight); the floor model below plans only each realm's own packs.
 PACKS = [
     dict(name="rat pack",      first=1, last=0, weight=6, members=["swarmer"] * 3),
     dict(name="rat horde",     first=2, last=0, weight=3, members=["swarmer"] * 5),

@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterDashAction.cs" id="dash_action"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/TargetStatusCondition.cs" id="target_status"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="weight_modifier"]
+[ext_resource type="Script" path="res://scenes/combat/DashProfile.cs" id="dash_profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="on_hit"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/enemies/spider/giant_spider_contact.tres" id="contact"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spider/web_shot.tscn" id="web_shot"]
+[ext_resource type="Resource" path="res://scenes/buffs/spider_venom.tres" id="venom"]
+[ext_resource type="Resource" path="res://scenes/buffs/spider_web.tres" id="web"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/webbed.tres" id="webbed"]
+
+[sub_resource type="Resource" id="target_webbed"]
+script = ExtResource("target_status")
+Status = ExtResource("webbed")
+
+[sub_resource type="Resource" id="target_free"]
+script = ExtResource("target_status")
+Status = ExtResource("webbed")
+Absent = true
+
+[sub_resource type="Resource" id="favor_webbed"]
+script = ExtResource("weight_modifier")
+Condition = SubResource("target_webbed")
+Multiplier = 8.0
+
+[sub_resource type="Resource" id="venom_on_hit"]
+script = ExtResource("on_hit")
+Effect = ExtResource("venom")
+Chance = 1.0
+
+[sub_resource type="Resource" id="bite_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("contact")
+OnHitStatuses = [SubResource("venom_on_hit")]
+PoiseDamage = 8.0
+HitStopDuration = 0.04
+FacingLockLead = 0.1
+WindUpTurnRate = 540.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="bite"]
+resource_name = "Bite"
+script = ExtResource("attack_action")
+Cooldown = 2.2
+MaximumRange = 2.0
+RiposteEligible = true
+Attack = SubResource("bite_attack")
+Style = &"bite"
+Duration = 0.73
+MinDamage = 3.5
+MaxDamage = 7.5
+
+[sub_resource type="Resource" id="web_on_hit"]
+script = ExtResource("on_hit")
+Effect = ExtResource("web")
+Chance = 1.0
+
+[sub_resource type="Resource" id="web_attack"]
+script = ExtResource("attack_definition")
+IsRanged = true
+DefenseTraits = 3
+ProjectileScene = ExtResource("web_shot")
+ProjectileSpeed = 12.0
+ProjectileAimLockDuration = 0.3
+Range = 12.0
+OnHitStatuses = [SubResource("web_on_hit")]
+PoiseDamage = 2.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="web_spit"]
+resource_name = "Web"
+script = ExtResource("attack_action")
+Weight = 1.5
+Cooldown = 7.0
+MinimumRange = 3.0
+MaximumRange = 6.5
+Conditions = [SubResource("target_free")]
+Attack = SubResource("web_attack")
+Style = &"spider.web"
+Duration = 0.9
+MinDamage = 0.5
+MaxDamage = 1.0
+
+[sub_resource type="Resource" id="pounce_dash"]
+script = ExtResource("dash_profile")
+Style = &"spider.pounce"
+WindUpDuration = 0.2
+Distance = 5.0
+TravelDuration = 0.3
+RecoveryDuration = 0.1
+
+[sub_resource type="Resource" id="pounce"]
+resource_name = "Pounce"
+script = ExtResource("dash_action")
+Weight = 0.4
+Cooldown = 2.5
+MinimumRange = 3.0
+MaximumRange = 6.5
+WeightModifiers = [SubResource("favor_webbed")]
+Dash = SubResource("pounce_dash")
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("bite"), SubResource("web_spit"), SubResource("pounce")]

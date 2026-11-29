@@ -45,7 +45,7 @@ From the Prison on, any realm may also hide a **chest mimic** (see [Chest mimic]
 | Plague rat | Garrison | Swarmer | Returns in larger packs |
 | Aquator | Rogue `A` | Standard | Shambles in; its touch **rusts armor**, lowering the hero's armor for a while |
 | Snake | Rogue `S` | Swarmer | Coiled ambush; a fast venomous lunge (existing dash and venom), then retreats |
-| Sewer tentacles | Grasper family | Standard | Lie hidden under a drain or puddle like a trap; **grasp** the hero who steps close and squeeze with poison until the hero fights free |
+| Sewer tentacle (landed) | Water lurker | Standard | Rooted in a pool and hidden until the hero reaches the bank; rears up and slams at once, then stays up, slamming and sweeping around the pool (`MonsterHabitat.Water`, `hold_position`) |
 | **Gelatinous cube** (gatekeeper) | NetHack gelatinous cube | Boss | Slow and relentless; a transparent cube with bones and loot inside. **Lobs goo** that traps the hero in place while poison digests them, and leaves slowing slime behind it |
 
 Nest: a slime vat that releases acid blobs.
@@ -90,7 +90,7 @@ Each capability is a reusable component, action or strategy, authored on the mon
 | Flight | Giant bat, vampire bat, gargoyle, wraith | Clearance grid, `NavigationComponent`, `EnemyMovementStrategy` |
 | Arcing lob and ground pools | Spitting slime, gelatinous cube | `AttackDefinition.ProjectileArcHeight`, `Projectile.LandingMarker` and `GooPatch` (landed) |
 | Goo bind and petrify | Gelatinous cube, medusa | The player's `GooBoundStatus` (a `FrozenStatusComponent`, landed), `StatusCondition`, poison status, the Stone Skin look |
-| Grasp | Sewer tentacles, living roots | Ambush, poise, poison |
+| Grasp | Living roots | Ambush, poise |
 | Theft and escape | Nymph, leprechaun | Inventory, gold, blink |
 | Chest mimic | Any realm from the Prison on | Chest placement, ambush |
 | Contact corrosion | Acid blob | Hurtbox events, `BuffController` |
@@ -133,9 +133,9 @@ Two short holds that stop the hero completely, the way freezing does, each with 
 
 ### Grasp
 
-One monster type with two looks: **sewer tentacles** (slimy, poison) and **living roots** (bark, crushing, tougher). Like a trap, a grasper waits hidden in the floor; unlike a trap, the hero has to fight it.
+**Living roots** burst from the earth and hold the hero; the Sewer's tentacle, first planned as their slimy twin, landed instead as a single water lurker that strikes from its pool without grasping ([monster catalog](../monster-catalog/README.md)). Like a trap, a grasper waits hidden in the floor; unlike a trap, the hero has to fight it.
 
-- **Family:** `scenes/enemies/grasper/` holds one scene setup and two variants, `grasper_tentacles` and `grasper_roots`, that differ in model, health, poise, squeeze damage and status (poison for tentacles, none for roots).
+- **Family:** `scenes/enemies/grasper/` holds `grasper_roots`; a later grasper look would be a variant with its own model, health, poise and squeeze damage.
 - **Hidden:** an `AmbushComponent` keeps it under the floor, marked only by a disturbed patch (a bubbling drain, cracked earth). The game's Intelligence-based trap discovery may reveal it early (open decision 8).
 - **Grab (proposed):** `MonsterGraspAction : MonsterAction` erupts under the hero and applies a `grasped` `StatusCondition` (proposed). A grasped hero cannot move or dodge but can attack, guard and use items. The squeeze deals damage over time.
 - **Breaking free:** the grip ends when the grasper's poise breaks (blunt weapons break it faster), when it dies, or after `MaximumHold`. After a release it sinks back and can grab again after its cooldown. It never moves, so it needs no navigation.
@@ -186,7 +186,7 @@ HealthComponent: a blow would take health to 0
 
 ### Ambush, burrow, gaze and invisibility
 
-- **Ambush (landed for the chest mimic and the snake):** `AmbushComponent` keeps its actor inactive and concealed (no nameplate, monster x-ray, aim-assist or seeking spells; blasts still hit), shown as a `Disguise` scene or resting in a `DormantClip`, until the hero opens the disguise, comes within `WakeRadius` in its sight for `WakeDelay`, or hits it; then it plays its `WakeClip` and hunts. The same component serves the later ambushers: the Sewer tentacles and the jungle's living roots rest in a dormant clip sunk below the floor or into a wall (the monster x-ray already clips buried parts) and emerge as their wake clip, and the gargoyle uses a cathedral statue prop as its disguise. Remaining: a configured start action for the piercer's drop (a timed attack whose indicator marks the floor below) and the gargoyle's waking roar before it flies.
+- **Ambush (landed for the chest mimic, the snake and the sewer tentacle):** `AmbushComponent` keeps its actor inactive and concealed (no nameplate, monster x-ray, aim-assist or seeking spells; blasts still hit), shown as a `Disguise` scene or resting in a `DormantClip`, until the hero opens the disguise, comes within `WakeRadius` in its sight for `WakeDelay`, or hits it; then it plays its `WakeClip` and hunts. The same component serves the later ambushers: the sewer tentacle rests submerged in its pool, and the living roots will rest in a dormant clip sunk below the floor or into a wall (the monster x-ray already clips buried parts) and emerge as their wake clip, and the gargoyle uses a cathedral statue prop as its disguise. An `OpensAmbush` action (landed for the tentacle's eruption) is the move a monster springs out with in place of its wake clip, which the piercer's drop can reuse (a timed attack whose indicator marks the floor below), and a `Tell` node hints at a waiting monster (the tentacle's bubbles). Remaining: the gargoyle's waking roar before it flies.
 - **Burrow (proposed):** `MonsterBurrowAction : MonsterAction`. The actor submerges (untargetable and hidden, with a moving dirt trail), travels the ground grid to a point beside the target and surfaces with a knockback burst. It moves under floors, never through walls, so it needs no digging rules.
 - **Gaze (proposed):** `MonsterGazeAction : MonsterTimedAction`, a telegraphed attack that deals no damage and applies an authored status instead: petrify for medusa, confusion for the umber hulk.
   - **Cone:** `ConeAngle` (120° default; 160° or 180° for a harsher gaze) and `Range`, in front of the actor. `AttackIndicatorComponent` draws the cone through the whole wind-up.
@@ -215,7 +215,7 @@ HealthComponent: a blow would take health to 0
 - The minotaur's turnaround turns the concept's wrist bands into iron shackles with broken chain links. Rigid links swung stiffly with the forearm, so the build drops them until they get bones of their own; it is built on the large rig with its charge clips authored over the rig's idle and run ([source](../../asset-studio/characters/minotaur/minotaur/README.md)).
 - The stone golem is the Studio's existing procedural build (`golem/stone_golem`): rigid rocks on the large rig, already exported to `assets/custom-monsters/golem/`. Each rock follows one bone, so its collapse and reassemble clips need no new art.
 - Families share one look per rig: each tier's concept is drawn over the family's approved first tier, so tiers keep its face, proportions and finish and change gear, size, palette and one silhouette mark (the spearman's javelin quiver, the shaman's skull headdress, the captain's horned helm). Concepts stay empty-handed: tiers hold the game's own weapons on their hand slots, so a tier can swap weapons in its scene.
-- The grasper's tentacles and roots share one simple chain rig and clip set (erupt, grab, squeeze, sink); only the mesh and materials differ.
+- The living roots get a simple chain rig and clip set (erupt, grab, squeeze, sink); the sewer tentacle's chain rig is a starting point.
 - Blobs, the gelatinous cube and the piercer animate by transform and shader (squash and stretch, wobble) with no skeleton. The cube is two Studio models ([source](../../asset-studio/characters/gelatinous_cube/gelatinous_cube/README.md)): its shell, drawn with a translucent wobbling jelly shader, never `GeometryInstance3D.Transparency`, and the skull, bones, blade and coins it has swallowed inside.
 - Each monster lives in its own folder: `scenes/enemies/<family>/<family>_<tier>.tscn` and `<family>_<tier>_definition.tres`, like the skeletons.
 
@@ -259,10 +259,10 @@ Each slice lands playable: its realm's floors spawn the new roster, and the harn
 2. **Flight.** The giant bat and its roost nest. This is the riskiest engine work, so it comes early and unblocks the Cathedral.
    - Landed: the air grid and the bat's flight, tested on a generated Sewer floor (it crosses a pool walkers must go around, and loot from over water lands on dry floor) and in the harness (it never holds still, and swords and bolts hit its hovering body). The bat roost (ruins rubble on straw with perched bats) releases up to three bats at a time, six in all, on Prison floor 2.
    - Verify: plain-C# tests that the air grid crosses water and chasms and keeps walls and closed doors; a harness scenario where a bat crosses a pool to reach the hero; melee and projectiles hit a hovering bat.
-3. **Sewer.** Arcing lob and poison pools (spitting slime), contact corrosion (acid blob), armor rust (aquator), the snake, ambush and grasp (sewer tentacles), goo bind and the gelatinous cube, and the slime vat.
+3. **Sewer.** Arcing lob and poison pools (spitting slime), contact corrosion (acid blob), armor rust (aquator), the snake, the water-lurking sewer tentacle (landed), goo bind and the gelatinous cube, and the slime vat.
    - Landed: the gelatinous cube as the Sewer's gatekeeper on depth 15 ([`gelatinous_cube.tscn`](../../scenes/enemies/gelatinous_cube/gelatinous_cube.tscn)): a slow brute held in its boss room that lobs goo (the arcing lob and goo bind above), engulfs a hero up close with a hyper-armored lunge, drags a slowing slime trail and lobs more often below half health. `GelatinousCubeTest` covers a lob over a wall, the patch's slow and the trail.
    - Landed: the spitting slime ([`spitting_slime.tscn`](../../scenes/enemies/slime/spitting_slime.tscn)), the acid blob's model and acid with a shooter's behavior: it keeps its distance and lobs globs that leave poison pools, and slams like the blob when the hero closes in. It keeps watch alone, the Sewer's sentry pack. `SpittingSlimeTest` covers the pool under the hero, its poison only while they stand in it and a save made inside it.
-   - Verify: a lob lands behind cover; standing in a pool poisons, leaving it stops it; goo binds for its duration and poisons; striking an acid blob corrodes, shooting it does not; a grasped hero can attack but not move, and breaking the tentacles' poise frees them.
+   - Verify: a lob lands behind cover; standing in a pool poisons, leaving it stops it; goo binds for its duration and poisons; striking an acid blob corrodes, shooting it does not; a tentacle stays hidden until the hero reaches its bank and its first slam can be dodged.
 4. **Mines and thieves.** Gnome family, the stone golem with revive, soldier ant, piercer, living roots (the grasper's second look), rattlesnake, leprechaun (theft and escape), umber hulk (burrow and gaze), and the ant hill. Theft also brings the Prison's nymph, and the chest mimic joins every realm from the Prison on.
    - Landed early: the [Mines factory](../../scenes/levels/encounters/mines_encounters.tres), chained from the Sewer, with the stone golem as the brute (the Studio's procedural golem at full size, held in its room) and giant bats and snakes standing in for the cave dwellers; the bat roost serves as its nest until the ant hill exists. No gatekeeper yet.
    - Verify: a golem rises once whatever the hero does while it is down, and the next lethal blow kills it and pays out; a piercer stays hidden until triggered and its drop is telegraphed; burrowing never crosses walls; facing away avoids the gaze; a thief that escapes keeps its loot and one killed first drops it; a mimic keeps its chest's loot and stays cleared after a reload.

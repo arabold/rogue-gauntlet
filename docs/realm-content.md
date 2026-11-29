@@ -15,13 +15,13 @@ The legend for the tables below:
 | *plan* | Comes with a floor plan |
 | — | Absent |
 
-Monster rows restate the current encounter windows, so the rooms can be read against them. Headline candidates list their windows; each run places one per open floor.
+Monster rows restate the current encounter windows, so the rooms can be read against them. They name what each realm introduces; from the next realm on, its packs keep returning at a third of their weight (the Prison's floors also meet rats, skeletons and spiders of both sizes, and so on down). Headline candidates list their windows; each run places one per open floor.
 
 ### Garrison, depths 1–5: from the keep down into its tombs
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | rats, skeleton pairs and warriors | + patrols, sentries | + warbands | warbands | warbands, the Warden |
+| *Monsters* | rats, skeleton pairs and warriors | + patrols, sentries | + warbands, spiderling broods | + spiderling swarms | warbands, giant spiders, the Warden |
 | *Headline* | room | room | room | room | the Warden |
 | *Plans* | cluster, hallway | cluster, hallway | cluster, hallway | cluster, hallway | boss |
 | *Motifs* | | | `undead` on 1–2 of 3–4, and always on 5 | `decay` 4–5 | |
@@ -81,7 +81,7 @@ The Prison shares the garrison's walls but none of its great halls, libraries, c
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | rats, blobs, snakes, spitting slime sentries | + slime vats, blob trios, snake pairs | | | |
+| *Monsters* | rats, blobs, snakes, spitting slime sentries, tentacles in pools | + slime vats, blob trios, snake pairs | | | |
 | *Headline* | shop | room | room | room | the gelatinous cube |
 | *Plans* | large cluster, cluster | large cluster, cluster | large cluster, cluster | large cluster | large cluster |
 | *Motifs* | | | | `flooded` 4–5 | |

@@ -1,0 +1,13 @@
+{
+  "key": "grasper/sewer_tentacle",
+  "inputs": "cf236db8bfc8a6a811a3873448c019fd88aeee6ac225ba239d9fea65ad696c86",
+  "files": {
+    "model.glb": "855f2c3f8ba57fc4155714f4944c93fe46a5a40f38def3ef174d591069f9c2b4",
+    "lineup.png": "a4363ee5382012f839dc18389c55fdef153c0fc40dd697edd30b1c983718f34f",
+    "lineup.gif": "7ea52b1f37d967720a156a3482e994a9b5118517384d0f089153fb1342b13d00",
+    "asset.json": "9f618691427f5117832696fd8baa450128663908d03ac911d5e7750643bcb7e4"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

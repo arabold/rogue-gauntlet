@@ -12,7 +12,9 @@ public enum MonsterActionFilter
 	/// <summary>Only weapon attacks; harnesses and tests use it to trigger a monster's attack.</summary>
 	Attacks,
 	/// <summary>Only riposte-eligible attacks, after a successful guard.</summary>
-	Riposte
+	Riposte,
+	/// <summary>Only an ambush opening (<see cref="MonsterAction.OpensAmbush"/>), as a lurking monster wakes.</summary>
+	Opening
 }
 
 /// <summary>
@@ -240,7 +242,8 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 		_choices.Clear();
 		_weights.Clear();
 		bool riposte = filter == MonsterActionFilter.Riposte;
-		if (!DecisionReady && !riposte) return false;
+		// A riposte answers a defended hit and an opening springs an ambush: neither waits for the next decision.
+		if (!DecisionReady && filter is not (MonsterActionFilter.Riposte or MonsterActionFilter.Opening)) return false;
 		int priority = int.MinValue;
 		float repeat = context.CombatProfile?.RepeatWeightMultiplier ?? 1;
 		foreach (var entry in Entries)
@@ -263,8 +266,11 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 		return _choices.Count > 0;
 	}
 
+	/// <summary>An ambush opening starts only as the monster wakes, never in its ordinary selection.</summary>
 	private static bool Admits(MonsterActionFilter filter, MonsterAction action) => filter switch
 	{
+		MonsterActionFilter.Opening => action.OpensAmbush,
+		_ when action.OpensAmbush => false,
 		MonsterActionFilter.SupportOnly => !action.IsOffensive,
 		MonsterActionFilter.Attacks => action is MonsterAttackAction,
 		MonsterActionFilter.Riposte => action.CanRiposte,

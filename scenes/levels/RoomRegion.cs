@@ -18,6 +18,9 @@ public class RoomRegion
 	/// <summary>Connector tiles where corridors leave the room.</summary>
 	public List<Vector2I> ConnectorTiles { get; } = new();
 
+	/// <summary>Pit tiles that hold water, where water monsters lurk.</summary>
+	public HashSet<Vector2I> WaterTiles { get; } = [];
+
 	/// <summary>Logical floor role copied from a <see cref="RoomGroupMember"/> or layout slot (e.g., "entrance", "boss", "exit").</summary>
 	public string SlotId { get; set; } = "";
 
