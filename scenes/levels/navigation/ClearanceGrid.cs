@@ -90,6 +90,64 @@ public sealed class ClearanceGrid
 	/// lower solids, <paramref name="walkersOnlyAreas"/> (pits beside their floor) and <paramref name="walkersOnlySolids"/>
 	/// (water's walking barriers). Both come back frozen; the shared work is done once.
 	/// </summary>
+	/// <summary>
+	/// Builds frozen ground and air grids for any tile <paramref name="map"/> (generated floors and staged room harnesses
+	/// alike). Walkable tiles and chasm tiles backed by a walkable floor slab (such as natural shore headlands) become
+	/// floor carved by <paramref name="walkingBarriers"/>; open chasms become flyer-only floor and ground obstacles;
+	/// void tiles bordering open space become obstacles; and <paramref name="gates"/> mark toggleable doors.
+	/// </summary>
+	public static (ClearanceGrid Ground, ClearanceGrid Air) BuildFromMap(
+		MapData map,
+		Rect2 bounds,
+		Func<int, int, Vector3> tileToWorld,
+		IEnumerable<SolidOutline> solids,
+		IEnumerable<SolidOutline> walkingBarriers,
+		IEnumerable<Vector2[]> gates = null)
+	{
+		var shared = new ClearanceGrid(bounds);
+		var blocking = new List<SolidOutline>();
+		var walkableSlabs = new List<Rect2>();
+		foreach (var solid in solids)
+		{
+			if (solid.Top > MinimumBlockingHeight) blocking.Add(solid);
+			else if (solid.Top > 0f) walkableSlabs.Add(CollisionOutlines.Bounds(solid.Polygon));
+		}
+		var pits = new List<Rect2>();
+		var walkersOnly = new List<Rect2>();
+		for (int x = 0; x < map.Width; x++)
+		for (int z = 0; z < map.Height; z++)
+		{
+			var world = tileToWorld(x, z);
+			var area = RoomFootprint.TileArea(world);
+			if (map.IsWalkable(x, z)) shared.AddFloor(area);
+			else if (map.IsChasm(x, z))
+			{
+				bool hasSlab = false;
+				if (walkableSlabs.Count > 0)
+				{
+					var center = new Vector2(world.X, world.Z);
+					for (int i = 0; i < walkableSlabs.Count; i++)
+					{
+						if (walkableSlabs[i].HasPoint(center)) { hasSlab = true; break; }
+					}
+				}
+				if (hasSlab) shared.AddFloor(area);
+				else
+				{
+					pits.Add(area);
+					if (map.BordersOpen(x, z, flying: false)) walkersOnly.Add(area);
+				}
+			}
+			// Void beside a pit alone lies a whole tile from any walkable cell, beyond the clearance walkers measure.
+			else if (map.BordersOpen(x, z, flying: true)) shared.AddObstacle(area);
+		}
+		if (gates != null)
+		{
+			foreach (var gate in gates) shared.AddGate(gate);
+		}
+		return BuildLayers(shared, blocking, pits, walkersOnly, walkingBarriers);
+	}
+
 	public static (ClearanceGrid Ground, ClearanceGrid Air) BuildLayers(ClearanceGrid shared, IEnumerable<SolidOutline> solids,
 		IEnumerable<Rect2> flyersOnlyFloor, IEnumerable<Rect2> walkersOnlyAreas, IEnumerable<SolidOutline> walkersOnlySolids)
 	{

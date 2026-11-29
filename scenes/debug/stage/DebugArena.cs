@@ -31,10 +31,11 @@ public partial class DebugArena : Node3D, IDebugWorld
 	[Export] public Node3D Structure { get; set; }
 
 	/// <summary>
-	/// Where navigation finds floor, such as the tiles of a staged room and its corridors; null makes all of
-	/// <see cref="Bounds"/> floor. A harness that changes it calls <see cref="RebuildNavigation"/>.
+	/// Optional tile map and origin for staged room harnesses: when set, <see cref="RebuildNavigation"/> uses the same
+	/// <see cref="ClearanceGrid.BuildFromMap"/> pipeline as generated dungeon floors (chasms, shore headlands, flyers,
+	/// void borders and door gates). Null keeps the open flat <see cref="Bounds"/> floor used by the combat arena.
 	/// </summary>
-	public IReadOnlyList<Rect2> FloorAreas { get; set; }
+	public (MapData Map, Vector3 Origin)? MapLayout { get; set; }
 
 	/// <summary>The arena's illumination, the game's own, so the arena looks and darkens like a dungeon floor.</summary>
 	[Export] public WorldLighting Lighting { get; set; }
@@ -44,6 +45,9 @@ public partial class DebugArena : Node3D, IDebugWorld
 
 	/// <summary>Seeds spawned monsters' combat streams; a harness sets it from its own seed so runs replay.</summary>
 	[Export] public ulong RunSeed { get; set; } = RunState.DefaultSeed;
+
+	/// <summary>Raised after <see cref="RebuildNavigation"/> replaces the ground and air navigation grids.</summary>
+	public event System.Action NavigationRebuilt;
 
 	private readonly Dictionary<NavigationLayer, FloorNavigation> _navigation = [];
 
@@ -98,16 +102,32 @@ public partial class DebugArena : Node3D, IDebugWorld
 			return;
 		}
 
-		var shared = new ClearanceGrid(Bounds);
-		foreach (var area in FloorAreas ?? [Bounds]) shared.AddFloor(area);
 		// Only the floor, the boundaries, the stage and the structure are solid: actors, the HUD and spawns never are.
 		var solids = GetChildren().OfType<Node3D>().Where(child => child is StaticBody3D || child == Stage || child == Structure).ToList();
 		IEnumerable<SolidOutline> Outlines(uint layers) =>
 			solids.SelectMany(solid => CollisionOutlines.FromStaticBodies(solid, solid.GlobalTransform, layers));
 		const uint walking = CollisionOutlines.WalkingTerrainLayer;
-		var (ground, air) = ClearanceGrid.BuildLayers(shared, Outlines(CollisionOutlines.BlockingLayers & ~walking), [], [], Outlines(walking));
-		_navigation[NavigationLayer.Ground] = new FloorNavigation(ground, NavigationProfile);
-		_navigation[NavigationLayer.Air] = new FloorNavigation(air, NavigationProfile);
+		ClearanceGrid ground, air;
+		Door[] gates = null;
+		if (MapLayout is { } layout)
+		{
+			gates = Structure?.FindChildren("*", "", true, false).OfType<Door>().Where(door => !door.IsQueuedForDeletion()).ToArray() ?? [];
+			var gateOutlines = gates.Select(door =>
+				door.Collision?.Shape != null ? door.LeafOutline(open: false, door.GlobalTransform).Polygon : []);
+			(ground, air) = ClearanceGrid.BuildFromMap(
+				layout.Map, Bounds,
+				(x, z) => layout.Origin + new Vector3(x * Room.TileSize, 0, z * Room.TileSize),
+				Outlines(CollisionOutlines.BlockingLayers & ~walking), Outlines(walking), gateOutlines);
+		}
+		else
+		{
+			var shared = new ClearanceGrid(Bounds);
+			shared.AddFloor(Bounds);
+			(ground, air) = ClearanceGrid.BuildLayers(shared, Outlines(CollisionOutlines.BlockingLayers & ~walking), [], [], Outlines(walking));
+		}
+		_navigation[NavigationLayer.Ground] = new FloorNavigation(ground, NavigationProfile, gates);
+		_navigation[NavigationLayer.Air] = new FloorNavigation(air, NavigationProfile, gates);
+		NavigationRebuilt?.Invoke();
 	}
 
 	/// <summary>Whether a body can stand at <paramref name="point"/>; anywhere when the arena has no navigation.</summary>

@@ -18,8 +18,8 @@ public partial class LevelTool : DebugTool
 	private int _navigationId, _darkId, _revealMapId, _restartLevelId, _changeFloorId, _copyRunSeedId, _replayRunId;
 
 	/// <summary>
-	/// Shows the world's clearance grid for skeleton-sized bodies. Rebuilt on every enable, so it follows the current door
-	/// states.
+	/// Shows the world's clearance grid for skeleton-sized bodies. Rebuilt on every enable and whenever the world
+	/// rebuilds its navigation (new room seed, room type, or wall arrangement), so it stays current.
 	/// </summary>
 	public bool NavigationEnabled
 	{
@@ -30,6 +30,19 @@ public partial class LevelTool : DebugTool
 			_navigationOverlay = value ? NavigationDebugOverlay.Build(Menu?.DebugWorld?.NavigationFor(NavigationLayer.Ground)) : null;
 			if (_navigationOverlay != null) { Menu.DebugWorld.AddWorldNode(_navigationOverlay, Vector3.Zero); }
 		}
+	}
+
+	protected internal override void OnAttached()
+	{
+		if (Menu?.DebugWorld is not { } world) return;
+		this.SubscribeUntilExit(world,
+			w => w.NavigationRebuilt += RefreshNavigationOverlay,
+			w => w.NavigationRebuilt -= RefreshNavigationOverlay);
+	}
+
+	private void RefreshNavigationOverlay()
+	{
+		if (NavigationEnabled) NavigationEnabled = true;
 	}
 
 	/// <summary>The run seed of the world's floor.</summary>
@@ -82,11 +95,6 @@ public partial class LevelTool : DebugTool
 			return;
 		}
 		_stage.SetArrangement(arrangement);
-		if (NavigationEnabled)
-		{
-			NavigationEnabled = false;
-			NavigationEnabled = true;
-		}
 	}
 
 	/// <summary>Turns the world's lights off or back on; exploration is unchanged.</summary>

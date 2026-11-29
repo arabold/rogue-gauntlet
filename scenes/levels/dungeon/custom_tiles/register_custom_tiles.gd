@@ -26,9 +26,13 @@ const DOOR_PARTS := ["_doorway_B", "_gate_leaf_"]
 ## Target of pieces that only get their mesh saved.
 const DOOR_PART := "door part"
 const WATER := "res://scenes/levels/dungeon/water/water.tres"
-const POOL := "floor_pool_"
+const LAKE := "res://scenes/levels/dungeon/water/lake.tres"
+const LAVA := "res://scenes/levels/dungeon/water/lava.tres"
+const POOL_SHADERS := {"floor_pool_": WATER, "floor_lake_": LAKE, "floor_lava_": LAVA}
 ## Pool collision: the whole tile, from below the bed to this height above the floor.
 const POOL_CURB := 0.35
+## Maximum XZ hull area (out of a 16 m^2 4x4 tile) for a pool piece to get a chamfered curb + walkable dry headland.
+const SHORE_HEADLAND_MAX_AREA := 15.2
 ## Raised structure rather than walkable floor; keeps its own collision.
 const FOUNDATION := "floor_foundation_"
 ## Flat floor collision: every walkable floor tile shares one top height (KayKit's floor surface), so seams between
@@ -54,6 +58,8 @@ func _register() -> bool:
 	DirAccess.make_dir_recursive_absolute(OUTPUT + "/meshes")
 	DirAccess.make_dir_recursive_absolute(OUTPUT + "/shapes")
 	var pool := _pool_shape()
+	var flat_boxes := {}
+	var flat_floor := _flat_box_shape(Vector3(4, FLOOR_TOP - FLOOR_BOTTOM, 4), flat_boxes)
 	var count := 0
 	for file in DirAccess.get_files_at(SOURCE):
 		if file.get_extension() != "glb":
@@ -71,7 +77,7 @@ func _register() -> bool:
 		if mesh == null:
 			push_error("No mesh in %s" % file)
 			return false
-		_draw_water(mesh)
+		_draw_water(name, mesh)
 		var mesh_path := "%s/meshes/%s.res" % [OUTPUT, name]
 		if ResourceSaver.save(mesh, mesh_path, ResourceSaver.FLAG_COMPRESS) != OK:
 			return false
@@ -88,15 +94,21 @@ func _register() -> bool:
 		library.set_item_mesh_cast_shadow(id, RenderingServer.SHADOW_CASTING_SETTING_ON)
 		library.set_item_shapes(id, [])
 		library.set_item_navigation_mesh(id, null)
-		if name.begins_with(POOL):
-			library.set_item_shapes(id, [pool, Transform3D(Basis.IDENTITY, Vector3(0, (POOL_CURB - 1.7) / 2, 0))])
+		if _is_pool(name):
+			var curb := _sunken_basin_curb(name, mesh)
+			if curb != null:
+				var floor_transform := Transform3D(Basis.IDENTITY, Vector3(0, (FLOOR_TOP + FLOOR_BOTTOM) / 2, 0))
+				library.set_item_shapes(id, [flat_floor, floor_transform, curb, Transform3D.IDENTITY])
+			else:
+				var curb_transform := Transform3D(Basis.IDENTITY, Vector3(0, (POOL_CURB - 1.7) / 2, 0))
+				library.set_item_shapes(id, [pool, curb_transform])
 			continue
 		if target == WALLS:
 			var shapes := _wall_shapes(name, mesh)
 			if shapes.is_empty():
 				return false
 			library.set_item_shapes(id, shapes)
-	if not _flatten_floors(libraries[FLOORS]):
+	if not _flatten_floors(libraries[FLOORS], flat_boxes):
 		return false
 	for path in libraries:
 		if not _save_keeping_uid(libraries[path], path):
@@ -165,44 +177,116 @@ func _save_shape(shape: Shape3D, path: String) -> Shape3D:
 func _pool_shape() -> Shape3D:
 	var box := BoxShape3D.new()
 	box.size = Vector3(4, POOL_CURB + 1.7, 4)
-	var path := "%s/shapes/floor_pool.res" % OUTPUT
-	ResourceSaver.save(box, path)
-	return load(path)
+	return _save_shape(box, "%s/shapes/floor_pool.res" % OUTPUT)
+
+
+## Shared flat floor box per XZ footprint, reused by walkable floors and shore-corner dry headlands.
+func _flat_box_shape(size: Vector3, cache: Dictionary) -> Shape3D:
+	var path := "%s/shapes/floor_flat_%dx%d.res" % [OUTPUT, roundi(size.x * 100), roundi(size.z * 100)]
+	if not cache.has(path):
+		var box := BoxShape3D.new()
+		box.size = size
+		var saved := _save_shape(box, path)
+		if saved == null:
+			return null
+		cache[path] = saved
+	return cache[path]
+
+
+## Derives a convex curb prism directly from the mesh's sunken basin (upward-facing terrain vertices below the dry rim).
+## Returns a saved ConvexPolygonShape3D when the basin leaves meaningful walkable headland inside the 4x4 cell
+## (area < SHORE_HEADLAND_MAX_AREA), or null to use the shared full-tile pool box (centers, edges, rectangular quays).
+func _sunken_basin_curb(name: String, mesh: Mesh) -> Shape3D:
+	# Quay pools (`floor_pool_*`) have raised masonry coping flush to the tile edge and keep a full-tile curb.
+	if name.begins_with("floor_pool_") or not (mesh is ArrayMesh):
+		return null
+	var pts := PackedVector2Array()
+	for surface in mesh.get_surface_count():
+		# Skip the liquid ShaderMaterial surface (its slab extends across the hidden rim pocket).
+		if not (mesh.surface_get_material(surface) is BaseMaterial3D):
+			continue
+		var arrays := mesh.surface_get_arrays(surface)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for i in verts.size():
+			var v := verts[i]
+			# Upward-facing terrain below the dry rim (excludes flat dry headland at y >= 0.03 and outer side/bottom skirts).
+			if normals[i].y > 0.15 and v.y < FLOOR_TOP - 0.06:
+				pts.append(Vector2(v.x, v.z))
+	if pts.size() < 3:
+		return null
+	var hull := Geometry2D.convex_hull(pts)
+	if hull.size() > 1 and hull[0].is_equal_approx(hull[-1]):
+		hull.remove_at(hull.size() - 1)
+	if hull.size() < 3 or _polygon_area(hull) >= SHORE_HEADLAND_MAX_AREA:
+		return null
+	return _prism_shape(hull, "%s.res" % name)
+
+
+func _polygon_area(poly: PackedVector2Array) -> float:
+	var area := 0.0
+	for i in poly.size():
+		var a := poly[i]
+		var b := poly[(i + 1) % poly.size()]
+		area += a.x * b.y - b.x * a.y
+	return absf(area) * 0.5
+
+
+## Vertical convex prism from the pool bed (y -1.7) to POOL_CURB over a 2D XZ outline.
+func _prism_shape(xz: PackedVector2Array, filename: String) -> Shape3D:
+	var pts := PackedVector3Array()
+	for p in xz:
+		pts.append(Vector3(p.x, -1.7, p.y))
+		pts.append(Vector3(p.x, POOL_CURB, p.y))
+	var convex := ConvexPolygonShape3D.new()
+	convex.points = pts
+	return _save_shape(convex, "%s/shapes/%s" % [OUTPUT, filename])
 
 
 ## Gives every walkable floor item one flat box over its footprint, studio and KayKit items alike, and clears every
 ## floor item's navigation mesh. Boxes are shared per footprint, so the library references a handful of resources.
-func _flatten_floors(library: MeshLibrary) -> bool:
-	var boxes := {}
+func _flatten_floors(library: MeshLibrary, boxes: Dictionary) -> bool:
 	for id in library.get_item_list():
 		var name := library.get_item_name(id)
 		var mesh := library.get_item_mesh(id)
 		library.set_item_navigation_mesh(id, null)
-		if mesh == null or name.begins_with(POOL) or name.begins_with(FOUNDATION):
+		if mesh == null or _is_pool(name) or name.begins_with(FOUNDATION):
 			continue
 		var bounds := mesh.get_aabb()
 		var top := FLOOR_TOP
 		var size := Vector3(snappedf(bounds.size.x, 0.01), top - FLOOR_BOTTOM, snappedf(bounds.size.z, 0.01))
-		var path := "%s/shapes/floor_flat_%dx%d.res" % [OUTPUT, roundi(size.x * 100), roundi(size.z * 100)]
-		if not boxes.has(path):
-			var box := BoxShape3D.new()
-			box.size = size
-			if ResourceSaver.save(box, path) != OK:
-				return false
-			boxes[path] = load(path)
+		var box := _flat_box_shape(size, boxes)
+		if box == null:
+			return false
 		var center := bounds.get_center()
-		library.set_item_shapes(id, [boxes[path], Transform3D(Basis.IDENTITY, Vector3(center.x, (top + FLOOR_BOTTOM) / 2, center.z))])
+		library.set_item_shapes(id, [box, Transform3D(Basis.IDENTITY, Vector3(center.x, (top + FLOOR_BOTTOM) / 2, center.z))])
 	return true
 
 
-## The studio exports water as a translucent stand-in; the game draws it with the water shader.
-func _draw_water(mesh: Mesh) -> void:
-	var water: Material = null
+func _pool_shader_for(name: String) -> String:
+	for prefix in POOL_SHADERS:
+		if name.begins_with(prefix):
+			return POOL_SHADERS[prefix]
+	return ""
+
+
+func _is_pool(name: String) -> bool:
+	return not _pool_shader_for(name).is_empty()
+
+
+## The studio exports liquids as a translucent stand-in; the game draws them with the water, lake or lava shader.
+## Opaque rock/dirt banks keep their authored recipe materials; runtime matte stone finishes are applied uniformly by
+## `DungeonSurfaceFinish` in both generated floors and harnesses.
+func _draw_water(name: String, mesh: Mesh) -> void:
+	var shader_path := _pool_shader_for(name)
+	if shader_path.is_empty():
+		shader_path = WATER
+	var liquid: Material = null
 	for surface in mesh.get_surface_count():
 		var material := mesh.surface_get_material(surface) as BaseMaterial3D
 		if material != null and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
-			water = water if water != null else load(WATER)
-			mesh.surface_set_material(surface, water)
+			liquid = liquid if liquid != null else load(shader_path)
+			mesh.surface_set_material(surface, liquid)
 
 
 ## The tile's single mesh, detached from the imported scene so it saves as its own resource.

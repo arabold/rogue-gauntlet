@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "Natural lake",
+  "concept": "Subterranean lake sunk into uneven dirt and cave-rock banks with sweeping diagonal corners, rocky coves, and half-submerged shoreline boulders. Uses cave-floor ground and KayKit rubble colors so it blends into natural earth and rock floors; the game draws the water surface with the lake water shader.",
+  "kind": "pool",
+  "style": "shore",
+  "design": {
+    "rim_top": 0.04,
+    "drop": 0.42,
+    "depth": 0.90,
+    "rim": 0.22,
+    "slope": 0.80,
+    "wave": 0.62,
+    "diagonal": 2.55,
+    "rocks": 10,
+    "rim_pebbles": 8,
+    "steps": 24,
+    "liquid_slot": "water",
+    "bank_slot": "bank",
+    "earth_slot": "bank_earth",
+    "wet_slot": "bank_wet",
+    "bed_slot": "bed",
+    "rock_tones": ["rock", "rock_dark"]
+  },
+  "colors": {
+    "bank": [139, 132, 123],
+    "bank_earth": [100, 84, 70],
+    "bank_wet": [70, 62, 56],
+    "bed": [40, 56, 54],
+    "rock": [107, 92, 83],
+    "rock_dark": [92, 79, 72],
+    "water": [54, 132, 148]
+  },
+  "materials": {
+    "bank": {
+      "ramp": [[139, 132, 123], [100, 88, 85]]
+    },
+    "bank_earth": {
+      "ramp": [[118, 98, 82], [74, 60, 48]]
+    },
+    "bank_wet": {
+      "roughness": 0.22,
+      "ramp": [[92, 82, 74], [52, 46, 42]]
+    },
+    "bed": {
+      "roughness": 0.92
+    },
+    "rock": {
+      "crease": 22,
+      "ramp": [[131, 114, 101], [83, 71, 65]]
+    },
+    "rock_dark": {
+      "crease": 22,
+      "ramp": [[112, 97, 88], [70, 60, 55]]
+    },
+    "water": {
+      "alpha": 0.55,
+      "roughness": 0.1,
+      "crease": 30
+    }
+  },
+  "pieces": {
+    "center": ["A", "B"],
+    "edge": ["A", "B", "C"],
+    "corner": ["A", "B", "C"],
+    "runner": ["A", "B"],
+    "runner_end": ["A", "B"]
+  },
+  "budget": {
+    "triangles": 3000
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  }
+}

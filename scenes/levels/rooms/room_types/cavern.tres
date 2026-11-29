@@ -1,10 +1,16 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=45 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="4_lshape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="5_ushape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="6_crossshape"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/PoolStep.cs" id="p_PoolStep"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/lake_center.tres" id="lake_center"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/lake_edge.tres" id="lake_edge"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/lake_corner.tres" id="lake_corner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/lake_runner.tres" id="lake_runner"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/lake_runner_end.tres" id="lake_runner_end"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="8_cave_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/cave_pillar.tres" id="9_cave_pillar"]
@@ -32,17 +38,17 @@
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
-Weight = 1.0
-MinimumSize = Vector2i(2, 3)
+Weight = 1.5
+MinimumSize = Vector2i(3, 4)
 MaximumSize = Vector2i(6, 6)
 metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
 [sub_resource type="Resource" id="LShape_1"]
 script = ExtResource("4_lshape")
-Weight = 1.0
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(5, 6)
-ArmWidth = 2
+Weight = 0.8
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(6, 6)
+ArmWidth = 3
 metadata/_custom_type_script = ExtResource("4_lshape")
 
 [sub_resource type="Resource" id="UShape_2"]
@@ -147,6 +153,22 @@ Motifs = PackedStringArray("crystals")
 Density = 0.16
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
+[sub_resource type="Resource" id="PoolStep_lake"]
+script = ExtResource("p_PoolStep")
+Id = "lake"
+Layout = 0
+MinimumCount = 0
+MaximumCount = 1
+Chance = 1.0
+Center = ExtResource("lake_center")
+Edge = ExtResource("lake_edge")
+Corner = ExtResource("lake_corner")
+Runner = ExtResource("lake_runner")
+RunnerEnd = ExtResource("lake_runner_end")
+MinimumSize = Vector2i(1, 2)
+MaximumSize = Vector2i(2, 3)
+metadata/_custom_type_script = ExtResource("p_PoolStep")
+
 [resource]
 script = ExtResource("2_roomtype")
 Id = "cavern"
@@ -160,5 +182,5 @@ Walls = [ExtResource("cave_walls")]
 Floors = [ExtResource("8_cave_floor")]
 Columns = [SubResource("CenterColumns_5"), SubResource("CornerColumns_6")]
 ColumnChance = 0.5
-Steps = [SubResource("AlongWallsStep_winch"), SubResource("ScatterStep_7"), SubResource("ScatterStep_8"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_9"), SubResource("WallDecorStep_crystal_veins"), SubResource("ScatterStep_crystals")]
+Steps = [SubResource("PoolStep_lake"), SubResource("AlongWallsStep_winch"), SubResource("ScatterStep_7"), SubResource("ScatterStep_8"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_9"), SubResource("WallDecorStep_crystal_veins"), SubResource("ScatterStep_crystals")]
 metadata/_custom_type_script = ExtResource("2_roomtype")

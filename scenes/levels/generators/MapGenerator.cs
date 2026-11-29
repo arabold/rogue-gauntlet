@@ -64,6 +64,8 @@ public partial class MapGenerator : Node3D
 	[Export] public GridMap OcclusionGridMap { get; set; }
 	/// <summary>Parent of everything generation places on the floor: rooms, doors, props, traps and loose loot.</summary>
 	[Export] public Node3D FloorContent { get; set; }
+	/// <summary>Applies the floor's authored surface finishes to runtime mesh-library props under <see cref="FloorContent"/>.</summary>
+	[Export] public DungeonSurfaceFinish SurfaceFinish { get; set; }
 
 	// Shared unlit black cap mesh for permanent void coverage.
 	private PlaneMesh _occlusionCapMesh;
@@ -756,6 +758,7 @@ public partial class MapGenerator : Node3D
 
 		// Step 4: The clearance grid monsters navigate on
 		BuildNavigation();
+		SurfaceFinish?.Apply(FloorContent);
 
 		// Step 5: Create enemy spawn points
 		GenerateEnemySpawnPoints();

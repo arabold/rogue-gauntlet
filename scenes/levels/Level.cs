@@ -38,6 +38,8 @@ public partial class Level : Node, IDebugWorld
 	public RealmEncounterController Encounters { get; private set; }
 	public bool CanDescend => Encounters?.DescentUnlocked != false;
 
+	public event System.Action NavigationRebuilt;
+
 	public FloorNavigation NavigationFor(NavigationLayer layer) => _navigation.GetValueOrDefault(layer);
 
 	public void AddWorldNode(Node node)
@@ -206,6 +208,7 @@ public partial class Level : Node, IDebugWorld
 		if (NavigationProfile != null)
 			foreach (var layer in System.Enum.GetValues<NavigationLayer>())
 				if (Floor.ClearanceFor(layer) != null) _navigation[layer] = new FloorNavigation(Floor, NavigationProfile, layer);
+		NavigationRebuilt?.Invoke();
 		Discovery?.Initialize(Floor);
 		ItemPersistence.Initialize(this);
 		// Shelves are seeded content, like untouched loot; the run's cleared entities say which offers are sold.

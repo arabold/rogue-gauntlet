@@ -12,6 +12,12 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_pool.tres" id="room_pool"]
 [ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="floors"]
 [ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="walls"]
+[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="decorations"]
+[ext_resource type="Script" path="res://scenes/levels/lighting/DungeonSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/cloth.tres" id="finish_cloth"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/wet_stone.tres" id="finish_wet"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/wood.tres" id="finish_wood"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/stone.tres" id="finish_stone"]
 
 [sub_resource type="BoxShape3D" id="floor_shape"]
 size = Vector3(400, 1, 400)
@@ -40,6 +46,11 @@ Structure = NodePath("Room")
 
 [node name="Airflow" parent="." instance=ExtResource("airflow")]
 
+[node name="DungeonSurfaceFinish" type="Node" parent="."]
+script = ExtResource("surface_finish")
+Libraries = [ExtResource("floors"), ExtResource("walls"), ExtResource("decorations")]
+Profiles = [ExtResource("finish_cloth"), ExtResource("finish_wet"), ExtResource("finish_wood"), ExtResource("finish_stone")]
+
 [node name="GameCamera" parent="." instance=ExtResource("camera")]
 
 [node name="OverviewCamera" type="Camera3D" parent="."]
@@ -67,7 +78,7 @@ shape = SubResource("floor_shape")
 [node name="DebugMenu" parent="UI/HUD" index="2" node_paths=PackedStringArray("World")]
 World = NodePath("../../..")
 
-[node name="Harness" type="CanvasLayer" parent="." node_paths=PackedStringArray("Arena", "Player", "Hero", "ScreenEffects", "Airflow", "OverviewCamera", "Controls", "Status")]
+[node name="Harness" type="CanvasLayer" parent="." node_paths=PackedStringArray("Arena", "Player", "Hero", "ScreenEffects", "Airflow", "SurfaceFinish", "OverviewCamera", "Controls", "Status")]
 layer = 2
 script = ExtResource("harness")
 Arena = NodePath("..")
@@ -75,6 +86,7 @@ Player = NodePath("../Player")
 Hero = NodePath("../UI/HUD/DebugMenu/HeroTool")
 ScreenEffects = NodePath("../ScreenEffects")
 Airflow = NodePath("../Airflow")
+SurfaceFinish = NodePath("../DungeonSurfaceFinish")
 Rooms = ExtResource("room_pool")
 CorridorFloors = ExtResource("floors")
 CorridorWalls = ExtResource("walls")

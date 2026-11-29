@@ -466,4 +466,16 @@ public class MapData
 
     /// <summary>Playable surfaces exploration can uncover, chasms included; everything else is void that stays capped.</summary>
     public bool IsExplorable(int x, int y) => IsWithinBounds(x, y) && (IsWalkable(x, y) || IsChasm(x, y));
+
+    /// <summary>Walkable, or a chasm a <paramref name="flying"/> body crosses.</summary>
+    public bool IsOpen(int x, int y, bool flying) => IsWalkable(x, y) || (flying && IsChasm(x, y));
+
+    /// <summary>Whether any of the tile's eight neighbors (or itself) is open (<see cref="IsOpen"/>).</summary>
+    public bool BordersOpen(int x, int y, bool flying)
+    {
+        for (int dx = -1; dx <= 1; dx++)
+        for (int dy = -1; dy <= 1; dy++)
+            if (IsWithinBounds(x + dx, y + dy) && IsOpen(x + dx, y + dy, flying)) return true;
+        return false;
+    }
 }

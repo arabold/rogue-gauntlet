@@ -76,6 +76,8 @@ A family whose face carries structure that decor must not cover, such as cave po
 | `carpet_red`, `carpet_blue` | overlay / carpet | Rugs of any size and runners of any length |
 | `floor_water` | inlay / water | Sewer channels (4x2, laid in runs) and basins (4x4): KayKit's grate rim and shaft without the bars, still water just under the rim, scum islands on later variants |
 | `floor_pool` | pool / quay | Deep water sunk into the floor: open water over a dark bed, with quay walls in KayKit's foundation profile, swatch and accent bricks on bordered sides |
+| `floor_lake` | pool / shore | Natural subterranean lake sunk into cave ground: organic undulating dirt/rock banks, diagonal jagged corner headlands, shoreline boulders, embedded rim pebbles and a shoal rock variant (`center_B`); dry outer rim matches `floor_cave` |
+| `floor_lava` | pool / shore | Molten lava pool sunk into cave ground: charred volcanic slopes, angular dark basalt shoreline boulders, diagonal headlands, rim pebbles and a basalt island variant (`center_B`); dry outer rim matches `floor_cave` |
 
 Floor and wall families build four variants of each main piece by default; earth and cave floors build six because loose stones make repeats easier to spot. Add letters to `pieces` for more. Dressed walls derive from `assets/kaykit-dungeon-remastered` (CC0), so their exports carry that provenance. A breach is KayKit's own `wall_broken`. Their dressings follow `dungeon_walls.reference.png`, an AI concept sheet.
 
@@ -120,8 +122,9 @@ Main `design` parameters per style (see the builders for all):
 - `carpet` (`tiles/overlays.py`): `inset`, `band`, `stripe`, `motif`, fringe spacing.
 - `water` (`tiles/inlays.py`): `source` (the KayKit grate per piece), water `level` and `depth`. Tile edges must equal the source grate's.
 - `quay` (`tiles/pools.py`): `drop` (surface below the floor top), `depth` (bed below the surface), wall `thickness`. Pieces turn like rug pieces; edges are checked by role as rug edges are, walled ends against each other.
+- `shore` (`tiles/pools.py`): organic sunken basin with undulating banks, diagonal jagged corner headlands, shoreline boulders, embedded rim pebbles, and an optional central shoal/island on `center_B`. `rim_top`, `drop`, `depth`, `rim` (nominal flat dry rim width), `slope`, `wave` (bank undulation), `diagonal` (diagonal headland size), `rocks`, `rim_pebbles`, `center_outcrop`.
 
-Water slots export as a translucent stand-in (`alpha` in `materials`); `register_custom_tiles.gd` draws every translucent surface with the game's [water shader](../../scenes/levels/dungeon/water/water.gdshader), gives channels and basins their KayKit grate's collision and navigation, and gives pool pieces a blocking box but no navigation, since `PoolStep` lays them as props over a pit.
+Liquid slots (`water`, `lava`) export as a translucent stand-in (`alpha` in `materials`); `register_custom_tiles.gd` replaces every translucent surface with the matching runtime shader (`lake.tres` for `floor_lake_*`, `lava.tres` using [lava.gdshader](../../scenes/levels/dungeon/water/lava.gdshader) for `floor_lava_*`, and `water.tres` using [water.gdshader](../../scenes/levels/dungeon/water/water.gdshader) for `floor_pool_*` and `floor_water_*`), gives channels and basins their KayKit grate's collision and navigation, and gives pool pieces no navigation and a blocking curb (with a flat walkable floor slab plus chamfered curb on shore `corner` and `runner_end` pieces so actors can cross their dry diagonal headlands), since `PoolStep` lays them as props over a pit.
 
 ## Commands
 

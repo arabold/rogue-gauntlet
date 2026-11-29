@@ -35,7 +35,7 @@ public partial class FloorTraversalTest
 	public async Task WalkingActorsCrossEveryFloorTileWithoutWallContacts()
 	{
 		var library = TestFactories.Load<MeshLibrary>(FloorLibrary);
-		var walkable = library.GetItemList().Where(item => IsWalkableFloor(library.GetItemName(item))
+		var walkable = library.GetItemList().Where(item => IsWalkableFloor(library, item)
 			&& library.GetItemShapes(item).Count > 0).ToArray();
 		var tops = new HashSet<float>();
 		foreach (int item in walkable)
@@ -123,6 +123,8 @@ public partial class FloorTraversalTest
 			.Select(i => $"{shapes[2 * i].AsGodotObject().GetInstanceId()}@{shapes[2 * i + 1].AsTransform3D().Origin.Snapped(Vector3.One * .001f)}"));
 	}
 
-	/// <summary>Foundations are raised structure and pool pieces line a pit; every other floor item is walked on.</summary>
-	private static bool IsWalkableFloor(string name) => !name.StartsWith("floor_foundation_") && !name.StartsWith("floor_pool_");
+	/// <summary>Foundations are raised structure and deep sunken basins line a pit; every other floor item is walked on.</summary>
+	private static bool IsWalkableFloor(MeshLibrary library, int item) =>
+		!library.GetItemName(item).StartsWith("floor_foundation_")
+		&& library.GetItemMesh(item) is { } mesh && mesh.GetAabb().Position.Y >= -.5f;
 }

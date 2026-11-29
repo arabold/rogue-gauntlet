@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/ore_chamber.tres" id="room_ore_chamber"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/foremans_hut.tres" id="room_foremans_hut"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/cavern.tres" id="room_cavern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/lake_cavern.tres" id="room_lake_cavern"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/ruins.tres" id="room_ruins"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/ruined_shrine.tres" id="room_ruined_shrine"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/crystal_cavern.tres" id="room_crystal_cavern"]
@@ -49,8 +50,15 @@ LastFloor = 3
 [sub_resource type="Resource" id="schedule_cavern"]
 script = ExtResource("realm_room")
 Room = ExtResource("room_cavern")
-FirstFloor = 2
+FirstFloor = 1
 LastFloor = 5
+
+[sub_resource type="Resource" id="schedule_lake_cavern"]
+script = ExtResource("realm_room")
+Room = ExtResource("room_lake_cavern")
+FirstFloor = 1
+LastFloor = 5
+Weight = 1.5
 
 [sub_resource type="Resource" id="schedule_ruins"]
 script = ExtResource("realm_room")
@@ -123,7 +131,7 @@ Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]
 AmbientScale = 1.3
 AmbientTint = Color(1.07, 1.04, 1.0, 1)
-Rooms = [SubResource("schedule_timbered_mine"), SubResource("schedule_root_passage"), SubResource("schedule_ore_chamber"), SubResource("schedule_foremans_hut"), SubResource("schedule_cavern"), SubResource("schedule_ruins"), SubResource("schedule_ruined_shrine"), SubResource("schedule_crystal_cavern"), SubResource("schedule_temple_hall"), SubResource("schedule_mine_shaft"), SubResource("schedule_smelter")]
+Rooms = [SubResource("schedule_timbered_mine"), SubResource("schedule_root_passage"), SubResource("schedule_ore_chamber"), SubResource("schedule_foremans_hut"), SubResource("schedule_cavern"), SubResource("schedule_lake_cavern"), SubResource("schedule_ruins"), SubResource("schedule_ruined_shrine"), SubResource("schedule_crystal_cavern"), SubResource("schedule_temple_hall"), SubResource("schedule_mine_shaft"), SubResource("schedule_smelter")]
 Motifs = [SubResource("motif_crystals_0")]
 FloorPlans = [SubResource("plan_mines"), SubResource("plan_cluster_large")]
 BossProfile = ExtResource("boss")

@@ -1,0 +1,410 @@
+{
+  "key": "dungeon/floor_lava",
+  "inputs": "7b351c53181dab98c9dc43f7e6d122795739fd7f679dae4c0f6fdd2bab406d00",
+  "files": {
+    "lineup.png": "22dbac84b82df98b6e2ab0d1f91bdb260a869afdf55d9fef5387af2373a8cc72"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Molten lava pool",
+      "concept": "Sunken molten lava basin framed by uneven charred rock and volcanic earth banks, diagonal basalt headlands, and jagged dark shoreline rocks. The exported lava surface is a glowing stand-in replaced by the animated molten lava shader in Godot.",
+      "kind": "pool",
+      "style": "shore",
+      "design": {
+        "rim_top": 0.04,
+        "drop": 0.4,
+        "depth": 0.85,
+        "rim": 0.22,
+        "slope": 0.8,
+        "wave": 0.64,
+        "diagonal": 2.55,
+        "rocks": 11,
+        "rim_pebbles": 8,
+        "steps": 24,
+        "liquid_slot": "lava",
+        "bank_slot": "bank",
+        "earth_slot": "bank_char",
+        "wet_slot": "bank_crust",
+        "bed_slot": "bed",
+        "rock_tones": [
+          "rock",
+          "rock_dark"
+        ]
+      },
+      "colors": {
+        "bank": [
+          139,
+          132,
+          123
+        ],
+        "bank_char": [
+          64,
+          54,
+          52
+        ],
+        "bank_crust": [
+          44,
+          34,
+          34
+        ],
+        "bed": [
+          62,
+          22,
+          14
+        ],
+        "rock": [
+          78,
+          68,
+          64
+        ],
+        "rock_dark": [
+          50,
+          44,
+          46
+        ],
+        "lava": [
+          255,
+          118,
+          26
+        ]
+      },
+      "materials": {
+        "bank": {
+          "ramp": [
+            [
+              139,
+              132,
+              123
+            ],
+            [
+              100,
+              88,
+              85
+            ]
+          ]
+        },
+        "bank_char": {
+          "ramp": [
+            [
+              80,
+              68,
+              64
+            ],
+            [
+              46,
+              38,
+              36
+            ]
+          ]
+        },
+        "bank_crust": {
+          "roughness": 0.75,
+          "ramp": [
+            [
+              58,
+              44,
+              42
+            ],
+            [
+              28,
+              20,
+              20
+            ]
+          ]
+        },
+        "bed": {
+          "roughness": 0.9
+        },
+        "rock": {
+          "crease": 20,
+          "ramp": [
+            [
+              98,
+              84,
+              78
+            ],
+            [
+              56,
+              48,
+              46
+            ]
+          ]
+        },
+        "rock_dark": {
+          "crease": 20,
+          "ramp": [
+            [
+              66,
+              58,
+              60
+            ],
+            [
+              34,
+              30,
+              32
+            ]
+          ]
+        },
+        "lava": {
+          "alpha": 0.92,
+          "emissive": [
+            255,
+            108,
+            20
+          ],
+          "roughness": 0.35,
+          "crease": 30
+        }
+      },
+      "pieces": {
+        "center": [
+          "A",
+          "B"
+        ],
+        "edge": [
+          "A",
+          "B",
+          "C"
+        ],
+        "corner": [
+          "A",
+          "B",
+          "C"
+        ],
+        "runner": [
+          "A",
+          "B"
+        ],
+        "runner_end": [
+          "A",
+          "B"
+        ]
+      },
+      "budget": {
+        "triangles": 3000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_lava_center_A": {
+          "triangles": 24,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              -0.35,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_center_B": {
+          "triangles": 92,
+          "components": 6,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.03,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_edge_A": {
+          "triangles": 1484,
+          "components": 4,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.045,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_edge_B": {
+          "triangles": 1532,
+          "components": 7,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.049,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_edge_C": {
+          "triangles": 1518,
+          "components": 6,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.045,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_corner_A": {
+          "triangles": 1690,
+          "components": 17,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.049,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_corner_B": {
+          "triangles": 1688,
+          "components": 17,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.049,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_corner_C": {
+          "triangles": 1676,
+          "components": 16,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.049,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_runner_A": {
+          "triangles": 1620,
+          "components": 13,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.049,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_runner_B": {
+          "triangles": 1562,
+          "components": 9,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.049,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_runner_end_A": {
+          "triangles": 1742,
+          "components": 20,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.049,
+              2.0
+            ]
+          ]
+        },
+        "floor_lava_runner_end_B": {
+          "triangles": 1690,
+          "components": 17,
+          "bounds": [
+            [
+              -2.0,
+              -1.32,
+              -2.0
+            ],
+            [
+              2.0,
+              0.049,
+              2.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_lava_center_A.glb": "4b5545e89c7cb30a06bd5d1266fea269104af0db12b1f95c0e96cd8b9f665fcc",
+      "floor_lava_center_B.glb": "01c1928a9e75477e90421dab7f17b7bb4d8aa39c07bc1bfdeb5a2fd8e1ddc7d9",
+      "floor_lava_corner_A.glb": "16be51d7e35791ad8eab31d55f0c0b5bae0333a39d21ad91c5488b2730d70d55",
+      "floor_lava_corner_B.glb": "ed23a7dee2910459e7ba1218c832e56e4fd75de70f59661f89e0636bfbfb5f72",
+      "floor_lava_corner_C.glb": "75f360fb7f80f0181b94dd656229e520b3438e2335609e752e83432b0f1ef3a0",
+      "floor_lava_edge_A.glb": "5bd43e6e2c32321174fcca0879728a06110a46d17dac3b6138a6b536c9121c00",
+      "floor_lava_edge_B.glb": "aa8af1f0a38810f0faa2143a2b414412cc70cfbab04bce2bd33d6e73dae57b9f",
+      "floor_lava_edge_C.glb": "60ebd17af07f9df9b95cefbcf36e4253edfcaaf840c952990ec69636faea1a94",
+      "floor_lava_runner_A.glb": "7922135652f1da12fb3dca64faf681b3a52252551127a5bd2a6e68993e76120a",
+      "floor_lava_runner_B.glb": "c09ab1b9816f3759235384b4ec06665172b5ee6864f274f3e08b5b264e094e9f",
+      "floor_lava_runner_end_A.glb": "6a211d2ba4da565950e57d9b6d0a03ee1df8df714975ac7774f2ff6e90f778ba",
+      "floor_lava_runner_end_B.glb": "62a765ae5f73483c34dfca73758abad8368f6b9d7a95e27f0e4ba6e4928aafc8"
+    }
+  }
+}

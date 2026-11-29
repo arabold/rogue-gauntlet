@@ -38,6 +38,7 @@ public partial class DebugMenu : HBoxContainer
 		{
 			if (tool == null) { GD.PushError($"{Name}: a Tools entry is unassigned."); continue; }
 			tool.Menu = this;
+			tool.OnAttached();
 		}
 		if (World != null && DebugWorld == null)
 		{
