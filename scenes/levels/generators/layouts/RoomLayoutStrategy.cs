@@ -49,7 +49,7 @@ public abstract partial class RoomLayoutStrategy : Resource
 	/// </summary>
 	protected static RoomCluster CreateBalancedRoom(FloorBuildContext context, Dictionary<RoomDefinition, int> uses, RoomAssemblyOptions options = null)
 	{
-		options ??= context.Profile?.CreateRoomOptions(context.Pool.RealmId);
+		options ??= context.Profile?.CreateRoomOptions();
 		if (context.Headline?.Take(uses) is { } headline)
 		{
 			try
@@ -235,10 +235,9 @@ public abstract partial class RoomLayoutStrategy : Resource
 		bool isProgressionRoom = false,
 		int? minDoorways = null,
 		int? maxDoorways = null) =>
-		context.Profile?.CreateRoomOptions(context.Pool.RealmId, isProgressionRoom, minDoorways, maxDoorways)
+		context.Profile?.CreateRoomOptions(isProgressionRoom, minDoorways, maxDoorways)
 			?? new RoomAssemblyOptions
 			{
-				Realm = context.Pool.RealmId,
 				MinDoorways = minDoorways,
 				MaxDoorways = maxDoorways,
 			};

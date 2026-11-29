@@ -48,8 +48,8 @@ public partial class PackedRoomLayout : RoomLayoutStrategy
 		var plan = new FloorPlan();
 		var rng = context.Rng;
 		var pool = context.Pool;
-		var progressionOptions = context.Profile?.CreateRoomOptions(pool.RealmId, isProgressionRoom: true);
-		var roomOptions = context.Profile?.CreateRoomOptions(pool.RealmId);
+		var progressionOptions = context.Profile?.CreateRoomOptions(isProgressionRoom: true);
+		var roomOptions = context.Profile?.CreateRoomOptions();
 
 		// The entrance anchors the cluster at the map center so it can grow in every direction.
 		var entranceRoom = pool.CreateEntrance(rng, progressionOptions);
