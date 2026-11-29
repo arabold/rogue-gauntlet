@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 /// <summary>
@@ -40,9 +39,6 @@ public partial class SparseRoomLayout : RoomLayoutStrategy
 			var rng = context.Rng;
 			var progOptions = CreateRoomOptions(context, isProgressionRoom: true);
 			var stdOptions = CreateRoomOptions(context);
-			var fitOptions = context.Encounter?.GatekeeperFit != null
-				? CreateRoomOptions(context, requiredFit: context.Encounter.GatekeeperFit)
-				: null;
 
 			var entrance = context.Pool.CreateEntrance(rng, progOptions);
 			if (!TryPlaceEntrance(map, plan, entrance, rng, out var entrancePos))
@@ -65,35 +61,12 @@ public partial class SparseRoomLayout : RoomLayoutStrategy
 			int targetDedicated = rng.RandiRange(minExtra, maxTarget);
 
 			var uses = new Dictionary<RoomDefinition, int>();
-			var failedFitDefs = fitOptions != null ? new HashSet<RoomDefinition>() : null;
-			var fitCandidates = fitOptions != null ? new List<RoomDefinition>() : null;
 			int placedCount = 0;
 			int maxFailures = targetDedicated + 4;
 			int failures = 0;
 			while (placedCount < targetDedicated && failures < maxFailures)
 			{
-				RoomCluster room = null;
-				if (placedCount == 0 && fitOptions != null)
-				{
-					fitCandidates.Clear();
-					fitCandidates.AddRange(context.Pool.Available(context.Pool.Rooms).Where(def => !failedFitDefs.Contains(def)));
-					if (fitCandidates.Count > 0)
-					{
-						var picked = Weighted.PickBalanced(fitCandidates, context.Pool.WeightOf, d => uses.GetValueOrDefault(d), rng);
-						try
-						{
-							room = context.Pool.CreateFrom(picked, rng, fitOptions);
-						}
-						catch (InvalidOperationException)
-						{
-							room?.Free();
-							room = null;
-							failedFitDefs.Add(picked);
-							continue;
-						}
-					}
-				}
-				room ??= CreateBalancedRoom(context, uses, stdOptions);
+				var room = CreateBalancedRoom(context, uses, stdOptions);
 
 				if (TryPlaceDedicated(map, plan, room, rng))
 				{

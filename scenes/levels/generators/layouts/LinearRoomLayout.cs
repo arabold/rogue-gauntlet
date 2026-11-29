@@ -256,12 +256,7 @@ public partial class LinearRoomLayout : RoomLayoutStrategy
 				}
 				if (isGoal)
 				{
-					var opts = CreateRoomOptions(
-						context,
-						isProgressionRoom: true,
-						requiredFit: context.Encounter?.GatekeeperFit,
-						minDoorways: 1,
-						maxDoorways: 1);
+					var opts = CreateRoomOptions(context, isProgressionRoom: true, minDoorways: 1, maxDoorways: 1);
 					cluster = CreateGoal(context, opts);
 					return true;
 				}
