@@ -378,6 +378,177 @@ def graveyard_gate():
     return a.build()
 
 
+# ---------------------------------------------------------------------------- above-ground tombs
+
+# A tomb takes a grave's place in a row: its footprint matches a grave's, its head end toward -Z.
+TOMB_Z, TOMB_LENGTH, TOMB_WIDTH = -.05, 2.5, 1.44
+
+
+def _bone(a, start, end, radius=.045):
+    """A long bone: a shaft between two knobbed ends."""
+    a.add(rod(start, end, radius, 6), 'bone')
+    for point in (start, end):
+        a.add(ball(point, (radius * 1.9, radius * 1.5, radius * 1.9), 6), 'bone')
+
+
+def _chest_tomb(a, rng):
+    """A stone box on two plinth slabs: stacked corner stones frame sunk panels, under an overhanging lid and a raised
+    top slab with a cross cut into it toward the head."""
+    zc, length, width = TOMB_Z, TOMB_LENGTH, TOMB_WIDTH
+    split = zc + rng.uniform(-.25, .25)
+    for z0, z1 in ((zc - length / 2, split - .02), (split + .02, zc + length / 2)):
+        board(a, rng, (width, .2, z1 - z0), (0, .1, (z0 + z1) / 2), 'stone_dark', chips=2, wobble=0, chip_slot='stone_dark')
+    body_w, body_l, top = 1.08, 2.12, .84
+    a.add(block((body_w, top - .17, body_l), (0, (top + .17) / 2, zc)), 'stone')
+    # Sunk panels, two on each long face and one on each end, then corner stones a little proud of them.
+    for s in (-1, 1):
+        for dz in (-.47, .47):
+            a.cut(block((.12, .38, .7), (s * body_w / 2, .51, zc + dz), .02), 'stone_dark')
+        a.cut(block((.6, .38, .12), (0, .51, zc + s * body_l / 2), .02), 'stone_dark')
+    for x in (-1, 1):
+        for z in (-1, 1):
+            _stack(a, rng, x * (body_w / 2 - .12), zc + z * (body_l / 2 - .12), .18, _courses(rng, top - .14, 2), .34)
+    board(a, rng, (1.34, .16, 2.4), (0, top + .07, zc), 'stone', chips=4, wobble=0, chip_slot='stone_dark')
+    board(a, rng, (.98, .12, 1.98), (0, top + .19, zc), 'stone', chips=2, wobble=0, chip_slot='stone_dark')
+    lid = top + .25
+    a.cut(block((.15, .1, 1.2), (0, lid, zc + .08), .01), 'stone_dark')
+    a.cut(block((.62, .1, .15), (0, lid, zc - .28), .01), 'stone_dark')
+    _top_crack(a, rng, -.35, zc - .75, lid, rng.uniform(20, 50), .5)
+    _crack(a, rng, (-.47, .3), rng.uniform(70, 100), .45, 0, ((0, 90, 0), (body_w / 2, 0, zc)), bends=3)
+    _chip(a, rng, (.67, top + .12, zc + 1.2), .14)
+    _chip(a, rng, (-.67, top + .12, zc - 1.2), .12)
+
+
+def _table_tomb(a, rng):
+    """A thick cracked ledger slab with a skull carved at its head, raised knee-high on four squat legs of stacked
+    stones over a dark base slab where a skull and bones lie."""
+    zc, length, width = TOMB_Z, TOMB_LENGTH, TOMB_WIDTH
+    board(a, rng, (width - .1, .14, length - .12), (0, .07, zc), 'stone_dark', chips=3, wobble=0, chip_slot='stone_dark')
+    for x in (-1, 1):
+        for z in (-1, 1):
+            _stack(a, rng, x * (width / 2 - .25), zc + z * (length / 2 - .32), .12, _courses(rng, .6, 2), .36)
+    board(a, rng, (width, .22, length), (0, .8, zc), 'stone', chips=4, wobble=0, chip_slot='stone_dark')
+    top = .91
+    # The skull lies face up, half sunk in the slab, its crown toward the head end.
+    skull(a, 0, zc - length / 2 + .78, 0, top - .04, 'stone', 'stone_dark', tilt=-90, size=1.05)
+    for z in (zc + .62, zc + .78):
+        a.cut(block((.7, .05, .06), (0, top, z), .005), 'stone_dark')
+    _top_crack(a, rng, .1, zc + .1, top, rng.uniform(150, 175), .9)
+    _top_crack(a, rng, -.45, zc + .85, top, rng.uniform(-30, -10), .5)
+    _chip(a, rng, (.72, .88, zc + 1.25), .16)
+    _chip(a, rng, (-.72, .86, zc - .4), .12)
+    skull(a, .2, zc + .3, -35, .12, size=.6)
+    _bone(a, (-.36, .18, zc - .25), (.02, .18, zc + .38))
+    _bone(a, (.1, .18, zc - .62), (.4, .18, zc - .12), .04)
+
+
+TOMBS = {'chest': _chest_tomb, 'table': _table_tomb}
+
+
+def grave_tomb(style='chest'):
+    """An above-ground grave on a grave's footprint: a panelled chest tomb under a lid with a cut cross ('chest'), or
+    a ledger slab on squat stone legs with bones beneath ('table')."""
+    a, rng = Assembly(), random(f'grave_tomb_{style}')
+    TOMBS[style](a, rng)
+    _trim(a, lo=0, axis=1, slot='stone_dark')
+    return a.build()
+
+
+# ---------------------------------------------------------------------------- small crypts
+
+def grave_crypt(roof='gabled'):
+    """A family crypt for a single coffin, back flat to a wall: a stone house of staggered courses with quoined corners
+    on a plinth, under a gable of round-butted tiles with a cross ('gabled', its arched doorway barred by an iron gate
+    over the coffin's end) or a stepped stone roof with an urn ('pyramid', a sealed, cracked door with an iron ring).
+    It stays a little taller than the hero and far below the walls."""
+    a, rng = Assembly(), random(f'grave_crypt_{roof}')
+    width, back, front = 1.9, -1.35, 1.35
+    depth, zc = front - back, (back + front) / 2
+    wall, rows = (1.75, 5) if roof == 'gabled' else (1.95, 5)
+    board(a, rng, (width + .34, .2, depth + .3), (0, .1, zc + .15), 'stone_dark', chips=4, wobble=0, chip_slot='stone_dark')
+    board(a, rng, (.95, .12, .42), (rng.uniform(-.1, .1), .06, front + .42), 'stone_dark', chips=2, wobble=1.5,
+          chip_slot='stone_dark')
+    # The house: a hidden core faced with courses of uneven stones, quoins at its corners.
+    a.add(block((width - .2, wall - .18, depth - .1), (0, .2 + (wall - .2) / 2, back + (depth - .1) / 2)), 'stone_dark')
+    stones(a, rng, -width / 2 + .3, width / 2 - .3, .2, wall, .22, front - .11, rows, 'stone', span=(.4, .7))
+    for s in (-1, 1):
+        frame = ((0, 90 * s, 0), (s * (width / 2 - .11), 0, zc))
+        stones(a, rng, -depth / 2 + .3, depth / 2 - .3, .2, wall, .22, 0, rows, 'stone', frame, span=(.45, .8))
+    for x in (-1, 1):
+        for z, inward in ((front, -1), (back, 1)):
+            y = .2
+            for k, h in enumerate(_courses(rng, wall - .2, rows)):
+                along, across = (.5, .34) if k % 2 == 0 else (.34, .5)
+                center = (x * (width / 2 - along / 2 + .03), y + h / 2, z + inward * (across / 2 - .03))
+                board(a, rng, (along, h + .012, across), center, 'stone', chips=1, wobble=.8, chip_slot='stone_dark')
+                y += h
+    board(a, rng, (width + .2, .14, depth + .1), (0, wall + .05, zc + .05), 'stone', chips=3, wobble=0,
+          chip_slot='stone_dark')
+    _crack(a, rng, (-.55, wall - .2), rng.uniform(-85, -70), .6, front, bends=3)
+    _crack(a, rng, (.4, .9), rng.uniform(-20, 20), .5, 0, ((0, 90, 0), (width / 2, 0, zc)), bends=3)
+    if roof == 'gabled':
+        _gabled_crypt(a, rng, width, back, front, wall)
+    else:
+        _pyramid_crypt(a, rng, width, back, front, wall)
+    # The back stays one flat face against the wall.
+    a.cut(block((10, 10, 2), (0, 0, back - 1), 0), 'stone_dark')
+    _trim(a, lo=0, axis=1, slot='stone_dark')
+    return a.build()
+
+
+def _gabled_crypt(a, rng, width, back, front, wall):
+    """An arched doorway barred by an iron gate, the coffin's end dark inside, under a tiled gable with a cross."""
+    a.add(_chamfered(_arch(1.12, 1.0, .18), .14, front - .04), 'stone')
+    a.cut(facade(_arch(.76, 1.0, .2, 10), 1.0, front - .9), 'socket')
+    board(a, rng, (.62, .36, .5), (0, .39, front - .7), 'wood_dark', chips=1, wobble=0)
+    board(a, rng, (.7, .08, .54), (0, .6, front - .7), 'wood_dark', chips=1, wobble=0)
+    for x in (-.27, -.135, 0, .135, .27):
+        top = 1.0 + np.sqrt(.38 ** 2 - x ** 2) + .05
+        a.add(rod((x, .17, front - .12), (x, top, front - .12), .03, 6), 'iron')
+    for y in (.55, 1.05):
+        a.add(rod((-.42, y, front - .12), (.42, y, front - .12), .028, 6), 'iron')
+    eave, ridge, span = wall + .1, wall + 1.0, width / 2 + .22
+    z0, z1 = back, front + .25
+    for side in (-1, 1):
+        _tiles(a, rng, side, eave, ridge, span, z0, z1, courses=4)
+    gable = outline([(-span + .12, eave - .05), (span - .12, eave - .05), (0, ridge - .08)])
+    a.add(facade(gable, front - back, back), 'stone')
+    a.cut(block((.08, .32, .1), (0, eave + .38, front), .01), 'socket')
+    a.cut(block((.22, .08, .1), (0, eave + .44, front), .01), 'socket')
+    z = z0
+    while z < z1 - .05:
+        length = min(rng.uniform(.4, .52), z1 - z)
+        cap = rod((0, 0, 0), (0, 0, length + .04), .14, 6).rotate((0, 0, 30)).translate((rng.uniform(-.02, .02), ridge + .03, z))
+        a.add(cap, 'clay_worn')
+        z += length
+    a.add(block((.12, .44, .11), (0, ridge + .24, z1 - .22), .03), 'stone')
+    a.add(block((.32, .11, .11), (0, ridge + .32, z1 - .22), .03), 'stone')
+
+
+def _pyramid_crypt(a, rng, width, back, front, wall):
+    """A sealed, cracked stone door with an iron ring under a lintel, and a roof of three receding stone courses up
+    to a capstone and a lidded urn."""
+    a.cut(block((.86, 1.32, .3), (0, .86, front), .02), 'socket')
+    board(a, rng, (.74, 1.24, .14), (0, .83, front - .1), 'stone_dark', chips=2, wobble=.6, chip_slot='stone_dark')
+    _crack(a, rng, (-.25, .4), rng.uniform(55, 75), .8, front - .03, bends=3)
+    a.add(torus(.1, .024, 0, 10, 6).rotate((90, 0, 0)).translate((.2, .86, front - .01)), 'iron')
+    a.add(rivet((.2, .98, front - .03), .045), 'iron_dark')
+    board(a, rng, (1.14, .22, .3), (0, 1.6, front + .02), 'stone', chips=2, wobble=.6, chip_slot='stone_dark')
+    zc, depth = (back + front) / 2, front - back
+    y = wall + .1
+    # Each course steps well in from the one below, so the roof reads as a stepped pyramid from above.
+    for grow, h in ((.5, .26), (0, .26), (-.5, .24), (-1.0, .22)):
+        board(a, rng, (width + grow, h, depth + grow), (0, y + h / 2, zc), 'stone', chips=3, wobble=0, chip_slot='stone_dark')
+        y += h - .01
+    board(a, rng, (.66, .18, .66), (0, y + .08, zc), 'stone', chips=2, wobble=.6, chip_slot='stone_dark')
+    y += .16
+    a.add(lathe([(.2, y - .01), (.3, y + .1), (.36, y + .33), (.26, y + .54), (.16, y + .62), (.21, y + .67)], 10)
+          .translate((0, 0, zc)), 'stone')
+    a.add(lathe([(.24, y + .66), (.24, y + .72), (.09, y + .84), (.01, y + .93)], 10).translate((0, 0, zc)), 'stone')
+    _chip(a, rng, (.32, y + .4, zc + .12), .13)
+    _top_crack(a, rng, -.6, front - .2, wall + .33, rng.uniform(-60, -30), .5)
+
+
 # ---------------------------------------------------------------------------- mausoleum
 
 def _shingle(length, width, thickness=.09, bevel=.025):
@@ -525,5 +696,5 @@ def mausoleum():
 KINDS = {
     'grave': grave, 'grave_pedestal': grave_pedestal, 'graveyard_fence': graveyard_fence,
     'graveyard_fence_half': graveyard_fence_half, 'graveyard_fence_corner': graveyard_fence_corner,
-    'graveyard_gate': graveyard_gate, 'mausoleum': mausoleum,
+    'graveyard_gate': graveyard_gate, 'grave_tomb': grave_tomb, 'grave_crypt': grave_crypt, 'mausoleum': mausoleum,
 }

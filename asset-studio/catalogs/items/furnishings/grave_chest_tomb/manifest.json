@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/grave_chest_tomb",
+  "inputs": "a86687a23114e96a44a3c3a7765628e07b4a8dd2b13da7f9fb214f92a27cbbf0",
+  "files": {
+    "grave_chest_tomb.glb": "9b8a5e271da0c26757e815e79e85c0b26a08a924d88279b16ce4656f5fefcb34",
+    "lineup.png": "740fb096a096dcfb351c2a73703b452bddf388f09a6b3123f2faffbb0f413257"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1976,
+      "bounds": [
+        [
+          -0.7292401790618896,
+          0.0,
+          -1.2921359539031982
+        ],
+        [
+          0.7292401790618896,
+          1.089975118637085,
+          1.188452959060669
+        ]
+      ],
+      "dimensions": [
+        1.4584803581237793,
+        1.089975118637085,
+        2.480588912963867
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 2.77456589254195
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Chest Tomb",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "grave_tomb",
+        "style": "chest"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/graveyard/grave_chest_tomb.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Burial-ground furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; graves keep their marker at -Z; fence modules run along X in exact 4 m and 2 m lengths. Solid-unioned parts with material color regions. No gameplay data."
+      },
+      "concept": "Two above-ground stone graves for a dungeon graveyard, side by side at the same scale, taking the place of a buried grave in a row of graves. Each is about as long as the supplied bed and about as wide as the barrel is tall, and stands far below the stone wall's top. Left: a chest tomb, a chunky stone box built from a few large uneven chamfered stone blocks on a low dark stone plinth, about as tall as the supplied treasure chest's body, with sunk square panels on its long sides and a thick overhanging lid slab with a deep cross cut into its top; a chipped corner and a couple of jagged cracks. Right: a table tomb, a thick cracked stone ledger slab with a carved skull on its head end, raised knee-high on four squat legs of stacked chunky stones, with a dark gap under the slab where a skull and a couple of bones lie. Blue-grey stone of the supplied wall for the stones, darker blue-grey for plinths and recesses, no wood, no grass.",
+      "reference": "reference.png"
+    }
+  }
+}
