@@ -78,7 +78,7 @@ The gauntlet rooms (`rooms/room_types/gauntlets/`: the arrow gallery's dart slit
 
 - Each row spans the room's full width, so it cannot be walked around, and reserves its band, so furniture never blocks a lane or a swing. Hazards themselves do not block, so walkability and navigation are unchanged.
 - Rows stand at least one tile apart, so the hero can stop between them, and share one `TrapGauntlet` and its beat. Patterns stagger rows by fractions of the beat, never by a walking speed.
-- Rows stop at the first that cannot be laid, so a gauntlet never has a gap twice its spacing; too few rows retry the room. A spout row whose wall has no plain stretch there hangs its spout on the opposite wall; a blade narrows its swing to its space, short of the wall or halfway to its neighbour.
+- Rows stop at the first that cannot be laid, so a gauntlet never has a gap twice its spacing; too few rows retry the room. A spout row whose wall has no plain stretch there hangs its spout on the opposite wall, and where neither has one, its wall's accent gives way to the style's plain piece; a blade narrows its swing to its space, short of the wall or halfway to its neighbour.
 - One gauntlet mixes at most two hazard kinds, and monsters are immune to them.
 
 ## Triggers

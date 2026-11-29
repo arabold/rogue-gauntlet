@@ -7,7 +7,8 @@ public enum SpoutSides { Alternate, Both, Left, Right }
 /// <summary>
 /// Gauntlet rows of wall spouts on the side walls, firing straight across the room. A one-sided row whose wall has no
 /// plain stretch there (an alcove, a pillar) hangs its spout on the opposite wall instead; a two-sided row stands with
-/// whichever spouts fit.
+/// whichever spouts fit. Where neither wall has one, the row's own wall gives way to its style's plain piece
+/// (<see cref="WallStyle.LayPlain"/>), so a wall style's accents never cut a gauntlet short.
 /// </summary>
 [Tool, GlobalClass]
 public partial class CrossFireStep : HazardRowsStep
@@ -21,9 +22,12 @@ public partial class CrossFireStep : HazardRowsStep
 	{
 		var left = (new Vector2I(columns[0], row), Vector2I.Left);
 		var right = (new Vector2I(columns[^1], row), Vector2I.Right);
-		if (Sides == SpoutSides.Both) return HangSpout(room, rng, left, beat) | HangSpout(room, rng, right, beat);
 		bool leftFirst = Sides == SpoutSides.Left || Sides == SpoutSides.Alternate && index % 2 == 0;
-		return HangSpout(room, rng, leftFirst ? left : right, beat) || HangSpout(room, rng, leftFirst ? right : left, beat);
+		var (first, second) = leftFirst ? (left, right) : (right, left);
+		bool laid = Sides == SpoutSides.Both
+			? HangSpout(room, rng, left, beat) | HangSpout(room, rng, right, beat)
+			: HangSpout(room, rng, first, beat) || HangSpout(room, rng, second, beat);
+		return laid || room.Walls?.LayPlain(room, first.Item1, first.Item2) == true && HangSpout(room, rng, first, beat);
 	}
 
 	/// <summary>Hangs one spout centred on <paramref name="wall"/>'s tile edge, on <paramref name="beat"/>.</summary>
