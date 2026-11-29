@@ -1,0 +1,149 @@
+{
+  "triangles": 21208,
+  "joints": 52,
+  "bounds": [
+    [
+      -4.233990577699835,
+      -0.012511454339594552,
+      -3.2308351398844204
+    ],
+    [
+      4.291384413995094,
+      4.636455622041695,
+      2.549107351808997
+    ]
+  ],
+  "clips": [
+    "Cast",
+    "Dead",
+    "Death",
+    "Hit",
+    "Idle",
+    "SwoopBite",
+    "SwoopRetreat",
+    "Walk"
+  ],
+  "key": "bosses/vampire_overlord_transformed",
+  "rig": "large",
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Walk",
+    "Cast": "Cast",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "loops": [
+    "Idle",
+    "Walk"
+  ],
+  "scale": 1.0,
+  "source_inputs": "3c708048d4f5fd9b662d2e351033d9440e801dd940ada262cebf9f1c9c1599b5",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "../vampire_overlord/reference_transformed.png",
+      "prompt": "../vampire_overlord/reference_transformed.prompt.txt"
+    },
+    "turnaround": {
+      "image": "../vampire_overlord/turnaround_transformed.png",
+      "prompt": "../vampire_overlord/turnaround_transformed.prompt.txt",
+      "edits": [
+        "../vampire_overlord/turnaround_transformed.edit.prompt.txt",
+        "../vampire_overlord/turnaround_transformed.membrane.edit.prompt.txt"
+      ],
+      "views": [
+        "../vampire_overlord/turnaround_transformed/front.png",
+        "../vampire_overlord/turnaround_transformed/left.png",
+        "../vampire_overlord/turnaround_transformed/back.png",
+        "../vampire_overlord/turnaround_transformed/right.png"
+      ],
+      "view_sha256": {
+        "../vampire_overlord/turnaround_transformed/front.png": "f29d9b3b493fb036e002e3f004cf21cbaf9a0fe168492517f77d4d8ab2874895",
+        "../vampire_overlord/turnaround_transformed/left.png": "ca36e82c92c50f4bfcf962a36a8973f1314f6f0c9edfba2f637ed87f302b7e60",
+        "../vampire_overlord/turnaround_transformed/back.png": "e2be3cab43bdb6d2835cc07caaa923e1b32d0f3ae0a314c910e4b19db539d821",
+        "../vampire_overlord/turnaround_transformed/right.png": "2ed9f010caf3de6ebb7e3d8e0c8abb81a70a5eb3693cea5e86250d862c997b08"
+      }
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true,
+      "task_id": "0e940e68-a26c-4535-ae19-b993d7b20805"
+    },
+    "authoring": {
+      "source": "vampire_overlord_transformed.blend",
+      "stage": "rigged",
+      "height_m": 3.75,
+      "input_parts": {
+        "Coat": [
+          0
+        ],
+        "WingRaw.R": [
+          1
+        ],
+        "Wing.L": [
+          2
+        ],
+        "Arm.L": [
+          3
+        ],
+        "Arm.R": [
+          4
+        ],
+        "Leg.R": [
+          5
+        ],
+        "Leg.L": [
+          6
+        ],
+        "Head": [
+          7
+        ],
+        "Pauldron.L": [
+          8
+        ],
+        "Pauldron.R": [
+          9
+        ],
+        "Horn.R": [
+          10
+        ],
+        "WingRoot.L": [
+          11
+        ],
+        "Horn.L": [
+          12
+        ]
+      },
+      "notes": "Sealed the Tripo part boundaries, joined compatible triangles into quads, and packed the matte palette. The body uses fitted KayKit Large joints and baked poses. The independent upper-back wings carry continuous membranes with a thickness-aligned rib palette. Repaired both hands to five digits, each with its own claw control.",
+      "bones": 52,
+      "triangles": 21208,
+      "palette_size": [
+        1024,
+        512
+      ],
+      "digits_per_hand": 5,
+      "animation_sources": {
+        "rig": "asset-studio/rigs/large/rig.glb",
+        "body_clips": [
+          "Idle_A",
+          "Walking_A",
+          "Hit_A",
+          "Death_A"
+        ],
+        "pose_references": [
+          "Melee_Unarmed_Punch",
+          "Melee_Unarmed_Idle",
+          "Dodge_Backwards"
+        ],
+        "movement_reference": "assets/kaykit-character-animations/rig_large/Rig_Large_MovementAdvanced.glb",
+        "license": "CC0-1.0"
+      },
+      "neutral_wingspan_m": 8.337
+    }
+  }
+}

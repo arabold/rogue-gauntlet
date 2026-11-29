@@ -17,7 +17,9 @@ The harness panel on the right keeps what only the arena has: hero attack, guard
 
 The monster section lists the spawned monster's health phase, current tactical decision and running action, then each action's priority, effective weight (after weight modifiers) and whether it is ready, cooling down or out of position, followed by the last choice or rejection. Spawning re-creates the monster from its scene, so Resource edits made through the Remote inspector apply to the new instance. The trace events `ai.action_attempt`, `ai.tactical_decision`, `dash.*` and `enemy.phase_changed` record the same decisions; `ai.tactical_decision` fires when the selected movement goal or reason changes, which tells a blocked escape, an elapsed retreat, a required shot and a stand-and-fight choice apart.
 
-For ranged warning practice, spawn the **Skeleton Crossbowman**, move sideways or dodge as its [warning](combat-system.md#projectile-warnings) commits, and use slow motion to inspect the phases. The `monster_attack` scenario command requests one attack through a monster's production behavior while AI stays off, to inspect its warning and timing without autonomous movement.
+For ranged warning practice, spawn the **Skeleton Crossbowman**, move sideways or dodge as its [warning](combat-system.md#projectile-warnings) commits, and use slow motion to inspect the phases. The `monster_attack` scenario command requests a hostile attack or spell through the monster's production behavior while AI stays off, so you can inspect its timing without autonomous movement.
+
+Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, purple smoke covers the change to his winged form, which starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Frost Nova up close.
 
 ## Capture a scripted run
 
