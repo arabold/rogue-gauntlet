@@ -48,8 +48,8 @@ metadata/_custom_type_script = ExtResource("5_CornersStep")
 script = ExtResource("9_AlongWallsStep")
 Id = "benches"
 Content = [ExtResource("10_bench"), ExtResource("11_trunk")]
-MaximumCount = 3
 Spacing = 1.0
+Density = 0.23
 metadata/_custom_type_script = ExtResource("9_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_banners"]

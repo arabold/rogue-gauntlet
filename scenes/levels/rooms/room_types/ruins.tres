@@ -128,8 +128,8 @@ metadata/_custom_type_script = ExtResource("17_ScatterStep")
 script = ExtResource("17_ScatterStep")
 Id = "debris"
 Content = [ExtResource("23_floor_debris"), ExtResource("30_bone_pile"), ExtResource("r_rubble_scatter")]
-MaximumCount = 4
 WallChance = 0.0
+Density = 0.24
 metadata/_custom_type_script = ExtResource("17_ScatterStep")
 
 [sub_resource type="Resource" id="ScatterStep_boulders"]
@@ -173,8 +173,8 @@ script = ExtResource("17_ScatterStep")
 Id = "undergrowth"
 Realms = PackedStringArray("jungle")
 Content = [ExtResource("p_fern"), ExtResource("p_bush"), ExtResource("p_broadleaf"), ExtResource("p_roots_surface"), ExtResource("p_mushrooms")]
-MaximumCount = 6
 WallChance = 0.5
+Density = 0.35
 metadata/_custom_type_script = ExtResource("17_ScatterStep")
 
 [sub_resource type="Resource" id="CornersStep_webs"]

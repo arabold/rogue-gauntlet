@@ -46,9 +46,9 @@ script = ExtResource("5_AlongWallsStep")
 Id = "records"
 Content = [ExtResource("6_bookcase"), ExtResource("7_scroll_rack"), ExtResource("8_trunk_large"), ExtResource("9_chest_treasury")]
 MinimumCount = 1
-MaximumCount = 5
 Spacing = 1.0
 AvoidDoorwayWalls = true
+Density = 0.38
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_regalia"]
@@ -70,8 +70,8 @@ metadata/_custom_type_script = ExtResource("13_WallDecorStep")
 script = ExtResource("18_ScatterStep")
 Id = "papers"
 Content = [ExtResource("19_book_stack"), ExtResource("20_coin_piles")]
-MaximumCount = 4
 WallChance = 0.7
+Density = 0.3
 metadata/_custom_type_script = ExtResource("18_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]

@@ -85,16 +85,16 @@ metadata/_custom_type_script = ExtResource("11_cornercolumns")
 script = ExtResource("13_scatterstep")
 Id = "rockfall"
 Content = [ExtResource("12_rubble"), ExtResource("r_rubble_boulders")]
-MaximumCount = 3
 WallChance = 0.8
+Density = 0.16
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [sub_resource type="Resource" id="ScatterStep_8"]
 script = ExtResource("13_scatterstep")
 Id = "remains"
 Content = [ExtResource("14_bone_pile"), ExtResource("15_floor_debris"), ExtResource("16_bucket"), ExtResource("17_hay_bale")]
-MaximumCount = 3
 WallChance = 0.5
+Density = 0.16
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_9"]
@@ -126,8 +126,8 @@ metadata/_custom_type_script = ExtResource("m_alongwalls")
 script = ExtResource("13_scatterstep")
 Id = "undergrowth"
 Content = [ExtResource("p_fern"), ExtResource("p_mushrooms"), ExtResource("p_roots_knot"), ExtResource("p_broadleaf")]
-MaximumCount = 5
 WallChance = 0.5
+Density = 0.27
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_crystal_veins"]
@@ -143,8 +143,8 @@ metadata/_custom_type_script = ExtResource("20_walldecorstep")
 script = ExtResource("13_scatterstep")
 Id = "crystals"
 Content = [ExtResource("motif_crystal_cluster"), ExtResource("motif_crystal_outcrop")]
-MaximumCount = 3
 Motifs = PackedStringArray("crystals")
+Density = 0.16
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [resource]

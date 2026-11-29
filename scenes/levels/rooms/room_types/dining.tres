@@ -58,10 +58,10 @@ script = ExtResource("10_RowsStep")
 Id = "tables"
 Content = [ExtResource("11_dining_table")]
 MinimumCount = 1
-MaximumCount = 8
 ColumnGap = 2.6
 RowGap = 2.2
 Margin = 1.2
+Density = 0.43
 metadata/_custom_type_script = ExtResource("10_RowsStep")
 
 [sub_resource type="Resource" id="AlongWallsStep_3"]

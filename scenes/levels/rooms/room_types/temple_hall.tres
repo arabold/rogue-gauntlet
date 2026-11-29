@@ -78,8 +78,8 @@ script = ExtResource("16_alongwallsstep")
 Id = "statuary"
 Content = [ExtResource("12_statue"), ExtResource("13_statue_broken"), ExtResource("14_bust"), ExtResource("15_vase_pair")]
 MinimumCount = 2
-MaximumCount = 5
 Spacing = 1.2
+Density = 0.09
 metadata/_custom_type_script = ExtResource("16_alongwallsstep")
 
 [sub_resource type="Resource" id="CornersStep_4"]
@@ -94,16 +94,16 @@ metadata/_custom_type_script = ExtResource("20_cornersstep")
 script = ExtResource("24_scatterstep")
 Id = "debris"
 Content = [ExtResource("21_floor_debris"), ExtResource("r_rubble_scatter"), ExtResource("22_vase_broken"), ExtResource("23_bone_pile"), ExtResource("19_rubble"), ExtResource("r_rubble_boulders"), ExtResource("c_candle_pile"), ExtResource("c_candle_arc"), ExtResource("c_candle_stubs"), ExtResource("c_candle_plate")]
-MaximumCount = 6
 WallChance = 0.6
+Density = 0.11
 metadata/_custom_type_script = ExtResource("24_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_6"]
 script = ExtResource("27_walldecorstep")
 Id = "torches"
 Content = [ExtResource("25_lantern_wall")]
-MaximumCount = 4
 Spacing = 6.0
+Density = 0.07
 metadata/_custom_type_script = ExtResource("27_walldecorstep")
 
 [sub_resource type="Resource" id="PoolStep_reflecting"]

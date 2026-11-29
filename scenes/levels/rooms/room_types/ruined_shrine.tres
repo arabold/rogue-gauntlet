@@ -102,8 +102,8 @@ metadata/_custom_type_script = ExtResource("14_alongwallsstep")
 script = ExtResource("24_scatterstep")
 Id = "debris"
 Content = [ExtResource("21_rubble"), ExtResource("r_rubble_boulders"), ExtResource("r_rubble_scatter"), ExtResource("22_vase_broken"), ExtResource("23_floor_debris"), ExtResource("15_candle_pile"), ExtResource("c_candle_stubs"), ExtResource("c_candle_plate"), ExtResource("c_candle_arc"), ExtResource("c_candle_ring")]
-MaximumCount = 5
 WallChance = 0.7
+Density = 0.42
 metadata/_custom_type_script = ExtResource("24_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_7"]
@@ -127,8 +127,8 @@ metadata/_custom_type_script = ExtResource("14_alongwallsstep")
 script = ExtResource("24_scatterstep")
 Id = "undergrowth"
 Content = [ExtResource("p_fern"), ExtResource("p_bush"), ExtResource("p_mushrooms")]
-MaximumCount = 4
 WallChance = 0.6
+Density = 0.33
 metadata/_custom_type_script = ExtResource("24_scatterstep")
 
 [sub_resource type="Resource" id="CornersStep_webs"]

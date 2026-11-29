@@ -44,10 +44,10 @@ script = ExtResource("3_RowsStep")
 Id = "dummies"
 Content = [ExtResource("4_training_dummy"), ExtResource("5_archery_target")]
 MinimumCount = 2
-MaximumCount = 12
 ColumnGap = 1.8
 RowGap = 2.0
 Margin = 1.6
+Density = 0.33
 metadata/_custom_type_script = ExtResource("3_RowsStep")
 
 [sub_resource type="Resource" id="step_racks"]
@@ -55,8 +55,8 @@ script = ExtResource("6_AlongWallsStep")
 Id = "racks"
 Content = [ExtResource("7_weapon_rack"), ExtResource("8_armor_stand"), ExtResource("9_bench")]
 MinimumCount = 2
-MaximumCount = 8
 Spacing = 1.0
+Density = 0.22
 metadata/_custom_type_script = ExtResource("6_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_stores"]

@@ -76,25 +76,25 @@ metadata/_custom_type_script = ExtResource("11_AisleColumns")
 script = ExtResource("14_WallDecorSte")
 Id = "torches"
 Content = [ExtResource("15_torch")]
-MaximumCount = 6
 Spacing = 6.0
+Density = 0.1
 metadata/_custom_type_script = ExtResource("14_WallDecorSte")
 
 [sub_resource type="Resource" id="WallDecorStep_4"]
 script = ExtResource("14_WallDecorSte")
 Id = "banners"
 Content = [ExtResource("17_banner_red"), ExtResource("18_banner_blue"), ExtResource("19_banner_green"), ExtResource("20_banner_yello"), ExtResource("21_banner_white"), ExtResource("22_banner_brown"), ExtResource("38_tapestry_red"), ExtResource("39_tapestry_blu"), ExtResource("40_tapestry_gre")]
-MaximumCount = 4
 Uniform = true
 Spacing = 4.0
+Density = 0.06
 metadata/_custom_type_script = ExtResource("14_WallDecorSte")
 
 [sub_resource type="Resource" id="WallDecorStep_5"]
 script = ExtResource("14_WallDecorSte")
 Id = "trophies"
 Content = [ExtResource("23_trophy"), ExtResource("24_sword_shield"), ExtResource("41_heraldic_shi")]
-MaximumCount = 2
 Spacing = 6.0
+Density = 0.03
 metadata/_custom_type_script = ExtResource("14_WallDecorSte")
 
 [sub_resource type="Resource" id="AlongWallsStep_6"]
@@ -111,8 +111,8 @@ script = ExtResource("25_AlongWallsSt")
 Id = "statuary"
 Content = [ExtResource("30_statue"), ExtResource("31_bust"), ExtResource("32_armor_stand"), ExtResource("33_vase_pair")]
 MinimumCount = 1
-MaximumCount = 6
 Spacing = 1.2
+Density = 0.1
 metadata/_custom_type_script = ExtResource("25_AlongWallsSt")
 
 [sub_resource type="Resource" id="CornersStep_9"]

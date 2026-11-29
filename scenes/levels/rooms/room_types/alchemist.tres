@@ -51,8 +51,8 @@ script = ExtResource("8_AlongWallsSt")
 Id = "workbenches"
 Content = [ExtResource("9_work_station")]
 MinimumCount = 1
-MaximumCount = 3
 Sides = 3
+Density = 0.15
 metadata/_custom_type_script = ExtResource("8_AlongWallsSt")
 
 [sub_resource type="Resource" id="AlongWallsStep_3"]
@@ -60,9 +60,9 @@ script = ExtResource("8_AlongWallsSt")
 Id = "shelves"
 Content = [ExtResource("10_bookcase")]
 MinimumCount = 0
-MaximumCount = 6
 Sides = 3
 Spacing = 0.0
+Density = 0.3
 metadata/_custom_type_script = ExtResource("8_AlongWallsSt")
 
 [sub_resource type="Resource" id="AlongWallsStep_4"]
@@ -85,7 +85,7 @@ metadata/_custom_type_script = ExtResource("12_CenterStep")
 script = ExtResource("14_ScatterStep")
 Id = "supplies"
 Content = [ExtResource("15_small_box"), ExtResource("16_barrel_stack"), ExtResource("22_bucket"), ExtResource("23_globe"), ExtResource("c_candle_plate"), ExtResource("c_candle_stubs"), ExtResource("c_candle_pile")]
-MaximumCount = 6
+Density = 0.3
 metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
 [sub_resource type="Resource" id="WallDecorStep_7"]

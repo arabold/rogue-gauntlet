@@ -58,9 +58,9 @@ metadata/_custom_type_script = ExtResource("5_CornersStep")
 script = ExtResource("8_AlongWallsStep")
 Id = "pews"
 Content = [ExtResource("9_bench")]
-MaximumCount = 6
 Spacing = 1.0
 AvoidDoorwayWalls = true
+Density = 0.31
 metadata/_custom_type_script = ExtResource("8_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_hangings"]
@@ -76,8 +76,8 @@ metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 script = ExtResource("13_ScatterStep")
 Id = "candles"
 Content = [ExtResource("14_candle_stubs"), ExtResource("15_candle_plate")]
-MaximumCount = 5
 WallChance = 0.8
+Density = 0.26
 metadata/_custom_type_script = ExtResource("13_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]

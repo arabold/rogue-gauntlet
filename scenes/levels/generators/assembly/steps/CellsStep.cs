@@ -67,12 +67,12 @@ public partial class CellsStep : FurnishingStep
 		if (opposing && opposite != default && Aisle(2) >= MinimumAisle) rows.Add(opposite);
 		using var floorRng = GenerationRandom.Create(room.Seed, GenerationRandom.Decoration, $"{room.Type.Id}:{Id}:cell_floor");
 		var cellFloor = Weighted.Pick(CellFloors, _ => 1, floorRng);
-		int count = 0;
+		int count = 0, limit = Limit(room);
 		foreach (var run in rows)
 		{
 			foreach (var (left, cells, wallSide) in Anchors(room, run, rng))
 			{
-				int fitted = Mathf.Min(cells, MaximumCount - count);
+				int fitted = Mathf.Min(cells, limit - count);
 				if (fitted < 1 || !TryPlaceRow(room, run, wallSide == 1 ? left + (cells - fitted) * CellSize.X : left, fitted, wallSide, cellFloor, rng)) continue;
 				count += fitted;
 				break;

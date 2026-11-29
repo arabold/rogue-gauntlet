@@ -50,13 +50,13 @@ script = ExtResource("11_RowsStep")
 Id = "stacks"
 Content = [ExtResource("12_book_stack")]
 MinimumCount = 2
-MaximumCount = 30
 CenterAisle = 2.6
 Columns = 0
 RowGap = 1.4
 Margin = 0.6
 QuarterTurns = 1
 ColumnGap = 1.5
+Density = 1.0
 metadata/_custom_type_script = ExtResource("11_RowsStep")
 
 [sub_resource type="Resource" id="AlongWallsStep_3"]
@@ -64,10 +64,10 @@ script = ExtResource("13_AlongWallsSt")
 Id = "wall_shelves"
 Content = [ExtResource("14_bookcase"), ExtResource("15_bookcase_bro"), ExtResource("20_scroll_rack")]
 MinimumCount = 2
-MaximumCount = 14
 Sides = 3
 Spacing = 0.0
 EndClearance = 0.6
+Density = 0.5
 metadata/_custom_type_script = ExtResource("13_AlongWallsSt")
 
 [sub_resource type="Resource" id="WallDecorStep_4"]
@@ -89,8 +89,8 @@ metadata/_custom_type_script = ExtResource("16_WallDecorSte")
 script = ExtResource("23_ScatterStep")
 Id = "study"
 Content = [ExtResource("21_globe"), ExtResource("22_lectern"), ExtResource("c_candle_plate"), ExtResource("c_candle_pile"), ExtResource("c_candle_stubs")]
-MaximumCount = 6
 WallChance = 0.4
+Density = 0.22
 metadata/_custom_type_script = ExtResource("23_ScatterStep")
 
 [resource]

@@ -78,8 +78,8 @@ metadata/_custom_type_script = ExtResource("12_CornersStep")
 script = ExtResource("15_ScatterStep")
 Id = "candles"
 Content = [ExtResource("16_candle_stubs"), ExtResource("17_candle_arc"), ExtResource("18_goo_puddle")]
-MaximumCount = 4
 WallChance = 0.6
+Density = 0.17
 metadata/_custom_type_script = ExtResource("15_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]

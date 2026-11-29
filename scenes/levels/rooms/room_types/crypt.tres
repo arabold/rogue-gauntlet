@@ -93,17 +93,17 @@ script = ExtResource("16_alongwallsstep")
 Id = "statues"
 Content = [ExtResource("21_statue"), ExtResource("22_statue_broken"), ExtResource("17_candle_pile"), ExtResource("c_candle_arc"), ExtResource("c_candle_plate")]
 MinimumCount = 1
-MaximumCount = 3
 Chance = 0.9
 Spacing = 2.0
+Density = 0.16
 metadata/_custom_type_script = ExtResource("16_alongwallsstep")
 
 [sub_resource type="Resource" id="ScatterStep_8"]
 script = ExtResource("26_scatterstep")
 Id = "bones"
 Content = [ExtResource("23_bone_pile"), ExtResource("24_floor_debris"), ExtResource("r_rubble_scatter"), ExtResource("25_vase_broken"), ExtResource("17_candle_pile"), ExtResource("c_candle_arc"), ExtResource("c_candle_stubs"), ExtResource("c_candle_plate"), ExtResource("c_candle_ring")]
-MaximumCount = 6
 WallChance = 0.5
+Density = 0.32
 metadata/_custom_type_script = ExtResource("26_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_9"]

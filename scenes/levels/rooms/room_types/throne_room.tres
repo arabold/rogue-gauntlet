@@ -63,8 +63,8 @@ metadata/_custom_type_script = ExtResource("arcade")
 script = ExtResource("3_AlongWallsStep")
 Id = "braziers"
 Content = [ExtResource("brazier")]
-MaximumCount = 4
 Spacing = 3.0
+Density = 0.07
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_throne"]
@@ -82,8 +82,8 @@ metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 script = ExtResource("3_AlongWallsStep")
 Id = "statues"
 Content = [ExtResource("5_statue"), ExtResource("6_armor_stand")]
-MaximumCount = 6
 Spacing = 2.0
+Density = 0.11
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_candelabras"]
@@ -98,9 +98,9 @@ metadata/_custom_type_script = ExtResource("7_CornersStep")
 script = ExtResource("9_WallDecorStep")
 Id = "hangings"
 Content = [ExtResource("10_banner_red"), ExtResource("11_tapestry_red")]
-MaximumCount = 6
 Uniform = true
 Spacing = 2.5
+Density = 0.11
 metadata/_custom_type_script = ExtResource("9_WallDecorStep")
 
 [sub_resource type="Resource" id="step_door_torches"]

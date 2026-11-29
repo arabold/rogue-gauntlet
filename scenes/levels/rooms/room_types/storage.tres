@@ -106,17 +106,17 @@ script = ExtResource("20_AlongWallsSt")
 Id = "supply_stations"
 Content = [ExtResource("21_barrel_stati"), ExtResource("22_keg_station")]
 MinimumCount = 1
-MaximumCount = 6
 Sides = 3
 Spacing = 0.4
+Density = 0.44
 metadata/_custom_type_script = ExtResource("20_AlongWallsSt")
 
 [sub_resource type="Resource" id="ScatterStep_7"]
 script = ExtResource("23_ScatterStep")
 Id = "loose_supplies"
 Content = [ExtResource("24_crate"), ExtResource("25_small_box"), ExtResource("19_barrel_stack"), ExtResource("26_sack"), ExtResource("27_pot"), ExtResource("32_bucket")]
-MaximumCount = 5
 WallChance = 0.8
+Density = 0.37
 metadata/_custom_type_script = ExtResource("23_ScatterStep")
 
 [sub_resource type="Resource" id="CornersStep_8"]

@@ -58,8 +58,8 @@ script = ExtResource("10_AlongWallsSt")
 Id = "counters"
 Content = [ExtResource("11_kitchen_coun")]
 MinimumCount = 1
-MaximumCount = 4
 Sides = 3
+Density = 0.28
 metadata/_custom_type_script = ExtResource("10_AlongWallsSt")
 
 [sub_resource type="Resource" id="AlongWallsStep_4"]
@@ -67,8 +67,8 @@ script = ExtResource("10_AlongWallsSt")
 Id = "stores"
 Content = [ExtResource("12_barrel_stati"), ExtResource("13_keg_station"), ExtResource("14_sack_pile")]
 MinimumCount = 0
-MaximumCount = 5
 Sides = 3
+Density = 0.35
 metadata/_custom_type_script = ExtResource("10_AlongWallsSt")
 
 [sub_resource type="Resource" id="CenterStep_5"]
@@ -83,15 +83,15 @@ metadata/_custom_type_script = ExtResource("15_CenterStep")
 script = ExtResource("18_ScatterStep")
 Id = "clutter"
 Content = [ExtResource("19_pot"), ExtResource("20_sack"), ExtResource("21_small_box"), ExtResource("29_chopping_blo"), ExtResource("30_bucket")]
-MaximumCount = 5
 WallChance = 0.8
+Density = 0.35
 metadata/_custom_type_script = ExtResource("18_ScatterStep")
 
 [sub_resource type="Resource" id="WallDecorStep_7"]
 script = ExtResource("22_WallDecorSte")
 Id = "shelving"
 Content = [ExtResource("23_wall_shelvin"), ExtResource("24_wall_shelf"), ExtResource("31_pot_rack"), ExtResource("32_herb_rack")]
-MaximumCount = 3
+Density = 0.21
 metadata/_custom_type_script = ExtResource("22_WallDecorSte")
 
 [sub_resource type="Resource" id="WallDecorStep_8"]

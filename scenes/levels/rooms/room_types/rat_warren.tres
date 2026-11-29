@@ -72,8 +72,8 @@ metadata/_custom_type_script = ExtResource("11_cornersstep")
 script = ExtResource("15_scatterstep")
 Id = "gnawed"
 Content = [ExtResource("10_bone_pile"), ExtResource("9_hay_bale"), ExtResource("12_floor_debris"), ExtResource("13_vase_broken"), ExtResource("14_sack"), ExtResource("p_goo_puddle")]
-MaximumCount = 5
 WallChance = 0.5
+Density = 0.31
 metadata/_custom_type_script = ExtResource("15_scatterstep")
 
 [sub_resource type="Resource" id="ScatterStep_5"]

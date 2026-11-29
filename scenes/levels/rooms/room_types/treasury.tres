@@ -88,8 +88,8 @@ script = ExtResource("scatter")
 Id = "decorative_coins"
 Content = [ExtResource("coins")]
 MinimumCount = 3
-MaximumCount = 10
 WallChance = 0.85
+Density = 0.75
 metadata/_custom_type_script = ExtResource("scatter")
 
 [sub_resource type="Resource" id="lighting"]

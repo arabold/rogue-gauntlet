@@ -20,11 +20,11 @@ public partial class WallDecorStep : FurnishingStep
 	{
 		var candidates = BesideDoorways ? DoorwayCandidates(room, rng) : WallCandidates(room, rng);
 		var placed = new List<Vector3>();
-		int count = 0;
+		int count = 0, limit = Limit(room);
 		var plan = Next(room, rng, out var choice);
 		foreach (var (run, center) in candidates)
 		{
-			if (count >= MaximumCount || plan.IsEmpty) break;
+			if (count >= limit || plan.IsEmpty) break;
 			var point = run.LineStart + run.Tangent * center;
 			if (placed.Any(other => other.DistanceTo(point) < Spacing)) continue;
 			float width = room.WidthAlong(plan, run);

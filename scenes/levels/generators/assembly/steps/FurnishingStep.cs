@@ -4,8 +4,9 @@ using Godot;
 
 /// <summary>
 /// Furnishing strategy: where a room type puts things. Each step picks from its weighted <see cref="Content"/> and
-/// places up to <see cref="MaximumCount"/> through the blueprint's checks. A step with a minimum is required: the
-/// attempt fails (and retries with a new shape) when it places fewer.
+/// places up to its <see cref="Limit"/> through the blueprint's checks: a fixed <see cref="MaximumCount"/>, or a
+/// <see cref="Density"/> that grows with the room. A step with a minimum is required: the attempt fails (and retries
+/// with a new shape) when it places fewer.
 /// </summary>
 [Tool, GlobalClass]
 public abstract partial class FurnishingStep : Resource
@@ -14,6 +15,21 @@ public abstract partial class FurnishingStep : Resource
 	[Export] public Placeable[] Content { get; set; } = [];
 	[Export(PropertyHint.Range, "0,32")] public int MinimumCount { get; set; }
 	[Export(PropertyHint.Range, "0,64")] public int MaximumCount { get; set; } = 4;
+	/// <summary>
+	/// Pieces per floor tile, in place of <see cref="MaximumCount"/>: the step keeps the same fill however large the room
+	/// rolls, so resizing a room never needs new counts. A density above what fits fills the room as tightly as the
+	/// step's gaps and spacing allow. Zero uses <see cref="MaximumCount"/>.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,2,0.01")]
+	public float Density
+	{
+		get;
+		set
+		{
+			field = value;
+			NotifyPropertyListChanged();
+		}
+	}
 	/// <summary>Chance this step runs at all; a skipped step is never required.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float Chance { get; set; } = 1;
 	/// <summary>One content choice for the whole room (a single banner colour, one kind of table); variants still vary.</summary>
@@ -38,9 +54,21 @@ public abstract partial class FurnishingStep : Resource
 		var errors = new List<string>();
 		if (string.IsNullOrWhiteSpace(Id)) errors.Add($"{GetType().Name}: assign a stable ID.");
 		if (Content.Length == 0 || Content.Any(entry => entry == null)) errors.Add($"Step {Id}: assign content.");
-		if (MinimumCount > MaximumCount) errors.Add($"Step {Id}: the minimum exceeds the maximum.");
+		if (!float.IsFinite(Density) || Density < 0) errors.Add($"Step {Id}: density must be zero or positive.");
+		else if (Density == 0 && MinimumCount > MaximumCount) errors.Add($"Step {Id}: the minimum exceeds the maximum.");
 		errors.AddRange(Content.Where(entry => entry != null).SelectMany(entry => entry.Validate()));
 		return errors.ToArray();
+	}
+
+	/// <summary>How many this step may place in <paramref name="room"/>: its density's share of the floor, or its maximum.</summary>
+	protected int Limit(RoomBlueprint room) =>
+		Density > 0 ? Mathf.Max(MinimumCount, Mathf.RoundToInt(Density * room.Footprint.Count)) : MaximumCount;
+
+	/// <summary>Hides <see cref="MaximumCount"/> while a density sets the limit.</summary>
+	public override void _ValidateProperty(Godot.Collections.Dictionary property)
+	{
+		if (property["name"].AsStringName() == PropertyName.MaximumCount && Density > 0)
+			property["usage"] = (int)PropertyUsageFlags.NoEditor;
 	}
 
 	/// <summary>The next content to place: balanced over the room, or the room's one choice when <see cref="Uniform"/>.</summary>

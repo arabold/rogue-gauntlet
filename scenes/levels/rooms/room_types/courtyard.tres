@@ -62,21 +62,22 @@ MaximumCount = 4
 script = ExtResource("along")
 Id = "benches"
 Content = [ExtResource("bench")]
-MaximumCount = 4
 Chance = 0.6
 Spacing = 2.0
+Density = 0.08
 
 [sub_resource type="Resource" id="ScatterStep_plantings"]
 script = ExtResource("scatter")
 Id = "plantings"
 Content = [ExtResource("fern"), ExtResource("broadleaf"), ExtResource("mushrooms")]
 WallChance = 0.7
+Density = 0.08
 
 [sub_resource type="Resource" id="WallDecorStep_torches"]
 script = ExtResource("decor")
 Id = "torches"
 Content = [ExtResource("torch")]
-MaximumCount = 4
+Density = 0.08
 
 [resource]
 script = ExtResource("room_type")

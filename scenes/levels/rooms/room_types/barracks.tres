@@ -86,9 +86,9 @@ script = ExtResource("15_AlongWallsSt")
 Id = "beds"
 Content = [ExtResource("16_bed_cluster"), ExtResource("17_bedroll"), ExtResource("36_bunk_bed")]
 MinimumCount = 2
-MaximumCount = 12
 Sides = 1
 Spacing = 0.35
+Density = 0.54
 metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
 
 [sub_resource type="Resource" id="CornersStep_5"]
@@ -129,7 +129,7 @@ metadata/_custom_type_script = ExtResource("22_WallDecorSte")
 script = ExtResource("33_ScatterStep")
 Id = "clutter"
 Content = [ExtResource("34_stool"), ExtResource("35_small_box")]
-MaximumCount = 2
+Density = 0.09
 metadata/_custom_type_script = ExtResource("33_ScatterStep")
 
 [sub_resource type="Resource" id="AlongWallsStep_10"]
@@ -137,9 +137,9 @@ script = ExtResource("15_AlongWallsSt")
 Id = "arms"
 Content = [ExtResource("37_weapon_rack"), ExtResource("38_armor_stand")]
 MinimumCount = 0
-MaximumCount = 3
 Sides = 2
 Chance = 0.8
+Density = 0.13
 metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
 
 [sub_resource type="Resource" id="ScatterStep_11"]

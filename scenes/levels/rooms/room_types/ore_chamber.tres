@@ -75,8 +75,8 @@ script = ExtResource("8_alongwallsstep")
 Id = "workings"
 Content = [ExtResource("13_winch"), ExtResource("14_mine_cart"), ExtResource("15_mine_cart_tipped"), ExtResource("16_ore_pile")]
 MinimumCount = 1
-MaximumCount = 5
 Spacing = 0.5
+Density = 0.27
 metadata/_custom_type_script = ExtResource("8_alongwallsstep")
 
 [sub_resource type="Resource" id="CornersStep_stockpile"]
@@ -91,8 +91,8 @@ metadata/_custom_type_script = ExtResource("9_cornersstep")
 script = ExtResource("10_scatterstep")
 Id = "debris"
 Content = [ExtResource("16_ore_pile"), ExtResource("20_pickaxe_loose"), ExtResource("19_lantern_post"), ExtResource("21_bucket"), ExtResource("22_rubble_boulders"), ExtResource("23_rubble_scatter"), ExtResource("24_fallen_beam"), ExtResource("25_mushrooms")]
-MaximumCount = 5
 WallChance = 0.6
+Density = 0.27
 metadata/_custom_type_script = ExtResource("10_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_veins"]

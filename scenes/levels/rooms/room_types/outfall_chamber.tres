@@ -53,8 +53,8 @@ script = ExtResource("11_AlongWallsStep")
 Id = "outfalls"
 Content = [ExtResource("12_pipe_outlet"), ExtResource("13_sluice_gate")]
 MinimumCount = 1
-MaximumCount = 5
 Spacing = 1.0
+Density = 0.21
 metadata/_custom_type_script = ExtResource("11_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_valves"]
@@ -68,8 +68,8 @@ metadata/_custom_type_script = ExtResource("14_WallDecorStep")
 script = ExtResource("16_ScatterStep")
 Id = "flotsam"
 Content = [ExtResource("17_goo_barrel"), ExtResource("18_floor_debris"), ExtResource("19_bucket")]
-MaximumCount = 5
 WallChance = 0.6
+Density = 0.21
 metadata/_custom_type_script = ExtResource("16_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]

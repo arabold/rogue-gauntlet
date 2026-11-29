@@ -41,6 +41,28 @@ public class RoomAssemblyTest
 		AssertArray(errors.ToArray()).IsEmpty();
 	}
 
+	/// <summary>A step with a density places its share of the floor, so a larger roll of the same room holds more.</summary>
+	[TestCase]
+	public void DensityKeepsTheFillAsTheRoomGrows()
+	{
+		using var type = (RoomType)TestFactories.Load<RoomType>($"{Levels}rooms/room_types/library.tres").Duplicate();
+		var stacks = (FurnishingStep)type.Steps.Single(step => step.Id == "stacks").Duplicate();
+		stacks.Density = .25f;
+		stacks.MinimumCount = 0;
+		type.Steps = [stacks];
+		foreach (var size in new[] { new Vector2I(4, 5), new Vector2I(6, 7) })
+		{
+			type.Shapes = [new RectangleShape { MinimumSize = size, MaximumSize = size }];
+			var blueprint = RoomAssembler.Build(type, 7, new RoomAssemblyOptions { Realm = "garrison" });
+			try
+			{
+				AssertInt(blueprint.Pieces.Count(piece => stacks.Content.Contains(piece.Prop))).OverrideFailureMessage($"{size}")
+					.IsEqual(Mathf.RoundToInt(.25f * size.X * size.Y));
+			}
+			finally { blueprint.Room.Free(); }
+		}
+	}
+
 	/// <summary>Long-axis ends and a single end (one end plus a side) both deliver exactly the authored doorway count.</summary>
 	[TestCase]
 	public void DirectionalDoorwaysRespectAuthoredCount()

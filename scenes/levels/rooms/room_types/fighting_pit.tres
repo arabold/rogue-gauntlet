@@ -52,8 +52,8 @@ script = ExtResource("5_AlongWallsStep")
 Id = "spectators"
 Content = [ExtResource("6_bench"), ExtResource("7_barrel"), ExtResource("8_keg")]
 MinimumCount = 2
-MaximumCount = 8
 Spacing = 1.0
+Density = 0.37
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_arms"]

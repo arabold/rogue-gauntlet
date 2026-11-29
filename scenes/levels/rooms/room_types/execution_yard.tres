@@ -52,9 +52,9 @@ script = ExtResource("5_AlongWallsStep")
 Id = "pillories"
 Content = [ExtResource("6_stocks"), ExtResource("7_chopping_block"), ExtResource("8_iron_maiden")]
 MinimumCount = 1
-MaximumCount = 5
 Spacing = 1.5
 AvoidDoorwayWalls = true
+Density = 0.22
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_cages"]
@@ -84,8 +84,8 @@ metadata/_custom_type_script = ExtResource("12_CornersStep")
 script = ExtResource("14_ScatterStep")
 Id = "remains"
 Content = [ExtResource("15_bone_pile"), ExtResource("16_bucket"), ExtResource("17_hay_bale")]
-MaximumCount = 5
 WallChance = 0.5
+Density = 0.22
 metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]

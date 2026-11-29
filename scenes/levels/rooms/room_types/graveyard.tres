@@ -70,10 +70,10 @@ script = ExtResource("rows")
 Id = "graves"
 Content = [ExtResource("grave")]
 MinimumCount = 2
-MaximumCount = 18
 RowGap = 1.2
 ColumnGap = 0.9
 Margin = 1.0
+Density = 0.43
 metadata/_custom_type_script = ExtResource("rows")
 
 [sub_resource type="Resource" id="CornersStep_pedestals"]
@@ -88,18 +88,18 @@ metadata/_custom_type_script = ExtResource("corners")
 script = ExtResource("along")
 Id = "wall_graves"
 Content = [ExtResource("grave"), ExtResource("grave_pedestal")]
-MaximumCount = 5
 Chance = 0.7
 Spacing = 1.0
 AvoidDoorwayWalls = true
+Density = 0.12
 metadata/_custom_type_script = ExtResource("along")
 
 [sub_resource type="Resource" id="ScatterStep_remains"]
 script = ExtResource("scatter")
 Id = "remains"
 Content = [ExtResource("bone_pile"), ExtResource("candle_stubs"), ExtResource("rubble_scatter"), ExtResource("vase_broken")]
-MaximumCount = 6
 WallChance = 0.4
+Density = 0.14
 metadata/_custom_type_script = ExtResource("scatter")
 
 [sub_resource type="Resource" id="WallDecorStep_torches"]

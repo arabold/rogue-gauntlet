@@ -49,7 +49,8 @@ public partial class PoolStep : FurnishingStep
 		if (string.IsNullOrWhiteSpace(Id)) errors.Add($"{GetType().Name}: assign a stable ID.");
 		if (Pieces.Any(piece => piece == null)) errors.Add($"Step {Id}: assign every pool piece.");
 		else if (Pieces.Any(piece => !piece.Sunken)) errors.Add($"Step {Id}: pool pieces must be sunken to cut their water.");
-		if (MinimumCount > MaximumCount) errors.Add($"Step {Id}: the minimum exceeds the maximum.");
+		if (!float.IsFinite(Density) || Density < 0) errors.Add($"Step {Id}: density must be zero or positive.");
+		else if (Density == 0 && MinimumCount > MaximumCount) errors.Add($"Step {Id}: the minimum exceeds the maximum.");
 		if (Layout != PoolLayout.Walkway && (MinimumSize.X < 1 || MinimumSize.Y < 1 || MinimumSize.X > MaximumSize.X || MinimumSize.Y > MaximumSize.Y
 			|| MinimumSize.X * MinimumSize.Y < 2))
 			errors.Add($"Step {Id}: sizes need at least two tiles and minimums within the maximums.");
@@ -69,7 +70,7 @@ public partial class PoolStep : FurnishingStep
 	public override int Furnish(RoomBlueprint room, RandomNumberGenerator rng)
 	{
 		int firstPit = room.Pits.Count;
-		int count = rng.RandiRange(MinimumCount, MaximumCount), placed = 0;
+		int count = rng.RandiRange(MinimumCount, Limit(room)), placed = 0;
 		while (placed < count && PlaceOne(room, rng)) placed++;
 		if (Fence != null && placed > 0)
 		{

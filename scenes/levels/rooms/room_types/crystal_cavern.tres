@@ -61,8 +61,8 @@ script = ExtResource("8_alongwallsstep")
 Id = "wall_outcrops"
 Content = [ExtResource("17_outcrop")]
 MinimumCount = 2
-MaximumCount = 6
 Spacing = 0.6
+Density = 0.22
 metadata/_custom_type_script = ExtResource("8_alongwallsstep")
 
 [sub_resource type="Resource" id="WallDecorStep_veins"]
@@ -77,8 +77,8 @@ metadata/_custom_type_script = ExtResource("9_walldecorstep")
 script = ExtResource("10_scatterstep")
 Id = "open_outcrops"
 Content = [ExtResource("17_outcrop")]
-MaximumCount = 6
 WallChance = 0.3
+Density = 0.22
 metadata/_custom_type_script = ExtResource("10_scatterstep")
 
 [sub_resource type="Resource" id="ScatterStep_rubble"]

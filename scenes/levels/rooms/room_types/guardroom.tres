@@ -82,8 +82,8 @@ script = ExtResource("12_AlongWallsSt")
 Id = "footlockers"
 Content = [ExtResource("13_trunk"), ExtResource("14_trunk_large"), ExtResource("15_crate")]
 MinimumCount = 0
-MaximumCount = 4
 Sides = 1
+Density = 0.28
 metadata/_custom_type_script = ExtResource("12_AlongWallsSt")
 
 [sub_resource type="Resource" id="CornersStep_4"]

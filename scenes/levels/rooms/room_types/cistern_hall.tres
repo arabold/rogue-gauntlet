@@ -66,16 +66,16 @@ metadata/_custom_type_script = ExtResource("15_cornersstep")
 script = ExtResource("21_scatterstep")
 Id = "flotsam"
 Content = [ExtResource("16_barrel"), ExtResource("17_crate"), ExtResource("18_bucket"), ExtResource("13_barrel_stack"), ExtResource("19_vase_broken"), ExtResource("20_floor_debris"), ExtResource("14_bone_pile"), ExtResource("p_goo_puddle"), ExtResource("p_goo_barrel")]
-MaximumCount = 6
 WallChance = 0.8
+Density = 0.11
 metadata/_custom_type_script = ExtResource("21_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_5"]
 script = ExtResource("24_walldecorstep")
 Id = "torches"
 Content = [ExtResource("23_torch")]
-MaximumCount = 4
 Spacing = 6.0
+Density = 0.07
 metadata/_custom_type_script = ExtResource("24_walldecorstep")
 
 [sub_resource type="Resource" id="PoolStep_cistern"]

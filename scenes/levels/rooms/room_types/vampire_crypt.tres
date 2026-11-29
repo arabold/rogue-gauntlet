@@ -49,8 +49,8 @@ script = ExtResource("5_AlongWallsStep")
 Id = "coffins"
 Content = [ExtResource("4_coffin"), ExtResource("6_sarcophagus")]
 MinimumCount = 1
-MaximumCount = 5
 Spacing = 1.0
+Density = 0.22
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_candelabras"]
@@ -74,8 +74,8 @@ metadata/_custom_type_script = ExtResource("9_WallDecorStep")
 script = ExtResource("12_ScatterStep")
 Id = "candles"
 Content = [ExtResource("13_candle_stubs")]
-MaximumCount = 3
 WallChance = 0.7
+Density = 0.13
 metadata/_custom_type_script = ExtResource("12_ScatterStep")
 
 [sub_resource type="Resource" id="step_webs"]

@@ -40,10 +40,10 @@ script = ExtResource("3_RowsStep")
 Id = "tables"
 Content = [ExtResource("4_set_long_table")]
 MinimumCount = 1
-MaximumCount = 8
 ColumnGap = 2.6
 RowGap = 2.4
 Margin = 1.4
+Density = 0.19
 metadata/_custom_type_script = ExtResource("3_RowsStep")
 
 [sub_resource type="Resource" id="step_candelabras"]
@@ -58,17 +58,17 @@ metadata/_custom_type_script = ExtResource("5_CornersStep")
 script = ExtResource("7_WallDecorStep")
 Id = "hangings"
 Content = [ExtResource("8_tapestry_red"), ExtResource("9_banner_red")]
-MaximumCount = 6
 Uniform = true
 Spacing = 2.5
+Density = 0.14
 metadata/_custom_type_script = ExtResource("7_WallDecorStep")
 
 [sub_resource type="Resource" id="step_cellar"]
 script = ExtResource("10_AlongWallsStep")
 Id = "cellar"
 Content = [ExtResource("11_keg"), ExtResource("12_barrel"), ExtResource("13_counter")]
-MaximumCount = 5
 Spacing = 1.0
+Density = 0.12
 metadata/_custom_type_script = ExtResource("10_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_door_torches"]

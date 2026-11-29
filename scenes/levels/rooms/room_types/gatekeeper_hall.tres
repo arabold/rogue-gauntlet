@@ -77,8 +77,8 @@ Id = "torches"
 Realms = PackedStringArray("garrison", "sewer")
 Content = [ExtResource("torch")]
 MinimumCount = 2
-MaximumCount = 8
 Spacing = 6.0
+Density = 0.14
 metadata/_custom_type_script = ExtResource("decor")
 
 [sub_resource type="Resource" id="WallDecorStep_lanterns"]
@@ -87,8 +87,8 @@ Id = "lanterns"
 Realms = PackedStringArray("jungle")
 Content = [ExtResource("mine_lantern_wall")]
 MinimumCount = 2
-MaximumCount = 8
 Spacing = 6.0
+Density = 0.14
 metadata/_custom_type_script = ExtResource("decor")
 
 [sub_resource type="Resource" id="WallDecorStep_banners"]
@@ -96,17 +96,17 @@ script = ExtResource("decor")
 Id = "banners"
 Realms = PackedStringArray("garrison")
 Content = [ExtResource("banner_red"), ExtResource("banner_white"), ExtResource("tapestry_red")]
-MaximumCount = 6
 Uniform = true
 Spacing = 4.0
+Density = 0.11
 metadata/_custom_type_script = ExtResource("decor")
 
 [sub_resource type="Resource" id="AlongWallsStep_statuary"]
 script = ExtResource("along")
 Id = "statuary"
 Content = [ExtResource("statue"), ExtResource("armor_stand")]
-MaximumCount = 4
 Spacing = 6.0
+Density = 0.07
 metadata/_custom_type_script = ExtResource("along")
 
 [sub_resource type="Resource" id="WallDecorStep_trophies"]
@@ -114,8 +114,8 @@ script = ExtResource("decor")
 Id = "trophies"
 Realms = PackedStringArray("garrison")
 Content = [ExtResource("sword_shield"), ExtResource("heraldic_shield")]
-MaximumCount = 4
 Spacing = 6.0
+Density = 0.07
 metadata/_custom_type_script = ExtResource("decor")
 
 [sub_resource type="Resource" id="AlongWallsStep_pipework"]
@@ -131,8 +131,8 @@ metadata/_custom_type_script = ExtResource("along")
 script = ExtResource("scatter")
 Id = "remains"
 Content = [ExtResource("bone_pile"), ExtResource("rubble_scatter")]
-MaximumCount = 6
 WallChance = 0.5
+Density = 0.11
 metadata/_custom_type_script = ExtResource("scatter")
 
 [sub_resource type="Resource" id="ScatterStep_growth"]
@@ -140,8 +140,8 @@ script = ExtResource("scatter")
 Id = "growth"
 Realms = PackedStringArray("jungle")
 Content = [ExtResource("fern"), ExtResource("mushrooms")]
-MaximumCount = 5
 WallChance = 1.0
+Density = 0.09
 metadata/_custom_type_script = ExtResource("scatter")
 
 [resource]

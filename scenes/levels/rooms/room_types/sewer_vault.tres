@@ -64,8 +64,8 @@ MaximumCount = 4
 script = ExtResource("scatter")
 Id = "flotsam"
 Content = [ExtResource("barrel"), ExtResource("bucket"), ExtResource("floor_debris"), ExtResource("bone_pile"), ExtResource("goo_puddle"), ExtResource("goo_barrel")]
-MaximumCount = 10
 WallChance = 0.7
+Density = 0.31
 
 [sub_resource type="Resource" id="WallDecorStep_torches"]
 script = ExtResource("decor")

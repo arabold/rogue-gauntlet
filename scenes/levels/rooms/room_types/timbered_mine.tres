@@ -68,16 +68,16 @@ script = ExtResource("14_alongwallsstep")
 Id = "workings"
 Content = [ExtResource("11_workbench"), ExtResource("12_barrel_station"), ExtResource("13_big_crate_stack"), ExtResource("m_mine_cart"), ExtResource("m_winch")]
 MinimumCount = 0
-MaximumCount = 3
 Spacing = 0.6
+Density = 0.2
 metadata/_custom_type_script = ExtResource("14_alongwallsstep")
 
 [sub_resource type="Resource" id="ScatterStep_4"]
 script = ExtResource("20_scatterstep")
 Id = "tools"
 Content = [ExtResource("15_bucket"), ExtResource("16_sack"), ExtResource("17_crate"), ExtResource("18_fallen_beam"), ExtResource("19_rubble"), ExtResource("r_rubble_boulders"), ExtResource("r_rubble_scatter"), ExtResource("p_mushrooms"), ExtResource("m_ore_pile"), ExtResource("m_pickaxe"), ExtResource("m_lantern_post")]
-MaximumCount = 5
 WallChance = 0.7
+Density = 0.33
 metadata/_custom_type_script = ExtResource("20_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_veins"]

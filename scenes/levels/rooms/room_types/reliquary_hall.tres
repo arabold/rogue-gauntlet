@@ -34,8 +34,8 @@ script = ExtResource("3_AlongWallsStep")
 Id = "reliquaries"
 Content = [ExtResource("4_reliquary")]
 MinimumCount = 2
-MaximumCount = 12
 Spacing = 1.0
+Density = 0.62
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_altar"]
@@ -65,8 +65,8 @@ metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 script = ExtResource("13_ScatterStep")
 Id = "offerings"
 Content = [ExtResource("14_candle_stubs"), ExtResource("15_coin_piles")]
-MaximumCount = 5
 WallChance = 0.8
+Density = 0.26
 metadata/_custom_type_script = ExtResource("13_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]
@@ -89,5 +89,5 @@ MaxDoorways = 1
 DoorChance = 0.8
 Walls = [ExtResource("17_crypt_walls"), ExtResource("18_arched_walls")]
 Floors = [ExtResource("19_decorated_floor"), ExtResource("20_checker_floor"), ExtResource("21_decorated_bordered")]
-Steps = [SubResource("step_reliquaries"), SubResource("step_altar"), SubResource("step_candles"), SubResource("step_hangings"), SubResource("step_offerings"), SubResource("step_door_torches")]
+Steps = [SubResource("step_candles"), SubResource("step_reliquaries"), SubResource("step_altar"), SubResource("step_hangings"), SubResource("step_offerings"), SubResource("step_door_torches")]
 metadata/_custom_type_script = ExtResource("1_RoomType")
