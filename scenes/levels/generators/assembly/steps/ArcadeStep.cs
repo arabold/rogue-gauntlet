@@ -12,6 +12,8 @@ public enum ArcadeLayout { Bays, Aisles }
 /// mirrored pair along it, <see cref="AisleWidth"/> tiles in from both side walls, like a church's arcades.
 /// <see cref="FurnishingStep.Content"/> holds the arch spans: one tile wide along local X, centered, blocking only at
 /// their jambs. One arch serves the whole room. Counts are rows; <see cref="FurnishingStep.MaximumCount"/> caps bays.
+/// Rows are structure: list the step before water (<see cref="PoolStep"/>), so pools keep to the bays. Pools cut first
+/// can cover every row line and leave a required arcade nowhere to stand.
 /// </summary>
 [Tool, GlobalClass]
 public partial class ArcadeStep : FurnishingStep
