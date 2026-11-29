@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "wall",
+  "style": "dressed",
+  "reference": "dungeon_walls.reference.png",
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "name": "Catacomb wall",
+  "concept": "KayKit dungeon walls dressed for catacombs so they mix seamlessly with regular stone walls: triple arched skull niches, a two-tier ossuary recess, skulls embedded in stonework pockets, stacked sealed and ajar wall tombs, a grand built-in sepulcher tomb, and a 2x2 crypt niche grid.",
+  "design": {
+    "patches": 0,
+    "grass": 0,
+    "vines": 0,
+    "cap_moss": 0,
+    "catacomb": {
+      "wall": [
+        "skull_niches",
+        "ossuary",
+        "embedded_skulls",
+        "wall_tombs",
+        "sepulcher",
+        "crypt_grid"
+      ],
+      "wall_half": [
+        "half_niche",
+        "half_embedded"
+      ]
+    }
+  },
+  "colors": {
+    "iron": [86, 88, 94]
+  },
+  "materials": {
+    "iron": {
+      "metallic": 0.4,
+      "roughness": 0.55,
+      "crease": 40
+    }
+  },
+  "pieces": {
+    "wall": ["A", "B", "C", "D", "E", "F"],
+    "wall_half": ["A", "B"]
+  },
+  "budget": {
+    "triangles": 8000
+  }
+}

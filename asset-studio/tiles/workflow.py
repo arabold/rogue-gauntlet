@@ -771,7 +771,7 @@ def showcase():
 
 
 def families():
-    return [f"{p.parent.name}/{p.stem}" for p in sorted(TILESETS.glob("*/*.json"))]
+    return [f"{p.parent.name}/{p.stem}" for p in sorted(TILESETS.glob("*/*.json")) if not p.name.startswith(".")]
 
 
 def write_catalog():

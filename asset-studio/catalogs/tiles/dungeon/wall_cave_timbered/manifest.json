@@ -1,0 +1,283 @@
+{
+  "key": "dungeon/wall_cave_timbered",
+  "inputs": "3999fc3b6b2b9ca38a2cafc8f3a758fc09d6b5e785b0695c2d8f4c514fae8140",
+  "files": {
+    "lineup.png": "b8da7bcab1722a0ea871b6bcfb5179fdb0dff43911a8d4e6a5f1e01b33280f13"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Timbered cave wall",
+      "concept": "Mine rock walls reinforced with additional timber shoring: central king-post with diagonal raker struts, X-braced cross struts with forged iron gusset, horizontal lagging planks with stull posts and knee braces, and a heavy twin-post bulkhead.",
+      "reference": "wall_cave.reference.png",
+      "kind": "wall",
+      "style": "cave",
+      "design": {
+        "seam_family": "dungeon/wall_cave",
+        "core": 0.24,
+        "face_relief": 0.22,
+        "timbered": [
+          "raker",
+          "xbrace",
+          "lagging",
+          "bulkhead"
+        ]
+      },
+      "colors": {
+        "rock": [
+          107,
+          92,
+          83
+        ],
+        "rock_light": [
+          116,
+          100,
+          90
+        ],
+        "rock_dark": [
+          92,
+          79,
+          72
+        ],
+        "footing": [
+          129,
+          140,
+          145
+        ],
+        "wood": [
+          138,
+          84,
+          56
+        ],
+        "wood_cut": [
+          84,
+          50,
+          34
+        ],
+        "iron": [
+          86,
+          88,
+          94
+        ]
+      },
+      "materials": {
+        "rock": {
+          "crease": 18,
+          "ramp": [
+            [
+              131,
+              114,
+              101
+            ],
+            [
+              83,
+              71,
+              65
+            ]
+          ]
+        },
+        "rock_light": {
+          "crease": 18,
+          "ramp": [
+            [
+              140,
+              122,
+              108
+            ],
+            [
+              90,
+              77,
+              70
+            ]
+          ]
+        },
+        "rock_dark": {
+          "crease": 18,
+          "ramp": [
+            [
+              112,
+              97,
+              88
+            ],
+            [
+              70,
+              60,
+              55
+            ]
+          ]
+        },
+        "wood": {
+          "crease": 30
+        },
+        "wood_cut": {
+          "crease": 30
+        },
+        "iron": {
+          "metallic": 0.4,
+          "roughness": 0.55,
+          "crease": 30
+        }
+      },
+      "pieces": {
+        "wall": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "wall_half": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 9000
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      }
+    },
+    "report": {
+      "tiles": {
+        "wall_cave_timbered_A": {
+          "triangles": 6314,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.5
+            ],
+            [
+              2.0,
+              4.0,
+              0.5
+            ]
+          ]
+        },
+        "wall_cave_timbered_B": {
+          "triangles": 5878,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.485
+            ],
+            [
+              2.0,
+              4.0,
+              0.485
+            ]
+          ]
+        },
+        "wall_cave_timbered_C": {
+          "triangles": 7524,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.4779
+            ],
+            [
+              2.0,
+              4.0,
+              0.4845
+            ]
+          ]
+        },
+        "wall_cave_timbered_D": {
+          "triangles": 6582,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              0.0,
+              -0.474
+            ],
+            [
+              2.0,
+              4.0,
+              0.4775
+            ]
+          ]
+        },
+        "wall_cave_timbered_half_A": {
+          "triangles": 2660,
+          "components": 1,
+          "bounds": [
+            [
+              0.0,
+              0.0,
+              -0.45
+            ],
+            [
+              2.0,
+              4.0,
+              0.4632
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "kaykit_face": 0.33,
+        "kaykit_panel": 0.25,
+        "faces": {
+          "wall_cave_timbered_A:front": [
+            0.256,
+            0.467
+          ],
+          "wall_cave_timbered_A:back": [
+            0.254,
+            0.467
+          ],
+          "wall_cave_timbered_B:front": [
+            0.256,
+            0.47
+          ],
+          "wall_cave_timbered_B:back": [
+            0.257,
+            0.47
+          ],
+          "wall_cave_timbered_C:front": [
+            0.334,
+            0.45
+          ],
+          "wall_cave_timbered_C:back": [
+            0.336,
+            0.45
+          ],
+          "wall_cave_timbered_D:front": [
+            0.257,
+            0.46
+          ],
+          "wall_cave_timbered_D:back": [
+            0.256,
+            0.46
+          ],
+          "wall_cave_timbered_half_A:front": [
+            0.257,
+            0.45
+          ],
+          "wall_cave_timbered_half_A:back": [
+            0.259,
+            0.45
+          ]
+        },
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "wall_cave_timbered_A.glb": "b969f740a6a99f2f689fb978b35421921f76be74da66d303b0ddb7d048367439",
+      "wall_cave_timbered_B.glb": "ab43f969a97af921313e871fcfe0046c898f8be120108bcb1cd62b9ec7360365",
+      "wall_cave_timbered_C.glb": "b1d066f1d40e9f1133b39f065e8fde510b25f93ff35f1f4abf863a3fed470dc0",
+      "wall_cave_timbered_D.glb": "8ad95a700b6b88e7f9d2ef74f1cec4774a9d316e2d6f827580b73ce4d6a44139",
+      "wall_cave_timbered_half_A.glb": "1218dbd155b81b3656e81f8c19c193e2908cabd5e1c66892777723c69a60a45a"
+    }
+  }
+}

@@ -6,4 +6,9 @@ grid (4x4 and 2x2 floors mixed), the gameplay camera and every variant. Regenera
 
 | Family | Name | Pieces | Current source | Lineup |
 | --- | --- | --- | --- | --- |
-| `dungeon/wall_cave` | Cave wall | wall x4, wall_half x2, wall_junction_short x1, wall_corner x2, wall_Tsplit x1, wall_crossing x1, wall_doorway x2, wall_gated x1, wall_half_endcap x2, pillar x2, gate_leaf x1 | yes | [lineup](dungeon/wall_cave/lineup.png) |
+| `dungeon/wall_catacomb` | Catacomb wall | wall x6, wall_half x2 | yes | [lineup](dungeon/wall_catacomb/lineup.png) |
+| `dungeon/wall_cave` | Cave wall | wall x4, wall_half x2, wall_junction_short x1, wall_corner x2, wall_Tsplit x1, wall_crossing x1, wall_doorway x2, wall_gated x1, wall_half_endcap x2, pillar x2, gate_leaf x1 | no | [lineup](dungeon/wall_cave/lineup.png) |
+| `dungeon/wall_cave_crumbled` | Crumbled cave wall | wall x3 | yes | [lineup](dungeon/wall_cave_crumbled/lineup.png) |
+| `dungeon/wall_cave_crystal` | Crystal cave wall | wall x4, wall_half x1 | yes | [lineup](dungeon/wall_cave_crystal/lineup.png) |
+| `dungeon/wall_cave_ore` | Ore-vein cave wall | wall x2, wall_half x1 | yes | [lineup](dungeon/wall_cave_ore/lineup.png) |
+| `dungeon/wall_cave_timbered` | Timbered cave wall | wall x4, wall_half x1 | yes | [lineup](dungeon/wall_cave_timbered/lineup.png) |

@@ -121,16 +121,17 @@ def block(poly, joints, top, base, slot, bevel=0.025, gap=0.02, tilt=(0.0, 0.0),
     return kit.hull(points if place is None else place(points), slot)
 
 
-def union(pieces, cuts=(), within=()):
-    """Solid union of single-slot blocks, minus `cuts`, intersected with the union of `within`.
+def union(pieces, cuts=(), within=(), after=()):
+    """Solid union of single-slot blocks, minus `cuts`, plus `after` (unioned after cuts so inset
+    features sit inside carved pockets intact), intersected with the union of `within`.
 
     Every face keeps the slot of the block (or cut, or bounding piece) it came from. Tiles stack many
     coplanar faces on their seam planes; float32 input would turn those into slivers that pinch
     when welded, so the whole union runs on 64-bit meshes.
     """
-    slots, parts, holes, region = [], [], [], []
+    slots, parts, holes, overlays, region = [], [], [], [], []
     for piece, into in [*((piece, parts) for piece in pieces), *((cut, holes) for cut in cuts),
-                        *((bound, region) for bound in within)]:
+                        *((piece, overlays) for piece in after), *((bound, region) for bound in within)]:
         p, f = welded(piece.verts, piece.faces)
         slot = str(piece.slots[0])
         if slot not in slots:
@@ -143,6 +144,8 @@ def union(pieces, cuts=(), within=()):
     result = mf.Manifold.batch_boolean(parts, mf.OpType.Add)
     if holes:
         result = result - mf.Manifold.batch_boolean(holes, mf.OpType.Add)
+    if overlays:
+        result = mf.Manifold.batch_boolean([result, *overlays], mf.OpType.Add)
     if region:
         result = result ^ mf.Manifold.batch_boolean(region, mf.OpType.Add)
     if result.status() != mf.Error.NoError:

@@ -115,7 +115,7 @@ def post(base, along, half_width, half_depth, design, family, wood, footing, hei
     up = np.array([0.0, 1.0, 0.0])
     parts = [beam(base, base + up * height, across, half_depth, half_width, wood[0]),
              beam(base, base + up * .34, across, half_depth + .06, half_width + .07, footing, chamfer=.06)]
-    f = rng(family, "post-splits")
+    f = rng(design.get("seam_family", family), "post-splits")
     marks = [(f.uniform(.03, half_width - .07), f.uniform(.7, 3.5), f.uniform(.22, .45), f.uniform(-7, 7))
              for _ in range(design.get("splits", 3))]
     marks = [m for m in marks if m[1] + m[2] < height - .1] or marks[:1]
@@ -224,9 +224,366 @@ def pillar(r, radius, design, family, tones, wood, iron):
     return parts
 
 
+def _orthonormal(axis):
+    """Two unit vectors orthogonal to `axis`."""
+    d = np.asarray(axis, float)
+    d = d / np.linalg.norm(d)
+    helper = np.array([0.0, 1.0, 0.0]) if abs(d[1]) < .9 else np.array([1.0, 0.0, 0.0])
+    u = np.cross(d, helper)
+    u /= np.linalg.norm(u)
+    return u, np.cross(d, u)
+
+
+def crystal_spire(base, direction, radius, length, slot, sides=6):
+    """A chunky faceted hexagonal crystal prism growing from `base` along `direction`."""
+    d = np.asarray(direction, float)
+    d = d / np.linalg.norm(d)
+    u, v = _orthonormal(d)
+    angles = np.arange(sides) * 2 * np.pi / sides
+    ring = np.outer(np.cos(angles), u) + np.outer(np.sin(angles), v)
+    base = np.asarray(base, float)
+    pts = np.vstack([
+        base + ring * radius,
+        base + d * (length * .64) + ring * (radius * .92),
+        base + d * (length * .86) + ring * (radius * .48),
+        [base + d * length],
+    ])
+    return kit.hull(pts, slot)
+
+
+def _clamp_spire_length(base, direction, length, lo_s, hi_s, origin, along, across, z_max=.475, y_max=3.92):
+    """Shorten a spire only if its tip would be clipped by the wall footprint, keeping tips sharp."""
+    d = np.asarray(direction, float)
+    d = d / np.linalg.norm(d)
+    tip = base + d * length
+    rel = tip - origin
+    s = float(rel @ along)
+    z = float(rel @ across)
+    y = float(tip[1])
+    scale = 1.0
+    for val, cur, lim in (
+        (s, float((base - origin) @ along), hi_s),
+        (-s, -float((base - origin) @ along), -lo_s),
+        (z, float((base - origin) @ across), z_max),
+        (-z, -float((base - origin) @ across), z_max),
+        (y, float(base[1]), y_max),
+        (-y, -float(base[1]), -.05),
+    ):
+        if val > lim and val > cur + 1e-6:
+            scale = min(scale, max(.25, (lim - cur) / (val - cur)))
+    return length * scale
+
+
+def crystal_clusters(r, origin, along, lo, hi, variant_mode, crystal_slots, dark_rock):
+    """Faceted crystal clusters erupting from recessed dark geode pockets in the rock wall."""
+    # `across` points along -Z on a +X wall; use `front = -across` so hero clusters face +Z (into rooms).
+    front = np.array([-along[2], 0.0, along[0]])
+    up = np.array([0.0, 1.0, 0.0])
+    span = hi - lo
+    mid = (lo + hi) / 2
+    parts, cuts = [], []
+
+    def add_cluster(s_c, y_c, side, count, big_r, big_len, spread_s=.42, spread_y=.34, crest=False):
+        # Dark recessed geode pocket behind the cluster so bright crystals pop visually.
+        pocket = origin + along * s_c + up * y_c + front * (side * .30)
+        cuts.append(boulder(r, pocket, (spread_s * 1.15, spread_y * 1.15, .14), along, dark_rock))
+        for k in range(count):
+            t = (k / max(count - 1, 1)) - .5
+            s = np.clip(s_c + t * spread_s * 1.45 + r.uniform(-.07, .07), lo + .14, hi - .14)
+            y = np.clip(y_c + r.uniform(-spread_y * .55, spread_y * .55), .45, 3.55 if not crest else 3.62)
+            radius = big_r * (1.05 if k == count // 2 else r.uniform(.62, .92))
+            length = big_len * (1.05 if k == count // 2 else r.uniform(.62, .94))
+            base_z = side * r.uniform(.04, .12)
+            base = origin + along * s + up * y + front * base_z
+            if crest:
+                dir_vec = along * (t * .80 + r.uniform(-.18, .18)) + up * r.uniform(.80, 1.10) + front * (side * r.uniform(.32, .56))
+            else:
+                dir_vec = along * (t * 1.00 + r.uniform(-.22, .22)) + up * r.uniform(.30, .88) + front * (side * r.uniform(.46, .72))
+            clamped = _clamp_spire_length(base, dir_vec, length, lo + .06, hi - .06, origin, along, -front)
+            slot = crystal_slots[k % len(crystal_slots)]
+            parts.append(crystal_spire(base, dir_vec, radius, clamped, slot))
+
+    if span < 2.2:
+        add_cluster(mid, 1.95, 1, 6, .18, .92, .34, .28)
+        add_cluster(mid, 2.35, -1, 4, .14, .70, .26, .22)
+        return parts, cuts
+
+    if variant_mode == "seam":
+        # Diagonal crystal seam climbing across the rock face from lower-left to upper-right.
+        add_cluster(lo + span * .22, 1.25, 1, 6, .19, .96, .40, .30)
+        add_cluster(mid, 2.05, 1, 7, .21, 1.06, .46, .34)
+        add_cluster(lo + span * .78, 2.85, 1, 6, .19, .96, .40, .30)
+        add_cluster(lo + span * .65, 1.85, -1, 5, .15, .76, .34, .26)
+        add_cluster(lo + span * .30, 2.55, -1, 4, .14, .72, .30, .24)
+    elif variant_mode == "crest":
+        # Massive crystal outcrop bursting from the upper ridge, with a secondary lower pocket.
+        add_cluster(lo + span * .38, 3.05, 1, 8, .22, 1.12, .58, .28, crest=True)
+        add_cluster(lo + span * .74, 1.45, 1, 6, .18, .92, .38, .30)
+        add_cluster(lo + span * .55, 3.05, -1, 6, .18, .92, .46, .24, crest=True)
+    elif variant_mode == "pockets":
+        # Twin prominent crystal geodes perched at opposite corners of the face.
+        add_cluster(lo + span * .26, 2.55, 1, 7, .21, 1.04, .44, .34)
+        add_cluster(lo + span * .72, 1.35, 1, 7, .20, 1.00, .44, .32)
+        add_cluster(lo + span * .30, 1.55, -1, 5, .16, .80, .34, .26)
+        add_cluster(lo + span * .70, 2.55, -1, 5, .15, .76, .32, .24)
+    else:  # "vein"
+        # Dense central geode burst with sprawling crystal fans and crest shards.
+        add_cluster(mid, 1.90, 1, 9, .22, 1.08, .62, .38)
+        add_cluster(lo + span * .22, 3.05, 1, 5, .17, .88, .30, .24, crest=True)
+        add_cluster(lo + span * .78, 2.95, 1, 5, .16, .84, .30, .24, crest=True)
+        add_cluster(mid, 2.15, -1, 6, .16, .82, .46, .30)
+    return parts, cuts
+
+
+def crumbled_profile(mode, length):
+    """Height profile `top(s)` for a half-crumbled cave wall; stays opaque up to ~1.45 m."""
+    def top(s):
+        u = np.clip(s / max(length, 1e-6), 0.0, 1.0)
+        if mode == "dip":
+            # Deep jagged V-breach in the middle, rising steeply back toward both intact end posts.
+            dist = abs(u - .5) * 2.0
+            return float(1.48 + 1.95 * (dist ** 1.55))
+        if mode == "slump":
+            # Left shoulder remains high while the right two-thirds collapse down to ~1.55 m.
+            drop = np.clip((u - .22) / .58, 0.0, 1.0)
+            return float(3.40 - 1.85 * (drop ** 1.25))
+        # "stump": crumbled low across most of the span with a slight mound around the broken mid-post.
+        edge = max(0.0, (abs(u - .5) - .35) / .15)
+        mound = .36 * np.exp(-((u - .5) / .14) ** 2)
+        return float(1.52 + mound + 1.45 * (edge ** 1.4))
+    return top
+
+
+def crumbled_extras(r, origin, along, lo, hi, length, mode, top, design, seam_family, tones, wood, footing):
+    """Rubble heaps, jagged ridge boulders and snapped timbers on a half-crumbled rock wall."""
+    across = np.array([along[2], 0.0, -along[0]])
+    up = np.array([0.0, 1.0, 0.0])
+    parts, cuts = [], []
+    # Jagged ridge rocks crowning the broken silhouette along `top(s)`.
+    s = lo + .18
+    while s < hi - .12:
+        rs = r.uniform(.26, .42)
+        y = top(s)
+        center = origin + along * s + up * (y - .04) + across * r.uniform(-.08, .08)
+        parts.append(boulder(r, center, (rs, r.uniform(.18, .32), r.uniform(.24, .34)), along, tones[r.integers(2)]))
+        s += rs * r.uniform(1.15, 1.55)
+    # Spilled rubble boulders piled chunky along the foot on both sides, staying inside +/-0.48.
+    for side in (1, -1):
+        for _ in range(r.integers(6, 10)):
+            s_ = r.uniform(lo + .15, hi - .15)
+            rs = r.uniform(.20, .36)
+            y_ = r.uniform(.14, .46)
+            z_ = side * r.uniform(.22, .34)
+            center = origin + along * s_ + up * y_ + across * z_
+            parts.append(boulder(r, center, (rs, rs * r.uniform(.75, 1.05), r.uniform(.14, .20)), along, tones[r.integers(3)]))
+    if mode == "slump" and length > 2.5:
+        # Splintered top timber stub jutting from the left post and a fallen beam resting in the rubble.
+        p0 = origin + along * .05 + up * 3.55
+        p1 = origin + along * 1.48 + up * 3.22
+        parts.append(beam(p0, p1, across, .18, .15, wood[0], chamfer=.03))
+        # Jagged diagonal snap cut cleanly removing the outer end of the jutting beam.
+        cuts.append(beam(p1 - along * .06 + up * .30, p1 + along * .42 - up * .30, across, .32, .22, wood[1], chamfer=.01))
+        # Fallen broken timber angled down into the collapsed rubble on the front (+Z) side, rooted into the rock.
+        front = -across
+        f0 = origin + along * 1.80 + up * 1.26 + front * .16
+        f1 = origin + along * 3.30 + up * .18 + front * .30
+        parts.append(beam(f0, f1, up, .11, .11, wood[0], chamfer=.025))
+    elif mode == "stump" and length > 2.5:
+        # Broken central vertical timber post sticking out of the rubble mound.
+        mid = origin + along * (length / 2)
+        timber, splits = post(mid, along, .18, .28, design, seam_family, wood, footing, height=2.28)
+        parts += timber
+        cuts += splits
+        # Angled splintered break across the top of the stump.
+        cuts.append(beam(mid - along * .35 + up * 2.38, mid + along * .35 + up * 2.02, across, .42, .22, wood[1], chamfer=.01))
+    return parts, cuts
+
+
+def _iron_collar(center, along, across, hw, hd, hh, iron):
+    """A chunky forged iron strap collar with bolt heads around a timber joint."""
+    up = np.array([0.0, 1.0, 0.0])
+    parts = [beam(center - up * hh, center + up * hh, across, hd, hw, iron, chamfer=.015)]
+    for side in (1, -1):
+        for off in (-hw * .5, hw * .5):
+            bolt_base = center + along * off + across * (side * (hd - .01))
+            parts.append(beam(bolt_base, bolt_base + across * (side * .045), up, .038, .038, iron, chamfer=.01))
+    return parts
+
+
+def timber_shoring(r, origin, along, lo, hi, length, mode, design, seam_family, wood, footing, iron):
+    """Heavy mine support struts, X-braces, timber lagging and iron collars anchored into the rock wall."""
+    across = np.array([along[2], 0.0, -along[0]])
+    up = np.array([0.0, 1.0, 0.0])
+    parts, cuts = [], []
+    mid_s = length / 2
+
+    if length < 2.5:
+        # Half wall: header, sill and one bold diagonal strut across the bay.
+        parts.append(beam(origin + along * .12 + up * 3.45, origin + along * (length - .12) + up * 3.45,
+                          across, .34, .14, wood[0], chamfer=.03))
+        parts.append(beam(origin + along * .12 + up * .38, origin + along * (length - .12) + up * .38,
+                          across, .34, .13, wood[0], chamfer=.03))
+        for side in (1, -1):
+            z = side * .35
+            parts.append(beam(origin + along * .22 + up * .42 + across * z,
+                              origin + along * (length - .22) + up * 3.40 + across * z,
+                              across, .10, .12, wood[0], chamfer=.025))
+        return parts, cuts
+
+    if mode == "raker":
+        # Central vertical king-post on a stone footing, braced by chunky A-frame diagonal struts.
+        mid = origin + along * mid_s
+        timber, splits = post(mid, along, .18, .32, design, seam_family, wood, footing, height=3.88)
+        parts += timber
+        cuts += splits
+        parts += _iron_collar(mid + up * 2.90, along, across, .21, .35, .10, iron)
+        parts += _iron_collar(mid + up * 1.45, along, across, .21, .35, .09, iron)
+        # Diagonal raker struts fanning down from upper king-post to heavy stone footings on both sides.
+        for side in (1, -1):
+            z_top = side * .26
+            z_bot = side * .38
+            for dir_s in (-1, 1):
+                foot_s = mid_s + dir_s * 1.15
+                p_top = origin + along * (mid_s + dir_s * .10) + up * 2.95 + across * z_top
+                p_bot = origin + along * foot_s + up * .18 + across * z_bot
+                parts.append(beam(p_top, p_bot, across, .10, .12, wood[0], chamfer=.025))
+                # Stone & iron sole block anchoring the raker strut at the floor.
+                foot = origin + along * foot_s + across * (side * .36)
+                parts.append(beam(foot, foot + up * .32, across, .12, .20, footing, chamfer=.04))
+                parts.append(beam(foot + up * .24 + across * (side * .04), foot + up * .38 + across * (side * .04),
+                                  across, .10, .16, iron, chamfer=.015))
+        # Overhead tie cap linking the king-post to the end posts.
+        parts.append(beam(origin + along * .10 + up * 3.55, origin + along * (length - .10) + up * 3.55,
+                          across, .32, .14, wood[0], chamfer=.03))
+
+    elif mode == "xbrace":
+        # Heavy header + sill beams and bold crossed X-brace struts with a bolted iron center gusset.
+        parts.append(beam(origin + along * .10 + up * 3.45, origin + along * (length - .10) + up * 3.45,
+                          across, .35, .15, wood[0], chamfer=.03))
+        parts.append(beam(origin + along * .10 + up * .38, origin + along * (length - .10) + up * .38,
+                          across, .35, .14, wood[0], chamfer=.03))
+        for side in (1, -1):
+            z = side * .35
+            parts.append(beam(origin + along * .24 + up * .42 + across * z,
+                              origin + along * (length - .24) + up * 3.40 + across * z,
+                              across, .10, .13, wood[0], chamfer=.025))
+            parts.append(beam(origin + along * (length - .24) + up * .42 + across * z,
+                              origin + along * .24 + up * 3.40 + across * z,
+                              across, .10, .13, wood[0], chamfer=.025))
+            # Chunky forged iron X-gusset plate with 4 protruding bolt heads at the center crossing.
+            hub_pt = origin + along * mid_s + up * 1.91 + across * (side * .41)
+            parts.append(beam(hub_pt - up * .24, hub_pt + up * .24, across, .06, .24, iron, chamfer=.02))
+            for ds in (-.14, .14):
+                for dy in (-.14, .14):
+                    b0 = hub_pt + along * ds + up * dy + across * (side * .03)
+                    parts.append(beam(b0, b0 + across * (side * .045), up, .035, .035, iron, chamfer=.01))
+
+    elif mode == "lagging":
+        # Horizontal rough-hewn timber lagging boards held back by twin vertical stull posts and knee braces.
+        for y_board in (.58, 1.04, 1.50, 1.96, 2.42):
+            for side in (1, -1):
+                z = side * (.27 + r.uniform(-.015, .015))
+                parts.append(beam(origin + along * .16 + up * y_board + across * z,
+                                  origin + along * (length - .16) + up * y_board + across * z,
+                                  across, .07, .17, wood[0], chamfer=.025))
+        parts.append(beam(origin + along * .10 + up * 3.48, origin + along * (length - .10) + up * 3.48,
+                          across, .36, .16, wood[0], chamfer=.03))
+        for s_post in (1.18, length - 1.18):
+            base = origin + along * s_post
+            timber, splits = post(base, along, .16, .37, design, seam_family, wood, footing, height=3.55)
+            parts += timber
+            cuts += splits
+            parts += _iron_collar(base + up * 2.55, along, across, .19, .40, .09, iron)
+            parts += _iron_collar(base + up * 1.15, along, across, .19, .40, .09, iron)
+            # Diagonal knee braces angling from each stull post up to the header/end post.
+            dir_out = -1 if s_post < mid_s else 1
+            for side in (1, -1):
+                z = side * .35
+                parts.append(beam(origin + along * s_post + up * 2.55 + across * z,
+                                  origin + along * (s_post + dir_out * .88) + up * 3.44 + across * z,
+                                  across, .10, .11, wood[0], chamfer=.02))
+                parts.append(beam(origin + along * s_post + up * 2.55 + across * z,
+                                  origin + along * (s_post - dir_out * .70) + up * 3.44 + across * z,
+                                  across, .10, .11, wood[0], chamfer=.02))
+
+    else:  # "bulkhead"
+        # Heavy twin-post mine bulkhead with top lintel, mid cross-tie and diagonal wing struts.
+        parts.append(beam(origin + along * .10 + up * 3.48, origin + along * (length - .10) + up * 3.48,
+                          across, .36, .16, wood[0], chamfer=.03))
+        parts.append(beam(origin + along * 1.05 + up * 1.92, origin + along * (length - 1.05) + up * 1.92,
+                          across, .36, .14, wood[0], chamfer=.03))
+        for s_post, dir_out in ((1.10, -1), (length - 1.10, 1)):
+            base = origin + along * s_post
+            timber, splits = post(base, along, .17, .36, design, seam_family, wood, footing, height=3.86)
+            parts += timber
+            cuts += splits
+            parts += _iron_collar(base + up * 1.92, along, across, .20, .39, .10, iron)
+            parts += _iron_collar(base + up * 3.30, along, across, .20, .39, .10, iron)
+            # Outer diagonal wing struts bracing the bulkhead posts down to the end-post footings.
+            for side in (1, -1):
+                z = side * .36
+                parts.append(beam(origin + along * s_post + up * 2.45 + across * z,
+                                  origin + along * (s_post + dir_out * .85) + up * .34 + across * z,
+                                  across, .10, .12, wood[0], chamfer=.025))
+    return parts, cuts
+
+
+def ore_seams(r, origin, along, lo, hi, length, mode, tones, ore_slot, iron, wood):
+    """Embedded metallic gold/pyrite ore seams, fractured dark pockets and iron mining wedges."""
+    front = np.array([-along[2], 0.0, along[0]])
+    up = np.array([0.0, 1.0, 0.0])
+    span = hi - lo
+    parts, cuts = [], []
+
+    def nugget_run(points, side, scale=1.0):
+        for s_frac, y, rx, ry, rz in points:
+            s = lo + span * s_frac
+            p_cut = origin + along * s + up * y + front * (side * .31)
+            cuts.append(boulder(r, p_cut, (rx * 1.40 * scale, ry * 1.40 * scale, .14), along, tones[2]))
+            p_ore = origin + along * s + up * y + front * (side * .28)
+            parts.append(boulder(r, p_ore, (rx * scale, ry * scale, rz * scale), along, ore_slot))
+            # Two companion angular gold nuggets clustered beside the main chunk so each spot reads as a vein.
+            for ds, dy in ((-.20, -.12), (.20, .13)):
+                p_sub = origin + along * (s + ds * scale) + up * (y + dy * scale) + front * (side * .29)
+                parts.append(boulder(r, p_sub, (rx * .68 * scale, ry * .65 * scale, rz * .82 * scale), along, ore_slot))
+
+    if span < 2.2:
+        nugget_run([(.32, 1.50, .26, .24, .19), (.68, 2.30, .28, .24, .19)], 1, .95)
+        nugget_run([(.50, 1.90, .24, .22, .17)], -1, .85)
+        return parts, cuts
+
+    if mode == "diagonal":
+        seam_pts = [(.18, 1.05, .30, .26, .20), (.38, 1.58, .34, .30, .21),
+                    (.58, 2.12, .36, .30, .21), (.78, 2.68, .30, .26, .20)]
+        nugget_run(seam_pts, 1)
+        nugget_run([(.32, 2.35, .28, .24, .18), (.66, 1.55, .30, .26, .18)], -1, .9)
+        # Iron mining wedges / pitons hammered into the seam on the front face.
+        for s_w, y_w, tilt in ((.28, 1.32, .25), (.68, 2.40, -.20)):
+            w0 = origin + along * (lo + span * s_w) + up * y_w + front * .12
+            w1 = w0 + front * .35 + along * (tilt * .25) + up * .08
+            parts.append(beam(w0, w1, up, .055, .04, iron, chamfer=.012))
+    else:  # "pocket"
+        nugget_run([(.24, 1.40, .34, .28, .21), (.44, 1.54, .32, .28, .21),
+                    (.66, 2.42, .36, .30, .21), (.80, 2.32, .28, .24, .19)], 1)
+        nugget_run([(.36, 1.85, .30, .26, .19), (.70, 2.20, .28, .24, .19)], -1, .9)
+        # Short timber header stub braced by a diagonal knee shore on the left, framing the ore pocket.
+        parts.append(beam(origin + along * .10 + up * 3.45, origin + along * 1.45 + up * 3.45,
+                          -front, .34, .14, wood[0], chamfer=.03))
+        for side in (1, -1):
+            z = side * .35
+            parts.append(beam(origin + along * .22 + up * 2.15 + front * z,
+                              origin + along * 1.25 + up * 3.40 + front * z,
+                              -front, .10, .11, wood[0], chamfer=.025))
+            # Iron wedge driven near the upper ore pocket.
+            w0 = origin + along * (lo + span * .56) + up * 2.52 + front * (side * .12)
+            parts.append(beam(w0, w0 + front * (side * .34) + up * .06, up, .05, .04, iron, chamfer=.012))
+    return parts, cuts
+
+
 def cave(design, piece, variant, family):
-    """Core, posts on the open ends (and the hub), rubble fill and big boulders stacked between."""
+    """Core, posts on the open ends (and the hub), rubble fill, big boulders and optional mine variations."""
     r = rng(family, variant, piece, "cave")
+    seam_family = design.get("seam_family", family)
     tones = list(design.get("tones", ["rock", "rock_light", "rock_dark"]))
     wood = list(design.get("wood_tones", ["wood", "wood_cut"]))
     footing, iron = design.get("footing_tone", "footing"), design.get("iron_tone", "iron")
@@ -240,9 +597,20 @@ def cave(design, piece, variant, family):
         parts = pillar(r, radius, design, family, tones, wood, iron)
         bounds = [beam(np.zeros(3), [0, HEIGHT, 0], [1.0, 0, 0], radius, radius, tones[0], chamfer=0.0)]
         return union(parts, within=bounds)
-    parts, cuts, bounds, mounts = [], [], [], []
+    variant_index = ord(variant) - ord("A")
+    crumbled_modes = design.get("crumbled")
+    crystal_modes = design.get("crystals")
+    timbered_modes = design.get("timbered")
+    ore_modes = design.get("ore")
+    featured = bool(crumbled_modes or crystal_modes or timbered_modes or ore_modes)
+    crumbled_mode = crumbled_modes[variant_index % len(crumbled_modes)] if crumbled_modes else None
+    crystal_mode = crystal_modes[variant_index % len(crystal_modes)] if crystal_modes else None
+    timbered_mode = timbered_modes[variant_index % len(timbered_modes)] if timbered_modes else None
+    ore_mode = ore_modes[variant_index % len(ore_modes)] if ore_modes else None
+
+    parts, cuts, after, bounds, mounts = [], [], [], [], []
     if hub(piece):
-        timber, splits = post(np.zeros(3), np.array([1.0, 0, 0]), depth, depth, design, family, wood, footing)
+        timber, splits = post(np.zeros(3), np.array([1.0, 0, 0]), depth, depth, design, seam_family, wood, footing)
         parts += timber
         cuts += splits
     for (ox, oz), (ux, uz), length, start_open, end_open in spec["arms"]:
@@ -252,30 +620,42 @@ def cave(design, piece, variant, family):
         closed_start, closed_end = not start_open, not end_open and not taper
         bounds.append(slab(origin, along, -HALF_THICK if closed_start else 0.0, length + (HALF_THICK if closed_end else 0.0),
                            HALF_THICK, HEIGHT, wood[0]))
-        top = (lambda s: 3.6) if not taper else (lambda s: 3.6 - 3.0 * np.clip((s - .5) / (length - .5), 0, 1))
+        if crumbled_mode:
+            top = crumbled_profile(crumbled_mode, length)
+        elif taper:
+            top = lambda s, length=length: 3.6 - 3.0 * np.clip((s - .5) / (length - .5), 0, 1)  # noqa: E731
+        else:
+            top = lambda s: 3.6  # noqa: E731
         a, b = -core if closed_start else 0.0, length + (core if closed_end else 0.0)
         opening = spec.get("opening")
         # The core is open below the lintel, so the passage needs no cut that would take the gate bars too.
         spans = [(a, b, 0.0)] if not opening else [(a, opening[0], 0.0), (opening[1], b, 0.0), (opening[0], opening[1], opening[2] + .3)]
         for c0, c1, floor in spans:
-            parts.append(kit.hull(np.array([origin + along * s_ + side * across * core + [0, y, 0]
-                                            for s_ in (c0, c1) for side in (1, -1) for y in (floor, top(s_))]), tones[2]))
+            if crumbled_mode:
+                segs = np.linspace(c0, c1, max(4, int(round((c1 - c0) / .45)) + 1))
+                for s0_, s1_ in zip(segs[:-1], segs[1:]):
+                    parts.append(kit.hull(np.array([origin + along * s_ + side * across * core + [0, y, 0]
+                                                    for s_ in (s0_, s1_) for side in (1, -1) for y in (floor, top(s_))]), tones[2]))
+            else:
+                parts.append(kit.hull(np.array([origin + along * s_ + side * across * core + [0, y, 0]
+                                                for s_ in (c0, c1) for side in (1, -1) for y in (floor, top(s_))]), tones[2]))
         for open_, s_end in ((start_open, 0.0), (end_open, length)):
             if open_:
-                timber, splits = post(origin + along * s_end, along, width, depth, design, family, wood, footing)
+                timber, splits = post(origin + along * s_end, along, width, depth, design, seam_family, wood, footing)
                 parts += timber
                 cuts += splits
         lo = width + .05 if start_open else depth + .05
         hi = length - (width + .05 if end_open else (0.05 if taper else depth + .05))
         if opening:
-            frame, passage = doorframe(origin, along, opening, design, family, wood, footing, iron if spec.get("bars") else None)
+            frame, passage = doorframe(origin, along, opening, design, seam_family, wood, footing, iron if spec.get("bars") else None)
             parts += frame
             cuts += passage
             clear = (opening[0] - 2 * width - .1, opening[1] + 2 * width + .1, opening[2] + .3)
         else:
             clear = None
-            # Wall decor hangs between the posts; a doorway's frame and lintel leave it none.
-            mounts.append([round(float(v), 4) for v in (*(origin + along * lo)[[0, 2]], *(origin + along * hi)[[0, 2]])])
+            if not featured:
+                # Wall decor hangs between the posts; feature/accent walls and doorways leave it none.
+                mounts.append([round(float(v), 4) for v in (*(origin + along * lo)[[0, 2]], *(origin + along * hi)[[0, 2]])])
 
         def skip(s, y, half=0.0):
             if y > top(s) + .1:
@@ -304,7 +684,7 @@ def cave(design, piece, variant, family):
                 while room > .3:
                     rs = min(size * r.uniform(.9, 1.3), room / 2)
                     center_s = s + rs
-                    scale = min(1.0, max(.35, (top(center_s) - y + size) / (2 * size))) if taper else 1.0
+                    scale = min(1.0, max(.35, (top(center_s) - y + size) / (2 * size))) if (taper or crumbled_mode) else 1.0
                     if not skip(center_s, y, rs) and y - size * scale < top(center_s):
                         center = (origin + along * center_s
                                   + [0, min(y, top(center_s)) + r.uniform(-y_jit, y_jit), 0]
@@ -320,8 +700,28 @@ def cave(design, piece, variant, family):
                 rs = r.uniform(.18, .32)
                 center = origin + along * s_ + [0, rs * .25, 0] + across * r.uniform(-.14, .14)
                 parts.append(boulder(r, center, (rs, rs * .8, rs), along, tones[r.integers(2)]))
+        if crumbled_mode:
+            extra_parts, extra_cuts = crumbled_extras(r, origin, along, lo, hi, length, crumbled_mode, top, design, seam_family,
+                                                      tones, wood, footing)
+            parts += extra_parts
+            cuts += extra_cuts
+        if crystal_mode:
+            crystal_slots = list(design.get("crystal_tones", ["crystal", "crystal_blue"]))
+            c_parts, c_cuts = crystal_clusters(r, origin, along, lo, hi, crystal_mode, crystal_slots, tones[2])
+            after += c_parts
+            cuts += c_cuts
+        if timbered_mode:
+            t_parts, t_cuts = timber_shoring(r, origin, along, lo, hi, length, timbered_mode, design, seam_family,
+                                             wood, footing, iron)
+            parts += t_parts
+            cuts += t_cuts
+        if ore_mode:
+            ore_slot = design.get("ore_tone", "ore_gold")
+            o_parts, o_cuts = ore_seams(r, origin, along, lo, hi, length, ore_mode, tones, ore_slot, iron, wood)
+            after += o_parts
+            cuts += o_cuts
     # Cutting to the footprint trims everything to the wall's half-unit depth and halves the end posts.
-    built = union(parts, cuts=cuts, within=bounds)
+    built = union(parts, cuts=cuts, within=bounds, after=after)
     # Segments [x0, z0, x1, z1] on the wall line where decor may hang; exported with the model for the game to read.
     built.mount_spans = mounts
     return built

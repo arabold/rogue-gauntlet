@@ -39,8 +39,7 @@ class TileGeometryTest(unittest.TestCase):
         self.assertEqual(clip(rect(2.0, 0, 2.5, .4), [True] * 4, (-2, -2), (2, 2)), (None, None))
 
     def test_every_dungeon_family_is_closed_on_its_footprint_and_seamless(self):
-        for path in sorted(workflow.TILESETS.glob("*/*.json")):
-            key = f"{path.parent.name}/{path.stem}"
+        for key in workflow.families():
             with self.subTest(key):
                 recipe = workflow.Family(key).recipe()
                 pieces = build(key, recipe)
@@ -197,6 +196,27 @@ class TileGeometryTest(unittest.TestCase):
                         self.assertLessEqual(top, ceiling + 1e-6, f"{part.decor} pokes into the board or arch above it")
                     if key.endswith("crypt"):
                         self.assertEqual(sum(p.decor == "skull" for p in placed), 1)
+
+    def test_mine_cave_accent_families_share_wall_cave_seam_and_export_empty_mount_spans(self):
+        base_recipe = workflow.Family("dungeon/wall_cave").recipe()
+        combined = {"wall_cave_A": ("wall", workflow.Family("dungeon/wall_cave").build_piece(base_recipe, "wall", "A"))}
+        for name in ("wall_cave_crystal", "wall_cave_crumbled", "wall_cave_timbered", "wall_cave_ore"):
+            key = f"dungeon/{name}"
+            recipe = workflow.Family(key).recipe()
+            pieces = build(key, recipe)
+            for stem, (piece, mesh) in pieces.items():
+                self.assertEqual(getattr(mesh, "mount_spans", None), [], f"{stem} should not accept wall decor")
+                combined[stem] = (piece, mesh)
+        self.assertEqual(workflow.wall_seams(combined)["errors"], [])
+
+    def test_catacomb_family_preserves_kaykit_seams_and_builds_distinct_variants(self):
+        recipe = workflow.Family("dungeon/wall_catacomb").recipe()
+        pieces = build("dungeon/wall_catacomb", recipe)
+        self.assertEqual(workflow.source_seams(pieces, recipe["design"])["errors"], [])
+        wall_stems = [stem for stem, (piece, _) in pieces.items() if piece == "wall"]
+        self.assertEqual(len(wall_stems), 6)
+        tri_counts = {len(pieces[stem][1].faces) for stem in wall_stems}
+        self.assertGreaterEqual(len(tri_counts), 5, "Catacomb variants should carry distinct carved geometry")
 
     def test_rug_ends_stay_off_the_cell_edge_and_runs_align_by_border(self):
         pieces = {p: (p, overlays.carpet({}, p, "A", "test/rug")) for p in overlays.BORDERS}

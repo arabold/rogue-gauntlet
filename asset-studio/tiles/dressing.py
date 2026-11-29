@@ -129,6 +129,54 @@ def circle(cx, cy, radius, sides=12):
     return np.column_stack([cx + radius * np.cos(a), cy + radius * np.sin(a)])
 
 
+def rect_outline(x0, y0, x1, y1):
+    """A counter-clockwise rectangular opening outline (x, y)."""
+    return np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], float)
+
+
+def stone_slab(x0, y0, z0, x1, y1, z1, slot="kaykit_00", chamfer=.025, shade=None):
+    """A chamfered stone block spanning [x0..x1, y0..y1, z0..z1] with KayKit directional swatch shading."""
+    cx, cy, cz = (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2
+    hx, hy, hz = abs(x1 - x0) / 2, abs(y1 - y0) / 2, abs(z1 - z0) / 2
+    c = min(chamfer, hx * .45, hy * .45, hz * .45)
+    # Build a chamfered box along X with octagonal YZ cross-section, then bevel X ends slightly via hull.
+    p = beam([x0, cy, cz], [x1, cy, cz], [0.0, 1.0, 0.0], hy, hz, slot, chamfer=c)
+    if c > 1e-4 and hx > 2 * c:
+        # Chamfer the +/-X end faces too so every edge catches crisp light like KayKit masonry.
+        inner_x = np.vstack([
+            np.array([[x0 + c, cy + sy * hy, cz + sz * hz] for sy in (-1, 1) for sz in (-1, 1)]),
+            np.array([[x1 - c, cy + sy * hy, cz + sz * hz] for sy in (-1, 1) for sz in (-1, 1)]),
+        ])
+        outer_x = np.vstack([
+            np.array([[x0, cy + sy * (hy - c), cz + sz * (hz - c)] for sy in (-1, 1) for sz in (-1, 1)]),
+            np.array([[x1, cy + sy * (hy - c), cz + sz * (hz - c)] for sy in (-1, 1) for sz in (-1, 1)]),
+        ])
+        p = kit.hull(np.vstack([inner_x, outer_x]), slot)
+    p.normals = corner_normals(p.verts, p.faces, crease=30.0)
+    tri = p.verts[p.faces]
+    n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    s = {"top": .24, "front": .48, "side": .62, "under": .84, **(shade or {})}
+    t = np.where(n[:, 1] > .5, s["top"], np.where(n[:, 1] < -.5, s["under"],
+                 np.where(np.abs(n[:, 2]) > .5, s["front"], s["side"])))
+    p.uv_t = np.repeat(t[:, None], 3, axis=1)
+    return p
+
+
+def iron_ring(cx, cy, z_face, slot="iron", radius=.11, wire=.028):
+    """A forged iron tomb-slab pull ring mounted on a small boss plate at (cx, cy, z_face)."""
+    boss = beam([cx, cy, z_face - .02], [cx, cy, z_face + .045], [0.0, 1.0, 0.0], .075, .075, slot, chamfer=.018)
+    boss.normals = corner_normals(boss.verts, boss.faces, crease=35.0)
+    # Hang the ring slightly below the boss on the front face.
+    a = np.arange(10) * 2 * np.pi / 10
+    center = np.array([cx, cy - radius * .7, z_face + .055])
+    path = center + np.column_stack([np.cos(a) * radius, np.sin(a) * radius, np.zeros(len(a))])
+    th = np.arange(6) * 2 * np.pi / 6
+    ring_piece = kit.sweep(path, np.column_stack([np.cos(th), np.sin(th)]) * wire, slot, up=(0.0, 0.0, 1.0), closed=True)
+    ring_piece.normals = corner_normals(ring_piece.verts, ring_piece.faces, crease=60.0)
+    return [boss, ring_piece]
+
+
 def carve(mesh, holes, slots):
     """Cut holes into the flat face panels and close each with recess or tunnel walls.
 
@@ -347,11 +395,204 @@ WOOD = ("kaykit_04", .45)  # KayKit's plank swatch, as its wooden floors and she
 BOARD_T = {"top": .55, "front": .67, "end": .64, "under": .75}
 
 
+def _decor_item(name, at, yaw=0.0, scale=1.0, tilt=0.0):
+    """Load a KayKit decor prefab and tag its `.decor` name so authored topology is tracked."""
+    p = decor.load(name, at=at, yaw=yaw, scale=scale, tilt=tilt)
+    p.decor = name
+    return p
+
+
+def _carved_cross(cx, cy, z_back, z_front, w=.38, h=.54, arm=.11, slot="kaykit_00"):
+    """A chunky raised carved stone cross centered at (cx, cy) on a tomb slab."""
+    v = stone_slab(cx - arm / 2, cy - h / 2, z_back, cx + arm / 2, cy + h / 2, z_front, slot=slot, chamfer=.018)
+    bar_y = cy + h * .14
+    hbar = stone_slab(cx - w / 2, bar_y - arm / 2, z_back, cx + w / 2, bar_y + arm / 2, z_front, slot=slot, chamfer=.018)
+    return [v, hbar]
+
+
+def catacomb_carved(r, kind, ox, length, mesh, slots):
+    """Carve catacomb recesses, skull niches, ossuaries, embedded skull pockets and wall tombs."""
+    cx = ox + length / 2
+    holes, extras = [], []
+    iron = slots.get("iron", "iron")
+    dark, mid = "kaykit_00", PANEL_SLOT
+
+    if kind == "skull_niches":
+        # Three arched stone niches across the wall, each with a chunky stone sill, keystone and skull.
+        specs = [(-1.12, -14.0, 1.12, False), (0.0, 5.0, 1.16, True), (1.12, -20.0, 1.10, False)]
+        for dx, yaw, scale, add_candle in specs:
+            nx = cx + dx
+            w, sill, top, rise, depth, bevel = .82, .98, 2.74, .41, .34, .065
+            outline = arch(nx, sill, w, top - sill, rise)
+            holes.append({"side": 1, "outline": outline, "depth": depth, "bevel": bevel})
+            # Heavy chamfered dark-stone sill ledge and keystone crowning the arch.
+            extras.append(stone_slab(nx - w / 2 - .08, sill - .15, FACE_Z - depth + .02,
+                                     nx + w / 2 + .08, sill + .02, FACE_Z + .17, slot=dark, chamfer=.025))
+            extras.append(stone_slab(nx - .13, top - .04, FACE_Z - .02,
+                                     nx + .13, top + .18, FACE_Z + .11, slot=dark, chamfer=.02))
+            extras.append(_decor_item("skull", at=(nx, sill + .02, FACE_Z - .09), yaw=yaw, scale=scale))
+            if add_candle:
+                extras.append(_decor_item("candle_melted", at=(nx + .28, sill + .02, FACE_Z + .05), yaw=18, scale=.75))
+
+    elif kind == "ossuary":
+        # Deep arched ossuary bay split by a stone shelf, packed with two rows of catacomb skulls.
+        w, sill, top, rise, depth, bevel = 2.24, .68, 3.12, .56, .40, .09
+        outline = arch(cx, sill, w, top - sill, rise)
+        holes.append({"side": 1, "outline": outline, "depth": depth, "bevel": bevel})
+        back = FACE_Z - depth
+        # Dark-stone surround: broad sill, twin side jambs and middle ossuary shelf.
+        extras.append(stone_slab(cx - w / 2 - .14, sill - .16, back + .02,
+                                 cx + w / 2 + .14, sill + .02, FACE_Z + .18, slot=dark, chamfer=.025))
+        for side in (-1, 1):
+            jx = cx + side * (w / 2 + .06)
+            extras.append(stone_slab(jx - .10, sill - .12, FACE_Z - .02,
+                                     jx + .10, top - rise + .12, FACE_Z + .12, slot=dark, chamfer=.022))
+        shelf_y = 1.66
+        extras.append(stone_slab(cx - w / 2 + bevel - .01, shelf_y, back + .01,
+                                 cx + w / 2 - bevel + .01, shelf_y + .17, FACE_Z + .08, slot=dark, chamfer=.02))
+        # Lower tier: four skulls packed across the sill with room for candles at the ends.
+        for dx, yaw, tilt in ((-.66, 12, 0), (-.22, -8, 0), (.22, 15, 0), (.66, -16, 0)):
+            extras.append(_decor_item("skull", at=(cx + dx, sill + .02, FACE_Z - .13), yaw=yaw, scale=.90, tilt=tilt))
+        # Upper tier: three skulls centered on the upper ossuary shelf.
+        for dx, yaw in ((-.54, -10), (0.0, 4), (.54, 14)):
+            extras.append(_decor_item("skull", at=(cx + dx, shelf_y + .17, FACE_Z - .13), yaw=yaw, scale=.98))
+        extras.append(_decor_item("candle_melted", at=(cx - .96, sill + .02, FACE_Z + .07), yaw=12, scale=.80))
+        extras.append(_decor_item("candle_lit", at=(cx + .96, sill + .02, FACE_Z + .07), yaw=-8, scale=.76))
+
+    elif kind == "embedded_skulls":
+        # Skulls partially embedded into dark carved pockets directly in the stone wall masonry.
+        pockets = [
+            (-1.14, 2.34, 14.0, .98),
+            (-.34, 2.62, -9.0, 1.04),
+            (.56, 2.40, 16.0, 1.00),
+            (1.18, 1.56, -18.0, .96),
+            (-.74, 1.24, -11.0, 1.04),
+            (.22, 1.38, 8.0, 1.00),
+        ]
+        for dx, cy_p, yaw, sc in pockets:
+            px = cx + dx
+            outline = arch(px, cy_p - .25, .48, .54, .22, segments=7)
+            holes.append({"side": 1, "outline": outline, "depth": .26, "bevel": .035})
+            # Skull seated half-deep so the cranium is mortared in and the face emerges from the stone.
+            extras.append(_decor_item("skull", at=(px, cy_p - .23, FACE_Z - .04), yaw=yaw, scale=sc))
+        # Chunky dark stone collar blocks mortared near several pockets so it feels built into the wall.
+        for bx, by, bw, bh in ((-1.14, 1.98, .56, .12), (.56, 2.04, .56, .12), (-.74, .88, .58, .12), (.22, 1.02, .56, .12)):
+            extras.append(stone_slab(cx + bx - bw / 2, by, FACE_Z - .02,
+                                     cx + bx + bw / 2, by + bh, FACE_Z + .09, slot=dark, chamfer=.018))
+        # Reuse a couple of KayKit's own accent bricks framing the masonry.
+        bricks = cut_bricks(mesh, rect_outline(cx - 1.5, .8, cx + 1.5, 3.0))
+        if bricks:
+            for k, (bx, by) in enumerate(((-1.38, 1.48), (1.32, 2.52), (-.12, 1.94))):
+                extras.append(moved(bricks[k % len(bricks)], (cx + bx, by)))
+
+    elif kind == "wall_tombs":
+        # Two stacked horizontal catacomb burial loculi: upper slab sealed with carved cross & iron rings,
+        # lower slab shifted slightly ajar revealing a skull in the dark tomb cavity.
+        w, depth, bevel = 2.48, .36, .055
+        back = FACE_Z - depth
+        for y0, y1 in ((.66, 1.66), (1.98, 2.98)):
+            holes.append({"side": 1, "outline": rect_outline(cx - w / 2, y0, cx + w / 2, y1), "depth": depth, "bevel": bevel})
+        # Heavy dark-stone lower sill, middle divider bar and top cornice molding.
+        extras.append(stone_slab(cx - w / 2 - .12, .50, back + .02, cx + w / 2 + .12, .68, FACE_Z + .17, slot=dark, chamfer=.025))
+        extras.append(stone_slab(cx - w / 2 - .12, 1.66, back + .02, cx + w / 2 + .12, 1.98, FACE_Z + .14, slot=dark, chamfer=.025))
+        extras.append(stone_slab(cx - w / 2 - .12, 2.98, FACE_Z - .02, cx + w / 2 + .12, 3.16, FACE_Z + .13, slot=dark, chamfer=.022))
+        # Upper sealed stone tomb slab with beveled face, carved cross and twin iron ring pulls.
+        slab_z0, slab_z1 = back + .08, FACE_Z + .02
+        extras.append(stone_slab(cx - 1.15, 2.04, slab_z0, cx + 1.15, 2.92, slab_z1, slot=mid, chamfer=.035))
+        extras.append(stone_slab(cx - .98, 2.16, slab_z1 - .02, cx + .98, 2.80, slab_z1 + .05, slot=dark, chamfer=.02))
+        extras.append(stone_slab(cx - .86, 2.24, slab_z1 + .02, cx + .86, 2.72, slab_z1 + .07, slot=mid, chamfer=.018))
+        extras += _carved_cross(cx, 2.48, slab_z1 + .04, slab_z1 + .11, w=.34, h=.42, arm=.095, slot=dark)
+        for sx in (-.88, .88):
+            extras += iron_ring(cx + sx, 2.52, slab_z1 + .03, slot=iron, radius=.095, wire=.024)
+        # Lower tomb slab slid left/ajar, exposing a dark burial opening with a skull inside.
+        extras.append(stone_slab(cx - 1.15, .70, slab_z0, cx + .56, 1.60, slab_z1 + .02, slot=mid, chamfer=.035))
+        extras += _carved_cross(cx - .32, 1.15, slab_z1, slab_z1 + .09, w=.30, h=.38, arm=.09, slot=dark)
+        extras += iron_ring(cx - .88, 1.20, slab_z1 + .02, slot=iron, radius=.095, wire=.024)
+        extras.append(_decor_item("skull", at=(cx + .88, .70, FACE_Z - .13), yaw=-24, scale=.98))
+        extras.append(_decor_item("candle_melted", at=(cx + 1.12, .68, FACE_Z + .07), yaw=10, scale=.82))
+
+    elif kind == "sepulcher":
+        # Monumental built-in wall tomb: flanked by dark-stone pilasters & stepped cornice, holding a built-in
+        # stone sarcophagus chest in the lower half and a skull flanked by candles on the tomb lid above.
+        w, sill, top, rise, depth, bevel = 2.04, .56, 3.16, .58, .38, .08
+        back = FACE_Z - depth
+        holes.append({"side": 1, "outline": arch(cx, sill, w, top - sill, rise), "depth": depth, "bevel": bevel})
+        # Twin fluted-style dark-stone pilasters with plinth bases and capitals, plus top cornice.
+        for side in (-1, 1):
+            px = cx + side * 1.18
+            extras.append(stone_slab(px - .17, .42, FACE_Z - .02, px + .17, .70, FACE_Z + .20, slot=dark, chamfer=.025))
+            extras.append(stone_slab(px - .13, .68, FACE_Z - .02, px + .13, 3.06, FACE_Z + .17, slot=dark, chamfer=.022))
+            extras.append(stone_slab(px - .18, 3.04, FACE_Z - .02, px + .18, 3.24, FACE_Z + .21, slot=dark, chamfer=.025))
+        extras.append(stone_slab(cx - 1.44, 3.22, FACE_Z - .02, cx + 1.44, 3.40, FACE_Z + .22, slot=dark, chamfer=.025))
+        # Built-in stone sarcophagus chest occupying the lower niche.
+        extras.append(stone_slab(cx - .92, sill, back + .02, cx + .92, 1.48, FACE_Z + .13, slot=mid, chamfer=.03))
+        extras.append(stone_slab(cx - .74, sill + .16, FACE_Z + .10, cx + .74, 1.32, FACE_Z + .17, slot=dark, chamfer=.02))
+        extras += _carved_cross(cx, 1.02, FACE_Z + .14, FACE_Z + .22, w=.38, h=.48, arm=.10, slot=mid)
+        # Heavy overhanging dark-stone sarcophagus lid slab.
+        extras.append(stone_slab(cx - 1.00, 1.46, back + .02, cx + 1.00, 1.66, FACE_Z + .20, slot=dark, chamfer=.028))
+        # Ceremonial skull and candles atop the tomb slab inside the arched recess.
+        extras.append(_decor_item("skull", at=(cx, 1.66, FACE_Z - .08), yaw=-6, scale=1.16))
+        extras.append(_decor_item("candle_lit", at=(cx - .60, 1.66, FACE_Z + .02), yaw=12, scale=.92))
+        extras.append(_decor_item("candle_melted", at=(cx + .58, 1.66, FACE_Z + .04), yaw=-15, scale=.90))
+
+    elif kind == "crypt_grid":
+        # 2x2 grid of arched catacomb wall crypts with varied contents: paired skulls, sealed tomb plaque,
+        # skull + candle, and candles + votive coins.
+        w, h, rise, depth, bevel = 1.10, 1.00, .24, .34, .05
+        back = FACE_Z - depth
+        cells = [
+            (-.78, 2.02, "twin_skulls"),
+            (.78, 2.02, "plaque"),
+            (-.78, .78, "skull_candle"),
+            (.78, .78, "votive"),
+        ]
+        for dx, y0, cell_kind in cells:
+            nx = cx + dx
+            holes.append({"side": 1, "outline": arch(nx, y0, w, h, rise, segments=7), "depth": depth, "bevel": bevel})
+            extras.append(stone_slab(nx - w / 2 - .07, y0 - .13, back + .02,
+                                     nx + w / 2 + .07, y0 + .02, FACE_Z + .15, slot=dark, chamfer=.022))
+            if cell_kind == "twin_skulls":
+                extras.append(_decor_item("skull", at=(nx - .22, y0 + .02, FACE_Z - .11), yaw=16, scale=.88))
+                extras.append(_decor_item("skull", at=(nx + .22, y0 + .02, FACE_Z - .11), yaw=-18, scale=.86))
+            elif cell_kind == "plaque":
+                extras.append(stone_slab(nx - .44, y0 + .04, back + .08, nx + .44, y0 + .74, FACE_Z + .01, slot=mid, chamfer=.028))
+                extras += _carved_cross(nx - .07, y0 + .39, FACE_Z - .01, FACE_Z + .08, w=.24, h=.36, arm=.08, slot=dark)
+                extras += iron_ring(nx + .27, y0 + .42, FACE_Z + .01, slot=iron, radius=.072, wire=.02)
+            elif cell_kind == "skull_candle":
+                extras.append(_decor_item("skull", at=(nx - .12, y0 + .02, FACE_Z - .10), yaw=-10, scale=1.00))
+                extras.append(_decor_item("candle_melted", at=(nx + .28, y0 + .02, FACE_Z + .02), yaw=14, scale=.80))
+            elif cell_kind == "votive":
+                extras.append(_decor_item("candles", at=(nx - .14, y0 + .02, FACE_Z - .06), yaw=12, scale=1.18))
+                extras.append(_decor_item("coins", at=(nx + .26, y0 + .02, FACE_Z - .04), yaw=20, scale=1.05))
+
+    elif kind == "half_niche":
+        # Single arched skull niche centered on a half wall (x in [0, 2]).
+        w, sill, top, rise, depth, bevel = .92, 1.16, 2.74, .42, .34, .065
+        holes.append({"side": 1, "outline": arch(cx, sill, w, top - sill, rise), "depth": depth, "bevel": bevel})
+        extras.append(stone_slab(cx - w / 2 - .08, sill - .15, FACE_Z - depth + .02,
+                                 cx + w / 2 + .08, sill + .02, FACE_Z + .17, slot=dark, chamfer=.025))
+        extras.append(stone_slab(cx - .13, top - .04, FACE_Z - .02,
+                                 cx + .13, top + .18, FACE_Z + .11, slot=dark, chamfer=.02))
+        extras.append(_decor_item("skull", at=(cx, sill + .02, FACE_Z - .09), yaw=-8, scale=1.12))
+
+    elif kind == "half_embedded":
+        # Two embedded skulls + a small carved stone plaque on a half wall.
+        for dx, cy_p, yaw, sc in ((-.30, 2.34, 12.0, .98), (.26, 1.38, -14.0, 1.00)):
+            px = cx + dx
+            holes.append({"side": 1, "outline": arch(px, cy_p - .25, .48, .54, .22, segments=7), "depth": .26, "bevel": .035})
+            extras.append(_decor_item("skull", at=(px, cy_p - .23, FACE_Z - .04), yaw=yaw, scale=sc))
+        extras.append(stone_slab(cx + .04, 2.08, FACE_Z - .02, cx + .56, 2.66, FACE_Z + .08, slot=dark, chamfer=.02))
+        extras += _carved_cross(cx + .30, 2.37, FACE_Z + .06, FACE_Z + .12, w=.24, h=.34, arm=.075, slot=mid)
+
+    return holes, extras
+
+
 def carved(design, piece, variant, r, mesh, slots):
     """Choose this variant's openings and carve them; returns the wall and what fills them.
 
     Only straight pieces carry openings. The front face gets one KayKit-style alcove (`alcove.chance`),
     furnished from `alcove.contents` in turn by variant letter, so a family's variants show every kind.
+    Catacomb variants (`catacomb`) carve skull niches, ossuaries, embedded skull pockets and wall tombs.
     KayKit's own accent bricks that the opening removes are set into its back. `pipes` run drain pipes
     through both faces. (Breaches are KayKit's own `wall_broken`.)
     """
@@ -360,6 +601,14 @@ def carved(design, piece, variant, r, mesh, slots):
     (ox, _), _, length = PIECES[piece][0]
     x0, x1 = ox + .55, ox + length - .55
     holes, extras = [], []
+    catacomb = design.get("catacomb")
+    if catacomb:
+        kinds = catacomb.get(piece, catacomb.get("wall", [])) if isinstance(catacomb, dict) else catacomb
+        if kinds:
+            kind = kinds[(ord(variant) - ord("A")) % len(kinds)]
+            c_holes, c_extras = catacomb_carved(r, kind, ox, length, mesh, slots)
+            holes += c_holes
+            extras += c_extras
     alcove = design.get("alcove")
     if alcove and r.random() < alcove.get("chance", 1.0):
         shape = {**ALCOVE, **{k: v for k, v in alcove.items() if k in ALCOVE}}
