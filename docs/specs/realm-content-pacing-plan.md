@@ -39,6 +39,6 @@ If playtests call for spawning near a graveyard as well as inside it, consider r
 
 ## Open decisions
 
-1. **The Cathedral's gatekeeper.** The [roster plan](realm-monster-roster-plan.md) proposes the lich, which summons the Garrison's skeletons. A vampire lord fits the Cathedral as the vampire's seat better and leaves the undead to the Garrison. Choosing it means a new monster concept in place of the lich, and an update to the roster plan.
+1. **The Cathedral's gatekeeper.** The [roster plan](realm-monster-roster-plan.md) proposes the lich, which summons the Garrison's skeletons. The [realm arc](../realms-and-monster-design.md#the-realm-arc) makes the Cathedral the temple built around the World-Anchor, held by its undying priest, so [floor progression](floor-progression-plan.md#open-decisions) recommends the existing Vampire Overlord as its gatekeeper and the Anchor's guardian. Choosing him updates the roster plan.
 2. **Merchants.** Every realm stands the quartermaster until realm merchants exist. A cheap step between the two would be a reskinned keeper per realm, such as an orc fence in the Prison or a gnome trader in the Mines.
 3. **Bridging rooms.** Planned in [realm transitions](realm-transitions-plan.md): descent rooms in the next realm's look, and rooms built in the neighbouring realm's look on the floors around each border.

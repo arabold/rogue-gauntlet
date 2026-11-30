@@ -10,7 +10,7 @@ Layout, access, and discovery are independent:
 
 | Layer | Question | Examples |
 | --- | --- | --- |
-| Layout | Which locations exist, and how are they connected? | A required cell block, optional armory, corridor loop |
+| Layout | Which locations exist, and how are they connected? | The gatekeeper's hall, an optional armory, a corridor loop |
 | Access | What permits passage or use? | Opening a door, picking a lock, presenting a key, defeating a boss |
 | Discovery | Does the player know a connection exists? | An ordinary doorway or a concealed passage revealed nearby |
 
@@ -18,21 +18,21 @@ A concealed passage may also be locked. Discovering it does not unlock or open i
 
 ## Realm room pools and floor recipes
 
-Each realm offers its own rooms over windows of its floors, picks each floor's plan, and gives each floor one headline room ([realm content](realm-content.md)). A shared room may belong to several realms and change with their themes; sewers do not enter the Garrison merely because they are in the repository. Selection permissions and weights do not guarantee placement.
+Each realm offers rooms by weight over windows of its floors, picks each floor's plan, and gives each floor one headline room when one fits ([realm content](realm-content.md)). A shared room may belong to several realms and change with their themes, and a realm may offer another realm's room, built in that room's own look, at a low weight; content does not enter a realm merely because it is in the repository. Weights shape a floor but never guarantee a room, and runs differ in the rooms they meet ([floor progression](specs/floor-progression-plan.md)).
 
-A floor recipe defines required locations, optional branches, encounter roles, access features, and secret opportunities. Required locations reserve space before optional filler. Recipes distinguish three independent obligations:
+A floor guarantees as little as it can, so that it always builds: its entrance, its descent and, on a gatekeeper floor, the gatekeeper's hall. Everything else (headlines, ordinary rooms, branches, encounters, access features, secrets) is a chance, dropped when it does not fit. The guarantees distinguish three independent obligations:
 
 | Obligation | Guarantee | Example |
 | --- | --- | --- |
-| Must exist | The location appears on the floor | A prison wing |
+| Must exist | The location appears on the floor | The gatekeeper's hall |
 | Must traverse | Every legal route to a specified destination passes through the location | A checkpoint before the exit section |
 | Must complete | A named objective is satisfied before an action or route is enabled | Defeat the Warden before descending |
 
 A location may carry more than one obligation. Passing through a boss room does not prove the boss was defeated. Conversely, requiring a boss defeat does not require every approach to the staircase to pass through the boss room.
 
-Today the boss room of a gatekeeper floor and the trap gauntlet before a descent are must-traverse, checked on the finished floor, and the gatekeeper's defeat is a must-complete objective for descending. Nothing yet guarantees a location: a floor's headline is placed first but dropped when it does not fit.
+Today the boss room of a gatekeeper floor and the trap gauntlet before a descent are must-traverse, checked on the finished floor, and the gatekeeper's defeat is a must-complete objective for descending. Only the boss room must exist: a floor's headline is placed first but dropped when it does not fit, every other room is drawn by weight, and a trap gauntlet that cannot be built in a few attempts is left out.
 
-The intended process is to plan locations and connections, place their geometry, then validate the finished walkable floor. Required traversal must survive real corridor junctions and loops, not merely look correct in a room diagram. Optional loops are welcome when they preserve the recipe's obligations. If optional content does not fit, omit it; never silently omit a required location or its access solution. Existing rooms can stand in for a recipe role (a cell block, the Warden's hall); new monsters, tile kits or a dedicated shop room are not prerequisites.
+The intended process is to plan locations and connections, place their geometry, then validate the finished walkable floor. Required traversal must survive real corridor junctions and loops, not merely look correct in a room diagram. Optional loops are welcome when they preserve the recipe's obligations. If optional content does not fit, omit it; never silently omit a required location or its access solution. Special floors (the labyrinth, a gauntlet floor) fall back to an ordinary plan after bounded attempts rather than fail.
 
 ## Connections and doors
 
