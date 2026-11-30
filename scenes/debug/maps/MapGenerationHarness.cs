@@ -69,6 +69,7 @@ public partial class MapGenerationHarness : Node3D
 		Controls.AddChild(buttons);
 		AddButton(buttons, "Rebuild", RequestRegeneration);
 		AddButton(buttons, "Next seed", NextSeed);
+		AddButton(Controls, "World report", () => WriteWorldReport());
 		Controls.AddChild(new Label { Text = "R: next seed" });
 	}
 
@@ -94,6 +95,23 @@ public partial class MapGenerationHarness : Node3D
 		var button = new Button { Text = title, CustomMinimumSize = new(120, 36), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		button.Pressed += action;
 		parent.AddChild(button);
+	}
+
+	/// <summary>Where <see cref="WriteWorldReport"/> writes the report.</summary>
+	public const string WorldReportPath = "user://world_report.md";
+
+	/// <summary>
+	/// Audits the generator's world (<see cref="WorldAudit"/>) and writes its report to <see cref="WorldReportPath"/>: the
+	/// gaps, the dead content and what every realm floor can hold. The status line names the file and the counts.
+	/// </summary>
+	public WorldAudit WriteWorldReport()
+	{
+		var audit = WorldAudit.OfShippedContent(Generator.Atlas, Generator.Rooms, Generator.MobFactory, Generator.GetParentOrNull<Level>()?.ThreatProfile);
+		using (var file = FileAccess.Open(WorldReportPath, FileAccess.ModeFlags.Write)) file.StoreString(audit.Report());
+		string path = ProjectSettings.GlobalizePath(WorldReportPath);
+		Status.Text = $"World report: {audit.Gaps.Count()} gaps, {audit.Findings.Count(finding => finding.Kind == WorldFindingKind.Dead)} dead · {path}";
+		GD.Print($"World report written to {path}");
+		return audit;
 	}
 
 	/// <summary>Previews another realm, at the same floor of it, with its rooms, corridors and floor plans.</summary>

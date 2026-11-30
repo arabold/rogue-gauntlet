@@ -1,6 +1,6 @@
 # World atlas and content placement
 
-Status: slice 1 implemented (the atlas, look and motif tags, the floor's place); slices 2–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
+Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slices 3–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
 
 ## The problem
 
@@ -247,8 +247,14 @@ Slice 1: the atlas, tags and the floor's place (behavior-neutral; implemented)
 Left for later slices: realm, feature and room tags, `WorldRun` and `RunSchedule` (slice 6), and the place's role, plan
 override and lighting (slices 3 and 6).
 
-Slice 2: the report and the audit (behavior-neutral)
-+ scenes/world/WorldAudit.cs, a report script, tests/WorldAuditTest.cs
+Slice 2: the report and the audit (behavior-neutral; implemented)
++ scenes/world/WorldAudit.cs                          surveys every realm floor; gaps, dead content, stand-ins; Report()
+~ scenes/debug/maps/MapGenerationHarness.cs           World report button: writes user://world_report.md
++ tests/WorldAuditTest.cs                             the shipped world has no gaps; a planted gap and dead look are found
+
+The audit fails tests on gaps only. Dead content and stand-ins are printed until slice 3 resolves today's list (the
+mossy and overgrown walls, unused look variants of seven rooms, the gatekeeper hall's Mines variant, the Cathedral's
+stand-in encounters); then dead content fails too.
 
 Slice 3: placements on rooms, styles, steps and plans
 + scenes/world/PlacementProfile.cs, FloorFeature.cs
@@ -299,8 +305,8 @@ Slices 3–6 each move one family, so a mistake stays local. Each runs the audit
 1. **Rooms own their placements** (2026-11-30). Adding a room is one file, and the generated report replaces the realm schedules as the per-realm overview.
 2. **Tags are resources** (2026-11-30), like `StatusCondition`: no typos, safe renames, pickable in the Inspector, and room for more information later.
 3. **The atlas owns where gear appears** (2026-11-30): gear bands come from `GearOverlapFloors` and item placements, and the balance model reads them through the export. Gear can also belong to one kind of floor (one-off content above).
+4. **The world report is generated on demand** for now, from the map harness's **World report** button, so no committed copy goes stale. A committed copy with a test that fails when it is stale can follow if the report should show up in reviews.
 
 ## Open decisions
 
-1. **The world report.** Commit it with a test that fails when it is stale, or generate it on demand from the map harness.
-2. **Monster groups** (for the monster sessions). Recommended: one catalog of groups, each with a placement (tier band, afterwards weight, preferred tags at both scales), and gatekeepers and nests staying on their realms. The alternative keeps per-realm group lists, each entry with a placement.
+1. **Monster groups** (for the monster sessions). Recommended: one catalog of groups, each with a placement (tier band, afterwards weight, preferred tags at both scales), and gatekeepers and nests staying on their realms. The alternative keeps per-realm group lists, each entry with a placement.
