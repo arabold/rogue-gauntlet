@@ -4,8 +4,9 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Previews whole floors from the production generator: any realm's first depth with any floor profile and seed, from a
-/// bright top-down overview. Rooms alone, and walking through them, live in the room generation harness.
+/// Previews whole floors from the production generator: any floor of any realm, built from the realm's own plans as the
+/// game builds it or from any floor profile, with any seed, from a bright top-down overview. Rooms alone, and walking
+/// through them, live in the room generation harness.
 /// </summary>
 public partial class MapGenerationHarness : Node3D
 {
@@ -15,7 +16,9 @@ public partial class MapGenerationHarness : Node3D
 	[Export] public MapGenerator Generator { get; set; }
 	[Export] public Airflow Airflow { get; set; }
 	[Export] public int SelectedRealm { get; set; }
-	/// <summary>Index into <see cref="Profiles"/>; out of range picks the generator's own profile, else the cluster layout.</summary>
+	/// <summary>The realm's floor to build, from 1; its last floor shows the descent into the next realm.</summary>
+	[Export] public int SelectedFloor { get; set; } = 1;
+	/// <summary>Index into <see cref="Profiles"/>; -1 builds from the realm's own plans, a gatekeeper floor's boss plan included.</summary>
 	[Export] public int SelectedProfile { get; set; } = -1;
 	[Export] public Camera3D PreviewCamera { get; set; }
 	[Export] public Container Controls { get; set; }
@@ -26,7 +29,7 @@ public partial class MapGenerationHarness : Node3D
 	public Realm Realm => Generator.Realms[SelectedRealm];
 	public IReadOnlyList<(FloorProfile Resource, string Path)> Profiles { get; private set; } = [];
 
-	private OptionButton _profilePicker, _realmPicker;
+	private OptionButton _floorPicker, _profilePicker, _realmPicker;
 	private SpinBox _seedInput;
 	private bool _syncing;
 	private bool _regenerationPending;
@@ -40,29 +43,22 @@ public partial class MapGenerationHarness : Node3D
 			GD.PushError(LastError);
 			return;
 		}
-		LoadProfiles();
-		BuildControls();
-		SelectedRealm = Mathf.Clamp(SelectedRealm, 0, Generator.Realms.Length - 1);
-		Regenerate();
-	}
-
-	private void LoadProfiles()
-	{
 		Profiles = DebugCatalog.Resources<FloorProfile>(FloorProfilesDir);
-		if (Profiles.Count == 0 || SelectedProfile >= 0 && SelectedProfile < Profiles.Count) return;
-		string preferred = Generator.Profile?.ResourcePath;
-		int index = Profiles.ToList().FindIndex(entry => !string.IsNullOrEmpty(preferred) && entry.Path == preferred);
-		if (index < 0) index = Profiles.ToList().FindIndex(entry => entry.Path.EndsWith("/cluster.tres", StringComparison.OrdinalIgnoreCase));
-		SelectedProfile = Mathf.Max(index, 0);
+		SelectedProfile = Mathf.Clamp(SelectedProfile, -1, Profiles.Count - 1);
+		SelectedRealm = Mathf.Clamp(SelectedRealm, 0, Generator.Realms.Length - 1);
+		SelectedFloor = Mathf.Clamp(SelectedFloor, 1, Realm.FloorCount);
+		BuildControls();
+		Regenerate();
 	}
 
 	private void BuildControls()
 	{
 		_realmPicker = Picker("Realm", SelectRealm);
 		foreach (var realm in Generator.Realms) _realmPicker.AddItem($"{realm.Id.Capitalize()} ({realm.FirstDepth}–{realm.LastDepth})");
-		_profilePicker = Picker("Profile", SelectProfile);
+		_floorPicker = Picker("Floor", index => SelectFloor(index + 1));
+		_profilePicker = Picker("Profile", index => SelectProfile(index - 1));
+		_profilePicker.AddItem("Realm's plans");
 		foreach (var (_, path) in Profiles) _profilePicker.AddItem(path.GetFile().GetBaseName().Replace('_', ' ').Capitalize());
-		_profilePicker.GetParent<Control>().Visible = Profiles.Count > 0;
 
 		_seedInput = new SpinBox { MinValue = 0, MaxValue = uint.MaxValue, Step = 1, CustomMinimumSize = new(180, 0) };
 		_seedInput.ValueChanged += value => { if (!_syncing) { Seed = (uint)value; RequestRegeneration(); } };
@@ -100,18 +96,26 @@ public partial class MapGenerationHarness : Node3D
 		parent.AddChild(button);
 	}
 
-	/// <summary>Previews another realm's first depth, with its rooms, corridors and floor plan.</summary>
+	/// <summary>Previews another realm, at the same floor of it, with its rooms, corridors and floor plans.</summary>
 	public void SelectRealm(int index)
 	{
 		SelectedRealm = Mathf.Clamp(index, 0, Generator.Realms.Length - 1);
+		SelectedFloor = Mathf.Clamp(SelectedFloor, 1, Realm.FloorCount);
 		RequestRegeneration();
 	}
 
-	/// <summary>Builds the next floors from another floor profile: its layout, map size and room count.</summary>
+	/// <summary>Previews another floor of the realm, from 1: its schedule, motifs and, on the last, its descent.</summary>
+	public void SelectFloor(int floor)
+	{
+		SelectedFloor = Mathf.Clamp(floor, 1, Realm.FloorCount);
+		RequestRegeneration();
+	}
+
+	/// <summary>Builds the next floors from another floor profile (its layout, map size and room count), or from the
+	/// realm's own plans with -1.</summary>
 	public void SelectProfile(int index)
 	{
-		if (Profiles.Count == 0) return;
-		SelectedProfile = Mathf.Clamp(index, 0, Profiles.Count - 1);
+		SelectedProfile = Mathf.Clamp(index, -1, Profiles.Count - 1);
 		RequestRegeneration();
 	}
 
@@ -129,22 +133,21 @@ public partial class MapGenerationHarness : Node3D
 		if (_regenerationPending) Regenerate();
 	}
 
-	/// <summary>Generates the selected realm's first depth with the production pipeline and frames it.</summary>
+	/// <summary>Generates the selected floor of the selected realm with the production pipeline and frames it.</summary>
 	public void Regenerate()
 	{
 		_regenerationPending = false;
 		LastError = "";
 		try
 		{
-			Generator.DungeonDepth = Realm.FirstDepth;
-			if (SelectedProfile >= 0 && SelectedProfile < Profiles.Count) Generator.Profile = Profiles[SelectedProfile].Resource;
+			Generator.DungeonDepth = Realm.DepthOf(SelectedFloor);
+			Generator.Profile = SelectedProfile >= 0 ? Profiles[SelectedProfile].Resource : null;
 			Generator.Seed = Seed;
 			Generator.GenerateMap(false);
 			FrameFloor();
-			string profileName = SelectedProfile >= 0 && SelectedProfile < Profiles.Count
-				? Profiles[SelectedProfile].Path.GetFile().GetBaseName()
-				: Generator.Profile?.GetType().Name ?? "custom";
-			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Seed {Seed} · {Generator.Floor.Rooms.Count} rooms";
+			string profileName = Generator.CurrentProfile?.ResourcePath.GetFile().GetBaseName() ?? "custom";
+			string descent = Generator.CurrentRealmFloor?.DescentTheme is { } theme ? $" · descends into {theme}" : "";
+			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Seed {Seed} · {Generator.Floor.Rooms.Count} rooms{descent}";
 			Airflow?.Bind(Generator);
 		}
 		catch (InvalidOperationException error)
@@ -188,7 +191,10 @@ public partial class MapGenerationHarness : Node3D
 		if (_realmPicker == null) return;
 		_syncing = true;
 		_realmPicker.Select(SelectedRealm);
-		if (Profiles.Count > 0) _profilePicker.Select(Mathf.Clamp(SelectedProfile, 0, Profiles.Count - 1));
+		_floorPicker.Clear();
+		for (int floor = 1; floor <= Realm.FloorCount; floor++) _floorPicker.AddItem($"{floor} (depth {Realm.DepthOf(floor)})");
+		_floorPicker.Select(SelectedFloor - 1);
+		_profilePicker.Select(SelectedProfile + 1);
 		_seedInput.SetValueNoSignal(Seed);
 		_syncing = false;
 	}

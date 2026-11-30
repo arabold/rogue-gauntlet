@@ -101,7 +101,9 @@ public static partial class RoomAssembler
 					var selected = Weighted.Pick(unfailed, def => def.Weight, pickRng);
 					var memberOptions = new RoomAssemblyOptions
 					{
-						Realm = options.Realm,
+						// Each member builds in the look its floor's pool resolves, such as an exit in the next realm's.
+						Realm = pool?.ThemeOf(selected) ?? options.Realm,
+						Contrast = pool != null ? pool.ContrastOf(selected) : options.Contrast,
 						Motifs = options.Motifs,
 						Furnish = options.Furnish,
 						AllowSecretDoors = member.AllowSecretDoors ? options.AllowSecretDoors : false,
@@ -238,7 +240,7 @@ public static partial class RoomAssembler
 
 		return raw.Where(def =>
 		{
-			if (def == null || !def.SupportsRealm(realm)) return false;
+			if (def == null || !def.SupportsRealm(pool?.ThemeOf(def) ?? realm)) return false;
 			if (def is RoomType rt)
 			{
 				if (maxDoorways.HasValue && rt.MinDoorways > maxDoorways.Value) return false;

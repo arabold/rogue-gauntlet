@@ -499,28 +499,46 @@ public class GeneratedFloorSweepTest
 	}
 
 	/// <summary>
-	/// The shipped level builds its gatekeeper floor from its boss profile: the gatekeeper finds room in the boss room or
-	/// the descent's room behind it, and the descent cannot be reached without passing through the boss room.
+	/// The shipped level's last floor of every realm with a realm below, on two seeds each, from its realm's own plans. A
+	/// gatekeeper floor builds from its boss profile: the gatekeeper finds room in the boss room or the descent's room
+	/// behind it, and the descent cannot be reached without passing through the boss room. The descent room is built in
+	/// the look of the realm below, so the stairs open into the next realm, and its walls meet the floor's corridors as
+	/// every other room's do.
 	/// </summary>
 	[TestCase]
-	public async Task ShippedGatekeeperFloorsLeadThroughTheBossRoom()
+	public async Task ShippedLastFloorsGuardTheirDescentAndOpenIntoTheNextRealm()
 	{
 		var (runner, level) = await TestFactories.GenerateLevel(1, TestFactories.GarrisonGatekeeperDepth);
 		using (runner)
 		{
 			var generator = level.MapGenerator;
 			var contracts = new FloorContracts();
-			for (ulong seed = 1; seed <= 3; seed++)
+			var realms = generator.Realms.Where(realm => realm != null).ToArray();
+			var lastDepths = realms.Select(realm => realm.LastDepth).Where(depth => realms.Any(realm => realm.Covers(depth + 1))).ToArray();
+			int gatekeeperFloors = 0;
+			// Two seeds per floor: a room in another look meets the corridors' wall family where they touch, and those joins
+			// depend on the layout.
+			var floors = lastDepths.SelectMany(depth => new[] { (Seed: 1UL, Depth: depth), (Seed: 2UL, Depth: depth) }).ToArray();
+			for (int index = 0; index < floors.Length; index++)
 			{
-				if (seed > 1)
+				var (seed, depth) = floors[index];
+				// Let the previous floor's freed rooms go before the next one piles up.
+				if (index > 0) await generator.ToSignal(generator.GetTree(), SceneTree.SignalName.ProcessFrame);
+				if (index > 0 || level.Depth != depth)
 				{
-					level.ConfigureGeneration(new RunState(seed), TestFactories.GarrisonGatekeeperDepth, null, null);
+					level.ConfigureGeneration(new RunState(seed), depth, null, null);
 					level.Generate();
 				}
-				string label = $"gatekeeper floor seed {seed} ({generator.CurrentRealm.Id})";
+				string label = $"last floor seed {seed} depth {depth} ({generator.CurrentRealm.Id})";
 				contracts.Check(generator, label);
 
 				var floor = generator.Floor;
+				string below = realms.First(realm => realm.Covers(depth + 1)).Theme;
+				string built = floor.Descent?.GetAncestorOrNull<Room>()?.Theme;
+				if (built != below) contracts.Fail("descent look", $"{label}: the descent room is built in '{built}', not the realm below's '{below}'");
+				if (floor.Encounter?.GatekeeperId == null) continue;
+				gatekeeperFloors++;
+
 				var bossRoom = floor.Rooms.FirstOrDefault(r => r.SlotId == "boss");
 				int descentRoom = generator.RoomRegionFor(floor.Descent);
 				if (bossRoom == null || descentRoom < 0)
@@ -537,10 +555,9 @@ public class GeneratedFloorSweepTest
 				var reached = AccessSolutionValidator.Reachable(generator.Map, generator.Map.WorldToTile(floor.Arrival.GlobalPosition), blocked);
 				if (floor.Rooms[descentRoom].Tiles.Any(reached.Contains))
 					contracts.Fail("connectivity", $"{label}: the descent is reachable around the boss room");
-
-				await generator.ToSignal(generator.GetTree(), SceneTree.SignalName.ProcessFrame);
 			}
 			contracts.AssertHeld();
+			AssertInt(gatekeeperFloors).IsGreater(0);
 		}
 	}
 
@@ -569,7 +586,7 @@ public class GeneratedFloorSweepTest
 		{
 			["generation"] = [], ["wall gaps"] = [], ["overlapping wall pieces"] = [], ["doorway frames overlapping walls"] = [],
 			["connectivity"] = [], ["doors outside their doorways"] = [], ["solid corridor props in doorways"] = [],
-			["corridor wall props off their wall"] = [],
+			["corridor wall props off their wall"] = [], ["descent look"] = [],
 		};
 
 		public int Doors { get; private set; }
