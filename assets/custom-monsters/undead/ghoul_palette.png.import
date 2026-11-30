@@ -2,25 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjq10e40inpib"
-path.s3tc="res://.godot/imported/ghoul_ghoul_texture.png-7c67c8156d338298ac42e027cd8ea72e.s3tc.ctex"
-path.etc2="res://.godot/imported/ghoul_ghoul_texture.png-7c67c8156d338298ac42e027cd8ea72e.etc2.ctex"
+uid="uid://b4fw3mraj6rtb"
+path="res://.godot/imported/ghoul_palette.png-150dc3e5f259b4117441bfd78e16bc4c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "1cd7ce471c9c600c62b445de60de39ff"
+"md5": "9b1701863d8e86e52fe03c531ef197f6"
 }
 
 [deps]
 
-source_file="res://assets/custom-monsters/undead/ghoul_ghoul_texture.png"
-dest_files=["res://.godot/imported/ghoul_ghoul_texture.png-7c67c8156d338298ac42e027cd8ea72e.s3tc.ctex", "res://.godot/imported/ghoul_ghoul_texture.png-7c67c8156d338298ac42e027cd8ea72e.etc2.ctex"]
+source_file="res://assets/custom-monsters/undead/ghoul_palette.png"
+dest_files=["res://.godot/imported/ghoul_palette.png-150dc3e5f259b4117441bfd78e16bc4c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -42,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

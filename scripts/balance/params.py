@@ -209,6 +209,8 @@ PACKS = [
     dict(name="patrol",        first=2, last=0, weight=2, members=["standard", "fodder"]),
     dict(name="sentry",        first=2, last=0, weight=1, members=["shooter"]),
     dict(name="warband",       first=3, last=0, weight=2, members=["standard", "standard", "caster"]),
+    dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),
+    dict(name="ghoul and zombie", first=3, last=4, weight=2, members=["standard", "brute"]),
     dict(name="guard post",    first=4, last=0, weight=2, members=["brute", "shooter"]),
     dict(name="vanguard",      first=4, last=0, weight=2, members=["brute", "standard", "shooter"]),
     dict(name="lone fodder",   first=6, last=0, weight=2, members=["fodder"]),

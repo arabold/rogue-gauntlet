@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="contact"]
+
+[sub_resource type="Resource" id="rake_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("contact")
+PoiseDamage = 10.0
+HitStopDuration = 0.03
+FacingLockLead = 0.12
+WindUpTurnRate = 270.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="rake"]
+resource_name = "Rake"
+script = ExtResource("action")
+Cooldown = 2.2
+MaximumRange = 1.8
+Attack = SubResource("rake_attack")
+Style = &"claw.rake"
+Duration = 1.17
+MinDamage = 3.5
+MaxDamage = 7.5
+
+[sub_resource type="Resource" id="rising_claw_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("contact")
+PoiseDamage = 13.0
+HitStopDuration = 0.03
+FacingLockLead = 0.12
+WindUpTurnRate = 270.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="rising_claw"]
+resource_name = "Rising Claw"
+script = ExtResource("action")
+Cooldown = 3.4
+MaximumRange = 1.8
+Attack = SubResource("rising_claw_attack")
+Style = &"claw.rising"
+Duration = 1.5
+MinDamage = 4.5
+MaxDamage = 6.5
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("rake"), SubResource("rising_claw")]

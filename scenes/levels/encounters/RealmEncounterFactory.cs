@@ -56,7 +56,7 @@ public partial class RealmEncounterFactory : MobFactory
 	public bool IsGatekeeperFloor(uint depth) => HasGatekeeper && FloorIndex(depth) == GatekeeperFloorIndex;
 
 	/// <summary>One pack the floor may draw: its weight there (reduced for a returning pack) and what it costs there.</summary>
-	private readonly record struct Candidate(MobSpawnEntry Entry, float Weight, float Cost);
+	private readonly record struct Candidate(MobSpawnEntry Entry, float Weight, float Cost, MonsterSpawnProfile[] SpawnProfiles = null);
 
 	/// <summary>What <paramref name="entry"/>'s pack spends of a floor budget at <paramref name="depth"/>.</summary>
 	public static float Cost(MobSpawnEntry entry, uint depth, ThreatProfile threat) => Cost(entry, depth, threat, new Loaded());
@@ -110,31 +110,58 @@ public partial class RealmEncounterFactory : MobFactory
 	/// those that would take a member past its <see cref="MonsterDefinition.MaximumPerFloor"/>, so the cheapest monster
 	/// cannot fill the end of every budget, and water packs once the floor's pools are taken.
 	/// </summary>
-	public override List<EncounterPack> CreatePacks(uint depth, ThreatProfile threat, RandomNumberGenerator rng, int waterSites = 0)
+	public override List<EncounterPack> CreatePacks(uint depth, ThreatProfile threat, RandomNumberGenerator rng,
+		int waterSites = 0, IReadOnlySet<string> landRoomTypes = null)
 	{
 		var (realm, returning, beyond) = Resolve(depth);
-		if (realm == null) return beyond?.CreatePacks(depth, threat, rng, waterSites) ?? [];
+		if (realm == null) return beyond?.CreatePacks(depth, threat, rng, waterSites, landRoomTypes) ?? [];
 		var loaded = new Loaded();
 		var candidates = realm.ValidPool(depth, threat, returning, loaded, out var errors);
 		Require(errors);
+		for (int i = 0; i < candidates.Length; i++)
+			candidates[i] = ApplySpawnProfiles(candidates[i], loaded.Definitions(candidates[i].Entry), landRoomTypes);
 		var spawned = new Dictionary<string, int>();
 		var result = new List<EncounterPack>();
 		float remaining = realm.FloorBudget(depth, threat);
 		int monsters = 0;
 		while (remaining > 0 && monsters < MaximumMonsters)
 		{
-			var (entry, _, cost) = Pick(candidates.Where(candidate => WithinLimits(loaded.Definitions(candidate.Entry), spawned)
+			var drawn = Pick(candidates.Where(candidate => WithinLimits(loaded.Definitions(candidate.Entry), spawned)
 				&& (waterSites > 0 || !LivesInWater(loaded.Definitions(candidate.Entry)))).ToArray(), remaining, rng);
+			var entry = drawn.Entry;
 			if (entry == null) break;
 			var members = loaded.Definitions(entry);
 			bool inWater = LivesInWater(members);
-			result.Add(new EncounterPack(entry.Members.Select(loaded.Scene).ToArray(), inWater));
+			result.Add(new EncounterPack(entry.Members.Select(loaded.Scene).ToArray(), inWater, drawn.SpawnProfiles));
 			foreach (var definition in members) spawned[definition.Id] = spawned.GetValueOrDefault(definition.Id) + 1;
 			if (inWater) waterSites--;
 			monsters += entry.Members.Length;
-			remaining -= cost;
+			remaining -= drawn.Cost;
 		}
 		return result;
+	}
+
+	/// <summary>Each monster type scales its pack once. Only the strongest missing-habitat penalty applies.</summary>
+	private static Candidate ApplySpawnProfiles(Candidate candidate, MonsterDefinition[] members, IReadOnlySet<string> landRoomTypes)
+	{
+		if (LivesInWater(members)) return candidate with { SpawnProfiles = [] };
+		var profiles = members.DistinctBy(member => member.Id).Select(member => member.SpawnProfile)
+			.Where(profile => profile != null).ToArray();
+		if (profiles.Length == 0) return candidate with { SpawnProfiles = profiles };
+
+		double weight = candidate.Weight;
+		float outside = 1;
+		foreach (var profile in profiles)
+		{
+			weight *= profile.SpawnWeightMultiplier;
+			if (landRoomTypes != null && profile.PreferredRooms.Length > 0
+				&& !profile.PreferredRooms.Any(room => landRoomTypes.Contains(room.Id)))
+				outside = Math.Min(outside, profile.OutsideHabitatWeight);
+		}
+		float adjustedWeight = (float)(weight * outside);
+		if (!MonsterValidationContext.IsPositive(adjustedWeight))
+			throw new InvalidOperationException($"{string.Join(", ", members.Select(member => member.Id))}: combined land pack weight must be positive and finite.");
+		return candidate with { Weight = adjustedWeight, SpawnProfiles = profiles };
 	}
 
 	/// <summary>Whether a pack lives in water: its (only) member does.</summary>

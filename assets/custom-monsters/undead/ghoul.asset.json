@@ -1,0 +1,70 @@
+{
+  "triangles": 5747,
+  "joints": 41,
+  "bounds": [
+    [
+      -1.1091987217083366,
+      -0.06542375888847708,
+      -1.9056325707179476
+    ],
+    [
+      1.0843495280682347,
+      2.1917424576128828,
+      1.1719951121876104
+    ]
+  ],
+  "clips": [
+    "Death_A",
+    "Death_A_Pose",
+    "Hit_A",
+    "Running_A",
+    "Unarmed_Idle",
+    "Unarmed_Melee_Attack_Punch_A",
+    "Unarmed_Melee_Attack_Punch_B",
+    "Walking_A"
+  ],
+  "key": "undead/ghoul",
+  "rig": "skeleton",
+  "roles": {
+    "Idle": "Unarmed_Idle",
+    "Run": "Running_A",
+    "Attack": "Unarmed_Melee_Attack_Punch_A",
+    "Death": "Death_A"
+  },
+  "loops": [
+    "Unarmed_Idle",
+    "Walking_A",
+    "Running_A"
+  ],
+  "scale": 1,
+  "source_inputs": "e0aba76de90301955b30653a0a859bc49f60b8e2a721f7e108b1446ca22fef2e",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "character.json#concept"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "Codex ImageGen edit of reference.png with the Orc Warrior lineup as the in-game style reference",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true,
+      "task_id": "b2a3d3d9-5551-41a0-84f4-3787798c2c81"
+    },
+    "authoring": "ghoul_rigged.blend is built with studio.py reconstruct build undead/ghoul. The untextured parts were registered at 2.06 m, reduced by part, fitted to the KayKit skeleton and shaded with a palette atlas. The eyes have their own emissive surface."
+  }
+}

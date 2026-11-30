@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AttackAnimationProfile" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+
+[sub_resource type="Resource" id="body_blow"]
+script = ExtResource("binding")
+Style = &"unarmed.body_blow"
+Clip = &"Unarmed_Melee_Attack_Punch_A"
+ContactStart = 0.3
+ContactEnd = 0.42
+
+[resource]
+script = ExtResource("profile")
+Bindings = [SubResource("body_blow")]

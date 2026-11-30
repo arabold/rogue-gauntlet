@@ -1,0 +1,347 @@
+{
+  "height": 2.06,
+  "center_on": [
+    "Leg_L",
+    "Leg_R"
+  ],
+  "parts": {
+    "Head": [
+      0
+    ],
+    "Arm_L": [
+      1
+    ],
+    "Arm_R": [
+      2
+    ],
+    "Torso": [
+      3
+    ],
+    "Leg_R": [
+      4
+    ],
+    "Leg_L": [
+      5
+    ],
+    "Loincloth": [
+      6
+    ],
+    "Ear_R": [
+      7
+    ],
+    "Ear_L": [
+      8
+    ],
+    "Teeth": [
+      9,
+      10,
+      13,
+      14
+    ],
+    "Eyes": [
+      11,
+      12
+    ]
+  },
+  "budgets": {
+    "Head": 1350,
+    "Arm_L": 720,
+    "Arm_R": 720,
+    "Torso": 570,
+    "Leg_L": 570,
+    "Leg_R": 570,
+    "Loincloth": 330,
+    "Ear_L": 200,
+    "Ear_R": 200,
+    "Teeth": 400,
+    "Eyes": 120
+  },
+  "by_island": [
+    "Teeth",
+    "Eyes"
+  ],
+  "joints": {
+    "shoulder.l": [
+      0.245,
+      0.066,
+      1.15
+    ],
+    "forearm.l": [
+      0.407,
+      0.066,
+      0.835
+    ],
+    "fist_tip.l": [
+      0.62,
+      -0.185,
+      0.365
+    ],
+    "hip.l": [
+      0.148,
+      0.055,
+      0.645
+    ],
+    "knee.l": [
+      0.178,
+      0.04,
+      0.42
+    ],
+    "ankle.l": [
+      0.207,
+      0.077,
+      0.18
+    ],
+    "foot_tip.l": [
+      0.245,
+      -0.1,
+      0.067
+    ],
+    "toe_tip.l": [
+      0.282,
+      -0.27,
+      0.04
+    ],
+    "hips": [
+      0,
+      0.065,
+      0.644
+    ],
+    "spine": [
+      0,
+      0.065,
+      0.824
+    ],
+    "chest": [
+      0,
+      0.072,
+      1.02
+    ],
+    "neck": [
+      0,
+      0.068,
+      1.238
+    ]
+  },
+  "smooth_angle": 36,
+  "shades": [
+    0.58,
+    0.7,
+    0.82,
+    0.94,
+    1.04
+  ],
+  "min_island": 8,
+  "palette": {
+    "skin": {
+      "base": [
+        145,
+        177,
+        188
+      ],
+      "match": [
+        154,
+        175,
+        179
+      ]
+    },
+    "eye_glow": [
+      255,
+      204,
+      65
+    ],
+    "socket": {
+      "base": [
+        54,
+        67,
+        73
+      ],
+      "match": [
+        81,
+        90,
+        88
+      ]
+    },
+    "mouth": {
+      "base": [
+        47,
+        29,
+        40
+      ],
+      "match": [
+        60,
+        43,
+        47
+      ]
+    },
+    "ear_inner": {
+      "base": [
+        134,
+        116,
+        132
+      ],
+      "match": [
+        122,
+        109,
+        117
+      ]
+    },
+    "tooth": [
+      234,
+      224,
+      181
+    ],
+    "nail": [
+      213,
+      202,
+      156
+    ],
+    "cloth": [
+      98,
+      98,
+      103
+    ]
+  },
+  "emissive_slots": [
+    "eye_glow"
+  ],
+  "slots": {
+    "Head": [
+      "skin",
+      "socket",
+      "mouth"
+    ],
+    "Torso": [
+      "skin"
+    ],
+    "Arm_L": [
+      "skin",
+      "nail"
+    ],
+    "Arm_R": [
+      "skin",
+      "nail"
+    ],
+    "Leg_L": [
+      "skin",
+      "nail"
+    ],
+    "Leg_R": [
+      "skin",
+      "nail"
+    ],
+    "Loincloth": [
+      "cloth"
+    ],
+    "Ear_L": [
+      "skin",
+      "ear_inner"
+    ],
+    "Ear_R": [
+      "skin",
+      "ear_inner"
+    ],
+    "Teeth": [
+      "tooth"
+    ],
+    "Eyes": [
+      "eye_glow"
+    ]
+  },
+  "regions": {
+    "mouth": {
+      "z": [
+        1.166,
+        1.475
+      ],
+      "half_width": 0.22,
+      "facing": 0.16
+    },
+    "socket": {
+      "z": [
+        1.464,
+        1.714
+      ],
+      "half_width": [
+        0.075,
+        0.3
+      ],
+      "facing": 0.15
+    }
+  },
+  "rig": {
+    "kind": "humanoid",
+    "arm_fractions": {
+      "elbow": 0.39,
+      "wrist": 0.65,
+      "hand": 0.74
+    },
+    "head_length": 0.34,
+    "weights": {
+      "Head": "head",
+      "Ear_L": "head",
+      "Ear_R": "head",
+      "Teeth": "head",
+      "Eyes": "head",
+      "Torso": {
+        "blend": [
+          "hips",
+          "spine",
+          "chest"
+        ],
+        "caps": {
+          "upperarm.l": "shoulder.l",
+          "upperarm.r": "shoulder.r"
+        },
+        "cap_radius": [
+          0.055,
+          0.12
+        ],
+        "cap_share": 0.62
+      },
+      "Arm_L": [
+        "upperarm.l",
+        "lowerarm.l",
+        "wrist.l",
+        "hand.l"
+      ],
+      "Arm_R": [
+        "upperarm.r",
+        "lowerarm.r",
+        "wrist.r",
+        "hand.r"
+      ],
+      "Leg_L": [
+        "upperleg.l",
+        "lowerleg.l",
+        "foot.l",
+        "toes.l"
+      ],
+      "Leg_R": [
+        "upperleg.r",
+        "lowerleg.r",
+        "foot.r",
+        "toes.r"
+      ],
+      "Loincloth": {
+        "blend": [
+          "hips",
+          "upperleg.l",
+          "upperleg.r"
+        ],
+        "anchor_share": 0.72
+      }
+    },
+    "clips": [
+      "Unarmed_Idle",
+      "Running_A",
+      "Unarmed_Melee_Attack_Punch_A",
+      "Death_A",
+      "Walking_A",
+      "Unarmed_Melee_Attack_Punch_B",
+      "Hit_A",
+      "Death_A_Pose"
+    ],
+    "idle": "Unarmed_Idle"
+  },
+  "name": "Ghoul"
+}

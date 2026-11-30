@@ -1,0 +1,28 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "character.json#concept"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "Codex ImageGen edit of reference.png with the Orc Warrior lineup as the in-game style reference",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true,
+    "task_id": "6388c509-e415-4da8-b4c4-5aaedc538fad"
+  },
+  "authoring": "zombie_walker_rigged.blend is built with studio.py reconstruct build undead/zombie_walker. The untextured parts were registered at 2.16 m, reduced by part, fitted to the KayKit skeleton and shaded with a palette atlas. The boot and exposed foot are separate meshes in the Blender source."
+}

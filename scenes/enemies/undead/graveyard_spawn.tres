@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MonsterSpawnProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://g7d7ohpdyw6o" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/graveyard.tres" id="graveyard"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/crypt.tres" id="crypt"]
+
+[resource]
+script = ExtResource("profile")
+PreferredRooms = Array[ExtResource("room_type")]([ExtResource("graveyard"), ExtResource("crypt")])
+PreferredRoomChance = 0.85
+OutsideHabitatWeight = 0.25

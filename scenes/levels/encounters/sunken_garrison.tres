@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RealmEncounterFactory" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="RealmEncounterFactory" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/encounters/RealmEncounterFactory.cs" id="factory"]
 [ext_resource type="Script" path="res://scenes/levels/encounters/MobSpawnEntry.cs" id="entry"]
@@ -65,12 +65,26 @@ Members = PackedStringArray("res://scenes/enemies/spider/giant_spider.tscn")
 Weight = 2
 MinimumDepth = 5
 
+[sub_resource type="Resource" id="lone_zombie_walker"]
+script = ExtResource("entry")
+Members = PackedStringArray("res://scenes/enemies/undead/zombie_walker.tscn")
+Weight = 2
+MinimumDepth = 3
+MaximumDepth = 5
+
+[sub_resource type="Resource" id="ghoul_zombie_pair"]
+script = ExtResource("entry")
+Members = PackedStringArray("res://scenes/enemies/undead/ghoul.tscn", "res://scenes/enemies/undead/zombie_walker.tscn")
+Weight = 2
+MinimumDepth = 3
+MaximumDepth = 4
+
 [resource]
 script = ExtResource("factory")
 RealmName = "The Sunken Garrison"
 FirstDepth = 1
 FloorCount = 5
-Entries = [SubResource("rat_pack"), SubResource("rat_horde"), SubResource("fodder_pair"), SubResource("lone_warrior"), SubResource("patrol"), SubResource("sentry"), SubResource("warband"), SubResource("spider_brood"), SubResource("spider_swarm"), SubResource("lone_giant_spider")]
+Entries = [SubResource("rat_pack"), SubResource("rat_horde"), SubResource("fodder_pair"), SubResource("lone_warrior"), SubResource("patrol"), SubResource("sentry"), SubResource("warband"), SubResource("spider_brood"), SubResource("spider_swarm"), SubResource("lone_giant_spider"), SubResource("lone_zombie_walker"), SubResource("ghoul_zombie_pair")]
 Fallback = ExtResource("fallback")
 NestScene = ExtResource("nest")
 GatekeeperScene = ExtResource("boss")
