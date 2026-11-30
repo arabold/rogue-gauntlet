@@ -20,7 +20,7 @@ Status: proposed. The run keeps a fixed rhythm: five realms of five floors, a ga
   - A tier's gear all enters on its realm's first floor.
 - **The labyrinth** claims one random ordinary floor between depths 7 and 19 (`MapGenerator.UniqueFloorPlans`), so it can lie below the Minotaur.
 - **Dark floors** exist only as the debug **Dark level** switch; the [game design](../game-design.md#dark-floors-and-portable-lighting-planned) proposes a 20% chance per floor from depth 4, which can give none or far too many. The off-hand lights (wooden and iron torches, a brass lantern, candles, lamp oil) exist but neither drop nor sell.
-- **Lakes** exist only inside rooms: pools and channels (`PoolStep`), and [PR #176](https://github.com/arabold/rogue-gauntlet/pull/176) (open) adds natural lake and lava shore tiles, a lava shader and a lake cavern in the Mines. No floor is built around a lake, and the [floor-plan props](floor-plan-props.md#chasm-and-lake-plan) for one (bridges, edges) are not built.
+- **Lakes** exist only inside rooms: pools and channels (`PoolStep`), natural lake and lava shore tiles, a lava shader and a lake cavern in the Mines ([PR #176](https://github.com/arabold/rogue-gauntlet/pull/176)). No floor is built around a lake, and the [floor-plan props](floor-plan-props.md#chasm-and-lake-plan) for one (bridges, edges) are not built.
 - **For the monster sessions:** the Garrison adds packs on every floor, but the Prison opens 10 of its 11 packs at depth 6, the Sewer 7 of 9 at depth 11 and the Mines 6 of 7 at depth 16.
 
 ## Mechanisms
@@ -130,7 +130,7 @@ Like Brogue's lake levels, a lake floor is built around one or two large bodies 
 
 - **A lake plan.** A floor profile (a lake layout, name to settle) that carves its lakes first, as smooth blobs in the tile grid, then places rooms around the shores and lets the connector run corridors along them. Where a corridor has to cross, it becomes a bridge. Lake floors are unique plans with a count, so they never share a floor with the labyrinth.
 - **Never cut off.** After carving, the walkability check must reach every room and the descent without crossing liquid except by bridges. Cells that would cut the route turn back into shore or bridge; a floor that still fails drops its lake rather than failing (principle 2).
-- **Pieces.** [PR #176](https://github.com/arabold/rogue-gauntlet/pull/176) brings the shore tiles for water and lava. Whole-floor lakes also need plank and stone bridges and chasm-style edges ([floor-plan props](floor-plan-props.md#chasm-and-lake-plan)).
+- **Pieces.** The shore tiles for water and lava exist ([PR #176](https://github.com/arabold/rogue-gauntlet/pull/176)). Whole-floor lakes also need plank and stone bridges and chasm-style edges ([floor-plan props](floor-plan-props.md#chasm-and-lake-plan)).
 - **Play.** Long sightlines and ranged duels across the water, bridges as choke points, islands for loot, and water sites for water monsters (the monster sessions). Open liquid stops walkers, as pool water does today, and flyers cross it on the air grid. Lava burns what touches it and lights the floor around it, so a dark lava floor still reads.
 - **Open:** whether deep water can be waded or swum, lava's damage and burning, and loot islands that only flight or a spell reaches.
 

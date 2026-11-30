@@ -15,7 +15,7 @@ Where and when content appears is written in six vocabularies, each owned by a d
 | Motifs | strings | `RealmMotif`, `RealmRoom.Motif`, `FurnishingStep.Motifs` |
 | Per-run counts | `MinPerRun`/`MaxPerRun`, `MinimumFloors`/`MaximumFloors` | gauntlets, fountains, motifs |
 
-On top of these, content points at other content to say where it goes. A realm lists its rooms and its packs. A monster's spawn profile ([PR #175](https://github.com/arabold/rogue-gauntlet/pull/175)) lists room types. The balance model copies every pack's depth window into `params.py`, and `realm-content.md` copies the realm schedules into tables.
+On top of these, content points at other content to say where it goes. A realm lists its rooms and its packs. A monster's spawn profile (`MonsterSpawnProfile`) lists room types. The balance model copies every pack's depth window into `params.py`, and `realm-content.md` copies the realm schedules into tables.
 
 So a small change ripples:
 
@@ -58,7 +58,7 @@ This is how monsters stay free of realms. A monster group is never tied to a rea
 - Its tier band says how deep it is fair, and `AfterwardsWeight` lets it keep turning up below its band.
 - Its preferred tags say where it feels at home: a realm (`prison`), a motif (`undead`), a feature (`lake`), rooms (`graves`).
 
-Skeletons favour graves wherever graves are built, bats favour caverns in any realm, and a new room with the `graves` tag draws the undead without any monster changing. [PR #175](https://github.com/arabold/rogue-gauntlet/pull/175)'s spawn profiles already do the room half with room types; moving them to room tags is the only change they need.
+Skeletons favour graves wherever graves are built, bats favour caverns in any realm, and a new room with the `graves` tag draws the undead without any monster changing. The spawn profiles (`MonsterSpawnProfile`) already do the room half with room types; moving them to room tags is the only change they need.
 
 ### One-off content
 
@@ -181,7 +181,7 @@ What changes on existing types:
 | `WallStyle`, `FloorStyle`, `FurnishingStep`, `CorridorStep`, `Placeable` | `Realms`, `Motifs` strings, `Weight` | `Placement` |
 | `FloorPlanChoice` | window and weight on the realm | `Placement` on the plan entry |
 | `MobSpawnEntry` | absolute depths, per-realm factory, `ReturningWeight` | `Placement` with a tier band and `AfterwardsWeight`; one pack catalog |
-| `MonsterSpawnProfile` (PR #175) | room types in order | room tags in order (`graves` before `crypt`), so new rooms with the tag attract the monster |
+| `MonsterSpawnProfile` | room types in order | room tags in order (`graves` before `crypt`), so new rooms with the tag attract the monster |
 | `LootTableItem`, `Affix`, `QualityLevel`, `TriggeredTrapProfile` | absolute depths, `TierDepthBands` | `Placement`; an equipment entry's band defaults to its item tier plus `GearOverlapFloors` |
 | `UniqueFloorPlan`, `GauntletProfile`, `FountainProfile`, `RealmMotif` | separate schedulers | `FloorFeature` through one `RunSchedule` (gauntlets keep their room deal) |
 
@@ -274,7 +274,7 @@ Every slice that changes draws
 1. **The atlas, tags and the floor's place.** Neutral. Proven by fingerprinting floors on `main` and the branch: every floor must match. From here on, no system computes where it is by itself.
 2. **The report and the audit.** Neutral. They show today's gaps and dead content before anything moves.
 3. **Rooms, styles, steps and plans.** The first behavior change. It carries the floor-progression rooms by chance and moving motifs, and the transitions plan's motif-gated surfaces.
-4. **Packs**, together with the monster sessions. It folds in the returning packs and PR #175's preferences, and gives the balance model its export.
+4. **Packs**, together with the monster sessions. It folds in the returning packs and the spawn profiles' room preferences, and gives the balance model its export.
 5. **Loot.** Gear bands, debuts (the run's deal) and tag preferences such as lamp oil on dark floors.
 6. **Features.** The labyrinth, lakes, dark floors, hellfire and gauntlets on one schedule, with lighting overrides.
 
@@ -298,4 +298,3 @@ Slices 3–6 each move one family, so a mistake stays local. Each runs the audit
 
 1. **The world report.** Commit it with a test that fails when it is stale, or generate it on demand from the map harness.
 2. **Monster groups** (for the monster sessions). Recommended: one catalog of groups, each with a placement (tier band, afterwards weight, preferred tags at both scales), and gatekeepers and nests staying on their realms. The alternative keeps per-realm group lists, each entry with a placement.
-3. **Order with open work.** [PR #177](https://github.com/arabold/rogue-gauntlet/pull/177) carries the descent rooms; the atlas branch builds on it. [PR #175](https://github.com/arabold/rogue-gauntlet/pull/175) and [PR #176](https://github.com/arabold/rogue-gauntlet/pull/176) touch encounters and room steps, so whichever lands later rebases onto the other.
