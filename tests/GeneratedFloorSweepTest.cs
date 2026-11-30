@@ -152,21 +152,30 @@ public class GeneratedFloorSweepTest
 	/// How far a launcher's visible back stands off the wall behind it at its muzzle's height, by physics: negative
 	/// when sunk into the wall, large when floating in front of it.
 	/// </summary>
+	/// <summary>
+	/// How far the launcher's back stands off the wall behind it: rays from the back's middle row at muzzle height, at
+	/// its middle and a quarter of its width to each side, the nearest wall hit counting. A launcher centred on a tile
+	/// edge sits on the seam between two wall pieces, which a single ray through that seam would slip past.
+	/// </summary>
 	private static float GapToWall(WallLauncher launcher)
 	{
 		const float probe = .5f;
 		Vector3 facing = launcher.Shot.FireDirection;
 		var box = FloorContracts.MeshBounds(launcher) ?? new Aabb(launcher.GlobalPosition, Vector3.Zero);
 		Vector3 muzzle = launcher.Shot.Muzzle.GlobalPosition;
+		bool alongX = Mathf.Abs(facing.X) > Mathf.Abs(facing.Z);
 		// The back face's middle at muzzle height: the box's extreme along -facing.
-		float back = Mathf.Abs(facing.X) > Mathf.Abs(facing.Z)
-			? (facing.X > 0 ? box.Position.X : box.End.X)
-			: (facing.Z > 0 ? box.Position.Z : box.End.Z);
-		Vector3 start = Mathf.Abs(facing.X) > Mathf.Abs(facing.Z) ? muzzle with { X = back } : muzzle with { Z = back };
-		start += facing * probe;
-		var hit = launcher.GetWorld3D().DirectSpaceState.IntersectRay(
-			PhysicsRayQueryParameters3D.Create(start, start - facing * (probe + 1), WorldSight.Structure));
-		return hit.Count > 0 ? start.DistanceTo(hit["position"].AsVector3()) - probe : float.PositiveInfinity;
+		float back = alongX ? (facing.X > 0 ? box.Position.X : box.End.X) : (facing.Z > 0 ? box.Position.Z : box.End.Z);
+		Vector3 start = (alongX ? muzzle with { X = back } : muzzle with { Z = back }) + facing * probe;
+		Vector3 side = alongX ? Vector3.Back * (box.Size.Z / 4) : Vector3.Right * (box.Size.X / 4);
+		float nearest = float.PositiveInfinity;
+		foreach (var from in new[] { start, start + side, start - side })
+		{
+			var hit = launcher.GetWorld3D().DirectSpaceState.IntersectRay(
+				PhysicsRayQueryParameters3D.Create(from, from - facing * (probe + 1), WorldSight.Structure));
+			if (hit.Count > 0) nearest = Mathf.Min(nearest, from.DistanceTo(hit["position"].AsVector3()) - probe);
+		}
+		return nearest;
 	}
 
 	[TestCase]

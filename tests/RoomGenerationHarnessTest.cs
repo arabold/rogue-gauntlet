@@ -34,13 +34,14 @@ public class RoomGenerationHarnessTest
 			harness.Regenerate();
 			AssertRecipePlays(harness);
 		}
-		// Other realms list their own pool's rooms; RoomAssemblyTest assembles each of them.
+		// Other realms list the rooms placed in them first; RoomAssemblyTest assembles each of them.
 		for (int realm = 1; realm < harness.Realms.Count; realm++)
 		{
 			harness.SelectRealm(realm);
 			harness.Regenerate();
 			AssertRecipePlays(harness);
-			AssertObject(harness.PreviewRoom.Type).IsSame(harness.Pool.Rooms[0]);
+			AssertBool(harness.Recipes[0].Placements.Any(placement => placement.Requires.Contains(harness.Realm.Tag)))
+				.OverrideFailureMessage($"{harness.Realm.Id} lists {harness.Recipes[0].Id} first").IsTrue();
 		}
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 	}

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=53 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=56 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -42,6 +42,8 @@
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -124,11 +126,19 @@ MinimumCount = 0
 MaximumCount = 4
 metadata/_custom_type_script = ExtResource("37_CornersStep")
 
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 1
+LastFloor = 2
+Headline = true
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "hall"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_garrison")]
 Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1"), SubResource("CrossShape_2")]
 MinDoorways = 2
 MaxDoorways = 4

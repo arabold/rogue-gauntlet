@@ -989,7 +989,7 @@ public partial class MapGenerator : Node3D
 		var realm = CurrentRealm;
 		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null
-			: RealmFloor.Create(CurrentPlace, floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)));
+			: RealmFloor.Create(Atlas, CurrentPlace, Rooms?.ForLook(realm.Look).Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)));
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = Rooms?.ForLook(realm?.Look).ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);

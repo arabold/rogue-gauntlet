@@ -215,9 +215,9 @@ public partial class RoomGenerationHarness : CanvasLayer
 		SelectedRealm = index;
 		Pool = Rooms.ForLook(Realm.Look);
 		_recipes.Clear();
-		_recipes.AddRange(Pool.AllDefinitions);
-		// Rooms the realm schedules beyond the pool, such as a floor plan's own rooms it turns into headlines.
-		_recipes.AddRange(Realm.Rooms.Select(entry => entry?.Room).Where(room => room != null && !_recipes.Contains(room)));
+		// The rooms placed in the realm first, then the pool's other rooms of its look, entrances, exits and gauntlets.
+		_recipes.AddRange(Pool.Rooms.Where(room => room != null && room.Placements.Any(placement => placement?.Requires.Contains(Realm.Tag) == true)));
+		_recipes.AddRange(Pool.AllDefinitions.Where(room => !_recipes.Contains(room)));
 		_recipes.AddRange(DebugCatalog.Resources<RoomGroup>(RoomGroupsDir).Select(entry => entry.Resource)
 			.Where(group => group.SupportsLook(Realm.Look) && !_recipes.Contains(group)));
 		_recipes.AddRange(DebugCatalog.Resources<RoomType>(RoomTypesDir).Select(entry => entry.Resource)

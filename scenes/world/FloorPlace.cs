@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// Where one floor of a run lies in the world (<see cref="WorldAtlas.Place"/>): its depth, its realm's position in the
@@ -16,6 +17,8 @@ public sealed class FloorPlace
 	public WorldTag Look => Realm.Look;
 	/// <summary>The motifs this floor carries in this run.</summary>
 	public IReadOnlySet<WorldTag> Motifs { get; }
+	/// <summary>Every tag the floor carries: its realm, its look and its motifs. Placements ask for these.</summary>
+	public IReadOnlySet<WorldTag> Tags { get; }
 	/// <summary>
 	/// The look this floor's descent room is built in when it differs from the realm's: on a realm's last floor, the look
 	/// of the realm below, so the stairs open into the next realm and both ends of them match. Null otherwise.
@@ -30,6 +33,7 @@ public sealed class FloorPlace
 		Floor = floor;
 		Realm = realm;
 		Motifs = motifs;
+		Tags = new HashSet<WorldTag>(motifs.Append(realm.Look).Append(realm.Tag).Where(tag => tag != null));
 		DescentLook = descentLook;
 		RunSeed = runSeed;
 	}

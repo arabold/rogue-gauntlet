@@ -48,6 +48,7 @@ public partial class RoomGroup : RoomDefinition
 	{
 		var errors = new List<string>();
 		ValidateHierarchy([], 0, errors);
+		errors.AddRange(ValidatePlacements());
 		return errors.ToArray();
 	}
 

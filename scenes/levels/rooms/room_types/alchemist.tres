@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=44 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -32,6 +32,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_pile.tres" id="c_candle_pile"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -119,11 +121,19 @@ Content = [ExtResource("24_herb_rack")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("17_WallDecorSte")
 
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 2
+LastFloor = 3
+Headline = true
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "alchemist"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_garrison")]
 Weight = 0.8
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1

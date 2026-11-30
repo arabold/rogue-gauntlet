@@ -37,6 +37,8 @@ public sealed class WorldAudit
 	/// <summary>Every look each definition is built in, with each motif a floor that draws it can carry (null: built at all).</summary>
 	private readonly Dictionary<RoomDefinition, HashSet<(WorldTag Look, WorldTag Motif)>> _uses = [];
 	private readonly Dictionary<Resource, RoomDefinition[]> _reachable = [];
+	/// <summary>Placements some realm floor can admit; the rest are dead.</summary>
+	private readonly HashSet<PlacementProfile> _possible = [];
 	private readonly List<FloorSurvey> _floors = [];
 	private readonly List<WorldFinding> _findings = [];
 
@@ -93,27 +95,31 @@ public sealed class WorldAudit
 		foreach (var plan in plans)
 		foreach (var definition in Reachable(plan)) Use(definition, look, motifs);
 
-		var entries = realm.Rooms.Where(entry => entry?.Room != null).ToArray();
+		var placed = (_rooms?.Rooms ?? []).Where(room => room != null)
+			.SelectMany(room => room.Placements.Where(placement => placement != null).Select(placement => (Room: room, Placement: placement)))
+			.Where(candidate => Possible(candidate.Placement, realm, floor, motifs)).ToList();
 		var rooms = new List<string>();
 		var headlines = new List<string>();
-		if (entries.Length > 0)
+		foreach (var (room, placement) in placed)
 		{
-			foreach (var entry in entries.Where(entry => entry.Spans(floor)))
-			{
-				if (entry.Motif != null && !motifs.Contains(entry.Motif)) continue;
-				Use(entry.Room, look, entry.Motif != null ? [.. motifs, entry.Motif] : motifs);
-				(entry.Headline ? headlines : rooms).Add(entry.Motif != null ? $"{Local(entry.Room.Id)} ({entry.Motif})" : Local(entry.Room.Id));
-			}
-			if (!entries.Any(entry => !entry.Headline && entry.Motif == null && entry.Spans(floor))) Gap(at, "offers no ordinary room without a motif");
+			_possible.Add(placement);
+			var needed = placement.Requires.Where(tag => tag.Kind == WorldTagKind.Motif).ToArray();
+			Use(room, look, motifs);
+			var notes = needed.Select(tag => tag.Id).Concat(placement.RunChance < 1 ? [$"{placement.RunChance:P0} of runs"] : []).ToArray();
+			string name = notes.Length > 0 ? $"{Local(room.Id)} ({string.Join(", ", notes)})" : Local(room.Id);
+			(placement.Headline ? headlines : rooms).Add(name);
 		}
-		else if (_rooms != null)
+		if (placed.Count == 0 && _rooms != null)
 		{
+			// Nothing is placed here: the floor offers every room of its look.
 			foreach (var definition in _rooms.ForLook(look).Rooms.Where(definition => definition != null))
 			{
 				Use(definition, look, motifs);
 				rooms.Add(Local(definition.Id));
 			}
 		}
+		else if (!placed.Any(candidate => !candidate.Placement.Headline && !candidate.Placement.Requires.Any(tag => tag.Kind == WorldTagKind.Motif)))
+			Gap(at, "no ordinary room is placed here without a motif");
 
 		if (_rooms != null)
 		{
@@ -135,6 +141,15 @@ public sealed class WorldAudit
 		_floors.Add(new FloorSurvey(realm, floor, depth, plans.Select(plan => FileName(plan.ResourcePath)).Distinct().ToArray(), motifs,
 			[.. rooms], [.. headlines], OwnPacks(depth).Select(Describe).ToArray()));
 	}
+
+	/// <summary>
+	/// Whether <paramref name="placement"/> can admit floor <paramref name="floor"/> of <paramref name="realm"/> in some run:
+	/// every tag it requires is the realm's, its look or a motif the floor may carry, the floor lies in its window, and
+	/// its run chance is not zero.
+	/// </summary>
+	private static bool Possible(PlacementProfile placement, Realm realm, int floor, WorldTag[] motifs) =>
+		placement.RunChance > 0 && floor >= placement.FirstFloor && floor <= (placement.LastFloor > 0 ? placement.LastFloor : realm.FloorCount)
+		&& placement.Requires.All(tag => tag != null && (tag.Equals(realm.Tag) || tag.Equals(realm.Look) || motifs.Contains(tag)));
 
 	/// <summary>Records that <paramref name="definition"/> (and, for a group, every room it can hold) is built in <paramref name="look"/> on a floor that may carry <paramref name="motifs"/>.</summary>
 	private void Use(RoomDefinition definition, WorldTag look, IEnumerable<WorldTag> motifs)
@@ -224,6 +239,10 @@ public sealed class WorldAudit
 	{
 		foreach (var definition in _catalog.Where(definition => !_uses.ContainsKey(definition)))
 			Dead(definition.Id, "no floor draws it");
+		foreach (var room in (_rooms?.Rooms ?? []).Where(room => room != null))
+			for (int index = 0; index < room.Placements.Length; index++)
+				if (room.Placements[index] is { } placement && !_possible.Contains(placement))
+					Dead($"{room.Id} placement {index}", "admits no realm floor: its tags, window or run chance rule every floor out");
 	}
 
 	/// <summary>Every depth needs a valid pool of packs; packs no depth can field are dead.</summary>
