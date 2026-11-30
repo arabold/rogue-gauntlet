@@ -25,6 +25,19 @@ public partial class SpellWandTest
 	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rare.tres";
 
 	[TestCase]
+	public async Task HeroCastsTheSharedFireballWithoutAnActorCue()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var (harness, _) = await EquipWand(runner, FireballPath);
+		var hero = harness.Player;
+		AssertBool(hero.ActionManager.TryPerformSecondary()).IsTrue();
+		AssertBool(hero.AttackController.Phase == ActorActionPhase.WindUp).IsTrue();
+		AssertBool(hero.AttackController.Cue == null).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.AttackController.IsAttacking);
+		AssertString(hero.AttackController.LastResult).IsEqual("Cast");
+	}
+
+	[TestCase]
 	public async Task SecondaryCastsTheBoundSpellOnceForItsManaCostAndNothingWhenUnaffordable()
 	{
 		using var runner = TestFactories.LoadCombatHarness();

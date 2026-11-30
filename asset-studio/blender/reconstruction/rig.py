@@ -124,6 +124,10 @@ def fit_rest(arm, config):
             shift = eb[anchor].head - old_heads[anchor]
             b.head += shift
             b.tail += shift
+    for name, spec in config["rig"].get("extra_bones", {}).items():
+        bone = eb.new(name)
+        bone.head, bone.tail = Vector(spec["head"]), Vector(spec["tail"])
+        bone.parent = eb[spec["parent"]]
     bpy.ops.object.mode_set(mode="OBJECT")
 
 

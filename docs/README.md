@@ -80,6 +80,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Realm transitions](specs/realm-transitions-plan.md) | Descent rooms in the next realm's look, and rooms borrowed from the neighbouring realm, so a look change spreads over the floors around its border |
 | [Props for the new floor plans](specs/floor-plan-props.md) | Missing prayer kneeler, well, garden bed and chasm, lake and lava pieces, with mount, size and the rooms they serve |
 | [Realm monster roster](specs/realm-monster-roster-plan.md) | The Mines and Cathedral casts and gatekeepers, the Sewer's aquator and tentacles, and grasp, petrify, burrow, gaze, invisibility, door phasing, drain and summon |
+| [Medusa encounter](specs/medusa-plan.md) | Cathedral habitat, encounter budget and realm playtesting |
 | [Combat redesign](specs/combat-redesign-plan.md) | A guarded walk, and the playtest risks to watch |
 | [Elemental spells](specs/elemental-spells-plan.md) | Distinct level 4–5 visuals, area boundaries for moving blockers and height, meteor debris damage, freeze payloads, a reduce-flashing option, acceptance and balance |
 | [Magic missile](specs/magic-missile-plan.md) | The finished dart look (shard and roll, launch rune, impacts, garnish) and acceptance |

@@ -1,0 +1,24 @@
+{
+  "builder": "blender_source",
+  "source": "medusa_rigged.blend",
+  "rig": "skeleton",
+  "required_bones": ["crown_top", "crown_outer_l", "crown_outer_r", "crown_upper_l", "crown_upper_r"],
+  "triangle_budget": 5200,
+  "roles": {
+    "Idle": "Medusa_Idle",
+    "Walk": "Walking_A",
+    "Gaze": "Medusa_Gaze",
+    "Summon": "Spellcast_Summon",
+    "Death": "Death_A"
+  },
+  "clips": ["Medusa_Idle", "Walking_A", "Medusa_Gaze", "Spellcast_Summon", "Hit_A", "Death_A", "Death_A_Pose"],
+  "loops": ["Medusa_Idle", "Walking_A"],
+  "blender": {
+    "collection": "COL_Medusa",
+    "rig_object": "ARM_Medusa",
+    "rig_node": "MedusaRig",
+    "body_object": "SM_Medusa_Head",
+    "body_node": "MedusaBody"
+  },
+  "export": {"glb": "res://assets/custom-monsters/medusa/medusa.glb"}
+}

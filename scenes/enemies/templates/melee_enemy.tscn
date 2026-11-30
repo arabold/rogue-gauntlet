@@ -1,5 +1,6 @@
-[gd_scene load_steps=74 format=3]
+[gd_scene load_steps=75 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/combat/attack_cue.tscn" id="attack_cue"]
 [ext_resource type="PackedScene" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/slow_status.tscn" id="slow_status_scene"]
@@ -269,7 +270,8 @@ script = ExtResource("spell_caster_script")
 [node name="ManaComponent" type="Node" parent="."]
 script = ExtResource("mana_component_script")
 
-[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent", "MeleeDetector", "ActionGate", "Indicator", "VisualMotion")]
+[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("Cue", "AnimationComponent", "MeleeDetector", "ActionGate", "Indicator", "VisualMotion")]
+Cue = NodePath("../AttackCue")
 ActionGate = NodePath("../ActorActionGateComponent")
 script = ExtResource("b_11_attack")
 AnimationComponent = NodePath("../CombatAnimationComponent")
@@ -554,3 +556,6 @@ AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 Movement = NodePath("../MovementComponent")
 Effects = NodePath("../WorldEffects")
 Profile = ExtResource("movement_profile")
+
+[node name="AttackCue" parent="." node_paths=PackedStringArray("Host") instance=ExtResource("attack_cue")]
+Host = NodePath("../WorldEffects")

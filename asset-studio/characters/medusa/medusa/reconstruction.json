@@ -1,0 +1,110 @@
+{
+  "name": "Medusa",
+  "height": 2.43,
+  "center_on": ["Foot_L", "Foot_R"],
+  "parts": {
+    "Skirt": [0], "Head": [1], "Crown_Top": [2], "Foot_R": [3],
+    "Crown_Outer_R": [4], "Crown_Outer_L": [5], "Arm_L": [6],
+    "Foot_L": [7], "Crown_Upper_L": [8], "Crown_Upper_R": [9],
+    "Arm_R": [10], "Belt": [11], "Torso": [12]
+  },
+  "budgets": {
+    "Skirt": 550, "Head": 1450, "Crown_Top": 430, "Foot_R": 180,
+    "Crown_Outer_R": 390, "Crown_Outer_L": 390, "Arm_L": 260,
+    "Foot_L": 180, "Crown_Upper_L": 360, "Crown_Upper_R": 360,
+    "Arm_R": 260, "Belt": 92, "Torso": 287
+  },
+  "joints": {
+    "shoulder.l": [0.23, 0.05, 1.17],
+    "forearm.l": [0.40, 0.082, 0.92],
+    "fist_tip.l": [0.55, 0.045, 0.60],
+    "hip.l": [0.16, 0.057, 0.80],
+    "knee.l": [0.25, 0.043, 0.43],
+    "ankle.l": [0.264, 0.053, 0.14],
+    "foot_tip.l": [0.267, -0.11, 0.065],
+    "toe_tip.l": [0.266, -0.23, 0.053],
+    "hips": [0, 0.045, 0.84],
+    "spine": [0, 0.05, 0.97],
+    "chest": [0, 0.057, 1.12],
+    "neck": [0, 0.025, 1.29]
+  },
+  "smooth_angle": 35,
+  "palette": {
+    "skin": {"base": [228, 169, 115], "match": [229, 165, 110]},
+    "eye": [51, 40, 32],
+    "brow": [74, 75, 50],
+    "mouth": [126, 76, 47],
+    "jade": {"base": [115, 130, 76], "match": [115, 119, 73]},
+    "coil_shadow": {"base": [70, 84, 50], "match": [74, 76, 44]},
+    "belly": {"base": [215, 197, 147], "match": [201, 184, 130]},
+    "snake_eye": [239, 161, 37],
+    "snake_pupil": [40, 30, 24],
+    "plum": {"base": [121, 53, 65], "match": [116, 49, 62]},
+    "plum_shadow": {"base": [87, 38, 50], "match": [72, 31, 39]},
+    "bronze": {"base": [189, 132, 53], "match": [173, 114, 44]},
+    "bracelet": {"base": [189, 132, 53], "match": [176, 119, 52]},
+    "belt": {"base": [155, 109, 54], "match": [146, 97, 44]},
+    "leather": [70, 46, 34]
+  },
+  "slots": {
+    "Skirt": ["plum", "plum_shadow", "bronze"],
+    "Head": ["skin", "jade", "coil_shadow", "eye", "brow", "mouth"],
+    "Crown_Top": ["jade", "coil_shadow", "belly", "snake_eye", "snake_pupil"],
+    "Crown_Outer_L": ["jade", "coil_shadow", "belly", "snake_eye", "snake_pupil"],
+    "Crown_Outer_R": ["jade", "coil_shadow", "belly", "snake_eye", "snake_pupil"],
+    "Crown_Upper_L": ["jade", "coil_shadow", "belly", "snake_eye", "snake_pupil"],
+    "Crown_Upper_R": ["jade", "coil_shadow", "belly", "snake_eye", "snake_pupil"],
+    "Arm_L": ["skin"], "Arm_R": ["skin", "bracelet"],
+    "Foot_L": ["skin", "leather"], "Foot_R": ["skin", "leather"],
+    "Belt": ["belt"], "Torso": ["plum", "plum_shadow", "bronze"]
+  },
+  "regions": {
+    "eye": {"z": [1.54, 1.71], "half_width": [0.073, 0.21], "facing": 0.3},
+    "brow": {"z": [1.66, 1.77], "half_width": [0.05, 0.23], "facing": 0.25},
+    "mouth": {"z": [1.39, 1.52], "half_width": 0.1, "facing": 0.4},
+    "bracelet": {"z": [0.83, 0.96], "half_width": [0.35, 0.62], "facing": -2.0}
+  },
+  "min_island": 3,
+  "rig": {
+    "clips": ["Unarmed_Idle", "Walking_A", "Spellcast_Raise", "Spellcast_Summon", "Hit_A", "Death_A", "Death_A_Pose"],
+    "idle": "Medusa_Idle",
+    "arm_fractions": {"elbow": 0.45, "wrist": 0.73, "hand": 0.84},
+    "head_length": 0.43,
+    "extra_bones": {
+      "crown_top": {"head": [0, 0.21, 1.89], "tail": [0, 0.16, 2.12], "parent": "head"},
+      "crown_outer_l": {"head": [0.26, 0.28, 1.73], "tail": [0.49, 0.26, 1.76], "parent": "head"},
+      "crown_outer_r": {"head": [-0.26, 0.28, 1.73], "tail": [-0.49, 0.26, 1.76], "parent": "head"},
+      "crown_upper_l": {"head": [0.20, 0.17, 1.90], "tail": [0.36, 0.10, 2.05], "parent": "head"},
+      "crown_upper_r": {"head": [-0.20, 0.17, 1.90], "tail": [-0.36, 0.10, 2.05], "parent": "head"}
+    },
+    "weights": {
+      "Head": "head", "Crown_Top": "crown_top",
+      "Crown_Outer_L": "crown_outer_l", "Crown_Outer_R": "crown_outer_r",
+      "Crown_Upper_L": "crown_upper_l", "Crown_Upper_R": "crown_upper_r",
+      "Belt": "hips", "Torso": ["spine", "chest"],
+      "Skirt": {"blend": ["hips", "upperleg.l", "upperleg.r"], "anchor_share": 0.65},
+      "Arm_L": ["upperarm.l", "lowerarm.l", "hand.l"],
+      "Arm_R": ["upperarm.r", "lowerarm.r", "hand.r"],
+      "Foot_L": ["lowerleg.l", "foot.l", "toes.l"], "Foot_R": ["lowerleg.r", "foot.r", "toes.r"]
+    },
+    "actions": {
+      "Medusa_Idle": {
+        "base": "Unarmed_Idle",
+        "keys": [[0, {}], [12, {}]],
+        "waves": [{"bones": ["crown_top", "crown_upper_l", "crown_upper_r", "crown_outer_l", "crown_outer_r"],
+                   "rotation": [3, 3, 4], "cycles": 1, "lag": 55}]
+      },
+      "Medusa_Gaze": {
+        "base": "Spellcast_Raise",
+        "keys": [
+          [0, {}],
+          [10, {"head": {"rotation": [4, 0, 0]}, "crown_top": {"rotation": [-5, 0, 0]}}],
+          [22, {"head": {"rotation": [-8, 0, 0]}, "crown_top": {"rotation": [8, 0, 0]},
+                "crown_upper_l": {"rotation": [7, 4, 0]}, "crown_upper_r": {"rotation": [7, -4, 0]},
+                "crown_outer_l": {"rotation": [5, 7, 0]}, "crown_outer_r": {"rotation": [5, -7, 0]}}],
+          [32, {}]
+        ]
+      }
+    }
+  }
+}

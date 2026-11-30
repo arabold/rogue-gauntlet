@@ -78,7 +78,11 @@ The Warden's slash is Normal, so blocking it leaves time to counter during its r
 
 ## Spell warnings
 
-A monster's spell cast warns through the same indicator, shaped by the spell itself (`ICombatSpell.Warning`, an `AttackWarning`, the same resolved-once warning weapon attacks use). A forward spell (Fireball, Ice Lance, Lightning Orb, Chain Lightning) shows a ranged shot's aim cone, with its own reach and aiming angle, narrowing over the wind-up to the lane its first strike flies along; it never locks aim. A self-centered area and an area-targeted spell (Rockfall, Meteor) cover their radius around the caster. Spells that strike nothing (heals, buffs, wards) show no warning. At release the warning flashes once and fades, so the spell's own effect shows the strike.
+A monster's spell cast can author a ground warning through `ICombatSpell.Warning`. A forward spell (Fireball, Ice Lance, Lightning Orb, Chain Lightning) shows an aim cone that narrows to the release lane. Area spells such as Rockfall and Meteor mark their radius, and Medusa's gaze marks its full sector. The ground warning flashes at release and fades.
+
+### Monster wind-up icons
+
+Set `WindUpIcon` on an `AttackDefinition` for a particular attack or cast. A timed cast falls back to the icon on its `SpellDefinition`, so monsters sharing Fireball get the same cue even when they use different cast timings. Medusa's gaze uses an eye. The monster's `AttackCueComponent` places the billboard at its authored scene position and respects the actor's cloak and death visibility. The attack clock clears it at contact, release or interruption. Icons can accompany ground warnings or appear on their own. Hero scenes leave the cue component unassigned.
 
 ## Trap hazards
 

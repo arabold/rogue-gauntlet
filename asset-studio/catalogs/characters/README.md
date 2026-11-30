@@ -12,6 +12,7 @@ Selected current previews; new review renders go to OS temporary storage.
 - [grasper/sewer_tentacle](grasper/sewer_tentacle/lineup.png) · [motion](grasper/sewer_tentacle/lineup.gif) · [GLB](grasper/sewer_tentacle/model.glb) · [source](../../characters/grasper/sewer_tentacle/README.md)
 - [heroes/barbarian_base](heroes/barbarian_base/lineup.png)
 - [mage/dark_wizard](mage/dark_wizard/lineup.png)
+- [medusa/medusa](medusa/medusa/lineup.png) · [motion](medusa/medusa/lineup.gif) · [GLB](medusa/medusa/model.glb) · [source](../../characters/medusa/medusa/README.md)
 - [mimic/chest_mimic](mimic/chest_mimic/lineup.png) · [motion](mimic/chest_mimic/lineup.gif) · [GLB](mimic/chest_mimic/model.glb) · [source](../../characters/mimic/chest_mimic/README.md)
 - [minotaur/minotaur](minotaur/minotaur/lineup.png) · [motion](minotaur/minotaur/lineup.gif) · [GLB](minotaur/minotaur/model.glb) · [source](../../characters/minotaur/minotaur/README.md)
 - [nymph/nymph](nymph/nymph/lineup.png) · [motion](nymph/nymph/lineup.gif) · [GLB](nymph/nymph/model.glb) · [source](../../characters/nymph/nymph/README.md)

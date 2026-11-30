@@ -37,7 +37,7 @@ class ConfigCheckTest(unittest.TestCase):
         self.config = json.loads((STUDIO / "characters/nymph/nymph/reconstruction.json").read_text())
 
     def test_the_authored_configs_are_complete(self):
-        for key in ("nymph/nymph", "slime/acid_blob", "bat/giant_bat", "mimic/chest_mimic", "snake/snake",
+        for key in ("nymph/nymph", "slime/acid_blob", "bat/giant_bat", "mimic/chest_mimic", "snake/snake", "medusa/medusa",
                     "bosses/forsaken_warden", "orc/orc_spearman", "orc/orc_shaman", "orc/orc_captain",
                     "grasper/sewer_tentacle"):
             config = json.loads((STUDIO / "characters" / key / "reconstruction.json").read_text())
