@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/wood.tres" id="finish_wood"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/stone.tres" id="finish_stone"]
 
-[node name="MapGenerator" type="Node3D" node_paths=PackedStringArray("FloorGridMap", "WallGridMap", "DecorationGridMap", "OcclusionGridMap", "FloorContent")]
+[node name="MapGenerator" type="Node3D" node_paths=PackedStringArray("FloorGridMap", "WallGridMap", "DecorationGridMap", "OcclusionGridMap", "FloorContent", "SurfaceFinish")]
 script = ExtResource("1_wxtnq")
 SpawnArrivalEffect = ExtResource("spawn_arrival")
 FloorGridMap = NodePath("FloorGridMap")
@@ -20,6 +20,7 @@ WallGridMap = NodePath("WallGridMap")
 DecorationGridMap = NodePath("DecorationGridMap")
 OcclusionGridMap = NodePath("OcclusionGridMap")
 FloorContent = NodePath("FloorContent")
+SurfaceFinish = NodePath("DungeonSurfaceFinish")
 
 [node name="FloorContent" type="Node3D" parent="."]
 

@@ -139,7 +139,7 @@ public sealed class RoomBlueprint
 	private readonly List<FloorPatch> _floorPatches = [];
 	private readonly List<Rect2> _reserved = [];
 	private readonly List<Vector2I> _pits = [];
-	private readonly List<Rect2> _walkingBarriers = [];
+	private readonly List<(Shape3D Shape, Vector3 Position)> _walkingBarriers = [];
 	private readonly List<Rect2> _landings = [];
 	// What each obstacle of the placement in progress changed on the grid, oldest first: a rejected placement undoes only
 	// those regions instead of copying the whole grid per try.
@@ -318,7 +318,22 @@ public sealed class RoomBlueprint
 
 	/// <summary>Stops walking bodies across accepted water, without obstructing projectiles or exploration sight.
 	/// Called only after a water placement commits; the pit already owns assembly walkability and navigation.</summary>
-	public void AddWalkingBarrier(Rect2 area) => _walkingBarriers.Add(area);
+	public void AddWalkingBarrier(Rect2 area) =>
+		_walkingBarriers.Add((new BoxShape3D { Size = new Vector3(area.Size.X, Room.TileSize, area.Size.Y) },
+			new Vector3(area.GetCenter().X, Room.TileSize / 2f, area.GetCenter().Y)));
+
+	/// <summary>Stops walking bodies across a chamfered or polygonal water footprint (e.g. diagonal natural lake corners).</summary>
+	public void AddWalkingBarrier(Vector2[] polygon)
+	{
+		if (polygon is not { Length: >= 3 }) return;
+		var points = new Vector3[polygon.Length * 2];
+		for (int i = 0; i < polygon.Length; i++)
+		{
+			points[2 * i] = new Vector3(polygon[i].X, 0f, polygon[i].Y);
+			points[2 * i + 1] = new Vector3(polygon[i].X, Room.TileSize, polygon[i].Y);
+		}
+		_walkingBarriers.Add((new ConvexPolygonShape3D { Points = points }, Vector3.Zero));
+	}
 
 	/// <summary>
 	/// Places a plan at <paramref name="at"/>. Required pieces go in together or not at all and must keep the room
@@ -571,12 +586,8 @@ public sealed class RoomBlueprint
 		{
 			var barriers = new StaticBody3D { Name = "WalkingBarriers", CollisionLayer = CollisionOutlines.WalkingTerrainLayer, CollisionMask = 0 };
 			Room.AddChild(barriers);
-			foreach (var area in _walkingBarriers)
-				barriers.AddChild(new CollisionShape3D
-				{
-					Position = new Vector3(area.GetCenter().X, Room.TileSize / 2f, area.GetCenter().Y),
-					Shape = new BoxShape3D { Size = new Vector3(area.Size.X, Room.TileSize, area.Size.Y) },
-				});
+			foreach (var (shape, position) in _walkingBarriers)
+				barriers.AddChild(new CollisionShape3D { Position = position, Shape = shape });
 		}
 	}
 

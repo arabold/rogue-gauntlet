@@ -147,8 +147,58 @@ public partial class PoolStep : FurnishingStep
 		}
 		// The sunken water pieces cut their tiles as pits, in this order.
 		if (!room.TryPlace(plan, Transform3D.Identity)) return false;
-		foreach (var area in areas)
-			room.AddWalkingBarrier(new Rect2((Vector2)area.Position * Room.TileSize - Vector2.One * (Room.TileSize / 2f), (Vector2)area.Size * Room.TileSize));
+		// Rectangular pools share one box barrier per area; pools whose pieces carve chamfered or inset curbs emit
+		// per-piece barriers (boxes where axis-aligned, convex prisms where chamfered) so dry headlands stay walkable.
+		if (AllFullTileBoxes(plan))
+		{
+			foreach (var area in areas)
+				room.AddWalkingBarrier(new Rect2((Vector2)area.Position * Room.TileSize - Vector2.One * (Room.TileSize / 2f), (Vector2)area.Size * Room.TileSize));
+			return true;
+		}
+		foreach (var piece in plan.Pieces)
+		{
+			var geometry = piece.Prop.Geometry(piece.Variant);
+			bool added = false;
+			foreach (var (shape, transform) in geometry.Shapes)
+			{
+				var full = piece.Local * transform;
+				if (shape is BoxShape3D box)
+				{
+					var bounds = full * new Aabb(-box.Size / 2f, box.Size);
+					if (bounds.End.Y <= ClearanceGrid.MinimumBlockingHeight) continue;
+					room.AddWalkingBarrier(RoomBlueprint.XZ(bounds));
+					added = true;
+					continue;
+				}
+				var outline = CollisionOutlines.FromShape(shape, full);
+				if (outline.Top <= ClearanceGrid.MinimumBlockingHeight) continue;
+				room.AddWalkingBarrier(outline.Polygon);
+				added = true;
+			}
+			if (!added) room.AddWalkingBarrier(RoomBlueprint.XZ(piece.Local * geometry.Envelope));
+		}
+		return true;
+	}
+
+	/// <summary>True when every placed piece blocks its whole 4x4 tile with a single box (rectangular quay pools).</summary>
+	private static bool AllFullTileBoxes(PlacementPlan plan)
+	{
+		const float tolerance = .02f;
+		foreach (var piece in plan.Pieces)
+		{
+			var shapes = piece.Prop.Geometry(piece.Variant).Shapes;
+			if (shapes.Count == 0) continue;
+			int blocking = 0;
+			foreach (var (shape, transform) in shapes)
+			{
+				if (shape is not BoxShape3D box) return false;
+				var bounds = transform * new Aabb(-box.Size / 2f, box.Size);
+				if (bounds.End.Y <= ClearanceGrid.MinimumBlockingHeight) continue;
+				if (bounds.Size.X < Room.TileSize - tolerance || bounds.Size.Z < Room.TileSize - tolerance) return false;
+				blocking++;
+			}
+			if (blocking != 1) return false;
+		}
 		return true;
 	}
 

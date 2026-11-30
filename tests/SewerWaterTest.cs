@@ -167,14 +167,7 @@ public class SewerWaterTest
 		var walkers = new List<(CharacterBody3D Body, Vector3 Start, string Actor)>();
 		foreach (string actor in new[] { "res://scenes/player/player.tscn", TestFactories.MinionScene, TestFactories.RatScene, TestFactories.WardenScene })
 		{
-			// Use the authored actor's body shape and mask, without starting its gameplay components.
-			var prototype = TestFactories.Load<PackedScene>(actor).Instantiate<CharacterBody3D>();
-			var body = new CharacterBody3D { CollisionMask = prototype.CollisionMask, CollisionLayer = 0 };
-			var shape = (CollisionShape3D)prototype.GetNode<CollisionShape3D>("CollisionShape3D").Duplicate();
-			var bodyBounds = shape.Transform * shape.Shape.GetDebugMesh().GetAabb();
-			body.AddChild(shape);
-			prototype.Free();
-			root.AddChild(body);
+			var body = CreateWalkerBody(root, actor, out var bodyBounds);
 			// Actor origins differ; start the bottom of each authored collider at the same height above the floor.
 			walkers.Add((body, RoomFootprint.TileCenter(bank + Vector2I.Left) + Vector3.Up * (.26f - bodyBounds.Position.Y), actor));
 		}
@@ -213,6 +206,62 @@ public class SewerWaterTest
 			AssertInt(root.GetWorld3D().DirectSpaceState.IntersectRay(ray).Count).IsEqual(0);
 		}
 		finally { root.Free(); }
+	}
+
+	/// <summary>
+	/// Natural lake corners carve a diagonal dry headland: the hero walks smoothly across the corner tile's dry
+	/// headland without falling or hitting a square box, then stops cleanly at the diagonal rocky shoreline.
+	/// </summary>
+	[TestCase]
+	public async Task HeroWalksAcrossLakeCornerHeadlandAndStopsAtWater()
+	{
+		using var type = (RoomType)Load("lake_cavern").Duplicate();
+		using var lake = (PoolStep)type.Steps.OfType<PoolStep>().Single().Duplicate();
+		type.Steps = [lake];
+		var room = RoomAssembler.Build(type, 523, new RoomAssemblyOptions { Realm = "jungle" });
+		var root = new Node3D();
+		root.AddChild(room.Room);
+		// North-west corner tile of the lake has its diagonal dry headland on (-X, -Z).
+		var corner = room.Pits.OrderBy(tile => tile.X + tile.Y).First();
+		var cornerCenter = RoomFootprint.TileCenter(corner);
+		var body = CreateWalkerBody(root, "res://scenes/player/player.tscn", out var bodyBounds);
+		// Start just outside the (-X, -Z) corner of the lake tile and walk diagonally toward the lake center.
+		var outerCorner = cornerCenter + new Vector3(-Room.TileSize / 2f, 0, -Room.TileSize / 2f);
+		var start = outerCorner + new Vector3(-.6f, .08f - bodyBounds.Position.Y, -.6f);
+		body.GlobalPosition = start;
+		TestFactories.AddToSceneTree(root);
+		try
+		{
+			var tree = root.GetTree();
+			for (int frame = 0; frame < 60; frame++)
+			{
+				await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+				body.Velocity = new Vector3(5f, body.IsOnFloor() ? 0 : body.Velocity.Y - .5f, 5f);
+				body.MoveAndSlide();
+			}
+			// Hero stepped well inside the corner tile's square bounding box (onto its dry diagonal headland)...
+			AssertFloat(body.GlobalPosition.X).IsGreater(outerCorner.X + .35f);
+			AssertFloat(body.GlobalPosition.Z).IsGreater(outerCorner.Z + .35f);
+			// ...stayed supported on the dry headland floor without falling into the basin...
+			AssertFloat(body.GlobalPosition.Y).IsGreater(start.Y - .15f);
+			// ...and stopped cleanly before reaching the water center (diagonal shoreline around x + z = -1.85 local).
+			float localSum = (body.GlobalPosition.X - cornerCenter.X) + (body.GlobalPosition.Z - cornerCenter.Z);
+			AssertFloat(localSum).IsLess(-1.5f);
+		}
+		finally { root.Free(); }
+	}
+
+	private static CharacterBody3D CreateWalkerBody(Node3D root, string actorScene, out Aabb bodyBounds)
+	{
+		// Use the authored actor's body shape and mask, without starting its gameplay components.
+		var prototype = TestFactories.Load<PackedScene>(actorScene).Instantiate<CharacterBody3D>();
+		var body = new CharacterBody3D { CollisionMask = prototype.CollisionMask, CollisionLayer = 0 };
+		var shape = (CollisionShape3D)prototype.GetNode<CollisionShape3D>("CollisionShape3D").Duplicate();
+		bodyBounds = shape.Transform * shape.Shape.GetDebugMesh().GetAabb();
+		body.AddChild(shape);
+		prototype.Free();
+		root.AddChild(body);
+		return body;
 	}
 
 	private static void AssertWaterTerrain(RoomBlueprint room)

@@ -30,6 +30,8 @@ public partial class RoomGenerationHarness : CanvasLayer
 	[Export] public ScreenEffectsLayer ScreenEffects { get; set; }
 	/// <summary>The world's draft, bound to every staged room's ambient motion as a floor binds its props.</summary>
 	[Export] public Airflow Airflow { get; set; }
+	/// <summary>Shared surface finishes so staged rooms and mesh-library props shade identically to generated floors.</summary>
+	[Export] public DungeonSurfaceFinish SurfaceFinish { get; set; }
 	/// <summary>The production room pool: each realm's room types and the gauntlets.</summary>
 	[Export] public RoomPool Rooms { get; set; }
 	/// <summary>Folder whose realms the realm picker lists, shallowest first.</summary>
@@ -385,6 +387,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 		site.Position = -new Vector3(Margin * Room.TileSize + (map.Width - 1) * Room.TileSize / 2f, 0,
 			Margin * Room.TileSize + (map.Height - 1) * Room.TileSize / 2f);
 		Arena.Structure.AddChild(site);
+		SurfaceFinish?.Apply(site);
 		Airflow?.Bind(site);
 		_site = site;
 
@@ -395,13 +398,9 @@ public partial class RoomGenerationHarness : CanvasLayer
 		Entrance = TileCenter(entranceTile + margin + outward);
 		Inward = new Vector3(-outward.X, 0, -outward.Y);
 
-		var floor = new List<Rect2>();
-		for (int x = 0; x < siteMap.Width; x++)
-		for (int z = 0; z < siteMap.Height; z++)
-			if (siteMap.IsWalkable(x, z)) floor.Add(RoomFootprint.TileArea(TileCenter(new Vector2I(x, z))));
 		var corner = TileCenter(Vector2I.Zero) - new Vector3(Room.TileSize, 0, Room.TileSize) / 2;
 		Arena.Bounds = new Rect2(corner.X, corner.Z, siteMap.Width * Room.TileSize, siteMap.Height * Room.TileSize);
-		Arena.FloorAreas = floor;
+		Arena.MapLayout = (siteMap, site.Position);
 		Arena.RebuildNavigation();
 		FrameOverview();
 	}

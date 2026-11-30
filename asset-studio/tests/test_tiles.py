@@ -225,6 +225,25 @@ class TileGeometryTest(unittest.TestCase):
         self.assertGreater(edge.verts[:, 2].min(), -2.0 + .1, "The border side of a rug is inset from the cell")
         self.assertAlmostEqual(edge.verts[:, 2].max(), 2.0, places=5)
 
+    def test_shore_pool_families_keep_natural_diagonal_edges_within_cell(self):
+        lo, hi = np.array(workflow.WITHIN["pool"][0]), np.array(workflow.WITHIN["pool"][1])
+        for key in ("dungeon/floor_lake", "dungeon/floor_lava"):
+            with self.subTest(key):
+                family = workflow.Family(key)
+                recipe = family.recipe()
+                # Seams and closedness are already checked across every family in test_every_dungeon_family_...;
+                # check shore-specific bounds, diagonal headland geometry, and center shoal outcrop here.
+                for piece, variant in (("corner", "A"), ("edge", "A"), ("runner_end", "A"), ("center", "A"), ("center", "B")):
+                    mesh = family.build_piece(recipe, piece, variant)
+                    self.assertTrue((mesh.verts.min(0) >= lo - 1e-4).all(), f"{key} {piece}_{variant} below pool bounds")
+                    self.assertTrue((mesh.verts.max(0) <= hi + 1e-4).all(), f"{key} {piece}_{variant} above pool bounds")
+                corner = family.build_piece(recipe, "corner", "A")
+                dry_headland = corner.verts[(corner.verts[:, 1] > 0.02) & (corner.verts[:, 0] < -0.5) & (corner.verts[:, 2] < -0.5)]
+                self.assertGreater(len(dry_headland), 10, f"{key} corner should carry a diagonal dry headland")
+                c_a = family.build_piece(recipe, "center", "A")
+                c_b = family.build_piece(recipe, "center", "B")
+                self.assertGreater(len(c_b.faces), len(c_a.faces), f"{key} center_B should include its shoal rock")
+
 
 class TileWorkflowTest(unittest.TestCase):
     """Build, freshness and export ownership in an isolated repository."""

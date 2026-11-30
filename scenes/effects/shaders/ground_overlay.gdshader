@@ -12,6 +12,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = color.rgb;
-	ALPHA = color.a;
+	vec4 tinted = color * COLOR;
+	ALBEDO = tinted.rgb;
+	ALPHA = tinted.a;
 }

@@ -30,14 +30,15 @@ public class DungeonSurfaceFinishTest
 		var grid = new GridMap { MeshLibrary = library };
 		var world = new Node();
 		world.AddChild(grid);
-		world.AddChild(new DungeonSurfaceFinish
+		var finish = new DungeonSurfaceFinish
 		{
 			GridMaps = [grid],
 			Profiles = [
 				new SurfaceFinishProfile { ItemPrefixes = ["floor_planks"], Roughness = .64f },
 				new SurfaceFinishProfile { ItemPrefixes = ["floor_"], Roughness = .92f }
 			]
-		});
+		};
+		world.AddChild(finish);
 		TestFactories.AddToSceneTree(world);
 
 		AssertObject(grid.MeshLibrary).IsNotSame(library);
@@ -51,5 +52,19 @@ public class DungeonSurfaceFinishTest
 		AssertObject(grid.MeshLibrary.GetItemMesh(2).SurfaceGetMaterial(0)).IsSame(metal);
 		AssertObject(grid.MeshLibrary.GetItemMesh(3).SurfaceGetMaterial(0)).IsSame(glass);
 		AssertObject(grid.MeshLibrary.GetItemMesh(4)).IsSame(source);
+
+		// Runtime MeshInstance3D props and staged GridMaps receive the same cached finishes via Apply(Node).
+		var propHost = new Node3D();
+		var propMesh = new MeshInstance3D { Mesh = source };
+		var stagedGrid = new GridMap { MeshLibrary = library };
+		propHost.AddChild(propMesh);
+		propHost.AddChild(stagedGrid);
+		world.AddChild(propHost);
+		finish.Apply(propHost);
+
+		AssertObject(propMesh.Mesh).IsNotSame(source);
+		AssertFloat(((BaseMaterial3D)propMesh.Mesh.SurfaceGetMaterial(0)).Roughness).IsEqual(.64f);
+		AssertObject(stagedGrid.MeshLibrary).IsSame(grid.MeshLibrary);
+		AssertFloat(sourceMaterial.Roughness).IsEqual(.85f);
 	}
 }

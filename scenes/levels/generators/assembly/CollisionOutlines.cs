@@ -55,9 +55,9 @@ public static class CollisionOutlines
 	}
 
 	/// <summary>Every collision shape of a GridMap's cells, in the GridMap parent's space.</summary>
-	public static IEnumerable<SolidOutline> FromGridMap(GridMap grid, Transform3D toParent)
+	public static IEnumerable<SolidOutline> FromGridMap(GridMap grid, Transform3D toParent, uint layers = BlockingLayers)
 	{
-		if (grid?.MeshLibrary == null || (grid.CollisionLayer & BlockingLayers) == 0) yield break;
+		if (grid?.MeshLibrary == null || (grid.CollisionLayer & layers) == 0) yield break;
 		var cache = new Dictionary<(int Item, int Orientation), List<SolidOutline>>();
 		var gridTransform = toParent * grid.Transform;
 		foreach (Vector3I cell in grid.GetUsedCells())
@@ -113,7 +113,7 @@ public static class CollisionOutlines
 			{
 				if (openSecrets && grid.GetParent() is Door { Secret.IsSecret: true }) return;
 				// GridMap.Transform is already part of transform here.
-				result.AddRange(FromGridMap(grid, transform * grid.Transform.AffineInverse()));
+				result.AddRange(FromGridMap(grid, transform * grid.Transform.AffineInverse(), layers));
 				return;
 			}
 			if (node is CollisionShape3D { Disabled: false, Shape: not null } collision

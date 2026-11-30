@@ -8,10 +8,13 @@ using Godot;
 /// </summary>
 public partial class NavigationDebugOverlay : MeshInstance3D
 {
-	private const float Lift = .08f;
+	private const string OverlayShaderPath = "res://scenes/effects/shaders/ground_overlay.gdshader";
+	private static readonly StringName ColorParameter = "color";
+	private const float FloorPlane = .05f;
 	private static readonly Color Tight = new(1f, .55f, .1f, .45f);
 	private static readonly Color Open = new(.1f, .6f, 1f, .3f);
 	private static readonly Color ClosedGate = new(1f, .1f, .1f, .55f);
+	private static ShaderMaterial _overlayMaterial;
 
 	/// <summary>
 	/// Builds the overlay for bodies of <paramref name="radius"/> (by default the largest ordinary body); null without
@@ -21,6 +24,8 @@ public partial class NavigationDebugOverlay : MeshInstance3D
 	{
 		if (navigation == null) return null;
 		var grid = navigation.Grid;
+		var openGates = navigation.CurrentOpenGates();
+		float size = FloorNavigation.SizeClass(radius);
 		var surfaceTool = new SurfaceTool();
 		surfaceTool.Begin(Mesh.PrimitiveType.Triangles);
 		bool hasGeometry = false;
@@ -31,31 +36,32 @@ public partial class NavigationDebugOverlay : MeshInstance3D
 			var cell = new Vector2I(x, z);
 			if (!grid.IsTraversable(cell, radius, null)) continue;
 			var center = grid.CellCenter(cell);
-			bool closed = !navigation.IsTraversable(new Vector3(center.X, 0, center.Y), radius);
+			bool closed = !grid.IsTraversable(cell, size, openGates);
 			var color = closed ? ClosedGate : Open.Lerp(Tight, navigation.Profile.Costs.Tightness(grid.ClearanceAt(cell), radius));
-			var a = new Vector3(center.X - half, Lift, center.Y - half);
-			var b = new Vector3(center.X + half, Lift, center.Y - half);
-			var c = new Vector3(center.X + half, Lift, center.Y + half);
-			var d = new Vector3(center.X - half, Lift, center.Y + half);
-			foreach (var vertex in new[] { a, b, c, a, c, d })
-			{
-				surfaceTool.SetColor(color);
-				surfaceTool.AddVertex(vertex);
-			}
+			var a = new Vector3(center.X - half, FloorPlane, center.Y - half);
+			var b = new Vector3(center.X + half, FloorPlane, center.Y - half);
+			var c = new Vector3(center.X + half, FloorPlane, center.Y + half);
+			var d = new Vector3(center.X - half, FloorPlane, center.Y + half);
+			surfaceTool.SetColor(color);
+			surfaceTool.AddVertex(a);
+			surfaceTool.AddVertex(b);
+			surfaceTool.AddVertex(c);
+			surfaceTool.AddVertex(a);
+			surfaceTool.AddVertex(c);
+			surfaceTool.AddVertex(d);
 			hasGeometry = true;
 		}
 		if (!hasGeometry) return null;
+		if (_overlayMaterial == null)
+		{
+			_overlayMaterial = new ShaderMaterial { Shader = GD.Load<Shader>(OverlayShaderPath) };
+			_overlayMaterial.SetShaderParameter(ColorParameter, Colors.White);
+		}
 		return new NavigationDebugOverlay
 		{
 			Name = "NavigationDebugOverlay",
 			Mesh = surfaceTool.Commit(),
-			MaterialOverride = new StandardMaterial3D
-			{
-				ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-				Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-				CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-				VertexColorUseAsAlbedo = true,
-			},
+			MaterialOverride = _overlayMaterial,
 			// Vertices are in world space, so ignore the parent transform.
 			TopLevel = true,
 		};

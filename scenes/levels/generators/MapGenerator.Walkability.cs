@@ -46,21 +46,9 @@ public partial class MapGenerator
 		for (int z = 0; z < Map.Height; z++)
 		{
 			bool walkable = Map.IsWalkable(x, z);
-			if (!walkable && !BordersOpen(x, z, flying: false)) continue;
+			if (!walkable && !Map.BordersOpen(x, z, flying: false)) continue;
 			yield return (RoomFootprint.TileArea(Map.TileToWorld(x, z)), walkable);
 		}
-	}
-
-	/// <summary>Walkable, or a pit a <paramref name="flying"/> body crosses.</summary>
-	private bool IsOpen(int x, int z, bool flying) => Map.IsWalkable(x, z) || flying && Map.IsChasm(x, z);
-
-	/// <summary>Whether any of the tile's eight neighbors is open (<see cref="IsOpen"/>).</summary>
-	private bool BordersOpen(int x, int z, bool flying)
-	{
-		for (int dx = -1; dx <= 1; dx++)
-		for (int dz = -1; dz <= 1; dz++)
-			if (Map.IsWithinBounds(x + dx, z + dz) && IsOpen(x + dx, z + dz, flying)) return true;
-		return false;
 	}
 
 	private SolidOutline[] _cachedStaticOutlines;

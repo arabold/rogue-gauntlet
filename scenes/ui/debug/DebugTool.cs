@@ -39,6 +39,9 @@ public abstract partial class DebugTool : Node
 	private readonly Dictionary<PopupMenu, List<Action>> _actions = [];
 	private readonly List<(PopupMenu Menu, int Index, Func<bool> IsChecked)> _checks = [];
 
+	/// <summary>Called once right after <see cref="Menu"/> is wired, for world subscriptions that hold regardless of whether the submenu opens.</summary>
+	protected internal virtual void OnAttached() { }
+
 	/// <summary>Fills this tool's submenu once, with the entry helpers.</summary>
 	protected abstract void BuildMenu(PopupMenu menu);
 

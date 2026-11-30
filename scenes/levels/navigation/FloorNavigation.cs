@@ -24,6 +24,7 @@ public sealed class FloorNavigation
 	public const float SizeStep = .05f;
 
 	private readonly GeneratedFloor _floor;
+	private readonly IReadOnlyList<Door> _gates;
 	private readonly bool[] _openGates;
 	private readonly List<NavigationComponent> _agents = [];
 	private readonly Dictionary<(Node3D Target, float Size), FieldEntry> _fields = [];
@@ -46,16 +47,18 @@ public sealed class FloorNavigation
 	public FloorNavigation(GeneratedFloor floor, NavigationProfile profile, NavigationLayer layer = NavigationLayer.Ground)
 	{
 		_floor = floor ?? throw new ArgumentNullException(nameof(floor));
+		_gates = floor.NavigationGates;
 		Grid = floor.ClearanceFor(layer) ?? throw new ArgumentException($"The floor has no {layer} clearance grid.", nameof(floor));
 		Profile = profile ?? throw new ArgumentNullException(nameof(profile));
 		_openGates = new bool[Grid.GateCount];
 	}
 
-	/// <summary>Navigation over a frozen standalone grid, for arenas that do not have a generated floor or doors.</summary>
-	public FloorNavigation(ClearanceGrid grid, NavigationProfile profile)
+	/// <summary>Navigation over a frozen standalone grid, for arenas without a generated floor; optional <paramref name="gates"/> match <see cref="ClearanceGrid.AddGate"/> order.</summary>
+	public FloorNavigation(ClearanceGrid grid, NavigationProfile profile, IReadOnlyList<Door> gates = null)
 	{
 		Grid = grid ?? throw new ArgumentNullException(nameof(grid));
 		if (!grid.IsFrozen) throw new ArgumentException("The navigation grid must be frozen.", nameof(grid));
+		_gates = gates;
 		Profile = profile ?? throw new ArgumentNullException(nameof(profile));
 		_openGates = new bool[Grid.GateCount];
 	}
@@ -237,6 +240,13 @@ public sealed class FloorNavigation
 	private float BoundFor(float distance, float extra) =>
 		Mathf.Min(Profile.MaxFieldCost, distance * 1.5f * (1 + Profile.CenterBias * .25f) + Profile.FieldBoundMargin + extra);
 
+	/// <summary>Current open/closed gate flags (refreshed once per physics frame), for diagnostics such as <see cref="NavigationDebugOverlay"/>.</summary>
+	internal bool[] CurrentOpenGates()
+	{
+		RefreshGates();
+		return _openGates;
+	}
+
 	/// <summary>Reads every gate once per physics frame; a change bumps <see cref="GateVersion"/>.</summary>
 	private void RefreshGates()
 	{
@@ -244,10 +254,9 @@ public sealed class FloorNavigation
 		if (frame == _gateFrame) return;
 		_gateFrame = frame;
 		bool changed = GateVersion == 0;
-		var doors = _floor?.NavigationGates;
 		for (int gate = 0; gate < _openGates.Length; gate++)
 		{
-			bool open = doors != null && gate < doors.Count && GodotObject.IsInstanceValid(doors[gate]) && doors[gate].IsOpen;
+			bool open = _gates != null && gate < _gates.Count && GodotObject.IsInstanceValid(_gates[gate]) && _gates[gate].IsOpen;
 			changed |= open != _openGates[gate];
 			_openGates[gate] = open;
 		}
