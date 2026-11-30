@@ -50,7 +50,7 @@ The [level folder guide](../levels/README.md) identifies where to change generat
 
 ## Map generation
 
-The map harness instances the production level and lists its generator's realms; it keeps no catalog of its own. It builds the selected realm's first depth with the production generation, corridor, wall and furnishing pipeline and frames it from above. The **Profile** picker lists every floor profile in `scenes/levels/generators/floor_profiles/`, each with its own layout, map size and room count. The realm's first depth never holds a gatekeeper, so `boss.tres` previews without the gatekeeper-sized boss room. R advances the seed; the panel also takes a manual seed and rebuilds without advancing it. These are static previews: play rooms in the room harness and floors in the game.
+The map harness instances the production level and lists its generator's realms; it keeps no catalog of its own. It builds the selected floor of the selected realm with the production generation, corridor, wall and furnishing pipeline and frames it from above. The **Floor** picker reaches every floor of the realm; its last floor shows the descent room in the next realm's look, which the status line names. The **Profile** picker builds from **Realm's plans**, as the game does (a gatekeeper floor's boss plan included), or pins any floor profile in `scenes/levels/generators/floor_profiles/`, each with its own layout, map size and room count. R advances the seed; the panel also takes a manual seed and rebuilds without advancing it. These are static previews: play rooms in the room harness and floors in the game.
 
 ## World effects
 

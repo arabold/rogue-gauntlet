@@ -41,4 +41,4 @@ If playtests call for spawning near a graveyard as well as inside it, consider r
 
 1. **The Cathedral's gatekeeper.** The [roster plan](realm-monster-roster-plan.md) proposes the lich, which summons the Garrison's skeletons. A vampire lord fits the Cathedral as the vampire's seat better and leaves the undead to the Garrison. Choosing it means a new monster concept in place of the lich, and an update to the roster plan.
 2. **Merchants.** Every realm stands the quartermaster until realm merchants exist. A cheap step between the two would be a reskinned keeper per realm, such as an orc fence in the Prison or a gnome trader in the Mines.
-3. **Bridging rooms.** Last floors preview the next realm's rooms where the themes allow it (prisons on the Garrison's floors 4–5). The sewer and the mines have their own themes, so the Prison cannot preview drains. A shared transition room per theme pair is possible, but it is not planned here.
+3. **Bridging rooms.** Planned in [realm transitions](realm-transitions-plan.md): descent rooms in the next realm's look, and rooms built in the neighbouring realm's look on the floors around each border.

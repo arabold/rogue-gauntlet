@@ -434,6 +434,7 @@ public partial class MapGenerator : Node3D
 		using var rng = GenerationRandom.Create(Seed, GenerationRandom.Decoration, $"corridor-walls:{GenerationAttempt}");
 		var library = WallGridMap.MeshLibrary;
 		var itemIds = new System.Collections.Generic.Dictionary<string, int>();
+		var borrowed = BorrowedWallFamilies();
 		return BoundaryWallBuilder.Build(WallGridMap, tiles, (tile, dx, dz) => Map.HasWallToward(tile.X, tile.Y, new Vector2I(dx, dz)),
 			(_, isPartition) =>
 			{
@@ -445,7 +446,27 @@ public partial class MapGenerator : Node3D
 				}
 				return id;
 			},
-			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: Corridors.Walls.Pieces);
+			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: Corridors.Walls.Pieces,
+			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null);
+	}
+
+	/// <summary>
+	/// The wall family of every tile of a room built in another realm's look, such as a descent room on a realm border.
+	/// The floor's wall pass keeps that family's junction pieces wherever only the room needs a wall, so its corners
+	/// read in its own look rather than the corridors'. Rooms in the floor's own look share the corridors' junctions.
+	/// </summary>
+	private System.Collections.Generic.Dictionary<Vector2I, BoundaryWallBuilder.WallPieces> BorrowedWallFamilies()
+	{
+		var families = new System.Collections.Generic.Dictionary<Vector2I, BoundaryWallBuilder.WallPieces>();
+		string theme = CurrentRealm?.Theme;
+		if (string.IsNullOrEmpty(theme) || FloorContent == null) return families;
+		foreach (var room in FloorContent.GetChildren().OfType<Room>())
+		{
+			if (room.IsQueuedForDeletion() || room.Walls == null || room.RegionId < 0 || string.IsNullOrEmpty(room.Theme) || room.Theme == theme)
+				continue;
+			foreach (var tile in Floor.Rooms[room.RegionId].Tiles) families[tile] = room.Walls.Pieces;
+		}
+		return families;
 	}
 
 	/// <summary>
@@ -934,6 +955,14 @@ public partial class MapGenerator : Node3D
 		Realms.FirstOrDefault(realm => realm?.Covers(depth) == true) ?? Realms.Where(realm => realm != null).MaxBy(realm => realm.LastDepth);
 
 	/// <summary>
+	/// The theme of the realm below <paramref name="depth"/> when the depth ends its realm's band: its descent room is
+	/// built in that look, so the stairs at a realm border open into the next realm. Null below the last band, where the
+	/// deepest realm carries on.
+	/// </summary>
+	private string DescentThemeAt(uint depth) =>
+		RealmAt(depth) is { } realm && depth == realm.LastDepth ? RealmAt(depth + 1)?.Theme : null;
+
+	/// <summary>
 	/// The plan this floor builds from when <see cref="Profile"/> pins none: the realm's boss profile on a gatekeeper floor
 	/// (its boss room is sized for the gatekeeper, and the descent lies behind it), a unique plan the run scheduled here,
 	/// or one of the realm's floor plans by weight. Every attempt of a floor picks the same plan.
@@ -964,7 +993,8 @@ public partial class MapGenerator : Node3D
 		_encounter = MobFactory?.PlanEncounters(DungeonDepth);
 		var realm = CurrentRealm;
 		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
-		CurrentRealmFloor = realm == null ? null : RealmFloor.Create(realm, DungeonDepth, RunSeed, floor => !IsOrdinaryFloor(realm.DepthOf(floor)));
+		CurrentRealmFloor = realm == null ? null
+			: RealmFloor.Create(realm, DungeonDepth, RunSeed, floor => !IsOrdinaryFloor(realm.DepthOf(floor)), DescentThemeAt(DungeonDepth));
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = Rooms?.ForRealm(realm?.Theme).ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);

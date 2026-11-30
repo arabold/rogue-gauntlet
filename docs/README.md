@@ -76,7 +76,8 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Dungeon progression](specs/level-progression-prototype-plan.md) | Guaranteed locations per floor (required roles, intentional loops) and a visible gatekeeper seal on the descent |
 | [Trap hazards and gauntlets](specs/trap-hazards-plan.md) | Corridor gauntlets, realm hazard pacing and the cathedral nave, optional spike strips, vault gauntlets, burning spouts, acid pipes |
 | [Triggers: switches, puzzles and linked doors](specs/triggers-plan.md) | Switches, puzzle conditions, item-weighted plates, saved latches, doors as receivers, then a quest seam |
-| [Realm content pacing](specs/realm-content-pacing-plan.md) | Monster habitat tuning, realm merchants and bridging rooms |
+| [Realm content pacing](specs/realm-content-pacing-plan.md) | Monster habitat tuning; open decisions on the Cathedral's gatekeeper and realm merchants |
+| [Realm transitions](specs/realm-transitions-plan.md) | Descent rooms in the next realm's look, and rooms borrowed from the neighbouring realm, so a look change spreads over the floors around its border |
 | [Props for the new floor plans](specs/floor-plan-props.md) | Missing prayer kneeler, well, garden bed and chasm, lake and lava pieces, with mount, size and the rooms they serve |
 | [Realm monster roster](specs/realm-monster-roster-plan.md) | The Mines and Cathedral casts and gatekeepers, the Sewer's aquator and tentacles, and grasp, petrify, burrow, gaze, invisibility, door phasing, drain and summon |
 | [Combat redesign](specs/combat-redesign-plan.md) | A guarded walk, and the playtest risks to watch |

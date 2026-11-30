@@ -12,42 +12,62 @@ public static class BoundaryWallBuilder
 		public static readonly WallPieces Default = new("wall", "wall_half", "wall_junction_short", "wall_corner", "wall_Tsplit", "wall_crossing");
 	}
 
+	/// <summary>Item IDs of one wall family's structural pieces in the boundary's mesh library.</summary>
+	private readonly record struct PieceItems(int Straight, int Half, int Short, int Corner, int TSplit, int Crossing);
+
 	/// <summary>
 	/// Resolves a room or floor boundary as a graph. Junction pieces own their vertex and the adjacent half of each
 	/// incident edge; the remaining half or full edge is then tiled exactly once. The grid is replaced only after the
 	/// complete candidate has been built, so a conflicting divider returns false without changing the grid.
+	/// <paramref name="familyOf"/> names another wall family for some tiles (a room built in another realm's look on
+	/// the floor): a junction or edge whose walls only such tiles need takes that family's pieces, and anything shared
+	/// with other tiles keeps <paramref name="structural"/>.
 	/// </summary>
 	public static bool Build(GridMap grid, IEnumerable<(Vector2I Tile, Vector3I Center)> tiles,
 		Func<Vector2I, int, int, bool> needsWall, Func<Vector3I, bool, int> pickStraight = null,
 		IReadOnlySet<Vector3I> dividerCells = null, IReadOnlySet<(Vector3I Center, bool Horizontal)> framedEdges = null,
-		WallPieces? structural = null)
+		WallPieces? structural = null, Func<Vector2I, WallPieces?> familyOf = null)
 	{
 		const int west = 1, east = 2, north = 4, south = 8;
 		var edges = new Dictionary<(Vector3I Cell, bool Horizontal), Vector2I>();
 		var partitions = new HashSet<(Vector3I Cell, bool Horizontal)>();
 		var vertices = new Dictionary<Vector2I, int>();
-		void AddVertex(Vector2I vertex, int direction) => vertices[vertex] = vertices.GetValueOrDefault(vertex) | direction;
-		void AddEdge(Vector3I center, bool horizontal, Vector2I inward)
+		// The family each edge and vertex takes: one other family when every tile walled there names it, else null for
+		// the boundary's own.
+		var edgeFamilies = new Dictionary<(Vector3I Cell, bool Horizontal), WallPieces?>();
+		var vertexFamilies = new Dictionary<Vector2I, WallPieces?>();
+		void AddVertex(Vector2I vertex, int direction, WallPieces? family)
+		{
+			vertices[vertex] = vertices.GetValueOrDefault(vertex) | direction;
+			vertexFamilies[vertex] = vertexFamilies.TryGetValue(vertex, out var known) && known != family ? null : family;
+		}
+		void AddEdge(Vector3I center, bool horizontal, Vector2I inward, WallPieces? family)
 		{
 			var key = (center, horizontal);
-			if (!edges.TryAdd(key, inward))
-			{
-				partitions.Add(key);
-				return;
-			}
 			int half = Room.TileSize / 2;
 			var start = new Vector2I(center.X - (horizontal ? half : 0), center.Z - (horizontal ? 0 : half));
 			var end = new Vector2I(center.X + (horizontal ? half : 0), center.Z + (horizontal ? 0 : half));
-			AddVertex(start, horizontal ? east : south);
-			AddVertex(end, horizontal ? west : north);
+			if (!edges.TryAdd(key, inward))
+			{
+				partitions.Add(key);
+				if (edgeFamilies[key] != family) edgeFamilies[key] = null;
+				// A partition's far side shares its vertices too.
+				AddVertex(start, 0, family);
+				AddVertex(end, 0, family);
+				return;
+			}
+			edgeFamilies[key] = family;
+			AddVertex(start, horizontal ? east : south, family);
+			AddVertex(end, horizontal ? west : north, family);
 		}
 		int distance = Room.TileSize / 2;
 		foreach (var (tile, center) in tiles)
 		{
-			if (needsWall(tile, 0, -1)) AddEdge(center + Vector3I.Forward * distance, true, Vector2I.Down);
-			if (needsWall(tile, 0, 1)) AddEdge(center + Vector3I.Back * distance, true, Vector2I.Up);
-			if (needsWall(tile, -1, 0)) AddEdge(center + Vector3I.Left * distance, false, Vector2I.Right);
-			if (needsWall(tile, 1, 0)) AddEdge(center + Vector3I.Right * distance, false, Vector2I.Left);
+			var family = familyOf?.Invoke(tile);
+			if (needsWall(tile, 0, -1)) AddEdge(center + Vector3I.Forward * distance, true, Vector2I.Down, family);
+			if (needsWall(tile, 0, 1)) AddEdge(center + Vector3I.Back * distance, true, Vector2I.Up, family);
+			if (needsWall(tile, -1, 0)) AddEdge(center + Vector3I.Left * distance, false, Vector2I.Right, family);
+			if (needsWall(tile, 1, 0)) AddEdge(center + Vector3I.Right * distance, false, Vector2I.Left, family);
 		}
 
 		// A frame occupies its entire edge. A perpendicular wall must stop at the frame face, half a unit
@@ -67,20 +87,28 @@ public static class BoundaryWallBuilder
 		var library = grid.MeshLibrary;
 		var set = structural ?? WallPieces.Default;
 		var itemCache = new Dictionary<int, (Aabb Bounds, string Name)>();
-		int straight = library.FindItemByName(set.Straight), halfWall = library.FindItemByName(set.Half);
-		int shortWall = library.FindItemByName(set.Short);
-		int corner = library.FindItemByName(set.Corner), tee = library.FindItemByName(set.TSplit);
-		int crossing = library.FindItemByName(set.Crossing);
-		if (straight < 0 || halfWall < 0 || shortWall < 0 || corner < 0 || tee < 0 || crossing < 0)
-			throw new InvalidOperationException(
-				$"Floor walls require {set.Straight}, {set.Half}, {set.Short}, {set.Corner}, {set.TSplit} and {set.Crossing}.");
+		var familyItems = new Dictionary<WallPieces, PieceItems>();
+		PieceItems ItemsOf(WallPieces? family)
+		{
+			var pieceSet = family ?? set;
+			if (familyItems.TryGetValue(pieceSet, out var found)) return found;
+			var items = new PieceItems(library.FindItemByName(pieceSet.Straight), library.FindItemByName(pieceSet.Half),
+				library.FindItemByName(pieceSet.Short), library.FindItemByName(pieceSet.Corner),
+				library.FindItemByName(pieceSet.TSplit), library.FindItemByName(pieceSet.Crossing));
+			if (items.Straight < 0 || items.Half < 0 || items.Short < 0 || items.Corner < 0 || items.TSplit < 0 || items.Crossing < 0)
+				throw new InvalidOperationException(
+					$"Floor walls require {pieceSet.Straight}, {pieceSet.Half}, {pieceSet.Short}, {pieceSet.Corner}, {pieceSet.TSplit} and {pieceSet.Crossing}.");
+			return familyItems[pieceSet] = items;
+		}
+		int straight = ItemsOf(null).Straight;
 		var pieces = new Dictionary<Vector3I, (int Item, int Orientation)>();
 		var variants = new List<(Vector3I Cell, int Item, int Orientation)>();
 		var junctions = new HashSet<Vector2I>();
 		foreach (var (vertex, directions) in vertices)
 		{
 			if (frameAxes.ContainsKey(vertex)) continue;
-			int item = corner;
+			var junction = ItemsOf(vertexFamilies[vertex]);
+			int item = junction.Corner;
 			int orientation = directions switch
 			{
 				east | south => NorthWestCornerOrientation,
@@ -95,9 +123,9 @@ public static class BoundaryWallBuilder
 				_ => -1,
 			};
 			if (orientation < 0) continue;
-			if (directions == (west | east | north | south)) item = crossing;
+			if (directions == (west | east | north | south)) item = junction.Crossing;
 			else if (directions == (west | east | south) || directions == (west | east | north)
-				|| directions == (north | south | east) || directions == (north | south | west)) item = tee;
+				|| directions == (north | south | east) || directions == (north | south | west)) item = junction.TSplit;
 			pieces.Add(new Vector3I(vertex.X, 0, vertex.Y), (item, orientation));
 			junctions.Add(vertex);
 		}
@@ -106,6 +134,7 @@ public static class BoundaryWallBuilder
 			var start = new Vector2I(cell.X - (horizontal ? distance : 0), cell.Z - (horizontal ? 0 : distance));
 			var end = new Vector2I(cell.X + (horizontal ? distance : 0), cell.Z + (horizontal ? 0 : distance));
 			bool hasStart = junctions.Contains(start), hasEnd = junctions.Contains(end);
+			var edgeItems = ItemsOf(edgeFamilies[(cell, horizontal)]);
 			bool trimStart = (frameAxes.GetValueOrDefault(start) & (horizontal ? 2 : 1)) != 0;
 			bool trimEnd = (frameAxes.GetValueOrDefault(end) & (horizontal ? 2 : 1)) != 0;
 			if (hasStart && hasEnd) continue;
@@ -133,7 +162,7 @@ public static class BoundaryWallBuilder
 						if (near < line && far > line) variants.Add((cell, item, orientation));
 					}
 				}
-				pieces.Add(cell, (straight, FacingInto(inward)));
+				pieces.Add(cell, (edgeItems.Straight, FacingInto(inward)));
 				continue;
 			}
 			// Each half-edge is either owned by a junction, a standard two-unit half wall, or a
@@ -141,7 +170,7 @@ public static class BoundaryWallBuilder
 			float edgeStart = horizontal ? start.X : start.Y;
 			void PlaceHalf(float targetMin, bool trimmed)
 			{
-				int wall = trimmed ? shortWall : halfWall;
+				int wall = trimmed ? edgeItems.Short : edgeItems.Half;
 				var wallBounds = GetItemInfo(library, wall, itemCache).Bounds;
 				foreach (int facing in (ReadOnlySpan<int>)[FacingInto(inward), FacingInto(-inward)])
 				{

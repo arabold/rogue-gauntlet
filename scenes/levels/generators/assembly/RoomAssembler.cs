@@ -17,6 +17,9 @@ public sealed record RoomAssemblyOptions
 	public bool Furnish { get; init; } = true;
 	/// <summary>The realm whose wall styles, floor styles and steps apply; null takes them all. Style indices count within it.</summary>
 	public string Realm { get; init; }
+	/// <summary>The theme of the floor a room built in another look stands on: its wall and floor styles then prefer those
+	/// that theme does not use, so it reads in its own look. Null draws from every style of <see cref="Realm"/>.</summary>
+	public string Contrast { get; init; }
 	/// <summary>The motifs of the floor the room stands on, which decide its motif steps; null runs every step (previews).</summary>
 	public IReadOnlySet<string> Motifs { get; init; }
 	/// <summary>When false, suppresses secret doors even on room types with non-zero <see cref="RoomType.SecretDoorChance"/>.</summary>
@@ -81,11 +84,13 @@ public static partial class RoomAssembler
 		using var doorRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:doors");
 		using var secretRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:secret-doors");
 		using var columnRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:columns");
-		var wallStyles = type.WallsIn(options.Realm);
-		var floorStyles = type.FloorsIn(options.Realm);
+		var wallStyles = Distinct(type.WallsIn(options.Realm), type.WallsIn(options.Contrast), options.Contrast);
+		var floorStyles = Distinct(type.FloorsIn(options.Realm), type.FloorsIn(options.Contrast), options.Contrast);
 		var walls = options.Walls >= 0 ? wallStyles[options.Walls] : Weighted.Pick(wallStyles, entry => entry.Weight, wallRng);
 		var floor = options.Floor >= 0 ? floorStyles[options.Floor] : Weighted.Pick(floorStyles, entry => entry.Weight, floorRng);
 		var room = CreateRoom(type, floor.Library, walls.Library);
+		room.Theme = options.Realm ?? "";
+		room.Walls = walls;
 		try
 		{
 			var blueprint = new RoomBlueprint(room, type, footprint, doorways, seed, ActorRadius) { Shape = shape, Walls = walls, Floor = floor };
@@ -134,6 +139,18 @@ public static partial class RoomAssembler
 			room.Free();
 			throw;
 		}
+	}
+
+	/// <summary>
+	/// The styles of <paramref name="own"/> that a floor of the <paramref name="contrast"/> theme does not use, so a room
+	/// built in another look stands out from its floor; all of <paramref name="own"/> without a contrast or when every
+	/// style is shared.
+	/// </summary>
+	private static T[] Distinct<T>(T[] own, T[] floor, string contrast)
+	{
+		if (contrast == null) return own;
+		var distinct = own.Except(floor).ToArray();
+		return distinct.Length > 0 ? distinct : own;
 	}
 
 	private static Room CreateRoom(RoomType type, MeshLibrary floorLibrary, MeshLibrary wallLibrary)

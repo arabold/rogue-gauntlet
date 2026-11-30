@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
-/// <summary>The map harness previews a realm's first depth with a floor profile from the production generator.</summary>
+/// <summary>The map harness previews a realm's floor with the realm's plans or a floor profile from the production generator.</summary>
 [TestSuite, RequireGodotRuntime]
 public class MapGenerationHarnessTest
 {

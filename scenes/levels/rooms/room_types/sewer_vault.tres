@@ -99,4 +99,4 @@ MinDoorways = 2
 MaxDoorways = 3
 Walls = [ExtResource("slimy_walls"), ExtResource("arched_walls")]
 Floors = [ExtResource("grated_flagstones"), ExtResource("drained_flagstones"), ExtResource("bricks_bordered_flagstones"), ExtResource("channel_flagstones")]
-Steps = [SubResource("PoolStep_flooding"), SubResource("ArcadeStep_bays"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_debris"), SubResource("ScatterStep_flotsam"), SubResource("WallDecorStep_torches")]
+Steps = [SubResource("ArcadeStep_bays"), SubResource("PoolStep_flooding"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_debris"), SubResource("ScatterStep_flotsam"), SubResource("WallDecorStep_torches")]
