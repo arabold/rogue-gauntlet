@@ -21,15 +21,16 @@ public partial class EditorStatusPreview : Node
 	}
 
 	/// <summary>
-	/// Watches the tree with method connections made here and undone in <see cref="_ExitTree"/>, not
-	/// <c>SubscribeUntilExit</c>: the editor reloads the C# assembly after every build and cannot restore that helper's
-	/// closures, so their <c>tree_exiting</c> callables would fail when the scene closes.
+	/// Watches the tree through callables that name this node and a method, made here and undone in
+	/// <see cref="_ExitTree"/>. The editor reloads the C# assembly after every build and gives this node a new C#
+	/// instance: it cannot restore <c>SubscribeUntilExit</c>'s closures, and a delegate's <c>-=</c> no longer finds the
+	/// connection its <c>+=</c> made, while a callable that names the node and method stays the same.
 	/// </summary>
 	public override void _EnterTree()
 	{
 		if (!Engine.IsEditorHint()) return;
-		GetTree().NodeAdded += OnNodeAdded;
-		GetTree().NodeRemoved += OnNodeRemoved;
+		GetTree().Connect(SceneTree.SignalName.NodeAdded, new Callable(this, MethodName.OnNodeAdded));
+		GetTree().Connect(SceneTree.SignalName.NodeRemoved, new Callable(this, MethodName.OnNodeRemoved));
 	}
 
 	public override void _Process(double delta)
@@ -102,8 +103,8 @@ public partial class EditorStatusPreview : Node
 	{
 		if (Engine.IsEditorHint())
 		{
-			GetTree().NodeAdded -= OnNodeAdded;
-			GetTree().NodeRemoved -= OnNodeRemoved;
+			GetTree().Disconnect(SceneTree.SignalName.NodeAdded, new Callable(this, MethodName.OnNodeAdded));
+			GetTree().Disconnect(SceneTree.SignalName.NodeRemoved, new Callable(this, MethodName.OnNodeRemoved));
 		}
 		_preview.Clear();
 		if (IsInstanceValid(_burnPreview)) _burnPreview.QueueFree();

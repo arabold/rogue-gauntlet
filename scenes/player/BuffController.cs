@@ -55,7 +55,11 @@ public partial class BuffController : Node
 	/// <summary>Whether any active buff currently imposes <paramref name="condition"/>.</summary>
 	public bool HasCondition(StatusCondition condition)
 	{
-		return condition != null && ActiveBuffs.Any(active => active.Buff.Condition == condition);
+		if (condition == null) return false;
+		// Indexed, like HasEquivalent: monster conditions ask this on every decision.
+		for (int index = 0; index < ActiveBuffs.Count; index++)
+			if (ActiveBuffs[index].Buff.Condition == condition) return true;
+		return false;
 	}
 	/// <summary>Whether an equivalent shared definition is already active on this actor.</summary>
 	public bool HasEquivalent(Buff definition)

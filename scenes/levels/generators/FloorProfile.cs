@@ -38,8 +38,11 @@ public partial class FloorProfile : Resource
 	internal SecretDetectionProfile SecretDetectionOverride { get; set; }
 	internal bool ApplySecretOverrideToProgressionRooms { get; set; }
 
+	/// <summary>
+	/// This plan's assembly options for a room. They name no theme: the floor's room pool resolves the look each room is
+	/// built in (<see cref="RoomPool.ThemeOf"/>).
+	/// </summary>
 	public RoomAssemblyOptions CreateRoomOptions(
-		string realm,
 		bool isProgressionRoom = false,
 		int? minDoorways = null,
 		int? maxDoorways = null)
@@ -47,7 +50,6 @@ public partial class FloorProfile : Resource
 		bool applySecretOverride = AllowSecretDoors && (!isProgressionRoom || ApplySecretOverrideToProgressionRooms);
 		return new RoomAssemblyOptions
 		{
-			Realm = realm,
 			AllowSecretDoors = AllowSecretDoors,
 			DoorChance = DoorChanceOverride >= 0f ? DoorChanceOverride : null,
 			SecretDoorChance = applySecretOverride ? SecretDoorChanceOverride : null,

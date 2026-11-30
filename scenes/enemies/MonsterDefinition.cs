@@ -1,5 +1,14 @@
 using Godot;
 
+/// <summary>Where a floor places a monster.</summary>
+public enum MonsterHabitat
+{
+	/// <summary>On walkable floor, in a room's open tiles.</summary>
+	Floor,
+	/// <summary>In a pool, beside a bank it can reach the hero from; floors without water never draw it.</summary>
+	Water,
+}
+
 /// <summary>Shared monster defaults. Scenes compose capabilities; components own live state.</summary>
 [Tool]
 [GlobalClass]
@@ -20,9 +29,10 @@ public partial class MonsterDefinition : Resource
 	/// <summary>
 	/// The monster's share of its <see cref="Archetype"/>'s pace, a balance input like <see cref="BalanceDepth"/>:
 	/// <c>simulate.py derive</c> writes <see cref="MoveSpeed"/> as the archetype's speed times this and counts that speed
-	/// in the threat level, so a slow blob costs less than a fodder skeleton sized for the same depth.
+	/// in the threat level, so a slow blob costs less than a fodder skeleton sized for the same depth. Zero roots it in
+	/// place (a tentacle in its pool), which a hero can simply keep away from.
 	/// </summary>
-	[Export(PropertyHint.Range, "0.1,2,0.05")] public float SpeedScale { get; set; } = 1;
+	[Export(PropertyHint.Range, "0,2,0.05")] public float SpeedScale { get; set; } = 1;
 	/// <summary>
 	/// The depth at which this monster is exactly one standard fight, computed by the balance model from the stats and
 	/// written by <c>simulate.py derive</c>; read-only in the Inspector. A brute sized for a depth is a harder fight
@@ -37,6 +47,10 @@ public partial class MonsterDefinition : Resource
 	/// a floor holds this many, its realm draws no more packs with it. 0 leaves it unlimited.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,32")] public int MaximumPerFloor { get; set; }
+	/// <summary>Where floors place it. A water monster lurks alone, so its packs hold only it.</summary>
+	[Export] public MonsterHabitat Habitat { get; set; }
+	/// <summary>Optional room and weight preferences for ordinary land packs.</summary>
+	[Export] public MonsterSpawnProfile SpawnProfile { get; set; }
 
 	[ExportGroup("Stats")]
 	[Export(PropertyHint.Range, "1,10000,1,or_greater")] public float MaxHealth { get; set; } = 10;
@@ -61,8 +75,10 @@ public partial class MonsterDefinition : Resource
 		context.Check(!string.IsNullOrWhiteSpace(Id), "Definition.Id: enter a stable monster ID.");
 		context.Check(!string.IsNullOrWhiteSpace(DisplayName), "Definition.DisplayName: enter a display name.");
 		context.Check(MonsterValidationContext.IsPositive(BalanceDepth), "Definition.BalanceDepth: must be positive and finite.");
-		context.Check(MonsterValidationContext.IsPositive(SpeedScale), "Definition.SpeedScale: must be positive and finite.");
+		context.Check(MonsterValidationContext.IsNonnegative(SpeedScale), "Definition.SpeedScale: must be nonnegative and finite.");
 		context.Check(MaximumPerFloor >= 0, "Definition.MaximumPerFloor: must be 0 (unlimited) or more.");
+		if (SpawnProfile != null)
+			using (context.Scope("SpawnProfile")) SpawnProfile.Validate(context);
 		context.Check(MonsterValidationContext.IsPositive(MaxHealth), "Definition.MaxHealth: must be positive and finite.");
 		context.Check(MonsterValidationContext.IsNonnegative(MoveSpeed), "Definition.MoveSpeed: must be nonnegative and finite.");
 		context.Check(MonsterValidationContext.IsNonnegative(Armor), "Definition.Armor: must be nonnegative and finite.");

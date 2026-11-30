@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/spider/spiderling.tscn" id="1_spiderling"]
+[ext_resource type="Resource" path="res://scenes/enemies/spider/giant_spider_definition.tres" id="definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
+
+[sub_resource type="CapsuleShape3D" id="cap_hurt"]
+radius = 0.75
+height = 1.5
+
+[sub_resource type="CapsuleShape3D" id="cap_body"]
+radius = 0.6
+height = 1.2
+
+[node name="GiantSpider" instance=ExtResource("1_spiderling")]
+Definition = ExtResource("definition")
+
+[node name="SpiderModel" parent="Pivot" index="0"]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+
+[node name="HurtBoxComponent" parent="." index="6" node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
+
+[node name="CollisionShape3D" parent="HurtBoxComponent" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.1)
+shape = SubResource("cap_hurt")
+
+[node name="CollisionShape3D" parent="." index="8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("cap_body")
+
+[node name="MovementComponent" parent="."]
+MaxTurnRate = 360.0
+
+[node name="Nameplate" parent="."]
+position = Vector3(0, 1.8, 0)
+
+[node name="LocomotionAnimationComponent" parent="."]
+NaturalLocomotionSpeed = 3.0
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")

@@ -35,6 +35,12 @@ public abstract partial class EnemyMovementStrategy : Resource
 	/// </summary>
 	public virtual EnemyMovementIntent? Preempt(EnemyContext context) => null;
 
+	/// <summary>
+	/// Whether the actor can get at <paramref name="target"/>, which keeps it pursuing: by walking there along its chase
+	/// field (door-aware, size-aware), unless the strategy never moves.
+	/// </summary>
+	public virtual bool CanReach(EnemyContext context, Node3D target) => context.Navigation.CanReach(target);
+
 	/// <summary>Lets stateful tactics react to a committed attack without coupling the host to a strategy type.</summary>
 	public virtual void AttackAccepted(EnemyContext context, AttackIdentity identity) { }
 

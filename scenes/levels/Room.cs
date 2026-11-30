@@ -21,6 +21,10 @@ public partial class Room : Node3D
 	public IReadOnlyDictionary<Vector2I, Door> Doors => _doors;
 	private Dictionary<Vector2I, Door> _doors = [];
 
+	/// <summary>The pits in <see cref="Map"/> that hold water (pools rather than stairwells).</summary>
+	public IReadOnlySet<Vector2I> WaterTiles => _water;
+	private HashSet<Vector2I> _water = [];
+
 	/// <summary>Wall cells intentionally placed as interior dividers, retained during floor assembly.</summary>
 	internal HashSet<Vector3I> DividerCells { get; private set; } = [];
 	/// <summary>Placed bars, front walls and other structural props that form interior partitions, each with the
@@ -36,6 +40,12 @@ public partial class Room : Node3D
 
 	/// <summary>The room type that assembled this room, content included.</summary>
 	[Export] public RoomType Type { get; set; }
+	/// <summary>The theme whose styles and furnishing built this room: its floor's, or a neighbouring realm's look on
+	/// a realm border; empty when built from every style (previews).</summary>
+	[Export] public string Theme { get; set; } = "";
+	/// <summary>The wall family that built this room. On a floor of another look, the floor's wall pass keeps its
+	/// junction pieces wherever only this room needs a wall.</summary>
+	[Export] public WallStyle Walls { get; set; }
 	/// <summary>The floor region this room was registered as once placed; -1 before.</summary>
 	internal int RegionId { get; set; } = -1;
 
@@ -50,10 +60,11 @@ public partial class Room : Node3D
 
 	/// <summary>
 	/// Sets the room's tile map from its assembly: every footprint tile is floor, except pits cut out of it (chasms that
-	/// reveal with the room but are not walkable) and doorways (connectors toward their outward direction). Footprint
-	/// tile (0, 0) is centered on the local origin.
+	/// reveal with the room but are not walkable), of which <paramref name="water"/> hold water, and doorways
+	/// (connectors toward their outward direction). Footprint tile (0, 0) is centered on the local origin.
 	/// </summary>
-	public void SetLayout(RoomFootprint footprint, IEnumerable<Vector2I> pits, IReadOnlyCollection<(RoomDoorway Doorway, Door Door)> doorways)
+	public void SetLayout(RoomFootprint footprint, IEnumerable<Vector2I> pits, IReadOnlyCollection<(RoomDoorway Doorway, Door Door)> doorways,
+		IEnumerable<Vector2I> water)
 	{
 		// Corridors only ever reach a room through a doorway.
 		if (doorways.Count == 0) throw new InvalidOperationException($"{Name}: a room needs at least one doorway.");
@@ -69,6 +80,7 @@ public partial class Room : Node3D
 		Map = map;
 		Origin = Vector3I.Zero;
 		_doors = doors;
+		_water = water.ToHashSet();
 	}
 
 	/// <summary>
@@ -109,6 +121,7 @@ public partial class Room : Node3D
 			// Tile (0, 0) of the turned map is the old map's last column of its first row.
 			Origin = RotateCell(Origin, 1) + new Vector3I(0, 0, -(Map.Width - 1) * TileSize);
 			_doors = _doors.ToDictionary(pair => MapData.TurnTile(pair.Key, Map.Width), pair => pair.Value);
+			_water = _water.Select(tile => MapData.TurnTile(tile, Map.Width)).ToHashSet();
 			Map = Map.Turned();
 		}
 	}

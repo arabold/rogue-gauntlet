@@ -1,12 +1,14 @@
-"""Rigless monster bodies built from solids, for creatures the game animates by transform and shader instead of a
-skeleton. The gelatinous cube is two models: its jelly shell, which the game colors with a translucent shader, and the
-bones, coins and blade it has swallowed, which show through it."""
+"""Monster bodies built from solids. Rigless creatures the game animates by transform and shader instead of a
+skeleton: the gelatinous cube is two models, its jelly shell, which the game colors with a translucent shader, and the
+bones, coins and blade it has swallowed, which show through it. And procedural parts a scripted reconstruction rigs
+instead of reconstructing them from a turnaround, such as the sewer tentacle."""
 import numpy as np
 import manifold3d as mf
 
+from core import kit
 from items.furnishing_kit import ball, block, random, rod
 from items.furnishings import bone, skull
-from items.solid import Assembly
+from items.solid import Assembly, lathe
 
 
 def gelatinous_cube_shell(width=2.2, height=2.3, seed="gelatinous_cube_shell"):
@@ -68,7 +70,90 @@ def gelatinous_cube_contents(width=2.2, height=2.3, seed="gelatinous_cube_conten
     return a.build(loose=True)
 
 
-KINDS = {"gelatinous_cube_shell": gelatinous_cube_shell, "gelatinous_cube_contents": gelatinous_cube_contents}
+# The tentacle's cross-section per unit radius (x across, z toward the front): a faceted D with a broad flat front for
+# the suckers and a rounded back. Facet k runs from point k to point k + 1; the front face (8) and its two corner
+# facets (0 and 7) are the pink underside, the rest the dusky hide.
+TENTACLE_SECTION = np.array([(.72, .68), (.99, .2), (.94, -.34), (.6, -.8), (0, -.98), (-.6, -.8), (-.94, -.34),
+                             (-.99, .2), (-.72, .68)])
+TENTACLE_UNDERSIDE = (0, 7, 8)
+
+
+def sewer_tentacle(length=3.22, base_radius=.29, tip_radius=.09, below=.9, suckers_from=-.5, fullness=1.6,
+                   sucker_size=.34, sucker_gap=.2):
+    """One Sewer tentacle rising out of a pool, modeled straight up the +Y axis from its pivot at the bank's floor level
+    (y = 0) with its suckers on the front (+Z), for the reconstruction to rig and curl. A tapered faceted tube, full
+    almost to its blunt tip (`fullness` > 1 keeps it thick longer), carries two rows of chunky ring suckers with carved
+    pits on its flat pink front, under a dusky rounded back, and drips slime off its tip. Below the pivot an untapered
+    base runs `below` down into the water, its suckers starting at `suckers_from`, about the water surface. Suckers are
+    `sucker_size` of the local radius, `sucker_gap` of their radius apart."""
+    def radius(s):
+        t = np.clip(s / length, 0, 1)
+        return tip_radius + (base_radius - tip_radius) * (1 - t ** fullness)
+
+    # Rings close together where the base bends into the body at the pivot and toward the tip, where the rig curls the
+    # tube tightest.
+    heights, step = [-below, *(s for s in (-.33, -.22, -.11) if s > -below + .05), 0.0], .11
+    while heights[-1] + step < length:
+        step = float(np.clip(.45 * radius(heights[-1]), .04, .11))
+        heights.append(heights[-1] + step)
+    if length - heights[-1] < .4 * step:
+        heights.pop()
+    heights.append(length)
+    n = len(TENTACLE_SECTION)
+    rings = [np.column_stack([TENTACLE_SECTION[:, 0] * radius(s), np.full(n, s), TENTACLE_SECTION[:, 1] * radius(s)])
+             for s in heights]
+    rings.append(rings[-1] * [.72, 1, .72] + [0, .035, 0])  # the blunt tip's faceted dome
+    verts, faces = kit._loft(rings)
+    ringed = len(verts)
+    verts, faces = kit._cap_loops(verts, faces, [list(range(n)), list(range(ringed - n, ringed))],
+                                  centers=[(0, -below, 0), (0, length + .055, 0)])
+    faces = kit._orient_closed(verts, faces)
+
+    def facet(face):
+        """The section facet a face lies on, read from the face itself: the side between its ring corners k, k + 1."""
+        k = sorted({int(v) % n for v in face if v < ringed})
+        return k[-1] if k == [0, n - 1] else k[0]
+    slots = ["underside" if facet(f) in TENTACLE_UNDERSIDE else "hide" for f in faces]
+    a = Assembly()
+    a.add(kit.Piece(verts, faces, slots))
+
+    # Suckers: two rows of chunky rings standing proud of the flat front, sunk into the tube and turned to its taper,
+    # their pits carved down past the face.
+    def sucker_radius(s):
+        return max(sucker_size * radius(s), .03)
+
+    pits = []
+    face_x, face_z = TENTACLE_SECTION[0]
+    for side in (1, -1):
+        s = suckers_from
+        while True:
+            r, rs = radius(s), sucker_radius(s)
+            if s + rs > length - .16:
+                break
+            slope = (radius(s + 1e-3) - radius(s - 1e-3)) / 2e-3
+            tilt = np.degrees(np.arctan2(1, -face_z * slope))  # +Y onto the face's normal
+            h, sides = .45 * rs, 8 if rs > .05 else 7
+            at = (side * face_x / 2 * r, s, face_z * r)
+            a.add(lathe([(rs, -.55 * rs), (rs, .55 * h), (.8 * rs, h)], sides).rotate((tilt, 0, 0)).translate(at),
+                  "sucker")
+            pits.append(lathe([(.5 * rs, -.3 * rs), (.5 * rs, h + .02)], sides).rotate((tilt, 0, 0)).translate(at))
+            s += (1 + sucker_gap) * (rs + sucker_radius(s + (2 + sucker_gap) * rs))
+    a.cut(mf.Manifold.batch_boolean(pits, mf.OpType.Add), "sucker_pit")
+
+    # Slime: a goo cap over the blunt tip with two drips running off its end, which hang once the rig curls the tip
+    # over.
+    rt = radius(length)
+    a.add(ball((0, length + .01, .1 * rt), (rt * 1.08, .06, rt * 1.08), 8), "slime")
+    for x, z, reach, thick in ((.03, .035, .2, .032), (-.04, -.015, .13, .026)):
+        # A drop running off the cap: a neck narrowing from the goo, swelling into a bead at its end.
+        drop = lathe([(thick, 0), (thick * .55, reach * .45), (thick * .5, reach * .62), (thick * .95, reach * .82),
+                      (thick * .8, reach * .95), (thick * .3, reach)], 7)
+        a.add(drop.translate((x, length + .01, z)), "slime")
+    return a.build()
+
+
+KINDS = {"gelatinous_cube_shell": gelatinous_cube_shell, "gelatinous_cube_contents": gelatinous_cube_contents,
+         "sewer_tentacle": sewer_tentacle}
 
 
 def creature(design):

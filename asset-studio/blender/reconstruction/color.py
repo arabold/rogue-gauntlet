@@ -235,13 +235,64 @@ def map_palette(me, cells, labels, mat, smooth_angle):
     me.materials.append(mat)
 
 
+def label(config, procedural, atlas_png, atlas):
+    """Map each procedural `LP_` part into the palette by the slots its faces were built with; returns the face count
+    per part and slot like `paint`."""
+    mat = _material(config, atlas_png)
+    report = {}
+    for part, data in procedural.items():
+        slots = config["slots"][part]
+        labels = np.array([slots.index(s) for s in data["slots"]])
+        report[part] = {slots[i]: int(c) for i, c in enumerate(np.bincount(labels, minlength=len(slots)))}
+        map_palette(bpy.data.objects["LP_" + part].data, [atlas[s] for s in slots], labels, mat,
+                    config.get("smooth_angle", 35))
+    return report
+
+
+def _project_marks(me, marks, slots, labels):
+    """Project clean ellipse outlines onto the front of a part, independent of its triangle layout."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    tree = BVHTree.FromBMesh(bm)
+    projected = {face: labels[face.index] for face in bm.faces}
+    start = min(v.co.y for v in bm.verts) - 0.1
+    front = VIEWS["front"]
+    sides = 20
+
+    def projected_vertex(x, z):
+        point = tree.ray_cast(Vector((x, start, z)), -front)[0]
+        if point is None:
+            raise ValueError(f"Front mark extends beyond {me.name} at {(x, z)}")
+        return bm.verts.new(point + 0.0015 * front)
+
+    for mark in marks:
+        cx, cz = mark["center"]
+        rx, rz = mark["radii"]
+        label = slots.index(mark["slot"])
+        center = projected_vertex(cx, cz)
+        last = [center] * sides
+        for radius in (0.5, 1.0):
+            ring = [projected_vertex(cx + radius * rx * math.cos(angle), cz + radius * rz * math.sin(angle))
+                    for angle in np.linspace(0, math.tau, sides, endpoint=False)]
+            for i in range(sides):
+                j = (i + 1) % sides
+                verts = (last[i], ring[i], ring[j]) if radius == 0.5 else (last[i], ring[i], ring[j], last[j])
+                projected[bm.faces.new(verts)] = label
+            last = ring
+    labels = np.array([projected[face] for face in bm.faces], dtype=int)
+    bm.to_mesh(me)
+    bm.free()
+    return labels
+
+
 def paint(config, views_folder, atlas_png, atlas, colors):
     """Assign palette slots and UVs to every `LP_` part; returns the face count per part and slot. `colors` gives each
     slot's base color, the color the turnaround is matched against; `shades` (value multipliers, default `[1]`) also
     matches each slot's lit and shadowed tones, so a palette of albedo colors matches the shaded sheet. `undersides`
     (`{part: {"slot", "facing"}}`) gives faces turned down past `facing` a slot outright, since no view of the
-    turnaround shows a belly from below. `min_island` absorbs same-slot islands of fewer faces into their
-    surroundings, as speckle the sheet's shading and registration leave on broad plates."""
+    turnaround shows a belly from below. `min_island` absorbs small same-slot islands into their surroundings.
+    `emissive_slots` gives selected faces a second material that also uses their palette color as emission.
+    `front_marks` projects ellipses with explicit X/Z centers and radii onto selected parts after sampling."""
     images, boxes = _load_views(views_folder)
     dense = [o for o in bpy.data.objects if o.name.startswith("REF_")]
     reg = _register(images, boxes, np.vstack([vertex_array(o.data) for o in dense]))
@@ -251,14 +302,32 @@ def paint(config, views_folder, atlas_png, atlas, colors):
     lab_of = {slot: srgb_to_lab(np.clip(np.outer(shades, rgb), 0, 255)) for slot, rgb in colors.items()}
     sample = functools.partial(_sample, images=images, reg=reg, tree=_occluders(low))
     mat = _material(config, atlas_png)
+    emissive_slots = set(config.get("emissive_slots", ()))
+    if emissive_slots:
+        glow = mat.copy()
+        glow.name = f"{config['name']} | Emissive Palette"
+        nodes = glow.node_tree.nodes
+        bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+        tex = next(n for n in nodes if n.type == "TEX_IMAGE")
+        glow.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = 1.0
     report = {}
     for o in low:
         part = o.name[3:]
         slots = config["slots"][part]
-        labels, seen = _label_faces(o.data, slots, lab_of, regions, config.get("undersides", {}).get(part), sample)
+        marks = config.get("front_marks", {}).get(part, ())
+        sample_regions = {**regions, **{mark["slot"]: lambda _center, _normal: False for mark in marks}}
+        labels, seen = _label_faces(o.data, slots, lab_of, sample_regions, config.get("undersides", {}).get(part), sample)
         neighbours = _neighbours(o.data)
         labels = _settle(neighbours, labels, seen, slots, regions)
         labels = _absorb_islands(neighbours, labels, slots, regions, config.get("min_island", 1))
+        if marks:
+            labels = _project_marks(o.data, marks, slots, labels)
         report[part] = {slots[i]: int(c) for i, c in enumerate(np.bincount(labels, minlength=len(slots)))}
         map_palette(o.data, [atlas[s] for s in slots], labels, mat, config.get("smooth_angle", 35))
+        if emissive_slots.intersection(slots):
+            mask = np.isin(labels, [i for i, slot in enumerate(slots) if slot in emissive_slots])
+            if mask.any():
+                o.data.materials.append(glow)
+                o.data.polygons.foreach_set("material_index", mask.astype(np.int32))
     return report

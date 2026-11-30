@@ -4,7 +4,8 @@
     reconstruct views <key> [--image SHEET]    install a selected sheet and split it into the four views
     reconstruct tripo <key>                    run the multiview image-to-3D job (spends Tripo credits)
     reconstruct parts <key>                    render a sheet identifying the reconstruction's pieces
-    reconstruct build <key>                    build the rigged Blender source from reconstruction.json
+    reconstruct build <key>                    build the rigged Blender source from reconstruction.json (from the
+                                               Tripo job, or from its procedural parts without one)
     reconstruct palette <key>                  recolor the saved source from reconstruction.json's palette
 
 Selected inputs (sheet, views, prompts, `reconstruction.json`, the source) live in the character folder; drafts, the
@@ -39,8 +40,12 @@ class Source:
     def __init__(self, key):
         self.key = key
         self.dir = STUDIO / "characters" / key
-        if not (self.dir / "reference.png").is_file():
-            raise SystemExit(f"{key}: no approved reference.png in {self.dir}")
+        # The approved concept: reference.png, or the image a provenance names, such as a concept shared by a group.
+        concept = "reference.png"
+        if (self.dir / "provenance.json").is_file():
+            concept = json.loads((self.dir / "provenance.json").read_text()).get("concept", {}).get("image", concept)
+        if not (self.dir / concept).is_file():
+            raise SystemExit(f"{key}: no approved concept {concept} in {self.dir}")
         self.work = work_root() / "characters" / key / "reconstruction"
         self.work.mkdir(parents=True, exist_ok=True)
         self.glb = self.work / "reconstruction.glb"
@@ -103,19 +108,35 @@ def check_config(config):
     """Problems in a `reconstruction.json`, found before Blender runs: every part needs a budget, palette slots that
     exist and a weight rule, and every named joint and chain point must be defined."""
     problems = []
-    parts = set(config["parts"])
-    pieces = [i for indices in config["parts"].values() for i in indices]
+    built = config.get("procedural", {})
+    if built and "parts" in config:
+        problems.append("a config either reconstructs its parts or builds them procedurally, not both")
+    reconstructed = config.get("parts", {})
+    parts = set(reconstructed) | set(built)
+    pieces = [i for indices in reconstructed.values() for i in indices]
     if len(pieces) != len(set(pieces)):
         problems.append("a reconstruction piece is listed under two parts")
-    for label, mapping in (("budgets", config["budgets"]), ("slots", config["slots"]), ("rig.weights", config["rig"]["weights"])):
+    if gap := set(reconstructed) ^ set(config.get("budgets", {})):
+        problems.append(f"budgets must name exactly the reconstructed parts: {sorted(gap)}")
+    for label, mapping in (("slots", config["slots"]), ("rig.weights", config["rig"]["weights"])):
         if set(mapping) != parts:
             problems.append(f"{label} must name exactly the parts: {sorted(parts ^ set(mapping))}")
+    if built:
+        from items.creatures import KINDS
+        problems += [f"procedural part {p} names unknown design {d.get('kind')}" for p, d in built.items()
+                     if d.get("kind") not in KINDS]
     problems += [f"palette {name} needs a base, and light only with shadow" for name, entry in config["palette"].items()
                  if isinstance(entry, dict) and ("base" not in entry or ("light" in entry) != ("shadow" in entry))]
     unknown = {s for slots in config["slots"].values() for s in slots} - set(config["palette"])
     if unknown:
         problems.append(f"slots missing from the palette: {sorted(unknown)}")
-    problems += [f"center_on names unknown part {p}" for p in config["center_on"] if p not in parts]
+    if unknown := set(config.get("emissive_slots", ())) - set(config["palette"]):
+        problems.append(f"emissive_slots missing from the palette: {sorted(unknown)}")
+    for part, marks in config.get("front_marks", {}).items():
+        for mark in marks:
+            if mark["slot"] not in config["slots"].get(part, ()) or any(r <= 0 for r in mark["radii"]):
+                problems.append(f"front_marks for {part} need a part palette slot and positive radii")
+    problems += [f"center_on names unknown part {p}" for p in config.get("center_on", ()) if p not in parts]
     problems += [f"rings name unknown part {p}" for p in config.get("rings", {}) if p not in parts]
     problems += [f"by_island names unknown part {p}" for p in config.get("by_island", ()) if p not in parts]
     problems += [f"drop_islands names unknown part {p}" for p in config.get("drop_islands", {}) if p not in parts]
@@ -149,6 +170,21 @@ def check_config(config):
         problems += [f"prop {name} maps to {s}, missing from the palette" for s in prop["slots"].values()
                      if s not in config["palette"]]
     return problems
+
+
+def procedural(config):
+    """The `procedural` parts of a config (`{part: design}`, a design of `items.creatures`): bodies the Studio builds
+    from solids instead of reconstructing them from a turnaround, such as the sewer tentacle's tube and suckers. Each
+    comes back in the Blender rig frame with its faces' palette slots, which must be among the part's `slots`."""
+    from items.creatures import creature
+    built = {}
+    for part, design in config.get("procedural", {}).items():
+        piece = creature(design)
+        if unknown := {str(s) for s in piece.slots} - set(config["slots"][part]):
+            raise SystemExit(f"procedural part {part}: add the slots {sorted(unknown)} to its slots")
+        built[part] = {"verts": (piece.verts @ GLTF_TO_BLENDER.T).tolist(), "faces": piece.faces.tolist(),
+                       "slots": [str(s) for s in piece.slots]}
+    return built
 
 
 def props(config, rig):
@@ -261,14 +297,15 @@ def repaint(src):
 
 
 def build(src):
-    if not src.glb.is_file():
-        raise SystemExit(f"{src.key}: run `reconstruct tripo` first")
     config = src.json("reconstruction.json")
     if problems := check_config(config):
         raise SystemExit(f"{src.key}: reconstruction.json: " + "; ".join(problems))
+    built = procedural(config)
+    if not built and not src.glb.is_file():
+        raise SystemExit(f"{src.key}: run `reconstruct tripo` first")
     recipe = src.json("character.json")
     atlas_png, cells = palette_atlas(src, config)
-    job = {"config": config, "reconstruction": str(src.glb), "views": str(src.dir / "turnaround"),
+    job = {"config": config, "reconstruction": str(src.glb), "procedural": built, "views": str(src.dir / "turnaround"),
            "atlas_png": str(atlas_png), "atlas": cells, "report": str(src.work / "build.json"),
            "colors": {n: match_color(v) for n, v in config["palette"].items()},
            "template": str(character_workflow.rig_template(recipe["rig"]) or ""),

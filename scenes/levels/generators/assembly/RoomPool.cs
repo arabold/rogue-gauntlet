@@ -44,19 +44,40 @@ public partial class RoomPool : Resource
 
 	/// <summary>
 	/// This view for one floor: the ordinary rooms its realm schedules there (all of this view's when the realm schedules
-	/// none), the floor's say over which rooms a layout or room group may draw (<see cref="RealmFloor.Offers"/>), and
-	/// the one <paramref name="gauntlet"/> the run schedules there (none without).
+	/// none), the floor's say over which rooms a layout or room group may draw (<see cref="RealmFloor.Offers"/>), the
+	/// one <paramref name="gauntlet"/> the run schedules there (none without), and on a floor that descends into another
+	/// look (<see cref="RealmFloor.DescentTheme"/>) only the exits built in it. Throws when no exit is: a descent never
+	/// quietly keeps the floor's own look.
 	/// </summary>
-	public RoomPool ForFloor(RealmFloor floor, RoomDefinition gauntlet = null) => new()
+	public RoomPool ForFloor(RealmFloor floor, RoomDefinition gauntlet = null)
 	{
-		RealmId = RealmId, Floor = floor, Entrances = Entrances, Exits = Exits,
-		Rooms = floor?.IsScheduled == true ? [.. floor.Rooms] : Rooms,
-		Gauntlets = gauntlet == null ? [] : [gauntlet],
-	};
+		string descent = floor?.DescentTheme;
+		var exits = descent == null ? Exits : Exits.Where(def => def == null || def.SupportsRealm(descent)).ToArray();
+		if (descent != null && Exits.Any(def => def != null) && !exits.Any(def => def != null))
+			throw new InvalidOperationException($"Room pool: no exit room is built in the '{descent}' theme, which realm {floor.Realm.Id}'s last floor descends into.");
+		return new()
+		{
+			RealmId = RealmId, Floor = floor, Entrances = Entrances, Exits = exits,
+			Rooms = floor?.IsScheduled == true ? [.. floor.Rooms] : Rooms,
+			Gauntlets = gauntlet == null ? [] : [gauntlet],
+		};
+	}
 
-	/// <summary>Whether this view offers <paramref name="definition"/>: it suits the theme and its floor offers it.</summary>
+	/// <summary>
+	/// The theme <paramref name="definition"/> is built in on this view: an exit on a floor that descends into another
+	/// look takes that look, anything else this view's theme (null on the authored pool, which takes every style).
+	/// Layouts never name it, so every room of a floor builds in the look its pool resolves.
+	/// </summary>
+	public string ThemeOf(RoomDefinition definition) =>
+		Floor?.DescentTheme is { } descent && Exits.Contains(definition) ? descent : RealmId;
+
+	/// <summary>This view's theme when <paramref name="definition"/> is built in another look, so it prefers the styles
+	/// this floor does not use (<see cref="RoomAssemblyOptions.Contrast"/>); null when it builds in the floor's own.</summary>
+	public string ContrastOf(RoomDefinition definition) => ThemeOf(definition) != RealmId ? RealmId : null;
+
+	/// <summary>Whether this view offers <paramref name="definition"/>: it suits the theme it is built in and its floor offers it.</summary>
 	public bool Offers(RoomDefinition definition) =>
-		definition != null && definition.SupportsRealm(RealmId) && Floor?.Offers(definition) != false;
+		definition != null && definition.SupportsRealm(ThemeOf(definition)) && Floor?.Offers(definition) != false;
 
 	/// <summary>The draw weight of <paramref name="definition"/> here: its own, scaled by the floor's realm schedule.</summary>
 	public float WeightOf(RoomDefinition definition) => definition.Weight * (Floor?.WeightOf(definition) ?? 1f);
@@ -83,8 +104,8 @@ public partial class RoomPool : Resource
 		ArgumentNullException.ThrowIfNull(definition);
 		ulong seed = ((ulong)rng.Randi() << 32) | rng.Randi();
 		var resolved = options ?? new RoomAssemblyOptions();
-		// The pool's theme and its floor's motifs apply unless the caller names its own.
-		if (resolved.Realm == null) resolved = resolved with { Realm = RealmId };
+		// The theme the pool resolves for the definition and its floor's motifs apply unless the caller names its own.
+		if (resolved.Realm == null) resolved = resolved with { Realm = ThemeOf(definition), Contrast = ContrastOf(definition) };
 		if (resolved.Motifs == null && Floor != null) resolved = resolved with { Motifs = Floor.Motifs };
 		return RoomAssembler.AssembleCluster(definition, seed, resolved, this);
 	}

@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/hold_position.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/enemies/tentacle/tentacle_slam.tres" id="slam_contact"]
+[ext_resource type="Resource" path="res://scenes/enemies/tentacle/tentacle_sweep.tres" id="sweep_contact"]
+
+[sub_resource type="Resource" id="slam_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("slam_contact")
+PoiseDamage = 15.0
+Knockback = 1.0
+HitStopDuration = 0.06
+FacingLockLead = 0.25
+WindUpTurnRate = 200.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="slam"]
+resource_name = "Slam"
+script = ExtResource("attack_action")
+Priority = 1
+Cooldown = 3.5
+MaximumRange = 3.0
+MaximumStartAngle = 45.0
+UsesAttackSlot = false
+Attack = SubResource("slam_attack")
+Style = &"tentacle.slam"
+Duration = 1.4
+MinDamage = 10.0
+MaxDamage = 21.5
+
+[sub_resource type="Resource" id="sweep_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("sweep_contact")
+PoiseDamage = 10.0
+Knockback = 1.6
+HitStopDuration = 0.04
+FacingLockLead = 0.2
+WindUpTurnRate = 240.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="sweep"]
+resource_name = "Sweep"
+script = ExtResource("attack_action")
+Cooldown = 2.2
+MaximumRange = 2.7
+UsesAttackSlot = false
+Attack = SubResource("sweep_attack")
+Style = &"tentacle.sweep"
+Duration = 0.95
+MinDamage = 6.5
+MaxDamage = 14.0
+
+[sub_resource type="Resource" id="erupt_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("slam_contact")
+PoiseDamage = 15.0
+Knockback = 1.0
+HitStopDuration = 0.06
+FacingLockLead = 0.15
+WindUpTurnRate = 720.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="erupt"]
+resource_name = "Erupt"
+script = ExtResource("attack_action")
+OpensAmbush = true
+Cooldown = 0.0
+MaximumRange = 3.2
+UsesAttackSlot = false
+Attack = SubResource("erupt_attack")
+Style = &"tentacle.erupt"
+Duration = 1.083
+MinDamage = 8.0
+MaxDamage = 16.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("sweep"), SubResource("slam"), SubResource("erupt")]
+RepeatWeightMultiplier = 0.5

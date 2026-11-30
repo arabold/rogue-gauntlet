@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/grave_crypt_gabled",
+  "inputs": "d3ec3836f2801009d8a610d26e82b094edbf900222d992ab738e8bf25d958871",
+  "files": {
+    "grave_crypt_gabled.glb": "d57f5530795b48c9060d8e87af0efaa48e6cd01c3364000fcda6adca7b178880",
+    "lineup.png": "0c6d99ed5aad21d84e47746e014c4d2691952b2a5383b34976d94275121a70c5"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 13904,
+      "bounds": [
+        [
+          -1.2832874059677124,
+          0.0,
+          -1.350000023841858
+        ],
+        [
+          1.2829374074935913,
+          3.2100000381469727,
+          1.9857587814331055
+        ]
+      ],
+      "dimensions": [
+        2.5662248134613037,
+        3.2100000381469727,
+        3.3357588052749634
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 13.498164275109948
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Small Gabled Crypt",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "grave_crypt",
+        "roof": "gabled"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 14000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/graveyard/grave_crypt_gabled.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Burial-ground furnishing at KayKit dungeon scale, chunky beside the 2.2 m hero: floor props stand on y=0 facing +Z; graves keep their marker at -Z; fence modules run along X in exact 4 m and 2 m lengths. Solid-unioned parts with material color regions. No gameplay data."
+      },
+      "concept": "Two small stone crypts for a dungeon graveyard, side by side at the same scale. Each is a tiny tomb house just big enough to hold a single coffin: its footprint about as wide as two barrels side by side and as long as the supplied bed, its roof peak a little taller than the hero but well below the stone wall's top. Left: a gabled crypt, short walls of staggered chunky blue-grey stone blocks with bigger quoin stones at the corners on a low dark plinth, a steep gable roof of round-butted terracotta clay tiles with a row of capping tiles along the ridge and a small stone cross at its front end, and in the front gable wall a small round-arched doorway closed by a thick iron-barred gate through which the end of a dark coffin shows. Right: the same stone body with a stepped stone roof, three receding chunky stone courses rising to a small capstone with a stone urn, and in its front a sealed cracked stone door under a heavy lintel with a big iron ring. Chipped corners and a few jagged cracks. No grass, no wood except the coffin glimpse.",
+      "reference": "reference.png"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 The tables list every monster the dungeon spawns, realm by realm. Gameplay definitions and policies in Godot Resources are authoritative; this is a reference summary, not a second stat database. See [Monster authoring](../monster-authoring-design.md) for composition, [Level design](../level-design.md#encounters) for encounter budgets and persistence, and [Realm content](../realm-content.md#realm-by-realm) for how each realm's cast grows floor by floor.
 
-Each realm's encounter table (`scenes/levels/encounters/*_encounters.tres`, starting from `sunken_garrison.tres`) prices its packs against the floor's budget. The realm's second floor turns its first two encounters into destructible nests, and its last floor holds its gatekeeper, if it has one.
+Each realm's encounter table (`scenes/levels/encounters/*_encounters.tres`, starting from `sunken_garrison.tres`) prices its packs against the floor's budget. Availability lists the depths where a monster's realm introduces it. Packs whose depth windows reach into later realms can return there at a third of their weight. Gatekeepers stay on their own floors. The realm's second floor turns its first two encounters into destructible nests, and its last floor holds its gatekeeper, if it has one.
 
 ## Garrison, depths 1–5
 
@@ -12,7 +12,11 @@ Each realm's encounter table (`scenes/levels/encounters/*_encounters.tres`, star
 | [Skeleton Warrior](../../scenes/enemies/skeleton/skeleton_warrior_definition.tres) | Melee with guard, dodge and conditional riposte | Depths 1–5 |
 | [Skeleton Crossbowman](../../scenes/enemies/skeleton/skeleton_crossbow_definition.tres) | Projectile-only distance fighter | Depths 2–5 |
 | [Skeleton Mage](../../scenes/enemies/skeleton/skeleton_mage_definition.tres) | Missile volleys, fireballs, ally healing, self healing and empowerment | Depths 3–5 |
+| [Ghoul](../../scenes/enemies/undead/ghoul_definition.tres) | Quick melee skirmisher. Rakes or strikes upward with its claws, then backs away | Paired with a Zombie Walker on depths 3–4 |
+| [Zombie Walker](../../scenes/enemies/undead/zombie_walker_definition.tres) | Slow, sturdy melee pursuer with a wind-up body blow | Alone on depths 3–5 or with a Ghoul on depths 3–4 |
 | [Plague Rat](../../scenes/enemies/rat/rat_definition.tres) | Venomous bite and rush, then retreat; bounded low-health override | Depths 1–5 and bone nests |
+| [Spiderling](../../scenes/enemies/spider/spiderling_definition.tres) | Swarmer: small spider in broods; venomous bite and rush, then darts back | Broods of three from depth 3, swarms of five from depth 4 |
+| [Giant Spider](../../scenes/enemies/spider/giant_spider_definition.tres) | As large as the hero: spits webbing that holds the hero fast for 2 s, pounces on a webbed hero and bites with venom, then darts back | Alone from depth 5 |
 | [Forsaken Warden](../../scenes/enemies/forsaken_warden/forsaken_warden_definition.tres) | Gatekeeper: sword and guard with conditional riposte | Depth 5 |
 
 ## Prison, depths 6–10
@@ -35,11 +39,12 @@ Each realm's encounter table (`scenes/levels/encounters/*_encounters.tres`, star
 | [Acid Blob](../../scenes/enemies/slime/acid_blob_definition.tres) | Slow slam; burns whoever hits it in melee with acid and leaves a slime trail | Depths 11–15 and slime vats |
 | [Spitting Slime](../../scenes/enemies/slime/spitting_slime_definition.tres) | Shooter on the acid blob's scene: keeps its distance and lobs globs that leave a poison pool; slams up close | Depths 11–15 |
 | [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Depths 11–20 |
+| [Sewer Tentacle](../../scenes/enemies/tentacle/sewer_tentacle_definition.tres) | Water ambusher rooted in a pool: hidden but for faint bubbles until the hero comes to the bank, then erupts straight into a slam like a trap; stays up and slams and sweeps around the pool | One per room with water, from depth 11 |
 | [The Gelatinous Cube](../../scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres) | Gatekeeper: slow; lobs goo over cover that holds the hero in place while poison digests them, engulfs up close and drags a slowing slime trail; lobs more often below half health | Depth 15 |
 
 ## Mines, depths 16–20
 
-The Mines have no gatekeeper yet. Giant bats and snakes stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
+The Mines have no gatekeeper yet. Giant bats and snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |

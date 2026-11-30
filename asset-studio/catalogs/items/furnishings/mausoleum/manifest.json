@@ -1,29 +1,29 @@
 {
   "key": "furnishings/mausoleum",
-  "inputs": "7eaebb39cd09ac292f01e8192fd4d09873efbde89848a78c2b947fa5c3f7c37b",
+  "inputs": "f1aeed450a62f2f5e81af8828902b3c0b77637c2f6d186aca0afbea11e14926a",
   "files": {
-    "mausoleum.glb": "c9d7663790cb62261b741c57279cfa780f46122f5e32770db46ec18d56e4f655",
-    "lineup.png": "5a973854de13f192835160afaaafacb417350f404af4e6847e113fd84f12c999"
+    "mausoleum.glb": "d1e9271a744202ddc6708e2447b24b88a6b2c33cf89d2fa5dffe2f2da6f129c5",
+    "lineup.png": "c2915873f58ad264e467435fa4f513e2c96b52872abc22390a7b954948c6b9a3"
   },
   "metadata": {
     "report": {
-      "triangles": 24820,
+      "triangles": 38756,
       "bounds": [
         [
-          -2.307400941848755,
-          0.0,
-          -2.450000047683716
+          -3.437494993209839,
+          -0.017167655751109123,
+          -3.700000047683716
         ],
         [
-          2.307692766189575,
-          4.360000133514404,
-          3.0272908210754395
+          3.4377195835113525,
+          6.545000076293945,
+          4.542778968811035
         ]
       ],
       "dimensions": [
-        4.61509370803833,
-        4.360000133514404,
-        5.477290868759155
+        6.875214576721191,
+        6.562167732045054,
+        8.242779016494751
       ],
       "materials": 1,
       "textures": [
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 54.83495735677834
+        "signed_volume": 185.52757766392574
       },
       "host_fit": null,
       "warnings": [],
@@ -59,7 +59,7 @@
         "scale": 1
       },
       "budget": {
-        "triangles": 28000,
+        "triangles": 42000,
         "materials": 2,
         "texture_size": 1024
       },

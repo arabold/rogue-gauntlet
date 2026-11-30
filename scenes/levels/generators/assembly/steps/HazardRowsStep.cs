@@ -38,7 +38,7 @@ public abstract partial class HazardRowsStep : FurnishingStep
 			if (!LayRow(room, rng, row, columns, placed, new HazardBeat(period, TrapGauntlet.PhaseFor(Pattern, placed))))
 			{
 				// A skipped row would leave a gap twice the spacing, so the rows stop at the first that does not fit. Too few
-				// rows fail the step's minimum, and the room retries with another shape and walls.
+				// rows fail the step's minimum, and the room retries with another shape (its walls stay the same).
 				if (placed > 0) break;
 				continue;
 			}

@@ -1,0 +1,13 @@
+{
+  "key": "undead/zombie_walker",
+  "inputs": "f795f8188451e4fa275062f9037c6c64c202be72ead3b30362e84a24a26c228c",
+  "files": {
+    "model.glb": "23549babcf88b2d86bc3af3595a92cad6e01dc8c7a154c4e4b0a3cd4ddeea2af",
+    "lineup.png": "72a8ee957a1e6b99c55e87e9d292622774f01bbc1057d74f022eda7e0ab5e5e4",
+    "lineup.gif": "7d86713219f56deb8004332b7479c2f65b6d0e22796a8f1b7dbcdab4c031ca94",
+    "asset.json": "c3f6affd5df8aba795d75671676c42f37769e9e5c3c742cee6a2dfb73de01223"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

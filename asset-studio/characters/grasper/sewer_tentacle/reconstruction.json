@@ -1,0 +1,3087 @@
+{
+  "name": "SewerTentacle",
+  "procedural": {
+    "Body": {
+      "kind": "sewer_tentacle"
+    }
+  },
+  "palette": {
+    "hide": [
+      134,
+      100,
+      118
+    ],
+    "underside": [
+      196,
+      146,
+      154
+    ],
+    "sucker": [
+      206,
+      160,
+      166
+    ],
+    "sucker_pit": [
+      140,
+      92,
+      110
+    ],
+    "slime": {
+      "light": [
+        210,
+        238,
+        110
+      ],
+      "base": [
+        170,
+        210,
+        60
+      ],
+      "shadow": [
+        100,
+        148,
+        38
+      ]
+    }
+  },
+  "slots": {
+    "Body": [
+      "hide",
+      "underside",
+      "sucker",
+      "sucker_pit",
+      "slime"
+    ]
+  },
+  "smooth_angle": 35,
+  "rig": {
+    "kind": "authored",
+    "bones": {
+      "Root": {
+        "head": [
+          0,
+          0,
+          0
+        ],
+        "tail": [
+          0,
+          0,
+          -0.9
+        ]
+      },
+      "Segment1": {
+        "head": [
+          0,
+          0,
+          0.0
+        ],
+        "tail": [
+          0,
+          0,
+          0.52
+        ],
+        "parent": "Root"
+      },
+      "Segment2": {
+        "head": [
+          0,
+          0,
+          0.52
+        ],
+        "tail": [
+          0,
+          0,
+          0.99
+        ],
+        "parent": "Segment1"
+      },
+      "Segment3": {
+        "head": [
+          0,
+          0,
+          0.99
+        ],
+        "tail": [
+          0,
+          0,
+          1.42
+        ],
+        "parent": "Segment2"
+      },
+      "Segment4": {
+        "head": [
+          0,
+          0,
+          1.42
+        ],
+        "tail": [
+          0,
+          0,
+          1.81
+        ],
+        "parent": "Segment3"
+      },
+      "Segment5": {
+        "head": [
+          0,
+          0,
+          1.81
+        ],
+        "tail": [
+          0,
+          0,
+          2.16
+        ],
+        "parent": "Segment4"
+      },
+      "Segment6": {
+        "head": [
+          0,
+          0,
+          2.16
+        ],
+        "tail": [
+          0,
+          0,
+          2.47
+        ],
+        "parent": "Segment5"
+      },
+      "Segment7": {
+        "head": [
+          0,
+          0,
+          2.47
+        ],
+        "tail": [
+          0,
+          0,
+          2.75
+        ],
+        "parent": "Segment6"
+      },
+      "Segment8": {
+        "head": [
+          0,
+          0,
+          2.75
+        ],
+        "tail": [
+          0,
+          0,
+          3.0
+        ],
+        "parent": "Segment7"
+      },
+      "Tip": {
+        "head": [
+          0,
+          0,
+          3.0
+        ],
+        "tail": [
+          0,
+          0,
+          3.22
+        ],
+        "parent": "Segment8"
+      }
+    },
+    "clips": [],
+    "idle": "Idle",
+    "weights": {
+      "Body": {
+        "blend": [
+          "Root",
+          "Segment1",
+          "Segment2",
+          "Segment3",
+          "Segment4",
+          "Segment5",
+          "Segment6",
+          "Segment7",
+          "Segment8",
+          "Tip"
+        ],
+        "power": 6
+      }
+    },
+    "actions": {
+      "Idle": {
+        "keys": [
+          [
+            0,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  3,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  9,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  28,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            30,
+            {
+              "Segment2": {
+                "rotation": [
+                  3,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  6,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  11,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  34,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  52,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  62,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  60,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            60,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  3,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  9,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  28,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        ],
+        "waves": [
+          {
+            "bones": [
+              "Segment1",
+              "Segment2",
+              "Segment3",
+              "Segment4",
+              "Segment5",
+              "Segment6"
+            ],
+            "rotation": [
+              0,
+              0,
+              3.5
+            ],
+            "cycles": 1,
+            "lag": 35,
+            "taper": [
+              1,
+              0.7
+            ]
+          },
+          {
+            "bones": [
+              "Segment1",
+              "Segment2",
+              "Segment3",
+              "Segment4",
+              "Segment5"
+            ],
+            "rotation": [
+              1.5,
+              0,
+              0
+            ],
+            "cycles": 1,
+            "lag": 30
+          }
+        ]
+      },
+      "Submerged": {
+        "keys": [
+          [
+            0,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  4.45,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -6,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  26,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  40,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  48,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  48,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        ]
+      },
+      "Emerge": {
+        "keys": [
+          [
+            0,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  4.45,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -6,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  26,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  40,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  48,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  48,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            4,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  2.0,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -6,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  14,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  26,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  34,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  34,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            7,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  -0.07,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -3,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  6,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  18,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  32,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  42,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  42,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            10,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  0.02,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -1,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  3,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  6,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  12,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  34,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  54,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  64,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  62,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            13,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ]
+        ]
+      },
+      "Slam": {
+        "keys": [
+          [
+            0,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          [
+            6,
+            {
+              "Segment1": {
+                "rotation": [
+                  -8,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  -8,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  -6,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  -4,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  20,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            11,
+            {
+              "Segment1": {
+                "rotation": [
+                  -12,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  -10,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  -8,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  -6,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  -6,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -6,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  10,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  15,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            13,
+            {
+              "Segment1": {
+                "rotation": [
+                  -13,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  -11,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  -9,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  -7,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  -7,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -7,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  8,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  12,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            15,
+            {
+              "Segment1": {
+                "rotation": [
+                  20,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  20,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  22,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  15,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -10,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  -5,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            17,
+            {
+              "Segment1": {
+                "rotation": [
+                  40,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  2.8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -32.8,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            19,
+            {
+              "Segment1": {
+                "rotation": [
+                  38,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  27,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  5.0,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -35.0,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            24,
+            {
+              "Segment1": {
+                "rotation": [
+                  39,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  9.1,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -38.1,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            34,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ]
+        ]
+      },
+      "Erupt": {
+        "keys": [
+          [
+            0,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  4.45,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -6,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  26,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  40,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  48,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  48,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            4,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  0.6,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -8,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  -6,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  -4,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  10,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  14,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  14,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            6,
+            {
+              "Segment1": {
+                "rotation": [
+                  -12,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  -10,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  -8,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  -6,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  -6,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -6,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  10,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  15,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            8,
+            {
+              "Segment1": {
+                "rotation": [
+                  20,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  20,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  22,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  15,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -10,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  -5,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            10,
+            {
+              "Segment1": {
+                "rotation": [
+                  40,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  2.8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -32.8,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            12,
+            {
+              "Segment1": {
+                "rotation": [
+                  38,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  27,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  5.0,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -35.0,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            14,
+            {
+              "Segment1": {
+                "rotation": [
+                  39,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  9.1,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  -38.1,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  1,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            26,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ]
+        ]
+      },
+      "Sweep": {
+        "keys": [
+          [
+            0,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          [
+            6,
+            {
+              "Segment1": {
+                "rotation": [
+                  22,
+                  85,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  22,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  14,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  32,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            8,
+            {
+              "Segment1": {
+                "rotation": [
+                  22,
+                  95,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  22,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  14,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  32,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            14,
+            {
+              "Segment1": {
+                "rotation": [
+                  22,
+                  -80,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  22,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  14,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  32,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            16,
+            {
+              "Segment1": {
+                "rotation": [
+                  22,
+                  -95,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  22,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  14,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  5,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  25,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  32,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            26,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ]
+        ]
+      },
+      "Hit": {
+        "keys": [
+          [
+            0,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          [
+            2,
+            {
+              "Segment1": {
+                "rotation": [
+                  -6,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  -8,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  -6,
+                  0,
+                  4
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  -4,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  2,
+                  0,
+                  -3
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  18,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  35,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  45,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  45,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            7,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ]
+        ]
+      },
+      "Death": {
+        "keys": [
+          [
+            0,
+            {
+              "Segment1": {
+                "rotation": [
+                  -3.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  1.2489,
+                  0.0658,
+                  -1.8859
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  1.6971,
+                  0.1514,
+                  -2.8903
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  3.4942,
+                  0.2415,
+                  -2.7617
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  7.697,
+                  0.2674,
+                  -1.6888
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  27.9998,
+                  0.1002,
+                  -0.1885
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  45.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  55.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          ],
+          [
+            6,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  0.05,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -6,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  -4,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  -2,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  10,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  20,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  35,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  35,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            12,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  0.3,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -2,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  6,
+                  0,
+                  0
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  20,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  26,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  30,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            17,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  1.2,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -3,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  0,
+                  0,
+                  3
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  2,
+                  0,
+                  3
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  4,
+                  0,
+                  2
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  24,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  40,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  48,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  48,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            23,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  3.0,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -5,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  0,
+                  0,
+                  3
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  2,
+                  0,
+                  3
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  4,
+                  0,
+                  2
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  26,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  44,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  52,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  52,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          [
+            29,
+            {
+              "Root": {
+                "location": [
+                  0,
+                  4.4,
+                  0
+                ]
+              },
+              "Segment1": {
+                "rotation": [
+                  -5,
+                  0.0,
+                  0
+                ]
+              },
+              "Segment2": {
+                "rotation": [
+                  0,
+                  0,
+                  4
+                ]
+              },
+              "Segment3": {
+                "rotation": [
+                  2,
+                  0,
+                  4
+                ]
+              },
+              "Segment4": {
+                "rotation": [
+                  4,
+                  0,
+                  3
+                ]
+              },
+              "Segment5": {
+                "rotation": [
+                  8,
+                  0,
+                  0
+                ]
+              },
+              "Segment6": {
+                "rotation": [
+                  28,
+                  0,
+                  0
+                ]
+              },
+              "Segment7": {
+                "rotation": [
+                  46,
+                  0,
+                  0
+                ]
+              },
+              "Segment8": {
+                "rotation": [
+                  54,
+                  0,
+                  0
+                ]
+              },
+              "Tip": {
+                "rotation": [
+                  54,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        ],
+        "waves": [
+          {
+            "bones": [
+              "Segment1",
+              "Segment2",
+              "Segment3",
+              "Segment4",
+              "Segment5",
+              "Segment6",
+              "Segment7",
+              "Segment8",
+              "Tip"
+            ],
+            "rotation": [
+              0,
+              0,
+              16
+            ],
+            "cycles": 2,
+            "lag": 45,
+            "taper": [
+              0.6,
+              1
+            ],
+            "envelope": [
+              [
+                0,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                13,
+                1
+              ],
+              [
+                22,
+                0.25
+              ],
+              [
+                29,
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "holds": {
+      "Dead": "Death"
+    }
+  }
+}

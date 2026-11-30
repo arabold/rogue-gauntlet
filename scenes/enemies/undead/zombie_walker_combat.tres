@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="contact"]
+
+[sub_resource type="Resource" id="body_blow_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("contact")
+PoiseDamage = 16.0
+HitStopDuration = 0.05
+FacingLockLead = 0.19
+WindUpTurnRate = 120.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="body_blow"]
+resource_name = "Body Blow"
+script = ExtResource("action")
+Cooldown = 2.5
+MaximumRange = 1.8
+Attack = SubResource("body_blow_attack")
+Style = &"unarmed.body_blow"
+Duration = 1.5
+MinDamage = 4.5
+MaxDamage = 10.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("body_blow")]

@@ -19,6 +19,12 @@ public abstract partial class MonsterAction : Resource
 	[Export] public int Priority { get; set; }
 	[Export(PropertyHint.Range, "0,100,0.05")] public float Weight { get; set; } = 1;
 	[Export(PropertyHint.Range, "0,120,0.1,suffix:s")] public float Cooldown { get; set; } = 1;
+	/// <summary>
+	/// The move a lurking monster springs out with, such as the tentacle erupting from its pool into a slam: its
+	/// <see cref="AmbushComponent"/> starts it the moment the monster wakes, in place of its wake clip, when the hero is
+	/// in position for it. It is never chosen otherwise.
+	/// </summary>
+	[Export] public bool OpensAmbush { get; set; }
 
 	[ExportGroup("Position")]
 	[Export(PropertyHint.Range, "0,40,0.1,suffix:m")] public float MinimumRange { get; set; }
@@ -90,6 +96,8 @@ public abstract partial class MonsterAction : Resource
 			"require 0 <= MinimumRange <= MaximumRange.");
 		context.Check(float.IsFinite(MaximumStartAngle) && MaximumStartAngle is >= 0 and <= 180, "MaximumStartAngle must lie between 0 and 180.");
 		EffectiveTarget.Validate(context);
+		context.Check(!OpensAmbush || MonsterValidationContext.Object<Node>(context.Actor, "AmbushComponent") != null,
+			"an ambush opening needs the actor's AmbushComponent.");
 		foreach (var condition in Conditions)
 		{
 			context.Check(condition != null, "Conditions has an empty entry.");

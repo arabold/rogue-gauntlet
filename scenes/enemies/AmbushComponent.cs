@@ -36,6 +36,8 @@ public partial class AmbushComponent : Node
 	[Export(PropertyHint.Range, "0.5,10,0.1,suffix:m")] public float WakeRadius { get; set; } = 1.8f;
 	/// <summary>Seconds the hero may stay that close before it wakes; 0 wakes it the moment the hero arrives.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float WakeDelay { get; set; } = 2.5f;
+	/// <summary>Optional subtle hint shown only while it waits, such as bubbles over the tentacle's pool.</summary>
+	[Export] public Node3D Tell { get; set; }
 
 	public AmbushState State { get; private set; } = AmbushState.Waiting;
 	/// <summary>Waiting or waking: the monster's own behavior has not taken over yet.</summary>
@@ -123,6 +125,8 @@ public partial class AmbushComponent : Node
 		if (Model != null) Model.Visible = true;
 		if (CombatTrace.Enabled) CombatTrace.Write(Actor, "ambush.woke", ("target", CombatTrace.Identity(target)));
 		EmitSignalWoke();
+		if (Tell != null) Tell.Visible = false;
+		if (TryOpen(target)) return;
 		double duration = AnimationPlayer?.HasAnimation(WakeClip) == true ? AnimationPlayer.GetAnimation(WakeClip).Length : 0;
 		if (duration <= 0)
 		{
@@ -132,6 +136,20 @@ public partial class AmbushComponent : Node
 		if (AnimationTree != null) AnimationTree.Active = false;
 		AnimationPlayer.Play(WakeClip);
 		GetTree().CreateTimer(duration, false, true).Timeout += () => Hunt(target);
+	}
+
+	/// <summary>
+	/// Springs straight out with the monster's ambush opening (<see cref="MonsterAction.OpensAmbush"/>) instead of its
+	/// wake clip, when the hero is in position for it; false leaves the wake clip to play.
+	/// </summary>
+	private bool TryOpen(Node3D target)
+	{
+		var behavior = Actor.EnemyBehaviorComponent;
+		if (!GodotObject.IsInstanceValid(target) || !target.IsInsideTree() || behavior == null) return false;
+		behavior.SetTarget(target);
+		if (!behavior.CanRequestAction(MonsterActionFilter.Opening)) return false;
+		Hunt(target);
+		return behavior.TryRequestAction(MonsterActionFilter.Opening) == ActorActionRequestResult.Success;
 	}
 
 	/// <summary>After the wake clip the monster's own behavior takes over, already on the hero.</summary>

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackAnimationProfile" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("binding")
+Style = &"bite"
+Clip = &"Attack"
+ContactStart = 0.48
+ContactEnd = 0.62
+
+[sub_resource type="Resource" id="web"]
+script = ExtResource("binding")
+Style = &"spider.web"
+Clip = &"Attack"
+ContactStart = 0.5
+ContactEnd = 0.6
+
+[sub_resource type="Resource" id="pounce"]
+script = ExtResource("binding")
+Style = &"spider.pounce"
+Clip = &"Jump"
+ContactStart = 0.3
+ContactEnd = 0.7
+
+[resource]
+script = ExtResource("profile")
+Bindings = [SubResource("bite"), SubResource("web"), SubResource("pounce")]

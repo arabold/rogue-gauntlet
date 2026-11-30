@@ -13,77 +13,66 @@ script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn")
 Weight = 6
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="bat_flock"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/bat/giant_bat.tscn")
 Weight = 3
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="lone_nymph"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/nymph/nymph.tscn")
 Weight = 2
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="lone_grunt"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn")
 Weight = 2
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="grunt_pair"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_warrior.tscn")
 Weight = 3
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="raiders"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/nymph/nymph.tscn")
 Weight = 2
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="grunt_trio"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_warrior.tscn")
 Weight = 2
 MinimumDepth = 8
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="sentry"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/orc/orc_spearman.tscn")
 Weight = 1
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="warband"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_shaman.tscn")
 Weight = 2
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="guard_post"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/orc/orc_captain.tscn", "res://scenes/enemies/orc/orc_spearman.tscn")
 Weight = 2
 MinimumDepth = 6
-MaximumDepth = 10
 
 [sub_resource type="Resource" id="vanguard"]
 script = ExtResource("entry")
 Members = PackedStringArray("res://scenes/enemies/orc/orc_captain.tscn", "res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_spearman.tscn")
 Weight = 2
 MinimumDepth = 6
-MaximumDepth = 10
 
 [resource]
 script = ExtResource("factory")
