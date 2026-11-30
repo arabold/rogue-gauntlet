@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=40 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/outfall_chamber.tres" id="room_outfall_chamber"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/rat_king_nest.tres" id="room_rat_king_nest"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/sunken_shrine.tres" id="room_sunken_shrine"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 
 [sub_resource type="Resource" id="schedule_drain_tunnel"]
 script = ExtResource("realm_room")
@@ -95,7 +97,7 @@ LastFloor = 3
 
 [sub_resource type="Resource" id="motif_flooded_0"]
 script = ExtResource("motif_RealmMotif")
-Id = "flooded"
+Tag = ExtResource("tag_motif_flooded")
 FirstFloor = 4
 LastFloor = 5
 
@@ -130,9 +132,7 @@ Headline = true
 [resource]
 script = ExtResource("realm")
 Id = "sewer"
-Theme = "sewer"
-FirstDepth = 11
-LastDepth = 15
+Look = ExtResource("tag_look_sewer")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]

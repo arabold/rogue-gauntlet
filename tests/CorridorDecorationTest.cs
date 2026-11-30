@@ -21,7 +21,7 @@ public class CorridorDecorationTest
 		var (runner, generator) = await TestFactories.LoadGenerator(new PackedRoomLayout());
 		using (runner)
 		{
-			var realm = generator.Realms[0];
+			var realm = generator.Atlas.Realms[0];
 			var tiles = (DungeonTileFactory)realm.Corridors.Duplicate();
 			var walls = (WallStyle)tiles.Walls.Duplicate();
 			walls.Straight = new Godot.Collections.Dictionary<string, float> { ["wall_mossy_A"] = 1 };
@@ -57,12 +57,12 @@ public class CorridorDecorationTest
 		var (runner, generator) = await TestFactories.LoadGenerator(new PackedRoomLayout());
 		using (runner)
 		{
-			var realms = generator.Realms.ToArray();
+			var realms = generator.Atlas.Realms.ToArray();
 			var realm = (Realm)realms[0].Duplicate();
 			var tiles = (DungeonTileFactory)realm.Corridors.Duplicate();
 			realm.Corridors = tiles;
 			realms[0] = realm;
-			generator.Realms = realms;
+			generator.Atlas.Realms = realms;
 			string signature = null;
 			bool[] previous = null;
 			foreach (float chance in new[] { 0f, 1f, .5f, .5f })
@@ -97,8 +97,8 @@ public class CorridorDecorationTest
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
 		var generator = level.MapGenerator;
-		for (uint depth = 1; depth <= 25; depth++)
-			AssertInt(generator.Realms.Count(realm => realm.Covers(depth))).OverrideFailureMessage($"depth {depth}: realms").IsEqual(1);
+		var atlas = generator.Atlas;
+		AssertInt((int)atlas.LastDepthOf(atlas.Realms[^1])).OverrideFailureMessage("the realms' floors span the descent").IsEqual(25);
 		string failure = "";
 		level.GenerationFailed += error => failure = error;
 
@@ -132,8 +132,8 @@ public class CorridorDecorationTest
 		string label = $"depth {depth}";
 		var realm = generator.CurrentRealm;
 		var rooms = generator.FloorContent.GetChildren().OfType<Room>().ToArray();
-		AssertBool(rooms.Length > 0 && rooms.All(room => room.Type.Realms.Contains(realm.Theme)))
-			.OverrideFailureMessage($"{label}: rooms outside the {realm.Theme} theme").IsTrue();
+		AssertBool(rooms.Length > 0 && rooms.All(room => room.Type.Looks.Contains(realm.Look)))
+			.OverrideFailureMessage($"{label}: rooms outside the {realm.Look} look").IsTrue();
 		AssertArray(TestFactories.ConnectivityFailures(generator).ToArray()).OverrideFailureMessage(label).IsEmpty();
 		var corridors = realm.Corridors.Floor;
 		var map = generator.Map;

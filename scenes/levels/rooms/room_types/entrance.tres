@@ -32,6 +32,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="x_flagstones_ruined_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="x_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="x_slimy_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_RectangleSha")
@@ -82,7 +85,7 @@ Content = [ExtResource("22_banner_red"), ExtResource("23_banner_blue"), ExtResou
 MaximumCount = 2
 Chance = 0.5
 Uniform = true
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
 metadata/_custom_type_script = ExtResource("21_WallDecorSte")
 
 [sub_resource type="Resource" id="WallDecorStep_8"]
@@ -104,7 +107,7 @@ metadata/_custom_type_script = ExtResource("21_WallDecorSte")
 [resource]
 script = ExtResource("1_RoomType")
 Id = "entrance"
-Realms = PackedStringArray("garrison", "sewer", "jungle")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("TShape_3"), SubResource("RectangleShape_4")]
 MaxDoorways = 2
 Walls = [ExtResource("5_stone_walls"), ExtResource("6_arched_walls"), ExtResource("7_pillared_wal"), ExtResource("8_ruined_walls"), ExtResource("x_slimy_walls"), ExtResource("x_cave_walls")]

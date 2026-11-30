@@ -50,16 +50,16 @@ public partial class RoomType : RoomDefinition
 
 	[Export(PropertyHint.Range, "1,16")] public int Attempts { get; set; } = 8;
 
-	/// <summary>The wall styles a room in <paramref name="realm"/> draws from; null takes every style.</summary>
-	public WallStyle[] WallsIn(string realm) => Walls.Where(style => Realm.Allows(style.Realms, realm)).ToArray();
-	public FloorStyle[] FloorsIn(string realm) => Floors.Where(style => Realm.Allows(style.Realms, realm)).ToArray();
-	public FurnishingStep[] StepsIn(string realm) => Steps.Where(step => Realm.Allows(step.Realms, realm)).ToArray();
+	/// <summary>The wall styles a room built in <paramref name="look"/> draws from; null takes every style.</summary>
+	public WallStyle[] WallsIn(WorldTag look) => Walls.Where(style => WorldTag.Allows(style.Looks, look)).ToArray();
+	public FloorStyle[] FloorsIn(WorldTag look) => Floors.Where(style => WorldTag.Allows(style.Looks, look)).ToArray();
+	public FurnishingStep[] StepsIn(WorldTag look) => Steps.Where(step => WorldTag.Allows(step.Looks, look)).ToArray();
 
 	public override string[] Validate()
 	{
 		var errors = new List<string>();
 		if (string.IsNullOrWhiteSpace(Id)) errors.Add("Room type: assign a stable ID.");
-		if (Realms.Length == 0) errors.Add($"Room type {Id}: name the realms it appears in.");
+		if (Looks.Length == 0 || Looks.Any(look => look == null)) errors.Add($"Room type {Id}: name the looks it is built in.");
 		if (Shapes.Length == 0 || Shapes.Any(shape => shape == null)) errors.Add($"Room type {Id}: assign shapes.");
 		if (Walls.Length == 0 || Walls.Any(style => style == null)) errors.Add($"Room type {Id}: assign wall styles.");
 		if (Floors.Length == 0 || Floors.Any(style => style == null)) errors.Add($"Room type {Id}: assign floor styles.");
@@ -76,8 +76,8 @@ public partial class RoomType : RoomDefinition
 			foreach (var style in Walls.Where(style => style != null && style.DoorScene == null))
 				errors.Add($"Room type {Id}: wall style {style.Id} has no door scene; assign one or disable both door chances.");
 		if (Walls.All(style => style != null) && Floors.All(style => style != null))
-			foreach (string realm in Realms.Where(realm => WallsIn(realm).Length == 0 || FloorsIn(realm).Length == 0))
-				errors.Add($"Room type {Id}: no wall or floor style is tagged for realm '{realm}'.");
+			foreach (var look in Looks.Where(look => look != null && (WallsIn(look).Length == 0 || FloorsIn(look).Length == 0)))
+				errors.Add($"Room type {Id}: no wall or floor style is tagged for the {look} look.");
 		errors.AddRange(Shapes.Where(shape => shape != null).SelectMany(shape => shape.Validate()));
 		errors.AddRange(Walls.Where(style => style != null).SelectMany(style => style.Validate()));
 		errors.AddRange(Floors.Where(style => style != null).SelectMany(style => style.Validate()));

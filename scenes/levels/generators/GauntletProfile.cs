@@ -23,28 +23,28 @@ public partial class GauntletProfile : Resource
 
 	/// <summary>
 	/// Every gauntlet of the run of <paramref name="runSeed"/>, shallowest first: dealt from <paramref name="rooms"/>, each
-	/// suiting the theme <paramref name="themeAt"/> gives its depth (null where no gauntlet may stand).
+	/// suiting the look <paramref name="lookAt"/> gives its depth (null where no gauntlet may stand).
 	/// </summary>
-	public List<(uint Depth, RoomDefinition Room)> Schedule(ulong runSeed, IEnumerable<RoomDefinition> rooms, Func<uint, string> themeAt)
+	public List<(uint Depth, RoomDefinition Room)> Schedule(ulong runSeed, IEnumerable<RoomDefinition> rooms, Func<uint, WorldTag> lookAt)
 	{
 		using var rng = GenerationRandom.Create(runSeed, GenerationRandom.Gauntlets);
 		var deck = rooms.Where(room => room != null).ToList();
 		GenerationRandom.Shuffle(deck, rng);
-		var themes = new Dictionary<uint, string>();
+		var looks = new Dictionary<uint, WorldTag>();
 		for (uint depth = FirstDepth; depth <= LastDepth; depth++)
-			if (themeAt(depth) is { } theme) themes[depth] = theme;
-		bool Dealable(uint depth) => deck.Any(room => room.SupportsRealm(themes[depth]));
-		var floors = themes.Keys.Where(Dealable).ToList();
+			if (lookAt(depth) is { } look) looks[depth] = look;
+		bool Dealable(uint depth) => deck.Any(room => room.SupportsLook(looks[depth]));
+		var floors = looks.Keys.Where(Dealable).ToList();
 		int count = Math.Min(rng.RandiRange(MinPerRun, MaxPerRun), floors.Count);
 		var schedule = new List<(uint, RoomDefinition)>(count);
 		for (int band = 0; band < count; band++)
 		{
 			int start = floors.Count * band / count, end = floors.Count * (band + 1) / count;
-			// An earlier deal may have taken the last room a band's theme suits; the run then holds one gauntlet fewer.
+			// An earlier deal may have taken the last room a band's look suits; the run then holds one gauntlet fewer.
 			var open = floors.GetRange(start, end - start).Where(Dealable).ToList();
 			if (open.Count == 0) continue;
 			uint chosen = open[rng.RandiRange(0, open.Count - 1)];
-			var room = deck.First(room => room.SupportsRealm(themes[chosen]));
+			var room = deck.First(room => room.SupportsLook(looks[chosen]));
 			deck.Remove(room);
 			schedule.Add((chosen, room));
 		}

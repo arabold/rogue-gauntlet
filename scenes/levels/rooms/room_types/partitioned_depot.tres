@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="shape"]
@@ -23,6 +23,7 @@
 
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/divider_walls_one.tres" id="walls_one"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/divider_walls_both.tres" id="walls_both"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("shape")
@@ -96,7 +97,7 @@ metadata/_custom_type_script = ExtResource("scatter")
 [resource]
 script = ExtResource("type")
 Id = "partitioned_depot"
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 2
 MaxDoorways = 2

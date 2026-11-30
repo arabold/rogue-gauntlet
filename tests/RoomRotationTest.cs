@@ -87,7 +87,7 @@ public class RoomRotationTest
 
 	/// <summary>An unfurnished storeroom: any room will do for composing child orientations.</summary>
 	private static Room BuildRoom() => RoomAssembler.Build(TestFactories.Load<RoomType>("res://scenes/levels/rooms/room_types/storage.tres"), 1,
-		new RoomAssemblyOptions { Furnish = false, Realm = "garrison" }).Room;
+		new RoomAssemblyOptions { Furnish = false, Look = TestFactories.Look("garrison") }).Room;
 
 	/// <summary>
 	/// Rotates an assembled room through all 4 cumulative quarter-turn states (90/180/270/360)

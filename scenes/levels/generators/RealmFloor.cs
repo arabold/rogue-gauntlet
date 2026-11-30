@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// One floor's view of its realm's schedule (<see cref="Realm.Rooms"/>, <see cref="Realm.Motifs"/>): its number within the
-/// realm, the motifs it carries, its headline room, the ordinary rooms on offer and the look its descent is built in.
-/// Drawn from the run seed alone, so every floor and every layout attempt of a run agree on it. A realm without a room
-/// schedule offers every room of its theme and has no headlines.
+/// One floor's view of its realm's schedule (<see cref="Realm.Rooms"/>): its headline room and the ordinary rooms on
+/// offer, for the floor's <see cref="FloorPlace"/> (its number, motifs and descent look). Drawn from the run seed alone,
+/// so every floor and every layout attempt of a run agree on it. A realm without a room schedule offers every room of
+/// its look and has no headlines.
 /// </summary>
 public sealed class RealmFloor
 {
@@ -17,61 +17,44 @@ public sealed class RealmFloor
 	/// <summary>The floor within the realm, from 1.</summary>
 	public int Number { get; }
 	/// <summary>The motifs this floor carries in this run.</summary>
-	public IReadOnlySet<string> Motifs { get; }
+	public IReadOnlySet<WorldTag> Motifs { get; }
 	/// <summary>The special room the layout places before its others; null on shop and gatekeeper floors.</summary>
 	public RoomDefinition Headline { get; }
 	/// <summary>The ordinary rooms the schedule offers on this floor; null when the realm schedules none.</summary>
 	public IReadOnlyList<RoomDefinition> Rooms { get; }
 	public bool IsScheduled => Rooms != null;
 	/// <summary>
-	/// The theme this floor's descent room is built in when it differs from the realm's: on a realm's last depth, the
+	/// The look this floor's descent room is built in when it differs from the realm's: on a realm's last depth, the
 	/// look of the realm below, so the stairs open into the next realm and both ends of them match. Null otherwise.
 	/// </summary>
-	public string DescentTheme { get; }
+	public WorldTag DescentLook { get; }
 
-	private RealmFloor(Realm realm, int number, IReadOnlySet<string> motifs, RoomDefinition headline,
-		Dictionary<RoomDefinition, float> ordinary, HashSet<RoomDefinition> scheduled, string descentTheme)
+	private RealmFloor(FloorPlace place, RoomDefinition headline, Dictionary<RoomDefinition, float> ordinary, HashSet<RoomDefinition> scheduled)
 	{
-		Realm = realm;
-		Number = number;
-		Motifs = motifs;
+		Realm = place.Realm;
+		Number = place.Floor;
+		Motifs = place.Motifs;
+		DescentLook = place.DescentLook;
 		Headline = headline;
 		_ordinary = ordinary;
 		_scheduled = scheduled;
 		Rooms = ordinary?.Keys.ToList();
-		DescentTheme = string.IsNullOrEmpty(descentTheme) || descentTheme == realm.Theme ? null : descentTheme;
 	}
 
 	/// <summary>
-	/// The floor at <paramref name="depth"/> of <paramref name="realm"/> in the run of <paramref name="runSeed"/>. Floors
-	/// that <paramref name="reserved"/> names (by number) are headlined by their shop or gatekeeper and get no room. Its
-	/// descent builds in <paramref name="descentTheme"/> when that is another theme than the realm's.
+	/// The schedule of the floor at <paramref name="place"/>. Floors that <paramref name="reserved"/> names (by number) are
+	/// headlined by their shop or gatekeeper and get no room.
 	/// </summary>
-	public static RealmFloor Create(Realm realm, uint depth, ulong runSeed, Func<int, bool> reserved, string descentTheme = null)
+	public static RealmFloor Create(FloorPlace place, Func<int, bool> reserved)
 	{
-		int number = realm.FloorOf(depth);
-		var motifs = MotifsByFloor(realm, runSeed);
+		var realm = place.Realm;
 		var entries = realm.Rooms.Where(entry => entry?.Room != null).ToArray();
-		if (entries.Length == 0) return new RealmFloor(realm, number, motifs[number], null, null, null, descentTheme);
+		if (entries.Length == 0) return new RealmFloor(place, null, null, null);
 		var ordinary = new Dictionary<RoomDefinition, float>();
-		foreach (var entry in entries.Where(entry => !entry.Headline && entry.Suits(number, motifs[number])))
+		foreach (var entry in entries.Where(entry => !entry.Headline && entry.Suits(place.Floor, place.Motifs)))
 			ordinary.TryAdd(entry.Room, entry.Weight);
-		var headline = Headlines(realm, entries, motifs, runSeed, reserved).GetValueOrDefault(number);
-		return new RealmFloor(realm, number, motifs[number], headline, ordinary, entries.Select(entry => entry.Room).ToHashSet(), descentTheme);
-	}
-
-	/// <summary>The motifs each floor of the realm carries in the run, indexed by floor number (index 0 unused).</summary>
-	private static HashSet<string>[] MotifsByFloor(Realm realm, ulong runSeed)
-	{
-		var motifs = Enumerable.Range(0, realm.FloorCount + 1).Select(_ => new HashSet<string>()).ToArray();
-		for (int entry = 0; entry < realm.Motifs.Length; entry++)
-		{
-			var motif = realm.Motifs[entry];
-			if (motif == null || string.IsNullOrEmpty(motif.Id)) continue;
-			foreach (int floor in motif.FloorsIn(realm, runSeed, entry).Where(floor => floor >= 1 && floor <= realm.FloorCount))
-				motifs[floor].Add(motif.Id);
-		}
-		return motifs;
+		var headline = Headlines(realm, entries, realm.MotifsByFloor(place.RunSeed), place.RunSeed, reserved).GetValueOrDefault(place.Floor);
+		return new RealmFloor(place, headline, ordinary, entries.Select(entry => entry.Room).ToHashSet());
 	}
 
 	/// <summary>
@@ -80,7 +63,7 @@ public sealed class RealmFloor
 	/// draw first, so a narrow window is not starved by a wide candidate another floor already took. Each floor draws
 	/// from its own stream.
 	/// </summary>
-	private static Dictionary<int, RoomDefinition> Headlines(Realm realm, RealmRoom[] entries, HashSet<string>[] motifs,
+	private static Dictionary<int, RoomDefinition> Headlines(Realm realm, RealmRoom[] entries, HashSet<WorldTag>[] motifs,
 		ulong runSeed, Func<int, bool> reserved)
 	{
 		var candidates = entries.Where(entry => entry.Headline).ToList();

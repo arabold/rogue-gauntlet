@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="type"]
 [ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="detection"]
@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bookcase.tres" id="bookcase"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/sconce.tres" id="sconce"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/wall_shelf.tres" id="shelf"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("shape")
@@ -105,7 +106,7 @@ metadata/_custom_type_script = ExtResource("decor")
 script = ExtResource("type")
 Id = "treasury"
 MaxPerFloor = 1
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1
 MaxDoorways = 1

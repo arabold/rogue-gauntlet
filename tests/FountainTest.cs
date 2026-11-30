@@ -59,7 +59,7 @@ public class FountainTest
 		{
 			TestFactories.WireLootScenes(map);
 			map.DungeonDepth = 5;
-			map.Fountains = ForcedProfile(5);
+			map.Atlas.Fountains = ForcedProfile(5);
 
 			var failures = new List<string>();
 			int complete = 0;

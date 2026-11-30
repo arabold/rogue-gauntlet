@@ -83,7 +83,7 @@ public class RoomGroupTest
 		var realmMismatch = new RoomGroup
 		{
 			Id = "mismatch",
-			Realms = ["sewer"],
+			Looks = [TestFactories.Look("sewer")],
 			Members = [new RoomGroupMember { AttachToIndex = -1, Options = [barracks] }],
 		};
 		AssertArray(realmMismatch.Validate()).IsNotEmpty();
@@ -98,13 +98,13 @@ public class RoomGroupTest
 		var pool = TestFactories.RoomPool();
 		var bossExit = TestFactories.Load<RoomGroup>("res://scenes/levels/rooms/room_groups/boss_exit.tres");
 
-		foreach (string realm in new[] { "garrison", "sewer", "jungle" })
+		foreach (var realm in TestFactories.Looks)
 		{
-			var realmPool = pool.ForRealm(realm);
+			var realmPool = pool.ForLook(realm);
 			for (ulong seed = 1; seed <= 2; seed++)
 			{
 				using var rng = new RandomNumberGenerator { Seed = seed * 1009 };
-				var cluster = realmPool.CreateFrom(bossExit, rng, new RoomAssemblyOptions { Realm = realm });
+				var cluster = realmPool.CreateFrom(bossExit, rng, new RoomAssemblyOptions { Look = realm });
 				try
 				{
 					string label = $"{realm} seed {seed}";
@@ -178,10 +178,10 @@ public class RoomGroupTest
 			gatekeeper.Free();
 		}
 		var type = TestFactories.Load<RoomType>("res://scenes/levels/rooms/room_types/gatekeeper_hall.tres");
-		foreach (string realm in type.Realms)
+		foreach (var realm in type.Looks)
 		for (ulong seed = 1; seed <= 2; seed++)
 		{
-			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Realm = realm });
+			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Look = realm });
 			try
 			{
 				var reached = blueprint.ReachableFromDoorways();

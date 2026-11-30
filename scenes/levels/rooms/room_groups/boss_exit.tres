@@ -32,7 +32,6 @@ metadata/_custom_type_script = ExtResource("2_RoomGroupMem")
 script = ExtResource("1_RoomGroup")
 Id = "boss_exit"
 Weight = 1.0
-Realms = PackedStringArray()
 Members = [SubResource("RoomGroupMember_boss"), SubResource("RoomGroupMember_exit")]
 Attempts = 8
 metadata/_custom_type_script = ExtResource("1_RoomGroup")

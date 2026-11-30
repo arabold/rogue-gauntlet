@@ -19,13 +19,13 @@ public class GarrisonRoomPoolTest
 	{
 		var pool = TestFactories.RoomPool();
 		var drawn = new HashSet<RoomDefinition>();
-		foreach (string realm in new[] { "garrison", "sewer", "jungle" })
+		foreach (var realm in TestFactories.Looks)
 		{
-			var realmPool = pool.ForRealm(realm);
+			var realmPool = pool.ForLook(realm);
 			AssertBool(realmPool.Rooms.Length > 0).OverrideFailureMessage($"{realm}: no room types").IsTrue();
 			foreach (var type in realmPool.Rooms)
 			{
-				AssertBool(type.Realms.Contains(realm)).OverrideFailureMessage($"{realm} draws {type.Id}, which is not tagged for it").IsTrue();
+				AssertBool(type.Looks.Contains(realm)).OverrideFailureMessage($"{realm} draws {type.Id}, which is not tagged for it").IsTrue();
 				AssertFloat(type.Weight).OverrideFailureMessage($"{realm}: {type.Id} can never be drawn").IsGreater(0);
 				drawn.Add(type);
 			}

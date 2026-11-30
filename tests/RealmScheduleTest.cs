@@ -24,9 +24,10 @@ public class RealmScheduleTest
 	public void OpenFloorsDrawOneHeadlineEachRunAndRotateTheirCandidates()
 	{
 		var mobs = TestFactories.Load<MobFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
-		foreach (var realm in Realms())
+		var atlas = Atlas();
+		foreach (var realm in atlas.Realms)
 		{
-			bool Reserved(int floor) => realm.ShopsAt(realm.DepthOf(floor)).Any() || mobs.PlanEncounters(realm.DepthOf(floor))?.GatekeeperId != null;
+			bool Reserved(int floor) => realm.ShopsOn(floor).Any() || mobs.PlanEncounters(atlas.DepthOf(realm, floor))?.GatekeeperId != null;
 			var candidates = realm.Rooms.Where(entry => entry.Headline).ToDictionary(entry => entry.Room);
 			for (int floor = 1; floor <= realm.FloorCount; floor++)
 				if (!Reserved(floor))
@@ -38,8 +39,8 @@ public class RealmScheduleTest
 				var headlines = new List<RoomDefinition>();
 				for (int floor = 1; floor <= realm.FloorCount; floor++)
 				{
-					var view = RealmFloor.Create(realm, realm.DepthOf(floor), run, Reserved);
-					AssertObject(RealmFloor.Create(realm, realm.DepthOf(floor), run, Reserved).Headline).IsSame(view.Headline);
+					var view = RealmFloor.Create(atlas.Place(atlas.DepthOf(realm, floor), run), Reserved);
+					AssertObject(RealmFloor.Create(atlas.Place(atlas.DepthOf(realm, floor), run), Reserved).Headline).IsSame(view.Headline);
 					if (view.Headline == null)
 					{
 						AssertBool(Reserved(floor)).OverrideFailureMessage($"{realm.Id} run {run}: floor {floor} has no headline").IsTrue();
@@ -64,13 +65,15 @@ public class RealmScheduleTest
 	[TestCase]
 	public void FloorsOfferTheirScheduledRoomsOnly()
 	{
-		foreach (var realm in Realms())
+		var atlas = Atlas();
+		// The shipped world validates: every realm, the one-off floors and the gauntlets.
+		AssertArray(atlas.Validate()).IsEmpty();
+		foreach (var realm in atlas.Realms)
 		{
-			AssertArray(realm.Validate()).IsEmpty();
 			var candidates = realm.Rooms.Where(entry => entry.Headline).Select(entry => entry.Room).ToHashSet();
 			for (int floor = 1; floor <= realm.FloorCount; floor++)
 			{
-				var view = RealmFloor.Create(realm, realm.DepthOf(floor), 1, _ => false);
+				var view = RealmFloor.Create(atlas.Place(atlas.DepthOf(realm, floor), 1), _ => false);
 				AssertBool(view.Rooms.Count > 0).OverrideFailureMessage($"{realm.Id}: floor {floor} offers no rooms").IsTrue();
 				foreach (var room in view.Rooms)
 					AssertBool(realm.Rooms.Single(entry => entry.Room == room).Spans(floor)).IsTrue();
@@ -89,19 +92,20 @@ public class RealmScheduleTest
 	[TestCase]
 	public void MotifsBringTheirRoomsAlong()
 	{
-		foreach (var realm in Realms())
+		var atlas = Atlas();
+		foreach (var realm in atlas.Realms)
 		{
-			var bound = realm.Rooms.Where(entry => !string.IsNullOrEmpty(entry.Motif)).ToList();
+			var bound = realm.Rooms.Where(entry => entry.Motif != null).ToList();
 			var undeadFloors = new HashSet<string>();
 			for (ulong run = 1; run <= Runs; run++)
 			{
-				var floors = Enumerable.Range(1, realm.FloorCount).Select(floor => RealmFloor.Create(realm, realm.DepthOf(floor), run, _ => false)).ToList();
-				foreach (var motif in realm.Motifs.Select(motif => motif.Id).Distinct())
+				var floors = Enumerable.Range(1, realm.FloorCount).Select(floor => RealmFloor.Create(atlas.Place(atlas.DepthOf(realm, floor), run), _ => false)).ToList();
+				foreach (var motif in realm.Motifs.Select(motif => motif.Tag).Distinct())
 				{
 					var carrying = floors.Where(floor => floor.Motifs.Contains(motif)).Select(floor => floor.Number).ToList();
 					foreach (int floor in carrying)
-						AssertBool(realm.Motifs.Any(entry => entry.Id == motif && entry.Spans(floor))).OverrideFailureMessage($"{realm.Id}: {motif} on floor {floor}").IsTrue();
-					if (motif == "undead") undeadFloors.Add(string.Join(",", carrying));
+						AssertBool(realm.Motifs.Any(entry => Equals(entry.Tag, motif) && entry.Spans(floor))).OverrideFailureMessage($"{realm.Id}: {motif} on floor {floor}").IsTrue();
+					if (motif.Id == "undead") undeadFloors.Add(string.Join(",", carrying));
 				}
 				foreach (var floor in floors)
 				foreach (var entry in bound)
@@ -109,7 +113,7 @@ public class RealmScheduleTest
 					bool offered = floor.Rooms.Contains(entry.Room) || floor.Headline == entry.Room;
 					if (offered) AssertBool(floor.Motifs.Contains(entry.Motif)).OverrideFailureMessage($"{realm.Id}: {entry.Room.Id} on floor {floor.Number} without {entry.Motif}").IsTrue();
 				}
-				AssertBool(RealmFloor.Create(realm, realm.DepthOf(3), run, _ => false).Motifs.SetEquals(floors[2].Motifs)).IsTrue();
+				AssertBool(RealmFloor.Create(atlas.Place(atlas.DepthOf(realm, 3), run), _ => false).Motifs.SetEquals(floors[2].Motifs)).IsTrue();
 			}
 			if (realm.Id == "garrison")
 			{
@@ -135,6 +139,5 @@ public class RealmScheduleTest
 		}
 	}
 
-	private static IEnumerable<Realm> Realms() =>
-		TestFactories.RealmIds.Select(id => TestFactories.Load<Realm>($"res://scenes/levels/realms/{id}.tres")).ToList();
+	private static WorldAtlas Atlas() => TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
 }

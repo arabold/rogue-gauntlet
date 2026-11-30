@@ -34,8 +34,8 @@ public partial class RoomGenerationHarness : CanvasLayer
 	[Export] public DungeonSurfaceFinish SurfaceFinish { get; set; }
 	/// <summary>The production room pool: each realm's room types and the gauntlets.</summary>
 	[Export] public RoomPool Rooms { get; set; }
-	/// <summary>Folder whose realms the realm picker lists, shallowest first.</summary>
-	[Export] public string RealmDirectory { get; set; } = "res://scenes/levels/realms";
+	/// <summary>The world whose realms the realm picker lists, from the surface down.</summary>
+	[Export] public WorldAtlas Atlas { get; set; }
 	/// <summary>The dungeon floor tiles corridors are laid with, as the map generator lays them.</summary>
 	[Export] public MeshLibrary CorridorFloors { get; set; }
 	/// <summary>The dungeon wall pieces corridor walls are built from.</summary>
@@ -81,13 +81,13 @@ public partial class RoomGenerationHarness : CanvasLayer
 	/// <summary>The realm's rooms, entrances, exits and gauntlets, the rooms it schedules, its room groups and every other room type for it.</summary>
 	public IReadOnlyList<RoomDefinition> Recipes => _recipes;
 	/// <summary>The realm's motifs, in the order the motif picker lists them after "every" and "none".</summary>
-	public IReadOnlyList<string> MotifIds => _motifIds;
+	public IReadOnlyList<WorldTag> Motifs => _motifs;
 	/// <summary>The motifs a room assembles with: null runs every motif step (<see cref="SelectedMotif"/> 0).</summary>
-	public IReadOnlySet<string> PreviewMotifs => SelectedMotif switch
+	public IReadOnlySet<WorldTag> PreviewMotifs => SelectedMotif switch
 	{
 		0 => null,
-		1 => new HashSet<string>(),
-		_ => new HashSet<string> { _motifIds[Mathf.Clamp(SelectedMotif - 2, 0, _motifIds.Count - 1)] },
+		1 => new HashSet<WorldTag>(),
+		_ => new HashSet<WorldTag> { _motifs[Mathf.Clamp(SelectedMotif - 2, 0, _motifs.Count - 1)] },
 	};
 	/// <summary>Where the hero waits: the first corridor tile outside the doorway nearest the camera.</summary>
 	public Vector3 Entrance { get; private set; }
@@ -95,7 +95,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 	public Vector3 Inward { get; private set; } = Vector3.Forward;
 
 	private readonly List<RoomDefinition> _recipes = [];
-	private readonly List<string> _motifIds = [];
+	private readonly List<WorldTag> _motifs = [];
 	private Node3D _site;
 	private int _quarterTurns;
 	private OptionButton _realmPicker, _recipePicker, _shapePicker, _wallsPicker, _floorPicker, _columnPicker, _motifPicker;
@@ -107,11 +107,11 @@ public partial class RoomGenerationHarness : CanvasLayer
 
 	public override void _Ready()
 	{
-		Realms = DebugCatalog.Resources<Realm>(RealmDirectory).Select(entry => entry.Resource).OrderBy(realm => realm.FirstDepth).ToList();
+		Realms = Atlas?.Realms.Where(realm => realm != null).ToList() ?? [];
 		if (Arena?.Structure == null || Player == null || Hero == null || Rooms == null || Realms.Count == 0
 			|| CorridorFloors == null || CorridorWalls == null || OverviewCamera == null || Controls == null || Status == null)
 		{
-			LastError = "Assign the arena (with a structure node), hero, hero tool, room pool, realm folder, corridor libraries, overview camera, controls and status label.";
+			LastError = "Assign the arena (with a structure node), hero, hero tool, room pool, world atlas, corridor libraries, overview camera, controls and status label.";
 			GD.PushError(LastError);
 			return;
 		}
@@ -125,7 +125,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 	private void BuildControls()
 	{
 		_realmPicker = Picker("Realm", out _, SelectRealm);
-		foreach (var realm in Realms) _realmPicker.AddItem($"{realm.Id.Capitalize()} ({realm.FirstDepth}–{realm.LastDepth})");
+		foreach (var realm in Realms) _realmPicker.AddItem($"{realm.Id.Capitalize()} ({Atlas.FirstDepthOf(realm)}–{Atlas.LastDepthOf(realm)})");
 		_recipePicker = Picker("Room", out _, SelectRecipe);
 		_shapePicker = Picker("Shape", out _shapeRow, index => ShapeOverride = index - 1);
 		_wallsPicker = Picker("Walls", out _wallsRow, index => WallsOverride = index - 1);
@@ -213,18 +213,18 @@ public partial class RoomGenerationHarness : CanvasLayer
 	private void ApplyRealm(int index)
 	{
 		SelectedRealm = index;
-		Pool = Rooms.ForRealm(Realm.Theme);
+		Pool = Rooms.ForLook(Realm.Look);
 		_recipes.Clear();
 		_recipes.AddRange(Pool.AllDefinitions);
 		// Rooms the realm schedules beyond the pool, such as a floor plan's own rooms it turns into headlines.
 		_recipes.AddRange(Realm.Rooms.Select(entry => entry?.Room).Where(room => room != null && !_recipes.Contains(room)));
 		_recipes.AddRange(DebugCatalog.Resources<RoomGroup>(RoomGroupsDir).Select(entry => entry.Resource)
-			.Where(group => group.SupportsRealm(Realm.Theme) && !_recipes.Contains(group)));
+			.Where(group => group.SupportsLook(Realm.Look) && !_recipes.Contains(group)));
 		_recipes.AddRange(DebugCatalog.Resources<RoomType>(RoomTypesDir).Select(entry => entry.Resource)
-			.Where(type => type.SupportsRealm(Realm.Theme) && !_recipes.Contains(type)));
-		_motifIds.Clear();
-		_motifIds.AddRange(Realm.Motifs.Where(motif => motif != null).Select(motif => motif.Id).Distinct());
-		SelectedMotif = Mathf.Clamp(SelectedMotif, 0, _motifIds.Count + 1);
+			.Where(type => type.SupportsLook(Realm.Look) && !_recipes.Contains(type)));
+		_motifs.Clear();
+		_motifs.AddRange(Realm.Motifs.Where(motif => motif?.Tag != null).Select(motif => motif.Tag).Distinct());
+		SelectedMotif = Mathf.Clamp(SelectedMotif, 0, _motifs.Count + 1);
 		_recipePicker.Clear();
 		foreach (var recipe in Recipes) _recipePicker.AddItem(RecipeName(recipe));
 	}
@@ -297,7 +297,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 		var options = new RoomAssemblyOptions
 		{
 			Shape = ShapeOverride, Walls = WallsOverride, Floor = FloorOverride, Columns = ColumnsOverride, Furnish = Furnishings,
-			Realm = Realm.Theme, Motifs = PreviewMotifs,
+			Look = Realm.Look, Motifs = PreviewMotifs,
 		};
 		var blueprint = RoomAssembler.Build(type, Seed, options);
 		var room = blueprint.Room;
@@ -324,7 +324,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 
 	private void StageGroup(RoomGroup group)
 	{
-		var options = new RoomAssemblyOptions { Furnish = Furnishings, Realm = Realm.Theme, Motifs = PreviewMotifs };
+		var options = new RoomAssemblyOptions { Furnish = Furnishings, Look = Realm.Look, Motifs = PreviewMotifs };
 		var cluster = RoomAssembler.AssembleCluster(group, Seed, options, Pool);
 		try
 		{
@@ -536,12 +536,12 @@ public partial class RoomGenerationHarness : CanvasLayer
 		_realmPicker.Select(SelectedRealm);
 		_recipePicker.Select(SelectedRecipe);
 		Fill(_shapeRow, _shapePicker, type?.Shapes.Select(ShapeName), ShapeOverride + 1, "Seeded");
-		Fill(_wallsRow, _wallsPicker, type?.WallsIn(Realm.Theme).Select(style => Local(style.Id)), WallsOverride + 1, "Seeded");
-		Fill(_floorRow, _floorPicker, type?.FloorsIn(Realm.Theme).Select(style => Local(style.Id)), FloorOverride + 1, "Seeded");
+		Fill(_wallsRow, _wallsPicker, type?.WallsIn(Realm.Look).Select(style => Local(style.Id)), WallsOverride + 1, "Seeded");
+		Fill(_floorRow, _floorPicker, type?.FloorsIn(Realm.Look).Select(style => Local(style.Id)), FloorOverride + 1, "Seeded");
 		Fill(_columnRow, _columnPicker, type == null || type.Columns.Length == 0 ? null : type.Columns.Select(pattern => pattern.Id),
 			ColumnsOverride == RoomAssemblyOptions.Seeded ? 0 : ColumnsOverride == RoomAssemblyOptions.Off ? 1 : ColumnsOverride + 2,
 			$"Type chance ({type?.ColumnChance:P0})", "Off");
-		Fill(null, _motifPicker, _motifIds, SelectedMotif, "Every motif", "No motif");
+		Fill(null, _motifPicker, _motifs.Select(motif => motif.Id), SelectedMotif, "Every motif", "No motif");
 		_seedInput.SetValueNoSignal(Seed);
 		_furnishingsToggle.SetPressedNoSignal(Furnishings);
 		_walkabilityToggle.SetPressedNoSignal(ShowWalkability);

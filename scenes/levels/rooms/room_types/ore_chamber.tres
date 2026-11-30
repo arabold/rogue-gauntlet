@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=42 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_rectangleshape"]
@@ -30,6 +30,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="secret_detection"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_rectangleshape")
@@ -117,13 +119,13 @@ Id = "crystal_veins"
 Content = [ExtResource("motif_crystal_vein")]
 MaximumCount = 2
 Spacing = 4.0
-Motifs = PackedStringArray("crystals")
+Motifs = [ExtResource("tag_motif_crystals")]
 metadata/_custom_type_script = ExtResource("11_walldecorstep")
 
 [resource]
 script = ExtResource("1_roomtype")
 Id = "ore_chamber"
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Weight = 3.6
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("CrossShape_2"), SubResource("RectangleShape_3")]
 MinDoorways = 1

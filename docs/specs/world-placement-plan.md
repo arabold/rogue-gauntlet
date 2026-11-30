@@ -1,6 +1,6 @@
 # World atlas and content placement
 
-Status: proposed program design. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
+Status: slice 1 implemented (the atlas, look and motif tags, the floor's place); slices 2–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
 
 ## The problem
 
@@ -232,14 +232,20 @@ One sweep over the atlas, run by a test and printable from the map harness:
 ## Affected files
 
 ```text
-Slice 1: the atlas, tags and the floor's place (behavior-neutral)
-+ scenes/world/WorldTag.cs, WorldAtlas.cs, FloorPlace.cs, WorldRun.cs, RunSchedule.cs
-+ scenes/world/world_atlas.tres, scenes/world/tags/*.tres          looks, realms, today's motifs
-~ scenes/levels/generators/Realm.cs                   FloorCount, Look, Tags; depths computed
-~ scenes/levels/generators/MapGenerator*.cs           Atlas replaces Realms, UniqueFloorPlans, Gauntlets, Fountains; reads the place
-~ scenes/levels/generators/RealmFloor.cs              its motif and floor lookup move to FloorPlace
-~ every `Realms`/`Motifs` string field                becomes WorldTag references (data migrated, no aliases)
-~ scenes/levels/level.tscn, harnesses, tests/TestFactories.cs
+Slice 1: the atlas, tags and the floor's place (behavior-neutral; implemented)
++ scenes/world/WorldTag.cs                            looks and motifs, equal by ID
++ scenes/world/tags/{looks,motifs}/*.tres             garrison, sewer, jungle; undead, decay, warband, flooded, crystals, vampire
++ scenes/world/WorldAtlas.cs, world_atlas.tres        the realms in order with the labyrinth, gauntlets and fountains; depths computed
++ scenes/world/FloorPlace.cs                          depth, tier, realm floor, look, motifs and descent look
+~ scenes/levels/generators/Realm.cs                   FloorCount and Look; motif draws per floor (MotifsByFloor)
+~ scenes/levels/generators/MapGenerator*.cs           Atlas replaces Realms, UniqueFloorPlans, Gauntlets and Fountains; CurrentPlace
+~ scenes/levels/generators/RealmFloor.cs              built from the floor's place
+~ RoomDefinition, WallStyle, FloorStyle, FurnishingStep, RealmRoom, RealmMotif, Room, RoomPool, RoomAssemblyOptions
+                                                      `Realms`/`Theme`/`Motifs` strings become `Looks`/`Look`/`Motifs` tags (120 resources migrated, no aliases)
+~ scenes/levels/level.tscn, harnesses, menu stage, tests
+
+Left for later slices: realm, feature and room tags, `WorldRun` and `RunSchedule` (slice 6), and the place's role, plan
+override and lighting (slices 3 and 6).
 
 Slice 2: the report and the audit (behavior-neutral)
 + scenes/world/WorldAudit.cs, a report script, tests/WorldAuditTest.cs

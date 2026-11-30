@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_rectangleshape"]
@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="15_rubble_boulders"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="16_mushrooms"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_rectangleshape")
@@ -92,7 +93,7 @@ metadata/_custom_type_script = ExtResource("10_scatterstep")
 [resource]
 script = ExtResource("1_roomtype")
 Id = "crystal_cavern"
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Weight = 1.2
 Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1"), SubResource("UShape_2")]
 MinDoorways = 1

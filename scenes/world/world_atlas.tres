@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WorldAtlas" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/WorldAtlas.cs" id="atlas"]
+[ext_resource type="Script" path="res://scenes/levels/generators/UniqueFloorPlan.cs" id="unique_floor_plan"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/labyrinth.tres" id="labyrinth"]
+[ext_resource type="Resource" path="res://scenes/levels/realms/garrison.tres" id="realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/levels/realms/prison.tres" id="realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/realms/sewer.tres" id="realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/realms/mines.tres" id="realm_mines"]
+[ext_resource type="Resource" path="res://scenes/levels/realms/cathedral.tres" id="realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/gauntlet_profile.tres" id="gauntlets"]
+[ext_resource type="Resource" path="res://scenes/props/fountains/fountain_profile.tres" id="fountains"]
+
+[sub_resource type="Resource" id="labyrinth_once"]
+script = ExtResource("unique_floor_plan")
+Profile = ExtResource("labyrinth")
+FirstDepth = 7
+LastDepth = 19
+
+[resource]
+script = ExtResource("atlas")
+Realms = [ExtResource("realm_garrison"), ExtResource("realm_prison"), ExtResource("realm_sewer"), ExtResource("realm_mines"), ExtResource("realm_cathedral")]
+UniqueFloorPlans = [SubResource("labyrinth_once")]
+Gauntlets = ExtResource("gauntlets")
+Fountains = ExtResource("fountains")

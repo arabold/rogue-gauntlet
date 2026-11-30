@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="22_arched_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/channel_flagstones.tres" id="23_channel_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="24_drained_flagstones"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -84,7 +85,7 @@ metadata/_custom_type_script = ExtResource("14_WallDecorStep")
 script = ExtResource("1_RoomType")
 Id = "outfall_chamber"
 MaxPerFloor = 1
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Weight = 1.0
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -115,7 +116,7 @@ metadata/_custom_type_script = ExtResource("18_walldecorstep")
 [resource]
 script = ExtResource("2_roomtype")
 Id = "rat_warren"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Weight = 0.8
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("UShape_2"), SubResource("CrossShape_3"), SubResource("RectangleShape_4")]
 MinDoorways = 1

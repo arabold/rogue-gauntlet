@@ -77,13 +77,14 @@ public class ShopTest
 	{
 		var garrison = TestFactories.Load<Realm>("res://scenes/levels/realms/garrison.tres");
 		AssertArray(garrison.Shops).IsEmpty();
-		foreach (string id in TestFactories.RealmIds.Skip(1))
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		foreach (var realm in atlas.Realms.Skip(1))
 		{
-			var realm = TestFactories.Load<Realm>($"res://scenes/levels/realms/{id}.tres");
 			AssertArray(realm.Validate()).IsEmpty();
-			AssertString(realm.ShopsAt(realm.FirstDepth).Single().Id).IsEqual("quartermaster");
-			AssertArray(realm.ShopsAt(realm.FirstDepth + 1).ToArray()).IsEmpty();
-			AssertArray(realm.ShopsAt(realm.FirstDepth - 1).ToArray()).IsEmpty();
+			uint first = atlas.FirstDepthOf(realm);
+			AssertString(atlas.ShopsAt(first).Single().Id).IsEqual("quartermaster");
+			AssertArray(atlas.ShopsAt(first + 1).ToArray()).IsEmpty();
+			AssertArray(atlas.ShopsAt(first - 1).ToArray()).IsEmpty();
 		}
 	}
 
@@ -97,11 +98,11 @@ public class ShopTest
 			TestFactories.UseAuthoredRealms(generator);
 			generator.Seed = 42;
 			generator.DungeonDepth = TestFactories.FirstShopDepth;
-			var realm = (Realm)generator.Realms[1].Duplicate();
+			var realm = (Realm)generator.Atlas.Realms[1].Duplicate();
 			var placement = (ShopPlacementProfile)realm.Shops.Single().Duplicate();
 			placement.MinimumDistanceFromArrival = 1000;
 			realm.Shops = [placement];
-			generator.Realms = [generator.Realms[0], realm, .. generator.Realms.Skip(2)];
+			generator.Atlas.Realms = [generator.Atlas.Realms[0], realm, .. generator.Atlas.Realms.Skip(2)];
 			bool failed = false;
 			try { generator.GenerateMap(); }
 			catch (System.InvalidOperationException) { failed = true; }

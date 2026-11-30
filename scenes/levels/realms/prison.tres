@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=46 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=48 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/warden_office.tres" id="room_warden_office"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/execution_yard.tres" id="room_execution_yard"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/fighting_pit.tres" id="room_fighting_pit"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="schedule_prison"]
 script = ExtResource("realm_room")
@@ -74,14 +76,14 @@ script = ExtResource("realm_room")
 Room = ExtResource("room_barracks")
 FirstFloor = 3
 LastFloor = 5
-Motif = "warband"
+Motif = ExtResource("tag_motif_warband")
 
 [sub_resource type="Resource" id="schedule_dining"]
 script = ExtResource("realm_room")
 Room = ExtResource("room_dining")
 FirstFloor = 3
 LastFloor = 5
-Motif = "warband"
+Motif = ExtResource("tag_motif_warband")
 
 [sub_resource type="Resource" id="schedule_ruins"]
 script = ExtResource("realm_room")
@@ -126,7 +128,7 @@ LastFloor = 3
 
 [sub_resource type="Resource" id="motif_warband_0"]
 script = ExtResource("motif_RealmMotif")
-Id = "warband"
+Tag = ExtResource("tag_motif_warband")
 FirstFloor = 3
 LastFloor = 5
 
@@ -150,14 +152,12 @@ Room = ExtResource("room_fighting_pit")
 FirstFloor = 3
 LastFloor = 4
 Headline = true
-Motif = "warband"
+Motif = ExtResource("tag_motif_warband")
 
 [resource]
 script = ExtResource("realm")
 Id = "prison"
-Theme = "garrison"
-FirstDepth = 6
-LastDepth = 10
+Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]

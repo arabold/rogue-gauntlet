@@ -40,9 +40,9 @@ public partial class Room : Node3D
 
 	/// <summary>The room type that assembled this room, content included.</summary>
 	[Export] public RoomType Type { get; set; }
-	/// <summary>The theme whose styles and furnishing built this room: its floor's, or a neighbouring realm's look on
-	/// a realm border; empty when built from every style (previews).</summary>
-	[Export] public string Theme { get; set; } = "";
+	/// <summary>The look whose styles and furnishing built this room: its floor's, or a neighbouring realm's on a realm
+	/// border; null when built from every style (previews).</summary>
+	[Export] public WorldTag Look { get; set; }
 	/// <summary>The wall family that built this room. On a floor of another look, the floor's wall pass keeps its
 	/// junction pieces wherever only this room needs a wall.</summary>
 	[Export] public WallStyle Walls { get; set; }

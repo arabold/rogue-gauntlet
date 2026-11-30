@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=46 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=48 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/throne_room.tres" id="room_throne_room"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/banquet_hall.tres" id="room_banquet_hall"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/vampire_crypt.tres" id="room_vampire_crypt"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="schedule_storage"]
 script = ExtResource("realm_room")
@@ -74,7 +76,7 @@ script = ExtResource("realm_room")
 Room = ExtResource("room_crypt")
 FirstFloor = 4
 LastFloor = 5
-Motif = "vampire"
+Motif = ExtResource("tag_motif_vampire")
 
 [sub_resource type="Resource" id="schedule_library"]
 script = ExtResource("realm_room")
@@ -106,7 +108,7 @@ LastFloor = 1
 
 [sub_resource type="Resource" id="motif_vampire_0"]
 script = ExtResource("motif_RealmMotif")
-Id = "vampire"
+Tag = ExtResource("tag_motif_vampire")
 FirstFloor = 4
 LastFloor = 5
 
@@ -144,7 +146,7 @@ Room = ExtResource("room_banquet_hall")
 FirstFloor = 4
 LastFloor = 5
 Headline = true
-Motif = "vampire"
+Motif = ExtResource("tag_motif_vampire")
 
 [sub_resource type="Resource" id="schedule_vampire_crypt"]
 script = ExtResource("realm_room")
@@ -152,14 +154,12 @@ Room = ExtResource("room_vampire_crypt")
 FirstFloor = 4
 LastFloor = 5
 Headline = true
-Motif = "vampire"
+Motif = ExtResource("tag_motif_vampire")
 
 [resource]
 script = ExtResource("realm")
 Id = "cathedral"
-Theme = "garrison"
-FirstDepth = 21
-LastDepth = 25
+Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]

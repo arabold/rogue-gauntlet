@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ArcadeStep.cs" id="arcade"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/arcade_pier.tres" id="arcade_pier"]
@@ -38,6 +38,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence.tres" id="water_fence"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_corner.tres" id="water_fence_corner"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -115,7 +116,7 @@ Pier = ExtResource("arcade_pier")
 script = ExtResource("2_roomtype")
 Id = "cistern_hall"
 MaxPerFloor = 1
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1")]
 MinDoorways = 2
 MaxDoorways = 4

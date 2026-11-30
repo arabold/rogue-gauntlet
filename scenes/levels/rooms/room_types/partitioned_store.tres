@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=43 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -31,6 +31,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="x_slimy_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rotten_floor.tres" id="x_planks_rotten_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/goo_barrel.tres" id="p_goo_barrel"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_RectangleSha")
@@ -112,7 +114,7 @@ metadata/_custom_type_script = ExtResource("25_WallDecorSte")
 [sub_resource type="Resource" id="ScatterStep_goo"]
 script = ExtResource("22_ScatterStep")
 Id = "goo"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("p_goo_barrel")]
 MaximumCount = 1
 WallChance = 0.8
@@ -128,7 +130,7 @@ metadata/_custom_type_script = ExtResource("2_RectangleSha")
 [resource]
 script = ExtResource("1_RoomType")
 Id = "partitioned_store"
-Realms = PackedStringArray("garrison", "sewer")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
 Weight = 0.6
 Shapes = [SubResource("RectangleShape_1"), SubResource("RectangleShape_Compact")]
 MinDoorways = 1

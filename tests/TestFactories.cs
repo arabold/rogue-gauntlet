@@ -12,6 +12,12 @@ using GdUnit4;
 /// </summary>
 public static partial class TestFactories
 {
+	/// <summary>The looks rooms are built in. Tags compare by ID, so a tag made here equals the authored one.</summary>
+	public static readonly WorldTag[] Looks = [Look("garrison"), Look("sewer"), Look("jungle")];
+
+	public static WorldTag Look(string id) => new() { Id = id, Kind = WorldTagKind.Look };
+	public static WorldTag Motif(string id) => new() { Id = id, Kind = WorldTagKind.Motif };
+
 	/// <summary>
 	/// Load a scene for a runtime test; the caller owns (and may dispose) the runner. Suites share one engine and
 	/// reload the same scenes back to back, so this first settles collected resources (see <see cref="ResourceCacheGuard"/>).
@@ -412,8 +418,10 @@ public static partial class TestFactories
 		mapGenerator.Profile = profile;
 		// Tests pin their rooms: the Garrison's, at every depth.
 		mapGenerator.Rooms = pool;
-		mapGenerator.Realms =
-			[new Realm { Id = "garrison", Theme = "garrison", FirstDepth = 1, LastDepth = 100, Corridors = Load<DungeonTileFactory>("res://scenes/levels/realms/garrison_corridors.tres") }];
+		mapGenerator.Atlas = new WorldAtlas
+		{
+			Realms = [new Realm { Id = "garrison", Look = Look("garrison"), FloorCount = 100, Corridors = Load<DungeonTileFactory>("res://scenes/levels/realms/garrison_corridors.tres") }],
+		};
 		mapGenerator.MobFactory = Load<MobFactory>("res://scenes/levels/dungeon/dungeon_mob_factory.tres");
 	}
 

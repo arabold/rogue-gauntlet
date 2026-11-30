@@ -23,7 +23,7 @@ public class GenerationBaselineTest
 		var (runner, generator) = await TestFactories.LoadGenerator(new PackedRoomLayout());
 		using (runner)
 		{
-			var realm = generator.Realms[0];
+			var realm = generator.Atlas.Realms[0];
 			var authored = realm.Corridors;
 			foreach (bool missingFloor in new[] { true, false })
 			{
