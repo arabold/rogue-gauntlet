@@ -83,7 +83,7 @@ public partial class MonsterAttackAction : MonsterTimedAction
 	private static void ValidateTiming(MonsterValidationContext context, AttackDefinition attack, float duration, float? windUp)
 	{
 		context.Check(attack.HasValidImpactValues,
-			"Attack: poise damage, knockback, hit-stop, wind-up turn rate, travel and wall stagger must be nonnegative and finite, and only melee travels.");
+			"Attack: poise damage, hit-stop, wind-up turn rate, travel and wall stagger must be nonnegative and finite, knockback finite, and only melee travels.");
 		context.Check(attack.HasValidArmorWindow, "Attack.HyperArmorStart/End: require 0 <= start <= end <= 1.");
 		context.Check(attack.HasValidFacingLock(windUp), "Attack.FacingLockLead: must be nonnegative, melee only and no longer than the prepared wind-up.");
 		context.Check(attack.HasValidFlight(windUp, windUp != null ? duration : null),

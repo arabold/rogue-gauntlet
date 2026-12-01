@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
+[ext_resource type="Resource" path="res://scenes/magic/spells/ice_lance.tres" id="ice_lance"]
+[ext_resource type="Resource" path="res://scenes/magic/spells/frost_nova.tres" id="frost_nova"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
+
+[sub_resource type="Resource" id="lance_cast"]
+script = ExtResource("attack_definition")
+DefenseTraits = 3
+IsRanged = true
+Range = 12.0
+PoiseDamage = 4.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="lance"]
+resource_name = "Ice lance"
+script = ExtResource("spell_action")
+Cooldown = 3.3
+MinimumRange = 3.0
+MaximumRange = 9.0
+Spell = ExtResource("ice_lance")
+Cast = SubResource("lance_cast")
+Style = &"staff.cast"
+Duration = 1.1
+MinDamage = 3.5
+MaxDamage = 7.0
+
+[sub_resource type="Resource" id="nova"]
+resource_name = "Frost nova"
+script = ExtResource("spell_action")
+Priority = 1
+Cooldown = 6.0
+MaximumRange = 3.0
+UsesAttackSlot = false
+Spell = ExtResource("frost_nova")
+Style = &"staff.nova"
+Duration = 1.3
+MinDamage = 3.5
+MaxDamage = 7.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("lance"), SubResource("nova")]
