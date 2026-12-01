@@ -108,7 +108,7 @@ Headline candidates:
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | golems, bats, snakes | + bat roosts | + golem pairs | | |
+| *Monsters* | golems, bats, snakes, soldier ant pairs | + bat roosts | + golem pairs | | |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
 | *Plans* | large cluster, mines | mines, large cluster | mines, large cluster | mines | mines |
 | *Motifs* | `worked` on 1, and on 2 in half the runs | `crystals` on 3–5, and on 2 in half the runs | | `crystal_depths` on 1–2 of 4–5 | |
@@ -136,7 +136,7 @@ The Cathedral is elegant and clerical: candlelit chapels, carpets and gilt, a cl
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | development fallback (skeletons and rats); proposed: gargoyles, wraiths, ghosts, vampire bats, phantoms, medusa | | | | [gatekeeper undecided](specs/realm-content-pacing-plan.md#open-decisions) |
+| *Monsters* | Medusa, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#realm-by-realm) | | | | [gatekeeper undecided](specs/realm-content-pacing-plan.md#open-decisions) |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
 | *Plans* | cloister, cluster | cloister, cathedral | cloister, cathedral | cathedral | cathedral |
 | *Motifs* | | | `vampire` on one of 3–4, and always on 5 | | |
