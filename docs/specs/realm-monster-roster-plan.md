@@ -1,71 +1,176 @@
 # Realm monster roster
 
-Status: partly implemented. The Prison's cast (the orc warrior, spearman, shaman and captain, the giant bat and its roost, the nymph and the Minotaur), the Sewer's sewer rat, acid blob, spitting slime, snake, water-lurking tentacle, slime vat and Gelatinous Cube, the Mines' stone golem and the chest mimic have landed, with the capabilities they needed: flight, lobs and ground patches, goo bind, contact corrosion, theft and escape with blinks, ambush, charge and revive. The [monster catalog](../monster-catalog/README.md) lists them, [monster design and authoring](../monster-authoring-design.md) describes their capabilities, [level design](../level-design.md#encounters) their encounters, and the [balance model](../balance-model.md) their stats and threat. This plan keeps the remaining casts, capabilities and decisions. It authorizes design, not implementation. New packs and habitats follow the [world atlas and content placement](world-placement-plan.md) model once its pack slice lands: tier bands instead of depths, and room tags instead of room types.
+Status: partly implemented, roster revised 2026-11-30 for the world atlas. Landed: the Prison's cast (orc warrior, spearman, shaman and captain, giant bat and roost, nymph, the Minotaur), the Sewer's sewer rat, acid blob, spitting slime, snake, tentacle, slime vat and Gelatinous Cube, the Mines' stone golem and soldier ant, the Cathedral's Medusa and the chest mimic, with flight, lobs and ground patches, goo bind, contact corrosion, theft and blinks, ambush, charge, revive, gaze, petrification and summoning. The [monster catalog](../monster-catalog/README.md) lists them, [monster design and authoring](../monster-authoring-design.md) describes their capabilities, [level design](../level-design.md#encounters) their encounters, and the [balance model](../balance-model.md) their stats and threat. This plan keeps the remaining casts, capabilities and decisions. It authorizes design, not implementation; building a monster's art needs the user's approval, since Tripo generations cost credits.
 
 ## Goals
 
 - Each realm gets a cast of classic roguelike monsters (Rogue, NetHack) that reads at a glance in the KayKit style: chunky silhouettes, big heads, simple shapes. No complex anatomies (dragons, centaurs, griffins).
-- Some realms field one **tiered humanoid family**: one base body whose tiers differ in gear, size, color and one capability, like the Garrison's skeletons and the Prison's orcs. Gnomes hold the Mines.
-- Monsters vary in **how they move and attack**. Each realm introduces at least one new way to move, so every realm teaches the hero something.
-- Every realm ends on a gatekeeper with a signature mechanic.
-- Some monsters break the rules the way Rogue's best-remembered ones did: thieves that steal and run, an invisible stalker, a gaze that turns the hero to stone, and growths that grab from the floor.
+- **Variety from variants first.** Like the skeletons, orcs, spiders, rats and blobs, a landed monster grows a family: a stronger recolor, a larger tier, one new capability. Families give each realm variety without a new model per monster; new models go mainly to the Cathedral, whose cast is still missing.
+- **No monster is locked to one realm.** Every pack returns below its realm, and the [world atlas](world-placement-plan.md) lets a pack also follow a motif, prefer a kind of room or wander through several realms.
+- Each realm still introduces a recognizable cast, something new on most floors, so walking down a realm reads as the [realm arc](../realms-and-monster-design.md#the-realm-arc) describes.
+- Monsters vary in **how they move and attack**; each realm teaches at least one new way, and every realm ends on a gatekeeper with a signature mechanic.
+- Some monsters break the rules the way Rogue's and NetHack's best-remembered ones did: thieves, an invisible stalker, a gaze that petrifies, growths that grab, an eye you must not hit.
 
-Non-goals: depth-scaled stats (every monster keeps the fixed strength the balance model derives for it), realms beyond the fifth, and reusing the existing Asset Studio monster catalog. Concept art for the aquator, both graspers, the gnome, the soldier ant and the piercer is in `asset-studio/characters/`.
+Non-goals: depth-scaled stats (every monster keeps the fixed strength the balance model derives for it) and realms beyond the fifth.
 
-## Remaining roster
+## How a monster finds its floors
 
-Each table gives the classic source, the [balance archetype](../../scenes/enemies/MonsterArchetype.cs) the monster is derived as, and how it moves and fights. **Bold** marks a capability from [remaining capabilities](#remaining-capabilities); everything else composes existing actions, strategies and components.
+Every pack is a `MonsterPack` in the [encounter catalog](../../scenes/levels/encounters/encounter_catalog.tres) with one `PlacementProfile` per place it belongs to. Four kinds of placement cover the roster below:
 
-### Prison, depths 6–10
+| Kind | Placement | Below its window | Today |
+| --- | --- | --- | --- |
+| **Realm cast** | The realm's tag, a floor window, a weight, `AfterwardsWeight` 0.33 | Returns on every deeper floor, together at most `ReturningShare` (a quarter) of a floor's draws | Every landed pack |
+| **Motif-bound** | The realm's tag and a motif tag (only that realm's floors carrying the motif), or the motif alone (any realm's floors carrying it) | Realm and motif: returns only on deeper floors carrying the motif. Motif alone: never returns (an afterwards share needs exactly one realm) | None |
+| **Room dweller** | Any placement, plus a `MonsterSpawnProfile` with `PreferredRoomTags` and a low `OutsideHabitatWeight` | As its placement | Zombies and ghouls (`graves`, `crypt`), soldier ants (`caverns`) |
+| **Wanderer** | One low-weight placement in each of several realms, usually with `MaximumPerFloor` 1 | Returns from each | Bats (Prison and Mines) |
 
-The cast is complete. The balance model's fodder pair has no Prison pack: the nymph is the realm's only fodder, and she is capped at one a floor.
+Fixed strength sets two rules:
 
-### Sewer, depths 11–15
+- **Drifting down is safe, drifting up is not.** The budget prices a monster by its threat at the floor's depth, so a shallow monster on a deep floor is cheap filler, while a deep one on a shallow floor eats the budget and outclasses the hero. A family that spans tiers gets a definition per tier, as the plague rat and the sewer rat share one scene.
+- **A wanderer's danger is its trick, not its stats.** Thieves and the floating eye hurt by what they do, so one definition, authored for the first realm it appears in, serves every realm. A wanderer whose trick deals damage (the gas spore's burst) needs a definition per tier.
+
+## Proposed roster
+
+*Italics* mark proposed monsters; the rest are in the game. A **variant** reuses a landed model (recolor, rescale, a swapped part) and needs no generation; **concept** means approved reference art is in `asset-studio/characters/`; **new** needs a concept first.
+
+### Families and variants
+
+| Family | Landed | Proposed variants | Where the variants go |
+| --- | --- | --- | --- |
+| Ants | Soldier ant (swarmer, pairs) | *Black ant*: a darker, heavier-plated tier (standard) whose bite breaks guard and who charges less often but harder. *Ant queen*: twice the size, slow, with a swollen abdomen (brute or caster); she **calls** soldier ants (the summon spell) and stays near her room | Soldier ants Mines 1–5 in `caverns`; black ants from Mines 3, often with a soldier pair; the queen alone from Mines 4, or as the centre of the ant hill nest on Mines 2 (open decision 2) |
+| Rats | Plague rat (Garrison), sewer rat (Sewer) | *Giant rat*: a hero-sized rat (brute) that leads a horde | The rat king's nest headline and rooms tagged `stores` in the Sewer, returning below |
+| Blobs | Acid blob, spitting slime | *Lichen*: fuzzy green fungus whose touch **sticks** the hero in place (the goo bind). *Magma blob*: molten rock that leaves a **burning** trail instead of slime | Lichen on Sewer `moss` floors; the magma blob on the Cathedral's `hellfire` floors |
+| Snakes | Snake, summoned snake | *Rattlesnake*: sandy recolor; a rattle warns, then a lunge whose venom **saps strength** | Mines ruins (`ruins`) from Mines 4 |
+| Bats | Giant bat | *Vampire bat*: black and red, a **draining** bite | Cathedral `vampire` floors |
+| Spiders | Spiderling, giant spider | — | — |
+| Golems | Stone golem | *Crystal golem*: crystal-shelled, its smash throws a ring of shards. *Magma golem*: the Cathedral's lava monster, glowing cracks, burning fists, leaves burning ground where it smashes | Crystal golems on Mines `crystal_depths` floors; magma golems on `hellfire` floors |
+| Skeletons, orcs | Four tiers each | — | — |
+| Wolves | (dire wolf production art, not in the game) | *Hell hound*: the dire wolf in soot and ember, breathing a short fire cone (the Fireball spell on a monster) | Cathedral `hellfire` floors, in pairs |
+
+Families with a new first model, then tiers of it:
+
+| Family | Tiers | Art | Where |
+| --- | --- | --- | --- |
+| *Gnomes* | Gnome (fodder, mobs, flees), gnome lord (shooter, small crossbow), gnome king (caster, **calls** gnomes) | Concept for the gnome | Mines `worked` floors |
+| *Demons* | *Imp* (NetHack imp: small, flying, blinks around the hero and claws), *horned demon* (a large-rig brute with a fiery cleave) | Concept for the imp; new for the demon | Cathedral from floor 3, more on `hellfire` floors |
+| *Mummies* | *Mummy* (slow brute whose grab **binds** the hero, like the web), *ancient mummy* (its Cathedral tier) | Concept | `graves` and `crypt`: Garrison `undead` floors, the Cathedral's crypts |
+| *Eyes* | *Floating eye* (paralyzes whoever melees it), *gas spore* (bursts when killed or beside the hero) | New: one eyeball; the spore is its recolor | Wanderers, below |
+
+### Wanderers
+
+| Monster | Classic source | Archetype | Where | Movement and attack |
+| --- | --- | --- | --- | --- |
+| *Floating eye* | NetHack floating eye | Fodder | Prison 2 to Cathedral, at most one a floor | Hovers slowly on the air grid and never attacks. A hero who strikes it in melee is **paralyzed** for a few seconds, a hard hold like petrification, while the floor's other monsters close in. Spells, bolts and walking past are safe |
+| *Gas spore* | NetHack gas spore | Fodder | Sewer 2 to Cathedral, at most one a floor | The floating eye's twin in grey and green, so the hero has to tell them apart. Drifts toward the hero and **bursts** when killed or after a short fuse beside the hero, poisoning everything around it, monsters included |
+| *Leprechaun* | Rogue `L` | Fodder | Mines at home; Prison 3–5 and Cathedral at a low weight; at most one a floor | Darts in, **steals gold** and escapes with short blinks; killing it first drops the gold. New model |
+| Nymph | NetHack nymph | Fodder | Prison, returning below | Steals a pack item and blinks away |
+| Giant bat | NetHack giant bat | Swarmer | Prison and Mines | Flies erratically; *prefers `caverns`* |
+
+### Motif-bound
+
+| Motif | Realm today | Monsters | Notes |
+| --- | --- | --- | --- |
+| `undead` | Garrison | Ghoul and zombie packs; *mummy* | Today the undead packs hold floors 3–4 whatever the floor's motif; bound to `undead` they come with the crypts and bone piles |
+| `decay` | Garrison | Spiderling broods and swarms | Webs and rubble already switch on with `decay`; the spiders would come with them instead of on fixed floors |
+| `warband` | Prison | *Goblin* pairs (optional) | Goblins (NetHack goblin, concept) as camp followers would fill the Prison's missing fodder pair; the nymph covers fodder today |
+| `flooded` | Sewer | *Aquator* | Rogue's `A`, concept: shambles out of the water and its touch **rusts armor**. Prefers `water`; follows `flooded` and the planned Mines lake floors |
+| `moss` | Sewer | *Lichen* | The blob variant above |
+| `roots` | Sewer | *Living roots* | The grasper (concept) moves from the Mines to the roots floors: it bursts from the floor and **grasps** where roots grow, preferring a `roots` room tag, so it reaches the Mines' root passages too |
+| `worked` | Mines | *Gnomes* | The gnomes work the mine on its worked floors |
+| `crystals`, `crystal_depths` | Mines | *Black ants*, *crystal golem* | The ants' tougher tier comes with the crystal caves; the golem's crystal tier with the deep crystal walls |
+| `vampire` | Cathedral | *Vampire bat* | Swarms the vampire's floors |
+| `hellfire` (planned) | Cathedral | *Imp*, *horned demon*, *hell hound*, *magma golem*, *magma blob* | The hellish depths around the Anchor: demons, fire and molten rock |
+
+### Room dwellers
+
+Room tags are resources in `scenes/world/tags/rooms/`; a room type lists its own in `Tags`. Today: `graves`, `crypt` and `caverns`. Proposed:
+
+| Tag | Rooms | Dwellers |
+| --- | --- | --- |
+| `water` | Junction, sewer vault, cistern hall, outfall chamber, sunken shrine, lake cavern, baptistry | Aquator |
+| `shrine` | Chapel, side chapel, baptistry, reliquary, ruined shrine, sunken shrine, temple hall | *Gargoyle*; Medusa (pillars to break her gaze behind) |
+| `ruins` | Ruins, ruined shrine, temple hall, in every realm from the Garrison's third floor | Snakes and *rattlesnakes* in the rubble |
+| `stores` | Storage, partitioned stores and depots, kitchen, root cellar | Rats of every tier |
+| `roots` | Root cellar, root passage | Living roots |
+| `caverns` (landed) | Cavern, ore chamber, lake cavern, crystal cavern | Soldier ants (landed) and their tiers; bats, *piercers* |
+| `graves`, `crypt` (landed) | Graveyard; crypt | Zombies and ghouls (landed); *mummies*, *ghosts* |
+
+### Realm by realm
+
+Each row is what a floor adds; earlier realms' packs also return on it. A ◆ follows a motif, so it lands on that motif's floors.
+
+**Garrison, depths 1–5: the keep sinking into its tombs.** Complete; the proposals only rebind and add dwellers.
+
+| Floor | New arrivals |
+| --- | --- |
+| 1 | Rats, skeleton pairs and warriors |
+| 2 | Rat hordes, patrols, crossbow sentries, bone nests; *rats favour `stores`* |
+| 3 | Warbands; spiderling broods (*◆ `decay`*); ghoul and zombie (*◆ `undead`*) |
+| 4 | Spiderling swarms; *mummies in graves and crypts (◆ `undead`)* |
+| 5 | Giant spiders; the Warden |
+
+**Prison, depths 6–10: the orc warband's jail.** Complete.
+
+| Floor | New arrivals |
+| --- | --- |
+| 1 | Orc grunts, spearmen, warbands and guard posts; bats; the nymph |
+| 2 | Bat roosts; *the floating eye begins to wander*; *goblin pairs (◆ `warband`, optional)* |
+| 3 | Grunt trios; *the leprechaun's first visits* |
+| 4 | — (the labyrinth floor when it lands here) |
+| 5 | The Minotaur |
+
+**Sewer, depths 11–15: the prison's drains, down into the classical city's cisterns.**
+
+| Floor | New arrivals |
+| --- | --- |
+| 1 | Sewer rats, acid blobs, snakes, spitting slime sentries, tentacles in pools |
+| 2 | Slime vats, blob trios, snake pairs; *gas spores* |
+| 3 | *Aquators (◆ `flooded`, in water rooms)*; *giant rats in the rat king's nest* |
+| 4 | *Lichens (◆ `moss`)* |
+| 5 | *Living roots (◆ `roots`)*; the Gelatinous Cube |
+
+**Mines, depths 16–20: a gnome mine giving way to crystal caves and a jungle people's ruins.**
+
+| Floor | New arrivals |
+| --- | --- |
+| 1 | Stone golems, bats, lone snakes, soldier ant pairs in caverns; *gnome mobs and lords (◆ `worked`)*; *leprechauns* |
+| 2 | Bat roosts (*or the ant hill*); *the gnome king (◆ `worked`)* |
+| 3 | Golem pairs; *black ants (◆ `crystals`)*; *piercers in caverns* |
+| 4 | *The ant queen*; *rattlesnakes in the ruins*; *crystal golems (◆ `crystal_depths`)* |
+| 5 | *The gatekeeper: umber hulk or troll* |
+
+**Cathedral, depths 21–25: the faithful's temple, then the vampire's seat and the hellish depths.** The realm that still needs new models.
+
+| Floor | New arrivals |
+| --- | --- |
+| 1 | Medusa; *gargoyles in shrines*; *ghosts* |
+| 2 | *The reliquary (nest)*; *wraiths*; *phantoms* |
+| 3 | *Imps*; *vampire bats (◆ `vampire`)*; *hell hounds and magma blobs (◆ `hellfire`)* |
+| 4 | *Horned demons and magma golems (◆ `hellfire`)*; *ancient mummies in the vampire's crypts* |
+| 5 | *The gatekeeper: the Vampire Overlord or a lich* |
+
+The Cathedral's realm cast, beyond the families above:
 
 | Monster | Classic source | Archetype | Movement and attack |
 | --- | --- | --- | --- |
-| Aquator | Rogue `A` | Standard | Shambles in; its touch **rusts armor**, lowering the hero's armor for a while |
-
-### Mines, depths 16–20: the Gnomish Mines
-
-Stone golems and soldier ant pairs are in the Mines. Giant bats and snakes fill out the cast, and bat roosts are the realm's nests. The Mines have no gatekeeper yet (`HasGatekeeper` off).
-
-| Monster | Classic source | Archetype | Movement and attack |
-| --- | --- | --- | --- |
-| Gnome | NetHack gnome | Fodder | Small; comes in mobs and flees when hurt |
-| Gnome lord | NetHack gnome lord | Shooter | Carries a small crossbow |
-| Gnome king | NetHack gnome king | Caster | Leads a mob and empowers gnomes near it |
-| Piercer | NetHack piercer | Standard | **Ambush**: clings to the ceiling and drops on whoever walks beneath, then crawls slowly |
-| Living roots | Grasper family | Standard | Burst from the earth like a trap; **grasp** and crush the hero until the hero fights free; tougher and slower to break than tentacles |
-| Rattlesnake | Rogue `R` | Swarmer | The snake's dry-tunnel cousin: a rattle warns, then a lunge whose venom also **saps strength** for a while |
-| Leprechaun | Rogue `L` | Fodder | Darts in, **steals gold** and escapes with short blinks; killing it before it gets away drops the gold |
-| **Umber hulk** (gatekeeper) | NetHack umber hulk | Boss | **Burrows** under the floor and surfaces beside the hero; a **gaze** that confuses a hero who faces it |
-
-Nest: an ant hill that releases soldier ants.
-
-### Cathedral, depths 21–25: the unholy
-
-The Cathedral has no encounter resource yet: its floors fall back to the development factory.
-
-| Monster | Classic source | Archetype | Movement and attack |
-| --- | --- | --- | --- |
-| Gargoyle | NetHack gargoyle | Brute | **Ambush** as a statue until the hero passes, then flight; stone skin |
+| Gargoyle | NetHack gargoyle | Brute | **Ambush** as a statue in shrines until the hero passes, then flight; stone skin |
 | Wraith | Rogue `W` | Standard | Floats (flight) over chasms and low obstacles; a **draining** touch heals it |
-| Ghost | NetHack ghost | Fodder | **Drifts through closed doors**; slow but hard to shake |
-| Vampire bat | NetHack vampire bat | Swarmer | Flight; a **draining** bite |
+| Ghost | NetHack ghost | Fodder | **Drifts through closed doors**; slow but hard to shake; haunts crypts |
 | Phantom | Rogue `P` | Standard | Always **invisible**: given away only by a shimmer, its footsteps and its hits |
-| [Medusa](medusa-plan.md) | Rogue `M`, NetHack medusa | Caster | Harness-ready elite. Her telegraphed gaze turns the hero to stone and the small snakes she summons close in to bite. Cathedral placement is pending |
-| **Lich** (gatekeeper) | NetHack lich | Boss | Teleports in short blinks, casts, and **summons** the Garrison's skeletons |
+| Medusa | Rogue `M`, NetHack medusa | Caster | Landed ([Medusa encounter](medusa-plan.md)) |
 
-Nest: a haunted reliquary that releases ghosts.
+The Mines' remaining realm cast: the **piercer** (NetHack, concept; clings to cavern ceilings and drops on whoever walks beneath, then crawls slowly) and the **ant hill** nest releasing soldier ants.
 
 ## Remaining capabilities
 
-Each capability is a reusable component, action or strategy, authored on the monsters that use it; shared AI never names a monster. Proposed names are marked.
+Each capability is a reusable component, action or strategy authored on the monsters that use it; shared AI never names a monster.
 
 | Capability | Users | Builds on |
 | --- | --- | --- |
-| Grasp | Living roots | Ambush, poise |
+| Grasp | Living roots | Ambush, poise, the held statuses (`HeldStatusProfile`) |
+| Bind, stick and paralysis | Mummy, lichen, floating eye | The held statuses; the floating eye's through `ContactRetaliationComponent` |
+| Death burst | Gas spore | An area effect on death (as the Rockfall's ring), hitting monsters too |
+| Burning ground | Magma blob, magma golem | `SlimeTrailComponent` and `GooPatch` with a burning buff |
 | Armor rust and strength sap | Aquator, rattlesnake | Buff modifiers on armor and attributes |
 | Gold theft | Leprechaun | `TheftComponent`, gold, `MonsterBlinkAction` |
 | Ambush start actions | Piercer, gargoyle | `AmbushComponent`, attack indicator |
@@ -74,68 +179,70 @@ Each capability is a reusable component, action or strategy, authored on the mon
 | Permanent invisibility | Phantom | `InvisibilityComponent` |
 | Door phasing | Ghost | Clearance grid gates |
 | Drain | Wraith, vampire bat | Attack payloads, healing |
-| Raise skeletons | Lich | `SummonSpell` with a skeleton profile |
+| Call allies | Ant queen, gnome king, lich | `SummonSpell` with an ant, gnome or skeleton profile |
 
-Flight, ambush and blink reuse the landed components: the gargoyle, wraith and vampire bat fly on the air grid, the graspers and gargoyle wait in an `AmbushComponent`, and the lich blinks with a `Spread` of 180 to land around the target rather than away from it.
+Flight, ambush, blink and spells reuse the landed components: the gargoyle, wraith, vampire bat, imp and floating eye fly on the air grid, the graspers and gargoyle wait in an `AmbushComponent`, the lich and imp blink, and the hell hound casts Fireball.
 
 ### Grasp
 
-**Living roots** burst from the earth and hold the hero; the Sewer's tentacle, first planned as their slimy twin, landed instead as a single water lurker that strikes from its pool without grasping ([monster catalog](../monster-catalog/README.md)). Like a trap, a grasper waits hidden in the floor; unlike a trap, the hero has to fight it.
+Living roots burst from the earth and hold the hero; the Sewer's tentacle landed instead as a water lurker that strikes from its pool without grasping. Like a trap, a grasper waits hidden in the floor; unlike a trap, the hero has to fight it.
 
-- **Family:** `scenes/enemies/grasper/` holds `grasper_roots`; a later grasper look would be a variant with its own model, health, poise and squeeze damage.
-- **Hidden:** an `AmbushComponent` keeps it under the floor in a dormant clip, marked only by a disturbed patch (a bubbling drain, cracked earth); it emerges as its wake clip. The Intelligence-based trap discovery may reveal it early (open decision 5).
-- **Grab (proposed):** `MonsterGraspAction : MonsterAction` erupts under the hero and applies a `grasped` `StatusCondition` (proposed). A grasped hero cannot move or dodge but can attack, guard and use items. The squeeze deals damage over time.
-- **Breaking free:** the grip ends when the grasper's poise breaks (blunt weapons break it faster), when it dies, or after `MaximumHold`. After a release it sinks back and can grab again after its cooldown. It never moves, so it needs no navigation.
-- **Packs:** graspers join packs as stationary members at ordinary spawn points, so the monsters around a held hero get free hits. That pressure is the point.
+- **Hidden:** an `AmbushComponent` keeps it under the floor in a dormant clip, marked only by a disturbed patch of cracked earth and roots; it emerges as its wake clip. The trap discovery roll may reveal it early (open decision 7).
+- **Grab (proposed):** `MonsterGraspAction : MonsterAction` erupts under the hero and applies a `grasped` hold (a soft `HeldStatusProfile`): the hero cannot move or dodge but can attack, guard and use items. The squeeze deals damage over time.
+- **Breaking free:** the grip ends when the grasper's poise breaks (blunt weapons break it faster), when it dies, or after `MaximumHold`. It never moves, so it needs no navigation.
+- **Packs:** graspers join packs as stationary members, so the monsters around a held hero get free hits.
 
-### Armor rust and strength sap
+### The rest
 
-- **Armor rust and strength sap:** the aquator's attack payload applies a timed buff that lowers armor, and the rattlesnake's venom one that lowers Strength, both through the existing modifier system. No new component.
-
-### Gold theft
-
-The leprechaun steals gold instead of an item stack and escapes with blinks, as the nymph does. What an escaped thief took is gone; nothing tracks it across floors.
-
-### Ambush, burrow, gaze and invisibility
-
-- **Ambush start actions:** an `OpensAmbush` action (landed for the sewer tentacle's eruption) is the move a monster springs out with in place of its wake clip, and a `Tell` node hints at a waiting monster (the tentacle's bubbles). Remaining: the piercer's drop (a timed attack whose indicator marks the floor below) and the gargoyle's waking roar before it flies, as opening actions; the gargoyle uses a cathedral statue prop as its disguise.
-- **Burrow (proposed):** `MonsterBurrowAction : MonsterAction`. The actor submerges (untargetable and hidden, with a moving dirt trail), travels the ground grid to a point beside the target and surfaces with a knockback burst. It moves under floors, never through walls, so it needs no digging rules.
-- **Confusing gaze:** Author a confusion effect for the umber hulk using the [gaze spell](../monster-authoring-design.md#signature-capabilities).
-- **Permanent invisibility:** the phantom starts invisible through `InvisibilityComponent` and never drops it. A faint shimmer, footstep sounds and its own hits give it away, so it stays fair.
-
-### Door phasing, drain and summon
-
-- **Door phasing (proposed):** `NavigationProfile.IgnoresDoors` makes the actor plan with every gate open, and its collision mask leaves out door bodies, so a ghost drifts through closed doors.
+- **Death burst (proposed):** a component that, on death or when its fuse runs out beside the hero, applies an area effect around the actor through the same damage path spells use. It hits monsters too, so a hero can lure a spore into a pack.
+- **Armor rust and strength sap:** the aquator's attack payload applies a timed buff that lowers armor, and the rattlesnake's venom one that lowers Strength, through the existing modifier system.
+- **Gold theft:** the leprechaun steals gold instead of an item stack and escapes with blinks, as the nymph does. What an escaped thief took is gone.
+- **Ambush start actions:** the piercer's drop (a timed attack whose indicator marks the floor below) and the gargoyle's waking roar before it flies, as `OpensAmbush` actions; the gargoyle uses a cathedral statue prop as its disguise.
+- **Burrow (proposed):** `MonsterBurrowAction : MonsterAction`. The actor submerges (untargetable and hidden, with a moving dirt trail), travels the ground grid to a point beside the target and surfaces with a knockback burst. It moves under floors, never through walls.
+- **Permanent invisibility:** the phantom starts invisible and never drops it; a faint shimmer, footsteps and its own hits give it away.
+- **Door phasing (proposed):** `NavigationProfile.IgnoresDoors` plans with every gate open, and the collision mask leaves out door bodies.
 - **Drain:** an attack payload share that heals the attacker by part of the damage it deals.
-- **Raise skeletons:** Compose the lich's call from the [summon spell](../monster-authoring-design.md#signature-capabilities) and a skeleton profile.
 
 ## Encounters
 
-- **Mines:** its gatekeeper scene, fit and name on `mines_encounters.tres` (turning `HasGatekeeper` on), the ant hill as its nest, and packs for the gnome family, ants, piercers, roots, rattlesnakes and the leprechaun.
-- **Cathedral:** `cathedral_encounters.tres` (a `RealmEncounterProfile`) in `scenes/levels/encounters/`, named as `cathedral.tres`'s `Encounters`, with its gatekeeper, the reliquary nest and a `MimicChance`. Every realm already names `boss.tres` as its `BossProfile`, so gatekeeper floors take the linear boss plan as soon as its profile plans a gatekeeper. Its first pack placed there replaces the development fallback on its floors.
-- **Packs:** each new pack is a `MonsterPack` in `scenes/levels/encounters/packs/`, listed in `encounter_catalog.tres`, with a placement per realm it belongs to (the realm's tag, a floor window, a weight and, for an open window, the third it keeps on deeper floors); a monster another realm also fields gets one more placement on its existing pack. Each needs a matching archetype pack in `scripts/balance/params.py` within the realm's depths. `simulate.py derive` writes stats, threat and the placements' weights and windows; `audit` checks them against the model.
+- **Packs:** each new pack is a `MonsterPack` in `scenes/levels/encounters/packs/`, listed in `encounter_catalog.tres`, with a placement per realm or motif it belongs to. Each realm-placed pack needs a matching archetype pack in `scripts/balance/params.py` within the realm's depths; `simulate.py audit --only encounters` checks them. The audit reads only realm placements today; motif-only placements need the [balance export](world-placement-plan.md#slices) before it can see them.
+- **Variants:** a tier is its own definition (archetype, `BalanceDepth`, threat) on its own scene, which may instance the first tier's scene and override the model's material or scale, as the sewer rat does the plague rat's. `simulate.py derive` writes its stats.
+- **Room tags:** a new tag is a `WorldTag` of kind `Room` and an entry in each room type's `Tags`; a monster prefers it through its spawn profile. No monster names a room type.
+- **Mines:** its gatekeeper scene, fit and name on `mines_encounters.tres` (turning `HasGatekeeper` on), and the ant hill as its nest.
+- **Cathedral:** `cathedral_encounters.tres` (a `RealmEncounterProfile`) named as `cathedral.tres`'s `Encounters`, with its gatekeeper, the reliquary nest and a `MimicChance`. Until then its floors have no nests, gatekeeper or mimics.
 
 ## Art
 
-- Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style. Humanoids use KayKit rigs: medium for gnomes, large for the umber hulk. They share the rig's clips where possible, and missing clips (cast, throw, hover) are authored per rig.
-- Families share one look per rig: each tier's concept is drawn over the family's approved first tier, so tiers keep its face, proportions and finish and change gear, size, palette and one silhouette mark. Concepts stay empty-handed: tiers hold the game's own weapons on their hand slots, so a tier can swap weapons in its scene.
-- The living roots get a simple chain rig and clip set (erupt, grab, squeeze, sink); the sewer tentacle's chain rig is a starting point.
-- The piercer animates by transform and shader (squash and stretch, wobble) with no skeleton, like the blobs.
+- Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style, with the user's approval per monster. Humanoids use KayKit rigs: medium for gnomes, goblins and mummies, large for the horned demon, umber hulk and troll. Missing clips (cast, throw, hover) are authored per rig.
+- **Cheapest first:** variants need no generation: black ant and ant queen (recolor, rescale and a larger abdomen), giant rat, lichen and magma blob, rattlesnake, vampire bat, crystal and magma golems, the hell hound from the dire wolf's production art, and later the gas spore and ancient mummy from their first tiers. Approved concepts exist for the gnome, goblin, mummy, aquator, living roots, piercer, imp and troll. The floating eye, leprechaun, horned demon, gargoyle, wraith, ghost, phantom and umber hulk need concepts first.
+- Families share one look per rig: each tier is drawn over the family's approved first tier and changes gear, size, palette and one silhouette mark. Concepts stay empty-handed; tiers hold the game's own weapons on their hand slots.
+- The living roots get a simple chain rig (erupt, grab, squeeze, sink), starting from the sewer tentacle's. The piercer, floating eye and gas spore animate by transform and shader (squash and stretch, wobble, a pulsing lid), with no skeleton, like the blobs.
 - Each monster lives in its own folder: `scenes/enemies/<family>/<family>_<tier>.tscn` and `<family>_<tier>_definition.tres`.
 
 ## Slices
 
-Each slice lands playable: its realm's floors spawn the new roster, and the harness can stage each monster. Every slice: `dotnet build "Rogue Gauntlet.sln"`, targeted GdUnit4 suites while iterating and the full suite at the end, `simulate.py audit` clean for the new monsters, `inspect_resource.gd` on new resources, and a windowed look at each monster from the game's camera. Tests check observable outcomes, never values restated from a `.tres`.
+Each slice lands playable: its floors spawn the new monsters and the harness can stage each one. Every slice: `dotnet build "Rogue Gauntlet.sln"`, targeted GdUnit4 suites while iterating and the full suite at the end, `simulate.py audit` clean for the new monsters, `inspect_resource.gd` on new resources, and a windowed look at each monster from the game's camera. Tests check observable outcomes, never values restated from a `.tres`.
 
-1. **Sewer remainder.** Armor rust (aquator).
-   - Verify: the aquator's touch lowers armor for its duration.
-2. **Mines.** Gnome family, piercer, living roots (the grasp), rattlesnake, leprechaun (gold theft), umber hulk (burrow and gaze), and the ant hill.
-   - Verify: a piercer stays hidden until triggered and its drop is telegraphed; burrowing never crosses walls; facing away avoids the gaze; a leprechaun that escapes keeps the gold and one killed first drops it.
-3. **Cathedral.** Gargoyle (ambush and flight), wraith (flight and drain), ghost (door phasing), vampire bat, phantom (permanent invisibility), [Medusa](medusa-plan.md) (petrifying gaze and small snakes), lich (summon and blink), and the reliquary.
-   - Verify a ghost passes a closed door that stops a walker, drain heals by its share, the phantom stays invisible, and the lich's summons are capped, unrewarded and leave with their caster. See the [Medusa placement plan](medusa-plan.md#realm-placement) for her Cathedral encounter.
+1. **Placements without new art.** The `stores`, `ruins`, `shrine`, `water` and `roots` room tags; spawn profiles for rats, snakes, bats and Medusa; the undead and spider packs bound to their motifs if decision 1 agrees.
+   - Verify with floor fingerprints that only the intended floors change, and that preferences land monsters in their rooms on generated floors.
+2. **Variants.** Black ant and ant queen (call allies), giant rat, lichen (stick), rattlesnake (strength sap), vampire bat (drain), crystal golem.
+   - Verify: the queen's calls are capped and unrewarded; drain heals by its share; the sap lowers Strength for its duration; a stuck hero can still attack.
+3. **The Cathedral's hellish cast.** Imp, horned demon, hell hound, magma blob and golem (burning ground), together with the `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths).
+   - Verify: burning ground hurts only while the hero stands in it; the hell hound's cone warns like a monster Fireball.
+4. **The Cathedral's temple cast.** Gargoyle, wraith, ghost, phantom, mummies (both tiers), the reliquary and the gatekeeper.
+   - Verify: a ghost passes a closed door that stops a walker; the phantom stays invisible; summons are capped, unrewarded and leave with their caster.
+5. **Sewer and Mines remainder.** Aquator (armor rust), living roots (grasp), gnome family, piercer, ant hill, the Mines' gatekeeper.
+   - Verify: a grasped hero breaks free when the grasper's poise breaks; a piercer stays hidden until triggered and its drop is telegraphed; burrowing never crosses walls.
+6. **Wanderers.** Floating eye (paralysis on melee contact), gas spore (death burst), leprechaun (gold theft).
+   - Verify: hitting the eye with a spell or bolt never paralyzes; a spore's burst hurts monsters too; an escaped leprechaun keeps the gold and one killed first drops it.
 
 ## Open decisions
 
-1. **Gatekeeper choices.** The umber hulk and the lich are proposed. The [troll concept](../../asset-studio/characters/troll/) is another option for the Mines and would spare the umber hulk's burrow and gaze capabilities. For the Cathedral, the [floor progression plan](floor-progression-plan.md#open-decisions) recommends the existing Vampire Overlord, who guards the Anchor in the [realm arc](../realms-and-monster-design.md#the-realm-arc).
-2. **Drain flavor.** Rogue's wraith drains experience. Draining health fits the existing experience pacing model.
-3. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers and mimics early, as it does traps.
+1. **Rebinding the Garrison's packs to motifs.** Binding the undead and spider packs to `undead` and `decay` makes those floors feel themed but leaves floors without the motif with fewer zombies and spiders than today. Recommended: bind them, and keep their returning share.
+2. **The ant queen: elite or nest.** A lone elite from Mines 4 that calls soldier ants, or the heart of the ant hill nest on Mines 2, where destroying her stops the calls. Recommended: elite, and the ant hill as a plain nest.
+3. **Realm and motif, or motif alone.** A motif alone lets a monster follow its motif into any realm once the [realm transitions](realm-transitions-plan.md) carry motifs over borders, but it never returns below its window and the balance audit cannot see it yet. Recommended: realm and motif now, motif alone once a motif spans realms.
+4. **Tiers for families that span realms.** The mummy (Garrison and Cathedral) and the gas spore (Sewer to Cathedral) need a definition per tier. Alternative: keep them to one realm each.
+5. **Which wanderers.** The floating eye, gas spore and leprechaun are proposed; each is at most one a floor. The floating eye's paralysis is the harshest; 2 s matches petrification.
+6. **Gatekeepers.** The Mines: the umber hulk (burrow and confusing gaze) or the troll, whose concept is approved and which needs neither capability. The Cathedral: the Vampire Overlord, whom the [realm arc](../realms-and-monster-design.md#the-realm-arc) makes the Anchor's guardian ([floor progression](floor-progression-plan.md#open-decisions) recommends him), or a lich.
+7. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
+8. **Drain flavor.** Rogue's wraith drains experience. Draining health fits the experience pacing model.
