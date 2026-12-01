@@ -136,7 +136,7 @@ The Cathedral is elegant and clerical: candlelit chapels, carpets and gilt, a cl
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | Medusa, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | | | | [gatekeeper undecided](specs/realm-content-pacing-plan.md#open-decisions) |
+| *Monsters* | Medusa, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | | | | the Vampire Overlord ([planned](specs/realm-monster-roster-plan.md#decided)) |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
 | *Plans* | cloister, cluster | cloister, cathedral | cloister, cathedral | cathedral | cathedral |
 | *Motifs* | | | `vampire` on one of 3–4, and always on 5 | | |

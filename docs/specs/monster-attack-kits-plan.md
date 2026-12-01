@@ -35,19 +35,19 @@ Keep distance needs two bands, not one per monster: `maintain_distance.tres`, th
 
 ## Changes to landed monsters
 
-Only the monsters whose kit changes; *open* marks a choice for the user.
+Only the monsters whose kit changes; *open* marks a choice still to make.
 
 | Monster | Today | Kit | Change |
 | --- | --- | --- | --- |
 | Skeleton crossbowman | Shot | Shot, shove (crossbow butt) | Add a close defense |
 | Skeleton mage | Missile volley, fireball, regenerate, instant heal, rage | Fireball, shove (staff), regenerate | Drop the volley (the shaman's), the instant heal (a second heal) and rage (the leader's buff). *Open:* fireball or the fire volley |
 | Ghoul | Rake, rising claw | Rake | Merge the two claws |
-| Nymph | Jab, kick, blink | Jab (steals); escape | *Open:* keep the jab or the kick, which knocks back and gives her room to run |
+| Nymph | Jab, kick, blink | Steal (a weak jab); escape | A nuisance, not a fighter: drop the kick, and once her touch lands she runs, whether or not she took anything |
 | Orc warrior | Chop, diagonal cut, sweep | Chop, sweep | Drop the diagonal cut, a second chop |
 | Orc shaman | Earth volley, regenerate, haste, instant heal | Earth volley, shove (staff), regenerate | Drop haste (the captain's rally leads) and the instant heal |
 | Orc captain | Chop, sweep, shield bash, rally | Chop, shield bash, rally | Drop the sweep (the warrior's) |
-| Sewer tentacle | Erupt, sweep, slam | Erupt (opener), slam | *Open:* drop the sweep, since the slam's arc covers the bank |
-| Chest mimic | Chomp, tongue lash | Chomp | *Open:* merge the lash's reach into the chomp |
+| Sewer tentacle | Erupt, sweep, slam | Erupt (opener) that grasps, slam | Make it dangerous: its eruption grasps the hero on the bank ([grasp](realm-monster-roster-plan.md#capabilities)), a root it keeps with a squeeze until its poise breaks, while its slams land. Drop the sweep |
+| Chest mimic | Chomp, tongue lash | Surprise chomp (opener), chomp | Add a Heavy surprise chomp as the hero tries to open it, with a short creak of the lid as its tell; drop the lash |
 | The Gelatinous Cube | Engulf, goo lob, frenzied goo lob | Engulf, lob | Fold the frenzied lob, which differs only in cooldown and weight, into the phase tempo |
 | The Minotaur | Punch, smash, charge, frenzy charge | Punch, smash, charge | The frenzy charge also runs shorter and reaches further. Fold it into the phase tempo if playtesting finds tempo alone enough; otherwise it stays a copy |
 | Medusa | Gaze, call snakes | Gaze, call snakes, shove (her hair snakes lash with venom) | Add a close defense |
@@ -80,6 +80,7 @@ Only the monsters whose kit changes; *open* marks a choice for the user.
 | Phantom | Strike; always invisible |
 | Floating eye | None; paralyzes whoever melees it |
 | Gas spore, yellow light | Its fuse: a self-centred burst (cast) that confuses or blinds the hero, also on death |
+| Troll (gatekeeper) | Club smash (smash), sweep; regenerates, and rises again unless the killing blow is fire |
 
 ## Family tiers
 
