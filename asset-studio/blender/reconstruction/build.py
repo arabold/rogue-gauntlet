@@ -34,6 +34,7 @@ def build(job):
         parts.decimate(config)
         parts.rebuild_rings(config, chains.chains(config))
         report = {"slots": color.paint(config, job["views"], job["atlas_png"], job["atlas"], job["colors"])}
+        parts.post_scale(config)
 
     parts.scale_parts(config)
     kind = config["rig"].get("kind", "humanoid")

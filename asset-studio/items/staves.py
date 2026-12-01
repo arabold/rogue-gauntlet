@@ -10,7 +10,7 @@ import manifold3d as mf
 from core import kit
 from prefabs import library
 from prefabs.details import hilts
-from items.forge import Haft, collar, tube, crystal, branch, spiral, dispatch
+from items.forge import Haft, collar, tube, crystal, branch, spiral, pyramid, dispatch
 from items.solid import Assembly, ellipsoid
 
 STAFF = [(0, -.94, .048), (0, -.90, .062), (0, -.40, .060), (0, .40, .058), (0, 1.00, .056), (0, 1.06, .045)]
@@ -215,8 +215,27 @@ def kobold():
     return a.build()
 
 
+def sorceress():
+    """Evil Sorceress occult staff: silver shaft, violet cloth grip, twin gothic spires & crescent around amethyst crystal."""
+    a = Assembly()
+    haft = Haft(a, STAFF, 'silver')
+    a.add(collar((0, 0, 0), (0, 1, 0), .075, .38, 'cloth', .012))
+    for y in (-.22, .22, -.58, .58):
+        haft.band(y, .05, 'silver', .02)
+    a.add(collar((0, -.92, 0), (0, 1, 0), .082, .10, 'silver'))
+    a.add(pyramid((0, -.94, 0), (0, -1, 0), .068, .18, 'silver'))
+    a.add(collar((0, 1.03, 0), (0, 1, 0), .095, .12, 'silver'))
+    crescent(a, 1.05, .24, .062, 'silver')
+    for m in (1, -1):
+        a.add(tube([(m*.21, 1.18, 0), (m*.26, 1.38, 0), (m*.24, 1.56, 0), (m*.14, 1.72, 0)],
+                   [.048, .052, .042, .018], 'silver'))
+    a.add(collar((0, 1.12, 0), (0, 1, 0), .078, .12, 'silver'))
+    a.add(crystal((0, 1.32, 0), .155, .48, 'crystal'))
+    return a.build()
+
+
 KINDS = {'archmage_staff': archmage, 'emerald_staff': emerald, 'bone_staff': bone, 'crooked_staff': crooked,
-         'horned_staff': horned, 'iron_staff': iron, 'kobold_staff': kobold, 'bone_wand': bone_wand,
-         'carved_wand': carved_wand, 'celestial_wand': celestial_wand, 'crooked_wand': crooked_wand,
-         'iron_wand': iron_wand, 'ruby_wand': ruby_wand}
+         'horned_staff': horned, 'iron_staff': iron, 'kobold_staff': kobold, 'sorceress_staff': sorceress,
+         'bone_wand': bone_wand, 'carved_wand': carved_wand, 'celestial_wand': celestial_wand,
+         'crooked_wand': crooked_wand, 'iron_wand': iron_wand, 'ruby_wand': ruby_wand}
 staff = dispatch(KINDS, 'staff')
