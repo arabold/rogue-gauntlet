@@ -4,10 +4,92 @@
   "concept": "Chunky herringbone blocks for libraries and halls of rank.",
   "kind": "floor",
   "style": "herringbone",
-  "design": {"brick_width": 0.5},
-  "colors": {"plank": [138, 84, 54], "plank_light": [150, 94, 60], "plank_dark": [122, 72, 46],
-             "plank_warm": [144, 80, 48], "grout": [56, 36, 28]},
-  "pieces": {"large": ["A", "B", "C", "D"], "small": ["A", "B", "C", "D"]},
-  "budget": {"triangles": 1200},
-  "export": {"folder": "res://assets/custom-tiles/dungeon"}
+  "palette": "dungeon",
+  "design": {
+    "brick_width": 0.5
+  },
+  "colors": {
+    "plank": [
+      138,
+      84,
+      54
+    ],
+    "plank_light": [
+      150,
+      94,
+      60
+    ],
+    "plank_dark": [
+      122,
+      72,
+      46
+    ],
+    "plank_warm": [
+      144,
+      80,
+      48
+    ],
+    "grout": [
+      56,
+      36,
+      28
+    ]
+  },
+  "pieces": {
+    "large": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "small": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ]
+  },
+  "budget": {
+    "triangles": 1200
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "plank": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.32,
+        0.68
+      ]
+    },
+    "plank_light": {
+      "swatch": "kaykit_02",
+      "range": [
+        0.45,
+        0.8
+      ]
+    },
+    "plank_dark": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.55,
+        0.9
+      ]
+    },
+    "plank_warm": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.25,
+        0.58
+      ]
+    },
+    "grout": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.05,
+        0.45
+      ]
+    }
+  }
 }

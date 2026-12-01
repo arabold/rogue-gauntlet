@@ -62,6 +62,10 @@ public partial class DungeonSurfaceFinish : Node
 		{
 			instance.Mesh = finished;
 		}
+		else if (node is MultiMeshInstance3D { Multimesh.Mesh: not null } multi && _meshBySource.TryGetValue(multi.Multimesh.Mesh, out var finishedMulti))
+		{
+			multi.Multimesh.Mesh = finishedMulti;
+		}
 		foreach (Node child in node.GetChildren()) ApplyRecursive(child);
 	}
 

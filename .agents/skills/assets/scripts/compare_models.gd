@@ -4,16 +4,21 @@ extends SceneTree
 ##   godot --path <project> --script compare_models.gd -- <out.png> <yaw degrees> <model> [<model> ...]
 ## Models are res:// scenes (.gltf, .glb, .tscn, .fbx) or absolute .glb paths, such as a staged Studio build.
 
+const StudioGlb = preload("res://asset-studio/godot/studio_glb.gd")
+
 var frames := 0
 var out := ""
 
 func load_model(path: String) -> Node3D:
 	if path.begins_with("res://"):
 		return (load(path) as PackedScene).instantiate()
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	doc.append_from_file(path, state)
-	return doc.generate_scene(state)
+	var base_path := ""
+	var build_json := path.get_base_dir().path_join("build.json")
+	if FileAccess.file_exists(build_json):
+		var meta = JSON.parse_string(FileAccess.get_file_as_string(build_json))
+		if meta is Dictionary:
+			base_path = str(meta.get("export_dir", ""))
+	return StudioGlb.load_glb(path, base_path)
 
 func bounds(node: Node) -> AABB:
 	var box := AABB()

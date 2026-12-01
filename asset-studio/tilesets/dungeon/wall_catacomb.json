@@ -3,6 +3,7 @@
   "kind": "wall",
   "style": "dressed",
   "reference": "dungeon_walls.reference.png",
+  "palette": "dungeon",
   "export": {
     "folder": "res://assets/custom-tiles/dungeon"
   },
@@ -29,20 +30,39 @@
     }
   },
   "colors": {
-    "iron": [86, 88, 94]
+    "iron": [
+      86,
+      88,
+      94
+    ]
+  },
+  "pieces": {
+    "wall": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "wall_half": [
+      "A",
+      "B"
+    ]
+  },
+  "budget": {
+    "triangles": 8000
   },
   "materials": {
     "iron": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.2,
+        0.6
+      ],
       "metallic": 0.4,
       "roughness": 0.55,
       "crease": 40
     }
-  },
-  "pieces": {
-    "wall": ["A", "B", "C", "D", "E", "F"],
-    "wall_half": ["A", "B"]
-  },
-  "budget": {
-    "triangles": 8000
   }
 }

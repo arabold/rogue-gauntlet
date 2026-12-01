@@ -1,8 +1,8 @@
 {
   "key": "dungeon/floor_lake",
-  "inputs": "663b9d53e63228b00836d3f9dbab45d7a680e459a502fb03842e84c01e4feca8",
+  "inputs": "bb8a6c8e05dd18a49f4e51aaabb0b0706477244d97769735982a53e5d4e7db1f",
   "files": {
-    "lineup.png": "a8cabcf8abaa7f6aac84f279de81738e33caa7b676088c144cbf0390f052e005"
+    "lineup.png": "ae65da846edffe7a0caed37a3a72d786c0d339042bce381f12155b9dc235a776"
   },
   "metadata": {
     "recipe": {
@@ -11,21 +11,20 @@
       "concept": "Subterranean lake sunk into uneven dirt and cave-rock banks with sweeping diagonal corners, rocky coves, and half-submerged shoreline boulders. Uses cave-floor ground and KayKit rubble colors so it blends into natural earth and rock floors; the game draws the water surface with the lake water shader.",
       "kind": "pool",
       "style": "shore",
+      "palette": "dungeon",
       "design": {
         "rim_top": 0.04,
         "drop": 0.42,
         "depth": 0.9,
         "rim": 0.22,
         "slope": 0.8,
-        "wave": 0.62,
+        "wave": 0.5,
         "diagonal": 2.55,
         "rocks": 10,
         "rim_pebbles": 8,
-        "steps": 24,
+        "steps": 28,
         "liquid_slot": "water",
         "bank_slot": "bank",
-        "earth_slot": "bank_earth",
-        "wet_slot": "bank_wet",
         "bed_slot": "bed",
         "rock_tones": [
           "rock",
@@ -34,19 +33,9 @@
       },
       "colors": {
         "bank": [
-          139,
+          143,
           132,
-          123
-        ],
-        "bank_earth": [
-          100,
-          84,
-          70
-        ],
-        "bank_wet": [
-          70,
-          62,
-          56
+          126
         ],
         "bed": [
           40,
@@ -69,89 +58,6 @@
           148
         ]
       },
-      "materials": {
-        "bank": {
-          "ramp": [
-            [
-              139,
-              132,
-              123
-            ],
-            [
-              100,
-              88,
-              85
-            ]
-          ]
-        },
-        "bank_earth": {
-          "ramp": [
-            [
-              118,
-              98,
-              82
-            ],
-            [
-              74,
-              60,
-              48
-            ]
-          ]
-        },
-        "bank_wet": {
-          "roughness": 0.22,
-          "ramp": [
-            [
-              92,
-              82,
-              74
-            ],
-            [
-              52,
-              46,
-              42
-            ]
-          ]
-        },
-        "bed": {
-          "roughness": 0.92
-        },
-        "rock": {
-          "crease": 22,
-          "ramp": [
-            [
-              131,
-              114,
-              101
-            ],
-            [
-              83,
-              71,
-              65
-            ]
-          ]
-        },
-        "rock_dark": {
-          "crease": 22,
-          "ramp": [
-            [
-              112,
-              97,
-              88
-            ],
-            [
-              70,
-              60,
-              55
-            ]
-          ]
-        },
-        "water": {
-          "alpha": 0.55,
-          "roughness": 0.1,
-          "crease": 30
-        }
-      },
       "pieces": {
         "center": [
           "A",
@@ -167,6 +73,10 @@
           "B",
           "C"
         ],
+        "inner_corner": [
+          "A",
+          "B"
+        ],
         "runner": [
           "A",
           "B"
@@ -181,6 +91,50 @@
       },
       "export": {
         "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "bank": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.57,
+            0.97
+          ],
+          "roughness": 0.85
+        },
+        "bed": {
+          "swatch": "kaykit_03",
+          "range": [
+            0.05,
+            0.5
+          ],
+          "roughness": 0.92
+        },
+        "rock": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.15,
+            0.85
+          ],
+          "crease": 22
+        },
+        "rock_dark": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.55,
+            0.96
+          ],
+          "crease": 22
+        },
+        "water": {
+          "swatch": "kaykit_15",
+          "range": [
+            0.35,
+            0.75
+          ],
+          "alpha": 0.55,
+          "roughness": 0.1,
+          "crease": 30
+        }
       }
     },
     "report": {
@@ -218,7 +172,7 @@
           ]
         },
         "floor_lake_edge_A": {
-          "triangles": 1518,
+          "triangles": 1982,
           "components": 6,
           "bounds": [
             [
@@ -234,7 +188,7 @@
           ]
         },
         "floor_lake_edge_B": {
-          "triangles": 1534,
+          "triangles": 1996,
           "components": 7,
           "bounds": [
             [
@@ -244,13 +198,13 @@
             ],
             [
               2.0,
-              0.045,
+              0.049,
               2.0
             ]
           ]
         },
         "floor_lake_edge_C": {
-          "triangles": 1524,
+          "triangles": 1998,
           "components": 7,
           "bounds": [
             [
@@ -266,7 +220,7 @@
           ]
         },
         "floor_lake_corner_A": {
-          "triangles": 1680,
+          "triangles": 2144,
           "components": 16,
           "bounds": [
             [
@@ -282,8 +236,8 @@
           ]
         },
         "floor_lake_corner_B": {
-          "triangles": 1658,
-          "components": 15,
+          "triangles": 2156,
+          "components": 17,
           "bounds": [
             [
               -2.0,
@@ -298,8 +252,8 @@
           ]
         },
         "floor_lake_corner_C": {
-          "triangles": 1652,
-          "components": 15,
+          "triangles": 2130,
+          "components": 16,
           "bounds": [
             [
               -2.0,
@@ -309,13 +263,45 @@
             [
               2.0,
               0.049,
+              2.0
+            ]
+          ]
+        },
+        "floor_lake_inner_corner_A": {
+          "triangles": 1916,
+          "components": 2,
+          "bounds": [
+            [
+              -2.0,
+              -1.39,
+              -2.0
+            ],
+            [
+              2.0,
+              0.04,
+              2.0
+            ]
+          ]
+        },
+        "floor_lake_inner_corner_B": {
+          "triangles": 1932,
+          "components": 3,
+          "bounds": [
+            [
+              -2.0,
+              -1.39,
+              -2.0
+            ],
+            [
+              2.0,
+              0.04,
               2.0
             ]
           ]
         },
         "floor_lake_runner_A": {
-          "triangles": 1574,
-          "components": 10,
+          "triangles": 2032,
+          "components": 9,
           "bounds": [
             [
               -2.0,
@@ -324,14 +310,14 @@
             ],
             [
               2.0,
-              0.049,
+              0.045,
               2.0
             ]
           ]
         },
         "floor_lake_runner_B": {
-          "triangles": 1552,
-          "components": 9,
+          "triangles": 2104,
+          "components": 14,
           "bounds": [
             [
               -2.0,
@@ -346,8 +332,8 @@
           ]
         },
         "floor_lake_runner_end_A": {
-          "triangles": 1718,
-          "components": 19,
+          "triangles": 2182,
+          "components": 18,
           "bounds": [
             [
               -2.0,
@@ -362,7 +348,7 @@
           ]
         },
         "floor_lake_runner_end_B": {
-          "triangles": 1682,
+          "triangles": 2142,
           "components": 17,
           "bounds": [
             [
@@ -388,18 +374,20 @@
       "errors": []
     },
     "models": {
-      "floor_lake_center_A.glb": "7704fd1d2edcf59bbca08e6ed4f530cc4eba924efb9822c6efcf65ccc9a49f6c",
-      "floor_lake_center_B.glb": "0b668a906da8a1523c2f32aaf2b3afa0895de7ce7226615056507105487f9a94",
-      "floor_lake_corner_A.glb": "ade5c64285062b567ed074b4cf8040d9f4a7b2dcd9b1cd140a2fe1072eaa82e8",
-      "floor_lake_corner_B.glb": "9ebbec54a46b6407ab21d563a1fd42f74d9e4a29a319e998068fd4c63f0d0556",
-      "floor_lake_corner_C.glb": "d05fc1fb05f5467ebea21029cf0f987908fa564bf10f6f38e99f5923e76b434c",
-      "floor_lake_edge_A.glb": "a617bac297f1133c43ce543cd367889ab6483ab4cab482fda5e3d49af47c0918",
-      "floor_lake_edge_B.glb": "9b8707c99a13d78428ea742e2325ab8e58e0b27f9bb5625784e213fc8c298a25",
-      "floor_lake_edge_C.glb": "d76ba49edd2326e0ba80007e412a93640aba58af862376ca0b335e349ff1e47e",
-      "floor_lake_runner_A.glb": "0e56db9148db84bdef7b6817c4c719548680d9bc972a2a8efa86b48daf0625cd",
-      "floor_lake_runner_B.glb": "9aa9cd47bf36d97c09cebc8920678d31065cd833cfe6723e197c5944e50dd941",
-      "floor_lake_runner_end_A.glb": "6f29ccd9ac54dc0247697ce149a08eb3a36fc754b29ae86cd542090dcfdf949f",
-      "floor_lake_runner_end_B.glb": "60b527fda96b2f2150fdccf5af458d054143ef7df6579d2d3a726670604d42e0"
+      "floor_lake_center_A.glb": "5d13a9c8ac5f846f226dd02b0ef83b3c2f4330f462004e0b050cb49c7ead7f8c",
+      "floor_lake_center_B.glb": "77637652d605251b06f6766086343fb718f285f916a67a42c0aedf4a9a109df8",
+      "floor_lake_corner_A.glb": "cef8ac1f25d1d255b54324723d86afff7d6f898d2a21b4e4ee6840a87d12c925",
+      "floor_lake_corner_B.glb": "2e93d7f718345535a47f0f2db919b635313e1b5652e5ff9d3d2498a745fea2ad",
+      "floor_lake_corner_C.glb": "e9552d3aca447a12ca3a5599ddce70175577206ef4e0e9cbe41df20b8441acd5",
+      "floor_lake_edge_A.glb": "766a4c8398afbf98c1278c578702579deaf86e5c9662736a3dd15aa63401b8a0",
+      "floor_lake_edge_B.glb": "6061fbf68601e3591e507e528abd671f40f5992b326552d48b56d9aa3f3300ae",
+      "floor_lake_edge_C.glb": "0902497329f903fc552032100330e1bfdd823d02431460b64c6a2675ef82faef",
+      "floor_lake_inner_corner_A.glb": "076f5512d55e13724003665c61d5f722b5e0f95060eb36afe831fef039d190d9",
+      "floor_lake_inner_corner_B.glb": "13dcd55348e8c5aebbf4a3b26b33101de1bec86dae7f9336360c1c74af320a32",
+      "floor_lake_runner_A.glb": "6839c8326ec16ce3c382b97fcfa79cbded2f611a4e821d063e707cc19ad7c43b",
+      "floor_lake_runner_B.glb": "78fbdb089c1e971358658dbc9471ae4ff7e7408a8fc695fcf8f1a21f30e16b90",
+      "floor_lake_runner_end_A.glb": "ffab41ba9dd2e3c949fd4e9ddc323883649d0cc1055f9fbc9640ef0ce5fc9902",
+      "floor_lake_runner_end_B.glb": "dfdb53208ebb7194ffbb0ef5f82507d3b42709c0be2a0128dd7679ed06dcb33b"
     }
   }
 }

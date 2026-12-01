@@ -3,6 +3,7 @@
   "kind": "wall",
   "style": "dressed",
   "reference": "dungeon_walls.reference.png",
+  "palette": "dungeon",
   "export": {
     "folder": "res://assets/custom-tiles/dungeon"
   },

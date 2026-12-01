@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "name": "Timber plank bridge",
+  "concept": "Mine timber plank bridge over subterranean water: heavy underwater pilings with iron collars, longitudinal stringers, staggered beveled oak planks, and two-tier timber rails keeping walkers on the deck.",
+  "kind": "bridge",
+  "style": "plank",
+  "palette": "dungeon",
+  "pieces": {
+    "straight": [
+      "A",
+      "B"
+    ],
+    "end": [
+      "A",
+      "B"
+    ],
+    "single": [
+      "A"
+    ],
+    "turn": [
+      "A"
+    ],
+    "tee": [
+      "A"
+    ],
+    "cross": [
+      "A"
+    ]
+  },
+  "budget": {
+    "triangles": 2600
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "timber": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.5,
+        0.85
+      ],
+      "crease": 28
+    },
+    "timber_dark": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.65,
+        0.96
+      ],
+      "crease": 28
+    },
+    "iron": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.2,
+        0.6
+      ],
+      "metallic": 0.4,
+      "roughness": 0.55,
+      "crease": 28
+    },
+    "plank": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.32,
+        0.68
+      ]
+    },
+    "plank_light": {
+      "swatch": "kaykit_02",
+      "range": [
+        0.45,
+        0.8
+      ]
+    },
+    "plank_dark": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.55,
+        0.9
+      ]
+    },
+    "plank_warm": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.25,
+        0.58
+      ]
+    }
+  }
+}

@@ -4,11 +4,132 @@
   "concept": "Well-masoned coursed stone for royal and noble settings, with a jointed cap and a plinth.",
   "kind": "wall",
   "style": "masonry",
-  "design": {"courses": 7, "min_length": 0.6, "max_length": 1.4},
-  "colors": {"stone": [118, 124, 134], "stone_light": [128, 134, 144], "stone_dark": [106, 112, 122],
-             "mortar": [64, 66, 74], "plinth": [92, 96, 106], "cap": [100, 106, 116], "cap_light": [110, 116, 126],
-             "cap_dark": [90, 96, 106]},
-  "pieces": {"wall": ["A", "B", "C", "D"], "wall_half": ["A", "B"], "wall_corner": ["A", "B"]},
-  "budget": {"triangles": 3000},
-  "export": {"folder": "res://assets/custom-tiles/dungeon"}
+  "palette": "dungeon",
+  "design": {
+    "courses": 7,
+    "min_length": 0.6,
+    "max_length": 1.4
+  },
+  "colors": {
+    "stone": [
+      118,
+      124,
+      134
+    ],
+    "stone_light": [
+      128,
+      134,
+      144
+    ],
+    "stone_dark": [
+      106,
+      112,
+      122
+    ],
+    "mortar": [
+      64,
+      66,
+      74
+    ],
+    "plinth": [
+      92,
+      96,
+      106
+    ],
+    "cap": [
+      100,
+      106,
+      116
+    ],
+    "cap_light": [
+      110,
+      116,
+      126
+    ],
+    "cap_dark": [
+      90,
+      96,
+      106
+    ]
+  },
+  "pieces": {
+    "wall": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "wall_half": [
+      "A",
+      "B"
+    ],
+    "wall_corner": [
+      "A",
+      "B"
+    ]
+  },
+  "budget": {
+    "triangles": 3000
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "stone": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.48,
+        0.8
+      ]
+    },
+    "stone_light": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.36,
+        0.66
+      ]
+    },
+    "stone_dark": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.62,
+        0.92
+      ]
+    },
+    "mortar": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.65,
+        0.95
+      ]
+    },
+    "plinth": {
+      "swatch": "kaykit_12",
+      "range": [
+        0.75,
+        0.98
+      ]
+    },
+    "cap": {
+      "swatch": "kaykit_12",
+      "range": [
+        0.65,
+        0.95
+      ]
+    },
+    "cap_light": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.55,
+        0.85
+      ]
+    },
+    "cap_dark": {
+      "swatch": "kaykit_12",
+      "range": [
+        0.75,
+        0.98
+      ]
+    }
+  }
 }
