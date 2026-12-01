@@ -6,3 +6,4 @@
 resource_name = "Webbed"
 script = ExtResource("condition")
 Harmful = true
+StartMessage = "Sticky webbing wraps around you — you cannot move!"

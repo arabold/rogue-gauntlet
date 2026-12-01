@@ -6,4 +6,6 @@
 resource_name = "Blinded"
 script = ExtResource("1_condition")
 Harmful = true
+StartMessage = "Everything goes dark! You can barely see."
+EndMessage = "Your vision clears."
 metadata/_custom_type_script = ExtResource("1_condition")

@@ -260,28 +260,29 @@ public partial class GameNarrator : Node
 
 	private void OnPlayerBuffRefreshed(Buff buff)
 	{
-		if (buff != null && IsPoisonBuff(buff))
+		if (buff is PoisonBuff)
 		{
 			AnnouncePoison(buff, worsening: true);
 		}
 	}
 
-	private void OnPlayerBuffApplied(Buff buff, bool hadCondition)
+	private void OnPlayerBuffApplied(Buff buff, bool hadCondition, bool escalated)
 	{
 		if (buff == null)
 		{
 			return;
 		}
 
-		if (IsPoisonBuff(buff))
+		if (buff is PoisonBuff)
 		{
 			AnnouncePoison(buff, worsening: hadCondition);
 			return;
 		}
 
-		if (buff.Condition != null && !hadCondition)
+		if (buff.Condition is { } condition && !hadCondition)
 		{
-			AnnounceConditionStarted(buff.Condition);
+			string message = escalated && !string.IsNullOrEmpty(condition.DeepenMessage) ? condition.DeepenMessage : condition.StartMessage;
+			Announce(message, condition.Harmful ? LogSeverity.Warning : LogSeverity.Info);
 			return;
 		}
 
@@ -333,31 +334,12 @@ public partial class GameNarrator : Node
 
 		if (buff.Condition is { } condition)
 		{
-			if (IsPoisonCondition(condition))
+			if (buff is PoisonBuff)
 			{
 				_poisonWorsenCount = 0;
 			}
 
-			string name = condition.ResourceName ?? "";
-			string message = name switch
-			{
-				"Poisoned" => "You are no longer ill.",
-				"Blinded" => "Your vision clears.",
-				"Confused" => "Your head clears.",
-				"Burning" => "The flames die out.",
-				"Frozen" => "The ice shatters and you can move again.",
-				"Petrified" => "The stone crumbles away.",
-				"Paralyzed" => "Feeling floods back into your limbs.",
-				"Weakened" => "Your strength returns.",
-				"Invisible" => "You fade back into view.",
-				"Iron Skin" or "Stone Skin" => "Your skin returns to normal.",
-				_ when name.StartsWith("Slowed", StringComparison.OrdinalIgnoreCase) => "You feel yourself speed up.",
-				_ => "",
-			};
-			if (message.Length > 0)
-			{
-				GameLog.Player(message, LogSeverity.Info);
-			}
+			Announce(condition.EndMessage, LogSeverity.Info);
 			return;
 		}
 
@@ -400,43 +382,21 @@ public partial class GameNarrator : Node
 		}
 
 		_poisonWorsenCount = 0;
+		// Venom has its own line; every other poison speaks with its condition's.
 		string message = buff.Name?.Contains("Venom", StringComparison.OrdinalIgnoreCase) == true
 			? "You feel sick as venom courses through your veins."
-			: "You feel very sick and nauseous.";
-		GameLog.Player(message, LogSeverity.Warning);
+			: buff.Condition?.StartMessage;
+		Announce(message, LogSeverity.Warning);
 	}
 
-	private static void AnnounceConditionStarted(StatusCondition condition)
+	/// <summary>Logs <paramref name="message"/> to the player unless it is empty: a condition without a line stays silent.</summary>
+	private static void Announce(string message, LogSeverity severity)
 	{
-		string conditionName = condition.ResourceName ?? "";
-		string message = conditionName switch
+		if (!string.IsNullOrEmpty(message))
 		{
-			"Blinded" => "Everything goes dark! You can barely see.",
-			"Confused" => "The world spins around you! You feel dizzy and confused.",
-			"Burning" => "You catch fire!",
-			"Frozen" => "Biting frost encases your limbs — you are frozen stiff!",
-			"Petrified" => "You turn to stone!",
-			"Paralyzed" => "Your muscles lock rigid — you are paralyzed!",
-			"Weakened" => "Your muscles go limp — you suddenly feel weak and exhausted.",
-			"Goo-bound" => "Sticky goo engulfs you — you cannot move!",
-			"Webbed" => "Sticky webbing wraps around you — you cannot move!",
-			"Invisible" => "Your body fades from sight.",
-			"Iron Skin" => "Your skin hardens like iron.",
-			"Stone Skin" => "Your skin turns as hard as stone.",
-			_ when conditionName.StartsWith("Slowed", StringComparison.OrdinalIgnoreCase) => "Your limbs feel heavy and sluggish.",
-			_ => "",
-		};
-		if (message.Length > 0)
-		{
-			GameLog.Player(message, condition.Harmful ? LogSeverity.Warning : LogSeverity.Info);
+			GameLog.Player(message, severity);
 		}
 	}
-
-	private static bool IsPoisonCondition(StatusCondition condition) =>
-		string.Equals(condition?.ResourceName, "Poisoned", StringComparison.OrdinalIgnoreCase);
-
-	private static bool IsPoisonBuff(Buff buff) =>
-		buff is PoisonBuff || IsPoisonCondition(buff?.Condition);
 
 	private void OnPlayerDeath(Player player)
 	{

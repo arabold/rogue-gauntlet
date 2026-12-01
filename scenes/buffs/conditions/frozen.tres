@@ -6,3 +6,5 @@
 resource_name = "Frozen"
 script = ExtResource("condition")
 Harmful = true
+StartMessage = "Biting frost encases your limbs — you are frozen stiff!"
+EndMessage = "The ice shatters and you can move again."

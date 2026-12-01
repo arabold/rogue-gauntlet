@@ -6,4 +6,6 @@
 resource_name = "Poisoned"
 script = ExtResource("1_condition")
 Harmful = true
+StartMessage = "You feel very sick and nauseous."
+EndMessage = "You are no longer ill."
 metadata/_custom_type_script = ExtResource("1_condition")
