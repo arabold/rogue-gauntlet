@@ -151,11 +151,13 @@ public partial class BuffController : Node
 		for (Buff step = buff; step != null; step = step.EscalatesTo)
 		{
 			ActiveBuff active = null;
+			// A saved step also matches its reloaded copy, by file.
+			string path = step.HasSavedIdentity ? step.ResourcePath : null;
 			for (int index = 0; index < ActiveBuffs.Count && active == null; index++)
 			{
 				var candidate = ActiveBuffs[index];
 				if (!candidate.IsExpired && candidate.Source == null && (ReferenceEquals(candidate.Buff, step)
-					|| (step.HasSavedIdentity && candidate.Buff.ResourcePath == step.ResourcePath))) active = candidate;
+					|| (path != null && candidate.Buff.ResourcePath == path))) active = candidate;
 			}
 			if (active == null) continue;
 			superseded = active;

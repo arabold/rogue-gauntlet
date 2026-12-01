@@ -50,11 +50,10 @@ public partial class Level : Node, IDebugWorld
 		_runtimeWorldRoot.AddChild(node);
 	}
 
+	/// <summary>Adds an actor already at <paramref name="globalPosition"/>: the runtime root is a plain node, so its children's positions are global.</summary>
 	public void AddWorldNode(Node3D node, Vector3 globalPosition)
 	{
-		_runtimeWorldRoot ??= GetOrCreateRuntimeWorldRoot();
-		node.Position = _runtimeWorldRoot is Node3D parent && !node.TopLevel
-			? parent.ToLocal(globalPosition) : globalPosition;
+		node.Position = globalPosition;
 		AddWorldNode(node);
 		node.ResetPhysicsInterpolation();
 	}

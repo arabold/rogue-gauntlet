@@ -6,7 +6,7 @@ Status: proposed (2026-11-30). Every monster gets a small, readable attack kit d
 
 1. **One attack, at most two.** A second attack must do something the first cannot: reach (a charge, a web) or break a guard (a smash). A shooter's or caster's second is a **shove**: fast, weak and knocking the hero back, so it regains its distance instead of standing helpless. Movement (rushes, lunges, swoops, pounces, blinks), ambush openers and one support spell (a heal or a ward) do not count. Gatekeepers may have three.
 2. **One payload per attack.** An attack carries at most one status: venom, confusion, blindness, chill, burning, a hold, rust, sap, drain or theft. The payload, not a second attack, makes a monster distinct, and across a realm's cast the payloads differ ([threat variety](realm-monster-roster-plan.md#threat-variety)).
-3. **Phases change tempo, not actions.** A gatekeeper's phase speeds its attacks through the combat profile's per-phase cooldown scale (`CooldownByPhase`, beside `TurnRateByPhase`; the troll uses it) and `HealthPhaseCondition` weight modifiers, instead of a second copy of an action.
+3. **Phases change tempo, not actions.** A gatekeeper's phase speeds its attacks through the combat profile's per-phase scales and `HealthPhaseCondition` weight modifiers ([health phases](../monster-authoring-design.md#health-phases)), instead of a second copy of an action.
 
 ## Attack kinds
 
@@ -83,6 +83,6 @@ Tiers keep their own combat profile, as the sewer rat copies the plague rat's: `
 
 ## Slice
 
-One pass over the landed monsters: the changes in the table, the shared shove and the validator rule, `CooldownByPhase`, and the shared long band, then one `derive` and `audit`. `derive` takes a monster's first damaging action as its primary attack, so each kit lists its main attack first, and Medusa waits for the roster's summoner balance before her shove lands.
+One pass over the landed monsters: the changes in the table, the shared shove and the validator rule, and the shared long band, then one `derive` and `audit`. `derive` takes a monster's first damaging action as its primary attack, so each kit lists its main attack first, and Medusa waits for the roster's summoner balance before her shove lands.
 
 - Verify: a shooter or caster at melee range shoves the hero back and resumes its ranged attack; a gatekeeper's phase speeds its charge or lob; the harness scenarios (`combat_smoke.json`) still complete.

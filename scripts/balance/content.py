@@ -167,6 +167,25 @@ def _volley(file: R.TextResource, action: R.Section) -> tuple[int, float]:
     return int(af.get(a, "ProjectileCount", 1)), float(af.get(a, "ProjectileDamageScale", 1.0))
 
 
+# AttackThreatRules.MinimumWindUp (common/combat/DamageContext.cs): seconds from start to contact an attack's threat tier
+# needs to stay readable. The game rejects a shorter one, so `derive` never sets a primary attack's wind-up below it.
+TIER_WINDUP = dict(normal=0.25, heavy=0.5, unblockable=0.6)
+
+
+def _minimum_windup(file: R.TextResource, action: R.Section) -> float:
+    """The shortest wind-up the action's attack tier allows (AttackThreatRules.ThreatTier on its DefenseTraits)."""
+    attack = file.get(action, "Attack")
+    if not isinstance(attack, R.Ref):
+        return TIER_WINDUP["normal"]
+    af, a = file.follow(attack)
+    raw = af.get(a, "DefenseTraits")  # a number, or the C# default spelled as flag names
+    traits = int(raw) if isinstance(raw, (int, float)) else sum(
+        bit for name, bit in (("Dodgeable", 1), ("Guardable", 2), ("Parryable", 4), ("BreaksGuard", 8)) if name in str(raw))
+    if traits & (2 | 4) == 0:
+        return TIER_WINDUP["unblockable"]
+    return TIER_WINDUP["heavy"] if traits & 8 else TIER_WINDUP["normal"]
+
+
 THREAT_PROFILE = "res://scenes/levels/encounters/threat_profile.tres"
 
 
@@ -213,10 +232,11 @@ def monsters(match=None) -> Group:
         duration = pf.get(primary, "Duration")
         share = _contact_share(d, pf.get(primary, "Style"))
         if share:
-            # The clip plays over Duration, so its contact lands at the archetype's wind-up; within 0.02 s of the authored
-            # Duration the authored timing stands.
-            if abs(target.windup / share - duration) > 0.02:
-                duration = round(target.windup / share, 2)
+            # The clip plays over Duration, so its contact lands at the archetype's wind-up, or the attack tier's minimum
+            # when that is longer; within 0.02 s of the authored Duration the authored timing stands.
+            windup = max(target.windup, _minimum_windup(pf, primary))
+            if abs(windup / share - duration) > 0.02:
+                duration = round(windup / share, 2)
             g.add(f"{name}: {pf.get(primary, 'resource_name') or primary.id}", pf, primary, "Duration", duration)
         else:
             g.note(f"{name}: no attack animation binding for style {pf.get(primary, 'Style')!r}; wind-up not derived")

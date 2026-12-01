@@ -14,10 +14,13 @@ public partial class FrozenStatusComponent : Node
 	[Export] public WorldEffectHost Effects { get; set; }
 	[Export] public WorldEffectDefinition Appearance { get; set; }
 	[Export] public HealthComponent Health { get; set; }
+	/// <summary>Further holds this component drives besides frost, such as the hero's goo, web, stone and paralysis.</summary>
 	[Export] public Godot.Collections.Array<HeldStatusProfile> AdditionalHolds { get; set; } = [];
+	/// <summary>Frost first, then the additional holds, snapshotted at ready so syncs never walk Godot collections.</summary>
+	private HeldStatusProfile[] _holds = [];
 	private readonly System.Collections.Generic.HashSet<HeldStatusProfile> _activeHolds = [];
-	private bool _frozen;
 	private bool _holding;
+	private bool _hardLock;
 	private ProcessModeEnum _animationProcessMode;
 	public bool IsFrozen => Health?.IsDead != true && Statuses?.HasCondition(Condition) == true;
 	/// <summary>Toggle this component's persistent source without removing spell-owned freezes.</summary>
@@ -31,6 +34,7 @@ public partial class FrozenStatusComponent : Node
 			return;
 		}
 		if ((Effects == null) != (Appearance == null)) GD.PushWarning($"{Name}: assign both effect host and frozen appearance to enable visuals.");
+		_holds = [new HeldStatusProfile { Condition = Condition, Appearance = Appearance }, .. System.Linq.Enumerable.Where(AdditionalHolds, hold => hold?.Condition != null)];
 		this.SubscribeUntilExit(Statuses, s => s.BuffsChanged += Sync, s => s.BuffsChanged -= Sync);
 		this.SubscribeUntilExit(Health, h => h.Died += Sync, h => h.Died -= Sync);
 		Sync();
@@ -38,47 +42,40 @@ public partial class FrozenStatusComponent : Node
 
 	private void Sync()
 	{
-		bool frozen = IsFrozen;
-		if (_frozen != frozen)
-		{
-			_frozen = frozen;
-			Show(this, Appearance, frozen);
-		}
 		bool hardLock = false;
-		foreach (var hold in AdditionalHolds)
+		foreach (var hold in _holds)
 		{
-			if (hold?.Condition == null) continue;
 			bool active = !Health.IsDead && Statuses.HasCondition(hold.Condition);
 			if (active ? _activeHolds.Add(hold) : _activeHolds.Remove(hold))
-				Show(hold, hold.Appearance, active, immediate: hold.HardLock);
+				Show(hold, active, immediate: hold.HardLock);
 			hardLock |= active && hold.HardLock;
 		}
-		SetHolding(frozen || _activeHolds.Count > 0, hardLock);
+		SetHolding(_activeHolds.Count > 0, hardLock);
 	}
 
-	private void SetHolding(bool holding, bool hardLock = false)
+	private void SetHolding(bool holding, bool hardLock)
 	{
+		if (_holding == holding && _hardLock == hardLock) return;
 		ActionGate.SetStatusLock(this, holding, hardLock);
+		_hardLock = hardLock;
 		if (_holding == holding) return;
 		_holding = holding;
 		if (holding) _animationProcessMode = Animation.ProcessMode;
 		Animation.ProcessMode = holding ? ProcessModeEnum.Disabled : _animationProcessMode;
 	}
 
-	private void Show(object owner, WorldEffectDefinition effect, bool active, bool immediate = false)
+	private void Show(HeldStatusProfile hold, bool active, bool immediate = false)
 	{
-		if (effect != null && IsInstanceValid(Effects) && Effects.IsInsideTree())
-			Effects.SetSustained(owner, effect, active, 0, immediate: immediate);
+		if (hold.Appearance != null && IsInstanceValid(Effects) && Effects.IsInsideTree())
+			Effects.SetSustained(hold, hold.Appearance, active, 0, immediate: immediate);
 	}
 
 	public override void _ExitTree()
 	{
 		if (IsInstanceValid(Statuses) && Statuses.IsInsideTree()) Statuses.SetPersistentStatus(Condition, this, false);
 		if (!_holding) return;
-		SetHolding(false);
-		if (_frozen) Show(this, Appearance, false, immediate: true);
-		foreach (var hold in _activeHolds) Show(hold, hold.Appearance, false, immediate: true);
+		SetHolding(false, false);
+		foreach (var hold in _activeHolds) Show(hold, false, immediate: true);
 		_activeHolds.Clear();
-		_frozen = false;
 	}
 }

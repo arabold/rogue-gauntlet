@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// Restores flat health through the same clamped HealthComponent used by every actor, and cures the recipient's
-/// afflictions as all healing does (<see cref="BuffController.CureAfflictions"/>).
+/// afflictions (<see cref="Healing"/>).
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -20,16 +20,13 @@ public partial class HealSpellEffect : SpellEffect
 			&& float.IsFinite(MaxHealthFractionByLevel[level]) && MaxHealthFractionByLevel[level] is > 0 and <= 1;
 	}
 
-	public override bool IsUseful(in SpellCastContext context) => CanCast(in context)
-		&& (Recipient(in context) is IBuffTarget target)
-		&& (target.Health.CurrentHealth < target.Health.MaxHealth || target.Buffs?.HasCurableAffliction == true);
+	public override bool IsUseful(in SpellCastContext context) => CanCast(in context) && Healing.Helps(Recipient(in context) as IBuffTarget);
 
 	public override bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
 		if (random == null || !CanCast(in context)) return false;
 		var target = (IBuffTarget)Recipient(in context);
-		target.Health.Heal(target.Health.MaxHealth * MaxHealthFractionByLevel[context.Power.Level - 1]);
-		target.Buffs?.CureAfflictions();
+		Healing.Restore(target, target.Health.MaxHealth * MaxHealthFractionByLevel[context.Power.Level - 1]);
 		return true;
 	}
 

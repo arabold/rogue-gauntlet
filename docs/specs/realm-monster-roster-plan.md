@@ -30,7 +30,7 @@ Fixed strength sets two rules:
 
 ## Threat variety
 
-Every threat is a status payload on an attack, a spell or a passive reaction, or a way a group fights. Healing cures every affliction ([status conditions](../stats-and-itemization.md#buffs-and-status-conditions)). Confusion and blindness apply to the hero only, through the conditions, `ConfusionComponent` and blindness overlay the bad potions already use; monsters are never confused or blinded. A monster's blinding or confusion lasts seconds, not a potion's minutes.
+Every threat is a status payload on an attack, a spell or a passive reaction, or a way a group fights. Afflictions end with time or a cure ([status conditions](../stats-and-itemization.md#buffs-and-status-conditions)). Confusion and blindness apply to the hero only, through the conditions, `ConfusionComponent` and blindness overlay the bad potions already use; monsters are never confused or blinded. A monster's blinding or confusion lasts seconds, not a potion's minutes.
 
 | Threat | Garrison | Prison | Sewer | Mines | Cathedral | The hero's answer |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ Each realm adds threats the one above lacked, and returning monsters keep the ea
 | Gargoyle | NetHack | Brute | Waits as a statue in shrines, then dives and flies; stone skin | Tripo |
 | Phantom | Rogue `P` | Standard | Always invisible but for a shimmer, its footsteps and its hits | Variant: wraith |
 
-The Cathedral's gatekeeper is the landed Vampire Overlord, who changes into his winged form at half health (`TransformationComponent`). Medusa, the Vigil Eye, the ghost, the wraith and the troll have landed.
+The Cathedral's gatekeeper is the landed Vampire Overlord, who changes into his winged form at half health (`TransformationComponent`).
 
 ## Where they appear
 
@@ -112,7 +112,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 | Drain | Vampire bat | The wraith's `DrainComponent` on its bite |
 | Confusion and blindness | Gas spore, yellow light, cultist | Payloads on the hero: `OnHitStatuses`, or a `GazeSpell` with a buff effect for the cultist's flash |
 | Burst | Gas spore, yellow light | The fuse is the orb's one attack, a self-centred cast sourced as Environment, as traps are, so it reaches the hero; dying plays the same burst. It affects the hero only |
-| Rust and sap | Aquator, rattlesnake | `StatModifierBuff`s with harmful conditions, so healing cures them: the scroll of weakness's `weakened` buff at a duration of seconds for the sap, the same class on Armor for rust |
+| Rust and sap | Aquator, rattlesnake | `StatModifierBuff`s with harmful conditions, so cures end them: the scroll of weakness's `weakened` buff at a duration of seconds for the sap, the same class on Armor for rust |
 | Gold theft | Leprechaun | `TheftComponent` takes gold as a `Gold` item, so carrying it, escaping and dropping it on death work as for stolen items |
 | Ward allies | Cultist | `MonsterSpellAction` with `AllyTargetSelector` and `BuffSpellEffect`, as the captain's rally, casting an Armor `StatModifierBuff` that shows `iron_skin`. Its cooldown is at least its duration, and cultists join only some packs, so idle wards cost no per-frame ally scans |
 | Call allies | Ant queen, brood mother, gnome king | `SummonSpell` with a `SummonProfile` each |
@@ -155,9 +155,9 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 3. **Motifs are preferences** (2026-11-30): packs weigh their motif's floors up instead of requiring them.
 4. **The ant queen is a lone elite** (2026-11-30) who calls soldier ants. The Mines themselves are the ant hill; there is no ant hill nest.
 5. **Gatekeepers** (2026-11-30): the troll for the Mines and the Vampire Overlord for the Cathedral. The umber hulk and the lich are out, and with them burrow and the confusing gaze.
-6. **The Vigil Eye replaces the floating eye** (2026-12-01): a Cathedral shooter whose gaze ray hurts at range and whose melee contact paralyzes. It landed with the ghost (in the Prison first, wherever graves are built), the Cathedral's wraith, whose drain heals health, and the troll.
+6. **The Vigil Eye replaces the floating eye** (2026-12-01): a Cathedral shooter whose gaze ray hurts at range and whose melee contact paralyzes.
 7. **No living roots** (2026-12-01): the tentacle is the only grasper for now.
-8. **The troll fights plainly** (2026-12-01): the Mines' gatekeeper swings a club and calls down the rockfall spell, faster below half health, with no revive (the stone golem already rises again) and no fire weakness yet.
+8. **No revive and no fire weakness for the troll** (2026-12-01): the stone golem already rises again, so the Mines' gatekeeper does not; a fire weakness can wait.
 
 ## Open decisions
 

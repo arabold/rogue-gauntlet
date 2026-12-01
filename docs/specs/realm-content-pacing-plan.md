@@ -39,6 +39,5 @@ If playtests call for spawning near a graveyard as well as inside it, consider r
 
 ## Open decisions
 
-1. **The Cathedral's gatekeeper.** Decided 2026-11-30: the Vampire Overlord, the temple's undying priest and the Anchor's guardian ([roster plan](realm-monster-roster-plan.md#decided)).
-2. **Merchants.** Every realm stands the quartermaster until realm merchants exist. A cheap step between the two would be a reskinned keeper per realm, such as an orc fence in the Prison or a gnome trader in the Mines.
-3. **Bridging rooms.** Planned in [realm transitions](realm-transitions-plan.md): descent rooms in the next realm's look, and rooms built in the neighbouring realm's look on the floors around each border.
+1. **Merchants.** Every realm stands the quartermaster until realm merchants exist. A cheap step between the two would be a reskinned keeper per realm, such as an orc fence in the Prison or a gnome trader in the Mines.
+2. **Bridging rooms.** Planned in [realm transitions](realm-transitions-plan.md): descent rooms in the next realm's look, and rooms built in the neighbouring realm's look on the floors around each border.

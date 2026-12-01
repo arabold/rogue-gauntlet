@@ -291,7 +291,7 @@ public partial class GameNarrator : Node
 			return;
 		}
 
-		if (buff is HealingBuff && (buff.CuresAfflictions ||buff.Name?.Contains("Healing", StringComparison.OrdinalIgnoreCase) == true))
+		if (buff is HealingBuff { CuresAfflictions: true })
 		{
 			GameLog.Player("A warm glow suffuses you. You feel better.", LogSeverity.Info);
 			return;

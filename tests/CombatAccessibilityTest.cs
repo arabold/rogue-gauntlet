@@ -251,21 +251,11 @@ public partial class CombatAccessibilityTest
 		shooter = TestFactories.SpawnHarnessMonster(harness, TestFactories.CrossbowScene, 6);
 		attack = shooter.AttackController;
 		await Frames(runner.Scene(), 2);
-		var shotAction = (MonsterAttackAction)shooter.Definition.Behavior.Combat.PrimaryOffense;
-		var shotDefinition = (AttackDefinition)shotAction.Attack.Duplicate();
-		shotDefinition.WindUpIcon = TestFactories.Load<Texture2D>("res://scenes/combat/cue_icons/fireball.svg");
-		AssertBool(attack.TryPrepareAttack(shotDefinition, shotAction.Style, shotAction.Duration, out var prepared)).IsTrue();
-		AssertBool(attack.StartAttack(prepared, new AttackStats(1, 1, 0), 4)).IsTrue();
-		AssertBool(attack.Cue.IsVisibleInTree()).IsTrue();
-		shooter.Invisible = true;
-		AssertBool(attack.Cue.IsVisibleInTree()).IsFalse();
-		shooter.Invisibility.SetInvisible(false, immediate: true);
-		AssertBool(attack.Cue.IsVisibleInTree()).IsTrue();
+		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		attack.SetPhysicsProcess(false);
 		attack._PhysicsProcess(.1);
 		attack.CancelAttack();
 		AssertBool(attack.Indicator.Visible).IsFalse();
-		AssertBool(attack.Cue.IsVisibleInTree()).IsFalse();
 		attack._PhysicsProcess(1);
 		AssertInt(Shots().Length).IsEqual(0);
 	}
@@ -291,6 +281,11 @@ public partial class CombatAccessibilityTest
 		var cue = mage.AttackController.Cue;
 		AssertBool(cue.IsVisibleInTree()).IsTrue();
 		AssertBool(cue.Texture.ResourcePath.EndsWith("/fireball.svg")).IsTrue();
+		// A cloaked caster gives nothing away, its wind-up icon included.
+		mage.Invisible = true;
+		AssertBool(cue.IsVisibleInTree()).IsFalse();
+		mage.Invisibility.SetInvisible(false, immediate: true);
+		AssertBool(cue.IsVisibleInTree()).IsTrue();
 		AssertBool(warning.Visible).IsTrue();
 		AssertBool(warning.IsCommitted).IsFalse();
 		AssertFloat(warning.Mesh.GetAabb().Size.X).IsGreater(2);

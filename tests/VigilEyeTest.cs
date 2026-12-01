@@ -46,19 +46,18 @@ public partial class VigilEyeTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => eye.HealthComponent.CurrentHealth < health, 3);
 		AssertBool(hero.BuffController.HasCondition(paralyzed)).IsFalse();
 
+		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.AttackController.IsAttacking, 2);
 		AssertBool(harness.ExecuteCommand("equip", Sword)).IsTrue();
-		await TestFactories.AwaitPhysicsSeconds(runner, .6f);
 		health = eye.HealthComponent.CurrentHealth;
 		harness.Attack();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.BuffController.HasCondition(paralyzed), 3);
-		ulong heldAt = Engine.GetPhysicsFrames();
+		double heldAt = FrameClock.Seconds;
 		AssertFloat(eye.HealthComponent.CurrentHealth).IsLess(health);
 		AssertBool(hero.ActionGate.IsHardStatusLocked).IsTrue();
 		AssertBool(harness.ExecuteCommand("attack")).IsFalse();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.BuffController.HasCondition(paralyzed), 2.5f);
-		float seconds = (Engine.GetPhysicsFrames() - heldAt) / (float)Engine.PhysicsTicksPerSecond;
-		AssertFloat(seconds).IsEqualApprox(2, .05f);
+		AssertFloat((float)(FrameClock.Seconds - heldAt)).IsEqualApprox(2, .05f);
 		AssertBool(hero.ActionGate.IsStatusLocked).IsFalse();
 	}
 }

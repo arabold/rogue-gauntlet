@@ -13,7 +13,7 @@ public partial class HealingBuff : PeriodicBuff
 
 	/// <summary>Regeneration only helps a hurt target, or one it cures of an affliction.</summary>
 	public override bool IsUsefulOn(IBuffTarget target) => base.IsUsefulOn(target)
-		&& (HealthPointsPerTick <= 0 || target.Health?.Fraction < 1 || CuresAfflictions && target.Buffs?.HasCurableAffliction == true);
+		&& (HealthPointsPerTick <= 0 || Healing.Helps(target, CuresAfflictions));
 
 	public override void OnTick(IBuffTarget target)
 	{

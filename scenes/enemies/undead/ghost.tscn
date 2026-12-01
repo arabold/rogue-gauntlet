@@ -1,11 +1,11 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/undead/ghost.glb" id="model"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_definition.tres" id="definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_animation.tres" id="combat_animation"]
 [ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate"]
-[ext_resource type="Script" path="res://scenes/combat/DefenseAnimationProfile.cs" id="reaction"]
+[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_poise.tres" id="poise_definition"]
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
@@ -86,11 +86,6 @@ height = 1.7
 radius = 0.45
 height = 1.1
 
-[sub_resource type="Resource" id="hit_reaction"]
-script = ExtResource("reaction")
-RecoveryClip = &"Idle"
-StaggerClip = &"Hit"
-
 [node name="Ghost" instance=ExtResource("base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
 collision_mask = 583
 Definition = ExtResource("definition")
@@ -147,7 +142,7 @@ Profile = ExtResource("combat_animation")
 
 [node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
 script = ExtResource("gate")
-AnimationProfile = SubResource("hit_reaction")
+AnimationProfile = ExtResource("defense_animation")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]

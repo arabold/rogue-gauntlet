@@ -71,7 +71,7 @@ public partial class DebugArena : Node3D, IDebugWorld
 	/// <summary>Adds <paramref name="node"/> as a direct child, positioned before it enters the tree as spawn points do.</summary>
 	public void AddWorldNode(Node3D node, Vector3 globalPosition)
 	{
-		node.Position = node.TopLevel ? globalPosition : ToLocal(globalPosition);
+		node.Position = ToLocal(globalPosition);
 		AddChild(node);
 		node.ResetPhysicsInterpolation();
 	}

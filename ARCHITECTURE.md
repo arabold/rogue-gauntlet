@@ -85,7 +85,7 @@ graph TD
 
 Actor appearance effects, including invisibility, share the local world-effect host and source-owned surface controller. Gameplay-facing adapters request authored effects and observe their state; they do not maintain separate rendering clocks.
 
-Monster wind-up icons use the shared attack clock and the actor's existing visibility gate. The attack and spell resources supply the art, and the monster scene supplies the billboard and its placement. [Combat warnings](docs/combat-system.md#monster-wind-up-icons)
+Monster attacks telegraph on the shared attack clock with ground warnings and [wind-up icons](docs/combat-system.md#monster-wind-up-icons).
 
 - **Signal Bus (`SignalBus.cs`):** A central, singleton event bus. Systems emit signals (events) to the bus, and other systems subscribe to signals they care about, enabling decoupled communication.
 - **Game Flow:** The `GameSession` autoload coordinates menus, save slots, run identity, level transitions and the run's end, and nothing else. It saves on floor arrival and on leaving the game; the hero's death replaces the save with a record of the fallen run ([run lifecycle](docs/run-lifecycle.md)). Run-wide state (run seed, gameplay loot counter, cleared entities, identification) is a plain `RunState` it owns and hands to each level; player capture and restore is the static `PlayerSaveCodec`. It is not a gameplay registry: components reach run and floor context through their `Level`. The `LoadingScreen` autoload shows the depth card over every floor load the session starts ([user interface](docs/user-interface.md#in-run-screens)).

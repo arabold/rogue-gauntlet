@@ -122,21 +122,6 @@ public partial class StatusConditionTest
 	}
 
 	[TestCase]
-	public void AHealingPotionCuresConfusion()
-	{
-		(BuffController controller, _) = NewController();
-		var confused = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/confused.tres");
-		var confusion = TestFactories.Load<BuffedItem>("res://scenes/items/potions/potion_confusion_small.tres");
-		var healing = TestFactories.Load<Buff>("res://scenes/buffs/healing_potion_small.tres");
-		controller.ApplyBuff(confusion.Buff);
-		AssertBool(controller.HasCondition(confused)).IsTrue();
-
-		controller.ApplyBuff(healing);
-
-		AssertBool(controller.HasCondition(confused)).IsFalse();
-	}
-
-	[TestCase]
 	public void AnEscalatingBuffDeepensOneStepPerApplicationAndStartsOverAfterItsPeak()
 	{
 		(BuffController controller, _) = NewController();

@@ -230,5 +230,4 @@ Every slice
 2. **Dark special floors.** Whether a labyrinth or lake floor may also be dark. A dark lava floor lit only by its lava is a strong image; a dark maze may be too much at once.
 3. **Where darkness leans.** Even bands spread dark floors over the whole descent. Realm weights could lean them toward the Sewer and the Mines, at the cost of a second rule.
 4. **The Cathedral's look.** Recommended: keep the garrison theme, so its rooms stay shared, and give the Cathedral its own walls and floors under a `temple` motif on all five floors: hewn rock, gilt trim and crystal light. The alternative is a new `temple` theme with its own wall family, which means retagging every Cathedral room type and building a structural set.
-5. **The Cathedral's gatekeeper.** Decided 2026-11-30: the Vampire Overlord ([roster plan](realm-monster-roster-plan.md#decided)).
-6. **Armor scope.** Body armor was cut to ten suits. Filling tiers 2 and 4 adds six suits, and helmets for tiers 2–5 add twelve pieces. Helmets alone (cheaper, one mount) would still give every realm new armor.
+5. **Armor scope.** Body armor was cut to ten suits. Filling tiers 2 and 4 adds six suits, and helmets for tiers 2–5 add twelve pieces. Helmets alone (cheaper, one mount) would still give every realm new armor.

@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_definition.tres" id="definition"]
 [ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate_script"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="bone"]
-[ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_poise.tres" id="poise_definition"]

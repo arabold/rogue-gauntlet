@@ -663,9 +663,13 @@ public partial class AttackController : Node, IParryInterruptible
 		}
 	}
 
-	/// <summary>Pause this execution once per swing; later contacts in the same swing do not extend it.</summary>
+	/// <summary>
+	/// Pause this execution once per swing; later contacts in the same swing do not extend it. A contact whose resolution
+	/// ended the swing (a hold or death applied to the attacker, such as the Vigil Eye's paralysis) has nothing to pause.
+	/// </summary>
 	private void StartHitStop(float scale)
 	{
+		if (_currentAttack == null || !_execution.IsRunning) return;
 		float requestedDuration = _currentAttack.HitStopDuration * scale;
 		bool started = _execution.IsRunning && requestedDuration > 0 && _execution.TryStartHitStop(requestedDuration);
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.hit_stop", ("execution", _executionSequence),

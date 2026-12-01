@@ -1,11 +1,11 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/ant/soldier_ant.glb" id="model"]
 [ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_definition.tres" id="definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_animation.tres" id="combat_animation"]
 [ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate"]
-[ext_resource type="Script" path="res://scenes/combat/DefenseAnimationProfile.cs" id="reaction"]
+[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
 [ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="footsteps"]
 
@@ -85,11 +85,6 @@ height = 1.58
 radius = 0.42
 height = 0.84
 
-[sub_resource type="Resource" id="hit_reaction"]
-script = ExtResource("reaction")
-RecoveryClip = &"Idle"
-StaggerClip = &"Hit"
-
 [node name="SoldierAnt" instance=ExtResource("base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
 Definition = ExtResource("definition")
 ActionGate = NodePath("ActorActionGateComponent")
@@ -141,7 +136,7 @@ Profile = ExtResource("combat_animation")
 
 [node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
 script = ExtResource("gate")
-AnimationProfile = SubResource("hit_reaction")
+AnimationProfile = ExtResource("defense_animation")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate", "Movement")]

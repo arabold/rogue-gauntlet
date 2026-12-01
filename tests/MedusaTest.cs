@@ -33,7 +33,7 @@ public partial class MedusaTest
 		float health = hero.HealthComponent.CurrentHealth;
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.BuffController.HasCondition(petrified), 1.3f);
-		ulong heldAt = Engine.GetPhysicsFrames();
+		double heldAt = FrameClock.Seconds;
 		AssertFloat(hero.HealthComponent.CurrentHealth).IsEqual(health);
 		AssertBool(harness.ExecuteCommand("attack")).IsFalse();
 		AssertBool(harness.ExecuteCommand("dodge", direction: Vector3.Back)).IsFalse();
@@ -53,11 +53,10 @@ public partial class MedusaTest
 		AssertBool((-hero.GlobalBasis.Z).IsEqualApprox(Vector3.Forward)).IsTrue();
 
 		// A later soft hold must outlive petrify without leaving the pose paused permanently.
-		await TestFactories.AwaitPhysicsUntil(runner, () => Engine.GetPhysicsFrames() - heldAt >= 80);
+		await TestFactories.AwaitPhysicsUntil(runner, () => FrameClock.Seconds - heldAt >= 80 / 60.0);
 		hero.BuffController.ApplyBuff(goo);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.BuffController.HasCondition(petrified));
-		float seconds = (Engine.GetPhysicsFrames() - heldAt) / (float)Engine.PhysicsTicksPerSecond;
-		AssertFloat(seconds).IsEqualApprox(2, 0.05f);
+		AssertFloat((float)(FrameClock.Seconds - heldAt)).IsEqualApprox(2, 0.05f);
 		AssertBool(hero.ActionGate.IsStatusLocked).IsTrue();
 		AssertBool(hero.ActionGate.IsHardStatusLocked).IsFalse();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.ActionGate.IsStatusLocked);

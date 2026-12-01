@@ -26,7 +26,7 @@ public static class CollisionOutlines
 	/// <summary>Actor-only terrain barriers; projectiles and sight ignore this layer.</summary>
 	public const uint WalkingTerrainLayer = 1 << 9;
 	/// <summary>Collision layers that block actors: world, walls, props and walking terrain.</summary>
-	public const uint BlockingLayers = 19 | WalkingTerrainLayer;
+	public const uint BlockingLayers = 1 | 2 | PropsLayer | WalkingTerrainLayer;
 
 	public static SolidOutline FromShape(Shape3D shape, Transform3D transform)
 	{
