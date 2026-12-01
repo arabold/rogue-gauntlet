@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("profile")
 Volume = 0
-Reach = 4.0
-Width = 3.0
-CenterHeight = 1.4
+Reach = 5.0
+Width = 3.75
+CenterHeight = 1.75
 ArcDegrees = 120.0
 EngagementMargin = 0.5
 SwooshScene = ExtResource("swoosh")

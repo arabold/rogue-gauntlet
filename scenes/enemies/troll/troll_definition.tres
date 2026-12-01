@@ -2,18 +2,17 @@
 
 [ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/enemies/troll/troll_behavior.tres" id="behavior"]
-[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/troll/troll_drop.tres" id="loot"]
 
 [resource]
 script = ExtResource("script")
 Id = "troll"
-DisplayName = "Troll"
-Archetype = 4
-BalanceDepth = 18.0
-SpeedScale = 0.85
-MaxHealth = 72.0
-MoveSpeed = 3.4
+DisplayName = "The Troll"
+Archetype = 7
+BalanceDepth = 20.0
+MaxHealth = 299.0
+MoveSpeed = 3.5
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
-Armor = 3.5
-ThreatLevel = 22.19
+Armor = 4.0
+ThreatLevel = 33.79

@@ -47,7 +47,7 @@ Authoring acceptance also requires duplicating an actor in Godot, adding/removin
 
 ## Monster roster
 
-The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://github.com/arabold/rogue-gauntlet/issues/158)) remains for the Mines cast and gatekeeper, the Cathedral cast and gatekeeper (until then the Cathedral falls back to single Garrison skeletons and rats), and the Sewer's aquator and tentacles, with the capabilities they need (grasp, petrify, burrow, gaze, invisibility, door phasing, drain, summon). Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
+The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://github.com/arabold/rogue-gauntlet/issues/158)) remains for the rest of the Mines and Cathedral casts, the Cathedral's gatekeeper and the Sewer's aquator, with the capabilities they need (grasp, root, bind, rust, invisibility). Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
 
 ## Dungeon progression
 

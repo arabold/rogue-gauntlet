@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_poise")
-MaxPoise = 40.0
+MaxPoise = 80.0
 RegenDelay = 3.0
 RegenPerSecond = 20.0
 BreakStaggerDuration = 1.3

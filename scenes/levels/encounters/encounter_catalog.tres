@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EncounterCatalog" load_steps=45 format=3]
+[gd_resource type="Resource" script_class="EncounterCatalog" load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/encounters/EncounterCatalog.cs" id="catalog"]
 [ext_resource type="Resource" path="res://scenes/levels/dungeon/dungeon_mob_factory.tres" id="fallback"]
@@ -40,13 +40,12 @@
 [ext_resource type="Resource" path="res://scenes/levels/encounters/packs/ant_pair.tres" id="pack_ant_pair"]
 [ext_resource type="Resource" path="res://scenes/levels/encounters/packs/lone_medusa.tres" id="pack_lone_medusa"]
 [ext_resource type="Resource" path="res://scenes/levels/encounters/packs/ghost_pair.tres" id="pack_ghost_pair"]
-[ext_resource type="Resource" path="res://scenes/levels/encounters/packs/lone_troll.tres" id="pack_lone_troll"]
 [ext_resource type="Resource" path="res://scenes/levels/encounters/packs/lone_vigil_eye.tres" id="pack_lone_vigil_eye"]
 [ext_resource type="Resource" path="res://scenes/levels/encounters/packs/lone_wraith.tres" id="pack_lone_wraith"]
 [ext_resource type="Resource" path="res://scenes/levels/encounters/packs/wraith_pair.tres" id="pack_wraith_pair"]
 
 [resource]
 script = ExtResource("catalog")
-Packs = [ExtResource("pack_rat_pack"), ExtResource("pack_rat_horde"), ExtResource("pack_fodder_pair"), ExtResource("pack_lone_warrior"), ExtResource("pack_patrol"), ExtResource("pack_skeleton_sentry"), ExtResource("pack_skeleton_warband"), ExtResource("pack_spider_brood"), ExtResource("pack_spider_swarm"), ExtResource("pack_lone_giant_spider"), ExtResource("pack_lone_zombie_walker"), ExtResource("pack_ghoul_zombie_pair"), ExtResource("pack_bat_swarm"), ExtResource("pack_bat_flock"), ExtResource("pack_lone_nymph"), ExtResource("pack_lone_grunt"), ExtResource("pack_grunt_pair"), ExtResource("pack_raiders"), ExtResource("pack_grunt_trio"), ExtResource("pack_orc_sentry"), ExtResource("pack_orc_warband"), ExtResource("pack_guard_post"), ExtResource("pack_vanguard"), ExtResource("pack_sewer_rat_pack"), ExtResource("pack_sewer_rat_horde"), ExtResource("pack_lone_blob"), ExtResource("pack_blob_pair"), ExtResource("pack_blob_trio"), ExtResource("pack_lone_snake"), ExtResource("pack_snake_pair"), ExtResource("pack_slime_sentry"), ExtResource("pack_lurking_tentacle"), ExtResource("pack_lone_golem"), ExtResource("pack_golem_with_bats"), ExtResource("pack_golem_pair"), ExtResource("pack_ant_pair"), ExtResource("pack_lone_medusa"), ExtResource("pack_ghost_pair"), ExtResource("pack_lone_troll"), ExtResource("pack_lone_vigil_eye"), ExtResource("pack_lone_wraith"), ExtResource("pack_wraith_pair")]
+Packs = [ExtResource("pack_rat_pack"), ExtResource("pack_rat_horde"), ExtResource("pack_fodder_pair"), ExtResource("pack_lone_warrior"), ExtResource("pack_patrol"), ExtResource("pack_skeleton_sentry"), ExtResource("pack_skeleton_warband"), ExtResource("pack_spider_brood"), ExtResource("pack_spider_swarm"), ExtResource("pack_lone_giant_spider"), ExtResource("pack_lone_zombie_walker"), ExtResource("pack_ghoul_zombie_pair"), ExtResource("pack_bat_swarm"), ExtResource("pack_bat_flock"), ExtResource("pack_lone_nymph"), ExtResource("pack_lone_grunt"), ExtResource("pack_grunt_pair"), ExtResource("pack_raiders"), ExtResource("pack_grunt_trio"), ExtResource("pack_orc_sentry"), ExtResource("pack_orc_warband"), ExtResource("pack_guard_post"), ExtResource("pack_vanguard"), ExtResource("pack_sewer_rat_pack"), ExtResource("pack_sewer_rat_horde"), ExtResource("pack_lone_blob"), ExtResource("pack_blob_pair"), ExtResource("pack_blob_trio"), ExtResource("pack_lone_snake"), ExtResource("pack_snake_pair"), ExtResource("pack_slime_sentry"), ExtResource("pack_lurking_tentacle"), ExtResource("pack_lone_golem"), ExtResource("pack_golem_with_bats"), ExtResource("pack_golem_pair"), ExtResource("pack_ant_pair"), ExtResource("pack_lone_medusa"), ExtResource("pack_ghost_pair"), ExtResource("pack_lone_vigil_eye"), ExtResource("pack_lone_wraith"), ExtResource("pack_wraith_pair")]
 Fallback = ExtResource("fallback")
 ReturningShare = 0.25

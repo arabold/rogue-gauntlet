@@ -31,6 +31,16 @@ public partial class EnemyCombatProfile : Resource
 	/// <summary>The turn-rate factor for <paramref name="phase"/>.</summary>
 	public float TurnRateScale(int phase) => TurnRateByPhase.Length == 0 ? 1 : TurnRateByPhase[System.Math.Clamp(phase, 0, TurnRateByPhase.Length - 1)];
 
+	/// <summary>
+	/// Action cooldowns per health phase (index 0 is full health), scaling each action's <see cref="MonsterAction.Cooldown"/>
+	/// as it starts: a gatekeeper that attacks faster as it weakens, without a second copy of its actions. Phases past
+	/// the list, and actors without phases, keep the last entry or 1.
+	/// </summary>
+	[Export] public float[] CooldownByPhase { get; set; } = [];
+
+	/// <summary>The cooldown factor for <paramref name="phase"/>.</summary>
+	public float CooldownScale(int phase) => CooldownByPhase.Length == 0 ? 1 : CooldownByPhase[System.Math.Clamp(phase, 0, CooldownByPhase.Length - 1)];
+
 	/// <summary>The first offensive attack or spell, which sets the engagement range and attack slot for movement.</summary>
 	public MonsterAction PrimaryOffense
 	{
@@ -55,6 +65,9 @@ public partial class EnemyCombatProfile : Resource
 		context.Check(System.Array.TrueForAll(TurnRateByPhase, scale => MonsterValidationContext.IsPositive(scale))
 			&& TurnRateByPhase.Length <= context.PhaseCount + 1,
 			"TurnRateByPhase needs positive factors and at most one per health phase.");
+		context.Check(System.Array.TrueForAll(CooldownByPhase, scale => MonsterValidationContext.IsPositive(scale))
+			&& CooldownByPhase.Length <= context.PhaseCount + 1,
+			"CooldownByPhase needs positive factors and at most one per health phase.");
 		if (context.Check(TacticalStrategy != null, "TacticalStrategy: assign an engagement priority strategy."))
 			TacticalStrategy.Validate(context);
 		if (context.Check(MovementStrategy != null, "MovementStrategy: assign a positioning strategy."))

@@ -5,9 +5,10 @@
 [resource]
 script = ExtResource("script")
 InitialAction = 0
-DetectionRange = 18.0
+DetectionRange = 24.0
 DetectionAngle = 100.0
-RoamRadius = 5.0
+StayInHomeRoom = true
+RoamRadius = 2.0
 RoamPauseMin = 1.5
 RoamPauseMax = 3.5
 HitActionDuration = 0.5

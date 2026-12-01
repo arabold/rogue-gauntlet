@@ -154,10 +154,10 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 2. **Set aside for now** (2026-11-30): the magma blob, blue jelly, hell hound and golem tiers. The `hellfire` floors still want a lava monster of their own design.
 3. **Motifs are preferences** (2026-11-30): packs weigh their motif's floors up instead of requiring them.
 4. **The ant queen is a lone elite** (2026-11-30) who calls soldier ants. The Mines themselves are the ant hill; there is no ant hill nest.
-5. **Gatekeepers** (2026-11-30): the Vampire Overlord for the Cathedral. The umber hulk and the lich are out, and with them burrow and the confusing gaze.
+5. **Gatekeepers** (2026-11-30): the troll for the Mines and the Vampire Overlord for the Cathedral. The umber hulk and the lich are out, and with them burrow and the confusing gaze.
 6. **The Vigil Eye replaces the floating eye** (2026-12-01): a Cathedral shooter whose gaze ray hurts at range and whose melee contact paralyzes. It landed with the ghost (in the Prison first, wherever graves are built), the Cathedral's wraith, whose drain heals health, and the troll.
 7. **No living roots** (2026-12-01): the tentacle is the only grasper for now.
-8. **The troll is a regular Mines brute** (2026-12-01), with a club and the rockfall spell, and no revive: the stone golem already rises again. The Mines have no gatekeeper yet.
+8. **The troll fights plainly** (2026-12-01): the Mines' gatekeeper swings a club and calls down the rockfall spell, faster below half health, with no revive (the stone golem already rises again) and no fire weakness yet.
 
 ## Open decisions
 

@@ -142,7 +142,7 @@ public class RealmScheduleTest
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
-		foreach (uint depth in new uint[] { 1, 2, 3, 4, 7, 9, 13, 14, 18, 20, 22, 24 })
+		foreach (uint depth in new uint[] { 1, 2, 3, 4, 7, 9, 13, 14, 18, 19, 22, 24 })
 		{
 			TestFactories.Regenerate(level, 7, depth);
 			var headline = level.MapGenerator.CurrentRealmFloor.Headline;

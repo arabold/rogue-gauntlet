@@ -45,13 +45,13 @@ The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one fi
 
 ## Mines, depths 16–20
 
-The Mines have no gatekeeper yet. Giant bats and lone snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
+The Troll guards the Mines' last floor. Giant bats and lone snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
 | [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
-| [Troll](../../scenes/enemies/troll/troll_definition.tres) | Hulking brute with a wooden club: a slow, heavy swing up close, and from range it slams the ground to bring rocks down on the hero | Alone from depth 18, returning below |
+| [The Troll](../../scenes/enemies/troll/troll_definition.tres) | Gatekeeper twice the hero's height: a guard-breaking club swing up close, and from range a ground slam that brings rocks down on the hero; attacks faster below half health | Depth 20 |
 
 ## Cathedral, depths 21–25
 

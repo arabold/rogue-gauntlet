@@ -6,7 +6,7 @@ Status: proposed (2026-11-30). Every monster gets a small, readable attack kit d
 
 1. **One attack, at most two.** A second attack must do something the first cannot: reach (a charge, a web) or break a guard (a smash). A shooter's or caster's second is a **shove**: fast, weak and knocking the hero back, so it regains its distance instead of standing helpless. Movement (rushes, lunges, swoops, pounces, blinks), ambush openers and one support spell (a heal or a ward) do not count. Gatekeepers may have three.
 2. **One payload per attack.** An attack carries at most one status: venom, confusion, blindness, chill, burning, a hold, rust, sap, drain or theft. The payload, not a second attack, makes a monster distinct, and across a realm's cast the payloads differ ([threat variety](realm-monster-roster-plan.md#threat-variety)).
-3. **Phases change tempo, not actions.** A gatekeeper's phase speeds its attacks through a per-phase cooldown scale on the combat profile (`CooldownByPhase`, beside the existing `TurnRateByPhase`) and `HealthPhaseCondition` weight modifiers, instead of a second copy of an action.
+3. **Phases change tempo, not actions.** A gatekeeper's phase speeds its attacks through the combat profile's per-phase cooldown scale (`CooldownByPhase`, beside `TurnRateByPhase`; the troll uses it) and `HealthPhaseCondition` weight modifiers, instead of a second copy of an action.
 
 ## Attack kinds
 

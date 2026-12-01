@@ -108,8 +108,8 @@ Headline candidates:
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | golems, bats, snakes, soldier ant pairs | + bat roosts | + golem pairs, trolls | | |
-| *Headline* | shop | room | room | room | room (no gatekeeper yet) |
+| *Monsters* | golems, bats, snakes, soldier ant pairs | + bat roosts | + golem pairs | | + the Troll |
+| *Headline* | shop | room | room | room | the Troll |
 | *Plans* | large cluster, mines, underground lake | mines, large cluster, underground lake | mines, large cluster, underground lake | mines, underground lake | mines, underground lake |
 | *Motifs* | `worked` on 1, and on 2 in half the runs | `crystals` on 3–5, and on 2 in half the runs | | `crystal_depths` on 1–2 of 4–5 | |
 | timbered mine | ● | ● | ● | ● | ● |

@@ -47,7 +47,7 @@ An `EnemyCombatProfile` lists its actions in order. Each action is a Resource th
 
 ### Health phases
 
-An optional `HealthPhaseComponent` latches phases from descending health thresholds; healing never lowers it and it never interrupts a running action. Actions read it through `HealthPhaseCondition`, and the combat profile's `TurnRateByPhase` scales the monster's turning per phase. Gatekeepers use phases to change the fight as they weaken: the Forsaken Warden unlocks its Tremor stomp and turns faster, so flanking pays less; the Minotaur charges faster and more often below half health, and the Gelatinous Cube lobs more often. A signature area attack such as the Warden's Tremor should keep it from being stalled by distance or position, and its uninterruptible swings move the hero's opening to the recovery after them.
+An optional `HealthPhaseComponent` latches phases from descending health thresholds; healing never lowers it and it never interrupts a running action. Actions read it through `HealthPhaseCondition`, and the combat profile's `TurnRateByPhase` and `CooldownByPhase` scale the monster's turning and its action cooldowns per phase. Gatekeepers use phases to change the fight as they weaken: the Forsaken Warden unlocks its Tremor stomp and turns faster, so flanking pays less; the Minotaur charges faster and more often below half health, the Gelatinous Cube lobs more often, and the Troll's cooldowns shorten by a third. A signature area attack such as the Warden's Tremor should keep it from being stalled by distance or position, and its uninterruptible swings move the hero's opening to the recovery after them.
 
 ### Signature capabilities
 
