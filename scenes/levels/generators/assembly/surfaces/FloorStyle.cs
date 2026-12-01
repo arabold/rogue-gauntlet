@@ -152,6 +152,7 @@ public abstract partial class FloorStyle : Resource
 				for (int x = at.X; x < at.X + layout.Piece.X; x++)
 				for (int z = at.Y; z < at.Y + layout.Piece.Y; z++)
 					covered[x, z] = true;
+				room.AddFloorFeature(new Rect2(2 * at.X - 2, 2 * at.Y - 2, 2 * layout.Piece.X, 2 * layout.Piece.Y), holdsFurniture: false);
 			}
 		}
 

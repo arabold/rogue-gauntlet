@@ -46,7 +46,10 @@ public partial class FloorRug : Resource
 		var grid = room.Room.DecorationGridMap;
 		grid.MeshLibrary = Library;
 		foreach (var (tile, item, orientation) in cells)
+		{
 			grid.SetCellItem((Vector3I)RoomFootprint.TileCenter(tile), Library.FindItemByName(item), orientation);
+			room.AddFloorFeature(RoomFootprint.TileArea(RoomFootprint.TileCenter(tile)), holdsFurniture: true);
+		}
 	}
 
 	private static string Item(string carpet, string piece) => $"{carpet}_{piece}_A";

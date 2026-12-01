@@ -81,6 +81,7 @@ public class SewerWaterTest
 		using var type = (RoomType)Load(name).Duplicate();
 		using var water = (PoolStep)type.Steps.OfType<PoolStep>().Single().Duplicate();
 		type.Steps = [water];
+		type.Interior = null;
 		for (ulong seed = 1; seed <= 4; seed++)
 		{
 			water.FenceChance = 0;
@@ -121,6 +122,7 @@ public class SewerWaterTest
 		water.Sides = sides;
 		water.FenceChance = 1;
 		type.Steps = [water];
+		type.Interior = null;
 		for (ulong seed = 1; seed <= 4; seed++)
 		{
 			var room = RoomAssembler.Build(type, seed * 617, Sewer);
@@ -160,6 +162,7 @@ public class SewerWaterTest
 		using var water = (PoolStep)type.Steps.OfType<PoolStep>().Single().Duplicate();
 		water.Fence = null;
 		type.Steps = [water];
+		type.Interior = null;
 		var room = RoomAssembler.Build(type, 523, Sewer);
 		var root = new Node3D();
 		root.AddChild(room.Room);
@@ -218,6 +221,7 @@ public class SewerWaterTest
 		using var type = (RoomType)Load("lake_cavern").Duplicate();
 		using var lake = (PoolStep)type.Steps.OfType<PoolStep>().Single().Duplicate();
 		type.Steps = [lake];
+		type.Interior = null;
 		var room = RoomAssembler.Build(type, 523, new RoomAssemblyOptions { Look = TestFactories.Look("jungle") });
 		var root = new Node3D();
 		root.AddChild(room.Room);

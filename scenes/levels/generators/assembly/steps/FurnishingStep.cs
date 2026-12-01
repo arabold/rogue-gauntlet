@@ -32,6 +32,11 @@ public abstract partial class FurnishingStep : Resource
 	}
 	/// <summary>Chance this step runs at all; a skipped step is never required.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float Chance { get; set; } = 1;
+	/// <summary>
+	/// Runs only in rooms whose narrow side is at least this wide, so a line of braziers keeps its walkway; a step a room
+	/// is too narrow for is skipped and never required. Zero runs in every room.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,40,0.5,suffix:m")] public float MinimumWidth { get; set; }
 	/// <summary>One content choice for the whole room (a single banner colour, one kind of table); variants still vary.</summary>
 	[Export] public bool Uniform { get; set; }
 	/// <summary>Relative chance when this step is one option of a <see cref="ChoiceStep"/>.</summary>

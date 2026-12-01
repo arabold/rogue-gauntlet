@@ -119,6 +119,7 @@ public static partial class RoomAssembler
 					var step = steps[index];
 					if (step.WallStyles.Length > 0 && !step.WallStyles.Contains(walls.Id)) continue;
 					if (!WorldTag.Suits(step.Motifs, options.Motifs)) continue;
+					if (Mathf.Min(blueprint.Interior.Size.X, blueprint.Interior.Size.Y) < step.MinimumWidth) continue;
 					using var chanceRng = blueprint.Random($"step:{index}:{step.Id}:chance");
 					if (chanceRng.Randf() >= step.Chance) continue;
 					using var stepRng = blueprint.Random($"step:{index}:{step.Id}");
@@ -130,6 +131,12 @@ public static partial class RoomAssembler
 				}
 			}
 			floor.Paint(blueprint, floorRng);
+			// After the floor, so grates, drains and rugs count and stay uncovered; its own stream shifts nothing else.
+			if (options.Furnish && type.Interior != null)
+			{
+				using var interiorRng = blueprint.Random("interior");
+				InteriorFill.Run(blueprint, type.Interior, interiorRng);
+			}
 			blueprint.EmitProps();
 			room.SetLayout(footprint, blueprint.Pits, blueprint.Doorways.Zip(doors).ToArray(), blueprint.WaterTiles);
 			failure = "";
