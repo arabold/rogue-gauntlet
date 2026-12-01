@@ -21,6 +21,8 @@ public readonly record struct SolidOutline(Vector2[] Polygon, float Bottom, floa
 /// </summary>
 public static class CollisionOutlines
 {
+	/// <summary>Props and furniture, doors among them; phasing monsters leave it out of their collision mask.</summary>
+	public const uint PropsLayer = 1 << 4;
 	/// <summary>Actor-only terrain barriers; projectiles and sight ignore this layer.</summary>
 	public const uint WalkingTerrainLayer = 1 << 9;
 	/// <summary>Collision layers that block actors: world, walls, props and walking terrain.</summary>

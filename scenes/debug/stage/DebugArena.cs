@@ -91,9 +91,10 @@ public partial class DebugArena : Node3D, IDebugWorld
 	}
 
 	/// <summary>
-	/// Builds navigation from the arena's static bodies, its stage's walls and its structure: a ground grid, and an air
-	/// grid that solids no taller than <see cref="ClearanceGrid.AirClearanceHeight"/> do not block. Monsters in the arena
-	/// read them from the arena, so rebuilt grids reach them without being handed over.
+	/// Builds navigation from the arena's static bodies, its stage's walls and its structure: a ground grid, which phasing
+	/// monsters share with every door open, and an air grid that solids no taller than
+	/// <see cref="ClearanceGrid.AirClearanceHeight"/> do not block. Monsters in the arena read them from the arena, so
+	/// rebuilt grids reach them without being handed over.
 	/// </summary>
 	public void RebuildNavigation()
 	{
@@ -127,6 +128,7 @@ public partial class DebugArena : Node3D, IDebugWorld
 		}
 		_navigation[NavigationLayer.Ground] = new FloorNavigation(ground, NavigationProfile, gates);
 		_navigation[NavigationLayer.Air] = new FloorNavigation(air, NavigationProfile, gates);
+		_navigation[NavigationLayer.Phasing] = new FloorNavigation(ground, NavigationProfile, gates, NavigationLayer.Phasing);
 		NavigationRebuilt?.Invoke();
 	}
 

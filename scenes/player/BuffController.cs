@@ -97,12 +97,20 @@ public partial class BuffController : Node
 
 	/// <summary>
 	/// Applies <paramref name="buff"/>, first ending the afflictions it cures (healing ends poison, blindness and
-	/// confusion). A refreshing buff restarts its existing activation instead (see <see cref="Buff.RefreshKey"/>).
+	/// confusion). A refreshing buff restarts its existing activation instead (see <see cref="Buff.RefreshKey"/>), and an
+	/// escalating one deepens into its next step (see <see cref="Buff.EscalatesTo"/>).
 	/// </summary>
 	public BuffApplication ApplyBuff(Buff buff)
 	{
 		if (buff?.IsValid != true || Target == null || !buff.CanApplyTo(Target)) return BuffApplication.Rejected;
 		if (buff.CuresAfflictions) RemoveWhere(IsCurable, "cured");
+		if (buff.EscalatesTo != null)
+		{
+			buff = Escalate(buff, out var superseded);
+			if (buff == null || !buff.CanApplyTo(Target)) return BuffApplication.Rejected;
+			// The deeper step replaces the one it grew from; its own start is what the player hears about.
+			if (superseded != null) RemoveWhere(active => active == superseded, "escalated", narrate: false);
+		}
 		bool hadCondition = buff.Condition != null && HasCondition(buff.Condition);
 		string key = buff.RefreshKey;
 		if (key.Length > 0)
@@ -129,6 +137,31 @@ public partial class BuffController : Node
 		}
 		EmitSignalBuffsChanged();
 		return BuffApplication.Applied;
+	}
+
+	/// <summary>
+	/// The step of <paramref name="buff"/>'s escalation chain an application lands on: the step after the deepest one
+	/// active here, whose activation it <paramref name="superseded"/>, or the chain's first step when none is. Null at the
+	/// chain's peak. Only applied steps count, never one a source holds on.
+	/// </summary>
+	private Buff Escalate(Buff buff, out ActiveBuff superseded)
+	{
+		superseded = null;
+		Buff next = buff;
+		for (Buff step = buff; step != null; step = step.EscalatesTo)
+		{
+			ActiveBuff active = null;
+			for (int index = 0; index < ActiveBuffs.Count && active == null; index++)
+			{
+				var candidate = ActiveBuffs[index];
+				if (!candidate.IsExpired && candidate.Source == null && (ReferenceEquals(candidate.Buff, step)
+					|| (step.HasSavedIdentity && candidate.Buff.ResourcePath == step.ResourcePath))) active = candidate;
+			}
+			if (active == null) continue;
+			superseded = active;
+			next = step.EscalatesTo;
+		}
+		return next;
 	}
 
 	/// <summary>Restore a prevalidated activation without reapplying its one-time cure.</summary>

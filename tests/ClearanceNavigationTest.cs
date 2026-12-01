@@ -105,6 +105,22 @@ public class ClearanceNavigationTest
 	}
 
 	[TestCase]
+	public void PhasingRoutesCrossTheShutGatesThatStopWalkers()
+	{
+		var grid = Divided(2.4f);
+		grid.AddGate([new(5.75f, 4.8f), new(6.25f, 4.8f), new(6.25f, 7.2f), new(5.75f, 7.2f)]);
+		grid.Freeze();
+		var profile = TestFactories.Load<NavigationProfile>("res://scenes/levels/navigation/navigation_profiles/default.tres");
+		// No door stands in the gate, so it stays shut.
+		var walking = new FloorNavigation(grid, profile);
+		var phasing = new FloorNavigation(grid, profile, layer: NavigationLayer.Phasing);
+		var route = new List<Vector2>();
+		Vector3 from = new(2, 0, 6), to = new(10, 0, 6);
+		AssertBool(walking.TryFindPath(from, to, .5f, route)).IsFalse();
+		AssertBool(phasing.TryFindPath(from, to, .5f, route)).IsTrue();
+	}
+
+	[TestCase]
 	public void RoutesKeepToTheMiddleOfPassages()
 	{
 		var grid = Corridor(20);
