@@ -18,73 +18,61 @@
 [sub_resource type="Resource" id="Entry_drink_beer_stein"]
 script = ExtResource("entry")
 Item = ExtResource("item_drink_beer_stein")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_drink_water_canteen"]
 script = ExtResource("entry")
 Item = ExtResource("item_drink_water_canteen")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_drink_wine_bottle"]
 script = ExtResource("entry")
 Item = ExtResource("item_drink_wine_bottle")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_apple_red"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_apple_red")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_bread_loaf"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_bread_loaf")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_bread_roll"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_bread_roll")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_cheese_wheel"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_cheese_wheel")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_grapes_bunch"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_grapes_bunch")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_meat_drumstick"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_meat_drumstick")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_meat_sausage"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_meat_sausage")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_meat_steak"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_meat_steak")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_food_pear_golden"]
 script = ExtResource("entry")
 Item = ExtResource("item_food_pear_golden")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [resource]

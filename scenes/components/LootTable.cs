@@ -6,8 +6,8 @@ using System.Linq;
 /// A reusable, weighted pool of possible drops. Authored once as a <c>.tres</c> and
 /// shared by any number of <see cref="LootTableComponent"/>s, so adding or rebalancing
 /// loot is a data-only change. The component owns the drop chance and how the table is
-/// rolled; the table just describes what can drop, how likely each entry is, and at which
-/// depths it is eligible.
+/// rolled; the table just describes what can drop, how likely each entry is, and on which
+/// floors it is eligible.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -23,33 +23,38 @@ public partial class LootTable : Resource
 	public LootTableItem[] Entries => Groups?.Length > 0
 		? Groups.Where(g => g != null).SelectMany(g => g.Pool?.Items ?? []).ToArray() : Items ?? [];
 
-	/// <summary>Chooses an eligible category, then an eligible variety within that budget. Depth is required: depth
-	/// windows and pool tier bands are the only fence keeping higher-tier items off early floors.</summary>
-	public LootTableItem PickEntry(uint depth, RandomNumberGenerator rng)
+	/// <summary>Chooses an eligible category, then an eligible variety within that budget, for the floor at
+	/// <paramref name="place"/>: placements and gear bands are the only fence keeping higher-tier items off early floors.</summary>
+	public LootTableItem PickEntry(FloorPlace place, RandomNumberGenerator rng)
 	{
-		if (rng == null) { return null; }
+		if (rng == null || place == null) { return null; }
 		LootTableItem[] candidates;
 		if (Groups?.Length > 0)
 		{
 			var groups = Groups.Where(g => g != null && float.IsFinite(g.Weight) && g.Weight > 0
-				&& g.Pool?.Candidates(depth).Any() == true).ToArray();
+				&& g.Pool?.Candidates(place).Any() == true).ToArray();
 			if (groups.Length == 0) { return null; }
 			long selected = rng.RandWeighted(groups.Select(g => g.Weight).ToArray());
 			if (selected < 0) { return null; }
 			LootPool pool = groups[selected].Pool;
-			candidates = pool.Candidates(depth).ToArray();
+			candidates = pool.Candidates(place).ToArray();
 		}
-		else { candidates = (Items ?? []).Where(entry => LootTableItem.CanRollAt(entry, depth)).ToArray(); }
+		else { candidates = (Items ?? []).Where(entry => LootTableItem.CanRollAt(entry, place)).ToArray(); }
 		if (candidates.Length == 0) { return null; }
 		long index = rng.RandWeighted(candidates.Select(entry => entry.Weight).ToArray());
 		return index < 0 ? null : candidates[index];
 	}
 
-	/// <summary>Authoring problems: flat items and groups together, groups without a pool, and invalid pools.</summary>
+	/// <summary>Authoring problems: flat items and groups together, groups without a pool, invalid pools and invalid
+	/// placements of flat items.</summary>
 	public string[] Validate()
 	{
 		var problems = new List<string>();
 		if (Items?.Length > 0 && Groups?.Length > 0) { problems.Add($"{ResourcePath}: use flat Items or Groups, not both."); }
+		foreach (LootTableItem entry in Items ?? [])
+		{
+			if (entry?.Placement != null) { problems.AddRange(entry.Placement.Validate(entry.Item?.ResourcePath ?? ResourcePath)); }
+		}
 		foreach (LootTableGroup group in Groups ?? [])
 		{
 			if (group?.Pool == null) { problems.Add($"{ResourcePath}: every group needs a pool."); continue; }

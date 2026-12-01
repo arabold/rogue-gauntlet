@@ -28,11 +28,11 @@ public class WorldAuditTest
 	}
 
 	/// <summary>
-	/// Tiered loot whose bands drift from the atlas's gear bands is a gap, and a gear slot some depths cannot fill is a
-	/// coverage finding: here helmets exist only at tier 1, so the second realm drops none.
+	/// A gear slot some depths cannot fill is a coverage finding: here helmets exist only at tier 1, so the second realm
+	/// drops none.
 	/// </summary>
 	[TestCase]
-	public void LootBandsFollowTheAtlasAndGearSlotsShowTheirCoverage()
+	public void GearSlotsShowTheirCoverage()
 	{
 		var atlas = new WorldAtlas { Realms = [TestFactories.Realm("first", floors: 3), TestFactories.Realm("second", floors: 3)], GearOverlapFloors = 0 };
 		LootTableItem Gear(int tier, ValidSlots slot)
@@ -41,19 +41,16 @@ public class WorldAuditTest
 			item.Set(EquipableItem.PropertyName.Tier, tier);
 			return new LootTableItem { Item = item };
 		}
-		LootPool Pool(params Vector2I[] bands) => new()
+		var pool = new LootPool
 		{
-			Items = [Gear(1, ValidSlots.Head), Gear(1, ValidSlots.WeaponHand), Gear(2, ValidSlots.WeaponHand)],
-			TierBands = new TierDepthBands { Bands = [.. bands] },
+			Items = [Gear(1, ValidSlots.Head), Gear(1, ValidSlots.WeaponHand), Gear(2, ValidSlots.WeaponHand)], DropsByTier = true,
 		};
-		WorldAudit Audit(LootPool pool) => new(atlas, null, null, null, [pool], []);
+		var audit = new WorldAudit(atlas, null, null, null, [pool], []);
 
-		var matching = Audit(Pool(new Vector2I(1, 3), new Vector2I(4, 0)));
-		AssertBool(matching.Gaps.Any(finding => finding.Subject.StartsWith("loot pool"))).IsFalse();
-		AssertBool(matching.Findings.Any(finding => finding.Kind == WorldFindingKind.Coverage && finding.Subject == "helmets"
+		AssertBool(audit.Gaps.Any(finding => finding.Subject.StartsWith("loot pool"))).IsFalse();
+		AssertBool(audit.Findings.Any(finding => finding.Kind == WorldFindingKind.Coverage && finding.Subject == "helmets"
 			&& finding.Message.Contains("4–6"))).IsTrue();
-		AssertBool(matching.Findings.Any(finding => finding.Kind == WorldFindingKind.Coverage && finding.Subject == "weapons")).IsFalse();
-		AssertBool(Audit(Pool(new Vector2I(1, 5), new Vector2I(6, 0))).Gaps.Any(finding => finding.Subject.StartsWith("loot pool"))).IsTrue();
+		AssertBool(audit.Findings.Any(finding => finding.Kind == WorldFindingKind.Coverage && finding.Subject == "weapons")).IsFalse();
 	}
 
 	/// <summary>

@@ -320,16 +320,11 @@ public sealed class WorldAudit
 		foreach (var pool in _loot)
 		{
 			string name = FileName(pool.ResourcePath);
-			var empty = Enumerable.Range(1, (int)LastDepth).Select(depth => (uint)depth).Where(depth => !pool.Candidates(depth).Any()).ToList();
+			var empty = LootPlaces.Where(place => !pool.Candidates(place).Any()).Select(place => place.Depth).ToList();
 			if (empty.Count > 0) Gap($"loot pool {name}", $"offers nothing at depths {Ranges(empty)}");
 			foreach (var entry in (pool.Items ?? []).Where(entry => entry?.Item != null))
-				if (!Enumerable.Range(1, (int)LastDepth).Any(depth => pool.IsEligibleAt(entry, (uint)depth)))
+				if (!LootPlaces.Any(place => pool.IsEligibleAt(entry, place)))
 					Dead($"loot pool {name}", $"{FileName(entry.Item.ResourcePath)} drops at no depth from 1 to {LastDepth}");
-			// The pools' bands mirror the atlas's gear bands until loot rolls know their floor; `simulate.py derive` writes them.
-			for (int tier = 1; tier <= _atlas.Realms.Length && pool.TierBands != null; tier++)
-				if (pool.TierBands.For(tier) is var band && band != _atlas.GearBand(tier))
-					Gap($"loot pool {name}", $"drops tier {tier} at depths {band.X}–{band.Y}, but the atlas's gear band is "
-						+ $"{_atlas.GearBand(tier).X}–{_atlas.GearBand(tier).Y}; run `simulate.py derive --only loot`");
 		}
 		SurveyGear();
 	}
@@ -341,11 +336,12 @@ public sealed class WorldAudit
 	/// </summary>
 	private void SurveyGear()
 	{
-		var pools = _loot.Where(pool => pool.TierBands != null).ToArray();
+		var pools = _loot.Where(pool => pool.DropsByTier).ToArray();
 		if (pools.Length == 0) return;
 		var missing = GearSlots.ToDictionary(slot => slot, _ => new List<uint>());
-		for (uint depth = 1; depth <= LastDepth; depth++)
+		foreach (var place in LootPlaces)
 		{
+			uint depth = place.Depth;
 			var cells = new string[GearSlots.Length];
 			for (int index = 0; index < GearSlots.Length; index++)
 			{
@@ -353,7 +349,7 @@ public sealed class WorldAudit
 				var shares = new List<string>();
 				foreach (var pool in pools)
 				{
-					var candidates = pool.Candidates(depth).ToList();
+					var candidates = pool.Candidates(place).ToList();
 					var slot = candidates.Where(entry => SlotOf(entry.Item) == GearSlots[index]).ToList();
 					if (slot.Count == 0) continue;
 					count += slot.Count;
@@ -368,6 +364,11 @@ public sealed class WorldAudit
 		foreach (var (slot, depths) in missing.Where(pair => pair.Value.Count > 0 && pair.Value.Count < LastDepth))
 			_findings.Add(new(WorldFindingKind.Coverage, slot, $"no {slot} drop at depths {Ranges(depths)}"));
 	}
+
+	private FloorPlace[] _lootPlaces;
+
+	/// <summary>The place of every depth the realms cover, in one run: no loot entry has a run chance below 1 yet.</summary>
+	private FloorPlace[] LootPlaces => _lootPlaces ??= [.. Enumerable.Range(1, (int)LastDepth).Select(depth => _atlas.Place((uint)depth, 1))];
 
 	/// <summary>The slot a piece of equipment fills, as the gear survey names it; null for anything else.</summary>
 	private static string SlotOf(Item item) => item is not EquipableItem gear ? null

@@ -144,6 +144,8 @@ public class ItemCatalogTest
 	{
 		_ = Definitions().ToArray();
 		var paths = new HashSet<string>();
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		FloorPlace[] places = [.. new uint[] { 1, 3, 5, 8, 12, 25 }.Select(depth => atlas.Place(depth, 1))];
 		foreach (string path in Paths("res://scenes/items/loot", ".tres"))
 		{
 			// Pools are checked through the tables that weight them.
@@ -159,13 +161,12 @@ public class ItemCatalogTest
 			{
 				AssertBool(ExcludedFromLoot(entry.Item)).IsFalse();
 				AssertBool(float.IsFinite(entry.Weight) && entry.Weight > 0 && entry.Quantity > 0).IsTrue();
-				AssertBool(entry.MaxDepth == 0 || entry.MaxDepth >= entry.MinDepth).IsTrue();
 				paths.Add(entry.Item.ResourcePath);
 			}
 			using var rng = GenerationRandom.Create(42, "catalog-loot");
-			foreach (uint depth in new uint[] { 1, 3, 5, 8, 12, 25 })
+			foreach (FloorPlace place in places)
 			{
-				for (int i = 0; i < 100; i++) { AssertBool(table.PickEntry(depth, rng)?.IsEligibleAt(depth) == true).IsTrue(); }
+				for (int i = 0; i < 100; i++) { AssertBool(table.PickEntry(place, rng)?.IsEligibleAt(place) == true).IsTrue(); }
 			}
 		}
 		foreach (Item item in Definitions()) { AssertBool(paths.Contains(item.ResourcePath)).IsEqual(!ExcludedFromLoot(item)); }

@@ -138,7 +138,7 @@ The Cathedral turns hellish on its final floors. The Anchor's pull has melted th
 
 ### Gear: a different order every run
 
-Each tiered pool deals its tier's entries across its realm's floors 1–4 in an order drawn from the run seed: the deal sets each entry's debut depth for the run, so debuts spread over the floors instead of all landing on the first. Each entry drops from its debut depth to the end of its tier's band. On its debut depth and the next, its weight is multiplied by the pool's `DebutWeight`, so the newest gear turns up early instead of drowning among older pieces. An entry with an authored `MinDepth` keeps it as an anchor (the mining pick in the worked mine); validation keeps anchors inside the band.
+Each tiered pool deals its tier's entries across its realm's floors 1–4 in an order drawn from the run seed: the deal sets each entry's debut depth for the run, so debuts spread over the floors instead of all landing on the first. Each entry drops from its debut depth to the end of its tier's band. On its debut depth and the next, its weight is multiplied by the pool's `DebutWeight`, so the newest gear turns up early instead of drowning among older pieces. An entry with its own `Placement` keeps it as an anchor (the mining pick in the worked mine); validation keeps anchors inside the band.
 
 ```csharp
 public partial class LootPool : Resource

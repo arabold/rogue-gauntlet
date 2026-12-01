@@ -120,10 +120,11 @@ public class GenerationBaselineTest
 	private static string RollReward(LootTable table, string source)
 	{
 		using var rng = GenerationRandom.Create(42, GenerationRandom.Loot, source);
+		FloorPlace place = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Place(4, 1);
 		var result = new StringBuilder();
 		for (int i = 0; i < 5; i++)
 		{
-			LootTableItem entry = table.PickEntry(4, rng);
+			LootTableItem entry = table.PickEntry(place, rng);
 			result.Append(ItemFingerprint(ItemFactory.Create(entry.Item, TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres"), 4, rng, $"{source}:{i}"))).Append('|');
 		}
 		return result.ToString();

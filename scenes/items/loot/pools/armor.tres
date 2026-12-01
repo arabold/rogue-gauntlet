@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="LootPool" load_steps=88 format=3]
+[gd_resource type="Resource" script_class="LootPool" load_steps=87 format=3]
 
 [ext_resource type="Script" path="res://scenes/components/LootPool.cs" id="pool"]
 [ext_resource type="Script" path="res://scenes/components/LootTableItem.cs" id="entry"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tier_depth_bands.tres" id="bands"]
 [ext_resource type="Resource" path="res://scenes/items/armor/shield/shield_aegis_gold.tres" id="item_shield_aegis_gold"]
 [ext_resource type="Resource" path="res://scenes/items/armor/shield/shield_buckler_spiked.tres" id="item_shield_buckler_spiked"]
 [ext_resource type="Resource" path="res://scenes/items/armor/shield/shield_dragon_scale.tres" id="item_shield_dragon_scale"]
@@ -260,5 +259,5 @@ metadata/_custom_type_script = ExtResource("entry")
 [resource]
 script = ExtResource("pool")
 Items = [SubResource("Entry_shield_aegis_gold"), SubResource("Entry_shield_buckler_spiked"), SubResource("Entry_shield_dragon_scale"), SubResource("Entry_shield_heater_iron"), SubResource("Entry_shield_heroic_quarters"), SubResource("Entry_shield_heroic_sun"), SubResource("Entry_shield_iron_tower"), SubResource("Entry_shield_kite_crusader"), SubResource("Entry_shield_round_wood"), SubResource("Entry_shield_royal_crown"), SubResource("Entry_shield_royal_lily"), SubResource("Entry_shield_scutum_wood"), SubResource("Entry_shield_wood_simple"), SubResource("Entry_shield_badge"), SubResource("Entry_shield_badge_color"), SubResource("Entry_shield_badge_spikes"), SubResource("Entry_shield_badge_spikes_red"), SubResource("Entry_shield_common"), SubResource("Entry_shield_large_skull"), SubResource("Entry_shield_large_spikes"), SubResource("Entry_shield_rare"), SubResource("Entry_shield_round_blue"), SubResource("Entry_shield_round_common"), SubResource("Entry_shield_round_old"), SubResource("Entry_shield_round_red"), SubResource("Entry_shield_square"), SubResource("Entry_shield_square_red"), SubResource("Entry_shield_uncommon"), SubResource("Entry_body_gilded_full_plate"), SubResource("Entry_body_mithril_hauberk"), SubResource("Entry_body_nightweave_armor"), SubResource("Entry_body_scale_mail"), SubResource("Entry_body_steel_plate"), SubResource("Entry_body_studded_leather"), SubResource("Entry_body_barbarian_harness"), SubResource("Entry_body_knight_armor"), SubResource("Entry_body_mage_coat"), SubResource("Entry_body_ranger_coat"), SubResource("Entry_helmet_bear_hood"), SubResource("Entry_helmet_knight_helmet"), SubResource("Entry_helmet_rogue_hood"), SubResource("Entry_helmet_wizard_hat")]
-TierBands = ExtResource("bands")
+DropsByTier = true
 metadata/_custom_type_script = ExtResource("pool")

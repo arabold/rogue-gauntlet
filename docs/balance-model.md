@@ -363,7 +363,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
 - **Jewelry** gets its stat from its type (`ring.protection`) and its values from `Tier`. Each type with points has
   one definition per tier (`ring_protection_1.tres` to `_5`); percentage types get tier 0.
 - **Supplies:** healing potions (`TypeId` `potion.healing`) get the points of their size (`AppearanceForm`) and food
-  those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's depth window, and healing potions its weight.
+  those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
   `PoisonEffect`, one per portion: `food_poison_small.tres` to `_large`) its portion's, as `DamagePointsPerTick`,
   `Duration` and `TicksPerSecond`. Blindness and confusion potions get their size's `Duration`.
@@ -371,9 +371,9 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   hazard (a `WallSpout` or `PendulumBlade` scene in `scenes/props/traps/`) get their damage line as `Damage` and
   `DamagePerDepth`; an elemental shot takes the fireball's. The audit notes trap counts, plate trap odds, the gauntlets
   a run deals and the gauntlet rooms by hazard that differ from `TRAPS`, `LAUNCHERS` and `HAZARDS`.
-- **Loot** writes the tier depth bands into `tier_depth_bands.tres` from the world atlas (a realm's floors and
-  `GearOverlapFloors` more, `WorldAtlas.GearBand`) and reports a model whose `tier_intro` and `tier_band` disagree. The
-  weapon, armor and jewelry pools drop each entry in its item tier's band, so their entries carry no window to write.
+- **Loot** reports a model whose `tier_intro` and `tier_band` disagree with the world atlas's gear bands (a realm's
+  floors and `GearOverlapFloors` more, `WorldAtlas.GearBand`). Pools that drop by tier (`LootPool.DropsByTier`: weapons,
+  armor, jewelry and the quartermaster's) drop each equipment entry in its item tier's band, so it has nothing to write.
 - **Classes** match the model's classes by `Id`. `derive` writes base attributes, and the hero sheet and stat
   profiles that reproduce the model's level-1 health, mana and crit chance, its attribute growth and the percentage
   each attribute point adds.

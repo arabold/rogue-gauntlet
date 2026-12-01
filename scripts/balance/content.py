@@ -890,7 +890,7 @@ def _portion(food: R.TextResource) -> str:
 def supplies(match=None) -> Group:
     """
     Healing potions and food restore their model's points, spread over their buff's ticks. Every potion drops in its
-    size's depth window; healing potions also take their size's weight.
+    size's band (its placement); healing potions also take their size's weight.
     """
     g = Group("Supplies", headers=["item", "heals", "derived"])
     items = [(f, M.potion_points(f.get(f.main, "AppearanceForm"))) for f in _potions()
@@ -911,8 +911,15 @@ def supplies(match=None) -> Group:
             if size is None:
                 continue
             label = itf.path.stem
-            g.add(label, ef, entry, "MinDepth", size["intro"])
-            g.add(label, ef, entry, "MaxDepth", size["last"])
+            placement = ef.get(entry, "Placement")
+            if not isinstance(placement, R.Ref):
+                g.note(f"{label}: give its pool entry a placement for the model's band to land in")
+                continue
+            pf, ps = ef.follow(placement)
+            from_tier, from_floor = _tier_floor(size["intro"])
+            until_tier, until_floor = _tier_floor(size["last"]) if size["last"] else (0, 0)
+            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
+                g.add(label, pf, ps, key, target, exact=True)
             if itf.get(it, "TypeId") == HEALING_POTION:
                 g.add(label, ef, entry, "Weight", float(size["weight"]))
     return g
@@ -976,20 +983,32 @@ def tier_bands() -> list[tuple[int, int]]:
     return [(r["first"], 0 if i == len(realms) - 1 else r["last"] + overlap) for i, r in enumerate(realms)]
 
 
-TIER_BANDS = "res://scenes/items/quality/tier_depth_bands.tres"
+def _tier_floor(depth: int) -> tuple[int, int]:
+    """The realm (by its place in the descent, from 1) and floor a depth lies on, as the atlas lays the realms out."""
+    realms = _realms()
+    for tier, realm in enumerate(realms, 1):
+        if depth <= realm["last"]:
+            return tier, depth - realm["first"] + 1
+    return len(realms), realms[-1]["last"] - realms[-1]["first"] + 1
 
 
 def loot(match=None) -> Group:
     """
-    The gear tier bands, from the world atlas (`tier_bands`), written into the bands resource the tiered pools read.
-    The model introduces each tier at `tier_intro` for `tier_band` depths; a model that disagrees with the atlas sizes
-    gear for depths it does not drop at, so that is reported.
+    The gear tier bands: the game drops each tier in its atlas band (`WorldAtlas.GearBand`); the model introduces each
+    tier at `tier_intro` for `tier_band` depths. A model that disagrees sizes gear for depths it does not drop at.
     """
-    g = Group("Loot", headers=["tier", "drops at depths", "derived", "model"])
-    bands = tier_bands()
-    f = R.load(TIER_BANDS)
-    if not _selected(f.path, match):
-        return g
+    g = Group("Loot", headers=["tier", "drops at depths", "model"])
+    intros = P.GEAR["tier_intro"]
+    for tier, band in enumerate(tier_bands(), 1):
+        model = None
+        if tier <= len(intros):
+            last = intros[tier - 1] + P.GEAR["tier_band"] - 1
+            model = (intros[tier - 1], 0 if tier == len(intros) or last >= P.DEPTHS else last)
+            if model != band:
+                g.note(f"T{tier}: the atlas drops it at depths {band[0]}-{band[1] or ''}, the model plans "
+                       f"{model[0]}-{model[1] or ''}; align params.GEAR with the atlas")
+        g.rows.append([f"T{tier}", f"{band[0]}-{band[1] or ''}", f"{model[0]}-{model[1] or ''}" if model else ""])
+    return g
     current = f.raw(f.main, "Bands") or ""
     g.add("Tier bands", f, f.main, "Bands",
           R.Raw("Array[Vector2i]([" + ", ".join(f"Vector2i({a}, {b})" for a, b in bands) + "])"))

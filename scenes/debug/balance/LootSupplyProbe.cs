@@ -5,7 +5,7 @@ using Godot;
 /// <summary>
 /// Headless probe behind the balance model's supply check (<c>simulate.py supply</c>). It generates seeded floors for each
 /// depth, finds every loot source on them (loose pickups, chests, monsters, the gatekeeper) and samples each source's
-/// loot many times through the game's own <see cref="LootTableComponent.GenerateOutcome(LootDropProfile, uint, RandomNumberGenerator, string)"/>,
+/// loot many times through the game's own <see cref="LootTableComponent.GenerateOutcome(LootDropProfile, FloorPlace, RandomNumberGenerator, string)"/>,
 /// then writes the average items per floor as JSON and quits. Nest summons are not counted. Each weapon also counts under
 /// its definition and the mean damage it deals as rolled (quality, affixes and curse included), which the model's
 /// expected weapon draws from.
@@ -37,7 +37,7 @@ public partial class LootSupplyProbe : Node
 			{
 				level.ConfigureGeneration(new RunState((ulong)seed), depth, null, null);
 				level.Generate();
-				Count(level, depth, samples, perFloor);
+				Count(level, samples, perFloor);
 			}
 			var row = new Godot.Collections.Dictionary();
 			foreach (var (key, total) in perFloor.OrderBy(pair => pair.Key)) row[key] = total / seeds;
@@ -51,28 +51,28 @@ public partial class LootSupplyProbe : Node
 	}
 
 	/// <summary>Adds one generated floor's expected items to <paramref name="totals"/>.</summary>
-	private static void Count(Level level, uint depth, int samples, Dictionary<string, double> totals)
+	private static void Count(Level level, int samples, Dictionary<string, double> totals)
 	{
 		foreach (var pickup in level.FindChildren("*", "", true, false).OfType<LootableItem>())
 			Add(totals, pickup.Item, pickup.Quantity);
 		foreach (var chest in level.FindChildren("*", "", true, false).OfType<Chest>())
-			Sample(totals, chest.LootTable?.Profile, depth, samples, chest.GetPath());
+			Sample(totals, chest.LootTable?.Profile, level.Place, samples, chest.GetPath());
 		foreach (var spawn in level.MapGenerator.EnemySpawnPoints)
 		{
 			if (spawn.Scenes.Count == 0 || level.Floor.IsNest(spawn)) continue;
 			var definition = EncounterCatalog.DefinitionOf(spawn.Scenes[0]);
-			Sample(totals, definition?.Loot, depth, samples, spawn.PersistentId);
+			Sample(totals, definition?.Loot, level.Place, samples, spawn.PersistentId);
 			totals["monsters"] = totals.GetValueOrDefault("monsters") + 1;
 		}
 	}
 
-	private static void Sample(Dictionary<string, double> totals, LootDropProfile profile, uint depth, int samples, string sourceId)
+	private static void Sample(Dictionary<string, double> totals, LootDropProfile profile, FloorPlace place, int samples, string sourceId)
 	{
 		if (profile == null) return;
 		for (int i = 0; i < samples; i++)
 		{
 			using var rng = GenerationRandom.Create((ulong)i, GenerationRandom.Loot, sourceId);
-			foreach (var record in LootTableComponent.GenerateOutcome(profile, depth, rng, $"{sourceId}:{i}"))
+			foreach (var record in LootTableComponent.GenerateOutcome(profile, place, rng, $"{sourceId}:{i}"))
 				Add(totals, record.Item, record.Quantity / (double)samples);
 		}
 	}

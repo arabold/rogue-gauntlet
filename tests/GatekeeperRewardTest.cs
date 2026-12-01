@@ -22,10 +22,11 @@ public class GatekeeperRewardTest
 		ItemCreationPolicy policy = definition.Loot?.CreationPolicy;
 		AssertObject(policy).IsNotNull();
 
+		FloorPlace place = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Place(TestFactories.GarrisonGatekeeperDepth, 1);
 		using var rng = GenerationRandom.Create(42, "warden-reward");
 		for (int i = 0; i < 200; i++)
 		{
-			var weapon = ItemFactory.Create(definition.Loot.Table.PickEntry(TestFactories.GarrisonGatekeeperDepth, rng).Item, policy, TestFactories.GarrisonGatekeeperDepth, rng) as Weapon;
+			var weapon = ItemFactory.Create(definition.Loot.Table.PickEntry(place, rng).Item, policy, TestFactories.GarrisonGatekeeperDepth, rng) as Weapon;
 			AssertObject(weapon).IsNotNull();
 			AssertInt(weapon.Tier).IsEqual(1);
 			AssertBool(weapon.Quality >= ItemQuality.Magic).IsTrue();

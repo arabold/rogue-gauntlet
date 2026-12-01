@@ -18,9 +18,6 @@ public class ItemQualityTest
 {
 	private const string LadderPath = "res://scenes/items/quality/quality_ladder.tres";
 
-	/// <summary>Base-tier depth bands (Y 0 is open-ended); see docs/stats-and-itemization.md.</summary>
-	private static TierDepthBands TierBands => TestFactories.Load<TierDepthBands>("res://scenes/items/quality/tier_depth_bands.tres");
-
 	private static QualityLadder Ladder => TestFactories.Load<QualityLadder>(LadderPath);
 	private static ItemCreationPolicy Policy => TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
 
@@ -201,24 +198,25 @@ public class ItemQualityTest
 	public void LootTablesFenceBaseTiersByDepth()
 	{
 		// Jewelry too: tiered pieces drop in their band, tier-0 pieces at every depth.
-		TierDepthBands bands = TierBands;
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		FloorPlace[] places = [.. Enumerable.Range(1, 26).Select(depth => atlas.Place((uint)depth, 1))];
 		var dropped = new HashSet<int>();
 		foreach (string path in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/items/loot"), "*.tres", SearchOption.AllDirectories))
 		{
 			if (TestFactories.Load<Resource>(ProjectSettings.LocalizePath(path)) is not LootTable table) { continue; }
 			using var rng = GenerationRandom.Create(42, "tier-fence");
-			for (uint depth = 1; depth <= 26; depth++)
+			foreach (FloorPlace place in places)
 			{
 				for (int i = 0; i < 100; i++)
 				{
-					if (table.PickEntry(depth, rng)?.Item is not EquipableItem { Tier: > 0 } equipment) { continue; }
-					Vector2I band = bands.For(equipment.Tier);
-					AssertBool(LootTableItem.IsWithin(depth, (uint)band.X, (uint)band.Y))
-						.OverrideFailureMessage($"{equipment.ResourcePath}: T{equipment.Tier} dropped at depth {depth}").IsTrue();
+					if (table.PickEntry(place, rng)?.Item is not EquipableItem { Tier: > 0 } equipment) { continue; }
+					Vector2I band = atlas.GearBand(equipment.Tier);
+					AssertBool(LootTableItem.IsWithin(place.Depth, (uint)band.X, (uint)band.Y))
+						.OverrideFailureMessage($"{equipment.ResourcePath}: T{equipment.Tier} dropped at depth {place.Depth}").IsTrue();
 					dropped.Add(equipment.Tier);
 				}
 			}
 		}
-		AssertInt(dropped.Count).IsEqual(bands.Bands.Count);
+		AssertInt(dropped.Count).IsEqual(atlas.Realms.Length);
 	}
 }

@@ -13,10 +13,12 @@ public partial class LootTableItem : Resource
 	/// </summary>
 	[Export] public Item Item { get; set; }
 	[Export] public int Quantity { get; set; } = 1;
-	/// <summary>Lowest dungeon depth this entry can drop at. 0 means no lower bound.</summary>
-	[Export] public uint MinDepth { get; set; }
-	/// <summary>Highest dungeon depth this entry can drop at. 0 means no upper bound.</summary>
-	[Export] public uint MaxDepth { get; set; }
+	/// <summary>
+	/// Where the entry can drop: its band across realms, the tags a floor must carry and the chance a run includes it
+	/// (<see cref="PlacementProfile"/>); none drops it everywhere. <see cref="Weight"/> weighs the entry, not the
+	/// placement's own weight. Equipment in a pool that drops by tier needs none.
+	/// </summary>
+	[Export] public PlacementProfile Placement { get; set; }
 	/// <summary>Extra quantity granted per dungeon depth, added on top of <see cref="Quantity"/>.</summary>
 	[Export] public float QuantityPerDepth { get; set; }
 	/// <summary>
@@ -25,14 +27,14 @@ public partial class LootTableItem : Resource
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float QuantitySpread { get; set; }
 
-	/// <summary>True if this entry's own window allows the given dungeon depth. A <see cref="LootPool"/> with tier
-	/// bands uses its equipment's tier instead, through <see cref="LootPool.IsEligibleAt"/>.</summary>
-	public bool IsEligibleAt(uint depth) => IsWithin(depth, MinDepth, MaxDepth);
+	/// <summary>True if this entry's own placement admits <paramref name="place"/>. A <see cref="LootPool"/> that drops
+	/// by tier uses its equipment's gear band instead, through <see cref="LootPool.IsEligibleAt"/>.</summary>
+	public bool IsEligibleAt(FloorPlace place) => place != null && (Placement?.Admits(place, $"loot:{Item?.ResourcePath}") ?? true);
 
-	/// <summary>Whether this entry can enter a weighted draw at this depth, including a pool's tier bands.</summary>
-	internal static bool CanRollAt(LootTableItem entry, uint depth, LootPool pool = null) =>
+	/// <summary>Whether this entry can enter a weighted draw at <paramref name="place"/>, including a pool's tier bands.</summary>
+	internal static bool CanRollAt(LootTableItem entry, FloorPlace place, LootPool pool = null) =>
 		entry?.Item != null && float.IsFinite(entry.Weight) && entry.Weight > 0
-		&& (pool?.IsEligibleAt(entry, depth) ?? entry.IsEligibleAt(depth));
+		&& (pool?.IsEligibleAt(entry, place) ?? entry.IsEligibleAt(place));
 
 	/// <summary>True if <paramref name="depth"/> lies between <paramref name="min"/> and <paramref name="max"/>,
 	/// where 0 leaves that side open.</summary>

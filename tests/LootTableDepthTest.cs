@@ -6,26 +6,33 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Depth-banding tests for <see cref="LootTable"/>/<see cref="LootTableItem"/>: entries must
-/// only be picked within their authored depth band, or their tier's band in a <see cref="LootPool"/>
-/// with tier bands, and quantity must scale with depth. These
-/// need the Godot runtime because both types are Resources and the RNG is Godot's
+/// Depth-banding tests for <see cref="LootTable"/>/<see cref="LootTableItem"/>: entries must only be picked where their
+/// placement's band admits the floor, or their tier's gear band in a <see cref="LootPool"/> that drops by tier, and
+/// quantity must scale with depth. These need the Godot runtime because both types are Resources and the RNG is Godot's
 /// <c>RandomNumberGenerator</c>.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public class LootTableDepthTest
 {
-	private static LootTableItem MakeItem(uint minDepth, uint maxDepth, float weight = 1f)
+	private static WorldAtlas _deep;
+
+	/// <summary>One long realm, so a depth is that realm's floor and a band is a plain depth window.</summary>
+	private static WorldAtlas Deep => _deep ??= new WorldAtlas { Realms = [TestFactories.Realm("deep", floors: 40)] };
+
+	private static FloorPlace At(uint depth) => Deep.Place(depth, 1);
+
+	/// <summary>An entry banded from depth <paramref name="from"/> to <paramref name="until"/> in <see cref="Deep"/>, 0
+	/// leaving a side open.</summary>
+	private static LootTableItem MakeItem(int from, int until, float weight = 1f) => new()
 	{
-		return new LootTableItem
+		Item = new Item(),
+		Weight = weight,
+		Placement = from == 0 && until == 0 ? null : new PlacementProfile
 		{
-			Item = new Item(),
-			Weight = weight,
-			MinDepth = minDepth,
-			MaxDepth = maxDepth,
-		};
-	}
+			FromTier = 1, FromFloor = System.Math.Max(from, 1), UntilTier = until > 0 ? 1 : 0, UntilFloor = until,
+		},
+	};
 
 	private static LootTableItem MakeEquipment(int tier)
 	{
@@ -37,15 +44,14 @@ public class LootTableDepthTest
 	[TestCase]
 	public void TieredPoolsDropEquipmentInItsTiersBand()
 	{
+		// Two three-floor realms without overlap: tier 1 drops at depths 1–3, tier 2 from 4 on, and tier 3 never.
+		var atlas = new WorldAtlas { Realms = [TestFactories.Realm("first", floors: 3), TestFactories.Realm("second", floors: 3)], GearOverlapFloors = 0 };
 		var first = MakeEquipment(1);
 		var second = MakeEquipment(2);
+		var third = MakeEquipment(3);
 		var untiered = MakeEquipment(0);
-		var supply = MakeItem(5, 0);
-		var pool = new LootPool
-		{
-			Items = [first, second, untiered, supply],
-			TierBands = new TierDepthBands { Bands = [new Vector2I(1, 3), new Vector2I(4, 0)] },
-		};
+		var supply = new LootTableItem { Item = new Item(), Placement = new PlacementProfile { FromTier = 2, FromFloor = 2 } };
+		var pool = new LootPool { Items = [first, second, third, untiered, supply], DropsByTier = true };
 		var table = new LootTable { Groups = [new LootTableGroup { Weight = 1, Pool = pool }] };
 		using var rng = GenerationRandom.Create(42, "tier-band-test");
 		foreach ((uint depth, LootTableItem[] expected) in new (uint, LootTableItem[])[]
@@ -53,25 +59,22 @@ public class LootTableDepthTest
 			(1, [first, untiered]), (3, [first, untiered]), (4, [second, untiered]), (30, [second, untiered, supply]),
 		})
 		{
-			var picked = Enumerable.Range(0, 200).Select(_ => table.PickEntry(depth, rng)).ToHashSet();
+			var place = atlas.Place(depth, 1);
+			var picked = Enumerable.Range(0, 200).Select(_ => table.PickEntry(place, rng)).ToHashSet();
 			AssertBool(picked.SetEquals(expected)).OverrideFailureMessage($"depth {depth}").IsTrue();
 		}
 
-		// Without a pool's bands, equipment keeps its own (here open) window, like a boss's flat reward table.
-		AssertObject(new LootTable { Items = [second] }.PickEntry(1, rng)).IsEqual(second);
+		// Outside a pool that drops by tier, equipment keeps its own (here open) placement, like a boss's flat reward table.
+		AssertObject(new LootTable { Items = [second] }.PickEntry(atlas.Place(1, 1), rng)).IsEqual(second);
 	}
 
 	[TestCase]
-	public void TieredPoolsRejectEquipmentWindowsAndUnbandedTiers()
+	public void TieredPoolsRejectEquipmentPlacements()
 	{
-		var windowed = MakeEquipment(1);
-		windowed.MinDepth = 1;
-		var pool = new LootPool
-		{
-			Items = [windowed, MakeEquipment(3), MakeEquipment(0), MakeItem(5, 0)],
-			TierBands = new TierDepthBands { Bands = [new Vector2I(1, 3), new Vector2I(4, 0)] },
-		};
-		AssertArray(pool.Validate()).HasSize(2);
+		var placed = MakeEquipment(1);
+		placed.Placement = new PlacementProfile { FromTier = 1 };
+		var pool = new LootPool { Items = [placed, MakeEquipment(3), MakeEquipment(0), MakeItem(5, 0)], DropsByTier = true };
+		AssertArray(pool.Validate()).HasSize(1);
 	}
 
 	[TestCase]
@@ -83,9 +86,10 @@ public class LootTableDepthTest
 		var rng = new RandomNumberGenerator();
 		rng.Seed = 1234;
 
+		var place = At(2);
 		for (int i = 0; i < 200; i++)
 		{
-			LootTableItem picked = table.PickEntry(2, rng);
+			LootTableItem picked = table.PickEntry(place, rng);
 			AssertObject(picked).IsEqual(shallow);
 		}
 	}
@@ -97,7 +101,7 @@ public class LootTableDepthTest
 		var table = new LootTable { Items = [deepOnly] };
 		var rng = new RandomNumberGenerator();
 
-		AssertObject(table.PickEntry(1, rng)).IsNull();
+		AssertObject(table.PickEntry(At(1), rng)).IsNull();
 	}
 
 	[TestCase]
@@ -131,8 +135,8 @@ public class LootTableDepthTest
 	{
 		var item = MakeItem(0, 0);
 
-		AssertBool(item.IsEligibleAt(1)).IsTrue();
-		AssertBool(item.IsEligibleAt(1000)).IsTrue();
+		AssertBool(item.IsEligibleAt(At(1))).IsTrue();
+		AssertBool(item.IsEligibleAt(At(1000))).IsTrue();
 	}
 
 	[TestCase]
@@ -145,11 +149,12 @@ public class LootTableDepthTest
 		var expanded = new LootTable { Groups = [new LootTableGroup { Weight = 75, Pool = new LootPool { Items = [supply] } }, new LootTableGroup { Weight = 25, Pool = new LootPool { Items = variants } }] };
 		using var first = GenerationRandom.Create(42, "budget-test");
 		using var second = GenerationRandom.Create(42, "budget-test");
+		var place = At(1);
 		int supplies = 0;
 		for (int i = 0; i < 4000; i++)
 		{
-			bool wasSupply = original.PickEntry(1, first) == supply;
-			AssertBool(expanded.PickEntry(1, second) == supply).IsEqual(wasSupply);
+			bool wasSupply = original.PickEntry(place, first) == supply;
+			AssertBool(expanded.PickEntry(place, second) == supply).IsEqual(wasSupply);
 			if (wasSupply) { supplies++; }
 		}
 		AssertBool(supplies > 2800 && supplies < 3200).IsTrue();
@@ -162,9 +167,10 @@ public class LootTableDepthTest
 		var deep = MakeItem(10, 0);
 		var table = new LootTable { Groups = [new LootTableGroup { Weight = 1, Pool = new LootPool { Items = [shallow] } }, new LootTableGroup { Weight = 999, Pool = new LootPool { Items = [deep] } }] };
 		using var rng = GenerationRandom.Create(42, "group-depth-test");
-		for (int i = 0; i < 100; i++) { AssertObject(table.PickEntry(1, rng)).IsEqual(shallow); }
+		var place = At(1);
+		for (int i = 0; i < 100; i++) { AssertObject(table.PickEntry(place, rng)).IsEqual(shallow); }
 		table.Groups[0].Weight = 0;
-		AssertObject(table.PickEntry(1, rng)).IsNull();
+		AssertObject(table.PickEntry(place, rng)).IsNull();
 	}
 
 }
