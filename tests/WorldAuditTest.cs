@@ -40,12 +40,14 @@ public class WorldAuditTest
 		var corridors = TestFactories.Load<DungeonTileFactory>("res://scenes/levels/realms/garrison_corridors.tres");
 		Realm RealmIn(string look) => new()
 		{
-			Id = look, Look = TestFactories.Look(look), FloorCount = 1, Corridors = corridors,
+			Id = look, Tag = new WorldTag { Id = look, Kind = WorldTagKind.Realm }, Look = TestFactories.Look(look), FloorCount = 1, Corridors = corridors,
 			FloorPlans = [new FloorPlanChoice { Profile = plan }],
-			Rooms = [new RealmRoom { Room = storage, FirstFloor = 1, LastFloor = 1 }],
 		};
-		var audit = new WorldAudit(new WorldAtlas { Realms = [RealmIn("garrison"), RealmIn("jungle")] }, TestFactories.RoomPool(),
-			null, null, [], [storage]);
+		Realm garrison = RealmIn("garrison"), jungle = RealmIn("jungle");
+		storage.Placements = [new PlacementProfile { Requires = [garrison.Tag] }, new PlacementProfile { Requires = [jungle.Tag] }];
+		var pool = (RoomPool)TestFactories.RoomPool().Duplicate();
+		pool.Rooms = [storage];
+		var audit = new WorldAudit(new WorldAtlas { Realms = [garrison, jungle] }, pool, null, null, [], [storage]);
 		string report = audit.Report();
 
 		AssertBool(audit.Gaps.Any(finding => finding.Subject == storage.Id && finding.Message.Contains("jungle look")))

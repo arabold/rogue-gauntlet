@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=55 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=58 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -44,6 +44,8 @@
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -130,11 +132,19 @@ MaximumCount = 3
 WallChance = 0.7
 metadata/_custom_type_script = ExtResource("24_scatterstep")
 
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_mines")]
+FirstFloor = 4
+LastFloor = 5
+Headline = true
+
 [resource]
 script = ExtResource("2_roomtype")
 Id = "temple_hall"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_mines")]
 Weight = 0.5
 Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1"), SubResource("CrossShape_2")]
 MinDoorways = 2

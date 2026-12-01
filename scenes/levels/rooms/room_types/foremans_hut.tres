@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=32 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_rectangleshape"]
@@ -25,6 +25,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tool_rack.tres" id="24_tool_rack"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/mine_lantern_wall.tres" id="25_lantern_wall"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_rectangleshape")
@@ -74,10 +76,18 @@ MaximumCount = 3
 Spacing = 4.5
 metadata/_custom_type_script = ExtResource("9_walldecorstep")
 
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_mines")]
+FirstFloor = 1
+LastFloor = 3
+RunChance = 0.6
+
 [resource]
 script = ExtResource("1_roomtype")
 Id = "foremans_hut"
 Looks = [ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_mines")]
 Weight = 2.8
 Shapes = [SubResource("RectangleShape_1")]
 MinDoorways = 1

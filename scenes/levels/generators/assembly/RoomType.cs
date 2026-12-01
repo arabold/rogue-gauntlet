@@ -86,6 +86,7 @@ public partial class RoomType : RoomDefinition
 		foreach (var step in Steps.Where(step => step != null))
 		foreach (string wallId in step.WallStyles.Where(id => !Walls.Any(wall => wall != null && wall.Id == id)))
 			errors.Add($"Room type {Id}: step {step.Id} references unknown wall style {wallId}.");
+		errors.AddRange(ValidatePlacements());
 		return errors.Distinct().ToArray();
 	}
 }

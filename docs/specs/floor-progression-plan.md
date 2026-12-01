@@ -27,22 +27,16 @@ Status: proposed. The run keeps a fixed rhythm: five realms of five floors, a ga
 
 ### Rooms by chance
 
-A realm schedule entry gets a run chance: the chance a run includes the room at all, drawn once per run from the run seed. It applies to ordinary rooms and headline candidates alike, and no room is certain.
+Implemented with room placements ([world placement slice 3](world-placement-plan.md#slices)): a room's placement (`PlacementProfile`) has a run chance, the chance a run includes it at all, drawn once per run from the run seed. It applies to ordinary rooms and headline candidates alike, and no room is certain.
 
-```csharp
-public partial class RealmRoom : RealmContent
-{
-	/// <summary>The chance a run includes this room at all, drawn once per run; 1 includes it in every run.</summary>
-	[Export(PropertyHint.Range, "0,1,0.05")] public float RunChance { get; set; } = 1f;
-}
-```
-
-- `RealmFloor.Create` drops entries the run left out, before ordinary rooms and headlines are drawn. Each entry draws from its own stream (`GenerationRandom.RealmContent`, keyed by realm and entry), so adding an entry does not reshuffle the others.
-- **No empty floors.** If a run leaves a floor without an ordinary room, the floor offers every room of its theme, as a realm without a schedule does today. Nothing fails.
-- **Across realms.** An entry may name another theme (`RealmRoom.Theme`, [transitions slice 3](realm-transitions-plan.md#slices)) and so offer another realm's room in its own look, at a border or anywhere a low weight makes sense: a stray smugglers' den in the Prison, a collapsed mine gallery in the Sewer.
-- Starting values: a realm's characteristic rooms around 0.8–1, its flavour rooms around 0.4–0.7, rooms from other realms low. Headline candidates mostly stay at 1, since candidates already outnumber floors.
+- `RealmFloor.Create` leaves out placements the run excluded, before ordinary rooms and headlines are drawn. Each placement draws from its own stream (`GenerationRandom.RealmContent`, keyed by room and placement), so adding a room does not reshuffle the others.
+- **No empty floors.** If a run leaves a floor without an ordinary room, the floor offers every room of its look. Nothing fails.
+- **Across realms.** A placement may later name another look (borrowed rooms, [transitions slice 3](realm-transitions-plan.md#slices)) and so offer another realm's room in its own look, at a border or anywhere a low weight makes sense: a stray smugglers' den in the Prison, a collapsed mine gallery in the Sewer.
+- First values: each realm's staples at 1, its flavour rooms (kitchens, root cellar, walkways, partitioned stores, ruins, vaults, the foreman's hut, the lake cavern) at 0.6–0.8. Headline candidates stay at 1, since candidates already outnumber floors.
 
 ### Motifs that move
+
+Implemented for `decay`, `warband`, `flooded`, `crystals` and `vampire` as below; the new motifs come with their content.
 
 Motifs already take a window and a per-run count, and several entries of one ID add up. Most fixed motifs become counts, so their floors move from run to run and some runs skip them. Rooms and headlines that need a motif (the graveyard, the fighting pit, the banquet hall) move with it.
 

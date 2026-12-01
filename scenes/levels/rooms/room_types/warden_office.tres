@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=34 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dark_wood_floor.tres" id="24_dark_wood_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planked_stone.tres" id="25_planked_stone"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -83,11 +85,19 @@ MaximumCount = 2
 BesideDoorways = true
 metadata/_custom_type_script = ExtResource("13_WallDecorStep")
 
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 2
+LastFloor = 3
+Headline = true
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "warden_office"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_prison")]
 Weight = 1.0
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1

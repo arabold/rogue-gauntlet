@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=54 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=57 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -37,6 +37,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_outcrop.tres" id="motif_crystal_outcrop"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -171,10 +173,17 @@ MinimumSize = Vector2i(1, 2)
 MaximumSize = Vector2i(2, 3)
 metadata/_custom_type_script = ExtResource("p_PoolStep")
 
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_mines")]
+FirstFloor = 1
+LastFloor = 5
+
 [resource]
 script = ExtResource("2_roomtype")
 Id = "cavern"
 Looks = [ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_mines")]
 Weight = 2.0
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("UShape_2"), SubResource("CrossShape_3"), SubResource("RectangleShape_4")]
 MinDoorways = 1

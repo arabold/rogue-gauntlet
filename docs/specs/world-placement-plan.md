@@ -1,6 +1,6 @@
 # World atlas and content placement
 
-Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slices 3–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
+Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented for rooms (placements, run chances, moving motifs), with motif-gated styles next; slices 4–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
 
 ## The problem
 
@@ -256,11 +256,16 @@ The audit fails tests on gaps only. Dead content and stand-ins are printed until
 mossy and overgrown walls, unused look variants of seven rooms, the gatekeeper hall's Mines variant, the Cathedral's
 stand-in encounters); then dead content fails too.
 
-Slice 3: placements on rooms, styles, steps and plans
-+ scenes/world/PlacementProfile.cs, FloorFeature.cs
-~ RoomDefinition, WallStyle, FloorStyle, FurnishingStep, CorridorStep, Placeable, FloorPlanChoice
-~ scenes/levels/realms/*.tres                         schedules move into room placements; motifs become features
-~ scenes/levels/rooms/**                              placements and room tags
+Slice 3: placements on rooms (implemented), then motif-gated styles
++ scenes/world/PlacementProfile.cs                    required tags, realm floor window, weight, run chance, headline
++ scenes/world/tags/realms/*.tres, Realm.Tag          tags compare by kind and ID, so the Garrison realm is not the garrison look
+~ RoomDefinition.Placements; RealmFloor               floors draw placed rooms from the room pool's catalog
+- RealmRoom, Realm.Rooms                              75 schedule entries moved onto 53 rooms; 20 rooms joined the pool
+~ scenes/levels/realms/*.tres                         motif counts move (decay, warband, flooded, crystals, vampire)
+~ scenes/levels/rooms/room_types/*.tres               placements, run chances for flavour rooms
+Next: WallStyle, FloorStyle and CorridorStep take motifs and the corridor factory motif walls (the transitions plan's
+surfaces), with their new styles. Styles, steps and plans keep their looks, motifs and windows as their placement: a
+full PlacementProfile on them would add no capability yet. Room tags come with slice 4.
 
 Slice 4: placements on packs (with the monster sessions)
 ~ MobSpawnEntry, RealmEncounterFactory, MonsterSpawnProfile        bands, afterwards weight, room tags

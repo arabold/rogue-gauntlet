@@ -2,7 +2,7 @@
 
 Each realm stages its rooms, floor plans and set dressing across its five floors instead of offering all of them on every floor: content is introduced, peaks and retires, and walking down a realm reads as a progression. Every floor has one **headline**, a special room, the realm's shop or its gatekeeper, and runs rotate which special room lands where. Themed floors (an undead floor, a crystal floor) bring their rooms and props together. Realms that share a look still read differently: the Garrison is a keep sinking into its tombs, the Prison an orc warband's jail and the Cathedral an elegant, clerical house that a vampire has made its seat.
 
-[Level design](level-design.md#current-generation) describes the mechanism: room and plan windows, headlines, motifs and the run-seeded draws. The realm resources (`scenes/levels/realms/*.tres`) and encounter resources (`scenes/levels/encounters/`) are the source of truth for the tables below, and the [room generation harness](../scenes/debug/README.md#room-generation) previews any room with a realm's motifs. Shops are in [shops](shops.md); proposed monster casts are in the [realm monster roster](specs/realm-monster-roster-plan.md).
+[Level design](level-design.md#current-generation) describes the mechanism: room and plan windows, headlines, motifs and the run-seeded draws. Room placements (`RoomDefinition.Placements` in `scenes/levels/rooms/room_types/`), the realm resources (`scenes/levels/realms/*.tres`, for motifs and plans) and encounter resources (`scenes/levels/encounters/`) are the source of truth for the tables below; the map harness's **World report** lists them per floor, and the [room generation harness](../scenes/debug/README.md#room-generation) previews any room with a realm's motifs. Shops are in [shops](shops.md); proposed monster casts are in the [realm monster roster](specs/realm-monster-roster-plan.md).
 
 ## Realm by realm
 
@@ -15,6 +15,8 @@ The legend for the tables below:
 | *plan* | Comes with a floor plan: a plan's center room, or a side room only its plan places |
 | — | Absent |
 
+Flavour rooms appear only in some runs (a placement's run chance below 1, shown in the world report), so a ● room is on offer on every floor of its window in the runs that include it.
+
 Monster rows restate the current encounter windows (what each floor adds), so the rooms can be read against them. They name what each realm introduces; from the next realm on, its packs keep returning at a third of their weight (the Prison's floors also meet rats, skeletons and spiders of both sizes, and so on down). Headline candidates list their windows; each run places one per open floor.
 
 ### Garrison, depths 1–5: from the keep down into its tombs
@@ -24,7 +26,7 @@ Monster rows restate the current encounter windows (what each floor adds), so th
 | *Monsters* | rats, skeleton pairs and warriors | + rat hordes, patrols, crossbow sentries, bone nests | + warbands, spiderling broods | + spiderling swarms | + giant spiders, the Warden |
 | *Headline* | room | room | room | room | the Warden |
 | *Plans* | cluster, hallway | cluster, hallway | cluster, hallway | cluster, hallway | boss |
-| *Motifs* | | | `undead` on 1–2 of 3–4, and always on 5 | `decay` 4–5 | |
+| *Motifs* | | | `undead` on 1–2 of 3–4, and always on 5; `decay` on 1–2 of 3–5 | | |
 | passage | ● | ● | ● | ● | ● |
 | storage | ● | ● | ● | ● | — |
 | barracks, kitchen | ● | ● | ● | — | — |
@@ -56,7 +58,7 @@ The Garrison is the graveyard's only realm. Its upper floors are the living garr
 | *Monsters* | bats, nymphs, orc grunts, spearmen, warbands, guard posts | + bat roosts | + grunt trios | | + the Minotaur |
 | *Headline* | shop | room | room | room | the Minotaur |
 | *Plans* | prison, hallway | prison, cluster, hallway | prison, cluster, hallway | prison, cluster | boss |
-| *Motifs* | | | `warband` 3–5 | | |
+| *Motifs* | | `warband` on 2–3 of 2–5 | | | |
 | prison block, guardroom, storage | ● | ● | ● | ● | ● |
 | cells | *plan* | *plan* | *plan* | *plan* | — |
 | partitioned storage | ● | ● | ● | ● | — |
@@ -84,7 +86,7 @@ The Prison shares the garrison's walls but none of its great halls, libraries, c
 | *Monsters* | sewer rats, blobs, snakes, spitting slime sentries, tentacles in pools | + slime vats, blob trios, snake pairs | | | + the gelatinous cube |
 | *Headline* | shop | room | room | room | the gelatinous cube |
 | *Plans* | large cluster, cluster | large cluster, cluster | large cluster, cluster | large cluster | boss |
-| *Motifs* | | | | `flooded` 4–5 | |
+| *Motifs* | | | `flooded` on 1–2 of 3–5 | | |
 | drain tunnel, junction | ● | ● | ● | ● | ● |
 | sewer vault | ● | ● | ● | ● | — |
 | prison lock-up | ● | — | — | — | — |
@@ -109,7 +111,7 @@ Headline candidates:
 | *Monsters* | golems, bats, snakes | + bat roosts | + golem pairs | | |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
 | *Plans* | mines, large cluster | mines, large cluster | mines, large cluster | mines | mines |
-| *Motifs* | | | `crystals` 3–5 | | |
+| *Motifs* | | `crystals` on 3–5, and on 2 in half the runs | | | |
 | timbered mine | ● | ● | ● | ● | ● |
 | ore chamber | ● | ● | ● | ● | — |
 | foreman's hut | ● | ● | ● | — | — |
@@ -137,7 +139,7 @@ The Cathedral is elegant and clerical: candlelit chapels, carpets and gilt, a cl
 | *Monsters* | development fallback (skeletons and rats); proposed: gargoyles, wraiths, ghosts, vampire bats, phantoms, medusa | | | | [gatekeeper undecided](specs/realm-content-pacing-plan.md#open-decisions) |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
 | *Plans* | cloister, cluster | cloister, cathedral | cloister, cathedral | cathedral | cathedral |
-| *Motifs* | | | | `vampire` 4–5 | |
+| *Motifs* | | | `vampire` on one of 3–4, and always on 5 | | |
 | storage | ● | ● | — | — | — |
 | monk cell, scriptorium, mess hall, kitchen | ● | ● | ● | — | — |
 | courtyard (cloister) | *plan* | *plan* | *plan* | — | — |

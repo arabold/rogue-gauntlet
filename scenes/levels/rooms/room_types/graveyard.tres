@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=41 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -30,6 +30,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="web_wall_large"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("rectangle")
@@ -120,11 +123,20 @@ Chance = 0.6
 Spacing = 2.5
 metadata/_custom_type_script = ExtResource("decor")
 
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison"), ExtResource("tag_motif_undead")]
+FirstFloor = 3
+LastFloor = 4
+Weight = 3.0
+Headline = true
+
 [resource]
 script = ExtResource("room_type")
 Id = "graveyard"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_garrison")]
 Weight = 0.5
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1

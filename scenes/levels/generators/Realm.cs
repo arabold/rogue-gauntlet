@@ -4,16 +4,19 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// A band of depths: an act of the run. Room types, wall and floor styles and furnishing steps name the looks they are
-/// built in (<see cref="WorldTag.Allows"/>), and a realm builds with the content of its <see cref="Look"/>, so realms
-/// that share a look share that content. The realm schedules which rooms appear on which of its floors (<see cref="Rooms"/>; see
-/// <see cref="RealmFloor"/>), and adds its corridor tiles, the floor plans its floors build from, its boss floor and
-/// the shops on its floors. Encounters stay with the generator's mob factory.
+/// One act of the run, a run of floors in the <see cref="WorldAtlas"/>. Room types, wall and floor styles and furnishing
+/// steps name the looks they are built in (<see cref="WorldTag.Allows"/>), and a realm builds with the content of its
+/// <see cref="Look"/>, so realms that share a look share that content. Rooms come to its floors through placements that
+/// require its <see cref="Tag"/> (<see cref="RoomDefinition.Placements"/>, drawn by <see cref="RealmFloor"/>). The realm
+/// adds its motifs, corridor tiles, the floor plans its floors build from, its boss floor and the shops on its floors.
+/// Encounters stay with the generator's mob factory.
 /// </summary>
 [Tool, GlobalClass]
 public partial class Realm : Resource
 {
 	[Export] public string Id { get; set; } = "";
+	/// <summary>The realm's tag: placements that require it put content on this realm's floors.</summary>
+	[Export] public WorldTag Tag { get; set; }
 	/// <summary>The look the realm's rooms, styles and furnishing steps name; realms that share a look share it.</summary>
 	[Export] public WorldTag Look { get; set; }
 	/// <summary>The realm's floors; its depths follow from its place in the <see cref="WorldAtlas"/>.</summary>
@@ -29,11 +32,6 @@ public partial class Realm : Resource
 	[Export] public Color AmbientTint { get; set; } = Colors.White;
 	/// <summary>Keepers the generator stands on the realm's floors, each on the floor its placement names.</summary>
 	[Export] public ShopPlacementProfile[] Shops { get; set; } = [];
-	/// <summary>
-	/// The rooms the realm's floors offer, each over a window of floors, and the headline candidates its floors draw
-	/// their special room from. Empty offers every room of the theme from the generator's room pool, with no headlines.
-	/// </summary>
-	[Export] public RealmRoom[] Rooms { get; set; } = [];
 	/// <summary>Themes some of the realm's floors carry; rooms and furnishing steps that name one appear only there.</summary>
 	[Export] public RealmMotif[] Motifs { get; set; } = [];
 
@@ -76,14 +74,14 @@ public partial class Realm : Resource
 	public string[] Validate()
 	{
 		var errors = new List<string>();
-		if (string.IsNullOrWhiteSpace(Id) || Look == null || Corridors == null)
-			errors.Add($"Realm {Id}: assign an ID, a look and its corridor tiles.");
+		if (string.IsNullOrWhiteSpace(Id) || Tag == null || Look == null || Corridors == null)
+			errors.Add($"Realm {Id}: assign an ID, its tag, a look and its corridor tiles.");
 		foreach (var plan in FloorPlans)
 			if (plan?.Profile == null) errors.Add($"Realm {Id}: every floor plan needs a profile.");
 			else errors.AddRange(plan.Profile.Validate());
 		for (int floor = 1; floor <= FloorCount && FloorPlans.Length > 0; floor++)
 			if (!FloorPlans.Any(plan => plan?.Profile != null && plan.Spans(floor))) errors.Add($"Realm {Id}: floor {floor} has no floor plan.");
-		errors.AddRange(ValidateRooms());
+		errors.AddRange(ValidateMotifs());
 		if (BossProfile != null) errors.AddRange(BossProfile.Validate());
 		var shopIds = new HashSet<string>();
 		foreach (ShopPlacementProfile shop in Shops)
@@ -96,14 +94,9 @@ public partial class Realm : Resource
 		return errors.ToArray();
 	}
 
-	/// <summary>
-	/// Every scheduled room exists, suits the realm's look, spans floors of the realm and names a motif the realm
-	/// schedules; a room is scheduled once, as an ordinary room or as a headline candidate; every floor offers ordinary
-	/// rooms without a motif; and every motif has an ID and a count that fits its window.
-	/// </summary>
-	private IEnumerable<string> ValidateRooms()
+	/// <summary>Every motif has a tag and a count that fits its window inside the realm's floors.</summary>
+	private IEnumerable<string> ValidateMotifs()
 	{
-		var motifs = Motifs.Where(motif => motif?.Tag != null).Select(motif => motif.Tag).ToHashSet();
 		foreach (var motif in Motifs)
 		{
 			if (motif?.Tag == null) yield return $"Realm {Id}: every motif needs a tag.";
@@ -111,21 +104,5 @@ public partial class Realm : Resource
 				|| motif.MaximumFloors > motif.LastFloor - motif.FirstFloor + 1)
 				yield return $"Realm {Id}: motif {motif.Tag} needs a window inside floors 1-{FloorCount} and a count that fits it.";
 		}
-		var entries = Rooms.Where(entry => entry != null).ToArray();
-		if (Rooms.Any(entry => entry?.Room == null)) yield return $"Realm {Id}: every scheduled room needs a room definition.";
-		foreach (var entry in entries.Where(entry => entry.Room != null))
-		{
-			string name = entry.Room.Id;
-			if (!entry.Room.SupportsLook(Look)) yield return $"Realm {Id}: {name} is not built in the {Look} look.";
-			if (!entry.FitsIn(FloorCount)) yield return $"Realm {Id}: {name} needs a window inside floors 1-{FloorCount}.";
-			if (entry.Motif != null && !motifs.Contains(entry.Motif))
-				yield return $"Realm {Id}: {name} needs motif {entry.Motif}, which the realm does not schedule.";
-		}
-		foreach (var twice in entries.Where(entry => entry.Room != null).GroupBy(entry => entry.Room).Where(group => group.Count() > 1))
-			yield return $"Realm {Id}: {twice.Key.Id} is scheduled more than once.";
-		if (entries.Length == 0) yield break;
-		for (int floor = 1; floor <= FloorCount; floor++)
-			if (!entries.Any(entry => entry.Room != null && !entry.Headline && entry.Motif == null && entry.Spans(floor)))
-				yield return $"Realm {Id}: floor {floor} offers no ordinary rooms.";
 	}
 }

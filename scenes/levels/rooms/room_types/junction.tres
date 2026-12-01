@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="3_crossshape"]
@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="motif_pool_runner_end"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 
 [sub_resource type="Resource" id="CrossShape_1"]
 script = ExtResource("3_crossshape")
@@ -82,10 +84,17 @@ MaximumSize = Vector2i(2, 2)
 Motifs = [ExtResource("tag_motif_flooded")]
 metadata/_custom_type_script = ExtResource("motif_PoolStep")
 
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sewer")]
+FirstFloor = 1
+LastFloor = 5
+
 [resource]
 script = ExtResource("2_roomtype")
 Id = "junction"
 Looks = [ExtResource("tag_look_sewer")]
+Placements = [SubResource("placement_sewer")]
 Weight = 0.8
 Shapes = [SubResource("CrossShape_1"), SubResource("TShape_2")]
 MinDoorways = 2
