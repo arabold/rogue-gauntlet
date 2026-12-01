@@ -68,7 +68,7 @@ public class RealmEncounterTest
 			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
 		// Without pools to lurk in, the floor draws no water packs.
 		var costs = pool.Where(pack => !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
-			.ToDictionary(pack => pack, pack => EncounterCatalog.Cost(pack, depth, threat));
+			.ToDictionary(pack => pack, pack => catalog.Cost(pack, depth, threat));
 		float budget = EncounterCatalog.FloorBudget(place, threat);
 		bool limited = false;
 		for (ulong seed = 1; seed <= 8; seed++)
@@ -130,8 +130,7 @@ public class RealmEncounterTest
 	public void ReturningPacksHoldAtMostTheirShareOfAFloor()
 	{
 		const string Rat = "res://scenes/enemies/rat/rat.tscn", Skeleton = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
-		Realm Make(string id) => new() { Id = id, Tag = new WorldTag { Id = id, Kind = WorldTagKind.Realm }, Look = TestFactories.Look("garrison"), FloorCount = 1 };
-		Realm above = Make("above"), here = Make("here");
+		Realm above = TestFactories.Realm("above", floors: 1), here = TestFactories.Realm("here", floors: 1);
 		var place = new WorldAtlas { Realms = [above, here] }.Place(2, 1);
 		MonsterPack Pack(string id, string member, Realm realm, float weight) =>
 			new() { Id = id, Members = [member], Placements = [new PlacementProfile { Requires = [realm.Tag], Weight = weight, AfterwardsWeight = 1 }] };

@@ -37,9 +37,20 @@ public partial class PlacementProfile : Resource
 	/// <paramref name="key"/>, so every floor of a run agrees and adding content reshuffles nothing else.
 	/// </summary>
 	public bool Admits(FloorPlace place, string key) =>
-		place != null && Requires.All(tag => tag != null && place.Tags.Contains(tag))
-		&& place.Floor >= FirstFloor && place.Floor <= (LastFloor > 0 ? LastFloor : place.Realm.FloorCount)
-		&& InRun(place.RunSeed, key);
+		place != null && Fits(place.Tags, place.Floor, place.Realm.FloorCount) && InRun(place.RunSeed, key);
+
+	/// <summary>
+	/// Whether the content may appear on floor <paramref name="floor"/> of a realm of <paramref name="floorCount"/> floors
+	/// carrying <paramref name="tags"/> in some run: every required tag is there and the floor lies in the window.
+	/// </summary>
+	public bool Fits(IReadOnlySet<WorldTag> tags, int floor, int floorCount) =>
+		Requires.All(tag => tag != null && tags.Contains(tag)) && Spans(floor, floorCount);
+
+	/// <summary>Whether the window spans floor <paramref name="floor"/> of a realm of <paramref name="floorCount"/> floors.</summary>
+	public bool Spans(int floor, int floorCount) => floor >= FirstFloor && floor <= LastFloorIn(floorCount);
+
+	/// <summary>The window's last floor in a realm of <paramref name="floorCount"/> floors: the realm's last for a <see cref="LastFloor"/> of 0.</summary>
+	public int LastFloorIn(int floorCount) => LastFloor > 0 ? LastFloor : floorCount;
 
 	/// <summary>
 	/// The content's weight at <paramref name="place"/> deeper than its window (<see cref="IsAfter"/>): its
@@ -52,16 +63,16 @@ public partial class PlacementProfile : Resource
 	/// Whether <paramref name="place"/> lies deeper than the last floor of this placement's window in the realm it requires,
 	/// carrying its other required tags, so content with an <see cref="AfterwardsWeight"/> turns up there.
 	/// </summary>
-	public bool IsAfter(FloorPlace place)
+	private bool IsAfter(FloorPlace place)
 	{
 		if (AfterwardsWeight <= 0 || place?.Atlas == null) return false;
-		var realm = place.Atlas.Realms.FirstOrDefault(realm => realm?.Tag != null && Requires.Contains(realm.Tag));
-		return realm != null && place.Depth > place.Atlas.DepthOf(realm, LastFloor > 0 ? LastFloor : realm.FloorCount)
+		var realm = Requires.Select(place.Atlas.RealmTagged).FirstOrDefault(realm => realm != null);
+		return realm != null && place.Depth > place.Atlas.DepthOf(realm, LastFloorIn(realm.FloorCount))
 			&& Requires.All(tag => tag != null && (tag.Kind == WorldTagKind.Realm || place.Tags.Contains(tag)));
 	}
 
 	/// <summary>Whether the run of <paramref name="runSeed"/> includes this placement; always with a run chance of 1.</summary>
-	public bool InRun(ulong runSeed, string key)
+	private bool InRun(ulong runSeed, string key)
 	{
 		if (RunChance >= 1f) return true;
 		if (RunChance <= 0f) return false;

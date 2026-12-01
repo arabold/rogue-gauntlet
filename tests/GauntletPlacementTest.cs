@@ -29,7 +29,7 @@ public class GauntletPlacementTest
 		{
 			var map = level.MapGenerator;
 			Realm RealmAt(uint depth) => map.Atlas.RealmAt(depth);
-			bool Ordinary(uint depth) => map.MobFactory.PlanEncounters(map.Atlas.Place(depth, map.RunSeed))?.GatekeeperId == null && !map.Atlas.ShopsAt(depth).Any();
+			bool Ordinary(uint depth) => map.Atlas.IsOrdinaryFloor(depth, map.MobFactory, map.RunSeed);
 			var failures = new List<string>();
 			var met = new HashSet<RoomDefinition>();
 			for (ulong runSeed = 1; runSeed <= 200; runSeed++)

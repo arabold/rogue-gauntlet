@@ -23,7 +23,7 @@ public partial class MapGenerator
 		if (Atlas?.Gauntlets == null || Profile != null || Rooms == null) return [];
 		var unique = UniqueFloorPlan.Schedule(Atlas.UniqueFloorPlans, RunSeed, IsOrdinaryFloor);
 		return Atlas.Gauntlets.Schedule(RunSeed, Rooms.Gauntlets, depth =>
-			IsOrdinaryFloor(depth) && !unique.ContainsKey(depth) && RealmAt(depth) is { } realm && realm.HoldsGauntletOn(Atlas.FloorOf(depth))
+			IsOrdinaryFloor(depth) && !unique.ContainsKey(depth) && Atlas.RealmAt(depth) is { } realm && realm.HoldsGauntletOn(Atlas.FloorOf(depth))
 				? realm.Look : null);
 	}
 

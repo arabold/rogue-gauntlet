@@ -35,7 +35,4 @@ public partial class WorldTag : Resource, IEquatable<WorldTag>
 	public override bool Equals(object obj) => obj is WorldTag other && Equals(other);
 	public override int GetHashCode() => System.HashCode.Combine(Kind, Id);
 	public override string ToString() => Id;
-
-	public string[] Validate() =>
-		string.IsNullOrWhiteSpace(Id) ? [$"{(string.IsNullOrEmpty(ResourcePath) ? nameof(WorldTag) : ResourcePath)}: assign the tag's ID."] : [];
 }

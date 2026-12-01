@@ -36,7 +36,7 @@ public partial class EncounterCatalog : MobFactory
 	private readonly record struct Candidate(MonsterPack Pack, float Weight, float Cost, MonsterSpawnProfile[] SpawnProfiles = null);
 
 	/// <summary>What <paramref name="pack"/> spends of a floor budget at <paramref name="depth"/>.</summary>
-	public static float Cost(MonsterPack pack, uint depth, ThreatProfile threat) => Cost(pack, depth, threat, new Loaded());
+	public float Cost(MonsterPack pack, uint depth, ThreatProfile threat) => Cost(pack, depth, threat, new Loaded());
 
 	private static float Cost(MonsterPack pack, uint depth, ThreatProfile threat, Loaded loaded) =>
 		threat.PackCost(loaded.Definitions(pack).Select(definition => definition.ThreatLevel).ToArray(), depth);
@@ -67,7 +67,7 @@ public partial class EncounterCatalog : MobFactory
 	{
 		if (!HasCastAt(place)) return Fallback?.CreateEnemy(place, rng);
 		var loaded = new Loaded();
-		var candidates = Candidates(place, loaded, priced: null);
+		var candidates = Candidates(place);
 		Require(ValidatePacks(candidates.Select(candidate => candidate.Pack), loaded));
 		// Every pack is affordable on an unlimited budget, so only the weights decide. A summon stands on the floor.
 		var pack = Pick(candidates.Where(candidate => !LivesInWater(loaded.Definitions(candidate.Pack))).ToArray(), float.PositiveInfinity, rng).Pack;
@@ -180,10 +180,10 @@ public partial class EncounterCatalog : MobFactory
 			errors.Add("ThreatProfile: assign the level the profile that sets floor budgets and monster costs.");
 			return [];
 		}
-		var unpriced = Candidates(place, loaded, priced: null);
-		errors.AddRange(ValidatePacks(unpriced.Select(candidate => candidate.Pack), loaded));
+		var candidates = Candidates(place);
+		errors.AddRange(ValidatePacks(candidates.Select(candidate => candidate.Pack), loaded));
 		if (errors.Count > 0) return [];
-		var candidates = Candidates(place, loaded, threat);
+		for (int i = 0; i < candidates.Length; i++) candidates[i] = candidates[i] with { Cost = Cost(candidates[i].Pack, place.Depth, threat, loaded) };
 		float budget = FloorBudget(place, threat);
 		if (budget > 0 && !candidates.Any(candidate => candidate.Cost <= budget))
 			errors.Add($"Depth {place.Depth} has no affordable eligible pack.");
@@ -191,7 +191,8 @@ public partial class EncounterCatalog : MobFactory
 	}
 
 	// Packs and monster scenes this catalog already validated, with the monster ID each scene claims. Authored packs do
-	// not change while the game runs, so each validates once per loaded catalog, not on every floor.
+	// not change while the game runs, so each validates once per loaded catalog, not on every floor. Definitions are read
+	// per call, never kept: the catalog outlives floors, and holding them would keep every monster's definition alive.
 	private readonly HashSet<MonsterPack> _validPacks = [];
 	private readonly HashSet<string> _validScenes = [];
 	private readonly Dictionary<string, string> _scenesById = [];
@@ -247,9 +248,9 @@ public partial class EncounterCatalog : MobFactory
 	/// Every pack that may spawn at <paramref name="place"/>, in catalog order: those at home there at their weight, then
 	/// those returning from shallower floors at their afterwards share, scaled down together to at most
 	/// <see cref="ReturningShare"/> of the floor's weight. A pack placed in several realms appears once per placement that
-	/// reaches the floor. Priced with <paramref name="priced"/>; without a profile every pack is free.
+	/// reaches the floor. Unpriced: <see cref="ValidPool"/> prices them once their packs validate.
 	/// </summary>
-	private Candidate[] Candidates(FloorPlace place, Loaded loaded, ThreatProfile priced)
+	private Candidate[] Candidates(FloorPlace place)
 	{
 		var home = new List<(MonsterPack Pack, float Weight)>();
 		var returning = new List<(MonsterPack Pack, float Weight)>();
@@ -269,7 +270,7 @@ public partial class EncounterCatalog : MobFactory
 			: Math.Min(1, ReturningShare / (1 - ReturningShare) * homeWeight / returningWeight);
 		return home.Concat(returning.Select(entry => (entry.Pack, Weight: entry.Weight * scale)))
 			.Where(entry => entry.Weight > 0)
-			.Select(entry => new Candidate(entry.Pack, entry.Weight, priced == null ? 0 : Cost(entry.Pack, place.Depth, priced, loaded)))
+			.Select(entry => new Candidate(entry.Pack, entry.Weight, 0))
 			.ToArray();
 	}
 

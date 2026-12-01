@@ -17,7 +17,7 @@ public class MonsterSpawnProfileTest
 	[TestCase]
 	public void ASharedMissingHabitatScalesThePackOnce()
 	{
-		var test = new Realm { Id = "test", Tag = new WorldTag { Id = "test", Kind = WorldTagKind.Realm }, Look = TestFactories.Look("garrison"), FloorCount = 5 };
+		var test = TestFactories.Realm("test");
 		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
 		MonsterPack Pack(string id, string[] members, float weight) =>
 			new() { Id = id, Members = members, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };

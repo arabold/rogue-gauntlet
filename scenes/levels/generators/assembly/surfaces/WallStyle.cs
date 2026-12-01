@@ -63,17 +63,23 @@ public partial class WallStyle : Resource
 	/// <summary>Structural piece set passed to <see cref="BoundaryWallBuilder.Build"/> for this family.</summary>
 	public BoundaryWallBuilder.WallPieces Pieces => new(FallbackStraight, Half, Short, Corner, TSplit, Crossing);
 
+	/// <summary>Every library piece the family may lay: its straights, accents, structural pieces, pillar and opening.</summary>
+	public IEnumerable<string> PieceNames
+	{
+		get
+		{
+			var names = Straight.Keys.Concat(Accents.Keys).Concat([Half, Short, Corner, TSplit, Crossing]).Concat(ExteriorOnly ?? []);
+			if (PillarEvery > 0) names = names.Append(Pillar);
+			return string.IsNullOrEmpty(Opening) ? names : names.Append(Opening);
+		}
+	}
+
 	public virtual string[] Validate()
 	{
 		var errors = new List<string>();
 		if (string.IsNullOrWhiteSpace(Id) || Library == null || Straight.Count == 0)
 			return [$"Wall style {Id}: assign an ID, the wall library and straight pieces."];
-		var names = Straight.Keys.Concat(Accents.Keys)
-			.Concat([Half, Short, Corner, TSplit, Crossing])
-			.Concat(ExteriorOnly ?? []);
-		if (PillarEvery > 0) names = names.Append(Pillar);
-		if (!string.IsNullOrEmpty(Opening)) names = names.Append(Opening);
-		errors.AddRange(names.Where(name => Library.FindItemByName(name) < 0).Select(name => $"Wall style {Id}: '{name}' is not in the wall library."));
+		errors.AddRange(PieceNames.Where(name => Library.FindItemByName(name) < 0).Select(name => $"Wall style {Id}: '{name}' is not in the wall library."));
 		if (Motifs.Any(motif => motif == null)) errors.Add($"Wall style {Id}: remove empty motif entries.");
 
 		return errors.ToArray();

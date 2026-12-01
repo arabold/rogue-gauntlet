@@ -59,6 +59,10 @@ public partial class Realm : Resource
 	/// <summary>The shops standing on realm floor <paramref name="floor"/>.</summary>
 	public IEnumerable<ShopPlacementProfile> ShopsOn(int floor) => Shops.Where(shop => shop?.Floor == floor);
 
+	/// <summary>The motifs floor <paramref name="floor"/> carries in some run, whatever a run draws.</summary>
+	public WorldTag[] MotifsPossibleOn(int floor) =>
+		[.. Motifs.Where(motif => motif?.Tag != null && motif.Spans(floor)).Select(motif => motif.Tag).Distinct()];
+
 	/// <summary>The motifs each floor of the realm carries in the run of <paramref name="runSeed"/>, indexed by floor number (index 0 unused).</summary>
 	public HashSet<WorldTag>[] MotifsByFloor(ulong runSeed)
 	{

@@ -7,8 +7,6 @@ using Godot;
 /// <summary>Floor-generation helpers: the authored realms, a stress pool and the floor-level connectivity contract.</summary>
 public static partial class TestFactories
 {
-	/// <summary>The authored realms, in run order.</summary>
-	public static readonly string[] RealmIds = ["garrison", "prison", "sewer", "mines", "cathedral"];
 	/// <summary>The first depth of each authored look: the Garrison's (shared by the Prison and Cathedral), the Sewer's and the Mines' jungle theme.</summary>
 	public static readonly uint[] ThemeDepths = [1, 11, 16];
 	/// <summary>The Garrison's gatekeeper floor, where the Forsaken Warden stands.</summary>
@@ -33,12 +31,9 @@ public static partial class TestFactories
 	/// </summary>
 	public static void ChangeRealmEncounters(MapGenerator generator, string realmId, System.Action<RealmEncounterProfile> change)
 	{
-		var atlas = generator.Atlas;
-		generator.Atlas = new WorldAtlas
-		{
-			Realms = [.. atlas.Realms.Select(realm => realm?.Id == realmId ? Changed(realm) : realm)],
-			UniqueFloorPlans = atlas.UniqueFloorPlans, Gauntlets = atlas.Gauntlets, Fountains = atlas.Fountains,
-		};
+		var atlas = (WorldAtlas)generator.Atlas.Duplicate();
+		atlas.Realms = [.. atlas.Realms.Select(realm => realm?.Id == realmId ? Changed(realm) : realm)];
+		generator.Atlas = atlas;
 
 		Realm Changed(Realm realm)
 		{

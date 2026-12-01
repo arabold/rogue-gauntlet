@@ -86,11 +86,13 @@ public sealed class WorldAudit
 		uint depth = _atlas.DepthOf(realm, floor);
 		string at = $"{realm.Id} floor {floor} (depth {depth})";
 		var look = realm.Look;
-		var motifs = MotifsAt(realm, floor);
-		bool gatekeeper = _encounters?.PlanEncounters(_atlas.Place(depth, 1))?.GatekeeperId != null && realm.BossProfile != null;
-		bool ordinary = !gatekeeper && !_atlas.ShopsAt(depth).Any();
+		var motifs = realm.MotifsPossibleOn(floor);
+		var tags = new HashSet<WorldTag>(motifs.Append(realm.Tag).Append(look).Where(tag => tag != null));
+		var place = _atlas.Place(depth, 1);
+		bool ordinary = _atlas.IsOrdinaryFloor(depth, _encounters, 1);
+		bool boss = _encounters?.PlanEncounters(place)?.GatekeeperId != null && realm.BossProfile != null;
 
-		var plans = gatekeeper ? [realm.BossProfile]
+		var plans = boss ? [realm.BossProfile]
 			: realm.FloorPlans.Where(plan => plan?.Profile != null && plan.Spans(floor)).Select(plan => plan.Profile)
 				.Concat(ordinary ? _atlas.UniqueFloorPlans.Where(plan => plan?.Profile != null && depth >= plan.FirstDepth && depth <= plan.LastDepth).Select(plan => plan.Profile) : [])
 				.ToList();
@@ -100,7 +102,7 @@ public sealed class WorldAudit
 
 		var placed = (_rooms?.Rooms ?? []).Where(room => room != null)
 			.SelectMany(room => room.Placements.Where(placement => placement != null).Select(placement => (Room: room, Placement: placement)))
-			.Where(candidate => Possible(candidate.Placement, realm, floor, motifs)).ToList();
+			.Where(candidate => Possible(candidate.Placement, realm, floor, tags)).ToList();
 		var rooms = new List<string>();
 		var headlines = new List<string>();
 		foreach (var (room, placement) in placed)
@@ -130,10 +132,10 @@ public sealed class WorldAudit
 			if (entrances.Length == 0) Gap(at, $"no entrance room is built in the {look} look");
 			foreach (var entrance in entrances) Use(entrance, look, motifs);
 			// The descent room builds in the look of the realm below with that realm's first-floor motifs.
-			var descent = _atlas.Place(depth, 1)?.DescentLook;
+			var descent = place.DescentLook;
 			var exits = _rooms.Exits.Where(definition => definition != null && definition.SupportsLook(descent ?? look)).ToArray();
 			if (exits.Length == 0) Gap(at, $"no exit room is built in the {descent ?? look} look");
-			foreach (var exit in exits) Use(exit, descent ?? look, descent == null ? motifs : MotifsAt(_atlas.RealmAt(depth + 1), 1));
+			foreach (var exit in exits) Use(exit, descent ?? look, descent == null ? motifs : _atlas.RealmAt(depth + 1).MotifsPossibleOn(1));
 			if (ordinary && _atlas.Gauntlets != null && realm.HoldsGauntletOn(floor))
 			{
 				foreach (var gauntlet in _rooms.Gauntlets.Where(definition => definition != null && definition.SupportsLook(look))) Use(gauntlet, look, motifs);
@@ -151,22 +153,24 @@ public sealed class WorldAudit
 				corridors.Add($"{style.Id} ({string.Join(", ", style.Motifs.Where(motifs.Contains).Select(motif => motif.Id))})");
 		}
 
+		// The packs at home here in some run; returning ones are not the floor's own.
+		var packs = new List<MonsterPack>();
+		foreach (var pack in (_encounters as EncounterCatalog)?.Packs ?? [])
+		{
+			var admitting = pack?.Placements.Where(placement => placement != null && Possible(placement, realm, floor, tags)).ToList() ?? [];
+			_possible.UnionWith(admitting);
+			if (admitting.Count > 0) packs.Add(pack);
+		}
 		_floors.Add(new FloorSurvey(realm, floor, depth, plans.Select(plan => FileName(plan.ResourcePath)).Distinct().ToArray(), motifs,
-			[.. corridors], [.. rooms], [.. headlines], OwnPacks(realm, floor, motifs).Select(Describe).ToArray()));
+			[.. corridors], [.. rooms], [.. headlines], packs.Select(Describe).ToArray()));
 	}
-
-	/// <summary>The motifs floor <paramref name="floor"/> of <paramref name="realm"/> carries in some run.</summary>
-	private static WorldTag[] MotifsAt(Realm realm, int floor) =>
-		realm.Motifs.Where(motif => motif?.Tag != null && motif.Spans(floor)).Select(motif => motif.Tag).Distinct().ToArray();
 
 	/// <summary>
 	/// Whether <paramref name="placement"/> can admit floor <paramref name="floor"/> of <paramref name="realm"/> in some run:
-	/// every tag it requires is the realm's, its look or a motif the floor may carry, the floor lies in its window, and
-	/// its run chance is not zero.
+	/// the floor may carry <paramref name="tags"/> (its realm, look and possible motifs) and the run chance is not zero.
 	/// </summary>
-	private static bool Possible(PlacementProfile placement, Realm realm, int floor, WorldTag[] motifs) =>
-		placement.RunChance > 0 && floor >= placement.FirstFloor && floor <= (placement.LastFloor > 0 ? placement.LastFloor : realm.FloorCount)
-		&& placement.Requires.All(tag => tag != null && (tag.Equals(realm.Tag) || tag.Equals(realm.Look) || motifs.Contains(tag)));
+	private static bool Possible(PlacementProfile placement, Realm realm, int floor, IReadOnlySet<WorldTag> tags) =>
+		placement.RunChance > 0 && placement.Fits(tags, floor, realm.FloorCount);
 
 	/// <summary>Records that <paramref name="definition"/> (and, for a group, every room it can hold) is built in <paramref name="look"/> on a floor that may carry <paramref name="motifs"/>.</summary>
 	private void Use(RoomDefinition definition, WorldTag look, IEnumerable<WorldTag> motifs)
@@ -221,7 +225,7 @@ public sealed class WorldAudit
 	private void CheckStyles()
 	{
 		var liveStyles = new HashSet<Resource>();
-		var listed = new Dictionary<Resource, (string Id, List<string> Rooms)>();
+		var listed = new Dictionary<Resource, (string Id, WorldTag[] Motifs, List<string> Rooms)>();
 		foreach (var (definition, uses) in _uses)
 		{
 			if (definition is not RoomType type) continue;
@@ -236,7 +240,7 @@ public sealed class WorldAudit
 			foreach (var (style, tags, motifs, id) in type.Walls.Where(style => style != null).Select(style => ((Resource)style, style.Looks, style.Motifs, style.Id))
 				.Concat(type.Floors.Where(style => style != null).Select(style => ((Resource)style, style.Looks, style.Motifs, style.Id))))
 			{
-				if (!listed.TryGetValue(style, out var entry)) listed[style] = entry = (id, []);
+				if (!listed.TryGetValue(style, out var entry)) listed[style] = entry = (id, motifs, []);
 				entry.Rooms.Add(Local(type.Id));
 				if (uses.Any(use => WorldTag.Allows(tags, use.Look) && (motifs.Length == 0 || (use.Motif != null && motifs.Contains(use.Motif)))))
 					liveStyles.Add(style);
@@ -249,11 +253,9 @@ public sealed class WorldAudit
 					Dead($"{type.Id} step {step.Id}", $"needs {string.Join(" or ", step.Motifs.Select(motif => motif?.Id))}, which no floor drawing the room carries");
 			}
 		}
-		foreach (var (style, entry) in listed.Where(pair => !liveStyles.Contains(pair.Key)))
+		foreach (var (_, entry) in listed.Where(pair => !liveStyles.Contains(pair.Key)))
 			Dead(entry.Id, $"never builds: none of the rooms that list it ({string.Join(", ", entry.Rooms.Distinct())}) is built in its looks"
-				+ (Motifs(style).Length > 0 ? $" on a floor carrying {string.Join(" or ", Motifs(style).Select(motif => motif?.Id))}" : ""));
-
-		static WorldTag[] Motifs(Resource style) => style switch { WallStyle wall => wall.Motifs, FloorStyle floor => floor.Motifs, _ => [] };
+				+ (entry.Motifs.Length > 0 ? $" on a floor carrying {string.Join(" or ", entry.Motifs.Select(motif => motif?.Id))}" : ""));
 	}
 
 	/// <summary>Corridor wall families and steps that need motifs no floor of the realms using their corridors carries are dead.</summary>
@@ -273,10 +275,15 @@ public sealed class WorldAudit
 	{
 		foreach (var definition in _catalog.Where(definition => !_uses.ContainsKey(definition)))
 			Dead(definition.Id, "no floor draws it");
-		foreach (var room in (_rooms?.Rooms ?? []).Where(room => room != null))
-			for (int index = 0; index < room.Placements.Length; index++)
-				if (room.Placements[index] is { } placement && !_possible.Contains(placement))
-					Dead($"{room.Id} placement {index}", "admits no realm floor: its tags, window or run chance rule every floor out");
+		foreach (var room in (_rooms?.Rooms ?? []).Where(room => room != null)) DeadPlacements(room.Id, room.Placements);
+	}
+
+	/// <summary>Placements of <paramref name="owner"/> that no realm floor admits in any run.</summary>
+	private void DeadPlacements(string owner, PlacementProfile[] placements)
+	{
+		for (int index = 0; index < placements.Length; index++)
+			if (placements[index] is { } placement && !_possible.Contains(placement))
+				Dead($"{owner} placement {index}", "admits no realm floor: its tags, window or run chance rule every floor out");
 	}
 
 	/// <summary>Every depth needs a valid pool of packs; pack placements no realm floor admits are dead.</summary>
@@ -297,15 +304,8 @@ public sealed class WorldAudit
 		}
 		if (placeholders.Count > 0)
 			_findings.Add(new(WorldFindingKind.Placeholder, "encounters", $"depths {Ranges(placeholders)} have no pack of their own and use the development fallback"));
-		foreach (var pack in catalog?.Packs.Where(pack => pack != null) ?? [])
-			for (int index = 0; index < pack.Placements.Length; index++)
-				if (pack.Placements[index] is { } placement && !RealmFloors().Any(at => Possible(placement, at.Realm, at.Floor, MotifsAt(at.Realm, at.Floor))))
-					Dead($"pack {pack.Id} placement {index}", "admits no realm floor: its tags, window or run chance rule every floor out");
+		foreach (var pack in catalog?.Packs.Where(pack => pack != null) ?? []) DeadPlacements($"pack {pack.Id}", pack.Placements);
 	}
-
-	/// <summary>Every floor of every realm.</summary>
-	private IEnumerable<(Realm Realm, int Floor)> RealmFloors() =>
-		_atlas.Realms.Where(realm => realm != null).SelectMany(realm => Enumerable.Range(1, realm.FloorCount).Select(floor => (realm, floor)));
 
 	/// <summary>Every loot pool should offer something at every depth; entries no depth can drop are dead.</summary>
 	private void CheckLoot()
@@ -320,11 +320,6 @@ public sealed class WorldAudit
 					Dead($"loot pool {name}", $"{FileName(entry.Item.ResourcePath)} drops at no depth from 1 to {LastDepth}");
 		}
 	}
-
-	/// <summary>The packs at home on floor <paramref name="floor"/> of <paramref name="realm"/> in some run, not counting returning ones.</summary>
-	private IEnumerable<MonsterPack> OwnPacks(Realm realm, int floor, WorldTag[] motifs) =>
-		(_encounters as EncounterCatalog)?.Packs.Where(pack => pack != null && pack.Placements.Any(placement => placement != null
-			&& Possible(placement, realm, floor, motifs))) ?? [];
 
 	/// <summary>
 	/// The survey as a Markdown page: findings first, then per realm floor its plans, motifs, ordinary and headline rooms

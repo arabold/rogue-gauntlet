@@ -118,7 +118,7 @@ public static partial class RoomAssembler
 				{
 					var step = steps[index];
 					if (step.WallStyles.Length > 0 && !step.WallStyles.Contains(walls.Id)) continue;
-					if (!step.SuitsMotifs(options.Motifs)) continue;
+					if (!WorldTag.Suits(step.Motifs, options.Motifs)) continue;
 					using var chanceRng = blueprint.Random($"step:{index}:{step.Id}:chance");
 					if (chanceRng.Randf() >= step.Chance) continue;
 					using var stepRng = blueprint.Random($"step:{index}:{step.Id}");

@@ -22,7 +22,7 @@ public class WorldAuditTest
 	{
 		var audit = WorldAudit.OfShippedContent(TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath), TestFactories.RoomPool(),
 			TestFactories.Load<MobFactory>(TestFactories.EncounterCatalogPath),
-			TestFactories.Load<ThreatProfile>("res://scenes/levels/encounters/threat_profile.tres"));
+			TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath));
 		foreach (var finding in audit.Findings.Where(finding => finding.Kind != WorldFindingKind.Gap)) GD.Print(finding);
 		AssertArray(audit.Gaps.Select(finding => finding.ToString()).ToArray()).IsEmpty();
 	}
@@ -40,7 +40,7 @@ public class WorldAuditTest
 		var corridors = TestFactories.Load<DungeonTileFactory>("res://scenes/levels/realms/garrison_corridors.tres");
 		Realm RealmIn(string look) => new()
 		{
-			Id = look, Tag = new WorldTag { Id = look, Kind = WorldTagKind.Realm }, Look = TestFactories.Look(look), FloorCount = 1, Corridors = corridors,
+			Id = look, Tag = TestFactories.RealmTag(look), Look = TestFactories.Look(look), FloorCount = 1, Corridors = corridors,
 			FloorPlans = [new FloorPlanChoice { Profile = plan }],
 		};
 		Realm garrison = RealmIn("garrison"), jungle = RealmIn("jungle");

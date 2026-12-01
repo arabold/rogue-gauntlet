@@ -32,9 +32,8 @@ public class RoomAssemblyTest
 	{
 		var pool = TestFactories.RoomPool();
 		var errors = RoomTypes().Concat(pool.AllDefinitions).Distinct().SelectMany(type => type.Validate()).ToList();
-		foreach (string id in TestFactories.RealmIds)
+		foreach (var realm in TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Realms)
 		{
-			var realm = TestFactories.Load<Realm>($"{Levels}realms/{id}.tres");
 			errors.AddRange(realm.Validate());
 			if (realm.Corridors != null) errors.AddRange(realm.Corridors.Validate());
 		}
