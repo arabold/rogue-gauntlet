@@ -82,7 +82,7 @@
   },
   "rig": {
     "clips": [
-      "Idle_A", "Walking_A", "Running_A", "Melee_1H_Slash", "Hit_A", "Death_A", "Death_A_Pose"
+      "Idle_A", "Walking_A", "Running_A", "Melee_1H_Slash", "Melee_2H_Slam", "Hit_A", "Death_A", "Death_A_Pose"
     ],
     "idle": "Idle_A",
     "arm_fractions": {"elbow": 0.37, "wrist": 0.68, "hand": 0.73},

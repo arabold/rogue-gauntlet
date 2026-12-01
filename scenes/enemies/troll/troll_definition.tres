@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/enemies/troll/troll_behavior.tres" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+
+[resource]
+script = ExtResource("script")
+Id = "troll"
+DisplayName = "Troll"
+Archetype = 4
+BalanceDepth = 18.0
+SpeedScale = 0.85
+MaxHealth = 62.0
+MoveSpeed = 3.4
+Loot = ExtResource("loot")
+Behavior = ExtResource("behavior")
+Armor = 3.0
+ThreatLevel = 22.0
