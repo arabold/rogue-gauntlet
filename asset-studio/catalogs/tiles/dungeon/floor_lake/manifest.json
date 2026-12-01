@@ -1,8 +1,8 @@
 {
   "key": "dungeon/floor_lake",
-  "inputs": "bb8a6c8e05dd18a49f4e51aaabb0b0706477244d97769735982a53e5d4e7db1f",
+  "inputs": "1ce31964b6abfe7d2306bd9ecdb751b30fd931ea8a85b6b55cf70951fc5a64d5",
   "files": {
-    "lineup.png": "ae65da846edffe7a0caed37a3a72d786c0d339042bce381f12155b9dc235a776"
+    "lineup.png": "a588c4406a292108b7d2775cb3239d17fd5bd909e6ed9ad1a0c434c938e7214b"
   },
   "metadata": {
     "recipe": {
@@ -29,33 +29,6 @@
         "rock_tones": [
           "rock",
           "rock_dark"
-        ]
-      },
-      "colors": {
-        "bank": [
-          143,
-          132,
-          126
-        ],
-        "bed": [
-          40,
-          56,
-          54
-        ],
-        "rock": [
-          107,
-          92,
-          83
-        ],
-        "rock_dark": [
-          92,
-          79,
-          72
-        ],
-        "water": [
-          54,
-          132,
-          148
         ]
       },
       "pieces": {
@@ -98,8 +71,7 @@
           "range": [
             0.57,
             0.97
-          ],
-          "roughness": 0.85
+          ]
         },
         "bed": {
           "swatch": "kaykit_03",
@@ -132,8 +104,7 @@
             0.75
           ],
           "alpha": 0.55,
-          "roughness": 0.1,
-          "crease": 30
+          "roughness": 0.1
         }
       }
     },

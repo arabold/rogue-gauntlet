@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_catacomb",
-  "inputs": "0635b53f57b128f92b0461dd69ec104b31c6d55f997e90584a9aefe4b4e60163",
+  "inputs": "bb4577bc9d88ea56b94c8bea5dff83302f964e79038c34ea47a20b2815e4ae8e",
   "files": {
-    "lineup.png": "dc5e0bf196f661912d6fb53d5d6b80f7aaf8499aa78a57a07157e578e3c9728c"
+    "lineup.png": "4ddb581c0942cfd22836cce0cc66e087a7cff28d062176f5a75016799f83a235"
   },
   "metadata": {
     "recipe": {
@@ -10,6 +10,7 @@
       "kind": "wall",
       "style": "dressed",
       "reference": "dungeon_walls.reference.png",
+      "palette": "dungeon",
       "export": {
         "folder": "res://assets/custom-tiles/dungeon"
       },
@@ -42,13 +43,6 @@
           94
         ]
       },
-      "materials": {
-        "iron": {
-          "metallic": 0.4,
-          "roughness": 0.55,
-          "crease": 40
-        }
-      },
       "pieces": {
         "wall": [
           "A",
@@ -65,6 +59,18 @@
       },
       "budget": {
         "triangles": 8000
+      },
+      "materials": {
+        "iron": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.2,
+            0.6
+          ],
+          "metallic": 0.4,
+          "roughness": 0.55,
+          "crease": 40
+        }
       }
     },
     "report": {
@@ -248,14 +254,14 @@
       "errors": []
     },
     "models": {
-      "wall_catacomb_A.glb": "52c14def1cc1131c35709ef45fa06b89defaaa9cd5a740b603796a58561ac04f",
-      "wall_catacomb_B.glb": "31348983cfcecbe41414e53827199b10f183f78e7d91bfaf824a340a18326112",
-      "wall_catacomb_C.glb": "6f76b9f458dc27fe65c4eb57fbd5ae12054118a0c7a68d92b16eea4d1ca9b299",
-      "wall_catacomb_D.glb": "b7eded2e788b9f3f4ea66c5c89610a476c5aa0d2eec970aebde81367407a70b3",
-      "wall_catacomb_E.glb": "f850fbe6519e629518f2e94f0b14cfd6e8b1b467c7bca299227784685367fd51",
-      "wall_catacomb_F.glb": "94bc607673f63093672c9e0de826d6d55b9054c794ea9b4dd5a4bc74d7efefdd",
-      "wall_catacomb_half_A.glb": "17675d742e5529a48e2961ddf48278d2644b614e01c1bf6abd85f3cbecb4f3dc",
-      "wall_catacomb_half_B.glb": "cd6f263c8c471b27834055db6489497a8691fc0020eeaa34039d1f720e52d565"
+      "wall_catacomb_A.glb": "cf4e3c9dbb482c95b2efd57f6fa527f548c17667193c8a75af20f099ecce1c2a",
+      "wall_catacomb_B.glb": "e6148e6a0a26bebab4e93b703e8f0ff9e944d36c702e847ef3486194f1080a29",
+      "wall_catacomb_C.glb": "4d9dfe8c560f0740588e3a7e39f0fcf3fd8c0a07dd5692e68415d9a28265229c",
+      "wall_catacomb_D.glb": "9987769ddedc4de58355967b682694b1dbc2bcee99e2e3a3d21fae6745e434d6",
+      "wall_catacomb_E.glb": "4df89590fce3f8fb070d2ef2b0de7d2fac260f2c9059e1eda4d3d47bb8cf2a85",
+      "wall_catacomb_F.glb": "4b8b83320df2195924117b275fdd085139b17c97b7d5be876fe3f062d5530b79",
+      "wall_catacomb_half_A.glb": "fc59989dbbd0a212e02e07ba928999fe6e4623f98f4c633e99af395cf1557725",
+      "wall_catacomb_half_B.glb": "a9183b3d1b946d6e55c5f7d78b300ac741e953f6ebf743d5c12cf6ba2c548e82"
     }
   }
 }
