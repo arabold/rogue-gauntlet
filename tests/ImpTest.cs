@@ -18,10 +18,7 @@ public partial class ImpTest
 		using var scope = runner;
 		var hero = harness.Player;
 		var imp = TestFactories.SpawnHarnessMonster(harness, ImpScene, 1.3f);
-		AssertBool(imp.DefinitionValid).IsTrue();
-		hero.HurtBoxComponent.Armor = 0;
-		hero.MovementComponent.SetLookAtDirection(Vector3.Forward);
-		imp.MovementComponent.SetLookAtDirection(Vector3.Back);
+		TestFactories.FaceOff(harness, imp);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
 		float health = hero.HealthComponent.CurrentHealth;

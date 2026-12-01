@@ -1,6 +1,5 @@
 namespace RogueGauntlet.Tests;
 
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -22,16 +21,7 @@ public partial class TrollTest
 		using var scope = runner;
 		var hero = harness.Player;
 		var troll = TestFactories.SpawnHarnessMonster(harness, TrollScene, 7);
-		AssertBool(troll.DefinitionValid).IsTrue();
-		hero.HealthComponent.SetHealth(400, 400);
-		hero.HurtBoxComponent.Armor = 0;
-		hero.MovementComponent.SetLookAtDirection(Vector3.Forward);
-		troll.MovementComponent.SetLookAtDirection(Vector3.Back);
-		var hits = new List<CombatContactFeedback>();
-		hero.HurtBoxComponent.ContactResolved += (in CombatContactFeedback contact) =>
-		{
-			if (contact.Outcome == DamageOutcome.Damaged && contact.Context.OwnerNode == troll) hits.Add(contact);
-		};
+		var hits = TestFactories.FaceOff(harness, troll);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
 		// Out of the club's reach it slams the ground, and only after that readable wind-up do rocks land on the hero.

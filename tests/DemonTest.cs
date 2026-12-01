@@ -17,17 +17,13 @@ public partial class DemonTest
 	private const string SummonedImpScene = "res://scenes/enemies/demon/imp_summoned.tscn";
 
 	[TestCase]
-	public async Task ItsCleaveBurnsAndItCallsAtMostTwoImpsThatLeaveWithIt()
+	public async Task ItsCleaveBurnsAndItCallsImpsThatLeaveWithIt()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		var hero = harness.Player;
 		var demon = TestFactories.SpawnHarnessMonster(harness, DemonScene, 3.5f);
-		AssertBool(demon.DefinitionValid).IsTrue();
-		hero.HealthComponent.SetHealth(400, 400);
-		hero.HurtBoxComponent.Armor = 0;
-		hero.MovementComponent.SetLookAtDirection(Vector3.Forward);
-		demon.MovementComponent.SetLookAtDirection(Vector3.Back);
+		TestFactories.FaceOff(harness, demon);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
 		// Its call comes first while it is ready, and brings two imps.
@@ -45,22 +41,11 @@ public partial class DemonTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < health, 2);
 		AssertBool(hero.Burning).IsTrue();
 
-		// One imp falls; the next call, from beyond the cleave's reach, brings one back and never a third.
-		var fallen = Imps(harness)[0];
-		fallen.HealthComponent.TakeDamage(fallen.HealthComponent.MaxHealth);
-		await TestFactories.AwaitPhysicsUntil(runner, () => demon.EnemyBehaviorComponent.CurrentAction == EnemyAction.None, 2);
-		TestFactories.PlaceAt(demon, hero.GlobalPosition + Vector3.Forward * 6);
-		await TestFactories.AwaitPhysicsUntil(runner, () => harness.ExecuteCommand("monster_attack"), 12);
-		await TestFactories.AwaitPhysicsUntil(runner, () => LivingImps(harness) == 2, 2.5f);
-		await TestFactories.AwaitPhysicsUntil(runner, () => demon.EnemyBehaviorComponent.CurrentAction == EnemyAction.None, 2);
-		AssertInt(LivingImps(harness)).IsEqual(2);
-
+		// The summon's cap and refill are SummonSpell's, covered by MedusaTest; its imps leave with it.
 		demon.HealthComponent.TakeDamage(demon.HealthComponent.MaxHealth);
 		await TestFactories.AwaitPhysicsUntil(runner, () => Imps(harness).Length == 0, 2);
 	}
 
 	private static EnemyBase[] Imps(CombatHarness harness) => harness.Arena.GetChildren().OfType<EnemyBase>()
 		.Where(enemy => enemy.SceneFilePath == SummonedImpScene && !enemy.IsQueuedForDeletion()).ToArray();
-
-	private static int LivingImps(CombatHarness harness) => Imps(harness).Count(imp => !imp.IsDead);
 }

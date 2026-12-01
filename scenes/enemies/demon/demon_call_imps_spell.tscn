@@ -8,8 +8,6 @@
 resource_name = "Call Imps"
 script = ExtResource("profile")
 Monster = ExtResource("imp")
-BatchSize = 2
-MaximumAlive = 2
 MinimumDistance = 2.0
 MaximumDistance = 3.5
 

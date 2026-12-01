@@ -85,9 +85,9 @@ position = Vector3(0, 2.15, 0)
 position = Vector3(0, 1.15, 0)
 light_color = Color(1, 0.45, 0.12, 1)
 light_specular = 0.0
-omni_range = 4.0
+omni_range = 3.0
 script = ExtResource("glow_light")
-Energy = 1.6
+Energy = 1.4
 Profile = ExtResource("glow_flicker")
 
 [node name="BladeFlames" type="GPUParticles3D" parent="."]

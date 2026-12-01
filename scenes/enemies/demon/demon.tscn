@@ -146,7 +146,6 @@ Actor = NodePath("..")
 
 [node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
 ActionGate = NodePath("../ActorActionGateComponent")
-process_physics_priority = 1
 RotationSpeed = 5.0
 MaxTurnRate = 110.0
 ResistsKnockback = true

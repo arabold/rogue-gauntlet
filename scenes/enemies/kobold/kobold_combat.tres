@@ -22,7 +22,6 @@ resource_name = "Hatchet chop"
 script = ExtResource("action")
 Cooldown = 2.2
 MaximumRange = 2.4
-RiposteEligible = true
 Attack = SubResource("chop_attack")
 Style = &"axe.1h.chop"
 Duration = 0.7

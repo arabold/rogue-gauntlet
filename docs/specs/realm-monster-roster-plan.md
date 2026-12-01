@@ -122,7 +122,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 
 - **Packs:** each new pack is a `MonsterPack` in `scenes/levels/encounters/packs/`, listed in `encounter_catalog.tres`, with a matching archetype pack in `scripts/balance/params.py`; `simulate.py audit --only encounters` checks them.
 - **Motif preference and the audit:** `PlacementProfile` gains the `Prefers` and `PreferWeight` the [world placement plan](world-placement-plan.md#types) designed. The audit keys each placement by its realm tag alone; it should evaluate placements over the atlas's floors as `PlacementProfile.Fits` does, so motif weighting shows in its numbers.
-- **Summoners:** `derive` treats a monster's first damaging action as its primary attack, and the caster archetype prices homing darts and a heal. Derive from the game's `PrimaryOffense` instead, and price a summon as support: the summoned monster's threat times its `MaximumAlive`. This settles Medusa's hand-set threat and the summoned snake's off-target stats, and prices the ant queen and brood mother. The horned demon's summoned imp waits on the same fix.
+- **Summoners:** `derive` treats a monster's first damaging action as its primary attack, and the caster archetype prices homing darts and a heal. Derive from the game's `PrimaryOffense` instead, and price a summon as support: the summoned monster's threat times its `MaximumAlive`. This settles Medusa's hand-set threat and prices the ant queen and brood mother. Until then the summoned snake and the horned demon's summoned imp keep hand-set stats with no archetype, which `derive` leaves alone.
 - **Variants:** a tier is its own definition (archetype, `BalanceDepth`, threat) on its own scene, which instances the first tier's and overrides its material or scale; it keeps its own combat profile ([attack kits](monster-attack-kits-plan.md#family-tiers)).
 - **Room tags:** a new tag is a `WorldTag` of kind `Room` and an entry in each room type's `Tags`; monsters prefer it through their spawn profile and never name a room type.
 - **Cathedral:** a `cathedral_encounters.tres` named as `cathedral.tres`'s `Encounters`, with the Vampire Overlord as gatekeeper, the reliquary and a `MimicChance`. Today the audit reports the Overlord far off target (threat 1 against 38), so his two forms need a `derive` pass and a gatekeeper fit for his hall first. Until then the Cathedral has no nests, gatekeeper or mimics.
@@ -156,7 +156,7 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 7. **No living roots** (2026-12-01): the tentacle is the only grasper for now.
 8. **No revive and no fire weakness for the troll** (2026-12-01): the stone golem already rises again, so the Mines' gatekeeper does not; a fire weakness can wait.
 9. **Kobolds replace the gnome family** (2026-12-01) as the Mines' workers: kobolds and their shamans; the leprechaun becomes a kobold tier.
-10. **The horned demon calls imps** (2026-12-01) instead of a fire stomp: a burning greatsword cleave and a summon. Imps also come in flocks, on foot rather than flying.
+10. **The horned demon calls imps** (2026-12-01) instead of a fire stomp ([catalog](../monster-catalog/README.md)).
 
 ## Open decisions
 
