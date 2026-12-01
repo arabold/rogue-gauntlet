@@ -43,9 +43,6 @@ public abstract partial class FurnishingStep : Resource
 	/// <summary>Floor motifs (<see cref="Realm.Motifs"/>) this step needs, any one of them; none means every floor.</summary>
 	[Export] public WorldTag[] Motifs { get; set; } = [];
 
-	/// <summary>Whether the step runs on a floor carrying <paramref name="motifs"/>; null (previews) runs every step.</summary>
-	public bool SuitsMotifs(IReadOnlySet<WorldTag> motifs) => WorldTag.Suits(Motifs, motifs);
-
 	/// <summary>Places content and returns how many were placed; never throws on misfit.</summary>
 	public abstract int Furnish(RoomBlueprint room, RandomNumberGenerator rng);
 

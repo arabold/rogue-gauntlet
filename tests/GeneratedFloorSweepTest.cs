@@ -149,10 +149,6 @@ public class GeneratedFloorSweepTest
 	}
 
 	/// <summary>
-	/// How far a launcher's visible back stands off the wall behind it at its muzzle's height, by physics: negative
-	/// when sunk into the wall, large when floating in front of it.
-	/// </summary>
-	/// <summary>
 	/// How far the launcher's back stands off the wall behind it: rays from the back's middle row at muzzle height, at
 	/// its middle and a quarter of its width to each side, the nearest wall hit counting. A launcher centred on a tile
 	/// edge sits on the seam between two wall pieces, which a single ray through that seam would slip past.
@@ -640,7 +636,8 @@ public class GeneratedFloorSweepTest
 						_failures["doorway frames overlapping walls"].Add($"{label}: doorway {center} overlaps wall {w.Cell}");
 				}
 			}
-			foreach (string failure in WallsOutsideTheirMotifs(generator)) _failures["walls outside their motifs"].Add($"{label}: {failure}");
+			var laid = cells.Select(cell => itemCache[cell.Item].Name).ToHashSet();
+			foreach (string failure in WallsOutsideTheirMotifs(generator, laid)) _failures["walls outside their motifs"].Add($"{label}: {failure}");
 			foreach (string failure in TestFactories.ConnectivityFailures(generator)) _failures["connectivity"].Add($"{label}: {failure}");
 			foreach (string failure in MisplacedDoors(generator)) _failures["doors outside their doorways"].Add($"{label}: {failure}");
 			if (generator.GetNodeOrNull<Node3D>("CorridorProps") is { } corridorProps)
@@ -660,7 +657,7 @@ public class GeneratedFloorSweepTest
 		/// crystals or moss on the sewer's first floors. Room walls share the floor's wall grid, so pieces of the rooms'
 		/// own families do not count.
 		/// </summary>
-		private static IEnumerable<string> WallsOutsideTheirMotifs(MapGenerator generator)
+		private static IEnumerable<string> WallsOutsideTheirMotifs(MapGenerator generator, IReadOnlySet<string> laid)
 		{
 			var place = generator.CurrentPlace;
 			if (place == null) yield break;
@@ -675,14 +672,9 @@ public class GeneratedFloorSweepTest
 			var corridors = generator.CurrentRealm.Corridors;
 			var family = corridors.WallsFor(place.Motifs);
 			var foreign = corridors.MotifWalls.Append(corridors.Walls).Where(style => style != null && style != family)
-				.SelectMany(Pieces).Except(Pieces(family)).Except(rooms.SelectMany(room => Pieces(room.Walls))).ToHashSet();
-			var grid = generator.WallGridMap;
-			foreach (string name in grid.GetUsedCells().Select(cell => grid.MeshLibrary.GetItemName(grid.GetCellItem(cell))).Where(foreign.Contains).Distinct())
+				.SelectMany(style => style.PieceNames).Except(family.PieceNames).Except(rooms.SelectMany(room => room.Walls.PieceNames)).ToHashSet();
+			foreach (string name in laid.Where(foreign.Contains))
 				yield return $"wall piece {name} belongs to a corridor family the floor does not carry ([{string.Join(", ", place.Motifs)}], corridors in {family.Id})";
-
-			static IEnumerable<string> Pieces(WallStyle style) =>
-				style.Straight.Keys.Concat(style.Accents.Keys).Concat([style.Half, style.Short, style.Corner, style.TSplit, style.Crossing, style.Opening, style.Pillar])
-					.Where(name => !string.IsNullOrEmpty(name));
 		}
 
 		public void AssertHeld()

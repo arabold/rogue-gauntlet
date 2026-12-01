@@ -428,7 +428,9 @@ def encounters(match=None) -> Group:
                        f"{pack['first']}-{pack['last'] or ''}, outside the realm's {first}-{last}")
                 continue
             label = f"{name}: {pack['name']}"
-            lo = max(lo, first + int(pf.get(ls, "FirstFloor", 1)) - 1)
+            authored_first = first + int(pf.get(ls, "FirstFloor", 1)) - 1
+            authored_last = int(pf.get(ls, "LastFloor", 0))
+            lo = max(lo, authored_first)
             g.add(label, pf, ls, "Weight", float(pack["weight"]), exact=True)
             g.add(label, pf, ls, "FirstFloor", lo - first + 1, exact=True)
             if pack["last"] and pack["last"] <= last:
@@ -439,9 +441,8 @@ def encounters(match=None) -> Group:
                        "express; it returns on every deeper floor")
             else:
                 g.add(label, pf, ls, "LastFloor", 0, exact=True)
-            authored_last = int(pf.get(ls, "LastFloor", 0))
             g.rows.append([name, pack["name"], shown, pf.get(ls, "Weight"), pack["weight"],
-                           f"{first + int(pf.get(ls, 'FirstFloor', 1)) - 1}-{first + authored_last - 1 if authored_last else ''}",
+                           f"{authored_first}-{first + authored_last - 1 if authored_last else ''}",
                            f"{lo}-{pack['last'] or ''}"])
         for p in P.PACKS:
             lo, hi = _window(p, first, last)

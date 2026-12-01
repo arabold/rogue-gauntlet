@@ -18,6 +18,10 @@ public static partial class TestFactories
 	public static WorldTag Look(string id) => new() { Id = id, Kind = WorldTagKind.Look };
 	public static WorldTag Motif(string id) => new() { Id = id, Kind = WorldTagKind.Motif };
 	public static WorldTag RoomTag(string id) => new() { Id = id, Kind = WorldTagKind.Room };
+	public static WorldTag RealmTag(string id) => new() { Id = id, Kind = WorldTagKind.Realm };
+	/// <summary>A bare realm for synthetic atlases: its tag, a look and its floors.</summary>
+	public static Realm Realm(string id, string look = "garrison", int floors = 5) =>
+		new() { Id = id, Tag = RealmTag(id), Look = Look(look), FloorCount = floors };
 
 	/// <summary>
 	/// Load a scene for a runtime test; the caller owns (and may dispose) the runner. Suites share one engine and

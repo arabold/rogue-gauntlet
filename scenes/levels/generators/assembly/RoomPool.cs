@@ -6,8 +6,8 @@ using Godot;
 /// <summary>
 /// Assembles every room or room-group from weighted <see cref="RoomDefinition"/>s: entrances, exits and trap gauntlets
 /// from their own pools, every other slot from <see cref="Rooms"/>. Each definition gets its own seed from the
-/// layout stream. The authored pool is the catalog of every realm's definitions; <see cref="ForRealm"/> narrows it to
-/// one theme and <see cref="ForFloor"/> to the rooms one floor's realm schedule offers.
+/// layout stream. The authored pool is the catalog of every realm's definitions; <see cref="ForLook"/> narrows it to
+/// one look and <see cref="ForFloor"/> to the rooms placed on one floor.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -46,15 +46,15 @@ public partial class RoomPool : Resource
 	/// This view for one floor: the ordinary rooms its realm schedules there (all of this view's when the realm schedules
 	/// none), the floor's say over which rooms a layout or room group may draw (<see cref="RealmFloor.Offers"/>), the
 	/// one <paramref name="gauntlet"/> the run schedules there (none without), and on a floor that descends into another
-	/// look (<see cref="RealmFloor.DescentLook"/>) only the exits built in it. Throws when no exit is: a descent never
+	/// look (<see cref="FloorPlace.DescentLook"/>) only the exits built in it. Throws when no exit is: a descent never
 	/// quietly keeps the floor's own look.
 	/// </summary>
 	public RoomPool ForFloor(RealmFloor floor, RoomDefinition gauntlet = null)
 	{
-		var descent = floor?.DescentLook;
-		var exits = descent == null ? Exits : Exits.Where(def => def == null || def.SupportsLook(descent)).ToArray();
+		var descent = floor?.Place.DescentLook;
+		var exits = descent == null ? Exits : In(Exits, descent);
 		if (descent != null && Exits.Any(def => def != null) && !exits.Any(def => def != null))
-			throw new InvalidOperationException($"Room pool: no exit room is built in the {descent} look, which realm {floor.Realm.Id}'s last floor descends into.");
+			throw new InvalidOperationException($"Room pool: no exit room is built in the {descent} look, which realm {floor.Place.Realm.Id}'s last floor descends into.");
 		return new()
 		{
 			Look = Look, Floor = floor, Entrances = Entrances, Exits = exits,
@@ -68,13 +68,13 @@ public partial class RoomPool : Resource
 	/// look takes that look, anything else this view's look (null on the authored pool, which takes every style).
 	/// Layouts never name it, so every room of a floor builds in the look its pool resolves.
 	/// </summary>
-	public WorldTag LookOf(RoomDefinition definition) => Descends(definition) ? Floor.DescentLook : Look;
+	public WorldTag LookOf(RoomDefinition definition) => Descends(definition) ? Floor.Place.DescentLook : Look;
 
 	/// <summary>The motifs <paramref name="definition"/> builds with: the descent room takes the floor below's with its
-	/// look (<see cref="RealmFloor.DescentMotifs"/>), anything else this floor's; null without a floor (previews).</summary>
-	public IReadOnlySet<WorldTag> MotifsOf(RoomDefinition definition) => Descends(definition) ? Floor.DescentMotifs : Floor?.Motifs;
+	/// look (<see cref="FloorPlace.DescentMotifs"/>), anything else this floor's; null without a floor (previews).</summary>
+	public IReadOnlySet<WorldTag> MotifsOf(RoomDefinition definition) => Descends(definition) ? Floor.Place.DescentMotifs : Floor?.Place.Motifs;
 
-	private bool Descends(RoomDefinition definition) => Floor?.DescentLook != null && Exits.Contains(definition);
+	private bool Descends(RoomDefinition definition) => Floor?.Place.DescentLook != null && Exits.Contains(definition);
 
 	/// <summary>This view's look when <paramref name="definition"/> is built in another, so it prefers the styles this
 	/// floor does not use (<see cref="RoomAssemblyOptions.Contrast"/>); null when it builds in the floor's own.</summary>

@@ -959,9 +959,6 @@ public partial class MapGenerator : Node3D
 		}
 	}
 
-	/// <summary>The realm covering <paramref name="depth"/>; the deepest realm carries on below the last floor.</summary>
-	private Realm RealmAt(uint depth) => Atlas?.RealmAt(depth);
-
 	/// <summary>
 	/// The plan this floor builds from when <see cref="Profile"/> pins none: the realm's boss profile on a gatekeeper floor
 	/// (its boss room is sized for the gatekeeper, and the descent lies behind it), a unique plan the run scheduled here,
@@ -975,9 +972,8 @@ public partial class MapGenerator : Node3D
 		return CurrentRealm?.PickFloorPlan(rng, CurrentPlace.Floor, gauntlet: CurrentGauntlet != null);
 	}
 
-	/// <summary>A floor with neither a gatekeeper nor a shop, which a unique plan may take over.</summary>
-	private bool IsOrdinaryFloor(uint depth) =>
-		MobFactory?.PlanEncounters(Atlas?.Place(depth, RunSeed))?.GatekeeperId == null && Atlas?.ShopsAt(depth).Any() != true;
+	/// <summary>A floor of this run with neither a gatekeeper nor a shop (<see cref="WorldAtlas.IsOrdinaryFloor"/>).</summary>
+	private bool IsOrdinaryFloor(uint depth) => Atlas?.IsOrdinaryFloor(depth, MobFactory, RunSeed) ?? true;
 
 	/// <summary>
 	/// Floor-wide choices every layout attempt shares: the realm, the special encounters (planned before anything else,
@@ -986,17 +982,17 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	private void PrepareFloor()
 	{
-		var errors = (Atlas?.UniqueFloorPlans ?? []).SelectMany(plan => plan?.Validate() ?? ["MapGenerator: remove empty unique floor plan entries."])
-			.Concat(Atlas?.Gauntlets?.Validate() ?? []).ToArray();
+		var errors = Atlas?.ValidateRunContent() ?? [];
 		if (errors.Length > 0) throw new InvalidOperationException(string.Join("\n", errors));
 		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed);
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
+		var lookRooms = Rooms?.ForLook(realm?.Look);
 		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null
-			: RealmFloor.Create(Atlas, CurrentPlace, Rooms?.ForLook(realm.Look).Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)));
+			: RealmFloor.Create(CurrentPlace, lookRooms?.Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)));
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
-		_realmRooms = Rooms?.ForLook(realm?.Look).ForFloor(CurrentRealmFloor, CurrentGauntlet);
+		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
 	}
 

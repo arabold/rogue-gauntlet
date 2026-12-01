@@ -27,6 +27,7 @@ public partial class MonsterPack : Resource
 		if (string.IsNullOrWhiteSpace(Id)) errors.Add("Monster pack: assign a stable ID.");
 		if (Members is not { Length: > 0 }) errors.Add($"Monster pack {Id}: list its members.");
 		if (Placements.Length == 0 || Placements.Any(placement => placement == null)) errors.Add($"Monster pack {Id}: give it placements without empty entries.");
+		if (Placements.Any(placement => placement?.Headline == true)) errors.Add($"Monster pack {Id}: headlines are rooms; clear Headline on its placements.");
 		errors.AddRange(Placements.Where(placement => placement != null).SelectMany(placement => placement.Validate($"Monster pack {Id}")));
 		return errors.ToArray();
 	}

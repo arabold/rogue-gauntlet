@@ -53,15 +53,35 @@ public partial class WorldAtlas : Resource
 	/// motifs, and on a realm's last floor the look of the realm below and its first floor's motifs when the look differs.
 	/// Drawn from the run seed alone, so every floor and every layout attempt of a run agree on it; null without realms.
 	/// </summary>
-	public FloorPlace Place(uint depth, ulong runSeed)
+	public FloorPlace Place(uint depth, ulong runSeed) =>
+		RealmAt(depth) is { } realm ? Place(depth, realm, FloorOf(depth), realm.MotifsByFloor(runSeed), runSeed) : null;
+
+	/// <summary>The place of every floor of <paramref name="realm"/> in the run, indexed by floor (0 unused), its motifs drawn once.</summary>
+	public FloorPlace[] PlacesOf(Realm realm, ulong runSeed)
 	{
-		if (RealmAt(depth) is not { } realm) return null;
-		int floor = FloorOf(depth);
+		var motifs = realm.MotifsByFloor(runSeed);
+		var places = new FloorPlace[realm.FloorCount + 1];
+		for (int floor = 1; floor <= realm.FloorCount; floor++) places[floor] = Place(DepthOf(realm, floor), realm, floor, motifs, runSeed);
+		return places;
+	}
+
+	private FloorPlace Place(uint depth, Realm realm, int floor, HashSet<WorldTag>[] motifs, ulong runSeed)
+	{
 		var below = depth == LastDepthOf(realm) ? RealmAt(depth + 1) : null;
 		bool descends = below?.Look != null && !below.Look.Equals(realm.Look);
-		return new FloorPlace(this, depth, TierOf(realm), floor, realm, realm.MotifsByFloor(runSeed)[floor],
+		return new FloorPlace(this, depth, floor, realm, motifs[floor],
 			descends ? below.Look : null, descends ? below.MotifsByFloor(runSeed)[1] : null, runSeed);
 	}
+
+	/// <summary>The realm whose tag is <paramref name="tag"/>; null when no realm carries it.</summary>
+	public Realm RealmTagged(WorldTag tag) => tag?.Kind == WorldTagKind.Realm ? Realms.FirstOrDefault(realm => tag.Equals(realm?.Tag)) : null;
+
+	/// <summary>
+	/// Whether <paramref name="depth"/> is an ordinary floor of the run: neither a gatekeeper (as <paramref name="encounters"/>
+	/// plans it) nor a shop holds it, so a one-off plan, a gauntlet or a headline room may take it.
+	/// </summary>
+	public bool IsOrdinaryFloor(uint depth, MobFactory encounters, ulong runSeed) =>
+		encounters?.PlanEncounters(Place(depth, runSeed))?.GatekeeperId == null && !ShopsAt(depth).Any();
 
 	public string[] Validate()
 	{
@@ -71,10 +91,14 @@ public partial class WorldAtlas : Resource
 		foreach (var twice in Realms.Where(realm => realm != null).GroupBy(realm => realm).Where(group => group.Count() > 1))
 			errors.Add($"{name}: realm {twice.Key.Id} is listed more than once.");
 		errors.AddRange(Realms.Where(realm => realm != null).SelectMany(realm => realm.Validate()));
-		errors.AddRange(UniqueFloorPlans.SelectMany(plan => plan?.Validate() ?? [$"{name}: remove empty unique floor plan entries."]));
-		errors.AddRange(Gauntlets?.Validate() ?? []);
+		errors.AddRange(ValidateRunContent());
 		return errors.ToArray();
 	}
+
+	/// <summary>The run's one-off floors and gauntlets, which generation checks before every floor.</summary>
+	public string[] ValidateRunContent() =>
+		[.. UniqueFloorPlans.SelectMany(plan => plan?.Validate() ?? [$"{(string.IsNullOrEmpty(ResourcePath) ? nameof(WorldAtlas) : ResourcePath)}: remove empty unique floor plan entries."]),
+			.. Gauntlets?.Validate() ?? []];
 
 	/// <summary>The first depth of the realm at <paramref name="index"/>; past the last realm, one below its floors.</summary>
 	private uint FirstDepthAt(int index) => 1 + (uint)Realms.Take(index).Sum(realm => realm?.FloorCount ?? 0);

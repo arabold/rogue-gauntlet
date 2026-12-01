@@ -164,7 +164,7 @@ public partial class MapGenerationHarness : Node3D
 			Generator.GenerateMap(false);
 			FrameFloor();
 			string profileName = Generator.CurrentProfile?.ResourcePath.GetFile().GetBaseName() ?? "custom";
-			string descent = Generator.CurrentRealmFloor?.DescentLook is { } look ? $" · descends into the {look} look" : "";
+			string descent = Generator.CurrentPlace?.DescentLook is { } look ? $" · descends into the {look} look" : "";
 			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Seed {Seed} · {Generator.Floor.Rooms.Count} rooms{descent}";
 			Airflow?.Bind(Generator);
 		}

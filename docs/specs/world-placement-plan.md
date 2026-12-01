@@ -236,7 +236,7 @@ Slice 1: the atlas, tags and the floor's place (behavior-neutral; implemented)
 + scenes/world/WorldTag.cs                            looks and motifs, equal by ID
 + scenes/world/tags/{looks,motifs}/*.tres             garrison, sewer, jungle; undead, decay, warband, flooded, crystals, vampire
 + scenes/world/WorldAtlas.cs, world_atlas.tres        the realms in order with the labyrinth, gauntlets and fountains; depths computed
-+ scenes/world/FloorPlace.cs                          depth, tier, realm floor, look, motifs and descent look
++ scenes/world/FloorPlace.cs                          depth, realm floor, motifs and the descent room's look and motifs
 ~ scenes/levels/generators/Realm.cs                   FloorCount and Look; motif draws per floor (MotifsByFloor)
 ~ scenes/levels/generators/MapGenerator*.cs           Atlas replaces Realms, UniqueFloorPlans, Gauntlets and Fountains; CurrentPlace
 ~ scenes/levels/generators/RealmFloor.cs              built from the floor's place
