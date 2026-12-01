@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://dgwnbqtnuftxh"
-path="res://.godot/imported/dagger_succubus.glb-2c13cb454a087373dfe0ff1126c62e05.scn"
+path="res://.godot/imported/dagger_succubus.glb-409ca0c067426322dbda80a857db6e28.scn"
 
 [deps]
 
 source_file="res://assets/custom-monsters/demon/dagger_succubus.glb"
-dest_files=["res://.godot/imported/dagger_succubus.glb-2c13cb454a087373dfe0ff1126c62e05.scn"]
+dest_files=["res://.godot/imported/dagger_succubus.glb-409ca0c067426322dbda80a857db6e28.scn"]
 
 [params]
 
