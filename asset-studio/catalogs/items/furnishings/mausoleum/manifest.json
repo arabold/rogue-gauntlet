@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mausoleum",
-  "inputs": "f1aeed450a62f2f5e81af8828902b3c0b77637c2f6d186aca0afbea11e14926a",
+  "inputs": "5a92fdca6e752d020929fea06f2e7e521464746fba724ca3c1dc76b8ab7ae33e",
   "files": {
-    "mausoleum.glb": "d1e9271a744202ddc6708e2447b24b88a6b2c33cf89d2fa5dffe2f2da6f129c5",
-    "lineup.png": "c2915873f58ad264e467435fa4f513e2c96b52872abc22390a7b954948c6b9a3"
+    "mausoleum.glb": "dc53bfc2c18c2db1730dbb7991bc050aabe0f45e18a956a667ca014610097751",
+    "lineup.png": "a533a94794488aa539ae93b483f02d0ae8780a051b70c0e8bd5c72dc46259355"
   },
   "metadata": {
     "report": {

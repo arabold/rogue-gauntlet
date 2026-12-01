@@ -1,0 +1,93 @@
+{
+  "key": "furnishings/weapon_rack",
+  "inputs": "ed346a55dd5640ff31e7ce3285faf43b32cc5c8f8e299721b435316e8d1abe9a",
+  "files": {
+    "weapon_rack.glb": "d745eb6eec092d9413390768056f1e771ae2e7492962322f6db33ed99498a4e2",
+    "lineup.png": "15d734b802d8a19b712d29e2e074a9fe5b9e654e2efaef1ba700d7fbac25930d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2206,
+      "bounds": [
+        [
+          -1.1685208082199097,
+          -0.006606066599488258,
+          -0.38614529371261597
+        ],
+        [
+          1.1731902360916138,
+          2.799999952316284,
+          0.38614529371261597
+        ]
+      ],
+      "dimensions": [
+        2.3417110443115234,
+        2.8066060189157724,
+        0.7722905874252319
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.7121605291488212
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Weapon Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "weapon_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2900,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/barracks/weapon_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

@@ -12,12 +12,19 @@ an emissive copy of the material.
 
 from core.export import KAYKIT_SAMPLER, MATTE_ROUGHNESS, dungeon_atlas, export_static
 
-# Studio material slot -> pack swatch.
+# The stretch of a swatch's ramp a slot spans by default: KayKit's props run from about .1 at their top to .86 at their foot.
+RAMP = (0.04, 0.94)
+# Cast iron is the pack's dark stone swatch, which continues its iron swatch's ramp darker. Bodies take most of it and
+# frames its darker half; fasteners (bolts, rivets, hubs) take its light top, so they stand out by the ramp alone. Pipe
+# bolts take the dark foot of the pipes' own swatch instead, studs darker than the pipe they hold.
+CAST_IRON = 'stone_dark'
+# Studio material slot -> pack swatch, or (swatch, ramp stretch) where a slot needs its own part of the ramp.
 SWATCHES = {
     'wood': 'wood', 'wood_dark': 'wood_dark', 'bark': 'wood_dark', 'wood_light': 'wood_light', 'endgrain': 'wood_light',
     'stone': 'stone', 'stone_dark': 'stone_dark', 'stone_light': 'stone_light', 'marble': 'stone', 'marble_dark': 'stone_dark',
     'rock': 'wood_dark', 'rock_dark': 'stone_dark',
-    'iron': 'stone', 'iron_dark': 'stone_dark', 'steel': 'silver', 'pot': 'stone_dark', 'pot_inner': 'black',
+    'iron': (CAST_IRON, (0.2, 0.96)), 'iron_dark': (CAST_IRON, (0.45, 0.96)), 'bolt': (CAST_IRON, (0.0, 0.1)),
+    'steel': 'silver', 'pot': CAST_IRON, 'pot_inner': 'black',
     'copper': 'wood_light', 'gold': 'gold', 'trim': 'gold', 'silver': 'silver',
     'wax': 'cream', 'wick': 'wood_dark', 'flame': 'gold', 'coal': 'black',
     'cloth_red': 'red', 'cloth_blue': 'blue', 'cloth_green': 'green', 'linen': 'tan', 'leather': 'wood_dark',
@@ -29,7 +36,7 @@ SWATCHES = {
     'crust': 'wood_light', 'crumb': 'tan', 'cheese': 'yellow', 'rind': 'gold', 'herb': 'green', 'lavender': 'lavender',
     'leaf': 'green',
     # Sewer fixtures: the slimy wall's drain pipe and slime.
-    'pipe': 'wood_dark', 'slime': 'green',
+    'pipe': 'wood_dark', 'pipe_bolt': ('wood_dark', (0.78, 0.96)), 'slime': 'green',
     # Mines: pyrite, crystals and the lantern's warm core.
     'ore_gold': 'gold', 'ore_crystal': 'crystal', 'ore_crystal_blue': 'blue', 'lantern_glow': 'gold',
 }
@@ -49,8 +56,8 @@ def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, 
     slot_crease = slot_crease or {}
     materials = {
         slot: {
-            'swatch': SWATCHES[slot],
-            'range': (0.04, 0.94),
+            'swatch': SWATCHES[slot] if isinstance(SWATCHES[slot], str) else SWATCHES[slot][0],
+            'range': RAMP if isinstance(SWATCHES[slot], str) else SWATCHES[slot][1],
             'metallic': 0.0,
             'roughness': MATTE_ROUGHNESS,
             'crease': float(slot_crease.get(slot, crease)),

@@ -1,0 +1,87 @@
+{
+  "key": "furnishings/shackles",
+  "inputs": "952595e7c3b4b58aff9c5a1d7938b2b21a78a304722d7adae1f75f68519362c1",
+  "files": {
+    "shackles.glb": "831887fd0901ef46f15d0938ae86e052e43eeb798b627ac80e365b72e37e7190",
+    "lineup.png": "2fc84f5362c41b7b1156b6a073d6dc3712b074e3d3b5c32fcfde387901fb63d5"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1252,
+      "bounds": [
+        [
+          -0.699999988079071,
+          1.3700000047683716,
+          0.0
+        ],
+        [
+          0.699999988079071,
+          2.6700000762939453,
+          0.3100000023841858
+        ]
+      ],
+      "dimensions": [
+        1.399999976158142,
+        1.3000000715255737,
+        0.3100000023841858
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05571957938275024
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Shackles",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "shackles"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1600,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/ruins/shackles.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

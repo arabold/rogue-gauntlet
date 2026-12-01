@@ -29,7 +29,7 @@ from items.furnishing_kit import (block, cushion, post, rod, ball, bend, framed,
 CREASE = {
     **{slot: 35 for slot in ('wood', 'wood_dark', 'wood_light', 'endgrain', 'bark', 'stone', 'stone_dark', 'marble',
                              'marble_dark', 'rock', 'rock_dark', 'ore_gold', 'ore_crystal')},
-    **{slot: 40 for slot in ('iron', 'iron_dark', 'steel', 'gold', 'silver', 'trim', 'web')},
+    **{slot: 40 for slot in ('iron', 'iron_dark', 'bolt', 'pipe_bolt', 'steel', 'gold', 'silver', 'trim', 'web')},
     **{slot: 75 for slot in ('pot', 'pot_inner', 'stone_light')},
     **{slot: 60 for slot in ('flame', 'liquid', 'lantern_glow')},
 }
@@ -479,7 +479,7 @@ def pot_rack():
     a = Assembly()
     for s in (-1, 1):
         a.add(block((.14, .16, .5), (s * .86, 2.64, .25)), 'iron_dark')
-        a.add(rivet((s * .86, 2.73, .12), .05, (0, 1, 0)), 'steel')
+        a.add(rivet((s * .86, 2.73, .12), .05, (0, 1, 0)), 'bolt')
     a.add(rod((-1.0, 2.64, .42), (1.0, 2.64, .42), .06), 'iron')
     for x in (-.55, 0, .55):
         a.add(rod((x, 2.66, .42), (x, 2.38, .42), .03, 6), 'iron')
@@ -655,7 +655,7 @@ def shackles():
     a = Assembly()
     a.add(block((1.4, .34, .1), (0, 2.5, .05)), 'iron_dark')
     for x in (-.6, -.2, .2, .6):
-        a.add(rivet((x, 2.5, .1), .055), 'steel')
+        a.add(rivet((x, 2.5, .1), .055), 'bolt')
     for x, links in ((-.4, 5), (.4, 4)):
         a.add(rod((x, 2.4, .06), (x, 2.4, .2), .045), 'iron')
         end = chain(a, x, 2.34, links, .16)
@@ -746,7 +746,7 @@ def torture_rack():
         # Iron straps bind each rail to its leg.
         for z in (-.56, .56):
             a.add(block((.34, .36, .05), (x, top - .12, z + np.sign(z) * .13), .015), 'iron_dark')
-            a.add(rivet((x, top - .06, z + np.sign(z) * .16), .05, (0, 0, np.sign(z))), 'steel')
+            a.add(rivet((x, top - .06, z + np.sign(z) * .16), .05, (0, 0, np.sign(z))), 'bolt')
         # Roller: a turned drum with iron bands, its axle through both legs and out the front.
         a.add(rod((x, roll, -.46), (x, roll, .46), .16, 10), 'wood_light')
         a.add(rod((x, roll, -.74), (x, roll, .84), .06, 8), 'iron')
@@ -774,7 +774,7 @@ def torture_rack():
     wheel = outline(np.column_stack([np.cos(angles), np.sin(angles)]) * np.where(np.arange(teeth * 2) % 2, .24, .31)[:, None])
     a.add(facade(wheel, .08, .72).translate((1.32, roll, 0)), 'iron_dark')
     a.add(block((.3, .08, .08), (0, 0, 0), .015).rotate((0, 0, 52)).translate((1.37, roll - .36, .72)), 'iron')
-    a.add(rivet((1.32, roll - .42, .76), .05), 'steel')
+    a.add(rivet((1.32, roll - .42, .76), .05), 'bolt')
     return a.build()
 
 
@@ -807,7 +807,7 @@ def stocks():
     a.add(block((.2, .2, .09), (.56, seam - .28, .17), .03), 'iron_dark')
     a.cut(block((.04, .07, .06), (.56, seam - .3, .22), .01), 'socket')
     for x in (-.5, .5):
-        a.add(rivet((x, 2.38, .15), .05), 'steel')
+        a.add(rivet((x, 2.38, .15), .05), 'bolt')
     return a.build()
 
 
@@ -820,7 +820,7 @@ def hanging_cage(bones=False):
     # Wall plate, arm and brace (flat back on z = 0).
     a.add(facade(outline([(-.32, 3.1), (.32, 3.1), (.36, 3.68), (0, 3.94), (-.36, 3.68)]), .14, 0), 'iron_dark')
     for y in (3.3, 3.7):
-        a.add(rivet((0, y, .14), .08), 'steel')
+        a.add(rivet((0, y, .14), .08), 'bolt')
     a.add(block((.17, .18, cz + .14), (0, 3.62, (cz + .14) / 2), .03), 'iron')
     a.add(bend([(0, 3.2, .1), (0, 3.36, .38), (0, 3.5, .62), (0, 3.58, cz - .16)], [.055] * 4, 6), 'iron_dark')
     end = chain(a, 0, 3.5, 3, cz, 1.45)
@@ -931,7 +931,7 @@ def iron_maiden(open=False):
     for y in (.62, 1.3, 1.9):
         for x in (-.42, .42):
             if not (open and x > 0):
-                a.add(rivet((x, y, front + .03), .05), 'steel')
+                a.add(rivet((x, y, front + .03), .05), 'bolt')
     a.add(block((.62, .12, .14), (0, 2.5, front - .01), .04), 'iron')
     for x in (-.15, .15):
         a.cut(ball((x, 2.39, front + .02), (.09, .07, .09), 8), 'socket')
@@ -1172,7 +1172,7 @@ def fallen_beam():
     board(a, rng, (4.0, .64, .64), (0, 0, 0), chips=4, wobble=0)
     a.add(block((.22, .72, .72), (1.1, 0, 0), .04), 'iron_dark')
     for y in (-.2, .2):
-        a.add(rivet((1.1, y, .36), .065), 'steel')
+        a.add(rivet((1.1, y, .36), .065), 'bolt')
     tip = [(1.55 + .22 * (i % 2) + .1 * (i % 3), -.36 + .72 * i / 6) for i in range(7)]
     a.cut(facade(outline(tip + [(2.4, .36), (2.4, -.36)]), .9, -.45), 'endgrain')
     beam = turned(a.build(), 9, 'z')
@@ -1474,7 +1474,7 @@ def flange(a, center, axis, radius=PIPE + .08, depth=.12, bolts=6):
     for k in range(bolts):
         angle = 2 * np.pi * (k + .5) / bolts
         point = center + axis * depth / 2 + (np.cos(angle) * t1 + np.sin(angle) * t2) * (radius - .09)
-        a.add(rivet(tuple(point), .05, tuple(axis)), 'iron')
+        a.add(rivet(tuple(point), .05, tuple(axis)), 'pipe_bolt')
 
 
 def elbow(a, start, corner, end, radius=PIPE, steps=7):
@@ -1532,7 +1532,7 @@ def pipe_outlet():
     a.add(block((.6, .14, .8), (0, y - .34, .1), .02) ^ rod((0, y, -.3), (0, y, mouth - .14), .41, 14), 'slime')
     a.add(rod((0, y, mouth - .16), (0, y, mouth - .08), .43, 14) ^ block((1, .26, .3), (0, y - .33, mouth - .12), 0), 'iron')
     for x in (-.22, 0, .22):
-        a.add(rivet((x, y - .3, mouth - .08), .04), 'steel')
+        a.add(rivet((x, y - .3, mouth - .08), .04), 'bolt')
     for x in (-.2, 0, .2):
         a.add(rod((x, y - .5, mouth - .2), (x, y + .5, mouth - .2), .045, 6), 'iron')
     return a.build()
@@ -1551,7 +1551,7 @@ def pipe_run():
     for x in (-.75, .55):
         a.add(block((.16, .16, -.25 - bracket), (x, y, (bracket - .25) / 2), .03), 'iron_dark')
         a.add(torus(r + .03, .045, 0, 14, 6).rotate((0, 0, 90)).translate((x, y, z)), 'iron')
-        a.add(rivet((x, y + .1, -.25), .045, (0, 0, 1)), 'steel')
+        a.add(rivet((x, y + .1, -.25), .045, (0, 0, 1)), 'bolt')
     a.add(torus(r + .03, .045, 0, 14, 6).translate((-1.3, .45, z)), 'iron')
     return a.build()
 
@@ -1572,11 +1572,11 @@ def sluice_gate():
     for y in (.72, 1.9):
         a.add(block((1.76, .16, .06), (0, y, -.03), .02), 'iron')
         for x in (-.6, -.2, .2, .6):
-            a.add(rivet((x, y, 0), .045), 'steel')
+            a.add(rivet((x, y, 0), .045), 'bolt')
     a.add(rod((0, 2.1, -.12), (0, 2.5, -.12), .08, 8), 'iron')
     a.add(block((.62, .3, .62), (0, 2.86, -.04), .05), 'iron_dark')
     for x in (-.22, .22):
-        a.add(rivet((x, 2.86, .27), .045), 'steel')
+        a.add(rivet((x, 2.86, .27), .045), 'bolt')
     a.add(rod((0, 2.9, -.04), (0, 3.3, -.04), .07, 8), 'iron')
     wheel(a, (0, 3.24, -.04), .46, 6, flat=True)
     return a.build()
@@ -1594,7 +1594,7 @@ def goo_barrel():
     a.cut(post(.39, .84, 1.4, sides=16), 'wood_dark')
     for y0 in (.12, .86):
         radius = np.interp(y0 + .04, [y for _, y in profile], [r for r, _ in profile])
-        a.add(ring(radius - .03, radius + .035, y0, y0 + .09, 16), 'steel')
+        a.add(ring(radius - .03, radius + .035, y0, y0 + .09, 16), 'iron')
     a.add(post(.4, .82, .94, sides=16), 'slime')
     for x, z, r in [(.12, -.1, .09), (-.16, .08, .07), (.02, .2, .05)]:
         a.add(ball((x, .93, z), (r, r * .8, r), 8), 'slime')

@@ -1,0 +1,81 @@
+{
+  "key": "furnishings/pipe_run",
+  "inputs": "d3bdd3a27703ffe3b5f1bb0a961527bd26510036de1f0af531747715a16f2e11",
+  "files": {
+    "pipe_run.glb": "bd6dac6b6a69fc124b3fcfa5fc7ce57648970a8e10fbb59ef2dfc8e6ed52d70f",
+    "lineup.png": "91aefbcbbb8c0bddc821903ad5f1ea280c66cae5e7fff818f2e59479e93081a3"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2500,
+      "bounds": [
+        [
+          -1.7400000095367432,
+          0.0,
+          -0.8999999761581421
+        ],
+        [
+          1.7400000095367432,
+          1.3289682865142822,
+          0.3789682686328888
+        ]
+      ],
+      "dimensions": [
+        3.4800000190734863,
+        1.3289682865142822,
+        1.2789682447910309
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.211774674404747
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Pipe Run",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "pipe_run"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "pipe": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/pipe_run.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; back-to-wall props keep their back on -Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

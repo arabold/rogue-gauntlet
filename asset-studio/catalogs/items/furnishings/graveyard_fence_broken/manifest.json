@@ -1,9 +1,9 @@
 {
   "key": "furnishings/graveyard_fence_broken",
-  "inputs": "3f3166bef869a3d1fbe52f3dbb9899b44c397e71f3305b617301ab7b841bf931",
+  "inputs": "9753246e8acabb05b21a5593246a308f6b2ff0690d7a0eddaf49119372f07149",
   "files": {
-    "graveyard_fence_broken.glb": "64be32fd8313ee5bf007b84600bc4c20885467a063df46a1b73a4f19e1d2e29b",
-    "lineup.png": "6190e7f7d2c1556bac66bb7b7124dee6627f329ce4427520968d6b421dee1efe"
+    "graveyard_fence_broken.glb": "213108da7f02ada148d05b3a795733cb2612648f21632b4f84573266599a426f",
+    "lineup.png": "234315ddcc1e395388f8f9b75ecb78120050d3b9b3b3299286c26c8912651b62"
   },
   "metadata": {
     "report": {

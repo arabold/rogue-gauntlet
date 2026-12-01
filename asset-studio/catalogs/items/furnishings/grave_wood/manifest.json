@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_wood",
-  "inputs": "a0ba1b80182c43e641661e85a948358b7655ab3ad11e4f2c7a074ced9e9ae531",
+  "inputs": "cd65eb15a59a641234053e8757c088d0e92a7b5884d04a606bbe51e312aa9329",
   "files": {
-    "grave_wood.glb": "868a0a7cf3095bba1cdc31012821d567770d0e89d79a3a894f4b98463b949b1b",
-    "lineup.png": "e12360e05513a0193b2a954cefb3146d1da3f77f456a83f71a9c239593423851"
+    "grave_wood.glb": "7d8976823ef9fc5edc5cd45e4906dc1d8b0db7029d3e9e2a4098df284f7d7870",
+    "lineup.png": "a57aa4496d750409d124877f67288214712613bd9afff9994ce7f2f59ec926b1"
   },
   "metadata": {
     "report": {

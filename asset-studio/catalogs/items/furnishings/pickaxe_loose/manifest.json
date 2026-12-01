@@ -1,9 +1,9 @@
 {
   "key": "furnishings/pickaxe_loose",
-  "inputs": "c41af085a9da96bad3e1373749f3fdcafa751de7cb6a1ce8f39edb17259140d0",
+  "inputs": "ae76225f389921b54adb21baace2faf70ac350b53854ae3ebc80fd2be08ebafe",
   "files": {
-    "pickaxe_loose.glb": "3fdb51e045ef880ac32729b290fd69802a75b40e15a5053f6dec09ba82b651a1",
-    "lineup.png": "b894f3b914ebec8456a970d976adaa639a77926d59a0878bf75ae6cff576b5cc"
+    "pickaxe_loose.glb": "d12b09eb8d5ec9280dd466ee0b57c6fe986f3f595238c9600b9fc78f2c065492",
+    "lineup.png": "1970b4dbe5ce4e70f81759e5f7cfe5308986b9e2517ef8639c448f2d67150909"
   },
   "metadata": {
     "report": {

@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/shield_bend",
+  "inputs": "220527968f7514ee01845ff5ed3ea768b05761e3710c63f4bb4fc53058103242",
+  "files": {
+    "shield_bend.glb": "e81d46ca17780abd0a81f2c73a197aa48910482b2639da7be00b4de00354b540",
+    "lineup.png": "e5d939a4b04e540f929617b8a71c46fd1b8c1248e13d3f8754cca554a5327652"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 520,
+      "bounds": [
+        [
+          -0.5529999732971191,
+          2.0669105052948,
+          0.0
+        ],
+        [
+          0.5529999732971191,
+          3.302999973297119,
+          0.25
+        ]
+      ],
+      "dimensions": [
+        1.1059999465942383,
+        1.2360894680023193,
+        0.25
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.17002991797355294
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Shield Bend",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "heraldic_shield",
+        "division": "bend",
+        "first": "cloth_green",
+        "second": "trim"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 700,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "trim": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/wall/shield_bend.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

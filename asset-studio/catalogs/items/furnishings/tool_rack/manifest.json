@@ -1,9 +1,9 @@
 {
   "key": "furnishings/tool_rack",
-  "inputs": "b1bf329a62540a01c27d04fcb9adad00c7633ea8ccae36adb3e20b32cc0719cb",
+  "inputs": "c054fd2fcdaa72b497b44d820492b5099b1bd74593fbd30c91df0bb235df8651",
   "files": {
-    "tool_rack.glb": "ebc14d734abfa353c1e0018ba00d1781339e97432feb648332755a7adcdad7b9",
-    "lineup.png": "a00fec9b2be81a423cb64a65ed5b335d7f5dfc40c8b7397be3fc899933389824"
+    "tool_rack.glb": "ddf00d0ccc7b42809a1098fdc4911ba1129d785fd1e4a617b6f2c6171cb0af6f",
+    "lineup.png": "15657b22f19ef9c2c1b4bf36b82bf87e84653bd22b62086f7fd8b7add6b7bf89"
   },
   "metadata": {
     "report": {

@@ -1,0 +1,84 @@
+{
+  "key": "furnishings/goo_barrel",
+  "inputs": "f4da49991a0be847681e7efdc121b0763638861e8d3ee51b25f10b4f28f53fab",
+  "files": {
+    "goo_barrel.glb": "22789b70f42f5f44c4e80f477a2f387cda2f5a6e94edb92e533eb7f1df423a5c",
+    "lineup.png": "d67bf5907dc39c2c7bce948e5da0ae00accca9c2fc922ddd6f8618acfc360e05"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1272,
+      "bounds": [
+        [
+          -0.5400000214576721,
+          0.0,
+          -0.5400000214576721
+        ],
+        [
+          0.5400000214576721,
+          1.1271440982818604,
+          0.6399999856948853
+        ]
+      ],
+      "dimensions": [
+        1.0800000429153442,
+        1.1271440982818604,
+        1.1800000071525574
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.78597246293119
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Goo Barrel",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "goo_barrel"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/goo_barrel.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; back-to-wall props keep their back on -Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

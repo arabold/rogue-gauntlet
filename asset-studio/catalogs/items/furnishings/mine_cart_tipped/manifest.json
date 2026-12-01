@@ -1,13 +1,13 @@
 {
   "key": "furnishings/mine_cart_tipped",
-  "inputs": "3322e961e979e9af3dc2a2c6c449ef18550fe44dbf6dd7be46dfc54db80a84a7",
+  "inputs": "5fa56cd9fb24e9d0b52563f1d163998d393441bdae11d2b7abc225e4cfd785b1",
   "files": {
-    "mine_cart_tipped.glb": "401d4c7e6a01761dc7e97d97637a9d7971537e66f9d505b7a8bd1c757711f56b",
-    "lineup.png": "ec63f27c1c07fb72fb7fde626f1b77d353be7854cc7a5375caf074262842fd97"
+    "mine_cart_tipped.glb": "7d25e5438008e9aa912ace281eb154e9bd07822bc7ce8d094e8582e4c8102977",
+    "lineup.png": "c326a1f0f53a4393fdbae8b3534a2c5d4f2829919a248eb47f47f3199e1e2fdb"
   },
   "metadata": {
     "report": {
-      "triangles": 4546,
+      "triangles": 4498,
       "bounds": [
         [
           -1.0503023862838745,
@@ -33,16 +33,16 @@
         ]
       ],
       "topology": {
-        "components": 12,
+        "components": 11,
         "boundary_edges": 0,
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.7974394491343686
+        "signed_volume": 0.7974806493888185
       },
       "host_fit": null,
       "warnings": [
-        "12 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+        "11 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
       ],
       "errors": []
     },

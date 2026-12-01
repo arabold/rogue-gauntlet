@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/shield_quartered",
+  "inputs": "74ef774dc900892ad65005fb6c6aa93555c87b9e8781eb7bc725e28b70b8bf2e",
+  "files": {
+    "shield_quartered.glb": "b9033c184b84d28ae4fefc3ea74dc3304e9415bf04a065d39684417609850ac6",
+    "lineup.png": "392a07ce03b7e702168ce2c0e85ebeb3a60cdc46f843fbc2f0434cb4aa790e95"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 460,
+      "bounds": [
+        [
+          -0.5529999732971191,
+          2.0669105052948,
+          0.0
+        ],
+        [
+          0.5529999732971191,
+          3.302999973297119,
+          0.20200000703334808
+        ]
+      ],
+      "dimensions": [
+        1.1059999465942383,
+        1.2360894680023193,
+        0.20200000703334808
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.16716825811824973
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Shield Quartered",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "heraldic_shield",
+        "division": "quartered",
+        "first": "cloth_red",
+        "second": "trim"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 600,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "trim": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/wall/shield_quartered.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

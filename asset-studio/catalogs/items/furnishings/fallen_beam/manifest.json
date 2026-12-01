@@ -1,0 +1,104 @@
+{
+  "key": "furnishings/fallen_beam",
+  "inputs": "69447eb37800c74220bfcbde7e624297205611bfefa371447ce1891ee57f8d56",
+  "files": {
+    "fallen_beam.glb": "b1eb35a200af47a99d6afac57bf5fc94dfc2f5dfdb9407ad635d99020453be29",
+    "lineup.png": "32dc916bd0c18657725f1ff123571b18065626f842cc670817b84bd3247767fb"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 904,
+      "bounds": [
+        [
+          -2.030207633972168,
+          0.0,
+          -0.5367447137832642
+        ],
+        [
+          2.0841872692108154,
+          1.205546498298645,
+          0.634257435798645
+        ]
+      ],
+      "dimensions": [
+        4.114394903182983,
+        1.205546498298645,
+        1.1710021495819092
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 2,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.838486971697862
+      },
+      "host_fit": null,
+      "warnings": [
+        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Fallen Beam",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "fallen_beam"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "endgrain": {
+          "crease": 35
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        },
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/ruins/fallen_beam.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

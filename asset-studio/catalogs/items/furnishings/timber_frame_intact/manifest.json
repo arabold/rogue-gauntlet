@@ -1,13 +1,13 @@
 {
   "key": "furnishings/timber_frame_intact",
-  "inputs": "2a30b4611ed8afdf2b23515346b01569d804691f26900b8efa4c0ec0944d39e6",
+  "inputs": "5c97f2a733eaed952cf527ed8bb4c9e6a13aa1113c5da6fff666a72d9d29dfdd",
   "files": {
-    "timber_frame_intact.glb": "a1f33cc9d1ff627b8793fd0c07a1f66ea59b179272b15856e70696a48bf608fc",
-    "lineup.png": "6ff9e2f295033638596efb319acc6187c6912823f11a45b0d723bb5fdb685e2d"
+    "timber_frame_intact.glb": "e591d5ba4b21f8d6b33e731fb9c7a6bc6522bae0b3cf76fd6f04949eb192cb93",
+    "lineup.png": "e510c7c8c268e74f8580a61a785c9a7e58ff1a860db5eb2fbc6f2a95da491e09"
   },
   "metadata": {
     "report": {
-      "triangles": 2106,
+      "triangles": 2082,
       "bounds": [
         [
           -1.98909330368042,
@@ -33,17 +33,15 @@
         ]
       ],
       "topology": {
-        "components": 2,
+        "components": 1,
         "boundary_edges": 0,
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 3.355632576736907
+        "signed_volume": 3.3556337690930316
       },
       "host_fit": null,
-      "warnings": [
-        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
-      ],
+      "warnings": [],
       "errors": []
     },
     "recipe": {

@@ -1,13 +1,13 @@
 {
   "key": "furnishings/mine_cart_ore",
-  "inputs": "99973d7fac62b2e6c1dafe0299ef7150accdc1d51a148aa5b8c6e300b23396b5",
+  "inputs": "1b3147a524e2a7c73faf9e5da347a609e6e34f6f4f7943e4ab9a2e61e4d23f5f",
   "files": {
-    "mine_cart_ore.glb": "f24110e297af148dd46c760a55a2a62074edf021219ddc6e8769c88961a84567",
-    "lineup.png": "3cd341e579387e9b2e8ff764683fda909327af750df7885460998be20cfbde2e"
+    "mine_cart_ore.glb": "099055abd8b5caa28752bc223a4488b7c2cec67de87ee62cf75b54260b152c74",
+    "lineup.png": "49191b4e8e2fa6ad4456a4d087b20984aec127ea5fc8bb11559c12e2f29b8ca1"
   },
   "metadata": {
     "report": {
-      "triangles": 5222,
+      "triangles": 5210,
       "bounds": [
         [
           -0.6159176230430603,
@@ -33,17 +33,15 @@
         ]
       ],
       "topology": {
-        "components": 2,
+        "components": 1,
         "boundary_edges": 0,
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 1.2439307843980607
+        "signed_volume": 1.4655659817834492
       },
       "host_fit": null,
-      "warnings": [
-        "2 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
-      ],
+      "warnings": [],
       "errors": []
     },
     "recipe": {

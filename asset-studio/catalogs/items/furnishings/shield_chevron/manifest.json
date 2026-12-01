@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/shield_chevron",
+  "inputs": "abb0cdb51e93f05bc6ba68f089c970754624037e3958a554dcdc08e8616d737b",
+  "files": {
+    "shield_chevron.glb": "583c99fa35ba094807adb741bb052feb978c450542b579d916247f9e3b12c486",
+    "lineup.png": "546cffd84779f80bf58bee83ff5528d0a6de806cc94c8fba7c03c1ad8478ecec"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 544,
+      "bounds": [
+        [
+          -0.5529999732971191,
+          2.0669105052948,
+          0.0
+        ],
+        [
+          0.5529999732971191,
+          3.302999973297119,
+          0.25
+        ]
+      ],
+      "dimensions": [
+        1.1059999465942383,
+        1.2360894680023193,
+        0.25
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.17003566426938824
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Shield Chevron",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "heraldic_shield",
+        "division": "chevron",
+        "first": "cloth_blue",
+        "second": "silver"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 700,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron_dark": {
+          "crease": 40
+        },
+        "silver": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/wall/shield_chevron.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}
