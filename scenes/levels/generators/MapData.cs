@@ -10,6 +10,8 @@ public enum MapTile
     Connector,
     Corridor,
     Chasm,
+    Basin,
+    Bridge,
 }
 
 /// <summary>
@@ -27,6 +29,7 @@ public class MapData
     // 4-bit cardinal masks (Up=1, Right=2, Down=4, Left=8) keep hot-path wall, connector, and discovery checks allocation-free.
     private readonly byte[,] _sealedEdges;
     private readonly byte[,] _connectorMasks;
+    private readonly bool[,] _openGround;
 
     public MapData(int width, int height)
     {
@@ -35,6 +38,7 @@ public class MapData
         Tiles = new MapTile[width, height];
         _sealedEdges = new byte[width, height];
         _connectorMasks = new byte[width, height];
+        _openGround = new bool[width, height];
     }
 
     private static Vector2I[][] BuildDirectionsByMask()
@@ -103,6 +107,7 @@ public class MapData
     {
         var previous = Tiles[x, y];
         Tiles[x, y] = tile;
+        _openGround[x, y] = false;
 
         if (tile != MapTile.Connector)
         {
@@ -110,6 +115,13 @@ public class MapData
         }
 
         ClearSealedEdgesIfLeavingCorridor(x, y, previous, tile);
+    }
+
+    /// <summary>Marks an open unwalled land tile (shoreline trail or volcanic island surface).</summary>
+    public void SetOpenGround(int x, int y)
+    {
+        SetTile(x, y, MapTile.Corridor);
+        _openGround[x, y] = true;
     }
 
     private void ClearSealedEdgesIfLeavingCorridor(int x, int y, MapTile previous, MapTile next)
@@ -185,6 +197,7 @@ public class MapData
     {
         var previous = Tiles[x, y];
         Tiles[x, y] = MapTile.Connector;
+        _openGround[x, y] = false;
         ClearSealedEdgesIfLeavingCorridor(x, y, previous, MapTile.Connector);
 
         byte mask = previous == MapTile.Connector ? _connectorMasks[x, y] : (byte)0;
@@ -262,22 +275,30 @@ public class MapData
             return false;
         }
 
-        // Room interior meeting a corridor: sealed unless a connector sanctions it.
-        if ((IsRoom(x, y) || IsChasm(x, y)) && IsCorridor(nx, ny))
+        // Room interior meeting a corridor, bridge, or open basin: sealed unless a connector sanctions it.
+        if ((IsRoom(x, y) || IsChasm(x, y)) && (IsPassage(nx, ny) || IsBasin(nx, ny)))
         {
             return true;
         }
-        if (IsCorridor(x, y) && (IsRoom(nx, ny) || IsChasm(nx, ny)))
+        if ((IsPassage(x, y) || IsBasin(x, y)) && (IsRoom(nx, ny) || IsChasm(nx, ny)))
         {
             return true;
         }
 
-        // A connector is a passage only along its open directions.
-        if (IsConnector(x, y) && IsCorridor(nx, ny))
+        // A connector is a passage only onto a corridor or bridge along its open directions; never directly onto an unbridged basin.
+        if (IsConnector(x, y) && IsBasin(nx, ny))
+        {
+            return true;
+        }
+        if (IsBasin(x, y) && IsConnector(nx, ny))
+        {
+            return true;
+        }
+        if (IsConnector(x, y) && IsPassage(nx, ny))
         {
             return (_connectorMasks[x, y] & DirectionBit(direction)) == 0;
         }
-        if (IsCorridor(x, y) && IsConnector(nx, ny))
+        if (IsPassage(x, y) && IsConnector(nx, ny))
         {
             return (_connectorMasks[nx, ny] & DirectionBit(-direction)) == 0;
         }
@@ -354,6 +375,10 @@ public class MapData
                 {
                     SetConnector(mapX, mapZ, source.GetConnectorDirections(x, y));
                 }
+                else if (source.IsOpenGround(x, y))
+                {
+                    SetOpenGround(mapX, mapZ);
+                }
                 else if (!source.IsEmpty(x, y))
                 {
                     SetTile(mapX, mapZ, source.Tiles[x, y]);
@@ -400,6 +425,7 @@ public class MapData
 
         System.Array.Clear(_connectorMasks);
         System.Array.Clear(_sealedEdges);
+        System.Array.Clear(_openGround);
     }
 
     /// <summary>
@@ -415,6 +441,7 @@ public class MapData
             {
                 var to = TurnTile(new Vector2I(x, y), Width);
                 turned.Tiles[to.X, to.Y] = Tiles[x, y];
+                turned._openGround[to.X, to.Y] = _openGround[x, y];
 
                 byte connMask = _connectorMasks[x, y];
                 if (connMask != 0)
@@ -459,16 +486,23 @@ public class MapData
     public bool IsRoom(int x, int y) => Tiles[x, y] == MapTile.Room;
     public bool IsConnector(int x, int y) => Tiles[x, y] == MapTile.Connector;
     public bool IsChasm(int x, int y) => Tiles[x, y] == MapTile.Chasm;
+    public bool IsBasin(int x, int y) => Tiles[x, y] == MapTile.Basin;
     public bool IsCorridor(int x, int y) => Tiles[x, y] == MapTile.Corridor;
+    public bool IsBridge(int x, int y) => IsWithinBounds(x, y) && Tiles[x, y] == MapTile.Bridge;
+    /// <summary>True when tile (<paramref name="x"/>, <paramref name="y"/>) is a walkable non-room passage (corridor or bridge).</summary>
+    public bool IsPassage(int x, int y) => IsCorridor(x, y) || IsBridge(x, y);
+    public bool IsOpenGround(int x, int y) => IsWithinBounds(x, y) && _openGround[x, y];
+    public bool IsWalledCorridor(int x, int y) => IsCorridor(x, y) && !IsOpenGround(x, y);
+    public bool IsPit(int x, int y) => IsChasm(x, y) || IsBasin(x, y);
     public bool IsEmpty(int x, int y) => Tiles[x, y] == MapTile.Empty;
     public bool IsWallOrEmpty(int x, int y) => IsEmpty(x, y) || IsWall(x, y);
-    public bool IsWalkable(int x, int y) => IsRoom(x, y) || IsConnector(x, y) || IsCorridor(x, y);
+    public bool IsWalkable(int x, int y) => IsRoom(x, y) || IsConnector(x, y) || IsCorridor(x, y) || IsBridge(x, y);
 
-    /// <summary>Playable surfaces exploration can uncover, chasms included; everything else is void that stays capped.</summary>
-    public bool IsExplorable(int x, int y) => IsWithinBounds(x, y) && (IsWalkable(x, y) || IsChasm(x, y));
+    /// <summary>Playable surfaces exploration can uncover, chasms and open basins included; everything else is void that stays capped.</summary>
+    public bool IsExplorable(int x, int y) => IsWithinBounds(x, y) && (IsWalkable(x, y) || IsPit(x, y));
 
-    /// <summary>Walkable, or a chasm a <paramref name="flying"/> body crosses.</summary>
-    public bool IsOpen(int x, int y, bool flying) => IsWalkable(x, y) || (flying && IsChasm(x, y));
+    /// <summary>Walkable, or a chasm/open basin a <paramref name="flying"/> body crosses.</summary>
+    public bool IsOpen(int x, int y, bool flying) => IsWalkable(x, y) || (flying && IsPit(x, y));
 
     /// <summary>Whether any of the tile's eight neighbors (or itself) is open (<see cref="IsOpen"/>).</summary>
     public bool BordersOpen(int x, int y, bool flying)

@@ -84,7 +84,7 @@ public sealed class RoomCluster
 				{
 					int nx = x + direction.X;
 					int ny = y + direction.Y;
-					if (!map.IsWithinBounds(nx, ny) || !map.IsCorridor(nx, ny))
+					if (!map.IsWithinBounds(nx, ny) || !map.IsPassage(nx, ny))
 					{
 						connectors.Add((new Vector2I(x, y), direction));
 					}

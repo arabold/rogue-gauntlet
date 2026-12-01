@@ -59,6 +59,8 @@ public sealed class GeneratedFloor
 	public PlayerSpawnPoint ArrivalFromBelow { get; internal set; }
 	/// <summary>The exit down to the next floor; null for a layout without one.</summary>
 	public LevelTransitionTrigger Descent { get; internal set; }
+	/// <summary>This floor's open basin kind (None on standard room-and-corridor floors).</summary>
+	public BasinKind BasinKind { get; internal set; }
 	/// <summary>This floor's special encounters, decided before generation places anything; null on floors without any.</summary>
 	public EncounterPlan Encounter { get; internal set; }
 	/// <summary>Where the gatekeeper spawns, facing included: an authored marker, or the roomiest fit nearest the descent.
@@ -526,7 +528,7 @@ public sealed class GeneratedFloor
 	private bool IsWalkableMapPosition(Vector3 worldPosition)
 	{
 		var tile = Map.WorldToTile(worldPosition);
-		return Map.IsWithinBounds(tile.X, tile.Y) && (Map.IsRoom(tile.X, tile.Y) || Map.IsCorridor(tile.X, tile.Y));
+		return Map.IsWithinBounds(tile.X, tile.Y) && (Map.IsRoom(tile.X, tile.Y) || Map.IsPassage(tile.X, tile.Y));
 	}
 
 	/// <summary>

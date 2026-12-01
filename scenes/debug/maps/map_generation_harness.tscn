@@ -38,7 +38,7 @@ rotation_degrees = Vector3(-65, 0, 0)
 projection = 1
 size = 110.0
 current = true
-far = 250.0
+far = 800.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-60, -25, 0)

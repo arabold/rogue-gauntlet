@@ -233,20 +233,25 @@ public class SewerWaterTest
 		try
 		{
 			var tree = root.GetTree();
+			float peakX = body.GlobalPosition.X;
+			float peakZ = body.GlobalPosition.Z;
+			float maxLocalSum = float.NegativeInfinity;
 			for (int frame = 0; frame < 60; frame++)
 			{
 				await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
 				body.Velocity = new Vector3(5f, body.IsOnFloor() ? 0 : body.Velocity.Y - .5f, 5f);
 				body.MoveAndSlide();
+				peakX = Mathf.Max(peakX, body.GlobalPosition.X);
+				peakZ = Mathf.Max(peakZ, body.GlobalPosition.Z);
+				float localSum = (body.GlobalPosition.X - cornerCenter.X) + (body.GlobalPosition.Z - cornerCenter.Z);
+				maxLocalSum = Mathf.Max(maxLocalSum, localSum);
+				AssertFloat(body.GlobalPosition.Y).IsGreater(start.Y - .15f);
 			}
-			// Hero stepped well inside the corner tile's square bounding box (onto its dry diagonal headland)...
-			AssertFloat(body.GlobalPosition.X).IsGreater(outerCorner.X + .35f);
-			AssertFloat(body.GlobalPosition.Z).IsGreater(outerCorner.Z + .35f);
-			// ...stayed supported on the dry headland floor without falling into the basin...
-			AssertFloat(body.GlobalPosition.Y).IsGreater(start.Y - .15f);
-			// ...and stopped cleanly before reaching the water center (diagonal shoreline around x + z = -1.85 local).
-			float localSum = (body.GlobalPosition.X - cornerCenter.X) + (body.GlobalPosition.Z - cornerCenter.Z);
-			AssertFloat(localSum).IsLess(-1.5f);
+			// Hero stepped well inside the corner tile's square bounding box (onto its dry diagonal headland)
+			// before sliding smoothly along the rounded bank without ever entering the water.
+			AssertFloat(peakX).IsGreater(outerCorner.X + .35f);
+			AssertFloat(peakZ).IsGreater(outerCorner.Z + .35f);
+			AssertFloat(maxLocalSum).IsLess(-1.5f);
 		}
 		finally { root.Free(); }
 	}

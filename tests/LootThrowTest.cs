@@ -62,7 +62,7 @@ public class LootThrowTest
 					{
 						Vector3 landing = map.Floor.FindDropLanding(source, direction, chest.LootTable.DropDistance);
 						Vector2I tile = map.Floor.Map.WorldToTile(landing);
-						bool onFloor = map.Floor.Map.IsRoom(tile.X, tile.Y) || map.Floor.Map.IsCorridor(tile.X, tile.Y);
+						bool onFloor = map.Floor.Map.IsRoom(tile.X, tile.Y) || map.Floor.Map.IsPassage(tile.X, tile.Y);
 						bool inSight = WorldSight.IsClear(map.GetWorld3D(), source + Vector3.Up, landing + Vector3.Up);
 						if (landing == source || !onFloor || map.Floor.IsColumnObstructed(landing) || !inSight)
 						{

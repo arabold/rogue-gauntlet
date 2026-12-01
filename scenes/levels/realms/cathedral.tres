@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cloister.tres" id="cloister"]
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/lava_islands.tres" id="lava_islands"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
 [ext_resource type="Script" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
@@ -35,6 +36,13 @@ Weight = 1.0
 FirstFloor = 1
 LastFloor = 1
 
+[sub_resource type="Resource" id="plan_lava_islands"]
+script = ExtResource("choice")
+Profile = ExtResource("lava_islands")
+Weight = 1.5
+FirstFloor = 3
+LastFloor = 5
+
 [sub_resource type="Resource" id="motif_vampire_0"]
 script = ExtResource("motif_RealmMotif")
 Tag = ExtResource("tag_motif_vampire")
@@ -58,5 +66,5 @@ Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]
 Motifs = [SubResource("motif_vampire_0"), SubResource("motif_vampire_1")]
-FloorPlans = [SubResource("plan_cathedral"), SubResource("plan_cloister"), SubResource("plan_cluster")]
+FloorPlans = [SubResource("plan_cathedral"), SubResource("plan_cloister"), SubResource("plan_cluster"), SubResource("plan_lava_islands")]
 BossProfile = ExtResource("boss")

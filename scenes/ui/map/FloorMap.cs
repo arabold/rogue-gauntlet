@@ -11,6 +11,9 @@ public partial class FloorMap : Control
 
 	[ExportGroup("Palette")]
 	[Export] public Color FloorColor { get; set; } = new(0.94f, 0.83f, 0.65f, 0.31f);
+	[Export] public Color LakeColor { get; set; } = new(0.24f, 0.52f, 0.64f, 0.36f);
+	[Export] public Color LavaColor { get; set; } = new(0.92f, 0.34f, 0.12f, 0.42f);
+	[Export] public Color ShoreColor { get; set; } = new(0.95f, 0.83f, 0.63f, 0.36f);
 	[Export] public Color OutlineColor { get; set; } = new(0.95f, 0.83f, 0.63f, 0.76f);
 	[Export] public Color ClosedDoorColor { get; set; } = new(1f, 0.62f, 0.43f, 0.97f);
 	[Export] public Color InkColor { get; set; } = new(0.075f, 0.06f, 0.045f, 0.88f);
@@ -30,13 +33,17 @@ public partial class FloorMap : Control
 	private static readonly Vector2[] LootDiamond = [new(0, -5), new(5, 0), new(0, 5), new(-5, 0), new(0, -5)];
 
 	private readonly List<(Vector2I Position, ImageTexture Feather)> _tiles = [];
+	private readonly List<(Vector2I Position, ImageTexture Feather)> _basinTiles = [];
 	private readonly ImageTexture[] _feathersByEdgeMask = new ImageTexture[1 << MapData.CardinalOffsets.Count];
 	private readonly List<(Vector2 Start, Vector2 End)> _interiorWalls = [];
 	private readonly List<Vector2> _edges = [];
+	private readonly List<Vector2> _shoreEdges = [];
 	private readonly List<(Vector2 Start, Vector2 End)> _closedDoors = [];
 	private readonly List<(Vector2 Position, MarkerKind Kind)> _markers = [];
 	private Vector2[] _screenEdges = [];
+	private Vector2[] _screenShoreEdges = [];
 	private MapData _map;
+	private BasinKind _basinKind;
 	private int _revealedCount;
 	private uint _doorRevision;
 	private Transform2D _view = Transform2D.Identity;
@@ -66,6 +73,7 @@ public partial class FloorMap : Control
 		if (terrainChanged)
 		{
 			_map = map;
+			_basinKind = level.Floor.BasinKind;
 			if (floorChanged) CacheInteriorWalls(level.Floor.InteriorWallSegments);
 			_revealedCount = revealed.Count;
 			_doorRevision = discovery.DoorRevision;
@@ -135,39 +143,55 @@ public partial class FloorMap : Control
 	private void RebuildTerrain(FloorDiscovery discovery, IReadOnlySet<Vector2I> revealed)
 	{
 		_tiles.Clear();
+		_basinTiles.Clear();
 		_edges.Clear();
+		_shoreEdges.Clear();
 		foreach (Vector2I tile in revealed)
 		{
-			if (!_map.IsWalkable(tile.X, tile.Y)) continue;
+			bool isWalkable = _map.IsWalkable(tile.X, tile.Y);
+			bool isBasin = _map.IsBasin(tile.X, tile.Y);
+			if (!isWalkable && !isBasin) continue;
 
 			int openEdges = 0;
 			for (int i = 0; i < MapData.CardinalOffsets.Count; i++)
 			{
 				Vector2I direction = MapData.CardinalOffsets[i];
 				Vector2I other = tile + direction;
-				bool walkableNeighbor = _map.IsWithinBounds(other.X, other.Y) && _map.IsWalkable(other.X, other.Y);
-				bool knownNeighbor = walkableNeighbor && revealed.Contains(other);
-				if (walkableNeighbor && discovery.CanSeeAcross(tile, other))
+				bool explorableNeighbor = _map.IsExplorable(other.X, other.Y);
+				bool knownNeighbor = explorableNeighbor && revealed.Contains(other);
+				if (explorableNeighbor && discovery.CanSeeAcross(tile, other))
 				{
 					if (!knownNeighbor) openEdges |= 1 << i;
+					if (isWalkable != _map.IsWalkable(other.X, other.Y) && (!knownNeighbor || direction.X + direction.Y > 0))
+					{
+						AddEdge(_shoreEdges, tile, direction, WallWaviness * 0.55f);
+					}
 				}
 				else if (!knownNeighbor || direction.X + direction.Y > 0)
 				{
 					// Draw a shared wall once. Closed doors keep their outline as well.
-					Vector2 normal = direction;
-					Vector2 middle = (Vector2)tile + (Vector2.One + normal) * 0.5f;
-					Vector2 halfEdge = normal.Orthogonal() * 0.5f;
-					AddWallStroke(middle - halfEdge, middle + halfEdge, WallWaviness);
+					AddEdge(_edges, tile, direction, WallWaviness);
 				}
 			}
 			ImageTexture feather = openEdges == 0 ? null : _feathersByEdgeMask[openEdges] ??= CreateTileFeather(openEdges);
-			_tiles.Add((tile, feather));
+			if (isWalkable) _tiles.Add((tile, feather));
+			else _basinTiles.Add((tile, feather));
 		}
 		AddExploredInteriorWalls(discovery, revealed);
+
+		static void AddEdge(List<Vector2> target, Vector2I tile, Vector2I direction, float waviness)
+		{
+			Vector2 normal = direction;
+			Vector2 middle = (Vector2)tile + (Vector2.One + normal) * 0.5f;
+			Vector2 halfEdge = normal.Orthogonal() * 0.5f;
+			AddWallStroke(target, middle - halfEdge, middle + halfEdge, waviness);
+		}
 	}
 
 	/// <summary>Varies the curve by position while keeping endpoints fixed so adjacent strokes meet.</summary>
-	private void AddWallStroke(Vector2 start, Vector2 end, float waviness)
+	private void AddWallStroke(Vector2 start, Vector2 end, float waviness) => AddWallStroke(_edges, start, end, waviness);
+
+	private static void AddWallStroke(List<Vector2> target, Vector2 start, Vector2 end, float waviness)
 	{
 		Vector2 tangent = end - start;
 		float length = tangent.Length();
@@ -184,12 +208,12 @@ public partial class FloorMap : Control
 			float ripple = Mathf.Sin(phase + t * Mathf.Tau) * 0.28f;
 			float offset = amplitude * Mathf.Sin(t * Mathf.Pi) * (bend + ripple);
 			Vector2 next = start + tangent * t + normal * offset;
-			_edges.Add(previous);
-			_edges.Add(next);
+			target.Add(previous);
+			target.Add(next);
 			previous = next;
 		}
-		_edges.Add(previous);
-		_edges.Add(end);
+		target.Add(previous);
+		target.Add(end);
 	}
 
 	/// <summary>Feathers the explored tile inward from edges that open into the fog.</summary>
@@ -218,12 +242,23 @@ public partial class FloorMap : Control
 		// The corners of each projected tile share the same offsets from its projected origin.
 		Vector2 min = _view.X.Min(Vector2.Zero) + _view.Y.Min(Vector2.Zero);
 		Vector2 max = _view.X.Max(Vector2.Zero) + _view.Y.Max(Vector2.Zero);
-		Rect2 bounds = _tiles.Count == 0 ? default : new Rect2(_view.BasisXform(_tiles[0].Position) + min, max - min);
-		foreach (var (tile, _) in _tiles)
+		Rect2 bounds = default;
+		bool hasBounds = false;
+		void Expand(List<(Vector2I Position, ImageTexture Feather)> list)
 		{
-			Vector2 point = _view.BasisXform(tile);
-			bounds = bounds.Expand(point + min).Expand(point + max);
+			foreach (var (tile, _) in list)
+			{
+				Vector2 point = _view.BasisXform(tile);
+				if (!hasBounds)
+				{
+					bounds = new Rect2(point + min, max - min);
+					hasBounds = true;
+				}
+				else bounds = bounds.Expand(point + min).Expand(point + max);
+			}
 		}
+		Expand(_tiles);
+		Expand(_basinTiles);
 		Vector2 available = Size * 0.8f;
 		Vector2 extent = bounds.Size.Max(Vector2.One);
 		float tilePixels = Mathf.Min(MaxTilePixels, Mathf.Min(available.X / extent.X, available.Y / extent.Y));
@@ -231,6 +266,8 @@ public partial class FloorMap : Control
 			Size * 0.5f - bounds.GetCenter() * tilePixels);
 		if (_screenEdges.Length != _edges.Count) _screenEdges = new Vector2[_edges.Count];
 		for (int i = 0; i < _edges.Count; i++) _screenEdges[i] = Project(_edges[i]);
+		if (_screenShoreEdges.Length != _shoreEdges.Count) _screenShoreEdges = new Vector2[_shoreEdges.Count];
+		for (int i = 0; i < _shoreEdges.Count; i++) _screenShoreEdges[i] = Project(_shoreEdges[i]);
 		QueueRedraw();
 		Markers?.QueueRedraw();
 	}
@@ -239,19 +276,32 @@ public partial class FloorMap : Control
 
 	public override void _Draw()
 	{
-		if (_tiles.Count == 0) return;
+		if (_tiles.Count == 0 && _basinTiles.Count == 0) return;
 		DrawSetTransformMatrix(_tileToScreen);
-		foreach (var (tile, feather) in _tiles)
+		if (_basinTiles.Count > 0)
 		{
-			var rect = new Rect2(tile, Vector2.One);
-			if (feather == null) DrawRect(rect, FloorColor);
-			else DrawTextureRect(feather, rect, tile: false, modulate: FloorColor);
+			DrawTiles(_basinTiles, _basinKind == BasinKind.Lava ? LavaColor : LakeColor);
 		}
+		DrawTiles(_tiles, FloorColor);
 		DrawSetTransformMatrix(Transform2D.Identity);
+		if (_screenShoreEdges.Length > 0)
+		{
+			DrawMultiline(_screenShoreEdges, ShoreColor, 1.5f, antialiased: true);
+		}
 		if (_screenEdges.Length > 0)
 		{
 			DrawMultiline(_screenEdges, InkColor, 5f, antialiased: true);
 			DrawMultiline(_screenEdges, OutlineColor, 2.2f, antialiased: true);
+		}
+
+		void DrawTiles(List<(Vector2I Position, ImageTexture Feather)> tiles, Color color)
+		{
+			foreach (var (tile, feather) in tiles)
+			{
+				var rect = new Rect2(tile, Vector2.One);
+				if (feather == null) DrawRect(rect, color);
+				else DrawTextureRect(feather, rect, tile: false, modulate: color);
+			}
 		}
 	}
 

@@ -31,6 +31,7 @@ public partial class MapGenerationHarness : Node3D
 
 	private OptionButton _floorPicker, _profilePicker, _realmPicker;
 	private SpinBox _seedInput;
+	private Button _playButton;
 	private bool _syncing;
 	private bool _regenerationPending;
 
@@ -48,6 +49,7 @@ public partial class MapGenerationHarness : Node3D
 		SelectedRealm = Mathf.Clamp(SelectedRealm, 0, Generator.Atlas.Realms.Length - 1);
 		SelectedFloor = Mathf.Clamp(SelectedFloor, 1, Realm.FloorCount);
 		BuildControls();
+		SetProcess(false);
 		Regenerate();
 	}
 
@@ -62,7 +64,7 @@ public partial class MapGenerationHarness : Node3D
 
 		_seedInput = new SpinBox { MinValue = 0, MaxValue = uint.MaxValue, Step = 1, CustomMinimumSize = new(180, 0) };
 		_seedInput.ValueChanged += value => { if (!_syncing) { Seed = (uint)value; RequestRegeneration(); } };
-		AddControlRow("Seed", _seedInput);
+		AddControlRow("Run seed", _seedInput);
 
 		var buttons = new HBoxContainer();
 		buttons.AddThemeConstantOverride("separation", 8);
@@ -70,6 +72,7 @@ public partial class MapGenerationHarness : Node3D
 		AddButton(buttons, "Rebuild", RequestRegeneration);
 		AddButton(buttons, "Next seed", NextSeed);
 		AddButton(Controls, "World report", () => WriteWorldReport());
+		_playButton = AddButton(Controls, "Play floor", PlayFloor);
 		Controls.AddChild(new Label { Text = "R: next seed" });
 	}
 
@@ -90,11 +93,12 @@ public partial class MapGenerationHarness : Node3D
 		Controls.AddChild(row);
 	}
 
-	private static void AddButton(Container parent, string title, Action action)
+	private static Button AddButton(Container parent, string title, Action action)
 	{
 		var button = new Button { Text = title, CustomMinimumSize = new(120, 36), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		button.Pressed += action;
 		parent.AddChild(button);
+		return button;
 	}
 
 	/// <summary>Where <see cref="WriteWorldReport"/> writes the report.</summary>
@@ -144,28 +148,47 @@ public partial class MapGenerationHarness : Node3D
 	}
 
 	/// <summary>Coalesce UI events so a floor is rebuilt at most once per process frame.</summary>
-	private void RequestRegeneration() => _regenerationPending = true;
+	private void RequestRegeneration()
+	{
+		_regenerationPending = true;
+		SetProcess(true);
+	}
 
 	public override void _Process(double delta)
 	{
 		if (_regenerationPending) Regenerate();
 	}
 
+	/// <summary>Launches the production gameplay scene on the currently previewed run seed, depth, and optional floor profile override.</summary>
+	public void PlayFloor()
+	{
+		if (!string.IsNullOrEmpty(LastError) || Generator == null || GameSession.Instance == null)
+		{
+			return;
+		}
+		uint depth = Generator.Atlas.DepthOf(Realm, SelectedFloor);
+		FloorProfile profile = SelectedProfile >= 0 ? Profiles[SelectedProfile].Resource : null;
+		GameSession.Instance.PlayUnsavedFloor(Seed, depth, profile);
+	}
+
 	/// <summary>Generates the selected floor of the selected realm with the production pipeline and frames it.</summary>
 	public void Regenerate()
 	{
 		_regenerationPending = false;
+		SetProcess(false);
 		LastError = "";
 		try
 		{
-			Generator.DungeonDepth = Generator.Atlas.DepthOf(Realm, SelectedFloor);
+			uint depth = Generator.Atlas.DepthOf(Realm, SelectedFloor);
+			Generator.DungeonDepth = depth;
 			Generator.Profile = SelectedProfile >= 0 ? Profiles[SelectedProfile].Resource : null;
-			Generator.Seed = Seed;
+			Generator.RunSeed = Seed;
+			Generator.Seed = RunState.GetLevelSeed(Seed, depth);
 			Generator.GenerateMap(false);
 			FrameFloor();
 			string profileName = Generator.CurrentProfile?.ResourcePath.GetFile().GetBaseName() ?? "custom";
 			string descent = Generator.CurrentPlace?.DescentLook is { } look ? $" · descends into the {look} look" : "";
-			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Seed {Seed} · {Generator.Floor.Rooms.Count} rooms{descent}";
+			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Run seed {Seed} · {Generator.Floor.Rooms.Count} rooms{descent}";
 			Airflow?.Bind(Generator);
 		}
 		catch (InvalidOperationException error)
@@ -179,16 +202,25 @@ public partial class MapGenerationHarness : Node3D
 
 	private void FrameFloor()
 	{
-		var cells = Generator.FloorGridMap.GetUsedCells();
-		if (cells.Count == 0)
+		if (Generator.Map is { } map)
 		{
-			FrameAt(Vector3.Zero, Mathf.Max(Generator.Map.Width, Generator.Map.Height) * Room.TileSize + 12);
-			return;
+			Rect2? explorableBounds = null;
+			for (int x = 0; x < map.Width; x++)
+			for (int z = 0; z < map.Height; z++)
+			{
+				if (!map.IsExplorable(x, z)) continue;
+				Vector3 world = map.TileToWorld(x, z);
+				var pos = new Vector2(world.X, world.Z);
+				explorableBounds = explorableBounds is { } current ? current.Expand(pos) : new Rect2(pos, Vector2.Zero);
+			}
+			if (explorableBounds is { } found)
+			{
+				var center = found.GetCenter();
+				FrameAt(new Vector3(center.X, 0, center.Y), Mathf.Max(found.Size.X, found.Size.Y) + Room.TileSize + 4);
+				return;
+			}
+			FrameAt(Vector3.Zero, Mathf.Max(map.Width, map.Height) * Room.TileSize + 12);
 		}
-		var bounds = new Rect2(cells[0].X, cells[0].Z, 0, 0);
-		foreach (var cell in cells) bounds = bounds.Expand(new Vector2(cell.X, cell.Z));
-		var center = bounds.GetCenter();
-		FrameAt(new Vector3(center.X, 0, center.Y), Mathf.Max(bounds.Size.X, bounds.Size.Y) + Room.TileSize + 4);
 	}
 
 	/// <summary>Frames <paramref name="extent"/> metres around <paramref name="center"/> beside the control panel.</summary>
@@ -199,6 +231,7 @@ public partial class MapGenerationHarness : Node3D
 		float panelFraction = Mathf.Clamp((Controls.GetCombinedMinimumSize().X + 56) / Mathf.Max(1, viewport.X), 0, .75f);
 		float height = Mathf.Max(extent, extent / (aspect * (1 - panelFraction)));
 		float targetX = center.X - height * aspect * panelFraction / 2;
+		PreviewCamera.Far = Mathf.Max(PreviewCamera.Far, height * 3.5f);
 		PreviewCamera.Size = height;
 		PreviewCamera.Position = new(targetX, center.Y + height * 1.3f, center.Z + height * .6f);
 		PreviewCamera.LookAt(new Vector3(targetX, center.Y, center.Z));
@@ -214,6 +247,7 @@ public partial class MapGenerationHarness : Node3D
 		_floorPicker.Select(SelectedFloor - 1);
 		_profilePicker.Select(SelectedProfile + 1);
 		_seedInput.SetValueNoSignal(Seed);
+		if (_playButton != null) _playButton.Disabled = !string.IsNullOrEmpty(LastError);
 		_syncing = false;
 	}
 
