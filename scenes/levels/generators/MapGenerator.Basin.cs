@@ -12,10 +12,10 @@ public partial class MapGenerator
 {
 	private readonly record struct BasinVisualBatchKey(Mesh Mesh, Transform3D LocalTransform);
 
+	/// <summary>A shore piece's collision: flat floor under its dry ground, and curb prisms over its basin.</summary>
 	private readonly record struct BasinCollisionCache(
-		Shape3D FloorShape,
-		Transform3D FloorTransform,
-		Shape3D CurbPrism);
+		(Shape3D Shape, Transform3D Transform)[] Floors,
+		Shape3D[] Curbs);
 
 	/// <summary>
 	/// Emits bridge tiles, batched basin liquid surfaces, and actor-only shore/bridge-railing barriers when the
@@ -79,26 +79,18 @@ public partial class MapGenerator
 		{
 			if (liquidCollisions.TryGetValue(id, out var cached)) return cached;
 			var shapes = basinLibrary.GetItemShapes(id);
-			Shape3D floorShape = null;
-			Transform3D floorTransform = Transform3D.Identity;
-			Shape3D curbPrism = null;
+			var floors = new List<(Shape3D Shape, Transform3D Transform)>();
+			var curbs = new List<Shape3D>();
 			for (int i = 0; i + 1 < shapes.Count; i += 2)
 			{
 				if (shapes[i].AsGodotObject() is not Shape3D shape) continue;
 				var shapeTransform = shapes[i + 1].AsTransform3D();
 				var outline = CollisionOutlines.FromShape(shape, shapeTransform);
-				if (outline.Top <= ClearanceGrid.MinimumBlockingHeight)
-				{
-					floorShape ??= shape;
-					floorTransform = shapeTransform;
-				}
-				else if (curbPrism == null)
-				{
-					curbPrism = CollisionOutlines.CreatePrism(outline.Polygon, 2.2f);
-				}
+				if (outline.Top <= ClearanceGrid.MinimumBlockingHeight) floors.Add((shape, shapeTransform));
+				else curbs.Add(CollisionOutlines.CreatePrism(outline.Polygon, 2.2f));
 			}
-			BasinCollisionCache? result = floorShape != null && curbPrism != null
-				? new BasinCollisionCache(floorShape, floorTransform, curbPrism)
+			BasinCollisionCache? result = floors.Count > 0 && curbs.Count > 0
+				? new BasinCollisionCache([.. floors], [.. curbs])
 				: null;
 			liquidCollisions[id] = result;
 			return result;
@@ -167,12 +159,10 @@ public partial class MapGenerator
 			{
 				if (placedLiquidId >= 0 && GetLiquidCollision(placedLiquidId) is { } cached)
 				{
-					shoreFloors.AddChild(new CollisionShape3D
-					{
-						Shape = cached.FloorShape,
-						Transform = tileTransform * cached.FloorTransform,
-					});
-					barriers.AddChild(new CollisionShape3D { Shape = cached.CurbPrism, Transform = tileTransform });
+					foreach (var (shape, transform) in cached.Floors)
+						shoreFloors.AddChild(new CollisionShape3D { Shape = shape, Transform = tileTransform * transform });
+					foreach (var curb in cached.Curbs)
+						barriers.AddChild(new CollisionShape3D { Shape = curb, Transform = tileTransform });
 					continue;
 				}
 

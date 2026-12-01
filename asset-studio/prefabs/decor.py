@@ -250,9 +250,6 @@ def palette(names=None):
         # Harvested as KayKit authored them; shaded matte like the rest of the project.
         materials.update({k: {**v, "roughness": matte_roughness(v.get("metallic", 0.0), v["roughness"])} if "roughness" in v else v
                           for k, v in meta["materials"].items()})
-    # A flat material color (the legacy pack's books) has no gradient sheet: on the dungeon sheet it keeps its exact
-    # color, in a material of its own when no swatch carries it.
-    materials = {k: v if "gradient" in v else {**v, "exact": True} for k, v in materials.items()}
     return colors, materials
 
 

@@ -210,8 +210,9 @@ class Family:
                 missing = {s for s in missing if not s.startswith("kaykit_")}
             if missing:
                 raise ValueError(f"{self.key}: no colors for slots {sorted(missing)}")
-            # Data the game reads off the model: a wall's decor mount spans, a bridge's walkable deck.
-            extras = {key: getattr(built, key) for key in ("mount_spans", "deck_spans") if getattr(built, key, None) is not None}
+            # Data the game reads off the model: a wall's decor mount spans, a bridge's walkable deck, a shore's basin.
+            extras = {key: getattr(built, key) for key in ("mount_spans", "deck_spans", "basin_outline")
+                      if getattr(built, key, None) is not None}
             export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=looks,
                           crease=30.0, height_range=HEIGHT_RANGE[data["kind"]], extras=extras or None, shared_atlas=shared)
             pieces[stem] = (piece, built)

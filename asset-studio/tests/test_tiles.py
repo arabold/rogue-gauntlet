@@ -306,8 +306,8 @@ class TileGeometryTest(unittest.TestCase):
             # A color on the sheet still snaps without a name.
             export_static(str(glb), "banner", banner, {"cloth": (97, 39, 135)}, shared_atlas=atlas)
 
-    def test_borrowed_kaykit_decor_keeps_kaykit_colors_on_the_dungeon_palette(self):
-        from core import kit, mesh
+    def test_borrowed_skeleton_decor_keeps_its_kaykit_gradient(self):
+        from core import mesh
         from core.color_math import srgb_to_lab
         from core.export import dungeon_atlas, export_static
         from items import model
@@ -325,14 +325,40 @@ class TileGeometryTest(unittest.TestCase):
             lightness = srgb_to_lab(bone)[:, 0]
             self.assertGreater(lightness.max(), 88)
             self.assertLess(lightness.min(), 35)
-            # The legacy pack's dark purple book has no swatch, so it keeps its flat color exactly.
-            book = Path(tmp) / "book.glb"
-            export_static(str(book), "book", kit.Piece.merge(decor.load("book_purple"), decor.load("crate")), colors,
-                          materials=materials, shared_atlas=atlas)
-            _, _, cover = model.geometry(book, base_dir=export_dir)
-            self.assertTrue(np.any(np.all(np.abs(cover.astype(int) - (72, 68, 113)) <= 1, axis=1)))
-            g, _, _ = mesh.read_glb(str(book))
-            self.assertEqual([image["uri"] for image in g["images"]], ["../../kaykit-dungeon-remastered/dungeon_texture.png"])
+
+    def test_shore_basin_outline_leaves_every_dry_bay_walkable(self):
+        from tiles import pools
+
+        def inside(polygons, points):
+            """Even-odd point in polygon, and each point's distance from the nearest outline edge."""
+            hit, near = np.zeros(len(points), bool), np.full(len(points), np.inf)
+            for polygon in polygons:
+                poly = np.asarray(polygon, float)
+                for a, b in zip(poly, np.roll(poly, -1, axis=0)):
+                    crosses = (a[1] > points[:, 1]) != (b[1] > points[:, 1])
+                    x = a[0] + (points[:, 1] - a[1]) * (b[0] - a[0]) / np.where(b[1] == a[1], 1e-12, b[1] - a[1])
+                    hit ^= crosses & (points[:, 0] < x)
+                    t = np.clip((points - a) @ (b - a) / max((b - a) @ (b - a), 1e-12), 0, 1)
+                    near = np.minimum(near, np.linalg.norm(points - (a + t[:, None] * (b - a)), axis=1))
+            return hit, near
+
+        limit = pools.TOP - pools.WALK_DEPTH
+        for key in ("dungeon/floor_lake", "dungeon/floor_lava"):
+            family = workflow.Family(key)
+            recipe = family.recipe()
+            for piece in ("edge", "corner", "inner_corner", "runner", "runner_end"):
+                with self.subTest(key=key, piece=piece):
+                    built = family.build_piece(recipe, piece, "A")
+                    bank = built.verts[built.faces][np.array([str(slot) for slot in built.slots]) == recipe["design"]["bank_slot"]]
+                    bank = bank.reshape(-1, 3)
+                    within = np.all(np.abs(bank[:, [0, 2]]) < pools.HALF - .05, axis=1)
+                    dry = bank[within & (bank[:, 1] > limit + .03)][:, [0, 2]]
+                    sunk = bank[within & (bank[:, 1] < limit - .08)][:, [0, 2]]
+                    # The outline is simplified within .04, so the bank right at it may fall either side.
+                    hit, near = inside(built.basin_outline, dry)
+                    self.assertFalse((hit & (near > .05)).any(), "dry bank lies inside the basin")
+                    hit, near = inside(built.basin_outline, sunk)
+                    self.assertFalse((~hit & (near > .05)).any(), "sunken bank lies outside the basin")
 
     def test_bridge_families_keep_walkable_deck_within_cell_and_match_open_seams(self):
         from tiles import bridges

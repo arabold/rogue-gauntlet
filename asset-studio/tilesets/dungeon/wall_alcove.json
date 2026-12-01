@@ -25,6 +25,29 @@
     }
   },
   "colors": {},
+  "materials": {
+    "decor_bluedark": {
+      "swatch": "kaykit_26",
+      "range": [
+        0.65,
+        0.9
+      ]
+    },
+    "decor_purpledark": {
+      "swatch": "kaykit_13",
+      "range": [
+        0.4,
+        0.65
+      ]
+    },
+    "decor_red": {
+      "swatch": "kaykit_22",
+      "range": [
+        0.8,
+        0.96
+      ]
+    }
+  },
   "pieces": {
     "wall": [
       "A",

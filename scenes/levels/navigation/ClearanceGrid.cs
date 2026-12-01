@@ -24,6 +24,8 @@ public sealed class ClearanceGrid
 	public const float MaximumBlockingHeight = 1.8f;
 	/// <summary>Flyers pass over solids no taller than this: their bodies hover above it (<see cref="NavigationLayer.Air"/>).</summary>
 	public const float AirClearanceHeight = 1.2f;
+	/// <summary>Floor slab area, in square meters, that makes a pit tile's dry part floor.</summary>
+	private const float MinimumSlabArea = .01f;
 	/// <summary>The eight neighbor offsets, orthogonal first.</summary>
 	public static readonly Vector2I[] Steps = [new(1, 0), new(-1, 0), new(0, 1), new(0, -1), new(1, 1), new(1, -1), new(-1, 1), new(-1, -1)];
 	private const float Epsilon = .001f;
@@ -85,8 +87,8 @@ public sealed class ClearanceGrid
 
 	/// <summary>
 	/// Builds frozen ground and air grids for any tile <paramref name="map"/> (generated floors and staged room harnesses
-	/// alike). Walkable tiles and chasm tiles backed by a walkable floor slab (such as natural shore headlands) become
-	/// floor carved by <paramref name="walkingBarriers"/>; open chasms become flyer-only floor and ground obstacles;
+	/// alike). Walkable tiles and pit tiles with walkable floor slabs on them (a shore's dry bank) become floor carved by
+	/// <paramref name="walkingBarriers"/>; open chasms become flyer-only floor and ground obstacles;
 	/// void tiles bordering open space become obstacles; and <paramref name="gates"/> mark toggleable doors.
 	/// </summary>
 	public static (ClearanceGrid Ground, ClearanceGrid Air) BuildFromMap(
@@ -115,15 +117,10 @@ public sealed class ClearanceGrid
 			if (map.IsWalkable(x, z)) shared.AddFloor(area);
 			else if (map.IsPit(x, z))
 			{
+				// A shore's dry floor need not cover the tile's center; slabs that only touch its border do not count.
 				bool hasSlab = false;
-				if (walkableSlabs.Count > 0)
-				{
-					var center = new Vector2(world.X, world.Z);
-					for (int i = 0; i < walkableSlabs.Count; i++)
-					{
-						if (walkableSlabs[i].HasPoint(center)) { hasSlab = true; break; }
-					}
-				}
+				for (int i = 0; i < walkableSlabs.Count && !hasSlab; i++)
+					hasSlab = walkableSlabs[i].Intersection(area).Area > MinimumSlabArea;
 				if (hasSlab) shared.AddFloor(area);
 				else
 				{

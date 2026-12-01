@@ -245,35 +245,25 @@ def gradient_coordinates(triangles, normals, height_range=None):
 def surface_material(base, name, spec):
     """The same palette texture, PBR, and emission definition for static items and skinned characters.
 
-    `texture` picks the glTF texture (default the first); `color`, an sRGB triple, makes an untextured material of
-    exactly that color instead, as KayKit draws its flat-colored props."""
+    `texture` picks the glTF texture, by default the first."""
     spec = dict(spec or {})
-    color = None if spec.get("color") is None else [*_srgb_to_linear(spec["color"]), 1.0]
     texture = {"index": int(spec.get("texture", 0))}
-    pbr = dict(base["pbrMetallicRoughness"], **({"baseColorFactor": color} if color else {"baseColorTexture": texture}))
+    pbr = dict(base["pbrMetallicRoughness"], baseColorTexture=texture)
     mat = dict(base, name=name, pbrMetallicRoughness=pbr)
     if "metallic" in spec:
         pbr["metallicFactor"], pbr["roughnessFactor"] = spec["metallic"], spec["roughness"]
     if spec.get("emissive"):
-        mat["emissiveFactor"] = color[:3] if color else [1.0, 1.0, 1.0]
-        if not color:
-            mat["emissiveTexture"] = dict(texture)
+        mat["emissiveTexture"], mat["emissiveFactor"] = dict(texture), [1.0, 1.0, 1.0]
     if "alpha" in spec:
         alpha = float(spec["alpha"])
         if not 0 <= alpha <= 1:
             raise ValueError("Material alpha must be between zero and one")
-        pbr["baseColorFactor"] = [*(color[:3] if color else [1, 1, 1]), alpha]
+        pbr["baseColorFactor"] = [1, 1, 1, alpha]
         if alpha < 1:
             mat["alphaMode"] = "BLEND"
     if spec.get("double_sided"):
         mat["doubleSided"] = True
     return mat
-
-
-def _srgb_to_linear(rgb):
-    """sRGB 0-255 to linear 0-1, as glTF color factors are stored."""
-    c = np.asarray(rgb, float) / 255.0
-    return [round(float(v), 6) for v in np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)]
 
 
 def _res_file(res):
@@ -289,11 +279,9 @@ DUNGEON_TEXTURE = _res_file(DUNGEON_TEXTURE_RES)
 SOURCE_TEXTURES_RES = {"skeleton": "res://assets/kaykit-skeletons/skeleton_texture.png"}
 SOURCE_TEXTURES = {sheet: _res_file(res) for sheet, res in SOURCE_TEXTURES_RES.items()}
 DUNGEON_GRID = (8, 4)
-# `SharedAtlas.resolve`'s sheet for an exact flat color: an untextured material rather than a swatch.
-FLAT = -1
 # Farthest (CIE76 delta E) a slot's RGB may sit from its nearest dungeon swatch stop and still snap onto it unnamed.
 # Past a clearly visible difference the snapped shade changes hue or tone (KayKit's dark purple legacy books came out
-# blue at 17.9), so the recipe names the cell it wants instead, or an `exact` borrowed color keeps its own material.
+# blue at 17.9), so the recipe names the cell it wants instead.
 MAX_SWATCH_DELTA_E = 5.0
 # A baked surface palette is sampled exactly: no mipmaps blending its narrow color columns, no wrapping past its edge.
 PALETTE_SAMPLER = {"magFilter": 9729, "minFilter": 9729, "wrapS": 33071, "wrapT": 33071}
@@ -393,8 +381,7 @@ class SharedAtlas:
         """Returns `(sheet, row, col, u, t0, t1)` for `slot`, `sheet` indexing `sheets`: an explicit swatch/range, a
         canonical semantic/`kaykit_rc` name, a `kay_<sheet>_rc` face borrowed from a source sheet (its own cell, its
         gradient positions unchanged), or the closest CIE Lab match. A color farther than `MAX_SWATCH_DELTA_E` from
-        every swatch stop fails, since snapping it would silently change its look, so the recipe names a swatch;
-        a borrowed flat color marked `exact` resolves to `FLAT` instead and keeps its own untextured material."""
+        every swatch stop fails, since snapping it would silently change its look, so the recipe names a swatch."""
         spec = spec or {}
         if "swatch" in spec:
             row, col, u = self._parse_swatch(spec["swatch"])
@@ -420,8 +407,6 @@ class SharedAtlas:
         row, col, stop = (int(i) for i in np.unravel_index(np.argmin(dist), dist.shape))
         t_best = (stop + 0.5) / 32.0
         if dist[row, col, stop] > MAX_SWATCH_DELTA_E:
-            if spec.get("exact"):
-                return (FLAT, 0, 0, 0.5, 0.5, 0.5)
             raise ValueError(
                 f"{slot}: RGB {tuple(int(v) for v in rgb)} is delta E {dist[row, col, stop]:.1f} from the nearest "
                 f"dungeon swatch stop (kaykit_{row}{col} at t {t_best:.2f}); name a cell for it in the recipe's "
@@ -507,15 +492,13 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
     specs, slot_to_group = [], {}
     flat_slots = {s for s in used if (flat_emissive and looks.get(s, {}).get("emissive")) or s in {"paint", "gem", "stitch", "rivet"}}
     if shared_atlas is not None:
-        # One glTF texture per sheet in use; an exact flat color is its own untextured material.
-        sheets = sorted({r[0] for r in resolved_swatches.values() if r[0] != FLAT}) or [0]
+        # One glTF texture per sheet in use, each sampled by its own materials.
+        sheets = sorted({r[0] for r in resolved_swatches.values()})
         texture_of = {sheet: i for i, sheet in enumerate(sheets)}
     for s in dict.fromkeys(str(slot) for _, _, p in nodes for slot in p.slots):
         spec = looks.get(s, {})
         shading = {key: spec[key] for key in ("metallic", "roughness", "emissive", "alpha", "double_sided") if key in spec}
-        if shared_atlas is not None and resolved_swatches[s][0] == FLAT:
-            shading["color"] = tuple(int(v) for v in palette[s])
-        elif shared_atlas is not None and texture_of[resolved_swatches[s][0]]:
+        if shared_atlas is not None and texture_of[resolved_swatches[s][0]]:
             shading["texture"] = texture_of[resolved_swatches[s][0]]
         if shading not in specs:
             specs.append(shading)

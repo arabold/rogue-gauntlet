@@ -40,4 +40,4 @@ All newly generated assets should sample KayKit's shared `assets/kaykit-dungeon-
 - **Standalone items (`asset-studio/objects/`):** Set `"atlas": "dungeon"` and name a `"swatch"` (optional `"range"`) in `"materials"` for every slot whose look matters.
 - **Characters & monsters (`core.export.export`):** Pass `shared_atlas=dungeon_atlas(export_dir="res://<export folder>")`.
 - **Unnamed slots:** A slot without a swatch snaps its RGB onto the nearest swatch stop only within delta E 5 (`MAX_SWATCH_DELTA_E`); farther colors fail the build. Do not rely on snapping to pick a color: name the cell, checking its hue against the sheet, and compare the export with the original side by side.
-- **Borrowed KayKit parts:** Keep KayKit's own colors instead of re-picking them. Faces from the skeleton pack (`kay_skeleton_rc`) sample its `skeleton_texture.png`; flat legacy colors the sheet lacks stay exact (`exact`).
+- **Contrast before hue:** Slight hue shifts onto the palette are fine; flattened gradients and lost contrast (a skull's eye sockets) are not. Faces borrowed from the skeleton pack (`kay_skeleton_rc`) keep sampling its `skeleton_texture.png` for that reason.
