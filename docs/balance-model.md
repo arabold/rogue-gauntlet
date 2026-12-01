@@ -88,7 +88,7 @@ class follows the same curves:
   packs one.
 - **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 10 s: a poison potion
   takes half of what the healing potion of its size gives, spoiled food twice what its portion heals, so a bad bite
-  costs more than a good one gives. Any healing potion cures poison and blindness. Blindness and confusion last long
+  costs more than a good one gives. Any healing cures every affliction: poison, blindness, confusion, weakness and holds. Blindness and confusion last long
   enough by potion size that a pack finds the hero before they pass (Rogue blinds for hundreds of turns and confuses for
   about twenty). The survival simulation does not charge them yet.
 

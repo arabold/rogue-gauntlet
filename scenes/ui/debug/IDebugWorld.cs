@@ -5,16 +5,13 @@ using Godot;
 /// and its lighting, whose darkness the tools toggle. A generated <see cref="Level"/> is one, so the tools never assume a
 /// particular scene layout.
 /// </summary>
-public interface IDebugWorld : ILitWorld, INavigableWorld
+public interface IDebugWorld : ILitWorld, IActorSpawnWorld
 {
 	/// <summary>Depth spawned equipment is rolled at.</summary>
 	uint Depth { get; }
 
 	/// <summary>Seeds the combat streams of spawned monsters, so a debug encounter replays the same way.</summary>
 	ulong RunSeed { get; }
-
-	/// <summary>Adds a runtime node to the world at <paramref name="globalPosition"/>.</summary>
-	void AddWorldNode(Node3D node, Vector3 globalPosition);
 
 	/// <summary>A free standing spot near <paramref name="origin"/>; the origin itself when there is no floor to search.</summary>
 	Vector3 FindFreePositionNear(Vector3 origin);

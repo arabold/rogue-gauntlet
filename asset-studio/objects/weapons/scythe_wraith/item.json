@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "name": "Wraith Scythe",
+  "backend": "procedural",
+  "builder": "polearm",
+  "design": {
+    "kind": "wraith_scythe"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 1800,
+    "materials": 4,
+    "texture_size": 1024
+  },
+  "colors": {
+    "leather": [101, 44, 55]
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/polearm/scythe_wraith.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "KayKit-style hooked blade with an antique-brass socket and two grips fitted to the Cathedral Wraith. The right-hand origin and +Y shaft use the same kaykit_melee mount as the Iron War Scythe."
+  }
+}

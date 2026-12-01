@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="MonsterPack" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="MonsterPack" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/encounters/MonsterPack.cs" id="pack"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
-[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("placement_profile")
@@ -12,14 +11,8 @@ FirstFloor = 2
 Weight = 2.0
 AfterwardsWeight = 0.33
 
-[sub_resource type="Resource" id="placement_mines"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_mines")]
-Weight = 2.0
-AfterwardsWeight = 0.33
-
 [resource]
 script = ExtResource("pack")
 Id = "snake_pair"
 Members = PackedStringArray("res://scenes/enemies/snake/snake.tscn", "res://scenes/enemies/snake/snake.tscn")
-Placements = [SubResource("placement_sewer"), SubResource("placement_mines")]
+Placements = [SubResource("placement_sewer")]

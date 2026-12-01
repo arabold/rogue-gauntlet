@@ -75,16 +75,34 @@ public partial class BuffController : Node
 		}
 		return false;
 	}
+	/// <summary>
+	/// Whether <paramref name="active"/> is an affliction healing ends: a timed activation of a harmful condition. A hold
+	/// that a source keeps on (a poison pool, a slowing field) lasts while its source holds it.
+	/// </summary>
+	private static bool IsCurable(ActiveBuff active) => !active.IsExpired && !active.IsPermanent && active.Buff.Condition?.Harmful == true;
+
+	/// <summary>Whether healing would end something here (see <see cref="CureAfflictions"/>).</summary>
+	public bool HasCurableAffliction => ActiveBuffs.Any(IsCurable);
+
+	/// <summary>Ends every curable affliction, as healing does; returns whether any ended.</summary>
+	public bool CureAfflictions()
+	{
+		if (!RemoveWhere(IsCurable, "cured")) return false;
+		EmitSignalBuffsChanged();
+		return true;
+	}
+
 	/// <summary>Whether a live condition activation is still owned by a source.</summary>
 	public bool HasStatusFrom(object source) => source != null && ActiveBuffs.Any(a => !a.IsExpired && ReferenceEquals(a.Source, source));
 
 	/// <summary>
-	/// Applies <paramref name="buff"/>, first ending the conditions it cures (e.g. healing ends blindness). A refreshing
-	/// buff restarts its existing activation instead (see <see cref="Buff.RefreshKey"/>).
+	/// Applies <paramref name="buff"/>, first ending the afflictions it cures (healing ends poison, blindness and
+	/// confusion). A refreshing buff restarts its existing activation instead (see <see cref="Buff.RefreshKey"/>).
 	/// </summary>
 	public BuffApplication ApplyBuff(Buff buff)
 	{
 		if (buff?.IsValid != true || Target == null || !buff.CanApplyTo(Target)) return BuffApplication.Rejected;
+		if (buff.CuresAfflictions) RemoveWhere(IsCurable, "cured");
 		bool hadCondition = buff.Condition != null && HasCondition(buff.Condition);
 		string key = buff.RefreshKey;
 		if (key.Length > 0)
@@ -104,7 +122,6 @@ public partial class BuffController : Node
 		}
 
 		GameDebug.Combat($"{Actor?.Name ?? Name} applied buff {buff.Name}");
-		RemoveWhere(active => active.Buff.Condition != null && buff.CuredConditions.Contains(active.Buff.Condition), "cured");
 		AddActivation(buff);
 		if (ShouldNarratePlayer())
 		{

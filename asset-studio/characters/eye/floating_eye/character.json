@@ -1,0 +1,49 @@
+{
+  "builder": "blender_source",
+  "source": "floating_eye_rigged.blend",
+  "rig": "authored",
+  "required_bones": [
+    "root",
+    "body",
+    "gaze",
+    "pupil",
+    "gaze_socket",
+    "lid.upper",
+    "lid.lower",
+    "curl.r",
+    "curl.l"
+  ],
+  "triangle_budget": 5000,
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Glide",
+    "Attack": "FocusRay",
+    "Blink": "Blink",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "animation_fps": 60,
+  "clips": [
+    "Idle",
+    "Glide",
+    "Blink",
+    "FocusRay",
+    "Hit",
+    "Death",
+    "Dead"
+  ],
+  "loops": [
+    "Idle",
+    "Glide"
+  ],
+  "blender": {
+    "collection": "COL_FloatingEye",
+    "rig_object": "ARM_FloatingEye",
+    "rig_node": "FloatingEyeRig",
+    "body_object": "SM_FloatingEye_Globe",
+    "body_node": "FloatingEyeBody"
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/eye/floating_eye.glb"
+  }
+}

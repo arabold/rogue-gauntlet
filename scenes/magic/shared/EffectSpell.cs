@@ -8,8 +8,9 @@ public partial class EffectSpell : Node, ICombatSpell
 	public string DisplayName => Effect?.ResourceName ?? "";
 	public int LevelCount => Effect?.LevelCount ?? 0;
 	public System.Collections.Generic.IEnumerable<string> DescribeLevel(in SpellPower power) => Effect?.DescribeLevel(power) ?? [];
-	public bool CanCast(in SpellCastContext context) => Effect?.CanCast(in context) == true;
-	public bool IsUseful(in SpellCastContext context) => Effect?.IsUseful(in context) == true;
-	public bool Cast(in SpellCastContext context, RandomNumberGenerator random) => Effect?.Cast(in context, random) == true;
+	public virtual AttackWarning Warning(int level) => default;
+	public virtual bool CanCast(in SpellCastContext context) => Effect?.CanCast(in context) == true;
+	public virtual bool IsUseful(in SpellCastContext context) => Effect?.IsUseful(in context) == true;
+	public virtual bool Cast(in SpellCastContext context, RandomNumberGenerator random) => Effect?.Cast(in context, random) == true;
 	public void Cancel() { }
 }

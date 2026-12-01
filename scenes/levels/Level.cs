@@ -52,8 +52,10 @@ public partial class Level : Node, IDebugWorld
 
 	public void AddWorldNode(Node3D node, Vector3 globalPosition)
 	{
+		_runtimeWorldRoot ??= GetOrCreateRuntimeWorldRoot();
+		node.Position = _runtimeWorldRoot is Node3D parent && !node.TopLevel
+			? parent.ToLocal(globalPosition) : globalPosition;
 		AddWorldNode(node);
-		node.GlobalPosition = globalPosition;
 		node.ResetPhysicsInterpolation();
 	}
 

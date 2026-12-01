@@ -13,4 +13,9 @@ using Godot;
 [GlobalClass]
 public partial class StatusCondition : Resource
 {
+	/// <summary>
+	/// An affliction such as poison, blindness, confusion or a hold, which healing ends (<see cref="Buff.CuresAfflictions"/>).
+	/// Boons such as invisibility and iron skin leave it off.
+	/// </summary>
+	[Export] public bool Harmful { get; set; }
 }
