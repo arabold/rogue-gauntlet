@@ -418,7 +418,7 @@ public partial class Projectile : Node3D, IPooledNode
 		_worldRayQuery.CollisionMask = WorldCollisionMask;
 		_worldRayQuery.HitFromInside = false;
 
-		var result = space.IntersectRay(_worldRayQuery);
+		var result = WorldSight.FirstHit(space, _worldRayQuery);
 		if (result.Count == 0)
 		{
 			hitPosition = default;
