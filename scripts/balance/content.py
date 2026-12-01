@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 import model as M
 import params as P
 import resources as R
+import world as W
 
 CATEGORIES = ("monsters", "encounters", "weapons", "armor", "jewelry", "curses", "classes", "supplies", "statuses",
               "traps", "loot")
@@ -307,21 +308,7 @@ def _poise(g: Group, definition: R.TextResource, name: str, archetype: str):
 
 # --- Encounters -----------------------------------------------------------------------------------
 
-ATLAS = "res://scenes/world/world_atlas.tres"
 ENCOUNTER_CATALOG = "res://scenes/levels/encounters/encounter_catalog.tres"
-
-
-def _realms() -> list[dict]:
-    """The realms from the surface down (`WorldAtlas.Realms`): ID, tag ID, depths, file and section."""
-    atlas = R.load(ATLAS)
-    realms, first = [], 1
-    for ref in atlas.get(atlas.main, "Realms", []):
-        rf, rs = atlas.follow(ref)
-        count = int(rf.get(rs, "FloorCount", 5))
-        tf, ts = rf.follow(rf.get(rs, "Tag"))
-        realms.append(dict(id=rf.get(rs, "Id"), tag=tf.get(ts, "Id"), first=first, last=first + count - 1, file=rf, section=rs))
-        first += count
-    return realms
 
 
 def _placements():
@@ -392,7 +379,7 @@ def encounters(match=None) -> Group:
             raise SystemExit(f"params.PACKS: {model[key]['name']} and {p['name']} have the same members")
         model[key] = p
     placed = _placements()
-    for realm in _realms():
+    for realm in W.realms():
         name, first, last = realm["id"], realm["first"], realm["last"]
         selected = _selected(realm["file"].path, match)
         entries = [entry for entry in placed[realm["tag"]] if selected or _selected(entry[0].path, match)]
@@ -717,7 +704,7 @@ def curses(match=None) -> Group:
     policy = R.load(ITEM_POLICY)
     if _selected(policy.path, match):
         g.add("Cursed drops", policy, policy.main, "CurseChance", P.CURSES["chance"])
-    bands = tier_bands()
+    bands = W.tier_bands()
     for path in sorted(R.ROOT.glob("scenes/items/affixes/curses/*.tres")):
         if not _selected(path, match):
             continue
@@ -742,8 +729,8 @@ def curses(match=None) -> Group:
         placement = f.get(f.main, "Placement")
         if isinstance(placement, R.Ref):
             pf, ps = f.follow(placement)
-            from_tier, from_floor = _tier_floor(low)
-            until_tier, until_floor = _tier_floor(high) if high else (0, 0)
+            from_tier, from_floor = W.tier_floor(low)
+            until_tier, until_floor = W.tier_floor(high) if high else (0, 0)
             for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
                 g.add(label, pf, ps, key, target, exact=True)
         elif (low, high) != (1, 0):
@@ -923,8 +910,8 @@ def supplies(match=None) -> Group:
                 g.note(f"{label}: give its pool entry a placement for the model's band to land in")
                 continue
             pf, ps = ef.follow(placement)
-            from_tier, from_floor = _tier_floor(size["intro"])
-            until_tier, until_floor = _tier_floor(size["last"]) if size["last"] else (0, 0)
+            from_tier, from_floor = W.tier_floor(size["intro"])
+            until_tier, until_floor = W.tier_floor(size["last"]) if size["last"] else (0, 0)
             for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
                 g.add(label, pf, ps, key, target, exact=True)
             if itf.get(it, "TypeId") == HEALING_POTION:
@@ -979,58 +966,9 @@ def statuses(match=None) -> Group:
 
 # --- Loot tiers -----------------------------------------------------------------------------------
 
-def tier_bands() -> list[tuple[int, int]]:
-    """
-    Depths each gear tier drops at, as the game derives them from the world atlas (`WorldAtlas.GearBand`): a realm's
-    floors and `GearOverlapFloors` more below it; the deepest realm's never stop (0).
-    """
-    atlas = R.load(ATLAS)
-    overlap = int(atlas.get(atlas.main, "GearOverlapFloors", 3))
-    realms = _realms()
-    return [(r["first"], 0 if i == len(realms) - 1 else r["last"] + overlap) for i, r in enumerate(realms)]
-
-
-def _tier_floor(depth: int) -> tuple[int, int]:
-    """The realm (by its place in the descent, from 1) and floor a depth lies on, as the atlas lays the realms out."""
-    realms = _realms()
-    for tier, realm in enumerate(realms, 1):
-        if depth <= realm["last"]:
-            return tier, depth - realm["first"] + 1
-    return len(realms), realms[-1]["last"] - realms[-1]["first"] + 1
-
-
 def loot(match=None) -> Group:
-    """
-    The gear tier bands: the game drops each tier in its atlas band (`WorldAtlas.GearBand`); the model introduces each
-    tier at `tier_intro` for `tier_band` depths. A model that disagrees sizes gear for depths it does not drop at.
-    """
-    g = Group("Loot", headers=["tier", "drops at depths", "model"])
-    intros = P.GEAR["tier_intro"]
-    for tier, band in enumerate(tier_bands(), 1):
-        model = None
-        if tier <= len(intros):
-            last = intros[tier - 1] + P.GEAR["tier_band"] - 1
-            model = (intros[tier - 1], 0 if tier == len(intros) or last >= P.DEPTHS else last)
-            if model != band:
-                g.note(f"T{tier}: the atlas drops it at depths {band[0]}-{band[1] or ''}, the model plans "
-                       f"{model[0]}-{model[1] or ''}; align params.GEAR with the atlas")
-        g.rows.append([f"T{tier}", f"{band[0]}-{band[1] or ''}", f"{model[0]}-{model[1] or ''}" if model else ""])
-    return g
-    current = f.raw(f.main, "Bands") or ""
-    g.add("Tier bands", f, f.main, "Bands",
-          R.Raw("Array[Vector2i]([" + ", ".join(f"Vector2i({a}, {b})" for a, b in bands) + "])"))
-    old = [tuple(int(x) for x in pair.split(",")) for pair in re.findall(r"Vector2i\(([^)]*)\)", current)]
-    intros = P.GEAR["tier_intro"]
-    for tier, band in enumerate(bands, 1):
-        intro = intros[tier - 1] if tier <= len(intros) else None
-        model = None
-        if intro is not None:
-            last = intro + P.GEAR["tier_band"] - 1
-            model = (intro, 0 if tier == len(intros) or last >= P.DEPTHS else last)
-            if model != band:
-                g.note(f"T{tier}: the atlas drops it at depths {band[0]}-{band[1] or ''}, the model plans "
-                       f"{model[0]}-{model[1] or ''}; align params.GEAR with the atlas")
-        was = old[tier - 1] if tier <= len(old) else None
-        g.rows.append([f"T{tier}", f"{was[0]}-{was[1] or ''}" if was else "", f"{band[0]}-{band[1] or ''}",
-                       f"{model[0]}-{model[1] or ''}" if model else ""])
+    """The gear tier bands the game drops each tier in (`WorldAtlas.GearBand`) and the depth the model puts each on curve."""
+    g = Group("Loot", headers=["tier", "drops at depths", "on curve at"])
+    for tier, band in enumerate(W.tier_bands(), 1):
+        g.rows.append([f"T{tier}", f"{band[0]}-{band[1] or ''}", M.tier_depth(tier)])
     return g

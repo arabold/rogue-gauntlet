@@ -32,6 +32,7 @@ import content as C  # noqa: E402
 import model as M  # noqa: E402
 import params as P  # noqa: E402
 import resources as R  # noqa: E402
+import world as W  # noqa: E402
 
 KEY_DEPTHS = [1, 3, 6, 9, 12, 15, 18, 21, 24]
 CLASS_NAMES = [c for c in P.CLASSES if c != "reference"]
@@ -88,7 +89,7 @@ def report_monsters():
 def report_gear():
     print("Authoring targets per tier: Normal quality at the depth the tier is on curve\n")
     rows = []
-    for t, (first, last) in enumerate(C.tier_bands(), 1):
+    for t, (first, last) in enumerate(W.tier_bands(), 1):
         d = M.tier_depth(t)
         weapons = []
         for kind, w in P.WEAPONS.items():

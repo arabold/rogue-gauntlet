@@ -135,8 +135,9 @@ stronger two-handed weapon than its best one-handed one.
   weapon's range to both ends of the hero's damage (Savagery), or attribute points. Amulets give 1.5 times as much; a
   Ring of Frailty takes 20% of health. Swiftness, Lethargy and Dread change speed or damage by a percentage and have no
   tiers. Jewelry counts toward the found bonus, like quality and affixes.
-- **Tiers T1–T5** are introduced at depths 1, 6, 11, 16 and 21, drop for 8 depths and are on curve one depth after
-  introduction. `simulate.py gear` prints each tier's authoring targets.
+- **Tiers T1–T5** enter with their realms (depths 1, 6, 11, 16 and 21), drop through the realm and three floors more,
+  and are on curve one depth after introduction. The model reads the bands from the world atlas
+  ([`world.py`](../scripts/balance/world.py)), as the game does. `simulate.py gear` prints each tier's authoring targets.
 - **Spells** scale off the focus's hit like missiles. The baseline Fireball hits about two monsters of a pack.
 
 ## Monsters
@@ -373,9 +374,9 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   hazard (a `WallSpout` or `PendulumBlade` scene in `scenes/props/traps/`) get their damage line as `Damage` and
   `DamagePerDepth`; an elemental shot takes the fireball's. The audit notes trap counts, plate trap odds, the gauntlets
   a run deals and the gauntlet rooms by hazard that differ from `TRAPS`, `LAUNCHERS` and `HAZARDS`.
-- **Loot** reports a model whose `tier_intro` and `tier_band` disagree with the world atlas's gear bands (a realm's
-  floors and `GearOverlapFloors` more, `WorldAtlas.GearBand`). Pools that drop by tier (`LootPool.DropsByTier`: weapons,
-  armor, jewelry and the quartermaster's) drop each equipment entry in its item tier's band, so it has nothing to write.
+- **Loot** lists each tier's band (a realm's floors and `GearOverlapFloors` more, `WorldAtlas.GearBand`) and the depth
+  the model puts it on curve. The model reads the bands from the atlas, and pools that drop by tier
+  (`LootPool.DropsByTier`) drop each equipment entry in its item tier's band, so there is nothing to write.
 - **Classes** match the model's classes by `Id`. `derive` writes base attributes, and the hero sheet and stat
   profiles that reproduce the model's level-1 health, mana and crit chance, its attribute growth and the percentage
   each attribute point adds.
