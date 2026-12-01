@@ -28,14 +28,13 @@ The cast is complete. The balance model's fodder pair has no Prison pack: the ny
 
 ### Mines, depths 16–20: the Gnomish Mines
 
-Until these land, giant bats and snakes stand in for the cave dwellers and the bat roost is the realm's nest; both are authored for other realms' depths, so `audit` reports them. The Mines have no gatekeeper yet (`HasGatekeeper` off).
+Stone golems and soldier ant pairs are in the Mines. Giant bats and snakes fill out the cast, and bat roosts are the realm's nests. The Mines have no gatekeeper yet (`HasGatekeeper` off).
 
 | Monster | Classic source | Archetype | Movement and attack |
 | --- | --- | --- | --- |
 | Gnome | NetHack gnome | Fodder | Small; comes in mobs and flees when hurt |
 | Gnome lord | NetHack gnome lord | Shooter | Carries a small crossbow |
 | Gnome king | NetHack gnome king | Caster | Leads a mob and empowers gnomes near it |
-| Soldier ant | NetHack soldier ant | Swarmer | Very fast zigzag charge, in pairs |
 | Piercer | NetHack piercer | Standard | **Ambush**: clings to the ceiling and drops on whoever walks beneath, then crawls slowly |
 | Living roots | Grasper family | Standard | Burst from the earth like a trap; **grasp** and crush the hero until the hero fights free; tougher and slower to break than tentacles |
 | Rattlesnake | Rogue `R` | Swarmer | The snake's dry-tunnel cousin: a rattle warns, then a lunge whose venom also **saps strength** for a while |
@@ -55,7 +54,7 @@ The Cathedral has no encounter resource yet: its floors fall back to the develop
 | Ghost | NetHack ghost | Fodder | **Drifts through closed doors**; slow but hard to shake |
 | Vampire bat | NetHack vampire bat | Swarmer | Flight; a **draining** bite |
 | Phantom | Rogue `P` | Standard | Always **invisible**: given away only by a shimmer, its footsteps and its hits |
-| Medusa | Rogue `M`, NetHack medusa | Shooter | An elite. After a clear tell her **gaze** sweeps a wide cone; a hero still facing her when it lands is **turned to stone** for a moment, so the hero must turn around. The gaze does no damage; she hurts with thrown snakes, straight venomous projectiles like crossbow bolts, which find a petrified hero defenseless. Snake hair as chunky KayKit coils |
+| [Medusa](medusa-plan.md) | Rogue `M`, NetHack medusa | Caster | Harness-ready elite. Her telegraphed gaze turns the hero to stone and the small snakes she summons close in to bite. Cathedral placement is pending |
 | **Lich** (gatekeeper) | NetHack lich | Boss | Teleports in short blinks, casts, and **summons** the Garrison's skeletons |
 
 Nest: a haunted reliquary that releases ghosts.
@@ -67,16 +66,15 @@ Each capability is a reusable component, action or strategy, authored on the mon
 | Capability | Users | Builds on |
 | --- | --- | --- |
 | Grasp | Living roots | Ambush, poise |
-| Petrify | Medusa | The player's held-status components (as goo bind), `StatusCondition`, the Stone Skin look |
 | Armor rust and strength sap | Aquator, rattlesnake | Buff modifiers on armor and attributes |
 | Gold theft | Leprechaun | `TheftComponent`, gold, `MonsterBlinkAction` |
 | Ambush start actions | Piercer, gargoyle | `AmbushComponent`, attack indicator |
 | Burrow | Umber hulk | Ground navigation, `InvisibilityComponent` |
-| Gaze | Umber hulk, medusa | `MonsterTimedAction`, attack indicator, confusion status, petrify |
+| Confusing gaze | Umber hulk | `GazeSpell` with a confusion effect |
 | Permanent invisibility | Phantom | `InvisibilityComponent` |
 | Door phasing | Ghost | Clearance grid gates |
 | Drain | Wraith, vampire bat | Attack payloads, healing |
-| Summon | Lich | `MonsterAction`, nest summon rules |
+| Raise skeletons | Lich | `SummonSpell` with a skeleton profile |
 
 Flight, ambush and blink reuse the landed components: the gargoyle, wraith and vampire bat fly on the air grid, the graspers and gargoyle wait in an `AmbushComponent`, and the lich blinks with a `Spread` of 180 to land around the target rather than away from it.
 
@@ -90,9 +88,8 @@ Flight, ambush and blink reuse the landed components: the gargoyle, wraith and v
 - **Breaking free:** the grip ends when the grasper's poise breaks (blunt weapons break it faster), when it dies, or after `MaximumHold`. After a release it sinks back and can grab again after its cooldown. It never moves, so it needs no navigation.
 - **Packs:** graspers join packs as stationary members at ordinary spawn points, so the monsters around a held hero get free hits. That pressure is the point.
 
-### Petrify, armor rust and strength sap
+### Armor rust and strength sap
 
-- **Petrify:** medusa's gaze applies a `petrified` condition (proposed), held like goo bind by its own held-status component on the player and shown with the existing Stone Skin surface effect. It deals no damage; the danger is her thrown snakes while the hero stands helpless.
 - **Armor rust and strength sap:** the aquator's attack payload applies a timed buff that lowers armor, and the rattlesnake's venom one that lowers Strength, both through the existing modifier system. No new component.
 
 ### Gold theft
@@ -103,18 +100,14 @@ The leprechaun steals gold instead of an item stack and escapes with blinks, as 
 
 - **Ambush start actions:** an `OpensAmbush` action (landed for the sewer tentacle's eruption) is the move a monster springs out with in place of its wake clip, and a `Tell` node hints at a waiting monster (the tentacle's bubbles). Remaining: the piercer's drop (a timed attack whose indicator marks the floor below) and the gargoyle's waking roar before it flies, as opening actions; the gargoyle uses a cathedral statue prop as its disguise.
 - **Burrow (proposed):** `MonsterBurrowAction : MonsterAction`. The actor submerges (untargetable and hidden, with a moving dirt trail), travels the ground grid to a point beside the target and surfaces with a knockback burst. It moves under floors, never through walls, so it needs no digging rules.
-- **Gaze (proposed):** `MonsterGazeAction : MonsterTimedAction`, a telegraphed attack that deals no damage and applies an authored status instead: petrify for medusa, confusion for the umber hulk.
-  - **Cone:** `ConeAngle` (120° default; see open decision 3) and `Range`, in front of the actor. `AttackIndicatorComponent` draws the cone through the whole wind-up.
-  - **One check at contact:** a target inside the cone, in the actor's line of sight, whose facing (`MovementComponent.LookAtDirection`) points toward the actor (within `FacingTolerance`, 90° by default) gets the status. A hero who has turned around, left the cone or ducked behind a pillar is safe.
-  - **Cost of turning away:** while turned around the hero cannot aim at her, so each gaze is a beat where attacking stops and the hero has to read the tell and turn.
-- **Medusa's damage:** her second action is an ordinary monster projectile attack whose projectile is a thrown snake carrying the existing venom status. Her action weights favor it right after a gaze lands, so a petrified hero is punished.
+- **Confusing gaze:** Author a confusion effect for the umber hulk using the [gaze spell](../monster-authoring-design.md#signature-capabilities).
 - **Permanent invisibility:** the phantom starts invisible through `InvisibilityComponent` and never drops it. A faint shimmer, footstep sounds and its own hits give it away, so it stays fair.
 
 ### Door phasing, drain and summon
 
 - **Door phasing (proposed):** `NavigationProfile.IgnoresDoors` makes the actor plan with every gate open, and its collision mask leaves out door bodies, so a ghost drifts through closed doors.
 - **Drain:** an attack payload share that heals the attacker by part of the damage it deals.
-- **Summon (proposed):** `MonsterSummonAction : MonsterAction` spawns from an authored scene list near the caster, capped by its living summons. Summons pay no rewards, are never persisted and collapse when their summoner dies.
+- **Raise skeletons:** Compose the lich's call from the [summon spell](../monster-authoring-design.md#signature-capabilities) and a skeleton profile.
 
 ## Encounters
 
@@ -136,15 +129,13 @@ Each slice lands playable: its realm's floors spawn the new roster, and the harn
 
 1. **Sewer remainder.** Armor rust (aquator).
    - Verify: the aquator's touch lowers armor for its duration.
-2. **Mines.** Gnome family, soldier ant, piercer, living roots (the grasp), rattlesnake, leprechaun (gold theft), umber hulk (burrow and gaze), and the ant hill.
+2. **Mines.** Gnome family, piercer, living roots (the grasp), rattlesnake, leprechaun (gold theft), umber hulk (burrow and gaze), and the ant hill.
    - Verify: a piercer stays hidden until triggered and its drop is telegraphed; burrowing never crosses walls; facing away avoids the gaze; a leprechaun that escapes keeps the gold and one killed first drops it.
-3. **Cathedral.** Gargoyle (ambush and flight), wraith (flight and drain), ghost (door phasing), vampire bat, phantom (permanent invisibility), medusa (petrifying gaze), lich (summon and blink), and the reliquary.
-   - Verify: a ghost passes a closed door a walker cannot; drain heals by its share; the phantom never becomes visible; a hero facing medusa inside her cone when the gaze lands is petrified and takes no damage from it, while one turned around or behind cover is untouched; her snakes poison; summons are capped, unrewarded and collapse with the lich.
+3. **Cathedral.** Gargoyle (ambush and flight), wraith (flight and drain), ghost (door phasing), vampire bat, phantom (permanent invisibility), [Medusa](medusa-plan.md) (petrifying gaze and small snakes), lich (summon and blink), and the reliquary.
+   - Verify a ghost passes a closed door that stops a walker, drain heals by its share, the phantom stays invisible, and the lich's summons are capped, unrewarded and leave with their caster. See the [Medusa placement plan](medusa-plan.md#realm-placement) for her Cathedral encounter.
 
 ## Open decisions
 
-1. **Gatekeeper choices.** The umber hulk and the lich are proposed. Alternatives: the troll for the Mines, whose approved concept (`asset-studio/characters/troll/`) is parked and which would spare the umber hulk's two new capabilities (burrow and gaze); for the Cathedral, the existing Vampire Overlord, whom the [realm arc](../realms-and-monster-design.md#the-realm-arc) makes the temple's undying priest and the Anchor's guardian ([floor progression](floor-progression-plan.md#open-decisions) recommends him), or medusa.
-2. **Hold ownership.** Frozen and goo-bound each hold the hero through their own `FrozenStatusComponent` instance on the player; petrified and grasped would add two more. Keep one instance per condition, or rename the component to a generic held status once more conditions use it.
-3. **Medusa's cone.** 120° is proposed; 160° or 180° leaves less room to dodge sideways and makes turning around the only answer. Also open: whether a petrified hero takes reduced damage, as the stone look suggests, or full damage from her snakes.
-4. **Drain flavor.** Rogue's wraith drains experience. Draining health is proposed instead, because experience pacing is derived by the balance model.
-5. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers and mimics early, as it does traps.
+1. **Gatekeeper choices.** The umber hulk and the lich are proposed. The [troll concept](../../asset-studio/characters/troll/) is another option for the Mines and would spare the umber hulk's burrow and gaze capabilities. For the Cathedral, the [floor progression plan](floor-progression-plan.md#open-decisions) recommends the existing Vampire Overlord, who guards the Anchor in the [realm arc](../realms-and-monster-design.md#the-realm-arc).
+2. **Drain flavor.** Rogue's wraith drains experience. Draining health fits the existing experience pacing model.
+3. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers and mimics early, as it does traps.

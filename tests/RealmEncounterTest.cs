@@ -173,7 +173,8 @@ public class RealmEncounterTest
 		("sewer", ["res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/snake/snake.tscn",
 			"res://scenes/enemies/slime/spitting_slime.tscn", Tentacle],
 			"res://scenes/levels/encounters/slime_vat.tscn", "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"),
-		("mines", ["res://scenes/enemies/golem/stone_golem.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/snake/snake.tscn"],
+		("mines", ["res://scenes/enemies/golem/stone_golem.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/snake/snake.tscn",
+			"res://scenes/enemies/ant/soldier_ant.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", null),
 	];
 
