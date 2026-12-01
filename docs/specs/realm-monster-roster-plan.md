@@ -51,14 +51,25 @@ The Cathedral has no encounter resource yet: its floors fall back to the develop
 | Monster | Classic source | Archetype | Movement and attack |
 | --- | --- | --- | --- |
 | Gargoyle | NetHack gargoyle | Brute | **Ambush** as a statue until the hero passes, then flight; stone skin |
-| Wraith | Rogue `W` | Standard | Floats (flight) over chasms and low obstacles; a **draining** touch heals it |
-| Ghost | NetHack ghost | Fodder | **Drifts through closed doors**; slow but hard to shake |
+| Wraith | Rogue `W` | Standard | Floats over chasms and low obstacles. Draws back a scythe for a broad sweep. Its proposed drain heals it on contact. |
+| Ghost | NetHack ghost | Fodder | **Drifts through closed doors** and pursues slowly. Pulls back and makes a short reaching lunge at close range. |
+| Vigil Eye | Original | Shooter | Late-game flyer. Hovers at range, widens its pupil while charging, then constricts it as it releases a narrow gaze pulse. |
 | Vampire bat | NetHack vampire bat | Swarmer | Flight; a **draining** bite |
 | Phantom | Rogue `P` | Standard | Always **invisible**: given away only by a shimmer, its footsteps and its hits |
 | Medusa | Rogue `M`, NetHack medusa | Shooter | An elite. After a clear tell her **gaze** sweeps a wide cone; a hero still facing her when it lands is **turned to stone** for a moment, so the hero must turn around. The gaze does no damage; she hurts with thrown snakes, straight venomous projectiles like crossbow bolts, which find a petrified hero defenseless. Snake hair as chunky KayKit coils |
 | **Lich** (gatekeeper) | NetHack lich | Boss | Teleports in short blinks, casts, and **summons** the Garrison's skeletons |
 
 Nest: a haunted reliquary that releases ghosts.
+
+#### First-pass attack animations
+
+The clips play in place and mark their release beats at the Blender sources' 24 fps. Runtime movement, hit shapes, and tuning remain future encounter work.
+
+| Monster | Clip | Telegraph, release, and recovery |
+| --- | --- | --- |
+| Chapel Ghost | `ChillTouch` | Tucks its shroud and pulls one hand back, reaches forward on frame 20, then drifts back to neutral. The intended counter is to step out of reach during the wind-up. |
+| Cathedral Wraith | `ScytheSweep` | Retargets the Knight's two-handed slice to the Wraith's floating rig. The separate scythe uses the shared KayKit melee grip on `handslot.r`, with the off hand supporting the shaft. The sweep releases on frame 26. Step back or move behind it during the wind-up. |
+| Vigil Eye | `FocusRay` | Widens its pupil while charging, locks its aim on frame 18, then constricts its pupil and recoils on frame 25. The pulse originates at `gaze_socket`. Sidestep after the aim locks or break line of sight. Its `Idle`, `Glide`, and `Blink` clips close and reopen both lids. |
 
 ## Remaining capabilities
 
