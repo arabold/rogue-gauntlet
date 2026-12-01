@@ -19,8 +19,8 @@ public partial class CourtyardRoomLayout : HallRoomLayout
 
 	protected override List<BranchPoint> LayCore(MapData map, FloorPlan plan, FloorBuildContext context, Dictionary<Vector2I, int> halls)
 	{
-		if (Center == null || !Center.SupportsRealm(context.Pool.RealmId))
-			throw new InvalidOperationException($"{ResourcePath}: assign a center room that suits realm '{context.Pool.RealmId}'.");
+		if (Center == null || !Center.SupportsLook(context.Pool.Look))
+			throw new InvalidOperationException($"{ResourcePath}: assign a center room built in the {context.Pool.Look} look.");
 		// An authoring error must surface, not read as a center that did not fit this attempt.
 		if (Center.Validate() is { Length: > 0 } errors) throw new InvalidOperationException(string.Join("\n", errors));
 		var rng = context.Rng;

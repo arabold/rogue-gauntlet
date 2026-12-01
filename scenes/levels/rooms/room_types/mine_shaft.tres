@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="18_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="19_cave_floor"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -72,7 +73,7 @@ metadata/_custom_type_script = ExtResource("13_ScatterStep")
 script = ExtResource("1_RoomType")
 Id = "mine_shaft"
 MaxPerFloor = 1
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Weight = 1.0
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1

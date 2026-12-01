@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=55 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=58 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -39,6 +39,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/grave_pedestal.tres" id="motif_grave_pedestal"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -155,7 +158,7 @@ Id = "grave_pedestals"
 Content = [ExtResource("motif_grave_pedestal")]
 MinimumCount = 0
 MaximumCount = 2
-Motifs = PackedStringArray("undead")
+Motifs = [ExtResource("tag_motif_undead")]
 metadata/_custom_type_script = ExtResource("20_cornersstep")
 
 [sub_resource type="Resource" id="CornersStep_vampire_candelabras"]
@@ -164,14 +167,14 @@ Id = "vampire_candelabras"
 Content = [ExtResource("18_candelabra")]
 MinimumCount = 0
 MaximumCount = 2
-Motifs = PackedStringArray("vampire")
+Motifs = [ExtResource("tag_motif_vampire")]
 metadata/_custom_type_script = ExtResource("20_cornersstep")
 
 [resource]
 script = ExtResource("2_roomtype")
 Id = "crypt"
 MaxPerFloor = 1
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
 Weight = 0.5
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("CrossShape_2"), SubResource("RectangleShape_3")]
 MinDoorways = 1

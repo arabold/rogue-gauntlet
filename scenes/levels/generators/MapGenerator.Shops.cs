@@ -18,7 +18,7 @@ public partial class MapGenerator
 	private bool PlaceShops(List<Vector3> placedPoints)
 	{
 		if (CurrentRealm == null || FloorContent == null) return true;
-		foreach (ShopPlacementProfile placement in CurrentRealm.ShopsAt(DungeonDepth))
+		foreach (ShopPlacementProfile placement in Atlas.ShopsAt(DungeonDepth))
 		{
 			var keeper = placement.KeeperScene.Instantiate<Shopkeeper>();
 			string[] problems = keeper.Shop == null ? ["its keeper scene needs a shop component."]

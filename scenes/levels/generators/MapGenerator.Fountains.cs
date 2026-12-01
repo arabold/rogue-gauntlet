@@ -5,10 +5,6 @@ using Godot;
 /// <summary>Generation-time fountains: the rare health and mana fountains a run's schedule assigns to this depth.</summary>
 public partial class MapGenerator
 {
-	/// <summary>Which fountains the run holds and on which depths. Unset places none.</summary>
-	[ExportGroup("Fountains")]
-	[Export] public FountainProfile Fountains { get; set; }
-
 	/// <summary>The seed of the run this floor belongs to; fountains are scheduled across the run, not per floor.</summary>
 	[Export] public ulong RunSeed { get; set; } = RunState.DefaultSeed;
 
@@ -19,7 +15,7 @@ public partial class MapGenerator
 	/// </summary>
 	private void PlaceFountains(List<Vector3> placedPoints, IReadOnlyList<Aabb> doorClearances)
 	{
-		if (Fountains == null || FloorContent == null) return;
+		if (Atlas?.Fountains == null || FloorContent == null) return;
 		// A scheduled heal stands where the hero can find it, never behind a secret door.
 		var hidden = TilesBehindSecrets();
 		var tiles = GetSolidPropTiles(includeCorridors: false).Where(tile => !hidden.Contains(tile.Tile)).ToList();
@@ -30,7 +26,7 @@ public partial class MapGenerator
 			tiles.Where(tile => tile.WallMask != 0).Select(tile => tile.Point).ToList(),
 		};
 
-		foreach (var kind in Fountains.KindsAt(RunSeed, DungeonDepth))
+		foreach (var kind in Atlas.Fountains.KindsAt(RunSeed, DungeonDepth))
 		{
 			if (kind.Variants.Count == 0) continue;
 			using var rng = GenerationRandom.Create(Seed, GenerationRandom.Fountains, kind.Id);

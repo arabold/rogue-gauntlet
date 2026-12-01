@@ -12,7 +12,8 @@ using Godot;
 [Tool, GlobalClass]
 public partial class RealmMotif : RealmContent
 {
-	[Export] public string Id { get; set; } = "";
+	/// <summary>The motif the floors carry; its ID keys the entry's draw.</summary>
+	[Export] public WorldTag Tag { get; set; }
 	/// <summary>How many floors of the window carry the motif in one run, drawn from the run seed; 0 for both means every floor.</summary>
 	[Export(PropertyHint.Range, "0,10")] public int MinimumFloors { get; set; }
 	[Export(PropertyHint.Range, "0,10")] public int MaximumFloors { get; set; }
@@ -25,7 +26,7 @@ public partial class RealmMotif : RealmContent
 	{
 		var window = Enumerable.Range(FirstFloor, Math.Max(0, LastFloor - FirstFloor + 1)).ToList();
 		if (MaximumFloors <= 0) return window;
-		using var rng = GenerationRandom.Create(runSeed, GenerationRandom.RealmContent, $"{realm.Id}:motif:{Id}:{entry}");
+		using var rng = GenerationRandom.Create(runSeed, GenerationRandom.RealmContent, $"{realm.Id}:motif:{Tag?.Id}:{entry}");
 		int count = rng.RandiRange(Math.Min(MinimumFloors, window.Count), Math.Min(MaximumFloors, window.Count));
 		GenerationRandom.Shuffle(window, rng);
 		return window.Take(count);

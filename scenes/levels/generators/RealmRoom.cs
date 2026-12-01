@@ -12,11 +12,11 @@ public partial class RealmRoom : RealmContent
 	[Export] public RoomDefinition Room { get; set; }
 	/// <summary>A headline candidate: the special room of at most one floor of its window per run, and of no other.</summary>
 	[Export] public bool Headline { get; set; }
-	/// <summary>Only on floors carrying this motif (<see cref="Realm.Motifs"/>); empty means any floor of the window.</summary>
-	[Export] public string Motif { get; set; } = "";
+	/// <summary>Only on floors carrying this motif (<see cref="Realm.Motifs"/>); none means any floor of the window.</summary>
+	[Export] public WorldTag Motif { get; set; }
 	/// <summary>Ordinary rooms: multiplies the room's own weight on this realm's floors. Headlines: the draw weight among candidates.</summary>
 	[Export(PropertyHint.Range, "0.01,10,0.01")] public float Weight { get; set; } = 1f;
 
 	/// <summary>Whether the room may appear on <paramref name="floor"/>, which carries <paramref name="motifs"/>.</summary>
-	public bool Suits(int floor, IReadOnlySet<string> motifs) => Spans(floor) && (string.IsNullOrEmpty(Motif) || motifs.Contains(Motif));
+	public bool Suits(int floor, IReadOnlySet<WorldTag> motifs) => Spans(floor) && (Motif == null || motifs.Contains(Motif));
 }

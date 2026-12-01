@@ -513,8 +513,8 @@ public class GeneratedFloorSweepTest
 		{
 			var generator = level.MapGenerator;
 			var contracts = new FloorContracts();
-			var realms = generator.Realms.Where(realm => realm != null).ToArray();
-			var lastDepths = realms.Select(realm => realm.LastDepth).Where(depth => realms.Any(realm => realm.Covers(depth + 1))).ToArray();
+			var atlas = generator.Atlas;
+			var lastDepths = atlas.Realms[..^1].Select(atlas.LastDepthOf).ToArray();
 			int gatekeeperFloors = 0;
 			// Two seeds per floor: a room in another look meets the corridors' wall family where they touch, and those joins
 			// depend on the layout.
@@ -533,9 +533,9 @@ public class GeneratedFloorSweepTest
 				contracts.Check(generator, label);
 
 				var floor = generator.Floor;
-				string below = realms.First(realm => realm.Covers(depth + 1)).Theme;
-				string built = floor.Descent?.GetAncestorOrNull<Room>()?.Theme;
-				if (built != below) contracts.Fail("descent look", $"{label}: the descent room is built in '{built}', not the realm below's '{below}'");
+				var below = atlas.RealmAt(depth + 1).Look;
+				var built = floor.Descent?.GetAncestorOrNull<Room>()?.Look;
+				if (!Equals(built, below)) contracts.Fail("descent look", $"{label}: the descent room is built in '{built}', not the realm below's '{below}'");
 				if (floor.Encounter?.GatekeeperId == null) continue;
 				gatekeeperFloors++;
 

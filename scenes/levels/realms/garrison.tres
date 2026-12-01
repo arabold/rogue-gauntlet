@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=55 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=58 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -29,6 +29,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/treasury.tres" id="room_treasury"]
 [ext_resource type="Script" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/training_yard.tres" id="room_training_yard"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/decay.tres" id="tag_motif_decay"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="schedule_passage"]
 script = ExtResource("realm_room")
@@ -95,7 +98,7 @@ script = ExtResource("realm_room")
 Room = ExtResource("room_crypt")
 FirstFloor = 3
 LastFloor = 5
-Motif = "undead"
+Motif = ExtResource("tag_motif_undead")
 
 [sub_resource type="Resource" id="schedule_ruins"]
 script = ExtResource("realm_room")
@@ -144,7 +147,7 @@ FirstFloor = 3
 LastFloor = 4
 Headline = true
 Weight = 3.0
-Motif = "undead"
+Motif = ExtResource("tag_motif_undead")
 
 [sub_resource type="Resource" id="schedule_treasury"]
 script = ExtResource("realm_room")
@@ -169,7 +172,7 @@ LastFloor = 4
 
 [sub_resource type="Resource" id="motif_undead_0"]
 script = ExtResource("motif_RealmMotif")
-Id = "undead"
+Tag = ExtResource("tag_motif_undead")
 FirstFloor = 3
 LastFloor = 4
 MinimumFloors = 1
@@ -177,13 +180,13 @@ MaximumFloors = 2
 
 [sub_resource type="Resource" id="motif_undead_1"]
 script = ExtResource("motif_RealmMotif")
-Id = "undead"
+Tag = ExtResource("tag_motif_undead")
 FirstFloor = 5
 LastFloor = 5
 
 [sub_resource type="Resource" id="motif_decay_2"]
 script = ExtResource("motif_RealmMotif")
-Id = "decay"
+Tag = ExtResource("tag_motif_decay")
 FirstFloor = 4
 LastFloor = 5
 
@@ -197,8 +200,7 @@ Headline = true
 [resource]
 script = ExtResource("realm")
 Id = "garrison"
-Theme = "garrison"
-LastDepth = 5
+Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Rooms = [SubResource("schedule_passage"), SubResource("schedule_storage"), SubResource("schedule_barracks"), SubResource("schedule_kitchen"), SubResource("schedule_dining"), SubResource("schedule_root_cellar"), SubResource("schedule_fenced_walkway"), SubResource("schedule_partitioned_store"), SubResource("schedule_partitioned_depot"), SubResource("schedule_guardroom"), SubResource("schedule_crypt"), SubResource("schedule_ruins"), SubResource("schedule_prison"), SubResource("schedule_hall"), SubResource("schedule_library"), SubResource("schedule_alchemist"), SubResource("schedule_chapel"), SubResource("schedule_graveyard"), SubResource("schedule_treasury"), SubResource("schedule_training_yard")]

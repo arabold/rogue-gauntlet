@@ -11,7 +11,8 @@ public partial class MenuStage : Node3D, ILitWorld
 	[Export] public WorldLighting Lighting { get; set; }
 	/// <summary>The room to build; the entrance room, whose stairs carry the spawn point the hero stands at.</summary>
 	[Export] public RoomType RoomType { get; set; }
-	[Export] public string Realm { get; set; } = "garrison";
+	/// <summary>The look the room is built in.</summary>
+	[Export] public WorldTag Look { get; set; }
 	/// <summary>Picks the room's shape and furnishing; the same seed always builds the same room.</summary>
 	[Export] public ulong Seed { get; set; } = 12;
 	[Export] public Camera3D Camera { get; set; }
@@ -48,7 +49,7 @@ public partial class MenuStage : Node3D, ILitWorld
 
 		// Assembly loads the room's pieces by path; settle what the previous scene left behind first.
 		ResourceCacheGuard.Settle();
-		Room room = RoomAssembler.Assemble(RoomType, Seed, Realm);
+		Room room = RoomAssembler.Assemble(RoomType, Seed, Look);
 		AddChild(room);
 		// The hero stands where an arrival steps off the stairs.
 		PlayerSpawnPoint arrival = room.FindChildren("*", "", true, false).OfType<PlayerSpawnPoint>().FirstOrDefault();

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=55 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=56 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -41,6 +41,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="w_web_wall_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -153,7 +154,7 @@ metadata/_custom_type_script = ExtResource("27_walldecorstep")
 [resource]
 script = ExtResource("2_roomtype")
 Id = "ruined_shrine"
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Weight = 0.5
 Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1"), SubResource("RectangleShape_2")]
 MinDoorways = 1

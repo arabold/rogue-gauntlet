@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=54 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -43,6 +43,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="c_candle_plate"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -133,7 +134,7 @@ metadata/_custom_type_script = ExtResource("24_scatterstep")
 script = ExtResource("2_roomtype")
 Id = "temple_hall"
 MaxPerFloor = 1
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Weight = 0.5
 Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1"), SubResource("CrossShape_2")]
 MinDoorways = 2

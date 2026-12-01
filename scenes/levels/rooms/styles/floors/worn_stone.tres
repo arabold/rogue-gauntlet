@@ -1,14 +1,15 @@
-[gd_resource type="Resource" script_class="SplitFloor" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SplitFloor" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/SplitFloor.cs" id="1_SplitFloor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone.tres" id="2_stone"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt.tres" id="3_dirt"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/transitions/stone_dirt.tres" id="4_stone_dirt"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [resource]
 script = ExtResource("1_SplitFloor")
 Id = "worn_stone"
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
 Weight = 1.0
 Base = ExtResource("2_stone")
 Other = ExtResource("3_dirt")

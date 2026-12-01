@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://scenes/effects/ambient_motion/airflow.tscn" id="airflow"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_pool.tres" id="room_pool"]
+[ext_resource type="Resource" path="res://scenes/world/world_atlas.tres" id="world_atlas"]
 [ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="floors"]
 [ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="walls"]
 [ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="decorations"]
@@ -88,6 +89,7 @@ ScreenEffects = NodePath("../ScreenEffects")
 Airflow = NodePath("../Airflow")
 SurfaceFinish = NodePath("../DungeonSurfaceFinish")
 Rooms = ExtResource("room_pool")
+Atlas = ExtResource("world_atlas")
 CorridorFloors = ExtResource("floors")
 CorridorWalls = ExtResource("walls")
 OverviewCamera = NodePath("../OverviewCamera")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=50 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=53 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -37,6 +37,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="armor_stand"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/sword_shield.tres" id="sword_shield"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/heraldic_shield.tres" id="heraldic_shield"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_hall"]
 script = ExtResource("rectangle")
@@ -74,7 +77,7 @@ metadata/_custom_type_script = ExtResource("corners")
 [sub_resource type="Resource" id="WallDecorStep_torches"]
 script = ExtResource("decor")
 Id = "torches"
-Realms = PackedStringArray("garrison", "sewer")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
 Content = [ExtResource("torch")]
 MinimumCount = 2
 Spacing = 6.0
@@ -84,7 +87,7 @@ metadata/_custom_type_script = ExtResource("decor")
 [sub_resource type="Resource" id="WallDecorStep_lanterns"]
 script = ExtResource("decor")
 Id = "lanterns"
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Content = [ExtResource("mine_lantern_wall")]
 MinimumCount = 2
 Spacing = 6.0
@@ -94,7 +97,7 @@ metadata/_custom_type_script = ExtResource("decor")
 [sub_resource type="Resource" id="WallDecorStep_banners"]
 script = ExtResource("decor")
 Id = "banners"
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
 Content = [ExtResource("banner_red"), ExtResource("banner_white"), ExtResource("tapestry_red")]
 Uniform = true
 Spacing = 4.0
@@ -112,7 +115,7 @@ metadata/_custom_type_script = ExtResource("along")
 [sub_resource type="Resource" id="WallDecorStep_trophies"]
 script = ExtResource("decor")
 Id = "trophies"
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
 Content = [ExtResource("sword_shield"), ExtResource("heraldic_shield")]
 Spacing = 6.0
 Density = 0.07
@@ -121,7 +124,7 @@ metadata/_custom_type_script = ExtResource("decor")
 [sub_resource type="Resource" id="AlongWallsStep_pipework"]
 script = ExtResource("along")
 Id = "pipework"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("valve"), ExtResource("pipe_run")]
 MaximumCount = 3
 Spacing = 2.0
@@ -138,7 +141,7 @@ metadata/_custom_type_script = ExtResource("scatter")
 [sub_resource type="Resource" id="ScatterStep_growth"]
 script = ExtResource("scatter")
 Id = "growth"
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Content = [ExtResource("fern"), ExtResource("mushrooms")]
 WallChance = 1.0
 Density = 0.09
@@ -147,7 +150,7 @@ metadata/_custom_type_script = ExtResource("scatter")
 [resource]
 script = ExtResource("room_type")
 Id = "gatekeeper_hall"
-Realms = PackedStringArray("garrison", "sewer", "jungle")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Shapes = [SubResource("RectangleShape_hall"), SubResource("CrossShape_hall"), SubResource("TShape_hall")]
 MinDoorways = 1
 MaxDoorways = 2

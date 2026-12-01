@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_vein.tres" id="24_crystal_vein"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_cluster.tres" id="25_crystal_cluster"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_outcrop.tres" id="26_crystal_outcrop"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_rectangleshape")
@@ -102,14 +104,14 @@ Id = "crystal_veins"
 Content = [ExtResource("24_crystal_vein")]
 MaximumCount = 2
 Spacing = 5.0
-Motifs = PackedStringArray("crystals")
+Motifs = [ExtResource("tag_motif_crystals")]
 metadata/_custom_type_script = ExtResource("21_walldecorstep")
 
 [sub_resource type="Resource" id="ScatterStep_crystals"]
 script = ExtResource("14_scatterstep")
 Id = "crystals"
 Content = [ExtResource("25_crystal_cluster"), ExtResource("26_crystal_outcrop")]
-Motifs = PackedStringArray("crystals")
+Motifs = [ExtResource("tag_motif_crystals")]
 Density = 0.14
 metadata/_custom_type_script = ExtResource("14_scatterstep")
 
@@ -117,7 +119,7 @@ metadata/_custom_type_script = ExtResource("14_scatterstep")
 script = ExtResource("1_roomtype")
 Id = "lake_cavern"
 MaxPerFloor = 1
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Weight = 2.0
 Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1")]
 MinDoorways = 2

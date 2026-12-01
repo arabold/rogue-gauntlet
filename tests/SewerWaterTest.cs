@@ -12,7 +12,7 @@ using static GdUnit4.Assertions;
 public class SewerWaterTest
 {
 	private static RoomType Load(string name) => TestFactories.Load<RoomType>($"res://scenes/levels/rooms/room_types/{name}.tres");
-	private static readonly RoomAssemblyOptions Sewer = new() { Realm = "sewer" };
+	private static readonly RoomAssemblyOptions Sewer = new() { Look = TestFactories.Look("sewer") };
 
 	[TestCase]
 	public void CisternsAlwaysHaveCenteredWaterAndReachableBanks()
@@ -218,7 +218,7 @@ public class SewerWaterTest
 		using var type = (RoomType)Load("lake_cavern").Duplicate();
 		using var lake = (PoolStep)type.Steps.OfType<PoolStep>().Single().Duplicate();
 		type.Steps = [lake];
-		var room = RoomAssembler.Build(type, 523, new RoomAssemblyOptions { Realm = "jungle" });
+		var room = RoomAssembler.Build(type, 523, new RoomAssemblyOptions { Look = TestFactories.Look("jungle") });
 		var root = new Node3D();
 		root.AddChild(room.Room);
 		// North-west corner tile of the lake has its diagonal dry headland on (-X, -Z).

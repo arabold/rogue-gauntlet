@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -28,6 +28,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="water_runner_end"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence.tres" id="water_fence"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_corner.tres" id="water_fence_corner"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -79,7 +80,7 @@ metadata/_custom_type_script = ExtResource("water_step")
 [resource]
 script = ExtResource("2_roomtype")
 Id = "drain_tunnel"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 2
 MaxDoorways = 2

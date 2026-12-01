@@ -10,10 +10,6 @@ public partial class MapGenerator
 	/// <summary>Layout attempts that build the floor's gauntlet; later ones go without it rather than fail the floor.</summary>
 	private const int GauntletAttempts = 6;
 
-	[ExportGroup("Gauntlets")]
-	/// <summary>The run's trap gauntlets; none without. A pinned <see cref="Profile"/> builds every floor without one.</summary>
-	[Export] public GauntletProfile Gauntlets { get; set; }
-
 	/// <summary>The gauntlet the run schedules on this floor, decided with its plan; null on most floors.</summary>
 	public RoomDefinition CurrentGauntlet { get; private set; }
 
@@ -24,11 +20,11 @@ public partial class MapGenerator
 	/// </summary>
 	public List<(uint Depth, RoomDefinition Room)> GauntletSchedule()
 	{
-		if (Gauntlets == null || Profile != null || Rooms == null) return [];
-		var unique = UniqueFloorPlan.Schedule(UniqueFloorPlans, RunSeed, IsOrdinaryFloor);
-		return Gauntlets.Schedule(RunSeed, Rooms.Gauntlets, depth =>
-			IsOrdinaryFloor(depth) && !unique.ContainsKey(depth) && RealmAt(depth) is { } realm && realm.HoldsGauntletOn(realm.FloorOf(depth))
-				? realm.Theme : null);
+		if (Atlas?.Gauntlets == null || Profile != null || Rooms == null) return [];
+		var unique = UniqueFloorPlan.Schedule(Atlas.UniqueFloorPlans, RunSeed, IsOrdinaryFloor);
+		return Atlas.Gauntlets.Schedule(RunSeed, Rooms.Gauntlets, depth =>
+			IsOrdinaryFloor(depth) && !unique.ContainsKey(depth) && RealmAt(depth) is { } realm && realm.HoldsGauntletOn(Atlas.FloorOf(depth))
+				? realm.Look : null);
 	}
 
 	/// <summary>
@@ -36,5 +32,5 @@ public partial class MapGenerator
 	/// attempts for it remain; null for an ordinary exit.
 	/// </summary>
 	private RoomDefinition AttemptGoal() =>
-		CurrentProfile.GoalOverride ?? (CurrentGauntlet != null && GenerationAttempt < GauntletAttempts ? Gauntlets.Approach : null);
+		CurrentProfile.GoalOverride ?? (CurrentGauntlet != null && GenerationAttempt < GauntletAttempts ? Atlas.Gauntlets.Approach : null);
 }

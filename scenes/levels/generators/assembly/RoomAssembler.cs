@@ -15,13 +15,13 @@ public sealed record RoomAssemblyOptions
 	/// <summary>Index into the type's column patterns (always placed), <see cref="Seeded"/> (type's chance) or <see cref="Off"/>.</summary>
 	public int Columns { get; init; } = Seeded;
 	public bool Furnish { get; init; } = true;
-	/// <summary>The realm whose wall styles, floor styles and steps apply; null takes them all. Style indices count within it.</summary>
-	public string Realm { get; init; }
-	/// <summary>The theme of the floor a room built in another look stands on: its wall and floor styles then prefer those
-	/// that theme does not use, so it reads in its own look. Null draws from every style of <see cref="Realm"/>.</summary>
-	public string Contrast { get; init; }
+	/// <summary>The look whose wall styles, floor styles and steps apply; null takes them all. Style indices count within it.</summary>
+	public WorldTag Look { get; init; }
+	/// <summary>The look of the floor a room built in another look stands on: its wall and floor styles then prefer those
+	/// that look does not use, so it reads in its own. Null draws from every style of <see cref="Look"/>.</summary>
+	public WorldTag Contrast { get; init; }
 	/// <summary>The motifs of the floor the room stands on, which decide its motif steps; null runs every step (previews).</summary>
-	public IReadOnlySet<string> Motifs { get; init; }
+	public IReadOnlySet<WorldTag> Motifs { get; init; }
 	/// <summary>When false, suppresses secret doors even on room types with non-zero <see cref="RoomType.SecretDoorChance"/>.</summary>
 	public bool? AllowSecretDoors { get; init; }
 	public float? DoorChance { get; init; }
@@ -48,7 +48,7 @@ public static partial class RoomAssembler
 	private const float ApproachDepth = 3f;
 	private static readonly Vector2I[] Directions = [Vector2I.Up, Vector2I.Right, Vector2I.Down, Vector2I.Left];
 
-	public static Room Assemble(RoomType type, ulong seed, string realm = null) => Build(type, seed, new RoomAssemblyOptions { Realm = realm }).Room;
+	public static Room Assemble(RoomType type, ulong seed, WorldTag look = null) => Build(type, seed, new RoomAssemblyOptions { Look = look }).Room;
 
 	/// <summary>Assembles a room and returns its blueprint (the room plus its walkability, for previews and tests).</summary>
 	public static RoomBlueprint Build(RoomType type, ulong seed, RoomAssemblyOptions options = null)
@@ -84,12 +84,12 @@ public static partial class RoomAssembler
 		using var doorRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:doors");
 		using var secretRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:secret-doors");
 		using var columnRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:columns");
-		var wallStyles = Distinct(type.WallsIn(options.Realm), type.WallsIn(options.Contrast), options.Contrast);
-		var floorStyles = Distinct(type.FloorsIn(options.Realm), type.FloorsIn(options.Contrast), options.Contrast);
+		var wallStyles = Distinct(type.WallsIn(options.Look), type.WallsIn(options.Contrast), options.Contrast);
+		var floorStyles = Distinct(type.FloorsIn(options.Look), type.FloorsIn(options.Contrast), options.Contrast);
 		var walls = options.Walls >= 0 ? wallStyles[options.Walls] : Weighted.Pick(wallStyles, entry => entry.Weight, wallRng);
 		var floor = options.Floor >= 0 ? floorStyles[options.Floor] : Weighted.Pick(floorStyles, entry => entry.Weight, floorRng);
 		var room = CreateRoom(type, floor.Library, walls.Library);
-		room.Theme = options.Realm ?? "";
+		room.Look = options.Look;
 		room.Walls = walls;
 		try
 		{
@@ -112,7 +112,7 @@ public static partial class RoomAssembler
 			PlaceColumns(blueprint, options, columnRng);
 			if (options.Furnish)
 			{
-				var steps = type.StepsIn(options.Realm);
+				var steps = type.StepsIn(options.Look);
 				for (int index = 0; index < steps.Length; index++)
 				{
 					var step = steps[index];
@@ -142,11 +142,11 @@ public static partial class RoomAssembler
 	}
 
 	/// <summary>
-	/// The styles of <paramref name="own"/> that a floor of the <paramref name="contrast"/> theme does not use, so a room
+	/// The styles of <paramref name="own"/> that a floor of the <paramref name="contrast"/> look does not use, so a room
 	/// built in another look stands out from its floor; all of <paramref name="own"/> without a contrast or when every
 	/// style is shared.
 	/// </summary>
-	private static T[] Distinct<T>(T[] own, T[] floor, string contrast)
+	private static T[] Distinct<T>(T[] own, T[] floor, WorldTag contrast)
 	{
 		if (contrast == null) return own;
 		var distinct = own.Except(floor).ToArray();

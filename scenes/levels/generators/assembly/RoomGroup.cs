@@ -18,11 +18,11 @@ public partial class RoomGroup : RoomDefinition
 
 	public override int EstimatedRoomCount => Members?.Length ?? 0;
 
-	public override bool SupportsRealm(string realm) => SupportsRealm(realm, []);
+	public override bool SupportsLook(WorldTag look) => SupportsLook(look, []);
 
-	private bool SupportsRealm(string realm, HashSet<RoomGroup> visiting)
+	private bool SupportsLook(WorldTag look, HashSet<RoomGroup> visiting)
 	{
-		if (!base.SupportsRealm(realm)) return false;
+		if (!base.SupportsLook(look)) return false;
 		if (!visiting.Add(this)) return false;
 		try
 		{
@@ -32,8 +32,8 @@ public partial class RoomGroup : RoomDefinition
 				if (member == null) return false;
 				if (member.Options == null || member.Options.Length == 0) continue;
 				bool anyOption = member.Options.Any(opt => opt is RoomGroup nested
-					? nested.SupportsRealm(realm, visiting)
-					: opt != null && opt.SupportsRealm(realm));
+					? nested.SupportsLook(look, visiting)
+					: opt != null && opt.SupportsLook(look));
 				if (!anyOption) return false;
 			}
 			return true;
@@ -101,14 +101,14 @@ public partial class RoomGroup : RoomDefinition
 					errors.Add($"RoomGroup {label}: member {i} Options contains a null entry.");
 				}
 
-				if (Realms != null && Realms.Length > 0 && options.Length > 0)
+				if (Looks != null && Looks.Length > 0 && options.Length > 0)
 				{
-					foreach (var realm in Realms)
+					foreach (var look in Looks)
 					{
-						if (string.IsNullOrEmpty(realm)) continue;
-						if (!options.Any(opt => opt != null && opt.SupportsRealm(realm)))
+						if (look == null) continue;
+						if (!options.Any(opt => opt != null && opt.SupportsLook(look)))
 						{
-							errors.Add($"RoomGroup {label}: member {i} has no option supporting realm '{realm}'.");
+							errors.Add($"RoomGroup {label}: member {i} has no option built in the {look} look.");
 						}
 					}
 				}

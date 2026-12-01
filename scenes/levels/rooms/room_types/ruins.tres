@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=73 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=77 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="2_LShape"]
@@ -53,6 +53,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="w_web_wall_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="motif_candle_stubs"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="LShape_0"]
 script = ExtResource("2_LShape")
@@ -135,7 +139,7 @@ metadata/_custom_type_script = ExtResource("17_ScatterStep")
 [sub_resource type="Resource" id="ScatterStep_boulders"]
 script = ExtResource("17_ScatterStep")
 Id = "boulders"
-Realms = PackedStringArray("sewer", "jungle")
+Looks = [ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Content = [ExtResource("r_rubble_boulders")]
 MaximumCount = 1
 WallChance = 0.8
@@ -153,7 +157,7 @@ metadata/_custom_type_script = ExtResource("24_WallDecorSte")
 [sub_resource type="Resource" id="AlongWallsStep_outfalls"]
 script = ExtResource("p_AlongWallsStep")
 Id = "outfalls"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("p_pipe_outlet")]
 MaximumCount = 1
 Chance = 0.7
@@ -162,7 +166,7 @@ metadata/_custom_type_script = ExtResource("p_AlongWallsStep")
 [sub_resource type="Resource" id="ScatterStep_goo"]
 script = ExtResource("17_ScatterStep")
 Id = "goo"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("p_goo_puddle")]
 MaximumCount = 2
 WallChance = 0.5
@@ -171,7 +175,7 @@ metadata/_custom_type_script = ExtResource("17_ScatterStep")
 [sub_resource type="Resource" id="ScatterStep_undergrowth"]
 script = ExtResource("17_ScatterStep")
 Id = "undergrowth"
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Content = [ExtResource("p_fern"), ExtResource("p_bush"), ExtResource("p_broadleaf"), ExtResource("p_roots_surface"), ExtResource("p_mushrooms")]
 WallChance = 0.5
 Density = 0.35
@@ -201,13 +205,13 @@ script = ExtResource("17_ScatterStep")
 Id = "undead_remains"
 Content = [ExtResource("30_bone_pile"), ExtResource("motif_candle_stubs")]
 MaximumCount = 2
-Motifs = PackedStringArray("undead")
+Motifs = [ExtResource("tag_motif_undead")]
 metadata/_custom_type_script = ExtResource("17_ScatterStep")
 
 [resource]
 script = ExtResource("1_RoomType")
 Id = "ruins"
-Realms = PackedStringArray("garrison", "sewer", "jungle")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Weight = 0.6
 Shapes = [SubResource("LShape_0"), SubResource("TShape_1"), SubResource("UShape_2"), SubResource("CrossShape_3"), SubResource("RectangleShape_4"), SubResource("RectangleShape_5")]
 MinDoorways = 1

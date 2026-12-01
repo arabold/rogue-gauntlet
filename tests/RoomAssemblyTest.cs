@@ -17,7 +17,7 @@ public class RoomAssemblyTest
 	private static RoomType Load(string name) => TestFactories.Load<RoomType>($"{Levels}rooms/room_types/{name.Split('/').Last()}.tres");
 
 	/// <summary>Assembles a "realm/room" case as that realm would.</summary>
-	private static RoomAssemblyOptions In(string name, int floor = RoomAssemblyOptions.Seeded) => new() { Realm = name.Split('/')[0], Floor = floor };
+	private static RoomAssemblyOptions In(string name, int floor = RoomAssemblyOptions.Seeded) => new() { Look = TestFactories.Look(name.Split('/')[0]), Floor = floor };
 
 	/// <summary>Every room type: the pool's, the realm schedules' headlines, the floor plans' and the boss room.</summary>
 	private static IEnumerable<RoomType> RoomTypes() =>
@@ -53,7 +53,7 @@ public class RoomAssemblyTest
 		foreach (var size in new[] { new Vector2I(4, 5), new Vector2I(6, 7) })
 		{
 			type.Shapes = [new RectangleShape { MinimumSize = size, MaximumSize = size }];
-			var blueprint = RoomAssembler.Build(type, 7, new RoomAssemblyOptions { Realm = "garrison" });
+			var blueprint = RoomAssembler.Build(type, 7, new RoomAssemblyOptions { Look = TestFactories.Look("garrison") });
 			try
 			{
 				AssertInt(blueprint.Pieces.Count(piece => stacks.Content.Contains(piece.Prop))).OverrideFailureMessage($"{size}")
@@ -74,7 +74,7 @@ public class RoomAssemblyTest
 			type.DoorwayPlacement = placement;
 			for (ulong seed = 1; seed <= 12; seed++)
 			{
-				var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Furnish = false, Realm = "garrison" });
+				var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Furnish = false, Look = TestFactories.Look("garrison") });
 				try { AssertInt(blueprint.Doorways.Count).OverrideFailureMessage($"{placement} seed {seed}").IsEqual(2); }
 				finally { blueprint.Room.Free(); }
 			}
@@ -90,7 +90,7 @@ public class RoomAssemblyTest
 		int shortWalls = 0;
 		for (ulong seed = 1; seed <= 20; seed++)
 		{
-			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Furnish = false, Realm = "garrison" });
+			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Furnish = false, Look = TestFactories.Look("garrison") });
 			try
 			{
 				AssertInt(blueprint.Room.FramedEdges.Count).IsEqual(blueprint.Doorways.Count);
@@ -116,18 +116,18 @@ public class RoomAssemblyTest
 	public void EveryRoomTheRealmAssemblesKeepsItsContracts(string realm)
 	{
 		var pool = TestFactories.RoomPool();
-		var slots = RoomTypes().Where(type => type.SupportsRealm(realm) && !pool.Gauntlets.Contains(type))
+		var slots = RoomTypes().Where(type => type.SupportsLook(TestFactories.Look(realm)) && !pool.Gauntlets.Contains(type))
 			.Select(type => (type, Stairs: pool.Entrances.Contains(type) ? StairKind.Up : pool.Exits.Contains(type) ? StairKind.Down : StairKind.None))
 			.ToList();
 		var rotation = new List<string>();
 		int rotatedDoors = 0, arches = 0;
 		foreach (var (type, stairs) in slots)
 		{
-			int floors = type.FloorsIn(realm).Length;
+			int floors = type.FloorsIn(TestFactories.Look(realm)).Length;
 			// Cycle the floor styles (they never move furniture) so each one tiles some room of the type.
 			for (ulong seed = 1; seed <= (ulong)Mathf.Max(8, floors); seed++)
 			{
-				var options = new RoomAssemblyOptions { Realm = realm, Floor = (int)((seed - 1) % (ulong)floors) };
+				var options = new RoomAssemblyOptions { Look = TestFactories.Look(realm), Floor = (int)((seed - 1) % (ulong)floors) };
 				var blueprint = RoomAssembler.Build(type, seed * 7919, options);
 				try
 				{
@@ -226,8 +226,8 @@ public class RoomAssemblyTest
 		foreach (var definition in new RoomDefinition[] { type, group })
 		foreach (bool undead in new[] { true, false })
 		{
-			var motifs = undead ? new HashSet<string> { "undead" } : new HashSet<string>();
-			var cluster = RoomAssembler.AssembleCluster(definition, seed, new RoomAssemblyOptions { Realm = "garrison", Motifs = motifs });
+			var motifs = undead ? new HashSet<WorldTag> { TestFactories.Motif("undead") } : new HashSet<WorldTag>();
+			var cluster = RoomAssembler.AssembleCluster(definition, seed, new RoomAssemblyOptions { Look = TestFactories.Look("garrison"), Motifs = motifs });
 			try
 			{
 				bones[(definition, undead)] = bones.GetValueOrDefault((definition, undead)) + cluster.Members
@@ -257,10 +257,10 @@ public class RoomAssemblyTest
 		{
 			var type = (RoomType)Load(name).Duplicate();
 			type.Shapes = [new RectangleShape { MinimumSize = size, MaximumSize = size }];
-			int floor = Array.FindIndex(type.FloorsIn(In(name).Realm), style => style.Rug?.Layout == layout);
+			int floor = Array.FindIndex(type.FloorsIn(In(name).Look), style => style.Rug?.Layout == layout);
 			for (ulong seed = 1; seed <= 4; seed++)
 			{
-				var blueprint = RoomAssembler.Build(type, seed * 389, new RoomAssemblyOptions { Realm = In(name).Realm, Floor = floor, Furnish = false, Columns = RoomAssemblyOptions.Off });
+				var blueprint = RoomAssembler.Build(type, seed * 389, new RoomAssemblyOptions { Look = In(name).Look, Floor = floor, Furnish = false, Columns = RoomAssemblyOptions.Off });
 				try
 				{
 					string label = $"{name} {size} seed {seed}";
@@ -372,7 +372,7 @@ public class RoomAssemblyTest
 		foreach (string realm in new[] { "garrison", "sewer" })
 		{
 			var seen = new HashSet<string>();
-			var options = new RoomAssemblyOptions { Realm = realm, Floor = 0 };
+			var options = new RoomAssemblyOptions { Look = TestFactories.Look(realm), Floor = 0 };
 			for (ulong seed = 1; seed <= 4; seed++)
 			{
 				var dirt = RoomAssembler.Build(type, seed, options);
@@ -577,11 +577,11 @@ public class RoomAssemblyTest
 		foreach (string id in new[] { "timbered_mine", "ore_chamber", "foremans_hut" })
 		{
 			var type = TestFactories.Load<RoomType>($"{Levels}rooms/room_types/{id}.tres");
-			int styleCount = type.WallsIn("jungle").Length;
+			int styleCount = type.WallsIn(TestFactories.Look("jungle")).Length;
 			for (int wallStyle = 0; wallStyle < styleCount; wallStyle++)
 			for (ulong seed = 1; seed <= 8; seed++)
 			{
-				var blueprint = RoomAssembler.Build(type, seed * 97, new RoomAssemblyOptions { Realm = "jungle", Walls = wallStyle });
+				var blueprint = RoomAssembler.Build(type, seed * 97, new RoomAssemblyOptions { Look = TestFactories.Look("jungle"), Walls = wallStyle });
 				try
 				{
 					AssertBool(blueprint.IsAcceptable).OverrideFailureMessage($"jungle/{id} style={wallStyle} seed={seed}").IsTrue();

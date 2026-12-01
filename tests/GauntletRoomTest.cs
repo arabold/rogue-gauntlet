@@ -32,11 +32,11 @@ public partial class GauntletRoomTest
 		var types = DebugCatalog.Resources<RoomType>(GauntletRooms).Select(entry => entry.Resource).ToArray();
 		AssertArray(types).IsNotEmpty();
 		foreach (var type in types)
-		foreach (string theme in type.Realms)
+		foreach (var theme in type.Looks)
 		foreach (ulong seed in Seeds)
 		{
 			string at = $"{type.Id} ({theme}) seed {seed}";
-			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Realm = theme });
+			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Look = theme });
 			try
 			{
 				var gauntlets = Find<TrapGauntlet>(blueprint.Room).ToArray();

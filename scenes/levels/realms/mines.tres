@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=38 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/mine_shaft.tres" id="room_mine_shaft"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/smelter.tres" id="room_smelter"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="schedule_timbered_mine"]
 script = ExtResource("realm_room")
@@ -102,7 +104,7 @@ LastFloor = 3
 
 [sub_resource type="Resource" id="motif_crystals_0"]
 script = ExtResource("motif_RealmMotif")
-Id = "crystals"
+Tag = ExtResource("tag_motif_crystals")
 FirstFloor = 3
 LastFloor = 5
 
@@ -123,9 +125,7 @@ Headline = true
 [resource]
 script = ExtResource("realm")
 Id = "mines"
-Theme = "jungle"
-FirstDepth = 16
-LastDepth = 20
+Look = ExtResource("tag_look_jungle")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]

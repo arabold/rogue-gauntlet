@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=40 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=43 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -31,6 +31,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tapestry_red.tres" id="tapestry_red"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tapestry_blue.tres" id="tapestry_blue"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tapestry_green.tres" id="tapestry_green"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 
 [sub_resource type="Resource" id="RectangleShape_nave"]
 script = ExtResource("rectangle")
@@ -92,7 +95,7 @@ BesideDoorways = true
 [resource]
 script = ExtResource("room_type")
 Id = "nave"
-Realms = PackedStringArray("garrison", "sewer", "jungle")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Shapes = [SubResource("RectangleShape_nave")]
 MinDoorways = 2
 MaxDoorways = 2

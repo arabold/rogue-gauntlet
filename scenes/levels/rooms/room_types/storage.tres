@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=70 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=73 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -52,6 +52,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="motif_web_corner_large"]
 [ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="secret_detection"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/decay.tres" id="tag_motif_decay"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -139,7 +142,7 @@ metadata/_custom_type_script = ExtResource("29_WallDecorSte")
 [sub_resource type="Resource" id="AlongWallsStep_sluice"]
 script = ExtResource("20_AlongWallsSt")
 Id = "sluice"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("p_sluice_gate")]
 MaximumCount = 1
 Chance = 0.9
@@ -152,7 +155,7 @@ Id = "channel"
 MinimumCount = 0
 MaximumCount = 1
 Chance = 0.6
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Center = ExtResource("p_pool_center")
 Edge = ExtResource("p_pool_edge")
 Corner = ExtResource("p_pool_corner")
@@ -165,7 +168,7 @@ metadata/_custom_type_script = ExtResource("p_PoolStep")
 [sub_resource type="Resource" id="AlongWallsStep_pipework"]
 script = ExtResource("20_AlongWallsSt")
 Id = "pipework"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("p_valve"), ExtResource("p_pipe_run")]
 MaximumCount = 2
 Spacing = 0.6
@@ -174,7 +177,7 @@ metadata/_custom_type_script = ExtResource("20_AlongWallsSt")
 [sub_resource type="Resource" id="ScatterStep_goo"]
 script = ExtResource("23_ScatterStep")
 Id = "goo"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("p_goo_barrel"), ExtResource("p_goo_puddle")]
 MaximumCount = 2
 WallChance = 0.6
@@ -185,7 +188,7 @@ script = ExtResource("23_ScatterStep")
 Id = "decay"
 Content = [ExtResource("motif_rubble_scatter"), ExtResource("motif_floor_debris")]
 MaximumCount = 3
-Motifs = PackedStringArray("decay")
+Motifs = [ExtResource("tag_motif_decay")]
 metadata/_custom_type_script = ExtResource("23_ScatterStep")
 
 [sub_resource type="Resource" id="CornersStep_decay_webs"]
@@ -196,13 +199,13 @@ Clearance = 0.2
 Diagonal = true
 MinimumCount = 0
 MaximumCount = 2
-Motifs = PackedStringArray("decay")
+Motifs = [ExtResource("tag_motif_decay")]
 metadata/_custom_type_script = ExtResource("16_CornersStep")
 
 [resource]
 script = ExtResource("1_RoomType")
 Id = "storage"
-Realms = PackedStringArray("garrison", "sewer")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("UShape_2"), SubResource("RectangleShape_3")]
 MinDoorways = 1
 MaxDoorways = 1
