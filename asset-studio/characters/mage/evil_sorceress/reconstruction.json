@@ -97,6 +97,7 @@
     "clips": [
       "Idle",
       "Idle_Combat",
+      "2H_Melee_Idle",
       "Unarmed_Idle",
       "Walking_A",
       "Running_A",
@@ -106,6 +107,9 @@
       "Unarmed_Melee_Attack_Punch_A",
       "Spellcast_Raise",
       "Spellcast_Shoot",
+      "Spellcast_Long",
+      "Spellcast_Summon",
+      "Spellcasting",
       "Hit_A",
       "Death_A",
       "Death_A_Pose",

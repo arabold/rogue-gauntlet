@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "name": "Staff Sorceress",
+  "backend": "procedural",
+  "builder": "staff",
+  "design": {
+    "kind": "sorceress_staff"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 2400,
+    "materials": 5,
+    "texture_size": 1024
+  },
+  "colors": {
+    "silver": [
+      188,
+      194,
+      210
+    ],
+    "cloth": [
+      72,
+      48,
+      96
+    ],
+    "crystal": [
+      186,
+      86,
+      250
+    ]
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/staff/staff_sorceress.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "KayKit-style occult silver staff echoing the Evil Sorceress's gothic spires and amethyst crystal per objects/weapons/README.md. Grip-centered origin. No gameplay data."
+  }
+}
