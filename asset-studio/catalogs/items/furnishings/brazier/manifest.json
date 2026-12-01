@@ -1,9 +1,9 @@
 {
   "key": "furnishings/brazier",
-  "inputs": "cf1231d5f3704c39b95bd1694bdfcc61d50643bb274bb4e0eacd633ee7dc9a5f",
+  "inputs": "22f871f8e4bb73f3d5d99f2283b49aac0e093fa696f7201d854139e73d5eaf9d",
   "files": {
-    "brazier.glb": "e7f514014693406b47a4d24e7d0f053fac787863064f70b6ad26c6562f7e3187",
-    "lineup.png": "af5275a4e6e491560bf830801aa3ca74cd498d7f6cfb7d6a5fb43c54694c8eac"
+    "brazier.glb": "f18a8b2a9396343b67d6853dc4845536ab98a51c6177ddd6582ed57e5cf64b7c",
+    "lineup.png": "ff935624177a29e635b64a72db3a52440cb85917273ed8466f650ff197af0846"
   },
   "metadata": {
     "report": {
@@ -67,6 +67,9 @@
       "crease": 45,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

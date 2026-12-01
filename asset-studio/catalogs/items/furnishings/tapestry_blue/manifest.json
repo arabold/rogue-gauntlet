@@ -1,9 +1,9 @@
 {
   "key": "furnishings/tapestry_blue",
-  "inputs": "30851afc8c8c4b9648678bb6c79c6ec3ec215d666d69741690bba8b6ffbaf060",
+  "inputs": "237ec040d5c010e6a733bc24992be2dbf759819fe2bae9175cf6b55423ad6473",
   "files": {
-    "tapestry_blue.glb": "089c0e80b58264c4b3c5d1458938d9971b6a4f96d697637f5947cc43faf3b36c",
-    "lineup.png": "ae97d3d956ceb735321fbb71ae758ec570eebd0d22ab11e0225e51d0df30812e"
+    "tapestry_blue.glb": "99dc8801f4817782ee12add6f66016f99b085b38d4e8215be78e2191a7e49242",
+    "lineup.png": "eb15c71ca7c1ead8e54f12d6827cbfda853065f5b6d0a98a96f1efacf86999e0"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         2.929999887943268,
         0.23999999463558197
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,

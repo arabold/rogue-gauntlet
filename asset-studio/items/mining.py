@@ -268,7 +268,7 @@ def _build_mine_cart(seed_name, reinforced=False):
     if reinforced:
         for sx in (-1, 1):
             for z_rib in (-0.32, 0.32):
-                a.add(rod((sx * 0.46, 0.44, z_rib), (sx * 0.57, 1.14, z_rib), 0.042, 6), 'iron')
+                a.add(rod((sx * 0.46, 0.44, z_rib), (sx * 0.57, 1.14, z_rib), 0.042, 6), 'band')
                 a.add(rivet((sx * 0.53, 0.82, z_rib), 0.028, (sx, 0, 0)), 'bolt')
                 a.add(rivet((sx * 0.57, 1.14, z_rib), 0.028, (sx, 0, 0)), 'bolt')
 
@@ -974,7 +974,7 @@ def mine_shaft():
         board(a, rng, (.32, collar, 2 * half), (s * (half + .16), collar / 2, 0), 'wood_dark', chips=2)
     for x in (-half - .16, half + .16):
         for z in (-half - .16, half + .16):
-            a.add(rivet((x, collar + .01, z), .06, (0, 1, 0)), 'iron')
+            a.add(rivet((x, collar + .01, z), .06, (0, 1, 0)), 'bolt')
     # Headframe: two leaning legs each side meeting under the crossbeam.
     for x in (-1.25, 1.25):
         for z in (-1, 1):
@@ -988,7 +988,7 @@ def mine_shaft():
     a.add(rod((-.2, 3.0, 0), (.2, 3.0, 0), .06, 6), 'iron_dark')
     a.add(rod((0, 2.6, .0), (0, 1.25, 0), .035, 6), 'rope')
     a.add(lathe([(.26, .7), (.3, 1.12), (.28, 1.16)], 8), 'wood')
-    a.add(torus(.3, .03, 1.0, 10, 5), 'iron')
+    a.add(torus(.3, .03, 1.0, 10, 5), 'band')
     a.add(bend([(-.28, 1.14, 0), (0, 1.36, 0), (.28, 1.14, 0)], [.025] * 3, 5), 'iron')
     for x, z in ((-.1, .05), (.08, -.06), (.0, .1)):
         a.add(ball((x, 1.16, z), (.1, .08, .1), 6), 'ore_gold' if x > 0 else 'rock')
@@ -1011,7 +1011,7 @@ def furnace():
     a.add(block((.66, .9, .06), (-.82, .74, .82), .02).rotate((0, 0, 0)), 'iron_dark')
     for y in (.45, 1.0):
         a.add(rod((-.5, y, .52), (-.5, y, .84), .04, 6), 'iron')
-    a.add(ring(.03, .07, 0, .03, 8).rotate((90, 0, 0)).translate((-1.02, .74, .835)), 'iron')
+    a.add(ring(.03, .07, 0, .03, 8).rotate((90, 0, 0)).translate((-1.02, .74, .835)), 'band')
     for x, z, r in ((.5, 1.0, .22), (.75, .85, .16), (.3, 1.15, .14), (.62, 1.18, .12)):
         a.add(ball((x, 0, z), (r, r * .7, r), 6).trim_by_plane((0, 1, 0), 0), 'coal')
     a.add(ball((.55, 0, .92), (.42, .2, .38), 8).trim_by_plane((0, 1, 0), 0), 'coal')
@@ -1094,7 +1094,7 @@ def winch():
     a.join(bucket_solid)
     # Iron hoops + bail handle connecting bucket rim up to rope hook
     for dy, r_h in ((0.08, 0.21), (0.33, 0.245)):
-        a.add(ring(r_h - 0.015, r_h + 0.032, by + dy, by + dy + 0.055, 14).translate((bx, 0.0, bz)), 'iron')
+        a.add(ring(r_h - 0.015, r_h + 0.032, by + dy, by + dy + 0.055, 14).translate((bx, 0.0, bz)), 'band')
     a.add(bend([
         (bx - 0.26, by + 0.40, bz),
         (bx - 0.18, by + 0.56, bz),
@@ -1122,7 +1122,7 @@ def _powder_keg(parent, rng, badge_turn=0):
     a.cut(post(.34, .97, 1.2, sides=16), 'wood_dark')
     a.cut(post(.34, -.1, .05, sides=16), 'wood_dark')
     for y0, r in ((.1, .47), (.84, .47)):
-        a.add(ring(r - .03, r + .04, y0, y0 + .1, 16), 'iron')
+        a.add(ring(r - .03, r + .04, y0, y0 + .1, 16), 'band')
         for k in range(4):
             t = k * np.pi / 2 + np.pi / 4
             a.add(rivet((np.sin(t) * (r + .04), y0 + .05, np.cos(t) * (r + .04)), .03, (np.sin(t), 0, np.cos(t))), 'iron_dark')

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/church_bell",
-  "inputs": "d70310ccefe1fc5cba45aa82ffb321143201cd677fcec1f8ce742e64c0f44e41",
+  "inputs": "d6ec41b2afe3f81be82ed0c7cf6e5ecc78b1049aa87926e41b260453cc2885cd",
   "files": {
-    "church_bell.glb": "77e0bbef74a4cbee7c89d4d14a9a7f546bdce9e3c00c52beab562763dd2786f0",
-    "lineup.png": "927d7aa31a908380a8824b209d2a9803fe8c69db3a7529bea8e82f6f46d1d338"
+    "church_bell.glb": "9516deb2b8690565f53295426d26b5d867370f05d6b61c7e690a1c34f78fe3f9",
+    "lineup.png": "4feb199206f0b383cb5e5c8aba03fc647ba232afca2ae98e89d8d01617dac895"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         4.640866733621806,
         2.119999885559082
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,
@@ -67,6 +67,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

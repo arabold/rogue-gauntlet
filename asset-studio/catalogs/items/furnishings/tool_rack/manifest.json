@@ -1,9 +1,9 @@
 {
   "key": "furnishings/tool_rack",
-  "inputs": "c054fd2fcdaa72b497b44d820492b5099b1bd74593fbd30c91df0bb235df8651",
+  "inputs": "42211c63f2efd2fb6cfdd052037d41fd0f228c636267453cba2300e24e41e306",
   "files": {
-    "tool_rack.glb": "ddf00d0ccc7b42809a1098fdc4911ba1129d785fd1e4a617b6f2c6171cb0af6f",
-    "lineup.png": "15657b22f19ef9c2c1b4bf36b82bf87e84653bd22b62086f7fd8b7add6b7bf89"
+    "tool_rack.glb": "146876d2195bb1339fcf3a3da69ca1de7cb6cdfa99122eb663f8167151821a61",
+    "lineup.png": "a202218908424e4618b3841134fe17f03c8e8e43f4eaefff5b825fb9117a2c76"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         1.6554077863693237,
         0.47999998927116394
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,

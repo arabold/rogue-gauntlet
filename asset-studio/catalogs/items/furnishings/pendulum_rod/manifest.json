@@ -1,9 +1,9 @@
 {
   "key": "furnishings/pendulum_rod",
-  "inputs": "97872073d9857c8aa4d206735e9ac891f2412176b54474405eb38c7025f1196a",
+  "inputs": "776b79f138a64b9736dc2f2c36ea3f43ef232b285212ad7b964e6e1d17ec87e1",
   "files": {
-    "pendulum_rod.glb": "d4059256179fed810eaa0c20a73fe8654f3fb9dd8152204c51f779f5e12419fb",
-    "lineup.png": "206e4bafabaaf24e23b274a50b943e1aead718bc4150921a9a648bf7b2b967f0"
+    "pendulum_rod.glb": "40e1d7170c70d7331c08409c086d861ad0df4dc0e0fe1c625c0648ebf49b117c",
+    "lineup.png": "05389c1c64cc94d72fcc510e00b9306996166d7c4137f21e0627cbf390bebb56"
   },
   "metadata": {
     "report": {
@@ -63,6 +63,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "steel": {

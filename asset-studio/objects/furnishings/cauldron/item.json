@@ -14,7 +14,7 @@
   },
   "budget": {
     "triangles": 2100,
-    "materials": 2,
+    "materials": 3,
     "texture_size": 1024
   },
   "crease": 45,

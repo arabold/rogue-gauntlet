@@ -1,9 +1,9 @@
 {
   "key": "furnishings/sconce",
-  "inputs": "5df299d66dec527ad4175ee4b358b2a79b71cc20df580b5f2f8e6e49b1ef4c32",
+  "inputs": "133044606e1e8009ba337bbc43bad7aceb1fb858b188573446a544912aa5c588",
   "files": {
-    "sconce.glb": "60d2ad26da3e0918533284b75d8375f31e765259f6f171b6f24ed0081f3e1f35",
-    "lineup.png": "4c1628cabb76b7cef359fea25face2d9cccfaafbc773403651a86f256850c9bd"
+    "sconce.glb": "16eee4f1bde47759bc589d0879380eb33ff27f22a0e10a6958da76286f5a1b1d",
+    "lineup.png": "ec9068d3e9dfb9dd1f6ff46a2ae3c4a89bc188e16fc6802152b744bae1970fbf"
   },
   "metadata": {
     "report": {
@@ -67,6 +67,9 @@
       "crease": 45,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

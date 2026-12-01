@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_crypt_pyramid",
-  "inputs": "530a557bfdf1d2ed7d7511cb951774db0ef24b697c9c753d0e4b46f946df8d33",
+  "inputs": "53007f483e453b176f16933167ce3c56dc0eee689e485c46d885ae692851cc88",
   "files": {
-    "grave_crypt_pyramid.glb": "d014a733b2bb746e12fe76f38182bba0f86606b728736e2673ff407072dd52c1",
-    "lineup.png": "4c85c25d55e2557b90df8dfe12e65a11e39b3b32deec1a6f5960c930ca0d5abe"
+    "grave_crypt_pyramid.glb": "c3a10a338bc94ab5ebab54b40da43ea1a8fb87a2ef0c6d84d9b0ed59e4d26003",
+    "lineup.png": "4fc4cf8880684d4c8222294f3f0f17f8e4a8e0bf1f1589fc63252d5eae8543ad"
   },
   "metadata": {
     "report": {
@@ -67,6 +67,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

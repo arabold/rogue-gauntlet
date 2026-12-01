@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mine_cart_ore",
-  "inputs": "1b3147a524e2a7c73faf9e5da347a609e6e34f6f4f7943e4ab9a2e61e4d23f5f",
+  "inputs": "1a80cdb3fdb5a2e6181329c3fb7a00b08271d57fe676b102802d0a54d454bf01",
   "files": {
-    "mine_cart_ore.glb": "099055abd8b5caa28752bc223a4488b7c2cec67de87ee62cf75b54260b152c74",
-    "lineup.png": "49191b4e8e2fa6ad4456a4d087b20984aec127ea5fc8bb11559c12e2f29b8ca1"
+    "mine_cart_ore.glb": "7182c93ca2d625b1d7a54f0c0bb7d7586e6ac7bf1a4800d46c03b050256d5232",
+    "lineup.png": "6cf56dc064d51144c09766ebc55d54d68ecdf435f8a39cf59f56cb900601c01e"
   },
   "metadata": {
     "report": {
@@ -66,6 +66,9 @@
       "crease": 45,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

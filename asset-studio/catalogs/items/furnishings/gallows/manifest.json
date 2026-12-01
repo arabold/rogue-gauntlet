@@ -1,9 +1,9 @@
 {
   "key": "furnishings/gallows",
-  "inputs": "1f4a68d73a2e154d2e605db26f1c2cd845ee6ec32e5b2b0c822d538b2ef2c609",
+  "inputs": "b70c4f719fff1176cf69c0b352499a063b349d662b57e63f29aecde698715f96",
   "files": {
-    "gallows.glb": "d933680343c3480011b988c877f5305c6c4e6dcd1fce2a40162208154499752f",
-    "lineup.png": "050237da55acb684498d3aff48acbde68e441d05336babb5551ebb861e21c2a1"
+    "gallows.glb": "14922c789ced35d1cb2b47f8536377c9e97218e08b42dc083c0cb3821ceda609",
+    "lineup.png": "5455e3a4fbbab8f9ba4eef32be3e094488de8eea01e82775c4f7b10ea461c023"
   },
   "metadata": {
     "report": {
@@ -67,6 +67,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

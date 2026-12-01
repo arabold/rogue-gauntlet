@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mausoleum",
-  "inputs": "5a92fdca6e752d020929fea06f2e7e521464746fba724ca3c1dc76b8ab7ae33e",
+  "inputs": "7495a7e07d8c0fa5f50887cb480e0b86d5c89669a3acfca761bf66571a4b227d",
   "files": {
-    "mausoleum.glb": "dc53bfc2c18c2db1730dbb7991bc050aabe0f45e18a956a667ca014610097751",
-    "lineup.png": "a533a94794488aa539ae93b483f02d0ae8780a051b70c0e8bd5c72dc46259355"
+    "mausoleum.glb": "2a8d1cafaf213a930ddd8a574737dfafb2a64f33b5386c7747eb17c074d7cdc3",
+    "lineup.png": "76b284ee38722c65f6ec14fe434847d4dbf83f50c1323d20e9cbd2132b3aaf3b"
   },
   "metadata": {
     "report": {
@@ -66,6 +66,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

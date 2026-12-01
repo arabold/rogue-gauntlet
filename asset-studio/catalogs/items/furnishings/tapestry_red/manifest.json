@@ -1,9 +1,9 @@
 {
   "key": "furnishings/tapestry_red",
-  "inputs": "13ddab3207e5666e3fa73fcb5249bd0305189aa87d4c0a598d3e3c3bfd639c75",
+  "inputs": "fa2955d13c88efa66469f460605700623d35060958901ba76cc813115264ae9d",
   "files": {
-    "tapestry_red.glb": "1757a4b2b5530c6862551c2f07d0c11a533479dbfed30d4630531134c1912cd4",
-    "lineup.png": "9c75902643457d6b9708d1f08ff6c33dc40c295c90e6a70f2280ea75eabf1654"
+    "tapestry_red.glb": "2dcd0a4168d597d56aae449df8cfa22291aaf67ce5f27d0ff6f1ef91a557ccb1",
+    "lineup.png": "ad40df4a858fda0435f2e6dadb12d87b5f970c476c69002db954e0e54ceb02af"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         2.929999887943268,
         0.23999999463558197
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,

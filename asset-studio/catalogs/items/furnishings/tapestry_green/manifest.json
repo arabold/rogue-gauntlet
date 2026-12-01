@@ -1,9 +1,9 @@
 {
   "key": "furnishings/tapestry_green",
-  "inputs": "5f7c47ca65a3150d7ff4d1fd5cc7ae9b50ac0848755d9c4a572f44ed0a320178",
+  "inputs": "63d53a0c87634a0ff66cbacede5ede4baacd25e34cfce31f5a224c074e1e2823",
   "files": {
-    "tapestry_green.glb": "e5657bd3be1e633c8b07901792611a3dd7ad3821cea58994c12b0fc19cd7dc1b",
-    "lineup.png": "1bccaa82184c747fa1a9304870d8988aa753de0355e49280ee4a4fe1b944cce3"
+    "tapestry_green.glb": "5abcaf9ef45b8a495da7a8d87fb2bf8d56ae469224915b39bed051636bb15f24",
+    "lineup.png": "24ce55c95dc42fcf76f5dd2905bb492b34a0e6b06038f1a6fb43cf937d632089"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         2.929999887943268,
         0.23999999463558197
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,

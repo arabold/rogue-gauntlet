@@ -1,9 +1,9 @@
 {
   "key": "furnishings/pendulum_blade",
-  "inputs": "212a34e9a7e963184545f8f2445f5185bdbd2c7ffae6867fd09402fa865b2b65",
+  "inputs": "81070244b8c72f7083f0df893136b5e3400e44ef3cb49b850d1eb78ba6ea32e1",
   "files": {
-    "pendulum_blade.glb": "fafa8a4fc4c7eccaa309e6207c3fd7a6f109edb11a7d39de2a10a1ee895f399a",
-    "lineup.png": "86fb43301b98fc0040e912565d328dd3bd1e3d596383dc8a6dd8450b5cbd2ffa"
+    "pendulum_blade.glb": "91bf776062361518fd77478b56d6e6713b16def91236852873c2089d7bd71f6a",
+    "lineup.png": "3600aa52a0ec519f567774854e834388242962dfe58e15b1b5d0bd0eb3d9c231"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         1.3856585025787354,
         0.30399999022483826
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,
@@ -63,6 +63,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "steel": {

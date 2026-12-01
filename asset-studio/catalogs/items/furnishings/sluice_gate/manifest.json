@@ -1,9 +1,9 @@
 {
   "key": "furnishings/sluice_gate",
-  "inputs": "c19ae06d2aa608c188de482b7250d65c7f52246357af0ed83f820124fe0c3d6e",
+  "inputs": "47afee31c5e111e5457aaa48914643c940c2c60194c55cfbba083d134b66cd24",
   "files": {
-    "sluice_gate.glb": "ab1afbb54a0fd4f05891b43d9439b840a2a5c370c3d8e4e209dab1ea9c94bb47",
-    "lineup.png": "0b1ebec45d9bd974aa6fac3249412bf061a72d9ca37a848604f5ce0ce9190180"
+    "sluice_gate.glb": "809c1d81e63b58b0f8eca5a4bd850149916cde6cdadb71655ec3f80d74234e6d",
+    "lineup.png": "1cdb345cb1cdee9eaa36555ab7fce7d7fd99b004537fd83d753dcd39c1a6f2f7"
   },
   "metadata": {
     "report": {

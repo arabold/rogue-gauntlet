@@ -1,9 +1,9 @@
 {
   "key": "furnishings/dart_slit",
-  "inputs": "0ba52b37906055480734933cc978b6e611c6ecd56a1d109ea49fc44101cc4cbb",
+  "inputs": "4f9ed65cd38fa0031eeaff8668752b04526224039976b28e5abcb1ab6a63542b",
   "files": {
-    "dart_slit.glb": "fa16f31e02a1775e35cf09cd729fdf46af301d8815bb5a54ef72d53d8c628008",
-    "lineup.png": "6b7a9630a9356da6d724e015c99409f44ef7bfb325f5e4e1dbbd82f92358c2ff"
+    "dart_slit.glb": "4244583ffcced69ac14a991d2ff46b58b5e51b02649a193ad076fddb04f2ad9d",
+    "lineup.png": "e0a42b1c56fc3d444456262db5b96d22ca7d684c0858b28a888bbe075d193e46"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         0.6199999451637268,
         0.13910000026226044
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,

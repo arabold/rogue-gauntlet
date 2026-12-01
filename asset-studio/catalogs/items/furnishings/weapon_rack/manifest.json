@@ -1,9 +1,9 @@
 {
   "key": "furnishings/weapon_rack",
-  "inputs": "ed346a55dd5640ff31e7ce3285faf43b32cc5c8f8e299721b435316e8d1abe9a",
+  "inputs": "4cf4abd87dea72147d695306e0d8004ccdd7deecc892a3c70f1c448e934874aa",
   "files": {
-    "weapon_rack.glb": "d745eb6eec092d9413390768056f1e771ae2e7492962322f6db33ed99498a4e2",
-    "lineup.png": "15d734b802d8a19b712d29e2e074a9fe5b9e654e2efaef1ba700d7fbac25930d"
+    "weapon_rack.glb": "ceff65c9a6f8ef809b6459586421f1cca13a51f97895552f99320c3efb38d667",
+    "lineup.png": "225f893f4db409b013d71c12af3ffb39ffcf664571a93039bb597127cedac6f1"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         2.8066060189157724,
         0.7722905874252319
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,
@@ -66,6 +66,9 @@
       "crease": 45,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "steel": {

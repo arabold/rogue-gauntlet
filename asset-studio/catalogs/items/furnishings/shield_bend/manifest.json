@@ -1,9 +1,9 @@
 {
   "key": "furnishings/shield_bend",
-  "inputs": "220527968f7514ee01845ff5ed3ea768b05761e3710c63f4bb4fc53058103242",
+  "inputs": "c9f3134e3d0290622c393e7d1f7cb7e53e983e72fb6106e50252ef1d6bcc9958",
   "files": {
-    "shield_bend.glb": "e81d46ca17780abd0a81f2c73a197aa48910482b2639da7be00b4de00354b540",
-    "lineup.png": "e5d939a4b04e540f929617b8a71c46fd1b8c1248e13d3f8754cca554a5327652"
+    "shield_bend.glb": "064e25117d262fbb4b622a193ce2464077826b7d8ab8ea44815965be98165dd6",
+    "lineup.png": "2ce5719631f92e4091d7e7f28c4103b4935e63c6afc800b849dfdcb82b760770"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         1.2360894680023193,
         0.25
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,
@@ -38,7 +38,7 @@
         "nonmanifold_edges": 0,
         "inconsistent_edges": 0,
         "duplicate_faces": 0,
-        "signed_volume": 0.17002991797355294
+        "signed_volume": 0.17002991797355296
       },
       "host_fit": null,
       "warnings": [],

@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/globe",
+  "inputs": "f7f4c6d77433e1dd8259771603133e226ec03086100e6fd357b84afa9c007416",
+  "files": {
+    "globe.glb": "ed46a65c52a92b2662177f6de930609aab74a22074673fe85c719678f97cf3f8",
+    "lineup.png": "68bb1f9559856ab1d69ae49144165e5172777fad942d56954e3135bda50dd262"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1118,
+      "bounds": [
+        [
+          -0.5400000214576721,
+          -0.003038267605006695,
+          -0.5086206197738647
+        ],
+        [
+          0.5400000214576721,
+          1.9900000095367432,
+          0.5086244344711304
+        ]
+      ],
+      "dimensions": [
+        1.0800000429153442,
+        1.9930382771417499,
+        1.0172450542449951
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.45895823471464353
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Globe",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "globe"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1500,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "gold": {
+          "crease": 40
+        },
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/library/globe.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

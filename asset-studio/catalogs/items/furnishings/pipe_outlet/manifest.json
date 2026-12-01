@@ -1,9 +1,9 @@
 {
   "key": "furnishings/pipe_outlet",
-  "inputs": "262102a46daaf106138d4227491bc904a89a56bde1c482bab56d2e206c86c2b4",
+  "inputs": "cfe49b8bd62b580e6a8628bb4f628678dae6f59447f47ec874936ed8e681d8f6",
   "files": {
-    "pipe_outlet.glb": "f67e2ccf256f66311b383deeae67d19dfa771e6bc8c44460fc2b9f1fcc2e8ce3",
-    "lineup.png": "c7611fb3c983bdc5346478f347423dec653e10cfd29986e6112aef7bda8d8084"
+    "pipe_outlet.glb": "15c35a4951aff9cec956616b57e9bf6dcd77ed5384cefe5774b0cd4f834db599",
+    "lineup.png": "45a80668829f388aa4d546199c57d83f8a04f39ce995ec3a900a37a8f1369b50"
   },
   "metadata": {
     "report": {

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/bucket",
-  "inputs": "7ad5ac768c2b308abb6472ab7de38d64e1a7fa862f60b53583c24a13fd57b603",
+  "inputs": "9fd9ae79b33800548017331a36dc072b9dc727ba972ab2c6ab47c6989c38c7b1",
   "files": {
-    "bucket.glb": "bbba11003bfe5e8e670c7e9059b7193fbe3375213d09e8fe1ffcf94fe6ede6c3",
-    "lineup.png": "3b0d2043a42fe4390a3f1cf140e2dd6493759f816d1cc5f874f2fbbeefd0c2a4"
+    "bucket.glb": "71776cddc0c21a95204885a519000f25e214b6d73396a8f2b3f6414fefee0e72",
+    "lineup.png": "8a1bdd376e47fecfe8d526a5d54b525cd224091f0aecf6b1203cbf79954cd322"
   },
   "metadata": {
     "report": {
@@ -66,6 +66,9 @@
       "crease": 45,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "wood": {

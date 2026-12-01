@@ -1,9 +1,9 @@
 {
   "key": "furnishings/winch",
-  "inputs": "974ebc5cbecdf4ed37c1fca3f6eac208c96bfdf7d7f33bb402a876e5b09d95e5",
+  "inputs": "3a6d5a14f4fc7fc2508821a400369b9872afa6d23692d4b0edbdf3ba51f454f8",
   "files": {
-    "winch.glb": "8a7c03e61348093e11398a74a192fafe18ed0206844c1946115fec18529e3fa5",
-    "lineup.png": "8453c759dd68be228da21b01275cacdf360cd29b798918682a0ec9f6f2007ea8"
+    "winch.glb": "761eae925fe28c072cb43e60954462ede65acfffabe7b56ac7274071071f054b",
+    "lineup.png": "efb36a8c2a9a86a799abea0fb899aebbe0187741e2ac785a9c2b55ac33eb332a"
   },
   "metadata": {
     "report": {
@@ -66,6 +66,9 @@
       "crease": 45,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {
