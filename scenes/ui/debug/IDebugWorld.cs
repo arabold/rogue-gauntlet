@@ -1,14 +1,14 @@
 using Godot;
 
 /// <summary>
-/// The world debug tools act in: where spawned nodes go, the navigation monsters use, the depth spawned equipment rolls at,
+/// The world debug tools act in: where spawned nodes go, the navigation monsters use, the floor spawned equipment rolls on,
 /// and its lighting, whose darkness the tools toggle. A generated <see cref="Level"/> is one, so the tools never assume a
 /// particular scene layout.
 /// </summary>
 public interface IDebugWorld : ILitWorld, INavigableWorld
 {
-	/// <summary>Depth spawned equipment is rolled at.</summary>
-	uint Depth { get; }
+	/// <summary>The floor spawned equipment is rolled on; null when the world has no atlas to place it in.</summary>
+	FloorPlace Place { get; }
 
 	/// <summary>Seeds the combat streams of spawned monsters, so a debug encounter replays the same way.</summary>
 	ulong RunSeed { get; }

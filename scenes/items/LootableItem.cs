@@ -120,7 +120,7 @@ public partial class LootableItem : Node3D
 		if (_level == null) return ItemFactory.Create(Item);
 		string source = HasMeta("persistent_id") ? GetMeta("persistent_id").AsString() : GetPath().ToString();
 		using var rng = GenerationRandom.Create(_level.Seed, GenerationRandom.Items, source);
-		return ItemFactory.Create(Item, CreationPolicy, _level.Depth, rng, HasMeta("persistent_id") ? source + ":0" : null);
+		return ItemFactory.Create(Item, CreationPolicy, _level.Place, rng, HasMeta("persistent_id") ? source + ":0" : null);
 	}
 
 	public override void _Ready()

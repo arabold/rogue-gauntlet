@@ -64,6 +64,11 @@ public partial class PlacementProfile : Resource
 		return depth <= atlas.DepthOf(until, UntilFloor > 0 ? UntilFloor : until.FloorCount);
 	}
 
+	/// <summary>The first depth of the band in <paramref name="atlas"/>: floor <see cref="FromFloor"/> of the realm at
+	/// <see cref="FromTier"/>, or 1 when the band is open at the top.</summary>
+	public uint FirstDepthIn(WorldAtlas atlas) =>
+		FromTier > 0 && atlas != null && FromTier <= atlas.Realms.Length ? atlas.DepthOf(atlas.Realms[FromTier - 1], FromFloor) : 1;
+
 	/// <summary>
 	/// Whether the content may appear on floor <paramref name="floor"/> of a realm of <paramref name="floorCount"/> floors
 	/// carrying <paramref name="tags"/> in some run: every required tag is there and the floor lies in the window.

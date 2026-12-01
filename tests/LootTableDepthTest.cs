@@ -16,23 +16,14 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class LootTableDepthTest
 {
-	private static WorldAtlas _deep;
+	private static FloorPlace At(uint depth) => TestFactories.DeepPlace(depth);
 
-	/// <summary>One long realm, so a depth is that realm's floor and a band is a plain depth window.</summary>
-	private static WorldAtlas Deep => _deep ??= new WorldAtlas { Realms = [TestFactories.Realm("deep", floors: 40)] };
-
-	private static FloorPlace At(uint depth) => Deep.Place(depth, 1);
-
-	/// <summary>An entry banded from depth <paramref name="from"/> to <paramref name="until"/> in <see cref="Deep"/>, 0
-	/// leaving a side open.</summary>
+	/// <summary>An entry banded from depth <paramref name="from"/> to <paramref name="until"/>, 0 leaving a side open.</summary>
 	private static LootTableItem MakeItem(int from, int until, float weight = 1f) => new()
 	{
 		Item = new Item(),
 		Weight = weight,
-		Placement = from == 0 && until == 0 ? null : new PlacementProfile
-		{
-			FromTier = 1, FromFloor = System.Math.Max(from, 1), UntilTier = until > 0 ? 1 : 0, UntilFloor = until,
-		},
+		Placement = from == 0 && until == 0 ? null : TestFactories.DeepBand(from, until),
 	};
 
 	private static LootTableItem MakeEquipment(int tier)

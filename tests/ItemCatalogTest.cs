@@ -38,6 +38,7 @@ public class ItemCatalogTest
 		AssertObject(policy).IsNotNull();
 		AssertInt(Definitions().Count()).IsGreater(175);
 		using var rng = GenerationRandom.Create(42, "catalog-validation");
+		var place = TestFactories.Place(10);
 		foreach (Item definition in Definitions())
 		{
 			AssertBool(definition.IsRuntimeInstance).IsFalse();
@@ -45,7 +46,7 @@ public class ItemCatalogTest
 			// Identity types only ever show their run appearance, so they carry no model of their own.
 			if (definition is IIdentifiable { HasIdentity: true }) { AssertObject(definition.Scene).IsNull(); }
 			else { AssertObject(definition.Scene).IsNotNull(); }
-			Item runtime = ItemFactory.Create(definition, ExcludedFromLoot(definition) ? null : policy, 10, rng);
+			Item runtime = ItemFactory.Create(definition, ExcludedFromLoot(definition) ? null : policy, place, rng);
 			AssertString(runtime.DefinitionPath).IsEqual(definition.ResourcePath);
 			var record = ItemSaveCodec.Capture(runtime, 1);
 			var restored = ItemSaveCodec.Restore(record);

@@ -30,7 +30,7 @@ public class LootRollerEnchantTest
 		var rng = new RandomNumberGenerator { Seed = 99 };
 
 		AssertInt((int)instance.Quality).IsEqual((int)ItemQuality.Normal);
-		AssertBool(LootRoller.Enchant(instance, 10, rng, Ladder)).IsTrue();
+		AssertBool(LootRoller.Enchant(instance, TestFactories.Place(10), rng, Ladder)).IsTrue();
 
 		AssertInt((int)instance.Quality).IsEqual((int)ItemQuality.Magic);
 		AssertFloat(instance.MagnitudeScale).IsEqual(1f);
@@ -45,10 +45,11 @@ public class LootRollerEnchantTest
 		QualityLadder ladder = Ladder;
 		EquipableItem ring = Copy(RingPath);
 		var rng = new RandomNumberGenerator { Seed = 5 };
+		var place = TestFactories.Place(24);
 
 		for (int i = 0; i < 6; i++)
 		{
-			LootRoller.Enchant(ring, 24, rng, ladder);
+			LootRoller.Enchant(ring, place, rng, ladder);
 		}
 
 		AssertInt((int)ring.Quality).IsEqual((int)ItemQuality.Rare);
@@ -61,11 +62,12 @@ public class LootRollerEnchantTest
 	{
 		EquipableItem instance = Copy(AxeCommonPath);
 		var rng = new RandomNumberGenerator { Seed = 21 };
-		LootRoller.ApplyRoll(instance, 10, rng, TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres"),
+		var place = TestFactories.Place(10);
+		LootRoller.ApplyRoll(instance, place, rng, TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres"),
 			ItemQuality.Magic, cursed: false);
 		AssertBool(instance.AttributesKnown).IsFalse();
 
-		AssertBool(LootRoller.Enchant(instance, 10, rng, Ladder)).IsTrue();
+		AssertBool(LootRoller.Enchant(instance, place, rng, Ladder)).IsTrue();
 
 		AssertBool(instance.AttributesKnown).IsTrue();
 	}
@@ -76,10 +78,11 @@ public class LootRollerEnchantTest
 		QualityLadder ladder = Ladder;
 		EquipableItem instance = Copy(AxeCommonPath);
 		var rng = new RandomNumberGenerator { Seed = 7 };
+		var place = TestFactories.Place(24);
 
 		for (int i = 0; i < 4; i++)
 		{
-			LootRoller.Enchant(instance, 24, rng, ladder);
+			LootRoller.Enchant(instance, place, rng, ladder);
 		}
 
 		AssertInt(instance.Affixes.Count).IsEqual(4);

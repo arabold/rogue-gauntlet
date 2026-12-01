@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cb5nn7f4pvq3y" path="res://scenes/items/affixes/Affix.cs" id="1_affix"]
 [ext_resource type="Script" uid="uid://lbqt10kp4dca" path="res://scenes/items/affixes/AffixModifierRange.cs" id="2_range"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 
 [sub_resource type="Resource" id="Range_0"]
 script = ExtResource("2_range")
@@ -17,11 +18,15 @@ MinValue = 2.0
 MaxValue = 4.0
 metadata/_custom_type_script = ExtResource("2_range")
 
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("placement_profile")
+FromTier = 2
+
 [resource]
 script = ExtResource("1_affix")
+Placement = SubResource("placement")
 NameFragment = "Vicious"
 Group = "sharpness"
-MinDepth = 6
 Weight = 5.0
 Modifiers = [SubResource("Range_0"), SubResource("Range_1")]
 metadata/_custom_type_script = ExtResource("1_affix")

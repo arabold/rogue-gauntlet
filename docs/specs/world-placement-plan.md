@@ -1,6 +1,6 @@
 # World atlas and content placement
 
-Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented (room placements, run chances, moving motifs, and motif-gated walls, floors and corridors); slice 4 implemented for packs (one catalog, placements with an afterwards share, room tags); slice 5a (gear bands from the atlas, gear coverage in the audit) 5b (loot rolls on the floor's place, loot entries as placements) and the gear deal of 5c implemented; the rest of 5c and 6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
+Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented (room placements, run chances, moving motifs, and motif-gated walls, floors and corridors); slice 4 implemented for packs (one catalog, placements with an afterwards share, room tags); slice 5a (gear bands from the atlas, gear coverage in the audit) 5b (loot rolls on the floor's place, loot entries as placements) and the gear deal and item-roll placements of 5c implemented; the balance export of 5c and slice 6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
 
 ## The problem
 
@@ -304,6 +304,10 @@ the balance export (pack windows and gear bands)
 ~ LootPool                                            deals each tier's pieces of one kind over the realm's first floors
 ~ WorldAtlas.GearDebutFloors, GearDebut               four floors; the first piece of every kind on the first
 ~ SaveGame.CurrentVersion                             136: debuts change which gear drops
+~ Affix, QualityLevel                                 depth windows become placements in tier terms (behavior-neutral)
+~ ItemFactory, LootRoller, EquipmentRollTable, QualityLadder   roll equipment for the floor's FloorPlace
+~ IDebugWorld.Place, DebugArena.Atlas                 the debug spawner rolls on a floor of the world
+~ scripts/balance/content.py                          derive writes curse bands as placements
 
 Slice 6: features
 ~ UniqueFloorPlan, GauntletProfile, FountainProfile, RealmMotif → FloorFeature

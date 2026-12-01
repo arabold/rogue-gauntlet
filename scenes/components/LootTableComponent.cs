@@ -57,7 +57,7 @@ public partial class LootTableComponent : Node
 			LootTableItem entry = table.PickEntry(place, rng);
 			int quantity = entry?.RollQuantity(place.Depth, rng) ?? 0;
 			if (quantity > 0)
-			{ result.AddRange(ItemFactory.CreateBatch(entry.Item, quantity, policy, place.Depth, rng, $"{sourceId}:drop:{i}")); }
+			{ result.AddRange(ItemFactory.CreateBatch(entry.Item, quantity, policy, place, rng, $"{sourceId}:drop:{i}")); }
 		}
 		return result;
 	}

@@ -362,6 +362,8 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   body piece also gets its weight's `SpeedModifier`.
 - **Jewelry** gets its stat from its type (`ring.protection`) and its values from `Tier`. Each type with points has
   one definition per tier (`ring_protection_1.tres` to `_5`); percentage types get tier 0.
+- **Curses** get their penalty range from their tier and the stat they lower (`weakness_3.tres`), and their tier's gear
+  band as their `Placement`; the speed penalty is untiered and rolls everywhere.
 - **Supplies:** healing potions (`TypeId` `potion.healing`) get the points of their size (`AppearanceForm`) and food
   those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's

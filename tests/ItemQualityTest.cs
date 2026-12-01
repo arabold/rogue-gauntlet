@@ -32,12 +32,12 @@ public class ItemQualityTest
 	[TestCase]
 	public void WeightStartsAtTheIntroductionDepthAndGrowsFromThere()
 	{
-		var level = new QualityLevel { MinDepth = 5, StartWeight = 1.5f, WeightPerDepth = 0.4f };
+		var level = new QualityLevel { Placement = TestFactories.DeepBand(5), StartWeight = 1.5f, WeightPerDepth = 0.4f };
 
-		AssertFloat(level.WeightAt(4)).IsEqual(0f);
-		AssertFloat(level.WeightAt(5)).IsEqualApprox(1.5f, 0.001f);
-		AssertFloat(level.WeightAt(15)).IsEqualApprox(5.5f, 0.001f);
-		AssertFloat(new QualityLevel { StartWeight = 15f, WeightPerDepth = -2f }.WeightAt(20)).IsEqual(0f);
+		AssertFloat(level.WeightAt(TestFactories.DeepPlace(4))).IsEqual(0f);
+		AssertFloat(level.WeightAt(TestFactories.DeepPlace(5))).IsEqualApprox(1.5f, 0.001f);
+		AssertFloat(level.WeightAt(TestFactories.DeepPlace(15))).IsEqualApprox(5.5f, 0.001f);
+		AssertFloat(new QualityLevel { StartWeight = 15f, WeightPerDepth = -2f }.WeightAt(TestFactories.DeepPlace(20))).IsEqual(0f);
 	}
 
 	[TestCase]
@@ -46,9 +46,11 @@ public class ItemQualityTest
 		QualityLadder ladder = Ladder;
 		var rng = new RandomNumberGenerator { Seed = 11 };
 		var seen = new HashSet<(uint Depth, ItemQuality Quality)>();
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
 		for (uint depth = 1; depth <= 24; depth++)
 		{
-			for (int i = 0; i < 200; i++) { seen.Add((depth, ladder.Roll(depth, rng))); }
+			var place = atlas.Place(depth, 1);
+			for (int i = 0; i < 200; i++) { seen.Add((depth, ladder.Roll(place, rng))); }
 		}
 
 		AssertBool(seen.Contains((1, ItemQuality.Magic))).IsFalse();
@@ -67,9 +69,10 @@ public class ItemQualityTest
 		Item[] definitions = paths.Select(path => TestFactories.Load<Item>(path)).ToArray();
 		var qualities = new HashSet<ItemQuality>();
 		using var rng = GenerationRandom.Create(42, "quality-creation");
+		var place = TestFactories.Place(16);
 		for (int i = 0; i < 150; i++)
 		{
-			var item = (EquipableItem)ItemFactory.Create(definitions[i % definitions.Length], policy, 16, rng);
+			var item = (EquipableItem)ItemFactory.Create(definitions[i % definitions.Length], policy, place, rng);
 			qualities.Add(item.Quality);
 			EquipmentRollTable table = item.RollTable;
 			string[] words = item.Quality switch
@@ -159,7 +162,7 @@ public class ItemQualityTest
 	{
 		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword_common.tres");
 		var rng = new RandomNumberGenerator { Seed = 4 };
-		LootRoller.ApplyRoll(sword, 12, rng, Policy, ItemQuality.Magic, cursed: false);
+		LootRoller.ApplyRoll(sword, TestFactories.Place(12), rng, Policy, ItemQuality.Magic, cursed: false);
 		var slot = new InventoryItemSlot { Item = sword };
 		var identify = new IdentifyScrollEffect();
 
@@ -182,7 +185,7 @@ public class ItemQualityTest
 	{
 		var ring = Copy<IdentifiableEquipableItem>("res://scenes/items/jewelry/ring/ring_strength_1.tres");
 		var rng = new RandomNumberGenerator { Seed = 8 };
-		LootRoller.ApplyRoll(ring, 12, rng, Policy, ItemQuality.Magic, cursed: false);
+		LootRoller.ApplyRoll(ring, TestFactories.Place(12), rng, Policy, ItemQuality.Magic, cursed: false);
 		var service = new IdentificationService();
 		service.Initialize(42);
 		string descriptor = service.GetAppearance(ring).Descriptor;

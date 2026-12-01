@@ -23,13 +23,14 @@ public partial class Affix : Resource
 	[Export] public string NameFragment { get; set; } = "";
 	/// <summary>Family this tier belongs to, e.g. "strength". An item holds at most one affix per family.</summary>
 	[Export] public string Group { get; set; } = "";
-	/// <summary>Shallowest drop depth this tier can roll at.</summary>
-	[Export] public uint MinDepth { get; set; } = 1;
-	/// <summary>Deepest drop depth this tier can roll at, so a stronger tier replaces it; 0 means no limit.</summary>
-	[Export] public uint MaxDepth { get; set; }
+	/// <summary>
+	/// Where this tier can roll: its band across realms (so a stronger tier replaces it deeper down), the tags a floor
+	/// must carry and the chance a run includes it (<see cref="PlacementProfile"/>); none rolls it everywhere.
+	/// </summary>
+	[Export] public PlacementProfile Placement { get; set; }
 
-	/// <summary>Whether this tier can roll on an item dropped at <paramref name="depth"/>.</summary>
-	public bool IsEligibleAt(uint depth) => LootTableItem.IsWithin(depth, MinDepth, MaxDepth);
+	/// <summary>Whether this tier can roll on an item created on the floor at <paramref name="place"/>.</summary>
+	public bool IsEligibleAt(FloorPlace place) => place != null && (Placement?.Admits(place, $"affix:{ResourcePath}") ?? true);
 	/// <summary>Relative weight when picking among eligible affixes.</summary>
 	[Export] public float Weight { get; set; } = 1f;
 	[Export] public AffixModifierRange[] Modifiers { get; set; } = [];

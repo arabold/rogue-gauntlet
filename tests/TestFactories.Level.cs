@@ -48,6 +48,19 @@ public static partial class TestFactories
 	/// <summary>The authored world: the realms in descent order and the run's one-off floors.</summary>
 	public const string AtlasPath = "res://scenes/world/world_atlas.tres";
 
+	/// <summary>The shipped world's floor at <paramref name="depth"/> in the run of <paramref name="runSeed"/>, to roll items
+	/// as that floor does. Loads the atlas, so a loop takes its place once.</summary>
+	public static FloorPlace Place(uint depth, ulong runSeed = 1) => Load<WorldAtlas>(AtlasPath).Place(depth, runSeed);
+
+	private static WorldAtlas _deepAtlas;
+
+	/// <summary>A floor of one 40-floor realm, so a band in that realm's floors (<see cref="DeepBand"/>) is a plain depth window.</summary>
+	public static FloorPlace DeepPlace(uint depth) => (_deepAtlas ??= new WorldAtlas { Realms = [Realm("deep", floors: 40)] }).Place(depth, 1);
+
+	/// <summary>A band from depth <paramref name="from"/> to <paramref name="until"/> (0 open) at <see cref="DeepPlace"/>.</summary>
+	public static PlacementProfile DeepBand(int from, int until = 0) =>
+		new() { FromTier = 1, FromFloor = System.Math.Max(from, 1), UntilTier = until > 0 ? 1 : 0, UntilFloor = until };
+
 	/// <summary>
 	/// A depth for <paramref name="seed"/> that spreads a seed sweep over the realms: half Garrison (depth 1, where seed
 	/// regressions were found), a quarter each Sewer (depth 11) and Mines (depth 16, the jungle theme). Layouts depend on the seed and theme, not the depth.

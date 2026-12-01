@@ -125,7 +125,7 @@ public class GenerationBaselineTest
 		for (int i = 0; i < 5; i++)
 		{
 			LootTableItem entry = table.PickEntry(place, rng);
-			result.Append(ItemFingerprint(ItemFactory.Create(entry.Item, TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres"), 4, rng, $"{source}:{i}"))).Append('|');
+			result.Append(ItemFingerprint(ItemFactory.Create(entry.Item, TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres"), place, rng, $"{source}:{i}"))).Append('|');
 		}
 		return result.ToString();
 	}

@@ -31,15 +31,15 @@ public partial class EquipmentRollTable : Resource
 	}
 
 	/// <summary>
-	/// Rolls up to <paramref name="count"/> affixes eligible at <paramref name="depth"/>: at most one per family and at
-	/// most half the count, rounded up, of each kind. Stops early when nothing eligible remains.
+	/// Rolls up to <paramref name="count"/> affixes eligible on the floor at <paramref name="place"/>: at most one per
+	/// family and at most half the count, rounded up, of each kind. Stops early when nothing eligible remains.
 	/// </summary>
-	public RolledAffix[] RollAffixes(uint depth, int count, RandomNumberGenerator rng)
+	public RolledAffix[] RollAffixes(FloorPlace place, int count, RandomNumberGenerator rng)
 	{
 		var rolled = new List<RolledAffix>();
 		for (int i = 0; i < count; i++)
 		{
-			RolledAffix next = RollNext(depth, rolled, KindCap(count), rng);
+			RolledAffix next = RollNext(place, rolled, KindCap(count), rng);
 			if (next == null) { break; }
 			rolled.Add(next);
 		}
@@ -50,8 +50,8 @@ public partial class EquipmentRollTable : Resource
 	/// One more affix for an item that already holds <paramref name="existing"/>, under the same family and kind rules
 	/// for the grown count; null when nothing fits. Used by enchantment.
 	/// </summary>
-	public RolledAffix RollAdditional(uint depth, IReadOnlyList<RolledAffix> existing, RandomNumberGenerator rng) =>
-		RollNext(depth, existing, KindCap(existing.Count + 1), rng);
+	public RolledAffix RollAdditional(FloorPlace place, IReadOnlyList<RolledAffix> existing, RandomNumberGenerator rng) =>
+		RollNext(place, existing, KindCap(existing.Count + 1), rng);
 
 	/// <summary>Authoring problems: missing entries, duplicate affixes or an affix listed as both prefix and suffix.</summary>
 	public string[] Validate()
@@ -69,11 +69,11 @@ public partial class EquipmentRollTable : Resource
 
 	private static int KindCap(int count) => (count + 1) / 2;
 
-	private RolledAffix RollNext(uint depth, IReadOnlyCollection<RolledAffix> rolled, int kindCap, RandomNumberGenerator rng)
+	private RolledAffix RollNext(FloorPlace place, IReadOnlyCollection<RolledAffix> rolled, int kindCap, RandomNumberGenerator rng)
 	{
 		var families = rolled.Select(affix => affix.Group).ToHashSet();
 		Affix[] Eligible(Affix[] affixes, AffixKind kind) => rolled.Count(affix => affix.Kind == kind) >= kindCap ? []
-			: (affixes ?? []).Where(affix => affix != null && affix.IsEligibleAt(depth) && !families.Contains(affix.Family)).ToArray();
+			: (affixes ?? []).Where(affix => affix != null && affix.IsEligibleAt(place) && !families.Contains(affix.Family)).ToArray();
 
 		Affix[] prefixes = Eligible(Prefixes, AffixKind.Prefix);
 		Affix[] suffixes = Eligible(Suffixes, AffixKind.Suffix);

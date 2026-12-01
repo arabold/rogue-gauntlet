@@ -26,7 +26,7 @@ public class GatekeeperRewardTest
 		using var rng = GenerationRandom.Create(42, "warden-reward");
 		for (int i = 0; i < 200; i++)
 		{
-			var weapon = ItemFactory.Create(definition.Loot.Table.PickEntry(place, rng).Item, policy, TestFactories.GarrisonGatekeeperDepth, rng) as Weapon;
+			var weapon = ItemFactory.Create(definition.Loot.Table.PickEntry(place, rng).Item, policy, place, rng) as Weapon;
 			AssertObject(weapon).IsNotNull();
 			AssertInt(weapon.Tier).IsEqual(1);
 			AssertBool(weapon.Quality >= ItemQuality.Magic).IsTrue();
@@ -39,9 +39,10 @@ public class GatekeeperRewardTest
 	{
 		var gatekeeper = TestFactories.Load<QualityLadder>("res://scenes/items/quality/quality_ladder_gatekeeper.tres");
 		var ordinary = TestFactories.Load<QualityLadder>("res://scenes/items/quality/quality_ladder.tres");
-		uint rareDepth = ordinary.Level(ItemQuality.Rare).MinDepth;
-		float RareShare(uint depth) => gatekeeper.Level(ItemQuality.Rare).WeightAt(depth)
-			/ gatekeeper.Levels.Sum(level => level.WeightAt(depth));
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		uint rareDepth = ordinary.Level(ItemQuality.Rare).Placement.FirstDepthIn(atlas);
+		float RareShare(uint depth) => gatekeeper.Level(ItemQuality.Rare).WeightAt(atlas.Place(depth, 1))
+			/ gatekeeper.Levels.Sum(level => level.WeightAt(atlas.Place(depth, 1)));
 
 		AssertFloat(RareShare(rareDepth - 1)).IsEqual(0f);
 		AssertFloat(RareShare(rareDepth)).IsGreater(0f);
@@ -50,7 +51,7 @@ public class GatekeeperRewardTest
 		for (uint depth = 1; depth <= 24; depth++)
 		{
 			foreach (var quality in new[] { ItemQuality.Poor, ItemQuality.Normal, ItemQuality.Superior })
-				AssertFloat(gatekeeper.Level(quality).WeightAt(depth)).IsEqual(0f);
+				AssertFloat(gatekeeper.Level(quality).WeightAt(atlas.Place(depth, 1))).IsEqual(0f);
 		}
 	}
 }

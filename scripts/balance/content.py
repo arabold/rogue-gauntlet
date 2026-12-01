@@ -712,7 +712,7 @@ CURSE_PERCENTS = {"lethargy": "speed_percent"}
 
 
 def curses(match=None) -> Group:
-    """The share of cursed drops, and every curse penalty's range and the depths its tier rolls at."""
+    """The share of cursed drops, and every curse penalty's range and the band its tier rolls in (its placement)."""
     g = Group("Curses", headers=["penalty", "tier", "depths", "derived"])
     policy = R.load(ITEM_POLICY)
     if _selected(policy.path, match):
@@ -739,8 +739,15 @@ def curses(match=None) -> Group:
         if len(modifiers) != len(ranges):
             g.note(f"{R.to_res(path)}: {len(modifiers)} modifiers, the model sizes {len(ranges)}; left alone")
             continue
-        g.add(label, f, f.main, "MinDepth", low)
-        g.add(label, f, f.main, "MaxDepth", high)
+        placement = f.get(f.main, "Placement")
+        if isinstance(placement, R.Ref):
+            pf, ps = f.follow(placement)
+            from_tier, from_floor = _tier_floor(low)
+            until_tier, until_floor = _tier_floor(high) if high else (0, 0)
+            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
+                g.add(label, pf, ps, key, target, exact=True)
+        elif (low, high) != (1, 0):
+            g.note(f"{R.to_res(path)}: give it a placement for its tier's band to land in")
         for (mf, modifier), (strongest, weakest) in zip(modifiers, ranges):
             g.add(label, mf, modifier, "MinValue", -float(strongest))
             g.add(label, mf, modifier, "MaxValue", -float(weakest))

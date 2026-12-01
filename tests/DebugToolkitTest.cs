@@ -13,35 +13,27 @@ public class DebugToolkitTest
 	private const string WandPath = "res://scenes/items/weapons/wand.tres";
 	private const string StaffPath = "res://scenes/items/weapons/staff_common.tres";
 
-	/// <summary>A forced quality and curse roll the weapon without redrawing the spell picked for it.</summary>
+	/// <summary>A forced quality and curse roll the weapon without redrawing the spell picked for it, on the arena's floor.</summary>
 	[TestCase]
-	public void SpawnedSpellWeaponsKeepThePickedSpellThroughAForcedRoll()
+	public async Task SpawnedSpellWeaponsKeepThePickedSpellThroughAForcedRoll()
 	{
-		var tool = new ItemSpawnTool
+		using var runner = TestFactories.LoadCombatHarness();
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+		var tool = TestFactories.Tool<ItemSpawnTool>(runner.Scene());
+		tool.Quality = ItemQuality.Rare;
+		tool.Cursed = true;
+		foreach (string path in new[] { WandPath, StaffPath })
 		{
-			CreationPolicy = TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres"),
-			Quality = ItemQuality.Rare,
-			Cursed = true,
-		};
-		try
-		{
-			foreach (string path in new[] { WandPath, StaffPath })
+			var definition = TestFactories.Load<MagicStaff>(path);
+			var spells = definition.SpellPool.Spells.Where(definition.CanBind).ToArray();
+			AssertBool(spells.Length > 1).IsTrue();
+			foreach (SpellDefinition spell in spells)
 			{
-				var definition = TestFactories.Load<MagicStaff>(path);
-				var spells = definition.SpellPool.Spells.Where(definition.CanBind).ToArray();
-				AssertBool(spells.Length > 1).IsTrue();
-				foreach (SpellDefinition spell in spells)
-				{
-					var staff = (MagicStaff)tool.Create(definition, spell);
-					AssertObject(staff.BoundSpell).IsSame(spell);
-					AssertBool(staff.Quality == ItemQuality.Rare).IsTrue();
-					AssertBool(staff.IsCursed).IsTrue();
-				}
+				var staff = (MagicStaff)tool.Create(definition, spell);
+				AssertObject(staff.BoundSpell).IsSame(spell);
+				AssertBool(staff.Quality == ItemQuality.Rare).IsTrue();
+				AssertBool(staff.IsCursed).IsTrue();
 			}
-		}
-		finally
-		{
-			tool.Free();
 		}
 	}
 
