@@ -31,10 +31,11 @@ public partial class LootTableItem : Resource
 	/// by tier uses its equipment's gear band instead, through <see cref="LootPool.IsEligibleAt"/>.</summary>
 	public bool IsEligibleAt(FloorPlace place) => place != null && (Placement?.Admits(place, $"loot:{Item?.ResourcePath}") ?? true);
 
-	/// <summary>Whether this entry can enter a weighted draw at <paramref name="place"/>, including a pool's tier bands.</summary>
-	internal static bool CanRollAt(LootTableItem entry, FloorPlace place, LootPool pool = null) =>
-		entry?.Item != null && float.IsFinite(entry.Weight) && entry.Weight > 0
-		&& (pool?.IsEligibleAt(entry, place) ?? entry.IsEligibleAt(place));
+	/// <summary>Whether this entry can enter a weighted draw at all: it has an item and a positive weight.</summary>
+	internal static bool CanRoll(LootTableItem entry) => entry?.Item != null && float.IsFinite(entry.Weight) && entry.Weight > 0;
+
+	/// <summary>Whether this entry, outside a pool, can enter a weighted draw at <paramref name="place"/>.</summary>
+	internal static bool CanRollAt(LootTableItem entry, FloorPlace place) => CanRoll(entry) && entry.IsEligibleAt(place);
 
 	/// <summary>True if <paramref name="depth"/> lies between <paramref name="min"/> and <paramref name="max"/>,
 	/// where 0 leaves that side open.</summary>

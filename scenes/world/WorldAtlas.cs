@@ -22,6 +22,9 @@ public partial class WorldAtlas : Resource
 	[Export] public FountainProfile Fountains { get; set; }
 	/// <summary>Floors a realm's gear tier keeps dropping into the realm below (<see cref="GearBand"/>).</summary>
 	[Export(PropertyHint.Range, "0,10")] public int GearOverlapFloors { get; set; } = 3;
+	/// <summary>The first floors of a gear tier's realm its pieces debut over (<see cref="GearDebut"/>); 1 debuts the whole
+	/// tier on the realm's first floor.</summary>
+	[Export(PropertyHint.Range, "1,10")] public int GearDebutFloors { get; set; } = 4;
 
 	/// <summary>The realm's position in the descent, from 1; 0 for a realm the atlas does not hold.</summary>
 	public int TierOf(Realm realm) => Array.IndexOf(Realms, realm) + 1;
@@ -84,6 +87,18 @@ public partial class WorldAtlas : Resource
 	{
 		if (tier < 1 || tier > Realms.Length || Realms[tier - 1] is not { } realm) return Vector2I.Zero;
 		return new((int)FirstDepthOf(realm), tier == Realms.Length ? 0 : (int)LastDepthOf(realm) + GearOverlapFloors);
+	}
+
+	/// <summary>
+	/// The depth the piece at <paramref name="rank"/> of <paramref name="count"/> of one kind of <paramref name="tier"/>'s
+	/// equipment debuts at: the run's deal spreads them in order over the first <see cref="GearDebutFloors"/> floors of
+	/// the tier's realm, so the first always debuts on the realm's first floor. 0 for a tier no realm holds.
+	/// </summary>
+	public uint GearDebut(int tier, int rank, int count)
+	{
+		if (tier < 1 || tier > Realms.Length || Realms[tier - 1] is not { } realm || count < 1) return 0;
+		int floors = Math.Clamp(GearDebutFloors, 1, Math.Max(1, realm.FloorCount));
+		return DepthOf(realm, 1 + Math.Clamp(rank, 0, count - 1) * floors / count);
 	}
 
 	/// <summary>The realm whose tag is <paramref name="tag"/>; null when no realm carries it.</summary>

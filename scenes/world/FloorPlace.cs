@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -29,6 +30,20 @@ public sealed class FloorPlace
 	/// </summary>
 	public IReadOnlySet<WorldTag> DescentMotifs { get; }
 	public ulong RunSeed { get; }
+
+	private readonly Dictionary<object, object> _derived = [];
+
+	/// <summary>
+	/// What <paramref name="build"/> derives for <paramref name="key"/> from this place alone (a pool's gear deal), built
+	/// once: a floor reads its place for every roll, and the place never changes.
+	/// </summary>
+	internal T Derived<T>(object key, Func<T> build) where T : class
+	{
+		if (_derived.TryGetValue(key, out object value)) return (T)value;
+		T built = build();
+		_derived[key] = built;
+		return built;
+	}
 
 	internal FloorPlace(WorldAtlas atlas, uint depth, int floor, Realm realm, IReadOnlySet<WorldTag> motifs, WorldTag descentLook,
 		IReadOnlySet<WorldTag> descentMotifs, ulong runSeed)

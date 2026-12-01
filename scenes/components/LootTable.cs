@@ -28,21 +28,20 @@ public partial class LootTable : Resource
 	public LootTableItem PickEntry(FloorPlace place, RandomNumberGenerator rng)
 	{
 		if (rng == null || place == null) { return null; }
-		LootTableItem[] candidates;
+		List<LootCandidate> candidates;
 		if (Groups?.Length > 0)
 		{
-			var groups = Groups.Where(g => g != null && float.IsFinite(g.Weight) && g.Weight > 0
-				&& g.Pool?.Candidates(place).Any() == true).ToArray();
+			var groups = Groups.Where(g => g != null && float.IsFinite(g.Weight) && g.Weight > 0)
+				.Select(g => (Group: g, Candidates: g.Pool?.Candidates(place) ?? [])).Where(g => g.Candidates.Count > 0).ToArray();
 			if (groups.Length == 0) { return null; }
-			long selected = rng.RandWeighted(groups.Select(g => g.Weight).ToArray());
+			long selected = rng.RandWeighted(groups.Select(g => g.Group.Weight).ToArray());
 			if (selected < 0) { return null; }
-			LootPool pool = groups[selected].Pool;
-			candidates = pool.Candidates(place).ToArray();
+			candidates = groups[selected].Candidates;
 		}
-		else { candidates = (Items ?? []).Where(entry => LootTableItem.CanRollAt(entry, place)).ToArray(); }
-		if (candidates.Length == 0) { return null; }
-		long index = rng.RandWeighted(candidates.Select(entry => entry.Weight).ToArray());
-		return index < 0 ? null : candidates[index];
+		else { candidates = [.. (Items ?? []).Where(entry => LootTableItem.CanRollAt(entry, place)).Select(entry => new LootCandidate(entry, entry.Weight))]; }
+		if (candidates.Count == 0) { return null; }
+		long index = rng.RandWeighted(candidates.Select(candidate => candidate.Weight).ToArray());
+		return index < 0 ? null : candidates[(int)index].Entry;
 	}
 
 	/// <summary>Authoring problems: flat items and groups together, groups without a pool, invalid pools and invalid

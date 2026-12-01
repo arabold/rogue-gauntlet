@@ -1,6 +1,7 @@
 namespace RogueGauntlet.Tests;
 
 using Godot;
+using System.Collections.Generic;
 using System.Linq;
 using GdUnit4;
 using static GdUnit4.Assertions;
@@ -66,6 +67,44 @@ public class LootTableDepthTest
 
 		// Outside a pool that drops by tier, equipment keeps its own (here open) placement, like a boss's flat reward table.
 		AssertObject(new LootTable { Items = [second] }.PickEntry(atlas.Place(1, 1), rng)).IsEqual(second);
+	}
+
+	/// <summary>
+	/// The run's deal spreads each tier's pieces of one kind over its realm's first four floors, the first on the first
+	/// floor, in an order that differs between runs; each piece then drops to the end of its band, weighted up on its
+	/// debut depth and the next.
+	/// </summary>
+	[TestCase]
+	public void TheRunsDealSpreadsEachKindsDebutsOverItsRealm()
+	{
+		var atlas = new WorldAtlas { Realms = [TestFactories.Realm("first"), TestFactories.Realm("second")], GearOverlapFloors = 0 };
+		LootTableItem Piece(string name, ValidSlots slots)
+		{
+			var item = new EquipableItem { ResourceName = name, ValidSlots = slots };
+			item.Set(EquipableItem.PropertyName.Tier, 1);
+			return new LootTableItem { Item = item };
+		}
+		var blades = Enumerable.Range(0, 8).Select(i => Piece($"blade{i}", ValidSlots.WeaponHand)).ToArray();
+		var helmet = Piece("helmet", ValidSlots.Head);
+		var pool = new LootPool { Items = [.. blades, helmet], DropsByTier = true, DebutWeight = 3 };
+		var deals = new HashSet<string>();
+		for (ulong run = 1; run <= 12; run++)
+		{
+			var offers = Enumerable.Range(1, 6).Select(depth => pool.Candidates(atlas.Place((uint)depth, run))).ToArray();
+			uint DebutOf(LootTableItem entry) => (uint)System.Array.FindIndex(offers, offer => offer.Any(candidate => candidate.Entry == entry)) + 1;
+			var debuts = blades.Select(DebutOf).ToArray();
+			AssertArray(debuts.Order().ToArray()).OverrideFailureMessage($"run {run}").IsEqual(new uint[] { 1, 1, 2, 2, 3, 3, 4, 4 });
+			AssertInt((int)DebutOf(helmet)).IsEqual(1);
+			foreach (var (blade, debut) in blades.Zip(debuts))
+				for (uint depth = 1; depth <= 6; depth++)
+				{
+					float weight = offers[depth - 1].FirstOrDefault(candidate => candidate.Entry == blade).Weight;
+					float expected = depth < debut || depth > 5 ? 0 : depth <= debut + 1 ? 3 : 1;
+					AssertFloat(weight).OverrideFailureMessage($"run {run}, debut {debut}, depth {depth}").IsEqual(expected);
+				}
+			deals.Add(string.Join(",", debuts));
+		}
+		AssertInt(deals.Count).IsGreater(6);
 	}
 
 	[TestCase]

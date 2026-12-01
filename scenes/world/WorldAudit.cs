@@ -342,18 +342,18 @@ public sealed class WorldAudit
 		foreach (var place in LootPlaces)
 		{
 			uint depth = place.Depth;
+			var offers = pools.Select(pool => (Pool: pool, Candidates: pool.Candidates(place))).ToArray();
 			var cells = new string[GearSlots.Length];
 			for (int index = 0; index < GearSlots.Length; index++)
 			{
 				int count = 0;
 				var shares = new List<string>();
-				foreach (var pool in pools)
+				foreach (var (pool, candidates) in offers)
 				{
-					var candidates = pool.Candidates(place).ToList();
-					var slot = candidates.Where(entry => SlotOf(entry.Item) == GearSlots[index]).ToList();
+					var slot = candidates.Where(candidate => SlotOf(candidate.Entry.Item) == GearSlots[index]).ToList();
 					if (slot.Count == 0) continue;
 					count += slot.Count;
-					shares.Add($"{slot.Sum(entry => entry.Weight) / candidates.Sum(entry => entry.Weight):P0} of {FileName(pool.ResourcePath)}");
+					shares.Add($"{slot.Sum(candidate => candidate.Weight) / candidates.Sum(candidate => candidate.Weight):P0} of {FileName(pool.ResourcePath)}");
 				}
 				if (count == 0) missing[GearSlots[index]].Add(depth);
 				cells[index] = count == 0 ? "—" : $"{count} ({string.Join(", ", shares)})";

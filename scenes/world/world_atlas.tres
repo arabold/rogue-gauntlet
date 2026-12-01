@@ -24,3 +24,4 @@ UniqueFloorPlans = [SubResource("labyrinth_once")]
 Gauntlets = ExtResource("gauntlets")
 Fountains = ExtResource("fountains")
 GearOverlapFloors = 3
+GearDebutFloors = 4
