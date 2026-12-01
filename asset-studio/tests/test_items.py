@@ -406,8 +406,13 @@ class ItemWorkflowTest(unittest.TestCase):
                     self.assertLess(vertices[:, 1].min(), 0)
                     self.assertGreater(vertices[:, 1].max(), 0)
                     heights[kind] = np.ptp(vertices[:, 1])
-                    # The style guide's chunky KayKit grips: at least 0.10 thick where the hand holds the weapon.
-                    self.assertGreaterEqual(np.ptp(section(p, 0.)[:, 2]), .10)
+                    grip_depth = np.ptp(section(p, 0.)[:, 2])
+                    if kind == "wraith_scythe":
+                        # Its grip seats in the Wraith's existing bone mitt at handslot.r.
+                        self.assertGreaterEqual(grip_depth, .030)
+                        self.assertLessEqual(grip_depth, .035)
+                    else:
+                        self.assertGreaterEqual(grip_depth, .10)
             with self.assertRaisesRegex(ValueError, f"Unknown {family}"):
                 FAMILIES[family]({"kind": "unsupported"})
         # A one-handed wand stays well short of any two-handed staff.

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "Troll Club",
+  "backend": "procedural",
+  "builder": "blunt",
+  "design": {
+    "kind": "troll_club"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 650,
+    "materials": 5,
+    "texture_size": 1024
+  },
+  "colors": {
+    "wood": [125, 82, 53],
+    "wood_cut": [172, 125, 76],
+    "leather": [95, 65, 51]
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/club/club_troll.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Brute-sized variant of the wooden club, with a narrow handle and short butt for the Troll's shackled fist. The grip is at the origin and the striking end points along +Y."
+  }
+}
