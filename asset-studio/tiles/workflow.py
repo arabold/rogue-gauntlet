@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from core import publication
-from core.export import DUNGEON_TEXTURE, SOURCE_TEXTURES, dungeon_atlas, export_static
+from core.export import SHARED_TEXTURES, dungeon_atlas, export_static
 from core.paths import work_root
 from core.publication import digest
 from items import solid
@@ -45,7 +45,7 @@ def _shared_tile_inputs():
              *sorted(kaykit.SOURCE.glob("floor_foundation*.gltf")), *sorted(kaykit.SOURCE.glob("floor_foundation*.bin")),
              *sorted(kaykit.SOURCE.glob("wall*.gltf")), *sorted(kaykit.SOURCE.glob("wall*.bin")),
              STUDIO / "prefabs/decor.py", *sorted(decor.MESHES.glob("*.npz")),
-             Path(DUNGEON_TEXTURE), *map(Path, SOURCE_TEXTURES.values()),
+             *map(Path, SHARED_TEXTURES),
              STUDIO / "core/export.py", STUDIO / "core/mesh.py", STUDIO / "core/color_math.py",
              STUDIO / "core/kit.py", STUDIO / "items/solid.py"]
     return {str(p.relative_to(REPO)): digest(p) for p in paths}
@@ -210,11 +210,9 @@ class Family:
                 missing = {s for s in missing if not s.startswith("kaykit_")}
             if missing:
                 raise ValueError(f"{self.key}: no colors for slots {sorted(missing)}")
-            # Data the game reads off the model: a wall's decor mount spans, a bridge's walkable deck, a shore's basin.
-            extras = {key: getattr(built, key) for key in ("mount_spans", "deck_spans", "basin_outline")
-                      if getattr(built, key, None) is not None}
-            export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=looks,
-                          crease=30.0, height_range=HEIGHT_RANGE[data["kind"]], extras=extras or None, shared_atlas=shared)
+            # `extras` is data the game reads off the model: a wall's decor mount spans, a bridge's deck, a shore's basin.
+            export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=looks, crease=30.0,
+                          height_range=HEIGHT_RANGE[data["kind"]], extras=getattr(built, "extras", None), shared_atlas=shared)
             pieces[stem] = (piece, built)
         report = self.validate(data, pieces)
         inputs = self.inputs()

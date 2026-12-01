@@ -101,11 +101,20 @@ public sealed class ClearanceGrid
 	{
 		var shared = new ClearanceGrid(bounds);
 		var blocking = new List<SolidOutline>();
-		var walkableSlabs = new List<Rect2>();
+		// Tiles a walkable floor slab covers in part, such as a shore's dry bank; slabs that only touch a border do not count.
+		var slabbed = new bool[map.Width, map.Height];
+		var origin = tileToWorld(0, 0);
 		foreach (var solid in solids)
 		{
 			if (solid.Top > MinimumBlockingHeight) blocking.Add(solid);
-			else if (solid.Bottom < 0f && solid.Top > 0f) walkableSlabs.Add(CollisionOutlines.Bounds(solid.Polygon));
+			else if (solid.Bottom < 0f && solid.Top > 0f)
+			{
+				var slab = CollisionOutlines.Bounds(solid.Polygon);
+				int x1 = Mathf.Min(map.Width - 1, TileIndex(slab.End.X, origin.X)), z1 = Mathf.Min(map.Height - 1, TileIndex(slab.End.Y, origin.Z));
+				for (int x = Mathf.Max(0, TileIndex(slab.Position.X, origin.X)); x <= x1; x++)
+				for (int z = Mathf.Max(0, TileIndex(slab.Position.Y, origin.Z)); z <= z1; z++)
+					slabbed[x, z] |= RoomFootprint.TileArea(tileToWorld(x, z)).Intersection(slab).Area > MinimumSlabArea;
+			}
 		}
 		var pits = new List<Rect2>();
 		var walkersOnly = new List<Rect2>();
@@ -117,11 +126,7 @@ public sealed class ClearanceGrid
 			if (map.IsWalkable(x, z)) shared.AddFloor(area);
 			else if (map.IsPit(x, z))
 			{
-				// A shore's dry floor need not cover the tile's center; slabs that only touch its border do not count.
-				bool hasSlab = false;
-				for (int i = 0; i < walkableSlabs.Count && !hasSlab; i++)
-					hasSlab = walkableSlabs[i].Intersection(area).Area > MinimumSlabArea;
-				if (hasSlab) shared.AddFloor(area);
+				if (slabbed[x, z]) shared.AddFloor(area);
 				else
 				{
 					pits.Add(area);
@@ -136,6 +141,8 @@ public sealed class ClearanceGrid
 			foreach (var gate in gates) shared.AddGate(gate);
 		}
 		return BuildLayers(shared, blocking, pits, walkersOnly, walkingBarriers);
+
+		static int TileIndex(float world, float origin) => Mathf.FloorToInt((world - origin) / Room.TileSize + .5f);
 	}
 
 	/// <summary>

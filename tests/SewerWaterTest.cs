@@ -246,8 +246,7 @@ public class SewerWaterTest
 				peakZ = Mathf.Max(peakZ, body.GlobalPosition.Z);
 				var at = new Vector2(body.GlobalPosition.X, body.GlobalPosition.Z);
 				AssertBool(Geometry2D.IsPointInPolygon(at, basin)).OverrideFailureMessage("hero walked into the basin").IsFalse();
-				for (int i = 0; i < basin.Length; i++)
-					closest = Mathf.Min(closest, at.DistanceTo(Geometry2D.GetClosestPointToSegment(at, basin[i], basin[(i + 1) % basin.Length])));
+				closest = Mathf.Min(closest, CollisionOutlines.DistanceTo(basin, at));
 				AssertFloat(body.GlobalPosition.Y).IsGreater(start.Y - .15f);
 			}
 			// Hero stepped well inside the corner tile's square bounding box (onto its dry diagonal headland), then slid

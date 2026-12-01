@@ -255,7 +255,7 @@ def plank(design, piece, variant, family):
 
     solid = union(parts)
     solid.normals = corner_normals(solid.verts, solid.faces, crease=28.0)
-    solid.deck_spans = deck_spans(piece, deck_half)
+    solid.extras = {"deck_spans": deck_spans(piece, deck_half)}
     return solid
 
 
@@ -343,7 +343,7 @@ def stone(design, piece, variant, family):
 
     solid = union(parts)
     solid.normals = corner_normals(solid.verts, solid.faces, crease=25.0)
-    solid.deck_spans = deck_spans(piece, deck_half)
+    solid.extras = {"deck_spans": deck_spans(piece, deck_half)}
     return solid
 
 

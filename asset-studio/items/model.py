@@ -75,7 +75,7 @@ def embed_images(source, target, base_dir):
         binary += b"\0" * (-len(binary) % 4)
         views.append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(data)})
         image["bufferView"] = len(views) - 1
-        image.setdefault("mimeType", "image/jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "image/png")
+        image.setdefault("mimeType", "image/png")
         binary += data
     binary += b"\0" * (-len(binary) % 4)
     g.setdefault("buffers", [{}])[0]["byteLength"] = len(binary)

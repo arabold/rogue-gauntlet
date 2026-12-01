@@ -109,7 +109,7 @@ class TileGeometryTest(unittest.TestCase):
         timber = set(recipe.get("design", {}).get("wood_tones", ["wood", "wood_cut"]))
         (_, (y0, y1)) = workflow.FACE_BAND["wall"]
         for stem, (piece, mesh) in build("dungeon/wall_cave", recipe).items():
-            spans = getattr(mesh, "mount_spans", None)
+            spans = getattr(mesh, "extras", {}).get("mount_spans")
             if spans is None:
                 continue
             with self.subTest(stem):
@@ -205,7 +205,7 @@ class TileGeometryTest(unittest.TestCase):
             recipe = workflow.Family(key).recipe()
             pieces = build(key, recipe)
             for stem, (piece, mesh) in pieces.items():
-                self.assertEqual(getattr(mesh, "mount_spans", None), [], f"{stem} should not accept wall decor")
+                self.assertEqual(mesh.extras.get("mount_spans"), [], f"{stem} should not accept wall decor")
                 combined[stem] = (piece, mesh)
         self.assertEqual(workflow.wall_seams(combined)["errors"], [])
 
@@ -282,7 +282,7 @@ class TileGeometryTest(unittest.TestCase):
                                     kit.bevel_box((0.5, 0.5, 0.5), 0.02, "stone_light", center=(0, 1, 0)))
             export_static(str(glb), "semantic", piece,
                           materials={"stone_light": {"swatch": "kaykit_05", "range": [0.2, 0.8]}},
-                          shared_atlas=dungeon_atlas(uri="../kaykit-dungeon-remastered/dungeon_texture.png"))
+                          shared_atlas=dungeon_atlas(export_dir="res://assets/custom-tiles"))
             g, _, acc = mesh.read_glb(str(glb))
             self.assertEqual(g["images"][0]["uri"], "../kaykit-dungeon-remastered/dungeon_texture.png")
             uv = acc(g["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"])
@@ -294,7 +294,7 @@ class TileGeometryTest(unittest.TestCase):
     def test_dungeon_palette_refuses_to_snap_a_distant_color(self):
         from core import kit
         from core.export import dungeon_atlas, export_static
-        atlas = dungeon_atlas(uri="../kaykit-dungeon-remastered/dungeon_texture.png")
+        atlas = dungeon_atlas(export_dir="res://assets/custom-tiles")
         banner = kit.bevel_box((0.3, 0.4, 0.1), 0.02, "cloth")
         with tempfile.TemporaryDirectory() as tmp:
             glb = Path(tmp) / "banner.glb"
@@ -330,17 +330,9 @@ class TileGeometryTest(unittest.TestCase):
         from tiles import pools
 
         def inside(polygons, points):
-            """Even-odd point in polygon, and each point's distance from the nearest outline edge."""
-            hit, near = np.zeros(len(points), bool), np.full(len(points), np.inf)
-            for polygon in polygons:
-                poly = np.asarray(polygon, float)
-                for a, b in zip(poly, np.roll(poly, -1, axis=0)):
-                    crosses = (a[1] > points[:, 1]) != (b[1] > points[:, 1])
-                    x = a[0] + (points[:, 1] - a[1]) * (b[0] - a[0]) / np.where(b[1] == a[1], 1e-12, b[1] - a[1])
-                    hit ^= crosses & (points[:, 0] < x)
-                    t = np.clip((points - a) @ (b - a) / max((b - a) @ (b - a), 1e-12), 0, 1)
-                    near = np.minimum(near, np.linalg.norm(points - (a + t[:, None] * (b - a)), axis=1))
-            return hit, near
+            """Whether each point lies in the basin, and its distance from the basin's outline."""
+            return (np.logical_xor.reduce([kit._inside(points, polygon) for polygon in polygons]),
+                    np.min([kit._outline_distance(points, polygon) for polygon in polygons], axis=0))
 
         limit = pools.TOP - pools.WALK_DEPTH
         for key in ("dungeon/floor_lake", "dungeon/floor_lava"):
@@ -349,15 +341,15 @@ class TileGeometryTest(unittest.TestCase):
             for piece in ("edge", "corner", "inner_corner", "runner", "runner_end"):
                 with self.subTest(key=key, piece=piece):
                     built = family.build_piece(recipe, piece, "A")
-                    bank = built.verts[built.faces][np.array([str(slot) for slot in built.slots]) == recipe["design"]["bank_slot"]]
+                    bank = built.verts[built.faces][built.slots == recipe["design"]["bank_slot"]]
                     bank = bank.reshape(-1, 3)
                     within = np.all(np.abs(bank[:, [0, 2]]) < pools.HALF - .05, axis=1)
                     dry = bank[within & (bank[:, 1] > limit + .03)][:, [0, 2]]
                     sunk = bank[within & (bank[:, 1] < limit - .08)][:, [0, 2]]
                     # The outline is simplified within .04, so the bank right at it may fall either side.
-                    hit, near = inside(built.basin_outline, dry)
+                    hit, near = inside(built.extras["basin_outline"], dry)
                     self.assertFalse((hit & (near > .05)).any(), "dry bank lies inside the basin")
-                    hit, near = inside(built.basin_outline, sunk)
+                    hit, near = inside(built.extras["basin_outline"], sunk)
                     self.assertFalse((~hit & (near > .05)).any(), "sunken bank lies outside the basin")
 
     def test_bridge_families_keep_walkable_deck_within_cell_and_match_open_seams(self):

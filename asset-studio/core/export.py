@@ -266,18 +266,15 @@ def surface_material(base, name, spec):
     return mat
 
 
-def _res_file(res):
-    return os.path.join(REPO, *res[len("res://"):].split("/"))
-
-
 _SWATCH_RE = re.compile(r"^kaykit_(\d)(\d)$")
 # A face borrowed from another KayKit gradient sheet: `kay_<sheet>_<row><col>`, as `prefabs/decor.py` names them.
 _SOURCE_SWATCH_RE = re.compile(r"^kay_([a-z]+)_(\d)(\d)$")
-DUNGEON_TEXTURE_RES = "res://assets/kaykit-dungeon-remastered/dungeon_texture.png"
-DUNGEON_TEXTURE = _res_file(DUNGEON_TEXTURE_RES)
-# KayKit's other 8x4 gradient sheets that borrowed parts keep sampling, such as the skeleton minion's skull.
-SOURCE_TEXTURES_RES = {"skeleton": "res://assets/kaykit-skeletons/skeleton_texture.png"}
-SOURCE_TEXTURES = {sheet: _res_file(res) for sheet, res in SOURCE_TEXTURES_RES.items()}
+# KayKit's 8x4 gradient sheets as game-tree paths: the dungeon sheet every Studio asset shares, then the other packs'
+# sheets that borrowed parts keep sampling, such as the skeleton minion's skull.
+DUNGEON_SHEET = "assets/kaykit-dungeon-remastered/dungeon_texture.png"
+SOURCE_SHEETS = {"skeleton": "assets/kaykit-skeletons/skeleton_texture.png"}
+DUNGEON_TEXTURE = os.path.join(REPO, DUNGEON_SHEET)
+SHARED_TEXTURES = [os.path.join(REPO, path) for path in (DUNGEON_SHEET, *SOURCE_SHEETS.values())]
 DUNGEON_GRID = (8, 4)
 # Farthest (CIE76 delta E) a slot's RGB may sit from its nearest dungeon swatch stop and still snap onto it unnamed.
 # Past a clearly visible difference the snapped shade changes hue or tone (KayKit's dark purple legacy books came out
@@ -365,40 +362,39 @@ class SharedAtlas:
         self._samples_lab = srgb_to_lab(table)
 
     def _parse_swatch(self, swatch):
+        """`(sheet, row, col, u)` of a semantic swatch, a `kaykit_rc` dungeon cell or a `kay_<sheet>_rc` cell of a
+        source sheet; None for any other name."""
         key = str(swatch)
         if key in self.swatches:
             (row, col), u = self.swatches[key]
-            return int(row), int(col), float(u)
-        m = _SWATCH_RE.match(key)
-        if m:
-            row, col = int(m.group(1)), int(m.group(2))
-            if not (0 <= row < self.grid[1] and 0 <= col < self.grid[0]):
-                raise ValueError(f"Swatch {swatch!r} out of {self.grid[0]}x{self.grid[1]} atlas bounds")
-            return row, col, 0.4
-        raise ValueError(f"Invalid swatch name {swatch!r}; expected kaykit_<row><col> or one of {sorted(self.swatches)}")
-
-    def resolve(self, slot, rgb=None, spec=None):
-        """Returns `(sheet, row, col, u, t0, t1)` for `slot`, `sheet` indexing `sheets`: an explicit swatch/range, a
-        canonical semantic/`kaykit_rc` name, a `kay_<sheet>_rc` face borrowed from a source sheet (its own cell, its
-        gradient positions unchanged), or the closest CIE Lab match. A color farther than `MAX_SWATCH_DELTA_E` from
-        every swatch stop fails, since snapping it would silently change its look, so the recipe names a swatch."""
-        spec = spec or {}
-        if "swatch" in spec:
-            row, col, u = self._parse_swatch(spec["swatch"])
-            rng = spec.get("range", (0.0, 1.0))
-            if len(rng) != 2 or not (0.0 <= float(rng[0]) <= 1.0 and 0.0 <= float(rng[1]) <= 1.0):
-                raise ValueError(f"{slot}: swatch range {rng!r} must be [t0, t1] within [0, 1]")
-            return (0, row, col, u, float(rng[0]), float(rng[1]))
-        key = str(slot)
-        if key in self.swatches or _SWATCH_RE.match(key):
-            row, col, u = self._parse_swatch(key)
-            rng = spec.get("range", (0.0, 1.0))
-            if len(rng) != 2 or not (0.0 <= float(rng[0]) <= 1.0 and 0.0 <= float(rng[1]) <= 1.0):
-                raise ValueError(f"{slot}: swatch range {rng!r} must be [t0, t1] within [0, 1]")
-            return (0, row, col, u, float(rng[0]), float(rng[1]))
+            return 0, int(row), int(col), float(u)
         source = _SOURCE_SWATCH_RE.match(key)
         if source and source.group(1) in self.sources:
-            return (1 + list(self.sources).index(source.group(1)), int(source.group(2)), int(source.group(3)), 0.4, 0.0, 1.0)
+            sheet, cell = 1 + list(self.sources).index(source.group(1)), source.group(2, 3)
+        elif dungeon := _SWATCH_RE.match(key):
+            sheet, cell = 0, dungeon.groups()
+        else:
+            return None
+        row, col = int(cell[0]), int(cell[1])
+        if not (0 <= row < self.grid[1] and 0 <= col < self.grid[0]):
+            raise ValueError(f"Swatch {swatch!r} out of {self.grid[0]}x{self.grid[1]} atlas bounds")
+        return sheet, row, col, 0.4
+
+    def resolve(self, slot, rgb=None, spec=None):
+        """Returns `(sheet, row, col, u, t0, t1)` for `slot`, `sheet` indexing `sheets`: its explicit `swatch` and
+        `range`, a swatch name as the slot's own name (a borrowed `kay_<sheet>_rc` face keeps its own cell and gradient
+        positions), or the closest CIE Lab match. A color farther than `MAX_SWATCH_DELTA_E` from every swatch stop
+        fails, since snapping it would silently change its look, so the recipe names a swatch."""
+        spec = spec or {}
+        cell = self._parse_swatch(spec.get("swatch", slot))
+        if cell is None and "swatch" in spec:
+            raise ValueError(f"{slot}: invalid swatch {spec['swatch']!r}; expected kaykit_<row><col>, "
+                             f"kay_<sheet>_<row><col> or one of {sorted(self.swatches)}")
+        if cell is not None:
+            rng = spec.get("range", (0.0, 1.0))
+            if len(rng) != 2 or not all(0.0 <= float(t) <= 1.0 for t in rng):
+                raise ValueError(f"{slot}: swatch range {rng!r} must be [t0, t1] within [0, 1]")
+            return (*cell, float(rng[0]), float(rng[1]))
         if rgb is None:
             raise ValueError(f"{slot}: provide a swatch or RGB color for shared atlas lookup")
         self._ensure_samples()
@@ -437,34 +433,31 @@ class SharedAtlas:
 
 
 @lru_cache(maxsize=None)
-def _cached_dungeon_atlas(uri, embed):
-    def source_uri(sheet):
-        # The source sheet sits where the game tree puts it relative to the dungeon sheet.
-        beside = posixpath.relpath(SOURCE_TEXTURES_RES[sheet][len("res://"):], posixpath.dirname(DUNGEON_TEXTURE_RES[len("res://"):]))
-        return None if embed else posixpath.normpath(posixpath.join(posixpath.dirname(uri), beside))
-    sources = {sheet: SharedAtlas(path, source_uri(sheet), name=f"{sheet}_texture", embed=embed, swatches={})
-               for sheet, path in SOURCE_TEXTURES.items()}
-    return SharedAtlas(DUNGEON_TEXTURE, uri, embed=embed, swatches=DUNGEON_SWATCHES, sources=sources)
+def _cached_dungeon_atlas(folder):
+    """The dungeon sheet and its source sheets, referenced relative to the game-tree `folder`, or embedded without one."""
+    def sheet(path, name, **kwargs):
+        uri = None if folder is None else posixpath.relpath(path, folder)
+        return SharedAtlas(os.path.join(REPO, path), uri, name=name, embed=folder is None, **kwargs)
+    sources = {key: sheet(path, f"{key}_texture", swatches={}) for key, path in SOURCE_SHEETS.items()}
+    return sheet(DUNGEON_SHEET, "dungeon_texture", sources=sources)
 
 
-def dungeon_atlas(uri=None, export_dir=None, embed=False):
-    """Shared KayKit Dungeon Remastered 8x4 gradient atlas, embedded or referenced by a relative image URI.
+def dungeon_atlas(export_dir=None, embed=False):
+    """KayKit's shared 8x4 gradient sheets, embedded or referenced by relative image URIs.
 
-    `export_dir` is the `res://` folder the GLB is exported to: the URI is relative to it, as Godot resolves it, so it
-    stays inside the game tree whatever checkout builds it. `uri` sets the URI directly instead.
+    `export_dir` is the `res://` folder the GLB is exported to: the URIs are relative to it, as Godot resolves them, so
+    they stay inside the game tree whatever checkout builds it.
     """
     if embed:
-        return _cached_dungeon_atlas(None, True)
-    if uri is None:
-        folder = str(export_dir or "")
-        if not folder.startswith("res://"):
-            raise ValueError(f"export_dir must be the GLB's res:// folder, not {export_dir!r}")
-        uri = posixpath.relpath(DUNGEON_TEXTURE_RES[len("res://"):], folder[len("res://"):].strip("/") or ".")
-    return _cached_dungeon_atlas(str(uri), False)
+        return _cached_dungeon_atlas(None)
+    folder = str(export_dir or "")
+    if not folder.startswith("res://"):
+        raise ValueError(f"export_dir must be the GLB's res:// folder, not {export_dir!r}")
+    return _cached_dungeon_atlas(folder[len("res://"):].strip("/") or ".")
 
 
 def export_static(path, name, piece, colors=None, materials=None, crease=50.0, parts=None, height_range=None, extras=None,
-                  shared_atlas=None, sampler=PALETTE_SAMPLER, flat_emissive=True):
+                  shared_atlas=None, sampler=PALETTE_SAMPLER):
     """Export an item through the character surface model, without a skeleton or template geometry.
 
     `parts` adds further named nodes, `{node name: piece}`, sharing this file's palette and materials. They stay
@@ -475,8 +468,8 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
     glTF extras, which Godot imports as the mesh's `extras` metadata.
     When `shared_atlas` (`SharedAtlas`) is passed, UVs target that shared swatch sheet directly and no generated
     `surface_palette` image is written. `sampler` is the glTF texture sampler (`KAYKIT_SAMPLER` samples the shared
-    sheet as KayKit's own props do). Glowing slots shade flat mid-swatch unless `flat_emissive` is false, when they
-    follow the height ramp like every other slot (a world prop's flames).
+    sheet as KayKit's own props do). Glowing and painted slots shade flat mid-swatch unless their look sets `flat`
+    false (a world prop's flames follow the height ramp like every other slot).
     """
     w = _Writer()
     nodes = [("Item", name, piece)] + [(node, node, part) for node, part in (parts or {}).items()]
@@ -490,15 +483,16 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
     slot_crease = {s: _crease_of(looks.get(s), crease) for s in used}
     # Surface groups follow physical shading, independent of the palette's color count, and are shared by every node.
     specs, slot_to_group = [], {}
-    flat_slots = {s for s in used if (flat_emissive and looks.get(s, {}).get("emissive")) or s in {"paint", "gem", "stitch", "rivet"}}
+    flat_slots = {s for s in used
+                  if looks.get(s, {}).get("flat", bool(looks.get(s, {}).get("emissive")) or s in {"paint", "gem", "stitch", "rivet"})}
     if shared_atlas is not None:
         # One glTF texture per sheet in use, each sampled by its own materials.
-        sheets = sorted({r[0] for r in resolved_swatches.values()})
-        texture_of = {sheet: i for i, sheet in enumerate(sheets)}
+        used_sheets = sorted({r[0] for r in resolved_swatches.values()})
+        texture_of = {sheet: i for i, sheet in enumerate(used_sheets)}
     for s in dict.fromkeys(str(slot) for _, _, p in nodes for slot in p.slots):
         spec = looks.get(s, {})
         shading = {key: spec[key] for key in ("metallic", "roughness", "emissive", "alpha", "double_sided") if key in spec}
-        if shared_atlas is not None and texture_of[resolved_swatches[s][0]]:
+        if shared_atlas is not None:
             shading["texture"] = texture_of[resolved_swatches[s][0]]
         if shading not in specs:
             specs.append(shading)
@@ -537,7 +531,7 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
         w.g["nodes"].append({"name": node, "mesh": len(w.g["meshes"]) - 1})
     w.g["scenes"] = [{"nodes": list(range(len(w.g["nodes"])))}]
     if shared_atlas is not None:
-        w.g["images"] = [shared_atlas.sheets[sheet].image_entry(w) for sheet in sheets]
+        w.g["images"] = [shared_atlas.sheets[sheet].image_entry(w) for sheet in used_sheets]
     else:
         png = io.BytesIO()
         atlas.image.save(png, "PNG")

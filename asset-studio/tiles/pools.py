@@ -117,7 +117,11 @@ def basin_outline(heights, limit, step=.02, tolerance=.04):
     depth = np.pad(limit - heights(x, z), 1, constant_values=-1.0)
     contours = [(c - 1) * step - HALF for c in find_contours(depth, 0.0)]
     basin = mf.CrossSection([c.tolist() for c in contours], mf.FillRule.EvenOdd) ^ mf.CrossSection.square((2 * HALF, 2 * HALF), True)
-    return [[[round(float(a), 4), round(float(b), 4)] for a, b in polygon] for polygon in basin.simplify(tolerance).to_polygons()]
+    polygons = basin.simplify(tolerance).to_polygons()
+    # The game covers the dry ground beside the basin with convex floor pieces, which cannot surround an inland pond.
+    if any(np.abs(polygon).max() < HALF - 1e-3 for polygon in polygons):
+        raise ValueError("A shore basin must reach a tile edge")
+    return [[[round(float(a), 4), round(float(b), 4)] for a, b in polygon] for polygon in polygons]
 
 
 def _smin(a, b, k):
@@ -315,7 +319,7 @@ def shore(design, piece, variant, family):
     parts.append(box(lx0, level - .02, lz0, lx1, level, lz1, liquid_slot))
     result = kit.Piece.merge(*parts)
     if piece != "center":
-        result.basin_outline = basin_outline(heights, TOP - WALK_DEPTH)
+        result.extras = {"basin_outline": basin_outline(heights, TOP - WALK_DEPTH)}
     return result
 
 

@@ -62,7 +62,6 @@ func _register() -> bool:
 	DirAccess.make_dir_recursive_absolute(OUTPUT + "/meshes")
 	DirAccess.make_dir_recursive_absolute(OUTPUT + "/shapes")
 	var pool := _pool_shape()
-	var flat_boxes := {}
 	var count := 0
 	for file in DirAccess.get_files_at(SOURCE):
 		if file.get_extension() != "glb":
@@ -100,21 +99,19 @@ func _register() -> bool:
 		library.set_item_shapes(id, [])
 		library.set_item_navigation_mesh(id, null)
 		if _is_pool(name):
-			var shore: Variant = _shore_shapes(name, mesh)
-			if shore == null:
+			# Shore pieces export their basin outline; centers and quay pools fill their tile with the pool box.
+			var shapes: Array = _shore_shapes(name, mesh) if (mesh.get_meta("extras", {}) as Dictionary).has("basin_outline") \
+				else [pool, Transform3D(Basis.IDENTITY, Vector3(0, (POOL_CURB + POOL_BED) / 2, 0))]
+			if shapes.is_empty():
 				return false
-			if not shore.is_empty():
-				library.set_item_shapes(id, shore)
-			else:
-				var curb_transform := Transform3D(Basis.IDENTITY, Vector3(0, (POOL_CURB + POOL_BED) / 2, 0))
-				library.set_item_shapes(id, [pool, curb_transform])
+			library.set_item_shapes(id, shapes)
 			continue
 		if target == WALLS:
 			var shapes := _wall_shapes(name, mesh)
 			if shapes.is_empty():
 				return false
 			library.set_item_shapes(id, shapes)
-	if not _flatten_floors(libraries[FLOORS], flat_boxes):
+	if not _flatten_floors(libraries[FLOORS]):
 		return false
 	for path in libraries:
 		if not _save_keeping_uid(libraries[path], path):
@@ -200,44 +197,45 @@ func _flat_box_shape(size: Vector3, cache: Dictionary) -> Shape3D:
 
 
 ## Lake and lava shore pieces collide by the basin outline the Asset Studio exports (`basin_outline` extras, where
-## the bank drops below walking depth): a curb over the basin, in convex prisms, stops actors at the water while
-## missiles fly over, and flat floor lies under the dry ground beside it only. Every dry bay stays walkable, and nothing
-## stands on invisible floor over the liquid. Returns no shapes for pieces without an outline (centers, quay pools),
-## which get the full-tile pool box, and null when an outline cannot become collision.
-func _shore_shapes(name: String, mesh: Mesh) -> Variant:
-	var outlines: Array = (mesh.get_meta("extras", {}) as Dictionary).get("basin_outline", [])
+## the bank drops below walking depth): a curb over the basin stops actors at the water while missiles fly over, and
+## flat floor lies under the dry ground beside it only. Every dry bay stays walkable, and nothing stands on invisible
+## floor over the liquid. Returns [] when the outline cannot become collision.
+func _shore_shapes(name: String, mesh: Mesh) -> Array:
 	var basin: Array[PackedVector2Array] = []
-	for outline in outlines:
+	for outline in (mesh.get_meta("extras") as Dictionary)["basin_outline"]:
 		var polygon := PackedVector2Array()
-		var at_edge := false
 		for point in outline:
 			polygon.append(Vector2(point[0], point[1]))
-			at_edge = at_edge or maxf(absf(point[0]), absf(point[1])) > 1.99
-		# A basin that reached no tile edge would cut a hole in the dry ground, which convex pieces cannot cover.
-		if not at_edge:
-			push_error("%s: its basin outline reaches no tile edge." % name)
-			return null
 		basin.append(polygon)
-	if basin.is_empty():
-		return []
+	# The Studio guarantees every basin reaches a tile edge, so the dry rest has no holes.
 	var dry: Array[PackedVector2Array] = [PackedVector2Array([Vector2(-2, -2), Vector2(2, -2), Vector2(2, 2), Vector2(-2, 2)])]
 	for polygon in basin:
 		var rest: Array[PackedVector2Array] = []
 		for area in dry:
 			rest.append_array(Geometry2D.clip_polygons(area, polygon))
 		dry = rest
+	var floors := _prisms(dry, FLOOR_BOTTOM, FLOOR_TOP, "%s_floor" % name)
+	var curbs := _prisms(basin, POOL_BED, POOL_CURB, "%s_curb" % name)
+	if floors.is_empty() or curbs.is_empty():
+		push_error("%s: its basin outline leaves no dry ground or no basin." % name)
+		return []
+	return floors + curbs
+
+
+## Convex prisms between two heights over XZ polygons, split into convex pieces and saved as `<prefix>_<i>.res`;
+## slivers under .01 square meters are left out.
+func _prisms(polygons: Array[PackedVector2Array], bottom: float, top: float, prefix: String) -> Array:
 	var shapes := []
-	for layer in [["floor", dry, FLOOR_BOTTOM, FLOOR_TOP], ["curb", basin, POOL_BED, POOL_CURB]]:
-		var index := 0
-		for polygon in layer[1]:
-			for convex in Geometry2D.decompose_polygon_in_convex(polygon):
-				if _polygon_area(convex) < 0.01:
-					continue
-				var shape := _prism_shape(convex, layer[2], layer[3], "%s_%s_%d.res" % [name, layer[0], index])
-				if shape == null:
-					return null
-				shapes.append_array([shape, Transform3D.IDENTITY])
-				index += 1
+	var index := 0
+	for polygon in polygons:
+		for convex in Geometry2D.decompose_polygon_in_convex(polygon):
+			if _polygon_area(convex) < 0.01:
+				continue
+			var shape := _prism_shape(convex, bottom, top, "%s_%d.res" % [prefix, index])
+			if shape == null:
+				return []
+			shapes.append_array([shape, Transform3D.IDENTITY])
+			index += 1
 	return shapes
 
 
@@ -263,27 +261,20 @@ func _prism_shape(xz: PackedVector2Array, bottom: float, top: float, filename: S
 
 ## Gives every walkable floor item one flat box over its footprint, studio and KayKit items alike, and clears every
 ## floor item's navigation mesh. Boxes are shared per footprint, so the library references a handful of resources.
-func _flatten_floors(library: MeshLibrary, boxes: Dictionary) -> bool:
+func _flatten_floors(library: MeshLibrary) -> bool:
+	var boxes := {}
 	for id in library.get_item_list():
 		var name := library.get_item_name(id)
 		var mesh := library.get_item_mesh(id)
 		library.set_item_navigation_mesh(id, null)
 		if mesh == null or _is_pool(name) or name.begins_with(FOUNDATION):
 			continue
-		var top := FLOOR_TOP
-		if name.begins_with(BRIDGE):
-			var deck := _deck_shapes(name, mesh, boxes)
-			if deck.is_empty():
-				return false
-			library.set_item_shapes(id, deck)
-			continue
 		var bounds := mesh.get_aabb()
-		var size := Vector3(snappedf(bounds.size.x, 0.01), top - FLOOR_BOTTOM, snappedf(bounds.size.z, 0.01))
-		var box := _flat_box_shape(size, boxes)
-		if box == null:
+		var shapes := _deck_shapes(name, mesh, boxes) if name.begins_with(BRIDGE) \
+			else _floor_box(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z), boxes)
+		if shapes.is_empty():
 			return false
-		var center := bounds.get_center()
-		library.set_item_shapes(id, [box, Transform3D(Basis.IDENTITY, Vector3(center.x, (top + FLOOR_BOTTOM) / 2, center.z))])
+		library.set_item_shapes(id, shapes)
 	return true
 
 
@@ -291,21 +282,26 @@ func _flatten_floors(library: MeshLibrary, boxes: Dictionary) -> bool:
 ## (the center span plus an arm toward each open end), never over the water or lava beside the deck or in the corners
 ## between its arms.
 func _deck_shapes(name: String, mesh: Mesh, boxes: Dictionary) -> Array:
-	var extras: Dictionary = mesh.get_meta("extras", {})
-	var spans: Array = extras.get("deck_spans", [])
+	var spans: Array = (mesh.get_meta("extras", {}) as Dictionary).get("deck_spans", [])
 	if spans.is_empty():
 		push_error("%s has no deck_spans extras; export it again with `studio.py tile export`." % name)
 		return []
 	var shapes := []
 	for span in spans:
-		var size := Vector3(snappedf(span[2] - span[0], 0.01), FLOOR_TOP - FLOOR_BOTTOM, snappedf(span[3] - span[1], 0.01))
-		var box := _flat_box_shape(size, boxes)
-		if box == null:
+		var box := _floor_box(Rect2(span[0], span[1], span[2] - span[0], span[3] - span[1]), boxes)
+		if box.is_empty():
 			return []
-		var center := Vector3((span[0] + span[2]) / 2, (FLOOR_TOP + FLOOR_BOTTOM) / 2, (span[1] + span[3]) / 2)
-		shapes.append(box)
-		shapes.append(Transform3D(Basis.IDENTITY, center))
+		shapes.append_array(box)
 	return shapes
+
+
+## A flat floor box over an XZ rectangle at the shared floor height, as `[shape, transform]`; [] when it cannot be saved.
+func _floor_box(area: Rect2, boxes: Dictionary) -> Array:
+	var box := _flat_box_shape(Vector3(snappedf(area.size.x, 0.01), FLOOR_TOP - FLOOR_BOTTOM, snappedf(area.size.y, 0.01)), boxes)
+	if box == null:
+		return []
+	var center := area.get_center()
+	return [box, Transform3D(Basis.IDENTITY, Vector3(center.x, (FLOOR_TOP + FLOOR_BOTTOM) / 2, center.y))]
 
 
 func _pool_shader_for(name: String) -> String:

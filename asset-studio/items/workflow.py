@@ -597,15 +597,12 @@ class Item:
                 paths.extend(sorted((STUDIO / "items/meshes").glob("*.npz")))
             if data.get("color_mode") == "world":
                 paths.append(STUDIO / "items/world_surface.py")
-            if self._shared_atlas(data) is not None:
-                from core.export import DUNGEON_TEXTURE, SOURCE_TEXTURES
-                paths.extend(map(Path, [DUNGEON_TEXTURE, *SOURCE_TEXTURES.values()]))
             paths.append(STUDIO / "core/export.py")
             paths.append(STUDIO / "core/mesh.py")
             paths.append(STUDIO / "core/color_math.py")
-        elif data["backend"] == "source" and self._shared_atlas(data) is not None:
-            from core.export import DUNGEON_TEXTURE, SOURCE_TEXTURES
-            paths.extend(map(Path, [DUNGEON_TEXTURE, *SOURCE_TEXTURES.values()]))
+        if data["backend"] in ("procedural", "prefab", "source") and self._shared_atlas(data) is not None:
+            from core.export import SHARED_TEXTURES
+            paths.extend(map(Path, SHARED_TEXTURES))
         resolved_repo = REPO.resolve()
         return {str(path.relative_to(REPO)) if path.resolve().is_relative_to(resolved_repo) else str(path): digest(path)
                 for path in paths}
