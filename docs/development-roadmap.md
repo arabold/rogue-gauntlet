@@ -4,8 +4,8 @@ The priority is a varied, readable and enjoyable first realm (depths 1–5). [Ga
 
 ## Existing foundations
 
-- **Dungeon:** five realms of five floors (Garrison, Prison, Sewer, Mines, Cathedral) with room schedules, headlines and motifs, weighted floor plans and boss plans, room groups with must-traverse members, theme-tagged room types with room-owned doorways and secret doors, locks and key chains, fountains, fog of war and a floor map ([level design](level-design.md), [door access](door-access.md)).
-- **Monsters:** twenty monsters across four realms ([catalog](monster-catalog/README.md)) with data-driven actions, health phases and signature capabilities (charge, lob, ambush, theft, blink, flight, revive); three gatekeepers (Warden, Minotaur, Gelatinous Cube) seal their realm's descent; threat budgets with per-monster floor caps and finite nests ([monster authoring](monster-authoring-design.md)).
+- **Dungeon:** six realms over 25 depths (Garrison, Prison, Sewer and Mines of five floors, Cathedral of three, Sanctum of two) with room schedules, headlines and motifs, weighted floor plans and boss plans, room groups with must-traverse members, theme-tagged room types with room-owned doorways and secret doors, locks and key chains, fountains, fog of war and a floor map ([level design](level-design.md), [door access](door-access.md)).
+- **Monsters:** casts in every realm ([catalog](monster-catalog/README.md)) with data-driven actions, health phases and signature capabilities (charge, lob, ambush, theft, blink, flight, revive); six gatekeepers (Warden, Minotaur, Gelatinous Cube, Troll, Vampire Overlord, Horned Demon) seal their realm's descent; threat budgets with per-monster floor caps and finite nests ([monster authoring](monster-authoring-design.md)).
 - **Combat:** shared action ownership, timed contact, dodge, guard/parry/guard break, poise, threat tiers and telegraphs, attack slots and flanking, knockback in metres ([combat](combat-system.md), [weapon attacks](weapon-attack-system.md)).
 - **Traps:** hidden pressure plates fire spikes, darts or fireballs; visible spouts and pendulum blades form gauntlet rooms placed before a few descents per run ([trap gauntlets](level-design.md#trap-gauntlets), [triggers](level-design.md#triggers)).
 - **Magic:** twenty elemental spells on wands and staves across five levels, free homing missiles and a character-owned mana pool ([elemental spells](weapon-attack-system.md#elemental-spells)).
@@ -47,7 +47,7 @@ Authoring acceptance also requires duplicating an actor in Godot, adding/removin
 
 ## Monster roster
 
-The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://github.com/arabold/rogue-gauntlet/issues/158)) remains for the rest of the Mines and Cathedral casts, the Cathedral's gatekeeper and the Sewer's aquator, with the capabilities they need (grasp, root, bind, rust, invisibility). Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
+The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://github.com/arabold/rogue-gauntlet/issues/158)) remains for the rest of the Mines and Cathedral casts and the Sewer's aquator, with the capabilities they need (grasp, root, bind, rust, invisibility). Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
 
 ## Dungeon progression
 
@@ -68,7 +68,7 @@ Dedicated weapon inputs, four item quick slots, timed interactions, active defen
 - **Architecture cleanup** ([#39](https://github.com/arabold/rogue-gauntlet/issues/39)): item use through one context (consumable and scroll-effect signatures, `ActionManager` slot creation), and a scene autoload for the session-flow scene paths shared with `SceneDebugBootstrap`.
 - **Logging** ([#49](https://github.com/arabold/rogue-gauntlet/issues/49)): the player channel, narrator, HUD feed and saved Notes exist ([user interface](user-interface.md#message-feed-and-notes)); Internal/Debug channels replacing the Combat/AI log toggles, settings, command-line switches and JSONL output remain ([logging plan](specs/logging-plan.md)).
 - **Shops** ([#165](https://github.com/arabold/rogue-gauntlet/issues/165)): equipment stock beyond tier 1 (deeper shelves sell supplies only), playtesting gold and purchase choices after the Warden, then the [shop room and realm merchants](specs/shop-design.md).
-- **Complete run** ([#40](https://github.com/arabold/rogue-gauntlet/issues/40)): a provisional victory at the final depth of the 25-depth, five-realm journey (the descent currently continues past depth 25), and a full playthrough. Restarting a fallen run from depth 1 with its seed is a small addition. Permanent progression remains undecided.
+- **Complete run** ([#40](https://github.com/arabold/rogue-gauntlet/issues/40)): a provisional victory at the final depth of the 25-depth, six-realm journey (the descent currently continues past depth 25), and a full playthrough. Restarting a fallen run from depth 1 with its seed is a small addition. Permanent progression remains undecided.
 - **UI** ([#163](https://github.com/arabold/rogue-gauntlet/issues/163)): gamepad glyphs, readable item lines, settings and credits, later the touch HUD ([UI plan](specs/ui-system-plan.md)).
 - **Audio:** the game has no sound yet; a gameplay [audio system](https://github.com/arabold/rogue-gauntlet/pull/96) is an open pull request.
 - **Scale** ([#45](https://github.com/arabold/rogue-gauntlet/issues/45)): [attack slots](combat-system.md#attack-slots) bound simultaneous attackers; establish a readable crowd size and a measured performance budget before increasing density or adding coordinated AI.

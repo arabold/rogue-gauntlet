@@ -10,7 +10,7 @@ Status: partly implemented; revised 2026-11-30 for the world atlas. The [monster
 - Each realm still introduces a recognizable cast, something new on most floors, as the [realm arc](../realms-and-monster-design.md#the-realm-arc) describes, and ends on a gatekeeper with a signature mechanic.
 - **Threats the hero plans for.** Monsters poison, confuse, blind, chill, burn and hold the hero, steal, call offspring, come in packs and support each other, and each realm adds threats of its own, so which weapons, spells and potions to carry changes from realm to realm.
 
-Non-goals: depth-scaled stats (every monster keeps the fixed strength the balance model derives for it) and realms beyond the fifth.
+Non-goals: depth-scaled stats (every monster keeps the fixed strength the balance model derives for it) and realms beyond the Sanctum.
 
 ## How a monster finds its floors
 
@@ -32,22 +32,22 @@ Fixed strength sets two rules:
 
 Every threat is a status payload on an attack, a spell or a passive reaction, or a way a group fights. Afflictions end with time or a cure ([status conditions](../stats-and-itemization.md#buffs-and-status-conditions)). Confusion and blindness apply to the hero only, through the conditions, `ConfusionComponent` and blindness overlay the bad potions already use; monsters are never confused or blinded. A monster's blinding or confusion lasts seconds, not a potion's minutes.
 
-| Threat | Garrison | Prison | Sewer | Mines | Cathedral | The hero's answer |
+| Threat | Garrison | Prison | Sewer | Mines | Cathedral and Sanctum | The hero's answer |
 | --- | --- | --- | --- | --- | --- | --- |
 | Poison | Rat and spider venom | — | Snake venom, slime pools, the cube's digestion | — | — | Armor does not stop venom: kill swarmers fast with sweeps and area spells |
 | Confusion | — | — | *Gas spores* | — | — | Kill spores at range; keep away from pits and water while confused |
 | Blindness | — | — | — | *Yellow lights* | *Cultists' flash*, *yellow lights* | Kill lights at range; turn away from a cultist's flash |
 | Chill and freeze | — | Ghosts' chill | — | — | Vampire Overlord's frost nova | Break off before the chill freezes; keep out of the nova's ring |
-| Burn | Skeleton mage's fireball | — | — | — | Horned demons' burning cleave, the Overlord's fireball | Dodge the cone and the ring |
+| Burn | Skeleton mage's fireball | — | — | — | The Horned Demon's burning cleave, the Overlord's fireball | Dodge the cone and the ring |
 | Hold | Web | — | Goo bind, *lichen's root*, *the tentacle's grasp* | — | Petrification, the Vigil Eye's paralysis, *mummies' bind* | Dodge the tell; spells and bolts against what punishes melee; blunt weapons break a grasper's poise |
 | Armor and attributes | — | — | Acid burn, *aquator's rust* | *Rattlesnake's sap* | Wraith drain, *vampire bat drain* | Kill them first; armor swaps |
 | Theft | — | Nymph, *leprechaun* | — | *Leprechaun* | — | Kill thieves first, at range |
-| Offspring | Bone nests, *brood mother* | Bat roosts | Slime vats | *Ant queen* | Medusa's snakes, horned demons' imps, *reliquary* | Kill the source; area spells for what it already called |
+| Offspring | Bone nests, *brood mother* | Bat roosts | Slime vats | *Ant queen* | Medusa's snakes, the Horned Demon's imps, *reliquary* | Kill the source; area spells for what it already called |
 | Support | Skeleton mage heals | Shaman heals, captain rallies | — | — | *Cultists ward* | Focus and interrupt the supporter |
 | Packs | Rat hordes, skeleton warbands | Orc warbands, bat swarms, ghost pairs | Rat hordes, blob trios | Kobold bands, ant pairs | Imp flocks | Sweeps, area spells, chokepoints |
 | Ambush | — | Mimics | Snakes, tentacles | *Piercers* | *Gargoyles*, *phantoms* | Read the tells, test chests |
 
-Each realm adds threats the one above lacked, and returning monsters keep the earlier ones in play: the Prison theft and chill; the Sewer acid, rust, grasping and confusion; the Mines blindness, strength sap and called allies; the Cathedral petrification, paralysis, drain, burning and warding.
+Each realm adds threats the one above lacked, and returning monsters keep the earlier ones in play: the Prison theft and chill; the Sewer acid, rust, grasping and confusion; the Mines blindness, strength sap and called allies; the Cathedral and the Sanctum petrification, paralysis, drain, burning and warding.
 
 ## Proposed monsters
 
@@ -72,7 +72,7 @@ Each realm adds threats the one above lacked, and returning monsters keep the ea
 | Gargoyle | NetHack | Brute | Waits as a statue in shrines, then dives and flies; stone skin | Tripo |
 | Phantom | Rogue `P` | Standard | Always invisible but for a shimmer, its footsteps and its hits | Variant: wraith |
 
-The Cathedral's gatekeeper is the landed Vampire Overlord, who changes into his winged form at half health (`TransformationComponent`).
+The gatekeepers have landed: the Cathedral's Vampire Overlord, who changes into his winged form at half health (`TransformationComponent`), and the Sanctum's Horned Demon.
 
 ## Where they appear
 
@@ -91,9 +91,8 @@ What each floor adds; ◆ prefers a motif, and a tag names the rooms a monster p
 | --- | --- | --- | --- | --- | --- |
 | 1 | Rats prefer `stores` | — | — | Leprechauns | Cultists; gargoyles in `shrine` |
 | 2 | — | — | Gas spores | — | The reliquary; phantoms |
-| 3 | Spiderlings ◆ `decay`; ghoul and zombie ◆ `undead` | Leprechauns visit | Aquators ◆ `flooded`, in `water`; giant rats in the rat king's nest | Black ants and yellow lights ◆ `crystals`; piercers in `caverns` | Vampire bats ◆ `vampire` |
-| 4 | Brood mother ◆ `decay`; mummies in `graves` and `crypt` ◆ `undead` | — | Lichens ◆ `moss` | The ant queen; rattlesnakes in `ruins` | Ancient mummies in `crypt` |
-| 5 | — | — | — | — | The Vampire Overlord |
+| 3 | Spiderlings ◆ `decay`; ghoul and zombie ◆ `undead` | Leprechauns visit | Aquators ◆ `flooded`, in `water`; giant rats in the rat king's nest | Black ants and yellow lights ◆ `crystals`; piercers in `caverns` | Vampire bats ◆ `vampire`; ancient mummies in `crypt` |
+| 4 | Brood mother ◆ `decay`; mummies in `graves` and `crypt` ◆ `undead` | — | Lichens ◆ `moss` | The ant queen; rattlesnakes in `ruins` | — |
 
 Wanderers keep one placement from their first floor and return everywhere below, as the ghost does from the Prison: the gas spore from the Sewer, the leprechaun at home in the Mines with a low-weight visit in the Prison; each special is at most one a floor. The ghost prefers `graves` and `crypt` wherever they are built, so it gathers in the Cathedral's crypts as it returns (decision 4 covers the Garrison's graves).
 
@@ -125,7 +124,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 - **Summoners:** `derive` treats a monster's first damaging action as its primary attack, and the caster archetype prices homing darts and a heal. Derive from the game's `PrimaryOffense` instead, and price a summon as support: the summoned monster's threat times its `MaximumAlive`. This settles Medusa's hand-set threat and prices the ant queen and brood mother. Until then the summoned snake and the horned demon's summoned imp keep hand-set stats with no archetype, which `derive` leaves alone.
 - **Variants:** a tier is its own definition (archetype, `BalanceDepth`, threat) on its own scene, which instances the first tier's and overrides its material or scale; it keeps its own combat profile ([attack kits](monster-attack-kits-plan.md#family-tiers)).
 - **Room tags:** a new tag is a `WorldTag` of kind `Room` and an entry in each room type's `Tags`; monsters prefer it through their spawn profile and never name a room type.
-- **Cathedral:** a `cathedral_encounters.tres` named as `cathedral.tres`'s `Encounters`, with the Vampire Overlord as gatekeeper, the reliquary and a `MimicChance`. Today the audit reports the Overlord far off target (threat 1 against 38), so his two forms need a `derive` pass and a gatekeeper fit for his hall first. Until then the Cathedral has no nests, gatekeeper or mimics.
+- **Cathedral:** the reliquary and a `MimicChance` join the Vampire Overlord in `cathedral_encounters.tres`; until then the Cathedral has no nests or mimics.
 
 ## Art
 
@@ -140,10 +139,9 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 1. **Placements without new art.** The room tags; spawn profiles for rats, snakes, bats and Medusa (`shrine`); motif preference and the audit fix. Verify with floor fingerprints that only the intended floors change, then playtest Medusa on a generated Cathedral floor: her gaze indicator on decor and stairs, the turn-away window, and her snakes around doors and pillars.
 2. **Balance for summoners.** Derive from `PrimaryOffense` and price summons.
 3. **Variants.** Black ant, ant queen, giant rat, brood mother, lichen (root), rattlesnake (sap), vampire bat (drain).
-4. **The Cathedral's gatekeeper.** The Vampire Overlord with the Cathedral's encounter profile.
-5. **The Cathedral's cast.** The `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths) for the horned demons to prefer; cultist (ward), gargoyle, phantom, mummies and the reliquary with the shared spawner data.
-6. **Sewer and Mines remainder.** Aquator (rust), leprechaun (gold theft) and piercer.
-7. **The other orbs.** Gas spore and yellow light (bursts).
+4. **The Cathedral's cast.** Cultist (ward), gargoyle, phantom, mummies and the reliquary with the shared spawner data.
+5. **Sewer and Mines remainder.** Aquator (rust), leprechaun (gold theft) and piercer.
+6. **The other orbs.** Gas spore and yellow light (bursts).
 
 ## Decided
 
@@ -157,6 +155,8 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 8. **No revive and no fire weakness for the troll** (2026-12-01): the stone golem already rises again, so the Mines' gatekeeper does not; a fire weakness can wait.
 9. **Kobolds replace the gnome family** (2026-12-01) as the Mines' workers: kobolds and their shamans; the leprechaun becomes a kobold tier.
 10. **The horned demon calls imps** (2026-12-01) instead of a fire stomp ([catalog](../monster-catalog/README.md)).
+11. **The Cathedral splits** (2026-12-01): the Vampire Overlord guards depth 23, and the Sanctum (24–25) follows with the Horned Demon as the final gatekeeper; the demon no longer roams.
+12. **The Evil Sorceress and the succubus** (2026-12-01): the sorceress is the vampire's court caster on the Cathedral's vampire floors (ice lance, frost nova); the succubus holds the Sanctum, her kiss pulling the hero to draining dagger stabs ([catalog](../monster-catalog/README.md)).
 
 ## Open decisions
 

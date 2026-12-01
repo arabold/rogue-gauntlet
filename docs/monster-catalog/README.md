@@ -55,19 +55,29 @@ The Troll guards the Mines' last floor. Giant bats and lone snakes, besides ever
 | [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and calls chain lightning, crackling like the Mines' crystals, onto the hero; jabs a hero who closes in back out of reach | With two kobolds from depth 17 |
 | [The Troll](../../scenes/enemies/troll/troll_definition.tres) | Gatekeeper twice the hero's height: a guard-breaking club swing up close, and from range a ground slam that brings rocks down on the hero; attacks faster below half health | Depth 20 |
 
-## Cathedral, depths 21–25
+## Cathedral, depths 21–23
 
-The Cathedral has no gatekeeper, nests or mimics yet (no `Encounters` profile). Medusa, the Vigil Eye, wraiths, imps and horned demons are its own packs so far; the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
+The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimics yet: Medusa, the Vigil Eye, wraiths and the Evil Sorceress are its own packs so far, and the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
-| [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–25, at most one a floor |
+| [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–23, at most one a floor |
 | [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; bites, pays no rewards and leaves with her | Only through Medusa |
-| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; hitting it in melee paralyzes the hero for 2 s | Depths 21–25 |
-| [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 23; favors rooms tagged `crypt` |
-| [Imp](../../scenes/enemies/demon/imp_definition.tres) | Swarmer: a small winged demon that blinks around the hero, claws and darts away | Flocks of three from depth 23 |
-| [Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Brute twice the hero's height that guards its room: a broad greatsword cleave that sets the hero burning, and calls up to two imps to its side | Alone from depth 24 |
-| [Summoned Imp](../../scenes/enemies/demon/imp_summoned_definition.tres) | A lesser imp the horned demon calls; claws, pays no rewards and leaves with it | Only through the horned demon |
+| [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Depths 22–23 |
+| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; hitting it in melee paralyzes the hero for 2 s | Depths 21–23 |
+| [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 22; favors rooms tagged `crypt` |
+| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: keeps his distance casting fireballs; at half health purple smoke covers his change to a winged form that also swoops in for a bite, flies back and casts Frost Nova up close | Depth 23 |
+
+## Sanctum, depths 24–25
+
+The Horned Demon guards the Sanctum's last floor. Imp flocks and succubi are its own packs so far; the rest of each floor's budget goes to every earlier realm's returning monsters, the Cathedral's among them. It has no nests or mimics.
+
+| Monster definition | Role | Availability |
+| --- | --- | --- |
+| [Imp](../../scenes/enemies/demon/imp_definition.tres) | Swarmer: a small winged demon that blinks around the hero, claws and darts away | Flocks of three from depth 24 |
+| [Succubus](../../scenes/enemies/succubus/succubus_definition.tres) | Standard: from a few strides a telegraphed kiss pulls the hero 3.5 m to her side, and each dagger stab heals her by half the damage it deals | Alone or in pairs from depth 24 |
+| [Summoned Imp](../../scenes/enemies/demon/imp_summoned_definition.tres) | A lesser imp the Horned Demon calls; claws, pays no rewards and leaves with it | Only through the Horned Demon |
+| [The Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Gatekeeper twice the hero's height: a broad greatsword cleave that sets the hero burning, and calls up to two imps to its side; its cooldowns shorten by a third below half health | Depth 25 |
 
 ## In any realm from the Prison on
 
