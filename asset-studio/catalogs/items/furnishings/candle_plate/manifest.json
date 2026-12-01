@@ -1,0 +1,77 @@
+{
+  "key": "furnishings/candle_plate",
+  "inputs": "df160fc5cd71af8f876ad116e63c0c503d488d5e8943a9ed07304ea7ee8564f7",
+  "files": {
+    "candle_plate.glb": "a384ce6fb0b607580fa91d21e07e7ef810f24582eb815b9fbecc8f0413617442",
+    "lineup.png": "5befc286c2a896af362284fef0fb11769b8cacf2f26e4d9617d14a8b9a601820"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1704,
+      "bounds": [
+        [
+          -0.47999998927116394,
+          -0.008500000461935997,
+          -0.47999998927116394
+        ],
+        [
+          0.47999998927116394,
+          0.8349999785423279,
+          0.47999998927116394
+        ]
+      ],
+      "dimensions": [
+        0.9599999785423279,
+        0.8434999790042639,
+        0.9599999785423279
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1578116864894302
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Candle Plate",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "candle_plate"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2600,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-props/chapel/candle_plate.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

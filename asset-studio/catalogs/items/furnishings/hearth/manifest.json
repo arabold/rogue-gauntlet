@@ -1,0 +1,102 @@
+{
+  "key": "furnishings/hearth",
+  "inputs": "b1dc52ef2035c84b853fd2af33853274ceb72e2025239f2b90d12e5921355819",
+  "files": {
+    "hearth.glb": "161c6d715601be725d0b8ebc6e2415fbe52a00b1faadf230d8e32a296c1ce4f8",
+    "lineup.png": "54e23b44abb5dcd166741cf6dfe86e3f36b1ae082436ee9d02a5b4ae663115e7"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 11280,
+      "bounds": [
+        [
+          -1.7605280876159668,
+          -0.012569952756166458,
+          -0.8353893756866455
+        ],
+        [
+          1.760589361190796,
+          3.6881072521209717,
+          0.8135602474212646
+        ]
+      ],
+      "dimensions": [
+        3.5211174488067627,
+        3.700677204877138,
+        1.6489496231079102
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 10.384433454743869
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Hearth",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "hearth"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 14700,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "bark": {
+          "crease": 35
+        },
+        "endgrain": {
+          "crease": 35
+        },
+        "iron": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/kitchen/hearth.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

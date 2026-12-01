@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/pot_rack",
+  "inputs": "fe875fc3431171962e96f190505d439950eb58bff78280c389694ca1d4a1ffd4",
+  "files": {
+    "pot_rack.glb": "846056cb75e902d9bbc1b003a75e7984e99997f091cb8c1c208c7f9603d5e4fc",
+    "lineup.png": "1184ff5a972c3ba1be43ca1a3459a67b592085b9d53ed70630d43a06fb681cc5"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 902,
+      "bounds": [
+        [
+          -1.0,
+          1.2885245084762573,
+          0.0
+        ],
+        [
+          1.0,
+          2.757499933242798,
+          0.7099999785423279
+        ]
+      ],
+      "dimensions": [
+        2.0,
+        1.4689754247665405,
+        0.7099999785423279
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.15689514514329317
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Pot Rack",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "pot_rack"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "wood": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/kitchen/pot_rack.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

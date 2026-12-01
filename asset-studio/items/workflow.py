@@ -9,6 +9,7 @@ import argparse
 import ast
 import json
 import math
+import posixpath
 import re
 import shutil
 import subprocess
@@ -200,7 +201,7 @@ class Item:
         """Return the shared dungeon atlas when the recipe uses the pack's dungeon texture."""
         if data.get("atlas") == "dungeon" or data.get("color_mode") == "world":
             from core.export import dungeon_atlas
-            return dungeon_atlas(export_dir=self.destination(data).parent)
+            return dungeon_atlas(export_dir=posixpath.dirname(data["export"]["glb"]))
         return None
 
     def new(self, backend="source", archetype=None, source=None, builder=None):
@@ -481,7 +482,6 @@ class Item:
     def validate(self):
         """Enforce finite, nondegenerate geometry and the recipe's instance-aware triangle budget."""
         import io
-        from core.export import DUNGEON_TEXTURE
         data = self.recipe()
         shared = self._shared_atlas(data)
         export_dir = self.destination(data).parent if shared is not None else None
@@ -516,11 +516,14 @@ class Item:
         textures = []
         for image in g.get("images", []):
             if "uri" in image:
-                img_path = ((export_dir or self.built.parent) / image["uri"]).resolve()
-                assets_root = (REPO / "assets").resolve()
-                canonical_dungeon = Path(DUNGEON_TEXTURE).resolve()
-                if not (img_path.is_relative_to(assets_root) or img_path == canonical_dungeon) or not img_path.is_file():
-                    errors.append(f"External texture missing or outside assets: {image['uri']}")
+                # External images are only the shared KayKit sheets, at exactly the URIs Godot resolves from the export
+                # folder; a path that merely reaches the same file could leave the game tree.
+                img_path = (export_dir / image["uri"]).resolve()
+                if image["uri"] not in shared.uris:
+                    errors.append(f"External texture {image['uri']!r} is not a shared KayKit sheet {sorted(shared.uris)}")
+                    continue
+                if not img_path.is_file():
+                    errors.append(f"External texture missing: {img_path}")
                     continue
                 with Image.open(img_path) as im:
                     textures.append(list(im.size))
@@ -594,15 +597,12 @@ class Item:
                 paths.extend(sorted((STUDIO / "items/meshes").glob("*.npz")))
             if data.get("color_mode") == "world":
                 paths.append(STUDIO / "items/world_surface.py")
-            if self._shared_atlas(data) is not None:
-                from core.export import DUNGEON_TEXTURE
-                paths.append(Path(DUNGEON_TEXTURE))
             paths.append(STUDIO / "core/export.py")
             paths.append(STUDIO / "core/mesh.py")
             paths.append(STUDIO / "core/color_math.py")
-        elif data["backend"] == "source" and self._shared_atlas(data) is not None:
-            from core.export import DUNGEON_TEXTURE
-            paths.append(Path(DUNGEON_TEXTURE))
+        if data["backend"] in ("procedural", "prefab", "source") and self._shared_atlas(data) is not None:
+            from core.export import SHARED_TEXTURES
+            paths.extend(map(Path, SHARED_TEXTURES))
         resolved_repo = REPO.resolve()
         return {str(path.relative_to(REPO)) if path.resolve().is_relative_to(resolved_repo) else str(path): digest(path)
                 for path in paths}
@@ -717,9 +717,19 @@ class Item:
         """Finalize a reviewed lineup without exporting or changing game resources."""
         report = self.validate()
         recipe = self.recipe()
+        export_dir = self.destination(recipe).parent
+
+        def copy(source, target):
+            # A shared-atlas model names the dungeon texture relative to its export folder, which the catalog folder
+            # is not, so the catalog copy embeds it.
+            if source.suffix == ".glb" and self._shared_atlas(recipe) is not None:
+                model.embed_images(source, target, export_dir)
+            else:
+                shutil.copy2(source, target)
+
         publication.publish(self.built.parent, STUDIO / "catalogs/items" / self.key, self.key,
             publication.fingerprint(STUDIO, self.path), (self.built.name, "lineup.png"),
-            {"report": report, "recipe": recipe})
+            {"report": report, "recipe": recipe}, copy=copy)
 
     def export(self, no_import=False, force=False):
         """Publish a validated current build, protecting unrelated pre-existing models."""

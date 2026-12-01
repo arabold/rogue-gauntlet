@@ -24,6 +24,8 @@ public sealed class ClearanceGrid
 	public const float MaximumBlockingHeight = 1.8f;
 	/// <summary>Flyers pass over solids no taller than this: their bodies hover above it (<see cref="NavigationLayer.Air"/>).</summary>
 	public const float AirClearanceHeight = 1.2f;
+	/// <summary>Floor slab area, in square meters, that makes a pit tile's dry part floor.</summary>
+	private const float MinimumSlabArea = .01f;
 	/// <summary>The eight neighbor offsets, orthogonal first.</summary>
 	public static readonly Vector2I[] Steps = [new(1, 0), new(-1, 0), new(0, 1), new(0, -1), new(1, 1), new(1, -1), new(-1, 1), new(-1, -1)];
 	private const float Epsilon = .001f;
@@ -85,8 +87,8 @@ public sealed class ClearanceGrid
 
 	/// <summary>
 	/// Builds frozen ground and air grids for any tile <paramref name="map"/> (generated floors and staged room harnesses
-	/// alike). Walkable tiles and chasm tiles backed by a walkable floor slab (such as natural shore headlands) become
-	/// floor carved by <paramref name="walkingBarriers"/>; open chasms become flyer-only floor and ground obstacles;
+	/// alike). Walkable tiles and pit tiles with walkable floor slabs on them (a shore's dry bank) become floor carved by
+	/// <paramref name="walkingBarriers"/>; open chasms become flyer-only floor and ground obstacles;
 	/// void tiles bordering open space become obstacles; and <paramref name="gates"/> mark toggleable doors.
 	/// </summary>
 	public static (ClearanceGrid Ground, ClearanceGrid Air) BuildFromMap(
@@ -99,11 +101,20 @@ public sealed class ClearanceGrid
 	{
 		var shared = new ClearanceGrid(bounds);
 		var blocking = new List<SolidOutline>();
-		var walkableSlabs = new List<Rect2>();
+		// Tiles a walkable floor slab covers in part, such as a shore's dry bank; slabs that only touch a border do not count.
+		var slabbed = new bool[map.Width, map.Height];
+		var origin = tileToWorld(0, 0);
 		foreach (var solid in solids)
 		{
 			if (solid.Top > MinimumBlockingHeight) blocking.Add(solid);
-			else if (solid.Bottom < 0f && solid.Top > 0f) walkableSlabs.Add(CollisionOutlines.Bounds(solid.Polygon));
+			else if (solid.Bottom < 0f && solid.Top > 0f)
+			{
+				var slab = CollisionOutlines.Bounds(solid.Polygon);
+				int x1 = Mathf.Min(map.Width - 1, TileIndex(slab.End.X, origin.X)), z1 = Mathf.Min(map.Height - 1, TileIndex(slab.End.Y, origin.Z));
+				for (int x = Mathf.Max(0, TileIndex(slab.Position.X, origin.X)); x <= x1; x++)
+				for (int z = Mathf.Max(0, TileIndex(slab.Position.Y, origin.Z)); z <= z1; z++)
+					slabbed[x, z] |= RoomFootprint.TileArea(tileToWorld(x, z)).Intersection(slab).Area > MinimumSlabArea;
+			}
 		}
 		var pits = new List<Rect2>();
 		var walkersOnly = new List<Rect2>();
@@ -115,16 +126,7 @@ public sealed class ClearanceGrid
 			if (map.IsWalkable(x, z)) shared.AddFloor(area);
 			else if (map.IsPit(x, z))
 			{
-				bool hasSlab = false;
-				if (walkableSlabs.Count > 0)
-				{
-					var center = new Vector2(world.X, world.Z);
-					for (int i = 0; i < walkableSlabs.Count; i++)
-					{
-						if (walkableSlabs[i].HasPoint(center)) { hasSlab = true; break; }
-					}
-				}
-				if (hasSlab) shared.AddFloor(area);
+				if (slabbed[x, z]) shared.AddFloor(area);
 				else
 				{
 					pits.Add(area);
@@ -139,6 +141,8 @@ public sealed class ClearanceGrid
 			foreach (var gate in gates) shared.AddGate(gate);
 		}
 		return BuildLayers(shared, blocking, pits, walkersOnly, walkingBarriers);
+
+		static int TileIndex(float world, float origin) => Mathf.FloorToInt((world - origin) / Room.TileSize + .5f);
 	}
 
 	/// <summary>

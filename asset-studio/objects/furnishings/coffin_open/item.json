@@ -24,6 +24,9 @@
     "iron": {
       "crease": 40
     },
+    "band": {
+      "crease": 40
+    },
     "iron_dark": {
       "crease": 40
     },

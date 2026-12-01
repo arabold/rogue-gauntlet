@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/altar_stone",
+  "inputs": "0bc7b121585256c43b009ee0e9b95e58a56e577cbc06bb2ffb6333a6b4db7e07",
+  "files": {
+    "altar_stone.glb": "951f10e5fe199ab89653fc10ab07d77127052fab2eed4a0153a1abdfd0a6905d",
+    "lineup.png": "7dc875ac92b8966766c3817661681a1a475f00339ea247b3b56258a8f0db7809"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2696,
+      "bounds": [
+        [
+          -1.47380793094635,
+          -0.013255796395242214,
+          -0.8500000238418579
+        ],
+        [
+          1.483991026878357,
+          1.2699999809265137,
+          0.9092820286750793
+        ]
+      ],
+      "dimensions": [
+        2.957798957824707,
+        1.2832557773217559,
+        1.7592820525169373
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 4.377600796627689
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Altar Stone",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "altar"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3600,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "gold": {
+          "crease": 40
+        },
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        },
+        "trim": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/altar_stone.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

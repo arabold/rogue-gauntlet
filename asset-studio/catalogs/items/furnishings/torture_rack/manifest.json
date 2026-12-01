@@ -1,9 +1,9 @@
 {
   "key": "furnishings/torture_rack",
-  "inputs": "e8ecd1a49f87ed44c0a1c1a181276f38a9cbd2c940e99aee8b7aab72fbd2a1d2",
+  "inputs": "1ec4c251074ce709974d3142abe27a37c4287b7b7d4a4b5ea5bb300eaccf208e",
   "files": {
-    "torture_rack.glb": "f0d9466bc4635eb1b2f09ace4656f3e707822079c51d8f7853697c62ae3f4c02",
-    "lineup.png": "40db3bc44db44cc6f2a4f530308b3480009eed0316553ee8a1172514a7ba1de4"
+    "torture_rack.glb": "67eaa2c5bff35b144f38564210b483e18f455bc09f79dbd71639e62d6472b05e",
+    "lineup.png": "b865d7b395080f8e2f9bcee4cd2d8d4d0c23b2ac4c60deb387005d562d2baf3a"
   },
   "metadata": {
     "report": {
@@ -66,6 +66,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {
