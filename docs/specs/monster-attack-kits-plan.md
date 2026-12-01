@@ -10,7 +10,8 @@ Status: proposed (2026-11-30). Every monster gets a small, readable attack kit d
 4. **One support spell at most.** A caster keeps one heal (the balance model's caster support). Buffs belong to a family's leader (the orc captain's rally), not to every caster.
 5. **Openers stand apart.** An ambush opener (`OpensAmbush`) is the move a lurker springs out with; it is part of the ambush, not the kit.
 6. **Gatekeepers are the exception.** A gatekeeper's signature mechanic and its phases may add attacks, up to three.
-7. **Phases modify, not duplicate.** A faster or more frequent attack below half health is the same action with a `HealthPhaseCondition` weight modifier, not a second copy (the Minotaur's `frenzy_charge`, the cube's `frenzied goo lob`). If a phase must also shorten the cooldown, the modifier gains a cooldown scale.
+7. **One payload per attack.** An attack carries at most one status: venom, confusion, blindness, chill or freeze, burning, a hold, rust, sap, drain or theft. The payload, not a second attack, is what makes a monster distinct, and across a realm's cast the payloads differ (see [threat variety](realm-monster-roster-plan.md#threat-variety)).
+8. **Phases modify, not duplicate.** A faster or more frequent attack below half health is the same action with a `HealthPhaseCondition` weight modifier, not a second copy (the Minotaur's `frenzy_charge`, the cube's `frenzied goo lob`). If a phase must also shorten the cooldown, the modifier gains a cooldown scale.
 
 ## Attack kinds
 
@@ -61,7 +62,7 @@ The keep-distance bands differ only by weapon reach. Today the spearman, crossbo
 | Spiderling | Swarmer | Bite (venom), rush | Bite; bite and dart | — |
 | Giant spider | Standard | Bite, web, pounce | Bite, web shot; pounce | — |
 | Forsaken Warden | Boss | Slash, overhead, tremor | Strike, smash, tremor | — |
-| Giant bat | Swarmer | Bite, swoop | Bite; erratic flight | — |
+| Giant bat | Swarmer | Bite, swoop | Bite (a screech that confuses, open decision 10 of the roster); erratic flight | Add the confusion payload |
 | Nymph | Fodder | Jab, kick, blink | Jab (steals); escape | Drop the kick |
 | Orc warrior | Standard | Chop, diagonal cut, sweep | Chop, sweep; ring | Drop the diagonal cut, a second chop |
 | Orc spearman | Shooter | Javelin, spear stab | Javelin shot, stab shove | — (the model shooter) |
@@ -88,6 +89,8 @@ The keep-distance bands differ only by weapon reach. Today the spearman, crossbo
 | Ant queen | Caster | Call soldier ants (cast), bite shove; keeps her distance |
 | Giant rat | Brute | Bite; leads a horde, close in |
 | Lichen | Fodder | Touch that sticks the hero (strike with the goo bind) |
+| Brood mother | Caster | Call spiderlings (cast), bite shove; keeps her distance |
+| Blue jelly | Fodder | None; never moves, freezes whoever melees it (contact retaliation) |
 | Rattlesnake | Swarmer | Bite that saps strength, the rattle as its wind-up cue; bite and dart |
 | Vampire bat | Swarmer | Bite that drains; erratic flight |
 | Gnome | Fodder | Pick strike; flees when hurt |
@@ -102,11 +105,13 @@ The keep-distance bands differ only by weapon reach. Today the spearman, crossbo
 | Horned demon | Brute | Cleave (sweep), fire stomp (cast, a fiery tremor) |
 | Gargoyle | Brute | Dive (opener), claw (strike); flight |
 | Wraith | Standard | Draining touch (strike); flight |
-| Ghost | Fodder | Chilling touch (strike); drifts through doors |
+| Ghost | Fodder | Chilling touch (strike) that slows more with each touch, then freezes; drifts through doors |
 | Phantom | Standard | Strike; always invisible |
 | Leprechaun | Fodder | Swipe that steals gold; escape |
 | Floating eye | Fodder | None; paralyzes whoever melees it (contact retaliation) |
-| Gas spore | Fodder | None; bursts on death or beside the hero |
+| Gas spore | Fodder | None; bursts on death or beside the hero, confusing everything near |
+| Yellow light | Fodder | None; drifts to the hero and bursts into a blinding flash |
+| Cultist | Caster | Blinding flash (cast), staff shove, ward allies (support) |
 
 ## Shared kits for family tiers
 

@@ -10,6 +10,7 @@ Status: partly implemented, roster revised 2026-11-30 for the world atlas. Lande
 - Each realm still introduces a recognizable cast, something new on most floors, so walking down a realm reads as the [realm arc](../realms-and-monster-design.md#the-realm-arc) describes.
 - Monsters vary in **how they move and attack**; each realm teaches at least one new way, and every realm ends on a gatekeeper with a signature mechanic.
 - Some monsters break the rules the way Rogue's and NetHack's best-remembered ones did: thieves, an invisible stalker, a gaze that petrifies, growths that grab, an eye you must not hit.
+- **Threats the hero plans for.** Across the run monsters poison, confuse, blind, freeze, burn and hold the hero, steal, call offspring, come in packs and support each other. Each realm adds threats of its own ([threat variety](#threat-variety)), so which weapons, spells and potions to carry down changes from realm to realm.
 
 Non-goals: depth-scaled stats (every monster keeps the fixed strength the balance model derives for it) and realms beyond the fifth.
 
@@ -29,6 +30,27 @@ Fixed strength sets two rules:
 - **Drifting down is safe, drifting up is not.** The budget prices a monster by its threat at the floor's depth, so a shallow monster on a deep floor is cheap filler, while a deep one on a shallow floor eats the budget and outclasses the hero. A family that spans tiers gets a definition per tier, as the plague rat and the sewer rat share one scene.
 - **A wanderer's danger is its trick, not its stats.** Thieves and the floating eye hurt by what they do, so one definition, authored for the first realm it appears in, serves every realm. A wanderer whose trick deals damage (the gas spore's burst) needs a definition per tier.
 
+## Threat variety
+
+Every threat is a status payload on an attack, a spell or a passive reaction, or a way a group fights. Confusion and blindness need no new code: the `confused` and `blinded` conditions, the player's `ConfusionComponent` and the blindness overlay already serve the bad potions, and an attack's `OnHitStatuses` or a buff spell applies them like venom. A monster's blinding or confusion lasts seconds, not a potion's minutes.
+
+| Threat | Garrison | Prison | Sewer | Mines | Cathedral | The hero's answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Poison | Rat and spider venom | — | Snake venom, slime pools, the cube's digestion | — | — | Healing cures it; armor does not stop venom, so kill swarmers fast with sweeps and area spells |
+| Confusion | — | *Bats' screech (decision 10)* | *Gas spore bursts* | *Umber hulk's gaze* | — | Wears off; kill spores at range, keep away from pits and water while confused |
+| Blindness | — | — | — | *Yellow lights (◆ `crystals`)* | *Cultists' flash*, *yellow lights* | Healing cures it; kill lights at range |
+| Freeze and chill | — | — | — | *Blue jelly (`water`)* | *Ghosts' chill*, Vampire Overlord's frost nova | Never melee a jelly; keep out of the nova's ring |
+| Burn | Skeleton mage's fireball | — | — | — | *Imps*, *horned demon's stomp* | Dodge the cone and the ring |
+| Hold | Web | *Floating eye's paralysis* | Goo bind, *lichen*, *living roots* | — | Petrification, *mummies' bind* | Dodge the tell; spells and bolts against what punishes melee; blunt weapons break a grasper's poise |
+| Armor and attributes | — | — | Acid burn, *aquator's rust* | *Rattlesnake's sap* | *Wraith and vampire bat drain* | Kill them first; armor swaps |
+| Theft | — | Nymph | — | *Leprechaun* | — | Kill thieves first, at range |
+| Offspring | Bone nests, *the brood mother* | Bat roosts | Slime vats | *Ant queen*, *gnome king*, ant hill | Medusa's snakes, *lich*, reliquary | Kill the source; area spells for what it already called |
+| Support | Skeleton mage heals | Shaman heals, captain rallies | — | *Gnome king* | *Cultists ward* | Focus and interrupt the supporter |
+| Packs | Rat hordes, skeleton warbands | Orc warbands, bat swarms | Rat hordes, blob trios | *Gnome mobs*, ant pairs | *Imp flocks* | Sweeps, area spells, chokepoints |
+| Ambush | — | Mimics | Snakes, tentacles | *Piercers* | *Gargoyles*, *phantoms* | Read the tells, test chests |
+
+Each realm adds at least two threats the realm above lacked, and returning monsters keep the earlier ones in play: the Prison brings theft, paralysis and confusion; the Sewer acid, rust and grasping; the Mines blindness, cold, strength sap and gold theft; the Cathedral petrification, drain, burning and the dead raised.
+
 ## Proposed roster
 
 *Italics* mark proposed monsters; the rest are in the game. A **variant** reuses a landed model (recolor, rescale, a swapped part) and needs no generation; **concept** means approved reference art is in `asset-studio/characters/`; **new** needs a concept first.
@@ -39,10 +61,10 @@ Fixed strength sets two rules:
 | --- | --- | --- | --- |
 | Ants | Soldier ant (swarmer, pairs) | *Black ant*: a darker, heavier-plated tier (standard) with one heavy mandible crush that breaks guard, and no charge. *Ant queen*: twice the size, slow, with a swollen abdomen (caster); she **calls** soldier ants (the summon spell) and stays near her room | Soldier ants Mines 1–5 in `caverns`; black ants from Mines 3, often with a soldier pair; the queen alone from Mines 4, or as the centre of the ant hill nest on Mines 2 (open decision 2) |
 | Rats | Plague rat (Garrison), sewer rat (Sewer) | *Giant rat*: a hero-sized rat (brute) that leads a horde | The rat king's nest headline and rooms tagged `stores` in the Sewer, returning below |
-| Blobs | Acid blob, spitting slime | *Lichen*: fuzzy green fungus whose touch **sticks** the hero in place (the goo bind) | Sewer `moss` floors |
+| Blobs | Acid blob, spitting slime | *Lichen*: fuzzy green fungus whose touch **sticks** the hero in place (the goo bind). *Blue jelly* (NetHack blue jelly, optional): a pale blue blob that never moves and **freezes** whoever strikes it in melee, as the acid blob burns | Lichen on Sewer `moss` floors; blue jellies in Mines rooms tagged `water` (the lake caverns) |
 | Snakes | Snake, summoned snake | *Rattlesnake*: sandy recolor; a rattle warns, then a bite whose venom **saps strength** | Mines ruins (`ruins`) from Mines 4 |
 | Bats | Giant bat | *Vampire bat*: black and red, a **draining** bite | Cathedral `vampire` floors |
-| Spiders | Spiderling, giant spider | — | — |
+| Spiders | Spiderling, giant spider | *Brood mother*: a larger, slower giant spider with an egg sac that **calls** spiderlings instead of spitting webs | Garrison 4–5 on `decay` floors: the run's first monster with offspring |
 | Golems | Stone golem | — (tiers to rework, open decision 9) | — |
 | Skeletons, orcs | Four tiers each | — | — |
 
@@ -53,14 +75,14 @@ Families with a new first model, then tiers of it:
 | *Gnomes* | Gnome (fodder, mobs, flees), gnome lord (shooter, small crossbow), gnome king (caster, **calls** gnomes) | Concept for the gnome | Mines `worked` floors |
 | *Demons* | *Imp* (NetHack imp: small, flying, blinks around the hero and claws), *horned demon* (a large-rig brute with a fiery cleave) | Concept for the imp; new for the demon | Cathedral from floor 3, more on `hellfire` floors |
 | *Mummies* | *Mummy* (slow brute whose grab **binds** the hero, like the web), *ancient mummy* (its Cathedral tier) | Concept | `graves` and `crypt`: Garrison `undead` floors, the Cathedral's crypts |
-| *Eyes* | *Floating eye* (paralyzes whoever melees it), *gas spore* (bursts when killed or beside the hero) | New: one eyeball; the spore is its recolor | Wanderers, below |
+| *Orbs* | *Floating eye* (paralyzes whoever melees it), *gas spore* (bursts into **confusing** spores), *yellow light* (NetHack yellow light: bursts into a **blinding** flash) | New: one floating orb; the spore and the light are recolors with their own glow | Wanderers, below; yellow lights on Mines `crystals` floors and in the Cathedral |
 
 ### Wanderers
 
 | Monster | Classic source | Archetype | Where | Movement and attack |
 | --- | --- | --- | --- | --- |
 | *Floating eye* | NetHack floating eye | Fodder | Prison 2 to Cathedral, at most one a floor | Hovers slowly on the air grid and never attacks. A hero who strikes it in melee is **paralyzed** for a few seconds, a hard hold like petrification, while the floor's other monsters close in. Spells, bolts and walking past are safe |
-| *Gas spore* | NetHack gas spore | Fodder | Sewer 2 to Cathedral, at most one a floor | The floating eye's twin in grey and green, so the hero has to tell them apart. Drifts toward the hero and **bursts** when killed or after a short fuse beside the hero, poisoning everything around it, monsters included |
+| *Gas spore* | NetHack gas spore | Fodder | Sewer 2 to Cathedral, at most one a floor | The floating eye's twin in grey and green, so the hero has to tell them apart. Drifts toward the hero and **bursts** when killed or after a short fuse beside the hero, **confusing** everything around it, monsters included: a confused pack swings at each other |
 | *Leprechaun* | Rogue `L` | Fodder | Mines at home; Prison 3–5 and Cathedral at a low weight; at most one a floor | Darts in, **steals gold** and escapes with short blinks; killing it first drops the gold. New model |
 | Nymph | NetHack nymph | Fodder | Prison, returning below | Steals a pack item and blinks away |
 | Giant bat | NetHack giant bat | Swarmer | Prison and Mines | Flies erratically; *prefers `caverns`* |
@@ -76,7 +98,7 @@ Families with a new first model, then tiers of it:
 | `moss` | Sewer | *Lichen* | The blob variant above |
 | `roots` | Sewer | *Living roots* | The grasper (concept) moves from the Mines to the roots floors: it bursts from the floor and **grasps** where roots grow, preferring a `roots` room tag, so it reaches the Mines' root passages too |
 | `worked` | Mines | *Gnomes* | The gnomes work the mine on its worked floors |
-| `crystals` | Mines | *Black ants* | The ants' tougher tier comes with the crystal caves |
+| `crystals` | Mines | *Black ants*, *yellow lights* | The ants' tougher tier comes with the crystal caves, and the Anchor's glow gathers into lights that blind |
 | `vampire` | Cathedral | *Vampire bat* | Swarms the vampire's floors |
 | `hellfire` (planned) | Cathedral | *Imp*, *horned demon* | The hellish depths around the Anchor; a lava monster is still to design (open decision 9) |
 
@@ -105,14 +127,14 @@ Each row is what a floor adds; earlier realms' packs also return on it. A ◆ fo
 | 1 | Rats, skeleton pairs and warriors |
 | 2 | Rat hordes, patrols, crossbow sentries, bone nests; *rats favour `stores`* |
 | 3 | Warbands; spiderling broods (*◆ `decay`*); ghoul and zombie (*◆ `undead`*) |
-| 4 | Spiderling swarms; *mummies in graves and crypts (◆ `undead`)* |
+| 4 | Spiderling swarms; *the brood mother (◆ `decay`)*; *mummies in graves and crypts (◆ `undead`)* |
 | 5 | Giant spiders; the Warden |
 
 **Prison, depths 6–10: the orc warband's jail.** Complete.
 
 | Floor | New arrivals |
 | --- | --- |
-| 1 | Orc grunts, spearmen, warbands and guard posts; bats; the nymph |
+| 1 | Orc grunts, spearmen, warbands and guard posts; bats (*whose screech confuses*); the nymph |
 | 2 | Bat roosts; *the floating eye begins to wander*; *goblin pairs (◆ `warband`, optional)* |
 | 3 | Grunt trios; *the leprechaun's first visits* |
 | 4 | — (the labyrinth floor when it lands here) |
@@ -133,8 +155,8 @@ Each row is what a floor adds; earlier realms' packs also return on it. A ◆ fo
 | Floor | New arrivals |
 | --- | --- |
 | 1 | Stone golems, bats, lone snakes, soldier ant pairs in caverns; *gnome mobs and lords (◆ `worked`)*; *leprechauns* |
-| 2 | Bat roosts (*or the ant hill*); *the gnome king (◆ `worked`)* |
-| 3 | Golem pairs; *black ants (◆ `crystals`)*; *piercers in caverns* |
+| 2 | Bat roosts (*or the ant hill*); *the gnome king (◆ `worked`)*; *blue jellies by the lakes* |
+| 3 | Golem pairs; *black ants and yellow lights (◆ `crystals`)*; *piercers in caverns* |
 | 4 | *The ant queen*; *rattlesnakes in the ruins* |
 | 5 | *The gatekeeper: umber hulk or troll* |
 
@@ -142,7 +164,7 @@ Each row is what a floor adds; earlier realms' packs also return on it. A ◆ fo
 
 | Floor | New arrivals |
 | --- | --- |
-| 1 | Medusa; *gargoyles in shrines*; *ghosts* |
+| 1 | Medusa; *cultists*; *gargoyles in shrines*; *ghosts* |
 | 2 | *The reliquary (nest)*; *wraiths*; *phantoms* |
 | 3 | *Imps*; *vampire bats (◆ `vampire`)* |
 | 4 | *Horned demons (◆ `hellfire`)*; *ancient mummies in the vampire's crypts* |
@@ -154,7 +176,8 @@ The Cathedral's realm cast, beyond the families above:
 | --- | --- | --- | --- |
 | Gargoyle | NetHack gargoyle | Brute | **Ambush** as a statue in shrines until the hero passes, then flight; stone skin |
 | Wraith | Rogue `W` | Standard | Floats (flight) over chasms and low obstacles; a **draining** touch heals it |
-| Ghost | NetHack ghost | Fodder | **Drifts through closed doors**; slow but hard to shake; haunts crypts |
+| Cultist | NetHack aligned priest, the temple's fallen faithful | Caster | Concept (the dark wizard). Keeps its distance; a **blinding** flash, a ward that hardens nearby allies (Iron Skin), a staff shove. Comes with the realm's packs as their support |
+| Ghost | NetHack ghost | Fodder | **Drifts through closed doors**; slow but hard to shake; its touch **chills**, each touch slowing the hero one step more (`slowed_1` to `slowed_3`, an escalating stack to add) until a fourth freezes them; haunts crypts |
 | Phantom | Rogue `P` | Standard | Always **invisible**: given away only by a shimmer, its footsteps and its hits |
 | Medusa | Rogue `M`, NetHack medusa | Caster | Landed ([Medusa encounter](medusa-plan.md)) |
 
@@ -168,7 +191,11 @@ Each capability is a reusable component, action or strategy authored on the mons
 | --- | --- | --- |
 | Grasp | Living roots | Ambush, poise, the held statuses (`HeldStatusProfile`) |
 | Bind, stick and paralysis | Mummy, lichen, floating eye | The held statuses; the floating eye's through `ContactRetaliationComponent` |
-| Death burst | Gas spore | An area effect on death (as the Rockfall's ring), hitting monsters too |
+| Freeze on contact | Blue jelly | `ContactRetaliationComponent` with the frozen condition |
+| Confusion and blindness | Bats, gas spore, umber hulk, yellow light, cultist | No new code: `OnHitStatuses` or a buff spell with the `confused` or `blinded` condition, at durations of seconds |
+| Escalating chill | Ghost | A buff stacking mode that steps `slowed_1` to `slowed_3`, then `frozen` |
+| Ward allies | Cultist | The Iron Skin buff cast on allies, as the shaman heals |
+| Death burst | Gas spore, yellow light | An area effect on death (as the Rockfall's ring), hitting monsters too |
 | Armor rust and strength sap | Aquator, rattlesnake | Buff modifiers on armor and attributes |
 | Gold theft | Leprechaun | `TheftComponent`, gold, `MonsterBlinkAction` |
 | Ambush start actions | Piercer, gargoyle | `AmbushComponent`, attack indicator |
@@ -212,7 +239,7 @@ Living roots burst from the earth and hold the hero; the Sewer's tentacle landed
 ## Art
 
 - Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style, with the user's approval per monster. Humanoids use KayKit rigs: medium for gnomes, goblins and mummies, large for the horned demon, umber hulk and troll. Missing clips (cast, throw, hover) are authored per rig.
-- **Cheapest first:** variants need no generation: black ant and ant queen (recolor, rescale and a larger abdomen), giant rat, lichen, rattlesnake, vampire bat, and later the gas spore and ancient mummy from their first tiers. Approved concepts exist for the gnome, goblin, mummy, aquator, living roots, piercer, imp and troll. The floating eye, leprechaun, horned demon, gargoyle, wraith, ghost, phantom and umber hulk need concepts first.
+- **Cheapest first:** variants need no generation: black ant and ant queen (recolor, rescale and a larger abdomen), giant rat, lichen, rattlesnake, vampire bat, brood mother, blue jelly, and later the gas spore, yellow light and ancient mummy from their first tiers. Approved concepts exist for the gnome, goblin, mummy, aquator, living roots, piercer, imp, troll and the cultist (the dark wizard). The floating eye, leprechaun, horned demon, gargoyle, wraith, ghost, phantom and umber hulk need concepts first.
 - Families share one look per rig: each tier is drawn over the family's approved first tier and changes gear, size, palette and one silhouette mark. Concepts stay empty-handed; tiers hold the game's own weapons on their hand slots.
 - The living roots get a simple chain rig (erupt, grab, squeeze, sink), starting from the sewer tentacle's. The piercer, floating eye and gas spore animate by transform and shader (squash and stretch, wobble, a pulsing lid), with no skeleton, like the blobs.
 - Each monster lives in its own folder: `scenes/enemies/<family>/<family>_<tier>.tscn` and `<family>_<tier>_definition.tres`.
@@ -223,16 +250,16 @@ Each slice lands playable: its floors spawn the new monsters and the harness can
 
 1. **Placements without new art.** The `stores`, `ruins`, `shrine`, `water` and `roots` room tags; spawn profiles for rats, snakes, bats and Medusa; the undead and spider packs bound to their motifs if decision 1 agrees.
    - Verify with floor fingerprints that only the intended floors change, and that preferences land monsters in their rooms on generated floors.
-2. **Variants.** After the [attack kits'](monster-attack-kits-plan.md#slices) shared tier kits: black ant and ant queen (call allies), giant rat, lichen (stick), rattlesnake (strength sap), vampire bat (drain).
-   - Verify: the queen's calls are capped and unrewarded; drain heals by its share; the sap lowers Strength for its duration; a stuck hero can still attack.
+2. **Variants.** After the [attack kits'](monster-attack-kits-plan.md#slices) shared tier kits: black ant and ant queen (call allies), brood mother, giant rat, lichen (stick), blue jelly (freeze on contact), rattlesnake (strength sap), vampire bat (drain), and the bats' confusing screech.
+   - Verify: the queen's and the brood mother's calls are capped and unrewarded; striking a blue jelly freezes the hero, a bolt does not; drain heals by its share; the sap lowers Strength for its duration; a stuck hero can still attack.
 3. **The Cathedral's hellish cast.** Imp and horned demon, together with the `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths).
    - Verify: the imp's blinks land beside the hero, never behind walls; the demon's fire stomp warns like the Warden's tremor.
-4. **The Cathedral's temple cast.** Gargoyle, wraith, ghost, phantom, mummies (both tiers), the reliquary and the gatekeeper.
+4. **The Cathedral's temple cast.** Cultist (blinding flash, ward), gargoyle, wraith, ghost (escalating chill), phantom, mummies (both tiers), the reliquary and the gatekeeper.
    - Verify: a ghost passes a closed door that stops a walker; the phantom stays invisible; summons are capped, unrewarded and leave with their caster.
 5. **Sewer and Mines remainder.** Aquator (armor rust), living roots (grasp), gnome family, piercer, ant hill, the Mines' gatekeeper.
    - Verify: a grasped hero breaks free when the grasper's poise breaks; a piercer stays hidden until triggered and its drop is telegraphed; burrowing never crosses walls.
-6. **Wanderers.** Floating eye (paralysis on melee contact), gas spore (death burst), leprechaun (gold theft).
-   - Verify: hitting the eye with a spell or bolt never paralyzes; a spore's burst hurts monsters too; an escaped leprechaun keeps the gold and one killed first drops it.
+6. **Wanderers and orbs.** Floating eye (paralysis on melee contact), gas spore and yellow light (death bursts that confuse and blind), leprechaun (gold theft).
+   - Verify: hitting the eye with a spell or bolt never paralyzes; a spore's burst confuses monsters too, and a light's flash blinds for seconds; an escaped leprechaun keeps the gold and one killed first drops it.
 
 ## Open decisions
 
@@ -245,3 +272,6 @@ Each slice lands playable: its floors spawn the new monsters and the harness can
 7. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
 8. **Drain flavor.** Rogue's wraith drains experience. Draining health fits the experience pacing model.
 9. **To rework: golem tiers, a lava monster and fire beasts.** The crystal and magma golems, a magma blob and a hell hound from the dire wolf were proposed and set aside on 2026-11-30. The Cathedral still wants a monster of its lava and brimstone; it needs a design of its own.
+10. **Confusion on the Prison's bats.** Giving the landed giant bats a short confusing screech brings confusion in early, as poison's counterpart, at no art cost. Alternative: confusion starts with the Sewer's gas spores.
+11. **A cure for confusion.** Healing cures poison and blindness but not confusion, so confusion only wears off. Keep it that way (the hero plans around it) or let a large healing potion or food cure it too.
+12. **The blue jelly.** A blob variant like the lichen; set it aside with the magma blob if the blob family should stop at three.
