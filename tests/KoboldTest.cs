@@ -8,7 +8,7 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// The Mines' kobolds: the kobold mobs in with a hatchet chop, and the shaman keeps its distance behind a homing volley
+/// The Mines' kobolds: the kobold mobs in with a hatchet chop, and the shaman keeps its distance behind chain lightning
 /// and shoves off a hero who closes in.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
@@ -49,7 +49,7 @@ public partial class KoboldTest
 	}
 
 	[TestCase]
-	public async Task ShamanVolleysAtRangeAndShovesAHeroBesideItBackOutOfReach()
+	public async Task ShamanCallsLightningAtRangeAndShovesAHeroBesideItBackOutOfReach()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -58,23 +58,23 @@ public partial class KoboldTest
 		var hits = Engage(harness, shaman);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
-		// At range it casts its volley, and the missiles hit the hero.
+		// At range it calls chain lightning down its staff onto the hero.
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 4);
 		AssertThat(hits[0].Context.DeliveryKind).IsEqual(DamageDeliveryKind.Projectile);
+		AssertThat(hits[0].Context.Element).IsEqual(DamageElement.Air);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !shaman.AttackController.IsAttacking, 3);
 
-		// A hero beside it is jabbed and knocked back past the jab's reach, where the volley reaches again.
+		// A hero beside it is jabbed and knocked back past the jab's reach, where the lightning reaches again.
 		TestFactories.PlaceAt(shaman, hero.GlobalPosition + Vector3.Forward * 1.2f);
 		await TestFactories.AwaitPhysicsFrames(runner);
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Any(hit => hit.Context.DeliveryKind == DamageDeliveryKind.DirectMelee), 3);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.MovementComponent.IsPushed && !shaman.AttackController.IsAttacking, 3);
-		var actions = shaman.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().ToArray();
-		var volley = actions.Single(action => action.Attack.IsRanged);
-		var jab = actions.Single(action => !action.Attack.IsRanged);
+		var lightning = shaman.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().Single();
+		var jab = shaman.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().Single();
 		float distance = shaman.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition);
 		AssertBool(jab.IsInRange(distance)).OverrideFailureMessage($"the hero stands {distance:0.00} m away, still within the jab").IsFalse();
-		AssertBool(volley.IsInRange(distance)).OverrideFailureMessage($"the hero stands {distance:0.00} m away, outside the volley").IsTrue();
+		AssertBool(lightning.IsInRange(distance)).OverrideFailureMessage($"the hero stands {distance:0.00} m away, outside the lightning").IsTrue();
 	}
 }

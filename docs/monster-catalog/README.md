@@ -52,7 +52,7 @@ The Troll guards the Mines' last floor. Giant bats and lone snakes, besides ever
 | [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
 | [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
 | [Kobold](../../scenes/enemies/kobold/kobold_definition.tres) | Scrappy mine scavenger with a hatchet: closes in with its band and chops | Pairs from depth 16, bands with a shaman from depth 17 |
-| [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and fires slightly homing spark volleys, jabs a hero who closes in back out of reach | With two kobolds from depth 17 |
+| [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and calls chain lightning, crackling like the Mines' crystals, onto the hero; jabs a hero who closes in back out of reach | With two kobolds from depth 17 |
 | [The Troll](../../scenes/enemies/troll/troll_definition.tres) | Gatekeeper twice the hero's height: a guard-breaking club swing up close, and from range a ground slam that brings rocks down on the hero; attacks faster below half health | Depth 20 |
 
 ## Cathedral, depths 21–25
