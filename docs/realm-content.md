@@ -132,7 +132,7 @@ The crystal cavern is a deep-mine sight from floor 3 on. `crystals` also switche
 
 ### Cathedral, depths 21–25: the vampire's seat
 
-The Cathedral is elegant and clerical: candlelit chapels, carpets and gilt, a cloister above and the cathedral itself below. Its master is a vampire. The upper floors are still the clergy's. The lower ones are the vampire's: blood-red hangings, coffins and banquets. Nothing here is a ruin or a graveyard; decay belongs to the Garrison.
+The Cathedral is the oldest temple of the run, and it turns hellish on the way down ([realm arc](realms-and-monster-design.md#the-realm-arc)). Its upper floors are still the clergy's: candlelit chapels, carpets and gilt, a cloister above and the cathedral itself below. The lower ones are the vampire's: blood-red hangings, coffins and banquets, among halls the Anchor has broken open and melted into lava. That is where the lava islands plan comes in, its rooms perched on ruined flagstone islands linked by stone bridges. The Cathedral has no graveyards; those belong to the Garrison.
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
