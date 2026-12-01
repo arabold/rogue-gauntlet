@@ -142,6 +142,8 @@ def check_config(config):
     problems += [f"drop_islands names unknown part {p}" for p in config.get("drop_islands", {}) if p not in parts]
     problems += [f"undersides gives {p} slot {u['slot']} outside its slots" for p, u in config.get("undersides", {}).items()
                  if u["slot"] not in config["slots"].get(p, ())]
+    for spec in config.get("post_scale", ()):
+        problems += [f"post_scale names unknown part {p}" for p in spec.get("parts", ()) if p not in parts]
     kind = config["rig"].get("kind", "humanoid")
     if kind not in ("humanoid", "creature", "authored"):
         problems.append(f"rig.kind must be humanoid, creature or authored, not {kind}")

@@ -1,0 +1,13 @@
+{
+  "key": "mage/evil_sorceress",
+  "inputs": "5d93f706f1ab4578b62b89897a54d0cb8f52d6a143d2bda808bdd88e08aeca3b",
+  "files": {
+    "model.glb": "bf18101dff4be520740a9fd9f9763ca0131ef909cce228943c11d9dbb50dd3f1",
+    "lineup.png": "8b018b7f5e7fab4f461bdc4b23ab5f48049b5465ba8b646eb9c54d483ad7688a",
+    "lineup.gif": "c739291e8e77c7b1ef1847f5c0aaee1ae60b100762d817f340c54e18dc49330d",
+    "asset.json": "dea833152732c2855dd60d963047cba004fb568afbd53e1f649af261abda95d9"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

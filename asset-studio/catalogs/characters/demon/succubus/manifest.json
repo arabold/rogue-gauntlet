@@ -1,0 +1,13 @@
+{
+  "key": "demon/succubus",
+  "inputs": "e2e2e4cd32b038d73e203acd7e73b81b71d962e62336fd0194e9a5dad6c80b16",
+  "files": {
+    "model.glb": "0022a34b2fde42b58d14d367397383e52f650b3267e3bad31b961fd38754a49f",
+    "lineup.png": "44e9a541e3cec8a965be424c8231c0d982f735e428f39a089b8879ab5b4c13f1",
+    "lineup.gif": "81fd86e50677a1f4f1bc3d819b45ceae95cad02147f1e06f15d06eeb18cb938f",
+    "asset.json": "5d293bc067822843f9413277b45d55cc38ca3352caf77700e04d6535ee70e084"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

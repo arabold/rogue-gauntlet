@@ -34,6 +34,7 @@ def build(job):
         parts.decimate(config)
         parts.rebuild_rings(config, chains.chains(config))
         report = {"slots": color.paint(config, job["views"], job["atlas_png"], job["atlas"], job["colors"])}
+        parts.post_scale(config)
 
     kind = config["rig"].get("kind", "humanoid")
     arm = rig.create_armature(config) if kind == "authored" else rig.import_template(job["template"], config)
