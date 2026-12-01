@@ -15,6 +15,7 @@ See the character workflow guide for when to use it and how to write `reconstruc
 
 import argparse
 import json
+import math
 import shutil
 from pathlib import Path
 
@@ -107,6 +108,10 @@ def match_color(entry):
 def check_config(config):
     """Problems in a `reconstruction.json`, found before Blender runs: every part needs a budget, palette slots that
     exist and a weight rule, and every named joint and chain point must be defined."""
+    def vector(values, size, positive=False):
+        return (isinstance(values, list) and len(values) == size
+                and all(type(v) in (int, float) and math.isfinite(v) and (not positive or v > 0) for v in values))
+
     problems = []
     built = config.get("procedural", {})
     if built and "parts" in config:
@@ -130,18 +135,49 @@ def check_config(config):
     unknown = {s for slots in config["slots"].values() for s in slots} - set(config["palette"])
     if unknown:
         problems.append(f"slots missing from the palette: {sorted(unknown)}")
-    if unknown := set(config.get("emissive_slots", ())) - set(config["palette"]):
-        problems.append(f"emissive_slots missing from the palette: {sorted(unknown)}")
+    for field in ("emissive_slots", "detail_slots", "soft_slots"):
+        if unknown := set(config.get(field, ())) - set(config["palette"]):
+            problems.append(f"{field} missing from the palette: {sorted(unknown)}")
+    for slot, border in config.get("detail_borders", {}).items():
+        if slot == border or {slot, border} - set(config["palette"]):
+            problems.append(f"detail_borders needs distinct palette slots for {slot} and {border}")
     for part, marks in config.get("front_marks", {}).items():
         for mark in marks:
-            if mark["slot"] not in config["slots"].get(part, ()) or any(r <= 0 for r in mark["radii"]):
-                problems.append(f"front_marks for {part} need a part palette slot and positive radii")
+            if (mark["slot"] not in config["slots"].get(part, ()) or not vector(mark.get("center"), 2)
+                    or not vector(mark.get("radii"), 2, positive=True)):
+                problems.append(f"front_marks for {part} need a part palette slot, X/Z center and positive radii")
+    for part, overrides in config.get("facet_slots", {}).items():
+        for slot, anchors in overrides.items():
+            if (slot not in config["slots"].get(part, ()) or not isinstance(anchors, list)
+                    or not all(vector(p, 3) for p in anchors)):
+                problems.append(f"facet_slots for {part} need a part palette slot and three-axis anchor points")
     problems += [f"center_on names unknown part {p}" for p in config.get("center_on", ()) if p not in parts]
-    problems += [f"rings name unknown part {p}" for p in config.get("rings", {}) if p not in parts]
+    for part, rings in config.get("rings", {}).items():
+        if part not in reconstructed:
+            problems.append(f"rings name unknown reconstructed part {part}")
+        stations = rings.get("heights", rings.get("fractions", []))
+        if "radii" in rings:
+            radii = rings["radii"]
+            if (not isinstance(radii, list) or len(radii) != len(stations)
+                    or any(p is not None and not vector(p, 2, positive=True) for p in radii)):
+                problems.append(f"rings for {part} need one radii entry per station, either null or two positive radii")
+        if "width_axis" in rings and (not vector(rings["width_axis"], 3) or not any(rings["width_axis"])):
+            problems.append(f"rings for {part} need a nonzero three-axis width_axis")
+        if "strip_slots" in rings:
+            strips = rings["strip_slots"]
+            if not isinstance(strips, list) or not strips or len(strips) != len(stations) - 1 or any(
+                    slot not in config["slots"].get(part, ()) for slot in strips):
+                problems.append(f"rings for {part} need one part palette slot between each pair of stations")
+    for part, spec in config.get("part_scales", {}).items():
+        if part not in parts:
+            problems.append(f"part_scales names unknown part {part}")
+        if not vector(spec.get("pivot"), 3) or not vector(spec.get("scale"), 3, positive=True):
+            problems.append(f"part_scales for {part} need a three-axis pivot and three positive scale factors")
     problems += [f"by_island names unknown part {p}" for p in config.get("by_island", ()) if p not in parts]
     problems += [f"drop_islands names unknown part {p}" for p in config.get("drop_islands", {}) if p not in parts]
-    problems += [f"undersides gives {p} slot {u['slot']} outside its slots" for p, u in config.get("undersides", {}).items()
-                 if u["slot"] not in config["slots"].get(p, ())]
+    for field in ("undersides", "front_fill"):
+        problems += [f"{field} gives {p} slot {u['slot']} outside its slots" for p, u in config.get(field, {}).items()
+                     if u["slot"] not in config["slots"].get(p, ())]
     kind = config["rig"].get("kind", "humanoid")
     if kind not in ("humanoid", "creature", "authored"):
         problems.append(f"rig.kind must be humanoid, creature or authored, not {kind}")

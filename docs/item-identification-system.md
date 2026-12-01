@@ -50,7 +50,7 @@ Potions follow Rogue and NetHack. Effects map onto the `Buff` model. A status wi
 
 | Potion | Effect | Buff |
 | --- | --- | --- |
-| Healing | heals over a few seconds; cures blindness and poison | `HealingBuff` with `CuredConditions` |
+| Healing | heals over a few seconds; cures every affliction | `HealingBuff` with `CuresAfflictions` |
 | Strength, Dexterity, Vitality, Intelligence | timed attribute boost | `StatModifierBuff` |
 | Poison | damage over several seconds, less than healing of its size restores | `PoisonBuff` + `poisoned` |
 | Slowness | slows the whole game, monsters and hero alike | `TimeScaleBuff` (`TimeScaleComponent`) |

@@ -1,0 +1,13 @@
+{
+  "key": "undead/ghost",
+  "inputs": "37d6db79a8d3d752dde0b4ee157e48fe4e5a731880d5a4e39c77f31c08e8f42d",
+  "files": {
+    "model.glb": "bc84476fe07ef2956f641d5d3478f81308fe0a1cc3db0666334afbf23fd335aa",
+    "lineup.png": "8ca7c782063914d53e8eab2060b47510aa7f69fba939bfdf8fc63441948652e7",
+    "lineup.gif": "2c9486f57ca976b1186ce96d947badbd2f94a8e1ce8b668964c8a9a64a4cce9f",
+    "asset.json": "45cd406135197fa52b93bbd1307c50e44fcfdc19c326dc56baf7c5e293517c8d"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

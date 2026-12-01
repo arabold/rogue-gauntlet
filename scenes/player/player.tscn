@@ -52,6 +52,9 @@
 [ext_resource type="Resource" path="res://scenes/effects/world/goo_bound/goo_bound.tres" id="goo_bound_effect"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/webbed.tres" id="webbed_condition"]
 [ext_resource type="Resource" path="res://scenes/effects/world/webbed/webbed.tres" id="webbed_effect"]
+[ext_resource type="Script" path="res://scenes/components/HeldStatusProfile.cs" id="held_profile"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/petrified.tres" id="petrified_condition"]
+[ext_resource type="Resource" path="res://scenes/effects/world/stone_skin/stone_skin.tres" id="stone_appearance"]
 [ext_resource type="Resource" uid="uid://bceqight3yi5n" path="res://scenes/combat/definitions/shield_guard.tres" id="guard_def"]
 [ext_resource type="Script" uid="uid://bw2ttraept3oh" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
 [ext_resource type="Resource" uid="uid://c6impykd7marf" path="res://scenes/combat/definitions/weapon_guard.tres" id="innate_guard"]
@@ -249,6 +252,22 @@ radius = 2.0
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_fktr1"]
 radius = 0.75
 height = 2.5
+
+[sub_resource type="Resource" id="goo_hold"]
+script = ExtResource("held_profile")
+Condition = ExtResource("goo_bound_condition")
+Appearance = ExtResource("goo_bound_effect")
+
+[sub_resource type="Resource" id="web_hold"]
+script = ExtResource("held_profile")
+Condition = ExtResource("webbed_condition")
+Appearance = ExtResource("webbed_effect")
+
+[sub_resource type="Resource" id="stone_hold"]
+script = ExtResource("held_profile")
+Condition = ExtResource("petrified_condition")
+Appearance = ExtResource("stone_appearance")
+HardLock = true
 
 [node name="Player" type="CharacterBody3D" unique_id=1814290365 node_paths=PackedStringArray("WorldEffects", "ItemUseEffects", "Lighting", "Invisibility", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "ActionGate", "QuickItemController", "InteractionComponent", "DodgeComponent", "GuardComponent", "AttackSlots", "HealthComponent", "ManaComponent", "SpellCaster", "HurtBoxComponent", "MovementComponent", "InputComponent", "ActionManager", "BuffController", "InteractionController", "StatsController", "InventoryController", "InputController", "AttackController", "InteractionArea", "Pivot", "CharacterModelNode", "AnimationTree", "AttachmentManager") groups=["player"]]
 collision_layer = 4
@@ -651,26 +670,7 @@ Animation = NodePath("../AnimationTree")
 Effects = NodePath("../WorldEffects")
 Appearance = ExtResource("frozen_effect")
 Health = NodePath("../HealthComponent")
-
-[node name="GooBoundStatus" type="Node" parent="." node_paths=PackedStringArray("Statuses", "ActionGate", "Animation", "Effects", "Health")]
-script = ExtResource("frozen_driver")
-Statuses = NodePath("../BuffController")
-Condition = ExtResource("goo_bound_condition")
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../AnimationTree")
-Effects = NodePath("../WorldEffects")
-Appearance = ExtResource("goo_bound_effect")
-Health = NodePath("../HealthComponent")
-
-[node name="WebbedStatus" type="Node" parent="." node_paths=PackedStringArray("Statuses", "ActionGate", "Animation", "Effects", "Health")]
-script = ExtResource("frozen_driver")
-Statuses = NodePath("../BuffController")
-Condition = ExtResource("webbed_condition")
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../AnimationTree")
-Effects = NodePath("../WorldEffects")
-Appearance = ExtResource("webbed_effect")
-Health = NodePath("../HealthComponent")
+AdditionalHolds = Array[ExtResource("held_profile")]([SubResource("goo_hold"), SubResource("web_hold"), SubResource("stone_hold")])
 
 [node name="IronSkinStatus" parent="." unique_id=1652896172 node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("iron_status")]
 Statuses = NodePath("../BuffController")

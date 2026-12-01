@@ -1,0 +1,69 @@
+{
+  "triangles": 2596,
+  "joints": 13,
+  "bounds": [
+    [
+      -0.5613558379139085,
+      -0.03998988132281271,
+      -0.5909717765124781
+    ],
+    [
+      0.7041085949692015,
+      1.7395250344140945,
+      0.8541342996217418
+    ]
+  ],
+  "clips": [
+    "ChillTouch",
+    "Dead",
+    "Death",
+    "Glide",
+    "Hit",
+    "Idle"
+  ],
+  "key": "undead/ghost",
+  "rig": "authored",
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Glide",
+    "Attack": "ChillTouch",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "loops": [
+    "Idle",
+    "Glide"
+  ],
+  "scale": 1,
+  "source_inputs": "37d6db79a8d3d752dde0b4ee157e48fe4e5a731880d5a4e39c77f31c08e8f42d",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference_spheroid.png",
+      "prompt": "reference_spheroid.prompt.txt"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.spheroid.prompt.txt",
+      "draft_prompt": "turnaround.prompt.txt",
+      "generator": "Codex ImageGen turnaround from reference.png, edited to match the head in reference_spheroid.png",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true,
+      "task_id": "786cf7c5-d0b7-4bf6-bb45-7133c1ff823f"
+    },
+    "authoring": "ghost_rigged.blend is the editable source. The Tripo parts informed the closed low-poly surfaces and the fitted quad cages for the continuous shroud and hollow cuffs. The 1.55 m body uses a legless FK armature with a three-bone tail and looped Idle and Glide actions. reconstruction.json records the initial registration, palette, and rig setup."
+  }
+}

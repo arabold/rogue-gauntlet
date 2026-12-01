@@ -1,0 +1,69 @@
+{
+  "triangles": 5389,
+  "joints": 46,
+  "bounds": [
+    [
+      -0.8158176835852764,
+      -0.052998890598325174,
+      -2.0637090349755836
+    ],
+    [
+      0.8215728379924893,
+      2.4941439792085354,
+      0.626091716847514
+    ]
+  ],
+  "clips": [
+    "Death_A",
+    "Death_A_Pose",
+    "Hit_A",
+    "Medusa_Gaze",
+    "Medusa_Idle",
+    "Spellcast_Summon",
+    "Walking_A"
+  ],
+  "key": "medusa/medusa",
+  "rig": "skeleton",
+  "roles": {
+    "Idle": "Medusa_Idle",
+    "Walk": "Walking_A",
+    "Gaze": "Medusa_Gaze",
+    "Summon": "Spellcast_Summon",
+    "Death": "Death_A"
+  },
+  "loops": [
+    "Medusa_Idle",
+    "Walking_A"
+  ],
+  "scale": 1,
+  "source_inputs": "a95a6c0e740eee71a5c1c54400ba17b70cdf1a9f0a93a246928e74b9e126ca10",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference_v3.png",
+      "prompt": "reference_v3.prompt.txt"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "ImageGen image edit of the approved reference_v3.png",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "task_id": "dfdfc322-00c4-4ef7-b5c6-167dc0b64152",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true
+    },
+    "authoring": "The editable Blender source fits a KayKit humanoid rig to the retopologized Tripo reconstruction. The five crown snakes each have a head-relative bone. The palette is mapped from the four orthographic views."
+  }
+}

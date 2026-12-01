@@ -9,7 +9,8 @@ public sealed record AttackPlayback(StringName Style, StringName Clip, double Cl
 /// lets the source re-check its target at release (still alive, in range, visible, worth it); null casts whenever the
 /// spell itself allows.
 /// </summary>
-public sealed record SpellRelease(ICombatSpell Spell, SpellCastContext Context, System.Func<SpellCastContext, bool> Revalidate = null);
+public sealed record SpellRelease(ICombatSpell Spell, SpellCastContext Context,
+	System.Func<SpellCastContext, bool> Revalidate = null, Texture2D WindUpIcon = null);
 
 /// <summary>
 /// One actor-owned execution snapshot; never writes timing back into authored Resources. A player combo step

@@ -1,0 +1,13 @@
+{
+  "key": "ant/soldier_ant",
+  "inputs": "999572abb07af4e3f64f0b4db4c12a854823a187fc0dd240d275ebd616168d66",
+  "files": {
+    "model.glb": "764fd837318c839d511664d3707f2f4f733f5e20741d917ca9442b4c8db49066",
+    "lineup.png": "f71989804ae93b9b29e3afbeb401676a4d92880d997c6ba6c3791139fd17ffa2",
+    "lineup.gif": "397f113b9b8121e6cb715c1353a9a70c0e6533ad079da98f549c3555466a9c0e",
+    "asset.json": "9702aa1f0cd473807c859f8ca9cccca638dec6462ff8028ab0cddf50455bf9e6"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

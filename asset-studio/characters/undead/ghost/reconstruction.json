@@ -1,0 +1,1052 @@
+{
+  "name": "Ghost",
+  "height": 1.55,
+  "offset": [
+    0,
+    0,
+    0.15
+  ],
+  "center_on": [
+    "Head"
+  ],
+  "parts": {
+    "Head": [
+      0
+    ],
+    "Shroud": [
+      1,
+      3
+    ],
+    "Collar": [
+      2
+    ],
+    "Sleeve_R": [
+      4
+    ],
+    "Sleeve_L": [
+      5
+    ],
+    "Hand_R": [
+      6
+    ],
+    "Hand_L": [
+      7
+    ],
+    "Clasp": [
+      8
+    ],
+    "Eyes": [
+      9,
+      10
+    ]
+  },
+  "budgets": {
+    "Head": 720,
+    "Shroud": 720,
+    "Collar": 280,
+    "Sleeve_R": 260,
+    "Sleeve_L": 260,
+    "Hand_R": 190,
+    "Hand_L": 190,
+    "Clasp": 160,
+    "Eyes": 160
+  },
+  "by_island": [
+    "Shroud",
+    "Eyes"
+  ],
+  "smooth_angle": 40,
+  "shades": [
+    0.6,
+    0.72,
+    0.85,
+    0.96,
+    1.06
+  ],
+  "min_island": 8,
+  "palette": {
+    "spirit_blue": {
+      "base": [
+        176,
+        207,
+        229
+      ],
+      "match": [
+        157,
+        190,
+        211
+      ]
+    },
+    "spirit_shade": [
+      141,
+      180,
+      210
+    ],
+    "shroud": {
+      "base": [
+        126,
+        151,
+        189
+      ],
+      "match": [
+        113,
+        136,
+        168
+      ]
+    },
+    "tail_blue": {
+      "base": [
+        155,
+        192,
+        215
+      ],
+      "match": [
+        151,
+        183,
+        202
+      ]
+    },
+    "collar": [
+      104,
+      110,
+      154
+    ],
+    "sleeve_rim": [
+      130,
+      148,
+      181
+    ],
+    "eye_socket": [
+      43,
+      52,
+      82
+    ],
+    "brass": [
+      180,
+      141,
+      76
+    ]
+  },
+  "slots": {
+    "Head": [
+      "spirit_blue",
+      "spirit_shade"
+    ],
+    "Shroud": [
+      "shroud",
+      "tail_blue"
+    ],
+    "Collar": [
+      "collar"
+    ],
+    "Sleeve_R": [
+      "shroud",
+      "sleeve_rim"
+    ],
+    "Sleeve_L": [
+      "shroud",
+      "sleeve_rim"
+    ],
+    "Hand_R": [
+      "spirit_blue"
+    ],
+    "Hand_L": [
+      "spirit_blue"
+    ],
+    "Clasp": [
+      "brass"
+    ],
+    "Eyes": [
+      "eye_socket"
+    ]
+  },
+  "rig": {
+    "kind": "authored",
+    "bones": {
+      "root": {
+        "head": [
+          0,
+          0,
+          0
+        ],
+        "tail": [
+          0,
+          0,
+          0.12
+        ]
+      },
+      "spine": {
+        "head": [
+          0,
+          0.025,
+          0.61
+        ],
+        "tail": [
+          0,
+          0.015,
+          0.8
+        ],
+        "parent": "root"
+      },
+      "chest": {
+        "head": [
+          0,
+          0.015,
+          0.8
+        ],
+        "tail": [
+          0,
+          0.015,
+          0.95
+        ],
+        "parent": "spine"
+      },
+      "head": {
+        "head": [
+          0,
+          0.015,
+          0.95
+        ],
+        "tail": [
+          0,
+          0.015,
+          1.37
+        ],
+        "parent": "chest"
+      },
+      "tail": {
+        "head": [
+          0,
+          0.035,
+          0.6
+        ],
+        "tail": [
+          0.045,
+          0.09,
+          0.35
+        ],
+        "parent": "spine"
+      },
+      "tail.02": {
+        "head": [
+          0.045,
+          0.09,
+          0.35
+        ],
+        "tail": [
+          0.25,
+          0.25,
+          0.24
+        ],
+        "parent": "tail"
+      },
+      "tail.03": {
+        "head": [
+          0.25,
+          0.25,
+          0.24
+        ],
+        "tail": [
+          0.52,
+          0.46,
+          0.4
+        ],
+        "parent": "tail.02"
+      },
+      "upperarm.l": {
+        "head": [
+          0.19,
+          0.012,
+          0.835
+        ],
+        "tail": [
+          0.28,
+          -0.005,
+          0.766
+        ],
+        "parent": "chest"
+      },
+      "lowerarm.l": {
+        "head": [
+          0.28,
+          -0.005,
+          0.766
+        ],
+        "tail": [
+          0.372,
+          -0.056,
+          0.692
+        ],
+        "parent": "upperarm.l"
+      },
+      "hand.l": {
+        "head": [
+          0.372,
+          -0.056,
+          0.692
+        ],
+        "tail": [
+          0.453,
+          -0.096,
+          0.652
+        ],
+        "parent": "lowerarm.l"
+      },
+      "upperarm.r": {
+        "head": [
+          -0.19,
+          0.012,
+          0.835
+        ],
+        "tail": [
+          -0.28,
+          -0.005,
+          0.766
+        ],
+        "parent": "chest"
+      },
+      "lowerarm.r": {
+        "head": [
+          -0.28,
+          -0.005,
+          0.766
+        ],
+        "tail": [
+          -0.372,
+          -0.056,
+          0.692
+        ],
+        "parent": "upperarm.r"
+      },
+      "hand.r": {
+        "head": [
+          -0.372,
+          -0.056,
+          0.692
+        ],
+        "tail": [
+          -0.453,
+          -0.096,
+          0.652
+        ],
+        "parent": "lowerarm.r"
+      }
+    },
+    "weights": {
+      "Head": "head",
+      "Shroud": {
+        "blend": [
+          "spine",
+          "tail",
+          "tail.02",
+          "tail.03"
+        ],
+        "power": 5
+      },
+      "Collar": "chest",
+      "Sleeve_R": [
+        "chest",
+        "upperarm.r",
+        "lowerarm.r"
+      ],
+      "Sleeve_L": [
+        "chest",
+        "upperarm.l",
+        "lowerarm.l"
+      ],
+      "Hand_R": "hand.r",
+      "Hand_L": "hand.l",
+      "Clasp": "chest",
+      "Eyes": "head"
+    },
+    "idle": "Idle",
+    "actions": {
+      "Idle": {
+        "keys": [
+          [
+            0,
+            {}
+          ],
+          [
+            14,
+            {
+              "spine": {
+                "location": [
+                  0,
+                  0.048,
+                  0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  2,
+                  0,
+                  -3
+                ]
+              }
+            }
+          ],
+          [
+            28,
+            {
+              "head": {
+                "rotation": [
+                  0,
+                  0,
+                  2
+                ]
+              }
+            }
+          ],
+          [
+            42,
+            {
+              "spine": {
+                "location": [
+                  0,
+                  -0.018,
+                  0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  -1,
+                  0,
+                  3
+                ]
+              }
+            }
+          ],
+          [
+            56,
+            {}
+          ]
+        ],
+        "waves": [
+          {
+            "bones": [
+              "tail",
+              "tail.02",
+              "tail.03"
+            ],
+            "rotation": [
+              3,
+              2,
+              4
+            ],
+            "lag": 45,
+            "taper": [
+              0.35,
+              1
+            ]
+          }
+        ]
+      },
+      "Glide": {
+        "keys": [
+          [
+            0,
+            {
+              "spine": {
+                "rotation": [
+                  -7,
+                  0,
+                  0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  3,
+                  0,
+                  0
+                ]
+              },
+              "upperarm.l": {
+                "rotation": [
+                  -4,
+                  0,
+                  5
+                ]
+              },
+              "upperarm.r": {
+                "rotation": [
+                  -4,
+                  0,
+                  -5
+                ]
+              }
+            }
+          ],
+          [
+            20,
+            {
+              "spine": {
+                "location": [
+                  0,
+                  0.04,
+                  0
+                ],
+                "rotation": [
+                  -8,
+                  1,
+                  0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  4,
+                  0,
+                  0
+                ]
+              },
+              "upperarm.l": {
+                "rotation": [
+                  -4,
+                  0,
+                  5
+                ]
+              },
+              "upperarm.r": {
+                "rotation": [
+                  -4,
+                  0,
+                  -5
+                ]
+              }
+            }
+          ],
+          [
+            40,
+            {
+              "spine": {
+                "rotation": [
+                  -7,
+                  0,
+                  0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  3,
+                  0,
+                  0
+                ]
+              },
+              "upperarm.l": {
+                "rotation": [
+                  -4,
+                  0,
+                  5
+                ]
+              },
+              "upperarm.r": {
+                "rotation": [
+                  -4,
+                  0,
+                  -5
+                ]
+              }
+            }
+          ]
+        ],
+        "waves": [
+          {
+            "bones": [
+              "tail",
+              "tail.02",
+              "tail.03"
+            ],
+            "rotation": [
+              5,
+              3,
+              6
+            ],
+            "lag": 45,
+            "taper": [
+              0.4,
+              1
+            ]
+          }
+        ]
+      },
+      "ChillTouch": {
+        "keys": [
+          [
+            0,
+            {}
+          ],
+          [
+            9,
+            {
+              "spine": {
+                "location": [
+                  0.0,
+                  0.01514,
+                  -0.03585
+                ],
+                "rotation": [
+                  -7.0,
+                  0.0,
+                  12.0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  8.0,
+                  -0.0,
+                  -10.0
+                ]
+              },
+              "upperarm.r": {
+                "rotation": [
+                  61.146,
+                  -24.085,
+                  39.71
+                ]
+              },
+              "lowerarm.r": {
+                "rotation": [
+                  -87.77,
+                  -42.528,
+                  -44.057
+                ]
+              },
+              "hand.r": {
+                "rotation": [
+                  16.0,
+                  6.0,
+                  3.0
+                ]
+              },
+              "tail": {
+                "rotation": [
+                  -12.0,
+                  0.0,
+                  -10.0
+                ]
+              }
+            }
+          ],
+          [
+            15,
+            {
+              "spine": {
+                "location": [
+                  0.0,
+                  0.00794,
+                  -0.0585
+                ],
+                "rotation": [
+                  -9.0,
+                  -0.0,
+                  18.0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  4.0,
+                  0.0,
+                  -13.0
+                ]
+              },
+              "upperarm.l": {
+                "rotation": [
+                  -21.368,
+                  0.947,
+                  5.014
+                ]
+              },
+              "lowerarm.l": {
+                "rotation": [
+                  -0.154,
+                  0.001,
+                  0.383
+                ]
+              },
+              "hand.l": {
+                "rotation": [
+                  -7.0,
+                  -0.0,
+                  5.0
+                ]
+              },
+              "upperarm.r": {
+                "rotation": [
+                  -22.724,
+                  -7.966,
+                  -38.222
+                ]
+              },
+              "lowerarm.r": {
+                "rotation": [
+                  7.219,
+                  -23.398,
+                  146.114
+                ]
+              },
+              "hand.r": {
+                "rotation": [
+                  21.0,
+                  7.0,
+                  6.0
+                ]
+              },
+              "tail": {
+                "rotation": [
+                  -15.0,
+                  0.0,
+                  -14.0
+                ]
+              }
+            }
+          ],
+          [
+            20,
+            {
+              "spine": {
+                "location": [
+                  0.0,
+                  0.02202,
+                  0.15205
+                ],
+                "rotation": [
+                  11.0,
+                  -0.0,
+                  -8.0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  -9.0,
+                  0.0,
+                  8.0
+                ]
+              },
+              "upperarm.l": {
+                "rotation": [
+                  35.714,
+                  -7.86,
+                  24.075
+                ]
+              },
+              "lowerarm.l": {
+                "rotation": [
+                  -56.154,
+                  -15.927,
+                  -29.389
+                ]
+              },
+              "hand.l": {
+                "rotation": [
+                  6.0,
+                  -0.0,
+                  4.0
+                ]
+              },
+              "upperarm.r": {
+                "rotation": [
+                  -32.016,
+                  11.081,
+                  37.361
+                ]
+              },
+              "lowerarm.r": {
+                "rotation": [
+                  -11.382,
+                  1.824,
+                  18.151
+                ]
+              },
+              "hand.r": {
+                "rotation": [
+                  -8.0,
+                  -23.0,
+                  -6.0
+                ]
+              },
+              "tail": {
+                "rotation": [
+                  13.0,
+                  -0.0,
+                  6.0
+                ]
+              },
+              "tail.02": {
+                "rotation": [
+                  12.0,
+                  -2.0,
+                  11.0
+                ]
+              }
+            }
+          ],
+          [
+            24,
+            {
+              "spine": {
+                "location": [
+                  0.0,
+                  -0.00657,
+                  0.16057
+                ],
+                "rotation": [
+                  12.0,
+                  0.0,
+                  -11.0
+                ]
+              },
+              "head": {
+                "rotation": [
+                  -9.0,
+                  1.0,
+                  10.0
+                ]
+              },
+              "upperarm.r": {
+                "rotation": [
+                  -31.95,
+                  4.072,
+                  14.159
+                ]
+              },
+              "lowerarm.r": {
+                "rotation": [
+                  -41.2,
+                  14.212,
+                  36.696
+                ]
+              },
+              "hand.r": {
+                "rotation": [
+                  -8.0,
+                  -14.0,
+                  -7.0
+                ]
+              },
+              "tail": {
+                "rotation": [
+                  9.0,
+                  0.0,
+                  11.0
+                ]
+              },
+              "tail.02": {
+                "rotation": [
+                  15.0,
+                  2.0,
+                  13.0
+                ]
+              }
+            }
+          ],
+          [
+            32,
+            {
+              "spine": {
+                "location": [
+                  0.0,
+                  0.00862,
+                  0.04962
+                ],
+                "rotation": [
+                  4.0,
+                  -0.0,
+                  -4.0
+                ]
+              },
+              "tail.03": {
+                "rotation": [
+                  -6.0,
+                  0.0,
+                  4.0
+                ]
+              }
+            }
+          ],
+          [
+            43,
+            {}
+          ]
+        ]
+      },
+      "Hit": {
+        "keys": [
+          [
+            0,
+            {}
+          ],
+          [
+            4,
+            {
+              "spine": {
+                "location": [
+                  0,
+                  0.016,
+                  -0.065
+                ],
+                "rotation": [
+                  -12,
+                  0,
+                  -8
+                ]
+              },
+              "head": {
+                "rotation": [
+                  12,
+                  0,
+                  7
+                ]
+              },
+              "tail": {
+                "rotation": [
+                  9,
+                  3,
+                  5
+                ]
+              }
+            }
+          ],
+          [
+            9,
+            {
+              "spine": {
+                "location": [
+                  0,
+                  -0.008,
+                  -0.014
+                ],
+                "rotation": [
+                  3,
+                  0,
+                  3
+                ]
+              }
+            }
+          ],
+          [
+            17,
+            {}
+          ]
+        ]
+      },
+      "Death": {
+        "keys": [
+          [
+            0,
+            {}
+          ],
+          [
+            7,
+            {
+              "spine": {
+                "location": [
+                  0,
+                  0.034,
+                  -0.07
+                ],
+                "rotation": [
+                  -12,
+                  0,
+                  12
+                ]
+              },
+              "head": {
+                "rotation": [
+                  10,
+                  0,
+                  -10
+                ]
+              },
+              "tail": {
+                "rotation": [
+                  7,
+                  0,
+                  -8
+                ]
+              }
+            }
+          ],
+          [
+            20,
+            {
+              "spine": {
+                "location": [
+                  0,
+                  -0.054,
+                  0.024
+                ],
+                "rotation": [
+                  17,
+                  7,
+                  -10
+                ]
+              },
+              "head": {
+                "rotation": [
+                  18,
+                  0,
+                  10
+                ]
+              },
+              "tail": {
+                "rotation": [
+                  -13,
+                  0,
+                  10
+                ]
+              }
+            }
+          ],
+          [
+            36,
+            {
+              "spine": {
+                "location": [
+                  0,
+                  -0.125,
+                  0.07
+                ],
+                "rotation": [
+                  24,
+                  9,
+                  -16
+                ]
+              },
+              "head": {
+                "rotation": [
+                  23,
+                  0,
+                  9
+                ]
+              },
+              "tail": {
+                "rotation": [
+                  -18,
+                  0,
+                  10
+                ]
+              },
+              "upperarm.l": {
+                "rotation": [
+                  15,
+                  4,
+                  -12
+                ]
+              },
+              "upperarm.r": {
+                "rotation": [
+                  19,
+                  -5,
+                  12
+                ]
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "holds": {
+      "Dead": "Death"
+    }
+  }
+}

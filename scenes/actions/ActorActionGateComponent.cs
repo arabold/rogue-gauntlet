@@ -29,21 +29,26 @@ public partial class ActorActionGateComponent : Node
 	/// </summary>
 	[Export] public bool RecoveryCancels { get; set; }
 	public bool Disabled { get; private set; }
-	private readonly System.Collections.Generic.HashSet<object> _statusLocks = [];
+	private readonly System.Collections.Generic.Dictionary<object, bool> _statusLocks = [];
 	public bool IsStatusLocked => _statusLocks.Count > 0;
+	public bool IsHardStatusLocked => _statusLocks.ContainsValue(true);
 
 	/// <summary>
 	/// Stops actions for as long as at least one independent status owns a lock. An unstoppable action runs on and the
-	/// lock ends it when its uninterruptible window closes (see <see cref="ReportHyperArmor"/>).
+	/// lock ends it when its uninterruptible window closes. A hard lock ends it immediately.
 	/// </summary>
-	public void SetStatusLock(object owner, bool locked)
+	public void SetStatusLock(object owner, bool locked, bool hard = false)
 	{
 		if (owner == null) return;
-		if (locked)
+		if (!locked)
 		{
-			if (_statusLocks.Add(owner) && !IsUnstoppable) CancelCurrent(ActionInterruptReason.Invalidated);
+			_statusLocks.Remove(owner);
+			return;
 		}
-		else _statusLocks.Remove(owner);
+		bool alreadyLocked = _statusLocks.TryGetValue(owner, out bool wasHard);
+		_statusLocks[owner] = hard;
+		if ((!alreadyLocked && !IsUnstoppable) || (hard && !wasHard))
+			CancelCurrent(ActionInterruptReason.Invalidated);
 	}
 	public float StaggerRemaining => _staggerRemaining;
 
@@ -76,9 +81,8 @@ public partial class ActorActionGateComponent : Node
 	public bool IsHyperArmored { get; private set; }
 
 	/// <summary>
-	/// True while the current action's armor is uninterruptible (<see cref="AttackDefinition.Interruptible"/>): only death
-	/// ends it. The gate refuses every other action, stagger included; hits drain no poise; a parry stops the hit but not
-	/// the action; and a status lock waits for the window to close.
+	/// True while the current action's armor is uninterruptible (<see cref="AttackDefinition.Interruptible"/>).
+	/// The gate refuses stagger and replacement actions. A hard status lock or death ends it immediately.
 	/// </summary>
 	public bool IsUnstoppable { get; private set; }
 

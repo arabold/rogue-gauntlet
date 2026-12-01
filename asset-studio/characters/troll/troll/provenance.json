@@ -1,0 +1,35 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "Front and right profile adapted from the approved reference. Rear and left profile generated from the same reference with Codex ImageGen. The profiles were mirrored to put the asymmetric cuffs on the correct sides.",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true,
+    "task_id": "2b0738d5-8684-4864-bcea-20c0b5d53b4d"
+  },
+  "authoring": "The Blender source contains the reduced and palette-mapped Tripo parts, bound to the fitted large KayKit skeleton at 3.9 m. The actions reuse the large rig clips. The right-hand slot settles the dropped club onto the floor in the final part of Death_A and the held Death_A_Pose.",
+  "club": {
+    "recipe": "asset-studio/objects/weapons/club_troll/item.json",
+    "attachment": "asset-studio/rigs/large/attachment_frames.json#sword",
+    "bone": "handslot.r",
+    "translation": [0.0222485, 0.1337304, 0.1192502],
+    "rotation_xyzw": [0.1729873, 0.9810603, 0.0858314, -0.0151344]
+  }
+}

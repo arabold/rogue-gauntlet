@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=32 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_rectangleshape"]
@@ -21,6 +21,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="tag_room_caverns"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_rectangleshape")
@@ -101,6 +102,7 @@ Headline = true
 
 [resource]
 script = ExtResource("1_roomtype")
+Tags = [ExtResource("tag_room_caverns")]
 Id = "crystal_cavern"
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]

@@ -1,0 +1,13 @@
+{
+  "key": "medusa/medusa",
+  "inputs": "a95a6c0e740eee71a5c1c54400ba17b70cdf1a9f0a93a246928e74b9e126ca10",
+  "files": {
+    "model.glb": "802dcdd2a97bf3383a7bc9e33d099ba1909e60aa4396aca85ce38c0736335bce",
+    "lineup.png": "fafc59e9f27574d45c46039ade3f6b731e06c3dc2ee3e700a04965666860e02f",
+    "lineup.gif": "6ad8e806d88eb54bb1a4ef2869dac4a90f43dae29f364250791c785d52bac61f",
+    "asset.json": "44b88c44b5595a5932bcea534cf62b69b6330a4e5f05daa5ddf3256b7a822add"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "Codex ImageGen edit of reference.png",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true,
+    "task_id": "676a2255-03ad-4e46-a215-2466958d0b4e"
+  },
+  "authoring": "wraith_rigged.blend is the editable source. The Tripo parts informed the closed low-poly surfaces and the fitted quad cages for the robe and hollow cuffs. The 1.88 m body uses a legless FK armature with a robe chain and independently weighted stole panels. The right hand mounts the separate scythe with kaykit_melee.tres and the left supports the upper grip. The Blender source owns the fitted arm poses and the tapered cuffs shaped around the sweep. reconstruction.json records the initial registration, palette, and rig setup.",
+  "scythe": {
+    "recipe": "asset-studio/objects/weapons/scythe_wraith/item.json",
+    "grip": "res://scenes/items/grips/kaykit_melee.tres",
+    "animation_source": "res://assets/kaykit-adventurers/Knight.glb",
+    "sweep_source_clip": "2H_Melee_Attack_Slice",
+    "ready_pose_source_clip": "2H_Melee_Idle",
+    "release_frame": 26,
+    "source_fps": 24
+  }
+}

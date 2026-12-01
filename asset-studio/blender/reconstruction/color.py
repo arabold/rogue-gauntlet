@@ -1,8 +1,8 @@
 """Color every low-poly face from the approved turnaround and map it into the palette atlas.
 
-Each face samples the orthographic view that faces it best and sees it unoccluded, snaps that color to the nearest of
-its part's palette slots and gets palette UVs. The ramp position follows part-relative height and slope with the
-Studio's ramp (`core.color_math.ramp_coordinates`), per vertex so the faces of a slot share UVs.
+Each face samples several points from an unobstructed orthographic view. The samples vote for a palette slot, and
+declared details can use evidence from alternate views. The ramp position follows part-relative height and slope
+with the Studio's ramp (`core.color_math.ramp_coordinates`), per vertex so the faces of a slot share UVs.
 """
 
 import functools
@@ -16,7 +16,7 @@ from mathutils.bvhtree import BVHTree
 
 from core.color_math import ramp_coordinates, srgb_to_lab
 
-from .parts import vertex_array
+from .parts import RING_PALETTE_INDEX, vertex_array
 
 # Camera directions (object to camera) of the turnaround views in the rig frame: the front looks at -Y.
 VIEWS = {"front": Vector((0, -1, 0)), "left": Vector((1, 0, 0)), "back": Vector((0, 1, 0)), "right": Vector((-1, 0, 0))}
@@ -107,46 +107,84 @@ def _region_test(spec):
                          and n.dot(front) > spec["facing"])
 
 
-def _sample(c, nrm, images, reg, tree):
-    """The sheet's median color around face center `c` in the view that faces it best and sees it unoccluded, or None
-    when no view shows it."""
-    for n in sorted(VIEWS, key=lambda n: -nrm.dot(VIEWS[n])):
-        if nrm.dot(VIEWS[n]) < 0.05:
-            return None
-        if tree.ray_cast(c + nrm * 0.004, VIEWS[n], 10.0)[0] is not None:
+def _sample_view(point, normal, view, images, reg, tree):
+    """Median of the foreground pixels around one visible point."""
+    if tree.ray_cast(point + normal * 0.004, VIEWS[view], 10.0)[0] is not None:
+        return None
+    scale, offset, top, height = reg[view]
+    x = round(float(offset + scale * _horizontal(view, np.array(point[:]))))
+    y = round(float(top + (height - point.z) * scale))
+    im = images[view]
+    if not (0 <= x < im.shape[1] and 0 <= y < im.shape[0]):
+        return None
+    patch = im[max(y - 1, 0):y + 2, max(x - 1, 0):x + 2].reshape(-1, 3)
+    foreground = patch[(patch < BACKGROUND).any(axis=1)]
+    return np.median(foreground, axis=0) if len(foreground) else None
+
+
+def _samples(points, normal, recover_details, images, reg, tree):
+    """Use one view for coverage. Small details may also have evidence in a second unobstructed view."""
+    primary = []
+    detail_views = []
+    for view in sorted(VIEWS, key=lambda name: -normal.dot(VIEWS[name])):
+        facing = normal.dot(VIEWS[view])
+        if facing < 0.05:
+            break
+        center = _sample_view(points[0], normal, view, images, reg, tree)
+        if center is None:
             continue
-        s, off, y0, zmax = reg[n]
-        ix = int(round(float(off + s * _horizontal(n, np.array(c[:])))))
-        iy = int(round(float(y0 + (zmax - c.z) * s)))
-        patch = images[n][max(iy - 1, 0):iy + 2, max(ix - 1, 0):ix + 2].reshape(-1, 3)
-        patch = patch[(patch < BACKGROUND).any(axis=1)]
-        if len(patch):
-            return np.median(patch, axis=0)
-    return None
+        corners = [rgb for point in points[1:] if (rgb := _sample_view(point, normal, view, images, reg, tree)) is not None]
+        colors = [center, *corners]
+        if not primary:
+            primary = colors
+        if not recover_details:
+            break
+        if facing >= 0.25 and len(colors) > 1:
+            detail_views.append(colors)
+    return primary, detail_views
 
 
-def _label_faces(me, slots, lab_of, regions, under, sample):
+def _matching_slots(colors, slot_labs, allowed):
+    dist = ((slot_labs[None, ...] - srgb_to_lab(colors)[:, None, None, :]) ** 2).sum(-1).min(-1)
+    dist[:, ~allowed] = np.inf
+    return dist.argmin(axis=1)
+
+
+def _label_faces(me, slots, lab_of, regions, under, sample, detail_slots=()):
     """Each face's slot (an index into `slots`) and whether the turnaround showed it.
 
-    A face takes the slot with a shade (`lab_of`, Lab colors per slot) nearest its sampled color, among those its
-    `regions` allow; `under` gives faces turned down past its `facing` its slot outright.
+    Agreement across the face can replace the center sample. Declared details can also use a smaller area of
+    consistent coverage from an unobstructed view. `under` assigns a slot to downward-facing faces directly.
     """
     slot_labs = np.array([lab_of[s] for s in slots])
     labels = np.zeros(len(me.polygons), int)
+    if len(slots) == 1:
+        return labels, np.ones(len(labels), bool)
+    detail_mask = np.array([slot in detail_slots for slot in slots])
     seen = np.zeros(len(me.polygons), bool)
     for p in me.polygons:
         c, nrm = p.center, p.normal
         if under and nrm.z < -under["facing"]:
             labels[p.index], seen[p.index] = slots.index(under["slot"]), True
             continue
-        color = sample(c, nrm)
-        if color is None:
+        points = [c, *(c.lerp(me.vertices[i].co, 2 / 3) for i in p.vertices)]
+        allowed = np.array([slot not in regions or regions[slot](c, nrm) for slot in slots])
+        if not allowed.any():
             continue
-        dist = ((slot_labs - srgb_to_lab(color)) ** 2).sum(-1).min(-1)
-        for i, slot in enumerate(slots):
-            if slot in regions and not regions[slot](c, nrm):
-                dist[i] = np.inf
-        labels[p.index], seen[p.index] = int(np.argmin(dist)), True
+        detailed = allowed & detail_mask
+        colors, detail_views = sample(points, nrm, bool(detailed.any()))
+        if not colors:
+            continue
+        matches = _matching_slots(colors, slot_labs, allowed)
+        coverage = np.bincount(matches, minlength=len(slots))
+        label = coverage.argmax() if coverage.max() >= max(3, len(colors) - 1) else matches[0]
+        if detail_views:
+            votes = np.max([np.bincount(_matching_slots(view, slot_labs, allowed), minlength=len(slots))
+                            for view in detail_views], axis=0)
+            votes[~detailed] = 0
+            if votes.max() >= 2:
+                label = votes.argmax()
+        labels[p.index], seen[p.index] = label, True
     return labels, seen
 
 
@@ -174,9 +212,11 @@ def _settle(neighbours, labels, seen, slots, details):
     return labels
 
 
-def _absorb_islands(neighbours, labels, slots, details, min_faces):
+def _absorb_islands(neighbours, labels, slots, details, min_faces, detail_borders):
     """Relabel each connected same-slot island under `min_faces` faces with the slot bordering it most, leaving
-    face-detail slots (`details`) alone, until no such island remains."""
+    face-detail slots alone. An island with an authored border requirement also needs that slot on its boundary."""
+    required = {slots.index(slot): slots.index(border) for slot, border in detail_borders.items()
+                if slot in slots and border in slots}
     for _ in range(4):
         changed, done = False, np.zeros(len(labels), bool)
         for start in range(len(labels)):
@@ -193,7 +233,9 @@ def _absorb_islands(neighbours, labels, slots, details, min_faces):
                     elif not done[g]:
                         done[g] = True
                         stack.append(g)
-            if len(island) < min_faces and border and slots[label] not in details:
+            too_small = len(island) < min_faces and slots[label] not in details
+            detached = label in required and required[label] not in border
+            if border and (too_small or detached):
                 labels[island] = np.bincount(border).argmax()
                 changed = True
         if not changed:
@@ -207,6 +249,33 @@ def _shade(me, smooth_angle):
         me.attributes.remove(me.attributes["custom_normal"])
     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
     me.set_sharp_from_angle(angle=math.radians(smooth_angle))
+
+
+def _soften_facets(me, labels, soft_labels, smooth_angle):
+    """Smooth isolated small facets in a soft swatch when the surrounding faces form one coherent surface."""
+    sharp = me.attributes.get("sharp_edge")
+    if sharp is None:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    areas = {face: face.calc_area() for face in bm.faces}
+    # The surrounding facets can curve across an organic surface while still agreeing on its broad direction.
+    same_surface = math.cos(math.radians(45))
+    hard_edge = math.cos(math.radians(smooth_angle))
+    for face in bm.faces:
+        label = labels[face.index]
+        if label not in soft_labels or not all(edge.is_manifold for edge in face.edges):
+            continue
+        adjacent = {neighbour for edge in face.edges for neighbour in edge.link_faces if neighbour != face}
+        if any(labels[neighbour.index] != label for neighbour in adjacent):
+            continue
+        if areas[face] >= 0.35 * np.median([areas[neighbour] for neighbour in adjacent]):
+            continue
+        normal = sum((neighbour.normal * areas[neighbour] for neighbour in adjacent), Vector()).normalized()
+        if face.normal.dot(normal) < hard_edge and all(neighbour.normal.dot(normal) > same_surface for neighbour in adjacent):
+            for edge in face.edges:
+                sharp.data[edge.index].value = False
+    bm.free()
 
 
 def _write_uvs(me, cells, labels):
@@ -226,10 +295,12 @@ def _write_uvs(me, cells, labels):
     me.uv_layers["Palette"].data.foreach_set("uv", np.column_stack([u, 1.0 - v]).astype(np.float32).ravel())
 
 
-def map_palette(me, cells, labels, mat, smooth_angle):
+def map_palette(me, cells, labels, mat, smooth_angle, soft_labels=()):
     """Shade a labelled mesh and give it the palette's UVs (`cells`, by label) and material: the last step of `paint`,
     and all a procedural prop needs, since its faces already name their slots."""
     _shade(me, smooth_angle)
+    if soft_labels:
+        _soften_facets(me, labels, soft_labels, smooth_angle)
     _write_uvs(me, cells, labels)
     me.materials.clear()
     me.materials.append(mat)
@@ -249,36 +320,90 @@ def label(config, procedural, atlas_png, atlas):
     return report
 
 
+def _clip_facet(points, sides):
+    """Trim a 3D surface facet to the mark outline's front-projected half planes."""
+    for normal, limit in sides:
+        distances = [normal.dot(p) - limit for p in points]
+        clipped = []
+        for i, a in enumerate(points):
+            j = (i + 1) % len(points)
+            da, db = distances[i], distances[j]
+            if da <= 0:
+                clipped.append(a)
+            if da * db < 0:
+                clipped.append(a.lerp(points[j], da / (da - db)))
+        points = clipped
+        if len(points) < 3:
+            return []
+    return points
+
+
+def _assign_facet_slots(me, overrides, slots, labels):
+    """Give selected facets explicit palette slots using points in the registered rig frame."""
+    tree = BVHTree.FromPolygons(vertex_array(me).tolist(), [p.vertices[:] for p in me.polygons])
+    assigned = {}
+    for slot, anchors in overrides.items():
+        label = slots.index(slot)
+        for point in anchors:
+            _, _, facet, _ = tree.find_nearest(Vector(point), 0.002)
+            if facet is None or assigned.get(facet, label) != label:
+                raise ValueError(f"Invalid or conflicting facet slot on {me.name} at {point}")
+            assigned[facet] = labels[facet] = label
+
+
 def _project_marks(me, marks, slots, labels):
-    """Project clean ellipse outlines onto the front of a part, independent of its triangle layout."""
+    """Lay each mark over the visible front facets so a decal never cuts through a crease."""
     bm = bmesh.new()
     bm.from_mesh(me)
     tree = BVHTree.FromBMesh(bm)
     projected = {face: labels[face.index] for face in bm.faces}
     start = min(v.co.y for v in bm.verts) - 0.1
     front = VIEWS["front"]
-    sides = 20
-
-    def projected_vertex(x, z):
-        point = tree.ray_cast(Vector((x, start, z)), -front)[0]
-        if point is None:
-            raise ValueError(f"Front mark extends beyond {me.name} at {(x, z)}")
-        return bm.verts.new(point + 0.0015 * front)
+    offset = 0.0015 * front
+    facets = []
+    for loops in bm.calc_loop_triangles():
+        a, b, c = (loop.vert.co.copy() for loop in loops)
+        if (b - a).cross(c - a).dot(front) > 1e-10:
+            facets.append((a, b, c))
 
     for mark in marks:
         cx, cz = mark["center"]
         rx, rz = mark["radii"]
         label = slots.index(mark["slot"])
-        center = projected_vertex(cx, cz)
-        last = [center] * sides
-        for radius in (0.5, 1.0):
-            ring = [projected_vertex(cx + radius * rx * math.cos(angle), cz + radius * rz * math.sin(angle))
-                    for angle in np.linspace(0, math.tau, sides, endpoint=False)]
-            for i in range(sides):
-                j = (i + 1) % sides
-                verts = (last[i], ring[i], ring[j]) if radius == 0.5 else (last[i], ring[i], ring[j], last[j])
-                projected[bm.faces.new(verts)] = label
-            last = ring
+        origin = Vector((cx, 0, cz))
+        outline = [Vector((cx + rx * math.cos(angle), 0, cz + rz * math.sin(angle)))
+                   for angle in np.linspace(0, math.tau, 20, endpoint=False)]
+        for p in [origin, *outline]:
+            if tree.ray_cast(Vector((p.x, start, p.z)), -front)[0] is None:
+                raise ValueError(f"Front mark extends beyond {me.name} at {(p.x, p.z)}")
+        sides = []
+        for a, b in zip(outline, outline[1:] + outline[:1]):
+            normal = (b - a).cross(front)
+            sides.append((normal, normal.dot(a)))
+
+        vertices = {}
+        for facet in facets:
+            if (all(p.x < cx - rx for p in facet) or all(p.x > cx + rx for p in facet)
+                    or all(p.z < cz - rz for p in facet) or all(p.z > cz + rz for p in facet)):
+                continue
+            patch = _clip_facet(facet, sides)
+            if not patch:
+                continue
+            center = sum(patch, Vector()) / len(patch)
+            hit = tree.ray_cast(Vector((center.x, start, center.z)), -front)[0]
+            if hit is None or abs(hit.y - center.y) > 1e-5:
+                continue
+            face = []
+            for point in patch:
+                key = tuple(round(axis, 6) for axis in point)
+                if key not in vertices:
+                    vertices[key] = bm.verts.new(point + offset)
+                face.append(vertices[key])
+            face = list(dict.fromkeys(face))
+            if len(face) >= 3:
+                projected[bm.faces.new(face)] = label
+        if not vertices:
+            raise ValueError(f"Front mark has no visible facets on {me.name} at {(cx, cz)}")
     labels = np.array([projected[face] for face in bm.faces], dtype=int)
     bm.to_mesh(me)
     bm.free()
@@ -291,16 +416,24 @@ def paint(config, views_folder, atlas_png, atlas, colors):
     matches each slot's lit and shadowed tones, so a palette of albedo colors matches the shaded sheet. `undersides`
     (`{part: {"slot", "facing"}}`) gives faces turned down past `facing` a slot outright, since no view of the
     turnaround shows a belly from below. `min_island` absorbs small same-slot islands into their surroundings.
+    `detail_slots` preserves small details and seeks evidence from multiple unobstructed views.
+    `detail_borders` discards a detail island whose required neighboring slot is absent.
     `emissive_slots` gives selected faces a second material that also uses their palette color as emission.
-    `front_marks` projects ellipses with explicit X/Z centers and radii onto selected parts after sampling."""
+    `front_fill` restores a base slot within a front region before `front_marks` projects clean details over it."""
     images, boxes = _load_views(views_folder)
     dense = [o for o in bpy.data.objects if o.name.startswith("REF_")]
     reg = _register(images, boxes, np.vstack([vertex_array(o.data) for o in dense]))
     low = [o for o in bpy.data.objects if o.name.startswith("LP_")]
     regions = {slot: _region_test(spec) for slot, spec in config.get("regions", {}).items()}
+    declared_details = set(config.get("detail_slots", ()))
+    details = set(config.get("detail_slots", regions))
+    detail_borders = config.get("detail_borders", {})
+    soft_slots = set(config.get("soft_slots", ()))
+    fills = config.get("front_fill", {})
+    facet_slots = config.get("facet_slots", {})
     shades = np.asarray(config.get("shades", [1.0]), float)
     lab_of = {slot: srgb_to_lab(np.clip(np.outer(shades, rgb), 0, 255)) for slot, rgb in colors.items()}
-    sample = functools.partial(_sample, images=images, reg=reg, tree=_occluders(low))
+    sample = functools.partial(_samples, images=images, reg=reg, tree=_occluders(low))
     mat = _material(config, atlas_png)
     emissive_slots = set(config.get("emissive_slots", ()))
     if emissive_slots:
@@ -317,14 +450,29 @@ def paint(config, views_folder, atlas_png, atlas, colors):
         slots = config["slots"][part]
         marks = config.get("front_marks", {}).get(part, ())
         sample_regions = {**regions, **{mark["slot"]: lambda _center, _normal: False for mark in marks}}
-        labels, seen = _label_faces(o.data, slots, lab_of, sample_regions, config.get("undersides", {}).get(part), sample)
-        neighbours = _neighbours(o.data)
-        labels = _settle(neighbours, labels, seen, slots, regions)
-        labels = _absorb_islands(neighbours, labels, slots, regions, config.get("min_island", 1))
+        rings = o.data.attributes.get(RING_PALETTE_INDEX)
+        if rings is not None:
+            labels = np.empty(len(o.data.polygons), dtype=np.int32)
+            rings.data.foreach_get("value", labels)
+            o.data.attributes.remove(rings)
+        else:
+            labels, seen = _label_faces(o.data, slots, lab_of, sample_regions, config.get("undersides", {}).get(part),
+                                        sample, declared_details)
+            neighbours = _neighbours(o.data)
+            labels = _settle(neighbours, labels, seen, slots, details)
+            labels = _absorb_islands(neighbours, labels, slots, details, config.get("min_island", 1), detail_borders)
+        if fill := fills.get(part):
+            contains, base_label = _region_test(fill), slots.index(fill["slot"])
+            for face in o.data.polygons:
+                if contains(face.center, face.normal):
+                    labels[face.index] = base_label
+        if overrides := facet_slots.get(part):
+            _assign_facet_slots(o.data, overrides, slots, labels)
         if marks:
             labels = _project_marks(o.data, marks, slots, labels)
         report[part] = {slots[i]: int(c) for i, c in enumerate(np.bincount(labels, minlength=len(slots)))}
-        map_palette(o.data, [atlas[s] for s in slots], labels, mat, config.get("smooth_angle", 35))
+        soft_labels = {i for i, slot in enumerate(slots) if slot in soft_slots}
+        map_palette(o.data, [atlas[s] for s in slots], labels, mat, config.get("smooth_angle", 35), soft_labels)
         if emissive_slots.intersection(slots):
             mask = np.isin(labels, [i for i, slot in enumerate(slots) if slot in emissive_slots])
             if mask.any():

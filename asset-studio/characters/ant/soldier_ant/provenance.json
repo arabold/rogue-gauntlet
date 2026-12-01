@@ -1,0 +1,23 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt",
+    "generator": "gemini:gemini-3-pro-image"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "ImageGen image edit of reference.png",
+    "views": ["turnaround/front.png", "turnaround/left.png", "turnaround/back.png", "turnaround/right.png"]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "task_id": "51e99d88-c49f-47c0-bccf-c8d518745b7c",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true
+  }
+}
