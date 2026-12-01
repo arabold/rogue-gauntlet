@@ -5,3 +5,4 @@
 [resource]
 resource_name = "Goo-bound"
 script = ExtResource("condition")
+Harmful = true

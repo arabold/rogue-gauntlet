@@ -8,7 +8,7 @@ The origin is the lower hand; heads sit at the top of +Y, and axe bits point to 
 import numpy as np
 from core import kit
 from prefabs.details import hilts
-from items.forge import Haft, Blade, collar, pyramid, tube, dispatch
+from items.forge import Haft, Blade, collar, loft, pyramid, tube, dispatch
 from items.blades import straight, curved
 from items.solid import Assembly
 
@@ -67,6 +67,45 @@ def war_scythe():
     return a.build()
 
 
+def wraith_scythe():
+    """The Cathedral Wraith's hooked scythe with two grips fitted to its bone mitts."""
+    a = Assembly()
+    haft = Haft(a, [
+        (.022, -.29, .026), (.014, -.262, .036), (0, -.169, .035),
+        (0, -.105, .015), (0, .105, .015), (0, .160, .034),
+        (0, .199, .013), (0, .442, .013), (0, .550, .017),
+        (.004, .63, .024), (.032, .74, .041), (.058, .88, .046), (.062, 1.09, .040),
+    ], 'ebony')
+    haft.wraps(-.095, .095, 'leather', swell=.002)
+    haft.wraps(.208, .435, 'leather', swell=.001)
+    haft.band(-.17, .052, 'brass', proud=.008)
+    haft.band(.153, .046, 'brass', proud=.008)
+    haft.knob(hilts.flared_knob, slot='brass')
+    a.add(collar((.054, 1.00, 0), (0, 1, 0), .082, .21, 'brass'))
+
+    # Cross sections follow the hook from the socket to the tip. Keep the concave bevel continuous.
+    stations = [
+        (.062, .882, 1.108, .053), (-.115, .868, 1.228, .053),
+        (-.343, .913, 1.247, .050), (-.552, .918, 1.179, .046),
+        (-.735, .867, 1.057, .035), (-.865, .770, .912, .024),
+        (-.945, .667, .759, .014), (-.976, .611, .620, .0035),
+    ]
+    rings = []
+    for x, edge, spine, depth in stations:
+        bevel = edge + (spine - edge) * .36
+        edge_depth = min(.008, depth * .42)
+        rings.append([
+            (x, edge, -edge_depth), (x, bevel, -depth), (x, spine, -depth),
+            (x, spine, depth), (x, bevel, depth), (x, edge, edge_depth),
+        ])
+    blade = loft(rings, 'steel')
+    for index in range((len(rings) - 1) * 12):
+        if (index // 2) % 6 in (0, 4, 5):
+            blade.slots[index] = 'edge'
+    a.add(blade)
+    return a.build()
+
+
 def bolt(a, points, radii, slot='lightning'):
     """A zig-zag lightning bolt: faceted diamonds at each XY corner, hulled pairwise into chunky segments that taper
     to a point."""
@@ -95,5 +134,6 @@ def storm_trident():
     return a.build()
 
 
-KINDS = {'spear': spear, 'halberd': halberd, 'war_scythe': war_scythe, 'storm_trident': storm_trident}
+KINDS = {'spear': spear, 'halberd': halberd, 'war_scythe': war_scythe, 'wraith_scythe': wraith_scythe,
+         'storm_trident': storm_trident}
 polearm = dispatch(KINDS, 'polearm')

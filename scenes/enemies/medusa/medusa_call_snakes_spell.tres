@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpellDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="cast"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/medusa/medusa_call_snakes_spell.tscn" id="scene"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("cast")
+IsRanged = true
+Range = 6.0
+WindUpTurnRate = 180.0
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Call Snakes"
+SpellScene = ExtResource("scene")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("attack")

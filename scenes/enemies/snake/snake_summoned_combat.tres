@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" path="res://scenes/attacks/MeleeAttackProfile.cs" id="contact"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+
+[sub_resource type="Resource" id="bite_contact"]
+script = ExtResource("contact")
+Reach = 1.15
+Width = 0.68
+CenterHeight = 0.55
+ArcDegrees = 70.0
+EngagementMargin = 0.12
+
+[sub_resource type="Resource" id="bite_attack"]
+script = ExtResource("attack")
+MeleeContact = SubResource("bite_contact")
+PoiseDamage = 2.0
+Knockback = 0.0
+HitStopDuration = 0.025
+WindUpTurnRate = 480.0
+
+[sub_resource type="Resource" id="bite"]
+resource_name = "Bite"
+script = ExtResource("action")
+Cooldown = 1.35
+MaximumRange = 1.12
+Attack = SubResource("bite_attack")
+Style = &"bite"
+Duration = 0.68
+MinDamage = 3.0
+MaxDamage = 5.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("bite")]

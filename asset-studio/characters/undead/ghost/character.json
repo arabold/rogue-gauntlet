@@ -1,0 +1,51 @@
+{
+  "builder": "blender_source",
+  "source": "ghost_rigged.blend",
+  "rig": "authored",
+  "required_bones": [
+    "root",
+    "spine",
+    "chest",
+    "head",
+    "tail",
+    "tail.02",
+    "tail.03",
+    "upperarm.l",
+    "lowerarm.l",
+    "hand.l",
+    "upperarm.r",
+    "lowerarm.r",
+    "hand.r"
+  ],
+  "triangle_budget": 3600,
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Glide",
+    "Attack": "ChillTouch",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "animation_fps": 60,
+  "clips": [
+    "Idle",
+    "Glide",
+    "ChillTouch",
+    "Hit",
+    "Death",
+    "Dead"
+  ],
+  "loops": [
+    "Idle",
+    "Glide"
+  ],
+  "blender": {
+    "collection": "COL_Ghost",
+    "rig_object": "ARM_Ghost",
+    "rig_node": "GhostRig",
+    "body_object": "SM_Ghost_Shroud",
+    "body_node": "GhostBody"
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/undead/ghost.glb"
+  }
+}

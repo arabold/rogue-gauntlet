@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="action"]
+[ext_resource type="Script" path="res://scenes/enemies/strategies/MaintainDistanceStrategy.cs" id="keep_distance"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/medusa/medusa_gaze_spell.tres" id="gaze_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/medusa/medusa_call_snakes_spell.tres" id="summon_spell"]
+
+[sub_resource type="Resource" id="distance"]
+script = ExtResource("keep_distance")
+MinimumDistance = 2.2
+PreferredDistance = 4.0
+MaximumDistance = 5.5
+
+[sub_resource type="Resource" id="gaze"]
+resource_name = "Petrifying Gaze"
+script = ExtResource("action")
+Cooldown = 8.0
+MaximumRange = 6.0
+Spell = ExtResource("gaze_spell")
+Style = &"gaze"
+Duration = 1.6
+MinDamage = 0.0
+MaxDamage = 0.0
+
+[sub_resource type="Resource" id="summon"]
+resource_name = "Call Snakes"
+script = ExtResource("action")
+Priority = 2
+Cooldown = 10.0
+MaximumRange = 6.0
+Spell = ExtResource("summon_spell")
+Style = &"summon"
+Duration = 1.3
+MinDamage = 0.0
+MaxDamage = 0.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = SubResource("distance")
+Actions = [SubResource("gaze"), SubResource("summon")]

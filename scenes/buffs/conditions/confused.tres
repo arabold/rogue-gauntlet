@@ -5,4 +5,5 @@
 [resource]
 resource_name = "Confused"
 script = ExtResource("1_condition")
+Harmful = true
 metadata/_custom_type_script = ExtResource("1_condition")

@@ -68,7 +68,7 @@ public class ScreenEffectWiringTest
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(poison.Intensity).IsEqual(1f);
 
-			// Blindness closes vision; healing cures it, as in Rogue, and poison, leaving confusion's faint overlay.
+			// Blindness closes vision; healing cures it, as in Rogue, together with the poison and the confusion.
 			player.ApplyBuff(PotionBuff("blindness"));
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(blindness.Intensity).IsEqual(1f);
@@ -83,13 +83,15 @@ public class ScreenEffectWiringTest
 			AssertFloat(blindness.Intensity).IsEqual(1f);
 			AssertBool(player.InventoryController.TryUnequip(lampSlot).Success).IsTrue();
 			AssertFloat(layer.Darkness.Intensity).IsEqual(1f);
-			// The healing potion is a shared spell; drinking it applies the regeneration buff that cures blindness.
+			// The healing potion is a shared spell; drinking it applies the regeneration buff that cures every affliction.
 			TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_healing_small.tres").PerformAction(player);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(blindness.Intensity).IsEqual(0f);
 			AssertFloat(layer.Darkness.Intensity).IsEqual(1f);
-			AssertFloat(poison.Intensity).IsEqualApprox(0.35f, 0.001f);
+			AssertFloat(poison.Intensity).IsEqual(0f);
 			lighting.IsDark = false;
+			player.ApplyBuff(PotionBuff("confusion"));
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
 
 			// Rebinding a driver follows the new controller; binding the player again restores it.
 			poisonDriver.Buffs = AutoFree(new BuffController());
