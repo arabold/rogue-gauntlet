@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/undead/wraith.glb" id="2_glb"]
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/polearm/scythe_wraith.glb" id="3_scythe"]
+[ext_resource type="PackedScene" path="res://assets/custom-monsters/undead/scythe_wraith.glb" id="3_scythe"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_animation.tres" id="attack_animation_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_definition.tres" id="definition"]
 [ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate_script"]

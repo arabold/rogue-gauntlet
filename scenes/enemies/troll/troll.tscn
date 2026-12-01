@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/troll/troll.glb" id="2_glb"]
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/club/club_troll.glb" id="club"]
+[ext_resource type="PackedScene" path="res://assets/custom-monsters/troll/club_troll.glb" id="club"]
 
 [ext_resource type="Resource" path="res://scenes/enemies/troll/troll_animation.tres" id="attack_animation_profile"]
 

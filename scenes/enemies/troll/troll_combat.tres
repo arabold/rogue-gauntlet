@@ -12,7 +12,6 @@
 [sub_resource type="Resource" id="club_swing"]
 script = ExtResource("attack_definition")
 MeleeContact = ExtResource("club_contact")
-DefenseTraits = 15
 PoiseDamage = 35.0
 Knockback = 3.0
 HitStopDuration = 0.06

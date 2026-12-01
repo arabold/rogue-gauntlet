@@ -23,7 +23,7 @@
     "leather": [95, 65, 51]
   },
   "export": {
-    "glb": "res://assets/custom-items/weapons/club/club_troll.glb"
+    "glb": "res://assets/custom-monsters/troll/club_troll.glb"
   },
   "provenance": {
     "kind": "studio_original",

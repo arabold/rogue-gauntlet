@@ -21,7 +21,7 @@
     "leather": [101, 44, 55]
   },
   "export": {
-    "glb": "res://assets/custom-items/weapons/polearm/scythe_wraith.glb"
+    "glb": "res://assets/custom-monsters/undead/scythe_wraith.glb"
   },
   "provenance": {
     "kind": "studio_original",

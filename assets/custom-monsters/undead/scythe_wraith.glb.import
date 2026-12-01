@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bki5tjtcncdd8"
-path="res://.godot/imported/club_troll.glb-f27201064f616786276dc2c4a2a7f6e4.scn"
+uid="uid://b2vu2cy2y1yfl"
+path="res://.godot/imported/scythe_wraith.glb-4eb958cfa7e85a1ea81ef770819dd2d9.scn"
 
 [deps]
 
-source_file="res://assets/custom-items/weapons/club/club_troll.glb"
-dest_files=["res://.godot/imported/club_troll.glb-f27201064f616786276dc2c4a2a7f6e4.scn"]
+source_file="res://assets/custom-monsters/undead/scythe_wraith.glb"
+dest_files=["res://.godot/imported/scythe_wraith.glb-4eb958cfa7e85a1ea81ef770819dd2d9.scn"]
 
 [params]
 

@@ -51,7 +51,7 @@ The Mines have no gatekeeper yet. Giant bats and lone snakes, besides every earl
 | --- | --- | --- |
 | [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
 | [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
-| [Troll](../../scenes/enemies/troll/troll_definition.tres) | Hulking brute with a wooden club: a guard-breaking swing up close, and from range it slams the ground to bring rocks down on the hero | Alone from depth 18, returning below |
+| [Troll](../../scenes/enemies/troll/troll_definition.tres) | Hulking brute with a wooden club: a slow, heavy swing up close, and from range it slams the ground to bring rocks down on the hero | Alone from depth 18, returning below |
 
 ## Cathedral, depths 21–25
 

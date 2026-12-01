@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ck4ch7ag6305x"
-path="res://.godot/imported/club_troll_surface_palette.png-e9728beab08c5fd3fc6e0fa295c7e709.ctex"
+uid="uid://hw07ht8p47pv"
+path="res://.godot/imported/club_troll_surface_palette.png-a95e9c1be3bd287edf14c8951b14ab77.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/custom-items/weapons/club/club_troll_surface_palette.png"
-dest_files=["res://.godot/imported/club_troll_surface_palette.png-e9728beab08c5fd3fc6e0fa295c7e709.ctex"]
+source_file="res://assets/custom-monsters/troll/club_troll_surface_palette.png"
+dest_files=["res://.godot/imported/club_troll_surface_palette.png-a95e9c1be3bd287edf14c8951b14ab77.ctex"]
 
 [params]
 
