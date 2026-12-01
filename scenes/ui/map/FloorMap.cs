@@ -157,9 +157,10 @@ public partial class FloorMap : Control
 			{
 				Vector2I direction = MapData.CardinalOffsets[i];
 				Vector2I other = tile + direction;
-				bool explorableNeighbor = _map.IsExplorable(other.X, other.Y);
-				bool knownNeighbor = explorableNeighbor && revealed.Contains(other);
-				if (explorableNeighbor && discovery.CanSeeAcross(tile, other))
+				// Room chasms keep their inked rim; only an open basin's shore fades into a light line.
+				bool openNeighbor = _map.IsWithinBounds(other.X, other.Y) && (_map.IsWalkable(other.X, other.Y) || _map.IsBasin(other.X, other.Y));
+				bool knownNeighbor = openNeighbor && revealed.Contains(other);
+				if (openNeighbor && discovery.CanSeeAcross(tile, other))
 				{
 					if (!knownNeighbor) openEdges |= 1 << i;
 					if (isWalkable != _map.IsWalkable(other.X, other.Y) && (!knownNeighbor || direction.X + direction.Y > 0))

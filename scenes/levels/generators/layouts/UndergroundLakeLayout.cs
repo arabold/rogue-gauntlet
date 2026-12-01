@@ -23,6 +23,14 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 	public override FloorPlan GenerateLayout(MapData map, FloorBuildContext context)
 	{
 		var plan = new FloorPlan();
+		if (TryBuildPlan(map, context, plan)) return plan;
+		// An empty plan sends the generator to its next attempt, as for every layout whose stairs do not fit.
+		plan.FreeUnplaced();
+		return new FloorPlan();
+	}
+
+	private bool TryBuildPlan(MapData map, FloorBuildContext context, FloorPlan plan)
+	{
 		var rng = context.Rng;
 		var uses = new Dictionary<RoomDefinition, int>();
 
@@ -51,7 +59,8 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 			rng: rng,
 			out entrancePos))
 		{
-			throw new InvalidOperationException("UndergroundLakeLayout: failed to place entrance room.");
+			entrance.Free();
+			return false;
 		}
 		AddPlacement(map, plan, entrance, entrancePos);
 		Vector2 entranceCenter = PlacementCenter((entrance, entrancePos));
@@ -63,7 +72,8 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 		if (!TryPlaceFarGoal(map, goal, lakeMask, entranceCenter, minGoalDist, rng, out var goalPos)
 			&& !TryPlaceFarGoal(map, goal, lakeMask, entranceCenter, 0f, rng, out goalPos))
 		{
-			throw new InvalidOperationException("UndergroundLakeLayout: failed to place goal room.");
+			goal.Free();
+			return false;
 		}
 		AddPlacement(map, plan, goal, goalPos);
 		if (CountLakeOverlap(goal.Map, goalPos, lakeMask) >= CountRoomTiles(goal.Map) / 2)
@@ -80,6 +90,7 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 			var cluster = CreateBalancedRoom(context, uses, options);
 			if (!TryPlaceOverLake(map, cluster, lakeMask, lakeCenter, rng, out var pos))
 			{
+				cluster.Free();
 				continue;
 			}
 			AddPlacement(map, plan, cluster, pos);
@@ -111,6 +122,7 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 				rng: rng,
 				out var pos))
 			{
+				cluster.Free();
 				continue;
 			}
 			AddPlacement(map, plan, cluster, pos);
@@ -131,7 +143,7 @@ public partial class UndergroundLakeLayout : RoomLayoutStrategy
 		CarveScenicShoreWalks(map, rng);
 
 		BasinTiling.Smooth(map);
-		return plan;
+		return true;
 	}
 
 	private bool TryPlaceFarGoal(

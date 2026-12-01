@@ -26,6 +26,14 @@ public partial class LavaIslandsLayout : RoomLayoutStrategy
 	public override FloorPlan GenerateLayout(MapData map, FloorBuildContext context)
 	{
 		var plan = new FloorPlan();
+		if (TryBuildPlan(map, context, plan)) return plan;
+		// An empty plan sends the generator to its next attempt, as for every layout whose stairs do not fit.
+		plan.FreeUnplaced();
+		return new FloorPlan();
+	}
+
+	private bool TryBuildPlan(MapData map, FloorBuildContext context, FloorPlan plan)
+	{
 		var rng = context.Rng;
 		var uses = new Dictionary<RoomDefinition, int>();
 
@@ -41,7 +49,8 @@ public partial class LavaIslandsLayout : RoomLayoutStrategy
 		var entrance = context.Pool.CreateEntrance(rng, CreateRoomOptions(context, isProgressionRoom: true, minDoorways: 1, maxDoorways: 2));
 		if (!TryPlaceRoomOnIsland(map, entrance, entranceIsland, owner, rng, out var entrancePos))
 		{
-			throw new InvalidOperationException("LavaIslandsLayout: failed to place entrance stair shrine on anchor island.");
+			entrance.Free();
+			return false;
 		}
 		AddPlacement(map, plan, entrance, entrancePos);
 		ExpandAnchorTerrace(map, entrance.Map, entrancePos, entranceIsland, owner, MinIslandChannel);
@@ -50,7 +59,8 @@ public partial class LavaIslandsLayout : RoomLayoutStrategy
 		var goal = CreateGoal(context, CreateRoomOptions(context, isProgressionRoom: true, minDoorways: 1, maxDoorways: 2));
 		if (!TryPlaceRoomOnIsland(map, goal, goalIsland, owner, rng, out var goalPos))
 		{
-			throw new InvalidOperationException("LavaIslandsLayout: failed to place goal stair shrine on anchor island.");
+			goal.Free();
+			return false;
 		}
 		AddPlacement(map, plan, goal, goalPos);
 		ExpandAnchorTerrace(map, goal.Map, goalPos, goalIsland, owner, MinIslandChannel);
@@ -73,6 +83,7 @@ public partial class LavaIslandsLayout : RoomLayoutStrategy
 			var cluster = CreateBalancedRoom(context, uses, options);
 			if (!TryPlaceRoomOnIsland(map, cluster, targetIsland, owner, rng, out var pos))
 			{
+				cluster.Free();
 				continue;
 			}
 			AddPlacement(map, plan, cluster, pos);
@@ -103,7 +114,7 @@ public partial class LavaIslandsLayout : RoomLayoutStrategy
 		}
 
 		BasinTiling.Smooth(map);
-		return plan;
+		return true;
 	}
 
 	private int[,] BuildIslands(MapData map, int targetCount, RandomNumberGenerator rng, out List<IslandSpec> islands)
