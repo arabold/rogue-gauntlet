@@ -37,15 +37,14 @@ Fixed strength sets two rules:
 
 | Family | Landed | Proposed variants | Where the variants go |
 | --- | --- | --- | --- |
-| Ants | Soldier ant (swarmer, pairs) | *Black ant*: a darker, heavier-plated tier (standard) whose bite breaks guard and who charges less often but harder. *Ant queen*: twice the size, slow, with a swollen abdomen (brute or caster); she **calls** soldier ants (the summon spell) and stays near her room | Soldier ants Mines 1–5 in `caverns`; black ants from Mines 3, often with a soldier pair; the queen alone from Mines 4, or as the centre of the ant hill nest on Mines 2 (open decision 2) |
+| Ants | Soldier ant (swarmer, pairs) | *Black ant*: a darker, heavier-plated tier (standard) with one heavy mandible crush that breaks guard, and no charge. *Ant queen*: twice the size, slow, with a swollen abdomen (caster); she **calls** soldier ants (the summon spell) and stays near her room | Soldier ants Mines 1–5 in `caverns`; black ants from Mines 3, often with a soldier pair; the queen alone from Mines 4, or as the centre of the ant hill nest on Mines 2 (open decision 2) |
 | Rats | Plague rat (Garrison), sewer rat (Sewer) | *Giant rat*: a hero-sized rat (brute) that leads a horde | The rat king's nest headline and rooms tagged `stores` in the Sewer, returning below |
-| Blobs | Acid blob, spitting slime | *Lichen*: fuzzy green fungus whose touch **sticks** the hero in place (the goo bind). *Magma blob*: molten rock that leaves a **burning** trail instead of slime | Lichen on Sewer `moss` floors; the magma blob on the Cathedral's `hellfire` floors |
-| Snakes | Snake, summoned snake | *Rattlesnake*: sandy recolor; a rattle warns, then a lunge whose venom **saps strength** | Mines ruins (`ruins`) from Mines 4 |
+| Blobs | Acid blob, spitting slime | *Lichen*: fuzzy green fungus whose touch **sticks** the hero in place (the goo bind) | Sewer `moss` floors |
+| Snakes | Snake, summoned snake | *Rattlesnake*: sandy recolor; a rattle warns, then a bite whose venom **saps strength** | Mines ruins (`ruins`) from Mines 4 |
 | Bats | Giant bat | *Vampire bat*: black and red, a **draining** bite | Cathedral `vampire` floors |
 | Spiders | Spiderling, giant spider | — | — |
-| Golems | Stone golem | *Crystal golem*: crystal-shelled, its smash throws a ring of shards. *Magma golem*: the Cathedral's lava monster, glowing cracks, burning fists, leaves burning ground where it smashes | Crystal golems on Mines `crystal_depths` floors; magma golems on `hellfire` floors |
+| Golems | Stone golem | — (tiers to rework, open decision 9) | — |
 | Skeletons, orcs | Four tiers each | — | — |
-| Wolves | (dire wolf production art, not in the game) | *Hell hound*: the dire wolf in soot and ember, breathing a short fire cone (the Fireball spell on a monster) | Cathedral `hellfire` floors, in pairs |
 
 Families with a new first model, then tiers of it:
 
@@ -77,9 +76,9 @@ Families with a new first model, then tiers of it:
 | `moss` | Sewer | *Lichen* | The blob variant above |
 | `roots` | Sewer | *Living roots* | The grasper (concept) moves from the Mines to the roots floors: it bursts from the floor and **grasps** where roots grow, preferring a `roots` room tag, so it reaches the Mines' root passages too |
 | `worked` | Mines | *Gnomes* | The gnomes work the mine on its worked floors |
-| `crystals`, `crystal_depths` | Mines | *Black ants*, *crystal golem* | The ants' tougher tier comes with the crystal caves; the golem's crystal tier with the deep crystal walls |
+| `crystals` | Mines | *Black ants* | The ants' tougher tier comes with the crystal caves |
 | `vampire` | Cathedral | *Vampire bat* | Swarms the vampire's floors |
-| `hellfire` (planned) | Cathedral | *Imp*, *horned demon*, *hell hound*, *magma golem*, *magma blob* | The hellish depths around the Anchor: demons, fire and molten rock |
+| `hellfire` (planned) | Cathedral | *Imp*, *horned demon* | The hellish depths around the Anchor; a lava monster is still to design (open decision 9) |
 
 ### Room dwellers
 
@@ -136,7 +135,7 @@ Each row is what a floor adds; earlier realms' packs also return on it. A ◆ fo
 | 1 | Stone golems, bats, lone snakes, soldier ant pairs in caverns; *gnome mobs and lords (◆ `worked`)*; *leprechauns* |
 | 2 | Bat roosts (*or the ant hill*); *the gnome king (◆ `worked`)* |
 | 3 | Golem pairs; *black ants (◆ `crystals`)*; *piercers in caverns* |
-| 4 | *The ant queen*; *rattlesnakes in the ruins*; *crystal golems (◆ `crystal_depths`)* |
+| 4 | *The ant queen*; *rattlesnakes in the ruins* |
 | 5 | *The gatekeeper: umber hulk or troll* |
 
 **Cathedral, depths 21–25: the faithful's temple, then the vampire's seat and the hellish depths.** The realm that still needs new models.
@@ -145,8 +144,8 @@ Each row is what a floor adds; earlier realms' packs also return on it. A ◆ fo
 | --- | --- |
 | 1 | Medusa; *gargoyles in shrines*; *ghosts* |
 | 2 | *The reliquary (nest)*; *wraiths*; *phantoms* |
-| 3 | *Imps*; *vampire bats (◆ `vampire`)*; *hell hounds and magma blobs (◆ `hellfire`)* |
-| 4 | *Horned demons and magma golems (◆ `hellfire`)*; *ancient mummies in the vampire's crypts* |
+| 3 | *Imps*; *vampire bats (◆ `vampire`)* |
+| 4 | *Horned demons (◆ `hellfire`)*; *ancient mummies in the vampire's crypts* |
 | 5 | *The gatekeeper: the Vampire Overlord or a lich* |
 
 The Cathedral's realm cast, beyond the families above:
@@ -170,7 +169,6 @@ Each capability is a reusable component, action or strategy authored on the mons
 | Grasp | Living roots | Ambush, poise, the held statuses (`HeldStatusProfile`) |
 | Bind, stick and paralysis | Mummy, lichen, floating eye | The held statuses; the floating eye's through `ContactRetaliationComponent` |
 | Death burst | Gas spore | An area effect on death (as the Rockfall's ring), hitting monsters too |
-| Burning ground | Magma blob, magma golem | `SlimeTrailComponent` and `GooPatch` with a burning buff |
 | Armor rust and strength sap | Aquator, rattlesnake | Buff modifiers on armor and attributes |
 | Gold theft | Leprechaun | `TheftComponent`, gold, `MonsterBlinkAction` |
 | Ambush start actions | Piercer, gargoyle | `AmbushComponent`, attack indicator |
@@ -181,7 +179,7 @@ Each capability is a reusable component, action or strategy authored on the mons
 | Drain | Wraith, vampire bat | Attack payloads, healing |
 | Call allies | Ant queen, gnome king, lich | `SummonSpell` with an ant, gnome or skeleton profile |
 
-Flight, ambush, blink and spells reuse the landed components: the gargoyle, wraith, vampire bat, imp and floating eye fly on the air grid, the graspers and gargoyle wait in an `AmbushComponent`, the lich and imp blink, and the hell hound casts Fireball.
+Flight, ambush and blink reuse the landed components: the gargoyle, wraith, vampire bat, imp and floating eye fly on the air grid, the graspers and gargoyle wait in an `AmbushComponent`, and the lich and imp blink. Each monster's attacks follow the [attack kits](monster-attack-kits-plan.md): one attack, sometimes two, and a close defense for shooters and casters.
 
 ### Grasp
 
@@ -214,7 +212,7 @@ Living roots burst from the earth and hold the hero; the Sewer's tentacle landed
 ## Art
 
 - Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style, with the user's approval per monster. Humanoids use KayKit rigs: medium for gnomes, goblins and mummies, large for the horned demon, umber hulk and troll. Missing clips (cast, throw, hover) are authored per rig.
-- **Cheapest first:** variants need no generation: black ant and ant queen (recolor, rescale and a larger abdomen), giant rat, lichen and magma blob, rattlesnake, vampire bat, crystal and magma golems, the hell hound from the dire wolf's production art, and later the gas spore and ancient mummy from their first tiers. Approved concepts exist for the gnome, goblin, mummy, aquator, living roots, piercer, imp and troll. The floating eye, leprechaun, horned demon, gargoyle, wraith, ghost, phantom and umber hulk need concepts first.
+- **Cheapest first:** variants need no generation: black ant and ant queen (recolor, rescale and a larger abdomen), giant rat, lichen, rattlesnake, vampire bat, and later the gas spore and ancient mummy from their first tiers. Approved concepts exist for the gnome, goblin, mummy, aquator, living roots, piercer, imp and troll. The floating eye, leprechaun, horned demon, gargoyle, wraith, ghost, phantom and umber hulk need concepts first.
 - Families share one look per rig: each tier is drawn over the family's approved first tier and changes gear, size, palette and one silhouette mark. Concepts stay empty-handed; tiers hold the game's own weapons on their hand slots.
 - The living roots get a simple chain rig (erupt, grab, squeeze, sink), starting from the sewer tentacle's. The piercer, floating eye and gas spore animate by transform and shader (squash and stretch, wobble, a pulsing lid), with no skeleton, like the blobs.
 - Each monster lives in its own folder: `scenes/enemies/<family>/<family>_<tier>.tscn` and `<family>_<tier>_definition.tres`.
@@ -225,10 +223,10 @@ Each slice lands playable: its floors spawn the new monsters and the harness can
 
 1. **Placements without new art.** The `stores`, `ruins`, `shrine`, `water` and `roots` room tags; spawn profiles for rats, snakes, bats and Medusa; the undead and spider packs bound to their motifs if decision 1 agrees.
    - Verify with floor fingerprints that only the intended floors change, and that preferences land monsters in their rooms on generated floors.
-2. **Variants.** Black ant and ant queen (call allies), giant rat, lichen (stick), rattlesnake (strength sap), vampire bat (drain), crystal golem.
+2. **Variants.** After the [attack kits'](monster-attack-kits-plan.md#slices) shared tier kits: black ant and ant queen (call allies), giant rat, lichen (stick), rattlesnake (strength sap), vampire bat (drain).
    - Verify: the queen's calls are capped and unrewarded; drain heals by its share; the sap lowers Strength for its duration; a stuck hero can still attack.
-3. **The Cathedral's hellish cast.** Imp, horned demon, hell hound, magma blob and golem (burning ground), together with the `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths).
-   - Verify: burning ground hurts only while the hero stands in it; the hell hound's cone warns like a monster Fireball.
+3. **The Cathedral's hellish cast.** Imp and horned demon, together with the `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths).
+   - Verify: the imp's blinks land beside the hero, never behind walls; the demon's fire stomp warns like the Warden's tremor.
 4. **The Cathedral's temple cast.** Gargoyle, wraith, ghost, phantom, mummies (both tiers), the reliquary and the gatekeeper.
    - Verify: a ghost passes a closed door that stops a walker; the phantom stays invisible; summons are capped, unrewarded and leave with their caster.
 5. **Sewer and Mines remainder.** Aquator (armor rust), living roots (grasp), gnome family, piercer, ant hill, the Mines' gatekeeper.
@@ -246,3 +244,4 @@ Each slice lands playable: its floors spawn the new monsters and the harness can
 6. **Gatekeepers.** The Mines: the umber hulk (burrow and confusing gaze) or the troll, whose concept is approved and which needs neither capability. The Cathedral: the Vampire Overlord, whom the [realm arc](../realms-and-monster-design.md#the-realm-arc) makes the Anchor's guardian ([floor progression](floor-progression-plan.md#open-decisions) recommends him), or a lich.
 7. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
 8. **Drain flavor.** Rogue's wraith drains experience. Draining health fits the experience pacing model.
+9. **To rework: golem tiers, a lava monster and fire beasts.** The crystal and magma golems, a magma blob and a hell hound from the dire wolf were proposed and set aside on 2026-11-30. The Cathedral still wants a monster of its lava and brimstone; it needs a design of its own.
