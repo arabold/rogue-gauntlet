@@ -1,6 +1,6 @@
 # World atlas and content placement
 
-Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented (room placements, run chances, moving motifs, and motif-gated walls, floors and corridors); slice 4 implemented for packs (one catalog, placements with an afterwards share, room tags), with the balance export moving to slice 5; slices 5–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
+Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented (room placements, run chances, moving motifs, and motif-gated walls, floors and corridors); slice 4 implemented for packs (one catalog, placements with an afterwards share, room tags); slice 5a implemented (gear bands from the atlas, gear coverage in the audit); 5b, 5c and 6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
 
 ## The problem
 
@@ -283,10 +283,21 @@ The move left floors unchanged (fingerprints of every depth matched main, monste
 then took earlier realms' monsters from 40% to 19% of the Sewer's and from 51% to 24% of the Mines' spawns. The balance model still owns the
 pack windows (params.PACKS, written by derive); reading them from an export instead moves to slice 5 with the gear bands.
 
-Slice 5: placements on loot
-~ LootTableItem, LootPool, Affix, QualityLevel        bands from tiers, debuts, tag preferences
-- scenes/items/quality/TierDepthBands.cs, tier_depth_bands.tres
-~ scripts/balance/                                    reads gear bands and pack windows from the export
+Slice 5a: gear bands from the atlas and gear coverage (implemented)
++ WorldAtlas.GearOverlapFloors, GearBand              a tier drops through its realm and three floors of the next
+~ scripts/balance/content.py                          derive writes tier_depth_bands.tres from the atlas; reports tier_intro drift
+~ WorldAudit                                          bands that drift from the atlas are a gap; a "Gear by depth" table and
+                                                      Coverage findings for gear slots some depths cannot fill
+Pools cannot reference the atlas: atlas → realm → shop keeper → shop stock pools → atlas is a resource cycle. The
+mirror goes in 5b, once loot rolls receive the floor's place and pools read the bands through it.
+
+Slice 5b: loot rolls know their floor
+~ LootTable, LootPool, LootTableComponent, ShopComponent, LootRoller   roll with the floor's FloorPlace
+- scenes/items/quality/TierDepthBands.cs, tier_depth_bands.tres       bands read from the place's atlas
+~ LootTableItem, Affix, QualityLevel                  windows as placements in tier terms; run chance and tag preferences
+                                                      (lamp oil on dark floors, the labyrinth's amulet)
+
+Slice 5c: the gear deal (floor progression plan, "Gear order"), then the balance export (pack windows and gear bands)
 
 Slice 6: features
 ~ UniqueFloorPlan, GauntletProfile, FountainProfile, RealmMotif → FloorFeature
@@ -303,7 +314,7 @@ Every slice that changes draws
 2. **The report and the audit.** Neutral. They show today's gaps and dead content before anything moves.
 3. **Rooms, styles, steps and plans.** The first behavior change. It carries the floor-progression rooms by chance and moving motifs, and the transitions plan's motif-gated surfaces.
 4. **Packs**, together with the monster sessions. It folds in the returning packs and the spawn profiles' room preferences, and gives the balance model its export.
-5. **Loot.** Gear bands, debuts (the run's deal) and tag preferences such as lamp oil on dark floors.
+5. **Loot.** Gear bands (5a), loot rolls on the floor's place with placements and tag preferences such as lamp oil on dark floors (5b), debuts from the run's deal and the balance export (5c).
 6. **Features.** The labyrinth, lakes, dark floors, hellfire and gauntlets on one schedule, with lighting overrides.
 
 Slices 3–6 each move one family, so a mistake stays local. Each runs the audit and the generation sweeps before it lands. The plans that depend on this one name the slice they need: floor progression and transitions need 3 and 6, the roster plan 4, and gear debuts 5.

@@ -965,33 +965,46 @@ def statuses(match=None) -> Group:
 
 # --- Loot tiers -----------------------------------------------------------------------------------
 
-TIER_BANDS = "res://scenes/items/quality/tier_depth_bands.tres"
-
-
 def tier_bands() -> list[tuple[int, int]]:
-    """Depths each tier drops at: from its introduction for `tier_band` depths; the last tier never stops (0)."""
-    intros = P.GEAR["tier_intro"]
-    bands = []
-    for i, intro in enumerate(intros):
-        last = intro + P.GEAR["tier_band"] - 1
-        bands.append((intro, 0 if i == len(intros) - 1 or last >= P.DEPTHS else last))
-    return bands
+    """
+    Depths each gear tier drops at, as the game derives them from the world atlas (`WorldAtlas.GearBand`): a realm's
+    floors and `GearOverlapFloors` more below it; the deepest realm's never stop (0).
+    """
+    atlas = R.load(ATLAS)
+    overlap = int(atlas.get(atlas.main, "GearOverlapFloors", 3))
+    realms = _realms()
+    return [(r["first"], 0 if i == len(realms) - 1 else r["last"] + overlap) for i, r in enumerate(realms)]
+
+
+TIER_BANDS = "res://scenes/items/quality/tier_depth_bands.tres"
 
 
 def loot(match=None) -> Group:
     """
-    The tier depth bands, from the model's tier introductions. Pools that reference them drop each equipment entry in
-    its item tier's band, so the entries store no window of their own.
+    The gear tier bands, from the world atlas (`tier_bands`), written into the bands resource the tiered pools read.
+    The model introduces each tier at `tier_intro` for `tier_band` depths; a model that disagrees with the atlas sizes
+    gear for depths it does not drop at, so that is reported.
     """
-    g = Group("Loot", headers=["tier", "drops at depths", "derived"])
+    g = Group("Loot", headers=["tier", "drops at depths", "derived", "model"])
     bands = tier_bands()
     f = R.load(TIER_BANDS)
-    if _selected(f.path, match):
-        current = f.raw(f.main, "Bands") or ""
-        g.add("Tier bands", f, f.main, "Bands",
-              R.Raw("Array[Vector2i]([" + ", ".join(f"Vector2i({a}, {b})" for a, b in bands) + "])"))
-        old = [tuple(int(x) for x in pair.split(",")) for pair in re.findall(r"Vector2i\(([^)]*)\)", current)]
-        for tier, band in enumerate(bands, 1):
-            was = old[tier - 1] if tier <= len(old) else None
-            g.rows.append([f"T{tier}", f"{was[0]}-{was[1] or ''}" if was else "", f"{band[0]}-{band[1] or ''}"])
+    if not _selected(f.path, match):
+        return g
+    current = f.raw(f.main, "Bands") or ""
+    g.add("Tier bands", f, f.main, "Bands",
+          R.Raw("Array[Vector2i]([" + ", ".join(f"Vector2i({a}, {b})" for a, b in bands) + "])"))
+    old = [tuple(int(x) for x in pair.split(",")) for pair in re.findall(r"Vector2i\(([^)]*)\)", current)]
+    intros = P.GEAR["tier_intro"]
+    for tier, band in enumerate(bands, 1):
+        intro = intros[tier - 1] if tier <= len(intros) else None
+        model = None
+        if intro is not None:
+            last = intro + P.GEAR["tier_band"] - 1
+            model = (intro, 0 if tier == len(intros) or last >= P.DEPTHS else last)
+            if model != band:
+                g.note(f"T{tier}: the atlas drops it at depths {band[0]}-{band[1] or ''}, the model plans "
+                       f"{model[0]}-{model[1] or ''}; align params.GEAR with the atlas")
+        was = old[tier - 1] if tier <= len(old) else None
+        g.rows.append([f"T{tier}", f"{was[0]}-{was[1] or ''}" if was else "", f"{band[0]}-{band[1] or ''}",
+                       f"{model[0]}-{model[1] or ''}" if model else ""])
     return g

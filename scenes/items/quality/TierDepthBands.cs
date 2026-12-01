@@ -4,7 +4,9 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The dungeon depths where each equipment tier drops: the one place the tier ladder meets depth. Loot pools that
-/// reference it drop each equipment entry in its item tier's band, so retuning a band moves every such entry.
+/// reference it drop each equipment entry in its item tier's band, so retuning a band moves every such entry. It mirrors
+/// the world atlas's gear bands (<see cref="WorldAtlas.GearBand"/>): `simulate.py derive` writes it from the atlas, and
+/// the world audit fails when they differ.
 /// </summary>
 [Tool]
 [GlobalClass]

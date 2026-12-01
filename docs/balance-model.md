@@ -371,8 +371,9 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   hazard (a `WallSpout` or `PendulumBlade` scene in `scenes/props/traps/`) get their damage line as `Damage` and
   `DamagePerDepth`; an elemental shot takes the fireball's. The audit notes trap counts, plate trap odds, the gauntlets
   a run deals and the gauntlet rooms by hazard that differ from `TRAPS`, `LAUNCHERS` and `HAZARDS`.
-- **Loot** writes the tier depth bands (`tier_intro`, `tier_band`) into `tier_depth_bands.tres`. The weapon, armor
-  and jewelry pools drop each entry in its item tier's band, so their entries carry no window to write.
+- **Loot** writes the tier depth bands into `tier_depth_bands.tres` from the world atlas (a realm's floors and
+  `GearOverlapFloors` more, `WorldAtlas.GearBand`) and reports a model whose `tier_intro` and `tier_band` disagree. The
+  weapon, armor and jewelry pools drop each entry in its item tier's band, so their entries carry no window to write.
 - **Classes** match the model's classes by `Id`. `derive` writes base attributes, and the hero sheet and stat
   profiles that reproduce the model's level-1 health, mana and crit chance, its attribute growth and the percentage
   each attribute point adds.
