@@ -9,8 +9,8 @@
     ],
     [
       2.538704377079779,
-      3.8719582134027046,
-      2.2770067420274582
+      5.072075626577213,
+      3.4167881731746967
     ]
   ],
   "clips": [
@@ -19,6 +19,7 @@
     "Hit_A",
     "Idle_A",
     "Melee_1H_Slash",
+    "Melee_2H_Slam",
     "Running_A",
     "Walking_A"
   ],
@@ -29,6 +30,7 @@
     "Walk": "Walking_A",
     "Run": "Running_A",
     "Attack": "Melee_1H_Slash",
+    "Slam": "Melee_2H_Slam",
     "Hit": "Hit_A",
     "Death": "Death_A",
     "Dead": "Death_A_Pose"
@@ -39,7 +41,7 @@
     "Running_A"
   ],
   "scale": 1.0,
-  "source_inputs": "b030dca505cdb84db76168a050fbaeca54e62700f2973c3e4d6fafeac7285b8d",
+  "source_inputs": "722e254b69eb22e7caa2cb9e85aa2e5f6b93bcbb79045050dba3632d00c5523b",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",
