@@ -69,7 +69,6 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Leprechaun | Swipe that steals gold; escape |
 | Mummy, ancient mummy | Grab that binds (strike); close in |
 | Aquator | Touch that rusts armor (strike) |
-| Living roots | Grasp (opener), squeeze while held |
 | Piercer | Drop (opener), bite while it crawls |
 | Imp | Claw (strike); blink and flight |
 | Horned demon | Cleave (sweep), fire stomp (cast, a fiery tremor) |
@@ -80,7 +79,7 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Phantom | Strike; always invisible |
 | Floating eye | None; paralyzes whoever melees it |
 | Gas spore, yellow light | Its fuse: a self-centred burst (cast) that confuses or blinds the hero, also on death |
-| Troll (gatekeeper) | Club smash (smash), sweep; regenerates, and rises again unless the killing blow is fire |
+| Troll | Club strike, falling rocks (cast, the rockfall spell); close in |
 
 ## Family tiers
 

@@ -39,7 +39,7 @@ Every threat is a status payload on an attack, a spell or a passive reaction, or
 | Blindness | — | — | — | *Yellow lights* | *Cultists' flash*, *yellow lights* | Kill lights at range; turn away from a cultist's flash |
 | Chill and freeze | — | *Ghosts' chill* | — | — | Vampire Overlord's frost nova | Break off before the chill freezes; keep out of the nova's ring |
 | Burn | Skeleton mage's fireball | — | — | — | *Horned demon's fire stomp*, the Overlord's fireball | Dodge the cone and the ring |
-| Hold | Web | *Floating eye's paralysis* | Goo bind, *lichen's root*, *the tentacle's and roots' grasp* | — | Petrification, *mummies' bind* | Dodge the tell; spells and bolts against what punishes melee; blunt weapons break a grasper's poise |
+| Hold | Web | *Floating eye's paralysis* | Goo bind, *lichen's root*, *the tentacle's grasp* | — | Petrification, *mummies' bind* | Dodge the tell; spells and bolts against what punishes melee; blunt weapons break a grasper's poise |
 | Armor and attributes | — | — | Acid burn, *aquator's rust* | *Rattlesnake's sap* | *Wraith and vampire bat drain* | Kill them first; armor swaps |
 | Theft | — | Nymph, *leprechaun* | — | *Leprechaun* | — | Kill thieves first, at range |
 | Offspring | Bone nests, *brood mother* | Bat roosts | Slime vats | *Ant queen*, *gnome king* | Medusa's snakes, *reliquary* | Kill the source; area spells for what it already called |
@@ -71,7 +71,6 @@ Each realm adds threats the one above lacked, and returning monsters keep the ea
 | Leprechaun | Rogue `L` | Fodder | Darts in, steals gold and blinks away; killing it first drops the gold | Variant: a gnome tier |
 | Mummy, ancient mummy | NetHack | Brute | Slow, in loose wraps; its grab binds the hero. The ancient tier is the Cathedral's | Kit |
 | Aquator | Rogue `A` | Standard | Shambles out of the water; its touch rusts armor | Concept, Tripo |
-| Living roots | Grasper | Standard | Burst from the floor and grasp; tougher and slower to break than the tentacle | Concept, Tripo |
 | Piercer | NetHack | Standard | Clings to cavern ceilings, drops on whoever walks beneath, then crawls | Concept, Tripo |
 | Imp | NetHack | Swarmer | A small flying demon that blinks around the hero and claws | Kit |
 | Horned demon | — | Brute | A hellfire brute with a cleave and a fire stomp | Variant: the Minotaur, or new |
@@ -92,7 +91,6 @@ Proposed room tags (`scenes/world/tags/rooms/`; today `graves`, `crypt` and `cav
 | `shrine` | Chapel, side chapel, baptistry, reliquary, ruined shrine, sunken shrine, temple hall |
 | `ruins` | Ruins, ruined shrine, temple hall, in every realm from the Garrison's third floor |
 | `stores` | Storage, partitioned stores and depots, kitchen, root cellar |
-| `roots` | Root cellar, root passage |
 
 What each floor adds; ◆ prefers a motif, and a tag names the rooms a monster prefers. The landed casts per floor are in [realm content](../realm-content.md#realm-by-realm).
 
@@ -102,7 +100,7 @@ What each floor adds; ◆ prefers a motif, and a tag names the rooms a monster p
 | 2 | — | Floating eyes; ghost pairs in `graves` and `crypt` | Gas spores | Gnome king ◆ `worked` | The reliquary; phantoms |
 | 3 | Spiderlings ◆ `decay`; ghoul and zombie ◆ `undead` | Leprechauns visit | Aquators ◆ `flooded`, in `water`; giant rats in the rat king's nest | Black ants and yellow lights ◆ `crystals`; piercers in `caverns` | Imps; vampire bats ◆ `vampire` |
 | 4 | Brood mother ◆ `decay`; mummies in `graves` and `crypt` ◆ `undead` | — | Lichens ◆ `moss` | The ant queen; rattlesnakes in `ruins` | Horned demons ◆ `hellfire`; ancient mummies in `crypt` |
-| 5 | — | — | Living roots ◆ `roots`, in `roots` | The troll | The Vampire Overlord |
+| 5 | — | — | — | — | The Vampire Overlord |
 
 Wanderers keep one placement from their first floor and return everywhere below: the floating eye and the ghost from the Prison, the gas spore from the Sewer, the leprechaun at home in the Mines with a low-weight visit in the Prison; each special is at most one a floor. A ghost prefers `graves` and `crypt` wherever they are built, so it gathers in the Cathedral's crypts as it returns (decision 4 covers the Garrison's graves).
 
@@ -112,8 +110,8 @@ Each capability is a component, action, strategy or data on the monsters that us
 
 | Capability | Users | Proposal |
 | --- | --- | --- |
-| Root | Lichen, tentacle, living roots | A harmful `rooted` condition that `SlowStatusComponent` maps to a speed factor of 0 (its validation allows only factors above 0 today): the hero cannot move or dodge but can attack, guard and use items. The held statuses lock every action, so they do not fit |
-| Grasp | Tentacle, living roots | The erupt opener (`MonsterAttackAction` with `OpensAmbush`) roots the hero as a hold its source keeps (`BuffController.SetPersistentStatus`), with a squeeze over time, as the cube's engulf binds and digests. The source lets go when its poise breaks, it dies or a maximum hold runs out. No new action |
+| Root | Lichen, tentacle | A harmful `rooted` condition that `SlowStatusComponent` maps to a speed factor of 0 (its validation allows only factors above 0 today): the hero cannot move or dodge but can attack, guard and use items. The held statuses lock every action, so they do not fit |
+| Grasp | Tentacle | The erupt opener (`MonsterAttackAction` with `OpensAmbush`) roots the hero as a hold its source keeps (`BuffController.SetPersistentStatus`), with a squeeze over time, as the cube's engulf binds and digests. The source lets go when its poise breaks, it dies or a maximum hold runs out. No new action |
 | Paralysis and bind | Floating eye, mummy | A harmful `paralyzed` condition held hard on the hero (`HeldStatusProfile`), like petrification; the eye's through `ContactRetaliationComponent` |
 | Escalating chill | Ghost | `Buff.EscalatesTo`: reapplying an active buff replaces it with the next, chaining `slowed_1`–`slowed_3` into `frozen` |
 | Door phasing | Ghost | A navigation layer whose gates stay open, chosen per monster through `NavigationComponent.Layer` as flyers choose the air layer, with door bodies left out of its collision mask |
@@ -125,7 +123,6 @@ Each capability is a component, action, strategy or data on the monsters that us
 | Ward allies | Cultist | `MonsterSpellAction` with `AllyTargetSelector` and `BuffSpellEffect`, as the captain's rally, casting an Armor `StatModifierBuff` that shows `iron_skin`. Its cooldown is at least its duration, and cultists join only some packs, so idle wards cost no per-frame ally scans |
 | Call allies | Ant queen, brood mother, gnome king | `SummonSpell` with a `SummonProfile` each |
 | Ambush openers | Piercer, gargoyle, mimic | `OpensAmbush` actions: the piercer's drop, its indicator marking the floor below; the gargoyle's dive from a statue disguise; the mimic's surprise chomp |
-| Rise unless burned | Troll | `ReviveComponent`, skipping its revive when the killing blow is fire |
 | Permanent invisibility | Phantom | The actor's Invisible setting, never dropped |
 
 **Spawners.** Nests (`DestructibleNest`) and summoners (`SummonSpell`) both release a monster near their source, but their minions belong to different owners: a nest's to the floor (saved slots, never refilled, paying rewards, fighting on after the nest falls), a summoner's to its caster (unrewarded, unsaved, gone with it). They stay separate. When the first new nest (the reliquary) lands, it names its minions with a `SummonProfile` and shares one placement search with the summon spell and the blink's landing search, passing the nest's seeded per-slot stream; decide then whether nests should be placed by room, like packs.
@@ -137,14 +134,13 @@ Each capability is a component, action, strategy or data on the monsters that us
 - **Summoners:** `derive` treats a monster's first damaging action as its primary attack, and the caster archetype prices homing darts and a heal. Derive from the game's `PrimaryOffense` instead, and price a summon as support: the summoned monster's threat times its `MaximumAlive`. This settles Medusa's hand-set threat and the summoned snake's off-target stats, and prices the ant queen, brood mother and gnome king.
 - **Variants:** a tier is its own definition (archetype, `BalanceDepth`, threat) on its own scene, which instances the first tier's and overrides its material or scale; it keeps its own combat profile ([attack kits](monster-attack-kits-plan.md#family-tiers)).
 - **Room tags:** a new tag is a `WorldTag` of kind `Room` and an entry in each room type's `Tags`; monsters prefer it through their spawn profile and never name a room type.
-- **Mines:** the troll as gatekeeper on `mines_encounters.tres`, turning `HasGatekeeper` on.
 - **Cathedral:** a `cathedral_encounters.tres` named as `cathedral.tres`'s `Encounters`, with the Vampire Overlord as gatekeeper, the reliquary and a `MimicChance`. Today the audit reports the Overlord far off target (threat 1 against 38), so his two forms need a `derive` pass and a gatekeeper fit for his hall first. Until then the Cathedral has no nests, gatekeeper or mimics.
 
 ## Art
 
-- Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style, with the user's approval per monster, along the build path in the table above. Tripo is needed only for the gargoyle, aquator, piercer, living roots and the troll.
+- Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style, with the user's approval per monster, along the build path in the table above. Tripo is needed only for the gargoyle, aquator and piercer.
 - Families share one look per rig: each tier is drawn over the family's first tier and changes gear, size, palette and one silhouette mark. Concepts stay empty-handed; tiers hold the game's own weapons on their hand slots.
-- The living roots get a simple chain rig (erupt, grab, squeeze, sink), starting from the sewer tentacle's. The piercer, the orbs and the ghost animate by transform and shader (bob, sway, squash and stretch, a pulsing lid), with no skeleton, like the blobs.
+- The piercer and the orbs animate by transform and shader (bob, sway, squash and stretch, a pulsing lid), with no skeleton, like the blobs.
 
 ## Next builds
 
@@ -181,9 +177,9 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 2. **Placements without new art.** The room tags; spawn profiles for rats, snakes, bats and Medusa (`shrine`); motif preference and the audit fix. Verify with floor fingerprints that only the intended floors change, then playtest Medusa on a generated Cathedral floor: her gaze indicator on decor and stairs, the turn-away window, and her snakes around doors and pillars.
 3. **Balance for summoners.** Derive from `PrimaryOffense` and price summons.
 4. **Variants.** Black ant, ant queen, giant rat, brood mother, lichen (root), rattlesnake (sap), vampire bat (drain).
-5. **Gatekeepers.** The troll in the Mines, and the Vampire Overlord with the Cathedral's encounter profile.
+5. **The Cathedral's gatekeeper.** The Vampire Overlord with the Cathedral's encounter profile.
 6. **The Cathedral's cast.** Imp and horned demon with the `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths); cultist (ward), gargoyle, phantom, mummies and the reliquary with the shared spawner data.
-7. **Sewer and Mines remainder.** Aquator (rust), living roots (grasp), the gnome family, leprechaun (gold theft) and piercer.
+7. **Sewer and Mines remainder.** Aquator (rust), the gnome family, leprechaun (gold theft) and piercer.
 8. **The other orbs.** Gas spore and yellow light (bursts).
 
 ## Decided
@@ -192,8 +188,10 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 2. **Set aside for now** (2026-11-30): the magma blob, blue jelly, hell hound and golem tiers. The `hellfire` floors still want a lava monster of their own design.
 3. **Motifs are preferences** (2026-11-30): packs weigh their motif's floors up instead of requiring them.
 4. **The ant queen is a lone elite** (2026-11-30) who calls soldier ants. The Mines themselves are the ant hill; there is no ant hill nest.
-5. **Gatekeepers** (2026-11-30): the troll for the Mines and the Vampire Overlord for the Cathedral. The umber hulk and the lich are out, and with them burrow and the confusing gaze.
+5. **Gatekeepers** (2026-11-30): the Vampire Overlord for the Cathedral. The umber hulk and the lich are out, and with them burrow and the confusing gaze.
 6. **The next builds** (2026-11-30): the floating eye, the ghost (in the Prison first, wherever graves are built) and the Cathedral's wraith.
+7. **No living roots** (2026-12-01): the tentacle is the only grasper for now.
+8. **The troll is a regular Mines brute** (2026-12-01), with a club and the rockfall spell, and no revive: the stone golem already rises again. The Mines have no gatekeeper yet.
 
 ## Open decisions
 
