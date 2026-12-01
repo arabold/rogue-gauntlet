@@ -170,10 +170,10 @@ public class RoomGroupTest
 	public void GatekeeperHallStaysOpenForLargeBodies()
 	{
 		float body = 0;
-		for (var realm = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres"); realm != null; realm = realm.Fallback as RealmEncounterFactory)
+		foreach (var realm in TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath).Realms)
 		{
-			if (realm.GatekeeperScene == null) continue;
-			var gatekeeper = realm.GatekeeperScene.Instantiate<EnemyBase>();
+			if (realm.Encounters?.GatekeeperScene == null) continue;
+			var gatekeeper = realm.Encounters.GatekeeperScene.Instantiate<EnemyBase>();
 			body = Mathf.Max(body, gatekeeper.BodyRadius);
 			gatekeeper.Free();
 		}

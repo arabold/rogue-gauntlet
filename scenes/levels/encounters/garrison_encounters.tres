@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RealmEncounterProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/encounters/RealmEncounterProfile.cs" id="profile"]
+[ext_resource type="PackedScene" path="res://scenes/levels/encounters/bone_nest.tscn" id="nest"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/forsaken_warden/forsaken_warden.tscn" id="boss"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_fit.tres" id="fit"]
+
+[resource]
+script = ExtResource("profile")
+NestScene = ExtResource("nest")
+GatekeeperScene = ExtResource("boss")
+GatekeeperFit = ExtResource("fit")
+GatekeeperName = "the Forsaken Warden"

@@ -8,7 +8,7 @@ public partial class DungeonMobFactory : MobFactory
 	// Keep enemy scenes as paths so the level only loads enemy variants it actually spawns.
 	[Export] public Array<string> EnemyScenePaths { get; set; } = [];
 
-	public override PackedScene CreateEnemy(uint dungeonDepth, RandomNumberGenerator rng)
+	public override PackedScene CreateEnemy(FloorPlace place, RandomNumberGenerator rng)
 	{
 		string scenePath = EnemyScenePaths[rng.RandiRange(0, EnemyScenePaths.Count - 1)];
 		if (string.IsNullOrEmpty(scenePath))

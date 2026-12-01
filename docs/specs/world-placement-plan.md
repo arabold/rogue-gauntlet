@@ -1,6 +1,6 @@
 # World atlas and content placement
 
-Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented (room placements, run chances, moving motifs, and motif-gated walls, floors and corridors); slices 4–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
+Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented (room placements, run chances, moving motifs, and motif-gated walls, floors and corridors); slice 4 implemented for packs (one catalog, placements with an afterwards share, room tags), with the balance export moving to slice 5; slices 5–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
 
 ## The problem
 
@@ -270,15 +270,21 @@ Slice 3: placements on rooms, then motif-gated styles (implemented)
 Styles, steps and plans keep their looks, motifs and windows as their placement: a full PlacementProfile on them would
 add no capability yet. Room tags come with slice 4.
 
-Slice 4: placements on packs (with the monster sessions)
-~ MobSpawnEntry, RealmEncounterFactory, MonsterSpawnProfile        bands, afterwards weight, room tags
-~ scenes/levels/encounters/*.tres                     one pack catalog
-~ scripts/balance/                                    reads the export instead of PACKS
+Slice 4: placements on packs (implemented)
++ EncounterCatalog, MonsterPack                       one catalog; each pack owns a placement per realm it belongs to
+- RealmEncounterFactory, MobSpawnEntry                no realm lists packs; the fallback chain is gone
++ RealmEncounterProfile, Realm.Encounters             nest, gatekeeper and mimic stay with the realm
+~ PlacementProfile                                    AfterwardsWeight: returning packs, at a third today
+~ MobFactory                                          plans and draws for a FloorPlace, which carries its atlas
+~ MonsterSpawnProfile, RoomDefinition.Tags            room tags (graves, crypt) instead of room types
+~ scripts/balance/content.py                          audits the placements against params.PACKS
+Floors are unchanged: fingerprints of every depth match main, monster scenes included. The balance model still owns the
+pack windows (params.PACKS, written by derive); reading them from an export instead moves to slice 5 with the gear bands.
 
 Slice 5: placements on loot
 ~ LootTableItem, LootPool, Affix, QualityLevel        bands from tiers, debuts, tag preferences
 - scenes/items/quality/TierDepthBands.cs, tier_depth_bands.tres
-~ scripts/balance/                                    reads gear bands from the export
+~ scripts/balance/                                    reads gear bands and pack windows from the export
 
 Slice 6: features
 ~ UniqueFloorPlan, GauntletProfile, FountainProfile, RealmMotif → FloorFeature
@@ -314,7 +320,8 @@ Slices 3–6 each move one family, so a mistake stays local. Each runs the audit
 2. **Tags are resources** (2026-11-30), like `StatusCondition`: no typos, safe renames, pickable in the Inspector, and room for more information later.
 3. **The atlas owns where gear appears** (2026-11-30): gear bands come from `GearOverlapFloors` and item placements, and the balance model reads them through the export. Gear can also belong to one kind of floor (one-off content above).
 4. **The world report is generated on demand** for now, from the map harness's **World report** button, so no committed copy goes stale. A committed copy with a test that fails when it is stale can follow if the report should show up in reviews.
+5. **One catalog of monster packs** (2026-11-30). Each pack owns its placements like a room; gatekeepers, nests and mimics stay with their realms. Monsters are never locked to one realm: a placement's afterwards share keeps them returning below it.
 
 ## Open decisions
 
-1. **Monster groups** (for the monster sessions). Recommended: one catalog of groups, each with a placement (tier band, afterwards weight, preferred tags at both scales), and gatekeepers and nests staying on their realms. The alternative keeps per-realm group lists, each entry with a placement.
+None for slices 1–4. Floor-scale preferences for packs (a motif or feature weighing a pack up rather than requiring it) wait until the monster sessions need them; requiring a motif already binds a pack to it.

@@ -11,6 +11,8 @@ public class RoomRegion
 {
 	public int Id { get; }
 	public string TypeId { get; init; } = "";
+	/// <summary>The room tags of its type (<see cref="RoomDefinition.Tags"/>).</summary>
+	public IReadOnlyList<WorldTag> Tags { get; init; } = [];
 
 	/// <summary>All tiles that reveal with the room: floor, connectors and chasm pits.</summary>
 	public List<Vector2I> Tiles { get; } = new();

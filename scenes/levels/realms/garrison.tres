@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/decay.tres" id="tag_motif_decay"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/garrison_encounters.tres" id="encounters"]
 
 [sub_resource type="Resource" id="plan_cluster"]
 script = ExtResource("choice")
@@ -51,6 +52,7 @@ MaximumFloors = 2
 
 [resource]
 script = ExtResource("realm")
+Encounters = ExtResource("encounters")
 Id = "garrison"
 Tag = ExtResource("tag_realm_garrison")
 Look = ExtResource("tag_look_garrison")

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dufyxbs8mado1" path="res://scenes/levels/Level.cs" id="1_37vyo"]
 [ext_resource type="PackedScene" uid="uid://dhi51wv5tbpik" path="res://scenes/levels/generators/map_generator.tscn" id="2_dtjl1"]
-[ext_resource type="Resource" path="res://scenes/levels/encounters/sunken_garrison.tres" id="6_ouxo3"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/encounter_catalog.tres" id="6_ouxo3"]
 [ext_resource type="PackedScene" uid="uid://cgi3a5fi0sxu6" path="res://scenes/props/chest.tscn" id="8_chest"]
 [ext_resource type="PackedScene" uid="uid://cap6wqfjubqjx" path="res://scenes/props/traps/pressure_plate_spikes.tscn" id="9_trap"]
 [ext_resource type="Resource" path="res://scenes/props/traps/triggered/dart_plate.tres" id="plate_dart"]

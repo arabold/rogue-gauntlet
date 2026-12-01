@@ -24,11 +24,11 @@ public class RealmScheduleTest
 	[TestCase]
 	public void OpenFloorsDrawOneHeadlineEachRunAndRotateTheirCandidates()
 	{
-		var mobs = TestFactories.Load<MobFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
+		var mobs = TestFactories.Load<MobFactory>(TestFactories.EncounterCatalogPath);
 		var atlas = Atlas();
 		foreach (var realm in atlas.Realms)
 		{
-			bool Reserved(int floor) => realm.ShopsOn(floor).Any() || mobs.PlanEncounters(atlas.DepthOf(realm, floor))?.GatekeeperId != null;
+			bool Reserved(int floor) => realm.ShopsOn(floor).Any() || mobs.PlanEncounters(atlas.Place(atlas.DepthOf(realm, floor), 1))?.GatekeeperId != null;
 			var catalog = Catalog(realm);
 			var candidates = PlacedIn(realm, catalog).Where(entry => entry.Placement.Headline).ToDictionary(entry => entry.Room, entry => entry.Placement);
 			for (int floor = 1; floor <= realm.FloorCount; floor++)
@@ -171,6 +171,29 @@ public class RealmScheduleTest
 			if (here) runsWith++;
 		}
 		AssertInt(runsWith).OverrideFailureMessage($"{runsWith} of {Runs} runs").IsBetween(Runs / 4, Runs * 3 / 4);
+	}
+
+	/// <summary>
+	/// A placement with an afterwards weight keeps its content at that share of its weight on every floor below its window,
+	/// in later realms too; one without ends with its window; neither reaches the floors above it. Continuing needs the one
+	/// realm whose window it continues.
+	/// </summary>
+	[TestCase]
+	public void PlacementsContinueBelowTheirWindowAtTheirAfterwardsShare()
+	{
+		Realm Make(string id, string look) => new() { Id = id, Tag = new WorldTag { Id = id, Kind = WorldTagKind.Realm }, Look = TestFactories.Look(look), FloorCount = 3 };
+		var first = Make("first", "garrison");
+		var atlas = new WorldAtlas { Realms = [first, Make("second", "sewer")] };
+		var returning = new PlacementProfile { Requires = [first.Tag], FirstFloor = 2, LastFloor = 2, Weight = 3, AfterwardsWeight = .5f };
+		var ending = new PlacementProfile { Requires = [first.Tag], FirstFloor = 2, LastFloor = 2, Weight = 3 };
+		float WeightAt(PlacementProfile placement, uint depth)
+		{
+			var place = atlas.Place(depth, 1);
+			return placement.Admits(place, "test") ? placement.Weight : placement.AfterwardsAt(place, "test");
+		}
+		AssertArray(Enumerable.Range(1, 6).Select(depth => WeightAt(returning, (uint)depth)).ToArray()).ContainsExactly(0f, 3f, 1.5f, 1.5f, 1.5f, 1.5f);
+		AssertArray(Enumerable.Range(1, 6).Select(depth => WeightAt(ending, (uint)depth)).ToArray()).ContainsExactly(0f, 3f, 0f, 0f, 0f, 0f);
+		AssertArray(new PlacementProfile { AfterwardsWeight = .5f }.Validate("test")).IsNotEmpty();
 	}
 
 	private static WorldAtlas Atlas() => TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);

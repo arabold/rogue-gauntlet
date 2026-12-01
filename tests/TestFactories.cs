@@ -17,6 +17,7 @@ public static partial class TestFactories
 
 	public static WorldTag Look(string id) => new() { Id = id, Kind = WorldTagKind.Look };
 	public static WorldTag Motif(string id) => new() { Id = id, Kind = WorldTagKind.Motif };
+	public static WorldTag RoomTag(string id) => new() { Id = id, Kind = WorldTagKind.Room };
 
 	/// <summary>
 	/// Load a scene for a runtime test; the caller owns (and may dispose) the runner. Suites share one engine and
@@ -81,6 +82,8 @@ public static partial class TestFactories
 	];
 	/// <summary>The profile the level prices encounters with, for tests that call a realm factory without a level.</summary>
 	public const string ThreatProfilePath = "res://scenes/levels/encounters/threat_profile.tres";
+	/// <summary>Every monster pack the level draws from.</summary>
+	public const string EncounterCatalogPath = "res://scenes/levels/encounters/encounter_catalog.tres";
 
 	/// <summary>Instance a wall torch fixture, placed and turned for the test's layout; the caller adds it to a tree.</summary>
 	public static Node3D Torch(string path = LitTorch, Vector3 position = default, float yaw = 0)

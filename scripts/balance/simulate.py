@@ -165,7 +165,7 @@ def floor_packs(depth):
 
 def compose_floor(depth, rng):
     """
-    One floor's packs, drawn like the game's `RealmEncounterFactory.CreatePacks`: by weight among the packs the
+    One floor's packs, drawn like the game's `EncounterCatalog.CreatePacks`: by weight among the packs the
     remaining budget affords, until none is affordable or the floor holds `max_monsters`.
     """
     costs, members, cumulative = floor_packs(depth)

@@ -117,7 +117,7 @@ public partial class PlaytestRecorder : Node
 		{
 			if (level.Floor.IsNest(spawn)) { nests++; continue; }
 			if (spawn.Scenes.Count == 0 || level.Run.IsCleared(spawn.PersistentId)) continue;
-			var definition = RealmEncounterFactory.DefinitionOf(spawn.Scenes[0]);
+			var definition = EncounterCatalog.DefinitionOf(spawn.Scenes[0]);
 			monsters.Add(new()
 			{
 				["id"] = spawn.PersistentId, ["monster"] = definition?.DisplayName ?? spawn.Scenes[0].ResourcePath,

@@ -347,12 +347,13 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   designed; the model counts only the first attack, so it underestimates such monsters a little. Every damaging
   attack gets the model's `Commit`, and the poise definition the monster's scene points at gets its archetype's meter,
   break growth and memory. A definition without an archetype is reported and left alone. The `Boss` archetype is the gatekeeper.
-- **Encounters** are each realm's packs (`RealmEncounterFactory` entries), while the model's floor costs and XP
-  ladder come from `params.PACKS`. Each entry's member scenes name their definitions, and their archetypes match the
-  entry to the model pack with the same members. The entry takes that pack's `Weight` and its depth window, clamped to
-  the realm's floors, as `MinimumDepth` and `MaximumDepth`; these must match exactly. A realm pack the model lacks, and
-  a model pack the realm's depths should hold but the realm lacks, are reported, and so is a member or gatekeeper whose
-  `BalanceDepth` is not the realm's middle or last floor.
+- **Encounters** are the pack placements in the encounter catalog (`MonsterPack.Placements`, one per realm a pack
+  belongs to), while the model's floor costs and XP ladder come from `params.PACKS`. Each pack's member scenes name
+  their definitions, and their archetypes match the placement to the model pack with the same members. The placement
+  takes that pack's `Weight` and its depth window, clamped to the realm's floors, as `FirstFloor` and `LastFloor`; a
+  window the model ends inside the realm also takes no `AfterwardsWeight`. These must match exactly. A realm pack the
+  model lacks, and a model pack the realm's depths should hold but the realm lacks, are reported, and so is a member or
+  gatekeeper whose `BalanceDepth` is not the realm's middle or last floor.
 - **Weapons** get their kind from their attack style (`MagicStaff` decides wand or staff by hands) and their target
   from `Tier`. A combo's average damage and duration scales count toward the hit and the seconds per attack, so
   `derive` writes the base damage range and `PerformDuration` that reproduce the kind's hit and rhythm, and the kind's

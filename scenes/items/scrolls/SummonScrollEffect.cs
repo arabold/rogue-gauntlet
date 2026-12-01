@@ -30,7 +30,7 @@ public partial class SummonScrollEffect : ScrollEffect
 		Vector3 playerPosition = player.GlobalPosition;
 		for (int i = 0; i < Count; i++)
 		{
-			PackedScene enemyScene = level.MapGenerator.MobFactory.CreateEnemy(level.Depth, rng);
+			PackedScene enemyScene = level.MapGenerator.MobFactory.CreateEnemy(level.MapGenerator.CurrentPlace, rng);
 			if (enemyScene == null)
 			{
 				continue;

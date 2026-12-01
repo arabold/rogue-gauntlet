@@ -10,7 +10,7 @@
 | `generators/corridors/` | Corridor decoration: `CorridorBlueprint` and `CorridorStep` strategies (passageways, thresholds, corners, hallway walls, mine rails, dead ends) |
 | `access/` | Locks, unlock methods, secret doors, proximity discovery and the interior-door capability |
 | `access/floor_access_profiles/`, `access/locks/` | The lock presets floor plans draw from, and the lock definitions they share |
-| `encounters/` | Realm encounter factories (`MobFactory`, `RealmEncounterFactory`) and their resources, the threat profile, nests, the floor's `EncounterPlan` and the descent objective |
+| `encounters/` | The encounter catalog (`MobFactory`, `EncounterCatalog`) and its packs (`packs/`, `MonsterPack`), each realm's special encounters (`RealmEncounterProfile`), the threat profile, nests, the floor's `EncounterPlan` and the descent objective |
 | `navigation/` | The clearance grids and shared flow fields monsters navigate on |
 | `lighting/` | World lighting, surface finishes and atmosphere profiles and effects |
 | `.` (this folder) | `Level`, `FloorDiscovery` (exploration and fog) and the floor-local runtime nodes |

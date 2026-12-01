@@ -87,7 +87,7 @@ public sealed class WorldAudit
 		string at = $"{realm.Id} floor {floor} (depth {depth})";
 		var look = realm.Look;
 		var motifs = MotifsAt(realm, floor);
-		bool gatekeeper = _encounters?.PlanEncounters(depth)?.GatekeeperId != null && realm.BossProfile != null;
+		bool gatekeeper = _encounters?.PlanEncounters(_atlas.Place(depth, 1))?.GatekeeperId != null && realm.BossProfile != null;
 		bool ordinary = !gatekeeper && !_atlas.ShopsAt(depth).Any();
 
 		var plans = gatekeeper ? [realm.BossProfile]
@@ -152,7 +152,7 @@ public sealed class WorldAudit
 		}
 
 		_floors.Add(new FloorSurvey(realm, floor, depth, plans.Select(plan => FileName(plan.ResourcePath)).Distinct().ToArray(), motifs,
-			[.. corridors], [.. rooms], [.. headlines], OwnPacks(depth).Select(Describe).ToArray()));
+			[.. corridors], [.. rooms], [.. headlines], OwnPacks(realm, floor, motifs).Select(Describe).ToArray()));
 	}
 
 	/// <summary>The motifs floor <paramref name="floor"/> of <paramref name="realm"/> carries in some run.</summary>
@@ -279,27 +279,33 @@ public sealed class WorldAudit
 					Dead($"{room.Id} placement {index}", "admits no realm floor: its tags, window or run chance rule every floor out");
 	}
 
-	/// <summary>Every depth needs a valid pool of packs; packs no depth can field are dead.</summary>
+	/// <summary>Every depth needs a valid pool of packs; pack placements no realm floor admits are dead.</summary>
 	private void CheckEncounters()
 	{
 		if (_encounters == null) return;
+		var catalog = _encounters as EncounterCatalog;
 		var placeholders = new List<uint>();
 		for (uint depth = 1; depth <= LastDepth; depth++)
 		{
-			if (RealmFactoryAt(depth) is { } factory)
+			var place = _atlas.Place(depth, 1);
+			if (catalog?.HasCastAt(place) == true)
 			{
 				if (_threat != null)
-					foreach (string error in factory.ValidatePool(depth, _threat)) Gap($"depth {depth}", error);
+					foreach (string error in catalog.ValidatePool(place, _threat)) Gap($"depth {depth}", error);
 			}
 			else placeholders.Add(depth);
 		}
 		if (placeholders.Count > 0)
-			_findings.Add(new(WorldFindingKind.Placeholder, "encounters", $"depths {Ranges(placeholders)} have no realm encounters and use the development fallback"));
-		for (var factory = _encounters as RealmEncounterFactory; factory != null; factory = factory.Fallback as RealmEncounterFactory)
-			foreach (var entry in factory.Entries.Where(entry => entry != null))
-				if (!Enumerable.Range(1, (int)LastDepth).Any(depth => entry.EligibleAt((uint)depth)))
-					Dead($"{factory.RealmName} pack {Describe(entry)}", $"no depth from 1 to {LastDepth} fields it");
+			_findings.Add(new(WorldFindingKind.Placeholder, "encounters", $"depths {Ranges(placeholders)} have no pack of their own and use the development fallback"));
+		foreach (var pack in catalog?.Packs.Where(pack => pack != null) ?? [])
+			for (int index = 0; index < pack.Placements.Length; index++)
+				if (pack.Placements[index] is { } placement && !RealmFloors().Any(at => Possible(placement, at.Realm, at.Floor, MotifsAt(at.Realm, at.Floor))))
+					Dead($"pack {pack.Id} placement {index}", "admits no realm floor: its tags, window or run chance rule every floor out");
 	}
+
+	/// <summary>Every floor of every realm.</summary>
+	private IEnumerable<(Realm Realm, int Floor)> RealmFloors() =>
+		_atlas.Realms.Where(realm => realm != null).SelectMany(realm => Enumerable.Range(1, realm.FloorCount).Select(floor => (realm, floor)));
 
 	/// <summary>Every loot pool should offer something at every depth; entries no depth can drop are dead.</summary>
 	private void CheckLoot()
@@ -315,16 +321,10 @@ public sealed class WorldAudit
 		}
 	}
 
-	/// <summary>The realm encounters whose floors hold <paramref name="depth"/>, down the fallback chain; null for a development stand-in.</summary>
-	private RealmEncounterFactory RealmFactoryAt(uint depth)
-	{
-		for (var factory = _encounters as RealmEncounterFactory; factory != null; factory = factory.Fallback as RealmEncounterFactory)
-			if (factory.ContainsDepth(depth)) return factory;
-		return null;
-	}
-
-	private IEnumerable<MobSpawnEntry> OwnPacks(uint depth) =>
-		RealmFactoryAt(depth)?.Entries.Where(entry => entry != null && entry.EligibleAt(depth)) ?? [];
+	/// <summary>The packs at home on floor <paramref name="floor"/> of <paramref name="realm"/> in some run, not counting returning ones.</summary>
+	private IEnumerable<MonsterPack> OwnPacks(Realm realm, int floor, WorldTag[] motifs) =>
+		(_encounters as EncounterCatalog)?.Packs.Where(pack => pack != null && pack.Placements.Any(placement => placement != null
+			&& Possible(placement, realm, floor, motifs))) ?? [];
 
 	/// <summary>
 	/// The survey as a Markdown page: findings first, then per realm floor its plans, motifs, ordinary and headline rooms
@@ -360,7 +360,7 @@ public sealed class WorldAudit
 	private static string List(IEnumerable<string> items, string separator = ", ") => items.Any() ? string.Join(separator, items) : "—";
 
 	/// <summary>A pack by its members: "skeleton_warrior, skeleton_minion ×2".</summary>
-	private static string Describe(MobSpawnEntry entry) => string.Join(", ", entry.Members.GroupBy(FileName)
+	private static string Describe(MonsterPack pack) => string.Join(", ", pack.Members.GroupBy(FileName)
 		.Select(group => group.Count() > 1 ? $"{group.Key} ×{group.Count()}" : group.Key));
 
 	/// <summary>An ID without its realm prefix (garrison.hall → hall).</summary>

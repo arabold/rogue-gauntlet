@@ -59,7 +59,7 @@ public partial class WorldAtlas : Resource
 		int floor = FloorOf(depth);
 		var below = depth == LastDepthOf(realm) ? RealmAt(depth + 1) : null;
 		bool descends = below?.Look != null && !below.Look.Equals(realm.Look);
-		return new FloorPlace(depth, TierOf(realm), floor, realm, realm.MotifsByFloor(runSeed)[floor],
+		return new FloorPlace(this, depth, TierOf(realm), floor, realm, realm.MotifsByFloor(runSeed)[floor],
 			descends ? below.Look : null, descends ? below.MotifsByFloor(runSeed)[1] : null, runSeed);
 	}
 

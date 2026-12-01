@@ -119,8 +119,8 @@ The leprechaun steals gold instead of an item stack and escapes with blinks, as 
 ## Encounters
 
 - **Mines:** its gatekeeper scene, fit and name on `mines_encounters.tres` (turning `HasGatekeeper` on), the ant hill as its nest, and packs for the gnome family, ants, piercers, roots, rattlesnakes and the leprechaun.
-- **Cathedral:** `cathedral_encounters.tres` in `scenes/levels/encounters/`, chained as the Mines' `Fallback` in place of `dungeon_mob_factory`, with its gatekeeper, the reliquary nest and a `MimicChance`. Every realm already names `boss.tres` as its `BossProfile`, so gatekeeper floors take the linear boss plan as soon as their factory plans a gatekeeper.
-- **Packs:** each new realm pack needs a matching archetype pack in `scripts/balance/params.py` within the realm's depths. `simulate.py derive` writes stats and threat; `audit` checks the authored entries against the model.
+- **Cathedral:** `cathedral_encounters.tres` (a `RealmEncounterProfile`) in `scenes/levels/encounters/`, named as `cathedral.tres`'s `Encounters`, with its gatekeeper, the reliquary nest and a `MimicChance`. Every realm already names `boss.tres` as its `BossProfile`, so gatekeeper floors take the linear boss plan as soon as its profile plans a gatekeeper. Its first pack placed there replaces the development fallback on its floors.
+- **Packs:** each new pack is a `MonsterPack` in `scenes/levels/encounters/packs/`, listed in `encounter_catalog.tres`, with a placement per realm it belongs to (the realm's tag, a floor window, a weight and, for an open window, the third it keeps on deeper floors); a monster another realm also fields gets one more placement on its existing pack. Each needs a matching archetype pack in `scripts/balance/params.py` within the realm's depths. `simulate.py derive` writes stats, threat and the placements' weights and windows; `audit` checks them against the model.
 
 ## Art
 

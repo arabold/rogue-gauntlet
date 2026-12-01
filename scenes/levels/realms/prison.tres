@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/prison_encounters.tres" id="encounters"]
 
 [sub_resource type="Resource" id="plan_prison"]
 script = ExtResource("choice")
@@ -45,6 +46,7 @@ MaximumFloors = 3
 
 [resource]
 script = ExtResource("realm")
+Encounters = ExtResource("encounters")
 Id = "prison"
 Tag = ExtResource("tag_realm_prison")
 Look = ExtResource("tag_look_garrison")

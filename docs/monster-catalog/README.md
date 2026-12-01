@@ -2,7 +2,7 @@
 
 The tables list every monster the dungeon spawns, realm by realm. Gameplay definitions and policies in Godot Resources are authoritative; this is a reference summary, not a second stat database. See [Monster authoring](../monster-authoring-design.md) for composition, [Level design](../level-design.md#encounters) for encounter budgets and persistence, and [Realm content](../realm-content.md#realm-by-realm) for how each realm's cast grows floor by floor.
 
-Each realm's encounter table (`scenes/levels/encounters/*_encounters.tres`, starting from `sunken_garrison.tres`) prices its packs against the floor's budget. Availability lists the depths where a monster's realm introduces it. Packs whose depth windows reach into later realms can return there at a third of their weight. Gatekeepers stay on their own floors. The realm's second floor turns its first two encounters into destructible nests, and its last floor holds its gatekeeper, if it has one.
+The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one file per pack in `packs/`) prices each floor's packs against its budget. Availability lists the depths where a pack's placement introduces it. Placements with an open window return on deeper floors at a third of their weight. Gatekeepers, nests and mimics stay with their realm (`*_encounters.tres`). The realm's second floor turns its first two encounters into destructible nests, and its last floor holds its gatekeeper, if it has one.
 
 ## Garrison, depths 1–5
 

@@ -40,13 +40,16 @@ public class GarrisonRoomPoolTest
 		using var scope = runner;
 		var generator = level.MapGenerator;
 		AssertString(generator.Rooms.ResourcePath).IsEqual(Preset);
-		var encounters = (RealmEncounterFactory)generator.MobFactory;
+		var encounters = (EncounterCatalog)generator.MobFactory;
+		var garrison = generator.Atlas.Realms[0];
 		string failure = "";
 		level.GenerationFailed += error => failure = error;
 		const ulong runSeed = 23;
 		// One floor of each kind: an ordinary floor, the nest floor and the gatekeeper floor.
-		foreach (uint depth in new[] { 0, RealmEncounterFactory.NestFloorIndex, encounters.GatekeeperFloorIndex }.Select(index => encounters.FirstDepth + (uint)index))
+		foreach (int floor in new[] { 1, RealmEncounterProfile.NestFloor, garrison.FloorCount })
 		{
+			uint depth = generator.Atlas.DepthOf(garrison, floor);
+			bool nestFloor = floor == RealmEncounterProfile.NestFloor, gatekeeperFloor = floor == garrison.FloorCount;
 			level.ConfigureGeneration(new RunState(runSeed), depth, null, null);
 			failure = "";
 			level.Generate();
@@ -54,9 +57,8 @@ public class GarrisonRoomPoolTest
 			AssertArray(TestFactories.ConnectivityFailures(generator).ToArray()).OverrideFailureMessage($"seed={runSeed} depth={depth}").IsEmpty();
 			// Every pack's members are placed, and stand together in one room around the pack's first member.
 			using var encounterRng = GenerationRandom.Create(generator.Seed, GenerationRandom.Monsters);
-			var packs = encounters.CreatePacks(depth, level.ThreatProfile, encounterRng);
-			int floor = encounters.FloorIndex(depth);
-			int replaced = floor == encounters.GatekeeperFloorIndex ? 1 : floor == RealmEncounterFactory.NestFloorIndex ? MapGenerator.NestsPerFloor : 0;
+			var packs = encounters.CreatePacks(generator.CurrentPlace, level.ThreatProfile, encounterRng);
+			int replaced = gatekeeperFloor ? 1 : nestFloor ? MapGenerator.NestsPerFloor : 0;
 			AssertInt(generator.EnemySpawnPoints.Count).IsEqual(replaced + packs.Skip(replaced).Sum(pack => pack.Members.Length));
 			var ordinary = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:") && !generator.Floor.IsNest(spawn));
 			foreach (var pack in ordinary.GroupBy(spawn => spawn.PersistentId[..spawn.PersistentId.LastIndexOf(':')]))
@@ -73,13 +75,13 @@ public class GarrisonRoomPoolTest
 				AssertBool(generator.Floor.IsOccupied(tile.X, tile.Y) || generator.Floor.IsInSpawnClearance(spawn.GlobalPosition))
 					.OverrideFailureMessage($"seed={runSeed} {spawn.PersistentId}").IsFalse();
 			}
-			AssertInt(generator.EnemySpawnPoints.Count(generator.Floor.IsNest)).IsEqual(floor == RealmEncounterFactory.NestFloorIndex ? MapGenerator.NestsPerFloor : 0);
-			AssertBool(level.CanDescend).IsEqual(floor != encounters.GatekeeperFloorIndex);
-			if (floor == encounters.GatekeeperFloorIndex) AssertInt(generator.EnemySpawnPoints.Count(spawn => spawn.PersistentId == level.Encounters.GatekeeperId)).IsEqual(1);
+			AssertInt(generator.EnemySpawnPoints.Count(generator.Floor.IsNest)).IsEqual(nestFloor ? MapGenerator.NestsPerFloor : 0);
+			AssertBool(level.CanDescend).IsEqual(!gatekeeperFloor);
+			if (gatekeeperFloor) AssertInt(generator.EnemySpawnPoints.Count(spawn => spawn.PersistentId == level.Encounters.GatekeeperId)).IsEqual(1);
 			AssertBool(generator.EnemySpawnPoints.All(spawn => generator.Floor.IsReachable(spawn.GlobalPosition))).IsTrue();
 			AssertString(UnreachableLoot(generator)).OverrideFailureMessage($"seed={runSeed} depth={depth}").IsEmpty();
 			// The shipped floor replays exactly, furnishing included; checked once, on the nest floor with its packs and nests.
-			if (floor == RealmEncounterFactory.NestFloorIndex)
+			if (nestFloor)
 			{
 				string first = Fingerprint(generator);
 				level.Generate();

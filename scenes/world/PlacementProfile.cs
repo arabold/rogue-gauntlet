@@ -4,9 +4,10 @@ using Godot;
 
 /// <summary>
 /// Where one piece of content belongs and how often: the tags a floor must carry (a realm, a motif), the floors of the
-/// realm it spans, its weight and the chance a run includes it at all. A room lists one placement per realm or role it
-/// appears in, so adding a room is one file and no realm lists it. Questions it does not set stay open: no tags means any
-/// floor, and a last floor of 0 means the realm's last.
+/// realm it spans, its weight, the chance a run includes it at all and, for content that keeps turning up after it was
+/// introduced (monster packs), the share of its weight it keeps on every deeper floor. Content lists one placement per
+/// realm or role it appears in, so adding a room or a pack is one file and no realm lists it. Questions it does not set
+/// stay open: no tags means any floor, and a last floor of 0 means the realm's last.
 /// </summary>
 [Tool, GlobalClass]
 public partial class PlacementProfile : Resource
@@ -23,6 +24,12 @@ public partial class PlacementProfile : Resource
 	[Export(PropertyHint.Range, "0,1,0.05")] public float RunChance { get; set; } = 1f;
 	/// <summary>A headline candidate: the special room of at most one floor per run, never drawn as an ordinary room.</summary>
 	[Export] public bool Headline { get; set; }
+	/// <summary>
+	/// Share of <see cref="Weight"/> the content keeps on every floor deeper than its window, in later realms too, such as
+	/// a realm's monsters returning below it; 0 ends it with its window. Needs exactly one realm among <see cref="Requires"/>,
+	/// whose window it continues.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float AfterwardsWeight { get; set; }
 
 	/// <summary>
 	/// Whether the content can appear at <paramref name="place"/> in its run: the floor carries every required tag, lies
@@ -33,6 +40,25 @@ public partial class PlacementProfile : Resource
 		place != null && Requires.All(tag => tag != null && place.Tags.Contains(tag))
 		&& place.Floor >= FirstFloor && place.Floor <= (LastFloor > 0 ? LastFloor : place.Realm.FloorCount)
 		&& InRun(place.RunSeed, key);
+
+	/// <summary>
+	/// The content's weight at <paramref name="place"/> deeper than its window (<see cref="IsAfter"/>): its
+	/// <see cref="AfterwardsWeight"/> share of <see cref="Weight"/> when its run includes it, otherwise 0.
+	/// </summary>
+	public float AfterwardsAt(FloorPlace place, string key) =>
+		IsAfter(place) && InRun(place.RunSeed, key) ? Weight * AfterwardsWeight : 0;
+
+	/// <summary>
+	/// Whether <paramref name="place"/> lies deeper than the last floor of this placement's window in the realm it requires,
+	/// carrying its other required tags, so content with an <see cref="AfterwardsWeight"/> turns up there.
+	/// </summary>
+	public bool IsAfter(FloorPlace place)
+	{
+		if (AfterwardsWeight <= 0 || place?.Atlas == null) return false;
+		var realm = place.Atlas.Realms.FirstOrDefault(realm => realm?.Tag != null && Requires.Contains(realm.Tag));
+		return realm != null && place.Depth > place.Atlas.DepthOf(realm, LastFloor > 0 ? LastFloor : realm.FloorCount)
+			&& Requires.All(tag => tag != null && (tag.Kind == WorldTagKind.Realm || place.Tags.Contains(tag)));
+	}
 
 	/// <summary>Whether the run of <paramref name="runSeed"/> includes this placement; always with a run chance of 1.</summary>
 	public bool InRun(ulong runSeed, string key)
@@ -50,6 +76,10 @@ public partial class PlacementProfile : Resource
 		if (FirstFloor < 1 || (LastFloor > 0 && LastFloor < FirstFloor)) errors.Add($"{owner}: a placement's window must start at floor 1 or later and not end before it starts.");
 		if (!float.IsFinite(Weight) || Weight <= 0) errors.Add($"{owner}: a placement's weight must be positive.");
 		if (!float.IsFinite(RunChance) || RunChance < 0 || RunChance > 1) errors.Add($"{owner}: a placement's run chance must be between zero and one.");
+		if (!float.IsFinite(AfterwardsWeight) || AfterwardsWeight < 0 || AfterwardsWeight > 1)
+			errors.Add($"{owner}: a placement's afterwards weight must be between zero and one.");
+		else if (AfterwardsWeight > 0 && Requires.Count(tag => tag?.Kind == WorldTagKind.Realm) != 1)
+			errors.Add($"{owner}: a placement that continues after its window must require exactly one realm.");
 		return errors.ToArray();
 	}
 }

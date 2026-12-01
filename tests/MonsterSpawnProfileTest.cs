@@ -17,27 +17,28 @@ public class MonsterSpawnProfileTest
 	[TestCase]
 	public void ASharedMissingHabitatScalesThePackOnce()
 	{
-		using var pair = new MobSpawnEntry { Members = [Ghoul, Zombie], Weight = 4 };
-		using var skeleton = new MobSpawnEntry { Members = [Skeleton], Weight = 1 };
-		using var realm = new RealmEncounterFactory { FirstDepth = 4, HasGatekeeper = false, Entries = [pair, skeleton] };
-		using var reference = new MobSpawnEntry { Members = pair.Members, Weight = 1 };
-		using var equalOdds = new RealmEncounterFactory { FirstDepth = 4, HasGatekeeper = false, Entries = [reference, skeleton] };
+		var test = new Realm { Id = "test", Tag = new WorldTag { Id = "test", Kind = WorldTagKind.Realm }, Look = TestFactories.Look("garrison"), FloorCount = 5 };
+		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
+		MonsterPack Pack(string id, string[] members, float weight) =>
+			new() { Id = id, Members = members, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
+		using var realm = new EncounterCatalog { Packs = [Pack("pair", [Ghoul, Zombie], 4), Pack("skeleton", [Skeleton], 1)] };
+		using var equalOdds = new EncounterCatalog { Packs = [Pack("pair", [Ghoul, Zombie], 1), Pack("skeleton", [Skeleton], 1)] };
 		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
-		var graveyard = new HashSet<string> { "graveyard" };
-		var noRoom = new HashSet<string> { "barracks" };
+		var graveyard = new HashSet<WorldTag> { TestFactories.RoomTag("graves") };
+		var noRoom = new HashSet<WorldTag> { TestFactories.RoomTag("barracks") };
 		int pairsWithRoom = 0, pairsWithoutRoom = 0;
 		for (ulong seed = 1; seed <= 24; seed++)
 		{
 			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
 			ulong start = rng.State;
-			string without = realm.CreatePacks(4, threat, rng, landRoomTypes: noRoom)[0].Members[0].ResourcePath;
+			string without = realm.CreatePacks(place, threat, rng, landRoomTags: noRoom)[0].Members[0].ResourcePath;
 			rng.State = start;
-			string expected = equalOdds.CreatePacks(4, threat, rng, landRoomTypes: graveyard)[0].Members[0].ResourcePath;
+			string expected = equalOdds.CreatePacks(place, threat, rng, landRoomTags: graveyard)[0].Members[0].ResourcePath;
 			AssertString(without).OverrideFailureMessage($"First draw for seed {seed}").IsEqual(expected);
 			rng.State = start;
-			string with = realm.CreatePacks(4, threat, rng, landRoomTypes: graveyard)[0].Members[0].ResourcePath;
+			string with = realm.CreatePacks(place, threat, rng, landRoomTags: graveyard)[0].Members[0].ResourcePath;
 			rng.State = start;
-			AssertString(realm.CreatePacks(4, threat, rng)[0].Members[0].ResourcePath).IsEqual(with);
+			AssertString(realm.CreatePacks(place, threat, rng)[0].Members[0].ResourcePath).IsEqual(with);
 			if (with == Ghoul) pairsWithRoom++;
 			if (without == Ghoul) pairsWithoutRoom++;
 		}
@@ -81,8 +82,7 @@ public class MonsterSpawnProfileTest
 		AssertBool(replayed).IsTrue();
 
 		// Isolate the authored pair on a floor with suitable rooms, independent of which other packs draw first.
-		using var pairOnly = (RealmEncounterFactory)level.MapGenerator.MobFactory.Duplicate();
-		pairOnly.Entries = pairOnly.Entries.Where(entry => entry.Members.Contains(Ghoul)).ToArray();
+		using var pairOnly = new EncounterCatalog { Packs = [.. ((EncounterCatalog)level.MapGenerator.MobFactory).Packs.Where(pack => pack.Members.Contains(Ghoul))] };
 		level.MapGenerator.MobFactory = pairOnly;
 		TestFactories.Regenerate(level, 23, 4);
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
