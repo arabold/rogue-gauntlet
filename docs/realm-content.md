@@ -57,10 +57,10 @@ The Garrison is the graveyard's only realm. Its upper floors are the living garr
 | --- | --- | --- | --- | --- | --- |
 | *Monsters* | bats, nymphs, orc grunts, spearmen, warbands, guard posts | + bat roosts | + grunt trios | | + the Minotaur |
 | *Headline* | shop | room | room | room | the Minotaur |
-| *Plans* | prison, hallway | prison, cluster, hallway | prison, cluster, hallway | prison, cluster | boss |
+| *Plans* | hallway | hallway, cluster | hallway, cluster | hallway, cluster | boss |
 | *Motifs* | | `warband` on 2–3 of 2–5 | | | |
 | prison block, guardroom, storage | ● | ● | ● | ● | ● |
-| cells | *plan* | *plan* | *plan* | *plan* | — |
+| cells | ● | ● | ● | ● | — |
 | partitioned storage | ● | ● | ● | ● | — |
 | kitchen | ● | ● | — | — | — |
 | fenced walkway | — | ● | ● | ● | — |
