@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterPack" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/encounters/MonsterPack.cs" id="pack"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+
+[sub_resource type="Resource" id="placement_cathedral"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_cathedral")]
+FirstFloor = 3
+Weight = 6.0
+AfterwardsWeight = 0.33
+
+[resource]
+script = ExtResource("pack")
+Id = "imp_flock"
+Members = PackedStringArray("res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/demon/imp.tscn")
+Placements = [SubResource("placement_cathedral")]

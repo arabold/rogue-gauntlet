@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/demon/imp.tscn" id="imp"]
+[ext_resource type="Resource" path="res://scenes/enemies/demon/imp_summoned_definition.tres" id="definition"]
+
+[node name="SummonedImp" instance=ExtResource("imp")]
+Definition = ExtResource("definition")
+
+[node name="DeathComponent" parent="."]
+RewardsEnabled = false
+Delay = 1.5
+FadeDuration = 0.5

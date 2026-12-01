@@ -31,6 +31,12 @@ public partial class StatusCondition : Resource
 	/// </summary>
 	[Export] public string DeepenMessage { get; set; } = "";
 
+	/// <summary>
+	/// What the log says each time the condition lands on the hero again while it lasts, in order, the last line repeating
+	/// (poison: worse, then much worse). Empty stays silent.
+	/// </summary>
+	[Export] public string[] WorsenMessages { get; set; } = [];
+
 	/// <summary>What the log says when the condition's last source ends on the hero. Empty ends silently.</summary>
 	[Export] public string EndMessage { get; set; } = "";
 }

@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="PackedScene" path="res://scenes/magic/missile/magic_missile_air.tscn" id="missile"]
+[ext_resource type="PackedScene" path="res://scenes/effects/staff_muzzle_burst_air.tscn" id="muzzle"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/dagger.tres" id="jab_contact"]
+
+[sub_resource type="Resource" id="volley_attack"]
+script = ExtResource("attack_definition")
+IsRanged = true
+DefenseTraits = 3
+ProjectileScene = ExtResource("missile")
+MuzzleEffectScene = ExtResource("muzzle")
+ProjectilePattern = 1
+ProjectileCount = 3
+SpreadAngle = 30.0
+ProjectileSpeed = 11.0
+ProjectileAimLockDuration = 0.25
+Range = 14.0
+Element = 3
+ProjectileStagger = 0.06
+HomingTurnRate = 90.0
+HomingDelay = 0.15
+PoiseDamage = 4.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="volley"]
+resource_name = "Spark volley"
+script = ExtResource("attack_action")
+Cooldown = 3.3
+MinimumRange = 3.0
+MaximumRange = 12.0
+Attack = SubResource("volley_attack")
+Style = &"staff.cast"
+Duration = 1.1
+MinDamage = 1.0
+MaxDamage = 2.0
+
+[sub_resource type="Resource" id="jab_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("jab_contact")
+PoiseDamage = 6.0
+Knockback = 3.5
+ForcePushback = true
+HitStopDuration = 0.03
+FacingLockLead = 0.1
+WindUpTurnRate = 360.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="jab"]
+resource_name = "Staff jab"
+script = ExtResource("attack_action")
+Cooldown = 2.5
+MaximumRange = 1.8
+Attack = SubResource("jab_attack")
+Style = &"staff.jab"
+Duration = 1.3
+MinDamage = 2.0
+MaxDamage = 4.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("volley"), SubResource("jab")]

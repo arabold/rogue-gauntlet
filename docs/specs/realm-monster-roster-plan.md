@@ -38,13 +38,13 @@ Every threat is a status payload on an attack, a spell or a passive reaction, or
 | Confusion | — | — | *Gas spores* | — | — | Kill spores at range; keep away from pits and water while confused |
 | Blindness | — | — | — | *Yellow lights* | *Cultists' flash*, *yellow lights* | Kill lights at range; turn away from a cultist's flash |
 | Chill and freeze | — | Ghosts' chill | — | — | Vampire Overlord's frost nova | Break off before the chill freezes; keep out of the nova's ring |
-| Burn | Skeleton mage's fireball | — | — | — | *Horned demon's fire stomp*, the Overlord's fireball | Dodge the cone and the ring |
+| Burn | Skeleton mage's fireball | — | — | — | Horned demons' burning cleave, the Overlord's fireball | Dodge the cone and the ring |
 | Hold | Web | — | Goo bind, *lichen's root*, *the tentacle's grasp* | — | Petrification, the Vigil Eye's paralysis, *mummies' bind* | Dodge the tell; spells and bolts against what punishes melee; blunt weapons break a grasper's poise |
 | Armor and attributes | — | — | Acid burn, *aquator's rust* | *Rattlesnake's sap* | Wraith drain, *vampire bat drain* | Kill them first; armor swaps |
 | Theft | — | Nymph, *leprechaun* | — | *Leprechaun* | — | Kill thieves first, at range |
-| Offspring | Bone nests, *brood mother* | Bat roosts | Slime vats | *Ant queen*, *gnome king* | Medusa's snakes, *reliquary* | Kill the source; area spells for what it already called |
+| Offspring | Bone nests, *brood mother* | Bat roosts | Slime vats | *Ant queen* | Medusa's snakes, horned demons' imps, *reliquary* | Kill the source; area spells for what it already called |
 | Support | Skeleton mage heals | Shaman heals, captain rallies | — | — | *Cultists ward* | Focus and interrupt the supporter |
-| Packs | Rat hordes, skeleton warbands | Orc warbands, bat swarms, ghost pairs | Rat hordes, blob trios | *Gnome mobs*, ant pairs | *Imp flocks* | Sweeps, area spells, chokepoints |
+| Packs | Rat hordes, skeleton warbands | Orc warbands, bat swarms, ghost pairs | Rat hordes, blob trios | Kobold bands, ant pairs | Imp flocks | Sweeps, area spells, chokepoints |
 | Ambush | — | Mimics | Snakes, tentacles | *Piercers* | *Gargoyles*, *phantoms* | Read the tells, test chests |
 
 Each realm adds threats the one above lacked, and returning monsters keep the earlier ones in play: the Prison theft and chill; the Sewer acid, rust, grasping and confusion; the Mines blindness, strength sap and called allies; the Cathedral petrification, paralysis, drain, burning and warding.
@@ -64,13 +64,10 @@ Each realm adds threats the one above lacked, and returning monsters keep the ea
 | Vampire bat | NetHack | Swarmer | The giant bat in black and red; a draining bite | Variant: giant bat |
 | Gas spore | NetHack | Fodder | The Vigil Eye's grey-green twin; bursts into confusing spores | Variant: Vigil Eye |
 | Yellow light | NetHack | Fodder | A glowing orb that bursts into a blinding flash | Variant: Vigil Eye |
-| Gnome, gnome lord, gnome king | NetHack | Fodder, shooter, caster | The mine's workers: mobs that flee when hurt, lords with small crossbows, a king who calls more gnomes | Concept (gnome) |
-| Leprechaun | Rogue `L` | Fodder | Darts in, steals gold and blinks away; killing it first drops the gold | Variant: a gnome tier |
+| Leprechaun | Rogue `L` | Fodder | Darts in, steals gold and blinks away; killing it first drops the gold | Variant: a kobold tier |
 | Mummy, ancient mummy | NetHack | Brute | Slow, in loose wraps; its grab binds the hero. The ancient tier is the Cathedral's | Kit |
 | Aquator | Rogue `A` | Standard | Shambles out of the water; its touch rusts armor | Concept, Tripo |
 | Piercer | NetHack | Standard | Clings to cavern ceilings, drops on whoever walks beneath, then crawls | Concept, Tripo |
-| Imp | NetHack | Swarmer | A small flying demon that blinks around the hero and claws | Kit |
-| Horned demon | — | Brute | A hellfire brute with a cleave and a fire stomp | Variant: the Minotaur, or new |
 | Cultist | NetHack aligned priest | Caster | The temple's fallen faithful: a blinding flash, a ward on nearby allies | Concept (dark wizard) |
 | Gargoyle | NetHack | Brute | Waits as a statue in shrines, then dives and flies; stone skin | Tripo |
 | Phantom | Rogue `P` | Standard | Always invisible but for a shimmer, its footsteps and its hits | Variant: wraith |
@@ -92,10 +89,10 @@ What each floor adds; ◆ prefers a motif, and a tag names the rooms a monster p
 
 | Floor | Garrison | Prison | Sewer | Mines | Cathedral |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Rats prefer `stores` | — | — | Gnome mobs and lords ◆ `worked`; leprechauns | Cultists; gargoyles in `shrine` |
-| 2 | — | — | Gas spores | Gnome king ◆ `worked` | The reliquary; phantoms |
-| 3 | Spiderlings ◆ `decay`; ghoul and zombie ◆ `undead` | Leprechauns visit | Aquators ◆ `flooded`, in `water`; giant rats in the rat king's nest | Black ants and yellow lights ◆ `crystals`; piercers in `caverns` | Imps; vampire bats ◆ `vampire` |
-| 4 | Brood mother ◆ `decay`; mummies in `graves` and `crypt` ◆ `undead` | — | Lichens ◆ `moss` | The ant queen; rattlesnakes in `ruins` | Horned demons ◆ `hellfire`; ancient mummies in `crypt` |
+| 1 | Rats prefer `stores` | — | — | Leprechauns | Cultists; gargoyles in `shrine` |
+| 2 | — | — | Gas spores | — | The reliquary; phantoms |
+| 3 | Spiderlings ◆ `decay`; ghoul and zombie ◆ `undead` | Leprechauns visit | Aquators ◆ `flooded`, in `water`; giant rats in the rat king's nest | Black ants and yellow lights ◆ `crystals`; piercers in `caverns` | Vampire bats ◆ `vampire` |
+| 4 | Brood mother ◆ `decay`; mummies in `graves` and `crypt` ◆ `undead` | — | Lichens ◆ `moss` | The ant queen; rattlesnakes in `ruins` | Ancient mummies in `crypt` |
 | 5 | — | — | — | — | The Vampire Overlord |
 
 Wanderers keep one placement from their first floor and return everywhere below, as the ghost does from the Prison: the gas spore from the Sewer, the leprechaun at home in the Mines with a low-weight visit in the Prison; each special is at most one a floor. The ghost prefers `graves` and `crypt` wherever they are built, so it gathers in the Cathedral's crypts as it returns (decision 4 covers the Garrison's graves).
@@ -115,7 +112,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 | Rust and sap | Aquator, rattlesnake | `StatModifierBuff`s with harmful conditions, so cures end them: the scroll of weakness's `weakened` buff at a duration of seconds for the sap, the same class on Armor for rust |
 | Gold theft | Leprechaun | `TheftComponent` takes gold as a `Gold` item, so carrying it, escaping and dropping it on death work as for stolen items |
 | Ward allies | Cultist | `MonsterSpellAction` with `AllyTargetSelector` and `BuffSpellEffect`, as the captain's rally, casting an Armor `StatModifierBuff` that shows `iron_skin`. Its cooldown is at least its duration, and cultists join only some packs, so idle wards cost no per-frame ally scans |
-| Call allies | Ant queen, brood mother, gnome king | `SummonSpell` with a `SummonProfile` each |
+| Call allies | Ant queen, brood mother | `SummonSpell` with a `SummonProfile` each |
 | Ambush openers | Piercer, gargoyle, mimic | `OpensAmbush` actions: the piercer's drop, its indicator marking the floor below; the gargoyle's dive from a statue disguise; the mimic's surprise chomp |
 | Permanent invisibility | Phantom | The actor's Invisible setting, never dropped |
 
@@ -125,7 +122,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 
 - **Packs:** each new pack is a `MonsterPack` in `scenes/levels/encounters/packs/`, listed in `encounter_catalog.tres`, with a matching archetype pack in `scripts/balance/params.py`; `simulate.py audit --only encounters` checks them.
 - **Motif preference and the audit:** `PlacementProfile` gains the `Prefers` and `PreferWeight` the [world placement plan](world-placement-plan.md#types) designed. The audit keys each placement by its realm tag alone; it should evaluate placements over the atlas's floors as `PlacementProfile.Fits` does, so motif weighting shows in its numbers.
-- **Summoners:** `derive` treats a monster's first damaging action as its primary attack, and the caster archetype prices homing darts and a heal. Derive from the game's `PrimaryOffense` instead, and price a summon as support: the summoned monster's threat times its `MaximumAlive`. This settles Medusa's hand-set threat and the summoned snake's off-target stats, and prices the ant queen, brood mother and gnome king.
+- **Summoners:** `derive` treats a monster's first damaging action as its primary attack, and the caster archetype prices homing darts and a heal. Derive from the game's `PrimaryOffense` instead, and price a summon as support: the summoned monster's threat times its `MaximumAlive`. This settles Medusa's hand-set threat and the summoned snake's off-target stats, and prices the ant queen and brood mother. The horned demon's summoned imp waits on the same fix.
 - **Variants:** a tier is its own definition (archetype, `BalanceDepth`, threat) on its own scene, which instances the first tier's and overrides its material or scale; it keeps its own combat profile ([attack kits](monster-attack-kits-plan.md#family-tiers)).
 - **Room tags:** a new tag is a `WorldTag` of kind `Room` and an entry in each room type's `Tags`; monsters prefer it through their spawn profile and never name a room type.
 - **Cathedral:** a `cathedral_encounters.tres` named as `cathedral.tres`'s `Encounters`, with the Vampire Overlord as gatekeeper, the reliquary and a `MimicChance`. Today the audit reports the Overlord far off target (threat 1 against 38), so his two forms need a `derive` pass and a gatekeeper fit for his hall first. Until then the Cathedral has no nests, gatekeeper or mimics.
@@ -144,8 +141,8 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 2. **Balance for summoners.** Derive from `PrimaryOffense` and price summons.
 3. **Variants.** Black ant, ant queen, giant rat, brood mother, lichen (root), rattlesnake (sap), vampire bat (drain).
 4. **The Cathedral's gatekeeper.** The Vampire Overlord with the Cathedral's encounter profile.
-5. **The Cathedral's cast.** Imp and horned demon with the `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths); cultist (ward), gargoyle, phantom, mummies and the reliquary with the shared spawner data.
-6. **Sewer and Mines remainder.** Aquator (rust), the gnome family, leprechaun (gold theft) and piercer.
+5. **The Cathedral's cast.** The `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths) for the horned demons to prefer; cultist (ward), gargoyle, phantom, mummies and the reliquary with the shared spawner data.
+6. **Sewer and Mines remainder.** Aquator (rust), leprechaun (gold theft) and piercer.
 7. **The other orbs.** Gas spore and yellow light (bursts).
 
 ## Decided
@@ -158,6 +155,8 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 6. **The Vigil Eye replaces the floating eye** (2026-12-01): a Cathedral shooter whose gaze ray hurts at range and whose melee contact paralyzes.
 7. **No living roots** (2026-12-01): the tentacle is the only grasper for now.
 8. **No revive and no fire weakness for the troll** (2026-12-01): the stone golem already rises again, so the Mines' gatekeeper does not; a fire weakness can wait.
+9. **Kobolds replace the gnome family** (2026-12-01) as the Mines' workers: kobolds and their shamans; the leprechaun becomes a kobold tier.
+10. **The horned demon calls imps** (2026-12-01) instead of a fire stomp: a burning greatsword cleave and a summon. Imps also come in flocks, on foot rather than flying.
 
 ## Open decisions
 

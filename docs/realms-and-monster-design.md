@@ -27,10 +27,10 @@ Each realm lies beneath the one above and is older than it, so the descent reads
 | 1–5 | Garrison | A feudal keep sinking into its own tombs | The top layer: the era sinking now |
 | 6–10 | Prison | The keep's dungeon, taken over by an orc warband | Beneath the keep, in the same era |
 | 11–15 | Sewer | The jail's drains, down into the cisterns of an older, classical city | The keep was built on that city |
-| 16–20 | Mines | Bedrock: a gnome mine giving way to crystal caves and the ruins of a jungle people | Below the built city lies rock, dug for its crystals |
+| 16–20 | Mines | Bedrock: a kobold mine giving way to crystal caves and the ruins of a jungle people | Below the built city lies rock, dug for its crystals |
 | 21–25 | Cathedral | The temple the oldest faith built around the World-Anchor, hewn into the bedrock and hellish below, where the Anchor has melted the rock into lava | The bottom of all history; the miners broke into it from above |
 
-- **The Anchor's seep.** The crystals are the Anchor's power seeping up through the rock. They thicken the deeper the hero goes, the gnomes mine them, they light the underground lakes of the deep mine, and they light the temple below.
+- **The Anchor's seep.** The crystals are the Anchor's power seeping up through the rock. They thicken the deeper the hero goes, the kobolds mine them, they light the underground lakes of the deep mine, and they light the temple below.
 - **The temple.** The Cathedral is the oldest place of the run. Its faithful still tend the upper floors, candlelit and lit by the crystals. Below, the Anchor's pull has melted the bedrock: the halls of its priest, a vampire who has outlived his faith, stand among lava, fire and brimstone. Depth 25, the Anchor Sanctum, is the temple's altar, where the chain plunges into a lava lake, and the priest is the Anchor's guardian.
 - **One continuous place.** Each realm's look builds up over its floors, the next realm leaks into the last floors of the one above ([realm transitions](specs/realm-transitions-plan.md)), and every floor brings new rooms, set dressing, monsters and gear ([floor progression](specs/floor-progression-plan.md)).
 

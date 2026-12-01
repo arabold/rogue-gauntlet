@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MeleeAttackProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/attacks/MeleeAttackProfile.cs" id="profile"]
+[ext_resource type="PackedScene" path="res://scenes/effects/melee_swoosh_slash.tscn" id="swoosh"]
+
+[resource]
+script = ExtResource("profile")
+Volume = 0
+Reach = 4.6
+Width = 3.6
+CenterHeight = 1.6
+ArcDegrees = 150.0
+EngagementMargin = 0.5
+SwooshScene = ExtResource("swoosh")

@@ -1,0 +1,111 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-monsters/demon/greatsword_hellfire.glb" id="1_glb"]
+[ext_resource type="Script" uid="uid://d3b0cqg4qa73" path="res://scenes/effects/FlickeringLight.cs" id="glow_light"]
+[ext_resource type="Resource" path="res://scenes/effects/flicker_profiles/flame.tres" id="glow_flicker"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/FireMask.png" id="fire_mask"]
+[ext_resource type="Texture2D" path="res://scenes/effects/world/textures/ember.svg" id="ember_tex"]
+
+[sub_resource type="Gradient" id="fire_grad"]
+offsets = PackedFloat32Array(0, 0.2, 0.65, 1)
+colors = PackedColorArray(1, 0.85, 0.25, 0, 1, 0.65, 0.12, 0.9, 1, 0.22, 0.02, 0.65, 0.35, 0.04, 0.01, 0)
+
+[sub_resource type="GradientTexture1D" id="fire_ramp"]
+gradient = SubResource("fire_grad")
+
+[sub_resource type="StandardMaterial3D" id="fire_mat"]
+transparency = 1
+shading_mode = 0
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("fire_mask")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+emission_enabled = true
+emission = Color(1, 0.35, 0.04, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="QuadMesh" id="fire_quad"]
+material = SubResource("fire_mat")
+size = Vector2(0.32, 0.48)
+
+[sub_resource type="ParticleProcessMaterial" id="fire_proc"]
+emission_shape = 3
+emission_box_extents = Vector3(0.16, 0.78, 0.08)
+direction = Vector3(0, 1, 0)
+spread = 22.0
+initial_velocity_min = 0.45
+initial_velocity_max = 1.1
+gravity = Vector3(0, 0.5, 0)
+scale_min = 0.6
+scale_max = 1.25
+color_ramp = SubResource("fire_ramp")
+
+[sub_resource type="StandardMaterial3D" id="ember_mat"]
+transparency = 1
+shading_mode = 0
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember_tex")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+emission_enabled = true
+emission = Color(1, 0.55, 0.12, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="QuadMesh" id="ember_quad"]
+material = SubResource("ember_mat")
+size = Vector2(0.06, 0.09)
+
+[sub_resource type="ParticleProcessMaterial" id="ember_proc"]
+emission_shape = 3
+emission_box_extents = Vector3(0.16, 0.78, 0.08)
+direction = Vector3(0, 1, 0)
+spread = 32.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.4
+gravity = Vector3(0, 0.8, 0)
+scale_min = 0.5
+scale_max = 1.15
+color_ramp = SubResource("fire_ramp")
+
+[node name="GreatswordHellfire" type="Node3D"]
+
+[node name="greatsword_hellfire" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(0, 0.35, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(0, 2.15, 0)
+
+[node name="GlowLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.15, 0)
+light_color = Color(1, 0.45, 0.12, 1)
+light_specular = 0.0
+omni_range = 4.0
+script = ExtResource("glow_light")
+Energy = 1.6
+Profile = ExtResource("glow_flicker")
+
+[node name="BladeFlames" type="GPUParticles3D" parent="."]
+position = Vector3(0, 1.18, 0)
+cast_shadow = 0
+emitting = true
+amount = 40
+lifetime = 0.5
+local_coords = false
+process_material = SubResource("fire_proc")
+draw_pass_1 = SubResource("fire_quad")
+
+[node name="BladeEmbers" type="GPUParticles3D" parent="."]
+position = Vector3(0, 1.18, 0)
+cast_shadow = 0
+emitting = true
+amount = 24
+lifetime = 0.85
+local_coords = false
+process_material = SubResource("ember_proc")
+draw_pass_1 = SubResource("ember_quad")
