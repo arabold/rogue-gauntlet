@@ -2,6 +2,7 @@ using Godot;
 using System;
 
 /// <summary>A dungeon surface's light response, selected by the mesh library's authored item-name prefixes.</summary>
+[Tool]
 [GlobalClass]
 public partial class SurfaceFinishProfile : Resource
 {
