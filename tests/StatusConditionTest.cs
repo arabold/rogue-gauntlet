@@ -137,6 +137,38 @@ public partial class StatusConditionTest
 	}
 
 	[TestCase]
+	public void AnEscalatingBuffDeepensOneStepPerApplicationAndStartsOverAfterItsPeak()
+	{
+		(BuffController controller, _) = NewController();
+		StatusCondition[] steps = [new() { Harmful = true }, new() { Harmful = true }, new() { Harmful = true }];
+		var peak = new Buff { Name = "Freeze", Duration = 1.5f, Condition = steps[2] };
+		var chill = new Buff { Name = "Chill", Duration = 4f, Condition = steps[0],
+			EscalatesTo = new Buff { Name = "Deep chill", Duration = 4f, Condition = steps[1], EscalatesTo = peak } };
+		int Deepest() => System.Array.FindLastIndex(steps, controller.HasCondition);
+
+		for (int step = 0; step < steps.Length; step++)
+		{
+			AssertInt((int)controller.ApplyBuff(chill)).IsEqual((int)BuffApplication.Applied);
+			// Each deeper step replaces the one it grew from.
+			AssertInt(Deepest()).IsEqual(step);
+			AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
+		}
+		// At the peak another application neither stacks nor holds it on, and once it ends the chain starts over.
+		controller.ActiveBuffs[0]._PhysicsProcess(1.0);
+		AssertInt((int)controller.ApplyBuff(chill)).IsEqual((int)BuffApplication.Rejected);
+		controller.ActiveBuffs[0]._PhysicsProcess(1.0);
+		controller._PhysicsProcess(0.0);
+		AssertInt(Deepest()).IsEqual(-1);
+		controller.ApplyBuff(chill);
+		AssertInt(Deepest()).IsEqual(0);
+
+		// A chain that loops back never ends, so it is not a valid buff.
+		var loop = new Buff { Name = "Loop", Duration = 1f };
+		loop.EscalatesTo = new Buff { Name = "Back", Duration = 1f, EscalatesTo = loop };
+		AssertBool(loop.IsValid).IsFalse();
+	}
+
+	[TestCase]
 	public void ConditionIdentitySurvivesItemCreation()
 	{
 		// ItemFactory deep-duplicates definitions, so each item gets its own copy of an embedded buff. The

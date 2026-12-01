@@ -26,6 +26,15 @@ public partial class Buff : Resource
     [Export] public bool CuresAfflictions { get; set; }
 	/// <summary>Whether a repeated application refreshes the current activation or creates another.</summary>
 	[Export] public BuffStacking Stacking { get; set; }
+	/// <summary>
+	/// The step a repeated application deepens into: applying this buff to a target already under it ends that
+	/// activation and applies <see cref="EscalatesTo"/> instead, which may escalate in turn. Each application then
+	/// deepens a chain of steps by one while the target stays under it (a ghost's chill: slowed, slower, slowest,
+	/// frozen), and the chain starts over at its first step once the step it reached has ended. The last step is the
+	/// peak: applications while it lasts change nothing, so repeated hits cannot hold it on. Every later step must be
+	/// timed. Empty for an ordinary buff, which follows its <see cref="Stacking"/>.
+	/// </summary>
+	[Export] public Buff EscalatesTo { get; set; }
 
 	/// <summary>Saved as its own file, so it has a stable identity that saves and refreshes can name.</summary>
 	public bool HasSavedIdentity => !string.IsNullOrEmpty(ResourcePath) && !IsBuiltIn();
@@ -36,9 +45,33 @@ public partial class Buff : Resource
 	/// </summary>
 	public string RefreshKey => Stacking == BuffStacking.Refresh && HasSavedIdentity ? ResourcePath : "";
 
-	/// <summary>Authoring rules every source can check: a finite duration, and a file for a refreshing buff.</summary>
+	/// <summary>
+	/// Authoring rules every source can check: a finite duration, a file for a refreshing buff, and an escalation chain
+	/// that ends (see <see cref="EscalatesTo"/>).
+	/// </summary>
 	public virtual bool IsValid => float.IsFinite(Duration) && Duration >= 0 && System.Enum.IsDefined(Stacking)
-		&& (Stacking != BuffStacking.Refresh || HasSavedIdentity);
+		&& (Stacking != BuffStacking.Refresh || HasSavedIdentity) && HasValidEscalation;
+
+	/// <summary>
+	/// Whether the <see cref="EscalatesTo"/> chain ends without revisiting a step, and each later step is a valid timed buff:
+	/// a permanent step would never let go.
+	/// </summary>
+	private bool HasValidEscalation
+	{
+		get
+		{
+			if (EscalatesTo == null) return true;
+			var steps = new System.Collections.Generic.List<Buff> { this };
+			for (var step = EscalatesTo; step != null; step = step.EscalatesTo)
+			{
+				if (steps.Contains(step)) return false;
+				steps.Add(step);
+			}
+			for (int index = 1; index < steps.Count; index++)
+				if (steps[index].Duration <= 0 || !steps[index].IsValid) return false;
+			return true;
+		}
+	}
 
 	/// <summary>Rejects targets that do not provide the capabilities required by this effect.</summary>
 	public virtual bool CanApplyTo(IBuffTarget target) => target?.Health?.IsDead != true;
