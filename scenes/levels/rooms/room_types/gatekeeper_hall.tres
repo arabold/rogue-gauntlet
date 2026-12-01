@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=53 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=64 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -40,6 +40,15 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/deep_crystal_walls.tres" id="w_deep_crystal_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="w_mossy_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="w_overgrown_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
 
 [sub_resource type="Resource" id="RectangleShape_hall"]
 script = ExtResource("rectangle")
@@ -147,6 +156,28 @@ WallChance = 1.0
 Density = 0.09
 metadata/_custom_type_script = ExtResource("scatter")
 
+[sub_resource type="Resource" id="ScatterStep_moss_growth"]
+script = ExtResource("scatter")
+Id = "moss_growth"
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_moss")]
+Content = [ExtResource("mushrooms"), ExtResource("fern"), ExtResource("g_broadleaf")]
+WallChance = 0.85
+Density = 0.04
+Chance = 0.8
+metadata/_custom_type_script = ExtResource("scatter")
+
+[sub_resource type="Resource" id="ScatterStep_root_growth"]
+script = ExtResource("scatter")
+Id = "root_growth"
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_roots")]
+Content = [ExtResource("g_roots_surface"), ExtResource("g_roots_knot")]
+WallChance = 0.6
+Density = 0.04
+Chance = 0.9
+metadata/_custom_type_script = ExtResource("scatter")
+
 [resource]
 script = ExtResource("room_type")
 Id = "gatekeeper_hall"
@@ -156,7 +187,7 @@ MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 1.0
 MaxPocketShare = 0.0
-Walls = [ExtResource("pillared_walls"), ExtResource("arched_walls"), ExtResource("stone_walls"), ExtResource("slimy_walls"), ExtResource("cave_walls")]
+Walls = [ExtResource("pillared_walls"), ExtResource("arched_walls"), ExtResource("stone_walls"), ExtResource("slimy_walls"), ExtResource("cave_walls"), ExtResource("w_veined_cave_walls"), ExtResource("w_deep_crystal_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("decorated_bordered"), ExtResource("stone_floor"), ExtResource("cobble_floor"), ExtResource("drained_flagstones"), ExtResource("grated_flagstones"), ExtResource("bricks_bordered_flagstones"), ExtResource("flagstones_ruined_floor"), ExtResource("flagstones_bordered_checker")]
-Steps = [SubResource("CornersStep_fixtures"), SubResource("AlongWallsStep_statuary"), SubResource("WallDecorStep_torches"), SubResource("WallDecorStep_lanterns"), SubResource("WallDecorStep_banners"), SubResource("WallDecorStep_trophies"), SubResource("AlongWallsStep_pipework"), SubResource("ScatterStep_remains"), SubResource("ScatterStep_growth")]
+Steps = [SubResource("CornersStep_fixtures"), SubResource("AlongWallsStep_statuary"), SubResource("WallDecorStep_torches"), SubResource("WallDecorStep_lanterns"), SubResource("WallDecorStep_banners"), SubResource("WallDecorStep_trophies"), SubResource("AlongWallsStep_pipework"), SubResource("ScatterStep_remains"), SubResource("ScatterStep_growth"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
 metadata/_custom_type_script = ExtResource("room_type")

@@ -50,10 +50,17 @@ public partial class RoomType : RoomDefinition
 
 	[Export(PropertyHint.Range, "1,16")] public int Attempts { get; set; } = 8;
 
-	/// <summary>The wall styles a room built in <paramref name="look"/> draws from; null takes every style.</summary>
-	public WallStyle[] WallsIn(WorldTag look) => Walls.Where(style => WorldTag.Allows(style.Looks, look)).ToArray();
-	public FloorStyle[] FloorsIn(WorldTag look) => Floors.Where(style => WorldTag.Allows(style.Looks, look)).ToArray();
+	/// <summary>
+	/// The wall styles a room built in <paramref name="look"/> draws from on a floor carrying <paramref name="motifs"/>
+	/// (<see cref="WorldTag.Suits"/>); a null look or null motifs (previews) take every style.
+	/// </summary>
+	public WallStyle[] WallsIn(WorldTag look, IReadOnlySet<WorldTag> motifs = null) =>
+		Walls.Where(style => WorldTag.Allows(style.Looks, look) && WorldTag.Suits(style.Motifs, motifs)).ToArray();
+	public FloorStyle[] FloorsIn(WorldTag look, IReadOnlySet<WorldTag> motifs = null) =>
+		Floors.Where(style => WorldTag.Allows(style.Looks, look) && WorldTag.Suits(style.Motifs, motifs)).ToArray();
 	public FurnishingStep[] StepsIn(WorldTag look) => Steps.Where(step => WorldTag.Allows(step.Looks, look)).ToArray();
+
+	private static readonly IReadOnlySet<WorldTag> NoMotifs = new HashSet<WorldTag>();
 
 	public override string[] Validate()
 	{
@@ -75,9 +82,10 @@ public partial class RoomType : RoomDefinition
 		if (DoorChance > 0 || SecretDoorChance > 0)
 			foreach (var style in Walls.Where(style => style != null && style.DoorScene == null))
 				errors.Add($"Room type {Id}: wall style {style.Id} has no door scene; assign one or disable both door chances.");
+		// A floor carrying no motif must still build the room in each of its looks, so motif styles only ever add variety.
 		if (Walls.All(style => style != null) && Floors.All(style => style != null))
-			foreach (var look in Looks.Where(look => look != null && (WallsIn(look).Length == 0 || FloorsIn(look).Length == 0)))
-				errors.Add($"Room type {Id}: no wall or floor style is tagged for the {look} look.");
+			foreach (var look in Looks.Where(look => look != null && (WallsIn(look, NoMotifs).Length == 0 || FloorsIn(look, NoMotifs).Length == 0)))
+				errors.Add($"Room type {Id}: no wall or floor style without motifs is tagged for the {look} look.");
 		errors.AddRange(Shapes.Where(shape => shape != null).SelectMany(shape => shape.Validate()));
 		errors.AddRange(Walls.Where(style => style != null).SelectMany(style => style.Validate()));
 		errors.AddRange(Floors.Where(style => style != null).SelectMany(style => style.Validate()));

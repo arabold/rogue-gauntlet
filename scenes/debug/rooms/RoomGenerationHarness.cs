@@ -132,7 +132,12 @@ public partial class RoomGenerationHarness : CanvasLayer
 		_floorPicker = Picker("Floor", out _floorRow, index => FloorOverride = index - 1);
 		_columnPicker = Picker("Columns", out _columnRow,
 			index => ColumnsOverride = index == 0 ? RoomAssemblyOptions.Seeded : index == 1 ? RoomAssemblyOptions.Off : index - 2);
-		_motifPicker = Picker("Motifs", out _, index => SelectedMotif = index);
+		// Motifs decide which wall and floor styles are on offer, so a style picked under another motif goes back to seeded.
+		_motifPicker = Picker("Motifs", out _, index =>
+		{
+			SelectedMotif = index;
+			WallsOverride = FloorOverride = RoomAssemblyOptions.Seeded;
+		});
 
 		_seedInput = new SpinBox { MinValue = 0, MaxValue = uint.MaxValue, Step = 1 };
 		_seedInput.ValueChanged += value => { if (!_syncing) { Seed = (uint)value; RequestRegeneration(); } };
@@ -536,8 +541,8 @@ public partial class RoomGenerationHarness : CanvasLayer
 		_realmPicker.Select(SelectedRealm);
 		_recipePicker.Select(SelectedRecipe);
 		Fill(_shapeRow, _shapePicker, type?.Shapes.Select(ShapeName), ShapeOverride + 1, "Seeded");
-		Fill(_wallsRow, _wallsPicker, type?.WallsIn(Realm.Look).Select(style => Local(style.Id)), WallsOverride + 1, "Seeded");
-		Fill(_floorRow, _floorPicker, type?.FloorsIn(Realm.Look).Select(style => Local(style.Id)), FloorOverride + 1, "Seeded");
+		Fill(_wallsRow, _wallsPicker, type?.WallsIn(Realm.Look, PreviewMotifs).Select(style => Local(style.Id)), WallsOverride + 1, "Seeded");
+		Fill(_floorRow, _floorPicker, type?.FloorsIn(Realm.Look, PreviewMotifs).Select(style => Local(style.Id)), FloorOverride + 1, "Seeded");
 		Fill(_columnRow, _columnPicker, type == null || type.Columns.Length == 0 ? null : type.Columns.Select(pattern => pattern.Id),
 			ColumnsOverride == RoomAssemblyOptions.Seeded ? 0 : ColumnsOverride == RoomAssemblyOptions.Off ? 1 : ColumnsOverride + 2,
 			$"Type chance ({type?.ColumnChance:P0})", "Off");

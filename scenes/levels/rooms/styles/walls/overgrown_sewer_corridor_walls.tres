@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WallStyle" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="2_wallstyle"]
+[ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="3_wallsmeshlibrary"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
+
+[resource]
+script = ExtResource("2_wallstyle")
+Id = "overgrown_sewer_corridor_walls"
+Motifs = [ExtResource("tag_motif_roots")]
+Library = ExtResource("3_wallsmeshlibrary")
+Straight = Dictionary[String, float]({"wall": 2.5, "wall_cracked": 1.0})
+Accents = Dictionary[String, float]({"wall_overgrown_A": 1.0, "wall_overgrown_B": 1.0, "wall_overgrown_C": 1.0, "wall_overgrown_D": 1.0, "wall_mossy_A": 0.8, "wall_mossy_B": 0.8, "wall_mossy_C": 0.8, "wall_mossy_D": 0.8, "wall_slimy_A": 0.3, "wall_slimy_B": 0.3, "wall_slimy_C": 0.3, "wall_slimy_D": 0.3, "wall_gated": 0.6, "wall_arched": 0.5})
+AccentChance = 0.55
+PlainEnds = false
+metadata/_custom_type_script = ExtResource("2_wallstyle")

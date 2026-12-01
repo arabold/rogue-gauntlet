@@ -101,10 +101,10 @@ public static partial class RoomAssembler
 					var selected = Weighted.Pick(unfailed, def => def.Weight, pickRng);
 					var memberOptions = new RoomAssemblyOptions
 					{
-						// Each member builds in the look its floor's pool resolves, such as an exit in the next realm's.
+						// Each member builds in the look and motifs its floor's pool resolves, such as an exit in the next realm's.
 						Look = pool?.LookOf(selected) ?? options.Look,
 						Contrast = pool != null ? pool.ContrastOf(selected) : options.Contrast,
-						Motifs = options.Motifs,
+						Motifs = pool?.MotifsOf(selected) ?? options.Motifs,
 						Furnish = options.Furnish,
 						AllowSecretDoors = member.AllowSecretDoors ? options.AllowSecretDoors : false,
 						DoorChance = member.DoorChanceOverride >= 0f ? member.DoorChanceOverride : options.DoorChance,

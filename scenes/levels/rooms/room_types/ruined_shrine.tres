@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=59 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -44,6 +44,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -171,7 +172,7 @@ MinDoorways = 1
 MaxDoorways = 2
 DoorwayPlacement = 3
 Circulation = 0
-Walls = [ExtResource("5_cave_walls")]
+Walls = [ExtResource("5_cave_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_flagstones_ruine"), ExtResource("7_checker_floor"), ExtResource("8_flagstones_floor")]
 Columns = [SubResource("CornerColumns_2")]
 ColumnChance = 0.5

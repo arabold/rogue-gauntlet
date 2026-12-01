@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -21,6 +22,14 @@ public partial class WorldTag : Resource, IEquatable<WorldTag>
 
 	/// <summary>Whether content tagged with <paramref name="tags"/> suits <paramref name="tag"/>: no tags suit every tag, and no tag (previews) takes everything.</summary>
 	public static bool Allows(WorldTag[] tags, WorldTag tag) => tag == null || tags == null || tags.Length == 0 || tags.Contains(tag);
+
+	/// <summary>
+	/// Whether content naming <paramref name="motifs"/> appears on a floor carrying <paramref name="carried"/>: any one of
+	/// them is enough, content naming none appears everywhere, and no floor (previews, null) takes everything. Rooms'
+	/// furnishing steps, wall and floor styles and corridor walls and steps all follow it.
+	/// </summary>
+	public static bool Suits(WorldTag[] motifs, IReadOnlySet<WorldTag> carried) =>
+		carried == null || motifs == null || motifs.Length == 0 || motifs.Any(carried.Contains);
 
 	public bool Equals(WorldTag other) => other is not null && Kind == other.Kind && Id == other.Id;
 	public override bool Equals(object obj) => obj is WorldTag other && Equals(other);

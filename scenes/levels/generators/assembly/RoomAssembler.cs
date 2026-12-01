@@ -20,7 +20,8 @@ public sealed record RoomAssemblyOptions
 	/// <summary>The look of the floor a room built in another look stands on: its wall and floor styles then prefer those
 	/// that look does not use, so it reads in its own. Null draws from every style of <see cref="Look"/>.</summary>
 	public WorldTag Contrast { get; init; }
-	/// <summary>The motifs of the floor the room stands on, which decide its motif steps; null runs every step (previews).</summary>
+	/// <summary>The motifs of the floor the room stands on, which decide its motif styles and steps; null takes them all
+	/// (previews). Style indices count among the styles they leave.</summary>
 	public IReadOnlySet<WorldTag> Motifs { get; init; }
 	/// <summary>When false, suppresses secret doors even on room types with non-zero <see cref="RoomType.SecretDoorChance"/>.</summary>
 	public bool? AllowSecretDoors { get; init; }
@@ -84,8 +85,8 @@ public static partial class RoomAssembler
 		using var doorRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:doors");
 		using var secretRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:secret-doors");
 		using var columnRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:columns");
-		var wallStyles = Distinct(type.WallsIn(options.Look), type.WallsIn(options.Contrast), options.Contrast);
-		var floorStyles = Distinct(type.FloorsIn(options.Look), type.FloorsIn(options.Contrast), options.Contrast);
+		var wallStyles = Distinct(type.WallsIn(options.Look, options.Motifs), type.WallsIn(options.Contrast), options.Contrast);
+		var floorStyles = Distinct(type.FloorsIn(options.Look, options.Motifs), type.FloorsIn(options.Contrast), options.Contrast);
 		var walls = options.Walls >= 0 ? wallStyles[options.Walls] : Weighted.Pick(wallStyles, entry => entry.Weight, wallRng);
 		var floor = options.Floor >= 0 ? floorStyles[options.Floor] : Weighted.Pick(floorStyles, entry => entry.Weight, floorRng);
 		var room = CreateRoom(type, floor.Library, walls.Library);

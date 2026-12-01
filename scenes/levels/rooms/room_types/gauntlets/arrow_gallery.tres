@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=34 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -27,6 +27,8 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 
 [sub_resource type="Resource" id="shape"]
 script = ExtResource("rectangle")
@@ -90,7 +92,7 @@ DoorwayPlacement = 1
 DoorChance = 0.0
 FrameChance = 0.5
 Circulation = 1
-Walls = [ExtResource("w_stone_walls"), ExtResource("w_ruined_walls"), ExtResource("t_cave_walls")]
+Walls = [ExtResource("w_stone_walls"), ExtResource("w_ruined_walls"), ExtResource("t_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("f_stone_floor"), ExtResource("f_flagstones_floor"), ExtResource("f_cobble_floor"), ExtResource("t_silted_bricks"), ExtResource("t_drained_flagstones"), ExtResource("t_cave_floor")]
 Steps = [SubResource("dart_rows"), SubResource("torches"), SubResource("clutter"), SubResource("undead_remains"), SubResource("decay")]
 metadata/_custom_type_script = ExtResource("room_type")

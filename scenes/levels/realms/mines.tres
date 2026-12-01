@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -12,19 +12,35 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/worked.tres" id="tag_motif_worked"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystal_depths.tres" id="tag_motif_crystal_depths"]
+
+[sub_resource type="Resource" id="plan_mines_first"]
+script = ExtResource("choice")
+Profile = ExtResource("mines")
+Weight = 1.0
+FirstFloor = 1
+LastFloor = 1
 
 [sub_resource type="Resource" id="plan_mines"]
 script = ExtResource("choice")
 Profile = ExtResource("mines")
 Weight = 3.0
-FirstFloor = 1
+FirstFloor = 2
 LastFloor = 5
+
+[sub_resource type="Resource" id="plan_cluster_large_first"]
+script = ExtResource("choice")
+Profile = ExtResource("cluster_large")
+Weight = 3.0
+FirstFloor = 1
+LastFloor = 1
 
 [sub_resource type="Resource" id="plan_cluster_large"]
 script = ExtResource("choice")
 Profile = ExtResource("cluster_large")
 Weight = 1.0
-FirstFloor = 1
+FirstFloor = 2
 LastFloor = 3
 
 [sub_resource type="Resource" id="motif_crystals_0"]
@@ -41,6 +57,28 @@ LastFloor = 2
 MinimumFloors = 0
 MaximumFloors = 1
 
+[sub_resource type="Resource" id="motif_worked_0"]
+script = ExtResource("motif_RealmMotif")
+Tag = ExtResource("tag_motif_worked")
+FirstFloor = 1
+LastFloor = 1
+
+[sub_resource type="Resource" id="motif_worked_1"]
+script = ExtResource("motif_RealmMotif")
+Tag = ExtResource("tag_motif_worked")
+FirstFloor = 2
+LastFloor = 2
+MinimumFloors = 0
+MaximumFloors = 1
+
+[sub_resource type="Resource" id="motif_crystal_depths_0"]
+script = ExtResource("motif_RealmMotif")
+Tag = ExtResource("tag_motif_crystal_depths")
+FirstFloor = 4
+LastFloor = 5
+MinimumFloors = 1
+MaximumFloors = 2
+
 [resource]
 script = ExtResource("realm")
 Id = "mines"
@@ -51,6 +89,6 @@ Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]
 AmbientScale = 1.3
 AmbientTint = Color(1.07, 1.04, 1.0, 1)
-Motifs = [SubResource("motif_crystals_0"), SubResource("motif_crystals_1")]
-FloorPlans = [SubResource("plan_mines"), SubResource("plan_cluster_large")]
+Motifs = [SubResource("motif_crystals_0"), SubResource("motif_crystals_1"), SubResource("motif_worked_0"), SubResource("motif_worked_1"), SubResource("motif_crystal_depths_0")]
+FloorPlans = [SubResource("plan_mines_first"), SubResource("plan_mines"), SubResource("plan_cluster_large_first"), SubResource("plan_cluster_large")]
 BossProfile = ExtResource("boss")

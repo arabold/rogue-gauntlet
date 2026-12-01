@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="WallStyle" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_wallstyle"]
+[ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_wallsmeshlibrary"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_door.tscn" id="3_cave_door"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/worked.tres" id="tag_motif_worked"]
+
+[resource]
+script = ExtResource("1_wallstyle")
+Id = "mine_walls"
+Weight = 2.0
+Looks = [ExtResource("tag_look_jungle")]
+Motifs = [ExtResource("tag_motif_worked")]
+Library = ExtResource("2_wallsmeshlibrary")
+Straight = Dictionary[String, float]({
+"wall_cave_A": 1.0,
+"wall_cave_B": 1.0,
+"wall_cave_C": 1.0,
+"wall_cave_D": 1.0
+})
+Accents = Dictionary[String, float]({
+"wall_cave_crumbled_A": 0.3,
+"wall_cave_crumbled_B": 0.3,
+"wall_cave_crumbled_C": 0.3,
+"wall_cave_ore_A": 1.0,
+"wall_cave_ore_B": 1.0,
+"wall_cave_timbered_A": 2.0,
+"wall_cave_timbered_B": 2.0,
+"wall_cave_timbered_C": 2.0,
+"wall_cave_timbered_D": 2.0
+})
+AccentChance = 0.6
+Half = "wall_cave_half_A"
+Short = "wall_cave_junction_short_A"
+Corner = "wall_cave_corner_A"
+TSplit = "wall_cave_Tsplit_A"
+Crossing = "wall_cave_crossing_A"
+Opening = "wall_cave_doorway_A"
+DoorScene = ExtResource("3_cave_door")
+metadata/_custom_type_script = ExtResource("1_wallstyle")

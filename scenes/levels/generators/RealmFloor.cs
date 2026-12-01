@@ -31,6 +31,8 @@ public sealed class RealmFloor
 	/// of the realm below, so the stairs open into the next realm and both ends of them match. Null otherwise.
 	/// </summary>
 	public WorldTag DescentLook { get; }
+	/// <summary>The motifs the descent room carries with <see cref="DescentLook"/> (<see cref="FloorPlace.DescentMotifs"/>).</summary>
+	public IReadOnlySet<WorldTag> DescentMotifs { get; }
 
 	private RealmFloor(FloorPlace place, RoomDefinition headline, Dictionary<RoomDefinition, float> ordinary)
 	{
@@ -39,6 +41,7 @@ public sealed class RealmFloor
 		Number = place.Floor;
 		Motifs = place.Motifs;
 		DescentLook = place.DescentLook;
+		DescentMotifs = place.DescentMotifs;
 		Headline = headline;
 		_ordinary = ordinary;
 		Rooms = ordinary?.Keys.ToList();

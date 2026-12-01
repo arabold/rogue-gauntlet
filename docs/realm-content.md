@@ -86,7 +86,7 @@ The Prison shares the garrison's walls but none of its great halls, libraries, c
 | *Monsters* | sewer rats, blobs, snakes, spitting slime sentries, tentacles in pools | + slime vats, blob trios, snake pairs | | | + the gelatinous cube |
 | *Headline* | shop | room | room | room | the gelatinous cube |
 | *Plans* | large cluster, cluster | large cluster, cluster | large cluster, cluster | large cluster | boss |
-| *Motifs* | | | `flooded` on 1–2 of 3–5 | | |
+| *Motifs* | | | `flooded` on 1–2 of 3–5; `moss` on 4–5, and on 3 in half the runs; `roots` on 5, and on 4 in half the runs | | |
 | drain tunnel, junction | ● | ● | ● | ● | ● |
 | sewer vault | ● | ● | ● | ● | — |
 | prison lock-up | ● | — | — | — | — |
@@ -110,8 +110,8 @@ Headline candidates:
 | --- | --- | --- | --- | --- | --- |
 | *Monsters* | golems, bats, snakes | + bat roosts | + golem pairs | | |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
-| *Plans* | mines, large cluster | mines, large cluster | mines, large cluster | mines | mines |
-| *Motifs* | | `crystals` on 3–5, and on 2 in half the runs | | | |
+| *Plans* | large cluster, mines | mines, large cluster | mines, large cluster | mines | mines |
+| *Motifs* | `worked` on 1, and on 2 in half the runs | `crystals` on 3–5, and on 2 in half the runs | | `crystal_depths` on 1–2 of 4–5 | |
 | timbered mine | ● | ● | ● | ● | ● |
 | ore chamber | ● | ● | ● | ● | — |
 | foreman's hut | ● | ● | ● | — | — |
@@ -164,15 +164,19 @@ Headline candidates:
 
 ### Motif-driven set dressing
 
-Furnishing steps with `Motifs` let one room type change with the floor:
+Furnishing steps, wall and floor styles and corridor steps with `Motifs` let one room type, and the corridors, change with the floor:
 
-| Motif | Realm | Furnishing it switches on |
+| Motif | Realm | What it switches on |
 | --- | --- | --- |
 | `undead` | Garrison | bone piles, open sarcophagi, grave pedestals and skull candles in crypts, guardrooms, passages and ruins |
 | `decay` | Garrison | rubble, webs and broken furniture instead of whole pieces in guardrooms, passages and storerooms |
 | `warband` | Prison | weapon racks, war maps and training dummies in guardrooms and barracks |
 | `flooded` | Sewer | pools in junctions and vaults |
-| `crystals` | Mines | crystal clusters and veins in caverns and ore chambers |
+| `moss` | Sewer | mossy walls in drain tunnels, junctions, cisterns, outfalls, warrens, shrines, ruins and the gatekeeper hall; mossy corridors; mushrooms, ferns and broadleaf by the walls and in corridor dead ends |
+| `roots` | Sewer | overgrown walls and corridors; roots through the floors of the same rooms and in corridor dead ends |
+| `worked` | Mines | timbered mine walls in the mining rooms, entrances, exits and gauntlets, and in the corridors |
+| `crystals` | Mines | crystal clusters and veins in caverns and ore chambers; veined cave walls in rooms and corridors; crystal veins along hallways |
+| `crystal_depths` | Mines | heavy crystal walls in caverns and corridors; crystal clusters in corridor dead ends |
 | `vampire` | Cathedral | red hangings and carpets, coffins, goblets and candelabras in chapels, side chapels and crypts |
 
-Wall and floor styles do not take motifs yet; mossy walls on deep floors or red carpets in the vampire's halls would use the same filter.
+The plain `cave_walls` carry no crystals, so the first crystal walls show where the motif lands, and the Mines' first floor reads as a worked mine with more rooms (the large cluster plan leads there three to one).

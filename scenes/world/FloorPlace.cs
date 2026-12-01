@@ -24,9 +24,15 @@ public sealed class FloorPlace
 	/// of the realm below, so the stairs open into the next realm and both ends of them match. Null otherwise.
 	/// </summary>
 	public WorldTag DescentLook { get; }
+	/// <summary>
+	/// The motifs the descent room carries with <see cref="DescentLook"/>: those of the realm below's first floor in this
+	/// run, so it builds as that floor does. Null without a descent look.
+	/// </summary>
+	public IReadOnlySet<WorldTag> DescentMotifs { get; }
 	public ulong RunSeed { get; }
 
-	internal FloorPlace(uint depth, int tier, int floor, Realm realm, IReadOnlySet<WorldTag> motifs, WorldTag descentLook, ulong runSeed)
+	internal FloorPlace(uint depth, int tier, int floor, Realm realm, IReadOnlySet<WorldTag> motifs, WorldTag descentLook,
+		IReadOnlySet<WorldTag> descentMotifs, ulong runSeed)
 	{
 		Depth = depth;
 		Tier = tier;
@@ -35,6 +41,7 @@ public sealed class FloorPlace
 		Motifs = motifs;
 		Tags = new HashSet<WorldTag>(motifs.Append(realm.Look).Append(realm.Tag).Where(tag => tag != null));
 		DescentLook = descentLook;
+		DescentMotifs = descentMotifs;
 		RunSeed = runSeed;
 	}
 }
