@@ -62,7 +62,7 @@ The keep-distance bands differ only by weapon reach. Today the spearman, crossbo
 | Spiderling | Swarmer | Bite (venom), rush | Bite; bite and dart | — |
 | Giant spider | Standard | Bite, web, pounce | Bite, web shot; pounce | — |
 | Forsaken Warden | Boss | Slash, overhead, tremor | Strike, smash, tremor | — |
-| Giant bat | Swarmer | Bite, swoop | Bite (a screech that confuses, open decision 10 of the roster); erratic flight | Add the confusion payload |
+| Giant bat | Swarmer | Bite, swoop | Bite; erratic flight | — |
 | Nymph | Fodder | Jab, kick, blink | Jab (steals); escape | Drop the kick |
 | Orc warrior | Standard | Chop, diagonal cut, sweep | Chop, sweep; ring | Drop the diagonal cut, a second chop |
 | Orc spearman | Shooter | Javelin, spear stab | Javelin shot, stab shove | — (the model shooter) |
@@ -90,7 +90,6 @@ The keep-distance bands differ only by weapon reach. Today the spearman, crossbo
 | Giant rat | Brute | Bite; leads a horde, close in |
 | Lichen | Fodder | Touch that sticks the hero (strike with the goo bind) |
 | Brood mother | Caster | Call spiderlings (cast), bite shove; keeps her distance |
-| Blue jelly | Fodder | None; never moves, freezes whoever melees it (contact retaliation) |
 | Rattlesnake | Swarmer | Bite that saps strength, the rattle as its wind-up cue; bite and dart |
 | Vampire bat | Swarmer | Bite that drains; erratic flight |
 | Gnome | Fodder | Pick strike; flees when hurt |

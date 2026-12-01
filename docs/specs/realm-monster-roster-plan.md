@@ -37,9 +37,9 @@ Every threat is a status payload on an attack, a spell or a passive reaction, or
 | Threat | Garrison | Prison | Sewer | Mines | Cathedral | The hero's answer |
 | --- | --- | --- | --- | --- | --- | --- |
 | Poison | Rat and spider venom | — | Snake venom, slime pools, the cube's digestion | — | — | Healing cures it; armor does not stop venom, so kill swarmers fast with sweeps and area spells |
-| Confusion | — | *Bats' screech (decision 10)* | *Gas spore bursts* | *Umber hulk's gaze* | — | Wears off; kill spores at range, keep away from pits and water while confused |
+| Confusion | — | — | *Gas spore bursts* | *Umber hulk's gaze* | — | Healing cures it; kill spores at range, keep away from pits and water while confused |
 | Blindness | — | — | — | *Yellow lights (◆ `crystals`)* | *Cultists' flash*, *yellow lights* | Healing cures it; kill lights at range |
-| Freeze and chill | — | — | — | *Blue jelly (`water`)* | *Ghosts' chill*, Vampire Overlord's frost nova | Never melee a jelly; keep out of the nova's ring |
+| Freeze and chill | — | — | — | — | *Ghosts' chill*, Vampire Overlord's frost nova | Healing cures it; break off before the ghost's chill freezes, keep out of the nova's ring |
 | Burn | Skeleton mage's fireball | — | — | — | *Imps*, *horned demon's stomp* | Dodge the cone and the ring |
 | Hold | Web | *Floating eye's paralysis* | Goo bind, *lichen*, *living roots* | — | Petrification, *mummies' bind* | Dodge the tell; spells and bolts against what punishes melee; blunt weapons break a grasper's poise |
 | Armor and attributes | — | — | Acid burn, *aquator's rust* | *Rattlesnake's sap* | *Wraith and vampire bat drain* | Kill them first; armor swaps |
@@ -49,7 +49,7 @@ Every threat is a status payload on an attack, a spell or a passive reaction, or
 | Packs | Rat hordes, skeleton warbands | Orc warbands, bat swarms | Rat hordes, blob trios | *Gnome mobs*, ant pairs | *Imp flocks* | Sweeps, area spells, chokepoints |
 | Ambush | — | Mimics | Snakes, tentacles | *Piercers* | *Gargoyles*, *phantoms* | Read the tells, test chests |
 
-Each realm adds at least two threats the realm above lacked, and returning monsters keep the earlier ones in play: the Prison brings theft, paralysis and confusion; the Sewer acid, rust and grasping; the Mines blindness, cold, strength sap and gold theft; the Cathedral petrification, drain, burning and the dead raised.
+Each realm adds at least two threats the realm above lacked, and returning monsters keep the earlier ones in play: the Prison brings theft and paralysis; the Sewer acid, rust, grasping and confusion; the Mines blindness, strength sap and gold theft; the Cathedral petrification, drain, chill, burning and the dead raised. All healing cures every affliction, so healing potions answer most of them.
 
 ## Proposed roster
 
@@ -61,7 +61,7 @@ Each realm adds at least two threats the realm above lacked, and returning monst
 | --- | --- | --- | --- |
 | Ants | Soldier ant (swarmer, pairs) | *Black ant*: a darker, heavier-plated tier (standard) with one heavy mandible crush that breaks guard, and no charge. *Ant queen*: twice the size, slow, with a swollen abdomen (caster); she **calls** soldier ants (the summon spell) and stays near her room | Soldier ants Mines 1–5 in `caverns`; black ants from Mines 3, often with a soldier pair; the queen alone from Mines 4, or as the centre of the ant hill nest on Mines 2 (open decision 2) |
 | Rats | Plague rat (Garrison), sewer rat (Sewer) | *Giant rat*: a hero-sized rat (brute) that leads a horde | The rat king's nest headline and rooms tagged `stores` in the Sewer, returning below |
-| Blobs | Acid blob, spitting slime | *Lichen*: fuzzy green fungus whose touch **sticks** the hero in place (the goo bind). *Blue jelly* (NetHack blue jelly, optional): a pale blue blob that never moves and **freezes** whoever strikes it in melee, as the acid blob burns | Lichen on Sewer `moss` floors; blue jellies in Mines rooms tagged `water` (the lake caverns) |
+| Blobs | Acid blob, spitting slime | *Lichen*: fuzzy green fungus whose touch **sticks** the hero in place (the goo bind) | Sewer `moss` floors |
 | Snakes | Snake, summoned snake | *Rattlesnake*: sandy recolor; a rattle warns, then a bite whose venom **saps strength** | Mines ruins (`ruins`) from Mines 4 |
 | Bats | Giant bat | *Vampire bat*: black and red, a **draining** bite | Cathedral `vampire` floors |
 | Spiders | Spiderling, giant spider | *Brood mother*: a larger, slower giant spider with an egg sac that **calls** spiderlings instead of spitting webs | Garrison 4–5 on `decay` floors: the run's first monster with offspring |
@@ -134,7 +134,7 @@ Each row is what a floor adds; earlier realms' packs also return on it. A ◆ fo
 
 | Floor | New arrivals |
 | --- | --- |
-| 1 | Orc grunts, spearmen, warbands and guard posts; bats (*whose screech confuses*); the nymph |
+| 1 | Orc grunts, spearmen, warbands and guard posts; bats; the nymph |
 | 2 | Bat roosts; *the floating eye begins to wander*; *goblin pairs (◆ `warband`, optional)* |
 | 3 | Grunt trios; *the leprechaun's first visits* |
 | 4 | — (the labyrinth floor when it lands here) |
@@ -155,7 +155,7 @@ Each row is what a floor adds; earlier realms' packs also return on it. A ◆ fo
 | Floor | New arrivals |
 | --- | --- |
 | 1 | Stone golems, bats, lone snakes, soldier ant pairs in caverns; *gnome mobs and lords (◆ `worked`)*; *leprechauns* |
-| 2 | Bat roosts (*or the ant hill*); *the gnome king (◆ `worked`)*; *blue jellies by the lakes* |
+| 2 | Bat roosts (*or the ant hill*); *the gnome king (◆ `worked`)* |
 | 3 | Golem pairs; *black ants and yellow lights (◆ `crystals`)*; *piercers in caverns* |
 | 4 | *The ant queen*; *rattlesnakes in the ruins* |
 | 5 | *The gatekeeper: umber hulk or troll* |
@@ -191,8 +191,7 @@ Each capability is a reusable component, action or strategy authored on the mons
 | --- | --- | --- |
 | Grasp | Living roots | Ambush, poise, the held statuses (`HeldStatusProfile`) |
 | Bind, stick and paralysis | Mummy, lichen, floating eye | The held statuses; the floating eye's through `ContactRetaliationComponent` |
-| Freeze on contact | Blue jelly | `ContactRetaliationComponent` with the frozen condition |
-| Confusion and blindness | Bats, gas spore, umber hulk, yellow light, cultist | No new code: `OnHitStatuses` or a buff spell with the `confused` or `blinded` condition, at durations of seconds |
+| Confusion and blindness | Gas spore, umber hulk, yellow light, cultist | No new code: `OnHitStatuses` or a buff spell with the `confused` or `blinded` condition, at durations of seconds |
 | Escalating chill | Ghost | A buff stacking mode that steps `slowed_1` to `slowed_3`, then `frozen` |
 | Ward allies | Cultist | The Iron Skin buff cast on allies, as the shaman heals |
 | Death burst | Gas spore, yellow light | An area effect on death (as the Rockfall's ring), hitting monsters too |
@@ -217,6 +216,26 @@ Living roots burst from the earth and hold the hero; the Sewer's tentacle landed
 - **Breaking free:** the grip ends when the grasper's poise breaks (blunt weapons break it faster), when it dies, or after `MaximumHold`. It never moves, so it needs no navigation.
 - **Packs:** graspers join packs as stationary members, so the monsters around a held hero get free hits.
 
+### Spawners: nests and summoners
+
+Three things release monsters during play today. **Nests** (`DestructibleNest`): the bone nest (plague rats), bat roost (giant bats) and slime vat (acid blobs), one kind per realm, two of them on its second floor. **Summoners**: Medusa's call snakes (`SummonSpell` with a `SummonProfile`). And the cursed **summon scroll**, which draws from the floor's packs. The proposed roster adds two nests (the ant hill and the reliquary) and four summoners (the brood mother, ant queen, gnome king and lich).
+
+A summoner is a nest that walks and fights, and both answer the same three questions: which monster, how many at once, and where it appears. They differ in what the minions belong to:
+
+| | Nest | Summoner |
+| --- | --- | --- |
+| What it is | A destructible prop placed in place of a pack; no AI, poise or defense | A monster ability; the caster's AI picks the cast |
+| When it releases | On a timer once revealed and the hero is near, up to a finite total | When its action wins, capped by its living summons |
+| Minions belong to | The floor: saved slot IDs, never refilled, paying XP and loot, fighting on after the nest falls | The caster: no rewards, never saved, gone with the caster; priced into its threat |
+
+**Proposed: share the data and the placement, keep the owners apart.**
+
+1. A nest names its minions with a `SummonProfile` (monster, batch, living cap, distance) in place of its own `MinionScene` and `MaximumAlive`, and keeps its timer, activation range, total and persistence.
+2. Both place minions with one routine: the summon spell's search for a reachable free spot in clear line of the source. Today the nest drops them on a fixed ring and takes the nearest free floor point.
+3. The ownership differences stay deliberate. Nests fill pack slots, so their minions pay like packs. Summons are part of their caster's threat, so they pay nothing.
+
+Unifying the two into one spawner component would mix a prop's persistence with an actor's AI and lifetime for little gain. The ant queen shows the line between them: as an elite she summons (open decision 2), and as the ant hill's heart she would be a nest with a body.
+
 ### The rest
 
 - **Death burst (proposed):** a component that, on death or when its fuse runs out beside the hero, applies an area effect around the actor through the same damage path spells use. It hits monsters too, so a hero can lure a spore into a pack.
@@ -239,7 +258,7 @@ Living roots burst from the earth and hold the hero; the Sewer's tentacle landed
 ## Art
 
 - Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style, with the user's approval per monster. Humanoids use KayKit rigs: medium for gnomes, goblins and mummies, large for the horned demon, umber hulk and troll. Missing clips (cast, throw, hover) are authored per rig.
-- **Cheapest first:** variants need no generation: black ant and ant queen (recolor, rescale and a larger abdomen), giant rat, lichen, rattlesnake, vampire bat, brood mother, blue jelly, and later the gas spore, yellow light and ancient mummy from their first tiers. Approved concepts exist for the gnome, goblin, mummy, aquator, living roots, piercer, imp, troll and the cultist (the dark wizard). The floating eye, leprechaun, horned demon, gargoyle, wraith, ghost, phantom and umber hulk need concepts first.
+- **Cheapest first:** variants need no generation: black ant and ant queen (recolor, rescale and a larger abdomen), giant rat, lichen, rattlesnake, vampire bat, brood mother, and later the gas spore, yellow light and ancient mummy from their first tiers. Approved concepts exist for the gnome, goblin, mummy, aquator, living roots, piercer, imp, troll and the cultist (the dark wizard). The floating eye, leprechaun, horned demon, gargoyle, wraith, ghost, phantom and umber hulk need concepts first.
 - Families share one look per rig: each tier is drawn over the family's approved first tier and changes gear, size, palette and one silhouette mark. Concepts stay empty-handed; tiers hold the game's own weapons on their hand slots.
 - The living roots get a simple chain rig (erupt, grab, squeeze, sink), starting from the sewer tentacle's. The piercer, floating eye and gas spore animate by transform and shader (squash and stretch, wobble, a pulsing lid), with no skeleton, like the blobs.
 - Each monster lives in its own folder: `scenes/enemies/<family>/<family>_<tier>.tscn` and `<family>_<tier>_definition.tres`.
@@ -250,8 +269,8 @@ Each slice lands playable: its floors spawn the new monsters and the harness can
 
 1. **Placements without new art.** The `stores`, `ruins`, `shrine`, `water` and `roots` room tags; spawn profiles for rats, snakes, bats and Medusa; the undead and spider packs bound to their motifs if decision 1 agrees.
    - Verify with floor fingerprints that only the intended floors change, and that preferences land monsters in their rooms on generated floors.
-2. **Variants.** After the [attack kits'](monster-attack-kits-plan.md#slices) shared tier kits: black ant and ant queen (call allies), brood mother, giant rat, lichen (stick), blue jelly (freeze on contact), rattlesnake (strength sap), vampire bat (drain), and the bats' confusing screech.
-   - Verify: the queen's and the brood mother's calls are capped and unrewarded; striking a blue jelly freezes the hero, a bolt does not; drain heals by its share; the sap lowers Strength for its duration; a stuck hero can still attack.
+2. **Variants.** After the [attack kits'](monster-attack-kits-plan.md#slices) shared tier kits and the [shared spawner data](#spawners-nests-and-summoners): black ant and ant queen (call allies), brood mother, giant rat, lichen (stick), rattlesnake (strength sap), vampire bat (drain).
+   - Verify: the queen's and the brood mother's calls are capped and unrewarded; drain heals by its share; the sap lowers Strength for its duration; a stuck hero can still attack.
 3. **The Cathedral's hellish cast.** Imp and horned demon, together with the `hellfire` motif from the [floor progression plan](floor-progression-plan.md#the-hellish-depths).
    - Verify: the imp's blinks land beside the hero, never behind walls; the demon's fire stomp warns like the Warden's tremor.
 4. **The Cathedral's temple cast.** Cultist (blinding flash, ward), gargoyle, wraith, ghost (escalating chill), phantom, mummies (both tiers), the reliquary and the gatekeeper.
@@ -260,6 +279,12 @@ Each slice lands playable: its floors spawn the new monsters and the harness can
    - Verify: a grasped hero breaks free when the grasper's poise breaks; a piercer stays hidden until triggered and its drop is telegraphed; burrowing never crosses walls.
 6. **Wanderers and orbs.** Floating eye (paralysis on melee contact), gas spore and yellow light (death bursts that confuse and blind), leprechaun (gold theft).
    - Verify: hitting the eye with a spell or bolt never paralyzes; a spore's burst confuses monsters too, and a light's flash blinds for seconds; an escaped leprechaun keeps the gold and one killed first drops it.
+
+## Decided
+
+1. **Confusion starts in the Sewer** (2026-11-30), with the gas spores; bats do not confuse.
+2. **Healing cures every affliction and no boon** (2026-11-30): poison, blindness, confusion, weakness, chill and the holds, through healing potions, the Healing Light spell and health fountains ([status conditions](../stats-and-itemization.md#buffs-and-status-conditions)).
+3. **Set aside for now** (2026-11-30): the magma blob, the blue jelly, the hell hound and the golem tiers (open decision 9).
 
 ## Open decisions
 
@@ -272,6 +297,4 @@ Each slice lands playable: its floors spawn the new monsters and the harness can
 7. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
 8. **Drain flavor.** Rogue's wraith drains experience. Draining health fits the experience pacing model.
 9. **To rework: golem tiers, a lava monster and fire beasts.** The crystal and magma golems, a magma blob and a hell hound from the dire wolf were proposed and set aside on 2026-11-30. The Cathedral still wants a monster of its lava and brimstone; it needs a design of its own.
-10. **Confusion on the Prison's bats.** Giving the landed giant bats a short confusing screech brings confusion in early, as poison's counterpart, at no art cost. Alternative: confusion starts with the Sewer's gas spores.
-11. **A cure for confusion.** Healing cures poison and blindness but not confusion, so confusion only wears off. Keep it that way (the hero plans around it) or let a large healing potion or food cure it too.
-12. **The blue jelly.** A blob variant like the lichen; set it aside with the magma blob if the blob family should stop at three.
+10. **Nests by place, not only by realm.** Each realm names one nest kind (`RealmEncounterProfile.NestScene`) for its second floor. Nests could instead be placed like packs, by realm or motif and a room tag: rat nests in any realm's `stores`, bone nests on `undead` floors in crypts and graves, ant hills in `caverns`. Recommended: keep one nest per realm until the ant hill and the reliquary land, then decide whether a realm needs more than one kind.
