@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bxkmiwjb7oetc"
-path="res://.godot/imported/staff_kobold.glb-6bb47874d55563313ac81ecd6854f255.scn"
+uid="uid://bg5ycfy04mg33"
+path="res://.godot/imported/greatsword_hellfire.glb-63117dda0a03a95430e3d540024d0fdf.scn"
 
 [deps]
 
-source_file="res://assets/custom-items/weapons/staff/staff_kobold.glb"
-dest_files=["res://.godot/imported/staff_kobold.glb-6bb47874d55563313ac81ecd6854f255.scn"]
+source_file="res://assets/custom-monsters/demon/greatsword_hellfire.glb"
+dest_files=["res://.godot/imported/greatsword_hellfire.glb-63117dda0a03a95430e3d540024d0fdf.scn"]
 
 [params]
 

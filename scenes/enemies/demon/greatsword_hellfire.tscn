@@ -1,6 +1,6 @@
 [gd_scene load_steps=13 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/greatsword/greatsword_hellfire.glb" id="1_glb"]
+[ext_resource type="PackedScene" path="res://assets/custom-monsters/demon/greatsword_hellfire.glb" id="1_glb"]
 [ext_resource type="Script" uid="uid://d3b0cqg4qa73" path="res://scenes/effects/FlickeringLight.cs" id="glow_light"]
 [ext_resource type="Resource" path="res://scenes/effects/flicker_profiles/flame.tres" id="glow_flicker"]
 [ext_resource type="Texture2D" path="res://scenes/effects/assets/FireMask.png" id="fire_mask"]

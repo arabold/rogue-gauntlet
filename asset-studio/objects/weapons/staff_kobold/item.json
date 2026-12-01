@@ -18,7 +18,7 @@
     "texture_size": 1024
   },
   "export": {
-    "glb": "res://assets/custom-items/weapons/staff/staff_kobold.glb"
+    "glb": "res://assets/custom-monsters/kobold/staff_kobold.glb"
   },
   "provenance": {
     "kind": "studio_original",

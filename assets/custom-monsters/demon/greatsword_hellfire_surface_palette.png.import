@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjwrp8s7e4aaj"
-path="res://.godot/imported/staff_kobold_surface_palette.png-22be25ff96dfa5ed4fff7691c35a3e3d.ctex"
+uid="uid://4fa31hohygr"
+path="res://.godot/imported/greatsword_hellfire_surface_palette.png-57592387f026755110fad67a81c55ef3.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "6e02a8d77ad0d45d862e54f9e27d346d"
+"md5": "3a7eab1051f9c47767adbb7dae70fdfe"
 }
 
 [deps]
 
-source_file="res://assets/custom-items/weapons/staff/staff_kobold_surface_palette.png"
-dest_files=["res://.godot/imported/staff_kobold_surface_palette.png-22be25ff96dfa5ed4fff7691c35a3e3d.ctex"]
+source_file="res://assets/custom-monsters/demon/greatsword_hellfire_surface_palette.png"
+dest_files=["res://.godot/imported/greatsword_hellfire_surface_palette.png-57592387f026755110fad67a81c55ef3.ctex"]
 
 [params]
 
