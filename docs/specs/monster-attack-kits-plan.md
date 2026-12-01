@@ -63,15 +63,10 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Lichen | Touch that roots the hero (strike) |
 | Rattlesnake | Bite that saps strength, the rattle as its wind-up cue; bite and dart |
 | Vampire bat | Bite that drains; erratic flight |
-| Gnome | Pick strike; flees when hurt |
-| Gnome lord | Small-crossbow shot, pick shove |
-| Gnome king | Call gnomes (cast), scepter shove |
 | Leprechaun | Swipe that steals gold; escape |
 | Mummy, ancient mummy | Grab that binds (strike); close in |
 | Aquator | Touch that rusts armor (strike) |
 | Piercer | Drop (opener), bite while it crawls |
-| Imp | Claw (strike); blink and flight |
-| Horned demon | Cleave (sweep), fire stomp (cast, a fiery tremor) |
 | Cultist | Blinding flash (a gaze-style cast: turn away to avoid it), staff shove, ward allies (support) |
 | Gargoyle | Dive (opener), claw (strike); flight |
 | Phantom | Strike; always invisible |

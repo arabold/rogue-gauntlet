@@ -51,11 +51,13 @@ The Troll guards the Mines' last floor. Giant bats and lone snakes, besides ever
 | --- | --- | --- |
 | [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
 | [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
+| [Kobold](../../scenes/enemies/kobold/kobold_definition.tres) | Scrappy mine scavenger with a hatchet: closes in with its band and chops | Pairs from depth 16, bands with a shaman from depth 17 |
+| [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and fires slightly homing spark volleys, jabs a hero who closes in back out of reach | With two kobolds from depth 17 |
 | [The Troll](../../scenes/enemies/troll/troll_definition.tres) | Gatekeeper twice the hero's height: a guard-breaking club swing up close, and from range a ground slam that brings rocks down on the hero; attacks faster below half health | Depth 20 |
 
 ## Cathedral, depths 21–25
 
-The Cathedral has no gatekeeper, nests or mimics yet (no `Encounters` profile). Medusa, the Vigil Eye and the wraiths are its own packs so far; the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
+The Cathedral has no gatekeeper, nests or mimics yet (no `Encounters` profile). Medusa, the Vigil Eye, wraiths, imps and horned demons are its own packs so far; the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
@@ -63,6 +65,9 @@ The Cathedral has no gatekeeper, nests or mimics yet (no `Encounters` profile). 
 | [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; bites, pays no rewards and leaves with her | Only through Medusa |
 | [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; hitting it in melee paralyzes the hero for 2 s | Depths 21–25 |
 | [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 23; favors rooms tagged `crypt` |
+| [Imp](../../scenes/enemies/demon/imp_definition.tres) | Swarmer: a small winged demon that blinks around the hero, claws and darts away | Flocks of three from depth 23 |
+| [Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Brute twice the hero's height that guards its room: a broad greatsword cleave that sets the hero burning, and calls up to two imps to its side | Alone from depth 24 |
+| [Summoned Imp](../../scenes/enemies/demon/imp_summoned_definition.tres) | A lesser imp the horned demon calls; claws, pays no rewards and leaves with it | Only through the horned demon |
 
 ## In any realm from the Prison on
 

@@ -60,14 +60,14 @@ Each capability is a reusable component, action, strategy or attack field, autho
 | Ambush | `AmbushComponent` with a `Disguise` scene or a `DormantClip`, an optional `Tell` and an `OpensAmbush` action | Chest mimic, snake, sewer tentacle |
 | Web hold | Projectile attack applying `spider_web.tres` (the `webbed` condition), `TargetStatusCondition` | Giant spider |
 | Petrifying gaze | `MonsterSpellAction` with a `GazeSpell` and a timed buff effect | Medusa |
-| Summon | `MonsterSpellAction` with a `SummonSpell` and `SummonProfile` | Medusa |
+| Summon | `MonsterSpellAction` with a `SummonSpell` and `SummonProfile` | Medusa, horned demon |
 | Water lurker | `MonsterDefinition.Habitat` `Water`, `SpeedScale` 0, `hold_position` | Sewer tentacle |
 | Contact retaliation | `ContactRetaliationComponent` on the hurtbox | Acid blob, Vigil Eye |
 | Escalating payload | On-hit buffs chained through `Buff.EscalatesTo` | Ghost |
 | Drain | `DrainComponent` | Wraith |
 | Door phasing | `NavigationComponent.Layer` `Phasing`, props out of the collision mask | Ghost |
 | Theft and escape | `TheftComponent`, `RetreatWhileStrategy`, `CarryingLootCondition` | Nymph |
-| Blink | `MonsterBlinkAction` | Nymph |
+| Blink | `MonsterBlinkAction` | Nymph, imp |
 | Flight | `NavigationComponent.Layer` `Air`, `ErraticFlightStrategy` | Giant bat, Vigil Eye, wraith |
 | Revive | `ReviveComponent` (an `IDeathGuard`) | Stone golem |
 | Leaving and death effects | `DeathComponent.Leave`, `DeathEffect` | Nymph, chest mimic |

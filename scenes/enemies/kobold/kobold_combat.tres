@@ -26,8 +26,8 @@ RiposteEligible = true
 Attack = SubResource("chop_attack")
 Style = &"axe.1h.chop"
 Duration = 0.7
-MinDamage = 8.0
-MaxDamage = 17.0
+MinDamage = 8.5
+MaxDamage = 17.5
 
 [resource]
 script = ExtResource("profile")
