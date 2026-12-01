@@ -62,10 +62,13 @@ Each capability is a reusable component, action, strategy or attack field, autho
 | Petrifying gaze | `MonsterSpellAction` with a `GazeSpell` and a timed buff effect | Medusa |
 | Summon | `MonsterSpellAction` with a `SummonSpell` and `SummonProfile` | Medusa |
 | Water lurker | `MonsterDefinition.Habitat` `Water`, `SpeedScale` 0, `hold_position` | Sewer tentacle |
-| Contact retaliation | `ContactRetaliationComponent` on the hurtbox | Acid blob |
+| Contact retaliation | `ContactRetaliationComponent` on the hurtbox | Acid blob, Vigil Eye |
+| Escalating payload | On-hit buffs chained through `Buff.EscalatesTo` | Ghost |
+| Drain | `DrainComponent` | Wraith |
+| Door phasing | `NavigationComponent.Layer` `Phasing`, props out of the collision mask | Ghost |
 | Theft and escape | `TheftComponent`, `RetreatWhileStrategy`, `CarryingLootCondition` | Nymph |
 | Blink | `MonsterBlinkAction` | Nymph |
-| Flight | `NavigationComponent.Layer` `Air`, `ErraticFlightStrategy` | Giant bat |
+| Flight | `NavigationComponent.Layer` `Air`, `ErraticFlightStrategy` | Giant bat, Vigil Eye, wraith |
 | Revive | `ReviveComponent` (an `IDeathGuard`) | Stone golem |
 | Leaving and death effects | `DeathComponent.Leave`, `DeathEffect` | Nymph, chest mimic |
 
@@ -76,7 +79,10 @@ Each capability is a reusable component, action, strategy or attack field, autho
 - **Gaze.** `GazeSpell` uses the cast's forward sector for the ground warning and tests mutual facing and a clear eye line at release. Medusa's damage-free gaze applies two seconds of petrification. A hard hold stops the hero's pose, movement and actions while leaving them vulnerable to ordinary damage.
 - **Summon.** `SummonSpell` places a profile's actor scene in free space near the caster. The cast's seeded stream chooses locations, and the caster owns the living cap and cleanup. Medusa brings out up to two small snakes that immediately pursue with a physical bite. The summons have no loot, XP or saved spawn IDs, and disappear when their caster is defeated or removed. [Combat harness](combat-harness.md#debug-menu-in-the-arena)
 - **Water lurker.** A definition's `Habitat` `Water` sends a monster to a pool instead of the floor (see [level design](level-design.md#encounters)). `SpeedScale` 0 roots it, and `hold_position` keeps it in place while it counts the hero reachable only within its attacks' reach. Its attacks take no attack slot, so it strikes beside a pack.
-- **Contact retaliation.** A `ContactRetaliationComponent` on a hurtbox applies its `Effect` to whoever lands a direct melee hit; ranged, spell and area hits are safe.
+- **Contact retaliation.** A `ContactRetaliationComponent` on a hurtbox applies its `Effect` to whoever lands a direct melee hit, once that hit has resolved; ranged, spell and area hits are safe. The acid blob burns its attackers; the Vigil Eye paralyzes them for 2 s, a hard hold like petrification.
+- **Escalating payload.** An on-hit buff whose `EscalatesTo` names a successor deepens one step each time it lands on a target already under it (see [status conditions](stats-and-itemization.md#buffs-and-status-conditions)). The ghost's chilling touch slows the hero three steps, then freezes them.
+- **Drain.** A `DrainComponent` heals its actor by `Share` of the damage each of its hits deals (`AttackController.ContactDamaged`); blocked, parried or dodged swings drain nothing. The wraith drains half.
+- **Door phasing.** A monster on the `Phasing` navigation layer routes over the ground grid as if every door stood open, and leaves props (layer 5, where doors are) out of its collision mask, so it drifts through closed doors; walls stay solid, and a closed door still blocks its sight and its attacks. Validation reports a phasing monster that collides with props.
 - **Theft and escape.** A thief's `TheftComponent` takes one random item stack the hero is not wearing (never quest items) on its first damaging melee hit, and the message feed reports it. Its movement is a `RetreatWhileStrategy` on a `CarryingLootCondition`: while the condition holds the thief backs away to `Distance` and waits there without attacking. The retreat preempts (`EnemyMovementStrategy.Preempt`), so it outranks the low-health retreat and flank; wrappers pass their pattern's preemption through. Once the thief has stayed out of the hero's sight, or farther than `EscapeDistance` (keep the retreat's `Distance` at least that far), for `EscapeTime`, it leaves with the loot for good. Killing it first drops the loot at its feet as an ordinary saved pickup.
 - **Blink.** A `MonsterBlinkAction` fades its actor out in its `Departure` effect while holding the action gate, then lands at a spot it could have walked to, `MinimumDistance` to `MaximumDistance` from the target on its own side (within `Spread` degrees), and plays its `Arrival`. A stagger during the fade cancels it. It deals no damage, so it may start while the actor retreats.
 - **Revive.** A `ReviveComponent` registers as its `HealthComponent`'s death guard. A blow that would kill instead leaves a sliver of health and lands like a kill (no hit reaction, push or on-hit statuses); the monster cancels its action, takes an action-gate status lock, turns its hurtbox invulnerable and plays its `CollapseClip`, so the revive cannot be skipped. After `DownedDuration` it plays the clip backwards, heals to `ReviveHealthShare` and fights on, `Revives` times; the next lethal blow is the ordinary death, which alone pays experience and loot and records it cleared.

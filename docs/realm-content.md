@@ -55,7 +55,7 @@ The Garrison is the graveyard's only realm. Its upper floors are the living garr
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | bats, nymphs, orc grunts, spearmen, warbands, guard posts | + bat roosts | + grunt trios | | + the Minotaur |
+| *Monsters* | bats, nymphs, orc grunts, spearmen, warbands, guard posts | + bat roosts, ghost pairs | + grunt trios | | + the Minotaur |
 | *Headline* | shop | room | room | room | the Minotaur |
 | *Plans* | hallway | hallway, cluster | hallway, cluster | hallway, cluster | boss |
 | *Motifs* | | `warband` on 2–3 of 2–5 | | | |
@@ -108,7 +108,7 @@ Headline candidates:
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | golems, bats, snakes, soldier ant pairs | + bat roosts | + golem pairs | | |
+| *Monsters* | golems, bats, snakes, soldier ant pairs | + bat roosts | + golem pairs, trolls | | |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
 | *Plans* | large cluster, mines, underground lake | mines, large cluster, underground lake | mines, large cluster, underground lake | mines, underground lake | mines, underground lake |
 | *Motifs* | `worked` on 1, and on 2 in half the runs | `crystals` on 3–5, and on 2 in half the runs | | `crystal_depths` on 1–2 of 4–5 | |
@@ -136,7 +136,7 @@ The Cathedral is the oldest temple of the run, and it turns hellish on the way d
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | Medusa, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | | | | the Vampire Overlord ([planned](specs/realm-monster-roster-plan.md#decided)) |
+| *Monsters* | Medusa, Vigil Eyes, wraiths, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | | + wraith pairs | | the Vampire Overlord ([planned](specs/realm-monster-roster-plan.md#decided)) |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
 | *Plans* | cloister, cluster | cloister, cathedral | cloister, cathedral, lava islands | cathedral, lava islands | cathedral, lava islands |
 | *Motifs* | | | `vampire` on one of 3–4, and always on 5 | | |

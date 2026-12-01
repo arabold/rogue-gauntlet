@@ -74,12 +74,8 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Horned demon | Cleave (sweep), fire stomp (cast, a fiery tremor) |
 | Cultist | Blinding flash (a gaze-style cast: turn away to avoid it), staff shove, ward allies (support) |
 | Gargoyle | Dive (opener), claw (strike); flight |
-| Wraith | Draining touch (strike); flight |
-| Ghost | Chilling touch (strike) that slows more with each touch, then freezes; drifts through doors |
 | Phantom | Strike; always invisible |
-| Floating eye | None; paralyzes whoever melees it |
 | Gas spore, yellow light | Its fuse: a self-centred burst (cast) that confuses or blinds the hero, also on death |
-| Troll | Club strike, falling rocks (cast, the rockfall spell); close in |
 
 ## Family tiers
 

@@ -29,6 +29,7 @@ The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one fi
 | [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Shooter: keeps his distance throwing javelins, stabs up close | Depths 6–10 |
 | [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys, heals allies and himself, hastes nearby orcs | Depths 6–10 |
 | [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte | Depths 6–10 |
+| [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through closed doors; its chilling touch slows the hero one step further each time it lands, then freezes them for 1.5 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
 | [The Minotaur](../../scenes/enemies/minotaur/minotaur_definition.tres) | Gatekeeper: punches, a guard-breaking smash and a lane-warned charge that staggers it against walls; faster charges below half health | Depth 10 |
 
 ## Sewer, depths 11–15
@@ -50,15 +51,18 @@ The Mines have no gatekeeper yet. Giant bats and lone snakes, besides every earl
 | --- | --- | --- |
 | [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
 | [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
+| [Troll](../../scenes/enemies/troll/troll_definition.tres) | Hulking brute with a wooden club: a guard-breaking swing up close, and from range it slams the ground to bring rocks down on the hero | Alone from depth 18, returning below |
 
 ## Cathedral, depths 21–25
 
-The Cathedral has no gatekeeper, nests or mimics yet (no `Encounters` profile). Medusa is its only pack so far; the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
+The Cathedral has no gatekeeper, nests or mimics yet (no `Encounters` profile). Medusa, the Vigil Eye and the wraiths are its own packs so far; the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–25, at most one a floor |
 | [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; bites, pays no rewards and leaves with her | Only through Medusa |
+| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; hitting it in melee paralyzes the hero for 2 s | Depths 21–25 |
+| [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 23; favors rooms tagged `crypt` |
 
 ## In any realm from the Prison on
 
