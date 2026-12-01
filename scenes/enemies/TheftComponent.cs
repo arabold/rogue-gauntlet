@@ -56,7 +56,7 @@ public partial class TheftComponent : Node
 		Health.Died += OnDied;
 	}
 
-	private void OnContactDamaged(Node3D target, RandomNumberGenerator random)
+	private void OnContactDamaged(Node3D target, float damage, RandomNumberGenerator random)
 	{
 		if (IsCarrying || _vanished || Health.IsDead) return;
 		var player = target as Player ?? target.GetAncestorOrNull<Player>();
