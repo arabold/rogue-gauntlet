@@ -1,9 +1,9 @@
 {
   "key": "weapons/staff_kobold",
-  "inputs": "662b7dd5c7dfebe859157a2e5322f3d5347c91f8d786790a926b77125df9b4bd",
+  "inputs": "4aa02c983688e18508dc754e6fd9ecea9bca0be48d010b5a417bf103e639d71d",
   "files": {
     "staff_kobold.glb": "c2c5c259af0cfdcd291cc69cd97424ce95d2917bdd2c0e6d47823d7baaae117b",
-    "lineup.png": "d5549a6bfb7acd83b309b258b2d3288b4e4d13fe894c4ca23d3ba4e633e2a197"
+    "lineup.png": "1cb469ad18305ce5ad066bde3e7f5042c4b3561544d930bb471989afcbe91f73"
   },
   "metadata": {
     "report": {
@@ -64,7 +64,7 @@
         "texture_size": 1024
       },
       "export": {
-        "glb": "res://assets/custom-items/weapons/staff/staff_kobold.glb"
+        "glb": "res://assets/custom-monsters/kobold/staff_kobold.glb"
       },
       "provenance": {
         "kind": "studio_original",

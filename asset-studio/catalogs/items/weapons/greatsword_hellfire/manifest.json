@@ -1,9 +1,9 @@
 {
   "key": "weapons/greatsword_hellfire",
-  "inputs": "24c63c1116e40210a5754b07790e3cd0c6e4755fb2c49d3e6ac897b2197dec12",
+  "inputs": "fdc433bfdb18bb9ece29a01a88640965d22e20fe11b671cc1b775687b28723d1",
   "files": {
     "greatsword_hellfire.glb": "4582de74a294906218cb0bc16e1dbb09bc7128424d80a6078643c5c51f1d23a1",
-    "lineup.png": "d096c351888524921f009caf7aa9f9e56199b173288cbf13b9bc45a12704d396"
+    "lineup.png": "5f3b51bcb1e01aae42d0074b6b2784be01cf7149b4ad39522f2ca19f313be9c3"
   },
   "metadata": {
     "report": {
@@ -64,7 +64,7 @@
         "texture_size": 1024
       },
       "export": {
-        "glb": "res://assets/custom-items/weapons/greatsword/greatsword_hellfire.glb"
+        "glb": "res://assets/custom-monsters/demon/greatsword_hellfire.glb"
       },
       "provenance": {
         "kind": "studio_original",
