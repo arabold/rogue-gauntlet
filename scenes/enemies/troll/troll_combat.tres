@@ -32,14 +32,14 @@ Commit = 0.5
 [sub_resource type="Resource" id="club"]
 resource_name = "club"
 script = ExtResource("attack_action")
-Cooldown = 2.8
+Cooldown = 2.5
 MaximumRange = 3.4
 MaximumStartAngle = 45.0
 Attack = SubResource("club_swing")
 Style = &"club"
-Duration = 1.9
-MinDamage = 14.0
-MaxDamage = 26.0
+Duration = 1.32
+MinDamage = 11.0
+MaxDamage = 22.5
 
 [sub_resource type="Resource" id="rockfall"]
 resource_name = "rockfall"
@@ -51,8 +51,8 @@ Spell = ExtResource("rockfall_spell")
 Cast = SubResource("slam_cast")
 Style = &"slam"
 Duration = 2.4
-MinDamage = 5.0
-MaxDamage = 8.0
+MinDamage = 4.0
+MaxDamage = 6.5
 
 [resource]
 script = ExtResource("profile")

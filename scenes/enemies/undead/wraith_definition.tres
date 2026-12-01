@@ -36,4 +36,4 @@ Behavior = SubResource("behavior")
 MaxHealth = 81.0
 Armor = 1.0
 MoveSpeed = 4.5
-ThreatLevel = 23.0
+ThreatLevel = 23.24

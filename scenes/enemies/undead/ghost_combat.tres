@@ -39,8 +39,8 @@ MaximumRange = 1.35
 Attack = SubResource("touch_attack")
 Style = &"ghost.chill_touch"
 Duration = 0.9
-MinDamage = 2.0
-MaxDamage = 4.0
+MinDamage = 1.5
+MaxDamage = 3.5
 
 [resource]
 script = ExtResource("profile")
