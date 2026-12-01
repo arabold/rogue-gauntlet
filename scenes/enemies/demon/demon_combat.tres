@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="on_hit"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/enemies/demon/demon_cleave_contact.tres" id="cleave_contact"]
+[ext_resource type="Resource" path="res://scenes/buffs/demon_burn.tres" id="burn"]
+[ext_resource type="Texture2D" path="res://scenes/combat/cue_icons/fireball.svg" id="fire_icon"]
+[ext_resource type="Resource" path="res://scenes/enemies/demon/demon_call_imps_spell.tres" id="call_imps_spell"]
+
+[sub_resource type="Resource" id="burn_on_hit"]
+script = ExtResource("on_hit")
+Effect = ExtResource("burn")
+
+[sub_resource type="Resource" id="cleave_swing"]
+script = ExtResource("attack_definition")
+WindUpIcon = ExtResource("fire_icon")
+MeleeContact = ExtResource("cleave_contact")
+OnHitStatuses = [SubResource("burn_on_hit")]
+PoiseDamage = 30.0
+Knockback = 2.0
+HitStopDuration = 0.06
+FacingLockLead = 0.3
+WindUpTurnRate = 75.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="cleave"]
+resource_name = "Cleave"
+script = ExtResource("attack_action")
+Cooldown = 2.5
+MaximumRange = 4.0
+MaximumStartAngle = 45.0
+Attack = SubResource("cleave_swing")
+Style = &"cleave"
+Duration = 1.32
+MinDamage = 14.0
+MaxDamage = 29.0
+
+[sub_resource type="Resource" id="call_imps"]
+resource_name = "Call Imps"
+script = ExtResource("spell_action")
+Priority = 1
+Cooldown = 12.0
+MaximumRange = 8.0
+Spell = ExtResource("call_imps_spell")
+Style = &"summon"
+Duration = 1.9
+MinDamage = 0.0
+MaxDamage = 0.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("cleave"), SubResource("call_imps")]
