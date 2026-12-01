@@ -340,7 +340,7 @@ public sealed class WorldAudit
 		}
 		foreach (var realm in _atlas.Realms.Where(realm => realm != null))
 		{
-			text.AppendLine($"## {realm.Id.Capitalize()}: depths {_atlas.FirstDepthOf(realm)}–{_atlas.LastDepthOf(realm)}, tier {_atlas.TierOf(realm)}, {realm.Look} look").AppendLine();
+			text.AppendLine($"## {realm.Id.Capitalize()}: depths {_atlas.FirstDepthOf(realm)}–{_atlas.LastDepthOf(realm)}, {realm.Look} look").AppendLine();
 			text.AppendLine("| Floor | Plans | Motifs | Corridor walls | Ordinary rooms | Headline candidates | Packs |").AppendLine("| --- | --- | --- | --- | --- | --- | --- |");
 			foreach (var survey in _floors.Where(survey => survey.Realm == realm))
 				text.AppendLine($"| {survey.Floor} ({survey.Depth}) | {List(survey.Plans)} | {List(survey.Motifs.Select(motif => motif.Id))} | {List(survey.Corridors)} | {List(survey.Rooms)} | {List(survey.Headlines)} | {List(survey.Packs, "; ")} |");

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Realm" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
+[ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
+[ext_resource type="Resource" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/lava_islands_boss.tres" id="boss"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/lava_islands.tres" id="lava_islands"]
+[ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/sanctum_encounters.tres" id="encounters"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="tag_realm_sanctum"]
+
+[sub_resource type="Resource" id="plan_lava_islands"]
+script = ExtResource("choice")
+Profile = ExtResource("lava_islands")
+Weight = 2.0
+FirstFloor = 1
+LastFloor = 2
+
+[sub_resource type="Resource" id="plan_cathedral"]
+script = ExtResource("choice")
+Profile = ExtResource("cathedral")
+Weight = 1.0
+FirstFloor = 1
+LastFloor = 2
+
+[resource]
+script = ExtResource("realm")
+Id = "sanctum"
+Tag = ExtResource("tag_realm_sanctum")
+Look = ExtResource("tag_look_garrison")
+FloorCount = 2
+Corridors = ExtResource("corridors")
+Atmosphere = ExtResource("atmosphere")
+Shops = [ExtResource("quartermaster")]
+Encounters = ExtResource("encounters")
+FloorPlans = [SubResource("plan_lava_islands"), SubResource("plan_cathedral")]
+BossProfile = ExtResource("boss")

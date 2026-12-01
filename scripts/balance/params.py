@@ -11,8 +11,11 @@ relative to the reference hero or the standard monster at the same depth. Times 
 import json
 from pathlib import Path
 
-DEPTHS = 25
-REALM_SIZE = 5
+# Floors of each realm from the surface down (WorldAtlas.Realms, checked by the audit): the Garrison, Prison, Sewer and
+# Mines, then the Cathedral, which ends on the Vampire Overlord, and the Sanctum below it, which ends on the Horned
+# Demon. Every realm ends on its gatekeeper.
+REALMS = [5, 5, 5, 5, 3, 2]
+DEPTHS = sum(REALMS)
 LEVEL_CAP = 25
 
 # --- Difficulty dial: the standard monster against the reference hero ---------------------------
@@ -154,7 +157,7 @@ CLASSES = {
                       growth=dict(STR=0.1, DEX=0.1, VIT=0.3, INT=0.5),
                       weapon="wand", spell="fireball", uses=["wand", "staff"], armor="light", shield=False),
 }
-PARITY_TOLERANCE = 0.10        # every class's realm cost (three floors and the gatekeeper) within +-10% of the class mean
+PARITY_TOLERANCE = 0.10        # every class's realm cost (its floors and the gatekeeper) within +-10% of the class mean
 MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ more: classes have favorable matchups
 
 # --- Monster archetypes, relative to the standard monster at the same depth ------------------------

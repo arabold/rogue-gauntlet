@@ -24,8 +24,8 @@ MaximumRange = 2.6
 Attack = SubResource("sweep_attack")
 Style = &"scythe.sweep"
 Duration = 0.78
-MinDamage = 10.5
-MaxDamage = 21.5
+MinDamage = 10.0
+MaxDamage = 20.5
 
 [resource]
 script = ExtResource("profile")

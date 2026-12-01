@@ -9,7 +9,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Runtime verification for open-basin floor generation: Mines Underground Lake (depths 16–20, including shop depth)
-/// and Cathedral Lava Islands (depths 21–25). Checks pinches, basin/bridge counts, connectivity, doorway clearance,
+/// and Sanctum Lava Islands (depths 24–25, the gatekeeper floor on its own lava plan). Checks pinches, basin/bridge counts, connectivity, doorway clearance,
 /// ground vs. flying ClearanceGrid walkability, open-basin discovery sightlines, and MapGenerationHarness loading.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
@@ -36,9 +36,9 @@ public class BasinFloorTest
 
 		for (uint i = 0; i < 12; i++)
 		{
-			uint depth = 21u + (i % 5u); // Cathedral depths 21-25
+			uint depth = 24u + (i % 2u); // Sanctum depths 24-25; the Horned Demon's floor 25 builds its own lava plan
 			ulong seed = 5200u + i;
-			TestFactories.Regenerate(level, seed, depth, lavaProfile);
+			TestFactories.Regenerate(level, seed, depth, depth == 25 ? null : lavaProfile);
 			AssertBasinFloorContracts(level, BasinKind.Lava, $"lava_islands seed={seed} depth={depth}");
 		}
 	}

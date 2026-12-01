@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_animation.tres" id="attack_animation_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_definition.tres" id="definition"]
 [ext_resource type="Script" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
+[ext_resource type="Script" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
 [ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate_script"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
@@ -94,10 +95,11 @@ height = 3.9
 radius = 0.85
 height = 3.6
 
-[node name="Demon" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
+[node name="Demon" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape", "HealthPhases")]
 BodyShape = NodePath("CollisionShape3D")
 Definition = ExtResource("definition")
 ActionGate = NodePath("ActorActionGateComponent")
+HealthPhases = NodePath("HealthPhaseComponent")
 
 [node name="DemonModel" parent="Pivot" index="0" instance=ExtResource("2_glb")]
 
@@ -153,8 +155,9 @@ ResistsKnockback = true
 [node name="Nameplate" parent="."]
 transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 4.45, 0)
 
-[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise", "HealthPhases")]
 Poise = NodePath("../../PoiseComponent")
+HealthPhases = NodePath("../../HealthPhaseComponent")
 
 [node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
 script = ExtResource("gate_script")
@@ -190,6 +193,11 @@ position = Vector3(0, 4.0, -1.1)
 
 [node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
 Target = NodePath("../Pivot")
+
+[node name="HealthPhaseComponent" type="Node" parent="." node_paths=PackedStringArray("Health")]
+script = ExtResource("phase_script")
+Health = NodePath("../HealthComponent")
+EnterHealthFractions = PackedFloat32Array(0.5)
 
 [editable path="Pivot/DemonModel"]
 [editable path="Pivot/DemonModel/DemonRig/Skeleton3D/WeaponHand/Grip/Greatsword"]

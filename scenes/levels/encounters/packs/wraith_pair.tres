@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral")]
-FirstFloor = 3
+FirstFloor = 2
 Weight = 3.0
 AfterwardsWeight = 0.33
 

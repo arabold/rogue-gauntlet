@@ -27,7 +27,7 @@ Attack = SubResource("focus_ray_attack")
 Style = &"eye.focus_ray"
 Duration = 1.26
 MinDamage = 9.5
-MaxDamage = 20.0
+MaxDamage = 19.5
 
 [resource]
 script = ExtResource("profile")

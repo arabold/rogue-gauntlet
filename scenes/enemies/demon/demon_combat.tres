@@ -31,14 +31,14 @@ Commit = 0.5
 [sub_resource type="Resource" id="cleave"]
 resource_name = "Cleave"
 script = ExtResource("attack_action")
-Cooldown = 2.5
+Cooldown = 2.4
 MaximumRange = 4.0
 MaximumStartAngle = 45.0
 Attack = SubResource("cleave_swing")
 Style = &"cleave"
-Duration = 1.32
-MinDamage = 14.0
-MaxDamage = 29.0
+Duration = 1.5
+MinDamage = 11.0
+MaxDamage = 23.0
 
 [sub_resource type="Resource" id="call_imps"]
 resource_name = "Call Imps"
@@ -56,4 +56,6 @@ MaxDamage = 0.0
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
+CooldownByPhase = PackedFloat32Array(1, 0.65)
+TurnRateByPhase = PackedFloat32Array(1, 1.4)
 Actions = [SubResource("cleave"), SubResource("call_imps")]

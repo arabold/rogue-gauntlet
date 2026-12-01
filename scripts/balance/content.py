@@ -412,6 +412,8 @@ def encounters(match=None) -> Group:
             raise SystemExit(f"params.PACKS: {model[key]['name']} and {p['name']} have the same members")
         model[key] = p
     placed = _placements()
+    if (floors := [realm["last"] - realm["first"] + 1 for realm in _realms()]) != P.REALMS:
+        g.note(f"the atlas's realms have {floors} floors; params.REALMS plans {P.REALMS}")
     for realm in _realms():
         name, first, last = realm["id"], realm["first"], realm["last"]
         selected = _selected(realm["file"].path, match)
