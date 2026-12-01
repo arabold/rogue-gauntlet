@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="r_bone_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="r_floor_debris"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/sack_pile.tres" id="r_sack_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="r_crate_stack"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_bone_pile"), ExtResource("r_floor_debris"), ExtResource("r_sack_pile"), ExtResource("r_crate_stack")]
+CenterpieceCount = 0
+metadata/_custom_type_script = ExtResource("profile")

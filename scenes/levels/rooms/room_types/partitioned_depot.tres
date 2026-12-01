@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=37 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="shape"]
@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("shape")
@@ -122,4 +123,5 @@ DoorwayPlacement = 1
 Walls = [ExtResource("walls"), ExtResource("walls_one"), ExtResource("walls_both")]
 Floors = [ExtResource("stone"), ExtResource("earth")]
 Steps = [SubResource("partition"), SubResource("supplies"), SubResource("stations"), SubResource("lighting"), SubResource("sconces"), SubResource("shelves"), SubResource("debris")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("type")

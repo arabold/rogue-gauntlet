@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=64 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=66 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -20,7 +20,6 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/grated_flagstones.tres" id="grated_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_bordered_flagstones.tres" id="bricks_bordered_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="flagstones_ruined_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_bordered_checker.tres" id="flagstones_bordered_checker"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="brazier"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/statue.tres" id="statue"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
@@ -49,6 +48,8 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="light_brazier"]
 
 [sub_resource type="Resource" id="RectangleShape_hall"]
 script = ExtResource("rectangle")
@@ -178,6 +179,17 @@ Density = 0.04
 Chance = 0.9
 metadata/_custom_type_script = ExtResource("scatter")
 
+[sub_resource type="Resource" id="RowsStep_lights"]
+script = ExtResource("rows_lights")
+Id = "light_lines"
+Content = [ExtResource("light_brazier")]
+MaximumCount = 12
+MinimumWidth = 19.5
+RowGap = 5.0
+Margin = 2.5
+CenterAisle = 8.0
+Columns = 1
+
 [resource]
 script = ExtResource("room_type")
 Id = "gatekeeper_hall"
@@ -188,6 +200,6 @@ MaxDoorways = 2
 DoorChance = 1.0
 MaxPocketShare = 0.0
 Walls = [ExtResource("pillared_walls"), ExtResource("arched_walls"), ExtResource("stone_walls"), ExtResource("slimy_walls"), ExtResource("cave_walls"), ExtResource("w_veined_cave_walls"), ExtResource("w_deep_crystal_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
-Floors = [ExtResource("decorated_bordered"), ExtResource("stone_floor"), ExtResource("cobble_floor"), ExtResource("drained_flagstones"), ExtResource("grated_flagstones"), ExtResource("bricks_bordered_flagstones"), ExtResource("flagstones_ruined_floor"), ExtResource("flagstones_bordered_checker")]
-Steps = [SubResource("CornersStep_fixtures"), SubResource("AlongWallsStep_statuary"), SubResource("WallDecorStep_torches"), SubResource("WallDecorStep_lanterns"), SubResource("WallDecorStep_banners"), SubResource("WallDecorStep_trophies"), SubResource("AlongWallsStep_pipework"), SubResource("ScatterStep_remains"), SubResource("ScatterStep_growth"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
+Floors = [ExtResource("decorated_bordered"), ExtResource("stone_floor"), ExtResource("cobble_floor"), ExtResource("drained_flagstones"), ExtResource("grated_flagstones"), ExtResource("bricks_bordered_flagstones"), ExtResource("flagstones_ruined_floor")]
+Steps = [SubResource("RowsStep_lights"), SubResource("CornersStep_fixtures"), SubResource("AlongWallsStep_statuary"), SubResource("WallDecorStep_torches"), SubResource("WallDecorStep_lanterns"), SubResource("WallDecorStep_banners"), SubResource("WallDecorStep_trophies"), SubResource("AlongWallsStep_pipework"), SubResource("ScatterStep_remains"), SubResource("ScatterStep_growth"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
 metadata/_custom_type_script = ExtResource("room_type")

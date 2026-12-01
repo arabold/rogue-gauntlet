@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=52 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=53 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_RectangleSha")
@@ -165,4 +166,5 @@ DoorChance = 0.6
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_ruined_walls"), ExtResource("x_cellar_alcove_walls"), ExtResource("x_slimy_walls")]
 Floors = [ExtResource("5_stone_floor"), ExtResource("6_dirt_floor"), ExtResource("x_bricks_floor"), ExtResource("x_earth_floor"), ExtResource("x_planks_rotten_floor")]
 Steps = [SubResource("ChoiceStep_2"), SubResource("CornersStep_6"), SubResource("AlongWallsStep_7"), SubResource("ScatterStep_8"), SubResource("ScatterStep_goo"), SubResource("WallDecorStep_9")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

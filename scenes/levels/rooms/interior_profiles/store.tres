@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="r_crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="r_barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/big_crate_stack.tres" id="r_big_crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/sack_pile.tres" id="r_sack_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="r_hay_bale"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_crate_stack"), ExtResource("r_barrel_stack"), ExtResource("r_big_crate_stack"), ExtResource("r_sack_pile"), ExtResource("r_hay_bale")]
+CenterpieceCount = 0
+metadata/_custom_type_script = ExtResource("profile")

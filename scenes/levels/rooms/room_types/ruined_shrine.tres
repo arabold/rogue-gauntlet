@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="5_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="6_flagstones_ruine"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="7_checker_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="8_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar.tres" id="9_pillar"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar_broken.tres" id="10_pillar_broken"]
@@ -45,6 +44,7 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/ruins.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -173,8 +173,9 @@ MaxDoorways = 2
 DoorwayPlacement = 3
 Circulation = 0
 Walls = [ExtResource("5_cave_walls"), ExtResource("w_veined_cave_walls")]
-Floors = [ExtResource("6_flagstones_ruine"), ExtResource("7_checker_floor"), ExtResource("8_flagstones_floor")]
+Floors = [ExtResource("6_flagstones_ruine"), ExtResource("8_flagstones_floor")]
 Columns = [SubResource("CornerColumns_2")]
 ColumnChance = 0.5
 Steps = [SubResource("AlongWallsStep_3"), SubResource("AlongWallsStep_tomb"), SubResource("CornersStep_4"), SubResource("AlongWallsStep_5"), SubResource("ScatterStep_6"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_7"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("2_roomtype")

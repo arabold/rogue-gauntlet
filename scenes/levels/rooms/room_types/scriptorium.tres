@@ -16,7 +16,6 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_floor.tres" id="planks_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="bricks_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="checker_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/reading_table.tres" id="reading_table"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/lectern.tres" id="lectern"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bookcase.tres" id="bookcase"]
@@ -32,6 +31,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/study.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("rectangle")
@@ -96,5 +96,6 @@ Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 Walls = [ExtResource("shelved"), ExtResource("book_alcove"), ExtResource("arched"), ExtResource("stone"), ExtResource("crypt"), ExtResource("mossy")]
-Floors = [ExtResource("parquet_floor"), ExtResource("planks_floor"), ExtResource("flagstones_floor"), ExtResource("bricks_floor"), ExtResource("checker_floor")]
+Floors = [ExtResource("parquet_floor"), ExtResource("planks_floor"), ExtResource("flagstones_floor"), ExtResource("bricks_floor")]
 Steps = [SubResource("CenterStep_table"), SubResource("AlongWallsStep_lecterns"), SubResource("AlongWallsStep_shelves"), SubResource("ScatterStep_desk_clutter"), SubResource("WallDecorStep_lights")]
+Interior = ExtResource("interior_profile")

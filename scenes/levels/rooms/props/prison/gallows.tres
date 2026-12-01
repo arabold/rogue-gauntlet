@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "gallows"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_gallows")]
 Gap = 0.5
 TurnJitter = 4.0

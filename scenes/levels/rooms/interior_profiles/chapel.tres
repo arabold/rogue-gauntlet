@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="r_candelabra"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/statue.tres" id="r_statue"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bench.tres" id="r_bench"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_candelabra"), ExtResource("r_statue"), ExtResource("r_bench")]
+CenterpieceCount = 0
+metadata/_custom_type_script = ExtResource("profile")

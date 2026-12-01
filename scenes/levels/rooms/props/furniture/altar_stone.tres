@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "altar_stone"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_altar_stone")]
 BackToWall = true
 Gap = 0.15

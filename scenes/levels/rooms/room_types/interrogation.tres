@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=41 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -32,11 +32,12 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/torture.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_interrogation"]
 script = ExtResource("rectangle")
 MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(3, 4)
 
 [sub_resource type="Resource" id="CenterStep_block"]
 script = ExtResource("center")
@@ -98,3 +99,4 @@ DoorChance = 1.0
 Walls = [ExtResource("prison"), ExtResource("stone"), ExtResource("crypt")]
 Floors = [ExtResource("stone_floor"), ExtResource("flagstones_floor"), ExtResource("bricks_floor"), ExtResource("earth_floor")]
 Steps = [SubResource("CenterStep_block"), SubResource("WallDecorStep_cage"), SubResource("AlongWallsStep_punishment"), SubResource("CornersStep_fire"), SubResource("WallDecorStep_shackles"), SubResource("ScatterStep_remains")]
+Interior = ExtResource("interior_profile")

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "altar_table"
+MaxPerRoom = 1
 Library = ExtResource("2_DecorationMe")
 Items = ["table_long_tablecloth"]
 QuarterTurns = 1

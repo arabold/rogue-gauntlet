@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/chest_treasury.tres" id="r_chest_treasury"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/coin_piles.tres" id="r_coin_piles"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk_large.tres" id="r_trunk_large"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_chest_treasury"), ExtResource("r_coin_piles"), ExtResource("r_trunk_large")]
+CenterpieceCount = 0
+metadata/_custom_type_script = ExtResource("profile")

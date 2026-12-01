@@ -10,7 +10,6 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="pillared"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_walls.tres" id="mossy"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_floor.tres" id="decorated_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="checker_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="bricks_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="flagstones_ruined_floor"]
@@ -34,11 +33,12 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_chapel"]
 script = ExtResource("rectangle")
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
+MinimumSize = Vector2i(2, 3)
+MaximumSize = Vector2i(3, 4)
 
 [sub_resource type="Resource" id="AlongWallsStep_altar"]
 script = ExtResource("along")
@@ -95,5 +95,6 @@ SecretDoorChance = 0.4
 SecretDetection = ExtResource("secret_detection")
 DoorwayPlacement = 3
 Walls = [ExtResource("arched"), ExtResource("crypt"), ExtResource("pillared"), ExtResource("mossy")]
-Floors = [ExtResource("decorated_floor"), ExtResource("checker_floor"), ExtResource("flagstones_floor"), ExtResource("bricks_floor"), ExtResource("flagstones_ruined_floor")]
+Floors = [ExtResource("decorated_floor"), ExtResource("flagstones_floor"), ExtResource("bricks_floor"), ExtResource("flagstones_ruined_floor")]
 Steps = [SubResource("AlongWallsStep_altar"), SubResource("CornersStep_candles"), SubResource("AlongWallsStep_statue"), SubResource("WallDecorStep_hangings"), SubResource("WallDecorStep_vampire_hangings")]
+Interior = ExtResource("interior_profile")

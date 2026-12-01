@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=49 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=50 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/dining.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -137,4 +138,5 @@ DoorwayPlacement = 1
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_arched_walls"), ExtResource("5_pillared_wal")]
 Floors = [ExtResource("6_stone_floor"), ExtResource("7_light_wood_f"), ExtResource("8_stone_border"), ExtResource("9_stone_border"), ExtResource("x_planks_floor"), ExtResource("x_planks_rug"), ExtResource("x_flagstones_bordered_planks")]
 Steps = [SubResource("RowsStep_2"), SubResource("AlongWallsStep_3"), SubResource("WallDecorStep_4"), SubResource("WallDecorStep_5"), SubResource("WallDecorStep_6")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

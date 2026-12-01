@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/graves.tres" id="tag_room_graves"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/graveyard.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("rectangle")
@@ -147,4 +148,5 @@ DoorChance = 0.4
 Walls = [ExtResource("crypt_walls"), ExtResource("mossy_walls"), ExtResource("ruined_walls")]
 Floors = [ExtResource("earth_floor"), ExtResource("dirt_floor"), ExtResource("flagstones_ruined_floor")]
 Steps = [SubResource("AlongWallsStep_crypts"), SubResource("RowsStep_graves"), SubResource("CornersStep_pedestals"), SubResource("AlongWallsStep_graves"), SubResource("ScatterStep_remains"), SubResource("WallDecorStep_torches"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("room_type")

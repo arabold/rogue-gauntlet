@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "winch"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_winch")]
 Blocking = true
 Gap = 0.25

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -25,6 +25,9 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/crypt.tres" id="interior_profile"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="light_candelabra"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -106,6 +109,17 @@ FirstFloor = 4
 LastFloor = 5
 Headline = true
 
+[sub_resource type="Resource" id="RowsStep_lights"]
+script = ExtResource("rows_lights")
+Id = "light_lines"
+Content = [ExtResource("light_candelabra")]
+MaximumCount = 12
+MinimumWidth = 19.5
+RowGap = 5.0
+Margin = 2.5
+CenterAisle = 8.0
+Columns = 1
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "vampire_crypt"
@@ -119,5 +133,6 @@ MaxDoorways = 1
 DoorChance = 0.9
 Walls = [ExtResource("17_crypt_walls")]
 Floors = [ExtResource("18_checker_floor"), ExtResource("19_decorated_floor"), ExtResource("20_flagstones_floor")]
-Steps = [SubResource("step_coffin"), SubResource("step_coffins"), SubResource("step_candelabras"), SubResource("step_hangings"), SubResource("step_candles"), SubResource("step_webs"), SubResource("step_door_torches")]
+Steps = [SubResource("step_coffin"), SubResource("RowsStep_lights"), SubResource("step_coffins"), SubResource("step_candelabras"), SubResource("step_hangings"), SubResource("step_candles"), SubResource("step_webs"), SubResource("step_door_torches")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

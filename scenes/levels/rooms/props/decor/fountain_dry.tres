@@ -9,6 +9,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "fountain_dry"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_font"), ExtResource("3_chalice"), ExtResource("4_spring"), ExtResource("5_tiered")]
 Gap = 0.4
 TurnJitter = 10.0

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/grave_pedestal.tres" id="r_grave_pedestal"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/statue.tres" id="r_statue"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/bush.tres" id="r_bush"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_grave_pedestal"), ExtResource("r_statue"), ExtResource("r_bush")]
+Centerpieces = [ExtResource("r_statue")]
+metadata/_custom_type_script = ExtResource("profile")
