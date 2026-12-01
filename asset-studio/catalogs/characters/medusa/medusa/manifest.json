@@ -1,11 +1,11 @@
 {
   "key": "medusa/medusa",
-  "inputs": "d870b3f6cb590ea2a192b222693c85f87b0ddc3088599874547ecb1565a6ce62",
+  "inputs": "a95a6c0e740eee71a5c1c54400ba17b70cdf1a9f0a93a246928e74b9e126ca10",
   "files": {
-    "model.glb": "7770d3b9a1d09b102295406c8de4ac03df5e20cd607ab3e58ae9a9e28acbf69a",
-    "lineup.png": "15a86a6d941f00bbe2175bf05c993adb435aca1e7697447d5a39ab88951b35ef",
-    "lineup.gif": "0ff300878da12f436f6f5b8324765d118287ce9ebaf55d477e8dab674091388b",
-    "asset.json": "494cb44b891f764e4593ce529cb4a400de2079de94db4952ff479b4669ead916"
+    "model.glb": "802dcdd2a97bf3383a7bc9e33d099ba1909e60aa4396aca85ce38c0736335bce",
+    "lineup.png": "fafc59e9f27574d45c46039ade3f6b731e06c3dc2ee3e700a04965666860e02f",
+    "lineup.gif": "6ad8e806d88eb54bb1a4ef2869dac4a90f43dae29f364250791c785d52bac61f",
+    "asset.json": "44b88c44b5595a5932bcea534cf62b69b6330a4e5f05daa5ddf3256b7a822add"
   },
   "metadata": {
     "engine_import_verified": true

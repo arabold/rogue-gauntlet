@@ -49,6 +49,7 @@ The Mines have no gatekeeper yet. Giant bats and snakes, besides every earlier r
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
+| [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring caverns and ore chambers |
 
 ## In any realm from the Prison on
 

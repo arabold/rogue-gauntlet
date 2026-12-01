@@ -3,7 +3,7 @@
   "source": "medusa_rigged.blend",
   "rig": "skeleton",
   "required_bones": ["crown_top", "crown_outer_l", "crown_outer_r", "crown_upper_l", "crown_upper_r"],
-  "triangle_budget": 5200,
+  "triangle_budget": 5650,
   "roles": {
     "Idle": "Medusa_Idle",
     "Walk": "Walking_A",

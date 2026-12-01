@@ -39,7 +39,7 @@ class ConfigCheckTest(unittest.TestCase):
     def test_the_authored_configs_are_complete(self):
         for key in ("nymph/nymph", "slime/acid_blob", "bat/giant_bat", "mimic/chest_mimic", "snake/snake", "medusa/medusa",
                     "bosses/forsaken_warden", "orc/orc_spearman", "orc/orc_shaman", "orc/orc_captain",
-                    "grasper/sewer_tentacle"):
+                    "grasper/sewer_tentacle", "ant/soldier_ant"):
             config = json.loads((STUDIO / "characters" / key / "reconstruction.json").read_text())
             self.assertEqual(reconstruction.check_config(config), [], key)
 
@@ -55,6 +55,24 @@ class ConfigCheckTest(unittest.TestCase):
         self.assertIn("two parts", problems)
         for gap in ("unknown prefab club", "unknown frame staff", "oak, missing"):
             self.assertIn(gap, problems)
+
+    def test_invalid_limb_profiles_and_part_scales_fail_before_blender(self):
+        broken = copy.deepcopy(self.config)
+        broken["rings"]["Arm_L"]["radii"] = [[0.1, 0.1]]
+        broken["rings"]["Leg_L"]["radii"] = [None] * 6 + [[0.1, 0]]
+        broken["rings"]["Leg_L"]["width_axis"] = [0, 0, 0]
+        broken["rings"]["Arm_L"]["strip_slots"] = ["unknown"]
+        broken["part_scales"] = {"Head": {"pivot": [0, 0, 1], "scale": [1.2, 1.1, -1]}}
+        broken["soft_slots"] = ["unknown"]
+        broken["detail_borders"] = {"eye": "eye"}
+        problems = " | ".join(reconstruction.check_config(broken))
+        self.assertIn("rings for Arm_L need one radii entry per station", problems)
+        self.assertIn("rings for Leg_L need one radii entry per station", problems)
+        self.assertIn("rings for Leg_L need a nonzero three-axis width_axis", problems)
+        self.assertIn("rings for Arm_L need one part palette slot between each pair of stations", problems)
+        self.assertIn("part_scales for Head need a three-axis pivot and three positive scale factors", problems)
+        self.assertIn("soft_slots missing from the palette", problems)
+        self.assertIn("detail_borders needs distinct palette slots", problems)
 
     def test_procedural_parts_arrive_in_the_rig_frame_with_their_slots(self):
         config = json.loads((STUDIO / "characters/grasper/sewer_tentacle/reconstruction.json").read_text())

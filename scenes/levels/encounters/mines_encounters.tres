@@ -24,9 +24,9 @@ Members = PackedStringArray("res://scenes/enemies/snake/snake.tscn")
 Weight = 2
 MinimumDepth = 16
 
-[sub_resource type="Resource" id="snake_pair"]
+[sub_resource type="Resource" id="ant_pair"]
 script = ExtResource("entry")
-Members = PackedStringArray("res://scenes/enemies/snake/snake.tscn", "res://scenes/enemies/snake/snake.tscn")
+Members = PackedStringArray("res://scenes/enemies/ant/soldier_ant.tscn", "res://scenes/enemies/ant/soldier_ant.tscn")
 Weight = 2
 MinimumDepth = 16
 
@@ -53,7 +53,7 @@ script = ExtResource("factory")
 RealmName = "The Mines"
 FirstDepth = 16
 FloorCount = 5
-Entries = [SubResource("bat_swarm"), SubResource("bat_flock"), SubResource("lone_snake"), SubResource("snake_pair"), SubResource("lone_golem"), SubResource("golem_with_bats"), SubResource("golem_pair")]
+Entries = [SubResource("bat_swarm"), SubResource("bat_flock"), SubResource("lone_snake"), SubResource("ant_pair"), SubResource("lone_golem"), SubResource("golem_with_bats"), SubResource("golem_pair")]
 Fallback = ExtResource("fallback")
 NestScene = ExtResource("nest")
 HasGatekeeper = false

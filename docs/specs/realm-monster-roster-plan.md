@@ -28,14 +28,13 @@ The cast is complete. The balance model's fodder pair has no Prison pack: the ny
 
 ### Mines, depths 16–20: the Gnomish Mines
 
-Until these land, giant bats and snakes stand in for the cave dwellers and the bat roost is the realm's nest; both are authored for other realms' depths, so `audit` reports them. The Mines have no gatekeeper yet (`HasGatekeeper` off).
+Stone golems and soldier ant pairs are in the Mines. Giant bats and snakes fill out the cast, and bat roosts are the realm's nests. The Mines have no gatekeeper yet (`HasGatekeeper` off).
 
 | Monster | Classic source | Archetype | Movement and attack |
 | --- | --- | --- | --- |
 | Gnome | NetHack gnome | Fodder | Small; comes in mobs and flees when hurt |
 | Gnome lord | NetHack gnome lord | Shooter | Carries a small crossbow |
 | Gnome king | NetHack gnome king | Caster | Leads a mob and empowers gnomes near it |
-| Soldier ant | NetHack soldier ant | Swarmer | Very fast zigzag charge, in pairs |
 | Piercer | NetHack piercer | Standard | **Ambush**: clings to the ceiling and drops on whoever walks beneath, then crawls slowly |
 | Living roots | Grasper family | Standard | Burst from the earth like a trap; **grasp** and crush the hero until the hero fights free; tougher and slower to break than tentacles |
 | Rattlesnake | Rogue `R` | Swarmer | The snake's dry-tunnel cousin: a rattle warns, then a lunge whose venom also **saps strength** for a while |

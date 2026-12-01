@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+from textwrap import dedent
 import unittest
 
 import numpy as np
@@ -211,6 +212,114 @@ class BlenderRunnerTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "broken model"):
                 blender.run(job, tmp)
             self.assertFalse(Path(job["glb"]).exists())
+
+    def test_front_mark_keeps_its_outline_across_a_crease(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "project_mark.py"
+            script.write_text(dedent("""\
+                import json
+                from pathlib import Path
+                import sys
+
+                import bpy
+                import numpy as np
+
+                job = json.loads(Path(sys.argv[-1]).read_text())
+                studio = Path(job["studio"])
+                sys.path[:0] = [str(studio / "blender"), str(studio)]
+                from reconstruction.color import _assign_facet_slots, _project_marks
+
+                def skin_depth(x):
+                    return 0.5 + abs(x - 0.12) * 0.8
+
+                mesh = bpy.data.meshes.new("Creased face")
+                verts = [(x, skin_depth(x), z) for x in (-1, .12, 1) for z in (-1, 1)]
+                mesh.from_pydata(verts, [], [(0, 2, 3), (0, 3, 1), (2, 4, 5), (2, 5, 3)])
+                mesh.update()
+                slots = ["skin", "crease", "brow"]
+                labels = np.zeros(4, dtype=int)
+                _assign_facet_slots(mesh, {"crease": [list(mesh.polygons[0].center)]}, slots, labels)
+                face_labels = labels.tolist()
+                marks = [{"slot": "brow", "center": [0, 0], "radii": [.42, .11]}]
+                labels = _project_marks(mesh, marks, slots, labels)
+                mesh.calc_loop_triangles()
+                area, clearance = 0.0, float("inf")
+                for triangle in mesh.loop_triangles:
+                    if labels[triangle.polygon_index] != slots.index("brow"):
+                        continue
+                    a, b, c = [mesh.vertices[i].co for i in triangle.vertices]
+                    area += abs((b - a).cross(c - a).y) / 2
+                    samples = (a, b, c, (a + b) / 2, (b + c) / 2, (a + c) / 2, (a + b + c) / 3)
+                    clearance = min(clearance, *(skin_depth(p.x) - p.y for p in samples))
+                report = {"area": area, "clearance": clearance, "face_labels": face_labels}
+                Path(job["report"]).write_text(json.dumps(report))
+                """))
+            job = {"studio": str(STUDIO), "report": str(Path(tmp) / "report.json")}
+            report = blender.run(job, tmp, script)
+            self.assertEqual(report["face_labels"], [1, 0, 0, 0])
+            self.assertAlmostEqual(report["area"], 10 * .42 * .11 * np.sin(np.pi / 10), places=6)
+            self.assertGreater(report["clearance"], 0)
+
+    def test_paint_uses_face_coverage_and_supported_details(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "paint_coverage.py"
+            script.write_text(dedent("""\
+                import json
+                from pathlib import Path
+                import sys
+
+                import bpy
+                import numpy as np
+
+                job = json.loads(Path(sys.argv[-1]).read_text())
+                studio = Path(job["studio"])
+                sys.path[:0] = [str(studio / "blender"), str(studio)]
+                from reconstruction.color import _absorb_islands, _label_faces, _shade, _soften_facets
+                from core.color_math import srgb_to_lab
+
+                mesh = bpy.data.meshes.new("Paint triangle")
+                mesh.from_pydata([(0, 0, 0), (1, 0, 0), (0, 0, 1)], [], [(0, 1, 2)])
+                mesh.update()
+                swatches = {"skin": [220, 165, 110], "cloth": [110, 45, 65], "iris": [240, 165, 35]}
+                skin, cloth, iris = swatches.values()
+                labs = {slot: srgb_to_lab([rgb]) for slot, rgb in swatches.items()}
+
+                def stray_center(points, normal, recover_details):
+                    return [cloth, skin, skin, skin], []
+
+                def view_with_iris(points, normal, recover_details):
+                    return [skin] * 4, [[iris, iris, skin, skin]] if recover_details else []
+
+                broad, _ = _label_faces(mesh, list(swatches), labs, {}, None, stray_center)
+                detail, _ = _label_faces(mesh, list(swatches), labs, {}, None, view_with_iris, {"iris"})
+                links = [[1], [0, 2], [1, 3], [2, 4], [3, 5], [4]]
+                islands = _absorb_islands([np.array(link) for link in links], np.array([1, 2, 0, 0, 2, 0]),
+                                          ["scale", "iris", "pupil"], {"iris", "pupil"}, 2, {"pupil": "iris"})
+
+                mesh = bpy.data.meshes.new("Small shading outlier")
+                verts = [(-.04, 0, 0), (.04, 0, 0), (0, .025, .006), (0, 0, -.5), (.5, 0, .5), (-.5, 0, .5)]
+                mesh.from_pydata(verts, [], [(0, 1, 2), (1, 0, 3), (2, 1, 4), (0, 2, 5)])
+                mesh.update()
+                crease_edges = [edge.index for edge in mesh.edges if max(edge.vertices) < 3]
+                _shade(mesh, 35)
+                sharp = mesh.attributes["sharp_edge"]
+                before = sum(sharp.data[index].value for index in crease_edges)
+                _soften_facets(mesh, np.array([0, 1, 0, 0]), {0}, 35)
+                boundary = sum(sharp.data[index].value for index in crease_edges)
+                _soften_facets(mesh, np.zeros(4, dtype=int), {0}, 35)
+                after = sum(sharp.data[index].value for index in crease_edges)
+                report = {"coverage": int(broad[0]), "detail": int(detail[0]), "islands": islands.tolist(),
+                          "before": before, "boundary": boundary, "after": after}
+                Path(job["report"]).write_text(json.dumps(report))
+                """))
+            job = {"studio": str(STUDIO), "report": str(Path(tmp) / "report.json")}
+            report = blender.run(job, tmp, script)
+            self.assertEqual(report["coverage"], 0)
+            self.assertEqual(report["detail"], 2)
+            self.assertEqual(report["islands"], [1, 2, 0, 0, 0, 0])
+            self.assertGreater(report["before"], 0)
+            self.assertEqual(report["boundary"], report["before"])
+            self.assertEqual(report["after"], 0)
 
 
 if __name__ == "__main__":

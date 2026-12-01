@@ -1,14 +1,14 @@
 {
-  "triangles": 5186,
+  "triangles": 5389,
   "joints": 46,
   "bounds": [
     [
-      -0.809635545843108,
+      -0.8158176835852764,
       -0.052998890598325174,
       -2.0637090349755836
     ],
     [
-      0.8124507516410882,
+      0.8215728379924893,
       2.4941439792085354,
       0.626091716847514
     ]
@@ -36,7 +36,7 @@
     "Walking_A"
   ],
   "scale": 1,
-  "source_inputs": "d870b3f6cb590ea2a192b222693c85f87b0ddc3088599874547ecb1565a6ce62",
+  "source_inputs": "a95a6c0e740eee71a5c1c54400ba17b70cdf1a9f0a93a246928e74b9e126ca10",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

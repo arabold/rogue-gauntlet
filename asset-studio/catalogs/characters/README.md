@@ -2,6 +2,7 @@
 
 Selected current previews; new review renders go to OS temporary storage.
 
+- [ant/soldier_ant](ant/soldier_ant/lineup.png) · [motion](ant/soldier_ant/lineup.gif) · [GLB](ant/soldier_ant/model.glb) · [source](../../characters/ant/soldier_ant/README.md)
 - [bat/giant_bat](bat/giant_bat/lineup.png) · [motion](bat/giant_bat/lineup.gif) · [GLB](bat/giant_bat/model.glb) · [source](../../characters/bat/giant_bat/README.md)
 - [beasts/wolf](beasts/wolf/lineup.png) · [motion](beasts/wolf/lineup.gif) · [GLB](beasts/wolf/model.glb)
 - [beasts/rat](beasts/rat/lineup.png) · [motion](beasts/rat/lineup.gif) · [GLB](beasts/rat/model.glb)

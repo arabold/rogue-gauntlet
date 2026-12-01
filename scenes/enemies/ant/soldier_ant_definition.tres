@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Script" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="habitat"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
+[ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_combat.tres" id="combat"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/cavern.tres" id="cavern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/ore_chamber.tres" id="ore"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+
+[sub_resource type="Resource" id="mine_habitat"]
+script = ExtResource("habitat")
+PreferredRooms = Array[ExtResource("room_type")]([ExtResource("cavern"), ExtResource("ore")])
+PreferredRoomChance = 0.85
+OutsideHabitatWeight = 0.45
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+DetectionRange = 13.0
+DetectionAngle = 110.0
+RoamRadius = 4.0
+DyingActionDuration = 1.42
+Combat = ExtResource("combat")
+
+[resource]
+script = ExtResource("definition")
+Id = "soldier_ant"
+DisplayName = "Soldier Ant"
+Archetype = 2
+BalanceDepth = 18.0
+MaxHealth = 23.0
+MoveSpeed = 6.5
+SpawnProfile = SubResource("mine_habitat")
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")
+ThreatLevel = 7.4
