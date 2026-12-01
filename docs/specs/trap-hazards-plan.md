@@ -11,7 +11,7 @@ Status: partly implemented. Wall spouts, pendulum blades, gauntlet beats, the th
 
 ## Corridor gauntlets
 
-A `CorridorHazardStep` lays the same rows on straight corridor spans (`CorridorBlueprint` spans of at least four tiles, away from thresholds, junctions and doors): slits along one wall firing across, or pendulums swinging across the corridor. The hallway and prison plans lay their halls as corridor tiles, so their long halls are natural gauntlet hallways. It needs:
+A `CorridorHazardStep` lays the same rows on straight corridor spans (`CorridorBlueprint` spans of at least four tiles, away from thresholds, junctions and doors): slits along one wall firing across, or pendulums swinging across the corridor. The hallway plan lays its halls as corridor tiles, so their long halls are natural gauntlet hallways. It needs:
 
 - `CorridorBlueprint` to carry beats and emit gauntlets as rooms do.
 - Recorded danger tiles (from each hazard's `DangerBounds`, measured once physics knows the walls), since a corridor gauntlet has no room to mark as occupied, so spawns, loot and traps skip them.
