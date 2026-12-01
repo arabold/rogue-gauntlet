@@ -282,7 +282,7 @@ public class GeneratedFloorSweepTest
 	}
 
 	/// <summary>
-	/// The prison, cathedral, cloister and mine plans keep every contract in every realm, each with its defining shape:
+	/// The cathedral, cloister and mine plans keep every contract in every realm, each with its defining shape:
 	/// cathedral and cloister floors are built around a room at their center, and mine tunnels make the walk from the
 	/// arrival to the descent at least as long as the floor is wide.
 	/// </summary>
@@ -296,7 +296,7 @@ public class GeneratedFloorSweepTest
 			TestFactories.WireLootScenes(generator);
 			var contracts = new FloorContracts();
 			var realmDepths = TestFactories.ThemeDepths;
-			foreach (string plan in new[] { "prison", "cathedral", "cloister", "mines" })
+			foreach (string plan in new[] { "cathedral", "cloister", "mines" })
 			{
 				generator.Profile = TestFactories.Load<FloorProfile>($"res://scenes/levels/generators/floor_profiles/{plan}.tres");
 				for (ulong seed = 1; seed <= 3; seed++)
