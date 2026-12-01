@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=37 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=48 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -31,6 +31,15 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="w_mossy_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="w_overgrown_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="g_mushrooms"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="g_fern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -85,6 +94,28 @@ Requires = [ExtResource("tag_realm_sewer")]
 FirstFloor = 1
 LastFloor = 5
 
+[sub_resource type="Resource" id="ScatterStep_moss_growth"]
+script = ExtResource("13_scatterstep")
+Id = "moss_growth"
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_moss")]
+Content = [ExtResource("g_mushrooms"), ExtResource("g_fern"), ExtResource("g_broadleaf")]
+WallChance = 0.85
+Density = 0.04
+Chance = 0.8
+metadata/_custom_type_script = ExtResource("13_scatterstep")
+
+[sub_resource type="Resource" id="ScatterStep_root_growth"]
+script = ExtResource("13_scatterstep")
+Id = "root_growth"
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_roots")]
+Content = [ExtResource("g_roots_surface"), ExtResource("g_roots_knot")]
+WallChance = 0.6
+Density = 0.04
+Chance = 0.9
+metadata/_custom_type_script = ExtResource("13_scatterstep")
+
 [resource]
 script = ExtResource("2_roomtype")
 Id = "drain_tunnel"
@@ -95,7 +126,7 @@ MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1
 Circulation = 1
-Walls = [ExtResource("4_slimy_walls"), ExtResource("5_stone_walls")]
+Walls = [ExtResource("4_slimy_walls"), ExtResource("5_stone_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("6_channel_flagston"), ExtResource("7_bricks_floor")]
-Steps = [SubResource("PoolStep_walkway"), SubResource("AlongWallsStep_outfalls"), SubResource("ScatterStep_2"), SubResource("WallDecorStep_3")]
+Steps = [SubResource("PoolStep_walkway"), SubResource("AlongWallsStep_outfalls"), SubResource("ScatterStep_2"), SubResource("WallDecorStep_3"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
 metadata/_custom_type_script = ExtResource("2_roomtype")

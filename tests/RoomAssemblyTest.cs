@@ -41,6 +41,36 @@ public class RoomAssemblyTest
 		AssertArray(errors.ToArray()).IsEmpty();
 	}
 
+	/// <summary>
+	/// A wall style naming a motif builds only on floors carrying it and takes its turn there; a look left with only motif
+	/// styles fails validation, so a floor without the motif can always build the room.
+	/// </summary>
+	[TestCase]
+	public void MotifWallStylesBuildOnlyOnFloorsCarryingTheirMotif()
+	{
+		var jungle = TestFactories.Look("jungle");
+		var worked = TestFactories.Motif("worked");
+		var type = Load("timbered_mine");
+		bool builtWorked = false;
+		for (ulong seed = 1; seed <= 12; seed++)
+		foreach (var motifs in new[] { new HashSet<WorldTag>(), new HashSet<WorldTag> { worked } })
+		{
+			var blueprint = RoomAssembler.Build(type, seed, new RoomAssemblyOptions { Furnish = false, Look = jungle, Motifs = motifs });
+			try
+			{
+				var walls = blueprint.Room.Walls;
+				AssertBool(WorldTag.Suits(walls.Motifs, motifs)).OverrideFailureMessage($"seed {seed} [{string.Join(",", motifs)}]: {walls.Id}").IsTrue();
+				builtWorked |= walls.Motifs.Contains(worked);
+			}
+			finally { blueprint.Room.Free(); }
+		}
+		AssertBool(builtWorked).OverrideFailureMessage("no worked floor drew the worked walls").IsTrue();
+
+		using var gated = (RoomType)type.Duplicate();
+		gated.Walls = type.Walls.Where(style => style.Motifs.Length > 0).ToArray();
+		AssertBool(gated.Validate().Any(error => error.Contains("without motifs"))).IsTrue();
+	}
+
 	/// <summary>A step with a density places its share of the floor, so a larger roll of the same room holds more.</summary>
 	[TestCase]
 	public void DensityKeepsTheFillAsTheRoomGrows()

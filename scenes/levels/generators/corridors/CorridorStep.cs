@@ -16,6 +16,8 @@ public abstract partial class CorridorStep : Resource
 	[Export(PropertyHint.Range, "0,1,0.05")] public float Chance { get; set; } = 1f;
 	/// <summary>Minimum world-space distance between props placed by this step (and between corridor lights).</summary>
 	[Export(PropertyHint.Range, "0,24,0.5")] public float Spacing { get; set; } = 6f;
+	/// <summary>Floor motifs this step needs, any one of them (<see cref="WorldTag.Suits"/>); none runs on every floor.</summary>
+	[Export] public WorldTag[] Motifs { get; set; } = [];
 
 	/// <summary>Places content into <paramref name="corridors"/>.</summary>
 	public abstract void Decorate(CorridorBlueprint corridors, RandomNumberGenerator rng);
@@ -25,6 +27,7 @@ public abstract partial class CorridorStep : Resource
 		var errors = new List<string>();
 		if (string.IsNullOrWhiteSpace(Id)) errors.Add($"{GetType().Name}: assign a stable ID.");
 		if (Content.Length == 0 || Content.Any(entry => entry == null)) errors.Add($"Corridor step {Id}: assign content.");
+		if (Motifs.Any(motif => motif == null)) errors.Add($"Corridor step {Id}: remove empty motif entries.");
 		errors.AddRange(Content.Where(entry => entry != null).SelectMany(entry => entry.Validate()));
 		return errors.ToArray();
 	}

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
 
 [sub_resource type="Resource" id="plan_cluster_large"]
 script = ExtResource("choice")
@@ -35,6 +37,34 @@ LastFloor = 5
 MinimumFloors = 1
 MaximumFloors = 2
 
+[sub_resource type="Resource" id="motif_moss_0"]
+script = ExtResource("motif_RealmMotif")
+Tag = ExtResource("tag_motif_moss")
+FirstFloor = 4
+LastFloor = 5
+
+[sub_resource type="Resource" id="motif_moss_1"]
+script = ExtResource("motif_RealmMotif")
+Tag = ExtResource("tag_motif_moss")
+FirstFloor = 3
+LastFloor = 3
+MinimumFloors = 0
+MaximumFloors = 1
+
+[sub_resource type="Resource" id="motif_roots_0"]
+script = ExtResource("motif_RealmMotif")
+Tag = ExtResource("tag_motif_roots")
+FirstFloor = 5
+LastFloor = 5
+
+[sub_resource type="Resource" id="motif_roots_1"]
+script = ExtResource("motif_RealmMotif")
+Tag = ExtResource("tag_motif_roots")
+FirstFloor = 4
+LastFloor = 4
+MinimumFloors = 0
+MaximumFloors = 1
+
 [resource]
 script = ExtResource("realm")
 Id = "sewer"
@@ -43,6 +73,6 @@ Look = ExtResource("tag_look_sewer")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]
-Motifs = [SubResource("motif_flooded_0")]
+Motifs = [SubResource("motif_flooded_0"), SubResource("motif_moss_0"), SubResource("motif_moss_1"), SubResource("motif_roots_0"), SubResource("motif_roots_1")]
 FloorPlans = [SubResource("plan_cluster_large"), SubResource("plan_cluster")]
 BossProfile = ExtResource("boss")

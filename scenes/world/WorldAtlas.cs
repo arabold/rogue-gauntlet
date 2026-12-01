@@ -50,16 +50,17 @@ public partial class WorldAtlas : Resource
 
 	/// <summary>
 	/// Where <paramref name="depth"/> lies in the run of <paramref name="runSeed"/>: its realm, tier, realm floor, look and
-	/// motifs, and on a realm's last floor the look of the realm below when it differs. Drawn from the run seed alone, so
-	/// every floor and every layout attempt of a run agree on it; null without realms.
+	/// motifs, and on a realm's last floor the look of the realm below and its first floor's motifs when the look differs.
+	/// Drawn from the run seed alone, so every floor and every layout attempt of a run agree on it; null without realms.
 	/// </summary>
 	public FloorPlace Place(uint depth, ulong runSeed)
 	{
 		if (RealmAt(depth) is not { } realm) return null;
 		int floor = FloorOf(depth);
-		var below = depth == LastDepthOf(realm) ? RealmAt(depth + 1)?.Look : null;
+		var below = depth == LastDepthOf(realm) ? RealmAt(depth + 1) : null;
+		bool descends = below?.Look != null && !below.Look.Equals(realm.Look);
 		return new FloorPlace(depth, TierOf(realm), floor, realm, realm.MotifsByFloor(runSeed)[floor],
-			below == null || below.Equals(realm.Look) ? null : below, runSeed);
+			descends ? below.Look : null, descends ? below.MotifsByFloor(runSeed)[1] : null, runSeed);
 	}
 
 	public string[] Validate()

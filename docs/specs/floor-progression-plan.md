@@ -36,7 +36,7 @@ Implemented with room placements ([world placement slice 3](world-placement-plan
 
 ### Motifs that move
 
-Implemented for `decay`, `warband`, `flooded`, `crystals` and `vampire` as below; the new motifs come with their content.
+Implemented for `decay`, `warband`, `flooded`, `crystals` and `vampire` as below, and for `moss`, `roots`, `worked` and `crystal_depths` with their walls and growth ([level design](../level-design.md#current-generation)); the other new motifs come with their content. Gradients come from these overlapping motifs; a strength curve only if they prove too coarse.
 
 Motifs already take a window and a per-run count, and several entries of one ID add up. Most fixed motifs become counts, so their floors move from run to run and some runs skip them. Rooms and headlines that need a motif (the graveyard, the fighting pit, the banquet hall) move with it.
 

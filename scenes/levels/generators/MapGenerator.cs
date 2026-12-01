@@ -48,6 +48,8 @@ public partial class MapGenerator : Node3D
 	private RoomPool _realmRooms;
 	private EncounterPlan _encounter;
 	private DungeonTileFactory Corridors => CurrentRealm?.Corridors;
+	/// <summary>The current floor's corridor wall family, which its motifs choose (<see cref="DungeonTileFactory.WallsFor"/>).</summary>
+	private WallStyle CorridorWalls => Corridors?.WallsFor(CurrentPlace?.Motifs);
 	private readonly HashSet<Vector3I> _dividerCells = [];
 	/// <summary>Floor library items the rooms laid as inlays (drains, gutters): no trap lies on a tile holding one.</summary>
 	private readonly HashSet<int> _inlayItems = [];
@@ -438,10 +440,11 @@ public partial class MapGenerator : Node3D
 		var library = WallGridMap.MeshLibrary;
 		var itemIds = new System.Collections.Generic.Dictionary<string, int>();
 		var borrowed = BorrowedWallFamilies();
+		var walls = CorridorWalls;
 		return BoundaryWallBuilder.Build(WallGridMap, tiles, (tile, dx, dz) => Map.HasWallToward(tile.X, tile.Y, new Vector2I(dx, dz)),
 			(_, isPartition) =>
 			{
-				string name = Corridors.Walls.DrawEdge(rng, isPartition);
+				string name = walls.DrawEdge(rng, isPartition);
 				if (!itemIds.TryGetValue(name, out int id))
 				{
 					id = library.FindItemByName(name);
@@ -449,7 +452,7 @@ public partial class MapGenerator : Node3D
 				}
 				return id;
 			},
-			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: Corridors.Walls.Pieces,
+			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: walls.Pieces,
 			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null);
 	}
 
@@ -507,17 +510,17 @@ public partial class MapGenerator : Node3D
 		},
 	};
 
-	/// <summary>Decorates corridor walls, corners, thresholds, and straight spans using the realm's corridor steps.</summary>
+	/// <summary>Decorates corridor walls, corners, thresholds, and straight spans using the realm's corridor steps that suit the floor's motifs.</summary>
 	private void DecorateCorridors()
 	{
 		var dungeonTiles = Corridors;
 		if (dungeonTiles == null || dungeonTiles.Steps.Length == 0) return;
 		ulong corridorSeed = GenerationRandom.DeriveSeed(Seed, GenerationRandom.Decoration, $"corridors:{GenerationAttempt}");
-		var blueprint = new CorridorBlueprint(this, dungeonTiles.Walls, corridorSeed);
+		var blueprint = new CorridorBlueprint(this, CorridorWalls, corridorSeed);
 		for (int index = 0; index < dungeonTiles.Steps.Length; index++)
 		{
 			var step = dungeonTiles.Steps[index];
-			if (step == null) continue;
+			if (step == null || !WorldTag.Suits(step.Motifs, CurrentPlace?.Motifs)) continue;
 			using var rng = blueprint.Random($"{index}:{step.Id}");
 			if (rng.Randf() <= step.Chance)
 			{

@@ -595,7 +595,7 @@ public class GeneratedFloorSweepTest
 		{
 			["generation"] = [], ["wall gaps"] = [], ["overlapping wall pieces"] = [], ["doorway frames overlapping walls"] = [],
 			["connectivity"] = [], ["doors outside their doorways"] = [], ["solid corridor props in doorways"] = [],
-			["corridor wall props off their wall"] = [], ["descent look"] = [],
+			["corridor wall props off their wall"] = [], ["descent look"] = [], ["walls outside their motifs"] = [],
 		};
 
 		public int Doors { get; private set; }
@@ -640,6 +640,7 @@ public class GeneratedFloorSweepTest
 						_failures["doorway frames overlapping walls"].Add($"{label}: doorway {center} overlaps wall {w.Cell}");
 				}
 			}
+			foreach (string failure in WallsOutsideTheirMotifs(generator)) _failures["walls outside their motifs"].Add($"{label}: {failure}");
 			foreach (string failure in TestFactories.ConnectivityFailures(generator)) _failures["connectivity"].Add($"{label}: {failure}");
 			foreach (string failure in MisplacedDoors(generator)) _failures["doors outside their doorways"].Add($"{label}: {failure}");
 			if (generator.GetNodeOrNull<Node3D>("CorridorProps") is { } corridorProps)
@@ -652,6 +653,37 @@ public class GeneratedFloorSweepTest
 		}
 
 		public void Fail(string contract, string failure) => _failures[contract].Add(failure);
+
+		/// <summary>
+		/// Every room's walls suit the motifs it was built with (the descent room's are the floor below's), and the floor
+		/// shows no piece that only a corridor family it does not carry would lay, such as crystal accents before the
+		/// crystals or moss on the sewer's first floors. Room walls share the floor's wall grid, so pieces of the rooms'
+		/// own families do not count.
+		/// </summary>
+		private static IEnumerable<string> WallsOutsideTheirMotifs(MapGenerator generator)
+		{
+			var place = generator.CurrentPlace;
+			if (place == null) yield break;
+			var descent = generator.Floor?.Descent?.GetAncestorOrNull<Room>();
+			var rooms = generator.FloorContent.GetChildren().OfType<Room>().Where(room => room.Walls != null && !room.IsQueuedForDeletion()).ToList();
+			foreach (var room in rooms)
+			{
+				var motifs = room == descent && place.DescentLook != null ? place.DescentMotifs : place.Motifs;
+				if (!WorldTag.Suits(room.Walls.Motifs, motifs))
+					yield return $"{room.Name} is walled in {room.Walls.Id} on a floor carrying [{string.Join(", ", motifs)}]";
+			}
+			var corridors = generator.CurrentRealm.Corridors;
+			var family = corridors.WallsFor(place.Motifs);
+			var foreign = corridors.MotifWalls.Append(corridors.Walls).Where(style => style != null && style != family)
+				.SelectMany(Pieces).Except(Pieces(family)).Except(rooms.SelectMany(room => Pieces(room.Walls))).ToHashSet();
+			var grid = generator.WallGridMap;
+			foreach (string name in grid.GetUsedCells().Select(cell => grid.MeshLibrary.GetItemName(grid.GetCellItem(cell))).Where(foreign.Contains).Distinct())
+				yield return $"wall piece {name} belongs to a corridor family the floor does not carry ([{string.Join(", ", place.Motifs)}], corridors in {family.Id})";
+
+			static IEnumerable<string> Pieces(WallStyle style) =>
+				style.Straight.Keys.Concat(style.Accents.Keys).Concat([style.Half, style.Short, style.Corner, style.TSplit, style.Crossing, style.Opening, style.Pillar])
+					.Where(name => !string.IsNullOrEmpty(name));
+		}
 
 		public void AssertHeld()
 		{

@@ -91,7 +91,8 @@ public class RealmScheduleTest
 
 	/// <summary>
 	/// Motifs land on their windows in their counts, the same for the same run; rooms bound to a motif appear only on
-	/// floors carrying it, so the graveyard headlines only on an undead floor; and the undead floors vary between runs.
+	/// floors carrying it, so the graveyard headlines only on an undead floor; the undead floors vary between runs; and a
+	/// realm's last floor builds its descent room with the motifs of the floor below, so both ends of the stairs agree.
 	/// </summary>
 	[TestCase]
 	public void MotifsBringTheirRoomsAlong()
@@ -120,6 +121,10 @@ public class RealmScheduleTest
 					if (offered) AssertBool(floor.Motifs.Contains(entry.Motif)).OverrideFailureMessage($"{realm.Id}: {entry.Room.Id} on floor {floor.Number} without {entry.Motif}").IsTrue();
 				}
 				AssertBool(atlas.Place(atlas.DepthOf(realm, 3), run).Motifs.SetEquals(floors[2].Motifs)).IsTrue();
+				var last = atlas.Place(atlas.LastDepthOf(realm), run);
+				if (last.DescentLook != null)
+					AssertBool(last.DescentMotifs.SetEquals(atlas.Place(atlas.LastDepthOf(realm) + 1, run).Motifs))
+						.OverrideFailureMessage($"{realm.Id} run {run}: the descent room's motifs differ from the floor below's").IsTrue();
 			}
 			if (realm.Id == "garrison")
 			{

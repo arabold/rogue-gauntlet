@@ -68,8 +68,13 @@ public partial class RoomPool : Resource
 	/// look takes that look, anything else this view's look (null on the authored pool, which takes every style).
 	/// Layouts never name it, so every room of a floor builds in the look its pool resolves.
 	/// </summary>
-	public WorldTag LookOf(RoomDefinition definition) =>
-		Floor?.DescentLook is { } descent && Exits.Contains(definition) ? descent : Look;
+	public WorldTag LookOf(RoomDefinition definition) => Descends(definition) ? Floor.DescentLook : Look;
+
+	/// <summary>The motifs <paramref name="definition"/> builds with: the descent room takes the floor below's with its
+	/// look (<see cref="RealmFloor.DescentMotifs"/>), anything else this floor's; null without a floor (previews).</summary>
+	public IReadOnlySet<WorldTag> MotifsOf(RoomDefinition definition) => Descends(definition) ? Floor.DescentMotifs : Floor?.Motifs;
+
+	private bool Descends(RoomDefinition definition) => Floor?.DescentLook != null && Exits.Contains(definition);
 
 	/// <summary>This view's look when <paramref name="definition"/> is built in another, so it prefers the styles this
 	/// floor does not use (<see cref="RoomAssemblyOptions.Contrast"/>); null when it builds in the floor's own.</summary>
@@ -104,9 +109,9 @@ public partial class RoomPool : Resource
 		ArgumentNullException.ThrowIfNull(definition);
 		ulong seed = ((ulong)rng.Randi() << 32) | rng.Randi();
 		var resolved = options ?? new RoomAssemblyOptions();
-		// The look the pool resolves for the definition and its floor's motifs apply unless the caller names its own.
+		// The look and motifs the pool resolves for the definition apply unless the caller names its own.
 		if (resolved.Look == null) resolved = resolved with { Look = LookOf(definition), Contrast = ContrastOf(definition) };
-		if (resolved.Motifs == null && Floor != null) resolved = resolved with { Motifs = Floor.Motifs };
+		if (resolved.Motifs == null) resolved = resolved with { Motifs = MotifsOf(definition) };
 		return RoomAssembler.AssembleCluster(definition, seed, resolved, this);
 	}
 
