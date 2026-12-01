@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+/// <summary>
+/// The world in one place: the realms from the surface down and the run's one-off floors. A realm's depths follow from
+/// the floors of the realms above it, so lengthening or reordering a realm moves the rest with it, and the deepest realm
+/// carries on below the last floor. Every floor learns where it lies from <see cref="Place"/>, never from depths of its
+/// own. A resource the generator and the harnesses export, not a registry.
+/// </summary>
+[Tool, GlobalClass]
+public partial class WorldAtlas : Resource
+{
+	/// <summary>The realms from the surface down.</summary>
+	[Export] public Realm[] Realms { get; set; } = [];
+	/// <summary>Plans a run meets exactly once each, on a floor its seed picks; earlier entries claim their floor first.</summary>
+	[Export] public UniqueFloorPlan[] UniqueFloorPlans { get; set; } = [];
+	/// <summary>The run's trap gauntlets; none without.</summary>
+	[Export] public GauntletProfile Gauntlets { get; set; }
+	/// <summary>The run's fountains; none without.</summary>
+	[Export] public FountainProfile Fountains { get; set; }
+
+	/// <summary>The realm's position in the descent, from 1; 0 for a realm the atlas does not hold.</summary>
+	public int TierOf(Realm realm) => Array.IndexOf(Realms, realm) + 1;
+
+	/// <summary>The first depth of <paramref name="realm"/>: one below the floors of every realm above it.</summary>
+	public uint FirstDepthOf(Realm realm) => FirstDepthAt(Math.Max(0, Array.IndexOf(Realms, realm)));
+
+	public uint LastDepthOf(Realm realm) => FirstDepthOf(realm) + (uint)Math.Max(1, realm.FloorCount) - 1;
+
+	/// <summary>The depth of floor <paramref name="floor"/> of <paramref name="realm"/>.</summary>
+	public uint DepthOf(Realm realm, int floor) => FirstDepthOf(realm) + (uint)Math.Max(0, floor - 1);
+
+	/// <summary>The realm covering <paramref name="depth"/>; the deepest realm carries on below the last floor.</summary>
+	public Realm RealmAt(uint depth)
+	{
+		for (int index = 0; index < Realms.Length; index++)
+			if (Realms[index] != null && depth < FirstDepthAt(index + 1)) return Realms[index];
+		return Realms.LastOrDefault(realm => realm != null);
+	}
+
+	/// <summary>The floor within its realm that <paramref name="depth"/> is, from 1; depths below the last realm keep its last floor.</summary>
+	public int FloorOf(uint depth) =>
+		RealmAt(depth) is { } realm ? Math.Clamp((int)depth - (int)FirstDepthOf(realm) + 1, 1, realm.FloorCount) : 0;
+
+	/// <summary>The shops standing on <paramref name="depth"/>; none below the last realm's floors, where it carries on.</summary>
+	public IEnumerable<ShopPlacementProfile> ShopsAt(uint depth) =>
+		RealmAt(depth) is { } realm && depth <= LastDepthOf(realm) ? realm.ShopsOn(FloorOf(depth)) : [];
+
+	/// <summary>
+	/// Where <paramref name="depth"/> lies in the run of <paramref name="runSeed"/>: its realm, tier, realm floor, look and
+	/// motifs, and on a realm's last floor the look of the realm below and its first floor's motifs when the look differs.
+	/// Drawn from the run seed alone, so every floor and every layout attempt of a run agree on it; null without realms.
+	/// </summary>
+	public FloorPlace Place(uint depth, ulong runSeed)
+	{
+		if (RealmAt(depth) is not { } realm) return null;
+		int floor = FloorOf(depth);
+		var below = depth == LastDepthOf(realm) ? RealmAt(depth + 1) : null;
+		bool descends = below?.Look != null && !below.Look.Equals(realm.Look);
+		return new FloorPlace(depth, TierOf(realm), floor, realm, realm.MotifsByFloor(runSeed)[floor],
+			descends ? below.Look : null, descends ? below.MotifsByFloor(runSeed)[1] : null, runSeed);
+	}
+
+	public string[] Validate()
+	{
+		var errors = new List<string>();
+		string name = string.IsNullOrEmpty(ResourcePath) ? nameof(WorldAtlas) : ResourcePath;
+		if (Realms.Length == 0 || Realms.Any(realm => realm == null)) errors.Add($"{name}: list the realms from the surface down, without empty entries.");
+		foreach (var twice in Realms.Where(realm => realm != null).GroupBy(realm => realm).Where(group => group.Count() > 1))
+			errors.Add($"{name}: realm {twice.Key.Id} is listed more than once.");
+		errors.AddRange(Realms.Where(realm => realm != null).SelectMany(realm => realm.Validate()));
+		errors.AddRange(UniqueFloorPlans.SelectMany(plan => plan?.Validate() ?? [$"{name}: remove empty unique floor plan entries."]));
+		errors.AddRange(Gauntlets?.Validate() ?? []);
+		return errors.ToArray();
+	}
+
+	/// <summary>The first depth of the realm at <paramref name="index"/>; past the last realm, one below its floors.</summary>
+	private uint FirstDepthAt(int index) => 1 + (uint)Realms.Take(index).Sum(realm => realm?.FloorCount ?? 0);
+}

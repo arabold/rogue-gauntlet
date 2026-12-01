@@ -1,6 +1,6 @@
 # Realm monster roster
 
-Status: partly implemented. The Prison's cast (the orc warrior, spearman, shaman and captain, the giant bat and its roost, the nymph and the Minotaur), the Sewer's sewer rat, acid blob, spitting slime, snake, water-lurking tentacle, slime vat and Gelatinous Cube, the Mines' stone golem and the chest mimic have landed, with the capabilities they needed: flight, lobs and ground patches, goo bind, contact corrosion, theft and escape with blinks, ambush, charge and revive. The [monster catalog](../monster-catalog/README.md) lists them, [monster design and authoring](../monster-authoring-design.md) describes their capabilities, [level design](../level-design.md#encounters) their encounters, and the [balance model](../balance-model.md) their stats and threat. This plan keeps the remaining casts, capabilities and decisions. It authorizes design, not implementation.
+Status: partly implemented. The Prison's cast (the orc warrior, spearman, shaman and captain, the giant bat and its roost, the nymph and the Minotaur), the Sewer's sewer rat, acid blob, spitting slime, snake, water-lurking tentacle, slime vat and Gelatinous Cube, the Mines' stone golem and the chest mimic have landed, with the capabilities they needed: flight, lobs and ground patches, goo bind, contact corrosion, theft and escape with blinks, ambush, charge and revive. The [monster catalog](../monster-catalog/README.md) lists them, [monster design and authoring](../monster-authoring-design.md) describes their capabilities, [level design](../level-design.md#encounters) their encounters, and the [balance model](../balance-model.md) their stats and threat. This plan keeps the remaining casts, capabilities and decisions. It authorizes design, not implementation. New packs and habitats follow the [world atlas and content placement](world-placement-plan.md) model once its pack slice lands: tier bands instead of depths, and room tags instead of room types.
 
 ## Goals
 
@@ -129,13 +129,13 @@ Each slice lands playable: its realm's floors spawn the new roster, and the harn
 
 1. **Sewer remainder.** Armor rust (aquator).
    - Verify: the aquator's touch lowers armor for its duration.
-2. **Mines.** Gnome family, soldier ant, piercer, living roots (the grasp), rattlesnake, leprechaun (gold theft), umber hulk (burrow and gaze), and the ant hill.
+2. **Mines.** Gnome family, piercer, living roots (the grasp), rattlesnake, leprechaun (gold theft), umber hulk (burrow and gaze), and the ant hill.
    - Verify: a piercer stays hidden until triggered and its drop is telegraphed; burrowing never crosses walls; facing away avoids the gaze; a leprechaun that escapes keeps the gold and one killed first drops it.
 3. **Cathedral.** Gargoyle (ambush and flight), wraith (flight and drain), ghost (door phasing), vampire bat, phantom (permanent invisibility), [Medusa](medusa-plan.md) (petrifying gaze and small snakes), lich (summon and blink), and the reliquary.
    - Verify a ghost passes a closed door that stops a walker, drain heals by its share, the phantom stays invisible, and the lich's summons are capped, unrewarded and leave with their caster. See the [Medusa placement plan](medusa-plan.md#realm-placement) for her Cathedral encounter.
 
 ## Open decisions
 
-1. **Gatekeeper choices.** The umber hulk and the lich are proposed. Alternatives: the troll for the Mines, whose approved concept (`asset-studio/characters/troll/`) is parked and which would spare the umber hulk's two new capabilities (burrow and gaze); a vampire lord for the Cathedral, which [realm content](../realm-content.md) stages as a vampire's seat (see the [realm content pacing plan](realm-content-pacing-plan.md)), or medusa.
+1. **Gatekeeper choices.** The umber hulk and the lich are proposed. The [troll concept](../../asset-studio/characters/troll/) is another option for the Mines and would spare the umber hulk's burrow and gaze capabilities. For the Cathedral, the [floor progression plan](floor-progression-plan.md#open-decisions) recommends the existing Vampire Overlord, who guards the Anchor in the [realm arc](../realms-and-monster-design.md#the-realm-arc).
 2. **Drain flavor.** Rogue's wraith drains experience. Draining health fits the existing experience pacing model.
 3. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers and mimics early, as it does traps.

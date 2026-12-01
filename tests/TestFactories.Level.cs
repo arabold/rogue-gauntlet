@@ -18,12 +18,16 @@ public static partial class TestFactories
 
 	/// <summary>
 	/// Gives a generator from <see cref="LoadGenerator"/> the authored realms instead of the Garrison it is pinned to, so
-	/// its depth (see <see cref="RealmDepth"/>) picks each floor's rooms and corridors.
+	/// its depth (see <see cref="RealmDepth"/>) picks each floor's rooms and corridors. The atlas is the generator's own,
+	/// so a test may change its realms without touching the shared one.
 	/// </summary>
 	public static void UseAuthoredRealms(MapGenerator generator)
 	{
-		generator.Realms = RealmIds.Select(id => Load<Realm>($"res://scenes/levels/realms/{id}.tres")).ToArray();
+		generator.Atlas = new WorldAtlas { Realms = [.. Load<WorldAtlas>(AtlasPath).Realms] };
 	}
+
+	/// <summary>The authored world: the realms in descent order and the run's one-off floors.</summary>
+	public const string AtlasPath = "res://scenes/world/world_atlas.tres";
 
 	/// <summary>
 	/// A depth for <paramref name="seed"/> that spreads a seed sweep over the realms: half Garrison (depth 1, where seed

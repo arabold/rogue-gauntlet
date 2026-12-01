@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=40 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -28,6 +28,11 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="x_cave_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="r_rubble_scatter"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_RectangleSha")
@@ -71,7 +76,7 @@ metadata/_custom_type_script = ExtResource("13_StairsStep")
 [sub_resource type="Resource" id="ScatterStep_scatter"]
 script = ExtResource("15_ScatterStep")
 Id = "scatter"
-Realms = PackedStringArray("garrison", "sewer", "jungle")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Content = [ExtResource("r_rubble_scatter")]
 MaximumCount = 2
 WallChance = 0.4
@@ -81,7 +86,7 @@ metadata/_custom_type_script = ExtResource("15_ScatterStep")
 [sub_resource type="Resource" id="ScatterStep_rubble"]
 script = ExtResource("15_ScatterStep")
 Id = "rubble"
-Realms = PackedStringArray("sewer", "jungle")
+Looks = [ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Content = [ExtResource("16_rubble")]
 MaximumCount = 2
 WallChance = 0.7
@@ -91,7 +96,7 @@ metadata/_custom_type_script = ExtResource("15_ScatterStep")
 [sub_resource type="Resource" id="ScatterStep_boulders"]
 script = ExtResource("15_ScatterStep")
 Id = "boulders"
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Content = [ExtResource("r_rubble_boulders")]
 MaximumCount = 1
 WallChance = 0.8
@@ -125,11 +130,11 @@ metadata/_custom_type_script = ExtResource("20_WallDecorSte")
 [resource]
 script = ExtResource("1_RoomType")
 Id = "exit"
-Realms = PackedStringArray("garrison", "sewer", "jungle")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("RectangleShape_3"), SubResource("CrossShape_4")]
 MinDoorways = 1
 MaxDoorways = 2
-Walls = [ExtResource("5_stone_walls"), ExtResource("6_ruined_walls"), ExtResource("7_pillared_wal"), ExtResource("x_slimy_walls"), ExtResource("x_cave_walls")]
+Walls = [ExtResource("5_stone_walls"), ExtResource("6_ruined_walls"), ExtResource("7_pillared_wal"), ExtResource("x_slimy_walls"), ExtResource("x_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("8_stone_floor"), ExtResource("10_dirt_floor"), ExtResource("12_cobble_floor"), ExtResource("x_flagstones_floor"), ExtResource("x_flagstones_ruined_floor"), ExtResource("x_bricks_floor"), ExtResource("x_earth_floor"), ExtResource("x_cave_floor")]
 Steps = [SubResource("StairsStep_5"), SubResource("ScatterStep_scatter"), SubResource("ScatterStep_rubble"), SubResource("ScatterStep_boulders"), SubResource("ScatterStep_7"), SubResource("WallDecorStep_8"), SubResource("WallDecorStep_9")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

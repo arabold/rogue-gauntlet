@@ -18,24 +18,25 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>
 	/// Pins every floor to one plan (tests, the map harness, previews). Leave it empty in the game: each realm picks its
-	/// floors' plans (<see cref="Realm.FloorPlans"/>, <see cref="Realm.BossProfile"/>, <see cref="UniqueFloorPlans"/>).
+	/// floors' plans (<see cref="Realm.FloorPlans"/>, <see cref="Realm.BossProfile"/>, <see cref="WorldAtlas.UniqueFloorPlans"/>).
 	/// </summary>
 	[Export] public FloorProfile Profile { get; set; }
-	/// <summary>Plans a run meets exactly once each, on a floor its seed picks; earlier entries claim their floor first.</summary>
-	[Export] public UniqueFloorPlan[] UniqueFloorPlans { get; set; } = [];
 	[Export] public MobFactory MobFactory { get; set; }
 	[Export] public WorldEffectDefinition SpawnArrivalEffect { get; set; }
 
 	/// <summary>The shared room catalog: entrances and exits by theme, and the rooms of realms that schedule none.</summary>
 	[Export] public RoomPool Rooms { get; set; }
 	/// <summary>
-	/// Realms by depth band: the one covering <see cref="DungeonDepth"/> schedules the floor's rooms and headline
-	/// (<see cref="RealmFloor"/>) and supplies its corridor tiles; the deepest realm carries on below the last band.
+	/// The world: the realms in descent order, whose realm covering <see cref="DungeonDepth"/> schedules the floor's rooms
+	/// and headline (<see cref="RealmFloor"/>) and supplies its corridor tiles, and the run's one-off floors, gauntlets
+	/// and fountains.
 	/// </summary>
-	[Export] public Realm[] Realms { get; set; } = [];
+	[Export] public WorldAtlas Atlas { get; set; }
 
-	/// <summary>The realm the current floor builds from, resolved once before its first layout attempt.</summary>
-	public Realm CurrentRealm { get; private set; }
+	/// <summary>Where the current floor lies in the world, resolved once before its first layout attempt.</summary>
+	public FloorPlace CurrentPlace { get; private set; }
+	/// <summary>The realm the current floor builds from.</summary>
+	public Realm CurrentRealm => CurrentPlace?.Realm;
 	/// <summary>The current floor's view of its realm's schedule: its number, headline and rooms on offer.</summary>
 	public RealmFloor CurrentRealmFloor { get; private set; }
 	/// <summary>The floor recipe every layout attempt of the current floor builds with.</summary>
@@ -47,6 +48,8 @@ public partial class MapGenerator : Node3D
 	private RoomPool _realmRooms;
 	private EncounterPlan _encounter;
 	private DungeonTileFactory Corridors => CurrentRealm?.Corridors;
+	/// <summary>The current floor's corridor wall family, which its motifs choose (<see cref="DungeonTileFactory.WallsFor"/>).</summary>
+	private WallStyle CorridorWalls => Corridors?.WallsFor(CurrentPlace?.Motifs);
 	private readonly HashSet<Vector3I> _dividerCells = [];
 	/// <summary>Floor library items the rooms laid as inlays (drains, gutters): no trap lies on a tile holding one.</summary>
 	private readonly HashSet<int> _inlayItems = [];
@@ -437,10 +440,11 @@ public partial class MapGenerator : Node3D
 		var library = WallGridMap.MeshLibrary;
 		var itemIds = new System.Collections.Generic.Dictionary<string, int>();
 		var borrowed = BorrowedWallFamilies();
+		var walls = CorridorWalls;
 		return BoundaryWallBuilder.Build(WallGridMap, tiles, (tile, dx, dz) => Map.HasWallToward(tile.X, tile.Y, new Vector2I(dx, dz)),
 			(_, isPartition) =>
 			{
-				string name = Corridors.Walls.DrawEdge(rng, isPartition);
+				string name = walls.DrawEdge(rng, isPartition);
 				if (!itemIds.TryGetValue(name, out int id))
 				{
 					id = library.FindItemByName(name);
@@ -448,7 +452,7 @@ public partial class MapGenerator : Node3D
 				}
 				return id;
 			},
-			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: Corridors.Walls.Pieces,
+			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: walls.Pieces,
 			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null);
 	}
 
@@ -460,11 +464,11 @@ public partial class MapGenerator : Node3D
 	private System.Collections.Generic.Dictionary<Vector2I, BoundaryWallBuilder.WallPieces> BorrowedWallFamilies()
 	{
 		var families = new System.Collections.Generic.Dictionary<Vector2I, BoundaryWallBuilder.WallPieces>();
-		string theme = CurrentRealm?.Theme;
-		if (string.IsNullOrEmpty(theme) || FloorContent == null) return families;
+		var look = CurrentRealm?.Look;
+		if (look == null || FloorContent == null) return families;
 		foreach (var room in FloorContent.GetChildren().OfType<Room>())
 		{
-			if (room.IsQueuedForDeletion() || room.Walls == null || room.RegionId < 0 || string.IsNullOrEmpty(room.Theme) || room.Theme == theme)
+			if (room.IsQueuedForDeletion() || room.Walls == null || room.RegionId < 0 || room.Look == null || room.Look.Equals(look))
 				continue;
 			foreach (var tile in Floor.Rooms[room.RegionId].Tiles) families[tile] = room.Walls.Pieces;
 		}
@@ -506,17 +510,17 @@ public partial class MapGenerator : Node3D
 		},
 	};
 
-	/// <summary>Decorates corridor walls, corners, thresholds, and straight spans using the realm's corridor steps.</summary>
+	/// <summary>Decorates corridor walls, corners, thresholds, and straight spans using the realm's corridor steps that suit the floor's motifs.</summary>
 	private void DecorateCorridors()
 	{
 		var dungeonTiles = Corridors;
 		if (dungeonTiles == null || dungeonTiles.Steps.Length == 0) return;
 		ulong corridorSeed = GenerationRandom.DeriveSeed(Seed, GenerationRandom.Decoration, $"corridors:{GenerationAttempt}");
-		var blueprint = new CorridorBlueprint(this, dungeonTiles.Walls, corridorSeed);
+		var blueprint = new CorridorBlueprint(this, CorridorWalls, corridorSeed);
 		for (int index = 0; index < dungeonTiles.Steps.Length; index++)
 		{
 			var step = dungeonTiles.Steps[index];
-			if (step == null) continue;
+			if (step == null || !WorldTag.Suits(step.Motifs, CurrentPlace?.Motifs)) continue;
 			using var rng = blueprint.Random($"{index}:{step.Id}");
 			if (rng.Randf() <= step.Chance)
 			{
@@ -953,17 +957,8 @@ public partial class MapGenerator : Node3D
 		}
 	}
 
-	/// <summary>The realm covering <paramref name="depth"/>; the deepest realm carries on below the last band.</summary>
-	private Realm RealmAt(uint depth) =>
-		Realms.FirstOrDefault(realm => realm?.Covers(depth) == true) ?? Realms.Where(realm => realm != null).MaxBy(realm => realm.LastDepth);
-
-	/// <summary>
-	/// The theme of the realm below <paramref name="depth"/> when the depth ends its realm's band: its descent room is
-	/// built in that look, so the stairs at a realm border open into the next realm. Null below the last band, where the
-	/// deepest realm carries on.
-	/// </summary>
-	private string DescentThemeAt(uint depth) =>
-		RealmAt(depth) is { } realm && depth == realm.LastDepth ? RealmAt(depth + 1)?.Theme : null;
+	/// <summary>The realm covering <paramref name="depth"/>; the deepest realm carries on below the last floor.</summary>
+	private Realm RealmAt(uint depth) => Atlas?.RealmAt(depth);
 
 	/// <summary>
 	/// The plan this floor builds from when <see cref="Profile"/> pins none: the realm's boss profile on a gatekeeper floor
@@ -973,14 +968,14 @@ public partial class MapGenerator : Node3D
 	private FloorProfile FloorPlanFor(EncounterPlan encounter)
 	{
 		if (encounter?.GatekeeperId != null && CurrentRealm?.BossProfile != null) return CurrentRealm.BossProfile;
-		if (UniqueFloorPlan.At(UniqueFloorPlans, RunSeed, DungeonDepth, IsOrdinaryFloor) is { } unique) return unique;
+		if (UniqueFloorPlan.At(Atlas?.UniqueFloorPlans ?? [], RunSeed, DungeonDepth, IsOrdinaryFloor) is { } unique) return unique;
 		using var rng = GenerationRandom.Create(Seed, GenerationRandom.Layout, "floor-plan");
-		return CurrentRealm?.PickFloorPlan(rng, CurrentRealm.FloorOf(DungeonDepth), gauntlet: CurrentGauntlet != null);
+		return CurrentRealm?.PickFloorPlan(rng, CurrentPlace.Floor, gauntlet: CurrentGauntlet != null);
 	}
 
 	/// <summary>A floor with neither a gatekeeper nor a shop, which a unique plan may take over.</summary>
 	private bool IsOrdinaryFloor(uint depth) =>
-		MobFactory?.PlanEncounters(depth)?.GatekeeperId == null && RealmAt(depth)?.ShopsAt(depth).Any() != true;
+		MobFactory?.PlanEncounters(depth)?.GatekeeperId == null && Atlas?.ShopsAt(depth).Any() != true;
 
 	/// <summary>
 	/// Floor-wide choices every layout attempt shares: the realm, the special encounters (planned before anything else,
@@ -989,17 +984,17 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	private void PrepareFloor()
 	{
-		var errors = UniqueFloorPlans.SelectMany(plan => plan?.Validate() ?? ["MapGenerator: remove empty unique floor plan entries."])
-			.Concat(Gauntlets?.Validate() ?? []).ToArray();
+		var errors = (Atlas?.UniqueFloorPlans ?? []).SelectMany(plan => plan?.Validate() ?? ["MapGenerator: remove empty unique floor plan entries."])
+			.Concat(Atlas?.Gauntlets?.Validate() ?? []).ToArray();
 		if (errors.Length > 0) throw new InvalidOperationException(string.Join("\n", errors));
-		CurrentRealm = RealmAt(DungeonDepth);
+		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed);
 		_encounter = MobFactory?.PlanEncounters(DungeonDepth);
 		var realm = CurrentRealm;
 		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
-		CurrentRealmFloor = realm == null ? null
-			: RealmFloor.Create(realm, DungeonDepth, RunSeed, floor => !IsOrdinaryFloor(realm.DepthOf(floor)), DescentThemeAt(DungeonDepth));
+		CurrentRealmFloor = CurrentPlace == null ? null
+			: RealmFloor.Create(Atlas, CurrentPlace, Rooms?.ForLook(realm.Look).Rooms ?? [], floor => !IsOrdinaryFloor(Atlas.DepthOf(realm, floor)));
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
-		_realmRooms = Rooms?.ForRealm(realm?.Theme).ForFloor(CurrentRealmFloor, CurrentGauntlet);
+		_realmRooms = Rooms?.ForLook(realm?.Look).ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
 	}
 

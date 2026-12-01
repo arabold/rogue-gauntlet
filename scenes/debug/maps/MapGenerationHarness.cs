@@ -26,7 +26,7 @@ public partial class MapGenerationHarness : Node3D
 	[Export] public uint Seed { get; set; } = 23;
 
 	public string LastError { get; private set; } = "";
-	public Realm Realm => Generator.Realms[SelectedRealm];
+	public Realm Realm => Generator.Atlas.Realms[SelectedRealm];
 	public IReadOnlyList<(FloorProfile Resource, string Path)> Profiles { get; private set; } = [];
 
 	private OptionButton _floorPicker, _profilePicker, _realmPicker;
@@ -37,15 +37,15 @@ public partial class MapGenerationHarness : Node3D
 	public override void _Ready()
 	{
 		if (Generator == null || PreviewCamera == null || Controls == null || Status == null
-			|| Generator.Rooms == null || Generator.Realms.Length == 0 || Generator.Realms.Any(realm => realm == null))
+			|| Generator.Rooms == null || Generator.Atlas == null || Generator.Atlas.Realms.Length == 0 || Generator.Atlas.Realms.Any(realm => realm == null))
 		{
-			LastError = "Assign the map generator (with an assembled room pool and realms), camera, controls and status label in the harness scene.";
+			LastError = "Assign the map generator (with an assembled room pool and its world atlas), camera, controls and status label in the harness scene.";
 			GD.PushError(LastError);
 			return;
 		}
 		Profiles = DebugCatalog.Resources<FloorProfile>(FloorProfilesDir);
 		SelectedProfile = Mathf.Clamp(SelectedProfile, -1, Profiles.Count - 1);
-		SelectedRealm = Mathf.Clamp(SelectedRealm, 0, Generator.Realms.Length - 1);
+		SelectedRealm = Mathf.Clamp(SelectedRealm, 0, Generator.Atlas.Realms.Length - 1);
 		SelectedFloor = Mathf.Clamp(SelectedFloor, 1, Realm.FloorCount);
 		BuildControls();
 		Regenerate();
@@ -54,7 +54,7 @@ public partial class MapGenerationHarness : Node3D
 	private void BuildControls()
 	{
 		_realmPicker = Picker("Realm", SelectRealm);
-		foreach (var realm in Generator.Realms) _realmPicker.AddItem($"{realm.Id.Capitalize()} ({realm.FirstDepth}–{realm.LastDepth})");
+		foreach (var realm in Generator.Atlas.Realms) _realmPicker.AddItem($"{realm.Id.Capitalize()} ({Generator.Atlas.FirstDepthOf(realm)}–{Generator.Atlas.LastDepthOf(realm)})");
 		_floorPicker = Picker("Floor", index => SelectFloor(index + 1));
 		_profilePicker = Picker("Profile", index => SelectProfile(index - 1));
 		_profilePicker.AddItem("Realm's plans");
@@ -69,6 +69,7 @@ public partial class MapGenerationHarness : Node3D
 		Controls.AddChild(buttons);
 		AddButton(buttons, "Rebuild", RequestRegeneration);
 		AddButton(buttons, "Next seed", NextSeed);
+		AddButton(Controls, "World report", () => WriteWorldReport());
 		Controls.AddChild(new Label { Text = "R: next seed" });
 	}
 
@@ -96,10 +97,27 @@ public partial class MapGenerationHarness : Node3D
 		parent.AddChild(button);
 	}
 
+	/// <summary>Where <see cref="WriteWorldReport"/> writes the report.</summary>
+	public const string WorldReportPath = "user://world_report.md";
+
+	/// <summary>
+	/// Audits the generator's world (<see cref="WorldAudit"/>) and writes its report to <see cref="WorldReportPath"/>: the
+	/// gaps, the dead content and what every realm floor can hold. The status line names the file and the counts.
+	/// </summary>
+	public WorldAudit WriteWorldReport()
+	{
+		var audit = WorldAudit.OfShippedContent(Generator.Atlas, Generator.Rooms, Generator.MobFactory, Generator.GetParentOrNull<Level>()?.ThreatProfile);
+		using (var file = FileAccess.Open(WorldReportPath, FileAccess.ModeFlags.Write)) file.StoreString(audit.Report());
+		string path = ProjectSettings.GlobalizePath(WorldReportPath);
+		Status.Text = $"World report: {audit.Gaps.Count()} gaps, {audit.Findings.Count(finding => finding.Kind == WorldFindingKind.Dead)} dead · {path}";
+		GD.Print($"World report written to {path}");
+		return audit;
+	}
+
 	/// <summary>Previews another realm, at the same floor of it, with its rooms, corridors and floor plans.</summary>
 	public void SelectRealm(int index)
 	{
-		SelectedRealm = Mathf.Clamp(index, 0, Generator.Realms.Length - 1);
+		SelectedRealm = Mathf.Clamp(index, 0, Generator.Atlas.Realms.Length - 1);
 		SelectedFloor = Mathf.Clamp(SelectedFloor, 1, Realm.FloorCount);
 		RequestRegeneration();
 	}
@@ -140,13 +158,13 @@ public partial class MapGenerationHarness : Node3D
 		LastError = "";
 		try
 		{
-			Generator.DungeonDepth = Realm.DepthOf(SelectedFloor);
+			Generator.DungeonDepth = Generator.Atlas.DepthOf(Realm, SelectedFloor);
 			Generator.Profile = SelectedProfile >= 0 ? Profiles[SelectedProfile].Resource : null;
 			Generator.Seed = Seed;
 			Generator.GenerateMap(false);
 			FrameFloor();
 			string profileName = Generator.CurrentProfile?.ResourcePath.GetFile().GetBaseName() ?? "custom";
-			string descent = Generator.CurrentRealmFloor?.DescentTheme is { } theme ? $" · descends into {theme}" : "";
+			string descent = Generator.CurrentRealmFloor?.DescentLook is { } look ? $" · descends into the {look} look" : "";
 			Status.Text = $"{Realm.Id.Capitalize()} · {profileName} · depth {Generator.DungeonDepth} · Seed {Seed} · {Generator.Floor.Rooms.Count} rooms{descent}";
 			Airflow?.Bind(Generator);
 		}
@@ -192,7 +210,7 @@ public partial class MapGenerationHarness : Node3D
 		_syncing = true;
 		_realmPicker.Select(SelectedRealm);
 		_floorPicker.Clear();
-		for (int floor = 1; floor <= Realm.FloorCount; floor++) _floorPicker.AddItem($"{floor} (depth {Realm.DepthOf(floor)})");
+		for (int floor = 1; floor <= Realm.FloorCount; floor++) _floorPicker.AddItem($"{floor} (depth {Generator.Atlas.DepthOf(Realm, floor)})");
 		_floorPicker.Select(SelectedFloor - 1);
 		_profilePicker.Select(SelectedProfile + 1);
 		_seedInput.SetValueNoSignal(Seed);

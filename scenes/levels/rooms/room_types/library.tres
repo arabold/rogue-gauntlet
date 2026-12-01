@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=38 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -30,6 +30,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_pile.tres" id="c_candle_pile"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="c_candle_stubs"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -93,11 +97,26 @@ WallChance = 0.4
 Density = 0.22
 metadata/_custom_type_script = ExtResource("23_ScatterStep")
 
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 2
+LastFloor = 3
+Headline = true
+
+[sub_resource type="Resource" id="placement_cathedral"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_cathedral")]
+FirstFloor = 2
+LastFloor = 3
+Headline = true
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "library"
 MaxPerFloor = 1
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_cathedral")]
 Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1")]
 MinDoorways = 2
 MaxDoorways = 2

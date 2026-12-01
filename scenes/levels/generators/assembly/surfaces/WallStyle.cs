@@ -14,8 +14,10 @@ public partial class WallStyle : Resource
 {
 	[Export] public string Id { get; set; } = "";
 	[Export(PropertyHint.Range, "0.01,10,0.01")] public float Weight { get; set; } = 1;
-	/// <summary>Realms (by ID) this appears in; none means every realm.</summary>
-	[Export] public string[] Realms { get; set; } = [];
+	/// <summary>Looks this appears in; none means every look.</summary>
+	[Export] public WorldTag[] Looks { get; set; } = [];
+	/// <summary>Floor motifs this family needs, any one of them (<see cref="WorldTag.Suits"/>); none builds on every floor.</summary>
+	[Export] public WorldTag[] Motifs { get; set; } = [];
 	[Export] public MeshLibrary Library { get; set; }
 	/// <summary>Plain straight pieces by weight; decorations may hang on these.</summary>
 	[Export] public Godot.Collections.Dictionary<string, float> Straight { get; set; } = new() { ["wall"] = 1 };
@@ -72,6 +74,7 @@ public partial class WallStyle : Resource
 		if (PillarEvery > 0) names = names.Append(Pillar);
 		if (!string.IsNullOrEmpty(Opening)) names = names.Append(Opening);
 		errors.AddRange(names.Where(name => Library.FindItemByName(name) < 0).Select(name => $"Wall style {Id}: '{name}' is not in the wall library."));
+		if (Motifs.Any(motif => motif == null)) errors.Add($"Wall style {Id}: remove empty motif entries.");
 
 		return errors.ToArray();
 	}

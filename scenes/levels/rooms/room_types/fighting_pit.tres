@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -24,6 +24,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="22_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="23_stone_floor"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -88,11 +92,19 @@ MaximumCount = 2
 BesideDoorways = true
 metadata/_custom_type_script = ExtResource("12_WallDecorStep")
 
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison"), ExtResource("tag_motif_warband")]
+FirstFloor = 3
+LastFloor = 4
+Headline = true
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "fighting_pit"
 MaxPerFloor = 1
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_prison")]
 Weight = 1.0
 Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1")]
 MinDoorways = 1

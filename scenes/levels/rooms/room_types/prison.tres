@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=37 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -28,6 +28,12 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth.tres" id="cell_earth"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt.tres" id="cell_dirt"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -96,10 +102,31 @@ MaximumCount = 1
 Chance = 0.5
 metadata/_custom_type_script = ExtResource("14_WallDecorSte")
 
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 4
+LastFloor = 5
+RunChance = 0.8
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 1
+LastFloor = 5
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sewer")]
+FirstFloor = 1
+LastFloor = 1
+RunChance = 0.7
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "prison"
-Realms = PackedStringArray("garrison", "sewer")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_prison"), SubResource("placement_sewer")]
 Weight = 0.7
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 2

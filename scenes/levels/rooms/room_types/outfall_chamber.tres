@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -24,6 +24,18 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="22_arched_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/channel_flagstones.tres" id="23_channel_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="24_drained_flagstones"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="w_mossy_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="w_overgrown_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="g_mushrooms"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="g_fern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -80,17 +92,47 @@ MaximumCount = 2
 BesideDoorways = true
 metadata/_custom_type_script = ExtResource("14_WallDecorStep")
 
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sewer")]
+FirstFloor = 3
+LastFloor = 5
+Headline = true
+
+[sub_resource type="Resource" id="ScatterStep_moss_growth"]
+script = ExtResource("16_ScatterStep")
+Id = "moss_growth"
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_moss")]
+Content = [ExtResource("g_mushrooms"), ExtResource("g_fern"), ExtResource("g_broadleaf")]
+WallChance = 0.85
+Density = 0.04
+Chance = 0.8
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
+[sub_resource type="Resource" id="ScatterStep_root_growth"]
+script = ExtResource("16_ScatterStep")
+Id = "root_growth"
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_roots")]
+Content = [ExtResource("g_roots_surface"), ExtResource("g_roots_knot")]
+WallChance = 0.6
+Density = 0.04
+Chance = 0.9
+metadata/_custom_type_script = ExtResource("16_ScatterStep")
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "outfall_chamber"
 MaxPerFloor = 1
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
+Placements = [SubResource("placement_sewer")]
 Weight = 1.0
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.4
-Walls = [ExtResource("21_slimy_walls"), ExtResource("22_arched_walls")]
+Walls = [ExtResource("21_slimy_walls"), ExtResource("22_arched_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("23_channel_flagstones"), ExtResource("24_drained_flagstones")]
-Steps = [SubResource("step_outfall"), SubResource("step_outfalls"), SubResource("step_valves"), SubResource("step_flotsam"), SubResource("step_door_torches")]
+Steps = [SubResource("step_outfall"), SubResource("step_outfalls"), SubResource("step_valves"), SubResource("step_flotsam"), SubResource("step_door_torches"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

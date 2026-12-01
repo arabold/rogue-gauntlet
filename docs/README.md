@@ -73,11 +73,13 @@ Each plan describes only proposed work; the linked feature documents own what is
 
 | Document | Remaining scope |
 | --- | --- |
-| [Dungeon progression](specs/level-progression-prototype-plan.md) | Guaranteed locations per floor (required roles, intentional loops) and a visible gatekeeper seal on the descent |
+| [Dungeon progression](specs/level-progression-prototype-plan.md) | A visible gatekeeper seal on the descent |
 | [Trap hazards and gauntlets](specs/trap-hazards-plan.md) | Corridor gauntlets, realm hazard pacing and the cathedral nave, optional spike strips, vault gauntlets, burning spouts, acid pipes |
 | [Triggers: switches, puzzles and linked doors](specs/triggers-plan.md) | Switches, puzzle conditions, item-weighted plates, saved latches, doors as receivers, then a quest seam |
 | [Realm content pacing](specs/realm-content-pacing-plan.md) | Monster habitat tuning; open decisions on the Cathedral's gatekeeper and realm merchants |
-| [Realm transitions](specs/realm-transitions-plan.md) | Descent rooms in the next realm's look, and rooms borrowed from the neighbouring realm, so a look change spreads over the floors around its border |
+| [World atlas and content placement](specs/world-placement-plan.md) | One description of the world: an atlas of realms and run features, tags, and one placement profile on every room, style, prop, plan, pack, item and trap, with a generated report and an audit |
+| [Floor progression](specs/floor-progression-plan.md) | A fixed realm rhythm with content drawn by probability: rooms by chance, motifs that move, one schedule for special floors (the labyrinth at or above the Minotaur, lake floors, one to four dark floors), the Cathedral's hellish depths and gear met in a different order each run |
+| [Realm transitions](specs/realm-transitions-plan.md) | Descent rooms in the next realm's look, walls and corridors that change with a realm's floors, and rooms borrowed from the neighbouring realm, so a look change spreads over the floors around its border |
 | [Props for the new floor plans](specs/floor-plan-props.md) | Missing prayer kneeler, well, garden bed and chasm, lake and lava pieces, with mount, size and the rooms they serve |
 | [Realm monster roster](specs/realm-monster-roster-plan.md) | The Mines and Cathedral casts and gatekeepers, the Sewer's aquator and tentacles, and grasp, petrify, burrow, gaze, invisibility, door phasing, drain and summon |
 | [Medusa encounter](specs/medusa-plan.md) | Cathedral habitat, encounter budget and realm playtesting |

@@ -36,15 +36,15 @@ public abstract partial class FurnishingStep : Resource
 	[Export] public bool Uniform { get; set; }
 	/// <summary>Relative chance when this step is one option of a <see cref="ChoiceStep"/>.</summary>
 	[Export(PropertyHint.Range, "0.01,10,0.01")] public float Weight { get; set; } = 1;
-	/// <summary>Realm themes this appears in; none means every theme.</summary>
-	[Export] public string[] Realms { get; set; } = [];
+	/// <summary>Looks this appears in; none means every look.</summary>
+	[Export] public WorldTag[] Looks { get; set; } = [];
 	/// <summary>Optional wall-style IDs for furnishing that belongs to a particular structural layout.</summary>
 	[Export] public string[] WallStyles { get; set; } = [];
 	/// <summary>Floor motifs (<see cref="Realm.Motifs"/>) this step needs, any one of them; none means every floor.</summary>
-	[Export] public string[] Motifs { get; set; } = [];
+	[Export] public WorldTag[] Motifs { get; set; } = [];
 
 	/// <summary>Whether the step runs on a floor carrying <paramref name="motifs"/>; null (previews) runs every step.</summary>
-	public bool SuitsMotifs(IReadOnlySet<string> motifs) => motifs == null || Motifs.Length == 0 || Motifs.Any(motifs.Contains);
+	public bool SuitsMotifs(IReadOnlySet<WorldTag> motifs) => WorldTag.Suits(Motifs, motifs);
 
 	/// <summary>Places content and returns how many were placed; never throws on misfit.</summary>
 	public abstract int Furnish(RoomBlueprint room, RandomNumberGenerator rng);

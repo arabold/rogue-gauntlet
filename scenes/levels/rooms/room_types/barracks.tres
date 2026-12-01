@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=60 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=67 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -45,6 +45,11 @@
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="41_CenterStep"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/guard_table.tres" id="42_guard_table"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -165,13 +170,27 @@ Content = [ExtResource("37_weapon_rack"), ExtResource("39_training_dum")]
 MaximumCount = 2
 Chance = 0.8
 Spacing = 1.5
-Motifs = PackedStringArray("warband")
+Motifs = [ExtResource("tag_motif_warband")]
 metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
+
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 1
+LastFloor = 3
+RunChance = 0.8
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison"), ExtResource("tag_motif_warband")]
+FirstFloor = 3
+LastFloor = 5
 
 [resource]
 script = ExtResource("1_RoomType")
 Id = "barracks"
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_prison")]
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("TShape_2"), SubResource("RectangleShape_3")]
 MinDoorways = 1
 MaxDoorways = 2

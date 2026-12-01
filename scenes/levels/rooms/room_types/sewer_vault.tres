@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=41 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -33,6 +33,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_corner.tres" id="motif_pool_corner"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner.tres" id="motif_pool_runner"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="motif_pool_runner_end"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 
 [sub_resource type="Resource" id="RectangleShape_vault"]
 script = ExtResource("rectangle")
@@ -87,13 +91,21 @@ Runner = ExtResource("motif_pool_runner")
 RunnerEnd = ExtResource("motif_pool_runner_end")
 MinimumSize = Vector2i(1, 2)
 MaximumSize = Vector2i(2, 2)
-Motifs = PackedStringArray("flooded")
+Motifs = [ExtResource("tag_motif_flooded")]
 metadata/_custom_type_script = ExtResource("motif_PoolStep")
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sewer")]
+FirstFloor = 1
+LastFloor = 4
+RunChance = 0.8
 
 [resource]
 script = ExtResource("room_type")
 Id = "sewer_vault"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
+Placements = [SubResource("placement_sewer")]
 Shapes = [SubResource("RectangleShape_vault")]
 MinDoorways = 2
 MaxDoorways = 3

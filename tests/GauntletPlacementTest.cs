@@ -28,8 +28,8 @@ public class GauntletPlacementTest
 		try
 		{
 			var map = level.MapGenerator;
-			Realm RealmAt(uint depth) => map.Realms.First(realm => realm.Covers(depth));
-			bool Ordinary(uint depth) => map.MobFactory.PlanEncounters(depth)?.GatekeeperId == null && !RealmAt(depth).ShopsAt(depth).Any();
+			Realm RealmAt(uint depth) => map.Atlas.RealmAt(depth);
+			bool Ordinary(uint depth) => map.MobFactory.PlanEncounters(depth)?.GatekeeperId == null && !map.Atlas.ShopsAt(depth).Any();
 			var failures = new List<string>();
 			var met = new HashSet<RoomDefinition>();
 			for (ulong runSeed = 1; runSeed <= 200; runSeed++)
@@ -37,15 +37,15 @@ public class GauntletPlacementTest
 				map.RunSeed = runSeed;
 				var schedule = map.GauntletSchedule();
 				met.UnionWith(schedule.Select(entry => entry.Room));
-				if (schedule.Count < map.Gauntlets.MinPerRun || schedule.Count > map.Gauntlets.MaxPerRun)
+				if (schedule.Count < map.Atlas.Gauntlets.MinPerRun || schedule.Count > map.Atlas.Gauntlets.MaxPerRun)
 					failures.Add($"run {runSeed}: {schedule.Count} gauntlets");
 				if (schedule.Select(entry => entry.Room).Distinct().Count() != schedule.Count) failures.Add($"run {runSeed}: a gauntlet repeats");
 				if (schedule.Select(entry => entry.Depth).Distinct().Count() != schedule.Count) failures.Add($"run {runSeed}: two gauntlets share a floor");
-				var unique = UniqueFloorPlan.Schedule(map.UniqueFloorPlans, runSeed, Ordinary);
+				var unique = UniqueFloorPlan.Schedule(map.Atlas.UniqueFloorPlans, runSeed, Ordinary);
 				foreach (var (depth, room) in schedule)
 				{
 					if (depth < 2 || !Ordinary(depth) || unique.ContainsKey(depth)) failures.Add($"run {runSeed}: {room.Id} on special floor {depth}");
-					if (!room.SupportsRealm(RealmAt(depth).Theme)) failures.Add($"run {runSeed}: {room.Id} does not suit depth {depth}");
+					if (!room.SupportsLook(RealmAt(depth).Look)) failures.Add($"run {runSeed}: {room.Id} does not suit depth {depth}");
 				}
 				if (!map.GauntletSchedule().SequenceEqual(schedule)) failures.Add($"run {runSeed}: schedule is not repeatable");
 			}
@@ -75,8 +75,9 @@ public class GauntletPlacementTest
 				unplaced.MapGenerator.RunSeed = seed;
 				return unplaced.MapGenerator.GauntletSchedule().Select(entry => (seed, entry.Depth, entry.Room));
 			}).ToList();
-			foreach (var realm in unplaced.MapGenerator.Realms)
-				if (schedules.FirstOrDefault(entry => realm.Covers(entry.Depth)) is { Room: not null } entry) floors.Add(entry);
+			var atlas = unplaced.MapGenerator.Atlas;
+			foreach (var realm in atlas.Realms)
+				if (schedules.FirstOrDefault(entry => atlas.RealmAt(entry.Depth) == realm) is { Room: not null } entry) floors.Add(entry);
 		}
 		finally
 		{

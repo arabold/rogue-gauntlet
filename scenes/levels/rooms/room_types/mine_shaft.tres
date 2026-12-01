@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -20,6 +20,11 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="18_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="19_cave_floor"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -68,17 +73,25 @@ WallChance = 0.5
 Density = 0.2
 metadata/_custom_type_script = ExtResource("13_ScatterStep")
 
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_mines")]
+FirstFloor = 2
+LastFloor = 3
+Headline = true
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "mine_shaft"
 MaxPerFloor = 1
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_mines")]
 Weight = 1.0
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.3
-Walls = [ExtResource("17_cave_walls")]
+Walls = [ExtResource("17_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("18_earth_floor"), ExtResource("19_cave_floor")]
 Steps = [SubResource("step_shaft"), SubResource("step_stores"), SubResource("step_lanterns"), SubResource("step_tools")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

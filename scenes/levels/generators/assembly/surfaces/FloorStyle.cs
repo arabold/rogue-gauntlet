@@ -13,8 +13,10 @@ public abstract partial class FloorStyle : Resource
 {
 	[Export] public string Id { get; set; } = "";
 	[Export(PropertyHint.Range, "0.01,10,0.01")] public float Weight { get; set; } = 1;
-	/// <summary>Realms (by ID) this appears in; none means every realm.</summary>
-	[Export] public string[] Realms { get; set; } = [];
+	/// <summary>Looks this appears in; none means every look.</summary>
+	[Export] public WorldTag[] Looks { get; set; } = [];
+	/// <summary>Floor motifs this style needs, any one of them (<see cref="WorldTag.Suits"/>); none builds on every floor.</summary>
+	[Export] public WorldTag[] Motifs { get; set; } = [];
 	/// <summary>Features set into the floor (drains, gutters), placed in order after the materials.</summary>
 	[Export] public FloorInlay[] Inlays { get; set; } = [];
 	/// <summary>Optional rug laid over the finished floor, clear of inlays.</summary>
@@ -39,6 +41,7 @@ public abstract partial class FloorStyle : Resource
 		// Compare by path: separately loaded copies of one library are still the same library.
 		if (materials.Select(material => material.Library?.ResourcePath ?? "").Distinct().Count() > 1) errors.Add($"Floor style {Id}: materials must share one floor library.");
 		if (Inlays.Any(inlay => inlay == null)) errors.Add($"Floor style {Id}: remove empty inlay slots.");
+		if (Motifs.Any(motif => motif == null)) errors.Add($"Floor style {Id}: remove empty motif entries.");
 		errors.AddRange(Inlays.Where(inlay => inlay != null).SelectMany(inlay => inlay.Validate(Library)));
 		if (Rug != null) errors.AddRange(Rug.Validate().Select(error => $"Floor style {Id}: {error}"));
 		return errors.ToArray();

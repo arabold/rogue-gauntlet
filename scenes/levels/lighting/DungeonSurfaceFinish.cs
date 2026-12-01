@@ -6,7 +6,10 @@ using System.Linq;
 /// Applies authored surface finishes to private mesh-library copies before dungeon generation and to mesh-library
 /// visuals emitted at runtime (such as sunken pool props and staged harness rooms). Geometry, tile IDs, collision and
 /// source materials stay intact; metal, deliberate gloss and custom shaders retain their authored finish.
+/// A tool script only because the tool <see cref="MapGenerator"/> exports it; it finishes nothing in the editor, so
+/// the edited scene keeps its authored mesh libraries.
 /// </summary>
+[Tool]
 [GlobalClass]
 public partial class DungeonSurfaceFinish : Node
 {
@@ -23,6 +26,7 @@ public partial class DungeonSurfaceFinish : Node
 
 	public override void _Ready()
 	{
+		if (Engine.IsEditorHint()) return;
 		foreach (var grid in GridMaps)
 		{
 			if (grid?.MeshLibrary == null)

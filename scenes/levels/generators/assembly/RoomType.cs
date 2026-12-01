@@ -50,16 +50,23 @@ public partial class RoomType : RoomDefinition
 
 	[Export(PropertyHint.Range, "1,16")] public int Attempts { get; set; } = 8;
 
-	/// <summary>The wall styles a room in <paramref name="realm"/> draws from; null takes every style.</summary>
-	public WallStyle[] WallsIn(string realm) => Walls.Where(style => Realm.Allows(style.Realms, realm)).ToArray();
-	public FloorStyle[] FloorsIn(string realm) => Floors.Where(style => Realm.Allows(style.Realms, realm)).ToArray();
-	public FurnishingStep[] StepsIn(string realm) => Steps.Where(step => Realm.Allows(step.Realms, realm)).ToArray();
+	/// <summary>
+	/// The wall styles a room built in <paramref name="look"/> draws from on a floor carrying <paramref name="motifs"/>
+	/// (<see cref="WorldTag.Suits"/>); a null look or null motifs (previews) take every style.
+	/// </summary>
+	public WallStyle[] WallsIn(WorldTag look, IReadOnlySet<WorldTag> motifs = null) =>
+		Walls.Where(style => WorldTag.Allows(style.Looks, look) && WorldTag.Suits(style.Motifs, motifs)).ToArray();
+	public FloorStyle[] FloorsIn(WorldTag look, IReadOnlySet<WorldTag> motifs = null) =>
+		Floors.Where(style => WorldTag.Allows(style.Looks, look) && WorldTag.Suits(style.Motifs, motifs)).ToArray();
+	public FurnishingStep[] StepsIn(WorldTag look) => Steps.Where(step => WorldTag.Allows(step.Looks, look)).ToArray();
+
+	private static readonly IReadOnlySet<WorldTag> NoMotifs = new HashSet<WorldTag>();
 
 	public override string[] Validate()
 	{
 		var errors = new List<string>();
 		if (string.IsNullOrWhiteSpace(Id)) errors.Add("Room type: assign a stable ID.");
-		if (Realms.Length == 0) errors.Add($"Room type {Id}: name the realms it appears in.");
+		if (Looks.Length == 0 || Looks.Any(look => look == null)) errors.Add($"Room type {Id}: name the looks it is built in.");
 		if (Shapes.Length == 0 || Shapes.Any(shape => shape == null)) errors.Add($"Room type {Id}: assign shapes.");
 		if (Walls.Length == 0 || Walls.Any(style => style == null)) errors.Add($"Room type {Id}: assign wall styles.");
 		if (Floors.Length == 0 || Floors.Any(style => style == null)) errors.Add($"Room type {Id}: assign floor styles.");
@@ -75,9 +82,10 @@ public partial class RoomType : RoomDefinition
 		if (DoorChance > 0 || SecretDoorChance > 0)
 			foreach (var style in Walls.Where(style => style != null && style.DoorScene == null))
 				errors.Add($"Room type {Id}: wall style {style.Id} has no door scene; assign one or disable both door chances.");
+		// A floor carrying no motif must still build the room in each of its looks, so motif styles only ever add variety.
 		if (Walls.All(style => style != null) && Floors.All(style => style != null))
-			foreach (string realm in Realms.Where(realm => WallsIn(realm).Length == 0 || FloorsIn(realm).Length == 0))
-				errors.Add($"Room type {Id}: no wall or floor style is tagged for realm '{realm}'.");
+			foreach (var look in Looks.Where(look => look != null && (WallsIn(look, NoMotifs).Length == 0 || FloorsIn(look, NoMotifs).Length == 0)))
+				errors.Add($"Room type {Id}: no wall or floor style without motifs is tagged for the {look} look.");
 		errors.AddRange(Shapes.Where(shape => shape != null).SelectMany(shape => shape.Validate()));
 		errors.AddRange(Walls.Where(style => style != null).SelectMany(style => style.Validate()));
 		errors.AddRange(Floors.Where(style => style != null).SelectMany(style => style.Validate()));
@@ -86,6 +94,7 @@ public partial class RoomType : RoomDefinition
 		foreach (var step in Steps.Where(step => step != null))
 		foreach (string wallId in step.WallStyles.Where(id => !Walls.Any(wall => wall != null && wall.Id == id)))
 			errors.Add($"Room type {Id}: step {step.Id} references unknown wall style {wallId}.");
+		errors.AddRange(ValidatePlacements());
 		return errors.Distinct().ToArray();
 	}
 }

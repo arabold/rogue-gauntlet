@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -21,6 +21,13 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/silted_bricks.tres" id="t_silted_bricks"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="t_drained_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="t_cave_floor"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/decay.tres" id="tag_motif_decay"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 
 [sub_resource type="Resource" id="shape"]
 script = ExtResource("rectangle")
@@ -54,7 +61,7 @@ script = ExtResource("scatter")
 Id = "undead_remains"
 Content = [ExtResource("bone_pile"), ExtResource("floor_debris")]
 MaximumCount = 3
-Motifs = PackedStringArray("undead")
+Motifs = [ExtResource("tag_motif_undead")]
 metadata/_custom_type_script = ExtResource("scatter")
 
 [sub_resource type="Resource" id="decay"]
@@ -62,13 +69,13 @@ script = ExtResource("scatter")
 Id = "decay"
 Content = [ExtResource("rubble_scatter"), ExtResource("floor_debris")]
 MaximumCount = 3
-Motifs = PackedStringArray("decay")
+Motifs = [ExtResource("tag_motif_decay")]
 metadata/_custom_type_script = ExtResource("scatter")
 
 [resource]
 script = ExtResource("room_type")
 Id = "pendulum_hall"
-Realms = PackedStringArray("garrison", "sewer", "jungle")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Shapes = [SubResource("shape")]
 MinDoorways = 2
 MaxDoorways = 2
@@ -76,7 +83,7 @@ DoorwayPlacement = 1
 DoorChance = 0.0
 FrameChance = 0.5
 Circulation = 1
-Walls = [ExtResource("w_stone_walls"), ExtResource("w_prison_walls"), ExtResource("t_slimy_walls"), ExtResource("t_cave_walls")]
+Walls = [ExtResource("w_stone_walls"), ExtResource("w_prison_walls"), ExtResource("t_slimy_walls"), ExtResource("t_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("f_stone_floor"), ExtResource("f_flagstones_floor"), ExtResource("f_bricks_floor"), ExtResource("t_silted_bricks"), ExtResource("t_drained_flagstones"), ExtResource("t_cave_floor")]
 Steps = [SubResource("blade_rows"), SubResource("torches"), SubResource("undead_remains"), SubResource("decay")]
 metadata/_custom_type_script = ExtResource("room_type")

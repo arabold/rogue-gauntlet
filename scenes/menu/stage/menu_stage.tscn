@@ -1,6 +1,7 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scenes/menu/stage/MenuStage.cs" id="1_stage"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="PackedScene" path="res://scenes/levels/lighting/world_lighting.tscn" id="2_lighting"]
 [ext_resource type="PackedScene" path="res://scenes/player/player_light.tscn" id="3_light"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/entrance.tres" id="4_room"]
@@ -78,6 +79,7 @@ size = Vector2(0.16, 0.16)
 script = ExtResource("1_stage")
 Lighting = NodePath("WorldLighting")
 RoomType = ExtResource("4_room")
+Look = ExtResource("tag_look_garrison")
 Camera = NodePath("Camera3D")
 Hero = NodePath("Hero")
 HeroLight = NodePath("HeroLight")

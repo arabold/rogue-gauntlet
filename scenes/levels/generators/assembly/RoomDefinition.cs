@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -10,19 +12,28 @@ public abstract partial class RoomDefinition : Resource
 {
 	[Export] public string Id { get; set; } = "";
 	[Export(PropertyHint.Range, "0.01,10,0.01")] public float Weight { get; set; } = 1f;
+	/// <summary>Looks (<see cref="Realm.Look"/>) this definition can be built in; empty lets every look build it.</summary>
+	[Export] public WorldTag[] Looks { get; set; } = [];
 	/// <summary>
-	/// Themes (<see cref="Realm.Theme"/>) this definition can be built in; empty lets every theme build it. Which floors
-	/// show it is the realm's schedule (<see cref="Realm.Rooms"/>).
+	/// Where floors draw this definition by chance, one placement per realm or role (<see cref="RealmFloor"/>). None leaves
+	/// it to the plans and pool slots that name it: a floor plan's own rooms, entrances, exits and gauntlets.
 	/// </summary>
-	[Export] public string[] Realms { get; set; } = [];
+	[Export] public PlacementProfile[] Placements { get; set; } = [];
 	/// <summary>Most copies of this definition one floor holds; 0 leaves it unlimited.</summary>
 	[Export(PropertyHint.Range, "0,10")] public int MaxPerFloor { get; set; }
 
 	/// <summary>Estimated number of realized floor regions contributed when this definition is placed.</summary>
 	public virtual int EstimatedRoomCount => 1;
 
-	/// <summary>True when this definition can be assembled for <paramref name="realm"/>.</summary>
-	public virtual bool SupportsRealm(string realm) => Realm.Allows(Realms, realm);
+	/// <summary>True when this definition can be assembled in <paramref name="look"/>; a null look (previews) takes every definition.</summary>
+	public virtual bool SupportsLook(WorldTag look) => WorldTag.Allows(Looks, look);
 
 	public abstract string[] Validate();
+
+	/// <summary>The key placement <paramref name="index"/> draws its run chance with.</summary>
+	public string PlacementKey(int index) => $"{Id}#{index}";
+
+	/// <summary>Problems with the definition's placements, for <see cref="Validate"/>.</summary>
+	protected IEnumerable<string> ValidatePlacements() => Placements.SelectMany((placement, index) =>
+		placement?.Validate($"Room {Id} placement {index}") ?? [$"Room {Id}: remove empty placements."]);
 }

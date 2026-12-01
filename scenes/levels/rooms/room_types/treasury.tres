@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="type"]
 [ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="detection"]
@@ -20,6 +20,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bookcase.tres" id="bookcase"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/sconce.tres" id="sconce"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/wall_shelf.tres" id="shelf"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("shape")
@@ -101,11 +105,26 @@ MaximumCount = 3
 Spacing = 5.0
 metadata/_custom_type_script = ExtResource("decor")
 
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 4
+LastFloor = 4
+Headline = true
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 4
+LastFloor = 4
+Headline = true
+
 [resource]
 script = ExtResource("type")
 Id = "treasury"
 MaxPerFloor = 1
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_prison")]
 Shapes = [SubResource("RectangleShape_0")]
 MinDoorways = 1
 MaxDoorways = 1

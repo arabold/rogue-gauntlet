@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=54 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=59 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -43,6 +43,10 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_plate.tres" id="c_candle_plate"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -129,18 +133,26 @@ MaximumCount = 3
 WallChance = 0.7
 metadata/_custom_type_script = ExtResource("24_scatterstep")
 
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_mines")]
+FirstFloor = 4
+LastFloor = 5
+Headline = true
+
 [resource]
 script = ExtResource("2_roomtype")
 Id = "temple_hall"
 MaxPerFloor = 1
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_mines")]
 Weight = 0.5
 Shapes = [SubResource("RectangleShape_0"), SubResource("TShape_1"), SubResource("CrossShape_2")]
 MinDoorways = 2
 MaxDoorways = 4
 DoorwayPlacement = 1
 Circulation = 1
-Walls = [ExtResource("4_cave_walls")]
+Walls = [ExtResource("4_cave_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_flagstones_ruine"), ExtResource("7_flagstones_borde"), ExtResource("8_flagstones_floor")]
 Columns = [SubResource("AisleColumns_2")]
 ColumnChance = 0.8

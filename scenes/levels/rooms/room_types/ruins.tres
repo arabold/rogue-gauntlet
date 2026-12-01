@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=73 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=94 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="2_LShape"]
@@ -53,6 +53,21 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_small.tres" id="w_web_wall_s"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_wall_large.tres" id="w_web_wall_l"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="motif_candle_stubs"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="w_mossy_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="w_overgrown_sewer_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
 
 [sub_resource type="Resource" id="LShape_0"]
 script = ExtResource("2_LShape")
@@ -135,7 +150,7 @@ metadata/_custom_type_script = ExtResource("17_ScatterStep")
 [sub_resource type="Resource" id="ScatterStep_boulders"]
 script = ExtResource("17_ScatterStep")
 Id = "boulders"
-Realms = PackedStringArray("sewer", "jungle")
+Looks = [ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Content = [ExtResource("r_rubble_boulders")]
 MaximumCount = 1
 WallChance = 0.8
@@ -153,7 +168,7 @@ metadata/_custom_type_script = ExtResource("24_WallDecorSte")
 [sub_resource type="Resource" id="AlongWallsStep_outfalls"]
 script = ExtResource("p_AlongWallsStep")
 Id = "outfalls"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("p_pipe_outlet")]
 MaximumCount = 1
 Chance = 0.7
@@ -162,7 +177,7 @@ metadata/_custom_type_script = ExtResource("p_AlongWallsStep")
 [sub_resource type="Resource" id="ScatterStep_goo"]
 script = ExtResource("17_ScatterStep")
 Id = "goo"
-Realms = PackedStringArray("sewer")
+Looks = [ExtResource("tag_look_sewer")]
 Content = [ExtResource("p_goo_puddle")]
 MaximumCount = 2
 WallChance = 0.5
@@ -171,7 +186,7 @@ metadata/_custom_type_script = ExtResource("17_ScatterStep")
 [sub_resource type="Resource" id="ScatterStep_undergrowth"]
 script = ExtResource("17_ScatterStep")
 Id = "undergrowth"
-Realms = PackedStringArray("jungle")
+Looks = [ExtResource("tag_look_jungle")]
 Content = [ExtResource("p_fern"), ExtResource("p_bush"), ExtResource("p_broadleaf"), ExtResource("p_roots_surface"), ExtResource("p_mushrooms")]
 WallChance = 0.5
 Density = 0.35
@@ -201,21 +216,72 @@ script = ExtResource("17_ScatterStep")
 Id = "undead_remains"
 Content = [ExtResource("30_bone_pile"), ExtResource("motif_candle_stubs")]
 MaximumCount = 2
-Motifs = PackedStringArray("undead")
+Motifs = [ExtResource("tag_motif_undead")]
+metadata/_custom_type_script = ExtResource("17_ScatterStep")
+
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 3
+LastFloor = 5
+RunChance = 0.8
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 3
+LastFloor = 5
+RunChance = 0.8
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sewer")]
+FirstFloor = 3
+LastFloor = 5
+RunChance = 0.8
+
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_mines")]
+FirstFloor = 4
+LastFloor = 5
+RunChance = 0.8
+
+[sub_resource type="Resource" id="ScatterStep_moss_growth"]
+script = ExtResource("17_ScatterStep")
+Id = "moss_growth"
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_moss")]
+Content = [ExtResource("p_mushrooms"), ExtResource("p_fern"), ExtResource("p_broadleaf")]
+WallChance = 0.85
+Density = 0.04
+Chance = 0.8
+metadata/_custom_type_script = ExtResource("17_ScatterStep")
+
+[sub_resource type="Resource" id="ScatterStep_root_growth"]
+script = ExtResource("17_ScatterStep")
+Id = "root_growth"
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_roots")]
+Content = [ExtResource("p_roots_surface"), ExtResource("g_roots_knot")]
+WallChance = 0.6
+Density = 0.04
+Chance = 0.9
 metadata/_custom_type_script = ExtResource("17_ScatterStep")
 
 [resource]
 script = ExtResource("1_RoomType")
 Id = "ruins"
-Realms = PackedStringArray("garrison", "sewer", "jungle")
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_prison"), SubResource("placement_sewer"), SubResource("placement_mines")]
 Weight = 0.6
 Shapes = [SubResource("LShape_0"), SubResource("TShape_1"), SubResource("UShape_2"), SubResource("CrossShape_3"), SubResource("RectangleShape_4"), SubResource("RectangleShape_5")]
 MinDoorways = 1
 MaxDoorways = 3
 MaxPocketShare = 0.15
-Walls = [ExtResource("7_ruined_walls"), ExtResource("8_scaffold_wal"), ExtResource("x_slimy_walls"), ExtResource("x_cave_walls")]
+Walls = [ExtResource("7_ruined_walls"), ExtResource("8_scaffold_wal"), ExtResource("x_slimy_walls"), ExtResource("x_cave_walls"), ExtResource("w_veined_cave_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("9_worn_stone"), ExtResource("10_dirt_with_st"), ExtResource("11_drained_ston"), ExtResource("12_dirt_floor"), ExtResource("x_flagstones_ruined_floor"), ExtResource("x_planks_rotten_floor"), ExtResource("x_earth_floor"), ExtResource("x_silted_bricks"), ExtResource("x_silt_floor"), ExtResource("x_overgrown_flagstones")]
 Columns = [SubResource("CenterColumns_6"), SubResource("CornerColumns_7")]
 ColumnChance = 0.5
-Steps = [SubResource("AlongWallsStep_outfalls"), SubResource("ScatterStep_8"), SubResource("ScatterStep_boulders"), SubResource("ScatterStep_9"), SubResource("ScatterStep_10"), SubResource("ScatterStep_goo"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_11"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs"), SubResource("ScatterStep_undead_remains")]
+Steps = [SubResource("AlongWallsStep_outfalls"), SubResource("ScatterStep_8"), SubResource("ScatterStep_boulders"), SubResource("ScatterStep_9"), SubResource("ScatterStep_10"), SubResource("ScatterStep_goo"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_11"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs"), SubResource("ScatterStep_undead_remains"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=63 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=72 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -47,6 +47,13 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="motif_web_corner_large"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/training_dummy.tres" id="motif_training_dummy"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/decay.tres" id="tag_motif_decay"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -142,7 +149,7 @@ script = ExtResource("motif_ScatterStep")
 Id = "undead_remains"
 Content = [ExtResource("motif_bone_pile"), ExtResource("motif_candle_stubs")]
 MaximumCount = 2
-Motifs = PackedStringArray("undead")
+Motifs = [ExtResource("tag_motif_undead")]
 metadata/_custom_type_script = ExtResource("motif_ScatterStep")
 
 [sub_resource type="Resource" id="ScatterStep_decay"]
@@ -150,7 +157,7 @@ script = ExtResource("motif_ScatterStep")
 Id = "decay"
 Content = [ExtResource("motif_rubble_scatter"), ExtResource("motif_floor_debris")]
 MaximumCount = 3
-Motifs = PackedStringArray("decay")
+Motifs = [ExtResource("tag_motif_decay")]
 metadata/_custom_type_script = ExtResource("motif_ScatterStep")
 
 [sub_resource type="Resource" id="CornersStep_decay_webs"]
@@ -161,7 +168,7 @@ Clearance = 0.2
 Diagonal = true
 MinimumCount = 0
 MaximumCount = 2
-Motifs = PackedStringArray("decay")
+Motifs = [ExtResource("tag_motif_decay")]
 metadata/_custom_type_script = ExtResource("16_CornersStep")
 
 [sub_resource type="Resource" id="AlongWallsStep_warband_arms"]
@@ -171,13 +178,26 @@ Content = [ExtResource("32_weapon_rack"), ExtResource("motif_training_dummy")]
 MaximumCount = 2
 Chance = 0.8
 Spacing = 1.5
-Motifs = PackedStringArray("warband")
+Motifs = [ExtResource("tag_motif_warband")]
 metadata/_custom_type_script = ExtResource("12_AlongWallsSt")
+
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 2
+LastFloor = 5
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 1
+LastFloor = 5
 
 [resource]
 script = ExtResource("1_RoomType")
 Id = "guardroom"
-Realms = PackedStringArray("garrison")
+Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_prison")]
 Weight = 0.7
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("RectangleShape_2")]
 MinDoorways = 1

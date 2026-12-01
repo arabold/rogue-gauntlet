@@ -63,7 +63,7 @@ public static partial class RoomAssembler
 				: options.MaxDoorways.HasValue
 					? options.MaxDoorways.Value + links
 					: null;
-			var candidates = CandidateDefinitions(member, pool, options.Realm, minDoorways, maxDoorways);
+			var candidates = CandidateDefinitions(member, pool, options.Look, minDoorways, maxDoorways);
 			if (candidates.Count == 0)
 			{
 				throw new InvalidOperationException($"RoomGroup {group.Id} seed {seed}: member {i} ({member.SlotId}) has no matching definitions.");
@@ -101,10 +101,10 @@ public static partial class RoomAssembler
 					var selected = Weighted.Pick(unfailed, def => def.Weight, pickRng);
 					var memberOptions = new RoomAssemblyOptions
 					{
-						// Each member builds in the look its floor's pool resolves, such as an exit in the next realm's.
-						Realm = pool?.ThemeOf(selected) ?? options.Realm,
+						// Each member builds in the look and motifs its floor's pool resolves, such as an exit in the next realm's.
+						Look = pool?.LookOf(selected) ?? options.Look,
 						Contrast = pool != null ? pool.ContrastOf(selected) : options.Contrast,
-						Motifs = options.Motifs,
+						Motifs = pool?.MotifsOf(selected) ?? options.Motifs,
 						Furnish = options.Furnish,
 						AllowSecretDoors = member.AllowSecretDoors ? options.AllowSecretDoors : false,
 						DoorChance = member.DoorChanceOverride >= 0f ? member.DoorChanceOverride : options.DoorChance,
@@ -214,7 +214,7 @@ public static partial class RoomAssembler
 	private static List<RoomDefinition> CandidateDefinitions(
 		RoomGroupMember member,
 		RoomPool pool,
-		string realm,
+		WorldTag look,
 		int? minDoorways,
 		int? maxDoorways)
 	{
@@ -240,7 +240,7 @@ public static partial class RoomAssembler
 
 		return raw.Where(def =>
 		{
-			if (def == null || !def.SupportsRealm(pool?.ThemeOf(def) ?? realm)) return false;
+			if (def == null || !def.SupportsLook(pool?.LookOf(def) ?? look)) return false;
 			if (def is RoomType rt)
 			{
 				if (maxDoorways.HasValue && rt.MinDoorways > maxDoorways.Value) return false;

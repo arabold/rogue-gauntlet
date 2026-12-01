@@ -15,15 +15,30 @@ The surface kingdom is currently fracturing: ground tremors, vanishing outposts,
 At the bottom of all history lies the **World-Anchor** (also known as the *Sinking Maw*). This colossal primordial tether acts as a cosmic siphon, slowly drinking the spiritual and material essence of civilizations across eons.
 
 - **The Hero's Mission:** The hero descends through the collapsed epochs carrying the **Gauntlet**, an ancient catalyst able to attune to and channel the runic energies of the fallen realms.
-- **The Climax:** At Depth 25, the hero enters the Anchor Sanctum, overcomes the guardian wound around the core mechanism, and strikes the anchor chain with the attuned Gauntlet, permanently breaking the downward tether and securing victory for the active run.
+- **The Climax:** At Depth 25, the hero enters the Anchor Sanctum, overcomes its guardian, the temple's undying priest, and strikes the anchor chain with the attuned Gauntlet, permanently breaking the downward tether and securing victory for the active run.
 - **Run Length and Victory:** The full journey spans 25 depths. Defeating the Depth 25 encounter ends the run in victory. Death anywhere during the descent ends the active run.
 - **Post-Victory Considerations:** An optional high-difficulty return trial (an escape ascent back to Depth 1 through collapsing ruins against surging hordes) is reserved as an advanced post-game challenge mode rather than a requirement for the initial game loop.
+
+### The realm arc
+Each realm lies beneath the one above and is older than it, so the descent reads as digging down through one place and back through time:
+
+| Depths | Realm | What it is | Why it lies here |
+| --- | --- | --- | --- |
+| 1–5 | Garrison | A feudal keep sinking into its own tombs | The top layer: the era sinking now |
+| 6–10 | Prison | The keep's dungeon, taken over by an orc warband | Beneath the keep, in the same era |
+| 11–15 | Sewer | The jail's drains, down into the cisterns of an older, classical city | The keep was built on that city |
+| 16–20 | Mines | Bedrock: a gnome mine giving way to crystal caves and the ruins of a jungle people | Below the built city lies rock, dug for its crystals |
+| 21–25 | Cathedral | The temple the oldest faith built around the World-Anchor, hewn into the bedrock and hellish below, where the Anchor has melted the rock into lava | The bottom of all history; the miners broke into it from above |
+
+- **The Anchor's seep.** The crystals are the Anchor's power seeping up through the rock. They thicken the deeper the hero goes, the gnomes mine them, they light the underground lakes of the deep mine, and they light the temple below.
+- **The temple.** The Cathedral is the oldest place of the run. Its faithful still tend the upper floors, candlelit and lit by the crystals. Below, the Anchor's pull has melted the bedrock: the halls of its priest, a vampire who has outlived his faith, stand among lava, fire and brimstone. Depth 25, the Anchor Sanctum, is the temple's altar, where the chain plunges into a lava lake, and the priest is the Anchor's guardian.
+- **One continuous place.** Each realm's look builds up over its floors, the next realm leaks into the last floors of the one above ([realm transitions](specs/realm-transitions-plan.md)), and every floor brings new rooms, set dressing, monsters and gear ([floor progression](specs/floor-progression-plan.md)).
 
 ---
 
 ## 2. The Sunken Epochs
 
-The original concept partitioned the descent into eight sunken epochs. They are now a pool of themes for realms, not fixed depths or content IDs: the Garrison draws on the first, the Sewer on the second's cisterns, and later realms may draw on the rest. Each represents a fallen civilization with its own architecture, hazards and ecology.
+The original concept partitioned the descent into eight sunken epochs. They are now a pool of themes for realms, not fixed depths or content IDs: the Garrison draws on the first, the Sewer on the second's cisterns, the Mines' ruins on the third's jungle terraces, the Cathedral on the seventh's divine monuments and its hellish depths on the eighth's primordial rift around the Anchor; the rest stay a pool for later realms. Each represents a fallen civilization with its own architecture, hazards and ecology.
 
 1. **The Sunken Garrison:** Feudal military fortress; damp stone cellars, barracks, armories, and iron portcullises. Scavenging vermin and brittle skeleton sentries.
 2. **The Drowned Forum / Cisterns:** Classical antiquity; flooded colonnades, aqueducts, and sunken arches. Aquatic lurkers, spear guards, and slowing water hazards.

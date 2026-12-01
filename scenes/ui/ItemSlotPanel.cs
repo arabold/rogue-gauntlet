@@ -100,13 +100,18 @@ public partial class ItemSlotPanel : PanelContainer
 		if (!_button.Disabled && _button.FocusMode != FocusModeEnum.None) { _button.GrabFocus(); }
 	}
 
-	/// <summary>Whether the slot can be focused and pressed; an empty pack niche cannot.</summary>
+	/// <summary>
+	/// Whether the slot can be focused and pressed; an empty pack niche cannot. Applied at runtime only, like
+	/// <see cref="EmptyIcon"/>: the editor re-sets it when it reloads the assembly, while the slot's script-typed nodes are
+	/// placeholders.
+	/// </summary>
 	public bool Selectable
 	{
 		get;
 		set
 		{
 			field = value;
+			if (Engine.IsEditorHint()) return;
 			CacheNodes();
 			_button.FocusMode = value ? FocusModeEnum.All : FocusModeEnum.None;
 			_button.MouseFilter = value ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;

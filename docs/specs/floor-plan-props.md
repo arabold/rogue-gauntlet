@@ -22,12 +22,12 @@ One or two signature props would make each plan unmistakable.
 
 ## Chasm and lake plan
 
-A chasm or underground-lake floor plan, not designed yet, would wait on these. Chasm tiles and water already exist inside rooms; these extend them to a whole floor.
+Lake floors ([floor progression](floor-progression-plan.md#lake-floors-concept): water in the Mines, lava in the Cathedral's depths), not designed yet, would wait on these. Chasm tiles, water and natural lake and lava shore tiles (`floor_lake`, `floor_lava`) already exist inside rooms; these extend them to a whole floor.
 
 | Prop | Mount | Footprint | Used by | Notes |
 | --- | --- | --- | --- | --- |
 | Plank bridge | Floor tile | One tile | Choke points over chasm or water | Straight and end pieces; walkable deck with rope rails that keep walkers on |
 | Stone bridge | Floor tile | One tile | Same, for halls and cathedral floors | Arched span; heavier look than the plank bridge |
 | Chasm edge | Floor tile | One tile | Every chasm border | Broken stone lip, straight, outer and inner corner; the drop below fades to black |
-| Lake shore | Floor tile | One tile | Underground lake borders | Rough rock shore in the same three pieces as the chasm edge; the existing quay pieces suit built pools only |
-| Lava surface | Floor tile | One tile | Fire chasm variant | Emissive lava under the chasm edge pieces, for a cathedral-in-flames realm |
+| Lake shore | Floor tile | One tile | Underground lake borders | Rough rock shore in the same three pieces as the chasm edge; the existing quay pieces suit built pools only. Built: `floor_lake` |
+| Lava surface | Floor tile | One tile | Fire chasm variant | Emissive lava under the chasm edge pieces, for the Cathedral's hellish depths. Built: `floor_lava` and the lava shader |

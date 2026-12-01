@@ -25,59 +25,64 @@ public partial class RoomPool : Resource
 	/// </summary>
 	[Export] public RoomDefinition[] Gauntlets { get; set; } = [];
 
-	/// <summary>The realm theme this view assembles for; null on the authored pool.</summary>
-	public string RealmId { get; private init; }
+	/// <summary>The look this view assembles for; null on the authored pool.</summary>
+	public WorldTag Look { get; private init; }
 	/// <summary>The floor whose realm schedule this view follows; null on views that offer every definition.</summary>
 	public RealmFloor Floor { get; private init; }
 
 	/// <summary>Every definition the pool assembles: ordinary rooms, then entrances, exits and gauntlets.</summary>
 	public RoomDefinition[] AllDefinitions => [.. Rooms, .. Entrances, .. Exits, .. Gauntlets];
 
-	public RoomPool ForRealm(string realm) => new()
+	public RoomPool ForLook(WorldTag look) => new()
 	{
-		RealmId = realm, Entrances = In(Entrances, realm), Exits = In(Exits, realm), Rooms = In(Rooms, realm),
-		Gauntlets = In(Gauntlets, realm),
+		Look = look, Entrances = In(Entrances, look), Exits = In(Exits, look), Rooms = In(Rooms, look),
+		Gauntlets = In(Gauntlets, look),
 	};
 
-	private static RoomDefinition[] In(RoomDefinition[] definitions, string realm) =>
-		definitions.Where(def => def == null || def.SupportsRealm(realm)).ToArray();
+	private static RoomDefinition[] In(RoomDefinition[] definitions, WorldTag look) =>
+		definitions.Where(def => def == null || def.SupportsLook(look)).ToArray();
 
 	/// <summary>
 	/// This view for one floor: the ordinary rooms its realm schedules there (all of this view's when the realm schedules
 	/// none), the floor's say over which rooms a layout or room group may draw (<see cref="RealmFloor.Offers"/>), the
 	/// one <paramref name="gauntlet"/> the run schedules there (none without), and on a floor that descends into another
-	/// look (<see cref="RealmFloor.DescentTheme"/>) only the exits built in it. Throws when no exit is: a descent never
+	/// look (<see cref="RealmFloor.DescentLook"/>) only the exits built in it. Throws when no exit is: a descent never
 	/// quietly keeps the floor's own look.
 	/// </summary>
 	public RoomPool ForFloor(RealmFloor floor, RoomDefinition gauntlet = null)
 	{
-		string descent = floor?.DescentTheme;
-		var exits = descent == null ? Exits : Exits.Where(def => def == null || def.SupportsRealm(descent)).ToArray();
+		var descent = floor?.DescentLook;
+		var exits = descent == null ? Exits : Exits.Where(def => def == null || def.SupportsLook(descent)).ToArray();
 		if (descent != null && Exits.Any(def => def != null) && !exits.Any(def => def != null))
-			throw new InvalidOperationException($"Room pool: no exit room is built in the '{descent}' theme, which realm {floor.Realm.Id}'s last floor descends into.");
+			throw new InvalidOperationException($"Room pool: no exit room is built in the {descent} look, which realm {floor.Realm.Id}'s last floor descends into.");
 		return new()
 		{
-			RealmId = RealmId, Floor = floor, Entrances = Entrances, Exits = exits,
+			Look = Look, Floor = floor, Entrances = Entrances, Exits = exits,
 			Rooms = floor?.IsScheduled == true ? [.. floor.Rooms] : Rooms,
 			Gauntlets = gauntlet == null ? [] : [gauntlet],
 		};
 	}
 
 	/// <summary>
-	/// The theme <paramref name="definition"/> is built in on this view: an exit on a floor that descends into another
-	/// look takes that look, anything else this view's theme (null on the authored pool, which takes every style).
+	/// The look <paramref name="definition"/> is built in on this view: an exit on a floor that descends into another
+	/// look takes that look, anything else this view's look (null on the authored pool, which takes every style).
 	/// Layouts never name it, so every room of a floor builds in the look its pool resolves.
 	/// </summary>
-	public string ThemeOf(RoomDefinition definition) =>
-		Floor?.DescentTheme is { } descent && Exits.Contains(definition) ? descent : RealmId;
+	public WorldTag LookOf(RoomDefinition definition) => Descends(definition) ? Floor.DescentLook : Look;
 
-	/// <summary>This view's theme when <paramref name="definition"/> is built in another look, so it prefers the styles
-	/// this floor does not use (<see cref="RoomAssemblyOptions.Contrast"/>); null when it builds in the floor's own.</summary>
-	public string ContrastOf(RoomDefinition definition) => ThemeOf(definition) != RealmId ? RealmId : null;
+	/// <summary>The motifs <paramref name="definition"/> builds with: the descent room takes the floor below's with its
+	/// look (<see cref="RealmFloor.DescentMotifs"/>), anything else this floor's; null without a floor (previews).</summary>
+	public IReadOnlySet<WorldTag> MotifsOf(RoomDefinition definition) => Descends(definition) ? Floor.DescentMotifs : Floor?.Motifs;
 
-	/// <summary>Whether this view offers <paramref name="definition"/>: it suits the theme it is built in and its floor offers it.</summary>
+	private bool Descends(RoomDefinition definition) => Floor?.DescentLook != null && Exits.Contains(definition);
+
+	/// <summary>This view's look when <paramref name="definition"/> is built in another, so it prefers the styles this
+	/// floor does not use (<see cref="RoomAssemblyOptions.Contrast"/>); null when it builds in the floor's own.</summary>
+	public WorldTag ContrastOf(RoomDefinition definition) => Equals(LookOf(definition), Look) ? null : Look;
+
+	/// <summary>Whether this view offers <paramref name="definition"/>: it suits the look it is built in and its floor offers it.</summary>
 	public bool Offers(RoomDefinition definition) =>
-		definition != null && definition.SupportsRealm(ThemeOf(definition)) && Floor?.Offers(definition) != false;
+		definition != null && definition.SupportsLook(LookOf(definition)) && Floor?.Offers(definition) != false;
 
 	/// <summary>The draw weight of <paramref name="definition"/> here: its own, scaled by the floor's realm schedule.</summary>
 	public float WeightOf(RoomDefinition definition) => definition.Weight * (Floor?.WeightOf(definition) ?? 1f);
@@ -104,9 +109,9 @@ public partial class RoomPool : Resource
 		ArgumentNullException.ThrowIfNull(definition);
 		ulong seed = ((ulong)rng.Randi() << 32) | rng.Randi();
 		var resolved = options ?? new RoomAssemblyOptions();
-		// The theme the pool resolves for the definition and its floor's motifs apply unless the caller names its own.
-		if (resolved.Realm == null) resolved = resolved with { Realm = ThemeOf(definition), Contrast = ContrastOf(definition) };
-		if (resolved.Motifs == null && Floor != null) resolved = resolved with { Motifs = Floor.Motifs };
+		// The look and motifs the pool resolves for the definition apply unless the caller names its own.
+		if (resolved.Look == null) resolved = resolved with { Look = LookOf(definition), Contrast = ContrastOf(definition) };
+		if (resolved.Motifs == null) resolved = resolved with { Motifs = MotifsOf(definition) };
 		return RoomAssembler.AssembleCluster(definition, seed, resolved, this);
 	}
 
@@ -119,7 +124,7 @@ public partial class RoomPool : Resource
 		RoomAssemblyOptions options = null)
 	{
 		if (definitions.Length == 0 || definitions.Any(def => def == null))
-			throw new InvalidOperationException($"Room pool: assign every {slot} entry{(RealmId == null ? "" : $" for realm '{RealmId}'")}.");
+			throw new InvalidOperationException($"Room pool: assign every {slot} entry{(Look == null ? "" : $" for the {Look} look")}.");
 		// Per-floor limits narrow the choice; a slot never goes unfilled because of them.
 		var offered = Available(definitions, getUses);
 		if (offered.Count == 0) offered = [.. definitions];

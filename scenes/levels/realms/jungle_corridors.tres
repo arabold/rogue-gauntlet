@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DungeonTileFactory" load_steps=29 format=3]
+[gd_resource type="Resource" script_class="DungeonTileFactory" load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/dungeon/DungeonTileFactory.cs" id="2_dungeontilefacto"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth.tres" id="3_earth"]
@@ -21,6 +21,13 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/ore_vein.tres" id="28_ore_vein"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_vein.tres" id="28_crystal_vein"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tool_rack.tres" id="29_tool_rack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/deep_crystal_walls.tres" id="w_deep_crystal_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystal_depths.tres" id="tag_motif_crystal_depths"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_cluster.tres" id="30_crystal_cluster"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_outcrop.tres" id="31_crystal_outcrop"]
 
 [sub_resource type="Resource" id="Resource_rail_tracks"]
 script = ExtResource("18_rail_step")
@@ -92,14 +99,36 @@ script = ExtResource("8_hallway_step")
 MinimumRunTiles = 2
 PairAcrossChance = 0.3
 Id = "hallway_decor"
-Content = [ExtResource("28_ore_vein"), ExtResource("28_crystal_vein"), ExtResource("29_tool_rack"), ExtResource("27_lantern_wall")]
+Content = [ExtResource("28_ore_vein"), ExtResource("29_tool_rack"), ExtResource("27_lantern_wall")]
 MaximumCount = 14
 Chance = 1.0
 Spacing = 4.5
 
+[sub_resource type="Resource" id="Resource_crystal_veins"]
+script = ExtResource("8_hallway_step")
+MinimumRunTiles = 2
+PairAcrossChance = 0.3
+Id = "crystal_veins"
+Content = [ExtResource("28_crystal_vein")]
+Motifs = [ExtResource("tag_motif_crystals")]
+MaximumCount = 6
+Chance = 1.0
+Spacing = 6.0
+
+[sub_resource type="Resource" id="Resource_crystal_dead_ends"]
+script = ExtResource("19_dead_end_step")
+PerDeadEndChance = 0.6
+Id = "crystal_dead_ends"
+Content = [ExtResource("30_crystal_cluster"), ExtResource("31_crystal_outcrop")]
+Motifs = [ExtResource("tag_motif_crystal_depths")]
+MaximumCount = 6
+Chance = 1.0
+Spacing = 0.0
+
 [resource]
 script = ExtResource("2_dungeontilefacto")
+MotifWalls = [ExtResource("w_mine_walls"), ExtResource("w_deep_crystal_walls"), ExtResource("w_veined_cave_walls")]
 Floor = ExtResource("3_earth")
 Walls = ExtResource("4_cave_walls")
-Steps = [SubResource("Resource_rail_tracks"), SubResource("Resource_passageways"), SubResource("Resource_dead_end_props"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor")]
+Steps = [SubResource("Resource_rail_tracks"), SubResource("Resource_passageways"), SubResource("Resource_crystal_dead_ends"), SubResource("Resource_dead_end_props"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor"), SubResource("Resource_crystal_veins")]
 metadata/_custom_type_script = ExtResource("2_dungeontilefacto")
