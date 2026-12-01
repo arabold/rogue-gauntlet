@@ -101,7 +101,7 @@ public partial class CorridorRailStep : CorridorStep
 		{
 			// A corridor loop can lead the walk back onto its own track.
 			if (claimed.Contains(cur) || planned.Exists(rail => rail.Tile == cur)
-				|| !corridors.Map.IsCorridor(cur.X, cur.Y) || corridors.Map.IsConnector(cur.X, cur.Y))
+				|| !corridors.Map.IsWalledCorridor(cur.X, cur.Y))
 				break;
 			int count = corridors.OpenDirections(cur, open);
 			if (count == 1 && open[0] == -stepDir)

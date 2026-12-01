@@ -110,7 +110,7 @@ Headline candidates:
 | --- | --- | --- | --- | --- | --- |
 | *Monsters* | golems, bats, snakes | + bat roosts | + golem pairs | | |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
-| *Plans* | large cluster, mines | mines, large cluster | mines, large cluster | mines | mines |
+| *Plans* | large cluster, mines, underground lake | mines, large cluster, underground lake | mines, large cluster, underground lake | mines, underground lake | mines, underground lake |
 | *Motifs* | `worked` on 1, and on 2 in half the runs | `crystals` on 3–5, and on 2 in half the runs | | `crystal_depths` on 1–2 of 4–5 | |
 | timbered mine | ● | ● | ● | ● | ● |
 | ore chamber | ● | ● | ● | ● | — |
@@ -132,13 +132,13 @@ The crystal cavern is a deep-mine sight from floor 3 on. `crystals` also switche
 
 ### Cathedral, depths 21–25: the vampire's seat
 
-The Cathedral is elegant and clerical: candlelit chapels, carpets and gilt, a cloister above and the cathedral itself below. Its master is a vampire. The upper floors are still the clergy's. The lower ones are the vampire's: blood-red hangings, coffins and banquets. Nothing here is a ruin or a graveyard; decay belongs to the Garrison.
+The Cathedral is the oldest temple of the run, and it turns hellish on the way down ([realm arc](realms-and-monster-design.md#the-realm-arc)). Its upper floors are still the clergy's: candlelit chapels, carpets and gilt, a cloister above and the cathedral itself below. The lower ones are the vampire's: blood-red hangings, coffins and banquets, among halls the Anchor has broken open and melted into lava. That is where the lava islands plan comes in, its rooms perched on ruined flagstone islands linked by stone bridges. The Cathedral has no graveyards; those belong to the Garrison.
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
 | *Monsters* | development fallback (skeletons and rats); proposed: gargoyles, wraiths, ghosts, vampire bats, phantoms, medusa | | | | [gatekeeper undecided](specs/realm-content-pacing-plan.md#open-decisions) |
 | *Headline* | shop | room | room | room | room (no gatekeeper yet) |
-| *Plans* | cloister, cluster | cloister, cathedral | cloister, cathedral | cathedral | cathedral |
+| *Plans* | cloister, cluster | cloister, cathedral | cloister, cathedral, lava islands | cathedral, lava islands | cathedral, lava islands |
 | *Motifs* | | | `vampire` on one of 3–4, and always on 5 | | |
 | storage | ● | ● | — | — | — |
 | monk cell, scriptorium, mess hall, kitchen | ● | ● | ● | — | — |

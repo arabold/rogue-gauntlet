@@ -699,7 +699,7 @@ public class GeneratedFloorSweepTest
 				}
 				var direction = directions[0];
 				var outside = connector + direction;
-				if (!map.IsWithinBounds(outside.X, outside.Y) || !map.IsCorridor(outside.X, outside.Y))
+				if (!map.IsWithinBounds(outside.X, outside.Y) || !map.IsPassage(outside.X, outside.Y))
 					yield return $"door at connector {connector} does not open onto a corridor";
 				Vector3 edge = map.TileToWorld(connector) + new Vector3(direction.X, 0, direction.Y) * (TileSize / 2f);
 				float turn = Mathf.AngleDifference(door.GlobalRotation.Y, Mathf.DegToRad(MapData.FacingYaw(direction)));
@@ -724,7 +724,7 @@ public class GeneratedFloorSweepTest
 				foreach (var direction in map.GetConnectorDirections(x, z))
 				{
 					var outside = connector + direction;
-					if (!map.IsWithinBounds(outside.X, outside.Y) || !map.IsCorridor(outside.X, outside.Y)) continue;
+					if (!map.IsWithinBounds(outside.X, outside.Y) || !map.IsPassage(outside.X, outside.Y)) continue;
 					Vector3 edge = map.TileToWorld(connector) + new Vector3(direction.X, 0, direction.Y) * (TileSize / 2f);
 					var near = new Vector2(edge.X, edge.Z);
 					var far = near + new Vector2(direction.X, direction.Y) * depth;

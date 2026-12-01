@@ -10,6 +10,7 @@ No mesh libraries, collision, navigation or gameplay resources are generated her
 import argparse
 import hashlib
 import json
+import os
 import shutil
 from functools import lru_cache
 from pathlib import Path
@@ -18,13 +19,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from core import publication
-from core.export import export_static
+from core.export import DUNGEON_TEXTURE, dungeon_atlas, export_static
 from core.paths import work_root
 from core.publication import digest
 from items import solid
 from items.workflow import check, godot, run_godot, save, within
 from prefabs import decor
-from tiles import caves, dressing, floors, inlays, kaykit, overlays, pools, walls
+from tiles import bridges, caves, dressing, floors, inlays, kaykit, overlays, pools, walls
 from tiles.geometry import SEAM, boundary_profile, rng
 
 STUDIO = Path(__file__).resolve().parents[1]
@@ -32,8 +33,24 @@ REPO = STUDIO.parent
 TILESETS = STUDIO / "tilesets"
 EXPORT_ROOT = REPO / "assets/custom-tiles"
 CONTEXT_FLOOR = REPO / "assets/kaykit-dungeon-remastered/floor_tile_large.gltf"
+CELL_SIDES = {(1, 0): (0, 2.0, 2), (-1, 0): (0, -2.0, 2), (0, 1): (2, 2.0, 0), (0, -1): (2, -2.0, 0)}
+
+
+@lru_cache(maxsize=1)
+def _shared_tile_inputs():
+    paths = [*(STUDIO / "tiles" / name for name in ("geometry.py", "floors.py", "walls.py", "overlays.py",
+                                                     "dressing.py", "kaykit.py", "caves.py", "inlays.py", "pools.py",
+                                                     "bridges.py")),
+             *sorted(kaykit.SOURCE.glob("floor_tile*grate*.gltf")), *sorted(kaykit.SOURCE.glob("floor_tile*grate*.bin")),
+             *sorted(kaykit.SOURCE.glob("floor_foundation*.gltf")), *sorted(kaykit.SOURCE.glob("floor_foundation*.bin")),
+             *sorted(kaykit.SOURCE.glob("wall*.gltf")), *sorted(kaykit.SOURCE.glob("wall*.bin")),
+             STUDIO / "prefabs/decor.py", *sorted(decor.MESHES.glob("*.npz")),
+             Path(DUNGEON_TEXTURE),
+             STUDIO / "core/export.py", STUDIO / "core/mesh.py", STUDIO / "core/color_math.py",
+             STUDIO / "core/kit.py", STUDIO / "items/solid.py"]
+    return {str(p.relative_to(REPO)): digest(p) for p in paths}
 KINDS = {"floor": floors.STYLES, "wall": {**walls.STYLES, **dressing.STYLES, **caves.STYLES}, "overlay": overlays.STYLES,
-         "inlay": inlays.STYLES, "pool": pools.STYLES}
+         "inlay": inlays.STYLES, "pool": pools.STYLES, "bridge": bridges.STYLES}
 # Rock walls bulge inside their footprint and may crest below it; only their ends fill it exactly.
 INSET = {"cave": .25}
 # Styles that decorate an original KayKit tile: its open panels and seams are the reference.
@@ -48,12 +65,14 @@ FACE_BAND = {"wall": ((-1.9, 1.9), (.5, 3.2)), "wall_half": ((.1, 1.9), (.5, 3.2
 FACE_TOLERANCE = .02
 RECESS_TOLERANCE = .05
 PIECES = {"floor": list(floors.SIZES), "wall": list(dict.fromkeys([*walls.PIECES, *caves.PIECES])),
-          "overlay": list(overlays.BORDERS), "inlay": list(inlays.SOURCES), "pool": list(overlays.BORDERS)}
+          "overlay": list(overlays.BORDERS), "inlay": list(inlays.SOURCES), "pool": pools.PIECES, "bridge": bridges.PIECES}
 # Pieces each wall style can build; the rest of a kind's pieces are rejected at recipe load.
-STYLE_PIECES = {"masonry": list(walls.PIECES), "dressed": list(walls.PIECES), "cave": list(caves.PIECES)}
+STYLE_PIECES = {"masonry": list(walls.PIECES), "dressed": list(walls.PIECES), "cave": list(caves.PIECES),
+                "quay": list(overlays.BORDERS), "shore": pools.PIECES}
 # Fixed shading ramps: tops of floors and walls land mid-ramp whatever a tile's own extent.
 # Inlay water sits under the floor top; its fixed range lands every surface on one shade.
-HEIGHT_RANGE = {"floor": (-0.03, 0.27), "wall": (-3.0, 7.0), "overlay": (0.0, 0.3), "inlay": (-0.4, 0.3), "pool": (-1.7, 0.3)}
+HEIGHT_RANGE = {"floor": (-0.03, 0.27), "wall": (-3.0, 7.0), "overlay": (0.0, 0.3), "inlay": (-0.4, 0.3),
+                "pool": (-1.7, 0.3), "bridge": (-1.4, 1.0)}
 # Footprints (min, max) every piece must fill exactly, matching the KayKit dungeon tiles.
 FOOTPRINT = {"large": ([-2, -.1, -2], [2, None, 2]), "small": ([-1, -.1, -1], [1, None, 1]),
              "wall": ([-2, 0, -.5], [2, 4, .5]), "wall_half": ([0, 0, -.5], [2, 4, .5]),
@@ -65,16 +84,18 @@ FOOTPRINT = {"large": ([-2, -.1, -2], [2, None, 2]), "small": ([-1, -.1, -1], [1
              "channel": ([-2, None, -1], [2, .05, 1]), "pool": ([-2, None, -2], [2, .05, 2])}
 # Overlays only have to stay on their cell and just above the floor; rug ends are inset. Pools fill their cell's
 # width and length, sunk below the floor top.
-WITHIN = {"overlay": ([-2, .03, -2], [2, .12, 2]), "pool": ([-2, -3, -2], [2, .05, 2])}
+WITHIN = {"overlay": ([-2, .03, -2], [2, .12, 2]), "pool": ([-2, -3, -2], [2, .05, 2]),
+          "bridge": ([-2, -1.5, -2], [2, 1.15, 2])}
 VARIANT = {"type": "array", "minItems": 1, "maxItems": 26, "items": {"type": "string", "pattern": "^[A-Z]$"}}
 SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Asset Studio tile family recipe", "type": "object", "additionalProperties": False,
-    "required": ["version", "name", "kind", "style", "colors", "pieces", "budget", "export"],
+    "required": ["version", "name", "kind", "style", "pieces", "budget", "export"],
     "properties": {
         "version": {"type": "integer", "const": 1}, "name": {"type": "string", "minLength": 1},
         "kind": {"enum": sorted(KINDS)}, "style": {"enum": sorted({s for styles in KINDS.values() for s in styles})},
         "concept": {"type": "string"}, "reference": {"type": "string", "pattern": "^[a-z0-9_.]+\\.png$"},
+        "palette": {"enum": ["dungeon"]},
         "design": {"type": "object"},
         "colors": {"type": "object"}, "materials": {"type": "object"},
         "ramp": {"type": "object", "additionalProperties": False,
@@ -109,6 +130,8 @@ class Family:
         unknown = set(data["pieces"]) - set(allowed)
         if unknown or not data["pieces"]:
             raise ValueError(f"{self.key}: {data['style']} pieces must be among {allowed}")
+        if data.get("palette") != "dungeon" and "colors" not in data:
+            raise ValueError(f"{self.key}: colors required unless palette is 'dungeon'")
         if data.get("reference") and not (self.path.parent / data["reference"]).is_file():
             raise ValueError(f"{self.key}: concept {data['reference']} is missing beside the recipe")
         self.destination(data)
@@ -121,7 +144,7 @@ class Family:
         """(piece, variant, file stem) for every tile, named like the KayKit originals."""
         out = []
         for piece, variants in data["pieces"].items():
-            if data["kind"] in ("floor", "inlay", "pool"):
+            if data["kind"] in ("floor", "inlay", "pool", "bridge"):
                 stem = f"{self.id}_{piece}"
             else:
                 stem = self.id if piece == "wall" else f"{self.id}_{piece.removeprefix('wall_')}"
@@ -130,20 +153,27 @@ class Family:
 
     def colors(self, data):
         """Recipe colors, over the original swatches for tiles derived from KayKit pieces."""
+        base_colors = data.get("colors", {})
         if data["style"] in DERIVED:
-            return {**decor.palette()[0], **dressing.source_colors(data.get("design", {}), data["pieces"]), **data["colors"]}
-        return data["colors"]
+            return {**decor.palette()[0], **dressing.source_colors(data.get("design", {}), data["pieces"]), **base_colors}
+        return base_colors
 
     def looks(self, data, colors):
         """Per-slot ramps and finish: tiles keep a gentle ramp so neighbors meet in one tone."""
         light, shadow = data.get("ramp", {}).get("light", 1.08), data.get("ramp", {}).get("shadow", .62)
         decor_materials = decor.palette()[1] if data["style"] in DERIVED else {}
+        recipe_materials = data.get("materials", {})
+        is_dungeon = data.get("palette") == "dungeon"
+        slots = set(colors) | (set(recipe_materials) | set(decor_materials) if is_dungeon else set())
         looks = {}
-        for slot, rgb in colors.items():
-            base = np.asarray(rgb, float)
+        for slot in slots:
             # Matte like KayKit's dungeon material once imported (`assets/kaykit_matte_import.gd`): no metal, roughness 0.85.
             spec = {"metallic": 0.0, "roughness": .85, "crease": 30.0, **decor_materials.get(slot, {}),
-                    **data.get("materials", {}).get(slot, {})}
+                    **recipe_materials.get(slot, {})}
+            if is_dungeon:
+                looks[slot] = spec
+                continue
+            base = np.asarray(colors[slot], float)
             if slot in kaykit.gradients() and "ramp" not in spec:
                 # KayKit's own swatch gradient, copied exactly rather than approximated.
                 spec["gradient"] = kaykit.gradients()[slot]
@@ -168,20 +198,28 @@ class Family:
         self.staged.mkdir(parents=True)
         pieces = {}
         colors = self.colors(data)
+        looks = self.looks(data, colors)
+        shared = dungeon_atlas(export_dir=self.destination(data)) if data.get("palette") == "dungeon" else None
+        known = set(colors)
+        if shared is not None:
+            known |= {s for s, spec in looks.items() if "swatch" in spec} | set(shared.swatches)
         for piece, variant, stem in self.tiles(data):
             built = self.build_piece(data, piece, variant)
-            missing = set(str(s) for s in built.slots) - set(colors)
+            missing = {str(s) for s in built.slots} - known
+            if shared is not None:
+                missing = {s for s in missing if not s.startswith("kaykit_")}
             if missing:
                 raise ValueError(f"{self.key}: no colors for slots {sorted(missing)}")
             spans = getattr(built, "mount_spans", None)
-            export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=self.looks(data, colors),
+            export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=looks,
                           crease=30.0, height_range=HEIGHT_RANGE[data["kind"]],
-                          extras={"mount_spans": spans} if spans is not None else None)
+                          extras={"mount_spans": spans} if spans is not None else None, shared_atlas=shared)
             pieces[stem] = (piece, built)
         report = self.validate(data, pieces)
-        save(self.staged / "build.json", {"recipe_sha256": digest(self.path), "inputs": self.inputs(),
+        inputs = self.inputs()
+        save(self.staged / "build.json", {"recipe_sha256": digest(self.path), "inputs": inputs,
              "models": {p.name: digest(p) for p in sorted(self.staged.glob("*.glb"))}, "report": report})
-        publication.stage_stamp(self.staged, self.fingerprint())
+        publication.stage_stamp(self.staged, self.fingerprint(inputs))
         print(self.staged)
         return report
 
@@ -241,21 +279,12 @@ class Family:
         return report
 
     def inputs(self):
-        paths = [self.path, *(STUDIO / "tiles" / name for name in ("geometry.py", "floors.py", "walls.py", "overlays.py",
-                                                                      "dressing.py", "kaykit.py", "caves.py", "inlays.py", "pools.py")),
-                 *sorted(kaykit.SOURCE.glob("floor_tile*grate*.gltf")), *sorted(kaykit.SOURCE.glob("floor_tile*grate*.bin")),
-                 *sorted(kaykit.SOURCE.glob("floor_foundation*.gltf")), *sorted(kaykit.SOURCE.glob("floor_foundation*.bin")),
-                 *sorted(kaykit.SOURCE.glob("wall*.gltf")), *sorted(kaykit.SOURCE.glob("wall*.bin")),
-                 STUDIO / "prefabs/decor.py", *sorted(decor.MESHES.glob("*.npz")),
-                 kaykit.SOURCE / "dungeon_texture.png",
-                 STUDIO / "core/export.py", STUDIO / "core/mesh.py", STUDIO / "core/color_math.py",
-                 STUDIO / "core/kit.py", STUDIO / "items/solid.py"]
-        return {str(p.relative_to(REPO)): digest(p) for p in paths}
+        return {str(self.path.relative_to(REPO)): digest(self.path), **_shared_tile_inputs()}
 
-    def fingerprint(self):
+    def fingerprint(self, inputs=None):
         """Shared Studio inputs plus the tile builders, which the shared fingerprint does not cover."""
         shared = publication.fingerprint(STUDIO, self.path)
-        return hashlib.sha256(json.dumps([shared, self.inputs()], sort_keys=True).encode()).hexdigest()
+        return hashlib.sha256(json.dumps([shared, inputs if inputs is not None else self.inputs()], sort_keys=True).encode()).hexdigest()
 
     def models(self):
         stamp = json.loads((self.staged / "build.json").read_text())
@@ -288,7 +317,12 @@ class Family:
         for piece, _, stem in tiles:
             by_piece.setdefault(piece, []).append(glb[stem])
         r = rng(self.key, "review-layout")
-        return {"floor": floor_jobs, "wall": wall_jobs, "overlay": overlay_jobs, "inlay": inlay_jobs, "pool": pool_jobs}[data["kind"]](by_piece, r, out)
+        jobs = {"floor": floor_jobs, "wall": wall_jobs, "overlay": overlay_jobs, "inlay": inlay_jobs,
+                "pool": pool_jobs, "bridge": bridge_jobs}[data["kind"]](by_piece, r, out)
+        base_path = str(self.destination(data))
+        for job in jobs:
+            job["base_path"] = base_path
+        return jobs
 
     def compose(self, shots):
         """Three review panels over a strip of every variant, labeled with the family and its pieces."""
@@ -317,7 +351,8 @@ class Family:
                 "wall": ["Game camera: corner, walls, half", "Elevation", "Outer corner"],
                 "overlay": ["Top: 3x3 rug and a runner", "Game camera", "Corner close-up"],
                 "inlay": ["Top: channel run and pool in stone", "Game camera", "Close-up"],
-                "pool": ["Top: 3x3 pool and a runner in stone", "Game camera", "Corner close-up"]}[data["kind"]]
+                "pool": ["Top: 3x3 pool and a runner in stone", "Game camera", "Corner close-up"],
+                "bridge": ["Top: bridge network in stone", "Game camera", "Junction close-up"]}[data["kind"]]
 
     def publish(self):
         self.models()
@@ -381,6 +416,8 @@ def seam_report(data, pieces):
         return inlay_seams(pieces, data.get("design", {}))
     if data["kind"] == "pool":
         return overlay_seams(pieces, ys=np.arange(-2.9993, .05, .0041), walled=True)
+    if data["kind"] == "bridge":
+        return bridge_seams(pieces)
     if data["style"] in DERIVED:
         return source_seams(pieces, data.get("design", {}))
     return {"floor": floor_seams, "wall": wall_seams, "overlay": overlay_seams}[data["kind"]](pieces)
@@ -532,13 +569,14 @@ def overlay_seams(pieces, ys=None, walled=False):
     """
     ts = np.arange(-1.9963, 2.0, .0137)
     ys = np.arange(.0302, .12, .0021) if ys is None else ys
-    sides = {(1, 0): (0, 2.0, 2), (-1, 0): (0, -2.0, 2), (0, 1): (2, 2.0, 0), (0, -1): (2, -2.0, 0)}
     reference, errors, worst = {}, [], 0.0
     for stem, (piece, built) in pieces.items():
-        borders = overlays.BORDERS[piece]
-        for side, (axis, value, along) in sides.items():
+        borders = overlays.BORDERS.get(piece, [])
+        for side, (axis, value, along) in CELL_SIDES.items():
             profile = boundary_profile(built, axis, value, along, ys, ts)
-            if side in borders:
+            if piece == "inner_corner":
+                role = "run" if side in ((0, -1), (-1, 0)) else "field"
+            elif side in borders:
                 role = "end"
             else:
                 cross = [b for b in borders if (b[0] != 0) == (side[0] == 0)]
@@ -559,46 +597,115 @@ def overlay_seams(pieces, ys=None, walled=False):
     return {"worst_mismatch": worst, "errors": errors}
 
 
+def bridge_seams(pieces):
+    """Every open bridge end must share one symmetric cross-section, and closed sides must stay inside the cell."""
+    ts = np.arange(-1.9963, 2.0, .0137)
+    ys = np.arange(-1.40, 1.05, .008)
+    reference, errors, worst = None, [], 0.0
+    for stem, (piece, built) in pieces.items():
+        for side in bridges.OPEN_ENDS[piece]:
+            axis, value, along = CELL_SIDES[side]
+            profile = boundary_profile(built, axis, value, along, ys, ts)
+            if np.mean(profile != profile[:, ::-1]) > .004:
+                errors.append(f"{stem}: open end {side} is not symmetric")
+            if reference is None:
+                reference = profile
+            mismatch = float(np.mean(profile != reference))
+            worst = max(worst, mismatch)
+            if mismatch > .004:
+                errors.append(f"{stem}: open end {side} differs from the family ({mismatch:.1%})")
+    return {"worst_mismatch": worst, "errors": errors}
+
+
+def _pick_variant(by_piece, piece, r):
+    choices = by_piece.get(piece)
+    return str(r.choice(choices)) if choices else None
+
+
+def _variant_strip_job(by_piece, order, out):
+    strip, x = [], 0.0
+    for piece in order:
+        for path in by_piece.get(piece, []):
+            strip.append({"glb": str(path), "position": [x + 2, 0, 0]})
+            x += 4.8
+    return {"tiles": strip, "resolution": [1920, 360], "shots": [
+        {"out": str(out / "variants.png"), "target": [(x - .8) / 2, 0, 0], "direction": [0, 1, 1e-4],
+         "size": max(5.0, (x + .4) * 360 / 1920)}]}
+
+
+def _overlay_layout_tiles(by_piece, r, layout, run):
+    tiles = []
+    for (i, j), (piece, turn) in layout.items():
+        if (glb := _pick_variant(by_piece, piece, r)):
+            tiles.append({"glb": glb, "position": [4 * i, 0, 4 * j], "rotation": turn})
+    for k, (piece, turn) in enumerate(run):
+        if (glb := _pick_variant(by_piece, piece, r)):
+            tiles.append({"glb": glb, "position": [4 * k, 0, 12 + 1e-3], "rotation": turn})
+    return tiles
+
+
 def pool_jobs(by_piece, r, out):
-    """A 3x3 pool and a three-tile runner sunk into KayKit stone floor, laid as the game lays them."""
-    jobs = overlay_jobs(by_piece, r, out)
+    """A 3x3 pool (with an inner-corner headland when present) and a three-tile runner sunk into KayKit stone floor."""
+    run = [("runner_end", 0), ("runner", 0), ("runner_end", 180)]
     pool = {(4 * i, 4 * j) for i in range(3) for j in range(3)} | {(4 * k, 12) for k in range(3)}
-    # Floor only where there is no pool, in a ring around both.
+    if by_piece.get("inner_corner"):
+        pool.discard((0, 0))
+        layout = {(1, 0): ("corner", 0), (2, 0): ("edge", 0),
+                  (0, 1): ("corner", 0), (1, 1): ("inner_corner", 0), (2, 1): ("edge", -90),
+                  (0, 2): ("corner", 90), (1, 2): ("edge", 180), (2, 2): ("corner", 180)}
+        close_target = [2.2, 0, 2.2]
+    else:
+        layout = {(0, 0): ("corner", 0), (1, 0): ("edge", 0), (2, 0): ("corner", -90), (0, 1): ("edge", 90),
+                  (1, 1): ("center", 0), (2, 1): ("edge", -90), (0, 2): ("corner", 90), (1, 2): ("edge", 180),
+                  (2, 2): ("corner", 180)}
+        close_target = [-.5, 0, -.5]
     floor = [{"glb": str(CONTEXT_FLOOR), "position": [x, 0, z]} for x in range(-4, 13, 4) for z in range(-4, 17, 4)
              if (x, z) not in pool]
-    jobs[0]["tiles"] = [tile for tile in jobs[0]["tiles"] if tile["glb"] != str(CONTEXT_FLOOR)] + floor
-    return jobs
+    tiles = floor + _overlay_layout_tiles(by_piece, r, layout, run)
+    rows = {"tiles": tiles, "resolution": [960, 960], "shots": [
+        {"out": str(out / "top.png"), "target": [6, 0, 6.5], "direction": [0, 1, 1e-4], "size": 17},
+        {"out": str(out / "game.png"), "target": [5, 0, 6], "direction": [6.8, 11.5, 6.8], "size": 15},
+        {"out": str(out / "close.png"), "target": close_target, "direction": [6.8, 11.5, 6.8], "size": 5}]}
+    return [rows, _variant_strip_job(by_piece, pools.PIECES, out)]
+
+
+def bridge_jobs(by_piece, r, out):
+    """A bridge network (single, end, straight, turn, tee, cross) linking dry stone banks."""
+    floor = str(CONTEXT_FLOOR)
+    land = {(0, 0), (0, 2), (2, 4)}
+    tiles = [{"glb": floor, "position": [4 * i, 0, 4 * j]} for i, j in sorted(land)]
+    network = {
+        (0, 1): ("single", 90),
+        (1, 0): ("end", 0), (2, 0): ("tee", 180), (3, 0): ("straight", 0), (4, 0): ("turn", 90),
+        (2, 1): ("straight", 90), (4, 1): ("straight", 90),
+        (1, 2): ("end", 0), (2, 2): ("cross", 0), (3, 2): ("straight", 0), (4, 2): ("turn", 0),
+        (2, 3): ("end", 90),
+    }
+    for (i, j), (piece, turn) in network.items():
+        if (glb := _pick_variant(by_piece, piece, r)):
+            tiles.append({"glb": glb, "position": [4 * i, 0, 4 * j], "rotation": turn})
+    rows = {"tiles": tiles, "resolution": [960, 960], "shots": [
+        {"out": str(out / "top.png"), "target": [8, 0, 7], "direction": [0, 1, 1e-4], "size": 21},
+        {"out": str(out / "game.png"), "target": [8, 0, 6], "direction": [6.8, 11.5, 6.8], "size": 17},
+        {"out": str(out / "close.png"), "target": [8, 0, 8], "direction": [6.8, 11.5, 6.8], "size": 7}]}
+    return [rows, _variant_strip_job(by_piece, bridges.PIECES, out)]
 
 
 def overlay_jobs(by_piece, r, out):
     """A 3x3 rug of turned corners, edges and a center, and a runner, on neutral context floor."""
     floor = str(CONTEXT_FLOOR)
     tiles = [{"glb": floor, "position": [4 * i, 0, 4 * j]} for i in range(5) for j in range(4)]
-    pick = lambda piece: str(r.choice(by_piece[piece])) if by_piece.get(piece) else None  # noqa: E731
     # Turns that point the authored border (local -z, corners also -x) at each side of the rug.
     rug = {(0, 0): ("corner", 0), (1, 0): ("edge", 0), (2, 0): ("corner", -90), (0, 1): ("edge", 90),
            (1, 1): ("center", 0), (2, 1): ("edge", -90), (0, 2): ("corner", 90), (1, 2): ("edge", 180),
            (2, 2): ("corner", 180)}
-    for (i, j), (piece, turn) in rug.items():
-        if pick(piece):
-            tiles.append({"glb": pick(piece), "position": [4 * i, 0, 4 * j], "rotation": turn})
     run = [("runner_end", 0), ("runner", 0), ("runner_end", 180)]
-    for k, (piece, turn) in enumerate(run):
-        if pick(piece):
-            tiles.append({"glb": pick(piece), "position": [4 * k, 0, 12 + 1e-3], "rotation": turn})
+    tiles.extend(_overlay_layout_tiles(by_piece, r, rug, run))
     rows = {"tiles": tiles, "resolution": [960, 960], "shots": [
         {"out": str(out / "top.png"), "target": [6, 0, 6.5], "direction": [0, 1, 1e-4], "size": 17},
         {"out": str(out / "game.png"), "target": [5, 0, 6], "direction": [6.8, 11.5, 6.8], "size": 15},
         {"out": str(out / "close.png"), "target": [-.5, 0, -.5], "direction": [6.8, 11.5, 6.8], "size": 5}]}
-    strip, x = [], 0.0
-    for piece in overlays.BORDERS:
-        for path in by_piece.get(piece, []):
-            strip.append({"glb": str(path), "position": [x + 2, 0, 0]})
-            x += 4.8
-    single = {"tiles": strip, "resolution": [1920, 360], "shots": [
-        {"out": str(out / "variants.png"), "target": [(x - .8) / 2, 0, 0], "direction": [0, 1, 1e-4],
-         "size": max(5.0, (x + .4) * 360 / 1920)}]}
-    return [rows, single]
+    return [rows, _variant_strip_job(by_piece, overlays.BORDERS, out)]
 
 
 def inlay_jobs(by_piece, r, out):
@@ -731,6 +838,7 @@ def showcase():
     out.mkdir(parents=True, exist_ok=True)
     tiles, missing = [], set()
     for source, x, y, z, rotation in SHOWCASE:
+        tile_meta = {"position": [x, y, z], "rotation": rotation}
         if source.startswith("kaykit:"):
             path = KAYKIT / f"{source[7:]}.gltf"
         else:
@@ -738,11 +846,16 @@ def showcase():
             tileset, stem = source.split("/")
             key = max((k for k in families() if k.startswith(tileset + "/") and stem.startswith(k.split("/")[1] + "_")),
                       key=len, default=None)
-            path = Family(key).staged / f"{stem}.glb" if key else Path(source)
+            if key:
+                fam = Family(key)
+                path = fam.staged / f"{stem}.glb"
+                tile_meta["base_path"] = str(fam.destination(fam.recipe()))
+            else:
+                path = Path(source)
         if not path.exists():
             missing.add(source)
             continue
-        tiles.append({"glb": str(path), "position": [x, y, z], "rotation": rotation})
+        tiles.append({"glb": str(path), **tile_meta})
     if missing:
         raise ValueError(f"Build these tiles' families first: {sorted(missing)}")
     game = [6.8, 11.5, 6.8]

@@ -3,6 +3,7 @@
   "name": "Jungle-grown dungeon wall",
   "concept": "The KayKit dungeon wall overgrown: thick moss over the cap, hanging roots and leafy vines, ferns and grass at the foot.",
   "reference": "dungeon_walls.reference.png",
+  "palette": "dungeon",
   "kind": "wall",
   "style": "dressed",
   "design": {
@@ -55,28 +56,6 @@
       52
     ]
   },
-  "materials": {
-    "moss": {
-      "roughness": 1.0,
-      "crease": 55
-    },
-    "moss_dark": {
-      "roughness": 1.0,
-      "crease": 55
-    },
-    "moss_light": {
-      "roughness": 1.0,
-      "crease": 55
-    },
-    "grass": {
-      "roughness": 0.9,
-      "crease": 40
-    },
-    "grass_dark": {
-      "roughness": 0.9,
-      "crease": 40
-    }
-  },
   "pieces": {
     "wall": [
       "A",
@@ -98,5 +77,73 @@
   },
   "export": {
     "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "moss": {
+      "swatch": "kaykit_21",
+      "range": [
+        0.55,
+        0.92
+      ],
+      "roughness": 1.0,
+      "crease": 55
+    },
+    "moss_dark": {
+      "swatch": "kaykit_34",
+      "range": [
+        0.65,
+        0.96
+      ],
+      "roughness": 1.0,
+      "crease": 55
+    },
+    "moss_light": {
+      "swatch": "kaykit_21",
+      "range": [
+        0.3,
+        0.65
+      ],
+      "roughness": 1.0,
+      "crease": 55
+    },
+    "grass": {
+      "swatch": "kaykit_21",
+      "range": [
+        0.55,
+        0.92
+      ],
+      "roughness": 0.9,
+      "crease": 40
+    },
+    "grass_dark": {
+      "swatch": "kaykit_34",
+      "range": [
+        0.65,
+        0.96
+      ],
+      "roughness": 0.9,
+      "crease": 40
+    },
+    "root": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.55,
+        0.95
+      ]
+    },
+    "fern": {
+      "swatch": "kaykit_20",
+      "range": [
+        0.4,
+        0.85
+      ]
+    },
+    "fern_dark": {
+      "swatch": "kaykit_34",
+      "range": [
+        0.55,
+        0.92
+      ]
+    }
   }
 }

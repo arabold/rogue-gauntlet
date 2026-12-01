@@ -6,7 +6,7 @@ extends SceneTree
 ##   "ambient": energy, "sun": energy, "resolution": [w, h],
 ##   "shots": [{"out", "target": [x,y,z], "direction": [x,y,z], "size": ortho size}]}
 
-const SurfaceColors = preload("res://asset-studio/godot/item_surface_colors.gd")
+const StudioGlb = preload("res://asset-studio/godot/studio_glb.gd")
 
 var viewport: SubViewport
 var camera: Camera3D
@@ -20,16 +20,11 @@ var shot := 0
 var frame := 0
 var wait_frames := 0
 
-func load_glb(path: String) -> Node3D:
-	# Runtime loading works inside .gdignore, so a review never needs to export to assets/.
-	var document := GLTFDocument.new()
-	var state := GLTFState.new()
-	if document.append_from_file(path, state) != OK:
-		push_error("Cannot load GLB: " + path)
+func load_glb(path: String, base_path: String = "") -> Node3D:
+	var scene := StudioGlb.load_glb(path, base_path)
+	if scene == null:
 		quit(1)
 		return null
-	var scene := document.generate_scene(state) as Node3D
-	SurfaceColors.apply(scene)
 	return scene
 
 func vec(values: Array) -> Vector3:
@@ -81,13 +76,16 @@ func start_job() -> void:
 	settings.ambient_light_energy = job.get("ambient", .55)
 	sun.light_energy = job.get("sun", 1.4)
 	sun.visible = sun.light_energy > 0
+	var job_base: String = job.get("base_path", "")
 	for tile in job["tiles"]:
 		var path: String = tile["glb"]
-		if not cache.has(path):
-			cache[path] = load_glb(path)
-			if cache[path] == null:
+		var base_path: String = tile.get("base_path", job_base)
+		var cache_key := path + "|" + base_path
+		if not cache.has(cache_key):
+			cache[cache_key] = load_glb(path, base_path)
+			if cache[cache_key] == null:
 				return
-		var instance: Node3D = cache[path].duplicate()
+		var instance: Node3D = cache[cache_key].duplicate()
 		instance.position = vec(tile["position"])
 		instance.rotation_degrees.y = tile.get("rotation", 0.0)
 		holder.add_child(instance)

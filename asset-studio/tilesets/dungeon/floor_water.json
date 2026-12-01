@@ -4,6 +4,7 @@
   "concept": "KayKit's own grate tiles with their bars taken out and their shafts filled with still sewer water to just under the granite rim, drawn by the game's water shader; a 4x2 channel laid in runs and a 4x4 pool.",
   "kind": "inlay",
   "style": "water",
+  "palette": "dungeon",
   "design": {
     "source": {
       "channel": "floor_tile_grate_open",
@@ -24,17 +25,6 @@
       96
     ]
   },
-  "materials": {
-    "water": {
-      "alpha": 0.55,
-      "roughness": 0.1,
-      "crease": 30
-    },
-    "scum": {
-      "roughness": 0.7,
-      "crease": 50
-    }
-  },
   "pieces": {
     "channel": [
       "A",
@@ -50,5 +40,26 @@
   },
   "export": {
     "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "water": {
+      "swatch": "kaykit_15",
+      "range": [
+        0.35,
+        0.75
+      ],
+      "alpha": 0.55,
+      "roughness": 0.1,
+      "crease": 30
+    },
+    "scum": {
+      "swatch": "kaykit_16",
+      "range": [
+        0.45,
+        0.85
+      ],
+      "roughness": 0.7,
+      "crease": 50
+    }
   }
 }

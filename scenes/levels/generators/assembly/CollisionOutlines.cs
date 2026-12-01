@@ -36,6 +36,19 @@ public static class CollisionOutlines
 	public static SolidOutline FromBox(Aabb box) =>
 		new(Corners(new Rect2(box.Position.X, box.Position.Z, box.Size.X, box.Size.Z)), box.Position.Y, box.End.Y);
 
+	/// <summary>Extrudes a 2D XZ polygon vertically from 0 to <paramref name="height"/> as a convex prism.</summary>
+	public static ConvexPolygonShape3D CreatePrism(Vector2[] polygon, float height)
+	{
+		if (polygon is not { Length: >= 3 }) return null;
+		var points = new Vector3[polygon.Length * 2];
+		for (int i = 0; i < polygon.Length; i++)
+		{
+			points[2 * i] = new Vector3(polygon[i].X, 0f, polygon[i].Y);
+			points[2 * i + 1] = new Vector3(polygon[i].X, height, polygon[i].Y);
+		}
+		return new ConvexPolygonShape3D { Points = points };
+	}
+
 	/// <summary>A shape's extreme points in its own space: a hull's points, a box's corners, or any other shape's bounding corners.</summary>
 	public static Vector3[] Points(Shape3D shape) => shape switch
 	{

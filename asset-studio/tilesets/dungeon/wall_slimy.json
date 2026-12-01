@@ -3,6 +3,7 @@
   "name": "Slimy sewer wall",
   "concept": "The KayKit dungeon wall in the sewers: a drain pipe run through the wall leaking a trickle into a puddle, glossy slime running from under the cap, dark algae.",
   "reference": "dungeon_walls.reference.png",
+  "palette": "dungeon",
   "kind": "wall",
   "style": "dressed",
   "design": {
@@ -60,26 +61,6 @@
       113
     ]
   },
-  "materials": {
-    "algae": {
-      "roughness": 0.8,
-      "crease": 55
-    },
-    "algae_dark": {
-      "roughness": 0.8,
-      "crease": 55
-    },
-    "slime": {
-      "roughness": 0.25,
-      "metallic": 0.1,
-      "crease": 70
-    },
-    "slime_dark": {
-      "roughness": 0.3,
-      "metallic": 0.1,
-      "crease": 70
-    }
-  },
   "pieces": {
     "wall": [
       "A",
@@ -101,5 +82,66 @@
   },
   "export": {
     "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "algae": {
+      "swatch": "kaykit_34",
+      "range": [
+        0.6,
+        0.94
+      ],
+      "roughness": 0.8,
+      "crease": 55
+    },
+    "algae_dark": {
+      "swatch": "kaykit_34",
+      "range": [
+        0.78,
+        0.96
+      ],
+      "roughness": 0.8,
+      "crease": 55
+    },
+    "slime": {
+      "swatch": "kaykit_16",
+      "range": [
+        0.25,
+        0.65
+      ],
+      "roughness": 0.25,
+      "metallic": 0.1,
+      "crease": 70
+    },
+    "slime_dark": {
+      "swatch": "kaykit_16",
+      "range": [
+        0.55,
+        0.92
+      ],
+      "roughness": 0.3,
+      "metallic": 0.1,
+      "crease": 70
+    },
+    "pipe": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.5,
+        0.85
+      ]
+    },
+    "recess_side": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.55,
+        0.8
+      ]
+    },
+    "recess": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.7,
+        0.94
+      ]
+    }
   }
 }

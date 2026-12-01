@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BasinProfile" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/BasinProfile.cs" id="basin_profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave.tres" id="cave_floor"]
+[ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="floor_library"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="prop_boulders"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="prop_mushrooms"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/crystal_outcrop.tres" id="prop_crystal"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/cave_pillar.tres" id="prop_cave_pillar"]
+
+[resource]
+script = ExtResource("basin_profile")
+Kind = 1
+IslandFloor = ExtResource("cave_floor")
+Library = ExtResource("floor_library")
+SpawnWaterMonsters = true
+Center = PackedStringArray("floor_lake_center_A", "floor_lake_center_B")
+Edge = PackedStringArray("floor_lake_edge_A", "floor_lake_edge_B", "floor_lake_edge_C")
+Corner = PackedStringArray("floor_lake_corner_A", "floor_lake_corner_B", "floor_lake_corner_C")
+InnerCorner = PackedStringArray("floor_lake_inner_corner_A", "floor_lake_inner_corner_B")
+Runner = PackedStringArray("floor_lake_runner_A", "floor_lake_runner_B")
+RunnerEnd = PackedStringArray("floor_lake_runner_end_A", "floor_lake_runner_end_B")
+BridgeStraight = PackedStringArray("floor_bridge_plank_straight_A", "floor_bridge_plank_straight_B")
+BridgeEnd = PackedStringArray("floor_bridge_plank_end_A", "floor_bridge_plank_end_B")
+BridgeSingle = PackedStringArray("floor_bridge_plank_single_A")
+BridgeTurn = PackedStringArray("floor_bridge_plank_turn_A")
+BridgeTee = PackedStringArray("floor_bridge_plank_tee_A")
+BridgeCross = PackedStringArray("floor_bridge_plank_cross_A")
+IslandProps = [ExtResource("prop_boulders"), ExtResource("prop_mushrooms"), ExtResource("prop_crystal"), ExtResource("prop_cave_pillar")]
+IslandPropDensity = 0.08
+metadata/_custom_type_script = ExtResource("basin_profile")

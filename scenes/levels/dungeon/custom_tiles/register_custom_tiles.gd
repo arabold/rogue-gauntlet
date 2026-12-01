@@ -32,9 +32,10 @@ const POOL_SHADERS := {"floor_pool_": WATER, "floor_lake_": LAKE, "floor_lava_":
 ## Pool collision: the whole tile, from below the bed to this height above the floor.
 const POOL_CURB := 0.35
 ## Maximum XZ hull area (out of a 16 m^2 4x4 tile) for a pool piece to get a chamfered curb + walkable dry headland.
-const SHORE_HEADLAND_MAX_AREA := 15.2
+const SHORE_HEADLAND_MAX_AREA := 15.95
 ## Raised structure rather than walkable floor; keeps its own collision.
 const FOUNDATION := "floor_foundation_"
+const BRIDGE := "floor_bridge_"
 ## Flat floor collision: every walkable floor tile shares one top height (KayKit's floor surface), so seams between
 ## different tiles are perfectly flush; tiles with a higher surface (dirt, rubble) show the difference only visually.
 const FLOOR_TOP := 0.05
@@ -197,8 +198,8 @@ func _flat_box_shape(size: Vector3, cache: Dictionary) -> Shape3D:
 ## Returns a saved ConvexPolygonShape3D when the basin leaves meaningful walkable headland inside the 4x4 cell
 ## (area < SHORE_HEADLAND_MAX_AREA), or null to use the shared full-tile pool box (centers, edges, rectangular quays).
 func _sunken_basin_curb(name: String, mesh: Mesh) -> Shape3D:
-	# Quay pools (`floor_pool_*`) have raised masonry coping flush to the tile edge and keep a full-tile curb.
-	if name.begins_with("floor_pool_") or not (mesh is ArrayMesh):
+	# Quay pools (`floor_pool_*`) have raised masonry coping flush to the tile edge, and centers hold open beds.
+	if name.begins_with("floor_pool_") or "_center_" in name or not (mesh is ArrayMesh):
 		return null
 	var pts := PackedVector2Array()
 	for surface in mesh.get_surface_count():
@@ -210,8 +211,8 @@ func _sunken_basin_curb(name: String, mesh: Mesh) -> Shape3D:
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		for i in verts.size():
 			var v := verts[i]
-			# Upward-facing terrain below the dry rim (excludes flat dry headland at y >= 0.03 and outer side/bottom skirts).
-			if normals[i].y > 0.15 and v.y < FLOOR_TOP - 0.06:
+			# Upward-facing terrain below the gentle outer rim so walkers step right up to the steeper drop.
+			if normals[i].y > 0.15 and v.y < FLOOR_TOP - 0.14:
 				pts.append(Vector2(v.x, v.z))
 	if pts.size() < 3:
 		return null
@@ -252,8 +253,14 @@ func _flatten_floors(library: MeshLibrary, boxes: Dictionary) -> bool:
 		library.set_item_navigation_mesh(id, null)
 		if mesh == null or _is_pool(name) or name.begins_with(FOUNDATION):
 			continue
-		var bounds := mesh.get_aabb()
 		var top := FLOOR_TOP
+		if name.begins_with(BRIDGE):
+			var bridge_box := _flat_box_shape(Vector3(4.0, top - FLOOR_BOTTOM, 4.0), boxes)
+			if bridge_box == null:
+				return false
+			library.set_item_shapes(id, [bridge_box, Transform3D(Basis.IDENTITY, Vector3(0, (top + FLOOR_BOTTOM) / 2, 0))])
+			continue
+		var bounds := mesh.get_aabb()
 		var size := Vector3(snappedf(bounds.size.x, 0.01), top - FLOOR_BOTTOM, snappedf(bounds.size.z, 0.01))
 		var box := _flat_box_shape(size, boxes)
 		if box == null:

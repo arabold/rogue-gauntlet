@@ -23,13 +23,16 @@ copied with its skeleton, skin, clips and prop nodes untouched, and only the mes
 import io
 import json
 import os
+import re
 import struct
+from functools import lru_cache
 
 import numpy as np
+from PIL import Image
 
 from core.rig import body_skin, transfer_weights
 from core import mesh as mm
-from core.color_math import ramp_coordinates
+from core.color_math import ramp_coordinates, srgb_to_lab
 
 STUDIO_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 REPO = os.path.normpath(os.path.join(STUDIO_DIR, ".."))
@@ -259,7 +262,153 @@ def surface_material(base, name, spec):
     return mat
 
 
-def export_static(path, name, piece, colors, materials=None, crease=50.0, parts=None, height_range=None, extras=None):
+_SWATCH_RE = re.compile(r"^kaykit_(\d)(\d)$")
+DUNGEON_TEXTURE = os.path.join(REPO, "assets", "kaykit-dungeon-remastered", "dungeon_texture.png")
+DUNGEON_GRID = (8, 4)
+# Canonical KayKit Dungeon Remastered 8x4 swatch coordinates: ((row, col), u_in_cell).
+DUNGEON_SWATCHES = {
+    "wood": ((0, 4), 0.45),
+    "wood_light": ((0, 2), 0.45),
+    "wood_dark": ((0, 7), 0.45),
+    "stone": ((0, 1), 0.50),
+    "stone_dark": ((0, 0), 0.45),
+    "stone_light": ((0, 5), 0.45),
+    "black": ((0, 3), 0.50),
+    "rust": ((0, 6), 0.50),
+    "silver": ((1, 0), 0.45),
+    "tan": ((1, 1), 0.45),
+    "teal": ((2, 0), 0.45),
+    "green": ((2, 1), 0.55),
+    "pink": ((2, 2), 0.30),
+    "red": ((2, 3), 0.55),
+    "yellow": ((2, 4), 0.55),
+    "blue": ((2, 6), 0.55),
+    "gold": ((2, 7), 0.50),
+    "cream": ((3, 0), 0.52),
+    "crystal": ((1, 5), 0.45),
+    "lavender": ((1, 3), 0.45),
+}
+
+
+@lru_cache(maxsize=None)
+def _read_file_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def sample_swatch_column(texture, r, c, samples=32, grid=DUNGEON_GRID, u=0.4):
+    """Sample one swatch's vertical gradient, top to bottom, inside an 8x4 KayKit atlas."""
+    h, w = texture.shape[:2]
+    rows = np.clip(((r + (np.arange(samples) + 0.5) / samples) * h / grid[1]).astype(int), 0, h - 1)
+    x = min(int((c + u) * w / grid[0]), w - 1)
+    return [tuple(int(v) for v in texture[y, x]) for y in rows]
+
+
+class SharedAtlas:
+    """External 8x4 KayKit swatch atlas (`dungeon_texture.png`) referenced via glTF image URI instead of baking a
+    per-asset `surface_palette.png`, so studio assets share KayKit's exact colors, grain, and VRAM compression."""
+
+    def __init__(self, texture_path, uri=None, grid=DUNGEON_GRID, name="dungeon_texture", embed=False, swatches=None):
+        self.texture_path = str(texture_path)
+        self.uri = None if embed else str(uri)
+        self.grid = tuple(grid)
+        self.name = str(name)
+        self.embed = bool(embed)
+        self.swatches = dict(DUNGEON_SWATCHES if swatches is None else swatches)
+        self._samples_lab = None
+
+    def _ensure_samples(self):
+        if self._samples_lab is not None:
+            return
+        img = np.asarray(Image.open(self.texture_path).convert("RGB"), float)
+        rows, cols = self.grid[1], self.grid[0]
+        table = np.zeros((rows, cols, 32, 3), float)
+        for r in range(rows):
+            for c in range(cols):
+                table[r, c] = sample_swatch_column(img, r, c, samples=32, grid=self.grid, u=0.4)
+        self._samples_lab = srgb_to_lab(table)
+
+    def _parse_swatch(self, swatch):
+        key = str(swatch)
+        if key in self.swatches:
+            (row, col), u = self.swatches[key]
+            return int(row), int(col), float(u)
+        m = _SWATCH_RE.match(key)
+        if m:
+            row, col = int(m.group(1)), int(m.group(2))
+            if not (0 <= row < self.grid[1] and 0 <= col < self.grid[0]):
+                raise ValueError(f"Swatch {swatch!r} out of {self.grid[0]}x{self.grid[1]} atlas bounds")
+            return row, col, 0.4
+        raise ValueError(f"Invalid swatch name {swatch!r}; expected kaykit_<row><col> or one of {sorted(self.swatches)}")
+
+    def resolve(self, slot, rgb=None, spec=None):
+        """Returns `(row, col, u, t0, t1)` inside `self.grid` for `slot` using explicit swatch/range, canonical
+        semantic/`kaykit_rc` name, or closest CIE Lab match."""
+        spec = spec or {}
+        if "swatch" in spec:
+            row, col, u = self._parse_swatch(spec["swatch"])
+            rng = spec.get("range", (0.0, 1.0))
+            if len(rng) != 2 or not (0.0 <= float(rng[0]) <= 1.0 and 0.0 <= float(rng[1]) <= 1.0):
+                raise ValueError(f"{slot}: swatch range {rng!r} must be [t0, t1] within [0, 1]")
+            return (row, col, u, float(rng[0]), float(rng[1]))
+        key = str(slot)
+        if key in self.swatches or _SWATCH_RE.match(key):
+            row, col, u = self._parse_swatch(key)
+            rng = spec.get("range", (0.0, 1.0))
+            if len(rng) != 2 or not (0.0 <= float(rng[0]) <= 1.0 and 0.0 <= float(rng[1]) <= 1.0):
+                raise ValueError(f"{slot}: swatch range {rng!r} must be [t0, t1] within [0, 1]")
+            return (row, col, u, float(rng[0]), float(rng[1]))
+        if rgb is None:
+            raise ValueError(f"{slot}: provide a swatch or RGB color for shared atlas lookup")
+        self._ensure_samples()
+        target = srgb_to_lab(np.asarray(rgb, float))
+        dist = np.linalg.norm(self._samples_lab - target, axis=-1)
+        row, col, stop = (int(i) for i in np.unravel_index(np.argmin(dist), dist.shape))
+        t_best = (stop + 0.5) / 32.0
+        return (row, col, 0.4, max(0.04, t_best - 0.12), min(0.96, t_best + 0.12))
+
+    def uv(self, slots, t, resolved):
+        """Per-corner UVs (n_faces * 3, 2) inside the shared atlas cells."""
+        if len(slots) == 0:
+            return np.zeros((0, 2), float)
+        t_arr = np.asarray(t, float).reshape(len(slots), 3)
+        rc = np.array([resolved[str(s)] for s in slots], float)
+        rows = rc[:, 0:1]
+        cols = rc[:, 1:2]
+        us = rc[:, 2:3]
+        t0 = rc[:, 3:4]
+        t1 = rc[:, 4:5]
+        u = np.broadcast_to((cols + us) / self.grid[0], t_arr.shape)
+        t_cell = np.clip(t0 + np.clip(t_arr, 0.0, 1.0) * (t1 - t0), 0.04, 0.96)
+        v = (rows + t_cell) / self.grid[1]
+        return np.column_stack([u.ravel(), v.ravel()])
+
+    def image_entry(self, writer):
+        """glTF image entry: embedded bufferView or external relative URI."""
+        if self.embed:
+            return {"name": self.name, "mimeType": "image/png", "bufferView": writer._view(_read_file_bytes(self.texture_path))}
+        return {"name": self.name, "mimeType": "image/png", "uri": self.uri}
+
+
+@lru_cache(maxsize=None)
+def _cached_dungeon_atlas(uri, embed):
+    return SharedAtlas(DUNGEON_TEXTURE, uri, embed=embed, swatches=DUNGEON_SWATCHES)
+
+
+def dungeon_atlas(uri=None, export_dir=None, embed=False):
+    """Shared KayKit Dungeon Remastered 8x4 gradient atlas."""
+    if embed:
+        return _cached_dungeon_atlas(None, True)
+    if uri is None:
+        if export_dir is not None:
+            uri = os.path.relpath(DUNGEON_TEXTURE, os.path.normpath(os.fspath(export_dir))).replace(os.sep, "/")
+        else:
+            uri = "../../kaykit-dungeon-remastered/dungeon_texture.png"
+    return _cached_dungeon_atlas(str(uri), False)
+
+
+def export_static(path, name, piece, colors=None, materials=None, crease=50.0, parts=None, height_range=None, extras=None,
+                  shared_atlas=None):
     """Export an item through the character surface model, without a skeleton or template geometry.
 
     `parts` adds further named nodes, `{node name: piece}`, sharing this file's palette and materials. They stay
@@ -268,16 +417,29 @@ def export_static(path, name, piece, colors, materials=None, crease=50.0, parts=
     (positions on a slot's ramp, such as a source texture's own gradient) wins over computed shading.
     `extras` is data the game reads off the model, such as a wall piece's mount spans; it lands on the main mesh's
     glTF extras, which Godot imports as the mesh's `extras` metadata.
+    When `shared_atlas` (`SharedAtlas`) is passed, UVs target that shared swatch sheet directly and no generated
+    `surface_palette` image is written.
     """
     w = _Writer()
     nodes = [("Item", name, piece)] + [(node, node, part) for node, part in (parts or {}).items()]
     used = sorted({str(s) for _, _, p in nodes for s in p.slots})
-    palette, looks = resolve_palette(used, colors, {**DEFAULT_MATERIALS, **(materials or {})})
-    atlas = mm.Atlas([palette[s] for s in used], pad=4, col_w=16, col_h=128, looks=looks, slot_names=used)
-    indices = {s: i for i, s in enumerate(used)}
+    palette, looks = resolve_palette(used, colors or {}, {**DEFAULT_MATERIALS, **(materials or {})})
+    if shared_atlas is not None:
+        resolved_swatches = {s: shared_atlas.resolve(s, palette.get(s), looks.get(s)) for s in used}
+    else:
+        atlas = mm.Atlas([palette[s] for s in used], pad=4, col_w=16, col_h=128, looks=looks, slot_names=used)
+        indices = {s: i for i, s in enumerate(used)}
     slot_crease = {s: _crease_of(looks.get(s), crease) for s in used}
     # Surface groups follow physical shading, independent of the palette's color count, and are shared by every node.
-    specs = []
+    specs, slot_to_group = [], {}
+    flat_slots = {s for s in used if looks.get(s, {}).get("emissive") or s in {"paint", "gem", "stitch", "rivet"}}
+    for s in dict.fromkeys(str(slot) for _, _, p in nodes for slot in p.slots):
+        spec = looks.get(s, {})
+        shading = {key: spec[key] for key in ("metallic", "roughness", "emissive", "alpha", "double_sided") if key in spec}
+        if shading not in specs:
+            specs.append(shading)
+        slot_to_group[s] = specs.index(shading)
+
     w.g["meshes"], w.g["nodes"] = [], []
     for node, mesh_name, part in nodes:
         tri = part.verts[part.faces]
@@ -291,32 +453,31 @@ def export_static(path, name, piece, colors, materials=None, crease=50.0, parts=
         t = gradient_coordinates(tri, normals, height_range)
         if part.uv_t is not None:
             t = np.where(np.isfinite(part.uv_t), part.uv_t, t)
-        for i, slot in enumerate(part.slots):
-            if looks.get(str(slot), {}).get("emissive") or str(slot) in {"paint", "gem", "stitch", "rivet"}:
-                t[i] = .5
-        labels = np.repeat(np.array([indices[str(s)] for s in part.slots])[:, None], 3, axis=1)
-        uv = atlas.gradient_uv(labels, t)
+        if flat_slots:
+            t[np.fromiter((str(s) in flat_slots for s in part.slots), dtype=bool, count=len(part.slots))] = 0.5
+        if shared_atlas is not None:
+            uv = shared_atlas.uv(part.slots, t, resolved_swatches)
+        else:
+            labels = np.repeat(np.array([indices[str(s)] for s in part.slots])[:, None], 3, axis=1)
+            uv = atlas.gradient_uv(labels, t)
         attrs = {"POSITION": w.add(tri.reshape(-1, 3), "VEC3", 5126, 34962, bounds=True),
                  "NORMAL": w.add(normals.reshape(-1, 3), "VEC3", 5126, 34962),
                  "TEXCOORD_0": w.add(uv, "VEC2", 5126, 34962)}
-        groups = []
-        for slot in part.slots:
-            spec = looks.get(str(slot), {})
-            shading = {key: spec[key] for key in ("metallic", "roughness", "emissive", "alpha", "double_sided") if key in spec}
-            if shading not in specs:
-                specs.append(shading)
-            groups.append(specs.index(shading))
+        groups = np.fromiter((slot_to_group[str(s)] for s in part.slots), dtype=np.int64, count=len(part.slots))
         f = np.arange(len(tri) * 3).reshape(-1, 3)
         primitives = []
-        for i in sorted(set(groups)):
-            index = w.add(f[np.array(groups) == i].ravel(), "SCALAR", 5125, 34963)
+        for i in sorted(set(groups.tolist())):
+            index = w.add(f[groups == i].ravel(), "SCALAR", 5125, 34963)
             primitives.append({"attributes": attrs, "indices": index, "material": i})
         w.g["meshes"].append({"name": mesh_name, "primitives": primitives, **({"extras": extras} if extras and node == "Item" else {})})
         w.g["nodes"].append({"name": node, "mesh": len(w.g["meshes"]) - 1})
     w.g["scenes"] = [{"nodes": list(range(len(w.g["nodes"])))}]
-    png = io.BytesIO()
-    atlas.image.save(png, "PNG")
-    w.g["images"] = [{"name": "surface_palette", "mimeType": "image/png", "bufferView": w._view(png.getvalue())}]
+    if shared_atlas is not None:
+        w.g["images"] = [shared_atlas.image_entry(w)]
+    else:
+        png = io.BytesIO()
+        atlas.image.save(png, "PNG")
+        w.g["images"] = [{"name": "surface_palette", "mimeType": "image/png", "bufferView": w._view(png.getvalue())}]
     w.g["samplers"] = [{"magFilter": 9729, "minFilter": 9729, "wrapS": 33071, "wrapT": 33071}]
     w.g["textures"] = [{"source": 0, "sampler": 0}]
     base = {"pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": MATTE_ROUGHNESS}}
@@ -325,7 +486,8 @@ def export_static(path, name, piece, colors, materials=None, crease=50.0, parts=
 
 
 def export(path, name, pieces, colors, template="skeleton", scale=1.0, hat=None, cape=None, weapons=None,
-           materials=None, crease=50.0, fixed_hinges=None, groups=None, skin=None, props=True, clips=True):
+           materials=None, crease=50.0, fixed_hinges=None, groups=None, skin=None, props=True, clips=True,
+           shared_atlas=None):
     """
     Write the character `name` to `path` as a standard drop-in on the `template` GLB (a `TEMPLATES` key or a path).
     `pieces`: `{piece name: kit.Piece}` in the rest pose, skinned by their names (`Body`, `ArmLeft`...; anything else
@@ -366,7 +528,7 @@ def export(path, name, pieces, colors, template="skeleton", scale=1.0, hat=None,
         joint_of = {nodes[n]["name"]:j for j,n in enumerate(gltf_skin["joints"])}
 
     # palette: every slot any piece, prop or weapon uses; a weapon's slots are its colors with their materials
-    raw_colors, raw_looks = dict(colors), {**MATERIALS, **(materials or {})}
+    raw_colors, raw_looks = dict(colors or {}), {**MATERIALS, **(materials or {})}
     weapon_slots = {}
     for i, (bone, (_, rgb, mr)) in enumerate((weapons or {}).items()):
         weapon_slots[bone] = []
@@ -377,11 +539,14 @@ def export(path, name, pieces, colors, template="skeleton", scale=1.0, hat=None,
     used = sorted({str(s) for p in [*pieces.values(), hat, cape] if p is not None for s in p.slots} |
                   {k for k in raw_colors if k.startswith("weapon")})
     slot_colors, looks = resolve_palette(used, raw_colors, raw_looks)
-    missing = [s for s in used if s not in slot_colors]
-    if missing:
-        raise ValueError(f"no color for slots {missing}")
-    label = {s: i for i, s in enumerate(used)}
-    atlas = mm.Atlas([slot_colors[s] for s in used], pad=4, col_w=16, col_h=128, looks=looks, slot_names=used)
+    if shared_atlas is not None:
+        resolved_swatches = {s: shared_atlas.resolve(s, slot_colors.get(s), looks.get(s)) for s in used}
+    else:
+        missing = [s for s in used if s not in slot_colors]
+        if missing:
+            raise ValueError(f"no color for slots {missing}")
+        label = {s: i for i, s in enumerate(used)}
+        atlas = mm.Atlas([slot_colors[s] for s in used], pad=4, col_w=16, col_h=128, looks=looks, slot_names=used)
     base = g["materials"][0]
     pbr = base.setdefault("pbrMetallicRoughness", {})
     pbr["roughnessFactor"] = matte_roughness(pbr.get("metallicFactor", 1), pbr.get("roughnessFactor", 1))
@@ -398,7 +563,11 @@ def export(path, name, pieces, colors, template="skeleton", scale=1.0, hat=None,
 
     def material(slot):
         spec = looks.get(str(slot))
-        key = None if spec is None else tuple(sorted(spec.items()))
+        if shared_atlas is not None and spec is not None:
+            pbr_spec = {k: spec[k] for k in ("metallic", "roughness", "emissive", "alpha", "double_sided") if k in spec}
+            key = tuple(sorted(pbr_spec.items())) or None
+        else:
+            key = None if spec is None else tuple(sorted(spec.items()))
         if key not in material_specs:
             material_specs.append(key)
         return material_specs.index(key)
@@ -460,10 +629,12 @@ def export(path, name, pieces, colors, template="skeleton", scale=1.0, hat=None,
                 dist_s = dist * dist * (3.0 - 2.0 * dist)
                 t_val[is_lip] = np.clip(0.06 + 0.88 * dist_s, 0.05, 0.95)
 
-            label_indices = np.array([label[str(s)] for s in slots])
-            lbl_expanded = np.repeat(label_indices[:, None], 3, axis=1)
-
-            uv = atlas.gradient_uv(lbl_expanded, t_val)
+            if shared_atlas is not None:
+                uv = shared_atlas.uv(slots, t_val, resolved_swatches)
+            else:
+                label_indices = np.array([label[str(s)] for s in slots])
+                lbl_expanded = np.repeat(label_indices[:, None], 3, axis=1)
+                uv = atlas.gradient_uv(lbl_expanded, t_val)
         cols = [verts, N, uv]
         if bones is not None:
             J = np.vectorize(lambda b: joint_of.get(b, 0))(bones).astype(np.uint8)
@@ -570,9 +741,12 @@ def export(path, name, pieces, colors, template="skeleton", scale=1.0, hat=None,
     if hinge_specs and clips:
         hinges.bake(w,hinge_source,hinge_specs)
 
-    png = io.BytesIO()
-    atlas.image.save(png, "PNG")
-    g["images"] = [{"name": f"{name.lower()}_texture", "mimeType": "image/png", "bufferView": w._view(png.getvalue())}]
+    if shared_atlas is not None:
+        g["images"] = [shared_atlas.image_entry(w)]
+    else:
+        png = io.BytesIO()
+        atlas.image.save(png, "PNG")
+        g["images"] = [{"name": f"{name.lower()}_texture", "mimeType": "image/png", "bufferView": w._view(png.getvalue())}]
     g["textures"] = [{"sampler": 0, "source": 0}]
     g["materials"] = []
     for i, spec in enumerate(material_specs):

@@ -91,8 +91,8 @@ public partial class MapGenerator
 			foreach (var outward in MapData.CardinalOffsets)
 			{
 				var behind = wallTile + outward;
-				// Chasms are left unwalled: nothing to hang a launcher on.
-				if (!Map.HasWallToward(x, z, outward) || Map.IsWithinBounds(behind.X, behind.Y) && Map.IsChasm(behind.X, behind.Y)) continue;
+				// Chasms and open basins have no corridor behind the wall, or face open water/lava cleanly.
+				if (!Map.HasWallToward(x, z, outward) || Map.IsWithinBounds(behind.X, behind.Y) && Map.IsPit(behind.X, behind.Y)) continue;
 				var previous = wallTile;
 				for (int step = 1; step <= reach; step++)
 				{

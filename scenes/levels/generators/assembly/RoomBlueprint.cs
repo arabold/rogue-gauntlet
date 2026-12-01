@@ -325,14 +325,8 @@ public sealed class RoomBlueprint
 	/// <summary>Stops walking bodies across a chamfered or polygonal water footprint (e.g. diagonal natural lake corners).</summary>
 	public void AddWalkingBarrier(Vector2[] polygon)
 	{
-		if (polygon is not { Length: >= 3 }) return;
-		var points = new Vector3[polygon.Length * 2];
-		for (int i = 0; i < polygon.Length; i++)
-		{
-			points[2 * i] = new Vector3(polygon[i].X, 0f, polygon[i].Y);
-			points[2 * i + 1] = new Vector3(polygon[i].X, Room.TileSize, polygon[i].Y);
-		}
-		_walkingBarriers.Add((new ConvexPolygonShape3D { Points = points }, Vector3.Zero));
+		if (CollisionOutlines.CreatePrism(polygon, Room.TileSize) is { } prism)
+			_walkingBarriers.Add((prism, Vector3.Zero));
 	}
 
 	/// <summary>

@@ -3,6 +3,7 @@
   "name": "Crumbled cave wall",
   "concept": "Half-crumbled mine rock walls sharing wall_cave's timber seam posts: slumped boulders, V-breached ridges, snapped mine timbers and heaped rubble at the base while staying solid up to waist height.",
   "reference": "wall_cave.reference.png",
+  "palette": "dungeon",
   "kind": "wall",
   "style": "cave",
   "design": {
@@ -16,46 +17,112 @@
     ]
   },
   "colors": {
-    "rock": [107, 92, 83],
-    "rock_light": [116, 100, 90],
-    "rock_dark": [92, 79, 72],
-    "footing": [129, 140, 145],
-    "wood": [138, 84, 56],
-    "wood_cut": [84, 50, 34],
-    "iron": [86, 88, 94]
-  },
-  "materials": {
-    "rock": {
-      "crease": 18,
-      "ramp": [[131, 114, 101], [83, 71, 65]]
-    },
-    "rock_light": {
-      "crease": 18,
-      "ramp": [[140, 122, 108], [90, 77, 70]]
-    },
-    "rock_dark": {
-      "crease": 18,
-      "ramp": [[112, 97, 88], [70, 60, 55]]
-    },
-    "wood": {
-      "crease": 30
-    },
-    "wood_cut": {
-      "crease": 30
-    },
-    "iron": {
-      "metallic": 0.4,
-      "roughness": 0.55,
-      "crease": 30
-    }
+    "rock": [
+      107,
+      92,
+      83
+    ],
+    "rock_light": [
+      116,
+      100,
+      90
+    ],
+    "rock_dark": [
+      92,
+      79,
+      72
+    ],
+    "footing": [
+      129,
+      140,
+      145
+    ],
+    "wood": [
+      138,
+      84,
+      56
+    ],
+    "wood_cut": [
+      84,
+      50,
+      34
+    ],
+    "iron": [
+      86,
+      88,
+      94
+    ]
   },
   "pieces": {
-    "wall": ["A", "B", "C"]
+    "wall": [
+      "A",
+      "B",
+      "C"
+    ]
   },
   "budget": {
     "triangles": 9000
   },
   "export": {
     "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "rock": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.2,
+        0.8
+      ],
+      "crease": 18
+    },
+    "rock_light": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.05,
+        0.55
+      ],
+      "crease": 18
+    },
+    "rock_dark": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.55,
+        0.96
+      ],
+      "crease": 18
+    },
+    "wood": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.45,
+        0.85
+      ],
+      "crease": 30
+    },
+    "wood_cut": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.65,
+        0.96
+      ],
+      "crease": 30
+    },
+    "iron": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.2,
+        0.6
+      ],
+      "metallic": 0.4,
+      "roughness": 0.55,
+      "crease": 30
+    },
+    "footing": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.3,
+        0.7
+      ]
+    }
   }
 }

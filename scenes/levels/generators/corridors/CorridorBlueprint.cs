@@ -553,7 +553,7 @@ public sealed class CorridorBlueprint
 		var open = new Vector2I[4];
 		foreach (var tile in CorridorTiles)
 		{
-			if (Map.IsConnector(tile.X, tile.Y)) continue;
+			if (Map.IsConnector(tile.X, tile.Y) || Map.IsOpenGround(tile.X, tile.Y)) continue;
 			if (OpenDirections(tile, open) != 1) continue;
 			var neighbor = tile + open[0];
 			if (Map.IsConnector(neighbor.X, neighbor.Y)) continue;
@@ -568,7 +568,7 @@ public sealed class CorridorBlueprint
 		{
 			var perp = new Vector2I(-along.Y, along.X);
 			var candidates = CorridorTiles
-				.Where(tile => HasWall(tile, perp) && HasWall(tile, -perp))
+				.Where(tile => !Map.IsOpenGround(tile.X, tile.Y) && HasWall(tile, perp) && HasWall(tile, -perp))
 				.ToHashSet();
 			foreach (var first in candidates.OrderBy(tile => tile.Y).ThenBy(tile => tile.X).ToArray())
 			{
