@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://d3p057j7aww26"
-path="res://.godot/imported/staff_sorceress.glb-37e9b224b85c68267885bbdf146a749b.scn"
+path="res://.godot/imported/staff_sorceress.glb-4278aff4e37d2e6ec98959c20745fe28.scn"
 
 [deps]
 
 source_file="res://assets/custom-monsters/mage/staff_sorceress.glb"
-dest_files=["res://.godot/imported/staff_sorceress.glb-37e9b224b85c68267885bbdf146a749b.scn"]
+dest_files=["res://.godot/imported/staff_sorceress.glb-4278aff4e37d2e6ec98959c20745fe28.scn"]
 
 [params]
 

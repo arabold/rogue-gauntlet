@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_shaman_poise.tres" id="poise_definition"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/kobold/staff_kobold.tscn" id="held_0"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/kobold/kobold_locomotion.tres" id="locomotion_tree"]
+[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/humanoid_locomotion.tres" id="locomotion_tree"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.55
