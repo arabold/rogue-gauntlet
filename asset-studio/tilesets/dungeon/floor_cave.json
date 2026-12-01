@@ -4,6 +4,7 @@
   "concept": "Warm gray-brown cave ground strewn with stones in KayKit's rubble color. Stone uses KayKit's floor swatch so it sits beside KayKit floors.",
   "kind": "floor",
   "style": "ground",
+  "palette": "dungeon",
   "design": {
     "amplitude": 0.05,
     "bumps": 10,
@@ -75,73 +76,38 @@
   },
   "materials": {
     "pebble": {
-      "ramp": [
-        [
-          131,
-          114,
-          101
-        ],
-        [
-          83,
-          71,
-          65
-        ]
+      "swatch": "kaykit_07",
+      "range": [
+        0.15,
+        0.8
       ]
     },
     "pebble_dark": {
-      "ramp": [
-        [
-          112,
-          97,
-          88
-        ],
-        [
-          70,
-          60,
-          55
-        ]
+      "swatch": "kaykit_07",
+      "range": [
+        0.55,
+        0.96
       ]
     },
     "ground": {
-      "ramp": [
-        [
-          155,
-          149,
-          144
-        ],
-        [
-          100,
-          88,
-          85
-        ]
+      "swatch": "kaykit_05",
+      "range": [
+        0.55,
+        0.74
       ]
     },
     "ground_light": {
-      "ramp": [
-        [
-          163,
-          157,
-          152
-        ],
-        [
-          106,
-          93,
-          89
-        ]
+      "swatch": "kaykit_05",
+      "range": [
+        0.44,
+        0.58
       ]
     },
     "ground_dark": {
-      "ramp": [
-        [
-          144,
-          139,
-          135
-        ],
-        [
-          94,
-          83,
-          79
-        ]
+      "swatch": "kaykit_05",
+      "range": [
+        0.68,
+        0.86
       ]
     }
   }

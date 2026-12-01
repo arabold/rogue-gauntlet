@@ -4,10 +4,103 @@
   "concept": "Uneven brown earth scattered with pebbles and stones.",
   "kind": "floor",
   "style": "ground",
-  "design": {"amplitude": 0.04, "bumps": 9, "stones": 7, "stone_size": [0.05, 0.13], "clods": 6},
-  "colors": {"ground": [112, 82, 58], "ground_light": [122, 90, 64], "ground_dark": [98, 72, 52],
-             "pebble": [118, 110, 100], "pebble_dark": [92, 84, 76]},
-  "pieces": {"large": ["A", "B", "C", "D", "E", "F"], "small": ["A", "B", "C", "D", "E", "F"]},
-  "budget": {"triangles": 1600},
-  "export": {"folder": "res://assets/custom-tiles/dungeon"}
+  "palette": "dungeon",
+  "design": {
+    "amplitude": 0.04,
+    "bumps": 9,
+    "stones": 7,
+    "stone_size": [
+      0.05,
+      0.13
+    ],
+    "clods": 6
+  },
+  "colors": {
+    "ground": [
+      112,
+      82,
+      58
+    ],
+    "ground_light": [
+      122,
+      90,
+      64
+    ],
+    "ground_dark": [
+      98,
+      72,
+      52
+    ],
+    "pebble": [
+      118,
+      110,
+      100
+    ],
+    "pebble_dark": [
+      92,
+      84,
+      76
+    ]
+  },
+  "pieces": {
+    "large": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "small": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ]
+  },
+  "budget": {
+    "triangles": 1600
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "ground": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.45,
+        0.85
+      ]
+    },
+    "ground_light": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.25,
+        0.55
+      ]
+    },
+    "ground_dark": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.65,
+        0.96
+      ]
+    },
+    "pebble": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.65,
+        0.9
+      ]
+    },
+    "pebble_dark": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.45,
+        0.85
+      ]
+    }
+  }
 }

@@ -4,73 +4,101 @@
   "concept": "Sunken molten lava basin framed by uneven charred rock and volcanic earth banks, diagonal basalt headlands, and jagged dark shoreline rocks. The exported lava surface is a glowing stand-in replaced by the animated molten lava shader in Godot.",
   "kind": "pool",
   "style": "shore",
+  "palette": "dungeon",
   "design": {
     "rim_top": 0.04,
-    "drop": 0.40,
+    "drop": 0.4,
     "depth": 0.85,
     "rim": 0.22,
-    "slope": 0.80,
-    "wave": 0.64,
+    "slope": 0.8,
+    "wave": 0.52,
     "diagonal": 2.55,
     "rocks": 11,
     "rim_pebbles": 8,
-    "steps": 24,
+    "steps": 28,
     "liquid_slot": "lava",
     "bank_slot": "bank",
-    "earth_slot": "bank_char",
-    "wet_slot": "bank_crust",
     "bed_slot": "bed",
-    "rock_tones": ["rock", "rock_dark"]
-  },
-  "colors": {
-    "bank": [139, 132, 123],
-    "bank_char": [64, 54, 52],
-    "bank_crust": [44, 34, 34],
-    "bed": [62, 22, 14],
-    "rock": [78, 68, 64],
-    "rock_dark": [50, 44, 46],
-    "lava": [255, 118, 26]
-  },
-  "materials": {
-    "bank": {
-      "ramp": [[139, 132, 123], [100, 88, 85]]
-    },
-    "bank_char": {
-      "ramp": [[80, 68, 64], [46, 38, 36]]
-    },
-    "bank_crust": {
-      "roughness": 0.75,
-      "ramp": [[58, 44, 42], [28, 20, 20]]
-    },
-    "bed": {
-      "roughness": 0.9
-    },
-    "rock": {
-      "crease": 20,
-      "ramp": [[98, 84, 78], [56, 48, 46]]
-    },
-    "rock_dark": {
-      "crease": 20,
-      "ramp": [[66, 58, 60], [34, 30, 32]]
-    },
-    "lava": {
-      "alpha": 0.92,
-      "emissive": [255, 108, 20],
-      "roughness": 0.35,
-      "crease": 30
-    }
+    "rock_tones": [
+      "rock",
+      "rock_dark"
+    ]
   },
   "pieces": {
-    "center": ["A", "B"],
-    "edge": ["A", "B", "C"],
-    "corner": ["A", "B", "C"],
-    "runner": ["A", "B"],
-    "runner_end": ["A", "B"]
+    "center": [
+      "A",
+      "B"
+    ],
+    "edge": [
+      "A",
+      "B",
+      "C"
+    ],
+    "corner": [
+      "A",
+      "B",
+      "C"
+    ],
+    "inner_corner": [
+      "A",
+      "B"
+    ],
+    "runner": [
+      "A",
+      "B"
+    ],
+    "runner_end": [
+      "A",
+      "B"
+    ]
   },
   "budget": {
     "triangles": 3000
   },
   "export": {
     "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "bank": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.51,
+        0.97
+      ]
+    },
+    "bed": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.1,
+        0.7
+      ],
+      "roughness": 0.9
+    },
+    "rock": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.4,
+        0.95
+      ],
+      "crease": 20
+    },
+    "rock_dark": {
+      "swatch": "kaykit_03",
+      "range": [
+        0.05,
+        0.65
+      ],
+      "crease": 20
+    },
+    "lava": {
+      "swatch": "kaykit_27",
+      "range": [
+        0.4,
+        0.85
+      ],
+      "alpha": 0.92,
+      "emissive": true,
+      "roughness": 0.35
+    }
   }
 }

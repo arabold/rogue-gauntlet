@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/mines.tres" id="mines"]
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cluster_large.tres" id="cluster_large"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/underground_lake.tres" id="underground_lake"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
 [ext_resource type="Script" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
@@ -43,6 +44,13 @@ Profile = ExtResource("cluster_large")
 Weight = 1.0
 FirstFloor = 2
 LastFloor = 3
+
+[sub_resource type="Resource" id="plan_underground_lake"]
+script = ExtResource("choice")
+Profile = ExtResource("underground_lake")
+Weight = 2.0
+FirstFloor = 1
+LastFloor = 5
 
 [sub_resource type="Resource" id="motif_crystals_0"]
 script = ExtResource("motif_RealmMotif")
@@ -92,5 +100,5 @@ Shops = [ExtResource("quartermaster")]
 AmbientScale = 1.3
 AmbientTint = Color(1.07, 1.04, 1.0, 1)
 Motifs = [SubResource("motif_crystals_0"), SubResource("motif_crystals_1"), SubResource("motif_worked_0"), SubResource("motif_worked_1"), SubResource("motif_crystal_depths_0")]
-FloorPlans = [SubResource("plan_mines_first"), SubResource("plan_mines"), SubResource("plan_cluster_large_first"), SubResource("plan_cluster_large")]
+FloorPlans = [SubResource("plan_mines_first"), SubResource("plan_mines"), SubResource("plan_cluster_large_first"), SubResource("plan_cluster_large"), SubResource("plan_underground_lake")]
 BossProfile = ExtResource("boss")

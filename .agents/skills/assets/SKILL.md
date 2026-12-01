@@ -31,3 +31,11 @@ Room props follow the [room furnishing workflow](../../../asset-studio/README.md
 - **Pack render:** regenerate `asset-studio/prompts/world-props-reference.png` with the same script. Use the knight, `barrel_large`, `chest`, `bed_decorated`, `table_long`, `wall` and `crates_stacked` at yaw 30, cropped to the floor band.
 
 Keep gameplay properties in the Godot scenes and resources. Use project-native names in code and asset identifiers. An art reference or concept prompt can name KayKit for style matching.
+
+## Shared Dungeon Palette Policy
+
+All newly generated assets should sample KayKit's shared `assets/kaykit-dungeon-remastered/dungeon_texture.png` 8x4 swatch sheet rather than baking duplicate per-asset `*_surface_palette.png` textures:
+- **Modular tiles (`asset-studio/tilesets/`):** Set `"palette": "dungeon"` and map material slots with `"swatch"` (`"kaykit_rc"` or semantic names such as `"wood"`, `"stone_light"`) and optional `"range"`; `"colors"` is optional when swatches are specified.
+- **Room furnishings & world props:** Set `"color_mode": "world"` (routed via `items/world_surface.py` -> `core.export.export_static(..., shared_atlas=dungeon_atlas(...))` with external relative URI).
+- **Standalone items (`asset-studio/objects/`):** Set `"atlas": "dungeon"` alongside explicit `"swatch"` / `"range"` entries in `"materials"` (or let CIE Lab fallback snap colors onto the closest dungeon swatch).
+- **Characters & monsters (`core.export.export`):** Pass `shared_atlas=dungeon_atlas(export_dir=...)` when authoring new creatures/characters on the shared dungeon palette.

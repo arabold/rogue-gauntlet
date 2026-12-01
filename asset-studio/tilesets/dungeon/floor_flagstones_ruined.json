@@ -4,6 +4,7 @@
   "concept": "Cracked, sunken and missing slabs for collapsed halls and ruins. Stone uses KayKit's floor swatch so it sits beside KayKit floors.",
   "kind": "floor",
   "style": "flagstones",
+  "palette": "dungeon",
   "design": {
     "layout": "random",
     "smallest": 0.5,
@@ -61,45 +62,31 @@
   },
   "materials": {
     "stone": {
-      "ramp": [
-        [
-          163,
-          157,
-          152
-        ],
-        [
-          106,
-          93,
-          89
-        ]
+      "swatch": "kaykit_05",
+      "range": [
+        0.38,
+        0.72
       ]
     },
     "stone_light": {
-      "ramp": [
-        [
-          171,
-          165,
-          160
-        ],
-        [
-          111,
-          98,
-          94
-        ]
+      "swatch": "kaykit_05",
+      "range": [
+        0.26,
+        0.56
       ]
     },
     "stone_dark": {
-      "ramp": [
-        [
-          151,
-          146,
-          141
-        ],
-        [
-          98,
-          86,
-          83
-        ]
+      "swatch": "kaykit_05",
+      "range": [
+        0.54,
+        0.84
+      ]
+    },
+    "grout": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.78,
+        0.96
       ]
     }
   }

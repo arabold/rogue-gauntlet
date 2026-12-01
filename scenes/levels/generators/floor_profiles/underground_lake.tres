@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FloorProfile" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/levels/generators/layouts/UndergroundLakeLayout.cs" id="layout"]
+[ext_resource type="Script" path="res://scenes/levels/generators/connectors/BasinCorridorConnector.cs" id="connector"]
+[ext_resource type="Resource" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/basin_profiles/underground_lake.tres" id="basin"]
+
+[sub_resource type="Resource" id="UndergroundLakeLayout"]
+script = ExtResource("layout")
+LakeCoverage = 0.46
+MinLakeRooms = 1
+MaxLakeRooms = 3
+MinShoreRooms = 3
+MaxShoreRooms = 5
+RoomBuffer = 2
+
+[sub_resource type="Resource" id="BasinCorridorConnector"]
+script = ExtResource("connector")
+LoopFraction = 0.3
+DeadEndCount = 3
+DeadEndLength = 4
+
+[resource]
+script = ExtResource("profile")
+Layout = SubResource("UndergroundLakeLayout")
+Connector = SubResource("BasinCorridorConnector")
+Access = ExtResource("access")
+Basin = ExtResource("basin")
+RoomCount = 8
+MapSize = Vector2i(38, 38)
+DeadEndLootWeight = 2.5

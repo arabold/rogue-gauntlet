@@ -981,6 +981,56 @@ class ItemWorkflowTest(unittest.TestCase):
         self.assertEqual(self.source.read_bytes(), path.read_bytes())
         self.assertFalse(recreate(item))
 
+    def test_dungeon_atlas_item_and_world_prop_share_external_texture_and_validate(self):
+        item = workflow.Item("tools/shared_lamp")
+        item.new(backend="procedural", builder="lamp")
+        data = item.recipe()
+        data["atlas"] = "dungeon"
+        data["design"] = {"kind": "lantern"}
+        workflow.save(item.path, data)
+        item.build()
+        export_dir = item.destination(data).parent
+        g, _ = model.read(item.built, allow_external_images=True)
+        self.assertEqual(g["images"][0]["name"], "dungeon_texture")
+        self.assertIn("kaykit-dungeon-remastered/dungeon_texture.png", g["images"][0]["uri"])
+        with self.assertRaisesRegex(ValueError, "self-contained"):
+            model.read(item.built)
+        _, _, cols = model.geometry(item.built, base_dir=export_dir)
+        self.assertGreater(len(cols), 10)
+
+        from items import world_surface
+        prop = workflow.Item("tools/world_brazier")
+        prop.new(backend="procedural", builder="furnishing")
+        pdata = prop.recipe()
+        pdata["color_mode"] = "world"
+        pdata["design"] = {"kind": "brazier"}
+        pdata["budget"] = {"triangles": 6000}
+        pdata["export"] = {"glb": "res://assets/custom-props/dungeon/world_brazier.glb"}
+        workflow.save(prop.path, pdata)
+        prop.build()
+        pg, _ = model.read(prop.built, allow_external_images=True)
+        self.assertTrue(pg["images"][0]["uri"].endswith("assets/kaykit-dungeon-remastered/dungeon_texture.png"))
+        standalone = self.repo / "standalone_prop.glb"
+        world_surface.export(str(standalone), "standalone_prop", kit.bevel_box((0.5, 0.5, 0.5), 0.02, "wood"))
+        sg, _ = model.read(standalone)
+        self.assertIn("bufferView", sg["images"][0])
+
+    def test_skinned_character_export_accepts_shared_dungeon_atlas(self):
+        from core.export import dungeon_atlas
+        head = kit.bevel_box((0.35, 0.35, 0.35), 0.02, "skin", center=(0, 1.5, 0))
+        body = kit.bevel_box((0.45, 0.65, 0.3), 0.02, "cloth_red", center=(0, 0.9, 0))
+        glb = self.repo / "assets/custom-monsters/goblin.glb"
+        character_export.export(
+            str(glb), "goblin", {"Head": head, "Body": body},
+            {"skin": (90, 140, 75), "cloth_red": (190, 40, 40)},
+            materials={"cloth_red": {"swatch": "red"}},
+            shared_atlas=dungeon_atlas(export_dir=glb.parent),
+        )
+        from core import mesh
+        g, _, _ = mesh.read_glb(str(glb))
+        self.assertEqual(len(g["images"]), 1)
+        self.assertTrue(g["images"][0]["uri"].endswith("assets/kaykit-dungeon-remastered/dungeon_texture.png"))
+
 
 if __name__ == "__main__":
     unittest.main()

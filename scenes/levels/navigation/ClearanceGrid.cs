@@ -84,13 +84,6 @@ public sealed class ClearanceGrid
 	}
 
 	/// <summary>
-	/// Finishes the walkers' and flyers' grids (<see cref="NavigationLayer"/>) from <paramref name="shared"/>, which holds
-	/// what blocks both: floor, void and gates. <paramref name="solids"/> taller than <see cref="AirClearanceHeight"/> join
-	/// it before flyers get a copy with <paramref name="flyersOnlyFloor"/> (pits and water) opened; walkers then add the
-	/// lower solids, <paramref name="walkersOnlyAreas"/> (pits beside their floor) and <paramref name="walkersOnlySolids"/>
-	/// (water's walking barriers). Both come back frozen; the shared work is done once.
-	/// </summary>
-	/// <summary>
 	/// Builds frozen ground and air grids for any tile <paramref name="map"/> (generated floors and staged room harnesses
 	/// alike). Walkable tiles and chasm tiles backed by a walkable floor slab (such as natural shore headlands) become
 	/// floor carved by <paramref name="walkingBarriers"/>; open chasms become flyer-only floor and ground obstacles;
@@ -110,7 +103,7 @@ public sealed class ClearanceGrid
 		foreach (var solid in solids)
 		{
 			if (solid.Top > MinimumBlockingHeight) blocking.Add(solid);
-			else if (solid.Top > 0f) walkableSlabs.Add(CollisionOutlines.Bounds(solid.Polygon));
+			else if (solid.Bottom < 0f && solid.Top > 0f) walkableSlabs.Add(CollisionOutlines.Bounds(solid.Polygon));
 		}
 		var pits = new List<Rect2>();
 		var walkersOnly = new List<Rect2>();
@@ -120,7 +113,7 @@ public sealed class ClearanceGrid
 			var world = tileToWorld(x, z);
 			var area = RoomFootprint.TileArea(world);
 			if (map.IsWalkable(x, z)) shared.AddFloor(area);
-			else if (map.IsChasm(x, z))
+			else if (map.IsPit(x, z))
 			{
 				bool hasSlab = false;
 				if (walkableSlabs.Count > 0)
@@ -148,6 +141,13 @@ public sealed class ClearanceGrid
 		return BuildLayers(shared, blocking, pits, walkersOnly, walkingBarriers);
 	}
 
+	/// <summary>
+	/// Finishes the walkers' and flyers' grids (<see cref="NavigationLayer"/>) from <paramref name="shared"/>, which holds
+	/// what blocks both: floor, void and gates. <paramref name="solids"/> taller than <see cref="AirClearanceHeight"/> join
+	/// it before flyers get a copy with <paramref name="flyersOnlyFloor"/> (pits and water) opened; walkers then add the
+	/// lower solids, <paramref name="walkersOnlyAreas"/> (pits beside their floor) and <paramref name="walkersOnlySolids"/>
+	/// (water's walking barriers). Both come back frozen; the shared work is done once.
+	/// </summary>
 	public static (ClearanceGrid Ground, ClearanceGrid Air) BuildLayers(ClearanceGrid shared, IEnumerable<SolidOutline> solids,
 		IEnumerable<Rect2> flyersOnlyFloor, IEnumerable<Rect2> walkersOnlyAreas, IEnumerable<SolidOutline> walkersOnlySolids)
 	{

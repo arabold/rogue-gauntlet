@@ -14,6 +14,8 @@ public partial class FloorProfile : Resource
 	[Export] public RoomLayoutStrategy Layout { get; set; }
 	[Export] public CorridorConnectorStrategy Connector { get; set; }
 	[Export] public FloorAccessProfile Access { get; set; }
+	/// <summary>Optional open-basin profile (underground lake or molten lava sea) for open-water/lava floor plans.</summary>
+	[Export] public BasinProfile Basin { get; set; }
 
 	[ExportGroup("Size")]
 	/// <summary>Rooms the layout tries to place besides the entrance and goal; 0 keeps the generator's <see cref="MapGenerator.MaxRooms"/>.</summary>
@@ -84,6 +86,7 @@ public partial class FloorProfile : Resource
 			errors.Add($"{name}: TrapDensityScale ({TrapDensityScale}) must be non-negative.");
 		}
 		if (Access != null) errors.AddRange(Access.Validate());
+		if (Basin != null) errors.AddRange(Basin.Validate());
 		if (GoalOverride != null) errors.AddRange(GoalOverride.Validate());
 		return errors.Where(e => !string.IsNullOrEmpty(e)).ToArray();
 	}

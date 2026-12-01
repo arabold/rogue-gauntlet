@@ -25,12 +25,12 @@ if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
 from core import kit  # noqa: E402
-from core.export import matte_roughness  # noqa: E402
+from core.export import DUNGEON_GRID, DUNGEON_TEXTURE, matte_roughness, sample_swatch_column  # noqa: E402
 
 ASSETS = STUDIO_DIR.parent / "assets"
 MESHES = Path(__file__).resolve().parent / "decor" / "meshes"
-DUNGEON = ASSETS / "kaykit-dungeon-remastered"
-GRID = (8, 4)  # KayKit dungeon_texture.png: 8 columns by 4 rows of vertical gradient swatches
+DUNGEON = Path(DUNGEON_TEXTURE).parent
+GRID = DUNGEON_GRID  # KayKit dungeon_texture.png: 8 columns by 4 rows of vertical gradient swatches
 # name: (source file under assets/, meshes to keep or None for all, pose fix, scale)
 DECOR = {
     "book_purple": ("kaykit-dungeon-legacy/bookB.gltf.glb", None, "standing", 1.1),
@@ -70,9 +70,7 @@ def accessor(g, binary, index):
 
 def gradient_column(texture, r, c, samples=32):
     """One swatch's vertical gradient, top to bottom, sampled down the cell as KayKit's UVs read it."""
-    h, w = texture.shape[:2]
-    rows = ((r + (np.arange(samples) + .5) / samples) * h / GRID[1]).astype(int)
-    return [tuple(int(v) for v in texture[y, int((c + .4) * w / GRID[0])]) for y in rows]
+    return sample_swatch_column(texture, r, c, samples=samples, grid=GRID, u=0.4)
 
 
 def swatch_faces(uv, faces, texture, prefix):

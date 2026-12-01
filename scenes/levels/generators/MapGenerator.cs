@@ -296,7 +296,7 @@ public partial class MapGenerator : Node3D
 		foreach (var direction in Map.GetConnectorDirections(connector.X, connector.Y))
 		{
 			var outside = connector + direction;
-			if (Map.IsWithinBounds(outside.X, outside.Y) && Map.IsCorridor(outside.X, outside.Y))
+			if (Map.IsWithinBounds(outside.X, outside.Y) && Map.IsPassage(outside.X, outside.Y))
 			{
 				return true;
 			}
@@ -334,6 +334,7 @@ public partial class MapGenerator : Node3D
 			return false;
 		}
 
+		PlaceBasin();
 		PlaceCorridors();
 		if (!PlaceWalls()) return false;
 		RemoveWallPropsOffMounts();
@@ -416,6 +417,9 @@ public partial class MapGenerator : Node3D
 	private void PlaceCorridors()
 	{
 		GD.Print("Placing corridors...");
+		var islandFloor = CurrentProfile?.Basin?.IslandFloor;
+		var floorLibrary = FloorGridMap.MeshLibrary;
+		var islandItemIds = islandFloor is { Large.Count: > 0 } ? new Dictionary<string, int>() : null;
 		for (int x = 0; x < Map.Width; x++)
 		{
 			for (int z = 0; z < Map.Height; z++)
@@ -423,7 +427,20 @@ public partial class MapGenerator : Node3D
 				var position = Map.TileToWorld(x, z);
 				if ((Map.IsCorridor(x, z) || Map.IsConnector(x, z)) && FloorGridMap.GetCellItem(position) < 0)
 				{
-					int tileIndex = Corridors.GetCorridorTileIndex(_random.Decoration);
+					int tileIndex;
+					if (Map.IsOpenGround(x, z) && islandItemIds != null)
+					{
+						string itemName = Weighted.Pick(islandFloor.Large, _random.Decoration);
+						if (!islandItemIds.TryGetValue(itemName, out tileIndex))
+						{
+							tileIndex = floorLibrary.FindItemByName(itemName);
+							islandItemIds[itemName] = tileIndex;
+						}
+					}
+					else
+					{
+						tileIndex = Corridors.GetCorridorTileIndex(_random.Decoration);
+					}
 					FloorGridMap.SetCellItem(position, tileIndex, 0);
 				}
 			}
@@ -757,6 +774,19 @@ public partial class MapGenerator : Node3D
 	/// <summary>How far inside a pool a water monster lurks from the bank it faces.</summary>
 	internal const float WaterSiteInset = .9f;
 
+	private void AddWaterSitesForTile(Vector2I tile, HashSet<Vector2I> hidden, Func<int, int, bool> isBank, List<Transform3D> sites)
+	{
+		foreach (var offset in MapData.CardinalOffsets)
+		{
+			var bank = tile + offset;
+			if (!Map.IsWithinBounds(bank.X, bank.Y) || !isBank(bank.X, bank.Y) || hidden.Contains(bank)) continue;
+			var toward = new Vector3(offset.X, 0, offset.Y);
+			Vector3 at = Map.TileToWorld(tile) + toward * (Room.TileSize / 2f - WaterSiteInset);
+			if (!Floor.IsReachable(at + toward * (WaterSiteInset + 1)) || Floor.IsInSpawnClearance(at)) continue;
+			sites.Add(new Transform3D(Basis.LookingAt(toward, Vector3.Up), at));
+		}
+	}
+
 	/// <summary>
 	/// Where water monsters may lurk, grouped by room: just inside each pool tile beside a bank the arrival reaches,
 	/// facing that bank, outside rooms behind secrets and the spawn clearances. A room's water holds at most one lurker.
@@ -768,17 +798,12 @@ public partial class MapGenerator : Node3D
 		{
 			var sites = new List<Transform3D>();
 			foreach (var tile in region.WaterTiles.Where(tile => !hidden.Contains(tile)).OrderBy(tile => tile.X).ThenBy(tile => tile.Y))
-			foreach (var offset in MapData.CardinalOffsets)
 			{
-				var bank = tile + offset;
-				if (!Map.IsWithinBounds(bank.X, bank.Y) || !Map.IsRoom(bank.X, bank.Y) || hidden.Contains(bank)) continue;
-				var toward = new Vector3(offset.X, 0, offset.Y);
-				Vector3 at = Map.TileToWorld(tile) + toward * (Room.TileSize / 2f - WaterSiteInset);
-				if (!Floor.IsReachable(at + toward * (WaterSiteInset + 1)) || Floor.IsInSpawnClearance(at)) continue;
-				sites.Add(new Transform3D(Basis.LookingAt(toward, Vector3.Up), at));
+				AddWaterSitesForTile(tile, hidden, (bx, bz) => Map.IsRoom(bx, bz), sites);
 			}
 			if (sites.Count > 0) pools.Add(sites);
 		}
+		pools.AddRange(BasinWaterSites(hidden));
 		return pools;
 	}
 
@@ -887,6 +912,7 @@ public partial class MapGenerator : Node3D
 
 		if (!includeGameplay)
 		{
+			SurfaceFinish?.Apply(FloorContent);
 			Floor.Freeze();
 			GD.Print("Map preview generated.");
 			return true;
@@ -894,6 +920,7 @@ public partial class MapGenerator : Node3D
 
 		// Step 3.1: Reachability over the finished geometry; everything placed from here on lands on reachable cells.
 		BuildWalkability();
+		PlaceIslandProps();
 
 		// Step 3a: Decide special encounters before anything else claims the floor.
 		if (!ResolveEncounters()) return false;

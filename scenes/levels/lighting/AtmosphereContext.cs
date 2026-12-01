@@ -81,7 +81,7 @@ public sealed class AtmosphereContext : IDisposable
 			return Vector2I.Zero;
 		}
 
-		if (!_map.IsCorridor(tile.X, tile.Y)) return Vector2I.Zero;
+		if (!_map.IsPassage(tile.X, tile.Y)) return Vector2I.Zero;
 		int horizontal = OpenPassages(tile, Vector2I.Right);
 		int vertical = OpenPassages(tile, Vector2I.Down);
 		if (horizontal == 0 && vertical == 0) return Vector2I.Zero;

@@ -163,7 +163,7 @@ public static partial class TestFactories
 			bool connected = map.GetConnectorDirections(tile.X, tile.Y).Any(direction =>
 			{
 				var outside = tile + direction;
-				return map.IsWithinBounds(outside.X, outside.Y) && map.IsCorridor(outside.X, outside.Y);
+				return map.IsWithinBounds(outside.X, outside.Y) && map.IsPassage(outside.X, outside.Y);
 			});
 			if (!connected) failures.Add($"doorway at {tile} is not connected to any corridor");
 		}

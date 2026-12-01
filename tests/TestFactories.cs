@@ -61,10 +61,10 @@ public static partial class TestFactories
 	}
 
 	/// <summary>Generates <paramref name="level"/> in place as run <paramref name="seed"/>'s real floor at <paramref name="depth"/>.</summary>
-	public static void Regenerate(Level level, ulong seed, uint depth)
+	public static void Regenerate(Level level, ulong seed, uint depth, FloorProfile profileOverride = null)
 	{
 		GameSession.Instance.ResetLevelDebugState(depth);
-		level.ConfigureGeneration(new RunState(seed), depth, null, null);
+		level.ConfigureGeneration(new RunState(seed), depth, null, null, profileOverride);
 		level.Generate();
 	}
 

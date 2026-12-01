@@ -76,6 +76,7 @@ public partial class GameSession : Node
 	private double _sessionStartedAtMsec;
 	private bool _isSceneTransitioning;
 	private bool _saveAfterNextSpawn;
+	private FloorProfile _pendingDebugProfileOverride;
 
 	/// <summary>True while reloading a saved in-floor position rather than entering a floor via stairs.</summary>
 	internal bool IsRestoringSavedFloor => _pendingLoadedSave?.Player?.ApplyTransform == true;
@@ -188,6 +189,36 @@ public partial class GameSession : Node
 	}
 
 	/// <summary>
+	/// Debug: configures an unsaved run at <paramref name="runSeed"/> and <paramref name="depth"/>, optionally pinning
+	/// <paramref name="profileOverride"/> for the starting floor without entering gameplay.
+	/// </summary>
+	internal void PrepareUnsavedFloor(ulong runSeed, uint depth, FloorProfile profileOverride = null)
+	{
+		ClearSession();
+		_run = new RunState(runSeed);
+		ActiveDungeonDepth = Math.Max(1u, depth);
+		_pendingDebugProfileOverride = profileOverride;
+		_sessionStartedAtMsec = Time.GetTicksMsec();
+	}
+
+	/// <summary>
+	/// Debug: launches the production gameplay scene (<c>main.tscn</c>) as an unsaved run on the selected
+	/// <paramref name="depth"/>, <paramref name="runSeed"/>, and optional <paramref name="profileOverride"/>.
+	/// </summary>
+	public void PlayUnsavedFloor(ulong runSeed, uint depth, FloorProfile profileOverride = null)
+	{
+		if (_isSceneTransitioning)
+		{
+			return;
+		}
+
+		PrepareUnsavedFloor(runSeed, depth, profileOverride);
+		string profileLabel = profileOverride?.ResourcePath?.GetFile().GetBaseName() ?? "realm plan";
+		GD.Print($"Launching unsaved floor preview in gameplay: depth {ActiveDungeonDepth}, run seed {runSeed}, profile {profileLabel}.");
+		EnterGameplay();
+	}
+
+	/// <summary>
 	/// Debug: starts over from depth 1 with <paramref name="seed"/>, reproducing its floors, encounters, source rewards and
 	/// disguises. An active game restarts in its slot and class, replacing that save; otherwise the scene reloads an
 	/// unsaved run.
@@ -262,7 +293,9 @@ public partial class GameSession : Node
 	/// <summary>Hands the level this run and the floor's saved deltas; a generation failure returns to the menu.</summary>
 	public void ConfigureLevel(Level level)
 	{
-		level.ConfigureGeneration(Run, ActiveDungeonDepth, FindLevelItemChanges(ActiveDungeonDepth), GetLevelExploration(ActiveDungeonDepth));
+		FloorProfile profileOverride = _pendingDebugProfileOverride;
+		_pendingDebugProfileOverride = null;
+		level.ConfigureGeneration(Run, ActiveDungeonDepth, FindLevelItemChanges(ActiveDungeonDepth), GetLevelExploration(ActiveDungeonDepth), profileOverride);
 		level.SubscribeUntilExit(level, l => l.GenerationFailed += OnGenerationFailed, l => l.GenerationFailed -= OnGenerationFailed);
 	}
 
@@ -353,6 +386,7 @@ public partial class GameSession : Node
 		_saveAfterNextSpawn = true;
 
 		ActiveDungeonDepth = depth;
+		_pendingDebugProfileOverride = null;
 
 		PendingTravelDirection = direction;
 		_activeSave.DungeonDepth = ActiveDungeonDepth;
@@ -605,6 +639,7 @@ public partial class GameSession : Node
 		_stairUnlockAt = 0;
 		_isSceneTransitioning = false;
 		_saveAfterNextSpawn = false;
+		_pendingDebugProfileOverride = null;
 	}
 
 	private double GetSessionElapsedSeconds()
