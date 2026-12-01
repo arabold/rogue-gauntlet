@@ -6,7 +6,7 @@ using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
-/// <summary>Homing, launch ramp and staggered volley release for projectile attacks.</summary>
+/// <summary>Homing, launch ramp, staggered volley release and wall stops for projectile attacks.</summary>
 [TestSuite]
 [RequireGodotRuntime]
 public class ProjectileFlightTest
@@ -151,6 +151,27 @@ public class ProjectileFlightTest
 		AssertBool(second.Direction.IsEqualApprox(Vector3.Forward)).IsTrue();
 		AssertFloat(-second.GlobalPosition.Z).IsEqualApprox(16 * 10 * Tick, .001f);
 		ScenePool.Despawn(second);
+	}
+
+	/// <summary>
+	/// A trap's shot runs down a tile's center line, where a wall junction's piece meets the half piece beside it: a shot
+	/// down the hairline between two pieces (<see cref="WorldSight.FirstHit"/>), and its measured lane, stop at the wall.
+	/// </summary>
+	[TestCase]
+	public async Task AShotDownTheSeamBetweenTwoWallPiecesStopsAtTheWall()
+	{
+		const float hairline = 1e-5f;
+		var piece = new ConvexPolygonShape3D { Points = CollisionOutlines.Points(new BoxShape3D { Size = new Vector3(2, 3, 1) }) };
+		var wall = TestFactories.AddToSceneTree(new StaticBody3D { Position = Sky + new Vector3(0, 0, -4), CollisionLayer = 2, CollisionMask = 0 });
+		foreach (float side in new[] { -1f, 1f })
+			wall.AddChild(new CollisionShape3D { Position = new Vector3(side * (1 + hairline), 0, 0), Shape = piece });
+		var tree = (SceneTree)Engine.GetMainLoop();
+		await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+		AssertFloat(WorldSight.ClearDistance(wall.GetWorld3D(), Sky, Vector3.Forward, 30)).IsEqualApprox(3.5f, .01f);
+
+		var (projectile, _) = Launch(Vector3.Forward, Vector3.Zero, ProjectileFlight.Straight);
+		for (int tick = 0; tick < 30; tick++) projectile._PhysicsProcess(Tick);
+		AssertFloat(-projectile.GlobalPosition.Z).IsEqualApprox(3.5f, .01f);
 	}
 
 	[TestCase]
