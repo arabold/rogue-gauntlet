@@ -177,9 +177,9 @@ public class RealmEncounterTest
 			"res://scenes/enemies/ant/soldier_ant.tscn",
 			"res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold_shaman.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/troll/troll.tscn"),
-		("cathedral", ["res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn"],
-			null, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
-		("sanctum", ["res://scenes/enemies/demon/imp.tscn"], null, "res://scenes/enemies/demon/demon.tscn"),
+		("cathedral", ["res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
+			"res://scenes/enemies/sorceress/evil_sorceress.tscn"], null, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
+		("sanctum", ["res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/succubus/succubus.tscn"], null, "res://scenes/enemies/demon/demon.tscn"),
 	];
 
 	[TestCase]
