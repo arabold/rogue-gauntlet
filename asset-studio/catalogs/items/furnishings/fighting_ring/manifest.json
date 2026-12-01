@@ -1,9 +1,9 @@
 {
   "key": "furnishings/fighting_ring",
-  "inputs": "2b609c79c62ecec057cf0b7f03c1f7a48eccc37f637bd24e4234b23057981f14",
+  "inputs": "cc15f8f23d44d32245ffbc3171cc8180ca96e4f6c9c48caddecff6160ba7361d",
   "files": {
-    "fighting_ring.glb": "09587cfd4e8024a44c8ce2c4c6b6e9c5df62f61d1089d9f9fdf0f4eb7c99babd",
-    "lineup.png": "0034cf6d6a0821de7b922cd3c829c4986867cd8c202bf0b95751fed9f57b2454"
+    "fighting_ring.glb": "9929993453dec6cdb2f2cafb908f24e3eda48a098b31601c45a17980e885a462",
+    "lineup.png": "6c97eeec88c998448c4e5820984976381a57a43859d6489329cfcf00d0caca5d"
   },
   "metadata": {
     "report": {

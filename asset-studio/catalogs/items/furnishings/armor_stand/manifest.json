@@ -1,0 +1,96 @@
+{
+  "key": "furnishings/armor_stand",
+  "inputs": "43b696701866e089945885ef6dff762a9b92d5f43ac3bbd7e6796fdfa31d2418",
+  "files": {
+    "armor_stand.glb": "3c7554a6084e8acbb922bf169763ec6d2708ea985d25c57f21538cf495185020",
+    "lineup.png": "ce7847ae07b2304abce6af5a503fdea9dae177d109306652a3caf65da5d41156"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1800,
+      "bounds": [
+        [
+          -0.7300000190734863,
+          -0.004459762014448643,
+          -0.39894020557403564
+        ],
+        [
+          0.7300000190734863,
+          2.7100000381469727,
+          0.39894020557403564
+        ]
+      ],
+      "dimensions": [
+        1.4600000381469727,
+        2.7144598001614213,
+        0.7978804111480713
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.6661518556077862
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Armor Stand",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "armor_stand"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2300,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "gold": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        },
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        },
+        "wood_light": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/hall/armor_stand.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

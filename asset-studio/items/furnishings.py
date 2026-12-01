@@ -29,7 +29,7 @@ from items.furnishing_kit import (block, cushion, post, rod, ball, bend, framed,
 CREASE = {
     **{slot: 35 for slot in ('wood', 'wood_dark', 'wood_light', 'endgrain', 'bark', 'stone', 'stone_dark', 'marble',
                              'marble_dark', 'rock', 'rock_dark', 'ore_gold', 'ore_crystal')},
-    **{slot: 40 for slot in ('iron', 'iron_dark', 'steel', 'gold', 'silver', 'trim', 'web')},
+    **{slot: 40 for slot in ('iron', 'iron_dark', 'band', 'bolt', 'pipe_bolt', 'steel', 'gold', 'silver', 'trim', 'web')},
     **{slot: 75 for slot in ('pot', 'pot_inner', 'stone_light')},
     **{slot: 60 for slot in ('flame', 'liquid', 'lantern_glow')},
 }
@@ -229,7 +229,7 @@ def brazier():
     a.add(torus(.98, .09, 1.5, 24, 10), 'pot')
     a.cut(lathe([(.95, 1.8), (.9, 1.48), (.72, 1.12), (.4, 1.0), (.001, .98)], 20), 'pot_inner')
     for d in around(12, 0):
-        a.add(rivet(tuple(d * .985 + (0, 1.28, 0)), .06, tuple(d)), 'iron')
+        a.add(rivet(tuple(d * .985 + (0, 1.28, 0)), .06, tuple(d)), 'bolt')
     for d in around(3):
         a.add(bend([tuple(d * .7 + (0, .95, 0)), tuple(d * 1.02 + (0, .82, 0)), tuple(d * 1.08 + (0, .5, 0)),
                     tuple(d * 1.0 + (0, .25, 0)), tuple(d * 1.12 + (0, .08, 0))], [.16, .15, .14, .14, .13], 6), 'iron')
@@ -240,7 +240,7 @@ def brazier():
             t = np.radians(toe)
             out = np.array([d[0] * np.cos(t) - d[2] * np.sin(t), 0, d[0] * np.sin(t) + d[2] * np.cos(t)])
             a.add(ball(tuple(d * 1.14 + out * .24 + (0, .05, 0)), (.09, .07, .09), 6), 'iron_dark')
-    a.add(torus(1.08, .07, .5, 24, 6), 'iron')
+    a.add(torus(1.08, .07, .5, 24, 6), 'band')
     a.add(lathe([(.001, .96), (.8, 1.2), (.55, 1.38), (.001, 1.45)], 14), 'coal')
     for i in range(10):
         t, r = rng.uniform(0, 2 * np.pi), rng.uniform(0, .6)
@@ -479,7 +479,7 @@ def pot_rack():
     a = Assembly()
     for s in (-1, 1):
         a.add(block((.14, .16, .5), (s * .86, 2.64, .25)), 'iron_dark')
-        a.add(rivet((s * .86, 2.73, .12), .05, (0, 1, 0)), 'steel')
+        a.add(rivet((s * .86, 2.73, .12), .05, (0, 1, 0)), 'bolt')
     a.add(rod((-1.0, 2.64, .42), (1.0, 2.64, .42), .06), 'iron')
     for x in (-.55, 0, .55):
         a.add(rod((x, 2.66, .42), (x, 2.38, .42), .03, 6), 'iron')
@@ -533,7 +533,7 @@ def weapon_rack():
     board(a, rng, (2.1, .14, .36), (0, 1.08, -.14), chips=2)
     for x in (-.68, .68):
         a.add(post(.06, .18, 2.25, x, -.12, 8), 'wood_dark')
-        a.add(ring(.04, .09, 2.18, 2.28, 8).translate((x, 0, -.12)), 'iron')
+        a.add(ring(.04, .09, 2.18, 2.28, 8).translate((x, 0, -.12)), 'band')
         a.add(lathe([(.08, 2.24), (.11, 2.32), (.17, 2.44), (.13, 2.62), (.01, 2.8)], 4).scale((1, 1, .45)).translate((x, 0, -.12)), 'steel')
     for x in (-.28, .28):
         a.add(block((.18, 1.06, .06), (x, .7, -.12), .025), 'steel')
@@ -655,7 +655,7 @@ def shackles():
     a = Assembly()
     a.add(block((1.4, .34, .1), (0, 2.5, .05)), 'iron_dark')
     for x in (-.6, -.2, .2, .6):
-        a.add(rivet((x, 2.5, .1), .055), 'steel')
+        a.add(rivet((x, 2.5, .1), .055), 'bolt')
     for x, links in ((-.4, 5), (.4, 4)):
         a.add(rod((x, 2.4, .06), (x, 2.4, .2), .045), 'iron')
         end = chain(a, x, 2.34, links, .16)
@@ -706,7 +706,7 @@ def bucket():
     a.cut(post(.3, .12, .9, sides=14), 'wood_dark')
     for y0 in (.1, .48):
         r = .31 + .06 * y0 / .62
-        a.add(ring(r - .02, r + .05, y0, y0 + .09, 14), 'iron')
+        a.add(ring(r - .02, r + .05, y0, y0 + .09, 14), 'band')
     a.add(bend([(np.cos(t) * .4, .62 + np.sin(t) * .34, 0) for t in np.linspace(0, np.pi, 9)], [.03] * 9, 5), 'iron')
     for s in (-1, 1):
         a.add(block((.06, .14, .1), (s * .39, .62, 0), .02), 'iron')
@@ -746,12 +746,12 @@ def torture_rack():
         # Iron straps bind each rail to its leg.
         for z in (-.56, .56):
             a.add(block((.34, .36, .05), (x, top - .12, z + np.sign(z) * .13), .015), 'iron_dark')
-            a.add(rivet((x, top - .06, z + np.sign(z) * .16), .05, (0, 0, np.sign(z))), 'steel')
+            a.add(rivet((x, top - .06, z + np.sign(z) * .16), .05, (0, 0, np.sign(z))), 'bolt')
         # Roller: a turned drum with iron bands, its axle through both legs and out the front.
         a.add(rod((x, roll, -.46), (x, roll, .46), .16, 10), 'wood_light')
         a.add(rod((x, roll, -.74), (x, roll, .84), .06, 8), 'iron')
         for z in (-.38, .38):
-            a.add(ring(.14, .19, -.04, .04, 10).rotate((90, 0, 0)).translate((x, roll, z)), 'iron')
+            a.add(ring(.14, .19, -.04, .04, 10).rotate((90, 0, 0)).translate((x, roll, z)), 'band')
         # Rope wound on the roller, each strand running out to a cuff on the bed.
         inward = -np.sign(x)
         for z in (-.22, .22):
@@ -774,7 +774,7 @@ def torture_rack():
     wheel = outline(np.column_stack([np.cos(angles), np.sin(angles)]) * np.where(np.arange(teeth * 2) % 2, .24, .31)[:, None])
     a.add(facade(wheel, .08, .72).translate((1.32, roll, 0)), 'iron_dark')
     a.add(block((.3, .08, .08), (0, 0, 0), .015).rotate((0, 0, 52)).translate((1.37, roll - .36, .72)), 'iron')
-    a.add(rivet((1.32, roll - .42, .76), .05), 'steel')
+    a.add(rivet((1.32, roll - .42, .76), .05), 'bolt')
     return a.build()
 
 
@@ -807,7 +807,7 @@ def stocks():
     a.add(block((.2, .2, .09), (.56, seam - .28, .17), .03), 'iron_dark')
     a.cut(block((.04, .07, .06), (.56, seam - .3, .22), .01), 'socket')
     for x in (-.5, .5):
-        a.add(rivet((x, 2.38, .15), .05), 'steel')
+        a.add(rivet((x, 2.38, .15), .05), 'bolt')
     return a.build()
 
 
@@ -820,7 +820,7 @@ def hanging_cage(bones=False):
     # Wall plate, arm and brace (flat back on z = 0).
     a.add(facade(outline([(-.32, 3.1), (.32, 3.1), (.36, 3.68), (0, 3.94), (-.36, 3.68)]), .14, 0), 'iron_dark')
     for y in (3.3, 3.7):
-        a.add(rivet((0, y, .14), .08), 'steel')
+        a.add(rivet((0, y, .14), .08), 'bolt')
     a.add(block((.17, .18, cz + .14), (0, 3.62, (cz + .14) / 2), .03), 'iron')
     a.add(bend([(0, 3.2, .1), (0, 3.36, .38), (0, 3.5, .62), (0, 3.58, cz - .16)], [.055] * 4, 6), 'iron_dark')
     end = chain(a, 0, 3.5, 3, cz, 1.45)
@@ -860,11 +860,29 @@ def hanging_cage(bones=False):
 
 
 # The iron maiden's front silhouette, right half from the foot up: a narrow foot, broad shoulders and a rounded head.
-MAIDEN_HALF = [(.5, .14), (.62, .9), (.7, 1.6), (.66, 1.86), (.46, 2.02), (.44, 2.3), (.38, 2.56), (.24, 2.76), (0, 2.84)]
+MAIDEN_HALF = [(.46, .14), (.58, .9), (.64, 1.58), (.6, 1.84), (.42, 2.0), (.41, 2.3), (.35, 2.56), (.2, 2.76), (0, 2.84)]
+# Both convex halves of it: the torso up to the neck, and the head from there.
+MAIDEN_PARTS = (MAIDEN_HALF[:5], MAIDEN_HALF[4:])
+
+
+def _mirrored(half):
+    return outline(half + [(-x, y) for x, y in reversed(half) if x > 0])
 
 
 def _maiden_outline():
-    return outline(MAIDEN_HALF + [(-x, y) for x, y in reversed(MAIDEN_HALF[:-1])])
+    return _mirrored(MAIDEN_HALF)
+
+
+def _maiden_body(depth, bevel, parts=MAIDEN_PARTS, grow=0.0):
+    """The iron maiden's convex parts as blocks `depth` deep with chamfered edges, grown by `grow` all round. The torso's
+    and head's chamfers meet in a groove at the neck."""
+    front = depth / 2 + grow
+    blocks = []
+    for half in parts:
+        section = _mirrored(half).offset(grow, mf.JoinType.Miter)
+        blocks.append(mf.Manifold.batch_hull([facade(section, 2 * (front - bevel), bevel - front),
+                                              facade(section.offset(-bevel, mf.JoinType.Miter), 2 * front, -front)]))
+    return mf.Manifold.batch_boolean(blocks, mf.OpType.Add)
 
 
 def _maiden_edge(y):
@@ -873,34 +891,34 @@ def _maiden_edge(y):
 
 
 def iron_maiden(open=False):
-    """An iron maiden (~2.9 m tall, ~1.4 m across the shoulders, a head taller than the hero) on a low plinth, its back
-    to the wall: a banded iron body with chamfered edges, a stern face on the head and two doors down its front, each
-    hung on two hinges. With `open` the right door stands wide, showing the spikes inside it and in the hollow body."""
+    """An iron maiden (~2.9 m tall, ~1.3 m across the shoulders, a head taller than the hero) on a low plinth, its back
+    to the wall: a cast-iron body with rounded edges and lighter raised bands, an eye slit and a mouth slit in the head,
+    and two doors down its front, each hung on two hinges. With `open` the right door stands wide, showing the spikes
+    inside it and in the hollow body."""
     a = Assembly()
-    depth, seam, door_top = .96, .1, 2.0  # body depth, door plane (z) and door height
-    shape = _maiden_outline()
+    depth, seam, door_top = .8, .08, 2.0  # body depth, door plane (z) and door height
     front = depth / 2
-    axis, hinges = .74, (.75, 1.6)  # hinge axis distance from the middle and hinge heights
+    axis, hinges = .68, (.82, 1.45)  # hinge axis distance from the middle and hinge heights, between the bands
+    bevel, bands = .08, (.5, 1.15, 1.76)
     a.add(block((1.6, .16, 1.2), (0, .08, -.02), .04), 'stone_dark')
-    # The body: the full silhouette through the middle and an inset one out to both faces, so its edges read chamfered,
-    # then raised iron bands around it.
-    body = a.label(facade(shape, depth - .12, -front + .06) + facade(shape.offset(-.06, mf.JoinType.Round), depth, -front), 'iron_dark')
-    for y in (.62, 1.3, 1.9):
-        body = body + a.label(facade(shape.offset(.03, mf.JoinType.Round), depth + .06, -front - .03) ^ block((4, .14, 4), (0, y, 0), 0), 'iron')
+    # The body: a chamfered torso and head, then raised lighter bands around the torso.
+    body = a.label(_maiden_body(depth, bevel), 'iron_dark')
+    for y in bands:
+        body = body + a.label(_maiden_body(depth, bevel, MAIDEN_PARTS[:1], grow=.03) ^ block((4, .14, 4), (0, y, 0), 0), 'band')
 
     def leaf(side, y, door):
         """One hinge leaf from the body's edge out to the hinge axis: behind the door plane on the body, in front on the door."""
         edge = _maiden_edge(y) - .06
         z = seam + .03 if door else seam - .03
-        return a.label(block((axis - edge, .16, .06), (side * (edge + axis) / 2, y, z), .012), 'iron')
+        return a.label(block((axis - edge, .16, .06), (side * (edge + axis) / 2, y, z), .012), 'band')
     for side in (-1, 1):
         for y in hinges:
             body = body + leaf(side, y, door=False)
-            a.add(rod((side * axis, y - .13, seam), (side * axis, y + .13, seam), .06, 8), 'iron')
+            a.add(rod((side * axis, y - .13, seam), (side * axis, y + .13, seam), .06, 8), 'band')
     door = None
     if open:
         # Hollow the torso behind the doors (dark inside) and cut the right door free.
-        cavity = facade(shape.offset(-.14, mf.JoinType.Round), seam + .38, -.34) ^ block((4, door_top - .3, 4), (0, (door_top + .3) / 2, 0), 0)
+        cavity = facade(_maiden_outline().offset(-.14, mf.JoinType.Round), seam + .38, -.34) ^ block((4, door_top - .3, 4), (0, (door_top + .3) / 2, 0), 0)
         door_box = a.label(block((1.6, door_top - .2, depth), (.8, (door_top + .2) / 2, seam + depth / 2), 0), 'iron_dark')
         door = body ^ door_box
         body = body - a.label(cavity, 'socket') - door_box
@@ -923,22 +941,17 @@ def iron_maiden(open=False):
     else:
         a.cut(block((.045, door_top - .3, .1), (0, (door_top + .3) / 2, front), .01), 'socket')
         # A hasp and padlock across the seam.
-        a.add(block((.3, .1, .05), (0, 1.12, front + .02), .015), 'iron')
-        a.add(loop((0, 0, 0), (.08, .09), .035, 10).rotate((0, 90, 0)).translate((0, 1.0, front + .06)), 'iron')
-        a.add(block((.24, .24, .1), (0, .86, front + .08), .035), 'iron_dark')
-        a.cut(block((.045, .08, .06), (0, .83, front + .13), .01), 'socket')
-    # Rivets along the bands' front and a stern face on the head.
-    for y in (.62, 1.3, 1.9):
-        for x in (-.42, .42):
+        a.add(block((.3, .1, .05), (0, 1.0, front + .02), .015), 'band')
+        a.add(loop((0, 0, 0), (.08, .09), .035, 10).rotate((0, 90, 0)).translate((0, .88, front + .06)), 'iron')
+        a.add(block((.24, .24, .1), (0, .76, front + .08), .035), 'iron_dark')
+        a.cut(block((.045, .08, .06), (0, .73, front + .13), .01), 'socket')
+    # Rivets along the bands' front, and only slits in the head: a long one for the eyes, a short one for the mouth.
+    for y in bands:
+        for x in (-.4, .4):
             if not (open and x > 0):
-                a.add(rivet((x, y, front + .03), .05), 'steel')
-    a.add(block((.62, .12, .14), (0, 2.5, front - .01), .04), 'iron')
-    for x in (-.15, .15):
-        a.cut(ball((x, 2.39, front + .02), (.09, .07, .09), 8), 'socket')
-    a.add(mf.Manifold.batch_hull([block((.08, .04, .08), (0, 2.44, front + .01), .01),
-                                  block((.16, .06, .12), (0, 2.28, front + .03), .02)]), 'iron')
-    a.cut(block((.32, .05, .1), (0, 2.16, front - .01), .015), 'socket')
-    a.add(block((.5, .07, .1), (0, 2.08, front - .015), .025), 'iron')
+                a.add(rivet((x, y, front + .03), .05), 'bolt')
+    a.cut(block((.5, .09, .32), (0, 2.42, front), .025), 'socket')
+    a.cut(block((.2, .065, .32), (0, 2.17, front), .02), 'socket')
     return a.build()
 
 
@@ -956,7 +969,7 @@ def desk():
         for y in (.3, .7):
             board(a, rng, (.6, .34, .1), (x, y, depth / 2 - .03), 'wood_dark', chips=1, wobble=.4)
             a.add(block((.1, .08, .08), (x, y + .06, depth / 2 + .03), .02), 'iron_dark')
-            a.add(torus(.1, .028, 0, 10, 5).rotate((90, 0, 0)).translate((x, y - .02, depth / 2 + .06)), 'iron')
+            a.add(torus(.1, .028, 0, 10, 5).rotate((90, 0, 0)).translate((x, y - .02, depth / 2 + .06)), 'band')
     board(a, rng, (width - 1.4, .6, .1), (0, height - .42, -depth / 2 + .12), 'wood', chips=1)
     planks(a, rng, width + .12, depth + .14, .18, ((0, 0, 0), (0, height - .09, 0)), count=4)
     top = height
@@ -977,9 +990,9 @@ def desk():
     on_top(lathe([(.1, 0), (.12, .05), (.11, .13), (.05, .17), (.06, .21)], 8), .2, -.36, 0, 'pot')
     on_top(bend([(0, .18, 0), (.08, .38, .04), (.17, .56, .09)], [.02, .04, .015], 5), .2, -.36, 0, 'linen')
     candle(a, None, -.95, -.38, top, .26, .1, 2, 3)
-    on_top(torus(.14, .024, .015, 12, 5), .95, .36, 0, 'iron')
+    on_top(torus(.14, .024, .015, 12, 5), .95, .36, 0, 'band')
     for turn in (20, 75, 140):
-        on_top(block((.26, .03, .05), (.22, .016, 0), .01).rotate((0, turn, 0)), .95, .36, 0, 'iron')
+        on_top(block((.26, .03, .05), (.22, .016, 0), .01).rotate((0, turn, 0)), .95, .36, 0, 'band')
     return a.build()
 
 
@@ -1000,7 +1013,7 @@ def gallows():
                 center[axis] = side * (half + .015)
                 size = np.array([.4, .4, .4])
                 size[axis] = .05
-                a.add(block(tuple(size), tuple(center), .015), 'iron')
+                a.add(block(tuple(size), tuple(center), .015), 'band')
                 for dy in (-.1, .1):
                     bolt = center + np.array([0, dy, 0])
                     bolt[axis] += side * .03
@@ -1038,8 +1051,8 @@ def gallows():
     strut(a, rng, (post_x + .27, beam_y - 1.25, post_z), (post_x + 1.4, beam_y - .2, post_z), .26)
     for z in (-1, 1):
         # A bolted iron plate over each face of the beam joint, and iron at the post's foot.
-        a.add(block((.62, .66, .07), (post_x, beam_y, post_z + z * .29), .015), 'iron')
-        a.add(block((.62, .44, .07), (post_x, deck + .24, post_z + z * .29), .015), 'iron')
+        a.add(block((.62, .66, .07), (post_x, beam_y, post_z + z * .29), .015), 'band')
+        a.add(block((.62, .44, .07), (post_x, deck + .24, post_z + z * .29), .015), 'band')
         for dx in (-.18, .18):
             for dy in (-.2, .2):
                 a.add(rivet((post_x + dx, beam_y + dy, post_z + z * .33), .05, (0, 0, 1)), 'iron_dark')
@@ -1058,7 +1071,7 @@ def gallows():
     trap = np.array([noose, deck - .04, post_z + .25])
     a.cut(block((1.36, .12, 1.36), tuple(trap), 0) - block((1.26, .3, 1.26), tuple(trap), 0), 'wood_dark')
     for dx in (-.32, .32):
-        a.add(block((.16, .05, 1.0), (trap[0] + dx, deck + .02, trap[2] - .1), .015), 'iron')
+        a.add(block((.16, .05, 1.0), (trap[0] + dx, deck + .02, trap[2] - .1), .015), 'band')
         a.add(rod((trap[0] + dx - .12, deck + .06, trap[2] - .62), (trap[0] + dx + .12, deck + .06, trap[2] - .62), .06, 8), 'iron_dark')
         for dz in (-.55, -.2, .15):
             a.add(rivet((trap[0] + dx, deck + .05, trap[2] + dz), .04, (0, 1, 0)), 'iron_dark')
@@ -1172,7 +1185,7 @@ def fallen_beam():
     board(a, rng, (4.0, .64, .64), (0, 0, 0), chips=4, wobble=0)
     a.add(block((.22, .72, .72), (1.1, 0, 0), .04), 'iron_dark')
     for y in (-.2, .2):
-        a.add(rivet((1.1, y, .36), .065), 'steel')
+        a.add(rivet((1.1, y, .36), .065), 'bolt')
     tip = [(1.55 + .22 * (i % 2) + .1 * (i % 3), -.36 + .72 * i / 6) for i in range(7)]
     a.cut(facade(outline(tip + [(2.4, .36), (2.4, -.36)]), .9, -.45), 'endgrain')
     beam = turned(a.build(), 9, 'z')
@@ -1474,7 +1487,7 @@ def flange(a, center, axis, radius=PIPE + .08, depth=.12, bolts=6):
     for k in range(bolts):
         angle = 2 * np.pi * (k + .5) / bolts
         point = center + axis * depth / 2 + (np.cos(angle) * t1 + np.sin(angle) * t2) * (radius - .09)
-        a.add(rivet(tuple(point), .05, tuple(axis)), 'iron')
+        a.add(rivet(tuple(point), .05, tuple(axis)), 'pipe_bolt')
 
 
 def elbow(a, start, corner, end, radius=PIPE, steps=7):
@@ -1530,9 +1543,9 @@ def pipe_outlet():
     a.cut(rod((0, y, -.3), (0, y, mouth + .1), .4, 14), 'socket')
     # Sludge lies in the bottom of the bore, held back by a riveted weir plate across the mouth.
     a.add(block((.6, .14, .8), (0, y - .34, .1), .02) ^ rod((0, y, -.3), (0, y, mouth - .14), .41, 14), 'slime')
-    a.add(rod((0, y, mouth - .16), (0, y, mouth - .08), .43, 14) ^ block((1, .26, .3), (0, y - .33, mouth - .12), 0), 'iron')
+    a.add(rod((0, y, mouth - .16), (0, y, mouth - .08), .43, 14) ^ block((1, .26, .3), (0, y - .33, mouth - .12), 0), 'band')
     for x in (-.22, 0, .22):
-        a.add(rivet((x, y - .3, mouth - .08), .04), 'steel')
+        a.add(rivet((x, y - .3, mouth - .08), .04), 'bolt')
     for x in (-.2, 0, .2):
         a.add(rod((x, y - .5, mouth - .2), (x, y + .5, mouth - .2), .045, 6), 'iron')
     return a.build()
@@ -1550,9 +1563,9 @@ def pipe_run():
     bracket = WALL_FACE - .04  # the brackets' back, a little into the wall face
     for x in (-.75, .55):
         a.add(block((.16, .16, -.25 - bracket), (x, y, (bracket - .25) / 2), .03), 'iron_dark')
-        a.add(torus(r + .03, .045, 0, 14, 6).rotate((0, 0, 90)).translate((x, y, z)), 'iron')
-        a.add(rivet((x, y + .1, -.25), .045, (0, 0, 1)), 'steel')
-    a.add(torus(r + .03, .045, 0, 14, 6).translate((-1.3, .45, z)), 'iron')
+        a.add(torus(r + .03, .045, 0, 14, 6).rotate((0, 0, 90)).translate((x, y, z)), 'band')
+        a.add(rivet((x, y + .1, -.25), .045, (0, 0, 1)), 'bolt')
+    a.add(torus(r + .03, .045, 0, 14, 6).translate((-1.3, .45, z)), 'band')
     return a.build()
 
 
@@ -1570,13 +1583,13 @@ def sluice_gate():
     for x0, x1 in zip(edges[:-1], edges[1:]):
         board(a, rng, (x1 - x0 + .006, 1.72, .14), ((x0 + x1) / 2, 1.3, -.12), 'wood_dark', chips=1, wobble=.4)
     for y in (.72, 1.9):
-        a.add(block((1.76, .16, .06), (0, y, -.03), .02), 'iron')
+        a.add(block((1.76, .16, .06), (0, y, -.03), .02), 'band')
         for x in (-.6, -.2, .2, .6):
-            a.add(rivet((x, y, 0), .045), 'steel')
+            a.add(rivet((x, y, 0), .045), 'bolt')
     a.add(rod((0, 2.1, -.12), (0, 2.5, -.12), .08, 8), 'iron')
     a.add(block((.62, .3, .62), (0, 2.86, -.04), .05), 'iron_dark')
     for x in (-.22, .22):
-        a.add(rivet((x, 2.86, .27), .045), 'steel')
+        a.add(rivet((x, 2.86, .27), .045), 'bolt')
     a.add(rod((0, 2.9, -.04), (0, 3.3, -.04), .07, 8), 'iron')
     wheel(a, (0, 3.24, -.04), .46, 6, flat=True)
     return a.build()
@@ -1594,7 +1607,7 @@ def goo_barrel():
     a.cut(post(.39, .84, 1.4, sides=16), 'wood_dark')
     for y0 in (.12, .86):
         radius = np.interp(y0 + .04, [y for _, y in profile], [r for r, _ in profile])
-        a.add(ring(radius - .03, radius + .035, y0, y0 + .09, 16), 'steel')
+        a.add(ring(radius - .03, radius + .035, y0, y0 + .09, 16), 'band')
     a.add(post(.4, .82, .94, sides=16), 'slime')
     for x, z, r in [(.12, -.1, .09), (-.16, .08, .07), (.02, .2, .05)]:
         a.add(ball((x, .93, z), (r, r * .8, r), 8), 'slime')
@@ -1689,9 +1702,9 @@ def sconce(flames=False):
     a, tips = Assembly(), []
     a.add(facade(outline([(-.26, 2.62), (0, 2.78), (.26, 2.62), (.26, 1.92), (0, 1.76), (-.26, 1.92)]), .1, 0), 'iron_dark')
     for x, y in ((-.16, 2.5), (.16, 2.5), (-.16, 2.05), (.16, 2.05), (0, 2.66), (0, 1.88)):
-        a.add(rivet((x, y, .1), .055), 'iron')
+        a.add(rivet((x, y, .1), .055), 'bolt')
     a.add(bend([(0, 2.0, .08), (0, 1.95, .28), (0, 2.02, .5), (0, 2.16, .6)], [.07, .07, .065, .06], 8), 'iron')
-    a.add(torus(.1, .04, 0, 10, 5).rotate((0, 0, 90)).translate((0, 1.86, .3)), 'iron')
+    a.add(torus(.1, .04, 0, 10, 5).rotate((0, 0, 90)).translate((0, 1.86, .3)), 'band')
     a.add(lathe([(.06, 2.12), (.3, 2.18), (.33, 2.25), (.24, 2.24), (.08, 2.2)], 12).translate((0, 0, .62)), 'iron')
     candle(a, tips, 0, .62, 2.2, .42, .15, 3, 1)
     return lit(a, tips, flames)
@@ -1752,7 +1765,7 @@ def dart_slit():
     a.cut(block((.56, .12, .2), (0, SLIT_Y, .12), 0), 'socket')
     for x in (-.33, .33):
         for y in (SLIT_Y - .19, SLIT_Y + .19):
-            a.add(rivet((x, y, .105), .062), 'iron')
+            a.add(rivet((x, y, .105), .062), 'bolt')
     # Square points on stubby shafts rising from the slit's back wall, their tips just past the plate's face.
     for x in (-.17, 0, .17):
         point = lathe([(.018, 0), (.018, .045), (.045, .05), (.002, .115)], 4).rotate((90, 0, 0))
@@ -1823,7 +1836,7 @@ def pendulum_blade(part='blade'):
     if part == 'rod':
         a.add(block((.16, ROD_TOP - ROD_BOTTOM, .16), (0, (ROD_TOP + ROD_BOTTOM) / 2, 0), .035), 'iron')
         for y in (2.3, 3.8):
-            a.add(block((.21, .14, .21), (0, y, 0), .035), 'iron')
+            a.add(block((.21, .14, .21), (0, y, 0), .035), 'band')
         return a.build()
     (c1, r1), (c2, r2) = BLADE_OUTER, BLADE_INNER
     body = revolved([(0, -.065), (r1 - .19, -.065), (r1, -.012), (r1, .012), (r1 - .19, .065), (0, .065)], c1)
@@ -1831,13 +1844,13 @@ def pendulum_blade(part='blade'):
     spine = revolved([(r2 - .005, -.085), (r2 + .07, -.085), (r2 + .1, -.055), (r2 + .1, .055), (r2 + .07, .085),
                       (r2 - .005, .085)], c2)
     a.add(spine ^ revolved([(0, -.1), (r1 - .03, -.1), (r1 - .03, .1), (0, .1)], c1), 'iron')
-    a.add(block((.2, .5, .2), (0, .87, 0)), 'iron')                                    # strap down over the blade
+    a.add(block((.2, .5, .2), (0, .87, 0)), 'band')                                    # strap down over the blade
     a.add(block((.5, .14, .26), (0, 1.17, 0)), 'iron')                                 # the T's bar round the shaft
     for z in (-1, 1):
         for y in (.72, .97):
-            a.add(rivet((0, y, z * .1), .045, (0, 0, z)), 'iron')
+            a.add(rivet((0, y, z * .1), .045, (0, 0, z)), 'bolt')
         for x in (-.17, .17):
-            a.add(rivet((x, 1.17, z * .13), .04, (0, 0, z)), 'iron')
+            a.add(rivet((x, 1.17, z * .13), .04, (0, 0, z)), 'bolt')
     return a.build()
 
 

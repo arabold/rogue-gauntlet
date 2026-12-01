@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mine_shaft",
-  "inputs": "45d586f25a26626cd46c186c676c3c1272074a54088281a1732e7f082c67bbc4",
+  "inputs": "9da03cf49eb2a08e1ed7d4ba02c46cba68a6f60dafb1d044dc862c2a4d0a6b3c",
   "files": {
-    "mine_shaft.glb": "271e41b775a9a91217ccfd287b49472eae2b94fea39b15974ab2d83ff7d78f9b",
-    "lineup.png": "40a0829af9aa7df1f82cc14c9af3d408e4e5322a51ebc972fc057e6064b22a42"
+    "mine_shaft.glb": "bd33e274653eab63f3c83afd9a79512442af9463187a10e466ccb3349d7799f2",
+    "lineup.png": "d5dcee98b958aef95e0574249889830f67ce2c205f089752b7bf7564e601ebff"
   },
   "metadata": {
     "report": {
@@ -66,6 +66,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

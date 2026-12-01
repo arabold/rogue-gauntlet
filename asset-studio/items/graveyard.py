@@ -531,7 +531,7 @@ def _pyramid_crypt(a, rng, width, back, front, wall):
     a.cut(block((.86, 1.32, .3), (0, .86, front), .02), 'socket')
     board(a, rng, (.74, 1.24, .14), (0, .83, front - .1), 'stone_dark', chips=2, wobble=.6, chip_slot='stone_dark')
     _crack(a, rng, (-.25, .4), rng.uniform(55, 75), .8, front - .03, bends=3)
-    a.add(torus(.1, .024, 0, 10, 6).rotate((90, 0, 0)).translate((.2, .86, front - .01)), 'iron')
+    a.add(torus(.1, .024, 0, 10, 6).rotate((90, 0, 0)).translate((.2, .86, front - .01)), 'band')
     a.add(rivet((.2, .98, front - .03), .045), 'iron_dark')
     board(a, rng, (1.14, .22, .3), (0, 1.6, front + .02), 'stone', chips=2, wobble=.6, chip_slot='stone_dark')
     zc, depth = (back + front) / 2, front - back
@@ -650,7 +650,7 @@ def mausoleum():
     a.cut(block((.18, 1.35, .09), (0, 2.1, front - .25), .015), 'socket')
     a.cut(block((.75, .18, .09), (0, 2.43, front - .25), .015), 'socket')
     _crack(a, rng, (-.93, .83), rng.uniform(20, 40), 1.05, front - .25, bends=3)
-    a.add(torus(.16, .036, 0, 10, 6).rotate((90, 0, 0)).translate((.6, 1.65, front - .22)), 'iron')
+    a.add(torus(.16, .036, 0, 10, 6).rotate((90, 0, 0)).translate((.6, 1.65, front - .22)), 'band')
     a.add(rivet((.6, 1.83, front - .25), .07), 'iron_dark')
     board(a, rng, (2.85, .45, .48), (0, 3.57, front + .06), 'stone', chips=2, wobble=.6, chip_slot='stone_dark')
     _crack(a, rng, (.45, 3.78), rng.uniform(-80, -60), .45, front + .3, bends=2)

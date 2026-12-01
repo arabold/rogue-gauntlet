@@ -30,7 +30,7 @@ def church_bell():
     board(a, rng, (1.0, .36, .56), (0, 3.68, 0), 'wood', chips=1)
     for x in (-.36, .36):
         for z in (-1, 1):
-            a.add(block((.16, .92, .06), (x, 3.84, z * .3), .015), 'iron')
+            a.add(block((.16, .92, .06), (x, 3.84, z * .3), .015), 'band')
             for y in (3.55, 4.1):
                 a.add(rivet((x, y, z * .335), .045, (0, 0, z)), 'iron_dark')
     a.add(lathe([(.001, 3.55), (.4, 3.55), (.55, 3.42), (.62, 3.2), (.64, 2.8), (.7, 2.4), (.84, 2.0), (1.0, 1.7),
@@ -111,8 +111,8 @@ def _coffin_lid(a, rng, shape):
     lid.add(_prism(shape.offset(-.16, mf.JoinType.Miter), .14, .14), 'wood')
     for x in (-.22, .22):
         lid.cut(block((.035, .1, 2.6), (x, .29, 0), .005), 'wood_dark')
-    lid.add(block((.28, .13, 1.4), (0, .33, .05), .03), 'iron')
-    lid.add(block((.92, .13, .28), (0, .33, .45), .03), 'iron')
+    lid.add(block((.28, .13, 1.4), (0, .33, .05), .03), 'band')
+    lid.add(block((.92, .13, .28), (0, .33, .45), .03), 'band')
     _chip(lid, rng, (.85, .16, .45), .12, 'wood_light')
     _chip(lid, rng, (-.6, .16, -1.3), .1, 'wood_light')
     return lid
@@ -123,7 +123,7 @@ def _corner_caps(a, points, height, offset):
     pts = np.asarray(points, float)
     for k, v in enumerate(pts):
         clamp = block((.38, height, .38), (v[0], height / 2, v[1]), 0)
-        a.add(_prism(mf.CrossSection([pts]).offset(offset, mf.JoinType.Miter), 0, height) ^ clamp, 'iron')
+        a.add(_prism(mf.CrossSection([pts]).offset(offset, mf.JoinType.Miter), 0, height) ^ clamp, 'band')
         for n in (pts[k - 1], pts[(k + 1) % len(pts)]):
             along = (n - v) / np.linalg.norm(n - v)
             out = np.array([along[1], -along[0]])

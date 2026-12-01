@@ -233,9 +233,10 @@ public class SewerWaterTest
 		try
 		{
 			var tree = root.GetTree();
+			var basin = BasinOutline(root, cornerCenter);
 			float peakX = body.GlobalPosition.X;
 			float peakZ = body.GlobalPosition.Z;
-			float maxLocalSum = float.NegativeInfinity;
+			float closest = float.PositiveInfinity;
 			for (int frame = 0; frame < 60; frame++)
 			{
 				await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
@@ -243,17 +244,33 @@ public class SewerWaterTest
 				body.MoveAndSlide();
 				peakX = Mathf.Max(peakX, body.GlobalPosition.X);
 				peakZ = Mathf.Max(peakZ, body.GlobalPosition.Z);
-				float localSum = (body.GlobalPosition.X - cornerCenter.X) + (body.GlobalPosition.Z - cornerCenter.Z);
-				maxLocalSum = Mathf.Max(maxLocalSum, localSum);
+				var at = new Vector2(body.GlobalPosition.X, body.GlobalPosition.Z);
+				AssertBool(Geometry2D.IsPointInPolygon(at, basin)).OverrideFailureMessage("hero walked into the basin").IsFalse();
+				closest = Mathf.Min(closest, CollisionOutlines.DistanceTo(basin, at));
 				AssertFloat(body.GlobalPosition.Y).IsGreater(start.Y - .15f);
 			}
-			// Hero stepped well inside the corner tile's square bounding box (onto its dry diagonal headland)
-			// before sliding smoothly along the rounded bank without ever entering the water.
+			// Hero stepped well inside the corner tile's square bounding box (onto its dry diagonal headland), then slid
+			// along the bank until its body met the water's edge, where the bank drops toward the water.
 			AssertFloat(peakX).IsGreater(outerCorner.X + .35f);
 			AssertFloat(peakZ).IsGreater(outerCorner.Z + .35f);
-			AssertFloat(maxLocalSum).IsLess(-1.5f);
+			AssertFloat(closest).IsLess(bodyBounds.Size.X / 2 + .15f);
 		}
 		finally { root.Free(); }
+	}
+
+	/// <summary>The XZ basin outline (`basin_outline` extras) of the shore piece nearest <paramref name="center"/>.</summary>
+	private static Vector2[] BasinOutline(Node root, Vector3 center)
+	{
+		var piece = root.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>()
+			.Where(mesh => mesh.Mesh?.HasMeta("extras") == true && mesh.Mesh.GetMeta("extras").AsGodotDictionary().ContainsKey("basin_outline"))
+			.MinBy(mesh => mesh.GlobalPosition.DistanceTo(center));
+		var outline = piece.Mesh.GetMeta("extras").AsGodotDictionary()["basin_outline"].AsGodotArray()[0].AsGodotArray();
+		return outline.Select(point =>
+		{
+			var xz = point.AsGodotArray();
+			var world = piece.GlobalTransform * new Vector3(xz[0].AsSingle(), 0, xz[1].AsSingle());
+			return new Vector2(world.X, world.Z);
+		}).ToArray();
 	}
 
 	private static CharacterBody3D CreateWalkerBody(Node3D root, string actorScene, out Aabb bodyBounds)

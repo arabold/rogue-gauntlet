@@ -1,14 +1,15 @@
 # Item catalogs
 
-Current catalog: **233 items**, using the shared character shading pipeline.
+Current catalog: **264 items**, using the shared character shading pipeline.
 
 [Complete visual overview](overview.png) · [Current validation and export status](status.json)
 
 | Category | Items | Catalog |
 | --- | ---: | --- |
+| Creatures | 1 | [View creatures](creatures.png) |
 | Food | 13 | [View food](food.png) |
 | Fountains | 8 | [View fountains](fountains.png) |
-| Furnishings | 62 | [View furnishings](furnishings.png) |
+| Furnishings | 92 | [View furnishings](furnishings.png) |
 | Jewelry | 24 | [View jewelry](jewelry.png) |
 | Keys | 6 | [View keys](keys.png) |
 | Potions | 36 | [View potions](potions.png) |
@@ -19,11 +20,15 @@ Current catalog: **233 items**, using the shared character shading pipeline.
 
 Each published item has a final GLB, fingerprint manifest and `lineup.png` in its category/name folder: front, three-quarter, side and gameplay-scale views.
 
-Godot-verified current exports: **0/233**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
+Godot-verified current exports: **0/264**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
 
 Regenerate these catalogs from published outputs with `./.venv/bin/python asset-studio/studio.py item catalog`. Use `item lineup` to render candidates in OS temporary storage, inspect them, then `item publish` to finalize. Rendering never updates this catalog. Changed sources set `source_current: false` until reviewed again.
 
 ## Individual lineups
+
+### Creatures
+
+- [gelatinous_cube_contents](creatures/gelatinous_cube_contents/lineup.png)
 
 ### Food
 
@@ -54,17 +59,29 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 
 ### Furnishings
 
+- [altar_stone](furnishings/altar_stone/lineup.png)
 - [archery_target](furnishings/archery_target/lineup.png)
+- [armor_stand](furnishings/armor_stand/lineup.png)
 - [blasting_kegs](furnishings/blasting_kegs/lineup.png)
+- [brazier](furnishings/brazier/lineup.png)
+- [bucket](furnishings/bucket/lineup.png)
+- [bust_pedestal](furnishings/bust_pedestal/lineup.png)
+- [candelabra](furnishings/candelabra/lineup.png)
+- [candle_plate](furnishings/candle_plate/lineup.png)
+- [cauldron](furnishings/cauldron/lineup.png)
 - [church_bell](furnishings/church_bell/lineup.png)
 - [coffin](furnishings/coffin/lineup.png)
 - [coffin_open](furnishings/coffin_open/lineup.png)
 - [crystal_cluster_huge](furnishings/crystal_cluster_huge/lineup.png)
 - [crystal_cluster_tall](furnishings/crystal_cluster_tall/lineup.png)
+- [dart_slit](furnishings/dart_slit/lineup.png)
 - [desk](furnishings/desk/lineup.png)
+- [fallen_beam](furnishings/fallen_beam/lineup.png)
 - [fighting_ring](furnishings/fighting_ring/lineup.png)
 - [furnace](furnishings/furnace/lineup.png)
 - [gallows](furnishings/gallows/lineup.png)
+- [globe](furnishings/globe/lineup.png)
+- [goo_barrel](furnishings/goo_barrel/lineup.png)
 - [grave_chest_tomb](furnishings/grave_chest_tomb/lineup.png)
 - [grave_cross](furnishings/grave_cross/lineup.png)
 - [grave_crypt_gabled](furnishings/grave_crypt_gabled/lineup.png)
@@ -85,6 +102,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [hanging_cage_bones](furnishings/hanging_cage_bones/lineup.png)
 - [hay_bale](furnishings/hay_bale/lineup.png)
 - [hay_bales](furnishings/hay_bales/lineup.png)
+- [hearth](furnishings/hearth/lineup.png)
 - [iron_maiden](furnishings/iron_maiden/lineup.png)
 - [iron_maiden_open](furnishings/iron_maiden_open/lineup.png)
 - [mausoleum](furnishings/mausoleum/lineup.png)
@@ -103,18 +121,35 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [ore_vein_b](furnishings/ore_vein_b/lineup.png)
 - [ore_vein_crystal](furnishings/ore_vein_crystal/lineup.png)
 - [ore_vein_crystal_seam](furnishings/ore_vein_crystal_seam/lineup.png)
+- [pendulum_blade](furnishings/pendulum_blade/lineup.png)
+- [pendulum_rod](furnishings/pendulum_rod/lineup.png)
 - [pickaxe_loose](furnishings/pickaxe_loose/lineup.png)
+- [pipe_outlet](furnishings/pipe_outlet/lineup.png)
+- [pipe_run](furnishings/pipe_run/lineup.png)
+- [pot_rack](furnishings/pot_rack/lineup.png)
+- [pressure_plate_frame](furnishings/pressure_plate_frame/lineup.png)
 - [rail_track_curve](furnishings/rail_track_curve/lineup.png)
 - [rail_track_end](furnishings/rail_track_end/lineup.png)
 - [rail_track_straight](furnishings/rail_track_straight/lineup.png)
 - [rat_king_heap](furnishings/rat_king_heap/lineup.png)
 - [reliquary](furnishings/reliquary/lineup.png)
+- [sconce](furnishings/sconce/lineup.png)
+- [shackles](furnishings/shackles/lineup.png)
+- [shield_bend](furnishings/shield_bend/lineup.png)
+- [shield_chevron](furnishings/shield_chevron/lineup.png)
+- [shield_quartered](furnishings/shield_quartered/lineup.png)
+- [sluice_gate](furnishings/sluice_gate/lineup.png)
 - [stocks](furnishings/stocks/lineup.png)
+- [tapestry_blue](furnishings/tapestry_blue/lineup.png)
+- [tapestry_green](furnishings/tapestry_green/lineup.png)
+- [tapestry_red](furnishings/tapestry_red/lineup.png)
 - [throne](furnishings/throne/lineup.png)
 - [timber_frame_cracked](furnishings/timber_frame_cracked/lineup.png)
 - [timber_frame_intact](furnishings/timber_frame_intact/lineup.png)
 - [tool_rack](furnishings/tool_rack/lineup.png)
 - [torture_rack](furnishings/torture_rack/lineup.png)
+- [valve](furnishings/valve/lineup.png)
+- [weapon_rack](furnishings/weapon_rack/lineup.png)
 - [winch](furnishings/winch/lineup.png)
 
 ### Jewelry
