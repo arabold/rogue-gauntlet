@@ -435,8 +435,12 @@ public partial class GameNarrator : Node
 	private static bool IsPoisonCondition(StatusCondition condition) =>
 		string.Equals(condition?.ResourceName, "Poisoned", StringComparison.OrdinalIgnoreCase);
 
+	/// <summary>
+	/// Poison is the poisoned condition. Damage over time that names another condition is not poison: a fire attack's burn
+	/// shows burning, which announces itself as a condition.
+	/// </summary>
 	private static bool IsPoisonBuff(Buff buff) =>
-		buff is PoisonBuff || IsPoisonCondition(buff?.Condition);
+		buff?.Condition != null ? IsPoisonCondition(buff.Condition) : buff is PoisonBuff;
 
 	private void OnPlayerDeath(Player player)
 	{

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/demon/demon_combat.tres" id="combat"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+InitialAction = 0
+DetectionRange = 16.0
+DetectionAngle = 100.0
+StayInHomeRoom = true
+RoamRadius = 3.0
+RoamPauseMin = 1.5
+RoamPauseMax = 3.5
+HitActionDuration = 0.5
+DyingActionDuration = 1.667
+Combat = ExtResource("combat")
+
+[resource]
+script = ExtResource("definition")
+Id = "demon"
+DisplayName = "Horned Demon"
+Archetype = 4
+BalanceDepth = 24.0
+MaxHealth = 103.0
+MoveSpeed = 4.0
+Armor = 4.5
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")
+ThreatLevel = 29.06

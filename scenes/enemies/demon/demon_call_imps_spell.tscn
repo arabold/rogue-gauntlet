@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/SummonSpell.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/magic/shared/SummonProfile.cs" id="profile"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/demon/imp_summoned.tscn" id="imp"]
+
+[sub_resource type="Resource" id="summon_profile"]
+resource_name = "Call Imps"
+script = ExtResource("profile")
+Monster = ExtResource("imp")
+BatchSize = 2
+MaximumAlive = 2
+MinimumDistance = 2.0
+MaximumDistance = 3.5
+
+[node name="CallImps" type="Node"]
+script = ExtResource("spell")
+Profile = SubResource("summon_profile")

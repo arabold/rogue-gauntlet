@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterBlinkAction.cs" id="blink_action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/surround.tres" id="flank"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="claw_contact"]
+[ext_resource type="Resource" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="departure"]
+[ext_resource type="Resource" path="res://scenes/effects/world/teleport_arrival/teleport_arrival.tres" id="arrival"]
+
+[sub_resource type="Resource" id="claw_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("claw_contact")
+PoiseDamage = 6.0
+HitStopDuration = 0.03
+FacingLockLead = 0.1
+WindUpTurnRate = 600.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="claw"]
+resource_name = "Claw"
+script = ExtResource("attack_action")
+Cooldown = 1.9
+MaximumRange = 1.5
+Attack = SubResource("claw_attack")
+Style = &"claw"
+Duration = 0.93
+MinDamage = 3.5
+MaxDamage = 7.5
+
+[sub_resource type="Resource" id="blink"]
+resource_name = "Blink"
+script = ExtResource("blink_action")
+Weight = 0.6
+Cooldown = 4.5
+MinimumRange = 2.0
+MaximumRange = 6.0
+MinimumDistance = 2.0
+MaximumDistance = 3.0
+Spread = 180.0
+Departure = ExtResource("departure")
+Arrival = ExtResource("arrival")
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Flank = ExtResource("flank")
+Actions = [SubResource("claw"), SubResource("blink")]
