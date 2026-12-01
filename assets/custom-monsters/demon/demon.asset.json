@@ -1,0 +1,82 @@
+{
+  "triangles": 10914,
+  "joints": 23,
+  "bounds": [
+    [
+      -2.328677081541541,
+      -0.25119315639321604,
+      -3.6386697341457497
+    ],
+    [
+      2.3364352552017333,
+      4.299558772407373,
+      3.322369281686282
+    ]
+  ],
+  "clips": [
+    "Death_A",
+    "Death_A_Pose",
+    "Hit_A",
+    "Idle_A",
+    "Melee_1H_Slash",
+    "Melee_2H_Attack",
+    "Melee_2H_Idle",
+    "Melee_2H_Slam",
+    "Melee_Unarmed_Idle",
+    "Melee_Unarmed_Punch",
+    "Melee_Unarmed_Smash",
+    "Running_A",
+    "Summon",
+    "Walking_A"
+  ],
+  "key": "demon/demon",
+  "rig": "large",
+  "roles": {
+    "Idle": "Idle_A",
+    "Walk": "Walking_A",
+    "Run": "Running_A",
+    "Punch": "Melee_Unarmed_Punch",
+    "Smash": "Melee_Unarmed_Smash",
+    "Slash": "Melee_1H_Slash",
+    "Slam": "Melee_2H_Slam",
+    "Summon": "Summon"
+  },
+  "loops": [
+    "Idle_A",
+    "Walking_A",
+    "Running_A",
+    "Melee_2H_Idle",
+    "Melee_Unarmed_Idle"
+  ],
+  "scale": 1.0,
+  "source_inputs": "58f39a76fbd3eb64e9ebb7a5cd57268f7266258de7a679554f9b7f9c808c573a",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "reference.prompt.txt",
+      "generator": "image-generator (Gemini image); inputs: KayKit large demon proportion reference, approved Orc Warrior concept, and approved Minotaur concept"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "gpt-image-2 image edit of reference.png, 2048 x 2048, quality high; first of two drafts",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true
+    },
+    "authoring": "demon_rigged.blend: built by `studio.py reconstruct build demon/demon` from reconstruction.json on KayKit's large brute rig (scale 1.0), with front-projected emissive amber eyes, emissive bracer/belt ember gems, tail omitted, and custom Summon clip authored over Idle_A."
+  }
+}
