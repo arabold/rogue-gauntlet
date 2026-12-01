@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/staff/staff_kobold.glb" id="1_glb"]
+[ext_resource type="Script" uid="uid://d3b0cqg4qa73" path="res://scenes/effects/FlickeringLight.cs" id="glow_light"]
+
+[node name="StaffKobold" type="Node3D"]
+
+[node name="staff_kobold" parent="." instance=ExtResource("1_glb")]
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0, 1.48, 0)
+
+[node name="GlowLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.38, 0)
+light_color = Color(0.25, 0.95, 0.55, 1)
+light_specular = 0.0
+omni_range = 3.0
+script = ExtResource("glow_light")
+Energy = 1.2

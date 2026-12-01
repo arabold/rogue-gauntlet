@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "Greatsword Hellfire",
+  "backend": "procedural",
+  "builder": "blade",
+  "design": {
+    "kind": "hellfire"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 2400,
+    "materials": 6,
+    "texture_size": 1024
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/greatsword/greatsword_hellfire.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Demonic flaming obsidian greatsword per objects/weapons/README.md. Grip-centered origin. No gameplay data."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt",
+    "generator": "image-generator (Gemini image) with surgical belt-pouch cleanup; inputs: approved Orc Warrior concept, Knight style reference, and KayKit tiefling horn-proportion reference"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "gpt-image-2 image edit of reference.png, 2048 x 2048, quality high; first of two drafts",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true
+  },
+  "authoring": "kobold_rigged.blend: built by `studio.py reconstruct build kobold/kobold` from reconstruction.json on KayKit's humanoid skeleton (scale 0.78), keeping the upturned reptilian tail weighted to hips and left-shoulder guard/left-hip pouch."
+}

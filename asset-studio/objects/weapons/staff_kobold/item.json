@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "Staff Kobold",
+  "backend": "procedural",
+  "builder": "staff",
+  "design": {
+    "kind": "kobold_staff"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 2400,
+    "materials": 6,
+    "texture_size": 1024
+  },
+  "export": {
+    "glb": "res://assets/custom-items/weapons/staff/staff_kobold.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Kobold shaman horned crystal staff per objects/weapons/README.md. Grip-centered origin. No gameplay data."
+  }
+}
