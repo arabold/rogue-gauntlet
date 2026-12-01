@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterPack" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/encounters/MonsterPack.cs" id="pack"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+FirstFloor = 3
+LastFloor = 4
+Weight = 2.0
+
+[resource]
+script = ExtResource("pack")
+Id = "ghoul_zombie_pair"
+Members = PackedStringArray("res://scenes/enemies/undead/ghoul.tscn", "res://scenes/enemies/undead/zombie_walker.tscn")
+Placements = [SubResource("placement_garrison")]

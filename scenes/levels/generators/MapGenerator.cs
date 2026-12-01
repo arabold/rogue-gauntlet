@@ -225,6 +225,7 @@ public partial class MapGenerator : Node3D
 		var region = new RoomRegion(Floor.Rooms.Count)
 		{
 			TypeId = room.Type?.Id ?? "",
+			Tags = room.Type?.Tags ?? [],
 			SlotId = member.SlotId,
 			MustTraverse = member.MustTraverse,
 			ReserveAccess = member.ReserveAccess,
@@ -627,7 +628,7 @@ public partial class MapGenerator : Node3D
 
 		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point))).ToList();
 		var roomSites = LandRoomSites(candidates, spawnPoints);
-		var drawn = MobFactory.CreatePacks(DungeonDepth, _level?.ThreatProfile, _random.Encounters, pools.Count, roomSites.Keys.ToHashSet());
+		var drawn = MobFactory.CreatePacks(CurrentPlace, _level?.ThreatProfile, _random.Encounters, pools.Count, roomSites.Keys.ToHashSet());
 		GD.Print($"Generating {drawn.Count} packs of {drawn.Sum(pack => pack.Members.Length)} monsters...");
 		// Pack IDs keep each pack's place in the draw, whichever habitat places it.
 		var byHabitat = drawn.Select((pack, index) => (Pack: pack, Index: index)).ToLookup(entry => entry.Pack.InWater);
@@ -696,24 +697,25 @@ public partial class MapGenerator : Node3D
 		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
 	}
 
-	/// <summary>Reachable room anchors with space around them before ordinary packs claim the floor.</summary>
-	private Dictionary<string, List<Vector3>> LandRoomSites(List<Vector3> candidates, List<Vector3> spawnPoints)
+	/// <summary>Reachable room anchors with space around them before ordinary packs claim the floor, by room tag.</summary>
+	private Dictionary<WorldTag, List<Vector3>> LandRoomSites(List<Vector3> candidates, List<Vector3> spawnPoints)
 	{
-		var sites = new Dictionary<string, List<Vector3>>();
+		var sites = new Dictionary<WorldTag, List<Vector3>>();
 		foreach (var point in candidates)
 		{
 			int roomId = Floor.RoomIdAt(point);
 			if (roomId < 0 || !Floor.IsReachable(point) || Floor.IsInGatekeeperArena(point) || Floor.IsBlockedSpawnPoint(point, spawnPoints)) continue;
-			string typeId = Floor.Rooms[roomId].TypeId;
-			if (string.IsNullOrEmpty(typeId)) continue;
-			if (!sites.TryGetValue(typeId, out var room)) sites.Add(typeId, room = []);
-			room.Add(point);
+			foreach (var tag in Floor.Rooms[roomId].Tags)
+			{
+				if (!sites.TryGetValue(tag, out var room)) sites.Add(tag, room = []);
+				room.Add(point);
+			}
 		}
 		return sites;
 	}
 
-	/// <summary>Among open room types, favor the most members' preferences, using their list order to break ties.</summary>
-	private bool TryPickPreferredSpawn(MonsterSpawnProfile[] profiles, IReadOnlyDictionary<string, List<Vector3>> roomSites,
+	/// <summary>Among open room tags, favor the most members' preferences, using their list order to break ties.</summary>
+	private bool TryPickPreferredSpawn(MonsterSpawnProfile[] profiles, IReadOnlyDictionary<WorldTag, List<Vector3>> roomSites,
 		List<Vector3> spawnPoints, out Vector3 anchor)
 	{
 		anchor = default;
@@ -722,13 +724,13 @@ public partial class MapGenerator : Node3D
 		var bestSites = new List<Vector3>();
 		int bestMatches = 0, bestRank = 0;
 		float chance = 0;
-		foreach (var (typeId, sites) in roomSites)
+		foreach (var (tag, sites) in roomSites)
 		{
 			int matches = 0, rank = 0;
 			float roomChance = 0;
 			foreach (var profile in profiles)
 			{
-				int index = profile.PreferenceRank(typeId);
+				int index = profile.PreferenceRank(tag);
 				if (index < 0) continue;
 				matches++;
 				rank += index;
@@ -975,7 +977,7 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>A floor with neither a gatekeeper nor a shop, which a unique plan may take over.</summary>
 	private bool IsOrdinaryFloor(uint depth) =>
-		MobFactory?.PlanEncounters(depth)?.GatekeeperId == null && Atlas?.ShopsAt(depth).Any() != true;
+		MobFactory?.PlanEncounters(Atlas?.Place(depth, RunSeed))?.GatekeeperId == null && Atlas?.ShopsAt(depth).Any() != true;
 
 	/// <summary>
 	/// Floor-wide choices every layout attempt shares: the realm, the special encounters (planned before anything else,
@@ -988,7 +990,7 @@ public partial class MapGenerator : Node3D
 			.Concat(Atlas?.Gauntlets?.Validate() ?? []).ToArray();
 		if (errors.Length > 0) throw new InvalidOperationException(string.Join("\n", errors));
 		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed);
-		_encounter = MobFactory?.PlanEncounters(DungeonDepth);
+		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
 		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null

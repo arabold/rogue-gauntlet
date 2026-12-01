@@ -26,6 +26,30 @@ public static partial class TestFactories
 		generator.Atlas = new WorldAtlas { Realms = [.. Load<WorldAtlas>(AtlasPath).Realms] };
 	}
 
+	/// <summary>
+	/// Gives <paramref name="generator"/> its own copy of its atlas in which realm <paramref name="realmId"/>'s special
+	/// encounters (gatekeeper, nest, mimic) are changed by <paramref name="change"/>, so a test stages them without touching
+	/// the shared realm.
+	/// </summary>
+	public static void ChangeRealmEncounters(MapGenerator generator, string realmId, System.Action<RealmEncounterProfile> change)
+	{
+		var atlas = generator.Atlas;
+		generator.Atlas = new WorldAtlas
+		{
+			Realms = [.. atlas.Realms.Select(realm => realm?.Id == realmId ? Changed(realm) : realm)],
+			UniqueFloorPlans = atlas.UniqueFloorPlans, Gauntlets = atlas.Gauntlets, Fountains = atlas.Fountains,
+		};
+
+		Realm Changed(Realm realm)
+		{
+			var copy = (Realm)realm.Duplicate();
+			var encounters = (RealmEncounterProfile)realm.Encounters.Duplicate();
+			change(encounters);
+			copy.Encounters = encounters;
+			return copy;
+		}
+	}
+
 	/// <summary>The authored world: the realms in descent order and the run's one-off floors.</summary>
 	public const string AtlasPath = "res://scenes/world/world_atlas.tres";
 

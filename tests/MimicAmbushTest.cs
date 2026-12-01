@@ -53,12 +53,8 @@ public class MimicAmbushTest
 	[TestCase]
 	public async Task EveryChestCanBeAMimicFromThePrisonOn()
 	{
-		var (runner, level) = await TestFactories.GenerateLevel(23, 7, configured =>
-		{
-			var prison = (RealmEncounterFactory)((RealmEncounterFactory)configured.MapGenerator.MobFactory).Fallback.Duplicate();
-			prison.MimicChance = 1;
-			configured.MapGenerator.MobFactory = prison;
-		});
+		var (runner, level) = await TestFactories.GenerateLevel(23, 7,
+			configured => TestFactories.ChangeRealmEncounters(configured.MapGenerator, "prison", encounters => encounters.MimicChance = 1));
 		using var cleanup = runner;
 		var mimics = level.MapGenerator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":chest:")).ToList();
 		AssertBool(mimics.Count > 0 && mimics.All(spawn => spawn.Scenes.Single().ResourcePath == Mimic)).IsTrue();

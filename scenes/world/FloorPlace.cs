@@ -8,6 +8,8 @@ using System.Linq;
 /// </summary>
 public sealed class FloorPlace
 {
+	/// <summary>The world the floor lies in, which places content relative to other realms' floors.</summary>
+	public WorldAtlas Atlas { get; }
 	public uint Depth { get; }
 	/// <summary>The realm's position in the descent, from 1: equipment of this tier enters here.</summary>
 	public int Tier { get; }
@@ -31,9 +33,10 @@ public sealed class FloorPlace
 	public IReadOnlySet<WorldTag> DescentMotifs { get; }
 	public ulong RunSeed { get; }
 
-	internal FloorPlace(uint depth, int tier, int floor, Realm realm, IReadOnlySet<WorldTag> motifs, WorldTag descentLook,
+	internal FloorPlace(WorldAtlas atlas, uint depth, int tier, int floor, Realm realm, IReadOnlySet<WorldTag> motifs, WorldTag descentLook,
 		IReadOnlySet<WorldTag> descentMotifs, ulong runSeed)
 	{
+		Atlas = atlas;
 		Depth = depth;
 		Tier = tier;
 		Floor = floor;

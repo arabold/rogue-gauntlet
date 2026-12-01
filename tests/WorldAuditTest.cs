@@ -21,7 +21,7 @@ public class WorldAuditTest
 	public void TheShippedWorldHasNoGaps()
 	{
 		var audit = WorldAudit.OfShippedContent(TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath), TestFactories.RoomPool(),
-			TestFactories.Load<MobFactory>("res://scenes/levels/encounters/sunken_garrison.tres"),
+			TestFactories.Load<MobFactory>(TestFactories.EncounterCatalogPath),
 			TestFactories.Load<ThreatProfile>("res://scenes/levels/encounters/threat_profile.tres"));
 		foreach (var finding in audit.Findings.Where(finding => finding.Kind != WorldFindingKind.Gap)) GD.Print(finding);
 		AssertArray(audit.Gaps.Select(finding => finding.ToString()).ToArray()).IsEmpty();

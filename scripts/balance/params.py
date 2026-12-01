@@ -200,7 +200,7 @@ POISE = dict(
 # swarms are bats, a lone fodder is a thieving nymph, and orc grunts come in pairs and threes. In the Sewer (depth 11)
 # rats return in packs and hordes, acid blobs ooze in alone or in twos and threes, snakes lie alone or in pairs, and
 # a spitting slime keeps watch alone. A realm's packs also return on later realms' floors, at a third of their weight
-# (RealmEncounterFactory.ReturningWeight); the floor model below plans only each realm's own packs.
+# (each placement's AfterwardsWeight); the floor model below plans only each realm's own packs.
 PACKS = [
     dict(name="rat pack",      first=1, last=0, weight=6, members=["swarmer"] * 3),
     dict(name="rat horde",     first=2, last=0, weight=3, members=["swarmer"] * 5),
@@ -252,7 +252,7 @@ HAZARDS = dict(per_run=2.5, first_depth=2, hits=1.0, rooms=dict(dart=1, fireball
 FLOOR = dict(
     budget=(7.1, 10.7),        # standard-monster equivalents per floor, packs costed as groups (`fit` sizes it)
     boss_budget_share=0.50,    # a boss floor spends this share of the budget before the boss (`fit` sizes it)
-    max_monsters=32,           # a floor stops adding packs once it holds this many (RealmEncounterFactory.MaximumMonsters)
+    max_monsters=32,           # a floor stops adding packs once it holds this many (EncounterCatalog.MaximumMonsters)
     clear_share=0.9,           # share of each floor's monsters an average hero kills
 )
 SUPPLY = dict(

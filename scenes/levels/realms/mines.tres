@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/worked.tres" id="tag_motif_worked"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystal_depths.tres" id="tag_motif_crystal_depths"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/mines_encounters.tres" id="encounters"]
 
 [sub_resource type="Resource" id="plan_mines_first"]
 script = ExtResource("choice")
@@ -81,6 +82,7 @@ MaximumFloors = 2
 
 [resource]
 script = ExtResource("realm")
+Encounters = ExtResource("encounters")
 Id = "mines"
 Tag = ExtResource("tag_realm_mines")
 Look = ExtResource("tag_look_jungle")

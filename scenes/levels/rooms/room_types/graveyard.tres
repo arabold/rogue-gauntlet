@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=45 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -33,6 +33,7 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/graves.tres" id="tag_room_graves"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("rectangle")
@@ -133,6 +134,7 @@ Headline = true
 
 [resource]
 script = ExtResource("room_type")
+Tags = [ExtResource("tag_room_graves")]
 Id = "graveyard"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_garrison")]

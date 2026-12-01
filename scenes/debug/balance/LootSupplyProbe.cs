@@ -60,7 +60,7 @@ public partial class LootSupplyProbe : Node
 		foreach (var spawn in level.MapGenerator.EnemySpawnPoints)
 		{
 			if (spawn.Scenes.Count == 0 || level.Floor.IsNest(spawn)) continue;
-			var definition = RealmEncounterFactory.DefinitionOf(spawn.Scenes[0]);
+			var definition = EncounterCatalog.DefinitionOf(spawn.Scenes[0]);
 			Sample(totals, definition?.Loot, depth, samples, spawn.PersistentId);
 			totals["monsters"] = totals.GetValueOrDefault("monsters") + 1;
 		}

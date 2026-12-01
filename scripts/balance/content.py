@@ -307,13 +307,37 @@ def _poise(g: Group, definition: R.TextResource, name: str, archetype: str):
 
 # --- Encounters -----------------------------------------------------------------------------------
 
-def _realms(match=None):
-    """Every realm encounter resource (`RealmEncounterFactory`): the packs its floors spawn."""
-    for path in sorted(R.ROOT.glob("scenes/**/*.tres")):
-        if _selected(path, match):
-            with path.open() as text:
-                if 'script_class="RealmEncounterFactory"' in text.readline():
-                    yield R.load(path)
+ATLAS = "res://scenes/world/world_atlas.tres"
+ENCOUNTER_CATALOG = "res://scenes/levels/encounters/encounter_catalog.tres"
+
+
+def _realms() -> list[dict]:
+    """The realms from the surface down (`WorldAtlas.Realms`): ID, tag ID, depths, file and section."""
+    atlas = R.load(ATLAS)
+    realms, first = [], 1
+    for ref in atlas.get(atlas.main, "Realms", []):
+        rf, rs = atlas.follow(ref)
+        count = int(rf.get(rs, "FloorCount", 5))
+        tf, ts = rf.follow(rf.get(rs, "Tag"))
+        realms.append(dict(id=rf.get(rs, "Id"), tag=tf.get(ts, "Id"), first=first, last=first + count - 1, file=rf, section=rs))
+        first += count
+    return realms
+
+
+def _placements():
+    """Every pack placement in the encounter catalog by the realm tag it requires: (pack file, placement section, members)."""
+    catalog = R.load(ENCOUNTER_CATALOG)
+    placed = defaultdict(list)
+    for ref in catalog.get(catalog.main, "Packs", []):
+        pf, ps = catalog.follow(ref)
+        members = pf.get(ps, "Members", [])
+        for placement in pf.get(ps, "Placements", []):
+            lf, ls = pf.follow(placement)
+            for tag in lf.get(ls, "Requires", []):
+                tf, ts = lf.follow(tag)
+                if int(tf.get(ts, "Kind", 0)) == 1:  # WorldTagKind.Realm
+                    placed[tf.get(ts, "Id")].append((pf, ls, members))
+    return placed
 
 
 def _definition_of(scene: str):
@@ -352,12 +376,13 @@ def _window(pack: dict, first: int, last: int) -> tuple[int, int]:
 
 def encounters(match=None) -> Group:
     """
-    Each realm's packs against the model's (`params.PACKS`, which floor costs and the XP ladder come from). An entry
-    matches the model pack with the same archetypes and takes its weight and its depth window, starting no earlier than
-    the realm's first floor and ending where the model's pack ends (open by default): a pack stays available after its
-    realm and returns on later realms' floors (`RealmEncounterFactory.ReturningWeight`). A realm may introduce a pack
-    later than the model does (the spider on the Garrison's third floor), so only an entry starting too early is off.
-    Its monsters must be authored for the realm's middle floor, and its gatekeeper for its last.
+    Each realm's packs against the model's (`params.PACKS`, which floor costs and the XP ladder come from). Packs live in
+    the encounter catalog, each placed in the realms it belongs to (`MonsterPack.Placements`). A placement matches the
+    model pack with the same archetypes and takes its weight and its window: from the realm floor where the model's pack
+    starts to where it ends. A realm may introduce a pack later than the model does (the spider on the Garrison's third
+    floor), so only a placement starting too early is off. An open window keeps the pack returning below its realm at the
+    placement's `AfterwardsWeight`; one the model ends returns nowhere. Its monsters must be authored for the realm's
+    middle floor, and its gatekeeper (`Realm.Encounters`) for its last.
     """
     g = Group("Encounters", headers=["realm", "pack", "members", "weight", "derived", "depths", "derived"])
     model = {}
@@ -366,48 +391,65 @@ def encounters(match=None) -> Group:
         if key in model:
             raise SystemExit(f"params.PACKS: {model[key]['name']} and {p['name']} have the same members")
         model[key] = p
-    for f in _realms(match):
-        s = f.main
-        realm = f.get(s, "RealmName") or f.path.stem
-        first = int(f.get(s, "FirstDepth"))
-        last = first + int(f.get(s, "FloorCount")) - 1
+    placed = _placements()
+    for realm in _realms():
+        name, first, last = realm["id"], realm["first"], realm["last"]
+        selected = _selected(realm["file"].path, match)
+        entries = [entry for entry in placed[realm["tag"]] if selected or _selected(entry[0].path, match)]
+        if not selected and not entries:
+            continue
+        if not placed[realm["tag"]]:
+            g.note(f"{name}: no pack is placed here; its floors use the development fallback")
+            continue
         matched = Counter()
-        entries = [f.follow(ref) for ref in f.get(s, "Entries", [])]
-        scenes = sorted({path for ef, entry in entries for path in ef.get(entry, "Members", [])})
-        notes = [_authored_for(realm, path, M.authored_depth(first)) for path in scenes]
-        gatekeeper = f.get(s, "GatekeeperScene")
-        if isinstance(gatekeeper, R.Ref):
-            notes.append(_authored_for(realm, f.ext_path(gatekeeper.id), last))
+        scenes = sorted({path for _, _, members in entries for path in members})
+        notes = [_authored_for(name, path, M.authored_depth(first)) for path in scenes]
+        encounters_ref = realm["file"].get(realm["section"], "Encounters")
+        if isinstance(encounters_ref, R.Ref):
+            ef, es = realm["file"].follow(encounters_ref)
+            gatekeeper = ef.get(es, "GatekeeperScene")
+            if isinstance(gatekeeper, R.Ref):
+                notes.append(_authored_for(name, ef.ext_path(gatekeeper.id), last))
         for note in filter(None, notes):
             g.note(note)
-        for ef, entry in entries:
-            members = [_member(path) for path in ef.get(entry, "Members", [])]
-            counts = Counter(name for name, _ in members)
-            shown = ", ".join(f"{name} x{n}" if n > 1 else name for name, n in counts.items())
+        for pf, ls, paths in entries:
+            members = [_member(path) for path in paths]
+            counts = Counter(member for member, _ in members)
+            shown = ", ".join(f"{member} x{n}" if n > 1 else member for member, n in counts.items())
             pack = model.get(tuple(sorted(a for _, a in members)))
             if pack is None:
-                g.note(f"{realm}: the model has no pack of {shown} "
+                g.note(f"{name}: the model has no pack of {shown} "
                        f"({', '.join(a for _, a in members)}); add one to params.PACKS")
                 continue
             matched[pack["name"]] += 1
             lo, hi = _window(pack, first, last)
             if lo > hi:
-                g.note(f"{realm}: {shown} is the model's {pack['name']}, which spawns at depths "
+                g.note(f"{name}: {shown} is the model's {pack['name']}, which spawns at depths "
                        f"{pack['first']}-{pack['last'] or ''}, outside the realm's {first}-{last}")
                 continue
-            label = f"{realm}: {pack['name']}"
-            lo = max(lo, int(ef.get(entry, "MinimumDepth", 1)))
-            for key, target in (("Weight", pack["weight"]), ("MinimumDepth", lo), ("MaximumDepth", pack["last"])):
-                g.add(label, ef, entry, key, target, exact=True)
-            g.rows.append([realm, pack["name"], shown, ef.get(entry, "Weight"), pack["weight"],
-                           f"{ef.get(entry, 'MinimumDepth')}-{ef.get(entry, 'MaximumDepth') or ''}", f"{lo}-{pack['last'] or ''}"])
+            label = f"{name}: {pack['name']}"
+            lo = max(lo, first + int(pf.get(ls, "FirstFloor", 1)) - 1)
+            g.add(label, pf, ls, "Weight", float(pack["weight"]), exact=True)
+            g.add(label, pf, ls, "FirstFloor", lo - first + 1, exact=True)
+            if pack["last"] and pack["last"] <= last:
+                g.add(label, pf, ls, "LastFloor", pack["last"] - first + 1, exact=True)
+                g.add(label, pf, ls, "AfterwardsWeight", 0, exact=True)
+            elif pack["last"]:
+                g.note(f"{label}: the model ends it at depth {pack['last']}, past the realm, which a placement cannot "
+                       "express; it returns on every deeper floor")
+            else:
+                g.add(label, pf, ls, "LastFloor", 0, exact=True)
+            authored_last = int(pf.get(ls, "LastFloor", 0))
+            g.rows.append([name, pack["name"], shown, pf.get(ls, "Weight"), pack["weight"],
+                           f"{first + int(pf.get(ls, 'FirstFloor', 1)) - 1}-{first + authored_last - 1 if authored_last else ''}",
+                           f"{lo}-{pack['last'] or ''}"])
         for p in P.PACKS:
             lo, hi = _window(p, first, last)
             if lo <= hi and not matched[p["name"]]:
-                g.note(f"{realm}: no pack of the model's {p['name']} ({', '.join(p['members'])}), "
+                g.note(f"{name}: no pack of the model's {p['name']} ({', '.join(p['members'])}), "
                        f"which spawns at depths {lo}-{hi}")
             elif matched[p["name"]] > 1:
-                g.note(f"{realm}: {matched[p['name']]} entries are the model's {p['name']}; "
+                g.note(f"{name}: {matched[p['name']]} placements are the model's {p['name']}; "
                        f"each takes its weight, so together they spawn more often than the model plans")
     return g
 

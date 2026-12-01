@@ -168,29 +168,24 @@ public class MonsterRosterTest
 	}
 
 	[TestCase]
-	public void SpawnEntryDepthBoundsAreInclusiveAndAZeroMaximumIsOpenEnded()
-	{
-		using var entry = new MobSpawnEntry { MinimumDepth = 2, MaximumDepth = 3 };
-		AssertBool(entry.EligibleAt(1)).IsFalse();
-		AssertBool(entry.EligibleAt(2) && entry.EligibleAt(3)).IsTrue();
-		AssertBool(entry.EligibleAt(4)).IsFalse();
-		entry.MaximumDepth = 0;
-		AssertBool(entry.EligibleAt(20)).IsTrue();
-	}
-
-	[TestCase]
 	public void InvalidPoolBoundsAndUnaffordableContentFailBeforeRandomSelection()
 	{
-		var source = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
+		var source = TestFactories.Load<EncounterCatalog>(TestFactories.EncounterCatalogPath);
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
 		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
-		using var factory = (RealmEncounterFactory)source.Duplicate();
-		factory.Entries = new[] { new MobSpawnEntry { Members = source.Entries[0].Members, MinimumDepth = 3, MaximumDepth = 2 } };
-		AssertBool(factory.ValidatePool(1, threat).Any(error => error.Contains("depth bounds"))).IsTrue();
-		factory.Entries = new[] { new MobSpawnEntry { Members = source.Entries[0].Members } };
+		var place = atlas.Place(1, 1);
+		MonsterPack Pack(int first, int last) => new()
+		{
+			Id = "test", Members = source.Packs[0].Members,
+			Placements = [new PlacementProfile { Requires = [atlas.Realms[0].Tag], FirstFloor = first, LastFloor = last }],
+		};
+		using var backwards = new EncounterCatalog { Packs = [Pack(3, 2)] };
+		AssertBool(backwards.Validate().Any(error => error.Contains("window"))).IsTrue();
+		using var catalog = new EncounterCatalog { Packs = [Pack(1, 0)] };
 		using var starved = new ThreatProfile { FirstFloorBudget = 0.01f, LastFloorBudget = 0.01f };
-		AssertBool(factory.ValidatePool(1, starved).Any(error => error.Contains("affordable"))).IsTrue();
-		AssertBool(factory.ValidatePool(1, null).Any(error => error.Contains("ThreatProfile"))).IsTrue();
-		AssertString(string.Join("; ", source.ValidatePool(1, threat))).IsEmpty();
+		AssertBool(catalog.ValidatePool(place, starved).Any(error => error.Contains("affordable"))).IsTrue();
+		AssertBool(catalog.ValidatePool(place, null).Any(error => error.Contains("ThreatProfile"))).IsTrue();
+		AssertString(string.Join("; ", source.Validate().Concat(source.ValidatePool(place, threat)))).IsEmpty();
 	}
 
 	/// <summary>Movement and tactical strategies report tuning that cannot work.</summary>

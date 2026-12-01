@@ -14,55 +14,69 @@ public class RealmEncounterTest
 	[TestCase]
 	public void BudgetsAreDeterministicScopedAndKeepMonsterLimits()
 	{
-		var factory = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
-		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
-		// Every floor down the chain spends its budget the same way, on its realm's packs and those returning to it.
+		var (catalog, atlas, threat) = World();
+		// Every floor with a cast of its own spends its budget the same way, on its own packs and those returning to it.
 		bool limitReached = false;
 		var definitions = new Dictionary<string, MonsterDefinition>();
-		for (var realm = factory; realm != null; realm = realm.Fallback as RealmEncounterFactory)
-			for (uint depth = realm.FirstDepth; realm.ContainsDepth(depth); depth++)
-				limitReached |= AssertBudgetSpent(factory, realm, depth, threat, definitions);
+		for (uint depth = 1; depth <= atlas.LastDepthOf(atlas.Realms[^1]); depth++)
+		{
+			var place = atlas.Place(depth, 1);
+			if (catalog.HasCastAt(place)) limitReached |= AssertBudgetSpent(catalog, place, threat, definitions);
+		}
 		// Some limited monster spawns on a floor, up to its limit: limits thin a monster out without removing it.
 		AssertBool(limitReached).IsTrue();
-		AssertBool(factory.ContainsDepth(0)).IsFalse();
-		AssertBool(factory.ContainsDepth(TestFactories.GarrisonGatekeeperDepth)).IsTrue();
-		AssertBool(factory.ContainsDepth(TestFactories.GarrisonGatekeeperDepth + 1)).IsFalse();
 	}
 
-	/// <summary>
-	/// The packs a floor at <paramref name="depth"/> of <paramref name="realm"/> draws when the chain starts at
-	/// <paramref name="head"/>: the realm's own and those of every earlier realm whose window still reaches the depth.
-	/// </summary>
-	private static MobSpawnEntry[] PoolAt(RealmEncounterFactory head, RealmEncounterFactory realm, uint depth)
+	/// <summary>The authored catalog, atlas and threat profile.</summary>
+	private static (EncounterCatalog Catalog, WorldAtlas Atlas, ThreatProfile Threat) World() =>
+		(TestFactories.Load<EncounterCatalog>(TestFactories.EncounterCatalogPath), TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath),
+			TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath));
+
+	/// <summary>The packs a floor at <paramref name="place"/> may draw: those at home there and those returning to it.</summary>
+	private static MonsterPack[] PoolAt(EncounterCatalog catalog, FloorPlace place) =>
+		catalog.Packs.Where(pack => pack.Placements.Where((placement, index) =>
+			placement.Admits(place, pack.PlacementKey(index)) || placement.AfterwardsAt(place, pack.PlacementKey(index)) > 0).Any()).ToArray();
+
+	/// <summary>A copy of <paramref name="pack"/> whose placements end with their windows, so no realm's monsters return.</summary>
+	private static MonsterPack WithoutReturns(MonsterPack pack)
 	{
-		var pool = new List<MobSpawnEntry>();
-		for (var link = head; link != null; link = link == realm ? null : link.Fallback as RealmEncounterFactory)
-			pool.AddRange(link.Entries.Where(entry => entry.EligibleAt(depth)));
-		return pool.ToArray();
+		var copy = (MonsterPack)pack.Duplicate();
+		copy.Placements = [.. pack.Placements.Select(placement =>
+		{
+			var ended = (PlacementProfile)placement.Duplicate();
+			ended.AfterwardsWeight = 0;
+			return ended;
+		})];
+		return copy;
 	}
 
+	/// <summary>Whether <paramref name="pack"/> is placed in the realm <paramref name="realmId"/>.</summary>
+	private static bool PlacedIn(MonsterPack pack, string realmId) =>
+		pack.Placements.Any(placement => placement.Requires.Any(tag => tag.Kind == WorldTagKind.Realm && tag.Id == realmId));
+
 	/// <summary>
-	/// Checks eight seeded floors at <paramref name="depth"/>, drawn through <paramref name="head"/>: each spends its budget
-	/// on whole packs and never fields more of a monster than its <see cref="MonsterDefinition.MaximumPerFloor"/>. Returns
-	/// whether a limited monster spawned. <paramref name="definitions"/> caches each member scene's definition across
-	/// depths, so each scene loads once.
+	/// Checks eight seeded floors at <paramref name="place"/>: each spends its budget on whole packs and never fields more
+	/// of a monster than its <see cref="MonsterDefinition.MaximumPerFloor"/>. Returns whether a limited monster spawned.
+	/// <paramref name="definitions"/> caches each member scene's definition across depths, so each scene loads once.
 	/// </summary>
-	private static bool AssertBudgetSpent(RealmEncounterFactory head, RealmEncounterFactory realm, uint depth, ThreatProfile threat,
+	private static bool AssertBudgetSpent(EncounterCatalog catalog, FloorPlace place, ThreatProfile threat,
 		Dictionary<string, MonsterDefinition> definitions)
 	{
-		var pool = PoolAt(head, realm, depth);
-		foreach (string path in pool.SelectMany(e => e.Members).Distinct().Where(path => !definitions.ContainsKey(path)))
-			definitions[path] = RealmEncounterFactory.DefinitionOf(TestFactories.Load<PackedScene>(path));
+		uint depth = place.Depth;
+		var pool = PoolAt(catalog, place);
+		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().Where(path => !definitions.ContainsKey(path)))
+			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
 		// Without pools to lurk in, the floor draws no water packs.
-		var costs = pool.Where(e => !RealmEncounterFactory.LivesInWater(e.Members.Select(path => definitions[path])))
-			.ToDictionary(e => e, e => RealmEncounterFactory.Cost(e, depth, threat));
+		var costs = pool.Where(pack => !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
+			.ToDictionary(pack => pack, pack => EncounterCatalog.Cost(pack, depth, threat));
+		float budget = EncounterCatalog.FloorBudget(place, threat);
 		bool limited = false;
 		for (ulong seed = 1; seed <= 8; seed++)
 		{
 			using var a = GenerationRandom.Create(seed, GenerationRandom.Monsters);
 			using var b = GenerationRandom.Create(seed, GenerationRandom.Monsters);
-			var first = Members(head.CreatePacks(depth, threat, a));
-			var second = Members(head.CreatePacks(depth, threat, b));
+			var first = Members(catalog.CreatePacks(place, threat, a));
+			var second = Members(catalog.CreatePacks(place, threat, b));
 			AssertString(Fingerprint(first)).IsEqual(Fingerprint(second));
 			var spawned = first.SelectMany(pack => pack).GroupBy(path => definitions[path]).ToDictionary(kind => kind.Key, kind => kind.Count());
 			foreach (var (definition, count) in spawned.Where(pair => pair.Key.MaximumPerFloor > 0))
@@ -74,54 +88,40 @@ public class RealmEncounterTest
 			// The floor spends its budget on whole packs until no eligible pack still fits within the monsters' limits.
 			float spent = first.Sum(pack => costs.First(pair => pair.Key.Members.SequenceEqual(pack)).Value);
 			var byId = spawned.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
-			float cheapest = costs.Where(pair => RealmEncounterFactory.WithinLimits(pair.Key.Members.Select(path => definitions[path]), byId))
+			float cheapest = costs.Where(pair => EncounterCatalog.WithinLimits(pair.Key.Members.Select(path => definitions[path]), byId))
 				.Select(pair => pair.Value).DefaultIfEmpty(float.PositiveInfinity).Min();
-			AssertBool(first.Length > 0 && spent <= realm.FloorBudget(depth, threat) + 1e-4f).IsTrue();
-			AssertBool(first.Sum(pack => pack.Length) >= RealmEncounterFactory.MaximumMonsters
-				|| realm.FloorBudget(depth, threat) - spent < cheapest).IsTrue();
+			AssertBool(first.Length > 0 && spent <= budget + 1e-4f).IsTrue();
+			AssertBool(first.Sum(pack => pack.Length) >= EncounterCatalog.MaximumMonsters || budget - spent < cheapest).IsTrue();
 		}
 		return limited;
 	}
 
 	/// <summary>
-	/// A pack stays available after the realm that introduces it: drawn through the chain, later realms field earlier
-	/// realms' monsters, less often than their own, while a realm asked directly (or one with no returning weight) fields
-	/// only its own.
+	/// A pack keeps returning below the realm that introduces it: later realms field earlier realms' monsters, less often
+	/// than their own, while a catalog whose placements end with their windows fields only each realm's own.
 	/// </summary>
 	[TestCase]
 	public void PacksReturnOnLaterRealmsLessOftenThanTheRealmsOwn()
 	{
-		var head = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
-		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
-		var sewer = (RealmEncounterFactory)((RealmEncounterFactory)head.Fallback).Fallback;
-		var earlier = head.Entries.Concat(((RealmEncounterFactory)head.Fallback).Entries).SelectMany(entry => entry.Members).ToHashSet();
-		var own = sewer.Entries.SelectMany(entry => entry.Members).ToHashSet();
+		var (catalog, atlas, threat) = World();
+		var place = atlas.Place(atlas.DepthOf(atlas.Realms.Single(realm => realm.Id == "sewer"), 3), 1);
+		var earlier = catalog.Packs.Where(pack => PlacedIn(pack, "garrison") || PlacedIn(pack, "prison")).SelectMany(pack => pack.Members).ToHashSet();
+		var own = catalog.Packs.Where(pack => PlacedIn(pack, "sewer")).SelectMany(pack => pack.Members).ToHashSet();
+		using var closed = new EncounterCatalog { Packs = [.. catalog.Packs.Select(WithoutReturns)] };
 		int returning = 0, native = 0;
 		for (ulong seed = 1; seed <= 6; seed++)
 		{
 			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
-			var packs = Members(head.CreatePacks(13, threat, rng));
+			var packs = Members(catalog.CreatePacks(place, threat, rng));
 			returning += packs.Count(pack => pack.All(earlier.Contains) && !pack.All(own.Contains));
 			native += packs.Count(pack => pack.All(own.Contains));
 			using var direct = GenerationRandom.Create(seed, GenerationRandom.Monsters);
-			AssertBool(Members(sewer.CreatePacks(13, threat, direct)).SelectMany(pack => pack).All(own.Contains)).IsTrue();
+			AssertBool(Members(closed.CreatePacks(place, threat, direct)).SelectMany(pack => pack).All(own.Contains)).IsTrue();
 		}
 		AssertInt(returning).IsGreater(0);
 		AssertInt(native).IsGreater(returning);
-		var closed = (RealmEncounterFactory)head.Duplicate();
-		var prison = (RealmEncounterFactory)head.Fallback.Duplicate();
-		var closedSewer = (RealmEncounterFactory)sewer.Duplicate();
-		closed.Fallback = prison;
-		prison.Fallback = closedSewer;
-		closedSewer.ReturningWeight = 0;
-		using var none = GenerationRandom.Create(1, GenerationRandom.Monsters);
-		AssertBool(Members(closed.CreatePacks(13, threat, none)).SelectMany(pack => pack).All(own.Contains)).IsTrue();
 	}
 
-	/// <summary>
-	/// The realms after the Garrison, down its fallback chain, with the monsters each fields, its nest and its gatekeeper
-	/// (null while the realm has none yet).
-	/// </summary>
 	private const string Tentacle = "res://scenes/enemies/tentacle/sewer_tentacle.tscn";
 
 	private static readonly string[] GarrisonCast =
@@ -130,43 +130,45 @@ public class RealmEncounterTest
 		"res://scenes/enemies/skeleton/skeleton_crossbow.tscn", "res://scenes/enemies/skeleton/skeleton_mage.tscn", "res://scenes/enemies/spider/giant_spider.tscn", "res://scenes/enemies/spider/spiderling.tscn",
 	];
 
-	private static readonly (string Name, string[] Cast, string Nest, string Gatekeeper)[] LaterRealms =
+	/// <summary>
+	/// The realms after the Garrison with the monsters each fields, its nest and its gatekeeper (null while the realm has
+	/// none yet).
+	/// </summary>
+	private static readonly (string Id, string[] Cast, string Nest, string Gatekeeper)[] LaterRealms =
 	[
-		("The Prison", ["res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_spearman.tscn",
+		("prison", ["res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_spearman.tscn",
 			"res://scenes/enemies/orc/orc_shaman.tscn", "res://scenes/enemies/orc/orc_captain.tscn", "res://scenes/enemies/bat/giant_bat.tscn",
 			"res://scenes/enemies/nymph/nymph.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/minotaur/minotaur.tscn"),
-		("The Sewer", ["res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/snake/snake.tscn",
+		("sewer", ["res://scenes/enemies/rat/sewer_rat.tscn", "res://scenes/enemies/slime/acid_blob.tscn", "res://scenes/enemies/snake/snake.tscn",
 			"res://scenes/enemies/slime/spitting_slime.tscn", Tentacle],
 			"res://scenes/levels/encounters/slime_vat.tscn", "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"),
-		("The Mines", ["res://scenes/enemies/golem/stone_golem.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/snake/snake.tscn"],
+		("mines", ["res://scenes/enemies/golem/stone_golem.tscn", "res://scenes/enemies/bat/giant_bat.tscn", "res://scenes/enemies/snake/snake.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", null),
 	];
 
 	[TestCase]
 	public void LaterRealmsFieldTheirOwnCastsAndEndOnTheirGatekeeper()
 	{
-		var realm = TestFactories.Load<RealmEncounterFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
-		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
-		foreach (var (name, cast, _, gatekeeper) in LaterRealms)
+		var (catalog, atlas, threat) = World();
+		using var closed = new EncounterCatalog { Packs = [.. catalog.Packs.Select(WithoutReturns)] };
+		foreach (var (id, cast, _, gatekeeper) in LaterRealms)
 		{
-			uint previousLast = realm.FirstDepth + realm.FloorCount - 1;
-			realm = (RealmEncounterFactory)realm.Fallback;
-			AssertString(realm.RealmName).IsEqual(name);
-			AssertInt((int)realm.FirstDepth).IsEqual((int)previousLast + 1);
-			uint last = realm.FirstDepth + realm.FloorCount - 1;
-			for (uint depth = realm.FirstDepth; depth <= last; depth++)
+			var realm = atlas.Realms.Single(realm => realm.Id == id);
+			for (int floor = 1; floor <= realm.FloorCount; floor++)
 			{
-				using var rng = GenerationRandom.Create(depth, GenerationRandom.Monsters);
-				AssertBool(Members(realm.CreatePacks(depth, threat, rng)).SelectMany(pack => pack).All(cast.Contains))
-					.OverrideFailureMessage($"{name} depth {depth}").IsTrue();
+				var place = atlas.Place(atlas.DepthOf(realm, floor), 1);
+				using var rng = GenerationRandom.Create(place.Depth, GenerationRandom.Monsters);
+				AssertBool(Members(closed.CreatePacks(place, threat, rng)).SelectMany(pack => pack).All(cast.Contains))
+					.OverrideFailureMessage($"{id} depth {place.Depth}").IsTrue();
 			}
 			// Its last floor holds its gatekeeper and keeps the gatekeeper's share of the budget; a realm without one yet
 			// ends on an ordinary floor that spends a full floor's budget.
-			var plan = realm.PlanEncounters(last);
-			AssertString(plan.Gatekeeper?.ResourcePath).OverrideFailureMessage(name).IsEqual(gatekeeper);
-			AssertBool(plan.GatekeeperId != null).OverrideFailureMessage(name).IsEqual(gatekeeper != null);
-			AssertFloat(realm.FloorBudget(last, threat)).IsEqual(threat.FloorBudget(last, gatekeeper != null));
+			var last = atlas.Place(atlas.LastDepthOf(realm), 1);
+			var plan = catalog.PlanEncounters(last);
+			AssertString(plan.Gatekeeper?.ResourcePath).OverrideFailureMessage(id).IsEqual(gatekeeper);
+			AssertBool(plan.GatekeeperId != null).OverrideFailureMessage(id).IsEqual(gatekeeper != null);
+			AssertFloat(EncounterCatalog.FloorBudget(last, threat)).IsEqual(threat.FloorBudget(last.Depth, gatekeeper != null));
 		}
 	}
 
@@ -228,7 +230,8 @@ public class RealmEncounterTest
 		var level = runner.Scene().GetNode<Level>("Level");
 		AssertBool(level.CanDescend).IsTrue();
 		// Depth 1 draws from the realm's own packs, not the fallback.
-		var realmMembers = ((RealmEncounterFactory)level.MapGenerator.MobFactory).Entries.SelectMany(entry => entry.Members).ToHashSet();
+		var catalog = (EncounterCatalog)level.MapGenerator.MobFactory;
+		var realmMembers = catalog.PacksAtHome(level.MapGenerator.CurrentPlace).SelectMany(pack => pack.Members).ToHashSet();
 		AssertBool(level.MapGenerator.EnemySpawnPoints.All(p => realmMembers.Contains(p.Scenes[0].ResourcePath))).IsTrue();
 
 		level.ConfigureGeneration(new RunState(12345), 2, null, null);
@@ -276,9 +279,9 @@ public class RealmEncounterTest
 			int xp = player.Stats.Xp;
 			boss.HealthComponent.TakeDamage(1000);
 			// Its threat level and the gatekeeper bonus pay more than any ordinary monster of the realm.
-			var realm = (RealmEncounterFactory)level.MapGenerator.MobFactory;
-			int OrdinaryXp(string path) => level.ThreatProfile.Xp(RealmEncounterFactory.DefinitionOf(TestFactories.Load<PackedScene>(path)));
-			int ordinaryBest = realm.Entries.SelectMany(entry => entry.Members).Distinct().Max(OrdinaryXp);
+			string realm = level.MapGenerator.CurrentRealm.Id;
+			int OrdinaryXp(string path) => level.ThreatProfile.Xp(EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)));
+			int ordinaryBest = catalog.Packs.Where(pack => PlacedIn(pack, realm)).SelectMany(pack => pack.Members).Distinct().Max(OrdinaryXp);
 			AssertInt(player.Stats.Xp - xp).IsGreater(ordinaryBest);
 			await TestFactories.AwaitDescentUnlocked(runner);
 		}
@@ -297,9 +300,7 @@ public class RealmEncounterTest
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
-		var realm = (RealmEncounterFactory)level.MapGenerator.MobFactory.Duplicate();
-		realm.GatekeeperScene = null;
-		level.MapGenerator.MobFactory = realm;
+		TestFactories.ChangeRealmEncounters(level.MapGenerator, "garrison", encounters => encounters.GatekeeperScene = null);
 		level.ConfigureGeneration(new RunState(12345), TestFactories.GarrisonGatekeeperDepth, null, null);
 		level.Generate();
 		AssertObject(level.Floor).IsNotNull();

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
+[ext_resource type="Resource" path="res://scenes/levels/encounters/sewer_encounters.tres" id="encounters"]
 
 [sub_resource type="Resource" id="plan_cluster_large"]
 script = ExtResource("choice")
@@ -67,6 +68,7 @@ MaximumFloors = 1
 
 [resource]
 script = ExtResource("realm")
+Encounters = ExtResource("encounters")
 Id = "sewer"
 Tag = ExtResource("tag_realm_sewer")
 Look = ExtResource("tag_look_sewer")

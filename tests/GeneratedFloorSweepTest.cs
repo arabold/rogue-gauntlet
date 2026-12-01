@@ -435,7 +435,7 @@ public class GeneratedFloorSweepTest
 			var generator = level.MapGenerator;
 			TestFactories.UseAuthoredRealms(generator);
 			TestFactories.WireLootScenes(generator);
-			generator.MobFactory = TestFactories.Load<MobFactory>("res://scenes/levels/encounters/sunken_garrison.tres");
+			generator.MobFactory = TestFactories.Load<MobFactory>(TestFactories.EncounterCatalogPath);
 			var contracts = new FloorContracts();
 			uint[] realmDepths = [TestFactories.GarrisonGatekeeperDepth, TestFactories.ThemeDepths[1], TestFactories.ThemeDepths[2]];
 			int gatekeepersChecked = 0;

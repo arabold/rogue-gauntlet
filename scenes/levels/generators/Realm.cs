@@ -8,8 +8,8 @@ using Godot;
 /// steps name the looks they are built in (<see cref="WorldTag.Allows"/>), and a realm builds with the content of its
 /// <see cref="Look"/>, so realms that share a look share that content. Rooms come to its floors through placements that
 /// require its <see cref="Tag"/> (<see cref="RoomDefinition.Placements"/>, drawn by <see cref="RealmFloor"/>). The realm
-/// adds its motifs, corridor tiles, the floor plans its floors build from, its boss floor and the shops on its floors.
-/// Encounters stay with the generator's mob factory.
+/// adds its motifs, corridor tiles, the floor plans its floors build from, its boss floor, the shops on its floors and its
+/// special encounters. Its ordinary monsters come by their placements from the generator's <see cref="EncounterCatalog"/>.
 /// </summary>
 [Tool, GlobalClass]
 public partial class Realm : Resource
@@ -32,6 +32,8 @@ public partial class Realm : Resource
 	[Export] public Color AmbientTint { get; set; } = Colors.White;
 	/// <summary>Keepers the generator stands on the realm's floors, each on the floor its placement names.</summary>
 	[Export] public ShopPlacementProfile[] Shops { get; set; } = [];
+	/// <summary>The realm's nest, gatekeeper and mimic; none leaves its floors without special encounters.</summary>
+	[Export] public RealmEncounterProfile Encounters { get; set; }
 	/// <summary>Themes some of the realm's floors carry; rooms and furnishing steps that name one appear only there.</summary>
 	[Export] public RealmMotif[] Motifs { get; set; } = [];
 

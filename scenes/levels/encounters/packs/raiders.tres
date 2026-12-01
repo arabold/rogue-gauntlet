@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MonsterPack" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/encounters/MonsterPack.cs" id="pack"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+Weight = 2.0
+AfterwardsWeight = 0.33
+
+[resource]
+script = ExtResource("pack")
+Id = "raiders"
+Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/nymph/nymph.tscn")
+Placements = [SubResource("placement_prison")]
