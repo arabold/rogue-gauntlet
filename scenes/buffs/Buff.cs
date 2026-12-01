@@ -1,5 +1,4 @@
 using Godot;
-using Godot.Collections;
 
 /// <summary>
 /// A timed or permanent effect applied to an actor. A plain <see cref="Buff"/> with only a
@@ -21,9 +20,10 @@ public partial class Buff : Resource
     /// </summary>
     [Export] public StatusCondition Condition { get; set; }
     /// <summary>
-    /// Conditions this buff ends when applied, e.g. healing curing blindness as in Rogue.
+    /// Whether applying this buff ends its target's afflictions, as healing does: every timed activation of a
+    /// <see cref="StatusCondition.Harmful"/> condition (see <see cref="BuffController.CureAfflictions"/>).
     /// </summary>
-    [Export] public Array<StatusCondition> CuredConditions { get; set; } = [];
+    [Export] public bool CuresAfflictions { get; set; }
 	/// <summary>Whether a repeated application refreshes the current activation or creates another.</summary>
 	[Export] public BuffStacking Stacking { get; set; }
 

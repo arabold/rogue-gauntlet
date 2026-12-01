@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SpellDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/magic/shared/BuffSpellEffect.cs" id="buff_effect"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="cast"]
+[ext_resource type="Resource" path="res://scenes/buffs/petrified.tres" id="petrified"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/medusa/medusa_gaze_spell.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://scenes/combat/cue_icons/gaze.svg" id="icon"]
+
+[sub_resource type="Resource" id="effect"]
+resource_name = "Petrifying Gaze"
+script = ExtResource("buff_effect")
+Buff = ExtResource("petrified")
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("cast")
+IsRanged = true
+Range = 6.0
+WindUpTurnRate = 180.0
+DefenseTraits = 0
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Petrifying Gaze"
+WindUpIcon = ExtResource("icon")
+SpellScene = ExtResource("scene")
+Effect = SubResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("attack")

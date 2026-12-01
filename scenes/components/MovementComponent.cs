@@ -262,6 +262,7 @@ public partial class MovementComponent : Node
 
 	public void SetLookAtDirection(Vector3 lookAtDirection)
 	{
+		if (ActionGate?.IsHardStatusLocked == true) return;
 		LookAtDirection = lookAtDirection.Normalized();
 	}
 
@@ -318,6 +319,11 @@ public partial class MovementComponent : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (ActionGate?.IsHardStatusLocked == true)
+		{
+			ResetTransientMotion();
+			return;
+		}
 		UpdateVelocity(delta);
 		if (ActionGate?.IsStatusLocked != true) SmoothRotateToward(delta);
 		MoveAndSlideActor();

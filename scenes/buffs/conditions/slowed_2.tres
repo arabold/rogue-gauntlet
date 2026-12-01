@@ -3,3 +3,4 @@
 [resource]
 resource_name = "Slowed II"
 script = ExtResource("condition")
+Harmful = true

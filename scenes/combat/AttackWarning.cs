@@ -2,8 +2,7 @@ using Godot;
 
 /// <summary>
 /// The ground warning one attack execution shows while it winds up, resolved once when it starts: an aimed shot's cone
-/// and lane (projectiles and forward spells), a footprint around the attacker (melee contact and area spells), or none
-/// for a cast that strikes nothing (heals, buffs, wards).
+/// and lane (projectiles and forward spells), an authored footprint, or none.
 /// </summary>
 public readonly record struct AttackWarning(AttackWarningShape Shape, float Reach = 0, float AimHalfAngleDegrees = 0,
 	Vector2[] Footprint = null)

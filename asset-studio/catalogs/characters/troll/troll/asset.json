@@ -1,0 +1,88 @@
+{
+  "triangles": 9616,
+  "joints": 23,
+  "bounds": [
+    [
+      -2.785934559719686,
+      -0.1595384033619448,
+      -3.4553965951641636
+    ],
+    [
+      2.538704377079779,
+      3.8719582134027046,
+      2.2770067420274582
+    ]
+  ],
+  "clips": [
+    "Death_A",
+    "Death_A_Pose",
+    "Hit_A",
+    "Idle_A",
+    "Melee_1H_Slash",
+    "Running_A",
+    "Walking_A"
+  ],
+  "key": "troll/troll",
+  "rig": "large",
+  "roles": {
+    "Idle": "Idle_A",
+    "Walk": "Walking_A",
+    "Run": "Running_A",
+    "Attack": "Melee_1H_Slash",
+    "Hit": "Hit_A",
+    "Death": "Death_A",
+    "Dead": "Death_A_Pose"
+  },
+  "loops": [
+    "Idle_A",
+    "Walking_A",
+    "Running_A"
+  ],
+  "scale": 1.0,
+  "source_inputs": "b030dca505cdb84db76168a050fbaeca54e62700f2973c3e4d6fafeac7285b8d",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "reference.prompt.txt"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "Front and right profile adapted from the approved reference. Rear and left profile generated from the same reference with Codex ImageGen. The profiles were mirrored to put the asymmetric cuffs on the correct sides.",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true,
+      "task_id": "2b0738d5-8684-4864-bcea-20c0b5d53b4d"
+    },
+    "authoring": "The Blender source contains the reduced and palette-mapped Tripo parts, bound to the fitted large KayKit skeleton at 3.9 m. The actions reuse the large rig clips. The right-hand slot settles the dropped club onto the floor in the final part of Death_A and the held Death_A_Pose.",
+    "club": {
+      "recipe": "asset-studio/objects/weapons/club_troll/item.json",
+      "attachment": "asset-studio/rigs/large/attachment_frames.json#sword",
+      "bone": "handslot.r",
+      "translation": [
+        0.0222485,
+        0.1337304,
+        0.1192502
+      ],
+      "rotation_xyzw": [
+        0.1729873,
+        0.9810603,
+        0.0858314,
+        -0.0151344
+      ]
+    }
+  }
+}

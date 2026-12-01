@@ -38,17 +38,27 @@ The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one fi
 | [Sewer Rat](../../scenes/enemies/rat/sewer_rat_definition.tres) | The plague rat's scene with Sewer-strength stats, in packs and hordes | Depths 11–15 |
 | [Acid Blob](../../scenes/enemies/slime/acid_blob_definition.tres) | Slow slam; burns whoever hits it in melee with acid and leaves a slime trail | Depths 11–15 and slime vats |
 | [Spitting Slime](../../scenes/enemies/slime/spitting_slime_definition.tres) | Shooter on the acid blob's scene: keeps its distance and lobs globs that leave a poison pool; slams up close | Depths 11–15 |
-| [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Depths 11–20 |
+| [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Alone on depths 11–20, in pairs on depths 12–15 |
 | [Sewer Tentacle](../../scenes/enemies/tentacle/sewer_tentacle_definition.tres) | Water ambusher rooted in a pool: hidden but for faint bubbles until the hero comes to the bank, then erupts straight into a slam like a trap; stays up and slams and sweeps around the pool | One per room with water, from depth 11 |
 | [The Gelatinous Cube](../../scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres) | Gatekeeper: slow; lobs goo over cover that holds the hero in place while poison digests them, engulfs up close and drags a slowing slime trail; lobs more often below half health | Depth 15 |
 
 ## Mines, depths 16–20
 
-The Mines have no gatekeeper yet. Giant bats and snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
+The Mines have no gatekeeper yet. Giant bats and lone snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
+| [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
+
+## Cathedral, depths 21–25
+
+The Cathedral has no gatekeeper, nests or mimics yet (no `Encounters` profile). Medusa is its only pack so far; the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
+
+| Monster definition | Role | Availability |
+| --- | --- | --- |
+| [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–25, at most one a floor |
+| [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; bites, pays no rewards and leaves with her | Only through Medusa |
 
 ## In any realm from the Prison on
 
@@ -56,7 +66,7 @@ The Mines have no gatekeeper yet. Giant bats and snakes, besides every earlier r
 | --- | --- | --- |
 | [Mimic](../../scenes/enemies/mimic/chest_mimic_definition.tres) | Waits disguised as a real chest; wakes when opened, lingered beside or hit, then bites and lashes | Each placed chest at depths 6–20 has a 15% chance |
 
-Stats, rewards and policy tuning live in the linked definitions and Resources. The [balance model](../balance-model.md#game-content) derives each monster's stats and threat level from its archetype and `BalanceDepth`; there is no automatic depth scaling or monster level. The Cathedral (depths 21–25) has no cast yet: until its part of the [realm monster roster](../specs/realm-monster-roster-plan.md) lands, it falls back to a development factory that spawns single Garrison skeletons and rats without budgets, nests, a gatekeeper or mimics.
+Stats, rewards and policy tuning live in the linked definitions and Resources. The [balance model](../balance-model.md#game-content) derives each monster's stats and threat level from its archetype and `BalanceDepth`; there is no automatic depth scaling or monster level.
 
 Use the [Asset Studio character catalog](../../asset-studio/catalogs/characters/README.md) for published monster models and previews, including the [rat](../../asset-studio/catalogs/characters/beasts/rat/lineup.png) and [Warden](../../asset-studio/catalogs/characters/bosses/forsaken_warden/lineup.png). The gameplay roster above is separate from the art catalog: Studio art for future monsters does not automatically add them to encounters.
 

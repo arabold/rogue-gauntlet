@@ -1,0 +1,70 @@
+{
+  "triangles": 4154,
+  "joints": 20,
+  "bounds": [
+    [
+      -1.338891650860395,
+      -0.02371499340651946,
+      -0.7246959980694301
+    ],
+    [
+      0.5968235280614536,
+      1.5337725279712129,
+      0.8164246194113467
+    ]
+  ],
+  "clips": [
+    "Bite",
+    "Charge",
+    "Dead",
+    "Death",
+    "Hit",
+    "Idle",
+    "Walk"
+  ],
+  "key": "ant/soldier_ant",
+  "rig": "authored",
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Walk",
+    "Bite": "Bite",
+    "Charge": "Charge",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "loops": [
+    "Idle",
+    "Walk"
+  ],
+  "scale": 1,
+  "source_inputs": "999572abb07af4e3f64f0b4db4c12a854823a187fc0dd240d275ebd616168d66",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "reference.prompt.txt",
+      "generator": "gemini:gemini-3-pro-image"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "ImageGen image edit of reference.png",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "task_id": "51e99d88-c49f-47c0-bccf-c8d518745b7c",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true
+    }
+  }
+}

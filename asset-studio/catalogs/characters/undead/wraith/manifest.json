@@ -1,0 +1,13 @@
+{
+  "key": "undead/wraith",
+  "inputs": "10e9d918a7ec12f7fe923977649069aba20c59aa05ecde7bc3f6f19ae394318d",
+  "files": {
+    "model.glb": "f0fcf9a81c73b37446d7a5da3d05ad177a76f207d3c8995bd574dbe5b39c2c0b",
+    "lineup.png": "4afdb6881fe349870be79fc2a716cbe6de94e291cd18d514057bdc57e9c1b6e3",
+    "lineup.gif": "a6deef2c4e3f59e42a79d64fa639af0db1a7d2dd427d3145756c00169e12b4e5",
+    "asset.json": "fc79fe29b358cbfc1b8707ea3b7873d980f9fc6d8d78d1a53201b19a74cac6ec"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}
