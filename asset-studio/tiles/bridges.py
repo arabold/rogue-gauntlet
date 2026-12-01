@@ -61,6 +61,12 @@ def _arm_ranges(piece, half_w, land_inset=0.0):
     return rects
 
 
+def deck_spans(piece, half_w):
+    """The deck's walkable rectangles `[x0, z0, x1, z1]`, exported as the tile's `deck_spans` extras: the game gives the
+    bridge floor collision there only, so nothing rests on invisible floor over the water or lava beside it."""
+    return [[round(float(v), 4) for v in rect] for rect in _arm_ranges(piece, half_w)]
+
+
 def _rail_runs(piece, r_in, r_out, land_stop=1.88):
     """Axis-aligned (x0, z0, x1, z1) rectangles for every railing/parapet segment, meeting open ends at +-HALF."""
     open_ends = set(OPEN_ENDS[piece])
@@ -249,6 +255,7 @@ def plank(design, piece, variant, family):
 
     solid = union(parts)
     solid.normals = corner_normals(solid.verts, solid.faces, crease=28.0)
+    solid.deck_spans = deck_spans(piece, deck_half)
     return solid
 
 
@@ -336,6 +343,7 @@ def stone(design, piece, variant, family):
 
     solid = union(parts)
     solid.normals = corner_normals(solid.verts, solid.faces, crease=25.0)
+    solid.deck_spans = deck_spans(piece, deck_half)
     return solid
 
 

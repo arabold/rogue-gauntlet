@@ -10,11 +10,14 @@ extends SceneTree
 ## collision (actors walk over them). Every walkable floor item in the floor library, KayKit's included, collides as
 ## one flat box at the shared floor height: surface detail stays visual, because a trimesh's lips and seams stop small
 ## bodies that monster navigation treats as free to walk. No item carries a navigation mesh: monsters navigate on the
-## floor's clearance grid. Pool pieces are laid as props by `PoolStep` over a pit with no floor: they get one box from
-## their bed to a low curb above the floor, so actors stop at the edge while missiles fly over. Raised foundations keep
-## their own collision. Every
-## translucent surface (water) is drawn with the water shader. Doorway B and gate leaf parts only get their meshes
-## saved for door scenes; gated walls, endcaps and pillars have no generator use yet, so they stay out of the libraries.
+## floor's clearance grid. Bridges collide as flat boxes under their deck only (the `deck_spans` extras the studio
+## exports), so nothing stands on invisible floor over the water or lava beside them. Pool pieces are laid as props by
+## `PoolStep` over a pit with no floor: they get one box from their bed to a low curb above the floor, so actors stop at
+## the edge while missiles fly over; lake and lava pieces other than centers get a flat floor box and a convex curb
+## around their basin instead, which `MapGenerator.Basin` splits into floor and actor-only barrier. Raised
+## foundations keep their own collision. Every translucent surface (water, lava) is drawn with its liquid shader.
+## Doorway B and gate leaf parts only get their meshes saved for door scenes; gated walls, endcaps and pillars have no
+## generator use yet, so they stay out of the libraries.
 
 const SOURCE := "res://assets/custom-tiles/dungeon"
 const OUTPUT := "res://scenes/levels/dungeon/custom_tiles"
@@ -82,7 +85,9 @@ func _register() -> bool:
 		var mesh_path := "%s/meshes/%s.res" % [OUTPUT, name]
 		if ResourceSaver.save(mesh, mesh_path, ResourceSaver.FLAG_COMPRESS) != OK:
 			return false
-		mesh = load(mesh_path)
+		# The libraries already cached the previous mesh at this path: refresh that instance, so the library and the
+		# collision built below see the new mesh and its extras.
+		mesh = ResourceLoader.load(mesh_path, "", ResourceLoader.CACHE_MODE_REPLACE)
 		count += 1
 		if library == null:
 			continue
@@ -255,10 +260,10 @@ func _flatten_floors(library: MeshLibrary, boxes: Dictionary) -> bool:
 			continue
 		var top := FLOOR_TOP
 		if name.begins_with(BRIDGE):
-			var bridge_box := _flat_box_shape(Vector3(4.0, top - FLOOR_BOTTOM, 4.0), boxes)
-			if bridge_box == null:
+			var deck := _deck_shapes(name, mesh, boxes)
+			if deck.is_empty():
 				return false
-			library.set_item_shapes(id, [bridge_box, Transform3D(Basis.IDENTITY, Vector3(0, (top + FLOOR_BOTTOM) / 2, 0))])
+			library.set_item_shapes(id, deck)
 			continue
 		var bounds := mesh.get_aabb()
 		var size := Vector3(snappedf(bounds.size.x, 0.01), top - FLOOR_BOTTOM, snappedf(bounds.size.z, 0.01))
@@ -268,6 +273,27 @@ func _flatten_floors(library: MeshLibrary, boxes: Dictionary) -> bool:
 		var center := bounds.get_center()
 		library.set_item_shapes(id, [box, Transform3D(Basis.IDENTITY, Vector3(center.x, (top + FLOOR_BOTTOM) / 2, center.z))])
 	return true
+
+
+## A bridge collides only under its deck: one flat box per rectangle of the `deck_spans` extras the Asset Studio exports
+## (the center span plus an arm toward each open end), never over the water or lava beside the deck or in the corners
+## between its arms.
+func _deck_shapes(name: String, mesh: Mesh, boxes: Dictionary) -> Array:
+	var extras: Dictionary = mesh.get_meta("extras", {})
+	var spans: Array = extras.get("deck_spans", [])
+	if spans.is_empty():
+		push_error("%s has no deck_spans extras; export it again with `studio.py tile export`." % name)
+		return []
+	var shapes := []
+	for span in spans:
+		var size := Vector3(snappedf(span[2] - span[0], 0.01), FLOOR_TOP - FLOOR_BOTTOM, snappedf(span[3] - span[1], 0.01))
+		var box := _flat_box_shape(size, boxes)
+		if box == null:
+			return []
+		var center := Vector3((span[0] + span[2]) / 2, (FLOOR_TOP + FLOOR_BOTTOM) / 2, (span[1] + span[3]) / 2)
+		shapes.append(box)
+		shapes.append(Transform3D(Basis.IDENTITY, center))
+	return shapes
 
 
 func _pool_shader_for(name: String) -> String:

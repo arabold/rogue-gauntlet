@@ -61,6 +61,27 @@ def write(path, g, chunks):
     Path(path).write_bytes(struct.pack("<4sII", b"glTF", 2, len(data) + 12) + data)
 
 
+def embed_images(source, target, base_dir):
+    """Copy a GLB to `target` with every external image, resolved from `base_dir`, embedded in its binary chunk, so the
+    copy renders wherever it lives (a catalog folder sits elsewhere than the export folder its URIs are relative to)."""
+    g, chunks = read(source, allow_external_images=True)
+    binary = next((body for kind, body in chunks if kind == b"BIN\x00"), b"")
+    views = g.setdefault("bufferViews", [])
+    for image in g.get("images", []):
+        if "uri" not in image:
+            continue
+        path = (Path(base_dir) / image.pop("uri")).resolve()
+        data = path.read_bytes()
+        binary += b"\0" * (-len(binary) % 4)
+        views.append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(data)})
+        image["bufferView"] = len(views) - 1
+        image.setdefault("mimeType", "image/jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "image/png")
+        binary += data
+    binary += b"\0" * (-len(binary) % 4)
+    g.setdefault("buffers", [{}])[0]["byteLength"] = len(binary)
+    write(target, g, [(b"BIN\x00", binary), *((kind, body) for kind, body in chunks if kind != b"BIN\x00")])
+
+
 def geometry(path, base_dir=None):
     """World-space positions, triangles, and approximate base colors of the active scene."""
     g, _ = read(path, allow_external_images=base_dir is not None)

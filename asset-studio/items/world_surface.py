@@ -12,7 +12,7 @@ an emissive copy of the material.
 
 from pathlib import Path
 
-from core.export import DUNGEON_SWATCHES, DUNGEON_TEXTURE, MATTE_ROUGHNESS, dungeon_atlas, export_static
+from core.export import DUNGEON_SWATCHES, DUNGEON_TEXTURE, KAYKIT_SAMPLER, MATTE_ROUGHNESS, dungeon_atlas, export_static
 
 TEXTURE = Path(DUNGEON_TEXTURE)
 PACK = DUNGEON_SWATCHES
@@ -63,4 +63,6 @@ def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, 
         for slot in set(slots)
     }
     atlas = shared_atlas if shared_atlas is not None else dungeon_atlas(embed=True)
-    export_static(path, name, piece, materials=materials, crease=crease, height_range=height_range, shared_atlas=atlas)
+    # Sampled like the pack's own props, and flames shade down the ramp like everything else rather than flat.
+    export_static(path, name, piece, materials=materials, crease=crease, height_range=height_range, shared_atlas=atlas,
+                  sampler=KAYKIT_SAMPLER, flat_emissive=False)

@@ -36,6 +36,8 @@ Keep gameplay properties in the Godot scenes and resources. Use project-native n
 
 All newly generated assets should sample KayKit's shared `assets/kaykit-dungeon-remastered/dungeon_texture.png` 8x4 swatch sheet rather than baking duplicate per-asset `*_surface_palette.png` textures:
 - **Modular tiles (`asset-studio/tilesets/`):** Set `"palette": "dungeon"` and map material slots with `"swatch"` (`"kaykit_rc"` or semantic names such as `"wood"`, `"stone_light"`) and optional `"range"`; `"colors"` is optional when swatches are specified.
-- **Room furnishings & world props:** Set `"color_mode": "world"` (routed via `items/world_surface.py` -> `core.export.export_static(..., shared_atlas=dungeon_atlas(...))` with external relative URI).
-- **Standalone items (`asset-studio/objects/`):** Set `"atlas": "dungeon"` alongside explicit `"swatch"` / `"range"` entries in `"materials"` (or let CIE Lab fallback snap colors onto the closest dungeon swatch).
-- **Characters & monsters (`core.export.export`):** Pass `shared_atlas=dungeon_atlas(export_dir=...)` when authoring new creatures/characters on the shared dungeon palette.
+- **Room furnishings & world props:** Set `"color_mode": "world"`. `items/world_surface.py` maps every slot onto a named pack swatch and exports with an external relative URI, sampled like KayKit's own props.
+- **Standalone items (`asset-studio/objects/`):** Set `"atlas": "dungeon"` and name a `"swatch"` (optional `"range"`) in `"materials"` for every slot whose look matters.
+- **Characters & monsters (`core.export.export`):** Pass `shared_atlas=dungeon_atlas(export_dir="res://<export folder>")`.
+- **Unnamed slots:** A slot without a swatch snaps its RGB onto the nearest swatch stop only within delta E 5 (`MAX_SWATCH_DELTA_E`); farther colors fail the build. Do not rely on snapping to pick a color: name the cell, checking its hue against the sheet, and compare the export with the original side by side.
+- **Borrowed KayKit parts:** Keep KayKit's own colors instead of re-picking them. Faces from the skeleton pack (`kay_skeleton_rc`) sample its `skeleton_texture.png`; flat legacy colors the sheet lacks stay exact (`exact`).
