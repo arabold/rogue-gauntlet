@@ -7,8 +7,9 @@ using System.Linq;
 /// Every monster pack in the world and the floors' draws from them. Each floor spends the budget its level's
 /// <see cref="ThreatProfile"/> gives its depth on packs, and each pack costs what its members' threat levels are worth
 /// there as a group. Packs come by their placements (<see cref="MonsterPack.Placements"/>): at their weight on the floors
-/// a placement admits, and at its afterwards share on every deeper floor, so a realm's monsters keep returning below it
-/// while each realm's own cast keeps the upper hand. Gatekeepers, nests and mimics stay with their realm
+/// a placement admits, and at its afterwards share on every deeper floor, so a realm's monsters keep returning below it.
+/// Together the returning packs hold at most <see cref="ReturningShare"/> of a floor's draw weight, so each realm's own
+/// cast keeps the upper hand however many realms lie above it. Gatekeepers, nests and mimics stay with their realm
 /// (<see cref="Realm.Encounters"/>) and never return.
 /// <para>
 /// A floor where no pack is at home, such as a realm without its own cast yet, draws from <see cref="Fallback"/>
@@ -22,6 +23,11 @@ public partial class EncounterCatalog : MobFactory
 	[Export] public MonsterPack[] Packs { get; set; } = [];
 	/// <summary>What floors without a pack at home draw from; none leaves them empty.</summary>
 	[Export] public MobFactory Fallback { get; set; }
+	/// <summary>
+	/// The most of a floor's draw weight the returning packs hold together; below it they keep their own weights. Without
+	/// a ceiling every realm above would add its whole cast, until earlier monsters outweigh the realm's own.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float ReturningShare { get; set; } = .25f;
 
 	/// <summary>A floor never spawns more ordinary monsters than this, however cheap they are.</summary>
 	public const int MaximumMonsters = 32;
@@ -239,8 +245,9 @@ public partial class EncounterCatalog : MobFactory
 
 	/// <summary>
 	/// Every pack that may spawn at <paramref name="place"/>, in catalog order: those at home there at their weight, then
-	/// those returning from shallower floors at their afterwards share. A pack placed in several realms appears once per
-	/// placement that reaches the floor. Priced with <paramref name="priced"/>; without a profile every pack is free.
+	/// those returning from shallower floors at their afterwards share, scaled down together to at most
+	/// <see cref="ReturningShare"/> of the floor's weight. A pack placed in several realms appears once per placement that
+	/// reaches the floor. Priced with <paramref name="priced"/>; without a profile every pack is free.
 	/// </summary>
 	private Candidate[] Candidates(FloorPlace place, Loaded loaded, ThreatProfile priced)
 	{
@@ -257,7 +264,11 @@ public partial class EncounterCatalog : MobFactory
 				else if (placement.AfterwardsAt(place, key) is > 0 and var weight) returning.Add((pack, weight));
 			}
 		}
-		return home.Concat(returning)
+		float homeWeight = home.Sum(entry => entry.Weight), returningWeight = returning.Sum(entry => entry.Weight);
+		float scale = returningWeight <= 0 || ReturningShare >= 1 ? 1
+			: Math.Min(1, ReturningShare / (1 - ReturningShare) * homeWeight / returningWeight);
+		return home.Concat(returning.Select(entry => (entry.Pack, Weight: entry.Weight * scale)))
+			.Where(entry => entry.Weight > 0)
 			.Select(entry => new Candidate(entry.Pack, entry.Weight, priced == null ? 0 : Cost(entry.Pack, place.Depth, priced, loaded)))
 			.ToArray();
 	}

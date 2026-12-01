@@ -275,10 +275,12 @@ Slice 4: placements on packs (implemented)
 - RealmEncounterFactory, MobSpawnEntry                no realm lists packs; the fallback chain is gone
 + RealmEncounterProfile, Realm.Encounters             nest, gatekeeper and mimic stay with the realm
 ~ PlacementProfile                                    AfterwardsWeight: returning packs, at a third today
+~ EncounterCatalog.ReturningShare                     returning packs hold at most a quarter of a floor's draw weight
 ~ MobFactory                                          plans and draws for a FloorPlace, which carries its atlas
 ~ MonsterSpawnProfile, RoomDefinition.Tags            room tags (graves, crypt) instead of room types
 ~ scripts/balance/content.py                          audits the placements against params.PACKS
-Floors are unchanged: fingerprints of every depth match main, monster scenes included. The balance model still owns the
+The move left floors unchanged (fingerprints of every depth matched main, monster scenes included); the returning share
+then took earlier realms' monsters from 40% to 19% of the Sewer's and from 51% to 24% of the Mines' spawns. The balance model still owns the
 pack windows (params.PACKS, written by derive); reading them from an export instead moves to slice 5 with the gear bands.
 
 Slice 5: placements on loot

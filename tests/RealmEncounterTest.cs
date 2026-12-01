@@ -122,6 +122,37 @@ public class RealmEncounterTest
 		AssertInt(native).IsGreater(returning);
 	}
 
+	/// <summary>
+	/// Returning packs together hold at most the catalog's returning share of a floor's draw weight, however much the realms
+	/// above bring, and keep their own weights below it.
+	/// </summary>
+	[TestCase]
+	public void ReturningPacksHoldAtMostTheirShareOfAFloor()
+	{
+		const string Rat = "res://scenes/enemies/rat/rat.tscn", Skeleton = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
+		Realm Make(string id) => new() { Id = id, Tag = new WorldTag { Id = id, Kind = WorldTagKind.Realm }, Look = TestFactories.Look("garrison"), FloorCount = 1 };
+		Realm above = Make("above"), here = Make("here");
+		var place = new WorldAtlas { Realms = [above, here] }.Place(2, 1);
+		MonsterPack Pack(string id, string member, Realm realm, float weight) =>
+			new() { Id = id, Members = [member], Placements = [new PlacementProfile { Requires = [realm.Tag], Weight = weight, AfterwardsWeight = 1 }] };
+		float ReturningShareOfDraws(float returningWeight)
+		{
+			using var catalog = new EncounterCatalog { Packs = [Pack("old", Rat, above, returningWeight), Pack("own", Skeleton, here, 1)] };
+			int returning = 0;
+			for (ulong seed = 1; seed <= Draws; seed++)
+			{
+				using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+				if (catalog.CreateEnemy(place, rng).ResourcePath == Rat) returning++;
+			}
+			return returning / (float)Draws;
+		}
+		// A hundred times the floor's own weight still holds only a quarter; a tenth keeps its natural share of about 9%.
+		AssertFloat(ReturningShareOfDraws(100)).IsBetween(.12f, .38f);
+		AssertFloat(ReturningShareOfDraws(.1f)).IsLess(.2f);
+	}
+
+	private const int Draws = 120;
+
 	private const string Tentacle = "res://scenes/enemies/tentacle/sewer_tentacle.tscn";
 
 	private static readonly string[] GarrisonCast =

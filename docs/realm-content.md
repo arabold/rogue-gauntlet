@@ -17,7 +17,7 @@ The legend for the tables below:
 
 Flavour rooms appear only in some runs (a placement's run chance below 1, shown in the world report), so a ● room is on offer on every floor of its window in the runs that include it.
 
-Monster rows restate the current encounter windows (what each floor adds), so the rooms can be read against them. They name what each realm introduces; from the next realm on, its packs keep returning at a third of their weight (the Prison's floors also meet rats, skeletons and spiders of both sizes, and so on down). Headline candidates list their windows; each run places one per open floor.
+Monster rows restate the current encounter windows (what each floor adds), so the rooms can be read against them. They name what each realm introduces; from the next realm on, its packs keep returning at a third of their weight, together at most a quarter of a floor's draws (the Prison's floors also meet rats, skeletons and spiders of both sizes, and so on down). Headline candidates list their windows; each run places one per open floor.
 
 ### Garrison, depths 1–5: from the keep down into its tombs
 
