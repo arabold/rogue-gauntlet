@@ -45,7 +45,7 @@
     ]
   },
   "export": {
-    "glb": "res://assets/custom-items/weapons/dagger/dagger_succubus.glb"
+    "glb": "res://assets/custom-monsters/demon/dagger_succubus.glb"
   },
   "provenance": {
     "kind": "studio_original",

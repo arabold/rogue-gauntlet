@@ -249,17 +249,3 @@ def rebuild_rings(config, chains):
         bm.to_mesh(bpy.data.objects["LP_" + part].data)
         bm.free()
         bm_ref.free()
-
-
-def post_scale(config):
-    """Optional post-painting scale/offset on named `LP_` parts around a rig-frame pivot (e.g. enlarging a head)."""
-    for spec in config.get("post_scale", ()):
-        pivot = Vector(spec["pivot"])
-        s = spec["scale"]
-        sx, sy, sz = (s, s, s) if isinstance(s, (int, float)) else s
-        delta = Vector(spec.get("translate", (0.0, 0.0, 0.0)))
-        xf = (Matrix.Translation(pivot + delta)
-              @ Matrix.Diagonal((sx, sy, sz, 1.0))
-              @ Matrix.Translation(-pivot))
-        for part in spec["parts"]:
-            bpy.data.objects["LP_" + part].data.transform(xf)

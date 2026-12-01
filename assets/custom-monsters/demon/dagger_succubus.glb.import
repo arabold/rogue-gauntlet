@@ -8,7 +8,7 @@ path="res://.godot/imported/dagger_succubus.glb-2c13cb454a087373dfe0ff1126c62e05
 
 [deps]
 
-source_file="res://assets/custom-items/weapons/dagger/dagger_succubus.glb"
+source_file="res://assets/custom-monsters/demon/dagger_succubus.glb"
 dest_files=["res://.godot/imported/dagger_succubus.glb-2c13cb454a087373dfe0ff1126c62e05.scn"]
 
 [params]

@@ -8,7 +8,7 @@ path="res://.godot/imported/staff_sorceress.glb-37e9b224b85c68267885bbdf146a749b
 
 [deps]
 
-source_file="res://assets/custom-items/weapons/staff/staff_sorceress.glb"
+source_file="res://assets/custom-monsters/mage/staff_sorceress.glb"
 dest_files=["res://.godot/imported/staff_sorceress.glb-37e9b224b85c68267885bbdf146a749b.scn"]
 
 [params]

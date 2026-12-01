@@ -35,7 +35,7 @@
     ]
   },
   "export": {
-    "glb": "res://assets/custom-items/weapons/staff/staff_sorceress.glb"
+    "glb": "res://assets/custom-monsters/mage/staff_sorceress.glb"
   },
   "provenance": {
     "kind": "studio_original",

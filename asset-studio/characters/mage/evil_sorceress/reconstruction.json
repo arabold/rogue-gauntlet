@@ -32,14 +32,12 @@
     "Boot_R": 260
   },
   "symmetric": ["Head", "HairCrown", "Crystal", "Brows", "CollarMantle", "UpperTorso", "Belt", "RobeSkirt"],
-  "post_scale": [
-    {
-      "parts": ["Head", "HairCrown", "Crystal", "Brows"],
-      "pivot": [0.0, 0.0, 1.15],
-      "scale": 1.24,
-      "translate": [0.0, 0.0, 0.055]
-    }
-  ],
+  "part_scales": {
+    "Head": {"pivot": [0.0, 0.0, 0.92083], "scale": [1.24, 1.24, 1.24]},
+    "HairCrown": {"pivot": [0.0, 0.0, 0.92083], "scale": [1.24, 1.24, 1.24]},
+    "Crystal": {"pivot": [0.0, 0.0, 0.92083], "scale": [1.24, 1.24, 1.24]},
+    "Brows": {"pivot": [0.0, 0.0, 0.92083], "scale": [1.24, 1.24, 1.24]}
+  },
   "joints": {
     "hips": [0.0, 0.0, 0.72],
     "spine": [0.0, 0.0, 0.90],

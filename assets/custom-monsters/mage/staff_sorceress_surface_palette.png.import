@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vhyrr11f7fvk"
-path="res://.godot/imported/dagger_succubus_surface_palette.png-63035568142448c4b883cb872bce6e12.ctex"
+uid="uid://demep3cmoq5du"
+path="res://.godot/imported/staff_sorceress_surface_palette.png-1bbc2590f5401c9428ee9f0d88e29d8c.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c7c0ad94caa2bee498e0bd8fee4dda31"
+"md5": "af893bbac293afea94f8039a3e7a3e40"
 }
 
 [deps]
 
-source_file="res://assets/custom-items/weapons/dagger/dagger_succubus_surface_palette.png"
-dest_files=["res://.godot/imported/dagger_succubus_surface_palette.png-63035568142448c4b883cb872bce6e12.ctex"]
+source_file="res://assets/custom-monsters/mage/staff_sorceress_surface_palette.png"
+dest_files=["res://.godot/imported/staff_sorceress_surface_palette.png-1bbc2590f5401c9428ee9f0d88e29d8c.ctex"]
 
 [params]
 
