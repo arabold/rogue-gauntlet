@@ -291,7 +291,7 @@ public partial class GameNarrator : Node
 			return;
 		}
 
-		if (buff is HealingBuff && (buff.CuredConditions.Count > 0 || buff.Name?.Contains("Healing", StringComparison.OrdinalIgnoreCase) == true))
+		if (buff is HealingBuff && (buff.CuresAfflictions ||buff.Name?.Contains("Healing", StringComparison.OrdinalIgnoreCase) == true))
 		{
 			GameLog.Player("A warm glow suffuses you. You feel better.", LogSeverity.Info);
 			return;
@@ -347,6 +347,7 @@ public partial class GameNarrator : Node
 				"Burning" => "The flames die out.",
 				"Frozen" => "The ice shatters and you can move again.",
 				"Petrified" => "The stone crumbles away.",
+				"Weakened" => "Your strength returns.",
 				"Invisible" => "You fade back into view.",
 				"Iron Skin" or "Stone Skin" => "Your skin returns to normal.",
 				_ when name.StartsWith("Slowed", StringComparison.OrdinalIgnoreCase) => "You feel yourself speed up.",
@@ -414,6 +415,7 @@ public partial class GameNarrator : Node
 			"Burning" => "You catch fire!",
 			"Frozen" => "Biting frost encases your limbs — you are frozen stiff!",
 			"Petrified" => "You turn to stone!",
+			"Weakened" => "Your muscles go limp — you suddenly feel weak and exhausted.",
 			"Goo-bound" => "Sticky goo engulfs you — you cannot move!",
 			"Webbed" => "Sticky webbing wraps around you — you cannot move!",
 			"Invisible" => "Your body fades from sight.",
@@ -424,10 +426,7 @@ public partial class GameNarrator : Node
 		};
 		if (message.Length > 0)
 		{
-			LogSeverity severity = conditionName is "Invisible" or "Iron Skin" or "Stone Skin"
-				? LogSeverity.Info
-				: LogSeverity.Warning;
-			GameLog.Player(message, severity);
+			GameLog.Player(message, condition.Harmful ? LogSeverity.Warning : LogSeverity.Info);
 		}
 	}
 

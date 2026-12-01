@@ -5,3 +5,4 @@
 [resource]
 resource_name = "Petrified"
 script = ExtResource("condition")
+Harmful = true
