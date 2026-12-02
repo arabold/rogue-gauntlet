@@ -36,6 +36,9 @@ public partial class WorldAtlas : Resource
 
 	public uint LastDepthOf(Realm realm) => FirstDepthOf(realm) + (uint)Math.Max(1, realm.FloorCount) - 1;
 
+	/// <summary>The run's last depth: the deepest realm's last floor.</summary>
+	public uint LastDepth => FirstDepthAt(Realms.Length) - 1;
+
 	/// <summary>The depth of floor <paramref name="floor"/> of <paramref name="realm"/>.</summary>
 	public uint DepthOf(Realm realm, int floor) => FirstDepthOf(realm) + (uint)Math.Max(0, floor - 1);
 
@@ -92,6 +95,26 @@ public partial class WorldAtlas : Resource
 		if (tier < 1 || tier > last || Realms[tier - 1] is not { } realm) return Vector2I.Zero;
 		return new((int)FirstDepthOf(realm), tier == last ? 0 : (int)LastDepthOf(realm) + GearOverlapFloors);
 	}
+
+	/// <summary>
+	/// How far <paramref name="depth"/> lies through <paramref name="tier"/>'s gear band (<see cref="GearBand"/>): 0 at its
+	/// first depth, 1 at its last, which rolled equipment leans along (<see cref="QualityLadder.Lean"/>). The last tier's band
+	/// never ends, so past the floors it is measured over (its realm's and <see cref="GearOverlapFloors"/> more) it keeps
+	/// growing at the same pace; every other tier stops at 1. Tier 0 drops at every depth and is measured over the run.
+	/// </summary>
+	public float GearProgress(int tier, uint depth)
+	{
+		Vector2I band = GearBand(tier);
+		bool open = band.X == 0 || band.Y == 0;
+		uint first = band.X > 0 ? (uint)band.X : 1;
+		uint last = band.X == 0 ? LastDepth : band.Y > 0 ? (uint)band.Y : LastDepthOf(Realms[tier - 1]) + (uint)GearOverlapFloors;
+		float progress = Progress(depth, first, last);
+		return open ? progress : Math.Min(1f, progress);
+	}
+
+	/// <summary>How far <paramref name="depth"/> lies from <paramref name="first"/> (0) to <paramref name="last"/> (1); 0
+	/// above the first, past 1 below the last.</summary>
+	public static float Progress(uint depth, uint first, uint last) => Math.Max(0f, ((float)depth - first) / Math.Max(1f, (float)last - first));
 
 	/// <summary>
 	/// The depth the piece at <paramref name="rank"/> of <paramref name="count"/> of one kind of <paramref name="tier"/>'s

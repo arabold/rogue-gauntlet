@@ -45,8 +45,12 @@ public partial class PlacementProfile : Resource
 	/// in the window, and the run includes the placement. The run's draw comes from its own stream keyed by
 	/// <paramref name="key"/>, so every floor of a run agrees and adding content reshuffles nothing else.
 	/// </summary>
-	public bool Admits(FloorPlace place, string key) =>
-		place != null && Fits(place.Tags, place.Floor, place.Realm.FloorCount) && InBand(place.Atlas, place.Depth) && InRun(place.RunSeed, key);
+	public bool Admits(FloorPlace place, string key) => AdmitsAtAnyDepth(place, key) && InBand(place.Atlas, place.Depth);
+
+	/// <summary><see cref="Admits"/> apart from the band: content that measures its own depths, such as an affix tier
+	/// climbed by its family's ladder (<see cref="AffixFamily"/>).</summary>
+	public bool AdmitsAtAnyDepth(FloorPlace place, string key) =>
+		place != null && Fits(place.Tags, place.Floor, place.Realm.FloorCount) && InRun(place.RunSeed, key);
 
 	/// <summary>
 	/// Whether <paramref name="depth"/> lies in the band in <paramref name="atlas"/>: from floor <see cref="FromFloor"/> of

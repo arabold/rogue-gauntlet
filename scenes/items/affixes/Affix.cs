@@ -1,6 +1,5 @@
 using Godot;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>Whether an affix reads before the item name ("Vicious …") or after ("… of the Bear").</summary>
 public enum AffixKind
@@ -12,8 +11,8 @@ public enum AffixKind
 /// <summary>
 /// One tier of a magical attribute family, e.g. "of the Titan" in the strength family. Authored as its own
 /// <c>.tres</c> so several <see cref="EquipmentRollTable"/>s can list it; the list it sits in decides whether it reads
-/// as a prefix or a suffix. Rolling picks a value in each modifier's range and records the result as a
-/// <see cref="RolledAffix"/> on the item instance.
+/// as a prefix or a suffix. Its family's ladder (<see cref="AffixFamily"/>) picks the tier and how far into its ranges
+/// a roll lands; the result is recorded as a <see cref="RolledAffix"/> on the item instance.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -24,57 +23,45 @@ public partial class Affix : Resource
 	/// <summary>Family this tier belongs to, e.g. "strength". An item holds at most one affix per family.</summary>
 	[Export] public string Group { get; set; } = "";
 	/// <summary>
-	/// Where this tier can roll: its band across realms (so a stronger tier replaces it deeper down), the tags a floor
-	/// must carry and the chance a run includes it (<see cref="PlacementProfile"/>); none rolls it everywhere.
+	/// Where this tier stands in its family: the band's first depth introduces it on the family's ladder
+	/// (<see cref="AffixFamily"/>, which climbs past weaker tiers on its own), and any tags a floor must carry and the
+	/// chance a run includes it (<see cref="PlacementProfile"/>); none introduces it at depth 1 everywhere.
 	/// </summary>
 	[Export] public PlacementProfile Placement { get; set; }
 
-	/// <summary>Whether this tier can roll on an item created on the floor at <paramref name="place"/>.</summary>
-	public bool IsEligibleAt(FloorPlace place) => place != null && (Placement?.Admits(place, $"affix:{ResourcePath}") ?? true);
-	/// <summary>Relative weight when picking among eligible affixes.</summary>
+	/// <summary>Relative weight of this tier in its family's share of the floor's affixes (<see cref="AffixFamily.Weight"/>).</summary>
 	[Export] public float Weight { get; set; } = 1f;
 	[Export] public AffixModifierRange[] Modifiers { get; set; } = [];
-
-	/// <summary>A weighted random pick among <paramref name="affixes"/>; uniform when no weight is positive.</summary>
-	public static Affix PickWeighted(IReadOnlyList<Affix> affixes, RandomNumberGenerator rng)
-	{
-		float[] weights = new float[affixes.Count];
-		for (int i = 0; i < weights.Length; i++) { weights[i] = Mathf.Max(0f, affixes[i].Weight); }
-		long index = weights.Sum() > 0f ? rng.RandWeighted(weights) : rng.RandiRange(0, affixes.Count - 1);
-		return affixes[(int)index];
-	}
 
 	/// <summary>The family key; an affix without a group is its own family.</summary>
 	public string Family => string.IsNullOrEmpty(Group) ? NameFragment : Group;
 
-	/// <summary>Rolls this tier as a named affix in the given position.</summary>
-	public RolledAffix Roll(AffixKind kind, RandomNumberGenerator rng) => new()
+	/// <summary>Rolls this tier as a named affix of <paramref name="kind"/>, <paramref name="position"/> of the way through its ranges.</summary>
+	public RolledAffix Roll(AffixKind kind, float position) => new()
 	{
 		NameFragment = NameFragment,
 		Group = Family,
 		Kind = kind,
-		Modifiers = RollModifiers(rng),
+		Modifiers = RollModifiers(position),
 	};
 
 	/// <summary>
-	/// Rolls concrete modifier values. Whole-number stats round to whole numbers (+3 Strength); fractions such as
-	/// critical chance and percentages round to whole percents.
+	/// Concrete modifier values <paramref name="position"/> of the way from each range's weakest value to its strongest,
+	/// the larger in size, so a penalty grows harsher as a bonus grows larger; past 1 they grow beyond the range. Whole-number
+	/// stats round to whole numbers (+3 Strength); fractions such as critical chance and percentages to whole percents.
 	/// </summary>
-	public StatModifier[] RollModifiers(RandomNumberGenerator rng)
+	public StatModifier[] RollModifiers(float position)
 	{
 		var modifiers = new List<StatModifier>();
 		foreach (AffixModifierRange range in Modifiers)
 		{
-			if (range == null)
-			{
-				continue;
-			}
-
+			if (range == null) continue;
+			bool weakestFirst = Mathf.Abs(range.MinValue) <= Mathf.Abs(range.MaxValue);
 			var modifier = new StatModifier { Stat = range.Stat, Op = range.Op };
-			modifier.Value = modifier.Round(rng.RandfRange(range.MinValue, range.MaxValue));
+			modifier.Value = modifier.Round(weakestFirst ? Mathf.Lerp(range.MinValue, range.MaxValue, position)
+				: Mathf.Lerp(range.MaxValue, range.MinValue, position));
 			modifiers.Add(modifier);
 		}
-
 		return modifiers.ToArray();
 	}
 }

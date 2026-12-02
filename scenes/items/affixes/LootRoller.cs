@@ -4,8 +4,9 @@ using System.Linq;
 /// <summary>
 /// Turns a shared equipable definition into a rolled loot instance: a duplicate carrying a quality from the floor's odds,
 /// its Poor or Superior adjective, a base-stat scale inside the quality's band and, for Magic and Rare, affixes from the
-/// definition's <see cref="EquipmentRollTable"/>, then possibly a hidden curse. Everything is rolled here, once, at
-/// creation; nothing rolls later.
+/// definition's <see cref="EquipmentRollTable"/>, then possibly a hidden curse. Scale, affix count, affixes and curse all
+/// lean with the floor's depth, so the same item rolls weak where it first drops and strong deep down. Everything is
+/// rolled here, once, at creation; nothing rolls later.
 /// Fixed creation copies authored state without randomizing it.
 /// </summary>
 public static class LootRoller
@@ -27,8 +28,8 @@ public static class LootRoller
 		QualityLadder ladder = policy.QualityLadder;
 		instance.Quality = quality ?? ladder.Roll(place, rng);
 		instance.QualityAdjective = table.RollAdjective(instance.Quality, rng);
-		instance.MagnitudeScale = ladder.RollScale(instance.Quality, rng);
-		int count = ladder.RollAffixCount(instance.Quality, rng);
+		instance.MagnitudeScale = ladder.RollScale(instance.Quality, place.Atlas.GearProgress(instance.Tier, place.Depth), rng);
+		int count = ladder.RollAffixCount(instance.Quality, place, rng);
 		instance.Affixes = new Godot.Collections.Array<RolledAffix>(
 			count > 0 ? table.RollAffixes(place, count, rng) : System.Array.Empty<RolledAffix>());
 		instance.AttributesKnown = instance.Quality < ItemQuality.Magic;
@@ -38,12 +39,15 @@ public static class LootRoller
 		instance.RollIntrinsic(rng);
 	}
 
-	/// <summary>The modifiers of one curse penalty eligible on the floor at <paramref name="place"/>; a curse always has one.</summary>
+	/// <summary>
+	/// The modifiers of one curse penalty open on the floor at <paramref name="place"/>, climbing its family's ladder like
+	/// a bonus (<see cref="AffixFamily"/>), so curses grow harsher with depth; a curse always has one.
+	/// </summary>
 	private static StatModifier[] RollPenalty(FloorPlace place, RandomNumberGenerator rng, Affix[] penalties)
 	{
-		Affix[] eligible = (penalties ?? []).Where(penalty => penalty != null && penalty.IsEligibleAt(place)).ToArray();
-		if (eligible.Length == 0) { throw new System.InvalidOperationException($"No curse penalty is eligible at depth {place.Depth}."); }
-		return Affix.PickWeighted(eligible, rng).RollModifiers(rng);
+		var open = AffixFamily.Open(penalties, place);
+		if (open.Count == 0) { throw new System.InvalidOperationException($"No curse penalty is eligible at depth {place.Depth}."); }
+		return (Weighted.Pick(open, family => family.Weight, rng) ?? open[0]).RollModifiers(rng);
 	}
 
 	/// <summary>True when enchanting can still add an affix: the item has a roll table and fewer than Rare's maximum.</summary>

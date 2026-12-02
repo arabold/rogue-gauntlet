@@ -14,8 +14,6 @@ metadata/_custom_type_script = ExtResource("2_range")
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("placement_profile")
 FromTier = 3
-UntilTier = 4
-UntilFloor = 3
 
 [resource]
 script = ExtResource("1_affix")
