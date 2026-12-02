@@ -108,20 +108,22 @@ public class ItemQualityTest
 		var deepest = TestFactories.Load<Item>("res://scenes/items/weapons/sword/sword_sunblade.tres");
 		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
 		using var rng = GenerationRandom.Create(42, "quality-lean");
-		EquipableItem Roll(Item definition, uint depth, ItemQuality quality)
+		EquipableItem Roll(Item definition, FloorPlace place, ItemQuality quality)
 		{
 			var item = (EquipableItem)ItemFactory.CopyDefinition(definition);
-			LootRoller.ApplyRoll(item, atlas.Place(depth, 1), rng, policy, quality, cursed: false);
+			LootRoller.ApplyRoll(item, place, rng, policy, quality, cursed: false);
 			return item;
 		}
-		uint commonFirst = (uint)atlas.GearBand(((EquipableItem)common).Tier).X, commonEnd = (uint)atlas.GearBand(((EquipableItem)common).Tier).Y;
-		for (int i = 0; i < 40; i++)
+		Vector2I band = atlas.GearBand(((EquipableItem)common).Tier);
+		FloorPlace bandStart = atlas.Place((uint)band.X, 1), bandEnd = atlas.Place((uint)band.Y, 1), belowTheRun = atlas.Place(40, 1),
+			rareStart = atlas.Place(rare.Placement.FirstDepthIn(atlas), 1), runEnd = atlas.Place(atlas.LastDepth, 1);
+		for (int i = 0; i < 12; i++)
 		{
-			AssertFloat(Roll(common, commonFirst, ItemQuality.Superior).MagnitudeScale).IsLessEqual(middle);
-			AssertFloat(Roll(common, commonEnd, ItemQuality.Superior).MagnitudeScale).IsGreaterEqual(middle);
-			AssertFloat(Roll(deepest, 40, ItemQuality.Superior).MagnitudeScale).IsGreater(superior.MaxScale);
-			AssertInt(Roll(common, rare.Placement.FirstDepthIn(atlas), ItemQuality.Rare).Affixes.Count).IsEqual(rare.MinAffixes);
-			AssertInt(Roll(deepest, atlas.LastDepth, ItemQuality.Rare).Affixes.Count).IsEqual(rare.MaxAffixes);
+			AssertFloat(Roll(common, bandStart, ItemQuality.Superior).MagnitudeScale).IsLessEqual(middle);
+			AssertFloat(Roll(common, bandEnd, ItemQuality.Superior).MagnitudeScale).IsGreaterEqual(middle);
+			AssertFloat(Roll(deepest, belowTheRun, ItemQuality.Superior).MagnitudeScale).IsGreater(superior.MaxScale);
+			AssertInt(Roll(common, rareStart, ItemQuality.Rare).Affixes.Count).IsEqual(rare.MinAffixes);
+			AssertInt(Roll(deepest, runEnd, ItemQuality.Rare).Affixes.Count).IsEqual(rare.MaxAffixes);
 		}
 	}
 

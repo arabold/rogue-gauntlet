@@ -47,7 +47,7 @@ public static class LootRoller
 	{
 		var open = AffixFamily.Open(penalties, place);
 		if (open.Count == 0) { throw new System.InvalidOperationException($"No curse penalty is eligible at depth {place.Depth}."); }
-		return (Weighted.Pick(open, family => family.Weight, rng) ?? open[0]).Roll(AffixKind.Prefix, rng).Modifiers;
+		return (Weighted.Pick(open, family => family.Weight, rng) ?? open[0]).RollModifiers(rng);
 	}
 
 	/// <summary>True when enchanting can still add an affix: the item has a roll table and fewer than Rare's maximum.</summary>

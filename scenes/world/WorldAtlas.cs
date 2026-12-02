@@ -108,9 +108,13 @@ public partial class WorldAtlas : Resource
 		bool open = band.X == 0 || band.Y == 0;
 		uint first = band.X > 0 ? (uint)band.X : 1;
 		uint last = band.X == 0 ? LastDepth : band.Y > 0 ? (uint)band.Y : LastDepthOf(Realms[tier - 1]) + (uint)GearOverlapFloors;
-		float progress = Math.Max(0f, ((float)depth - first) / Math.Max(1, last - first));
+		float progress = Progress(depth, first, last);
 		return open ? progress : Math.Min(1f, progress);
 	}
+
+	/// <summary>How far <paramref name="depth"/> lies from <paramref name="first"/> (0) to <paramref name="last"/> (1); 0
+	/// above the first, past 1 below the last.</summary>
+	public static float Progress(uint depth, uint first, uint last) => Math.Max(0f, ((float)depth - first) / Math.Max(1f, (float)last - first));
 
 	/// <summary>
 	/// The depth the piece at <paramref name="rank"/> of <paramref name="count"/> of one kind of <paramref name="tier"/>'s

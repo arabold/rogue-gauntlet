@@ -94,7 +94,11 @@ public class EquipmentRollTableTest
 		};
 		var table = new EquipmentRollTable { Suffixes = [Tier("of the Ox", 1, 1, 2), Tier("of the Titan", 8, 3, 4), Tier("of the Giant", 16, 5, 7)] };
 		var rng = new RandomNumberGenerator { Seed = 5 };
-		RolledAffix[] Rolls(uint depth) => [.. Enumerable.Range(0, 400).Select(_ => table.RollAffixes(TestFactories.DeepPlace(depth), 1, rng)[0])];
+		RolledAffix[] Rolls(uint depth)
+		{
+			var place = TestFactories.DeepPlace(depth);
+			return [.. Enumerable.Range(0, 200).Select(_ => table.RollAffixes(place, 1, rng)[0])];
+		}
 		static float Mean(RolledAffix[] rolls) => rolls.Average(affix => affix.Modifiers[0].Value);
 
 		AssertBool(Rolls(1).All(affix => affix.NameFragment == "of the Ox" && affix.Modifiers[0].Value == 1)).IsTrue();

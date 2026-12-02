@@ -1,6 +1,5 @@
 using Godot;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>Whether an affix reads before the item name ("Vicious …") or after ("… of the Bear").</summary>
 public enum AffixKind

@@ -755,8 +755,10 @@ def curses(match=None) -> Group:
         if isinstance(placement, R.Ref):
             pf, ps = f.follow(placement)
             from_tier, from_floor = W.tier_floor(low)
-            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", 0), ("UntilFloor", 0)):
+            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor)):
                 g.add(label, pf, ps, key, target, exact=True)
+            if int(pf.get(ps, "UntilTier", 0)):
+                g.note(f"{R.to_res(path)}: its band ends, which the affix ladder ignores; remove UntilTier and UntilFloor")
         elif (low, high) != (1, 0):
             g.note(f"{R.to_res(path)}: give it a placement for its tier's band to land in")
         for (mf, modifier), (strongest, weakest) in zip(modifiers, ranges):

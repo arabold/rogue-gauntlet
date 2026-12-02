@@ -128,7 +128,7 @@ Inventory restoration validates the complete state before replacement and preser
 ## Authoring guide
 
 - Add buffs through `StatModifierBuff` and its modifier list; set duration to distinguish timed and permanent effects. Reference conditions as external resources.
-- Tune quality odds, introduction bands, base-stat bands, affix counts and how far rolls lean (`RollSpread`) in `quality_ladder.tres`. Add affix tiers as files, introduced where their family's next rung should arrive, and list them in the roll tables that may roll them, rather than in hardcoded gameplay paths.
+- Tune quality odds, introduction bands, base-stat bands, affix counts and how far rolls lean (`RollSpread`) in `quality_ladder.tres`. Add affix tiers as files, introduced where their family's next rung should arrive (with no band end: the ladder retires them, and table validation rejects one), and list them in the roll tables that may roll them, rather than in hardcoded gameplay paths.
 - Assign an `EquipmentRollTable` on every equipment definition and keep condition words out of base names.
 - Create item definitions with explicit stack limits, effects, slots, tier and visual wrapper. Assign creation policy and loot eligibility at the source. Regenerate equipment numbers with `simulate.py derive` rather than editing them by hand.
 - Verify handedness and held scale on the actual player rig. See [equipped orientation](item-catalog.md#equipped-orientation); floating previews are insufficient.
