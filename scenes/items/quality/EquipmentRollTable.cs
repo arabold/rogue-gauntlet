@@ -5,7 +5,8 @@ using System.Linq;
 /// <summary>
 /// The words and affixes one kind of equipment can roll, as plain authored arrays: rings, amulets, metal weapons,
 /// wooden weapons, shields. Each definition references one table. Poor and Superior items pick a word; Magic and
-/// Rare items pick affixes, where the array an affix sits in decides whether it reads as a prefix or a suffix.
+/// Rare items pick affix families, whose ladders choose the tier and value by depth (<see cref="AffixFamily"/>), where
+/// the array an affix sits in decides whether it reads as a prefix or a suffix.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -71,16 +72,18 @@ public partial class EquipmentRollTable : Resource
 
 	private RolledAffix RollNext(FloorPlace place, IReadOnlyCollection<RolledAffix> rolled, int kindCap, RandomNumberGenerator rng)
 	{
-		var families = rolled.Select(affix => affix.Group).ToHashSet();
-		Affix[] Eligible(Affix[] affixes, AffixKind kind) => rolled.Count(affix => affix.Kind == kind) >= kindCap ? []
-			: (affixes ?? []).Where(affix => affix != null && affix.IsEligibleAt(place) && !families.Contains(affix.Family)).ToArray();
+		var held = rolled.Select(affix => affix.Group).ToHashSet();
+		List<AffixFamily> Open(Affix[] affixes, AffixKind kind) => rolled.Count(affix => affix.Kind == kind) >= kindCap ? []
+			: [.. AffixFamily.Open(affixes, place).Where(family => !held.Contains(family.Key))];
 
-		Affix[] prefixes = Eligible(Prefixes, AffixKind.Prefix);
-		Affix[] suffixes = Eligible(Suffixes, AffixKind.Suffix);
-		if (prefixes.Length == 0 && suffixes.Length == 0) { return null; }
+		List<AffixFamily> prefixes = Open(Prefixes, AffixKind.Prefix);
+		List<AffixFamily> suffixes = Open(Suffixes, AffixKind.Suffix);
+		if (prefixes.Count == 0 && suffixes.Count == 0) { return null; }
 
 		// With both kinds open, a fair coin picks the kind first.
-		bool prefix = suffixes.Length == 0 || prefixes.Length > 0 && rng.RandiRange(0, 1) == 0;
-		return Affix.PickWeighted(prefix ? prefixes : suffixes, rng).Roll(prefix ? AffixKind.Prefix : AffixKind.Suffix, rng);
+		bool prefix = suffixes.Count == 0 || prefixes.Count > 0 && rng.RandiRange(0, 1) == 0;
+		List<AffixFamily> open = prefix ? prefixes : suffixes;
+		AffixFamily family = Weighted.Pick(open, family => family.Weight, rng) ?? open[0];
+		return family.Roll(prefix ? AffixKind.Prefix : AffixKind.Suffix, rng);
 	}
 }

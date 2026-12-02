@@ -721,7 +721,10 @@ CURSE_PERCENTS = {"lethargy": "speed_percent"}
 
 
 def curses(match=None) -> Group:
-    """The share of cursed drops, and every curse penalty's range and the band its tier rolls in (its placement)."""
+    """
+    The share of cursed drops, and every curse penalty's range and where its tier is introduced (its placement): the
+    game's affix ladder (`AffixFamily`) climbs past weaker tiers on its own, so a tier's band has no end.
+    """
     g = Group("Curses", headers=["penalty", "tier", "depths", "derived"])
     policy = R.load(ITEM_POLICY)
     if _selected(policy.path, match):
@@ -752,8 +755,7 @@ def curses(match=None) -> Group:
         if isinstance(placement, R.Ref):
             pf, ps = f.follow(placement)
             from_tier, from_floor = W.tier_floor(low)
-            until_tier, until_floor = W.tier_floor(high) if high else (0, 0)
-            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
+            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", 0), ("UntilFloor", 0)):
                 g.add(label, pf, ps, key, target, exact=True)
         elif (low, high) != (1, 0):
             g.note(f"{R.to_res(path)}: give it a placement for its tier's band to land in")

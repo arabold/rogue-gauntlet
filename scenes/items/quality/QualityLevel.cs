@@ -11,7 +11,8 @@ public partial class QualityLevel : Resource
 	/// <summary>Where this quality rolls: its band across realms, whose first depth introduces it, and any tags a floor
 	/// must carry (<see cref="PlacementProfile"/>); none rolls it from depth 1 on.</summary>
 	[Export] public PlacementProfile Placement { get; set; }
-	/// <summary>Drop weight at the band's first depth.</summary>
+	/// <summary>Drop weight at the band's first depth. Equal to <see cref="WeightPerDepth"/>, the quality ramps in from
+	/// nothing one depth before its introduction instead of appearing at once.</summary>
 	[Export] public float StartWeight { get; set; }
 	/// <summary>Weight gained per depth past the band's first depth; negative values let a quality thin out.</summary>
 	[Export] public float WeightPerDepth { get; set; }
@@ -28,5 +29,13 @@ public partial class QualityLevel : Resource
 		if (place == null || Placement?.Admits(place, $"quality:{ResourcePath}:{Quality}") == false) return 0f;
 		float past = (float)place.Depth - (Placement?.FirstDepthIn(place.Atlas) ?? 1);
 		return Mathf.Max(0f, StartWeight + WeightPerDepth * past);
+	}
+
+	/// <summary>How far <paramref name="place"/> lies from where this quality is introduced to the run's last depth: 0 to 1.</summary>
+	public float ProgressAt(FloorPlace place)
+	{
+		if (place?.Atlas == null) return 0f;
+		uint first = Placement?.FirstDepthIn(place.Atlas) ?? 1;
+		return Mathf.Clamp(((float)place.Depth - first) / Mathf.Max(1, (float)place.Atlas.LastDepth - first), 0f, 1f);
 	}
 }

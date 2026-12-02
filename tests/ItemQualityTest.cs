@@ -93,6 +93,38 @@ public class ItemQualityTest
 		AssertInt(qualities.Count).IsEqual(System.Enum.GetValues<ItemQuality>().Length);
 	}
 
+	/// <summary>
+	/// Where a roll lands in its quality's ranges leans with depth: a Superior sword rolls the bottom half of its band
+	/// where its tier first drops and the top half where its tier stops, the last tier keeps growing past its band deep
+	/// down, and a Rare carries its fewest affixes where Rares appear and its most at the end of the run.
+	/// </summary>
+	[TestCase]
+	public void ScalesAndAffixCountsLeanWithDepth()
+	{
+		ItemCreationPolicy policy = Policy;
+		QualityLevel superior = policy.QualityLadder.Level(ItemQuality.Superior), rare = policy.QualityLadder.Level(ItemQuality.Rare);
+		float middle = (superior.MinScale + superior.MaxScale) / 2;
+		var common = TestFactories.Load<Item>("res://scenes/items/weapons/broadsword_common.tres");
+		var deepest = TestFactories.Load<Item>("res://scenes/items/weapons/sword/sword_sunblade.tres");
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		using var rng = GenerationRandom.Create(42, "quality-lean");
+		EquipableItem Roll(Item definition, uint depth, ItemQuality quality)
+		{
+			var item = (EquipableItem)ItemFactory.CopyDefinition(definition);
+			LootRoller.ApplyRoll(item, atlas.Place(depth, 1), rng, policy, quality, cursed: false);
+			return item;
+		}
+		uint commonFirst = (uint)atlas.GearBand(((EquipableItem)common).Tier).X, commonEnd = (uint)atlas.GearBand(((EquipableItem)common).Tier).Y;
+		for (int i = 0; i < 40; i++)
+		{
+			AssertFloat(Roll(common, commonFirst, ItemQuality.Superior).MagnitudeScale).IsLessEqual(middle);
+			AssertFloat(Roll(common, commonEnd, ItemQuality.Superior).MagnitudeScale).IsGreaterEqual(middle);
+			AssertFloat(Roll(deepest, 40, ItemQuality.Superior).MagnitudeScale).IsGreater(superior.MaxScale);
+			AssertInt(Roll(common, rare.Placement.FirstDepthIn(atlas), ItemQuality.Rare).Affixes.Count).IsEqual(rare.MinAffixes);
+			AssertInt(Roll(deepest, atlas.LastDepth, ItemQuality.Rare).Affixes.Count).IsEqual(rare.MaxAffixes);
+		}
+	}
+
 	[TestCase]
 	public void ScaledValuesRoundToWholeUnitsAndKeepAtLeastOne()
 	{
