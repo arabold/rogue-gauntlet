@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=94 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=95 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="2_LShape"]
@@ -68,6 +68,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/ruins.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="LShape_0"]
 script = ExtResource("2_LShape")
@@ -284,4 +285,5 @@ Floors = [ExtResource("9_worn_stone"), ExtResource("10_dirt_with_st"), ExtResour
 Columns = [SubResource("CenterColumns_6"), SubResource("CornerColumns_7")]
 ColumnChance = 0.5
 Steps = [SubResource("AlongWallsStep_outfalls"), SubResource("ScatterStep_8"), SubResource("ScatterStep_boulders"), SubResource("ScatterStep_9"), SubResource("ScatterStep_10"), SubResource("ScatterStep_goo"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_11"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs"), SubResource("ScatterStep_undead_remains"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

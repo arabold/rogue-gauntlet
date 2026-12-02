@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="type"]
 [ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="detection"]
@@ -24,12 +24,13 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/treasury.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("shape")
 Weight = 1.0
 MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(3, 4)
 metadata/_custom_type_script = ExtResource("shape")
 
 [sub_resource type="Resource" id="cache"]
@@ -135,4 +136,5 @@ DoorwayPlacement = 3
 Walls = [ExtResource("walls")]
 Floors = [ExtResource("floor")]
 Steps = [SubResource("banner"), SubResource("cache"), SubResource("table"), SubResource("ledgers"), SubResource("lighting"), SubResource("heraldry"), SubResource("valuables"), SubResource("coins")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("type")

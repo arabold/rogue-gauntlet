@@ -30,6 +30,9 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/throne.tres" id="interior_profile"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="light_brazier"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -121,6 +124,17 @@ FirstFloor = 2
 LastFloor = 2
 Headline = true
 
+[sub_resource type="Resource" id="RowsStep_lights"]
+script = ExtResource("rows_lights")
+Id = "light_lines"
+Content = [ExtResource("light_brazier")]
+MaximumCount = 12
+MinimumWidth = 19.5
+RowGap = 5.0
+Margin = 2.5
+CenterAisle = 8.0
+Columns = 1
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "throne_room"
@@ -137,5 +151,6 @@ Walls = [ExtResource("13_arched_walls"), ExtResource("14_pillared_walls"), ExtRe
 Floors = [ExtResource("checker_runner"), ExtResource("16_parquet_rug"), ExtResource("18_decorated_bordered"), ExtResource("17_planks_rug")]
 Columns = [SubResource("AisleColumns_court")]
 ColumnChance = 0.6
-Steps = [SubResource("ArcadeStep_aisles"), SubResource("step_throne"), SubResource("step_statues"), SubResource("step_candelabras"), SubResource("step_braziers"), SubResource("step_hangings"), SubResource("step_door_torches")]
+Steps = [SubResource("ArcadeStep_aisles"), SubResource("RowsStep_lights"), SubResource("step_throne"), SubResource("step_statues"), SubResource("step_candelabras"), SubResource("step_braziers"), SubResource("step_hangings"), SubResource("step_door_torches")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

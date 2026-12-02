@@ -24,12 +24,13 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
 MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(3, 3)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
 
 [sub_resource type="Resource" id="step_bell"]
@@ -101,4 +102,5 @@ DoorChance = 0.5
 Walls = [ExtResource("18_stone_walls"), ExtResource("19_arched_walls")]
 Floors = [ExtResource("20_planks_floor"), ExtResource("21_stone_floor")]
 Steps = [SubResource("step_bell"), SubResource("step_stores"), SubResource("step_benches"), SubResource("step_banners"), SubResource("step_webs"), SubResource("step_door_torches")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

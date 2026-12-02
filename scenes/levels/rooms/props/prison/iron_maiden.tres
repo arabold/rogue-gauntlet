@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "iron_maiden"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_maiden"), ExtResource("3_maiden_open")]
 BackToWall = true
 Gap = 0.3

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=32 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -6,7 +6,6 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/catacomb_walls.tres" id="w_crypt_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="f_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="f_flagstones_ruined_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="f_checker_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="f_stone_floor"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="wall_decor"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="scatter"]
@@ -89,6 +88,6 @@ DoorChance = 0.0
 FrameChance = 0.5
 Circulation = 1
 Walls = [ExtResource("w_crypt_walls"), ExtResource("t_slimy_walls")]
-Floors = [ExtResource("f_flagstones_floor"), ExtResource("f_flagstones_ruined_floor"), ExtResource("f_checker_floor"), ExtResource("f_stone_floor"), ExtResource("t_silted_bricks"), ExtResource("t_drained_flagstones")]
+Floors = [ExtResource("f_flagstones_floor"), ExtResource("f_flagstones_ruined_floor"), ExtResource("f_stone_floor"), ExtResource("t_silted_bricks"), ExtResource("t_drained_flagstones")]
 Steps = [SubResource("fire_rows"), SubResource("sconces"), SubResource("candles"), SubResource("bones"), SubResource("corner_webs")]
 metadata/_custom_type_script = ExtResource("room_type")

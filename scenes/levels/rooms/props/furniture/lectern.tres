@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "lectern"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_lectern")]
 Gap = 0.25
 TurnJitter = 8.0

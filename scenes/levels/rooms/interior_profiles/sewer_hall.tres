@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar_broken.tres" id="r_pillar_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/goo_barrel.tres" id="r_goo_barrel"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/statue_broken.tres" id="r_statue_broken"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_pillar_broken"), ExtResource("r_goo_barrel")]
+Centerpieces = [ExtResource("r_statue_broken")]
+metadata/_custom_type_script = ExtResource("profile")

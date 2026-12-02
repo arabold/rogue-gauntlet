@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "globe"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_globe")]
 Gap = 0.25
 TurnJitter = 20.0

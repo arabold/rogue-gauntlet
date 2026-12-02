@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=48 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=49 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/sewer.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -145,4 +146,5 @@ DoorChance = 0.3
 Walls = [ExtResource("21_slimy_walls"), ExtResource("22_arched_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("23_drained_flagstones"), ExtResource("24_grated_flagstones")]
 Steps = [SubResource("step_basin"), SubResource("step_altar"), SubResource("step_statues"), SubResource("step_candles"), SubResource("step_door_torches"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

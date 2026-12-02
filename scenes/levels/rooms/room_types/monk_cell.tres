@@ -32,7 +32,7 @@
 [sub_resource type="Resource" id="RectangleShape_cell"]
 script = ExtResource("rectangle")
 MinimumSize = Vector2i(2, 2)
-MaximumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(2, 3)
 
 [sub_resource type="Resource" id="AlongWallsStep_bed"]
 script = ExtResource("along")

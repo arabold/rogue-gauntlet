@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "torture_rack"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_rack")]
 Gap = 0.3
 TurnJitter = 8.0

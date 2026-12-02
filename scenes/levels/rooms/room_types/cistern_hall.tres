@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=61 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=65 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ArcadeStep.cs" id="arcade"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/arcade_pier.tres" id="arcade_pier"]
@@ -50,6 +50,9 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/sewer_hall.tres" id="interior_profile"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="light_brazier"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -152,6 +155,17 @@ Density = 0.04
 Chance = 0.9
 metadata/_custom_type_script = ExtResource("21_scatterstep")
 
+[sub_resource type="Resource" id="RowsStep_lights"]
+script = ExtResource("rows_lights")
+Id = "light_lines"
+Content = [ExtResource("light_brazier")]
+MaximumCount = 12
+MinimumWidth = 19.5
+RowGap = 5.0
+Margin = 2.5
+CenterAisle = 8.0
+Columns = 1
+
 [resource]
 script = ExtResource("2_roomtype")
 Id = "cistern_hall"
@@ -165,5 +179,6 @@ DoorwayPlacement = 1
 Circulation = 0
 Walls = [ExtResource("4_slimy_walls"), ExtResource("5_arched_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("6_grated_flagstone"), ExtResource("7_drained_flagston"), ExtResource("8_bricks_bordered_")]
-Steps = [SubResource("PoolStep_cistern"), SubResource("ArcadeStep_aisles"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_3"), SubResource("ScatterStep_4"), SubResource("WallDecorStep_5"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
+Steps = [SubResource("PoolStep_cistern"), SubResource("ArcadeStep_aisles"), SubResource("RowsStep_lights"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_3"), SubResource("ScatterStep_4"), SubResource("WallDecorStep_5"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("2_roomtype")

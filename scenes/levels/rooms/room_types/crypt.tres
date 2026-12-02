@@ -6,7 +6,6 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/catacomb_walls.tres" id="5_crypt_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="6_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="7_flagstones_ruine"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/checker_floor.tres" id="8_checker_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="9_stone_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/altar_shrine.tres" id="14_altar_shrine"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/altar.tres" id="15_altar"]
@@ -47,6 +46,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="tag_realm_sanctum"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/crypt.tres" id="tag_room_crypt"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/crypt.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -204,6 +204,7 @@ MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.5
 Walls = [ExtResource("5_crypt_walls")]
-Floors = [ExtResource("6_flagstones_floor"), ExtResource("7_flagstones_ruine"), ExtResource("8_checker_floor"), ExtResource("9_stone_floor")]
+Floors = [ExtResource("6_flagstones_floor"), ExtResource("7_flagstones_ruine"), ExtResource("9_stone_floor")]
 Steps = [SubResource("CenterStep_sarcophagi"), SubResource("CornersStep_6"), SubResource("AlongWallsStep_5"), SubResource("AlongWallsStep_7"), SubResource("ScatterStep_8"), SubResource("WallDecorStep_9"), SubResource("WallDecorStep_10"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs"), SubResource("CornersStep_grave_pedestals"), SubResource("CornersStep_vampire_candelabras")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("2_roomtype")

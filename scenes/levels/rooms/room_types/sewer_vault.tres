@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/sewer_hall.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_vault"]
 script = ExtResource("rectangle")
@@ -112,3 +113,4 @@ MaxDoorways = 3
 Walls = [ExtResource("slimy_walls"), ExtResource("arched_walls")]
 Floors = [ExtResource("grated_flagstones"), ExtResource("drained_flagstones"), ExtResource("bricks_bordered_flagstones"), ExtResource("channel_flagstones")]
 Steps = [SubResource("ArcadeStep_bays"), SubResource("PoolStep_flooding"), SubResource("AlongWallsStep_pipework"), SubResource("CornersStep_debris"), SubResource("ScatterStep_flotsam"), SubResource("WallDecorStep_torches")]
+Interior = ExtResource("interior_profile")

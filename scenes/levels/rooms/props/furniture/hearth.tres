@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "hearth"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_hearth_lit")]
 BackToWall = true
 Gap = 0.3

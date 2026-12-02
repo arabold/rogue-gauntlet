@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bookcase.tres" id="r_bookcase"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/lectern.tres" id="r_lectern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/globe.tres" id="r_globe"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="r_candelabra"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/reading_table.tres" id="r_reading_table"]
+
+[resource]
+script = ExtResource("profile")
+Arrangement = 1
+Content = [ExtResource("r_bookcase"), ExtResource("r_lectern"), ExtResource("r_globe"), ExtResource("r_candelabra")]
+Centerpieces = [ExtResource("r_reading_table")]
+metadata/_custom_type_script = ExtResource("profile")
