@@ -13,6 +13,7 @@ from dataclasses import dataclass, field, replace
 import model as M
 import params as P
 import resources as R
+import world as W
 
 CATEGORIES = ("monsters", "encounters", "weapons", "armor", "jewelry", "curses", "classes", "supplies", "statuses",
               "traps", "loot")
@@ -327,21 +328,7 @@ def _poise(g: Group, definition: R.TextResource, name: str, archetype: str):
 
 # --- Encounters -----------------------------------------------------------------------------------
 
-ATLAS = "res://scenes/world/world_atlas.tres"
 ENCOUNTER_CATALOG = "res://scenes/levels/encounters/encounter_catalog.tres"
-
-
-def _realms() -> list[dict]:
-    """The realms from the surface down (`WorldAtlas.Realms`): ID, tag ID, depths, file and section."""
-    atlas = R.load(ATLAS)
-    realms, first = [], 1
-    for ref in atlas.get(atlas.main, "Realms", []):
-        rf, rs = atlas.follow(ref)
-        count = int(rf.get(rs, "FloorCount", 5))
-        tf, ts = rf.follow(rf.get(rs, "Tag"))
-        realms.append(dict(id=rf.get(rs, "Id"), tag=tf.get(ts, "Id"), first=first, last=first + count - 1, file=rf, section=rs))
-        first += count
-    return realms
 
 
 def _placements():
@@ -412,9 +399,9 @@ def encounters(match=None) -> Group:
             raise SystemExit(f"params.PACKS: {model[key]['name']} and {p['name']} have the same members")
         model[key] = p
     placed = _placements()
-    if (floors := [realm["last"] - realm["first"] + 1 for realm in _realms()]) != P.REALMS:
+    if (floors := [realm["last"] - realm["first"] + 1 for realm in W.realms()]) != P.REALMS:
         g.note(f"the atlas's realms have {floors} floors; params.REALMS plans {P.REALMS}")
-    for realm in _realms():
+    for realm in W.realms():
         name, first, last = realm["id"], realm["first"], realm["last"]
         selected = _selected(realm["file"].path, match)
         entries = [entry for entry in placed[realm["tag"]] if selected or _selected(entry[0].path, match)]
@@ -734,12 +721,12 @@ CURSE_PERCENTS = {"lethargy": "speed_percent"}
 
 
 def curses(match=None) -> Group:
-    """The share of cursed drops, and every curse penalty's range and the depths its tier rolls at."""
+    """The share of cursed drops, and every curse penalty's range and the band its tier rolls in (its placement)."""
     g = Group("Curses", headers=["penalty", "tier", "depths", "derived"])
     policy = R.load(ITEM_POLICY)
     if _selected(policy.path, match):
         g.add("Cursed drops", policy, policy.main, "CurseChance", P.CURSES["chance"])
-    bands = tier_bands()
+    bands = W.tier_bands()
     for path in sorted(R.ROOT.glob("scenes/items/affixes/curses/*.tres")):
         if not _selected(path, match):
             continue
@@ -761,8 +748,15 @@ def curses(match=None) -> Group:
         if len(modifiers) != len(ranges):
             g.note(f"{R.to_res(path)}: {len(modifiers)} modifiers, the model sizes {len(ranges)}; left alone")
             continue
-        g.add(label, f, f.main, "MinDepth", low)
-        g.add(label, f, f.main, "MaxDepth", high)
+        placement = f.get(f.main, "Placement")
+        if isinstance(placement, R.Ref):
+            pf, ps = f.follow(placement)
+            from_tier, from_floor = W.tier_floor(low)
+            until_tier, until_floor = W.tier_floor(high) if high else (0, 0)
+            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
+                g.add(label, pf, ps, key, target, exact=True)
+        elif (low, high) != (1, 0):
+            g.note(f"{R.to_res(path)}: give it a placement for its tier's band to land in")
         for (mf, modifier), (strongest, weakest) in zip(modifiers, ranges):
             g.add(label, mf, modifier, "MinValue", -float(strongest))
             g.add(label, mf, modifier, "MaxValue", -float(weakest))
@@ -912,7 +906,7 @@ def _portion(food: R.TextResource) -> str:
 def supplies(match=None) -> Group:
     """
     Healing potions and food restore their model's points, spread over their buff's ticks. Every potion drops in its
-    size's depth window; healing potions also take their size's weight.
+    size's band (its placement); healing potions also take their size's weight.
     """
     g = Group("Supplies", headers=["item", "heals", "derived"])
     items = [(f, M.potion_points(f.get(f.main, "AppearanceForm"))) for f in _potions()
@@ -933,8 +927,15 @@ def supplies(match=None) -> Group:
             if size is None:
                 continue
             label = itf.path.stem
-            g.add(label, ef, entry, "MinDepth", size["intro"])
-            g.add(label, ef, entry, "MaxDepth", size["last"])
+            placement = ef.get(entry, "Placement")
+            if not isinstance(placement, R.Ref):
+                g.note(f"{label}: give its pool entry a placement for the model's band to land in")
+                continue
+            pf, ps = ef.follow(placement)
+            from_tier, from_floor = W.tier_floor(size["intro"])
+            until_tier, until_floor = W.tier_floor(size["last"]) if size["last"] else (0, 0)
+            for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
+                g.add(label, pf, ps, key, target, exact=True)
             if itf.get(it, "TypeId") == HEALING_POTION:
                 g.add(label, ef, entry, "Weight", float(size["weight"]))
     return g
@@ -987,33 +988,9 @@ def statuses(match=None) -> Group:
 
 # --- Loot tiers -----------------------------------------------------------------------------------
 
-TIER_BANDS = "res://scenes/items/quality/tier_depth_bands.tres"
-
-
-def tier_bands() -> list[tuple[int, int]]:
-    """Depths each tier drops at: from its introduction for `tier_band` depths; the last tier never stops (0)."""
-    intros = P.GEAR["tier_intro"]
-    bands = []
-    for i, intro in enumerate(intros):
-        last = intro + P.GEAR["tier_band"] - 1
-        bands.append((intro, 0 if i == len(intros) - 1 or last >= P.DEPTHS else last))
-    return bands
-
-
 def loot(match=None) -> Group:
-    """
-    The tier depth bands, from the model's tier introductions. Pools that reference them drop each equipment entry in
-    its item tier's band, so the entries store no window of their own.
-    """
-    g = Group("Loot", headers=["tier", "drops at depths", "derived"])
-    bands = tier_bands()
-    f = R.load(TIER_BANDS)
-    if _selected(f.path, match):
-        current = f.raw(f.main, "Bands") or ""
-        g.add("Tier bands", f, f.main, "Bands",
-              R.Raw("Array[Vector2i]([" + ", ".join(f"Vector2i({a}, {b})" for a, b in bands) + "])"))
-        old = [tuple(int(x) for x in pair.split(",")) for pair in re.findall(r"Vector2i\(([^)]*)\)", current)]
-        for tier, band in enumerate(bands, 1):
-            was = old[tier - 1] if tier <= len(old) else None
-            g.rows.append([f"T{tier}", f"{was[0]}-{was[1] or ''}" if was else "", f"{band[0]}-{band[1] or ''}"])
+    """The gear tier bands the game drops each tier in (`WorldAtlas.GearBand`) and the depth the model puts each on curve."""
+    g = Group("Loot", headers=["tier", "drops at depths", "on curve at"])
+    for tier, band in enumerate(W.tier_bands(), 1):
+        g.rows.append([f"T{tier}", f"{band[0]}-{band[1] or ''}", M.tier_depth(tier)])
     return g

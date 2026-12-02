@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cm078mis4nj2k"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="Resource" path="res://scenes/world/world_atlas.tres" id="world_atlas"]
 
 [ext_resource type="Script" path="res://scenes/debug/combat/CombatHarness.cs" id="harness"]
 [ext_resource type="Script" path="res://scenes/debug/stage/DebugArena.cs" id="arena"]
@@ -43,6 +44,7 @@ script = ExtResource("arena")
 NavigationProfile = ExtResource("navigation_profile")
 Stage = NodePath("DebugStage")
 Lighting = NodePath("WorldLighting")
+Atlas = ExtResource("world_atlas")
 
 [node name="WorldLighting" parent="." instance=ExtResource("lighting")]
 

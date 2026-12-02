@@ -20,6 +20,16 @@ public partial class WorldAtlas : Resource
 	[Export] public GauntletProfile Gauntlets { get; set; }
 	/// <summary>The run's fountains; none without.</summary>
 	[Export] public FountainProfile Fountains { get; set; }
+	/// <summary>
+	/// The equipment tiers, one introduced by each realm from the surface down. The last keeps dropping to the bottom of
+	/// the run, through any realm past it (the Sanctum) and below (<see cref="GearBand"/>).
+	/// </summary>
+	[Export(PropertyHint.Range, "1,10")] public int GearTiers { get; set; } = 5;
+	/// <summary>Floors a realm's gear tier keeps dropping into the realm below (<see cref="GearBand"/>).</summary>
+	[Export(PropertyHint.Range, "0,10")] public int GearOverlapFloors { get; set; } = 3;
+	/// <summary>The first floors of a gear tier's realm its pieces debut over (<see cref="GearDebut"/>); 1 debuts the whole
+	/// tier on the realm's first floor.</summary>
+	[Export(PropertyHint.Range, "1,10")] public int GearDebutFloors { get; set; } = 4;
 
 	/// <summary>The first depth of <paramref name="realm"/>: one below the floors of every realm above it.</summary>
 	public uint FirstDepthOf(Realm realm) => FirstDepthAt(Math.Max(0, Array.IndexOf(Realms, realm)));
@@ -68,6 +78,31 @@ public partial class WorldAtlas : Resource
 		bool descends = below?.Look != null && !below.Look.Equals(realm.Look);
 		return new FloorPlace(this, depth, floor, realm, motifs[floor],
 			descends ? below.Look : null, descends ? below.MotifsByFloor(runSeed)[1] : null, runSeed);
+	}
+
+	/// <summary>
+	/// The depths equipment of <paramref name="tier"/> drops at: the floors of the realm at that position in the descent
+	/// and <see cref="GearOverlapFloors"/> more below it, open-ended for the last tier (<see cref="GearTiers"/>, or the
+	/// deepest realm's when fewer realms hold tiers). (0, 0) for tier 0, which drops at every depth, and for a tier no
+	/// realm holds. X is the first depth, Y the last (0 for no upper bound).
+	/// </summary>
+	public Vector2I GearBand(int tier)
+	{
+		int last = Math.Min(GearTiers, Realms.Length);
+		if (tier < 1 || tier > last || Realms[tier - 1] is not { } realm) return Vector2I.Zero;
+		return new((int)FirstDepthOf(realm), tier == last ? 0 : (int)LastDepthOf(realm) + GearOverlapFloors);
+	}
+
+	/// <summary>
+	/// The depth the piece at <paramref name="rank"/> of <paramref name="count"/> of one kind of <paramref name="tier"/>'s
+	/// equipment debuts at: the run's deal spreads them in order over the first <see cref="GearDebutFloors"/> floors of
+	/// the tier's realm, so the first always debuts on the realm's first floor. 0 for a tier no realm holds.
+	/// </summary>
+	public uint GearDebut(int tier, int rank, int count)
+	{
+		if (tier < 1 || tier > Realms.Length || Realms[tier - 1] is not { } realm || count < 1) return 0;
+		int floors = Math.Clamp(GearDebutFloors, 1, Math.Max(1, realm.FloorCount));
+		return DepthOf(realm, 1 + Math.Clamp(rank, 0, count - 1) * floors / count);
 	}
 
 	/// <summary>The realm whose tag is <paramref name="tag"/>; null when no realm carries it.</summary>

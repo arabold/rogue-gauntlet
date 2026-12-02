@@ -18,9 +18,6 @@ public class ItemQualityTest
 {
 	private const string LadderPath = "res://scenes/items/quality/quality_ladder.tres";
 
-	/// <summary>Base-tier depth bands (Y 0 is open-ended); see docs/stats-and-itemization.md.</summary>
-	private static TierDepthBands TierBands => TestFactories.Load<TierDepthBands>("res://scenes/items/quality/tier_depth_bands.tres");
-
 	private static QualityLadder Ladder => TestFactories.Load<QualityLadder>(LadderPath);
 	private static ItemCreationPolicy Policy => TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
 
@@ -35,12 +32,12 @@ public class ItemQualityTest
 	[TestCase]
 	public void WeightStartsAtTheIntroductionDepthAndGrowsFromThere()
 	{
-		var level = new QualityLevel { MinDepth = 5, StartWeight = 1.5f, WeightPerDepth = 0.4f };
+		var level = new QualityLevel { Placement = TestFactories.DeepBand(5), StartWeight = 1.5f, WeightPerDepth = 0.4f };
 
-		AssertFloat(level.WeightAt(4)).IsEqual(0f);
-		AssertFloat(level.WeightAt(5)).IsEqualApprox(1.5f, 0.001f);
-		AssertFloat(level.WeightAt(15)).IsEqualApprox(5.5f, 0.001f);
-		AssertFloat(new QualityLevel { StartWeight = 15f, WeightPerDepth = -2f }.WeightAt(20)).IsEqual(0f);
+		AssertFloat(level.WeightAt(TestFactories.DeepPlace(4))).IsEqual(0f);
+		AssertFloat(level.WeightAt(TestFactories.DeepPlace(5))).IsEqualApprox(1.5f, 0.001f);
+		AssertFloat(level.WeightAt(TestFactories.DeepPlace(15))).IsEqualApprox(5.5f, 0.001f);
+		AssertFloat(new QualityLevel { StartWeight = 15f, WeightPerDepth = -2f }.WeightAt(TestFactories.DeepPlace(20))).IsEqual(0f);
 	}
 
 	[TestCase]
@@ -49,9 +46,11 @@ public class ItemQualityTest
 		QualityLadder ladder = Ladder;
 		var rng = new RandomNumberGenerator { Seed = 11 };
 		var seen = new HashSet<(uint Depth, ItemQuality Quality)>();
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
 		for (uint depth = 1; depth <= 24; depth++)
 		{
-			for (int i = 0; i < 200; i++) { seen.Add((depth, ladder.Roll(depth, rng))); }
+			var place = atlas.Place(depth, 1);
+			for (int i = 0; i < 200; i++) { seen.Add((depth, ladder.Roll(place, rng))); }
 		}
 
 		AssertBool(seen.Contains((1, ItemQuality.Magic))).IsFalse();
@@ -70,9 +69,10 @@ public class ItemQualityTest
 		Item[] definitions = paths.Select(path => TestFactories.Load<Item>(path)).ToArray();
 		var qualities = new HashSet<ItemQuality>();
 		using var rng = GenerationRandom.Create(42, "quality-creation");
+		var place = TestFactories.Place(16);
 		for (int i = 0; i < 150; i++)
 		{
-			var item = (EquipableItem)ItemFactory.Create(definitions[i % definitions.Length], policy, 16, rng);
+			var item = (EquipableItem)ItemFactory.Create(definitions[i % definitions.Length], policy, place, rng);
 			qualities.Add(item.Quality);
 			EquipmentRollTable table = item.RollTable;
 			string[] words = item.Quality switch
@@ -162,7 +162,7 @@ public class ItemQualityTest
 	{
 		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword_common.tres");
 		var rng = new RandomNumberGenerator { Seed = 4 };
-		LootRoller.ApplyRoll(sword, 12, rng, Policy, ItemQuality.Magic, cursed: false);
+		LootRoller.ApplyRoll(sword, TestFactories.Place(12), rng, Policy, ItemQuality.Magic, cursed: false);
 		var slot = new InventoryItemSlot { Item = sword };
 		var identify = new IdentifyScrollEffect();
 
@@ -185,7 +185,7 @@ public class ItemQualityTest
 	{
 		var ring = Copy<IdentifiableEquipableItem>("res://scenes/items/jewelry/ring/ring_strength_1.tres");
 		var rng = new RandomNumberGenerator { Seed = 8 };
-		LootRoller.ApplyRoll(ring, 12, rng, Policy, ItemQuality.Magic, cursed: false);
+		LootRoller.ApplyRoll(ring, TestFactories.Place(12), rng, Policy, ItemQuality.Magic, cursed: false);
 		var service = new IdentificationService();
 		service.Initialize(42);
 		string descriptor = service.GetAppearance(ring).Descriptor;
@@ -201,24 +201,28 @@ public class ItemQualityTest
 	public void LootTablesFenceBaseTiersByDepth()
 	{
 		// Jewelry too: tiered pieces drop in their band, tier-0 pieces at every depth.
-		TierDepthBands bands = TierBands;
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		FloorPlace[] places = [.. Enumerable.Range(1, 26).Select(depth => atlas.Place((uint)depth, 1))];
 		var dropped = new HashSet<int>();
+		var stocked = new HashSet<int>();
 		foreach (string path in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/items/loot"), "*.tres", SearchOption.AllDirectories))
 		{
 			if (TestFactories.Load<Resource>(ProjectSettings.LocalizePath(path)) is not LootTable table) { continue; }
+			stocked.UnionWith(table.Entries.Select(entry => entry?.Item).OfType<EquipableItem>().Select(item => item.Tier).Where(tier => tier > 0));
 			using var rng = GenerationRandom.Create(42, "tier-fence");
-			for (uint depth = 1; depth <= 26; depth++)
+			foreach (FloorPlace place in places)
 			{
 				for (int i = 0; i < 100; i++)
 				{
-					if (table.PickEntry(depth, rng)?.Item is not EquipableItem { Tier: > 0 } equipment) { continue; }
-					Vector2I band = bands.For(equipment.Tier);
-					AssertBool(LootTableItem.IsWithin(depth, (uint)band.X, (uint)band.Y))
-						.OverrideFailureMessage($"{equipment.ResourcePath}: T{equipment.Tier} dropped at depth {depth}").IsTrue();
+					if (table.PickEntry(place, rng)?.Item is not EquipableItem { Tier: > 0 } equipment) { continue; }
+					Vector2I band = atlas.GearBand(equipment.Tier);
+					AssertBool(LootTableItem.IsWithin(place.Depth, (uint)band.X, (uint)band.Y))
+						.OverrideFailureMessage($"{equipment.ResourcePath}: T{equipment.Tier} dropped at depth {place.Depth}").IsTrue();
 					dropped.Add(equipment.Tier);
 				}
 			}
 		}
-		AssertInt(dropped.Count).IsEqual(bands.Bands.Count);
+		// Every tier the tables stock drops somewhere; a realm past the last tier (the Sanctum) has none of its own.
+		AssertArray(dropped.Order().ToArray()).IsEqual(stocked.Order().ToArray());
 	}
 }

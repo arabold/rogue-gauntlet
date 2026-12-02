@@ -42,6 +42,7 @@ script = ExtResource("arena")
 NavigationProfile = ExtResource("navigation_profile")
 Lighting = NodePath("WorldLighting")
 Structure = NodePath("Room")
+Atlas = ExtResource("world_atlas")
 
 [node name="WorldLighting" parent="." instance=ExtResource("lighting")]
 

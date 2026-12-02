@@ -28,6 +28,6 @@ public partial class EnchantScrollEffect : ScrollEffect
 		}
 
 		// The floor being read on, not the session's next depth: a scroll read during a stair fade rolls this floor.
-		player.Inventory.ChangeItem(slot, item => LootRoller.Enchant(item, level.Depth, level.Run.CreateLootRng(level.Seed), QualityLadder));
+		player.Inventory.ChangeItem(slot, item => LootRoller.Enchant(item, level.Place, level.Run.CreateLootRng(level.Seed), QualityLadder));
 	}
 }

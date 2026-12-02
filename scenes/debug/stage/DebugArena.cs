@@ -40,8 +40,14 @@ public partial class DebugArena : Node3D, IDebugWorld
 	/// <summary>The arena's illumination, the game's own, so the arena looks and darkens like a dungeon floor.</summary>
 	[Export] public WorldLighting Lighting { get; set; }
 
-	/// <summary>Depth equipment spawned here rolls at.</summary>
+	/// <summary>Depth equipment spawned here rolls at, as a floor of <see cref="Atlas"/>.</summary>
 	[Export] public uint Depth { get; set; } = 1;
+
+	/// <summary>The world spawned equipment rolls in; without one, the debug spawner leaves equipment unrolled.</summary>
+	[Export] public WorldAtlas Atlas { get; set; }
+
+	/// <summary>The floor at <see cref="Depth"/> in this arena's run.</summary>
+	public FloorPlace Place => Atlas?.Place(Depth, RunSeed);
 
 	/// <summary>Seeds spawned monsters' combat streams; a harness sets it from its own seed so runs replay.</summary>
 	[Export] public ulong RunSeed { get; set; } = RunState.DefaultSeed;

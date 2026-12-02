@@ -1,6 +1,6 @@
 # Floor progression
 
-Status: proposed. The run keeps a fixed rhythm: six realms (five floors each down to the Mines, then the Cathedral's three and the Sanctum's two), a gatekeeper on each realm's last floor, a shop after it, and the [realm arc](../realms-and-monster-design.md#the-realm-arc) from the keep down to the Anchor. Within that rhythm, each run draws its own content by probability: plans, rooms, set dressing, special floors (the labyrinth, lake floors, dark floors) and the order in which gear turns up. Below the Cathedral, the Sanctum turns hellish, with lava around the Anchor. So no two runs read alike, the way Rogue, Brogue, NetHack and Shattered Pixel Dungeon keep a fixed structure with drawn contents. Monsters are planned in their own sessions; this plan leaves them out. The mechanisms below are built on the [world atlas and content placement](world-placement-plan.md) model: rooms by chance and moving motifs on its slice 3, special floors and lighting on slice 6, the gear order on slice 5. [Realm content](../realm-content.md) is what each realm schedules today; [realm transitions](realm-transitions-plan.md) owns the borders and the surface motifs; [stats and itemization](../stats-and-itemization.md#loot-eligibility) owns tiers and loot.
+Status: slices 1 (rooms by chance and moving motifs, through the world placement plan's slice 3) and 3 (gear order, through its slice 5c) implemented; the rest proposed. The run keeps a fixed rhythm: six realms (five floors each down to the Mines, then the Cathedral's three and the Sanctum's two), a gatekeeper on each realm's last floor, a shop after it, and the [realm arc](../realms-and-monster-design.md#the-realm-arc) from the keep down to the Anchor. Within that rhythm, each run draws its own content by probability: plans, rooms, set dressing, special floors (the labyrinth, lake floors, dark floors) and the order in which gear turns up. The Cathedral turns hellish on its final floors, with lava lakes around the Anchor. So no two runs read alike, the way Rogue, Brogue, NetHack and Shattered Pixel Dungeon keep a fixed structure with drawn contents. Monsters are planned in their own sessions; this plan leaves them out. The mechanisms below are built on the [world atlas and content placement](world-placement-plan.md) model: rooms by chance and moving motifs on its slice 3, special floors and lighting on slice 6, the gear order on slice 5. [Realm content](../realm-content.md) is what each realm schedules today; [realm transitions](realm-transitions-plan.md) owns the borders and the surface motifs; [stats and itemization](../stats-and-itemization.md#loot-eligibility) owns tiers and loot.
 
 ## Principles
 
@@ -138,19 +138,7 @@ The descent turns hellish in the Sanctum, below the Cathedral. The Anchor's pull
 
 ### Gear: a different order every run
 
-Each tiered pool deals its tier's entries across its realm's floors 1–4 in an order drawn from the run seed: the deal sets each entry's debut depth for the run, so debuts spread over the floors instead of all landing on the first. Each entry drops from its debut depth to the end of its tier's band. On its debut depth and the next, its weight is multiplied by the pool's `DebutWeight`, so the newest gear turns up early instead of drowning among older pieces. An entry with an authored `MinDepth` keeps it as an anchor (the mining pick in the worked mine); validation keeps anchors inside the band.
-
-```csharp
-public partial class LootPool : Resource
-{
-	/// <summary>Weight multiplier for an equipment entry on its debut depth and the next; 1 turns debuts off.</summary>
-	[Export] public float DebutWeight { get; set; } = 3f;
-	/// <summary>Whether <paramref name="entry"/> drops at <paramref name="depth"/> in the run of <paramref name="runSeed"/>.</summary>
-	public bool IsEligibleAt(LootTableItem entry, uint depth, ulong runSeed);
-}
-```
-
-The deal draws from a new stream (`GenerationRandom.LootDebuts`, keyed by pool), so every source of a run agrees on it. Loot rolls already know their depth; they now also take the run seed from `RunState`. The class kits are unaffected.
+Implemented. Each pool that drops by tier deals each tier's pieces of one kind (class and slots: one-handed weapons, bows, staffs, shields, helmets, rings and so on) over the first `WorldAtlas.GearDebutFloors` (four) floors of the tier's realm, in an order drawn from the run seed: the first piece of every kind debuts on the realm's first floor, and the rest spread over the following floors instead of all landing on the first. Each piece drops from its debut depth to the end of its tier's band. On its debut depth and the next, its weight is multiplied by the pool's `DebutWeight` (3), so the newest gear turns up early instead of drowning among older pieces. The order hashes the run seed and the piece (`GenerationRandom.LootDebuts`), so every source of a run agrees and pools holding the same pieces, such as the quartermaster's, debut them alike; loot rolls read the run seed from the floor's place. The class kits are unaffected. Anchors (a piece with its own `Placement`, such as a mining pick in the worked mine) are not supported yet: a pool that drops by tier rejects placements on its equipment.
 
 All four mechanisms change seeded generation or loot, so each slice bumps `SaveGame.CurrentVersion`.
 
@@ -197,10 +185,10 @@ Lake floors and the hellish depths (after a design pass)
 + scenes/levels/rooms/props/                          bridges and edges (floor-plan props), hellfire walls, floors and lava pieces
 ~ scenes/levels/level.tscn, realms/sanctum.tres       lake floor entries, hellfire motif
 
-Gear order
-~ scenes/components/LootPool.cs                       the run's deal, DebutWeight, IsEligibleAt with the run seed
-~ scenes/levels/generators/GenerationRandom.cs        LootDebuts stream
-~ loot roll callers                                   pass the run seed from RunState
+Gear order (implemented)
+~ scenes/components/LootPool.cs                       the run's deal per kind, DebutWeight, weighted candidates
+~ scenes/world/WorldAtlas.cs                          GearDebutFloors, GearDebut
+~ scenes/levels/generators/GenerationRandom.cs        LootDebuts stream, OrderKey
 
 Every slice
 ~ scripts/saves/SaveGame.cs                           bump CurrentVersion

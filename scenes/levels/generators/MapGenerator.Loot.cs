@@ -150,7 +150,7 @@ public partial class MapGenerator
 		{
 			if (IsBlockedLootPoint(point, placedLootPoints, RewardSpacing, arrivalClearance: 0f)) continue;
 			using var rng = CreateSourceLootRng(sourceId);
-			var outcome = LootTableComponent.GenerateOutcome(profile, DungeonDepth, rng, sourceId);
+			var outcome = LootTableComponent.GenerateOutcome(profile, CurrentPlace, rng, sourceId);
 			for (int i = 0; i < outcome.Count; i++)
 			{
 				// Fanned out around the spot as a chest throws them, so the pieces do not lie on top of each other.
@@ -413,7 +413,7 @@ public partial class MapGenerator
 			// nothing still counts, so chance thins the scatter instead of moving it.
 			string sourceId = $"depth:{DungeonDepth}:{kind}:{placed}";
 			using var rng = CreateSourceLootRng(sourceId);
-			var outcome = LootTableComponent.GenerateOutcome(profile, depth, rng, sourceId);
+			var outcome = LootTableComponent.GenerateOutcome(profile, CurrentPlace, rng, sourceId);
 			foreach (var record in outcome)
 			{
 				SpawnPickup(record.Item, record.Quantity, sourceId, point);

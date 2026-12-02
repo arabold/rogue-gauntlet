@@ -49,15 +49,15 @@ public partial class ShopComponent : Node
 	internal void Stock()
 	{
 		_offers.Clear();
-		uint depth = _level.Depth;
+		FloorPlace place = _level.Place;
 		foreach (ShopStockProfile stock in Profile.Stock)
 		{
-			string source = $"depth:{depth}:shop:{Id}:{stock.Id}";
+			string source = $"depth:{place.Depth}:shop:{Id}:{stock.Id}";
 			using var rng = _level.CreateSourceLootRng(source);
-			var drawn = stock.Pool.Draw(depth, stock.Quantity, stock.DistinctItems, rng, ShopProfile.CanStock);
+			var drawn = stock.Pool.Draw(place, stock.Quantity, stock.DistinctItems, rng, ShopProfile.CanStock);
 			for (int i = 0; i < drawn.Count; i++)
 			{
-				var item = ItemFactory.Create(drawn[i], Profile.CreationPolicy, depth, rng, $"{source}:{i}");
+				var item = ItemFactory.Create(drawn[i], Profile.CreationPolicy, place, rng, $"{source}:{i}");
 				(item as EquipableItem)?.RevealAll();
 				_offers.Add(item);
 			}

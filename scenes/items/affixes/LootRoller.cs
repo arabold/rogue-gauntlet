@@ -2,7 +2,7 @@ using Godot;
 using System.Linq;
 
 /// <summary>
-/// Turns a shared equipable definition into a rolled loot instance: a duplicate carrying a quality from the depth's odds,
+/// Turns a shared equipable definition into a rolled loot instance: a duplicate carrying a quality from the floor's odds,
 /// its Poor or Superior adjective, a base-stat scale inside the quality's band and, for Magic and Rare, affixes from the
 /// definition's <see cref="EquipmentRollTable"/>, then possibly a hidden curse. Everything is rolled here, once, at
 /// creation; nothing rolls later.
@@ -17,31 +17,32 @@ public static class LootRoller
 	/// Harmful types are always cursed, Magic and Rare attributes start hidden, and every rolled item starts with an
 	/// unknown curse status.
 	/// </summary>
-	public static void ApplyRoll(EquipableItem instance, uint depth, RandomNumberGenerator rng, ItemCreationPolicy policy,
+	public static void ApplyRoll(EquipableItem instance, FloorPlace place, RandomNumberGenerator rng, ItemCreationPolicy policy,
 		ItemQuality? quality = null, bool? cursed = null)
 	{
 		if (!instance.IsRuntimeInstance) { throw new System.InvalidOperationException("Cannot roll a shared definition."); }
+		System.ArgumentNullException.ThrowIfNull(place);
 		EquipmentRollTable table = instance.RollTable
 			?? throw new System.InvalidOperationException($"{instance.Name} has no roll table.");
 		QualityLadder ladder = policy.QualityLadder;
-		instance.Quality = quality ?? ladder.Roll(depth, rng);
+		instance.Quality = quality ?? ladder.Roll(place, rng);
 		instance.QualityAdjective = table.RollAdjective(instance.Quality, rng);
 		instance.MagnitudeScale = ladder.RollScale(instance.Quality, rng);
 		int count = ladder.RollAffixCount(instance.Quality, rng);
 		instance.Affixes = new Godot.Collections.Array<RolledAffix>(
-			count > 0 ? table.RollAffixes(depth, count, rng) : System.Array.Empty<RolledAffix>());
+			count > 0 ? table.RollAffixes(place, count, rng) : System.Array.Empty<RolledAffix>());
 		instance.AttributesKnown = instance.Quality < ItemQuality.Magic;
 		bool isCursed = cursed ?? (instance.AlwaysCursed || rng.Randf() < policy.CurseChance);
-		instance.CursePenalty = isCursed ? RollPenalty(depth, rng, policy.CursePenalties) : [];
+		instance.CursePenalty = isCursed ? RollPenalty(place, rng, policy.CursePenalties) : [];
 		instance.CurseStatusKnown = false;
 		instance.RollIntrinsic(rng);
 	}
 
-	/// <summary>The modifiers of one curse penalty eligible at <paramref name="depth"/>; a curse always has one.</summary>
-	private static StatModifier[] RollPenalty(uint depth, RandomNumberGenerator rng, Affix[] penalties)
+	/// <summary>The modifiers of one curse penalty eligible on the floor at <paramref name="place"/>; a curse always has one.</summary>
+	private static StatModifier[] RollPenalty(FloorPlace place, RandomNumberGenerator rng, Affix[] penalties)
 	{
-		Affix[] eligible = (penalties ?? []).Where(penalty => penalty != null && penalty.IsEligibleAt(depth)).ToArray();
-		if (eligible.Length == 0) { throw new System.InvalidOperationException($"No curse penalty is eligible at depth {depth}."); }
+		Affix[] eligible = (penalties ?? []).Where(penalty => penalty != null && penalty.IsEligibleAt(place)).ToArray();
+		if (eligible.Length == 0) { throw new System.InvalidOperationException($"No curse penalty is eligible at depth {place.Depth}."); }
 		return Affix.PickWeighted(eligible, rng).RollModifiers(rng);
 	}
 
@@ -50,14 +51,14 @@ public static class LootRoller
 		item?.RollTable != null && (item.Affixes?.Count ?? 0) < (ladder?.Level(ItemQuality.Rare)?.MaxAffixes ?? 0);
 
 	/// <summary>
-	/// Scroll of Enchantment: adds one affix from the item's table eligible at <paramref name="depth"/>, never stacking a
+	/// Scroll of Enchantment: adds one affix from the item's table eligible on the floor at <paramref name="place"/>, never stacking a
 	/// family it already holds. The quality becomes Magic or Rare to match the new affix count, so the Poor or Superior adjective
 	/// goes while the base scale stays; the item's attributes become known and any curse is lifted.
 	/// Spending a found scroll is not depth-fenced beyond affix eligibility. Returns false when nothing could be added.
 	/// </summary>
-	public static bool Enchant(EquipableItem item, uint depth, RandomNumberGenerator rng, QualityLadder ladder)
+	public static bool Enchant(EquipableItem item, FloorPlace place, RandomNumberGenerator rng, QualityLadder ladder)
 	{
-		if (item == null || ladder == null || rng == null || !CanEnchant(item, ladder))
+		if (item == null || place == null || ladder == null || rng == null || !CanEnchant(item, ladder))
 		{
 			return false;
 		}
@@ -65,7 +66,7 @@ public static class LootRoller
 		if (!item.IsRuntimeInstance) { throw new System.InvalidOperationException("Cannot enchant a shared definition."); }
 
 		var affixes = new Godot.Collections.Array<RolledAffix>(item.Affixes ?? new Godot.Collections.Array<RolledAffix>());
-		RolledAffix added = item.RollTable.RollAdditional(depth, affixes, rng);
+		RolledAffix added = item.RollTable.RollAdditional(place, affixes, rng);
 		if (added == null)
 		{
 			return false;

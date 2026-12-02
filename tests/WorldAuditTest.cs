@@ -28,6 +28,32 @@ public class WorldAuditTest
 	}
 
 	/// <summary>
+	/// A gear slot some depths cannot fill is a coverage finding: here helmets exist only at tier 1, so the second realm
+	/// drops none.
+	/// </summary>
+	[TestCase]
+	public void GearSlotsShowTheirCoverage()
+	{
+		var atlas = new WorldAtlas { Realms = [TestFactories.Realm("first", floors: 3), TestFactories.Realm("second", floors: 3)], GearOverlapFloors = 0 };
+		LootTableItem Gear(int tier, ValidSlots slot)
+		{
+			var item = new EquipableItem { ValidSlots = slot };
+			item.Set(EquipableItem.PropertyName.Tier, tier);
+			return new LootTableItem { Item = item };
+		}
+		var pool = new LootPool
+		{
+			Items = [Gear(1, ValidSlots.Head), Gear(1, ValidSlots.WeaponHand), Gear(2, ValidSlots.WeaponHand)], DropsByTier = true,
+		};
+		var audit = new WorldAudit(atlas, null, null, null, [pool], []);
+
+		AssertBool(audit.Gaps.Any(finding => finding.Subject.StartsWith("loot pool"))).IsFalse();
+		AssertBool(audit.Findings.Any(finding => finding.Kind == WorldFindingKind.Coverage && finding.Subject == "helmets"
+			&& finding.Message.Contains("4–6"))).IsTrue();
+		AssertBool(audit.Findings.Any(finding => finding.Kind == WorldFindingKind.Coverage && finding.Subject == "weapons")).IsFalse();
+	}
+
+	/// <summary>
 	/// A room drawn in a look it has no walls for is a gap, and a look the room is tagged for but never built in is dead, as
 	/// is a wall style no build of the room can use.
 	/// </summary>

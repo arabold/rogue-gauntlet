@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="Affix" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="Affix" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/items/affixes/Affix.cs" id="1_affix"]
 [ext_resource type="Script" path="res://scenes/items/affixes/AffixModifierRange.cs" id="2_range"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 
 [sub_resource type="Resource" id="Range_0"]
 script = ExtResource("2_range")
@@ -10,9 +11,14 @@ MinValue = -40.0
 MaxValue = -27.0
 metadata/_custom_type_script = ExtResource("2_range")
 
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("placement_profile")
+FromTier = 4
+UntilTier = 5
+UntilFloor = 3
+
 [resource]
 script = ExtResource("1_affix")
+Placement = SubResource("placement")
 Modifiers = [SubResource("Range_0")]
-MinDepth = 16
-MaxDepth = 23
 metadata/_custom_type_script = ExtResource("1_affix")

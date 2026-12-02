@@ -147,7 +147,8 @@ public partial class ItemSpawnTool : DebugTool
 		Item item = ItemFactory.Create(definition);
 		if (CreationPolicy?.QualityLadder != null && item is EquipableItem { RollTable: not null } equipment)
 		{
-			LootRoller.ApplyRoll(equipment, Menu?.DebugWorld?.Depth ?? 1, rng, CreationPolicy, quality, cursed);
+			if (Menu?.DebugWorld?.Place is { } place) { LootRoller.ApplyRoll(equipment, place, rng, CreationPolicy, quality, cursed); }
+			else { GD.PushWarning($"{definition.Name}: the debug world has no floor to roll on; spawned unrolled."); }
 		}
 		if (item is MagicStaff staff && spell != null)
 		{

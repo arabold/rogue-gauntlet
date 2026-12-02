@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// The quality odds rolled equipment draws from. Each <see cref="QualityLevel"/> is introduced at a depth and grows from
+/// The quality odds rolled equipment draws from. Each <see cref="QualityLevel"/> is introduced at its band's start and grows from
 /// there, so later qualities gradually outweigh earlier ones; it also sets the base-stat band and affix count.
 /// </summary>
 [Tool]
@@ -12,11 +12,11 @@ public partial class QualityLadder : Resource
 {
 	[Export] public QualityLevel[] Levels { get; set; } = [];
 
-	/// <summary>Rolls a quality for a drop at <paramref name="depth"/>; Normal when no level is eligible there.</summary>
-	public ItemQuality Roll(uint depth, RandomNumberGenerator rng)
+	/// <summary>Rolls a quality for a drop on the floor at <paramref name="place"/>; Normal when no level is eligible there.</summary>
+	public ItemQuality Roll(FloorPlace place, RandomNumberGenerator rng)
 	{
 		QualityLevel[] levels = (Levels ?? []).Where(level => level != null).ToArray();
-		float[] weights = levels.Select(level => level.WeightAt(depth)).ToArray();
+		float[] weights = levels.Select(level => level.WeightAt(place)).ToArray();
 		return weights.Sum() > 0f ? levels[rng.RandWeighted(weights)].Quality : ItemQuality.Normal;
 	}
 
@@ -48,6 +48,7 @@ public partial class QualityLadder : Resource
 			QualityLevel level = matches[0];
 			if (!(level.MinScale > 0f && level.MinScale <= level.MaxScale)) { problems.Add($"{quality} has an invalid scale band."); }
 			if (level.MinAffixes < 0 || level.MinAffixes > level.MaxAffixes) { problems.Add($"{quality} has an invalid affix range."); }
+			if (level.Placement != null) { problems.AddRange(level.Placement.Validate($"{quality}")); }
 		}
 		return problems.ToArray();
 	}

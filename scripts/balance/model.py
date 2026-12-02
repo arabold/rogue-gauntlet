@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass, field
 
 import params as P
+import world as W
 
 
 # --- Combat primitives (mirror the implemented rules) ---------------------------------------------
@@ -213,9 +214,10 @@ def monster_poise(archetype: str) -> float:
     return P.POISE["hits"][archetype] * P.POISE["hit"]
 
 
+@functools.cache
 def tier_depth(tier: int) -> int:
-    """The depth a tier is on curve: its introduction plus the lag before the expected hero wears it."""
-    return P.GEAR["tier_intro"][tier - 1] + P.GEAR["tier_lag"]
+    """The depth a tier is on curve: its introduction (its realm's first floor) plus the lag before the expected hero wears it."""
+    return W.tier_bands()[tier - 1][0] + P.GEAR["tier_lag"]
 
 
 def reference_hp(depth: float) -> float:

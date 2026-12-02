@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scenes/components/LootTableItem.cs" id="entry"]
 [ext_resource type="Resource" path="res://scenes/shops/shop_pricing.tres" id="pricing"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_item_policy.tres" id="policy"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tier_depth_bands.tres" id="tiers"]
 [ext_resource type="Resource" path="res://scenes/items/food/food/food_bread_loaf.tres" id="bread"]
 [ext_resource type="Resource" path="res://scenes/items/potions/potion_healing_small.tres" id="healing"]
 [ext_resource type="Resource" path="res://scenes/items/potions/potion_strength_small.tres" id="strength"]
@@ -131,7 +130,7 @@ Item = ExtResource("sword")
 [sub_resource type="Resource" id="Pool_weapon"]
 script = ExtResource("pool")
 Items = [SubResource("Entry_battleaxe"), SubResource("Entry_sword"), SubResource("Entry_dagger"), SubResource("Entry_crossbow"), SubResource("Entry_wand")]
-TierBands = ExtResource("tiers")
+DropsByTier = true
 
 [sub_resource type="Resource" id="Stock_weapon"]
 script = ExtResource("stock")
@@ -155,7 +154,7 @@ Item = ExtResource("plate")
 [sub_resource type="Resource" id="Pool_armor"]
 script = ExtResource("pool")
 Items = [SubResource("Entry_coat"), SubResource("Entry_shield"), SubResource("Entry_plate")]
-TierBands = ExtResource("tiers")
+DropsByTier = true
 
 [sub_resource type="Resource" id="Stock_armor"]
 script = ExtResource("stock")

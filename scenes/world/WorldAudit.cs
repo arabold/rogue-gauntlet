@@ -13,6 +13,8 @@ public enum WorldFindingKind
 	Dead,
 	/// <summary>Floors that still run on development stand-ins.</summary>
 	Placeholder,
+	/// <summary>A gear slot no item fills at some depths: playable, but the hero finds nothing new to wear there.</summary>
+	Coverage,
 }
 
 public readonly record struct WorldFinding(WorldFindingKind Kind, string Subject, string Message)
@@ -42,6 +44,11 @@ public sealed class WorldAudit
 	/// <summary>Every motif a floor whose realm uses each corridor factory can carry.</summary>
 	private readonly Dictionary<DungeonTileFactory, HashSet<WorldTag>> _corridorMotifs = [];
 	private readonly List<FloorSurvey> _floors = [];
+	/// <summary>Per run of depths with the same gear on offer: each slot's item count and share of its pool's weight.</summary>
+	private readonly List<(uint First, uint Last, string[] Cells)> _gear = [];
+
+	/// <summary>Equipment slots in the order the report lists them.</summary>
+	private static readonly string[] GearSlots = ["weapons", "shields", "body armor", "helmets", "rings", "amulets"];
 	private readonly List<WorldFinding> _findings = [];
 
 	private sealed record FloorSurvey(Realm Realm, int Floor, uint Depth, string[] Plans, WorldTag[] Motifs, string[] Corridors,
@@ -313,13 +320,64 @@ public sealed class WorldAudit
 		foreach (var pool in _loot)
 		{
 			string name = FileName(pool.ResourcePath);
-			var empty = Enumerable.Range(1, (int)LastDepth).Select(depth => (uint)depth).Where(depth => !pool.Candidates(depth).Any()).ToList();
+			var empty = LootPlaces.Where(place => !pool.Candidates(place).Any()).Select(place => place.Depth).ToList();
 			if (empty.Count > 0) Gap($"loot pool {name}", $"offers nothing at depths {Ranges(empty)}");
 			foreach (var entry in (pool.Items ?? []).Where(entry => entry?.Item != null))
-				if (!Enumerable.Range(1, (int)LastDepth).Any(depth => pool.IsEligibleAt(entry, (uint)depth)))
+				if (!LootPlaces.Any(place => pool.IsEligibleAt(entry, place)))
 					Dead($"loot pool {name}", $"{FileName(entry.Item.ResourcePath)} drops at no depth from 1 to {LastDepth}");
 		}
+		SurveyGear();
 	}
+
+	/// <summary>
+	/// What gear each depth can drop, slot by slot, from the pools that drop equipment by tier: how many items and what
+	/// share of their pool's weight, so a slot that crowds out another or drops nothing for a stretch shows up. A slot
+	/// some depths cannot fill is a coverage finding.
+	/// </summary>
+	private void SurveyGear()
+	{
+		var pools = _loot.Where(pool => pool.DropsByTier).ToArray();
+		if (pools.Length == 0) return;
+		var missing = GearSlots.ToDictionary(slot => slot, _ => new List<uint>());
+		foreach (var place in LootPlaces)
+		{
+			uint depth = place.Depth;
+			var offers = pools.Select(pool => (Pool: pool, Candidates: pool.Candidates(place))).ToArray();
+			var cells = new string[GearSlots.Length];
+			for (int index = 0; index < GearSlots.Length; index++)
+			{
+				int count = 0;
+				var shares = new List<string>();
+				foreach (var (pool, candidates) in offers)
+				{
+					var slot = candidates.Where(candidate => SlotOf(candidate.Entry.Item) == GearSlots[index]).ToList();
+					if (slot.Count == 0) continue;
+					count += slot.Count;
+					shares.Add($"{slot.Sum(candidate => candidate.Weight) / candidates.Sum(candidate => candidate.Weight):P0} of {FileName(pool.ResourcePath)}");
+				}
+				if (count == 0) missing[GearSlots[index]].Add(depth);
+				cells[index] = count == 0 ? "—" : $"{count} ({string.Join(", ", shares)})";
+			}
+			if (_gear.Count > 0 && _gear[^1].Cells.SequenceEqual(cells)) _gear[^1] = (_gear[^1].First, depth, cells);
+			else _gear.Add((depth, depth, cells));
+		}
+		foreach (var (slot, depths) in missing.Where(pair => pair.Value.Count > 0 && pair.Value.Count < LastDepth))
+			_findings.Add(new(WorldFindingKind.Coverage, slot, $"no {slot} drop at depths {Ranges(depths)}"));
+	}
+
+	private FloorPlace[] _lootPlaces;
+
+	/// <summary>The place of every depth the realms cover, in one run: no loot entry has a run chance below 1 yet.</summary>
+	private FloorPlace[] LootPlaces => _lootPlaces ??= [.. Enumerable.Range(1, (int)LastDepth).Select(depth => _atlas.Place((uint)depth, 1))];
+
+	/// <summary>The slot a piece of equipment fills, as the gear survey names it; null for anything else.</summary>
+	private static string SlotOf(Item item) => item is not EquipableItem gear ? null
+		: gear.ValidSlots.HasFlag(ValidSlots.Head) ? "helmets"
+		: gear.ValidSlots.HasFlag(ValidSlots.Chest) ? "body armor"
+		: gear.ValidSlots.HasFlag(ValidSlots.Neck) ? "amulets"
+		: (gear.ValidSlots & (ValidSlots.LeftRing | ValidSlots.RightRing)) != 0 ? "rings"
+		: gear.ValidSlots.HasFlag(ValidSlots.WeaponHand) ? "weapons"
+		: gear.ValidSlots.HasFlag(ValidSlots.ShieldHand) ? "shields" : null;
 
 	/// <summary>
 	/// The survey as a Markdown page: findings first, then per realm floor its plans, motifs, ordinary and headline rooms
@@ -330,7 +388,7 @@ public sealed class WorldAudit
 		var text = new StringBuilder();
 		text.AppendLine("# World report").AppendLine();
 		text.AppendLine("Generated from the world atlas: what every realm floor can hold as authored, and what no floor can use.").AppendLine();
-		foreach (var kind in new[] { WorldFindingKind.Gap, WorldFindingKind.Dead, WorldFindingKind.Placeholder })
+		foreach (var kind in new[] { WorldFindingKind.Gap, WorldFindingKind.Dead, WorldFindingKind.Placeholder, WorldFindingKind.Coverage })
 		{
 			var findings = _findings.Where(finding => finding.Kind == kind).ToList();
 			text.AppendLine($"## {kind} ({findings.Count})").AppendLine();
@@ -344,6 +402,15 @@ public sealed class WorldAudit
 			text.AppendLine("| Floor | Plans | Motifs | Corridor walls | Ordinary rooms | Headline candidates | Packs |").AppendLine("| --- | --- | --- | --- | --- | --- | --- |");
 			foreach (var survey in _floors.Where(survey => survey.Realm == realm))
 				text.AppendLine($"| {survey.Floor} ({survey.Depth}) | {List(survey.Plans)} | {List(survey.Motifs.Select(motif => motif.Id))} | {List(survey.Corridors)} | {List(survey.Rooms)} | {List(survey.Headlines)} | {List(survey.Packs, "; ")} |");
+			text.AppendLine();
+		}
+		if (_gear.Count > 0)
+		{
+			text.AppendLine("## Gear by depth").AppendLine();
+			text.AppendLine("Items each slot can drop (tier 0 included) and their share of their pool's weight.").AppendLine();
+			text.AppendLine($"| Depths | {string.Join(" | ", GearSlots.Select(slot => slot.Capitalize()))} |").AppendLine($"| --- |{string.Concat(GearSlots.Select(_ => " --- |"))}");
+			foreach (var (first, last, cells) in _gear)
+				text.AppendLine($"| {(first == last ? $"{first}" : $"{first}–{last}")} | {string.Join(" | ", cells)} |");
 			text.AppendLine();
 		}
 		return text.ToString();

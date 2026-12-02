@@ -110,6 +110,8 @@ public partial class Level : Node, IDebugWorld
 	/// <summary>This floor's level seed. The generator export is its single store: configured here, or authored for previews and tests.</summary>
 	public ulong Seed => MapGenerator.Seed;
 	public uint Depth => MapGenerator.DungeonDepth;
+	/// <summary>Where this floor lies in the world, which decides what its loot may hold; null before generation prepares it.</summary>
+	public FloorPlace Place => MapGenerator.CurrentPlace;
 	/// <summary>The generated floor gameplay queries; null until generation succeeds.</summary>
 	public GeneratedFloor Floor { get; private set; }
 

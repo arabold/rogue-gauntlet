@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="QualityLadder" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="QualityLadder" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scenes/items/quality/QualityLadder.cs" id="1_ladder"]
 [ext_resource type="Script" path="res://scenes/items/quality/QualityLevel.cs" id="2_level"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 
 [sub_resource type="Resource" id="Level_poor"]
 script = ExtResource("2_level")
@@ -26,20 +27,30 @@ MinScale = 1.1
 MaxScale = 1.25
 metadata/_custom_type_script = ExtResource("2_level")
 
+[sub_resource type="Resource" id="placement_Level_magic"]
+script = ExtResource("placement_profile")
+FromTier = 1
+FromFloor = 2
+
 [sub_resource type="Resource" id="Level_magic"]
 script = ExtResource("2_level")
+Placement = SubResource("placement_Level_magic")
 Quality = 3
-MinDepth = 2
 StartWeight = 8.0
 WeightPerDepth = 1.2
 MinAffixes = 1
 MaxAffixes = 2
 metadata/_custom_type_script = ExtResource("2_level")
 
+[sub_resource type="Resource" id="placement_Level_rare"]
+script = ExtResource("placement_profile")
+FromTier = 1
+FromFloor = 5
+
 [sub_resource type="Resource" id="Level_rare"]
 script = ExtResource("2_level")
+Placement = SubResource("placement_Level_rare")
 Quality = 4
-MinDepth = 5
 StartWeight = 1.5
 WeightPerDepth = 0.4
 MinAffixes = 3

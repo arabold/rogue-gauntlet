@@ -1,6 +1,6 @@
 # World atlas and content placement
 
-Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented (room placements, run chances, moving motifs, and motif-gated walls, floors and corridors); slice 4 implemented for packs (one catalog, placements with an afterwards share, room tags), with the balance export moving to slice 5; slices 5–6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
+Status: slices 1 (the atlas, look and motif tags, the floor's place) and 2 (the audit and the world report) implemented; slice 3 implemented (room placements, run chances, moving motifs, and motif-gated walls, floors and corridors); slice 4 implemented for packs (one catalog, placements with an afterwards share, room tags); slice 5a (gear bands from the atlas, gear coverage in the audit) 5b (loot rolls on the floor's place, loot entries as placements) and 5c (the gear deal, item-roll placements, gear bands read by the balance tools) implemented; reading pack windows from the catalog and slice 6 proposed. The game world is described once, and every piece of content says where it belongs in that one vocabulary. Every system that draws content asks the same question: how likely is this content on this floor? This plan is the foundation the [realm transitions](realm-transitions-plan.md), [floor progression](floor-progression-plan.md) and [realm monster roster](realm-monster-roster-plan.md) plans build on. It covers rooms, styles, props, plans, special floors, monsters, items, affixes and traps. The [realm arc](../realms-and-monster-design.md#the-realm-arc) is the world it describes.
 
 ## The problem
 
@@ -218,7 +218,7 @@ Invariant: a floor reads its place only from `Atlas.Plan`. No system computes it
 
 - **Depths** come from the realm order and `Realm.FloorCount`.
 - **Gear bands** come from an item's tier and `GearOverlapFloors`; `TierDepthBands` goes away.
-- **Balance inputs.** A headless export writes the atlas and every placement (packs by tier band, gear bands, feature counts) to a JSON file. `simulate.py` reads it in place of the hand-kept `PACKS` windows and `tier_intro`. The model keeps deriving numbers (stats, damage, budgets) and writing them back as today.
+- **Balance inputs.** The balance tools read the atlas's `.tres` files directly ([`world.py`](../../scripts/balance/world.py)), so no headless export is needed: the gear bands come from there in place of the hand-kept `tier_intro` (5c). The pack windows are still the model's (`params.PACKS`, written into the catalog by `derive`); reading them from the catalog instead would change the model's floor costs, since the catalog no longer follows the model's archetype packs one for one. The model keeps deriving numbers (stats, damage, budgets) and writing them back as today.
 - **The world report.** A generated page lists, per realm and floor, the tags a floor can carry and the rooms, styles, plans, packs and gear that can appear there, with their weights. `realm-content.md` keeps the intent and links the report instead of hand tables.
 
 ## The audit
@@ -283,10 +283,33 @@ The move left floors unchanged (fingerprints of every depth matched main, monste
 then took earlier realms' monsters from 40% to 19% of the Sewer's and from 51% to 24% of the Mines' spawns. The balance model still owns the
 pack windows (params.PACKS, written by derive); reading them from an export instead moves to slice 5 with the gear bands.
 
-Slice 5: placements on loot
-~ LootTableItem, LootPool, Affix, QualityLevel        bands from tiers, debuts, tag preferences
-- scenes/items/quality/TierDepthBands.cs, tier_depth_bands.tres
-~ scripts/balance/                                    reads gear bands and pack windows from the export
+Slice 5a: gear bands from the atlas and gear coverage (implemented)
++ WorldAtlas.GearOverlapFloors, GearBand              a tier drops through its realm and three floors of the next
+~ scripts/balance/content.py                          derive writes tier_depth_bands.tres from the atlas; reports tier_intro drift
+~ WorldAudit                                          bands that drift from the atlas are a gap; a "Gear by depth" table and
+                                                      Coverage findings for gear slots some depths cannot fill
+Pools cannot reference the atlas: atlas → realm → shop keeper → shop stock pools → atlas is a resource cycle. The
+mirror went in 5b, once loot rolls received the floor's place and pools read the bands through it.
+
+Slice 5b: loot rolls know their floor (implemented)
+~ LootTable, LootPool, LootTableComponent, ShopComponent, MapGenerator.Loot   roll with the floor's FloorPlace (Level.Place)
+- scenes/items/quality/TierDepthBands.cs, tier_depth_bands.tres       pools that drop by tier read WorldAtlas.GearBand
+~ PlacementProfile                                    a band across realms: from a realm's floor to a realm's floor
+~ LootTableItem                                       its depth window becomes a Placement (band, tags, run chance)
+~ scripts/balance/content.py                          derive writes potion bands as placements; loot only reports drift
+Every loot pool and table offered the same entries, weights and quantities at depths 1–30 before and after.
+
+Slice 5c: the gear deal (floor progression plan, "Gear order"), affix and quality windows in tier terms, and gear bands
+read by the balance tools (implemented); pack windows from the catalog (open)
+~ LootPool                                            deals each tier's pieces of one kind over the realm's first floors
+~ WorldAtlas.GearDebutFloors, GearDebut               four floors; the first piece of every kind on the first
+~ SaveGame.CurrentVersion                             136: debuts change which gear drops
+~ Affix, QualityLevel                                 depth windows become placements in tier terms (behavior-neutral)
+~ ItemFactory, LootRoller, EquipmentRollTable, QualityLadder   roll equipment for the floor's FloorPlace
+~ IDebugWorld.Place, DebugArena.Atlas                 the debug spawner rolls on a floor of the world
+~ scripts/balance/content.py                          derive writes curse bands as placements
++ scripts/balance/world.py                            the atlas for the balance tools; the model's tier depths read it
+~ scripts/balance/params.py                           tier_intro and tier_band go: the atlas sets them
 
 Slice 6: features
 ~ UniqueFloorPlan, GauntletProfile, FountainProfile, RealmMotif → FloorFeature
@@ -303,7 +326,7 @@ Every slice that changes draws
 2. **The report and the audit.** Neutral. They show today's gaps and dead content before anything moves.
 3. **Rooms, styles, steps and plans.** The first behavior change. It carries the floor-progression rooms by chance and moving motifs, and the transitions plan's motif-gated surfaces.
 4. **Packs**, together with the monster sessions. It folds in the returning packs and the spawn profiles' room preferences, and gives the balance model its export.
-5. **Loot.** Gear bands, debuts (the run's deal) and tag preferences such as lamp oil on dark floors.
+5. **Loot.** Gear bands (5a), loot rolls on the floor's place with placements (5b), debuts from the run's deal, affix and quality bands and the balance export (5c). Tag preferences such as lamp oil on dark floors come with dark floors in slice 6.
 6. **Features.** The labyrinth, lakes, dark floors, hellfire and gauntlets on one schedule, with lighting overrides.
 
 Slices 3–6 each move one family, so a mistake stays local. Each runs the audit and the generation sweeps before it lands. The plans that depend on this one name the slice they need: floor progression and transitions need 3 and 6, the roster plan 4, and gear debuts 5.

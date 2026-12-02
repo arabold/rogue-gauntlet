@@ -136,8 +136,9 @@ stronger two-handed weapon than its best one-handed one.
   weapon's range to both ends of the hero's damage (Savagery), or attribute points. Amulets give 1.5 times as much; a
   Ring of Frailty takes 20% of health. Swiftness, Lethargy and Dread change speed or damage by a percentage and have no
   tiers. Jewelry counts toward the found bonus, like quality and affixes.
-- **Tiers T1–T5** are introduced at depths 1, 6, 11, 16 and 21, drop for 8 depths and are on curve one depth after
-  introduction. `simulate.py gear` prints each tier's authoring targets.
+- **Tiers T1–T5** enter with their realms (depths 1, 6, 11, 16 and 21), drop through the realm and three floors more,
+  and are on curve one depth after introduction. The model reads the bands from the world atlas
+  ([`world.py`](../scripts/balance/world.py)), as the game does. `simulate.py gear` prints each tier's authoring targets.
 - **Spells** scale off the focus's hit like missiles. The baseline Fireball hits about two monsters of a pack.
 
 ## Monsters
@@ -366,8 +367,10 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   body piece also gets its weight's `SpeedModifier`.
 - **Jewelry** gets its stat from its type (`ring.protection`) and its values from `Tier`. Each type with points has
   one definition per tier (`ring_protection_1.tres` to `_5`); percentage types get tier 0.
+- **Curses** get their penalty range from their tier and the stat they lower (`weakness_3.tres`), and their tier's gear
+  band as their `Placement`; the speed penalty is untiered and rolls everywhere.
 - **Supplies:** healing potions (`TypeId` `potion.healing`) get the points of their size (`AppearanceForm`) and food
-  those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's depth window, and healing potions its weight.
+  those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
   `PoisonEffect`, one per portion: `food_poison_small.tres` to `_large`) its portion's, as `DamagePointsPerTick`,
   `Duration` and `TicksPerSecond`. Blindness and confusion potions get their size's `Duration`.
@@ -375,8 +378,9 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   hazard (a `WallSpout` or `PendulumBlade` scene in `scenes/props/traps/`) get their damage line as `Damage` and
   `DamagePerDepth`; an elemental shot takes the fireball's. The audit notes trap counts, plate trap odds, the gauntlets
   a run deals and the gauntlet rooms by hazard that differ from `TRAPS`, `LAUNCHERS` and `HAZARDS`.
-- **Loot** writes the tier depth bands (`tier_intro`, `tier_band`) into `tier_depth_bands.tres`. The weapon, armor
-  and jewelry pools drop each entry in its item tier's band, so their entries carry no window to write.
+- **Loot** lists each tier's band (a realm's floors and `GearOverlapFloors` more, `WorldAtlas.GearBand`) and the depth
+  the model puts it on curve. The model reads the bands from the atlas, and pools that drop by tier
+  (`LootPool.DropsByTier`) drop each equipment entry in its item tier's band, so there is nothing to write.
 - **Classes** match the model's classes by `Id`. `derive` writes base attributes, and the hero sheet and stat
   profiles that reproduce the model's level-1 health, mana and crit chance, its attribute growth and the percentage
   each attribute point adds.

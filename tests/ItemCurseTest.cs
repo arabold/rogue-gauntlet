@@ -31,7 +31,7 @@ public class ItemCurseTest
 	private static EquipableItem Cursed(string path)
 	{
 		EquipableItem item = Create(path);
-		LootRoller.ApplyRoll(item, 12, new RandomNumberGenerator { Seed = 1 }, Policy, ItemQuality.Normal, cursed: true);
+		LootRoller.ApplyRoll(item, TestFactories.Place(12), new RandomNumberGenerator { Seed = 1 }, Policy, ItemQuality.Normal, cursed: true);
 		return item;
 	}
 
@@ -57,10 +57,12 @@ public class ItemCurseTest
 		Item ring = TestFactories.Load<Item>(Ring);
 		Item frailty = TestFactories.Load<Item>(Frailty);
 		using var rng = GenerationRandom.Create(42, "curse-creation");
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		FloorPlace twelve = atlas.Place(12, 1), three = atlas.Place(3, 1);
 		int cursed = 0;
 		for (int i = 0; i < 400; i++)
 		{
-			var created = (EquipableItem)ItemFactory.Create(ring, policy, 12, rng);
+			var created = (EquipableItem)ItemFactory.Create(ring, policy, twelve, rng);
 			AssertBool(created.CurseStatusKnown).IsFalse();
 			if (created.IsCursed)
 			{
@@ -72,7 +74,7 @@ public class ItemCurseTest
 
 		for (int i = 0; i < 20; i++)
 		{
-			AssertBool(((EquipableItem)ItemFactory.Create(frailty, policy, 3, rng)).IsCursed).IsTrue();
+			AssertBool(((EquipableItem)ItemFactory.Create(frailty, policy, three, rng)).IsCursed).IsTrue();
 		}
 
 		EquipableItem fixedRing = Create(Frailty);
@@ -195,7 +197,7 @@ public class ItemCurseTest
 		EquipableItem sword = Cursed(Sword);
 		var ladder = TestFactories.Load<QualityLadder>("res://scenes/items/quality/quality_ladder.tres");
 
-		AssertBool(LootRoller.Enchant(sword, 10, new RandomNumberGenerator { Seed = 2 }, ladder)).IsTrue();
+		AssertBool(LootRoller.Enchant(sword, TestFactories.Place(10), new RandomNumberGenerator { Seed = 2 }, ladder)).IsTrue();
 
 		AssertBool(sword.IsCursed || !sword.CurseStatusKnown).IsFalse();
 	}

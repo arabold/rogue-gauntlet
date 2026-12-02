@@ -23,6 +23,8 @@ public static class GenerationRandom
 	public const string Gauntlets = "gauntlets";
 	/// <summary>Each realm's schedule of its floors' content, such as headline rooms, keyed by the run seed.</summary>
 	public const string RealmContent = "realm-content";
+	/// <summary>The run's gear deal: the order each tier's equipment debuts in, keyed by the run seed and the piece.</summary>
+	public const string LootDebuts = "loot-debuts";
 	/// <summary>Rolls made during play without a stable source (enchanting, summons), keyed by a saved counter.</summary>
 	public const string GameplayLoot = "gameplay-loot";
 	/// <summary>Presentation-only rolls, such as where a drop lands, kept apart so they never shift gameplay streams.</summary>
@@ -45,6 +47,18 @@ public static class GenerationRandom
 			}
 		}
 		return hash;
+	}
+
+	/// <summary>
+	/// A well-mixed key for ordering content by a seed without a generator: <see cref="DeriveSeed"/> run through the
+	/// SplitMix64 finalizer, since FNV-1a alone barely changes the order of keys that differ only in their last bytes.
+	/// </summary>
+	public static ulong OrderKey(ulong levelSeed, string domain, string sourceId)
+	{
+		ulong z = DeriveSeed(levelSeed, domain, sourceId);
+		z = unchecked((z ^ (z >> 30)) * 0xbf58476d1ce4e5b9UL);
+		z = unchecked((z ^ (z >> 27)) * 0x94d049bb133111ebUL);
+		return z ^ (z >> 31);
 	}
 
 	public static RandomNumberGenerator Create(ulong levelSeed, string domain, string sourceId = "")

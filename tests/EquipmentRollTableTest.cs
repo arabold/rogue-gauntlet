@@ -14,11 +14,11 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class EquipmentRollTableTest
 {
-	private static Affix MakeAffix(string name, string group, uint minDepth = 1) => new()
+	private static Affix MakeAffix(string name, string group, int minDepth = 1) => new()
 	{
 		NameFragment = name,
 		Group = group,
-		MinDepth = minDepth,
+		Placement = minDepth > 1 ? TestFactories.DeepBand(minDepth) : null,
 		Modifiers = [new AffixModifierRange { Stat = StatType.Armor, Op = ModifierOp.Flat, MinValue = 1, MaxValue = 1 }],
 	};
 
@@ -43,10 +43,11 @@ public class EquipmentRollTableTest
 			Suffixes = [MakeAffix("of Shallows", "c")],
 		};
 		var rng = new RandomNumberGenerator { Seed = 42 };
+		var place = TestFactories.DeepPlace(5);
 
 		for (int i = 0; i < 200; i++)
 		{
-			AssertBool(table.RollAffixes(5, 2, rng).Any(affix => affix.NameFragment == "Deep")).IsFalse();
+			AssertBool(table.RollAffixes(place, 2, rng).Any(affix => affix.NameFragment == "Deep")).IsFalse();
 		}
 	}
 
@@ -61,11 +62,12 @@ public class EquipmentRollTableTest
 				MakeAffix("of the Owl", "intelligence")],
 		};
 		var rng = new RandomNumberGenerator { Seed = 7 };
+		var place = TestFactories.DeepPlace(24);
 
 		for (int i = 0; i < 300; i++)
 		{
 			int count = 1 + i % 4;
-			RolledAffix[] rolled = table.RollAffixes(24, count, rng);
+			RolledAffix[] rolled = table.RollAffixes(place, count, rng);
 			int cap = (count + 1) / 2;
 			AssertInt(rolled.Length).IsEqual(count);
 			AssertInt(rolled.Select(affix => affix.Group).Distinct().Count()).IsEqual(rolled.Length);

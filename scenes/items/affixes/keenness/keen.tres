@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cb5nn7f4pvq3y" path="res://scenes/items/affixes/Affix.cs" id="1_affix"]
 [ext_resource type="Script" uid="uid://lbqt10kp4dca" path="res://scenes/items/affixes/AffixModifierRange.cs" id="2_range"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 
 [sub_resource type="Resource" id="Range_0"]
 script = ExtResource("2_range")
@@ -10,11 +11,16 @@ MinValue = 0.02
 MaxValue = 0.04
 metadata/_custom_type_script = ExtResource("2_range")
 
+[sub_resource type="Resource" id="placement"]
+script = ExtResource("placement_profile")
+FromTier = 1
+FromFloor = 4
+
 [resource]
 script = ExtResource("1_affix")
+Placement = SubResource("placement")
 NameFragment = "Keen"
 Group = "keenness"
-MinDepth = 4
 Weight = 6.0
 Modifiers = [SubResource("Range_0")]
 metadata/_custom_type_script = ExtResource("1_affix")

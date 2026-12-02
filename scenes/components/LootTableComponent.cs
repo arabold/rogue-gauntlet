@@ -38,23 +38,26 @@ public partial class LootTableComponent : Node
 	public void RestoreClaimed(bool claimed) => _isDropped = claimed;
 
 	/// <summary>Rolls a drop profile: its table, chance, roll count and creation policy. An unset profile drops nothing.</summary>
-	public static System.Collections.Generic.IReadOnlyList<ItemQuantity> GenerateOutcome(LootDropProfile profile, uint depth,
+	public static System.Collections.Generic.IReadOnlyList<ItemQuantity> GenerateOutcome(LootDropProfile profile, FloorPlace place,
 		RandomNumberGenerator rng, string sourceId) => GenerateOutcome(profile?.Table, profile?.CreationPolicy, profile?.Chance ?? 0f,
-		profile?.CountMin ?? 0, profile?.CountMax ?? 0, depth, rng, sourceId);
+		profile?.CountMin ?? 0, profile?.CountMax ?? 0, place, rng, sourceId);
 
-	/// <summary>Pure seeded reward generation, also used to rebuild activated sources before applying item deltas.</summary>
+	/// <summary>
+	/// Pure seeded reward generation for the floor at <paramref name="place"/>, also used to rebuild activated sources
+	/// before applying item deltas. Nothing drops without a place.
+	/// </summary>
 	public static System.Collections.Generic.IReadOnlyList<ItemQuantity> GenerateOutcome(LootTable table,
-		ItemCreationPolicy policy, float chance, int min, int max, uint depth, RandomNumberGenerator rng, string sourceId)
+		ItemCreationPolicy policy, float chance, int min, int max, FloorPlace place, RandomNumberGenerator rng, string sourceId)
 	{
 		var result = new System.Collections.Generic.List<ItemQuantity>();
 		if (table == null || rng.Randf() > chance) { return result; }
 		int rolls = rng.RandiRange(Mathf.Max(0, Mathf.Min(min, max)), Mathf.Max(0, Mathf.Max(min, max)));
 		for (int i = 0; i < rolls; i++)
 		{
-			LootTableItem entry = table.PickEntry(depth, rng);
-			int quantity = entry?.RollQuantity(depth, rng) ?? 0;
+			LootTableItem entry = table.PickEntry(place, rng);
+			int quantity = entry?.RollQuantity(place.Depth, rng) ?? 0;
 			if (quantity > 0)
-			{ result.AddRange(ItemFactory.CreateBatch(entry.Item, quantity, policy, depth, rng, $"{sourceId}:drop:{i}")); }
+			{ result.AddRange(ItemFactory.CreateBatch(entry.Item, quantity, policy, place, rng, $"{sourceId}:drop:{i}")); }
 		}
 		return result;
 	}
@@ -64,10 +67,9 @@ public partial class LootTableComponent : Node
 		if (_isDropped) { return; }
 		if (Level == null || LootableItemScene == null) { GD.PushError("Loot source has no world destination."); return; }
 		using var rng = CreateDropRng();
-		uint depth = Level.Depth;
 		string sourceId = ResolvedSourceId;
 		string dropId = string.IsNullOrEmpty(sourceId) ? System.Guid.NewGuid().ToString("N") : sourceId;
-		var entries = GenerateOutcome(Profile, depth, rng, dropId);
+		var entries = GenerateOutcome(Profile, Level.Place, rng, dropId);
 		Level.ItemPersistence.IsCommitting = true;
 		try
 		{

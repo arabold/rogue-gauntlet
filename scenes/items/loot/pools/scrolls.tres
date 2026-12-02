@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LootPool" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="LootPool" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scenes/components/LootPool.cs" id="pool"]
 [ext_resource type="Script" path="res://scenes/components/LootTableItem.cs" id="entry"]
@@ -13,71 +13,73 @@
 [ext_resource type="Resource" uid="uid://bu6e6ayylfs28" path="res://scenes/items/scrolls/scroll_teleport.tres" id="item_scroll_teleport"]
 [ext_resource type="Resource" uid="uid://2vrfb6l44x1k" path="res://scenes/items/scrolls/scroll_weakness.tres" id="item_scroll_weakness"]
 [ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_remove_curse.tres" id="item_scroll_remove_curse"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 
 [sub_resource type="Resource" id="Entry_scroll_vitality"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_vitality")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_clarity"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_clarity")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_scroll_enchant"]
+script = ExtResource("placement_profile")
+FromTier = 1
+FromFloor = 2
 
 [sub_resource type="Resource" id="Entry_scroll_enchant"]
 script = ExtResource("entry")
+Placement = SubResource("placement_Entry_scroll_enchant")
 Item = ExtResource("item_scroll_enchant")
-MinDepth = 2
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_haste"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_haste")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_identify"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_identify")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_protection"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_protection")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_rage"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_rage")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_scroll_summon"]
+script = ExtResource("placement_profile")
+FromTier = 1
+FromFloor = 2
 
 [sub_resource type="Resource" id="Entry_scroll_summon"]
 script = ExtResource("entry")
+Placement = SubResource("placement_Entry_scroll_summon")
 Item = ExtResource("item_scroll_summon")
-MinDepth = 2
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_teleport"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_teleport")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_weakness"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_weakness")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_remove_curse"]
 script = ExtResource("entry")
 Item = ExtResource("item_scroll_remove_curse")
-MinDepth = 1
 metadata/_custom_type_script = ExtResource("entry")
 
 [resource]

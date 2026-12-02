@@ -113,7 +113,7 @@ public class ScreenEffectWiringTest
 			AssertFloat(curse.Intensity).IsEqual(0f);
 
 			var cursedRing = (EquipableItem)ItemFactory.Create(ringTemplate);
-			LootRoller.ApplyRoll(cursedRing, 12, new RandomNumberGenerator { Seed = 1 }, policy, ItemQuality.Normal, cursed: true);
+			LootRoller.ApplyRoll(cursedRing, TestFactories.Place(12), new RandomNumberGenerator { Seed = 1 }, policy, ItemQuality.Normal, cursed: true);
 			AssertBool(cursedRing.IsCursed).IsTrue();
 			AssertBool(player.Inventory.TryAdd(cursedRing).Success).IsTrue();
 			InventoryItemSlot cursedSlot = player.Inventory.Items.Last();

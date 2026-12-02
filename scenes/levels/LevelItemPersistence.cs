@@ -92,7 +92,7 @@ public partial class LevelItemPersistence : Node
 				?? throw new InvalidOperationException("Missing creation policy.");
 			using var rng = _level.CreateSourceLootRng(source.SourceId);
 			RegisterReward(source, LootTableComponent.GenerateOutcome(table, policy, source.Chance, source.CountMin,
-				source.CountMax, changes.Depth, rng, source.SourceId));
+				source.CountMax, _level.Place, rng, source.SourceId));
 		}
 		var final = new Dictionary<string, WorldItemSaveData>(_baseline);
 		var removed = new HashSet<string>();

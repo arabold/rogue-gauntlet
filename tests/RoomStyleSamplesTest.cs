@@ -261,11 +261,12 @@ public class RoomStyleSamplesTest
 		try
 		{
 			var profile = blueprint.Room.FindChildren("*", "", true, false).OfType<Chest>().Single().LootTable.Profile;
-			foreach (uint depth in new uint[] { 1, 3, 9 })
+			var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+			foreach (FloorPlace place in new uint[] { 1, 3, 9 }.Select(depth => atlas.Place(depth, 1)))
 				for (ulong seed = 1; seed <= 3; seed++)
 				{
 					using var rng = GenerationRandom.Create(seed, GenerationRandom.Loot, "test.treasury");
-					var rewards = LootTableComponent.GenerateOutcome(profile, depth, rng, "test.treasury");
+					var rewards = LootTableComponent.GenerateOutcome(profile, place, rng, "test.treasury");
 					AssertInt(rewards.Count).IsEqual(1);
 					AssertBool(rewards[0].Item is Gold && rewards[0].Quantity > 0).IsTrue();
 				}

@@ -73,9 +73,7 @@ GEAR = dict(
     # modifiers do. Armor follows the same curve.
     weapon_hit=(3.7, 1.05),
     found_bonus=(0.0, 0.25),   # quality and affixes on the armor a hero is expected to wear (weapons: WEAPON_SUPPLY)
-    tier_intro=[1, 6, 11, 16, 21],
-    tier_band=8,               # a tier drops from its introduction depth for this many depths
-    tier_lag=1,                # depths before the expected hero wears a newly introduced tier
+    tier_lag=1,                # depths before the expected hero wears a newly introduced tier (its band: world.tier_bands)
     # A class's starting weapons are worn (Poor): this share of a tier 1 weapon's damage. The expected hero keeps them
     # until the floors' loot (WEAPON_SUPPLY) likely gave it something better (model.expected_weapon).
     starter=0.7,

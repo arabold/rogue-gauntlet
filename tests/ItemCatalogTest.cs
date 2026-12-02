@@ -38,6 +38,7 @@ public class ItemCatalogTest
 		AssertObject(policy).IsNotNull();
 		AssertInt(Definitions().Count()).IsGreater(175);
 		using var rng = GenerationRandom.Create(42, "catalog-validation");
+		var place = TestFactories.Place(10);
 		foreach (Item definition in Definitions())
 		{
 			AssertBool(definition.IsRuntimeInstance).IsFalse();
@@ -45,7 +46,7 @@ public class ItemCatalogTest
 			// Identity types only ever show their run appearance, so they carry no model of their own.
 			if (definition is IIdentifiable { HasIdentity: true }) { AssertObject(definition.Scene).IsNull(); }
 			else { AssertObject(definition.Scene).IsNotNull(); }
-			Item runtime = ItemFactory.Create(definition, ExcludedFromLoot(definition) ? null : policy, 10, rng);
+			Item runtime = ItemFactory.Create(definition, ExcludedFromLoot(definition) ? null : policy, place, rng);
 			AssertString(runtime.DefinitionPath).IsEqual(definition.ResourcePath);
 			var record = ItemSaveCodec.Capture(runtime, 1);
 			var restored = ItemSaveCodec.Restore(record);
@@ -144,6 +145,8 @@ public class ItemCatalogTest
 	{
 		_ = Definitions().ToArray();
 		var paths = new HashSet<string>();
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		FloorPlace[] places = [.. new uint[] { 1, 3, 5, 8, 12, 25 }.Select(depth => atlas.Place(depth, 1))];
 		foreach (string path in Paths("res://scenes/items/loot", ".tres"))
 		{
 			// Pools are checked through the tables that weight them.
@@ -159,13 +162,12 @@ public class ItemCatalogTest
 			{
 				AssertBool(ExcludedFromLoot(entry.Item)).IsFalse();
 				AssertBool(float.IsFinite(entry.Weight) && entry.Weight > 0 && entry.Quantity > 0).IsTrue();
-				AssertBool(entry.MaxDepth == 0 || entry.MaxDepth >= entry.MinDepth).IsTrue();
 				paths.Add(entry.Item.ResourcePath);
 			}
 			using var rng = GenerationRandom.Create(42, "catalog-loot");
-			foreach (uint depth in new uint[] { 1, 3, 5, 8, 12, 25 })
+			foreach (FloorPlace place in places)
 			{
-				for (int i = 0; i < 100; i++) { AssertBool(table.PickEntry(depth, rng)?.IsEligibleAt(depth) == true).IsTrue(); }
+				for (int i = 0; i < 100; i++) { AssertBool(table.PickEntry(place, rng)?.IsEligibleAt(place) == true).IsTrue(); }
 			}
 		}
 		foreach (Item item in Definitions()) { AssertBool(paths.Contains(item.ResourcePath)).IsEqual(!ExcludedFromLoot(item)); }

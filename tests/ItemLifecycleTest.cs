@@ -23,7 +23,7 @@ public class ItemLifecycleTest
 		using var rng = GenerationRandom.Create(42, "test");
 		var policy = TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
 		// Rolled creation contaminates by the authored chance; fixed creation never rolls it.
-		FoodItem[] rolled = Enumerable.Range(0, 60).Select(_ => (FoodItem)ItemFactory.Create(definition, policy, 1, rng)).ToArray();
+		FoodItem[] rolled = Enumerable.Range(0, 60).Select(_ => (FoodItem)ItemFactory.Create(definition, policy, rng: rng)).ToArray();
 		FoodItem poisoned = rolled.FirstOrDefault(food => food.IsPoisoned);
 		AssertObject(poisoned).IsNotNull();
 		AssertBool(rolled.All(food => food.IsPoisoned)).IsFalse();

@@ -18,7 +18,11 @@ public static class ItemFactory
 		return item;
 	}
 
-	public static Item Create(Item definition, ItemCreationPolicy policy = null, uint depth = 1,
+	/// <summary>
+	/// A runtime instance of <paramref name="definition"/>, rolled by <paramref name="policy"/> for the floor at
+	/// <paramref name="place"/>: rolled equipment takes its quality, affixes and curse from that floor's odds.
+	/// </summary>
+	public static Item Create(Item definition, ItemCreationPolicy policy = null, FloorPlace place = null,
 		RandomNumberGenerator rng = null, string instanceId = null)
 	{
 		if (definition == null || definition.IsRuntimeInstance)
@@ -43,13 +47,17 @@ public static class ItemFactory
 		{
 			throw new ArgumentNullException(nameof(rng));
 		}
+		if (policy?.RollEquipment == true && definition is EquipableItem && place == null)
+		{
+			throw new ArgumentNullException(nameof(place), "Rolled equipment needs the floor it is created on.");
+		}
 		if (definition is FoodItem foodDefinition && policy?.RollFoodContamination == true
 			&& foodDefinition.PoisonChance > 0 && foodDefinition.PoisonEffect == null)
 		{ throw new ArgumentException("Contaminated food requires a poison effect.", nameof(definition)); }
 		Item item = CopyDefinition(definition, instanceId);
 		if (item is EquipableItem equipment && policy?.RollEquipment == true)
 		{
-			LootRoller.ApplyRoll(equipment, depth, rng, policy);
+			LootRoller.ApplyRoll(equipment, place, rng, policy);
 		}
 		if (item is FoodItem food)
 		{
@@ -59,7 +67,7 @@ public static class ItemFactory
 	}
 
 	public static IReadOnlyList<ItemQuantity> CreateBatch(Item definition, int quantity,
-		ItemCreationPolicy policy = null, uint depth = 1, RandomNumberGenerator rng = null, string idPrefix = null)
+		ItemCreationPolicy policy = null, FloorPlace place = null, RandomNumberGenerator rng = null, string idPrefix = null)
 	{
 		if (quantity <= 0) { throw new ArgumentOutOfRangeException(nameof(quantity)); }
 		var entries = new List<ItemQuantity>();
@@ -68,7 +76,7 @@ public static class ItemFactory
 		while (quantity > 0)
 		{
 			int count = Math.Min(quantity, cap);
-			entries.Add(new(Create(definition, policy, depth, rng, $"{idPrefix}:{entries.Count}"), count));
+			entries.Add(new(Create(definition, policy, place, rng, $"{idPrefix}:{entries.Count}"), count));
 			quantity -= count;
 		}
 		return entries;

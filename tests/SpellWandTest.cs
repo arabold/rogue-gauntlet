@@ -95,13 +95,14 @@ public partial class SpellWandTest
 		var definition = TestFactories.Load<MagicStaff>(WandPath);
 		var policy = TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
 		var rolled = new HashSet<SpellDefinition>();
+		var place = TestFactories.Place(2);
 		for (ulong seed = 1; seed <= 30; seed++)
 		{
-			var wand = (MagicStaff)ItemFactory.Create(definition, policy, 2, new RandomNumberGenerator { Seed = seed });
+			var wand = (MagicStaff)ItemFactory.Create(definition, policy, place, new RandomNumberGenerator { Seed = seed });
 			AssertBool(definition.SpellPool.Spells.Contains(wand.BoundSpell)).IsTrue();
 			rolled.Add(wand.BoundSpell);
 			// The same seed always rolls the same spell.
-			if (seed <= 3) AssertObject(((MagicStaff)ItemFactory.Create(definition, policy, 2, new RandomNumberGenerator { Seed = seed })).BoundSpell).IsSame(wand.BoundSpell);
+			if (seed <= 3) AssertObject(((MagicStaff)ItemFactory.Create(definition, policy, place, new RandomNumberGenerator { Seed = seed })).BoundSpell).IsSame(wand.BoundSpell);
 		}
 		AssertInt(rolled.Count).IsGreater(definition.SpellPool.Spells.Length / 2);
 

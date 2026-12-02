@@ -1,8 +1,0 @@
-[gd_resource type="Resource" script_class="TierDepthBands" load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scenes/items/quality/TierDepthBands.cs" id="bands"]
-
-[resource]
-script = ExtResource("bands")
-Bands = Array[Vector2i]([Vector2i(1, 8), Vector2i(6, 13), Vector2i(11, 18), Vector2i(16, 23), Vector2i(21, 0)])
-metadata/_custom_type_script = ExtResource("bands")
