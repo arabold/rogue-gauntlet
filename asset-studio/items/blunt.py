@@ -102,17 +102,35 @@ def cudgel():
     return a.build()
 
 
-def club():
-    """Tier-one old wooden club: a knobby, slightly bent body with chunks knocked out of it."""
+def wooden_club(profile, bites, band):
+    """Hew a knobby club blank and finish it with a leather band at the grip."""
     a = Assembly()
-    haft = Haft(a, [(0, -.30, .040), (0, -.28, .056), (.005, .10, .052), (0, .40, .066), (-.012, .65, .10),
-                    (0, .85, .135), (.012, .98, .128), (.012, 1.04, .095), (.01, 1.06, .055)], add=False)
+    haft = Haft(a, profile, add=False)
     body = a.label(haft.piece, 'wood')
-    for corner, size in (((-.115, 1.02, .07), .11), ((.13, .80, -.08), .09), ((-.06, .62, -.09), .08)):
+    for corner, size in bites:
         body = corner_bite(a, body, corner, size, 'wood_cut')
     a.parts.append(body)
-    haft.band(-.07, .07, 'leather', .014)
+    band_y, band_width = band
+    haft.band(band_y, band_width, 'leather', .014)
     return a.build()
+
+
+def club():
+    """Tier-one old wooden club: a knobby, slightly bent body with chunks knocked out of it."""
+    return wooden_club(
+        [(0, -.30, .040), (0, -.28, .056), (.005, .10, .052), (0, .40, .066), (-.012, .65, .10),
+         (0, .85, .135), (.012, .98, .128), (.012, 1.04, .095), (.01, 1.06, .055)],
+        (((-.115, 1.02, .07), .11), ((.13, .80, -.08), .09), ((-.06, .62, -.09), .08)),
+        (-.07, .07))
+
+
+def troll_club():
+    """A rough log head above a short, narrow handle for the Troll's shackled fist."""
+    return wooden_club(
+        [(0, -.28, .056), (0, -.24, .076), (0, .18, .082), (.008, .49, .095), (.022, .86, .118),
+         (.039, 1.19, .19), (.060, 1.55, .294), (.037, 1.83, .315), (.065, 2.08, .267), (.069, 2.22, .168)],
+        (((-.19, 2.16, .12), .22), ((.35, 1.68, -.14), .20), ((-.12, 1.14, -.16), .15)),
+        (.05, .14))
 
 
 def morning_star():
@@ -170,5 +188,5 @@ def stone_maul():
 
 
 KINDS = {'mallet': mallet, 'mace': mace, 'sledge': lambda: maul(False), 'spiked_maul': lambda: maul(True),
-         'cudgel': cudgel, 'club': club, 'morning_star': morning_star, 'stone_maul': stone_maul}
+         'cudgel': cudgel, 'club': club, 'troll_club': troll_club, 'morning_star': morning_star, 'stone_maul': stone_maul}
 blunt = dispatch(KINDS, 'blunt')

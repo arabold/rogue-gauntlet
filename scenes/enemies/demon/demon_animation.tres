@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackAnimationProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+
+[sub_resource type="Resource" id="cleave"]
+script = ExtResource("binding")
+Style = &"cleave"
+Clip = &"Melee_1H_Slash"
+ContactStart = 0.34
+ContactEnd = 0.47
+
+[sub_resource type="Resource" id="summon"]
+script = ExtResource("binding")
+Style = &"summon"
+Clip = &"Summon"
+ContactStart = 0.5
+ContactEnd = 0.6
+
+[resource]
+script = ExtResource("profile")
+Bindings = [SubResource("cleave"), SubResource("summon")]

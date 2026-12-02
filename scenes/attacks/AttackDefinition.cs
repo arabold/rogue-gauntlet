@@ -45,6 +45,9 @@ public partial class AttackDefinition : Resource
 
 	public AttackImpact Impact => new(PoiseDamage, Knockback, ForcePushback);
 
+	/// <summary>Optional actor cue for the wind-up. A spell can provide a default icon.</summary>
+	[Export] public Texture2D WindUpIcon { get; set; }
+
 	public ProjectileFlight Flight => new(HomingTurnRate, HomingDelay, LaunchSpeedScale, LaunchRampDuration, ProjectileArcHeight);
 
 	/// <summary>Elemental identity carried by this attack's projectile contacts; None keeps ordinary damage.</summary>
@@ -151,11 +154,11 @@ public partial class AttackDefinition : Resource
 
 	/// <summary>
 	/// Metres a contact pushes its defender when it interrupts or staggers it, whatever the defender's speed; flinches push
-	/// only with <see cref="ForcePushback"/>.
+	/// only with <see cref="ForcePushback"/>. A negative value pulls the defender that far toward the attacker instead.
 	/// Zero holds the defender in place, as Diablo II's hit recovery does: knockback belongs to heavy weapons, special
 	/// attacks and signature monster attacks, never to every hit.
 	/// </summary>
-	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float Knockback { get; set; }
+	[Export(PropertyHint.Range, "-10,10,0.1,suffix:m")] public float Knockback { get; set; }
 
 	/// <summary>
 	/// Knocks back a defender that would only flinch, interrupting its current action without a stagger.
@@ -217,13 +220,13 @@ public partial class AttackDefinition : Resource
 	public bool IsHyperArmoredAt(float progress) => HyperArmorEnd > HyperArmorStart && progress >= HyperArmorStart && progress < HyperArmorEnd;
 
 	/// <summary>
-	/// Poise damage, knockback, hit-stop, wind-up turn rate, travel and wall stagger are nonnegative and finite, only melee
-	/// travels, and the commit share lies in [0, 1].
+	/// Poise damage, hit-stop, wind-up turn rate, travel and wall stagger are nonnegative and finite, knockback is finite
+	/// (negative pulls), only melee travels, and the commit share lies in [0, 1].
 	/// </summary>
 	public bool HasValidImpactValues =>
 		float.IsFinite(PoiseDamage) && PoiseDamage >= 0
 		&& float.IsFinite(Commit) && Commit >= 0 && Commit <= 1
-		&& float.IsFinite(Knockback) && Knockback >= 0
+		&& float.IsFinite(Knockback)
 		&& float.IsFinite(HitStopDuration) && HitStopDuration >= 0
 		&& float.IsFinite(WindUpTurnRate) && WindUpTurnRate >= 0
 		&& float.IsFinite(TravelDistance) && TravelDistance >= 0 && (!Travels || !IsRanged)

@@ -11,14 +11,16 @@ public partial class AttackController : Node, IParryInterruptible
 	/// <summary>One completion notification per accepted execution, after releasing its action/pose ownership.</summary>
 	public event System.Action<AttackIdentity, bool> AttackFinished;
 	/// <summary>
-	/// A direct melee contact damaged its target, past every defense: the node it hit and this controller's random stream,
-	/// for actor capabilities that act on a landed touch, such as a thief's theft.
+	/// A direct melee contact damaged its target, past every defense: the node it hit, the damage it dealt after armor and
+	/// shields, and this controller's random stream, for actor capabilities that act on a landed touch, such as a thief's
+	/// theft (<see cref="TheftComponent"/>) or a drain (<see cref="DrainComponent"/>).
 	/// </summary>
-	public event System.Action<Node3D, RandomNumberGenerator> ContactDamaged;
+	public event System.Action<Node3D, float, RandomNumberGenerator> ContactDamaged;
 	/// <summary>Whether the attack that just finished ended before its contact window opened; read it in <see cref="AttackFinished"/>.</summary>
 	public bool FinishedBeforeContact { get; private set; }
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 	[Export] public AttackIndicatorComponent Indicator { get; set; }
+	[Export] public AttackCueComponent Cue { get; set; }
 	[Export] public CombatVisualMotionComponent VisualMotion { get; set; }
 	public bool IsAttacking => _execution.IsRunning;
 	public double PerformDuration => _preparedAttack?.Duration ?? 0;
@@ -248,6 +250,7 @@ public partial class AttackController : Node, IParryInterruptible
 			("traits", def.DefenseTraits.ToString()), ("min_damage", hit.MinDamage), ("max_damage", hit.MaxDamage),
 			("poise_damage", def.PoiseDamage), ("facing_lock_lead", def.FacingLockLead), ("hyper_armor", $"{def.HyperArmorStart}-{def.HyperArmorEnd}"));
 		if (attack.Playback != null) AnimationComponent.Begin(attack.Playback);
+		if (Phase == ActorActionPhase.WindUp) Cue?.Begin(def.WindUpIcon ?? attack.Spell?.WindUpIcon);
 		UpdateIndicator(AttackIndicatorStage.Aiming);
 		SetPhysicsProcess(true);
 		return true;
@@ -298,6 +301,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.ended", ("execution", _executionSequence), ("interrupted", interrupted), ("contacts", ContactCount), ("result", LastResult));
 		FinishedBeforeContact = _elapsedTime < _currentAttack.HitWindowStart;
 		_execution.Finish();
+		Cue?.Clear();
 		Indicator?.End(identity, interrupted);
 		_projectileAimTarget = null;
 		ResetRelease();
@@ -331,6 +335,7 @@ public partial class AttackController : Node, IParryInterruptible
 			return;
 		}
 		float previous = step.PreviousTime;
+		if (previous < _currentAttack.HitWindowStart && step.Phase != ActorActionPhase.WindUp) Cue?.Clear();
 		// A finished execution reports nothing more, so an uninterruptible window that lasts to the end finishes the attack
 		// instead of handing it to a waiting status lock; one that closes earlier ends the attack there.
 		if (!step.Completed)
@@ -647,7 +652,7 @@ public partial class AttackController : Node, IParryInterruptible
 		{
 			var result = combatDamageable.ResolveDamage(in context);
 			ReportFeedback(result.Outcome.ToString(), result.Amount);
-			if (result.Outcome == DamageOutcome.Damaged) ContactDamaged?.Invoke(target, _random);
+			if (result.Outcome == DamageOutcome.Damaged) ContactDamaged?.Invoke(target, result.Amount, _random);
 			if (result.Outcome is DamageOutcome.Damaged or DamageOutcome.Blocked or DamageOutcome.GuardBroken)
 				StartHitStop(result.HitStopScale);
 		}
@@ -658,9 +663,13 @@ public partial class AttackController : Node, IParryInterruptible
 		}
 	}
 
-	/// <summary>Pause this execution once per swing; later contacts in the same swing do not extend it.</summary>
+	/// <summary>
+	/// Pause this execution once per swing; later contacts in the same swing do not extend it. A contact whose resolution
+	/// ended the swing (a hold or death applied to the attacker, such as the Vigil Eye's paralysis) has nothing to pause.
+	/// </summary>
 	private void StartHitStop(float scale)
 	{
+		if (_currentAttack == null || !_execution.IsRunning) return;
 		float requestedDuration = _currentAttack.HitStopDuration * scale;
 		bool started = _execution.IsRunning && requestedDuration > 0 && _execution.TryStartHitStop(requestedDuration);
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.hit_stop", ("execution", _executionSequence),

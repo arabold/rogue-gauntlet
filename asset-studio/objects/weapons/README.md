@@ -17,6 +17,8 @@ All dimensions are metres. The origin is the hand grip and +Y runs along the wea
 
 KayKit grips are about 8–10% of a weapon's length.
 
+The [Wraith's scythe](scythe_wraith/item.json) narrows at both grips and thickens toward the brass fittings. Its right-hand origin and +Y shaft use the same [KayKit melee grip](../../../scenes/items/grips/kaykit_melee.tres) as the Iron War Scythe.
+
 ## Shaft
 
 - Keep it thick: 0.10–0.12 for one-handed weapons and 0.13–0.16 for two-handed ones. Sword and dagger grips are just as chunky, 0.11–0.13, which plays up KayKit's comically big weapons. Pommels and guards stay at least as deep as the grip they hold. Taper it slightly toward the head and flare or cap the butt. A gentle bend reads as hand-made.

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/medusa/medusa_combat.tres" id="combat"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+FacesTravel = true
+DetectionRange = 12.0
+DetectionAngle = 100.0
+RoamRadius = 4.0
+RoamPauseMax = 2.0
+HitActionDuration = 0.28
+Combat = ExtResource("combat")
+
+[resource]
+script = ExtResource("definition")
+Id = "medusa"
+DisplayName = "Medusa"
+Archetype = 6
+BalanceDepth = 22.0
+MaximumPerFloor = 1
+MaxHealth = 56.0
+MoveSpeed = 2.7
+ThreatLevel = 12.0
+Behavior = SubResource("behavior")
+Loot = ExtResource("loot")

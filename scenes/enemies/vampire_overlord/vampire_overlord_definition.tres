@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_combat.tres" id="combat"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_drop.tres" id="loot"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -16,11 +17,12 @@ script = ExtResource("definition")
 Id = "vampire_overlord"
 DisplayName = "Vampire Overlord"
 Archetype = 7
-BalanceDepth = 25.0
-MaxHealth = 180.0
-MoveSpeed = 3.0
+BalanceDepth = 23.0
+MaxHealth = 350.0
+MoveSpeed = 3.5
 MaxMana = 80.0
 ManaRegenPerSecond = 6.0
-MaximumPerFloor = 1
-Armor = 2.0
+Armor = 4.5
+Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
+ThreatLevel = 36.26

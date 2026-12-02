@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="claw_contact"]
+
+[sub_resource type="Resource" id="claw_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("claw_contact")
+PoiseDamage = 4.0
+HitStopDuration = 0.03
+FacingLockLead = 0.1
+WindUpTurnRate = 600.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="claw"]
+resource_name = "Claw"
+script = ExtResource("attack_action")
+Cooldown = 1.9
+MaximumRange = 1.5
+Attack = SubResource("claw_attack")
+Style = &"claw"
+Duration = 0.93
+MinDamage = 3.0
+MaxDamage = 6.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("claw")]

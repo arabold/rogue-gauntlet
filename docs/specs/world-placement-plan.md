@@ -219,7 +219,7 @@ Invariant: a floor reads its place only from `Atlas.Plan`. No system computes it
 - **Depths** come from the realm order and `Realm.FloorCount`.
 - **Gear bands** come from an item's tier and `GearOverlapFloors`; `TierDepthBands` goes away.
 - **Balance inputs.** A headless export writes the atlas and every placement (packs by tier band, gear bands, feature counts) to a JSON file. `simulate.py` reads it in place of the hand-kept `PACKS` windows and `tier_intro`. The model keeps deriving numbers (stats, damage, budgets) and writing them back as today.
-- **The world report.** A generated page lists, per tier and floor, the tags a floor can carry and the rooms, styles, plans, packs and gear that can appear there, with their weights. `realm-content.md` keeps the intent and links the report instead of hand tables.
+- **The world report.** A generated page lists, per realm and floor, the tags a floor can carry and the rooms, styles, plans, packs and gear that can appear there, with their weights. `realm-content.md` keeps the intent and links the report instead of hand tables.
 
 ## The audit
 

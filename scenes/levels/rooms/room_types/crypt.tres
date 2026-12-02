@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=64 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -45,6 +45,7 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="tag_realm_sanctum"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/crypt.tres" id="tag_room_crypt"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
@@ -183,8 +184,12 @@ LastFloor = 5
 [sub_resource type="Resource" id="placement_cathedral"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral"), ExtResource("tag_motif_vampire")]
-FirstFloor = 4
-LastFloor = 5
+FirstFloor = 2
+LastFloor = 3
+
+[sub_resource type="Resource" id="placement_sanctum"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sanctum")]
 
 [resource]
 script = ExtResource("2_roomtype")
@@ -192,7 +197,7 @@ Tags = [ExtResource("tag_room_crypt")]
 Id = "crypt"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_garrison")]
-Placements = [SubResource("placement_garrison"), SubResource("placement_cathedral")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_cathedral"), SubResource("placement_sanctum")]
 Weight = 0.5
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("CrossShape_2"), SubResource("RectangleShape_3")]
 MinDoorways = 1

@@ -1,6 +1,6 @@
 # Item catalogs
 
-Current catalog: **262 items**, using the shared character shading pipeline.
+Current catalog: **264 items**, using the shared character shading pipeline.
 
 [Complete visual overview](overview.png) · [Current validation and export status](status.json)
 
@@ -16,11 +16,11 @@ Current catalog: **262 items**, using the shared character shading pipeline.
 | Scrolls | 12 | [View scrolls](scrolls.png) |
 | Shields | 13 | [View shields](shields.png) |
 | Tools | 12 | [View tools](tools.png) |
-| Weapons | 45 | [View weapons](weapons.png) |
+| Weapons | 47 | [View weapons](weapons.png) |
 
 Each published item has a final GLB, fingerprint manifest and `lineup.png` in its category/name folder: front, three-quarter, side and gameplay-scale views.
 
-Godot-verified current exports: **0/262**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
+Godot-verified current exports: **0/264**. Authored-surface exceptions still flagged for geometry review: **2**. These exceptions are preserved original surfaces, not clean closed-mesh certifications.
 
 Regenerate these catalogs from published outputs with `./.venv/bin/python asset-studio/studio.py item catalog`. Use `item lineup` to render candidates in OS temporary storage, inspect them, then `item publish` to finalize. Rendering never updates this catalog. Changed sources set `source_current: false` until reviewed again.
 
@@ -288,6 +288,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [dagger_fang](weapons/dagger_fang/lineup.png)
 - [dagger_short](weapons/dagger_short/lineup.png)
 - [greatblade_curved](weapons/greatblade_curved/lineup.png)
+- [greatsword_hellfire](weapons/greatsword_hellfire/lineup.png)
 - [greatsword_steel](weapons/greatsword_steel/lineup.png)
 - [greatsword_winged](weapons/greatsword_winged/lineup.png)
 - [greatsword_wooden](weapons/greatsword_wooden/lineup.png)
@@ -306,6 +307,7 @@ Regenerate these catalogs from published outputs with `./.venv/bin/python asset-
 - [staff_emerald](weapons/staff_emerald/lineup.png)
 - [staff_horned](weapons/staff_horned/lineup.png)
 - [staff_iron](weapons/staff_iron/lineup.png)
+- [staff_kobold](weapons/staff_kobold/lineup.png)
 - [sword_flame](weapons/sword_flame/lineup.png)
 - [sword_frost](weapons/sword_frost/lineup.png)
 - [sword_knight](weapons/sword_knight/lineup.png)

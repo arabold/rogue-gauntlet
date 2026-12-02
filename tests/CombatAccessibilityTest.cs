@@ -278,11 +278,20 @@ public partial class CombatAccessibilityTest
 		AssertObject(behavior.TryRequestAction()).IsEqual(ActorActionRequestResult.Success);
 
 		var warning = mage.AttackController.Indicator;
+		var cue = mage.AttackController.Cue;
+		AssertBool(cue.IsVisibleInTree()).IsTrue();
+		AssertBool(cue.Texture.ResourcePath.EndsWith("/fireball.svg")).IsTrue();
+		// A cloaked caster gives nothing away, its wind-up icon included.
+		mage.Invisible = true;
+		AssertBool(cue.IsVisibleInTree()).IsFalse();
+		mage.Invisibility.SetInvisible(false, immediate: true);
+		AssertBool(cue.IsVisibleInTree()).IsTrue();
 		AssertBool(warning.Visible).IsTrue();
 		AssertBool(warning.IsCommitted).IsFalse();
 		AssertFloat(warning.Mesh.GetAabb().Size.X).IsGreater(2);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => warning.IsCommitted, 2);
+		AssertBool(cue.IsVisibleInTree()).IsFalse();
 		AssertFloat(warning.Mesh.GetAabb().Size.X).IsLess(.5f);
 		Vector3 lane = (-warning.GlobalBasis.Z).Horizontal().Normalized();
 		AssertFloat(lane.Dot((harness.Player.GlobalPosition - mage.GlobalPosition).Horizontal().Normalized())).IsGreater(.98f);

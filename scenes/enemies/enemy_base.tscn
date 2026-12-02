@@ -1,5 +1,6 @@
-[gd_scene load_steps=41 format=3 uid="uid://cvvu87irfmqm1"]
+[gd_scene load_steps=42 format=3 uid="uid://cvvu87irfmqm1"]
 
+[ext_resource type="PackedScene" path="res://scenes/combat/attack_cue.tscn" id="attack_cue"]
 [ext_resource type="PackedScene" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/slow_status.tscn" id="slow_status_scene"]
@@ -84,7 +85,8 @@ Actor = NodePath("..")
 MovementComponent = NodePath("../MovementComponent")
 HealthComponent = NodePath("../HealthComponent")
 
-[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent", "MeleeDetector", "Indicator", "VisualMotion")]
+[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("Cue", "AnimationComponent", "MeleeDetector", "Indicator", "VisualMotion")]
+Cue = NodePath("../AttackCue")
 script = ExtResource("11_attack")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 MeleeDetector = NodePath("../MeleeHitDetector")
@@ -218,3 +220,6 @@ Invisibility = NodePath("../InvisibilityComponent")
 Movement = NodePath("../MovementComponent")
 Effects = NodePath("../WorldEffects")
 Profile = ExtResource("movement_profile")
+
+[node name="AttackCue" parent="." node_paths=PackedStringArray("Host") instance=ExtResource("attack_cue")]
+Host = NodePath("../WorldEffects")

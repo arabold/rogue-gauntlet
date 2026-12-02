@@ -1,5 +1,5 @@
 {
-  "items": 262,
+  "items": 264,
   "godot_verified_exports": 0,
   "authored_surface_exceptions": [
     "food/drink_beer_stein",
@@ -8,7 +8,7 @@
   "assets": [
     {
       "key": "creatures/gelatinous_cube_contents",
-      "source_current": true,
+      "source_current": false,
       "inputs": "9a3770affea66aac1a6c8a66caac0cfadea5afe50b35bbb54a8636713ed4911d",
       "triangles": 1506,
       "materials": 2,
@@ -675,7 +675,7 @@
     },
     {
       "key": "furnishings/altar_stone",
-      "source_current": true,
+      "source_current": false,
       "inputs": "0bc7b121585256c43b009ee0e9b95e58a56e577cbc06bb2ffb6333a6b4db7e07",
       "triangles": 2696,
       "materials": 2,
@@ -719,7 +719,7 @@
     },
     {
       "key": "furnishings/armor_stand",
-      "source_current": true,
+      "source_current": false,
       "inputs": "43b696701866e089945885ef6dff762a9b92d5f43ac3bbd7e6796fdfa31d2418",
       "triangles": 1800,
       "materials": 2,
@@ -741,7 +741,7 @@
     },
     {
       "key": "furnishings/blasting_kegs",
-      "source_current": true,
+      "source_current": false,
       "inputs": "783027aa72fd4affc57ef199afce43879466f177d94ad120ba2005d407ac528a",
       "triangles": 6924,
       "materials": 1,
@@ -763,7 +763,7 @@
     },
     {
       "key": "furnishings/brazier",
-      "source_current": true,
+      "source_current": false,
       "inputs": "22f871f8e4bb73f3d5d99f2283b49aac0e093fa696f7201d854139e73d5eaf9d",
       "triangles": 4198,
       "materials": 1,
@@ -785,7 +785,7 @@
     },
     {
       "key": "furnishings/bucket",
-      "source_current": true,
+      "source_current": false,
       "inputs": "9fd9ae79b33800548017331a36dc072b9dc727ba972ab2c6ab47c6989c38c7b1",
       "triangles": 1266,
       "materials": 1,
@@ -807,7 +807,7 @@
     },
     {
       "key": "furnishings/bust_pedestal",
-      "source_current": true,
+      "source_current": false,
       "inputs": "83e6b19c7f6a14654276be891ced0a37ad0bfdad1b9457ebcaa878510ab5eaa0",
       "triangles": 1386,
       "materials": 2,
@@ -829,7 +829,7 @@
     },
     {
       "key": "furnishings/candelabra",
-      "source_current": true,
+      "source_current": false,
       "inputs": "9e99dfbb8eff23f4aa280098ad504e91f20bc02f79c6f5b7fcf432d3fd1ea6c6",
       "triangles": 1796,
       "materials": 2,
@@ -851,7 +851,7 @@
     },
     {
       "key": "furnishings/candle_plate",
-      "source_current": true,
+      "source_current": false,
       "inputs": "df160fc5cd71af8f876ad116e63c0c503d488d5e8943a9ed07304ea7ee8564f7",
       "triangles": 1704,
       "materials": 1,
@@ -873,7 +873,7 @@
     },
     {
       "key": "furnishings/cauldron",
-      "source_current": true,
+      "source_current": false,
       "inputs": "480a8b24cd0a3c63b5414b1164dd23535bf300658e5316df121f1d25f46faed7",
       "triangles": 1592,
       "materials": 3,
@@ -895,7 +895,7 @@
     },
     {
       "key": "furnishings/church_bell",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d6ec41b2afe3f81be82ed0c7cf6e5ecc78b1049aa87926e41b260453cc2885cd",
       "triangles": 4072,
       "materials": 2,
@@ -917,7 +917,7 @@
     },
     {
       "key": "furnishings/coffin",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ac062301a01124a0c47f872f109de16c407495b28f5544eea83e11db53ae7c5f",
       "triangles": 1900,
       "materials": 1,
@@ -939,7 +939,7 @@
     },
     {
       "key": "furnishings/coffin_open",
-      "source_current": true,
+      "source_current": false,
       "inputs": "41fc445422770724842baea548120ff1363fdc5e63486a956e6c228032c808a3",
       "triangles": 2214,
       "materials": 2,
@@ -1005,7 +1005,7 @@
     },
     {
       "key": "furnishings/dart_slit",
-      "source_current": true,
+      "source_current": false,
       "inputs": "4f9ed65cd38fa0031eeaff8668752b04526224039976b28e5abcb1ab6a63542b",
       "triangles": 338,
       "materials": 2,
@@ -1027,7 +1027,7 @@
     },
     {
       "key": "furnishings/desk",
-      "source_current": true,
+      "source_current": false,
       "inputs": "662969a65893ab49f32c339b0e566e04ffedbeb56f58c2b6256281c4ebf2bea1",
       "triangles": 4446,
       "materials": 1,
@@ -1049,7 +1049,7 @@
     },
     {
       "key": "furnishings/fallen_beam",
-      "source_current": true,
+      "source_current": false,
       "inputs": "553f96ffc0cdb699eacb8cd49a537305be404a38a56f05d0c35a888521edfde2",
       "triangles": 904,
       "materials": 1,
@@ -1073,7 +1073,7 @@
     },
     {
       "key": "furnishings/fighting_ring",
-      "source_current": true,
+      "source_current": false,
       "inputs": "cc15f8f23d44d32245ffbc3171cc8180ca96e4f6c9c48caddecff6160ba7361d",
       "triangles": 5600,
       "materials": 1,
@@ -1095,7 +1095,7 @@
     },
     {
       "key": "furnishings/furnace",
-      "source_current": true,
+      "source_current": false,
       "inputs": "a74a9d5dd574110cb03a81253566df77a2430948955e40f22ec53217416ae9cf",
       "triangles": 3076,
       "materials": 2,
@@ -1117,7 +1117,7 @@
     },
     {
       "key": "furnishings/gallows",
-      "source_current": true,
+      "source_current": false,
       "inputs": "b70c4f719fff1176cf69c0b352499a063b349d662b57e63f29aecde698715f96",
       "triangles": 10912,
       "materials": 1,
@@ -1139,7 +1139,7 @@
     },
     {
       "key": "furnishings/globe",
-      "source_current": true,
+      "source_current": false,
       "inputs": "f7f4c6d77433e1dd8259771603133e226ec03086100e6fd357b84afa9c007416",
       "triangles": 1118,
       "materials": 2,
@@ -1161,7 +1161,7 @@
     },
     {
       "key": "furnishings/goo_barrel",
-      "source_current": true,
+      "source_current": false,
       "inputs": "7dac82de3d8fddab7a871a2c41741b81a891ed5199678970e5437b00dd7a0460",
       "triangles": 1272,
       "materials": 1,
@@ -1227,7 +1227,7 @@
     },
     {
       "key": "furnishings/grave_crypt_gabled",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d8dbb8614a2317ad9994a956118976bfcb4c21bf7f871e188d488742e601a645",
       "triangles": 13904,
       "materials": 1,
@@ -1249,7 +1249,7 @@
     },
     {
       "key": "furnishings/grave_crypt_pyramid",
-      "source_current": true,
+      "source_current": false,
       "inputs": "53007f483e453b176f16933167ce3c56dc0eee689e485c46d885ae692851cc88",
       "triangles": 7586,
       "materials": 1,
@@ -1403,7 +1403,7 @@
     },
     {
       "key": "furnishings/grave_wood",
-      "source_current": true,
+      "source_current": false,
       "inputs": "0567fe385aca17abd72f5c0d02293fca416b4f527b324929e73d9bc48b7a9cb1",
       "triangles": 1282,
       "materials": 1,
@@ -1425,7 +1425,7 @@
     },
     {
       "key": "furnishings/graveyard_fence",
-      "source_current": true,
+      "source_current": false,
       "inputs": "53d0e6dca14b27a74013e646fa6dcfd3b35748637cbea77f68fd781769e424a5",
       "triangles": 4200,
       "materials": 1,
@@ -1447,7 +1447,7 @@
     },
     {
       "key": "furnishings/graveyard_fence_broken",
-      "source_current": true,
+      "source_current": false,
       "inputs": "2a6f3ed871bc74ca8225523ed8575d9acd4eefa62b1e164834a63e7c0298f31a",
       "triangles": 3670,
       "materials": 1,
@@ -1469,7 +1469,7 @@
     },
     {
       "key": "furnishings/graveyard_fence_corner",
-      "source_current": true,
+      "source_current": false,
       "inputs": "28813ee16cd4f275aad56c83609511b403558fe6439232128b81157e992639c7",
       "triangles": 4134,
       "materials": 1,
@@ -1491,7 +1491,7 @@
     },
     {
       "key": "furnishings/graveyard_fence_half",
-      "source_current": true,
+      "source_current": false,
       "inputs": "fbef420d494103d9c52b69c0a2befd147628a8f63e46b94c3e004ed8294f21cb",
       "triangles": 1776,
       "materials": 1,
@@ -1513,7 +1513,7 @@
     },
     {
       "key": "furnishings/graveyard_gate",
-      "source_current": true,
+      "source_current": false,
       "inputs": "17a24898c8f45f7c15d0923b00484e3dbb8a13fd5eadf6ee9faaa2175d1f6ff4",
       "triangles": 5400,
       "materials": 1,
@@ -1535,7 +1535,7 @@
     },
     {
       "key": "furnishings/hanging_cage",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e41848f7e8bcdf52dbeb57d8a8a8f0ab8e3bf581f257ab59d2b01822b434baa3",
       "triangles": 2972,
       "materials": 1,
@@ -1557,7 +1557,7 @@
     },
     {
       "key": "furnishings/hanging_cage_bones",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e7f5dea5634a414508fc5ecae63c2b198b240900530b632740ea60adb26b7b7d",
       "triangles": 4176,
       "materials": 1,
@@ -1623,7 +1623,7 @@
     },
     {
       "key": "furnishings/hearth",
-      "source_current": true,
+      "source_current": false,
       "inputs": "b1dc52ef2035c84b853fd2af33853274ceb72e2025239f2b90d12e5921355819",
       "triangles": 11280,
       "materials": 1,
@@ -1645,7 +1645,7 @@
     },
     {
       "key": "furnishings/iron_maiden",
-      "source_current": true,
+      "source_current": false,
       "inputs": "6796ee3ea2bdafa3fecb1ca793d1c06b383da486c1a62a9929404df4a10c44e2",
       "triangles": 1512,
       "materials": 1,
@@ -1667,7 +1667,7 @@
     },
     {
       "key": "furnishings/iron_maiden_open",
-      "source_current": true,
+      "source_current": false,
       "inputs": "e2f64dd2050096506f63c1040c65c0f6a68b45aa6d00357df4a2d8f6edc6797b",
       "triangles": 2088,
       "materials": 2,
@@ -1689,7 +1689,7 @@
     },
     {
       "key": "furnishings/mausoleum",
-      "source_current": true,
+      "source_current": false,
       "inputs": "7495a7e07d8c0fa5f50887cb480e0b86d5c89669a3acfca761bf66571a4b227d",
       "triangles": 38756,
       "materials": 1,
@@ -1711,7 +1711,7 @@
     },
     {
       "key": "furnishings/mine_cart_empty",
-      "source_current": true,
+      "source_current": false,
       "inputs": "919ceb62cddea7678036b31a839af221ca917d61f8269f4ee1b696b6be1946db",
       "triangles": 4304,
       "materials": 1,
@@ -1733,7 +1733,7 @@
     },
     {
       "key": "furnishings/mine_cart_ore",
-      "source_current": true,
+      "source_current": false,
       "inputs": "1a80cdb3fdb5a2e6181329c3fb7a00b08271d57fe676b102802d0a54d454bf01",
       "triangles": 5210,
       "materials": 1,
@@ -1755,7 +1755,7 @@
     },
     {
       "key": "furnishings/mine_cart_tipped",
-      "source_current": true,
+      "source_current": false,
       "inputs": "2ddba9fff69409395b0662f3c3a3e3873abc2ae7e43e39d50ee6eb5b09ebe7fc",
       "triangles": 4498,
       "materials": 1,
@@ -1779,7 +1779,7 @@
     },
     {
       "key": "furnishings/mine_lantern_post",
-      "source_current": true,
+      "source_current": false,
       "inputs": "818537ee0c088fc505683e8ddfc0f47c3ccb241c7cff130a8488ca7a2657501e",
       "triangles": 2140,
       "materials": 1,
@@ -1823,7 +1823,7 @@
     },
     {
       "key": "furnishings/mine_lantern_wall",
-      "source_current": true,
+      "source_current": false,
       "inputs": "0e8947e78f69ba3212524c807975aae685834d6c6bc009c3312b78d776f7b15e",
       "triangles": 1484,
       "materials": 1,
@@ -1867,7 +1867,7 @@
     },
     {
       "key": "furnishings/mine_shaft",
-      "source_current": true,
+      "source_current": false,
       "inputs": "9da03cf49eb2a08e1ed7d4ba02c46cba68a6f60dafb1d044dc862c2a4d0a6b3c",
       "triangles": 2420,
       "materials": 1,
@@ -2047,7 +2047,7 @@
     },
     {
       "key": "furnishings/pendulum_blade",
-      "source_current": true,
+      "source_current": false,
       "inputs": "81070244b8c72f7083f0df893136b5e3400e44ef3cb49b850d1eb78ba6ea32e1",
       "triangles": 1240,
       "materials": 2,
@@ -2069,7 +2069,7 @@
     },
     {
       "key": "furnishings/pendulum_rod",
-      "source_current": true,
+      "source_current": false,
       "inputs": "776b79f138a64b9736dc2f2c36ea3f43ef232b285212ad7b964e6e1d17ec87e1",
       "triangles": 268,
       "materials": 1,
@@ -2091,7 +2091,7 @@
     },
     {
       "key": "furnishings/pickaxe_loose",
-      "source_current": true,
+      "source_current": false,
       "inputs": "7cc580481bf1d3b6e38df61021d0c9a6c2f20ebd97cc946a6d8459921e140c23",
       "triangles": 528,
       "materials": 2,
@@ -2113,7 +2113,7 @@
     },
     {
       "key": "furnishings/pipe_outlet",
-      "source_current": true,
+      "source_current": false,
       "inputs": "cfe49b8bd62b580e6a8628bb4f628678dae6f59447f47ec874936ed8e681d8f6",
       "triangles": 1186,
       "materials": 1,
@@ -2135,7 +2135,7 @@
     },
     {
       "key": "furnishings/pipe_run",
-      "source_current": true,
+      "source_current": false,
       "inputs": "853cde262437b2905e422e16f30ff5c586c3fe9138ecd1dbdc30a58323c40c3c",
       "triangles": 2500,
       "materials": 1,
@@ -2157,7 +2157,7 @@
     },
     {
       "key": "furnishings/pot_rack",
-      "source_current": true,
+      "source_current": false,
       "inputs": "fe875fc3431171962e96f190505d439950eb58bff78280c389694ca1d4a1ffd4",
       "triangles": 902,
       "materials": 1,
@@ -2179,7 +2179,7 @@
     },
     {
       "key": "furnishings/pressure_plate_frame",
-      "source_current": true,
+      "source_current": false,
       "inputs": "77e0cd125dd5526a2af4a8e68d4e6fca906e2efae60b7410d82dd5edb92cdb8a",
       "triangles": 480,
       "materials": 1,
@@ -2201,7 +2201,7 @@
     },
     {
       "key": "furnishings/rail_track_curve",
-      "source_current": true,
+      "source_current": false,
       "inputs": "381fc8b4ae33b2f73b4c76ddf388578191f3c54098842a04af32dec9f49701a1",
       "triangles": 5494,
       "materials": 1,
@@ -2223,7 +2223,7 @@
     },
     {
       "key": "furnishings/rail_track_end",
-      "source_current": true,
+      "source_current": false,
       "inputs": "43e600d23661854459a2de377c9b022468867caf4282937eac473968c80f8be0",
       "triangles": 5868,
       "materials": 1,
@@ -2245,7 +2245,7 @@
     },
     {
       "key": "furnishings/rail_track_straight",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ec24a6ad5816e1964c265de914bb2180c1f37992de95fb7a693711534ee9acb9",
       "triangles": 4734,
       "materials": 1,
@@ -2267,7 +2267,7 @@
     },
     {
       "key": "furnishings/rat_king_heap",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d2fcbdee97ff0bd5fb19267de8324b8d5a6cbd959b89d6c77ea604ff0bf2b15a",
       "triangles": 2808,
       "materials": 2,
@@ -2289,7 +2289,7 @@
     },
     {
       "key": "furnishings/reliquary",
-      "source_current": true,
+      "source_current": false,
       "inputs": "0399680c82bc4f5c46f3798205860e371b4e9e66af84d9b7fb40c5fcd7296985",
       "triangles": 1748,
       "materials": 2,
@@ -2311,7 +2311,7 @@
     },
     {
       "key": "furnishings/sconce",
-      "source_current": true,
+      "source_current": false,
       "inputs": "133044606e1e8009ba337bbc43bad7aceb1fb858b188573446a544912aa5c588",
       "triangles": 798,
       "materials": 1,
@@ -2333,7 +2333,7 @@
     },
     {
       "key": "furnishings/shackles",
-      "source_current": true,
+      "source_current": false,
       "inputs": "dd922404b9979cc217979ed36875d69340e93fc0f881e59a865ef0f3525e65af",
       "triangles": 1252,
       "materials": 1,
@@ -2355,7 +2355,7 @@
     },
     {
       "key": "furnishings/shield_bend",
-      "source_current": true,
+      "source_current": false,
       "inputs": "c9f3134e3d0290622c393e7d1f7cb7e53e983e72fb6106e50252ef1d6bcc9958",
       "triangles": 520,
       "materials": 2,
@@ -2377,7 +2377,7 @@
     },
     {
       "key": "furnishings/shield_chevron",
-      "source_current": true,
+      "source_current": false,
       "inputs": "01b07e4d7ec77001e96c4fd53a6b44769ba432739eedd4d10c7cfb3460995977",
       "triangles": 544,
       "materials": 2,
@@ -2399,7 +2399,7 @@
     },
     {
       "key": "furnishings/shield_quartered",
-      "source_current": true,
+      "source_current": false,
       "inputs": "df2910cde22f59e8b1dfaa49ed9d33d6a423d7c4a2f2d48371c2092cb80bda43",
       "triangles": 460,
       "materials": 2,
@@ -2421,7 +2421,7 @@
     },
     {
       "key": "furnishings/sluice_gate",
-      "source_current": true,
+      "source_current": false,
       "inputs": "47afee31c5e111e5457aaa48914643c940c2c60194c55cfbba083d134b66cd24",
       "triangles": 4130,
       "materials": 1,
@@ -2443,7 +2443,7 @@
     },
     {
       "key": "furnishings/stocks",
-      "source_current": true,
+      "source_current": false,
       "inputs": "d089d1f3d7c2ae60e03672d54f294b8ec1a76d5a5bd7ff622bc81a76814fd869",
       "triangles": 3228,
       "materials": 1,
@@ -2465,7 +2465,7 @@
     },
     {
       "key": "furnishings/tapestry_blue",
-      "source_current": true,
+      "source_current": false,
       "inputs": "237ec040d5c010e6a733bc24992be2dbf759819fe2bae9175cf6b55423ad6473",
       "triangles": 810,
       "materials": 2,
@@ -2487,7 +2487,7 @@
     },
     {
       "key": "furnishings/tapestry_green",
-      "source_current": true,
+      "source_current": false,
       "inputs": "63d53a0c87634a0ff66cbacede5ede4baacd25e34cfce31f5a224c074e1e2823",
       "triangles": 730,
       "materials": 2,
@@ -2509,7 +2509,7 @@
     },
     {
       "key": "furnishings/tapestry_red",
-      "source_current": true,
+      "source_current": false,
       "inputs": "fa2955d13c88efa66469f460605700623d35060958901ba76cc813115264ae9d",
       "triangles": 1350,
       "materials": 2,
@@ -2531,7 +2531,7 @@
     },
     {
       "key": "furnishings/throne",
-      "source_current": true,
+      "source_current": false,
       "inputs": "6abc87b52ee897d3a96822751871a5de018b16d5e88298fccf996bd60f61d534",
       "triangles": 1480,
       "materials": 2,
@@ -2553,7 +2553,7 @@
     },
     {
       "key": "furnishings/timber_frame_cracked",
-      "source_current": true,
+      "source_current": false,
       "inputs": "4ccb03acd595f288e5f84c7e709c721e5e1c8c32399816f24169f9ebc0ecb0bd",
       "triangles": 1802,
       "materials": 1,
@@ -2575,7 +2575,7 @@
     },
     {
       "key": "furnishings/timber_frame_intact",
-      "source_current": true,
+      "source_current": false,
       "inputs": "ea0bf42c793784d6cc5801380f683fe4303402e317907765adc8d7b9cd66855d",
       "triangles": 2082,
       "materials": 1,
@@ -2597,7 +2597,7 @@
     },
     {
       "key": "furnishings/tool_rack",
-      "source_current": true,
+      "source_current": false,
       "inputs": "42211c63f2efd2fb6cfdd052037d41fd0f228c636267453cba2300e24e41e306",
       "triangles": 4680,
       "materials": 2,
@@ -2619,7 +2619,7 @@
     },
     {
       "key": "furnishings/torture_rack",
-      "source_current": true,
+      "source_current": false,
       "inputs": "1ec4c251074ce709974d3142abe27a37c4287b7b7d4a4b5ea5bb300eaccf208e",
       "triangles": 5840,
       "materials": 1,
@@ -2641,7 +2641,7 @@
     },
     {
       "key": "furnishings/valve",
-      "source_current": true,
+      "source_current": false,
       "inputs": "7c610539d4dc610eb03cb3cd3776774469101aa1c64724b665b4473a6f27aaec",
       "triangles": 2112,
       "materials": 1,
@@ -2663,7 +2663,7 @@
     },
     {
       "key": "furnishings/weapon_rack",
-      "source_current": true,
+      "source_current": false,
       "inputs": "4cf4abd87dea72147d695306e0d8004ccdd7deecc892a3c70f1c448e934874aa",
       "triangles": 2206,
       "materials": 2,
@@ -2685,7 +2685,7 @@
     },
     {
       "key": "furnishings/winch",
-      "source_current": true,
+      "source_current": false,
       "inputs": "3a6d5a14f4fc7fc2508821a400369b9872afa6d23692d4b0edbdf3ba51f454f8",
       "triangles": 8502,
       "materials": 1,
@@ -6614,6 +6614,28 @@
       "lineup": "weapons/greatblade_curved/lineup.png"
     },
     {
+      "key": "weapons/greatsword_hellfire",
+      "source_current": false,
+      "inputs": "fdc433bfdb18bb9ece29a01a88640965d22e20fe11b671cc1b775687b28723d1",
+      "triangles": 1096,
+      "materials": 4,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.08777349160027703
+      },
+      "warnings": [],
+      "export": "res://assets/custom-monsters/demon/greatsword_hellfire.glb",
+      "export_verified": false,
+      "lineup": "weapons/greatsword_hellfire/lineup.png"
+    },
+    {
       "key": "weapons/greatsword_steel",
       "source_current": false,
       "inputs": "a3433bf682a305697d8202bb5c84161fe873b495003e26fc12646a80637b933d",
@@ -7008,6 +7030,28 @@
       "export": "res://assets/custom-items/weapons/staff/staff_iron.glb",
       "export_verified": false,
       "lineup": "weapons/staff_iron/lineup.png"
+    },
+    {
+      "key": "weapons/staff_kobold",
+      "source_current": false,
+      "inputs": "4aa02c983688e18508dc754e6fd9ecea9bca0be48d010b5a417bf103e639d71d",
+      "triangles": 1388,
+      "materials": 3,
+      "source": null,
+      "surface": null,
+      "topology_policy": "closed_surface",
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.04291836076593536
+      },
+      "warnings": [],
+      "export": "res://assets/custom-monsters/kobold/staff_kobold.glb",
+      "export_verified": false,
+      "lineup": "weapons/staff_kobold/lineup.png"
     },
     {
       "key": "weapons/sword_flame",

@@ -21,6 +21,8 @@ For ranged warning practice, spawn the **Skeleton Crossbowman**, move sideways o
 
 Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, purple smoke covers the change to his winged form, which starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Frost Nova up close.
 
+Spawn **Medusa** and enable Monster AI to see her call two small snakes and follow with Petrifying Gaze. Turn the hero away while the amber sector and eye glyph are visible, or use the wall layout to break line of sight. Facing her at release turns the hero to stone for two seconds. The snakes can bite during the hold.
+
 ## Capture a scripted run
 
 From the repository root on this machine:

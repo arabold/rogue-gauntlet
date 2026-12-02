@@ -1,0 +1,29 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference_spheroid.png",
+    "prompt": "reference_spheroid.prompt.txt"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.spheroid.prompt.txt",
+    "draft_prompt": "turnaround.prompt.txt",
+    "generator": "Codex ImageGen turnaround from reference.png, edited to match the head in reference_spheroid.png",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true,
+    "task_id": "786cf7c5-d0b7-4bf6-bb45-7133c1ff823f"
+  },
+  "authoring": "ghost_rigged.blend is the editable source. The Tripo parts informed the closed low-poly surfaces and the fitted quad cages for the continuous shroud and hollow cuffs. The 1.55 m body uses a legless FK armature with a three-bone tail and looped Idle and Glide actions. reconstruction.json records the initial registration, palette, and rig setup."
+}

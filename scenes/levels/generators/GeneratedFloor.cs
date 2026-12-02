@@ -145,7 +145,7 @@ public sealed class GeneratedFloor
 		NavigationGates = gates;
 	}
 
-	/// <summary>The grid <paramref name="layer"/> navigates on.</summary>
+	/// <summary>The grid <paramref name="layer"/> navigates on; phasing walkers share the ground grid.</summary>
 	public ClearanceGrid ClearanceFor(NavigationLayer layer) => layer == NavigationLayer.Air ? AirClearance : Clearance;
 
 	/// <summary>Records which cells can be reached from the arrival with every door open. Spawns, loot, traps, teleports

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/snake/snake_summoned_combat.tres" id="combat"]
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("behavior")
+InitialAction = 0
+FacesTravel = true
+DetectionRange = 9.0
+DetectionAngle = 180.0
+RoamRadius = 0.0
+HitActionDuration = 0.18
+DyingActionDuration = 1.3
+Combat = ExtResource("combat")
+
+[resource]
+script = ExtResource("definition")
+Id = "snake_summoned"
+DisplayName = "Summoned Snake"
+MaxHealth = 10.0
+MoveSpeed = 3.7
+Behavior = SubResource("movement")

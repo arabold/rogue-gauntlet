@@ -30,7 +30,7 @@ Today the gauntlet profile deals any gauntlet room that suits a floor's theme. A
 | Prison 6–10 | pendulums | slit and pendulum spans | pendulum hall, the execution corridor |
 | Sewer 11–15 | acid pipes later, as a spout projectile | — | — |
 | Mines 16–20 | spike strips (optional) | spike spans | — |
-| Cathedral 21–25 | combinations | gargoyle spans | gargoyle crypt, pendulum hall, the cathedral nave |
+| Cathedral 21–23 | combinations | gargoyle spans | gargoyle crypt, pendulum hall, the cathedral nave |
 
 The cathedral nave (pendulums down the aisle with gargoyles firing across) interleaves a `PendulumRowsStep` and a `CrossFireStep`, which needs a row offset on the step.
 

@@ -5,3 +5,4 @@
 [resource]
 resource_name = "Webbed"
 script = ExtResource("condition")
+Harmful = true
