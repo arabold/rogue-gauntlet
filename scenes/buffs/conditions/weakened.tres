@@ -6,3 +6,5 @@
 resource_name = "Weakened"
 script = ExtResource("condition")
 Harmful = true
+StartMessage = "Your muscles go limp — you suddenly feel weak and exhausted."
+EndMessage = "Your strength returns."

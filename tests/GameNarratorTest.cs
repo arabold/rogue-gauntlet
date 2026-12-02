@@ -196,9 +196,14 @@ public partial class GameNarratorTest
 			player.ApplyBuff(healing);
 			AssertBool(sink.Entries.Any(e => e.Message == "You are no longer ill.")).IsTrue();
 
-			// A burn takes health over time like poison but announces the burning it shows.
-			player.ApplyBuff(TestFactories.Load<Buff>("res://scenes/buffs/demon_burn.tres"));
-			AssertString(sink.Entries[^1].Message).IsEqual("You catch fire!");
+			// A burn takes health over time like poison but speaks as the burning it shows, and landing again does not
+			// say the hero feels worse.
+			var burn = TestFactories.Load<Buff>("res://scenes/buffs/demon_burn.tres");
+			player.ApplyBuff(burn);
+			AssertString(sink.Entries[^1].Message).IsEqual(burn.Condition.StartMessage);
+			int beforeBurnRefresh = sink.Entries.Count;
+			player.ApplyBuff(burn);
+			AssertInt(sink.Entries.Count).IsEqual(beforeBurnRefresh);
 
 			var trap = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/props/traps/pressure_plate_spikes.tscn").Instantiate<PressurePlate>());
 			trap.Discover();
@@ -217,6 +222,83 @@ public partial class GameNarratorTest
 		finally
 		{
 			level.Free();
+			narrator.QueueFree();
+			GameLog.ResetToDefaults();
+		}
+	}
+
+	/// <summary>
+	/// Every shipped condition speaks the lines authored on it: its start, as a warning when harmful, its worsening lines
+	/// when it lands again while it lasts, and its end as news.
+	/// An escalating buff's deeper step says it deepened instead of starting over.
+	/// </summary>
+	[TestCase]
+	public void ConditionsAnnounceTheirAuthoredLines()
+	{
+		GameLog.ResetToDefaults();
+		GameLog.IsConsoleSinkEnabled = false;
+		var sink = new NarratorTestSink();
+		GameLog.AddSink(sink);
+
+		var narrator = TestFactories.AddToSceneTree(new GameNarrator());
+		var player = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").Instantiate<Player>());
+		try
+		{
+			const string directory = "res://scenes/buffs/conditions/";
+			var source = new object();
+			foreach (string file in DirAccess.GetFilesAt(directory).Where(file => file.EndsWith(".tres")))
+			{
+				var condition = TestFactories.Load<StatusCondition>(directory + file);
+				AssertString(condition.StartMessage).OverrideFailureMessage($"{file} has no start message").IsNotEmpty();
+
+				int beforeStart = sink.Entries.Count;
+				AssertBool(player.BuffController.ApplyStatus(condition, source, 5f)).IsTrue();
+				AssertInt(sink.Entries.Count - beforeStart).OverrideFailureMessage($"{file} start").IsEqual(1);
+				AssertString(sink.Entries[^1].Message).IsEqual(condition.StartMessage);
+				AssertInt((int)sink.Entries[^1].Severity).IsEqual((int)(condition.Harmful ? LogSeverity.Warning : LogSeverity.Info));
+
+				// Landing again from other sources while it lasts speaks its worsening lines, the last repeating, or nothing.
+				string[] worse = condition.WorsenMessages;
+				var againSources = new[] { new object(), new object(), new object() };
+				for (int index = 0; index < againSources.Length; index++)
+				{
+					int beforeAgain = sink.Entries.Count;
+					player.BuffController.ApplyStatus(condition, againSources[index], 5f);
+					AssertInt(sink.Entries.Count - beforeAgain).OverrideFailureMessage($"{file} again").IsEqual(worse.Length > 0 ? 1 : 0);
+					if (worse.Length > 0)
+					{
+						AssertString(sink.Entries[^1].Message).IsEqual(worse[Mathf.Min(index, worse.Length - 1)]);
+					}
+				}
+
+				int beforeEnd = sink.Entries.Count;
+				player.BuffController.RemoveStatuses(source);
+				foreach (var again in againSources)
+				{
+					player.BuffController.RemoveStatuses(again);
+				}
+				var ended = sink.Entries.Skip(beforeEnd).ToList();
+				AssertInt(ended.Count).OverrideFailureMessage($"{file} end").IsEqual(string.IsNullOrEmpty(condition.EndMessage) ? 0 : 1);
+				if (ended.Count == 1)
+				{
+					AssertString(ended[0].Message).IsEqual(condition.EndMessage);
+					AssertInt((int)ended[0].Severity).IsEqual((int)LogSeverity.Info);
+				}
+			}
+
+			var chill = TestFactories.Load<Buff>("res://scenes/buffs/ghost_chill_1.tres");
+			player.ApplyBuff(chill);
+			AssertString(sink.Entries[^1].Message).IsEqual(chill.Condition.StartMessage);
+			int beforeDeepening = sink.Entries.Count;
+			player.ApplyBuff(chill);
+			// The deeper step replaces the first without an end line, and does not repeat the start.
+			string deepened = chill.EscalatesTo.Condition.DeepenMessage;
+			AssertString(deepened).IsNotEmpty();
+			AssertInt(sink.Entries.Count - beforeDeepening).IsEqual(1);
+			AssertString(sink.Entries[^1].Message).IsEqual(deepened);
+		}
+		finally
+		{
 			narrator.QueueFree();
 			GameLog.ResetToDefaults();
 		}

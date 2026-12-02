@@ -6,4 +6,6 @@
 resource_name = "Confused"
 script = ExtResource("1_condition")
 Harmful = true
+StartMessage = "The world spins around you! You feel dizzy and confused."
+EndMessage = "Your head clears."
 metadata/_custom_type_script = ExtResource("1_condition")
