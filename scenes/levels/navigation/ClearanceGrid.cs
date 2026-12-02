@@ -86,12 +86,12 @@ public sealed class ClearanceGrid
 	}
 
 	/// <summary>
-	/// Builds frozen ground and air grids for any tile <paramref name="map"/> (generated floors and staged room harnesses
+	/// Builds frozen ground, air and phasing grids for any tile <paramref name="map"/> (generated floors and staged room harnesses
 	/// alike). Walkable tiles and pit tiles with walkable floor slabs on them (a shore's dry bank) become floor carved by
 	/// <paramref name="walkingBarriers"/>; open chasms become flyer-only floor and ground obstacles;
 	/// void tiles bordering open space become obstacles; and <paramref name="gates"/> mark toggleable doors.
 	/// </summary>
-	public static (ClearanceGrid Ground, ClearanceGrid Air) BuildFromMap(
+	public static (ClearanceGrid Ground, ClearanceGrid Air, ClearanceGrid Phasing) BuildFromMap(
 		MapData map,
 		Rect2 bounds,
 		Func<int, int, Vector3> tileToWorld,
@@ -140,35 +140,59 @@ public sealed class ClearanceGrid
 		{
 			foreach (var gate in gates) shared.AddGate(gate);
 		}
-		return BuildLayers(shared, blocking, pits, walkersOnly, walkingBarriers);
+		return BuildLayers(shared, blocking, pits, walkersOnly, walkingBarriers, HasFloorAroundWall);
+
+		// A wall spanning the border of two floor tiles may be crossed. Keep walls that border a pit or the void so a
+		// ghost cannot enter a wall that has no exit onto floor. Bounds touching another tile only at an edge are fine.
+		bool HasFloorAroundWall(Rect2 wall)
+		{
+			int left = TileIndex(wall.Position.X + Epsilon, origin.X), right = TileIndex(wall.End.X - Epsilon, origin.X);
+			int top = TileIndex(wall.Position.Y + Epsilon, origin.Z), bottom = TileIndex(wall.End.Y - Epsilon, origin.Z);
+			for (int x = left; x <= right; x++)
+			for (int z = top; z <= bottom; z++)
+				if (!map.IsWithinBounds(x, z) || !map.IsWalkable(x, z)) return false;
+			return true;
+		}
 
 		static int TileIndex(float world, float origin) => Mathf.FloorToInt((world - origin) / Room.TileSize + .5f);
 	}
 
 	/// <summary>
-	/// Finishes the walkers' and flyers' grids (<see cref="NavigationLayer"/>) from <paramref name="shared"/>, which holds
-	/// what blocks both: floor, void and gates. <paramref name="solids"/> taller than <see cref="AirClearanceHeight"/> join
-	/// it before flyers get a copy with <paramref name="flyersOnlyFloor"/> (pits and water) opened; walkers then add the
-	/// lower solids, <paramref name="walkersOnlyAreas"/> (pits beside their floor) and <paramref name="walkersOnlySolids"/>
-	/// (water's walking barriers). Both come back frozen; the shared work is done once.
+	/// Finishes the three grids from shared floor, void and gates. Flyers cross pits and low solids. Phasing walkers
+	/// cross walls surrounded by walkable floor. Each grid is frozen and most obstacles are measured once.
 	/// </summary>
-	public static (ClearanceGrid Ground, ClearanceGrid Air) BuildLayers(ClearanceGrid shared, IEnumerable<SolidOutline> solids,
-		IEnumerable<Rect2> flyersOnlyFloor, IEnumerable<Rect2> walkersOnlyAreas, IEnumerable<SolidOutline> walkersOnlySolids)
+	public static (ClearanceGrid Ground, ClearanceGrid Air, ClearanceGrid Phasing) BuildLayers(ClearanceGrid shared,
+		IEnumerable<SolidOutline> solids, IEnumerable<Rect2> flyersOnlyFloor, IEnumerable<Rect2> walkersOnlyAreas,
+		IEnumerable<SolidOutline> walkersOnlySolids, Func<Rect2, bool> hasFloorAroundWall)
 	{
 		var low = new List<SolidOutline>();
+		var phaseableWalls = new List<SolidOutline>();
 		foreach (var solid in solids)
 		{
-			if (solid.Top > AirClearanceHeight) shared.AddObstacle(solid);
+			if (!BlocksNavigation(solid)) continue;
+			if (solid.IsWall && hasFloorAroundWall(CollisionOutlines.Bounds(solid.Polygon))) phaseableWalls.Add(solid);
+			else if (solid.Top > AirClearanceHeight) shared.AddObstacle(solid);
 			else low.Add(solid);
 		}
 		var air = shared.Copy();
+		foreach (var wall in phaseableWalls)
+			if (wall.Top > AirClearanceHeight) air.AddObstacle(wall);
 		foreach (var area in flyersOnlyFloor) air.AddFloor(area);
 		air.Freeze();
 		foreach (var area in walkersOnlyAreas) shared.AddObstacle(area);
 		foreach (var solid in low) shared.AddObstacle(solid);
 		foreach (var solid in walkersOnlySolids) shared.AddObstacle(solid);
+		var phasing = shared;
+		if (phaseableWalls.Count > 0)
+		{
+			// Both grids can reuse the samples computed before the ground grid adds its walls.
+			shared.RefreshBest();
+			phasing = shared.Copy();
+			phasing.Freeze();
+			foreach (var wall in phaseableWalls) shared.AddObstacle(wall);
+		}
 		shared.Freeze();
-		return (shared, air);
+		return (shared, air, phasing);
 	}
 
 	public float CellSize => DefaultCellSize;
@@ -223,9 +247,11 @@ public sealed class ClearanceGrid
 	/// <summary>Solid geometry counts only inside the blocking height band.</summary>
 	public void AddObstacle(SolidOutline solid)
 	{
-		if (solid.Bottom >= MaximumBlockingHeight || solid.Top <= MinimumBlockingHeight) return;
-		AddObstacle(solid.Polygon);
+		if (BlocksNavigation(solid)) AddObstacle(solid.Polygon);
 	}
+
+	private static bool BlocksNavigation(SolidOutline solid) =>
+		solid.Bottom < MaximumBlockingHeight && solid.Top > MinimumBlockingHeight;
 
 	/// <summary>Lowers the clearance of every sample near a convex outline to its distance from that outline.</summary>
 	public void AddObstacle(Vector2[] polygon)

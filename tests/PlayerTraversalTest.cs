@@ -89,7 +89,7 @@ public class PlayerTraversalTest
 		var shelf = TestFactories.Load<Prop>("res://scenes/levels/rooms/props/wall/wall_shelf.tres");
 		var approaches = (from end in new[] { -.6f, 0, .6f } from angle in new[] { -70f, -35f, 0, 35f, 70f } select (end, angle)).ToArray();
 		var root = TestFactories.AddToSceneTree(new Node3D());
-		root.AddChild(Box(new Vector3(approaches.Length * Spacing / 2, -.05f, 0), new Vector3(approaches.Length * Spacing + 20, .2f, 30), 1));
+		root.AddChild(TestFactories.Box(new Vector3(approaches.Length * Spacing / 2, -.05f, 0), new Vector3(approaches.Length * Spacing + 20, .2f, 30), 1));
 		// The wall's face runs along x = 2 of each copy; each shelf variant hangs on it, facing -x like a shelf on an east wall.
 		var facingWest = new Basis(new Vector3(0, 0, 1), Vector3.Up, new Vector3(-1, 0, 0));
 		var dodgers = new List<(CharacterBody3D Body, MovementComponent Movement, Vector3 Start, Vector3 Target, string Label)>();
@@ -97,7 +97,7 @@ public class PlayerTraversalTest
 		{
 			var (end, angle) = approaches[copy];
 			float x = copy * Spacing;
-			root.AddChild(Box(new Vector3(x + 2.5f, 2, 0), new Vector3(1, 4, 30), 2));
+			root.AddChild(TestFactories.Box(new Vector3(x + 2.5f, 2, 0), new Vector3(1, 4, 30), CollisionOutlines.WallLayer));
 			for (int variant = 0; variant < shelf.VariantCount; variant++)
 			{
 				float z = variant * 6 - 6;
@@ -149,7 +149,7 @@ public class PlayerTraversalTest
 		};
 		var root = TestFactories.AddToSceneTree(new Node3D());
 		int copies = scenes.Length * walks.Length;
-		root.AddChild(Box(new Vector3(copies * Spacing / 2, -.05f, 0), new Vector3(copies * Spacing + 20, .2f, 20), 1));
+		root.AddChild(TestFactories.Box(new Vector3(copies * Spacing / 2, -.05f, 0), new Vector3(copies * Spacing + 20, .2f, 20), 1));
 		var walkers = new List<(CharacterBody3D Body, MovementComponent Movement, Vector3 Origin, int Walk, string Scene)>();
 		for (int copy = 0; copy < copies; copy++)
 		{
@@ -189,25 +189,14 @@ public class PlayerTraversalTest
 		return false;
 	}
 
-	private static StaticBody3D Box(Vector3 center, Vector3 size, uint layer)
-	{
-		var body = new StaticBody3D { CollisionLayer = layer, CollisionMask = 0, Position = center };
-		body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
-		return body;
-	}
-
 	/// <summary>The authored player's body shape, layers and stairs trigger, driven by a movement component at its speed.</summary>
 	private static (CharacterBody3D Body, MovementComponent Movement) CreatePlayerBody(PackedScene playerScene, PackedScene stairsScene, Vector3 position)
 	{
-		var prototype = playerScene.Instantiate<CharacterBody3D>();
-		var body = new CharacterBody3D { CollisionLayer = prototype.CollisionLayer, CollisionMask = prototype.CollisionMask };
-		body.AddChild(prototype.GetNode<CollisionShape3D>("CollisionShape3D").Duplicate());
-		prototype.Free();
+		var body = TestFactories.CreatePlayerBody(playerScene, position);
 		var stairs = stairsScene.Instantiate<StairsTrigger>();
 		body.AddChild(stairs);
 		var movement = new MovementComponent { Actor = body, Speed = Speed, StairsTrigger = stairs };
 		body.AddChild(movement);
-		body.Position = position;
 		return (body, movement);
 	}
 }

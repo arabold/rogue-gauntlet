@@ -3,7 +3,7 @@ using System.Linq;
 using Godot;
 
 /// <summary>Solid collision projected onto the floor: a convex XZ outline and the height range it occupies.</summary>
-public readonly record struct SolidOutline(Vector2[] Polygon, float Bottom, float Top)
+public readonly record struct SolidOutline(Vector2[] Polygon, float Bottom, float Top, bool IsWall = false)
 {
 	public Aabb Bounds
 	{
@@ -21,12 +21,14 @@ public readonly record struct SolidOutline(Vector2[] Polygon, float Bottom, floa
 /// </summary>
 public static class CollisionOutlines
 {
+	/// <summary>Dungeon walls, which a phasing monster may ignore during an eligible movement step.</summary>
+	public const uint WallLayer = 1 << 1;
 	/// <summary>Props and furniture, doors among them; phasing monsters leave it out of their collision mask.</summary>
 	public const uint PropsLayer = 1 << 4;
 	/// <summary>Actor-only terrain barriers; projectiles and sight ignore this layer.</summary>
 	public const uint WalkingTerrainLayer = 1 << 9;
 	/// <summary>Collision layers that block actors: world, walls, props and walking terrain.</summary>
-	public const uint BlockingLayers = 1 | 2 | PropsLayer | WalkingTerrainLayer;
+	public const uint BlockingLayers = 1 | WallLayer | PropsLayer | WalkingTerrainLayer;
 
 	public static SolidOutline FromShape(Shape3D shape, Transform3D transform)
 	{
@@ -73,6 +75,7 @@ public static class CollisionOutlines
 	public static IEnumerable<SolidOutline> FromGridMap(GridMap grid, Transform3D toParent, uint layers = BlockingLayers)
 	{
 		if (grid?.MeshLibrary == null || (grid.CollisionLayer & layers) == 0) yield break;
+		bool isWall = grid.CollisionLayer == WallLayer;
 		var cache = new Dictionary<(int Item, int Orientation), List<SolidOutline>>();
 		var gridTransform = toParent * grid.Transform;
 		foreach (Vector3I cell in grid.GetUsedCells())
@@ -101,7 +104,7 @@ public static class CollisionOutlines
 			{
 				var hull = new Vector2[local.Polygon.Length];
 				for (int i = 0; i < hull.Length; i++) hull[i] = local.Polygon[i] + shiftXZ;
-				yield return new SolidOutline(hull, local.Bottom + shift.Y, local.Top + shift.Y);
+				yield return new SolidOutline(hull, local.Bottom + shift.Y, local.Top + shift.Y, isWall);
 			}
 		}
 	}
@@ -109,33 +112,45 @@ public static class CollisionOutlines
 	/// <summary>
 	/// Static collision under <paramref name="root"/> (bodies and GridMaps). A door counts with its frame only: its open
 	/// leaf lets actors through, and the shut leaf is a navigation gate (<see cref="ClearanceGrid.AddGate"/>). Bodies count
-	/// when they collide on one of <paramref name="layers"/>. With <paramref name="openSecrets"/>, a secret door's wall
-	/// disguise is left out too, so the door counts as found and open like every other.
+	/// when they collide on one of <paramref name="layers"/>. <paramref name="ignoreSecretDisguises"/> also omits the
+	/// wall disguises of secret doors.
 	/// </summary>
 	public static IEnumerable<SolidOutline> FromStaticBodies(Node root, Transform3D toParent, uint layers = BlockingLayers,
-		bool openSecrets = false)
+		bool ignoreSecretDisguises = false)
 	{
 		var result = new List<SolidOutline>();
 		var leaves = new HashSet<Node>();
-		Collect(root, toParent);
+		HashSet<Node> partitions = null;
+		Collect(root, toParent, false);
 		return result;
 
-		void Collect(Node node, Transform3D transform)
+		void Collect(Node node, Transform3D transform, bool partition)
 		{
 			if (node.IsQueuedForDeletion() || leaves.Contains(node)) return;
 			if (node is Door { Collision.Shape: not null } door) leaves.Add(door.Collision);
+			if ((layers & PropsLayer) != 0 && node is Room room && room.StructuralProps.Count > 0)
+			{
+				partitions ??= [];
+				foreach (var (part, _, _) in room.StructuralProps) partitions.Add(part);
+			}
+			partition |= partitions?.Contains(node) == true;
 			if (node is GridMap grid)
 			{
-				if (openSecrets && grid.GetParent() is Door { Secret.IsSecret: true }) return;
+				if (ignoreSecretDisguises && grid.GetParent() is Door { Secret.IsSecret: true }) return;
 				// GridMap.Transform is already part of transform here.
 				result.AddRange(FromGridMap(grid, transform * grid.Transform.AffineInverse(), layers));
 				return;
 			}
-			if (node is CollisionShape3D { Disabled: false, Shape: not null } collision
-				&& collision.GetParent() is StaticBody3D body && (body.CollisionLayer & layers) != 0)
-				result.Add(FromShape(collision.Shape, transform));
+			if (node is CollisionShape3D { Disabled: false, Shape: not null } collision && collision.GetParent() is StaticBody3D body)
+			{
+				uint layer = body.CollisionLayer;
+				if ((layer & layers) != 0) result.Add(FromShape(collision.Shape, transform) with
+				{
+					IsWall = layer == WallLayer || (partition && layer == PropsLayer),
+				});
+			}
 			foreach (Node child in node.GetChildren())
-				Collect(child, child is Node3D spatial ? transform * spatial.Transform : transform);
+				Collect(child, child is Node3D spatial ? transform * spatial.Transform : transform, partition);
 		}
 	}
 

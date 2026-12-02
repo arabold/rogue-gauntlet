@@ -52,7 +52,7 @@ public partial class DebugArena : Node3D, IDebugWorld
 	/// <summary>Seeds spawned monsters' combat streams; a harness sets it from its own seed so runs replay.</summary>
 	[Export] public ulong RunSeed { get; set; } = RunState.DefaultSeed;
 
-	/// <summary>Raised after <see cref="RebuildNavigation"/> replaces the ground and air navigation grids.</summary>
+	/// <summary>Raised after <see cref="RebuildNavigation"/> replaces the navigation grids.</summary>
 	public event System.Action NavigationRebuilt;
 
 	private readonly Dictionary<NavigationLayer, FloorNavigation> _navigation = [];
@@ -97,10 +97,7 @@ public partial class DebugArena : Node3D, IDebugWorld
 	}
 
 	/// <summary>
-	/// Builds navigation from the arena's static bodies, its stage's walls and its structure: a ground grid, which phasing
-	/// monsters share with every door open, and an air grid that solids no taller than
-	/// <see cref="ClearanceGrid.AirClearanceHeight"/> do not block. Monsters in the arena read them from the arena, so
-	/// rebuilt grids reach them without being handed over.
+	/// Builds ground, air and phasing navigation from the arena's static bodies, stage walls and structure.
 	/// </summary>
 	public void RebuildNavigation()
 	{
@@ -112,16 +109,15 @@ public partial class DebugArena : Node3D, IDebugWorld
 		// Only the floor, the boundaries, the stage and the structure are solid: actors, the HUD and spawns never are.
 		var solids = GetChildren().OfType<Node3D>().Where(child => child is StaticBody3D || child == Stage || child == Structure).ToList();
 		IEnumerable<SolidOutline> Outlines(uint layers) =>
-			solids.SelectMany(solid => CollisionOutlines.FromStaticBodies(solid, solid.GlobalTransform, layers));
+			solids.SelectMany(solid => CollisionOutlines.FromStaticBodies(solid, solid.GlobalTransform, layers, ignoreSecretDisguises: true));
 		const uint walking = CollisionOutlines.WalkingTerrainLayer;
-		ClearanceGrid ground, air;
+		ClearanceGrid ground, air, phasing;
 		Door[] gates = null;
 		if (MapLayout is { } layout)
 		{
 			gates = Structure?.FindChildren("*", "", true, false).OfType<Door>().Where(door => !door.IsQueuedForDeletion()).ToArray() ?? [];
-			var gateOutlines = gates.Select(door =>
-				door.Collision?.Shape != null ? door.LeafOutline(open: false, door.GlobalTransform).Polygon : []);
-			(ground, air) = ClearanceGrid.BuildFromMap(
+			var gateOutlines = gates.Select(door => door.NavigationFootprint(door.GlobalTransform));
+			(ground, air, phasing) = ClearanceGrid.BuildFromMap(
 				layout.Map, Bounds,
 				(x, z) => layout.Origin + new Vector3(x * Room.TileSize, 0, z * Room.TileSize),
 				Outlines(CollisionOutlines.BlockingLayers & ~walking), Outlines(walking), gateOutlines);
@@ -130,11 +126,12 @@ public partial class DebugArena : Node3D, IDebugWorld
 		{
 			var shared = new ClearanceGrid(Bounds);
 			shared.AddFloor(Bounds);
-			(ground, air) = ClearanceGrid.BuildLayers(shared, Outlines(CollisionOutlines.BlockingLayers & ~walking), [], [], Outlines(walking));
+			(ground, air, phasing) = ClearanceGrid.BuildLayers(shared,
+				Outlines(CollisionOutlines.BlockingLayers & ~walking), [], [], Outlines(walking), Bounds.Encloses);
 		}
 		_navigation[NavigationLayer.Ground] = new FloorNavigation(ground, NavigationProfile, gates);
 		_navigation[NavigationLayer.Air] = new FloorNavigation(air, NavigationProfile, gates);
-		_navigation[NavigationLayer.Phasing] = new FloorNavigation(ground, NavigationProfile, gates, NavigationLayer.Phasing);
+		_navigation[NavigationLayer.Phasing] = new FloorNavigation(phasing, NavigationProfile, gates, NavigationLayer.Phasing);
 		NavigationRebuilt?.Invoke();
 	}
 

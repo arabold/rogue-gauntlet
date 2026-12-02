@@ -212,7 +212,7 @@ public class RoomGroupTest
 		var room = blueprint.Room;
 		foreach (var outline in CollisionOutlines.FromGridMap(room.WallGridMap, Transform3D.Identity)) grid.AddObstacle(outline);
 		foreach (var child in room.GetChildren().OfType<Node3D>().Where(child => child is not GridMap))
-		foreach (var outline in CollisionOutlines.FromStaticBodies(child, child.Transform, openSecrets: true)) grid.AddObstacle(outline);
+		foreach (var outline in CollisionOutlines.FromStaticBodies(child, child.Transform, ignoreSecretDisguises: true)) grid.AddObstacle(outline);
 		return grid;
 	}
 }

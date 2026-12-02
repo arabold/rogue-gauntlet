@@ -102,7 +102,6 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// <summary>Latest engagement choice for debug tools; changes are also emitted to the combat trace.</summary>
 	public string TacticalDecisionReason => _context?.TacticalDecisionReason ?? "inactive";
 
-	private PerceptionComponent _perception;
 	private NavigationComponent _navigation;
 	private EnemyBehaviorProfile _profile;
 	private AttackController _attackController;
@@ -139,9 +138,9 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 
 		// SightRay stays authored as a direct child of this component so inherited enemy scenes are not
 		// disturbed; the perception component drives it by reference.
-		_perception = GetNode<PerceptionComponent>("Perception");
-		_perception.Initialize(Actor, _profile, GetNode<RayCast3D>("SightRay"));
+		var perception = GetNode<PerceptionComponent>("Perception");
 		_navigation = GetNode<NavigationComponent>("Navigation");
+		perception.Initialize(Actor, _profile, GetNode<RayCast3D>("SightRay"), _navigation.Layer == NavigationLayer.Phasing);
 		_navigation.Initialize(Actor, MovementComponent, Actor.BodyRadius, _profile.StayInHomeRoom);
 
 		_attackController = Actor.AttackController;
@@ -149,7 +148,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		// The context is the shared blackboard the behavior states read and mutate; the state machine
 		// owns the behavior layer. The timed-action layer (spawn, hit, attack, death) stays on this
 		// host as a gate above the machine - see _PhysicsProcess.
-		_context = new EnemyContext(Actor, MovementComponent, _perception, _navigation, _profile, filter => TryRequestAction(filter));
+		_context = new EnemyContext(Actor, MovementComponent, perception, _navigation, _profile, filter => TryRequestAction(filter));
 		if (_attackController != null) _attackController.AttackFinished += OnAttackFinished;
 		_machine = new EnemyStateMachine(_context, new IEnemyState[]
 		{

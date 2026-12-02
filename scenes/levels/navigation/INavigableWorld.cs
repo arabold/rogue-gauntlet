@@ -6,12 +6,11 @@ using System;
 /// </summary>
 public interface INavigableWorld
 {
-	/// <summary>Raised after the world replaces its ground and air navigation grids.</summary>
+	/// <summary>Raised after the world replaces its navigation grids.</summary>
 	event Action NavigationRebuilt;
 
 	/// <summary>
-	/// The world's grid for <paramref name="layer"/>: the ground walkers keep to, the air flyers cross, or the ground with
-	/// every door open that phasing walkers drift through. Null while it has none, which holds that layer's monsters still.
+	/// The world's grid for <paramref name="layer"/>. Returns null while the layer has no navigation.
 	/// </summary>
 	FloorNavigation NavigationFor(NavigationLayer layer);
 }

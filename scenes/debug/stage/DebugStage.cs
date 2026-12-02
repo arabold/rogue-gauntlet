@@ -41,6 +41,6 @@ public partial class DebugStage : Node3D
 	private static void SetWall(StaticBody3D wall, bool active)
 	{
 		wall.Visible = active;
-		wall.CollisionLayer = active ? 1u : 0u;
+		wall.CollisionLayer = active ? CollisionOutlines.WallLayer : 0u;
 	}
 }

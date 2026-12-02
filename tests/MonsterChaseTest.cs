@@ -148,6 +148,123 @@ public class MonsterChaseTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => ghost.GlobalPosition.HorizontalDistanceTo(target.GlobalPosition) < 2, 8);
 	}
 
+	/// <summary>The target runs into the room through the secret door that originally broke this chase.</summary>
+	[TestCase]
+	public async Task AChaseContinuesThroughARevealedSecretDoor()
+	{
+		var (runner, level) = await TestFactories.GenerateLevel(17, 7);
+		using var scope = runner;
+		var door = level.Floor.NavigationGates.Single(door => door.ConnectionId == "connector:20:8:4");
+		var outside = door.GlobalPosition + Vector3.Right * 2.5f;
+		var inside = door.GlobalPosition + Vector3.Left * 2.5f;
+		var ground = level.NavigationFor(NavigationLayer.Ground);
+		var phasing = level.NavigationFor(NavigationLayer.Phasing);
+		AssertBool(ground.HasClearLine(outside, inside, .45f)).IsFalse();
+		AssertBool(phasing.HasClearLine(outside, inside, .45f)).IsFalse();
+
+		AssertBool(door.Secret.Reveal()).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(ground.HasClearLine(outside, inside, .45f)).IsFalse();
+		AssertBool(phasing.HasClearLine(outside, inside, .45f)).IsTrue();
+		door.IsOpen = true;
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(ground.HasClearLine(outside, inside, .45f)).IsTrue();
+
+		// Walk the actual player capsule across the threshold while the ghost follows it.
+		var player = TestFactories.Load<PackedScene>("res://scenes/player/player.tscn");
+		var target = TestFactories.CreatePlayerBody(player, outside + Vector3.Up * .15f);
+		target.CollisionLayer = 0;
+		level.AddWorldNode(target);
+		var ghost = Instantiate(TestFactories.Load<PackedScene>(GhostScene));
+		var behavior = ghost.EnemyBehaviorComponent;
+		behavior.AIEnabled = false;
+		ghost.Position = target.Position + Vector3.Right * 2.25f;
+		level.AddWorldNode(ghost);
+		await Settle(runner);
+		behavior.SetTarget(target);
+		behavior.AIEnabled = true;
+		for (int frame = 0; frame < 82; frame++)
+		{
+			target.MoveAndCollide(Vector3.Left * .1f);
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+			if (behavior.Target != target)
+				AssertBool(false).OverrideFailureMessage($"Ghost lost its chase at {target.GlobalPosition}").IsTrue();
+		}
+		AssertInt(level.Floor.RoomIdAt(target.GlobalPosition)).IsGreaterEqual(0);
+		await TestFactories.AwaitPhysicsUntil(runner, () => level.Floor.RoomIdAt(ghost.GlobalPosition) == level.Floor.RoomIdAt(target.GlobalPosition), 5);
+	}
+
+	[TestCase]
+	public async Task AGhostChasesThroughAWallBetweenAGeneratedRoomAndCorridor()
+	{
+		var (runner, level) = await TestFactories.GenerateLevel(17, 7);
+		using var scope = runner;
+		var ghost = Instantiate(TestFactories.Load<PackedScene>(GhostScene));
+		var ground = level.NavigationFor(NavigationLayer.Ground);
+		var phasing = level.NavigationFor(NavigationLayer.Phasing);
+		var map = level.Floor.Map;
+		var world = level.MapGenerator.GetWorld3D();
+		var wall = (from x in Enumerable.Range(0, map.Width)
+			from z in Enumerable.Range(0, map.Height)
+			where map.IsRoom(x, z)
+			from direction in MapData.CardinalOffsets
+			let adjacent = new Vector2I(x, z) + direction
+			where map.IsWithinBounds(adjacent.X, adjacent.Y) && map.IsCorridor(adjacent.X, adjacent.Y)
+			let inside = (Vector3)map.TileToWorld(x, z) + Vector3.Up * .1f
+			let outside = (Vector3)map.TileToWorld(adjacent) + Vector3.Up * .1f
+			where phasing.HasClearLine(outside, inside, ghost.BodyRadius)
+				&& !ground.HasClearLine(outside, inside, ghost.BodyRadius)
+				&& !WorldSight.IsClear(world, outside + Vector3.Up, inside + Vector3.Up, mask: CollisionOutlines.WallLayer)
+			select (Outside: outside, Inside: inside)).FirstOrDefault();
+		AssertBool(wall != default).OverrideFailureMessage("No walkable room and corridor share a phaseable wall on this floor.").IsTrue();
+		var target = AddMarker(level, wall.Inside);
+		ghost.Position = wall.Outside;
+		level.AddWorldNode(ghost);
+		ghost.EnemyBehaviorComponent.SetTarget(target);
+		ghost.EnemyBehaviorComponent.SetBehavior(EnemyBehaviorState.Chasing);
+		int room = level.Floor.RoomIdAt(target.GlobalPosition);
+		await TestFactories.AwaitPhysicsUntil(runner, () => level.Floor.RoomIdAt(ghost.GlobalPosition) == room, 5);
+	}
+
+	[TestCase(MapTile.Chasm)]
+	[TestCase(MapTile.Empty)]
+	public async Task AGhostCrossesASharedWallAndStopsAtAWallBesideAGap(MapTile gap)
+	{
+		var map = new MapData(5, 1);
+		map.SetTile(0, 0, MapTile.Room);
+		map.SetTile(1, 0, MapTile.Corridor);
+		map.SetTile(2, 0, gap);
+		map.SetTile(3, 0, MapTile.Room);
+		var arena = new DebugArena
+		{
+			NavigationProfile = new NavigationProfile(), Bounds = new Rect2(0, 0, 20, 4), MapLayout = (map, new Vector3(2, 0, 2)),
+		};
+		arena.AddChild(TestFactories.Box(new Vector3(4, -.1f, 2), new Vector3(8, .2f, 4), 1));
+		arena.AddChild(TestFactories.Box(new Vector3(14, -.1f, 2), new Vector3(4, .2f, 4), 1));
+		foreach (float x in new[] { 4f, 8f })
+			arena.AddChild(TestFactories.Box(new Vector3(x, 1.5f, 2), new Vector3(.5f, 3, 4), CollisionOutlines.WallLayer));
+		TestFactories.AddToSceneTree(arena);
+		var target = new Node3D();
+		// Putting the target just beyond the wall also exercises sight while the ghost is inside collision.
+		arena.AddWorldNode(target, new Vector3(4.8f, .1f, 2));
+		var ghost = Instantiate(TestFactories.Load<PackedScene>(GhostScene));
+		arena.AddWorldNode(ghost, new Vector3(1.5f, .1f, 2));
+		var behavior = ghost.EnemyBehaviorComponent;
+		var route = new List<Vector2>();
+		AssertBool(arena.NavigationFor(NavigationLayer.Ground).TryFindPath(ghost.GlobalPosition, target.GlobalPosition, ghost.BodyRadius, route)).IsFalse();
+		behavior.SetTarget(target);
+		behavior.SetBehavior(EnemyBehaviorState.Chasing);
+		const float farFaceOfWall = 4.25f;
+		await TestFactories.AwaitPhysicsUntil(arena, () => ghost.GlobalPosition.X > farFaceOfWall, 240f / Engine.PhysicsTicksPerSecond);
+
+		// Forced movement still has to respect the physical wall with no walkable floor beyond it.
+		behavior.AIEnabled = false;
+		ghost.MovementComponent.SetLocomotionOverride(arena, Vector3.Right, 6f);
+		await TestFactories.AwaitPhysicsFrames(arena, 60);
+		AssertFloat(ghost.GlobalPosition.X).IsBetween(6.9f, 7.6f);
+		AssertBool(arena.NavigationFor(NavigationLayer.Phasing).TryFindPath(ghost.GlobalPosition, new Vector3(14, .1f, 2), ghost.BodyRadius, route)).IsFalse();
+	}
+
 	/// <summary>A monster that starts without its spawn and stand-up actions, so its behavior is in control at once.</summary>
 	private static EnemyBase Instantiate(PackedScene scene)
 	{

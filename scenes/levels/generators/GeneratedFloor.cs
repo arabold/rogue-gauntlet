@@ -28,6 +28,7 @@ public sealed class GeneratedFloor
 	private readonly List<(Door Door, Vector2I Connector)> _doors = new();
 	private readonly List<ShopComponent> _shops = new();
 	private WalkabilityGrid _walkability;
+	private ClearanceGrid _phasingClearance;
 	private bool[] _reachable;
 	private readonly Dictionary<string, (Door Door, DoorAccessSaveData Baseline)> _doorBaselines = new();
 	private List<PressurePlate> _plates;
@@ -133,20 +134,26 @@ public sealed class GeneratedFloor
 	public ClearanceGrid Clearance { get; private set; }
 	/// <summary>The frozen grid flyers navigate on (<see cref="NavigationLayer.Air"/>): pits are open and low solids pass under them.</summary>
 	public ClearanceGrid AirClearance { get; private set; }
-	/// <summary>Every door, interior gates included, in gate order: gate i of either grid is door i.</summary>
+	/// <summary>Every door, interior gates included, in gate order: gate i of each grid is door i.</summary>
 	public IReadOnlyList<Door> NavigationGates { get; private set; } = [];
 
 	/// <summary>Records the navigation grids once every solid is placed.</summary>
-	internal void SetNavigation(ClearanceGrid ground, ClearanceGrid air, IReadOnlyList<Door> gates)
+	internal void SetNavigation(ClearanceGrid ground, ClearanceGrid air, ClearanceGrid phasing, IReadOnlyList<Door> gates)
 	{
 		RequireLive();
 		Clearance = ground;
 		AirClearance = air;
+		_phasingClearance = phasing;
 		NavigationGates = gates;
 	}
 
-	/// <summary>The grid <paramref name="layer"/> navigates on; phasing walkers share the ground grid.</summary>
-	public ClearanceGrid ClearanceFor(NavigationLayer layer) => layer == NavigationLayer.Air ? AirClearance : Clearance;
+	/// <summary>The frozen grid <paramref name="layer"/> navigates on.</summary>
+	public ClearanceGrid ClearanceFor(NavigationLayer layer) => layer switch
+	{
+		NavigationLayer.Air => AirClearance,
+		NavigationLayer.Phasing => _phasingClearance,
+		_ => Clearance,
+	};
 
 	/// <summary>Records which cells can be reached from the arrival with every door open. Spawns, loot, traps, teleports
 	/// and drops only use reachable cells, so nothing lands in an inaccessible pocket behind furniture.</summary>
