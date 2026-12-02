@@ -241,6 +241,14 @@ def size(name):
     return np.asarray(_stored(name)[5]["span"], float)
 
 
+# Flat colors of the legacy pack's books that the dungeon sheet lacks, on the cells that keep their hue and value.
+DUNGEON_CELLS = {
+    "decor_bluedark": {"swatch": "kaykit_26", "range": [0.65, 0.9]},
+    "decor_purpledark": {"swatch": "kaykit_13", "range": [0.4, 0.65]},
+    "decor_red": {"swatch": "kaykit_22", "range": [0.8, 0.96]},
+}
+
+
 def palette(names=None):
     """Colors and material specs of the given (default: every harvested) decor prefabs."""
     colors, materials = {}, {}
@@ -250,7 +258,7 @@ def palette(names=None):
         # Harvested as KayKit authored them; shaded matte like the rest of the project.
         materials.update({k: {**v, "roughness": matte_roughness(v.get("metallic", 0.0), v["roughness"])} if "roughness" in v else v
                           for k, v in meta["materials"].items()})
-    return colors, materials
+    return colors, {k: {**v, **DUNGEON_CELLS.get(k, {})} for k, v in materials.items()}
 
 
 if __name__ == "__main__":

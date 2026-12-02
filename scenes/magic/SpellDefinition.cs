@@ -21,6 +21,8 @@ public partial class SpellDefinition : Resource
 	[Export] public PackedScene SpellScene { get; set; }
 	/// <summary>Optional shared effect strategy assigned to the common effect spell scene.</summary>
 	[Export] public SpellEffect Effect { get; set; }
+	/// <summary>Default cue for a timed cast, including a monster cast that supplies its own attack timing.</summary>
+	[Export] public Texture2D WindUpIcon { get; set; }
 	/// <summary>Mana per cast, one entry per level; the spell has as many levels as entries.</summary>
 	[Export] public float[] ManaCostByLevel { get; set; } = [];
 	/// <summary>Seconds before the secondary action can cast again; 0 leaves the spell limited by mana alone.</summary>

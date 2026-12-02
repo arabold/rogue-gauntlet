@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FloorProfile" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/levels/generators/layouts/LavaIslandsLayout.cs" id="layout"]
+[ext_resource type="Script" path="res://scenes/levels/generators/connectors/BasinCorridorConnector.cs" id="connector"]
+[ext_resource type="Resource" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
+[ext_resource type="Resource" path="res://scenes/levels/generators/basin_profiles/lava_sea.tres" id="basin"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_groups/boss_exit.tres" id="boss_exit"]
+
+[sub_resource type="Resource" id="LavaIslandsLayout"]
+script = ExtResource("layout")
+MinIslands = 6
+MaxIslands = 9
+MinIslandChannel = 2
+MinPerchedRooms = 1
+MaxPerchedRooms = 3
+RoomBuffer = 2
+
+[sub_resource type="Resource" id="BasinCorridorConnector"]
+script = ExtResource("connector")
+BridgeStepCost = 5.5
+BridgeTurnPenalty = 10.0
+ParallelBridgePenalty = 16.0
+LoopFraction = 0.35
+DeadEndCount = 0
+
+[resource]
+script = ExtResource("profile")
+Layout = SubResource("LavaIslandsLayout")
+Connector = SubResource("BasinCorridorConnector")
+Access = ExtResource("access")
+Basin = ExtResource("basin")
+RoomCount = 5
+MapSize = Vector2i(42, 42)
+AllowSecretDoors = false
+GoalOverride = ExtResource("boss_exit")

@@ -22,12 +22,12 @@ One or two signature props would make each plan unmistakable.
 
 ## Chasm and basin plan
 
-The underground lake (`underground_lake`, Mines) and cathedral lava islands (`lava_islands`, Cathedral) open-basin floor plans ([floor progression](floor-progression-plan.md#lake-floors-concept)) are now built using these tiles; chasm tiles themselves remain room-local (`MapTile.Chasm`), leaving dedicated full-floor chasm border lips optional for later.
+The underground lake (`underground_lake`, Mines) and lava islands (`lava_islands` and its gatekeeper form `lava_islands_boss`, Sanctum) open-basin floor plans ([floor progression](floor-progression-plan.md#lake-floors-concept)) are now built using these tiles; chasm tiles themselves remain room-local (`MapTile.Chasm`), leaving dedicated full-floor chasm border lips optional for later.
 
 | Prop | Mount | Footprint | Used by | Status / Notes |
 | --- | --- | --- | --- | --- |
 | Plank bridge | Floor tile | One tile | Mines `underground_lake` crossings (`floor_bridge_plank_*`) | **Built.** Straight, end, single, turn, tee, cross pieces with timber railings |
-| Stone bridge | Floor tile | One tile | Cathedral `lava_islands` crossings (`floor_bridge_stone_*`) | **Built.** Gothic stone parapet arches across the same 6 topological pieces |
+| Stone bridge | Floor tile | One tile | Sanctum `lava_islands` crossings (`floor_bridge_stone_*`) | **Built.** Gothic stone parapet arches across the same 6 topological pieces |
 | Chasm edge | Floor tile | One tile | Future full-floor chasm borders | Planned: broken stone lip, straight, outer and inner corner; the drop below fades to black |
 | Lake shore | Floor tile | One tile | Mines `underground_lake` (`floor_lake_*`) | **Built.** Center, edge, corner, inner corner, runner, runner end with animated water shader |
-| Lava surface | Floor tile | One tile | Cathedral `lava_islands` (`floor_lava_*`) | **Built.** Basalt-rimmed sunken shore pieces + emissive animated lava shader |
+| Lava surface | Floor tile | One tile | Sanctum `lava_islands` (`floor_lava_*`) | **Built.** Basalt-rimmed sunken shore pieces + emissive animated lava shader |

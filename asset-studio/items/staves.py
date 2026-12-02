@@ -10,7 +10,7 @@ import manifold3d as mf
 from core import kit
 from prefabs import library
 from prefabs.details import hilts
-from items.forge import Haft, collar, tube, crystal, branch, spiral, dispatch
+from items.forge import Haft, collar, tube, crystal, branch, spiral, pyramid, dispatch
 from items.solid import Assembly, ellipsoid
 
 STAFF = [(0, -.94, .048), (0, -.90, .062), (0, -.40, .060), (0, .40, .058), (0, 1.00, .056), (0, 1.06, .045)]
@@ -194,8 +194,48 @@ def ruby_wand():
     return a.build()
 
 
+def kobold():
+    """Kobold shaman staff: gnarled dark-wood shaft with iron bands, sweeping pale-ivory horn prongs and iron claws
+    cradling a glowing cavern emerald."""
+    a = Assembly()
+    path = [(0, -.94, 0), (.012, -.55, .008), (-.014, -.22, -.006), (0, 0.0, 0), (-.016, .35, -.008),
+            (.020, .70, .012), (0, 1.05, 0)]
+    a.add(branch(path, [.060, .063, .062, .062, .060, .058, .056], slot='ebony', seed=11))
+    a.add(collar((0, -.90, 0), (0, 1, 0), .078, .10, 'iron'))
+    for y in (-.52, .52):
+        a.add(collar((0, y, 0), (0, 1, 0), .072, .06, 'iron'))
+    for y in (-.10, .08):
+        a.add(collar((0, y, 0), (0, 1, 0), .074, .12, 'leather', .014))
+    a.add(collar((0, 1.04, 0), (0, 1, 0), .095, .14, 'iron'))
+    for m in (1, -1):
+        prong = [(m * .04, 1.04, 0), (m * .24, 1.24, 0), (m * .28, 1.48, 0), (m * .16, 1.62, 0)]
+        a.add(tube(prong, [.048, .044, .034, .020], 'horn'))
+    claws(a, 1.05, 1.42, .19, 2, .036, 'iron', 90)
+    a.add(crystal((0, 1.24, 0), .15, .48, 'emerald'))
+    return a.build()
+
+
+def sorceress():
+    """Evil Sorceress occult staff: silver shaft, violet cloth grip, twin gothic spires & crescent around amethyst crystal."""
+    a = Assembly()
+    haft = Haft(a, STAFF, 'silver')
+    a.add(collar((0, 0, 0), (0, 1, 0), .075, .38, 'cloth', .012))
+    for y in (-.22, .22, -.58, .58):
+        haft.band(y, .05, 'silver', .02)
+    a.add(collar((0, -.92, 0), (0, 1, 0), .082, .10, 'silver'))
+    a.add(pyramid((0, -.94, 0), (0, -1, 0), .068, .18, 'silver'))
+    a.add(collar((0, 1.03, 0), (0, 1, 0), .095, .12, 'silver'))
+    crescent(a, 1.05, .24, .062, 'silver')
+    for m in (1, -1):
+        a.add(tube([(m*.21, 1.18, 0), (m*.26, 1.38, 0), (m*.24, 1.56, 0), (m*.14, 1.72, 0)],
+                   [.048, .052, .042, .018], 'silver'))
+    a.add(collar((0, 1.12, 0), (0, 1, 0), .078, .12, 'silver'))
+    a.add(crystal((0, 1.32, 0), .155, .48, 'crystal'))
+    return a.build()
+
+
 KINDS = {'archmage_staff': archmage, 'emerald_staff': emerald, 'bone_staff': bone, 'crooked_staff': crooked,
-         'horned_staff': horned, 'iron_staff': iron, 'bone_wand': bone_wand, 'carved_wand': carved_wand,
-         'celestial_wand': celestial_wand, 'crooked_wand': crooked_wand, 'iron_wand': iron_wand,
-         'ruby_wand': ruby_wand}
+         'horned_staff': horned, 'iron_staff': iron, 'kobold_staff': kobold, 'sorceress_staff': sorceress,
+         'bone_wand': bone_wand, 'carved_wand': carved_wand, 'celestial_wand': celestial_wand,
+         'crooked_wand': crooked_wand, 'iron_wand': iron_wand, 'ruby_wand': ruby_wand}
 staff = dispatch(KINDS, 'staff')

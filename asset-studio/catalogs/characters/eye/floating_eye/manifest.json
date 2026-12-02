@@ -1,0 +1,13 @@
+{
+  "key": "eye/floating_eye",
+  "inputs": "6dc630ca231b6876cd2d376cfa314fada177667cec641e6657624508311bb1c7",
+  "files": {
+    "model.glb": "5b1120b02f4de7f49d9149f67171e04dc2f692869c7cc14bfd5935e6f91ecd43",
+    "lineup.png": "2ccf85daf6d78b22906554f4fb24dfbcc1cdc276ac288eb04432eab8bc4ab551",
+    "lineup.gif": "c65f06ca1ebc5fc8e750b142badcb2500fdf512247ceaf120064221e05f4e240",
+    "asset.json": "d04a31c50674a49c93570e1919d44d901c04995c491f96658865c77a2e6288db"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "key": "furnishings/pipe_outlet",
+  "inputs": "cfe49b8bd62b580e6a8628bb4f628678dae6f59447f47ec874936ed8e681d8f6",
+  "files": {
+    "pipe_outlet.glb": "15c35a4951aff9cec956616b57e9bf6dcd77ed5384cefe5774b0cd4f834db599",
+    "lineup.png": "45a80668829f388aa4d546199c57d83f8a04f39ce995ec3a900a37a8f1369b50"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1186,
+      "bounds": [
+        [
+          -0.6600000262260437,
+          -0.012276844121515751,
+          -0.8999999761581421
+        ],
+        [
+          0.6600000262260437,
+          1.3034523725509644,
+          0.5874999761581421
+        ]
+      ],
+      "dimensions": [
+        1.3200000524520874,
+        1.31572921667248,
+        1.4874999523162842
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.199479235541849
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Pipe Outlet",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "pipe_outlet"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "pipe": {
+          "crease": 35
+        },
+        "stone": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/pipe_outlet.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; back-to-wall props keep their back on -Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

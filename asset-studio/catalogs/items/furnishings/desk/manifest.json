@@ -1,9 +1,9 @@
 {
   "key": "furnishings/desk",
-  "inputs": "9b09b7210e6943e4c27fd3d6d4de99ec1c62fa30f120c269850cd5abc24db485",
+  "inputs": "662969a65893ab49f32c339b0e566e04ffedbeb56f58c2b6256281c4ebf2bea1",
   "files": {
-    "desk.glb": "bdbfc3678c7cb2c4af32913498b05997cf957d08d66eb7527a143ff366c82ac9",
-    "lineup.png": "93f1f97b37327d5f9bbebf8b5db6eac2fbb98a246ecc96a34a4564f0cd3f2581"
+    "desk.glb": "f73b006e2aa12b049e6794e1a88f7248253e4ba4c8d1c4abd7dfde3716da41fe",
+    "lineup.png": "94f3e8970424e203567530a6072065b12657f6fe940b63c6e8b89de8a3421e09"
   },
   "metadata": {
     "report": {
@@ -67,6 +67,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

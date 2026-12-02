@@ -3,3 +3,5 @@
 [resource]
 resource_name = "Stone Skin"
 script = ExtResource("condition")
+StartMessage = "Your skin turns as hard as stone."
+EndMessage = "Your skin returns to normal."

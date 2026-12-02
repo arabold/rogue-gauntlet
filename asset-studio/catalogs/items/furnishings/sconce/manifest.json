@@ -1,0 +1,91 @@
+{
+  "key": "furnishings/sconce",
+  "inputs": "133044606e1e8009ba337bbc43bad7aceb1fb858b188573446a544912aa5c588",
+  "files": {
+    "sconce.glb": "16eee4f1bde47759bc589d0879380eb33ff27f22a0e10a6958da76286f5a1b1d",
+    "lineup.png": "ec9068d3e9dfb9dd1f6ff46a2ae3c4a89bc188e16fc6802152b744bae1970fbf"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 798,
+      "bounds": [
+        [
+          -0.32999998331069946,
+          1.7200000286102295,
+          0.0
+        ],
+        [
+          0.32999998331069946,
+          2.7799999713897705,
+          0.949999988079071
+        ]
+      ],
+      "dimensions": [
+        0.6599999666213989,
+        1.059999942779541,
+        0.949999988079071
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.10411547224237105
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sconce",
+      "reference": "res://asset-studio/objects/furnishings/sconce/reference.png",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "sconce"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 900,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/wall/sconce.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

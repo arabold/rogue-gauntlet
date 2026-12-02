@@ -143,6 +143,7 @@ Movement = NodePath("../MovementComponent")
 [node name="MovementComponent" parent="." index="5" node_paths=PackedStringArray("ActionGate")]
 ActionGate = NodePath("../ActorActionGateComponent")
 MaxTurnRate = 135.0
+ResistsKnockback = true
 
 [node name="HurtBoxComponent" parent="." index="9"]
 position = Vector3(0, 1.71, 0)

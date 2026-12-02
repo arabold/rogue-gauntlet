@@ -1,0 +1,39 @@
+{
+  "builder": "blender_source",
+  "source": "troll_rigged.blend",
+  "rig": "large",
+  "scale": 1.0,
+  "triangle_budget": 10000,
+  "roles": {
+    "Idle": "Idle_A",
+    "Walk": "Walking_A",
+    "Run": "Running_A",
+    "Attack": "Melee_1H_Slash",
+    "Slam": "Melee_2H_Slam",
+    "Hit": "Hit_A",
+    "Death": "Death_A",
+    "Dead": "Death_A_Pose"
+  },
+  "clips": [
+    "Idle_A",
+    "Walking_A",
+    "Running_A",
+    "Melee_1H_Slash",
+    "Melee_2H_Slam",
+    "Hit_A",
+    "Death_A",
+    "Death_A_Pose"
+  ],
+  "loops": ["Idle_A", "Walking_A", "Running_A"],
+  "blender": {
+    "collection": "COL_Troll",
+    "rig_object": "ARM_Troll",
+    "rig_node": "TrollRig",
+    "body_object": "SM_Troll_Torso",
+    "body_node": "TrollBody",
+    "attachments": {}
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/troll/troll.glb"
+  }
+}

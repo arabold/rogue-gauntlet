@@ -59,7 +59,7 @@ public partial class SpellCaster : Node
 	{
 		release = null;
 		if (!TryResolve(definition, source, context.Power.Level, out var spell) || !spell.CanCast(in context)) return false;
-		release = new SpellRelease(spell, context);
+		release = new SpellRelease(spell, context, WindUpIcon: definition.WindUpIcon);
 		return true;
 	}
 

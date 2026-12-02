@@ -22,6 +22,9 @@
     "iron": {
       "crease": 40
     },
+    "band": {
+      "crease": 40
+    },
     "wood": {
       "crease": 35
     },

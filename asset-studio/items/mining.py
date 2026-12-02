@@ -178,7 +178,7 @@ def tool_rack():
         board(a, rng, (2.56, 0.256, 0.112), (0, y, 0.128), 'wood', chips=2, wobble=0.2)
         for sx in (-1.024, 1.024):
             a.add(block((0.192, 0.304, 0.08), (sx, y, 0.176), 0.024), 'iron_dark')
-            a.add(rivet((sx, y, 0.216), 0.045), 'steel')
+            a.add(rivet((sx, y, 0.216), 0.045), 'bolt')
     # Five tool slots along X; slot index 2 (+0.048) is deliberately empty!
     slots = [
         (-0.928, 'pick', 0.0),
@@ -218,7 +218,7 @@ def _add_flanged_wheel(a, x_center, y_center, z_center, side_sign):
     frame = [((0, 0, 0), (x_center, y_center, z_center))]
     a.join(framed(a.label(tread.rotate(rot), 'iron'), frame))
     a.join(framed(a.label(flange.rotate(rot), 'iron_dark'), frame))
-    a.join(framed(a.label(hub.rotate(rot), 'steel'), frame))
+    a.join(framed(a.label(hub.rotate(rot), 'bolt'), frame))
 
 
 def _build_mine_cart(seed_name, reinforced=False):
@@ -261,16 +261,16 @@ def _build_mine_cart(seed_name, reinforced=False):
                 frac = (y_riv - 0.44) / 0.71
                 rx = sx * (0.44 + 0.13 * frac)
                 rz = sz * (0.78 + 0.12 * frac)
-                a.add(rivet((rx + sx * 0.025, y_riv, rz), 0.026, (sx, 0, 0)), 'steel')
-                a.add(rivet((rx, y_riv, rz + sz * 0.025), 0.026, (0, 0, sz)), 'steel')
+                a.add(rivet((rx + sx * 0.025, y_riv, rz), 0.026, (sx, 0, 0)), 'bolt')
+                a.add(rivet((rx, y_riv, rz + sz * 0.025), 0.026, (0, 0, sz)), 'bolt')
 
     # Optional extra vertical iron ribs for heavy ore cart
     if reinforced:
         for sx in (-1, 1):
             for z_rib in (-0.32, 0.32):
-                a.add(rod((sx * 0.46, 0.44, z_rib), (sx * 0.57, 1.14, z_rib), 0.042, 6), 'iron')
-                a.add(rivet((sx * 0.53, 0.82, z_rib), 0.028, (sx, 0, 0)), 'steel')
-                a.add(rivet((sx * 0.57, 1.14, z_rib), 0.028, (sx, 0, 0)), 'steel')
+                a.add(rod((sx * 0.46, 0.44, z_rib), (sx * 0.57, 1.14, z_rib), 0.042, 6), 'band')
+                a.add(rivet((sx * 0.53, 0.82, z_rib), 0.028, (sx, 0, 0)), 'bolt')
+                a.add(rivet((sx * 0.57, 1.14, z_rib), 0.028, (sx, 0, 0)), 'bolt')
 
     # Chassis rails, cross bumpers, and forged coupling hooks at z = +-1.0
     for sx in (-0.42, 0.42):
@@ -291,7 +291,7 @@ def _build_mine_cart(seed_name, reinforced=False):
         ]
         a.add(bend(hook_path, [0.023, 0.021, 0.019, 0.017, 0.014], 6), 'iron')
         for rx in (-0.10, 0.10):
-            a.add(rivet((rx, 0.38, sz + s * 0.095), 0.024, (0, 0, s)), 'steel')
+            a.add(rivet((rx, 0.38, sz + s * 0.095), 0.024, (0, 0, s)), 'bolt')
 
     # Two axles (z = +-0.54) and 4 flanged wheels at 1.00 m gauge (x = +-0.50, y = 0.235)
     for sz in (-0.54, 0.54):
@@ -410,8 +410,8 @@ def _add_sleeper(a, rng, frame, cracked=False):
     for rx in (-0.50, 0.50):
         a.join(framed(a.label(block((0.15, 0.024, 0.24), (rx, 0.076, 0), 0.006), 'iron_dark'), frame))
         for dx in (-0.052, 0.052):
-            a.join(framed(a.label(block((0.026, 0.026, 0.036), (rx + dx, 0.095, 0.065), 0.005), 'steel'), frame))
-            a.join(framed(a.label(block((0.026, 0.026, 0.036), (rx + dx, 0.095, -0.065), 0.005), 'steel'), frame))
+            a.join(framed(a.label(block((0.026, 0.026, 0.036), (rx + dx, 0.095, 0.065), 0.005), 'bolt'), frame))
+            a.join(framed(a.label(block((0.026, 0.026, 0.036), (rx + dx, 0.095, -0.065), 0.005), 'bolt'), frame))
 
 
 def rail_track_straight():
@@ -480,7 +480,7 @@ def rail_track_end():
         a.add(strut, 'wood_dark')
         # Heavy iron gusset collar at top junction
         a.add(block((0.20, 0.22, 0.22), (rx, 0.70, -1.18), 0.022), 'iron_dark')
-        a.add(rivet((rx + (0.10 if rx > 0 else -0.10), 0.70, -1.18), 0.026, (1 if rx > 0 else -1, 0, 0)), 'steel')
+        a.add(rivet((rx + (0.10 if rx > 0 else -0.10), 0.70, -1.18), 0.026, (1 if rx > 0 else -1, 0, 0)), 'bolt')
 
     # Main heavy weathered bumper crossbeam facing +Z
     board(a, rng, (1.58, 0.26, 0.22), (0, 0.70, -1.04), 'wood', chips=2, wobble=0.3)
@@ -490,7 +490,7 @@ def rail_track_end():
     for rx in (-0.42, 0.42):
         a.add(block((0.26, 0.20, 0.07), (rx, 0.70, -0.92), 0.016), 'iron_dark')
         for dx in (-0.07, 0.07):
-            a.add(rivet((rx + dx, 0.70, -0.885), 0.024, (0, 0, 1)), 'steel')
+            a.add(rivet((rx + dx, 0.70, -0.885), 0.024, (0, 0, 1)), 'bolt')
     return a.build()
 
 
@@ -823,7 +823,7 @@ def mine_lantern_wall(glow=False):
     # Forged wall backplate at z = 0..0.12
     a.add(facade(outline([(-0.22, 3.44), (0.22, 3.44), (0.22, 2.64), (0.0, 2.36), (-0.22, 2.64)]), 0.12, 0.0), 'iron_dark')
     for y_riv in (3.26, 2.62):
-        a.add(rivet((0.0, y_riv, 0.12), 0.056), 'steel')
+        a.add(rivet((0.0, y_riv, 0.12), 0.056), 'bolt')
     # Horizontal top arm & curved scroll bracket out to hook at z = 0.72
     a.add(block((0.13, 0.13, 0.76), (0.0, 3.20, 0.42), 0.028), 'iron')
     a.add(bend([(0.0, 2.72, 0.10), (0.0, 2.84, 0.32), (0.0, 3.02, 0.52), (0.0, 3.16, 0.68)], [0.048] * 4, 6), 'iron_dark')
@@ -855,8 +855,8 @@ def mine_lantern_post(glow=False):
     ]), 'wood')
     # Iron collar & tip band on arm + hanging hook solidly connecting to lantern bail (3.12)
     a.add(block((0.34, 0.34, 0.20), (0.0, 3.32, 0.72), 0.032), 'iron_dark')
-    a.add(rivet((0.17, 3.32, 0.72), 0.048, (1, 0, 0)), 'steel')
-    a.add(rivet((-0.17, 3.32, 0.72), 0.048, (-1, 0, 0)), 'steel')
+    a.add(rivet((0.17, 3.32, 0.72), 0.048, (1, 0, 0)), 'bolt')
+    a.add(rivet((-0.17, 3.32, 0.72), 0.048, (-1, 0, 0)), 'bolt')
     a.add(rod((0.0, 3.26, 0.72), (0.0, 3.18, 0.72), 0.044, 6), 'iron_dark')
     a.add(loop((0, 0, 0), (0.072, 0.084), 0.036, 10).rotate((0, 90, 0)).translate((0.0, 3.18, 0.72)), 'iron')
     return grounded(a.build())
@@ -876,7 +876,7 @@ def timber_frame_intact():
         # Mid-post iron reinforcing collar + rivets
         a.add(block((0.57, 0.14, 0.57), (px, 1.68, 0), 0.02), 'iron_dark')
         for sz in (-0.285, 0.285):
-            a.add(rivet((px, 1.68, sz), 0.032, (0, 0, 1 if sz > 0 else -1)), 'steel')
+            a.add(rivet((px, 1.68, sz), 0.032, (0, 0, 1 if sz > 0 else -1)), 'bolt')
         # High corner knee brace (y >= 2.62, well above head height)
         brace = mf.Manifold.batch_hull([
             block((0.26, 0.22, 0.36), (px - sx * 0.24, 2.72, 0), 0.025),
@@ -887,7 +887,7 @@ def timber_frame_intact():
         a.add(block((0.60, 0.30, 0.60), (px, 3.36, 0), 0.025), 'iron_dark')
         for sz in (-0.30, 0.30):
             for dx in (-0.14, 0.14):
-                a.add(rivet((px + dx, 3.36, sz), 0.032, (0, 0, 1 if sz > 0 else -1)), 'steel')
+                a.add(rivet((px + dx, 3.36, sz), 0.032, (0, 0, 1 if sz > 0 else -1)), 'bolt')
 
     # Heavy horizontal lintel beam across full 4 m tunnel width
     board(a, rng, (3.94, 0.48, 0.62), (0, 3.66, 0), 'wood', chips=3, wobble=0.2)
@@ -898,7 +898,7 @@ def timber_frame_intact():
     a.add(block((0.28, 0.53, 0.67), (0, 3.66, 0), 0.02), 'iron_dark')
     for sz in (-0.335, 0.335):
         for dy in (-0.12, 0.12):
-            a.add(rivet((0, 3.66 + dy, sz), 0.032, (0, 0, 1 if sz > 0 else -1)), 'steel')
+            a.add(rivet((0, 3.66 + dy, sz), 0.032, (0, 0, 1 if sz > 0 else -1)), 'bolt')
     return grounded(a.build())
 
 
@@ -910,7 +910,7 @@ def timber_frame_cracked():
     square_post(a, rng, 0.52, 0.16, 3.44, -1.68, 0.0, slot='wood')
     a.add(block((0.57, 0.14, 0.57), (-1.68, 1.65, 0), 0.02), 'iron_dark')
     for sz in (-0.285, 0.285):
-        a.add(rivet((-1.68, 1.65, sz), 0.032, (0, 0, 1 if sz > 0 else -1)), 'steel')
+        a.add(rivet((-1.68, 1.65, sz), 0.032, (0, 0, 1 if sz > 0 else -1)), 'bolt')
     # Left knee brace intact
     a.add(mf.Manifold.batch_hull([
         block((0.26, 0.22, 0.36), (-1.44, 2.72, 0), 0.025),
@@ -974,7 +974,7 @@ def mine_shaft():
         board(a, rng, (.32, collar, 2 * half), (s * (half + .16), collar / 2, 0), 'wood_dark', chips=2)
     for x in (-half - .16, half + .16):
         for z in (-half - .16, half + .16):
-            a.add(rivet((x, collar + .01, z), .06, (0, 1, 0)), 'iron')
+            a.add(rivet((x, collar + .01, z), .06, (0, 1, 0)), 'bolt')
     # Headframe: two leaning legs each side meeting under the crossbeam.
     for x in (-1.25, 1.25):
         for z in (-1, 1):
@@ -988,7 +988,7 @@ def mine_shaft():
     a.add(rod((-.2, 3.0, 0), (.2, 3.0, 0), .06, 6), 'iron_dark')
     a.add(rod((0, 2.6, .0), (0, 1.25, 0), .035, 6), 'rope')
     a.add(lathe([(.26, .7), (.3, 1.12), (.28, 1.16)], 8), 'wood')
-    a.add(torus(.3, .03, 1.0, 10, 5), 'iron')
+    a.add(torus(.3, .03, 1.0, 10, 5), 'band')
     a.add(bend([(-.28, 1.14, 0), (0, 1.36, 0), (.28, 1.14, 0)], [.025] * 3, 5), 'iron')
     for x, z in ((-.1, .05), (.08, -.06), (.0, .1)):
         a.add(ball((x, 1.16, z), (.1, .08, .1), 6), 'ore_gold' if x > 0 else 'rock')
@@ -1011,7 +1011,7 @@ def furnace():
     a.add(block((.66, .9, .06), (-.82, .74, .82), .02).rotate((0, 0, 0)), 'iron_dark')
     for y in (.45, 1.0):
         a.add(rod((-.5, y, .52), (-.5, y, .84), .04, 6), 'iron')
-    a.add(ring(.03, .07, 0, .03, 8).rotate((90, 0, 0)).translate((-1.02, .74, .835)), 'iron')
+    a.add(ring(.03, .07, 0, .03, 8).rotate((90, 0, 0)).translate((-1.02, .74, .835)), 'band')
     for x, z, r in ((.5, 1.0, .22), (.75, .85, .16), (.3, 1.15, .14), (.62, 1.18, .12)):
         a.add(ball((x, 0, z), (r, r * .7, r), 6).trim_by_plane((0, 1, 0), 0), 'coal')
     a.add(ball((.55, 0, .92), (.42, .2, .38), 8).trim_by_plane((0, 1, 0), 0), 'coal')
@@ -1030,7 +1030,7 @@ def winch():
     for sx in (-0.54, 0.54):
         for sz in (-0.48, 0.48):
             a.add(block((0.21, 0.17, 0.21), (sx, 0.09, sz), 0.018), 'iron_dark')
-            a.add(rivet((sx, 0.175, sz), 0.026, (0, 1, 0)), 'steel')
+            a.add(rivet((sx, 0.175, sz), 0.026, (0, 1, 0)), 'bolt')
 
     # Twin timber A-frame trestles at x = +-0.54 rising to apex y = 1.56
     for sx in (-0.54, 0.54):
@@ -1045,8 +1045,8 @@ def winch():
         board(a, rng, (0.20, 0.18, 0.26), (sx, 1.52, 0.0), 'wood_dark', chips=1, wobble=0.2)
         # Iron bearing collars at drum axle y = 1.18
         a.add(block((0.19, 0.22, 0.24), (sx, 1.18, 0.0), 0.02), 'iron_dark')
-        a.add(rivet((sx, 1.24, 0.12), 0.024, (0, 0, 1)), 'steel')
-        a.add(rivet((sx, 1.24, -0.12), 0.024, (0, 0, -1)), 'steel')
+        a.add(rivet((sx, 1.24, 0.12), 0.024, (0, 0, 1)), 'bolt')
+        a.add(rivet((sx, 1.24, -0.12), 0.024, (0, 0, -1)), 'bolt')
 
     # Top tie beam joining both A-frame peaks
     board(a, rng, (1.36, 0.16, 0.18), (0.0, 1.54, 0.0), 'wood', chips=2, wobble=0.2)
@@ -1070,7 +1070,7 @@ def winch():
     ]), 0.055, -0.0275).rotate((0, 90, 0)).translate((-0.70, 1.18, 0.0))
     a.add(gear, 'iron')
     a.add(lathe([(0.01, -0.04), (0.08, -0.04), (0.08, 0.04), (0.01, 0.04)], 8)
-          .rotate((0, 0, 90)).translate((-0.71, 1.18, 0.0)), 'steel')
+          .rotate((0, 0, 90)).translate((-0.71, 1.18, 0.0)), 'bolt')
 
     # Forged S-crank arm & light wood handle on +X end (x = +0.72..0.90)
     a.add(rod((0.72, 1.18, 0.0), (0.72, 0.90, 0.14), 0.036, 6), 'iron_dark')
@@ -1094,7 +1094,7 @@ def winch():
     a.join(bucket_solid)
     # Iron hoops + bail handle connecting bucket rim up to rope hook
     for dy, r_h in ((0.08, 0.21), (0.33, 0.245)):
-        a.add(ring(r_h - 0.015, r_h + 0.032, by + dy, by + dy + 0.055, 14).translate((bx, 0.0, bz)), 'iron')
+        a.add(ring(r_h - 0.015, r_h + 0.032, by + dy, by + dy + 0.055, 14).translate((bx, 0.0, bz)), 'band')
     a.add(bend([
         (bx - 0.26, by + 0.40, bz),
         (bx - 0.18, by + 0.56, bz),
@@ -1122,7 +1122,7 @@ def _powder_keg(parent, rng, badge_turn=0):
     a.cut(post(.34, .97, 1.2, sides=16), 'wood_dark')
     a.cut(post(.34, -.1, .05, sides=16), 'wood_dark')
     for y0, r in ((.1, .47), (.84, .47)):
-        a.add(ring(r - .03, r + .04, y0, y0 + .1, 16), 'iron')
+        a.add(ring(r - .03, r + .04, y0, y0 + .1, 16), 'band')
         for k in range(4):
             t = k * np.pi / 2 + np.pi / 4
             a.add(rivet((np.sin(t) * (r + .04), y0 + .05, np.cos(t) * (r + .04)), .03, (np.sin(t), 0, np.cos(t))), 'iron_dark')

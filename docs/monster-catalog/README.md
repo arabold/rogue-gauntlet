@@ -29,6 +29,7 @@ The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one fi
 | [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Shooter: keeps his distance throwing javelins, stabs up close | Depths 6–10 |
 | [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys, heals allies and himself, hastes nearby orcs | Depths 6–10 |
 | [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte | Depths 6–10 |
+| [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through closed doors; its chilling touch slows the hero one step further each time it lands, then freezes them for 1.5 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
 | [The Minotaur](../../scenes/enemies/minotaur/minotaur_definition.tres) | Gatekeeper: punches, a guard-breaking smash and a lane-warned charge that staggers it against walls; faster charges below half health | Depth 10 |
 
 ## Sewer, depths 11–15
@@ -38,17 +39,45 @@ The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one fi
 | [Sewer Rat](../../scenes/enemies/rat/sewer_rat_definition.tres) | The plague rat's scene with Sewer-strength stats, in packs and hordes | Depths 11–15 |
 | [Acid Blob](../../scenes/enemies/slime/acid_blob_definition.tres) | Slow slam; burns whoever hits it in melee with acid and leaves a slime trail | Depths 11–15 and slime vats |
 | [Spitting Slime](../../scenes/enemies/slime/spitting_slime_definition.tres) | Shooter on the acid blob's scene: keeps its distance and lobs globs that leave a poison pool; slams up close | Depths 11–15 |
-| [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Depths 11–20 |
+| [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Alone on depths 11–20, in pairs on depths 12–15 |
 | [Sewer Tentacle](../../scenes/enemies/tentacle/sewer_tentacle_definition.tres) | Water ambusher rooted in a pool: hidden but for faint bubbles until the hero comes to the bank, then erupts straight into a slam like a trap; stays up and slams and sweeps around the pool | One per room with water, from depth 11 |
 | [The Gelatinous Cube](../../scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres) | Gatekeeper: slow; lobs goo over cover that holds the hero in place while poison digests them, engulfs up close and drags a slowing slime trail; lobs more often below half health | Depth 15 |
 
 ## Mines, depths 16–20
 
-The Mines have no gatekeeper yet. Giant bats and snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
+The Troll guards the Mines' last floor. Giant bats and lone snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
+| [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
+| [Kobold](../../scenes/enemies/kobold/kobold_definition.tres) | Scrappy mine scavenger with a hatchet: closes in with its band and chops | Pairs from depth 16, bands with a shaman from depth 17 |
+| [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and calls chain lightning, crackling like the Mines' crystals, onto the hero; jabs a hero who closes in back out of reach | With two kobolds from depth 17 |
+| [The Troll](../../scenes/enemies/troll/troll_definition.tres) | Gatekeeper twice the hero's height: a guard-breaking club swing up close, and from range a ground slam that brings rocks down on the hero; attacks faster below half health | Depth 20 |
+
+## Cathedral, depths 21–23
+
+The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimics yet: Medusa, the Vigil Eye, wraiths and the Evil Sorceress are its own packs so far, and the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
+
+| Monster definition | Role | Availability |
+| --- | --- | --- |
+| [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–23, at most one a floor |
+| [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; bites, pays no rewards and leaves with her | Only through Medusa |
+| [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Depths 22–23 |
+| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; hitting it in melee paralyzes the hero for 2 s | Depths 21–23 |
+| [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 22; favors rooms tagged `crypt` |
+| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: keeps his distance casting fireballs; at half health purple smoke covers his change to a winged form that also swoops in for a bite, flies back and casts Frost Nova up close | Depth 23 |
+
+## Sanctum, depths 24–25
+
+The Horned Demon guards the Sanctum's last floor. Imp flocks and succubi are its own packs so far; the rest of each floor's budget goes to every earlier realm's returning monsters, the Cathedral's among them. It has no nests or mimics.
+
+| Monster definition | Role | Availability |
+| --- | --- | --- |
+| [Imp](../../scenes/enemies/demon/imp_definition.tres) | Swarmer: a small winged demon that blinks around the hero, claws and darts away | Flocks of three from depth 24 |
+| [Succubus](../../scenes/enemies/succubus/succubus_definition.tres) | Standard: from a few strides a telegraphed kiss pulls the hero 3.5 m to her side, and each dagger stab heals her by half the damage it deals | Alone or in pairs from depth 24 |
+| [Summoned Imp](../../scenes/enemies/demon/imp_summoned_definition.tres) | A lesser imp the Horned Demon calls; claws, pays no rewards and leaves with it | Only through the Horned Demon |
+| [The Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Gatekeeper twice the hero's height: a broad greatsword cleave that sets the hero burning, and calls up to two imps to its side; its cooldowns shorten by a third below half health | Depth 25 |
 
 ## In any realm from the Prison on
 
@@ -56,7 +85,7 @@ The Mines have no gatekeeper yet. Giant bats and snakes, besides every earlier r
 | --- | --- | --- |
 | [Mimic](../../scenes/enemies/mimic/chest_mimic_definition.tres) | Waits disguised as a real chest; wakes when opened, lingered beside or hit, then bites and lashes | Each placed chest at depths 6–20 has a 15% chance |
 
-Stats, rewards and policy tuning live in the linked definitions and Resources. The [balance model](../balance-model.md#game-content) derives each monster's stats and threat level from its archetype and `BalanceDepth`; there is no automatic depth scaling or monster level. The Cathedral (depths 21–25) has no cast yet: until its part of the [realm monster roster](../specs/realm-monster-roster-plan.md) lands, it falls back to a development factory that spawns single Garrison skeletons and rats without budgets, nests, a gatekeeper or mimics.
+Stats, rewards and policy tuning live in the linked definitions and Resources. The [balance model](../balance-model.md#game-content) derives each monster's stats and threat level from its archetype and `BalanceDepth`; there is no automatic depth scaling or monster level.
 
 Use the [Asset Studio character catalog](../../asset-studio/catalogs/characters/README.md) for published monster models and previews, including the [rat](../../asset-studio/catalogs/characters/beasts/rat/lineup.png) and [Warden](../../asset-studio/catalogs/characters/bosses/forsaken_warden/lineup.png). The gameplay roster above is separate from the art catalog: Studio art for future monsters does not automatically add them to encounters.
 

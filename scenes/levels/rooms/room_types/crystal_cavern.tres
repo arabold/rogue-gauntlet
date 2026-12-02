@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/cavern.tres" id="interior_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="tag_room_caverns"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_rectangleshape")
@@ -102,6 +103,7 @@ Headline = true
 
 [resource]
 script = ExtResource("1_roomtype")
+Tags = [ExtResource("tag_room_caverns")]
 Id = "crystal_cavern"
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]

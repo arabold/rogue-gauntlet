@@ -1,0 +1,79 @@
+{
+  "key": "creatures/gelatinous_cube_contents",
+  "inputs": "9a3770affea66aac1a6c8a66caac0cfadea5afe50b35bbb54a8636713ed4911d",
+  "files": {
+    "gelatinous_cube_contents.glb": "04baed825e6de572b37d5fe74e9bbd339784725180990c943e7f70842b5675c4",
+    "lineup.png": "016eac450dd86476ec61fcc301b8541145f681f94a5bc4334b3ec58dabe2d2f7"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1506,
+      "bounds": [
+        [
+          -0.7952247262001038,
+          0.16293221712112427,
+          -0.6205623149871826
+        ],
+        [
+          0.857749879360199,
+          1.9108092784881592,
+          0.6724591255187988
+        ]
+      ],
+      "dimensions": [
+        1.6529746055603027,
+        1.747877061367035,
+        1.2930214405059814
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 8,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.3243202558104264
+      },
+      "host_fit": null,
+      "warnings": [
+        "8 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Gelatinous Cube Contents",
+      "backend": "procedural",
+      "builder": "creature",
+      "design": {
+        "kind": "gelatinous_cube_contents"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4500,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {},
+      "export": {
+        "glb": "res://assets/custom-monsters/gelatinous_cube/gelatinous_cube_contents.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The gelatinous cube's swallowed skull, bones, sword, coins and bubbles, which show through the shell, standing on y=0 facing +Z. The game animates both by transform; no rig."
+      }
+    }
+  }
+}

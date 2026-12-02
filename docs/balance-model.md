@@ -35,7 +35,7 @@ arriving at a depth for each, and `survival` simulates them:
 | Expert | 88% / 80% / 67% | 64% | depth 13: 85%, 25: 35% |
 
 The target depths date from the 24-depth run of three-floor realms, where depth 4 was the first arrival past a
-gatekeeper and 25 the win; they still need re-keying to the gatekeepers on depths 5, 10, 15, 20 and 25 (see
+gatekeeper and 25 the win; they still need re-keying to the gatekeepers on depths 5, 10, 15, 20, 23 and 25 (see
 [remaining work](#remaining-work)). The skill values are preliminary (see [calibration](#calibration)): *skilled* is
 one developer's profile, avoidance measured in the combat arena against slow monsters and efficiency over four floor
 playtests, and the other tiers keep their earlier spacing. The melee column holds against monsters slow enough for full
@@ -88,7 +88,8 @@ class follows the same curves:
   packs one.
 - **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 10 s: a poison potion
   takes half of what the healing potion of its size gives, spoiled food twice what its portion heals, so a bad bite
-  costs more than a good one gives. Any healing potion cures poison and blindness. Blindness and confusion last long
+  costs more than a good one gives. Food heals without curing; the healing that cures afflictions is listed under
+  [status conditions](stats-and-itemization.md#buffs-and-status-conditions). Blindness and confusion last long
   enough by potion size that a pack finds the hero before they pass (Rogue blinds for hundreds of turns and confuses for
   about twenty). The survival simulation does not charge them yet.
 
@@ -143,9 +144,11 @@ stronger two-handed weapon than its best one-handed one.
 
 Monsters never scale at runtime. An authored monster keeps its stats wherever it spawns; deeper floors spawn monsters
 authored for deeper depths. A realm authors its ordinary monsters once, for its middle floor, and its gatekeeper for its
-last. The model fights and prices every floor's monsters at their realm's middle depth, so a realm's first floor holds
-fewer, relatively stronger monsters and its last more, weaker ones, for the same budget. Authoring targets come from
-the **standard monster** at depth `D`, built against the reference hero:
+last. `params.REALMS` lists each realm's floors (five each down to the Mines, then three and two), so the Cathedral's
+monsters are authored for depth 22 and the Sanctum's for 24.5. The model fights and prices every floor's monsters at
+their realm's middle depth, so a realm's first floor holds fewer, relatively stronger monsters and its last more, weaker
+ones, for the same budget. Authoring targets come from the **standard monster** at depth `D`, built against the
+reference hero:
 
 - **Health** `= hits_to_kill(D) ×` the expected reference hero's mean hit after the monster's armor, but for every
   archetype except the gatekeeper at least 1.25 average blows of the heaviest class weapon or opener (`min_hits`), so no
@@ -353,7 +356,8 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   takes that pack's `Weight` and its depth window, clamped to the realm's floors, as `FirstFloor` and `LastFloor`; a
   window the model ends inside the realm also takes no `AfterwardsWeight`. These must match exactly. A realm pack the
   model lacks, and a model pack the realm's depths should hold but the realm lacks, are reported, and so is a member or
-  gatekeeper whose `BalanceDepth` is not the realm's middle or last floor.
+  gatekeeper whose `BalanceDepth` is not the realm's middle or last floor, and so are realms whose floor counts differ
+  from `params.REALMS`.
 - **Weapons** get their kind from their attack style (`MagicStaff` decides wand or staff by hands) and their target
   from `Tier`. A combo's average damage and duration scales count toward the hit and the seconds per attack, so
   `derive` writes the base damage range and `PerformDuration` that reproduce the kind's hit and rhythm, and the kind's
@@ -437,7 +441,7 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
 
 1. **Calibrate the first realm.** Measure the novice and regular skill tiers from recorded playtests of the Garrison,
    where most difficulty targets fall, and check a playtest's fight report against the role targets and floor attrition.
-2. **Re-key the arrival targets** (`TARGETS`, and `XP["level_by_depth"]` if needed) to five-floor realms: the first
+2. **Re-key the arrival targets** (`TARGETS`, and `XP["level_by_depth"]` if needed) to the current realms: the first
    gatekeeper on depth 5 and the win after depth 25.
 3. **The Garrison's depths.** Its ordinary monsters are authored for depth 2 and the Warden for depth 3, from the
    three-floor realm, against the model's depths 3 and 5; `audit` notes them. They move when the monsters are next

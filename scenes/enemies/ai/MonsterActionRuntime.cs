@@ -280,14 +280,14 @@ public sealed class MonsterActionRuntime(EnemyContext context)
 		_ => true,
 	};
 
-	/// <summary>Start the cooldown and repeat history of an action that actually started.</summary>
+	/// <summary>Start the cooldown (scaled for the actor's health phase) and repeat history of an action that actually started.</summary>
 	public void Accepted(MonsterAction action, Node3D target)
 	{
 		_lastAccepted = action;
 		if (action.Cooldown > 0)
 		{
 			var cooldown = new Cooldown();
-			cooldown.Start(action.Cooldown);
+			cooldown.Start(action.Cooldown * (context.CombatProfile?.CooldownScale(context.Phase) ?? 1));
 			_cooldowns[action] = cooldown;
 		}
 		_retry.Start(RetryDelay);

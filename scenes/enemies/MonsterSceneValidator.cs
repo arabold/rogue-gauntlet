@@ -127,6 +127,9 @@ public static class MonsterSceneValidator
 				// The body rests on the floor, so its bottom sets where the model's feet stand.
 				Check(Mathf.Abs(CollisionOutlines.FromShape(body.Shape, body.Transform).Bottom) <= GroundedBodyTolerance,
 					"BodyShape: start the body at the actor's origin, or the walker stands sunk into or floating above the floor.");
+			if (navigation?.Layer == NavigationLayer.Phasing && actor is CollisionObject3D phaser)
+				Check((phaser.CollisionMask & CollisionOutlines.PropsLayer) == 0,
+					"Navigation.Layer: a phasing walker drifts through the shut doors its grid opens: leave props (layer 5, doors among them) out of its collision mask.");
 		}
 		var profile = definition.Behavior;
 		Check(profile == null || profile.StayInHomeRoom || EnemyBase.HorizontalRadius(body) <= RoomAssembler.ActorRadius + .001f,

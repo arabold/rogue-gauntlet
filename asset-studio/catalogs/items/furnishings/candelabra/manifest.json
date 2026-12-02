@@ -1,0 +1,87 @@
+{
+  "key": "furnishings/candelabra",
+  "inputs": "9e99dfbb8eff23f4aa280098ad504e91f20bc02f79c6f5b7fcf432d3fd1ea6c6",
+  "files": {
+    "candelabra.glb": "bc29ec67d431b8c7e748e3683305a4fe7c423013e344048e53f6afc004c2f445",
+    "lineup.png": "06063235c11fdb13ab0e76b82f753bee64b21f83baac1132ca1053508e4d4c7e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1796,
+      "bounds": [
+        [
+          -0.800000011920929,
+          -0.009999999776482582,
+          -0.4300000071525574
+        ],
+        [
+          0.800000011920929,
+          2.319999933242798,
+          0.699999988079071
+        ]
+      ],
+      "dimensions": [
+        1.600000023841858,
+        2.3299999330192804,
+        1.1299999952316284
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.316911790885165
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Candelabra",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "candelabra"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2300,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "gold": {
+          "crease": 40
+        },
+        "iron": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/candelabra.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

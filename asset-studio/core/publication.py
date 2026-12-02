@@ -55,8 +55,11 @@ def render_stamp(folder, inputs, files):
     (folder / "review.json").write_text(json.dumps(stamp, indent=2) + "\n")
 
 
-def publish(source, destination, key, inputs, files, metadata=None):
-    """Publish only complete, unchanged review candidates; never discover drafts by globbing."""
+def publish(source, destination, key, inputs, files, metadata=None, copy=shutil.copy2):
+    """Publish only complete, unchanged review candidates; never discover drafts by globbing.
+
+    `copy(source file, destination file)` writes each artifact; the receipt records what it wrote, so a caller may make
+    the published copy self-contained (embed a texture the staged model references beside its export folder)."""
     source, destination = Path(source), Path(destination)
     review = json.loads((source / "review.json").read_text())
     if review["inputs"] != inputs:
@@ -70,7 +73,7 @@ def publish(source, destination, key, inputs, files, metadata=None):
             raise ValueError(f"Publication destination contains unrelated files: {destination}")
     destination.mkdir(parents=True, exist_ok=True)
     for name in files:
-        shutil.copy2(source / name, destination / name)
+        copy(source / name, destination / name)
     receipt = {"key": key, "inputs": inputs, "files": {name: digest(destination / name) for name in files},
                "metadata": metadata or {}}
     marker.write_text(json.dumps(receipt, indent=2) + "\n")

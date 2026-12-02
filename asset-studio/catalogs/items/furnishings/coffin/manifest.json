@@ -1,9 +1,9 @@
 {
   "key": "furnishings/coffin",
-  "inputs": "bbe7ad0d997f1a07909babc369cbefa05b0ee8901e662055cf980053d14d0a89",
+  "inputs": "ac062301a01124a0c47f872f109de16c407495b28f5544eea83e11db53ae7c5f",
   "files": {
-    "coffin.glb": "0200eae7f231a7ceea6bba32b4b15c135aac97e1583c187358e76c797f191369",
-    "lineup.png": "ab0220ce3b2d4999518781593e86b016d44d0b35c58570287f9b08d602870028"
+    "coffin.glb": "6e8d0cf69fcb8acde6c8d9c2c5c721b6d99ef6ffaa068204258f0b4f972126bd",
+    "lineup.png": "ea84f983f2ef2f3c404345aa273db4db0fb78ac2f14705b39ceb08f8408e0114"
   },
   "metadata": {
     "report": {
@@ -67,6 +67,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

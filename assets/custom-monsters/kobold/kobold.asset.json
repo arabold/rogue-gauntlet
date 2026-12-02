@@ -1,0 +1,85 @@
+{
+  "triangles": 6326,
+  "joints": 41,
+  "bounds": [
+    [
+      -1.1088455484754784,
+      -0.09467967142194432,
+      -1.494347934663507
+    ],
+    [
+      1.1058338378395756,
+      1.7211681978094464,
+      1.0195440623697378
+    ]
+  ],
+  "clips": [
+    "1H_Melee_Attack_Chop",
+    "1H_Melee_Attack_Slice_Horizontal",
+    "1H_Melee_Attack_Stab",
+    "Block_Attack",
+    "Block_Hit",
+    "Blocking",
+    "Death_A",
+    "Death_A_Pose",
+    "Dodge_Backward",
+    "Dodge_Forward",
+    "Dodge_Left",
+    "Dodge_Right",
+    "Hit_A",
+    "Idle",
+    "Idle_Combat",
+    "Running_A",
+    "Spellcast_Raise",
+    "Spellcast_Shoot",
+    "Unarmed_Melee_Attack_Punch_A",
+    "Walking_A"
+  ],
+  "key": "kobold/kobold",
+  "rig": "skeleton",
+  "roles": {
+    "Idle": "Idle_Combat",
+    "Walk": "Running_A",
+    "Chop": "1H_Melee_Attack_Chop",
+    "Stab": "1H_Melee_Attack_Stab",
+    "Sweep": "1H_Melee_Attack_Slice_Horizontal",
+    "Cast": "Spellcast_Shoot"
+  },
+  "loops": [
+    "Idle",
+    "Idle_Combat",
+    "Walking_A",
+    "Running_A"
+  ],
+  "scale": 0.78,
+  "source_inputs": "9eb8508334b82c199bd21d197e8fef88198b61a147aee3406389d6db4b0dcf32",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "reference.prompt.txt",
+      "generator": "image-generator (Gemini image) with surgical belt-pouch cleanup; inputs: approved Orc Warrior concept, Knight style reference, and KayKit tiefling horn-proportion reference"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "gpt-image-2 image edit of reference.png, 2048 x 2048, quality high; first of two drafts",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true
+    },
+    "authoring": "kobold_rigged.blend: built by `studio.py reconstruct build kobold/kobold` from reconstruction.json on KayKit's humanoid skeleton (scale 0.78), keeping the upturned reptilian tail weighted to hips and left-shoulder guard/left-hip pouch."
+  }
+}

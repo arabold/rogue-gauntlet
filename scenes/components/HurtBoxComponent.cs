@@ -282,9 +282,9 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	/// <summary>
 	/// Poise decides whether an unprotected hit flinches or staggers. Without poise, a big enough hit interrupts the
 	/// current action unless the gate reports hyper-armor, and the actor reels in place for <see cref="HitRecovery"/>.
-	/// Only an attack's own knockback pushes: on an interruption or stagger, and with a forced pushback also on a flinch,
-	/// which it then interrupts, unless the defender is hyper-armored or resists knockback (gatekeepers), which only
-	/// flinches. A running stagger is pushed but never cut short.
+	/// Only an attack's own knockback pushes (a negative one pulls): on an interruption or stagger, and with a forced
+	/// pushback also on a flinch, which it then interrupts, unless the defender is hyper-armored or resists knockback
+	/// (gatekeepers), which only flinches. A running stagger is pushed but never cut short.
 	/// </summary>
 
 	private HitReaction ReactToHit(in DamageContext contact, float poiseDamage, float damage)
@@ -308,8 +308,9 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			gate?.CancelCurrent(ActionInterruptReason.HitStun);
 			reaction = HitReaction.Interrupted;
 		}
-		if ((reaction != HitReaction.Flinch || forced) && contact.Knockback > 0)
-			MovementComponent?.Push(contact.IncomingDirection, contact.Knockback);
+		// A negative knockback pulls the defender toward the attacker, against the incoming direction.
+		if ((reaction != HitReaction.Flinch || forced) && contact.Knockback != 0)
+			MovementComponent?.Push(contact.IncomingDirection * Mathf.Sign(contact.Knockback), Mathf.Abs(contact.Knockback));
 		EmitSignalHitReacted((int)reaction);
 		return reaction;
 	}

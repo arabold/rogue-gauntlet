@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=69 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ArcadeStep.cs" id="arcade"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/arcade_pier.tres" id="arcade_pier"]
@@ -52,6 +52,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="tag_realm_sanctum"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -184,14 +185,18 @@ Headline = true
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral")]
 FirstFloor = 1
-LastFloor = 4
+LastFloor = 3
+
+[sub_resource type="Resource" id="placement_sanctum"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sanctum")]
 
 [resource]
 script = ExtResource("1_RoomType")
 Id = "chapel"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_garrison")]
-Placements = [SubResource("placement_garrison"), SubResource("placement_cathedral")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_cathedral"), SubResource("placement_sanctum")]
 Weight = 0.6
 Shapes = [SubResource("RectangleShape_0"), SubResource("RectangleShape_1"), SubResource("CrossShape_2")]
 MinDoorways = 1

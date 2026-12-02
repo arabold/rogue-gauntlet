@@ -27,8 +27,8 @@ UsesAttackSlot = false
 Style = &"vampire.cast"
 Duration = 1.35
 Cooldown = 2.4
-MinDamage = 7.0
-MaxDamage = 11.0
+MinDamage = 10.5
+MaxDamage = 21.5
 PaysMana = true
 
 [sub_resource type="Resource" id="frost_nova_cast"]
@@ -42,8 +42,8 @@ UsesAttackSlot = false
 Style = &"vampire.cast"
 Duration = 1.35
 Cooldown = 5.0
-MinDamage = 8.0
-MaxDamage = 12.0
+MinDamage = 14.0
+MaxDamage = 21.5
 PaysMana = true
 
 [sub_resource type="Resource" id="fangs"]
@@ -63,6 +63,7 @@ FacingLockLead = 0.12
 WindUpTurnRate = 210.0
 TravelDistance = 4.85
 WallImpactStagger = 0.45
+Commit = 0.5
 
 [sub_resource type="Resource" id="wing_backstep"]
 script = ExtResource("dash")
@@ -86,8 +87,8 @@ UsesAttackSlot = false
 Conditions = [SubResource("winged")]
 Style = &"vampire.bite"
 Duration = 0.96
-MinDamage = 11.0
-MaxDamage = 16.0
+MinDamage = 19.5
+MaxDamage = 28.5
 
 [resource]
 script = ExtResource("profile")

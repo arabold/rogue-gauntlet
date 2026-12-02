@@ -1,0 +1,25 @@
+{
+  "builder": "blender_source",
+  "source": "soldier_ant_rigged.blend",
+  "rig": "authored",
+  "required_bones": ["Root", "Thorax", "Head", "Gaster", "MandibleL", "AntennaL", "FrontLUpper", "FrontLLower", "MiddleLUpper", "MiddleLLower", "RearLUpper", "RearLLower", "MandibleR", "AntennaR", "FrontRUpper", "FrontRLower", "MiddleRUpper", "MiddleRLower", "RearRUpper", "RearRLower"],
+  "triangle_budget": 4500,
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Walk",
+    "Bite": "Bite",
+    "Charge": "Charge",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "clips": ["Idle", "Walk", "Bite", "Charge", "Hit", "Death", "Dead"],
+  "loops": ["Idle", "Walk"],
+  "blender": {
+    "collection": "COL_SoldierAnt",
+    "rig_object": "ARM_SoldierAnt",
+    "rig_node": "SoldierAntRig",
+    "body_object": "SM_SoldierAnt_Thorax",
+    "body_node": "SoldierAntBody"
+  },
+  "export": {"glb": "res://assets/custom-monsters/ant/soldier_ant.glb"}
+}

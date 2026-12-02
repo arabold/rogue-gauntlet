@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="flesh"]
-[ext_resource type="Resource" path="res://scenes/enemies/snake/snake_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/tentacle/tentacle_bubbles.tscn" id="bubbles"]
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]

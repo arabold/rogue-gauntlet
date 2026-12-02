@@ -1,9 +1,9 @@
 {
   "key": "furnishings/furnace",
-  "inputs": "a1299959830b78d8197457b890bbf4c5d925cfbc33443e26d691d5585512f557",
+  "inputs": "a74a9d5dd574110cb03a81253566df77a2430948955e40f22ec53217416ae9cf",
   "files": {
-    "furnace.glb": "195213466475794a4e6e31bfc67a22d6dd416117b37e407806ee9e193dd4f388",
-    "lineup.png": "d22bdcaa605e4f9ac5b2a347a3fa2da4174f8a2ed7d9799560c6501176be0885"
+    "furnace.glb": "61da8d874fa2ffd0a10319e6835f236d1a70c5c16802a33aa5b7d02c907c6437",
+    "lineup.png": "16a554dc3c60a32eb4853b7f49e0c055983415c9df45a7ab47d5e0d90e2b8b3a"
   },
   "metadata": {
     "report": {
@@ -66,6 +66,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

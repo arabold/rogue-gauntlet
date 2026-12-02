@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/surround.tres" id="flank"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/dagger.tres" id="stab_contact"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/succubus/succubus_kiss.tscn" id="kiss_bolt"]
+
+[sub_resource type="Resource" id="kiss_attack"]
+script = ExtResource("attack")
+IsRanged = true
+DefenseTraits = 3
+ProjectileScene = ExtResource("kiss_bolt")
+ProjectileSpeed = 14.0
+ProjectileAimLockDuration = 0.25
+Range = 11.0
+PoiseDamage = 4.0
+Knockback = -3.5
+ForcePushback = true
+Commit = 0.5
+
+[sub_resource type="Resource" id="kiss"]
+resource_name = "Kiss"
+script = ExtResource("action")
+Cooldown = 5.0
+MinimumRange = 4.0
+MaximumRange = 9.0
+Attack = SubResource("kiss_attack")
+Style = &"succubus.kiss"
+Duration = 1.2
+MinDamage = 3.5
+MaxDamage = 7.5
+
+[sub_resource type="Resource" id="stab_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("stab_contact")
+PoiseDamage = 10.0
+HitStopDuration = 0.03
+FacingLockLead = 0.1
+WindUpTurnRate = 360.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="stab"]
+resource_name = "Dagger stab"
+script = ExtResource("action")
+Cooldown = 2.2
+MaximumRange = 1.9
+Attack = SubResource("stab_attack")
+Style = &"dagger.stab"
+Duration = 1.75
+MinDamage = 11.0
+MaxDamage = 22.5
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Flank = ExtResource("flank")
+Actions = [SubResource("stab"), SubResource("kiss")]

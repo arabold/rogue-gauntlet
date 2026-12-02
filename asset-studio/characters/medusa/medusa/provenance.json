@@ -1,0 +1,20 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {"image": "reference_v3.png", "prompt": "reference_v3.prompt.txt"},
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "ImageGen image edit of the approved reference_v3.png",
+    "views": ["turnaround/front.png", "turnaround/left.png", "turnaround/back.png", "turnaround/right.png"]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "task_id": "dfdfc322-00c4-4ef7-b5c6-167dc0b64152",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true
+  },
+  "authoring": "The editable Blender source fits a KayKit humanoid rig to the retopologized Tripo reconstruction. The five crown snakes each have a head-relative bone. The palette is mapped from the four orthographic views."
+}

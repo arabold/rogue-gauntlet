@@ -102,7 +102,7 @@ public partial class MonsterActionTest
 	}
 
 	[TestCase]
-	public async Task HealthPhasesLatchAndUnlockGatedActions()
+	public async Task HealthPhasesLatchUnlockGatedActionsAndScaleCooldowns()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		HealthPhaseComponent phases = null;
@@ -111,7 +111,9 @@ public partial class MonsterActionTest
 			var combat = actor.Definition.Behavior.Combat;
 			var gated = (MonsterAttackAction)combat.PrimaryOffense.Duplicate();
 			gated.Conditions = [new HealthPhaseCondition { MinimumPhase = 2 }];
+			gated.Cooldown = 10;
 			combat.Actions = [gated];
+			combat.CooldownByPhase = [1, 1, 0.5f];
 			phases = new HealthPhaseComponent { Health = actor.HealthComponent, EnterHealthFractions = [0.65f, 0.3f] };
 			actor.AddChild(phases);
 			actor.HealthPhases = phases;
@@ -128,6 +130,8 @@ public partial class MonsterActionTest
 		AssertInt(phases.CurrentPhase).IsEqual(2);
 		await TestFactories.AwaitPhysicsSeconds(runner, .3f);
 		AssertBool(rat.EnemyBehaviorComponent.TryAttack()).IsTrue();
+		// The last phase halves its cooldowns, as a gatekeeper attacks faster once weakened.
+		AssertFloat(rat.EnemyBehaviorComponent.Actions.CooldownRemaining(rat.EnemyBehaviorComponent.RunningAction.Action)).IsEqualApprox(5, 0.05f);
 	}
 
 	[TestCase]

@@ -15,7 +15,7 @@ These documents define world building and the intended shape of features; each m
 | Document | Concept coverage |
 | --- | --- |
 | [Dungeon layout, access, and discovery](dungeon-exploration-design.md) | Realm room pools, floor obligations, composed doors and locks, gatekeeper seals and room-owned secrets |
-| [Realms and monster design](realms-and-monster-design.md) | The Sinking World premise, the epoch theme pool, the five-floor realm cadence, realm casts and encounter direction |
+| [Realms and monster design](realms-and-monster-design.md) | The Sinking World premise, the epoch theme pool, the realm cadence, realm casts and encounter direction |
 
 ## Implemented systems
 
@@ -26,10 +26,10 @@ These documents explain code that exists today. Proposed extensions are marked s
 | Document | Coverage |
 | --- | --- |
 | [Level design](level-design.md) | Realms, floor plans and room groups, room assembly with room-owned doorways and theme tags, encounters (packs, budgets, nests, gatekeepers), fountains, trap gauntlets, triggers and plate traps, loot, corridor styling, lighting and atmosphere, clearance-grid navigation, fog of war and reachability |
-| [Realm content](realm-content.md) | Each realm's arc across its five floors: room windows, headline candidates, motifs and the set dressing they switch on |
+| [Realm content](realm-content.md) | Each realm's arc across its floors: room windows, headline candidates, motifs and the set dressing they switch on |
 | [Door access](door-access.md) | Locks, lock presets and key chains, consumable keys/picks, colored door markers, room-owned secret doors, discovery and saved access state |
 | [Randomness and seeds](randomness-and-seeds.md) | Run and level seeds, generation streams, run-wide schedules, loot RNG, identification and saved world changes |
-| [Runs, saving and permadeath](run-lifecycle.md) | Run start, the descent through five realms, saving on floor arrival and exit, death records and the death screen |
+| [Runs, saving and permadeath](run-lifecycle.md) | Run start, the descent through six realms, saving on floor arrival and exit, death records and the death screen |
 
 ### Actors and combat
 
@@ -76,12 +76,13 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Dungeon progression](specs/level-progression-prototype-plan.md) | A visible gatekeeper seal on the descent |
 | [Trap hazards and gauntlets](specs/trap-hazards-plan.md) | Corridor gauntlets, realm hazard pacing and the cathedral nave, optional spike strips, vault gauntlets, burning spouts, acid pipes |
 | [Triggers: switches, puzzles and linked doors](specs/triggers-plan.md) | Switches, puzzle conditions, item-weighted plates, saved latches, doors as receivers, then a quest seam |
-| [Realm content pacing](specs/realm-content-pacing-plan.md) | Monster habitat tuning; open decisions on the Cathedral's gatekeeper and realm merchants |
+| [Realm content pacing](specs/realm-content-pacing-plan.md) | Monster habitat tuning; open decisions on realm merchants and bridging rooms |
 | [World atlas and content placement](specs/world-placement-plan.md) | One description of the world: an atlas of realms and run features, tags, and one placement profile on every room, style, prop, plan, pack, item and trap, with a generated report and an audit |
-| [Floor progression](specs/floor-progression-plan.md) | A fixed realm rhythm with content drawn by probability: rooms by chance, motifs that move, one schedule for special floors (the labyrinth at or above the Minotaur, lake floors, one to four dark floors), the Cathedral's hellish depths and gear met in a different order each run |
+| [Floor progression](specs/floor-progression-plan.md) | A fixed realm rhythm with content drawn by probability: rooms by chance, motifs that move, one schedule for special floors (the labyrinth at or above the Minotaur, lake floors, one to four dark floors), the Sanctum's hellish depths and gear met in a different order each run |
 | [Realm transitions](specs/realm-transitions-plan.md) | Descent rooms in the next realm's look, walls and corridors that change with a realm's floors, and rooms borrowed from the neighbouring realm, so a look change spreads over the floors around its border |
 | [Props for the new floor plans](specs/floor-plan-props.md) | Missing prayer kneeler, well, garden bed and chasm, lake and lava pieces, with mount, size and the rooms they serve |
-| [Realm monster roster](specs/realm-monster-roster-plan.md) | The Mines and Cathedral casts and gatekeepers, the Sewer's aquator and tentacles, and grasp, petrify, burrow, gaze, invisibility, door phasing, drain and summon |
+| [Realm monster roster](specs/realm-monster-roster-plan.md) | Variant families, motif-preferring monsters, room dwellers and wanderers and the rest of the Cathedral's cast |
+| [Monster attack kits](specs/monster-attack-kits-plan.md) | One attack per monster, at most two, a shove for shooters and casters, shared attack kinds and movement patterns, and phase tempo for gatekeepers |
 | [Combat redesign](specs/combat-redesign-plan.md) | A guarded walk, and the playtest risks to watch |
 | [Elemental spells](specs/elemental-spells-plan.md) | Distinct level 4–5 visuals, area boundaries for moving blockers and height, meteor debris damage, freeze payloads, a reduce-flashing option, acceptance and balance |
 | [Magic missile](specs/magic-missile-plan.md) | The finished dart look (shard and roll, launch rune, impacts, garnish) and acceptance |

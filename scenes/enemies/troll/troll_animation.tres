@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackAnimationProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+[ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+
+[sub_resource type="Resource" id="club"]
+script = ExtResource("binding")
+Style = &"club"
+Clip = &"Melee_1H_Slash"
+ContactStart = 0.34
+ContactEnd = 0.46
+
+[sub_resource type="Resource" id="slam"]
+script = ExtResource("binding")
+Style = &"slam"
+Clip = &"Melee_2H_Slam"
+ContactStart = 0.34
+ContactEnd = 0.4
+
+[resource]
+script = ExtResource("profile")
+Bindings = [SubResource("club"), SubResource("slam")]

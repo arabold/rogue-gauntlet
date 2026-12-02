@@ -1,0 +1,94 @@
+{
+  "key": "furnishings/pendulum_blade",
+  "inputs": "81070244b8c72f7083f0df893136b5e3400e44ef3cb49b850d1eb78ba6ea32e1",
+  "files": {
+    "pendulum_blade.glb": "91bf776062361518fd77478b56d6e6713b16def91236852873c2089d7bd71f6a",
+    "lineup.png": "3600aa52a0ec519f567774854e834388242962dfe58e15b1b5d0bd0eb3d9c231"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1240,
+      "bounds": [
+        [
+          -0.9176186919212341,
+          0.2827993631362915,
+          -0.15199999511241913
+        ],
+        [
+          0.9176186919212341,
+          1.6684578657150269,
+          0.15199999511241913
+        ]
+      ],
+      "dimensions": [
+        1.8352373838424683,
+        1.3856585025787354,
+        0.30399999022483826
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.13330090377434786
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Pendulum Blade",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 3000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "concept": "A pendulum blade trap that swings from a long shaft rising far out of view: a huge crescent scythe blade, wider than the large barrel is tall, curved like a smile with its sharp edge down and both tips sweeping up past the shaft's end. The blade is one thick plate of polished silver steel with a broad bevelled cutting edge along its whole lower arc, and a chunky pale grey iron spine along its inner arc. It hangs from a heavy T-shaped iron collar clamped round the bottom of a thick square iron shaft, with oversized bolt heads through the collar. Chunky, clean shapes, broad flat facets, no chips or nicks, no rust; menacing but in the pack's friendly style and palette.",
+      "design": {
+        "kind": "pendulum_blade",
+        "part": "blade"
+      },
+      "export": {
+        "glb": "res://assets/custom-props/traps/pendulum_blade.glb"
+      },
+      "reference": "reference.png",
+      "height_range": [
+        0.28,
+        1.67
+      ],
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Pendulum blade at rest: the placeholder's crescent (1.84 m wide, 0.28 to 1.67 m above the floor) in steel with an iron spine and T collar; the game hangs it 11 m below the pivot. Shares its shading ramp with pendulum_rod through height_range. No gameplay data: the cut is the scene's Edge shape."
+      }
+    }
+  }
+}
