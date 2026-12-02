@@ -5,3 +5,5 @@
 [resource]
 resource_name = "Invisible"
 script = ExtResource("condition")
+StartMessage = "Your body fades from sight."
+EndMessage = "You fade back into view."

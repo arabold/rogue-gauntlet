@@ -104,11 +104,12 @@ public partial class BuffController : Node
 	{
 		if (buff?.IsValid != true || Target == null || !buff.CanApplyTo(Target)) return BuffApplication.Rejected;
 		if (buff.CuresAfflictions) RemoveWhere(IsCurable, "cured");
+		ActiveBuff superseded = null;
 		if (buff.EscalatesTo != null)
 		{
-			buff = Escalate(buff, out var superseded);
+			buff = Escalate(buff, out superseded);
 			if (buff == null || !buff.CanApplyTo(Target)) return BuffApplication.Rejected;
-			// The deeper step replaces the one it grew from; its own start is what the player hears about.
+			// The deeper step replaces the one it grew from silently; the player hears that it deepened.
 			if (superseded != null) RemoveWhere(active => active == superseded, "escalated", narrate: false);
 		}
 		bool hadCondition = buff.Condition != null && HasCondition(buff.Condition);
@@ -133,7 +134,7 @@ public partial class BuffController : Node
 		AddActivation(buff);
 		if (ShouldNarratePlayer())
 		{
-			SignalBus.EmitPlayerBuffApplied(buff, hadCondition);
+			SignalBus.EmitPlayerBuffApplied(buff, hadCondition, escalated: superseded != null);
 		}
 		EmitSignalBuffsChanged();
 		return BuffApplication.Applied;

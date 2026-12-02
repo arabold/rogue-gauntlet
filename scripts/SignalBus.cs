@@ -114,10 +114,14 @@ public partial class SignalBus : Node
     [Signal] public delegate void TradeOfferedEventHandler(ShopComponent shop, Player player);
     public static void EmitTradeOffered(ShopComponent shop, Player player) => Instance?.EmitSignalTradeOffered(shop, player);
 
-    /// <summary>Fired when a new buff or status activation is applied to the player.</summary>
-    [Signal] public delegate void PlayerBuffAppliedEventHandler(Buff buff, bool hadCondition);
-    public static void EmitPlayerBuffApplied(Buff buff, bool hadCondition) =>
-        Instance?.EmitSignalPlayerBuffApplied(buff, hadCondition);
+    /// <summary>
+    /// Fired when a new buff or status activation is applied to the player. <paramref name="hadCondition"/>: the player
+    /// already had the buff's condition from another source; <paramref name="escalated"/>: the buff is the deeper step an
+    /// escalating buff grew into (see <see cref="Buff.EscalatesTo"/>), replacing the lesser one.
+    /// </summary>
+    [Signal] public delegate void PlayerBuffAppliedEventHandler(Buff buff, bool hadCondition, bool escalated);
+    public static void EmitPlayerBuffApplied(Buff buff, bool hadCondition, bool escalated = false) =>
+        Instance?.EmitSignalPlayerBuffApplied(buff, hadCondition, escalated);
 
     /// <summary>Fired when an existing stack/refresh buff on the player resets its duration.</summary>
     [Signal] public delegate void PlayerBuffRefreshedEventHandler(Buff buff);
