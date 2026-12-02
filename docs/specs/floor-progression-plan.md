@@ -1,10 +1,10 @@
 # Floor progression
 
-Status: proposed. The run keeps a fixed rhythm: five realms of five floors, a gatekeeper on each fifth floor, a shop after it, and the [realm arc](../realms-and-monster-design.md#the-realm-arc) from the keep down to the Anchor. Within that rhythm, each run draws its own content by probability: plans, rooms, set dressing, special floors (the labyrinth, lake floors, dark floors) and the order in which gear turns up. The Cathedral turns hellish on its final floors, with lava lakes around the Anchor. So no two runs read alike, the way Rogue, Brogue, NetHack and Shattered Pixel Dungeon keep a fixed structure with drawn contents. Monsters are planned in their own sessions; this plan leaves them out. The mechanisms below are built on the [world atlas and content placement](world-placement-plan.md) model: rooms by chance and moving motifs on its slice 3, special floors and lighting on slice 6, the gear order on slice 5. [Realm content](../realm-content.md) is what each realm schedules today; [realm transitions](realm-transitions-plan.md) owns the borders and the surface motifs; [stats and itemization](../stats-and-itemization.md#loot-eligibility) owns tiers and loot.
+Status: proposed. The run keeps a fixed rhythm: six realms (five floors each down to the Mines, then the Cathedral's three and the Sanctum's two), a gatekeeper on each realm's last floor, a shop after it, and the [realm arc](../realms-and-monster-design.md#the-realm-arc) from the keep down to the Anchor. Within that rhythm, each run draws its own content by probability: plans, rooms, set dressing, special floors (the labyrinth, lake floors, dark floors) and the order in which gear turns up. Below the Cathedral, the Sanctum turns hellish, with lava around the Anchor. So no two runs read alike, the way Rogue, Brogue, NetHack and Shattered Pixel Dungeon keep a fixed structure with drawn contents. Monsters are planned in their own sessions; this plan leaves them out. The mechanisms below are built on the [world atlas and content placement](world-placement-plan.md) model: rooms by chance and moving motifs on its slice 3, special floors and lighting on slice 6, the gear order on slice 5. [Realm content](../realm-content.md) is what each realm schedules today; [realm transitions](realm-transitions-plan.md) owns the borders and the surface motifs; [stats and itemization](../stats-and-itemization.md#loot-eligibility) owns tiers and loot.
 
 ## Principles
 
-1. **Fixed rhythm, drawn content.** The realm order, the five-floor cadence, gatekeepers and shops are fixed. Everything inside a realm is drawn from the run seed.
+1. **Fixed rhythm, drawn content.** The realm order, each realm's floor count, gatekeepers and shops are fixed. Everything inside a realm is drawn from the run seed.
 2. **Probabilities, not guarantees.** A floor guarantees only its entrance, its descent and, on a gatekeeper floor, the gatekeeper's hall. Every other room is a chance: one that does not fit is dropped, as headlines already are, so a floor always builds. Special floors fall back to an ordinary plan rather than fail.
 3. **Not every run sees everything.** Rooms, headlines, motifs and special floors each appear in some runs and not others.
 4. **Weights follow the place.** A realm's weights keep the arc readable in every run (tombs below the keep, crystals thickening toward the Anchor), but a realm's schedule is a weighted list, not a whitelist: it may offer another realm's rooms, built in their own look.
@@ -16,7 +16,7 @@ Status: proposed. The run keeps a fixed rhythm: five realms of five floors, a ga
 - **Drawn per run:** each floor's plan (by weight among the realm's plans), each floor's headline (one candidate per floor, each at most once a run), the floors of a few motifs (`undead` on one or two of Garrison 3–4), the labyrinth's floor and the trap gauntlets (two or three a run, one per equal band of the floors that can hold one, `GauntletProfile`).
 - **The same every run:**
   - Every ordinary room is on offer on every floor of its window, and packed floors (about 28 rooms) usually build all of them.
-  - Most motifs cover fixed floors (`decay` Garrison 4–5, `warband` Prison 3–5, `flooded` Sewer 4–5, `crystals` Mines 3–5, `vampire` Cathedral 4–5).
+  - Most motifs cover fixed floors (`decay` Garrison 4–5, `warband` Prison 3–5, `flooded` Sewer 4–5, `crystals` Mines 3–5, `vampire` Cathedral 2–3).
   - A tier's gear all enters on its realm's first floor.
 - **The labyrinth** claims one random ordinary floor between depths 7 and 19 (`MapGenerator.UniqueFloorPlans`), so it can lie below the Minotaur.
 - **Dark floors** exist only as the debug **Dark level** switch; the [game design](../game-design.md#dark-floors-and-portable-lighting-planned) proposes a 20% chance per floor from depth 4, which can give none or far too many. The off-hand lights (wooden and iron torches, a brass lantern, candles, lamp oil) exist but neither drop nor sell.
@@ -52,8 +52,8 @@ Motifs already take a window and a per-run count, and several entries of one ID 
 | `crystals` (Mines) | 3–5 | from floor 2 or 3 |
 | `crystal_depths` (Mines, new) | — | one or two of 4–5 |
 | `temple` (Cathedral, new) | — | every floor (the realm's own walls) |
-| `vampire` (Cathedral) | 4–5 | one or two of 3–5 |
-| `hellfire` (Cathedral, new) | — | one or two of 3–4, and always 5 ([the hellish depths](#the-hellish-depths)) |
+| `vampire` (Cathedral) | 2–3 | as today |
+| `hellfire` (Sanctum, new) | — | both floors ([the hellish depths](#the-hellish-depths)) |
 
 ### One schedule for special floors
 
@@ -120,7 +120,7 @@ Like Brogue's lake levels, a lake floor is built around one or two large bodies 
 | Realm | Liquid | Per run |
 | --- | --- | --- |
 | Mines | water: underground lakes under the crystal light | one or two of floors 2–4 |
-| Cathedral | lava: the Anchor's melted bedrock | one or two of floors 3–4; the Anchor Sanctum always stands over lava |
+| Sanctum | lava: the Anchor's melted bedrock | floor 1 in most runs; the Anchor Sanctum always stands over lava |
 
 - **A lake plan.** A floor profile (a lake layout, name to settle) that carves its lakes first, as smooth blobs in the tile grid, then places rooms around the shores and lets the connector run corridors along them. Where a corridor has to cross, it becomes a bridge. Lake floors are unique plans with a count, so they never share a floor with the labyrinth.
 - **Never cut off.** After carving, the walkability check must reach every room and the descent without crossing liquid except by bridges. Cells that would cut the route turn back into shore or bridge; a floor that still fails drops its lake rather than failing (principle 2).
@@ -130,11 +130,11 @@ Like Brogue's lake levels, a lake floor is built around one or two large bodies 
 
 ### The hellish depths
 
-The Cathedral turns hellish on its final floors. The Anchor's pull has melted the bedrock under the temple, so the priest's halls stand among lava, fire and brimstone, dim and red. Floor 5, the Anchor Sanctum, is where the chain plunges into a lava lake.
+The descent turns hellish in the Sanctum, below the Cathedral. The Anchor's pull has melted the bedrock under the temple, so its halls stand among lava, fire and brimstone, dim and red. Its last floor, the Anchor Sanctum, is where the chain plunges into a lava lake.
 
-- **`hellfire`** on one or two of floors 3–4, and always on 5, switches on scorched and lava-veined walls and obsidian floors (motif-gated surfaces), lava channels and falls from the lava tiles, and brimstone and bone. Lava lake floors fall among these floors.
+- **`hellfire`** on both of the Sanctum's floors switches on scorched and lava-veined walls and obsidian floors (motif-gated surfaces), lava channels and falls from the lava tiles, and brimstone and bone. Lava lake floors fall among these floors.
 - **Atmosphere by motif (concept).** Atmosphere and ambient light are per realm today (`Realm.Atmosphere`, `AmbientScale`, `AmbientTint`). Hellfire floors need their own: a dim red ambient, embers and smoke. Proposed: `RealmMotif` gains optional `Atmosphere`, `AmbientScale` and `AmbientTint`, used on floors carrying it.
-- **The upper floors stay the faithful's temple** (`temple` styles, candlelight and crystal), so the realm goes from candlelight to hellfire, and the Mines → Cathedral border is unchanged.
+- **The Cathedral stays the faithful's temple** (`temple` styles, candlelight and crystal), so the descent goes from candlelight to hellfire, and the Mines → Cathedral border is unchanged.
 
 ### Gear: a different order every run
 
@@ -164,7 +164,8 @@ What builds up over each realm holds in every run; where and whether is drawn. T
 | Prison (tier 2) | the jail, the warband, its plunder | rooms, headlines, `warband` and `plunder` floors, the labyrinth on one of floors 2–5 in most runs | `plunder`, the labyrinth boss plan, tier-2 suits and helmets |
 | Sewer (tier 3) | slime, then moss, flood and roots toward the Mines | rooms, headlines, where the moss starts, `flooded` floors | `moss`, `roots`, tier-3 helmets |
 | Mines (tier 4) | the worked mine, then crystal caves, lakes and ruins | rooms, headlines, how far the worked mine reaches, where the crystals start, one or two lake floors | `worked`, `crystal_depths`, water lake floors, a mining pick, tier-4 suits and helmets |
-| Cathedral (tier 5) | the faithful's temple, then hellfire and lava around the Anchor | rooms, headlines, `vampire` and `hellfire` floors, one or two lava lake floors | `temple` and `hellfire` styles, atmosphere by motif, lava lake floors, the Anchor Sanctum over lava, the World-Anchor, tier-5 weapons and helmets |
+| Cathedral (tier 5) | the faithful's temple, then the vampire's halls | rooms, headlines | `temple` styles, tier-5 weapons and helmets |
+| Sanctum (tier 5) | hellfire and lava around the Anchor | its first floor's plan | `hellfire` styles, atmosphere by motif, the World-Anchor |
 
 Dark floors and trap gauntlets fall anywhere along the descent. Gear art fills the empty tiers: body armor exists at tiers 1, 3 and 5 only, helmets are the four tier-1 class hats, and tier 5 has two weapons. Each new piece joins its tier's deal as it lands.
 
@@ -194,7 +195,7 @@ Lake floors and the hellish depths (after a design pass)
 ~ scenes/levels/generators/RealmMotif.cs              Atmosphere, AmbientScale, AmbientTint
 ~ scenes/levels/Level.cs, lighting/WorldLighting.cs   the floor's motif atmosphere
 + scenes/levels/rooms/props/                          bridges and edges (floor-plan props), hellfire walls, floors and lava pieces
-~ scenes/levels/level.tscn, realms/cathedral.tres     lake floor entries, hellfire motif, the sanctum over lava
+~ scenes/levels/level.tscn, realms/sanctum.tres       lake floor entries, hellfire motif
 
 Gear order
 ~ scenes/components/LootPool.cs                       the run's deal, DebutWeight, IsEligibleAt with the run seed
@@ -214,7 +215,7 @@ Every slice
 3. **Gear order.** The run's deal and debut weighting for existing gear.
 4. **Surfaces and set dressing.** [Realm transitions slice 2](realm-transitions-plan.md#slices), then `plunder` and `temple`.
 5. **Lake floors.** A design pass first (the lake layout, bridges, liquid rules), then water lakes in the Mines.
-6. **The Cathedral's floors.** The `temple` and `hellfire` styles, atmosphere by motif, lava lake floors, the Anchor Sanctum over lava and the victory; its gatekeeper and cast come from the monster sessions.
+6. **The Cathedral's and the Sanctum's floors.** The `temple` and `hellfire` styles, atmosphere by motif, the World-Anchor and the victory; casts come from the monster sessions.
 7. **Gear art.** Tier-2 and tier-4 suits, helmets per tier and weight, tier-5 weapons and the mining pick, through the [assets](../../.agents/skills/assets/SKILL.md) workflow, each verified on the rig.
 
 ## Verification
@@ -229,6 +230,5 @@ Every slice
 1. **How often the labyrinth appears.** Proposed: none or one per run, on one of depths 7–10. One in every run makes it a fixture.
 2. **Dark special floors.** Whether a labyrinth or lake floor may also be dark. A dark lava floor lit only by its lava is a strong image; a dark maze may be too much at once.
 3. **Where darkness leans.** Even bands spread dark floors over the whole descent. Realm weights could lean them toward the Sewer and the Mines, at the cost of a second rule.
-4. **The Cathedral's look.** Recommended: keep the garrison theme, so its rooms stay shared, and give the Cathedral its own walls and floors under a `temple` motif on all five floors: hewn rock, gilt trim and crystal light. The alternative is a new `temple` theme with its own wall family, which means retagging every Cathedral room type and building a structural set.
-5. **The Cathedral's gatekeeper** (for the monster sessions). The arc makes the temple's undying priest the Anchor's guardian; the existing Vampire Overlord fits, in place of the [roster plan's](realm-monster-roster-plan.md#open-decisions) lich.
-6. **Armor scope.** Body armor was cut to ten suits. Filling tiers 2 and 4 adds six suits, and helmets for tiers 2–5 add twelve pieces. Helmets alone (cheaper, one mount) would still give every realm new armor.
+4. **The Cathedral's look.** Recommended: keep the garrison theme, so its rooms stay shared, and give the Cathedral its own walls and floors under a `temple` motif on all its floors: hewn rock, gilt trim and crystal light. The alternative is a new `temple` theme with its own wall family, which means retagging every Cathedral room type and building a structural set.
+5. **Armor scope.** Body armor was cut to ten suits. Filling tiers 2 and 4 adds six suits, and helmets for tiers 2–5 add twelve pieces. Helmets alone (cheaper, one mount) would still give every realm new armor.

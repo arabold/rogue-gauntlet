@@ -406,8 +406,13 @@ class ItemWorkflowTest(unittest.TestCase):
                     self.assertLess(vertices[:, 1].min(), 0)
                     self.assertGreater(vertices[:, 1].max(), 0)
                     heights[kind] = np.ptp(vertices[:, 1])
-                    # The style guide's chunky KayKit grips: at least 0.10 thick where the hand holds the weapon.
-                    self.assertGreaterEqual(np.ptp(section(p, 0.)[:, 2]), .10)
+                    grip_depth = np.ptp(section(p, 0.)[:, 2])
+                    if kind == "wraith_scythe":
+                        # Its grip seats in the Wraith's existing bone mitt at handslot.r.
+                        self.assertGreaterEqual(grip_depth, .030)
+                        self.assertLessEqual(grip_depth, .035)
+                    else:
+                        self.assertGreaterEqual(grip_depth, .10)
             with self.assertRaisesRegex(ValueError, f"Unknown {family}"):
                 FAMILIES[family]({"kind": "unsupported"})
         # A one-handed wand stays well short of any two-handed staff.
@@ -976,39 +981,87 @@ class ItemWorkflowTest(unittest.TestCase):
         self.assertEqual(self.source.read_bytes(), path.read_bytes())
         self.assertFalse(recreate(item))
 
+    def shared_texture(self):
+        """Puts the dungeon texture at its game-tree path in the temporary repository, where shared-atlas URIs lead."""
+        from core.export import DUNGEON_TEXTURE
+        target = self.repo / "assets/kaykit-dungeon-remastered/dungeon_texture.png"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(DUNGEON_TEXTURE, target)
+
+    def world_prop(self):
+        """A built furnishing on the dungeon pack's texture."""
+        prop = workflow.Item("tools/world_brazier")
+        prop.new(backend="procedural", builder="furnishing")
+        data = prop.recipe()
+        data["color_mode"] = "world"
+        data["design"] = {"kind": "brazier"}
+        data["budget"] = {"triangles": 6000}
+        data["export"] = {"glb": "res://assets/custom-props/dungeon/world_brazier.glb"}
+        workflow.save(prop.path, data)
+        prop.build()
+        return prop
+
     def test_dungeon_atlas_item_and_world_prop_share_external_texture_and_validate(self):
+        self.shared_texture()
         item = workflow.Item("tools/shared_lamp")
         item.new(backend="procedural", builder="lamp")
         data = item.recipe()
         data["atlas"] = "dungeon"
         data["design"] = {"kind": "lantern"}
+        # The lantern's glass sits off the sheet; the recipe names the teal cell it takes.
+        data["materials"] = {"glass": {"swatch": "teal", "range": [0.7, 0.95], "metallic": .05, "roughness": .3}}
         workflow.save(item.path, data)
         item.build()
         export_dir = item.destination(data).parent
         g, _ = model.read(item.built, allow_external_images=True)
         self.assertEqual(g["images"][0]["name"], "dungeon_texture")
-        self.assertIn("kaykit-dungeon-remastered/dungeon_texture.png", g["images"][0]["uri"])
+        # res://assets/custom-items/tools/shared_lamp.glb reaches the texture without leaving the game tree.
+        self.assertEqual(g["images"][0]["uri"], "../../kaykit-dungeon-remastered/dungeon_texture.png")
         with self.assertRaisesRegex(ValueError, "self-contained"):
             model.read(item.built)
         _, _, cols = model.geometry(item.built, base_dir=export_dir)
         self.assertGreater(len(cols), 10)
 
         from items import world_surface
-        prop = workflow.Item("tools/world_brazier")
-        prop.new(backend="procedural", builder="furnishing")
-        pdata = prop.recipe()
-        pdata["color_mode"] = "world"
-        pdata["design"] = {"kind": "brazier"}
-        pdata["budget"] = {"triangles": 6000}
-        pdata["export"] = {"glb": "res://assets/custom-props/dungeon/world_brazier.glb"}
-        workflow.save(prop.path, pdata)
-        prop.build()
+        prop = self.world_prop()
         pg, _ = model.read(prop.built, allow_external_images=True)
-        self.assertTrue(pg["images"][0]["uri"].endswith("assets/kaykit-dungeon-remastered/dungeon_texture.png"))
+        self.assertEqual(pg["images"][0]["uri"], "../../kaykit-dungeon-remastered/dungeon_texture.png")
+        # Sampled like KayKit's own props: mipmapped, repeating.
+        self.assertEqual(pg["samplers"], [{"magFilter": 9729, "minFilter": 9987}])
         standalone = self.repo / "standalone_prop.glb"
         world_surface.export(str(standalone), "standalone_prop", kit.bevel_box((0.5, 0.5, 0.5), 0.02, "wood"))
         sg, _ = model.read(standalone)
         self.assertIn("bufferView", sg["images"][0])
+
+    def test_validation_rejects_a_texture_path_that_leaves_the_game_tree(self):
+        self.shared_texture()
+        prop = self.world_prop()
+        prop.validate()
+        g, chunks = model.read(prop.built, allow_external_images=True)
+        # Climbs out of the repository and back in: the same file on disk, but no longer a res:// path.
+        g["images"][0]["uri"] = f"../../../../{self.repo.name}/assets/kaykit-dungeon-remastered/dungeon_texture.png"
+        model.write(prop.built, g, chunks)
+        with self.assertRaisesRegex(ValueError, "is not a shared KayKit sheet"):
+            prop.validate()
+
+    def test_published_world_prop_embeds_the_shared_texture(self):
+        from core import publication
+        from PIL import Image
+        self.shared_texture()
+        prop = self.world_prop()
+        Image.new("RGB", (8, 8)).save(prop.built.parent / "lineup.png")
+        publication.render_stamp(prop.built.parent, "test-inputs", (prop.built.name, "lineup.png"))
+        with patch.object(workflow, "STUDIO", self.repo / "asset-studio"):
+            prop.publish()
+        published = self.repo / "asset-studio/catalogs/items" / prop.key / prop.built.name
+        g, _ = model.read(published)
+        self.assertIn("bufferView", g["images"][0])
+        # The catalog copy renders the staged model's own colors without its export folder.
+        _, _, staged = model.geometry(prop.built, base_dir=prop.destination(prop.recipe()).parent)
+        _, _, copied = model.geometry(published)
+        np.testing.assert_array_equal(copied, staged)
+        receipt = json.loads((published.parent / "manifest.json").read_text())
+        self.assertEqual(receipt["files"][prop.built.name], publication.digest(published))
 
     def test_skinned_character_export_accepts_shared_dungeon_atlas(self):
         from core.export import dungeon_atlas
@@ -1018,13 +1071,13 @@ class ItemWorkflowTest(unittest.TestCase):
         character_export.export(
             str(glb), "goblin", {"Head": head, "Body": body},
             {"skin": (90, 140, 75), "cloth_red": (190, 40, 40)},
-            materials={"cloth_red": {"swatch": "red"}},
-            shared_atlas=dungeon_atlas(export_dir=glb.parent),
+            materials={"cloth_red": {"swatch": "red"}, "skin": {"swatch": "green", "range": [0.6, 0.9]}},
+            shared_atlas=dungeon_atlas(export_dir="res://assets/custom-monsters"),
         )
         from core import mesh
         g, _, _ = mesh.read_glb(str(glb))
         self.assertEqual(len(g["images"]), 1)
-        self.assertTrue(g["images"][0]["uri"].endswith("assets/kaykit-dungeon-remastered/dungeon_texture.png"))
+        self.assertEqual(g["images"][0]["uri"], "../kaykit-dungeon-remastered/dungeon_texture.png")
 
 
 if __name__ == "__main__":

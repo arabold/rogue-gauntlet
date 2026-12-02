@@ -1,9 +1,9 @@
 {
   "key": "furnishings/coffin_open",
-  "inputs": "a1c124c73c5e524aafd65ebf6088776c59356360c2bc48257500457f9b23912f",
+  "inputs": "41fc445422770724842baea548120ff1363fdc5e63486a956e6c228032c808a3",
   "files": {
-    "coffin_open.glb": "85c35912366341571439b08c19536ceb317a8e92b15f3dbd99a9e73df8f5a200",
-    "lineup.png": "87bd9314e99beee1be6d776e933f7f63eb92a1851fe9e6930d42af1e02f62212"
+    "coffin_open.glb": "ce42d3ddc32f87f3e7a948512419ce74902111783a242450a3aba5ece314788c",
+    "lineup.png": "f8ede0fc63b3ebf8e5065eb64e7f2d9ec5243986f0333b7c5d7200081dcfe705"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         1.6128909587860107,
         2.839750051498413
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,
@@ -68,6 +68,9 @@
       "crease": 35,
       "materials": {
         "iron": {
+          "crease": 40
+        },
+        "band": {
           "crease": 40
         },
         "iron_dark": {

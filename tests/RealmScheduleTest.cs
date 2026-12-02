@@ -122,7 +122,7 @@ public class RealmScheduleTest
 					bool offered = floor.Rooms?.Contains(entry.Room) == true || floor.Headline == entry.Room;
 					if (offered) AssertBool(floor.Place.Motifs.Contains(entry.Motif)).OverrideFailureMessage($"{realm.Id}: {entry.Room.Id} on floor {floor.Place.Floor} without {entry.Motif}").IsTrue();
 				}
-				AssertBool(atlas.Place(atlas.DepthOf(realm, 3), run).Motifs.SetEquals(floors[2].Place.Motifs)).IsTrue();
+				AssertBool(atlas.Place(atlas.LastDepthOf(realm), run).Motifs.SetEquals(floors[^1].Place.Motifs)).IsTrue();
 				var last = atlas.Place(atlas.LastDepthOf(realm), run);
 				if (last.DescentLook != null)
 					AssertBool(last.DescentMotifs.SetEquals(atlas.Place(atlas.LastDepthOf(realm) + 1, run).Motifs))
@@ -142,7 +142,7 @@ public class RealmScheduleTest
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var scope = runner;
-		foreach (uint depth in new uint[] { 1, 2, 3, 4, 7, 9, 13, 14, 18, 20, 22, 24 })
+		foreach (uint depth in new uint[] { 1, 2, 3, 4, 7, 9, 13, 14, 18, 19, 22 })
 		{
 			TestFactories.Regenerate(level, 7, depth);
 			var headline = level.MapGenerator.CurrentRealmFloor.Headline;

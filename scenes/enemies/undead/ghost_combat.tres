@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Script" path="res://scenes/attacks/MeleeAttackProfile.cs" id="contact"]
+[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="on_hit"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/buffs/ghost_chill_1.tres" id="chill"]
+
+[sub_resource type="Resource" id="touch_contact"]
+script = ExtResource("contact")
+Reach = 1.35
+Width = 0.9
+ArcDegrees = 70.0
+CenterHeight = 0.95
+EngagementMargin = 0.15
+
+[sub_resource type="Resource" id="chill_on_hit"]
+script = ExtResource("on_hit")
+Effect = ExtResource("chill")
+
+[sub_resource type="Resource" id="touch_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = SubResource("touch_contact")
+OnHitStatuses = [SubResource("chill_on_hit")]
+PoiseDamage = 6.0
+HitStopDuration = 0.03
+WindUpTurnRate = 360.0
+FacingLockLead = 0.1
+Commit = 0.5
+
+[sub_resource type="Resource" id="touch"]
+resource_name = "Chill Touch"
+script = ExtResource("attack_action")
+Cooldown = 2.0
+MaximumRange = 1.35
+Attack = SubResource("touch_attack")
+Style = &"ghost.chill_touch"
+Duration = 0.9
+MinDamage = 1.5
+MaxDamage = 3.5
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("touch")]

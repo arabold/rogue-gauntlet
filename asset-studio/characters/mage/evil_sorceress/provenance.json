@@ -1,0 +1,28 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt",
+    "generator": "gemini-3-pro-image edit; inputs: heroes/barbarian 3-view reference, heroes/knight reference, and earlier Evil Sorceress concept draft"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "gpt-image-2 image edit of reference.png, 2048 x 2048, quality high; first of two drafts with right/left side quadrants reordered into standard front/left/back/right layout",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true
+  },
+  "authoring": "evil_sorceress_rigged.blend: built by `studio.py reconstruct build mage/evil_sorceress` from reconstruction.json on KayKit's humanoid skeleton (scale 1.1), with part_scales 1.24x on Head/HairCrown/Crystal/Brows (pivot z 0.92, the chin pivot 1.15 raised 0.055 m) to match hero head proportions, emissive amethyst eyes/crystal, and clean high-bun clearance above the standing collar."
+}

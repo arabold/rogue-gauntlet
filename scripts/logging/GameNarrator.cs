@@ -291,7 +291,7 @@ public partial class GameNarrator : Node
 			return;
 		}
 
-		if (buff is HealingBuff && (buff.CuredConditions.Count > 0 || buff.Name?.Contains("Healing", StringComparison.OrdinalIgnoreCase) == true))
+		if (buff is HealingBuff { CuresAfflictions: true })
 		{
 			GameLog.Player("A warm glow suffuses you. You feel better.", LogSeverity.Info);
 			return;
@@ -346,6 +346,9 @@ public partial class GameNarrator : Node
 				"Confused" => "Your head clears.",
 				"Burning" => "The flames die out.",
 				"Frozen" => "The ice shatters and you can move again.",
+				"Petrified" => "The stone crumbles away.",
+				"Paralyzed" => "Feeling floods back into your limbs.",
+				"Weakened" => "Your strength returns.",
 				"Invisible" => "You fade back into view.",
 				"Iron Skin" or "Stone Skin" => "Your skin returns to normal.",
 				_ when name.StartsWith("Slowed", StringComparison.OrdinalIgnoreCase) => "You feel yourself speed up.",
@@ -412,6 +415,9 @@ public partial class GameNarrator : Node
 			"Confused" => "The world spins around you! You feel dizzy and confused.",
 			"Burning" => "You catch fire!",
 			"Frozen" => "Biting frost encases your limbs — you are frozen stiff!",
+			"Petrified" => "You turn to stone!",
+			"Paralyzed" => "Your muscles lock rigid — you are paralyzed!",
+			"Weakened" => "Your muscles go limp — you suddenly feel weak and exhausted.",
 			"Goo-bound" => "Sticky goo engulfs you — you cannot move!",
 			"Webbed" => "Sticky webbing wraps around you — you cannot move!",
 			"Invisible" => "Your body fades from sight.",
@@ -422,18 +428,19 @@ public partial class GameNarrator : Node
 		};
 		if (message.Length > 0)
 		{
-			LogSeverity severity = conditionName is "Invisible" or "Iron Skin" or "Stone Skin"
-				? LogSeverity.Info
-				: LogSeverity.Warning;
-			GameLog.Player(message, severity);
+			GameLog.Player(message, condition.Harmful ? LogSeverity.Warning : LogSeverity.Info);
 		}
 	}
 
 	private static bool IsPoisonCondition(StatusCondition condition) =>
 		string.Equals(condition?.ResourceName, "Poisoned", StringComparison.OrdinalIgnoreCase);
 
+	/// <summary>
+	/// Poison is the poisoned condition. Damage over time that names another condition is not poison: a fire attack's burn
+	/// shows burning, which announces itself as a condition.
+	/// </summary>
 	private static bool IsPoisonBuff(Buff buff) =>
-		buff is PoisonBuff || IsPoisonCondition(buff?.Condition);
+		buff?.Condition != null ? IsPoisonCondition(buff.Condition) : buff is PoisonBuff;
 
 	private void OnPlayerDeath(Player player)
 	{

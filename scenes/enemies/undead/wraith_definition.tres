@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Script" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="habitat"]
+[ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_combat.tres" id="combat"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/crypt.tres" id="tag_room_crypt"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+
+[sub_resource type="Resource" id="crypt_habitat"]
+script = ExtResource("habitat")
+PreferredRoomTags = [ExtResource("tag_room_crypt")]
+PreferredRoomChance = 0.5
+OutsideHabitatWeight = 1.0
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+Combat = ExtResource("combat")
+InitialAction = 0
+DetectionRange = 18.0
+DetectionAngle = 90.0
+RoamRadius = 6.0
+RoamPauseMax = 2.5
+HitActionDuration = 0.35
+DyingActionDuration = 1.5
+
+[resource]
+script = ExtResource("definition")
+Id = "wraith"
+DisplayName = "Wraith"
+Archetype = 3
+BalanceDepth = 22.0
+SpawnProfile = SubResource("crypt_habitat")
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")
+MaxHealth = 77.0
+Armor = 1.0
+MoveSpeed = 4.5
+ThreatLevel = 22.05

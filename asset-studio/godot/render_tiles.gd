@@ -2,7 +2,8 @@ extends SceneTree
 ## GPU-rendered art-only review of modular tiles laid out on the game grid, so seams, repeats and
 ## rotations read as they would in a level. No gameplay resources, mesh libraries or scenes are loaded.
 ## Windowed only: --script ... -- <jobs.json>
-## Each job: {"tiles": [{"glb", "position": [x,y,z], "rotation": degrees}], "lights": [...],
+## Each job: {"tiles": [{"glb", "position": [x,y,z], "rotation": degrees, "base_path": folder its external images
+##   resolve from (optional)}], "lights": [...],
 ##   "ambient": energy, "sun": energy, "resolution": [w, h],
 ##   "shots": [{"out", "target": [x,y,z], "direction": [x,y,z], "size": ortho size}]}
 
@@ -76,10 +77,9 @@ func start_job() -> void:
 	settings.ambient_light_energy = job.get("ambient", .55)
 	sun.light_energy = job.get("sun", 1.4)
 	sun.visible = sun.light_energy > 0
-	var job_base: String = job.get("base_path", "")
 	for tile in job["tiles"]:
 		var path: String = tile["glb"]
-		var base_path: String = tile.get("base_path", job_base)
+		var base_path: String = tile.get("base_path", "")
 		var cache_key := path + "|" + base_path
 		if not cache.has(cache_key):
 			cache[cache_key] = load_glb(path, base_path)

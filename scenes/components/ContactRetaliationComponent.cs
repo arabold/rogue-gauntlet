@@ -3,7 +3,8 @@ using Godot;
 /// <summary>
 /// Punishes whoever strikes this actor in melee: each direct melee hit that damages it applies <see cref="Effect"/> to
 /// the attacker, at <see cref="Chance"/>, rolled on the attacker's own stream. Ranged, spell and area hits are safe, so
-/// the counter to such a monster is to fight it from a distance. The acid blob corrodes its attackers this way.
+/// the counter to such a monster is to fight it from a distance. The acid blob corrodes its attackers this way, and the
+/// Vigil Eye paralyzes them.
 /// </summary>
 [GlobalClass]
 public partial class ContactRetaliationComponent : Node

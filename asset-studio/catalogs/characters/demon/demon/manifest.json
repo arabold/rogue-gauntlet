@@ -1,0 +1,13 @@
+{
+  "key": "demon/demon",
+  "inputs": "58f39a76fbd3eb64e9ebb7a5cd57268f7266258de7a679554f9b7f9c808c573a",
+  "files": {
+    "model.glb": "2fefcbb37349b507c7854545eaf0a16a52c02dc226fbcaee380ffc4346924da7",
+    "lineup.png": "3307c837376195c12426d0256a79fb2f28e17ccb1c50247c1bdbd9e8aba3dd3d",
+    "lineup.gif": "51833b8a56e5564d3f2078bb94419498949e5ced7b32f83d77f51ad5a77e76b7",
+    "asset.json": "abc7e39bb6d77c9200e74d447a39308d39f3ce1f146426df403e5f400f0763a5"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

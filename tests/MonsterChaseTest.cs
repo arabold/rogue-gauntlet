@@ -9,14 +9,15 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Real monsters on real generated floors: chasers reach targets in other rooms through doorways and around furniture,
-/// a closed door ends the chase, and a fleeing monster gets away. Runs headless because navigation is computed on the
-/// clearance grid, which needs no baked navigation mesh.
+/// a closed door ends a walker's chase but not a ghost's, and a fleeing monster gets away. Runs headless because
+/// navigation is computed on the clearance grid, which needs no baked navigation mesh.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public class MonsterChaseTest
 {
 	private const float MeleeReach = 3.2f;
 	private const int Copies = 2;
+	private const string GhostScene = "res://scenes/enemies/undead/ghost.tscn";
 	private static readonly string[] Chasers =
 	[
 		"res://scenes/enemies/rat/rat.tscn",
@@ -73,10 +74,10 @@ public class MonsterChaseTest
 
 	/// <summary>
 	/// On one floor: a rat flees a threat standing beside it and puts real distance between them, then a minion chasing
-	/// a target across a door gives up once every door shuts.
+	/// a target across a door gives up once every door shuts, while a ghost drifts through the shut door to it.
 	/// </summary>
 	[TestCase]
-	public async Task AFleeingMonsterGetsAwayAndAClosedDoorEndsTheChase()
+	public async Task AFleeingMonsterGetsAwayAndAClosedDoorStopsAWalkerButNotAGhost()
 	{
 		var (runner, level) = await TestFactories.GenerateLevel(23, 1);
 		using var scope = runner;
@@ -135,6 +136,16 @@ public class MonsterChaseTest
 		AssertInt((int)minion.EnemyBehaviorComponent.CurrentBehavior).IsEqual((int)EnemyBehaviorState.Chasing);
 		foreach (var door in level.Floor.NavigationGates) door.IsOpen = false;
 		await TestFactories.AwaitPhysicsUntil(runner, () => minion.EnemyBehaviorComponent.CurrentBehavior != EnemyBehaviorState.Chasing, 2);
+		minion.QueueFree();
+
+		// The door between them stays shut, and the target stands about 3 m past it.
+		var ghost = Instantiate(TestFactories.Load<PackedScene>(GhostScene));
+		ghost.Position = start.Value + Vector3.Up * .1f;
+		level.AddWorldNode(ghost);
+		await Settle(runner);
+		ghost.EnemyBehaviorComponent.SetTarget(target);
+		ghost.EnemyBehaviorComponent.SetBehavior(EnemyBehaviorState.Chasing);
+		await TestFactories.AwaitPhysicsUntil(runner, () => ghost.GlobalPosition.HorizontalDistanceTo(target.GlobalPosition) < 2, 8);
 	}
 
 	/// <summary>A monster that starts without its spawn and stand-up actions, so its behavior is in control at once.</summary>

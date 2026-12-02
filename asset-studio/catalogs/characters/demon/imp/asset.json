@@ -1,0 +1,80 @@
+{
+  "triangles": 6007,
+  "joints": 41,
+  "bounds": [
+    [
+      -1.0594688917402935,
+      -0.27441066090107313,
+      -1.5097543312988446
+    ],
+    [
+      1.0593337403734577,
+      1.609054064716813,
+      0.703269635524026
+    ]
+  ],
+  "clips": [
+    "Death_A",
+    "Death_A_Pose",
+    "Dodge_Backward",
+    "Dodge_Forward",
+    "Dodge_Left",
+    "Dodge_Right",
+    "Hit_A",
+    "Idle",
+    "Running_A",
+    "Spellcast_Shoot",
+    "Unarmed_Idle",
+    "Unarmed_Melee_Attack_Kick",
+    "Unarmed_Melee_Attack_Punch_A",
+    "Unarmed_Melee_Attack_Punch_B",
+    "Walking_A"
+  ],
+  "key": "demon/imp",
+  "rig": "skeleton",
+  "roles": {
+    "Idle": "Unarmed_Idle",
+    "Walk": "Running_A",
+    "Punch": "Unarmed_Melee_Attack_Punch_A",
+    "Uppercut": "Unarmed_Melee_Attack_Punch_B",
+    "Kick": "Unarmed_Melee_Attack_Kick",
+    "Cast": "Spellcast_Shoot"
+  },
+  "loops": [
+    "Idle",
+    "Unarmed_Idle",
+    "Walking_A",
+    "Running_A"
+  ],
+  "scale": 0.68,
+  "source_inputs": "0d9502d04818f7ff315017f52367e3d2f084b5838e2e1fa7c620bf93b34d9fee",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "reference.prompt.txt",
+      "generator": "image-generator (Gemini image); inputs: approved Orc Warrior concept, earlier 2D Imp concept, and KayKit tiefling proportion reference"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "gpt-image-2 image edit of reference.png, 2048 x 2048, quality high; first of two drafts",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true
+    },
+    "authoring": "imp_rigged.blend: built by `studio.py reconstruct build demon/imp` from reconstruction.json on KayKit's humanoid skeleton (scale 0.68), with front-projected slit pupils, 3-toed clawed feet, chest-weighted bat wings, and tail omitted."
+  }
+}

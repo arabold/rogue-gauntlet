@@ -147,8 +147,8 @@ public partial class PoolStep : FurnishingStep
 		}
 		// The sunken water pieces cut their tiles as pits, in this order.
 		if (!room.TryPlace(plan, Transform3D.Identity)) return false;
-		// Rectangular pools share one box barrier per area; pools whose pieces carve chamfered or inset curbs emit
-		// per-piece barriers (boxes where axis-aligned, convex prisms where chamfered) so dry headlands stay walkable.
+		// Rectangular pools share one box barrier per area; pools whose pieces curb only their basin (lake and lava
+		// shores) emit a barrier per curb piece, so their dry banks stay walkable.
 		if (AllFullTileBoxes(plan))
 		{
 			foreach (var area in areas)

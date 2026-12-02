@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from core import publication
-from core.export import DUNGEON_TEXTURE, dungeon_atlas, export_static
+from core.export import SHARED_TEXTURES, dungeon_atlas, export_static
 from core.paths import work_root
 from core.publication import digest
 from items import solid
@@ -45,7 +45,7 @@ def _shared_tile_inputs():
              *sorted(kaykit.SOURCE.glob("floor_foundation*.gltf")), *sorted(kaykit.SOURCE.glob("floor_foundation*.bin")),
              *sorted(kaykit.SOURCE.glob("wall*.gltf")), *sorted(kaykit.SOURCE.glob("wall*.bin")),
              STUDIO / "prefabs/decor.py", *sorted(decor.MESHES.glob("*.npz")),
-             Path(DUNGEON_TEXTURE),
+             *map(Path, SHARED_TEXTURES),
              STUDIO / "core/export.py", STUDIO / "core/mesh.py", STUDIO / "core/color_math.py",
              STUDIO / "core/kit.py", STUDIO / "items/solid.py"]
     return {str(p.relative_to(REPO)): digest(p) for p in paths}
@@ -199,7 +199,7 @@ class Family:
         pieces = {}
         colors = self.colors(data)
         looks = self.looks(data, colors)
-        shared = dungeon_atlas(export_dir=self.destination(data)) if data.get("palette") == "dungeon" else None
+        shared = dungeon_atlas(export_dir=data["export"]["folder"]) if data.get("palette") == "dungeon" else None
         known = set(colors)
         if shared is not None:
             known |= {s for s, spec in looks.items() if "swatch" in spec} | set(shared.swatches)
@@ -210,10 +210,9 @@ class Family:
                 missing = {s for s in missing if not s.startswith("kaykit_")}
             if missing:
                 raise ValueError(f"{self.key}: no colors for slots {sorted(missing)}")
-            spans = getattr(built, "mount_spans", None)
-            export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=looks,
-                          crease=30.0, height_range=HEIGHT_RANGE[data["kind"]],
-                          extras={"mount_spans": spans} if spans is not None else None, shared_atlas=shared)
+            # `extras` is data the game reads off the model: a wall's decor mount spans, a bridge's deck, a shore's basin.
+            export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=looks, crease=30.0,
+                          height_range=HEIGHT_RANGE[data["kind"]], extras=getattr(built, "extras", None), shared_atlas=shared)
             pieces[stem] = (piece, built)
         report = self.validate(data, pieces)
         inputs = self.inputs()
@@ -319,9 +318,13 @@ class Family:
         r = rng(self.key, "review-layout")
         jobs = {"floor": floor_jobs, "wall": wall_jobs, "overlay": overlay_jobs, "inlay": inlay_jobs,
                 "pool": pool_jobs, "bridge": bridge_jobs}[data["kind"]](by_piece, r, out)
-        base_path = str(self.destination(data))
+        # Staged tiles name the shared KayKit sheets relative to their export folder; KayKit's own context pieces
+        # load from beside their .bin files.
+        base_path, staged = str(self.destination(data)), set(glb.values())
         for job in jobs:
-            job["base_path"] = base_path
+            for tile in job["tiles"]:
+                if tile["glb"] in staged:
+                    tile["base_path"] = base_path
         return jobs
 
     def compose(self, shots):

@@ -1,0 +1,81 @@
+{
+  "key": "furnishings/valve",
+  "inputs": "7c610539d4dc610eb03cb3cd3776774469101aa1c64724b665b4473a6f27aaec",
+  "files": {
+    "valve.glb": "4bba16ee60e7e6f1768afb1eef5ee18308a1e63ca3716315ff8b249b85b9e19a",
+    "lineup.png": "e7c45db3cdb84a7e8a511aaf3a835bff1f39f63b4fa62bcabfc693d06c988440"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 2112,
+      "bounds": [
+        [
+          -0.5400000214576721,
+          0.0,
+          -0.8999999761581421
+        ],
+        [
+          0.5400000214576721,
+          2.146461009979248,
+          0.9800000190734863
+        ]
+      ],
+      "dimensions": [
+        1.0800000429153442,
+        2.146461009979248,
+        1.8799999952316284
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.4391053635310858
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Valve",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "valve"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 4000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "pipe": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/valve.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; back-to-wall props keep their back on -Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

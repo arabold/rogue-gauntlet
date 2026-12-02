@@ -1,0 +1,105 @@
+{
+  "name": "Troll",
+  "height": 3.9,
+  "center_on": ["Foot_L", "Foot_R"],
+  "offset": [0, 0, 0],
+  "parts": {
+    "Head": [0],
+    "Arm_L": [1],
+    "Belt": [2],
+    "Torso": [3],
+    "Arm_R": [4],
+    "Foot_R": [5],
+    "Shackle": [6],
+    "Leg_L": [7],
+    "Leg_R": [8],
+    "Foot_L": [9],
+    "Fist_R": [10],
+    "BackMoss": [11]
+  },
+  "budgets": {
+    "Head": 2050,
+    "Torso": 1100,
+    "Arm_L": 1400,
+    "Arm_R": 1100,
+    "Fist_R": 550,
+    "Shackle": 650,
+    "Belt": 1050,
+    "Leg_L": 280,
+    "Leg_R": 280,
+    "Foot_L": 450,
+    "Foot_R": 450,
+    "BackMoss": 260
+  },
+  "joints": {
+    "shoulder.l": [0.77, 0.17, 2.77],
+    "forearm.l": [0.99, 0.22, 2.05],
+    "fist_tip.l": [1.13, -0.06, 0.83],
+    "hip.l": [0.36, 0.03, 1.23],
+    "knee.l": [0.41, 0.05, 0.65],
+    "ankle.l": [0.43, 0.08, 0.25],
+    "foot_tip.l": [0.44, -0.25, 0.12],
+    "toe_tip.l": [0.47, -0.47, 0.08],
+    "hips": [0, 0.04, 1.31],
+    "spine": [0, 0.12, 1.78],
+    "chest": [0, 0.22, 2.31],
+    "neck": [0, -0.04, 2.86]
+  },
+  "smooth_angle": 37,
+  "shades": [0.46, 0.60, 0.74, 0.87, 1.0],
+  "min_island": 10,
+  "palette": {
+    "slate": {"base": [121, 145, 166], "match": [86, 104, 123]},
+    "moss": {"base": [125, 153, 99], "match": [114, 134, 103]},
+    "ivory": {"base": [240, 221, 178], "match": [221, 207, 174]},
+    "eye": {"base": [29, 31, 39], "match": [38, 39, 43]},
+    "dark": {"base": [53, 59, 73], "match": [49, 53, 61]},
+    "leather": {"base": [142, 100, 75], "match": [100, 71, 56]},
+    "cloth": {"base": [94, 80, 65], "match": [75, 69, 57]},
+    "rope": {"base": [180, 148, 105], "match": [133, 111, 82]},
+    "iron": {"base": [106, 109, 112], "match": [77, 76, 74]}
+  },
+  "slots": {
+    "Head": ["slate", "ivory", "eye", "dark"],
+    "Torso": ["slate", "moss"],
+    "Arm_L": ["slate", "moss", "leather"],
+    "Arm_R": ["slate", "moss"],
+    "Fist_R": ["slate"],
+    "Shackle": ["iron"],
+    "Belt": ["cloth", "rope", "iron"],
+    "Leg_L": ["slate"],
+    "Leg_R": ["slate"],
+    "Foot_L": ["slate", "leather"],
+    "Foot_R": ["slate", "leather"],
+    "BackMoss": ["moss"]
+  },
+  "regions": {
+    "moss": {"z": [2.49, 3.25], "half_width": 1.6, "facing": -1.01},
+    "iron": {"z": [1.17, 1.65], "half_width": 0.28, "facing": 0.25},
+    "ivory": {"z": [2.73, 3.0], "half_width": [0.21, 0.44], "facing": 0.12},
+    "eye": {"z": [3.16, 3.30], "half_width": [0.16, 0.35], "facing": 0.45},
+    "dark": {"z": [2.75, 3.28], "half_width": 0.55, "facing": 0.30}
+  },
+  "rig": {
+    "clips": [
+      "Idle_A", "Walking_A", "Running_A", "Melee_1H_Slash", "Melee_2H_Slam", "Hit_A", "Death_A", "Death_A_Pose"
+    ],
+    "idle": "Idle_A",
+    "arm_fractions": {"elbow": 0.37, "wrist": 0.68, "hand": 0.73},
+    "head_length": 0.96,
+    "weights": {
+      "Head": "head",
+      "Torso": ["spine", "chest"],
+      "Arm_L": ["chest", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l"],
+      "Arm_R": ["chest", "upperarm.r", "lowerarm.r"],
+      "Fist_R": "hand.r",
+      "Shackle": "lowerarm.r",
+      "Belt": {"blend": ["hips", "upperleg.l", "upperleg.r"], "anchor_share": 0.65},
+      "Leg_L": ["upperleg.l", "lowerleg.l"],
+      "Leg_R": ["upperleg.r", "lowerleg.r"],
+      "Foot_L": ["lowerleg.l", "foot.l", "toes.l"],
+      "Foot_R": ["lowerleg.r", "foot.r", "toes.r"],
+      "BackMoss": "chest"
+    }
+  }
+}

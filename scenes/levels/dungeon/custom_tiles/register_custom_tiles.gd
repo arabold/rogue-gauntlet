@@ -10,11 +10,14 @@ extends SceneTree
 ## collision (actors walk over them). Every walkable floor item in the floor library, KayKit's included, collides as
 ## one flat box at the shared floor height: surface detail stays visual, because a trimesh's lips and seams stop small
 ## bodies that monster navigation treats as free to walk. No item carries a navigation mesh: monsters navigate on the
-## floor's clearance grid. Pool pieces are laid as props by `PoolStep` over a pit with no floor: they get one box from
-## their bed to a low curb above the floor, so actors stop at the edge while missiles fly over. Raised foundations keep
-## their own collision. Every
-## translucent surface (water) is drawn with the water shader. Doorway B and gate leaf parts only get their meshes
-## saved for door scenes; gated walls, endcaps and pillars have no generator use yet, so they stay out of the libraries.
+## floor's clearance grid. Bridges collide as flat boxes under their deck only (the `deck_spans` extras the studio
+## exports), so nothing stands on invisible floor over the water or lava beside them. Pool pieces are laid as props by
+## `PoolStep` over a pit with no floor: they get one box from their bed to a low curb above the floor, so actors stop at
+## the edge while missiles fly over; lake and lava pieces other than centers collide by their exported basin outline
+## instead (`_shore_shapes`), which `MapGenerator.Basin` splits into floor and actor-only barrier. Raised
+## foundations keep their own collision. Every translucent surface (water, lava) is drawn with its liquid shader.
+## Doorway B and gate leaf parts only get their meshes saved for door scenes; gated walls, endcaps and pillars have no
+## generator use yet, so they stay out of the libraries.
 
 const SOURCE := "res://assets/custom-tiles/dungeon"
 const OUTPUT := "res://scenes/levels/dungeon/custom_tiles"
@@ -31,8 +34,8 @@ const LAVA := "res://scenes/levels/dungeon/water/lava.tres"
 const POOL_SHADERS := {"floor_pool_": WATER, "floor_lake_": LAKE, "floor_lava_": LAVA}
 ## Pool collision: the whole tile, from below the bed to this height above the floor.
 const POOL_CURB := 0.35
-## Maximum XZ hull area (out of a 16 m^2 4x4 tile) for a pool piece to get a chamfered curb + walkable dry headland.
-const SHORE_HEADLAND_MAX_AREA := 15.95
+## Bottom of pool and shore curbs, below every bed.
+const POOL_BED := -1.7
 ## Raised structure rather than walkable floor; keeps its own collision.
 const FOUNDATION := "floor_foundation_"
 const BRIDGE := "floor_bridge_"
@@ -59,8 +62,6 @@ func _register() -> bool:
 	DirAccess.make_dir_recursive_absolute(OUTPUT + "/meshes")
 	DirAccess.make_dir_recursive_absolute(OUTPUT + "/shapes")
 	var pool := _pool_shape()
-	var flat_boxes := {}
-	var flat_floor := _flat_box_shape(Vector3(4, FLOOR_TOP - FLOOR_BOTTOM, 4), flat_boxes)
 	var count := 0
 	for file in DirAccess.get_files_at(SOURCE):
 		if file.get_extension() != "glb":
@@ -82,7 +83,9 @@ func _register() -> bool:
 		var mesh_path := "%s/meshes/%s.res" % [OUTPUT, name]
 		if ResourceSaver.save(mesh, mesh_path, ResourceSaver.FLAG_COMPRESS) != OK:
 			return false
-		mesh = load(mesh_path)
+		# The libraries already cached the previous mesh at this path: refresh that instance, so the library and the
+		# collision built below see the new mesh and its extras.
+		mesh = ResourceLoader.load(mesh_path, "", ResourceLoader.CACHE_MODE_REPLACE)
 		count += 1
 		if library == null:
 			continue
@@ -96,20 +99,19 @@ func _register() -> bool:
 		library.set_item_shapes(id, [])
 		library.set_item_navigation_mesh(id, null)
 		if _is_pool(name):
-			var curb := _sunken_basin_curb(name, mesh)
-			if curb != null:
-				var floor_transform := Transform3D(Basis.IDENTITY, Vector3(0, (FLOOR_TOP + FLOOR_BOTTOM) / 2, 0))
-				library.set_item_shapes(id, [flat_floor, floor_transform, curb, Transform3D.IDENTITY])
-			else:
-				var curb_transform := Transform3D(Basis.IDENTITY, Vector3(0, (POOL_CURB - 1.7) / 2, 0))
-				library.set_item_shapes(id, [pool, curb_transform])
+			# Shore pieces export their basin outline; centers and quay pools fill their tile with the pool box.
+			var shapes: Array = _shore_shapes(name, mesh) if (mesh.get_meta("extras", {}) as Dictionary).has("basin_outline") \
+				else [pool, Transform3D(Basis.IDENTITY, Vector3(0, (POOL_CURB + POOL_BED) / 2, 0))]
+			if shapes.is_empty():
+				return false
+			library.set_item_shapes(id, shapes)
 			continue
 		if target == WALLS:
 			var shapes := _wall_shapes(name, mesh)
 			if shapes.is_empty():
 				return false
 			library.set_item_shapes(id, shapes)
-	if not _flatten_floors(libraries[FLOORS], flat_boxes):
+	if not _flatten_floors(libraries[FLOORS]):
 		return false
 	for path in libraries:
 		if not _save_keeping_uid(libraries[path], path):
@@ -174,14 +176,14 @@ func _save_shape(shape: Shape3D, path: String) -> Shape3D:
 	return load(path)
 
 
-## One box over a whole pool tile, from under its bed (y -1.7) to the curb; saved once so the libraries reference it.
+## One box over a whole pool tile, from under its bed to the curb; saved once so the libraries reference it.
 func _pool_shape() -> Shape3D:
 	var box := BoxShape3D.new()
-	box.size = Vector3(4, POOL_CURB + 1.7, 4)
+	box.size = Vector3(4, POOL_CURB - POOL_BED, 4)
 	return _save_shape(box, "%s/shapes/floor_pool.res" % OUTPUT)
 
 
-## Shared flat floor box per XZ footprint, reused by walkable floors and shore-corner dry headlands.
+## Shared flat floor box per XZ footprint, reused by walkable floors and bridge decks.
 func _flat_box_shape(size: Vector3, cache: Dictionary) -> Shape3D:
 	var path := "%s/shapes/floor_flat_%dx%d.res" % [OUTPUT, roundi(size.x * 100), roundi(size.z * 100)]
 	if not cache.has(path):
@@ -194,34 +196,47 @@ func _flat_box_shape(size: Vector3, cache: Dictionary) -> Shape3D:
 	return cache[path]
 
 
-## Derives a convex curb prism directly from the mesh's sunken basin (upward-facing terrain vertices below the dry rim).
-## Returns a saved ConvexPolygonShape3D when the basin leaves meaningful walkable headland inside the 4x4 cell
-## (area < SHORE_HEADLAND_MAX_AREA), or null to use the shared full-tile pool box (centers, edges, rectangular quays).
-func _sunken_basin_curb(name: String, mesh: Mesh) -> Shape3D:
-	# Quay pools (`floor_pool_*`) have raised masonry coping flush to the tile edge, and centers hold open beds.
-	if name.begins_with("floor_pool_") or "_center_" in name or not (mesh is ArrayMesh):
-		return null
-	var pts := PackedVector2Array()
-	for surface in mesh.get_surface_count():
-		# Skip the liquid ShaderMaterial surface (its slab extends across the hidden rim pocket).
-		if not (mesh.surface_get_material(surface) is BaseMaterial3D):
-			continue
-		var arrays := mesh.surface_get_arrays(surface)
-		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		for i in verts.size():
-			var v := verts[i]
-			# Upward-facing terrain below the gentle outer rim so walkers step right up to the steeper drop.
-			if normals[i].y > 0.15 and v.y < FLOOR_TOP - 0.14:
-				pts.append(Vector2(v.x, v.z))
-	if pts.size() < 3:
-		return null
-	var hull := Geometry2D.convex_hull(pts)
-	if hull.size() > 1 and hull[0].is_equal_approx(hull[-1]):
-		hull.remove_at(hull.size() - 1)
-	if hull.size() < 3 or _polygon_area(hull) >= SHORE_HEADLAND_MAX_AREA:
-		return null
-	return _prism_shape(hull, "%s.res" % name)
+## Lake and lava shore pieces collide by the basin outline the Asset Studio exports (`basin_outline` extras, where
+## the bank drops below walking depth): a curb over the basin stops actors at the water while missiles fly over, and
+## flat floor lies under the dry ground beside it only. Every dry bay stays walkable, and nothing stands on invisible
+## floor over the liquid. Returns [] when the outline cannot become collision.
+func _shore_shapes(name: String, mesh: Mesh) -> Array:
+	var basin: Array[PackedVector2Array] = []
+	for outline in (mesh.get_meta("extras") as Dictionary)["basin_outline"]:
+		var polygon := PackedVector2Array()
+		for point in outline:
+			polygon.append(Vector2(point[0], point[1]))
+		basin.append(polygon)
+	# The Studio guarantees every basin reaches a tile edge, so the dry rest has no holes.
+	var dry: Array[PackedVector2Array] = [PackedVector2Array([Vector2(-2, -2), Vector2(2, -2), Vector2(2, 2), Vector2(-2, 2)])]
+	for polygon in basin:
+		var rest: Array[PackedVector2Array] = []
+		for area in dry:
+			rest.append_array(Geometry2D.clip_polygons(area, polygon))
+		dry = rest
+	var floors := _prisms(dry, FLOOR_BOTTOM, FLOOR_TOP, "%s_floor" % name)
+	var curbs := _prisms(basin, POOL_BED, POOL_CURB, "%s_curb" % name)
+	if floors.is_empty() or curbs.is_empty():
+		push_error("%s: its basin outline leaves no dry ground or no basin." % name)
+		return []
+	return floors + curbs
+
+
+## Convex prisms between two heights over XZ polygons, split into convex pieces and saved as `<prefix>_<i>.res`;
+## slivers under .01 square meters are left out.
+func _prisms(polygons: Array[PackedVector2Array], bottom: float, top: float, prefix: String) -> Array:
+	var shapes := []
+	var index := 0
+	for polygon in polygons:
+		for convex in Geometry2D.decompose_polygon_in_convex(polygon):
+			if _polygon_area(convex) < 0.01:
+				continue
+			var shape := _prism_shape(convex, bottom, top, "%s_%d.res" % [prefix, index])
+			if shape == null:
+				return []
+			shapes.append_array([shape, Transform3D.IDENTITY])
+			index += 1
+	return shapes
 
 
 func _polygon_area(poly: PackedVector2Array) -> float:
@@ -233,12 +248,12 @@ func _polygon_area(poly: PackedVector2Array) -> float:
 	return absf(area) * 0.5
 
 
-## Vertical convex prism from the pool bed (y -1.7) to POOL_CURB over a 2D XZ outline.
-func _prism_shape(xz: PackedVector2Array, filename: String) -> Shape3D:
+## Vertical convex prism between two heights over a 2D XZ outline.
+func _prism_shape(xz: PackedVector2Array, bottom: float, top: float, filename: String) -> Shape3D:
 	var pts := PackedVector3Array()
 	for p in xz:
-		pts.append(Vector3(p.x, -1.7, p.y))
-		pts.append(Vector3(p.x, POOL_CURB, p.y))
+		pts.append(Vector3(p.x, bottom, p.y))
+		pts.append(Vector3(p.x, top, p.y))
 	var convex := ConvexPolygonShape3D.new()
 	convex.points = pts
 	return _save_shape(convex, "%s/shapes/%s" % [OUTPUT, filename])
@@ -246,28 +261,47 @@ func _prism_shape(xz: PackedVector2Array, filename: String) -> Shape3D:
 
 ## Gives every walkable floor item one flat box over its footprint, studio and KayKit items alike, and clears every
 ## floor item's navigation mesh. Boxes are shared per footprint, so the library references a handful of resources.
-func _flatten_floors(library: MeshLibrary, boxes: Dictionary) -> bool:
+func _flatten_floors(library: MeshLibrary) -> bool:
+	var boxes := {}
 	for id in library.get_item_list():
 		var name := library.get_item_name(id)
 		var mesh := library.get_item_mesh(id)
 		library.set_item_navigation_mesh(id, null)
 		if mesh == null or _is_pool(name) or name.begins_with(FOUNDATION):
 			continue
-		var top := FLOOR_TOP
-		if name.begins_with(BRIDGE):
-			var bridge_box := _flat_box_shape(Vector3(4.0, top - FLOOR_BOTTOM, 4.0), boxes)
-			if bridge_box == null:
-				return false
-			library.set_item_shapes(id, [bridge_box, Transform3D(Basis.IDENTITY, Vector3(0, (top + FLOOR_BOTTOM) / 2, 0))])
-			continue
 		var bounds := mesh.get_aabb()
-		var size := Vector3(snappedf(bounds.size.x, 0.01), top - FLOOR_BOTTOM, snappedf(bounds.size.z, 0.01))
-		var box := _flat_box_shape(size, boxes)
-		if box == null:
+		var shapes := _deck_shapes(name, mesh, boxes) if name.begins_with(BRIDGE) \
+			else _floor_box(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z), boxes)
+		if shapes.is_empty():
 			return false
-		var center := bounds.get_center()
-		library.set_item_shapes(id, [box, Transform3D(Basis.IDENTITY, Vector3(center.x, (top + FLOOR_BOTTOM) / 2, center.z))])
+		library.set_item_shapes(id, shapes)
 	return true
+
+
+## A bridge collides only under its deck: one flat box per rectangle of the `deck_spans` extras the Asset Studio exports
+## (the center span plus an arm toward each open end), never over the water or lava beside the deck or in the corners
+## between its arms.
+func _deck_shapes(name: String, mesh: Mesh, boxes: Dictionary) -> Array:
+	var spans: Array = (mesh.get_meta("extras", {}) as Dictionary).get("deck_spans", [])
+	if spans.is_empty():
+		push_error("%s has no deck_spans extras; export it again with `studio.py tile export`." % name)
+		return []
+	var shapes := []
+	for span in spans:
+		var box := _floor_box(Rect2(span[0], span[1], span[2] - span[0], span[3] - span[1]), boxes)
+		if box.is_empty():
+			return []
+		shapes.append_array(box)
+	return shapes
+
+
+## A flat floor box over an XZ rectangle at the shared floor height, as `[shape, transform]`; [] when it cannot be saved.
+func _floor_box(area: Rect2, boxes: Dictionary) -> Array:
+	var box := _flat_box_shape(Vector3(snappedf(area.size.x, 0.01), FLOOR_TOP - FLOOR_BOTTOM, snappedf(area.size.y, 0.01)), boxes)
+	if box == null:
+		return []
+	var center := area.get_center()
+	return [box, Transform3D(Basis.IDENTITY, Vector3(center.x, (FLOOR_TOP + FLOOR_BOTTOM) / 2, center.y))]
 
 
 func _pool_shader_for(name: String) -> String:

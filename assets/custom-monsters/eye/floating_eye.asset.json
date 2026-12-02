@@ -1,0 +1,70 @@
+{
+  "triangles": 4950,
+  "joints": 9,
+  "bounds": [
+    [
+      -0.6687828780562999,
+      0.00686270787527915,
+      -0.5465741463795842
+    ],
+    [
+      0.7536157992060128,
+      1.6037420764119,
+      0.7434320155795882
+    ]
+  ],
+  "clips": [
+    "Blink",
+    "Dead",
+    "Death",
+    "FocusRay",
+    "Glide",
+    "Hit",
+    "Idle"
+  ],
+  "key": "eye/floating_eye",
+  "rig": "authored",
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Glide",
+    "Attack": "FocusRay",
+    "Blink": "Blink",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "loops": [
+    "Idle",
+    "Glide"
+  ],
+  "scale": 1,
+  "source_inputs": "6dc630ca231b6876cd2d376cfa314fada177667cec641e6657624508311bb1c7",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "reference.prompt.txt"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "Codex ImageGen edit of reference.png",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true,
+      "task_id": "dca11f57-c4a4-4933-a13a-2c393ee016de"
+    },
+    "authoring": "floating_eye_rigged.blend is the editable source. The Tripo reference supplied the three cradle plates and the mantle curl silhouette. The globe, pupil, mantle shell, and closing lids were rebuilt around a common spherical center. The rig uses pupil depth translation to vary the visible pupil radius along the curved iris. FocusRay marks AimLock on frame 18 and Release on frame 25 at 24 fps. The gaze_socket follows the gaze bone."
+  }
+}

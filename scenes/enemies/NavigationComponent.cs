@@ -58,7 +58,8 @@ public partial class NavigationComponent : Node
 	/// <summary>
 	/// The world grid the body moves on. A flyer (<see cref="NavigationLayer.Air"/>) crosses pits, water and low solids;
 	/// its body must hover above <see cref="ClearanceGrid.AirClearanceHeight"/>, leave walking terrain out of its mask
-	/// and keep its altitude (no gravity) so it passes physically where its grid says it can.
+	/// and keep its altitude (no gravity) so it passes physically where its grid says it can. A phasing walker
+	/// (<see cref="NavigationLayer.Phasing"/>) routes through shut doors, so it leaves props out of its mask.
 	/// </summary>
 	[Export] public NavigationLayer Layer { get; set; }
 

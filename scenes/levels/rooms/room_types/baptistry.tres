@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=37 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -96,7 +96,7 @@ metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral")]
 FirstFloor = 2
-LastFloor = 3
+LastFloor = 2
 Headline = true
 
 [resource]

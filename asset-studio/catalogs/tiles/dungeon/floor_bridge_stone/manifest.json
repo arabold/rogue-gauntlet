@@ -1,8 +1,8 @@
 {
   "key": "dungeon/floor_bridge_stone",
-  "inputs": "b1bcf8e76624222559282d3a4cc5344295c22e6419e0214479e51458b49ed7a4",
+  "inputs": "9dd4cae918e558b25861916e997c4d6e9f95d65e1ddc4689252dcbd0d9782f93",
   "files": {
-    "lineup.png": "14b8b0ea614ea00b7cdd42500c976feaadd7650ff84d6fff4e6b4eb2cd6010b0"
+    "lineup.png": "6761eafdf032f73040ff39296ee184c402788d69c00e1a566240ad524c504dc4"
   },
   "metadata": {
     "recipe": {
@@ -11,77 +11,7 @@
       "concept": "Gothic cathedral stone bridge spanning molten lava: dressed flagstone deck, chamfered stone parapets and coping, dark stone piers anchored in the basin bed, and forged iron-trimmed bollards.",
       "kind": "bridge",
       "style": "stone",
-      "colors": {
-        "stone": [
-          146,
-          139,
-          130
-        ],
-        "stone_light": [
-          156,
-          148,
-          139
-        ],
-        "stone_dark": [
-          98,
-          92,
-          88
-        ],
-        "trim": [
-          72,
-          70,
-          74
-        ]
-      },
-      "materials": {
-        "stone": {
-          "ramp": [
-            [
-              163,
-              157,
-              152
-            ],
-            [
-              106,
-              93,
-              89
-            ]
-          ]
-        },
-        "stone_light": {
-          "ramp": [
-            [
-              174,
-              168,
-              163
-            ],
-            [
-              114,
-              101,
-              97
-            ]
-          ]
-        },
-        "stone_dark": {
-          "ramp": [
-            [
-              118,
-              110,
-              106
-            ],
-            [
-              64,
-              56,
-              54
-            ]
-          ]
-        },
-        "trim": {
-          "metallic": 0.45,
-          "roughness": 0.52,
-          "crease": 25
-        }
-      },
+      "palette": "dungeon",
       "pieces": {
         "straight": [
           "A",
@@ -109,6 +39,39 @@
       },
       "export": {
         "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.36,
+            0.68
+          ]
+        },
+        "stone_light": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.2,
+            0.48
+          ]
+        },
+        "stone_dark": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.2,
+            0.55
+          ]
+        },
+        "trim": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.55,
+            0.92
+          ],
+          "metallic": 0.45,
+          "roughness": 0.52,
+          "crease": 25
+        }
       }
     },
     "report": {
@@ -252,14 +215,14 @@
       "errors": []
     },
     "models": {
-      "floor_bridge_stone_cross_A.glb": "0cb857536a5dbf631ededbb158a394b51246f191d5125a846413e7f9cf057a2c",
-      "floor_bridge_stone_end_A.glb": "f8198f2b76bfbdb6f680e325f846e9cb980a9c62d3d36faf1373de36b2c92605",
-      "floor_bridge_stone_end_B.glb": "0eaf4019160074996c084a8c8ed681e96b9847548b080ae3aef8ca65d4800285",
-      "floor_bridge_stone_single_A.glb": "5806ffb3624ec5991b264063b6e65c9c1476e2a4146e4212deeab75b7ac857f8",
-      "floor_bridge_stone_straight_A.glb": "d20b93191b42337c9f8557491b49969efce81def1d7f3e18cf5420b290464842",
-      "floor_bridge_stone_straight_B.glb": "77e49359184e2dd368c9f6040a6ff60933f3dba2c77311597d73178afcf7b0c6",
-      "floor_bridge_stone_tee_A.glb": "2055df260ad4a0bcdbb0193064d776441f5783adfa8d3116e6afa4300d15cdbd",
-      "floor_bridge_stone_turn_A.glb": "bd446e11ffb359a9003f1e489f8438ea35c99c574c7c63a6c336a41fbc2d047b"
+      "floor_bridge_stone_cross_A.glb": "7af23c4da1e53fbd07b65ef6ee34dc82404e9cf2eee22358002a0c341c5752dc",
+      "floor_bridge_stone_end_A.glb": "900993784c40d852dd89edcd63e6617ef346bd4fec85a5d943de9b1670700e9a",
+      "floor_bridge_stone_end_B.glb": "198aaf37364b4cc2ce615a63200a9095fd82aa411e28d70c25a711d26de44d4d",
+      "floor_bridge_stone_single_A.glb": "fd81e6cc382a6adefb65d4cbee16c3e992b402447a169f0bed13325c9dc28960",
+      "floor_bridge_stone_straight_A.glb": "a0bced8b414a041f6f2e96facb166cdaf4c3f9eeaec9970e46cd632d6c0d4295",
+      "floor_bridge_stone_straight_B.glb": "a2f933095fcd40b6ab2e6241d5cc8648c9415606b7d5f1f3c118ef331d67de50",
+      "floor_bridge_stone_tee_A.glb": "4dd43e266441c4958d6754d0ba2a082f97f60ac1614c5a968169cc85c5913d89",
+      "floor_bridge_stone_turn_A.glb": "6ed04f0ed42926d7bd512b6b63aa35a9b8a8e09355d1be0b709c2ab1dfe0277c"
     }
   }
 }

@@ -1,0 +1,90 @@
+{
+  "key": "furnishings/bucket",
+  "inputs": "9fd9ae79b33800548017331a36dc072b9dc727ba972ab2c6ab47c6989c38c7b1",
+  "files": {
+    "bucket.glb": "71776cddc0c21a95204885a519000f25e214b6d73396a8f2b3f6414fefee0e72",
+    "lineup.png": "8a1bdd376e47fecfe8d526a5d54b525cd224091f0aecf6b1203cbf79954cd322"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1266,
+      "bounds": [
+        [
+          -0.4277811348438263,
+          0.0,
+          -0.3962610363960266
+        ],
+        [
+          0.4277811348438263,
+          0.9885317087173462,
+          0.3962610363960266
+        ]
+      ],
+      "dimensions": [
+        0.8555622696876526,
+        0.9885317087173462,
+        0.7925220727920532
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.10606680816405428
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Bucket",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "bucket"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1600,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "wood": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/ruins/bucket.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

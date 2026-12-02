@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/AttackCueComponent.cs" id="cue"]
+
+[node name="AttackCue" type="Sprite3D"]
+visible = false
+cast_shadow = 0
+position = Vector3(0, 2.15, -0.85)
+pixel_size = 0.0171875
+billboard = 1
+script = ExtResource("cue")

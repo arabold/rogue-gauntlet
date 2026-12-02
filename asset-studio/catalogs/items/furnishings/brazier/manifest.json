@@ -1,0 +1,97 @@
+{
+  "key": "furnishings/brazier",
+  "inputs": "22f871f8e4bb73f3d5d99f2283b49aac0e093fa696f7201d854139e73d5eaf9d",
+  "files": {
+    "brazier.glb": "f18a8b2a9396343b67d6853dc4845536ab98a51c6177ddd6582ed57e5cf64b7c",
+    "lineup.png": "ff935624177a29e635b64a72db3a52440cb85917273ed8466f650ff197af0846"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4198,
+      "bounds": [
+        [
+          -1.317268967628479,
+          -0.03999999910593033,
+          -1.149999976158142
+        ],
+        [
+          1.317268967628479,
+          1.5855951309204102,
+          1.4700000286102295
+        ]
+      ],
+      "dimensions": [
+        2.634537935256958,
+        1.6255951300263405,
+        2.6200000047683716
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 1.7577558386262755
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Brazier",
+      "reference": "res://asset-studio/objects/furnishings/brazier/reference.png",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "brazier"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5200,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "band": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "pot": {
+          "crease": 75
+        },
+        "pot_inner": {
+          "crease": 75
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/chapel/brazier.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

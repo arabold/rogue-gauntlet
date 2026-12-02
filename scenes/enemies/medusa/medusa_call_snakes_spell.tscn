@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/SummonSpell.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/magic/shared/SummonProfile.cs" id="profile"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/snake/snake_summoned.tscn" id="snake"]
+
+[sub_resource type="Resource" id="summon_profile"]
+resource_name = "Call Snakes"
+script = ExtResource("profile")
+Monster = ExtResource("snake")
+
+[node name="CallSnakes" type="Node"]
+script = ExtResource("spell")
+Profile = SubResource("summon_profile")

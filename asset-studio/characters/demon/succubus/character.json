@@ -1,0 +1,59 @@
+{
+  "builder": "blender_source",
+  "source": "succubus_rigged.blend",
+  "rig": "skeleton",
+  "scale": 1.12,
+  "triangle_budget": 7000,
+  "animation_fps": 60,
+  "roles": {
+    "Idle": "Idle_Combat",
+    "Walk": "Running_A",
+    "Punch": "Unarmed_Melee_Attack_Punch_A",
+    "Uppercut": "Unarmed_Melee_Attack_Punch_B",
+    "Kick": "Unarmed_Melee_Attack_Kick",
+    "Cast": "Spellcast_Shoot",
+    "Chop": "1H_Melee_Attack_Chop",
+    "DualChop": "Dualwield_Melee_Attack_Chop",
+    "DualSlice": "Dualwield_Melee_Attack_Slice",
+    "DualStab": "Dualwield_Melee_Attack_Stab"
+  },
+  "clips": [
+    "Idle",
+    "Idle_Combat",
+    "Unarmed_Idle",
+    "Walking_A",
+    "Running_A",
+    "1H_Melee_Attack_Chop",
+    "1H_Melee_Attack_Stab",
+    "1H_Melee_Attack_Slice_Horizontal",
+    "Dualwield_Melee_Attack_Chop",
+    "Dualwield_Melee_Attack_Slice",
+    "Dualwield_Melee_Attack_Stab",
+    "Unarmed_Melee_Attack_Punch_A",
+    "Unarmed_Melee_Attack_Punch_B",
+    "Unarmed_Melee_Attack_Kick",
+    "Spellcast_Raise",
+    "Spellcast_Shoot",
+    "Hit_A",
+    "Death_A",
+    "Death_A_Pose",
+    "Blocking",
+    "Block_Attack",
+    "Block_Hit",
+    "Dodge_Backward",
+    "Dodge_Forward",
+    "Dodge_Left",
+    "Dodge_Right"
+  ],
+  "loops": ["Idle", "Idle_Combat", "Unarmed_Idle", "Walking_A", "Running_A"],
+  "blender": {
+    "collection": "COL_Succubus",
+    "rig_object": "ARM_Succubus",
+    "rig_node": "SuccubusRig",
+    "body_object": "SM_Succubus_Torso",
+    "body_node": "SuccubusBody"
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/demon/succubus.glb"
+  }
+}

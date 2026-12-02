@@ -28,6 +28,9 @@ WALL = "kaykit_00"
 # .1 bevels, and its swatch runs from .72 at the foot to .28 at the coping's top.
 HEIGHTS = (0, .2, .3, -.3, -.2, 0)
 SHADES = (.72, .68, .65, .35, .32, .28)
+# Actors walk a shore's bank down to this far below the floor top, about .15 short of the water line; deeper, the bank
+# falls steeply toward the liquid, and the game's curb keeps them out.
+WALK_DEPTH = .14
 
 
 def section(height, thick):
@@ -101,6 +104,24 @@ def quay(design, piece, variant, family):
 def _bank_height(u, rim, slope, bed_y, top=TOP):
     """Canonical shore height profile: flat rim at `top` for u <= rim, sloping down to bed_y across `slope`."""
     return top - (top - bed_y) * smoothstep(u - rim, max(slope, 1e-6))
+
+
+def basin_outline(heights, limit, step=.02, tolerance=.04):
+    """Where walking ends on a shore tile: the area whose ground lies below `limit`, as simple XZ polygons
+    `[[x, z], ...]` clipped to the tile and simplified within `tolerance`. It follows the bank's true, concave
+    shoreline, so every bay of dry ground stays walkable, and is exported as the tile's `basin_outline` extras."""
+    from skimage.measure import find_contours
+    axis = np.linspace(-HALF, HALF, int(round(2 * HALF / step)) + 1)
+    x, z = np.meshgrid(axis, axis, indexing="ij")
+    # Dry ground all around the tile closes every contour; the square then cuts them back to its edges.
+    depth = np.pad(limit - heights(x, z), 1, constant_values=-1.0)
+    contours = [(c - 1) * step - HALF for c in find_contours(depth, 0.0)]
+    basin = mf.CrossSection([c.tolist() for c in contours], mf.FillRule.EvenOdd) ^ mf.CrossSection.square((2 * HALF, 2 * HALF), True)
+    polygons = basin.simplify(tolerance).to_polygons()
+    # The game covers the dry ground beside the basin with convex floor pieces, which cannot surround an inland pond.
+    if any(np.abs(polygon).max() < HALF - 1e-3 for polygon in polygons):
+        raise ValueError("A shore basin must reach a tile edge")
+    return [[[round(float(a), 4), round(float(b), 4)] for a, b in polygon] for polygon in polygons]
 
 
 def _smin(a, b, k):
@@ -296,7 +317,10 @@ def shore(design, piece, variant, family):
     lz0 = -HALF + (.03 if (0, -1) in sides else 0.0)
     lz1 = HALF - (.03 if (0, 1) in sides else 0.0)
     parts.append(box(lx0, level - .02, lz0, lx1, level, lz1, liquid_slot))
-    return kit.Piece.merge(*parts)
+    result = kit.Piece.merge(*parts)
+    if piece != "center":
+        result.extras = {"basin_outline": basin_outline(heights, TOP - WALK_DEPTH)}
+    return result
 
 
 STYLES = {"quay": quay, "shore": shore}

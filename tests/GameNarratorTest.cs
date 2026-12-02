@@ -196,6 +196,10 @@ public partial class GameNarratorTest
 			player.ApplyBuff(healing);
 			AssertBool(sink.Entries.Any(e => e.Message == "You are no longer ill.")).IsTrue();
 
+			// A burn takes health over time like poison but announces the burning it shows.
+			player.ApplyBuff(TestFactories.Load<Buff>("res://scenes/buffs/demon_burn.tres"));
+			AssertString(sink.Entries[^1].Message).IsEqual("You catch fire!");
+
 			var trap = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/props/traps/pressure_plate_spikes.tscn").Instantiate<PressurePlate>());
 			trap.Discover();
 			AssertString(sink.Entries[^1].Message).IsEqual("You spotted a trap!");

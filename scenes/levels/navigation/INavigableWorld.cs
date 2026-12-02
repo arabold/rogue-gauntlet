@@ -10,8 +10,8 @@ public interface INavigableWorld
 	event Action NavigationRebuilt;
 
 	/// <summary>
-	/// The world's grid for <paramref name="layer"/>: the ground walkers keep to, or the air flyers cross. Null while it
-	/// has none, which holds that layer's monsters still.
+	/// The world's grid for <paramref name="layer"/>: the ground walkers keep to, the air flyers cross, or the ground with
+	/// every door open that phasing walkers drift through. Null while it has none, which holds that layer's monsters still.
 	/// </summary>
 	FloorNavigation NavigationFor(NavigationLayer layer);
 }

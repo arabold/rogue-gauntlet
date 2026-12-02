@@ -1,6 +1,9 @@
 using Godot;
 
-/// <summary>Restores flat health through the same clamped HealthComponent used by every actor.</summary>
+/// <summary>
+/// Restores flat health through the same clamped HealthComponent used by every actor, and cures the recipient's
+/// afflictions (<see cref="Healing"/>).
+/// </summary>
 [Tool]
 [GlobalClass]
 public partial class HealSpellEffect : SpellEffect
@@ -17,14 +20,13 @@ public partial class HealSpellEffect : SpellEffect
 			&& float.IsFinite(MaxHealthFractionByLevel[level]) && MaxHealthFractionByLevel[level] is > 0 and <= 1;
 	}
 
-	public override bool IsUseful(in SpellCastContext context) => CanCast(in context)
-		&& ((IBuffTarget)Recipient(in context)).Health.CurrentHealth < ((IBuffTarget)Recipient(in context)).Health.MaxHealth;
+	public override bool IsUseful(in SpellCastContext context) => CanCast(in context) && Healing.Helps(Recipient(in context) as IBuffTarget);
 
 	public override bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
 		if (random == null || !CanCast(in context)) return false;
-		var health = ((IBuffTarget)Recipient(in context)).Health;
-		health.Heal(health.MaxHealth * MaxHealthFractionByLevel[context.Power.Level - 1]);
+		var target = (IBuffTarget)Recipient(in context);
+		Healing.Restore(target, target.Health.MaxHealth * MaxHealthFractionByLevel[context.Power.Level - 1]);
 		return true;
 	}
 

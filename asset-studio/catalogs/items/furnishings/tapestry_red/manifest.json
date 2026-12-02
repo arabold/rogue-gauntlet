@@ -1,0 +1,94 @@
+{
+  "key": "furnishings/tapestry_red",
+  "inputs": "fa2955d13c88efa66469f460605700623d35060958901ba76cc813115264ae9d",
+  "files": {
+    "tapestry_red.glb": "2dcd0a4168d597d56aae449df8cfa22291aaf67ce5f27d0ff6f1ef91a557ccb1",
+    "lineup.png": "ad40df4a858fda0435f2e6dadb12d87b5f970c476c69002db954e0e54ceb02af"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1350,
+      "bounds": [
+        [
+          -1.1200000047683716,
+          0.6899999976158142,
+          0.0
+        ],
+        [
+          1.1200000047683716,
+          3.619999885559082,
+          0.23999999463558197
+        ]
+      ],
+      "dimensions": [
+        2.240000009536743,
+        2.929999887943268,
+        0.23999999463558197
+      ],
+      "materials": 2,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.3479423620951616
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Tapestry Red",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "tapestry",
+        "field": "cloth_red",
+        "border": "trim",
+        "emblem": "trim",
+        "motif": "sun"
+      },
+      "color_mode": "world",
+      "topology": "closed_surface",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 1700,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "gold": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "trim": {
+          "crease": 40
+        },
+        "wood_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/wall/tapestry_red.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; wall props keep a flat back on z=0 at their hanging height. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

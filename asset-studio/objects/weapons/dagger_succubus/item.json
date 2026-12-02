@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "name": "Dagger Succubus",
+  "backend": "procedural",
+  "builder": "blade",
+  "design": {
+    "kind": "wavy"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "placement": {
+    "pivot": "authored",
+    "scale": 1
+  },
+  "budget": {
+    "triangles": 2400,
+    "materials": 5,
+    "texture_size": 1024
+  },
+  "colors": {
+    "obsidian": [
+      68,
+      62,
+      78
+    ],
+    "obsidian_edge": [
+      152,
+      138,
+      176
+    ],
+    "gold": [
+      224,
+      178,
+      78
+    ],
+    "leather": [
+      126,
+      44,
+      62
+    ],
+    "gem": [
+      248,
+      192,
+      60
+    ]
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/demon/dagger_succubus.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "KayKit-style wavy serpentine kris dagger with winged gold guard and burgundy grip matching the Succubus per objects/weapons/README.md. Grip-centered origin. No gameplay data."
+  }
+}

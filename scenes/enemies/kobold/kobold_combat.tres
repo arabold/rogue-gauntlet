@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/surround.tres" id="flank"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="chop_contact"]
+
+[sub_resource type="Resource" id="chop_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("chop_contact")
+PoiseDamage = 14.0
+HitStopDuration = 0.04
+FacingLockLead = 0.12
+WindUpTurnRate = 320.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="chop"]
+resource_name = "Hatchet chop"
+script = ExtResource("action")
+Cooldown = 2.2
+MaximumRange = 2.4
+Attack = SubResource("chop_attack")
+Style = &"axe.1h.chop"
+Duration = 0.7
+MinDamage = 8.5
+MaxDamage = 17.5
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Flank = ExtResource("flank")
+Actions = [SubResource("chop")]

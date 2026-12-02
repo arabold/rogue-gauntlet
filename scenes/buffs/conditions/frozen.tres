@@ -5,3 +5,4 @@
 [resource]
 resource_name = "Frozen"
 script = ExtResource("condition")
+Harmful = true

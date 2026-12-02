@@ -1,5 +1,6 @@
 namespace RogueGauntlet.Tests;
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -8,6 +9,26 @@ using GdUnit4;
 /// <summary>Combat-suite helpers shared by the harness tests.</summary>
 public static partial class TestFactories
 {
+	/// <summary>
+	/// Stages a harness duel: checks <paramref name="monster"/> spawned valid, gives the hero a deep, unarmored health pool,
+	/// faces the two at each other and returns the monster's damaging contacts on the hero as they land.
+	/// </summary>
+	public static List<CombatContactFeedback> FaceOff(CombatHarness harness, EnemyBase monster)
+	{
+		var hero = harness.Player;
+		GdUnit4.Assertions.AssertBool(monster.DefinitionValid).IsTrue();
+		hero.HealthComponent.SetHealth(400, 400);
+		hero.HurtBoxComponent.Armor = 0;
+		hero.MovementComponent.SetLookAtDirection(Vector3.Forward);
+		monster.MovementComponent.SetLookAtDirection(Vector3.Back);
+		var hits = new List<CombatContactFeedback>();
+		hero.HurtBoxComponent.ContactResolved += (in CombatContactFeedback contact) =>
+		{
+			if (contact.Outcome == DamageOutcome.Damaged && contact.Context.OwnerNode == monster) hits.Add(contact);
+		};
+		return hits;
+	}
+
 	/// <summary>
 	/// Returns the harness's practice target to full health, full poise and no stagger. A broken poise staggers the target,
 	/// and a staggered defender takes extra damage, so tests that land several hits reset it between them.
