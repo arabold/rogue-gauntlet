@@ -25,6 +25,9 @@ public partial class RealmEncounterProfile : Resource
 	/// <summary>Chance that each chest placed on the realm's floors is a mimic, rolled per chest on its own seeded stream.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float MimicChance { get; set; }
 
-	/// <summary>Whether <paramref name="place"/> holds the realm's gatekeeper: its last floor, when it has one.</summary>
-	public bool IsGatekeeperFloor(FloorPlace place) => HasGatekeeper && place.Floor == place.Realm.FloorCount;
+	/// <summary>
+	/// Whether <paramref name="place"/> holds the realm's gatekeeper: its last floor, when it has one. The floors the
+	/// deepest realm carries on to below its last are ordinary.
+	/// </summary>
+	public bool IsGatekeeperFloor(FloorPlace place) => HasGatekeeper && place.Depth == place.Atlas.LastDepthOf(place.Realm);
 }

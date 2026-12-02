@@ -1,0 +1,228 @@
+{
+  "key": "dungeon/floor_bridge_stone",
+  "inputs": "9dd4cae918e558b25861916e997c4d6e9f95d65e1ddc4689252dcbd0d9782f93",
+  "files": {
+    "lineup.png": "6761eafdf032f73040ff39296ee184c402788d69c00e1a566240ad524c504dc4"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Stone arch bridge",
+      "concept": "Gothic cathedral stone bridge spanning molten lava: dressed flagstone deck, chamfered stone parapets and coping, dark stone piers anchored in the basin bed, and forged iron-trimmed bollards.",
+      "kind": "bridge",
+      "style": "stone",
+      "palette": "dungeon",
+      "pieces": {
+        "straight": [
+          "A",
+          "B"
+        ],
+        "end": [
+          "A",
+          "B"
+        ],
+        "single": [
+          "A"
+        ],
+        "turn": [
+          "A"
+        ],
+        "tee": [
+          "A"
+        ],
+        "cross": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 2800
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "stone": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.36,
+            0.68
+          ]
+        },
+        "stone_light": {
+          "swatch": "kaykit_05",
+          "range": [
+            0.2,
+            0.48
+          ]
+        },
+        "stone_dark": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.2,
+            0.55
+          ]
+        },
+        "trim": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.55,
+            0.92
+          ],
+          "metallic": 0.45,
+          "roughness": 0.52,
+          "crease": 25
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_bridge_stone_straight_A": {
+          "triangles": 1198,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.67
+            ],
+            [
+              2.0,
+              0.92,
+              1.67
+            ]
+          ]
+        },
+        "floor_bridge_stone_straight_B": {
+          "triangles": 1214,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.67
+            ],
+            [
+              2.0,
+              0.92,
+              1.67
+            ]
+          ]
+        },
+        "floor_bridge_stone_end_A": {
+          "triangles": 1138,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.7
+            ],
+            [
+              2.0,
+              1.0,
+              1.7
+            ]
+          ]
+        },
+        "floor_bridge_stone_end_B": {
+          "triangles": 1122,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.7
+            ],
+            [
+              2.0,
+              1.0,
+              1.7
+            ]
+          ]
+        },
+        "floor_bridge_stone_single_A": {
+          "triangles": 1064,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.7
+            ],
+            [
+              2.0,
+              1.0,
+              1.7
+            ]
+          ]
+        },
+        "floor_bridge_stone_turn_A": {
+          "triangles": 1176,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -2.0
+            ],
+            [
+              1.67,
+              0.92,
+              1.67
+            ]
+          ]
+        },
+        "floor_bridge_stone_tee_A": {
+          "triangles": 1086,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -2.0
+            ],
+            [
+              2.0,
+              0.92,
+              1.67
+            ]
+          ]
+        },
+        "floor_bridge_stone_cross_A": {
+          "triangles": 1138,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -2.0
+            ],
+            [
+              2.0,
+              0.92,
+              2.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_bridge_stone_cross_A.glb": "7af23c4da1e53fbd07b65ef6ee34dc82404e9cf2eee22358002a0c341c5752dc",
+      "floor_bridge_stone_end_A.glb": "900993784c40d852dd89edcd63e6617ef346bd4fec85a5d943de9b1670700e9a",
+      "floor_bridge_stone_end_B.glb": "198aaf37364b4cc2ce615a63200a9095fd82aa411e28d70c25a711d26de44d4d",
+      "floor_bridge_stone_single_A.glb": "fd81e6cc382a6adefb65d4cbee16c3e992b402447a169f0bed13325c9dc28960",
+      "floor_bridge_stone_straight_A.glb": "a0bced8b414a041f6f2e96facb166cdaf4c3f9eeaec9970e46cd632d6c0d4295",
+      "floor_bridge_stone_straight_B.glb": "a2f933095fcd40b6ab2e6241d5cc8648c9415606b7d5f1f3c118ef331d67de50",
+      "floor_bridge_stone_tee_A.glb": "4dd43e266441c4958d6754d0ba2a082f97f60ac1614c5a968169cc85c5913d89",
+      "floor_bridge_stone_turn_A.glb": "6ed04f0ed42926d7bd512b6b63aa35a9b8a8e09355d1be0b709c2ab1dfe0277c"
+    }
+  }
+}

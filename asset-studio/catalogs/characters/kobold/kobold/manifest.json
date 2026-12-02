@@ -1,0 +1,13 @@
+{
+  "key": "kobold/kobold",
+  "inputs": "9eb8508334b82c199bd21d197e8fef88198b61a147aee3406389d6db4b0dcf32",
+  "files": {
+    "model.glb": "e39bf02091467fdd908dfc19858b34d6ad461b28f689986a4a574f5201032bd9",
+    "lineup.png": "a30a11407a129afad89edbcc4335d03eec6f34c03610d5c8248d2eb087b395ff",
+    "lineup.gif": "5f7c0a110684c3eba55ac0eeb3d74ff22428bff18d955ea8b4c33a38b7309d02",
+    "asset.json": "4d5a2f642ac9410218715fe779d2e1aa1548b780619bcdb40c1f7ff60e70ca87"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

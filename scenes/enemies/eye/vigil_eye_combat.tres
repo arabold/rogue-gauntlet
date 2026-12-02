@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/eye/vigil_eye_ray.tscn" id="ray"]
+
+[sub_resource type="Resource" id="focus_ray_attack"]
+script = ExtResource("attack")
+IsRanged = true
+DefenseTraits = 3
+ProjectileScene = ExtResource("ray")
+ProjectileSpeed = 28.0
+ProjectileAimLockDuration = 0.25
+Range = 18.0
+PoiseDamage = 8.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="focus_ray"]
+resource_name = "Focus Ray"
+script = ExtResource("action")
+Cooldown = 3.2
+MaximumRange = 13.0
+Attack = SubResource("focus_ray_attack")
+Style = &"eye.focus_ray"
+Duration = 1.26
+MinDamage = 9.5
+MaxDamage = 19.5
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Actions = [SubResource("focus_ray")]

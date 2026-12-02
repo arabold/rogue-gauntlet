@@ -81,6 +81,7 @@ public class SewerWaterTest
 		using var type = (RoomType)Load(name).Duplicate();
 		using var water = (PoolStep)type.Steps.OfType<PoolStep>().Single().Duplicate();
 		type.Steps = [water];
+		type.Interior = null;
 		for (ulong seed = 1; seed <= 4; seed++)
 		{
 			water.FenceChance = 0;
@@ -121,6 +122,7 @@ public class SewerWaterTest
 		water.Sides = sides;
 		water.FenceChance = 1;
 		type.Steps = [water];
+		type.Interior = null;
 		for (ulong seed = 1; seed <= 4; seed++)
 		{
 			var room = RoomAssembler.Build(type, seed * 617, Sewer);
@@ -160,6 +162,7 @@ public class SewerWaterTest
 		using var water = (PoolStep)type.Steps.OfType<PoolStep>().Single().Duplicate();
 		water.Fence = null;
 		type.Steps = [water];
+		type.Interior = null;
 		var room = RoomAssembler.Build(type, 523, Sewer);
 		var root = new Node3D();
 		root.AddChild(room.Room);
@@ -218,6 +221,7 @@ public class SewerWaterTest
 		using var type = (RoomType)Load("lake_cavern").Duplicate();
 		using var lake = (PoolStep)type.Steps.OfType<PoolStep>().Single().Duplicate();
 		type.Steps = [lake];
+		type.Interior = null;
 		var room = RoomAssembler.Build(type, 523, new RoomAssemblyOptions { Look = TestFactories.Look("jungle") });
 		var root = new Node3D();
 		root.AddChild(room.Room);
@@ -233,22 +237,44 @@ public class SewerWaterTest
 		try
 		{
 			var tree = root.GetTree();
+			var basin = BasinOutline(root, cornerCenter);
+			float peakX = body.GlobalPosition.X;
+			float peakZ = body.GlobalPosition.Z;
+			float closest = float.PositiveInfinity;
 			for (int frame = 0; frame < 60; frame++)
 			{
 				await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
 				body.Velocity = new Vector3(5f, body.IsOnFloor() ? 0 : body.Velocity.Y - .5f, 5f);
 				body.MoveAndSlide();
+				peakX = Mathf.Max(peakX, body.GlobalPosition.X);
+				peakZ = Mathf.Max(peakZ, body.GlobalPosition.Z);
+				var at = new Vector2(body.GlobalPosition.X, body.GlobalPosition.Z);
+				AssertBool(Geometry2D.IsPointInPolygon(at, basin)).OverrideFailureMessage("hero walked into the basin").IsFalse();
+				closest = Mathf.Min(closest, CollisionOutlines.DistanceTo(basin, at));
+				AssertFloat(body.GlobalPosition.Y).IsGreater(start.Y - .15f);
 			}
-			// Hero stepped well inside the corner tile's square bounding box (onto its dry diagonal headland)...
-			AssertFloat(body.GlobalPosition.X).IsGreater(outerCorner.X + .35f);
-			AssertFloat(body.GlobalPosition.Z).IsGreater(outerCorner.Z + .35f);
-			// ...stayed supported on the dry headland floor without falling into the basin...
-			AssertFloat(body.GlobalPosition.Y).IsGreater(start.Y - .15f);
-			// ...and stopped cleanly before reaching the water center (diagonal shoreline around x + z = -1.85 local).
-			float localSum = (body.GlobalPosition.X - cornerCenter.X) + (body.GlobalPosition.Z - cornerCenter.Z);
-			AssertFloat(localSum).IsLess(-1.5f);
+			// Hero stepped well inside the corner tile's square bounding box (onto its dry diagonal headland), then slid
+			// along the bank until its body met the water's edge, where the bank drops toward the water.
+			AssertFloat(peakX).IsGreater(outerCorner.X + .35f);
+			AssertFloat(peakZ).IsGreater(outerCorner.Z + .35f);
+			AssertFloat(closest).IsLess(bodyBounds.Size.X / 2 + .15f);
 		}
 		finally { root.Free(); }
+	}
+
+	/// <summary>The XZ basin outline (`basin_outline` extras) of the shore piece nearest <paramref name="center"/>.</summary>
+	private static Vector2[] BasinOutline(Node root, Vector3 center)
+	{
+		var piece = root.FindChildren("*", "MeshInstance3D", true, false).Cast<MeshInstance3D>()
+			.Where(mesh => mesh.Mesh?.HasMeta("extras") == true && mesh.Mesh.GetMeta("extras").AsGodotDictionary().ContainsKey("basin_outline"))
+			.MinBy(mesh => mesh.GlobalPosition.DistanceTo(center));
+		var outline = piece.Mesh.GetMeta("extras").AsGodotDictionary()["basin_outline"].AsGodotArray()[0].AsGodotArray();
+		return outline.Select(point =>
+		{
+			var xz = point.AsGodotArray();
+			var world = piece.GlobalTransform * new Vector3(xz[0].AsSingle(), 0, xz[1].AsSingle());
+			return new Vector2(world.X, world.Z);
+		}).ToArray();
 	}
 
 	private static CharacterBody3D CreateWalkerBody(Node3D root, string actorScene, out Aabb bodyBounds)

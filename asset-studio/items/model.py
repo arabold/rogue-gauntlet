@@ -16,8 +16,8 @@ from PIL import Image
 from core import mesh
 
 
-def read(path):
-    """Read a self-contained GLB, rejecting dependencies that would break on export."""
+def read(path, allow_external_images=False):
+    """Read a GLB, rejecting external buffers (and external images unless explicitly allowed)."""
     data = Path(path).read_bytes()
     if len(data) < 20 or struct.unpack_from("<4sII", data) != (b"glTF", 2, len(data)):
         raise ValueError(f"Invalid GLB: {path}")
@@ -34,8 +34,18 @@ def read(path):
     if not chunks or chunks[0][0] != b"JSON":
         raise ValueError("GLB must start with JSON")
     g = json.loads(chunks[0][1])
-    if any("uri" in x for x in g.get("buffers", []) + g.get("images", [])):
+    if any("uri" in x for x in g.get("buffers", [])):
         raise ValueError("Export a self-contained GLB with embedded textures and buffers")
+    images = g.get("images", [])
+    if not allow_external_images:
+        if any("uri" in x for x in images):
+            raise ValueError("Export a self-contained GLB with embedded textures and buffers")
+    else:
+        for img in images:
+            if "uri" in img:
+                uri = str(img["uri"])
+                if uri.startswith(("/", "http://", "https://", "data:")) or Path(uri).is_absolute():
+                    raise ValueError(f"External image URI must be a relative path: {uri!r}")
     if g.get("skins"):
         raise ValueError("Item workflow handles static meshes; use the character workflow for skinned assets")
     return g, chunks[1:]
@@ -51,9 +61,30 @@ def write(path, g, chunks):
     Path(path).write_bytes(struct.pack("<4sII", b"glTF", 2, len(data) + 12) + data)
 
 
-def geometry(path):
+def embed_images(source, target, base_dir):
+    """Copy a GLB to `target` with every external image, resolved from `base_dir`, embedded in its binary chunk, so the
+    copy renders wherever it lives (a catalog folder sits elsewhere than the export folder its URIs are relative to)."""
+    g, chunks = read(source, allow_external_images=True)
+    binary = next((body for kind, body in chunks if kind == b"BIN\x00"), b"")
+    views = g.setdefault("bufferViews", [])
+    for image in g.get("images", []):
+        if "uri" not in image:
+            continue
+        path = (Path(base_dir) / image.pop("uri")).resolve()
+        data = path.read_bytes()
+        binary += b"\0" * (-len(binary) % 4)
+        views.append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(data)})
+        image["bufferView"] = len(views) - 1
+        image.setdefault("mimeType", "image/png")
+        binary += data
+    binary += b"\0" * (-len(binary) % 4)
+    g.setdefault("buffers", [{}])[0]["byteLength"] = len(binary)
+    write(target, g, [(b"BIN\x00", binary), *((kind, body) for kind, body in chunks if kind != b"BIN\x00")])
+
+
+def geometry(path, base_dir=None):
     """World-space positions, triangles, and approximate base colors of the active scene."""
-    g, _ = read(path)
+    g, _ = read(path, allow_external_images=base_dir is not None)
     _, binary, acc = mesh.read_glb(str(path))
     worlds = mesh._node_worlds(g)
     verts, faces, colors = [], [], []
@@ -61,10 +92,14 @@ def geometry(path):
 
     def image(index):
         if index not in textures:
-            source = g["textures"][index]["source"]
-            view = g["bufferViews"][g["images"][source]["bufferView"]]
-            start = view.get("byteOffset", 0)
-            textures[index] = Image.open(io.BytesIO(binary[start:start + view["byteLength"]])).convert("RGB")
+            img = g["images"][g["textures"][index]["source"]]
+            if "uri" in img:
+                root = Path(base_dir) if base_dir is not None else Path(path).parent
+                textures[index] = Image.open((root / img["uri"]).resolve()).convert("RGB")
+            else:
+                view = g["bufferViews"][img["bufferView"]]
+                start = view.get("byteOffset", 0)
+                textures[index] = Image.open(io.BytesIO(binary[start:start + view["byteLength"]])).convert("RGB")
         return textures[index]
 
     def visit(index, ancestors):
@@ -115,12 +150,12 @@ def geometry(path):
     return np.vstack(verts), np.vstack(faces), np.vstack(colors)
 
 
-def place(source, target, placement):
+def place(source, target, placement, base_dir=None):
     """Add a scene parent for orientation, dimensions, and pivot without destructive remeshing."""
     from core import kit
 
-    g, chunks = read(source)
-    p, _, _ = geometry(source)
+    g, chunks = read(source, allow_external_images=base_dir is not None)
+    p, _, _ = geometry(source, base_dir=base_dir)
     rotation = placement.get("rotation_degrees", [0, 0, 0])
     r = kit.rotation([0, 0, 1], rotation[2]) @ kit.rotation([0, 1, 0], rotation[1]) @ kit.rotation([1, 0, 0], rotation[0])
     p = p @ r.T

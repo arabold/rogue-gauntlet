@@ -1,0 +1,44 @@
+{
+  "builder": "blender_source",
+  "source": "demon_rigged.blend",
+  "rig": "large",
+  "scale": 1.0,
+  "triangle_budget": 13000,
+  "roles": {
+    "Idle": "Idle_A",
+    "Walk": "Walking_A",
+    "Run": "Running_A",
+    "Punch": "Melee_Unarmed_Punch",
+    "Smash": "Melee_Unarmed_Smash",
+    "Slash": "Melee_1H_Slash",
+    "Slam": "Melee_2H_Slam",
+    "Summon": "Summon"
+  },
+  "clips": [
+    "Idle_A",
+    "Walking_A",
+    "Running_A",
+    "Melee_1H_Slash",
+    "Melee_2H_Attack",
+    "Melee_2H_Slam",
+    "Melee_2H_Idle",
+    "Melee_Unarmed_Idle",
+    "Melee_Unarmed_Punch",
+    "Melee_Unarmed_Smash",
+    "Summon",
+    "Hit_A",
+    "Death_A",
+    "Death_A_Pose"
+  ],
+  "loops": ["Idle_A", "Walking_A", "Running_A", "Melee_2H_Idle", "Melee_Unarmed_Idle"],
+  "blender": {
+    "collection": "COL_Demon",
+    "rig_object": "ARM_Demon",
+    "rig_node": "DemonRig",
+    "body_object": "SM_Demon_Torso",
+    "body_node": "DemonBody"
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/demon/demon.glb"
+  }
+}

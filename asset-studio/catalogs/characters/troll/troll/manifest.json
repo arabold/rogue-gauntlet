@@ -1,0 +1,13 @@
+{
+  "key": "troll/troll",
+  "inputs": "722e254b69eb22e7caa2cb9e85aa2e5f6b93bcbb79045050dba3632d00c5523b",
+  "files": {
+    "model.glb": "e36795612104a075016ca6f1e5b51047958182e9d932d163c359918fcb7a07da",
+    "lineup.png": "fc95c98fd619865b8bc1e4c536e29ae664955cce7b41f69053f76ba94ec1dc2c",
+    "lineup.gif": "b537ae794abacd6611785bcec448e439e7e88293619d0732b1b4ac7b0691dfd2",
+    "asset.json": "3af33ecfc3480cc2b6dfb71a11e47c7f0abf2ec9dd05fddba0b936fc8b94f2d0"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

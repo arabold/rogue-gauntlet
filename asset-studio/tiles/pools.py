@@ -9,6 +9,8 @@ over a bed `depth` further down. The game draws the surface with its water shade
 with depth; the exported material is only a translucent stand-in.
 """
 
+from functools import lru_cache
+
 import manifold3d as mf
 import numpy as np
 
@@ -19,12 +21,16 @@ from tiles.geometry import box, ground_slab, rng, rock, smoothstep
 
 HALF = 2.0
 TOP = overlays.FLOOR_TOP
+PIECES = [*overlays.BORDERS, "inner_corner"]
 SOURCE = "floor_foundation_front"
 WALL = "kaykit_00"
 # The foundation's front, measured: plinth (0-.2) and coping (top .2) stand .1 proud of a face recessed between
 # .1 bevels, and its swatch runs from .72 at the foot to .28 at the coping's top.
 HEIGHTS = (0, .2, .3, -.3, -.2, 0)
 SHADES = (.72, .68, .65, .35, .32, .28)
+# Actors walk a shore's bank down to this far below the floor top, about .15 short of the water line; deeper, the bank
+# falls steeply toward the liquid, and the game's curb keeps them out.
+WALK_DEPTH = .14
 
 
 def section(height, thick):
@@ -45,6 +51,7 @@ def turned(piece, degrees):
     return kit.Piece(piece.verts @ rotation.T, piece.faces, piece.slots, normals=normals, uv_t=piece.uv_t)
 
 
+@lru_cache(maxsize=None)
 def bricks():
     """KayKit's accent bricks off the foundation's face, each closed at its back, their backs at z = 0."""
     mesh, _ = kaykit.load(SOURCE)
@@ -58,7 +65,7 @@ def bricks():
         center = (lo + hi) / 2
         out.append(kit.Piece(brick.verts - [center[0], center[1], lo[2]], brick.faces, brick.slots, normals=brick.normals,
                              uv_t=brick.uv_t))
-    return out
+    return tuple(out)
 
 
 def quay(design, piece, variant, family):
@@ -99,6 +106,30 @@ def _bank_height(u, rim, slope, bed_y, top=TOP):
     return top - (top - bed_y) * smoothstep(u - rim, max(slope, 1e-6))
 
 
+def basin_outline(heights, limit, step=.02, tolerance=.04):
+    """Where walking ends on a shore tile: the area whose ground lies below `limit`, as simple XZ polygons
+    `[[x, z], ...]` clipped to the tile and simplified within `tolerance`. It follows the bank's true, concave
+    shoreline, so every bay of dry ground stays walkable, and is exported as the tile's `basin_outline` extras."""
+    from skimage.measure import find_contours
+    axis = np.linspace(-HALF, HALF, int(round(2 * HALF / step)) + 1)
+    x, z = np.meshgrid(axis, axis, indexing="ij")
+    # Dry ground all around the tile closes every contour; the square then cuts them back to its edges.
+    depth = np.pad(limit - heights(x, z), 1, constant_values=-1.0)
+    contours = [(c - 1) * step - HALF for c in find_contours(depth, 0.0)]
+    basin = mf.CrossSection([c.tolist() for c in contours], mf.FillRule.EvenOdd) ^ mf.CrossSection.square((2 * HALF, 2 * HALF), True)
+    polygons = basin.simplify(tolerance).to_polygons()
+    # The game covers the dry ground beside the basin with convex floor pieces, which cannot surround an inland pond.
+    if any(np.abs(polygon).max() < HALF - 1e-3 for polygon in polygons):
+        raise ValueError("A shore basin must reach a tile edge")
+    return [[[round(float(a), 4), round(float(b), 4)] for a, b in polygon] for polygon in polygons]
+
+
+def _smin(a, b, k):
+    """Smooth minimum so shore transitions curve naturally without sharp Voronoi creases."""
+    h = np.clip(0.5 + 0.5 * (b - a) / max(k, 1e-6), 0.0, 1.0)
+    return b * (1.0 - h) + a * h - k * h * (1.0 - h)
+
+
 def shore(design, piece, variant, family):
     """Natural sunken lake or lava pool with diagonal corners, uneven undulating dirt/rock banks and
     shoreline boulders. Honors the pool seam contract (`overlay_seams`) so variants mix and turn freely."""
@@ -111,7 +142,7 @@ def shore(design, piece, variant, family):
     level = TOP - drop
     bed_y = level - depth
     base = bed_y - .12
-    sides = overlays.BORDERS[piece]
+    sides = overlays.BORDERS.get(piece, [])
     r = rng(family, variant, piece, "shore")
     v_idx = ord(variant) - ord("A")
 
@@ -138,10 +169,10 @@ def shore(design, piece, variant, family):
         return w * np.sum(bump_s * np.exp(-(dx * dx + dz * dz) * bump_inv), axis=-1)
 
     def edge_wave(s):
-        """Uneven cove/promontory meander along one tile edge, smoothly 0 at s = +-HALF."""
-        w = smoothstep(HALF - np.abs(s), .52)
+        """Gentle organic cove/promontory meander along one tile edge, smoothly 0 at s = +-HALF."""
+        w = smoothstep(HALF - np.abs(s), .58)
         u = s / HALF
-        primary = np.sin(np.pi * u + p1) * .58 + np.cos(np.pi * 1.5 * u + p2) * .28 + skew * (1.0 - u * u)
+        primary = np.sin(np.pi * u + p1) * .65 + np.cos(np.pi * u + p2) * .25 + skew * (1.0 - u * u)
         return w * wave_amp * primary
 
     def shore_distance(x, z):
@@ -158,49 +189,54 @@ def shore(design, piece, variant, family):
             shift = edge_wave(x) * w_open
             return np.maximum(0.0, dz_n - shift)
         if piece == "corner":
-            # Borders on -Z and -X: bold uneven 45-degree diagonal headland across the corner,
+            # Borders on -Z and -X: rounded organic headland sweeping across the corner,
             # fading smoothly to exact canonical `dz_n` on x = +HALF and `dx_w` on z = +HALF.
             d_box = np.minimum(dx_w, dz_n)
-            w_open = smoothstep(dx_e, .50) * smoothstep(dz_s, .50)
-            # Jagged rocky variation running along the diagonal axis (x - z).
+            w_open = smoothstep(dx_e, .55) * smoothstep(dz_s, .55)
             t_diag = (x - z) / (2 * HALF)
-            jag = wave_amp * .55 * (np.sin(np.pi * 2.0 * t_diag + p1) * .65 + np.cos(np.pi * 3.5 * t_diag + p2) * .35)
+            jag = wave_amp * .30 * (np.sin(np.pi * 1.5 * t_diag + p1) * .70 + np.cos(np.pi * 2.0 * t_diag + p2) * .30)
             d_diag = (dx_w + dz_n - diag_cut) * .72 - jag
-            # Pull the interior bank smoothly toward the jagged diagonal headland.
-            return np.maximum(0.0, d_box - w_open * np.maximum(0.0, d_box - d_diag))
+            d_blended = _smin(d_box, np.maximum(0.0, d_diag), .45)
+            return np.maximum(0.0, d_box + w_open * (d_blended - d_box))
         if piece == "runner":
             # Borders on -Z and +Z: meandering rocky channel / lava fissure; symmetric on x = +-HALF.
-            w_x = smoothstep(HALF - np.abs(x), .50)
+            w_x = smoothstep(HALF - np.abs(x), .55)
             u_x = x / HALF
-            snake = wave_amp * .62 * np.sin(np.pi * u_x + p1) * w_x
-            pinch = wave_amp * .32 * np.cos(np.pi * 1.5 * u_x + p2) * w_x
+            snake = wave_amp * .54 * np.sin(np.pi * u_x + p1) * w_x
+            pinch = wave_amp * .24 * np.cos(np.pi * u_x + p2) * w_x
             d_n = np.maximum(0.0, dz_n - (snake + pinch) * smoothstep(dz_n, .18) * smoothstep(dz_s, .35))
             d_s = np.maximum(0.0, dz_s - (-snake + pinch) * smoothstep(dz_s, .18) * smoothstep(dz_n, .35))
-            return np.minimum(d_n, d_s)
-        # "runner_end": borders on -Z, +Z, -X -> rounded diagonal rocky cove closing the channel.
-        w_e = smoothstep(dx_e, .50)
+            return np.maximum(0.0, _smin(d_n, d_s, .35))
+        if piece == "inner_corner":
+            # NW diagonal land tip at (-HALF, -HALF): hypot(dx_w, dz_n) matches edge's run seam on -Z and -X,
+            # and deepens smoothly past rim + slope to match center's field seam on +X and +Z.
+            d_rad = np.hypot(dx_w, dz_n)
+            w_in = smoothstep(dx_w, .20) * smoothstep(dz_n, .20) * smoothstep(dx_e, .50) * smoothstep(dz_s, .50)
+            angle = np.arctan2(dz_n, dx_w)
+            jag = wave_amp * .14 * np.sin(2.0 * angle + p1)
+            return np.maximum(0.0, d_rad - w_in * jag)
+        # "runner_end": borders on -Z, +Z, -X -> rounded organic rocky cove closing the channel.
+        w_e = smoothstep(dx_e, .55)
         d_box = np.minimum(dx_w, np.minimum(dz_n, dz_s))
-        # Diagonal bevels on both (-X, -Z) and (-X, +Z) corners create a natural rounded/jagged cove head.
-        jag_n = wave_amp * .35 * np.sin(np.pi * (x - z) / HALF + p1)
-        jag_s = wave_amp * .35 * np.cos(np.pi * (x + z) / HALF + p2)
+        jag_n = wave_amp * .22 * np.sin(np.pi * (x - z) / HALF + p1)
+        jag_s = wave_amp * .22 * np.cos(np.pi * (x + z) / HALF + p2)
         d_diag_n = (dx_w + dz_n - (diag_cut - .25)) * .74 - jag_n
         d_diag_s = (dx_w + dz_s - (diag_cut - .25)) * .74 - jag_s
-        d_cove = np.minimum(d_diag_n, d_diag_s)
-        return np.maximum(0.0, d_box - w_e * np.maximum(0.0, d_box - d_cove))
+        d_cove = _smin(d_diag_n, d_diag_s, .45)
+        d_blended = _smin(d_box, np.maximum(0.0, d_cove), .45)
+        return np.maximum(0.0, d_box + w_e * (d_blended - d_box))
 
     def heights(x, z):
         u = shore_distance(x, z)
         h = _bank_height(u, rim, slope, bed_y, top=rim_top)
         r_val = relief(x, z)
         # Keep the dry flat rim strictly level at `rim_top` (matching adjacent floor_cave's seam height)
-        # and only apply organic vertical bumpiness once the bank begins sloping down.
+        # and only apply subtle organic vertical bumpiness once the bank begins sloping down.
         slope_mask = smoothstep(u - rim * .85, .28)
-        h = h + slope_mask * r_val * .09
+        h = h + slope_mask * r_val * .055
         return np.minimum(rim_top, np.maximum(bed_y - .10, h))
 
     bank_slot = design.get("bank_slot", "bank")
-    earth_slot = design.get("earth_slot", "bank_earth")
-    wet_slot = design.get("wet_slot", "bank_wet")
     bed_slot = design.get("bed_slot", "bed")
     rock_slots = list(design.get("rock_tones", ["rock", "rock_dark"]))
     liquid_slot = design.get("liquid_slot", "water")
@@ -209,16 +245,13 @@ def shore(design, piece, variant, family):
         # Open deep-basin centers have no shoreline; a single flat bed box keeps large lakes and lava seas lightweight.
         terrain = box(-HALF, base, -HALF, HALF, bed_y, HALF, bed_slot)
     else:
+        # Shade the entire heightfield through one continuous vertical gradient on `bank_slot` so
+        # alternating triangle diagonals never split into contrasting light/dark zig-zag bands.
         terrain = ground_slab(HALF, heights, lambda *_: bank_slot, base=base, steps=steps)
-        top_count = 2 * steps * steps
-        centers = terrain.verts[terrain.faces[:top_count]].mean(axis=1)
-        cy = heights(centers[:, 0], centers[:, 2])
-        top_slots = np.select(
-            [cy <= level - .16, cy <= level + .14, cy < rim_top - .045],
-            [bed_slot, wet_slot, earth_slot],
-            default=bank_slot,
-        )
-        terrain.slots = np.concatenate([top_slots, terrain.slots[top_count:]])
+        vy = terrain.verts[terrain.faces][:, :, 1]
+        marks_y = [bed_y, level - .14, level + .08, rim_top - .055, rim_top]
+        marks_t = [.95, .78, .56, .24, .05]
+        terrain.uv_t = np.interp(vy, marks_y, marks_t)
     parts = [terrain]
 
     # Chunky faceted shoreline rocks and dry-rim pebbles, kept strictly inside the tile footprint and y <= TOP.
@@ -229,45 +262,37 @@ def shore(design, piece, variant, family):
         b.normals = corner_normals(b.verts, b.faces, crease=crease)
         parts.append(b)
 
+    def scatter(target, attempts, r_lo, r_hi, margin, min_y, max_y, clearance, neighbors, placed_list,
+                squash_fn, center_fn, crease, cap, tag=None):
+        for _ in range(attempts):
+            if len(placed_list) >= target:
+                break
+            rad = float(r.uniform(r_lo, r_hi))
+            lim = HALF - rad * 1.15 - margin
+            bx, bz = float(r.uniform(-lim, lim)), float(r.uniform(-lim, lim))
+            by = float(heights(np.array(bx), np.array(bz)))
+            if by < min_y or by > max_y:
+                continue
+            if any(np.hypot(bx - px, bz - pz) < (rad + pr) * clearance for group in neighbors for px, pz, pr in group):
+                continue
+            placed_list.append((bx, bz, rad))
+            sq = squash_fn()
+            key = (family, variant, piece, round(bx, 3), round(bz, 3)) if tag is None else (
+                family, variant, piece, tag, round(bx, 3), round(bz, 3))
+            place_rock(bx, center_fn(by, rad, sq), bz, rad, sq, crease, cap, key)
+
     if piece != "center":
         # Sample candidate spots along the shoreline slope (where y sits around the liquid level).
         placed = []
-        target_rocks = int(design.get("rocks", 10))
-        for _ in range(180):
-            if len(placed) >= target_rocks:
-                break
-            rad = float(r.uniform(.24, .46))
-            lim = HALF - rad * 1.15 - .05
-            bx, bz = float(r.uniform(-lim, lim)), float(r.uniform(-lim, lim))
-            by = float(heights(np.array(bx), np.array(bz)))
-            if not (level - .55 <= by <= TOP - .04):
-                continue
-            if any(np.hypot(bx - px, bz - pz) < (rad + pr) * .80 for px, pz, pr in placed):
-                continue
-            placed.append((bx, bz, rad))
-            squash = float(r.uniform(.62, .88))
-            center_y = min(by + rad * .18, TOP - rad * squash - .005)
-            place_rock(bx, center_y, bz, rad, squash, 24.0, TOP - .003,
-                       (family, variant, piece, round(bx, 3), round(bz, 3)))
+        target_rocks = max(3, int(design.get("rocks", 10)) // 3) if piece == "inner_corner" else int(design.get("rocks", 10))
+        scatter(target_rocks, 180, .24, .46, .05, level - .55, TOP - .04, .80, (placed,), placed,
+                lambda: float(r.uniform(.62, .88)), lambda by, rad, sq: min(by + rad * .18, TOP - rad * sq - .005),
+                24.0, TOP - .003)
         # Low rocky pebbles embedded into the upper dry headland rim so broad diagonal corners match floor_cave.
         pebbles = []
-        target_pebbles = int(design.get("rim_pebbles", 8))
-        for _ in range(110):
-            if len(pebbles) >= target_pebbles:
-                break
-            rad = float(r.uniform(.10, .20))
-            lim = HALF - rad * 1.15 - .08
-            bx, bz = float(r.uniform(-lim, lim)), float(r.uniform(-lim, lim))
-            by = float(heights(np.array(bx), np.array(bz)))
-            if by < rim_top - .02:
-                continue
-            if (any(np.hypot(bx - px, bz - pz) < (rad + pr) * 1.15 for px, pz, pr in pebbles)
-                    or any(np.hypot(bx - px, bz - pz) < (rad + pr) * 1.15 for px, pz, pr in placed)):
-                continue
-            pebbles.append((bx, bz, rad))
-            # Flat pebble sitting slightly proud of `rim_top` (0.04) while peaking strictly inside y <= TOP (0.05).
-            place_rock(bx, rim_top - rad * .12, bz, rad, .34, 32.0, TOP - .001,
-                       (family, variant, piece, "peb", round(bx, 3), round(bz, 3)))
+        target_pebbles = max(2, int(design.get("rim_pebbles", 8)) // 4) if piece == "inner_corner" else int(design.get("rim_pebbles", 8))
+        scatter(target_pebbles, 110, .10, .20, .08, rim_top - .02, float("inf"), 1.15, (pebbles, placed), pebbles,
+                lambda: .34, lambda by, rad, sq: rim_top - rad * .12, 32.0, TOP - .001, tag="peb")
     elif v_idx > 0 and design.get("center_outcrop", True):
         # Secondary center variant: a small jagged rocky shoal / basalt island rising from the deep basin.
         ox, oz = float(r.uniform(-.55, .55)), float(r.uniform(-.55, .55))
@@ -292,7 +317,10 @@ def shore(design, piece, variant, family):
     lz0 = -HALF + (.03 if (0, -1) in sides else 0.0)
     lz1 = HALF - (.03 if (0, 1) in sides else 0.0)
     parts.append(box(lx0, level - .02, lz0, lx1, level, lz1, liquid_slot))
-    return kit.Piece.merge(*parts)
+    result = kit.Piece.merge(*parts)
+    if piece != "center":
+        result.extras = {"basin_outline": basin_outline(heights, TOP - WALK_DEPTH)}
+    return result
 
 
 STYLES = {"quay": quay, "shore": shore}

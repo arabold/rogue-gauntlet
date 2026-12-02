@@ -117,6 +117,7 @@ public class RoomStyleSamplesTest
 		type.DoorwayPlacement = DoorwayPlacement.SingleEnd;
 		type.DoorChance = type.FrameChance = 0;
 		type.Steps = [];
+		type.Interior = null;
 		bool retried = false;
 		for (ulong seed = 1; seed <= 40 && !retried; seed++)
 		{

@@ -109,7 +109,7 @@ class TileGeometryTest(unittest.TestCase):
         timber = set(recipe.get("design", {}).get("wood_tones", ["wood", "wood_cut"]))
         (_, (y0, y1)) = workflow.FACE_BAND["wall"]
         for stem, (piece, mesh) in build("dungeon/wall_cave", recipe).items():
-            spans = getattr(mesh, "mount_spans", None)
+            spans = getattr(mesh, "extras", {}).get("mount_spans")
             if spans is None:
                 continue
             with self.subTest(stem):
@@ -205,7 +205,7 @@ class TileGeometryTest(unittest.TestCase):
             recipe = workflow.Family(key).recipe()
             pieces = build(key, recipe)
             for stem, (piece, mesh) in pieces.items():
-                self.assertEqual(getattr(mesh, "mount_spans", None), [], f"{stem} should not accept wall decor")
+                self.assertEqual(mesh.extras.get("mount_spans"), [], f"{stem} should not accept wall decor")
                 combined[stem] = (piece, mesh)
         self.assertEqual(workflow.wall_seams(combined)["errors"], [])
 
@@ -233,16 +233,142 @@ class TileGeometryTest(unittest.TestCase):
                 recipe = family.recipe()
                 # Seams and closedness are already checked across every family in test_every_dungeon_family_...;
                 # check shore-specific bounds, diagonal headland geometry, and center shoal outcrop here.
-                for piece, variant in (("corner", "A"), ("edge", "A"), ("runner_end", "A"), ("center", "A"), ("center", "B")):
-                    mesh = family.build_piece(recipe, piece, variant)
+                built = {(piece, variant): family.build_piece(recipe, piece, variant)
+                         for piece, variant in (("corner", "A"), ("edge", "A"), ("inner_corner", "A"), ("runner_end", "A"), ("center", "A"), ("center", "B"))}
+                for (piece, variant), mesh in built.items():
                     self.assertTrue((mesh.verts.min(0) >= lo - 1e-4).all(), f"{key} {piece}_{variant} below pool bounds")
                     self.assertTrue((mesh.verts.max(0) <= hi + 1e-4).all(), f"{key} {piece}_{variant} above pool bounds")
-                corner = family.build_piece(recipe, "corner", "A")
+                corner = built[("corner", "A")]
                 dry_headland = corner.verts[(corner.verts[:, 1] > 0.02) & (corner.verts[:, 0] < -0.5) & (corner.verts[:, 2] < -0.5)]
                 self.assertGreater(len(dry_headland), 10, f"{key} corner should carry a diagonal dry headland")
-                c_a = family.build_piece(recipe, "center", "A")
-                c_b = family.build_piece(recipe, "center", "B")
-                self.assertGreater(len(c_b.faces), len(c_a.faces), f"{key} center_B should include its shoal rock")
+                inner = built[("inner_corner", "A")]
+                inner_tip = inner.verts[(inner.verts[:, 1] > 0.02) & (inner.verts[:, 0] < -1.4) & (inner.verts[:, 2] < -1.4)]
+                self.assertGreaterEqual(len(inner_tip), 3, f"{key} inner_corner should carry a NW dry corner tip")
+                self.assertGreater(len(built[("center", "B")].faces), len(built[("center", "A")].faces),
+                                   f"{key} center_B should include its shoal rock")
+
+    def test_dungeon_palette_exports_external_texture_uri_and_maps_swatches(self):
+        from core import mesh
+        from core.export import dungeon_atlas, export_static
+        family = workflow.Family("dungeon/floor_lake")
+        data = family.recipe()
+        piece = family.build_piece(data, "corner", "A")
+        looks = family.looks(data, family.colors(data))
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "floor_lake_corner_A.glb"
+            export_static(str(glb), "floor_lake_corner_A", piece, materials=looks, crease=30.0,
+                          height_range=workflow.HEIGHT_RANGE["pool"],
+                          shared_atlas=dungeon_atlas(export_dir=data["export"]["folder"]))
+            g, _, acc = mesh.read_glb(str(glb))
+        self.assertEqual(len(g["images"]), 1)
+        img = g["images"][0]
+        self.assertEqual(img["name"], "dungeon_texture")
+        self.assertEqual(img["uri"], "../../kaykit-dungeon-remastered/dungeon_texture.png")
+        self.assertNotIn("bufferView", img)
+        prim = g["meshes"][0]["primitives"][0]
+        uv = acc(prim["attributes"]["TEXCOORD_0"])
+        bank_uv = uv[acc(prim["indices"]).ravel()]
+        self.assertTrue(np.any(np.isclose(bank_uv[:, 0], 5.4 / 8.0, atol=1e-4)))
+        flat_bank = bank_uv[np.isclose(bank_uv[:, 0], 5.4 / 8.0, atol=1e-4)]
+        self.assertGreaterEqual(flat_bank[:, 1].min(), 0.0)
+        self.assertLessEqual(flat_bank[:, 1].max(), 0.25)
+
+    def test_dungeon_palette_supports_semantic_swatches_without_rgb_colors(self):
+        from core import kit, mesh
+        from core.export import dungeon_atlas, export_static
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "semantic.glb"
+            piece = kit.Piece.merge(kit.bevel_box((1, 1, 1), 0.05, "wood"),
+                                    kit.bevel_box((0.5, 0.5, 0.5), 0.02, "stone_light", center=(0, 1, 0)))
+            export_static(str(glb), "semantic", piece,
+                          materials={"stone_light": {"swatch": "kaykit_05", "range": [0.2, 0.8]}},
+                          shared_atlas=dungeon_atlas(export_dir="res://assets/custom-tiles"))
+            g, _, acc = mesh.read_glb(str(glb))
+            self.assertEqual(g["images"][0]["uri"], "../kaykit-dungeon-remastered/dungeon_texture.png")
+            uv = acc(g["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"])
+            # "wood" resolves implicitly via DUNGEON_SWATCHES ((0, 4), 0.45) -> u = 4.45/8
+            self.assertTrue(np.any(np.isclose(uv[:, 0], 4.45 / 8.0, atol=1e-4)))
+            # "stone_light" explicit kaykit_05 -> u = 5.4/8
+            self.assertTrue(np.any(np.isclose(uv[:, 0], 5.4 / 8.0, atol=1e-4)))
+
+    def test_dungeon_palette_refuses_to_snap_a_distant_color(self):
+        from core import kit
+        from core.export import dungeon_atlas, export_static
+        atlas = dungeon_atlas(export_dir="res://assets/custom-tiles")
+        banner = kit.bevel_box((0.3, 0.4, 0.1), 0.02, "cloth")
+        with tempfile.TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "banner.glb"
+            # A dark muted purple is nearest the blue cell; snapping it there would recolor it unnoticed.
+            with self.assertRaisesRegex(ValueError, r"cloth: RGB \(72, 68, 113\) is delta E 1\d\.\d"):
+                export_static(str(glb), "banner", banner, {"cloth": (72, 68, 113)}, shared_atlas=atlas)
+            export_static(str(glb), "banner", banner, {"cloth": (72, 68, 113)},
+                          materials={"cloth": {"swatch": "kaykit_13", "range": [0.4, 0.65]}}, shared_atlas=atlas)
+            # A color on the sheet still snaps without a name.
+            export_static(str(glb), "banner", banner, {"cloth": (97, 39, 135)}, shared_atlas=atlas)
+
+    def test_borrowed_skeleton_decor_keeps_its_kaykit_gradient(self):
+        from core import mesh
+        from core.color_math import srgb_to_lab
+        from core.export import dungeon_atlas, export_static
+        from items import model
+        from prefabs import decor
+        colors, materials = decor.palette()
+        atlas = dungeon_atlas(export_dir="res://assets/custom-tiles/dungeon")
+        export_dir = workflow.REPO / "assets/custom-tiles/dungeon"
+        with tempfile.TemporaryDirectory() as tmp:
+            # The skeleton minion's skull samples KayKit's skeleton sheet, keeping its pale bone and dark sockets.
+            skull = Path(tmp) / "skull.glb"
+            export_static(str(skull), "skull", decor.load("skull"), colors, materials=materials, shared_atlas=atlas)
+            g, _, _ = mesh.read_glb(str(skull))
+            self.assertEqual([image["uri"] for image in g["images"]], ["../../kaykit-skeletons/skeleton_texture.png"])
+            _, _, bone = model.geometry(skull, base_dir=export_dir)
+            lightness = srgb_to_lab(bone)[:, 0]
+            self.assertGreater(lightness.max(), 88)
+            self.assertLess(lightness.min(), 35)
+
+    def test_shore_basin_outline_leaves_every_dry_bay_walkable(self):
+        from tiles import pools
+
+        def inside(polygons, points):
+            """Whether each point lies in the basin, and its distance from the basin's outline."""
+            return (np.logical_xor.reduce([kit._inside(points, polygon) for polygon in polygons]),
+                    np.min([kit._outline_distance(points, polygon) for polygon in polygons], axis=0))
+
+        limit = pools.TOP - pools.WALK_DEPTH
+        for key in ("dungeon/floor_lake", "dungeon/floor_lava"):
+            family = workflow.Family(key)
+            recipe = family.recipe()
+            for piece in ("edge", "corner", "inner_corner", "runner", "runner_end"):
+                with self.subTest(key=key, piece=piece):
+                    built = family.build_piece(recipe, piece, "A")
+                    bank = built.verts[built.faces][built.slots == recipe["design"]["bank_slot"]]
+                    bank = bank.reshape(-1, 3)
+                    within = np.all(np.abs(bank[:, [0, 2]]) < pools.HALF - .05, axis=1)
+                    dry = bank[within & (bank[:, 1] > limit + .03)][:, [0, 2]]
+                    sunk = bank[within & (bank[:, 1] < limit - .08)][:, [0, 2]]
+                    # The outline is simplified within .04, so the bank right at it may fall either side.
+                    hit, near = inside(built.extras["basin_outline"], dry)
+                    self.assertFalse((hit & (near > .05)).any(), "dry bank lies inside the basin")
+                    hit, near = inside(built.extras["basin_outline"], sunk)
+                    self.assertFalse((~hit & (near > .05)).any(), "sunken bank lies outside the basin")
+
+    def test_bridge_families_keep_walkable_deck_within_cell_and_match_open_seams(self):
+        from tiles import bridges
+        lo, hi = np.array(workflow.WITHIN["bridge"][0]), np.array(workflow.WITHIN["bridge"][1])
+        for key in ("dungeon/floor_bridge_plank", "dungeon/floor_bridge_stone"):
+            with self.subTest(key):
+                family = workflow.Family(key)
+                recipe = family.recipe()
+                pieces = build(key, recipe)
+                self.assertEqual(workflow.bridge_seams(pieces)["errors"], [])
+                for stem, (piece, mesh) in pieces.items():
+                    self.assertTrue((mesh.verts.min(0) >= lo - 1e-4).all(), f"{stem} below bridge bounds")
+                    self.assertTrue((mesh.verts.max(0) <= hi + 1e-4).all(), f"{stem} above bridge bounds")
+                    tri = mesh.verts[mesh.faces]
+                    centers = tri.mean(1)
+                    deck_tris = tri[(np.abs(centers[:, 0]) <= 1.1) & (np.abs(centers[:, 2]) <= 1.1)]
+                    self.assertGreater(len(deck_tris), 0, f"{stem} missing central walkable deck")
+                    self.assertLessEqual(deck_tris[:, :, 1].max(), bridges.DECK_TOP + 1e-4, f"{stem} obstructs central deck")
 
 
 class TileWorkflowTest(unittest.TestCase):

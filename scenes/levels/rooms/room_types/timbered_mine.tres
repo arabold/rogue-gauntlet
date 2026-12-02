@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=48 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=49 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -38,6 +38,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/mine.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -121,4 +122,5 @@ Circulation = 0
 Walls = [ExtResource("cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_earth_floor")]
 Steps = [SubResource("CornersStep_2"), SubResource("AlongWallsStep_3"), SubResource("ScatterStep_4"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_5")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("2_roomtype")

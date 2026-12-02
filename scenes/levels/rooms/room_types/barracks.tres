@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=67 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=68 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -50,6 +50,7 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/barracks.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -199,4 +200,5 @@ Floors = [ExtResource("7_light_wood_f"), ExtResource("8_dark_wood_fl"), ExtResou
 Columns = [SubResource("AisleColumns_3")]
 ColumnChance = 0.3
 Steps = [SubResource("AlongWallsStep_4"), SubResource("CenterStep_SharedTable"), SubResource("AlongWallsStep_10"), SubResource("CornersStep_5"), SubResource("ScatterStep_11"), SubResource("WallDecorStep_6"), SubResource("WallDecorStep_7"), SubResource("WallDecorStep_8"), SubResource("ScatterStep_9"), SubResource("AlongWallsStep_warband_arms")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

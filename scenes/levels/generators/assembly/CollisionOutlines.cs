@@ -21,10 +21,12 @@ public readonly record struct SolidOutline(Vector2[] Polygon, float Bottom, floa
 /// </summary>
 public static class CollisionOutlines
 {
+	/// <summary>Props and furniture, doors among them; phasing monsters leave it out of their collision mask.</summary>
+	public const uint PropsLayer = 1 << 4;
 	/// <summary>Actor-only terrain barriers; projectiles and sight ignore this layer.</summary>
 	public const uint WalkingTerrainLayer = 1 << 9;
 	/// <summary>Collision layers that block actors: world, walls, props and walking terrain.</summary>
-	public const uint BlockingLayers = 19 | WalkingTerrainLayer;
+	public const uint BlockingLayers = 1 | 2 | PropsLayer | WalkingTerrainLayer;
 
 	public static SolidOutline FromShape(Shape3D shape, Transform3D transform)
 	{
@@ -35,6 +37,19 @@ public static class CollisionOutlines
 
 	public static SolidOutline FromBox(Aabb box) =>
 		new(Corners(new Rect2(box.Position.X, box.Position.Z, box.Size.X, box.Size.Z)), box.Position.Y, box.End.Y);
+
+	/// <summary>Extrudes a 2D XZ polygon vertically from 0 to <paramref name="height"/> as a convex prism.</summary>
+	public static ConvexPolygonShape3D CreatePrism(Vector2[] polygon, float height)
+	{
+		if (polygon is not { Length: >= 3 }) return null;
+		var points = new Vector3[polygon.Length * 2];
+		for (int i = 0; i < polygon.Length; i++)
+		{
+			points[2 * i] = new Vector3(polygon[i].X, 0f, polygon[i].Y);
+			points[2 * i + 1] = new Vector3(polygon[i].X, height, polygon[i].Y);
+		}
+		return new ConvexPolygonShape3D { Points = points };
+	}
 
 	/// <summary>A shape's extreme points in its own space: a hull's points, a box's corners, or any other shape's bounding corners.</summary>
 	public static Vector3[] Points(Shape3D shape) => shape switch

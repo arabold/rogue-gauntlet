@@ -5,3 +5,5 @@
 [resource]
 resource_name = "Goo-bound"
 script = ExtResource("condition")
+Harmful = true
+StartMessage = "Sticky goo engulfs you — you cannot move!"

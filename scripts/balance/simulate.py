@@ -499,10 +499,10 @@ def report_parity(floors, seed):
     # A realm's ordinary floors are costed by the one before its gatekeeper's.
     floor = {d: {n: floor_cost(n, d - 1) for n in names} for d in GATEKEEPER_DEPTHS}
     boss = {d: {n: floor_cost(n, d) + costs[n][3][d] for n in names} for d in GATEKEEPER_DEPTHS}
-    realm = {d: {n: (P.REALM_SIZE - 1) * floor[d][n] + boss[d][n] for n in names} for d in GATEKEEPER_DEPTHS}
+    realm = {d: {n: (d - M.realm_depths(d)[0]) * floor[d][n] + boss[d][n] for n in names} for d in GATEKEEPER_DEPTHS}
     print(f"Health lost relative to the class mean ({P.REFERENCE_SKILL} skill, no potions, {floors} samples). "
           "Below 1 is stronger; * = outside tolerance.\n")
-    print(f"Realm: {P.REALM_SIZE} floors and the gatekeeper (parity, +-{P.PARITY_TOLERANCE:.0%})")
+    print(f"Realm: its floors and the gatekeeper (parity, +-{P.PARITY_TOLERANCE:.0%})")
     parity_table(realm, P.PARITY_TOLERANCE)
     print(f"Ordinary floor, the one before the gatekeeper's (matchup, +-{P.MATCHUP_TOLERANCE:.0%})")
     parity_table(floor, P.MATCHUP_TOLERANCE)

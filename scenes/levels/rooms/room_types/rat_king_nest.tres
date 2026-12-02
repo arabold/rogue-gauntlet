@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=35 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/vermin.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
@@ -109,4 +110,5 @@ DoorChance = 0.3
 Walls = [ExtResource("17_ruined_walls"), ExtResource("18_slimy_walls")]
 Floors = [ExtResource("19_silt_floor"), ExtResource("20_flagstones_ruined_flo")]
 Steps = [SubResource("step_heap"), SubResource("step_nests"), SubResource("step_webs"), SubResource("step_gnawed"), SubResource("step_door_torches")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

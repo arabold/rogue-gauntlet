@@ -1,0 +1,169 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/custom-monsters/undead/ghost.glb" id="model"]
+[ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_definition.tres" id="definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_animation.tres" id="combat_animation"]
+[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate"]
+[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_poise.tres" id="poise_definition"]
+[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
+
+[sub_resource type="AnimationNodeAnimation" id="idle"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="glide_clip"]
+animation = &"Glide"
+
+[sub_resource type="AnimationNodeTimeScale" id="glide_speed"]
+
+[sub_resource type="AnimationNodeBlendTree" id="glide"]
+nodes/Animation/node = SubResource("glide_clip")
+nodes/Animation/position = Vector2(0, 0)
+nodes/TimeScale/node = SubResource("glide_speed")
+nodes/TimeScale/position = Vector2(160, 0)
+nodes/output/position = Vector2(320, 0)
+node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
+
+[sub_resource type="AnimationNodeAnimation" id="hit"]
+animation = &"Hit"
+
+[sub_resource type="AnimationNodeAnimation" id="death"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="dead"]
+animation = &"Dead"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="start_idle"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="idle_walk"]
+xfade_time = 0.2
+advance_mode = 2
+advance_expression = "IsMoving"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="walk_idle"]
+xfade_time = 0.2
+advance_mode = 2
+advance_expression = "!IsMoving"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="into_hit"]
+advance_mode = 2
+advance_expression = "IsKnockedBack"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="hit_idle"]
+advance_mode = 2
+advance_expression = "!IsKnockedBack"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="into_death"]
+advance_mode = 2
+advance_expression = "IsDead"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="death_dead"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="movement_tree"]
+states/Dead/node = SubResource("dead")
+states/Dead/position = Vector2(820, 100)
+states/Dying/node = SubResource("death")
+states/Dying/position = Vector2(640, 100)
+states/Hit/node = SubResource("hit")
+states/Hit/position = Vector2(440, 220)
+states/Idle/node = SubResource("idle")
+states/Idle/position = Vector2(240, 100)
+states/Start/position = Vector2(60, 100)
+states/Walking/node = SubResource("glide")
+states/Walking/position = Vector2(240, 320)
+transitions = ["Start", "Idle", SubResource("start_idle"), "Idle", "Walking", SubResource("idle_walk"), "Walking", "Idle", SubResource("walk_idle"), "Idle", "Hit", SubResource("into_hit"), "Walking", "Hit", SubResource("into_hit"), "Hit", "Idle", SubResource("hit_idle"), "Idle", "Dying", SubResource("into_death"), "Walking", "Dying", SubResource("into_death"), "Hit", "Dying", SubResource("into_death"), "Dying", "Dead", SubResource("death_dead")]
+
+[sub_resource type="CapsuleShape3D" id="hurt_shape"]
+radius = 0.45
+height = 1.7
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.45
+height = 1.1
+
+[node name="Ghost" instance=ExtResource("base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
+collision_mask = 583
+Definition = ExtResource("definition")
+ActionGate = NodePath("ActorActionGateComponent")
+BodyShape = NodePath("CollisionShape3D")
+
+[node name="GhostModel" parent="Pivot" index="0" instance=ExtResource("model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+
+[node name="GhostBody" parent="Pivot/GhostModel/GhostRig/Skeleton3D" index="0"]
+layers = 8
+
+[node name="EnemyBehaviorComponent" parent="." index="1"]
+
+[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
+root_node = NodePath("../../Pivot/GhostModel")
+tree_root = SubResource("movement_tree")
+advance_expression_base_node = NodePath("..")
+anim_player = NodePath("../../Pivot/GhostModel/AnimationPlayer")
+
+[node name="Navigation" parent="EnemyBehaviorComponent"]
+Layer = 2
+
+[node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
+ActionGate = NodePath("../ActorActionGateComponent")
+MaxTurnRate = 360.0
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
+position = Vector3(0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
+position = Vector3(0, 1.0, 0)
+shape = SubResource("hurt_shape")
+
+[node name="DeathComponent" parent="."]
+Delay = 1.8
+FadeDuration = 1.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, 0)
+shape = SubResource("body_shape")
+
+[node name="Nameplate" parent="."]
+position = Vector3(0, 2.05, 0)
+
+[node name="AttackCue" parent="."]
+position = Vector3(0, 2.7, 0)
+
+[node name="CombatAnimationComponent" parent="."]
+AnimationPlayerPath = NodePath("../Pivot/GhostModel/AnimationPlayer")
+AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
+Profile = ExtResource("combat_animation")
+
+[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
+script = ExtResource("gate")
+AnimationProfile = ExtResource("defense_animation")
+AnimationComponent = NodePath("../CombatAnimationComponent")
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate", "Movement")]
+ActionGate = NodePath("../ActorActionGateComponent")
+Movement = NodePath("../MovementComponent")
+
+[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
+ActionGate = NodePath("../ActorActionGateComponent")
+Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
+
+[node name="MovementEffectsComponent" parent="."]
+Enabled = false
+
+[node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion")]
+Movement = NodePath("../MovementComponent")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+NaturalLocomotionSpeed = 3.5
+
+[editable path="Pivot/GhostModel"]

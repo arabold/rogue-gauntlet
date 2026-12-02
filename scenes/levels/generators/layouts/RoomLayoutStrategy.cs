@@ -250,6 +250,21 @@ public abstract partial class RoomLayoutStrategy : Resource
 			(corner & 2) == 0 ? 2 : map.Height - 3);
 	}
 
+	protected static float ScoreInwardConnectors(
+		Vector2I pos,
+		MapData rm,
+		IReadOnlyList<(Vector2I Tile, Vector2I Direction)> connectors,
+		Vector2 towards)
+	{
+		var directionToTarget = (towards - RectCenter(pos, rm)).Normalized();
+		float score = 0f;
+		foreach (var (_, dir) in connectors)
+		{
+			score += directionToTarget.Dot(new Vector2(dir.X, dir.Y));
+		}
+		return score;
+	}
+
 	protected static float ScoreCornerEntrance(
 		MapData map,
 		Vector2I pos,
@@ -259,15 +274,8 @@ public abstract partial class RoomLayoutStrategy : Resource
 		float inwardWeight)
 	{
 		var mapCenter = new Vector2(map.Width * 0.5f, map.Height * 0.5f);
-		var center = RectCenter(pos, rm);
-		float cornerScore = -center.DistanceTo(cornerTarget);
-		var toCenter = (mapCenter - center).Normalized();
-		float inward = 0f;
-		foreach (var (_, dir) in connectors)
-		{
-			inward += toCenter.Dot(new Vector2(dir.X, dir.Y));
-		}
-		return cornerScore + inward * inwardWeight;
+		float cornerScore = -RectCenter(pos, rm).DistanceTo(cornerTarget);
+		return cornerScore + ScoreInwardConnectors(pos, rm, connectors, mapCenter) * inwardWeight;
 	}
 
 	private static bool[,] BuildDilatedMask(MapData map, int buffer)

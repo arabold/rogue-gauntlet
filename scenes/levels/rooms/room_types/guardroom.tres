@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=72 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=73 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -54,6 +54,7 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/guard.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -205,4 +206,5 @@ MaxDoorways = 3
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_pillared_wal"), ExtResource("x_key_alcove_walls")]
 Floors = [ExtResource("5_stone_floor"), ExtResource("7_dark_wood_fl"), ExtResource("8_planked_ston"), ExtResource("x_planks_dark_floor"), ExtResource("x_flagstones_floor")]
 Steps = [SubResource("CenterStep_2"), SubResource("AlongWallsStep_9"), SubResource("AlongWallsStep_3"), SubResource("CornersStep_4"), SubResource("WallDecorStep_5"), SubResource("WallDecorStep_6"), SubResource("WallDecorStep_7"), SubResource("WallDecorStep_8"), SubResource("ScatterStep_undead_remains"), SubResource("ScatterStep_decay"), SubResource("CornersStep_decay_webs"), SubResource("AlongWallsStep_warband_arms")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

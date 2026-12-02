@@ -11,9 +11,9 @@ public partial class HealingBuff : PeriodicBuff
 {
 	[Export(PropertyHint.Range, "0,100,0.01,or_greater")] public float HealthPointsPerTick { get; set; }
 
-	/// <summary>Regeneration only helps a hurt target.</summary>
+	/// <summary>Regeneration only helps a hurt target, or one it cures of an affliction.</summary>
 	public override bool IsUsefulOn(IBuffTarget target) => base.IsUsefulOn(target)
-		&& (HealthPointsPerTick <= 0 || target.Health?.Fraction < 1);
+		&& (HealthPointsPerTick <= 0 || Healing.Helps(target, CuresAfflictions));
 
 	public override void OnTick(IBuffTarget target)
 	{

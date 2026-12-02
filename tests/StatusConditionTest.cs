@@ -93,23 +93,64 @@ public partial class StatusConditionTest
 	}
 
 	[TestCase]
-	public void CuredConditionsEndEveryBuffImposingThemAndNothingElse()
+	public void HealingEndsTimedAfflictionsButNotBoonsOrHolds()
 	{
 		(BuffController controller, var changes) = NewController();
-		var blinded = new StatusCondition();
-		var poisoned = new StatusCondition();
+		var blinded = new StatusCondition { Harmful = true };
+		var confused = new StatusCondition { Harmful = true };
+		var slowed = new StatusCondition { Harmful = true };
+		var ironSkin = new StatusCondition();
 		var blindness = new CountingBuff { Name = "Blindness", Duration = 5f, Condition = blinded };
 		controller.ApplyBuff(blindness);
 		controller.ApplyBuff(new CountingBuff { Name = "Blindness", Duration = 9f, Condition = blinded });
-		controller.ApplyBuff(new CountingBuff { Name = "Poison", Duration = 5f, Condition = poisoned });
+		controller.ApplyBuff(new CountingBuff { Name = "Confusion", Duration = 5f, Condition = confused });
+		controller.ApplyBuff(new CountingBuff { Name = "Iron Skin", Duration = 5f, Condition = ironSkin });
+		// A slowing field holds its slow for as long as the hero stands in it.
+		controller.SetPersistentStatus(slowed, new object(), true);
+		AssertBool(controller.HasCurableAffliction).IsTrue();
 
-		controller.ApplyBuff(new CountingBuff { Name = "Healing", Duration = 3f, CuredConditions = [blinded] });
+		controller.ApplyBuff(new CountingBuff { Name = "Healing", Duration = 3f, CuresAfflictions = true });
 
 		AssertBool(controller.HasCondition(blinded)).IsFalse();
-		AssertBool(controller.HasCondition(poisoned)).IsTrue();
+		AssertBool(controller.HasCondition(confused)).IsFalse();
+		AssertBool(controller.HasCondition(ironSkin)).IsTrue();
+		AssertBool(controller.HasCondition(slowed)).IsTrue();
+		AssertBool(controller.HasCurableAffliction).IsFalse();
 		AssertInt(blindness.RemoveCount).IsEqual(1);
-		AssertInt(controller.ActiveBuffs.Count).IsEqual(2);
-		AssertInt(changes()).IsEqual(4);
+		AssertInt(controller.ActiveBuffs.Count).IsEqual(3);
+		AssertInt(changes()).IsEqual(6);
+	}
+
+	[TestCase]
+	public void AnEscalatingBuffDeepensOneStepPerApplicationAndStartsOverAfterItsPeak()
+	{
+		(BuffController controller, _) = NewController();
+		StatusCondition[] steps = [new() { Harmful = true }, new() { Harmful = true }, new() { Harmful = true }];
+		var peak = new Buff { Name = "Freeze", Duration = 1.5f, Condition = steps[2] };
+		var chill = new Buff { Name = "Chill", Duration = 4f, Condition = steps[0],
+			EscalatesTo = new Buff { Name = "Deep chill", Duration = 4f, Condition = steps[1], EscalatesTo = peak } };
+		int Deepest() => System.Array.FindLastIndex(steps, controller.HasCondition);
+
+		for (int step = 0; step < steps.Length; step++)
+		{
+			AssertInt((int)controller.ApplyBuff(chill)).IsEqual((int)BuffApplication.Applied);
+			// Each deeper step replaces the one it grew from.
+			AssertInt(Deepest()).IsEqual(step);
+			AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
+		}
+		// At the peak another application neither stacks nor holds it on, and once it ends the chain starts over.
+		controller.ActiveBuffs[0]._PhysicsProcess(1.0);
+		AssertInt((int)controller.ApplyBuff(chill)).IsEqual((int)BuffApplication.Rejected);
+		controller.ActiveBuffs[0]._PhysicsProcess(1.0);
+		controller._PhysicsProcess(0.0);
+		AssertInt(Deepest()).IsEqual(-1);
+		controller.ApplyBuff(chill);
+		AssertInt(Deepest()).IsEqual(0);
+
+		// A chain that loops back never ends, so it is not a valid buff.
+		var loop = new Buff { Name = "Loop", Duration = 1f };
+		loop.EscalatesTo = new Buff { Name = "Back", Duration = 1f, EscalatesTo = loop };
+		AssertBool(loop.IsValid).IsFalse();
 	}
 
 	[TestCase]

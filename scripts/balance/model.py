@@ -614,8 +614,18 @@ def authored_depth(depth: int) -> float:
     therefore holds fewer, relatively stronger monsters, and its last more, weaker ones. A gatekeeper is authored for
     its own floor.
     """
-    realm = (depth - 1) // P.REALM_SIZE
-    return realm * P.REALM_SIZE + (P.REALM_SIZE + 1) / 2
+    first, last = realm_depths(depth)
+    return (first + last) / 2
+
+
+def realm_depths(depth: int) -> tuple[int, int]:
+    """The first and last depth of the realm holding `depth` (`params.REALMS`); below the last realm, the last realm's."""
+    first = 1
+    for floors in P.REALMS:
+        if depth < first + floors:
+            return first, first + floors - 1
+        first += floors
+    return first - P.REALMS[-1], first - 1
 
 
 def curse_penalty(stat: str, tier: int) -> list[tuple[int, int]]:
@@ -731,7 +741,7 @@ def gauntlet_cost(h: Hero) -> float:
 
 def is_gatekeeper_floor(depth: int) -> bool:
     """The last floor of each realm holds its gatekeeper."""
-    return depth % P.REALM_SIZE == 0
+    return depth == realm_depths(depth)[1]
 
 
 def floor_budget(depth: int) -> float:

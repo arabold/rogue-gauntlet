@@ -31,3 +31,13 @@ Room props follow the [room furnishing workflow](../../../asset-studio/README.md
 - **Pack render:** regenerate `asset-studio/prompts/world-props-reference.png` with the same script. Use the knight, `barrel_large`, `chest`, `bed_decorated`, `table_long`, `wall` and `crates_stacked` at yaw 30, cropped to the floor band.
 
 Keep gameplay properties in the Godot scenes and resources. Use project-native names in code and asset identifiers. An art reference or concept prompt can name KayKit for style matching.
+
+## Shared Dungeon Palette Policy
+
+All newly generated assets should sample KayKit's shared `assets/kaykit-dungeon-remastered/dungeon_texture.png` 8x4 swatch sheet rather than baking duplicate per-asset `*_surface_palette.png` textures:
+- **Modular tiles (`asset-studio/tilesets/`):** Set `"palette": "dungeon"` and map material slots with `"swatch"` (`"kaykit_rc"` or semantic names such as `"wood"`, `"stone_light"`) and optional `"range"`; `"colors"` is optional when swatches are specified.
+- **Room furnishings & world props:** Set `"color_mode": "world"`. `items/world_surface.py` maps every slot onto a named pack swatch and exports with an external relative URI, sampled like KayKit's own props.
+- **Standalone items (`asset-studio/objects/`):** Set `"atlas": "dungeon"` and name a `"swatch"` (optional `"range"`) in `"materials"` for every slot whose look matters.
+- **Characters & monsters (`core.export.export`):** Pass `shared_atlas=dungeon_atlas(export_dir="res://<export folder>")`.
+- **Unnamed slots:** A slot without a swatch snaps its RGB onto the nearest swatch stop only within `MAX_SWATCH_DELTA_E` (`core/export.py`); farther colors fail the build. Do not rely on snapping to pick a color: name the cell, checking its hue against the sheet, and compare the export with the original side by side.
+- **Contrast before hue:** Slight hue shifts onto the palette are fine; flattened gradients and lost contrast (a skull's eye sockets) are not. Faces borrowed from the skeleton pack (`kay_skeleton_rc`) keep sampling its `skeleton_texture.png` for that reason.

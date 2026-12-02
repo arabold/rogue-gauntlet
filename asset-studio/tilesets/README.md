@@ -16,7 +16,8 @@ The studio owns the art only. Mesh libraries, collision, navigation, realm palet
 | wall (cave only) | `wall_Tsplit`, `wall_crossing`, `wall_doorway`, `wall_gated`, `wall_half_endcap`, `pillar`, `gate_leaf` | KayKit's T-split (x in [-2, 2], z in [-0.5, 2]), crossing (x, z in [-2, 2]), doorway and gate (wall footprint; KayKit's 2 by 2.8 door opening at x in [-1, 1]), half endcap (x in [-2, 0]); pillar x, z in [-0.75, 0.75]; gate leaf x in [-0.16, 1.8] about its hinge | `wall_Tsplit`, `wall_crossing`, `wall_doorway`, `wall_gated`, `wall_half_endcap` |
 | overlay | `center`, `edge`, `corner`, `runner`, `runner_end` | x, z in [-2, 2], resting on a floor top (y 0.05) | none; rugs are new |
 | inlay | `channel`, `pool` | KayKit's grate footprints: x in [-2, 2], z in [-1, 1] (channel) or [-2, 2] (pool), rim top at 0.05 | `floor_tile_grate`, `floor_tile_big_grate` |
-| pool | `center`, `edge`, `corner`, `runner`, `runner_end` | x, z in [-2, 2], from the bed (about -1.65) to the quay coping at the floor top (0.05) | none; pools are new |
+| pool | `center`, `edge`, `corner`, `inner_corner`, `runner`, `runner_end` | x, z in [-2, 2], from the bed (about -1.65) to the quay coping or organic shore rim at the floor top (0.05) | none; pools are new |
+| bridge | `straight`, `end`, `single`, `turn`, `tee`, `cross` | x, z in [-2, 2], deck top at <= 0.05 (`DECK_TOP`), lower piers/pilings to -1.35, open ends meet symmetrically along tile borders | none; bridges are new |
 
 Builds fail when a tile leaves its footprint, is not a closed solid, or exceeds the recipe's triangle budget. Two wall styles relax this on the faces only, never on the ends: cave boulders may sit up to 0.25 inside the footprint, and dressing on KayKit walls may stand up to 0.15 proud of the faces and 0.25 above the cap. Built walls still have to keep KayKit's face depth (below). Dressed walls keep KayKit's open panel meshes (a carving may remove a few open accent bricks, never add defects); everything added must be closed.
 
@@ -28,7 +29,7 @@ A floor pattern repeats every **2 units** (the small tile), in pattern space anc
 - Cells crossing a tile edge are cut flush there and take their tone and height from their periodic class only, so the neighbor tile continues the very same board or brick. Plank joints never fall on a tile edge, so the old repeating stair-step of KayKit's wood floor cannot appear.
 - Ground (dirt, cave) is a height field whose variant relief fades to zero value and slope at the edge, with normals taken from the field itself, so lighting is continuous.
 - Shading uses a fixed height range per kind, so neighbors land on the same palette ramp whatever their own relief.
-- Tiles share KayKit's material (no metal, roughness 0.45). Every face drawn from a KayKit texture keeps its swatch, its position on that swatch's gradient and the swatch's exact gradient, copied into our palette; KayKit props with flat material colors keep those colors and their roughness and metal. Measured against the originals under the same light, walls, props, the skull and shelf boards match within a few RGB values. Floors that sit beside KayKit's use its floor-stone swatch and seam in light bevel rims rather than dark grout. The one remaining difference is KayKit's faint texture grain.
+- Tiles share KayKit's material (no metal, matte roughness `0.85` to match `assets/kaykit_matte_import.gd`, or authored metallic/gloss for iron/gold/slime). Families setting `"palette": "dungeon"` reference KayKit's shared `dungeon_texture.png` directly via external glTF image URI (no duplicate `*_surface_palette.png` texture), mapping each material slot onto a KayKit 8x4 swatch (`"swatch": "kaykit_rc"`, optional `"range": [t0, t1]`) or preserving KayKit's source swatch/gradient UVs on derived tiles. Floors that sit beside KayKit's use its floor/dirt swatch (`kaykit_05`) so colors, grain, and VRAM DXT1 compression match seamlessly.
 
 Tiles assume **one orientation** (only whole-room quarter turns), like the wood floors today. Variety comes from more variants, not from random rotation. Wall ends are symmetric front to back, so wall pieces still turn freely. Rug pieces turn by design: their field motif survives quarter turns and their border motifs are mirror-symmetric.
 
@@ -76,8 +77,10 @@ A family whose face carries structure that decor must not cover, such as cave po
 | `carpet_red`, `carpet_blue` | overlay / carpet | Rugs of any size and runners of any length |
 | `floor_water` | inlay / water | Sewer channels (4x2, laid in runs) and basins (4x4): KayKit's grate rim and shaft without the bars, still water just under the rim, scum islands on later variants |
 | `floor_pool` | pool / quay | Deep water sunk into the floor: open water over a dark bed, with quay walls in KayKit's foundation profile, swatch and accent bricks on bordered sides |
-| `floor_lake` | pool / shore | Natural subterranean lake sunk into cave ground: organic undulating dirt/rock banks, diagonal jagged corner headlands, shoreline boulders, embedded rim pebbles and a shoal rock variant (`center_B`); dry outer rim matches `floor_cave` |
-| `floor_lava` | pool / shore | Molten lava pool sunk into cave ground: charred volcanic slopes, angular dark basalt shoreline boulders, diagonal headlands, rim pebbles and a basalt island variant (`center_B`); dry outer rim matches `floor_cave` |
+| `floor_lake` | pool / shore | Natural subterranean lake sunk into cave ground: organic undulating dirt/rock banks, diagonal jagged corner headlands, `inner_corner` outer peninsula corners, shoreline boulders, embedded rim pebbles and a shoal rock variant (`center_B`); dry outer rim matches `floor_cave` |
+| `floor_lava` | pool / shore | Molten lava pool sunk into cave ground: charred volcanic slopes, angular dark basalt shoreline boulders, diagonal headlands, `inner_corner` lava corners, rim pebbles and a basalt island variant (`center_B`); dry outer rim matches `floor_cave` |
+| `floor_bridge_plank` | bridge / plank | Timber plank boardwalk bridges with wooden posts and rails on closed sides (`straight`, `end`, `single`, `turn`, `tee`, `cross`) and pilings extending down into lake beds |
+| `floor_bridge_stone` | bridge / stone | Gothic carved-stone bridges with stone parapets (`straight`, `end`, `single`, `turn`, `tee`, `cross`) and deep masonry piers reaching beneath molten lava |
 
 Floor and wall families build four variants of each main piece by default; earth and cave floors build six because loose stones make repeats easier to spot. Add letters to `pieces` for more. Dressed walls derive from `assets/kaykit-dungeon-remastered` (CC0), so their exports carry that provenance. A breach is KayKit's own `wall_broken`. Their dressings follow `dungeon_walls.reference.png`, an AI concept sheet.
 
@@ -97,9 +100,15 @@ Authored borders face local -z (`edge`), -z and -x (`corner`), both z sides (`ru
   "name": "Oak plank floor",
   "kind": "floor",
   "style": "planks",
+  "palette": "dungeon",
   "design": {"plank_width": 0.4, "min_length": 0.9, "max_length": 2.4, "margin": 0.45},
-  "colors": {"plank": [150, 92, 60], "plank_light": [162, 102, 66], "plank_dark": [134, 80, 52],
-             "plank_warm": [156, 88, 54], "grout": [62, 40, 30]},
+  "materials": {
+    "plank": {"swatch": "kaykit_04", "range": [0.32, 0.68]},
+    "plank_light": {"swatch": "kaykit_02", "range": [0.45, 0.8]},
+    "plank_dark": {"swatch": "kaykit_04", "range": [0.55, 0.9]},
+    "plank_warm": {"swatch": "kaykit_04", "range": [0.25, 0.58]},
+    "grout": {"swatch": "kaykit_07", "range": [0.65, 0.96]}
+  },
   "pieces": {"large": ["A", "B", "C", "D"], "small": ["A", "B", "C", "D"]},
   "budget": {"triangles": 1200},
   "export": {"folder": "res://assets/custom-tiles/dungeon"}
@@ -108,7 +117,7 @@ Authored borders face local -z (`edge`), -z and -x (`corner`), both z sides (`ru
 
 A recipe may name its selected concept image (`reference`, beside the recipe, with its exact prompt beside it (`wall_cave.reference.prompt.txt`)); concepts guide the design and are not geometry. `wall_cave.reference.png` is the AI concept sheet the cave pieces follow.
 
-Every slot a builder uses needs a color; `materials` overrides roughness, crease or the exact `[light, shadow]` ramp per slot (the cave rock uses KayKit swatch 07, the rubble color), and the recipe-level `ramp` softens or strengthens the default light/shadow factors. Tiles are named after the family and piece, KayKit style: `floor_planks_large_A`, `wall_ashlar_half_B`, `carpet_red_corner_A`. `studio.py tile schema` prints the full schema.
+With `"palette": "dungeon"`, every slot resolves via `"materials.<slot>.swatch"` (`kaykit_rc` or semantic swatch names such as `"wood"`, `"stone_light"`, `"gold"`) with an optional `"range"`, and `"colors"` is optional. A slot without `"swatch"` snaps its `"colors"` RGB onto the nearest swatch stop in CIE Lab only within `MAX_SWATCH_DELTA_E` ([`core/export.py`](../core/export.py)); a farther color fails the build, so the recipe (or, for KayKit's decor, `prefabs/decor.py`'s `DUNGEON_CELLS`) names the cell that keeps its hue and tone. Faces borrowed from the skeleton pack (`kay_skeleton_rc` slots, such as the crypt skulls) keep sampling its `assets/kaykit-skeletons/skeleton_texture.png` as a second shared texture, since no dungeon cell carries their light-to-dark bone gradient. Non-dungeon recipes require `"colors"` for every slot a builder uses; `materials` overrides roughness, crease or an explicit `[light, shadow]` ramp per slot. Tiles are named after the family and piece, KayKit style: `floor_planks_large_A`, `wall_ashlar_half_B`, `carpet_red_corner_A`. `studio.py tile schema` prints the full schema.
 
 Main `design` parameters per style (see the builders for all):
 
@@ -122,9 +131,11 @@ Main `design` parameters per style (see the builders for all):
 - `carpet` (`tiles/overlays.py`): `inset`, `band`, `stripe`, `motif`, fringe spacing.
 - `water` (`tiles/inlays.py`): `source` (the KayKit grate per piece), water `level` and `depth`. Tile edges must equal the source grate's.
 - `quay` (`tiles/pools.py`): `drop` (surface below the floor top), `depth` (bed below the surface), wall `thickness`. Pieces turn like rug pieces; edges are checked by role as rug edges are, walled ends against each other.
-- `shore` (`tiles/pools.py`): organic sunken basin with undulating banks, diagonal jagged corner headlands, shoreline boulders, embedded rim pebbles, and an optional central shoal/island on `center_B`. `rim_top`, `drop`, `depth`, `rim` (nominal flat dry rim width), `slope`, `wave` (bank undulation), `diagonal` (diagonal headland size), `rocks`, `rim_pebbles`, `center_outcrop`.
+- `shore` (`tiles/pools.py`): organic sunken basin with undulating banks, diagonal jagged corner headlands, shoreline boulders, embedded rim pebbles, and an optional central shoal/island on `center_B`; every piece but the center exports its `basin_outline` for collision. `rim_top`, `drop`, `depth`, `rim` (nominal flat dry rim width), `slope`, `wave` (bank undulation), `diagonal` (diagonal headland size), `rocks`, `rim_pebbles`, `center_outcrop`.
 
-Liquid slots (`water`, `lava`) export as a translucent stand-in (`alpha` in `materials`); `register_custom_tiles.gd` replaces every translucent surface with the matching runtime shader (`lake.tres` for `floor_lake_*`, `lava.tres` using [lava.gdshader](../../scenes/levels/dungeon/water/lava.gdshader) for `floor_lava_*`, and `water.tres` using [water.gdshader](../../scenes/levels/dungeon/water/water.gdshader) for `floor_pool_*` and `floor_water_*`), gives channels and basins their KayKit grate's collision and navigation, and gives pool pieces no navigation and a blocking curb (with a flat walkable floor slab plus chamfered curb on shore `corner` and `runner_end` pieces so actors can cross their dry diagonal headlands), since `PoolStep` lays them as props over a pit.
+- `bridge` (`tiles/bridges.py`): six piece builders (`straight`, `end`, `single`, `turn`, `tee`, `cross`) in `"plank"` or `"stone"` style with fixed deck height `DECK_TOP = 0.05` (`FLOOR_TOP`), `FOOT_Y = -1.35`, open-end apron seams along `±HALF`, and closed guardrails/parapets along non-connected sides.
+
+Liquid slots (`water`, `lava`) export as a translucent stand-in (`alpha` in `materials`); `register_custom_tiles.gd` replaces every translucent surface with the matching runtime shader (`lake.tres` for `floor_lake_*`, `lava.tres` using [lava.gdshader](../../scenes/levels/dungeon/water/lava.gdshader) for `floor_lava_*`, and `water.tres` using [water.gdshader](../../scenes/levels/dungeon/water/water.gdshader) for `floor_pool_*` and `floor_water_*`), and builds collision from the data tiles export as glTF extras: bridges collide under their deck (`deck_spans`, `tiles/bridges.py`), and lake and lava shores by their basin outline (`basin_outline`, `tiles/pools.py`), so their dry bank is walkable up to the water. Quay pools and lake and lava centers block their whole tile with a low curb; channels and basins keep their KayKit grate's collision. The script's header describes each rule.
 
 ## Commands
 

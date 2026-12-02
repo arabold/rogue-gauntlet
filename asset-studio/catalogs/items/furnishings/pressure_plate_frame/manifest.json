@@ -1,0 +1,89 @@
+{
+  "key": "furnishings/pressure_plate_frame",
+  "inputs": "77e0cd125dd5526a2af4a8e68d4e6fca906e2efae60b7410d82dd5edb92cdb8a",
+  "files": {
+    "pressure_plate_frame.glb": "5eac82e0bec717720d940b5e4e52f829977bef47d6f94d8726821b086ab341d8",
+    "lineup.png": "2730e9e2e2344e5e7a9f57612bca913519db98f1d7f7fe2b60c61c2a99ad7a6d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 480,
+      "bounds": [
+        [
+          -0.9800000190734863,
+          -0.11999999731779099,
+          -0.9736373424530029
+        ],
+        [
+          0.9800000190734863,
+          0.1850000023841858,
+          0.9736373424530029
+        ]
+      ],
+      "dimensions": [
+        1.9600000381469727,
+        0.3049999997019768,
+        1.9472746849060059
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.1564251769354278
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "backend": "procedural",
+      "builder": "furnishing",
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 2000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 35,
+      "materials": {
+        "iron": {
+          "crease": 40
+        },
+        "iron_dark": {
+          "crease": 40
+        },
+        "steel": {
+          "crease": 40
+        }
+      },
+      "name": "Pressure Plate Frame",
+      "reference": "res://asset-studio/objects/furnishings/pressure_plate-reference.png",
+      "design": {
+        "kind": "pressure_plate",
+        "part": "frame"
+      },
+      "export": {
+        "glb": "res://assets/custom-props/traps/pressure_plate_frame.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "The pressure plate's thin iron frame with domed corner posts, a separate model because only the plate moves; concept shared with pressure_plate. No gameplay data. Light iron (the pack's strap grey) rather than the concept's dark iron, beside the pale plate."
+      }
+    }
+  }
+}

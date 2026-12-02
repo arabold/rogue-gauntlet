@@ -8,8 +8,7 @@ public interface ICombatSpell
 	/// <summary>How the spell's damage reaches its targets; null for a spell that deals none (a heal, a buff, a ward).</summary>
 	DamageDeliveryKind? Delivery => null;
 	/// <summary>
-	/// The ground warning a hostile caster shows while winding up a cast at <paramref name="level"/>; none for a spell that
-	/// deals no damage.
+	/// The ground warning a hostile caster shows while winding up a cast at <paramref name="level"/>, when authored.
 	/// </summary>
 	AttackWarning Warning(int level) => default;
 	/// <summary>What a cast with <paramref name="power"/> does, as short tooltip lines (see <see cref="SpellLevels"/>).</summary>

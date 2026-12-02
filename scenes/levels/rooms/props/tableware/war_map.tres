@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_Prop")
 Id = "war_map"
+MaxPerRoom = 1
 Scenes = [ExtResource("2_war_map")]
 Blocking = false
 Gap = 0.02

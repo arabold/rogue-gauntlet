@@ -20,14 +20,14 @@ One or two signature props would make each plan unmistakable.
 | Well | Floor | 2 m | Cloister courtyard, herb garden | Low wall, winch and bucket |
 | Garden bed | Floor | 2.5 × 1.2 m | Herb garden, courtyard | Raised planter with herbs; walkable around |
 
-## Chasm and lake plan
+## Chasm and basin plan
 
-Lake floors ([floor progression](floor-progression-plan.md#lake-floors-concept): water in the Mines, lava in the Cathedral's depths), not designed yet, would wait on these. Chasm tiles, water and natural lake and lava shore tiles (`floor_lake`, `floor_lava`) already exist inside rooms; these extend them to a whole floor.
+The underground lake (`underground_lake`, Mines) and lava islands (`lava_islands` and its gatekeeper form `lava_islands_boss`, Sanctum) open-basin floor plans ([floor progression](floor-progression-plan.md#lake-floors-concept)) are now built using these tiles; chasm tiles themselves remain room-local (`MapTile.Chasm`), leaving dedicated full-floor chasm border lips optional for later.
 
-| Prop | Mount | Footprint | Used by | Notes |
+| Prop | Mount | Footprint | Used by | Status / Notes |
 | --- | --- | --- | --- | --- |
-| Plank bridge | Floor tile | One tile | Choke points over chasm or water | Straight and end pieces; walkable deck with rope rails that keep walkers on |
-| Stone bridge | Floor tile | One tile | Same, for halls and cathedral floors | Arched span; heavier look than the plank bridge |
-| Chasm edge | Floor tile | One tile | Every chasm border | Broken stone lip, straight, outer and inner corner; the drop below fades to black |
-| Lake shore | Floor tile | One tile | Underground lake borders | Rough rock shore in the same three pieces as the chasm edge; the existing quay pieces suit built pools only. Built: `floor_lake` |
-| Lava surface | Floor tile | One tile | Fire chasm variant | Emissive lava under the chasm edge pieces, for the Cathedral's hellish depths. Built: `floor_lava` and the lava shader |
+| Plank bridge | Floor tile | One tile | Mines `underground_lake` crossings (`floor_bridge_plank_*`) | **Built.** Straight, end, single, turn, tee, cross pieces with timber railings |
+| Stone bridge | Floor tile | One tile | Sanctum `lava_islands` crossings (`floor_bridge_stone_*`) | **Built.** Gothic stone parapet arches across the same 6 topological pieces |
+| Chasm edge | Floor tile | One tile | Future full-floor chasm borders | Planned: broken stone lip, straight, outer and inner corner; the drop below fades to black |
+| Lake shore | Floor tile | One tile | Mines `underground_lake` (`floor_lake_*`) | **Built.** Center, edge, corner, inner corner, runner, runner end with animated water shader |
+| Lava surface | Floor tile | One tile | Sanctum `lava_islands` (`floor_lava_*`) | **Built.** Basalt-rimmed sunken shore pieces + emissive animated lava shader |

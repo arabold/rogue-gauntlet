@@ -15,6 +15,8 @@ from mathutils.bvhtree import BVHTree
 
 from .chains import polyline
 
+RING_PALETTE_INDEX = "ring_palette_index"
+
 
 def vertex_array(me, attribute="co"):
     """Every vertex's `co` (or another vector such as `normal`) of mesh `me` as an (n, 3) float array."""
@@ -90,6 +92,14 @@ def create_parts(procedural):
         me.from_pydata(data["verts"], [], data["faces"])
         me.update()
         bpy.context.scene.collection.objects.link(bpy.data.objects.new(me.name, me))
+
+
+def scale_parts(config):
+    """Adjust part proportions in the registered frame, after projecting color and before binding the rig."""
+    for part, spec in config.get("part_scales", {}).items():
+        pivot = Vector(spec["pivot"])
+        scale = Matrix.Diagonal((*spec["scale"], 1))
+        bpy.data.objects["LP_" + part].data.transform(Matrix.Translation(pivot) @ scale @ Matrix.Translation(-pivot))
 
 
 def _islands(bm):
@@ -183,8 +193,8 @@ def decimate(config):
 def rebuild_rings(config, chains):
     """Replace limb parts with ring loops along their joint chains, so elbows and knees deform on clean loops.
 
-    Each ring casts rays from the chain outward onto the dense part; the end rings are capped, since sleeves, cuffs,
-    skirts and boots hide them.
+    A station can have authored half-width and half-depth for a clean hand or shoe silhouette. The other stations
+    follow the dense part by raycast. The first and last rings are capped.
     """
     for part, spec in config.get("rings", {}).items():
         chain = chains[spec["chain"]]
@@ -194,28 +204,47 @@ def rebuild_rings(config, chains):
         else:
             fractions = spec["fractions"]
         sides = spec.get("sides", 8)
+        angles = [2 * math.pi * k / sides for k in range(sides)]
+        directions = [(math.cos(angle), math.sin(angle)) for angle in angles]
+        profiles = spec.get("radii", [None] * len(fractions))
+        width_axis = Vector(spec["width_axis"]) if "width_axis" in spec else None
         ref = bpy.data.objects["REF_" + part]
         bm_ref = bmesh.new()
         bm_ref.from_mesh(ref.data)
         tree = BVHTree.FromBMesh(bm_ref)
         bm = bmesh.new()
         prev, loops = None, []
-        for f in fractions:
+        for f, profile in zip(fractions, profiles, strict=True):
             c, d = polyline(chain, f)
-            u = d.orthogonal().normalized()
+            u = d.orthogonal() if width_axis is None else width_axis - d * width_axis.dot(d)
+            if u.length_squared < 1e-8:
+                raise ValueError(f"rings for {part}: width_axis is parallel to the chain at {f:.3f}")
+            u.normalize()
             v = d.cross(u).normalized()
-            dirs = [u * math.cos(2 * math.pi * k / sides) + v * math.sin(2 * math.pi * k / sides) for k in range(sides)]
-            radii = []
-            for k, r in enumerate(dirs):
-                hit = tree.ray_cast(c, r, 0.4)
-                radii.append((hit[0] - c).length if hit[0] is not None else (prev[k] if prev else 0.05))
-            prev = radii
-            loops.append([bm.verts.new(c + r * radius) for r, radius in zip(dirs, radii)])
-        for a, b in zip(loops, loops[1:]):
+            if profile is not None:
+                width, depth = profile
+                offsets = [u * (x * width) + v * (y * depth) for x, y in directions]
+                prev = [offset.length for offset in offsets]
+            else:
+                dirs = [u * x + v * y for x, y in directions]
+                radii = []
+                for k, r in enumerate(dirs):
+                    hit = tree.ray_cast(c, r, 0.4)
+                    radii.append((hit[0] - c).length if hit[0] is not None else (prev[k] if prev else 0.05))
+                offsets = [r * radius for r, radius in zip(dirs, radii)]
+                prev = radii
+            loops.append([bm.verts.new(c + offset) for offset in offsets])
+        strip_slots = spec.get("strip_slots")
+        palette = bm.faces.layers.int.new(RING_PALETTE_INDEX) if strip_slots else None
+        indices = [config["slots"][part].index(slot) for slot in strip_slots] if strip_slots else []
+        for index, (a, b) in enumerate(zip(loops, loops[1:])):
             for k in range(sides):
-                bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
-        bm.faces.new(loops[0])
-        bm.faces.new(loops[-1])
+                face = bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+                if palette is not None:
+                    face[palette] = indices[index]
+        start_cap, end_cap = bm.faces.new(loops[0]), bm.faces.new(loops[-1])
+        if palette is not None:
+            start_cap[palette], end_cap[palette] = indices[0], indices[-1]
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bm.to_mesh(bpy.data.objects["LP_" + part].data)
         bm.free()

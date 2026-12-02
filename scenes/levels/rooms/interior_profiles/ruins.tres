@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="r_rubble"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/fallen_beam.tres" id="r_fallen_beam"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/statue_broken.tres" id="r_statue_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar_broken.tres" id="r_pillar_broken"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_rubble"), ExtResource("r_fallen_beam"), ExtResource("r_statue_broken")]
+Centerpieces = [ExtResource("r_pillar_broken"), ExtResource("r_rubble_boulders")]
+CenterpieceCount = 2
+metadata/_custom_type_script = ExtResource("profile")

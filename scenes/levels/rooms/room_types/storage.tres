@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=82 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=83 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -60,6 +60,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -249,4 +250,5 @@ Floors = [ExtResource("7_stone_floor"), ExtResource("8_dirt_floor"), ExtResource
 Columns = [SubResource("CenterColumns_3"), SubResource("CornerColumns_4")]
 ColumnChance = 0.25
 Steps = [SubResource("PoolStep_channel"), SubResource("CornersStep_5"), SubResource("AlongWallsStep_6"), SubResource("AlongWallsStep_sluice"), SubResource("AlongWallsStep_pipework"), SubResource("ScatterStep_7"), SubResource("CornersStep_8"), SubResource("ScatterStep_goo"), SubResource("WallDecorStep_9"), SubResource("ScatterStep_decay"), SubResource("CornersStep_decay_webs")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

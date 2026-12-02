@@ -1,0 +1,251 @@
+{
+  "key": "dungeon/floor_bridge_plank",
+  "inputs": "cebb05ca912969c9bdab3c6b8abc8690ceb12a0dc03740e4120d10293a055149",
+  "files": {
+    "lineup.png": "e8e17fd5da1841bd58838ccd0f5f2580a82e5b4441a99ff1cfff2abbef4b395d"
+  },
+  "metadata": {
+    "recipe": {
+      "version": 1,
+      "name": "Timber plank bridge",
+      "concept": "Mine timber plank bridge over subterranean water: heavy underwater pilings with iron collars, longitudinal stringers, staggered beveled oak planks, and two-tier timber rails keeping walkers on the deck.",
+      "kind": "bridge",
+      "style": "plank",
+      "palette": "dungeon",
+      "pieces": {
+        "straight": [
+          "A",
+          "B"
+        ],
+        "end": [
+          "A",
+          "B"
+        ],
+        "single": [
+          "A"
+        ],
+        "turn": [
+          "A"
+        ],
+        "tee": [
+          "A"
+        ],
+        "cross": [
+          "A"
+        ]
+      },
+      "budget": {
+        "triangles": 2600
+      },
+      "export": {
+        "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "timber": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.5,
+            0.85
+          ],
+          "crease": 28
+        },
+        "timber_dark": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.65,
+            0.96
+          ],
+          "crease": 28
+        },
+        "iron": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.2,
+            0.6
+          ],
+          "metallic": 0.4,
+          "roughness": 0.55,
+          "crease": 28
+        },
+        "plank": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.32,
+            0.68
+          ]
+        },
+        "plank_light": {
+          "swatch": "kaykit_02",
+          "range": [
+            0.45,
+            0.8
+          ]
+        },
+        "plank_dark": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.55,
+            0.9
+          ]
+        },
+        "plank_warm": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.25,
+            0.58
+          ]
+        }
+      }
+    },
+    "report": {
+      "tiles": {
+        "floor_bridge_plank_straight_A": {
+          "triangles": 1464,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.605
+            ],
+            [
+              2.0,
+              0.96,
+              1.605
+            ]
+          ]
+        },
+        "floor_bridge_plank_straight_B": {
+          "triangles": 1464,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.605
+            ],
+            [
+              2.0,
+              0.96,
+              1.605
+            ]
+          ]
+        },
+        "floor_bridge_plank_end_A": {
+          "triangles": 1424,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.635
+            ],
+            [
+              2.0,
+              1.06,
+              1.635
+            ]
+          ]
+        },
+        "floor_bridge_plank_end_B": {
+          "triangles": 1432,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.635
+            ],
+            [
+              2.0,
+              1.06,
+              1.635
+            ]
+          ]
+        },
+        "floor_bridge_plank_single_A": {
+          "triangles": 1362,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -1.635
+            ],
+            [
+              2.0,
+              1.06,
+              1.635
+            ]
+          ]
+        },
+        "floor_bridge_plank_turn_A": {
+          "triangles": 1604,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -2.0
+            ],
+            [
+              1.605,
+              0.96,
+              1.605
+            ]
+          ]
+        },
+        "floor_bridge_plank_tee_A": {
+          "triangles": 1578,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -2.0
+            ],
+            [
+              2.0,
+              0.96,
+              1.605
+            ]
+          ]
+        },
+        "floor_bridge_plank_cross_A": {
+          "triangles": 1456,
+          "components": 1,
+          "bounds": [
+            [
+              -2.0,
+              -1.35,
+              -2.0
+            ],
+            [
+              2.0,
+              0.96,
+              2.0
+            ]
+          ]
+        }
+      },
+      "seams": {
+        "worst_mismatch": 0.0,
+        "errors": []
+      },
+      "face": {
+        "errors": []
+      },
+      "errors": []
+    },
+    "models": {
+      "floor_bridge_plank_cross_A.glb": "f068d301018729105e64276c51397c0a6a10df87f776365881e8b2e01e92372b",
+      "floor_bridge_plank_end_A.glb": "10e65d2f5a3b135f4caf92b348eabdb8b2261cbb0d184276c63f30e65878f582",
+      "floor_bridge_plank_end_B.glb": "34b79eb1bd76df579ff984a8287ecefc1d73e2799b9e7aed81860457227dbad2",
+      "floor_bridge_plank_single_A.glb": "282db96d28937d5e46b33315fadfa2fc805875a01d8bc04f7db8f9e3c1051356",
+      "floor_bridge_plank_straight_A.glb": "5b74c9b733a50c8fd69ba8dd1347272e612a6df609a550a82a9805b5d7fa6d51",
+      "floor_bridge_plank_straight_B.glb": "c15a4a7dda27fa9ec77d9fe6eace7c20d858b82a1c8065d4f0acd7913fcc05d6",
+      "floor_bridge_plank_tee_A.glb": "20ac6835e311e4cd37ee9ccb5e910ecc0ec331f591f0f2bad6b6b1cae1332a6f",
+      "floor_bridge_plank_turn_A.glb": "89a975689006f81af5d8f1d548274fbe42acfbe62c0971e1ad3d0061c8650b6d"
+    }
+  }
+}

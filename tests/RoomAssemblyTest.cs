@@ -79,6 +79,7 @@ public class RoomAssemblyTest
 		stacks.Density = .25f;
 		stacks.MinimumCount = 0;
 		type.Steps = [stacks];
+		type.Interior = null;
 		foreach (var size in new[] { new Vector2I(4, 5), new Vector2I(6, 7) })
 		{
 			type.Shapes = [new RectangleShape { MinimumSize = size, MaximumSize = size }];

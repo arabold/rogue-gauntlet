@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=59 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -39,8 +39,10 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="tag_room_caverns"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/deep_crystal_walls.tres" id="w_deep_crystal_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/cavern.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -183,6 +185,7 @@ LastFloor = 5
 
 [resource]
 script = ExtResource("2_roomtype")
+Tags = [ExtResource("tag_room_caverns")]
 Id = "cavern"
 Looks = [ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_mines")]
@@ -196,4 +199,5 @@ Floors = [ExtResource("8_cave_floor")]
 Columns = [SubResource("CenterColumns_5"), SubResource("CornerColumns_6")]
 ColumnChance = 0.5
 Steps = [SubResource("PoolStep_lake"), SubResource("AlongWallsStep_winch"), SubResource("ScatterStep_7"), SubResource("ScatterStep_8"), SubResource("ScatterStep_undergrowth"), SubResource("WallDecorStep_veins"), SubResource("WallDecorStep_9"), SubResource("WallDecorStep_crystal_veins"), SubResource("ScatterStep_crystals")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("2_roomtype")

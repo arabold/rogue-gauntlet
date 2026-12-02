@@ -29,7 +29,7 @@ Rooms are assembled using modular strategies instead of fixed prefabs:
 
 ### Floor Layout & Progression
 The floor generator places rooms, connects them with corridors, and handles progression dependencies:
-- **Realms:** Five realms of five floors each (Garrison, Prison, Sewer, Mines, Cathedral) choose their floor plans, room pools, corridor tiles, motifs and monsters; each ends on a gatekeeper floor.
+- **Realms:** Six realms over 25 depths (Garrison, Prison, Sewer and Mines of five floors each, then the Cathedral's three and the Sanctum's two) choose their floor plans, room pools, corridor tiles, motifs and monsters; each ends on a gatekeeper floor.
 - **Floor Plans:** Weighted floor profiles lay rooms out as packed clusters, hallways, prison blocks, cathedral naves, cloisters, mines or labyrinths, then connect them with corridors that resolve wall junctions, corners, and doorway frames.
 - **Lock & Key Gating:** Validated lock-and-key pairs (locked rooms, the labyrinth's key chains) and room-owned secret doors control access while keeping each floor solvable.
 - **Traps:** Hidden pressure plates fire spikes, darts or fireballs; visible wall spouts and pendulum blades form timed gauntlet rooms.
@@ -41,11 +41,11 @@ The floor generator places rooms, connects them with corridors, and handles prog
 
 ## Project Status
 
-The game is in active development. All five realms generate and play; balance and pacing are tuned for the first realm.
+The game is in active development. All six realms generate and play; balance and pacing are tuned for the first realm.
 
 - **Working title:** *"Rogue Gauntlet"* is an unfinished working title and subject to change as the game's identity evolves.
-- **Currently playable:** Procedural floors across five realms, real-time melee and magic combat (attacks, guard/parry, dodge), monsters with distinct movement and attacks, gatekeepers ending the Garrison, Prison and Sewer, traps and gauntlets, inventory, equipment, food/potions/scrolls, item identification, a merchant on the first floor of every later realm, fog of war and a floor map, delta saves on floor arrival and exit, and permadeath.
-- **Still needed:** Balance beyond the first realm, the remaining Mines and Cathedral monsters and gatekeepers, a victory at the final depth, audio, and more 3D assets.
+- **Currently playable:** Procedural floors across six realms, real-time melee and magic combat (attacks, guard/parry, dodge), monsters with distinct movement and attacks, a gatekeeper ending every realm, traps and gauntlets, inventory, equipment, food/potions/scrolls, item identification, a merchant on the first floor of every later realm, fog of war and a floor map, delta saves on floor arrival and exit, and permadeath.
+- **Still needed:** Balance beyond the first realm, the remaining Mines and Cathedral monsters, a victory at the final depth, audio, and more 3D assets.
 
 The repository is ready to clone, build, and run today.
 

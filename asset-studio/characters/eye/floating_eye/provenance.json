@@ -1,0 +1,28 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "Codex ImageGen edit of reference.png",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true,
+    "task_id": "dca11f57-c4a4-4933-a13a-2c393ee016de"
+  },
+  "authoring": "floating_eye_rigged.blend is the editable source. The Tripo reference supplied the three cradle plates and the mantle curl silhouette. The globe, pupil, mantle shell, and closing lids were rebuilt around a common spherical center. The rig uses pupil depth translation to vary the visible pupil radius along the curved iris. FocusRay marks AimLock on frame 18 and Release on frame 25 at 24 fps. The gaze_socket follows the gaze bone."
+}

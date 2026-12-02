@@ -3,6 +3,7 @@
   "name": "Cave wall",
   "concept": "Big faceted boulders heaped between squared timber posts with grain splits; every open end is a post. Doorway and gate frame KayKit's 2 x 2.8 door opening in timber; gate_leaf is the gate's swinging leaf, hinged like KayKit's door leaf; the half endcap slumps into rubble; the pillar is a bound heap of boulders. Rock uses KayKit's rubble swatch.",
   "reference": "wall_cave.reference.png",
+  "palette": "dungeon",
   "kind": "wall",
   "style": "cave",
   "design": {
@@ -44,64 +45,6 @@
       88,
       94
     ]
-  },
-  "materials": {
-    "rock": {
-      "crease": 18,
-      "ramp": [
-        [
-          131,
-          114,
-          101
-        ],
-        [
-          83,
-          71,
-          65
-        ]
-      ]
-    },
-    "rock_light": {
-      "crease": 18,
-      "ramp": [
-        [
-          140,
-          122,
-          108
-        ],
-        [
-          90,
-          77,
-          70
-        ]
-      ]
-    },
-    "rock_dark": {
-      "crease": 18,
-      "ramp": [
-        [
-          112,
-          97,
-          88
-        ],
-        [
-          70,
-          60,
-          55
-        ]
-      ]
-    },
-    "wood": {
-      "crease": 30
-    },
-    "wood_cut": {
-      "crease": 30
-    },
-    "iron": {
-      "metallic": 0.4,
-      "roughness": 0.55,
-      "crease": 30
-    }
   },
   "pieces": {
     "wall": [
@@ -151,5 +94,64 @@
   },
   "export": {
     "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "rock": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.2,
+        0.8
+      ],
+      "crease": 18
+    },
+    "rock_light": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.05,
+        0.55
+      ],
+      "crease": 18
+    },
+    "rock_dark": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.55,
+        0.96
+      ],
+      "crease": 18
+    },
+    "wood": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.45,
+        0.85
+      ],
+      "crease": 30
+    },
+    "wood_cut": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.65,
+        0.96
+      ],
+      "crease": 30
+    },
+    "iron": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.2,
+        0.6
+      ],
+      "metallic": 0.4,
+      "roughness": 0.55,
+      "crease": 30
+    },
+    "footing": {
+      "swatch": "kaykit_01",
+      "range": [
+        0.3,
+        0.7
+      ]
+    }
   }
 }

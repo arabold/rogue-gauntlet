@@ -44,6 +44,8 @@ public partial class RoomType : RoomDefinition
 	[Export(PropertyHint.Range, "0,1,0.05")] public float ColumnChance { get; set; }
 	/// <summary>Run in order against the same room; earlier steps get first choice of space.</summary>
 	[Export] public FurnishingStep[] Steps { get; set; } = [];
+	/// <summary>Fills the open floor the steps leave, after the floor is laid; none keeps it open (arenas, yards, passages).</summary>
+	[Export] public InteriorProfile Interior { get; set; }
 	/// <summary>Shape rerolls allowed when a required step cannot fit.</summary>
 	/// <summary>Seeded probability that each placed light fixture starts lit.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float FixtureLitChance { get; set; } = .85f;
@@ -91,6 +93,7 @@ public partial class RoomType : RoomDefinition
 		errors.AddRange(Floors.Where(style => style != null).SelectMany(style => style.Validate()));
 		errors.AddRange(Columns.Where(column => column != null).SelectMany(column => column.Validate()));
 		errors.AddRange(Steps.Where(step => step != null).SelectMany(step => step.Validate()));
+		if (Interior != null) errors.AddRange(Interior.Validate().Select(error => $"Room type {Id}: {error}"));
 		foreach (var step in Steps.Where(step => step != null))
 		foreach (string wallId in step.WallStyles.Where(id => !Walls.Any(wall => wall != null && wall.Id == id)))
 			errors.Add($"Room type {Id}: step {step.Id} references unknown wall style {wallId}.");

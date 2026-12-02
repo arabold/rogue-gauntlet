@@ -45,11 +45,12 @@ public sealed class WalkabilityGrid
 	public bool IsStandable(Vector2I cell) => _clearance.IsTraversable(cell, ActorRadius, null);
 	public bool IsStandable(Vector2 point) => IsStandable(CellAt(point));
 
-	/// <summary>Whether every point lies in one standable component; a point off standable space fails.</summary>
-	public bool AreConnected(IReadOnlyList<Vector2> points)
+	/// <summary>Whether every point lies in one standable component; a point off standable space fails. A
+	/// <paramref name="radius"/> asks it for a body other than <see cref="ActorRadius"/>, such as a brute.</summary>
+	public bool AreConnected(IReadOnlyList<Vector2> points, float? radius = null)
 	{
 		if (points.Count == 0) return true;
-		var reachable = Reachable([points[0]]);
+		var reachable = Reachable([points[0]], radius: radius);
 		foreach (var point in points)
 		{
 			var cell = CellAt(point);
@@ -59,13 +60,14 @@ public sealed class WalkabilityGrid
 	}
 
 	/// <summary>Flood-fills standable cells from each source. A source off standable space snaps to the nearest standable
-	/// cell within <paramref name="snapRadius"/> world units, or is ignored.</summary>
-	public bool[] Reachable(IEnumerable<Vector2> sources, float snapRadius = 0)
+	/// cell within <paramref name="snapRadius"/> world units, or is ignored. <paramref name="radius"/> floods for a body
+	/// other than <see cref="ActorRadius"/>.</summary>
+	public bool[] Reachable(IEnumerable<Vector2> sources, float snapRadius = 0, float? radius = null)
 	{
 		var starts = new List<Vector2I>();
 		foreach (var source in sources)
 			if (TryFindStandable(source, snapRadius, out var start)) starts.Add(start);
-		return _clearance.Reachable(starts, ActorRadius);
+		return _clearance.Reachable(starts, radius ?? ActorRadius);
 	}
 
 	/// <summary>The share of standable cells that <paramref name="reached"/> (a <see cref="Reachable"/> result) leaves out: inaccessible pockets.</summary>

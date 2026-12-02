@@ -29,7 +29,20 @@ public partial class EnemyCombatProfile : Resource
 	[Export] public float[] TurnRateByPhase { get; set; } = [];
 
 	/// <summary>The turn-rate factor for <paramref name="phase"/>.</summary>
-	public float TurnRateScale(int phase) => TurnRateByPhase.Length == 0 ? 1 : TurnRateByPhase[System.Math.Clamp(phase, 0, TurnRateByPhase.Length - 1)];
+	public float TurnRateScale(int phase) => PhaseScale(TurnRateByPhase, phase);
+
+	/// <summary>
+	/// Action cooldowns per health phase (index 0 is full health), scaling each action's <see cref="MonsterAction.Cooldown"/>
+	/// as it starts: a gatekeeper that attacks faster as it weakens, without a second copy of its actions. Phases past
+	/// the list, and actors without phases, keep the last entry or 1.
+	/// </summary>
+	[Export] public float[] CooldownByPhase { get; set; } = [];
+
+	/// <summary>The cooldown factor for <paramref name="phase"/>.</summary>
+	public float CooldownScale(int phase) => PhaseScale(CooldownByPhase, phase);
+
+	/// <summary>The entry for <paramref name="phase"/>: phases past the list keep its last entry, and an empty list is 1.</summary>
+	private static float PhaseScale(float[] byPhase, int phase) => byPhase.Length == 0 ? 1 : byPhase[System.Math.Clamp(phase, 0, byPhase.Length - 1)];
 
 	/// <summary>The first offensive attack or spell, which sets the engagement range and attack slot for movement.</summary>
 	public MonsterAction PrimaryOffense
@@ -52,9 +65,8 @@ public partial class EnemyCombatProfile : Resource
 	{
 		context.Check(MonsterValidationContext.IsProbability(RepeatWeightMultiplier),
 			"RepeatWeightMultiplier must lie between 0 and 1.");
-		context.Check(System.Array.TrueForAll(TurnRateByPhase, scale => MonsterValidationContext.IsPositive(scale))
-			&& TurnRateByPhase.Length <= context.PhaseCount + 1,
-			"TurnRateByPhase needs positive factors and at most one per health phase.");
+		CheckPhaseScales(context, TurnRateByPhase, nameof(TurnRateByPhase));
+		CheckPhaseScales(context, CooldownByPhase, nameof(CooldownByPhase));
 		if (context.Check(TacticalStrategy != null, "TacticalStrategy: assign an engagement priority strategy."))
 			TacticalStrategy.Validate(context);
 		if (context.Check(MovementStrategy != null, "MovementStrategy: assign a positioning strategy."))
@@ -71,4 +83,8 @@ public partial class EnemyCombatProfile : Resource
 			using (context.Scope($"Actions[{index}] '{action.Label}'")) action.Validate(context);
 		}
 	}
+
+	private static void CheckPhaseScales(MonsterValidationContext context, float[] byPhase, string name) =>
+		context.Check(System.Array.TrueForAll(byPhase, MonsterValidationContext.IsPositive) && byPhase.Length <= context.PhaseCount + 1,
+			$"{name} needs positive factors and at most one per health phase.");
 }

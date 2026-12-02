@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/mine_cart.tres" id="r_mine_cart"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/ore_pile.tres" id="r_ore_pile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="r_crate_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="r_barrel_stack"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/mine_cart_tipped.tres" id="r_mine_cart_tipped"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_mine_cart"), ExtResource("r_ore_pile"), ExtResource("r_crate_stack"), ExtResource("r_barrel_stack")]
+Centerpieces = [ExtResource("r_mine_cart_tipped")]
+metadata/_custom_type_script = ExtResource("profile")

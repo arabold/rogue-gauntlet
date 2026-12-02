@@ -482,8 +482,8 @@ public partial class MapGenerator
 				{
 					var offset = MapData.CardinalOffsets[i];
 					int nx = x + offset.X, nz = z + offset.Y;
-					// Chasms are deliberately left unwalled, so a chasm-adjacent tile has nothing solid behind it.
-					if (Map.IsWithinBounds(nx, nz) && Map.IsChasm(nx, nz))
+					// Chasms and open basins are left unwalled, so an adjacent tile has nothing solid behind it.
+					if (Map.IsWithinBounds(nx, nz) && Map.IsPit(nx, nz))
 					{
 						continue;
 					}
@@ -509,7 +509,15 @@ public partial class MapGenerator
 	private List<(Vector2I Tile, Vector3 Point, float RotationDegrees)> GetChestCandidates()
 	{
 		var (primary, corners) = ChestSpots();
-		return primary.Count > 0 ? primary : corners;
+		if (primary.Count > 0) return primary;
+		if (corners.Count > 0) return corners;
+		if (CurrentProfile?.Basin == null) return [];
+
+		// Open-island floors with few or no enclosed walls allow chests on free interior island tiles.
+		return GetSolidPropTiles(includeCorridors: true)
+			.Where(spot => Map.IsOpenGround(spot.Tile.X, spot.Tile.Y) && Map.OpenNeighborCount(spot.Tile.X, spot.Tile.Y) >= 3)
+			.Select(spot => (spot.Tile, spot.Point, 90f * _random.Items.RandiRange(0, 3)))
+			.ToList();
 	}
 
 	/// <summary>
@@ -589,6 +597,12 @@ public partial class MapGenerator
 	{
 		const float MaxSurfaceHeight = 0.12f;
 
+		Vector2I tile = Map.WorldToTile(worldPoint);
+		if (Map.IsBridge(tile.X, tile.Y))
+		{
+			return 0.05f;
+		}
+
 		MeshLibrary library = FloorGridMap.MeshLibrary;
 		if (library == null)
 		{
@@ -623,19 +637,8 @@ public partial class MapGenerator
 		return height;
 	}
 
-	private bool IsAdjacentToConnector(int x, int z)
-	{
-		foreach (var offset in MapData.CardinalOffsets)
-		{
-			int nx = x + offset.X, nz = z + offset.Y;
-			if (Map.IsWithinBounds(nx, nz) && Map.IsConnector(nx, nz))
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}
+	private bool IsAdjacentToConnector(int x, int z) =>
+		HasCardinalNeighbor(x, z, (nx, nz) => Map.IsConnector(nx, nz));
 
 	private bool IsBlockedLootPoint(Vector3 point, List<Vector3> placedLootPoints, float spacing,
 		float arrivalClearance = LootSpawnPlayerClearance)

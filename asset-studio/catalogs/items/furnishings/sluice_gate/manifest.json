@@ -1,0 +1,87 @@
+{
+  "key": "furnishings/sluice_gate",
+  "inputs": "47afee31c5e111e5457aaa48914643c940c2c60194c55cfbba083d134b66cd24",
+  "files": {
+    "sluice_gate.glb": "809c1d81e63b58b0f8eca5a4bd850149916cde6cdadb71655ec3f80d74234e6d",
+    "lineup.png": "1cdb345cb1cdee9eaa36555ab7fce7d7fd99b004537fd83d753dcd39c1a6f2f7"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 4130,
+      "bounds": [
+        [
+          -1.4287137985229492,
+          -0.009803115390241146,
+          -0.5570240616798401
+        ],
+        [
+          1.4287137985229492,
+          3.3399999141693115,
+          0.4770240783691406
+        ]
+      ],
+      "dimensions": [
+        2.8574275970458984,
+        3.3498030295595527,
+        1.0340481400489807
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 3.759747379263809
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Sluice Gate",
+      "backend": "procedural",
+      "builder": "furnishing",
+      "design": {
+        "kind": "sluice_gate"
+      },
+      "color_mode": "world",
+      "topology": "closed_assembly",
+      "placement": {
+        "pivot": "authored",
+        "scale": 1
+      },
+      "budget": {
+        "triangles": 5000,
+        "materials": 2,
+        "texture_size": 1024
+      },
+      "crease": 45,
+      "materials": {
+        "stone": {
+          "crease": 35
+        },
+        "stone_dark": {
+          "crease": 35
+        },
+        "wood_dark": {
+          "crease": 35
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-props/sewer/sluice_gate.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Room furnishing at KayKit dungeon scale: floor props stand on y=0 facing +Z; back-to-wall props keep their back on -Z. Solid-unioned parts with material color regions. No gameplay data."
+      }
+    }
+  }
+}

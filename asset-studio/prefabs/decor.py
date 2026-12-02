@@ -25,12 +25,12 @@ if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
 from core import kit  # noqa: E402
-from core.export import matte_roughness  # noqa: E402
+from core.export import DUNGEON_GRID, DUNGEON_TEXTURE, matte_roughness, sample_swatch_column  # noqa: E402
 
 ASSETS = STUDIO_DIR.parent / "assets"
 MESHES = Path(__file__).resolve().parent / "decor" / "meshes"
-DUNGEON = ASSETS / "kaykit-dungeon-remastered"
-GRID = (8, 4)  # KayKit dungeon_texture.png: 8 columns by 4 rows of vertical gradient swatches
+DUNGEON = Path(DUNGEON_TEXTURE).parent
+GRID = DUNGEON_GRID  # KayKit dungeon_texture.png: 8 columns by 4 rows of vertical gradient swatches
 # name: (source file under assets/, meshes to keep or None for all, pose fix, scale)
 DECOR = {
     "book_purple": ("kaykit-dungeon-legacy/bookB.gltf.glb", None, "standing", 1.1),
@@ -70,9 +70,7 @@ def accessor(g, binary, index):
 
 def gradient_column(texture, r, c, samples=32):
     """One swatch's vertical gradient, top to bottom, sampled down the cell as KayKit's UVs read it."""
-    h, w = texture.shape[:2]
-    rows = ((r + (np.arange(samples) + .5) / samples) * h / GRID[1]).astype(int)
-    return [tuple(int(v) for v in texture[y, int((c + .4) * w / GRID[0])]) for y in rows]
+    return sample_swatch_column(texture, r, c, samples=samples, grid=GRID, u=0.4)
 
 
 def swatch_faces(uv, faces, texture, prefix):
@@ -243,6 +241,14 @@ def size(name):
     return np.asarray(_stored(name)[5]["span"], float)
 
 
+# Flat colors of the legacy pack's books that the dungeon sheet lacks, on the cells that keep their hue and value.
+DUNGEON_CELLS = {
+    "decor_bluedark": {"swatch": "kaykit_26", "range": [0.65, 0.9]},
+    "decor_purpledark": {"swatch": "kaykit_13", "range": [0.4, 0.65]},
+    "decor_red": {"swatch": "kaykit_22", "range": [0.8, 0.96]},
+}
+
+
 def palette(names=None):
     """Colors and material specs of the given (default: every harvested) decor prefabs."""
     colors, materials = {}, {}
@@ -252,7 +258,7 @@ def palette(names=None):
         # Harvested as KayKit authored them; shaded matte like the rest of the project.
         materials.update({k: {**v, "roughness": matte_roughness(v.get("metallic", 0.0), v["roughness"])} if "roughness" in v else v
                           for k, v in meta["materials"].items()})
-    return colors, materials
+    return colors, {k: {**v, **DUNGEON_CELLS.get(k, {})} for k, v in materials.items()}
 
 
 if __name__ == "__main__":

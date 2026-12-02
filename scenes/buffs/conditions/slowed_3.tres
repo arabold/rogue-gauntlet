@@ -3,3 +3,7 @@
 [resource]
 resource_name = "Slowed III"
 script = ExtResource("condition")
+Harmful = true
+StartMessage = "Your limbs feel heavy and sluggish."
+DeepenMessage = "Your limbs grow heavier still."
+EndMessage = "You feel yourself speed up."

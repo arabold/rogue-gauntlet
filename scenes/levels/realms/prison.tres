@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="Realm" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
 [ext_resource type="Resource" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/prison.tres" id="atmosphere"]
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/prison.tres" id="prison"]
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
 [ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/hallway.tres" id="hallway"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
@@ -14,13 +13,6 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 [ext_resource type="Resource" path="res://scenes/levels/encounters/prison_encounters.tres" id="encounters"]
-
-[sub_resource type="Resource" id="plan_prison"]
-script = ExtResource("choice")
-Profile = ExtResource("prison")
-Weight = 3.0
-FirstFloor = 1
-LastFloor = 5
 
 [sub_resource type="Resource" id="plan_cluster"]
 script = ExtResource("choice")
@@ -32,9 +24,9 @@ LastFloor = 4
 [sub_resource type="Resource" id="plan_hallway"]
 script = ExtResource("choice")
 Profile = ExtResource("hallway")
-Weight = 1.0
+Weight = 4.0
 FirstFloor = 1
-LastFloor = 3
+LastFloor = 5
 
 [sub_resource type="Resource" id="motif_warband_0"]
 script = ExtResource("motif_RealmMotif")
@@ -54,5 +46,5 @@ Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]
 Motifs = [SubResource("motif_warband_0")]
-FloorPlans = [SubResource("plan_prison"), SubResource("plan_cluster"), SubResource("plan_hallway")]
+FloorPlans = [SubResource("plan_hallway"), SubResource("plan_cluster")]
 BossProfile = ExtResource("boss")

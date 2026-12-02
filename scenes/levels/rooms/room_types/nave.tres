@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=43 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_nave"]
 script = ExtResource("rectangle")
@@ -106,3 +107,4 @@ Floors = [ExtResource("checker_runner"), ExtResource("decorated"), ExtResource("
 Columns = [SubResource("AisleColumns_nave")]
 ColumnChance = 1.0
 Steps = [SubResource("AlongWallsStep_altar"), SubResource("RowsStep_pews"), SubResource("AlongWallsStep_statues"), SubResource("CornersStep_fire"), SubResource("WallDecorStep_hangings"), SubResource("WallDecorStep_torches")]
+Interior = ExtResource("interior_profile")

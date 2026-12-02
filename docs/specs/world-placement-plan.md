@@ -219,7 +219,7 @@ Invariant: a floor reads its place only from `Atlas.Plan`. No system computes it
 - **Depths** come from the realm order and `Realm.FloorCount`.
 - **Gear bands** come from an item's tier and `GearOverlapFloors`; `TierDepthBands` goes away.
 - **Balance inputs.** The balance tools read the atlas's `.tres` files directly ([`world.py`](../../scripts/balance/world.py)), so no headless export is needed: the gear bands come from there in place of the hand-kept `tier_intro` (5c). The pack windows are still the model's (`params.PACKS`, written into the catalog by `derive`); reading them from the catalog instead would change the model's floor costs, since the catalog no longer follows the model's archetype packs one for one. The model keeps deriving numbers (stats, damage, budgets) and writing them back as today.
-- **The world report.** A generated page lists, per tier and floor, the tags a floor can carry and the rooms, styles, plans, packs and gear that can appear there, with their weights. `realm-content.md` keeps the intent and links the report instead of hand tables.
+- **The world report.** A generated page lists, per realm and floor, the tags a floor can carry and the rooms, styles, plans, packs and gear that can appear there, with their weights. `realm-content.md` keeps the intent and links the report instead of hand tables.
 
 ## The audit
 

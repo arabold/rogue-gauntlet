@@ -3,3 +3,6 @@
 [resource]
 resource_name = "Burning"
 script = ExtResource("condition")
+Harmful = true
+StartMessage = "You catch fire!"
+EndMessage = "The flames die out."

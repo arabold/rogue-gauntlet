@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=51 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -36,6 +36,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/vermin.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -166,4 +167,5 @@ Circulation = 0
 Walls = [ExtResource("5_ruined_walls"), ExtResource("6_slimy_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("8_flagstones_ruine"), ExtResource("x_silt_floor")]
 Steps = [SubResource("CornersStep_3"), SubResource("ScatterStep_4"), SubResource("ScatterStep_5"), SubResource("WallDecorStep_6"), SubResource("CornersStep_webs"), SubResource("WallDecorStep_webs"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("2_roomtype")

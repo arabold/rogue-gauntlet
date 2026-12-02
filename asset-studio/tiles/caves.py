@@ -723,7 +723,7 @@ def cave(design, piece, variant, family):
     # Cutting to the footprint trims everything to the wall's half-unit depth and halves the end posts.
     built = union(parts, cuts=cuts, within=bounds, after=after)
     # Segments [x0, z0, x1, z1] on the wall line where decor may hang; exported with the model for the game to read.
-    built.mount_spans = mounts
+    built.extras = {"mount_spans": mounts}
     return built
 
 

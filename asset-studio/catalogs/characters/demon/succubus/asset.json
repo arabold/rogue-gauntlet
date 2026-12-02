@@ -1,0 +1,96 @@
+{
+  "triangles": 6695,
+  "joints": 41,
+  "bounds": [
+    [
+      -2.0122664439316296,
+      -0.3930013218333617,
+      -2.2529452599892066
+    ],
+    [
+      2.010144806121915,
+      2.6324307074245854,
+      1.4031155563823992
+    ]
+  ],
+  "clips": [
+    "1H_Melee_Attack_Chop",
+    "1H_Melee_Attack_Slice_Horizontal",
+    "1H_Melee_Attack_Stab",
+    "Block_Attack",
+    "Block_Hit",
+    "Blocking",
+    "Death_A",
+    "Death_A_Pose",
+    "Dodge_Backward",
+    "Dodge_Forward",
+    "Dodge_Left",
+    "Dodge_Right",
+    "Dualwield_Melee_Attack_Chop",
+    "Dualwield_Melee_Attack_Slice",
+    "Dualwield_Melee_Attack_Stab",
+    "Hit_A",
+    "Idle",
+    "Idle_Combat",
+    "Running_A",
+    "Spellcast_Raise",
+    "Spellcast_Shoot",
+    "Unarmed_Idle",
+    "Unarmed_Melee_Attack_Kick",
+    "Unarmed_Melee_Attack_Punch_A",
+    "Unarmed_Melee_Attack_Punch_B",
+    "Walking_A"
+  ],
+  "key": "demon/succubus",
+  "rig": "skeleton",
+  "roles": {
+    "Idle": "Idle_Combat",
+    "Walk": "Running_A",
+    "Punch": "Unarmed_Melee_Attack_Punch_A",
+    "Uppercut": "Unarmed_Melee_Attack_Punch_B",
+    "Kick": "Unarmed_Melee_Attack_Kick",
+    "Cast": "Spellcast_Shoot",
+    "Chop": "1H_Melee_Attack_Chop",
+    "DualChop": "Dualwield_Melee_Attack_Chop",
+    "DualSlice": "Dualwield_Melee_Attack_Slice",
+    "DualStab": "Dualwield_Melee_Attack_Stab"
+  },
+  "loops": [
+    "Idle",
+    "Idle_Combat",
+    "Unarmed_Idle",
+    "Walking_A",
+    "Running_A"
+  ],
+  "scale": 1.12,
+  "source_inputs": "7c6a24d8851473427ad386839838cf516088f1fe5cbe2337597465b2d1016d69",
+  "gameplay": false,
+  "provenance": {
+    "kind": "image_to_3d_retopology",
+    "concept": {
+      "image": "reference.png",
+      "prompt": "reference.prompt.txt",
+      "generator": "gemini-3-pro-image edit; inputs: heroes/barbarian 3-view reference, heroes/knight reference, and earlier Succubus concept draft"
+    },
+    "turnaround": {
+      "image": "turnaround.png",
+      "prompt": "turnaround.prompt.txt",
+      "generator": "gpt-image-2 image edit of reference.png, 2048 x 2048, quality high; first of two drafts",
+      "views": [
+        "turnaround/front.png",
+        "turnaround/left.png",
+        "turnaround/back.png",
+        "turnaround/right.png"
+      ]
+    },
+    "reconstruction": {
+      "service": "Tripo",
+      "model": "H3.1",
+      "model_version": "v3.1-20260211",
+      "seed": 1,
+      "textured": false,
+      "separate_parts": true
+    },
+    "authoring": "succubus_rigged.blend: built by `studio.py reconstruct build demon/succubus` from reconstruction.json on KayKit's humanoid skeleton (scale 1.12) with emissive amber pill eyes, chest-weighted bat wings, and head-weighted high ponytail."
+  }
+}

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackAnimationProfile" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("binding")
+Style = &"staff.cast"
+Clip = &"Spellcast_Shoot"
+WindUpClip = &"Spellcast_Raise"
+ContactStart = 0.55
+ContactEnd = 0.72
+
+[sub_resource type="Resource" id="nova"]
+script = ExtResource("binding")
+Style = &"staff.nova"
+Clip = &"Spellcast_Summon"
+ContactStart = 0.68
+ContactEnd = 0.78
+
+[resource]
+script = ExtResource("profile")
+Bindings = [SubResource("cast"), SubResource("nova")]

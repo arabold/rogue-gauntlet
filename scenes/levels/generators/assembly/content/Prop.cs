@@ -59,6 +59,8 @@ public partial class Prop : Placeable
 	[Export] public bool Blocking { get => _blocking; set { _blocking = value; _geometry = null; } }
 	/// <summary>Keeps the space in front of the prop clear so it can be used.</summary>
 	[Export] public bool Interactive { get; set; }
+	/// <summary>Most copies of this prop one room holds, whichever step places them (one globe, one throne); 0 is unlimited.</summary>
+	[Export(PropertyHint.Range, "0,8")] public int MaxPerRoom { get; set; }
 	/// <summary>Sinks into a pit cut from the floor tiles under it, and may reach under the perimeter walls there: the
 	/// down-stairs' stairwell, a pool's water. Circulation and prop overlap still apply.</summary>
 	[Export] public bool Sunken { get; set; }

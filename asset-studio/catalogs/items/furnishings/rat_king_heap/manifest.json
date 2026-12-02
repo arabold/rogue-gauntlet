@@ -1,9 +1,9 @@
 {
   "key": "furnishings/rat_king_heap",
-  "inputs": "cc5fb0efdbfbc3ccddfbccce848f13262507ea41aaa69eefb385512428682372",
+  "inputs": "d2fcbdee97ff0bd5fb19267de8324b8d5a6cbd959b89d6c77ea604ff0bf2b15a",
   "files": {
-    "rat_king_heap.glb": "73482a7c5f5bd0431f212537f03bf9c62e8e22f30880eed612bf2acad75b08e5",
-    "lineup.png": "af98d90824fc7ba0cafa4e7e94c272dd37a7ae0a1872a114bf5741fa8b5ec5f5"
+    "rat_king_heap.glb": "1d6ab22da56a938e633107ba0e1755e8cc764ee39a381a3fdac950c947166bdf",
+    "lineup.png": "b1894c2cf202c280d2e54b80a8268d217c4198a686e0cf84c5a7af3a6484b2f4"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         1.019499994814396,
         2.449567437171936
       ],
-      "materials": 1,
+      "materials": 2,
       "textures": [
         [
           1024,

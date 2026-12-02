@@ -124,6 +124,12 @@ public readonly record struct PlacedPiece(Prop Prop, int Variant, Transform3D Tr
 public readonly record struct FloorPatch(Rect2 Area, FloorMaterial Material);
 
 /// <summary>
+/// Something set into or laid on the floor that gives the room interest without blocking it: a grate, drain or gutter,
+/// which nothing stands on, or a rug, which furniture may stand on. Recorded as the floor is painted.
+/// </summary>
+public readonly record struct FloorFeature(Rect2 Area, bool HoldsFurniture);
+
+/// <summary>
 /// One room-assembly attempt: footprint, doorways, pits, walls, walkability and accepted props. Every placement goes
 /// through <see cref="TryPlace"/>, which checks floor support, walls, other props and circulation, and keeps all
 /// doorways mutually reachable. Pockets of free space are allowed; the floor's reachability keeps spawns out.
@@ -137,6 +143,7 @@ public sealed class RoomBlueprint
 	private readonly List<Aabb> _wallBoxes = [];
 	private readonly List<PlacedPiece> _pieces = [];
 	private readonly List<FloorPatch> _floorPatches = [];
+	private readonly List<FloorFeature> _floorFeatures = [];
 	private readonly List<Rect2> _reserved = [];
 	private readonly List<Vector2I> _pits = [];
 	private readonly List<(Shape3D Shape, Vector3 Position)> _walkingBarriers = [];
@@ -177,6 +184,10 @@ public sealed class RoomBlueprint
 	public Rect2 Interior { get; }
 	public IReadOnlyList<PlacedPiece> Pieces => _pieces;
 	public IReadOnlyList<FloorPatch> FloorPatches => _floorPatches;
+	/// <summary>Grates, drains, gutters and rugs recorded by the floor style; see <see cref="FloorFeature"/>.</summary>
+	public IReadOnlyList<FloorFeature> FloorFeatures => _floorFeatures;
+	/// <summary>The footprints of the placed wall pieces, in local space.</summary>
+	public IReadOnlyList<Aabb> WallBoxes => _wallBoxes;
 	public IReadOnlyList<Rect2> Reserved => _reserved;
 	/// <summary>Stair landings: kept free of floor props and reachable from every doorway.</summary>
 	public IReadOnlyList<Rect2> Landings => _landings;
@@ -206,6 +217,9 @@ public sealed class RoomBlueprint
 			throw new InvalidOperationException($"Room {Type.Id}: floor patch {material?.Id} must use the room's floor library.");
 		_floorPatches.Add(new(area, material));
 	}
+
+	/// <summary>Records a floor feature; floor props placed later keep off one that does not hold furniture.</summary>
+	public void AddFloorFeature(Rect2 area, bool holdsFurniture) => _floorFeatures.Add(new(area, holdsFurniture));
 
 	/// <summary>Records the wall on an edge.</summary>
 	public void SetWall(Vector2I tile, Vector2I outward, WallFace wall) => _walls[(tile, outward)] = wall;
@@ -325,14 +339,8 @@ public sealed class RoomBlueprint
 	/// <summary>Stops walking bodies across a chamfered or polygonal water footprint (e.g. diagonal natural lake corners).</summary>
 	public void AddWalkingBarrier(Vector2[] polygon)
 	{
-		if (polygon is not { Length: >= 3 }) return;
-		var points = new Vector3[polygon.Length * 2];
-		for (int i = 0; i < polygon.Length; i++)
-		{
-			points[2 * i] = new Vector3(polygon[i].X, 0f, polygon[i].Y);
-			points[2 * i + 1] = new Vector3(polygon[i].X, Room.TileSize, polygon[i].Y);
-		}
-		_walkingBarriers.Add((new ConvexPolygonShape3D { Points = points }, Vector3.Zero));
+		if (CollisionOutlines.CreatePrism(polygon, Room.TileSize) is { } prism)
+			_walkingBarriers.Add((prism, Vector3.Zero));
 	}
 
 	/// <summary>
@@ -346,9 +354,52 @@ public sealed class RoomBlueprint
 	/// </summary>
 	public bool TryPlace(PlacementPlan plan, Transform3D at, Rect2? landing = null, bool allowPitOverhang = false)
 	{
-		if (plan.IsEmpty) return false;
 		// Placements never nest, so nothing older can be undone.
 		_gridChanges.Clear();
+		int first = _pieces.Count;
+		if (!TryPlaceOne(plan, at, landing, allowPitOverhang)) return false;
+		RecordPlacedUses(first);
+		return true;
+	}
+
+	/// <summary>
+	/// Places every plan at its transform, or none of them: mirrored furniture stands complete or not at all. Each plan
+	/// goes through the checks of <see cref="TryPlace"/>, then <paramref name="accept"/> may still turn the whole set down
+	/// (with every piece in place, so it can measure the result). Leaves the blueprint unchanged on false.
+	/// </summary>
+	public bool TryPlaceTogether(IReadOnlyList<(PlacementPlan Plan, Transform3D At)> placements, Func<bool> accept = null)
+	{
+		_gridChanges.Clear();
+		var start = Save();
+		foreach (var (plan, at) in placements)
+		{
+			if (TryPlaceOne(plan, at, null, false)) continue;
+			Restore(start);
+			return false;
+		}
+		if (accept?.Invoke() == false)
+		{
+			LastRejection = $"{placements[0].Plan.Pieces[0].Prop.Id}: would cut large bodies off";
+			Restore(start);
+			return false;
+		}
+		RecordPlacedUses(start.Pieces);
+		return true;
+	}
+
+	private void RecordPlacedUses(int first)
+	{
+		for (int index = first; index < _pieces.Count; index++)
+		{
+			var placed = _pieces[index];
+			_uses[placed.Prop] = _uses.GetValueOrDefault(placed.Prop) + 1;
+			_uses[(placed.Prop, placed.Variant)] = _uses.GetValueOrDefault((placed.Prop, placed.Variant)) + 1;
+		}
+	}
+
+	private bool TryPlaceOne(PlacementPlan plan, Transform3D at, Rect2? landing, bool allowPitOverhang)
+	{
+		if (plan.IsEmpty) return false;
 		var start = Save();
 		foreach (var piece in plan.Pieces.Where(piece => !piece.Optional))
 		{
@@ -383,12 +434,6 @@ public sealed class RoomBlueprint
 		{
 			var before = Save();
 			if (!TryAdd(piece, at * piece.Local, checkConnectivity: true, allowPitOverhang: allowPitOverhang)) Restore(before);
-		}
-		for (int index = start.Pieces; index < _pieces.Count; index++)
-		{
-			var placed = _pieces[index];
-			_uses[placed.Prop] = _uses.GetValueOrDefault(placed.Prop) + 1;
-			_uses[(placed.Prop, placed.Variant)] = _uses.GetValueOrDefault((placed.Prop, placed.Variant)) + 1;
 		}
 		return true;
 	}
@@ -454,12 +499,15 @@ public sealed class RoomBlueprint
 		var geometry = piece.Prop.Geometry(piece.Variant);
 		var envelope = transform * geometry.Envelope;
 		var area = XZ(envelope);
+		if (piece.Prop.MaxPerRoom > 0 && _pieces.Count(other => other.Prop == piece.Prop) >= piece.Prop.MaxPerRoom)
+			return Reject(piece, "the room already holds as many as it takes");
 		if (piece.Prop.Mount == PropMount.Floor)
 		{
 			if (!HasTileSupport(area.Grow(-.05f), allowPitOverhang ? Footprint.IsFloor : IsFloor)) return Reject(piece, "extends past the floor");
 			if (!piece.Prop.Sunken && _wallBoxes.Any(wall => XZ(wall).Grow(-Tolerance).Intersects(area))) return Reject(piece, "overlaps a wall");
 			if (piece.Prop.Blocking && _reserved.Any(reserved => reserved.Intersects(area))) return Reject(piece, "blocks reserved circulation");
 			if (_landings.Any(landing => landing.Intersects(area))) return Reject(piece, "covers a stair landing");
+			if (_floorFeatures.Any(feature => !feature.HoldsFurniture && feature.Area.Intersects(area))) return Reject(piece, "stands on a grate or drain");
 		}
 		else if (!Interior.Grow(1).Encloses(area))
 		{

@@ -50,10 +50,11 @@ public partial class Level : Node, IDebugWorld
 		_runtimeWorldRoot.AddChild(node);
 	}
 
+	/// <summary>Adds an actor already at <paramref name="globalPosition"/>: the runtime root is a plain node, so its children's positions are global.</summary>
 	public void AddWorldNode(Node3D node, Vector3 globalPosition)
 	{
+		node.Position = globalPosition;
 		AddWorldNode(node);
-		node.GlobalPosition = globalPosition;
 		node.ResetPhysicsInterpolation();
 	}
 
@@ -90,12 +91,13 @@ public partial class Level : Node, IDebugWorld
 	/// Sets up the next generation: the run this floor belongs to, its depth, and the saved deltas to replay onto it.
 	/// The level seed derives from the run seed and depth. Nothing under <see cref="Generate"/> reads the session.
 	/// </summary>
-	public void ConfigureGeneration(RunState run, uint depth, LevelItemDeltaSaveData savedItems, RevealedLevelSaveData savedExploration)
+	public void ConfigureGeneration(RunState run, uint depth, LevelItemDeltaSaveData savedItems, RevealedLevelSaveData savedExploration, FloorProfile profileOverride = null)
 	{
 		Run = run;
 		MapGenerator.RunSeed = run.RunSeed;
 		MapGenerator.Seed = RunState.GetLevelSeed(run.RunSeed, depth);
 		MapGenerator.DungeonDepth = depth;
+		MapGenerator.Profile = profileOverride;
 		_savedItems = savedItems;
 		_savedExploration = savedExploration;
 	}

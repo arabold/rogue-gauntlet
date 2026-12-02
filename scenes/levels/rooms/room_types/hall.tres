@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=56 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -44,6 +44,9 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/hall.tres" id="interior_profile"]
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="light_brazier"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -133,6 +136,17 @@ FirstFloor = 1
 LastFloor = 2
 Headline = true
 
+[sub_resource type="Resource" id="RowsStep_lights"]
+script = ExtResource("rows_lights")
+Id = "light_lines"
+Content = [ExtResource("light_brazier")]
+MaximumCount = 12
+MinimumWidth = 19.5
+RowGap = 5.0
+Margin = 2.5
+CenterAisle = 8.0
+Columns = 1
+
 [resource]
 script = ExtResource("1_RoomType")
 Id = "hall"
@@ -148,5 +162,6 @@ Walls = [ExtResource("3_pillared_wal"), ExtResource("4_arched_walls"), ExtResour
 Floors = [ExtResource("7_stone_floor"), ExtResource("8_cobble_floor"), ExtResource("10_decorated_bo"), ExtResource("x_checker_runner"), ExtResource("x_parquet_floor"), ExtResource("x_flagstones_floor")]
 Columns = [SubResource("AisleColumns_2")]
 ColumnChance = 1.0
-Steps = [SubResource("AlongWallsStep_8"), SubResource("CornersStep_9"), SubResource("WallDecorStep_3"), SubResource("WallDecorStep_4"), SubResource("WallDecorStep_5"), SubResource("AlongWallsStep_6")]
+Steps = [SubResource("RowsStep_lights"), SubResource("AlongWallsStep_8"), SubResource("CornersStep_9"), SubResource("WallDecorStep_3"), SubResource("WallDecorStep_4"), SubResource("WallDecorStep_5"), SubResource("AlongWallsStep_6")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

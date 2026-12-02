@@ -1,6 +1,6 @@
 # Realm content
 
-Each realm stages its rooms, floor plans and set dressing across its five floors instead of offering all of them on every floor: content is introduced, peaks and retires, and walking down a realm reads as a progression. Every floor has one **headline**, a special room, the realm's shop or its gatekeeper, and runs rotate which special room lands where. Themed floors (an undead floor, a crystal floor) bring their rooms and props together. Realms that share a look still read differently: the Garrison is a keep sinking into its tombs, the Prison an orc warband's jail and the Cathedral an elegant, clerical house that a vampire has made its seat.
+Each realm stages its rooms, floor plans and set dressing across its floors instead of offering all of them on every floor: content is introduced, peaks and retires, and walking down a realm reads as a progression. Every floor has one **headline**, a special room, the realm's shop or its gatekeeper, and runs rotate which special room lands where. Themed floors (an undead floor, a crystal floor) bring their rooms and props together. Realms that share a look still read differently: the Garrison is a keep sinking into its tombs, the Prison an orc warband's jail, the Cathedral an elegant, clerical house that a vampire has made its seat and the Sanctum the lava depths around the World-Anchor.
 
 [Level design](level-design.md#current-generation) describes the mechanism: room and plan windows, headlines, motifs and the run-seeded draws. Room placements (`RoomDefinition.Placements` in `scenes/levels/rooms/room_types/`), the realm resources (`scenes/levels/realms/*.tres`, for motifs and plans) and encounter resources (`scenes/levels/encounters/`) are the source of truth for the tables below; the map harness's **World report** lists them per floor, and the [room generation harness](../scenes/debug/README.md#room-generation) previews any room with a realm's motifs. Shops are in [shops](shops.md); proposed monster casts are in the [realm monster roster](specs/realm-monster-roster-plan.md).
 
@@ -55,12 +55,12 @@ The Garrison is the graveyard's only realm. Its upper floors are the living garr
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | bats, nymphs, orc grunts, spearmen, warbands, guard posts | + bat roosts | + grunt trios | | + the Minotaur |
+| *Monsters* | bats, nymphs, orc grunts, spearmen, warbands, guard posts | + bat roosts, ghost pairs | + grunt trios | | + the Minotaur |
 | *Headline* | shop | room | room | room | the Minotaur |
-| *Plans* | prison, hallway | prison, cluster, hallway | prison, cluster, hallway | prison, cluster | boss |
+| *Plans* | hallway | hallway, cluster | hallway, cluster | hallway, cluster | boss |
 | *Motifs* | | `warband` on 2–3 of 2–5 | | | |
 | prison block, guardroom, storage | ● | ● | ● | ● | ● |
-| cells | *plan* | *plan* | *plan* | *plan* | — |
+| cells | ● | ● | ● | ● | — |
 | partitioned storage | ● | ● | ● | ● | — |
 | kitchen | ● | ● | — | — | — |
 | fenced walkway | — | ● | ● | ● | — |
@@ -108,9 +108,9 @@ Headline candidates:
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | golems, bats, snakes | + bat roosts | + golem pairs | | |
-| *Headline* | shop | room | room | room | room (no gatekeeper yet) |
-| *Plans* | large cluster, mines | mines, large cluster | mines, large cluster | mines | mines |
+| *Monsters* | golems, bats, snakes, soldier ant pairs, kobold pairs | + bat roosts, kobold bands | + golem pairs | | + the Troll |
+| *Headline* | shop | room | room | room | the Troll |
+| *Plans* | large cluster, mines, underground lake | mines, large cluster, underground lake | mines, large cluster, underground lake | mines, underground lake | boss |
 | *Motifs* | `worked` on 1, and on 2 in half the runs | `crystals` on 3–5, and on 2 in half the runs | | `crystal_depths` on 1–2 of 4–5 | |
 | timbered mine | ● | ● | ● | ● | ● |
 | ore chamber | ● | ● | ● | ● | — |
@@ -130,23 +130,23 @@ Headline candidates:
 
 The crystal cavern is a deep-mine sight from floor 3 on. `crystals` also switches the caverns' and ore chambers' crystal steps on, so floors 1–2 show ore and timber and floors 3–5 glow whether or not the crystal cavern headlines.
 
-### Cathedral, depths 21–25: the vampire's seat
+### Cathedral, depths 21–23: the vampire's seat
 
-The Cathedral is elegant and clerical: candlelit chapels, carpets and gilt, a cloister above and the cathedral itself below. Its master is a vampire. The upper floors are still the clergy's. The lower ones are the vampire's: blood-red hangings, coffins and banquets. Nothing here is a ruin or a graveyard; decay belongs to the Garrison.
+The Cathedral is the oldest temple of the run ([realm arc](realms-and-monster-design.md#the-realm-arc)). Its first floor is still the clergy's: candlelit chapels, carpets and gilt, around a cloister or in a cluster of rooms. Floors 2–3 are the vampire's: blood-red hangings, coffins and banquets, crypts among the chapels, and the Vampire Overlord guarding the descent. Floor 2 is its only open floor, so every headline candidate lands there. The Cathedral has no graveyards; those belong to the Garrison.
 
-| | 1 | 2 | 3 | 4 | 5 |
-| --- | --- | --- | --- | --- | --- |
-| *Monsters* | development fallback (skeletons and rats); proposed: gargoyles, wraiths, ghosts, vampire bats, phantoms, medusa | | | | [gatekeeper undecided](specs/realm-content-pacing-plan.md#open-decisions) |
-| *Headline* | shop | room | room | room | room (no gatekeeper yet) |
-| *Plans* | cloister, cluster | cloister, cathedral | cloister, cathedral | cathedral | cathedral |
-| *Motifs* | | | `vampire` on one of 3–4, and always on 5 | | |
-| storage | ● | ● | — | — | — |
-| monk cell, scriptorium, mess hall, kitchen | ● | ● | ● | — | — |
-| courtyard (cloister) | *plan* | *plan* | *plan* | — | — |
-| chapel | ● | ● | ● | ● | — |
-| side chapel | — | ● | ● | ● | ● |
-| nave (cathedral) | — | *plan* | *plan* | *plan* | *plan* |
-| crypt | — | — | — | ◆ | ◆ |
+| | 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| *Monsters* | Medusa, Vigil Eyes, wraiths, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, Evil Sorceresses | + the Vampire Overlord |
+| *Headline* | shop | room | the Vampire Overlord |
+| *Plans* | cloister, cluster | cloister, cathedral | boss |
+| *Motifs* | | `vampire` on 2–3 | |
+| storage | ● | ● | — |
+| monk cell, scriptorium, mess hall, kitchen | ● | ● | ● |
+| courtyard (cloister) | *plan* | *plan* | — |
+| chapel | ● | ● | ● |
+| side chapel | — | ● | ● |
+| nave (cathedral) | — | *plan* | — |
+| crypt | — | ◆ | ◆ |
 
 The cloister lines its walkway mostly with monk cells, the cathedral with side chapels; on other plans those rooms are drawn like any other.
 
@@ -154,13 +154,25 @@ Headline candidates:
 
 | Room | Window |
 | --- | --- |
-| library | 2–3 |
-| baptistry | 2–3 |
-| bell tower | 2–4 |
-| reliquary | 3–4 |
-| bishop's throne room | 3–4 |
-| banquet hall (◆ `vampire`) | 4–5 |
-| the vampire's crypt (◆ `vampire`) | 4–5 |
+| library | 2 |
+| baptistry | 2 |
+| bell tower | 2 |
+| reliquary | 2 |
+| bishop's throne room | 2 |
+| banquet hall (◆ `vampire`) | 2 |
+| the vampire's crypt (◆ `vampire`) | 2 |
+
+### Sanctum, depths 24–25: the lava around the Anchor
+
+Below the temple, where the Anchor has melted the bedrock, lie the lava depths around the World-Anchor ([realm arc](realms-and-monster-design.md#the-realm-arc)). The Sanctum keeps the garrison look, corridors and atmosphere. Its first floor opens with the quartermaster, on lava islands (rooms perched on ruined flagstone islands linked by stone bridges) in two runs of three, else in a ruined nave. On the second, the Anchor Sanctum, the Horned Demon guards a gatekeeper hall standing on the lava. With a shop and a gatekeeper on its only two floors, it has no headline candidates.
+
+| | 1 | 2 |
+| --- | --- | --- |
+| *Monsters* | imp flocks, succubi alone and in pairs, with every earlier realm's returning packs filling the rest | + the Horned Demon |
+| *Headline* | shop | the Horned Demon |
+| *Plans* | lava islands, cathedral | lava islands (gatekeeper hall) |
+| chapel, side chapel, crypt | ● | ● |
+| nave (cathedral) | *plan* | — |
 
 ### Motif-driven set dressing
 

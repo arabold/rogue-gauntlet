@@ -9,6 +9,7 @@ import argparse
 import ast
 import json
 import math
+import posixpath
 import re
 import shutil
 import subprocess
@@ -53,6 +54,7 @@ SCHEMA = {
         "design": {"type": "object"},
         "colors": {"type": "object"},
         "materials": {"type": "object"},
+        "atlas": {"enum": ["dungeon"]},
         "color_mode": {"enum": ["character", "vertex", "palette", "world"]},
         "surface": {"type": "object", "additionalProperties": False, "required": ["palette"],
                     "properties": {"palette": {"enum": ["studio_grid", "materials"]}, "slots": {"type": "object"},
@@ -195,6 +197,13 @@ class Item:
         root = next((root for root in EXPORT_ROOTS if value.startswith(f"res://{root}/")), EXPORT_ROOTS[0])
         return within(REPO / value[6:], REPO / root)
 
+    def _shared_atlas(self, data):
+        """Return the shared dungeon atlas when the recipe uses the pack's dungeon texture."""
+        if data.get("atlas") == "dungeon" or data.get("color_mode") == "world":
+            from core.export import dungeon_atlas
+            return dungeon_atlas(export_dir=posixpath.dirname(data["export"]["glb"]))
+        return None
+
     def new(self, backend="source", archetype=None, source=None, builder=None):
         """Create a recipe without replacing existing work or writing to the game tree."""
         if self.path.exists():
@@ -330,6 +339,8 @@ class Item:
         """Build locally with one explicit backend; failed AI calls never substitute a different asset."""
         data = self.recipe()
         backend = data["backend"]
+        shared_atlas = self._shared_atlas(data)
+        base_dir = self.destination(data).parent if shared_atlas is not None else None
         self.built.parent.mkdir(parents=True, exist_ok=True)
         raw = self.built.parent / "raw.glb"
         if backend == "source":
@@ -365,7 +376,7 @@ class Item:
                     save(self.built.parent / "source-carving.json", report)
                 export_static(str(raw), self.id, piece, {**colors, **data.get("colors", {})},
                               materials=data.get("materials"), crease=data.get("crease", 50),
-                              height_range=data["surface"].get("height_range"))
+                              height_range=data["surface"].get("height_range"), shared_atlas=shared_atlas)
                 source = raw
         elif backend == "image3d":
             from core.ai import image_to_3d
@@ -387,7 +398,7 @@ class Item:
                     from items import world_surface
                     world_surface.export(str(raw), self.id, built_piece, crease=data.get("crease", 50),
                                          slot_crease={slot: spec["crease"] for slot, spec in data.get("materials", {}).items() if "crease" in spec},
-                                         height_range=data.get("height_range"))
+                                         height_range=data.get("height_range"), shared_atlas=shared_atlas)
                 else:
                     # Weapon recipes start from the shared weapon palette and list only the slots they change.
                     weapon = data["builder"] in WEAPONS
@@ -399,9 +410,9 @@ class Item:
                               **data.get("colors", {})}
                     materials = {**MATERIALS, **(forge.MATERIALS if weapon else {}), **looks, **data.get("materials", {})}
                     export_static(str(raw), self.id, built_piece, colors, materials=materials, crease=data.get("crease", 50),
-                                  parts=parts)
+                                  parts=parts, shared_atlas=shared_atlas)
                 source = raw
-                model.place(source, self.built, data.get("placement", {}))
+                model.place(source, self.built, data.get("placement", {}), base_dir=base_dir)
                 return self.finish_build(data)
             elif backend == "procedural" and data.get("builder"):
                 verts, faces, cols = BUILDERS[data["builder"]]()
@@ -444,14 +455,14 @@ class Item:
                     built_piece = kit.Piece(verts, faces, names[labels])
                     colors = {str(name): rgb for name, rgb in zip(names, palette_rgb)}
                 export_static(str(raw), self.id, built_piece, {**colors, **data.get("colors", {})},
-                              materials=data.get("materials"), crease=data.get("crease", 50))
+                              materials=data.get("materials"), crease=data.get("crease", 50), shared_atlas=shared_atlas)
             elif data["color_mode"] == "vertex":
                 model.colored(raw, verts, faces, cols, crease=data.get("crease", 50))
             else:
                 packed = align.map_faces_to_palette(verts, faces, cols, str(PALETTE), palette)
                 align.write_item_glb(str(raw), *packed, str(PALETTE))
             source = raw
-        model.place(source, self.built, data.get("placement", {}))
+        model.place(source, self.built, data.get("placement", {}), base_dir=base_dir)
         result = self.finish_build(data)
         if backend in ("source", "procedural", "prefab") and raw.exists():
             raw.unlink()
@@ -460,15 +471,21 @@ class Item:
     def finish_build(self, data):
         """All backends pass the same topology, budget, and preview gate."""
         report = self.validate()
-        save(self.built.parent / "build.json", {"recipe_sha256": digest(self.path), "inputs": self.inputs(data),
-             "model_sha256": digest(self.built), "report": report})
+        build_meta = {"recipe_sha256": digest(self.path), "inputs": self.inputs(data),
+                      "model_sha256": digest(self.built), "report": report}
+        if self._shared_atlas(data) is not None:
+            build_meta["export_dir"] = str(self.destination(data).parent)
+        save(self.built.parent / "build.json", build_meta)
         publication.stage_stamp(self.built.parent, publication.fingerprint(STUDIO, self.path))
         print(self.built)
 
     def validate(self):
         """Enforce finite, nondegenerate geometry and the recipe's instance-aware triangle budget."""
+        import io
         data = self.recipe()
-        p, f, _ = model.geometry(self.built)
+        shared = self._shared_atlas(data)
+        export_dir = self.destination(data).parent if shared is not None else None
+        p, f, _ = model.geometry(self.built, base_dir=export_dir)
         errors = []
         if not np.isfinite(p).all():
             errors.append("non-finite vertex positions")
@@ -491,20 +508,34 @@ class Item:
                     errors.append(f"{topology[key]} {key}")
         if topology["signed_volume"] <= 0:
             errors.append("surface must enclose a positive oriented volume")
-        g, chunks = model.read(self.built)
+        g, chunks = model.read(self.built, allow_external_images=shared is not None)
         materials = len(g.get("materials", []))
         if materials > data["budget"].get("materials", math.inf):
             errors.append(f"{materials} materials exceeds budget")
         binary = next((body for kind, body in chunks if kind == b"BIN\x00"), b"")
         textures = []
         for image in g.get("images", []):
-            import io
-            view = g["bufferViews"][image["bufferView"]]
-            start = view.get("byteOffset", 0)
-            with Image.open(io.BytesIO(binary[start:start + view["byteLength"]])) as im:
-                textures.append(list(im.size))
-                if max(im.size) > data["budget"].get("texture_size", math.inf):
-                    errors.append(f"Texture {im.size} exceeds texture_size budget")
+            if "uri" in image:
+                # External images are only the shared KayKit sheets, at exactly the URIs Godot resolves from the export
+                # folder; a path that merely reaches the same file could leave the game tree.
+                img_path = (export_dir / image["uri"]).resolve()
+                if image["uri"] not in shared.uris:
+                    errors.append(f"External texture {image['uri']!r} is not a shared KayKit sheet {sorted(shared.uris)}")
+                    continue
+                if not img_path.is_file():
+                    errors.append(f"External texture missing: {img_path}")
+                    continue
+                with Image.open(img_path) as im:
+                    textures.append(list(im.size))
+                    if max(im.size) > data["budget"].get("texture_size", math.inf):
+                        errors.append(f"Texture {im.size} exceeds texture_size budget")
+            else:
+                view = g["bufferViews"][image["bufferView"]]
+                start = view.get("byteOffset", 0)
+                with Image.open(io.BytesIO(binary[start:start + view["byteLength"]])) as im:
+                    textures.append(list(im.size))
+                    if max(im.size) > data["budget"].get("texture_size", math.inf):
+                        errors.append(f"Texture {im.size} exceeds texture_size budget")
         fit = None
         if data.get("host"):
             # Worn art is checked on every host head; showing through is reported for review, since whether a class
@@ -569,12 +600,19 @@ class Item:
             paths.append(STUDIO / "core/export.py")
             paths.append(STUDIO / "core/mesh.py")
             paths.append(STUDIO / "core/color_math.py")
-        return {str(path.relative_to(REPO)): digest(path) for path in paths}
+        if data["backend"] in ("procedural", "prefab", "source") and self._shared_atlas(data) is not None:
+            from core.export import SHARED_TEXTURES
+            paths.extend(map(Path, SHARED_TEXTURES))
+        resolved_repo = REPO.resolve()
+        return {str(path.relative_to(REPO)) if path.resolve().is_relative_to(resolved_repo) else str(path): digest(path)
+                for path in paths}
 
     def colored_piece(self):
         """The staged build as a renderable piece with its sampled face colors."""
         from core import kit
-        p, f, cols = model.geometry(self.built)
+        data = self.recipe()
+        base_dir = self.destination(data).parent if self._shared_atlas(data) is not None else None
+        p, f, cols = model.geometry(self.built, base_dir=base_dir)
         palette, labels = np.unique(cols, axis=0, return_inverse=True)
         names = [f"color_{i}" for i in range(len(palette))]
         return kit.Piece(p, f, np.array(names, dtype=object)[labels]), dict(zip(names, palette))
@@ -635,13 +673,17 @@ class Item:
         self.validate()
         outdir = self.built.parent / "lineup"
         outdir.mkdir(parents=True, exist_ok=True)
+        data = self.recipe()
         if mount == "head":
             from core import hosts
-            context = hosts.wearer(self.recipe().get("host") or "adventurer_heads")
+            context = hosts.wearer(data.get("host") or "adventurer_heads")
         else:
             context = STUDIO / "rigs/mannequin_medium.glb"
-        result = run_godot(["--script", str(STUDIO / "godot/render_item_lineup.gd"), "--",
-                           str(self.built), str(context), str(outdir), mount], headless=False)
+        args = ["--script", str(STUDIO / "godot/render_item_lineup.gd"), "--",
+                str(self.built), str(context), str(outdir), mount]
+        if self._shared_atlas(data) is not None:
+            args.append(str(self.destination(data).parent))
+        result = run_godot(args, headless=False)
         if result.count("ITEM_SHOT ") != 4:
             raise ValueError(f"Godot did not render every lineup panel:\n{result}")
         self.compose_lineup(mount)
@@ -675,9 +717,19 @@ class Item:
         """Finalize a reviewed lineup without exporting or changing game resources."""
         report = self.validate()
         recipe = self.recipe()
+        export_dir = self.destination(recipe).parent
+
+        def copy(source, target):
+            # A shared-atlas model names the dungeon texture relative to its export folder, which the catalog folder
+            # is not, so the catalog copy embeds it.
+            if source.suffix == ".glb" and self._shared_atlas(recipe) is not None:
+                model.embed_images(source, target, export_dir)
+            else:
+                shutil.copy2(source, target)
+
         publication.publish(self.built.parent, STUDIO / "catalogs/items" / self.key, self.key,
             publication.fingerprint(STUDIO, self.path), (self.built.name, "lineup.png"),
-            {"report": report, "recipe": recipe})
+            {"report": report, "recipe": recipe}, copy=copy)
 
     def export(self, no_import=False, force=False):
         """Publish a validated current build, protecting unrelated pre-existing models."""
@@ -708,7 +760,8 @@ class Item:
 
     def has_vertex_material(self):
         """Only studio-generated vertex-color materials opt into the Godot importer correction."""
-        g, _ = model.read(self.built)
+        data = self.recipe()
+        g, _ = model.read(self.built, allow_external_images=self._shared_atlas(data) is not None)
         return any(m.get("extras", {}).get("asset_studio_vertex_color") for m in g.get("materials", []))
 
     def import_settings(self, target):
@@ -797,12 +850,16 @@ def lineup_many(items, mount="ground"):
     jobs = []
     for item in items:
         item.validate()
+        data = item.recipe()
         item_mount = mount
         if mount == "ground" and item.category == "weapons":
             item_mount = "right_hand"
-        elif mount == "ground" and item.recipe().get("builder") == "shieldcraft":
+        elif mount == "ground" and data.get("builder") == "shieldcraft":
             item_mount = "shield"
-        jobs.append([str(item.built), str(STUDIO / "rigs/mannequin_medium.glb"), str(item.built.parent / "lineup"), item_mount])
+        job = [str(item.built), str(STUDIO / "rigs/mannequin_medium.glb"), str(item.built.parent / "lineup"), item_mount]
+        if item._shared_atlas(data) is not None:
+            job.append(str(item.destination(data).parent))
+        jobs.append(job)
     manifest = work_root(STUDIO) / "item-lineup/jobs.json"
     save(manifest, jobs)
     result = run_godot(["--script", str(STUDIO / "godot/render_item_lineup.gd"), "--", str(manifest)], headless=False)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
@@ -26,19 +26,20 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
 Weight = 1.0
-MinimumSize = Vector2i(4, 4)
-MaximumSize = Vector2i(4, 5)
+MinimumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(4, 4)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
 
 [sub_resource type="Resource" id="CrossShape_1"]
 script = ExtResource("cross_shape")
 Weight = 0.6
-MinimumSize = Vector2i(5, 5)
-MaximumSize = Vector2i(5, 5)
+MinimumSize = Vector2i(4, 4)
+MaximumSize = Vector2i(4, 4)
 metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="step_font"]
@@ -95,7 +96,7 @@ metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_cathedral")]
 FirstFloor = 2
-LastFloor = 3
+LastFloor = 2
 Headline = true
 
 [resource]
@@ -112,4 +113,5 @@ DoorChance = 0.6
 Walls = [ExtResource("17_arched_walls"), ExtResource("18_pillared_walls"), ExtResource("19_windowed_walls")]
 Floors = [ExtResource("20_decorated_floor"), ExtResource("21_checker_floor"), ExtResource("22_decorated_bordered")]
 Steps = [SubResource("step_font"), SubResource("step_saints"), SubResource("step_pews"), SubResource("step_hangings"), SubResource("step_candles"), SubResource("step_door_torches")]
+Interior = ExtResource("interior_profile")
 metadata/_custom_type_script = ExtResource("1_RoomType")

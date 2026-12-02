@@ -1,69 +1,57 @@
 {
-  "template": "skeleton",
-  "scale": 1.12,
-  "head": "wraith",
-  "body": {
-    "torso": "skinny",
-    "arms": {
-      "style": "thin",
-      "hand": "claw"
-    },
-    "legs": {
-      "style": "thin",
-      "foot": "bare"
-    }
-  },
-  "outfit": [
-    {
-      "kind": "robe",
-      "hem": 0.16,
-      "waist": 0.66,
-      "hem_a": 0.34,
-      "hem_b": 0.3,
-      "slot": "cloth",
-      "ragged": 9,
-      "jag": 0.1
-    },
-    {
-      "kind": "belt",
-      "y": 0.7,
-      "variant": "chain",
-      "height": 0.08
-    },
-    {
-      "kind": "shackles"
-    }
+  "builder": "blender_source",
+  "source": "wraith_rigged.blend",
+  "rig": "authored",
+  "required_bones": [
+    "root",
+    "hips",
+    "spine",
+    "chest",
+    "head",
+    "hem",
+    "hem.02",
+    "upperarm.l",
+    "lowerarm.l",
+    "hand.l",
+    "handslot.l",
+    "stole.l",
+    "stole_tip.l",
+    "upperarm.r",
+    "lowerarm.r",
+    "hand.r",
+    "handslot.r",
+    "stole.r",
+    "stole_tip.r"
   ],
-  "colors": {
-    "cloth": [
-      62,
-      92,
-      132
-    ],
-    "dark": [
-      150,
-      80,
-      44
-    ],
-    "rust": [
-      150,
-      80,
-      44
-    ],
-    "glow": [
-      245,
-      230,
-      105
-    ],
-    "eye": [
-      245,
-      230,
-      105
-    ],
-    "halo": [
-      45,
-      125,
-      115
-    ]
+  "triangle_budget": 5500,
+  "roles": {
+    "Idle": "Idle",
+    "Walk": "Glide",
+    "Attack": "ScytheSweep",
+    "Hit": "Hit",
+    "Death": "Death"
+  },
+  "animation_fps": 60,
+  "clips": [
+    "Idle",
+    "Glide",
+    "ScytheSweep",
+    "Hit",
+    "Death",
+    "Dead"
+  ],
+  "loops": [
+    "Idle",
+    "Glide"
+  ],
+  "blender": {
+    "collection": "COL_Wraith",
+    "rig_object": "ARM_Wraith",
+    "rig_node": "WraithRig",
+    "body_object": "SM_Wraith_Robe",
+    "body_node": "WraithBody"
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/undead/wraith.glb"
   }
 }

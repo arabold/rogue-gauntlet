@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="InteriorProfile" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="r_mushrooms"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="r_roots_knot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/cave_pillar.tres" id="r_cave_pillar"]
+
+[resource]
+script = ExtResource("profile")
+Content = [ExtResource("r_rubble_boulders"), ExtResource("r_mushrooms"), ExtResource("r_roots_knot")]
+Centerpieces = [ExtResource("r_rubble_boulders"), ExtResource("r_cave_pillar")]
+CenterpieceCount = 3
+metadata/_custom_type_script = ExtResource("profile")

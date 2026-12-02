@@ -3,57 +3,35 @@
 The pack's dungeon props are UV-mapped onto one 8x4 grid of vertical gradient swatches
 (`assets/kaykit-dungeon-remastered/dungeon_texture.png`, byte-identical to the Studio's
 `rigs/item_palette.png`) with a single plain material, matte as the project imports it (metallic 0, roughness 0.85). The
-pack paints all its props with a handful of those swatches (`PACK`), and every Studio material slot maps onto one of them
-(`SWATCHES`), so props never invent a shade of their own. The shade inside a swatch is the characters' ramp
+pack paints all its props with a handful of those swatches (`core.export.DUNGEON_SWATCHES`), and every Studio material slot
+maps onto one of them (`SWATCHES`), so props never invent a shade of their own. The shade inside a swatch is the characters' ramp
 (`core.export.gradient_coordinates`: height, darker on faces turned down) over the v range measured on the pack's
-tables, barrels, crates and beds, from about 0.1 at a model's top to 0.86 at its foot. Flames and glowing brews alone get
-an emissive copy of the material.
+tables, barrels, crates and beds, from about 0.1 at a model's top to 0.86 at its foot. Flames and glowing brews get an
+emissive copy of the material, and polished metal (gold, silver, steel, copper) a reflective one.
 """
 
-import json
-import struct
-from pathlib import Path
+from core.export import KAYKIT_SAMPLER, MATTE_ROUGHNESS, dungeon_atlas, export_static
 
-import numpy as np
-
-from core.export import corner_normals, gradient_coordinates
-
-TEXTURE = Path(__file__).resolve().parents[2] / 'assets/kaykit-dungeon-remastered/dungeon_texture.png'
-_TEXTURE_BYTES = None
-
-
-def get_texture_bytes():
-    global _TEXTURE_BYTES
-    if _TEXTURE_BYTES is None:
-        _TEXTURE_BYTES = TEXTURE.read_bytes()
-    return _TEXTURE_BYTES
-# The swatches the pack's own dungeon models are painted with, measured from their UVs: (row, column) of the 8x4 grid,
-# and the u inside the cell. Props share these few colors and nothing else, so they sit in the world like the pack's own.
-PACK = {
-    'wood': ((0, 4), .45),        # planks, barrels, tables, chests
-    'wood_light': ((0, 2), .45),  # barrel heads
-    'wood_dark': ((0, 7), .45),   # the dark trunk, torch handles, wicks, rubble
-    'stone': ((0, 1), .5),        # stone blocks and iron straps alike
-    'stone_dark': ((0, 0), .45),  # pillar shafts, foundations
-    'stone_light': ((0, 5), .45), # grey bedding, plates, dirt floors
-    'black': ((0, 3), .5),        # grates
-    'rust': ((0, 6), .5),         # brown banners and blankets
-    'silver': ((1, 0), .45),      # blades
-    'tan': ((1, 1), .45),         # pillows, bread, bottle labels
-    'teal': ((2, 0), .45),        # weeds, green bottles
-    'green': ((2, 1), .55), 'pink': ((2, 2), .3), 'red': ((2, 3), .55), 'yellow': ((2, 4), .55), 'blue': ((2, 6), .55),
-    'gold': ((2, 7), .5),         # coins, gilt chests, candle flames
-    'cream': ((3, 0), .52),       # candles, sheets, white banners
-    # Glowing accents the pack has no counterpart for, from the same texture.
-    'crystal': ((1, 5), .45), 'lavender': ((1, 3), .45),
-}
-# Studio material slot -> pack swatch. Shading comes from the shared ramp alone, never from per-slot shade offsets.
-SWATCHES = {slot: PACK[swatch] for slot, swatch in {
+# The stretch of a swatch's ramp a slot spans by default: KayKit's props run from about .1 at their top to .86 at their foot.
+RAMP = (0.04, 0.94)
+# Solid iron (bodies, bars, chains, cages, rails, wheels) is cast iron: the pack's dark stone swatch, which continues
+# its iron swatch's ramp darker; frames take its darker half. Bands (hoops, straps, collars, hinge leaves, plates) keep
+# the pack's own lighter iron as accents. Fasteners (bolts, rivets, hubs) take cast iron's light top, so they stand out
+# by the ramp alone; pipe bolts take the dark foot of the pipes' own swatch, studs darker than the pipe they hold.
+CAST_IRON = 'stone_dark'
+# Polished metal gets a reflective copy of the material. Metal stops lighting its own color and shows its dim surroundings
+# instead, so these slots sit on the light top of their swatches to stay as bright as the pack's matte props.
+POLISHED = {'gold', 'trim', 'silver', 'steel', 'copper'}
+POLISH = {'metallic': 0.4, 'roughness': 0.35}
+# Studio material slot -> pack swatch, or (swatch, ramp stretch) where a slot needs its own part of the ramp.
+SWATCHES = {
     'wood': 'wood', 'wood_dark': 'wood_dark', 'bark': 'wood_dark', 'wood_light': 'wood_light', 'endgrain': 'wood_light',
     'stone': 'stone', 'stone_dark': 'stone_dark', 'stone_light': 'stone_light', 'marble': 'stone', 'marble_dark': 'stone_dark',
     'rock': 'wood_dark', 'rock_dark': 'stone_dark',
-    'iron': 'stone', 'iron_dark': 'stone_dark', 'steel': 'silver', 'pot': 'stone_dark', 'pot_inner': 'black',
-    'copper': 'wood_light', 'gold': 'gold', 'trim': 'gold', 'silver': 'silver',
+    'iron': (CAST_IRON, (0.2, 0.96)), 'iron_dark': (CAST_IRON, (0.45, 0.96)), 'band': 'stone', 'bolt': (CAST_IRON, (0.0, 0.1)),
+    'steel': ('silver', (0.0, 0.5)), 'pot': CAST_IRON, 'pot_inner': 'black',
+    'copper': ('wood_light', (0.0, 0.5)), 'gold': ('gold', (0.05, 0.45)), 'trim': ('gold', (0.05, 0.45)),
+    'silver': ('silver', (0.0, 0.5)),
     'wax': 'cream', 'wick': 'wood_dark', 'flame': 'gold', 'coal': 'black',
     'cloth_red': 'red', 'cloth_blue': 'blue', 'cloth_green': 'green', 'linen': 'tan', 'leather': 'wood_dark',
     'parchment': 'cream', 'parchment_dark': 'tan', 'ink': 'wood_dark',
@@ -64,15 +42,15 @@ SWATCHES = {slot: PACK[swatch] for slot, swatch in {
     'crust': 'wood_light', 'crumb': 'tan', 'cheese': 'yellow', 'rind': 'gold', 'herb': 'green', 'lavender': 'lavender',
     'leaf': 'green',
     # Sewer fixtures: the slimy wall's drain pipe and slime.
-    'pipe': 'wood_dark', 'slime': 'green',
+    'pipe': 'wood_dark', 'pipe_bolt': ('wood_dark', (0.78, 0.96)), 'slime': 'green',
     # Mines: pyrite, crystals and the lantern's warm core.
     'ore_gold': 'gold', 'ore_crystal': 'crystal', 'ore_crystal_blue': 'blue', 'lantern_glow': 'gold',
-}.items()}
+}
 EMISSIVE = {'flame', 'liquid', 'lantern_glow'}
 
 
-def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None):
-    """Write `piece` as a GLB on the pack's texture: its one material, plus an emissive copy for glowing slots.
+def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, shared_atlas=None):
+    """Write `piece` as a GLB on the pack's texture: its one material, plus emissive and polished copies where needed.
 
     The ramp spans the piece's own height unless `height_range` fixes it, so parts exported apart (a pendulum's blade
     and the shaft it hangs from) shade as one.
@@ -81,62 +59,19 @@ def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None):
     missing = sorted(set(slots) - set(SWATCHES))
     if missing:
         raise ValueError(f'No dungeon swatch for slots {missing}')
-    tri = piece.verts[piece.faces]
-    normals = corner_normals(piece.verts, piece.faces, crease=crease, slots=piece.slots, slot_crease=slot_crease or {})
-    # The characters' ramp (height plus slope: faces turned down shade darker), spread over the pack's measured v range.
-    v = np.clip(.04 + .9 * gradient_coordinates(tri, normals, height_range), .03, .97)
-    uv = np.empty(tri.shape[:2] + (2,), dtype=np.float32)
-    names = np.array(slots)
-    for slot in set(slots):
-        mask = names == slot
-        (row, column), u = SWATCHES[slot]
-        uv[mask, :, 0] = (column + u) / 8
-        uv[mask, :, 1] = (row + v[mask]) / 4
-    glowing = np.array([slot in EMISSIVE for slot in slots])
-    order = np.r_[np.flatnonzero(~glowing), np.flatnonzero(glowing)]
-    positions = tri[order].reshape(-1, 3).astype(np.float32)
-    blobs = [positions.tobytes(), normals[order].reshape(-1, 3).astype(np.float32).tobytes(),
-             uv[order].reshape(-1, 2).astype(np.float32).tobytes()]
-    lit_count = int((~glowing).sum()) * 3
-    indices = np.arange(len(positions), dtype=np.uint32)
-    groups = [(indices[:lit_count], 0), (indices[lit_count:], 1)]
-    groups = [(group, material) for group, material in groups if len(group)]
-    blobs += [group.tobytes() for group, _ in groups] + [get_texture_bytes()]
-    views, binary = [], b''
-    for blob in blobs:
-        views.append({'buffer': 0, 'byteOffset': len(binary), 'byteLength': len(blob)})
-        binary += blob + b'\0' * (-len(blob) % 4)
-    for view in views[:3]:
-        view['target'] = 34962
-    for view in views[3:-1]:
-        view['target'] = 34963
-    accessors = [{'bufferView': 0, 'componentType': 5126, 'count': len(positions), 'type': 'VEC3',
-                  'min': positions.min(0).tolist(), 'max': positions.max(0).tolist()},
-                 {'bufferView': 1, 'componentType': 5126, 'count': len(positions), 'type': 'VEC3'},
-                 {'bufferView': 2, 'componentType': 5126, 'count': len(positions), 'type': 'VEC2'}]
-    primitives = []
-    for k, (group, material) in enumerate(groups):
-        accessors.append({'bufferView': 3 + k, 'componentType': 5125, 'count': len(group), 'type': 'SCALAR'})
-        primitives.append({'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2}, 'indices': len(accessors) - 1,
-                           'material': material})
-    texture = {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': .85}
-    gltf = {
-        'asset': {'version': '2.0', 'generator': 'Rogue Gauntlet Asset Studio world_surface'},
-        'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': name, 'mesh': 0}],
-        'meshes': [{'name': name, 'primitives': primitives}], 'accessors': accessors,
-        'bufferViews': views, 'buffers': [{'byteLength': len(binary)}],
-        'materials': [{'name': 'texture', 'pbrMetallicRoughness': texture},
-                      {'name': 'texture_glow', 'pbrMetallicRoughness': texture,
-                       'emissiveTexture': {'index': 0}, 'emissiveFactor': [1, 1, 1]}],
-        'samplers': [{'magFilter': 9729, 'minFilter': 9987}], 'textures': [{'sampler': 0, 'source': 0}],
-        'images': [{'name': 'dungeon_texture', 'mimeType': 'image/png', 'bufferView': len(views) - 1}],
+    slot_crease = slot_crease or {}
+    materials = {
+        slot: {
+            'swatch': SWATCHES[slot] if isinstance(SWATCHES[slot], str) else SWATCHES[slot][0],
+            'range': RAMP if isinstance(SWATCHES[slot], str) else SWATCHES[slot][1],
+            **(POLISH if slot in POLISHED else {'metallic': 0.0, 'roughness': MATTE_ROUGHNESS}),
+            'crease': float(slot_crease.get(slot, crease)),
+            # Flames and glowing brews shade down the ramp like everything else rather than flat.
+            **({'emissive': True, 'flat': False} if slot in EMISSIVE else {}),
+        }
+        for slot in set(slots)
     }
-    if not any(material == 1 for _, material in groups):
-        gltf['materials'].pop()
-    text = json.dumps(gltf, separators=(',', ':')).encode()
-    text += b' ' * (-len(text) % 4)
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    with open(path, 'wb') as f:
-        f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(binary)))
-        f.write(struct.pack('<I4s', len(text), b'JSON') + text)
-        f.write(struct.pack('<I4s', len(binary), b'BIN\0') + binary)
+    atlas = shared_atlas if shared_atlas is not None else dungeon_atlas(embed=True)
+    # Sampled like the pack's own props.
+    export_static(path, name, piece, materials=materials, crease=crease, height_range=height_range, shared_atlas=atlas,
+                  sampler=KAYKIT_SAMPLER)

@@ -21,25 +21,20 @@ var job_index := 0
 const SHOTS = ["front", "three_quarter", "side", "game_context"]
 const HAT_OFFSET := Vector3(0, -0.0255, 0)
 const WORN_PARTS := ["_Head", "_Body", "_Arm", "_Leg"]
-const SurfaceColors = preload("res://asset-studio/godot/item_surface_colors.gd")
+const StudioGlb = preload("res://asset-studio/godot/studio_glb.gd")
 
-func load_glb(path: String) -> Node3D:
-	# Runtime loading works inside .gdignore, so a lineup never needs to publish to assets/.
-	var document := GLTFDocument.new()
-	var state := GLTFState.new()
-	if document.append_from_file(path, state) != OK:
-		push_error("Cannot load GLB: " + path)
+func load_glb(path: String, base_path: String = "") -> Node3D:
+	var scene := StudioGlb.load_glb(path, base_path)
+	if scene == null:
 		quit(1)
 		return null
-	var scene := document.generate_scene(state) as Node3D
-	SurfaceColors.apply(scene)
 	return scene
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() == 1:
 		jobs = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
-	elif args.size() == 4:
+	elif args.size() == 4 or args.size() == 5:
 		jobs.append(Array(args))
 	if jobs.is_empty():
 		quit(1)
@@ -95,7 +90,8 @@ func start_job() -> void:
 	floor_mesh.visible = false
 	outdir = jobs[job_index][2]
 	mount = jobs[job_index][3]
-	visual = load_glb(jobs[job_index][0])
+	var base_path: String = jobs[job_index][4] if jobs[job_index].size() > 4 else ""
+	visual = load_glb(jobs[job_index][0], base_path)
 	if visual == null:
 		return
 	holder.add_child(visual)

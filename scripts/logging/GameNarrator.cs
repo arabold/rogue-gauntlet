@@ -7,7 +7,8 @@ using System.Linq;
 public partial class GameNarrator : Node
 {
 	private readonly Dictionary<string, (string DisguisedName, string TrueName)> _pendingReveals = new();
-	private int _poisonWorsenCount;
+	// How often each lasting condition has landed again, which picks its next worsening line.
+	private readonly Dictionary<StatusCondition, int> _worsenings = new();
 
 	public override void _EnterTree()
 	{
@@ -246,7 +247,7 @@ public partial class GameNarrator : Node
 
 	private void OnLevelLoaded(Level level)
 	{
-		_poisonWorsenCount = 0;
+		_worsenings.Clear();
 		if (level != null && GameSession.Instance?.IsRestoringSavedFloor != true)
 		{
 			GameLog.Player($"You reached [b]floor level {level.Depth}[/b]", LogSeverity.Info);
@@ -260,29 +261,31 @@ public partial class GameNarrator : Node
 
 	private void OnPlayerBuffRefreshed(Buff buff)
 	{
-		if (buff != null && IsPoisonBuff(buff))
+		if (buff?.Condition is { } condition)
 		{
-			AnnouncePoison(buff, worsening: true);
+			AnnounceWorsening(condition);
 		}
 	}
 
-	private void OnPlayerBuffApplied(Buff buff, bool hadCondition)
+	private void OnPlayerBuffApplied(Buff buff, bool hadCondition, bool escalated)
 	{
 		if (buff == null)
 		{
 			return;
 		}
 
-		if (IsPoisonBuff(buff))
+		if (buff.Condition is { } condition)
 		{
-			AnnouncePoison(buff, worsening: hadCondition);
-			return;
-		}
+			if (!hadCondition)
+			{
+				AnnounceConditionStarted(buff, condition, escalated);
+				return;
+			}
 
-		if (buff.Condition != null && !hadCondition)
-		{
-			AnnounceConditionStarted(buff.Condition);
-			return;
+			if (AnnounceWorsening(condition))
+			{
+				return;
+			}
 		}
 
 		if (buff is TimeScaleBuff { TimeScale: < 1f })
@@ -291,7 +294,7 @@ public partial class GameNarrator : Node
 			return;
 		}
 
-		if (buff is HealingBuff && (buff.CuredConditions.Count > 0 || buff.Name?.Contains("Healing", StringComparison.OrdinalIgnoreCase) == true))
+		if (buff is HealingBuff { CuresAfflictions: true })
 		{
 			GameLog.Player("A warm glow suffuses you. You feel better.", LogSeverity.Info);
 			return;
@@ -333,28 +336,8 @@ public partial class GameNarrator : Node
 
 		if (buff.Condition is { } condition)
 		{
-			if (IsPoisonCondition(condition))
-			{
-				_poisonWorsenCount = 0;
-			}
-
-			string name = condition.ResourceName ?? "";
-			string message = name switch
-			{
-				"Poisoned" => "You are no longer ill.",
-				"Blinded" => "Your vision clears.",
-				"Confused" => "Your head clears.",
-				"Burning" => "The flames die out.",
-				"Frozen" => "The ice shatters and you can move again.",
-				"Invisible" => "You fade back into view.",
-				"Iron Skin" or "Stone Skin" => "Your skin returns to normal.",
-				_ when name.StartsWith("Slowed", StringComparison.OrdinalIgnoreCase) => "You feel yourself speed up.",
-				_ => "",
-			};
-			if (message.Length > 0)
-			{
-				GameLog.Player(message, LogSeverity.Info);
-			}
+			_worsenings.Remove(condition);
+			Announce(condition.EndMessage, LogSeverity.Info);
 			return;
 		}
 
@@ -387,57 +370,51 @@ public partial class GameNarrator : Node
 		}
 	}
 
-	private void AnnouncePoison(Buff buff, bool worsening)
+	/// <summary>
+	/// Speaks <paramref name="condition"/>'s start, or its deepen line when an escalating buff grew into it. Venom has its own
+	/// start line, since it depends on the buff rather than the condition it imposes.
+	/// </summary>
+	private void AnnounceConditionStarted(Buff buff, StatusCondition condition, bool escalated)
 	{
-		if (worsening)
-		{
-			_poisonWorsenCount++;
-			GameLog.Player(_poisonWorsenCount <= 1 ? "You feel worse." : "You feel much worse.", LogSeverity.Warning);
-			return;
-		}
-
-		_poisonWorsenCount = 0;
+		_worsenings.Remove(condition);
 		string message = buff.Name?.Contains("Venom", StringComparison.OrdinalIgnoreCase) == true
 			? "You feel sick as venom courses through your veins."
-			: "You feel very sick and nauseous.";
-		GameLog.Player(message, LogSeverity.Warning);
+			: escalated && !string.IsNullOrEmpty(condition.DeepenMessage) ? condition.DeepenMessage : condition.StartMessage;
+		Announce(message, Severity(condition));
 	}
 
-	private static void AnnounceConditionStarted(StatusCondition condition)
+	/// <summary>
+	/// Speaks the next of <paramref name="condition"/>'s worsening lines as it lands again while it lasts, the last one
+	/// repeating. False, and silent, for a condition without any.
+	/// </summary>
+	private bool AnnounceWorsening(StatusCondition condition)
 	{
-		string conditionName = condition.ResourceName ?? "";
-		string message = conditionName switch
+		string[] lines = condition.WorsenMessages;
+		if (lines == null || lines.Length == 0)
 		{
-			"Blinded" => "Everything goes dark! You can barely see.",
-			"Confused" => "The world spins around you! You feel dizzy and confused.",
-			"Burning" => "You catch fire!",
-			"Frozen" => "Biting frost encases your limbs — you are frozen stiff!",
-			"Goo-bound" => "Sticky goo engulfs you — you cannot move!",
-			"Webbed" => "Sticky webbing wraps around you — you cannot move!",
-			"Invisible" => "Your body fades from sight.",
-			"Iron Skin" => "Your skin hardens like iron.",
-			"Stone Skin" => "Your skin turns as hard as stone.",
-			_ when conditionName.StartsWith("Slowed", StringComparison.OrdinalIgnoreCase) => "Your limbs feel heavy and sluggish.",
-			_ => "",
-		};
-		if (message.Length > 0)
+			return false;
+		}
+
+		_worsenings.TryGetValue(condition, out int count);
+		_worsenings[condition] = count + 1;
+		Announce(lines[Math.Min(count, lines.Length - 1)], Severity(condition));
+		return true;
+	}
+
+	private static LogSeverity Severity(StatusCondition condition) => condition.Harmful ? LogSeverity.Warning : LogSeverity.Info;
+
+	/// <summary>Logs <paramref name="message"/> to the player unless it is empty: a condition without a line stays silent.</summary>
+	private static void Announce(string message, LogSeverity severity)
+	{
+		if (!string.IsNullOrEmpty(message))
 		{
-			LogSeverity severity = conditionName is "Invisible" or "Iron Skin" or "Stone Skin"
-				? LogSeverity.Info
-				: LogSeverity.Warning;
 			GameLog.Player(message, severity);
 		}
 	}
 
-	private static bool IsPoisonCondition(StatusCondition condition) =>
-		string.Equals(condition?.ResourceName, "Poisoned", StringComparison.OrdinalIgnoreCase);
-
-	private static bool IsPoisonBuff(Buff buff) =>
-		buff is PoisonBuff || IsPoisonCondition(buff?.Condition);
-
 	private void OnPlayerDeath(Player player)
 	{
-		_poisonWorsenCount = 0;
+		_worsenings.Clear();
 		GameLog.Player("[b]You died[/b]", LogSeverity.Error);
 	}
 }

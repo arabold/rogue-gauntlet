@@ -26,9 +26,6 @@ public partial class WorldAtlas : Resource
 	/// tier on the realm's first floor.</summary>
 	[Export(PropertyHint.Range, "1,10")] public int GearDebutFloors { get; set; } = 4;
 
-	/// <summary>The realm's position in the descent, from 1; 0 for a realm the atlas does not hold.</summary>
-	public int TierOf(Realm realm) => Array.IndexOf(Realms, realm) + 1;
-
 	/// <summary>The first depth of <paramref name="realm"/>: one below the floors of every realm above it.</summary>
 	public uint FirstDepthOf(Realm realm) => FirstDepthAt(Math.Max(0, Array.IndexOf(Realms, realm)));
 
@@ -54,7 +51,7 @@ public partial class WorldAtlas : Resource
 		RealmAt(depth) is { } realm && depth <= LastDepthOf(realm) ? realm.ShopsOn(FloorOf(depth)) : [];
 
 	/// <summary>
-	/// Where <paramref name="depth"/> lies in the run of <paramref name="runSeed"/>: its realm, tier, realm floor, look and
+	/// Where <paramref name="depth"/> lies in the run of <paramref name="runSeed"/>: its realm, realm floor, look and
 	/// motifs, and on a realm's last floor the look of the realm below and its first floor's motifs when the look differs.
 	/// Drawn from the run seed alone, so every floor and every layout attempt of a run agree on it; null without realms.
 	/// </summary>

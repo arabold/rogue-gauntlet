@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
@@ -19,11 +19,13 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 
 [sub_resource type="Resource" id="RectangleShape_cell"]
 script = ExtResource("rectangle")
 MinimumSize = Vector2i(2, 2)
-MaximumSize = Vector2i(3, 3)
+MaximumSize = Vector2i(2, 3)
 
 [sub_resource type="Resource" id="AlongWallsStep_bedding"]
 script = ExtResource("along")
@@ -44,10 +46,17 @@ Id = "slop"
 Content = [ExtResource("bucket"), ExtResource("bone_pile"), ExtResource("sack")]
 MaximumCount = 2
 
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 1
+LastFloor = 4
+
 [resource]
 script = ExtResource("room_type")
 Id = "cell"
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_prison")]
 Weight = 3.0
 Shapes = [SubResource("RectangleShape_cell")]
 MinDoorways = 1

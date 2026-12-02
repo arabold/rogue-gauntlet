@@ -282,7 +282,7 @@ public class GeneratedFloorSweepTest
 	}
 
 	/// <summary>
-	/// The prison, cathedral, cloister and mine plans keep every contract in every realm, each with its defining shape:
+	/// The cathedral, cloister and mine plans keep every contract in every realm, each with its defining shape:
 	/// cathedral and cloister floors are built around a room at their center, and mine tunnels make the walk from the
 	/// arrival to the descent at least as long as the floor is wide.
 	/// </summary>
@@ -296,7 +296,7 @@ public class GeneratedFloorSweepTest
 			TestFactories.WireLootScenes(generator);
 			var contracts = new FloorContracts();
 			var realmDepths = TestFactories.ThemeDepths;
-			foreach (string plan in new[] { "prison", "cathedral", "cloister", "mines" })
+			foreach (string plan in new[] { "cathedral", "cloister", "mines" })
 			{
 				generator.Profile = TestFactories.Load<FloorProfile>($"res://scenes/levels/generators/floor_profiles/{plan}.tres");
 				for (ulong seed = 1; seed <= 3; seed++)
@@ -699,7 +699,7 @@ public class GeneratedFloorSweepTest
 				}
 				var direction = directions[0];
 				var outside = connector + direction;
-				if (!map.IsWithinBounds(outside.X, outside.Y) || !map.IsCorridor(outside.X, outside.Y))
+				if (!map.IsWithinBounds(outside.X, outside.Y) || !map.IsPassage(outside.X, outside.Y))
 					yield return $"door at connector {connector} does not open onto a corridor";
 				Vector3 edge = map.TileToWorld(connector) + new Vector3(direction.X, 0, direction.Y) * (TileSize / 2f);
 				float turn = Mathf.AngleDifference(door.GlobalRotation.Y, Mathf.DegToRad(MapData.FacingYaw(direction)));
@@ -724,7 +724,7 @@ public class GeneratedFloorSweepTest
 				foreach (var direction in map.GetConnectorDirections(x, z))
 				{
 					var outside = connector + direction;
-					if (!map.IsWithinBounds(outside.X, outside.Y) || !map.IsCorridor(outside.X, outside.Y)) continue;
+					if (!map.IsWithinBounds(outside.X, outside.Y) || !map.IsPassage(outside.X, outside.Y)) continue;
 					Vector3 edge = map.TileToWorld(connector) + new Vector3(direction.X, 0, direction.Y) * (TileSize / 2f);
 					var near = new Vector2(edge.X, edge.Z);
 					var far = near + new Vector2(direction.X, direction.Y) * depth;

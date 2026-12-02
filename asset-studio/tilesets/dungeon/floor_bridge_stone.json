@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "name": "Stone arch bridge",
+  "concept": "Gothic cathedral stone bridge spanning molten lava: dressed flagstone deck, chamfered stone parapets and coping, dark stone piers anchored in the basin bed, and forged iron-trimmed bollards.",
+  "kind": "bridge",
+  "style": "stone",
+  "palette": "dungeon",
+  "pieces": {
+    "straight": [
+      "A",
+      "B"
+    ],
+    "end": [
+      "A",
+      "B"
+    ],
+    "single": [
+      "A"
+    ],
+    "turn": [
+      "A"
+    ],
+    "tee": [
+      "A"
+    ],
+    "cross": [
+      "A"
+    ]
+  },
+  "budget": {
+    "triangles": 2800
+  },
+  "export": {
+    "folder": "res://assets/custom-tiles/dungeon"
+  },
+  "materials": {
+    "stone": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.36,
+        0.68
+      ]
+    },
+    "stone_light": {
+      "swatch": "kaykit_05",
+      "range": [
+        0.2,
+        0.48
+      ]
+    },
+    "stone_dark": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.2,
+        0.55
+      ]
+    },
+    "trim": {
+      "swatch": "kaykit_00",
+      "range": [
+        0.55,
+        0.92
+      ],
+      "metallic": 0.45,
+      "roughness": 0.52,
+      "crease": 25
+    }
+  }
+}

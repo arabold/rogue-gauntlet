@@ -207,6 +207,40 @@ def fang():
     return a.build()
 
 
+def wavy():
+    """Succubus wavy kris dagger: lofted serpentine diamond blade, gold winged guard, burgundy grip, amber gem."""
+    a = Assembly()
+    disc(a, (0, -.22), .078, .054, 'gold')
+    a.add(pyramid((0, -.25, 0), (0, -1, 0), .055, .075, 'gold'))
+    gem(a, (0, -.22), .030, .056)
+    g = grip(a, -.175, .10, .054, 'leather')
+    for y in (-.10, .02):
+        g.band(y, .042, 'gold', .012)
+    plate(a, [(-.075, .165), (.075, .165), (.075, .075), (-.075, .075)], .062, 'gold')
+    for m in (1, -1):
+        plate(a, np.array([(.045, .085), (.045, .155), (.22, .25), (.18, .10)])*(m, 1), .046, 'gold')
+    gem(a, (0, .12), .032, .062)
+    stations = [
+        (0.0,    0.12, 0.088, 0.036),
+        (0.048,  0.22, 0.084, 0.035),
+        (0.062,  0.32, 0.078, 0.034),
+        (0.010,  0.42, 0.072, 0.032),
+        (-0.056, 0.52, 0.066, 0.030),
+        (-0.052, 0.62, 0.058, 0.028),
+        (0.015,  0.72, 0.050, 0.025),
+        (0.048,  0.82, 0.040, 0.021),
+        (0.018,  0.91, 0.026, 0.014),
+        (0.0,    0.99, 0.006, 0.005),
+    ]
+    rings = [[(x + w, y, 0.0), (x + w*.42, y, t), (x - w*.42, y, t),
+              (x - w, y, 0.0), (x - w*.42, y, -t), (x + w*.42, y, -t)] for x, y, w, t in stations]
+    v, f = kit._loft(rings)
+    v, f = kit._cap_loops(v, f, [list(range(6)), list(range(len(v) - 6, len(v)))])
+    slots = np.array(["obsidian" if np.min(np.abs(v[tri, 2])) > 1e-4 else "obsidian_edge" for tri in f], dtype=object)
+    a.add(kit.Piece(v, f, slots))
+    return a.build()
+
+
 def short():
     """Tier-one short dagger: plain steel blade, small block guard, wooden grip, two chips."""
     a = Assembly()
@@ -328,7 +362,33 @@ def frost():
     return a.build()
 
 
+def hellfire():
+    """Demonic flaming obsidian greatsword: broad dark-glass slab with sculpted orange flame tongues and a glowing
+    molten core down the fuller, set in a horned blackened-iron crossguard and ember-gemmed hilt."""
+    a = Assembly()
+    disc(a, (0, -.43), .105, .068, 'iron')
+    gem(a, (0, -.43), .048, .068, 'flame_core')
+    g = grip(a, -.37, .24, .066, 'leather')
+    for y in (-.24, -.04, .14):
+        g.band(y, .055, 'iron', .016)
+    plate(a, [(-.13, .33), (.13, .33), (.13, .19), (-.13, .19)], .074, 'iron')
+    for m in (1, -1):
+        plate(a, np.array([(.07, .20), (.07, .32), (.45, .54), (.38, .28)])*(m, 1), .060, 'iron')
+    gem(a, (0, .26), .05, .074, 'flame_core')
+    blade = straight(a, [(.25, .175), (1.05, .195), (1.68, .15)], (0, 2.04), .092, .064, .018, 'obsidian', 'obsidian_edge')
+    blade.finish()
+    for base, side, reach, rise, width in ((.44, -1, .31, .42, .085), (.56, 1, .30, .44, .085),
+                                           (.86, -1, .28, .42, .08), (1.02, 1, .26, .40, .075),
+                                           (1.30, -1, .23, .38, .07), (1.44, 1, .21, .36, .065)):
+        plate(a, tongue(base, side, reach, rise, width), .044, 'flame', .015)
+    plate(a, [(-.11, 1.56), (.11, 1.56), (.07, 1.92), (0, 2.20), (-.08, 1.88)], .040, 'flame', .014)
+    plate(a, [(-.055, .30), (.055, .30), (.065, .75), (.035, 1.25), (0, 1.52), (-.035, 1.25), (-.065, .75)],
+          .054, 'flame_core', .014)
+    return a.build()
+
+
 KINDS = {'knight': knight, 'sunblade': sunblade, 'claymore': claymore, 'winged': winged, 'broadsword': broadsword,
-         'greatsword': greatsword, 'rapier': rapier, 'saber': saber, 'dirk': dirk, 'fang': fang, 'short': short,
-         'practice': practice, 'crescent': crescent, 'curved_great': curved_great, 'flame': flame, 'frost': frost}
+         'greatsword': greatsword, 'rapier': rapier, 'saber': saber, 'dirk': dirk, 'fang': fang, 'wavy': wavy,
+         'short': short, 'practice': practice, 'crescent': crescent, 'curved_great': curved_great, 'flame': flame,
+         'frost': frost, 'hellfire': hellfire}
 blade = dispatch(KINDS, 'blade')

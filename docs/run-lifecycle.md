@@ -1,6 +1,6 @@
 # Runs, saving and permadeath
 
-A run starts from the menu in one of four save slots with a chosen [class](character-classes.md), descends floor by floor through five realms of five floors, with a [shop](shops.md) on the first floor of each realm after the first, and ends when the hero dies. The dungeon has no victory yet: below the deepest realm's band, that realm carries on, so the descent is endless. [Game design](game-design.md#core-gameplay-loop) owns the intended full run and its World-Anchor victory.
+A run starts from the menu in one of four save slots with a chosen [class](character-classes.md), descends floor by floor through six realms over 25 depths, with a [shop](shops.md) on the first floor of each realm after the first, and ends when the hero dies. The dungeon has no victory yet: below the deepest realm's band, that realm carries on without gatekeepers or shops, so the descent is endless. [Game design](game-design.md#core-gameplay-loop) owns the intended full run and its World-Anchor victory.
 
 ## When a run saves
 
