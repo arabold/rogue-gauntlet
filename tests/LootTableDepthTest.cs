@@ -58,6 +58,11 @@ public class LootTableDepthTest
 
 		// Outside a pool that drops by tier, equipment keeps its own (here open) placement, like a boss's flat reward table.
 		AssertObject(new LootTable { Items = [second] }.PickEntry(atlas.Place(1, 1), rng)).IsEqual(second);
+
+		// A realm past the last tier, as the Sanctum is, brings none of its own: the last tier keeps dropping through it.
+		var longer = new WorldAtlas { Realms = [.. atlas.Realms, TestFactories.Realm("third", floors: 3)], GearTiers = 2, GearOverlapFloors = 0 };
+		AssertObject(longer.GearBand(2)).IsEqual(new Vector2I(4, 0));
+		AssertObject(longer.GearBand(3)).IsEqual(Vector2I.Zero);
 	}
 
 	/// <summary>

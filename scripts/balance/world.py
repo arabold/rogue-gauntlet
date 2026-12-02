@@ -27,11 +27,11 @@ def realms() -> list[dict]:
 def tier_bands() -> list[tuple[int, int]]:
     """
     Depths each gear tier drops at, as the game derives them from the world atlas (`WorldAtlas.GearBand`): a realm's
-    floors and `GearOverlapFloors` more below it; the deepest realm's never stop (0).
+    floors and `GearOverlapFloors` more below it, one tier per realm up to `GearTiers`; the last tier never stops (0).
     """
     atlas = R.load(ATLAS)
     overlap = int(atlas.get(atlas.main, "GearOverlapFloors", 3))
-    layout = realms()
+    layout = realms()[:int(atlas.get(atlas.main, "GearTiers", 5))]
     return [(r["first"], 0 if i == len(layout) - 1 else r["last"] + overlap) for i, r in enumerate(layout)]
 
 

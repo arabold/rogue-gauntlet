@@ -204,9 +204,11 @@ public class ItemQualityTest
 		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
 		FloorPlace[] places = [.. Enumerable.Range(1, 26).Select(depth => atlas.Place((uint)depth, 1))];
 		var dropped = new HashSet<int>();
+		var stocked = new HashSet<int>();
 		foreach (string path in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/items/loot"), "*.tres", SearchOption.AllDirectories))
 		{
 			if (TestFactories.Load<Resource>(ProjectSettings.LocalizePath(path)) is not LootTable table) { continue; }
+			stocked.UnionWith(table.Entries.Select(entry => entry?.Item).OfType<EquipableItem>().Select(item => item.Tier).Where(tier => tier > 0));
 			using var rng = GenerationRandom.Create(42, "tier-fence");
 			foreach (FloorPlace place in places)
 			{
@@ -220,6 +222,7 @@ public class ItemQualityTest
 				}
 			}
 		}
-		AssertInt(dropped.Count).IsEqual(atlas.Realms.Length);
+		// Every tier the tables stock drops somewhere; a realm past the last tier (the Sanctum) has none of its own.
+		AssertArray(dropped.Order().ToArray()).IsEqual(stocked.Order().ToArray());
 	}
 }

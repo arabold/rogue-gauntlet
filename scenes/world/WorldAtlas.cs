@@ -20,6 +20,11 @@ public partial class WorldAtlas : Resource
 	[Export] public GauntletProfile Gauntlets { get; set; }
 	/// <summary>The run's fountains; none without.</summary>
 	[Export] public FountainProfile Fountains { get; set; }
+	/// <summary>
+	/// The equipment tiers, one introduced by each realm from the surface down. The last keeps dropping to the bottom of
+	/// the run, through any realm past it (the Sanctum) and below (<see cref="GearBand"/>).
+	/// </summary>
+	[Export(PropertyHint.Range, "1,10")] public int GearTiers { get; set; } = 5;
 	/// <summary>Floors a realm's gear tier keeps dropping into the realm below (<see cref="GearBand"/>).</summary>
 	[Export(PropertyHint.Range, "0,10")] public int GearOverlapFloors { get; set; } = 3;
 	/// <summary>The first floors of a gear tier's realm its pieces debut over (<see cref="GearDebut"/>); 1 debuts the whole
@@ -77,13 +82,15 @@ public partial class WorldAtlas : Resource
 
 	/// <summary>
 	/// The depths equipment of <paramref name="tier"/> drops at: the floors of the realm at that position in the descent
-	/// and <see cref="GearOverlapFloors"/> more below it, open-ended for the deepest realm. (0, 0) for tier 0, which drops
-	/// at every depth, and for a tier no realm holds. X is the first depth, Y the last (0 for no upper bound).
+	/// and <see cref="GearOverlapFloors"/> more below it, open-ended for the last tier (<see cref="GearTiers"/>, or the
+	/// deepest realm's when fewer realms hold tiers). (0, 0) for tier 0, which drops at every depth, and for a tier no
+	/// realm holds. X is the first depth, Y the last (0 for no upper bound).
 	/// </summary>
 	public Vector2I GearBand(int tier)
 	{
-		if (tier < 1 || tier > Realms.Length || Realms[tier - 1] is not { } realm) return Vector2I.Zero;
-		return new((int)FirstDepthOf(realm), tier == Realms.Length ? 0 : (int)LastDepthOf(realm) + GearOverlapFloors);
+		int last = Math.Min(GearTiers, Realms.Length);
+		if (tier < 1 || tier > last || Realms[tier - 1] is not { } realm) return Vector2I.Zero;
+		return new((int)FirstDepthOf(realm), tier == last ? 0 : (int)LastDepthOf(realm) + GearOverlapFloors);
 	}
 
 	/// <summary>
