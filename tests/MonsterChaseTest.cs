@@ -18,6 +18,7 @@ public class MonsterChaseTest
 	private const float MeleeReach = 3.2f;
 	private const int Copies = 2;
 	private const string GhostScene = "res://scenes/enemies/undead/ghost.tscn";
+	private static readonly Rect2 DoorwayBounds = new(-.5f, -6, 1, 12);
 	private static readonly string[] Chasers =
 	[
 		"res://scenes/enemies/rat/rat.tscn",
@@ -263,6 +264,81 @@ public class MonsterChaseTest
 		await TestFactories.AwaitPhysicsFrames(arena, 60);
 		AssertFloat(ghost.GlobalPosition.X).IsBetween(6.9f, 7.6f);
 		AssertBool(arena.NavigationFor(NavigationLayer.Phasing).TryFindPath(ghost.GlobalPosition, new Vector3(14, .1f, 2), ghost.BodyRadius, route)).IsFalse();
+	}
+
+	[TestCase]
+	public async Task AWalkerReplansItsCachedRouteWhenTheDoorCloses()
+	{
+		var (arena, door) = CreateFlatDoorway();
+		door.IsOpen = true;
+
+		// Bind the door directly so this test exercises route invalidation independently of arena gate discovery.
+		var grid = new ClearanceGrid(DoorwayBounds);
+		grid.AddFloor(DoorwayBounds);
+		grid.AddGate(door.NavigationFootprint(door.GlobalTransform));
+		grid.Freeze();
+		var skeleton = Instantiate(TestFactories.Load<PackedScene>(Chasers[1]));
+		skeleton.EnemyBehaviorComponent.AIEnabled = false;
+		arena.AddWorldNode(skeleton, new Vector3(0, .1f, -3));
+		var navigation = skeleton.EnemyBehaviorComponent.Navigation;
+		navigation.SetNavigationOverride(new FloorNavigation(grid, arena.NavigationProfile, [door]));
+
+		var goal = new Vector3(0, .1f, 3);
+		AssertBool(navigation.MoveTo(goal)).IsTrue();
+		AssertBool(navigation.MoveTo(goal)).IsTrue();
+		door.IsOpen = false;
+		await TestFactories.AwaitPhysicsFrames(arena);
+		// No other navigation query runs between the state change and the cached route's next step.
+		AssertBool(navigation.MoveTo(goal)).IsFalse();
+
+		door.IsOpen = true;
+		await TestFactories.AwaitPhysicsFrames(arena);
+		AssertBool(navigation.MoveTo(goal)).IsTrue();
+	}
+
+	[TestCase]
+	public async Task FlatArenaKeepsItsSecretDoorGatedUntilDiscovery()
+	{
+		var (arena, door) = CreateFlatDoorway(secret: true);
+		var ground = arena.NavigationFor(NavigationLayer.Ground);
+		var air = arena.NavigationFor(NavigationLayer.Air);
+		var phasing = arena.NavigationFor(NavigationLayer.Phasing);
+		var start = new Vector3(0, 0, -3);
+		var goal = new Vector3(0, 0, 3);
+		bool CanCross(FloorNavigation navigation) => navigation.HasClearLine(start, goal, .45f);
+
+		AssertBool(CanCross(ground)).IsFalse();
+		AssertBool(CanCross(air)).IsFalse();
+		AssertBool(CanCross(phasing)).IsFalse();
+		door.Secret.Restore(true);
+		await TestFactories.AwaitPhysicsFrames(arena);
+		AssertBool(CanCross(ground)).IsFalse();
+		AssertBool(CanCross(air)).IsFalse();
+		AssertBool(CanCross(phasing)).IsTrue();
+		door.IsOpen = true;
+		await TestFactories.AwaitPhysicsFrames(arena);
+		AssertBool(CanCross(ground)).IsTrue();
+		AssertBool(CanCross(air)).IsTrue();
+	}
+
+	private static (DebugArena Arena, Door Door) CreateFlatDoorway(bool secret = false)
+	{
+		var structure = new Node3D();
+		var door = TestFactories.Load<PackedScene>("res://scenes/props/door.tscn").Instantiate<Door>();
+		structure.AddChild(door);
+		if (secret)
+		{
+			var size = new Vector3(Room.TileSize, 3, .5f);
+			var library = new MeshLibrary();
+			library.CreateItem(0);
+			library.SetItemMesh(0, new BoxMesh { Size = size });
+			library.SetItemShapes(0, new Godot.Collections.Array { new BoxShape3D { Size = size }, Transform3D.Identity });
+			door.Secret.InitializeRoomDoor(library, 0, new SecretDetectionProfile(), 1);
+		}
+		var arena = new DebugArena { Bounds = DoorwayBounds, NavigationProfile = new NavigationProfile(), Structure = structure };
+		arena.AddChild(structure);
+		arena.AddChild(TestFactories.Box(new Vector3(0, -.1f, 0), new Vector3(1, .2f, 12), 1));
+		return (TestFactories.AddToSceneTree(arena), door);
 	}
 
 	/// <summary>A monster that starts without its spawn and stand-up actions, so its behavior is in control at once.</summary>

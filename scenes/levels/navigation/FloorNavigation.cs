@@ -30,6 +30,7 @@ public sealed class FloorNavigation
 	private readonly List<NavigationComponent> _agents = [];
 	private readonly Dictionary<(Node3D Target, float Size), FieldEntry> _fields = [];
 	private ulong _gateFrame = ulong.MaxValue;
+	private int _gateVersion;
 
 	private sealed class FieldEntry
 	{
@@ -70,7 +71,14 @@ public sealed class FloorNavigation
 	public ClearanceGrid Grid { get; }
 	public NavigationProfile Profile { get; }
 	/// <summary>Bumped whenever a gate opens or closes; routes planned under an older version are stale.</summary>
-	public int GateVersion { get; private set; }
+	public int GateVersion
+	{
+		get
+		{
+			RefreshGates();
+			return _gateVersion;
+		}
+	}
 	public IReadOnlyList<NavigationComponent> Agents => _agents;
 
 	public static float SizeClass(float radius) => Mathf.Max(SizeStep, Mathf.Ceil(radius / SizeStep - .001f) * SizeStep);
@@ -93,6 +101,10 @@ public sealed class FloorNavigation
 	/// </summary>
 	public FlowField ChaseField(Node3D target, float radius, Vector3 requester) =>
 		Entry(target, radius, requester, 0).Chase;
+
+	/// <summary>Whether the chase field reaches the requester or can recover it from a blocked cell.</summary>
+	public bool CanReach(Node3D target, float radius, Vector3 requester) =>
+		ChaseField(target, radius, requester).ReachesNear(Grid.CellAt(requester), _openGates);
 
 	/// <summary>The shared field leading away from <paramref name="threat"/>, covering at least <see cref="NavigationProfile.FleeHorizon"/> past the requester.</summary>
 	public FlowField FleeField(Node3D threat, float radius, Vector3 requester)
@@ -149,7 +161,7 @@ public sealed class FloorNavigation
 		var cell = Grid.CellAt(from);
 		int steps = Mathf.Max(1, Mathf.CeilToInt(Profile.LookaheadDistance / Grid.CellSize));
 		Vector2? first = null, best = null;
-		for (int step = 0; step < steps && field.TryDescend(cell, out var next); step++)
+		for (int step = 0; step < steps && field.TryDescend(cell, _openGates, out var next); step++)
 		{
 			cell = next;
 			var center = Grid.BestPoint(cell);
@@ -201,13 +213,13 @@ public sealed class FloorNavigation
 		var goalCell = Grid.CellAt(goal);
 		ulong frame = Engine.GetPhysicsFrames();
 		if (!_fields.TryGetValue((target, size), out var entry)) _fields[(target, size)] = entry = new FieldEntry();
-		if (entry.Version != GateVersion) entry.NeedsFull = false;
-		bool stale = entry.Chase == null || entry.Version != GateVersion
+		if (entry.Version != _gateVersion) entry.NeedsFull = false;
+		bool stale = entry.Chase == null || entry.Version != _gateVersion
 			|| (entry.Goal != goalCell && frame - entry.Frame >= (ulong)Profile.FieldRefreshFrames)
 			|| (!entry.Chase.IsComplete && entry.Bound < BoundFor(goal.HorizontalDistanceTo(requester), extra));
 		if (stale) Compute(entry, goal, goalCell, size, entry.NeedsFull ? Profile.MaxFieldCost : NeededBound(goal, size, requester, extra), frame);
 		// A requester the bounded search missed gets a full search rather than a false "unreachable".
-		if (!entry.Chase.ReachesNear(Grid.CellAt(requester)) && !entry.Chase.IsComplete && entry.Bound < Profile.MaxFieldCost)
+		if (!entry.Chase.IsComplete && entry.Bound < Profile.MaxFieldCost && !entry.Chase.ReachesNear(Grid.CellAt(requester), _openGates))
 		{
 			entry.NeedsFull = true;
 			Compute(entry, goal, goalCell, size, Profile.MaxFieldCost, frame);
@@ -221,7 +233,7 @@ public sealed class FloorNavigation
 		entry.Flee = null;
 		entry.Goal = goalCell;
 		entry.Frame = frame;
-		entry.Version = GateVersion;
+		entry.Version = _gateVersion;
 		entry.Bound = bound;
 	}
 
@@ -258,7 +270,7 @@ public sealed class FloorNavigation
 		ulong frame = Engine.GetPhysicsFrames();
 		if (frame == _gateFrame) return;
 		_gateFrame = frame;
-		bool changed = GateVersion == 0;
+		bool changed = _gateVersion == 0;
 		for (int gate = 0; gate < _openGates.Length; gate++)
 		{
 			Door door = _gates != null && gate < _gates.Count ? _gates[gate] : null;
@@ -266,7 +278,7 @@ public sealed class FloorNavigation
 			changed |= open != _openGates[gate];
 			_openGates[gate] = open;
 		}
-		if (changed) GateVersion++;
+		if (changed) _gateVersion++;
 	}
 
 }
