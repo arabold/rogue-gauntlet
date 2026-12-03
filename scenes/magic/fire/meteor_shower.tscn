@@ -150,10 +150,10 @@ script = ExtResource("timeline")
 FlickerProfile = ExtResource("flicker_profile")
 Surfaces = []
 Lights = [NodePath("../Meteor/Light")]
-Duration = 1.6
+Duration = 0.85
 Emitters = [NodePath("../Meteor/FlameWake"), NodePath("../Meteor/SmokeWake"), NodePath("../Meteor/Embers")]
-FadeIn = 0.08
-FadeOutStart = 0.6
+FadeIn = 0.05
+FadeOutStart = 0.5
 
 [node name="Motion" type="Node" parent="." node_paths=PackedStringArray("Timeline", "VisualRoot", "Meteor", "Rock", "Shell", "Emitters", "Fall")]
 script = ExtResource("motion")

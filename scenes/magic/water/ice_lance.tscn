@@ -9,7 +9,7 @@
 
 [ext_resource type="Script" path="res://scenes/magic/shared/FacetedSpikeInstance.cs" id="crystal_script"]
 [ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material_res"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
 [ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
 [ext_resource type="Material" path="res://scenes/magic/water/toon_ice_crystal.tres" id="ice_crystal_material"]
 [ext_resource type="Material" path="res://scenes/magic/water/toon_ice_shell.tres" id="ice_shell_material"]
@@ -17,20 +17,20 @@
 [sub_resource type="ShaderMaterial" id="trail_material"]
 shader = ExtResource("trail_shader")
 shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/brightness = 1.35
+shader_parameter/brightness = 1.4
 shader_parameter/color_ramp = ExtResource("ice_ramp")
 [sub_resource type="ShaderMaterial" id="hot_trail_material"]
 shader = ExtResource("trail_shader")
 shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/brightness = 1.8
+shader_parameter/brightness = 1.9
 shader_parameter/color_ramp = ExtResource("ice_ramp")
 [sub_resource type="SphereMesh" id="shell_mesh"]
-radius = 0.57
-height = 1.14
-radial_segments = 24
-rings = 12
+radius = 0.16
+height = 0.32
+radial_segments = 16
+rings = 8
 [sub_resource type="ParticleProcessMaterial" id="particles"]
-particle_flag_align_y = true
+particle_flag_align_y = false
 emission_shape = 1
 emission_sphere_radius = 0.3
 direction = Vector3(0, 1, 0)
@@ -42,7 +42,7 @@ scale_min = 0.8
 scale_max = 1.4
 color_ramp = ExtResource("spark_life")
 [sub_resource type="QuadMesh" id="spark_mesh"]
-size = Vector2(0.07, 0.24)
+size = Vector2(0.12, 0.12)
 
 [node name="IceLance" type="Node3D" node_paths=PackedStringArray("Timeline", "Core", "Shell", "Trails", "Sparks", "DirectionalVisual")]
 script = ExtResource("ball")
@@ -54,14 +54,14 @@ Trails = [NodePath("Trail"), NodePath("HotTrail")]
 Sparks = NodePath("Sparks")
 ImpactScene = ExtResource("impact")
 GroundImpact = true
-Speed = 14.0
+Speed = 38.0
 [node name="Shape" type="Node3D" parent="."]
 [node name="Core" type="MeshInstance3D" parent="Shape"]
 rotation_degrees = Vector3(-90, 0, 0)
 material_override = ExtResource("ice_crystal_material")
 cast_shadow = 0
 script = ExtResource("crystal_script")
-Size = Vector3(0.22, 1.6, 0.22)
+Size = Vector3(0.28, 1.85, 0.28)
 [node name="Shell" type="MeshInstance3D" parent="."]
 material_override = ExtResource("ice_shell_material")
 cast_shadow = 0
@@ -73,8 +73,8 @@ script = ExtResource("ribbon")
 Target = NodePath("..")
 MaxPoints = 60
 PointSpacing = 0.08
-Width = 1.6
-TailWidthScale = 0.14
+Width = 0.45
+TailWidthScale = 0.1
 MeshUpdateInterval = 0.025
 PointLifetime = 1.5
 MaxLength = 4.72
@@ -85,13 +85,13 @@ script = ExtResource("ribbon")
 Target = NodePath("..")
 MaxPoints = 60
 PointSpacing = 0.08
-Width = 0.55
-TailWidthScale = 0.08
+Width = 0.18
+TailWidthScale = 0.06
 MeshUpdateInterval = 0.025
 PointLifetime = 1.5
 MaxLength = 4.72
 [node name="Sparks" type="GPUParticles3D" parent="."]
-material_override = ExtResource("spark_material_res")
+material_override = ExtResource("mote_material_res")
 cast_shadow = 0
 amount = 36
 lifetime = 0.5
@@ -99,14 +99,15 @@ local_coords = false
 process_material = SubResource("particles")
 draw_pass_1 = SubResource("spark_mesh")
 [node name="Light" type="OmniLight3D" parent="."]
-light_color = Color(0.35, 0.8, 1, 1)
-light_energy = 1.3
-omni_range = 4.0
+light_color = Color(0.68, 0.9, 1, 1)
+light_energy = 2.2
+light_specular = 1.0
+omni_range = 4.8
 [node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
 script = ExtResource("timeline")
 Surfaces = [NodePath("../Shape/Core"), NodePath("../Shell"), NodePath("../Trail"), NodePath("../HotTrail")]
 Lights = [NodePath("../Light")]
 Emitters = [NodePath("../Sparks")]
 Duration = 1.0
-FadeIn = 0.05
+FadeIn = 0.02
 FadeOutStart = 0.45

@@ -1,14 +1,19 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 #include "res://scenes/magic/area_visibility.gdshaderinc"
+#include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
 // Frosted floor under a hailstorm: sparse hard-edged frost patches creep in from the storm's edge, then hold
 // still, so the area reads without anything moving under the action. A broken frost line traces the boundary.
-uniform sampler2D color_ramp : source_color, filter_nearest, repeat_disable;
+uniform sampler2D color_ramp : source_color, filter_linear, repeat_disable;
 uniform float progress = 0.0;
 uniform float effect_fade = 1.0;
 uniform float brightness = 0.8;
+
+void vertex() {
+	POSITION = ground_overlay_position(MODELVIEW_MATRIX, PROJECTION_MATRIX, VERTEX);
+}
 
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
@@ -23,7 +28,6 @@ void fragment() {
 	float body = max(frost, edge) - (1.0 - effect_fade);
 	if (body <= 0.0) discard;
 	vec3 color = toon_ramp(color_ramp, 0.72 + body * 0.25);
-	ALBEDO = color;
-	EMISSION = color * brightness;
+	ALBEDO = color * (1.0 + brightness * 0.8);
 	ALPHA = smoothstep(0.0, 0.08, body) * 0.6;
 }

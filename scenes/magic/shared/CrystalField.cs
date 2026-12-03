@@ -34,6 +34,7 @@ public partial class CrystalField : Node3D
 	[Export] public float GrowTime { get; set; } = .3f;
 	[Export] public float ShrinkTime { get; set; } = .6f;
 	[Export] public float RotationSpeed { get; set; } = .35f;
+	[Export] public bool CastShadows { get; set; } = true;
 	private readonly List<Transform3D> _rest = [];
 	private readonly List<float> _delays = [];
 	private ShaderMaterial _material;
@@ -41,7 +42,7 @@ public partial class CrystalField : Node3D
 	private bool _holding;
 	private int _level = 1;
 
-	public void ConfigureLevel(int level) => _level = Mathf.Clamp(level, 1, 3);
+	public void ConfigureLevel(int level) => _level = Mathf.Clamp(level, 1, SpellLevels.Max);
 	/// <summary>Seconds by which every crystal has fully grown: the latest spread start plus its cluster stagger.</summary>
 	public float RiseSeconds => SpreadTime + MemberStagger * (Cluster - 1) + GrowTime;
 	private int Cluster => Layout == CrystalLayout.Ring ? Mathf.Max(ClusterSize, 1) : 1;
@@ -53,8 +54,9 @@ public partial class CrystalField : Node3D
 		var random = new RandomNumberGenerator { Seed = GetInstanceId() };
 		int groups = BaseCount + AdditionalPerLevel * (_level - 1);
 		int cluster = Cluster;
-		_crystals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = FacetedSpikeMesh.Create(new Vector3(Width, 1, Width), 1.7f, _material), InstanceCount = groups * cluster };
-		AddChild(new MultiMeshInstance3D { Multimesh = _crystals, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+		float width = Width * (1f + .1f * (_level - 1));
+		_crystals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = FacetedSpikeMesh.Create(new Vector3(width, 1, width), 1.7f, _material), InstanceCount = groups * cluster };
+		AddChild(new MultiMeshInstance3D { Multimesh = _crystals, CastShadow = CastShadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
 		float height = Height + HeightPerLevel * (_level - 1);
 		for (int group = 0; group < groups; group++)
 		{

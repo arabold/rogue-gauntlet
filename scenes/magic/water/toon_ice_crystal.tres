@@ -6,3 +6,5 @@
 [resource]
 shader = ExtResource("shader")
 shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/brightness = 0.38
+shader_parameter/rim_power = 3.6

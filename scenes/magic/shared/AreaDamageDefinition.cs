@@ -11,6 +11,10 @@ public partial class AreaDamageDefinition : Resource
 	[Export] public float[] DamageScaleByLevel { get; set; } = [.375f, .4125f, .45f];
 	/// <summary>Metres each level shoves actors away from the cast point; empty does not push.</summary>
 	[Export] public float[] PushByLevel { get; set; } = [];
+	/// <summary>Number of staggered waves released per cast at each level; empty releases a single wave.</summary>
+	[Export] public int[] WavesByLevel { get; set; } = [];
+	/// <summary>Seconds between consecutive waves when <see cref="WavesByLevel"/> exceeds 1.</summary>
+	[Export(PropertyHint.Range, "0.05,2,0.01")] public float WaveInterval { get; set; } = .24f;
 	/// <summary>Seconds between the visual's release and its contact, for delayed eruptions.</summary>
 	[Export(PropertyHint.Range, "0,10,0.05")] public float ContactDelay { get; set; }
 	/// <summary>Optional camera shake requested each time the area reaches a target.</summary>
@@ -20,6 +24,7 @@ public partial class AreaDamageDefinition : Resource
 	[Export] public DamageElement Element { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
 	public float PushAt(int level) => PushByLevel is { Length: > 0 } ? PushByLevel[level - 1] : 0;
+	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public virtual bool IsValidLevel(int level)
 	{
 		int i = level - 1;
@@ -27,11 +32,17 @@ public partial class AreaDamageDefinition : Resource
 			&& float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
 			&& (PushByLevel is not { Length: > 0 } || i < PushByLevel.Length && float.IsFinite(PushByLevel[i]) && PushByLevel[i] >= 0)
+			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i)
 			&& float.IsFinite(ContactDelay) && ContactDelay >= 0
 			&& CameraShake?.IsValid != false;
 	}
 
 	/// <summary>Damage per contact.</summary>
-	public virtual IEnumerable<string> DescribeLevel(in SpellPower power) => !IsValidLevel(power.Level) ? []
-		: [SpellLevels.Damage(power.Hit.Scaled(DamageScaleByLevel[power.Level - 1])) + " per hit"];
+	public virtual IEnumerable<string> DescribeLevel(in SpellPower power)
+	{
+		if (!IsValidLevel(power.Level)) return [];
+		int waves = WavesAt(power.Level);
+		string damage = SpellLevels.Damage(power.ResolveDamage(DamageScaleByLevel[power.Level - 1]));
+		return [waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit"];
+	}
 }

@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -25,34 +26,23 @@ public partial class FrostNovaSpell : Node, IStatusRestoreSource, ICombatSpell
 	/// <summary>Release one area contact per visible hostile actor as the wave reaches it; visual failure never causes damage.</summary>
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
-		Node3D caster = context.Caster;
 		SpellPower power = context.Power;
 		int level = power.Level;
 		if (!CanCast(in context)) return false;
 		float radius = Definition.RadiusByLevel[level - 1];
 		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, radius, out var cast)) return false;
-		var node = VisualScene.Instantiate();
-		if (node is not WaterSpellVisual visual || visual.Timeline == null || !visual.ConfigureArea(level, radius))
-		{
-			node?.Free();
-			return false;
-		}
-		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
-		VisualRoot.AddChild(visual);
-		visual.GlobalPosition = cast.Origin;
-		visual.SetVisibility(visibility);
-		_cast.Track(visual);
 		_affected.RemoveWhere(statuses => !IsInstanceValid(statuses) || !statuses.HasStatusFrom(this));
+		AttackStats hit = power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]);
 		float freezeSeconds = Definition.FreezeSecondsByLevel[level - 1];
 		StatusCondition frozen = Definition.Frozen;
-		_cast.Schedule(cast, Definition.ContactDelay, visual.Front, power.Hit.Scaled(Definition.DamageScaleByLevel[level - 1]), Definition.DefenseTraits, Definition.PushAt(level), (target, result) =>
+		Action<Node3D, DamageResolution> afterContact = (target, result) =>
 		{
 			if (result.Outcome != DamageOutcome.Damaged || !IsInstanceValid(target) || !target.IsInsideTree()
 				|| target is not IStatusActor { BuffController: { } statuses } || statuses.Health == null || statuses.Health.IsDead) return;
 			_affected.Add(statuses);
 			if (!statuses.ApplyStatus(frozen, this, freezeSeconds)) _affected.Remove(statuses);
-		}, Definition.Element);
-		return true;
+		};
+		return _cast.TryReleaseWaves(VisualScene, VisualRoot, Definition, cast, level, radius, hit, afterContact, Cancel);
 	}
 
 	/// <summary>End all remaining presentation and conditions owned by this focus.</summary>

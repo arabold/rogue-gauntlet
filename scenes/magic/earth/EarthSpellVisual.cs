@@ -25,6 +25,9 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 	[Export] public PackedScene WallDustBurst { get; set; }
 	/// <summary>Bursts along one wall stand at least this far apart, each covering its own stretch.</summary>
 	private const float WallDustSpacing = 2.2f;
+	private static readonly StringName ProgressKey = "progress";
+	private static readonly StringName WaveFrontKey = "wave_front";
+	private static readonly StringName TintKey = "tint";
 	private readonly List<(float Time, Vector3 Foot, Vector3 Normal)> _wallDust = [];
 	private readonly List<Node3D> _rocks = [];
 	private readonly List<MeshInstance3D> _rings = [];
@@ -53,7 +56,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 	public float PreviewRadius => _areaRadius > 0 ? _areaRadius : (Kind == EarthKind.Tremor ? 3.5f : 3f) + (_level - 1) * 1.5f;
 
 	/// <summary>Sets the presentation tier before the scene enters the tree.</summary>
-	public void ConfigureLevel(int level) { _level = Mathf.Clamp(level, 1, 3); Guard?.ConfigureLevel(_level); }
+	public void ConfigureLevel(int level) { _level = Mathf.Clamp(level, 1, SpellLevels.Max); Guard?.ConfigureLevel(_level); }
 	/// <summary>Configure an earth area effect to the combat definition's radius before entering the tree.</summary>
 	public bool ConfigureArea(int level, float radius)
 	{
@@ -74,7 +77,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 		if (area && AreaDustShader != null) _areaDustMaterial = new ShaderMaterial { Shader = AreaDustShader };
 		Material stoneMaterial = _areaStoneMaterial ?? (Material)stone;
 		_dustMesh = new QuadMesh { Size = Vector2.One, Material = _areaDustMaterial ?? (Material)EarthDust.Material(.4f) };
-		_glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(.95f, .55f, .2f, .8f), EmissionEnabled = true, Emission = new Color(1, .4f, .08f), EmissionEnergyMultiplier = 1.2f };
+		_glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(1.9f, 1.1f, .4f, .8f) };
 		if (Kind == EarthKind.Rockfall)
 		{
 			_falling = new Node3D(); AddChild(_falling);
@@ -223,19 +226,20 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 		}
 		else
 		{
-			float erupt = Kind == EarthKind.Spikes ? Mathf.Clamp((time - .3f) / .25f, 0, 1) : Mathf.Clamp(time / .2f, 0, 1);
-			if (Kind == EarthKind.Spikes && time >= .3f && !_landed) { _landed = true; StartDust(); }
+			float erupt = Kind == EarthKind.Spikes ? Mathf.Clamp((time - .10f) / .16f, 0, 1) : Mathf.Clamp(time / .16f, 0, 1);
+			if (Kind == EarthKind.Spikes && time >= .10f && !_landed) { _landed = true; StartDust(); }
 			float shrink = 1 - Mathf.SmoothStep(.65f, 1, progress);
 			foreach (var rock in _rocks) rock.Scale = new Vector3(1, erupt * shrink, 1);
 		}
 		foreach (var ring in _rings) { float scale = Mathf.Lerp(.35f, 1, Mathf.Clamp(progress * 2, 0, 1)); ring.Scale = new Vector3(scale, 1, scale); }
 		float waveProgress = Kind == EarthKind.Rockfall ? Mathf.Clamp((time - Fall.FlightTime) / 1.3f, 0, 1) : progress;
-		_waveMaterial?.SetShaderParameter("progress", waveProgress);
-		_waveMaterial?.SetShaderParameter("wave_front", Timeline.WaveFront?.At(waveProgress) ?? 0);
+		_waveMaterial?.SetShaderParameter(ProgressKey, waveProgress);
+		_waveMaterial?.SetShaderParameter(WaveFrontKey, Timeline.WaveFront?.At(waveProgress) ?? 0);
 		float crackStart = Kind == EarthKind.Rockfall ? Fall.FlightTime : .1f;
-		_crackMaterial?.SetShaderParameter("progress", Mathf.Clamp((time - crackStart) / (Timeline.Duration - crackStart), 0, 1));
-		_glow.AlbedoColor = new Color(.95f, .55f, .2f, .8f * (1 - Mathf.SmoothStep(.55f, 1, progress)));
-		_areaRingMaterial?.SetShaderParameter("tint", _glow.AlbedoColor);
+		_crackMaterial?.SetShaderParameter(ProgressKey, Mathf.Clamp((time - crackStart) / (Timeline.Duration - crackStart), 0, 1));
+		float ringAlpha = .8f * (1 - Mathf.SmoothStep(.55f, 1, progress));
+		if (_areaRingMaterial != null) _areaRingMaterial.SetShaderParameter(TintKey, new Color(.95f, .55f, .2f, ringAlpha));
+		else _glow.AlbedoColor = new Color(1.9f, 1.1f, .4f, ringAlpha);
 	}
 	private void OnRockImpact()
 	{

@@ -5,7 +5,7 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 
 // Crisp diamond sparks stretched along their velocity. Particles enable align_y, so the instance
 // Y axis follows velocity; the card turns around that axis to face the camera.
-uniform float brightness = 1.8;
+uniform float brightness = 2.4;
 uniform float effect_fade = 1.0;
 varying vec3 spark_color;
 
@@ -23,9 +23,11 @@ void vertex() {
 }
 
 void fragment() {
-	if (area_is_blocked(VERTEX, INV_VIEW_MATRIX)) discard;
 	vec2 p = abs((UV - 0.5) * 2.0);
-	ALBEDO = spark_color;
-	EMISSION = spark_color * brightness;
-	ALPHA = (1.0 - smoothstep(0.86, 1.0, p.x + p.y)) * COLOR.a * effect_fade;
+	float d = p.x + p.y;
+	if (d >= 1.0 || effect_fade <= 0.005 || COLOR.a <= 0.005) discard;
+	if (area_is_blocked(VERTEX, INV_VIEW_MATRIX)) discard;
+	float hot = pow(1.0 - d, 1.8);
+	ALBEDO = mix(spark_color, vec3(1.0), hot * 0.55) * brightness * (1.0 + hot * 1.2);
+	ALPHA = (1.0 - smoothstep(0.8, 1.0, d)) * COLOR.a * effect_fade;
 }

@@ -25,8 +25,6 @@ void fragment() {
 	float distance = abs(UV.y - lane) / width;
 	float core = 1.0 - smoothstep(0.18, 0.40, distance);
 	float glow = pow(max(0.0, 1.0 - distance), 2.0);
-	vec3 color = lightning_color(core, glow);
-	ALBEDO = color;
-	EMISSION = color * 1.4;
+	ALBEDO = lightning_hdr(core, glow, 2.2);
 	ALPHA = lightning_alpha(core, glow) * ends * (1.0 - smoothstep(0.12, 0.30, age));
 }

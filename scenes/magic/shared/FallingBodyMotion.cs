@@ -8,7 +8,7 @@ public partial class FallingBodyMotion : Node
 	[Export] public Node3D Body { get; set; }
 	[Export] public Vector3 Start { get; set; } = new(-1.2f, 8, 0);
 	[Export] public Vector3 End { get; set; } = new(0, .7f, 0);
-	[Export] public float FlightTime { get; set; } = .65f;
+	[Export] public float FlightTime { get; set; } = .26f;
 	[Export] public float RotationSpeed { get; set; } = 3f;
 	[Export] public bool HideOnImpact { get; set; }
 	private bool _landed;
@@ -27,6 +27,7 @@ public partial class FallingBodyMotion : Node
 		if (t < 1) { Body.RotateY((float)delta * RotationSpeed); return; }
 		_landed = true;
 		if (HideOnImpact) Body.Visible = false;
+		SetProcess(false);
 		EmitSignalImpact();
 	}
 }

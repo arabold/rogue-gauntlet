@@ -1,45 +1,142 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Script" path="res://scenes/magic/shared/CrystalField.cs" id="crystals"]
 [ext_resource type="Material" path="res://scenes/magic/water/toon_ice_crystal.tres" id="ice_crystal_material"]
+[ext_resource type="Shader" path="res://scenes/magic/water/ice_wall_ring.gdshader" id="ring_shader"]
+[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
+[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
+
 [sub_resource type="Curve" id="eruption_light"]
 max_value = 5.0
-_data = [Vector2(0, 2.5), 0.0, 0.0, 0, 0, Vector2(0.05, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 1.8), 0.0, 0.0, 0, 0, Vector2(0.05, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[node name="IceWall" type="Node3D" node_paths=PackedStringArray("Timeline", "Crystals")]
+[sub_resource type="ShaderMaterial" id="ring_material"]
+shader = ExtResource("ring_shader")
+shader_parameter/color_ramp = ExtResource("ice_ramp")
+shader_parameter/brightness = 1.05
+
+[sub_resource type="PlaneMesh" id="ring_mesh"]
+size = Vector2(5.6, 5.6)
+
+[sub_resource type="Curve" id="shard_scale_curve"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="shard_scale_tex"]
+curve = SubResource("shard_scale_curve")
+
+[sub_resource type="ParticleProcessMaterial" id="shards_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.25
+emission_ring_radius = 2.6
+emission_ring_inner_radius = 2.3
+direction = Vector3(0, 1, 0)
+spread = 38.0
+initial_velocity_min = 3.2
+initial_velocity_max = 6.5
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+gravity = Vector3(0, -14, 0)
+scale_min = 0.8
+scale_max = 1.4
+scale_curve = SubResource("shard_scale_tex")
+
+[sub_resource type="PrismMesh" id="shard_mesh"]
+size = Vector3(0.18, 0.44, 0.18)
+
+[sub_resource type="ParticleProcessMaterial" id="motes_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 1.4
+emission_ring_radius = 2.6
+emission_ring_inner_radius = 2.2
+direction = Vector3(0, 1, 0)
+spread = 40.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.6
+gravity = Vector3(0, 0.5, 0)
+scale_min = 0.75
+scale_max = 1.45
+color_ramp = ExtResource("spark_life")
+
+[sub_resource type="QuadMesh" id="mote_quad"]
+size = Vector2(0.15, 0.15)
+
+[node name="IceWall" type="Node3D" node_paths=PackedStringArray("Timeline", "Crystals", "RingScalers")]
 script = ExtResource("root")
 Timeline = NodePath("Timeline")
 Crystals = NodePath("Crystals")
 Area = true
+AreaRadiusAtUnitScale = 2.5
 RingAtRadius = true
+RingScalers = [NodePath("IceRing"), NodePath("IceShards"), NodePath("FrostMotes")]
+
+[node name="IceRing" type="MeshInstance3D" parent="."]
+material_override = SubResource("ring_material")
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
 [node name="Crystals" type="Node3D" parent="." node_paths=PackedStringArray("Timeline")]
 script = ExtResource("crystals")
 Timeline = NodePath("../Timeline")
 CrystalMaterial = ExtResource("ice_crystal_material")
-BaseCount = 26
-AdditionalPerLevel = 5
+BaseCount = 24
+AdditionalPerLevel = 6
 ClusterSize = 4
 Radius = 2.5
 InnerRadius = 2.5
-Height = 1.8
-HeightPerLevel = 0.15
-Width = 0.3
+Height = 2.1
+HeightPerLevel = 0.28
+Width = 0.56
 CenterHeight = -0.1
-Tilt = 0.12
-SpreadTime = 0.25
-GrowTime = 0.25
-ShrinkTime = 0.6
+Tilt = 0.22
+SpreadTime = 0.08
+GrowTime = 0.08
+ShrinkTime = 0.4
+
+[node name="IceShards" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.2, 0)
+material_override = ExtResource("ice_crystal_material")
+cast_shadow = 0
+amount = 36
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.92
+randomness = 0.7
+local_coords = false
+visibility_aabb = AABB(-8, -2, -8, 16, 8, 16)
+process_material = SubResource("shards_process")
+draw_pass_1 = SubResource("shard_mesh")
+
+[node name="FrostMotes" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.3, 0)
+material_override = ExtResource("mote_material_res")
+cast_shadow = 0
+amount = 44
+lifetime = 1.1
+randomness = 0.8
+local_coords = false
+visibility_aabb = AABB(-8, -2, -8, 16, 8, 16)
+process_material = SubResource("motes_process")
+draw_pass_1 = SubResource("mote_quad")
+
 [node name="Light" type="OmniLight3D" parent="."]
-position = Vector3(0, 1.2, 0)
-light_color = Color(0.3, 0.75, 1, 1)
-light_energy = 0.9
-omni_range = 5.0
-[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Lights")]
+position = Vector3(0, 1.4, 0)
+light_color = Color(0.32, 0.72, 1, 1)
+light_energy = 1.6
+light_specular = 1.0
+omni_range = 8.0
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
 script = ExtResource("timeline")
+Surfaces = [NodePath("../IceRing")]
 Lights = [NodePath("../Light")]
+Emitters = [NodePath("../IceShards"), NodePath("../FrostMotes")]
 Duration = 6.0
 FadeIn = 0.04
 FadeOutStart = 0.9

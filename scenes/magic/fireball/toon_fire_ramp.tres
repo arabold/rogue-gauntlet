@@ -1,9 +1,9 @@
 [gd_resource type="GradientTexture1D" format=3 uid="uid://fktommql2jkt"]
 
 [sub_resource type="Gradient" id="fire_bands"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.22, 0.45, 0.68, 0.86)
-colors = PackedColorArray(0.55, 0.07, 0.03, 1, 0.9, 0.2, 0.04, 1, 1, 0.47, 0.07, 1, 1, 0.76, 0.2, 1, 1, 0.9, 0.52, 1)
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.28, 0.56, 0.82, 1)
+colors = PackedColorArray(0.68, 0.05, 0.04, 1, 0.96, 0.22, 0.03, 1, 1, 0.52, 0.06, 1, 1, 0.82, 0.24, 1, 1, 0.96, 0.78, 1)
 
 [resource]
 gradient = SubResource("fire_bands")

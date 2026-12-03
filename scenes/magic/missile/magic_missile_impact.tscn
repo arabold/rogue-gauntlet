@@ -3,16 +3,8 @@
 [ext_resource type="Script" path="res://scenes/magic/fireball/FireballImpact.cs" id="impact"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/fireball/impact_ring.gdshader" id="ring_shader"]
+[ext_resource type="Texture2D" path="res://scenes/magic/missile/toon_arcane_ramp.tres" id="arcane_ramp"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
-
-[sub_resource type="Gradient" id="arcane_bands"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.22, 0.45, 0.68, 0.86)
-colors = PackedColorArray(0.18, 0.06, 0.38, 1, 0.42, 0.16, 0.82, 1, 0.66, 0.42, 1, 1, 0.86, 0.74, 1, 1, 0.98, 0.95, 1, 1)
-
-[sub_resource type="GradientTexture1D" id="arcane_ramp"]
-gradient = SubResource("arcane_bands")
-width = 64
 
 [sub_resource type="Gradient" id="arcane_spark_life"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -24,8 +16,9 @@ gradient = SubResource("arcane_spark_life")
 [sub_resource type="ShaderMaterial" id="flash_material"]
 render_priority = 3
 shader = ExtResource("flash_shader")
-shader_parameter/color_ramp = SubResource("arcane_ramp")
-shader_parameter/brightness = 2.2
+shader_parameter/color_ramp = ExtResource("arcane_ramp")
+shader_parameter/brightness = 3.4
+shader_parameter/star_points = 4.0
 shader_parameter/pop_scale = 1.8
 shader_parameter/pop_time = 0.12
 shader_parameter/lifetime = 0.75
@@ -35,8 +28,8 @@ size = Vector2(1, 1)
 
 [sub_resource type="ShaderMaterial" id="ring_material"]
 shader = ExtResource("ring_shader")
-shader_parameter/color_ramp = SubResource("arcane_ramp")
-shader_parameter/brightness = 1.6
+shader_parameter/color_ramp = ExtResource("arcane_ramp")
+shader_parameter/brightness = 2.6
 shader_parameter/segments = 5.0
 
 [sub_resource type="TorusMesh" id="ring_mesh"]
@@ -60,12 +53,13 @@ color_ramp = SubResource("arcane_spark_ramp")
 [sub_resource type="QuadMesh" id="spark_quad"]
 size = Vector2(0.05, 0.2)
 
-[node name="MagicMissileImpact" type="Node3D" node_paths=PackedStringArray("FlameLayers", "Bursts")]
+[node name="MagicMissileImpact" type="Node3D" node_paths=PackedStringArray("FlameLayers", "Bursts", "ImpactLight")]
 script = ExtResource("impact")
 FlameLayers = [NodePath("Flash"), NodePath("Ring")]
 Bursts = [NodePath("Sparks")]
-FlameDuration = 0.28
-Lifetime = 0.45
+ImpactLight = NodePath("ImpactLight")
+FlameDuration = 0.2
+Lifetime = 0.35
 
 [node name="Flash" type="MeshInstance3D" parent="."]
 layers = 256
@@ -90,3 +84,9 @@ explosiveness = 1.0
 randomness = 0.6
 process_material = SubResource("spark_process")
 draw_pass_1 = SubResource("spark_quad")
+
+[node name="ImpactLight" type="OmniLight3D" parent="."]
+light_color = Color(0.72, 0.34, 1, 1)
+light_energy = 3.6
+light_specular = 0.85
+omni_range = 4.2

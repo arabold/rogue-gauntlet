@@ -34,7 +34,7 @@ public partial class LingeringAreaSpell : Node, ICombatSpell
 		};
 		if (!valid) { node?.Free(); return false; }
 		var visual = (VisualEffectInstance)node;
-		if (visual is FireSpellVisual fire) fire.ConfigureLevel(level);
+		if (visual is FireSpellVisual fire) fire.ConfigureSweep(level, Definition.RadiusByLevel[level - 1]);
 		if (visual is WaterSpellVisual water && !water.ConfigureArea(level, Definition.RadiusByLevel[level - 1])) { node.Free(); return false; }
 		var field = new LingeringAreaField();
 		field.Configure(this, cast, Definition, power, visual);

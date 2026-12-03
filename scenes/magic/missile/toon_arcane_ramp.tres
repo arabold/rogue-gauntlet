@@ -1,0 +1,10 @@
+[gd_resource type="GradientTexture1D" format=3]
+
+[sub_resource type="Gradient" id="arcane_bands"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.3, 0.68, 1)
+colors = PackedColorArray(0.26, 0.06, 0.68, 1, 0.58, 0.18, 1, 1, 0.92, 0.44, 1, 1, 1, 0.97, 1, 1)
+
+[resource]
+gradient = SubResource("arcane_bands")
+width = 64

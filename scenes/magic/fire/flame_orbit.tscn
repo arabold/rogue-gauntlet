@@ -15,13 +15,13 @@
 render_priority = -1
 shader = ExtResource("toon_wake")
 shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/brightness = 1.6
+shader_parameter/brightness = 1.35
 shader_parameter/color_ramp = ExtResource("fire_ramp")
 
 [sub_resource type="ShaderMaterial" id="hot_wake_mat"]
 shader = ExtResource("hot_wake")
 shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/brightness = 1.4
+shader_parameter/brightness = 1.65
 shader_parameter/opacity = 0.85
 shader_parameter/color_ramp = ExtResource("fire_ramp")
 shader_parameter/heat_bias = 0.2
@@ -30,30 +30,32 @@ shader_parameter/heat_bias = 0.2
 render_priority = 1
 shader = ExtResource("crown")
 shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/brightness = 1.6
 shader_parameter/stretch = 1.8
 
 [sub_resource type="SphereMesh" id="crown_mesh"]
-radius = 0.4
-height = 0.8
+radius = 0.58
+height = 1.16
 radial_segments = 12
 rings = 8
 
 [sub_resource type="ShaderMaterial" id="core_mat"]
 shader = ExtResource("core")
 shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/brightness = 2.0
 
 [sub_resource type="SphereMesh" id="core_mesh"]
-radius = 0.3
-height = 0.6
+radius = 0.42
+height = 0.84
 radial_segments = 10
 rings = 6
 
 [sub_resource type="QuadMesh" id="flame_mesh"]
-size = Vector2(0.5, 0.5)
+size = Vector2(0.72, 0.72)
 
 [sub_resource type="ParticleProcessMaterial" id="process"]
 emission_shape = 1
-emission_sphere_radius = 0.4
+emission_sphere_radius = 0.55
 direction = Vector3(0, 1, 0)
 spread = 35.0
 initial_velocity_min = 0.7
@@ -88,16 +90,17 @@ mesh = SubResource("core_mesh")
 [node name="Flames" type="GPUParticles3D" parent="Arm/Head"]
 material_override = ExtResource("flame_card")
 cast_shadow = 0
-amount = 30
-lifetime = 0.7
+amount = 28
+lifetime = 0.45
 local_coords = false
 process_material = SubResource("process")
 draw_pass_1 = SubResource("flame_mesh")
 
 [node name="Light" type="OmniLight3D" parent="Arm/Head"]
 light_color = Color(1, 0.4, 0.08, 1)
-light_energy = 1.6
-omni_range = 3.5
+light_energy = 2.8
+light_specular = 0.75
+omni_range = 5.5
 
 [node name="Trail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
 material_override = SubResource("wake_mat")
@@ -105,7 +108,7 @@ script = ExtResource("ribbon")
 Target = NodePath("../Arm/Head")
 MaxPoints = 150
 PointSpacing = 0.09
-Width = 1.6
+Width = 1.45
 TailWidthScale = 0.12
 MeshUpdateInterval = 0.0
 PointLifetime = 5.0
@@ -117,7 +120,7 @@ script = ExtResource("ribbon")
 Target = NodePath("../Arm/Head")
 MaxPoints = 150
 PointSpacing = 0.09
-Width = 0.8
+Width = 0.72
 TailWidthScale = 0.22
 MeshUpdateInterval = 0.0
 PointLifetime = 5.0

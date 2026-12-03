@@ -1,9 +1,9 @@
 [gd_resource type="GradientTexture1D" format=3 uid="uid://cwgfat1587jl8"]
 
 [sub_resource type="Gradient" id="earth_bands"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.22, 0.45, 0.68, 0.86)
-colors = PackedColorArray(0.16, 0.1, 0.08, 1, 0.42, 0.24, 0.1, 1, 0.78, 0.5, 0.18, 1, 0.96, 0.76, 0.36, 1, 1, 0.93, 0.7, 1)
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.28, 0.62, 1)
+colors = PackedColorArray(0.24, 0.11, 0.06, 1, 0.94, 0.36, 0.06, 1, 1, 0.72, 0.18, 1, 1, 0.95, 0.7, 1)
 
 [resource]
 gradient = SubResource("earth_bands")

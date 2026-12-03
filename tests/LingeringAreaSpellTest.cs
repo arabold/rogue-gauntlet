@@ -91,7 +91,7 @@ public partial class LingeringAreaSpellTest
 		AssertFloat(outside.HealthComponent.CurrentHealth).IsEqual(50 - hit);
 		// An enemy that stays inside is hit again once its repel cooldown passes.
 		await TestFactories.AwaitPhysicsUntil(runner, () => inside.HealthComponent.CurrentHealth < 50 - hit);
-		AssertFloat(inside.HealthComponent.CurrentHealth).IsEqual(50 - 2 * hit);
+		AssertFloat(inside.HealthComponent.CurrentHealth).IsEqualApprox(50 - 2 * hit, .01f);
 		spell.Cancel();
 	}
 
@@ -128,5 +128,21 @@ public partial class LingeringAreaSpellTest
 		AssertBool(target.Burning).IsFalse();
 		await TestFactories.AwaitPhysicsSeconds(runner, spell.Definition.BurnTickSeconds + .1f);
 		AssertFloat(target.HealthComponent.CurrentHealth).IsEqual(health);
+	}
+
+	[TestCase]
+	public async Task FireSerpentHitsCloseMeleeTargetsRepeatedly()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(1.0f, 0, 0), "CloseTarget");
+		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(target);
+		var spell = TestFactories.GetSpell<LingeringAreaSpell>(harness, "Fire Serpent");
+		int hits = 0;
+		target.HurtBoxComponent.DamageResolved += (_, _, _) => hits++;
+
+		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => hits >= 2, 1.6f);
+		AssertInt(hits).IsGreaterEqual(2);
 	}
 }

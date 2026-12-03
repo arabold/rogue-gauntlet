@@ -9,7 +9,7 @@ render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled;
 // re-strike several times a second; intensity adds arcs. The centre stays mostly clear.
 uniform float effect_fade = 1.0;
 uniform float intensity = 1.0;
-uniform float brightness = 2.0;
+uniform float brightness = 2.5;
 uniform float strike_rate = 12.0;
 // Arc core half-width in UV latitude; the glow reaches twice as far.
 uniform float arc_width = 0.035;
@@ -40,8 +40,6 @@ void fragment() {
 	glow = max(glow, max(vein * 0.8, rim * 0.6)) * effect_fade;
 	core *= effect_fade;
 	if (max(core, glow) <= 0.003) discard;
-	vec3 color = lightning_color(core, glow) * (0.75 + 0.5 * toon_hash1(strike * 3.1));
-	ALBEDO = color;
-	EMISSION = color * brightness;
+	ALBEDO = lightning_hdr(core, glow, brightness) * (0.75 + 0.5 * toon_hash1(strike * 3.1));
 	ALPHA = lightning_alpha(core, glow);
 }

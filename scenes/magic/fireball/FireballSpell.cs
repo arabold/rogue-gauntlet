@@ -13,7 +13,7 @@ public partial class FireballSpell : Node3D
 	[Export] public int[] TargetCounts { get; set; } = [1, 2, 3];
 	[Export] public float[] DamageByLevel { get; set; } = [8f, 11f, 14f];
 	/// <summary>Per-level scale of the projectile's visual layers, shared with <see cref="TargetedSpell"/>.</summary>
-	public static readonly float[] LevelVisualScales = [.8f, 1.15f, 1.6f];
+	public static readonly float[] LevelVisualScales = [.9f, 1.12f, 1.38f, 1.65f, 1.95f];
 	[Export] public float[] ImpactScaleByLevel { get; set; } = [1.1f, 1.45f, 1.9f];
 	private readonly RandomNumberGenerator _targetRandom = new();
 	private readonly RandomNumberGenerator _visualRandom = new();
@@ -81,7 +81,7 @@ public partial class FireballSpell : Node3D
 		// Levels past the authored scales keep the largest look.
 		int tier = Mathf.Clamp(level, 1, LevelVisualScales.Length);
 		float scale = LevelVisualScales[tier - 1];
-		float trailWidth = Mathf.Lerp(.8f, 1.4f, (tier - 1f) / (LevelVisualScales.Length - 1));
+		float trailWidth = Mathf.Lerp(.9f, 1.65f, (tier - 1f) / (LevelVisualScales.Length - 1));
 		foreach (var path in TrailPaths)
 			if (projectile.GetNodeOrNull<RibbonTrail>(path) is { } trail) trail.Width *= trailWidth;
 		foreach (var path in LayerPaths)

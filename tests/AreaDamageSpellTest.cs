@@ -140,6 +140,40 @@ public partial class AreaDamageSpellTest
 			.OfType<WallDust>().Where(dust => dust.Emitting && dust.IsVisibleInTree()).ToArray();
 	}
 
+	[TestCase("Thunderstorm")]
+	[TestCase("Frost Nova")]
+	public async Task WaveSpellsSweepOuterTargetsWithinTravelWindow(string name)
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await SettleAtOrigin(runner);
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(5.5f, 0, 0), "Outer");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(target);
+
+		AssertBool(TestFactories.CastSpell(harness, name, 1)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 50, .35f);
+		AssertFloat(target.HealthComponent.CurrentHealth).IsLess(50);
+	}
+
+	[TestCase]
+	public async Task HigherTierFireNovaReleasesMultipleRollingWaves()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await SettleAtOrigin(runner);
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(9.5f, 0, 0), "EdgeTarget");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(target);
+		target.HealthComponent.SetHealth(200, 200);
+		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Fire Nova");
+		int hits = 0;
+		target.HurtBoxComponent.DamageResolved += (_, _, _) => hits++;
+
+		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 5)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !spell.IsPhysicsProcessing(), 1.2f);
+		AssertInt(hits).IsEqual(3);
+		AssertFloat(target.HealthComponent.CurrentHealth).IsEqualApprox(200 - 3 * TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[4]), .01f);
+	}
+
 	private static async Task<CombatHarness> SettleAtOrigin(ISceneRunner runner)
 	{
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);

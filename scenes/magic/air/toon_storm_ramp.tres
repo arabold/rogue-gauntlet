@@ -1,9 +1,9 @@
 [gd_resource type="GradientTexture1D" format=3 uid="uid://bta047necdxdl"]
 
 [sub_resource type="Gradient" id="storm_bands"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.22, 0.45, 0.68, 0.86)
-colors = PackedColorArray(0.1, 0.08, 0.42, 1, 0.12, 0.3, 0.95, 1, 0.25, 0.62, 1, 1, 0.62, 0.9, 1, 1, 0.94, 0.99, 1, 1)
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.25, 0.52, 0.78, 1)
+colors = PackedColorArray(0.24, 0.08, 0.65, 1, 0.42, 0.28, 1, 1, 0.24, 0.82, 1, 1, 0.76, 0.97, 1, 1, 1, 1, 1, 1)
 
 [resource]
 gradient = SubResource("storm_bands")

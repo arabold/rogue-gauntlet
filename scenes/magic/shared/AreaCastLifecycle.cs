@@ -47,6 +47,40 @@ public sealed class AreaCastLifecycle
 		_visuals.Add(visual);
 	}
 
+	/// <summary>Spawns one configured visual and scheduled contact sweep per wave, lazily resolving visible target positions.</summary>
+	public bool TryReleaseWaves(PackedScene visualScene, Node3D visualRoot, AreaDamageDefinition definition, Cast cast, int level, float radius,
+		AttackStats hit, Action<Node3D, DamageResolution> afterContact, Action onFailure)
+	{
+		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
+		Vector3[] targetPositions = null;
+		int waves = definition.WavesAt(level);
+		float push = definition.PushAt(level);
+		for (int wave = 0; wave < waves; wave++)
+		{
+			var node = visualScene.Instantiate();
+			if (node is not Node3D visual || node is not IAreaSpellVisual area || !area.ConfigureArea(level, radius))
+			{
+				node?.Free();
+				if (wave > 0) onFailure?.Invoke();
+				return false;
+			}
+			float waveDelay = wave * definition.WaveInterval;
+			area.StartDelay = waveDelay;
+			if (node is IAreaTargetVisual targetVisual)
+			{
+				targetPositions ??= Array.ConvertAll(Array.FindAll(cast.Targets,
+					target => AreaSpellTargets.IsVisible(target, cast.World, cast.Origin)), target => target.GlobalPosition);
+				targetVisual.ConfigureTargets(targetPositions);
+			}
+			visualRoot.AddChild(visual);
+			visual.GlobalPosition = cast.Origin;
+			area.SetAreaVisibility(visibility);
+			Track(visual);
+			Schedule(cast, definition.ContactDelay + waveDelay, area.Front, hit, definition.DefenseTraits, push, afterContact, definition.Element);
+		}
+		return true;
+	}
+
 	/// <summary>
 	/// Schedule an area contact on the physics clock. After <paramref name="delay"/> it follows the visual's
 	/// <paramref name="front"/>, hitting each occupant once as the front reaches it; whatever reaches the front

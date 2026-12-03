@@ -61,7 +61,7 @@ public partial class MonsterSpellAction : MonsterTimedAction
 	}
 
 	private SpellCastContext CastContext(EnemyContext context, Node3D target, AttackStats power) =>
-		new(context.Actor, target, EffectiveTarget.Intent, new SpellPower(Level, power));
+		new(context.Actor, target, EffectiveTarget.Intent, new SpellPower(Level, power, ApplyDamageScale: false));
 
 	/// <summary>At release the target must still be alive, within range, visible and worth the cast.</summary>
 	private bool CanRelease(EnemyContext context, SpellCastContext cast)

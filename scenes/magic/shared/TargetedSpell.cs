@@ -91,92 +91,122 @@ public partial class TargetedSpell : Node, ICombatSpell
 		template?.Free();
 		if (!valid) return false;
 		int count = Definition.TargetsByLevel[level - 1];
-		AttackStats hit = power.Hit.Scaled(Definition.DamageScaleByLevel[level - 1]);
+		AttackStats hit = power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]);
 		bool shower = Definition.IsAreaTargeting;
 		List<Node3D> candidates = Definition.IsAreaTargeting
 			? cast.Targets.Where(target => AreaSpellTargets.IsEligible(target, cast.World, cast.Origin)).ToList()
 			: AreaSpellTargets.FilterForward(cast.Targets, cast.Origin, cast.Facing, Definition.AimingAngle, cast.World);
 
-		if (Definition.IsAreaTargeting)
-		{
-			for (int i = candidates.Count - 1; i > 0; i--)
-			{
-				int j = random.RandiRange(0, i); (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
-			}
-		}
-
 		var group = new SpellEffectGroup(); VisualRoot.AddChild(group); _cast.Track(group);
 		var cosmetic = new RandomNumberGenerator { Seed = GetInstanceId() ^ ++_sequence * 7919UL };
 		AreaVisibility visibility = AreaVisibility.Capture(cast.World, cast.Origin, Definition.Radius);
-		Vector3 previous = cast.Origin + Vector3.Up;
-		Node3D previousTarget = null;
-		int candidateCount = candidates.Count;
+		int waves = Definition.IsAreaTargeting ? Definition.WavesAt(level) : 1;
+		bool chain = Definition.Delivery == TargetDeliveryKind.Chain;
+		int debrisPerWave = Mathf.Max(2, level + 1);
 
-		for (int i = 0; i < count; i++)
+		for (int wave = 0; wave < waves; wave++)
 		{
-			Node3D target = i < candidateCount ? candidates[i] : null;
+			float waveOffset = wave * Definition.WaveInterval;
+			if (Definition.IsAreaTargeting) GenerationRandom.Shuffle(candidates, random);
+			Vector3 previous = cast.Origin + Vector3.Up;
+			Node3D previousTarget = null;
+			int candidateCount = candidates.Count;
+			HashSet<Node3D> chainedTargets = chain ? [] : null;
 
-			Vector3 position;
-			Vector3 start;
-			Vector3 end;
-
-			if (target != null)
+			for (int i = 0; i < count; i++)
 			{
-				position = target.GlobalPosition;
-				bool jump = Definition.Delivery == TargetDeliveryKind.Chain && i > 0 && !ReferenceEquals(target, previousTarget);
-				start = jump ? previous : cast.Origin + Vector3.Up;
-				end = position + Vector3.Up;
-				if (jump && !WorldSight.IsClear(cast.World, start, end)) continue;
-			}
-			else
-			{
-				start = cast.Origin + Vector3.Up;
-				if (Definition.IsAreaTargeting)
+				Node3D target = chain
+					? (i == 0 ? (candidateCount > 0 ? candidates[0] : null) : NextChainTarget(cast.Targets, previousTarget, chainedTargets, cast.World, Definition.ChainBounceRadius))
+					: (i < candidateCount ? candidates[i] : null);
+				if (chain)
 				{
-					position = CosmeticPosition(cast, cosmetic);
+					if (i > 0 && target == null) break;
+					if (target != null) chainedTargets.Add(target);
+				}
+
+				Vector3 position;
+				Vector3 start;
+				Vector3 end;
+
+				if (target != null)
+				{
+					position = target.GlobalPosition;
+					bool jump = chain && i > 0;
+					start = jump ? previous : cast.Origin + Vector3.Up;
 					end = position + Vector3.Up;
 				}
 				else
 				{
-					Vector3 direction = cast.Facing;
-					if (i > 0 || candidateCount > 0)
+					start = cast.Origin + Vector3.Up;
+					if (Definition.IsAreaTargeting)
 					{
-						float halfSpread = Definition.SpreadAngle * 0.5f;
-						float angleOffset = random.RandfRange(-halfSpread, halfSpread);
-						direction = cast.Facing.Rotated(Vector3.Up, Mathf.DegToRad(angleOffset)).Normalized();
+						position = CosmeticPosition(cast, cosmetic);
+						end = position + Vector3.Up;
 					}
-					position = ForwardPosition(cast, direction);
-					end = position + Vector3.Up;
+					else
+					{
+						Vector3 direction = cast.Facing;
+						if (i > 0 || candidateCount > 0)
+						{
+							float halfSpread = Definition.SpreadAngle * 0.5f;
+							float angleOffset = random.RandfRange(-halfSpread, halfSpread);
+							direction = cast.Facing.Rotated(Vector3.Up, Mathf.DegToRad(angleOffset)).Normalized();
+						}
+						position = ForwardPosition(cast, direction);
+						end = position + Vector3.Up;
+					}
 				}
-			}
 
-			double delay = Spawn(group, VisualScene, level, start, end, i, visibility, target, caster, hit, random, parent: cast.Parent);
-			previous = end; previousTarget = target;
-			if (Definition.IsAreaTargeting || (target != null && Definition.Delivery != TargetDeliveryKind.Fireball))
-				_pending.Add(new PendingHit(caster, target, cast.Origin, position, cast.World, Definition.HitRadius,
-					hit, random, new AttackIdentity(caster.GetInstanceId(), ++_sequence), cast.Parent, _clock + delay, IsAreaImpact: Definition.IsAreaTargeting));
+				bool primaryEmptyShot = target == null && i == 0 && candidateCount == 0 && !Definition.IsAreaTargeting;
+				bool splashForward = Definition.SplashOnImpact && (target != null || primaryEmptyShot);
+				double delay = Spawn(group, VisualScene, level, start, end, i, visibility, target, splashForward, caster, hit, random, parent: cast.Parent, waveDelay: waveOffset, waveIndex: wave);
+				previous = end; previousTarget = target;
+				if (Definition.IsAreaTargeting || (Definition.Delivery != TargetDeliveryKind.Fireball && (target != null || splashForward)))
+					_pending.Add(new PendingHit(caster, target, chain ? start - Vector3.Up : cast.Origin, position, cast.World, Definition.HitRadius,
+						hit, random, new AttackIdentity(caster.GetInstanceId(), ++_sequence), cast.Parent, _clock + delay, IsAreaImpact: Definition.IsAreaTargeting || splashForward));
+				if (chain && target == null) break;
+			}
+			if (shower && DebrisScene != null)
+				for (int i = 0; i < debrisPerWave; i++)
+					Spawn(group, DebrisScene, level, cast.Origin + Vector3.Up, CosmeticPosition(cast, cosmetic) + Vector3.Up,
+						count + i, visibility, null, false, caster, default, random, true, waveDelay: waveOffset, waveIndex: wave);
 		}
-		if (shower && DebrisScene != null)
-			for (int i = 0; i < level * 2 + 2; i++)
-				Spawn(group, DebrisScene, level, cast.Origin + Vector3.Up, CosmeticPosition(cast, cosmetic) + Vector3.Up,
-					count + i, visibility, null, caster, default, random, true);
 		_pending.Sort((a, b) => a.Due.CompareTo(b.Due));
 		if (_pending.Count > 0) SetPhysicsProcess(true);
 		return true;
 	}
 
+	private static Node3D NextChainTarget(IEnumerable<Node3D> candidates, Node3D fromTarget, HashSet<Node3D> visited, World3D world, float bounceRadius)
+	{
+		if (fromTarget == null) return null;
+		Node3D best = null;
+		float bestDist = bounceRadius;
+		foreach (var candidate in candidates)
+		{
+			if (visited.Contains(candidate) || !AttackController.IsTargetable(candidate)) continue;
+			float dist = fromTarget.GlobalPosition.HorizontalDistanceTo(candidate.GlobalPosition);
+			if (dist > bestDist) continue;
+			if (!AreaSpellTargets.IsVisible(candidate, world, fromTarget.GlobalPosition)) continue;
+			bestDist = dist;
+			best = candidate;
+		}
+		return best;
+	}
+
 	private double Spawn(SpellEffectGroup group, PackedScene scene, int level, Vector3 start, Vector3 end, int index,
-		AreaVisibility visibility, Node3D target, Node3D caster, AttackStats hit, RandomNumberGenerator random, bool debris = false,
-		AttackIdentity parent = default)
+		AreaVisibility visibility, Node3D target, bool splashForward, Node3D caster, AttackStats hit, RandomNumberGenerator random, bool debris = false,
+		AttackIdentity parent = default, float waveDelay = 0, int waveIndex = 0)
 	{
 		Node node = scene.Instantiate();
 		switch (node)
 		{
 			case Projectile projectile:
 				group.AddChild(projectile); projectile.EffectRoot = group; projectile.Element = Definition.Element;
-				projectile.RestrictToTarget(target, 1.1f + .35f * (level - 1));
+				float effectScale = 1.0f + .28f * (level - 1);
+				if (splashForward) projectile.ConfigureSplash(Definition.HitRadius, effectScale);
+				else projectile.RestrictToTarget(target, effectScale);
 				Vector3 displacement = end - start;
-				projectile.Initialize(start, displacement.Normalized(), 13, displacement.Length() + .5f, hit,
+				projectile.Initialize(start, displacement.Normalized(), Definition.ProjectileSpeed, displacement.Length() + .5f, hit,
 					caster, randomSeed: target != null ? random.Randi() : GetInstanceId() ^ (ulong)(index + 1) * 7919UL, parentExecution: parent);
 				FireballSpell.ConfigureProjectileVisual(projectile, level);
 				return 0;
@@ -185,15 +215,15 @@ public partial class TargetedSpell : Node, ICombatSpell
 				group.AddChild(flight);
 				return Mathf.Max(.08f, start.DistanceTo(end) / Mathf.Max(flight.Speed, .01f));
 			case LightningArc arc:
-				arc.Configure(start, end, GetInstanceId() ^ (ulong)index * 7919UL); group.AddChild(arc); return 0;
+				arc.Configure(start, end, GetInstanceId() ^ (ulong)index * 7919UL); arc.Width *= .85f + .18f * (level - 1); group.AddChild(arc); return 0;
 			case EarthSpellVisual rock:
-				rock.ConfigureLevel(level); rock.StartDelay = index * .11f; rock.Cosmetic = debris;
-				rock.ShapeSeed = GetInstanceId() ^ (_sequence << 8) ^ (ulong)(index + 1) * 7919UL;
+				rock.ConfigureLevel(level); rock.StartDelay = waveDelay + index * .04f; rock.Cosmetic = debris;
+				rock.ShapeSeed = GetInstanceId() ^ (_sequence << 8) ^ (ulong)(waveIndex * 31 + index + 1) * 7919UL;
 				if (debris) rock.Scale *= .55f;
 				group.AddChild(rock); rock.GlobalPosition = end - Vector3.Up;
 				return rock.StartDelay + rock.Fall.FlightTime;
 			case FireSpellVisual meteor:
-				meteor.ConfigureLevel(level); meteor.StartDelay = index * .08f; meteor.Cosmetic = debris;
+				meteor.ConfigureLevel(level); meteor.StartDelay = waveDelay + index * .035f; meteor.Cosmetic = debris;
 				if (debris) meteor.Scale *= .55f;
 				group.AddChild(meteor); meteor.GlobalPosition = end - Vector3.Up;
 				meteor.SetVisibility(visibility);

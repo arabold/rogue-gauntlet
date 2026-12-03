@@ -65,7 +65,7 @@ public partial class TargetedSpellTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var targetFront = await SpawnTarget(runner, new Vector3(0, 0, -3), "FrontTarget");
-		var targetSide = await SpawnTarget(runner, new Vector3(2, 0, -2), "SideTarget");
+		var targetSide = await SpawnTarget(runner, new Vector3(3, 0, -4), "SideTarget");
 
 		AssertBool(TestFactories.CastSpell(harness, "Fireball", 1)).IsTrue();
 		await TestFactories.AwaitTargetedSpellSettled(runner, TestFactories.GetSpell<TargetedSpell>(harness, "Fireball"));
@@ -81,9 +81,9 @@ public partial class TargetedSpellTest
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var targets = new[]
 		{
-			await SpawnTarget(runner, new Vector3(0, 0, -3), "TargetA"),
-			await SpawnTarget(runner, new Vector3(1.5f, 0, -3), "TargetB"),
-			await SpawnTarget(runner, new Vector3(-1.5f, 0, -3), "TargetC"),
+			await SpawnTarget(runner, new Vector3(0, 0, -5), "TargetA"),
+			await SpawnTarget(runner, new Vector3(4.5f, 0, -5), "TargetB"),
+			await SpawnTarget(runner, new Vector3(-4.5f, 0, -5), "TargetC"),
 		};
 		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Fireball");
 
@@ -91,6 +91,40 @@ public partial class TargetedSpellTest
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
 		float oneStrike = 50 - TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[2]);
 		foreach (var target in targets) AssertFloat(target.HealthComponent.CurrentHealth).IsEqualApprox(oneStrike, .01);
+	}
+
+	[TestCase("Fireball")]
+	[TestCase("Ice Lance")]
+	[TestCase("Lightning Orb")]
+	public async Task SplashSpellsDamageAdjacentEnemiesInBlast(string name)
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var primary = await SpawnTarget(runner, new Vector3(0, 0, -4), "Primary");
+		var bystander = await SpawnTarget(runner, new Vector3(1.2f, 0, -4), "Bystander");
+		var spell = TestFactories.GetSpell<TargetedSpell>(harness, name);
+
+		AssertBool(TestFactories.CastSpell(harness, name, 1)).IsTrue();
+		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
+		AssertFloat(primary.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(bystander.HealthComponent.CurrentHealth).IsLess(50);
+	}
+
+	[TestCase]
+	public async Task ChainLightningChainsFromLevelOneOutsideInitialCone()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var first = await SpawnTarget(runner, new Vector3(0, 0, -3), "First");
+		var second = await SpawnTarget(runner, new Vector3(2.5f, 0, 1.5f), "Second");
+		var third = await SpawnTarget(runner, new Vector3(4.5f, 0, 2.5f), "Third");
+		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Chain Lightning");
+
+		AssertBool(TestFactories.CastSpell(harness, "Chain Lightning", 1)).IsTrue();
+		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
+		AssertFloat(first.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(second.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(third.HealthComponent.CurrentHealth).IsLess(50);
 	}
 
 	[TestCase("Rockfall")]
@@ -113,9 +147,10 @@ public partial class TargetedSpellTest
 			FireSpellVisual { Cosmetic: false, Meteor.Fall: { } fall } fire => (fire, fall),
 			_ => default,
 		}).Where(strike => strike.Visual != null).ToArray();
-		AssertInt(strikes.Length).IsEqual(spell.Definition.TargetsByLevel[0]);
-		// Exactly one strike is aimed at the target; the excess strikes drop at random.
-		AssertInt(strikes.Count(strike => strike.Visual.GlobalPosition.DistanceTo(target.GlobalPosition) < .1f)).IsEqual(1);
+		int expectedWaves = spell.Definition.WavesAt(1);
+		AssertInt(strikes.Length).IsEqual(spell.Definition.TargetsByLevel[0] * expectedWaves);
+		// Exactly one strike per wave is aimed at the target; the excess strikes drop at random.
+		AssertInt(strikes.Count(strike => strike.Visual.GlobalPosition.DistanceTo(target.GlobalPosition) < .1f)).IsEqual(expectedWaves);
 
 		// Damage is scheduled on the physics clock from the visual's authored delay and flight time; the visual lands
 		// on its own timeline.
