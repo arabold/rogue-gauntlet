@@ -1,21 +1,27 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 #include "res://scenes/magic/area_visibility.gdshaderinc"
+#include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
-// Expanding toon gust: a crisp wind front trailed by curling swoosh lines, banded through the wind
+// Expanding stylized gust: a crisp wind front trailed by curling swoosh lines, tinted through the wind
 // ramp. Pixels beyond the front are discarded before any other work.
 uniform sampler2D noise_texture : repeat_enable, filter_linear;
-uniform sampler2D color_ramp : source_color, filter_nearest, repeat_disable;
+uniform sampler2D color_ramp : source_color, filter_linear, repeat_disable;
 uniform float progress = 0.0;
 // Fraction of the gameplay radius the wave has reached, fed by its timeline's WaveFront so hits follow the drawn front.
 uniform float wave_front = 0.0;
 // Plane distance (0 centre, 1 border) at which the gameplay radius lies.
 uniform float wave_edge = 0.9;
 uniform float effect_fade = 1.0;
-uniform float brightness = 1.2;
+uniform float brightness = 1.6;
+
+void vertex() {
+	POSITION = ground_overlay_position(MODELVIEW_MATRIX, PROJECTION_MATRIX, VERTEX);
+}
 
 void fragment() {
+	if (effect_fade <= 0.005) discard;
 	vec2 p = (UV - 0.5) * 2.0;
 	float r = length(p);
 	float front = wave_front * wave_edge;
@@ -30,8 +36,6 @@ void fragment() {
 	float fade = (1.0 - smoothstep(0.55, 1.0, progress)) * effect_fade;
 	float body = max(wave, swoosh * 0.9) - (1.0 - fade);
 	if (body <= 0.0) discard;
-	vec3 color = toon_ramp(color_ramp, 0.35 + body * 0.65);
-	ALBEDO = color;
-	EMISSION = color * brightness;
+	ALBEDO = toon_hdr(color_ramp, 0.35 + body * 0.65, brightness, 0.8);
 	ALPHA = smoothstep(0.0, 0.08, body);
 }

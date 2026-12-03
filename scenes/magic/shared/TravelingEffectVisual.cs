@@ -10,7 +10,7 @@ public partial class TravelingEffectVisual : Node3D
 	[Export] public RibbonTrail[] Trails { get; set; } = [];
 	[Export] public GpuParticles3D Sparks { get; set; }
 	[Export] public PackedScene ImpactScene { get; set; }
-	[Export] public float Speed { get; set; } = 11f;
+	[Export] public float Speed { get; set; } = 20f;
 	[Export] public bool GroundImpact { get; set; }
 	public float ImpactGroundHeight { get; set; }
 	private Vector3 _origin, _destination;
@@ -21,9 +21,9 @@ public partial class TravelingEffectVisual : Node3D
 	public void Configure(Vector3 origin, Vector3 destination, int level, AreaVisibility visibility)
 	{
 		_origin = origin; _destination = destination; _visibility = visibility;
-		_size = Mathf.Lerp(.65f, 1.15f, (Mathf.Clamp(level, 1, 3) - 1) / 2f);
+		_size = Mathf.Lerp(.85f, 1.55f, (Mathf.Clamp(level, 1, SpellLevels.Max) - 1) / 4f);
 		_flightTime = Mathf.Max(.08f, origin.DistanceTo(destination) / Mathf.Max(Speed, .01f));
-		Timeline.Duration = _flightTime + .6f;
+		Timeline.Duration = _flightTime + .32f;
 		Timeline.FadeOutStart = _flightTime / Timeline.Duration;
 		Core.Scale = Shell.Scale = Vector3.One * _size;
 		foreach (var trail in Trails) trail.Width *= _size;

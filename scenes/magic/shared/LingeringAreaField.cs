@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Resolves a lingering field's contacts: moving flame ribbons touch each enemy once; a hailstorm slows everyone
-/// inside it and drops evenly spread shards, each hitting whoever stands where it lands; an ice wall stays where
-/// it was cast and, once its crystals stand, hits and shoves back out every enemy inside its ring, again while one
-/// keeps pushing in. A field only reaches as far as its visual's front has travelled.
+/// Resolves a lingering field's contacts: moving flame ribbons hit each enemy on a per-target cooldown; a hailstorm
+/// slows everyone inside it and drops evenly spread shards, each hitting whoever stands where it lands; an ice wall
+/// stays where it was cast and, once its crystals stand, hits and shoves back out every enemy inside its ring, again
+/// while one keeps pushing in. A field only reaches as far as its visual's front has travelled.
 /// Each mode runs its cheap checks before the line-of-sight test.
 /// </summary>
 public partial class LingeringAreaField : Node3D
@@ -20,14 +20,16 @@ public partial class LingeringAreaField : Node3D
 	private int _level;
 	private AttackStats _hit;
 	private float _burnDamage;
-	private readonly HashSet<Node3D> _contacted = [];
+	private readonly Dictionary<Node3D, double> _lastFlameHit = [];
 	private readonly HashSet<BuffController> _slowed = [];
 	private readonly HashSet<BuffController> _present = [];
 	private readonly Queue<(Vector3 Point, double Due)> _shards = new();
 	private readonly Dictionary<Node3D, double> _repelled = [];
 	private Func<bool> _isActive;
 	private HailPattern _hail;
+	private Vector3[] _currentHeads;
 	private Vector3[] _previousHeads;
+	private readonly List<Node3D> _touched = [];
 	private ulong _sequence;
 	private double _clock;
 	private bool _ended;
@@ -36,7 +38,7 @@ public partial class LingeringAreaField : Node3D
 	{
 		int level = power.Level;
 		_source = source; _cast = cast; _definition = definition; _level = level; _visual = visual; _front = visual.Front;
-		_hit = power.Hit.Scaled(definition.DamageScaleByLevel[level - 1]);
+		_hit = power.ResolveDamage(definition.DamageScaleByLevel[level - 1]);
 		// Burns tick small amounts often, so they take the average hit and never roll a critical.
 		_burnDamage = definition.Kind == LingeringAreaKind.SolarFlares ? power.Hit.Average * definition.BurnScaleByLevel[level - 1] : 0;
 		_isActive = () => !_ended;
@@ -59,15 +61,31 @@ public partial class LingeringAreaField : Node3D
 	}
 	private void Sweep(Node3D[] targets)
 	{
-		Vector3[] heads = _visual is FireSpellVisual fire ? fire.Sweep.Heads.Take(_level).Select(head => head.GlobalPosition).ToArray() : [];
-		_previousHeads ??= heads;
-		var touched = targets.Where(target => !_contacted.Contains(target) && TouchesFlame(target.GlobalPosition, heads)).ToArray();
-		if (touched.Length > 0) Resolve(touched, _cast.Origin, (target, result) =>
+		if (_visual is not FireSpellVisual fire) return;
+		var sweep = fire.Sweep;
+		int count = Mathf.Min(sweep.ActiveCount, sweep.Heads.Length);
+		if (count <= 0) return;
+		_currentHeads ??= new Vector3[count];
+		for (int i = 0; i < count; i++) _currentHeads[i] = sweep.Heads[i].GlobalPosition;
+		if (_previousHeads == null)
 		{
-			_contacted.Add(target);
+			_previousHeads = new Vector3[count];
+			Array.Copy(_currentHeads, _previousHeads, count);
+		}
+		_touched.Clear();
+		float contactRadiusSq = _definition.FlameContactRadius * _definition.FlameContactRadius;
+		foreach (var target in targets)
+		{
+			if ((!_lastFlameHit.TryGetValue(target, out double next) || _clock >= next)
+				&& TouchesFlame(target.GlobalPosition, _currentHeads, count, contactRadiusSq))
+				_touched.Add(target);
+		}
+		if (_touched.Count > 0) Resolve(_touched.ToArray(), _cast.Origin, (target, result) =>
+		{
+			_lastFlameHit[target] = _clock + _definition.FlameHitCooldown;
 			if (result.Outcome == DamageOutcome.Damaged && IsInstanceValid(target) && target.IsInsideTree()) _source.Ignite(_cast.Caster, target, _cast.Random, _burnDamage);
 		});
-		_previousHeads = heads;
+		(_previousHeads, _currentHeads) = (_currentHeads, _previousHeads);
 	}
 	private void Hail(Node3D[] targets, float delta, float radius)
 	{
@@ -126,14 +144,14 @@ public partial class LingeringAreaField : Node3D
 			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0 };
 		AreaSpellTargets.Resolve(targets, _cast.World, origin, _cast.Facing, contact, _hit, _isActive, afterContact);
 	}
-	private bool TouchesFlame(Vector3 target, Vector3[] heads)
+	private bool TouchesFlame(Vector3 target, Vector3[] heads, int count, float contactRadiusSq)
 	{
-		for (int i = 0; i < heads.Length; i++)
+		for (int i = 0; i < count; i++)
 		{
 			Vector2 a = new(_previousHeads[i].X, _previousHeads[i].Z), b = new(heads[i].X, heads[i].Z), point = new(target.X, target.Z);
 			Vector2 segment = b - a;
 			float t = segment.LengthSquared() > .00001f ? Mathf.Clamp((point - a).Dot(segment) / segment.LengthSquared(), 0, 1) : 0;
-			if (point.DistanceTo(a + segment * t) <= _definition.FlameContactRadius) return true;
+			if (point.DistanceSquaredTo(a + segment * t) <= contactRadiusSq) return true;
 		}
 		return false;
 	}

@@ -6,5 +6,5 @@
 [resource]
 shader = ExtResource("shader")
 shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/inner_color = Color(1, 0.84, 0.3, 1)
-shader_parameter/brightness = 1.4
+shader_parameter/inner_color = Color(1, 0.86, 0.38, 1)
+shader_parameter/brightness = 1.45

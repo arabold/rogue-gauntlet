@@ -26,27 +26,15 @@ public partial class AreaDamageSpell : Node, ICombatSpell
 	/// <summary>Resolve one contact per visible hostile actor as the visual reaches it; empty areas still show the visual.</summary>
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
-		Node3D caster = context.Caster;
 		SpellPower power = context.Power;
 		int level = power.Level;
 		if (!CanCast(in context)) return false;
 		float radius = Definition.RadiusByLevel[level - 1];
-		AttackStats hit = power.Hit.Scaled(Definition.DamageScaleByLevel[level - 1]);
-		AttackDefenseTraits defense = Definition.DefenseTraits;
+		AttackStats hit = power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]);
 		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, radius, out var cast)) return false;
-		var node = VisualScene.Instantiate();
-		if (node is not Node3D visual || node is not IAreaSpellVisual area || !area.ConfigureArea(level, radius))
-		{ node?.Free(); return false; }
-		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
-		if (node is IAreaTargetVisual targetVisual)
-			targetVisual.ConfigureTargets(System.Array.ConvertAll(System.Array.FindAll(cast.Targets,
-				target => AreaSpellTargets.IsVisible(target, cast.World, cast.Origin)), target => target.GlobalPosition));
-		VisualRoot.AddChild(visual); visual.GlobalPosition = cast.Origin; area.SetAreaVisibility(visibility);
-		_cast.Track(visual);
 		var shake = Definition.CameraShake;
 		Action<Node3D, DamageResolution> afterContact = shake != null ? (_, _) => shake.EmitAt(cast.Origin) : null;
-		_cast.Schedule(cast, Definition.ContactDelay, area.Front, hit, defense, Definition.PushAt(level), afterContact, Definition.Element);
-		return true;
+		return _cast.TryReleaseWaves(VisualScene, VisualRoot, Definition, cast, level, radius, hit, afterContact, Cancel);
 	}
 
 	/// <summary>Invalidate later contacts and remove this focus's active visuals.</summary>

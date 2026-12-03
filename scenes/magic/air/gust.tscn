@@ -13,6 +13,7 @@ script = ExtResource("wave_front_script")
 Start = 0.0889
 End = 1.0
 Power = 2.0
+TravelFraction = 0.58
 
 [sub_resource type="ShaderMaterial" id="wall_material"]
 shader = ExtResource("wall_shader")
@@ -49,6 +50,6 @@ mesh = SubResource("wall_mesh")
 script = ExtResource("timeline")
 WaveFront = SubResource("wave_front")
 Surfaces = [NodePath("../Wind"), NodePath("../WindWall")]
-Duration = 0.95
-FadeIn = 0.06
-FadeOutStart = 0.5
+Duration = 0.42
+FadeIn = 0.04
+FadeOutStart = 0.45

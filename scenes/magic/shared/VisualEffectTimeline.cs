@@ -32,6 +32,7 @@ public partial class VisualEffectTimeline : Node
 	public AreaFront Front => WaveFront.Of(WaveFront, this);
 	private ShaderMaterial[] _materials = [];
 	private ShaderMaterial[] _particleMaterials = [];
+	private bool[] _deferredEmitters = [];
 	private float[] _lightEnergy = [];
 	private float _delay, _lightMultiplier = 1f;
 	private bool _flash;
@@ -57,6 +58,15 @@ public partial class VisualEffectTimeline : Node
 			_particleMaterials[i] = (ShaderMaterial)material.Duplicate();
 			Emitters[i].MaterialOverride = _particleMaterials[i];
 		}
+		if (StartDelay > 0 && Emitters.Length > 0)
+		{
+			_deferredEmitters = new bool[Emitters.Length];
+			for (int i = 0; i < Emitters.Length; i++)
+			{
+				_deferredEmitters[i] = Emitters[i].Emitting;
+				Emitters[i].Emitting = false;
+			}
+		}
 		_lightEnergy = new float[Lights.Length];
 		for (int i = 0; i < Lights.Length; i++) _lightEnergy[i] = Lights[i].LightEnergy;
 		SetVisual(0, 0);
@@ -71,11 +81,12 @@ public partial class VisualEffectTimeline : Node
 
 	private void SetVisual(float progress, float opacity)
 	{
+		float waveFront = WaveFront?.At(progress) ?? 0f;
 		foreach (var material in _materials)
 		{
 			material.SetShaderParameter(ProgressKey, progress);
 			material.SetShaderParameter(EffectFadeKey, opacity);
-			if (WaveFront != null) material.SetShaderParameter(WaveFrontKey, WaveFront.At(progress));
+			if (WaveFront != null) material.SetShaderParameter(WaveFrontKey, waveFront);
 		}
 		foreach (var material in _particleMaterials) material.SetShaderParameter(EffectFadeKey, opacity);
 		ApplyLights(opacity);
@@ -101,7 +112,13 @@ public partial class VisualEffectTimeline : Node
 		// The starting frame only counts the part after the delay, so delayed effects stay on the schedule their
 		// gameplay timing (such as a falling strike's damage) is derived from instead of starting a frame early.
 		float step = Started ? (float)delta : _delay - StartDelay;
-		if (!Started) _flash = LightCurve != null && ImpactFlash.TryClaim();
+		if (!Started)
+		{
+			_flash = LightCurve != null && ImpactFlash.TryClaim();
+			if (_deferredEmitters.Length == Emitters.Length)
+				for (int i = 0; i < Emitters.Length; i++)
+					if (_deferredEmitters[i]) { Emitters[i].Restart(); Emitters[i].Emitting = true; }
+		}
 		Started = true;
 		Elapsed += step;
 		float previous = Progress;

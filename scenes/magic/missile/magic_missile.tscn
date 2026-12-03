@@ -7,16 +7,8 @@
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="ribbon_shader"]
 [ext_resource type="Script" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
-
-[sub_resource type="Gradient" id="arcane_bands"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.22, 0.45, 0.68, 0.86)
-colors = PackedColorArray(0.18, 0.06, 0.38, 1, 0.42, 0.16, 0.82, 1, 0.66, 0.42, 1, 1, 0.86, 0.74, 1, 1, 0.98, 0.95, 1, 1)
-
-[sub_resource type="GradientTexture1D" id="arcane_ramp"]
-gradient = SubResource("arcane_bands")
-width = 64
+[ext_resource type="Texture2D" path="res://scenes/magic/missile/toon_arcane_ramp.tres" id="arcane_ramp"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
 
 [sub_resource type="Gradient" id="arcane_spark_life"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -30,11 +22,11 @@ radius = 0.3
 
 [sub_resource type="ShaderMaterial" id="core_material"]
 shader = ExtResource("core_shader")
-shader_parameter/color_ramp = SubResource("arcane_ramp")
-shader_parameter/brightness = 2.0
+shader_parameter/color_ramp = ExtResource("arcane_ramp")
+shader_parameter/brightness = 3.6
 shader_parameter/noise_scale = 4.0
 shader_parameter/pulse = 0.0
-shader_parameter/heat_bias = 0.15
+shader_parameter/heat_bias = 0.32
 
 [sub_resource type="SphereMesh" id="crystal_mesh"]
 radius = 0.085
@@ -46,27 +38,28 @@ rings = 2
 render_priority = -1
 shader = ExtResource("ribbon_shader")
 shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/color_ramp = SubResource("arcane_ramp")
-shader_parameter/brightness = 1.2
-shader_parameter/opacity = 0.85
+shader_parameter/color_ramp = ExtResource("arcane_ramp")
+shader_parameter/brightness = 2.4
+shader_parameter/heat_bias = 0.22
+shader_parameter/opacity = 0.95
 
 [sub_resource type="ParticleProcessMaterial" id="garnish_process"]
-particle_flag_align_y = true
+particle_flag_align_y = false
 direction = Vector3(0, 0, 1)
-spread = 30.0
-initial_velocity_min = 0.5
-initial_velocity_max = 1.5
+spread = 45.0
+initial_velocity_min = 0.15
+initial_velocity_max = 0.65
 gravity = Vector3(0, 0, 0)
 scale_min = 0.7
 scale_max = 1.2
 color_ramp = SubResource("arcane_spark_ramp")
 
 [sub_resource type="QuadMesh" id="garnish_quad"]
-size = Vector2(0.05, 0.16)
+size = Vector2(0.11, 0.11)
 
 [node name="MagicMissile" type="Node3D"]
 script = ExtResource("projectile")
-Speed = 16.0
+Speed = 24.0
 Range = 16.0
 ImpactEffectScene = ExtResource("impact")
 
@@ -87,24 +80,30 @@ mesh = SubResource("crystal_mesh")
 
 [node name="Garnish" type="GPUParticles3D" parent="Pivot"]
 layers = 64
-material_override = ExtResource("spark_material")
+material_override = ExtResource("mote_material")
 cast_shadow = 0
-amount = 8
-lifetime = 0.3
+amount = 16
+lifetime = 0.45
 randomness = 0.8
 local_coords = false
 process_material = SubResource("garnish_process")
 draw_pass_1 = SubResource("garnish_quad")
+
+[node name="Light" type="OmniLight3D" parent="Pivot"]
+light_color = Color(0.72, 0.34, 1, 1)
+light_energy = 2.4
+light_specular = 0.85
+omni_range = 4.0
 
 [node name="Trail" type="MeshInstance3D" parent="."]
 layers = 64
 material_override = SubResource("ribbon_material")
 script = ExtResource("ribbon")
 Target = NodePath("..")
-MaxPoints = 14
+MaxPoints = 20
 PointSpacing = 0.07
-Width = 0.28
-TailWidthScale = 0.1
+Width = 0.18
+TailWidthScale = 0.04
 MeshUpdateInterval = 0.025
 PointLifetime = 0.5
-MaxLength = 0.91
+MaxLength = 1.45

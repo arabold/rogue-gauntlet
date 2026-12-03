@@ -8,7 +8,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 // several times a second and thin out toward the tail. Each strand has a hot white core blending into
 // a soft glow. UV.x runs from the head to the tail.
 uniform float effect_fade = 1.0;
-uniform float brightness = 2.2;
+uniform float brightness = 2.8;
 uniform float strike_rate = 14.0;
 uniform float corners = 9.0;
 // Glow half-width of the main strand, as a fraction of the ribbon width.
@@ -30,8 +30,6 @@ void fragment() {
 		glow = max(glow, pow(max(0.0, 1.0 - d), 2.0));
 	}
 	if (max(core, glow) <= 0.003) discard;
-	vec3 color = lightning_color(core, glow);
-	ALBEDO = color;
-	EMISSION = color * brightness;
+	ALBEDO = lightning_hdr(core, glow, brightness);
 	ALPHA = lightning_alpha(core, glow);
 }

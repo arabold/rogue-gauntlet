@@ -1,6 +1,6 @@
-// Shared helpers for the toon effect family: cheap 3D value noise sampled in object or world
-// space (no UV seams or pole pinching) and a hard-banded ramp lookup. Ramps use constant
-// gradient interpolation, so heat steps through flat colour bands like KayKit's toon palette.
+// Shared helpers for the stylized magic effect family: cheap 3D value noise sampled in object or world
+// space (no UV seams or pole pinching), smooth hue-shifted ramp lookups, and HDR radiance shaping.
+// Ramps blend smoothly inside crisp alpha-eroded silhouettes, and core energy rolls off through ACES.
 float toon_hash3(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
 	p *= 17.0;
@@ -30,6 +30,14 @@ vec3 toon_ramp(sampler2D ramp, float heat) {
 	return texture(ramp, vec2(clamp(heat, 0.0, 0.999), 0.5)).rgb;
 }
 
+// Concentrates extra HDR radiance at high heat so ACES tonemapping rolls cores to incandescent
+// white while outer bloom halos stay richly saturated.
+vec3 toon_hdr(sampler2D ramp, float heat, float brightness, float core_boost) {
+	float h = clamp(heat, 0.0, 1.0);
+	float hot = pow(h, 2.2);
+	return toon_ramp(ramp, h) * (brightness * (1.0 + hot * core_boost));
+}
+
 float toon_hash1(float x) {
 	return fract(sin(x * 127.1) * 43758.5453);
 }
@@ -51,24 +59,4 @@ mat4 toon_billboard(mat4 model, mat4 inverse_view, float spin) {
 		normalize(inverse_view[2]) * length(model[2]), model[3]);
 	return billboard * mat4(vec4(cos(spin), -sin(spin), 0.0, 0.0), vec4(sin(spin), cos(spin), 0.0, 0.0),
 		vec4(0.0, 0.0, 1.0, 0.0), vec4(0.0, 0.0, 0.0, 1.0));
-}
-
-// Gap between the nearest and second-nearest points of a jittered cell grid: ~0 along cell borders, so a
-// threshold draws a web of straight lines, such as the plates of cracked ice.
-float toon_cell_border(vec2 p) {
-	vec2 cell = floor(p);
-	vec2 f = fract(p);
-	float d1 = 8.0;
-	float d2 = 8.0;
-	for (int y = -1; y <= 1; y++) {
-		for (int x = -1; x <= 1; x++) {
-			vec2 o = vec2(float(x), float(y));
-			vec2 jitter = vec2(toon_hash3(vec3(cell + o, 3.7)), toon_hash3(vec3(cell + o, 9.1))) - 0.5;
-			vec2 d = o + 0.5 + jitter * 0.8 - f;
-			float dist = dot(d, d);
-			if (dist < d1) { d2 = d1; d1 = dist; }
-			else if (dist < d2) { d2 = dist; }
-		}
-	}
-	return sqrt(d2) - sqrt(d1);
 }

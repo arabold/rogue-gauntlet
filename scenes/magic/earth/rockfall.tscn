@@ -12,6 +12,7 @@ script = ExtResource("wave_front_script")
 Start = 0.08
 End = 0.86
 Power = 2.0
+TravelFraction = 0.35
 
 [node name="EarthSpellVisual" type="Node3D" node_paths=PackedStringArray("Timeline", "Fall")]
 script = ExtResource("script")
@@ -24,7 +25,8 @@ CrackShader = ExtResource("cracks")
 [node name="Timeline" type="Node" parent="."]
 script = ExtResource("timeline")
 WaveFront = SubResource("wave_front")
-Duration = 2.7
+Duration = 1.0
+FadeOutStart = 0.55
 [node name="Fall" type="Node" parent="." node_paths=PackedStringArray("Timeline")]
 script = ExtResource("fall")
 Timeline = NodePath("../Timeline")

@@ -8,17 +8,16 @@ public partial class FireSpellVisual : VisualEffectInstance, IAreaSpellVisual, I
 	[Export] public FireGuardMotion Guard { get; set; }
 	[Export] public FallingMeteorVisual Meteor { get; set; }
 	[Export] public float AreaRadiusAtUnitScale { get; set; } = 4.375f;
-	[Export] public float[] AreaRadii { get; set; } = [3.5f, 5f, 6.5f];
+	[Export] public float[] AreaRadii { get; set; } = [4.8f, 5.8f, 7f, 8.2f, 9.5f];
 	public float PreviewRadius { get; private set; }
 	public AreaVisibility Visibility { get; private set; }
 	public bool Cosmetic { get; set; }
-	public float StartDelay { get => Timeline.StartDelay; set => Timeline.StartDelay = value; }
 
 	/// <summary>Applies a tier before entering the tree, without changing shared materials.</summary>
 	public void ConfigureLevel(int level)
 	{
-		int tier = Mathf.Clamp(level, 1, 3), index = tier - 1;
-		float scale = Guard != null ? 1f : index switch { 0 => .8f, 1 => 1.12f, _ => 1.5f };
+		int tier = Mathf.Clamp(level, 1, SpellLevels.Max), index = tier - 1;
+		float scale = Guard != null ? 1f : index switch { 0 => .85f, 1 => 1.05f, 2 => 1.25f, 3 => 1.45f, _ => 1.65f };
 		if ((Burst != null || Sweep != null) && index < AreaRadii.Length && AreaRadiusAtUnitScale > 0)
 		{
 			PreviewRadius = AreaRadii[index];
@@ -26,6 +25,13 @@ public partial class FireSpellVisual : VisualEffectInstance, IAreaSpellVisual, I
 		}
 		Scale = Vector3.One * scale;
 		Burst?.ConfigureLevel(tier); Sweep?.ConfigureLevel(tier); Guard?.ConfigureLevel(tier);
+	}
+	/// <summary>Configures Fire Serpent's level and gameplay sweep radius before entering the tree.</summary>
+	public void ConfigureSweep(int level, float radius)
+	{
+		ConfigureLevel(level);
+		PreviewRadius = radius;
+		Sweep?.ConfigureArea(level, radius);
 	}
 	public override void SetVisibility(AreaVisibility visibility)
 	{
@@ -43,7 +49,8 @@ public partial class FireSpellVisual : VisualEffectInstance, IAreaSpellVisual, I
 			|| Timeline.Emitters == null || System.Array.Exists(Timeline.Emitters, emitter => emitter?.MaterialOverride is not ShaderMaterial)) return false;
 		ConfigureLevel(level);
 		PreviewRadius = radius;
-		Scale = Vector3.One * (radius / AreaRadiusAtUnitScale);
+		float horizontal = radius / AreaRadiusAtUnitScale;
+		Scale = new Vector3(horizontal, 1f, horizontal);
 		return true;
 	}
 	public void SetAreaVisibility(AreaVisibility visibility) => SetVisibility(visibility);

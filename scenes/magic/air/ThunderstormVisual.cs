@@ -1,5 +1,4 @@
 using Godot;
-using System.Linq;
 
 /// <summary>
 /// Composes the storm's clipped field with lightning and ground cracks. Each bolt strikes as the expanding storm front
@@ -22,17 +21,24 @@ public partial class ThunderstormVisual : ScaledAreaVisual, IAreaTargetVisual
 	{
 		base.SetAreaVisibility(visibility);
 		var random = new RandomNumberGenerator { Seed = GetInstanceId() * 7919UL };
-		int count = 3 + _level * 2;
+		int count = 3 + _level;
 		for (int i = 0; i < count; i++)
 		{
-			float angle = random.RandfRange(0, Mathf.Tau), distance = random.RandfRange(.5f, _radius);
+			float angle = Mathf.Tau * i / count + random.RandfRange(-.35f, .35f);
+			float distance = random.RandfRange(Mathf.Max(1.2f, _radius * .25f), _radius * .92f);
 			Vector3 point = i < _targets.Length ? _targets[i] : GlobalPosition + new Vector3(Mathf.Cos(angle) * distance, 0, Mathf.Sin(angle) * distance);
 			if (!visibility.Contains(point)) continue;
-			float strike = Front.Arrival(new Vector2(point.X - GlobalPosition.X, point.Z - GlobalPosition.Z).Length() / _radius);
+			float strike = Timeline.StartDelay + Front.Arrival(GlobalPosition.HorizontalDistanceTo(point) / _radius);
 			if (ArcScene.Instantiate() is LightningArc arc)
 			{
-				arc.TopLevel = true; arc.Configure(point + Vector3.Up * 5, point + Vector3.Up * .15f, random.Randi());
-				arc.Width *= .75f + .2f * _level; arc.Timeline.StartDelay = strike;
+				Vector3 toCenter = (GlobalPosition - point) with { Y = 0 };
+				Vector3 slant = toCenter.LengthSquared() > .01f
+					? toCenter.Normalized() * random.RandfRange(.6f, 2.0f)
+					: new Vector3(random.RandfRange(-1.2f, 1.2f), 0, random.RandfRange(-1.2f, 1.2f));
+				Vector3 sky = point + slant + Vector3.Up * 14f;
+				arc.TopLevel = true; arc.Configure(sky, point + Vector3.Up * .15f, random.Randi());
+				arc.Width = .24f + .035f * _level; arc.Timeline.StartDelay = strike + (i % 3) * .035f;
+				arc.Timeline.Duration = .42f; arc.Timeline.FadeOutStart = .42f;
 				AddChild(arc); arc.Timeline.SetVisibility(visibility);
 			}
 			if (CracksScene.Instantiate() is VisualEffectInstance cracks)
@@ -44,7 +50,12 @@ public partial class ThunderstormVisual : ScaledAreaVisual, IAreaTargetVisual
 	}
 	public override void _Process(double delta)
 	{
-		if (Timeline?.FreeOnCompletion == false && Timeline.Progress >= 1
-			&& !GetChildren().Any(child => child is LightningArc or VisualEffectInstance)) QueueFree();
+		if (Timeline?.FreeOnCompletion == false && Timeline.Progress >= 1 && !HasActiveChildren()) QueueFree();
+	}
+	private bool HasActiveChildren()
+	{
+		for (int i = 0, n = GetChildCount(); i < n; i++)
+			if (GetChild(i) is LightningArc or VisualEffectInstance) return true;
+		return false;
 	}
 }

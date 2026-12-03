@@ -80,6 +80,16 @@ public partial class Projectile : Node3D, IPooledNode
 		_effectScale = effectScale;
 		ImpactRadius = 0;
 	}
+
+	/// <summary>Configures this flight to detonate in a splash of <paramref name="impactRadius"/> on contact or expiry.</summary>
+	public void ConfigureSplash(float impactRadius, float effectScale = 1f)
+	{
+		_restrictedTarget = false;
+		_assignedTarget = null;
+		_effectScale = effectScale;
+		ImpactRadius = impactRadius;
+		ImpactRadiusMinDamageScale = 1f;
+	}
 	private int _returnVersion;
 	private uint _damageCollisionMask;
 	private float _defaultImpactRadius;
@@ -300,6 +310,7 @@ public partial class Projectile : Node3D, IPooledNode
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.expired", ("execution", _executionId.Sequence));
 			GameDebug.Combat("Projectile reached max range");
+			if (ImpactRadius > 0) ApplyImpactRadiusDamage();
 			SpawnExpireEffect();
 			CallDeferred(MethodName.ReturnToPoolOrFree);
 		}
@@ -644,7 +655,7 @@ public partial class Projectile : Node3D, IPooledNode
 
 		Node3D effect = SpawnImpactVisual(effectScene);
 		effect.GlobalPosition = GlobalPosition;
-		if (_restrictedTarget) effect.Scale *= _effectScale;
+		if (!Mathf.IsEqualApprox(_effectScale, 1f)) effect.Scale *= _effectScale;
 		if (Direction.LengthSquared() > 0)
 		{
 			effect.LookAt(GlobalPosition + Direction, GetLookAtUpVector(Direction));
@@ -690,7 +701,7 @@ public partial class Projectile : Node3D, IPooledNode
 	private Node3D SpawnImpactVisual(PackedScene scene)
 	{
 		Node parent = GodotObject.IsInstanceValid(EffectRoot) && EffectRoot.IsInsideTree() ? EffectRoot : GetTree().CurrentScene ?? GetParent();
-		if (!_restrictedTarget) return ScenePool.Spawn<Node3D>(scene, parent);
+		if (!_restrictedTarget && Mathf.IsEqualApprox(_effectScale, 1f)) return ScenePool.Spawn<Node3D>(scene, parent);
 		// Scaled spell impacts must not leak their transform into the shared effect pool.
 		Node3D effect = scene.Instantiate<Node3D>();
 		parent.AddChild(effect);

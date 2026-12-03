@@ -27,7 +27,7 @@ public partial class HailstormVisual : Node
 
 	public void ConfigureLevel(int level)
 	{
-		if (Snow != null) Snow.Amount = BaseSnow + AdditionalSnowPerLevel * (Mathf.Clamp(level, 1, 3) - 1);
+		if (Snow != null) Snow.Amount = BaseSnow + AdditionalSnowPerLevel * (Mathf.Clamp(level, 1, SpellLevels.Max) - 1);
 	}
 	public override void _Ready()
 	{

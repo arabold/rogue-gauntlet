@@ -16,7 +16,7 @@ gradient = SubResource("grit_life")
 render_priority = 3
 shader = ExtResource("flash_shader")
 shader_parameter/color_ramp = ExtResource("ramp")
-shader_parameter/brightness = 2.2
+shader_parameter/brightness = 3.0
 shader_parameter/pop_scale = 1.8
 shader_parameter/pop_time = 0.12
 shader_parameter/lifetime = 0.75
@@ -24,7 +24,7 @@ shader_parameter/lifetime = 0.75
 [sub_resource type="ShaderMaterial" id="ring_material"]
 shader = ExtResource("ring_shader")
 shader_parameter/color_ramp = ExtResource("ramp")
-shader_parameter/brightness = 1.6
+shader_parameter/brightness = 2.4
 shader_parameter/segments = 5.0
 
 [sub_resource type="ParticleProcessMaterial" id="spark_process"]
@@ -49,3 +49,6 @@ material_override = SubResource("ring_material")
 
 [node name="Sparks" parent="." index="2"]
 process_material = SubResource("spark_process")
+
+[node name="ImpactLight" parent="." index="3"]
+light_color = Color(1, 0.68, 0.22, 1)

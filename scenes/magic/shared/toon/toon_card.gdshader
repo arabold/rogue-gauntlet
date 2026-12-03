@@ -3,15 +3,12 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 #include "res://scenes/magic/area_visibility.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
-// Stylized particle cards (flame, smoke, mist, dust) using alpha erosion: the particle colour sets the hue band and
-// its alpha how far the noise-broken blob has eroded, so cards burn away with crisp edges
-// instead of fading softly. A hotter inner tone gives flames a two-tone toon read; it is withheld
-// from dark, smoke-coloured cards so cooled flames read as smoke.
+// Stylized particle cards (flame, smoke, mist, dust) fading softly through radial wisps: the
+// particle colour sets the hue and its alpha drives smooth dissolve, with an inner glow withheld
+// from dark smoke cards.
 uniform sampler2D noise_texture : repeat_enable, filter_linear;
-uniform vec4 inner_color : source_color = vec4(1.0, 0.86, 0.34, 1.0);
-uniform float inner_threshold = 0.5;
-uniform float brightness = 1.6;
-uniform float edge_softness = 0.06;
+uniform vec4 inner_color : source_color = vec4(1.0, 0.92, 0.55, 1.0);
+uniform float brightness = 1.55;
 uniform float noise_scale = 0.75;
 uniform float scroll_speed = 1.4;
 uniform float effect_fade = 1.0;
@@ -27,16 +24,18 @@ void vertex() {
 }
 
 void fragment() {
+	float life_fade = clamp(COLOR.a * effect_fade, 0.0, 1.0);
+	if (effect_fade <= 0.005 || life_fade <= 0.005) discard;
 	float radius = length((UV - 0.5) * 2.0);
 	if (radius >= 1.0) discard;
 	if (area_is_blocked(VERTEX, INV_VIEW_MATRIX)) discard;
 	float n = texture(noise_texture, UV * noise_scale + vec2(seed * 0.37, seed * 0.11 - TIME * scroll_speed)).r;
-	float shape = ((1.0 - radius) * 1.2 + (n - 0.5) * 0.9) * (1.0 - smoothstep(0.8, 1.0, radius));
-	float eroded = shape - (1.0 - COLOR.a * effect_fade);
-	if (eroded <= 0.0) discard;
-	float inner = smoothstep(inner_threshold, inner_threshold + edge_softness, eroded) * glow;
+	float n2 = texture(noise_texture, UV * noise_scale * 1.8 + vec2(-seed * 0.23, -TIME * scroll_speed * 1.4)).g;
+	float radial = 1.0 - smoothstep(0.1, 1.0, radius);
+	float wisp = clamp(radial * (0.45 + (n * 0.65 + n2 * 0.35) * 1.15), 0.0, 1.0);
+	if (wisp <= 0.02) discard;
+	float inner = pow(clamp(wisp * radial, 0.0, 1.0), 1.35) * glow;
 	vec3 color = mix(base_color, inner_color.rgb, inner);
-	ALBEDO = color;
-	EMISSION = color * brightness;
-	ALPHA = smoothstep(0.0, edge_softness, eroded);
+	ALBEDO = color * mix(1.0, brightness * (0.85 + inner * 1.2), glow);
+	ALPHA = smoothstep(0.04, 0.72, wisp) * life_fade;
 }

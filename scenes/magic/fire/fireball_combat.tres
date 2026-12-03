@@ -4,5 +4,8 @@
 script = ExtResource("script")
 SpellName = "Fireball"
 Element = 1
+SplashOnImpact = true
+HitRadius = 2.4
+ProjectileSpeed = 25.0
 TargetsByLevel = PackedInt32Array(1, 2, 3, 4, 5)
-DamageScaleByLevel = PackedFloat32Array(1.2, 1.32, 1.44, 1.56, 1.68)
+DamageScaleByLevel = PackedFloat32Array(1.6, 1.85, 2.1, 2.35, 2.6)

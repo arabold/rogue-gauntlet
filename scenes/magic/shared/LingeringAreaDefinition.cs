@@ -22,6 +22,8 @@ public partial class LingeringAreaDefinition : Resource
 	/// <summary>Burn damage per tick as a multiple of the caster's average hit; burns never roll critical hits.</summary>
 	[Export] public float[] BurnScaleByLevel { get; set; } = [.125f, .1375f, .15f];
 	[Export] public float FlameContactRadius { get; set; } = 1f;
+	/// <summary>Minimum seconds between repeated Fire Serpent sweep hits on the same target.</summary>
+	[Export] public float FlameHitCooldown { get; set; } = .45f;
 	/// <summary>Hailstorm shards landing per second. They spread evenly over the area, so larger areas need more.</summary>
 	[Export] public float[] ShardsPerSecondByLevel { get; set; } = [14, 26, 40];
 	/// <summary>Hailstorm shard reach: actors this close to a landing point take that shard's hit.</summary>
@@ -43,8 +45,8 @@ public partial class LingeringAreaDefinition : Resource
 				&& ShardsPerSecondByLevel[i] > 0 && float.IsFinite(ShardHitRadius) && ShardHitRadius > 0)
 			&& (Kind != LingeringAreaKind.IceWall || float.IsFinite(RepelSeconds) && RepelSeconds > 0 && float.IsFinite(RepelPush) && RepelPush >= 0)
 			&& (Kind != LingeringAreaKind.SolarFlares || BurnCondition != null && float.IsFinite(BurnDuration) && BurnDuration > 0
-				&& float.IsFinite(BurnTickSeconds) && BurnTickSeconds > 0 && BurnScaleByLevel != null && i < BurnScaleByLevel.Length
-				&& float.IsFinite(BurnScaleByLevel[i]) && BurnScaleByLevel[i] > 0);
+				&& float.IsFinite(BurnTickSeconds) && BurnTickSeconds > 0 && float.IsFinite(FlameHitCooldown) && FlameHitCooldown > 0
+				&& BurnScaleByLevel != null && i < BurnScaleByLevel.Length && float.IsFinite(BurnScaleByLevel[i]) && BurnScaleByLevel[i] > 0);
 	}
 
 	/// <summary>Damage per contact, and the Solar Flares burn per second.</summary>

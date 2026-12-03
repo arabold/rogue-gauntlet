@@ -4,7 +4,7 @@
 script = ExtResource("script")
 SpellName = "Ice Wall"
 Kind = 2
-RadiusByLevel = PackedFloat32Array(2.5, 3, 3.5, 4, 4.5)
-DamageScaleByLevel = PackedFloat32Array(0.375, 0.4125, 0.45, 0.4875, 0.525)
-RepelSeconds = 0.8
-RepelPush = 1.1
+RadiusByLevel = PackedFloat32Array(2.6, 3.3, 4.1, 4.9, 5.8)
+DamageScaleByLevel = PackedFloat32Array(0.95, 1.15, 1.35, 1.55, 1.75)
+RepelSeconds = 0.55
+RepelPush = 1.4

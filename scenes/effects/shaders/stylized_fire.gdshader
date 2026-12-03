@@ -2,7 +2,7 @@
 // This shader is based on Minionsart's stylized fire
 // https://twitter.com/minionsart/status/1132593681452683264?s=20
 shader_type spatial;
-render_mode blend_mix;
+render_mode blend_mix, unshaded, depth_draw_never, shadows_disabled;
 
 // This texture must be seamless!
 // Experiment with the different noises provided in the res://Demos/StylizedFire/ folder
@@ -56,6 +56,7 @@ void fragment() {
 	// We don't want the particles to show their square shape
 	// so we use a round, black and white, mask texture
 	float mask = texture(texture_mask, UV).r;
+	if (mask + COLOR.a <= 1.0) discard;
 	// END: mask
 	// ANCHOR: pan
 	vec2 time_based_pan = vec2(0.2, 1.0) * (-TIME * time_scale);
@@ -77,12 +78,9 @@ void fragment() {
 	// x axis, then we sample from the xy plane, otherwise, we sample from the zy plane
 	float noise = mix(noise_xy, noise_zy, clamp(world_x_dot, 0.0, 1.0));
 	// END: noise_mix
-	// The particle color is assigned to the vertex color, which is called COLOR
-	ALBEDO = COLOR.rgb;
-	// ANCHOR: emission
-	// Assign the same color for emission, multiplied by the emission intensity
-	EMISSION = ALBEDO * emission_intensity;
-	// END: emission
+	// The particle color is assigned to the vertex color, which is called COLOR.
+	// Unshaded shaders ignore EMISSION, so fold emission_intensity + ambient offset into ALBEDO.
+	ALBEDO = COLOR.rgb * (emission_intensity + 0.35);
 	// ANCHOR: alpha_erosion
 	// Instead of blending out the particle, we apply a technique called alpha erosion, where we
 	// subtract an erosion amount from the alpha.

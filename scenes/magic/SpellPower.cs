@@ -6,7 +6,11 @@ using Godot;
 /// affixes and crit raise the spell as they raise its missiles. Later stat or equipment changes never alter a released
 /// spell.
 /// </summary>
-public readonly record struct SpellPower(int Level, AttackStats Hit);
+public readonly record struct SpellPower(int Level, AttackStats Hit, bool ApplyDamageScale = true)
+{
+	/// <summary>Damage for one contact: scales weapon hits by the spell's multiplier, while authored monster spell hits stand as-is.</summary>
+	public AttackStats ResolveDamage(float scale) => ApplyDamageScale ? Hit.Scaled(scale) : Hit;
+}
 
 /// <summary>
 /// One accepted spell's actor, intent, explicit target and already captured power, and the attack execution that
@@ -32,4 +36,11 @@ public static class SpellLevels
 
 	/// <summary>Whole points as damage numbers show them: never 0 for an amount that does damage.</summary>
 	public static int Points(float amount) => Mathf.Max(1, Mathf.RoundToInt(amount));
+
+	/// <summary>Waves released per cast at <paramref name="level"/>; empty defaults to a single wave.</summary>
+	public static int WavesAt(int[] wavesByLevel, int level) => wavesByLevel is { Length: > 0 } ? wavesByLevel[level - 1] : 1;
+
+	/// <summary>Checks per-level wave configuration for index <paramref name="index"/> when wave scaling is authored.</summary>
+	public static bool IsValidWaves(int[] wavesByLevel, float waveInterval, int index) =>
+		wavesByLevel is not { Length: > 0 } || index < wavesByLevel.Length && wavesByLevel[index] >= 1 && float.IsFinite(waveInterval) && waveInterval > 0;
 }

@@ -11,28 +11,29 @@
 [sub_resource type="ShaderMaterial" id="core_material"]
 shader = ExtResource("core_shader")
 shader_parameter/color_ramp = ExtResource("ramp")
-shader_parameter/brightness = 2.0
+shader_parameter/brightness = 3.4
 shader_parameter/noise_scale = 4.0
 shader_parameter/pulse = 0.0
-shader_parameter/heat_bias = 0.1
+shader_parameter/heat_bias = 0.22
 
 [sub_resource type="ShaderMaterial" id="ribbon_material"]
 render_priority = -1
 shader = ExtResource("ribbon_shader")
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/color_ramp = ExtResource("ramp")
-shader_parameter/brightness = 1.2
-shader_parameter/opacity = 0.85
+shader_parameter/brightness = 2.2
+shader_parameter/heat_bias = 0.15
+shader_parameter/opacity = 0.92
 
 [sub_resource type="ParticleProcessMaterial" id="garnish_process"]
-particle_flag_align_y = true
+particle_flag_align_y = false
 direction = Vector3(0, 0, 1)
 spread = 60.0
 initial_velocity_min = 0.1
-initial_velocity_max = 0.4
+initial_velocity_max = 0.45
 gravity = Vector3(0, -0.3, 0)
-scale_min = 0.7
-scale_max = 1.2
+scale_min = 0.75
+scale_max = 1.25
 color_ramp = ExtResource("spark_life")
 
 [node name="MagicMissileWater" instance=ExtResource("base")]
@@ -42,9 +43,12 @@ ImpactEffectScene = ExtResource("impact")
 material_override = SubResource("core_material")
 
 [node name="Garnish" parent="Pivot" index="2"]
-amount = 8
+amount = 14
 lifetime = 0.45
 process_material = SubResource("garnish_process")
+
+[node name="Light" parent="Pivot" index="3"]
+light_color = Color(0.32, 0.84, 1, 1)
 
 [node name="Trail" parent="." index="1"]
 material_override = SubResource("ribbon_material")

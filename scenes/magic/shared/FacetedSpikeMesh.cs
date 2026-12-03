@@ -9,9 +9,9 @@ public static class FacetedSpikeMesh
 		var lower = new Vector3[sides]; var shoulder = new Vector3[sides];
 		for (int i = 0; i < sides; i++)
 		{
-			float a = Mathf.Tau * i / sides, variation = .7f + .25f * Mathf.Sin(i * 4.7f + seed);
+			float a = Mathf.Tau * i / sides, variation = .65f + .32f * Mathf.Sin(i * 4.7f + seed);
 			lower[i] = new Vector3(Mathf.Cos(a) * size.X * variation, 0, Mathf.Sin(a) * size.Z * variation);
-			shoulder[i] = new Vector3(Mathf.Cos(a + .13f) * size.X * variation * .65f, size.Y * (.38f + .09f * Mathf.Sin(i * 3 + seed)), Mathf.Sin(a + .13f) * size.Z * variation * .65f);
+			shoulder[i] = new Vector3(Mathf.Cos(a + .13f) * size.X * variation * .56f, size.Y * (.32f + .12f * Mathf.Sin(i * 3 + seed)), Mathf.Sin(a + .13f) * size.Z * variation * .56f);
 		}
 		var tip = new Vector3(0, size.Y, 0);
 		var st = new SurfaceTool(); st.Begin(Mesh.PrimitiveType.Triangles); st.SetSmoothGroup(uint.MaxValue);

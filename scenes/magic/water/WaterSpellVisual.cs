@@ -12,6 +12,7 @@ public partial class WaterSpellVisual : VisualEffectInstance, IGuardVisual, IAre
 	/// visual, so a wall stays the same height however large its ring is.
 	/// </summary>
 	[Export] public bool RingAtRadius { get; set; }
+	[Export] public Node3D[] RingScalers { get; set; } = [];
 	public float PreviewRadius { get; private set; }
 	public bool ConfigureGuard(int level, ulong cosmeticSeed)
 	{
@@ -21,18 +22,32 @@ public partial class WaterSpellVisual : VisualEffectInstance, IGuardVisual, IAre
 	public void FlashGuard() { }
 	public void ConfigureLevel(int level)
 	{
-		int tier = Mathf.Clamp(level, 1, 3);
+		int tier = Mathf.Clamp(level, 1, SpellLevels.Max);
 		Crystals?.ConfigureLevel(tier);
 		Hailstorm?.ConfigureLevel(tier);
 	}
 	/// <summary>Configures the level and sizes an area visual to its gameplay radius, before it enters the tree.</summary>
 	public bool ConfigureArea(int level, float radius)
 	{
-		if (!Area || !float.IsFinite(radius) || radius <= 0 || !float.IsFinite(AreaRadiusAtUnitScale) || AreaRadiusAtUnitScale <= 0) return false;
+		if (!Area || Timeline == null || !float.IsFinite(radius) || radius <= 0 || !float.IsFinite(AreaRadiusAtUnitScale) || AreaRadiusAtUnitScale <= 0) return false;
 		ConfigureLevel(level);
 		PreviewRadius = radius;
-		if (RingAtRadius && Crystals != null) Crystals.Radius = Crystals.InnerRadius = radius;
-		else Scale = Vector3.One * (radius / AreaRadiusAtUnitScale);
+		if (RingAtRadius && Crystals != null)
+		{
+			Crystals.Radius = Crystals.InnerRadius = radius;
+			if (RingScalers != null)
+			{
+				float ratio = radius / AreaRadiusAtUnitScale;
+				foreach (var scaler in RingScalers)
+					if (scaler != null) scaler.Scale = new Vector3(ratio, 1f, ratio);
+			}
+		}
+		else
+		{
+			float h = radius / AreaRadiusAtUnitScale;
+			float v = Hailstorm != null ? h : Mathf.Clamp(Mathf.Lerp(1f, h, .35f), .95f, 1.45f);
+			Scale = new Vector3(h, v, h);
+		}
 		return true;
 	}
 	public void SetAreaVisibility(AreaVisibility visibility) => SetVisibility(visibility);
