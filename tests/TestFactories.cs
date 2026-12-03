@@ -248,16 +248,21 @@ public static partial class TestFactories
 	/// Waits <paramref name="count"/> physics ticks: settles a scene for a frame or two, lets bodies a test just moved or
 	/// added register with the physics space before a contact query reads it, and steps per-tick loops.
 	/// </summary>
-	public static async Task AwaitPhysicsFrames(ISceneRunner runner, int count = 2)
+	public static Task AwaitPhysicsFrames(ISceneRunner runner, int count = 2) => AwaitPhysicsFrames(runner.Scene(), count);
+
+	public static async Task AwaitPhysicsFrames(Node scene, int count = 2)
 	{
-		var tree = runner.Scene().GetTree();
+		var tree = scene.GetTree();
 		for (int i = 0; i < count; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
 	}
 
 	/// <summary>Waits on physics ticks until <paramref name="condition"/> holds, or fails after <paramref name="timeout"/> seconds.</summary>
-	public static async Task AwaitPhysicsUntil(ISceneRunner runner, Func<bool> condition, float timeout = 5)
+	public static Task AwaitPhysicsUntil(ISceneRunner runner, Func<bool> condition, float timeout = 5) =>
+		AwaitPhysicsUntil(runner.Scene(), condition, timeout);
+
+	public static async Task AwaitPhysicsUntil(Node scene, Func<bool> condition, float timeout = 5)
 	{
-		var tree = runner.Scene().GetTree();
+		var tree = scene.GetTree();
 		ulong end = Engine.GetPhysicsFrames() + (ulong)Mathf.CeilToInt(timeout * Engine.PhysicsTicksPerSecond);
 		while (!condition())
 		{
@@ -275,6 +280,24 @@ public static partial class TestFactories
 	{
 		body.GlobalPosition = point with { Y = body.GlobalPosition.Y };
 		body.ResetPhysicsInterpolation();
+	}
+
+	/// <summary>A static box fixture on the selected collision layer.</summary>
+	public static StaticBody3D Box(Vector3 position, Vector3 size, uint layer)
+	{
+		var body = new StaticBody3D { Position = position, CollisionLayer = layer, CollisionMask = 0 };
+		body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+		return body;
+	}
+
+	/// <summary>The authored player's capsule and collision layers without input or gameplay components.</summary>
+	public static CharacterBody3D CreatePlayerBody(PackedScene scene, Vector3 position)
+	{
+		var player = scene.Instantiate<CharacterBody3D>();
+		var body = new CharacterBody3D { Position = position, CollisionLayer = player.CollisionLayer, CollisionMask = player.CollisionMask };
+		body.AddChild(player.GetNode<CollisionShape3D>("CollisionShape3D").Duplicate());
+		player.Free();
+		return body;
 	}
 
 	/// <summary>Every damage outcome <paramref name="hero"/>'s hurtbox resolves from now on, in order.</summary>

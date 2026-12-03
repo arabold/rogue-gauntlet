@@ -29,7 +29,7 @@ The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one fi
 | [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Shooter: keeps his distance throwing javelins, stabs up close | Depths 6–10 |
 | [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys, heals allies and himself, hastes nearby orcs | Depths 6–10 |
 | [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte | Depths 6–10 |
-| [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through closed doors; its chilling touch slows the hero one step further each time it lands, then freezes them for 1.5 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
+| [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through discovered closed doors and walls with walkable floor on both sides. Its chilling touch slows the hero one step further each time it lands, then freezes them for 1.5 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
 | [The Minotaur](../../scenes/enemies/minotaur/minotaur_definition.tres) | Gatekeeper: punches, a guard-breaking smash and a lane-warned charge that staggers it against walls; faster charges below half health | Depth 10 |
 
 ## Sewer, depths 11–15

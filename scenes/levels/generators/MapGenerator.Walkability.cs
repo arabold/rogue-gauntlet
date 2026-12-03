@@ -32,7 +32,7 @@ public partial class MapGenerator
 			if (walkable) grid.AddFloor(area);
 			else grid.AddObstacle(area);
 		}
-		foreach (var outline in SolidOutlines(openSecrets: true)) grid.AddObstacle(outline);
+		foreach (var outline in SolidOutlines()) grid.AddObstacle(outline);
 		return grid;
 	}
 
@@ -64,16 +64,15 @@ public partial class MapGenerator
 	];
 
 	/// <summary>
-	/// Real collision, not tile classes: doorway openings stay passable and wall depth varies per piece. Doors count with
-	/// their frame only; an open leaf lets actors through. Placed bodies count when they collide on one of <paramref name="layers"/>.
-	/// The floor's walkability passes <paramref name="openSecrets"/>, so a secret room's own floor counts as reachable;
-	/// monster navigation does not, and its walls stay shut until the secret is found.
+	/// Solid collision for floor walkability and monster navigation. Door leaves and secret disguises are represented
+	/// by live navigation gates. Walkability assumes those gates are open.
 	/// </summary>
-	private IEnumerable<SolidOutline> SolidOutlines(uint layers = CollisionOutlines.BlockingLayers, bool openSecrets = false)
+	private IEnumerable<SolidOutline> SolidOutlines(uint layers = CollisionOutlines.BlockingLayers)
 	{
 		var toLocal = GlobalTransform.AffineInverse();
 		foreach (var outline in StaticOutlines()) yield return outline;
-		foreach (var outline in CollisionOutlines.FromStaticBodies(FloorContent, toLocal * FloorContent.GlobalTransform, layers, openSecrets)) yield return outline;
+		foreach (var outline in CollisionOutlines.FromStaticBodies(FloorContent, toLocal * FloorContent.GlobalTransform, layers, ignoreSecretDisguises: true))
+			yield return outline;
 	}
 
 	/// <summary>

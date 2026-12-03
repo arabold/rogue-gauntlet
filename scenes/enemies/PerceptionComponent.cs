@@ -24,13 +24,15 @@ public partial class PerceptionComponent : Node
 	/// authored eye height the line-of-sight test casts from (kept where it is authored in the
 	/// scene so inherited enemy scenes are not disturbed; this component only references it).
 	/// </summary>
-	public void Initialize(CharacterBody3D actor, EnemyBehaviorProfile profile, RayCast3D sightRay)
+	public void Initialize(CharacterBody3D actor, EnemyBehaviorProfile profile, RayCast3D sightRay, bool hitFromInside)
 	{
 		_actor = actor;
 		_profile = profile;
 		_sightRay = sightRay;
 		_query ??= new PhysicsRayQueryParameters3D();
 		_query.Exclude = [actor.GetRid()];
+		// A phasing actor must emerge from the wall before sight can stop its approach for an attack.
+		_query.HitFromInside = hitFromInside;
 	}
 
 	/// <summary>

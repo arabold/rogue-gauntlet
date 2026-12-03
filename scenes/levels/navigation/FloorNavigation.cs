@@ -5,9 +5,8 @@ using Godot;
 /// <summary>
 /// Monster navigation over one frozen <see cref="ClearanceGrid"/>: shares chase and flee fields between agents of one
 /// size, plans point-to-point routes, and answers clearance queries.
-/// Door state is read from the gates once per physics frame; any change drops every cached field, so opening or
-/// closing a door changes routes on the next query. Navigation for <see cref="NavigationLayer.Phasing"/> shares the
-/// ground grid but treats every gate as open, so its agents drift through shut doors. A level owns its floor
+/// Door state is read once per physics frame. Revealing, opening or closing a door can invalidate cached fields.
+/// Agents on <see cref="NavigationLayer.Phasing"/> pass discovered doors even while shut. A level owns its floor
 /// navigation; standalone arenas may own one over a frozen grid. It never moves an agent.
 /// </summary>
 /// <remarks>
@@ -27,7 +26,6 @@ public sealed class FloorNavigation
 	private readonly GeneratedFloor _floor;
 	private readonly IReadOnlyList<Door> _gates;
 	private readonly bool[] _openGates;
-	// Phasing agents pass shut doors: every gate reads open.
 	private readonly bool _passesGates;
 	private readonly List<NavigationComponent> _agents = [];
 	private readonly Dictionary<(Node3D Target, float Size), FieldEntry> _fields = [];
@@ -46,21 +44,17 @@ public sealed class FloorNavigation
 		public bool NeedsFull;
 	}
 
-	/// <summary>Navigation over <paramref name="floor"/>'s grid for <paramref name="layer"/>; gate i is open while door i is.</summary>
+	/// <summary>Navigation over <paramref name="floor"/>'s grid for <paramref name="layer"/>, with live door gates.</summary>
 	public FloorNavigation(GeneratedFloor floor, NavigationProfile profile, NavigationLayer layer = NavigationLayer.Ground)
+		: this((floor ?? throw new ArgumentNullException(nameof(floor))).ClearanceFor(layer)
+			?? throw new ArgumentException($"The floor has no {layer} clearance grid.", nameof(floor)), profile, floor.NavigationGates, layer)
 	{
-		_floor = floor ?? throw new ArgumentNullException(nameof(floor));
-		_gates = floor.NavigationGates;
-		Grid = floor.ClearanceFor(layer) ?? throw new ArgumentException($"The floor has no {layer} clearance grid.", nameof(floor));
-		Profile = profile ?? throw new ArgumentNullException(nameof(profile));
-		_openGates = new bool[Grid.GateCount];
-		_passesGates = layer == NavigationLayer.Phasing;
+		_floor = floor;
 	}
 
 	/// <summary>
 	/// Navigation over a frozen standalone grid, for arenas without a generated floor; optional <paramref name="gates"/>
-	/// match <see cref="ClearanceGrid.AddGate"/> order, and gates without a door stay shut. <paramref name="layer"/>
-	/// <see cref="NavigationLayer.Phasing"/> opens every gate.
+	/// match <see cref="ClearanceGrid.AddGate"/> order. Only phasing agents can pass gates without a bound door.
 	/// </summary>
 	public FloorNavigation(ClearanceGrid grid, NavigationProfile profile, IReadOnlyList<Door> gates = null,
 		NavigationLayer layer = NavigationLayer.Ground)
@@ -115,8 +109,9 @@ public sealed class FloorNavigation
 	public bool TryFindPath(Vector3 from, Vector3 to, float radius, List<Vector2> waypoints, int maxExpansions = 0)
 	{
 		RefreshGates();
-		return GridPath.TryFind(Grid, from.Xz(), to.Xz(), SizeClass(radius), _openGates, Profile.Costs,
-			maxExpansions > 0 ? maxExpansions : Profile.MaxPathExpansions, SizeClass(radius) + Grid.CellSize * 2, waypoints);
+		float size = SizeClass(radius);
+		return GridPath.TryFind(Grid, from.Xz(), to.Xz(), size, _openGates, Profile.Costs,
+			maxExpansions > 0 ? maxExpansions : Profile.MaxPathExpansions, size + Grid.CellSize * 2, waypoints);
 	}
 
 	public bool IsTraversable(Vector3 point, float radius)
@@ -266,7 +261,8 @@ public sealed class FloorNavigation
 		bool changed = GateVersion == 0;
 		for (int gate = 0; gate < _openGates.Length; gate++)
 		{
-			bool open = _passesGates || (_gates != null && gate < _gates.Count && GodotObject.IsInstanceValid(_gates[gate]) && _gates[gate].IsOpen);
+			Door door = _gates != null && gate < _gates.Count ? _gates[gate] : null;
+			bool open = GodotObject.IsInstanceValid(door) ? door.IsDiscovered && (_passesGates || door.IsOpen) : _passesGates;
 			changed |= open != _openGates[gate];
 			_openGates[gate] = open;
 		}

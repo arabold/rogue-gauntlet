@@ -59,7 +59,8 @@ public partial class NavigationComponent : Node
 	/// The world grid the body moves on. A flyer (<see cref="NavigationLayer.Air"/>) crosses pits, water and low solids;
 	/// its body must hover above <see cref="ClearanceGrid.AirClearanceHeight"/>, leave walking terrain out of its mask
 	/// and keep its altitude (no gravity) so it passes physically where its grid says it can. A phasing walker
-	/// (<see cref="NavigationLayer.Phasing"/>) routes through shut doors, so it leaves props out of its mask.
+	/// (<see cref="NavigationLayer.Phasing"/>) leaves props out of its mask to pass shut doors, and temporarily ignores
+	/// walls when its phasing grid admits the movement step.
 	/// </summary>
 	[Export] public NavigationLayer Layer { get; set; }
 
@@ -102,7 +103,23 @@ public partial class NavigationComponent : Node
 		_movement = movement;
 		BodyRadius = Mathf.Max(.05f, bodyRadius);
 		_stayInHomeRoom = stayInHomeRoom;
+		if (Layer == NavigationLayer.Phasing) _movement.CollisionLayersToIgnore = CollisionLayersToIgnore;
 		ResetStuckTracking();
+	}
+
+	/// <summary>Ignore the wall layer only within the floor that supports phasing. Reserve room for collision sliding as
+	/// well as the intended heading, so contact with another body cannot slide a ghost into unsupported terrain.</summary>
+	private uint CollisionLayersToIgnore(Vector3 motion)
+	{
+		var phasing = Navigation;
+		var ground = _world?.NavigationFor(NavigationLayer.Ground);
+		if (phasing == null || ground == null || phasing.Grid == ground.Grid) return 0;
+		var position = Position;
+		float sweptRadius = BodyRadius + motion.Length();
+		bool canPhase = ground.Grid.ClearanceAt(position.Xz()) < sweptRadius
+			&& phasing.Grid.ClearanceAt(position.Xz()) >= sweptRadius
+			&& phasing.HasClearLine(position, position + motion, BodyRadius);
+		return canPhase ? CollisionOutlines.WallLayer : 0;
 	}
 
 	/// <summary>Uses an explicitly supplied navigation grid instead of the world's.</summary>

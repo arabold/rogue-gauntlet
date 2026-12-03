@@ -87,6 +87,9 @@ public partial class MovementComponent : Node
 	public Vector3 TargetDirection { get; private set; } = Vector3.Zero;
 	public Vector3 LookAtDirection { get; private set; } = Vector3.Forward;
 
+	/// <summary>Collision layers to ignore during the current horizontal displacement.</summary>
+	internal Func<Vector3, uint> CollisionLayersToIgnore { private get; set; }
+
 	private Vector3 _pushDirection = Vector3.Zero;
 	private float _pushStrength = 0.0f;
 	private bool _forcePushWhileLocked;
@@ -326,7 +329,7 @@ public partial class MovementComponent : Node
 		}
 		UpdateVelocity(delta);
 		if (ActionGate?.IsStatusLocked != true) SmoothRotateToward(delta);
-		MoveAndSlideActor();
+		MoveAndSlideActor(delta);
 		_lungeRemaining = Mathf.Max(0, _lungeRemaining - (float)delta);
 		if (_lungeRemaining == 0) _lungeSpeed = 0;
 		UpdateIsMoving(delta);
@@ -358,17 +361,22 @@ public partial class MovementComponent : Node
 		}
 	}
 
-	/// <summary>
-	/// Move the character body
-	/// </summary>
-	public void MoveAndSlideActor()
+	private void MoveAndSlideActor(double delta)
 	{
 		if (LookAtDirection != Vector3.Zero)
 		{
 			Actor.LookAt(Actor.GlobalPosition + LookAtDirection, Vector3.Up);
 		}
 		Actor.Velocity = Velocity;
-		Actor.MoveAndSlide();
+		uint ignoredLayers = CollisionLayersToIgnore?.Invoke(Velocity.Horizontal() * (float)delta) ?? 0;
+		if (ignoredLayers != 0)
+		{
+			uint mask = Actor.CollisionMask;
+			Actor.CollisionMask = mask & ~ignoredLayers;
+			try { Actor.MoveAndSlide(); }
+			finally { Actor.CollisionMask = mask; }
+		}
+		else Actor.MoveAndSlide();
 		Vector3 realVelocity = Actor.GetRealVelocity();
 		GroundSpeed = new Vector2(realVelocity.X, realVelocity.Z).Length();
 

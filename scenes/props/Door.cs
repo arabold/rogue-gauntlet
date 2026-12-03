@@ -94,6 +94,10 @@ public partial class Door : Node3D
 	public SolidOutline LeafOutline(bool open, Transform3D doorToSpace) =>
 		CollisionOutlines.FromShape(Collision.Shape, doorToSpace * LeafPose(open));
 
+	/// <summary>The shut leaf's navigation footprint. A leaf without collision keeps an empty gate slot.</summary>
+	internal Vector2[] NavigationFootprint(Transform3D doorToSpace) =>
+		Collision?.Shape == null ? [] : LeafOutline(open: false, doorToSpace).Polygon;
+
 	/// <summary>A descendant's transform relative to this door.</summary>
 	private Transform3D DoorSpace(Node3D node)
 	{
