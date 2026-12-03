@@ -65,7 +65,7 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	[Export] public MeleeAttackProfile SecondaryMeleeContact { get; set => SetValue(ref field, value); }
 	[Export] public AttackDefinition SecondaryCustomAttackDefinition { get; set => SetValue(ref field, value); }
 	[Export] public float SecondaryDelay { get; set => SetValue(ref field, value); } = 0.1f;
-	[Export] public float SecondaryPerformDuration { get; set => SetValue(ref field, value); } = 0.36f;
+	[Export] public float SecondaryPerformDuration { get; set => SetValue(ref field, value); } = 0.6f;
 	[Export] public float SecondaryCooldownDuration { get; set => SetValue(ref field, value); } = 1.0f;
 	[Export] public float SecondaryDamageMultiplier { get; set => SetValue(ref field, value); } = 1.5f;
 

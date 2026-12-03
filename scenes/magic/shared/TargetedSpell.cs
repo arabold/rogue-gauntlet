@@ -206,8 +206,10 @@ public partial class TargetedSpell : Node, ICombatSpell
 				if (splashForward) projectile.ConfigureSplash(Definition.HitRadius, effectScale);
 				else projectile.RestrictToTarget(target, effectScale);
 				Vector3 displacement = end - start;
+				// A splash is escaped like any spell area, not dodged through, but a raised guard still holds it.
 				projectile.Initialize(start, displacement.Normalized(), Definition.ProjectileSpeed, displacement.Length() + .5f, hit,
-					caster, randomSeed: target != null ? random.Randi() : GetInstanceId() ^ (ulong)(index + 1) * 7919UL, parentExecution: parent);
+					caster, areaDefenseTraits: AttackDefenseTraits.Guardable,
+					randomSeed: target != null ? random.Randi() : GetInstanceId() ^ (ulong)(index + 1) * 7919UL, parentExecution: parent);
 				FireballSpell.ConfigureProjectileVisual(projectile, level);
 				return 0;
 			case TravelingEffectVisual flight:

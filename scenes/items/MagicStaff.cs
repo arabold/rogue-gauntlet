@@ -24,6 +24,12 @@ public partial class MagicStaff : RangedWeapon
 	/// <summary>The missile of each element.</summary>
 	[Export] public MissileSet Missiles { get; protected set => SetValue(ref field, value); }
 
+	/// <summary>A cast recovers faster than a martial secondary, so spells chain at the pace of the missiles.</summary>
+	public MagicStaff()
+	{
+		SecondaryPerformDuration = .36f;
+	}
+
 	/// <summary>The bound spell's level: the base item's tier, so deeper weapons carry stronger spells.</summary>
 	public int SpellLevel => Tier;
 

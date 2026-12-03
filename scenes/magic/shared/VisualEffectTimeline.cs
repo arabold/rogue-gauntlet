@@ -132,6 +132,5 @@ public partial class VisualEffectTimeline : Node
 			if (FreeOnCompletion) GetParent().QueueFree();
 			else SetProcess(false);
 		}
-		else if (Sustained && Progress >= 1 && FlickerProfile == null) SetProcess(false);
 	}
 }
