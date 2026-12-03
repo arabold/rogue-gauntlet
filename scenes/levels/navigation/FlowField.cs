@@ -31,31 +31,27 @@ public sealed class FlowField
 	public float CostAt(Vector3 point) => CostAt(Grid.CellAt(point));
 	public bool Reaches(Vector2I cell) => float.IsFinite(CostAt(cell));
 
-	/// <summary>Whether the field reaches the cell or one next to it: a body pressed into a wall stands just outside.</summary>
-	public bool ReachesNear(Vector2I cell)
-	{
-		if (Reaches(cell)) return true;
-		foreach (var step in ClearanceGrid.Steps)
-			if (Reaches(cell + step)) return true;
-		return false;
-	}
+	/// <summary>Whether the field reaches the cell or offers a recovery step out of a blocked cell.</summary>
+	public bool ReachesNear(Vector2I cell, bool[] openGates) => Reaches(cell) || TryDescend(cell, openGates, out _);
 
 	/// <summary>
 	/// The neighbor of <paramref name="from"/> with the lowest cost, when it is lower than <paramref name="from"/>'s own.
-	/// A cell the field does not cover (a body pressed into a wall) steps to any covered neighbor. False at the goal or
-	/// at a local minimum such as a cornered flee.
+	/// A body pressed into a blocked cell can recover into a covered neighbor. A traversable cell outside the field
+	/// has no step. False also at the goal or at a local minimum such as a cornered flee.
 	/// </summary>
-	public bool TryDescend(Vector2I from, out Vector2I next)
+	public bool TryDescend(Vector2I from, bool[] openGates, out Vector2I next)
 	{
 		next = from;
 		float best = CostAt(from);
+		bool traversable = Grid.IsTraversable(from, Radius, openGates);
+		if (traversable && !float.IsFinite(best)) return false;
 		foreach (var step in ClearanceGrid.Steps)
 		{
 			var candidate = from + step;
 			float cost = CostAt(candidate);
 			if (!(cost < best)) continue;
 			if (step.X != 0 && step.Y != 0 && !(Reaches(from + new Vector2I(step.X, 0)) && Reaches(from + new Vector2I(0, step.Y)))) continue;
-			if (Reaches(from) && !Grid.CanStep(from, candidate, Radius)) continue;
+			if (traversable && !Grid.CanMove(from, candidate, Radius, openGates)) continue;
 			best = cost;
 			next = candidate;
 		}

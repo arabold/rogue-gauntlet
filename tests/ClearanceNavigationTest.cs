@@ -50,7 +50,7 @@ public class ClearanceNavigationTest
 	{
 		var cell = field.Grid.CellAt(start);
 		var walked = new List<Vector2I> { cell };
-		while (walked.Count < limit && field.TryDescend(cell, out cell)) walked.Add(cell);
+		while (walked.Count < limit && field.TryDescend(cell, null, out cell)) walked.Add(cell);
 		return walked;
 	}
 
@@ -91,6 +91,34 @@ public class ClearanceNavigationTest
 		AssertBool(Reaches(grid, .35f, null)).IsTrue();
 		AssertBool(Reaches(grid, 1f, null)).IsTrue();
 		AssertBool(Reaches(grid, 1.3f, null)).IsFalse();
+	}
+
+	[TestCase]
+	public void AChaseRejectsAnAdjacentCellAcrossAThinWall()
+	{
+		const float radius = .35f;
+		var grid = OpenFloor();
+		grid.AddObstacle(new Rect2(5.96f, 0, .08f, 12));
+		var field = FlowField.Toward(grid, new Vector2(8, 6.25f), radius, null, Centered, float.PositiveInfinity, 1);
+		var from = grid.CellAt(new Vector2(5.6f, 6.25f));
+		AssertBool(grid.IsTraversable(from, radius, null)).IsTrue();
+		AssertBool(field.Reaches(from + Vector2I.Right)).IsTrue();
+		AssertBool(field.ReachesNear(from, null)).IsFalse();
+		AssertBool(field.TryDescend(from, null, out _)).IsFalse();
+	}
+
+	[TestCase]
+	public void AChaseCanRecoverFromACellBlockedByAClosingGate()
+	{
+		var grid = OpenFloor();
+		grid.AddGate(CollisionOutlines.Corners(new Rect2(5.95f, 0, .1f, 12)));
+		bool[] gates = [false];
+		var from = grid.CellAt(new Vector2(6.25f, 6.25f));
+		var field = FlowField.Toward(grid, new Vector2(8, 6.25f), .35f, gates, Centered, float.PositiveInfinity, 1);
+		AssertBool(field.Reaches(from)).IsFalse();
+		AssertBool(field.ReachesNear(from, gates)).IsTrue();
+		AssertBool(field.TryDescend(from, gates, out var next)).IsTrue();
+		AssertBool(field.Reaches(next)).IsTrue();
 	}
 
 	[TestCase]

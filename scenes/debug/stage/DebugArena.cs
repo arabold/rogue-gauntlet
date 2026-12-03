@@ -112,11 +112,11 @@ public partial class DebugArena : Node3D, IDebugWorld
 			solids.SelectMany(solid => CollisionOutlines.FromStaticBodies(solid, solid.GlobalTransform, layers, ignoreSecretDisguises: true));
 		const uint walking = CollisionOutlines.WalkingTerrainLayer;
 		ClearanceGrid ground, air, phasing;
-		Door[] gates = null;
+		var gates = solids.SelectMany(root => root.FindChildren("*", "", true, false).Prepend(root).OfType<Door>())
+			.Where(door => !door.IsQueuedForDeletion()).ToArray();
+		var gateOutlines = gates.Select(door => door.NavigationFootprint(door.GlobalTransform));
 		if (MapLayout is { } layout)
 		{
-			gates = Structure?.FindChildren("*", "", true, false).OfType<Door>().Where(door => !door.IsQueuedForDeletion()).ToArray() ?? [];
-			var gateOutlines = gates.Select(door => door.NavigationFootprint(door.GlobalTransform));
 			(ground, air, phasing) = ClearanceGrid.BuildFromMap(
 				layout.Map, Bounds,
 				(x, z) => layout.Origin + new Vector3(x * Room.TileSize, 0, z * Room.TileSize),
@@ -126,6 +126,7 @@ public partial class DebugArena : Node3D, IDebugWorld
 		{
 			var shared = new ClearanceGrid(Bounds);
 			shared.AddFloor(Bounds);
+			foreach (var footprint in gateOutlines) shared.AddGate(footprint);
 			(ground, air, phasing) = ClearanceGrid.BuildLayers(shared,
 				Outlines(CollisionOutlines.BlockingLayers & ~walking), [], [], Outlines(walking), Bounds.Encloses);
 		}

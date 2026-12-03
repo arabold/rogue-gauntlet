@@ -154,7 +154,7 @@ public partial class NavigationComponent : Node
 	{
 		var navigation = Navigation;
 		if (navigation == null || !GodotObject.IsInstanceValid(target)) return false;
-		return navigation.ChaseField(target, BodyRadius, Position).ReachesNear(navigation.Grid.CellAt(Position));
+		return navigation.CanReach(target, BodyRadius, Position);
 	}
 
 	/// <summary>Require a clear, body-sized straight corridor and keep a held actor inside its home room before a dash.</summary>
@@ -206,10 +206,11 @@ public partial class NavigationComponent : Node
 		var navigation = Navigation;
 		if (navigation == null) { Stop(); return false; }
 		if (HomeRoom >= 0 && navigation.RoomAt(destination) != HomeRoom) { HoldStill(); return false; }
-		if (!_hasRoute || _routeVersion != navigation.GateVersion || destination.HorizontalDistanceTo(_destination) > ReplanDistance)
+		int version = navigation.GateVersion;
+		if (!_hasRoute || _routeVersion != version || destination.HorizontalDistanceTo(_destination) > ReplanDistance)
 		{
 			_destination = destination;
-			_routeVersion = navigation.GateVersion;
+			_routeVersion = version;
 			_waypointIndex = 0;
 			_hasRoute = navigation.TryFindPath(Position, destination, BodyRadius, _waypoints);
 			_bestRemaining = float.PositiveInfinity;
