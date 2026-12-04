@@ -87,6 +87,11 @@ public readonly record struct DamageContext
 	public float Knockback { get; init; }
 	/// <summary>Metres an unblocked contact pushes its defender, even if armor absorbs the damage.</summary>
 	public float ForcedPush { get; init; }
+	/// <summary>
+	/// Seconds an unblocked contact that deals damage exposes its defender (see <see cref="HitVulnerabilityProfile.Exposed"/>);
+	/// a later contact refreshes it. Hero area spells set it.
+	/// </summary>
+	public float ExposeSeconds { get; init; }
 	/// <summary>Reflection cannot trigger another guard reflection.</summary>
 	public bool IsReflected { get; init; }
 	/// <summary>Periodic status damage can bypass armor and avoid interrupting actions.</summary>

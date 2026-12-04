@@ -21,7 +21,7 @@ public static class MonsterSceneValidator
 		var context = new MonsterValidationContext(actor, definition);
 		bool Check(bool valid, string message) => context.CheckWiring(valid, message);
 		bool Local(Node node) => context.Local(node);
-		foreach (var name in new[] { "HealthComponent", "MovementComponent", "EnemyBehaviorComponent", "DeathComponent", "LootTableComponent", "HurtBoxComponent", "ActionGate", "SpellCaster", "ManaComponent", "Stats", "BuffController" })
+		foreach (var name in new[] { "HealthComponent", "MovementComponent", "EnemyBehaviorComponent", "DeathComponent", "LootTableComponent", "HurtBoxComponent", "ActionGate", "SpellCaster", "Stats", "BuffController" })
 			Check(Local(Object<Node>(actor, name)), $"{name}: assign a component within this actor.");
 		var body = Object<CollisionShape3D>(actor, "BodyShape");
 		Check(body != null && body.GetParent() == actor && body.Shape is CapsuleShape3D or CylinderShape3D or SphereShape3D,

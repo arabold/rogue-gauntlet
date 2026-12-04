@@ -43,8 +43,10 @@ STANDARD = dict(
 # avoidance holds in full against monsters at most this share of the hero's speed and fades linearly to nothing
 # against one as fast as the hero. Fitted to one player's four playtests: rats avoided 64% at 0.56 of the hero's speed
 # and 10% at 0.87, with the same bite.
+# `ranged`: the metres a hero with a focus or a crossbow fights from, which decides whether a spread shot's side shots
+# still strike a lone monster (unmeasured: fit it from a playtest's cast distances).
 ENGAGEMENT = dict(gap=4.0, hero_speed=6.0, close_speed=4.0, melee_cap=3, rest=20.0, strike=0.15, uptime=0.75,
-                  footwork=0.4)
+                  footwork=0.4, ranged=6.0)
 
 # --- Attributes: what one point buys ----------------------------------------------------------
 ATTRIBUTES = dict(
@@ -56,7 +58,7 @@ ATTRIBUTES = dict(
     spell_per_int=0.03,        # missile and spell damage +3% per Intelligence point above 10
     mana_base=20.0,
     mana_per_int=5.0,
-    mana_regen=0.01,           # share of max mana regenerated per second
+    mana_regen=0.02,           # share of max mana regenerated per second (MAGIC)
 )
 CRIT_MULTIPLIER = 2.0
 HOMING_ASSIST = 0.1           # share of missed attacks a homing projectile still lands
@@ -98,29 +100,95 @@ GEAR = dict(
 # is mean * (1 -/+ spread). Ranges are wide, as in Diablo II and Shattered Pixel Dungeon: daggers +-35%, one-handed
 # weapons and crossbows +-40%, two-handed melee +-60%, so a big hit is possible but not routine (Diablo II's Great Axe
 # rolls 9-30, Shattered's Greataxe 5-45). Magic foci keep +-25%, a missile's steady damage.
-# `cleave` = average monsters hit per swing while two or more are engaged; `darts` split a volley, each dealing
-# `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ in hit size (bigger
-# hits cut through armor); two-handed melee kinds add cleave. Ranged kinds hit less, paid for by `kite` (SKILL):
-# the crossbow is set so a rogue who never draws the dagger loses more health than the class's crossbow-then-dagger
-# plan, the wand so the mage sits at parity. Kinds no class starts with are not in the parity runs.
+# `cleave` = average monsters hit per swing while two or more are engaged: every swing hits every monster in its arc
+# (scenes/attacks/melee_profiles/). Ten floor playtests (2026-11-12..14) measured 1.45 over 164 landed one-handed axe
+# swings (120 degrees, 2.5 m); the other kinds scale the extra monster by their arc's angle and, below 2.5 m, its
+# reach: two-handed swords slash 140 degrees, daggers reach 1.9 m and spears thrust a line at one monster. `darts` split
+# a volley, each dealing `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ
+# in hit size (bigger hits cut through armor); two-handed melee kinds trade speed for reach and bigger hits. Ranged
+# kinds hit one target and pay for it with `kite` (SKILL). The crossbow holds its aim between shots: `refire` = the share of a shot after which the next one may start,
+# raised (the animation profile's RefireStart), so `cycle` is the held-aim shot rate and PerformDuration = cycle / refire.
+# Its plain bolts deal 111% of a sword's damage per second, as a bolt hits one monster where a swing catches 1.45, its
+# special bolts (BOLTS) add the burst, and the wand sits the mage at parity. Kinds no class starts with are not in the
+# parity runs.
 WEAPONS = {
-    "sword_1h": dict(hit=1.00, cycle=0.50, hands=1, spread=0.40),
-    "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35),
-    "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40),
-    "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40),
-    "sword_2h": dict(hit=1.35, cycle=0.65, hands=2, spread=0.60, cleave=1.20),
-    "axe_2h":   dict(hit=1.50, cycle=0.72, hands=2, spread=0.60, cleave=1.15),
-    "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=1.10),
+    "sword_1h": dict(hit=1.00, cycle=0.50, hands=1, spread=0.40, cleave=1.45),
+    "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35, cleave=1.35),
+    "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40, cleave=1.45),
+    "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40, cleave=1.45),
+    "sword_2h": dict(hit=1.35, cycle=0.65, hands=2, spread=0.60, cleave=1.50),
+    "axe_2h":   dict(hit=1.50, cycle=0.72, hands=2, spread=0.60, cleave=1.45),
+    "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=1.45),
     "spear_2h": dict(hit=1.55, cycle=0.70, hands=2, spread=0.60),  # thrusts one target; reach is not modeled
-    "crossbow": dict(hit=1.00, cycle=0.95, hands=2, spread=0.40, ranged=True),
+    "crossbow": dict(hit=1.25, cycle=0.56, hands=2, spread=0.40, ranged=True, refire=0.70),
     "wand":     dict(hit=1.00, cycle=0.60, hands=1, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.24),
     "staff":    dict(hit=1.00, cycle=0.60, hands=2, spread=0.25, ranged=True, homing=True, darts=4, dart_scale=0.27),  # volley 1.5x a wand's
 }
 
-# Spells scale off the focus's hit like missiles. `targets` = average monsters hit in a pack.
-SPELLS = {
-    "fireball": dict(scale=1.3, targets=2.2, mana=24.0, cast=0.9),
-}
+# The magic economy: a focus's missiles build mana and its spell spends it, as Diablo III's generators and spenders do.
+# Each dart that damages a monster restores `mana_on_hit` (AttackDefinition.ManaOnHit on the wand's and staff's
+# missiles), and the pool regenerates ATTRIBUTES `mana_regen` of itself a second, so the walk between fights refills
+# most of it. Spells scale off the focus's hit like missiles, and their levels follow its tier. Every spell's mana per
+# cast comes from one budget (spells.py): what a cast is worth on an expected `pack` of standard monsters, in focus hits,
+# over `budget` focus hits per point of mana. A cast is worth:
+# - its contacts' damage: a direct hit on each struck monster, and the splash share (SplashDamageScale) on everyone else
+#   within its HitRadius of the body's edge (ARCHETYPES' `radius`). Packs stand within `spread` metres of each other, so
+#   a splash reaching r metres beyond the struck monster's body reaches r / spread of the rest. Shots beyond the pack fly
+#   the spell's fan around the aimed monster at ENGAGEMENT `ranged` and strike it directly when they pass within
+#   StrikeRadius of its body (a Fireball's `projectile` radius), else splash it. A relaying Chain Lightning returns
+#   through the caster each time it has struck every monster, which uses up a hop;
+# - `stall` hits per monster-second its crowd control keeps a monster from attacking (a freeze, a push walked back, a
+#   wall held) and `absorb` hits per focus hit of damage its ward soaks;
+# - its mark: an area spell exposes what it damages (EXPOSED).
+# `serpent_touches` = how often the Fire Serpent's flames touch each monster in reach, `wall_presence` = the share of the
+# Ice Wall's life a monster spends pressing on it; both, `stall` and `absorb` are unmeasured. A cast takes `cast`
+# seconds (MagicStaff.SecondaryPerformDuration). Slows are not priced.
+# No cast costs more than `cap` of the Mage's pool where its level drops, so a full pool holds two: `derive` lowers a
+# level's damage per hit (a ward's capacity) until it fits, as levels add targets and waves faster than the pool grows.
+# A cast on one monster keeps at least `lone` of its worth on the pack, `audit` flags a level below it: aimed spells
+# (`aimed`) and area spells with their mark (`area`).
+MAGIC = dict(mana_on_hit=1.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, stall=1.0, absorb=1.0, cast=0.36,
+             serpent_touches=2.0, wall_presence=0.5, projectile=0.2, lone=dict(aimed=0.5, area=0.4))
+
+# The hero's heavy attack (K) with a melee weapon: a full circle, a leap slam one-handed and a spin two-handed, that
+# lands on every engaged monster, breaks its guard and pushes it `push` metres back, so it walks back before it attacks
+# again. `scale` = its hit over the kind's combo-average hit: the game deals 2.5x the weapon's base hit (Weapon.cs) and
+# every melee combo averages 7/6 of it. It takes as long as `swings` of the kind's swings (WEAPONS' `cycle`), so it
+# costs every kind the same share of a single target's damage and pays only against packs; it lands `contact` of the
+# way in and is ready again `cooldown` seconds after it ends, which go to ordinary swings. It deals `poise` times a
+# swing's poise (PlayerAttackController.SecondaryPoiseScale). Ranged weapons have none:
+# the crossbow's special bolts and a focus's spell take its key.
+HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5, poise=2.5)
+
+# The crossbow's special bolts (K): the hero's loaded stack, one bolt a shot (CrossbowBolt.cs), fired at a pack of two or
+# more or at a gatekeeper while bolts last. A special shot is a plain shot with a better bolt: it takes WEAPONS'
+# crossbow `cycle` and has no cooldown, as the bolts run out (BoltShotAction.cs). Per kind:
+# - `scale` = its hit over the crossbow's and `weight` = its share of the bolts found, kept in step by hand with each
+#   bolt_<kind>.tres's DamageScale and pools/bolts.tres;
+# - `armor` = the share of armor that still applies (an element passes it, as spells do), `stall` = seconds the hit
+#   monster loses (a freeze, a stagger), `poise` = its poise over a plain bolt's (PoiseScale) and `homing` = it lands
+#   however the hero aims;
+# - the rest of a pack: a triple's side bolts fly `fan` degrees off its aim (bolt_triple.tres's SpreadAngle halved) and
+#   add `pack` hits of its size on the others, and strike a lone monster too when ENGAGEMENT `ranged` puts it close
+#   enough; a blast's burst deals `splash` of the hit to everyone within `radius` metres of its body edge
+#   (blast_bolt.tscn's SplashDamageScale and ImpactRadius); a piercing bolt passes through up to `pierce` monsters, each
+#   other monster standing in its line at `line` odds (unmeasured).
+# `found` = bolts found per floor at depths 1 and 24 (Poisson), from chests, loose loot and crossbowmen, fitted to
+# `supply`; shops add more (not modeled). A gatekeeper is met with one floor's bolts. The average bolt is worth about
+# 1.34 crossbow hits on one monster and 1.77 on a pack of MAGIC `pack` standard monsters (`model.average_bolt`).
+BOLTS = dict(
+    kinds=dict(
+        seeker=dict(scale=1.6, weight=2.0, homing=True),
+        triple=dict(scale=1.0, weight=3.0, pack=1.0, fan=12.0),
+        blast=dict(scale=1.4, weight=1.5, splash=0.5, radius=2.2),
+        fire=dict(scale=1.6, weight=1.5, armor=0.0),
+        frost=dict(scale=1.2, weight=1.5, armor=0.0, stall=1.5),
+        shock=dict(scale=1.4, weight=1.5, armor=0.0, stall=0.8, poise=4.0),
+        piercing=dict(scale=1.4, weight=1.5, pierce=2),
+    ),
+    line=0.25,
+    found=(4.3, 3.8),
+)
 
 # --- Classes ------------------------------------------------------------------------------------
 # Classes differ by attributes, kit and defense bonuses only; attributes scale shared curves, so a class's
@@ -148,7 +216,7 @@ CLASSES = {
     "rogue":     dict(attrs=dict(STR=9, DEX=15, VIT=11, INT=8),
                       growth=dict(STR=0.2, DEX=0.5, VIT=0.25, INT=0.05),
                       weapon="dagger", opener="crossbow", uses=["dagger", "sword_1h", "axe_1h", "blunt_1h"],
-                      armor="light", shield=False,
+                      armor="light", shield=False, bolts=8,
                       profile=dict(crit_per_dex=0.02)),
     # Free homing missiles at range plus mana-limited area spells; frailest body.
     "mage":      dict(attrs=dict(STR=6, DEX=10, VIT=10, INT=15),
@@ -165,18 +233,22 @@ MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ mo
 # `windup` = seconds from an attack's start to its contact, which `derive` sets through the primary attack's Duration.
 # Rats bite in 0.25 s and skeletons strike in 0.35 s (the Normal tier's floor is 0.25 s); shooters, casters and the
 # gatekeeper keep their longer, authored tells.
+# `radius` = metres of the body's horizontal radius (EnemyBase.BodyRadius), which spells measure their reach to: the
+# authored monsters' mean per archetype. `audit` notes a monster more than `RADIUS_TOLERANCE` off its archetype's.
 ARCHETYPES = {
-    "fodder":   dict(hp=0.55, armor=0.00, damage=0.325, cycle=2.0, windup=0.35, kind="melee", speed=5.0),
-    "swarmer":  dict(hp=0.36, armor=0.00, damage=0.35, cycle=1.9, windup=0.25, kind="melee", speed=6.5,
+    "fodder":   dict(hp=0.55, armor=0.00, damage=0.325, cycle=2.0, windup=0.35, kind="melee", speed=5.0, radius=0.5),
+    "swarmer":  dict(hp=0.36, armor=0.00, damage=0.35, cycle=1.9, windup=0.25, kind="melee", speed=6.5, radius=0.35,
                      status=(0.35, 1.2)),   # venom passes armor, so heavy armor shrugs off less of a swarm
-    "standard": dict(hp=1.00, armor=0.10, damage=1.00, cycle=2.2, windup=0.35, kind="melee", speed=4.5),
-    "brute":    dict(hp=1.36, armor=0.35, damage=1.30, cycle=2.5, windup=0.45, kind="melee", speed=4.0, guard=0.25),
-    "shooter":  dict(hp=0.55, armor=0.05, damage=0.95, cycle=3.2, windup=0.63, kind="ranged", speed=4.0),
-    "caster":   dict(hp=0.55, armor=0.00, damage=0.35, cycle=3.3, windup=0.60, kind="homing", speed=3.5,
+    "standard": dict(hp=1.00, armor=0.10, damage=1.00, cycle=2.2, windup=0.35, kind="melee", speed=4.5, radius=0.5),
+    "brute":    dict(hp=1.36, armor=0.35, damage=1.30, cycle=2.5, windup=0.45, kind="melee", speed=4.0, radius=0.6,
+                     guard=0.25),
+    "shooter":  dict(hp=0.55, armor=0.05, damage=0.95, cycle=3.2, windup=0.63, kind="ranged", speed=4.0, radius=0.55),
+    "caster":   dict(hp=0.55, armor=0.00, damage=0.35, cycle=3.3, windup=0.60, kind="homing", speed=3.5, radius=0.5,
                      darts=3, support=dict(heal=0.30, cycle=9.0)),
-    "boss":     dict(hp=5.00, armor=0.35, damage=1.00, cycle=2.4, windup=0.51, kind="melee", speed=3.5, guard=0.25,
-                     phases=[(0.65, 1.25), (0.30, 1.55)], area=0.35),
+    "boss":     dict(hp=5.00, armor=0.35, damage=1.00, cycle=2.4, windup=0.51, kind="melee", speed=3.5, radius=0.95,
+                     guard=0.25, phases=[(0.65, 1.25), (0.30, 1.55)], area=0.35),
 }
+RADIUS_TOLERANCE = 0.25
 
 # Hit reactions. A monster attack commits at `commit` of its wind-up: from there until its contact ends, hits no longer
 # stop it, only a poise break does, so the hero must dodge, parry or block a committed swing. Poise ignores damage and
@@ -185,6 +257,11 @@ ARCHETYPES = {
 # hit recovery of the hurtbox instead). Each break leaves the next meter `growth` larger until `memory` seconds pass
 # without one, so staggers cannot be chained. Only the weapon kinds in `knockback` push on a stagger, by that many
 # metres; the hero's melee secondary and signature monster attacks author their own.
+# A monster that resists knockback (the gatekeepers) takes a spell's forced push as `push` poise per metre instead
+# (PoiseDefinition.ResistedPushPoise; unmeasured, to fit against harness traces). Spell contacts deal no other poise. The
+# simulator gives gatekeepers their meter: a break staggers one for `stagger` seconds (the gatekeepers' mean
+# BreakStaggerDuration), in which it does not attack and takes `staggered` times the damage
+# (StaggeredDamageMultiplier).
 POISE = dict(
     commit=0.5,
     hit=10.0,
@@ -193,7 +270,18 @@ POISE = dict(
     growth=0.5,
     memory=10.0,
     knockback=dict(blunt_2h=1.1),
+    push=8.0,
+    stagger=1.4,
+    staggered=1.5,
 )
+
+# Exposed: the hero's area spells mark each monster they damage for their ExposeSeconds, and a direct hit (a swing, a
+# missile, a bolt, an aimed spell's struck monster) on a marked monster lands as a rear hit, `damage` and `poise` times
+# a frontal one (the shared HitVulnerabilityProfile's RearDamageMultiplier and RearPoiseMultiplier). A cast is worth
+# the extra damage the hero's missiles deal while the mark lasts: `follow` = the share of its seconds they spend
+# firing at a marked monster, as casts, dodges and walking take the rest and a second cast refreshes the mark rather
+# than adding one (unmeasured).
+EXPOSED = dict(damage=1.5, poise=2.0, follow=0.5)
 
 # Packs a floor spends its budget on. A pack spawns together in one room; it may appear from `first` to `last`
 # depth (0 = to the end). Rats lead: depth 1 opens with small rat groups, depth 2 brings hordes that can overwhelm a

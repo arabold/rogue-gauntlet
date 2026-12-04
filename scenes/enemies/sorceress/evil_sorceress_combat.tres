@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/ice_lance.tres" id="ice_lance"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/frost_nova.tres" id="frost_nova"]
+[ext_resource type="Resource" path="res://scenes/enemies/sorceress/evil_sorceress_ice_lance_spell.tres" id="ice_lance"]
+[ext_resource type="Resource" path="res://scenes/enemies/sorceress/evil_sorceress_frost_nova_spell.tres" id="frost_nova"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
 

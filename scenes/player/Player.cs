@@ -3,9 +3,10 @@ using Godot;
 /// <summary>
 /// The main player character.
 /// </summary>
-public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IAttackSlotHost, IStatusActor, IShieldOwner, ISlowActor, IBurningActor, IBuffTarget, IFloorContact
+public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IAttackSlotHost, IStatusActor, IShieldOwner, ISlowActor, IBurningActor, IBuffTarget, IFloorContact, IManaOwner
 {
 	HealthComponent IBuffTarget.Health => HealthComponent;
+	ManaComponent IManaOwner.Mana => ManaComponent;
 	BuffController IBuffTarget.Buffs => BuffController;
 	IStatModifierTarget IBuffTarget.Modifiers => Stats;
 	HurtBoxComponent IShieldOwner.ShieldHurtBox => HurtBoxComponent;

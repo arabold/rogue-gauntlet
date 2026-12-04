@@ -22,8 +22,9 @@ public partial class PlayerAttackController : AttackController
 	/// <summary>The secondary's poise damage as a multiple of the primary's.</summary>
 	[Export] public float SecondaryPoiseScale { get; set; } = 2.5f;
 	[Export] public float SecondaryHitStop { get; set; } = 0.08f;
-	/// <summary>Metres the default melee secondary pushes its target; it forces pushback, and ranged secondaries never push.</summary>
-	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float SecondaryKnockback { get; set; } = 1.1f;
+	/// <summary>Metres the default melee secondary (the heavy attack) pushes everything it hits, clearing room around the
+	/// hero; it forces pushback, and ranged secondaries never push.</summary>
+	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float SecondaryKnockback { get; set; } = 2.5f;
 	/// <summary>Normalized hyper-armor window of the default secondary technique, so a heavy swing can trade through light hits.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float SecondaryHyperArmorStart { get; set; } = 0.1f;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float SecondaryHyperArmorEnd { get; set; } = 0.75f;
@@ -109,16 +110,21 @@ public partial class PlayerAttackController : AttackController
 		}
 	}
 
+	/// <summary>The weapon's own primary or secondary definition, or the default this controller builds for it.</summary>
+	public AttackDefinition WeaponDefinition(Weapon weapon, bool isSpecial) =>
+		(!isSpecial ? weapon?.PrimaryAttackDefinition : weapon?.SecondaryCustomAttackDefinition) ?? CreateDefaultDefinition(weapon, isSpecial);
+
 	/// <summary>
 	/// Prepare without mutating resources or starting action cooldowns. A weapon with a primary combo prepares
-	/// its next step: the following one while the chain window is open, otherwise the opener.
+	/// its next step: the following one while the chain window is open, otherwise the opener. A <paramref name="definition"/>
+	/// replaces the weapon's own, as a crossbow bolt reshapes its shot.
 	/// </summary>
-	public bool TryPrepareWeaponAttack(Weapon weapon, out PreparedAttack attack, bool isSpecial = false, double duration = 0)
+	public bool TryPrepareWeaponAttack(Weapon weapon, out PreparedAttack attack, bool isSpecial = false, double duration = 0,
+		AttackDefinition definition = null)
 	{
 		int comboStep = isSpecial ? -1 : NextComboStep(weapon);
 		var step = comboStep >= 0 ? weapon.PrimaryCombo.Steps[comboStep] : null;
-		var definition = (!isSpecial ? weapon?.PrimaryAttackDefinition : weapon?.SecondaryCustomAttackDefinition)
-			?? CreateDefaultDefinition(weapon, isSpecial);
+		definition ??= WeaponDefinition(weapon, isSpecial);
 		var style = isSpecial ? (weapon?.GetEffectiveSecondaryStyle() ?? "unarmed.kick") : (weapon?.AttackStyle ?? "unarmed.punch");
 		if (!string.IsNullOrEmpty(step?.AttackStyle))
 		{
@@ -154,7 +160,7 @@ public partial class PlayerAttackController : AttackController
 		}
 		if (duration <= 0)
 		{
-			duration = isSpecial ? (weapon?.SecondaryPerformDuration ?? 0.6) : (weapon?.PerformDuration ?? 0.5);
+			duration = isSpecial ? (weapon?.SecondaryPerformDuration ?? 0.9) : (weapon?.PerformDuration ?? 0.5);
 		}
 		duration *= step?.DurationScale ?? 1;
 		var contact = isSpecial ? (weapon?.GetEffectiveSecondaryMeleeContact(SpecialMeleeContact) ?? SpecialMeleeContact) : weapon?.MeleeContact;
@@ -184,7 +190,7 @@ public partial class PlayerAttackController : AttackController
 		_activeWeapon = weapon;
 		_activeOffhandWeapon = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
 		_aimAssistTarget = FindMeleeAimAssistTarget();
-		float multiplier = (isSpecial ? (weapon?.SecondaryDamageMultiplier ?? 1.5f) : 1.0f) * (attack?.DamageScale ?? 1);
+		float multiplier = (isSpecial ? (weapon?.SecondaryDamageMultiplier ?? 2.5f) : 1.0f) * (attack?.DamageScale ?? 1);
 		if (!StartAttack(attack, Player.Stats.ResolveAttack(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
 		ResetCombo();
 		if (attack.ComboStep >= 0)

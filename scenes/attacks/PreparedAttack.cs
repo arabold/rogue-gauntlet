@@ -1,8 +1,8 @@
 using Godot;
 
-/// <summary>Immutable playback values captured when an attack is accepted.</summary>
+/// <summary>Immutable playback values captured when an attack is accepted; see <see cref="AttackAnimationBinding"/>.</summary>
 public sealed record AttackPlayback(StringName Style, StringName Clip, double ClipLength, float ContactStart, float ContactEnd,
-	StringName WindUpClip = null, double WindUpClipLength = 0);
+	StringName WindUpClip = null, double WindUpClipLength = 0, float RefireStart = 0);
 
 /// <summary>
 /// A spell an attack casts once at its contact time, instead of melee contact or projectiles. <paramref name="Revalidate"/>

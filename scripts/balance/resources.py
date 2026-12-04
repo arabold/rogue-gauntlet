@@ -25,6 +25,10 @@ class Raw:
     text: str
 
 
+class Floats(list):
+    """Numbers written as a PackedFloat32Array; a plain list is written as integers."""
+
+
 @dataclass(frozen=True)
 class Ref:
     """A reference to an external or sub-resource by its id in the file."""
@@ -81,9 +85,11 @@ def parse_value(raw: str):
 
 
 def format_value(value) -> str:
-    """Godot's text form of a number (floats keep a decimal point, without float noise) or of a list of integers."""
+    """Godot's text form of a number (floats keep a decimal point, without float noise) or of a list of numbers."""
     if isinstance(value, Raw):
         return value.text
+    if isinstance(value, Floats):
+        return f"PackedFloat32Array({', '.join(f'{v:.4f}'.rstrip('0').rstrip('.') for v in value)})"
     if isinstance(value, list):
         return f"PackedInt32Array({', '.join(str(int(v)) for v in value)})"
     if isinstance(value, bool):
@@ -272,8 +278,8 @@ def csharp_enum(name: str) -> list[str]:
     for path in sorted(ROOT.glob("scenes/**/*.cs")) + sorted(ROOT.glob("scripts/**/*.cs")):
         match = pattern.search(path.read_text())
         if match:
-            lines = (line.split("//")[0].strip().rstrip(",") for line in match.group(1).splitlines())
-            return [line.split("=")[0].strip() for line in lines if line]
+            body = " ".join(line.split("//")[0] for line in match.group(1).splitlines())  # one line or several
+            return [member.split("=")[0].strip() for member in body.split(",") if member.strip()]
     raise KeyError(f"no C# enum {name}")
 
 

@@ -12,6 +12,11 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	[Export] public float InnerRadiusScale { get; set; } = 0.65f;
 	[Export] public float RadiusScale { get; set; } = 1;
 	[Export] public float FadeDuration { get; set; } = 0.16f;
+	/// <summary>
+	/// A shockwave instead of a swing: a full ring that spreads from where the contact opened to the reach and fades over
+	/// <see cref="FadeDuration"/>, whatever the weapon, so a slam reads as hitting all around.
+	/// </summary>
+	[Export] public bool Ring { get; set; }
 	private StandardMaterial3D _material;
 	private ImmediateMesh _mesh;
 	private float _radius;
@@ -47,13 +52,15 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		_bladeBase = weapon?.FindChild("TrailBase", true, false) as Marker3D;
 		_bladeTip = weapon?.FindChild("TrailTip", true, false) as Marker3D;
 		_attachment = weapon?.GetAncestorOrNull<BoneAttachment3D>();
-		FollowsWeapon = _bladeBase != null && _bladeTip != null;
+		FollowsWeapon = !Ring && _bladeBase != null && _bladeTip != null;
 		_samples.Clear();
 		GlobalTransform = FollowsWeapon ? Transform3D.Identity : frame;
 		_radius = reach * RadiusScale;
-		_fading = false; _fade = 0;
+		// A ring runs on its own clock from the first contact; contact sampling and closing leave it alone.
+		_fading = Ring; _fade = 0;
 		_material.AlbedoColor = Colors.White;
 		_mesh.ClearSurfaces();
+		if (Ring) DrawRing(0);
 	}
 
 	/// <summary>Capture animated blade endpoints, or build a generic arc when no blade markers exist.</summary>
@@ -67,26 +74,8 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		}
 		GlobalTransform = frame;
 		progress = Mathf.Clamp(progress, 0.01f, 1);
-		_mesh.ClearSurfaces();
-		_mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
-		Vector3 Point(float angle, float radius) => Vertical
-			? new Vector3(0, Mathf.Sin(angle) * radius, -Mathf.Cos(angle) * radius)
-			: new Vector3(Mathf.Sin(angle) * radius, 0, -Mathf.Cos(angle) * radius);
-		void Vertex(float t, bool outer)
-		{
-			float angle = Mathf.DegToRad(Mathf.Lerp(StartDegrees, EndDegrees, t));
-			float alpha = Tint.A * (0.15f + 0.85f * t / progress) * (outer ? 0.15f : 1);
-			_mesh.SurfaceSetColor(new Color(Tint.R, Tint.G, Tint.B, alpha));
-			_mesh.SurfaceAddVertex(Point(angle, _radius * (outer ? 1 : InnerRadiusScale)));
-		}
-		int segments = Math.Max(2, (int)(24 * progress));
-		for (int i = 0; i < segments; i++)
-		{
-			float a = progress * i / segments, b = progress * (i + 1) / segments;
-			Vertex(a, false); Vertex(a, true); Vertex(b, true);
-			Vertex(a, false); Vertex(b, true); Vertex(b, false);
-		}
-		_mesh.SurfaceEnd();
+		DrawBand(Math.Max(2, (int)(24 * progress)), Mathf.DegToRad(StartDegrees), Mathf.DegToRad(Mathf.Lerp(StartDegrees, EndDegrees, progress)),
+			_radius * InnerRadiusScale, _radius, (share, outer) => Tint.A * (0.15f + 0.85f * share) * (outer ? 0.15f : 1), Vertical);
 	}
 
 	/// <summary>Seek updates bone poses immediately; refresh this mount before reading marker positions.</summary>
@@ -125,8 +114,42 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		_mesh.SurfaceEnd();
 	}
 
+	/// <summary>The spreading ring at <paramref name="t"/> of its life: fast at first, its bright front thinning as it fades.</summary>
+	private void DrawRing(float t)
+	{
+		float spread = 1 - (1 - t) * (1 - t);
+		float outer = _radius * Mathf.Lerp(InnerRadiusScale, 1, spread), inner = outer * Mathf.Lerp(.55f, .85f, spread);
+		float alpha = Tint.A * (1 - t * t);
+		DrawBand(48, 0, Mathf.Tau, inner, outer, (_, front) => front ? alpha : 0);
+	}
+
+	/// <summary>
+	/// Redraws the mesh as a flat band between two radii, swept from <paramref name="from"/> to <paramref name="to"/> radians
+	/// in <paramref name="segments"/> steps; <paramref name="alpha"/> gives the inner or outer edge's opacity at a share of
+	/// the sweep. A vertical band stands in the wielder's facing plane, as a vertical swing does.
+	/// </summary>
+	private void DrawBand(int segments, float from, float to, float inner, float outer, Func<float, bool, float> alpha, bool vertical = false)
+	{
+		_mesh.ClearSurfaces();
+		_mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
+		void Vertex(int step, bool isOuter)
+		{
+			float share = (float)step / segments, angle = Mathf.Lerp(from, to, share), radius = isOuter ? outer : inner;
+			_mesh.SurfaceSetColor(new Color(Tint.R, Tint.G, Tint.B, alpha(share, isOuter)));
+			float side = Mathf.Sin(angle) * radius, ahead = -Mathf.Cos(angle) * radius;
+			_mesh.SurfaceAddVertex(vertical ? new Vector3(0, side, ahead) : new Vector3(side, 0, ahead));
+		}
+		for (int i = 0; i < segments; i++)
+		{
+			Vertex(i, false); Vertex(i, true); Vertex(i + 1, true);
+			Vertex(i, false); Vertex(i + 1, true); Vertex(i + 1, false);
+		}
+		_mesh.SurfaceEnd();
+	}
+
 	public void Finish()
 	{
+		if (Ring) return;
 		_fading = true; _fade = 0;
 		_bladeBase = _bladeTip = null;
 		_attachment = null;
@@ -135,7 +158,9 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	{
 		if (!_fading) return;
 		_fade += (float)delta;
-		_material.AlbedoColor = new Color(1, 1, 1, Mathf.Max(0, 1 - _fade / Mathf.Max(.01f, FadeDuration)));
+		float t = Mathf.Min(1, _fade / Mathf.Max(.01f, FadeDuration));
+		if (Ring) DrawRing(t);
+		else _material.AlbedoColor = new Color(1, 1, 1, 1 - t);
 		if (_fade >= FadeDuration) ScenePool.Despawn(this);
 	}
 	public void OnSpawnedFromPool() { _fading = false; _fade = 0; }

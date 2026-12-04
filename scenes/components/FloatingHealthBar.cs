@@ -16,6 +16,11 @@ public partial class FloatingHealthBar : Sprite3D
 	[Export] public PoiseComponent Poise { get; set; }
 	/// <summary>Optional health fractions that divide the bar into attack phases.</summary>
 	[Export] public HealthPhaseComponent HealthPhases { get; set; }
+	/// <summary>
+	/// Optional: the fill turns the orange of rear hits while this hurtbox's actor is exposed
+	/// (<see cref="HitVulnerabilityProfile.Exposed"/>), since every direct hit then lands as one.
+	/// </summary>
+	[Export] public HurtBoxComponent HurtBox { get; set; }
 
 	[ExportGroup("Presentation")]
 	[Export] public SubViewport BarViewport { get; set; }
@@ -33,15 +38,16 @@ public partial class FloatingHealthBar : Sprite3D
 	/// <summary>Seconds a full fade in or out takes, matching the name it shows with.</summary>
 	[Export(PropertyHint.Range, "0,2,0.01")] public float FadeDuration { get; set; } = 0.15f;
 
-	private static readonly StringName RoundedFill = "EnemyHealthFill";
-	private static readonly StringName LeftFill = "EnemyHealthFillLeft";
-	private static readonly StringName CenterFill = "EnemyHealthFillCenter";
-	private static readonly StringName RightFill = "EnemyHealthFillRight";
+	// A segment's fill by its squared-off joins: rounded, left, centre, right; the second set while exposed.
+	private static readonly StringName[] Fills = ["EnemyHealthFill", "EnemyHealthFillLeft", "EnemyHealthFillCenter", "EnemyHealthFillRight"];
+	private static readonly StringName[] ExposedFills = ["ExposedHealthFill", "ExposedHealthFillLeft", "ExposedHealthFillCenter", "ExposedHealthFillRight"];
 
 	private readonly record struct HealthSegment(ProgressBar Bar, float Start, float End);
 	private HealthSegment[] _segments = [];
 	private bool ShowsPoise => Poise?.Definition?.ShowBar == true;
+	private StatusCondition ExposedCondition => HurtBox?.Vulnerability?.Exposed;
 	private AlphaFade _fade;
+	private bool _exposed;
 
 	public override void _EnterTree()
 	{
@@ -75,6 +81,9 @@ public partial class FloatingHealthBar : Sprite3D
 			OnPoiseChanged(Poise.Current, Poise.Maximum);
 			this.SubscribeUntilExit(Poise, p => p.PoiseChanged += OnPoiseChanged, p => p.PoiseChanged -= OnPoiseChanged);
 		}
+
+		if (HealthComponent != null && HurtBox?.Buffs != null && ExposedCondition != null)
+			this.SubscribeUntilExit(HurtBox.Buffs, b => b.BuffsChanged += OnStatusesChanged, b => b.BuffsChanged -= OnStatusesChanged);
 
 		if (HealthComponent != null)
 		{
@@ -114,20 +123,30 @@ public partial class FloatingHealthBar : Sprite3D
 		}
 	}
 
+	/// <summary>Restyle the fill when the actor's exposure starts or ends; refreshes while it lasts change nothing.</summary>
+	private void OnStatusesChanged()
+	{
+		bool exposed = HurtBox.Buffs.HasCondition(ExposedCondition);
+		if (exposed == _exposed) return;
+		_exposed = exposed;
+		OnHealthChanged(HealthComponent.CurrentHealth, HealthComponent.MaxHealth);
+	}
+
 	private void OnHealthChanged(float health, float maxHealth)
 	{
 		float fraction = maxHealth > 0 ? health / maxHealth : 1;
+		var fills = _exposed ? ExposedFills : Fills;
 		foreach (var segment in _segments)
 		{
 			float fill = Mathf.Clamp((fraction - segment.Start) / (segment.End - segment.Start), 0, 1);
-			// Square off completed phase joins and keep the exposed end of a draining segment rounded.
-			var style = (segment.Start == 0, segment.End == 1 || fill < 1) switch
+			// Square off completed phase joins and keep the open end of a draining segment rounded.
+			var style = fills[(segment.Start == 0, segment.End == 1 || fill < 1) switch
 			{
-				(true, true) => RoundedFill,
-				(true, false) => LeftFill,
-				(false, false) => CenterFill,
-				_ => RightFill,
-			};
+				(true, true) => 0,
+				(true, false) => 1,
+				(false, false) => 2,
+				_ => 3,
+			}];
 			if (segment.Bar.ThemeTypeVariation != style) segment.Bar.ThemeTypeVariation = style;
 			segment.Bar.Value = fill;
 		}

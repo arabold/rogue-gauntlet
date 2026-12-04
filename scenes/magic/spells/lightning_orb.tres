@@ -10,6 +10,6 @@ DisplayName = "Lightning Orb"
 ItemTitle = "of Lightning Orbs"
 Element = 3
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(10, 10, 10, 10, 10)
+ManaCostByLevel = PackedFloat32Array(23, 54, 61, 67, 73)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

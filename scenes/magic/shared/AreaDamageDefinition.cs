@@ -22,6 +22,11 @@ public partial class AreaDamageDefinition : Resource
 	/// <summary>What defenses do against this area's contacts. An area is never Dodgeable: only leaving it avoids it.</summary>
 	[Export] public AttackDefenseTraits DefenseTraits { get; set; } = AttackDefenseTraits.Guardable;
 	[Export] public DamageElement Element { get; set; }
+	/// <summary>
+	/// Seconds each damaging contact exposes the monster it hits (<see cref="HitVulnerabilityProfile.Exposed"/>), setting
+	/// up direct hits; 0, as for monster spells, exposes nothing.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public float ExposeSeconds { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
 	public float PushAt(int level) => PushByLevel is { Length: > 0 } ? PushByLevel[level - 1] : 0;
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
@@ -33,16 +38,17 @@ public partial class AreaDamageDefinition : Resource
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
 			&& (PushByLevel is not { Length: > 0 } || i < PushByLevel.Length && float.IsFinite(PushByLevel[i]) && PushByLevel[i] >= 0)
 			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i)
-			&& float.IsFinite(ContactDelay) && ContactDelay >= 0
+			&& float.IsFinite(ContactDelay) && ContactDelay >= 0 && SpellLevels.IsValidExposure(ExposeSeconds)
 			&& CameraShake?.IsValid != false;
 	}
 
-	/// <summary>Damage per contact.</summary>
+	/// <summary>Damage per contact, and the exposure it leaves.</summary>
 	public virtual IEnumerable<string> DescribeLevel(in SpellPower power)
 	{
 		if (!IsValidLevel(power.Level)) return [];
 		int waves = WavesAt(power.Level);
 		string damage = SpellLevels.Damage(power.ResolveDamage(DamageScaleByLevel[power.Level - 1]));
-		return [waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit"];
+		string hit = waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit";
+		return ExposeSeconds > 0 ? [hit, SpellLevels.Exposes(ExposeSeconds)] : [hit];
 	}
 }

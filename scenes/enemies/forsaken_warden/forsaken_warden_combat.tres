@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_defense.tres" id="defense"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/forsaken_warden.tres" id="swing_contact"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/forsaken_warden_overhead.tres" id="overhead_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/tremor.tres" id="tremor_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_tremor_spell.tres" id="tremor_spell"]
 
 [sub_resource type="Resource" id="phase_two"]
 script = ExtResource("phase")

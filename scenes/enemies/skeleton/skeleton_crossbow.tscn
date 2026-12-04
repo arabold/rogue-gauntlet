@@ -1,4 +1,4 @@
-[gd_scene load_steps=77 format=3]
+[gd_scene load_steps=76 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/attack_cue.tscn" id="attack_cue"]
 [ext_resource type="PackedScene" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
@@ -64,7 +64,6 @@
 
 [ext_resource type="Script" path="res://scenes/player/BuffController.cs" id="status_controller"]
 [ext_resource type="Script" path="res://scenes/components/SpellCaster.cs" id="spell_caster_script"]
-[ext_resource type="Script" uid="uid://d2nktmasmdw41" path="res://scenes/components/ManaComponent.cs" id="mana_component_script"]
 [ext_resource type="Script" path="res://scenes/enemies/ActorStatsComponent.cs" id="actor_stats_script"]
 [ext_resource type="Script" path="res://scenes/components/FrozenStatusComponent.cs" id="frozen_driver"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/frozen.tres" id="frozen_condition"]
@@ -229,7 +228,7 @@ radius = 0.75
 [sub_resource type="CapsuleShape3D" id="m_CapsuleShape3D_m4sjw"]
 radius = 0.6
 
-[node name="SkeletonCrossbow" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "BuffController", "WorldEffects", "Invisibility", "AttackController", "ActionGate", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "BodyShape", "SpellCaster", "ManaComponent", "Stats") groups=["enemy"]]
+[node name="SkeletonCrossbow" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "BuffController", "WorldEffects", "Invisibility", "AttackController", "ActionGate", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "BodyShape", "SpellCaster", "Stats") groups=["enemy"]]
 BodyShape = NodePath("CollisionShape3D")
 Nameplate = NodePath("Nameplate")
 BuffController = NodePath("BuffController")
@@ -247,7 +246,6 @@ platform_wall_layers = 2
 script = ExtResource("b_1_j62no")
 AttackController = NodePath("AttackController")
 SpellCaster = NodePath("SpellCaster")
-ManaComponent = NodePath("ManaComponent")
 EnemyBehaviorComponent = NodePath("EnemyBehaviorComponent")
 MovementComponent = NodePath("MovementComponent")
 HealthComponent = NodePath("HealthComponent")
@@ -268,9 +266,6 @@ HealthComponent = NodePath("../HealthComponent")
 
 [node name="SpellCaster" type="Node" parent="."]
 script = ExtResource("spell_caster_script")
-
-[node name="ManaComponent" type="Node" parent="."]
-script = ExtResource("mana_component_script")
 
 [node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("Cue", "AnimationComponent", "MeleeDetector", "ActionGate", "Indicator", "VisualMotion")]
 Cue = NodePath("../AttackCue")
@@ -310,10 +305,11 @@ FeedbackProfile = ExtResource("combat_feedback_profile")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 Health = NodePath("../HealthComponent")
 
-[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("HealthComponent", "Invisibility", "ShowWithName") instance=ExtResource("b_10_oansv")]
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("HealthComponent", "Invisibility", "ShowWithName", "HurtBox") instance=ExtResource("b_10_oansv")]
 HealthComponent = NodePath("../../HealthComponent")
 Invisibility = NodePath("../../InvisibilityComponent")
 ShowWithName = NodePath("..")
+HurtBox = NodePath("../../HurtBoxComponent")
 
 [node name="CombatAnimationComponent" type="Node" parent="."]
 script = ExtResource("b_attack_animation_script")

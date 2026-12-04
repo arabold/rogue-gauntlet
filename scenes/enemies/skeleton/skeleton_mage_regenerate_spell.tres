@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SpellDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Script" path="res://scenes/magic/shared/BuffSpellEffect.cs" id="effect"]
+[ext_resource type="Script" path="res://scenes/buffs/HealingBuff.cs" id="buff"]
+
+[sub_resource type="Resource" id="buff"]
+script = ExtResource("buff")
+CuresAfflictions = true
+Name = "Regeneration"
+Duration = 3.0
+HealthPointsPerTick = 10.0
+
+[sub_resource type="Resource" id="effect"]
+resource_name = "Regenerate"
+script = ExtResource("effect")
+Buff = SubResource("buff")
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+AttackStyle = &"staff.cast"
+HitWindowStart = 0.25
+IsRanged = true
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Regenerate"
+SpellScene = ExtResource("scene")
+Effect = SubResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

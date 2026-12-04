@@ -11,9 +11,9 @@
 [ext_resource type="Script" path="res://scenes/enemies/actions/HealthBelowCondition.cs" id="health_below"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
-[ext_resource type="Resource" path="res://scenes/magic/healing_potion_small.tres" id="regenerate_spell"]
-[ext_resource type="Resource" path="res://scenes/magic/instant_heal.tres" id="heal_spell"]
-[ext_resource type="Resource" path="res://scenes/magic/haste.tres" id="haste_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_shaman_regenerate_spell.tres" id="regenerate_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_shaman_heal_spell.tres" id="heal_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_shaman_haste_spell.tres" id="haste_spell"]
 
 [sub_resource type="Resource" id="volley_attack"]
 script = ExtResource("attack_definition")
@@ -66,7 +66,6 @@ MaximumRange = 9.0
 Target = SubResource("allies")
 Conditions = [SubResource("ally_below_75")]
 Spell = ExtResource("regenerate_spell")
-PaysMana = true
 Style = &"staff.cast"
 Duration = 1.2
 MinDamage = 0.0
@@ -81,7 +80,6 @@ Cooldown = 16.0
 MaximumRange = 9.0
 Target = SubResource("allies")
 Spell = ExtResource("haste_spell")
-PaysMana = true
 Style = &"staff.cast"
 Duration = 1.2
 MinDamage = 0.0
@@ -96,7 +94,6 @@ MaximumRange = 0.0
 Target = SubResource("self_target")
 Conditions = [SubResource("self_below_35")]
 Spell = ExtResource("heal_spell")
-PaysMana = true
 Style = &"staff.cast"
 Duration = 1.2
 MinDamage = 0.0

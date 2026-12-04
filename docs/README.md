@@ -84,6 +84,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Realm monster roster](specs/realm-monster-roster-plan.md) | Variant families, motif-preferring monsters, room dwellers and wanderers and the rest of the Cathedral's cast |
 | [Monster attack kits](specs/monster-attack-kits-plan.md) | One attack per monster, at most two, a shove for shooters and casters, shared attack kinds and movement patterns, and phase tempo for gatekeepers |
 | [Combat redesign](specs/combat-redesign-plan.md) | A guarded walk, and the playtest risks to watch |
+| [Combat roles](specs/combat-roles-plan.md) | Melee, crossbow and magic on equal footing: the 360° heavy attack, consumable special bolts on the crossbow's K and missiles that refill mana for priced spells (done); spells for one monster or a pack, with area spells exposing monsters to direct hits, priced in the model (done; a Mage playtest remains) |
 | [Elemental spells](specs/elemental-spells-plan.md) | Distinct level 4–5 visuals, area boundaries for moving blockers and height, meteor debris damage, freeze payloads, a reduce-flashing option, acceptance and balance |
 | [Magic missile](specs/magic-missile-plan.md) | The finished dart look (shard and roll, launch rune, impacts, garnish) and acceptance |
 | [Potion and scroll feedback](specs/consumable-feedback-plan.md) | Not started: a unique activation signature for all 20 potion and scroll types, with world and screen channels and catalog coverage checks |

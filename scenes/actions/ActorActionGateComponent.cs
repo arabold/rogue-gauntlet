@@ -165,11 +165,17 @@ public partial class ActorActionGateComponent : Node
 		}
 	}
 
+	/// <summary>
+	/// Take the actor's action if the current one yields to <paramref name="kind"/>. A <paramref name="refire"/> is the next
+	/// shot of a weapon that holds its aim (<see cref="AttackController.CanRefire"/>): with recovery cancels it may also
+	/// replace the other attack kind's recovery, so a plain shot follows a special one and back.
+	/// </summary>
 	public ActorActionRequestResult TryAcquire(
 		ActorActionKind kind,
 		ActorActionPhase phase,
 		Action<ActionInterruptReason> onInterrupted,
-		out ActorActionLease lease)
+		out ActorActionLease lease,
+		bool refire = false)
 	{
 		lease = ActorActionLease.None;
 
@@ -180,7 +186,7 @@ public partial class ActorActionGateComponent : Node
 			return ActorActionRequestResult.InvalidDefinition;
 		}
 
-		if (IsUnstoppable || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels))
+		if (IsUnstoppable || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels, refire))
 		{
 			return ActorActionRequestResult.Busy;
 		}
@@ -248,12 +254,16 @@ public partial class ActorActionGateComponent : Node
 			&& lease.Kind == CurrentKind;
 	}
 
-	/// <summary>The transition table; see <see cref="RecoveryCancels"/> for the recovery entries.</summary>
+	/// <summary>
+	/// The transition table; see <see cref="RecoveryCancels"/> for the recovery entries and <see cref="TryAcquire"/> for a
+	/// <paramref name="refire"/>.
+	/// </summary>
 	public static bool CanTransition(
 		ActorActionKind currentKind,
 		ActorActionPhase currentPhase,
 		ActorActionKind newKind,
-		bool recoveryCancels)
+		bool recoveryCancels,
+		bool refire = false)
 	{
 		if (currentKind == ActorActionKind.None) return true;
 
@@ -265,14 +275,16 @@ public partial class ActorActionGateComponent : Node
 		if (currentKind == ActorActionKind.ItemUse) return false;
 
 		// Wind-up yields to dodge or guard and recovery to dodge; active contact stays committed. With recovery
-		// cancels, guard may also replace recovery, and the next primary step may replace primary recovery.
+		// cancels, guard may also replace recovery, the next primary step may replace primary recovery, and a refire may
+		// replace either attack kind's recovery.
 		if (currentKind == ActorActionKind.PrimaryAttack || currentKind == ActorActionKind.SecondaryTechnique)
 		{
 			return currentPhase switch
 			{
 				ActorActionPhase.WindUp => newKind is ActorActionKind.Dodge or ActorActionKind.Guard,
 				ActorActionPhase.Recovery => newKind == ActorActionKind.Dodge
-					|| (recoveryCancels && (newKind == ActorActionKind.Guard || newKind == currentKind)),
+					|| (recoveryCancels && (newKind == ActorActionKind.Guard || newKind == currentKind
+						|| (refire && newKind is ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique))),
 				_ => false
 			};
 		}

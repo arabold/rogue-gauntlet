@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/troll_club.tres" id="club_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/rockfall.tres" id="rockfall_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/troll/troll_rockfall_spell.tres" id="rockfall_spell"]
 
 [sub_resource type="Resource" id="club_swing"]
 script = ExtResource("attack_definition")

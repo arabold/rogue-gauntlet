@@ -31,4 +31,5 @@ ShowInInventory = true
 IsStackable = false
 IsQuestItem = false
 PoiseDamage = 3.5
+SecondaryPerformDuration = 1.2
 metadata/_custom_type_script = ExtResource("2_script")

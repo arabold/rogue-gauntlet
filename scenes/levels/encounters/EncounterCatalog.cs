@@ -282,14 +282,9 @@ public partial class EncounterCatalog : MobFactory
 	}
 
 	/// <summary>The definition a monster scene's root is saved with, read without instantiating the scene.</summary>
-	internal static MonsterDefinition DefinitionOf(PackedScene scene)
-	{
-		var state = scene.GetState();
-		for (int i = 0; i < state.GetNodePropertyCount(0); i++)
-			if (state.GetNodePropertyName(0, i) == EnemyBase.PropertyName.Definition)
-				return state.GetNodePropertyValue(0, i).As<MonsterDefinition>();
-		throw new InvalidOperationException($"{scene.ResourcePath}: the root saves no MonsterDefinition.");
-	}
+	internal static MonsterDefinition DefinitionOf(PackedScene scene) =>
+		scene.RootProperty(EnemyBase.PropertyName.Definition).As<MonsterDefinition>()
+		?? throw new InvalidOperationException($"{scene.ResourcePath}: the root saves no MonsterDefinition.");
 
 	/// <summary>
 	/// Member scenes and their definitions, loaded on first use within one call and shared after it, so a floor loads and

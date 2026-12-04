@@ -13,10 +13,11 @@ from dataclasses import dataclass, field, replace
 import model as M
 import params as P
 import resources as R
+import spells as SP
 import world as W
 
-CATEGORIES = ("monsters", "encounters", "weapons", "armor", "jewelry", "curses", "classes", "supplies", "statuses",
-              "traps", "loot")
+CATEGORIES = ("monsters", "encounters", "weapons", "spells", "armor", "jewelry", "curses", "classes", "supplies",
+              "statuses", "traps", "loot")
 
 
 @dataclass
@@ -91,7 +92,8 @@ def _selected(path, match) -> bool:
 
 
 def collect(categories=CATEGORIES, match=None) -> list[Group]:
-    groups = [{"monsters": monsters, "encounters": encounters, "weapons": weapons, "armor": armor, "jewelry": jewelry,
+    groups = [{"monsters": monsters, "encounters": encounters, "weapons": weapons, "spells": spells, "armor": armor,
+               "jewelry": jewelry,
                "curses": curses, "classes": classes, "supplies": supplies, "statuses": statuses,
                "traps": traps, "loot": loot}[c](match) for c in categories]
     _merge_shared(groups)
@@ -269,6 +271,9 @@ def monsters(match=None) -> Group:
             if isinstance(attack, R.Ref):
                 g.add(label, *f.follow(attack), "Commit", P.POISE["commit"])
         _poise(g, d, name, archetype)
+        radius, typical = _body_radius(d), P.ARCHETYPES[archetype]["radius"]
+        if radius is not None and abs(radius - typical) > P.RADIUS_TOLERANCE:
+            g.note(f"{name}: a {radius:.2f} m body, where spells are priced on a {typical:.2f} m {archetype}")
         g.rows.append([name, archetype, f"{depth:g}", f"{d.get(s, 'ThreatLevel', 1.0):.1f}",
                        f"{M.threat_level(now):.1f}", f"{threat:.1f}",
                        f"{M.xp_reward(derived):.0f}"])
@@ -300,6 +305,47 @@ def _scene_resources() -> dict:
         if found is not None:
             index[found[0].path].extend(_resources(scene))
     return index
+
+
+def _inheritance(scene) -> list[R.TextResource]:
+    """A scene and the scenes it inherits from, most derived first."""
+    chain = [R.load(scene)]
+    while (base := re.search(r'ExtResource\("([^"]+)"\)', chain[-1].root.attrs.get("instance", ""))) \
+            and (path := chain[-1].ext_path(base.group(1))).endswith(".tscn"):
+        chain.append(R.load(path))
+    return chain
+
+
+_SHAPES = ("CapsuleShape3D", "CylinderShape3D", "SphereShape3D")
+
+
+def _body_radius(definition: R.TextResource) -> float | None:
+    """EnemyBase.BodyRadius of the scene whose root saves `definition`: its BodyShape's capsule, cylinder or sphere
+    radius times the node's horizontal scale, or DefaultBodyRadius. None when no scene saves it."""
+    scene = next((s for s in sorted(R.ROOT.glob("scenes/enemies/*/*.tscn")) if "templates" not in s.parts
+                  and (found := _definition_of(s)) is not None and found[0].path == definition.path), None)
+    if scene is None:
+        return None
+    chain = _inheritance(scene)
+    raw = next((f.raw(f.root, "BodyShape") for f in chain if f.raw(f.root, "BodyShape")), None)
+    path = re.fullmatch(r'NodePath\("([^"]*)"\)', raw or "")
+    if not path:
+        return 0.5
+    parent, _, name = path.group(1).rpartition("/")
+    nodes = [(f, s) for f in chain for s in f.sections if s.kind == "node"
+             and s.attrs.get("name") == name and s.attrs.get("parent") == (parent or ".")]
+    shape = next(((f, f.raw(s, "shape")) for f, s in nodes if f.raw(s, "shape")), None)
+    if shape is None:
+        return 0.5
+    sf, section = shape[0].follow(R.parse_value(shape[1]))
+    if section.attrs.get("type") not in _SHAPES:
+        return 0.5
+    radius = float(sf.raw(section, "radius") or 0.5)
+    transform = next((f.raw(s, "transform") for f, s in nodes if f.raw(s, "transform")), None)
+    if transform:
+        m = [float(v) for v in transform[transform.index("(") + 1:-1].split(",")]
+        radius *= max(sum(v * v for v in m[0:3]) ** 0.5, sum(v * v for v in m[6:9]) ** 0.5)
+    return radius
 
 
 def _resources(scene) -> list:
@@ -533,24 +579,76 @@ def weapons(match=None) -> Group:
         material = P.GEAR["wooden"] if _is_wooden(f, s) and not w.get("ranged") else 1.0
         mean = M.reference_weapon_hit(M.tier_depth(tier)) * w["hit"] * material / damage_scale
         lo, hi = (snap(x, 1, 1) for x in M.spread_range(mean, M.weapon_spread(kind)))  # whole points, as players read them
-        fixed = f.get(s, "Delay", 0.0) + f.get(s, "CooldownDuration", 0.0)
-        perform = round((w["cycle"] - fixed) / duration_scale, 2)
+        # A weapon that holds its aim refires before its shot ends and skips its raise (the delay) between shots.
+        refire = w.get("refire")
+        fixed = 0.0 if refire else f.get(s, "Delay", 0.0) + f.get(s, "CooldownDuration", 0.0)
+        perform = round((w["cycle"] - fixed) / (refire or 1.0) / duration_scale, 2)
         label = f"{name} (T{tier})"
         g.add(label, f, s, "DamageMin", lo)
         g.add(label, f, s, "DamageMax", hi)
         g.add(label, f, s, "PerformDuration", perform)
         g.add(label, f, s, "PoiseDamage", M.weapon_poise(kind, material))
         g.add(label, f, s, "Knockback", P.POISE["knockback"].get(kind, 0.0) * material)
+        if not w.get("ranged"):
+            # The heavy attack takes HEAVY's `swings` of the kind's swings, its delay included.
+            heavy = M.heavy_seconds(kind) - f.get(s, "SecondaryDelay", 0.0)
+            g.add(label, f, s, "SecondaryPerformDuration", round(heavy, 2))
         for af, a in _missiles(f, s):
             g.add(f"{label}: {af.path.stem}", af, a, "ProjectileDamageScale", w["dart_scale"])
             g.add(f"{label}: {af.path.stem}", af, a, "PoiseDamage", M.weapon_poise(kind))
             g.add(f"{label}: {af.path.stem}", af, a, "Knockback", 0.0)
+            g.add(f"{label}: {af.path.stem}", af, a, "ManaOnHit", P.MAGIC["mana_on_hit"])
             if af.get(a, "ProjectileCount", 1) != w["darts"]:
                 g.note(f"{af.path.stem}: {af.get(a, 'ProjectileCount', 1)} missiles, the model assumes {w['darts']}")
         if (w["hands"] == 2) != bool(f.get(s, "IsTwoHanded")):
             g.note(f"{name}: IsTwoHanded disagrees with the model's {kind} ({w['hands']} hands)")
         g.rows.append([name, kind, tier, f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
-                       f"{fixed + f.get(s, 'PerformDuration') * duration_scale:.2f}", f"{w['cycle']:.2f}"])
+                       f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{w['cycle']:.2f}"])
+    return g
+
+
+# --- Spells ---------------------------------------------------------------------------------------
+
+# The damage a spell's level gives way on when a cast would cost more than MAGIC `cap` of the pool, and its step.
+SPELL_DAMAGE = {"DamageScaleByLevel": 0.05, "CapacityScaleByLevel": 0.05, "BurnScaleByLevel": 0.01}
+
+
+def spells(match=None) -> Group:
+    """
+    Each spell's mana per level from what a cast is worth (spells.py), and its damage, a ward's capacity or a burn cut
+    to the share a level keeps to fit MAGIC `cap` of the Mage's pool. Crowd control is never cut. The lone columns
+    give a cast's worth on one standard monster and on a gatekeeper as a share of its worth on the pack, and the notes
+    name every level below MAGIC `lone`.
+    """
+    g = Group("Spells", headers=["spell", "mana", "derived", "damage kept", "lone standard", "lone gatekeeper"])
+    for s in SP.catalog().values():
+        if not (_selected(s.file.path, match) or _selected(s.combat_file.path, match)):
+            continue
+        levels = range(1, s.levels + 1)
+        fits = [s.fit(level) for level in levels]
+        cut = {key: R.Floats(value if fit >= 1 else snap(value * fit, step, step) for value, fit in zip(authored, fits))
+               for key, step in SPELL_DAMAGE.items() if (authored := s.values.get(key))}
+        for key, values in cut.items():
+            g.add(s.title, s.combat_file, s.combat, key, values)
+        # Priced on the damage as written, so one run settles the mana.
+        s = replace(s, values=s.values | cut)
+        mana = R.Floats(s.mana(level) for level in levels)
+        g.add(s.title, s.file, s.section, "ManaCostByLevel", mana)
+        for level, fit in zip(levels, fits):
+            if fit <= 0:
+                g.note(f"{s.title} level {level}: its crowd control alone is worth more than MAGIC cap; it keeps a token hit")
+        current = s.file.get(s.section, "ManaCostByLevel") or []
+        lone = {archetype: [s.lone(level, archetype) / s.value(level, P.MAGIC["pack"]) for level in levels]
+                for archetype in ("standard", "boss")}
+        floor = P.MAGIC["lone"]["aimed" if s.aimed else "area"] if s.aimed or s.kind in SP.AREA_KINDS else None
+        if floor is not None:
+            for archetype, label in (("standard", "a standard monster"), ("boss", "a gatekeeper")):
+                low = [f"{level} ({share:.0%})" for level, share in zip(levels, lone[archetype]) if share < floor]
+                if low:
+                    g.note(f"{s.title}: on {label} below {floor:.0%} of its pack worth at level {', '.join(low)}")
+        g.rows.append([s.title, " ".join(f"{m:g}" for m in current), " ".join(f"{m:g}" for m in mana),
+                       " ".join(f"{fit:.0%}" for fit in fits)]
+                      + [" ".join(f"{share:.0%}" for share in lone[a]) for a in ("standard", "boss")])
     return g
 
 

@@ -43,6 +43,12 @@ public partial class AttackController : Node, IParryInterruptible
 	[Export] public ActorActionGateComponent ActionGate { get; set; }
 	private ActorActionLease _actionLease;
 	public float RecoveryRemaining => IsAttacking ? Mathf.Max(0, (float)_preparedAttack.Duration - _elapsedTime) : 0;
+	/// <summary>
+	/// True once a shot that holds its aim has reached its clip's <see cref="AttackPlayback.RefireStart"/>: the next shot,
+	/// plain or special, may cut the recovery short and start already raised, skipping its action's delay.
+	/// </summary>
+	public bool CanRefire => IsAttacking && Phase == ActorActionPhase.Recovery
+		&& _preparedAttack.Playback is { RefireStart: > 0 } playback && _elapsedTime >= playback.RefireStart * _preparedAttack.Duration;
 	public ActorActionPhase Phase => _execution.Phase;
 	public void ConfigureRandom(ulong seed) => _random.Seed = seed;
 
@@ -779,6 +785,8 @@ public partial class AttackController : Node, IParryInterruptible
 	{
 		projectile.Impact = _currentAttack.Impact;
 		projectile.Element = _currentAttack.Element;
+		projectile.ManaOnHit = _currentAttack.ManaOnHit;
+		projectile.PierceCount = _currentAttack.ProjectilePierceCount;
 	}
 
 	private Vector3 GetProjectileOrigin()

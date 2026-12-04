@@ -84,6 +84,39 @@ public class CombatPositioningTest
 		AssertFloat(DamageOf(unaware, Contact(harness.Player, 2, 1, Vector3.Back))).IsEqualApprox(2 * staggered, .001);
 	}
 
+	/// <summary>
+	/// An area contact exposes a monster without landing harder itself; until the mark expires, a direct hit from the
+	/// front lands as a rear hit, a real rear hit is still one rear hit, and area contacts stay ordinary. Its health bar
+	/// shows the mark while it lasts.
+	/// </summary>
+	[TestCase]
+	public async Task AnExposedMonsterTakesEveryDirectHitAsOneRearHitUntilTheMarkExpires()
+	{
+		var (runner, harness) = await Load();
+		using var cleanup = runner;
+		var minion = await AddMinion(runner, new Vector3(6, 0, 0));
+		minion.HurtBoxComponent.Awareness = null; // isolate the rear bonus from the sneak bonus
+		minion.MovementComponent.SetLookAtDirection(Vector3.Forward);
+		minion.HealthComponent.SetHealth(100, 100); // death would clear the mark
+		var poise = minion.HurtBoxComponent.Poise;
+		var mark = Contact(harness.Player, 2, 0, Vector3.Back, DamageDeliveryKind.AreaImpact) with { ExposeSeconds = 1 };
+		var fill = minion.GetNode<FloatingHealthBar>("Nameplate/FloatingHealthBar").HealthBar;
+
+		AssertFloat(DamageOf(minion, mark)).IsEqualApprox(2, .001);
+		AssertBool(TestFactories.IsExposed(minion)).IsTrue();
+		AssertString(fill.ThemeTypeVariation).StartsWith("Exposed");
+		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(3, .001);
+		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 8, .001);
+		poise.Restore();
+		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Forward))).IsEqualApprox(3, .001);
+		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back, DamageDeliveryKind.AreaImpact))).IsEqualApprox(2, .001);
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => !TestFactories.IsExposed(minion), 2);
+		AssertString(fill.ThemeTypeVariation).StartsWith("EnemyHealthFill");
+		poise.Restore();
+		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(2, .001);
+	}
+
 	/// <summary>A push carries a slow and a fast body the same distance: knockback is authored in metres, not as a speed.</summary>
 	[TestCase]
 	public async Task APushTravelsItsDistanceWhateverTheBodysSpeed()

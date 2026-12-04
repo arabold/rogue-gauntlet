@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://c03l8q524arxf"]
+[gd_scene load_steps=4 format=3 uid="uid://c03l8q524arxf"]
 
 [ext_resource type="Script" uid="uid://c0g8vw8xh13dv" path="res://scenes/ui/ItemSlotPanel.cs" id="1_pe6wt"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
+[ext_resource type="Material" path="res://scenes/ui/item_icon.tres" id="10_halo"]
 
 [node name="ItemSlotPanel" type="PanelContainer"]
 custom_minimum_size = Vector2(104, 104)
@@ -36,16 +37,31 @@ unique_name_in_owner = true
 layout_mode = 2
 Overhang = 18.0
 
-
 [node name="Quantity" type="MarginContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
 
-[node name="QuantityLabel" type="Label" parent="Quantity"]
+[node name="Count" type="HBoxContainer" parent="Quantity"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EffectIcon" type="TextureRect" parent="Quantity/Count"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+material = ExtResource("10_halo")
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="QuantityLabel" type="Label" parent="Quantity/Count"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"CountLabel"
 horizontal_alignment = 2
 vertical_alignment = 2

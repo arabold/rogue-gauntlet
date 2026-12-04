@@ -15,7 +15,7 @@ public enum RunOutcome
 /// </summary>
 public sealed class SaveGame
 {
-	public const int CurrentVersion = 141;
+	public const int CurrentVersion = 142;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -193,6 +193,8 @@ public sealed class InventorySaveData
 	public int Capacity { get; set; } = 20;
 	public List<ItemEntrySaveData> Items { get; set; } = [];
 	public List<EquippedItemSaveData> EquippedItems { get; set; } = [];
+	/// <summary>The instance id of the bolt stack a crossbow's heavy shot fires from; empty without bolts.</summary>
+	public string LoadedBoltsInstanceId { get; set; } = string.Empty;
 }
 
 public sealed class ItemEntrySaveData

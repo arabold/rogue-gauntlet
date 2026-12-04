@@ -264,10 +264,14 @@ public partial class ActionManager : Node
 		return PrimaryAttackSlot?.TryPerformAction(_player) == true;
 	}
 
-	/// <summary>Cancel the current primary step's recovery into the next step of the weapon's combo.</summary>
+	/// <summary>
+	/// Cancel the current primary step's recovery into the next step of the weapon's combo, or a shot's recovery into the
+	/// next plain shot while the crossbow is still raised (<see cref="AttackController.CanRefire"/>).
+	/// </summary>
 	public bool TryChainPrimary()
 	{
-		if (_player == null || _player.IsDead || _player.IsHit || _player.AttackController?.CanChainPrimary != true) return false;
+		var attack = _player?.AttackController;
+		if (_player == null || _player.IsDead || _player.IsHit || attack == null || !(attack.CanChainPrimary || attack.CanRefire)) return false;
 		return PrimaryAttackSlot?.TryPerformAction(_player, chain: true) == true;
 	}
 

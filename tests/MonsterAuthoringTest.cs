@@ -145,6 +145,30 @@ public partial class MonsterAuthoringTest
 	}
 
 	/// <summary>
+	/// A monster casts spells of its own, so retuning a hero spell never changes a monster: a hero spell, with its five
+	/// levels and mana costs, is reported on a monster's spell action.
+	/// </summary>
+	[TestCase]
+	public void AMonsterSpellActionRejectsAHeroSpell()
+	{
+		var mage = TestFactories.Load<PackedScene>(TestFactories.MageScene).Instantiate<EnemyBase>();
+		var heroFireball = TestFactories.Load<SpellDefinition>("res://scenes/magic/spells/fireball.tres");
+		try
+		{
+			var definition = (MonsterDefinition)mage.Definition.Duplicate();
+			definition.Behavior = (EnemyBehaviorProfile)definition.Behavior.Duplicate();
+			definition.Behavior.Combat = (EnemyCombatProfile)definition.Behavior.Combat.Duplicate();
+			var fireball = (MonsterSpellAction)definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>()
+				.Single(action => action.Spell.DisplayName == "Fireball").Duplicate();
+			fireball.Spell = heroFireball;
+			definition.Behavior.Combat.Actions = [fireball];
+			mage.Definition = definition;
+			AssertBool(MonsterSceneValidator.Validate(mage).Any(e => e.Contains("the monster's own spell"))).IsTrue();
+		}
+		finally { mage.Free(); }
+	}
+
+	/// <summary>
 	/// Bad numbers, a missing gate and an animation profile that cannot resolve (one broken binding rejects every style)
 	/// are each reported by name.
 	/// </summary>

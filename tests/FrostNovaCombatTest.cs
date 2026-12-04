@@ -66,12 +66,13 @@ public partial class FrostNovaCombatTest
 		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(2)), random)).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.HealthComponent.CurrentHealth <= afterSecond);
 		AssertFloat(monster.HealthComponent.CurrentHealth).IsEqual(afterSecond);
-		AssertInt(monster.BuffController.ActiveBuffs.Count).IsEqual(2);
+		// Frozen by both sources (the nova also exposes the monster, apart from its freeze).
+		AssertInt(monster.BuffController.ActiveBuffs.Count(buff => buff.Buff.Condition == frost.Definition.Frozen)).IsEqual(2);
 		AssertFloat(monster.BuffController.ActiveBuffs.First(buff => ReferenceEquals(buff.Source, frost)).RemainingDuration)
 			.IsEqualApprox(frost.Definition.FreezeSecondsByLevel[1], .05);
 		frost.Cancel();
 		AssertBool(monster.BuffController.HasCondition(frost.Definition.Frozen)).IsTrue();
-		AssertInt(monster.BuffController.ActiveBuffs.Count).IsEqual(1);
+		AssertInt(monster.BuffController.ActiveBuffs.Count(buff => buff.Buff.Condition == frost.Definition.Frozen)).IsEqual(1);
 		monster.BuffController.RemoveStatuses(other);
 		AssertBool(monster.BuffController.HasCondition(frost.Definition.Frozen)).IsFalse();
 	}

@@ -1,5 +1,6 @@
 """
-Formulas of the balance model (docs/balance-model.md). Pure functions over `params`; no game data.
+Formulas of the balance model (docs/balance-model.md). Pure functions over `params`; the only game data they read is
+the world atlas (`world.py`) and the spells (`spells.py`), which the game authors and the model prices.
 
 One currency runs through everything: the hero's health. A monster's cost is the share of the hero's
 maximum health it is expected to take before it dies; its threat level is the depth at which that cost
@@ -12,6 +13,7 @@ import math
 from dataclasses import dataclass, field
 
 import params as P
+import spells as SP
 import world as W
 
 
@@ -86,7 +88,9 @@ class Hero:
     cycle: float
     mana: float = 0.0
     mana_regen: float = 0.0
-    spell: dict | None = None  # the class spell, which scales off the focus's hit
+    mana_on_hit: float = 0.0   # mana each landed dart restores (MAGIC)
+    spell: SP.Spell | None = None  # the class spell, which scales off the focus's hit
+    spell_level: int = 1       # the focus's tier
     avoid_bonus: dict = field(default_factory=dict)
     speed: float = P.ENGAGEMENT["hero_speed"]   # movement speed in the class's armor
     opener: str | None = None  # the weapon kind of a ranged opener before closing in
@@ -96,6 +100,31 @@ class Hero:
     @property
     def ranged(self) -> bool:
         return P.WEAPONS[self.weapon].get("ranged", False)
+
+    @property
+    def bolt_hit(self) -> float:
+        """The crossbow hit a special bolt scales from: the main weapon's or the opener's; 0 without a crossbow."""
+        return self.hit if self.weapon == "crossbow" else self.opener_hit if self.opener == "crossbow" else 0.0
+
+    @property
+    def spell_mana(self) -> float:
+        """Mana one cast of the class spell costs at the focus's level."""
+        return self.spell.mana(self.spell_level) if self.spell else 0.0
+
+    @property
+    def heavy(self) -> float:
+        """Seconds the main weapon's heavy attack (HEAVY) takes; 0 for ranged weapons, which have none."""
+        return 0.0 if self.ranged else heavy_seconds(self.weapon)
+
+
+def focus_level(depth: float) -> int:
+    """The spell level a focus casts at `depth`: the tier on curve there (a focus's tier is its spell's level)."""
+    return max([1] + [t for t in range(1, 6) if tier_depth(t) <= depth])
+
+
+def heavy_seconds(kind: str) -> float:
+    """Seconds a melee kind's heavy attack takes: HEAVY's `swings` of the kind's swings."""
+    return P.HEAVY["swings"] * P.WEAPONS[kind]["cycle"]
 
 
 def level_at(depth: float) -> float:
@@ -241,6 +270,36 @@ def potion_sizes_at(depth: float) -> dict[str, float]:
     return {name: w / total for name, w in sizes.items()}
 
 
+def bolt_side_hits(kind: dict, radius: float) -> bool:
+    """Whether a special bolt's side bolts (a triple's fan) also strike a lone monster of body `radius` it is aimed at."""
+    fan = kind.get("fan", 0.0)
+    return fan > 0 and P.ENGAGEMENT["ranged"] * math.sin(math.radians(fan)) <= radius + P.MAGIC["projectile"]
+
+
+def bolt_hits(kind: dict, n: int, archetype: str = "standard") -> float:
+    """
+    Crossbow hits one special bolt of `kind` deals `n` monsters of `archetype` standing together, landing all: its own
+    hit, and on the rest a triple's side bolts, a blast's splash or a piercing bolt's passes (BOLTS).
+    """
+    radius, others = P.ARCHETYPES[archetype]["radius"], n - 1
+    if not others:
+        return kind["scale"] * (3 if bolt_side_hits(kind, radius) else 1)
+    rest = (min(kind.get("pack", 0.0), others) + kind.get("splash", 0.0) * SP.near(kind.get("radius", 0.0) + radius) * others
+            + min(kind.get("pierce", 0), P.BOLTS["line"] * others))
+    return kind["scale"] * (1 + rest)
+
+
+def average_bolt(n: int, archetype: str = "standard") -> float:
+    """`bolt_hits` of the average special bolt found, by the kinds' weights."""
+    kinds = P.BOLTS["kinds"].values()
+    return sum(k["weight"] * bolt_hits(k, n, archetype) for k in kinds) / sum(k["weight"] for k in kinds)
+
+
+def bolts_found(depth: float) -> float:
+    """Expected special crossbow bolts found on a floor at `depth` (BOLTS)."""
+    return lerp(P.BOLTS["found"], depth)
+
+
 def healing_potions(depth: float) -> float:
     """Expected healing potions found on a floor at `depth`; more deeper down, where each heals a smaller share."""
     return lerp(P.SUPPLY["healing_potions"], depth)
@@ -340,7 +399,9 @@ def hero(name: str, depth: float) -> Hero:
     if "spell" in cls:
         h.mana = P.ATTRIBUTES["mana_base"] + _profile(cls, "mana_per_int") * a["INT"]
         h.mana_regen = h.mana * P.ATTRIBUTES["mana_regen"]
-        h.spell = P.SPELLS[cls["spell"]]
+        h.mana_on_hit = P.MAGIC["mana_on_hit"] if "darts" in P.WEAPONS[weapon] else 0.0
+        h.spell = SP.catalog()[cls["spell"]]
+        h.spell_level = focus_level(depth)
     if "opener" in cls:
         h.opener = cls["opener"]
         h.opener_hit = weapon_hit(cls["opener"], expected_weapon(name, round(depth), opener=True)[1], cls, depth)
@@ -441,12 +502,31 @@ def hero_dps(h: Hero, m: Monster, skill: dict) -> float:
         per_attack = w["darts"] * net_hit(*spread_range(dart, spread), m.armor * P.MAGIC_ARMOR_SHARE)
     else:
         per_attack = net_hit(*spread_range(h.hit, spread), m.armor)
-    per_attack *= 1 + h.crit * (P.CRIT_MULTIPLIER - 1)
-    dps = per_attack / h.cycle * eff * (1 - m.guard)
+    crits = 1 + h.crit * (P.CRIT_MULTIPLIER - 1)
+    dps = per_attack * crits / h.cycle * eff * (1 - m.guard)
+    if h.heavy:
+        # One heavy, which breaks the guard, then swings until it is ready again.
+        hv = P.HEAVY
+        heavy = net_hit(*spread_range(h.hit * hv["scale"], spread), m.armor) * crits * eff
+        dps = (heavy + dps * hv["cooldown"]) / (h.heavy + hv["cooldown"])
     if h.spell:
-        cast_hit = net_hit(*spread_range(h.hit * h.spell["scale"], spread), m.armor * P.MAGIC_ARMOR_SHARE)
-        dps += h.mana_regen / h.spell["mana"] * cast_hit * eff
+        level = h.spell_level
+        dps = rotation_dps(h, dps, h.spell.scale(level) * h.spell.contacts(level, 1) * h.hit * crits * eff * (1 - m.guard),
+                           w.get("darts", 1) * eff * (1 - m.guard))
     return dps
+
+
+def rotation_dps(h: Hero, weapon_dps: float, cast_damage: float, darts_landed: float) -> float:
+    """
+    Damage per second of a focus's rotation: missiles while the pool is short, a cast whenever it holds one. A cast
+    outdamages a volley, so the hero spends every point it gains: the casting share of the time `x` keeps the casts'
+    mana equal to regeneration plus the landed darts' `mana_on_hit`. `weapon_dps` is the missiles' damage per second
+    when they fire all the time, `cast_damage` one cast's and `darts_landed` the darts one volley lands.
+    """
+    cost, cast = h.spell_mana, P.MAGIC["cast"]
+    gained = darts_landed * h.mana_on_hit / h.cycle          # mana a second while firing missiles
+    x = min(1.0, max(0.0, (h.mana_regen + gained) / (cost / cast + gained)))
+    return (1 - x) * weapon_dps + x / cast * cast_damage
 
 
 def uptime(m: Monster) -> float:

@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="chop_contact"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="slash_contact"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/shield_bash.tres" id="bash_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/rage_scroll.tres" id="rage_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_captain_rage_spell.tres" id="rage_spell"]
 
 [sub_resource type="Resource" id="chop_attack"]
 script = ExtResource("attack")

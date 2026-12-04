@@ -37,6 +37,12 @@ public static class SpellLevels
 	/// <summary>Whole points as damage numbers show them: never 0 for an amount that does damage.</summary>
 	public static int Points(float amount) => Mathf.Max(1, Mathf.RoundToInt(amount));
 
+	/// <summary>The tooltip line of an area spell that exposes what it hits (<see cref="HitVulnerabilityProfile.Exposed"/>).</summary>
+	public static string Exposes(float seconds) => $"Exposes for {seconds:0.#} s: direct hits land as from behind";
+
+	/// <summary>Is <paramref name="seconds"/> a valid exposure: none (0) or a finite positive duration.</summary>
+	public static bool IsValidExposure(float seconds) => float.IsFinite(seconds) && seconds >= 0;
+
 	/// <summary>Waves released per cast at <paramref name="level"/>; empty defaults to a single wave.</summary>
 	public static int WavesAt(int[] wavesByLevel, int level) => wavesByLevel is { Length: > 0 } ? wavesByLevel[level - 1] : 1;
 

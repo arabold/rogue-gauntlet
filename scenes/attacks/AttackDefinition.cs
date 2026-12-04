@@ -101,6 +101,18 @@ public partial class AttackDefinition : Resource
 	[Export] public float ProjectileDamageScale { get; set; } = 1.0f;
 
 	/// <summary>
+	/// Monsters each projectile passes through, striking each once in full as a direct hit, before the next one stops it;
+	/// walls and props always stop it. A piercing bolt's answer to a line of monsters in a corridor.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,10,1")] public int ProjectilePierceCount { get; set; }
+
+	/// <summary>
+	/// Mana each projectile restores to an attacker with a pool (<see cref="IManaOwner"/>) when it damages what it hits:
+	/// a wand's or staff's missiles build the mana its spells spend. A miss, a dodge or a block restores nothing.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,20,0.05,or_greater")] public float ManaOnHit { get; set; }
+
+	/// <summary>
 	/// Speed of the spawned projectile (ranged only).
 	/// </summary>
 	[Export] public float ProjectileSpeed { get; set; } = 15.0f;
@@ -245,8 +257,8 @@ public partial class AttackDefinition : Resource
 	public bool HasValidImpact(float contactStart) => HasValidImpactValues && HasValidArmorWindow && HasValidFacingLock(contactStart);
 
 	/// <summary>
-	/// Flight values are finite and nonnegative, the launch speed is a fraction of full speed, staggered or homing
-	/// flight belongs to a ranged attack, a lob is one unhoming shot, and, when the prepared release time and duration are known,
+	/// Flight values are finite and nonnegative, the launch speed is a fraction of full speed, staggered, homing or piercing
+	/// flight belongs to a ranged attack, a lob is one unhoming, unpiercing shot, and, when the prepared release time and duration are known,
 	/// the last staggered projectile leaves before the attack ends. Shared with <see cref="MonsterSceneValidator"/>.
 	/// </summary>
 	public bool HasValidFlight(float? contactStart = null, double? duration = null)
@@ -256,9 +268,10 @@ public partial class AttackDefinition : Resource
 			|| !float.IsFinite(HomingDelay) || HomingDelay < 0
 			|| !float.IsFinite(LaunchSpeedScale) || LaunchSpeedScale <= 0 || LaunchSpeedScale > 1
 			|| !float.IsFinite(LaunchRampDuration) || LaunchRampDuration < 0
-			|| !float.IsFinite(ProjectileArcHeight) || ProjectileArcHeight < 0) return false;
-		if (ProjectileArcHeight > 0 && (!IsRanged || HomingTurnRate > 0 || ProjectileCount > 1
+			|| !float.IsFinite(ProjectileArcHeight) || ProjectileArcHeight < 0 || ProjectilePierceCount < 0) return false;
+		if (ProjectileArcHeight > 0 && (!IsRanged || HomingTurnRate > 0 || ProjectileCount > 1 || ProjectilePierceCount > 0
 			|| ProjectilePattern != ProjectilePattern.Single)) return false;
+		if (ProjectilePierceCount > 0 && !IsRanged) return false;
 		if (ProjectileStagger == 0 && HomingTurnRate == 0) return true;
 		if (!IsRanged) return false;
 		return contactStart == null || duration == null

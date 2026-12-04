@@ -63,6 +63,19 @@ Dedicated weapon inputs, four item quick slots, timed interactions, active defen
 
 [Dark floors and portable lighting](game-design.md#dark-floors-and-portable-lighting-planned) make visibility an equipment choice ([#38](https://github.com/arabold/rogue-gauntlet/issues/38)). The debug darkness switch and six off-hand portable lights exist: without a held light, an unlit dark floor closes sight to a small circle, and a held torch or lamp lights the way on any floor. Seeded dark floors, light supply in loot and shops, fuel and manual ignition remain. Larger backpacks and tools ([#48](https://github.com/arabold/rogue-gauntlet/issues/48)), deferred potions ([#47](https://github.com/arabold/rogue-gauntlet/issues/47)) and later itemization ([#46](https://github.com/arabold/rogue-gauntlet/issues/46), [#33](https://github.com/arabold/rogue-gauntlet/issues/33)) should each add an observable choice; model exports alone do not implement them.
 
+## Combat design to revisit
+
+Gaps found while balancing combat, kept here until each gets a decision or an issue.
+
+- **Guards and dodges are rare.** Only 3 of 42 monsters guard (the Skeleton Warrior, the Forsaken Warden and the Orc Captain), and only the Skeleton Warrior dodges, so block, parry, riposte and the heavy attack's guard break hardly come up in play. Decide which monsters guard or dodge. Then decide whether the [Exposed mark](combat-system.md#facing-and-sneak-attacks) should open guards; for now it leaves them alone.
+- **Resistances:** comments promise elemental resistances that do not exist. Decide whether monsters get them.
+- **Burn ticks:** the fire bolt's and the demon's burns (`PoisonBuff`) skip the hurtbox, so wards cannot absorb them; Fire Serpent's burn goes through it. [Combat](combat-system.md) says all burns pass through the hurtbox.
+- **Element numbering:** `MagicElement` and `DamageElement` number their members differently.
+- **Lingering areas** (`LingeringAreaDefinition`) have no element; it is hard-coded.
+- **Frost bolts** add a freeze activation per hit instead of refreshing one.
+- **Spells on one monster:** `audit` flags two aimed spells below half their pack worth on a lone monster. Meteor keeps 29% at every level: it drops two strikes a wave and one monster takes one. Fireball keeps 39–43% from level 2: its side shots pass a monster 6 m away, as its projectile reaches only 0.2 m. Decide whether either needs a change that keeps shots from converging on one monster.
+- **Area spells' raw damage:** the [balance model](balance-model.md#gear) counts their Exposed mark and crowd control against the mana cap, so they keep little damage of their own, and Ice Wall's first level only a token hit. Check in play that they still feel worth casting.
+
 ## Later delivery
 
 - **Architecture cleanup** ([#39](https://github.com/arabold/rogue-gauntlet/issues/39)): item use through one context (consumable and scroll-effect signatures, `ActionManager` slot creation), and a scene autoload for the session-flow scene paths shared with `SceneDebugBootstrap`.

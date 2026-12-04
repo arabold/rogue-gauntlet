@@ -24,8 +24,14 @@ public partial class HandActionPanel : PanelContainer
 	[Export] public KeyBinding SecondActionKey { get; set; }
 	[Export] public ProgressBar FirstActionCooldownBar { get; set; }
 	[Export] public ProgressBar SecondActionCooldownBar { get; set; }
-	[Export] public Label ManaCostLabel { get; set; }
+	/// <summary>What the second action costs: a spell's mana, or the bolts a crossbow has left to fire.</summary>
+	[Export] public Label CostLabel { get; set; }
 	[Export] public Color ManaCostColor { get; set; } = new("8fb8ff");
+	/// <summary>
+	/// The effect icon of the bolt kind a crossbow's heavy shot fires, left of the bolts' count; hidden without a crossbow
+	/// or bolts.
+	/// </summary>
+	[Export] public TextureRect AmmoIcon { get; set; }
 	private static readonly Color DimmedColor = new(0.4f, 0.4f, 0.4f, 0.6f);
 
 	private Player _player;
@@ -89,24 +95,23 @@ public partial class HandActionPanel : PanelContainer
 		{
 			var inv = player.Inventory;
 			var mana = player.ManaComponent;
-			var u1 = this.SubscribeUntilExit(inv, i => i.ItemEquipped += OnEquipmentChanged, i => i.ItemEquipped -= OnEquipmentChanged);
-			var u2 = this.SubscribeUntilExit(inv, i => i.ItemUnequipped += OnEquipmentChanged, i => i.ItemUnequipped -= OnEquipmentChanged);
-			var u3 = this.SubscribeUntilExit(inv, i => i.EquippedItemChanged += OnEquippedItemChanged, i => i.EquippedItemChanged -= OnEquippedItemChanged);
-			Action u4 = mana != null
+			// Every change to the pack raises Changed: equipping, and loading, firing and picking up bolts. A change inside an
+			// equipped item raises only EquippedItemChanged.
+			var changed = this.SubscribeUntilExit(inv, i => i.Changed += Refresh, i => i.Changed -= Refresh);
+			var itemChanged = this.SubscribeUntilExit(inv, i => i.EquippedItemChanged += OnEquippedItemChanged, i => i.EquippedItemChanged -= OnEquippedItemChanged);
+			Action manaChanged = mana != null
 				? this.SubscribeUntilExit(mana, m => m.ManaChanged += OnManaChanged, m => m.ManaChanged -= OnManaChanged)
 				: () => { };
 			_unsubscribePlayer = () =>
 			{
-				u1();
-				u2();
-				u3();
-				u4();
+				changed();
+				itemChanged();
+				manaChanged();
 			};
 		}
 		Refresh();
 	}
 
-	private void OnEquipmentChanged(EquipableItem item, EquipmentSlot slot) => Refresh();
 	private void OnEquippedItemChanged(EquipableItem item) => Refresh();
 	private void OnManaChanged(float current, float max) => Refresh();
 
@@ -208,15 +213,34 @@ public partial class HandActionPanel : PanelContainer
 
 		ActionSlot secondarySlot = _player?.ActionManager?.SecondaryTechniqueSlot;
 		IPlayerAction secondaryAction = secondarySlot?.AssignedAction;
-		float manaCost = (secondaryAction as SpellCastAction)?.ManaCost ?? 0;
-		bool canAfford = _player?.ManaComponent?.CanSpend(manaCost) ?? (manaCost == 0);
+		float manaCost = ManaCost(secondaryAction, out bool canAfford);
+		InventoryItemSlot bolts = secondaryAction is BoltShotAction ? _player?.Inventory?.LoadedBolts : null;
+		bool loaded = secondaryAction is not BoltShotAction || bolts != null;
 
 		if (SecondActionKey != null)
 		{
-			SecondActionKey.IsDisabled = secondaryAction == null || !canAfford || _secondaryOnCooldown || (_player != null && _player.IsDead);
+			SecondActionKey.IsDisabled = secondaryAction == null || !canAfford || !loaded || _secondaryOnCooldown || (_player != null && _player.IsDead);
 		}
 
-		UpdateManaCostDisplay(secondaryAction);
+		if (bolts != null)
+		{
+			ShowBolts(bolts);
+		}
+		else
+		{
+			ShowManaCost(manaCost, canAfford);
+		}
+	}
+
+	/// <summary>Shows the loaded bolt kind's effect icon and how many are left.</summary>
+	private void ShowBolts(InventoryItemSlot bolts)
+	{
+		ShowAmmo(((CrossbowBolt)bolts.Item).EffectIcon);
+		if (CostLabel != null)
+		{
+			CostLabel.Text = bolts.Quantity.ToString();
+			CostLabel.SelfModulate = Colors.White;
+		}
 	}
 
 	private void RefreshOffHand(Item displayedItem)
@@ -225,8 +249,7 @@ public partial class HandActionPanel : PanelContainer
 
 		ActionSlot offhandSlot = _player?.ActionManager?.OffhandActionSlot;
 		IPlayerAction offhandAction = offhandSlot?.AssignedAction;
-		float manaCost = (offhandAction as SpellCastAction)?.ManaCost ?? 0;
-		bool canAfford = _player?.ManaComponent?.CanSpend(manaCost) ?? (manaCost == 0);
+		float manaCost = ManaCost(offhandAction, out bool canAfford);
 
 		bool actionAvailable = false;
 		bool panelDimmed = false;
@@ -259,15 +282,30 @@ public partial class HandActionPanel : PanelContainer
 			FirstActionKey.IsDisabled = !actionAvailable;
 		}
 
-		UpdateManaCostDisplay(offhandAction);
+		ShowManaCost(manaCost, canAfford);
 	}
 
-	private void UpdateManaCostDisplay(IPlayerAction action)
+	/// <summary>A spell action's mana per cast, 0 for any other action, and whether the pool can pay it now.</summary>
+	private float ManaCost(IPlayerAction action, out bool canAfford)
 	{
-		if (ManaCostLabel == null) return;
 		float manaCost = (action as SpellCastAction)?.ManaCost ?? 0;
-		bool canAfford = _player?.ManaComponent?.CanSpend(manaCost) ?? (manaCost == 0);
-		ManaCostLabel.Text = manaCost > 0 ? manaCost.ToString("0") : "";
-		ManaCostLabel.SelfModulate = canAfford ? ManaCostColor : DimmedColor;
+		canAfford = _player?.ManaComponent?.CanSpend(manaCost) ?? manaCost == 0;
+		return manaCost;
+	}
+
+	/// <summary>Labels a spell's mana cost, dimmed while the pool cannot pay it; empty for an action without one.</summary>
+	private void ShowManaCost(float manaCost, bool canAfford)
+	{
+		ShowAmmo(null);
+		if (CostLabel == null) return;
+		CostLabel.Text = manaCost > 0 ? manaCost.ToString("0") : "";
+		CostLabel.SelfModulate = canAfford ? ManaCostColor : DimmedColor;
+	}
+
+	private void ShowAmmo(Texture2D icon)
+	{
+		if (AmmoIcon == null) return;
+		AmmoIcon.Texture = icon;
+		AmmoIcon.Visible = icon != null;
 	}
 }

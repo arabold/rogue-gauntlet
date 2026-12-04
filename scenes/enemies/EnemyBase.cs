@@ -66,7 +66,6 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	[Export] public AttackController AttackController { get; set; }
 	[Export] public SpellCaster SpellCaster { get; set; }
 	[Export] public ActorStatsComponent Stats { get; set; }
-	[Export] public ManaComponent ManaComponent { get; set; }
 	/// <summary>Optional: committed displacement for dash actions (rushes, hop-backs).</summary>
 	[Export] public DashComponent DashComponent { get; set; }
 	/// <summary>Optional: steals from the hero on a landed touch and flees with the loot (the nymph).</summary>
@@ -101,8 +100,6 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 			return;
 		}
 		Stats.Initialize(Definition);
-		ManaComponent.SetMana(Definition.MaxMana, Definition.MaxMana);
-		ManaComponent.RegenPerSecond = Definition.ManaRegenPerSecond;
 		DeathComponent.Xp = _level?.ThreatProfile?.Xp(Definition) ?? 0;
 		LootTableComponent.Profile = Definition.Loot;
 		EnemyBehaviorComponent.Profile = Definition.Behavior;

@@ -36,6 +36,7 @@ public partial class ItemSlotPanel : PanelContainer
 	private SlotTargetingState _targeting;
 	private ColorRect _colorRect;
 	private ItemIcon _icon;
+	private TextureRect _effectIcon;
 	private Preview _preview;
 	private Label _quantityLabel;
 	private Action _unsubscribeSlot = () => { };
@@ -89,6 +90,7 @@ public partial class ItemSlotPanel : PanelContainer
 		_glow ??= GetNode<Panel>("%Glow");
 		_colorRect ??= GetNode<ColorRect>("%ColorRect");
 		_icon ??= GetNode<ItemIcon>("%Icon");
+		_effectIcon ??= GetNode<TextureRect>("%EffectIcon");
 		_preview ??= _icon.Preview;
 		_quantityLabel ??= GetNode<Label>("%QuantityLabel");
 	}
@@ -193,6 +195,9 @@ public partial class ItemSlotPanel : PanelContainer
 			// A worn item's niche is lit gold.
 			ThemeTypeVariation = IsEquipped ? Worn : Empty;
 			_emptyIcon.Visible = false;
+			// Bolt stacks look alike, so each names its kind by its effect icon beside the count, as the hand slot does.
+			_effectIcon.Texture = (Slot.Item as CrossbowBolt)?.EffectIcon;
+			_effectIcon.Visible = _effectIcon.Texture != null;
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
 			_colorRect.Color = Slot.Item is EquipableItem { Quality: >= ItemQuality.Magic } equipment
@@ -207,6 +212,7 @@ public partial class ItemSlotPanel : PanelContainer
 			ThemeTypeVariation = Empty;
 			_emptyIcon.Texture = EmptyIcon;
 			_emptyIcon.Visible = EmptyIcon != null;
+			_effectIcon.Visible = false;
 			_colorRect.Color = DefaultColor;
 		}
 	}

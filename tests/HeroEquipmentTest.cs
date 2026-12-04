@@ -96,7 +96,7 @@ public class HeroEquipmentTest
 	[TestCase]
 	public void TheMenuPreviewDressesEachClassInItsStartingGear()
 	{
-		foreach (CharacterClass characterClass in CharacterCatalog.LoadDefault().Classes)
+		foreach (CharacterClass characterClass in TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath).Classes)
 		{
 			Node3D model = AutoFree(CharacterModel.Instantiate(characterClass));
 			CharacterModel.Dress(model, characterClass);

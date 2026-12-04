@@ -24,7 +24,7 @@ Body armor (`Chest`) and helmets (`Head`) are `Armor` items in [scenes/items/arm
 
 Maximum mana is the stat sheet's `BaseMaxMana` plus `ManaPerIntelligence` per point of Intelligence plus `MaxMana` modifiers, so Intelligence gear deepens the pool. `ManaRegenRate` regenerates a fraction of the maximum per second, so a deeper pool also refills faster. The actor's `ManaComponent` holds current mana and regenerates it in gameplay time, processing only while below the maximum. The component owns current mana: `PlayerStatsController` pushes the maximum and regeneration into it, hands it the starting or saved value at spawn and after a load (once equipment and buffs have set the final maximum), and copies every change back into `PlayerStats.Mana`, which is saved beside health and shown by the HUD's mana bar. Lowering the maximum clamps current mana; raising it never refills. A new run starts full. A wand's or staff's spell spends it (see [weapon attacks](weapon-attack-system.md)); missiles are free.
 
-Monster definitions provide their own fixed maximum and regeneration for innate spells. Each `MonsterSpellAction` chooses whether that activation pays its `SpellDefinition` cost; scroll and potion sources still pay through their own item-use rules, not the player's or monster's mana pool.
+Monsters have no mana; their spells cost none and are limited by cooldowns. Scrolls and potions pay through their own item-use rules, not the player's mana pool.
 
 ## Buffs and status conditions
 

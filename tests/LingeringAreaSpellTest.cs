@@ -63,7 +63,7 @@ public partial class LingeringAreaSpellTest
 		// The storm drops shards for ~2.5 s; evenly spread ones reach a target this close several times.
 		await TestFactories.AwaitPhysicsUntil(runner, () => 50 - target.HealthComponent.CurrentHealth >= 2 * shard);
 		float taken = 50 - target.HealthComponent.CurrentHealth;
-		AssertFloat(Mathf.PosMod(taken, shard)).IsEqualApprox(0, .001);
+		AssertFloat(taken / shard).IsEqualApprox(Mathf.Round(taken / shard), .001); // whole shards: armor took nothing
 		AssertBool(target.ActionGate.IsStaggered).IsFalse();
 	}
 
@@ -84,6 +84,8 @@ public partial class LingeringAreaSpellTest
 		await TestFactories.AwaitAreaContact(runner, spell.VisualScene, spell.Definition.RadiusByLevel[0]);
 		AssertFloat(inside.HealthComponent.CurrentHealth).IsEqual(50 - hit);
 		AssertFloat(outside.HealthComponent.CurrentHealth).IsEqual(50);
+		AssertBool(TestFactories.IsExposed(inside)).IsTrue();
+		AssertBool(TestFactories.IsExposed(outside)).IsFalse();
 		// The wall stays where it was cast when the caster walks away, and catches an enemy that steps in.
 		harness.Player.GlobalPosition = cast + new Vector3(0, 0, 6);
 		outside.GlobalPosition = cast + new Vector3(-1.5f, 0, 0);

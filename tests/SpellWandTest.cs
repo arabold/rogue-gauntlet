@@ -11,8 +11,9 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Spell wands through the real player: the secondary action casts the wand's bound spell at its tier for mana, once per
-/// press; an unaffordable cast is rejected without spending or firing missiles; interrupting the wind-up keeps the mana
-/// spent; and removing the wand ends its spell. Also the spell roll, item names, tooltips and saves.
+/// press; missiles that damage refill the mana; an unaffordable cast is rejected without spending or firing missiles;
+/// interrupting the wind-up keeps the mana spent; and removing the wand ends its spell. Also the spell roll, item names,
+/// tooltips and saves.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class SpellWandTest
@@ -51,6 +52,29 @@ public partial class SpellWandTest
 
 		AssertString(harness.Player.AttackController.LastResult).IsEqual("Cast");
 		AssertFloat(mana.CurrentMana).IsEqual(50 - cost);
+	}
+
+	[TestCase]
+	public async Task MissilesThatDamageRestoreManaAndMissesRestoreNone()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var (harness, _) = await EquipWand(runner, FireballPath);
+		TestFactories.MovePracticeTargetAway(harness);
+		var player = harness.Player;
+		var mana = player.ManaComponent;
+		mana.CurrentMana = 0;
+
+		// A volley at nothing flies out and restores nothing.
+		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !player.AttackController.IsAttacking);
+		await TestFactories.AwaitPhysicsSeconds(runner, 2);
+		AssertFloat(mana.CurrentMana).IsEqual(0);
+
+		// A volley that damages a monster refills the pool its spell spends.
+		var target = await SpawnTarget(runner, player.MovementComponent.LookAtDirection * 3);
+		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 50);
+		AssertFloat(mana.CurrentMana).IsGreater(0);
 	}
 
 	[TestCase]
@@ -122,13 +146,13 @@ public partial class SpellWandTest
 		var player = harness.Player;
 		var fireballDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/fire/fireball_combat.tres");
 		AssertArray(TooltipLines(wand, player))
-			.Contains("Fireball (Level 1)", "10 mana per cast", SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
+			.Contains("Fireball (Level 1)", $"{wand.BoundSpell.ManaCost(1):0} mana per cast", SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
 
 		// A staff in the backpack quotes the damage it deals once it replaces the wand.
 		var staff = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
 		AssertBool(player.Inventory.TryAdd(staff).Success).IsTrue();
 		var quoted = TooltipLines(staff, player);
-		AssertArray(quoted).Contains("Chain Lightning (Level 4)", "15 mana per cast");
+		AssertArray(quoted).Contains("Chain Lightning (Level 4)", $"{staff.BoundSpell.ManaCost(4):0} mana per cast");
 		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, staff)), EquipmentSlot.WeaponHand);
 		AssertBool(player.SpellCaster.IsBoundTo(staff)).IsTrue();
 		AssertArray(TooltipLines(staff, player)).IsEqual(quoted);
@@ -240,7 +264,8 @@ public partial class SpellWandTest
 		var player = harness.Player;
 		var actions = player.ActionManager;
 		player.Stats.ManaRegenRate = 0;
-		player.ManaComponent.CurrentMana = 100;
+		player.Stats.BaseMaxMana = 200; // both casts, whatever they cost
+		player.ManaComponent.CurrentMana = 200;
 		EquipBoth(player, Wand(CooldownSpell(FireballPath, 1.5f)), Wand(CooldownSpell(FireNovaPath, 1.5f)));
 
 		// The off-hand wand (L) casts; the main-hand wand (K) cannot interrupt its wind-up.

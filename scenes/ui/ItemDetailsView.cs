@@ -8,6 +8,8 @@ using Godot;
 public partial class ItemDetailsView : VBoxContainer
 {
 	private const int MinWidth = 220;
+	/// <summary>Side of a bolt's effect icon, a little over two lines tall.</summary>
+	private const int EffectIconSize = 48;
 	private static readonly Color CursedColor = new("e05252");
 	private static readonly Color UncursedColor = new(0.7f, 0.7f, 0.7f);
 	private static readonly Color SpellColor = new("8fb8ff");
@@ -42,6 +44,24 @@ public partial class ItemDetailsView : VBoxContainer
 
 		Color qualityColor = ItemQualityPalette.Color(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
+
+		if (item is CrossbowBolt bolt)
+		{
+			if (bolt.EffectIcon != null)
+			{
+				AddChild(new TextureRect
+				{
+					Texture = bolt.EffectIcon,
+					CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize),
+					ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+					StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+					SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+				});
+			}
+			foreach (string line in bolt.Describe()) AddLine(line);
+			if (ReferenceEquals(viewer?.Inventory?.LoadedBolts?.Item, bolt)) AddLine("Loaded");
+			return;
+		}
 
 		if (item is not EquipableItem equipable)
 		{

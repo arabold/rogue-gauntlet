@@ -318,6 +318,9 @@ public static partial class TestFactories
 		return actor;
 	}
 
+	/// <summary>Whether an area spell's mark is on <paramref name="actor"/> (<see cref="HitVulnerabilityProfile.Exposed"/>).</summary>
+	public static bool IsExposed(EnemyBase actor) => actor.BuffController.HasCondition(actor.HurtBoxComponent.Vulnerability.Exposed);
+
 	/// <summary>Give a contact fixture stable health and prevent movement during assertions.</summary>
 	public static void PrepareCombatMonster(EnemyBase actor)
 	{

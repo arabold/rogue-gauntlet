@@ -21,7 +21,7 @@ public class ShieldAttachmentTest
 	public void EveryClassModelHasTheShieldSocketAtItsNativeShieldPose()
 	{
 		var grip = TestFactories.Load<WeaponGrip>(ShieldGrip);
-		foreach (CharacterClass characterClass in CharacterCatalog.LoadDefault().Classes)
+		foreach (CharacterClass characterClass in TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath).Classes)
 		{
 			Node3D model = AutoFree(CharacterModel.Instantiate(characterClass));
 			Skeleton3D skeleton = CharacterModel.FindSkeleton(model);

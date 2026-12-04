@@ -78,11 +78,14 @@ public partial class ActionSlot : Node
 	/// <summary>
 	/// Resolve weapon animation/timing before accepting an action or publishing its cooldown, and report whether
 	/// it was accepted. <paramref name="chain"/> lets the next primary combo step replace this slot's own attack;
-	/// the action gate decides whether the attack's current phase allows that.
+	/// the action gate decides whether the attack's current phase allows that. While a shot holds its aim
+	/// (<see cref="AttackController.CanRefire"/>) any attack refires: it may replace either attack slot's shot and skips
+	/// the raise (the action's delay).
 	/// </summary>
 	public bool TryPerformAction(Player player, bool chain = false)
 	{
-		bool replacing = chain && IsPerformingAction && !IsDelayed && !IsOnCooldown;
+		bool refire = player.AttackController?.CanRefire == true;
+		bool replacing = (chain || refire) && IsPerformingAction && !IsDelayed && !IsOnCooldown;
 		if (AssignedAction == null || IsDelayed || (IsPerformingAction && !replacing) || IsOnCooldown || player.IsDead || player.IsHit) return false;
 		if (AssignedAction is SpellCastAction spellCast && player.ActionManager?.IsWandOnCooldown(spellCast.Focus?.InstanceId) == true)
 		{
@@ -100,7 +103,7 @@ public partial class ActionSlot : Node
 		}
 
 		double duration = attack?.Duration ?? action.PerformDuration;
-		double delay = action.Delay;
+		double delay = refire ? 0 : action.Delay;
 		double cooldown = action.CooldownDuration;
 		if (!double.IsFinite(delay) || !double.IsFinite(duration) || !double.IsFinite(cooldown)
 			|| delay < 0 || duration < 0 || cooldown < 0) return false;
@@ -110,7 +113,7 @@ public partial class ActionSlot : Node
 		ActorActionPhase initialPhase = (delay > 0 || attackAction != null) ? ActorActionPhase.WindUp : ActorActionPhase.Active;
 		var lease = ActorActionLease.None;
 		if (player.ActionGate != null
-			&& player.ActionGate.TryAcquire(kind, initialPhase, reason => CancelExecution(reason), out lease) != ActorActionRequestResult.Success)
+			&& player.ActionGate.TryAcquire(kind, initialPhase, reason => CancelExecution(reason), out lease, refire) != ActorActionRequestResult.Success)
 		{
 			return false;
 		}

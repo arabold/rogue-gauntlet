@@ -23,6 +23,8 @@ public partial class ItemSpawnTool : DebugTool
 {
 	/// <summary>How far a spawned item is thrown: the default monster drop distance.</summary>
 	private const float DropDistance = 1.5f;
+	/// <summary>Crossbow bolts come as a bundle, as a stack found in the dungeon does; anything else comes alone.</summary>
+	private const int BoltBundle = 10;
 
 	/// <summary>
 	/// Category label to the res:// folder its submenu lists: every <c>.tres</c> item in the folder or its subfolders, so an
@@ -43,6 +45,7 @@ public partial class ItemSpawnTool : DebugTool
 		{ "Drinks", "res://scenes/items/food/drink/" },
 		{ "Gold", "res://scenes/items/gold/" },
 		{ "Lamps and torches", "res://scenes/items/tools/lamp/" },
+		{ "Crossbow bolts", "res://scenes/items/bolts/" },
 	};
 
 	/// <summary>
@@ -175,7 +178,7 @@ public partial class ItemSpawnTool : DebugTool
 
 		var pickup = player.LootableItemScene.Instantiate<LootableItem>();
 		pickup.Item = item;
-		pickup.Quantity = 1;
+		pickup.Quantity = SpawnQuantity(item);
 		Vector3 origin = player.GlobalPosition - player.GlobalTransform.Basis.Z.Normalized() * 2.0f;
 		Vector3 source = world.FindFreePositionNear(origin);
 		pickup.ThrowFrom(source);
@@ -202,7 +205,7 @@ public partial class ItemSpawnTool : DebugTool
 			GD.PrintErr($"{item.Name} cannot be equipped.");
 			return false;
 		}
-		if (!player.InventoryController.PickupItem(item))
+		if (!player.InventoryController.PickupItem(item, SpawnQuantity(item)))
 		{
 			GD.PrintErr($"{item.Name} does not fit in the backpack.");
 			return false;
@@ -242,6 +245,9 @@ public partial class ItemSpawnTool : DebugTool
 		}
 		return packed;
 	}
+
+	/// <summary>How many of <paramref name="item"/> one spawn delivers.</summary>
+	private static int SpawnQuantity(Item item) => item is CrossbowBolt ? BoltBundle : 1;
 
 	/// <summary>Delivers <paramref name="item"/> the way <see cref="Delivery"/> says.</summary>
 	public bool Deliver(Item item) => Delivery switch

@@ -9,6 +9,6 @@ script = ExtResource("script")
 DisplayName = "Meteor"
 ItemTitle = "of Meteors"
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(40, 40, 40, 40, 40)
+ManaCostByLevel = PackedFloat32Array(49, 55, 61, 67, 73)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

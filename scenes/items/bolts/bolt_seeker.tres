@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CrossbowBolt" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/bolts/CrossbowBolt.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_seeker.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://scenes/items/bolts/projectiles/seeker_bolt.tscn" id="projectile"]
+[ext_resource type="Texture2D" path="res://scenes/items/bolts/icons/seeker.svg" id="effect_icon"]
+
+[resource]
+script = ExtResource("script")
+DamageScale = 1.6
+HomingTurnRate = 540.0
+HomingDelay = 0.05
+ProjectileScene = ExtResource("projectile")
+Name = "Seeker Bolts"
+Scene = ExtResource("scene")
+EffectIcon = ExtResource("effect_icon")
+Value = 20
+metadata/_custom_type_script = ExtResource("script")

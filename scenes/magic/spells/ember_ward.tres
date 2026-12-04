@@ -9,6 +9,6 @@ script = ExtResource("script")
 DisplayName = "Ember Ward"
 ItemTitle = "of Ember Ward"
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(25, 25, 25, 25, 25)
+ManaCostByLevel = PackedFloat32Array(42, 53, 61, 68, 74)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

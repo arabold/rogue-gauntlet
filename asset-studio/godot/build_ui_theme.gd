@@ -15,6 +15,7 @@ const MUTED := Color("cdbb9a")
 const GOLD := Color("e9c06a")
 const GOLD_TEXT := Color("3a2408")
 const DANGER := Color("ff8f7a")
+const EXPOSED := Color("e0761e")
 const SHADOW := Color(0, 0, 0, 0.6)
 
 var display: FontVariation
@@ -308,18 +309,23 @@ func _bars(theme: Theme) -> void:
 	theme.set_stylebox("background", "EnemyPoiseFill", empty)
 	theme.set_type_variation("EnemyHealthFill", "HealthBar")
 	theme.set_stylebox("background", "EnemyHealthFill", empty)
-	var health_fill := theme.get_stylebox("fill", "HealthBar") as StyleBoxFlat
-	for ends in [["EnemyHealthFillLeft", false, true], ["EnemyHealthFillCenter", true, true],
-			["EnemyHealthFillRight", true, false]]:
-		var fill := health_fill.duplicate() as StyleBoxFlat
-		if ends[1]:
-			fill.corner_radius_top_left = 0
-			fill.corner_radius_bottom_left = 0
-		if ends[2]:
-			fill.corner_radius_top_right = 0
-			fill.corner_radius_bottom_right = 0
-		theme.set_type_variation(ends[0], "EnemyHealthFill")
-		theme.set_stylebox("fill", ends[0], fill)
+	# An exposed monster's fill turns the orange of the rear hits it now takes (FloatingHealthBar picks it).
+	var exposed_fill := _bar_fill(EXPOSED)
+	theme.set_type_variation("ExposedHealthFill", "EnemyHealthFill")
+	theme.set_stylebox("fill", "ExposedHealthFill", exposed_fill)
+	for look in [["EnemyHealthFill", theme.get_stylebox("fill", "HealthBar")], ["ExposedHealthFill", exposed_fill]]:
+		var base: String = look[0]
+		var base_fill := look[1] as StyleBoxFlat
+		for ends in [["Left", false, true], ["Center", true, true], ["Right", true, false]]:
+			var fill := base_fill.duplicate() as StyleBoxFlat
+			if ends[1]:
+				fill.corner_radius_top_left = 0
+				fill.corner_radius_bottom_left = 0
+			if ends[2]:
+				fill.corner_radius_top_right = 0
+				fill.corner_radius_bottom_right = 0
+			theme.set_type_variation(base + ends[0], base)
+			theme.set_stylebox("fill", base + ends[0], fill)
 
 
 func _bar_fill(color: Color) -> StyleBoxFlat:

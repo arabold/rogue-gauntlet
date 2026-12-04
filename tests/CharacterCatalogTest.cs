@@ -16,7 +16,7 @@ public partial class CharacterCatalogTest
 	[TestCase]
 	public void FindByIdResolvesKnownAndRejectsUnknownIds()
 	{
-		CharacterCatalog catalog = CharacterCatalog.LoadDefault();
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 
 		AssertObject(catalog.DefaultClass).IsSame(catalog.Classes[0]);
 		AssertObject(catalog.FindById(catalog.Classes[^1].Id)).IsSame(catalog.Classes[^1]);
@@ -28,7 +28,7 @@ public partial class CharacterCatalogTest
 	[TestCase]
 	public void EveryClassIsCompletelyAuthored()
 	{
-		CharacterCatalog catalog = CharacterCatalog.LoadDefault();
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 
 		AssertInt(catalog.Classes.Count).IsGreater(0);
 		foreach (CharacterClass characterClass in catalog.Classes)
@@ -46,7 +46,7 @@ public partial class CharacterCatalogTest
 	[TestCase]
 	public void StartingEquipmentStaysInTheFirstTier()
 	{
-		foreach (CharacterClass characterClass in CharacterCatalog.LoadDefault().Classes)
+		foreach (CharacterClass characterClass in TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath).Classes)
 		{
 			foreach (var slot in characterClass.StartingItems)
 			{
@@ -111,7 +111,7 @@ public partial class CharacterCatalogTest
 	[TestCase]
 	public void StartingInventoryIsACopyOfTheDefinition()
 	{
-		CharacterCatalog catalog = CharacterCatalog.LoadDefault();
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 		CharacterClass first = catalog.Classes[0];
 
 		Inventory inventory = first.CreateStartingInventory(20);
@@ -126,7 +126,7 @@ public partial class CharacterCatalogTest
 	[TestCase]
 	public void StartingWeaponsAreWorn()
 	{
-		foreach (CharacterClass characterClass in CharacterCatalog.LoadDefault().Classes)
+		foreach (CharacterClass characterClass in TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath).Classes)
 		{
 			var weapons = characterClass.CreateStartingInventory(20).Items.Select(slot => slot.Item).OfType<Weapon>().ToArray();
 			AssertArray(weapons).OverrideFailureMessage($"{characterClass.Id} starts without a weapon").IsNotEmpty();

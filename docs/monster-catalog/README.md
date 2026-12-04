@@ -4,6 +4,8 @@ The tables list every monster the dungeon spawns, realm by realm. Gameplay defin
 
 The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one file per pack in `packs/`) prices each floor's packs against its budget. Availability lists the depths where a pack's placement introduces it. Placements with an open window return on deeper floors at a third of their weight, together at most a quarter of a floor's draws. Gatekeepers, nests and mimics stay with their realm (`*_encounters.tres`). The realm's second floor turns its first two encounters into destructible nests, and its last floor holds its gatekeeper, if it has one.
 
+Each Role names the monster's spells. They are the monster's own resources, not the hero's ([shared spell definitions](../weapon-attack-system.md#shared-spell-definitions)): one level, no mana, a cooldown on the casting action, one shot with its full splash, no relay through the caster and no Exposed mark.
+
 ## Garrison, depths 1–5
 
 | Monster definition | Role | Availability |
@@ -11,13 +13,13 @@ The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one fi
 | [Skeleton Minion](../../scenes/enemies/skeleton/skeleton_minion_definition.tres) | Direct melee | Depths 1–5 |
 | [Skeleton Warrior](../../scenes/enemies/skeleton/skeleton_warrior_definition.tres) | Melee with guard, dodge and conditional riposte | Depths 1–5 |
 | [Skeleton Crossbowman](../../scenes/enemies/skeleton/skeleton_crossbow_definition.tres) | Projectile-only distance fighter | Depths 2–5 |
-| [Skeleton Mage](../../scenes/enemies/skeleton/skeleton_mage_definition.tres) | Missile volleys, fireballs, ally healing, self healing and empowerment | Depths 3–5 |
+| [Skeleton Mage](../../scenes/enemies/skeleton/skeleton_mage_definition.tres) | Missile volleys and Fireball; Regenerate and Rage on allies, Healing Light on itself | Depths 3–5 |
 | [Ghoul](../../scenes/enemies/undead/ghoul_definition.tres) | Quick melee skirmisher. Rakes or strikes upward with its claws, then backs away | Paired with a Zombie Walker on depths 3–4 |
 | [Zombie Walker](../../scenes/enemies/undead/zombie_walker_definition.tres) | Slow, sturdy melee pursuer with a wind-up body blow | Alone on depths 3–5 or with a Ghoul on depths 3–4 |
 | [Plague Rat](../../scenes/enemies/rat/rat_definition.tres) | Venomous bite and rush, then retreat; bounded low-health override | Depths 1–5 and bone nests |
 | [Spiderling](../../scenes/enemies/spider/spiderling_definition.tres) | Swarmer: small spider in broods; venomous bite and rush, then darts back | Broods of three from depth 3, swarms of five from depth 4 |
 | [Giant Spider](../../scenes/enemies/spider/giant_spider_definition.tres) | As large as the hero: spits webbing that holds the hero fast for 2 s, pounces on a webbed hero and bites with venom, then darts back | Alone from depth 5 |
-| [Forsaken Warden](../../scenes/enemies/forsaken_warden/forsaken_warden_definition.tres) | Gatekeeper: sword and guard with conditional riposte | Depth 5 |
+| [Forsaken Warden](../../scenes/enemies/forsaken_warden/forsaken_warden_definition.tres) | Gatekeeper: sword and guard with conditional riposte; from its second phase it stomps a Tremor at a hero within 7 m | Depth 5 |
 
 ## Prison, depths 6–10
 
@@ -27,8 +29,8 @@ The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one fi
 | [Nymph](../../scenes/enemies/nymph/nymph_definition.tres) | Thief: jabs and kicks; her first damaging hit steals a pack item, then she runs and blinks away and vanishes with it unless killed first | Depths 6–10, at most one a floor |
 | [Orc Warrior](../../scenes/enemies/orc/orc_warrior_definition.tres) | Armored melee grunt: chop, diagonal and sweep swings | Depths 6–10 |
 | [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Shooter: keeps his distance throwing javelins, stabs up close | Depths 6–10 |
-| [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys, heals allies and himself, hastes nearby orcs | Depths 6–10 |
-| [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte | Depths 6–10 |
+| [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys; Regenerate and Haste on nearby orcs, Healing Light on himself | Depths 6–10 |
+| [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte; rallies nearby orcs with Rage (+25% damage for 30 s) | Depths 6–10 |
 | [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through discovered closed doors and walls with walkable floor on both sides. Its chilling touch slows the hero one step further each time it lands, then freezes them for 1.5 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
 | [The Minotaur](../../scenes/enemies/minotaur/minotaur_definition.tres) | Gatekeeper: punches, a guard-breaking smash and a lane-warned charge that staggers it against walls; faster charges below half health | Depth 10 |
 

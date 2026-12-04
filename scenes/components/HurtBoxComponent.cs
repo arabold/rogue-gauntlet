@@ -136,7 +136,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		float armorReduction = 0;
 		HitReaction? reaction = null;
 		var zone = HitZone.Front;
-		bool unaware = false;
+		bool unaware = false, exposed = false;
 		float hitStopScale = 1;
 		bool reactionSuppressed = false;
 		bool lethal = false;
@@ -149,7 +149,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 				("traits", snapshot.DefenseTraits.ToString()), ("incoming", CombatTrace.Vector(snapshot.IncomingDirection)),
 				("raw_damage", snapshot.Amount), ("armor", Armor),
 				("armor_reduction", armorReduction), ("poise_damage", snapshot.PoiseDamage), ("reaction", reaction?.ToString() ?? "None"),
-				("poise", Poise?.Current), ("zone", zone.ToString()), ("unaware", unaware), ("critical", snapshot.Critical),
+				("poise", Poise?.Current), ("zone", zone.ToString()), ("exposed", exposed), ("unaware", unaware), ("critical", snapshot.Critical),
 				("outcome", outcome.ToString()), ("damage", amount), ("health", HealthComponent?.CurrentHealth));
 			var emphasis = outcome != DamageOutcome.Damaged ? DamageEmphasis.None
 				: (snapshot.Critical ? DamageEmphasis.Critical : 0) | (zone == HitZone.Rear ? DamageEmphasis.Rear : 0)
@@ -191,6 +191,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 		// Blocked and guard-broken contacts both carry the guard's reduced amount; the guard owns their reaction.
 		bool isDefended = defenseEval.Outcome is DamageOutcome.Blocked or DamageOutcome.GuardBroken;
+		bool pushes = !isDefended && float.IsFinite(contact.ForcedPush) && contact.ForcedPush > 0;
 		if (Invulnerable) return isDefended ? Resolved(defenseEval.Outcome, 0f) : Resolved(DamageOutcome.Invulnerable, 0f);
 
 		float incomingAmount = isDefended ? defenseEval.Amount : contact.Amount;
@@ -199,13 +200,19 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		unaware = !isDefended && Awareness?.IsUnaware == true;
 		if (!isDefended && Vulnerability != null && contact.DeliveryKind is DamageDeliveryKind.DirectMelee or DamageDeliveryKind.Projectile)
 		{
-			zone = HitZones.Classify(Facing, contact.IncomingDirection, Vulnerability.FrontHalfAngle, Vulnerability.RearHalfAngle);
+			// An exposed defender takes every direct hit as one rear hit, whatever side it comes from.
+			exposed = Vulnerability.Exposed != null && Buffs?.HasCondition(Vulnerability.Exposed) == true;
+			zone = exposed ? HitZone.Rear
+				: HitZones.Classify(Facing, contact.IncomingDirection, Vulnerability.FrontHalfAngle, Vulnerability.RearHalfAngle);
 			// Rear and sneak bonuses do not stack; the larger applies.
 			incomingAmount *= Mathf.Max(zone == HitZone.Rear ? Vulnerability.RearDamageMultiplier : 1, unaware ? Vulnerability.UnawareDamageMultiplier : 1);
 			if (zone == HitZone.Rear) poiseDamage *= Vulnerability.RearPoiseMultiplier;
 			if (unaware && Vulnerability.UnawareBreaksPoise) poiseDamage = float.PositiveInfinity;
 			if (zone == HitZone.Rear || unaware) hitStopScale = Vulnerability.EmphasisHitStopScale;
 		}
+		// A push the defender resists wears down its poise instead; a frozen defender reacts to nothing, so keeps it.
+		if (pushes && MovementComponent?.ResistsKnockback == true && Poise?.IsAvailable == true)
+			poiseDamage += contact.ForcedPush * Poise.Definition.ResistedPushPoise;
 		// A staggered defender (poise break or parry) is the punish window: its hits land harder before armor.
 		if (Poise?.IsAvailable == true && Poise.ActionGate.IsStaggered)
 			incomingAmount *= Poise.Definition.StaggeredDamageMultiplier;
@@ -227,7 +234,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 		if (finalDamage <= 0)
 		{
-			if (!isDefended && float.IsFinite(contact.ForcedPush) && contact.ForcedPush > 0) MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+			if (pushes) MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
 			return isDefended ? Complete(defenseEval.Outcome, 0f) : Complete(DamageOutcome.Absorbed, 0f);
 		}
 
@@ -241,8 +248,10 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		reactionSuppressed = defenseEval.SuppressHitStun || statusLocked || contact.SuppressHitReaction || caught;
 		if (!reactionSuppressed)
 			reaction = ReactToHit(contact, poiseDamage, finalDamage);
-		if (!isDefended && float.IsFinite(contact.ForcedPush) && contact.ForcedPush > 0 && !lethal)
+		if (pushes && !lethal)
 			MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+		if (!isDefended && !lethal && contact.ExposeSeconds > 0 && Vulnerability?.Exposed != null)
+			Buffs?.ApplyStatus(Vulnerability.Exposed, this, contact.ExposeSeconds);
 		if (!isDefended && !lethal
 			&& contact.DeliveryKind is DamageDeliveryKind.DirectMelee or DamageDeliveryKind.Projectile)
 			ApplyOnHitStatuses(contact, random);

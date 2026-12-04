@@ -19,7 +19,7 @@ public partial class BuyTab : TradeTab
 			var panel = Grid.GetChild<ItemSlotPanel>(i);
 			if (panel.Slot?.Item != offer)
 			{
-				panel.SetItem(new InventoryItemSlot { Item = offer }, false);
+				panel.SetItem(new InventoryItemSlot { Item = offer, Quantity = Shop.OfferQuantity(offer) }, false);
 			}
 			panel.Selectable = true;
 			panel.Dimmed = Shop.IsSold(offer);

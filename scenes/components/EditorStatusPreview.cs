@@ -87,15 +87,8 @@ public partial class EditorStatusPreview : Node
 		return false;
 	}
 
-	private static SurfaceAppearanceProfile SurfaceFor(WorldEffectDefinition effect)
-	{
-		if (effect.Scene == null) return null;
-		var state = effect.Scene.GetState();
-		if (state.GetNodeCount() == 0) return null;
-		for (int i = 0; i < state.GetNodePropertyCount(0); i++)
-			if (state.GetNodePropertyName(0, i) == "Surface") return state.GetNodePropertyValue(0, i).AsGodotObject() as SurfaceAppearanceProfile;
-		return null;
-	}
+	private static SurfaceAppearanceProfile SurfaceFor(WorldEffectDefinition effect) =>
+		effect.Scene?.RootProperty("Surface").AsGodotObject() as SurfaceAppearanceProfile;
 
 	private void OnNodeAdded(Node node) { if (IsInstanceValid(Target) && Target.IsAncestorOf(node)) _dirty = true; }
 	private void OnNodeRemoved(Node node) { if (_preview.Contains(node)) _dirty = true; }

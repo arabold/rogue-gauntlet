@@ -73,11 +73,10 @@ public partial class LingeringAreaField : Node3D
 			Array.Copy(_currentHeads, _previousHeads, count);
 		}
 		_touched.Clear();
-		float contactRadiusSq = _definition.FlameContactRadius * _definition.FlameContactRadius;
 		foreach (var target in targets)
 		{
 			if ((!_lastFlameHit.TryGetValue(target, out double next) || _clock >= next)
-				&& TouchesFlame(target.GlobalPosition, _currentHeads, count, contactRadiusSq))
+				&& TouchesFlame(target, _currentHeads, count))
 				_touched.Add(target);
 		}
 		if (_touched.Count > 0) Resolve(_touched.ToArray(), _cast.Origin, (target, result) =>
@@ -99,7 +98,7 @@ public partial class LingeringAreaField : Node3D
 		while (_shards.Count > 0 && _shards.Peek().Due <= _clock)
 		{
 			Vector3 point = _shards.Dequeue().Point;
-			var struck = targets.Where(target => new Vector2(target.GlobalPosition.X - point.X, target.GlobalPosition.Z - point.Z).Length() <= _definition.ShardHitRadius).ToArray();
+			var struck = targets.Where(target => AreaSpellTargets.Reaches(target, point, _definition.ShardHitRadius)).ToArray();
 			if (struck.Length > 0) Resolve(struck, point);
 			if (_ended) return;
 		}
@@ -141,14 +140,16 @@ public partial class LingeringAreaField : Node3D
 			DefenseTraits = AttackDefenseTraits.Guardable, DeliveryKind = DamageDeliveryKind.AreaImpact,
 			Element = _definition.Kind == LingeringAreaKind.SolarFlares ? DamageElement.Fire : DamageElement.Water,
 			BypassArmor = hail, SuppressHitReaction = hail,
-			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0 };
+			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0, ExposeSeconds = _definition.ExposeSeconds };
 		AreaSpellTargets.Resolve(targets, _cast.World, origin, _cast.Facing, contact, _hit, _isActive, afterContact);
 	}
-	private bool TouchesFlame(Vector3 target, Vector3[] heads, int count, float contactRadiusSq)
+	/// <summary>Whether a flame head's path this tick passed within its contact radius of <paramref name="target"/>'s body edge.</summary>
+	private bool TouchesFlame(Node3D target, Vector3[] heads, int count)
 	{
+		float reach = _definition.FlameContactRadius + AreaSpellTargets.BodyRadius(target), contactRadiusSq = reach * reach;
 		for (int i = 0; i < count; i++)
 		{
-			Vector2 a = new(_previousHeads[i].X, _previousHeads[i].Z), b = new(heads[i].X, heads[i].Z), point = new(target.X, target.Z);
+			Vector2 a = new(_previousHeads[i].X, _previousHeads[i].Z), b = new(heads[i].X, heads[i].Z), point = new(target.GlobalPosition.X, target.GlobalPosition.Z);
 			Vector2 segment = b - a;
 			float t = segment.LengthSquared() > .00001f ? Mathf.Clamp((point - a).Dot(segment) / segment.LengthSquared(), 0, 1) : 0;
 			if (point.DistanceSquaredTo(a + segment * t) <= contactRadiusSq) return true;

@@ -9,28 +9,34 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Targeted deliveries preserve owner selection and delayed-hit cancellation. Cases cover the delivery kinds whose
-/// code paths differ; Rockfall and Meteor share the area-impact path and differ only in their falling visual.
+/// Targeted deliveries preserve owner selection and delayed-hit cancellation, strike one monster directly and splash the
+/// rest, and reach to the body's edge. Cases cover the delivery kinds whose code paths differ; Rockfall and Meteor share
+/// the strike path and differ only in their falling visual.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class TargetedSpellTest
 {
-	[TestCase("Fireball")]
-	[TestCase("Lightning Orb")]
-	[TestCase("Chain Lightning")]
-	public async Task ShotsBeyondAvailableTargetsDoNotCycleBack(string name)
+	/// <summary>
+	/// A level-3 cast at a lone monster: the shots beyond it fly a fan centred on it, so close by it takes all three in
+	/// full and far away one in full and the other two's splash. Chain Lightning's five hops relay back through the caster
+	/// every other hop: it, the caster, it, the caster, it.
+	/// </summary>
+	[TestCase("Fireball", 3f, 3f)]
+	[TestCase("Fireball", 10f, 2f)]
+	[TestCase("Lightning Orb", 3f, 3f)]
+	[TestCase("Lightning Orb", 10f, 2f)]
+	[TestCase("Chain Lightning", 3f, 3f)]
+	public async Task ALoneMonsterTakesTheFanByItsDistance(string name, float distance, float fullHits)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var target = await SpawnTarget(runner, new Vector3(0, 0, -3));
+		var target = await SpawnTarget(runner, new Vector3(0, 0, -distance));
+		target.HealthComponent.SetHealth(500, 500);
 		var spell = TestFactories.GetSpell<TargetedSpell>(harness, name);
-		int hits = 0;
-		target.HurtBoxComponent.DamageResolved += (_, _, _) => hits++;
 		AssertBool(TestFactories.CastSpell(harness, name, 3)).IsTrue();
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
-		// Three shots, one enemy: it takes exactly one strike; the excess shots scatter forward.
-		AssertInt(hits).IsEqual(1);
-		AssertFloat(target.HealthComponent.CurrentHealth).IsEqualApprox(50 - TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[2]), .01);
+		AssertFloat(target.HealthComponent.CurrentHealth)
+			.IsEqualApprox(500 - fullHits * TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[2]), .01);
 	}
 
 	[TestCase("Fireball")]
@@ -93,21 +99,44 @@ public partial class TargetedSpellTest
 		foreach (var target in targets) AssertFloat(target.HealthComponent.CurrentHealth).IsEqualApprox(oneStrike, .01);
 	}
 
+	/// <summary>The monster a shot strikes takes the full hit and its neighbour the splash share.</summary>
 	[TestCase("Fireball")]
 	[TestCase("Ice Lance")]
 	[TestCase("Lightning Orb")]
-	public async Task SplashSpellsDamageAdjacentEnemiesInBlast(string name)
+	public async Task TheMonsterStruckTakesTheHitAndItsNeighbourTheSplash(string name)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var primary = await SpawnTarget(runner, new Vector3(0, 0, -4), "Primary");
 		var bystander = await SpawnTarget(runner, new Vector3(1.2f, 0, -4), "Bystander");
 		var spell = TestFactories.GetSpell<TargetedSpell>(harness, name);
+		float hit = TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[0]);
 
 		AssertBool(TestFactories.CastSpell(harness, name, 1)).IsTrue();
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
-		AssertFloat(primary.HealthComponent.CurrentHealth).IsLess(50);
-		AssertFloat(bystander.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(primary.HealthComponent.CurrentHealth).IsEqualApprox(50 - hit, .01);
+		AssertFloat(bystander.HealthComponent.CurrentHealth).IsEqualApprox(50 - hit * spell.Definition.SplashDamageScale, .01);
+	}
+
+	/// <summary>A splash reaches to the body's edge: a big monster beside the strike is caught where a smaller one is not.</summary>
+	[TestCase]
+	public async Task ASplashReachesABigMonsterFartherOut()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Lightning Orb");
+		await SpawnTarget(runner, new Vector3(0, 0, -4), "Primary");
+		// Both stand 3 m beside the strike: past a standard body's reach of the 2.2 m splash, within a 1 m body's.
+		var small = await SpawnTarget(runner, new Vector3(-3, 0, -4), "Small");
+		var big = await SpawnTarget(runner, new Vector3(3, 0, -4), "Big");
+		var body = (CapsuleShape3D)big.BodyShape.Shape.Duplicate();
+		body.Radius = 1;
+		big.BodyShape.Shape = body;
+
+		AssertBool(TestFactories.CastSpell(harness, "Lightning Orb", 1)).IsTrue();
+		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
+		AssertFloat(small.HealthComponent.CurrentHealth).IsEqual(50);
+		AssertFloat(big.HealthComponent.CurrentHealth).IsLess(50);
 	}
 
 	[TestCase]
@@ -189,7 +218,7 @@ public partial class TargetedSpellTest
 	}
 
 	[TestCase]
-	public async Task ShotsWithoutATargetScatterForwardExceptFirst()
+	public async Task ShotsWithoutATargetFlyAFixedFanAhead()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
@@ -201,11 +230,12 @@ public partial class TargetedSpellTest
 		AssertBool(TestFactories.CastSpell(harness, "Fireball", 3)).IsTrue();
 		var shots = runner.Scene().FindChildren("*", "", true, false).OfType<Projectile>().Where(shot => shot.IsPhysicsProcessing()).ToArray();
 		AssertInt(shots.Length).IsEqual(3);
-		// The very first projectile flies straight ahead so directional casting works with no targets.
-		AssertFloat(shots[0].Direction.Dot(ahead)).IsGreater(.99f);
-		// Subsequent projectiles scatter randomly in the forward fan (SpreadAngle 60°, so within 30.1° of ahead).
-		for (int i = 1; i < shots.Length; i++)
-			AssertFloat(ahead.HorizontalAngleTo(shots[i].Direction)).IsLessEqual(30.1f);
+		// The first flies straight ahead so directional casting works with no targets; the rest fan out a spacing apart
+		// on alternate sides.
+		float spacing = TestFactories.GetSpell<TargetedSpell>(harness, "Fireball").Definition.ScatterSpacing;
+		float[] expected = [0, spacing, -spacing];
+		for (int i = 0; i < shots.Length; i++)
+			AssertFloat(Mathf.RadToDeg(ahead.SignedAngleTo(shots[i].Direction with { Y = 0 }, Vector3.Up))).IsEqualApprox(expected[i], .1f);
 	}
 
 	private static (ulong Frame, ulong Tick) Now() => (Engine.GetProcessFrames(), Engine.GetPhysicsFrames());
@@ -216,8 +246,8 @@ public partial class TargetedSpellTest
 		TestFactories.MovePracticeTargetAway(runner.Scene().GetNode<CombatHarness>("Instructions"));
 		var target = TestFactories.SpawnCombatMonster(runner.Scene(), position, name);
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(target);
-		// Rear and sneak bonuses would scale projectile damage; these cases check strike counts only.
-		target.HurtBoxComponent.Awareness = null; target.HurtBoxComponent.Vulnerability = null;
+		// Rear, sneak and staggered bonuses would scale direct hits; these cases count strikes only.
+		target.HurtBoxComponent.Awareness = null; target.HurtBoxComponent.Vulnerability = null; target.HurtBoxComponent.Poise = null;
 		return target;
 	}
 }

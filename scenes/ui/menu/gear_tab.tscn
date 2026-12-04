@@ -13,9 +13,10 @@
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_shield.png" id="13_shield"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_ring.png" id="14_ring"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/icon_amulet.png" id="15_amulet"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_bolt.png" id="16_bolt"]
 [ext_resource type="Texture2D" path="res://scenes/ui/menu/oval_shade.tres" id="20_oval"]
 
-[node name="Gear" type="Control" node_paths=PackedStringArray("HelmetSlot", "MainHandSlot", "ArmorSlot", "OffHandSlot", "LeftRingSlot", "AmuletSlot", "RightRingSlot", "Hero", "NameLabel", "Details", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "GearHeading", "GearGrid", "EmptyHint")]
+[node name="Gear" type="Control" node_paths=PackedStringArray("HelmetSlot", "MainHandSlot", "ArmorSlot", "OffHandSlot", "LeftRingSlot", "AmuletSlot", "RightRingSlot", "BoltsSlot", "Hero", "NameLabel", "Details", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "GearHeading", "GearGrid", "EmptyHint")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,6 +32,7 @@ OffHandSlot = NodePath("Columns/Worn/Slots/OffHandSlot")
 LeftRingSlot = NodePath("Columns/Worn/Slots/LeftRingSlot")
 AmuletSlot = NodePath("Columns/Worn/Slots/AmuletSlot")
 RightRingSlot = NodePath("Columns/Worn/Slots/RightRingSlot")
+BoltsSlot = NodePath("Columns/Worn/Slots/BoltsSlot")
 Hero = NodePath("Columns/Center/HeroView/Viewport/SubViewport/Hero")
 FallbackClass = ExtResource("5_class")
 NameLabel = NodePath("Columns/Center/Info/NameClip/NameLabel")
@@ -80,10 +82,9 @@ theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
 columns = 3
 
-[node name="TopLeft" type="Control" parent="Columns/Worn/Slots"]
-custom_minimum_size = Vector2(104, 104)
+[node name="BoltsSlot" parent="Columns/Worn/Slots" instance=ExtResource("2_slot")]
 layout_mode = 2
-mouse_filter = 2
+EmptyIcon = ExtResource("16_bolt")
 
 [node name="HelmetSlot" parent="Columns/Worn/Slots" instance=ExtResource("2_slot")]
 layout_mode = 2

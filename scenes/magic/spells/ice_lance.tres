@@ -10,6 +10,6 @@ DisplayName = "Ice Lance"
 ItemTitle = "of Ice Lances"
 Element = 1
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(10, 10, 10, 10, 10)
+ManaCostByLevel = PackedFloat32Array(23, 52, 61, 66, 73)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

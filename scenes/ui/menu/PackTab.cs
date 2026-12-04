@@ -5,9 +5,9 @@ using System.Linq;
 
 /// <summary>
 /// The run menu's Pack tab: everything the hero carries as a grid of niches, the four quick slots beneath it, and the
-/// selected item large on the right. Its prompts use the item, wear it, give it a quick slot or drop it. A scroll that
-/// needs a target (identify, enchant) turns the grid into a choice: what it cannot act on dims, the banner says what
-/// it asks for, and choosing an item is the answer.
+/// selected item large on the right. Its prompts use the item, wear it, load crossbow bolts, give it a quick slot or drop
+/// it. A scroll that needs a target (identify, enchant) turns the grid into a choice: what it cannot act on dims, the
+/// banner says what it asks for, and choosing an item is the answer.
 /// </summary>
 public partial class PackTab : ItemGridTab
 {
@@ -79,8 +79,8 @@ public partial class PackTab : ItemGridTab
 						yield return new MenuPrompt("Quick Slot", QuickActions);
 					}
 					break;
-				case EquipableItem equipable:
-					foreach (MenuPrompt prompt in WearPrompts(entry, equipable))
+				case EquipableItem or CrossbowBolt:
+					foreach (MenuPrompt prompt in WearPrompts(entry))
 					{
 						yield return prompt;
 					}

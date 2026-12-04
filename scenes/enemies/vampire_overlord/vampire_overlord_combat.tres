@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/HealthPhaseCondition.cs" id="phase"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/fireball.tres" id="fireball"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/frost_nova.tres" id="nova"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_fireball_spell.tres" id="fireball"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_frost_nova_spell.tres" id="nova"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 
@@ -29,7 +29,6 @@ Duration = 1.35
 Cooldown = 2.4
 MinDamage = 10.5
 MaxDamage = 21.5
-PaysMana = true
 
 [sub_resource type="Resource" id="frost_nova_cast"]
 resource_name = "Frost Nova"
@@ -44,7 +43,6 @@ Duration = 1.35
 Cooldown = 5.0
 MinDamage = 14.0
 MaxDamage = 21.5
-PaysMana = true
 
 [sub_resource type="Resource" id="fangs"]
 script = ExtResource("melee")

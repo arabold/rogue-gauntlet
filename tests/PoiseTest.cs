@@ -312,6 +312,33 @@ public class PoiseTest
 		AssertBool(movement.IsPushed).IsFalse();
 	}
 
+	/// <summary>
+	/// A spell's push that an actor resists (a gatekeeper) wears down its poise instead; a pushable actor is pushed and
+	/// keeps its poise, and a frozen one reacts to nothing, so its poise holds.
+	/// </summary>
+	[TestCase]
+	public void AResistedPushWearsDownPoiseUnlessTheActorIsFrozen()
+	{
+		var (hurtbox, gate, movement, _) = Actor();
+		var poise = hurtbox.Poise;
+		var push = Contact(1, 0, knockback: 0) with { DeliveryKind = DamageDeliveryKind.AreaImpact, ForcedPush = 1.5f };
+		movement.ResistsKnockback = true;
+		hurtbox.ResolveDamage(push);
+		AssertBool(movement.IsPushed).IsFalse();
+		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 1.5f * poise.Definition.ResistedPushPoise, .001);
+
+		poise.Restore();
+		movement.ResistsKnockback = false;
+		hurtbox.ResolveDamage(push);
+		AssertBool(movement.IsPushed).IsTrue();
+		AssertFloat(poise.Current).IsEqual(poise.Maximum);
+
+		movement.ResistsKnockback = true;
+		gate.SetStatusLock(this, true);
+		hurtbox.ResolveDamage(push);
+		AssertFloat(poise.Current).IsEqual(poise.Maximum);
+	}
+
 	[TestCase]
 	public void ForcedPushbackMovesButNeverShortensAStagger()
 	{

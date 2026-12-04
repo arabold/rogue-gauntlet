@@ -36,6 +36,9 @@ public partial class AreaDamageSpellTest
 		AssertFloat(blocked.HealthComponent.CurrentHealth).IsEqual(50);
 		AssertFloat(distant.HealthComponent.CurrentHealth).IsEqual(50);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(playerHealth);
+		// Only the monster the nova hit is exposed for the direct hits that follow.
+		AssertBool(TestFactories.IsExposed(hit)).IsTrue();
+		AssertBool(TestFactories.IsExposed(blocked) || TestFactories.IsExposed(distant)).IsFalse();
 	}
 
 	[TestCase]
@@ -43,8 +46,9 @@ public partial class AreaDamageSpellTest
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await SettleAtOrigin(runner);
-		var near = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(1, 0, 0), "Near");
-		var far = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-3, 0, 0), "Far");
+		// Rings reach to the body's edge, so the near monster stands clear of the ring's start.
+		var near = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Near");
+		var far = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-4.5f, 0, 0), "Far");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(near); TestFactories.PrepareCombatMonster(far);
 		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
@@ -61,7 +65,7 @@ public partial class AreaDamageSpellTest
 		AssertFloat(near.HealthComponent.CurrentHealth).IsEqual(50 - hit);
 		AssertFloat(far.HealthComponent.CurrentHealth).IsEqual(50 - hit);
 		// Pushed away from where the ring was cast.
-		AssertFloat(near.GlobalPosition.X).IsGreater(1.2);
+		AssertFloat(near.GlobalPosition.X).IsGreater(2.2);
 	}
 
 	[TestCase]
