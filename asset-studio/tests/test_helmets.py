@@ -129,6 +129,34 @@ class HelmetsTest(unittest.TestCase):
                 else:
                     self.assertLess(head_piece.verts[:, 1].min(), 1.00)
 
+    def test_rogue_hood_is_smooth_closed_and_open_at_neck(self):
+        hood = helmets.original("skeleton_rogue_hood")
+        stats = solid.inspect(hood.verts, hood.faces)
+        self.assertEqual(stats["components"], 1)
+        for key in ("boundary_edges", "nonmanifold_edges", "inconsistent_edges", "duplicate_faces"):
+            self.assertEqual(stats[key], 0, key)
+        self.assertGreater(stats["signed_volume"], 0.0)
+
+        tri = hood.verts[hood.faces]
+        fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
+        fc = tri.mean(axis=1)
+        r_fc = np.hypot(fc[:, 0], fc[:, 2])
+        ledge = (fn[:, 1] > 0.7) & (fc[:, 1] >= 0.25) & (fc[:, 1] <= 0.58) & (r_fc > 0.45)
+        self.assertEqual(int(ledge.sum()), 0)
+
+        origins = np.array([
+            [0.0, -0.5, 0.03],
+            [0.18, -0.5, 0.03],
+            [-0.18, -0.5, 0.03],
+            [0.0, -0.5, 0.21],
+            [0.0, -0.5, -0.15],
+        ])
+        dirs = np.tile([0.0, 1.0, 0.0], (len(origins), 1))
+        dists = kit.ray_distance(origins, dirs, hood.verts, hood.faces)
+        self.assertTrue(np.isfinite(dists).all())
+        self.assertTrue((dists > 0.90).all(), f"Expected open neck passage, got ray distances {dists}")
+
 
 if __name__ == "__main__":
     unittest.main()
