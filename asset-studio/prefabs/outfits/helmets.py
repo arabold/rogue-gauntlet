@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 from core import kit
-from core.export import corner_normals
+from core.export import corner_normals, gradient_coordinates
 from items import solid
 from prefabs.anatomy import heads
 from prefabs.details import wear
@@ -423,7 +423,101 @@ def _reach(centre, directions, verts, faces, spread=10.0, rays=24):
     return np.nanmedian(distance, axis=1)
 
 
-def harvest():
+def _clean_rogue_hood(verts, faces, slots):
+    """Remove KayKit's protruding mid-hood collar ledge, cut a watertight circular neck opening, and recompute
+    crease-aware normals and gradient UVs."""
+    wv, wf = solid.welded(verts, faces, tolerance=1e-4)
+    tri = wv[wf]
+    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
+    fc = tri.mean(axis=1)
+    r_fc = np.hypot(fc[:, 0], fc[:, 2])
+    ledge_f = set(np.where((fn[:, 1] > 0.7) & (fc[:, 1] >= 0.25) & (fc[:, 1] <= 0.58) & (r_fc > 0.45))[0].tolist())
+    assert len(ledge_f) > 0, "Expected collar ledge faces on skeleton_rogue_hood"
+
+    edge_to_faces = {}
+    for fi, t in enumerate(wf):
+        for k in range(3):
+            a, b = int(t[k]), int(t[(k + 1) % 3])
+            edge_to_faces.setdefault((min(a, b), max(a, b)), []).append(fi)
+
+    upper_ring, lower_ring = set(), set()
+    for fi in ledge_f:
+        t = wf[fi]
+        for k in range(3):
+            a, b = int(t[k]), int(t[(k + 1) % 3])
+            for o in edge_to_faces[(min(a, b), max(a, b))]:
+                if o not in ledge_f:
+                    (upper_ring if fc[o, 1] > fc[fi, 1] else lower_ring).update((a, b))
+
+    pinch = upper_ring & lower_ring
+    lower_only = lower_ring - pinch
+    upper_only = upper_ring - pinch
+
+    remap = np.arange(len(wv))
+    for lv in lower_only:
+        cands = sorted(
+            (np.linalg.norm(wv[int(u)] - wv[lv]), int(u))
+            for fi in ledge_f if lv in wf[fi]
+            for u in wf[fi] if int(u) in upper_only
+        )
+        remap[lv] = cands[0][1]
+
+    wf_clean = remap[wf]
+    keep = (wf_clean[:, 0] != wf_clean[:, 1]) & (wf_clean[:, 1] != wf_clean[:, 2]) & (wf_clean[:, 0] != wf_clean[:, 2])
+    wf_clean = wf_clean[keep]
+
+    adj = [set() for _ in range(len(wv))]
+    for t in wf_clean:
+        for k in range(3):
+            a, b = int(t[k]), int(t[(k + 1) % 3])
+            adj[a].add(b)
+            adj[b].add(a)
+
+    wv_smooth = wv.copy()
+    for _ in range(2):
+        nxt = wv_smooth.copy()
+        for u in upper_ring:
+            above = [n for n in adj[u] if n not in upper_ring and wv_smooth[n, 1] > wv_smooth[u, 1] + 0.02]
+            below = [n for n in adj[u] if n not in upper_ring and wv_smooth[n, 1] < wv_smooth[u, 1] - 0.02]
+            if above and below:
+                pa = wv_smooth[above].mean(axis=0)
+                pb = wv_smooth[below].mean(axis=0)
+                ty = (wv_smooth[u, 1] - pb[1]) / max(pa[1] - pb[1], 1e-6)
+                target_r = (1.0 - ty) * np.hypot(pb[0], pb[2]) + ty * np.hypot(pa[0], pa[2])
+                cur_r = np.hypot(wv_smooth[u, 0], wv_smooth[u, 2])
+                new_r = 0.5 * cur_r + 0.5 * min(cur_r, target_r + 0.008)
+                scale = new_r / max(cur_r, 1e-9)
+                nxt[u, 0] *= scale
+                nxt[u, 2] *= scale
+        wv_smooth = nxt
+
+    used = np.unique(wf_clean)
+    v_map = np.full(len(wv_smooth), -1)
+    v_map[used] = np.arange(len(used))
+    wv_clean = wv_smooth[used]
+    wf_clean = v_map[wf_clean]
+
+    ridge_stats = solid.inspect(wv_clean, wf_clean)
+    assert ridge_stats["boundary_edges"] == 0 and ridge_stats["nonmanifold_edges"] == 0
+    assert ridge_stats["signed_volume"] > 0
+
+    slot = str(slots[0])
+    neck_cut = solid.lathe([(0.27, -0.20), (0.27, 0.26)], sides=24).translate((0.0, 0.0, 0.03))
+    cut_piece = solid.Assembly().add(kit.Piece(wv_clean, wf_clean, slot), slot).cut(neck_cut, slot).build()
+    cut_stats = solid.inspect(cut_piece.verts, cut_piece.faces)
+    assert cut_stats["components"] == 1
+    assert cut_stats["boundary_edges"] == 0 and cut_stats["nonmanifold_edges"] == 0
+    assert cut_stats["inconsistent_edges"] == 0 and cut_stats["duplicate_faces"] == 0
+    assert cut_stats["signed_volume"] > 0
+    assert len(cut_piece.faces) <= 1000
+
+    normals = corner_normals(cut_piece.verts, cut_piece.faces, crease=50.0)
+    uv_t = gradient_coordinates(cut_piece.verts[cut_piece.faces], normals)
+    return cut_piece.verts, cut_piece.faces, cut_piece.slots, normals, uv_t
+
+
+def harvest(names=None):
     """Read each `SOURCES` prop from its KayKit character into the hat-prop frame and save it to
     `meshes/<name>.npz`, with how far its KayKit head reaches under each vertex (run once from `asset-studio/`:
     `python -c "from prefabs.outfits import helmets; helmets.harvest()"`; the result is committed). Swatch regions,
@@ -431,7 +525,8 @@ def harvest():
     from core import hosts, mesh
     from prefabs import decor
 
-    for name, (file, node, reference) in SOURCES.items():
+    targets = SOURCES if names is None else {k: SOURCES[k] for k in names}
+    for name, (file, node, reference) in targets.items():
         source = decor.ASSETS / file
         g, _, _ = mesh.read_glb(str(source))
         mesh_name = g["meshes"][next(n["mesh"] for n in g["nodes"] if n.get("name") == node)]["name"]
@@ -440,20 +535,24 @@ def harvest():
         verts = piece.verts @ to_frame[:3, :3].T + to_frame[:3, 3]
         normals = piece.normals @ np.linalg.inv(to_frame[:3, :3])
         normals /= np.linalg.norm(normals, axis=2, keepdims=True)
+        faces, slots, uv_t = piece.faces, piece.slots, piece.uv_t
+        if name == "skeleton_rogue_hood":
+            verts, faces, slots, normals, uv_t = _clean_rogue_hood(verts, faces, slots)
         head_verts, head_faces = hosts.class_head(reference)
         centre = heads.Head.fit(head_verts).centre
         offset = verts - centre
         reach = _reach(centre, offset / np.linalg.norm(offset, axis=1)[:, None], head_verts, head_faces)
+        assert np.isfinite(reach).all(), f"Non-finite reach for {name}"
         meta = {"name": name, "category": "headgear", "domain": "outfits", "source": file, "node": node,
-                "license": "CC0 (KayKit)", "verts": len(verts), "tris": len(piece.faces),
+                "license": "CC0 (KayKit)", "verts": len(verts), "tris": len(faces),
                 "span": [round(float(x), 4) for x in np.ptp(verts, axis=0)], "colors": colors,
                 "materials": {slot: {"gradient": look["gradient"]} for slot, look in looks.items()},
                 "head": {"class": reference, "centre": [round(float(x), 5) for x in centre]}}
-        np.savez_compressed(MESHES / f"{name}.npz", verts=verts.astype(np.float32), faces=piece.faces.astype(np.int32),
-                            slots=np.asarray(piece.slots, str), normals=normals.astype(np.float32),
-                            uv_t=np.asarray(piece.uv_t, np.float32), reach=reach.astype(np.float32),
+        np.savez_compressed(MESHES / f"{name}.npz", verts=verts.astype(np.float32), faces=faces.astype(np.int32),
+                            slots=np.asarray(slots, str), normals=normals.astype(np.float32),
+                            uv_t=np.asarray(uv_t, np.float32), reach=reach.astype(np.float32),
                             meta=json.dumps(meta))
-        print(f"  [+] {name:24s} {len(piece.faces):4d} tris  {meta['span']}  <- {file}:{node}")
+        print(f"  [+] {name:24s} {len(faces):4d} tris  {meta['span']}  <- {file}:{node}")
 
 
 @lru_cache(maxsize=None)

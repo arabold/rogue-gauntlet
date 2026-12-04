@@ -26,9 +26,9 @@
   "export": {
     "glb": "res://assets/custom-items/armor/helmet/rogue_hood.glb"
   },
-  "topology": "authored_assembly",
+  "topology": "closed_surface",
   "provenance": {
     "kind": "kaykit_original",
-    "source": "KayKit (CC0): the skeleton rogue's cowl in the rogue's green (KayKit's hooded rogue), harvested by helmets.harvest()"
+    "source": "KayKit (CC0): the skeleton rogue's cowl in the rogue's green (KayKit's hooded rogue), harvested by helmets.harvest() with collar ledge smoothed and a bottom neck opening cut"
   }
 }
