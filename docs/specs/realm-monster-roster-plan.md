@@ -37,13 +37,13 @@ Every threat is a status payload on an attack, a spell or a passive reaction, or
 | Poison | Rat and spider venom | — | Snake venom, slime pools, the cube's digestion | — | — | Armor does not stop venom: kill swarmers fast with sweeps and area spells |
 | Confusion | — | — | *Gas spores* | — | — | Kill spores at range; keep away from pits and water while confused |
 | Blindness | — | — | — | *Yellow lights* | *Cultists' flash*, *yellow lights* | Kill lights at range; turn away from a cultist's flash |
-| Chill and freeze | — | Ghosts' chill | — | — | Vampire Overlord's frost nova | Break off before the chill freezes; keep out of the nova's ring |
+| Chill and freeze | — | Ghosts' chill | — | — | Vampire Overlord's frost nova | Break off while chilled; keep out of the nova's ring |
 | Burn | Skeleton mage's fireball | — | — | — | The Horned Demon's burning cleave, the Overlord's fireball | Dodge the cone and the ring |
 | Hold | Web | — | Goo bind, *lichen's root*, *the tentacle's grasp* | — | Petrification, the Vigil Eye's paralysis, *mummies' bind* | Dodge the tell; spells and bolts against what punishes melee; blunt weapons break a grasper's poise |
 | Armor and attributes | — | — | Acid burn, *aquator's rust* | *Rattlesnake's sap* | Wraith drain, *vampire bat drain* | Kill them first; armor swaps |
 | Theft | — | Nymph, *leprechaun* | — | *Leprechaun* | — | Kill thieves first, at range |
 | Offspring | Bone nests, *brood mother* | Bat roosts | Slime vats | *Ant queen* | Medusa's snakes, the Horned Demon's imps, *reliquary* | Kill the source; area spells for what it already called |
-| Support | Skeleton mage heals | Shaman heals, captain rallies | — | — | *Cultists ward* | Focus and interrupt the supporter |
+| Support | Skeleton mage heals | Shaman hastes, captain rallies | — | — | *Cultists ward* | Focus and interrupt the supporter |
 | Packs | Rat hordes, skeleton warbands | Orc warbands, bat swarms, ghost pairs | Rat hordes, blob trios | Kobold bands, ant pairs | Imp flocks | Sweeps, area spells, chokepoints |
 | Ambush | — | Mimics | Snakes, tentacles | *Piercers* | *Gargoyles*, *phantoms* | Read the tells, test chests |
 

@@ -11,7 +11,7 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Skeleton Minion](../../scenes/enemies/skeleton/skeleton_minion_definition.tres) | Direct melee | Depths 1–5 |
-| [Skeleton Warrior](../../scenes/enemies/skeleton/skeleton_warrior_definition.tres) | Melee with guard, dodge and conditional riposte | Depths 1–5 |
+| [Skeleton Warrior](../../scenes/enemies/skeleton/skeleton_warrior_definition.tres) | Melee with guard and conditional riposte | Depths 1–5 |
 | [Skeleton Crossbowman](../../scenes/enemies/skeleton/skeleton_crossbow_definition.tres) | Projectile-only distance fighter | Depths 2–5 |
 | [Skeleton Mage](../../scenes/enemies/skeleton/skeleton_mage_definition.tres) | Missile volleys and Fireball; Regenerate and Rage on allies, Healing Light on itself | Depths 3–5 |
 | [Ghoul](../../scenes/enemies/undead/ghoul_definition.tres) | Quick melee skirmisher. Rakes or strikes upward with its claws, then backs away | Paired with a Zombie Walker on depths 3–4 |
@@ -29,9 +29,9 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | [Nymph](../../scenes/enemies/nymph/nymph_definition.tres) | Thief: jabs and kicks; her first damaging hit steals a pack item, then she runs and blinks away and vanishes with it unless killed first | Depths 6–10, at most one a floor |
 | [Orc Warrior](../../scenes/enemies/orc/orc_warrior_definition.tres) | Armored melee grunt: chop, diagonal and sweep swings | Depths 6–10 |
 | [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Shooter: keeps his distance throwing javelins, stabs up close | Depths 6–10 |
-| [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys; Regenerate and Haste on nearby orcs, Healing Light on himself | Depths 6–10 |
+| [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys; Haste on nearby orcs | Depths 6–10 |
 | [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte; rallies nearby orcs with Rage (+25% damage for 30 s) | Depths 6–10 |
-| [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through discovered closed doors and walls with walkable floor on both sides. Its chilling touch slows the hero one step further each time it lands, then freezes them for 1.5 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
+| [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through discovered closed doors and walls with walkable floor on both sides. Its chilling touch slows the hero for 3 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
 | [The Minotaur](../../scenes/enemies/minotaur/minotaur_definition.tres) | Gatekeeper: punches, a guard-breaking smash and a lane-warned charge that staggers it against walls; faster charges below half health | Depth 10 |
 
 ## Sewer, depths 11–15
