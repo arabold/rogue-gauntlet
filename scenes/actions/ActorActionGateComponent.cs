@@ -29,26 +29,18 @@ public partial class ActorActionGateComponent : Node
 	/// </summary>
 	[Export] public bool RecoveryCancels { get; set; }
 	public bool Disabled { get; private set; }
-	private readonly System.Collections.Generic.Dictionary<object, bool> _statusLocks = [];
+	private readonly System.Collections.Generic.HashSet<object> _statusLocks = [];
 	public bool IsStatusLocked => _statusLocks.Count > 0;
-	public bool IsHardStatusLocked => _statusLocks.ContainsValue(true);
 
 	/// <summary>
 	/// Stops actions for as long as at least one independent status owns a lock. An unstoppable action runs on and the
-	/// lock ends it when its uninterruptible window closes. A hard lock ends it immediately.
+	/// lock ends it when its uninterruptible window closes.
 	/// </summary>
-	public void SetStatusLock(object owner, bool locked, bool hard = false)
+	public void SetStatusLock(object owner, bool locked)
 	{
 		if (owner == null) return;
-		if (!locked)
-		{
-			_statusLocks.Remove(owner);
-			return;
-		}
-		bool alreadyLocked = _statusLocks.TryGetValue(owner, out bool wasHard);
-		_statusLocks[owner] = hard;
-		if ((!alreadyLocked && !IsUnstoppable) || (hard && !wasHard))
-			CancelCurrent(ActionInterruptReason.Invalidated);
+		if (!locked) _statusLocks.Remove(owner);
+		else if (_statusLocks.Add(owner) && !IsUnstoppable) CancelCurrent(ActionInterruptReason.Invalidated);
 	}
 	public float StaggerRemaining => _staggerRemaining;
 
@@ -82,7 +74,7 @@ public partial class ActorActionGateComponent : Node
 
 	/// <summary>
 	/// True while the current action's armor is uninterruptible (<see cref="AttackDefinition.Interruptible"/>).
-	/// The gate refuses stagger and replacement actions. A hard status lock or death ends it immediately.
+	/// The gate refuses stagger and replacement actions. Death ends it immediately.
 	/// </summary>
 	public bool IsUnstoppable { get; private set; }
 

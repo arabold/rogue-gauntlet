@@ -22,16 +22,14 @@ public partial class PlayerAttackController : AttackController
 	/// <summary>The secondary's poise damage as a multiple of the primary's.</summary>
 	[Export] public float SecondaryPoiseScale { get; set; } = 2.5f;
 	[Export] public float SecondaryHitStop { get; set; } = 0.08f;
-	/// <summary>Metres the default melee secondary (the heavy attack) pushes everything it hits, clearing room around the
-	/// hero; it forces pushback, and ranged secondaries never push.</summary>
-	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float SecondaryKnockback { get; set; } = 2.5f;
+	/// <summary>Metres the default melee secondary (the heavy attack) pushes everything it hits, flinching or not,
+	/// clearing room around the hero (<see cref="AttackDefinition.Push"/>); ranged secondaries never push.</summary>
+	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float SecondaryPush { get; set; } = 2.5f;
 	/// <summary>Normalized hyper-armor window of the default secondary technique, so a heavy swing can trade through light hits.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float SecondaryHyperArmorStart { get; set; } = 0.1f;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float SecondaryHyperArmorEnd { get; set; } = 0.75f;
 	/// <summary>The default melee secondary breaks a monster's unparried guard.</summary>
 	[Export] public bool SecondaryBreaksGuard { get; set; } = true;
-	/// <summary>The default melee secondary knocks its target back even when it only flinches.</summary>
-	[Export] public bool SecondaryForcesPushback { get; set; } = true;
 
 	/// <summary>
 	/// Target locked in at the start of the current attack for aim-assist facing, so the player turns
@@ -165,10 +163,10 @@ public partial class PlayerAttackController : AttackController
 		duration *= step?.DurationScale ?? 1;
 		var contact = isSpecial ? (weapon?.GetEffectiveSecondaryMeleeContact(SpecialMeleeContact) ?? SpecialMeleeContact) : weapon?.MeleeContact;
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
-		if (weapon?.OnHitStatuses is { Length: > 0 } weaponStatuses)
+		if (weapon?.HitEffects is { Length: > 0 } weaponEffects)
 		{
-			if (!PreparedHitStatus.TryCapture(weaponStatuses, out var captured)) return false;
-			attack = attack with { OnHitStatuses = (attack.OnHitStatuses ?? []).Concat(captured).ToArray() };
+			if (!Effect.AreValid(weaponEffects)) return false;
+			attack = attack with { Effects = [.. attack.Effects ?? [], .. weaponEffects] };
 		}
 		if (attack.Feedback == null)
 		{
@@ -313,8 +311,7 @@ public partial class PlayerAttackController : AttackController
 			def.IsRanged = weapon is RangedWeapon;
 			if (def.IsRanged) def.DefenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable;
 			if (isSpecial && !def.IsRanged && SecondaryBreaksGuard) def.DefenseTraits |= AttackDefenseTraits.BreaksGuard;
-			def.ForcePushback = isSpecial && !def.IsRanged && SecondaryForcesPushback;
-			if (def.ForcePushback) def.Knockback = SecondaryKnockback;
+			if (isSpecial && !def.IsRanged) def.Push = SecondaryPush;
 
 			if (weapon is RangedWeapon rangedWeapon)
 			{

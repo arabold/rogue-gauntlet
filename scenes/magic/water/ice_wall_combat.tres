@@ -1,11 +1,22 @@
-[gd_resource type="Resource" script_class="LingeringAreaDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="LingeringAreaDefinition" format=3]
 [ext_resource type="Script" path="res://scenes/magic/shared/LingeringAreaDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/chilled.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Name = "Chill"
+Look = ExtResource("fx_1")
+Seconds = 2.0
+
 [resource]
 script = ExtResource("script")
+Element = 4
+Effects = [SubResource("effect_3")]
+DoseByLevel = PackedFloat32Array(2, 2, 2, 2, 2)
 SpellName = "Ice Wall"
 Kind = 2
-RadiusByLevel = PackedFloat32Array(2.6, 3.3, 4.1, 4.9, 5.8)
-DamageScaleByLevel = PackedFloat32Array(0.05, 0.1, 0.25, 0.4, 0.55)
+RadiusByLevel = PackedFloat32Array(2.6, 3.4, 4.2, 5, 5.8)
+DamageScaleByLevel = PackedFloat32Array(0.05, 0.15, 0.25, 0.35, 0.45)
 RepelSeconds = 0.55
 RepelPush = 1.4
 ExposeSeconds = 4.0

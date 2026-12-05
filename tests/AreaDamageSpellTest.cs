@@ -42,7 +42,7 @@ public partial class AreaDamageSpellTest
 	}
 
 	[TestCase]
-	public async Task AnExpandingRingHitsEachActorAsItArrivesAndPushesItOutward()
+	public async Task AnExpandingRingHitsAndStaggersEachActorAsItArrives()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await SettleAtOrigin(runner);
@@ -53,19 +53,20 @@ public partial class AreaDamageSpellTest
 		TestFactories.PrepareCombatMonster(near); TestFactories.PrepareCombatMonster(far);
 		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
 		float hit = TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[0]);
-		AssertFloat(spell.Definition.PushAt(1)).IsGreater(0);
+		// Tremor's level-one dose breaks a minion's poise in one contact.
+		AssertFloat(spell.Definition.PayloadAt(1).Carry(default).PoiseDamage).IsGreaterEqual(near.HurtBoxComponent.Poise.Maximum);
 
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
 		AssertFloat(near.HealthComponent.CurrentHealth).IsEqual(50);
 		// The seismic wave reaches a third of its radius well before its edge.
 		await TestFactories.AwaitPhysicsUntil(runner, () => near.HealthComponent.CurrentHealth < 50);
 		AssertFloat(far.HealthComponent.CurrentHealth).IsEqual(50);
-		near.MovementComponent.SetPhysicsProcess(true);
+		AssertBool(near.ActionGate.IsStaggered).IsTrue();
+		AssertBool(far.ActionGate.IsStaggered).IsFalse();
 		await AwaitContact(runner, spell);
 		AssertFloat(near.HealthComponent.CurrentHealth).IsEqual(50 - hit);
 		AssertFloat(far.HealthComponent.CurrentHealth).IsEqual(50 - hit);
-		// Pushed away from where the ring was cast.
-		AssertFloat(near.GlobalPosition.X).IsGreater(2.2);
+		AssertBool(far.ActionGate.IsStaggered).IsTrue();
 	}
 
 	[TestCase]
@@ -160,7 +161,7 @@ public partial class AreaDamageSpellTest
 	}
 
 	[TestCase]
-	public async Task HigherTierFireNovaReleasesMultipleRollingWaves()
+	public async Task EachWaveOfANovaHitsOnce()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await SettleAtOrigin(runner);
@@ -169,6 +170,14 @@ public partial class AreaDamageSpellTest
 		TestFactories.PrepareCombatMonster(target);
 		target.HealthComponent.SetHealth(200, 200);
 		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Fire Nova");
+		// Three waves at level 5 on a private copy, whatever the shipped counts are.
+		var staged = (AreaDamageDefinition)spell.Definition.Duplicate();
+		int[] waves = [.. staged.WavesByLevel];
+		waves[4] = 3;
+		staged.WavesByLevel = waves;
+		spell.Definition = staged;
+		// A target without effects counts the waves alone: no burn ticks, and no mark raising the later waves.
+		target.HurtBoxComponent.Buffs = null;
 		int hits = 0;
 		target.HurtBoxComponent.DamageResolved += (_, _, _) => hits++;
 

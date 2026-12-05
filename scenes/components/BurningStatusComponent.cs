@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Shows the shared fire effect while any source imposes the burning condition.</summary>
+/// <summary>Shows the shared fire effect while the burning look is on the actor; the debug toggle shows the look alone.</summary>
 public partial class BurningStatusComponent : Node
 {
 	[Export] public BuffController Statuses { get; set; }
@@ -10,7 +10,7 @@ public partial class BurningStatusComponent : Node
 	[Export] public WorldEffectDefinition Appearance { get; set; }
 	private bool _active;
 	public bool IsBurning => Health?.IsDead != true && Statuses?.HasCondition(Condition) == true;
-	public void SetBurning(bool enabled) => Statuses?.SetPersistentStatus(Condition, this, enabled);
+	public void SetBurning(bool enabled) => Statuses?.HoldLook(Condition, this, enabled);
 	public override void _Ready()
 	{
 		if (Statuses == null || Health == null || Effects == null || Condition == null || Appearance == null)

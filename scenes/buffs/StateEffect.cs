@@ -1,0 +1,42 @@
+using Godot;
+
+/// <summary>The states a <see cref="StateEffect"/> puts an actor in; each has one rule, whatever look shows it.</summary>
+public enum ActorState
+{
+	/// <summary>Moves at half speed (<see cref="SlowStatusComponent"/>).</summary>
+	Slowed,
+	/// <summary>Cannot act, and is Vulnerable (<see cref="FrozenStatusComponent"/>).</summary>
+	Stunned,
+	/// <summary>Takes +50% from every hit (<see cref="StateEffect.VulnerableDamageScale"/>).</summary>
+	Vulnerable,
+	/// <summary>Sees little (the hero's screen effect).</summary>
+	Blinded,
+	/// <summary>Staggers instead of walking straight (<see cref="ConfusionComponent"/>).</summary>
+	Confused,
+	/// <summary>Unseen (<see cref="InvisibilityComponent"/>).</summary>
+	Invisible
+}
+
+/// <summary>
+/// Puts its target in one <see cref="ActorState"/> while it lasts. Frozen, webbed, petrified, paralyzed and goo-bound are
+/// looks of one Stunned; chilled and goo of one Slowed: the look tells where it came from, the state what it does.
+/// </summary>
+[Tool]
+[GlobalClass]
+public partial class StateEffect : LastingEffect
+{
+	/// <summary>
+	/// The one damage bonus: a Vulnerable target takes this times every hit, never more. Stunned, staggered, struck from
+	/// behind or unaware counts as Vulnerable too (<see cref="HurtBoxComponent"/>).
+	/// </summary>
+	public const float VulnerableDamageScale = 1.5f;
+
+	[Export] public ActorState State { get; set; }
+
+	public override bool IsValid => base.IsValid && System.Enum.IsDefined(State);
+
+	public override string Describe(float dose = 0, AttackStats hit = default, int hits = 1) => State == ActorState.Vulnerable
+		? SpellLevels.Marks(AmountAt(dose), Verb("Marks"))
+		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
+			ActorState.Confused => "Confuses", _ => "Hides" }, dose);
+}

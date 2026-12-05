@@ -13,7 +13,7 @@ public class PoiseTest
 {
 	private static PoiseDefinition Definition() => new()
 	{
-		MaxPoise = 20, RegenDelay = 1, RegenPerSecond = 10, BreakStaggerDuration = .5f, StaggeredDamageMultiplier = 1.5f, ArmoredPoiseDamageScale = .5f
+		MaxPoise = 20, RegenDelay = 1, RegenPerSecond = 10, BreakStaggerDuration = .5f, ArmoredPoiseDamageScale = .5f
 	};
 
 	private static (ActorActionGateComponent Gate, PoiseComponent Poise) Create(PoiseDefinition definition = null)
@@ -29,9 +29,9 @@ public class PoiseTest
 		foreach (var node in nodes) node.Free();
 	}
 
-	private static DamageContext Contact(float amount, float poise, float knockback = 3, bool forced = false) => new()
+	private static DamageContext Contact(float amount, float poise, float knockback = 3, float push = 0) => new()
 	{
-		Amount = amount, PoiseDamage = poise, Knockback = knockback, ForcePushback = forced, Faction = DamageSourceFlags.Enemy,
+		Amount = amount, PoiseDamage = poise, Knockback = knockback, ForcedPush = push, Faction = DamageSourceFlags.Enemy,
 		DeliveryKind = DamageDeliveryKind.DirectMelee, IncomingDirection = Vector3.Back
 	};
 
@@ -211,7 +211,7 @@ public class PoiseTest
 		float health = player.HealthComponent.CurrentHealth;
 		hurtbox.Armor = 0;
 		hurtbox.ResolveDamage(Contact(8, 5));
-		AssertFloat(player.HealthComponent.CurrentHealth).IsEqualApprox(health - 8 * poise.Definition.StaggeredDamageMultiplier, .001);
+		AssertFloat(player.HealthComponent.CurrentHealth).IsEqualApprox(health - 8 * StateEffect.VulnerableDamageScale, .001);
 		AssertArray(reactions).ContainsExactly(HitReaction.Flinch, HitReaction.Staggered, HitReaction.Flinch);
 	}
 
@@ -276,13 +276,13 @@ public class PoiseTest
 	}
 
 	[TestCase]
-	public void ForcedPushbackPushesAndInterruptsAFlinchWithoutBreakingPoise()
+	public void APushPushesAndInterruptsAFlinchWithoutBreakingPoise()
 	{
 		var (hurtbox, gate, movement, _) = Actor();
 		var reactions = new List<HitReaction>();
 		hurtbox.HitReacted += reaction => reactions.Add((HitReaction)reaction);
 		gate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out var lease);
-		hurtbox.ResolveDamage(Contact(1, 1, forced: true));
+		hurtbox.ResolveDamage(Contact(1, 1, knockback: 0, push: 3));
 		AssertArray(reactions).ContainsExactly(HitReaction.Interrupted);
 		AssertBool(gate.IsLeaseCurrent(lease)).IsFalse();
 		AssertBool(gate.IsStaggered).IsFalse();
@@ -291,22 +291,25 @@ public class PoiseTest
 	}
 
 	[TestCase]
-	public void HyperArmorAndPushbackResistanceHoldAgainstForcedPushback()
+	public void HyperArmorAndPushbackResistanceHoldAgainstPushes()
 	{
 		var (hurtbox, gate, movement, _) = Actor();
 		gate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, null, out var lease);
 		gate.ReportHyperArmor(lease, true);
-		hurtbox.ResolveDamage(Contact(1, 1, forced: true));
+		hurtbox.ResolveDamage(Contact(1, 1, knockback: 0, push: 3));
 		AssertBool(gate.IsLeaseCurrent(lease)).IsTrue();
 		AssertBool(movement.IsPushed).IsFalse();
+		hurtbox.ResolveDamage(Contact(1, 1, knockback: 0, push: -3));
+		AssertBool(movement.IsPushed).OverrideFailureMessage("Hyper-armor holds against a pull too").IsFalse();
 
 		gate.ReportHyperArmor(lease, false);
 		movement.ResistsKnockback = true;
-		hurtbox.ResolveDamage(Contact(1, 1, forced: true));
+		// A resisted push wears poise instead (AResistedPushWearsDownPoiseUnlessTheActorIsFrozen); this one stays below a break.
+		hurtbox.ResolveDamage(Contact(1, 1, knockback: 0, push: 1));
 		AssertBool(gate.IsLeaseCurrent(lease)).IsTrue();
 		AssertBool(movement.IsPushed).IsFalse();
 
-		// Nothing moves an actor that resists knockback: neither a stagger's knockback nor a forced push (a whirlwind).
+		// Nothing moves an actor that resists knockback: neither a stagger's knockback nor a push (a whirlwind).
 		hurtbox.ResolveDamage(Contact(1, 100) with { ForcedPush = 4 });
 		AssertBool(gate.IsStaggered).IsTrue();
 		AssertBool(movement.IsPushed).IsFalse();
@@ -340,14 +343,14 @@ public class PoiseTest
 	}
 
 	[TestCase]
-	public void ForcedPushbackMovesButNeverShortensAStagger()
+	public void APushMovesButNeverShortensAStagger()
 	{
 		var (hurtbox, gate, movement, _) = Actor();
 		hurtbox.ResolveDamage(Contact(1, 100));
 		AssertBool(gate.IsStaggered).IsTrue();
 		movement.ResetTransientMotion();
 		AssertBool(movement.IsPushed).IsFalse();
-		hurtbox.ResolveDamage(Contact(1, 1, forced: true));
+		hurtbox.ResolveDamage(Contact(1, 1, knockback: 0, push: 3));
 		AssertBool(gate.IsStaggered).IsTrue();
 		AssertBool(movement.IsPushed).IsTrue();
 	}

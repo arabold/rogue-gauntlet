@@ -185,24 +185,25 @@ public partial class GameNarratorTest
 			AssertBool(sink.Entries.Skip(beforeFood).Any(e => e.Message == "Ulch - that [b]Crisp Red Apple[/b] was tainted!")).IsTrue();
 			AssertBool(sink.Entries.Skip(beforeFood).Any(e => e.Message == "You feel very sick and nauseous.")).IsTrue();
 
-			var venom = TestFactories.Load<PoisonBuff>("res://scenes/buffs/rat_venom.tres");
-			player.ApplyBuff(venom);
+			var venom = new HealthOverTime { Name = "Rat Venom", Points = -1, Seconds = 4,
+				Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres") };
+			player.BuffController.ApplyBuff(venom);
 			AssertString(sink.Entries[^1].Message).IsEqual("You feel worse.");
 
-			player.ApplyBuff(venom);
+			player.BuffController.ApplyBuff(venom);
 			AssertString(sink.Entries[^1].Message).IsEqual("You feel much worse.");
 
-			var healing = TestFactories.Load<Buff>("res://scenes/buffs/healing_potion_small.tres");
-			player.ApplyBuff(healing);
+			TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_healing_small.tres").PerformAction(player);
 			AssertBool(sink.Entries.Any(e => e.Message == "You are no longer ill.")).IsTrue();
 
 			// A burn takes health over time like poison but speaks as the burning it shows, and landing again does not
 			// say the hero feels worse.
-			var burn = TestFactories.Load<Buff>("res://scenes/buffs/demon_burn.tres");
-			player.ApplyBuff(burn);
-			AssertString(sink.Entries[^1].Message).IsEqual(burn.Condition.StartMessage);
+			var burn = new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2, Seconds = 1.5f,
+				Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres") };
+			player.BuffController.ApplyBuff(burn, new EffectContext(Hit: 8));
+			AssertString(sink.Entries[^1].Message).IsEqual(burn.Look.StartMessage);
 			int beforeBurnRefresh = sink.Entries.Count;
-			player.ApplyBuff(burn);
+			player.BuffController.ApplyBuff(burn, new EffectContext(Hit: 8));
 			AssertInt(sink.Entries.Count).IsEqual(beforeBurnRefresh);
 
 			var trap = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/props/traps/pressure_plate_spikes.tscn").Instantiate<PressurePlate>());
@@ -230,7 +231,6 @@ public partial class GameNarratorTest
 	/// <summary>
 	/// Every shipped condition speaks the lines authored on it: its start, as a warning when harmful, its worsening lines
 	/// when it lands again while it lasts, and its end as news.
-	/// An escalating buff's deeper step says it deepened instead of starting over.
 	/// </summary>
 	[TestCase]
 	public void ConditionsAnnounceTheirAuthoredLines()
@@ -252,7 +252,7 @@ public partial class GameNarratorTest
 				AssertString(condition.StartMessage).OverrideFailureMessage($"{file} has no start message").IsNotEmpty();
 
 				int beforeStart = sink.Entries.Count;
-				AssertBool(player.BuffController.ApplyStatus(condition, source, 5f)).IsTrue();
+				AssertBool(player.BuffController.HoldLook(condition, source, true)).IsTrue();
 				AssertInt(sink.Entries.Count - beforeStart).OverrideFailureMessage($"{file} start").IsEqual(1);
 				AssertString(sink.Entries[^1].Message).IsEqual(condition.StartMessage);
 				AssertInt((int)sink.Entries[^1].Severity).IsEqual((int)(condition.Harmful ? LogSeverity.Warning : LogSeverity.Info));
@@ -263,7 +263,7 @@ public partial class GameNarratorTest
 				for (int index = 0; index < againSources.Length; index++)
 				{
 					int beforeAgain = sink.Entries.Count;
-					player.BuffController.ApplyStatus(condition, againSources[index], 5f);
+					player.BuffController.HoldLook(condition, againSources[index], true);
 					AssertInt(sink.Entries.Count - beforeAgain).OverrideFailureMessage($"{file} again").IsEqual(worse.Length > 0 ? 1 : 0);
 					if (worse.Length > 0)
 					{
@@ -285,17 +285,6 @@ public partial class GameNarratorTest
 					AssertInt((int)ended[0].Severity).IsEqual((int)LogSeverity.Info);
 				}
 			}
-
-			var chill = TestFactories.Load<Buff>("res://scenes/buffs/ghost_chill_1.tres");
-			player.ApplyBuff(chill);
-			AssertString(sink.Entries[^1].Message).IsEqual(chill.Condition.StartMessage);
-			int beforeDeepening = sink.Entries.Count;
-			player.ApplyBuff(chill);
-			// The deeper step replaces the first without an end line, and does not repeat the start.
-			string deepened = chill.EscalatesTo.Condition.DeepenMessage;
-			AssertString(deepened).IsNotEmpty();
-			AssertInt(sink.Entries.Count - beforeDeepening).IsEqual(1);
-			AssertString(sink.Entries[^1].Message).IsEqual(deepened);
 		}
 		finally
 		{

@@ -6,17 +6,17 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Tests <see cref="BuffController"/>'s status conditions, cures and change notifications, and the authored
-/// identity of <see cref="StatusCondition"/>s. Needs the Godot runtime: the controller is a Node and
-/// buffs/conditions are Resources. Expiry is driven by calling the physics callbacks directly, as in
+/// Tests <see cref="BuffController"/>'s activations: one per look, refreshes, holds, cures and change notifications,
+/// and the authored identity of looks (<see cref="StatusCondition"/>). Needs the Godot runtime: the controller is a
+/// Node and effects are Resources. Expiry is driven by calling the physics callbacks directly, as in
 /// <see cref="ActiveBuffTest"/>.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public partial class StatusConditionTest
 {
-	/// <summary>A buff that only counts its removals; ignores the (null) player.</summary>
-	private sealed partial class CountingBuff : Buff
+	/// <summary>A lasting effect that only counts its removals.</summary>
+	private sealed partial class CountingEffect : LastingEffect
 	{
 		public int RemoveCount;
 
@@ -32,214 +32,193 @@ public partial class StatusConditionTest
 	}
 
 	[TestCase]
-	public void OverlappingBuffsReadAsOneContinuousCondition()
+	public void ALookShowsOnceAndARepeatTakesTheLongerSecondsAndTheStrongerEntry()
 	{
 		(BuffController controller, var changes) = NewController();
 		var poisoned = new StatusCondition();
-		var food = new CountingBuff { Name = "Food poisoning", Duration = 6f, Condition = poisoned };
-		var potion = new CountingBuff { Name = "Poison", Duration = 6f, Condition = poisoned };
+		var weak = new HealthOverTime { Name = "Rat Venom", Points = -1, Seconds = 6, Look = poisoned };
+		var strong = new HealthOverTime { Name = "Spider Venom", Points = -3, Seconds = 2, Look = poisoned };
 
-		controller.ApplyBuff(food);
-		controller.ApplyBuff(potion);
-		AssertBool(controller.HasCondition(poisoned)).IsTrue();
+		AssertInt((int)controller.ApplyBuff(weak)).IsEqual((int)BuffApplication.Applied);
+		AssertInt((int)controller.ApplyBuff(strong)).IsEqual((int)BuffApplication.Refreshed);
+		AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
+		// The stronger venom takes over without cutting the weaker one's longer clock short.
+		AssertObject(controller.ActiveBuffs[0].Effect).IsSame(strong);
+		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(6, .001);
 
-		controller.RemoveBuff(food);
-		AssertBool(controller.HasCondition(poisoned)).IsTrue();
+		controller.ActiveBuffs[0]._PhysicsProcess(5);
+		controller.ApplyBuff(weak);
+		// A weaker repeat extends the clock but never cools it.
+		AssertObject(controller.ActiveBuffs[0].Effect).IsSame(strong);
+		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(6, .001);
 
-		controller.RemoveBuff(potion);
+		controller.ClearBuffs();
 		AssertBool(controller.HasCondition(poisoned)).IsFalse();
 		AssertInt(changes()).IsEqual(4);
 	}
 
 	[TestCase]
-	public void ExpiryEndsTheConditionAfterTheBuffIsReversed()
+	public void ADoseSetsTheSecondsOfOneApplication()
+	{
+		(BuffController controller, _) = NewController();
+		var chill = new StateEffect { State = ActorState.Slowed, Seconds = 2, Look = new StatusCondition() };
+		controller.ApplyBuff(chill, new EffectContext(Dose: 3));
+		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(3, .001);
+		controller.ApplyBuff(chill, new EffectContext(Dose: 1));
+		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(3, .001);
+		AssertBool(controller.HasState(ActorState.Slowed)).IsTrue();
+		AssertBool(controller.HasState(ActorState.Stunned)).IsFalse();
+	}
+
+	[TestCase]
+	public void EffectsWithoutALookStack()
+	{
+		(BuffController controller, _) = NewController();
+		var haste = new CountingEffect { Name = "Haste", Seconds = 6 };
+		controller.ApplyBuff(haste);
+		controller.ApplyBuff(haste);
+		AssertInt(controller.ActiveBuffs.Count).IsEqual(2);
+	}
+
+	[TestCase]
+	public void ExpiryEndsTheConditionAfterTheEffectIsReversed()
 	{
 		(BuffController controller, var changes) = NewController();
 		var poisoned = new StatusCondition();
-		var buff = new CountingBuff { Name = "Poison", Duration = 1f, Condition = poisoned };
+		var effect = new CountingEffect { Name = "Poison", Seconds = 1, Look = poisoned };
 
-		controller.ApplyBuff(buff);
+		controller.ApplyBuff(effect);
 		controller.ActiveBuffs[0]._PhysicsProcess(2.0); // expires and reverses itself
 		controller._PhysicsProcess(0.0);                // the controller's sweep removes it
 
-		AssertInt(buff.RemoveCount).IsEqual(1);
+		AssertInt(effect.RemoveCount).IsEqual(1);
 		AssertBool(controller.HasCondition(poisoned)).IsFalse();
 		AssertInt(controller.ActiveBuffs.Count).IsEqual(0);
 		AssertInt(changes()).IsEqual(2);
 	}
 
 	[TestCase]
-	public void ClearBuffsReversesEveryBuffOnceWithOneNotification()
+	public void ClearBuffsReversesEveryActivationOnceWithOneNotification()
 	{
 		(BuffController controller, var changes) = NewController();
 		var poisoned = new StatusCondition();
-		var buffs = new[]
+		var effects = new[]
 		{
-			new CountingBuff { Name = "Poison", Duration = 6f, Condition = poisoned },
-			new CountingBuff { Name = "Blindness", Duration = 0f, Condition = new StatusCondition() },
-			new CountingBuff { Name = "Haste", Duration = 6f },
+			new CountingEffect { Name = "Poison", Seconds = 6, Look = poisoned },
+			new CountingEffect { Name = "Blindness", Seconds = 6, Look = new StatusCondition() },
+			new CountingEffect { Name = "Haste", Seconds = 6 },
 		};
-		foreach (CountingBuff buff in buffs)
+		foreach (CountingEffect effect in effects)
 		{
-			controller.ApplyBuff(buff);
+			controller.ApplyBuff(effect);
 		}
 
 		controller.ClearBuffs();
 
 		AssertInt(controller.ActiveBuffs.Count).IsEqual(0);
-		AssertArray(buffs.Select(buff => buff.RemoveCount).ToArray()).ContainsExactly(1, 1, 1);
+		AssertArray(effects.Select(effect => effect.RemoveCount).ToArray()).ContainsExactly(1, 1, 1);
 		AssertBool(controller.HasCondition(poisoned)).IsFalse();
-		AssertInt(changes()).IsEqual(buffs.Length + 1);
+		AssertInt(changes()).IsEqual(effects.Length + 1);
 	}
 
 	[TestCase]
-	public void HealingEndsTimedAfflictionsButNotBoonsOrHolds()
+	public void ACureEndsTimedAfflictionsButNotBoonsOrHolds()
 	{
 		(BuffController controller, var changes) = NewController();
 		var blinded = new StatusCondition { Harmful = true };
 		var confused = new StatusCondition { Harmful = true };
 		var slowed = new StatusCondition { Harmful = true };
 		var ironSkin = new StatusCondition();
-		var blindness = new CountingBuff { Name = "Blindness", Duration = 5f, Condition = blinded };
-		controller.ApplyBuff(blindness);
-		controller.ApplyBuff(new CountingBuff { Name = "Blindness", Duration = 9f, Condition = blinded });
-		controller.ApplyBuff(new CountingBuff { Name = "Confusion", Duration = 5f, Condition = confused });
-		controller.ApplyBuff(new CountingBuff { Name = "Iron Skin", Duration = 5f, Condition = ironSkin });
+		controller.ApplyBuff(new StateEffect { State = ActorState.Blinded, Seconds = 5, Look = blinded });
+		controller.ApplyBuff(new StateEffect { State = ActorState.Confused, Seconds = 5, Look = confused });
+		controller.ApplyBuff(new CountingEffect { Name = "Iron Skin", Seconds = 5, Look = ironSkin });
 		// A slowing field holds its slow for as long as the hero stands in it.
-		controller.SetPersistentStatus(slowed, new object(), true);
+		controller.Hold(new StateEffect { State = ActorState.Slowed, Seconds = 0, Look = slowed }, new object(), true);
 		AssertBool(controller.HasCurableAffliction).IsTrue();
 
-		controller.ApplyBuff(new CountingBuff { Name = "Healing", Duration = 3f, CuresAfflictions = true });
+		AssertBool(new CureEffect().TryApply(controller.Target, default)).IsTrue();
 
 		AssertBool(controller.HasCondition(blinded)).IsFalse();
 		AssertBool(controller.HasCondition(confused)).IsFalse();
 		AssertBool(controller.HasCondition(ironSkin)).IsTrue();
 		AssertBool(controller.HasCondition(slowed)).IsTrue();
 		AssertBool(controller.HasCurableAffliction).IsFalse();
-		AssertInt(blindness.RemoveCount).IsEqual(1);
-		AssertInt(controller.ActiveBuffs.Count).IsEqual(3);
-		AssertInt(changes()).IsEqual(6);
+		AssertBool(new CureEffect().IsUsefulOn(controller.Target)).IsFalse();
+		AssertInt(controller.ActiveBuffs.Count).IsEqual(2);
+		AssertInt(changes()).IsEqual(5);
 	}
 
 	[TestCase]
-	public void AnEscalatingBuffDeepensOneStepPerApplicationAndStartsOverAfterItsPeak()
+	public void LookIdentitySurvivesItemCreation()
 	{
-		(BuffController controller, _) = NewController();
-		StatusCondition[] steps = [new() { Harmful = true }, new() { Harmful = true }, new() { Harmful = true }];
-		var peak = new Buff { Name = "Freeze", Duration = 1.5f, Condition = steps[2] };
-		var chill = new Buff { Name = "Chill", Duration = 4f, Condition = steps[0],
-			EscalatesTo = new Buff { Name = "Deep chill", Duration = 4f, Condition = steps[1], EscalatesTo = peak } };
-		int Deepest() => System.Array.FindLastIndex(steps, controller.HasCondition);
-
-		for (int step = 0; step < steps.Length; step++)
-		{
-			AssertInt((int)controller.ApplyBuff(chill)).IsEqual((int)BuffApplication.Applied);
-			// Each deeper step replaces the one it grew from.
-			AssertInt(Deepest()).IsEqual(step);
-			AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
-		}
-		// At the peak another application neither stacks nor holds it on, and once it ends the chain starts over.
-		controller.ActiveBuffs[0]._PhysicsProcess(1.0);
-		AssertInt((int)controller.ApplyBuff(chill)).IsEqual((int)BuffApplication.Rejected);
-		controller.ActiveBuffs[0]._PhysicsProcess(1.0);
-		controller._PhysicsProcess(0.0);
-		AssertInt(Deepest()).IsEqual(-1);
-		controller.ApplyBuff(chill);
-		AssertInt(Deepest()).IsEqual(0);
-
-		// A chain that loops back never ends, so it is not a valid buff.
-		var loop = new Buff { Name = "Loop", Duration = 1f };
-		loop.EscalatesTo = new Buff { Name = "Back", Duration = 1f, EscalatesTo = loop };
-		AssertBool(loop.IsValid).IsFalse();
-	}
-
-	[TestCase]
-	public void ConditionIdentitySurvivesItemCreation()
-	{
-		// ItemFactory deep-duplicates definitions, so each item gets its own copy of an embedded buff. The
-		// condition is an external resource and must stay the shared instance that drivers compare against.
+		// ItemFactory deep-duplicates definitions, so each item gets its own copy of its embedded entries. The look is an
+		// external resource and must stay the shared instance that status components compare against.
 		var poisoned = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
 		var definition = TestFactories.Load<BuffedItem>("res://scenes/items/potions/potion_poison_small.tres");
 		var potion = (BuffedItem)ItemFactory.Create(definition);
-		AssertObject(potion.Buff).IsNotSame(definition.Buff);
-		AssertObject(potion.Buff.Condition).IsSame(poisoned);
+		var venom = potion.Effects.OfType<LastingEffect>().Single();
+		AssertObject(venom).IsNotSame(definition.Effects.OfType<LastingEffect>().Single());
+		AssertObject(venom.Look).IsSame(poisoned);
 
 		var apple = (FoodItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/food/food/food_apple_red.tres"));
-		AssertObject(apple.PoisonEffect.Condition).IsSame(poisoned);
+		AssertObject(apple.Spoiled.OfType<LastingEffect>().Single().Look).IsSame(poisoned);
 	}
 
 	[TestCase]
-	public void AStatusLastsUntilItsLastSourceReleasesIt()
+	public void AHoldLastsUntilItsLastSourceLetsGoBesideTimedApplications()
 	{
 		(BuffController controller, _) = NewController();
-		var condition = new StatusCondition();
+		var look = new StatusCondition();
+		var slow = new StateEffect { State = ActorState.Slowed, Seconds = 0, Look = look };
 		object first = new(), second = new();
-		AssertBool(controller.ApplyStatus(condition, first, 5)).IsTrue();
-		AssertBool(controller.ApplyStatus(condition, first, 8)).IsTrue();
+		AssertBool(controller.Hold(slow, first, true)).IsTrue();
+		AssertBool(controller.Hold(slow, first, true)).IsTrue();
 		AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
-		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqual(8);
-		AssertBool(controller.ApplyStatus(condition, second, 3)).IsTrue();
-		AssertInt(controller.ActiveBuffs.Count).IsEqual(2);
+		AssertBool(controller.Hold(slow, second, true)).IsTrue();
+		// A timed application of the same look stays apart from the holds, so letting go ends only a hold.
+		controller.ApplyBuff(new StateEffect { State = ActorState.Slowed, Seconds = 3, Look = look });
+		AssertInt(controller.ActiveBuffs.Count).IsEqual(3);
 
 		controller.RemoveStatuses(first);
-		AssertBool(controller.HasStatusFrom(first)).IsFalse();
-		AssertBool(controller.HasCondition(condition)).IsTrue();
-		controller.RemoveStatuses(second);
-		AssertBool(controller.HasCondition(condition)).IsFalse();
+		AssertInt(controller.ActiveBuffs.Count).IsEqual(2);
+		controller.Hold(slow, second, false);
+		AssertBool(controller.HasCondition(look)).IsTrue();
+		controller.ActiveBuffs[0]._PhysicsProcess(4);
+		controller._PhysicsProcess(0);
+		AssertBool(controller.HasCondition(look)).IsFalse();
 	}
 
 	[TestCase]
 	public void ReapplicationAfterExpiryCreatesALiveActivation()
 	{
 		(BuffController controller, _) = NewController();
-		var condition = new StatusCondition();
-		var source = new object();
-		AssertBool(controller.ApplyStatus(condition, source, 1)).IsTrue();
+		var effect = new CountingEffect { Seconds = 1, Look = new StatusCondition() };
+		controller.ApplyBuff(effect);
 		controller.ActiveBuffs[0]._PhysicsProcess(2);
-		AssertBool(controller.ApplyStatus(condition, source, 5)).IsTrue();
+		AssertInt((int)controller.ApplyBuff(effect, new EffectContext(Dose: 5))).IsEqual((int)BuffApplication.Applied);
 		controller._PhysicsProcess(0);
 		AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
-		AssertBool(controller.HasCondition(condition)).IsTrue();
+		AssertBool(controller.HasCondition(effect.Look)).IsTrue();
 		controller.ActiveBuffs[0]._PhysicsProcess(6);
 		controller._PhysicsProcess(0);
-		AssertBool(controller.HasCondition(condition)).IsFalse();
+		AssertBool(controller.HasCondition(effect.Look)).IsFalse();
 	}
 
 	[TestCase]
-	public void ASourceCanSwitchBetweenTimedAndPersistentStatus()
-	{
-		(BuffController controller, _) = NewController();
-		var condition = new StatusCondition(); var source = new object();
-		AssertBool(controller.ApplyStatus(condition, source, 1)).IsTrue();
-		AssertBool(controller.SetPersistentStatus(condition, source, true)).IsTrue();
-		AssertBool(controller.ActiveBuffs[0].IsPermanent).IsTrue();
-		controller.ActiveBuffs[0]._PhysicsProcess(2);
-		AssertBool(controller.HasCondition(condition)).IsTrue();
-		AssertBool(controller.ApplyStatus(condition, source, 1)).IsTrue();
-		AssertBool(controller.ActiveBuffs[0].IsPermanent).IsFalse();
-		controller.ActiveBuffs[0]._PhysicsProcess(2); controller._PhysicsProcess(0);
-		AssertBool(controller.HasCondition(condition)).IsFalse();
-	}
-
-	[TestCase]
-	public void IdleStatusProcessingTracksTimedAndPersistentActivations()
+	public void IdleStatusProcessingTracksTimedActivationsOnly()
 	{
 		var controller = TestFactories.AddToSceneTree(new BuffController());
-		var condition = new StatusCondition(); var source = new object();
+		var look = new StatusCondition();
+		controller.Hold(new CountingEffect { Seconds = 0, Look = look }, new object(), true);
+		var hold = controller.ActiveBuffs[0];
 		AssertBool(controller.IsPhysicsProcessing()).IsFalse();
-		controller.SetPersistentStatus(condition, source, true);
-		var active = controller.ActiveBuffs[0];
-		AssertBool(controller.IsPhysicsProcessing()).IsFalse();
-		AssertBool(active.IsPhysicsProcessing()).IsFalse();
-		controller.ApplyStatus(condition, source, 1);
+		AssertBool(hold.IsPhysicsProcessing()).IsFalse();
+		controller.ApplyBuff(new CountingEffect { Seconds = 1, Look = look });
 		AssertBool(controller.IsPhysicsProcessing()).IsTrue();
-		AssertBool(active.IsPhysicsProcessing()).IsTrue();
-		controller.SetPersistentStatus(condition, source, true);
+		controller.ActiveBuffs[1]._PhysicsProcess(2);
+		controller._PhysicsProcess(0);
+		AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
 		AssertBool(controller.IsPhysicsProcessing()).IsFalse();
-		AssertBool(active.IsPhysicsProcessing()).IsFalse();
-		controller.ApplyStatus(condition, source, 1);
-		active._PhysicsProcess(2); controller._PhysicsProcess(0);
-		AssertBool(controller.HasCondition(condition)).IsFalse();
-		AssertBool(controller.IsPhysicsProcessing()).IsFalse();
+		AssertBool(hold.IsPhysicsProcessing()).IsFalse();
 	}
 }

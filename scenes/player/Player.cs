@@ -3,7 +3,7 @@ using Godot;
 /// <summary>
 /// The main player character.
 /// </summary>
-public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IAttackSlotHost, IStatusActor, IShieldOwner, ISlowActor, IBurningActor, IBuffTarget, IFloorContact, IManaOwner
+public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IAttackSlotHost, IStatusActor, IShieldOwner, IBuffTarget, IFloorContact, IManaOwner
 {
 	HealthComponent IBuffTarget.Health => HealthComponent;
 	ManaComponent IManaOwner.Mana => ManaComponent;
@@ -19,9 +19,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	[Export] public BurningStatusComponent BurningStatus { get; set; }
 	[Export] public StatusAppearanceComponent IronSkinStatus { get; set; }
 	[Export] public StatusAppearanceComponent StoneSkinStatus { get; set; }
-	/// <summary>Additional persistent initial conditions, authored as external Resources in the Inspector.</summary>
 	/// <summary>Initial persistent conditions; each requires a wired actor component to produce behavior or visuals.</summary>
-	[Export] public Godot.Collections.Array<StatusCondition> InitialConditions { get; set; } = [];
 	private bool _initialInvisible, _initialFrozen, _initialIronSkin, _initialStoneSkin, _initialSlowed, _initialBurning;
 	/// <summary>Inspector-authored initial state; at runtime the value reports all active sources.</summary>
 	[Export] public bool Invisible { get => IsNodeReady() ? Invisibility?.IsInvisible == true : _initialInvisible; set { _initialInvisible = value; if (IsNodeReady()) Invisibility?.SetInvisible(value); } }
@@ -161,7 +159,6 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	public override void _Ready()
 	{
 		base._Ready();
-		BuffController?.ApplyInitialConditions(InitialConditions, this);
 		if (_initialInvisible) Invisibility?.SetInvisible(true, true);
 		if (_initialFrozen) FrozenStatus?.SetFrozen(true);
 		if (_initialSlowed) SlowStatus?.SetSlowed(true);
@@ -175,6 +172,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		// A player outside a level (previews, harnesses) plays the default run.
 		AttackController.ConfigureRandom(GenerationRandom.DeriveSeed(_level?.Run?.RunSeed ?? RunState.DefaultSeed, "combat.attack", "player"));
 		SpellCaster.ConfigureRandom(GenerationRandom.DeriveSeed(_level?.Run?.RunSeed ?? RunState.DefaultSeed, "combat.spell", "player"));
+		BuffController.ConfigureRandom(GenerationRandom.DeriveSeed(_level?.Run?.RunSeed ?? RunState.DefaultSeed, "combat.effects", "player"));
 		HealthComponent.Died += () =>
 		{
 			ActionGate.Disable();
@@ -205,22 +203,6 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		{
 			HurtBoxComponent.DamageFilter = DamageSourceFlags.Enemy | DamageSourceFlags.Boss | DamageSourceFlags.Environment | DamageSourceFlags.Trap;
 		}
-	}
-
-	/// <summary>
-	/// Apply a buff to the player
-	/// </summary>
-	public void ApplyBuff(Buff buff)
-	{
-		BuffController.ApplyBuff(buff);
-	}
-
-	/// <summary>
-	/// Remove an active buff from the player
-	/// </summary>
-	public void RemoveBuff(Buff buff)
-	{
-		BuffController.RemoveBuff(buff);
 	}
 
 	/// <summary>

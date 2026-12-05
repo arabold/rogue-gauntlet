@@ -31,10 +31,11 @@ public partial class TargetedSpell : Node, ICombatSpell
 	/// <paramref name="Target"/> that misses once it has left <see cref="TargetedSpellDefinition.HitRadius"/> of where it stood.
 	/// </summary>
 	private sealed record PendingHit(Node3D Caster, Node3D Target, Vector3 Origin, Vector3 Position, World3D World,
-		AttackStats Damage, RandomNumberGenerator Random, AttackIdentity Identity, AttackIdentity Parent, double Due, bool IsStrike = false);
-	/// <summary>What every shot of one cast shares.</summary>
+		AttackStats Damage, ContactPayload Payload, RandomNumberGenerator Random, AttackIdentity Identity, AttackIdentity Parent,
+		double Due, bool IsStrike = false);
+	/// <summary>What every shot of one cast shares; <paramref name="Payload"/> rides on its direct hits.</summary>
 	private readonly record struct Release(SpellEffectGroup Group, int Level, AreaVisibility Visibility, World3D World, Node3D Caster,
-		AttackStats Hit, RandomNumberGenerator Random, AttackIdentity Parent);
+		AttackStats Hit, ContactPayload Payload, RandomNumberGenerator Random, AttackIdentity Parent);
 
 	public override void _Ready() => SetPhysicsProcess(false);
 	public override void _PhysicsProcess(double delta)
@@ -76,11 +77,15 @@ public partial class TargetedSpell : Node, ICombatSpell
 			AreaSpellTargets.Resolve(targets, hit.World, hit.Position, Heading(hit), contact, hit.Damage.Scaled(Definition.SplashDamageScale), IsActive);
 	}
 
-	/// <summary>The full hit on <paramref name="target"/>, landing as a projectile along the shot's heading so rear hits count.</summary>
+	/// <summary>
+	/// The full hit on <paramref name="target"/>, landing as a projectile along the shot's heading so rear hits count, and
+	/// carrying the spell's effect, which a splash leaves out.
+	/// </summary>
 	private static void Direct(PendingHit hit, Node3D target, DamageContext contact)
 	{
 		var (amount, critical) = hit.Damage.Roll(hit.Random);
-		var directed = contact with { DeliveryKind = DamageDeliveryKind.Projectile, IncomingDirection = Heading(hit), Amount = amount, Critical = critical };
+		var directed = hit.Payload.Carry(contact with { DeliveryKind = DamageDeliveryKind.Projectile, IncomingDirection = Heading(hit),
+			Amount = amount, Critical = critical });
 		((ICombatDamageable)target).ResolveDamage(in directed);
 	}
 
@@ -128,7 +133,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 
 		var group = new SpellEffectGroup(); VisualRoot.AddChild(group); _cast.Track(group);
 		var release = new Release(group, level, AreaVisibility.Capture(cast.World, cast.Origin, Definition.Radius), cast.World, context.Caster,
-			context.Power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]), random, cast.Parent);
+			context.Power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]), Definition.PayloadAt(level), random, cast.Parent);
 		if (Definition.Delivery == TargetDeliveryKind.Chain) CastChain(cast, candidates, count, release);
 		else if (Definition.IsAreaTargeting) CastShower(cast, candidates, count, release);
 		else CastForward(cast, candidates, count, release);
@@ -234,7 +239,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 	}
 
 	private void AddHit(in Release release, Node3D target, Vector3 origin, Vector3 position, double delay, bool strike = false) =>
-		_pending.Add(new PendingHit(release.Caster, target, origin, position, release.World, release.Hit, release.Random,
+		_pending.Add(new PendingHit(release.Caster, target, origin, position, release.World, release.Hit, release.Payload, release.Random,
 			new AttackIdentity(release.Caster.GetInstanceId(), ++_sequence), release.Parent, _clock + delay, strike));
 
 	/// <summary>The nearest targetable, unvisited monster in sight of <paramref name="from"/> whose body edge lies within <paramref name="reach"/>.</summary>
@@ -274,7 +279,10 @@ public partial class TargetedSpell : Node, ICombatSpell
 				Vector3 displacement = end - start;
 				// A splash is escaped like any spell area, not dodged through, but a raised guard still holds it.
 				projectile.Initialize(start, displacement.Normalized(), Definition.ProjectileSpeed, displacement.Length() + .5f, release.Hit,
-					release.Caster, areaDefenseTraits: AttackDefenseTraits.Guardable, randomSeed: release.Random.Randi(), parentExecution: release.Parent);
+					release.Caster, areaDefenseTraits: AttackDefenseTraits.Guardable, randomSeed: release.Random.Randi(), parentExecution: release.Parent,
+					effects: release.Payload.Effects, effectDose: release.Payload.Dose);
+				// The spell's entries, not a weapon's default poise; the projectile's splash carries none.
+				projectile.Impact = new AttackImpact(0, 0);
 				FireballSpell.ConfigureProjectileVisual(projectile, level);
 				return 0;
 			case TravelingEffectVisual flight:

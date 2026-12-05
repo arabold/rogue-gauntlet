@@ -18,8 +18,7 @@ ProjectileSpeed = 14.0
 ProjectileAimLockDuration = 0.25
 Range = 11.0
 PoiseDamage = 4.0
-Knockback = -3.5
-ForcePushback = true
+Push = -3.5
 Commit = 0.5
 
 [sub_resource type="Resource" id="kiss"]

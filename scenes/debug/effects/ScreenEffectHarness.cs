@@ -118,9 +118,9 @@ public partial class ScreenEffectHarness : Node
 	{
 		foreach (BuffedItem potion in Potions)
 		{
-			if (potion.Buff == null) continue;
-			var apply = new Button { Text = $"Apply {potion.Buff.Name}", FocusMode = Control.FocusModeEnum.None };
-			apply.Pressed += () => _player.ApplyBuff(potion.Buff);
+			if (potion.Effects.Length == 0) continue;
+			var apply = new Button { Text = $"Apply {potion.Name}", FocusMode = Control.FocusModeEnum.None };
+			apply.Pressed += () => Effect.ApplyAll(potion.Effects, _player, default);
 			Controls.AddChild(apply);
 		}
 

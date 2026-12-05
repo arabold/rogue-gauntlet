@@ -6,12 +6,11 @@ public enum SpellTargetingKind { Forward, Area }
 
 /// <summary>Target count, damage and delivery policy for a focused attack.</summary>
 [GlobalClass]
-public partial class TargetedSpellDefinition : Resource
+public partial class TargetedSpellDefinition : SpellContactDefinition
 {
 	[Export] public string SpellName { get; set; } = "Targeted spell";
 	[Export] public TargetDeliveryKind Delivery { get; set; }
 	[Export] public SpellTargetingKind Targeting { get; set; } = SpellTargetingKind.Forward;
-	[Export] public DamageElement Element { get; set; }
 	[Export] public int[] TargetsByLevel { get; set; } = [1, 2, 3];
 	/// <summary>Damage per hit as a multiple of the caster's weapon hit (see <see cref="SpellPower"/>).</summary>
 	[Export] public float[] DamageScaleByLevel { get; set; } = [1, 1.1f, 1.2f];
@@ -66,7 +65,7 @@ public partial class TargetedSpellDefinition : Resource
 		return !string.IsNullOrWhiteSpace(SpellName) && i >= 0 && i < LevelCount
 			&& System.Enum.IsDefined(Delivery) && System.Enum.IsDefined(Targeting) && TargetsByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
-			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i)
+			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i) && IsValidPayload(i)
 			&& float.IsFinite(Radius) && Radius > 0 && float.IsFinite(HitRadius) && HitRadius > 0
 			&& SplashDamageScale is >= 0 and <= 1 && float.IsFinite(StrikeRadius) && StrikeRadius >= 0
 			&& float.IsFinite(ProjectileSpeed) && ProjectileSpeed > 0 && float.IsFinite(ChainBounceRadius) && ChainBounceRadius > 0
@@ -74,12 +73,14 @@ public partial class TargetedSpellDefinition : Resource
 			&& (Targeting != SpellTargetingKind.Forward || (float.IsFinite(AimingAngle) && AimingAngle > 0 && float.IsFinite(ScatterSpacing) && ScatterSpacing >= 0));
 	}
 
-	/// <summary>Damage per hit, a splash's share below the full hit, the waves and the relay.</summary>
+	/// <summary>Damage per hit, a splash's share below the full hit, the direct hit's effect, the waves and the relay.</summary>
 	public IEnumerable<string> DescribeLevel(in SpellPower power)
 	{
 		if (!IsValidLevel(power.Level)) return [];
-		List<string> lines = [SpellLevels.Damage(power.ResolveDamage(DamageScaleByLevel[power.Level - 1])) + " per hit"];
+		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
+		List<string> lines = [SpellLevels.Damage(hit) + " per hit"];
 		if ((SplashOnImpact || IsAreaTargeting) && SplashDamageScale < 1) lines.Add($"{SplashDamageScale:0%} to those beside it");
+		if (PayloadAt(power.Level).Describe(hit) is { } effect) lines.Add(effect);
 		int waves = WavesAt(power.Level);
 		if (waves > 1) lines.Add($"{waves} waves");
 		if (RelaysThroughCaster && Delivery == TargetDeliveryKind.Chain) lines.Add("Bounces back through you");

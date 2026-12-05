@@ -8,8 +8,8 @@
 script = ExtResource("script")
 DisplayName = "Ice Wall"
 ItemTitle = "of the Ice Wall"
-Element = 1
+Element = 4
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(50, 54, 61, 68, 74)
+ManaCostByLevel = PackedFloat32Array(36, 41, 45, 50, 54)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

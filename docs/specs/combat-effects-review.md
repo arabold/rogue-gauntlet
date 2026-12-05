@@ -1,0 +1,185 @@
+# Combat effects: one short list
+
+Status: slices 1–3 done; the rest proposed. This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules. (The color scheme plan is still on its own branch, so its links resolve once both land.)
+
+## Rules
+
+**Shapes decide who is hit; effects decide what a hit does.** Shapes vary freely; effects come from one [short list](#effects), so a player learns them once and reads every spell, bolt, monster, trap and potion through them.
+
+- **One list.** Anything that acts on an actor does it through the list's effects, each with an amount and a chance. Something new must be one of them, or replace one.
+- **Looks are not rules.** Frozen and webbed look different and obey one rule (Stunned); the look tells where the effect came from.
+- **One damage bonus:** Vulnerable, +50% from every hit, never more.
+- **Each spell does what it is.** Fire burns, cold chills or freezes, blows and shocks stagger, wind pushes. The element suggests the effect; the spell decides it ([spell review](#spell-review)). Push and stagger are one family for the player: a push buys distance from a horde, a stagger holds it where hits land harder.
+- **Dose by shape.** An aimed spell's effect rides its direct hits, and its splash only damages. An area spell's effect reaches every monster it touches, and it marks (Vulnerable). A ward's effect rides its reflected hit.
+- **Damage first.** At least half of a cast's worth on the expected pack is damage, burns included; the effect and the mark share the rest. When the mana cap binds, the effect's dose gives way, not the damage. A ward's soak and Ice Wall's barrier hold monsters off without hitting them, so they stay out of this rule.
+- **Every level is felt:** wider reach, bigger hits and a stronger dose at every level, by the [level rules](../balance-model.md#gear) in place since slice 1.
+- **One price.** An effect is worth the attacks it stops, counted in monster-seconds measured in the harness or the simulator, or the damage it adds, times its chance.
+- **The weapon gives the power, a crystal the spell** ([wands, staves and crystals](#wands-staves-and-crystals)).
+- **Mana is the only spell resource.** Every class has it, the Knight less than the Mage; every spell costs what it is worth, support spells included, and nothing runs on cooldowns. Darts refill 2 mana since slice 1.
+- **Five damage types, two defenses,** and **monsters resist what they are** ([damage types and resistances](#damage-types-and-resistances)).
+
+## Effects
+
+Everything an actor can suffer or gain, and what it does today:
+
+| Effect | Lasts | Rule | Amount | Looks and sources today |
+| --- | --- | --- | --- | --- |
+| **Health** | Instant | A loss is damage of an element and lands as a hit: armor (physical only), resistance, ward, Vulnerable. A gain heals | Points | Every contact's own damage; food; the monster heal cast |
+| **Push** | Instant | Throws the target back and spoils its swing; a negative push pulls | Metres | Gust, Storm Ward, Ice Wall, the heavy attack, pushing monster blows (minotaur, kobold shaman, nymph, succubus), the pendulum |
+| **Stagger** | Instant | Wears poise; a break stops the target briefly, and it is Vulnerable while it lasts | Poise | Every contact's own poise; the stagger spells, Stone Ward, the shock bolt |
+| **Cure** | Instant | Ends every harmful lasting effect | | Healing potions, the heal cast |
+| **Health over time** | Seconds | Health each second. A loss ticks as a hit that sets nothing off: wards absorb it and Vulnerable raises it, armor does not | Points a second, or a share of the hit that set it | Burning (fire); poisoned (snake, rat and spider venom, acid, the cube's digestion, the slime pool, poison potions, spoiled food); regenerating (healing potions) |
+| **Slowed** | Seconds | Moves at half speed | | Chilled (cold), goo (slime patches), the slowness potion |
+| **Stunned** | Seconds | Cannot act, and is Vulnerable | | Frozen, webbed, petrified, paralyzed, goo-bound |
+| **Vulnerable** | Seconds | Takes +50% from every hit | | The mark every area spell leaves. Without the status: while stunned or staggered, a hit from behind, a hit on an unaware target |
+| **Stat change** | Seconds | Raises or lowers one stat | Signed value | Stat potions; the Clarity, Vitality, Protection, Haste, Rage and Weakness scrolls; iron and stone skin; equipment |
+| **Ward** | Until broken | Absorbs any damage up to its amount, and answers each absorbed hit with its own entries | Points | The five wards (the ward spell itself, not a list entry) |
+| **Blinded**, **Confused** | Seconds | As today (the hero only) | | Potions |
+| **Invisible** | Seconds | As today | | Invisibility |
+
+- **Chance.** Every entry has a chance to apply, 100% unless authored lower (rat venom's 35%), rolled on the gameplay stream so a seed still replays. It replaces `OnHitStatusProfile.Chance`; `FoodItem.PoisonChance` stays, since whether a portion is spoiled is item state, saved with it.
+- **One activation per look.** A look (`StatusCondition`: visual, color family, log lines) names the one effect it shows, and a target holds one activation of it. A repeat refreshes it to the longer seconds and the stronger amount, never stacking. Two looks of one effect overlap without adding up: a webbed, frozen monster is stunned once.
+- **Vulnerable is the only damage bonus.** It replaces the rear hit's 1.5×, the sneak attack's 2×, the mark's "lands as a rear hit", the punish window's 1.5× and the held hero's 1.25×, for monsters and the hero alike. Burning does not make a target vulnerable: fire already deals its burn, and with burns this easy to keep up the bonus would stop being a window. Poise keeps its own rules: a rear hit wears double poise and a sneak attack breaks it.
+- **Lasting effects belong to their target.** They apply without a source, each with its own seconds, and outlive the spell that set them. Releasing a spell ends only what it holds in the world: its ward, wall and fields. A lasting effect without seconds lasts while its source holds it: equipment, a pool the actor stands in, a debug toggle.
+- **One path.** A contact carries its entries (`DamageContext`), and the hurtbox applies them once, after damage, for every delivery: weapons, bolts, spells, reflected hits, monster blows and traps. A defended contact delivers none, a splash carries none, and a tick sets nothing off. Push and stagger fill the contact's `ForcedPush` and `PoiseDamage` when it is built, since the hit reaction reads them. Potions, food, scrolls, casts and pools apply their entries straight to the target.
+- **One push.** Every push is a signed distance through `MovementComponent.PushForced`; a break's push stays `Knockback`. Hyper-armor holds against pushes, and a body that resists knockback (`ResistsKnockback`) takes a push's metres as poise instead (`ResistedPushPoise`).
+- **One element.** Every contact names its element as a `DamageElement` (None is physical). Resistances and the darts' color compare this one value.
+
+### Built on
+
+The effects are strategies, as [ARCHITECTURE.md](../../ARCHITECTURE.md) prescribes:
+
+- **`Effect`**, an abstract `Resource`, with `Chance` and `Apply(target, in EffectContext)` (the hit, element, source, faction and random stream). The instant ones are `HealthEffect`, `PushEffect`, `StaggerEffect` and `CureEffect`. A `LastingEffect` adds `Seconds` and its look, and starts an activation on the target's `BuffController`, which keeps the clock, the refresh and the save as `ActiveBuff` does today. Its kinds are `HealthOverTime`, `StatChange` and one `StateEffect` (Slowed, Stunned, Vulnerable, Blinded, Confused, Invisible), which the status components read instead of their condition lists. The ward stays the ward spell's own (`MagicGuardDefinition`), answering through its contact's entries.
+- **Every deliverer holds `Effect[] Effects`,** authored inline where it is used, so rat and spider venom can differ: attacks (replacing `OnHitStatuses`), spell contacts (replacing `ContactEffect` and `Status`; `DoseByLevel` still sets the entry's amount or seconds by level), consumables (replacing `BuffedItem.Buff`, `FoodItem.PoisonEffect` and `ConsumableItem`'s time scale), traps and pools, and monster support casts (`HealSpellEffect` and `BuffSpellEffect` go). Only the looks are shared files.
+- **What merges:** `PoisonBuff`, `BurnBuff` and `HealingBuff` into `HealthOverTime`; `StatModifierBuff` into `StatChange`; `TimeScaleBuff` into Slowed (the slowness potion halves the hero's speed instead of the game's); the skin statuses, which add no protection, and the debug previews into looks held alone (`LookOnlyEffect`); `HeldStatusProfile`'s holds into Stunned; `SlowStatusComponent`'s speed factors into Slowed; `Exposed` and `HitVulnerabilityProfile`'s multipliers into Vulnerable.
+- **What stays outside:** identify, enchant, remove curse, teleport and summon act on items or the world, not on an actor, so they stay `ScrollEffect` actions.
+
+## Spell review
+
+Every spell, asked what it would do. "Before" is its effect besides damage and the mark before this plan.
+
+### Fire
+
+| Spell | What it is | Before | What it does |
+| --- | --- | --- | --- |
+| Fireball | A ball of fire that bursts on what it hits | Splash only | **Burns** the struck monster |
+| Meteor | Burning rocks drop on two monsters a wave | Splash only | **Staggers:** the rock's weight knocks the struck monster down; the fire is its look |
+| Fire Nova | A ring of flame rolling outward | 0.5 m push | **Burns** everything it passes. Flame does not shove, so the push went |
+| Fire Serpent | A serpent of fire circling the hero | Burn | **Burns** |
+| Ember Ward | A shell of embers | Absorbs, reflects damage | Absorbs; its reflected hit **burns** the attacker |
+
+### Earth
+
+| Spell | What it is | Before | What it does |
+| --- | --- | --- | --- |
+| Rockfall | Stones crash on a monster, two waves | Splash only | **Staggers:** crushing blows knock it down |
+| Stone Spears | Stone spears erupt under monsters after a beat, wide | Nothing | **Staggers:** the delayed, wider, harder hit |
+| Tremor | A quick shock through the ground | 2.5 m push a wave | **Staggers:** the fast, close hit that stops attacks at once. Its push went, so Gust stays the one spell that throws a crowd away |
+| Stone Ward | A stone shell | Absorbs most, reflects a little | Absorbs most; its reflected hit **staggers** the attacker |
+| Thorn Ward | A shell of thorns | Absorbs, reflects most | Absorbs; **reflects damage**, with no effect |
+
+### Air
+
+| Spell | What it is | Before | What it does |
+| --- | --- | --- | --- |
+| Lightning Orb | A fast orb of lightning bursting on impact | Splash only | **Staggers:** the shock locks the struck monster up |
+| Chain Lightning | Lightning arcing from monster to monster, relaying through the hero | Nothing | **Staggers:** a little poise a hop |
+| Gust | A blast of wind outward | 3–5 m push | **Pushes** |
+| Thunderstorm | Lightning striking across a wide field | Nothing | **Staggers:** every strike shocks |
+| Storm Ward | A crackling shell of wind and lightning | Absorbs, reflects damage | Absorbs; its reflected hit **pushes** the attacker back |
+
+### Water
+
+| Spell | What it is | Before | What it does |
+| --- | --- | --- | --- |
+| Ice Lance | A shard of ice striking a monster | Splash only | **Chills** (Slowed) the struck monster |
+| Frost Nova | A burst of frost | 1–1.8 s freeze, 0.5 m push | **Freezes** (Stunned) everything it reaches. Frost does not shove, so the push went |
+| Hailstorm | A storm of hail that keeps falling on an area for a few seconds | Slow I–III while inside | **Chills:** each shard that hits refreshes it, so the chill outlasts the storm by a dose |
+| Ice Wall | A ring of ice that holds monsters out | Barrier, 1.4 m repel | **Barrier:** its shove is the wall itself. Touching it **chills** |
+| Frost Ward | A shell of ice | Absorbs, reflects damage | Absorbs; its reflected hit **chills** the attacker |
+
+### Darts, bolts, monsters and items
+
+- **Darts** from a wand or staff carry no effect. They are the plain hit that refills mana and cashes in Vulnerable; an effect on every dart would let one element decide the whole build.
+- **Bolts:** the fire bolt burns, the frost bolt chills and the shock bolt staggers. The other four bolts are shapes.
+- **Monster spells** are the hero's spells with the monster's numbers, so they do the same to the hero, who has a poise meter too: Fireballs burn (skeleton mage, vampire), Rockfall and Chain Lightning stagger (troll, kobold shaman), Ice Lance chills and Frost Nova freezes (sorceress, vampire), and the Warden's Tremor staggers.
+- **Monster blows** pick from the same list: the ghost chills, the demon burns, venoms and the cube's digestion poison, the giant spider's web, the Medusa's gaze, the Vigil Eye's paralysis and the cube's grip stun, and the pushing blows push. Their numbers keep today's threat until [slice 6](#slices) re-derives the monsters.
+- **Potions, food, scrolls, traps and pools** carry entries from the same list, with the amounts they have today.
+
+## Play styles
+
+Any class can take any style, and the hands decide it, as they do for steel: a two-handed weapon hits harder and a shield defends ([hands and keys](../weapon-attack-system.md#equipment-and-hand-capabilities)).
+
+| Hands | Style | Spells and effects | Strongest against |
+| --- | --- | --- | --- |
+| Staff | **Caster:** power, its hit about a tier above a wand's | One strong spell: area spells mark and darts cash the marks in, or an aimed spell picks off | Packs, and the shooters and casters 6 m out, which an 8 m reach catches |
+| Wand and shield | **Controller:** defense that needs no mana or timing | Frost Nova, Ice Wall, Gust and the wards hold the fight while darts work | Gatekeepers and hard hitters, whose attacks are worth stopping |
+| Two wands, or a crossbow | **Kiter:** one hand holds or slows, the other hits | A freeze or stagger makes the pack Vulnerable for the second hand; a chill or push keeps the distance | Swarmers, which outrun the hero: only a chill keeps them off. Slow brutes, which take longest to walk back from a push |
+| Weapon and an off-hand wand | **Flanker:** the wand sets up, steel cashes in | The mark, a freeze or a stagger makes every swing land 50% harder | Guards and shields (Skeleton Warrior, Orc Captain, the Warden), and slow-turning brutes |
+| Two-handed weapon, or a weapon and an off-hand ward | **Brawler** | Thorn Ward reflects and Stone Ward absorbs; the heavy attack | Packs and swarms closing around the hero |
+
+Other numbers tilt the choice too: elemental damage passes the armor of brutes and gatekeepers, and stagger and push spoil the long wind-ups of shooters and casters.
+
+## Wands, staves and crystals
+
+A spell lives in a **crystal**, and a wand or staff holds one, so power and spell are found separately: the hero no longer waits for a wand that is both strong and carries the spell it needs. This is Final Fantasy VII's Materia and Path of Exile's skill gems, at one socket.
+
+- **The weapon sets the power, the crystal the spell.** A wand or staff has a tier, quality, affixes and a hit like any other weapon; its tier is the spell's level and its hit drives the spell, as today (`MagicStaff.SpellLevel`, `SpellPower`). Crystals have no tier: a Frost Nova crystal is the same in any wand or staff, and stronger spells drop only deeper. The socket is today's `MagicStaff.BoundSpell`, so the darts' color (`MissileSet.For`), the item name ("Wand of Fireball") and the spell's binding on equip stay as they are. (The code calls wands and staves foci; players never see the word.)
+- **The staff's power is its hit alone.** The model fits `WEAPONS["staff"]` so a tier 1 staff hits about like a tier 2 wand, and its volley becomes a wand's: today it already fires 1.5× a wand's volley, which with the higher hit would make its darts nearly twice a wand's.
+- **Crystals are kept, not spent,** so mana stays the only spell resource. A crystal from the pack goes into a wand or staff as a scroll goes onto an item (`RequiresTarget`, `ApplyToTarget`, `Inventory.ChangeItem`), and the crystal it replaces returns to the pack, so a wand or staff is never empty. The swap releases the old spell and binds the new one, as re-equipping does.
+- **Loot:** crystals are loot-table entries banded by depth (`LootTableItem.Placement`), and a wand or staff rolls its crystal from the same list, which replaces `SpellPool`. The Mage starts with a wand and a Fireball crystal.
+- **Four looks, one per element,** in the element's family from the [color scheme](color-scheme-plan.md): a jagged, glowing fire shard; a clear, pale-blue ice prism; a slender teal air spindle; a chunky, matte earth geode with no glow.
+- **A badge tells the shape,** loosely: aimed, area (the spells that mark) and ward. Effects get no icons: the element says burn, chill or stagger. `EffectIcon` moves from `CrossbowBolt` up to `Item`, so a crystal and the wand or staff holding it show their badge where a bolt shows its effect (the slot's corner, the hand panel and the item details), drawn uncolored and tinted by the element as the color scheme's glyphs are. The models are Asset Studio recipes.
+
+## Damage types and resistances
+
+This is a roguelike without builds or skill trees: the hero fights with what it finds, and resistances make that matter.
+
+| Damage | Comes from | Defense |
+| --- | --- | --- |
+| Physical | Weapons, plain crossbow bolts, most monster blows, dart traps | Armor: one value, the sum of body armor, helmet and shield ([contact resolution](../combat-system.md#contact-resolution)) |
+| Fire, earth, air, water | Spells, darts (their crystal's element), elemental bolts, burns, fire traps, elemental monster attacks | That element's resistance, in percent |
+
+**A contact's element scales its damage by (1 − resistance) and its effects' doses by (1 − 2 × resistance)**, never below nothing. At −50% a monster takes 1.5× damage and twice the dose ("Weak"); at +50% half the damage and no effect ("Resisted"): a fire demon does not catch fire. A lasting effect's seconds take the dose rule, and its ticks take nothing more. Poison has no element, so no resistance shortens it. Poise and knockback resistance stay the body's own defense against control.
+
+- **Monsters resist what they are,** from −50% to +50%, never immune: fiery imps and demons fire +50% and water −50%, the cold ghost and wraith the reverse, stone golems earth +50% on top of their armor. Nothing mixes a realm's resistances. The last realms hold many fire-resistant demons, and the player adapts: another crystal, a second element in the off hand, crossbows or steel. The roster is set against the [realm monster roster](realm-monster-roster-plan.md).
+- **The hero's resistances come from gear,** capped at 75%: four affix families, one per element, on body armor, helmets, shields and jewelry, climbing the [depth-leaning ladders](../stats-and-itemization.md#equipment-quality-affixes-and-enchantment). They matter where monsters deal elemental damage, and monster attacks take the element of what they are.
+- **A shield protects without timing:** its armor carries its worth ([balance model](../balance-model.md#gear)). Holding guard still blocks frontal hits down to chip damage, and the parry as the shield rises still stops a hit and staggers the attacker, as a bonus for skill.
+
+Built on what exists: the hurtbox already skips armor for an element. Four `StatType`s join armor's path (`MonsterDefinition` stats through `ActorStatsComponent`, and `PlayerStats`), so the affixes are plain `AffixModifierRange` rows and a Stat change can grant them. "Weak" and "Resisted" are `DamageEmphasis` flags shown through `DamageNumber.TryDescribe`.
+
+## Slices
+
+The model and the economy came first, then the spell effects moved onto one path. Next, everything moves onto the one list, the list is priced in one pass, the crystals land beside it, and the monster data comes last. Each slice ends with the `derive` categories it touches, `audit`, targeted tests and a short play; each that changes saved state or generation bumps `SaveGame.CurrentVersion`.
+
+1. **Model and economy. Done** ([balance model](../balance-model.md#gear)).
+2. **One path for spell effects; stagger and push. Done**, with the measured holds in the model ([balance model](../balance-model.md#gear)): a skeleton warrior's 1.2 s break takes 0.56 monster-seconds of attacks (`POISE` `hold` 0.47 a second), a push's carry is fitted at 16 m/s² (`MAGIC` `deceleration`), and freezes match their price.
+3. **One effect list. Done** (save version 144): every deliverer lists its entries, looks name their verb, Vulnerable replaced the five multipliers and `Exposed`, and the old buff classes, `HealSpellEffect`, `BuffSpellEffect`, `TimeScaleComponent` and the shared buff files went; the numbers are today's. Beyond the plan:
+   - A sneak attack counts for every hit, area hits and ticks included, and an area spell's mark raises its own later waves and ticks; both go to slice 4's price ([roadmap](../development-roadmap.md#combat-design-to-revisit)).
+   - A source lets go of a hold by its look and kind, so a hold a save restored (a fresh entry) still ends; the status components' debug toggles hold a state (`BuffController.HoldState`).
+   - Every look of Stunned follows one rule: a held actor neither acts nor turns, and a push still moves it. Petrification and paralysis lost their hard lock (no pushes, cutting even an uninterruptible window short), and the giant spider's web and pounce read the Stunned state, not the webbed look.
+   - Test fixtures (`PrepareCombatMonster`) have no awareness, so a fixture's first hit is no sneak attack.
+4. **Price the list.**
+   - Code, before the model, so it prices one route per effect:
+     - **A dose per entry.** One `DoseByLevel` serves a whole list, read as poise, metres and seconds at once: Frost Nova's freeze seconds would become its mark's, Ice Wall's shove stays a bespoke `RepelPush` because its chill owns the dose, and five monster casts repeat their entry's own amount as a one-level dose (the Warden's tremor, the kobold shaman's chain lightning, the troll's rockfall, the orc shaman's and skeleton mage's heals). Each entry gets its own level ladder and the payload carries the level.
+     - **The mark joins the list.** Area spells author it as a Vulnerable `StateEffect` with the exposed look; `ExposeSeconds` (definitions and `DamageContext`), `HitVulnerabilityProfile.Mark` and `SpellLevels.IsValidExposure` go. Decide there whether a spell's mark raises its own later waves and ticks.
+     - **Pushes and staggers only on the list.** `AttackDefinition.Push` (the minotaur's, kobold shaman's, nymph's and succubus's blows) and the shock bolt's `CrossbowBolt.PoiseScale` become `PushEffect` and `StaggerEffect` entries, so tooltips and the model read one route; only the heavy attack's computed push stays on the contact.
+     - **One carrier.** `DamageContext` and `Projectile` carry a `ContactPayload` instead of separate effects and dose fields.
+   - Model: the readers move to the entries (until then `simulate.py spells` and `parity` stop with an error), and each effect is priced once, times its chance. Health and Health over time count as damage; Stunned as a hold (`MAGIC` `freeze`) plus its Vulnerable; Slowed fitted in the simulator, where a chill slows a monster's approach and the hero's kiting gains on it (the harness's standing hero cannot measure it); Vulnerable as the extra damage of the hits that follow (`spells.punish_worth`); push, stagger and wards as today. The staff's hit is fitted (`WEAPONS`), and a staff Mage, a wand-and-shield Mage, a two-wand Mage and a Knight with an off-hand wand each land within the parity band.
+   - Measures: one `crowd_control` run for stun and stagger under Vulnerable, and the playtest that measures how often the hero's hits follow a Vulnerable monster (`EXPOSED["follow"]` today).
+   - Data: one derive for every spell, the bolts (`BOLTS`), and the `statuses` derive for potion and food ticks.
+5. **Crystals.** Independent of slices 3 and 4 (items, loot and UI), so it can run beside them.
+   - Code: the crystal item, one per spell; socketing through the scroll target flow; `EffectIcon` on `Item`; crystals in the loot tables and the wand's roll from the same list; the Mage's starting crystal; `SpellDefinition.Cooldown` and `SpellCastAction`'s per-wand cooldown key go (the shared action cooldowns stay); `simulate.py offhand` compares every spell with a shield, so the `support` flag goes.
+   - Art: the four element models and three badges, on the color scheme's palettes.
+6. **Resistances and monsters.**
+   - Code: four resistance `StatType`s and affix families, the damage and dose rules, the Weak and Resisted flags, and `AttackDefinition.Element` on melee blows (today only projectiles carry one).
+   - Last: `supply`, one monster and encounters derive with the monsters' entries priced on the list, which needs approval first, and one floor `fit`.
+
+## Later
+
+- **Effect affixes:** one family per effect on wands, staves and jewelry (longer stuns, more stagger, farther pushes, hotter burns, a longer mark), once the effects have been played.
+- **Pushes into walls:** a wall only cuts a push short. If play shows that feels wasted, the distance a wall stops could wear poise, as a resisted push does.
+
+## Open decisions
+
+1. **Weapon hits refill mana,** a little, so a sword with an off-hand wand, which fires no darts, earns casts by fighting. Not recommended yet: on its pool and regeneration alone it already fares within about 10% of a shield; play first. It would reverse the [combat roles plan](combat-roles-plan.md)'s "no mana on hit for spells", and only `Projectile` honours `ManaOnHit` today.

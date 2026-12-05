@@ -12,7 +12,14 @@
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/eye/vigil_eye_poise.tres" id="poise_definition"]
 [ext_resource type="Script" path="res://scenes/components/ContactRetaliationComponent.cs" id="retaliation_script"]
-[ext_resource type="Resource" path="res://scenes/buffs/paralyzed.tres" id="paralysis"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/paralyzed.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Name = "Paralyzed"
+Look = ExtResource("fx_1")
+State = 1
+Seconds = 2.0
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle"
@@ -176,6 +183,6 @@ Profile = ExtResource("movement_profile")
 [node name="ContactRetaliationComponent" type="Node" parent="." node_paths=PackedStringArray("HurtBox")]
 script = ExtResource("retaliation_script")
 HurtBox = NodePath("../HurtBoxComponent")
-Effect = ExtResource("paralysis")
+Effects = [SubResource("effect_3")]
 
 [editable path="Pivot/VigilEyeModel"]

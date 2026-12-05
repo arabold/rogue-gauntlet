@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Resolves a lingering field's contacts: moving flame ribbons hit each enemy on a per-target cooldown; a hailstorm
-/// slows everyone inside it and drops evenly spread shards, each hitting whoever stands where it lands; an ice wall
+/// Resolves a lingering field's contacts, each carrying the spell's effect: moving flame ribbons hit each enemy on a
+/// per-target cooldown; a hailstorm drops evenly spread shards, each hitting whoever stands where it lands; an ice wall
 /// stays where it was cast and, once its crystals stand, hits and shoves back out every enemy inside its ring, again
 /// while one keeps pushing in. A field only reaches as far as its visual's front has travelled.
 /// Each mode runs its cheap checks before the line-of-sight test.
@@ -19,10 +19,7 @@ public partial class LingeringAreaField : Node3D
 	private Node3D _visual;
 	private int _level;
 	private AttackStats _hit;
-	private float _burnDamage;
 	private readonly Dictionary<Node3D, double> _lastFlameHit = [];
-	private readonly HashSet<BuffController> _slowed = [];
-	private readonly HashSet<BuffController> _present = [];
 	private readonly Queue<(Vector3 Point, double Due)> _shards = new();
 	private readonly Dictionary<Node3D, double> _repelled = [];
 	private Func<bool> _isActive;
@@ -39,8 +36,6 @@ public partial class LingeringAreaField : Node3D
 		int level = power.Level;
 		_source = source; _cast = cast; _definition = definition; _level = level; _visual = visual; _front = visual.Front;
 		_hit = power.ResolveDamage(definition.DamageScaleByLevel[level - 1]);
-		// Burns tick small amounts often, so they take the average hit and never roll a critical.
-		_burnDamage = definition.Kind == LingeringAreaKind.SolarFlares ? power.Hit.Average * definition.BurnScaleByLevel[level - 1] : 0;
 		_isActive = () => !_ended;
 		if (definition.Kind == LingeringAreaKind.Hailstorm) _hail = new HailPattern(cast.Random, definition.ShardsPerSecondByLevel[level - 1]);
 	}
@@ -79,11 +74,7 @@ public partial class LingeringAreaField : Node3D
 				&& TouchesFlame(target, _currentHeads, count))
 				_touched.Add(target);
 		}
-		if (_touched.Count > 0) Resolve(_touched.ToArray(), _cast.Origin, (target, result) =>
-		{
-			_lastFlameHit[target] = _clock + _definition.FlameHitCooldown;
-			if (result.Outcome == DamageOutcome.Damaged && IsInstanceValid(target) && target.IsInsideTree()) _source.Ignite(_cast.Caster, target, _cast.Random, _burnDamage);
-		});
+		if (_touched.Count > 0) Resolve(_touched.ToArray(), _cast.Origin, (target, _) => _lastFlameHit[target] = _clock + _definition.FlameHitCooldown);
 		(_previousHeads, _currentHeads) = (_currentHeads, _previousHeads);
 	}
 	private void Hail(Node3D[] targets, float delta, float radius)
@@ -102,24 +93,6 @@ public partial class LingeringAreaField : Node3D
 			if (struck.Length > 0) Resolve(struck, point);
 			if (_ended) return;
 		}
-		_present.Clear();
-		foreach (var target in targets)
-		{
-			if (target is not IStatusActor { BuffController: { } statuses } || target is not ISlowActor { SlowStatus: not null }
-				|| statuses.Health?.IsDead == true || !AreaSpellTargets.IsVisible(target, _cast.World, _cast.Origin)) continue;
-			if (!statuses.HasStatusFrom(this))
-			{
-				_slowed.Add(statuses);
-				if (!statuses.SetPersistentStatus(_definition.SlowConditions[_level - 1], this, true)) _slowed.Remove(statuses);
-				if (_ended) return;
-			}
-			if (_slowed.Contains(statuses)) _present.Add(statuses);
-		}
-		if (_slowed.Count == _present.Count) return;
-		foreach (var statuses in _slowed.Where(value => !_present.Contains(value)).ToArray())
-		{
-			_slowed.Remove(statuses); if (IsInstanceValid(statuses)) statuses.RemoveStatuses(this);
-		}
 	}
 	private void Repel(Node3D[] targets)
 	{
@@ -134,13 +107,13 @@ public partial class LingeringAreaField : Node3D
 	private void Resolve(Node3D[] targets, Vector3 origin, Action<Node3D, DamageResolution> afterContact = null)
 	{
 		bool hail = _definition.Kind == LingeringAreaKind.Hailstorm;
-		var contact = new DamageContext { ExecutionId = new AttackIdentity(_cast.Caster.GetInstanceId(), ++_sequence),
+		var contact = _definition.PayloadAt(_level).Carry(new DamageContext { ExecutionId = new AttackIdentity(_cast.Caster.GetInstanceId(), ++_sequence),
 			Parent = _cast.Parent, SourceNode = _source, OwnerNode = _cast.Caster, Faction = HurtBoxComponent.GetDamageSource(_cast.Caster),
 			Random = _cast.Random,
 			DefenseTraits = AttackDefenseTraits.Guardable, DeliveryKind = DamageDeliveryKind.AreaImpact,
-			Element = _definition.Kind == LingeringAreaKind.SolarFlares ? DamageElement.Fire : DamageElement.Water,
+			Element = _definition.Element,
 			BypassArmor = hail, SuppressHitReaction = hail,
-			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0, ExposeSeconds = _definition.ExposeSeconds };
+			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0, ExposeSeconds = _definition.ExposeSeconds });
 		AreaSpellTargets.Resolve(targets, _cast.World, origin, _cast.Facing, contact, _hit, _isActive, afterContact);
 	}
 	/// <summary>Whether a flame head's path this tick passed within its contact radius of <paramref name="target"/>'s body edge.</summary>
@@ -160,8 +133,6 @@ public partial class LingeringAreaField : Node3D
 	{
 		if (_ended) return;
 		_ended = true; Visible = false; SetPhysicsProcess(false);
-		var slowed = _slowed.ToArray(); _slowed.Clear();
-		foreach (var statuses in slowed) if (IsInstanceValid(statuses)) statuses.RemoveStatuses(this);
 		QueueFree();
 	}
 	public override void _ExitTree() => End();

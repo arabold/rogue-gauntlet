@@ -29,8 +29,8 @@ public partial class CrossbowBolt : Item
 	[Export(PropertyHint.Range, "0,10,0.1")] public float PoiseScale { get; set => SetValue(ref field, value); } = 1f;
 	/// <summary>The bolt in flight, with its own fletching, impact effect and blast radius; null keeps the plain bolt.</summary>
 	[Export] public PackedScene ProjectileScene { get; set => SetValue(ref field, value); }
-	/// <summary>Statuses the bolt lays on what it damages.</summary>
-	[Export] public OnHitStatusProfile[] OnHitStatuses { get; set => SetValue(ref field, value ?? []); } = [];
+	/// <summary>What the bolt does to what it damages besides its hit: the fire bolt burns, the frost bolt chills.</summary>
+	[Export] public Effect[] Effects { get; set => SetValue(ref field, value ?? []); } = [];
 	/// <summary>
 	/// What the bolt does, as a line icon in the style of the monsters' attack cues (<c>scenes/combat/cue_icons/</c>):
 	/// every slot holding bolts shows it beside their count, as the hand slot does, and the item details above their lines.
@@ -57,7 +57,7 @@ public partial class CrossbowBolt : Item
 		bolt.ProjectilePierceCount = PierceCount;
 		bolt.Element = Element;
 		if (ProjectileScene != null) bolt.ProjectileScene = ProjectileScene;
-		bolt.OnHitStatuses = [.. bolt.OnHitStatuses ?? [], .. OnHitStatuses];
+		bolt.Effects = [.. bolt.Effects ?? [], .. Effects];
 		return bolt;
 	}
 
@@ -69,10 +69,7 @@ public partial class CrossbowBolt : Item
 		if (PierceCount > 0) yield return PierceCount == 1 ? "Pierces a monster" : $"Pierces {PierceCount} monsters";
 		if (Element != DamageElement.None) yield return $"{Element} damage, passes armor";
 		if (PoiseScale > 1) yield return "Staggers";
-		foreach (var status in OnHitStatuses)
-		{
-			if (status?.Effect?.Condition is { } condition) yield return $"Leaves it {condition.ResourceName.ToLowerInvariant()}";
-		}
+		foreach (var line in Effect.DescribeAll(Effects)) yield return line;
 		if (RootProperty(Projectile.PropertyName.ImpactRadius, 0) is > 0 and var radius)
 			yield return $"Bursts {radius:0.#} m around, {RootProperty(Projectile.PropertyName.SplashDamageScale, 1):0%} to the rest";
 	}

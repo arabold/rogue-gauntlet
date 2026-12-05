@@ -5,7 +5,7 @@ public enum LingeringAreaKind { SolarFlares, Hailstorm, IceWall }
 
 /// <summary>Data for an area that remains active while its authored visual plays.</summary>
 [GlobalClass]
-public partial class LingeringAreaDefinition : Resource
+public partial class LingeringAreaDefinition : SpellContactDefinition
 {
 	[Export] public string SpellName { get; set; } = "Lingering area";
 	[Export] public LingeringAreaKind Kind { get; set; }
@@ -15,12 +15,6 @@ public partial class LingeringAreaDefinition : Resource
 	/// Hailstorm, per repel for Ice Wall.
 	/// </summary>
 	[Export] public float[] DamageScaleByLevel { get; set; } = [.375f, .4125f, .45f];
-	[Export] public StatusCondition[] SlowConditions { get; set; } = [];
-	[Export] public StatusCondition BurnCondition { get; set; }
-	[Export] public float BurnDuration { get; set; } = 2;
-	[Export] public float BurnTickSeconds { get; set; } = .5f;
-	/// <summary>Burn damage per tick as a multiple of the caster's average hit; burns never roll critical hits.</summary>
-	[Export] public float[] BurnScaleByLevel { get; set; } = [.125f, .1375f, .15f];
 	/// <summary>Fire Serpent reach: a flame head passing this close to an actor's body edge touches it.</summary>
 	[Export] public float FlameContactRadius { get; set; } = 1f;
 	/// <summary>Minimum seconds between repeated Fire Serpent sweep hits on the same target.</summary>
@@ -43,35 +37,30 @@ public partial class LingeringAreaDefinition : Resource
 	{
 		int i = level - 1;
 		return !string.IsNullOrWhiteSpace(SpellName) && System.Enum.IsDefined(Kind) && i >= 0 && i < LevelCount
-			&& SpellLevels.IsValidExposure(ExposeSeconds)
+			&& SpellLevels.IsValidExposure(ExposeSeconds) && IsValidPayload(i)
 			&& float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
 			&& float.IsFinite(FlameContactRadius) && FlameContactRadius > 0
-			&& (Kind != LingeringAreaKind.Hailstorm || SlowConditions != null && i < SlowConditions.Length && SlowConditions[i] != null
-				&& ShardsPerSecondByLevel != null && i < ShardsPerSecondByLevel.Length && float.IsFinite(ShardsPerSecondByLevel[i])
+			&& (Kind != LingeringAreaKind.Hailstorm || ShardsPerSecondByLevel != null && i < ShardsPerSecondByLevel.Length && float.IsFinite(ShardsPerSecondByLevel[i])
 				&& ShardsPerSecondByLevel[i] > 0 && float.IsFinite(ShardHitRadius) && ShardHitRadius > 0)
 			&& (Kind != LingeringAreaKind.IceWall || float.IsFinite(RepelSeconds) && RepelSeconds > 0 && float.IsFinite(RepelPush) && RepelPush >= 0)
-			&& (Kind != LingeringAreaKind.SolarFlares || BurnCondition != null && float.IsFinite(BurnDuration) && BurnDuration > 0
-				&& float.IsFinite(BurnTickSeconds) && BurnTickSeconds > 0 && float.IsFinite(FlameHitCooldown) && FlameHitCooldown > 0
-				&& BurnScaleByLevel != null && i < BurnScaleByLevel.Length && float.IsFinite(BurnScaleByLevel[i]) && BurnScaleByLevel[i] > 0);
+			&& (Kind != LingeringAreaKind.SolarFlares || float.IsFinite(FlameHitCooldown) && FlameHitCooldown > 0);
 	}
 
-	/// <summary>Damage per contact, the Solar Flares burn per second and the exposure it leaves.</summary>
+	/// <summary>Damage per contact, the effect each contact carries and the exposure it leaves.</summary>
 	public IEnumerable<string> DescribeLevel(in SpellPower power)
 	{
 		if (!IsValidLevel(power.Level)) return [];
-		int i = power.Level - 1;
-		string hit = SpellLevels.Damage(power.Hit.Scaled(DamageScaleByLevel[i])) + Kind switch
+		AttackStats contact = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
+		string hit = SpellLevels.Damage(contact) + Kind switch
 		{
 			LingeringAreaKind.Hailstorm => " per shard",
 			LingeringAreaKind.IceWall => " per repel",
 			_ => " per touch",
 		};
-		// Burns take the average hit each tick, as LingeringAreaField deals them; players read them per second.
-		float burnPerSecond = power.Hit.Average * BurnScaleByLevel[i] / BurnTickSeconds;
 		var lines = new List<string> { hit };
-		if (Kind == LingeringAreaKind.SolarFlares) lines.Add($"Burns for {SpellLevels.Points(burnPerSecond)} damage per second for {BurnDuration:0.#} s");
-		if (ExposeSeconds > 0) lines.Add(SpellLevels.Exposes(ExposeSeconds));
+		if (PayloadAt(power.Level).Describe(contact) is { } effect) lines.Add(effect);
+		if (ExposeSeconds > 0) lines.Add(SpellLevels.Marks(ExposeSeconds));
 		return lines;
 	}
 }

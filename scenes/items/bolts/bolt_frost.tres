@@ -3,21 +3,22 @@
 [ext_resource type="Script" path="res://scenes/items/bolts/CrossbowBolt.cs" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_frost.tscn" id="scene"]
 [ext_resource type="PackedScene" path="res://scenes/items/bolts/projectiles/frost_bolt.tscn" id="projectile"]
-[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="status_script"]
-[ext_resource type="Resource" path="res://scenes/buffs/frost_bolt_freeze.tres" id="status"]
 [ext_resource type="Texture2D" path="res://scenes/items/bolts/icons/frost.svg" id="effect_icon"]
 
-[sub_resource type="Resource" id="on_hit"]
-script = ExtResource("status_script")
-Effect = ExtResource("status")
-Chance = 1.0
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/chilled.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Name = "Chill"
+Look = ExtResource("fx_1")
+Seconds = 3.0
 
 [resource]
 script = ExtResource("script")
 DamageScale = 1.2
 Element = 4
 ProjectileScene = ExtResource("projectile")
-OnHitStatuses = Array[Object]([SubResource("on_hit")])
+Effects = [SubResource("effect_3")]
 Name = "Frost Bolts"
 Scene = ExtResource("scene")
 EffectIcon = ExtResource("effect_icon")

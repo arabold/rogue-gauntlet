@@ -1,13 +1,5 @@
 using Godot;
 
-public enum MagicElement
-{
-	Fire,
-	Water,
-	Earth,
-	Air,
-}
-
 /// <summary>
 /// A wand or staff: a spell weapon. It fires the free magic missile of its bound spell's element as its primary and
 /// casts that spell as its secondary, at the level its tier sets. Dungeon drops roll the spell from

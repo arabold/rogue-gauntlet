@@ -37,7 +37,7 @@ public partial class MagicGuardSpell : Node, ICombatSpell
 		{ node?.Free(); return false; }
 		caster.AddChild(visual);
 		var guard = new Guard(this, caster, hurtbox, visual, effect,
-			capacity, Definition.ReflectionByLevel[level - 1], Definition.Element);
+			capacity, Definition.ReflectionByLevel[level - 1], Definition.Element, Definition.PayloadAt(level));
 		Cancel();
 		_guard = guard;
 		hurtbox.InstallShield(guard);
@@ -54,14 +54,15 @@ public partial class MagicGuardSpell : Node, ICombatSpell
 		private readonly IGuardVisual _effect;
 		private readonly float _reflection;
 		private readonly DamageElement _element;
+		private readonly ContactPayload _payload;
 		private float _remaining;
 		private bool _ended, _reflectAfterDeath;
 		public float Remaining => _ended ? 0 : _remaining;
 		public Guard(MagicGuardSpell source, Node3D owner, HurtBoxComponent hurtbox, Node3D visual,
-			IGuardVisual effect, float capacity, float reflection, DamageElement element)
+			IGuardVisual effect, float capacity, float reflection, DamageElement element, ContactPayload payload)
 		{
 			_source = source; _owner = owner; _hurtbox = hurtbox; _visual = visual;
-			_effect = effect; _remaining = capacity; _reflection = reflection; _element = element;
+			_effect = effect; _remaining = capacity; _reflection = reflection; _element = element; _payload = payload;
 			_owner.TreeExiting += End;
 			if (_hurtbox.HealthComponent != null) _hurtbox.HealthComponent.Died += EndForDeath;
 		}
@@ -77,7 +78,9 @@ public partial class MagicGuardSpell : Node, ICombatSpell
 			if (_ended && !_reflectAfterDeath) return;
 			_reflectAfterDeath = false;
 			if (_remaining <= 0) End();
-			if (contact.IsReflected || _reflection <= 0 || !IsInstanceValid(_owner) || !_owner.IsInsideTree()
+			// A reflection answers a blow; a status's tick and another reflection set nothing off.
+			if (contact.IsReflected || contact.DeliveryKind == DamageDeliveryKind.Status || _reflection <= 0
+				|| !IsInstanceValid(_owner) || !_owner.IsInsideTree()
 				|| contact.OwnerNode is not Node3D attacker || !IsInstanceValid(attacker) || !attacker.IsInsideTree()
 				|| attacker is not ICombatDamageable damageable || attacker is not IShieldOwner { ShieldHurtBox: { } target }
 				|| target.HealthComponent?.IsDead == true) return;
@@ -88,10 +91,11 @@ public partial class MagicGuardSpell : Node, ICombatSpell
 				: ownerFaction is DamageSourceFlags.Enemy or DamageSourceFlags.Boss && attackerFaction == DamageSourceFlags.Player;
 			if (!hostile) return;
 			Vector3 direction = attacker.GlobalPosition - _owner.GlobalPosition; direction.Y = 0;
-			var reflected = new DamageContext { SourceNode = _source, OwnerNode = _owner, Faction = ownerFaction,
+			// The ward answers like its material: the reflected hit carries the ward's effect.
+			var reflected = _payload.Carry(new DamageContext { SourceNode = _source, OwnerNode = _owner, Faction = ownerFaction,
 				Amount = absorbed * _reflection, Random = contact.Random, IncomingDirection = direction.Normalized(),
 				DefenseTraits = AttackDefenseTraits.Guardable,
-				DeliveryKind = DamageDeliveryKind.AreaImpact, Element = _element, IsReflected = true };
+				DeliveryKind = DamageDeliveryKind.AreaImpact, Element = _element, IsReflected = true });
 			damageable.ResolveDamage(in reflected);
 		}
 		private void EndForDeath()

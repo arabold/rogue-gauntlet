@@ -50,7 +50,7 @@ public partial class ActorStatusInspectorTest
 		var source = new object();
 		player.Invisible = true;
 		await TestFactories.AwaitPhysicsSeconds(runner, .4f);
-		AssertBool(player.BuffController.ApplyStatus(cloak.Condition, source, 5)).IsTrue();
+		AssertBool(player.BuffController.Hold(new StateEffect { State = ActorState.Invisible, Look = cloak.Condition, Seconds = 0 }, source, true)).IsTrue();
 		player.Invisible = false;
 		AssertBool(player.Invisible).IsTrue();
 		AssertBool(cloak.IsInvisible).IsTrue();
@@ -78,31 +78,5 @@ public partial class ActorStatusInspectorTest
 		AssertFloat(player.HurtBoxComponent.Armor).IsEqual(armor);
 		player.IronSkin = false; player.StoneSkin = false;
 		AssertInt(player.WorldEffects.LeaseCount).IsEqual(0);
-	}
-
-	[TestCase]
-	public async Task AuthoredAdditionalConditionsUseActorOwnedSources()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		await TestFactories.SettleCombatHarness(runner, 3);
-		var player = TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").Instantiate<Player>();
-		var frozen = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/frozen.tres");
-		player.InitialConditions.Add(frozen);
-		TestFactories.AddToSceneTree(player);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(player.Frozen).IsTrue();
-		player.Frozen = false;
-		AssertBool(player.Frozen).IsTrue();
-		player.BuffController.RemoveStatuses(player);
-		AssertBool(player.Frozen).IsFalse();
-		var enemy = TestFactories.Load<PackedScene>("res://scenes/enemies/skeleton/skeleton_minion.tscn").Instantiate<EnemyBase>();
-		enemy.InitialConditions.Add(frozen);
-		TestFactories.AddToSceneTree(enemy);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(enemy.Frozen).IsTrue();
-		enemy.Frozen = false;
-		AssertBool(enemy.Frozen).IsTrue();
-		enemy.BuffController.RemoveStatuses(enemy);
-		AssertBool(enemy.Frozen).IsFalse();
 	}
 }

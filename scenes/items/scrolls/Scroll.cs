@@ -1,10 +1,9 @@
 using Godot;
 
 /// <summary>
-/// A one-shot readable item: identify, enchant, teleport, summon, or a plain buff/debuff
-/// scroll. Reuses <see cref="ConsumableItem"/>'s identification, buff, and action-slot
-/// plumbing; <see cref="Effect"/> is only set for scrolls whose behavior is not a simple
-/// stat buff (buff/debuff scrolls just author <see cref="BuffedItem.Buff"/>, like potions).
+/// A one-shot readable item: identify, enchant, teleport, summon, or a scroll that acts on its reader. Reuses
+/// <see cref="ConsumableItem"/>'s identification, effects and action-slot plumbing; <see cref="Effect"/> is only set for
+/// scrolls that act on items or the world (stat scrolls author <see cref="BuffedItem.Effects"/>, like potions).
 /// </summary>
 [Tool]
 [GlobalClass]

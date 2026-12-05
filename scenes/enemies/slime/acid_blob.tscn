@@ -1,7 +1,6 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/components/ContactRetaliationComponent.cs" id="retaliation_script"]
-[ext_resource type="Resource" path="res://scenes/buffs/acid_burn.tres" id="acid_burn"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/slime/acid_blob.glb" id="2_glb"]
 
@@ -16,6 +15,16 @@
 [ext_resource type="Script" path="res://scenes/effects/surface_marks/TrailMarksComponent.cs" id="trail_script"]
 [ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/slime_mark.tscn" id="slime_mark"]
 [ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
+
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Name = "Acid Burn"
+Look = ExtResource("fx_1")
+Points = -1
+Ticks = 1.0
+Seconds = 3.0
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle"
@@ -168,6 +177,6 @@ MarkScene = ExtResource("slime_mark")
 [node name="ContactRetaliationComponent" type="Node" parent="." node_paths=PackedStringArray("HurtBox")]
 script = ExtResource("retaliation_script")
 HurtBox = NodePath("../HurtBoxComponent")
-Effect = ExtResource("acid_burn")
+Effects = [SubResource("effect_3")]
 
 [editable path="Pivot/AcidBlobModel"]

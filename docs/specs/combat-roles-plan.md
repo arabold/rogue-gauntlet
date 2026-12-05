@@ -52,7 +52,7 @@ This slice applies the generator and spender model from Diablo III and IV: missi
 - **Regeneration:** 2% of the pool a second, up from 1%.
 - **Spell prices:** `spells.py` prices each spell's cast in focus hits:
   - Contacts: on an expected pack of 3 (MAGIC `pack`) standing within `spread` 4 m of each other.
-  - Crowd control: 1 hit per monster-second it holds back (`stall`: freeze, push walked back, wall held).
+  - Crowd control: the monster-seconds it holds back (freeze, push walked back, wall held), at the measured `stall_worth` ([balance model](../balance-model.md#gear)).
   - Wards: their soak and reflection.
   - Mana cost: the cast's worth divided by the `budget` of 0.12 focus hits per mana.
 - **Pool cap:**
@@ -165,7 +165,7 @@ The prices now live in the [balance model](../balance-model.md#gear).
 - **Meteor alone:** two strikes a wave, of which one monster takes one; it keeps 29% of its pack worth at every level.
 - **Fireball alone:** its side shots miss a monster 6 m away, as the projectile reaches only 0.2 m; 39–43% from level 2.
 - **Area spells' damage:** the mark and crowd control fill much of the cap, so area spells keep little raw damage, and Ice Wall's first level only a token hit.
-- **Unmeasured inputs:** `ENGAGEMENT["ranged"]`, `EXPOSED["follow"]`, `MAGIC["stall"]`, `BOLTS["line"]` and the push-to-poise rate.
+- **Unmeasured inputs:** `ENGAGEMENT["ranged"]`, `EXPOSED["follow"]`, `BOLTS["line"]` and the push-to-poise rate.
 - **Gatekeeper staggers:** fit the simulator's poise to harness traces (regeneration, the guard's share) before trusting the 2–5 points they take off a gatekeeper floor.
 - **A hands-on playtest** of the Mage against a pack and a gatekeeper.
 

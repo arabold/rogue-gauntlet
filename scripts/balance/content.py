@@ -609,36 +609,37 @@ def weapons(match=None) -> Group:
 
 # --- Spells ---------------------------------------------------------------------------------------
 
-# The damage a spell's level gives way on when a cast would cost more than MAGIC `cap` of the pool, and its step.
-SPELL_DAMAGE = {"DamageScaleByLevel": 0.05, "CapacityScaleByLevel": 0.05, "BurnScaleByLevel": 0.01}
-
-
 def spells(match=None) -> Group:
     """
-    Each spell's mana per level from what a cast is worth (spells.py), and its damage, a ward's capacity or a burn cut
-    to the share a level keeps to fit MAGIC `cap` of the Mage's pool. Crowd control is never cut. The lone columns
-    give a cast's worth on one standard monster and on a gatekeeper as a share of its worth on the pack, and the notes
-    name every level below MAGIC `lone`.
+    Each spell's level series, built from its base and the level rules (`spells.derive`), and its mana per level from
+    what a cast is worth (spells.py). The worth columns split a cast's worth on the expected pack into damage, effect
+    and mark; the lone columns give its worth on one standard monster and on a gatekeeper as a share of that, and the
+    notes name every level below MAGIC `lone`.
     """
-    g = Group("Spells", headers=["spell", "mana", "derived", "damage kept", "lone standard", "lone gatekeeper"])
+    g = Group("Spells", headers=["spell", "mana", "derived", "damage", "effect", "mark", "lone standard",
+                                 "lone gatekeeper"])
+    pack = P.MAGIC["pack"]
     for s in SP.catalog().values():
         if not (_selected(s.file.path, match) or _selected(s.combat_file.path, match)):
             continue
+        if s.name not in P.SPELL_LEVELS:
+            g.note(f"{s.title}: no base in params.SPELL_LEVELS, so its levels stay as authored")
+        else:
+            series, notes = SP.derive(s)
+            for key, values in series.items():
+                g.add(s.title, s.combat_file, s.combat, key, values)
+            for note in notes:
+                g.note(f"{s.title} {note}")
+            s = replace(s, values=s.values | series)  # priced on the series as written, so one run settles the mana
         levels = range(1, s.levels + 1)
-        fits = [s.fit(level) for level in levels]
-        cut = {key: R.Floats(value if fit >= 1 else snap(value * fit, step, step) for value, fit in zip(authored, fits))
-               for key, step in SPELL_DAMAGE.items() if (authored := s.values.get(key))}
-        for key, values in cut.items():
-            g.add(s.title, s.combat_file, s.combat, key, values)
-        # Priced on the damage as written, so one run settles the mana.
-        s = replace(s, values=s.values | cut)
         mana = R.Floats(s.mana(level) for level in levels)
         g.add(s.title, s.file, s.section, "ManaCostByLevel", mana)
-        for level, fit in zip(levels, fits):
-            if fit <= 0:
-                g.note(f"{s.title} level {level}: its crowd control alone is worth more than MAGIC cap; it keeps a token hit")
         current = s.file.get(s.section, "ManaCostByLevel") or []
-        lone = {archetype: [s.lone(level, archetype) / s.value(level, P.MAGIC["pack"]) for level in levels]
+        worth = [s.value(level, pack) for level in levels]
+        parts = [[part / w for part, w in zip(values, worth)] for values in (
+            [s.damage(level, pack) for level in levels], [s.control(level, pack) for level in levels],
+            [s.mark()] * len(levels))]
+        lone = {archetype: [s.lone(level, archetype) / w for level, w in zip(levels, worth)]
                 for archetype in ("standard", "boss")}
         floor = P.MAGIC["lone"]["aimed" if s.aimed else "area"] if s.aimed or s.kind in SP.AREA_KINDS else None
         if floor is not None:
@@ -646,8 +647,8 @@ def spells(match=None) -> Group:
                 low = [f"{level} ({share:.0%})" for level, share in zip(levels, lone[archetype]) if share < floor]
                 if low:
                     g.note(f"{s.title}: on {label} below {floor:.0%} of its pack worth at level {', '.join(low)}")
-        g.rows.append([s.title, " ".join(f"{m:g}" for m in current), " ".join(f"{m:g}" for m in mana),
-                       " ".join(f"{fit:.0%}" for fit in fits)]
+        g.rows.append([s.title, " ".join(f"{m:g}" for m in current), " ".join(f"{m:g}" for m in mana)]
+                      + [" ".join(f"{share:.0%}" for share in part) for part in parts]
                       + [" ".join(f"{share:.0%}" for share in lone[a]) for a in ("standard", "boss")])
     return g
 

@@ -324,7 +324,8 @@ public static partial class TestFactories
 	/// <summary>Give a contact fixture stable health and prevent movement during assertions.</summary>
 	public static void PrepareCombatMonster(EnemyBase actor)
 	{
-		actor.HealthComponent.SetHealth(50, 50); actor.HurtBoxComponent.Armor = 0;
+		// Without awareness it is never unaware, so its first hit is no sneak attack, which would land half again.
+		actor.HealthComponent.SetHealth(50, 50); actor.HurtBoxComponent.Armor = 0; actor.HurtBoxComponent.Awareness = null;
 		actor.MovementComponent.SetPhysicsProcess(false);
 	}
 

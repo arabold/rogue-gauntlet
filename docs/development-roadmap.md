@@ -67,14 +67,19 @@ Dedicated weapon inputs, four item quick slots, timed interactions, active defen
 
 Gaps found while balancing combat, kept here until each gets a decision or an issue.
 
-- **Guards and dodges are rare.** Only 3 of 42 monsters guard (the Skeleton Warrior, the Forsaken Warden and the Orc Captain), and only the Skeleton Warrior dodges, so block, parry, riposte and the heavy attack's guard break hardly come up in play. Decide which monsters guard or dodge. Then decide whether the [Exposed mark](combat-system.md#facing-and-sneak-attacks) should open guards; for now it leaves them alone.
-- **Resistances:** comments promise elemental resistances that do not exist. Decide whether monsters get them.
-- **Burn ticks:** the fire bolt's and the demon's burns (`PoisonBuff`) skip the hurtbox, so wards cannot absorb them; Fire Serpent's burn goes through it. [Combat](combat-system.md) says all burns pass through the hurtbox.
-- **Element numbering:** `MagicElement` and `DamageElement` number their members differently.
-- **Lingering areas** (`LingeringAreaDefinition`) have no element; it is hard-coded.
-- **Frost bolts** add a freeze activation per hit instead of refreshing one.
-- **Spells on one monster:** `audit` flags two aimed spells below half their pack worth on a lone monster. Meteor keeps 29% at every level: it drops two strikes a wave and one monster takes one. Fireball keeps 39–43% from level 2: its side shots pass a monster 6 m away, as its projectile reaches only 0.2 m. Decide whether either needs a change that keeps shots from converging on one monster.
-- **Area spells' raw damage:** the [balance model](balance-model.md#gear) counts their Exposed mark and crowd control against the mana cap, so they keep little damage of their own, and Ice Wall's first level only a token hit. Check in play that they still feel worth casting.
+- **Combat effects:** the [combat effects review](specs/combat-effects-review.md) proposes one rule for every effect a hit carries. Its slices would settle the resistances item below; slice 1 (the model, the economy and every spell's level series), slice 2 (one contact payload carrying a stagger or a push, the one push and the punish window) and slice 3 (every attack, spell, trap, potion, food and scroll on one fixed list of effects, with Vulnerable as the one damage bonus) are done. Next the list is priced in one pass: until then the balance model still reads the old status fields, and `simulate.py spells` and `parity` stop with an error. Then spells move into crystals that any wand or staff holds.
+
+- **Guards and dodges are rare.** Only 3 of 42 monsters guard (the Skeleton Warrior, the Forsaken Warden and the Orc Captain), and only the Skeleton Warrior dodges, so block, parry, riposte and the heavy attack's guard break hardly come up in play. Decide which monsters guard or dodge. Then decide whether the [mark](combat-system.md#facing-and-sneak-attacks) should open guards; for now it leaves them alone.
+- **Resistances:** comments promise elemental resistances that do not exist. The [combat effects review](specs/combat-effects-review.md#damage-types-and-resistances) adds one per element, on monsters and on gear.
+- **Spells on one monster:** `audit` flags two aimed spells below half their pack worth on a lone monster. Meteor keeps 29% at every level: it drops two strikes and one monster takes one. Fireball keeps 43% from level 2: its second shot passes a monster 6 m away, as its projectile reaches only 0.2 m. Decide whether either needs a change that keeps shots from converging on one monster.
+- **Gust's dose:** with a push priced as it lands (slice 2's measured carry), damage first leaves Gust a 2.3–5.4 m push, up from 1.3–4.6 m. Play it before tuning its push price or share.
+- **Frost Nova** is the strongest attack spell in `simulate.py spells` (0.74–0.92 of the class mean): the punish window its freeze opens goes unpriced, as every spell's does, yet a freeze holds long enough for the missiles to use it. Slice 4 prices its freeze as a hold plus its Vulnerable; check it then.
+- **Heavy attack's push:** priced as a push lands, the melee heavy attack is worth less, and the Barbarian sits at the edge of parity at depth 5 (1.10). Watch it when the heavy attack is next tuned.
+- **Ice Wall** is the strongest support spell: in a Knight's off hand it fares about 6% better than a shield, and its price rests on the unmeasured share of its life a monster presses on it (`wall_presence`). Its first level keeps a token hit (0.05 of the focus's).
+- **Tier 5 support spells for melee classes:** a Knight's pool at depth 23 cannot pay for one cast of a tier 5 support spell. Decide between more Intelligence growth, a cheaper top tier or mana from weapon hits ([open decision 1](specs/combat-effects-review.md#open-decisions)).
+- **Spells that mark themselves:** Vulnerable raises every hit, so a lingering area (Hailstorm, Solar Flares) or a nova with several waves marks with its first contact and lands its later ticks and waves half again. Slice 4 prices that, or the mark skips the spell that set it.
+- **Opening area spells:** a sneak attack now counts for every hit, so an area spell cast on an unaware pack lands half again on each monster it catches first. Slice 4 prices it with the mark.
+- **The mark's follow-up** (`EXPOSED["follow"]`, 0.5) is unmeasured: the `mark_follow` scenario's scripted aim reaches 0.84, a player less. Measure it in a playtest.
 
 ## Later delivery
 

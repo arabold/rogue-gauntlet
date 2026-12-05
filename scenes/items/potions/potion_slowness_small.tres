@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://coud1vpojlt3v"]
 
-[ext_resource type="Script" uid="uid://bu7s2ip2kii42" path="res://scenes/buffs/TimeScaleBuff.cs" id="buff"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
 
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/slowed.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 [sub_resource type="Resource" id="Buff"]
-script = ExtResource("buff")
-TimeScale = 0.75
-Duration = 6.0
+script = ExtResource("fx_2")
 Name = "Small Potion of Slowness"
-metadata/_custom_type_script = ExtResource("buff")
+Look = ExtResource("fx_1")
+Seconds = 6.0
 
 [resource]
 script = ExtResource("item")
@@ -16,7 +16,7 @@ TypeId = "potion.slowness"
 TrueName = "Small Potion of Slowness"
 AppearanceForm = "small"
 UnidentifiedNameTemplate = "small {descriptor} potion"
-Buff = SubResource("Buff")
+Effects = [SubResource("Buff")]
 Name = "Small Potion of Slowness"
 Value = 40
 IsStackable = true

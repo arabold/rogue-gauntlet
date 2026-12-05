@@ -59,10 +59,10 @@ public class ItemLifecycleIntegrationTest
 		AssertBool(controller.TryUse(foodSlot).Success).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => callbackWasGuarded, 4);
 		AssertBool(callbackWasGuarded).IsTrue();
-		AssertInt(player.BuffController.ActiveBuffs.Count(b => b.Buff is PoisonBuff)).IsEqual(1);
+		AssertInt(player.BuffController.ActiveBuffs.Count(b => b.Effect is HealthOverTime poison && poison.LossPerSecond(0) > 0)).IsEqual(1);
 		AssertBool(player.BuffController.HasCondition(TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres"))).IsTrue();
 		AssertBool(controller.TryUse(foodSlot).Success).IsFalse();
-		AssertInt(player.BuffController.ActiveBuffs.Count(b => b.Buff is PoisonBuff)).IsEqual(1);
+		AssertInt(player.BuffController.ActiveBuffs.Count(b => b.Effect is HealthOverTime poison && poison.LossPerSecond(0) > 0)).IsEqual(1);
 
 		// Missing world preparation fails before touching ownership.
 		var scene = controller.LootableItemScene;

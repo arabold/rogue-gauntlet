@@ -52,7 +52,7 @@ public static class ItemFactory
 			throw new ArgumentNullException(nameof(place), "Rolled equipment needs the floor it is created on.");
 		}
 		if (definition is FoodItem foodDefinition && policy?.RollFoodContamination == true
-			&& foodDefinition.PoisonChance > 0 && foodDefinition.PoisonEffect == null)
+			&& foodDefinition.PoisonChance > 0 && foodDefinition.Spoiled.Length == 0)
 		{ throw new ArgumentException("Contaminated food requires a poison effect.", nameof(definition)); }
 		Item item = CopyDefinition(definition, instanceId);
 		if (item is EquipableItem equipment && policy?.RollEquipment == true)

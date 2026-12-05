@@ -7,12 +7,16 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Frost Nova's source-owned frozen status on real actors. Which actors a cast reaches is the shared area rule
+/// Frost Nova's freeze on real actors: only a hit that damages a living target freezes it, a frozen monster takes half
+/// again from every hit, and a repeat refreshes the one freeze. Which actors a cast reaches is the shared area rule
 /// (<see cref="AreaDamageSpellTest"/>).
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class FrostNovaCombatTest
 {
+	/// <summary>The nova's freeze entry.</summary>
+	private static StateEffect Freeze(AreaDamageSpell frost) => frost.Definition.Effects.OfType<StateEffect>().Single();
+
 	private sealed class ChipBlock : IDefenseEvaluator
 	{
 		public bool TryEvaluate(in DamageContext contact, out DefenseEvaluation evaluation)
@@ -33,70 +37,43 @@ public partial class FrostNovaCombatTest
 		var guarded = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, -2), "Guarded");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(immune); TestFactories.PrepareCombatMonster(lethal); TestFactories.PrepareCombatMonster(guarded);
-		var frost = TestFactories.GetSpell<FrostNovaSpell>(harness, "Frost Nova");
+		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
+		var frozen = Freeze(frost).Look;
 		immune.HurtBoxComponent.Invulnerable = true;
 		guarded.HurtBoxComponent.RegisterDefenseEvaluator(new ChipBlock());
 		lethal.HealthComponent.SetHealth(TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]), 50);
 		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 2 })).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => lethal.HealthComponent.IsDead);
+		await TestFactories.AwaitPhysicsUntil(runner, () => lethal.HealthComponent.IsDead && guarded.HealthComponent.CurrentHealth < 50);
 		AssertFloat(immune.HealthComponent.CurrentHealth).IsEqual(50);
-		AssertBool(immune.BuffController.HasCondition(frost.Definition.Frozen)).IsFalse();
-		AssertBool(lethal.HealthComponent.IsDead).IsTrue();
-		AssertBool(lethal.BuffController.HasCondition(frost.Definition.Frozen)).IsFalse();
+		AssertBool(immune.BuffController.HasCondition(frozen)).IsFalse();
+		AssertBool(lethal.BuffController.HasCondition(frozen)).IsFalse();
 		AssertFloat(guarded.HealthComponent.CurrentHealth).IsEqual(49);
-		AssertBool(guarded.BuffController.HasCondition(frost.Definition.Frozen)).IsFalse();
+		AssertBool(guarded.BuffController.HasCondition(frozen)).IsFalse();
 	}
 
 	[TestCase]
-	public async Task RecastingRefreshesAndCancelPreservesOtherSources()
+	public async Task AFrozenMonsterTakesHalfAgainAndARepeatRefreshesItsFreeze()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		harness.Player.GlobalPosition = Vector3.Zero;
-		var monster = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Monster");
+		var held = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Held");
+		var free = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 0), "Free");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		TestFactories.PrepareCombatMonster(monster);
-		var random = new RandomNumberGenerator { Seed = 3 };
-		var frost = TestFactories.GetSpell<FrostNovaSpell>(harness, "Frost Nova");
-		var other = new object();
-		monster.BuffController.ApplyStatus(frost.Definition.Frozen, other, 8);
-		float afterFirst = 50 - TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]), afterSecond = afterFirst - TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[1]);
-		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), random)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => monster.HealthComponent.CurrentHealth <= afterFirst);
-		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(2)), random)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => monster.HealthComponent.CurrentHealth <= afterSecond);
-		AssertFloat(monster.HealthComponent.CurrentHealth).IsEqual(afterSecond);
-		// Frozen by both sources (the nova also exposes the monster, apart from its freeze).
-		AssertInt(monster.BuffController.ActiveBuffs.Count(buff => buff.Buff.Condition == frost.Definition.Frozen)).IsEqual(2);
-		AssertFloat(monster.BuffController.ActiveBuffs.First(buff => ReferenceEquals(buff.Source, frost)).RemainingDuration)
-			.IsEqualApprox(frost.Definition.FreezeSecondsByLevel[1], .05);
-		frost.Cancel();
-		AssertBool(monster.BuffController.HasCondition(frost.Definition.Frozen)).IsTrue();
-		AssertInt(monster.BuffController.ActiveBuffs.Count(buff => buff.Buff.Condition == frost.Definition.Frozen)).IsEqual(1);
-		monster.BuffController.RemoveStatuses(other);
-		AssertBool(monster.BuffController.HasCondition(frost.Definition.Frozen)).IsFalse();
-	}
-
-	[TestCase]
-	public async Task CancelDuringStatusNotificationStopsRemainingContacts()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		harness.Player.GlobalPosition = Vector3.Zero;
-		var first = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "AFirst");
-		var second = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, 2), "BSecond");
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		TestFactories.PrepareCombatMonster(first); TestFactories.PrepareCombatMonster(second);
-		var frost = TestFactories.GetSpell<FrostNovaSpell>(harness, "Frost Nova");
-		first.BuffController.BuffsChanged += () =>
-		{
-			if (first.BuffController.HasCondition(frost.Definition.Frozen)) frost.Cancel();
-		};
-		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 4 })).IsTrue();
-		await TestFactories.AwaitAreaContact(runner, frost.VisualScene, frost.Definition.RadiusByLevel[0], frost.Definition.ContactDelay);
-		AssertFloat(first.HealthComponent.CurrentHealth).IsEqual(50 - TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]));
-		AssertFloat(second.HealthComponent.CurrentHealth).IsEqual(50);
-		AssertBool(first.BuffController.HasCondition(frost.Definition.Frozen)).IsFalse();
+		TestFactories.PrepareCombatMonster(held); TestFactories.PrepareCombatMonster(free);
+		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
+		var freeze = Freeze(frost);
+		held.BuffController.ApplyBuff(freeze, new EffectContext(8));
+		float amount = TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]);
+		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 3 })).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => held.HealthComponent.CurrentHealth < 50 && free.HealthComponent.CurrentHealth < 50);
+		AssertFloat(free.HealthComponent.CurrentHealth).IsEqualApprox(50 - amount, .01);
+		AssertFloat(held.HealthComponent.CurrentHealth).IsEqualApprox(50 - amount * StateEffect.VulnerableDamageScale, .01);
+		// The nova's own freeze refreshes the one already there: one activation, still the longer of the two.
+		var freezes = held.BuffController.ActiveBuffs.Where(buff => buff.Effect == freeze).ToArray();
+		AssertInt(freezes.Length).IsEqual(1);
+		AssertFloat(freezes[0].RemainingDuration).IsGreater(frost.Definition.DoseByLevel[0]);
+		AssertBool(free.BuffController.HasCondition(freeze.Look)).IsTrue();
 	}
 
 	[TestCase]
@@ -110,11 +87,11 @@ public partial class FrostNovaCombatTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(monster);
 		float before = harness.Player.HealthComponent.CurrentHealth;
-		var frost = TestFactories.GetSpell<FrostNovaSpell>(harness, "Frost Nova");
+		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
 		AssertBool(frost.Cast(TestFactories.CastContext(monster, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 5 })).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < before);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(before - TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]));
-		AssertBool(harness.Player.BuffController.HasCondition(frost.Definition.Frozen)).IsTrue();
+		AssertBool(harness.Player.BuffController.HasCondition(Freeze(frost).Look)).IsTrue();
 		AssertFloat(monster.HealthComponent.CurrentHealth).IsEqual(50);
 	}
 }

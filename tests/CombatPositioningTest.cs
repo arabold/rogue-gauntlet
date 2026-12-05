@@ -48,11 +48,11 @@ public class CombatPositioningTest
 	}
 
 	/// <summary>
-	/// Rear hits land harder and break poise faster; a sneak hit on an unaware monster doubles, breaks its poise and
-	/// alerts it.
+	/// Rear and sneak hits make the defender Vulnerable: half again as much damage, never more. A rear hit also wears
+	/// poise faster, and a sneak hit on an unaware monster breaks its poise and alerts it.
 	/// </summary>
 	[TestCase]
-	public async Task RearAndSneakHitsLandHarderAndBreakPoiseFaster()
+	public async Task RearAndSneakHitsLandHalfAgainAndBreakPoiseFaster()
 	{
 		var (runner, harness) = await Load();
 		using var cleanup = runner;
@@ -62,11 +62,12 @@ public class CombatPositioningTest
 		minion.Rotation = Vector3.Zero; // faces -Z
 		minion.MovementComponent.SetLookAtDirection(Vector3.Forward);
 		var poise = minion.HurtBoxComponent.Poise;
+		float vulnerable = 2 * StateEffect.VulnerableDamageScale;
 
 		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(2, .001);
 		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 4, .001);
 		poise.Restore();
-		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Forward))).IsEqualApprox(3, .001);
+		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Forward))).IsEqualApprox(vulnerable, .001);
 		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 8, .001);
 		poise.Restore();
 		// Area impacts have no facing: a blast from behind is ordinary damage.
@@ -74,42 +75,42 @@ public class CombatPositioningTest
 
 		var behavior = unaware.EnemyBehaviorComponent;
 		AssertBool(behavior.IsUnaware).IsTrue();
-		AssertFloat(DamageOf(unaware, Contact(harness.Player, 2, 1, Vector3.Back))).IsEqualApprox(4, .001);
+		AssertFloat(DamageOf(unaware, Contact(harness.Player, 2, 1, Vector3.Back))).IsEqualApprox(vulnerable, .001);
 		AssertBool(unaware.HurtBoxComponent.Poise.IsBroken).IsTrue();
 		AssertObject(behavior.Target).IsEqual(harness.Player);
 		AssertObject(behavior.CurrentBehavior).IsEqual(EnemyBehaviorState.Chasing);
 		AssertBool(behavior.IsUnaware).IsFalse();
-		// The alerted monster takes ordinary frontal damage afterwards (still staggered, so the punish bonus applies).
-		float staggered = unaware.HurtBoxComponent.Poise.Definition.StaggeredDamageMultiplier;
-		AssertFloat(DamageOf(unaware, Contact(harness.Player, 2, 1, Vector3.Back))).IsEqualApprox(2 * staggered, .001);
+		// Alerted but still staggered, it stays Vulnerable to a frontal hit.
+		AssertFloat(DamageOf(unaware, Contact(harness.Player, 2, 1, Vector3.Back))).IsEqualApprox(vulnerable, .001);
 	}
 
 	/// <summary>
-	/// An area contact exposes a monster without landing harder itself; until the mark expires, a direct hit from the
-	/// front lands as a rear hit, a real rear hit is still one rear hit, and area contacts stay ordinary. Its health bar
-	/// shows the mark while it lasts.
+	/// An area contact marks a monster Vulnerable without landing harder itself; until the mark expires every hit lands
+	/// half again, a rear hit no more than that (only its poise wears faster). Its health bar shows the mark while it lasts.
 	/// </summary>
 	[TestCase]
-	public async Task AnExposedMonsterTakesEveryDirectHitAsOneRearHitUntilTheMarkExpires()
+	public async Task AMarkedMonsterTakesEveryHitHalfAgainUntilTheMarkExpires()
 	{
 		var (runner, harness) = await Load();
 		using var cleanup = runner;
 		var minion = await AddMinion(runner, new Vector3(6, 0, 0));
-		minion.HurtBoxComponent.Awareness = null; // isolate the rear bonus from the sneak bonus
+		minion.HurtBoxComponent.Awareness = null; // isolate the mark from the sneak bonus
 		minion.MovementComponent.SetLookAtDirection(Vector3.Forward);
 		minion.HealthComponent.SetHealth(100, 100); // death would clear the mark
 		var poise = minion.HurtBoxComponent.Poise;
 		var mark = Contact(harness.Player, 2, 0, Vector3.Back, DamageDeliveryKind.AreaImpact) with { ExposeSeconds = 1 };
 		var fill = minion.GetNode<FloatingHealthBar>("Nameplate/FloatingHealthBar").HealthBar;
+		float vulnerable = 2 * StateEffect.VulnerableDamageScale;
 
 		AssertFloat(DamageOf(minion, mark)).IsEqualApprox(2, .001);
 		AssertBool(TestFactories.IsExposed(minion)).IsTrue();
 		AssertString(fill.ThemeTypeVariation).StartsWith("Exposed");
-		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(3, .001);
-		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 8, .001);
+		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(vulnerable, .001);
+		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 4, .001);
 		poise.Restore();
-		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Forward))).IsEqualApprox(3, .001);
-		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back, DamageDeliveryKind.AreaImpact))).IsEqualApprox(2, .001);
+		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Forward))).IsEqualApprox(vulnerable, .001);
+		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 8, .001);
+		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back, DamageDeliveryKind.AreaImpact))).IsEqualApprox(vulnerable, .001);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => !TestFactories.IsExposed(minion), 2);
 		AssertString(fill.ThemeTypeVariation).StartsWith("EnemyHealthFill");

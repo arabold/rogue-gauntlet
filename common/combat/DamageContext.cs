@@ -39,10 +39,10 @@ public static class AttackThreatRules
 }
 
 /// <summary>
-/// How hard a contact hits beyond its damage: poise removed and push on interruption or stagger.
-/// <paramref name="ForcePushback"/> also pushes a defender that only flinches (see <see cref="AttackDefinition.ForcePushback"/>).
+/// How hard a contact hits beyond its damage: poise removed, the push of an interruption or stagger
+/// (<paramref name="Knockback"/>) and the contact's own push (<paramref name="Push"/>, see <see cref="AttackDefinition.Push"/>).
 /// </summary>
-public readonly record struct AttackImpact(float PoiseDamage, float Knockback, bool ForcePushback = false)
+public readonly record struct AttackImpact(float PoiseDamage, float Knockback, float Push = 0)
 {
 	public static readonly AttackImpact Default = new(AttackDefinition.DefaultPoiseDamage, 0);
 }
@@ -53,7 +53,11 @@ public enum DamageDeliveryKind
 	Projectile,
 	AreaImpact,
 	Hazard,
-	Environmental
+	/// <summary>
+	/// A lasting effect's tick (a burn, venom, poison) or an instant loss of health: it lands like any hit, wards and
+	/// Vulnerable included, but sets nothing off, neither a ward's reflection nor an effect.
+	/// </summary>
+	Status
 }
 
 /// <summary>
@@ -83,13 +87,17 @@ public readonly record struct DamageContext
 	public DamageElement Element { get; init; }
 	/// <summary>Poise removed from a defender with poise; see <see cref="PoiseComponent"/>.</summary>
 	public float PoiseDamage { get; init; }
-	/// <summary>Metres the defender is pushed, only when the contact interrupts or staggers it, or forces pushback.</summary>
+	/// <summary>Metres the defender is pushed when the contact interrupts or staggers it; a negative value pulls.</summary>
 	public float Knockback { get; init; }
-	/// <summary>Metres an unblocked contact pushes its defender, even if armor absorbs the damage.</summary>
+	/// <summary>
+	/// Metres an unblocked contact pushes its defender, even if armor absorbs the damage; a negative push pulls it toward
+	/// the attacker. One that lands interrupts a flinch. Hyper-armor holds against it, and a defender that resists
+	/// knockback takes it as poise instead (<see cref="PoiseDefinition.ResistedPushPoise"/>).
+	/// </summary>
 	public float ForcedPush { get; init; }
 	/// <summary>
-	/// Seconds an unblocked contact that deals damage exposes its defender (see <see cref="HitVulnerabilityProfile.Exposed"/>);
-	/// a later contact refreshes it. Hero area spells set it.
+	/// Seconds an unblocked contact that deals damage marks its defender Vulnerable, shown as
+	/// <see cref="HitVulnerabilityProfile.Exposed"/>; a later contact refreshes it. Every area spell marks.
 	/// </summary>
 	public float ExposeSeconds { get; init; }
 	/// <summary>Reflection cannot trigger another guard reflection.</summary>
@@ -97,19 +105,23 @@ public readonly record struct DamageContext
 	/// <summary>Periodic status damage can bypass armor and avoid interrupting actions.</summary>
 	public bool BypassArmor { get; init; }
 	public bool SuppressHitReaction { get; init; }
-	/// <summary>Push and interrupt a defender that would only flinch, unless it is hyper-armored or resists it.</summary>
-	public bool ForcePushback { get; init; }
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
-	/// <summary>Prepared payloads for direct contacts; area damage deliberately leaves this empty.</summary>
-	public System.Collections.Generic.IReadOnlyList<PreparedHitStatus> OnHitStatuses { get; init; }
+	/// <summary>
+	/// The entries the contact applies once its damage lands (a burn, a chill, a freeze, venom), whatever delivers it; a
+	/// splash carries none. Push and stagger among them already filled <see cref="ForcedPush"/> and
+	/// <see cref="PoiseDamage"/> (<see cref="Effect.CarryAll"/>).
+	/// </summary>
+	public Effect[] Effects { get; init; }
+	/// <summary>The dose <see cref="Effects"/> apply at (a spell's level sets it); 0 keeps each entry's own.</summary>
+	public float EffectDose { get; init; }
 	/// <summary>Optional source presentation snapshot; null delegates to the defender's authored fallback.</summary>
 	public CombatFeedbackSettings? Feedback { get; init; }
 
 	/// <summary>Both impact values at once, so contact builders copy an attack's impact in one assignment.</summary>
 	public AttackImpact Impact
 	{
-		get => new(PoiseDamage, Knockback, ForcePushback);
-		init { PoiseDamage = value.PoiseDamage; Knockback = value.Knockback; ForcePushback = value.ForcePushback; }
+		get => new(PoiseDamage, Knockback, ForcedPush);
+		init { PoiseDamage = value.PoiseDamage; Knockback = value.Knockback; ForcedPush = value.Push; }
 	}
 }

@@ -1,10 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/gelatinous_cube/goo_patch.tscn" id="1_patch"]
-[ext_resource type="Resource" path="res://scenes/buffs/slime_pool_poison.tres" id="2_poison"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Name = "Slime Poison"
+Look = ExtResource("fx_1")
+Points = -2
+Ticks = 1.0
 
 [node name="PoisonPool" instance=ExtResource("1_patch")]
-Effect = ExtResource("2_poison")
+Effects = [SubResource("effect_3")]
 Radius = 1.0
 Lifetime = 5.0
 

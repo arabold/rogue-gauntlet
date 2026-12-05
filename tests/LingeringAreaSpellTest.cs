@@ -5,48 +5,26 @@ using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
-/// <summary>Lingering fields resolve their contacts and clean up their own slow and burn sources.</summary>
+/// <summary>Lingering fields resolve their contacts; the statuses their hits set are the target's own and outlast them.</summary>
 [TestSuite, RequireGodotRuntime]
 public partial class LingeringAreaSpellTest
 {
-	// Hailstorm slows on entry, before any shard lands; Solar Flares burns only after its damaging touch.
-	[TestCase("Hailstorm", 0)]
-	[TestCase("Fire Serpent", 1)]
-	public async Task CancelDuringStatusNotificationLeavesNoOwnedStatus(string name, int contactsBeforeStatus)
+	// A shard's hit chills and a flare's touch lights a burn, only once it deals damage, and it outlasts the spell.
+	[TestCase("Hailstorm", "res://scenes/buffs/conditions/chilled.tres")]
+	[TestCase("Fire Serpent", "res://scenes/buffs/conditions/burning.tres")]
+	public async Task HitsSetTheirStatusAndItOutlastsTheSpell(string name, string conditionPath)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2.6f, 0, 0), "Target");
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(target);
+		var condition = TestFactories.Load<StatusCondition>(conditionPath);
 		var spell = TestFactories.GetSpell<LingeringAreaSpell>(harness, name);
-		bool canceled = false;
-		target.BuffController.BuffsChanged += () => { if (target.Slowed || target.Burning) { canceled = true; spell.Cancel(); } };
 		AssertBool(TestFactories.CastSpell(harness, name, 1)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => canceled);
-		// Long enough for further contacts to land had the cancel not stopped them.
-		await TestFactories.AwaitPhysicsSeconds(runner, .5f);
-		AssertBool(target.Slowed).IsFalse(); AssertBool(target.Burning).IsFalse();
-		AssertFloat(target.HealthComponent.CurrentHealth).IsEqual(50 - contactsBeforeStatus * TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[0]));
-	}
-
-	[TestCase]
-	public async Task HailstormSlowsWhileInsideAndRestoresOnExitAndCancel()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Target");
-		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(target);
-		var spell = TestFactories.GetSpell<LingeringAreaSpell>(harness, "Hailstorm");
-		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => target.Slowed);
-		AssertFloat(target.MovementComponent.StatusSpeedFactor).IsLess(1);
-		target.GlobalPosition = new Vector3(7, 0, 0);
-		await TestFactories.AwaitPhysicsUntil(runner, () => !target.Slowed);
-		target.GlobalPosition = new Vector3(2, 0, 0);
-		await TestFactories.AwaitPhysicsUntil(runner, () => target.Slowed);
+		await TestFactories.AwaitPhysicsUntil(runner, () => target.BuffController.HasCondition(condition));
+		AssertFloat(target.HealthComponent.CurrentHealth).IsLess(50);
 		spell.Cancel();
-		AssertBool(target.Slowed).IsFalse();
-		AssertFloat(target.MovementComponent.StatusSpeedFactor).IsEqualApprox(1, .001);
+		AssertBool(target.BuffController.HasCondition(condition)).IsTrue();
 	}
 
 	[TestCase]
@@ -59,11 +37,14 @@ public partial class LingeringAreaSpellTest
 		target.HurtBoxComponent.Armor = 100;
 		var spell = TestFactories.GetSpell<LingeringAreaSpell>(harness, "Hailstorm");
 		float shard = TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[0]);
+		var hits = new System.Collections.Generic.List<float>();
+		target.HurtBoxComponent.DamageResolved += (_, amount, _) => hits.Add(amount);
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
 		// The storm drops shards for ~2.5 s; evenly spread ones reach a target this close several times.
-		await TestFactories.AwaitPhysicsUntil(runner, () => 50 - target.HealthComponent.CurrentHealth >= 2 * shard);
-		float taken = 50 - target.HealthComponent.CurrentHealth;
-		AssertFloat(taken / shard).IsEqualApprox(Mathf.Round(taken / shard), .001); // whole shards: armor took nothing
+		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count >= 2);
+		// Armor took nothing: the first shard lands whole, and its mark raises the later ones half again.
+		AssertFloat(hits[0]).IsEqualApprox(shard, .001);
+		AssertFloat(hits[1]).IsEqualApprox(shard * StateEffect.VulnerableDamageScale, .001);
 		AssertBool(target.ActionGate.IsStaggered).IsFalse();
 	}
 
@@ -91,45 +72,10 @@ public partial class LingeringAreaSpellTest
 		outside.GlobalPosition = cast + new Vector3(-1.5f, 0, 0);
 		await TestFactories.AwaitPhysicsUntil(runner, () => outside.HealthComponent.CurrentHealth < 50);
 		AssertFloat(outside.HealthComponent.CurrentHealth).IsEqual(50 - hit);
-		// An enemy that stays inside is hit again once its repel cooldown passes.
+		// An enemy that stays inside is hit again once its repel cooldown passes, half again under the wall's own mark.
 		await TestFactories.AwaitPhysicsUntil(runner, () => inside.HealthComponent.CurrentHealth < 50 - hit);
-		AssertFloat(inside.HealthComponent.CurrentHealth).IsEqualApprox(50 - 2 * hit, .01f);
+		AssertFloat(inside.HealthComponent.CurrentHealth).IsEqualApprox(50 - hit * (1 + StateEffect.VulnerableDamageScale), .01f);
 		spell.Cancel();
-	}
-
-	[TestCase]
-	public async Task BurnAppliesEveryTickDueByExpiryBeforeItsStatusEnds()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Target");
-		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(target);
-		var burn = new BurningContact(); runner.Scene().AddChild(burn); burn.SetPhysicsProcess(false);
-		var condition = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres");
-		// One-second burn ticking every half second: ticks fall at 0.5s and exactly at expiry.
-		AssertBool(burn.Begin(harness.Player, target, target.BuffController, condition, new RandomNumberGenerator(), 1, .5f, 1)).IsTrue();
-		burn._PhysicsProcess(1.25);
-		AssertFloat(target.HealthComponent.CurrentHealth).IsEqual(48);
-		AssertBool(target.Burning).IsFalse();
-	}
-
-	[TestCase]
-	public async Task SolarFlaresIgniteAndCancelTheirBurn()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2.6f, 0, 0), "Target");
-		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(target);
-		var spell = TestFactories.GetSpell<LingeringAreaSpell>(harness, "Fire Serpent");
-		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
-		// The flare's touch ignites the target, and the burn then ticks on top of it.
-		float touched = 50 - TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[0]);
-		await TestFactories.AwaitPhysicsUntil(runner, () => target.Burning && target.HealthComponent.CurrentHealth < touched);
-		spell.Cancel();
-		float health = target.HealthComponent.CurrentHealth;
-		AssertBool(target.Burning).IsFalse();
-		await TestFactories.AwaitPhysicsSeconds(runner, spell.Definition.BurnTickSeconds + .1f);
-		AssertFloat(target.HealthComponent.CurrentHealth).IsEqual(health);
 	}
 
 	[TestCase]

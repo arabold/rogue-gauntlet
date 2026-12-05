@@ -1,34 +1,34 @@
-[gd_resource type="Resource" script_class="SpellDefinition" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
-[ext_resource type="Script" path="res://scenes/magic/shared/BuffSpellEffect.cs" id="effect"]
-[ext_resource type="Script" path="res://scenes/buffs/StatModifierBuff.cs" id="buff"]
 [ext_resource type="Script" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
 
-[sub_resource type="Resource" id="rage_minimum"]
-script = ExtResource("modifier")
-Stat = 7
-Op = 1
-Value = 0.25
-
-[sub_resource type="Resource" id="rage_maximum"]
+[ext_resource type="Script" path="res://scenes/buffs/StatChange.cs" id="fx_3"]
+[ext_resource type="Script" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
+[sub_resource type="Resource" id="modifier_2"]
 script = ExtResource("modifier")
 Stat = 8
 Op = 1
 Value = 0.25
 
+[sub_resource type="Resource" id="modifier_1"]
+script = ExtResource("modifier")
+Stat = 7
+Op = 1
+Value = 0.25
+
 [sub_resource type="Resource" id="buff"]
-script = ExtResource("buff")
-Modifiers = [SubResource("rage_minimum"), SubResource("rage_maximum")]
+script = ExtResource("fx_3")
 Name = "Rage"
-Duration = 30.0
+Modifiers = [SubResource("modifier_1"), SubResource("modifier_2")]
+Seconds = 30.0
 
 [sub_resource type="Resource" id="effect"]
 resource_name = "Rage"
-script = ExtResource("effect")
-Buff = SubResource("buff")
+script = ExtResource("fx_4")
+Effects = [SubResource("buff")]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")

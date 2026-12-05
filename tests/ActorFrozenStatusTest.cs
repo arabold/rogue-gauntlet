@@ -9,6 +9,10 @@ using static GdUnit4.Assertions;
 [TestSuite, RequireGodotRuntime]
 public partial class ActorFrozenStatusTest
 {
+	/// <summary>A freeze under <paramref name="look"/>: Stunned, held by its source for 0 seconds.</summary>
+	private static StateEffect Freeze(StatusCondition look, float seconds = 0) =>
+		new() { State = ActorState.Stunned, Look = look, Seconds = seconds };
+
 	/// <summary>
 	/// Freezing interrupts the current action, locks out new ones and holds the pose under the frozen visual until its last
 	/// source lets go; gameplay never depends on the visual, so a monster without it freezes the same way.
@@ -19,6 +23,7 @@ public partial class ActorFrozenStatusTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var condition = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/frozen.tres");
+		var freeze = Freeze(condition);
 		var player = harness.Player;
 		var frozen = player.GetNode<FrozenStatusComponent>("FrozenStatusComponent");
 		var gate = player.ActionGate;
@@ -28,8 +33,8 @@ public partial class ActorFrozenStatusTest
 			.IsEqual((int)ActorActionRequestResult.Success);
 		var first = new object();
 		var second = new object();
-		AssertBool(player.BuffController.ApplyStatus(condition, first, 5)).IsTrue();
-		AssertBool(player.BuffController.ApplyStatus(condition, second, 5)).IsTrue();
+		AssertBool(player.BuffController.Hold(freeze, first, true)).IsTrue();
+		AssertBool(player.BuffController.Hold(freeze, second, true)).IsTrue();
 		AssertBool(interrupted).IsTrue();
 		AssertInt((int)gate.TryAcquire(ActorActionKind.Dodge, ActorActionPhase.Active, null, out _)).IsEqual((int)ActorActionRequestResult.Disabled);
 		AssertInt((int)frozen.Animation.ProcessMode).IsEqual((int)Node.ProcessModeEnum.Disabled);
@@ -45,7 +50,7 @@ public partial class ActorFrozenStatusTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		monster.GetNode<FrozenStatusComponent>("FrozenStatusComponent").Effects = null;
 		var source = new object();
-		AssertBool(monster.BuffController.ApplyStatus(condition, source, 3)).IsTrue();
+		AssertBool(monster.BuffController.Hold(freeze, source, true)).IsTrue();
 		AssertBool(monster.ActionGate.IsStatusLocked).IsTrue();
 		monster.BuffController.RemoveStatuses(source);
 		AssertBool(monster.ActionGate.IsStatusLocked).IsFalse();
@@ -66,7 +71,7 @@ public partial class ActorFrozenStatusTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => playback.GetCurrentNode() == "Idle", 1);
 		var condition = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/frozen.tres");
 		var source = new object();
-		AssertBool(monster.BuffController.ApplyStatus(condition, source, 5)).IsTrue();
+		AssertBool(monster.BuffController.Hold(Freeze(condition), source, true)).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 5);
 		monster.BuffController.RemoveStatuses(source);
 		await TestFactories.AwaitPhysicsFrames(runner, 5);
@@ -83,14 +88,16 @@ public partial class ActorFrozenStatusTest
 		var monster = harness.Monster;
 		var frozen = monster.GetNode<FrozenStatusComponent>("FrozenStatusComponent");
 		var condition = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/frozen.tres");
-		AssertBool(monster.BuffController.ApplyStatus(condition, new object(), 10)).IsTrue();
+		AssertInt((int)monster.BuffController.ApplyBuff(Freeze(condition, 10))).IsEqual((int)BuffApplication.Applied);
 		monster.HurtBoxComponent.Armor = 0;
 		float poise = monster.HurtBoxComponent.Poise.Current;
 		float health = monster.HealthComponent.CurrentHealth;
 		var hit = new DamageContext { Amount = 1, Faction = DamageSourceFlags.Player, OwnerNode = harness.Player,
 			IncomingDirection = Vector3.Right, PoiseDamage = 100, Knockback = 10 };
 		AssertInt((int)monster.ResolveDamage(in hit).Outcome).IsEqual((int)DamageOutcome.Damaged);
-		AssertFloat(monster.HealthComponent.CurrentHealth).IsEqual(health - 1);
+		// A held actor is Vulnerable, so the hit lands harder.
+		AssertFloat(monster.HealthComponent.CurrentHealth)
+			.IsEqualApprox(health - StateEffect.VulnerableDamageScale, .001);
 		AssertFloat(monster.HurtBoxComponent.Poise.Current).IsEqual(poise);
 		Vector3 position = monster.GlobalPosition;
 		monster.MovementComponent.SetInputDirection(Vector3.Right);
@@ -102,6 +109,6 @@ public partial class ActorFrozenStatusTest
 		AssertBool(frozen.ActionGate.IsStatusLocked).IsFalse();
 		await TestFactories.AwaitPhysicsFrames(runner, 3);
 		AssertBool(monster.BuffController.HasCondition(condition)).IsFalse();
-		AssertBool(monster.BuffController.ApplyStatus(condition, new object(), 1)).IsFalse();
+		AssertInt((int)monster.BuffController.ApplyBuff(Freeze(condition, 1))).IsEqual((int)BuffApplication.Rejected);
 	}
 }

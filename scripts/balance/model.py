@@ -91,6 +91,7 @@ class Hero:
     mana_on_hit: float = 0.0   # mana each landed dart restores (MAGIC)
     spell: SP.Spell | None = None  # the class spell, which scales off the focus's hit
     spell_level: int = 1       # the focus's tier
+    spell_hit: float = 0.0     # the hit of the focus that casts it: the main weapon's, or an off-hand wand's
     avoid_bonus: dict = field(default_factory=dict)
     speed: float = P.ENGAGEMENT["hero_speed"]   # movement speed in the class's armor
     opener: str | None = None  # the weapon kind of a ranged opener before closing in
@@ -382,26 +383,36 @@ def jewelry_values(stat: str, slot: str, tier: int) -> list[float]:
 
 
 def hero(name: str, depth: float) -> Hero:
+    """
+    The expected hero of class `name` at `depth`. After a slash, `name` names its off hand in place of the class's own
+    (`offhand`): `knight/frost_ward` holds a wand of Frost Ward, `knight/shield` a shield and `knight/` nothing. Every
+    hero has a mana pool; a focus in the main hand casts the class spell, a wand in the off hand its own.
+    """
+    name, slash, offhand = name.partition("/")
     cls = P.CLASSES[name]
+    offhand = offhand if slash else cls.get("offhand")
     level = level_at(depth)
     a = attributes(cls, level)
     armor = slot_armor("body", cls["armor"], depth) + slot_armor("helmet", cls["armor"], depth)
-    if cls.get("shield"):
+    if offhand == "shield":
         armor += slot_armor("shield", "medium", depth)
     weight_avoid = P.GEAR["weight"][cls["armor"]]["avoid"]
-    guard = cls.get("guard", 0.0)
-    bonus = {k: weight_avoid + (guard if k in ("melee", "ranged") else 0.0) for k in ("melee", "ranged", "homing", "area")}
+    bonus = {k: weight_avoid for k in ("melee", "ranged", "homing", "area")}
     weapon, power = expected_weapon(name, round(depth))
-    h = Hero(name=name, depth=depth, level=level, hp=hero_hp(cls, level), armor=armor, weapon=weapon,
-             hit=weapon_hit(weapon, power, cls, depth), crit=_profile(cls, "crit_per_dex") * a["DEX"],
-             cycle=P.WEAPONS[weapon]["cycle"], avoid_bonus=bonus,
+    h = Hero(name=name + (f"/{offhand}" if slash else ""), depth=depth, level=level, hp=hero_hp(cls, level),
+             armor=armor, weapon=weapon, hit=weapon_hit(weapon, power, cls, depth),
+             crit=_profile(cls, "crit_per_dex") * a["DEX"], cycle=P.WEAPONS[weapon]["cycle"], avoid_bonus=bonus,
              speed=P.ENGAGEMENT["hero_speed"] * P.GEAR["weight"][cls["armor"]]["speed"])
-    if "spell" in cls:
-        h.mana = P.ATTRIBUTES["mana_base"] + _profile(cls, "mana_per_int") * a["INT"]
-        h.mana_regen = h.mana * P.ATTRIBUTES["mana_regen"]
-        h.mana_on_hit = P.MAGIC["mana_on_hit"] if "darts" in P.WEAPONS[weapon] else 0.0
-        h.spell = SP.catalog()[cls["spell"]]
+    h.mana = P.ATTRIBUTES["mana_base"] + _profile(cls, "mana_per_int") * a["INT"]
+    h.mana_regen = h.mana * P.ATTRIBUTES["mana_regen"]
+    focus = "darts" in P.WEAPONS[weapon]
+    h.mana_on_hit = P.MAGIC["mana_on_hit"] if focus else 0.0
+    spell = offhand if offhand and offhand != "shield" else cls.get("spell") if focus else None
+    if spell:
+        h.spell = SP.catalog()[spell]
         h.spell_level = focus_level(depth)
+        # An off-hand wand casts off its own hit, found alongside the main weapon at the same power.
+        h.spell_hit = h.hit if spell != offhand else weapon_hit("wand", power, cls, depth)
     if "opener" in cls:
         h.opener = cls["opener"]
         h.opener_hit = weapon_hit(cls["opener"], expected_weapon(name, round(depth), opener=True)[1], cls, depth)
@@ -509,9 +520,9 @@ def hero_dps(h: Hero, m: Monster, skill: dict) -> float:
         hv = P.HEAVY
         heavy = net_hit(*spread_range(h.hit * hv["scale"], spread), m.armor) * crits * eff
         dps = (heavy + dps * hv["cooldown"]) / (h.heavy + hv["cooldown"])
-    if h.spell:
+    if h.spell and h.spell.kind != "MagicGuardDefinition":
         level = h.spell_level
-        dps = rotation_dps(h, dps, h.spell.scale(level) * h.spell.contacts(level, 1) * h.hit * crits * eff * (1 - m.guard),
+        dps = rotation_dps(h, dps, h.spell.scale(level) * h.spell.contacts(level, 1) * h.spell_hit * crits * eff * (1 - m.guard),
                            w.get("darts", 1) * eff * (1 - m.guard))
     return dps
 

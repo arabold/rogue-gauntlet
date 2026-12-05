@@ -3,7 +3,7 @@ using Godot;
 /// <summary>
 /// Represents an enemy character in the game.
 /// </summary>
-public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IStatusActor, IShieldOwner, ISlowActor, IBurningActor, IBuffTarget, IHideable
+public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IStatusActor, IShieldOwner, IBuffTarget, IHideable
 {
 	HealthComponent IBuffTarget.Health => HealthComponent;
 	BuffController IBuffTarget.Buffs => BuffController;
@@ -41,9 +41,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	[Export] public BurningStatusComponent BurningStatus { get; set; }
 	[Export] public StatusAppearanceComponent IronSkinStatus { get; set; }
 	[Export] public StatusAppearanceComponent StoneSkinStatus { get; set; }
-	/// <summary>Additional persistent initial conditions, authored as external Resources in the Inspector.</summary>
 	/// <summary>Initial persistent conditions; each requires a wired actor component to produce behavior or visuals.</summary>
-	[Export] public Godot.Collections.Array<StatusCondition> InitialConditions { get; set; } = [];
 	private bool _initialInvisible, _initialFrozen, _initialIronSkin, _initialStoneSkin, _initialSlowed, _initialBurning;
 	/// <summary>Inspector-authored initial state; at runtime the value reports all active sources.</summary>
 	[Export] public bool Invisible { get => IsNodeReady() ? Invisibility?.IsInvisible == true : _initialInvisible; set { _initialInvisible = value; if (IsNodeReady()) Invisibility?.SetInvisible(value); } }
@@ -145,7 +143,6 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public override void _Ready()
 	{
 		if (Engine.IsEditorHint() || !DefinitionValid) return;
-		BuffController?.ApplyInitialConditions(InitialConditions, this);
 		if (_initialInvisible) Invisibility?.SetInvisible(true, true);
 		if (_initialFrozen) FrozenStatus?.SetFrozen(true);
 		if (_initialSlowed) SlowStatus?.SetSlowed(true);
@@ -195,6 +192,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		AttackController?.ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.attack", sourceId));
 		SpellCaster?.ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.spell", sourceId));
 		DefenseController?.ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.defense", sourceId));
+		BuffController?.ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.effects", sourceId));
 		EnemyBehaviorComponent?.ConfigureActionRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.action", sourceId));
 	}
 

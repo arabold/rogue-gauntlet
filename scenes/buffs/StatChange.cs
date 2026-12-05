@@ -1,0 +1,31 @@
+using Godot;
+
+/// <summary>
+/// Raises or lowers stats while it lasts: stat potions, the stat scrolls, rage, weakness and equipment. Its modifiers
+/// register under the activation, not this entry, so two overlapping drinks of one potion each reverse only their own.
+/// </summary>
+[Tool]
+[GlobalClass]
+public partial class StatChange : LastingEffect
+{
+	[Export] public StatModifier[] Modifiers { get; set; } = [];
+
+	/// <summary>Valid with at least one modifier, every one of them changing its stat.</summary>
+	public override bool IsValid
+	{
+		get
+		{
+			if (!base.IsValid || Modifiers is not { Length: > 0 }) return false;
+			foreach (StatModifier modifier in Modifiers)
+				if (modifier?.IsValid != true || modifier.Value == 0f) return false;
+			return true;
+		}
+	}
+
+	public override void OnApply(ActiveBuff activation) => activation.Target.Modifiers?.AddModifiers(activation, Modifiers);
+
+	public override void OnRemove(ActiveBuff activation) => activation.Target.Modifiers?.RemoveModifiersFrom(activation);
+
+	public override bool CanApplyTo(IBuffTarget target) => base.CanApplyTo(target)
+		&& target?.Modifiers != null && target.Modifiers.SupportsModifiers(Modifiers);
+}

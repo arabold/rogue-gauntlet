@@ -13,7 +13,7 @@ public sealed class AreaCastLifecycle
 	private readonly List<PendingContact> _pending = [];
 	/// <summary>One cast's contact, sweeping outward with its front; every actor it reaches counts once.</summary>
 	private sealed record PendingContact(Cast Cast, AreaFront Front, AttackIdentity Identity, AttackStats Hit, AttackDefenseTraits Traits,
-		float Push, float Expose, Action<Node3D, DamageResolution> AfterContact, DamageElement Element, double Start)
+		ContactPayload Payload, float Expose, Action<Node3D, DamageResolution> AfterContact, DamageElement Element, double Start)
 	{
 		public HashSet<Node3D> Reached { get; } = [];
 	}
@@ -54,7 +54,7 @@ public sealed class AreaCastLifecycle
 		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
 		Vector3[] targetPositions = null;
 		int waves = definition.WavesAt(level);
-		float push = definition.PushAt(level);
+		var payload = definition.PayloadAt(level);
 		for (int wave = 0; wave < waves; wave++)
 		{
 			var node = visualScene.Instantiate();
@@ -76,7 +76,7 @@ public sealed class AreaCastLifecycle
 			visual.GlobalPosition = cast.Origin;
 			area.SetAreaVisibility(visibility);
 			Track(visual);
-			Schedule(cast, definition.ContactDelay + waveDelay, area.Front, hit, definition.DefenseTraits, push, afterContact, definition.Element,
+			Schedule(cast, definition.ContactDelay + waveDelay, area.Front, hit, definition.DefenseTraits, payload, afterContact, definition.Element,
 				definition.ExposeSeconds);
 		}
 		return true;
@@ -85,14 +85,14 @@ public sealed class AreaCastLifecycle
 	/// <summary>
 	/// Schedule an area contact on the physics clock. After <paramref name="delay"/> it follows the visual's
 	/// <paramref name="front"/>, hitting each occupant once as the front reaches it; whatever reaches the front
-	/// right away, such as everyone for an instant front without delay, is hit before this returns. Each damaging contact
-	/// exposes its target for <paramref name="expose"/> seconds.
+	/// right away, such as everyone for an instant front without delay, is hit before this returns. Each contact carries
+	/// <paramref name="payload"/>, and each damaging one exposes its target for <paramref name="expose"/> seconds.
 	/// </summary>
-	public void Schedule(Cast cast, float delay, AreaFront front, AttackStats hit, AttackDefenseTraits traits, float push = 0,
+	public void Schedule(Cast cast, float delay, AreaFront front, AttackStats hit, AttackDefenseTraits traits, ContactPayload payload = default,
 		Action<Node3D, DamageResolution> afterContact = null, DamageElement element = DamageElement.None, float expose = 0)
 	{
 		var contact = new PendingContact(cast, front with { Delay = front.Delay + delay },
-			new AttackIdentity(cast.Caster.GetInstanceId(), ++_sequence), hit, traits, push, expose, afterContact, element, _clock);
+			new AttackIdentity(cast.Caster.GetInstanceId(), ++_sequence), hit, traits, payload, expose, afterContact, element, _clock);
 		ulong generation = _generation;
 		if (Sweep(contact) || _generation != generation) return;
 		_pending.Add(contact);
@@ -139,10 +139,10 @@ public sealed class AreaCastLifecycle
 	{
 		var cast = pending.Cast;
 		ulong generation = _generation;
-		var contact = new DamageContext { ExecutionId = pending.Identity, Parent = cast.Parent, SourceNode = cast.Owner, OwnerNode = cast.Caster,
-			Faction = HurtBoxComponent.GetDamageSource(cast.Caster), Random = cast.Random,
-			DefenseTraits = pending.Traits, DeliveryKind = DamageDeliveryKind.AreaImpact, ForcedPush = pending.Push, Element = pending.Element,
-			ExposeSeconds = pending.Expose };
+		var contact = pending.Payload.Carry(new DamageContext { ExecutionId = pending.Identity, Parent = cast.Parent, SourceNode = cast.Owner,
+			OwnerNode = cast.Caster, Faction = HurtBoxComponent.GetDamageSource(cast.Caster), Random = cast.Random,
+			DefenseTraits = pending.Traits, DeliveryKind = DamageDeliveryKind.AreaImpact, Element = pending.Element,
+			ExposeSeconds = pending.Expose });
 		AreaSpellTargets.Resolve(targets, cast.World, cast.Origin, cast.Facing, contact, pending.Hit,
 			() => _generation == generation && cast.Owner.IsInsideTree(), pending.AfterContact);
 	}

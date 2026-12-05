@@ -1,16 +1,31 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
-[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="on_hit"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/HealthPhaseCondition.cs" id="phase"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/large_unarmed_smash.tres" id="engulf_contact"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/gelatinous_cube/goo_glob.tscn" id="goo_glob"]
-[ext_resource type="Resource" path="res://scenes/buffs/goo_bound.tres" id="goo_bound"]
-[ext_resource type="Resource" path="res://scenes/buffs/cube_digest.tres" id="digest"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/goo_bound.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_4"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_5"]
+[sub_resource type="Resource" id="effect_6"]
+script = ExtResource("fx_5")
+Name = "Digesting Goo"
+Look = ExtResource("fx_4")
+Points = -3
+Ticks = 1.0
+Seconds = 3.0
+
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Name = "Goo-bound"
+Look = ExtResource("fx_1")
+State = 1
+Seconds = 1.6
 
 [sub_resource type="Resource" id="calm"]
 script = ExtResource("phase")
@@ -19,16 +34,6 @@ MaximumPhase = 0
 [sub_resource type="Resource" id="frenzied"]
 script = ExtResource("phase")
 MinimumPhase = 1
-
-[sub_resource type="Resource" id="bind_on_hit"]
-script = ExtResource("on_hit")
-Effect = ExtResource("goo_bound")
-Chance = 1.0
-
-[sub_resource type="Resource" id="digest_on_hit"]
-script = ExtResource("on_hit")
-Effect = ExtResource("digest")
-Chance = 1.0
 
 [sub_resource type="Resource" id="engulf_surge"]
 script = ExtResource("attack_definition")
@@ -66,7 +71,7 @@ ProjectileSpeed = 9.0
 ProjectileArcHeight = 3.0
 ProjectileAimLockDuration = 0.3
 Range = 15.0
-OnHitStatuses = [SubResource("bind_on_hit"), SubResource("digest_on_hit")]
+Effects = [SubResource("effect_3"), SubResource("effect_6")]
 PoiseDamage = 6.0
 Commit = 0.5
 

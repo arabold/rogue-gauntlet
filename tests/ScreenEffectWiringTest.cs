@@ -16,8 +16,8 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class ScreenEffectWiringTest
 {
-	private static Buff PotionBuff(string kind) =>
-		TestFactories.Load<BuffedItem>($"res://scenes/items/potions/potion_{kind}_small.tres").Buff;
+	private static void Drink(Player player, string kind) =>
+		Effect.ApplyAll(TestFactories.Load<BuffedItem>($"res://scenes/items/potions/potion_{kind}_small.tres").Effects, player, default);
 
 	[TestCase]
 	public async Task GameplaySceneDrivesEffectsFromThePlayer()
@@ -61,15 +61,15 @@ public class ScreenEffectWiringTest
 			AssertFloat(nearDeath.Intensity).IsEqual(0f);
 
 			// Confusion shows a faint poison overlay; real poison takes it to full.
-			player.ApplyBuff(PotionBuff("confusion"));
+			Drink(player, "confusion");
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(poison.Intensity).IsEqualApprox(0.35f, 0.001f);
-			player.ApplyBuff(PotionBuff("poison"));
+			Drink(player, "poison");
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(poison.Intensity).IsEqual(1f);
 
 			// Blindness closes vision; healing cures it, as in Rogue, together with the poison and the confusion.
-			player.ApplyBuff(PotionBuff("blindness"));
+			Drink(player, "blindness");
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(blindness.Intensity).IsEqual(1f);
 			var lighting = runner.Scene().GetNode<Level>("Level").Lighting;
@@ -83,14 +83,14 @@ public class ScreenEffectWiringTest
 			AssertFloat(blindness.Intensity).IsEqual(1f);
 			AssertBool(player.InventoryController.TryUnequip(lampSlot).Success).IsTrue();
 			AssertFloat(layer.Darkness.Intensity).IsEqual(1f);
-			// The healing potion is a shared spell; drinking it applies the regeneration buff that cures every affliction.
+			// The healing potion is a shared spell; drinking it cures every affliction.
 			TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_healing_small.tres").PerformAction(player);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(blindness.Intensity).IsEqual(0f);
 			AssertFloat(layer.Darkness.Intensity).IsEqual(1f);
 			AssertFloat(poison.Intensity).IsEqual(0f);
 			lighting.IsDark = false;
-			player.ApplyBuff(PotionBuff("confusion"));
+			Drink(player, "confusion");
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 
 			// Rebinding a driver follows the new controller; binding the player again restores it.
@@ -124,20 +124,17 @@ public class ScreenEffectWiringTest
 			AssertFloat(curse.Intensity).IsEqual(0f);
 			AssertBool(curse.Surface.Visible).IsFalse();
 
-			// Slowness slows the whole game until it ends. Checked without simulating frames: the scene runner resets
-			// the time scale whenever it simulates.
-			player.ApplyBuff(PotionBuff("slowness"));
-			AssertFloat((float)Engine.TimeScale).IsLess(1f);
+			// Slowness slows the hero until it ends.
+			Drink(player, "slowness");
+			AssertFloat(player.MovementComponent.StatusSpeedFactor).IsLess(1f);
 			player.BuffController.ClearBuffs();
-			AssertFloat((float)Engine.TimeScale).IsEqual(1f);
+			AssertFloat(player.MovementComponent.StatusSpeedFactor).IsEqual(1f);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			AssertFloat(poison.Intensity).IsEqual(0f);
 		}
 		finally
 		{
-			// Slowness changes the engine's time scale, which every later suite shares.
 			if (GodotObject.IsInstanceValid(player)) player.BuffController.ClearBuffs();
-			Engine.TimeScale = 1;
 		}
 	}
 }

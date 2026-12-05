@@ -1,0 +1,61 @@
+using Godot;
+
+/// <summary>
+/// An effect that lasts: applying it starts an activation (<see cref="ActiveBuff"/>) on the target's
+/// <see cref="BuffController"/>, which keeps its clock, its refresh and its save. It belongs to its target, so it
+/// outlives the hit or spell that set it. Its <see cref="Look"/> is what the player sees and reads (visual, color, log
+/// lines): a target holds one activation per look, and a repeat refreshes it to the longer seconds and the stronger
+/// amount, never stacking. One without a look, a stat potion, stacks.
+/// </summary>
+[Tool]
+[GlobalClass]
+public abstract partial class LastingEffect : Effect
+{
+	/// <summary>Seconds it lasts on its target; 0 lasts while its source holds it (equipment, a pool, a debug toggle).</summary>
+	[Export(PropertyHint.Range, "0,120,0.1,or_greater,suffix:s")] public float Seconds { get; set; } = 1;
+	/// <summary>The look it shows; the shared file is its identity, compared by reference. None stacks with itself.</summary>
+	[Export] public StatusCondition Look { get; set; }
+	/// <summary>What logs and traces call it without a look ("Haste"); with one the look's name.</summary>
+	[Export] public string Name { get; set; } = "";
+
+	public override float Dose => Seconds;
+	public override bool IsValid => base.IsValid && float.IsFinite(Seconds) && Seconds >= 0;
+
+	/// <summary>Its look's name, else its own.</summary>
+	public string DisplayName => Look?.ResourceName is { Length: > 0 } look ? look : Name;
+
+	/// <summary>Ticks a second for an effect that acts on a clock (<see cref="OnTick"/>); 0 for none.</summary>
+	public virtual float TicksPerSecond => 0;
+
+	protected override bool Apply(IBuffTarget target, in EffectContext context) =>
+		target.Buffs?.ApplyBuff(this, in context) is BuffApplication.Applied or BuffApplication.Refreshed;
+
+	/// <summary>Rejects targets without what the effect acts on.</summary>
+	public virtual bool CanApplyTo(IBuffTarget target) => target?.Health?.IsDead != true;
+
+	/// <summary>Useful unless the target already carries it, or its look.</summary>
+	public override bool IsUsefulOn(IBuffTarget target) => target?.Buffs?.HasEquivalent(this) == false;
+
+	/// <summary>How hard an activation lit by <paramref name="hit"/> acts, so a repeat of one look keeps the stronger entry.</summary>
+	public virtual float Strength(float hit) => 0;
+
+	/// <summary>
+	/// Starts the effect for one <paramref name="activation"/>. An entry can be active several times at once (a stat
+	/// potion), so register reversible effects under the activation, never under the entry itself.
+	/// </summary>
+	public virtual void OnApply(ActiveBuff activation) { }
+
+	/// <summary>Reverses exactly what <see cref="OnApply"/> registered for <paramref name="activation"/>.</summary>
+	public virtual void OnRemove(ActiveBuff activation) { }
+
+	/// <summary>One tick of <paramref name="activation"/>, which carries the target and what the application set.</summary>
+	public virtual void OnTick(ActiveBuff activation) { }
+
+	/// <summary>The tooltip's verb: the look's ("Chills"), else the kind's own.</summary>
+	protected string Verb(string fallback) => Look?.Verb is { Length: > 0 } verb ? verb : fallback;
+
+	/// <summary>"Chills for 2 s": the verb, the look's if it has one, and the seconds at <paramref name="dose"/>.</summary>
+	protected string ForSeconds(string verb, float dose) => $"{Verb(verb)} for {AmountAt(dose):0.#} s";
+
+	public override string Describe(float dose = 0, AttackStats hit = default, int hits = 1) => ForSeconds(DisplayName, dose);
+}

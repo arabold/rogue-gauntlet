@@ -10,6 +10,6 @@ DisplayName = "Thorn Ward"
 ItemTitle = "of Thorn Ward"
 Element = 2
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(48, 55, 61, 67, 74)
+ManaCostByLevel = PackedFloat32Array(47, 52, 60, 63, 72)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

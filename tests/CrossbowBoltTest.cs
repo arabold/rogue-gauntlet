@@ -55,11 +55,12 @@ public class CrossbowBoltTest
 			.IsSame(((CrossbowBolt)frost.Item).EffectIcon);
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.HealthComponent.CurrentHealth < 1000);
 
-		// The frost bolt freezes what it hits, and the last bolt leaves the heavy shot unavailable.
+		// The frost bolt chills what it hits, and the last bolt leaves the heavy shot unavailable.
+		var chilled = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/chilled.tres");
 		var slot = player.ActionManager.SecondaryTechniqueSlot;
 		await TestFactories.AwaitPhysicsUntil(runner, () => !slot.IsPerformingAction);
 		AssertBool(harness.ExecuteCommand("secondary")).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => monster.Frozen);
+		await TestFactories.AwaitPhysicsUntil(runner, () => monster.BuffController.HasCondition(chilled));
 		AssertObject(inventory.LoadedBolts).IsNull();
 		AssertBool(hand.SecondActionKey.IsDisabled).IsTrue();
 		AssertString(hand.CostLabel.Text).IsEmpty();

@@ -15,8 +15,8 @@ public partial class SpellDefinition : Resource
 	[Export] public string DisplayName { get; set; } = "";
 	/// <summary>The item-name tail of a weapon that carries the spell, e.g. "of Meteors".</summary>
 	[Export] public string ItemTitle { get; set; } = "";
-	/// <summary>The spell's element, which also colors the carrying weapon's missiles.</summary>
-	[Export] public MagicElement Element { get; set; }
+	/// <summary>The spell's element, which also colors the carrying weapon's missiles; None for a spell that deals none.</summary>
+	[Export] public DamageElement Element { get; set; }
 	/// <summary>A self-contained scene whose root implements <see cref="ICombatSpell"/>.</summary>
 	[Export] public PackedScene SpellScene { get; set; }
 	/// <summary>Optional shared effect strategy assigned to the common effect spell scene.</summary>

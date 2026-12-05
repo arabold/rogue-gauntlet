@@ -198,12 +198,13 @@ def poisson(rng, lam):
 
 class Live:
     __slots__ = ("m", "hp", "max", "next", "engage", "support_next", "approached", "lo", "hi", "dps", "uptime", "avoid",
-                 "radius", "exposed", "poise", "poise_base", "breaks", "broke_at", "staggered")
+                 "radius", "exposed", "poise", "poise_base", "breaks", "broke_at", "staggered", "held")
 
     def __init__(self, m, h, skill, rng, gap):
         self.m, self.hp, self.max = m, m.hp, m.hp
         self.radius = P.ARCHETYPES[m.archetype]["radius"]
         self.exposed = -1.0    # until when the hero's direct hits land as rear hits (EXPOSED)
+        self.held = -1.0       # until when a freeze holds it, which opens the punish window like a stagger
         # Gatekeepers carry their poise meter; the staggers of other monsters are not modeled.
         self.poise_base = M.monster_poise(m.archetype) if m.boss else 0.0
         self.poise, self.breaks, self.broke_at, self.staggered = self.poise_base, 0, -math.inf, -1.0
@@ -252,7 +253,21 @@ def fight(h, state, members, skill, rng):
     spell, spell_level, spell_mana = h.spell, h.spell_level, h.spell_mana
     spell_expose = spell.values.get("ExposeSeconds") or 0.0 if spell else 0.0
     spell_push = spell.pushed(spell_level) * P.POISE["push"] if spell else 0.0
-    spell_burn = spell.burn(spell_level) * spell.fit(spell_level) if spell else 0.0
+    spell_burn = spell.burn(spell_level) if spell else 0.0
+    spell_freeze = spell.at("FreezeSecondsByLevel", spell_level) if spell else 0.0
+    # A stagger's dose rides on an aimed spell's direct hits and on an area spell's every contact.
+    spell_poise = spell.at("DoseByLevel", spell_level) if spell and spell.values["ContactEffect"] == SP.STAGGER else 0.0
+    direct_poise, area_poise = (spell_poise, 0.0) if spell and spell.aimed else (0.0, spell_poise)
+    spell_breaks = {}  # (pack size, archetype): a cast's share of a break on each monster (`spells.breaks`)
+    # A ward soaks hits after armor until it breaks, reflecting a share of each soak at its attacker, and lasts across
+    # fights; the hero raises a new one whenever none stands.
+    warding = spell is not None and spell.kind == "MagicGuardDefinition"
+    ward_capacity = spell.at("CapacityScaleByLevel", spell_level) * h.spell_hit if warding else 0.0
+    ward_reflection = spell.at("ReflectionByLevel", spell_level) if warding else 0.0
+    ward_effect = spell.values["ContactEffect"] if warding else SP.NO_EFFECT
+    ward_dose = spell.at("DoseByLevel", spell_level) if warding else 0.0
+    state.setdefault("ward", 0.0)
+    state.setdefault("casts", 0)
     swing_poise = M.weapon_poise(h.weapon)
     opener_poise = M.weapon_poise(h.opener) if h.opener else 0.0
     avoid = {kind: M.avoid(h, kind, skill) for kind in skill["avoid"]}
@@ -264,7 +279,8 @@ def fight(h, state, members, skill, rng):
     def hit_unit(u, mean, armor_scale=1.0, spread=spread, direct=False, poise=0.0):
         """
         One hit on `u`. A `direct` hit (a swing, missile, bolt or an aimed spell's struck monster) on an exposed monster
-        lands as a rear hit; a staggered gatekeeper takes more of everything; `poise` wears a gatekeeper's meter.
+        lands as a rear hit, and on a staggered or held monster lands harder (the punish window); `poise` wears a
+        gatekeeper's meter.
         """
         dmg = rng.uniform(*M.spread_range(mean, spread))
         if rng.random() < h.crit:
@@ -272,7 +288,7 @@ def fight(h, state, members, skill, rng):
         exposed = direct and t < u.exposed
         if exposed:
             dmg *= P.EXPOSED["damage"]
-        if t < u.staggered:
+        if direct and t < max(u.staggered, u.held):
             dmg *= P.POISE["staggered"]
         dmg = M.roll_armor(dmg, u.m.armor * armor_scale, rng)
         u.hp -= dmg
@@ -287,9 +303,39 @@ def fight(h, state, members, skill, rng):
         if u.poise > 0:
             return
         u.breaks = (u.breaks if t - u.broke_at < P.POISE["memory"] else 0) + 1
-        u.broke_at, u.staggered = t, t + P.POISE["stagger"]
+        u.broke_at, u.staggered = t, t + SP.stagger_seconds("boss")
         u.poise = u.poise_base * (1 + P.POISE["growth"] * u.breaks)
         u.next = max(u.next, u.staggered + u.m.windup)
+
+    def hold(u, seconds):
+        """Holds `u` back `seconds` of its attacks (crowd control), its approach too while it is still coming."""
+        if seconds:
+            u.next += seconds
+            if u.engage > t:
+                u.engage += seconds
+
+    def stagger(u):
+        """Breaks `u`, a monster without a modeled meter: it loses its attacks and takes harder hits for a stagger."""
+        seconds = SP.stagger_seconds(u.m.archetype)
+        u.staggered = max(u.staggered, t + seconds)
+        hold(u, SP.break_hold(seconds))
+
+    def answer(u):
+        """
+        The ward's effect on the attacker its reflected hit strikes: a stagger wears a gatekeeper's meter and breaks any
+        other monster with poise by its share of the meter; a push throws a monster back, a gatekeeper losing poise.
+        """
+        if ward_effect == SP.STAGGER:
+            meter = P.POISE["hits"][u.m.archetype] * P.POISE["hit"]
+            if u.poise_base:
+                wear(u, ward_dose)
+            elif meter and rng.random() < min(1.0, ward_dose / meter):
+                stagger(u)
+        elif ward_effect == SP.PUSH:
+            if u.m.boss:
+                wear(u, ward_dose * P.POISE["push"])
+            else:
+                hold(u, SP.push_seconds(ward_dose, u.m.speed))
 
     def rounded(x):
         """`x` rounded at random to a whole count, keeping its mean."""
@@ -316,6 +362,11 @@ def fight(h, state, members, skill, rng):
                 state["hp"] = min(h.hp, state["hp"] + potion)
                 hero_next = t + 1.0
                 continue
+            if warding and state["ward"] <= 0 and mana >= spell_mana:
+                mana -= spell_mana
+                state["ward"], state["casts"] = ward_capacity, state["casts"] + 1
+                hero_next = t + P.MAGIC["cast"]
+                continue
             opening = h.opener_hit and not any(u.m.kind == "melee" and t >= u.engage for u in alive)
             # A melee hero reaches a melee monster only once it has closed in; the first blow lands a swing later.
             reach = alive if ranged or opening else [u for u in alive if u.m.kind != "melee" or t >= u.engage]
@@ -327,36 +378,44 @@ def fight(h, state, members, skill, rng):
                 target.approached = True
                 hero_next = t + gap / P.ENGAGEMENT["close_speed"] + P.ENGAGEMENT["strike"]
                 continue
-            if spell and mana >= spell_mana and (len(alive) >= 2 or target.hp > h.hit):
+            if spell and not warding and mana >= spell_mana and (len(alive) >= 2 or target.hp > h.hit):
                 # The target takes the cast's first direct hit and the other contacts fall evenly on the pack, rounded
                 # at random; its crowd control holds every monster back alike, but a gatekeeper resists the push, which
-                # wears down its poise instead. Every monster it damages is exposed after its contacts.
+                # wears down its poise instead. A stagger wears a gatekeeper's meter by the contacts that carry it, and
+                # breaks any other monster with poise by the expected share a cast lands (`spells.breaks`). Every
+                # monster it damages is exposed after its contacts.
                 mana -= spell_mana
+                state["casts"] += 1
                 n = len(alive)
                 strikes = spell.strikes(spell_level, n, sum(u.radius for u in alive) / n)
-                hit, first = h.hit * spell.scale(spell_level), strikes.direct >= 1
+                hit, first = h.spell_hit * spell.scale(spell_level), strikes.direct >= 1
                 direct, area = (strikes.direct - first) / n, strikes.area / n
                 for u in alive:
                     touched = False
                     for _ in range((u is target and first) + rounded(direct)):
                         if rng.random() < eff:
-                            hit_unit(u, hit, P.MAGIC_ARMOR_SHARE, direct=True)
+                            hit_unit(u, hit, P.MAGIC_ARMOR_SHARE, direct=True, poise=direct_poise)
                             touched = True
                     for _ in range(rounded(area)):
                         if rng.random() < eff:
-                            hit_unit(u, hit * strikes.share, P.MAGIC_ARMOR_SHARE)
+                            hit_unit(u, hit * strikes.share, P.MAGIC_ARMOR_SHARE, poise=area_poise)
                             touched = True
+                    if touched and spell_poise and not u.poise_base and u.hp > 0:
+                        key = (n, u.m.archetype)
+                        if key not in spell_breaks:
+                            spell_breaks[key] = spell.breaks(spell_level, n, u.m.archetype)
+                        if rng.random() < spell_breaks[key]:
+                            stagger(u)
                     if touched and spell_burn:
-                        u.hp -= M.roll_armor(h.hit * spell_burn, u.m.armor * P.MAGIC_ARMOR_SHARE, rng)
+                        u.hp -= M.roll_armor(h.spell_hit * spell_burn, u.m.armor * P.MAGIC_ARMOR_SHARE, rng)
                     if touched and spell_expose:
                         u.exposed = t + spell_expose
                     if touched and u.m.boss and spell_push:
                         wear(u, spell_push)
-                    stall = spell.stall(spell_level, 1, resists=u.m.boss)
-                    if stall and u.hp > 0:
-                        u.next += stall
-                        if u.engage > t:
-                            u.engage += stall
+                    if touched and spell_freeze:
+                        u.held = max(u.held, t + spell_freeze)
+                    if u.hp > 0:
+                        hold(u, spell.stall(spell_level, 1, resists=u.m.boss))
                 hero_next = t + P.MAGIC["cast"]
                 continue
             # The loaded special bolt, while the crossbow is in hand: at a pack, or at a gatekeeper.
@@ -371,10 +430,11 @@ def fight(h, state, members, skill, rng):
                 for _ in range(volley):
                     if rng.random() < (1.0 if bolt.get("homing") else eff) * (1 - target.m.guard):
                         hit_unit(target, mean, armor, spread=BOLT_SPREAD, direct=True, poise=poise)
-                if bolt.get("stall") and target.hp > 0:
-                    target.next += bolt["stall"]
-                    if target.engage > t:
-                        target.engage += bolt["stall"]
+                if target.hp > 0:
+                    if bolt.get("breaks") and not target.poise_base:
+                        stagger(target)
+                    hold(target, SP.hold_seconds(bolt.get("hold", 0.0)))
+                    target.held = max(target.held, t + bolt.get("hold", 0.0))
                 extra = min(1.0, bolt.get("pack", 0.0) / len(others)) if others else 0
                 passes = bolt.get("pierce", 0)
                 for u in others:
@@ -390,12 +450,16 @@ def fight(h, state, members, skill, rng):
                 hero_next = t + BOLT_CYCLE
                 continue
             if heavy_time and not opening and t >= heavy_ready:
-                # Every engaged monster takes it through its guard and walks back before its next attack.
+                # Every engaged monster takes it through its guard; its push holds back all but a gatekeeper, which
+                # resists it and loses the push's poise instead.
                 for u in [target] + [u for u in engaged_melee if u is not target]:
                     if rng.random() < eff:
                         hit_unit(u, h.hit * heavy["scale"], direct=True, poise=swing_poise * heavy["poise"])
-                    if u.m.kind == "melee":
-                        u.next = max(u.next, t + heavy["contact"] * heavy_time + heavy["push"] / u.m.speed + u.m.windup)
+                        if u.m.boss:
+                            wear(u, heavy["push"] * P.POISE["push"])
+                    if u.m.kind == "melee" and not u.m.boss:
+                        u.next = max(u.next, t + heavy["contact"] * heavy_time)
+                        hold(u, SP.push_seconds(heavy["push"], u.m.speed))
                 hero_next = t + heavy_time
                 heavy_ready = hero_next + heavy["cooldown"]
                 continue
@@ -434,9 +498,18 @@ def fight(h, state, members, skill, rng):
             if rng.random() < (u.avoid if kind == u.m.kind else avoid[kind]):
                 continue
             mult = phase_multiplier(u)
+            # Elemental attacks (a caster's missiles, a gatekeeper's area attack) pass armor, as in `M.monster_dps`.
+            armor = h.armor * (P.MAGIC_ARMOR_SHARE if kind in ("homing", "area") else 1.0)
             for _ in range(u.m.darts):
                 dmg = rng.uniform(u.lo, u.hi) * mult
-                dmg = M.roll_armor(dmg, h.armor, rng)
+                dmg = M.roll_armor(dmg, armor, rng)
+                if state["ward"] > 0:
+                    absorbed = min(state["ward"], dmg)
+                    state["ward"] -= absorbed
+                    dmg -= absorbed
+                    u.hp -= absorbed * ward_reflection
+                    if absorbed > 0 and u.hp > 0:
+                        answer(u)
                 chance, extra = u.m.status
                 if dmg > 0 and rng.random() < chance:
                     dmg += extra * (u.lo + u.hi) / 2
@@ -464,7 +537,7 @@ def run(name, skill_name, rng):
     """Play one run; returns the depth reached (25 = victory)."""
     skill = P.SKILL[skill_name]
     state = {"hp": None, "potions": [M.potion_points("small")] * P.SUPPLY["starting_potions"],
-             "bolts": P.CLASSES[name].get("bolts", 0)}
+             "bolts": P.CLASSES[name.partition("/")[0]].get("bolts", 0)}
     food, previous_max, gauntlet = 0, 0.0, gauntlets(rng)
     for d in range(1, P.DEPTHS + 1):
         h = hero_at(name, d)
@@ -516,20 +589,30 @@ def health_lost(h, state, pack, skill, rng):
     return (1e12 - state["hp"]) / h.hp
 
 
-def packs_cost(name, depth, skill, rng, floors):
+def floor_fights(h, depth, skill, rng, floors):
     """
-    Mean share of max health one floor's packs take, resting between packs, with the bolts it finds; its traps cost
-    `M.trap_cost`.
+    Plays `floors` floors of packs at `depth` with one state across them, resting between packs and finding each
+    floor's bolts; yields each pack's health lost (`health_lost`) and the state after it.
     """
-    h = hero_at(name, depth)
     state = {"potions": [], "mana": h.mana, "bolts": 0}
-    total = 0.0
     for _ in range(floors):
         state["bolts"] += poisson(rng, M.bolts_found(depth))
         for pack in compose_floor(depth, rng):
             rest(h, state)
-            total += health_lost(h, state, pack, skill, rng)
-    return total / floors
+            yield health_lost(h, state, pack, skill, rng), state
+
+
+def packs_cost(name, depth, skill, rng, floors):
+    """Mean share of max health one floor's packs take (`floor_fights`); its traps cost `M.trap_cost`."""
+    return sum(lost for lost, _ in floor_fights(hero_at(name, depth), depth, skill, rng, floors)) / floors
+
+
+def casts_per_fight(name, depth, skill, rng, floors):
+    """Spells the hero casts a pack on `floors` floors at `depth`."""
+    fights, state = 0, {}
+    for _, state in floor_fights(hero_at(name, depth), depth, skill, rng, floors):
+        fights += 1
+    return state.get("casts", 0) / max(1, fights)
 
 
 def boss_cost(name, depth, skill, rng, fights):
@@ -632,26 +715,50 @@ def spell_job(spell, floors, seed):
     return attrition_job("mage", floors, seed)
 
 
+def realm_cost(costs, d):
+    """A realm's cost at gatekeeper depth `d` from `attrition_job`'s results: its ordinary floors and the gatekeeper's."""
+    packs, traps, gauntlets, bosses = costs
+    floor = packs[d - 1] + traps[d - 1] + gauntlets[d - 1]
+    return (d - M.realm_depths(d)[0]) * floor + packs[d] + traps[d] + gauntlets[d] + bosses[d]
+
+
 def report_spells(floors, seed):
     """
-    Each damaging spell as the Mage's class spell: its realm cost (`report_parity`) over the class mean with the class
-    spells, so a spell priced at parity with the others lands near the Mage's own row. Wards soak damage the simulator
-    does not model, so they are left out.
+    Each spell as the Mage's class spell: its realm cost (`report_parity`) over the class mean with the class spells,
+    so a spell priced at parity with the others lands near the Mage's own row.
     """
     costs = class_attrition(["reference"] + CLASS_NAMES, floors, seed)
-    names = [n for n, s in M.SP.catalog().items() if s.kind != "MagicGuardDefinition"]
+    names = list(M.SP.catalog())
     by_spell = dict(zip(names, in_parallel(partial(spell_job, floors=floors, seed=seed), names)))
-
-    def realm(c, d):
-        packs, traps, gauntlets, bosses = c
-        floor = packs[d - 1] + traps[d - 1] + gauntlets[d - 1]
-        return (d - M.realm_depths(d)[0]) * floor + packs[d] + traps[d] + gauntlets[d] + bosses[d]
-
-    mean = {d: sum(realm(costs[n], d) for n in CLASS_NAMES) / len(CLASS_NAMES) for d in GATEKEEPER_DEPTHS}
+    mean = {d: sum(realm_cost(costs[n], d) for n in CLASS_NAMES) / len(CLASS_NAMES) for d in GATEKEEPER_DEPTHS}
     print(f"The Mage's realm cost with each spell over the class mean ({P.REFERENCE_SKILL} skill, no potions, {floors} "
           f"samples); the class spell is {P.CLASSES['mage']['spell']}. Below 1 is stronger.\n")
     table(["spell"] + [str(d) for d in GATEKEEPER_DEPTHS],
-          [[name] + [f"{realm(c, d) / mean[d]:.2f}" for d in GATEKEEPER_DEPTHS] for name, c in by_spell.items()])
+          [[name] + [f"{realm_cost(c, d) / mean[d]:.2f}" for d in GATEKEEPER_DEPTHS] for name, c in by_spell.items()])
+
+
+def offhand_job(name, floors, seed):
+    """`attrition_job` for a hero build and the spells it casts a pack at each gatekeeper depth."""
+    skill = P.SKILL[P.REFERENCE_SKILL]
+    rng = job_rng(seed, "casts", name)
+    return attrition_job(name, floors, seed), {d: casts_per_fight(name, d, skill, rng, floors) for d in GATEKEEPER_DEPTHS}
+
+
+def report_offhand(cls, floors, seed):
+    """
+    What a class's off hand is worth: its realm cost (`report_parity`) with a shield, with nothing and with a wand of
+    each support spell (`SPELL_LEVELS` marks them) over its cost with its own off hand, and the casts a pack.
+    """
+    own = P.CLASSES[cls].get("offhand")
+    builds = [cls] + [f"{cls}/{o}" for o in ["shield", ""] if o != own]
+    builds += [f"{cls}/{name}" for name, base in P.SPELL_LEVELS.items() if base.get("support")]
+    results = dict(zip(builds, in_parallel(partial(offhand_job, floors=floors, seed=seed), builds)))
+    base = {d: realm_cost(results[cls][0], d) for d in GATEKEEPER_DEPTHS}
+    print(f"The {cls}'s realm cost by off hand over its own ({own or 'none'}), and spells cast a pack "
+          f"({P.REFERENCE_SKILL} skill, no potions, {floors} samples). Below 1 is stronger.\n")
+    table(["build"] + [str(d) for d in GATEKEEPER_DEPTHS] + [f"casts {d}" for d in GATEKEEPER_DEPTHS],
+          [[b] + [f"{realm_cost(c, d) / base[d]:.2f}" for d in GATEKEEPER_DEPTHS]
+           + [f"{casts[d]:.1f}" for d in GATEKEEPER_DEPTHS] for b, (c, casts) in results.items()])
 
 
 def survival_job(skill_name, name, runs, seed, floor=None):
@@ -938,8 +1045,16 @@ def read_trace(path):
 def report_calibration(paths):
     """
     Measured avoidance per attack kind, hero efficiency, rear hits and crits, and how often monsters attacked while
-    fighting, from traces, placed against the skill tiers and the model's attack rhythm.
+    fighting, from traces, placed against the skill tiers and the model's attack rhythm. Traces of the crowd-control
+    scenarios go to `crowd_control.report` instead.
     """
+    import crowd_control as CC  # it builds on this module
+    staged = [path for path in paths if CC.staged(path)]
+    if staged:
+        CC.report(staged)
+    paths = [path for path in paths if path not in staged]
+    if not paths:
+        return
     traces = [read_trace(path) for path in paths]
     attacks = [a for t in traces for a in t["attacks"]]
 
@@ -1011,8 +1126,6 @@ def read_playtest(path):
             floor["xp"] += data["xp"]
         elif event == "damage.resolved" and hero and data["outcome"] == "Damaged":
             floor["damage"] += data["damage"]
-        elif event == "poison.tick" and hero:
-            floor["damage"] += data["amount"]
         elif event == "health.healed" and hero:
             floor["healed"] += data["amount"] / data["max_health"]
         elif event == "item.picked_up":
@@ -1193,10 +1306,10 @@ def report_statuses(paths):
     for path in paths:
         for record in records(path):
             event, data, actor = record["event"], record["data"], record["actor"]
-            if not is_hero(actor) or not event.startswith(("buff.", "poison.")):
+            if not is_hero(actor) or not event.startswith(("buff.", "status.tick")):
                 continue
             name = data.get("buff", "")
-            if event == "poison.tick":
+            if event == "status.tick":
                 poison[name] += data["amount"]
                 continue
             if event in ("buff.applied", "buff.restored"):
@@ -1238,9 +1351,13 @@ def main():
     sub = parser.add_subparsers(dest="command")
     for name in ("progression", "monsters", "gear", "classes", "xp"):
         sub.add_parser(name)
-    sl = sub.add_parser("spells", help="the Mage's realm cost with each damaging spell as its class spell")
+    sl = sub.add_parser("spells", help="the Mage's realm cost with each spell as its class spell")
     sl.add_argument("--floors", type=int, default=200)
     sl.add_argument("--seed", type=int, default=1)
+    oh = sub.add_parser("offhand", help="a class's realm cost with each off hand: shield, nothing, support wands")
+    oh.add_argument("--cls", default="knight")
+    oh.add_argument("--floors", type=int, default=200)
+    oh.add_argument("--seed", type=int, default=1)
     pa = sub.add_parser("parity")
     pa.add_argument("--floors", type=int, default=200)
     pa.add_argument("--seed", type=int, default=1)
@@ -1302,6 +1419,8 @@ def main():
             report_parity(args.floors, args.seed)
         case "spells":
             report_spells(args.floors, args.seed)
+        case "offhand":
+            report_offhand(args.cls, args.floors, args.seed)
         case "fit":
             report_fit(args.floors, args.seed)
         case "survival":

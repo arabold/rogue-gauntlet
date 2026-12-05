@@ -17,6 +17,7 @@ Knockback = 0.0
 [resource]
 script = ExtResource("spell")
 DisplayName = "Fireball"
+Element = 1
 WindUpIcon = ExtResource("icon")
 SpellScene = ExtResource("scene")
 ManaCostByLevel = PackedFloat32Array(0)

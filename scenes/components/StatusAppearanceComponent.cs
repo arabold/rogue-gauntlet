@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Connects one actor condition to a sustained visual and an optional persistent manual source.</summary>
+/// <summary>Connects one look to a sustained visual; the debug toggle shows the look alone (iron and stone skin).</summary>
 public partial class StatusAppearanceComponent : Node
 {
 	[Export] public BuffController Statuses { get; set; }
@@ -28,12 +28,12 @@ public partial class StatusAppearanceComponent : Node
 		if (Host.SetSustained(this, Effect, active, 0) != WorldEffectResult.Rejected) _shown = active;
 	}
 
-	/// <summary>Toggle this component's persistent source without disturbing other condition sources.</summary>
-	public void SetActive(bool active) => Statuses?.SetPersistentStatus(Condition, this, active);
+	/// <summary>Toggle this component's own look without disturbing other sources of it.</summary>
+	public void SetActive(bool active) => Statuses?.HoldLook(Condition, this, active);
 
 	public override void _ExitTree()
 	{
-		if (IsInstanceValid(Statuses) && Statuses.IsInsideTree()) Statuses.SetPersistentStatus(Condition, this, false);
+		if (IsInstanceValid(Statuses) && Statuses.IsInsideTree()) Statuses.RemoveStatuses(this);
 		if (Effect != null && IsInstanceValid(Host) && Host.IsInsideTree()) Host.SetSustained(this, Effect, false, 0);
 		_shown = false;
 	}

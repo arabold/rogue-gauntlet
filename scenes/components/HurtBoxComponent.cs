@@ -43,7 +43,10 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	/// <summary>Without poise, seconds an interrupted actor reels in place (a short stagger), like Diablo II's hit recovery.</summary>
 	[Export(PropertyHint.Range, "0,2,0.05")] public float HitRecovery { get; set; } = 0.3f;
 	private ulong _interruptibleFromFrame;
-	/// <summary>Optional directional and sneak-attack vulnerability. Unassigned means every contact counts as frontal.</summary>
+	/// <summary>
+	/// Optional facing arcs, sneak-attack rules and the mark's look. Unassigned, every contact counts as frontal and the
+	/// actor cannot be marked; a Vulnerable state, a stun or a stagger still counts.
+	/// </summary>
 	[Export] public HitVulnerabilityProfile Vulnerability { get; set; }
 	/// <summary>Runtime awareness of the owning actor, registered by its root like a defense evaluator. Null means never unaware.</summary>
 	public ICombatAwareness Awareness { get; set; }
@@ -191,7 +194,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 		// Blocked and guard-broken contacts both carry the guard's reduced amount; the guard owns their reaction.
 		bool isDefended = defenseEval.Outcome is DamageOutcome.Blocked or DamageOutcome.GuardBroken;
-		bool pushes = !isDefended && float.IsFinite(contact.ForcedPush) && contact.ForcedPush > 0;
+		bool pushes = !isDefended && float.IsFinite(contact.ForcedPush) && contact.ForcedPush != 0;
 		if (Invulnerable) return isDefended ? Resolved(defenseEval.Outcome, 0f) : Resolved(DamageOutcome.Invulnerable, 0f);
 
 		float incomingAmount = isDefended ? defenseEval.Amount : contact.Amount;
@@ -200,22 +203,20 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		unaware = !isDefended && Awareness?.IsUnaware == true;
 		if (!isDefended && Vulnerability != null && contact.DeliveryKind is DamageDeliveryKind.DirectMelee or DamageDeliveryKind.Projectile)
 		{
-			// An exposed defender takes every direct hit as one rear hit, whatever side it comes from.
-			exposed = Vulnerability.Exposed != null && Buffs?.HasCondition(Vulnerability.Exposed) == true;
-			zone = exposed ? HitZone.Rear
-				: HitZones.Classify(Facing, contact.IncomingDirection, Vulnerability.FrontHalfAngle, Vulnerability.RearHalfAngle);
-			// Rear and sneak bonuses do not stack; the larger applies.
-			incomingAmount *= Mathf.Max(zone == HitZone.Rear ? Vulnerability.RearDamageMultiplier : 1, unaware ? Vulnerability.UnawareDamageMultiplier : 1);
+			zone = HitZones.Classify(Facing, contact.IncomingDirection, Vulnerability.FrontHalfAngle, Vulnerability.RearHalfAngle);
 			if (zone == HitZone.Rear) poiseDamage *= Vulnerability.RearPoiseMultiplier;
 			if (unaware && Vulnerability.UnawareBreaksPoise) poiseDamage = float.PositiveInfinity;
 			if (zone == HitZone.Rear || unaware) hitStopScale = Vulnerability.EmphasisHitStopScale;
 		}
+		// The one damage bonus: a Vulnerable defender takes half again from every hit, ticks included, never more. Marked,
+		// stunned, staggered, struck from behind or unaware counts.
+		var gate = MovementComponent?.ActionGate;
+		exposed = !isDefended && (zone == HitZone.Rear || unaware || gate?.IsStaggered == true || gate?.IsStatusLocked == true
+			|| Buffs?.HasState(ActorState.Vulnerable) == true || Buffs?.HasState(ActorState.Stunned) == true);
+		if (exposed) incomingAmount *= StateEffect.VulnerableDamageScale;
 		// A push the defender resists wears down its poise instead; a frozen defender reacts to nothing, so keeps it.
 		if (pushes && MovementComponent?.ResistsKnockback == true && Poise?.IsAvailable == true)
-			poiseDamage += contact.ForcedPush * Poise.Definition.ResistedPushPoise;
-		// A staggered defender (poise break or parry) is the punish window: its hits land harder before armor.
-		if (Poise?.IsAvailable == true && Poise.ActionGate.IsStaggered)
-			incomingAmount *= Poise.Definition.StaggeredDamageMultiplier;
+			poiseDamage += Mathf.Abs(contact.ForcedPush) * Poise.Definition.ResistedPushPoise;
 		// Armor blocks a roll of physical blows only (ArmorRules): elemental damage (missiles, spells, burning) passes it.
 		float armor = contact.BypassArmor || contact.Element != DamageElement.None ? 0 : Armor;
 		float finalDamage = ArmorRules.Mitigate(incomingAmount, armor, MinimumDamage, random);
@@ -247,37 +248,33 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		bool caught = lethal && HealthComponent?.IsDead != true;
 		reactionSuppressed = defenseEval.SuppressHitStun || statusLocked || contact.SuppressHitReaction || caught;
 		if (!reactionSuppressed)
-			reaction = ReactToHit(contact, poiseDamage, finalDamage);
-		if (pushes && !lethal)
+			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
+		else if (pushes && !lethal)
 			MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
-		if (!isDefended && !lethal && contact.ExposeSeconds > 0 && Vulnerability?.Exposed != null)
-			Buffs?.ApplyStatus(Vulnerability.Exposed, this, contact.ExposeSeconds);
-		if (!isDefended && !lethal
-			&& contact.DeliveryKind is DamageDeliveryKind.DirectMelee or DamageDeliveryKind.Projectile)
-			ApplyOnHitStatuses(contact, random);
+		if (!isDefended && !lethal && contact.ExposeSeconds > 0 && Vulnerability?.Mark is { } mark)
+			mark.TryApply(Buffs?.Target, new EffectContext(contact.ExposeSeconds));
+		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random);
 
 		return isDefended ? Complete(defenseEval.Outcome, finalDamage) : Complete(DamageOutcome.Damaged, finalDamage);
 	}
 
-	/// <summary>Roll authored payloads only after damage has survived defenses, armor, shields and death.</summary>
-	private void ApplyOnHitStatuses(in DamageContext contact, RandomNumberGenerator random)
+	/// <summary>
+	/// Apply the contact's entries only after its damage has survived defenses, armor, wards and death, whatever delivered
+	/// it, each rolling its chance on the contact's stream. Lasting ones belong to the defender, lit by the contact's hit
+	/// and credited to its attacker, so they outlive the spell or blow that set them.
+	/// </summary>
+	private void ApplyEffects(in DamageContext contact, DamageSourceFlags attackerFaction, RandomNumberGenerator random)
 	{
-		if (Buffs == null || contact.OnHitStatuses == null) return;
-		foreach (var status in contact.OnHitStatuses)
+		if (Buffs == null || contact.Effects == null) return;
+		var context = new EffectContext(contact.EffectDose, contact.Amount, contact.OwnerNode, attackerFaction, random);
+		foreach (var effect in contact.Effects)
 		{
-			if (status?.Effect == null) continue;
-			float roll = status.Chance >= 1 ? 0 : random?.Randf() ?? 1;
-			bool chancePassed = status.Chance >= 1 || (random != null && roll < status.Chance);
-			BuffApplication application = chancePassed
-				? Buffs.ApplyBuff(status.Effect)
-				: BuffApplication.Rejected;
+			if (effect == null || effect.RidesHit) continue;
+			bool applied = effect.TryApply(Buffs.Target, in context);
 			if (CombatTrace.Enabled)
 				CombatTrace.Write(this, "status.resolved", ("execution_source", contact.ExecutionId.SourceInstanceId),
-					("execution", contact.ExecutionId.Sequence),
-					("key", status.Effect.RefreshKey), ("chance", status.Chance), ("roll", roll),
-					("chance_passed", chancePassed),
-					("applied", application is BuffApplication.Applied or BuffApplication.Refreshed),
-					("result", application.ToString()));
+					("execution", contact.ExecutionId.Sequence), ("effect", effect.GetType().Name),
+					("look", (effect as LastingEffect)?.Look?.ResourceName), ("chance", effect.Chance), ("applied", applied));
 		}
 	}
 
@@ -291,15 +288,13 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	/// <summary>
 	/// Poise decides whether an unprotected hit flinches or staggers. Without poise, a big enough hit interrupts the
 	/// current action unless the gate reports hyper-armor, and the actor reels in place for <see cref="HitRecovery"/>.
-	/// Only an attack's own knockback pushes (a negative one pulls): on an interruption or stagger, and with a forced
-	/// pushback also on a flinch, which it then interrupts, unless the defender is hyper-armored or resists knockback
-	/// (gatekeepers), which only flinches. A running stagger is pushed but never cut short.
+	/// A break's knockback pushes (a negative one pulls) on an interruption or stagger. The contact's own push follows
+	/// unless hyper-armor or knockback resistance holds (<see cref="MovementComponent.PushForced"/>), and one that lands
+	/// interrupts a flinch. A running stagger is pushed but never cut short.
 	/// </summary>
-
-	private HitReaction ReactToHit(in DamageContext contact, float poiseDamage, float damage)
+	private HitReaction ReactToHit(in DamageContext contact, float poiseDamage, float damage, bool pushes)
 	{
 		var gate = MovementComponent?.ActionGate;
-		bool resists = MovementComponent?.ResistsKnockback == true;
 		HitReaction reaction;
 		if (Poise?.IsAvailable == true)
 			reaction = Poise.Apply(poiseDamage) ? HitReaction.Staggered : HitReaction.Flinch;
@@ -311,15 +306,14 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			_interruptibleFromFrame = Engine.GetPhysicsFrames() + (ulong)Mathf.CeilToInt(InterruptImmunity * Engine.PhysicsTicksPerSecond);
 			reaction = HitReaction.Interrupted;
 		}
-		bool forced = reaction == HitReaction.Flinch && contact.ForcePushback && gate?.IsHyperArmored != true && !resists;
-		if (forced && gate?.IsStaggered != true)
+		if (reaction != HitReaction.Flinch && contact.Knockback != 0)
+			MovementComponent?.Push(contact.IncomingDirection, contact.Knockback);
+		bool shoved = pushes && MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush) == true;
+		if (shoved && reaction == HitReaction.Flinch && gate?.IsStaggered != true)
 		{
 			gate?.CancelCurrent(ActionInterruptReason.HitStun);
 			reaction = HitReaction.Interrupted;
 		}
-		// A negative knockback pulls the defender toward the attacker, against the incoming direction.
-		if ((reaction != HitReaction.Flinch || forced) && contact.Knockback != 0)
-			MovementComponent?.Push(contact.IncomingDirection * Mathf.Sign(contact.Knockback), Mathf.Abs(contact.Knockback));
 		EmitSignalHitReacted((int)reaction);
 		return reaction;
 	}

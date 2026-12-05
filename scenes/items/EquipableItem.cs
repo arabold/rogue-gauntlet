@@ -110,7 +110,7 @@ public partial class EquipableItem : BuffedItem
 	public virtual void OnEquipped(Player player)
 	{
 		RevealAll();
-		ApplyBuff(player);
+		HoldEffects(player, true);
 		RegisterStats(player.Stats);
 	}
 
@@ -156,7 +156,7 @@ public partial class EquipableItem : BuffedItem
 	public virtual void OnUnequipped(Player player)
 	{
 		player.Stats.RemoveModifiersFrom(this);
-		RemoveBuff(player);
+		HoldEffects(player, false);
 	}
 
 	/// <summary>

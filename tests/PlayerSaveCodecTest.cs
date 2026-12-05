@@ -22,18 +22,22 @@ public class PlayerSaveCodecTest
 		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
 		var frozen = player.FrozenStatus.Condition;
 		player.Frozen = true;
-		player.BuffController.ApplyStatus(frozen, player.Invisibility, 8);
-		var focus = new FrostNovaSpell { Name = "SavedFocus" }; player.AddChild(focus); focus.Owner = player;
-		player.BuffController.ApplyStatus(frozen, focus, 4);
-		player.BuffController.ApplyBuff(new StatModifierBuff { Name = "Strength", Duration = 12,
+		var freeze = new StateEffect { State = ActorState.Stunned, Look = frozen, Seconds = 0 };
+		player.BuffController.Hold(freeze, player.Invisibility, true);
+		var focus = new Node { Name = "SavedFocus" }; player.AddChild(focus); focus.Owner = player;
+		player.BuffController.Hold(freeze, focus, true);
+		var burning = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres");
+		player.BuffController.ApplyBuff(new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2, Seconds = 5,
+			Look = burning }, new EffectContext(Hit: 12));
+		player.BuffController.ApplyBuff(new StatChange { Name = "Strength", Seconds = 12,
 			Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 3 }] });
-		player.BuffController.ApplyBuff(new HealingBuff { Name = "Healing", Duration = 10, TicksPerSecond = 2, HealthPointsPerTick = 1 });
+		player.BuffController.ApplyBuff(new HealthOverTime { Name = "Healing", Seconds = 10, Ticks = 2, Points = 1 });
 		var periodic = player.BuffController.ActiveBuffs.Last();
 		periodic._PhysicsProcess(.3);
 		float strength = player.Stats.Strength;
 		var saved = JsonSerializer.Deserialize<PlayerSaveData>(JsonSerializer.Serialize(PlayerSaveCodec.Capture(player, false)));
 		var restored = TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").Instantiate<Player>();
-		var restoredFocus = new FrostNovaSpell { Name = "SavedFocus" }; restored.AddChild(restoredFocus); restoredFocus.Owner = restored;
+		var restoredFocus = new Node { Name = "SavedFocus" }; restored.AddChild(restoredFocus); restoredFocus.Owner = restored;
 		TestFactories.AddToSceneTree(restored);
 		PlayerSaveCodec.Apply(restored, saved);
 		AssertBool(restored.Frozen).IsTrue();
@@ -43,26 +47,28 @@ public class PlayerSaveCodecTest
 		AssertBool(restored.Frozen).IsTrue();
 		restored.BuffController.RemoveStatuses(restored.Invisibility);
 		AssertBool(restored.Frozen).IsTrue();
-		restoredFocus.Cancel();
+		restored.BuffController.RemoveStatuses(restoredFocus);
 		AssertBool(restored.Frozen).IsFalse();
-		AssertInt(restored.BuffController.ActiveBuffs.Count).IsEqual(2);
+		// A burn keeps the hit that lit it, so it burns as hard after the load.
+		AssertFloat(restored.BuffController.ActiveBuffs.Single(active => active.Effect.Look == burning).Hit).IsEqual(12);
+		AssertInt(restored.BuffController.ActiveBuffs.Count).IsEqual(3);
 	}
 
 	[TestCase]
-	public async Task UnsupportedStatusSourcesAndInvalidSnapshotsAreRejected()
+	public async Task HoldsFromOutsideThePlayerAreLeftOutAndInvalidSnapshotsAreRejected()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
 		var saved = PlayerSaveCodec.Capture(player, false);
 		var source = new object();
-		player.BuffController.ApplyStatus(player.FrozenStatus.Condition, source, 10);
-		bool rejected = false;
-		try { PlayerSaveCodec.Capture(player, false); } catch (InvalidOperationException) { rejected = true; }
-		AssertBool(rejected).IsTrue();
+		player.BuffController.Hold(new StateEffect { State = ActorState.Stunned, Look = player.FrozenStatus.Condition, Seconds = 0 },
+			source, true);
 		AssertBool(player.Frozen).IsTrue();
+		AssertInt(PlayerSaveCodec.Capture(player, false).Buffs.Count).IsEqual(saved.Buffs.Count);
 		player.BuffController.RemoveStatuses(source);
-		saved.Buffs.Add(new ActiveBuffSaveData { Kind = "condition", HasSource = true, SourcePath = "../Invalid", Remaining = 5 });
-		player.Stats.Gold = 91; rejected = false;
+		saved.Buffs.Add(new ActiveBuffSaveData { Kind = "state", HasSource = true, SourcePath = "../Invalid", Remaining = 5 });
+		player.Stats.Gold = 91;
+		bool rejected = false;
 		try { PlayerSaveCodec.Apply(player, saved); } catch (InvalidOperationException) { rejected = true; }
 		AssertBool(rejected).IsTrue();
 		AssertInt(player.Stats.Gold).IsEqual(91);

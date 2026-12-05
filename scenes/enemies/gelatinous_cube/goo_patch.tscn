@@ -1,12 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/components/GooPatch.cs" id="1_patch"]
-[ext_resource type="Resource" path="res://scenes/buffs/goo_slow.tres" id="2_slow"]
 [ext_resource type="PackedScene" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="3_puddle"]
+
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/slowed.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Name = "Sticky Slime"
+Look = ExtResource("fx_1")
 
 [node name="GooPatch" type="Node3D" node_paths=PackedStringArray("Visual")]
 script = ExtResource("1_patch")
-Effect = ExtResource("2_slow")
+Effects = [SubResource("effect_3")]
 Radius = 1.1
 Lifetime = 6.0
 ShrinkTime = 0.8

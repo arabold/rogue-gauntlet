@@ -39,7 +39,6 @@
 [ext_resource type="Script" uid="uid://8apc7iyxodol" path="res://scenes/attacks/CombatAnimationComponent.cs" id="attack_animation_script"]
 [ext_resource type="Script" uid="uid://cx8awxd4t4mhu" path="res://scenes/combat/AttackSlotsComponent.cs" id="attack_slots_script"]
 [ext_resource type="Script" uid="uid://cq8mc8i450v8q" path="res://scenes/actions/ActorCapabilities.cs" id="capabilities_script"]
-[ext_resource type="Resource" uid="uid://b2ekvd6xmyqpf" path="res://scenes/buffs/conditions/confused.tres" id="confused_condition"]
 [ext_resource type="Script" uid="uid://b1ktfwjjuomyq" path="res://scenes/player/ConfusionComponent.cs" id="confusion_script"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" uid="uid://b0hniequ3jca" path="res://scenes/combat/definitions/player_dodge.tres" id="dodge_def"]
@@ -67,10 +66,10 @@
 [ext_resource type="Script" uid="uid://bm63kr1lxetb3" path="res://scenes/attacks/MeleeHitDetector.cs" id="melee_detector_script"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/spin.tres" id="melee_spin"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/player_poise.tres" id="poise_definition"]
+[ext_resource type="Resource" path="res://scenes/combat/definitions/hero_vulnerability.tres" id="hero_vulnerability"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Script" uid="uid://dd4dxnyubvshs" path="res://scenes/player/PlayerQuickItemController.cs" id="quick_items_script"]
 [ext_resource type="PackedScene" path="res://scenes/components/stone_skin_status.tscn" id="stone_status"]
-[ext_resource type="Script" uid="uid://eemdq6e8rqg7" path="res://scenes/player/TimeScaleComponent.cs" id="time_scale_script"]
 [ext_resource type="Resource" path="res://scenes/effects/world/healing/healing.tres" id="vfx_healing"]
 [ext_resource type="PackedScene" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
 [ext_resource type="Resource" path="res://scenes/effects/world/runes/rune_ring.tres" id="vfx_scroll"]
@@ -269,13 +268,11 @@ Appearance = ExtResource("webbed_effect")
 script = ExtResource("held_profile")
 Condition = ExtResource("petrified_condition")
 Appearance = ExtResource("stone_appearance")
-HardLock = true
 
 [sub_resource type="Resource" id="paralysis_hold"]
 script = ExtResource("held_profile")
 Condition = ExtResource("paralyzed_condition")
 Appearance = ExtResource("paralyzed_effect")
-HardLock = true
 
 [node name="Player" type="CharacterBody3D" unique_id=1814290365 node_paths=PackedStringArray("WorldEffects", "ItemUseEffects", "Lighting", "Invisibility", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "ActionGate", "QuickItemController", "InteractionComponent", "DodgeComponent", "GuardComponent", "AttackSlots", "HealthComponent", "ManaComponent", "SpellCaster", "HurtBoxComponent", "MovementComponent", "InputComponent", "ActionManager", "BuffController", "InteractionController", "StatsController", "InventoryController", "InputController", "AttackController", "InteractionArea", "Pivot", "CharacterModelNode", "AnimationTree", "AttachmentManager") groups=["player"]]
 collision_layer = 4
@@ -481,6 +478,7 @@ HealthComponent = NodePath("../HealthComponent")
 MovementComponent = NodePath("../MovementComponent")
 Poise = NodePath("../PoiseComponent")
 Buffs = NodePath("../BuffController")
+Vulnerability = ExtResource("hero_vulnerability")
 HitEffect = ExtResource("9_nunx8")
 ImpactSurface = ExtResource("impact_surface_profile")
 FeedbackProfile = ExtResource("combat_feedback_profile")
@@ -513,15 +511,10 @@ script = ExtResource("12_t4bx0")
 Actor = NodePath("..")
 Health = NodePath("../HealthComponent")
 
-[node name="TimeScaleComponent" type="Node" parent="." unique_id=834617596 node_paths=PackedStringArray("Buffs")]
-script = ExtResource("time_scale_script")
-Buffs = NodePath("../BuffController")
-
 [node name="ConfusionComponent" type="Node" parent="." unique_id=700213855 node_paths=PackedStringArray("Input", "Buffs")]
 script = ExtResource("confusion_script")
 Input = NodePath("../InputComponent")
 Buffs = NodePath("../BuffController")
-Condition = ExtResource("confused_condition")
 
 [node name="PlayerInteractionController" type="Node" parent="." unique_id=1627367667 node_paths=PackedStringArray("Player", "InteractionArea")]
 script = ExtResource("13_0dcb4")

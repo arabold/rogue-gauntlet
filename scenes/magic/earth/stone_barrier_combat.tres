@@ -1,10 +1,17 @@
-[gd_resource type="Resource" script_class="MagicGuardDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MagicGuardDefinition" format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/shared/MagicGuardDefinition.cs" id="script"]
+
+[ext_resource type="Script" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
+[sub_resource type="Resource" id="stagger_2"]
+script = ExtResource("fx_1")
+Poise = 10
 
 [resource]
 script = ExtResource("script")
 SpellName = "Stone Ward"
 Element = 2
-CapacityScaleByLevel = PackedFloat32Array(4.5, 4.7, 4.85, 5.15, 5.45)
-ReflectionByLevel = PackedFloat32Array(0.25, 0.35, 0.45, 0.5, 0.55)
+Effects = [SubResource("stagger_2")]
+CapacityScaleByLevel = PackedFloat32Array(0.55, 0.65, 0.7, 0.7, 0.55)
+ReflectionByLevel = PackedFloat32Array(0.25, 0.3, 0.35, 0.4, 0.45)
+DoseByLevel = PackedFloat32Array(10, 12, 14, 16, 18)

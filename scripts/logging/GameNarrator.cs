@@ -259,26 +259,26 @@ public partial class GameNarrator : Node
 		GameLog.Player(message, (LogSeverity)severity);
 	}
 
-	private void OnPlayerBuffRefreshed(Buff buff)
+	private void OnPlayerBuffRefreshed(LastingEffect buff)
 	{
-		if (buff?.Condition is { } condition)
+		if (buff?.Look is { } condition)
 		{
 			AnnounceWorsening(condition);
 		}
 	}
 
-	private void OnPlayerBuffApplied(Buff buff, bool hadCondition, bool escalated)
+	private void OnPlayerBuffApplied(LastingEffect buff, bool hadCondition)
 	{
 		if (buff == null)
 		{
 			return;
 		}
 
-		if (buff.Condition is { } condition)
+		if (buff.Look is { } condition)
 		{
 			if (!hadCondition)
 			{
-				AnnounceConditionStarted(buff, condition, escalated);
+				AnnounceConditionStarted(buff, condition);
 				return;
 			}
 
@@ -288,19 +288,13 @@ public partial class GameNarrator : Node
 			}
 		}
 
-		if (buff is TimeScaleBuff { TimeScale: < 1f })
-		{
-			GameLog.Player("Your limbs feel heavy and sluggish.", LogSeverity.Warning);
-			return;
-		}
-
-		if (buff is HealingBuff { CuresAfflictions: true })
+		if (buff is HealthOverTime regeneration && regeneration.LossPerSecond(0) < 0)
 		{
 			GameLog.Player("A warm glow suffuses you. You feel better.", LogSeverity.Info);
 			return;
 		}
 
-		if (buff is StatModifierBuff { Duration: > 0f, Modifiers.Length: > 0 } statBuff)
+		if (buff is StatChange { Seconds: > 0f, Modifiers.Length: > 0 } statBuff)
 		{
 			StatModifier primary = statBuff.Modifiers[0];
 			if (primary.Value < 0f)
@@ -327,27 +321,21 @@ public partial class GameNarrator : Node
 		}
 	}
 
-	private void OnPlayerBuffEnded(Buff buff)
+	private void OnPlayerBuffEnded(LastingEffect buff)
 	{
 		if (buff == null)
 		{
 			return;
 		}
 
-		if (buff.Condition is { } condition)
+		if (buff.Look is { } condition)
 		{
 			_worsenings.Remove(condition);
 			Announce(condition.EndMessage, LogSeverity.Info);
 			return;
 		}
 
-		if (buff is TimeScaleBuff { TimeScale: < 1f })
-		{
-			GameLog.Player("You feel yourself speed up.", LogSeverity.Info);
-			return;
-		}
-
-		if (buff is StatModifierBuff { Duration: > 0f, Modifiers.Length: > 0 } statBuff)
+		if (buff is StatChange { Seconds: > 0f, Modifiers.Length: > 0 } statBuff)
 		{
 			StatModifier primary = statBuff.Modifiers[0];
 			string message = primary.Value < 0f
@@ -371,15 +359,15 @@ public partial class GameNarrator : Node
 	}
 
 	/// <summary>
-	/// Speaks <paramref name="condition"/>'s start, or its deepen line when an escalating buff grew into it. Venom has its own
-	/// start line, since it depends on the buff rather than the condition it imposes.
+	/// Speaks <paramref name="condition"/>'s start. Venom has its own start line, since it depends on the buff rather than
+	/// the condition it imposes.
 	/// </summary>
-	private void AnnounceConditionStarted(Buff buff, StatusCondition condition, bool escalated)
+	private void AnnounceConditionStarted(LastingEffect buff, StatusCondition condition)
 	{
 		_worsenings.Remove(condition);
 		string message = buff.Name?.Contains("Venom", StringComparison.OrdinalIgnoreCase) == true
 			? "You feel sick as venom courses through your veins."
-			: escalated && !string.IsNullOrEmpty(condition.DeepenMessage) ? condition.DeepenMessage : condition.StartMessage;
+			: condition.StartMessage;
 		Announce(message, Severity(condition));
 	}
 

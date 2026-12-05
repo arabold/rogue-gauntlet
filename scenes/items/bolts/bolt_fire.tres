@@ -3,21 +3,25 @@
 [ext_resource type="Script" path="res://scenes/items/bolts/CrossbowBolt.cs" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_fire.tscn" id="scene"]
 [ext_resource type="PackedScene" path="res://scenes/items/bolts/projectiles/fire_bolt.tscn" id="projectile"]
-[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="status_script"]
-[ext_resource type="Resource" path="res://scenes/buffs/fire_bolt_burn.tres" id="status"]
 [ext_resource type="Texture2D" path="res://scenes/items/bolts/icons/fire.svg" id="effect_icon"]
 
-[sub_resource type="Resource" id="on_hit"]
-script = ExtResource("status_script")
-Effect = ExtResource("status")
-Chance = 1.0
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/burning.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Name = "Burn"
+Look = ExtResource("fx_1")
+HitShare = 0.25
+Element = 1
+Ticks = 2.0
+Seconds = 2.0
 
 [resource]
 script = ExtResource("script")
 DamageScale = 1.6
 Element = 1
 ProjectileScene = ExtResource("projectile")
-OnHitStatuses = Array[Object]([SubResource("on_hit")])
+Effects = [SubResource("effect_3")]
 Name = "Fire Bolts"
 Scene = ExtResource("scene")
 EffectIcon = ExtResource("effect_icon")

@@ -37,11 +37,25 @@ public static class SpellLevels
 	/// <summary>Whole points as damage numbers show them: never 0 for an amount that does damage.</summary>
 	public static int Points(float amount) => Mathf.Max(1, Mathf.RoundToInt(amount));
 
-	/// <summary>The tooltip line of an area spell that exposes what it hits (<see cref="HitVulnerabilityProfile.Exposed"/>).</summary>
-	public static string Exposes(float seconds) => $"Exposes for {seconds:0.#} s: direct hits land as from behind";
+	/// <summary>The tooltip line of a mark: <see cref="ActorState.Vulnerable"/> for <paramref name="seconds"/>.</summary>
+	public static string Marks(float seconds, string verb = "Marks") =>
+		$"{verb} for {seconds:0.#} s: every hit lands {StateEffect.VulnerableDamageScale - 1:P0} harder";
+
+	/// <summary>The tooltip line of a contact that staggers (<see cref="StaggerEffect"/>).</summary>
+	public static string Staggers(float poise) => $"Staggers: wears {Points(poise)} poise a hit";
+
+	/// <summary>The tooltip line of a contact that pushes, or pulls for a negative distance (<see cref="PushEffect"/>).</summary>
+	public static string Pushes(float metres) => metres < 0 ? $"Pulls in {-metres:0.#} m" : $"Pushes back {metres:0.#} m";
 
 	/// <summary>Is <paramref name="seconds"/> a valid exposure: none (0) or a finite positive duration.</summary>
 	public static bool IsValidExposure(float seconds) => float.IsFinite(seconds) && seconds >= 0;
+
+	/// <summary>The entries' dose at <paramref name="level"/>; 0, each entry's own amount, when no doses are authored.</summary>
+	public static float DoseAt(float[] dosesByLevel, int level) => dosesByLevel is { Length: > 0 } ? dosesByLevel[level - 1] : 0;
+
+	/// <summary>Checks the dose at level index <paramref name="index"/> when doses are authored: a finite one.</summary>
+	public static bool IsValidDose(float[] dosesByLevel, int index) =>
+		dosesByLevel is not { Length: > 0 } || index < dosesByLevel.Length && float.IsFinite(dosesByLevel[index]);
 
 	/// <summary>Waves released per cast at <paramref name="level"/>; empty defaults to a single wave.</summary>
 	public static int WavesAt(int[] wavesByLevel, int level) => wavesByLevel is { Length: > 0 } ? wavesByLevel[level - 1] : 1;

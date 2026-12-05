@@ -16,7 +16,7 @@ Knockback = 0.0
 [resource]
 script = ExtResource("spell")
 DisplayName = "Frost Nova"
-Element = 1
+Element = 4
 SpellScene = ExtResource("scene")
 ManaCostByLevel = PackedFloat32Array(0)
 Cast = SubResource("cast")

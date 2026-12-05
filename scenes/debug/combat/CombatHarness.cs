@@ -83,6 +83,7 @@ public partial class CombatHarness : CanvasLayer
 		// Spawned monsters seed their combat streams from the world, so a run replays with the harness seed.
 		Arena.RunSeed = Seed;
 		Player.AttackController.ConfigureRandom(GenerationRandom.DeriveSeed(Seed, "combat.attack", "player"));
+		_effectRandom.Seed = GenerationRandom.DeriveSeed(Seed, "combat.harness", "effects");
 		_status = GetNode<Label>("%Controls/Status");
 		_monsterActions = GetNode<Label>("%Controls/MonsterActions");
 		_feedback = GetNode<Label>("%Controls/Feedback");
@@ -381,10 +382,60 @@ public partial class CombatHarness : CanvasLayer
 			case "position_player": Player.Position = new Vector3(direction.X, Player.Position.Y, direction.Z); accepted = true; break;
 			case "reset": ResetHealth(); accepted = true; break;
 			case "build": accepted = Hero.ApplyBuild(LoadResource<HeroBuildProfile>(path)); _equipped = null; break;
+			// Crowd-control measurements (scripts/balance/crowd_control.py): a pack, and its push, stagger or hold on a token hit.
+			case "count":
+				accepted = value is >= 1 and <= 8;
+				if (accepted) Monsters.Count = value;
+				break;
+			case "hero_invulnerable":
+				accepted = value is 0 or 1;
+				if (accepted) Player.HurtBoxComponent.Invulnerable = value == 1;
+				break;
+			case "push": accepted = value > 0 && StrikeMonsters(0, value / 100f); break;
+			case "stagger": accepted = value > 0 && StrikeMonsters(value, 0); break;
+			case "status": accepted = value > 0 && HoldMonsters(LoadResource<StatusCondition>(path), value / 1000f); break;
 			default: accepted = false; break;
 		}
 		CombatTrace.Write(this, "harness.command", ("command", command), ("path", path), ("value", value), ("direction", CombatTrace.Vector(direction)), ("accepted", accepted));
 		return accepted;
+	}
+
+	/// <summary>The armor rolls of the measured effects' contacts (<see cref="StrikeMonsters"/>), seeded from the run.</summary>
+	private readonly RandomNumberGenerator _effectRandom = new();
+
+	/// <summary>
+	/// Lands a hero area contact on every living spawned monster, straight away from the hero, wearing
+	/// <paramref name="poise"/> and pushing <paramref name="metres"/> as a spell's payload does. Its hit is a token
+	/// (<see cref="TokenHit"/>), so a scenario measures the effect, and the reaction it sets off, alone.
+	/// </summary>
+	private bool StrikeMonsters(float poise, float metres)
+	{
+		bool struck = false;
+		foreach (EnemyBase monster in Monsters.SpawnedMonsters)
+		{
+			if (!(monster.GlobalPosition - Player.GlobalPosition).TryNormalizeHorizontal(out Vector3 away)) away = -Player.GlobalBasis.Z;
+			monster.HurtBoxComponent.ResolveDamage(new DamageContext { SourceNode = this, OwnerNode = Player,
+				Faction = HurtBoxComponent.GetDamageSource(Player), Random = _effectRandom, Amount = TokenHit,
+				IncomingDirection = away, DeliveryKind = DamageDeliveryKind.AreaImpact, PoiseDamage = poise, ForcedPush = metres });
+			struck = true;
+		}
+		return struck;
+	}
+
+	/// <summary>Damage of a measured effect's contact: enough to react to, never enough to tell in a segment.</summary>
+	private const float TokenHit = 0.01f;
+
+	/// <summary>
+	/// Stuns every living spawned monster for <paramref name="seconds"/>, shown as <paramref name="look"/>, as Frost Nova's
+	/// freeze does after its hit; a repeat refreshes it.
+	/// </summary>
+	private bool HoldMonsters(StatusCondition look, float seconds)
+	{
+		if (look == null) return false;
+		var stun = new StateEffect { State = ActorState.Stunned, Look = look, Seconds = seconds };
+		bool held = false;
+		foreach (EnemyBase monster in Monsters.SpawnedMonsters) held |= stun.TryApply(monster, default);
+		return held;
 	}
 
 	/// <summary>

@@ -43,7 +43,7 @@ public partial class AttackDefinition : Resource
 	/// </summary>
 	public AttackThreatTier ThreatTier => DefenseTraits.ThreatTier();
 
-	public AttackImpact Impact => new(PoiseDamage, Knockback, ForcePushback);
+	public AttackImpact Impact => new(PoiseDamage, Knockback, Push);
 
 	/// <summary>Optional actor cue for the wind-up. A spell can provide a default icon.</summary>
 	[Export] public Texture2D WindUpIcon { get; set; }
@@ -55,8 +55,11 @@ public partial class AttackDefinition : Resource
 
 	/// <summary>Stable gameplay volume; null uses the weapon or actor default contact profile.</summary>
 	[Export] public MeleeAttackProfile MeleeContact { get; set; }
-	/// <summary>Optional target-owned statuses rolled after confirmed direct melee or projectile damage.</summary>
-	[Export] public OnHitStatusProfile[] OnHitStatuses { get; set; } = [];
+	/// <summary>
+	/// What the attack does to what it damages besides its own damage, poise and push, applied once the damage lands:
+	/// venom, a burn, a web. Its push and stagger entries add to the contact's own.
+	/// </summary>
+	[Export] public Effect[] Effects { get; set; } = [];
 
 	/// <summary>
 	/// Is this attack a ranged projectile attack?
@@ -165,18 +168,18 @@ public partial class AttackDefinition : Resource
 	[Export] public float PoiseDamage { get; set; } = DefaultPoiseDamage;
 
 	/// <summary>
-	/// Metres a contact pushes its defender when it interrupts or staggers it, whatever the defender's speed; flinches push
-	/// only with <see cref="ForcePushback"/>. A negative value pulls the defender that far toward the attacker instead.
-	/// Zero holds the defender in place, as Diablo II's hit recovery does: knockback belongs to heavy weapons, special
-	/// attacks and signature monster attacks, never to every hit.
+	/// Metres a contact pushes its defender when it interrupts or staggers it, whatever the defender's speed; a negative
+	/// value pulls the defender that far toward the attacker instead. Zero holds the defender in place, as Diablo II's hit
+	/// recovery does: knockback belongs to heavy weapons, special attacks and signature monster attacks, never to every hit.
 	/// </summary>
 	[Export(PropertyHint.Range, "-10,10,0.1,suffix:m")] public float Knockback { get; set; }
 
 	/// <summary>
-	/// Knocks back a defender that would only flinch, interrupting its current action without a stagger.
-	/// Hyper-armored defenders and poise that resists forced pushback (bosses) still only flinch.
+	/// Metres every unprotected contact pushes its defender, a flinching one too, interrupting its action; a negative push
+	/// pulls it toward the attacker. Hyper-armor holds against it, and a defender that resists knockback (gatekeepers)
+	/// takes it as poise instead. A blow that pushes leaves <see cref="Knockback"/> at zero, so it pushes once.
 	/// </summary>
-	[Export] public bool ForcePushback { get; set; }
+	[Export(PropertyHint.Range, "-10,10,0.1,suffix:m")] public float Push { get; set; }
 
 	/// <summary>
 	/// Normalized execution time at which ordinary hits stop interrupting this attack. Only a poise break
@@ -238,7 +241,7 @@ public partial class AttackDefinition : Resource
 	public bool HasValidImpactValues =>
 		float.IsFinite(PoiseDamage) && PoiseDamage >= 0
 		&& float.IsFinite(Commit) && Commit >= 0 && Commit <= 1
-		&& float.IsFinite(Knockback)
+		&& float.IsFinite(Knockback) && float.IsFinite(Push)
 		&& float.IsFinite(HitStopDuration) && HitStopDuration >= 0
 		&& float.IsFinite(WindUpTurnRate) && WindUpTurnRate >= 0
 		&& float.IsFinite(TravelDistance) && TravelDistance >= 0 && (!Travels || !IsRanged)

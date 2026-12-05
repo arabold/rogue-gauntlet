@@ -1,17 +1,16 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://cwe4u5hwo1thh"]
 
-[ext_resource type="Script" uid="uid://ifyt4ybqwlva" path="res://scenes/buffs/PoisonBuff.cs" id="buff"]
 [ext_resource type="Resource" uid="uid://cstatuspoisoned" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
 
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_1"]
 [sub_resource type="Resource" id="Buff"]
-script = ExtResource("buff")
-DamagePointsPerTick = 20
-Condition = ExtResource("poisoned")
+script = ExtResource("fx_1")
 Name = "Large Potion of Poison"
-Duration = 10.0
-TicksPerSecond = 0.5
-metadata/_custom_type_script = ExtResource("buff")
+Look = ExtResource("poisoned")
+Points = -20
+Ticks = 0.5
+Seconds = 10.0
 
 [resource]
 script = ExtResource("item")
@@ -19,7 +18,7 @@ TypeId = "potion.poison"
 TrueName = "Large Potion of Poison"
 AppearanceForm = "large"
 UnidentifiedNameTemplate = "large {descriptor} potion"
-Buff = SubResource("Buff")
+Effects = [SubResource("Buff")]
 Name = "Large Potion of Poison"
 Value = 140
 IsStackable = true

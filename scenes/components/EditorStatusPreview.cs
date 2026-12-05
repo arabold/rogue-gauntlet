@@ -75,16 +75,7 @@ public partial class EditorStatusPreview : Node
 		var conditionValue = component.Get("Condition"); var effectValue = component.Get(effectProperty);
 		var condition = conditionValue.VariantType == Variant.Type.Object ? conditionValue.AsGodotObject() as StatusCondition : null;
 		var effect = effectValue.VariantType == Variant.Type.Object ? effectValue.AsGodotObject() as WorldEffectDefinition : null;
-		return new Binding(component, condition, effect, condition != null && HasStatus(flag, condition));
-	}
-
-	private bool HasStatus(string property, StatusCondition condition)
-	{
-		if (Actor.Get(property).AsBool()) return true;
-		var initial = Actor.Get("InitialConditions");
-		if (condition == null || initial.VariantType != Variant.Type.Array) return false;
-		foreach (var value in initial.AsGodotArray()) if (value.VariantType == Variant.Type.Object && value.AsGodotObject() == condition) return true;
-		return false;
+		return new Binding(component, condition, effect, condition != null && Actor.Get(flag).AsBool());
 	}
 
 	private static SurfaceAppearanceProfile SurfaceFor(WorldEffectDefinition effect) =>
