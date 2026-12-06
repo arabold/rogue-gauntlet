@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "Crystal Earth",
+  "backend": "procedural",
+  "builder": "crystal",
+  "design": {
+    "kind": "earth"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "crease": 5,
+  "placement": {
+    "pivot": "ground",
+    "scale": 1.0
+  },
+  "budget": {
+    "triangles": 400,
+    "materials": 4,
+    "texture_size": 512
+  },
+  "colors": {
+    "deep": [82, 56, 34],
+    "body": [134, 96, 56],
+    "light": [210, 168, 106]
+  },
+  "materials": {
+    "deep": {
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "crease": 5,
+      "ramp": [[118, 84, 52], [48, 32, 20], [82, 56, 34]]
+    },
+    "body": {
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "crease": 5,
+      "ramp": [[174, 130, 80], [88, 60, 34], [134, 96, 56]]
+    },
+    "light": {
+      "metallic": 0.0,
+      "roughness": 0.85,
+      "crease": 5,
+      "ramp": [[238, 206, 148], [156, 116, 62], [210, 168, 106]]
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-items/crystals/crystal_earth.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Earth spell crystal: shared upright emerald-cut gem with strictly matte brown-ochre stone palette, no glow, anchored on ElementPalette Earth #d2a86a."
+  }
+}

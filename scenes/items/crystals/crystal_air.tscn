@@ -1,22 +1,35 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
-[sub_resource type="StandardMaterial3D" id="material"]
-albedo_color = Color(0.4, 0.88, 0.78, 1)
-roughness = 0.3
-emission_enabled = true
-emission = Color(0.3, 0.85, 0.72, 1)
-emission_energy_multiplier = 1.0
+[ext_resource type="PackedScene" path="res://assets/custom-items/crystals/crystal_air.glb" id="1_glb"]
+[ext_resource type="Shader" path="res://scenes/items/crystals/spell_crystal.gdshader" id="2_shader"]
 
-[sub_resource type="SphereMesh" id="mesh"]
-material = SubResource("material")
-radius = 0.06
-height = 0.42
-radial_segments = 8
-rings = 4
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crystal"]
+shader = ExtResource("2_shader")
+shader_parameter/color_deep = Color(0.1, 0.44, 0.44, 1)
+shader_parameter/color_mid = Color(0.28, 0.72, 0.68, 1)
+shader_parameter/color_light = Color(0.498, 0.89, 0.812, 1)
+shader_parameter/color_rim = Color(0.8, 0.98, 0.94, 1)
+shader_parameter/crystal_height = 0.72
+shader_parameter/surface_roughness = 0.16
+shader_parameter/surface_metallic = 0.06
+shader_parameter/specular_strength = 0.9
+shader_parameter/rim_power = 3.0
+shader_parameter/rim_strength = 0.75
+shader_parameter/glint_strength = 0.5
+shader_parameter/emission_strength = 0.54
+shader_parameter/shimmer_strength = 0.2
+shader_parameter/shimmer_speed = 3.0
+shader_parameter/shimmer_scale = 5.5
+shader_parameter/pulse_speed = 2.4
+shader_parameter/pulse_amount = 0.1
 
 [node name="CrystalAir" type="Node3D"]
 
-[node name="Crystal" type="MeshInstance3D" parent="."]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.42, 0)
+[node name="crystal_air" parent="." instance=ExtResource("1_glb")]
 layers = 32
-mesh = SubResource("mesh")
+
+[node name="Item" parent="crystal_air" index="0"]
+layers = 32
+material_override = SubResource("ShaderMaterial_crystal")
+
+[editable path="crystal_air"]
