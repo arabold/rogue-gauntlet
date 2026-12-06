@@ -18,46 +18,15 @@ public partial class HudMessageFeed : VBoxContainer, ILogSink
 	[Export(PropertyHint.Range, "1,15,0.5")] public float MessageDurationSeconds { get; set; } = 5.0f;
 	[Export(PropertyHint.Range, "0.1,3,0.05")] public float FadeDurationSeconds { get; set; } = 0.75f;
 
-	public static readonly Color DefaultInfoColor = new(0.89f, 0.91f, 0.94f); // #E2E8F0 Soft Silver
-	public static readonly Color DefaultDiscoveryColor = new(0.22f, 0.74f, 0.97f); // #38BDF8 Electric Cyan
-	public static readonly Color DefaultExperienceColor = new(0.75f, 0.52f, 0.99f); // #C084FC Arcane Lilac
-	public static readonly Color DefaultGoldColor = new(0.98f, 0.8f, 0.08f); // #FACC15 Warm Gold
-	public static readonly Color DefaultItemPickupColor = new(0.43f, 0.91f, 0.72f); // #6EE7B7 Mint Jade
-	public static readonly Color DefaultEquipmentColor = new(0.58f, 0.77f, 0.99f); // #93C5FD Steel Blue
-	public static readonly Color DefaultWarningColor = new(0.98f, 0.57f, 0.24f); // #FB923C Amber Orange
-	public static readonly Color DefaultErrorColor = new(0.97f, 0.44f, 0.44f); // #F87171 Soft Red
-	public static readonly Color DefaultKeywordColor = new(1f, 1f, 1f); // Bright White
-
-	[Export] public Color InfoColor { get; set; } = DefaultInfoColor;
-	[Export] public Color DiscoveryColor { get; set; } = DefaultDiscoveryColor;
-	[Export] public Color ExperienceColor { get; set; } = DefaultExperienceColor;
-	[Export] public Color GoldColor { get; set; } = DefaultGoldColor;
-	[Export] public Color ItemPickupColor { get; set; } = DefaultItemPickupColor;
-	[Export] public Color EquipmentColor { get; set; } = DefaultEquipmentColor;
-	[Export] public Color WarningColor { get; set; } = DefaultWarningColor;
-	[Export] public Color ErrorColor { get; set; } = DefaultErrorColor;
-	[Export] public Color KeywordColor { get; set; } = DefaultKeywordColor;
-
-	public static Color DefaultColorFor(LogSeverity severity) => severity switch
-	{
-		LogSeverity.Discovery => DefaultDiscoveryColor,
-		LogSeverity.Experience => DefaultExperienceColor,
-		LogSeverity.Gold => DefaultGoldColor,
-		LogSeverity.ItemPickup => DefaultItemPickupColor,
-		LogSeverity.Equipment => DefaultEquipmentColor,
-		LogSeverity.Warning => DefaultWarningColor,
-		LogSeverity.Error => DefaultErrorColor,
-		_ => DefaultInfoColor,
-	};
-
-	public static string FormatMessageBbcode(string text, Color keywordColor)
+	/// <summary>Marks a line's bold words in the keyword color; the feed and the Notes tab share it.</summary>
+	public static string FormatMessageBbcode(string text)
 	{
 		if (string.IsNullOrEmpty(text) || !text.Contains("[b]", StringComparison.Ordinal))
 		{
 			return text ?? "";
 		}
 
-		string hex = keywordColor.ToHtml(false);
+		string hex = GamePalette.FeedKeyword.ToHtml(false);
 		return text
 			.Replace("[b]", $"[b][color=#{hex}]", StringComparison.Ordinal)
 			.Replace("[/b]", "[/color][/b]", StringComparison.Ordinal);
@@ -150,23 +119,13 @@ public partial class HudMessageFeed : VBoxContainer, ILogSink
 			{
 				latest.RepeatCount++;
 				latest.RemainingSeconds = MessageDurationSeconds;
-				latest.Label.Text = FormatBbcode(latest.DisplayText);
+				latest.Label.Text = FormatMessageBbcode(latest.DisplayText);
 				latest.Label.Modulate = Colors.White;
 				return;
 			}
 		}
 
-		Color color = severity switch
-		{
-			LogSeverity.Discovery => DiscoveryColor,
-			LogSeverity.Experience => ExperienceColor,
-			LogSeverity.Gold => GoldColor,
-			LogSeverity.ItemPickup => ItemPickupColor,
-			LogSeverity.Equipment => EquipmentColor,
-			LogSeverity.Warning => WarningColor,
-			LogSeverity.Error => ErrorColor,
-			_ => InfoColor
-		};
+		Color color = GamePalette.Feed(severity);
 
 		var label = new RichTextLabel
 		{
@@ -186,7 +145,7 @@ public partial class HudMessageFeed : VBoxContainer, ILogSink
 		label.AddThemeConstantOverride(ThemeShadowOffsetY, 1);
 		label.AddThemeConstantOverride(ThemeShadowOutlineSize, 2);
 
-		label.Text = FormatBbcode(text);
+		label.Text = FormatMessageBbcode(text);
 		AddChild(label);
 
 		var item = new FeedItem
@@ -211,8 +170,6 @@ public partial class HudMessageFeed : VBoxContainer, ILogSink
 			oldest.Label.QueueFree();
 		}
 	}
-
-	private string FormatBbcode(string text) => FormatMessageBbcode(text, KeywordColor);
 
 	public override void _Process(double delta)
 	{

@@ -6,7 +6,6 @@ using System.Collections.Generic;
 public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 {
 	[Export] public bool Vertical { get; set; }
-	[Export] public Color Tint { get; set; } = new(0.65f, 0.9f, 1, 0.7f);
 	[Export] public float StartDegrees { get; set; } = -70;
 	[Export] public float EndDegrees { get; set; } = 70;
 	[Export] public float InnerRadiusScale { get; set; } = 0.65f;
@@ -14,10 +13,12 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	[Export] public float FadeDuration { get; set; } = 0.16f;
 	/// <summary>
 	/// A shockwave instead of a swing: a full ring that spreads from where the contact opened to the reach and fades over
-	/// <see cref="FadeDuration"/>, whatever the weapon, so a slam reads as hitting all around.
+	/// <see cref="FadeDuration"/>, whatever the weapon, so a slam reads as hitting all around. Swings take the theme's
+	/// swoosh color and rings its slam color (<see cref="GamePalette"/>).
 	/// </summary>
 	[Export] public bool Ring { get; set; }
 	private StandardMaterial3D _material;
+	private Color _tint;
 	private ImmediateMesh _mesh;
 	private float _radius;
 	private bool _fading;
@@ -49,6 +50,7 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	public void Initialize(Transform3D frame, float reach, Node3D weapon = null)
 	{
 		EnsureVisuals();
+		_tint = Ring ? GamePalette.SwooshSlam : GamePalette.Swoosh;
 		_bladeBase = weapon?.FindChild("TrailBase", true, false) as Marker3D;
 		_bladeTip = weapon?.FindChild("TrailTip", true, false) as Marker3D;
 		_attachment = weapon?.GetAncestorOrNull<BoneAttachment3D>();
@@ -75,7 +77,7 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		GlobalTransform = frame;
 		progress = Mathf.Clamp(progress, 0.01f, 1);
 		DrawBand(Math.Max(2, (int)(24 * progress)), Mathf.DegToRad(StartDegrees), Mathf.DegToRad(Mathf.Lerp(StartDegrees, EndDegrees, progress)),
-			_radius * InnerRadiusScale, _radius, Tint.A, Tint.A * 0.15f, startShare: 0.15f, Vertical);
+			_radius * InnerRadiusScale, _radius, _tint.A, _tint.A * 0.15f, startShare: 0.15f, Vertical);
 	}
 
 	/// <summary>Seek updates bone poses immediately; refresh this mount before reading marker positions.</summary>
@@ -103,7 +105,7 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		void Vertex(int index, bool tip)
 		{
 			float age = (float)index / (_samples.Count - 1);
-			_mesh.SurfaceSetColor(new Color(Tint.R, Tint.G, Tint.B, Tint.A * (.1f + .9f * age) * (tip ? .15f : 1)));
+			_mesh.SurfaceSetColor(new Color(_tint.R, _tint.G, _tint.B, _tint.A * (.1f + .9f * age) * (tip ? .15f : 1)));
 			_mesh.SurfaceAddVertex(tip ? _samples[index].Tip : _samples[index].Base);
 		}
 		for (int i = 1; i < _samples.Count; i++)
@@ -119,7 +121,7 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	{
 		float spread = 1 - (1 - t) * (1 - t);
 		float outer = _radius * Mathf.Lerp(InnerRadiusScale, 1, spread), inner = outer * Mathf.Lerp(.55f, .85f, spread);
-		float alpha = Tint.A * (1 - t * t);
+		float alpha = _tint.A * (1 - t * t);
 		DrawBand(48, 0, Mathf.Tau, inner, outer, innerAlpha: 0, outerAlpha: alpha);
 	}
 
@@ -136,7 +138,7 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		void Vertex(int step, bool isOuter)
 		{
 			float share = (float)step / segments, angle = Mathf.Lerp(from, to, share), radius = isOuter ? outer : inner;
-			_mesh.SurfaceSetColor(new Color(Tint.R, Tint.G, Tint.B, (isOuter ? outerAlpha : innerAlpha) * Mathf.Lerp(startShare, 1, share)));
+			_mesh.SurfaceSetColor(new Color(_tint.R, _tint.G, _tint.B, (isOuter ? outerAlpha : innerAlpha) * Mathf.Lerp(startShare, 1, share)));
 			float side = Mathf.Sin(angle) * radius, ahead = -Mathf.Cos(angle) * radius;
 			_mesh.SurfaceAddVertex(vertical ? new Vector3(0, side, ahead) : new Vector3(side, 0, ahead));
 		}

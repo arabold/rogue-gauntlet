@@ -86,7 +86,8 @@ public class CombatPositioningTest
 
 	/// <summary>
 	/// An area contact marks a monster Vulnerable without landing harder itself; until the mark expires every hit lands
-	/// half again, a rear hit no more than that (only its poise wears faster). Its health bar shows the mark while it lasts.
+	/// half again, a rear hit no more than that (only its poise wears faster), and shows the Vulnerable emphasis. Its health
+	/// bar shows the mark while it lasts.
 	/// </summary>
 	[TestCase]
 	public async Task AMarkedMonsterTakesEveryHitHalfAgainUntilTheMarkExpires()
@@ -102,11 +103,14 @@ public class CombatPositioningTest
 			[new StateEffect { State = ActorState.Vulnerable, Seconds = 1, Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/exposed.tres") }]) };
 		var fill = minion.GetNode<FloatingHealthBar>("Nameplate/FloatingHealthBar").HealthBar;
 		float vulnerable = 2 * StateEffect.VulnerableDamageScale;
+		var emphasis = DamageEmphasis.None;
+		minion.HurtBoxComponent.DamageResolved += (_, _, shown) => emphasis = (DamageEmphasis)shown;
 
 		AssertFloat(DamageOf(minion, mark)).IsEqualApprox(2, .001);
 		AssertBool(TestFactories.IsMarked(minion)).IsTrue();
-		AssertString(fill.ThemeTypeVariation).StartsWith("Exposed");
+		AssertString(fill.ThemeTypeVariation).StartsWith("Vulnerable");
 		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(vulnerable, .001);
+		AssertThat(emphasis).IsEqual(DamageEmphasis.Vulnerable);
 		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 4, .001);
 		poise.Restore();
 		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Forward))).IsEqualApprox(vulnerable, .001);
@@ -117,6 +121,7 @@ public class CombatPositioningTest
 		AssertString(fill.ThemeTypeVariation).StartsWith("EnemyHealthFill");
 		poise.Restore();
 		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(2, .001);
+		AssertThat(emphasis).IsEqual(DamageEmphasis.None);
 	}
 
 	/// <summary>A push carries a slow and a fast body the same distance: knockback is authored in metres, not as a speed.</summary>

@@ -64,13 +64,24 @@ The pieces are rendered at 1× for a 1080p canvas, so they soften slightly when 
 | `HealthBar`, `ManaBar` | ProgressBar | colored bar fills |
 | `ThinBar`, `CooldownBar` | ProgressBar | a hairline gold bar (XP, small cooldowns); a dark veil that drains off a slot |
 
-Enemy nameplates use one continuous frame around the HUD's red health fill. For enemies with health phases, straight vertical gaps divide the fill at the authored health thresholds. The segments drain from right to left as health falls. While an enemy's own state makes it [Vulnerable](combat-system.md#facing-and-sneak-attacks) (marked, frozen, staggered or held: `HurtBoxComponent.IsVulnerable`), the fill turns the orange of the rear-hit damage numbers (the theme's `ExposedHealthFill` variations). Enemies with visible poise have a thin gold meter aligned under the health bar.
+Enemy nameplates use one continuous frame around the HUD's red health fill. For enemies with health phases, straight vertical gaps divide the fill at the authored health thresholds. The segments drain from right to left as health falls. While an enemy's own state makes it [Vulnerable](combat-system.md#facing-and-sneak-attacks) (marked, frozen, staggered or held: `HurtBoxComponent.IsVulnerable`), the fill turns the orange of its damage numbers (the theme's `VulnerableHealthFill` variations) and the bar pulses, so the state reads without telling the two hues apart. Enemies with visible poise have a thin steel meter aligned under the health bar.
 
 Native 3D text is a `WorldLabel3D` (`scenes/components/`): a `Label3D` takes no Control theme, so it reads its font, size and outline from the world-label variation its `ThemeTypeVariation` names, in the editor too, and keeps them read-only. Every world label draws at one pixel size (0.01 m), as the prompt's viewport sprite does, so text of one variation stands the same size everywhere: a 32 px `WorldLabel` is 0.32 m tall.
 
 **Item icons** are the items' own models, shown by one scene in every slot (`scenes/ui/item_icon.tscn`, `ItemIcon`: run menu, HUD hand and quick slots). The icon is a little larger than its niche by its `Overhang`, so the model reaches over the edge, and its `Preview` viewport renders at twice the shown size so it stays sharp when the window scales up. `item_icon.gdshader` draws it with a soft dark halo around the silhouette, which stands it off the niche, a worn slot's gold or the game behind the HUD.
 
 `HSeparator` draws the scroll-ended divider. `LoadingPips` (`scenes/ui/widgets/`) draws a row of hopping gold diamonds.
+
+### Game palette
+
+Every color that carries meaning in play lives in one table, `PALETTE` in `build_ui_theme.gd`. This covers bar fills, damage numbers, costs and refusals, item quality, element badges, feed lines, floor warnings, weapon feedback, x-ray silhouettes and the floor map. The builder writes each entry as a color of the theme's `GamePalette` type and builds the theme's own labels and bars from the same entries. Code reads them through the static `GamePalette` (`scenes/ui/`), one property per entry, plus lookups by quality, element, feed severity and threat tier. There are no color exports or scene copies: to change a color, edit the table and rebuild the theme. A missing entry means the theme was not rebuilt; it is reported once and drawn magenta. Reading the theme needs the engine, in the editor too, so plain-C# code holds no colors.
+
+Shaders and VFX resources cannot read the theme, so they keep their colors in their materials. Each must stay inside its family's band, which `scripts/palette_audit.py` checks. Run from the project root, it prints:
+- the palette;
+- every saturated color in an element's or status's files that falls outside that family's band;
+- every saturated color literal left in gameplay C#.
+
+The meaning of each family and the recoloring under way are in the [color scheme plan](specs/color-scheme-plan.md).
 
 ## Front end
 

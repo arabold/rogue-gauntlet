@@ -179,8 +179,8 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 				("poise", Poise?.Current), ("zone", zone.ToString()), ("exposed", exposed), ("unaware", unaware), ("critical", snapshot.Critical),
 				("outcome", outcome.ToString()), ("damage", amount), ("health", HealthComponent?.CurrentHealth));
 			var emphasis = outcome != DamageOutcome.Damaged ? DamageEmphasis.None
-				: (snapshot.Critical ? DamageEmphasis.Critical : 0) | (zone == HitZone.Rear ? DamageEmphasis.Rear : 0)
-					| (unaware ? DamageEmphasis.Sneak : 0) | ResistanceRules.Emphasis(resistance);
+				: (snapshot.Critical ? DamageEmphasis.Critical : 0) | (exposed ? DamageEmphasis.Vulnerable : 0)
+					| ResistanceRules.Emphasis(resistance);
 			EmitSignalDamageResolved((int)outcome, amount, (int)emphasis);
 			var feedback = new CombatContactFeedback(snapshot, this, outcome, amount, emphasis, reaction,
 				reactionSuppressed, lethal || HealthComponent?.IsDead == true, GlobalPosition, snapshot.IncomingDirection,

@@ -1,11 +1,13 @@
 using Godot;
 
-/// <summary>Immutable source-side presentation values captured when an attack is prepared.</summary>
+/// <summary>
+/// Immutable source-side presentation values captured when an attack is prepared; the flash takes the theme's hit flash
+/// color (<see cref="GamePalette.HitFlash"/>).
+/// </summary>
 [Tool, GlobalClass]
 public partial class CombatFeedbackProfile : Resource
 {
 	[Export(PropertyHint.Range, "0,3,0.01")] public float Strength { get; set; } = 1;
-	[Export] public Color FlashColor { get; set; } = new(1f, 0.42f, 0.3f);
 	[Export(PropertyHint.Range, "0,1,0.01")] public float FlashAmount { get; set; } = 0.65f;
 	[Export(PropertyHint.Range, "0.01,1,0.01")] public float FlashDuration { get; set; } = 0.12f;
 	[Export(PropertyHint.Range, "0,2,0.01")] public float CameraImpulse { get; set; } = 0.16f;
@@ -25,7 +27,7 @@ public partial class CombatFeedbackProfile : Resource
 		&& float.IsFinite(EmphasisScale) && EmphasisScale >= 0;
 
 	public CombatFeedbackSettings Capture() => IsValid
-		? new(true, Strength, FlashColor, FlashAmount, FlashDuration, CameraImpulse, RecoilDistance, LungeDistance,
+		? new(true, Strength, GamePalette.HitFlash, FlashAmount, FlashDuration, CameraImpulse, RecoilDistance, LungeDistance,
 			MotionDuration, BlockedScale, ParriedScale, GuardBrokenScale, EmphasisScale)
 		: default;
 }

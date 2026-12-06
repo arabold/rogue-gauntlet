@@ -106,7 +106,7 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		Mesh = _geometryMesh;
 		SetProcess(Engine.IsEditorHint());
 		EnsureMaterial();
-		SetColor(Tint(frame.ThreatTier));
+		SetColor(GamePalette.Warning(frame.ThreatTier));
 		float easedAimProgress = Mathf.Pow(Mathf.Clamp(frame.AimProgress, 0, 1), Mathf.Max(0.01f, _profile.AimConeGrowthExponent));
 		SetOpacity(frame.Stage switch
 		{
@@ -157,7 +157,7 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	private void ApplyProfile()
 	{
 		if (_profile == null) { Clear(); return; }
-		if (_material != null) SetColor(_profile.NormalTint);
+		if (_material != null) SetColor(GamePalette.Warning(AttackThreatTier.Normal));
 	}
 
 	private void EnsureMaterial()
@@ -166,13 +166,6 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		_material ??= new ShaderMaterial { Shader = _groundOverlay };
 		MaterialOverride = _material;
 	}
-
-	private Color Tint(AttackThreatTier tier) => tier switch
-	{
-		AttackThreatTier.Heavy => _profile.HeavyTint,
-		AttackThreatTier.Unblockable => _profile.UnblockableTint,
-		_ => _profile.NormalTint
-	};
 
 	private void SetOpacity(float opacity)
 	{

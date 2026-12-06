@@ -93,6 +93,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Shop rooms and future merchants](specs/shop-design.md) | A dedicated shop room with a safe threshold, a shelf for every depth, later merchants |
 | [Logging](specs/logging-plan.md) | Internal and Debug channels replacing the Combat/AI log toggles, settings, command-line switches and JSONL output |
 | [UI redesign](specs/ui-system-plan.md) | The touch HUD, gamepad glyphs, readable item lines, credits and settings |
+| [Color scheme](specs/color-scheme-plan.md) | Slices 1 and 2 done (the `GamePalette` source and audit script, then the combat read: warning tiers, Vulnerable numbers and fill, steel poise meter); next: elements, statuses and text. One meaning per color family for gameplay feedback, the audit of today's colors and their conflicts, and the recoloring slices |
 
 Completed plans are consolidated into current-system documents and removed. The [roadmap](development-roadmap.md) owns priority and acceptance. Use the [program-design skill](../.agents/skills/program-design/SKILL.md) for substantial future changes; a plan describes proposed work, not delivered behavior.
 

@@ -15,7 +15,7 @@ public partial class SpellCrystal : Item, ITargetingItem
 	[Export] public SpellDefinition Spell { get; set => SetValue(ref field, value); }
 
 	public override Texture2D EffectIcon => Spell?.Badge;
-	public override Color EffectIconTint => ElementPalette.Color(Spell?.Element ?? DamageElement.None);
+	public override Color EffectIconTint => GamePalette.Element(Spell?.Element ?? DamageElement.None);
 
 	/// <summary>The crystals among <paramref name="pool"/>'s entries, in its order.</summary>
 	public static IEnumerable<SpellCrystal> In(LootPool pool) => (pool?.Items ?? []).Select(entry => entry?.Item).OfType<SpellCrystal>();

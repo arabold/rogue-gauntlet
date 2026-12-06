@@ -178,7 +178,6 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		{
 			Name = "OcclusionXrayComponent",
 			Category = XrayCategory.Monster,
-			XrayColor = new Color(1f, 0.32f, 0.32f, 0.85f),
 			TargetRoot = "../Pivot",
 			Subject = this,
 			GroundAnchor = this,

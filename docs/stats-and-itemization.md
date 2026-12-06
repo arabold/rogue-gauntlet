@@ -59,7 +59,7 @@ Status components read states, never looks, and show the looks through the actor
 Equipment has two independent properties:
 
 1. **Base item.** The authored definition: kind, model and baseline values. Weapons, armor and jewelry with points carry a `Tier` (1–5) whose depth band fences where they drop; a higher tier gives more. Jewelry that changes speed or damage by a percentage is tier 0 and drops at every depth.
-2. **Quality.** `ItemQuality` is rolled once at creation, stored on the instance and never secret, not even on unidentified jewelry. Poor and Superior scale base stats; Magic and Rare add affixes instead. One color per quality is shared by loot beams, slot tints, names and tooltips (`ItemQualityPalette`); orange is reserved for future Unique items.
+2. **Quality.** `ItemQuality` is rolled once at creation, stored on the instance and never secret, not even on unidentified jewelry. Poor and Superior scale base stats; Magic and Rare add affixes instead. One color per quality is shared by loot beams, slot tints, names and tooltips (`GamePalette.Quality`); orange is reserved for future Unique items.
 
 | Quality | Color | Base stats | Affixes | Introduced at depth |
 | --- | --- | --- | --- | --- |

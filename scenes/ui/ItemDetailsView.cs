@@ -11,9 +11,6 @@ public partial class ItemDetailsView : VBoxContainer
 	private const int MinWidth = 220;
 	/// <summary>Side of a bolt's effect icon, a little over two lines tall.</summary>
 	private const int EffectIconSize = 48;
-	private static readonly Color CursedColor = new("e05252");
-	private static readonly Color UncursedColor = new(0.7f, 0.7f, 0.7f);
-	private static readonly Color SpellColor = new("8fb8ff");
 
 	/// <summary>Whether the first line names the item. Off where the name is shown separately, as in the run menu.</summary>
 	[Export] public bool ShowName { get; set; } = true;
@@ -43,7 +40,7 @@ public partial class ItemDetailsView : VBoxContainer
 			return;
 		}
 
-		Color qualityColor = ItemQualityPalette.Color(item);
+		Color qualityColor = GamePalette.Quality(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
 
 		if (item.EffectIcon != null)
@@ -82,7 +79,7 @@ public partial class ItemDetailsView : VBoxContainer
 		// The spell is part of the base identity, so it reads the same before identification.
 		if (equipable is MagicStaff { BoundSpell: { } spell } staff)
 		{
-			foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, SpellColor);
+			foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, GamePalette.ManaText);
 		}
 
 		if (ItemIdentity.AreStatsKnown(item))
@@ -97,8 +94,8 @@ public partial class ItemDetailsView : VBoxContainer
 		// The curse status shows once known, with the penalty only after the curse itself is revealed.
 		if (equipable.CurseStatusKnown)
 		{
-			AddLine(equipable.IsCursed ? "Cursed" : "Uncursed", equipable.IsCursed ? CursedColor : UncursedColor);
-			AddModifierLines(equipable.CurseModifiers, CursedColor);
+			AddLine(equipable.IsCursed ? "Cursed" : "Uncursed", equipable.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
+			AddModifierLines(equipable.CurseModifiers, GamePalette.CursedText);
 		}
 	}
 
@@ -125,11 +122,11 @@ public partial class ItemDetailsView : VBoxContainer
 			.OfType<MagicStaff>().FirstOrDefault(staff => staff.CanBind(spell));
 		if (focus == null)
 		{
-			AddLine(spell.DisplayName, SpellColor);
+			AddLine(spell.DisplayName, GamePalette.ManaText);
 			AddLine("Set it in a wielded wand or staff to cast it");
 			return;
 		}
-		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, SpellColor);
+		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
 		AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
 	}
 

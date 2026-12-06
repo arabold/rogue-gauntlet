@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using Godot;
+
+/// <summary>
+/// The game's meaning-carrying colors, one property per entry of the project theme's <c>GamePalette</c> type. The
+/// theme is the one source: <c>asset-studio/godot/build_ui_theme.gd</c> writes the entries from its <c>PALETTE</c>
+/// table, so change a color there and rebuild, never in a scene or an export. Reading the theme needs the engine, in
+/// the editor too, so plain-C# code keeps colors out. See docs/user-interface.md#game-palette.
+/// </summary>
+public static class GamePalette
+{
+	private static readonly StringName Type = "GamePalette";
+	private static readonly Dictionary<string, StringName> Names = [];
+	private static readonly HashSet<string> Reported = [];
+
+	public static Color UiCream => Get("ui_cream");
+	public static Color UiGold => Get("ui_gold");
+	public static Color HarmText => Get("harm_text");
+
+	public static Color HealthFill => Get("health_fill");
+	public static Color ManaFill => Get("mana_fill");
+	public static Color VulnerableFill => Get("vulnerable_fill");
+
+	public static Color NumberDamage => Get("number_damage");
+	public static Color NumberCritical => Get("number_critical");
+	public static Color NumberVulnerable => Get("number_vulnerable");
+	public static Color NumberDefended => Get("number_defended");
+	public static Color NumberEvaded => Get("number_evaded");
+
+	public static Color ManaText => Get("mana_text");
+	/// <summary>Something refused: a cast without the mana, a prompt that cannot be used now.</summary>
+	public static Color Refusal => Get("refusal");
+	public static Color CursedText => Get("cursed_text");
+	public static Color UncursedText => Get("uncursed_text");
+
+	/// <summary>Color of Normal and Superior items and of everything without a quality: consumables, gold, keys.</summary>
+	public static Color QualityNeutral => Get("quality_neutral");
+	public static Color QualityPoor => Get("quality_poor");
+	public static Color QualityMagic => Get("quality_magic");
+	public static Color QualityRare => Get("quality_rare");
+	public static Color LootGold => Get("loot_gold");
+
+	public static Color ElementFire => Get("element_fire");
+	public static Color ElementWater => Get("element_water");
+	public static Color ElementAir => Get("element_air");
+	public static Color ElementEarth => Get("element_earth");
+
+	public static Color FeedInfo => Get("feed_info");
+	public static Color FeedDiscovery => Get("feed_discovery");
+	public static Color FeedExperience => Get("feed_experience");
+	public static Color FeedGold => Get("feed_gold");
+	public static Color FeedPickup => Get("feed_pickup");
+	public static Color FeedEquipment => Get("feed_equipment");
+	public static Color FeedWarning => Get("feed_warning");
+	public static Color FeedError => Get("feed_error");
+	/// <summary>The bold words of a feed line.</summary>
+	public static Color FeedKeyword => Get("feed_keyword");
+
+	public static Color WarningNormal => Get("warning_normal");
+	public static Color WarningHeavy => Get("warning_heavy");
+	public static Color WarningUnblockable => Get("warning_unblockable");
+
+	public static Color HitFlash => Get("hit_flash");
+	public static Color Swoosh => Get("swoosh");
+	/// <summary>The 360° slam's ring.</summary>
+	public static Color SwooshSlam => Get("swoosh_slam");
+	/// <summary>A hostile's silhouette through walls (alpha honored).</summary>
+	public static Color XrayHostile => Get("xray_hostile");
+
+	public static Color MapFloor => Get("map_floor");
+	public static Color MapLake => Get("map_lake");
+	public static Color MapLava => Get("map_lava");
+	public static Color MapShore => Get("map_shore");
+	public static Color MapOutline => Get("map_outline");
+	public static Color MapInk => Get("map_ink");
+	public static Color MapClosedDoor => Get("map_closed_door");
+	public static Color MapHero => Get("map_hero");
+	public static Color MapStairs => Get("map_stairs");
+	public static Color MapLock => Get("map_lock");
+	public static Color MapLoot => Get("map_loot");
+
+	/// <summary>One color per quality, shared by loot beams, slot tints, names and item lines; orange waits for Unique.</summary>
+	public static Color Quality(ItemQuality quality) => quality switch
+	{
+		ItemQuality.Poor => QualityPoor,
+		ItemQuality.Magic => QualityMagic,
+		ItemQuality.Rare => QualityRare,
+		_ => QualityNeutral,
+	};
+
+	/// <summary>The item's quality color; the quality is never secret, so unidentified items show it too.</summary>
+	public static Color Quality(Item item) => item is EquipableItem equipment ? Quality(equipment.Quality) : QualityNeutral;
+
+	/// <summary>The element's badge tint; white for physical, which keeps an icon as drawn.</summary>
+	public static Color Element(DamageElement element) => element switch
+	{
+		DamageElement.Fire => ElementFire,
+		DamageElement.Earth => ElementEarth,
+		DamageElement.Air => ElementAir,
+		DamageElement.Water => ElementWater,
+		_ => Colors.White,
+	};
+
+	public static Color Feed(LogSeverity severity) => severity switch
+	{
+		LogSeverity.Discovery => FeedDiscovery,
+		LogSeverity.Experience => FeedExperience,
+		LogSeverity.Gold => FeedGold,
+		LogSeverity.ItemPickup => FeedPickup,
+		LogSeverity.Equipment => FeedEquipment,
+		LogSeverity.Warning => FeedWarning,
+		LogSeverity.Error => FeedError,
+		_ => FeedInfo,
+	};
+
+	public static Color Warning(AttackThreatTier tier) => tier switch
+	{
+		AttackThreatTier.Heavy => WarningHeavy,
+		AttackThreatTier.Unblockable => WarningUnblockable,
+		_ => WarningNormal,
+	};
+
+	/// <summary>
+	/// Reads one entry. A missing entry means the theme was not rebuilt after the builder changed: it is reported once
+	/// and shows magenta, so it cannot pass for a real color.
+	/// </summary>
+	private static Color Get(string name)
+	{
+		if (!Names.TryGetValue(name, out StringName key)) Names[name] = key = name;
+		Theme theme = ThemeDB.GetProjectTheme();
+		if (theme != null && theme.HasColor(key, Type)) return theme.GetColor(key, Type);
+		if (Reported.Add(name))
+			GD.PushError($"GamePalette: the project theme has no '{name}'; rebuild it with asset-studio/godot/build_ui_theme.gd.");
+		return Colors.Magenta;
+	}
+}
