@@ -10,6 +10,11 @@ public partial class ProjectileDelivery : FanDelivery
 	/// <summary>Flight speed in m/s.</summary>
 	[Export] public float ProjectileSpeed { get; set; } = 25f;
 
+	/// <summary>Per-level scale of the projectile's visual layers; levels past the last keep the largest look.</summary>
+	private static readonly float[] LevelVisualScales = [.9f, 1.12f, 1.38f, 1.65f, 1.95f];
+	private static readonly NodePath[] TrailPaths = ["RibbonTrail", "HotRibbon"];
+	private static readonly NodePath[] LayerPaths = ["Pivot/Core", "Pivot/FlameCrown", "Pivot/FlameWake", "Pivot/OuterFlames", "Pivot/SmokeWake", "Pivot/Embers", "Pivot/Light"];
+
 	public override bool CanShow(Node visual) => visual is Projectile;
 	public override bool IsValidLevel(int level) => base.IsValidLevel(level) && float.IsFinite(ProjectileSpeed) && ProjectileSpeed > 0;
 
@@ -30,6 +35,18 @@ public partial class ProjectileDelivery : FanDelivery
 			parentExecution: volley.Cast.Parent, payload: volley.Payload);
 		// The spell's entries, not a weapon's default poise; the projectile's splash carries none.
 		projectile.Impact = new AttackImpact(0, 0);
-		FireballSpell.ConfigureProjectileVisual(projectile, level);
+		ConfigureVisual(projectile, level);
+	}
+
+	/// <summary>Scales only the projectile's visual layers for <paramref name="level"/>, leaving its collision shape unchanged.</summary>
+	private static void ConfigureVisual(Projectile projectile, int level)
+	{
+		int tier = Mathf.Clamp(level, 1, LevelVisualScales.Length);
+		float scale = LevelVisualScales[tier - 1];
+		float trailWidth = Mathf.Lerp(.9f, 1.65f, (tier - 1f) / (LevelVisualScales.Length - 1));
+		foreach (var path in TrailPaths)
+			if (projectile.GetNodeOrNull<RibbonTrail>(path) is { } trail) trail.Width *= trailWidth;
+		foreach (var path in LayerPaths)
+			if (projectile.GetNodeOrNull<Node3D>(path) is { } visual) visual.Scale = Vector3.One * scale;
 	}
 }

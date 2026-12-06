@@ -16,11 +16,11 @@ public partial class TargetedSpell : Node, ICombatSpell
 	[Export] public Node3D VisualRoot { get; set; }
 	public string DisplayName => Definition?.SpellName ?? "";
 	public int LevelCount => Definition?.LevelCount ?? 0;
-	public DamageDeliveryKind? Delivery => Definition?.IsAreaTargeting == true ? DamageDeliveryKind.AreaImpact : DamageDeliveryKind.Projectile;
+	public DamageDeliveryKind? Delivery => Definition?.Delivery?.IsArea == true ? DamageDeliveryKind.AreaImpact : DamageDeliveryKind.Projectile;
 	public IEnumerable<string> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
 	/// <summary>A forward spell warns with the cone it picks targets in; an area-targeted one with the reach its strikes land in.</summary>
 	public AttackWarning Warning(int level) => Definition?.IsValidLevel(level) != true ? default
-		: Definition.IsAreaTargeting ? AttackWarning.Circle(Definition.Radius) : AttackWarning.Aimed(Definition.Radius, Definition.AimingAngle);
+		: Definition.Delivery.IsArea ? AttackWarning.Circle(Definition.Radius) : AttackWarning.Aimed(Definition.Radius, Definition.AimingAngle);
 	public bool CanCast(in SpellCastContext context) => GodotObject.IsInstanceValid(context.Caster)
 		&& Definition?.IsValidLevel(context.Power.Level) == true && VisualScene != null && VisualRoot != null;
 	private readonly AreaCastLifecycle _cast = new();
@@ -112,16 +112,14 @@ public partial class TargetedSpell : Node, ICombatSpell
 
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
-		int level = context.Power.Level;
 		if (!CanCast(in context) || !AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, Definition.Radius, out var cast)
 			|| !ShowsDelivery()) return false;
-		List<Node3D> candidates = Definition.IsAreaTargeting
+		List<Node3D> candidates = Definition.Delivery.IsArea
 			? cast.Targets.Where(target => AreaSpellTargets.IsEligible(target, cast.World, cast.Origin)).ToList()
 			: AreaSpellTargets.FilterForward(cast.Targets, cast.Origin, cast.Facing, Definition.AimingAngle, cast.World);
 
 		var group = new SpellEffectGroup(); VisualRoot.AddChild(group); _cast.Track(group);
-		Definition.Delivery.Release(new TargetedVolley(this, cast, candidates, level, group, AreaVisibility.Capture(cast.World, cast.Origin, Definition.Radius),
-			context.Power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]), Definition.PayloadAt(level)));
+		Definition.Delivery.Release(new TargetedVolley(this, cast, candidates, context.Power, group));
 		_pending.Sort((a, b) => a.Due.CompareTo(b.Due));
 		if (_pending.Count > 0) SetPhysicsProcess(true);
 		return true;

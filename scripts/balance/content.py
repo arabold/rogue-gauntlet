@@ -904,7 +904,7 @@ def _entries(file: R.TextResource, section: R.Section, script: str = "HealthOver
     if (file.path, section.start) in seen:
         return []
     seen.add((file.path, section.start))
-    found = [(file, section)] if (file.script_of(section) or "").endswith(f"/{script}.cs") else []
+    found = [(file, section)] if file.class_of(section) == script else []
     for key in section.props:
         if key == "script" or key.startswith("metadata/") or keys is not None and key not in keys:
             continue
@@ -935,10 +935,10 @@ GAUNTLET_PROFILE = "res://scenes/levels/generators/gauntlet_profile.tres"
 
 def _hazard_kind(scene: R.TextResource) -> str | None:
     """A trap scene's gauntlet hazard as HAZARDS names it: a wall spout's dart or elemental fireball, a pendulum's blade."""
-    script = scene.script_of(scene.root) or ""
-    if script.endswith("/WallSpout.cs"):
+    script = scene.class_of(scene.root)
+    if script == "WallSpout":
         return "fireball" if scene.get(scene.node("Shot"), "Element", 0) != 0 else "dart"
-    return "blade" if script.endswith("/PendulumBlade.cs") else None
+    return "blade" if script == "PendulumBlade" else None
 
 
 def _room_hazards(room: R.TextResource) -> set[str]:

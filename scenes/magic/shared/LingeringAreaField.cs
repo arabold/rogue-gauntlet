@@ -22,6 +22,8 @@ public partial class LingeringAreaField : Node3D
 	public AreaCastLifecycle.Cast Cast { get; private set; }
 	public VisualEffectInstance Visual { get; private set; }
 	public int Level { get; private set; }
+	/// <summary>The field's full radius at its level, which its front grows to.</summary>
+	public float Radius { get; private set; }
 	/// <summary>Seconds the field has lingered, on the physics clock.</summary>
 	public double Clock { get; private set; }
 	public bool HasEnded => _ended;
@@ -30,6 +32,7 @@ public partial class LingeringAreaField : Node3D
 	{
 		int level = power.Level;
 		_source = source; Cast = cast; _definition = definition; Level = level; Visual = visual; _front = visual.Front;
+		Radius = definition.RadiusByLevel[level - 1];
 		_hit = power.ResolveDamage(definition.DamageScaleByLevel[level - 1]);
 		_isActive = () => !_ended;
 		_contacts = definition.Delivery.Start(this);
@@ -39,10 +42,10 @@ public partial class LingeringAreaField : Node3D
 		if (_ended || !IsInstanceValid(_source) || !_source.IsInsideTree() || !IsInstanceValid(Cast.Caster) || !Cast.Caster.IsInsideTree()
 			|| !IsInstanceValid(Visual) || Visual.IsQueuedForDeletion()) { End(); return; }
 		Clock += delta;
-		float radius = _definition.RadiusByLevel[Level - 1], reach = _front.Reach((float)Clock);
+		float reach = _front.Reach((float)Clock);
 		if (reach <= 0) return;
-		var targets = AreaSpellTargets.Capture(_source, Cast.Caster, Cast.Origin, radius * reach, Cast.World) ?? [];
-		_contacts.Tick(targets, (float)delta, radius);
+		var targets = AreaSpellTargets.Capture(_source, Cast.Caster, Cast.Origin, Radius * reach, Cast.World) ?? [];
+		_contacts.Tick(targets, (float)delta);
 	}
 	/// <summary>
 	/// Hits each visible target from <paramref name="origin"/> with one field contact of the spell's element, which armor

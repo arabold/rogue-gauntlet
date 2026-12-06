@@ -14,7 +14,7 @@ public abstract partial class LingeringDelivery : Resource
 	public abstract string ContactName { get; }
 
 	/// <summary>Whether its own data is valid at spell <paramref name="level"/>.</summary>
-	public virtual bool IsValidLevel(int level) => true;
+	public abstract bool IsValidLevel(int level);
 
 	/// <summary>
 	/// Sizes <paramref name="visual"/>, an instance of the spell's visual scene, to <paramref name="radius"/> at
@@ -32,9 +32,9 @@ public abstract partial class LingeringDelivery : Resource
 	public abstract class Contacts
 	{
 		/// <summary>
-		/// Lands the contacts due this physics tick on <paramref name="targets"/>, the enemies inside the area of
-		/// <paramref name="radius"/> its front has reached so far.
+		/// Lands the contacts due this physics tick on <paramref name="targets"/>, the enemies inside the part of the
+		/// field's area its front has reached so far.
 		/// </summary>
-		public abstract void Tick(Node3D[] targets, float delta, float radius);
+		public abstract void Tick(Node3D[] targets, float delta);
 	}
 }

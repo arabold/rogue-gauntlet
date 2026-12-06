@@ -23,7 +23,7 @@ public partial class FallingShardDelivery : LingeringDelivery
 		&& float.IsFinite(ShardHitRadius) && ShardHitRadius > 0;
 
 	public override bool ConfigureVisual(VisualEffectInstance visual, int level, float radius) =>
-		visual is WaterSpellVisual { Area: true, Hailstorm: not null, Timeline: not null } water && water.ConfigureArea(level, radius);
+		visual is WaterSpellVisual { Hailstorm: not null } water && water.ConfigureArea(level, radius);
 
 	public override DamageContext Contact(in DamageContext contact) => contact with { SuppressHitReaction = true };
 	public override Contacts Start(LingeringAreaField field) => new Shards(this, field);
@@ -33,24 +33,25 @@ public partial class FallingShardDelivery : LingeringDelivery
 	{
 		private readonly FallingShardDelivery _delivery;
 		private readonly LingeringAreaField _field;
+		private readonly HailstormVisual _storm;
 		private readonly HailPattern _pattern;
 		private readonly Queue<(Vector3 Point, double Due)> _falling = new();
 
 		public Shards(FallingShardDelivery delivery, LingeringAreaField field)
 		{
-			_delivery = delivery; _field = field;
+			_delivery = delivery; _field = field; _storm = ((WaterSpellVisual)field.Visual).Hailstorm;
 			_pattern = new HailPattern(field.Cast.Random, delivery.ShardsPerSecondByLevel[field.Level - 1]);
 		}
 
-		public override void Tick(Node3D[] targets, float delta, float radius)
+		public override void Tick(Node3D[] targets, float delta)
 		{
 			var cast = _field.Cast;
-			if (_field.Visual is WaterSpellVisual { Hailstorm: { IsFalling: true } storm })
+			if (_storm.IsFalling)
 				for (int count = _pattern.Advance(delta); count > 0; count--)
 				{
-					Vector3 point = _pattern.Next(cast.Origin, radius);
+					Vector3 point = _pattern.Next(cast.Origin, _field.Radius);
 					if (!WorldSight.IsClear(cast.World, cast.Origin + Vector3.Up, point + Vector3.Up)) continue;
-					storm.DropShard(point); _falling.Enqueue((point, _field.Clock + storm.FlightTime));
+					_storm.DropShard(point); _falling.Enqueue((point, _field.Clock + _storm.FlightTime));
 				}
 			while (_falling.Count > 0 && _falling.Peek().Due <= _field.Clock)
 			{

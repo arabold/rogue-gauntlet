@@ -55,19 +55,19 @@ public partial class ChainDelivery : TargetedDelivery
 			}
 			visited.Add(target);
 			Vector3 position = target.GlobalPosition;
-			volley.ScheduleHit(target, from, position, Arc(volley, start, position + Vector3.Up, hop, delay));
+			Arc(volley, start, position + Vector3.Up, hop, delay);
+			volley.ScheduleHit(target, from, position, delay);
 			from = position; start = position + Vector3.Up; atCaster = false;
 		}
 	}
 
-	/// <summary>Shows the <paramref name="hop"/>-th arc from <paramref name="start"/> to <paramref name="end"/> after <paramref name="delay"/> and returns when it strikes.</summary>
-	private static double Arc(TargetedVolley volley, Vector3 start, Vector3 end, int hop, float delay)
+	/// <summary>Shows the <paramref name="hop"/>-th arc from <paramref name="start"/> to <paramref name="end"/>, striking after <paramref name="delay"/>.</summary>
+	private static void Arc(TargetedVolley volley, Vector3 start, Vector3 end, int hop, float delay)
 	{
 		var arc = volley.VisualScene.Instantiate<LightningArc>();
 		arc.Configure(start, end, volley.SpellId ^ (ulong)hop * 7919UL); arc.Width *= .85f + .18f * (volley.Level - 1);
 		arc.Timeline.StartDelay = delay;
 		volley.Group.AddChild(arc);
-		return delay;
 	}
 
 	/// <summary>The nearest targetable, unvisited monster in sight of <paramref name="from"/> whose body edge lies within <paramref name="reach"/>.</summary>

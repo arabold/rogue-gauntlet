@@ -10,12 +10,13 @@ public sealed class TargetedVolley
 {
 	private readonly TargetedSpell _spell;
 
-	internal TargetedVolley(TargetedSpell spell, in AreaCastLifecycle.Cast cast, List<Node3D> candidates, int level, SpellEffectGroup group,
-		AreaVisibility visibility, AttackStats hit, ContactPayload payload)
+	internal TargetedVolley(TargetedSpell spell, in AreaCastLifecycle.Cast cast, List<Node3D> candidates, in SpellPower power, SpellEffectGroup group)
 	{
-		_spell = spell; Cast = cast; Candidates = candidates; Level = level; Group = group; Visibility = visibility; Hit = hit; Payload = payload;
-		Definition = spell.Definition; VisualScene = spell.VisualScene; DebrisScene = spell.DebrisScene;
-		Shots = Definition.TargetsByLevel[level - 1];
+		_spell = spell; Cast = cast; Candidates = candidates; Group = group;
+		Definition = spell.Definition; Level = power.Level; Shots = Definition.TargetsByLevel[Level - 1];
+		Visibility = AreaVisibility.Capture(cast.World, cast.Origin, Definition.Radius);
+		Hit = power.ResolveDamage(Definition.DamageScaleByLevel[Level - 1]);
+		Payload = Definition.PayloadAt(Level);
 	}
 
 	public AreaCastLifecycle.Cast Cast { get; }
@@ -41,8 +42,8 @@ public sealed class TargetedVolley
 	public AttackStats Hit { get; }
 
 	public ContactPayload Payload { get; }
-	public PackedScene VisualScene { get; }
-	public PackedScene DebrisScene { get; }
+	public PackedScene VisualScene => _spell.VisualScene;
+	public PackedScene DebrisScene => _spell.DebrisScene;
 
 	/// <summary>The casting spell's instance id, which seeds the cosmetic variety between its shots.</summary>
 	public ulong SpellId => _spell.GetInstanceId();

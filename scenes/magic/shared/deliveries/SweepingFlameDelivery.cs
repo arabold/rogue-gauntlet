@@ -44,7 +44,7 @@ public partial class SweepingFlameDelivery : LingeringDelivery
 			_delivery = delivery; _field = field; _sweep = ((FireSpellVisual)field.Visual).Sweep;
 		}
 
-		public override void Tick(Node3D[] targets, float delta, float radius)
+		public override void Tick(Node3D[] targets, float delta)
 		{
 			int count = Mathf.Min(_sweep.ActiveCount, _sweep.Heads.Length);
 			if (count <= 0) return;

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 /// <summary>
 /// The shape of a <see cref="TargetedSpell"/>'s cast: which monsters its shots go for, the path each takes there and the
-/// visual that shows it. The spell keeps the rules every landing follows (a strike on a point, a focused hit, a splash),
-/// so a new shape is one subclass and its authored data. Stateless and shared: one cast's state is the
+/// visual that shows it. The spell keeps the rules every landing follows (a strike on a point, a focused hit, a splash)
+/// except a projectile's, which resolves its own contact, so a new shape is one subclass and its authored data. Stateless and shared: one cast's state is the
 /// <see cref="TargetedVolley"/> it is handed.
 /// </summary>
 [GlobalClass]
@@ -20,7 +20,7 @@ public abstract partial class TargetedDelivery : Resource
 	public abstract bool CanShow(Node visual);
 
 	/// <summary>Whether its own data is valid at spell <paramref name="level"/>.</summary>
-	public virtual bool IsValidLevel(int level) => true;
+	public abstract bool IsValidLevel(int level);
 
 	/// <summary>The tooltip lines its own data adds at <paramref name="level"/>.</summary>
 	public virtual IEnumerable<string> DescribeLevel(int level) => [];

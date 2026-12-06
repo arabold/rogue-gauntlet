@@ -12,16 +12,18 @@ from __future__ import annotations
 
 import functools
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 import params as P
 import resources as R
 
 SPELLS_DIR = "scenes/magic/spells"
-# The delivery strategies (TargetedDelivery, LingeringDelivery) the model prices apart, by class: a definition's `Delivery`
-# value is its delivery's class, and the delivery's own properties join the definition's `values`.
-PROJECTILE, CHAIN, FALLING = "ProjectileDelivery", "ChainDelivery", "FallingStrikeDelivery"
-SHARDS, WALL = "FallingShardDelivery", "RepellingWallDelivery"
+# The delivery strategies (TargetedDelivery, LingeringDelivery) the model prices, by class: a definition's `Delivery`
+# value is its delivery's class, and the delivery's own properties join the definition's `values`. A delivery missing
+# here is refused rather than priced as another.
+PROJECTILE, TRAVELING, CHAIN, FALLING = "ProjectileDelivery", "TravelingStrikeDelivery", "ChainDelivery", "FallingStrikeDelivery"
+FLAMES, SHARDS, WALL = "SweepingFlameDelivery", "FallingShardDelivery", "RepellingWallDelivery"
+DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING, FLAMES, SHARDS, WALL)
 AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition")
 # Each effect class's amount (Effect.Amount): a lasting effect's seconds, a push's metres, a stagger's poise, a health
 # change's points.
@@ -82,13 +84,11 @@ class Spell:
     combat_file: R.TextResource  # the definition its scene casts with, which holds the damage
     combat: R.Section
     entries: tuple = ()        # its effect list, in order (Entry)
-    delivery_file: R.TextResource = None  # the definition's delivery (combat_file for a sub-resource), which holds
-    delivery: R.Section = None             # the keys in `delivered`
-    delivered: frozenset = frozenset()
+    delivered: dict = field(default_factory=dict)  # the keys its delivery declares, to that delivery's (file, section)
 
     def source(self, key: str) -> tuple[R.TextResource, R.Section]:
         """Where `key` is authored: in the definition's delivery for a key the delivery declares, else the definition."""
-        return (self.delivery_file, self.delivery) if key in self.delivered else (self.combat_file, self.combat)
+        return self.delivered.get(key, (self.combat_file, self.combat))
 
     @property
     def levels(self) -> int:
@@ -586,17 +586,12 @@ _KEYS = ("TargetsByLevel", "DamageScaleByLevel", "WavesByLevel", "HitRadius", "S
          "ShardHitRadius", "RepelSeconds", "RepelPush", "CapacityScaleByLevel", "ReflectionByLevel")
 
 
-def _class(f: R.TextResource, section: R.Section) -> str:
-    """The script class of a sub-resource or resource, by its script's file name."""
-    return (f.script_of(section) or "").rsplit("/", 1)[-1].removesuffix(".cs")
-
-
 def entries(f: R.TextResource, section: R.Section) -> tuple[Entry, ...]:
     """The effect list (`Effects`) a definition or bolt authors, as the model prices it (Entry)."""
     found = []
     for ref in f.get(section, "Effects") or []:
         ef, es = f.follow(ref)
-        cls = _class(ef, es)
+        cls = ef.class_of(es)
         kind = cls
         if cls == "StateEffect":
             kind = STATE_KINDS.get(R.csharp_enum("ActorState")[ef.get(es, "State")], cls)
@@ -630,13 +625,15 @@ def catalog() -> dict[str, Spell]:
         visual = scene.get(scene.root, "VisualScene")
         duration = _timeline_duration(R.load(R.res_path(scene.ext_path(visual.id)))) if visual is not None else 0.0
         values = {key: df.get(ds, key) for key in _KEYS}
-        ref, (xf, xs), delivered = df.get(ds, "Delivery"), (None, None), frozenset()
-        if isinstance(ref, R.Ref):
+        values["Delivery"], delivered = None, {}
+        if isinstance(ref := df.get(ds, "Delivery"), R.Ref):
             xf, xs = df.follow(ref)
-            delivered = frozenset(key for key in _KEYS if values[key] is None and xf.get(xs, key) is not None)
+            values["Delivery"] = xf.class_of(xs)
+            if values["Delivery"] not in DELIVERIES:
+                raise ValueError(f"{path.stem}: the balance model does not price {values['Delivery']}")
+            delivered = {key: (xf, xs) for key in _KEYS if xf.get(xs, key) is not None}
             values |= {key: xf.get(xs, key) for key in delivered}
-        values["Delivery"] = _class(xf, xs) if xs else None
         spells[path.stem] = Spell(name=path.stem, title=f.get(f.main, "DisplayName") or path.stem, kind=df.script_class,
                                   values=values, duration=duration, file=f, section=f.main, combat_file=df, combat=ds,
-                                  entries=entries(df, ds), delivery_file=xf, delivery=xs, delivered=delivered)
+                                  entries=entries(df, ds), delivered=delivered)
     return spells

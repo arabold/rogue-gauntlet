@@ -21,19 +21,20 @@ public partial class LingeringAreaSpell : Node, ICombatSpell
 
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
-		Node3D caster = context.Caster;
 		SpellPower power = context.Power;
 		int level = power.Level;
-		if (!CanCast(in context) || !AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, Definition.RadiusByLevel[level - 1], out var cast)) return false;
+		if (!CanCast(in context)) return false;
+		float radius = Definition.RadiusByLevel[level - 1];
+		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, radius, out var cast)) return false;
 		Node node = VisualScene.Instantiate();
-		if (node is not VisualEffectInstance visual || !Definition.Delivery.ConfigureVisual(visual, level, Definition.RadiusByLevel[level - 1]))
+		if (node is not VisualEffectInstance visual || !Definition.Delivery.ConfigureVisual(visual, level, radius))
 		{
 			node?.Free(); return false;
 		}
 		var field = new LingeringAreaField();
 		field.Configure(this, cast, Definition, power, visual);
 		VisualRoot.AddChild(field); field.GlobalPosition = cast.Origin; field.AddChild(visual);
-		visual.SetVisibility(AreaVisibility.Capture(cast.World, cast.Origin, Definition.RadiusByLevel[level - 1]));
+		visual.SetVisibility(AreaVisibility.Capture(cast.World, cast.Origin, radius));
 		_fields.RemoveAll(value => !IsInstanceValid(value)); _fields.Add(field);
 		return true;
 	}

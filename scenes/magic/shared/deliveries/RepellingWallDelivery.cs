@@ -19,7 +19,7 @@ public partial class RepellingWallDelivery : LingeringDelivery
 	public override bool IsValidLevel(int level) => float.IsFinite(RepelSeconds) && RepelSeconds > 0 && float.IsFinite(RepelPush) && RepelPush >= 0;
 
 	public override bool ConfigureVisual(VisualEffectInstance visual, int level, float radius) =>
-		visual is WaterSpellVisual { Area: true, Crystals: not null, Timeline: not null } water && water.ConfigureArea(level, radius);
+		visual is WaterSpellVisual { Crystals: not null } water && water.ConfigureArea(level, radius);
 
 	public override DamageContext Contact(in DamageContext contact) => contact with { ForcedPush = RepelPush };
 	public override Contacts Start(LingeringAreaField field) => new Repels(this, field);
@@ -29,7 +29,7 @@ public partial class RepellingWallDelivery : LingeringDelivery
 	{
 		private readonly Dictionary<Node3D, double> _nextRepel = [];
 
-		public override void Tick(Node3D[] targets, float delta, float radius)
+		public override void Tick(Node3D[] targets, float delta)
 		{
 			var due = targets.Where(target => !_nextRepel.TryGetValue(target, out double next) || field.Clock >= next).ToArray();
 			if (due.Length > 0) field.Resolve(due, field.Cast.Origin, target => _nextRepel[target] = field.Clock + delivery.RepelSeconds);

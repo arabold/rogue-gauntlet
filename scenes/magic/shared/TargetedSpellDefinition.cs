@@ -34,8 +34,6 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 	/// <summary>Half-cone angle in degrees in which a forward delivery picks its targets (same as magic missiles: 55°).</summary>
 	[Export] public float AimingAngle { get; set; } = AreaSpellTargets.MissileAimingAngle;
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(TargetsByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
-	/// <summary>Whether its delivery goes for monsters all around rather than ahead, in the aiming cone.</summary>
-	public bool IsAreaTargeting => Delivery?.IsArea == true;
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
