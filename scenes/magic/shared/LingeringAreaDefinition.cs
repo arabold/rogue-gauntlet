@@ -1,44 +1,24 @@
 using Godot;
 using System.Collections.Generic;
 
-public enum LingeringAreaKind { SolarFlares, Hailstorm, IceWall }
-
-/// <summary>Data for an area that remains active while its authored visual plays.</summary>
+/// <summary>Data for an area that remains active while its authored visual plays; its <see cref="Delivery"/> shapes the contacts.</summary>
 [GlobalClass]
 public partial class LingeringAreaDefinition : SpellContactDefinition
 {
-	[Export] public LingeringAreaKind Kind { get; set; }
+	/// <summary>The shape of the field's contacts: sweeping flames, falling shards or a repelling wall (<see cref="LingeringDelivery"/>).</summary>
+	[Export] public LingeringDelivery Delivery { get; set; }
 	[Export] public float[] RadiusByLevel { get; set; } = [3.5f, 5f, 6.5f];
-	/// <summary>
-	/// Damage per contact as a multiple of the caster's weapon hit: per flame touch for Solar Flares, per shard for
-	/// Hailstorm, per repel for Ice Wall.
-	/// </summary>
+	/// <summary>Damage per contact as a multiple of the caster's weapon hit: per touch, shard or repel, as the delivery lands them.</summary>
 	[Export] public float[] DamageScaleByLevel { get; set; } = [.375f, .4125f, .45f];
-	/// <summary>Fire Serpent reach: a flame head passing this close to an actor's body edge touches it.</summary>
-	[Export] public float FlameContactRadius { get; set; } = 1f;
-	/// <summary>Minimum seconds between repeated Fire Serpent sweep hits on the same target.</summary>
-	[Export] public float FlameHitCooldown { get; set; } = .45f;
-	/// <summary>Hailstorm shards landing per second. They spread evenly over the area, so larger areas need more.</summary>
-	[Export] public float[] ShardsPerSecondByLevel { get; set; } = [14, 26, 40];
-	/// <summary>Hailstorm shard reach: actors whose body edge lies this close to a landing point take that shard's hit.</summary>
-	[Export] public float ShardHitRadius { get; set; } = 1f;
-	/// <summary>Ice Wall: an enemy inside the ring is hit again at most this often while it stays.</summary>
-	[Export] public float RepelSeconds { get; set; } = .8f;
-	/// <summary>Ice Wall: metres each hit shoves an enemy back out of the ring.</summary>
-	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float RepelPush { get; set; } = 1.1f;
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
-		return IsNamed && System.Enum.IsDefined(Kind) && i >= 0 && i < LevelCount
+		return IsNamed && Delivery != null && i >= 0 && i < LevelCount
 			&& IsValidPayload
 			&& float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
-			&& float.IsFinite(FlameContactRadius) && FlameContactRadius > 0
-			&& (Kind != LingeringAreaKind.Hailstorm || ShardsPerSecondByLevel != null && i < ShardsPerSecondByLevel.Length && float.IsFinite(ShardsPerSecondByLevel[i])
-				&& ShardsPerSecondByLevel[i] > 0 && float.IsFinite(ShardHitRadius) && ShardHitRadius > 0)
-			&& (Kind != LingeringAreaKind.IceWall || float.IsFinite(RepelSeconds) && RepelSeconds > 0 && float.IsFinite(RepelPush) && RepelPush >= 0)
-			&& (Kind != LingeringAreaKind.SolarFlares || float.IsFinite(FlameHitCooldown) && FlameHitCooldown > 0);
+			&& Delivery.IsValidLevel(level);
 	}
 
 	/// <summary>Damage per contact, the effect each contact carries and the exposure it leaves.</summary>
@@ -46,13 +26,7 @@ public partial class LingeringAreaDefinition : SpellContactDefinition
 	{
 		if (!IsValidLevel(power.Level)) return [];
 		AttackStats contact = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
-		string hit = SpellLevels.Damage(contact) + Kind switch
-		{
-			LingeringAreaKind.Hailstorm => " per shard",
-			LingeringAreaKind.IceWall => " per repel",
-			_ => " per touch",
-		};
-		var lines = new List<string> { hit };
+		var lines = new List<string> { $"{SpellLevels.Damage(contact)} per {Delivery.ContactName}" };
 		lines.AddRange(Effect.DescribeAll(Effects, power.Level, contact));
 		return lines;
 	}

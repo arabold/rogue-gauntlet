@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>Self-contained visual studies for earth spells; no combat or equipment behavior.</summary>
-public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
+public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, IFallingStrikeVisual
 {
 	public enum EarthKind { Rockfall, Tremor, Spikes, StoneSkin, Obsidian }
 	[Export] public EarthKind Kind { get; set; }
@@ -66,6 +66,17 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 		ConfigureLevel(level); _areaRadius = radius; return true;
 	}
 	public void SetAreaVisibility(AreaVisibility visibility) => SetVisibility(visibility);
+	/// <summary>Rockfall's boulder falls; the other earth visuals do not.</summary>
+	public bool CanFall => Kind == EarthKind.Rockfall && Fall != null && Timeline != null;
+	/// <summary>Drops Rockfall's boulder, its shape seeded per fall and its wave's falls staggered slightly.</summary>
+	public double Drop(Node parent, Vector3 floor, in FallingStrike strike)
+	{
+		ConfigureLevel(strike.Level); StartDelay = strike.Delay + strike.Index * .04f; Cosmetic = strike.Cosmetic;
+		ShapeSeed = strike.ShapeSeed;
+		if (strike.Cosmetic) Scale *= .55f;
+		parent.AddChild(this); GlobalPosition = floor;
+		return StartDelay + Fall.FlightTime;
+	}
 	public override void _Ready()
 	{
 		if (IsGuard) { Guard?.Build(); SetProcess(false); return; }

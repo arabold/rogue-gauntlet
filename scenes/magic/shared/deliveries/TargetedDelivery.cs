@@ -1,0 +1,30 @@
+using Godot;
+using System.Collections.Generic;
+
+/// <summary>
+/// The shape of a <see cref="TargetedSpell"/>'s cast: which monsters its shots go for, the path each takes there and the
+/// visual that shows it. The spell keeps the rules every landing follows (a strike on a point, a focused hit, a splash),
+/// so a new shape is one subclass and its authored data. Stateless and shared: one cast's state is the
+/// <see cref="TargetedVolley"/> it is handed.
+/// </summary>
+[GlobalClass]
+public abstract partial class TargetedDelivery : Resource
+{
+	/// <summary>Whether its shots go for monsters anywhere within the spell's reach rather than ahead, in its aiming cone.</summary>
+	public virtual bool IsArea => false;
+
+	/// <summary>Whether its strikes splash the monsters beside the one they strike.</summary>
+	public virtual bool Splashes => false;
+
+	/// <summary>Whether <paramref name="visual"/>, an instance of the spell's visual scene, can show this delivery's shots.</summary>
+	public abstract bool CanShow(Node visual);
+
+	/// <summary>Whether its own data is valid at spell <paramref name="level"/>.</summary>
+	public virtual bool IsValidLevel(int level) => true;
+
+	/// <summary>The tooltip lines its own data adds at <paramref name="level"/>.</summary>
+	public virtual IEnumerable<string> DescribeLevel(int level) => [];
+
+	/// <summary>Shows the cast's shots and schedules where and when each one lands.</summary>
+	public abstract void Release(TargetedVolley volley);
+}

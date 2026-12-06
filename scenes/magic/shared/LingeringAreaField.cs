@@ -1,133 +1,64 @@
 using Godot;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
-/// Resolves a lingering field's contacts, each carrying the spell's effect: moving flame ribbons hit each enemy on a
-/// per-target cooldown; a hailstorm drops evenly spread shards, each hitting whoever stands where it lands; an ice wall
-/// stays where it was cast and, once its crystals stand, hits and shoves back out every enemy inside its ring, again
-/// while one keeps pushing in. A field only reaches as far as its visual's front has travelled.
-/// Each mode runs its cheap checks before the line-of-sight test.
+/// Resolves a lingering field's contacts, each carrying the spell's effect, while its visual plays. Its definition's
+/// <see cref="LingeringDelivery"/> decides who is hit when (flames sweeping through, shards falling, a wall repelling);
+/// the field keeps what every contact shares. A field only reaches as far as its visual's front has travelled, and each
+/// delivery runs its cheap checks before the line-of-sight test.
 /// </summary>
 public partial class LingeringAreaField : Node3D
 {
 	private LingeringAreaSpell _source;
-	private AreaCastLifecycle.Cast _cast;
 	private AreaFront _front;
 	private LingeringAreaDefinition _definition;
-	private Node3D _visual;
-	private int _level;
 	private AttackStats _hit;
-	private readonly Dictionary<Node3D, double> _lastFlameHit = [];
-	private readonly Queue<(Vector3 Point, double Due)> _shards = new();
-	private readonly Dictionary<Node3D, double> _repelled = [];
+	private LingeringDelivery.Contacts _contacts;
 	private Func<bool> _isActive;
-	private HailPattern _hail;
-	private Vector3[] _currentHeads;
-	private Vector3[] _previousHeads;
-	private readonly List<Node3D> _touched = [];
 	private ulong _sequence;
-	private double _clock;
 	private bool _ended;
+
+	/// <summary>The cast that released the field: its caster, centre, world and random stream.</summary>
+	public AreaCastLifecycle.Cast Cast { get; private set; }
+	public VisualEffectInstance Visual { get; private set; }
+	public int Level { get; private set; }
+	/// <summary>Seconds the field has lingered, on the physics clock.</summary>
+	public double Clock { get; private set; }
+	public bool HasEnded => _ended;
 
 	public void Configure(LingeringAreaSpell source, AreaCastLifecycle.Cast cast, LingeringAreaDefinition definition, in SpellPower power, VisualEffectInstance visual)
 	{
 		int level = power.Level;
-		_source = source; _cast = cast; _definition = definition; _level = level; _visual = visual; _front = visual.Front;
+		_source = source; Cast = cast; _definition = definition; Level = level; Visual = visual; _front = visual.Front;
 		_hit = power.ResolveDamage(definition.DamageScaleByLevel[level - 1]);
 		_isActive = () => !_ended;
-		if (definition.Kind == LingeringAreaKind.Hailstorm) _hail = new HailPattern(cast.Random, definition.ShardsPerSecondByLevel[level - 1]);
+		_contacts = definition.Delivery.Start(this);
 	}
 	public override void _PhysicsProcess(double delta)
 	{
-		if (_ended || !IsInstanceValid(_source) || !_source.IsInsideTree() || !IsInstanceValid(_cast.Caster) || !_cast.Caster.IsInsideTree()
-			|| !IsInstanceValid(_visual) || _visual.IsQueuedForDeletion()) { End(); return; }
-		_clock += delta;
-		float radius = _definition.RadiusByLevel[_level - 1], reach = _front.Reach((float)_clock);
+		if (_ended || !IsInstanceValid(_source) || !_source.IsInsideTree() || !IsInstanceValid(Cast.Caster) || !Cast.Caster.IsInsideTree()
+			|| !IsInstanceValid(Visual) || Visual.IsQueuedForDeletion()) { End(); return; }
+		Clock += delta;
+		float radius = _definition.RadiusByLevel[Level - 1], reach = _front.Reach((float)Clock);
 		if (reach <= 0) return;
-		var targets = AreaSpellTargets.Capture(_source, _cast.Caster, _cast.Origin, radius * reach, _cast.World) ?? [];
-		switch (_definition.Kind)
-		{
-			case LingeringAreaKind.Hailstorm: Hail(targets, (float)delta, radius); break;
-			case LingeringAreaKind.IceWall: Repel(targets); break;
-			default: Sweep(targets); break;
-		}
-	}
-	private void Sweep(Node3D[] targets)
-	{
-		if (_visual is not FireSpellVisual fire) return;
-		var sweep = fire.Sweep;
-		int count = Mathf.Min(sweep.ActiveCount, sweep.Heads.Length);
-		if (count <= 0) return;
-		_currentHeads ??= new Vector3[count];
-		for (int i = 0; i < count; i++) _currentHeads[i] = sweep.Heads[i].GlobalPosition;
-		if (_previousHeads == null)
-		{
-			_previousHeads = new Vector3[count];
-			Array.Copy(_currentHeads, _previousHeads, count);
-		}
-		_touched.Clear();
-		foreach (var target in targets)
-		{
-			if ((!_lastFlameHit.TryGetValue(target, out double next) || _clock >= next)
-				&& TouchesFlame(target, _currentHeads, count))
-				_touched.Add(target);
-		}
-		if (_touched.Count > 0) Resolve(_touched.ToArray(), _cast.Origin, target => _lastFlameHit[target] = _clock + _definition.FlameHitCooldown);
-		(_previousHeads, _currentHeads) = (_currentHeads, _previousHeads);
-	}
-	private void Hail(Node3D[] targets, float delta, float radius)
-	{
-		if (_visual is WaterSpellVisual { Hailstorm: { IsFalling: true } storm })
-			for (int count = _hail.Advance(delta); count > 0; count--)
-			{
-				Vector3 point = _hail.Next(_cast.Origin, radius);
-				if (!WorldSight.IsClear(_cast.World, _cast.Origin + Vector3.Up, point + Vector3.Up)) continue;
-				storm.DropShard(point); _shards.Enqueue((point, _clock + storm.FlightTime));
-			}
-		while (_shards.Count > 0 && _shards.Peek().Due <= _clock)
-		{
-			Vector3 point = _shards.Dequeue().Point;
-			var struck = targets.Where(target => AreaSpellTargets.Reaches(target, point, _definition.ShardHitRadius)).ToArray();
-			if (struck.Length > 0) Resolve(struck, point);
-			if (_ended) return;
-		}
-	}
-	private void Repel(Node3D[] targets)
-	{
-		var due = targets.Where(target => !_repelled.TryGetValue(target, out double next) || _clock >= next).ToArray();
-		if (due.Length > 0) Resolve(due, _cast.Origin, target => _repelled[target] = _clock + _definition.RepelSeconds);
+		var targets = AreaSpellTargets.Capture(_source, Cast.Caster, Cast.Origin, radius * reach, Cast.World) ?? [];
+		_contacts.Tick(targets, (float)delta, radius);
 	}
 	/// <summary>
 	/// Hits each visible target from <paramref name="origin"/> with one field contact of the spell's element, which armor
-	/// never softens. Hail lands many small hits, so its shards never interrupt or stagger; the ice wall shoves whoever it
-	/// hits back out of its ring.
+	/// never softens, shaped by the delivery (<see cref="LingeringDelivery.Contact"/>).
 	/// </summary>
-	private void Resolve(Node3D[] targets, Vector3 origin, Action<Node3D> afterContact = null)
+	public void Resolve(Node3D[] targets, Vector3 origin, Action<Node3D> afterContact = null)
 	{
-		var contact = _definition.PayloadAt(_level).Carry(new DamageContext { ExecutionId = new AttackIdentity(_cast.Caster.GetInstanceId(), ++_sequence),
-			Parent = _cast.Parent, SourceNode = _source, OwnerNode = _cast.Caster, Faction = HurtBoxComponent.GetDamageSource(_cast.Caster),
-			Random = _cast.Random,
-			DefenseTraits = AttackDefenseTraits.Guardable, DeliveryKind = DamageDeliveryKind.AreaImpact,
-			Element = _definition.Element,
-			SuppressHitReaction = _definition.Kind == LingeringAreaKind.Hailstorm,
-			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0 });
-		AreaSpellTargets.Resolve(targets, _cast.World, origin, _cast.Facing, contact, _hit, _isActive, afterContact);
-	}
-	/// <summary>Whether a flame head's path this tick passed within its contact radius of <paramref name="target"/>'s body edge.</summary>
-	private bool TouchesFlame(Node3D target, Vector3[] heads, int count)
-	{
-		float reach = _definition.FlameContactRadius + AreaSpellTargets.BodyRadius(target), contactRadiusSq = reach * reach;
-		Vector2 point = target.GlobalPosition.Xz();
-		for (int i = 0; i < count; i++)
+		var contact = _definition.PayloadAt(Level).Carry(_definition.Delivery.Contact(new DamageContext
 		{
-			Vector2 a = _previousHeads[i].Xz(), b = heads[i].Xz();
-			Vector2 segment = b - a;
-			float t = segment.LengthSquared() > .00001f ? Mathf.Clamp((point - a).Dot(segment) / segment.LengthSquared(), 0, 1) : 0;
-			if (point.DistanceSquaredTo(a + segment * t) <= contactRadiusSq) return true;
-		}
-		return false;
+			ExecutionId = new AttackIdentity(Cast.Caster.GetInstanceId(), ++_sequence),
+			Parent = Cast.Parent, SourceNode = _source, OwnerNode = Cast.Caster, Faction = HurtBoxComponent.GetDamageSource(Cast.Caster),
+			Random = Cast.Random,
+			DefenseTraits = AttackDefenseTraits.Guardable, DeliveryKind = DamageDeliveryKind.AreaImpact,
+			Element = _definition.Element
+		}));
+		AreaSpellTargets.Resolve(targets, Cast.World, origin, Cast.Facing, contact, _hit, _isActive, afterContact);
 	}
 	public void End()
 	{

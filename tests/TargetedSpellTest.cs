@@ -182,7 +182,7 @@ public partial class TargetedSpellTest
 			FireSpellVisual { Cosmetic: false, Meteor.Fall: { } fall } fire => (fire, fall),
 			_ => default,
 		}).Where(strike => strike.Visual != null).ToArray();
-		int expectedWaves = spell.Definition.WavesAt(1);
+		int expectedWaves = ((FallingStrikeDelivery)spell.Definition.Delivery).WavesAt(1);
 		AssertInt(strikes.Length).IsEqual(spell.Definition.TargetsByLevel[0] * expectedWaves);
 		// Exactly one strike per wave is aimed at the target; the excess strikes drop at random.
 		AssertInt(strikes.Count(strike => strike.Visual.GlobalPosition.DistanceTo(target.GlobalPosition) < .1f)).IsEqual(expectedWaves);
@@ -239,7 +239,7 @@ public partial class TargetedSpellTest
 		AssertInt(shots.Length).IsEqual(3);
 		// The first flies straight ahead so directional casting works with no targets; the rest fan out a spacing apart
 		// on alternate sides.
-		float spacing = spell.Definition.ScatterSpacing;
+		float spacing = ((FanDelivery)spell.Definition.Delivery).ScatterSpacing;
 		float[] expected = [0, spacing, -spacing];
 		for (int i = 0; i < shots.Length; i++)
 			AssertFloat(Mathf.RadToDeg(ahead.SignedAngleTo(shots[i].Direction with { Y = 0 }, Vector3.Up))).IsEqualApprox(expected[i], .1f);
