@@ -25,7 +25,7 @@ Attack = SubResource("rake_attack")
 Style = &"claw.rake"
 Duration = 1.17
 MinDamage = 3.5
-MaxDamage = 7.5
+MaxDamage = 8.0
 
 [sub_resource type="Resource" id="rising_claw_attack"]
 script = ExtResource("attack")
@@ -45,7 +45,7 @@ Attack = SubResource("rising_claw_attack")
 Style = &"claw.rising"
 Duration = 1.5
 MinDamage = 4.5
-MaxDamage = 6.5
+MaxDamage = 7.0
 
 [resource]
 script = ExtResource("profile")

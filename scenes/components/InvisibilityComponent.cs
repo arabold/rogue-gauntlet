@@ -10,6 +10,11 @@ public partial class InvisibilityComponent : Node
 	[Export] public StatusCondition Condition { get; set; }
 	[Export] public WorldEffectHost Host { get; set; }
 	[Export] public WorldEffectDefinition Effect { get; set; }
+	/// <summary>
+	/// The actor's own hit that lands ends its timed invisibility, as the hero's scroll does, so a hidden hero can open
+	/// with one sneak attack but not keep striking unseen. A cloak a source holds stays on (a monster's).
+	/// </summary>
+	[Export] public bool RevealOnStrike { get; set; }
 	public Node3D Target => Host?.SurfaceController?.Target;
 	public bool IsInvisible => Statuses?.Health?.IsDead != true && Statuses?.HasState(ActorState.Invisible) == true;
 	public float Amount => Host?.SurfaceController?.CloakAmount ?? 0;
@@ -23,7 +28,15 @@ public partial class InvisibilityComponent : Node
 		this.SubscribeUntilExit(Statuses, s => s.BuffsChanged += Sync, s => s.BuffsChanged -= Sync);
 		if (Statuses.Health != null) this.SubscribeUntilExit(Statuses.Health, h => h.Died += Sync, h => h.Died -= Sync);
 		if (Host != null && !Host.IsNodeReady()) this.SubscribeUntilExit(Host, h => h.Ready += Sync, h => h.Ready -= Sync);
+		if (RevealOnStrike) this.SubscribeUntilExit(SignalBus.Instance, _ => SignalBus.CombatContactResolved += OnContact,
+			_ => SignalBus.CombatContactResolved -= OnContact);
 		Sync();
+	}
+
+	private void OnContact(in CombatContactFeedback feedback)
+	{
+		if (_state && feedback.Outcome == DamageOutcome.Damaged && feedback.Context.OwnerNode == Statuses.Actor)
+			Statuses.EndState(ActorState.Invisible);
 	}
 
 	private void Sync()

@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// What one application of an effect carries besides the entry: its <paramref name="Dose"/> (0 keeps the entry's own
-/// amount; a spell sets it by level), the <paramref name="Hit"/> that set it before armor (a burn deals its share of it),
-/// who set it (<paramref name="Origin"/>, <paramref name="Faction"/>), whom its ticks strike as, and the gameplay stream its
-/// chance rolls on (<paramref name="Random"/>; without one the target's own stream rolls).
+/// What one application of an effect carries besides the entry: the spell <paramref name="Level"/> that set it (0 for none,
+/// which keeps each entry's own amount; see <see cref="Effect.AmountByLevel"/>), the <paramref name="Hit"/> that set it
+/// before armor (a burn deals its share of it), who set it (<paramref name="Origin"/>, <paramref name="Faction"/>), whom its
+/// ticks strike as, and the gameplay stream its chance rolls on (<paramref name="Random"/>; without one the target's own
+/// stream rolls).
 /// </summary>
-public readonly record struct EffectContext(float Dose = 0, float Hit = 0, Node Origin = null,
+public readonly record struct EffectContext(int Level = 0, float Hit = 0, Node Origin = null,
 	DamageSourceFlags Faction = DamageSourceFlags.None, RandomNumberGenerator Random = null);
 
 /// <summary>
@@ -24,8 +25,14 @@ public abstract partial class Effect : Resource
 	/// <summary>The chance it applies, rolled on the gameplay stream so a seed replays; most entries always apply.</summary>
 	[Export(PropertyHint.Range, "0.01,1,0.01")] public float Chance { get; set; } = 1;
 
-	/// <summary>The entry's own amount: points, metres, poise or seconds, whichever it scales by; 0 for none. A dose replaces it.</summary>
-	public virtual float Dose => 0;
+	/// <summary>The entry's own amount: points, metres, poise or seconds, whichever it scales by; 0 for none.</summary>
+	public virtual float Amount => 0;
+
+	/// <summary>
+	/// The entry's amount at each spell level, from level 1; a level past the last keeps the last. Empty keeps
+	/// <see cref="Amount"/> at every level, as on entries no spell sets (a blow's, a potion's, a trap's).
+	/// </summary>
+	[Export] public float[] AmountByLevel { get; set; } = [];
 
 	/// <summary>
 	/// Push and stagger ride the hit reaction: a contact carrying them fills its push and poise when it is built
@@ -33,11 +40,32 @@ public abstract partial class Effect : Resource
 	/// </summary>
 	public virtual bool RidesHit => false;
 
-	/// <summary>Authoring rules every deliverer checks: a chance in (0, 1] and the effect's own.</summary>
-	public virtual bool IsValid => float.IsFinite(Chance) && Chance is > 0 and <= 1;
+	/// <summary>Authoring rules every deliverer checks: a chance in (0, 1], a valid amount at every level, and the effect's own.</summary>
+	public virtual bool IsValid
+	{
+		get
+		{
+			if (!float.IsFinite(Chance) || Chance is <= 0 or > 1 || !IsValidAmount(Amount)) return false;
+			foreach (float amount in AmountByLevel ?? [])
+				if (!IsValidAmount(amount)) return false;
+			return true;
+		}
+	}
 
-	/// <summary>The amount it acts with at <paramref name="dose"/>: the dose, else the entry's own (<see cref="Dose"/>).</summary>
-	public float AmountAt(float dose) => dose != 0 ? dose : Dose;
+	/// <summary>Whether the entry can act with <paramref name="amount"/>; any finite amount by default.</summary>
+	protected virtual bool IsValidAmount(float amount) => float.IsFinite(amount);
+
+	/// <summary>The amount it acts with at spell <paramref name="level"/> (0 for none): its ladder's, else its own.</summary>
+	public float AmountAt(int level) => level >= 1 && AmountByLevel is { Length: > 0 } ladder
+		? ladder[System.Math.Min(level, ladder.Length) - 1] : Amount;
+
+	/// <summary>The most levels any of <paramref name="effects"/> sets an amount for; 0 when none has a ladder.</summary>
+	public static int LevelsOf(Effect[] effects)
+	{
+		int levels = 0;
+		foreach (var effect in effects ?? []) levels = System.Math.Max(levels, effect?.AmountByLevel?.Length ?? 0);
+		return levels;
+	}
 
 	/// <summary>Whether the chance passes on <paramref name="random"/>; an entry with a chance needs a stream to pass.</summary>
 	private bool Rolls(RandomNumberGenerator random) => Chance >= 1 || random != null && random.Randf() < Chance;
@@ -52,17 +80,17 @@ public abstract partial class Effect : Resource
 	/// </summary>
 	protected virtual bool Apply(IBuffTarget target, in EffectContext context) => false;
 
-	/// <summary>A contact built with this entry at <paramref name="dose"/>; only the effects that ride the hit change it.</summary>
-	public virtual DamageContext Carry(in DamageContext contact, float dose) => contact;
+	/// <summary>A contact built with this entry at spell <paramref name="level"/>; only the effects that ride the hit change it.</summary>
+	public virtual DamageContext Carry(in DamageContext contact, int level) => contact;
 
 	/// <summary>Whether applying to <paramref name="target"/> would change anything; AI casters and potions skip useless uses.</summary>
 	public virtual bool IsUsefulOn(IBuffTarget target) => true;
 
 	/// <summary>
-	/// The tooltip line at <paramref name="dose"/> (0 keeps the entry's own), for a contact of <paramref name="hit"/> (none for
-	/// a potion or a ward's reflection) landing <paramref name="hits"/> times on one target: "Chills for 2 s".
+	/// The tooltip line at spell <paramref name="level"/> (0 for none), for a contact of <paramref name="hit"/> (none for a
+	/// potion or a ward's reflection) landing <paramref name="hits"/> times on one target: "Chills for 2 s".
 	/// </summary>
-	public abstract string Describe(float dose = 0, AttackStats hit = default, int hits = 1);
+	public abstract string Describe(int level = 0, AttackStats hit = default, int hits = 1);
 
 	/// <summary>Every entry valid; an empty list is.</summary>
 	public static bool AreValid(Effect[] effects)
@@ -89,24 +117,24 @@ public abstract partial class Effect : Resource
 	}
 
 	/// <summary>
-	/// <paramref name="contact"/> carrying <paramref name="effects"/> at <paramref name="dose"/>: the push and stagger among
-	/// them roll on <paramref name="random"/> and fill the contact now, the rest ride it to the hurtbox, which applies them
-	/// once its damage lands.
+	/// <paramref name="contact"/> carrying <paramref name="payload"/>: the push and stagger among its entries roll on
+	/// <paramref name="random"/> and fill the contact now, the rest ride it to the hurtbox, which applies them once its
+	/// damage lands.
 	/// </summary>
-	public static DamageContext CarryAll(Effect[] effects, in DamageContext contact, float dose = 0, RandomNumberGenerator random = null)
+	public static DamageContext CarryAll(in ContactPayload payload, in DamageContext contact, RandomNumberGenerator random = null)
 	{
-		if (effects == null || effects.Length == 0) return contact;
-		var carried = contact with { Effects = effects, EffectDose = dose };
-		foreach (var effect in effects)
-			if (effect is { RidesHit: true } && effect.Rolls(random)) carried = effect.Carry(carried, dose);
+		if (payload.IsEmpty) return contact;
+		var carried = contact with { Payload = payload };
+		foreach (var effect in payload.Effects)
+			if (effect is { RidesHit: true } && effect.Rolls(random)) carried = effect.Carry(carried, payload.Level);
 		return carried;
 	}
 
 	/// <summary>Every entry's tooltip line, as <see cref="Describe"/>.</summary>
-	public static IEnumerable<string> DescribeAll(Effect[] effects, float dose = 0, AttackStats hit = default, int hits = 1)
+	public static IEnumerable<string> DescribeAll(Effect[] effects, int level = 0, AttackStats hit = default, int hits = 1)
 	{
 		foreach (var effect in effects ?? [])
-			if (effect != null && effect.Describe(dose, hit, hits) is { Length: > 0 } line)
+			if (effect != null && effect.Describe(level, hit, hits) is { Length: > 0 } line)
 				yield return effect.Chance < 1 ? $"{line} ({effect.Chance:P0} chance)" : line;
 	}
 }

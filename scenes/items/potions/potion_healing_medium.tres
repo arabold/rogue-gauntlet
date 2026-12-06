@@ -10,7 +10,7 @@ script = ExtResource("fx_2")
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
 Name = "Medium Potion of Healing"
-Points = 28.3333
+Points = 31.6667
 Seconds = 3.0
 
 [resource]

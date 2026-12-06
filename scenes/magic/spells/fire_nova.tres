@@ -10,6 +10,6 @@ DisplayName = "Fire Nova"
 ItemTitle = "of Fire Nova"
 Element = 1
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(49, 54, 60, 67, 73)
+ManaCostByLevel = PackedFloat32Array(49, 60, 69, 79, 90)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

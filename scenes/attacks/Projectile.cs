@@ -53,8 +53,7 @@ public partial class Projectile : Node3D, IPooledNode
 	private AttackIdentity _executionId;
 	private AttackIdentity _parentExecution;
 	private CombatFeedbackSettings? _feedback;
-	private Effect[] _effects = [];
-	private float _effectDose;
+	private ContactPayload _payload;
 	private AttackDefenseTraits _defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable;
 	private AttackDefenseTraits _areaDefenseTraits;
 	/// <summary>The releasing attack's impact, set by its executor before flight; unset projectiles use the default.</summary>
@@ -173,18 +172,17 @@ public partial class Projectile : Node3D, IPooledNode
 		_restrictedTarget = false;
 		EffectRoot = null;
 		Element = DamageElement.None;
-		_effects = []; _effectDose = 0;
+		_payload = default;
 		_parentExecution = default;
 		_attackerFaction = DamageSourceFlags.Environment;
 		SetHitBoxMonitoring(false, deferred: true);
 	}
 
-	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, Effect[] effects = null, float effectDose = 0)
+	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, ContactPayload payload = default)
 	{
 		_parentExecution = parentExecution;
 		_feedback = feedback;
-		_effects = effects ?? [];
-		_effectDose = effectDose;
+		_payload = payload;
 		_areaDefenseTraits = areaDefenseTraits;
 		_random.Seed = randomSeed;
 		_executionId = new AttackIdentity((ulong)GetInstanceId(), ++_projectileSequence);
@@ -415,7 +413,7 @@ public partial class Projectile : Node3D, IPooledNode
 					Critical = critical,
 					Feedback = _feedback
 			};
-			context = Effect.CarryAll(_effects, context, _effectDose, _random);
+			context = Effect.CarryAll(_payload, context, _random);
 
 			if (damageable is ICombatDamageable combatDamageable)
 			{
@@ -610,7 +608,7 @@ public partial class Projectile : Node3D, IPooledNode
 						Critical = critical,
 						Feedback = _feedback
 				};
-				if (landing) areaContext = Effect.CarryAll(_effects, areaContext, _effectDose, _random);
+				if (landing) areaContext = Effect.CarryAll(_payload, areaContext, _random);
 
 				if (damageable is ICombatDamageable areaCombatDamageable)
 				{
@@ -757,7 +755,7 @@ public partial class Projectile : Node3D, IPooledNode
 		_effectScale = 1f;
 		EffectRoot = null;
 		Element = DamageElement.None;
-		_effects = []; _effectDose = 0;
+		_payload = default;
 		_returnVersion++;
 		ImpactRadius = _defaultImpactRadius;
 		SplashDamageScale = _defaultSplashDamageScale;

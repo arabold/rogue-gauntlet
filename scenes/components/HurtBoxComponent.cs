@@ -251,8 +251,6 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
 		else if (pushes && !lethal)
 			MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
-		if (!isDefended && !lethal && contact.ExposeSeconds > 0 && Vulnerability?.Mark is { } mark)
-			mark.TryApply(Buffs?.Target, new EffectContext(contact.ExposeSeconds));
 		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random);
 
 		return isDefended ? Complete(defenseEval.Outcome, finalDamage) : Complete(DamageOutcome.Damaged, finalDamage);
@@ -265,9 +263,9 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	/// </summary>
 	private void ApplyEffects(in DamageContext contact, DamageSourceFlags attackerFaction, RandomNumberGenerator random)
 	{
-		if (Buffs == null || contact.Effects == null) return;
-		var context = new EffectContext(contact.EffectDose, contact.Amount, contact.OwnerNode, attackerFaction, random);
-		foreach (var effect in contact.Effects)
+		if (Buffs == null || contact.Payload.IsEmpty) return;
+		var context = new EffectContext(contact.Payload.Level, contact.Amount, contact.OwnerNode, attackerFaction, random);
+		foreach (var effect in contact.Payload.Effects)
 		{
 			if (effect == null || effect.RidesHit) continue;
 			bool applied = effect.TryApply(Buffs.Target, in context);

@@ -10,6 +10,6 @@ DisplayName = "Rockfall"
 ItemTitle = "of Rockfall"
 Element = 2
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(48, 55, 61, 66, 73)
+ManaCostByLevel = PackedFloat32Array(49, 60, 71, 81, 90)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

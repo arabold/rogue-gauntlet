@@ -28,7 +28,7 @@ Attack = SubResource("bite_attack")
 Style = &"bite"
 Duration = 0.6
 MinDamage = 2.0
-MaxDamage = 3.5
+MaxDamage = 4.0
 
 [sub_resource type="Resource" id="swoop_dash"]
 script = ExtResource("dash_profile")

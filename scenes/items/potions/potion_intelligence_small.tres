@@ -1,19 +1,12 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://dnf4tucojxwjd"]
 
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
-[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
+[ext_resource type="Script" path="res://scenes/buffs/AttributeEffect.cs" id="fx_1"]
 
-[ext_resource type="Script" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
-[sub_resource type="Resource" id="modifier_1"]
-script = ExtResource("mod")
-Stat = 3
-Value = 2.0
-
-[sub_resource type="Resource" id="Buff"]
-script = ExtResource("fx_2")
-Name = "Small Potion of Intelligence"
-Modifiers = [SubResource("modifier_1")]
-Seconds = 20.0
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("fx_1")
+Attribute = 3
+Points = 1.0
 
 [resource]
 script = ExtResource("item")
@@ -21,7 +14,7 @@ TypeId = "potion.intelligence"
 TrueName = "Small Potion of Intelligence"
 AppearanceForm = "small"
 UnidentifiedNameTemplate = "small {descriptor} potion"
-Effects = [SubResource("Buff")]
+Effects = [SubResource("Effect")]
 Name = "Small Potion of Intelligence"
 Value = 125
 IsStackable = true

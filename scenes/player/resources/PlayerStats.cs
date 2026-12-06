@@ -330,6 +330,26 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		EmitSignalLeveledUp(XpLevel);
 	}
 
+	/// <summary>
+	/// Raises the base of a primary <paramref name="attribute"/> for good, as a level does, and current health by as much
+	/// as its maximum grew, so the gain never heals damage taken. False for any other stat.
+	/// </summary>
+	public bool RaiseAttribute(StatType attribute, float points)
+	{
+		float maxHealth = MaxHealth;
+		switch (attribute)
+		{
+			case StatType.Strength: BaseStrength += points; break;
+			case StatType.Dexterity: BaseDexterity += points; break;
+			case StatType.Vitality: BaseVitality += points; break;
+			case StatType.Intelligence: BaseIntelligence += points; break;
+			default: return false;
+		}
+		Health += MaxHealth - maxHealth;
+		EmitChanged();
+		return true;
+	}
+
 	// Method to increase the gold
 	public void AddGold(int gold)
 	{

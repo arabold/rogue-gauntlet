@@ -39,7 +39,7 @@ Attack = SubResource("bite_attack")
 Style = &"bite"
 Duration = 0.66
 MinDamage = 2.5
-MaxDamage = 5.0
+MaxDamage = 5.5
 
 [sub_resource type="Resource" id="lunge_dash"]
 script = ExtResource("dash_profile")

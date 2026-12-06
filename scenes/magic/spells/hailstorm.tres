@@ -10,6 +10,6 @@ DisplayName = "Hailstorm"
 ItemTitle = "of Hail"
 Element = 4
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(45, 44, 56, 67, 67)
+ManaCostByLevel = PackedFloat32Array(43, 43, 68, 73, 78)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

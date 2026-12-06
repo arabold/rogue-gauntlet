@@ -10,7 +10,7 @@ script = ExtResource("1_launcher")
 Shot = NodePath("Shot")
 ClickEffect = NodePath("Model/MouthGlow")
 Damage = 2
-DamagePerDepth = 0.4
+DamagePerDepth = 0.52
 
 [node name="Model" parent="." instance=ExtResource("model")]
 

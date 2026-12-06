@@ -10,6 +10,6 @@ DisplayName = "Gust"
 ItemTitle = "of Gusts"
 Element = 3
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(48, 55, 61, 66, 73)
+ManaCostByLevel = PackedFloat32Array(50, 61, 72, 81, 91)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

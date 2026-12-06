@@ -280,7 +280,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 				// A splash is escaped like any spell area, not dodged through, but a raised guard still holds it.
 				projectile.Initialize(start, displacement.Normalized(), Definition.ProjectileSpeed, displacement.Length() + .5f, release.Hit,
 					release.Caster, areaDefenseTraits: AttackDefenseTraits.Guardable, randomSeed: release.Random.Randi(), parentExecution: release.Parent,
-					effects: release.Payload.Effects, effectDose: release.Payload.Dose);
+					payload: release.Payload);
 				// The spell's entries, not a weapon's default poise; the projectile's splash carries none.
 				projectile.Impact = new AttackImpact(0, 0);
 				FireballSpell.ConfigureProjectileVisual(projectile, level);

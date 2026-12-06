@@ -27,17 +27,12 @@ public partial class LingeringAreaDefinition : SpellContactDefinition
 	[Export] public float RepelSeconds { get; set; } = .8f;
 	/// <summary>Ice Wall: metres each hit shoves an enemy back out of the ring.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float RepelPush { get; set; } = 1.1f;
-	/// <summary>
-	/// Seconds each damaging contact (a shard, touch or repel) exposes the monster it hits
-	/// (<see cref="HitVulnerabilityProfile.Exposed"/>), so a monster that stays in the field stays exposed; 0 exposes nothing.
-	/// </summary>
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public float ExposeSeconds { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
 		return !string.IsNullOrWhiteSpace(SpellName) && System.Enum.IsDefined(Kind) && i >= 0 && i < LevelCount
-			&& SpellLevels.IsValidExposure(ExposeSeconds) && IsValidPayload(i)
+			&& IsValidPayload
 			&& float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
 			&& float.IsFinite(FlameContactRadius) && FlameContactRadius > 0
@@ -59,8 +54,7 @@ public partial class LingeringAreaDefinition : SpellContactDefinition
 			_ => " per touch",
 		};
 		var lines = new List<string> { hit };
-		if (PayloadAt(power.Level).Describe(contact) is { } effect) lines.Add(effect);
-		if (ExposeSeconds > 0) lines.Add(SpellLevels.Marks(ExposeSeconds));
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, contact));
 		return lines;
 	}
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Crowd control, wards and marks measured in the combat harness, for the balance model in params.py: MAGIC `freeze`,
-POISE `hold`, the push's price (`spells.push_seconds`), how many hits a ward soaks, and EXPOSED `follow`. `simulate.py calibrate`
+POISE `hold`, the push's price (`spells.push_seconds`), how many hits a ward soaks, and VULNERABLE `follow`. `simulate.py calibrate`
 reads these traces too.
 
 Each scenario stages a pack of three monsters spawned 4 m around the hero in segments: every `spawn` starts one, and
@@ -265,13 +265,13 @@ def wards(paths) -> dict[str, dict]:
 
 def marks(paths) -> dict:
     """
-    How much the hero's missiles followed up the marks its area spells left (EXPOSED): the marking casts (spells with
-    ExposeSeconds, cast or not), the darts of its wand or staff that damaged a monster, those that struck one marked,
-    and `follow` = the marked darts' focus hits over what each cast's mark would gather if the focus fired at marked
-    monsters for all its ExposeSeconds (`missile_rate` of the focus kind the trace equipped last). Reads playtest logs
+    How much the hero's missiles followed up the marks its area spells left (VULNERABLE): the marking casts (spells
+    with a mark entry, cast or not), the darts of its wand or staff that damaged a monster, those that struck one
+    Vulnerable, and `follow` = those darts' focus hits over what each cast's mark would gather if the focus fired at
+    marked monsters for all its seconds (`missile_rate` of the focus kind the trace equipped last). Reads playtest logs
     as well as harness traces; `recorded` is false for logs from before hits carried `exposed`, which cannot tell.
     """
-    exposes = {s.title: s.values["ExposeSeconds"] for s in S.SP.catalog().values() if s.values.get("ExposeSeconds")}
+    exposes = {s.title: s.marked(1) for s in S.SP.catalog().values() if s.of("mark")}
     casts, seconds, darts, marked, kind, recorded = 0, 0.0, 0, 0, None, False
     for path in paths:
         focus = set()
@@ -298,7 +298,7 @@ def marks(paths) -> dict:
 
 
 def report(paths):
-    """Print what the traces measured against the model's MAGIC and EXPOSED values."""
+    """Print what the traces measured against the model's MAGIC and VULNERABLE values."""
     results = prevented(paths)
     rows = []
     for key, r in sorted(results.items(), key=lambda item: item[1]["label"]):
@@ -328,7 +328,7 @@ def report(paths):
         print(f"Marks: {mark['casts']} marking casts, but no dart recorded whether it struck a marked monster")
     elif mark["casts"]:
         print(f"Marks: {mark['casts']} marking casts, {mark['marked']} of {mark['darts']} {mark['kind']} darts struck a "
-              f"marked monster: follow {mark.get('follow', math.nan):.2f} (model EXPOSED follow {P.EXPOSED.get('follow', '-')})")
+              f"marked monster: follow {mark.get('follow', math.nan):.2f} (model VULNERABLE follow {P.VULNERABLE.get('follow', '-')})")
 
 
 if __name__ == "__main__":

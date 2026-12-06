@@ -15,7 +15,7 @@ using static GdUnit4.Assertions;
 public partial class FrostNovaCombatTest
 {
 	/// <summary>The nova's freeze entry.</summary>
-	private static StateEffect Freeze(AreaDamageSpell frost) => frost.Definition.Effects.OfType<StateEffect>().Single();
+	private static StateEffect Freeze(AreaDamageSpell frost) => frost.Definition.Effects.OfType<StateEffect>().Single(effect => effect.State == ActorState.Stunned);
 
 	private sealed class ChipBlock : IDefenseEvaluator
 	{
@@ -63,16 +63,16 @@ public partial class FrostNovaCombatTest
 		TestFactories.PrepareCombatMonster(held); TestFactories.PrepareCombatMonster(free);
 		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
 		var freeze = Freeze(frost);
-		held.BuffController.ApplyBuff(freeze, new EffectContext(8));
+		held.BuffController.ApplyBuff(new StateEffect { State = freeze.State, Seconds = 8, Look = freeze.Look });
 		float amount = TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]);
 		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 3 })).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => held.HealthComponent.CurrentHealth < 50 && free.HealthComponent.CurrentHealth < 50);
 		AssertFloat(free.HealthComponent.CurrentHealth).IsEqualApprox(50 - amount, .01);
 		AssertFloat(held.HealthComponent.CurrentHealth).IsEqualApprox(50 - amount * StateEffect.VulnerableDamageScale, .01);
 		// The nova's own freeze refreshes the one already there: one activation, still the longer of the two.
-		var freezes = held.BuffController.ActiveBuffs.Where(buff => buff.Effect == freeze).ToArray();
+		var freezes = held.BuffController.ActiveBuffs.Where(buff => buff.Effect.Look == freeze.Look).ToArray();
 		AssertInt(freezes.Length).IsEqual(1);
-		AssertFloat(freezes[0].RemainingDuration).IsGreater(frost.Definition.DoseByLevel[0]);
+		AssertFloat(freezes[0].RemainingDuration).IsGreater(freeze.AmountAt(1));
 		AssertBool(free.BuffController.HasCondition(freeze.Look)).IsTrue();
 	}
 

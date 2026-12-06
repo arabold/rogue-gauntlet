@@ -42,8 +42,8 @@ MaximumStartAngle = 45.0
 Attack = SubResource("cleave_swing")
 Style = &"cleave"
 Duration = 1.5
-MinDamage = 11.0
-MaxDamage = 23.0
+MinDamage = 12.5
+MaxDamage = 26.0
 
 [sub_resource type="Resource" id="call_imps"]
 resource_name = "Call Imps"

@@ -10,6 +10,6 @@ DisplayName = "Thunderstorm"
 ItemTitle = "of Thunderstorms"
 Element = 3
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(48, 54, 61, 67, 74)
+ManaCostByLevel = PackedFloat32Array(49, 60, 71, 81, 91)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

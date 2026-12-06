@@ -98,7 +98,8 @@ public class CombatPositioningTest
 		minion.MovementComponent.SetLookAtDirection(Vector3.Forward);
 		minion.HealthComponent.SetHealth(100, 100); // death would clear the mark
 		var poise = minion.HurtBoxComponent.Poise;
-		var mark = Contact(harness.Player, 2, 0, Vector3.Back, DamageDeliveryKind.AreaImpact) with { ExposeSeconds = 1 };
+		var mark = Contact(harness.Player, 2, 0, Vector3.Back, DamageDeliveryKind.AreaImpact) with { Payload = new ContactPayload(
+			[new StateEffect { State = ActorState.Vulnerable, Seconds = 1, Look = minion.HurtBoxComponent.Vulnerability.Exposed }]) };
 		var fill = minion.GetNode<FloatingHealthBar>("Nameplate/FloatingHealthBar").HealthBar;
 		float vulnerable = 2 * StateEffect.VulnerableDamageScale;
 

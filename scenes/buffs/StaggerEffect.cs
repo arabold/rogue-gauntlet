@@ -10,13 +10,13 @@ public partial class StaggerEffect : Effect
 {
 	[Export(PropertyHint.Range, "0,100,0.5,or_greater")] public float Poise { get; set; } = 10;
 
-	public override float Dose => Poise;
+	public override float Amount => Poise;
 	public override bool RidesHit => true;
-	public override bool IsValid => base.IsValid && float.IsFinite(Poise) && Poise >= 0;
+	protected override bool IsValidAmount(float amount) => float.IsFinite(amount) && amount >= 0;
 
-	public override DamageContext Carry(in DamageContext contact, float dose) =>
-		contact with { PoiseDamage = contact.PoiseDamage + AmountAt(dose) };
+	public override DamageContext Carry(in DamageContext contact, int level) =>
+		contact with { PoiseDamage = contact.PoiseDamage + AmountAt(level) };
 
-	public override string Describe(float dose = 0, AttackStats hit = default, int hits = 1) =>
-		SpellLevels.Staggers(AmountAt(dose));
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) =>
+		SpellLevels.Staggers(AmountAt(level));
 }

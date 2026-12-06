@@ -8,7 +8,7 @@
 script = ExtResource("fx_1")
 Name = "Small Potion of Poison"
 Look = ExtResource("poisoned")
-Points = -3
+Points = -4
 Ticks = 0.5
 Seconds = 10.0
 

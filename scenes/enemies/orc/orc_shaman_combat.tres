@@ -37,7 +37,7 @@ Attack = SubResource("volley_attack")
 Style = &"staff.cast"
 Duration = 1.1
 MinDamage = 0.5
-MaxDamage = 1.0
+MaxDamage = 1.5
 
 [sub_resource type="Resource" id="allies"]
 script = ExtResource("ally")

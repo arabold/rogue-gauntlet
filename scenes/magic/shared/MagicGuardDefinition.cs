@@ -15,7 +15,7 @@ public partial class MagicGuardDefinition : SpellContactDefinition
 		int i = level - 1;
 		return !string.IsNullOrWhiteSpace(SpellName) && i >= 0 && i < LevelCount
 			&& float.IsFinite(CapacityScaleByLevel[i]) && CapacityScaleByLevel[i] > 0
-			&& float.IsFinite(ReflectionByLevel[i]) && ReflectionByLevel[i] >= 0 && IsValidPayload(i);
+			&& float.IsFinite(ReflectionByLevel[i]) && ReflectionByLevel[i] >= 0 && IsValidPayload;
 	}
 
 	/// <summary>How much damage the guard absorbs, how much of it reflects, and the effect the reflected hit carries.</summary>

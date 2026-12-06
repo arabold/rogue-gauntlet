@@ -1,18 +1,11 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://dsyy4q24rthif"]
 
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
-[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
+[ext_resource type="Script" path="res://scenes/buffs/AttributeEffect.cs" id="fx_1"]
 
-[ext_resource type="Script" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
-[sub_resource type="Resource" id="modifier_1"]
-script = ExtResource("mod")
-Value = 4.0
-
-[sub_resource type="Resource" id="Buff"]
-script = ExtResource("fx_2")
-Name = "Medium Potion of Strength"
-Modifiers = [SubResource("modifier_1")]
-Seconds = 25.0
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("fx_1")
+Points = 2.0
 
 [resource]
 script = ExtResource("item")
@@ -21,7 +14,7 @@ TypeId = "potion.strength"
 TrueName = "Medium Potion of Strength"
 AppearanceForm = "medium"
 UnidentifiedNameTemplate = "medium {descriptor} potion"
-Effects = [SubResource("Buff")]
+Effects = [SubResource("Effect")]
 Name = "Medium Potion of Strength"
 Value = 200
 IsStackable = true

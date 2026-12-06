@@ -234,12 +234,16 @@ def monsters(match=None) -> Group:
         cooldown = snap(target.cycle, 0.05)
         duration = pf.get(primary, "Duration")
         share = _contact_share(d, pf.get(primary, "Style"))
+        windup_now = windup = target.windup
         if share:
             # The clip plays over Duration, so its contact lands at the archetype's wind-up, or the attack tier's minimum
-            # when that is longer; within 0.02 s of the authored Duration the authored timing stands.
+            # when that is longer; within 0.02 s of the authored Duration the authored timing stands. Threat prices the
+            # wind-up the monster ends up with, since quick tells are avoided less (REACTION).
+            windup_now = duration * share
             windup = max(target.windup, _minimum_windup(pf, primary))
             if abs(windup / share - duration) > 0.02:
                 duration = round(windup / share, 2)
+            windup = duration * share
             g.add(f"{name}: {pf.get(primary, 'resource_name') or primary.id}", pf, primary, "Duration", duration)
         else:
             g.note(f"{name}: no attack animation binding for style {pf.get(primary, 'Style')!r}; wind-up not derived")
@@ -247,11 +251,11 @@ def monsters(match=None) -> Group:
         speed = round(target.speed * float(d.get(s, "SpeedScale", 1.0)), 1)
         derived = replace(target, hp=float(max(1, round(target.hp))), armor=snap(target.armor, 0.5),
                           hit=(lo + hi) / 2 * dart_scale * darts, cycle=max(cooldown, duration),
-                          speed=speed, darts=darts)
+                          speed=speed, darts=darts, windup=windup)
         old_lo, old_hi, old_cooldown = pf.get(primary, "MinDamage"), pf.get(primary, "MaxDamage"), pf.get(primary, "Cooldown")
         now = replace(target, hp=d.get(s, "MaxHealth"), armor=d.get(s, "Armor"),
-                      hit=(old_lo + old_hi) / 2 * dart_scale * darts, cycle=max(old_cooldown, duration),
-                      speed=d.get(s, "MoveSpeed"), darts=darts)
+                      hit=(old_lo + old_hi) / 2 * dart_scale * darts, cycle=max(old_cooldown, pf.get(primary, "Duration")),
+                      speed=d.get(s, "MoveSpeed"), darts=darts, windup=windup_now)
         threat = M.threat_level(derived)
 
         g.add(name, d, s, "MaxHealth", derived.hp)
@@ -627,7 +631,13 @@ def spells(match=None) -> Group:
         else:
             series, notes = SP.derive(s)
             for key, values in series.items():
-                g.add(s.title, s.combat_file, s.combat, key, values)
+                if key == SP.EFFECT:  # the dosed entry's own ladder
+                    if s.effect is None:
+                        g.note(f"{s.title}: params.SPELL_LEVELS doses an effect, but it lists none")
+                        continue
+                    g.add(s.title, s.effect.file, s.effect.section, "AmountByLevel", values)
+                else:
+                    g.add(s.title, s.combat_file, s.combat, key, values)
             for note in notes:
                 g.note(f"{s.title} {note}")
             s = replace(s, values=s.values | series)  # priced on the series as written, so one run settles the mana
@@ -638,7 +648,7 @@ def spells(match=None) -> Group:
         worth = [s.value(level, pack) for level in levels]
         parts = [[part / w for part, w in zip(values, worth)] for values in (
             [s.damage(level, pack) for level in levels], [s.control(level, pack) for level in levels],
-            [s.mark()] * len(levels))]
+            [s.mark(level, pack) for level in levels])]
         lone = {archetype: [s.lone(level, archetype) / w for level, w in zip(levels, worth)]
                 for archetype in ("standard", "boss")}
         floor = P.MAGIC["lone"]["aimed" if s.aimed else "area"] if s.aimed or s.kind in SP.AREA_KINDS else None
@@ -870,30 +880,35 @@ def curses(match=None) -> Group:
 
 # --- Supplies -------------------------------------------------------------------------------------
 
-def _buffs(file: R.TextResource, section: R.Section, script: str = "HealingBuff", seen=None):
-    """Every buff of class `script` a consumable reaches through its references (its own buff or its spell's effect)."""
+def _entries(file: R.TextResource, section: R.Section, script: str = "HealthOverTime", keys=None, seen=None):
+    """
+    Every effect entry of class `script` a consumable reaches through its references (its own list, its spell's), from
+    its `keys` only when given (a food's `Effects` or its `Spoiled`).
+    """
     seen = seen if seen is not None else set()
     if (file.path, section.start) in seen:
         return []
     seen.add((file.path, section.start))
     found = [(file, section)] if (file.script_of(section) or "").endswith(f"/{script}.cs") else []
     for key in section.props:
-        if key == "script" or key.startswith("metadata/"):
+        if key == "script" or key.startswith("metadata/") or keys is not None and key not in keys:
             continue
         value = file.get(section, key)
         for ref in value if isinstance(value, list) else [value]:
             if not isinstance(ref, R.Ref) or (ref.kind == "ExtResource" and not file.ext_path(ref.id).endswith(".tres")):
                 continue
-            found += _buffs(*file.follow(ref), script, seen)
+            found += _entries(*file.follow(ref), script, seen=seen)
     return found
 
 
-def _ticks(file: R.TextResource, buff: R.Section) -> int:
-    return max(1, round(file.get(buff, "Duration", 1.0) * file.get(buff, "TicksPerSecond", 1.0)))
+def _ticks(file: R.TextResource, entry: R.Section) -> int:
+    """A health over time entry's ticks: its seconds times its ticks a second."""
+    return max(1, round(file.get(entry, "Seconds", 1.0) * file.get(entry, "Ticks", 1.0)))
 
 
 POTION_POOL = "res://scenes/items/loot/pools/potions.tres"
 HEALING_POTION = "potion.healing"
+ATTRIBUTE_POTIONS = ("potion.strength", "potion.dexterity", "potion.vitality", "potion.intelligence")
 TRAP_SCENE = "res://scenes/props/traps/pressure_plate_spikes.tscn"
 TRAP_PLACEMENT = "res://scenes/levels/generators/MapGenerator.Loot.cs"
 LAUNCHER_SCENES = "scenes/props/traps/launchers/*.tscn"
@@ -1008,8 +1023,9 @@ def _portion(food: R.TextResource) -> str:
 
 def supplies(match=None) -> Group:
     """
-    Healing potions and food restore their model's points, spread over their buff's ticks. Every potion drops in its
-    size's band (its placement); healing potions also take their size's weight.
+    Healing potions and food restore their model's points, spread over their health over time entry's ticks. Every
+    potion drops in its size's band (its placement); healing potions also take their size's weight. Attribute potions
+    raise their size's points and drop at every depth with their size's weight.
     """
     g = Group("Supplies", headers=["item", "heals", "derived"])
     items = [(f, M.potion_points(f.get(f.main, "AppearanceForm"))) for f in _potions()
@@ -1019,10 +1035,18 @@ def supplies(match=None) -> Group:
         if not _selected(f.path, match):
             continue
         name = f.get(f.main, "Name") or f.path.stem
-        for bf, buff in _buffs(f, f.main):
-            ticks = _ticks(bf, buff)
-            g.add(name, bf, buff, "HealthPointsPerTick", round(points / ticks, 4))
-            g.rows.append([name, f"{bf.get(buff, 'HealthPointsPerTick', 0.0) * ticks:.0f}", f"{points}"])
+        for bf, entry in _entries(f, f.main, keys=("Effects", "Spell")):
+            if bf.get(entry, "Points", 0.0) <= 0:
+                continue
+            ticks = _ticks(bf, entry)
+            g.add(name, bf, entry, "Points", round(points / ticks, 4))
+            g.rows.append([name, f"{bf.get(entry, 'Points', 0.0) * ticks:.0f}", f"{points}"])
+    attribute_sizes = P.SUPPLY["attribute_potions"]["sizes"]
+    for f in _potions():
+        if f.get(f.main, "TypeId") in ATTRIBUTE_POTIONS and _selected(f.path, match):
+            name = f.get(f.main, "Name") or f.path.stem
+            for bf, entry in _entries(f, f.main, script="AttributeEffect", keys=("Effects",)):
+                g.add(name, bf, entry, "Points", float(attribute_sizes[f.get(f.main, "AppearanceForm")]["points"]), exact=True)
     pool = R.load(POTION_POOL)
     if _selected(pool.path, match):
         for ef, entry, itf, it in _pool_items(pool):
@@ -1035,12 +1059,16 @@ def supplies(match=None) -> Group:
                 g.note(f"{label}: give its pool entry a placement for the model's band to land in")
                 continue
             pf, ps = ef.follow(placement)
-            from_tier, from_floor = W.tier_floor(size["intro"])
-            until_tier, until_floor = W.tier_floor(size["last"]) if size["last"] else (0, 0)
+            kind = itf.get(it, "TypeId")
+            attribute = kind in ATTRIBUTE_POTIONS
+            from_tier, from_floor = W.tier_floor(1 if attribute else size["intro"])
+            until_tier, until_floor = W.tier_floor(size["last"]) if size["last"] and not attribute else (0, 0)
             for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
                 g.add(label, pf, ps, key, target, exact=True)
-            if itf.get(it, "TypeId") == HEALING_POTION:
+            if kind == HEALING_POTION:
                 g.add(label, ef, entry, "Weight", float(size["weight"]))
+            elif attribute:
+                g.add(label, ef, entry, "Weight", float(attribute_sizes[itf.get(it, "AppearanceForm")]["weight"]))
     return g
 
 
@@ -1052,40 +1080,39 @@ STATUS_POTIONS = {"potion.poison": "poison", "potion.blindness": "blindness", "p
 def statuses(match=None) -> Group:
     """
     Poison potions and spoiled food take their model's points in whole ticks over the model's poison time; blindness
-    and confusion potions last their size's seconds. Foods of one portion share one spoiled-food poison.
+    and confusion potions last their size's seconds.
     """
     g = Group("Statuses", headers=["item", "now", "derived"])
     seconds, ticks = P.STATUS["poison_seconds"], P.STATUS["poison_ticks"]
     done = set()
 
-    def poison(label: str, bf: R.TextResource, buff: R.Section, per_tick: int):
+    def poison(label: str, bf: R.TextResource, entry: R.Section, per_tick: int):
         points = per_tick * ticks
-        g.add(label, bf, buff, "DamagePointsPerTick", per_tick, exact=True)
-        g.add(label, bf, buff, "Duration", seconds)
-        g.add(label, bf, buff, "TicksPerSecond", ticks / seconds)
-        if (bf.path, buff.start) not in done:  # foods of one portion share their poison
-            done.add((bf.path, buff.start))
-            now = bf.get(buff, "DamagePointsPerTick", 0) * _ticks(bf, buff)
-            g.rows.append([label, f"{now:g} over {bf.get(buff, 'Duration', 1.0):g} s", f"{points} over {seconds:g} s"])
+        g.add(label, bf, entry, "Points", -per_tick, exact=True)
+        g.add(label, bf, entry, "Seconds", seconds)
+        g.add(label, bf, entry, "Ticks", ticks / seconds)
+        if (bf.path, entry.start) not in done:
+            done.add((bf.path, entry.start))
+            now = -bf.get(entry, "Points", 0) * _ticks(bf, entry)
+            g.rows.append([label, f"{now:g} over {bf.get(entry, 'Seconds', 1.0):g} s", f"{points} over {seconds:g} s"])
 
     for f in _potions():
         kind = STATUS_POTIONS.get(f.get(f.main, "TypeId"))
         if kind is None or not _selected(f.path, match):
             continue
         size, label = f.get(f.main, "AppearanceForm"), f.get(f.main, "Name") or f.path.stem
-        for bf, buff in _buffs(f, f.main, "PoisonBuff" if kind == "poison" else "Buff"):
+        for bf, entry in _entries(f, f.main, "HealthOverTime" if kind == "poison" else "StateEffect", ("Effects",)):
             if kind == "poison":
-                poison(label, bf, buff, M.poison_per_tick(size))
+                poison(label, bf, entry, M.poison_per_tick(size))
                 continue
-            g.add(label, bf, buff, "Duration", float(P.STATUS[kind][size]))
-            g.rows.append([label, f"{bf.get(buff, 'Duration', 1.0):g} s", f"{P.STATUS[kind][size]} s"])
+            g.add(label, bf, entry, "Seconds", float(P.STATUS[kind][size]))
+            g.rows.append([label, f"{bf.get(entry, 'Seconds', 1.0):g} s", f"{P.STATUS[kind][size]} s"])
     for f in _foods():
-        ref = f.get(f.main, "PoisonEffect")
-        if not isinstance(ref, R.Ref) or not _selected(f.path, match):
+        if not _selected(f.path, match):
             continue
-        bf, buff = f.follow(ref)
         portion = _portion(f)
-        poison(f"{bf.get(buff, 'Name') or bf.path.stem} ({portion})", bf, buff, M.food_poison_per_tick(portion))
+        for bf, entry in _entries(f, f.main, keys=("Spoiled",)):
+            poison(f"{f.get(f.main, 'Name') or f.path.stem} ({portion})", bf, entry, M.food_poison_per_tick(portion))
     return g
 
 

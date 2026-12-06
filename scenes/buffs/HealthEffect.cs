@@ -16,15 +16,17 @@ public partial class HealthEffect : Effect
 	/// <summary>The element a loss strikes with; None is physical.</summary>
 	[Export] public DamageElement Element { get; set; }
 
-	public override float Dose => Points;
+	public override float Amount => Points;
 
-	public override bool IsValid => base.IsValid && float.IsFinite(Points) && Points != 0
-		&& (!OfMaxHealth || Mathf.Abs(Points) <= 1) && System.Enum.IsDefined(Element);
+	public override bool IsValid => base.IsValid && System.Enum.IsDefined(Element);
+
+	protected override bool IsValidAmount(float amount) =>
+		float.IsFinite(amount) && amount != 0 && (!OfMaxHealth || Mathf.Abs(amount) <= 1);
 
 	protected override bool Apply(IBuffTarget target, in EffectContext context)
 	{
 		if (target.Health is not { IsDead: false } health) return false;
-		float points = AmountAt(context.Dose) * (OfMaxHealth ? health.MaxHealth : 1);
+		float points = AmountAt(context.Level) * (OfMaxHealth ? health.MaxHealth : 1);
 		if (points > 0) health.Heal(points);
 		else Strike(target, -points, Element, context.Origin, context.Faction);
 		return true;
@@ -34,9 +36,9 @@ public partial class HealthEffect : Effect
 	public override bool IsUsefulOn(IBuffTarget target) =>
 		Points < 0 || target?.Health is { IsDead: false, Fraction: < 1 };
 
-	public override string Describe(float dose = 0, AttackStats hit = default, int hits = 1)
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1)
 	{
-		float points = AmountAt(dose);
+		float points = AmountAt(level);
 		string amount = OfMaxHealth ? $"{Mathf.Abs(points) * 100:0}% of maximum health" : $"{SpellLevels.Points(Mathf.Abs(points))}";
 		return points > 0 ? $"Heals {amount}" : $"Deals {amount} damage";
 	}

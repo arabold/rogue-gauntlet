@@ -10,13 +10,13 @@ public partial class PushEffect : Effect
 {
 	[Export(PropertyHint.Range, "-10,10,0.05,or_greater,or_less,suffix:m")] public float Metres { get; set; } = 1;
 
-	public override float Dose => Metres;
+	public override float Amount => Metres;
 	public override bool RidesHit => true;
-	public override bool IsValid => base.IsValid && float.IsFinite(Metres) && Metres != 0;
+	protected override bool IsValidAmount(float amount) => float.IsFinite(amount) && amount != 0;
 
-	public override DamageContext Carry(in DamageContext contact, float dose) =>
-		contact with { ForcedPush = contact.ForcedPush + AmountAt(dose) };
+	public override DamageContext Carry(in DamageContext contact, int level) =>
+		contact with { ForcedPush = contact.ForcedPush + AmountAt(level) };
 
-	public override string Describe(float dose = 0, AttackStats hit = default, int hits = 1) =>
-		SpellLevels.Pushes(AmountAt(dose) * hits);
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) =>
+		SpellLevels.Pushes(AmountAt(level) * hits);
 }

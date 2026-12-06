@@ -10,6 +10,6 @@ DisplayName = "Fire Serpent"
 ItemTitle = "of the Fire Serpent"
 Element = 1
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(45, 54, 58, 67, 71)
+ManaCostByLevel = PackedFloat32Array(46, 58, 71, 79, 87)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

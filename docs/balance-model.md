@@ -38,8 +38,9 @@ The target depths date from the 24-depth run of three-floor realms, where depth 
 gatekeeper and 25 the win; they still need re-keying to the gatekeepers on depths 5, 10, 15, 20, 23 and 25 (see
 [remaining work](#remaining-work)). The skill values are preliminary (see [calibration](#calibration)): *skilled* is
 one developer's profile, avoidance measured in the combat arena against slow monsters and efficiency over four floor
-playtests, and the other tiers keep their earlier spacing. The melee column holds against monsters slow enough for full
-[footwork](#combat-rules-the-model-assumes); faster ones are avoided less. Since footwork caps everyone's melee
+playtests, and the other tiers keep their earlier spacing. The columns hold at the wind-ups they were measured
+against and the melee column against monsters slow enough for full [footwork](#combat-rules-the-model-assumes);
+quicker tells and faster monsters are avoided less. Since footwork caps everyone's melee
 avoidance against fast monsters, skill spreads the outcomes less than the targets ask, and fast heroes (light armor)
 gain the most from skill, heavy ones the least.
 
@@ -65,6 +66,15 @@ gain the most from skill, heavy ones the least.
   and not at all once it is as fast (`model.footwork`, `ENGAGEMENT["footwork"]`). Fitted to playtests in which rats at
   0.56 of the hero's speed were avoided six times as often as at 0.87, with the same bite. The hero cannot step away
   from rats, which outrun it, and heavy armor's slowdown costs footwork against everything.
+- **Quick tells are avoided less.** A person avoids only the attacks they act on in time, so avoidance scales with the
+  share of the tier's reactions that come before an attack's contact (`model.reaction`, `REACTION`): reactions spread
+  normally around the tier's `react` (0.50 s novice to 0.32 s expert, 0.25 s spread), and the `SKILL` shares hold at
+  the wind-ups the arena measured them against (0.52 s melee, 0.63 s ranged, 0.66 s homing). Fitted to one skilled
+  player's playtests, in which the same skeletons' blows were avoided 69% at a 0.52 s wind-up and 41% at 0.35 s; the
+  other tiers' spacing is unmeasured. A regular hero thus avoids about 57% as many 0.35 s blows as 0.52 s ones, a
+  novice 52%, an expert 69%. A monster's hit stays sized to the hero's health, so `derive` prices a quick tell in
+  threat: more XP and a bigger share of the floor budget. Area attacks keep their measured share. The rats footwork was fitted to were avoided
+  mostly by spacing, so the model may undercount how well a hero escapes slow monsters with quick tells.
 - **Class and armor bonuses remove a share of the hits that skill lets through.** If they added to the avoid chance
   instead, the same +5% dodge would be worth far more to an expert than to a novice.
 
@@ -78,6 +88,10 @@ class follows the same curves:
   **Intelligence:** +3% missile and spell damage per point above 10; mana `= 20 + 5 × Intelligence`, regenerating
   2% of the maximum per second. Every class has mana; only a wand or staff spends it.
 - Each level adds one attribute point, split by class (`growth` in `params.py`).
+- **Attribute potions** raise one attribute for good, +1, +2 or +3 by size, every size at every depth at odds of
+  4:2:1 (`SUPPLY["attribute_potions"]`). The hero finds about one a floor early and 0.6 late (measured with
+  `supply`, about 19 a run) and drinks each, so the expected hero gains about 7 points of every attribute by the
+  last floor (`model.potion_attribute_points`), on top of its levels.
 - **Supplies:** healing potions heal fixed points, so a size is worth less as the hero grows and the next size takes
   over: each size heals a set share of the expected hero's health where it arrives (`SUPPLY["potion_sizes"]`), and
   small ones stop once large ones are near. The hero finds about half a healing potion per floor early, rising to one
@@ -123,10 +137,9 @@ stronger two-handed weapon than its best one-handed one.
 - **Hit reactions** (`POISE`): monster attacks commit halfway through their wind-up, after which only a poise break
   stops them. A hit removes poise by its weapon kind's hit share, blunt weapons more; monsters hold a few such hits by
   archetype (gatekeepers the most, rats none), and each break grows the next meter for a while. Only two-handed blunt
-  weapons push on a stagger. The simulator gives gatekeepers their meter: direct hits wear it, twice as fast while
-  [Exposed](combat-system.md#facing-and-sneak-attacks), a push it resists wears it by `push` (8) per metre
+  weapons push on a stagger. The simulator gives gatekeepers their meter: direct hits wear it, a push it resists wears it by `push` (8) per metre
   (`ResistedPushPoise`, unmeasured), and a break stops its attacks for `stagger` seconds. A staggered monster, and
-  one a freeze holds, takes direct hits `staggered` (1.5×) harder: the punish window (`HitVulnerabilityProfile`). It leaves out the meter's regeneration, and a scripted harness fight has not broken the
+  one a freeze holds, is [Vulnerable](#vulnerable) meanwhile: the punish window. It leaves out the meter's regeneration, and a scripted harness fight has not broken the
   Warden yet ([combat roles plan](specs/combat-roles-plan.md)). Other monsters break only by a spell's stagger
   (below); a weapon's staggers of them and their lost attacks are not counted, and playtests measure them as uptime.
 - **Heavy attack** (`HEAVY`): K with any melee weapon lands 2.5× the weapon's base hit (2.14× the combo-average hit
@@ -138,9 +151,9 @@ stronger two-handed weapon than its best one-handed one.
   it whenever it is ready. Ranged weapons have none; the crossbow's special bolts and a focus's spell take the key ([combat roles plan](specs/combat-roles-plan.md)).
 - **Special bolts** (`BOLTS`): K with a crossbow fires one bolt of the loaded stack ([special
   bolts](weapon-attack-system.md#special-bolts)). Each kind is priced in crossbow hits: its scale on the target, the
-  hits it adds on the rest of a pack, the armor it ignores (the elements) and the attack time it costs the monster it
-  hits at the measured conversions: the frost bolt's 1.5 s freeze, and the shock bolt's break of anything but a
-  gatekeeper. On a pack a triple's side bolts each strike another monster, a blast splashes half its
+  hits it adds on the rest of a pack and the armor it ignores (the elements). The simulator also plays the frost bolt's
+  3 s chill and the shock bolt's break of anything but a gatekeeper; the fire bolt's burn and the frost bolt's chill
+  are not priced yet. On a pack a triple's side bolts each strike another monster, a blast splashes half its
   hit on those within 2.2 m of its target's body edge, and a piercing bolt passes on to each other monster at `line`
   odds (0.25, unmeasured), up to two; on one monster at `ENGAGEMENT["ranged"]` (6 m) the triple's side bolts miss. The
   loot pools' weights give the average bolt: 1.34 crossbow hits on one monster and 1.77 on a pack of three, 1.7 and
@@ -176,8 +189,10 @@ stronger two-handed weapon than its best one-handed one.
     for aimed spells) on each other monster within its `HitRadius` of the body's edge. Bodies take their archetype's
     `radius` and packs stand `spread` (4 m) apart. Shots beyond the pack fly the spell's fan around the aimed monster
     at `ENGAGEMENT["ranged"]`, striking it directly only when they pass within reach of its body. A relaying Chain
-    Lightning spends a hop each time it returns through the caster.
-  - **Its crowd control:** the monster-seconds of attacks a freeze, push or wall stops, each worth `stall_worth(n)` =
+    Lightning spends a hop each time it returns through the caster. The effects below reach only the monsters a
+    contact carrying the effect list lands on: an aimed spell's direct hits and an area spell's every contact, never an
+    aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). The simulator plays it the same way.
+  - **Its crowd control:** the monster-seconds of attacks a freeze, chill, push or wall stops, each worth `stall_worth(n)` =
     2h/(n + 1) focus hits on a pack of n (h = the missiles' hits a second). Measured in the combat harness by the hits
     a pack of three lands on an untouchable hero, with and without the effect (the `crowd_control` scenario, read by
     `calibrate`): a second of freeze stops `freeze` (1.0) second of attacks, and a push stops the time it carries the
@@ -185,27 +200,36 @@ stronger two-handed weapon than its best one-handed one.
     while it still slides, so the carry counts as slowing at `deceleration` (16 m/s², fitted to 0.5, 3 and 5 m pushes).
     Walls cut the travel: the free run behind a monster on generated
     floors averages `room` (5.15 m), so a push of p carries room·(1 − e^(−p/room)). A gatekeeper resists the push,
-    which wears its poise instead.
+    which wears its poise instead. A chill halves a monster's speed (`slowed`), which the harness's standing hero
+    cannot measure; the simulator plays it instead (a monster still coming arrives later, and an engaged one is easier
+    to step away from and to kite), and each chilled second is priced as `chill` (0.6) second of attacks, fitted so Ice
+    Lance and Ice Wall land at 0.98 and 1.02 of the other spells' mean in `simulate.py spells` (0.3 left the chilling
+    spells 16% strong).
   - **Its stagger:** the dose of poise on every contact that carries it: an aimed spell's direct hits, an area spell's
     every contact and a ward's reflected hits (about its capacity times its reflection over a standard monster's hit).
     A cast lands that poise over the archetype's meter (`POISE` `hits` × `hit`), at most one, as its share of a break
     on each monster; swarmers have no poise and never break. A break is worth its hold (`break_hold`: `POISE` `hold`,
     0.47 second of attacks for each second of `stagger`, measured on skeleton warriors in `crowd_control`) at
-    `stall_worth`. The punish window a spell's break or freeze opens is not priced: the simulator, which plays it,
-    shows the Mage casting again inside it more often than firing missiles. The simulator wears a gatekeeper's meter
-    by the contacts and breaks any other monster by that share on each cast that touches it; the stagger spells come
-    out up to a tenth weaker than Fireball there.
+    `stall_worth`. The seconds a spell's break or freeze holds a monster are Vulnerable too, priced like the mark
+    (`punish_worth`). The simulator wears a gatekeeper's meter by the contacts that carry the stagger and breaks any
+    other monster with poise at the share of its meter those contacts wore.
   - **Its ward's soak:** each focus hit of damage a ward absorbs is priced as the monster-seconds a standard monster
-    needs to deal it to the Mage, `soak` (3.2) times over, plus its reflection. The simulator casts a ward before a
+    needs to deal it to the Mage, `soak` times over, plus its reflection. The simulator casts a ward before a
     fight and again once it breaks; a ward absorbs after armor, reflects its share to the attacker and lasts across
-    fights. `soak` is fitted so a Mage with a ward fares as with its attack spell.
-  - **Its mark:** an area spell's [Exposed](combat-system.md#facing-and-sneak-attacks), about 1.2 focus hits.
+    fights. `soak` has one step per spell level (3.4, 3.8, 4.7, 5.1, 5.2), fitted so the five wards' mean matches
+    the Mage with its attack spell at that level's depths: a soak is worth more the fewer hits the Mage takes a pack,
+    and by depth 25 a ward absorbs about a monster's hit, nearly all a pack lands (one 3.2 left the wards at
+    0.60–0.92 of the class mean, strongest at depth). Storm Ward's stagger still runs about 8% strong.
+  - **Its mark:** an area spell's Vulnerable entry (4 s), priced by `punish_worth` beyond the seconds its holds
+    already make Vulnerable, as Vulnerable never counts twice.
+  - **What Vulnerable raises of the cast itself:** the mark or freeze lands with a monster's first contact, so each
+    later contact on it and the burn the first one lit land half again (`spells.raised`).
 
   No cast costs more than half the Mage's pool where its level drops. `derive` builds every spell's levels from one
   base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at
   level 1, past the 6 m where shooters and casters stand, and 12 m at level 5, the edge of the default view; each
   effect's dose grows a fifth of level 1's a level; a cast is worth its share of the cap (a quick bolt's first level half of it, so a wand's first tier casts often), and its hit fills
-  what the effect and the mark leave, never smaller than the level before's. An extra wave, target or hop comes only
+  what the effect and the mark leave, never smaller than the level before's nor than one step (a definition rejects a zero hit). An extra wave, target or hop comes only
   where the cap affords it at that size, which leaves the quick bolts two shots, Chain Lightning four hops and the
   novas, Stone Spears, Thunderstorm and Tremor one wave. At least half a cast's worth is damage: where the effect and
   the mark would take more, the dose gives way (no lower than the level before's), not the damage. A ward's soak and
@@ -217,10 +241,11 @@ stronger two-handed weapon than its best one-handed one.
     are worth, like every spell, and an off-hand wand's spell scales off a wand's hit for the hero's tier.
     `simulate.py offhand --cls knight` compares a class's realm cost with each support spell's wand, a shield and
     nothing.
-- **Exposed** (`EXPOSED`): a hero area spell marks every monster it damages for 4 s, and a direct hit on a marked
-  monster lands as a rear hit: 1.5× damage and 2× poise. The simulator marks what its casts touch and boosts the
-  hero's direct hits on it; the price assumes the missiles fire at a marked monster for half the mark's seconds
-  (`follow`, unmeasured).
+- <a id="vulnerable"></a>**Vulnerable** (`VULNERABLE`): a mark, a freeze, a stagger, a rear hit or an unaware target
+  makes every hit land `damage` (1.5×) harder, ticks included, never twice ([combat system](combat-system.md#facing-and-sneak-attacks)).
+  Hero area spells author the mark as a Vulnerable entry of 4 s. The simulator makes what its casts' effects reach,
+  freeze or break Vulnerable and raises every hit on it, burns included; the price assumes the missiles fire at a
+  Vulnerable monster for half its seconds (`follow`, unmeasured).
 
 ## Monsters
 
@@ -459,7 +484,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
 - **Curses** get their penalty range from their tier and the stat they lower (`weakness_3.tres`), and their tier's gear
   band as their `Placement`; the speed penalty is untiered and rolls everywhere.
 - **Supplies:** healing potions (`TypeId` `potion.healing`) get the points of their size (`AppearanceForm`) and food
-  those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight.
+  those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight. Attribute potions get their size's points and weight, and drop at every depth.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
   `PoisonEffect`, one per portion: `food_poison_small.tres` to `_large`) its portion's, as `DamagePointsPerTick`,
   `Duration` and `TicksPerSecond`. Blindness and confusion potions get their size's `Duration`.
@@ -495,7 +520,9 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   ```
 
   `calibrate` reports the share of monster attacks the player avoided per kind (melee, ranged, homing, area) and the
-  share of the player's own attacks that landed, each with the closest `SKILL` tier. An attack's kind is how its
+  share of the player's own attacks that landed, each with the closest `SKILL` tier at the wind-ups the player faced,
+  and the monster attacks avoided per tenth of a second of wind-up against each tier, to fit `REACTION` (on floors,
+  footwork and crowds mix in). An attack's kind is how its
   contacts arrive, logged when it starts (a projectile that homes in is homing, a cast takes its spell's delivery, and
   a spell without damage has none), and a projectile's or spell's hit counts for the attack that released it. It also
   reports the share of the hero's hits and damage that came from behind or as crits, which the model does not count
@@ -506,7 +533,7 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   `ward_absorb.json`, `mark_follow.json`): each makes the hero untouchable and counts what the effect changes, and
   `calibrate` recognizes their traces and reports hits prevented per freeze second and push metre, how often a ward is
   struck per cast, and the share of the mark's seconds the darts spend on a marked monster. `mark_follow` puts that
-  share's ceiling at 0.84 with a scripted aim; `EXPOSED["follow"]` stays 0.5 until a playtest measures it.
+  share's ceiling at 0.84 with a scripted aim; `VULNERABLE["follow"]` stays 0.5 until a playtest measures it.
 - Check time to kill and damage taken against the standard monster and the gatekeeper in the arena. They should
   match the simulator's duel numbers within about 20%. If not, fix the model's timing (attack cycles, engagement
   gap) first.
@@ -557,7 +584,7 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
    skill. Special bolts and the held-aim crossbow moved the Rogue from the class mean to 0.86–0.97 of it. With spells
    priced on contacts, crowd control and the mark ([combat roles plan](specs/combat-roles-plan.md)), every class's realm
    cost is within 10% of the mean, the Mage's at 0.91–1.06 with darts at 2 mana; the monsters can be re-derived. Fit
-   the unmeasured inputs (`ENGAGEMENT["ranged"]`, `EXPOSED["follow"]`, `line`, `ResistedPushPoise`, `wall_presence`)
+   the unmeasured inputs (`ENGAGEMENT["ranged"]`, `VULNERABLE["follow"]`, `line`, `ResistedPushPoise`, `wall_presence`)
    from harness traces and playtests.
 
 ## Not modeled yet

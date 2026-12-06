@@ -19,11 +19,6 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	[Export] public CameraShakeProfile CameraShake { get; set; }
 	/// <summary>What defenses do against this area's contacts. An area is never Dodgeable: only leaving it avoids it.</summary>
 	[Export] public AttackDefenseTraits DefenseTraits { get; set; } = AttackDefenseTraits.Guardable;
-	/// <summary>
-	/// Seconds each damaging contact exposes the monster it hits (<see cref="HitVulnerabilityProfile.Exposed"/>), setting
-	/// up direct hits; 0, as for monster spells, exposes nothing.
-	/// </summary>
-	[Export(PropertyHint.Range, "0,10,0.5,suffix:s")] public float ExposeSeconds { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public virtual bool IsValidLevel(int level)
@@ -32,9 +27,9 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 		return !string.IsNullOrWhiteSpace(SpellName) && i >= 0 && i < LevelCount
 			&& float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
-			&& IsValidPayload(i)
+			&& IsValidPayload
 			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i)
-			&& float.IsFinite(ContactDelay) && ContactDelay >= 0 && SpellLevels.IsValidExposure(ExposeSeconds)
+			&& float.IsFinite(ContactDelay) && ContactDelay >= 0
 			&& CameraShake?.IsValid != false;
 	}
 
@@ -46,8 +41,7 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
 		string damage = SpellLevels.Damage(hit);
 		var lines = new List<string> { waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit" };
-		if (PayloadAt(power.Level).Describe(hit, waves) is { } effect) lines.Add(effect);
-		if (ExposeSeconds > 0) lines.Add(SpellLevels.Marks(ExposeSeconds));
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, waves));
 		return lines;
 	}
 }

@@ -18,8 +18,8 @@ public abstract partial class LastingEffect : Effect
 	/// <summary>What logs and traces call it without a look ("Haste"); with one the look's name.</summary>
 	[Export] public string Name { get; set; } = "";
 
-	public override float Dose => Seconds;
-	public override bool IsValid => base.IsValid && float.IsFinite(Seconds) && Seconds >= 0;
+	public override float Amount => Seconds;
+	protected override bool IsValidAmount(float amount) => float.IsFinite(amount) && amount >= 0;
 
 	/// <summary>Its look's name, else its own.</summary>
 	public string DisplayName => Look?.ResourceName is { Length: > 0 } look ? look : Name;
@@ -54,8 +54,8 @@ public abstract partial class LastingEffect : Effect
 	/// <summary>The tooltip's verb: the look's ("Chills"), else the kind's own.</summary>
 	protected string Verb(string fallback) => Look?.Verb is { Length: > 0 } verb ? verb : fallback;
 
-	/// <summary>"Chills for 2 s": the verb, the look's if it has one, and the seconds at <paramref name="dose"/>.</summary>
-	protected string ForSeconds(string verb, float dose) => $"{Verb(verb)} for {AmountAt(dose):0.#} s";
+	/// <summary>"Chills for 2 s": the verb, the look's if it has one, and the seconds at spell <paramref name="level"/>.</summary>
+	protected string ForSeconds(string verb, int level) => $"{Verb(verb)} for {AmountAt(level):0.#} s";
 
-	public override string Describe(float dose = 0, AttackStats hit = default, int hits = 1) => ForSeconds(DisplayName, dose);
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => ForSeconds(DisplayName, level);
 }

@@ -65,7 +65,7 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 		return !string.IsNullOrWhiteSpace(SpellName) && i >= 0 && i < LevelCount
 			&& System.Enum.IsDefined(Delivery) && System.Enum.IsDefined(Targeting) && TargetsByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
-			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i) && IsValidPayload(i)
+			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i) && IsValidPayload
 			&& float.IsFinite(Radius) && Radius > 0 && float.IsFinite(HitRadius) && HitRadius > 0
 			&& SplashDamageScale is >= 0 and <= 1 && float.IsFinite(StrikeRadius) && StrikeRadius >= 0
 			&& float.IsFinite(ProjectileSpeed) && ProjectileSpeed > 0 && float.IsFinite(ChainBounceRadius) && ChainBounceRadius > 0
@@ -80,7 +80,7 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
 		List<string> lines = [SpellLevels.Damage(hit) + " per hit"];
 		if ((SplashOnImpact || IsAreaTargeting) && SplashDamageScale < 1) lines.Add($"{SplashDamageScale:0%} to those beside it");
-		if (PayloadAt(power.Level).Describe(hit) is { } effect) lines.Add(effect);
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit));
 		int waves = WavesAt(power.Level);
 		if (waves > 1) lines.Add($"{waves} waves");
 		if (RelaysThroughCaster && Delivery == TargetDeliveryKind.Chain) lines.Add("Bounces back through you");

@@ -652,7 +652,7 @@ public partial class AttackController : Node, IParryInterruptible
 				Critical = critical,
 				Feedback = _preparedAttack.Feedback
 		};
-		context = Effect.CarryAll(_preparedAttack.Effects, context, 0, _random);
+		context = Effect.CarryAll(new ContactPayload(_preparedAttack.Effects), context, _random);
 
 		if (target is ICombatDamageable combatDamageable)
 		{
@@ -775,7 +775,7 @@ public partial class AttackController : Node, IParryInterruptible
 			_currentAttack.Range,
 			_currentHit.Scaled(_currentAttack.ProjectileDamageScale),
 				_actor, _currentAttack.DefenseTraits, _currentAttack.AreaDefenseTraits, _random.Randi(), CurrentExecutionId,
-				_preparedAttack.Feedback, _preparedAttack.Effects);
+				_preparedAttack.Feedback, new ContactPayload(_preparedAttack.Effects));
 		projectile.ConfigureFlight(_currentAttack.Flight, _releaseTarget);
 
 		GameDebug.Combat($"{_actor.Name} spawned projectile flying {direction}");

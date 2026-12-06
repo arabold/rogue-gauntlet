@@ -109,15 +109,15 @@ public partial class BuffController : Node
 	}
 
 	/// <summary>
-	/// Applies <paramref name="effect"/> for the <paramref name="context"/>'s dose in seconds, else its own. A look shows
-	/// once: a repeat takes the dose into the activation that shows it (<see cref="ActiveBuff.Reapply"/>), so an effect
+	/// Applies <paramref name="effect"/> for its seconds at the <paramref name="context"/>'s level. A look shows
+	/// once: a repeat takes its seconds into the activation that shows it (<see cref="ActiveBuff.Reapply"/>), so an effect
 	/// never stacks with itself; one without a look stacks. A source's hold of the look stays apart, so letting go ends
 	/// only the hold.
 	/// </summary>
 	public BuffApplication ApplyBuff(LastingEffect effect, in EffectContext context = default)
 	{
 		if (effect?.IsValid != true || Target == null || !effect.CanApplyTo(Target)
-			|| !float.IsFinite(context.Dose) || context.Dose < 0) return BuffApplication.Rejected;
+			|| context.Level < 0) return BuffApplication.Rejected;
 		var look = effect.Look;
 		if (look != null && TimedActivationOf(look) is { } existing)
 		{
@@ -217,6 +217,13 @@ public partial class BuffController : Node
 	public void RemoveStatuses(object source)
 	{
 		if (source != null && RemoveWhere(active => ReferenceEquals(active.Source, source), "removed")) EmitSignalBuffsChanged();
+	}
+
+	/// <summary>Ends every timed activation that puts the actor in <paramref name="state"/>; holds stay with their sources.</summary>
+	public void EndState(ActorState state)
+	{
+		if (RemoveWhere(active => !active.IsPermanent && active.Effect is StateEffect effect && effect.State == state, "ended"))
+			EmitSignalBuffsChanged();
 	}
 
 	/// <summary>Removes every activation, reversing each exactly once, e.g. before a saved player state is restored.</summary>

@@ -38,12 +38,12 @@ public partial class HealthOverTime : LastingEffect
 		else if (loss < 0 && activation.Target?.Health is { IsDead: false } health) health.Heal(-loss);
 	}
 
-	public override string Describe(float dose = 0, AttackStats hit = default, int hits = 1)
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1)
 	{
 		float loss = LossPerSecond(hit.Average);
-		if (loss < 0) return $"{Verb("Heals")} {SpellLevels.Points(-loss)} a second for {AmountAt(dose):0.#} s";
+		if (loss < 0) return $"{Verb("Heals")} {SpellLevels.Points(-loss)} a second for {AmountAt(level):0.#} s";
 		return HitShare > 0 && hit.Average <= 0
-			? $"{ForSeconds("Burns", dose)}: {HitShare:P0} of the hit a second"
-			: $"{ForSeconds("Poisons", dose)}: {SpellLevels.Points(loss)} damage a second";
+			? $"{ForSeconds("Burns", level)}: {HitShare:P0} of the hit a second"
+			: $"{ForSeconds("Poisons", level)}: {SpellLevels.Points(loss)} damage a second";
 	}
 }

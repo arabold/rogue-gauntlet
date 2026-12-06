@@ -18,7 +18,7 @@ Definitions and stateless strategies are authored in Godot. `ItemFactory` create
 
 Potions follow Rogue and NetHack (see [potion effects](item-identification-system.md#potion-effects)): Healing, Strength, Dexterity, Vitality, Intelligence, Poison, Slowness, Blindness and Confusion. Each type has small, medium and large definitions (`potion_<type>_<size>.tres`); size scales healing, damage, attribute gain or duration. No model or color belongs to a type: each run assigns every type a random color from the Asset Studio potion models, shared by all three sizes.
 
-Scrolls work the same way: one `Scroll` definition per type (`scroll_<type>.tres`), so the UI offers Read. Identify, enchant, remove curse, teleport and summon are `ScrollEffect` strategies; haste, protection, rage, weakness, vitality and clarity are plain buffs. Each run assigns every type one of the 12 Asset Studio rune scrolls.
+Scrolls work the same way: one `Scroll` definition per type (`scroll_<type>.tres`), so the UI offers Read. Identify, enchant, remove curse, teleport and summon are `ScrollEffect` strategies; haste, protection, rage, weakness, invisibility and clarity are plain buffs. Each run assigns every type one of the 12 Asset Studio rune scrolls.
 
 Rings and amulets are identity types too. Each jewelry type with points has one definition per tier (1–5), sharing its name and appearance; quality scales or extends each item with affixes. Swiftness, Lethargy and Dread change speed or damage by a percentage and have one tier-0 definition. The three harmful types (Frailty, Lethargy, Dread) have no positive effect and are always created cursed, so wearing one is a trap. Material and gem are part of the run disguise, never a sign of strength. Potion, scroll and jewelry definitions have no model of their own: they only ever show their run appearance.
 
@@ -97,7 +97,7 @@ Twelve foods and drinks drop from depth 1 with per-piece contamination: [drinks]
 
 ### Potions (27)
 
-Small potions drop at depths 1–12, medium from 9 and large from 17. Healing has the largest share of the potion budget, then blindness and confusion.
+Small potions drop at depths 1–12, medium from 9 and large from 17. Healing has the largest share of the potion budget, then blindness and confusion. Attribute potions (Strength, Dexterity, Vitality, Intelligence) are the exception: they raise their attribute for good, small +1, medium +2 and large +3, and every size drops at every depth, each bigger one half as often.
 
 | Type | Family | Definitions |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | [Scroll of Haste](../scenes/items/scrolls/scroll_haste.tres) | `scroll.haste` | Timed speed |
 | [Scroll of Protection](../scenes/items/scrolls/scroll_protection.tres) | `scroll.protection` | Timed armor |
 | [Scroll of Rage](../scenes/items/scrolls/scroll_rage.tres) | `scroll.rage` | Timed damage |
-| [Scroll of Vitality](../scenes/items/scrolls/scroll_vitality.tres) | `scroll.vitality` | Timed Vitality |
+| [Scroll of Invisibility](../scenes/items/scrolls/scroll_invisibility.tres) | `scroll.invisibility` | Monsters lose sight of the reader for 20 s; the reader's first landed hit ends it |
 | [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | Timed Intelligence |
 | [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Timed loss of Strength and speed (harmful) |
 

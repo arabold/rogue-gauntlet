@@ -51,7 +51,7 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 | Potion | Effect | Entries |
 | --- | --- | --- |
 | Healing | heals over a few seconds; cures every affliction | `CureEffect` + `HealthOverTime` |
-| Strength, Dexterity, Vitality, Intelligence | timed attribute boost | `StatChange` |
+| Strength, Dexterity, Vitality, Intelligence | raises the attribute for good: +1, +2 or +3 by size | `AttributeEffect` |
 | Poison | damage over several seconds, less than healing of its size restores | `HealthOverTime` + `poisoned` |
 | Slowness | halves the hero's speed | `StateEffect` Slowed + `slowed` (`SlowStatusComponent`) |
 | Blindness | vision closes to a circle around the hero | `StateEffect` Blinded + `blinded` (blindness screen effect) |

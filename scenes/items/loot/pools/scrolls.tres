@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/components/LootPool.cs" id="pool"]
 [ext_resource type="Script" path="res://scenes/components/LootTableItem.cs" id="entry"]
-[ext_resource type="Resource" uid="uid://dm5r6t0urjlnv" path="res://scenes/items/scrolls/scroll_vitality.tres" id="item_scroll_vitality"]
+[ext_resource type="Resource" uid="uid://dm5r6t0urjlnv" path="res://scenes/items/scrolls/scroll_invisibility.tres" id="item_scroll_invisibility"]
 [ext_resource type="Resource" uid="uid://flquiwhe487i" path="res://scenes/items/scrolls/scroll_clarity.tres" id="item_scroll_clarity"]
 [ext_resource type="Resource" uid="uid://crxfq8ewtdyo" path="res://scenes/items/scrolls/scroll_enchant.tres" id="item_scroll_enchant"]
 [ext_resource type="Resource" uid="uid://efmdvhh2g7xs" path="res://scenes/items/scrolls/scroll_haste.tres" id="item_scroll_haste"]
@@ -15,9 +15,9 @@
 [ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_remove_curse.tres" id="item_scroll_remove_curse"]
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 
-[sub_resource type="Resource" id="Entry_scroll_vitality"]
+[sub_resource type="Resource" id="Entry_scroll_invisibility"]
 script = ExtResource("entry")
-Item = ExtResource("item_scroll_vitality")
+Item = ExtResource("item_scroll_invisibility")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_clarity"]
@@ -84,5 +84,5 @@ metadata/_custom_type_script = ExtResource("entry")
 
 [resource]
 script = ExtResource("pool")
-Items = [SubResource("Entry_scroll_vitality"), SubResource("Entry_scroll_clarity"), SubResource("Entry_scroll_enchant"), SubResource("Entry_scroll_haste"), SubResource("Entry_scroll_identify"), SubResource("Entry_scroll_protection"), SubResource("Entry_scroll_rage"), SubResource("Entry_scroll_summon"), SubResource("Entry_scroll_teleport"), SubResource("Entry_scroll_weakness"), SubResource("Entry_scroll_remove_curse")]
+Items = [SubResource("Entry_scroll_invisibility"), SubResource("Entry_scroll_clarity"), SubResource("Entry_scroll_enchant"), SubResource("Entry_scroll_haste"), SubResource("Entry_scroll_identify"), SubResource("Entry_scroll_protection"), SubResource("Entry_scroll_rage"), SubResource("Entry_scroll_summon"), SubResource("Entry_scroll_teleport"), SubResource("Entry_scroll_weakness"), SubResource("Entry_scroll_remove_curse")]
 metadata/_custom_type_script = ExtResource("pool")

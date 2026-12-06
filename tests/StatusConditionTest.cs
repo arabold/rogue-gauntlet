@@ -58,13 +58,13 @@ public partial class StatusConditionTest
 	}
 
 	[TestCase]
-	public void ADoseSetsTheSecondsOfOneApplication()
+	public void ALevelSetsTheSecondsOfOneApplication()
 	{
 		(BuffController controller, _) = NewController();
-		var chill = new StateEffect { State = ActorState.Slowed, Seconds = 2, Look = new StatusCondition() };
-		controller.ApplyBuff(chill, new EffectContext(Dose: 3));
+		var chill = new StateEffect { State = ActorState.Slowed, Seconds = 2, AmountByLevel = [1, 3], Look = new StatusCondition() };
+		controller.ApplyBuff(chill, new EffectContext(Level: 2));
 		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(3, .001);
-		controller.ApplyBuff(chill, new EffectContext(Dose: 1));
+		controller.ApplyBuff(chill, new EffectContext(Level: 1));
 		AssertFloat(controller.ActiveBuffs[0].RemainingDuration).IsEqualApprox(3, .001);
 		AssertBool(controller.HasState(ActorState.Slowed)).IsTrue();
 		AssertBool(controller.HasState(ActorState.Stunned)).IsFalse();
@@ -192,10 +192,10 @@ public partial class StatusConditionTest
 	public void ReapplicationAfterExpiryCreatesALiveActivation()
 	{
 		(BuffController controller, _) = NewController();
-		var effect = new CountingEffect { Seconds = 1, Look = new StatusCondition() };
+		var effect = new CountingEffect { Seconds = 1, AmountByLevel = [5], Look = new StatusCondition() };
 		controller.ApplyBuff(effect);
 		controller.ActiveBuffs[0]._PhysicsProcess(2);
-		AssertInt((int)controller.ApplyBuff(effect, new EffectContext(Dose: 5))).IsEqual((int)BuffApplication.Applied);
+		AssertInt((int)controller.ApplyBuff(effect, new EffectContext(Level: 1))).IsEqual((int)BuffApplication.Applied);
 		controller._PhysicsProcess(0);
 		AssertInt(controller.ActiveBuffs.Count).IsEqual(1);
 		AssertBool(controller.HasCondition(effect.Look)).IsTrue();

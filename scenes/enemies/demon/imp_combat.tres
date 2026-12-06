@@ -28,8 +28,8 @@ MaximumRange = 1.5
 Attack = SubResource("claw_attack")
 Style = &"claw"
 Duration = 0.93
-MinDamage = 4.0
-MaxDamage = 8.0
+MinDamage = 4.5
+MaxDamage = 9.0
 
 [sub_resource type="Resource" id="blink"]
 resource_name = "Blink"

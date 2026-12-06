@@ -40,7 +40,8 @@ public static class AttackThreatRules
 
 /// <summary>
 /// How hard a contact hits beyond its damage: poise removed, the push of an interruption or stagger
-/// (<paramref name="Knockback"/>) and the contact's own push (<paramref name="Push"/>, see <see cref="AttackDefinition.Push"/>).
+/// (<paramref name="Knockback"/>) and the contact's own push (<paramref name="Push"/>): a trap's computed shove. Blows and
+/// spells push through their <see cref="PushEffect"/> entries instead.
 /// </summary>
 public readonly record struct AttackImpact(float PoiseDamage, float Knockback, float Push = 0)
 {
@@ -95,11 +96,6 @@ public readonly record struct DamageContext
 	/// knockback takes it as poise instead (<see cref="PoiseDefinition.ResistedPushPoise"/>).
 	/// </summary>
 	public float ForcedPush { get; init; }
-	/// <summary>
-	/// Seconds an unblocked contact that deals damage marks its defender Vulnerable, shown as
-	/// <see cref="HitVulnerabilityProfile.Exposed"/>; a later contact refreshes it. Every area spell marks.
-	/// </summary>
-	public float ExposeSeconds { get; init; }
 	/// <summary>Reflection cannot trigger another guard reflection.</summary>
 	public bool IsReflected { get; init; }
 	/// <summary>Periodic status damage can bypass armor and avoid interrupting actions.</summary>
@@ -112,9 +108,7 @@ public readonly record struct DamageContext
 	/// splash carries none. Push and stagger among them already filled <see cref="ForcedPush"/> and
 	/// <see cref="PoiseDamage"/> (<see cref="Effect.CarryAll"/>).
 	/// </summary>
-	public Effect[] Effects { get; init; }
-	/// <summary>The dose <see cref="Effects"/> apply at (a spell's level sets it); 0 keeps each entry's own.</summary>
-	public float EffectDose { get; init; }
+	public ContactPayload Payload { get; init; }
 	/// <summary>Optional source presentation snapshot; null delegates to the defender's authored fallback.</summary>
 	public CombatFeedbackSettings? Feedback { get; init; }
 

@@ -36,7 +36,7 @@ public class ScrollConsumptionEffectsTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2); var preview = (ActorItemEffectPreview)runner.Scene(); preview.ClearEffects();
 		var player = preview.Stage.GetChildren().OfType<Player>().Single();
 		var identity = new IdentificationService(); identity.Initialize(42); player.ItemUseEffects.Identification = identity;
-		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_vitality.tres"));
+		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_clarity.tres"));
 		scroll.UseCue = "healing"; scroll.Set("PerformDuration", 0f); player.Inventory.TryAdd(scroll, 2);
 		var slot = player.Inventory.Items.First(s => s.Item == scroll);
 		AssertBool(player.InventoryController.TryUse(slot).Success).IsTrue();

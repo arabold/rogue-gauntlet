@@ -43,7 +43,7 @@ public partial class AttackDefinition : Resource
 	/// </summary>
 	public AttackThreatTier ThreatTier => DefenseTraits.ThreatTier();
 
-	public AttackImpact Impact => new(PoiseDamage, Knockback, Push);
+	public AttackImpact Impact => new(PoiseDamage, Knockback);
 
 	/// <summary>Optional actor cue for the wind-up. A spell can provide a default icon.</summary>
 	[Export] public Texture2D WindUpIcon { get; set; }
@@ -175,13 +175,6 @@ public partial class AttackDefinition : Resource
 	[Export(PropertyHint.Range, "-10,10,0.1,suffix:m")] public float Knockback { get; set; }
 
 	/// <summary>
-	/// Metres every unprotected contact pushes its defender, a flinching one too, interrupting its action; a negative push
-	/// pulls it toward the attacker. Hyper-armor holds against it, and a defender that resists knockback (gatekeepers)
-	/// takes it as poise instead. A blow that pushes leaves <see cref="Knockback"/> at zero, so it pushes once.
-	/// </summary>
-	[Export(PropertyHint.Range, "-10,10,0.1,suffix:m")] public float Push { get; set; }
-
-	/// <summary>
 	/// Normalized execution time at which ordinary hits stop interrupting this attack. Only a poise break
 	/// can interrupt an armored attacker. Equal start and end values mean no hyper-armor.
 	/// </summary>
@@ -241,7 +234,7 @@ public partial class AttackDefinition : Resource
 	public bool HasValidImpactValues =>
 		float.IsFinite(PoiseDamage) && PoiseDamage >= 0
 		&& float.IsFinite(Commit) && Commit >= 0 && Commit <= 1
-		&& float.IsFinite(Knockback) && float.IsFinite(Push)
+		&& float.IsFinite(Knockback)
 		&& float.IsFinite(HitStopDuration) && HitStopDuration >= 0
 		&& float.IsFinite(WindUpTurnRate) && WindUpTurnRate >= 0
 		&& float.IsFinite(TravelDistance) && TravelDistance >= 0 && (!Travels || !IsRanged)

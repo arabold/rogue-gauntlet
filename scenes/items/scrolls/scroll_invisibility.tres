@@ -1,28 +1,24 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://dm5r6t0urjlnv"]
 
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="item"]
-[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/invisible.tres" id="condition"]
 
-[ext_resource type="Script" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
-[sub_resource type="Resource" id="modifier_1"]
-script = ExtResource("mod")
-Stat = 2
-Value = 5.0
-
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_1"]
 [sub_resource type="Resource" id="Buff"]
-script = ExtResource("fx_2")
-Name = "Scroll of Vitality"
-Modifiers = [SubResource("modifier_1")]
-Seconds = 30.0
+script = ExtResource("fx_1")
+Name = "Scroll of Invisibility"
+Look = ExtResource("condition")
+State = 5
+Seconds = 20.0
 
 [resource]
 script = ExtResource("item")
-TypeId = "scroll.vitality"
+TypeId = "scroll.invisibility"
 IdentityCategory = "scroll"
-TrueName = "Scroll of Vitality"
+TrueName = "Scroll of Invisibility"
 UnidentifiedNameTemplate = "scroll labeled {descriptor}"
 Effects = [SubResource("Buff")]
-Name = "Scroll of Vitality"
+Name = "Scroll of Invisibility"
 Value = 125
 IsStackable = true
 MaxStackSize = 20

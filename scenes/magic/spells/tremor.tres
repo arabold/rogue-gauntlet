@@ -10,6 +10,6 @@ DisplayName = "Tremor"
 ItemTitle = "of Tremors"
 Element = 2
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(48, 54, 61, 67, 73)
+ManaCostByLevel = PackedFloat32Array(49, 61, 71, 80, 91)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

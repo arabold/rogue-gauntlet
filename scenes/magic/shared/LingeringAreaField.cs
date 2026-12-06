@@ -113,7 +113,7 @@ public partial class LingeringAreaField : Node3D
 			DefenseTraits = AttackDefenseTraits.Guardable, DeliveryKind = DamageDeliveryKind.AreaImpact,
 			Element = _definition.Element,
 			BypassArmor = hail, SuppressHitReaction = hail,
-			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0, ExposeSeconds = _definition.ExposeSeconds });
+			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0 });
 		AreaSpellTargets.Resolve(targets, _cast.World, origin, _cast.Facing, contact, _hit, _isActive, afterContact);
 	}
 	/// <summary>Whether a flame head's path this tick passed within its contact radius of <paramref name="target"/>'s body edge.</summary>

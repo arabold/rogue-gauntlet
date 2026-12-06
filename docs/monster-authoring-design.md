@@ -129,7 +129,7 @@ Monster Resources are `[Tool]` and validate themselves, so **Project â†’ Tools â
 
 Acquisition requires navigation reachability and unobstructed sight. Long-range detection is directional; close detection ignores facing but still requires sight, preventing hearing through walls or closed doors. Sight rays use the authored eye height.
 
-An acquired target remains pursued while reachable, even around corners without sight. Breaking the path starts a search at the last reachable position; losing sight alone does not end a valid chase. Doorway crossings retain their commitment. Defense observes visible threats, never input presses or hidden future state.
+An acquired target remains pursued while reachable, even around corners without sight. Breaking the path starts a search at the last reachable position; losing sight alone does not end a valid chase. An invisible hero is never acquired, and a chase after one turns into a search where it vanished; the hero's own landed hit ends its invisibility (`InvisibilityComponent.RevealOnStrike`). Doorway crossings retain their commitment. Defense observes visible threats, never input presses or hidden future state.
 
 The FSM owns awareness and pursuit, movement strategies express preferences and a per-actor tactical runtime bounds local choices. The clearance-grid navigation described in [level design](level-design.md#doors-and-enemy-navigation) supplies chase, flee and route movement sized by each monster's `BodyShape`; this is not a behavior-tree framework or a global planning service. Tactical decision traces are available through the [harness](combat-harness.md).
 

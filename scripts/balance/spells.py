@@ -18,13 +18,39 @@ import params as P
 import resources as R
 
 SPELLS_DIR = "scenes/magic/spells"
-# TargetDeliveryKind and SpellTargetingKind (TargetedSpellDefinition.cs), LingeringAreaKind (LingeringAreaDefinition.cs),
-# ContactEffect (SpellContactDefinition.cs).
+# TargetDeliveryKind and SpellTargetingKind (TargetedSpellDefinition.cs), LingeringAreaKind (LingeringAreaDefinition.cs).
 FIREBALL, TRAVELING, CHAIN, ROCKFALL, METEOR = range(5)
 SOLAR_FLARES, HAILSTORM, ICE_WALL = range(3)
-NO_EFFECT, STAGGER, PUSH, STATUS = range(4)
 AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition")
-BURN = "scenes/buffs/burn.tres"
+# Each effect class's amount (Effect.Amount): a lasting effect's seconds, a push's metres, a stagger's poise, a health
+# change's points.
+AMOUNTS = {"HealthEffect": "Points", "PushEffect": "Metres", "StaggerEffect": "Poise", "StateEffect": "Seconds",
+           "HealthOverTime": "Seconds", "StatChange": "Seconds", "LookOnlyEffect": "Seconds"}
+# What a state entry does, by its ActorState (StateEffect.cs): a freeze holds, a chill slows, the mark exposes.
+STATE_KINDS = {"Stunned": "freeze", "Slowed": "chill", "Vulnerable": "mark"}
+# The `values` key of a derive trial's series for the entry its level rules dose (SPELL_LEVELS `dose`).
+EFFECT = "effect"
+
+
+@dataclass(frozen=True, eq=False)
+class Entry:
+    """
+    One entry of a spell's effect list (Effect.cs) as the model prices it. `kind` is what it does: "burn" (a
+    HealthOverTime ticking `hit_share` of the hit that lit it a second), "freeze", "chill", "mark", "push" or "stagger",
+    else its class. It lands at `chance` for `amount` (seconds, metres or poise), or at a spell level for that level's
+    `ladder` step (AmountByLevel). `file` and `section` are where `derive` writes its ladder.
+    """
+    kind: str
+    chance: float
+    amount: float
+    ladder: tuple
+    hit_share: float
+    file: R.TextResource
+    section: R.Section
+
+    def at(self, level: int) -> float:
+        """Its amount at spell `level` (Effect.AmountAt): the ladder's step, its last past the end, else its own."""
+        return self.ladder[min(level, len(self.ladder)) - 1] if self.ladder and level >= 1 else self.amount
 
 
 @dataclass(frozen=True)
@@ -52,6 +78,7 @@ class Spell:
     section: R.Section
     combat_file: R.TextResource  # the definition its scene casts with, which holds the damage
     combat: R.Section
+    entries: tuple = ()        # its effect list, in order (Entry)
 
     @property
     def levels(self) -> int:
@@ -69,6 +96,24 @@ class Spell:
     def scale(self, level: int) -> float:
         """Damage per contact, in focus hits."""
         return self.at("DamageScaleByLevel", level)
+
+    def of(self, kind: str) -> list[Entry]:
+        """Its entries of `kind`."""
+        return [e for e in self.entries if e.kind == kind]
+
+    @property
+    def effect(self) -> Entry | None:
+        """The entry its level rules dose (SPELL_LEVELS `dose`): its first besides the mark."""
+        return next((e for e in self.entries if e.kind != "mark"), None)
+
+    def dose(self, entry: Entry, level: int) -> float:
+        """`entry`'s amount at `level`: a derive trial's series for the dosed entry (EFFECT), else its own."""
+        series = self.values.get(EFFECT) if entry is self.effect else None
+        return series[level - 1] if series and len(series) >= level else entry.at(level)
+
+    def amount(self, kind: str, level: int) -> float:
+        """Its `kind` entries' amount at `level`, each times its chance: a push's metres, a stagger's poise."""
+        return sum(e.chance * self.dose(e, level) for e in self.of(kind))
 
     @property
     def defense(self) -> bool:
@@ -139,7 +184,7 @@ class Spell:
 
     def pushed(self, level: int) -> float:
         """Metres one cast pushes each monster it reaches: a ring's waves, the Ice Wall's repels, a ward's reflections."""
-        push = self.at("DoseByLevel", level) if self.values["ContactEffect"] == PUSH else 0.0
+        push = self.amount("push", level)
         if self.kind == "AreaDamageDefinition":
             return push * self.at("WavesByLevel", level, 1)
         if self.kind == "MagicGuardDefinition":
@@ -148,21 +193,14 @@ class Spell:
             return self.repels() * self.values["RepelPush"]
         return 0.0
 
-    @property
-    def status(self) -> str | None:
-        """The status its contacts set (ContactEffect Status): "freeze", "chill" or "burn"; None for any other effect."""
-        return self.values["Status"] if self.values["ContactEffect"] == STATUS else None
-
-    def dosed(self, level: int, n: float, radius: float = None) -> float:
+    def seconds(self, entry: Entry, level: int, n: float, radius: float = None) -> float:
         """
-        Monster-seconds one cast's status lasts on `n` monsters: its dose on each monster a contact carrying it reaches,
-        an aimed spell's struck monsters (a splash carries none), every monster an area reaches, a ward's attacker for
-        each reflected hit. A repeat only refreshes, so a monster touched k times over the spell's life keeps it k doses
-        at most, and no longer than that life and one dose.
+        Monster-seconds one cast's lasting `entry` keeps on `n` monsters where it lands: its dose on each monster a
+        contact carrying it reaches, an aimed spell's struck monsters (a splash carries none), every monster an area
+        reaches, a ward's attacker for each reflected hit. A repeat only refreshes, so a monster touched k times over the
+        spell's life keeps it k doses at most, and no longer than that life and one dose.
         """
-        if not self.status:
-            return 0.0
-        dose = self.at("DoseByLevel", level)
+        dose = self.dose(entry, level)
         if self.kind == "MagicGuardDefinition":
             return self.reflections(level) * dose
         strikes = self.strikes(level, n, radius)
@@ -170,38 +208,64 @@ class Spell:
         each = (strikes.direct if self.aimed else strikes.area) / monsters if monsters else 0.0
         return monsters * min(each * dose, self.duration + dose)
 
+    def dosed(self, kind: str, level: int, n: float, radius: float = None) -> float:
+        """Monster-seconds one cast's `kind` entries keep on `n` monsters, each times its chance (`seconds`)."""
+        return sum(e.chance * self.seconds(e, level, n, radius) for e in self.of(kind))
+
+    def lasting(self, kind: str, level: int, n: float, radius: float = None) -> float:
+        """Seconds one cast keeps each of `n` monsters it reaches in its `kind` entries: `dosed` over those it reaches."""
+        strikes = self.strikes(level, n, radius)
+        reached = min(strikes.direct, n) if self.aimed else n
+        return self.dosed(kind, level, n, radius) / reached if reached else 0.0
+
     def burn(self, level: int, n: float, radius: float = None) -> float:
         """
-        The burns one cast lights on `n` monsters, in focus hits: each burns its `HitShare` of the hit that lit it a
-        second (BurnBuff), a contact's hit or a ward's reflected hit. Burns pass armor and never crit.
+        The burns one cast lights on `n` monsters, in focus hits: each burns its `hit_share` of the hit that lit it a
+        second (HealthOverTime), a contact's hit or a ward's reflected hit, at its chance. Burns pass armor and never
+        crit; a Vulnerable monster's burn is `raised`'s.
         """
-        if self.status != "burn":
-            return 0.0
-        share = self.values["HitShare"]
-        if self.kind == "MagicGuardDefinition":
-            # Each reflected hit lights its own burn: over the ward's life, its whole reflection burns a dose long.
-            v = self.at("CapacityScaleByLevel", level) * self.at("ReflectionByLevel", level)
-            return share * v * self.at("DoseByLevel", level)
-        return share * self.scale(level) * self.dosed(level, n, radius)
+        worth = 0.0
+        for e in self.of("burn"):
+            if self.kind == "MagicGuardDefinition":
+                # Each reflected hit lights its own burn: over the ward's life, its whole reflection burns a dose long.
+                reflected = self.at("CapacityScaleByLevel", level) * self.at("ReflectionByLevel", level)
+                worth += e.chance * e.hit_share * reflected * self.dose(e, level)
+            else:
+                worth += e.chance * e.hit_share * self.scale(level) * self.seconds(e, level, n, radius)
+        return worth
+
+    def lit(self, level: int) -> float:
+        """The burn one contact lights on one monster, in focus hits, at its chance: what the simulator deals per cast."""
+        return sum(e.chance * e.hit_share * self.scale(level) * self.dose(e, level) for e in self.of("burn"))
 
     def held(self, level: int, n: float, archetype: str = "standard") -> float:
-        """Seconds one cast holds the average one of `n` monsters of `archetype`: its freeze and its poise breaks."""
-        frozen = self.dosed(level, n, P.ARCHETYPES[archetype]["radius"]) / n if self.status == "freeze" else 0.0
+        """Seconds one cast holds the average one of `n` monsters of `archetype`: its freezes and its poise breaks."""
+        frozen = self.dosed("freeze", level, n, P.ARCHETYPES[archetype]["radius"]) / n
         return frozen + self.breaks(level, n, archetype) * stagger_seconds(archetype)
 
-    def stall(self, level: int, n: float, resists: bool = False) -> float:
+    def marked(self, level: int) -> float:
+        """
+        Seconds one cast's mark keeps a monster it reaches Vulnerable, at its chance: one dose, as the missiles follow
+        one mark at a time and a refresh only extends what they cannot all use (VULNERABLE `follow`).
+        """
+        return sum(e.chance * self.dose(e, level) for e in self.of("mark"))
+
+    def stall(self, level: int, n: float, resists: bool = False, chill: bool = True) -> float:
         """
         Monster-seconds of attacks one cast prevents: its freeze as a hold (`hold_seconds`), its chill (MAGIC `chill`
-        of each chilled second), its push (`push_seconds`), a wall held. A monster that `resists` knockback is never
-        pushed (its poise pays instead: `breaks`).
+        of each chilled second; the simulator plays the slow itself, without it), its push (`push_seconds`), a wall
+        held. A monster that `resists` knockback is never pushed (its poise pays instead: `breaks`).
         """
         v, k = self.values, self.kind
-        status = {"freeze": P.MAGIC["freeze"], "chill": P.MAGIC["chill"]}.get(self.status, 0.0) * self.dosed(level, n)
+        status = hold_seconds(self.dosed("freeze", level, n))
+        if chill:
+            status += P.MAGIC["chill"] * self.dosed("chill", level, n)
         if k == "AreaDamageDefinition":
             return status + (0.0 if resists else n * push_seconds(self.pushed(level)))
-        if k == "MagicGuardDefinition" and v["ContactEffect"] == PUSH and not resists:
+        if k == "MagicGuardDefinition" and not resists:
             # Each reflected hit pushes its attacker on its own, which walks back each time.
-            return self.reflections(level) * push_seconds(self.at("DoseByLevel", level))
+            return status + self.reflections(level) * sum(e.chance * push_seconds(self.dose(e, level))
+                                                          for e in self.of("push"))
         if k == "LingeringAreaDefinition" and v["Kind"] == ICE_WALL:
             return status + n * P.MAGIC["wall_presence"] * self.duration
         return status
@@ -211,14 +275,15 @@ class Spell:
         Poise one cast's stagger wears off each of `n` monsters: its dose on every contact that carries it, which for an
         aimed spell is its direct hits only (a splash carries no effect) and for a ward its reflected hits.
         """
-        if self.values["ContactEffect"] != STAGGER:
+        stagger = self.amount("stagger", level)
+        if not stagger:
             return 0.0
         if self.kind == "MagicGuardDefinition":
             carried = self.reflections(level)
         else:
             strikes = self.strikes(level, n, radius)
             carried = strikes.direct if self.aimed else strikes.area
-        return self.at("DoseByLevel", level) * carried / n
+        return stagger * carried / n
 
     def breaks(self, level: int, n: float, archetype: str = "standard") -> float:
         """
@@ -237,34 +302,55 @@ class Spell:
     def control(self, level: int, n: float, archetype: str = "standard") -> float:
         """
         What one cast's crowd control is worth on `n` monsters of `archetype`, in focus hits: its `stall` at
-        `stall_worth`, its poise breaks (`breaks`) at `break_worth`, and the harder hits on what it holds
-        (`punish_worth`). A gatekeeper resists the push.
+        `stall_worth`, its poise breaks (`breaks`) at `break_worth`, and the harder hits on what it holds, which is
+        Vulnerable meanwhile (`punish_worth`). A gatekeeper resists the push.
         """
         return (self.stall(level, n, resists=archetype == "boss") * stall_worth(n)
                 + break_worth(archetype, n, self.breaks(level, n, archetype))
                 + punish_worth(self.held(level, n, archetype)))
 
-    def mark(self) -> float:
+    def mark(self, level: int, n: float, archetype: str = "standard") -> float:
         """
-        What one cast's mark is worth in focus hits: the extra damage of the missiles that follow it while the monsters
-        it damaged stay exposed (EXPOSED). It does not grow with the pack, as the missiles strike one monster at a time.
+        What one cast's mark adds in focus hits: the harder hits (`punish_worth`) of the seconds it keeps the average
+        monster Vulnerable beyond what the cast's holds already do, as a freeze or a stagger is Vulnerable too and
+        Vulnerable never counts twice. It does not grow with the pack, as the missiles strike one monster at a time.
         """
-        seconds = self.values.get("ExposeSeconds") or 0.0
-        return (P.EXPOSED["damage"] - 1) * seconds * P.EXPOSED["follow"] * missile_rate()
+        held = self.held(level, n, archetype)
+        return punish_worth(max(held, self.marked(level))) - punish_worth(held)
+
+    def raised(self, level: int, n: float, radius: float = None) -> float:
+        """
+        The extra damage one cast deals `n` monsters it made Vulnerable, in focus hits: its mark or freeze lands with a
+        monster's first contact, so each later contact on that monster and the burn the first one lit land VULNERABLE
+        `damage` times harder, the burn while the Vulnerable seconds last. A ward's reflections and an aimed spell's
+        splashes carry no mark here.
+        """
+        exposing = self.of("mark") + self.of("freeze")
+        if not exposing or self.kind == "MagicGuardDefinition":
+            return 0.0
+        chance = max(e.chance for e in exposing)
+        strikes = self.strikes(level, n, radius)
+        later = (max(0.0, strikes.direct - min(strikes.direct, n)) if self.aimed
+                 else max(0.0, strikes.area - n) * strikes.share)
+        vulnerable = max(self.seconds(e, level, n, radius) for e in exposing)
+        burns = sum(e.chance * e.hit_share * self.scale(level) * min(self.seconds(e, level, n, radius), vulnerable)
+                    for e in self.of("burn"))
+        return (P.VULNERABLE["damage"] - 1) * chance * (later * self.scale(level) + burns)
 
     def damage(self, level: int, n: float, radius: float = None) -> float:
         """
-        The damage one cast deals `n` monsters, in focus hits: its contacts, its burns and a ward's soak (`soak_worth`)
-        and reflection.
+        The damage one cast deals `n` monsters, in focus hits: its contacts, its burns, what its Vulnerable raises
+        (`raised`), and a ward's soak (`soak_worth`) and reflection.
         """
-        worth = self.at("DamageScaleByLevel", level) * self.contacts(level, n, radius) + self.burn(level, n, radius)
+        worth = (self.at("DamageScaleByLevel", level) * self.contacts(level, n, radius) + self.burn(level, n, radius)
+                 + self.raised(level, n, radius))
         if self.kind == "MagicGuardDefinition":
             worth += self.at("CapacityScaleByLevel", level) * (soak_worth(level) + self.at("ReflectionByLevel", level))
         return worth
 
     def value(self, level: int, n: float) -> float:
         """What one cast is worth on a pack of `n` standard monsters, in focus hits."""
-        return self.damage(level, n) + self.control(level, n) + self.mark()
+        return self.damage(level, n) + self.control(level, n) + self.mark(level, n)
 
     def lone(self, level: int, archetype: str = "standard") -> float:
         """
@@ -272,7 +358,7 @@ class Spell:
         wears down its poise instead (`breaks`).
         """
         radius = P.ARCHETYPES[archetype]["radius"]
-        return self.damage(level, 1, radius) + self.control(level, 1, archetype) + self.mark()
+        return self.damage(level, 1, radius) + self.control(level, 1, archetype) + self.mark(level, 1, archetype)
 
     def mana(self, level: int) -> float:
         """Mana per cast: its worth on the expected pack (MAGIC `pack`) over the budget, in whole points."""
@@ -305,18 +391,11 @@ def break_worth(archetype: str = "boss", n: float = 1, share: float = 1.0) -> fl
 
 def punish_worth(seconds: float) -> float:
     """
-    What holding the monster the missiles strike for `seconds` (a freeze, a stagger) is worth in focus hits: every hit
-    on it lands POISE `staggered` times harder (the punish window), and the missiles fire at it EXPOSED `follow` of the
-    time, as the mark's extra damage is priced. It does not grow with the pack, as they strike one monster at a time.
+    What keeping the monster the missiles strike Vulnerable for `seconds` (a mark, a freeze, a stagger) is worth in
+    focus hits: every hit on it lands VULNERABLE `damage` times harder, and the missiles fire at it VULNERABLE `follow`
+    of the time. It does not grow with the pack, as they strike one monster at a time.
     """
-    return (P.POISE["staggered"] - 1) * seconds * P.EXPOSED["follow"] * missile_rate()
-
-
-@functools.cache
-def burn_share() -> float:
-    """The share of the hit that lit it a burn deals each second (burn.tres's HitShare)."""
-    f = R.load(R.ROOT / BURN)
-    return f.get(f.main, "HitShare")
+    return (P.VULNERABLE["damage"] - 1) * seconds * P.VULNERABLE["follow"] * missile_rate()
 
 
 def stagger_seconds(archetype: str) -> float:
@@ -369,14 +448,15 @@ def _pool(level: int) -> float:
 def soak_worth(level: int) -> float:
     """
     What a ward's soak of one focus hit is worth in focus hits, where a focus of tier `level` is first worn: MAGIC
-    `soak` times the monster-seconds of attacks it takes away (the soak over a standard monster's damage a second on the
-    expected Mage, `model.monster_dps`) at `stall_worth`, as crowd control is priced.
+    `soak` (its step for the tier) times the monster-seconds of attacks it takes away (the soak over a standard monster's
+    damage a second on the expected Mage, `model.monster_dps`) at `stall_worth`, as crowd control is priced.
     """
     import model as M
     depth = M.tier_depth(level)
     m = M.monster("standard", depth)
     seconds = _focus(level) / M.monster_dps(m, M.hero("mage", depth), P.SKILL[P.REFERENCE_SKILL])
-    return P.MAGIC["soak"] * seconds * stall_worth(P.MAGIC["pack"])
+    soak = P.MAGIC["soak"]
+    return soak[min(level, len(soak)) - 1] * seconds * stall_worth(P.MAGIC["pack"])
 
 
 @functools.cache
@@ -438,8 +518,9 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
 
     for level in levels:
         target = share[min(level, len(share)) - 1] * cap_worth(level)
-        # No hit is smaller than the level before's; a ward's capacity only keeps the damage it absorbed.
-        floor = series[hit][-1] if series[hit] else 0.0
+        # No hit is smaller than the level before's, and none below one step, as a definition rejects a zero hit; a
+        # ward's capacity only keeps the damage it absorbed.
+        floor = series[hit][-1] if series[hit] else steps[hit]
         if s.kind == "MagicGuardDefinition" and level > 1:
             floor *= _focus(level - 1) / _focus(level)
         counts = [count] if level == 1 else [series[count_key][-1] + 1, series[count_key][-1]] if count_key else [0]
@@ -447,7 +528,7 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
             dose = 1.0
             unit = trial(level, n, dose, 1.0)
             per = unit.damage(level, pack)
-            rest = lambda d: (lambda t: t.control(level, pack) + t.mark())(trial(level, n, d, 0.0))
+            rest = lambda d: (lambda t: t.control(level, pack) + t.mark(level, pack))(trial(level, n, d, 0.0))
             if not s.defense and rest(1.0) > (1 - rules["damage"]) * target and doses:
                 # The dose gives way, down to the level before's, until the damage is its share of the worth.
                 lo, hi = 0.0, 1.0
@@ -485,24 +566,29 @@ def _step(value: float, unit: float, down: bool = False) -> float:
 
 
 _KEYS = ("Delivery", "Targeting", "TargetsByLevel", "DamageScaleByLevel", "WavesByLevel", "HitRadius", "SplashOnImpact",
-         "SplashDamageScale", "StrikeRadius", "ScatterSpacing", "RelaysThroughCaster", "RadiusByLevel", "ContactEffect",
-         "DoseByLevel", "Status", "ExposeSeconds", "Kind", "ShardsPerSecondByLevel", "ShardHitRadius", "RepelSeconds",
-         "RepelPush", "CapacityScaleByLevel", "ReflectionByLevel")
+         "SplashDamageScale", "StrikeRadius", "ScatterSpacing", "RelaysThroughCaster", "RadiusByLevel", "Kind",
+         "ShardsPerSecondByLevel", "ShardHitRadius", "RepelSeconds", "RepelPush", "CapacityScaleByLevel",
+         "ReflectionByLevel")
 
 
-def _status(df: R.TextResource, ref) -> tuple[str | None, float]:
-    """
-    What a contact definition's `Status` is, by the buff it names: "burn" (a BurnBuff, with its HitShare), else "freeze"
-    or "chill" by its condition (frozen.tres, chilled.tres).
-    """
-    if not isinstance(ref, R.Ref):
-        return None, 0.0
-    bf, bs = df.follow(ref)
-    if bf.script_class == "BurnBuff":
-        return "burn", bf.get(bs, "HitShare")
-    condition = bf.get(bs, "Condition")
-    name = bf.ext_path(condition.id).rsplit("/", 1)[-1] if isinstance(condition, R.Ref) else ""
-    return {"frozen.tres": "freeze", "chilled.tres": "chill"}.get(name), 0.0
+def entries(f: R.TextResource, section: R.Section) -> tuple[Entry, ...]:
+    """The effect list (`Effects`) a definition or bolt authors, as the model prices it (Entry)."""
+    found = []
+    for ref in f.get(section, "Effects") or []:
+        ef, es = f.follow(ref)
+        cls = (ef.script_of(es) or "").rsplit("/", 1)[-1].removesuffix(".cs")
+        kind = cls
+        if cls == "StateEffect":
+            kind = STATE_KINDS.get(R.csharp_enum("ActorState")[ef.get(es, "State")], cls)
+        elif cls == "HealthOverTime" and ef.get(es, "HitShare", 0.0) > 0:
+            kind = "burn"
+        elif cls in ("PushEffect", "StaggerEffect"):
+            kind = cls.removesuffix("Effect").lower()
+        amount = ef.get(es, AMOUNTS[cls], 0.0) if cls in AMOUNTS else 0.0
+        found.append(Entry(kind=kind, chance=ef.get(es, "Chance", 1.0), amount=amount,
+                           ladder=tuple(ef.get(es, "AmountByLevel") or ()), hit_share=ef.get(es, "HitShare", 0.0),
+                           file=ef, section=es))
+    return tuple(found)
 
 
 def _timeline_duration(scene: R.TextResource) -> float:
@@ -524,7 +610,7 @@ def catalog() -> dict[str, Spell]:
         visual = scene.get(scene.root, "VisualScene")
         duration = _timeline_duration(R.load(R.res_path(scene.ext_path(visual.id)))) if visual is not None else 0.0
         values = {key: df.get(ds, key) for key in _KEYS}
-        values["Status"], values["HitShare"] = _status(df, values["Status"])
         spells[path.stem] = Spell(name=path.stem, title=f.get(f.main, "DisplayName") or path.stem, kind=df.script_class,
-                                  values=values, duration=duration, file=f, section=f.main, combat_file=df, combat=ds)
+                                  values=values, duration=duration, file=f, section=f.main, combat_file=df, combat=ds,
+                                  entries=entries(df, ds))
     return spells

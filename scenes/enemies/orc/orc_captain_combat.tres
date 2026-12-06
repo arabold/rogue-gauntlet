@@ -31,8 +31,8 @@ RiposteEligible = true
 Attack = SubResource("chop_attack")
 Style = &"mace.1h.chop"
 Duration = 0.9
-MinDamage = 6.5
-MaxDamage = 14.0
+MinDamage = 7.0
+MaxDamage = 15.0
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack")
@@ -51,8 +51,8 @@ MaximumRange = 2.9
 Attack = SubResource("sweep_attack")
 Style = &"mace.1h.sweep"
 Duration = 1.3
-MinDamage = 8.0
-MaxDamage = 15.0
+MinDamage = 8.5
+MaxDamage = 16.0
 
 [sub_resource type="Resource" id="bash_attack"]
 script = ExtResource("attack")
@@ -72,8 +72,8 @@ MaximumRange = 2.4
 Attack = SubResource("bash_attack")
 Style = &"shield.bash"
 Duration = 1.07
-MinDamage = 3.5
-MaxDamage = 7.0
+MinDamage = 4.0
+MaxDamage = 7.5
 
 [sub_resource type="Resource" id="allies"]
 script = ExtResource("ally")

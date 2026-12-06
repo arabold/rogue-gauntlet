@@ -23,7 +23,7 @@ public partial class PlayerAttackController : AttackController
 	[Export] public float SecondaryPoiseScale { get; set; } = 2.5f;
 	[Export] public float SecondaryHitStop { get; set; } = 0.08f;
 	/// <summary>Metres the default melee secondary (the heavy attack) pushes everything it hits, flinching or not,
-	/// clearing room around the hero (<see cref="AttackDefinition.Push"/>); ranged secondaries never push.</summary>
+	/// clearing room around the hero (a <see cref="PushEffect"/> entry on the heavy attack); ranged secondaries never push.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float SecondaryPush { get; set; } = 2.5f;
 	/// <summary>Normalized hyper-armor window of the default secondary technique, so a heavy swing can trade through light hits.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float SecondaryHyperArmorStart { get; set; } = 0.1f;
@@ -311,7 +311,7 @@ public partial class PlayerAttackController : AttackController
 			def.IsRanged = weapon is RangedWeapon;
 			if (def.IsRanged) def.DefenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable;
 			if (isSpecial && !def.IsRanged && SecondaryBreaksGuard) def.DefenseTraits |= AttackDefenseTraits.BreaksGuard;
-			if (isSpecial && !def.IsRanged) def.Push = SecondaryPush;
+			if (isSpecial && !def.IsRanged && SecondaryPush != 0) def.Effects = [new PushEffect { Metres = SecondaryPush }];
 
 			if (weapon is RangedWeapon rangedWeapon)
 			{

@@ -65,7 +65,7 @@ Attack = SubResource("bite_attack")
 Style = &"bite"
 Duration = 0.73
 MinDamage = 3.5
-MaxDamage = 7.5
+MaxDamage = 8.0
 
 [sub_resource type="Resource" id="web_attack"]
 script = ExtResource("attack_definition")

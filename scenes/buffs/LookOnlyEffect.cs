@@ -9,5 +9,5 @@ public sealed partial class LookOnlyEffect : LastingEffect
 {
 	protected override bool Apply(IBuffTarget target, in EffectContext context) => false;
 
-	public override string Describe(float dose = 0, AttackStats hit = default, int hits = 1) => "";
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => "";
 }

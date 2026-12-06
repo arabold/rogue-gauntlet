@@ -12,6 +12,6 @@ WindUpIcon = ExtResource("icon")
 ItemTitle = "of Fireball"
 Element = 1
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(24, 54, 60, 68, 74)
+ManaCostByLevel = PackedFloat32Array(24, 61, 70, 81, 89)
 Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

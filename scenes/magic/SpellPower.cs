@@ -47,15 +47,6 @@ public static class SpellLevels
 	/// <summary>The tooltip line of a contact that pushes, or pulls for a negative distance (<see cref="PushEffect"/>).</summary>
 	public static string Pushes(float metres) => metres < 0 ? $"Pulls in {-metres:0.#} m" : $"Pushes back {metres:0.#} m";
 
-	/// <summary>Is <paramref name="seconds"/> a valid exposure: none (0) or a finite positive duration.</summary>
-	public static bool IsValidExposure(float seconds) => float.IsFinite(seconds) && seconds >= 0;
-
-	/// <summary>The entries' dose at <paramref name="level"/>; 0, each entry's own amount, when no doses are authored.</summary>
-	public static float DoseAt(float[] dosesByLevel, int level) => dosesByLevel is { Length: > 0 } ? dosesByLevel[level - 1] : 0;
-
-	/// <summary>Checks the dose at level index <paramref name="index"/> when doses are authored: a finite one.</summary>
-	public static bool IsValidDose(float[] dosesByLevel, int index) =>
-		dosesByLevel is not { Length: > 0 } || index < dosesByLevel.Length && float.IsFinite(dosesByLevel[index]);
 
 	/// <summary>Waves released per cast at <paramref name="level"/>; empty defaults to a single wave.</summary>
 	public static int WavesAt(int[] wavesByLevel, int level) => wavesByLevel is { Length: > 0 } ? wavesByLevel[level - 1] : 1;

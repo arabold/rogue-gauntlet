@@ -3,16 +3,24 @@
 [ext_resource type="Script" path="res://scenes/magic/shared/AreaDamageDefinition.cs" id="script"]
 
 [ext_resource type="Script" path="res://scenes/buffs/PushEffect.cs" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
 [sub_resource type="Resource" id="push_2"]
 script = ExtResource("fx_1")
 Metres = 2.3
+AmountByLevel = PackedFloat32Array(2.5, 3.6, 4.2, 4.8, 5.4)
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("state_effect")
+Name = "Mark"
+Look = ExtResource("exposed")
+State = 2
+Seconds = 4.0
 
 [resource]
 script = ExtResource("script")
 SpellName = "Gust"
-Effects = [SubResource("push_2")]
-DoseByLevel = PackedFloat32Array(2.3, 3.3, 4.2, 4.8, 5.4)
+Effects = [SubResource("push_2"), SubResource("mark")]
 Element = 3
 RadiusByLevel = PackedFloat32Array(8, 9, 10, 11, 12)
-DamageScaleByLevel = PackedFloat32Array(0.9, 1.05, 1.2, 1.35, 1.55)
-ExposeSeconds = 4.0
+DamageScaleByLevel = PackedFloat32Array(0.95, 1.25, 1.6, 1.9, 2.25)

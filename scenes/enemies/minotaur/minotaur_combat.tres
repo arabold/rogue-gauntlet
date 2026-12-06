@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/large_unarmed_smash.tres" id="smash_contact"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/minotaur_charge.tres" id="charge_contact"]
 [ext_resource type="Resource" path="res://scenes/magic/earth/tremor_shake.tres" id="impact_shake"]
+[ext_resource type="Script" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
 
 [sub_resource type="Resource" id="chained"]
 script = ExtResource("phase")
@@ -50,12 +51,16 @@ FacingLockLead = 0.3
 WindUpTurnRate = 45.0
 Commit = 0.5
 
+[sub_resource type="Resource" id="charge_rush_push"]
+script = ExtResource("push_effect")
+Metres = 8.3
+
 [sub_resource type="Resource" id="charge_rush"]
 script = ExtResource("attack_definition")
+Effects = [SubResource("charge_rush_push")]
 MeleeContact = ExtResource("charge_contact")
 DefenseTraits = 11
 PoiseDamage = 45.0
-Push = 8.3
 HyperArmorEnd = 0.9
 Interruptible = false
 HitStopDuration = 0.06
@@ -66,12 +71,16 @@ TravelDistance = 11.6
 WallImpactStagger = 1.8
 WallImpactShake = ExtResource("impact_shake")
 
+[sub_resource type="Resource" id="frenzy_rush_push"]
+script = ExtResource("push_effect")
+Metres = 8.3
+
 [sub_resource type="Resource" id="frenzy_rush"]
 script = ExtResource("attack_definition")
+Effects = [SubResource("frenzy_rush_push")]
 MeleeContact = ExtResource("charge_contact")
 DefenseTraits = 11
 PoiseDamage = 45.0
-Push = 8.3
 HyperArmorEnd = 0.9
 Interruptible = false
 HitStopDuration = 0.06
@@ -93,7 +102,7 @@ Attack = SubResource("punch_swing")
 Style = &"melee"
 Duration = 1.38
 MinDamage = 6.0
-MaxDamage = 12.0
+MaxDamage = 13.0
 
 [sub_resource type="Resource" id="smash"]
 resource_name = "smash"
@@ -107,8 +116,8 @@ WeightModifiers = [SubResource("smash_unchained")]
 Attack = SubResource("smash_swing")
 Style = &"smash"
 Duration = 2.6
-MinDamage = 10.5
-MaxDamage = 16.5
+MinDamage = 11.0
+MaxDamage = 17.5
 
 [sub_resource type="Resource" id="charge"]
 resource_name = "charge"
@@ -123,8 +132,8 @@ Conditions = [SubResource("chained")]
 Attack = SubResource("charge_rush")
 Style = &"charge"
 Duration = 2.2
-MinDamage = 12.0
-MaxDamage = 18.0
+MinDamage = 12.5
+MaxDamage = 19.0
 
 [sub_resource type="Resource" id="frenzy_charge"]
 resource_name = "frenzy_charge"
@@ -139,8 +148,8 @@ Conditions = [SubResource("unchained")]
 Attack = SubResource("frenzy_rush")
 Style = &"charge"
 Duration = 1.8
-MinDamage = 12.0
-MaxDamage = 18.0
+MinDamage = 12.5
+MaxDamage = 19.0
 
 [resource]
 script = ExtResource("profile")

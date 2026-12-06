@@ -9,7 +9,8 @@ using static GdUnit4.Assertions;
 /// <summary>
 /// The rules of the one effect list on real monsters: health lands through the hurtbox past armor and Vulnerable
 /// raises it, health over time heals by the tick, a burn ticks a share of the hit that lit it (harder on a held
-/// monster), Slowed halves movement while it lasts, and every entry lands at its chance on a seeded stream. Freezes
+/// monster), Slowed halves movement while it lasts, an attribute potion raises its attribute for good without healing,
+/// and every entry lands at its chance on a seeded stream. Freezes
 /// (<see cref="ActorFrozenStatusTest"/>), marks (<see cref="CombatPositioningTest"/>), pushes (<see cref="GustCombatTest"/>),
 /// cures (<see cref="StatusConditionTest"/>) and stat changes (<see cref="ActiveBuffTest"/>) have their own suites;
 /// the ward side of a burn is <see cref="MagicGuardSpellTest"/>.
@@ -50,6 +51,23 @@ public partial class EffectRulesTest
 	}
 
 	[TestCase]
+	public async Task AnAttributePotionRaisesItsAttributeForGoodWithoutHealing()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var player = harness.Player;
+		var health = player.HealthComponent;
+		health.TakeDamage(10);
+		float vitality = player.Stats.Vitality, maxHealth = health.MaxHealth, missing = maxHealth - health.CurrentHealth;
+
+		TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_vitality_large.tres").PerformAction(player);
+		AssertFloat(player.Stats.Vitality).IsGreater(vitality);
+		// Vitality raised the maximum; current health rose with it, so the damage taken stays.
+		AssertFloat(health.MaxHealth).IsGreater(maxHealth);
+		AssertFloat(health.MaxHealth - health.CurrentHealth).IsEqualApprox(missing, .001);
+	}
+
+	[TestCase]
 	public async Task ABurnTicksByTheHitThatLitItAndHarderOnAHeldMonster()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -57,13 +75,13 @@ public partial class EffectRulesTest
 		var free = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Free");
 		var held = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 0), "Held");
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(free); TestFactories.PrepareCombatMonster(held);
-		var burn = new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2,
+		var burn = new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2, Seconds = 1,
 			Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres") };
 		held.BuffController.ApplyBuff(new StateEffect { State = ActorState.Stunned, Seconds = 8 });
 		foreach (var monster in new[] { free, held })
 		{
-			monster.BuffController.ApplyBuff(burn, new EffectContext(1, 8, harness.Player, DamageSourceFlags.Player));
-			monster.BuffController.ApplyBuff(burn, new EffectContext(.5f, 4, harness.Player, DamageSourceFlags.Player));
+			monster.BuffController.ApplyBuff(burn, new EffectContext(0, 8, harness.Player, DamageSourceFlags.Player));
+			monster.BuffController.ApplyBuff(burn, new EffectContext(0, 4, harness.Player, DamageSourceFlags.Player));
 		}
 		await TestFactories.AwaitPhysicsUntil(runner, () => !free.Burning && !held.Burning);
 		float burned = burn.LossPerSecond(8);

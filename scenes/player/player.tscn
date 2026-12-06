@@ -571,6 +571,7 @@ ActionGate = NodePath("../ActorActionGateComponent")
 [node name="InvisibilityComponent" parent="." unique_id=1016458891 node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("invisibility")]
 Statuses = NodePath("../BuffController")
 Host = NodePath("../WorldEffects")
+RevealOnStrike = true
 
 [node name="CombatAnimationComponent" type="Node" parent="." unique_id=1285126335]
 script = ExtResource("attack_animation_script")

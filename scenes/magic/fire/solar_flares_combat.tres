@@ -2,6 +2,8 @@
 [ext_resource type="Script" path="res://scenes/magic/shared/LingeringAreaDefinition.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/burning.tres" id="fx_1"]
 [ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
 Name = "Burn"
@@ -10,15 +12,21 @@ HitShare = 0.25
 Element = 1
 Ticks = 2.0
 Seconds = 2.0
+AmountByLevel = PackedFloat32Array(2, 2.4, 2.8, 3.2, 3.6)
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("state_effect")
+Name = "Mark"
+Look = ExtResource("exposed")
+State = 2
+Seconds = 4.0
 
 [resource]
 script = ExtResource("script")
 Element = 1
-Effects = [SubResource("effect_3")]
-DoseByLevel = PackedFloat32Array(2, 2, 2, 2, 2)
+Effects = [SubResource("effect_3"), SubResource("mark")]
 SpellName = "Fire Serpent"
 RadiusByLevel = PackedFloat32Array(8, 9, 10, 11, 12)
-DamageScaleByLevel = PackedFloat32Array(0.4, 0.5, 0.55, 0.65, 0.7)
+DamageScaleByLevel = PackedFloat32Array(0.35, 0.45, 0.55, 0.6, 0.65)
 FlameContactRadius = 1.55
 FlameHitCooldown = 0.4
-ExposeSeconds = 4.0

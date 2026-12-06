@@ -3,14 +3,13 @@
 [ext_resource type="Script" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
 [sub_resource type="Resource" id="stagger_2"]
 script = ExtResource("fx_1")
-Poise = 5
+Poise = 5.0
 
 [resource]
 script = ExtResource("script")
 SpellName = "Chain Lightning"
 Element = 3
 Effects = [SubResource("stagger_2")]
-DoseByLevel = PackedFloat32Array(5)
 Delivery = 2
 ChainBounceRadius = 6.5
 TargetsByLevel = PackedInt32Array(3)
