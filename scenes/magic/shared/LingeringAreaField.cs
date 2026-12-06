@@ -74,7 +74,7 @@ public partial class LingeringAreaField : Node3D
 				&& TouchesFlame(target, _currentHeads, count))
 				_touched.Add(target);
 		}
-		if (_touched.Count > 0) Resolve(_touched.ToArray(), _cast.Origin, (target, _) => _lastFlameHit[target] = _clock + _definition.FlameHitCooldown);
+		if (_touched.Count > 0) Resolve(_touched.ToArray(), _cast.Origin, target => _lastFlameHit[target] = _clock + _definition.FlameHitCooldown);
 		(_previousHeads, _currentHeads) = (_currentHeads, _previousHeads);
 	}
 	private void Hail(Node3D[] targets, float delta, float radius)
@@ -97,22 +97,21 @@ public partial class LingeringAreaField : Node3D
 	private void Repel(Node3D[] targets)
 	{
 		var due = targets.Where(target => !_repelled.TryGetValue(target, out double next) || _clock >= next).ToArray();
-		if (due.Length > 0) Resolve(due, _cast.Origin, (target, _) => _repelled[target] = _clock + _definition.RepelSeconds);
+		if (due.Length > 0) Resolve(due, _cast.Origin, target => _repelled[target] = _clock + _definition.RepelSeconds);
 	}
 	/// <summary>
-	/// Hits each visible target from <paramref name="origin"/> with one field contact. Hail lands many small hits,
-	/// so its shards bypass armor (whose per-hit roll would swallow them) and never interrupt or stagger; the ice
-	/// wall shoves whoever it hits back out of its ring.
+	/// Hits each visible target from <paramref name="origin"/> with one field contact of the spell's element, which armor
+	/// never softens. Hail lands many small hits, so its shards never interrupt or stagger; the ice wall shoves whoever it
+	/// hits back out of its ring.
 	/// </summary>
-	private void Resolve(Node3D[] targets, Vector3 origin, Action<Node3D, DamageResolution> afterContact = null)
+	private void Resolve(Node3D[] targets, Vector3 origin, Action<Node3D> afterContact = null)
 	{
-		bool hail = _definition.Kind == LingeringAreaKind.Hailstorm;
 		var contact = _definition.PayloadAt(_level).Carry(new DamageContext { ExecutionId = new AttackIdentity(_cast.Caster.GetInstanceId(), ++_sequence),
 			Parent = _cast.Parent, SourceNode = _source, OwnerNode = _cast.Caster, Faction = HurtBoxComponent.GetDamageSource(_cast.Caster),
 			Random = _cast.Random,
 			DefenseTraits = AttackDefenseTraits.Guardable, DeliveryKind = DamageDeliveryKind.AreaImpact,
 			Element = _definition.Element,
-			BypassArmor = hail, SuppressHitReaction = hail,
+			SuppressHitReaction = _definition.Kind == LingeringAreaKind.Hailstorm,
 			ForcedPush = _definition.Kind == LingeringAreaKind.IceWall ? _definition.RepelPush : 0 });
 		AreaSpellTargets.Resolve(targets, _cast.World, origin, _cast.Facing, contact, _hit, _isActive, afterContact);
 	}
@@ -120,9 +119,10 @@ public partial class LingeringAreaField : Node3D
 	private bool TouchesFlame(Node3D target, Vector3[] heads, int count)
 	{
 		float reach = _definition.FlameContactRadius + AreaSpellTargets.BodyRadius(target), contactRadiusSq = reach * reach;
+		Vector2 point = target.GlobalPosition.Xz();
 		for (int i = 0; i < count; i++)
 		{
-			Vector2 a = new(_previousHeads[i].X, _previousHeads[i].Z), b = new(heads[i].X, heads[i].Z), point = new(target.GlobalPosition.X, target.GlobalPosition.Z);
+			Vector2 a = _previousHeads[i].Xz(), b = heads[i].Xz();
 			Vector2 segment = b - a;
 			float t = segment.LengthSquared() > .00001f ? Mathf.Clamp((point - a).Dot(segment) / segment.LengthSquared(), 0, 1) : 0;
 			if (point.DistanceSquaredTo(a + segment * t) <= contactRadiusSq) return true;

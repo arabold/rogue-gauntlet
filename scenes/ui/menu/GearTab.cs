@@ -275,7 +275,7 @@ public partial class GearTab : RunMenuTab
 		ArmorLabel.Text = $"{stats.Armor:F0}";
 		CritLabel.Text = $"{attack.CritChance * 100:F0}%";
 		var resistances = ResistanceRules.Elements.Select(element => (element, Resistance: stats.Resistance(element)))
-			.Where(entry => entry.Resistance != 0).Select(entry => $"{entry.element} {entry.Resistance * 100:F0}%").ToArray();
+			.Where(entry => entry.Resistance != 0).Select(entry => $"{entry.element} {StatModifier.FormatValue(entry.Resistance, isFraction: true)}").ToArray();
 		ResistLabel.Text = resistances.Length > 0 ? string.Join("\n", resistances) : "—";
 	}
 }

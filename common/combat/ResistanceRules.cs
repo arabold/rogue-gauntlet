@@ -15,21 +15,32 @@ public static class ResistanceRules
 	/// <summary>The widest resistance or weakness a monster is authored with: monsters are never immune.</summary>
 	public const float MonsterLimit = 0.5f;
 
-	/// <summary>The four elements a resistance can name, in <see cref="StatType"/> order.</summary>
-	public static readonly DamageElement[] Elements = [DamageElement.Fire, DamageElement.Earth, DamageElement.Air, DamageElement.Water];
+	/// <summary>Each element a resistance can name, with the stat that resists it: the one list a new element joins.</summary>
+	private static readonly (DamageElement Element, StatType Stat)[] Resistances =
+	[
+		(DamageElement.Fire, StatType.FireResistance),
+		(DamageElement.Earth, StatType.EarthResistance),
+		(DamageElement.Air, StatType.AirResistance),
+		(DamageElement.Water, StatType.WaterResistance),
+	];
+
+	/// <summary>The elements a resistance can name.</summary>
+	public static readonly DamageElement[] Elements = Array.ConvertAll(Resistances, entry => entry.Element);
 
 	/// <summary>The stat that resists <paramref name="element"/>; null for physical damage.</summary>
-	public static StatType? Stat(DamageElement element) => element switch
+	public static StatType? Stat(DamageElement element)
 	{
-		DamageElement.Fire => StatType.FireResistance,
-		DamageElement.Earth => StatType.EarthResistance,
-		DamageElement.Air => StatType.AirResistance,
-		DamageElement.Water => StatType.WaterResistance,
-		_ => null,
-	};
+		foreach (var (candidate, stat) in Resistances)
+			if (candidate == element) return stat;
+		return null;
+	}
 
-	public static bool IsResistance(StatType stat) =>
-		stat is StatType.FireResistance or StatType.EarthResistance or StatType.AirResistance or StatType.WaterResistance;
+	public static bool IsResistance(StatType stat)
+	{
+		foreach (var (_, candidate) in Resistances)
+			if (candidate == stat) return true;
+		return false;
+	}
 
 	/// <summary><paramref name="resistance"/> within <see cref="Floor"/> and <see cref="Cap"/>.</summary>
 	public static float Clamp(float resistance) => Math.Clamp(resistance, Floor, Cap);

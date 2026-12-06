@@ -13,7 +13,7 @@ public sealed class AreaCastLifecycle
 	private readonly List<PendingContact> _pending = [];
 	/// <summary>One cast's contact, sweeping outward with its front; every actor it reaches counts once.</summary>
 	private sealed record PendingContact(Cast Cast, AreaFront Front, AttackIdentity Identity, AttackStats Hit, AttackDefenseTraits Traits,
-		ContactPayload Payload, Action<Node3D, DamageResolution> AfterContact, DamageElement Element, double Start)
+		ContactPayload Payload, Action<Node3D> AfterContact, DamageElement Element, double Start)
 	{
 		public HashSet<Node3D> Reached { get; } = [];
 	}
@@ -30,9 +30,8 @@ public sealed class AreaCastLifecycle
 			|| !GodotObject.IsInstanceValid(visualRoot) || !visualRoot.IsInsideTree()
 			|| visualRoot.GetWorld3D() != caster.GetWorld3D() || random == null) return false;
 		// Every consumer aims along the ground, so the facing is captured flat and normalized.
-		Vector3 origin = caster.GlobalPosition, facing = -caster.GlobalBasis.Z;
-		facing.Y = 0;
-		facing = facing.LengthSquared() > .0001f ? facing.Normalized() : Vector3.Forward;
+		Vector3 origin = caster.GlobalPosition;
+		Vector3 facing = (-caster.GlobalBasis.Z).TryNormalizeHorizontal(out var flat) ? flat : Vector3.Forward;
 		World3D world = caster.GetWorld3D();
 		var targets = AreaSpellTargets.Capture(owner, caster, origin, radius, world);
 		if (targets == null) return false;
@@ -49,7 +48,7 @@ public sealed class AreaCastLifecycle
 
 	/// <summary>Spawns one configured visual and scheduled contact sweep per wave, lazily resolving visible target positions.</summary>
 	public bool TryReleaseWaves(PackedScene visualScene, Node3D visualRoot, AreaDamageDefinition definition, Cast cast, int level, float radius,
-		AttackStats hit, Action<Node3D, DamageResolution> afterContact, Action onFailure)
+		AttackStats hit, Action<Node3D> afterContact, Action onFailure)
 	{
 		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
 		Vector3[] targetPositions = null;
@@ -87,8 +86,8 @@ public sealed class AreaCastLifecycle
 	/// right away, such as everyone for an instant front without delay, is hit before this returns. Each contact carries
 	/// <paramref name="payload"/>, an area spell's mark among its entries.
 	/// </summary>
-	public void Schedule(Cast cast, float delay, AreaFront front, AttackStats hit, AttackDefenseTraits traits, ContactPayload payload = default,
-		Action<Node3D, DamageResolution> afterContact = null, DamageElement element = DamageElement.None)
+	private void Schedule(Cast cast, float delay, AreaFront front, AttackStats hit, AttackDefenseTraits traits, ContactPayload payload,
+		Action<Node3D> afterContact, DamageElement element)
 	{
 		var contact = new PendingContact(cast, front with { Delay = front.Delay + delay },
 			new AttackIdentity(cast.Caster.GetInstanceId(), ++_sequence), hit, traits, payload, afterContact, element, _clock);

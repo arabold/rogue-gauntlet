@@ -18,9 +18,8 @@ import params as P
 import resources as R
 
 SPELLS_DIR = "scenes/magic/spells"
-# TargetDeliveryKind and SpellTargetingKind (TargetedSpellDefinition.cs), LingeringAreaKind (LingeringAreaDefinition.cs).
-FIREBALL, TRAVELING, CHAIN, ROCKFALL, METEOR = range(5)
-SOLAR_FLARES, HAILSTORM, ICE_WALL = range(3)
+# The enum properties a definition stores as member positions, which the model reads by member name.
+ENUMS = {"Delivery": "TargetDeliveryKind", "Targeting": "SpellTargetingKind", "Kind": "LingeringAreaKind"}
 AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition")
 # Each effect class's amount (Effect.Amount): a lasting effect's seconds, a push's metres, a stagger's poise, a health
 # change's points.
@@ -28,6 +27,8 @@ AMOUNTS = {"HealthEffect": "Points", "PushEffect": "Metres", "StaggerEffect": "P
            "HealthOverTime": "Seconds", "StatChange": "Seconds", "LookOnlyEffect": "Seconds"}
 # What a state entry does, by its ActorState (StateEffect.cs): a freeze holds, a chill slows, the mark exposes.
 STATE_KINDS = {"Stunned": "freeze", "Slowed": "chill", "Vulnerable": "mark"}
+# The entry kinds a cast's worth prices; `derive` notes any other, which adds nothing to the worth until it is priced.
+PRICED = ("burn", "freeze", "chill", "mark", "push", "stagger")
 # The `values` key of a derive trial's series for the entry its level rules dose (SPELL_LEVELS `dose`).
 EFFECT = "effect"
 
@@ -119,7 +120,7 @@ class Spell:
     def defense(self) -> bool:
         """Whether its worth is a defense the damage-first rule leaves whole: a ward's soak, Ice Wall's barrier."""
         return self.kind == "MagicGuardDefinition" or (self.kind == "LingeringAreaDefinition"
-                                                       and self.values["Kind"] == ICE_WALL)
+                                                       and self.values["Kind"] == "IceWall")
 
     def strikes(self, level: int, n: float, radius: float = None, distance: float = None) -> Strikes:
         """
@@ -130,10 +131,10 @@ class Spell:
         r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
         if k == "TargetedSpellDefinition":
             shots = self.at("TargetsByLevel", level, 1)
-            if v["Delivery"] == CHAIN:
+            if v["Delivery"] == "Chain":
                 # Each return through the caster uses up a hop and makes every monster eligible again.
                 return Strikes(shots - shots // (n + 1) if v["RelaysThroughCaster"] else min(shots, n), 0)
-            area, share = v["Targeting"] == 1, v["SplashDamageScale"]
+            area, share = v["Targeting"] == "Area", v["SplashDamageScale"]
             splash = (area or v["SplashOnImpact"]) and share > 0
             others = near(v["HitRadius"] + r) * (n - 1) if splash else 0.0
             struck = min(shots, n)
@@ -145,8 +146,8 @@ class Spell:
                 # The fan beyond the pack: alternate sides of the aimed monster, one ScatterSpacing further out each pair.
                 angle = math.radians((extra + 1) // 2 * v["ScatterSpacing"])
                 offset = (P.ENGAGEMENT["ranged"] if distance is None else distance) * math.sin(angle)
-                reach = P.MAGIC["projectile"] if v["Delivery"] == FIREBALL else v["StrikeRadius"]
-                if offset <= r + reach and (splash or v["Delivery"] == FIREBALL):
+                reach = P.MAGIC["projectile"] if v["Delivery"] == "Fireball" else v["StrikeRadius"]
+                if offset <= r + reach and (splash or v["Delivery"] == "Fireball"):
                     direct += 1
                     splashes += others
                 elif splash and offset <= r + v["HitRadius"]:
@@ -155,10 +156,10 @@ class Spell:
         if k == "AreaDamageDefinition":
             return Strikes(0, n * self.at("WavesByLevel", level, 1))
         if k == "LingeringAreaDefinition":
-            if v["Kind"] == HAILSTORM:
+            if v["Kind"] == "Hailstorm":
                 share = min(1.0, ((v["ShardHitRadius"] + r) / self.at("RadiusByLevel", level)) ** 2)
                 return Strikes(0, self.at("ShardsPerSecondByLevel", level) * self.duration * n * share)
-            if v["Kind"] == ICE_WALL:
+            if v["Kind"] == "IceWall":
                 return Strikes(0, n * self.repels())
             return Strikes(0, n * P.MAGIC["serpent_touches"])
         return Strikes(0, 0)
@@ -167,10 +168,24 @@ class Spell:
         """Damaging contacts one cast lands on `n` monsters, in full hits."""
         return self.strikes(level, n, radius).hits
 
+    def carriers(self, level: int, n: float, radius: float = None) -> float:
+        """
+        Contacts one cast lands on `n` monsters that carry its effects: an aimed spell's direct hits (a splash carries
+        none), every contact of an area, a ward's reflected hits.
+        """
+        if self.kind == "MagicGuardDefinition":
+            return self.reflections(level)
+        strikes = self.strikes(level, n, radius)
+        return strikes.direct if self.aimed else strikes.area
+
+    def reached(self, level: int, n: float, radius: float = None) -> float:
+        """Monsters of `n` one cast's effects reach: an aimed spell's struck ones, every one an area covers."""
+        return min(self.strikes(level, n, radius).direct, n) if self.aimed else n
+
     def repels(self) -> float:
         """How often one monster pressing on the Ice Wall is repelled over its life."""
         v = self.values
-        return P.MAGIC["wall_presence"] * self.duration / (v["RepelSeconds"] + v["RepelPush"] / _speed())
+        return P.MAGIC["wall_presence"] * self.duration / (v["RepelSeconds"] + v["RepelPush"] / monster_speed())
 
     def reflections(self, level: int) -> float:
         """
@@ -189,7 +204,7 @@ class Spell:
             return push * self.at("WavesByLevel", level, 1)
         if self.kind == "MagicGuardDefinition":
             return push * self.reflections(level)
-        if self.kind == "LingeringAreaDefinition" and self.values["Kind"] == ICE_WALL:
+        if self.kind == "LingeringAreaDefinition" and self.values["Kind"] == "IceWall":
             return self.repels() * self.values["RepelPush"]
         return 0.0
 
@@ -203,9 +218,8 @@ class Spell:
         dose = self.dose(entry, level)
         if self.kind == "MagicGuardDefinition":
             return self.reflections(level) * dose
-        strikes = self.strikes(level, n, radius)
-        monsters = min(strikes.direct, n) if self.aimed else n
-        each = (strikes.direct if self.aimed else strikes.area) / monsters if monsters else 0.0
+        monsters = self.reached(level, n, radius)
+        each = self.carriers(level, n, radius) / monsters if monsters else 0.0
         return monsters * min(each * dose, self.duration + dose)
 
     def dosed(self, kind: str, level: int, n: float, radius: float = None) -> float:
@@ -214,8 +228,7 @@ class Spell:
 
     def lasting(self, kind: str, level: int, n: float, radius: float = None) -> float:
         """Seconds one cast keeps each of `n` monsters it reaches in its `kind` entries: `dosed` over those it reaches."""
-        strikes = self.strikes(level, n, radius)
-        reached = min(strikes.direct, n) if self.aimed else n
+        reached = self.reached(level, n, radius)
         return self.dosed(kind, level, n, radius) / reached if reached else 0.0
 
     def burn(self, level: int, n: float, radius: float = None) -> float:
@@ -266,7 +279,7 @@ class Spell:
             # Each reflected hit pushes its attacker on its own, which walks back each time.
             return status + self.reflections(level) * sum(e.chance * push_seconds(self.dose(e, level))
                                                           for e in self.of("push"))
-        if k == "LingeringAreaDefinition" and v["Kind"] == ICE_WALL:
+        if k == "LingeringAreaDefinition" and v["Kind"] == "IceWall":
             return status + n * P.MAGIC["wall_presence"] * self.duration
         return status
 
@@ -276,14 +289,7 @@ class Spell:
         aimed spell is its direct hits only (a splash carries no effect) and for a ward its reflected hits.
         """
         stagger = self.amount("stagger", level)
-        if not stagger:
-            return 0.0
-        if self.kind == "MagicGuardDefinition":
-            carried = self.reflections(level)
-        else:
-            strikes = self.strikes(level, n, radius)
-            carried = strikes.direct if self.aimed else strikes.area
-        return stagger * carried / n
+        return stagger * self.carriers(level, n, radius) / n if stagger else 0.0
 
     def breaks(self, level: int, n: float, archetype: str = "standard") -> float:
         """
@@ -291,7 +297,8 @@ class Spell:
         and a gatekeeper's resisted push (POISE `push` a metre), over the monster's meter (POISE `hits`), at most one.
         A monster without poise (a swarmer) is never broken: a stagger acts only on poise.
         """
-        meter = P.POISE["hits"][archetype] * P.POISE["hit"]
+        import model as M
+        meter = M.monster_poise(archetype)
         if meter <= 0:
             return 0.0
         worn = self.poise_worn(level, n, P.ARCHETYPES[archetype]["radius"])
@@ -329,9 +336,8 @@ class Spell:
         if not exposing or self.kind == "MagicGuardDefinition":
             return 0.0
         chance = max(e.chance for e in exposing)
-        strikes = self.strikes(level, n, radius)
-        later = (max(0.0, strikes.direct - min(strikes.direct, n)) if self.aimed
-                 else max(0.0, strikes.area - n) * strikes.share)
+        share = 1.0 if self.aimed else self.strikes(level, n, radius).share
+        later = max(0.0, self.carriers(level, n, radius) - self.reached(level, n, radius)) * share
         vulnerable = max(self.seconds(e, level, n, radius) for e in exposing)
         burns = sum(e.chance * e.hit_share * self.scale(level) * min(self.seconds(e, level, n, radius), vulnerable)
                     for e in self.of("burn"))
@@ -365,9 +371,9 @@ class Spell:
         return max(1.0, round(self.value(level, P.MAGIC["pack"]) / P.MAGIC["budget"]))
 
 
-def missile_rate() -> float:
-    """Focus hits a second the Mage's missiles deal while they fire: its focus's volley over the volley's cycle."""
-    w = P.WEAPONS[P.CLASSES["mage"]["weapon"]]
+def missile_rate(kind: str = None) -> float:
+    """Focus hits a second the missiles of a focus `kind` (the Mage's) deal while they fire: its volley over its cycle."""
+    w = P.WEAPONS[kind or P.CLASSES["mage"]["weapon"]]
     return w["darts"] * w["dart_scale"] / w["cycle"]
 
 
@@ -419,7 +425,7 @@ def push_seconds(push: float, speed: float = None) -> float:
     (`carry_seconds`) and walks it back at `speed` (the standard monster's by default).
     """
     distance = travel(push)
-    return carry_seconds(distance) + distance / (speed or _speed())
+    return carry_seconds(distance) + distance / (speed or monster_speed())
 
 
 def carry_seconds(distance: float) -> float:
@@ -476,7 +482,7 @@ def near(radius: float) -> float:
     return min(1.0, radius / P.MAGIC["spread"])
 
 
-def _speed() -> float:
+def monster_speed() -> float:
     """Metres a second a pushed or repelled monster walks back at: the standard monster's."""
     return P.ARCHETYPES["standard"]["speed"]
 
@@ -490,14 +496,15 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
     the rest, the dose giving way first where damage would fall below SPELL_RULES `damage` of the worth.
     """
     base, rules, pack = P.SPELL_LEVELS[s.name], P.SPELL_RULES, P.MAGIC["pack"]
-    steps, levels, notes = rules["steps"], range(1, s.levels + 1), []
+    steps, levels = rules["steps"], range(1, s.levels + 1)
+    notes = [f"its {e.kind} entry has no price in the model" for e in s.entries if e.kind not in PRICED]
     out: dict[str, list] = {}
     span = base.get("radius") or (rules["reach"] if s.values.get("RadiusByLevel") else None)
     if span:
-        out["RadiusByLevel"] = R.Floats(_step(_lerp(span, level, s.levels), steps["RadiusByLevel"]) for level in levels)
+        out["RadiusByLevel"] = R.Floats(step(_lerp(span, level, s.levels), steps["RadiusByLevel"]) for level in levels)
     if "density" in base:
         out["ShardsPerSecondByLevel"] = R.Floats(round(base["density"] * r * r) for r in out["RadiusByLevel"])
-    doses = {key: [_step(first * (1 + rules["dose"] * (level - 1)), steps[key]) for level in levels]
+    doses = {key: [step(first * (1 + rules["dose"] * (level - 1)), steps[key]) for level in levels]
              for key, first in base.get("dose", {}).items()}
     hit = "CapacityScaleByLevel" if s.kind == "MagicGuardDefinition" else "DamageScaleByLevel"
     count_key, count = base.get("count", (None, 0))
@@ -539,7 +546,7 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
             scale = (target - rest(dose)) / per if per > 0 else 0.0
             if n == counts[-1] or scale >= floor:
                 break
-        scale = max(floor, _step(scale, steps[hit], down=True))
+        scale = max(floor, step(scale, steps[hit], down=True))
         done = trial(level, n, dose, scale)
         for key in series:
             series[key].append(done.values[key][level - 1])
@@ -550,7 +557,7 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
             notes.append(f"level {level}: damage is {done.damage(level, pack) / worth:.0%} of its worth")
     for key, values in series.items():
         unit = steps.get(key)
-        out[key] = R.Floats(_step(v, unit) for v in values) if unit else [int(v) for v in values]
+        out[key] = R.Floats(step(v, unit) for v in values) if unit else [int(v) for v in values]
     return out, notes
 
 
@@ -559,7 +566,7 @@ def _lerp(span: tuple, level: int, levels: int) -> float:
     return first + (last - first) * (level - 1) / max(1, levels - 1)
 
 
-def _step(value: float, unit: float, down: bool = False) -> float:
+def step(value: float, unit: float, down: bool = False) -> float:
     """`value` rounded to whole `unit`s (`down`: never up)."""
     units = math.floor(value / unit + 1e-6) if down else round(value / unit)
     return round(units * unit, 4)
@@ -610,6 +617,9 @@ def catalog() -> dict[str, Spell]:
         visual = scene.get(scene.root, "VisualScene")
         duration = _timeline_duration(R.load(R.res_path(scene.ext_path(visual.id)))) if visual is not None else 0.0
         values = {key: df.get(ds, key) for key in _KEYS}
+        for key, enum in ENUMS.items():
+            if values[key] is not None:
+                values[key] = R.csharp_enum(enum)[values[key]]
         spells[path.stem] = Spell(name=path.stem, title=f.get(f.main, "DisplayName") or path.stem, kind=df.script_class,
                                   values=values, duration=duration, file=f, section=f.main, combat_file=df, combat=ds,
                                   entries=entries(df, ds))

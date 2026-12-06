@@ -74,7 +74,7 @@ public static class AreaSpellTargets
 	/// facing, the push direction for a target right at the origin.
 	/// </summary>
 	public static void Resolve(Node3D[] targets, World3D world, Vector3 origin, Vector3 facing,
-		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D, DamageResolution> afterContact = null)
+		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null)
 	{
 		foreach (var target in targets)
 		{
@@ -84,9 +84,9 @@ public static class AreaSpellTargets
 			if (direction.LengthSquared() < .0001f) direction = facing;
 			var (amount, critical) = hit.Roll(contact.Random);
 			var directed = contact with { IncomingDirection = direction.Normalized(), Amount = amount, Critical = critical };
-			var result = ((ICombatDamageable)target).ResolveDamage(in directed);
+			((ICombatDamageable)target).ResolveDamage(in directed);
 			if (!isActive()) break;
-			afterContact?.Invoke(target, result);
+			afterContact?.Invoke(target);
 		}
 	}
 }

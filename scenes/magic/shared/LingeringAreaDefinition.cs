@@ -7,7 +7,6 @@ public enum LingeringAreaKind { SolarFlares, Hailstorm, IceWall }
 [GlobalClass]
 public partial class LingeringAreaDefinition : SpellContactDefinition
 {
-	[Export] public string SpellName { get; set; } = "Lingering area";
 	[Export] public LingeringAreaKind Kind { get; set; }
 	[Export] public float[] RadiusByLevel { get; set; } = [3.5f, 5f, 6.5f];
 	/// <summary>
@@ -31,7 +30,7 @@ public partial class LingeringAreaDefinition : SpellContactDefinition
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
-		return !string.IsNullOrWhiteSpace(SpellName) && System.Enum.IsDefined(Kind) && i >= 0 && i < LevelCount
+		return IsNamed && System.Enum.IsDefined(Kind) && i >= 0 && i < LevelCount
 			&& IsValidPayload
 			&& float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0

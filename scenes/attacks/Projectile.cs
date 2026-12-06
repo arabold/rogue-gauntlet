@@ -413,7 +413,7 @@ public partial class Projectile : Node3D, IPooledNode
 					Critical = critical,
 					Feedback = _feedback
 			};
-			context = Effect.CarryAll(_payload, context, _random);
+			context = _payload.Carry(context);
 
 			if (damageable is ICombatDamageable combatDamageable)
 			{
@@ -604,11 +604,11 @@ public partial class Projectile : Node3D, IPooledNode
 					DeliveryKind = landing ? DamageDeliveryKind.Projectile : DamageDeliveryKind.AreaImpact,
 					Element = Element,
 					// A splash carries no effect: only the struck target is staggered or shoved.
-					Impact = landing ? Impact : Impact with { PoiseDamage = 0, Push = 0 },
+					Impact = landing ? Impact : Impact with { PoiseDamage = 0 },
 						Critical = critical,
 						Feedback = _feedback
 				};
-				if (landing) areaContext = Effect.CarryAll(_payload, areaContext, _random);
+				if (landing) areaContext = _payload.Carry(areaContext);
 
 				if (damageable is ICombatDamageable areaCombatDamageable)
 				{

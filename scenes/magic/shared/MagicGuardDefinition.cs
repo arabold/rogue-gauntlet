@@ -5,7 +5,6 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class MagicGuardDefinition : SpellContactDefinition
 {
-	[Export] public string SpellName { get; set; } = "Magic Guard";
 	/// <summary>Damage the guard absorbs, as a multiple of the caster's average hit at cast time.</summary>
 	[Export] public float[] CapacityScaleByLevel { get; set; } = [2.5f, 2.75f, 3];
 	[Export] public float[] ReflectionByLevel { get; set; } = [.35f, .5f, .65f];
@@ -13,7 +12,7 @@ public partial class MagicGuardDefinition : SpellContactDefinition
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
-		return !string.IsNullOrWhiteSpace(SpellName) && i >= 0 && i < LevelCount
+		return IsNamed && i >= 0 && i < LevelCount
 			&& float.IsFinite(CapacityScaleByLevel[i]) && CapacityScaleByLevel[i] > 0
 			&& float.IsFinite(ReflectionByLevel[i]) && ReflectionByLevel[i] >= 0 && IsValidPayload;
 	}

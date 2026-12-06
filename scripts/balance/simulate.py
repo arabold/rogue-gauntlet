@@ -258,6 +258,9 @@ def fight(h, state, members, skill, rng):
     spell_push = spell.pushed(spell_level) * P.POISE["push"] if spell else 0.0
     spell_burn = spell.lit(spell_level) if spell else 0.0
     spell_freeze = spell.amount("freeze", spell_level) if spell else 0.0
+    # The attacks a cast takes from one monster it touches, by whether the monster resists the push (`spells.stall`).
+    spell_stall = {resists: spell.stall(spell_level, 1, resists=resists, chill=False) for resists in (False, True)} \
+        if spell else {}
     spell_chills = {}  # (pack size, mean radius): seconds a cast keeps each monster it reaches Slowed (`spells.lasting`)
     # A stagger's dose rides on an aimed spell's direct hits and on an area spell's every contact.
     spell_poise = spell.amount("stagger", spell_level) if spell else 0.0
@@ -344,7 +347,7 @@ def fight(h, state, members, skill, rng):
         """
         chill(u, ward_chill)
         if ward_stagger:
-            meter = P.POISE["hits"][u.m.archetype] * P.POISE["hit"]
+            meter = M.monster_poise(u.m.archetype)
             if u.poise_base:
                 wear(u, ward_stagger)
             elif meter and rng.random() < min(1.0, ward_stagger / meter):
@@ -426,7 +429,7 @@ def fight(h, state, members, skill, rng):
                                 u.exposed = max(u.exposed, t + spell_mark)
                                 u.held = max(u.held, t + spell_freeze)
                                 chill(u, spell_chill)
-                    meter = P.POISE["hits"][u.m.archetype] * P.POISE["hit"]
+                    meter = M.monster_poise(u.m.archetype)
                     if worn and meter and not u.poise_base and u.hp > 0 and rng.random() < worn / meter:
                         stagger(u)
                     if touched and spell_burn:
@@ -434,7 +437,7 @@ def fight(h, state, members, skill, rng):
                     if touched and u.m.boss and spell_push:
                         wear(u, spell_push)
                     if u.hp > 0 and touched:
-                        hold(u, spell.stall(spell_level, 1, resists=u.m.boss, chill=False))
+                        hold(u, spell_stall[u.m.boss])
                 hero_next = t + P.MAGIC["cast"]
                 continue
             # The loaded special bolt, while the crossbow is in hand: at a pack, or at a gatekeeper.
@@ -711,15 +714,10 @@ def class_mean(costs: dict, part: int) -> dict:
 def report_parity(floors, seed):
     names = ["reference"] + CLASS_NAMES
     costs = class_attrition(names, floors, seed)
-
-    def floor_cost(name, d):
-        packs, traps, gauntlets, _ = costs[name]
-        return packs[d] + traps[d] + gauntlets[d]
-
     # A realm's ordinary floors are costed by the one before its gatekeeper's.
-    floor = {d: {n: floor_cost(n, d - 1) for n in names} for d in GATEKEEPER_DEPTHS}
-    boss = {d: {n: floor_cost(n, d) + costs[n][3][d] for n in names} for d in GATEKEEPER_DEPTHS}
-    realm = {d: {n: (d - M.realm_depths(d)[0]) * floor[d][n] + boss[d][n] for n in names} for d in GATEKEEPER_DEPTHS}
+    floor = {d: {n: floor_cost(costs[n], d - 1) for n in names} for d in GATEKEEPER_DEPTHS}
+    boss = {d: {n: floor_cost(costs[n], d) + costs[n][3][d] for n in names} for d in GATEKEEPER_DEPTHS}
+    realm = {d: {n: realm_cost(costs[n], d) for n in names} for d in GATEKEEPER_DEPTHS}
     print(f"Health lost relative to the class mean ({P.REFERENCE_SKILL} skill, no potions, {floors} samples). "
           "Below 1 is stronger; * = outside tolerance.\n")
     print(f"Realm: its floors and the gatekeeper (parity, +-{P.PARITY_TOLERANCE:.0%})")
@@ -737,11 +735,23 @@ def spell_job(spell, floors, seed):
     return attrition_job("mage", floors, seed)
 
 
+def floor_cost(costs, d):
+    """A floor's cost at depth `d` from `attrition_job`'s results, the gatekeeper aside: its packs, traps and gauntlets."""
+    packs, traps, gauntlets, _ = costs
+    return packs[d] + traps[d] + gauntlets[d]
+
+
 def realm_cost(costs, d):
-    """A realm's cost at gatekeeper depth `d` from `attrition_job`'s results: its ordinary floors and the gatekeeper's."""
-    packs, traps, gauntlets, bosses = costs
-    floor = packs[d - 1] + traps[d - 1] + gauntlets[d - 1]
-    return (d - M.realm_depths(d)[0]) * floor + packs[d] + traps[d] + gauntlets[d] + bosses[d]
+    """
+    A realm's cost at gatekeeper depth `d` from `attrition_job`'s results: its ordinary floors, each costed by the one
+    before the gatekeeper's, and the gatekeeper's floor.
+    """
+    return (d - M.realm_depths(d)[0]) * floor_cost(costs, d - 1) + (floor_cost(costs, d) + costs[3][d])
+
+
+def realm_mean(costs) -> dict:
+    """The playable classes' mean `realm_cost` at each gatekeeper depth, from `class_attrition`'s results."""
+    return {d: sum(realm_cost(costs[n], d) for n in CLASS_NAMES) / len(CLASS_NAMES) for d in GATEKEEPER_DEPTHS}
 
 
 def report_spells(floors, seed):
@@ -752,7 +762,7 @@ def report_spells(floors, seed):
     costs = class_attrition(["reference"] + CLASS_NAMES, floors, seed)
     names = list(M.SP.catalog())
     by_spell = dict(zip(names, in_parallel(partial(spell_job, floors=floors, seed=seed), names)))
-    mean = {d: sum(realm_cost(costs[n], d) for n in CLASS_NAMES) / len(CLASS_NAMES) for d in GATEKEEPER_DEPTHS}
+    mean = realm_mean(costs)
     print(f"The Mage's realm cost with each spell over the class mean ({P.REFERENCE_SKILL} skill, no potions, {floors} "
           f"samples); the class spell is {P.CLASSES['mage']['spell']}. Below 1 is stronger.\n")
     table(["spell"] + [str(d) for d in GATEKEEPER_DEPTHS],
@@ -780,7 +790,7 @@ def report_offhand(cls, floors, seed):
     results = dict(zip(builds, in_parallel(partial(offhand_job, floors=floors, seed=seed), builds)))
     costs = class_attrition(CLASS_NAMES, floors, seed)
     base = {d: realm_cost(results[cls][0], d) for d in GATEKEEPER_DEPTHS}
-    mean = {d: sum(realm_cost(costs[n], d) for n in CLASS_NAMES) / len(CLASS_NAMES) for d in GATEKEEPER_DEPTHS}
+    mean = realm_mean(costs)
     print(f"The {cls}'s realm cost by off hand over its own ({own or 'none'}) and over the class mean (parity, "
           f"+-{P.PARITY_TOLERANCE:.0%}; * = outside), and spells cast a pack ({P.REFERENCE_SKILL} skill, no potions, "
           f"{floors} samples). Below 1 is stronger.\n")

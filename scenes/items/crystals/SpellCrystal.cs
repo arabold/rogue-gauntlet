@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 /// <summary>
@@ -14,6 +16,9 @@ public partial class SpellCrystal : Item, ITargetingItem
 
 	public override Texture2D EffectIcon => Spell?.Badge;
 	public override Color EffectIconTint => ElementPalette.Color(Spell?.Element ?? DamageElement.None);
+
+	/// <summary>The crystals among <paramref name="pool"/>'s entries, in its order.</summary>
+	public static IEnumerable<SpellCrystal> In(LootPool pool) => (pool?.Items ?? []).Select(entry => entry?.Item).OfType<SpellCrystal>();
 
 	public bool RequiresTarget => true;
 	public string TargetPrompt => "Set the crystal in which wand or staff?";

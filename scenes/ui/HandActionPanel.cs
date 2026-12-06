@@ -309,8 +309,6 @@ public partial class HandActionPanel : PanelContainer
 	private void ShowAmmo(Item item)
 	{
 		if (AmmoIcon == null) return;
-		AmmoIcon.Texture = item?.EffectIcon;
-		AmmoIcon.SelfModulate = item?.EffectIconTint ?? Colors.White;
-		AmmoIcon.Visible = AmmoIcon.Texture != null;
+		AmmoIcon.ShowEffectIcon(item);
 	}
 }

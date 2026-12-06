@@ -8,6 +8,9 @@ using Godot;
 [GlobalClass]
 public abstract partial class SpellContactDefinition : Resource
 {
+	/// <summary>The spell's name, as its wand, staff, crystal and scroll show it.</summary>
+	[Export] public string SpellName { get; set; } = "Spell";
+
 	/// <summary>The element of every contact the spell lands; None is physical.</summary>
 	[Export] public DamageElement Element { get; set; }
 
@@ -20,6 +23,9 @@ public abstract partial class SpellContactDefinition : Resource
 
 	/// <summary>The entries a contact at <paramref name="level"/> carries.</summary>
 	public ContactPayload PayloadAt(int level) => new(Effects ?? [], level);
+
+	/// <summary>Whether the spell has a name to show.</summary>
+	protected bool IsNamed => !string.IsNullOrWhiteSpace(SpellName);
 
 	/// <summary>Valid entries, each with a valid amount at every level.</summary>
 	protected bool IsValidPayload => Effect.AreValid(Effects);

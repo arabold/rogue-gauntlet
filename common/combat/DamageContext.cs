@@ -39,11 +39,11 @@ public static class AttackThreatRules
 }
 
 /// <summary>
-/// How hard a contact hits beyond its damage: poise removed, the push of an interruption or stagger
-/// (<paramref name="Knockback"/>) and the contact's own push (<paramref name="Push"/>): a trap's computed shove. Blows and
-/// spells push through their <see cref="PushEffect"/> entries instead.
+/// How hard a contact hits beyond its damage: poise removed and the push of an interruption or stagger
+/// (<paramref name="Knockback"/>). A contact's own push is <see cref="DamageContext.ForcedPush"/>, filled by its
+/// <see cref="PushEffect"/> entries or a trap's computed shove.
 /// </summary>
-public readonly record struct AttackImpact(float PoiseDamage, float Knockback, float Push = 0)
+public readonly record struct AttackImpact(float PoiseDamage, float Knockback)
 {
 	public static readonly AttackImpact Default = new(AttackDefinition.DefaultPoiseDamage, 0);
 }
@@ -106,7 +106,7 @@ public readonly record struct DamageContext
 	/// <summary>
 	/// The entries the contact applies once its damage lands (a burn, a chill, a freeze, venom), whatever delivers it; a
 	/// splash carries none. Push and stagger among them already filled <see cref="ForcedPush"/> and
-	/// <see cref="PoiseDamage"/> (<see cref="Effect.CarryAll"/>).
+	/// <see cref="PoiseDamage"/> (<see cref="ContactPayload.Carry"/>).
 	/// </summary>
 	public ContactPayload Payload { get; init; }
 	/// <summary>Optional source presentation snapshot; null delegates to the defender's authored fallback.</summary>
@@ -115,7 +115,7 @@ public readonly record struct DamageContext
 	/// <summary>Both impact values at once, so contact builders copy an attack's impact in one assignment.</summary>
 	public AttackImpact Impact
 	{
-		get => new(PoiseDamage, Knockback, ForcedPush);
-		init { PoiseDamage = value.PoiseDamage; Knockback = value.Knockback; ForcedPush = value.Push; }
+		get => new(PoiseDamage, Knockback);
+		init { PoiseDamage = value.PoiseDamage; Knockback = value.Knockback; }
 	}
 }

@@ -41,7 +41,6 @@ import argparse
 import json
 import math
 import os
-import re
 import statistics
 import sys
 from collections import defaultdict
@@ -51,6 +50,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from analyze_combat_trace import analyze  # noqa: E402
+import content as C  # noqa: E402
 import params as P  # noqa: E402
 import simulate as S  # noqa: E402
 import spells as SP  # noqa: E402
@@ -173,7 +173,6 @@ def prevented(paths) -> dict[tuple, dict]:
         return sum(s["monsters"] * s["seconds"] - s[field] / base for s in group) / casts
 
     results = {}
-    speed = P.ARCHETYPES["standard"]["speed"]
     for key, group in by_condition.items():
         scene, effect = key
         baseline = by_condition.get((scene, None))
@@ -198,17 +197,16 @@ def prevented(paths) -> dict[tuple, dict]:
             result["hold"] = each / break_seconds(scene)
         else:
             result["each"] = each
-            result["model"] = SP.carry_seconds(value / 100) + value / 100 / speed
+            # The arena has no walls to cut the push short, so it carries the whole distance (no `spells.travel`).
+            result["model"] = SP.carry_seconds(value / 100) + value / 100 / SP.monster_speed()
     return results
 
 
 def break_seconds(scene: str) -> float:
-    """The BreakStaggerDuration of the poise definition a monster scene points at (PoiseDefinition's 1.2 when unset)."""
-    root = Path(__file__).resolve().parents[2]
-    text = (root / scene.removeprefix("res://")).read_text()
-    poise = re.search(r'path="res://([^"]+_poise\.tres)"', text)
-    found = re.search(r"BreakStaggerDuration = ([\d.]+)", (root / poise.group(1)).read_text()) if poise else None
-    return float(found.group(1)) if found else 1.2
+    """The BreakStaggerDuration of a monster scene's poise definition; NaN for a monster without poise."""
+    definition = C._definition_of(scene)
+    poise = C._poise_definitions(definition[0]) if definition else []
+    return poise[0].get(poise[0].main, "BreakStaggerDuration") if poise else math.nan
 
 
 def wards(paths) -> dict[str, dict]:
@@ -292,8 +290,7 @@ def marks(paths) -> dict:
                 recorded |= "exposed" in data
     result = dict(casts=casts, darts=darts, marked=marked, kind=kind, recorded=recorded)
     if casts and kind and recorded:
-        w = P.WEAPONS[kind]
-        result["follow"] = marked * w["dart_scale"] / (seconds * w["darts"] * w["dart_scale"] / w["cycle"])
+        result["follow"] = marked * P.WEAPONS[kind]["dart_scale"] / (seconds * SP.missile_rate(kind))
     return result
 
 

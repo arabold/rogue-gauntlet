@@ -38,8 +38,7 @@ public partial class MagicStaff : RangedWeapon
 	public bool Holds(SpellDefinition spell) => spell != null && BoundSpell?.ResourcePath == spell.ResourcePath;
 
 	/// <summary>The crystals of <see cref="Crystals"/>, every spell it could ever hold.</summary>
-	public IEnumerable<SpellCrystal> CrystalDefinitions =>
-		(Crystals?.Items ?? []).Select(entry => entry?.Item).OfType<SpellCrystal>();
+	public IEnumerable<SpellCrystal> CrystalDefinitions => SpellCrystal.In(Crystals);
 
 	/// <summary>The crystal definition of the spell it holds, which a swap returns to the pack; null when the pool has none.</summary>
 	public SpellCrystal HeldCrystal => CrystalDefinitions.FirstOrDefault(crystal => Holds(crystal.Spell));

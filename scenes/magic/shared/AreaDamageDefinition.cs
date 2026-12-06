@@ -5,7 +5,6 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class AreaDamageDefinition : SpellContactDefinition
 {
-	[Export] public string SpellName { get; set; } = "Area spell";
 	[Export] public float[] RadiusByLevel { get; set; } = [3.5f, 5f, 6.5f];
 	/// <summary>Damage per contact as a multiple of the caster's weapon hit (see <see cref="SpellPower"/>).</summary>
 	[Export] public float[] DamageScaleByLevel { get; set; } = [.375f, .4125f, .45f];
@@ -24,7 +23,7 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	public virtual bool IsValidLevel(int level)
 	{
 		int i = level - 1;
-		return !string.IsNullOrWhiteSpace(SpellName) && i >= 0 && i < LevelCount
+		return IsNamed && i >= 0 && i < LevelCount
 			&& float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
 			&& IsValidPayload

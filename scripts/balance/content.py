@@ -84,7 +84,8 @@ def _relative(current: float, target: float) -> float:
 
 
 def snap(value: float, unit: float, minimum: float = 0.0) -> float:
-    return max(minimum, round(round(value / unit) * unit, 4))
+    """`value` rounded to whole `unit`s (`spells.step`), at least `minimum`."""
+    return max(minimum, SP.step(value, unit))
 
 
 def _selected(path, match) -> bool:
@@ -310,14 +311,20 @@ def _contact_share(definition: R.TextResource, style: str) -> float | None:
 
 
 @functools.cache
-def _scene_resources() -> dict:
-    """Each monster definition's path, with the resource files its scenes reference."""
+def _monster_scenes() -> dict:
+    """Each monster definition's path, with the scenes whose root saves it in path order (templates aside)."""
     index = defaultdict(list)
     for scene in sorted(R.ROOT.glob("scenes/enemies/*/*.tscn")):
         found = None if "templates" in scene.parts else _definition_of(scene)
         if found is not None:
-            index[found[0].path].extend(_resources(scene))
+            index[found[0].path].append(scene)
     return index
+
+
+@functools.cache
+def _scene_resources() -> dict:
+    """Each monster definition's path, with the resource files its scenes reference."""
+    return {path: [f for scene in scenes for f in _resources(scene)] for path, scenes in _monster_scenes().items()}
 
 
 def _inheritance(scene) -> list[R.TextResource]:
@@ -335,11 +342,10 @@ _SHAPES = ("CapsuleShape3D", "CylinderShape3D", "SphereShape3D")
 def _body_radius(definition: R.TextResource) -> float | None:
     """EnemyBase.BodyRadius of the scene whose root saves `definition`: its BodyShape's capsule, cylinder or sphere
     radius times the node's horizontal scale, or DefaultBodyRadius. None when no scene saves it."""
-    scene = next((s for s in sorted(R.ROOT.glob("scenes/enemies/*/*.tscn")) if "templates" not in s.parts
-                  and (found := _definition_of(s)) is not None and found[0].path == definition.path), None)
-    if scene is None:
+    scenes = _monster_scenes().get(definition.path)
+    if not scenes:
         return None
-    chain = _inheritance(scene)
+    chain = _inheritance(scenes[0])
     raw = next((f.raw(f.root, "BodyShape") for f in chain if f.raw(f.root, "BodyShape")), None)
     path = re.fullmatch(r'NodePath\("([^"]*)"\)', raw or "")
     if not path:

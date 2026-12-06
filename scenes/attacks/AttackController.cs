@@ -653,7 +653,7 @@ public partial class AttackController : Node, IParryInterruptible
 			Critical = critical,
 			Feedback = _preparedAttack.Feedback
 		};
-		context = Effect.CarryAll(new ContactPayload(_preparedAttack.Effects), context, _random);
+		context = new ContactPayload(_preparedAttack.Effects).Carry(context);
 
 		if (target is ICombatDamageable combatDamageable)
 		{

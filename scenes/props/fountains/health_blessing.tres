@@ -1,9 +1,19 @@
-[gd_resource type="Resource" script_class="RestoreHealthBlessing" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EffectBlessing" load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://scenes/props/fountains/RestoreHealthBlessing.cs" id="script"]
+[ext_resource type="Script" uid="uid://clg0evyvn4mtf" path="res://scenes/props/fountains/EffectBlessing.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/effects/world/healing/healing.tres" id="effect"]
+[ext_resource type="Script" uid="uid://ipcdnwiqpyc1" path="res://scenes/buffs/CureEffect.cs" id="cure_script"]
+[ext_resource type="Script" uid="uid://dhsmymxxhinba" path="res://scenes/buffs/HealthEffect.cs" id="heal_script"]
+
+[sub_resource type="Resource" id="cure"]
+script = ExtResource("cure_script")
+
+[sub_resource type="Resource" id="heal"]
+script = ExtResource("heal_script")
+OfMaxHealth = true
 
 [resource]
 resource_name = "Health Blessing"
 script = ExtResource("script")
+Effects = [SubResource("cure"), SubResource("heal")]
 DrinkEffect = ExtResource("effect")

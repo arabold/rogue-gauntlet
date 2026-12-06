@@ -15,7 +15,7 @@ public partial class SpellCastTool : DebugTool
 
 	/// <summary>Every spell a crystal carries, in the pool's order.</summary>
 	public System.Collections.Generic.IEnumerable<SpellDefinition> Spells =>
-		(Crystals?.Items ?? []).Select(entry => (entry?.Item as SpellCrystal)?.Spell).Where(spell => spell != null);
+		SpellCrystal.In(Crystals).Select(crystal => crystal.Spell).Where(spell => spell != null);
 
 	protected override void BuildMenu(PopupMenu menu)
 	{

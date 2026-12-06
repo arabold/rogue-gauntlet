@@ -271,16 +271,25 @@ def _class_files() -> dict[str, Path]:
     return files
 
 
+_ENUM = re.compile(r"enum\s+(\w+)\s*\{(.*?)\}", re.S)
+
+
 @cache
+def _csharp_enums() -> dict[str, list[str]]:
+    """Every C# enum's members in declaration order, read once; the first declaration of a name wins."""
+    enums = {}
+    for path in sorted(ROOT.glob("scenes/**/*.cs")) + sorted(ROOT.glob("scripts/**/*.cs")):
+        for name, members in _ENUM.findall(path.read_text()):
+            body = " ".join(line.split("//")[0] for line in members.splitlines())  # one line or several
+            enums.setdefault(name, [member.split("=")[0].strip() for member in body.split(",") if member.strip()])
+    return enums
+
+
 def csharp_enum(name: str) -> list[str]:
     """The members of the C# enum `name` in declaration order, which is how Godot stores enum properties."""
-    pattern = re.compile(rf"enum\s+{re.escape(name)}\s*\{{(.*?)\}}", re.S)
-    for path in sorted(ROOT.glob("scenes/**/*.cs")) + sorted(ROOT.glob("scripts/**/*.cs")):
-        match = pattern.search(path.read_text())
-        if match:
-            body = " ".join(line.split("//")[0] for line in match.group(1).splitlines())  # one line or several
-            return [member.split("=")[0].strip() for member in body.split(",") if member.strip()]
-    raise KeyError(f"no C# enum {name}")
+    if name not in _csharp_enums():
+        raise KeyError(f"no C# enum {name}")
+    return _csharp_enums()[name]
 
 
 _ZERO = {"float": 0.0, "double": 0.0, "int": 0, "uint": 0, "bool": False}
@@ -288,10 +297,7 @@ _ENUM_MEMBER = re.compile(r"(\w+)\.(\w+)")
 
 
 def _is_enum(type_: str) -> bool:
-    try:
-        return bool(csharp_enum(type_))
-    except KeyError:
-        return False
+    return bool(_csharp_enums().get(type_))
 
 
 @cache

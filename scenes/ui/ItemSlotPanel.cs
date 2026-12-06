@@ -196,9 +196,7 @@ public partial class ItemSlotPanel : PanelContainer
 			ThemeTypeVariation = IsEquipped ? Worn : Empty;
 			_emptyIcon.Visible = false;
 			// Bolt stacks and crystals look alike, so each names its kind by its effect icon beside the count, as the hand slot does.
-			_effectIcon.Texture = Slot.Item.EffectIcon;
-			_effectIcon.SelfModulate = Slot.Item.EffectIconTint;
-			_effectIcon.Visible = _effectIcon.Texture != null;
+			_effectIcon.ShowEffectIcon(Slot.Item);
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
 			_colorRect.Color = Slot.Item is EquipableItem { Quality: >= ItemQuality.Magic } equipment

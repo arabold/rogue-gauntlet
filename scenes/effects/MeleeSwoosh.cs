@@ -75,7 +75,7 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		GlobalTransform = frame;
 		progress = Mathf.Clamp(progress, 0.01f, 1);
 		DrawBand(Math.Max(2, (int)(24 * progress)), Mathf.DegToRad(StartDegrees), Mathf.DegToRad(Mathf.Lerp(StartDegrees, EndDegrees, progress)),
-			_radius * InnerRadiusScale, _radius, (share, outer) => Tint.A * (0.15f + 0.85f * share) * (outer ? 0.15f : 1), Vertical);
+			_radius * InnerRadiusScale, _radius, Tint.A, Tint.A * 0.15f, startShare: 0.15f, Vertical);
 	}
 
 	/// <summary>Seek updates bone poses immediately; refresh this mount before reading marker positions.</summary>
@@ -120,22 +120,23 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		float spread = 1 - (1 - t) * (1 - t);
 		float outer = _radius * Mathf.Lerp(InnerRadiusScale, 1, spread), inner = outer * Mathf.Lerp(.55f, .85f, spread);
 		float alpha = Tint.A * (1 - t * t);
-		DrawBand(48, 0, Mathf.Tau, inner, outer, (_, front) => front ? alpha : 0);
+		DrawBand(48, 0, Mathf.Tau, inner, outer, innerAlpha: 0, outerAlpha: alpha);
 	}
 
 	/// <summary>
 	/// Redraws the mesh as a flat band between two radii, swept from <paramref name="from"/> to <paramref name="to"/> radians
-	/// in <paramref name="segments"/> steps; <paramref name="alpha"/> gives the inner or outer edge's opacity at a share of
-	/// the sweep. A vertical band stands in the wielder's facing plane, as a vertical swing does.
+	/// in <paramref name="segments"/> steps. Each edge has its own opacity, which rises from <paramref name="startShare"/> of it
+	/// at the sweep's start to all of it at its end. A vertical band stands in the wielder's facing plane, as a vertical swing does.
 	/// </summary>
-	private void DrawBand(int segments, float from, float to, float inner, float outer, Func<float, bool, float> alpha, bool vertical = false)
+	private void DrawBand(int segments, float from, float to, float inner, float outer, float innerAlpha, float outerAlpha,
+		float startShare = 1, bool vertical = false)
 	{
 		_mesh.ClearSurfaces();
 		_mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
 		void Vertex(int step, bool isOuter)
 		{
 			float share = (float)step / segments, angle = Mathf.Lerp(from, to, share), radius = isOuter ? outer : inner;
-			_mesh.SurfaceSetColor(new Color(Tint.R, Tint.G, Tint.B, alpha(share, isOuter)));
+			_mesh.SurfaceSetColor(new Color(Tint.R, Tint.G, Tint.B, (isOuter ? outerAlpha : innerAlpha) * Mathf.Lerp(startShare, 1, share)));
 			float side = Mathf.Sin(angle) * radius, ahead = -Mathf.Cos(angle) * radius;
 			_mesh.SurfaceAddVertex(vertical ? new Vector3(0, side, ahead) : new Vector3(side, 0, ahead));
 		}

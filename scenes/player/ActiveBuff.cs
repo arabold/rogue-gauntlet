@@ -7,8 +7,6 @@ using Godot;
 /// </summary>
 public partial class ActiveBuff : Node
 {
-	[Signal] public delegate void BuffExpiredEventHandler(ActiveBuff buff);
-
 	public IBuffTarget Target { get; private set; }
 	public LastingEffect Effect { get; private set; }
 	public object Source { get; private set; }
@@ -32,12 +30,17 @@ public partial class ActiveBuff : Node
 
 	public override void _Ready() => UpdateProcessing();
 
-	/// <summary>Starts <paramref name="effect"/> on <paramref name="target"/> for its seconds at the context's level and dose.</summary>
-	public void Initialize(IBuffTarget target, LastingEffect effect, in EffectContext context = default)
+	/// <summary>
+	/// Starts <paramref name="effect"/> on <paramref name="target"/> for its seconds at the context's level and dose, owned by
+	/// <paramref name="source"/>; a <paramref name="hold"/> lasts until its source removes it.
+	/// </summary>
+	public void Initialize(IBuffTarget target, LastingEffect effect, in EffectContext context = default, object source = null,
+		bool hold = false)
 	{
 		Target = target;
 		Effect = effect;
-		float seconds = context.Dosed(effect.AmountAt(context.Level));
+		Source = source;
+		float seconds = hold ? 0 : effect.AmountFor(in context);
 		_isPermanent = seconds <= 0;
 		RemainingDuration = seconds;
 		Take(in context);
@@ -58,7 +61,7 @@ public partial class ActiveBuff : Node
 	/// </summary>
 	public void Reapply(LastingEffect effect, in EffectContext context)
 	{
-		float seconds = context.Dosed(effect.AmountAt(context.Level));
+		float seconds = effect.AmountFor(in context);
 		if (!IsPermanent && seconds > RemainingDuration) Refresh(seconds);
 		if (effect.Strength(context.Hit) < Effect.Strength(Hit)) return;
 		if (!ReferenceEquals(effect, Effect))
@@ -77,8 +80,6 @@ public partial class ActiveBuff : Node
 		Origin = context.Origin;
 		Faction = context.Faction != DamageSourceFlags.None ? context.Faction : DamageSourceFlags.Environment;
 	}
-
-	public void SetSource(object source) => Source = source;
 
 	/// <summary>Restore a prevalidated clock without replaying periodic ticks.</summary>
 	public void RestoreClock(double remaining, double tickProgress)
@@ -135,10 +136,6 @@ public partial class ActiveBuff : Node
 			}
 		}
 
-		if (IsExpired)
-		{
-			EmitSignalBuffExpired(this);
-			Deactivate();
-		}
+		if (IsExpired) Deactivate();
 	}
 }

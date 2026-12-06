@@ -107,9 +107,9 @@ class Hero:
         """The crossbow hit a special bolt scales from: the main weapon's or the opener's; 0 without a crossbow."""
         return self.hit if self.weapon == "crossbow" else self.opener_hit if self.opener == "crossbow" else 0.0
 
-    @property
+    @functools.cached_property
     def spell_mana(self) -> float:
-        """Mana one cast of the class spell costs at the focus's level."""
+        """Mana one cast of the class spell costs at the focus's level, priced once (`hero` sets the spell)."""
         return self.spell.mana(self.spell_level) if self.spell else 0.0
 
     @property

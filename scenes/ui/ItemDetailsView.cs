@@ -48,15 +48,15 @@ public partial class ItemDetailsView : VBoxContainer
 
 		if (item.EffectIcon != null)
 		{
-			AddChild(new TextureRect
+			var icon = new TextureRect
 			{
-				Texture = item.EffectIcon,
-				SelfModulate = item.EffectIconTint,
 				CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize),
 				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
 				SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-			});
+			};
+			icon.ShowEffectIcon(item);
+			AddChild(icon);
 		}
 
 		if (item is CrossbowBolt bolt)

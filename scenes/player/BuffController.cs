@@ -1,5 +1,4 @@
 using Godot;
-using Godot.Collections;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,7 +39,7 @@ public partial class BuffController : Node
 	/// </summary>
 	public void ConfigureRandom(ulong seed) => Random.Seed = seed;
 
-	public Array<ActiveBuff> ActiveBuffs { get; } = new();
+	public List<ActiveBuff> ActiveBuffs { get; } = [];
 
 	public override void _Ready()
 	{
@@ -242,9 +241,7 @@ public partial class BuffController : Node
 	private ActiveBuff AddActivation(LastingEffect effect, in EffectContext context, object source = null, bool hold = false)
 	{
 		var active = new ActiveBuff();
-		active.Initialize(Target, effect, context);
-		if (hold) active.Refresh(0);
-		active.SetSource(source);
+		active.Initialize(Target, effect, context, source, hold);
 		ActiveBuffs.Add(active);
 		AddChild(active);
 		UpdateProcessing();

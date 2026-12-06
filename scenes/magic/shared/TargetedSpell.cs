@@ -27,12 +27,16 @@ public partial class TargetedSpell : Node, ICombatSpell
 	private double _clock;
 	private ulong _sequence;
 	/// <summary>
-	/// One scheduled contact: a strike on <paramref name="Position"/> (<paramref name="IsStrike"/>), or a focused hit on
-	/// <paramref name="Target"/> that misses once it has left <see cref="TargetedSpellDefinition.HitRadius"/> of where it stood.
+	/// One scheduled contact of a <paramref name="Release"/>: a strike on <paramref name="Position"/> (<paramref name="IsStrike"/>),
+	/// or a focused hit on <paramref name="Target"/> that misses once it has left <see cref="TargetedSpellDefinition.HitRadius"/>
+	/// of where it stood.
 	/// </summary>
-	private sealed record PendingHit(Node3D Caster, Node3D Target, Vector3 Origin, Vector3 Position, World3D World,
-		AttackStats Damage, ContactPayload Payload, RandomNumberGenerator Random, AttackIdentity Identity, AttackIdentity Parent,
-		double Due, bool IsStrike = false);
+	private sealed record PendingHit(Release Release, Node3D Target, Vector3 Origin, Vector3 Position, AttackIdentity Identity,
+		double Due, bool IsStrike)
+	{
+		public Node3D Caster => Release.Caster;
+		public World3D World => Release.World;
+	}
 	/// <summary>What every shot of one cast shares; <paramref name="Payload"/> rides on its direct hits.</summary>
 	private readonly record struct Release(SpellEffectGroup Group, int Level, AreaVisibility Visibility, World3D World, Node3D Caster,
 		AttackStats Hit, ContactPayload Payload, RandomNumberGenerator Random, AttackIdentity Parent);
@@ -74,7 +78,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 			targets = [.. targets.Where(target => target != struck)];
 		}
 		if (Definition.SplashDamageScale > 0)
-			AreaSpellTargets.Resolve(targets, hit.World, hit.Position, Heading(hit), contact, hit.Damage.Scaled(Definition.SplashDamageScale), IsActive);
+			AreaSpellTargets.Resolve(targets, hit.World, hit.Position, Heading(hit), contact, hit.Release.Hit.Scaled(Definition.SplashDamageScale), IsActive);
 	}
 
 	/// <summary>
@@ -83,8 +87,8 @@ public partial class TargetedSpell : Node, ICombatSpell
 	/// </summary>
 	private static void Direct(PendingHit hit, Node3D target, DamageContext contact)
 	{
-		var (amount, critical) = hit.Damage.Roll(hit.Random);
-		var directed = hit.Payload.Carry(contact with { DeliveryKind = DamageDeliveryKind.Projectile, IncomingDirection = Heading(hit),
+		var (amount, critical) = hit.Release.Hit.Roll(hit.Release.Random);
+		var directed = hit.Release.Payload.Carry(contact with { DeliveryKind = DamageDeliveryKind.Projectile, IncomingDirection = Heading(hit),
 			Amount = amount, Critical = critical });
 		((ICombatDamageable)target).ResolveDamage(in directed);
 	}
@@ -93,22 +97,19 @@ public partial class TargetedSpell : Node, ICombatSpell
 	private DamageContext Contact(PendingHit hit, bool dodgeable) => new()
 	{
 		ExecutionId = hit.Identity,
-		Parent = hit.Parent,
+		Parent = hit.Release.Parent,
 		SourceNode = this,
 		OwnerNode = hit.Caster,
 		Faction = HurtBoxComponent.GetDamageSource(hit.Caster),
-		Random = hit.Random,
+		Random = hit.Release.Random,
 		DefenseTraits = dodgeable ? AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable : AttackDefenseTraits.Guardable,
 		DeliveryKind = DamageDeliveryKind.AreaImpact,
 		Element = Definition.Element
 	};
 
 	/// <summary>The flat direction from where the hit left to where it lands, forward when they coincide.</summary>
-	private static Vector3 Heading(PendingHit hit)
-	{
-		Vector3 flat = (hit.Position - hit.Origin) with { Y = 0 };
-		return flat.LengthSquared() >= .0001f ? flat.Normalized() : Vector3.Forward;
-	}
+	private static Vector3 Heading(PendingHit hit) =>
+		(hit.Position - hit.Origin).TryNormalizeHorizontal(out var heading) ? heading : Vector3.Forward;
 
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
@@ -156,8 +157,8 @@ public partial class TargetedSpell : Node, ICombatSpell
 		float distance = float.PositiveInfinity;
 		if (aimed != null)
 		{
-			Vector3 toAimed = (aimed.GlobalPosition - cast.Origin) with { Y = 0 };
-			if (toAimed.LengthSquared() > .0001f) aim = toAimed.Normalized();
+			Vector3 toAimed = (aimed.GlobalPosition - cast.Origin).Horizontal();
+			if (toAimed.TryNormalizeHorizontal(out var flat)) aim = flat;
 			distance = toAimed.Length();
 		}
 		Vector3 start = cast.Origin + Vector3.Up;
@@ -239,8 +240,8 @@ public partial class TargetedSpell : Node, ICombatSpell
 	}
 
 	private void AddHit(in Release release, Node3D target, Vector3 origin, Vector3 position, double delay, bool strike = false) =>
-		_pending.Add(new PendingHit(release.Caster, target, origin, position, release.World, release.Hit, release.Payload, release.Random,
-			new AttackIdentity(release.Caster.GetInstanceId(), ++_sequence), release.Parent, _clock + delay, strike));
+		_pending.Add(new PendingHit(release, target, origin, position, new AttackIdentity(release.Caster.GetInstanceId(), ++_sequence),
+			_clock + delay, strike));
 
 	/// <summary>The nearest targetable, unvisited monster in sight of <paramref name="from"/> whose body edge lies within <paramref name="reach"/>.</summary>
 	private static Node3D NextChainTarget(IEnumerable<Node3D> candidates, Vector3 from, HashSet<Node3D> visited, World3D world, float reach)

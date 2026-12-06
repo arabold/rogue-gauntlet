@@ -70,6 +70,9 @@ public abstract partial class Effect : Resource
 	public float AmountAt(int level) => level >= 1 && AmountByLevel is { Length: > 0 } ladder
 		? ladder[System.Math.Min(level, ladder.Length) - 1] : Amount;
 
+	/// <summary>The amount one application acts with: its level's, through the dose the target's resistance lets in.</summary>
+	public float AmountFor(in EffectContext context) => context.Dosed(AmountAt(context.Level));
+
 	/// <summary>The most levels any of <paramref name="effects"/> sets an amount for; 0 when none has a ladder.</summary>
 	public static int LevelsOf(Effect[] effects)
 	{
@@ -79,7 +82,7 @@ public abstract partial class Effect : Resource
 	}
 
 	/// <summary>Whether the chance passes on <paramref name="random"/>; an entry with a chance needs a stream to pass.</summary>
-	private bool Rolls(RandomNumberGenerator random) => Chance >= 1 || random != null && random.Randf() < Chance;
+	internal bool Rolls(RandomNumberGenerator random) => Chance >= 1 || random != null && random.Randf() < Chance;
 
 	/// <summary>Rolls the chance, on the context's stream or the target's own, and applies the entry to <paramref name="target"/>.</summary>
 	public bool TryApply(IBuffTarget target, in EffectContext context) =>
@@ -87,7 +90,7 @@ public abstract partial class Effect : Resource
 
 	/// <summary>
 	/// Acts on <paramref name="target"/> once the chance passed; false when it changed nothing. The entries that ride the hit
-	/// act in <see cref="Carry"/> instead and never get here.
+	/// act in <see cref="Carry"/> (<see cref="ContactPayload.Carry"/>) instead and never get here.
 	/// </summary>
 	protected virtual bool Apply(IBuffTarget target, in EffectContext context) => false;
 
@@ -125,20 +128,6 @@ public abstract partial class Effect : Resource
 		foreach (var effect in effects ?? [])
 			if (effect != null && !effect.RidesHit && effect.IsUsefulOn(target)) return true;
 		return false;
-	}
-
-	/// <summary>
-	/// <paramref name="contact"/> carrying <paramref name="payload"/>: the push and stagger among its entries roll on
-	/// <paramref name="random"/> and fill the contact now, the rest ride it to the hurtbox, which applies them once its
-	/// damage lands.
-	/// </summary>
-	public static DamageContext CarryAll(in ContactPayload payload, in DamageContext contact, RandomNumberGenerator random = null)
-	{
-		if (payload.IsEmpty) return contact;
-		var carried = contact with { Payload = payload };
-		foreach (var effect in payload.Effects)
-			if (effect is { RidesHit: true } && effect.Rolls(random)) carried = effect.Carry(carried, payload.Level);
-		return carried;
 	}
 
 	/// <summary>Every entry's tooltip line, as <see cref="Describe"/>.</summary>

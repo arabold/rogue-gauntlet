@@ -61,43 +61,25 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	}
 
 	[Export] public float Armor { get; set; } = 0;
-	/// <summary>
-	/// Each element's resistance (<see cref="ResistanceRules"/>): a fraction of its damage withheld and twice that of its
-	/// effects' doses; negative is a weakness. The actor's stats set them.
-	/// </summary>
-	[ExportGroup("Resistances")]
-	[Export(PropertyHint.Range, "-1,0.75,0.05")] public float FireResistance { get; set; }
-	[Export(PropertyHint.Range, "-1,0.75,0.05")] public float EarthResistance { get; set; }
-	[Export(PropertyHint.Range, "-1,0.75,0.05")] public float AirResistance { get; set; }
-	[Export(PropertyHint.Range, "-1,0.75,0.05")] public float WaterResistance { get; set; }
-	[ExportGroup("")]
 	/// <summary>The least a physical hit deals through armor; a smaller hit deals itself (<see cref="ArmorRules"/>).</summary>
 	[Export(PropertyHint.Range, "0,5,0.5")] public float MinimumDamage { get; set; } = 1f;
 	[Export] public bool Invulnerable { get; set; } = false;
 
 	public override void _Ready() => RefreshDebugDraw();
 
+	/// <summary>
+	/// Each element's resistance by <see cref="DamageElement"/> (<see cref="ResistanceRules"/>): a fraction of its damage
+	/// withheld and twice that of its effects' doses; negative is a weakness. The actor's stats set them; physical stays 0.
+	/// </summary>
+	private readonly float[] _resistances = new float[System.Enum.GetValues<DamageElement>().Length];
+
 	/// <summary>The resistance to <paramref name="element"/>; physical damage has none.</summary>
-	public float Resistance(DamageElement element) => element switch
-	{
-		DamageElement.Fire => FireResistance,
-		DamageElement.Earth => EarthResistance,
-		DamageElement.Air => AirResistance,
-		DamageElement.Water => WaterResistance,
-		_ => 0,
-	};
+	public float Resistance(DamageElement element) => _resistances[(int)element];
 
 	/// <summary>Sets the resistance to <paramref name="element"/>, within <see cref="ResistanceRules"/>' limits.</summary>
 	public void SetResistance(DamageElement element, float resistance)
 	{
-		resistance = ResistanceRules.Clamp(resistance);
-		switch (element)
-		{
-			case DamageElement.Fire: FireResistance = resistance; break;
-			case DamageElement.Earth: EarthResistance = resistance; break;
-			case DamageElement.Air: AirResistance = resistance; break;
-			case DamageElement.Water: WaterResistance = resistance; break;
-		}
+		if (ResistanceRules.Stat(element) != null) _resistances[(int)element] = ResistanceRules.Clamp(resistance);
 	}
 
 	public override void _ExitTree() => ClearDebugDraw();

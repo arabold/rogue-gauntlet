@@ -8,7 +8,6 @@ public enum SpellTargetingKind { Forward, Area }
 [GlobalClass]
 public partial class TargetedSpellDefinition : SpellContactDefinition
 {
-	[Export] public string SpellName { get; set; } = "Targeted spell";
 	[Export] public TargetDeliveryKind Delivery { get; set; }
 	[Export] public SpellTargetingKind Targeting { get; set; } = SpellTargetingKind.Forward;
 	[Export] public int[] TargetsByLevel { get; set; } = [1, 2, 3];
@@ -62,7 +61,7 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
-		return !string.IsNullOrWhiteSpace(SpellName) && i >= 0 && i < LevelCount
+		return IsNamed && i >= 0 && i < LevelCount
 			&& System.Enum.IsDefined(Delivery) && System.Enum.IsDefined(Targeting) && TargetsByLevel[i] > 0
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
 			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i) && IsValidPayload
