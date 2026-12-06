@@ -12,6 +12,7 @@ Archetype = 3
 BalanceDepth = 2.0
 MaxHealth = 19.0
 MoveSpeed = 4.5
+EarthResistance = -0.25
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
 Armor = 0.5

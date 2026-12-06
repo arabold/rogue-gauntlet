@@ -40,6 +40,8 @@ public partial class GearTab : RunMenuTab
 	[Export] public Label DamageLabel { get; set; }
 	[Export] public Label ArmorLabel { get; set; }
 	[Export] public Label CritLabel { get; set; }
+	/// <summary>Each element the hero resists or is weak to, one a line; a dash for none.</summary>
+	[Export] public Label ResistLabel { get; set; }
 
 	[ExportGroup("Pack")]
 	[Export] public Label GearHeading { get; set; }
@@ -272,5 +274,8 @@ public partial class GearTab : RunMenuTab
 		DamageLabel.Text = $"{attack.MinDamage:F0}–{attack.MaxDamage:F0}";
 		ArmorLabel.Text = $"{stats.Armor:F0}";
 		CritLabel.Text = $"{attack.CritChance * 100:F0}%";
+		var resistances = ResistanceRules.Elements.Select(element => (element, Resistance: stats.Resistance(element)))
+			.Where(entry => entry.Resistance != 0).Select(entry => $"{entry.element} {entry.Resistance * 100:F0}%").ToArray();
+		ResistLabel.Text = resistances.Length > 0 ? string.Join("\n", resistances) : "—";
 	}
 }

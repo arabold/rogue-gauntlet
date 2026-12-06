@@ -32,12 +32,12 @@ public partial class ActiveBuff : Node
 
 	public override void _Ready() => UpdateProcessing();
 
-	/// <summary>Starts <paramref name="effect"/> on <paramref name="target"/> for its seconds at the context's level.</summary>
+	/// <summary>Starts <paramref name="effect"/> on <paramref name="target"/> for its seconds at the context's level and dose.</summary>
 	public void Initialize(IBuffTarget target, LastingEffect effect, in EffectContext context = default)
 	{
 		Target = target;
 		Effect = effect;
-		float seconds = effect.AmountAt(context.Level);
+		float seconds = context.Dosed(effect.AmountAt(context.Level));
 		_isPermanent = seconds <= 0;
 		RemainingDuration = seconds;
 		Take(in context);
@@ -58,7 +58,7 @@ public partial class ActiveBuff : Node
 	/// </summary>
 	public void Reapply(LastingEffect effect, in EffectContext context)
 	{
-		float seconds = effect.AmountAt(context.Level);
+		float seconds = context.Dosed(effect.AmountAt(context.Level));
 		if (!IsPermanent && seconds > RemainingDuration) Refresh(seconds);
 		if (effect.Strength(context.Hit) < Effect.Strength(Hit)) return;
 		if (!ReferenceEquals(effect, Effect))

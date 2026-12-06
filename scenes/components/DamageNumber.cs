@@ -37,14 +37,16 @@ public partial class DamageNumber : Node3D, IPooledNode
 
 	/// <summary>
 	/// The number or word a resolved contact shows, or false when it shows nothing (filtered contacts).
-	/// Damage rounds to whole points and never shows 0 for a hit that did damage.
+	/// Damage rounds to whole points and never shows 0 for a hit that did damage; an element the defender is weak to or
+	/// resists names itself after the number ("12 Weak"), and a resisted hit reads muted unless it was critical.
 	/// </summary>
 	public static bool TryDescribe(DamageOutcome outcome, float amount, DamageEmphasis emphasis, out string text, out DamageNumberKind kind)
 	{
 		string points = Mathf.Max(1, Mathf.RoundToInt(amount)).ToString();
 		(text, kind) = outcome switch
 		{
-			DamageOutcome.Damaged => (points, (emphasis & DamageEmphasis.Critical) != 0 ? DamageNumberKind.Critical
+			DamageOutcome.Damaged => (Elemental(points, emphasis), (emphasis & DamageEmphasis.Critical) != 0 ? DamageNumberKind.Critical
+				: (emphasis & DamageEmphasis.Resisted) != 0 ? DamageNumberKind.Defended
 				: emphasis != DamageEmphasis.None ? DamageNumberKind.Emphasized : DamageNumberKind.Damage),
 			DamageOutcome.GuardBroken => (amount > 0 ? points : "Break", DamageNumberKind.Damage),
 			DamageOutcome.Blocked => (amount > 0 ? points : "Block", DamageNumberKind.Defended),
@@ -56,6 +58,10 @@ public partial class DamageNumber : Node3D, IPooledNode
 		};
 		return text != null;
 	}
+
+	private static string Elemental(string points, DamageEmphasis emphasis) =>
+		(emphasis & DamageEmphasis.Weak) != 0 ? $"{points} Weak"
+		: (emphasis & DamageEmphasis.Resisted) != 0 ? $"{points} Resisted" : points;
 
 	public override void _Ready() => SetProcess(false);
 

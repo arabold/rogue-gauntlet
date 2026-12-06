@@ -648,9 +648,10 @@ public partial class AttackController : Node, IParryInterruptible
 			IncomingDirection = incomingDir,
 			DefenseTraits = traits,
 			DeliveryKind = DamageDeliveryKind.DirectMelee,
+			Element = _currentAttack.Element,
 			Impact = _currentAttack.Impact,
-				Critical = critical,
-				Feedback = _preparedAttack.Feedback
+			Critical = critical,
+			Feedback = _preparedAttack.Feedback
 		};
 		context = Effect.CarryAll(new ContactPayload(_preparedAttack.Effects), context, _random);
 

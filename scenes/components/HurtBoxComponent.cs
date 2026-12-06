@@ -61,11 +61,44 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	}
 
 	[Export] public float Armor { get; set; } = 0;
+	/// <summary>
+	/// Each element's resistance (<see cref="ResistanceRules"/>): a fraction of its damage withheld and twice that of its
+	/// effects' doses; negative is a weakness. The actor's stats set them.
+	/// </summary>
+	[ExportGroup("Resistances")]
+	[Export(PropertyHint.Range, "-1,0.75,0.05")] public float FireResistance { get; set; }
+	[Export(PropertyHint.Range, "-1,0.75,0.05")] public float EarthResistance { get; set; }
+	[Export(PropertyHint.Range, "-1,0.75,0.05")] public float AirResistance { get; set; }
+	[Export(PropertyHint.Range, "-1,0.75,0.05")] public float WaterResistance { get; set; }
+	[ExportGroup("")]
 	/// <summary>The least a physical hit deals through armor; a smaller hit deals itself (<see cref="ArmorRules"/>).</summary>
 	[Export(PropertyHint.Range, "0,5,0.5")] public float MinimumDamage { get; set; } = 1f;
 	[Export] public bool Invulnerable { get; set; } = false;
 
 	public override void _Ready() => RefreshDebugDraw();
+
+	/// <summary>The resistance to <paramref name="element"/>; physical damage has none.</summary>
+	public float Resistance(DamageElement element) => element switch
+	{
+		DamageElement.Fire => FireResistance,
+		DamageElement.Earth => EarthResistance,
+		DamageElement.Air => AirResistance,
+		DamageElement.Water => WaterResistance,
+		_ => 0,
+	};
+
+	/// <summary>Sets the resistance to <paramref name="element"/>, within <see cref="ResistanceRules"/>' limits.</summary>
+	public void SetResistance(DamageElement element, float resistance)
+	{
+		resistance = ResistanceRules.Clamp(resistance);
+		switch (element)
+		{
+			case DamageElement.Fire: FireResistance = resistance; break;
+			case DamageElement.Earth: EarthResistance = resistance; break;
+			case DamageElement.Air: AirResistance = resistance; break;
+			case DamageElement.Water: WaterResistance = resistance; break;
+		}
+	}
 
 	public override void _ExitTree() => ClearDebugDraw();
 
@@ -140,6 +173,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		HitReaction? reaction = null;
 		var zone = HitZone.Front;
 		bool unaware = false, exposed = false;
+		float resistance = 0;
 		float hitStopScale = 1;
 		bool reactionSuppressed = false;
 		bool lethal = false;
@@ -150,13 +184,13 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 				("execution_source", snapshot.ExecutionId.SourceInstanceId), ("parent_execution", snapshot.Parent.Sequence),
 				("parent_source", snapshot.Parent.SourceInstanceId), ("delivery", snapshot.DeliveryKind.ToString()),
 				("traits", snapshot.DefenseTraits.ToString()), ("incoming", CombatTrace.Vector(snapshot.IncomingDirection)),
-				("raw_damage", snapshot.Amount), ("armor", Armor),
+				("raw_damage", snapshot.Amount), ("armor", Armor), ("resistance", resistance),
 				("armor_reduction", armorReduction), ("poise_damage", snapshot.PoiseDamage), ("reaction", reaction?.ToString() ?? "None"),
 				("poise", Poise?.Current), ("zone", zone.ToString()), ("exposed", exposed), ("unaware", unaware), ("critical", snapshot.Critical),
 				("outcome", outcome.ToString()), ("damage", amount), ("health", HealthComponent?.CurrentHealth));
 			var emphasis = outcome != DamageOutcome.Damaged ? DamageEmphasis.None
 				: (snapshot.Critical ? DamageEmphasis.Critical : 0) | (zone == HitZone.Rear ? DamageEmphasis.Rear : 0)
-					| (unaware ? DamageEmphasis.Sneak : 0);
+					| (unaware ? DamageEmphasis.Sneak : 0) | ResistanceRules.Emphasis(resistance);
 			EmitSignalDamageResolved((int)outcome, amount, (int)emphasis);
 			var feedback = new CombatContactFeedback(snapshot, this, outcome, amount, emphasis, reaction,
 				reactionSuppressed, lethal || HealthComponent?.IsDead == true, GlobalPosition, snapshot.IncomingDirection,
@@ -217,6 +251,12 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		// A push the defender resists wears down its poise instead; a frozen defender reacts to nothing, so keeps it.
 		if (pushes && MovementComponent?.ResistsKnockback == true && Poise?.IsAvailable == true)
 			poiseDamage += Mathf.Abs(contact.ForcedPush) * Poise.Definition.ResistedPushPoise;
+		// An element's resistance scales its damage (ResistanceRules); a tick's dose already took it, so it takes no more.
+		if (contact.DeliveryKind != DamageDeliveryKind.Status)
+		{
+			resistance = Resistance(contact.Element);
+			incomingAmount *= ResistanceRules.DamageScale(resistance);
+		}
 		// Armor blocks a roll of physical blows only (ArmorRules): elemental damage (missiles, spells, burning) passes it.
 		float armor = contact.BypassArmor || contact.Element != DamageElement.None ? 0 : Armor;
 		float finalDamage = ArmorRules.Mitigate(incomingAmount, armor, MinimumDamage, random);
@@ -258,8 +298,9 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 	/// <summary>
 	/// Apply the contact's entries only after its damage has survived defenses, armor, wards and death, whatever delivered
-	/// it, each rolling its chance on the contact's stream. Lasting ones belong to the defender, lit by the contact's hit
-	/// and credited to its attacker, so they outlive the spell or blow that set them.
+	/// it, each rolling its chance on the contact's stream and dosed by the defender's resistance to its element, which
+	/// can resist it outright. Lasting ones belong to the defender, lit by the contact's hit and credited to its
+	/// attacker, so they outlive the spell or blow that set them.
 	/// </summary>
 	private void ApplyEffects(in DamageContext contact, DamageSourceFlags attackerFaction, RandomNumberGenerator random)
 	{
@@ -268,11 +309,13 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		foreach (var effect in contact.Payload.Effects)
 		{
 			if (effect == null || effect.RidesHit) continue;
-			bool applied = effect.TryApply(Buffs.Target, in context);
+			float dose = ResistanceRules.Dose(Resistance(effect.DoseElement(contact.Element)));
+			bool applied = dose > 0 && effect.TryApply(Buffs.Target, context with { Dose = dose });
 			if (CombatTrace.Enabled)
 				CombatTrace.Write(this, "status.resolved", ("execution_source", contact.ExecutionId.SourceInstanceId),
 					("execution", contact.ExecutionId.Sequence), ("effect", effect.GetType().Name),
-					("look", (effect as LastingEffect)?.Look?.ResourceName), ("chance", effect.Chance), ("applied", applied));
+					("look", (effect as LastingEffect)?.Look?.ResourceName), ("chance", effect.Chance), ("dose", dose),
+					("applied", applied));
 		}
 	}
 

@@ -12,6 +12,7 @@ script = ExtResource("attack")
 IsRanged = true
 DefenseTraits = 3
 ProjectileScene = ExtResource("ray")
+Element = 3
 ProjectileSpeed = 28.0
 ProjectileAimLockDuration = 0.25
 Range = 18.0

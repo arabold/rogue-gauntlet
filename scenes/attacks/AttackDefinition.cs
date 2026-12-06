@@ -50,7 +50,10 @@ public partial class AttackDefinition : Resource
 
 	public ProjectileFlight Flight => new(HomingTurnRate, HomingDelay, LaunchSpeedScale, LaunchRampDuration, ProjectileArcHeight);
 
-	/// <summary>Elemental identity carried by this attack's projectile contacts; None keeps ordinary damage.</summary>
+	/// <summary>
+	/// The element of this attack's contacts, blows and projectiles alike: a ghost's cold touch, a demon's burning blade.
+	/// It passes armor and meets the defender's resistance instead (<see cref="ResistanceRules"/>); None is physical.
+	/// </summary>
 	[Export] public DamageElement Element { get; set; }
 
 	/// <summary>Stable gameplay volume; null uses the weapon or actor default contact profile.</summary>

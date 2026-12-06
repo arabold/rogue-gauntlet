@@ -26,11 +26,13 @@ public partial class HealthEffect : Effect
 	protected override bool Apply(IBuffTarget target, in EffectContext context)
 	{
 		if (target.Health is not { IsDead: false } health) return false;
-		float points = AmountAt(context.Level) * (OfMaxHealth ? health.MaxHealth : 1);
+		float points = context.Dosed(AmountAt(context.Level)) * (OfMaxHealth ? health.MaxHealth : 1);
 		if (points > 0) health.Heal(points);
 		else Strike(target, -points, Element, context.Origin, context.Faction);
 		return true;
 	}
+
+	public override DamageElement DoseElement(DamageElement contact) => Element;
 
 	/// <summary>A loss always acts; a gain only helps a hurt target.</summary>
 	public override bool IsUsefulOn(IBuffTarget target) =>

@@ -19,6 +19,9 @@ public partial class HealthOverTime : LastingEffect
 
 	public override float TicksPerSecond => Ticks;
 
+	/// <summary>Its own element doses it, so no resistance shortens poison and a fire resistance shortens any burn.</summary>
+	public override DamageElement DoseElement(DamageElement contact) => Element;
+
 	public override bool IsValid => base.IsValid && float.IsFinite(Points) && float.IsFinite(HitShare) && HitShare >= 0
 		&& (Points != 0 || HitShare > 0) && float.IsFinite(Ticks) && Ticks > 0 && System.Enum.IsDefined(Element);
 

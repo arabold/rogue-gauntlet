@@ -26,6 +26,7 @@ EngagementMargin = 0.15
 script = ExtResource("attack_definition")
 MeleeContact = SubResource("touch_contact")
 Effects = [SubResource("effect_3")]
+Element = 4
 PoiseDamage = 6.0
 HitStopDuration = 0.03
 WindUpTurnRate = 360.0

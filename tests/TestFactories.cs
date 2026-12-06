@@ -321,11 +321,12 @@ public static partial class TestFactories
 	/// <summary>Whether an area spell's mark is on <paramref name="actor"/> (<see cref="HitVulnerabilityProfile.Exposed"/>).</summary>
 	public static bool IsExposed(EnemyBase actor) => actor.BuffController.HasCondition(actor.HurtBoxComponent.Vulnerability.Exposed);
 
-	/// <summary>Give a contact fixture stable health and prevent movement during assertions.</summary>
+	/// <summary>Give a contact fixture stable health, no armor or resistances, and prevent movement during assertions.</summary>
 	public static void PrepareCombatMonster(EnemyBase actor)
 	{
 		// Without awareness it is never unaware, so its first hit is no sneak attack, which would land half again.
 		actor.HealthComponent.SetHealth(50, 50); actor.HurtBoxComponent.Armor = 0; actor.HurtBoxComponent.Awareness = null;
+		foreach (var element in ResistanceRules.Elements) actor.HurtBoxComponent.SetResistance(element, 0);
 		actor.MovementComponent.SetPhysicsProcess(false);
 	}
 

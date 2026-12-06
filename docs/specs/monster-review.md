@@ -145,7 +145,7 @@ Implemented except the new dodgers. Only the Skeleton Warrior, the Orc Captain a
 3. **Slice 4's data pass:** the moves marked data, realm by realm, each with its look and priced with the rest of the list, and the ghoul's and succubus's dodges.
 4. **New capabilities,** each landing with its first user.
 5. **Gatekeeper kits,** one at a time with their looks, once summons are priced ([roster slice 2](realm-monster-roster-plan.md#slices)): `derive` prices a gatekeeper by its first damaging action, so each kit is measured in the harness against its floor's budget share.
-6. **Slice 6:** the blow elements and resistances, then the monster derive (with approval) re-prices every changed monster.
+6. **Slice 6:** the blow elements and resistances (done), then the monster derive (with approval) re-prices every changed monster.
 
 ## Open decisions
 

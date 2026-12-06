@@ -26,6 +26,7 @@ script = ExtResource("attack_definition")
 WindUpIcon = ExtResource("fire_icon")
 MeleeContact = ExtResource("cleave_contact")
 Effects = [SubResource("effect_3")]
+Element = 1
 PoiseDamage = 30.0
 Knockback = 2.0
 HitStopDuration = 0.06

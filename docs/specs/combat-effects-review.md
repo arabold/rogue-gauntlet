@@ -1,6 +1,6 @@
 # Combat effects: one short list
 
-Status: slices 1–5 done but the crystal art; slice 6 proposed. This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules. (The color scheme plan is still on its own branch, so its links resolve once both land.)
+Status: slices 1–5 done but the crystal art; slice 6's code and data done, its derives waiting on approval. This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules. (The color scheme plan is still on its own branch, so its links resolve once both land.)
 
 ## Rules
 
@@ -169,7 +169,7 @@ The model and the economy came first, then the spell effects moved onto one path
 5. **Crystals.** Done (2026-12-05, save version 146) but the art, which uses placeholder shapes and the element palette in `ElementPalette`. A crystal swaps only into a wielded wand or staff, never a cursed one, and returns the old crystal to the pack. Crystals are a loot group of their own beside the wands, in three realm bands (`pools/crystals.tres`); their share came half from gold and half from weapons, so the modeled supplies stand.
    - Code: the crystal item, one per spell; socketing through the scroll target flow; `EffectIcon` on `Item`; crystals in the loot tables and the wand's roll from the same list; the Mage's starting crystal; `SpellDefinition.Cooldown` and `SpellCastAction`'s per-wand cooldown key go (the shared action cooldowns stay); `simulate.py offhand` compares every spell with a shield, so the `support` flag goes.
    - Art: the four element models and three badges, on the color scheme's palettes.
-6. **Resistances and monsters.**
+6. **Resistances and monsters.** Code and data done (save version 147): `ResistanceRules`, the four stats on hurtboxes, `PlayerStats` and `MonsterDefinition`, the review's resistances, the ghost's touch (water), the demon's cleave (fire) and the Vigil Eye's ray (air), and the four affix families (two tiers each, from the Prison and the Mines, 10–20% and 20–30%, weight 2 a tier) as prefixes on the shield, ring and amulet tables. Beyond the plan: a burn or poison is dosed by its own element and anything else by the contact's; push and stagger take no dose; the Gelatinous Cube resists water and is weak to air like the slimes, and the Horned Demon resists fire and is weak to water like the imps.
    - Code: four resistance `StatType`s and affix families, the damage and dose rules, the Weak and Resisted flags, and `AttackDefinition.Element` on melee blows (today only projectiles carry one).
    - Data: the [monster review](monster-review.md)'s blow elements and resistances.
    - Last: `supply`, one monster and encounters derive with the monsters' entries priced on the list, which needs approval first, and one floor `fit`.

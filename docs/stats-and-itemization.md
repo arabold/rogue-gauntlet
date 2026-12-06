@@ -89,6 +89,7 @@ The odds, scale bands and affix counts live in [quality_ladder.tres](../scenes/i
 | keenness ("Keen") | prefix | critical chance | weapons, jewelry |
 | plating ("Sturdy") | prefix | flat armor | shields, body armor, helmets, jewelry |
 | warding ("Warded") | prefix | armor % | shields, body armor, helmets |
+| fire, earth, air and water resistance ("Fireproof", "Rooted", "Insulated", "Frostproof") | prefix | that element's resistance, from the Prison | shields, body armor, helmets, jewelry |
 | strength, dexterity, vitality, intelligence ("of the Ox", "of the Fox", "of the Bear", "of the Owl") | suffix | attribute | every table |
 | health ("of Vigor") | suffix | maximum health | every table |
 | speed ("of Haste") | suffix | speed % | shields, body armor, helmets, jewelry |

@@ -20,6 +20,7 @@ Archetype = 7
 BalanceDepth = 23.0
 MaxHealth = 482.0
 MoveSpeed = 3.5
+FireResistance = -0.25
 Armor = 6.0
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")

@@ -5,11 +5,16 @@ using Godot;
 /// What one application of an effect carries besides the entry: the spell <paramref name="Level"/> that set it (0 for none,
 /// which keeps each entry's own amount; see <see cref="Effect.AmountByLevel"/>), the <paramref name="Hit"/> that set it
 /// before armor (a burn deals its share of it), who set it (<paramref name="Origin"/>, <paramref name="Faction"/>), whom its
-/// ticks strike as, and the gameplay stream its chance rolls on (<paramref name="Random"/>; without one the target's own
-/// stream rolls).
+/// ticks strike as, the gameplay stream its chance rolls on (<paramref name="Random"/>; without one the target's own
+/// stream rolls), and the <paramref name="Dose"/> the target's resistance lets through (<see cref="ResistanceRules.Dose"/>),
+/// which scales a lasting effect's seconds and a health entry's points; none (as in <c>default</c>) is the full dose.
 /// </summary>
 public readonly record struct EffectContext(int Level = 0, float Hit = 0, Node Origin = null,
-	DamageSourceFlags Faction = DamageSourceFlags.None, RandomNumberGenerator Random = null);
+	DamageSourceFlags Faction = DamageSourceFlags.None, RandomNumberGenerator Random = null, float? Dose = null)
+{
+	/// <summary><paramref name="amount"/> through the <see cref="Dose"/>.</summary>
+	public float Dosed(float amount) => amount * (Dose ?? 1);
+}
 
 /// <summary>
 /// One entry of the game's one effect list: anything that acts on an actor, from a hit, a spell, a trap, a potion, food
@@ -54,6 +59,12 @@ public abstract partial class Effect : Resource
 
 	/// <summary>Whether the entry can act with <paramref name="amount"/>; any finite amount by default.</summary>
 	protected virtual bool IsValidAmount(float amount) => float.IsFinite(amount);
+
+	/// <summary>
+	/// The element whose resistance doses this entry when a contact of <paramref name="contact"/> delivers it: the
+	/// contact's, unless the entry strikes with its own (a burn, a poison), which then decides.
+	/// </summary>
+	public virtual DamageElement DoseElement(DamageElement contact) => contact;
 
 	/// <summary>The amount it acts with at spell <paramref name="level"/> (0 for none): its ladder's, else its own.</summary>
 	public float AmountAt(int level) => level >= 1 && AmountByLevel is { Length: > 0 } ladder
