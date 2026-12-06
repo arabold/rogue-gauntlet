@@ -140,10 +140,6 @@ public static class PlayerSaveCodec
 			}
 		}
 
-		if (player.ActionManager != null)
-		{
-			data.WandCooldowns = player.ActionManager.CaptureWandCooldowns();
-		}
 		data.DodgeChargesRemaining = player.DodgeComponent?.ChargesRemaining ?? 0;
 		data.DodgeRechargeRemaining = player.DodgeComponent?.RechargeRemaining ?? 0f;
 		data.DodgeIntervalRemaining = player.DodgeComponent?.IntervalRemaining ?? 0f;
@@ -159,10 +155,6 @@ public static class PlayerSaveCodec
 	{
 		if (data == null) return;
 		data.ValidateCombatTimers();
-		if (player.ActionManager != null && data.WandCooldowns != null)
-		{
-			player.ActionManager.RestoreWandCooldowns(data.WandCooldowns);
-		}
 		if (player.QuickItemController == null) return;
 		player.QuickItemController.IsRestoringSave = true;
 		try

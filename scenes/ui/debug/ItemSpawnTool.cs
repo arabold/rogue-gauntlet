@@ -16,7 +16,7 @@ public enum ItemDelivery
 /// <summary>
 /// Spawns authored items for the player, dropped, packed or equipped as <see cref="Delivery"/> says. Every item under the
 /// <see cref="Categories"/> folders is listed. Equipment is rolled like a drop at the world's depth, at
-/// <see cref="Quality"/> and with <see cref="Cursed"/>, and each wand or staff lists the spells its pool can bind.
+/// <see cref="Quality"/> and with <see cref="Cursed"/>, and each wand or staff lists the spells its crystals can bind.
 /// </summary>
 [GlobalClass]
 public partial class ItemSpawnTool : DebugTool
@@ -46,6 +46,7 @@ public partial class ItemSpawnTool : DebugTool
 		{ "Gold", "res://scenes/items/gold/" },
 		{ "Lamps and torches", "res://scenes/items/tools/lamp/" },
 		{ "Crossbow bolts", "res://scenes/items/bolts/" },
+		{ "Crystals", "res://scenes/items/crystals/" },
 	};
 
 	/// <summary>
@@ -121,7 +122,7 @@ public partial class ItemSpawnTool : DebugTool
 	/// <summary>
 	/// A runtime copy of <paramref name="definition"/>: equipment is rolled like a drop at the world's depth with
 	/// <see cref="Quality"/> (rolled too when null) and <see cref="Cursed"/> forced, and a wand or staff then carries
-	/// <paramref name="spell"/>, which the roll would otherwise redraw from its pool. Null when the item cannot carry the spell.
+	/// <paramref name="spell"/>, which the roll would otherwise redraw from its crystals. Null when the item cannot carry the spell.
 	/// </summary>
 	public Item Create(Item definition, SpellDefinition spell = null)
 	{
@@ -277,10 +278,10 @@ public partial class ItemSpawnTool : DebugTool
 		for (int i = 0; i < sorted.Count; i++)
 		{
 			var (item, path) = sorted[i];
-			if (item is MagicStaff { SpellPool: not null } staff)
+			if (item is MagicStaff { Crystals: not null } staff)
 			{
 				PopupMenu spells = AddSubmenu(category, labels[i]);
-				foreach (SpellDefinition spell in staff.SpellPool.Spells.Where(staff.CanBind))
+				foreach (SpellDefinition spell in staff.CrystalDefinitions.Select(crystal => crystal.Spell).Where(staff.CanBind))
 				{
 					AddAction(spells, spell.DisplayName, () => Deliver(Create(staff, spell)));
 				}

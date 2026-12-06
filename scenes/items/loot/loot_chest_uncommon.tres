@@ -10,11 +10,12 @@
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/armor.tres" id="pool_armor"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/jewelry.tres" id="pool_jewelry"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/bolts.tres" id="pool_bolts"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="pool_crystals"]
 
 [sub_resource type="Resource" id="Group_gold"]
 resource_name = "Gold"
 script = ExtResource("group")
-Weight = 11.0
+Weight = 7.5
 Pool = ExtResource("pool_gold")
 metadata/_custom_type_script = ExtResource("group")
 
@@ -42,7 +43,7 @@ metadata/_custom_type_script = ExtResource("group")
 [sub_resource type="Resource" id="Group_weapons"]
 resource_name = "Weapons"
 script = ExtResource("group")
-Weight = 17.0
+Weight = 13.5
 Pool = ExtResource("pool_weapons")
 metadata/_custom_type_script = ExtResource("group")
 
@@ -67,7 +68,14 @@ Weight = 6.0
 Pool = ExtResource("pool_bolts")
 metadata/_custom_type_script = ExtResource("group")
 
+[sub_resource type="Resource" id="Group_crystals"]
+resource_name = "Crystals"
+script = ExtResource("group")
+Weight = 7.0
+Pool = ExtResource("pool_crystals")
+metadata/_custom_type_script = ExtResource("group")
+
 [resource]
 script = ExtResource("table")
-Groups = [SubResource("Group_gold"), SubResource("Group_food"), SubResource("Group_potions"), SubResource("Group_scrolls"), SubResource("Group_weapons"), SubResource("Group_armor"), SubResource("Group_jewelry"), SubResource("Group_bolts")]
+Groups = [SubResource("Group_gold"), SubResource("Group_food"), SubResource("Group_potions"), SubResource("Group_scrolls"), SubResource("Group_weapons"), SubResource("Group_armor"), SubResource("Group_jewelry"), SubResource("Group_bolts"), SubResource("Group_crystals")]
 metadata/_custom_type_script = ExtResource("table")

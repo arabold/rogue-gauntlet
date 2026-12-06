@@ -12,6 +12,6 @@ PierceCount = 2
 ProjectileScene = ExtResource("projectile")
 Name = "Piercing Bolts"
 Scene = ExtResource("scene")
-EffectIcon = ExtResource("effect_icon")
+Badge = ExtResource("effect_icon")
 Value = 20
 metadata/_custom_type_script = ExtResource("script")

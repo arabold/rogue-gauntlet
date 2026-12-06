@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.56, 0.4, 0.26, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="mesh"]
+material = SubResource("material")
+radius = 0.13
+height = 0.22
+radial_segments = 7
+rings = 3
+
+[node name="CrystalEarth" type="Node3D"]
+
+[node name="Crystal" type="MeshInstance3D" parent="."]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.22, 0)
+layers = 32
+mesh = SubResource("mesh")

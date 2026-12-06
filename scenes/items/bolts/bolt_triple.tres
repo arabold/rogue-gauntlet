@@ -13,6 +13,6 @@ SpreadAngle = 24.0
 ProjectileScene = ExtResource("projectile")
 Name = "Triple Bolts"
 Scene = ExtResource("scene")
-EffectIcon = ExtResource("effect_icon")
+Badge = ExtResource("effect_icon")
 Value = 20
 metadata/_custom_type_script = ExtResource("script")

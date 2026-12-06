@@ -21,6 +21,6 @@ ProjectileScene = ExtResource("projectile")
 Effects = [SubResource("effect_3")]
 Name = "Frost Bolts"
 Scene = ExtResource("scene")
-EffectIcon = ExtResource("effect_icon")
+Badge = ExtResource("effect_icon")
 Value = 20
 metadata/_custom_type_script = ExtResource("script")

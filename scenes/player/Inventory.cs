@@ -401,6 +401,14 @@ public partial class Inventory : Resource
 		}
 	}
 
+	/// <summary>Puts <paramref name="item"/> in an unworn entry's place, as a crystal swap returns the crystal a weapon held.</summary>
+	public void ReplaceItem(InventoryItemSlot entry, Item item)
+	{
+		if (entry == null || item == null || !Items.Contains(entry) || IsEquipped(entry)) { return; }
+		entry.Item = item;
+		NotifyChanged();
+	}
+
 	/// <summary>Empties every equipment slot, curses aside. Only for replacing the whole state on restore.</summary>
 	internal void ReleaseAll()
 	{

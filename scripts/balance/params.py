@@ -195,8 +195,7 @@ SPELL_RULES = dict(reach=(8.0, 12.0), dose=0.2, damage=0.5,
 # wave, target or hop when the cap affords it, and its level 1 value. `dose` = each effect series' level 1 value.
 # `radius` = the reach at level 1 and the last level where the area rule does not apply (Ice Wall's ring is sized to
 # what it encloses). `density` = Hailstorm's shards a second per square metre of radius, so a wider storm keeps its
-# hail as dense. `support` = a support spell, which
-# wands roll and an off hand casts (`simulate.py offhand`); it costs what it is worth, like any spell.
+# hail as dense. Every spell costs what it is worth, so `simulate.py offhand` compares a wand of each in the off hand.
 SPELL_LEVELS = {
     "fireball":        dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
     "ice_lance":       dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
@@ -209,15 +208,15 @@ SPELL_LEVELS = {
     "thunderstorm":    dict(count=("WavesByLevel", 1), dose=dict(effect=10.0)),
     "tremor":          dict(count=("WavesByLevel", 1), dose=dict(effect=30.0)),
     "fire_serpent":    dict(dose=dict(effect=2.0)),
-    "gust":            dict(dose=dict(effect=3.0), support=True),
-    "frost_nova":      dict(count=("WavesByLevel", 1), dose=dict(effect=1.0), support=True),
-    "hailstorm":       dict(density=1.09, dose=dict(effect=1.0), support=True),
-    "ice_wall":        dict(share=0.75, radius=(2.6, 5.8), dose=dict(effect=2.0), support=True),
-    "ember_ward":      dict(dose=dict(ReflectionByLevel=0.5, effect=2.0), support=True),
-    "frost_ward":      dict(dose=dict(ReflectionByLevel=0.3, effect=2.0), support=True),
-    "stone_ward":      dict(dose=dict(ReflectionByLevel=0.25, effect=10.0), support=True),
-    "storm_ward":      dict(dose=dict(ReflectionByLevel=0.4, effect=1.5), support=True),
-    "thorn_ward":      dict(dose=dict(ReflectionByLevel=0.45), support=True),
+    "gust":            dict(dose=dict(effect=3.0)),
+    "frost_nova":      dict(count=("WavesByLevel", 1), dose=dict(effect=1.0)),
+    "hailstorm":       dict(density=1.09, dose=dict(effect=1.0)),
+    "ice_wall":        dict(share=0.75, radius=(2.6, 5.8), dose=dict(effect=2.0)),
+    "ember_ward":      dict(dose=dict(ReflectionByLevel=0.5, effect=2.0)),
+    "frost_ward":      dict(dose=dict(ReflectionByLevel=0.3, effect=2.0)),
+    "stone_ward":      dict(dose=dict(ReflectionByLevel=0.25, effect=10.0)),
+    "storm_ward":      dict(dose=dict(ReflectionByLevel=0.4, effect=1.5)),
+    "thorn_ward":      dict(dose=dict(ReflectionByLevel=0.45)),
 }
 
 # The hero's heavy attack (K) with a melee weapon: a full circle, a leap slam one-handed and a spin two-handed, that
@@ -265,7 +264,7 @@ BOLTS = dict(
 # --- Classes ------------------------------------------------------------------------------------
 # Classes differ by attributes, kit and defense bonuses only; attributes scale shared curves, so a class's
 # strengths keep their proportion at every depth. `growth` = attribute points gained per level.
-# `offhand` = what its off hand holds, a shield or a support spell's wand by its SpellDefinition stem (`model.hero` names
+# `offhand` = what its off hand holds, a shield or a spell's wand by its SpellDefinition stem (`model.hero` names
 # other builds). `uses` = the weapon kinds the class picks up in place of its own: the expected hero wields the best of
 # them it has found.
 CLASSES = {

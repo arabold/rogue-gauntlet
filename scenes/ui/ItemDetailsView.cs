@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 /// <summary>
 /// Read-out of an item's display info: quality-colored name, quality, and one line per stat the item grants. The
@@ -45,21 +46,29 @@ public partial class ItemDetailsView : VBoxContainer
 		Color qualityColor = ItemQualityPalette.Color(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
 
+		if (item.EffectIcon != null)
+		{
+			AddChild(new TextureRect
+			{
+				Texture = item.EffectIcon,
+				SelfModulate = item.EffectIconTint,
+				CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize),
+				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+				SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+			});
+		}
+
 		if (item is CrossbowBolt bolt)
 		{
-			if (bolt.EffectIcon != null)
-			{
-				AddChild(new TextureRect
-				{
-					Texture = bolt.EffectIcon,
-					CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize),
-					ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-					StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-					SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-				});
-			}
 			foreach (string line in bolt.Describe()) AddLine(line);
 			if (ReferenceEquals(viewer?.Inventory?.LoadedBolts?.Item, bolt)) AddLine("Loaded");
+			return;
+		}
+
+		if (item is SpellCrystal { Spell: { } crystalSpell })
+		{
+			DescribeCrystal(crystalSpell, viewer);
 			return;
 		}
 
@@ -104,6 +113,24 @@ public partial class ItemDetailsView : VBoxContainer
 		if (ReferenceEquals(viewer.Inventory?.EquippedWeapon, staff)) return viewer.Stats.ResolveAttack(staff);
 		if (!ItemIdentity.AreStatsKnown(staff)) return null;
 		return viewer.Stats.PreviewAttack(staff, staff.CurseStatusKnown ? staff.StatModifiers : staff.AttributeModifiers);
+	}
+
+	/// <summary>
+	/// What the crystal's spell does in the wand or staff the viewer wields, the weapon hand's first, at its level and with
+	/// its hit; without one that can cast it, the spell's name and what the crystal is for.
+	/// </summary>
+	private void DescribeCrystal(SpellDefinition spell, Player viewer)
+	{
+		MagicStaff focus = new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
+			.OfType<MagicStaff>().FirstOrDefault(staff => staff.CanBind(spell));
+		if (focus == null)
+		{
+			AddLine(spell.DisplayName, SpellColor);
+			AddLine("Set it in a wielded wand or staff to cast it");
+			return;
+		}
+		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, SpellColor);
+		AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
 	}
 
 	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null)

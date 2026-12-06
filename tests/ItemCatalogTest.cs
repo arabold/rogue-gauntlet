@@ -299,7 +299,7 @@ public class ItemCatalogTest
 	}
 
 	[TestCase]
-	public void EveryWandAndStaffCastsEachPoolSpellAtItsTierAndFiresThatSpellsMissile()
+	public void EveryWandAndStaffCastsEachCrystalsSpellAtItsTierAndFiresThatSpellsMissile()
 	{
 		var weapons = Definitions().OfType<MagicStaff>().ToArray();
 		AssertArray(weapons.Where(weapon => weapon.IsTwoHanded).Select(weapon => weapon.Tier).Distinct().Order().ToArray())
@@ -309,13 +309,15 @@ public class ItemCatalogTest
 			.Select(group => string.Join(", ", group.Select(weapon => weapon.ResourcePath))).ToArray()).IsEmpty();
 		foreach (var weapon in weapons)
 		{
-			AssertBool(weapon.SpellPool != null && weapon.Missiles != null).OverrideFailureMessage(weapon.ResourcePath).IsTrue();
-			foreach (var spell in weapon.SpellPool.Spells.Append(weapon.BoundSpell))
+			AssertBool(weapon.Crystals != null && weapon.Missiles != null).OverrideFailureMessage(weapon.ResourcePath).IsTrue();
+			foreach (var spell in weapon.CrystalDefinitions.Select(crystal => crystal.Spell).Append(weapon.BoundSpell))
 				AssertBool(weapon.CanBind(spell)).OverrideFailureMessage($"{weapon.ResourcePath}: {spell?.ResourcePath}").IsTrue();
+			// Its own spell has a crystal, which a swap returns to the pack.
+			AssertObject(weapon.HeldCrystal).OverrideFailureMessage(weapon.ResourcePath).IsNotNull();
 		}
 
 		// Each spell scene casts every level a weapon can ask of it and shows the definition's name.
-		var spells = weapons.SelectMany(weapon => weapon.SpellPool.Spells.Append(weapon.BoundSpell)).Distinct();
+		var spells = weapons.SelectMany(weapon => weapon.CrystalDefinitions.Select(crystal => crystal.Spell).Append(weapon.BoundSpell)).Distinct();
 		foreach (var spell in spells)
 		{
 			var instance = spell.Instantiate();

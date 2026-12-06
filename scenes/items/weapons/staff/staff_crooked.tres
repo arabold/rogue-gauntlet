@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
 [ext_resource type="Resource" path="res://scenes/magic/spells/thorn_ward.tres" id="bound_spell"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/spell_pool_all.tres" id="spell_pool"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/staff_missiles.tres" id="missiles"]
 
 [resource]
@@ -27,7 +27,7 @@ Name = "Crooked Staff"
 Scene = ExtResource("model")
 Value = 200
 BoundSpell = ExtResource("bound_spell")
-SpellPool = ExtResource("spell_pool")
+Crystals = ExtResource("crystals")
 Missiles = ExtResource("missiles")
 PoiseDamage = 2.5
 metadata/_custom_type_script = ExtResource("script")

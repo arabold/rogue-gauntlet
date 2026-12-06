@@ -26,6 +26,15 @@ public partial class Item : ObservableResource
 	/// </summary>
 	[Export] public bool IsQuestItem { get; protected set => SetValue(ref field, value); } = false;
 
+	/// <summary>
+	/// What the item does, as a line icon in the style of the monsters' attack cues: a bolt's effect, a crystal's or spell
+	/// weapon's spell shape. Slots show it beside their count, as the hand slot does, and the item details above their
+	/// lines. Null for most items.
+	/// </summary>
+	public virtual Texture2D EffectIcon => null;
+	/// <summary>The color <see cref="EffectIcon"/> is drawn in: white keeps an icon's own colors, a spell's element tints its badge.</summary>
+	public virtual Color EffectIconTint => Colors.White;
+
 	public virtual void OnPickup(Player player, int quantity)
 	{ }
 

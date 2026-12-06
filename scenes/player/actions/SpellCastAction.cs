@@ -21,8 +21,9 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 	private SpellDefinition Spell => _focus?.BoundSpell;
 	public float Delay => 0;
 	public float PerformDuration => _focus?.SecondaryPerformDuration ?? 0;
-	public float CooldownDuration => Spell?.Cooldown ?? 0;
-	public string CooldownKey => "wand:" + (!string.IsNullOrEmpty(_focus?.InstanceId) ? _focus.InstanceId : _focus?.GetInstanceId().ToString());
+	/// <summary>Spells are limited by mana alone.</summary>
+	public float CooldownDuration => 0;
+	public string CooldownKey => "spell.cast";
 	/// <summary>Mana per cast at the focus's level, or 0 when the focus cannot cast its spell.</summary>
 	public float ManaCost => _focus?.CanBind(Spell) == true ? Spell.ManaCost(_focus.SpellLevel) : 0;
 

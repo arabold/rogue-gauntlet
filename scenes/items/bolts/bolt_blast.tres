@@ -11,6 +11,6 @@ DamageScale = 1.4
 ProjectileScene = ExtResource("projectile")
 Name = "Blast Bolts"
 Scene = ExtResource("scene")
-EffectIcon = ExtResource("effect_icon")
+Badge = ExtResource("effect_icon")
 Value = 20
 metadata/_custom_type_script = ExtResource("script")

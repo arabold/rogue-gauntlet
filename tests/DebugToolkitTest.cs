@@ -25,7 +25,7 @@ public class DebugToolkitTest
 		foreach (string path in new[] { WandPath, StaffPath })
 		{
 			var definition = TestFactories.Load<MagicStaff>(path);
-			var spells = definition.SpellPool.Spells.Where(definition.CanBind).ToArray();
+			var spells = definition.CrystalDefinitions.Select(crystal => crystal.Spell).Where(definition.CanBind).ToArray();
 			AssertBool(spells.Length > 1).IsTrue();
 			foreach (SpellDefinition spell in spells)
 			{

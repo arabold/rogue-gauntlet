@@ -768,13 +768,13 @@ def offhand_job(name, floors, seed):
 def report_offhand(cls, floors, seed):
     """
     What a class's off hand is worth: its realm cost (`report_parity`) with a shield, with nothing, with a wand of
-    each support spell (`SPELL_LEVELS` marks them) and with a two-handed kind it uses in both hands (the Mage's staff),
+    each spell and with a two-handed kind it uses in both hands (the Mage's staff),
     over its cost with its own off hand and over the class mean (the parity band), and the casts a pack.
     """
     c = P.CLASSES[cls]
     own = c.get("offhand")
     builds = [cls] + [f"{cls}/{o}" for o in ["shield", ""] if o != own]
-    builds += [f"{cls}/{name}" for name, base in P.SPELL_LEVELS.items() if base.get("support")]
+    builds += [f"{cls}/{name}" for name in P.SPELL_LEVELS]
     builds += [f"{cls}@{k}" for k in c["uses"] if P.WEAPONS[k]["hands"] == 2 != P.WEAPONS[c["weapon"]]["hands"]]
     results = dict(zip(builds, in_parallel(partial(offhand_job, floors=floors, seed=seed), builds)))
     costs = class_attrition(CLASS_NAMES, floors, seed)
@@ -1404,7 +1404,7 @@ def main():
     sl = sub.add_parser("spells", help="the Mage's realm cost with each spell as its class spell")
     sl.add_argument("--floors", type=int, default=200)
     sl.add_argument("--seed", type=int, default=1)
-    oh = sub.add_parser("offhand", help="a class's realm cost with each off hand: shield, nothing, support wands")
+    oh = sub.add_parser("offhand", help="a class's realm cost with each off hand: shield, nothing, a wand of each spell")
     oh.add_argument("--cls", default="knight")
     oh.add_argument("--floors", type=int, default=200)
     oh.add_argument("--seed", type=int, default=1)

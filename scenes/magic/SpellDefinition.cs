@@ -25,8 +25,11 @@ public partial class SpellDefinition : Resource
 	[Export] public Texture2D WindUpIcon { get; set; }
 	/// <summary>Mana per cast, one entry per level; the spell has as many levels as entries.</summary>
 	[Export] public float[] ManaCostByLevel { get; set; } = [];
-	/// <summary>Seconds before the secondary action can cast again; 0 leaves the spell limited by mana alone.</summary>
-	[Export(PropertyHint.Range, "0,10,0.05")] public float Cooldown { get; set; }
+	/// <summary>
+	/// The spell's shape (aimed, area or ward) as an uncolored line icon, which the element tints: the effect icon of its
+	/// crystal and of the wand or staff holding it.
+	/// </summary>
+	[Export] public Texture2D Badge { get; set; }
 	/// <summary>Cast timing and animation; it carries no projectile, since the spell releases at its contact time.</summary>
 	[Export] public AttackDefinition Cast { get; set; }
 
@@ -35,7 +38,7 @@ public partial class SpellDefinition : Resource
 	/// <summary>Whether the definition can cast at <paramref name="level"/>; the spell scene validates its own levels on cast.</summary>
 	public bool IsValidLevel(int level) => level >= 1 && level <= LevelCount && SpellScene != null && Cast != null
 		&& (Effect == null || level <= Effect.LevelCount)
-		&& float.IsFinite(ManaCostByLevel[level - 1]) && ManaCostByLevel[level - 1] >= 0 && float.IsFinite(Cooldown) && Cooldown >= 0;
+		&& float.IsFinite(ManaCostByLevel[level - 1]) && ManaCostByLevel[level - 1] >= 0;
 
 	public float ManaCost(int level) => ManaCostByLevel[level - 1];
 

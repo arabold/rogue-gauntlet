@@ -7,11 +7,14 @@ using Godot;
 /// </summary>
 [Tool]
 [GlobalClass]
-public partial class Scroll : ConsumableItem
+public partial class Scroll : ConsumableItem, ITargetingItem
 {
 	[Export] public ScrollEffect Effect { get; protected set => SetValue(ref field, value); }
 
 	public bool RequiresTarget => Effect?.RequiresTarget == true;
+	public string TargetPrompt => Effect?.TargetPrompt ?? "";
+	public string NoTargetMessage => "Nothing suitable. The scroll stays rolled up.";
+	public bool IsValidTarget(Player player, InventoryItemSlot slot) => Effect?.IsValidTarget(player, slot) == true;
 
 	public override void PerformAction(Player player)
 	{

@@ -179,11 +179,11 @@ public static partial class TestFactories
 		return (runner, harness, monster);
 	}
 
-	/// <summary>The hero's own instance of a spell in the arena's pool, found by its authored name; the debug menu casts the same one.</summary>
+	/// <summary>The hero's own instance of a crystal's spell, found by its authored name; the debug menu casts the same one.</summary>
 	public static T GetSpell<T>(CombatHarness harness, string name) where T : class, ICombatSpell
 	{
 		var spells = Tool<SpellCastTool>(harness.Arena);
-		return (T)spells.Resolve(spells.Spells.Spells.Single(spell => spell.DisplayName == name));
+		return (T)spells.Resolve(spells.Spells.Single(spell => spell.DisplayName == name));
 	}
 
 	/// <summary>The debug tool of type <typeparamref name="T"/> in the debug menu under <paramref name="scene"/>.</summary>

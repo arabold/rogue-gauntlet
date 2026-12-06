@@ -228,14 +228,14 @@ public partial class HandActionPanel : PanelContainer
 		}
 		else
 		{
-			ShowManaCost(manaCost, canAfford);
+			ShowManaCost(secondaryAction, manaCost, canAfford);
 		}
 	}
 
 	/// <summary>Shows the loaded bolt kind's effect icon and how many are left.</summary>
 	private void ShowBolts(InventoryItemSlot bolts)
 	{
-		ShowAmmo(((CrossbowBolt)bolts.Item).EffectIcon);
+		ShowAmmo(bolts.Item);
 		if (CostLabel != null)
 		{
 			CostLabel.Text = bolts.Quantity.ToString();
@@ -282,7 +282,7 @@ public partial class HandActionPanel : PanelContainer
 			FirstActionKey.IsDisabled = !actionAvailable;
 		}
 
-		ShowManaCost(manaCost, canAfford);
+		ShowManaCost(offhandAction, manaCost, canAfford);
 	}
 
 	/// <summary>A spell action's mana per cast, 0 for any other action, and whether the pool can pay it now.</summary>
@@ -293,19 +293,24 @@ public partial class HandActionPanel : PanelContainer
 		return manaCost;
 	}
 
-	/// <summary>Labels a spell's mana cost, dimmed while the pool cannot pay it; empty for an action without one.</summary>
-	private void ShowManaCost(float manaCost, bool canAfford)
+	/// <summary>
+	/// Labels a spell's mana cost, dimmed while the pool cannot pay it, beside its wand's or staff's spell badge; empty for
+	/// an action without one.
+	/// </summary>
+	private void ShowManaCost(IPlayerAction action, float manaCost, bool canAfford)
 	{
-		ShowAmmo(null);
+		ShowAmmo((action as SpellCastAction)?.Focus);
 		if (CostLabel == null) return;
 		CostLabel.Text = manaCost > 0 ? manaCost.ToString("0") : "";
 		CostLabel.SelfModulate = canAfford ? ManaCostColor : DimmedColor;
 	}
 
-	private void ShowAmmo(Texture2D icon)
+	/// <summary>Shows <paramref name="item"/>'s effect icon beside the count: a bolt's effect, a spell weapon's badge.</summary>
+	private void ShowAmmo(Item item)
 	{
 		if (AmmoIcon == null) return;
-		AmmoIcon.Texture = icon;
-		AmmoIcon.Visible = icon != null;
+		AmmoIcon.Texture = item?.EffectIcon;
+		AmmoIcon.SelfModulate = item?.EffectIconTint ?? Colors.White;
+		AmmoIcon.Visible = AmmoIcon.Texture != null;
 	}
 }

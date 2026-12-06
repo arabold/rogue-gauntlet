@@ -129,6 +129,16 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | Timed Intelligence |
 | [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Timed loss of Strength and speed (harmful) |
 
+### Spell crystals (20)
+
+One crystal per spell ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) bands them by realm, and chests and monsters drop them as their own category, more often than wands. Placeholder models, one per element, until the Asset Studio recipes land.
+
+| From realm | Crystals | Value |
+| --- | --- | --- |
+| 1 | Fireball, Ice Lance, Lightning Orb, Rockfall, Fire Nova, Frost Nova, Tremor, Gust | 120 |
+| 2 | Ember, Frost, Stone, Storm and Thorn Ward; Chain Lightning, Meteor | 180 |
+| 3 | Fire Serpent, Stone Spears, Thunderstorm, Hailstorm, Ice Wall | 240 |
+
 ## Access keys and picks
 
 Six typed keys live in [`keys/key/`](../scenes/items/keys/key/): arcane crystal, bone skull, bronze ornate, gold treasury, iron prison and silver crypt. Floors currently lock doors with the gold, silver and arcane crystal keys (see [door access](door-access.md)); matching keys are guaranteed outside their locks. The [Thief's Lockpick Set](../scenes/items/tools/tool/tool_lockpick_set.tres) opens any lock as a rare consumable alternative. Keys and picks are spent one per successful unlock and work through door interactions, not quick slots.

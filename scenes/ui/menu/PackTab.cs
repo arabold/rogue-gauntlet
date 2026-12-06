@@ -5,9 +5,9 @@ using System.Linq;
 
 /// <summary>
 /// The run menu's Pack tab: everything the hero carries as a grid of niches, the four quick slots beneath it, and the
-/// selected item large on the right. Its prompts use the item, wear it, load crossbow bolts, give it a quick slot or drop
-/// it. A scroll that needs a target (identify, enchant) turns the grid into a choice: what it cannot act on dims, the
-/// banner says what it asks for, and choosing an item is the answer.
+/// selected item large on the right. Its prompts use the item, wear it, load crossbow bolts, set a crystal, give it a quick
+/// slot or drop it. An item that needs a target (an identify or enchant scroll, a crystal) turns the grid into a choice:
+/// what it cannot act on dims, the banner says what it asks for, and choosing an item is the answer.
 /// </summary>
 public partial class PackTab : ItemGridTab
 {
@@ -16,11 +16,11 @@ public partial class PackTab : ItemGridTab
 
 	private static readonly StringName[] QuickActions = ["quick_item_1", "quick_item_2", "quick_item_3", "quick_item_4"];
 
-	/// <summary>The scroll waiting for the player to choose what it acts on; null outside such a choice.</summary>
+	/// <summary>The scroll or crystal waiting for the player to choose what it acts on; null outside such a choice.</summary>
 	private InventoryItemSlot _reading;
 
 	public override string CancelLabel => _reading != null ? "Cancel" : "Close";
-	/// <summary>While a scroll asks for its target, choosing an item is the answer.</summary>
+	/// <summary>While an item asks for its target, choosing an item is the answer.</summary>
 	public override bool AsksWhatToDo => base.AsksWhatToDo && _reading == null;
 
 	public override void _Ready()
@@ -85,6 +85,9 @@ public partial class PackTab : ItemGridTab
 						yield return prompt;
 					}
 					break;
+				case SpellCrystal:
+					yield return new MenuPrompt("Socket", Accept);
+					break;
 			}
 			if (CanDrop(entry))
 			{
@@ -104,9 +107,9 @@ public partial class PackTab : ItemGridTab
 		{
 			if (action == Accept && IsTarget(entry))
 			{
-				InventoryItemSlot scroll = _reading;
+				InventoryItemSlot source = _reading;
 				EndTargeting();
-				Use(scroll, entry);
+				Use(source, entry);
 			}
 			return;
 		}
@@ -120,7 +123,7 @@ public partial class PackTab : ItemGridTab
 		{
 			InvokeCommon(action, entry);
 		}
-		else if (item is ConsumableItem)
+		else if (item is ConsumableItem or SpellCrystal)
 		{
 			Use(entry);
 		}
@@ -143,7 +146,7 @@ public partial class PackTab : ItemGridTab
 
 	private void Use(InventoryItemSlot entry, InventoryItemSlot target = null)
 	{
-		if (target == null && entry.Item is Scroll { RequiresTarget: true })
+		if (target == null && entry.Item is ITargetingItem { RequiresTarget: true })
 		{
 			ChooseTarget(entry);
 			return;
@@ -159,25 +162,25 @@ public partial class PackTab : ItemGridTab
 		}
 	}
 
-	/// <summary>Whether the scroll being read can act on <paramref name="slot"/>.</summary>
+	/// <summary>Whether the item being used can act on <paramref name="slot"/>.</summary>
 	private bool IsTarget(InventoryItemSlot slot) =>
-		slot != _reading && ((Scroll)_reading.Item).Effect.IsValidTarget(Player, slot);
+		slot != _reading && ((ITargetingItem)_reading.Item).IsValidTarget(Player, slot);
 
-	/// <summary>Has the player pick what a targeted scroll acts on.</summary>
-	private void ChooseTarget(InventoryItemSlot scrollSlot)
+	/// <summary>Has the player pick what a targeting item acts on.</summary>
+	private void ChooseTarget(InventoryItemSlot source)
 	{
-		_reading = scrollSlot;
+		_reading = source;
+		var item = (ITargetingItem)source.Item;
 		if (!Player.Inventory.Items.Any(IsTarget))
 		{
 			_reading = null;
-			EmitSignalNotified("Nothing suitable. The scroll stays rolled up.", false);
+			EmitSignalNotified(item.NoTargetMessage, false);
 			return;
 		}
 
-		// Reading far enough to pick a target reveals the scroll itself, even if the player then backs out.
-		var scroll = (Scroll)scrollSlot.Item;
-		Player.InventoryController.BeginTargeting(scroll);
-		EmitSignalNotified(scroll.Effect.TargetPrompt, true);
+		// Reading far enough to pick a target reveals a scroll itself, even if the player then backs out.
+		Player.InventoryController.BeginTargeting(source.Item);
+		EmitSignalNotified(item.TargetPrompt, true);
 		ApplyTargeting();
 		Grid.GetChildren().OfType<ItemSlotPanel>().FirstOrDefault(panel => panel.Slot != null && IsTarget(panel.Slot))?.FocusSlot();
 		EmitSignalPromptsChanged();
@@ -192,7 +195,7 @@ public partial class PackTab : ItemGridTab
 		EmitSignalPromptsChanged();
 	}
 
-	/// <summary>While a scroll asks for its target, dims and disables what it cannot act on.</summary>
+	/// <summary>While an item asks for its target, dims and disables what it cannot act on.</summary>
 	private void ApplyTargeting()
 	{
 		foreach (ItemSlotPanel panel in Grid.GetChildren().OfType<ItemSlotPanel>())

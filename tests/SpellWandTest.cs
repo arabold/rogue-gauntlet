@@ -13,7 +13,7 @@ using static GdUnit4.Assertions;
 /// Spell wands through the real player: the secondary action casts the wand's bound spell at its tier for mana, once per
 /// press; missiles that damage refill the mana; an unaffordable cast is rejected without spending or firing missiles;
 /// interrupting the wind-up keeps the mana spent; and removing the wand ends its spell. Also the spell roll, item names,
-/// tooltips and saves.
+/// tooltips, saves and crystal swaps.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class SpellWandTest
@@ -24,6 +24,7 @@ public partial class SpellWandTest
 	private const string EmberWardPath = "res://scenes/magic/spells/ember_ward.tres";
 	private const string FireballPath = "res://scenes/magic/spells/fireball.tres";
 	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rare.tres";
+	private const string IceLanceCrystalPath = "res://scenes/items/crystals/crystal_ice_lance.tres";
 
 	[TestCase]
 	public async Task SecondaryCastsTheBoundSpellOnceForItsManaCostAndNothingWhenUnaffordable()
@@ -114,21 +115,30 @@ public partial class SpellWandTest
 	}
 
 	[TestCase]
-	public void DropsRollTheirSpellFromThePoolAndShowItInTheName()
+	public void DropsRollTheirSpellFromTheCrystalsOfTheirFloorAndShowItInTheName()
 	{
 		var definition = TestFactories.Load<MagicStaff>(WandPath);
 		var policy = TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
-		var rolled = new HashSet<SpellDefinition>();
-		var place = TestFactories.Place(2);
-		for (ulong seed = 1; seed <= 30; seed++)
+		HashSet<SpellDefinition> Roll(FloorPlace place)
 		{
-			var wand = (MagicStaff)ItemFactory.Create(definition, policy, place, new RandomNumberGenerator { Seed = seed });
-			AssertBool(definition.SpellPool.Spells.Contains(wand.BoundSpell)).IsTrue();
-			rolled.Add(wand.BoundSpell);
-			// The same seed always rolls the same spell.
-			if (seed <= 3) AssertObject(((MagicStaff)ItemFactory.Create(definition, policy, place, new RandomNumberGenerator { Seed = seed })).BoundSpell).IsSame(wand.BoundSpell);
+			var rolled = new HashSet<SpellDefinition>();
+			for (ulong seed = 1; seed <= 30; seed++)
+			{
+				var wand = (MagicStaff)ItemFactory.Create(definition, policy, place, new RandomNumberGenerator { Seed = seed });
+				rolled.Add(wand.BoundSpell);
+				// The same seed always rolls the same spell.
+				if (seed <= 3) AssertObject(((MagicStaff)ItemFactory.Create(definition, policy, place, new RandomNumberGenerator { Seed = seed })).BoundSpell).IsSame(wand.BoundSpell);
+			}
+			return rolled;
 		}
-		AssertInt(rolled.Count).IsGreater(definition.SpellPool.Spells.Length / 2);
+
+		// A wand holds a crystal that drops where it is found: stronger spells only deeper.
+		var shallow = TestFactories.Place(2);
+		var dropping = definition.Crystals.Candidates(shallow).Select(candidate => ((SpellCrystal)candidate.Entry.Item).Spell).ToHashSet();
+		var rolledShallow = Roll(shallow);
+		AssertBool(rolledShallow.IsSubsetOf(dropping)).IsTrue();
+		AssertInt(rolledShallow.Count).IsGreater(dropping.Count / 2);
+		AssertBool(Roll(TestFactories.Place(13)).Except(dropping).Any()).IsTrue();
 
 		var fixedWand = (MagicStaff)ItemFactory.Create(definition);
 		AssertString(fixedWand.BoundSpell.ResourcePath).IsEqual("res://scenes/magic/spells/fireball.tres");
@@ -205,7 +215,7 @@ public partial class SpellWandTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/staff_common.tres")).IsTrue();
-		var iceLance = TestFactories.Tool<SpellCastTool>(harness.Arena).Spells.Spells.Single(spell => spell.DisplayName == "Ice Lance");
+		var iceLance = TestFactories.Tool<SpellCastTool>(harness.Arena).Spells.Single(spell => spell.DisplayName == "Ice Lance");
 		AssertBool(harness.ExecuteCommand("spell", iceLance.ResourcePath)).IsTrue();
 
 		var equipped = (MagicStaff)harness.Player.Inventory.EquippedWeapon;
@@ -257,7 +267,7 @@ public partial class SpellWandTest
 	}
 
 	[TestCase]
-	public async Task ReleasedCastHandoffBetweenHandsKeepsEachWandsCooldown()
+	public async Task ReleasedCastHandsOverToTheOtherHandsWand()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
@@ -266,58 +276,17 @@ public partial class SpellWandTest
 		player.Stats.ManaRegenRate = 0;
 		player.Stats.BaseMaxMana = 200; // both casts, whatever they cost
 		player.ManaComponent.CurrentMana = 200;
-		EquipBoth(player, Wand(CooldownSpell(FireballPath, 1.5f)), Wand(CooldownSpell(FireNovaPath, 1.5f)));
+		EquipBoth(player, Wand(TestFactories.Load<SpellDefinition>(FireballPath)), Wand(TestFactories.Load<SpellDefinition>(FireNovaPath)));
 
 		// The off-hand wand (L) casts; the main-hand wand (K) cannot interrupt its wind-up.
 		AssertBool(actions.TryPerformOffhand()).IsTrue();
 		AssertBool(actions.OffhandActionSlot.IsPerformingAction).IsTrue();
-		AssertBool(actions.SecondaryTechniqueSlot.IsPerformingAction).IsFalse();
 		AssertBool(actions.TryPerformSecondary()).IsFalse();
 
-		// Once L's spell is released, K takes over while L cools down on its own clock.
+		// Once L's spell is released, K takes over.
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.Phase == ActorActionPhase.Recovery);
-		AssertBool(actions.SecondaryTechniqueSlot.IsOnCooldown).IsFalse();
 		AssertBool(actions.TryPerformSecondary()).IsTrue();
-		AssertBool(actions.OffhandActionSlot.IsOnCooldown).IsTrue();
-		AssertFloat((float)actions.OffhandActionSlot.RemainingTime).IsGreater(0);
 		AssertBool(actions.SecondaryTechniqueSlot.IsPerformingAction).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => actions.SecondaryTechniqueSlot.IsOnCooldown);
-		AssertBool(actions.OffhandActionSlot.IsOnCooldown).IsTrue();
-	}
-
-	[TestCase]
-	public async Task WandCooldownPersistsThroughSaveAndLoad()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var player = harness.Player;
-		player.Stats.ManaRegenRate = 0;
-		player.ManaComponent.CurrentMana = 100;
-
-		var wand = Wand(CooldownSpell(FireballPath, 2));
-		player.Inventory.TryAdd(wand);
-		player.Inventory.Equip(player.Inventory.Items[^1], EquipmentSlot.WeaponHand);
-
-		AssertBool(player.ActionManager.TryPerformSecondary()).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => player.ActionManager.SecondaryTechniqueSlot.IsOnCooldown);
-		AssertBool(player.ActionManager.IsWandOnCooldown(wand.InstanceId)).IsTrue();
-
-		var saved = JsonSerializer.Deserialize<PlayerSaveData>(JsonSerializer.Serialize(PlayerSaveCodec.Capture(player, false)));
-		PlayerSaveCodec.Apply(player, saved);
-
-		AssertBool(player.ActionManager.IsWandOnCooldown(wand.InstanceId)).IsTrue();
-		AssertBool(player.ActionManager.TryPerformSecondary()).IsFalse();
-	}
-
-	/// <summary>
-	/// A private copy of a spell with a cooldown: authored spells have none, and the cached definition is shared by every
-	/// suite. Loading it uncached keeps its path, so saves still resolve it.
-	/// </summary>
-	private static SpellDefinition CooldownSpell(string path, float cooldown)
-	{
-		var spell = TestFactories.Load<SpellDefinition>(path, ResourceLoader.CacheMode.Ignore);
-		spell.Cooldown = cooldown;
-		return spell;
 	}
 
 	private static MagicStaff Wand(SpellDefinition spell)
@@ -328,6 +297,43 @@ public partial class SpellWandTest
 	}
 
 	/// <summary>Equips <paramref name="main"/> in the weapon hand and <paramref name="offhand"/> in the shield hand.</summary>
+	[TestCase]
+	public async Task ACrystalSwapsIntoAWieldedWandAndTheOldCrystalReturnsToThePack()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var (harness, wand) = await EquipWand(runner, FireballPath);
+		var player = harness.Player;
+		var inventory = player.Inventory;
+		InventoryItemSlot wandSlot = inventory.Items.First(entry => ReferenceEquals(entry.Item, wand));
+		InventoryItemSlot Pack(Item item)
+		{
+			AssertBool(inventory.TryAdd(item).Success).IsTrue();
+			return inventory.Items.First(entry => ReferenceEquals(entry.Item, item));
+		}
+		InventoryItemSlot crystalSlot = Pack(ItemFactory.Create(TestFactories.Load<Item>(IceLanceCrystalPath)));
+		int packed = inventory.Items.Count;
+
+		// Fireball's crystal goes back where Ice Lance's lay, and the wand casts Ice Lance from now on.
+		AssertBool(player.InventoryController.TryUse(crystalSlot, wandSlot).Success).IsTrue();
+		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
+		AssertBool(player.SpellCaster.TryGetSpell(wand, out var spell)).IsTrue();
+		AssertString(spell.DisplayName).IsEqual("Ice Lance");
+		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
+		AssertInt(inventory.Items.Count).IsEqual(packed);
+
+		// The same spell, a wand only carried, and a cursed wand all refuse, changing nothing.
+		var sameSpell = Pack(ItemFactory.Create(TestFactories.Load<Item>(IceLanceCrystalPath)));
+		AssertBool(player.InventoryController.TryUse(sameSpell, wandSlot).Success).IsFalse();
+		var carried = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(WandPath));
+		InventoryItemSlot carriedSlot = Pack(carried);
+		AssertBool(player.InventoryController.TryUse(crystalSlot, carriedSlot).Success).IsFalse();
+		AssertString(carried.BoundSpell.DisplayName).IsEqual("Fireball");
+		inventory.ChangeItem(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
+		AssertObject(player.InventoryController.TryUse(crystalSlot, wandSlot).Failure).IsEqual(ItemFailure.Cursed);
+		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
+		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
+	}
+
 	private static void EquipBoth(Player player, Item main, Item offhand)
 	{
 		player.Inventory.TryAdd(main);
