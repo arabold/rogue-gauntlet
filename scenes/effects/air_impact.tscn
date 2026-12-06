@@ -18,13 +18,13 @@ shader_parameter/edge_softness = 0.22
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_air"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.6, 0.95, 1, 0.38)
+albedo_color = Color(0.69, 0.95, 0.89, 0.38)
 emission_enabled = true
-emission = Color(0.3, 0.75, 0.95, 1)
+emission = Color(0.28, 0.72, 0.74, 1)
 emission_energy_multiplier = 1.8
 
 [sub_resource type="Gradient" id="Gradient_air"]
-colors = PackedColorArray(0.78, 1, 1, 0.65, 0.35, 0.75, 1, 0)
+colors = PackedColorArray(0.86, 0.98, 0.98, 0.65, 0.56, 0.92, 0.9, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_air"]
 gradient = SubResource("Gradient_air")
@@ -49,8 +49,8 @@ Lifetime = 0.85
 [node name="PressureWaveLayer" type="Node3D" parent="."]
 script = ExtResource("5_impact_layer")
 Duration = 0.72
-RingColor = Color(0.7, 1, 1, 0.5)
-DiskColor = Color(0.35, 0.8, 1, 0.08)
+RingColor = Color(0.69, 0.95, 0.89, 0.5)
+DiskColor = Color(0.28, 0.72, 0.74, 0.08)
 StreakColor = Color(0.85, 1, 1, 0.48)
 CrackColor = Color(0.08, 0.12, 0.16, 0.8)
 EmissionEnergy = 1.9
@@ -84,6 +84,6 @@ process_material = SubResource("ParticleProcessMaterial_gust")
 draw_pass_1 = SubResource("QuadMesh_gust")
 
 [node name="ImpactLight" type="OmniLight3D" parent="."]
-light_color = Color(0.45, 0.85, 1, 1)
+light_color = Color(0.69, 0.95, 0.89, 1)
 light_energy = 0.7
 omni_range = 3.2

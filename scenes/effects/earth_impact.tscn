@@ -7,18 +7,18 @@
 [ext_resource type="Script" path="res://scenes/effects/ImpactLayerEffect.cs" id="5_impact_layer"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
-albedo_color = Color(0.38, 0.26, 0.14, 1)
+albedo_color = Color(0.33, 0.26, 0.19, 1)
 roughness = 0.95
 emission_enabled = true
-emission = Color(0.12, 0.06, 0.02, 1)
+emission = Color(0.1, 0.08, 0.06, 1)
 emission_energy_multiplier = 0.55
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.95, 0.52, 0.16, 0.5)
+albedo_color = Color(0.79, 0.64, 0.42, 0.5)
 emission_enabled = true
-emission = Color(0.8, 0.32, 0.08, 1)
+emission = Color(0.54, 0.42, 0.25, 1)
 emission_energy_multiplier = 2.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dust"]
@@ -75,9 +75,9 @@ Lifetime = 1.05
 [node name="ShockwaveLayer" type="Node3D" parent="."]
 script = ExtResource("5_impact_layer")
 Duration = 1.0
-RingColor = Color(0.95, 0.5, 0.12, 0.58)
-DiskColor = Color(0.35, 0.22, 0.11, 0.28)
-StreakColor = Color(0.9, 0.62, 0.24, 0.55)
+RingColor = Color(0.79, 0.64, 0.42, 0.58)
+DiskColor = Color(0.33, 0.26, 0.19, 0.28)
+StreakColor = Color(0.9, 0.82, 0.66, 0.55)
 CrackColor = Color(0.05, 0.035, 0.025, 0.9)
 EmissionEnergy = 1.25
 MaxRadius = 2.8
@@ -122,6 +122,6 @@ process_material = SubResource("ParticleProcessMaterial_dust")
 draw_pass_1 = SubResource("QuadMesh_dust")
 
 [node name="ImpactLight" type="OmniLight3D" parent="."]
-light_color = Color(0.95, 0.46, 0.12, 1)
+light_color = Color(1, 0.88, 0.66, 1)
 light_energy = 0.9
 omni_range = 3.6

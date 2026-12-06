@@ -46,10 +46,10 @@ const PALETTE := {
 	"quality_rare": Color("3b82f6"),
 	"loot_gold": Color("ffcf40"),
 	# Element badge tints.
-	"element_fire": Color("ffbc79"),
-	"element_water": Color("9fd8ff"),
-	"element_air": Color("7fe3cf"),
-	"element_earth": Color("d2a86a"),
+	"element_fire": Color("ff5a24"),
+	"element_water": Color("1a8ad6"),
+	"element_air": Color("b0f2e4"),
+	"element_earth": Color("b8915a"),
 	# Message feed lines.
 	"feed_info": Color(0.89, 0.91, 0.94),
 	"feed_discovery": Color(0.22, 0.74, 0.97),

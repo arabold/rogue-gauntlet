@@ -26,7 +26,8 @@ FAMILIES = {
 	"fire": {"hue": (350, 50)},
 	"water": {"hue": (195, 218)},
 	"air": {"hue": (165, 185)},
-	"earth": {"hue": (25, 42), "saturation": (0.3, 0.6), "value": 0.9},
+	# Earth is matte stone: never saturated, which is what keeps it apart from fire.
+	"earth": {"hue": (25, 42), "saturation": (0, 0.6)},
 	"arcane": {"hue": (250, 275)},
 	"venom": {"hue": (75, 105)},
 	"curse": {"hue": (280, 300)},

@@ -5,8 +5,8 @@
 [node name="StaffMuzzleBurstAir" type="Node3D"]
 script = ExtResource("1_muzzle")
 Lifetime = 0.34
-CoreColor = Color(0.8, 1, 1, 0.66)
-AccentColor = Color(0.38, 0.86, 1, 0.48)
+CoreColor = Color(0.95, 1, 0.99, 0.66)
+AccentColor = Color(0.56, 0.92, 0.9, 0.48)
 EmissionEnergy = 2.4
 SparkCount = 8
 Radius = 0.52

@@ -5,10 +5,10 @@ render_mode cull_back;
 // Uses view-space flat facet normals, base-to-crown color gradients, Fresnel edge rims,
 // specular glints, and optional animated shimmer/pulse (disabled for matte Earth).
 
-uniform vec3 color_deep : source_color = vec3(0.18, 0.42, 0.70);
-uniform vec3 color_mid : source_color = vec3(0.46, 0.73, 0.93);
-uniform vec3 color_light : source_color = vec3(0.62, 0.85, 1.0);
-uniform vec3 color_rim : source_color = vec3(0.88, 0.96, 1.0);
+uniform vec3 color_deep : source_color = vec3(0.2, 0.32, 0.52);
+uniform vec3 color_mid : source_color = vec3(0.1, 0.54, 0.84);
+uniform vec3 color_light : source_color = vec3(0.52, 0.74, 0.9);
+uniform vec3 color_rim : source_color = vec3(0.82, 0.93, 0.98);
 
 uniform float crystal_height = 0.72;
 uniform float surface_roughness : hint_range(0.0, 1.0) = 0.14;

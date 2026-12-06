@@ -26,10 +26,10 @@ point_count = 4
 [sub_resource type="ShaderMaterial" id="Veil"]
 shader = ExtResource("teleport")
 shader_parameter/arriving = false
-shader_parameter/tint = Color(0.25, 0.5, 1, 0.85)
+shader_parameter/tint = Color(0.45, 0.18, 1, 0.85)
 [sub_resource type="ShaderMaterial" id="Seal"]
 shader = ExtResource("energy")
-shader_parameter/tint = Color(0.25, 0.5, 1, 0.8)
+shader_parameter/tint = Color(0.45, 0.18, 1, 0.8)
 shader_parameter/shape = 0
 shader_parameter/softness = 0.035
 shader_parameter/brightness = 1.5
@@ -64,7 +64,7 @@ cast_shadow = 0
 mesh = SubResource("SealMesh")
 material_override = SubResource("Seal")
 [node name="Light" parent="." instance=ExtResource("accent_light")]
-light_color = Color(0.25, 0.5, 1, 1)
+light_color = Color(0.45, 0.18, 1, 1)
 light_energy = 1.0
 light_specular = 0.2
 omni_range = 3.0
