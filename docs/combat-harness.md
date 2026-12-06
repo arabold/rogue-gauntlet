@@ -9,7 +9,7 @@ Items, spells, monsters, the hero and display settings come from the HUD's [debu
 - **Items** equips what you pick at once.
 - **Monsters → Spawn** lists the dummy and every valid monster scene under `scenes/enemies/` and scatters them at random free spots within the Monsters tool's `ScatterRadius` of the hero, each at least its `ScatterSeparation` from the hero and every other target, so they spawn in view; use **Clear spawned** first to replace the target. Scripted `spawn` commands place straight ahead of the hero.
 - **Monster AI**, **Riposte** and **Rewards** start off. With AI off, monsters still react to hits and defend themselves; turn it on to let them move, chase and attack. **Defense** forces monster default, no defense, always dodge or always guard/parry, and **Invulnerable** is a separate switch. With **Rewards** on, kills award experience; loot still needs a dungeon floor to land on.
-- **Hero → Builds** equips one of the class presets in `scenes/debug/hero_build_profiles/`.
+- **Hero → Statuses** puts any look on the hero, with its rules, until switched off (see the [debug menu](../scenes/debug/README.md#in-game-debug-menu)).
 - **Level → Walls** switches the stage's wall arrangements and **Level → Dark level** darkens the arena as a dark floor does.
 - **Combat** covers slow motion, hit-volume and hurtbox drawing, hit effects, movement dust and dash trails, camera shake and logs. The settings authored on the arena's `CombatDisplayTool` apply on startup and to every monster spawned later. Hit volumes appear only during an attack's contact window, so use slow motion to inspect them.
 
@@ -69,7 +69,6 @@ Scripts are JSON arrays ordered by `Frame` (physics-frame offset), keeping file 
 | `equip` | `Path`: item definition; equips an exact authored copy, replacing the one the previous `equip` gave |
 | `spell` | `Path`: spell definition; the equipped wand or staff, and any equipped later, binds it |
 | `spawn` | `Path`: monster scene, empty for the practice dummy; replaces the arena's targets. `Value`: distance ahead of the hero in metres, 0 for the monster's preferred distance |
-| `build` | `Path`: `HeroBuildProfile`; replaces the hero's attributes and inventory with the build's exact items |
 | `defense` | `Value`: 0 profile default, 1 no defense, 2 always dodge, 3 always guard/parry |
 | `automation` | `Value`: 0 disables monster AI, 1 enables it (movement and attacks) |
 | `attack`, `secondary`, `monster_attack` | No arguments; same action ownership as gameplay |

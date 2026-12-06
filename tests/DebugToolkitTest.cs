@@ -99,65 +99,41 @@ public class DebugToolkitTest
 	}
 
 	/// <summary>
-	/// A hero build equips its items at the authored quality, curse and spell, packs its backpack and takes its class's
-	/// attributes; applied again with the same seed it gives the same affixes, even over its own cursed staff. A build
-	/// that cannot apply leaves the hero untouched, and every authored preset applies.
+	/// The Hero tool's Statuses submenu lists every look and holds the one pressed on the hero, with its rules, until it is
+	/// pressed again or cleared: webbed holds the hero and chilled slows them, while burning shows alone and never burns.
+	/// Switching a look off leaves the same look from a real source on.
 	/// </summary>
 	[TestCase]
-	public async Task AHeroBuildEquipsExactItemsAndRepeatsItsAffixesForTheSameSeed()
+	public async Task HeroStatusesHoldEachLookWithItsRulesUntilSwitchedOff()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
-		var mage = TestFactories.Load<CharacterClass>("res://scenes/player/classes/class_mage.tres");
-		var meteor = TestFactories.Load<SpellDefinition>("res://scenes/magic/spells/meteor.tres");
-		var potion = TestFactories.Load<Item>("res://scenes/items/potions/potion_healing_small.tres");
-		var build = new HeroBuildProfile
-		{
-			CharacterClass = mage,
-			Equipment =
-			[
-				new HeroBuildItem
-				{
-					Definition = TestFactories.Load<MagicStaff>("res://scenes/items/weapons/staff/staff_archmage.tres"),
-					Quality = ItemQuality.Rare, Cursed = true, Spell = meteor,
-				},
-				new HeroBuildItem
-				{
-					Definition = TestFactories.Load<Item>("res://scenes/items/jewelry/ring/ring_mind_1.tres"),
-					Quality = ItemQuality.Magic, Slot = EquipmentSlot.LeftRing,
-				},
-			],
-			Backpack = [new HeroBuildItem { Definition = potion, Quantity = 3 }],
-		};
-		var inventory = harness.Player.Inventory;
-		string[] Rolls() => inventory.EquippedItems.Values.Where(entry => entry != null).Select(entry => (EquipableItem)entry.Item)
-			.Select(item => $"{item.Name} {item.MagnitudeScale}: " + string.Join(", ", item.Affixes.SelectMany(affix => affix.Modifiers)
-				.Select(modifier => $"{modifier.Stat} {modifier.Op} {modifier.Value}"))).ToArray();
+		Player player = harness.Player;
+		var looks = DebugCatalog.Resources<StatusCondition>(harness.Hero.ConditionDirectory);
+		var statuses = harness.Hero.Popup.GetNode<PopupMenu>("StatusMenu");
+		AssertInt(statuses.ItemCount).IsEqual(looks.Count + 2); // every look, a separator and Clear all
+		var poisoned = looks.Single(look => look.Resource.ResourceName == "Poisoned").Resource;
 
-		AssertBool(harness.Hero.ApplyBuild(build)).IsTrue();
-		var staff = (MagicStaff)inventory.EquippedItems[EquipmentSlot.WeaponHand].Item;
-		AssertObject(staff.BoundSpell).IsSame(meteor);
-		AssertBool(staff.Quality == ItemQuality.Rare && staff.IsCursed).IsTrue();
-		AssertBool(((EquipableItem)inventory.EquippedItems[EquipmentSlot.LeftRing].Item).Quality == ItemQuality.Magic).IsTrue();
-		AssertInt(inventory.Items.Count).IsEqual(3);
-		AssertInt(inventory.Items.Single(entry => entry.Item.Name == potion.Name).Quantity).IsEqual(3);
-		AssertFloat(harness.Player.Stats.BaseIntelligence).IsEqual(mage.BaseIntelligence);
-		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(harness.Player.Stats.MaxHealth);
-		string[] first = Rolls();
-		AssertBool(first.Any(roll => roll.Contains(" Flat ") || roll.Contains(" Percent"))).IsTrue();
+		TestFactories.Press(statuses, "Webbed");
+		TestFactories.Press(statuses, "Chilled");
+		TestFactories.Press(statuses, "Burning");
+		float health = player.HealthComponent.CurrentHealth;
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.2f);
+		AssertBool(player.Frozen && player.Slowed && player.Burning).IsTrue();
+		AssertFloat(player.HealthComponent.CurrentHealth).IsEqual(health);
 
-		AssertBool(harness.Hero.ApplyBuild(build)).IsTrue();
-		AssertArray(Rolls()).IsEqual(first);
+		TestFactories.Press(statuses, "Webbed");
+		AssertBool(player.Frozen).IsFalse();
+		AssertBool(player.Slowed).IsTrue();
 
-		var invalid = new HeroBuildProfile { Equipment = [new HeroBuildItem { Definition = potion, Slot = EquipmentSlot.WeaponHand }] };
-		AssertBool(harness.Hero.ApplyBuild(invalid)).IsFalse();
-		AssertArray(Rolls()).IsEqual(first);
+		player.BuffController.ApplyBuff(new HealthOverTime { Points = -1, Seconds = 30, Look = poisoned });
+		TestFactories.Press(statuses, "Poisoned");
+		TestFactories.Press(statuses, "Poisoned");
+		AssertBool(player.BuffController.HasCondition(poisoned)).IsTrue();
 
-		foreach (var (preset, path) in DebugCatalog.Resources<HeroBuildProfile>(harness.Hero.BuildDirectory))
-		{
-			AssertBool(harness.Hero.ApplyBuild(preset)).OverrideFailureMessage(path).IsTrue();
-			AssertInt(inventory.Items.Count).OverrideFailureMessage(path).IsEqual(preset.Equipment.Length + preset.Backpack.Length);
-		}
+		TestFactories.Press(statuses, "Clear all");
+		AssertBool(player.Slowed || player.Burning).IsFalse();
+		AssertBool(player.BuffController.HasCondition(poisoned)).IsTrue();
 	}
 
 	/// <summary>

@@ -381,7 +381,6 @@ public partial class CombatHarness : CanvasLayer
 			case "position_monster": accepted = monster != null; if (accepted) monster.Position = new Vector3(direction.X, monster.Position.Y, direction.Z); break;
 			case "position_player": Player.Position = new Vector3(direction.X, Player.Position.Y, direction.Z); accepted = true; break;
 			case "reset": ResetHealth(); accepted = true; break;
-			case "build": accepted = Hero.ApplyBuild(LoadResource<HeroBuildProfile>(path)); _equipped = null; break;
 			// Crowd-control measurements (scripts/balance/crowd_control.py): a pack, and its push, stagger or hold on a token hit.
 			case "count":
 				accepted = value is >= 1 and <= 8;

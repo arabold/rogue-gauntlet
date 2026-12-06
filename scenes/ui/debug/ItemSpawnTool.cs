@@ -132,10 +132,10 @@ public partial class ItemSpawnTool : DebugTool
 	}
 
 	/// <summary>
-	/// A runtime copy of <paramref name="definition"/> rolled from <paramref name="rng"/>, so a seeded caller such as a hero
-	/// build gets the same affixes every time. Without a creation policy, equipment is copied exactly as authored.
+	/// A runtime copy of <paramref name="definition"/> rolled from <paramref name="rng"/>. Without a creation policy,
+	/// equipment is copied exactly as authored.
 	/// </summary>
-	public Item Create(Item definition, SpellDefinition spell, ItemQuality? quality, bool cursed, RandomNumberGenerator rng)
+	private Item Create(Item definition, SpellDefinition spell, ItemQuality? quality, bool cursed, RandomNumberGenerator rng)
 	{
 		if (definition == null)
 		{
