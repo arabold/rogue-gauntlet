@@ -168,6 +168,10 @@ class TextResource:
         ref = parse_value(section.props["script"][2]) if "script" in section.props else None
         return self.ext_path(ref.id) if isinstance(ref, Ref) else None
 
+    def class_of(self, section: Section) -> str:
+        """The script class of a section, by its script's file name; empty without a script."""
+        return (self.script_of(section) or "").rsplit("/", 1)[-1].removesuffix(".cs")
+
     def follow(self, ref: Ref) -> tuple[TextResource, Section]:
         """The resource a reference points at: a sub-resource here, or another file's main resource."""
         if ref.kind == "SubResource":

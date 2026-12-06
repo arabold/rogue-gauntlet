@@ -1,7 +1,7 @@
 using Godot;
 
 /// <summary>Configures an authored fire visual and delegates its motion to scene components.</summary>
-public partial class FireSpellVisual : VisualEffectInstance, IAreaSpellVisual, IGuardVisual
+public partial class FireSpellVisual : VisualEffectInstance, IAreaSpellVisual, IGuardVisual, IFallingStrikeVisual
 {
 	[Export] public FireBurstMotion Burst { get; set; }
 	[Export] public FireSweepMotion Sweep { get; set; }
@@ -54,6 +54,17 @@ public partial class FireSpellVisual : VisualEffectInstance, IAreaSpellVisual, I
 		return true;
 	}
 	public void SetAreaVisibility(AreaVisibility visibility) => SetVisibility(visibility);
+	/// <summary>A meteor falls; the other fire visuals do not.</summary>
+	public bool CanFall => Meteor?.Fall != null && Timeline != null;
+	/// <summary>Drops the meteor, its wave's falls staggered slightly, clipped to the area it shows in.</summary>
+	public double Drop(Node parent, Vector3 floor, in FallingStrike strike)
+	{
+		ConfigureLevel(strike.Level); StartDelay = strike.Delay + strike.Index * .035f; Cosmetic = strike.Cosmetic;
+		if (strike.Cosmetic) Scale *= .55f;
+		parent.AddChild(this); GlobalPosition = floor;
+		SetVisibility(strike.Visibility);
+		return StartDelay + Meteor.Fall.FlightTime;
+	}
 	public override AreaFront Front => Burst?.Timeline != null ? Burst.Front : base.Front;
 	/// <summary>Shows feedback for a guard reflection when the scene supplies it.</summary>
 	public void Flash() => Guard?.Flash();

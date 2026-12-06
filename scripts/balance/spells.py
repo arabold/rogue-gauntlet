@@ -12,14 +12,18 @@ from __future__ import annotations
 
 import functools
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 import params as P
 import resources as R
 
 SPELLS_DIR = "scenes/magic/spells"
-# The enum properties a definition stores as member positions, which the model reads by member name.
-ENUMS = {"Delivery": "TargetDeliveryKind", "Targeting": "SpellTargetingKind", "Kind": "LingeringAreaKind"}
+# The delivery strategies (TargetedDelivery, LingeringDelivery) the model prices, by class: a definition's `Delivery`
+# value is its delivery's class, and the delivery's own properties join the definition's `values`. A delivery missing
+# here is refused rather than priced as another.
+PROJECTILE, TRAVELING, CHAIN, FALLING = "ProjectileDelivery", "TravelingStrikeDelivery", "ChainDelivery", "FallingStrikeDelivery"
+FLAMES, SHARDS, WALL = "SweepingFlameDelivery", "FallingShardDelivery", "RepellingWallDelivery"
+DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING, FLAMES, SHARDS, WALL)
 AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition")
 # Each effect class's amount (Effect.Amount): a lasting effect's seconds, a push's metres, a stagger's poise, a health
 # change's points.
@@ -80,6 +84,11 @@ class Spell:
     combat_file: R.TextResource  # the definition its scene casts with, which holds the damage
     combat: R.Section
     entries: tuple = ()        # its effect list, in order (Entry)
+    delivered: dict = field(default_factory=dict)  # the keys its delivery declares, to that delivery's (file, section)
+
+    def source(self, key: str) -> tuple[R.TextResource, R.Section]:
+        """Where `key` is authored: in the definition's delivery for a key the delivery declares, else the definition."""
+        return self.delivered.get(key, (self.combat_file, self.combat))
 
     @property
     def levels(self) -> int:
@@ -119,8 +128,7 @@ class Spell:
     @property
     def defense(self) -> bool:
         """Whether its worth is a defense the damage-first rule leaves whole: a ward's soak, Ice Wall's barrier."""
-        return self.kind == "MagicGuardDefinition" or (self.kind == "LingeringAreaDefinition"
-                                                       and self.values["Kind"] == "IceWall")
+        return self.kind == "MagicGuardDefinition" or self.values["Delivery"] == WALL
 
     def strikes(self, level: int, n: float, radius: float = None, distance: float = None) -> Strikes:
         """
@@ -131,10 +139,10 @@ class Spell:
         r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
         if k == "TargetedSpellDefinition":
             shots = self.at("TargetsByLevel", level, 1)
-            if v["Delivery"] == "Chain":
+            if v["Delivery"] == CHAIN:
                 # Each return through the caster uses up a hop and makes every monster eligible again.
                 return Strikes(shots - shots // (n + 1) if v["RelaysThroughCaster"] else min(shots, n), 0)
-            area, share = v["Targeting"] == "Area", v["SplashDamageScale"]
+            area, share = v["Delivery"] == FALLING, v["SplashDamageScale"]
             splash = (area or v["SplashOnImpact"]) and share > 0
             others = near(v["HitRadius"] + r) * (n - 1) if splash else 0.0
             struck = min(shots, n)
@@ -146,8 +154,8 @@ class Spell:
                 # The fan beyond the pack: alternate sides of the aimed monster, one ScatterSpacing further out each pair.
                 angle = math.radians((extra + 1) // 2 * v["ScatterSpacing"])
                 offset = (P.ENGAGEMENT["ranged"] if distance is None else distance) * math.sin(angle)
-                reach = P.MAGIC["projectile"] if v["Delivery"] == "Fireball" else v["StrikeRadius"]
-                if offset <= r + reach and (splash or v["Delivery"] == "Fireball"):
+                reach = P.MAGIC["projectile"] if v["Delivery"] == PROJECTILE else v["StrikeRadius"]
+                if offset <= r + reach and (splash or v["Delivery"] == PROJECTILE):
                     direct += 1
                     splashes += others
                 elif splash and offset <= r + v["HitRadius"]:
@@ -156,10 +164,10 @@ class Spell:
         if k == "AreaDamageDefinition":
             return Strikes(0, n * self.at("WavesByLevel", level, 1))
         if k == "LingeringAreaDefinition":
-            if v["Kind"] == "Hailstorm":
+            if v["Delivery"] == SHARDS:
                 share = min(1.0, ((v["ShardHitRadius"] + r) / self.at("RadiusByLevel", level)) ** 2)
                 return Strikes(0, self.at("ShardsPerSecondByLevel", level) * self.duration * n * share)
-            if v["Kind"] == "IceWall":
+            if v["Delivery"] == WALL:
                 return Strikes(0, n * self.repels())
             return Strikes(0, n * P.MAGIC["serpent_touches"])
         return Strikes(0, 0)
@@ -204,7 +212,7 @@ class Spell:
             return push * self.at("WavesByLevel", level, 1)
         if self.kind == "MagicGuardDefinition":
             return push * self.reflections(level)
-        if self.kind == "LingeringAreaDefinition" and self.values["Kind"] == "IceWall":
+        if self.values["Delivery"] == WALL:
             return self.repels() * self.values["RepelPush"]
         return 0.0
 
@@ -279,7 +287,7 @@ class Spell:
             # Each reflected hit pushes its attacker on its own, which walks back each time.
             return status + self.reflections(level) * sum(e.chance * push_seconds(self.dose(e, level))
                                                           for e in self.of("push"))
-        if k == "LingeringAreaDefinition" and v["Kind"] == "IceWall":
+        if v["Delivery"] == WALL:
             return status + n * P.MAGIC["wall_presence"] * self.duration
         return status
 
@@ -572,10 +580,10 @@ def step(value: float, unit: float, down: bool = False) -> float:
     return round(units * unit, 4)
 
 
-_KEYS = ("Delivery", "Targeting", "TargetsByLevel", "DamageScaleByLevel", "WavesByLevel", "HitRadius", "SplashOnImpact",
-         "SplashDamageScale", "StrikeRadius", "ScatterSpacing", "RelaysThroughCaster", "RadiusByLevel", "Kind",
-         "ShardsPerSecondByLevel", "ShardHitRadius", "RepelSeconds", "RepelPush", "CapacityScaleByLevel",
-         "ReflectionByLevel")
+# The properties the model reads, from a definition or, for a key its delivery declares, the delivery.
+_KEYS = ("TargetsByLevel", "DamageScaleByLevel", "WavesByLevel", "HitRadius", "SplashOnImpact", "SplashDamageScale",
+         "StrikeRadius", "ScatterSpacing", "RelaysThroughCaster", "RadiusByLevel", "ShardsPerSecondByLevel",
+         "ShardHitRadius", "RepelSeconds", "RepelPush", "CapacityScaleByLevel", "ReflectionByLevel")
 
 
 def entries(f: R.TextResource, section: R.Section) -> tuple[Entry, ...]:
@@ -583,7 +591,7 @@ def entries(f: R.TextResource, section: R.Section) -> tuple[Entry, ...]:
     found = []
     for ref in f.get(section, "Effects") or []:
         ef, es = f.follow(ref)
-        cls = (ef.script_of(es) or "").rsplit("/", 1)[-1].removesuffix(".cs")
+        cls = ef.class_of(es)
         kind = cls
         if cls == "StateEffect":
             kind = STATE_KINDS.get(R.csharp_enum("ActorState")[ef.get(es, "State")], cls)
@@ -617,10 +625,15 @@ def catalog() -> dict[str, Spell]:
         visual = scene.get(scene.root, "VisualScene")
         duration = _timeline_duration(R.load(R.res_path(scene.ext_path(visual.id)))) if visual is not None else 0.0
         values = {key: df.get(ds, key) for key in _KEYS}
-        for key, enum in ENUMS.items():
-            if values[key] is not None:
-                values[key] = R.csharp_enum(enum)[values[key]]
+        values["Delivery"], delivered = None, {}
+        if isinstance(ref := df.get(ds, "Delivery"), R.Ref):
+            xf, xs = df.follow(ref)
+            values["Delivery"] = xf.class_of(xs)
+            if values["Delivery"] not in DELIVERIES:
+                raise ValueError(f"{path.stem}: the balance model does not price {values['Delivery']}")
+            delivered = {key: (xf, xs) for key in _KEYS if xf.get(xs, key) is not None}
+            values |= {key: xf.get(xs, key) for key in delivered}
         spells[path.stem] = Spell(name=path.stem, title=f.get(f.main, "DisplayName") or path.stem, kind=df.script_class,
                                   values=values, duration=duration, file=f, section=f.main, combat_file=df, combat=ds,
-                                  entries=entries(df, ds))
+                                  entries=entries(df, ds), delivered=delivered)
     return spells

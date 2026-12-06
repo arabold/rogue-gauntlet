@@ -1,21 +1,24 @@
 [gd_resource type="Resource" script_class="TargetedSpellDefinition" format=3]
 [ext_resource type="Script" path="res://scenes/magic/shared/TargetedSpellDefinition.cs" id="script"]
 [ext_resource type="Script" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/magic/shared/deliveries/FallingStrikeDelivery.cs" id="delivery_script"]
 [sub_resource type="Resource" id="stagger_2"]
 script = ExtResource("fx_1")
 Poise = 12
 AmountByLevel = PackedFloat32Array(12, 14.4, 16.8, 19.2, 21.6)
+
+[sub_resource type="Resource" id="delivery"]
+script = ExtResource("delivery_script")
+WavesByLevel = PackedInt32Array(1, 1, 1, 1, 1)
+WaveInterval = 0.45
 
 [resource]
 script = ExtResource("script")
 SpellName = "Meteor"
 Element = 1
 Effects = [SubResource("stagger_2")]
-Delivery = 4
-Targeting = 1
+Delivery = SubResource("delivery")
 TargetsByLevel = PackedInt32Array(2, 2, 2, 2, 2)
-WavesByLevel = PackedInt32Array(1, 1, 1, 1, 1)
-WaveInterval = 0.45
 DamageScaleByLevel = PackedFloat32Array(1.55, 1.9, 2.2, 2.5, 2.8)
 Radius = 9.5
 HitRadius = 2.5

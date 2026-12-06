@@ -1,7 +1,10 @@
 using Godot;
 using System.Collections.Generic;
 
-/// <summary>Creates independently owned persistent area fields, canceled with their focus; the statuses they set outlive them.</summary>
+/// <summary>
+/// Creates independently owned persistent area fields, whose contacts the definition's <see cref="LingeringDelivery"/>
+/// shapes, canceled with their focus; the statuses they set outlive them.
+/// </summary>
 public partial class LingeringAreaSpell : Node, ICombatSpell
 {
 	[Export] public LingeringAreaDefinition Definition { get; set; }
@@ -18,27 +21,20 @@ public partial class LingeringAreaSpell : Node, ICombatSpell
 
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
-		Node3D caster = context.Caster;
 		SpellPower power = context.Power;
 		int level = power.Level;
-		if (!CanCast(in context) || !AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, Definition.RadiusByLevel[level - 1], out var cast)) return false;
+		if (!CanCast(in context)) return false;
+		float radius = Definition.RadiusByLevel[level - 1];
+		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, radius, out var cast)) return false;
 		Node node = VisualScene.Instantiate();
-		bool valid = Definition.Kind switch
+		if (node is not VisualEffectInstance visual || !Definition.Delivery.ConfigureVisual(visual, level, radius))
 		{
-			LingeringAreaKind.SolarFlares => node is FireSpellVisual { Sweep: not null, Timeline: not null },
-			LingeringAreaKind.Hailstorm => node is WaterSpellVisual { Area: true, Hailstorm: not null, Timeline: not null },
-			LingeringAreaKind.IceWall => node is WaterSpellVisual { Area: true, Crystals: not null, Timeline: not null },
-			_ => false
-		};
-		if (!valid) { node?.Free(); return false; }
-		var visual = (VisualEffectInstance)node;
-		if (visual is FireSpellVisual fire) fire.ConfigureSweep(level, Definition.RadiusByLevel[level - 1]);
-		if (visual is WaterSpellVisual water && !water.ConfigureArea(level, Definition.RadiusByLevel[level - 1])) { node.Free(); return false; }
+			node?.Free(); return false;
+		}
 		var field = new LingeringAreaField();
 		field.Configure(this, cast, Definition, power, visual);
 		VisualRoot.AddChild(field); field.GlobalPosition = cast.Origin; field.AddChild(visual);
-		AreaVisibility visibility = AreaVisibility.Capture(cast.World, cast.Origin, Definition.RadiusByLevel[level - 1]);
-		if (visual is VisualEffectInstance effect) effect.SetVisibility(visibility);
+		visual.SetVisibility(AreaVisibility.Capture(cast.World, cast.Origin, radius));
 		_fields.RemoveAll(value => !IsInstanceValid(value)); _fields.Add(field);
 		return true;
 	}
