@@ -68,7 +68,8 @@ public class PlayerSaveCodecTest
 		AssertBool(player.Frozen).IsTrue();
 		AssertInt(PlayerSaveCodec.Capture(player, false).Buffs.Count).IsEqual(saved.Buffs.Count);
 		player.BuffController.RemoveStatuses(source);
-		saved.Buffs.Add(new ActiveBuffSaveData { Kind = "state", HasSource = true, SourcePath = "../Invalid", Remaining = 5 });
+		saved.Buffs.Add(new ActiveBuffSaveData { Effect = new StateEffect.SaveData(ActorState.Stunned), HasSource = true,
+			SourcePath = "../Invalid", Remaining = 5 });
 		player.Stats.Gold = 91;
 		bool rejected = false;
 		try { PlayerSaveCodec.Apply(player, saved); } catch (InvalidOperationException) { rejected = true; }

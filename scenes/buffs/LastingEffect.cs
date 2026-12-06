@@ -1,4 +1,5 @@
 using Godot;
+using System.Text.Json.Serialization;
 
 /// <summary>
 /// An effect that lasts: applying it starts an activation (<see cref="ActiveBuff"/>) on the target's
@@ -58,6 +59,12 @@ public abstract partial class LastingEffect : Effect
 	/// </summary>
 	public virtual void OnApply(ActiveBuff activation) { }
 
+	/// <summary>
+	/// What a save keeps of its kind: the settings the kind adds to what every activation shares (seconds, look, name,
+	/// end line, clock and source), as a plain record that rebuilds it. None for a kind that cannot be saved.
+	/// </summary>
+	public virtual LastingEffectSaveData CaptureSaveData() => null;
+
 	/// <summary>Reverses exactly what <see cref="OnApply"/> registered for <paramref name="activation"/>.</summary>
 	public virtual void OnRemove(ActiveBuff activation) { }
 
@@ -71,4 +78,20 @@ public abstract partial class LastingEffect : Effect
 	protected string ForSeconds(string verb, int level) => $"{Verb(verb)} for {AmountAt(level):0.#} s";
 
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => ForSeconds(DisplayName, level);
+}
+
+/// <summary>
+/// A lasting effect's kind in a save, with the settings that kind adds (<see cref="LastingEffect.CaptureSaveData"/>), so
+/// the save codec handles only what every activation shares and never names a kind. Each kind keeps its record beside
+/// its rules and registers it here under its kind id.
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "Kind")]
+[JsonDerivedType(typeof(HealthOverTime.SaveData), "health_over_time")]
+[JsonDerivedType(typeof(StatChange.SaveData), "stat_change")]
+[JsonDerivedType(typeof(StateEffect.SaveData), "state")]
+[JsonDerivedType(typeof(LookOnlyEffect.SaveData), "look")]
+public abstract record LastingEffectSaveData
+{
+	/// <summary>A new effect of this kind with these settings; the codec then sets the shared ones and validates it.</summary>
+	public abstract LastingEffect CreateEffect();
 }

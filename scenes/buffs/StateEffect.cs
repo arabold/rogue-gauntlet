@@ -35,6 +35,14 @@ public partial class StateEffect : LastingEffect
 
 	public override bool IsValid => base.IsValid && System.Enum.IsDefined(State);
 
+	public override LastingEffectSaveData CaptureSaveData() => new SaveData(State);
+
+	/// <summary>A save's state effect: the state it puts its target in.</summary>
+	public sealed record SaveData(ActorState State) : LastingEffectSaveData
+	{
+		public override LastingEffect CreateEffect() => new StateEffect { State = State };
+	}
+
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => State == ActorState.Vulnerable
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
 		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
