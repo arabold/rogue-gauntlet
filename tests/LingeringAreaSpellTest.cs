@@ -65,8 +65,8 @@ public partial class LingeringAreaSpellTest
 		await TestFactories.AwaitAreaContact(runner, spell.VisualScene, spell.Definition.RadiusByLevel[0]);
 		AssertFloat(inside.HealthComponent.CurrentHealth).IsEqual(50 - hit);
 		AssertFloat(outside.HealthComponent.CurrentHealth).IsEqual(50);
-		AssertBool(TestFactories.IsExposed(inside)).IsTrue();
-		AssertBool(TestFactories.IsExposed(outside)).IsFalse();
+		AssertBool(TestFactories.IsMarked(inside)).IsTrue();
+		AssertBool(TestFactories.IsMarked(outside)).IsFalse();
 		// The wall stays where it was cast when the caster walks away, and catches an enemy that steps in.
 		harness.Player.GlobalPosition = cast + new Vector3(0, 0, 6);
 		outside.GlobalPosition = cast + new Vector3(-1.5f, 0, 0);

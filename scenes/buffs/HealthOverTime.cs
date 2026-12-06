@@ -45,8 +45,10 @@ public partial class HealthOverTime : LastingEffect
 	{
 		float loss = LossPerSecond(hit.Average);
 		if (loss < 0) return $"{Verb("Heals")} {SpellLevels.Points(-loss)} a second for {AmountAt(level):0.#} s";
+		// The verb follows what it is, not whether the hit is known: a burn burns, with or without a weapon behind it.
+		string verb = ForSeconds(HitShare > 0 ? "Burns" : "Poisons", level);
 		return HitShare > 0 && hit.Average <= 0
-			? $"{ForSeconds("Burns", level)}: {HitShare:P0} of the hit a second"
-			: $"{ForSeconds("Poisons", level)}: {SpellLevels.Points(loss)} damage a second";
+			? $"{verb}: {HitShare:P0} of the hit a second"
+			: $"{verb}: {SpellLevels.Points(loss)} damage a second";
 	}
 }

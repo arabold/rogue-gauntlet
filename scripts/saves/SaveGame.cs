@@ -15,7 +15,7 @@ public enum RunOutcome
 /// </summary>
 public sealed class SaveGame
 {
-	public const int CurrentVersion = 148;
+	public const int CurrentVersion = 149;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -110,6 +110,8 @@ public sealed class ActiveBuffSaveData
 	/// <summary>health_over_time, stat_change, state or look (a debug toggle's look alone).</summary>
 	public string Kind { get; set; } = "";
 	public string Name { get; set; } = "";
+	/// <summary>The effect's own end line (<see cref="LastingEffect.EndMessage"/>); its start has already been said.</summary>
+	public string EndMessage { get; set; } = "";
 	/// <summary>The look's file; empty for an effect without one.</summary>
 	public string ConditionPath { get; set; } = "";
 	public string SourcePath { get; set; } = "";

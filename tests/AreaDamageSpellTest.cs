@@ -37,8 +37,8 @@ public partial class AreaDamageSpellTest
 		AssertFloat(distant.HealthComponent.CurrentHealth).IsEqual(50);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(playerHealth);
 		// Only the monster the nova hit is exposed for the direct hits that follow.
-		AssertBool(TestFactories.IsExposed(hit)).IsTrue();
-		AssertBool(TestFactories.IsExposed(blocked) || TestFactories.IsExposed(distant)).IsFalse();
+		AssertBool(TestFactories.IsMarked(hit)).IsTrue();
+		AssertBool(TestFactories.IsMarked(blocked) || TestFactories.IsMarked(distant)).IsFalse();
 	}
 
 	[TestCase]

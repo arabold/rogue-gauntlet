@@ -36,8 +36,8 @@ public partial class StatusConditionTest
 	{
 		(BuffController controller, var changes) = NewController();
 		var poisoned = new StatusCondition();
-		var weak = new HealthOverTime { Name = "Rat Venom", Points = -1, Seconds = 6, Look = poisoned };
-		var strong = new HealthOverTime { Name = "Spider Venom", Points = -3, Seconds = 2, Look = poisoned };
+		var weak = new HealthOverTime { Points = -1, Seconds = 6, Look = poisoned };
+		var strong = new HealthOverTime { Points = -3, Seconds = 2, Look = poisoned };
 
 		AssertInt((int)controller.ApplyBuff(weak)).IsEqual((int)BuffApplication.Applied);
 		AssertInt((int)controller.ApplyBuff(strong)).IsEqual((int)BuffApplication.Refreshed);

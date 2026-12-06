@@ -116,7 +116,7 @@ A hurtbox may assign a `HitVulnerabilityProfile` (monsters use `humanoid_vulnera
 - **Rear hits** make the defender Vulnerable and wear its poise by the profile's `RearPoiseMultiplier`.
 - **Sneak attacks** land on an unaware monster (no target yet, and sleeping, idle, guarding or patrolling): it is Vulnerable to any hit, and a direct one empties its poise by default.
 - **Noticing.** Awareness is read before the contact; afterwards the monster targets whoever struck it and gives chase.
-- **Marked.** Hero area spells leave a mark: a Vulnerable entry on their effect list with the exposed look (4 s), which each damaging, undefended contact applies and the next refreshes. While it lasts every hit lands half again, the spell's own later waves and ticks included. A raised guard still blocks. The monster's floating health bar turns orange while it lasts.
+- **Marked.** Hero area spells leave a mark: a Vulnerable entry on their effect list with the exposed look (4 s), which each damaging, undefended contact applies and the next refreshes. While it lasts every hit lands half again, the spell's own later waves and ticks included. A raised guard still blocks. The monster's floating health bar turns orange while it lasts, as it does whenever its own state makes it Vulnerable (frozen, staggered, held).
 - **Feedback.** Rear and sneak hits scale the attacker's hit-stop by `EmphasisHitStopScale`, returned in `DamageResolution`; the combat trace records zone, exposure and awareness.
 
 Modifiers are deterministic multipliers, never rolls, and apply only to unprotected contacts.

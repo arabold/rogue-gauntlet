@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Crowd control, wards and marks measured in the combat harness, for the balance model in params.py: MAGIC `freeze`,
 POISE `hold`, the push's price (`spells.push_seconds`), how many hits a ward soaks, and VULNERABLE `follow`. `simulate.py calibrate`
@@ -37,7 +36,6 @@ simulate.records.
 """
 from __future__ import annotations
 
-import argparse
 import json
 import math
 import os
@@ -326,13 +324,3 @@ def report(paths):
     elif mark["casts"]:
         print(f"Marks: {mark['casts']} marking casts, {mark['marked']} of {mark['darts']} {mark['kind']} darts struck a "
               f"marked monster: follow {mark.get('follow', math.nan):.2f} (model VULNERABLE follow {P.VULNERABLE.get('follow', '-')})")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("traces", nargs="+", help="combat-harness traces (--combat-log) of the scenarios above")
-    args = parser.parse_args()
-    try:
-        report(args.traces)
-    except (ValueError, KeyError, OSError) as error:
-        parser.exit(1, f"Invalid combat trace: {error}\n")

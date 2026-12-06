@@ -99,12 +99,12 @@ public class CombatPositioningTest
 		minion.HealthComponent.SetHealth(100, 100); // death would clear the mark
 		var poise = minion.HurtBoxComponent.Poise;
 		var mark = Contact(harness.Player, 2, 0, Vector3.Back, DamageDeliveryKind.AreaImpact) with { Payload = new ContactPayload(
-			[new StateEffect { State = ActorState.Vulnerable, Seconds = 1, Look = minion.HurtBoxComponent.Vulnerability.Exposed }]) };
+			[new StateEffect { State = ActorState.Vulnerable, Seconds = 1, Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/exposed.tres") }]) };
 		var fill = minion.GetNode<FloatingHealthBar>("Nameplate/FloatingHealthBar").HealthBar;
 		float vulnerable = 2 * StateEffect.VulnerableDamageScale;
 
 		AssertFloat(DamageOf(minion, mark)).IsEqualApprox(2, .001);
-		AssertBool(TestFactories.IsExposed(minion)).IsTrue();
+		AssertBool(TestFactories.IsMarked(minion)).IsTrue();
 		AssertString(fill.ThemeTypeVariation).StartsWith("Exposed");
 		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(vulnerable, .001);
 		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 4, .001);
@@ -113,7 +113,7 @@ public class CombatPositioningTest
 		AssertFloat(poise.Current).IsEqualApprox(poise.Maximum - 8, .001);
 		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back, DamageDeliveryKind.AreaImpact))).IsEqualApprox(vulnerable, .001);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => !TestFactories.IsExposed(minion), 2);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !TestFactories.IsMarked(minion), 2);
 		AssertString(fill.ThemeTypeVariation).StartsWith("EnemyHealthFill");
 		poise.Restore();
 		AssertFloat(DamageOf(minion, Contact(harness.Player, 2, 4, Vector3.Back))).IsEqualApprox(2, .001);

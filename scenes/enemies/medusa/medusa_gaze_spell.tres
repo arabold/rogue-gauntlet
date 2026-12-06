@@ -10,7 +10,6 @@
 [ext_resource type="Script" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Name = "Petrified"
 Look = ExtResource("fx_1")
 State = 1
 Seconds = 2.0

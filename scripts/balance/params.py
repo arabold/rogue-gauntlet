@@ -132,45 +132,32 @@ WEAPONS = {
 # Each dart that damages a monster restores `mana_on_hit` (AttackDefinition.ManaOnHit on the wand's and staff's
 # missiles), and the pool regenerates ATTRIBUTES `mana_regen` of itself a second, so the walk between fights refills
 # most of it. Spells scale off the focus's hit like missiles, and their levels follow its tier. Every spell's mana per
-# cast comes from one budget (spells.py): what a cast is worth on an expected `pack` of standard monsters, in focus hits,
-# over `budget` focus hits per point of mana. A cast is worth:
-# - its contacts' damage: a direct hit on each struck monster, and the splash share (SplashDamageScale) on everyone else
-#   within its HitRadius of the body's edge (ARCHETYPES' `radius`). Packs stand within `spread` metres of each other, so
-#   a splash reaching r metres beyond the struck monster's body reaches r / spread of the rest. Shots beyond the pack fly
-#   the spell's fan around the aimed monster at ENGAGEMENT `ranged` and strike it directly when they pass within
-#   StrikeRadius of its body (a Fireball's `projectile` radius), else splash it. A relaying Chain Lightning returns
-#   through the caster each time it has struck every monster, which uses up a hop;
-# - its burns: a burning monster takes the burn entry's HitShare of the hit that lit it each second, through armor;
-# - its crowd control: the monster-seconds of attacks it prevents (a freeze, a chill, a push carried and walked back, a
-#   wall held), each worth 2h / (n + 1) focus hits against n monsters (`spells.stall_worth`). A status's contacts only
-#   refresh it, so a monster keeps it at most for the spell's life and one dose (`spells.seconds`). Measured in the combat harness
-#   (scenes/debug/combat/scenarios/crowd_control.json, read by `calibrate`: a pack of three attacking an untouchable
-#   hero, a cast every 5 s, hits landed against a pack without the effect): a frozen monster loses `freeze` of its
-#   seconds, and a pushed one the time the push carries it plus the walk back. The push slides at MovementComponent's
-#   6 m/s², but its hit's interrupt frees the monster to start back while it still slides, so it loses the time of a
-#   carry slowing at `deceleration` (fitted to the 0.5, 3 and 5 m pushes on orc warriors). Walls cut pushes short: the free run behind monsters on generated floors is exponential with mean
-#   `room` metres (2,825 monster positions, depths 1-25). A chilled monster moves at `slowed` of its speed
-#   (SlowStatusComponent), which the harness's standing hero cannot measure: `chill` = the monster-seconds each chilled
-#   second takes, fitted so the chilling spells sit with the rest in `simulate.py spells`, which plays the slow itself (a
-#   monster still coming arrives later; an engaged one is easier to step away from and to kite): derived at 0.6, Ice Lance
-#   and Ice Wall land at 0.98 and 1.02 of the other spells' mean (200 floors); at 0.3 the chilling spells ran 16% strong;
-# - its punish window: a monster it holds (a freeze, a stagger) is Vulnerable meanwhile (VULNERABLE), the missiles'
-#   share of its harder hits priced like the mark's (`spells.punish_worth`);
-# - its ward's soak: each focus hit of damage it absorbs takes a standard monster's attacks on the Mage for some
-#   monster-seconds, priced the same way and `soak` times over (`spells.soak_worth`), one step per spell level, fitted
-#   so the five wards' mean matches the Mage's attack spell at that level's depths (`simulate.py spells`): a ward stands
-#   until broken, so the hero keeps one up, and it is worth more the fewer hits the Mage takes a pack (one 3.2 left the
-#   wards at 0.60-0.92 of the class mean, strongest at depth; Storm Ward's stagger still runs about 8% strong);
-# - its mark: an area spell's Vulnerable entry (VULNERABLE), beyond the seconds its holds already make Vulnerable;
-# - what Vulnerable raises of the cast itself: every contact after a monster's first lands harder once its mark or
-#   freeze is on, and so does the burn that first contact lit (`spells.raised`).
-# `serpent_touches` = how often the Fire Serpent's flames touch each monster in reach, `wall_presence` = the share of the
-# Ice Wall's life a monster spends pressing on it; both are unmeasured. A cast takes `cast` seconds
-# (MagicStaff.SecondaryPerformDuration).
-# No cast is worth more than `cap` of the Mage's pool where its level drops, so a full pool holds two: `derive` builds
-# each level to fit it (SPELL_RULES).
-# A cast on one monster keeps at least `lone` of its worth on the pack, `audit` flags a level below it: aimed spells
-# (`aimed`) and area spells with their mark (`area`).
+# cast comes from one budget: what a cast is worth on an expected `pack` of standard monsters, in focus hits, over
+# `budget` focus hits per point of mana. spells.py composes that worth (contacts, burns, crowd control, the punish
+# window, a ward's soak, the mark) and documents each part; the rates it reads:
+# - `spread`: packs stand within this many metres of each other, so a splash reaching r metres beyond the struck
+#   monster's body reaches r / spread of the rest (`spells.near`). `projectile`: a Fireball's StrikeRadius.
+# - `freeze`: the share of its seconds a frozen monster loses, measured in the combat harness
+#   (scenes/debug/combat/scenarios/crowd_control.json, read by `simulate.py calibrate`: a pack of three attacking an
+#   untouchable hero, a cast every 5 s, hits landed against a pack without the effect).
+# - `deceleration`: a push slides at MovementComponent's 6 m/s², but its hit's interrupt frees the monster to start
+#   back while it still slides, so it loses the time of a carry slowing at this rate (fitted to the harness's 0.5, 3 and
+#   5 m pushes on orc warriors). `room`: walls cut pushes short; the free run behind monsters on generated floors is
+#   exponential with this mean in metres (2,825 monster positions, depths 1-25).
+# - `slowed`: a chilled monster's share of its speed (SlowStatusComponent). `chill`: the monster-seconds each chilled
+#   second takes, which the harness's standing hero cannot measure; fitted so the chilling spells sit with the rest in
+#   `simulate.py spells`, which plays the slow itself: at 0.6 Ice Lance and Ice Wall land at 0.98 and 1.02 of the other
+#   spells' mean (200 floors); at 0.3 they ran 16% strong.
+# - `soak`: how many times over a ward's soak is priced as crowd control, one step per spell level, fitted so the five
+#   wards' mean matches the Mage's attack spell at that level's depths (`simulate.py spells`): one 3.2 left the wards
+#   at 0.60-0.92 of the class mean, strongest at depth; Storm Ward's stagger still runs about 8% strong.
+# - `serpent_touches`: how often the Fire Serpent's flames touch each monster in reach; `wall_presence`: the share of
+#   the Ice Wall's life a monster spends pressing on it. Both are unmeasured.
+# - `cast`: the seconds a cast takes (MagicStaff.SecondaryPerformDuration).
+# - `cap`: no cast is worth more than this share of the Mage's pool where its level drops, so a full pool holds two;
+#   `derive` builds each level to fit it (SPELL_RULES).
+# - `lone`: a cast on one monster keeps at least this share of its worth on the pack, and `audit` flags a level below
+#   it: aimed spells (`aimed`) and area spells with their mark (`area`).
 MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.6, slowed=0.5, deceleration=16.0, room=5.15,
              soak=(3.4, 3.8, 4.7, 5.1, 5.2), cast=0.36, serpent_touches=2.0, wall_presence=0.5, projectile=0.2,
              lone=dict(aimed=0.5, area=0.4))

@@ -54,7 +54,7 @@ Scenarios live in `scenes/debug/combat/scenarios/`:
 
 A scenario is a regression exercise, not a promise that every requested attack hits: geometry, timing and active defense stay live.
 
-The last three are measurements for the balance model rather than regression exercises: run each for several seeds with `--fixed-fps 60` and read the traces with `scripts/balance/crowd_control.py`, whose docstring has the commands.
+The last three are measurements for the balance model rather than regression exercises: run each for several seeds with `--fixed-fps 60` and read the traces with `scripts/balance/simulate.py calibrate`; `scripts/balance/crowd_control.py`'s docstring has the commands.
 
 `--combat-console` also echoes every record with the `COMBAT ` prefix. `--combat-log` takes an absolute or `user://` path whose directory must exist, creates a fresh file and flushes each entry. Without a path the recorder keeps the most recent 2048 records in memory (`Recorder.RecentRecordsJson`); a file keeps the whole run. Inspector `Seed`, `TracePath` and the recorder's `CaptureFrames`, `EchoToConsole` and `IgnoredEventPrefixes` configure interactive sessions. Engine errors stay in the separate Godot log, so keep both files when investigating a failure.
 

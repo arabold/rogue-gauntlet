@@ -18,14 +18,13 @@
 [ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_4"]
 [sub_resource type="Resource" id="effect_5"]
 script = ExtResource("fx_4")
-Name = "Webbed"
 Look = ExtResource("webbed")
 State = 1
 Seconds = 2.0
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Name = "Spider Venom"
+StartMessage = "You feel sick as venom courses through your veins."
 Look = ExtResource("fx_1")
 Points = -1
 Ticks = 1.0

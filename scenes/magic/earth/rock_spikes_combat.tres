@@ -12,7 +12,6 @@ AmountByLevel = PackedFloat32Array(15, 18, 21, 24, 27)
 
 [sub_resource type="Resource" id="mark"]
 script = ExtResource("state_effect")
-Name = "Mark"
 Look = ExtResource("exposed")
 State = 2
 Seconds = 4.0

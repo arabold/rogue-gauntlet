@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_1"]
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
-Name = "Large Potion of Poison"
 Look = ExtResource("poisoned")
 Points = -24
 Ticks = 0.5

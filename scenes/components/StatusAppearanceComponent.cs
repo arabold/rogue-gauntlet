@@ -1,6 +1,9 @@
 using Godot;
 
-/// <summary>Connects one look to a sustained visual; the debug toggle shows the look alone (iron and stone skin).</summary>
+/// <summary>
+/// Connects one look to a sustained visual while the actor lives (burning, iron and stone skin); the debug toggle shows
+/// the look alone.
+/// </summary>
 public partial class StatusAppearanceComponent : Node
 {
 	[Export] public BuffController Statuses { get; set; }
@@ -34,7 +37,7 @@ public partial class StatusAppearanceComponent : Node
 	public override void _ExitTree()
 	{
 		if (IsInstanceValid(Statuses) && Statuses.IsInsideTree()) Statuses.RemoveStatuses(this);
-		if (Effect != null && IsInstanceValid(Host) && Host.IsInsideTree()) Host.SetSustained(this, Effect, false, 0);
+		if (_shown && IsInstanceValid(Host) && Host.IsInsideTree()) Host.SetSustained(this, Effect, false, 0, immediate: true);
 		_shown = false;
 	}
 }

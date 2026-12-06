@@ -44,10 +44,18 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	[Export(PropertyHint.Range, "0,2,0.05")] public float HitRecovery { get; set; } = 0.3f;
 	private ulong _interruptibleFromFrame;
 	/// <summary>
-	/// Optional facing arcs, sneak-attack rules and the mark's look. Unassigned, every contact counts as frontal and the
-	/// actor cannot be marked; a Vulnerable state, a stun or a stagger still counts.
+	/// Optional facing arcs and sneak-attack rules. Unassigned, every contact counts as frontal; the actor's own state still
+	/// makes it Vulnerable (<see cref="IsVulnerable"/>).
 	/// </summary>
 	[Export] public HitVulnerabilityProfile Vulnerability { get; set; }
+
+	/// <summary>
+	/// Whether the actor's own state lands every hit on it half again harder: marked (the Vulnerable state), stunned,
+	/// staggered or held by a status (frozen, downed, transforming). A hit from behind or on an unaware actor counts too,
+	/// but that depends on the attacker, so only a contact can tell.
+	/// </summary>
+	public bool IsVulnerable => Buffs?.HasState(ActorState.Vulnerable) == true || Buffs?.HasState(ActorState.Stunned) == true
+		|| MovementComponent?.ActionGate is { IsStaggered: true } or { IsStatusLocked: true };
 	/// <summary>Runtime awareness of the owning actor, registered by its root like a defense evaluator. Null means never unaware.</summary>
 	public ICombatAwareness Awareness { get; set; }
 	[Export] public PackedScene HitEffect { get; set; }
@@ -224,11 +232,9 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			if (unaware && Vulnerability.UnawareBreaksPoise) poiseDamage = float.PositiveInfinity;
 			if (zone == HitZone.Rear || unaware) hitStopScale = Vulnerability.EmphasisHitStopScale;
 		}
-		// The one damage bonus: a Vulnerable defender takes half again from every hit, ticks included, never more. Marked,
-		// stunned, staggered, struck from behind or unaware counts.
-		var gate = MovementComponent?.ActionGate;
-		exposed = !isDefended && (zone == HitZone.Rear || unaware || gate?.IsStaggered == true || gate?.IsStatusLocked == true
-			|| Buffs?.HasState(ActorState.Vulnerable) == true || Buffs?.HasState(ActorState.Stunned) == true);
+		// The one damage bonus: a Vulnerable defender takes half again from every hit, ticks included, never more. Its own
+		// state (IsVulnerable), a hit from behind or an unaware defender counts.
+		exposed = !isDefended && (zone == HitZone.Rear || unaware || IsVulnerable);
 		if (exposed) incomingAmount *= StateEffect.VulnerableDamageScale;
 		// A push the defender resists wears down its poise instead; a frozen defender reacts to nothing, so keeps it.
 		if (pushes && MovementComponent?.ResistsKnockback == true && Poise?.IsAvailable == true)
@@ -438,15 +444,5 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		}
 
 		return DamageSourceFlags.Environment;
-	}
-
-	private static string GetAttackerName(Node attacker)
-	{
-		if (attacker == null)
-		{
-			return "unknown";
-		}
-
-		return GodotObject.IsInstanceValid(attacker) ? attacker.Name : "invalid";
 	}
 }

@@ -40,7 +40,7 @@ public partial class EditorStatusPreview : Node
 		var frozen = ReadBinding("Frozen", "FrozenStatus", "Appearance");
 		var stone = ReadBinding("StoneSkin", "StoneSkinStatus", "Effect");
 		var iron = ReadBinding("IronSkin", "IronSkinStatus", "Effect");
-		var burning = ReadBinding("Burning", "BurningStatus", "Appearance");
+		var burning = ReadBinding("Burning", "BurningStatus", "Effect");
 		if (!_dirty && invisible == _previous[0] && frozen == _previous[1] && stone == _previous[2] && iron == _previous[3] && burning == _previousBurn) return;
 		_previous[0] = invisible; _previous[1] = frozen; _previous[2] = stone; _previous[3] = iron; _dirty = false;
 		_previousBurn = burning;

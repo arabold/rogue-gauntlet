@@ -234,7 +234,7 @@ Nameplate = NodePath("Nameplate")
 BuffController = NodePath("BuffController")
 FrozenStatus = NodePath("FrozenStatusComponent")
 SlowStatus = NodePath("SlowStatusComponent")
-BurningStatus = NodePath("BurningStatusComponent")
+BurningStatus = NodePath("BurningStatus")
 IronSkinStatus = NodePath("IronSkinStatus")
 StoneSkinStatus = NodePath("StoneSkinStatus")
 WorldEffects = NodePath("WorldEffects")
@@ -546,10 +546,9 @@ Movement = NodePath("../MovementComponent")
 Health = NodePath("../HealthComponent")
 Effects = NodePath("../WorldEffects")
 
-[node name="BurningStatusComponent" parent="." node_paths=PackedStringArray("Statuses", "Health", "Effects") instance=ExtResource("burning_status_scene")]
+[node name="BurningStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("burning_status_scene")]
 Statuses = NodePath("../BuffController")
-Health = NodePath("../HealthComponent")
-Effects = NodePath("../WorldEffects")
+Host = NodePath("../WorldEffects")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")

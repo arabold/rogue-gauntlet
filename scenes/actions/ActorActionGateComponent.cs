@@ -12,6 +12,8 @@ public partial class ActorActionGateComponent : Node
 	[Signal] public delegate void ActionInterruptedEventHandler(int kind, int reason);
 	[Signal] public delegate void StaggerStartedEventHandler(float duration);
 	[Signal] public delegate void StaggerEndedEventHandler();
+	/// <summary>The first status lock began or the last one ended (<see cref="IsStatusLocked"/>).</summary>
+	[Signal] public delegate void StatusLockChangedEventHandler(bool locked);
 
 	public ActorActionKind CurrentKind { get; private set; } = ActorActionKind.None;
 	public ActorActionPhase CurrentPhase { get; private set; } = ActorActionPhase.None;
@@ -39,8 +41,10 @@ public partial class ActorActionGateComponent : Node
 	public void SetStatusLock(object owner, bool locked)
 	{
 		if (owner == null) return;
+		bool was = IsStatusLocked;
 		if (!locked) _statusLocks.Remove(owner);
 		else if (_statusLocks.Add(owner) && !IsUnstoppable) CancelCurrent(ActionInterruptReason.Invalidated);
+		if (IsStatusLocked != was) EmitSignalStatusLockChanged(IsStatusLocked);
 	}
 	public float StaggerRemaining => _staggerRemaining;
 

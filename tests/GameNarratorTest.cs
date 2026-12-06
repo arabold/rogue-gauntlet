@@ -185,7 +185,7 @@ public partial class GameNarratorTest
 			AssertBool(sink.Entries.Skip(beforeFood).Any(e => e.Message == "Ulch - that [b]Crisp Red Apple[/b] was tainted!")).IsTrue();
 			AssertBool(sink.Entries.Skip(beforeFood).Any(e => e.Message == "You feel very sick and nauseous.")).IsTrue();
 
-			var venom = new HealthOverTime { Name = "Rat Venom", Points = -1, Seconds = 4,
+			var venom = new HealthOverTime { Points = -1, Seconds = 4,
 				Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres") };
 			player.BuffController.ApplyBuff(venom);
 			AssertString(sink.Entries[^1].Message).IsEqual("You feel worse.");

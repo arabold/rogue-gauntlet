@@ -6,7 +6,6 @@
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Name = "Freeze"
 Look = ExtResource("fx_1")
 State = 1
 Seconds = 1.0
@@ -14,7 +13,6 @@ AmountByLevel = PackedFloat32Array(0.9, 1.2, 1.4, 1.6, 1.8)
 
 [sub_resource type="Resource" id="mark"]
 script = ExtResource("fx_2")
-Name = "Mark"
 Look = ExtResource("exposed")
 State = 2
 Seconds = 4.0

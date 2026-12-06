@@ -13,6 +13,8 @@ Value = 0.3
 [sub_resource type="Resource" id="Resource_haste"]
 script = ExtResource("fx_2")
 Name = "Haste"
+StartMessage = "You feel a sudden burst of speed!"
+EndMessage = "Your burst of speed wears off."
 Modifiers = [SubResource("modifier_1")]
 Seconds = 30.0
 

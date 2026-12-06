@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Name = "Sticky Slime"
 Look = ExtResource("fx_1")
 
 [node name="GooPatch" type="Node3D" node_paths=PackedStringArray("Visual")]

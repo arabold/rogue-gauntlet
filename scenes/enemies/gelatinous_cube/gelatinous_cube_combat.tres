@@ -14,7 +14,6 @@
 [ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_5"]
 [sub_resource type="Resource" id="effect_6"]
 script = ExtResource("fx_5")
-Name = "Digesting Goo"
 Look = ExtResource("fx_4")
 Points = -3
 Ticks = 1.0
@@ -22,7 +21,6 @@ Seconds = 3.0
 
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Name = "Goo-bound"
 Look = ExtResource("fx_1")
 State = 1
 Seconds = 1.6

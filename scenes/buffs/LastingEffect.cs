@@ -15,14 +15,27 @@ public abstract partial class LastingEffect : Effect
 	[Export(PropertyHint.Range, "0,120,0.1,or_greater,suffix:s")] public float Seconds { get; set; } = 1;
 	/// <summary>The look it shows; the shared file is its identity, compared by reference. None stacks with itself.</summary>
 	[Export] public StatusCondition Look { get; set; }
-	/// <summary>What logs and traces call it without a look ("Haste"); with one the look's name.</summary>
+	/// <summary>What logs and traces call an effect without a look ("Haste"); one with a look goes by the look's name.</summary>
 	[Export] public string Name { get; set; } = "";
+	/// <summary>
+	/// What the hero's log says as it starts on the hero, in place of its look's start line: venom's own sickness over
+	/// the poisoned look's, a scroll's rush where it has no look. Empty keeps the look's, if any.
+	/// </summary>
+	[Export] public string StartMessage { get; set; } = "";
+	/// <summary>What the log says as it ends on the hero, in place of its look's end line. Empty keeps the look's, if any.</summary>
+	[Export] public string EndMessage { get; set; } = "";
 
 	public override float Amount => Seconds;
 	protected override bool IsValidAmount(float amount) => float.IsFinite(amount) && amount >= 0;
 
 	/// <summary>Its look's name, else its own.</summary>
 	public string DisplayName => Look?.ResourceName is { Length: > 0 } look ? look : Name;
+
+	/// <summary>The hero log's line as it starts: its own, else its look's.</summary>
+	public string StartLine => StartMessage is { Length: > 0 } ? StartMessage : Look?.StartMessage ?? "";
+
+	/// <summary>The hero log's line as it ends: its own, else its look's.</summary>
+	public string EndLine => EndMessage is { Length: > 0 } ? EndMessage : Look?.EndMessage ?? "";
 
 	/// <summary>Ticks a second for an effect that acts on a clock (<see cref="OnTick"/>); 0 for none.</summary>
 	public virtual float TicksPerSecond => 0;

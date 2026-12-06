@@ -17,8 +17,8 @@ public partial class FloatingHealthBar : Sprite3D
 	/// <summary>Optional health fractions that divide the bar into attack phases.</summary>
 	[Export] public HealthPhaseComponent HealthPhases { get; set; }
 	/// <summary>
-	/// Optional: the fill turns the orange of rear hits while this hurtbox's actor is exposed
-	/// (<see cref="HitVulnerabilityProfile.Exposed"/>), since every direct hit then lands as one.
+	/// Optional: the fill turns the orange of rear hits while this hurtbox's actor is Vulnerable by its own state
+	/// (<see cref="HurtBoxComponent.IsVulnerable"/>: marked, frozen, staggered or held), since every hit then lands as one.
 	/// </summary>
 	[Export] public HurtBoxComponent HurtBox { get; set; }
 
@@ -45,7 +45,6 @@ public partial class FloatingHealthBar : Sprite3D
 	private readonly record struct HealthSegment(ProgressBar Bar, float Start, float End);
 	private HealthSegment[] _segments = [];
 	private bool ShowsPoise => Poise?.Definition?.ShowBar == true;
-	private StatusCondition ExposedCondition => HurtBox?.Vulnerability?.Exposed;
 	private AlphaFade _fade;
 	private bool _exposed;
 
@@ -82,8 +81,24 @@ public partial class FloatingHealthBar : Sprite3D
 			this.SubscribeUntilExit(Poise, p => p.PoiseChanged += OnPoiseChanged, p => p.PoiseChanged -= OnPoiseChanged);
 		}
 
-		if (HealthComponent != null && HurtBox?.Buffs != null && ExposedCondition != null)
-			this.SubscribeUntilExit(HurtBox.Buffs, b => b.BuffsChanged += OnStatusesChanged, b => b.BuffsChanged -= OnStatusesChanged);
+		if (HealthComponent != null && HurtBox != null)
+		{
+			if (HurtBox.Buffs != null)
+				this.SubscribeUntilExit(HurtBox.Buffs, b => b.BuffsChanged += RefreshExposed, b => b.BuffsChanged -= RefreshExposed);
+			if (HurtBox.MovementComponent?.ActionGate is { } gate)
+				this.SubscribeUntilExit(gate, g =>
+				{
+					g.StaggerStarted += OnStaggerStarted;
+					g.StaggerEnded += RefreshExposed;
+					g.StatusLockChanged += OnStatusLockChanged;
+				}, g =>
+				{
+					g.StaggerStarted -= OnStaggerStarted;
+					g.StaggerEnded -= RefreshExposed;
+					g.StatusLockChanged -= OnStatusLockChanged;
+				});
+			_exposed = HurtBox.IsVulnerable;
+		}
 
 		if (HealthComponent != null)
 		{
@@ -123,10 +138,13 @@ public partial class FloatingHealthBar : Sprite3D
 		}
 	}
 
-	/// <summary>Restyle the fill when the actor's exposure starts or ends; refreshes while it lasts change nothing.</summary>
-	private void OnStatusesChanged()
+	private void OnStaggerStarted(float duration) => RefreshExposed();
+	private void OnStatusLockChanged(bool locked) => RefreshExposed();
+
+	/// <summary>Restyle the fill when the actor turns Vulnerable or stops being so; changes in between leave it as it is.</summary>
+	private void RefreshExposed()
 	{
-		bool exposed = HurtBox.Buffs.HasCondition(ExposedCondition);
+		bool exposed = HurtBox.IsVulnerable;
 		if (exposed == _exposed) return;
 		_exposed = exposed;
 		OnHealthChanged(HealthComponent.CurrentHealth, HealthComponent.MaxHealth);

@@ -16,7 +16,7 @@ public static class BuffSaveCodec
 			// stands elsewhere, and equipment holds its own effects again when it is re-equipped.
 			if (active.IsExpired || active.Source != null && !IsRestorable(player, active.Source)) continue;
 			var effect = active.Effect;
-			var record = new ActiveBuffSaveData { Name = effect.Name ?? "", Permanent = active.IsPermanent,
+			var record = new ActiveBuffSaveData { Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
 				Remaining = active.IsPermanent ? 0 : active.RemainingDuration, TickProgress = active.TickProgress,
 				ConditionPath = effect.Look?.ResourcePath ?? "", Hit = active.Hit };
 			if (effect.Look != null && (string.IsNullOrEmpty(record.ConditionPath) || record.ConditionPath.Contains("::")))
@@ -84,6 +84,7 @@ public static class BuffSaveCodec
 				_ => throw new InvalidOperationException("Unsupported saved effect type."),
 			};
 			effect.Name = data.Name;
+			effect.EndMessage = data.EndMessage;
 			effect.Look = look;
 			effect.Seconds = data.Permanent ? 0 : (float)data.Remaining;
 			if (effect is not LookOnlyEffect && !effect.IsValid || effect is LookOnlyEffect && look == null)

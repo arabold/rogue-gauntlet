@@ -13,7 +13,7 @@
 [ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Name = "Spider Venom"
+StartMessage = "You feel sick as venom courses through your veins."
 Look = ExtResource("fx_1")
 Points = -1
 Ticks = 1.0

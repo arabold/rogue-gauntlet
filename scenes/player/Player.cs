@@ -16,7 +16,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	[Export] public InvisibilityComponent Invisibility { get; set; }
 	[Export] public FrozenStatusComponent FrozenStatus { get; set; }
 	[Export] public SlowStatusComponent SlowStatus { get; set; }
-	[Export] public BurningStatusComponent BurningStatus { get; set; }
+	[Export] public StatusAppearanceComponent BurningStatus { get; set; }
 	[Export] public StatusAppearanceComponent IronSkinStatus { get; set; }
 	[Export] public StatusAppearanceComponent StoneSkinStatus { get; set; }
 	/// <summary>Initial persistent conditions; each requires a wired actor component to produce behavior or visuals.</summary>
@@ -25,7 +25,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	[Export] public bool Invisible { get => IsNodeReady() ? Invisibility?.IsInvisible == true : _initialInvisible; set { _initialInvisible = value; if (IsNodeReady()) Invisibility?.SetInvisible(value); } }
 	[Export] public bool Frozen { get => IsNodeReady() ? FrozenStatus?.IsFrozen == true : _initialFrozen; set { _initialFrozen = value; if (IsNodeReady()) FrozenStatus?.SetFrozen(value); } }
 	[Export] public bool Slowed { get => IsNodeReady() ? SlowStatus?.IsSlowed == true : _initialSlowed; set { _initialSlowed = value; if (IsNodeReady()) SlowStatus?.SetSlowed(value); } }
-	[Export] public bool Burning { get => IsNodeReady() ? BurningStatus?.IsBurning == true : _initialBurning; set { _initialBurning = value; if (IsNodeReady()) BurningStatus?.SetBurning(value); } }
+	[Export] public bool Burning { get => IsNodeReady() ? BurningStatus?.IsActive == true : _initialBurning; set { _initialBurning = value; if (IsNodeReady()) BurningStatus?.SetActive(value); } }
 	[Export] public bool IronSkin { get => IsNodeReady() ? IronSkinStatus?.IsActive == true : _initialIronSkin; set { _initialIronSkin = value; if (IsNodeReady()) IronSkinStatus?.SetActive(value); } }
 	[Export] public bool StoneSkin { get => IsNodeReady() ? StoneSkinStatus?.IsActive == true : _initialStoneSkin; set { _initialStoneSkin = value; if (IsNodeReady()) StoneSkinStatus?.SetActive(value); } }
 
@@ -162,7 +162,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		if (_initialInvisible) Invisibility?.SetInvisible(true, true);
 		if (_initialFrozen) FrozenStatus?.SetFrozen(true);
 		if (_initialSlowed) SlowStatus?.SetSlowed(true);
-		if (_initialBurning) BurningStatus?.SetBurning(true);
+		if (_initialBurning) BurningStatus?.SetActive(true);
 		if (_initialIronSkin) IronSkinStatus?.SetActive(true);
 		if (_initialStoneSkin) StoneSkinStatus?.SetActive(true);
 

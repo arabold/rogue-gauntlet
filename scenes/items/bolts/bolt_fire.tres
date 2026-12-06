@@ -9,7 +9,6 @@
 [ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-Name = "Burn"
 Look = ExtResource("fx_1")
 HitShare = 0.25
 Element = 1

@@ -10,6 +10,7 @@ script = ExtResource("fx_2")
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
 Name = "Large Potion of Healing"
+StartMessage = "A warm glow suffuses you. You feel better."
 Points = 78.3333
 Seconds = 3.0
 

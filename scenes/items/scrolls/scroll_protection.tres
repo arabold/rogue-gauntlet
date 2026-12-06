@@ -12,6 +12,8 @@ Value = 8.0
 [sub_resource type="Resource" id="Resource_protection"]
 script = ExtResource("fx_2")
 Name = "Protection"
+StartMessage = "A protective ward settles over you."
+EndMessage = "Your protective ward dissipates."
 Modifiers = [SubResource("modifier_1")]
 Seconds = 60.0
 

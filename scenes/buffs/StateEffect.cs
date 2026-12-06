@@ -38,5 +38,5 @@ public partial class StateEffect : LastingEffect
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => State == ActorState.Vulnerable
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
 		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
-			ActorState.Confused => "Confuses", _ => "Hides" }, level);
+			ActorState.Confused => "Confuses", _ => "Turns invisible" }, level);
 }

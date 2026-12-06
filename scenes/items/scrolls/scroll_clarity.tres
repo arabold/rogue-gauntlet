@@ -12,6 +12,8 @@ Value = 5.0
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_2")
 Name = "Scroll of Clarity"
+StartMessage = "Your mind feels sharp and clear."
+EndMessage = "Your mental clarity subsides."
 Modifiers = [SubResource("modifier_1")]
 Seconds = 30.0
 

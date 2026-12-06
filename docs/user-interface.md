@@ -64,7 +64,7 @@ The pieces are rendered at 1× for a 1080p canvas, so they soften slightly when 
 | `HealthBar`, `ManaBar` | ProgressBar | colored bar fills |
 | `ThinBar`, `CooldownBar` | ProgressBar | a hairline gold bar (XP, small cooldowns); a dark veil that drains off a slot |
 
-Enemy nameplates use one continuous frame around the HUD's red health fill. For enemies with health phases, straight vertical gaps divide the fill at the authored health thresholds. The segments drain from right to left as health falls. While an enemy is [exposed](combat-system.md#facing-and-sneak-attacks), the fill turns the orange of the rear-hit damage numbers (the theme's `ExposedHealthFill` variations). Enemies with visible poise have a thin gold meter aligned under the health bar.
+Enemy nameplates use one continuous frame around the HUD's red health fill. For enemies with health phases, straight vertical gaps divide the fill at the authored health thresholds. The segments drain from right to left as health falls. While an enemy's own state makes it [Vulnerable](combat-system.md#facing-and-sneak-attacks) (marked, frozen, staggered or held: `HurtBoxComponent.IsVulnerable`), the fill turns the orange of the rear-hit damage numbers (the theme's `ExposedHealthFill` variations). Enemies with visible poise have a thin gold meter aligned under the health bar.
 
 Native 3D text is a `WorldLabel3D` (`scenes/components/`): a `Label3D` takes no Control theme, so it reads its font, size and outline from the world-label variation its `ThemeTypeVariation` names, in the editor too, and keeps them read-only. Every world label draws at one pixel size (0.01 m), as the prompt's viewport sprite does, so text of one variation stands the same size everywhere: a 32 px `WorldLabel` is 0.32 m tall.
 

@@ -29,7 +29,7 @@ public class PlayerSaveCodecTest
 		var burning = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres");
 		player.BuffController.ApplyBuff(new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2, Seconds = 5,
 			Look = burning }, new EffectContext(Hit: 12));
-		player.BuffController.ApplyBuff(new StatChange { Name = "Strength", Seconds = 12,
+		player.BuffController.ApplyBuff(new StatChange { Name = "Strength", EndMessage = "Your strength fades.", Seconds = 12,
 			Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 3 }] });
 		player.BuffController.ApplyBuff(new HealthOverTime { Name = "Healing", Seconds = 10, Ticks = 2, Points = 1 });
 		var periodic = player.BuffController.ActiveBuffs.Last();
@@ -42,6 +42,8 @@ public class PlayerSaveCodecTest
 		PlayerSaveCodec.Apply(restored, saved);
 		AssertBool(restored.Frozen).IsTrue();
 		AssertFloat(restored.Stats.Strength).IsEqual(strength);
+		// The log still says the effect's own words when it ends after the load.
+		AssertString(restored.BuffController.ActiveBuffs.Single(active => active.Effect is StatChange).Effect.EndLine).IsEqual("Your strength fades.");
 		AssertFloat((float)restored.BuffController.ActiveBuffs.Last().TickProgress).IsEqualApprox(.3, .001);
 		restored.Frozen = false;
 		AssertBool(restored.Frozen).IsTrue();

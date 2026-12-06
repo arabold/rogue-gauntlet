@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_1"]
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
-Name = "Medium Potion of Confusion"
 Look = ExtResource("condition")
 State = 4
 Seconds = 20.0

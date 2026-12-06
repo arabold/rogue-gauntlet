@@ -6,7 +6,6 @@
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_2"]
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
-Name = "Food poisoning"
 Look = ExtResource("fx_2")
 Points = -1
 Ticks = 0.5
@@ -15,6 +14,7 @@ Seconds = 10.0
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
 Name = "Purple Grapes"
+StartMessage = "A warm glow suffuses you. You feel better."
 Points = 3.0
 
 [resource]

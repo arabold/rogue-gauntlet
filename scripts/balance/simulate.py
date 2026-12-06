@@ -628,16 +628,14 @@ def floor_fights(h, depth, skill, rng, floors):
 
 
 def packs_cost(name, depth, skill, rng, floors):
-    """Mean share of max health one floor's packs take (`floor_fights`); its traps cost `M.trap_cost`."""
-    return sum(lost for lost, _ in floor_fights(hero_at(name, depth), depth, skill, rng, floors)) / floors
-
-
-def casts_per_fight(name, depth, skill, rng, floors):
-    """Spells the hero casts a pack on `floors` floors at `depth`."""
-    fights, state = 0, {}
-    for _, state in floor_fights(hero_at(name, depth), depth, skill, rng, floors):
-        fights += 1
-    return state.get("casts", 0) / max(1, fights)
+    """
+    Mean share of max health one floor's packs take (`floor_fights`), and the spells the hero casts a pack; the floor's
+    traps cost `M.trap_cost`.
+    """
+    lost, fights, state = 0.0, 0, {}
+    for loss, state in floor_fights(hero_at(name, depth), depth, skill, rng, floors):
+        lost, fights = lost + loss, fights + 1
+    return lost / floors, state.get("casts", 0) / max(1, fights)
 
 
 def boss_cost(name, depth, skill, rng, fights):
@@ -689,19 +687,21 @@ def floor_settings(floor=None):
 def attrition_job(name, floors, seed, floor=None, gatekeepers=True):
     """
     One class's attrition at every depth, at REFERENCE_SKILL without potions and under FLOOR `floor` overrides: each
-    floor's packs, its traps, its expected gauntlet, and with `gatekeepers` each gatekeeper.
+    floor's packs, its traps, its expected gauntlet, with `gatekeepers` each gatekeeper, and the spells cast a pack.
     """
     with floor_settings(floor):
         rng, skill = job_rng(seed, P.REFERENCE_SKILL, name), P.SKILL[P.REFERENCE_SKILL]
         depths = range(1, P.DEPTHS + 1)
-        return ({d: packs_cost(name, d, skill, rng, floors) for d in depths},
+        packs = {d: packs_cost(name, d, skill, rng, floors) for d in depths}
+        return ({d: cost for d, (cost, _) in packs.items()},
                 {d: M.trap_cost(hero_at(name, d)) for d in depths},
                 {d: M.gauntlet_cost(hero_at(name, d)) for d in depths},
-                {d: boss_cost(name, d, skill, rng, floors) for d in GATEKEEPER_DEPTHS} if gatekeepers else {})
+                {d: boss_cost(name, d, skill, rng, floors) for d in GATEKEEPER_DEPTHS} if gatekeepers else {},
+                {d: casts for d, (_, casts) in packs.items()})
 
 
 def class_attrition(names, floors, seed, floor=None, gatekeepers=True) -> dict:
-    """`attrition_job` for each class of `names`, in parallel: {name: (packs, traps, gauntlets, gatekeepers)}."""
+    """`attrition_job` for each class of `names`, in parallel: {name: (packs, traps, gauntlets, gatekeepers, casts)}."""
     job = partial(attrition_job, floors=floors, seed=seed, floor=floor, gatekeepers=gatekeepers)
     return dict(zip(names, in_parallel(job, names)))
 
@@ -737,7 +737,7 @@ def spell_job(spell, floors, seed):
 
 def floor_cost(costs, d):
     """A floor's cost at depth `d` from `attrition_job`'s results, the gatekeeper aside: its packs, traps and gauntlets."""
-    packs, traps, gauntlets, _ = costs
+    packs, traps, gauntlets = costs[:3]
     return packs[d] + traps[d] + gauntlets[d]
 
 
@@ -769,13 +769,6 @@ def report_spells(floors, seed):
           [[name] + [f"{realm_cost(c, d) / mean[d]:.2f}" for d in GATEKEEPER_DEPTHS] for name, c in by_spell.items()])
 
 
-def offhand_job(name, floors, seed):
-    """`attrition_job` for a hero build and the spells it casts a pack at each gatekeeper depth."""
-    skill = P.SKILL[P.REFERENCE_SKILL]
-    rng = job_rng(seed, "casts", name)
-    return attrition_job(name, floors, seed), {d: casts_per_fight(name, d, skill, rng, floors) for d in GATEKEEPER_DEPTHS}
-
-
 def report_offhand(cls, floors, seed):
     """
     What a class's off hand is worth: its realm cost (`report_parity`) with a shield, with nothing, with a wand of
@@ -787,10 +780,9 @@ def report_offhand(cls, floors, seed):
     builds = [cls] + [f"{cls}/{o}" for o in ["shield", ""] if o != own]
     builds += [f"{cls}/{name}" for name in P.SPELL_LEVELS]
     builds += [f"{cls}@{k}" for k in c["uses"] if P.WEAPONS[k]["hands"] == 2 != P.WEAPONS[c["weapon"]]["hands"]]
-    results = dict(zip(builds, in_parallel(partial(offhand_job, floors=floors, seed=seed), builds)))
-    costs = class_attrition(CLASS_NAMES, floors, seed)
-    base = {d: realm_cost(results[cls][0], d) for d in GATEKEEPER_DEPTHS}
-    mean = realm_mean(costs)
+    results = class_attrition(list(dict.fromkeys(builds + CLASS_NAMES)), floors, seed)  # one pool for both
+    base = {d: realm_cost(results[cls], d) for d in GATEKEEPER_DEPTHS}
+    mean = realm_mean(results)
     print(f"The {cls}'s realm cost by off hand over its own ({own or 'none'}) and over the class mean (parity, "
           f"+-{P.PARITY_TOLERANCE:.0%}; * = outside), and spells cast a pack ({P.REFERENCE_SKILL} skill, no potions, "
           f"{floors} samples). Below 1 is stronger.\n")
@@ -802,7 +794,7 @@ def report_offhand(cls, floors, seed):
           + [f"casts {d}" for d in GATEKEEPER_DEPTHS],
           [[b] + [f"{realm_cost(r, d) / base[d]:.2f}" for d in GATEKEEPER_DEPTHS]
            + [parity(realm_cost(r, d), d) for d in GATEKEEPER_DEPTHS]
-           + [f"{casts[d]:.1f}" for d in GATEKEEPER_DEPTHS] for b, (r, casts) in results.items()])
+           + [f"{r[4][d]:.1f}" for d in GATEKEEPER_DEPTHS] for b, r in zip(builds, map(results.get, builds))])
 
 
 def survival_job(skill_name, name, runs, seed, floor=None):

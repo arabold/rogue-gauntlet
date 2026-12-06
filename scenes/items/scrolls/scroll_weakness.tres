@@ -17,7 +17,6 @@ Value = -4.0
 
 [sub_resource type="Resource" id="Resource_weakness"]
 script = ExtResource("fx_3")
-Name = "Weakness"
 Look = ExtResource("weakened")
 Modifiers = [SubResource("modifier_1"), SubResource("modifier_2")]
 Seconds = 45.0

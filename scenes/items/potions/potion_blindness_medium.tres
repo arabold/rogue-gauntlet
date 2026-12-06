@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_1"]
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
-Name = "Medium Potion of Blindness"
 Look = ExtResource("condition")
 State = 3
 Seconds = 45.0

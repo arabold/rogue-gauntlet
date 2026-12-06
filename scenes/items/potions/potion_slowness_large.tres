@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_2")
-Name = "Large Potion of Slowness"
 Look = ExtResource("fx_1")
 Seconds = 10.0
 
