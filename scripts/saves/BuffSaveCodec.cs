@@ -2,7 +2,11 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-/// <summary>Serializes live player activations without serializing Godot objects or replaying one-time cures.</summary>
+/// <summary>
+/// Serializes live player activations without serializing Godot objects or replaying one-time cures. It keeps what every
+/// activation shares (clock, source, hold, look, name and end line); each effect kind saves and rebuilds its own settings
+/// (<see cref="LastingEffect.CaptureSaveData"/>), so a new kind needs nothing here.
+/// </summary>
 public static class BuffSaveCodec
 {
 	public sealed record Restored(LastingEffect Effect, object Source, double Remaining, double TickProgress, float Hit);
@@ -16,7 +20,9 @@ public static class BuffSaveCodec
 			// stands elsewhere, and equipment holds its own effects again when it is re-equipped.
 			if (active.IsExpired || active.Source != null && !IsRestorable(player, active.Source)) continue;
 			var effect = active.Effect;
-			var record = new ActiveBuffSaveData { Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
+			var record = new ActiveBuffSaveData { Effect = effect.CaptureSaveData()
+					?? throw new InvalidOperationException($"Cannot save unsupported effect type {effect.GetType().Name}."),
+				Name = effect.Name ?? "", EndMessage = effect.EndMessage ?? "", Permanent = active.IsPermanent,
 				Remaining = active.IsPermanent ? 0 : active.RemainingDuration, TickProgress = active.TickProgress,
 				ConditionPath = effect.Look?.ResourcePath ?? "", Hit = active.Hit };
 			if (effect.Look != null && (string.IsNullOrEmpty(record.ConditionPath) || record.ConditionPath.Contains("::")))
@@ -25,15 +31,6 @@ public static class BuffSaveCodec
 			{
 				record.HasSource = true;
 				record.SourcePath = player.GetPathTo((Node)active.Source).ToString();
-			}
-			switch (effect)
-			{
-				case HealthOverTime health: record.Kind = "health_over_time"; record.Ticks = health.Ticks; record.Points = health.Points;
-					record.HitShare = health.HitShare; record.Element = (int)health.Element; break;
-				case StatChange stat: record.Kind = "stat_change"; record.Modifiers = ItemSaveCodec.CaptureModifiers(stat.Modifiers); break;
-				case StateEffect state: record.Kind = "state"; record.State = (int)state.State; break;
-				case LookOnlyEffect: record.Kind = "look"; break;
-				default: throw new InvalidOperationException($"Cannot save unsupported effect type {effect.GetType().Name}.");
 			}
 			saved.Add(record);
 		}
@@ -74,20 +71,12 @@ public static class BuffSaveCodec
 			StatusCondition look = null;
 			if (!string.IsNullOrEmpty(data.ConditionPath))
 				look = ResourceLoader.Load<StatusCondition>(data.ConditionPath) ?? throw new InvalidOperationException("Saved look is missing.");
-			LastingEffect effect = data.Kind switch
-			{
-				"health_over_time" => new HealthOverTime { Ticks = data.Ticks, Points = data.Points, HitShare = data.HitShare,
-					Element = (DamageElement)data.Element },
-				"stat_change" => new StatChange { Modifiers = ItemSaveCodec.BuildModifiers(data.Modifiers) },
-				"state" => new StateEffect { State = (ActorState)data.State },
-				"look" => new LookOnlyEffect(),
-				_ => throw new InvalidOperationException("Unsupported saved effect type."),
-			};
+			LastingEffect effect = data.Effect?.CreateEffect() ?? throw new InvalidOperationException("Unsupported saved effect type.");
 			effect.Name = data.Name;
 			effect.EndMessage = data.EndMessage;
 			effect.Look = look;
 			effect.Seconds = data.Permanent ? 0 : (float)data.Remaining;
-			if (effect is not LookOnlyEffect && !effect.IsValid || effect is LookOnlyEffect && look == null)
+			if (!effect.IsValid)
 				throw new InvalidOperationException("Invalid saved effect settings.");
 			if (effect.TicksPerSecond > 0 ? data.TickProgress >= 1.0 / effect.TicksPerSecond : data.TickProgress != 0)
 				throw new InvalidOperationException("Invalid saved periodic effect clock.");

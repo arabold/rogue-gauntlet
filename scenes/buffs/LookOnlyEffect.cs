@@ -7,7 +7,18 @@ using Godot;
 [Tool]
 public sealed partial class LookOnlyEffect : LastingEffect
 {
+	/// <summary>Valid only with the look it shows.</summary>
+	public override bool IsValid => base.IsValid && Look != null;
+
 	protected override bool Apply(IBuffTarget target, in EffectContext context) => false;
+
+	public override LastingEffectSaveData CaptureSaveData() => new SaveData();
+
+	/// <summary>A save's look held alone: nothing beyond the look, which every activation saves.</summary>
+	public sealed record SaveData : LastingEffectSaveData
+	{
+		public override LastingEffect CreateEffect() => new LookOnlyEffect();
+	}
 
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => "";
 }

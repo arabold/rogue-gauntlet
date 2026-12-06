@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 
 /// <summary>
 /// Raises or lowers stats while it lasts: stat potions, the stat scrolls, rage, weakness and equipment. Its modifiers
@@ -28,4 +29,12 @@ public partial class StatChange : LastingEffect
 
 	public override bool CanApplyTo(IBuffTarget target) => base.CanApplyTo(target)
 		&& target?.Modifiers != null && target.Modifiers.SupportsModifiers(Modifiers);
+
+	public override LastingEffectSaveData CaptureSaveData() => new SaveData(ItemSaveCodec.CaptureModifiers(Modifiers));
+
+	/// <summary>A save's stat change: its modifiers, rebuilt and checked as an item's are.</summary>
+	public sealed record SaveData(List<StatModifierSaveData> Modifiers) : LastingEffectSaveData
+	{
+		public override LastingEffect CreateEffect() => new StatChange { Modifiers = ItemSaveCodec.BuildModifiers(Modifiers) };
+	}
 }

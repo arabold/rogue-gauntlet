@@ -15,7 +15,7 @@ public enum RunOutcome
 /// </summary>
 public sealed class SaveGame
 {
-	public const int CurrentVersion = 149;
+	public const int CurrentVersion = 150;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -104,11 +104,11 @@ public sealed class PlayerSaveData
 	public float WardCapacity { get; set; }
 }
 
-/// <summary>One lasting effect's activation on the player: its kind and amounts, its look, its clock and its source.</summary>
+/// <summary>One lasting effect's activation on the player: its kind and settings, its look, its clock and its source.</summary>
 public sealed class ActiveBuffSaveData
 {
-	/// <summary>health_over_time, stat_change, state or look (a debug toggle's look alone).</summary>
-	public string Kind { get; set; } = "";
+	/// <summary>The effect's kind and the settings that kind adds (<see cref="LastingEffect.CaptureSaveData"/>).</summary>
+	public LastingEffectSaveData Effect { get; set; }
 	public string Name { get; set; } = "";
 	/// <summary>The effect's own end line (<see cref="LastingEffect.EndMessage"/>); its start has already been said.</summary>
 	public string EndMessage { get; set; } = "";
@@ -119,16 +119,8 @@ public sealed class ActiveBuffSaveData
 	public bool Permanent { get; set; }
 	public double Remaining { get; set; }
 	public double TickProgress { get; set; }
-	/// <summary>Health over time: ticks a second, health a tick (signed), share of the hit a second and element.</summary>
-	public float Ticks { get; set; }
-	public float Points { get; set; }
-	public float HitShare { get; set; }
-	public int Element { get; set; }
-	/// <summary>A state effect's <see cref="ActorState"/>.</summary>
-	public int State { get; set; }
 	/// <summary>The hit that set it, before armor (<see cref="ActiveBuff.Hit"/>): a burn deals its share of it.</summary>
 	public float Hit { get; set; }
-	public List<StatModifierSaveData> Modifiers { get; set; } = [];
 }
 
 public sealed class PlayerActionSaveData

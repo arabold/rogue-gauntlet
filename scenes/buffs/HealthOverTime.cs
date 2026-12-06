@@ -34,6 +34,15 @@ public partial class HealthOverTime : LastingEffect
 	public override bool IsUsefulOn(IBuffTarget target) => base.IsUsefulOn(target)
 		&& (LossPerSecond(0) > 0 || target?.Health is { Fraction: < 1 });
 
+	public override LastingEffectSaveData CaptureSaveData() => new SaveData(Points, HitShare, Element, Ticks);
+
+	/// <summary>A save's health over time: health a tick, share of the hit a second, element and ticks a second.</summary>
+	public sealed record SaveData(float Points, float HitShare, DamageElement Element, float Ticks) : LastingEffectSaveData
+	{
+		public override LastingEffect CreateEffect() =>
+			new HealthOverTime { Points = Points, HitShare = HitShare, Element = Element, Ticks = Ticks };
+	}
+
 	public override void OnTick(ActiveBuff activation)
 	{
 		float loss = LossPerSecond(activation.Hit) / Ticks;
