@@ -519,8 +519,9 @@ def fight(h, state, members, skill, rng):
             if rng.random() < (own if kind == u.m.kind else avoid[kind]):
                 continue
             mult = phase_multiplier(u)
-            # Elemental attacks (a caster's missiles, a gatekeeper's area attack) pass armor, as in `M.monster_dps`.
-            armor = h.armor * (P.MAGIC_ARMOR_SHARE if kind in ("homing", "area") else 1.0)
+            # Elemental attacks (a caster's missiles, an elemental blow, a gatekeeper's area attack) pass armor, as in
+            # `M.monster_dps`.
+            armor = h.armor * (P.MAGIC_ARMOR_SHARE if kind in ("homing", "area") or u.m.elemental else 1.0)
             for _ in range(u.m.darts):
                 dmg = rng.uniform(u.lo, u.hi) * mult
                 dmg = M.roll_armor(dmg, armor, rng)

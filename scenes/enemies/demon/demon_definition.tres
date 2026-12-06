@@ -31,4 +31,4 @@ WaterResistance = -0.5
 Armor = 6.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-ThreatLevel = 34.21
+ThreatLevel = 35.99

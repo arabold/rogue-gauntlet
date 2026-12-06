@@ -1,6 +1,6 @@
 # Combat effects: one short list
 
-Status: slices 1–5 done but the crystal art; slice 6's code and data done, its derives waiting on approval. This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules. (The color scheme plan is still on its own branch, so its links resolve once both land.)
+Status: slices 1–6 done but the crystal art. This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules. (The color scheme plan is still on its own branch, so its links resolve once both land.)
 
 ## Rules
 
@@ -172,7 +172,7 @@ The model and the economy came first, then the spell effects moved onto one path
 6. **Resistances and monsters.** Code and data done (save version 147): `ResistanceRules`, the four stats on hurtboxes, `PlayerStats` and `MonsterDefinition`, the review's resistances, the ghost's touch (water), the demon's cleave (fire) and the Vigil Eye's ray (air), and the four affix families (two tiers each, from the Prison and the Mines, 10–20% and 20–30%, weight 2 a tier) as prefixes on the shield, ring and amulet tables. Beyond the plan: a burn or poison is dosed by its own element and anything else by the contact's; push and stagger take no dose; the Gelatinous Cube resists water and is weak to air like the slimes, and the Horned Demon resists fire and is weak to water like the imps.
    - Code: four resistance `StatType`s and affix families, the damage and dose rules, the Weak and Resisted flags, and `AttackDefinition.Element` on melee blows (today only projectiles carry one).
    - Data: the [monster review](monster-review.md)'s blow elements and resistances.
-   - Last: `supply`, one monster and encounters derive with the monsters' entries priced on the list, which needs approval first, and one floor `fit`.
+   - Last: `supply`, one monster and encounters derive with the monsters' entries priced on the list, which needs approval first, and one floor `fit`. **Derived** (2026-12-05, save version 148): the model lets elemental blows pass armor, which raised three threat levels (Ghost −3.0 → 0.6, Vigil Eye 14.3 → 17.5, Horned Demon 34.2 → 36.0). Resistances stay out of the model, as they average out for a Mage with random crystals ([balance model](../balance-model.md#combat-rules-the-model-assumes)), so supplies and floors did not move and no `fit` was needed.
 
 ## Later
 

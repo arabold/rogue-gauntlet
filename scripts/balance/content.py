@@ -170,6 +170,15 @@ def _volley(file: R.TextResource, action: R.Section) -> tuple[int, float]:
     return int(af.get(a, "ProjectileCount", 1)), float(af.get(a, "ProjectileDamageScale", 1.0))
 
 
+def _elemental(file: R.TextResource, action: R.Section) -> bool:
+    """Whether the action's attack carries an element (`AttackDefinition.Element`), which passes armor."""
+    attack = file.get(action, "Attack")
+    if not isinstance(attack, R.Ref):
+        return False
+    af, a = file.follow(attack)
+    return int(af.get(a, "Element", 0) or 0) != 0
+
+
 # AttackThreatRules.MinimumWindUp (common/combat/DamageContext.cs): seconds from start to contact an attack's threat tier
 # needs to stay readable. The game rejects a shorter one, so `derive` never sets a primary attack's wind-up below it.
 TIER_WINDUP = dict(normal=0.25, heavy=0.5, unblockable=0.6)
@@ -226,8 +235,8 @@ def monsters(match=None) -> Group:
             g.note(f"{name}: no damaging action in its combat profile")
             continue
 
-        target = M.monster(archetype, depth)
         pf, primary = attacks[0]
+        target = replace(M.monster(archetype, depth), elemental=_elemental(pf, primary))
         darts, dart_scale = _volley(pf, primary)
         lo, hi = M.spread_range(target.hit / darts / dart_scale, P.STANDARD["spread"])
         lo, hi = snap(lo, 0.5, 0.5), snap(hi, 0.5, 0.5)

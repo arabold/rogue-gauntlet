@@ -56,8 +56,14 @@ gain the most from skill, heavy ones the least.
   Hit-chance armor (Diablo II's defense, NetHack's armor class) is out: confirmed contact has no hidden miss roll.
 - **Magic ignores armor.** Elemental damage (missiles, spells, burning) skips the armor roll, as wand zaps do in
   Shattered Pixel Dungeon, for heroes and monsters alike. Otherwise a wand's three small darts lose most of their
-  damage to an armored gatekeeper, and no Mage tuning reaches parity there. Monster casters' missiles and gatekeepers'
-  area attacks therefore ignore the hero's armor too, so the caster's damage is set low.
+  damage to an armored gatekeeper, and no Mage tuning reaches parity there. Monster casters' missiles, elemental blows
+  (a ghost's touch, the demon's cleave, the Vigil Eye's ray) and gatekeepers' area attacks therefore ignore the hero's
+  armor too, so the caster's damage is set low and an elemental blow raises its monster's threat.
+- **Resistances average out.** The expected hero's resistances stay unmodeled (gear is worn for its armor), and a
+  monster's resistances meet the hero's elemental damage only: the reference hero's sword never, and a Mage's spells
+  about evenly, as the crystals it carries are random and a monster that resists one element is as weak to another
+  (the rest are only a quarter weak to one). Floors and parity therefore treat every monster as neutral; picking the element a realm is weak to is the
+  player's own edge.
 - **Attributes scale; levels and gear grow.** Each attribute changes a shared curve by a
   percentage, so a class's advantage keeps its size at every depth. Flat per-point bonuses fade as levels add health
   and gear adds damage, so a class balanced at depth 1 drifts out of balance by depth 25.

@@ -465,6 +465,7 @@ class Monster:
     area: float = 0.0
     boss: bool = False
     windup: float = 0.5        # seconds from an attack's start to its contact
+    elemental: bool = False    # its blows carry an element (a ghost's touch), so they pass armor as missiles do
 
 
 @functools.cache
@@ -590,13 +591,14 @@ def uptime(m: Monster) -> float:
 
 def monster_dps(m: Monster, h: Hero, skill: dict) -> float:
     """
-    Damage per second the hero takes, counting only the attacks that start (`uptime`). Elemental damage (a caster's missiles, a gatekeeper's area attacks) meets only
-    `MAGIC_ARMOR_SHARE` of the hero's armor, like the hero's own magic.
+    Damage per second the hero takes, counting only the attacks that start (`uptime`). Elemental damage (a caster's
+    missiles, an elemental blow, a gatekeeper's area attacks) meets only `MAGIC_ARMOR_SHARE` of the hero's armor, like
+    the hero's own magic. The hero's resistances are not modeled: gear is worn for its armor, so they stay small.
     """
     spread = P.STANDARD["spread"]
     per_dart = m.hit / m.darts
     magic_armor = h.armor * P.MAGIC_ARMOR_SHARE
-    landed = m.darts * net_hit(*spread_range(per_dart, spread), magic_armor if m.kind == "homing" else h.armor)
+    landed = m.darts * net_hit(*spread_range(per_dart, spread), magic_armor if m.kind == "homing" or m.elemental else h.armor)
     chance, extra = m.status
     landed += chance * extra * per_dart * m.darts
     direct = landed * (1 - m.area) * (1 - avoid(h, m.kind, skill, m.speed, m.windup))

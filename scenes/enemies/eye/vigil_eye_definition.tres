@@ -24,6 +24,6 @@ BalanceDepth = 22.0
 MaxHealth = 55.0
 MoveSpeed = 4.0
 Armor = 1.0
-ThreatLevel = 14.32
+ThreatLevel = 17.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
