@@ -1,0 +1,163 @@
+{
+  "key": "crystals/crystal_ice",
+  "inputs": "592769a9241a2959b5b5f42911cb92146cf035bc1a65b21ed091808ec3963dcc",
+  "files": {
+    "crystal_ice.glb": "5a92e3d058a13977bbe8a929d56692146375f8aefbecdd758ce3ad1dd6629be8",
+    "lineup.png": "4bc6d5af354bc71dd47ea64f9a250604bcb7ddcee830b84a090780bf41f7803f"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 76,
+      "bounds": [
+        [
+          -0.2113979160785675,
+          0.0,
+          -0.16225717961788177
+        ],
+        [
+          0.2113979160785675,
+          0.7200000286102295,
+          0.16225717961788177
+        ]
+      ],
+      "dimensions": [
+        0.422795832157135,
+        0.7200000286102295,
+        0.32451435923576355
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05071899192681129
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Crystal Ice",
+      "backend": "procedural",
+      "builder": "crystal",
+      "design": {
+        "kind": "ice"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "crease": 5,
+      "placement": {
+        "pivot": "ground",
+        "scale": 1.0
+      },
+      "budget": {
+        "triangles": 400,
+        "materials": 4,
+        "texture_size": 512
+      },
+      "colors": {
+        "deep": [
+          46,
+          106,
+          174
+        ],
+        "body": [
+          118,
+          184,
+          238
+        ],
+        "glow": [
+          159,
+          216,
+          255
+        ]
+      },
+      "materials": {
+        "deep": {
+          "metallic": 0.12,
+          "roughness": 0.14,
+          "crease": 5,
+          "ramp": [
+            [
+              88,
+              162,
+              224
+            ],
+            [
+              26,
+              60,
+              112
+            ],
+            [
+              46,
+              106,
+              174
+            ]
+          ]
+        },
+        "body": {
+          "metallic": 0.08,
+          "roughness": 0.16,
+          "crease": 5,
+          "ramp": [
+            [
+              184,
+              226,
+              255
+            ],
+            [
+              60,
+              124,
+              192
+            ],
+            [
+              118,
+              184,
+              238
+            ]
+          ]
+        },
+        "glow": {
+          "emissive": true,
+          "flat": false,
+          "metallic": 0.05,
+          "roughness": 0.16,
+          "crease": 5,
+          "ramp": [
+            [
+              198,
+              234,
+              255
+            ],
+            [
+              96,
+              168,
+              230
+            ],
+            [
+              159,
+              216,
+              255
+            ]
+          ]
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-items/crystals/crystal_ice.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Water/Ice spell crystal: shared upright emerald-cut gem with pale-blue ice palette anchored on ElementPalette Water #9fd8ff."
+      }
+    }
+  }
+}
