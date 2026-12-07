@@ -1,25 +1,26 @@
 using Godot;
 
 /// <summary>
-/// Composes the storm's clipped field with lightning and ground cracks. Each bolt strikes as the expanding storm front
-/// reaches its point, the moment the spell's contact lands there.
+/// Composes Thunderstorm's sky-to-ground lightning bolts and strike cracks. Each bolt strikes as the expanding
+/// storm front reaches its point, the moment the spell's contact lands there.
 /// </summary>
-public partial class ThunderstormVisual : ScaledAreaVisual, IAreaTargetVisual
+public partial class ThunderstormVisual : VisualEffectInstance, IAreaSpellVisual, IAreaTargetVisual
 {
 	[Export] public PackedScene ArcScene { get; set; }
 	[Export] public PackedScene CracksScene { get; set; }
 	private Vector3[] _targets = [];
 	private int _level;
 	private float _radius;
-	public override bool ConfigureArea(int level, float radius)
+	public bool ConfigureArea(int level, float radius)
 	{
-		if (ArcScene == null || CracksScene == null || !base.ConfigureArea(level, radius)) return false;
+		if (ArcScene == null || CracksScene == null || Timeline?.IsDrivableBurst(requireSurfaces: false) != true
+			|| !float.IsFinite(radius) || radius <= 0) return false;
 		_level = level; _radius = radius; Timeline.FreeOnCompletion = false; return true;
 	}
 	public void ConfigureTargets(Vector3[] positions) => _targets = positions ?? [];
-	public override void SetAreaVisibility(AreaVisibility visibility)
+	public void SetAreaVisibility(AreaVisibility visibility)
 	{
-		base.SetAreaVisibility(visibility);
+		SetVisibility(visibility);
 		var random = new RandomNumberGenerator { Seed = GetInstanceId() * 7919UL };
 		int count = 3 + _level;
 		for (int i = 0; i < count; i++)

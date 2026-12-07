@@ -18,7 +18,7 @@ Dashes (a monster rush or hop-back) use a `DashComponent` beside `MovementCompon
 
 After the hurtbox resolves a contact, one immutable result feeds target and camera feedback. `CombatFeedbackController` plays a short target flash and material-selected particles on every damaging hit, damage numbers, cosmetic flinch recoil, and a physical attacker lunge on successful melee contact. The lunge moves the attacker's body through `MovementComponent` for a bounded distance, once per execution; walls stop it, and status locks, stagger and knockback take priority. It is a deliberate gameplay movement that closes a small gap after a confirmed hit. The effect and impact-surface profiles are assigned in the actor scene; a contact without an attacker profile, such as a trap's, uses the target hurtbox's `FeedbackProfile`. `CombatCameraFeedbackController` scales its shake from the resolved outcome, softer for a block. Feedback never rolls damage, evaluates defense or pushes anyone: the attack's own knockback is the only defender push, and target recoil is a visual model offset. Sound remains deferred.
 
-Monsters, nests and the practice target show floating damage numbers through a `DamageNumbersComponent` wired to their hurtbox: gold and larger for a critical hit, orange for a rear or sneak hit, grey for blocked chip damage, and a short word for a dodge, parry or block. An invisible monster shows none.
+Monsters, nests and the practice target show floating damage numbers through a `DamageNumbersComponent` wired to their hurtbox: gold and larger for a critical hit, orange for every hit that took the Vulnerable bonus (from behind, unaware, marked, frozen, staggered or held) and for a weakness, grey for blocked chip damage, and a short word for a dodge, parry or block. An invisible monster shows none.
 
 ## Dodge, guard and parry
 
@@ -62,13 +62,13 @@ An attack's `DefenseTraits` (Dodgeable, Guardable, Parryable, BreaksGuard) are t
 
 | Tier | Derived from | Guard | Parry | Dodge | Indicator tint |
 | --- | --- | --- | --- | --- | --- |
-| Normal | Guardable or Parryable, no BreaksGuard | Blocks with chip damage | If Parryable | If Dodgeable | Normal |
-| Heavy | BreaksGuard | Breaks (see above) | If Parryable | If Dodgeable | Orange |
+| Normal | Guardable or Parryable, no BreaksGuard | Blocks with chip damage | If Parryable | If Dodgeable | Yellow |
+| Heavy | BreaksGuard | Breaks (see above) | If Parryable | If Dodgeable | Red |
 | Unblockable | Neither Guardable nor Parryable | No | No | If Dodgeable | Red |
 
 Each tier sets the shortest wind-up a monster attack may have so a player can read and answer it (`AttackThreatRules.MinimumWindUp`); monster validation enforces it.
 
-Monsters warn with one reusable `AttackIndicatorComponent` (`attack_indicator.tscn`), Normal melee attacks included. It draws the authored melee footprint or projectile lane on the ground with the shared floor overlay (`ground_overlay.gdshader`), so a warning lies over every tile, rug and stair while walls and bodies in front still hide it. It follows aim during wind-up, sharpens at commitment and fades after release; threat tier changes only the tint. The indicator does not choose targets, change timing or affect defense. Monster validation requires it for weapon attacks; the player has none.
+Monsters warn with one reusable `AttackIndicatorComponent` (`attack_indicator.tscn`), Normal melee attacks included. It draws the authored melee footprint or projectile lane on the ground with the shared floor overlay (`ground_overlay.gdshader`), so a warning lies over every tile, rug and stair while walls and bodies in front still hide it. It follows aim during wind-up, sharpens at commitment and fades after release; threat tier changes only the tint: yellow (`warning_blockable`) when a block holds, red (`warning_unblockable`) for Heavy and Unblockable attacks, which a block does not stop; a gaze such as Medusa's is Unblockable, told apart by its eye glyph. The indicator does not choose targets, change timing or affect defense. Monster validation requires it for weapon attacks; the player has none.
 
 The Warden's slash is Normal, so blocking it leaves time to counter during its recovery, while its overhead is Heavy and must be dodged or parried. The player's default melee secondary is Heavy against a monster's guard.
 

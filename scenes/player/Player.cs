@@ -169,10 +169,8 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		_animationStateMachine = (AnimationNodeStateMachinePlayback)AnimationTree.Get("parameters/playback");
 		_animationStateMachine.Start("Idle");
 
-		// A player outside a level (previews, harnesses) plays the default run.
-		AttackController.ConfigureRandom(GenerationRandom.DeriveSeed(_level?.Run?.RunSeed ?? RunState.DefaultSeed, "combat.attack", "player"));
-		SpellCaster.ConfigureRandom(GenerationRandom.DeriveSeed(_level?.Run?.RunSeed ?? RunState.DefaultSeed, "combat.spell", "player"));
-		BuffController.ConfigureRandom(GenerationRandom.DeriveSeed(_level?.Run?.RunSeed ?? RunState.DefaultSeed, "combat.effects", "player"));
+		// A player outside a level (previews, harnesses) plays the default run until its harness seeds it.
+		ConfigureCombatRandom(_level?.Run?.RunSeed ?? RunState.DefaultSeed);
 		HealthComponent.Died += () =>
 		{
 			ActionGate.Disable();
@@ -203,6 +201,14 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		{
 			HurtBoxComponent.DamageFilter = DamageSourceFlags.Enemy | DamageSourceFlags.Boss | DamageSourceFlags.Environment | DamageSourceFlags.Trap;
 		}
+	}
+
+	/// <summary>Seeds the hero's independent combat streams from a run seed, so a run or a harness replays the same way.</summary>
+	public void ConfigureCombatRandom(ulong runSeed)
+	{
+		AttackController.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.attack", "player"));
+		SpellCaster.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.spell", "player"));
+		BuffController.ConfigureRandom(GenerationRandom.DeriveSeed(runSeed, "combat.effects", "player"));
 	}
 
 	/// <summary>

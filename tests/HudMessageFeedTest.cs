@@ -47,16 +47,14 @@ public partial class HudMessageFeedTest
 	}
 
 	[TestCase]
-	public void FormatsBoldKeywordsWithConfiguredKeywordColor()
+	public void FormatsBoldKeywordsInTheKeywordColor()
 	{
-		var feed = TestFactories.AddToSceneTree(new HudMessageFeed
-		{
-			KeywordColor = new Color(1f, 1f, 0f)
-		});
+		var feed = TestFactories.AddToSceneTree(new HudMessageFeed());
 
 		feed.AddMessage("Drank [b]Potion of Healing[/b]", LogSeverity.Info);
 		var rtl = feed.GetChild<RichTextLabel>(0);
-		AssertString(rtl.Text).IsEqual("Drank [b][color=#ffff00]Potion of Healing[/color][/b]");
+		string keyword = GamePalette.FeedKeyword.ToHtml(false);
+		AssertString(rtl.Text).IsEqual($"Drank [b][color=#{keyword}]Potion of Healing[/color][/b]");
 
 		feed.QueueFree();
 	}

@@ -15,13 +15,19 @@ public partial class FrozenStatusComponent : Node
 	[Export] public AnimationTree Animation { get; set; }
 	[Export] public WorldEffectHost Effects { get; set; }
 	[Export] public WorldEffectDefinition Appearance { get; set; }
+	/// <summary>Overhead rotating ring shown while staggered/dazed, confused, or stunned without a dedicated surface look.</summary>
+	[Export] public WorldEffectDefinition IncapacitatedAppearance { get; set; }
+	[Export(PropertyHint.Range, "0,2,0.05")] public float MinStaggerDurationForIndicator { get; set; } = 0.35f;
 	[Export] public HealthComponent Health { get; set; }
 	/// <summary>Further looks of a stun this component shows besides frost, such as the hero's goo, web, stone and paralysis.</summary>
 	[Export] public Godot.Collections.Array<HeldStatusProfile> AdditionalHolds { get; set; } = [];
 	/// <summary>Frost first, then the additional holds, snapshotted at ready so syncs never walk Godot collections.</summary>
 	private HeldStatusProfile[] _holds = [];
 	private readonly System.Collections.Generic.HashSet<HeldStatusProfile> _activeHolds = [];
+	private readonly object _incapacitatedToken = new();
 	private bool _holding;
+	private bool _staggerShowsIndicator;
+	private bool _incapacitatedShown;
 	private ProcessModeEnum _animationProcessMode;
 	public bool IsFrozen => Health?.IsDead != true && Statuses?.HasState(ActorState.Stunned) == true;
 	/// <summary>Toggle this component's own frozen stun (the debug menu's) without removing ones that spells set.</summary>
@@ -38,6 +44,28 @@ public partial class FrozenStatusComponent : Node
 		_holds = [new HeldStatusProfile { Condition = Condition, Appearance = Appearance }, .. System.Linq.Enumerable.Where(AdditionalHolds, hold => hold?.Condition != null)];
 		this.SubscribeUntilExit(Statuses, s => s.BuffsChanged += Sync, s => s.BuffsChanged -= Sync);
 		this.SubscribeUntilExit(Health, h => h.Died += Sync, h => h.Died -= Sync);
+		this.SubscribeUntilExit(ActionGate, g =>
+		{
+			g.StaggerStarted += OnStaggerStarted;
+			g.StaggerEnded += OnStaggerEnded;
+		}, g =>
+		{
+			g.StaggerStarted -= OnStaggerStarted;
+			g.StaggerEnded -= OnStaggerEnded;
+		});
+		_staggerShowsIndicator = ActionGate.IsStaggered && ActionGate.StaggerRemaining >= MinStaggerDurationForIndicator;
+		Sync();
+	}
+
+	private void OnStaggerStarted(float duration)
+	{
+		_staggerShowsIndicator = duration >= MinStaggerDurationForIndicator;
+		Sync();
+	}
+
+	private void OnStaggerEnded()
+	{
+		_staggerShowsIndicator = false;
 		Sync();
 	}
 
@@ -47,32 +75,46 @@ public partial class FrozenStatusComponent : Node
 		foreach (var hold in _holds)
 		{
 			bool active = stunned && Statuses.HasCondition(hold.Condition);
-			if (active ? _activeHolds.Add(hold) : _activeHolds.Remove(hold)) Show(hold, active);
+			if (active ? _activeHolds.Add(hold) : _activeHolds.Remove(hold)) Show(hold, hold.Appearance, active);
 		}
 		SetHolding(stunned);
+		bool incapacitated = !Health.IsDead && ((ActionGate.IsStaggered && _staggerShowsIndicator)
+			|| Statuses.HasState(ActorState.Confused) || (stunned && _activeHolds.Count == 0));
+		if (incapacitated != _incapacitatedShown)
+		{
+			_incapacitatedShown = incapacitated;
+			Show(_incapacitatedToken, IncapacitatedAppearance, incapacitated);
+		}
 	}
 
 	private void SetHolding(bool holding)
 	{
 		if (_holding == holding) return;
-		ActionGate.SetStatusLock(this, holding);
 		_holding = holding;
 		if (holding) _animationProcessMode = Animation.ProcessMode;
 		Animation.ProcessMode = holding ? ProcessModeEnum.Disabled : _animationProcessMode;
+		ActionGate.SetStatusLock(this, holding);
 	}
 
-	private void Show(HeldStatusProfile hold, bool active, bool immediate = false)
+	/// <summary>Raises or drops the sustained appearance <paramref name="source"/> keeps on the actor.</summary>
+	private void Show(object source, WorldEffectDefinition appearance, bool active, bool immediate = false)
 	{
-		if (hold.Appearance != null && IsInstanceValid(Effects) && Effects.IsInsideTree())
-			Effects.SetSustained(hold, hold.Appearance, active, 0, immediate: immediate);
+		if (appearance != null && IsInstanceValid(Effects) && Effects.IsInsideTree())
+			Effects.SetSustained(source, appearance, active, 0, immediate: immediate);
 	}
 
 	public override void _ExitTree()
 	{
 		if (IsInstanceValid(Statuses) && Statuses.IsInsideTree()) Statuses.RemoveStatuses(this);
+		if (_incapacitatedShown)
+		{
+			_incapacitatedShown = false;
+			Show(_incapacitatedToken, IncapacitatedAppearance, false, immediate: true);
+		}
+		_staggerShowsIndicator = false;
 		if (!_holding) return;
 		SetHolding(false);
-		foreach (var hold in _activeHolds) Show(hold, false, immediate: true);
+		foreach (var hold in _activeHolds) Show(hold, hold.Appearance, false, immediate: true);
 		_activeHolds.Clear();
 	}
 }

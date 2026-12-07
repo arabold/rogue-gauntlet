@@ -130,7 +130,7 @@ public abstract partial class RunMenuTab : Control
 	protected static void ShowName(Label label, Item item)
 	{
 		label.Text = item != null ? ItemIdentity.ResolveDisplayName(item) : "";
-		label.SelfModulate = ItemQualityPalette.Color(item);
+		label.SelfModulate = GamePalette.Quality(item);
 		label.GetAncestorOrNull<AutoScrollViewport>()?.ResetScroll();
 	}
 

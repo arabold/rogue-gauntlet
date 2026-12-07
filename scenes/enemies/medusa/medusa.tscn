@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/medusa/medusa.glb" id="2_glb"]
@@ -11,7 +11,6 @@
 
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
-[ext_resource type="Script" path="res://scenes/combat/AttackIndicatorProfile.cs" id="indicator"]
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Medusa_Idle"
@@ -91,10 +90,6 @@ height = 2.1
 radius = 0.45
 height = 2.0
 
-[sub_resource type="Resource" id="warning_profile"]
-script = ExtResource("indicator")
-UnblockableTint = Color(1, 0.68, 0.2, 1)
-
 [node name="Medusa" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
 BodyShape = NodePath("CollisionShape3D")
 Definition = ExtResource("definition")
@@ -141,9 +136,6 @@ position = Vector3(0, 2.65, 0)
 
 [node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate")]
 ActionGate = NodePath("../ActorActionGateComponent")
-
-[node name="AttackIndicator" parent="."]
-Profile = SubResource("warning_profile")
 
 [node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
 ActionGate = NodePath("../ActorActionGateComponent")

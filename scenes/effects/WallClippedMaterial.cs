@@ -62,14 +62,7 @@ public partial class WallClippedMaterial : ShaderMaterial
 			Shader = shader, Source = source, RenderPriority = source.RenderPriority,
 			_opaqueShader = opaqueShader, _alphaShader = alphaShader,
 		};
-		SurfaceMaterialFactory.ApplySource(material, source);
-		material.SetShaderParameter("source_vertex_color", source.VertexColorUseAsAlbedo);
-		material.SetShaderParameter("source_mipmaps", source.TextureFilter == BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps);
-		material.SetShaderParameter("source_repeat", source.TextureRepeat);
-		material.SetShaderParameter("source_emission", source.Emission);
-		material.SetShaderParameter("source_emission_energy", source.EmissionEnabled ? source.EmissionEnergyMultiplier : 0f);
-		material.SetShaderParameter("source_emission_texture", source.EmissionTexture);
-		material.SetShaderParameter("source_emission_multiply", source.EmissionOperator == BaseMaterial3D.EmissionOperatorEnum.Multiply);
+		SurfaceMaterialFactory.ApplyFullSource(material, source);
 		return material;
 	}
 }

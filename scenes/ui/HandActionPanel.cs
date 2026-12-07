@@ -26,7 +26,6 @@ public partial class HandActionPanel : PanelContainer
 	[Export] public ProgressBar SecondActionCooldownBar { get; set; }
 	/// <summary>What the second action costs: a spell's mana, or the bolts a crossbow has left to fire.</summary>
 	[Export] public Label CostLabel { get; set; }
-	[Export] public Color ManaCostColor { get; set; } = new("8fb8ff");
 	/// <summary>
 	/// The effect icon of the bolt kind a crossbow's heavy shot fires, left of the bolts' count; hidden without a crossbow
 	/// or bolts.
@@ -302,7 +301,7 @@ public partial class HandActionPanel : PanelContainer
 		ShowAmmo((action as SpellCastAction)?.Focus);
 		if (CostLabel == null) return;
 		CostLabel.Text = manaCost > 0 ? manaCost.ToString("0") : "";
-		CostLabel.SelfModulate = canAfford ? ManaCostColor : DimmedColor;
+		CostLabel.SelfModulate = canAfford ? GamePalette.ManaText : DimmedColor;
 	}
 
 	/// <summary>Shows <paramref name="item"/>'s effect icon beside the count: a bolt's effect, a spell weapon's badge.</summary>

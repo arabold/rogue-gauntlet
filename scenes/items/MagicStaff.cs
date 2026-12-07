@@ -44,7 +44,7 @@ public partial class MagicStaff : RangedWeapon
 	public SpellCrystal HeldCrystal => CrystalDefinitions.FirstOrDefault(crystal => Holds(crystal.Spell));
 
 	public override Texture2D EffectIcon => BoundSpell?.Badge;
-	public override Color EffectIconTint => ElementPalette.Color(BoundSpell?.Element ?? DamageElement.None);
+	public override Color EffectIconTint => GamePalette.Element(BoundSpell?.Element ?? DamageElement.None);
 
 	public override AttackDefinition PrimaryAttackDefinition => BoundSpell != null ? Missiles?.For(BoundSpell.Element) : null;
 

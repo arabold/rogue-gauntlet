@@ -5,10 +5,10 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_crystal"]
 shader = ExtResource("2_shader")
-shader_parameter/color_deep = Color(0.1, 0.44, 0.44, 1)
-shader_parameter/color_mid = Color(0.28, 0.72, 0.68, 1)
-shader_parameter/color_light = Color(0.498, 0.89, 0.812, 1)
-shader_parameter/color_rim = Color(0.8, 0.98, 0.94, 1)
+shader_parameter/color_deep = Color(0.14, 0.44, 0.46, 1)
+shader_parameter/color_mid = Color(0.56, 0.92, 0.9, 1)
+shader_parameter/color_light = Color(0.69, 0.95, 0.89, 1)
+shader_parameter/color_rim = Color(0.95, 1, 0.99, 1)
 shader_parameter/crystal_height = 0.72
 shader_parameter/surface_roughness = 0.16
 shader_parameter/surface_metallic = 0.06

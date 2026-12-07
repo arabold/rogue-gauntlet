@@ -32,7 +32,7 @@ public partial class Item : ObservableResource
 	/// lines. Null for most items.
 	/// </summary>
 	public virtual Texture2D EffectIcon => null;
-	/// <summary>The color <see cref="EffectIcon"/> is drawn in: white keeps an icon's own colors, a spell's element tints its badge.</summary>
+	/// <summary>The color <see cref="EffectIcon"/> is drawn in: white keeps an icon's own colors; a spell's or an elemental bolt's element tints its icon.</summary>
 	public virtual Color EffectIconTint => Colors.White;
 
 	public virtual void OnPickup(Player player, int quantity)

@@ -17,7 +17,7 @@ public partial class ItemSlotPanel : PanelContainer
 	/// <summary>The slot took the focus, by keys or by the pointer moving onto it; its item is the one to describe.</summary>
 	[Signal] public delegate void ItemHighlightedEventHandler(ItemSlotPanel itemSlotPanel);
 
-	/// <summary>Opacity of the <see cref="ItemQualityPalette"/> tint behind Magic and Rare equipment.</summary>
+	/// <summary>Opacity of the quality tint (<see cref="GamePalette.Quality(ItemQuality)"/>) behind Magic and Rare equipment.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float QualityTintAlpha { get; set; } = 0.25f;
 	[Export] public Color DefaultColor { get; set; } = new(0.8f, 0.8f, 0.8f, 0.1f);
 	/// <summary>
@@ -200,7 +200,7 @@ public partial class ItemSlotPanel : PanelContainer
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
 			_colorRect.Color = Slot.Item is EquipableItem { Quality: >= ItemQuality.Magic } equipment
-				? ItemQualityPalette.Color(equipment.Quality) with { A = QualityTintAlpha }
+				? GamePalette.Quality(equipment.Quality) with { A = QualityTintAlpha }
 				: DefaultColor;
 		}
 		else

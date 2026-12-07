@@ -5,8 +5,8 @@
 [node name="StaffMuzzleBurstFrost" type="Node3D"]
 script = ExtResource("1_muzzle")
 Lifetime = 0.4
-CoreColor = Color(0.82, 1, 1, 0.86)
-AccentColor = Color(0.16, 0.68, 1, 0.7)
+CoreColor = Color(0.82, 0.93, 0.98, 0.86)
+AccentColor = Color(0.1, 0.54, 0.84, 0.7)
 EmissionEnergy = 3.4
 SparkCount = 10
 Radius = 0.44

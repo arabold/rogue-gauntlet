@@ -7,6 +7,7 @@ public partial class ItemUseWorldEffectDriver : Node
 {
 	[Export] public WorldEffectHost Host { get; set; }
 	[Export] public WorldEffectDefinition ScrollReading { get; set; }
+	/// <summary>The level's run identification; without one (a harness) the glyph is the one the UI shows.</summary>
 	public IdentificationService Identification { get; set; }
 	[Export] public Godot.Collections.Dictionary<StringName, WorldEffectDefinition> Cues { get; set; } = [];
 	private Inventory _inventory;
@@ -29,7 +30,7 @@ public partial class ItemUseWorldEffectDriver : Node
 		// Reading confirmation is independent of a scroll's resulting buff or world operation.
 		if (item is Scroll scroll && ScrollReading != null)
 		{
-			ItemAppearance appearance = Identification?.GetAppearance(scroll);
+			ItemAppearance appearance = Identification != null ? Identification.GetAppearance(scroll) : ItemIdentity.ResolveAppearance(scroll);
 			if (appearance?.GlyphMesh != null)
 				Host.PlayBurstConfigured(ScrollReading, ++_cosmeticSequence, instance => instance is RuneRingEffect ring && ring.Configure(appearance));
 			else GD.PushWarning($"{Name}: scroll reading has no assigned glyph appearance.");

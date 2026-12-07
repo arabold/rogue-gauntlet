@@ -3,5 +3,5 @@
 [resource]
 resource_name = "Fletching"
 cull_mode = 2
-albedo_color = Color(0.56, 0.84, 0.95, 1)
+albedo_color = Color(0.1, 0.54, 0.84, 1)
 roughness = 0.85

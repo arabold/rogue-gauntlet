@@ -35,6 +35,7 @@ public partial class CrystalField : Node3D
 	[Export] public float ShrinkTime { get; set; } = .6f;
 	[Export] public float RotationSpeed { get; set; } = .35f;
 	[Export] public bool CastShadows { get; set; } = true;
+	[Export] public bool SlenderCrystal { get; set; }
 	private readonly List<Transform3D> _rest = [];
 	private readonly List<float> _delays = [];
 	private ShaderMaterial _material;
@@ -55,7 +56,9 @@ public partial class CrystalField : Node3D
 		int groups = BaseCount + AdditionalPerLevel * (_level - 1);
 		int cluster = Cluster;
 		float width = Width * (1f + .1f * (_level - 1));
-		_crystals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = FacetedSpikeMesh.Create(new Vector3(width, 1, width), 1.7f, _material), InstanceCount = groups * cluster };
+		var crystalSize = new Vector3(width, 1, width);
+		Mesh crystalMesh = SlenderCrystal ? FacetedSpikeMesh.CreateCrystal(crystalSize, 1.7f, _material) : FacetedSpikeMesh.Create(crystalSize, 1.7f, _material);
+		_crystals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = crystalMesh, InstanceCount = groups * cluster };
 		AddChild(new MultiMeshInstance3D { Multimesh = _crystals, CastShadow = CastShadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
 		float height = Height + HeightPerLevel * (_level - 1);
 		for (int group = 0; group < groups; group++)
@@ -92,6 +95,16 @@ public partial class CrystalField : Node3D
 	/// </summary>
 	private Transform3D ClusterMember(int member, int size, float height, RandomNumberGenerator random)
 	{
+		if (SlenderCrystal)
+		{
+			if (member == 0) return new Transform3D(Basis.FromScale(new Vector3(1, height * random.RandfRange(.85f, 1.15f), 1)), Vector3.Zero);
+			float aroundCrystal = Mathf.Tau * (member - 1) / (size - 1) + random.RandfRange(-.25f, .9f);
+			Vector3 sideCrystal = new(Mathf.Cos(aroundCrystal), 0, Mathf.Sin(aroundCrystal));
+			var leanCrystal = new Basis(Vector3.Up.Cross(sideCrystal).Normalized(), random.RandfRange(.38f, .82f));
+			float bladeW = random.RandfRange(.55f, .78f);
+			var scaleCrystal = Basis.FromScale(new Vector3(bladeW, height * random.RandfRange(.32f, .72f), bladeW));
+			return new Transform3D(leanCrystal * new Basis(Vector3.Up, aroundCrystal * 2.3f) * scaleCrystal, sideCrystal * Width * .65f);
+		}
 		if (member == 0) return new Transform3D(Basis.FromScale(new Vector3(1, height * random.RandfRange(.6f, 1.15f), 1)), Vector3.Zero);
 		float around = Mathf.Tau * (member - 1) / (size - 1) + random.RandfRange(0, 1.4f);
 		Vector3 side = new(Mathf.Cos(around), 0, Mathf.Sin(around));

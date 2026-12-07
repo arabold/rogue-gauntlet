@@ -13,8 +13,8 @@ public class DamageNumberTest
 {
 	[TestCase(DamageOutcome.Damaged, 9.6f, DamageEmphasis.None, "10", DamageNumberKind.Damage)]
 	[TestCase(DamageOutcome.Damaged, 0.2f, DamageEmphasis.None, "1", DamageNumberKind.Damage)]
-	[TestCase(DamageOutcome.Damaged, 21f, DamageEmphasis.Critical | DamageEmphasis.Rear, "21", DamageNumberKind.Critical)]
-	[TestCase(DamageOutcome.Damaged, 14f, DamageEmphasis.Sneak, "14", DamageNumberKind.Emphasized)]
+	[TestCase(DamageOutcome.Damaged, 21f, DamageEmphasis.Critical | DamageEmphasis.Vulnerable, "21", DamageNumberKind.Critical)]
+	[TestCase(DamageOutcome.Damaged, 14f, DamageEmphasis.Vulnerable, "14", DamageNumberKind.Emphasized)]
 	[TestCase(DamageOutcome.Damaged, 15f, DamageEmphasis.Weak, "15 Weak", DamageNumberKind.Emphasized)]
 	[TestCase(DamageOutcome.Damaged, 5f, DamageEmphasis.Resisted, "5 Resisted", DamageNumberKind.Defended)]
 	[TestCase(DamageOutcome.Damaged, 8f, DamageEmphasis.Critical | DamageEmphasis.Resisted, "8 Resisted", DamageNumberKind.Critical)]
@@ -56,7 +56,7 @@ public class DamageNumberTest
 		});
 		var number = Floating(tree).Single(n => !floating.Contains(n));
 		AssertString(number.Label.Text).IsEqual("7");
-		AssertBool(number.Label.Modulate.IsEqualApprox(number.CriticalColor)).IsTrue();
+		AssertBool(number.Label.Modulate.IsEqualApprox(GamePalette.NumberCritical)).IsTrue();
 		Vector3 start = number.GlobalPosition;
 		AssertBool(start.Y > harness.PracticeTarget.GlobalPosition.Y + 2).IsTrue();
 

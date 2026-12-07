@@ -6,7 +6,12 @@ using System;
 public partial class AttackIndicatorComponent : MeshInstance3D
 {
 	private static readonly StringName ColorParameter = "color";
-	private static Shader _groundOverlay;
+	private static readonly StringName FillProgressParameter = "fill_progress";
+	private static readonly StringName StageParameter = "stage";
+	private static readonly StringName ShapeModeParameter = "shape_mode";
+	private static readonly StringName LaneWidthParameter = "lane_width";
+	private static readonly StringName ThreatLevelParameter = "threat_level";
+	private static Shader _shader;
 	private AttackIndicatorProfile _profile;
 	/// <summary>A floor overlay, so the warning reads on every tile, rug and stair; see ground_overlay.gdshaderinc.</summary>
 	private ShaderMaterial _material;
@@ -20,6 +25,9 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	private ArrayMesh _geometryMesh;
 	private AttackIndicatorFrame _geometry;
 	private (float Width, float StartLength, float Growth) _geometryProfile;
+
+	/// <summary>The shader's <c>shape_mode</c>; its mode 4, a lob's inward landing ring, is set by that ring's own scene.</summary>
+	private enum ShapeMode { DirectionalMelee, RadialOutward, ProjectileCone, ProjectileLane }
 	public bool IsCommitted => _lastStage is AttackIndicatorStage.Committed or AttackIndicatorStage.Attacking or AttackIndicatorStage.Released;
 
 	[Export]
@@ -90,11 +98,13 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		if (direction.LengthSquared() < 0.0001f) direction = Vector3.Forward;
 		Basis basis = Basis.LookingAt(direction.Normalized(), Vector3.Up);
 		GlobalTransform = new Transform3D(basis, frame.Origin + Vector3.Up * _profile.GroundOffset);
+		EnsureMaterial();
 		if (!HasSameGeometry(frame))
 		{
 			_geometryMesh ??= new ArrayMesh();
 			_geometryMesh.ClearSurfaces();
-			BuildMesh(_geometryMesh, frame);
+			_material.SetShaderParameter(ShapeModeParameter, (int)BuildMesh(_geometryMesh, frame));
+			_material.SetShaderParameter(LaneWidthParameter, _profile.ProjectileWidth);
 			_geometry = frame with
 			{
 				Execution = default,
@@ -105,15 +115,17 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		}
 		Mesh = _geometryMesh;
 		SetProcess(Engine.IsEditorHint());
-		EnsureMaterial();
-		SetColor(Tint(frame.ThreatTier));
 		float easedAimProgress = Mathf.Pow(Mathf.Clamp(frame.AimProgress, 0, 1), Mathf.Max(0.01f, _profile.AimConeGrowthExponent));
-		SetOpacity(frame.Stage switch
+		float opacity = frame.Stage switch
 		{
 			AttackIndicatorStage.Aiming => Mathf.Lerp(_profile.AimingStartOpacity, _profile.AimingOpacity, easedAimProgress),
 			AttackIndicatorStage.Committed => _profile.CommittedOpacity,
 			_ => _profile.AttackingOpacity
-		});
+		};
+		SetColor(GamePalette.Warning(frame.ThreatTier) with { A = Mathf.Clamp(opacity, 0, 1) });
+		_material.SetShaderParameter(FillProgressParameter, frame.Stage == AttackIndicatorStage.Aiming ? easedAimProgress : 1f);
+		_material.SetShaderParameter(StageParameter, (int)frame.Stage);
+		_material.SetShaderParameter(ThreatLevelParameter, (float)(int)frame.ThreatTier);
 		Visible = true;
 	}
 
@@ -157,22 +169,15 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	private void ApplyProfile()
 	{
 		if (_profile == null) { Clear(); return; }
-		if (_material != null) SetColor(_profile.NormalTint);
+		if (_material != null) SetColor(GamePalette.Warning(AttackThreatTier.Normal));
 	}
 
 	private void EnsureMaterial()
 	{
-		_groundOverlay ??= GD.Load<Shader>("res://scenes/effects/shaders/ground_overlay.gdshader");
-		_material ??= new ShaderMaterial { Shader = _groundOverlay };
+		_shader ??= GD.Load<Shader>("res://scenes/combat/attack_indicator.gdshader");
+		_material ??= new ShaderMaterial { Shader = _shader };
 		MaterialOverride = _material;
 	}
-
-	private Color Tint(AttackThreatTier tier) => tier switch
-	{
-		AttackThreatTier.Heavy => _profile.HeavyTint,
-		AttackThreatTier.Unblockable => _profile.UnblockableTint,
-		_ => _profile.NormalTint
-	};
 
 	private void SetOpacity(float opacity)
 	{
@@ -200,45 +205,97 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		return frame.Direction == _geometry.Direction && frame.Directions.AsSpan().SequenceEqual(_geometry.Directions);
 	}
 
-	private void BuildMesh(ArrayMesh mesh, in AttackIndicatorFrame frame)
+	private ShapeMode BuildMesh(ArrayMesh mesh, in AttackIndicatorFrame frame)
 	{
-		if (frame.IsProjectile)
+		if (!frame.IsProjectile) return AddSurface(mesh, frame.Footprint) ? ShapeMode.RadialOutward : ShapeMode.DirectionalMelee;
+		if (frame.Stage == AttackIndicatorStage.Aiming && frame.AimHalfAngleDegrees > 0)
 		{
-			if (frame.Stage == AttackIndicatorStage.Aiming && frame.AimHalfAngleDegrees > 0)
-			{
-				AddSurface(mesh, BuildAimCone(frame.Length, _profile.ProjectileWidth,
-					frame.AimHalfAngleDegrees, frame.AimProgress, _profile));
-			}
-			else
-			{
-				var basis = Basis.LookingAt(frame.Direction.Normalized(), Vector3.Up);
-				var directions = frame.Directions is { Length: > 0 } ? frame.Directions : [frame.Direction];
-				foreach (var lane in directions)
-				{
-					Vector3 local = basis.Inverse() * lane; local.Y = 0;
-					float angle = Mathf.Atan2(local.X, -local.Z);
-					Vector2[] points = BuildBar(frame.Length, _profile.ProjectileWidth);
-					for (int i = 0; i < points.Length; i++) points[i] = points[i].Rotated(angle);
-					AddSurface(mesh, points);
-				}
-			}
+			AddSurface(mesh, BuildAimCone(frame.Length, _profile.ProjectileWidth,
+				frame.AimHalfAngleDegrees, frame.AimProgress, _profile), isQuad: true);
+			return ShapeMode.ProjectileCone;
 		}
-		else AddSurface(mesh, frame.Footprint);
+		var basis = Basis.LookingAt(frame.Direction.Normalized(), Vector3.Up);
+		var directions = frame.Directions is { Length: > 0 } ? frame.Directions : [frame.Direction];
+		foreach (var lane in directions)
+		{
+			Vector3 local = basis.Inverse() * lane; local.Y = 0;
+			float angle = Mathf.Atan2(local.X, -local.Z);
+			Vector2[] points = BuildBar(frame.Length, _profile.ProjectileWidth);
+			for (int i = 0; i < points.Length; i++) points[i] = points[i].Rotated(angle);
+			AddSurface(mesh, points, isQuad: true);
+		}
+		return ShapeMode.ProjectileLane;
 	}
 
-	private static void AddSurface(ArrayMesh mesh, Vector2[] points)
+	private static bool AddSurface(ArrayMesh mesh, Vector2[] points, bool isQuad = false)
 	{
-		if (points == null || points.Length < 3) return;
-		var vertices = new Vector3[points.Length];
-		for (int i = 0; i < points.Length; i++) vertices[i] = new Vector3(points[i].X, 0, points[i].Y);
-		var indices = new int[(points.Length - 2) * 3];
-		for (int i = 1; i < points.Length - 1; i++)
+		if (points == null || points.Length < 3) return false;
+		int count = points.Length;
+		var vertices = new Vector3[count + 1];
+		var uvs = new Vector2[count + 1];
+		var uv2s = new Vector2[count + 1];
+		Vector2 center = Vector2.Zero;
+		float minX = points[0].X, maxX = points[0].X, minY = points[0].Y, maxY = points[0].Y;
+		for (int i = 0; i < count; i++)
 		{
-			int at = (i - 1) * 3; indices[at] = 0; indices[at + 1] = i; indices[at + 2] = i + 1;
+			Vector2 pt = points[i];
+			vertices[i] = new Vector3(pt.X, 0, pt.Y);
+			center += pt;
+			if (pt.X < minX) minX = pt.X;
+			if (pt.X > maxX) maxX = pt.X;
+			if (pt.Y < minY) minY = pt.Y;
+			if (pt.Y > maxY) maxY = pt.Y;
+		}
+		center /= count;
+		vertices[count] = new Vector3(center.X, 0, center.Y);
+
+		float length = isQuad && count == 4
+			? Mathf.Max(0.05f, points[0].Lerp(points[1], 0.5f).DistanceTo(points[2].Lerp(points[3], 0.5f)))
+			: Mathf.Max(0.05f, maxY - minY);
+		float width = Mathf.Max(0.05f, maxX - minX);
+		bool isRadial = !isQuad && minY < -0.1f && maxY > 0.1f && center.Length() < 0.2f * Mathf.Max(width, length);
+
+		if (isQuad && count == 4)
+		{
+			uvs[0] = new Vector2(0f, 0f);
+			uvs[1] = new Vector2(1f, 0f);
+			uvs[2] = new Vector2(1f, 1f);
+			uvs[3] = new Vector2(0f, 1f);
+			uvs[4] = new Vector2(0.5f, 0.5f);
+		}
+		else if (isRadial)
+		{
+			float halfWidth = width * 0.5f;
+			float halfLength = length * 0.5f;
+			for (int i = 0; i < count; i++)
+				uvs[i] = new Vector2((points[i].X - center.X) / halfWidth, (points[i].Y - center.Y) / halfLength);
+			uvs[count] = Vector2.Zero;
+		}
+		else
+		{
+			for (int i = 0; i < count; i++)
+				uvs[i] = new Vector2(Mathf.Clamp((points[i].X - minX) / width, 0f, 1f), Mathf.Clamp((maxY - points[i].Y) / length, 0f, 1f));
+			uvs[count] = new Vector2(Mathf.Clamp((center.X - minX) / width, 0f, 1f), Mathf.Clamp((maxY - center.Y) / length, 0f, 1f));
+		}
+
+		for (int i = 0; i < count; i++) uv2s[i] = new Vector2(1f, length);
+		uv2s[count] = new Vector2(0f, length);
+
+		var indices = new int[count * 3];
+		for (int i = 0; i < count; i++)
+		{
+			int at = i * 3;
+			indices[at] = count;
+			indices[at + 1] = i;
+			indices[at + 2] = (i + 1) % count;
 		}
 		using var arrays = new Godot.Collections.Array(); arrays.Resize((int)Mesh.ArrayType.Max);
-		arrays[(int)Mesh.ArrayType.Vertex] = vertices; arrays[(int)Mesh.ArrayType.Index] = indices;
+		arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+		arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+		arrays[(int)Mesh.ArrayType.TexUV2] = uv2s;
+		arrays[(int)Mesh.ArrayType.Index] = indices;
 		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+		return isRadial;
 	}
 
 	private static Vector2[] BuildBar(float length, float width) =>

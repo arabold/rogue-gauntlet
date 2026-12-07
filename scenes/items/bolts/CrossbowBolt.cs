@@ -30,10 +30,14 @@ public partial class CrossbowBolt : Item
 	/// <summary>What the bolt does to what it damages besides its hit: the fire bolt burns, the frost bolt chills, the
 	/// shock bolt staggers.</summary>
 	[Export] public Effect[] Effects { get; set => SetValue(ref field, value ?? []); } = [];
-	/// <summary>What the bolt does, as a colored line icon in the style of the monsters' attack cues (<c>scenes/combat/cue_icons/</c>).</summary>
+	/// <summary>
+	/// What the bolt does, as a line icon in the style of the monsters' attack cues (<c>scenes/combat/cue_icons/</c>). An
+	/// elemental bolt's is drawn white and takes its element's tint, as a crystal's badge does; the others keep their cream.
+	/// </summary>
 	[Export] public Texture2D Badge { get; set => SetValue(ref field, value); }
 
 	public override Texture2D EffectIcon => Badge;
+	public override Color EffectIconTint => GamePalette.Element(Element);
 
 	public CrossbowBolt()
 	{

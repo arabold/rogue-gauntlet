@@ -1,4 +1,4 @@
-[gd_scene load_steps=74 format=3]
+[gd_scene load_steps=75 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/attack_cue.tscn" id="attack_cue"]
 [ext_resource type="PackedScene" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
@@ -62,10 +62,12 @@
 
 [ext_resource type="Script" path="res://scenes/player/BuffController.cs" id="status_controller"]
 [ext_resource type="Script" path="res://scenes/components/SpellCaster.cs" id="spell_caster_script"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/cast/spell_cast_flare.tscn" id="cast_flare"]
 [ext_resource type="Script" path="res://scenes/enemies/ActorStatsComponent.cs" id="actor_stats_script"]
 [ext_resource type="Script" path="res://scenes/components/FrozenStatusComponent.cs" id="frozen_driver"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/frozen.tres" id="frozen_condition"]
 [ext_resource type="Resource" path="res://scenes/effects/world/frozen/frozen.tres" id="frozen_effect"]
+[ext_resource type="Resource" path="res://scenes/effects/world/dazed/dazed.tres" id="dazed_effect"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/iron_skin_status.tscn" id="iron_status"]
 [ext_resource type="PackedScene" path="res://scenes/components/stone_skin_status.tscn" id="stone_status"]
@@ -264,6 +266,7 @@ HealthComponent = NodePath("../HealthComponent")
 
 [node name="SpellCaster" type="Node" parent="."]
 script = ExtResource("spell_caster_script")
+CastFlareScene = ExtResource("cast_flare")
 
 [node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("Cue", "AnimationComponent", "MeleeDetector", "ActionGate", "Indicator", "VisualMotion")]
 Cue = NodePath("../AttackCue")
@@ -483,9 +486,10 @@ Invisibility = NodePath("../InvisibilityComponent")
 [node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
 script = ExtResource("vfx_surface")
 Target = NodePath("../Pivot")
-[node name="WorldEffects" parent="." node_paths=PackedStringArray("SurfaceController", "Health") instance=ExtResource("vfx_host")]
+[node name="WorldEffects" parent="." node_paths=PackedStringArray("SurfaceController", "Health", "OverheadAnchor") instance=ExtResource("vfx_host")]
 SurfaceController = NodePath("../SurfaceAppearanceController")
 Health = NodePath("../HealthComponent")
+OverheadAnchor = NodePath("../Nameplate")
 
 [node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "Movement", "SurfaceAppearance", "VisualMotion", "Invisibility")]
 script = ExtResource("combat_feedback_script")
@@ -520,6 +524,7 @@ ActionGate = NodePath("../ActorActionGateComponent")
 Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 Effects = NodePath("../WorldEffects")
 Appearance = ExtResource("frozen_effect")
+IncapacitatedAppearance = ExtResource("dazed_effect")
 Health = NodePath("../HealthComponent")
 
 [node name="IronSkinStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("iron_status")]

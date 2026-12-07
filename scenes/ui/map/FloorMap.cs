@@ -1,26 +1,13 @@
 using System.Collections.Generic;
 using Godot;
 
-/// <summary>A projected view of explored floor tiles and a small set of live navigation markers.</summary>
+/// <summary>A projected view of explored floor tiles and a small set of live navigation markers, in the theme's map colors (<see cref="GamePalette"/>).</summary>
 public partial class FloorMap : Control
 {
 	[Export] public Control Markers { get; set; }
 	[Export(PropertyHint.Range, "8,96,1")] public float MaxTilePixels { get; set; } = 42f;
 	/// <summary>Sideways variation of the hand-drawn wall strokes, in tiles.</summary>
 	[Export(PropertyHint.Range, "0,0.2,0.01")] public float WallWaviness { get; set; } = 0.11f;
-
-	[ExportGroup("Palette")]
-	[Export] public Color FloorColor { get; set; } = new(0.94f, 0.83f, 0.65f, 0.31f);
-	[Export] public Color LakeColor { get; set; } = new(0.24f, 0.52f, 0.64f, 0.36f);
-	[Export] public Color LavaColor { get; set; } = new(0.92f, 0.34f, 0.12f, 0.42f);
-	[Export] public Color ShoreColor { get; set; } = new(0.95f, 0.83f, 0.63f, 0.36f);
-	[Export] public Color OutlineColor { get; set; } = new(0.95f, 0.83f, 0.63f, 0.76f);
-	[Export] public Color ClosedDoorColor { get; set; } = new(1f, 0.62f, 0.43f, 0.97f);
-	[Export] public Color InkColor { get; set; } = new(0.075f, 0.06f, 0.045f, 0.88f);
-	[Export] public Color PlayerColor { get; set; } = new(0.74f, 1f, 0.88f);
-	[Export] public Color StairsColor { get; set; } = new(0.74f, 0.9f, 1f);
-	[Export] public Color LockColor { get; set; } = new(1f, 0.66f, 0.43f);
-	[Export] public Color LootColor { get; set; } = new(1f, 0.86f, 0.51f, 0.89f);
 
 	private enum MarkerKind { Ascent, Descent, Lock, Loot }
 
@@ -281,18 +268,18 @@ public partial class FloorMap : Control
 		DrawSetTransformMatrix(_tileToScreen);
 		if (_basinTiles.Count > 0)
 		{
-			DrawTiles(_basinTiles, _basinKind == BasinKind.Lava ? LavaColor : LakeColor);
+			DrawTiles(_basinTiles, _basinKind == BasinKind.Lava ? GamePalette.MapLava : GamePalette.MapLake);
 		}
-		DrawTiles(_tiles, FloorColor);
+		DrawTiles(_tiles, GamePalette.MapFloor);
 		DrawSetTransformMatrix(Transform2D.Identity);
 		if (_screenShoreEdges.Length > 0)
 		{
-			DrawMultiline(_screenShoreEdges, ShoreColor, 1.5f, antialiased: true);
+			DrawMultiline(_screenShoreEdges, GamePalette.MapShore, 1.5f, antialiased: true);
 		}
 		if (_screenEdges.Length > 0)
 		{
-			DrawMultiline(_screenEdges, InkColor, 5f, antialiased: true);
-			DrawMultiline(_screenEdges, OutlineColor, 2.2f, antialiased: true);
+			DrawMultiline(_screenEdges, GamePalette.MapInk, 5f, antialiased: true);
+			DrawMultiline(_screenEdges, GamePalette.MapOutline, 2.2f, antialiased: true);
 		}
 
 		void DrawTiles(List<(Vector2I Position, ImageTexture Feather)> tiles, Color color)
@@ -355,8 +342,8 @@ public partial class FloorMap : Control
 		{
 			Vector2 from = Project(start);
 			Vector2 to = Project(end);
-			Markers.DrawLine(from, to, InkColor, 7f, antialiased: true);
-			Markers.DrawLine(from, to, ClosedDoorColor, 3.4f, antialiased: true);
+			Markers.DrawLine(from, to, GamePalette.MapInk, 7f, antialiased: true);
+			Markers.DrawLine(from, to, GamePalette.MapClosedDoor, 3.4f, antialiased: true);
 		}
 		foreach (var (position, kind) in _markers)
 		{
@@ -365,24 +352,24 @@ public partial class FloorMap : Control
 			{
 				case MarkerKind.Ascent:
 				case MarkerKind.Descent:
-					Markers.DrawCircle(Vector2.Zero, 10f, InkColor, antialiased: true);
-					Markers.DrawMultiline(StairArrow, StairsColor, 2.3f, antialiased: true);
+					Markers.DrawCircle(Vector2.Zero, 10f, GamePalette.MapInk, antialiased: true);
+					Markers.DrawMultiline(StairArrow, GamePalette.MapStairs, 2.3f, antialiased: true);
 					break;
 				case MarkerKind.Lock:
-					Markers.DrawCircle(Vector2.Zero, 10f, InkColor, antialiased: true);
-					Markers.DrawArc(new Vector2(0, -2), 3.5f, Mathf.Pi, Mathf.Tau, 10, LockColor, 1.8f, antialiased: true);
-					Markers.DrawRect(new Rect2(-5, -2, 10, 8), LockColor);
-					Markers.DrawCircle(new Vector2(0, 2), 1.3f, InkColor, antialiased: true);
+					Markers.DrawCircle(Vector2.Zero, 10f, GamePalette.MapInk, antialiased: true);
+					Markers.DrawArc(new Vector2(0, -2), 3.5f, Mathf.Pi, Mathf.Tau, 10, GamePalette.MapLock, 1.8f, antialiased: true);
+					Markers.DrawRect(new Rect2(-5, -2, 10, 8), GamePalette.MapLock);
+					Markers.DrawCircle(new Vector2(0, 2), 1.3f, GamePalette.MapInk, antialiased: true);
 					break;
 				case MarkerKind.Loot:
-					Markers.DrawCircle(Vector2.Zero, 6f, InkColor, antialiased: true);
-					Markers.DrawPolyline(LootDiamond, LootColor, 2f, antialiased: true);
+					Markers.DrawCircle(Vector2.Zero, 6f, GamePalette.MapInk, antialiased: true);
+					Markers.DrawPolyline(LootDiamond, GamePalette.MapLoot, 2f, antialiased: true);
 					break;
 			}
 		}
 		Markers.DrawSetTransform(_tiles.Count == 0 ? Size * 0.5f : Project(_playerPosition));
-		Markers.DrawCircle(Vector2.Zero, 10f, InkColor, antialiased: true);
-		Markers.DrawCircle(Vector2.Zero, 7.5f, PlayerColor, filled: false, width: 2.2f, antialiased: true);
-		Markers.DrawCircle(Vector2.Zero, 3f, PlayerColor, antialiased: true);
+		Markers.DrawCircle(Vector2.Zero, 10f, GamePalette.MapInk, antialiased: true);
+		Markers.DrawCircle(Vector2.Zero, 7.5f, GamePalette.MapHero, filled: false, width: 2.2f, antialiased: true);
+		Markers.DrawCircle(Vector2.Zero, 3f, GamePalette.MapHero, antialiased: true);
 	}
 }

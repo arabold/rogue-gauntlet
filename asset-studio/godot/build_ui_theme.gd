@@ -10,13 +10,82 @@ const UID := "uid://b0hdi5gdamdfw"
 const KIT := "res://assets/ui-kit/"
 
 const INK := Color("120b06")
-const CREAM := Color("f7ecd2")
 const MUTED := Color("cdbb9a")
-const GOLD := Color("e9c06a")
 const GOLD_TEXT := Color("3a2408")
-const DANGER := Color("ff8f7a")
-const EXPOSED := Color("e0761e")
 const SHADOW := Color(0, 0, 0, 0.6)
+
+## Every color that carries meaning in play, by meaning (docs/specs/color-scheme-plan.md). Each entry becomes a color
+## of the theme's GamePalette type, which code reads through GamePalette (scenes/ui/GamePalette.cs), and the labels and
+## bars below are built from the same entries. Shaders and VFX resources cannot read the theme; scripts/palette_audit.py
+## lists their colors against these entries.
+const PALETTE := {
+	# The interface's own text and accents.
+	"ui_cream": Color("f7ecd2"),
+	"ui_gold": Color("e9c06a"),
+	"harm_text": Color("ff8f7a"),
+	# Bars. A Vulnerable monster's health fill takes the Vulnerable orange; its poise meter is defense steel.
+	"health_fill": Color("c8322b"),
+	"mana_fill": Color("2f6fd6"),
+	"vulnerable_fill": Color("e0761e"),
+	"poise_fill": Color("d6d9e0"),
+	# Floating combat numbers, by outcome.
+	"number_damage": Color(1, 0.97, 0.92),
+	"number_critical": Color(1, 0.82, 0.2),
+	"number_vulnerable": Color("ff8c33"),
+	"number_defended": Color(0.7, 0.72, 0.78),
+	"number_evaded": Color(0.6, 0.82, 1),
+	# Costs, refusals and item lines.
+	"mana_text": Color("8fb8ff"),
+	"refusal": Color(1, 0.35, 0.35),
+	"cursed_text": Color("e05252"),
+	"uncursed_text": Color(0.7, 0.7, 0.7),
+	# Item quality and loot.
+	"quality_poor": Color("8f8f8f"),
+	"quality_neutral": Color("dfe4ea"),
+	"quality_magic": Color("4caf50"),
+	"quality_rare": Color("3b82f6"),
+	"loot_gold": Color("ffcf40"),
+	# Element badge tints.
+	"element_fire": Color("ff5a24"),
+	"element_water": Color("1a8ad6"),
+	"element_air": Color("b0f2e4"),
+	"element_earth": Color("b8915a"),
+	# Arcane: the spells without an element (magic missile, teleport, paralysis), as a cast flare.
+	"arcane": Color("9e59f2"),
+	# Message feed lines.
+	"feed_info": Color(0.89, 0.91, 0.94),
+	"feed_discovery": Color(0.22, 0.74, 0.97),
+	"feed_experience": Color(0.75, 0.52, 0.99),
+	"feed_gold": Color(0.98, 0.8, 0.08),
+	"feed_pickup": Color(0.43, 0.91, 0.72),
+	"feed_equipment": Color(0.58, 0.77, 0.99),
+	"feed_warning": Color(0.98, 0.57, 0.24),
+	"feed_error": Color(0.97, 0.44, 0.44),
+	"feed_keyword": Color(1, 1, 1),
+	# Floor warnings, by whether a block holds: yellow it does, red it does not (Heavy breaks the guard, Unblockable
+	# passes it, a gaze is escaped by turning away); whether a red attack can be parried is learned per monster.
+	"warning_blockable": Color("ffe14d"),
+	"warning_unblockable": Color("ff3b2e"),
+	# Weapon feedback and silhouettes.
+	"hit_flash": Color(1, 0.42, 0.3),
+	# A critical or Vulnerable weapon hit's flash: a pale gold beside the critical number's. Spell hits flash in their element.
+	"hit_flash_emphasis": Color(1, 0.88, 0.45),
+	"swoosh": Color(0.65, 0.9, 1, 0.7),
+	"swoosh_slam": Color(0.92, 0.86, 0.74, 0.85),
+	"xray_hostile": Color(1, 0.32, 0.32, 0.85),
+	# The floor map: terrain, then markers.
+	"map_floor": Color(0.94, 0.83, 0.65, 0.31),
+	"map_lake": Color(0.24, 0.52, 0.64, 0.36),
+	"map_lava": Color(0.92, 0.34, 0.12, 0.42),
+	"map_shore": Color(0.95, 0.83, 0.63, 0.36),
+	"map_outline": Color(0.95, 0.83, 0.63, 0.76),
+	"map_ink": Color(0.075, 0.06, 0.045, 0.88),
+	"map_closed_door": Color(1, 0.62, 0.43, 0.97),
+	"map_hero": Color(0.74, 1, 0.88),
+	"map_stairs": Color(0.74, 0.9, 1),
+	"map_lock": Color(1, 0.66, 0.43),
+	"map_loot": Color(1, 0.86, 0.51, 0.89),
+}
 
 var display: FontVariation
 var display_semi: FontVariation
@@ -56,6 +125,8 @@ func _init() -> void:
 	_scrollbars(theme)
 	_popups(theme)
 	_windows(theme)
+	for entry: String in PALETTE:
+		theme.set_color(entry, "GamePalette", PALETTE[entry])
 
 	var error := ResourceSaver.save(theme, PATH)
 	# The saver writes no header UID for a fresh resource; project.godot's gui/theme/custom references this one.
@@ -91,26 +162,26 @@ func glow() -> StyleBoxTexture:
 
 
 func _labels(theme: Theme) -> void:
-	theme.set_color("font_color", "Label", CREAM)
+	theme.set_color("font_color", "Label", PALETTE.ui_cream)
 	theme.set_color("font_outline_color", "Label", INK)
 	theme.set_color("font_shadow_color", "Label", SHADOW)
 	theme.set_constant("outline_size", "Label", 4)
 	theme.set_constant("shadow_offset_y", "Label", 2)
 
 	# The type scale: display, title and heading in the serif; body, captions and small caps in the sans.
-	_label_variation(theme, "DisplayLabel", display, 120, CREAM, 10)
-	_label_variation(theme, "TitleLabel", display, 64, CREAM, 8)
-	_label_variation(theme, "HeaderLabel", display, 44, CREAM, 6)
-	_label_variation(theme, "AccentLabel", display, 32, GOLD, 5)
+	_label_variation(theme, "DisplayLabel", display, 120, PALETTE.ui_cream, 10)
+	_label_variation(theme, "TitleLabel", display, 64, PALETTE.ui_cream, 8)
+	_label_variation(theme, "HeaderLabel", display, 44, PALETTE.ui_cream, 6)
+	_label_variation(theme, "AccentLabel", display, 32, PALETTE.ui_gold, 5)
 	_label_variation(theme, "CaptionLabel", body, 24, MUTED, 4)
 	_label_variation(theme, "SmallCapsLabel", body_strong, 20, MUTED, 4)
-	_label_variation(theme, "DangerTitleLabel", display, 64, DANGER, 8)
-	_label_variation(theme, "WarningLabel", body_strong, 24, DANGER, 4)
+	_label_variation(theme, "DangerTitleLabel", display, 64, PALETTE.harm_text, 8)
+	_label_variation(theme, "WarningLabel", body_strong, 24, PALETTE.harm_text, 4)
 	# A stat's value in the run menu, and the gold bonus gear adds to it.
-	_label_variation(theme, "ValueLabel", display, 30, CREAM, 5)
-	_label_variation(theme, "BonusLabel", body_strong, 22, GOLD, 4)
+	_label_variation(theme, "ValueLabel", display, 30, PALETTE.ui_cream, 5)
+	_label_variation(theme, "BonusLabel", body_strong, 22, PALETTE.ui_gold, 4)
 	# Numbers on the game: bar values, stack counts and costs.
-	_label_variation(theme, "CountLabel", body_strong, 22, CREAM, 5)
+	_label_variation(theme, "CountLabel", body_strong, 22, PALETTE.ui_cream, 5)
 	# Floating world text in the menu buttons' serif. All of it, item and enemy names, prompts, notices and objectives,
 	# shares one size; combat numbers are larger because they vanish within a second.
 	_world_label_variation(theme, "WorldLabel", 32, 8)
@@ -143,7 +214,7 @@ func _world_label_variation(theme: Theme, name: String, size: int, outline: int)
 
 
 func _buttons(theme: Theme) -> void:
-	_plaque(theme, "Button", "button", CREAM, INK, 5)
+	_plaque(theme, "Button", "button", PALETTE.ui_cream, INK, 5)
 	theme.set_type_variation("PrimaryButton", "Button")
 	_plaque(theme, "PrimaryButton", "button_primary", GOLD_TEXT, INK, 0)
 
@@ -185,7 +256,7 @@ func _buttons(theme: Theme) -> void:
 	theme.set_color("font_color", "TabButton", Color("b9a27c"))
 	theme.set_color("font_focus_color", "TabButton", Color("b9a27c"))
 	for state in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		theme.set_color(state, "TabButton", CREAM)
+		theme.set_color(state, "TabButton", PALETTE.ui_cream)
 	theme.set_color("font_outline_color", "TabButton", INK)
 	theme.set_constant("outline_size", "TabButton", 6)
 
@@ -202,7 +273,7 @@ func _buttons(theme: Theme) -> void:
 	theme.set_font("font", "CardButton", body_strong)
 	theme.set_font_size("font_size", "CardButton", 26)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-		theme.set_color(state, "CardButton", CREAM)
+		theme.set_color(state, "CardButton", PALETTE.ui_cream)
 	theme.set_color("font_disabled_color", "CardButton", Color(MUTED, 0.5))
 	theme.set_color("font_outline_color", "CardButton", INK)
 	theme.set_constant("outline_size", "CardButton", 4)
@@ -269,7 +340,7 @@ func _bars(theme: Theme) -> void:
 	theme.set_stylebox("background", "ProgressBar", track)
 	theme.set_stylebox("fill", "ProgressBar", _bar_fill(Color("c99a42")))
 	theme.set_font("font", "ProgressBar", body_strong)
-	theme.set_color("font_color", "ProgressBar", CREAM)
+	theme.set_color("font_color", "ProgressBar", PALETTE.ui_cream)
 	theme.set_color("font_outline_color", "ProgressBar", INK)
 	theme.set_constant("outline_size", "ProgressBar", 4)
 	# A hairline bar for XP and small cooldowns: no frame, a gold fill on a dark track.
@@ -278,7 +349,7 @@ func _bars(theme: Theme) -> void:
 	thin_track.bg_color = Color("18110b", 0.85)
 	thin_track.set_corner_radius_all(3)
 	var thin_fill := StyleBoxFlat.new()
-	thin_fill.bg_color = GOLD
+	thin_fill.bg_color = PALETTE.ui_gold
 	thin_fill.set_corner_radius_all(3)
 	theme.set_stylebox("background", "ThinBar", thin_track)
 	theme.set_stylebox("fill", "ThinBar", thin_fill)
@@ -289,7 +360,7 @@ func _bars(theme: Theme) -> void:
 	veil.set_corner_radius_all(8)
 	theme.set_stylebox("background", "CooldownBar", StyleBoxEmpty.new())
 	theme.set_stylebox("fill", "CooldownBar", veil)
-	for pair in [["HealthBar", Color("c8322b")], ["ManaBar", Color("2f6fd6")]]:
+	for pair in [["HealthBar", PALETTE.health_fill], ["ManaBar", PALETTE.mana_fill]]:
 		theme.set_type_variation(pair[0], "ProgressBar")
 		theme.set_stylebox("fill", pair[0], _bar_fill(pair[1]))
 
@@ -307,13 +378,16 @@ func _bars(theme: Theme) -> void:
 	var empty := StyleBoxEmpty.new()
 	theme.set_type_variation("EnemyPoiseFill", "ThinBar")
 	theme.set_stylebox("background", "EnemyPoiseFill", empty)
+	var poise_fill := thin_fill.duplicate() as StyleBoxFlat
+	poise_fill.bg_color = PALETTE.poise_fill
+	theme.set_stylebox("fill", "EnemyPoiseFill", poise_fill)
 	theme.set_type_variation("EnemyHealthFill", "HealthBar")
 	theme.set_stylebox("background", "EnemyHealthFill", empty)
-	# An exposed monster's fill turns the orange of the rear hits it now takes (FloatingHealthBar picks it).
-	var exposed_fill := _bar_fill(EXPOSED)
-	theme.set_type_variation("ExposedHealthFill", "EnemyHealthFill")
-	theme.set_stylebox("fill", "ExposedHealthFill", exposed_fill)
-	for look in [["EnemyHealthFill", theme.get_stylebox("fill", "HealthBar")], ["ExposedHealthFill", exposed_fill]]:
+	# A Vulnerable monster's fill turns the orange of the bonus every hit now takes (FloatingHealthBar picks it).
+	var vulnerable_fill := _bar_fill(PALETTE.vulnerable_fill)
+	theme.set_type_variation("VulnerableHealthFill", "EnemyHealthFill")
+	theme.set_stylebox("fill", "VulnerableHealthFill", vulnerable_fill)
+	for look in [["EnemyHealthFill", theme.get_stylebox("fill", "HealthBar")], ["VulnerableHealthFill", vulnerable_fill]]:
 		var base: String = look[0]
 		var base_fill := look[1] as StyleBoxFlat
 		for ends in [["Left", false, true], ["Center", true, true], ["Right", true, false]]:
@@ -344,7 +418,7 @@ func _scrollbars(theme: Theme) -> void:
 		track.set_corner_radius_all(8)
 		track.set_content_margin_all(4)
 		theme.set_stylebox("scroll", type, track)
-		for state in [["grabber", Color("6b4a22")], ["grabber_highlight", Color("a77a35")], ["grabber_pressed", Color("e9c06a")]]:
+		for state in [["grabber", Color("6b4a22")], ["grabber_highlight", Color("a77a35")], ["grabber_pressed", PALETTE.ui_gold]]:
 			var grabber := StyleBoxFlat.new()
 			grabber.bg_color = state[1]
 			grabber.set_corner_radius_all(8)
@@ -358,7 +432,7 @@ func _popups(theme: Theme) -> void:
 	var hover := StyleBoxFlat.new()
 	hover.bg_color = Color("8a5f24")
 	hover.set_border_width_all(2)
-	hover.border_color = GOLD
+	hover.border_color = PALETTE.ui_gold
 	hover.set_corner_radius_all(8)
 	hover.expand_margin_left = 6
 	hover.expand_margin_right = 6
@@ -367,7 +441,7 @@ func _popups(theme: Theme) -> void:
 	theme.set_constant("item_end_padding", "PopupMenu", 10)
 	theme.set_font("font", "PopupMenu", body_strong)
 	theme.set_font_size("font_size", "PopupMenu", 26)
-	theme.set_color("font_color", "PopupMenu", CREAM)
+	theme.set_color("font_color", "PopupMenu", PALETTE.ui_cream)
 	theme.set_color("font_hover_color", "PopupMenu", Color("fff6dc"))
 	theme.set_color("font_disabled_color", "PopupMenu", Color(MUTED, 0.5))
 	theme.set_color("font_outline_color", "PopupMenu", INK)
@@ -377,7 +451,7 @@ func _popups(theme: Theme) -> void:
 	theme.set_stylebox("panel", "TooltipPanel", kit("card", Vector4(24, 24, 24, 24), Vector4(18, 12, 18, 14)))
 	theme.set_font("font", "TooltipLabel", body)
 	theme.set_font_size("font_size", "TooltipLabel", 24)
-	theme.set_color("font_color", "TooltipLabel", CREAM)
+	theme.set_color("font_color", "TooltipLabel", PALETTE.ui_cream)
 
 
 func _windows(theme: Theme) -> void:
@@ -391,7 +465,7 @@ func _windows(theme: Theme) -> void:
 	theme.set_stylebox("embedded_unfocused_border", "Window", frame)
 	theme.set_font("title_font", "Window", display)
 	theme.set_font_size("title_font_size", "Window", 34)
-	theme.set_color("title_color", "Window", CREAM)
+	theme.set_color("title_color", "Window", PALETTE.ui_cream)
 	theme.set_color("title_outline_modulate", "Window", INK)
 	theme.set_constant("title_outline_size", "Window", 6)
 	theme.set_constant("title_height", "Window", 52)

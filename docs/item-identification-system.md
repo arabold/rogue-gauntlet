@@ -82,7 +82,7 @@ Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealC
 - `AreStatsKnown(item)` additionally needs the item's own attributes, which unidentified Magic and Rare items hide along with their affixes and rolled value. It gates `ItemDetailsView`'s stat lines, which show "Unidentified" instead. The name is then just the quality word and base name: "Magic Broadsword", or "Magic Ring of Strength" once another ring revealed the type.
 - `IsFullyIdentified(item)` also needs the curse status. It is what makes an item a valid target for the scroll of identify.
 
-`EquipableItem.CurseStatusKnown` gates the "Cursed"/"Uncursed" line under the item's name, the penalty lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `ItemQualityPalette` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).
+`EquipableItem.CurseStatusKnown` gates the "Cursed"/"Uncursed" line under the item's name, the penalty lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `GamePalette.Quality` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).
 
 ## Scrolls and targeting
 

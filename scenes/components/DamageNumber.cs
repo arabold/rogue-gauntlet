@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Visual category of a floating combat number; each has its own color and size.</summary>
+/// <summary>Visual category of a floating combat number; each has its own color (<see cref="GamePalette"/>) and size.</summary>
 public enum DamageNumberKind { Damage, Critical, Emphasized, Defended, Evaded }
 
 /// <summary>
@@ -19,12 +19,7 @@ public partial class DamageNumber : Node3D, IPooledNode
 	/// <summary>Share of the lifetime spent fully visible before fading out.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float FadeStart { get; set; } = 0.55f;
 
-	[ExportGroup("Palette")]
-	[Export] public Color DamageColor { get; set; } = new(1f, 0.97f, 0.92f);
-	[Export] public Color CriticalColor { get; set; } = new(1f, 0.82f, 0.2f);
-	[Export] public Color EmphasizedColor { get; set; } = new(1f, 0.55f, 0.2f);
-	[Export] public Color DefendedColor { get; set; } = new(0.7f, 0.72f, 0.78f);
-	[Export] public Color EvadedColor { get; set; } = new(0.6f, 0.82f, 1f);
+	[ExportGroup("Sizes")]
 	[Export] public float CriticalScale { get; set; } = 1.45f;
 	[Export] public float EmphasizedScale { get; set; } = 1.2f;
 	[Export] public float MutedScale { get; set; } = 0.85f;
@@ -37,8 +32,9 @@ public partial class DamageNumber : Node3D, IPooledNode
 
 	/// <summary>
 	/// The number or word a resolved contact shows, or false when it shows nothing (filtered contacts).
-	/// Damage rounds to whole points and never shows 0 for a hit that did damage; an element the defender is weak to or
-	/// resists names itself after the number ("12 Weak"), and a resisted hit reads muted unless it was critical.
+	/// Damage rounds to whole points and never shows 0 for a hit that did damage; a hit with the Vulnerable bonus or on a
+	/// weakness reads Vulnerable orange; an element the defender is weak to or resists names itself after the number
+	/// ("12 Weak"), and a resisted hit reads muted unless it was critical.
 	/// </summary>
 	public static bool TryDescribe(DamageOutcome outcome, float amount, DamageEmphasis emphasis, out string text, out DamageNumberKind kind)
 	{
@@ -74,11 +70,11 @@ public partial class DamageNumber : Node3D, IPooledNode
 	{
 		(_color, _scale) = kind switch
 		{
-			DamageNumberKind.Critical => (CriticalColor, CriticalScale),
-			DamageNumberKind.Emphasized => (EmphasizedColor, EmphasizedScale),
-			DamageNumberKind.Defended => (DefendedColor, MutedScale),
-			DamageNumberKind.Evaded => (EvadedColor, MutedScale),
-			_ => (DamageColor, 1f)
+			DamageNumberKind.Critical => (GamePalette.NumberCritical, CriticalScale),
+			DamageNumberKind.Emphasized => (GamePalette.NumberVulnerable, EmphasizedScale),
+			DamageNumberKind.Defended => (GamePalette.NumberDefended, MutedScale),
+			DamageNumberKind.Evaded => (GamePalette.NumberEvaded, MutedScale),
+			_ => (GamePalette.NumberDamage, 1f)
 		};
 		Label.Text = text;
 		_start = position;

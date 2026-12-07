@@ -45,8 +45,17 @@ public partial class OcclusionXrayComponent : Node
 		set { field = value; if (IsNodeReady()) Evaluate(); }
 	}
 	private static readonly StringName GroundHeightParameter = "xray_ground_height";
-	/// <summary>Silhouette tint (alpha is honored; the shader fades it further with distance).</summary>
-	[Export] public Color XrayColor { get; set; } = new(1f, 0.35f, 0.35f, 0.85f);
+	/// <summary>
+	/// Silhouette tint (alpha is honored; the shader fades it further with distance): a hostile's by default, an item's
+	/// loot color when its owner sets one. Theme-owned (<see cref="GamePalette"/>), so no scene saves a copy; a component
+	/// with an <see cref="OcclusionMaterial"/> draws in that material's own color.
+	/// </summary>
+	public Color XrayColor
+	{
+		get => _xrayColor ?? GamePalette.XrayHostile;
+		set => _xrayColor = value;
+	}
+	private Color? _xrayColor;
 	/// <summary>Which debug toggle enables this component.</summary>
 	[Export] public XrayCategory Category { get; set; } = XrayCategory.Monster;
 

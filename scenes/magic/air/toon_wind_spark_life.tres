@@ -1,0 +1,8 @@
+[gd_resource type="GradientTexture1D" format=3]
+
+[sub_resource type="Gradient" id="spark_life"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.95, 1, 0.99, 1, 0.56, 0.92, 0.9, 1, 0.28, 0.72, 0.74, 0)
+
+[resource]
+gradient = SubResource("spark_life")

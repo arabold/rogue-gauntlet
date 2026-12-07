@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://byxe4gykb7ag4"
-path="res://.godot/imported/crystal_earth_surface_palette.png-169b7f17a86ea1853f3c49a5291ff0c0.ctex"
+path.s3tc="res://.godot/imported/crystal_earth_surface_palette.png-169b7f17a86ea1853f3c49a5291ff0c0.s3tc.ctex"
+path.etc2="res://.godot/imported/crystal_earth_surface_palette.png-169b7f17a86ea1853f3c49a5291ff0c0.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9e8736fa2654919e6b58603786947c60"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/custom-items/crystals/crystal_earth_surface_palette.png"
-dest_files=["res://.godot/imported/crystal_earth_surface_palette.png-169b7f17a86ea1853f3c49a5291ff0c0.ctex"]
+dest_files=["res://.godot/imported/crystal_earth_surface_palette.png-169b7f17a86ea1853f3c49a5291ff0c0.s3tc.ctex", "res://.godot/imported/crystal_earth_surface_palette.png-169b7f17a86ea1853f3c49a5291ff0c0.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
