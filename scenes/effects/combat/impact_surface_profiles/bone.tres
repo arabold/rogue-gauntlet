@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="ImpactSurfaceProfile" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="ImpactSurfaceProfile" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/effects/combat/ImpactSurfaceProfile.cs" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_bone.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/effects/combat/impact_sparks.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/effects/combat/weapon_hit_flash.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/effects/combat/guard_spark_flash.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/effects/combat/parry_spark_flash.tscn" id="parry_flash"]
 
 [resource]
 script = ExtResource("1")
@@ -13,4 +14,4 @@ GuardParticles = ExtResource("3")
 ParryParticles = ExtResource("3")
 HitFlashEffect = ExtResource("4")
 GuardFlashEffect = ExtResource("5")
-ParryFlashEffect = ExtResource("5")
+ParryFlashEffect = ExtResource("parry_flash")

@@ -183,7 +183,7 @@ public partial class SurfaceAppearanceController : Node
 			{
 				var active = mesh.GetActiveMaterial(i);
 				var source = WallClippedMaterial.SourceOf(active);
-				if (source != null && source.Transparency != BaseMaterial3D.TransparencyEnum.AlphaDepthPrePass && _hitImpactShader != null)
+				if (UsesFlashShader(source) && _hitImpactShader != null)
 				{
 					var mat = new ShaderMaterial { Shader = _hitImpactShader, RenderPriority = source.RenderPriority };
 					SurfaceMaterialFactory.ApplySource(mat, source);
@@ -211,6 +211,17 @@ public partial class SurfaceAppearanceController : Node
 		}
 		foreach (Node child in node.GetChildren()) CaptureFlash(child);
 	}
+
+	/// <summary>
+	/// The directional flash shader draws opaque and lit, so only solid, shaded single-pass surfaces take it; translucent,
+	/// unshaded or multi-pass parts (a hellfire blade, a bubble) keep their own look through a tinted private copy.
+	/// </summary>
+	private static bool UsesFlashShader(BaseMaterial3D source) => source is
+	{
+		Transparency: BaseMaterial3D.TransparencyEnum.Disabled or BaseMaterial3D.TransparencyEnum.AlphaScissor,
+		ShadingMode: not BaseMaterial3D.ShadingModeEnum.Unshaded,
+		NextPass: null,
+	};
 
 	private void ClearFlash()
 	{

@@ -50,7 +50,7 @@ shader_parameter/effect_fade = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/core_color = Color(0.95, 0.99, 1, 1)
 shader_parameter/mist_color = Color(0.26, 0.68, 0.98, 1)
-shader_parameter/deep_color = Color(0.06, 0.24, 0.8, 1)
+shader_parameter/deep_color = Color(0.06, 0.35, 0.8, 1)
 shader_parameter/emission = 1.25
 
 [sub_resource type="CylinderMesh" id="shard_mesh"]

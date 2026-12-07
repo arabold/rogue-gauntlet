@@ -90,29 +90,15 @@ public partial class CombatFeedbackController : Node
 
 		PackedScene flash = isGuard ? HurtBox.ImpactSurface?.GuardFlashEffect
 			: feedback.Outcome == DamageOutcome.Parried ? HurtBox.ImpactSurface?.ParryFlashEffect : null;
-		if (feedback.Outcome == DamageOutcome.Parried)
-		{
-			PlayVfxBurst(flash, feedback.Position, feedback.IncomingDirection,
-				new Color(1f, 0.97f, 0.82f), new Color(1f, 0.72f, 0.2f), new Color(1f, 0.85f, 0.35f));
-		}
-		else
-		{
-			PlayVfxBurst(flash, feedback.Position, feedback.IncomingDirection);
-		}
+		PlayVfxBurst(flash, feedback.Position, feedback.IncomingDirection);
 	}
 
+	/// <summary>A spell's hit flashes in its element's color; a weapon's in the hit flash, gold when it lands hard.</summary>
 	private static Color HitColorFor(in CombatContactFeedback feedback, in CombatFeedbackSettings settings) =>
-		feedback.Context.Element switch
-		{
-			DamageElement.Fire => new Color(1.0f, 0.48f, 0.08f),
-			DamageElement.Water => new Color(0.32f, 0.86f, 1.0f),
-			DamageElement.Air => new Color(0.45f, 0.74f, 1.0f),
-			DamageElement.Earth => new Color(0.95f, 0.68f, 0.24f),
-			_ => feedback.Emphasis != DamageEmphasis.None ? new Color(1.0f, 0.88f, 0.45f) : settings.FlashColor
-		};
+		feedback.Context.Element != DamageElement.None ? GamePalette.Element(feedback.Context.Element)
+		: feedback.Emphasis != DamageEmphasis.None ? GamePalette.HitFlashEmphasis : settings.FlashColor;
 
-	private void PlayVfxBurst(PackedScene scene, Vector3 position, Vector3 incoming,
-		Color? primary = null, Color? secondary = null, Color? light = null)
+	private void PlayVfxBurst(PackedScene scene, Vector3 position, Vector3 incoming)
 	{
 		if (scene == null || !IsInsideTree()) return;
 		Node world = GetTree().CurrentScene ?? GetTree().Root;
@@ -120,10 +106,6 @@ public partial class CombatFeedbackController : Node
 		Vector3 offset = incoming.LengthSquared() > 0.0001f ? incoming.Normalized() * 0.35f : Vector3.Zero;
 		burst.GlobalPosition = position - offset;
 		burst.ResetPhysicsInterpolation();
-		if (primary.HasValue && secondary.HasValue && light.HasValue)
-		{
-			burst.ApplyPalette(primary.Value, secondary.Value, light.Value);
-		}
 	}
 
 	private void PlayParticles(PackedScene scene, Vector3 position, Vector3 incoming, string cue, DamageOutcome outcome)

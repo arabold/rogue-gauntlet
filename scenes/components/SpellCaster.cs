@@ -12,6 +12,11 @@ public partial class SpellCaster : Node
 	private readonly RandomNumberGenerator _random = new();
 
 	[Export] public PackedScene CastFlareScene { get; set; }
+	/// <summary>
+	/// Height above the caster's feet of a flare without a muzzle: an item's cast, or a monster whose weapon has none. Set
+	/// it per actor so the flare shows at the hands, not inside a big body or above a small one.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,6,0.05")] public float CastFlareHeight { get; set; } = 1.15f;
 
 	public void ConfigureRandom(ulong seed) => _random.Seed = seed;
 
@@ -61,7 +66,7 @@ public partial class SpellCaster : Node
 	{
 		release = null;
 		if (!TryResolve(definition, source, context.Power.Level, out var spell) || !spell.CanCast(in context)) return false;
-		release = new SpellRelease(spell, context, WindUpIcon: definition.WindUpIcon, Element: definition.Element);
+		release = new SpellRelease(spell, context, WindUpIcon: definition.WindUpIcon, Element: definition.Element, Caster: this);
 		return true;
 	}
 
@@ -75,8 +80,11 @@ public partial class SpellCaster : Node
 		return true;
 	}
 
-	/// <summary>Spawns an element-tinted cast flare at the caster's hand/focus position.</summary>
-	public void PlayCastFlare(in SpellCastContext context, DamageElement element)
+	/// <summary>
+	/// Spawns the spell's cast flare in its element's color at <paramref name="origin"/>, the weapon's muzzle, or else
+	/// <see cref="CastFlareHeight"/> above the caster, just ahead of it.
+	/// </summary>
+	public void PlayCastFlare(in SpellCastContext context, DamageElement element, Vector3? origin = null)
 	{
 		if (CastFlareScene == null || !IsInsideTree() || context.Caster is not Node3D caster || !GodotObject.IsInstanceValid(caster))
 		{
@@ -87,7 +95,7 @@ public partial class SpellCaster : Node
 		forward = forward.LengthSquared() > 0.0001f ? forward.Normalized() : Vector3.Forward;
 		Node world = GetTree().CurrentScene ?? caster.GetParent();
 		var flare = ScenePool.Spawn<PooledVfxBurst>(CastFlareScene, world);
-		Vector3 pos = caster.GlobalPosition + Vector3.Up * 1.15f + forward * 0.55f;
+		Vector3 pos = origin ?? caster.GlobalPosition + Vector3.Up * CastFlareHeight + forward * 0.55f;
 		flare.GlobalPosition = pos;
 		flare.LookAt(pos + forward, Vector3.Up);
 		flare.ResetPhysicsInterpolation();

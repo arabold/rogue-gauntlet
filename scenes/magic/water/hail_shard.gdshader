@@ -7,7 +7,7 @@ uniform float effect_fade = 1.0;
 uniform sampler2D noise_texture : repeat_enable, filter_linear;
 uniform vec3 core_color : source_color = vec3(0.95, 0.99, 1.0);
 uniform vec3 mist_color : source_color = vec3(0.26, 0.68, 0.98);
-uniform vec3 deep_color : source_color = vec3(0.06, 0.24, 0.80);
+uniform vec3 deep_color : source_color = vec3(0.06, 0.35, 0.80);
 uniform float emission = 1.25;
 
 void fragment() {

@@ -5,7 +5,7 @@ render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, fog_disabled;
 // Inner swirling sub-zero barrier mist and ward shimmer bands inside Ice Wall.
 uniform float progress = 0.0;
 uniform float effect_fade = 1.0;
-uniform vec3 primary_color : source_color = vec3(0.76, 0.95, 1.0);
+uniform vec3 primary_color : source_color = vec3(0.76, 0.93, 1.0);
 uniform vec3 secondary_color : source_color = vec3(0.10, 0.56, 0.94);
 uniform float emission = 1.1;
 uniform sampler2D noise_texture : repeat_enable, filter_linear;

@@ -27,8 +27,8 @@ The Floor, Overhead and Body contexts are read together in a fight, so they coun
 3. **Elements own their family everywhere** the element shows: spell, missile, impact, muzzle, aura, glow light, elemental bolt, spell crystal and the look of its effect. In the HUD and run menu an element is a badge in its family's tint beside neutral text; no text, number or bar takes an element's color ([elemental damage and resistances](#elemental-damage-and-resistances)).
 4. **A status takes its cause's family.** Burning is fire, frozen and chilled are water, poison and goo are venom, paralysis (the Vigil Eye's gaze) is arcane. A buff and a debuff of one family differ by finish: buffs are crisp plates or sheen, debuffs are coatings or drained color.
 5. **Saturation is a family boundary too.** Earth is the only family allowed in the warm hues at low saturation; fire, Vulnerable and reward are saturated. Water never uses mana's saturated royal blue.
-6. **Weapon feedback stays neutral.** Every swoosh is white-ish, an elemental weapon's too, so fights do not overload; hit flashes and non-elemental bolts use neutral, steel or harm tones, never an element's hue.
-7. **Every color that asks for an action has a second cue** for color-blind players: size, a word, an icon, a rim or a pulse. Damage numbers (size, words) and item quality (names) already have one; warning tiers get theirs with the warning shader's rework, the Vulnerable fill a shimmer.
+6. **Weapon feedback stays neutral.** Every swoosh is white-ish, an elemental weapon's too, so fights do not overload; a weapon's hit flash and non-elemental bolts use neutral, steel, harm or gold tones, never an element's hue. A spell's hit flashes in its element, as its impact does, and guard sparks are defense steel.
+7. **Every color that asks for an action has a second cue** for color-blind players: size, a word, an icon, a rim or a pulse. Damage numbers (size, words) and item quality (names) already have one; the two warnings differ in lightness as well as hue, and the Vulnerable fill pulses.
 8. **Exempt:** realm lighting, props and KayKit art, potion and scroll disguises (random per run and meaningless on purpose, including the rune ring that takes a scroll's glyph color), key materials, terrain on the map. They must not imitate a signal in a signal's shape, such as a colored disc or ring on the floor.
 
 ## Palette
@@ -50,15 +50,14 @@ Values are sRGB hex. *Keep* marks a value already in the game.
 
 ### Floor warnings
 
-The most common tier is the calmest. Yellow, red and magenta also stay apart for red-green color blindness, where yellow, orange and red would not. The tiers change color first; the warning shader is due for its own rework, which adds each tier's second cue (rim, intensity, transparency) and takes these colors.
+Two colors, like most action games, by whether a block holds. The most common warning is the calmest. Yellow and red differ in lightness as well as hue, so red-green color-blind players still tell them apart.
 
-| Tier | Answer | Value | Second cue, with the shader's rework |
+| Warning | Tiers | Answer | Value |
 | --- | --- | --- | --- |
-| Normal | block, parry or dodge | `ffe14d` | none |
-| Heavy | do not block | `ff3b2e` | e.g. a thick rim or a denser fill |
-| Unblockable | dodge only | `e8279a` | e.g. a pulsing double rim |
+| Yellow (`warning_blockable`) | Normal | block, parry or dodge | `ffe14d` |
+| Red (`warning_unblockable`) | Heavy, Unblockable | do not block: parry where the attack allows it, or dodge | `ff3b2e` |
 
-A gaze (Medusa) is Unblockable too: turning away or breaking the eye line escapes it, and its eye glyph already tells it from a strike, so it takes the same magenta.
+Heavy and Unblockable differ only in the parry, which the player learns per monster rather than from a third color. A gaze (Medusa) is Unblockable too: turning away or breaking the eye line escapes it, and its eye glyph already tells it from a strike, so it takes the same red. The code keeps the three tiers for wind-up minimums and monster AI.
 
 ### Elements and materials
 
@@ -101,7 +100,7 @@ The [combat effects review](combat-effects-review.md#damage-types-and-resistance
 | Frozen, chilled | water | `388cb3`→`ccf7ff`; icy rim `bfe6ff` | *keep* |
 | Goo-bound, poisoned, acid | venom | `428f29`→`bdf057`; screen `99ff73` | *keep* |
 | Webbed | silk | `ccccc2`→`f2f2e6` | *keep* |
-| Paralyzed | arcane | violet-grey drain `8f61a8`, rose rim `ff5799` | drain `7a6a99`, rim `b38cff` |
+| Paralyzed | arcane | drain `7a6a99`, rim `b38cff` | *done* |
 | Petrified | statue | stone skin's look `9e7d4c` | its own statue grey |
 | Vulnerable (marked, stunned, staggered) | Vulnerable orange | bar fill `e0761e` | *keep*, plus a slow shimmer along the fill as its second cue |
 | Cursed | curse | aura `b20940`/`ff477a`, screen `7a0fad`/`db57ff`, text `e05252` | aura `7a0fad`/`db57ff` like the screen; text stays harm, the name its quality color |
@@ -157,14 +156,16 @@ A family recolors a look where it already shows; it adds no display of its own. 
 
 | Hue | Contexts | Why it is safe |
 | --- | --- | --- |
-| Red | health (Overhead, HUD) and Heavy (Floor) | both are harm to life; a bar against a floor area |
+| Red | health (Overhead, HUD) and the red warning (Floor) | both are harm to life; a bar against a floor area |
 | Yellow-gold | Normal warning (Floor) and critical numbers (Overhead) | a translucent floor shape against an outlined number |
 | Orange | Vulnerable (Overhead, Body) and Unique (Item) | the item convention; never on the floor |
 | Blue | mana (HUD, Body) and Rare (Item) | a bar or burst against a name or beam |
 | Green | Magic (Item) and venom (Element, Body) | item names and beams against coatings and puddles; venom stays at 75–105°, Magic at 122° |
-| Red-orange | fire (Element) and health, Heavy and Vulnerable | flames move, flicker and glow; the others are bars, numbers and floor shapes |
+| Red-orange | fire (Element) and health, the red warning and Vulnerable | flames move, flicker and glow; the others are bars, numbers and floor shapes |
 | Element badge tints | fire beside Vulnerable orange and harm text, water beside the mana cost, earth beside the UI's gold, air beside cream bolt icons | a badge's shape against text, apart in saturation or value; badges never color text |
 | Pale cool white | the swoosh (weapon feedback) and air (Element) | an arc at the weapon against wind and lightning; the swoosh keeps its faint blue, air its teal |
+| Gold | weapon hit bursts and parry sparks (weapon feedback), critical numbers and loot | a burst at the point of contact against a number or an item; all three mean something went well |
+| Molten orange | earth's molten heat (risen stones' glowing bases, shattered ground's cracks, the dust cloud's glow), fire and lava | earth spells lean toward lava, and the lava realm shares that heat; the rock around it stays earth's matte brown |
 
 ## Current colors
 
@@ -179,18 +180,18 @@ Every color found carrying meaning, with its source. Values are hex; *→* marks
 | Item details | cursed `e05252` →C21, uncursed `b3b3b3`, spell `8fb8ff` | `cursed_text`, `uncursed_text`, `mana_text` |
 | Quality | Poor `8f8f8f`, Neutral `dfe4ea`, Magic `4caf50`, Rare `3b82f6`; gold loot `ffcf40` | `quality_*`, `loot_gold` |
 | Feed | info `e2e8f0`, discovery `38bdf8` →C18, experience `c084fc` →C17, gold `facc15`, pickup `6ee7b7` and equipment `93c5fd` →C19, warning `fb923c` →C20, error `f87171` →C21 | `feed_*` |
-| Warning tiers | Normal `ffe14d`, Heavy `ff3b2e`, Unblockable `e8279a`, gazes included | `warning_*` |
+| Warnings | blockable (Normal) `ffe14d`, unblockable (Heavy, Unblockable, gazes) `ff3b2e` | `warning_blockable`, `warning_unblockable` |
 | Hit feedback | hit flash `ff6b4d`, swoosh `a6e6ff`, slam swoosh `ebdbbd` | `hit_flash`, `swoosh`, `swoosh_slam` |
 | X-ray and markers | monster `ff5959`, chest and door `ffb84d`, interaction marker `f2ad24`, discovery pulse `ffc714` →C18 | `xray_hostile`, `scenes/props/door_xray.gdshader:19`, `scenes/effects/shaders/world_marker.gdshaderinc:9`, `scenes/effects/DiscoveryPulse.cs:15` |
 | Map | floor, outline and shore cream, lake `3d85a3`, lava `eb571f`, closed door `ff9e6e`, lock `ffa86e` →C22, hero `bdffe0`, stairs `bde6ff`, loot `ffdb82` | `map_*` |
 | Keys | bronze, gold, silver, iron, bone, crystal (see Items) | `scenes/items/keys/key/key_*.tres:16` |
 | Fire | ramp `ad0d0a`…`fff5c7`, flame life `ffe05c`…`a60f14`, lights `ff590d`/`ff7014`, meteor `ff4c0d`, muzzle `ffdb38`/`ff2e05`, aura `ff610f`/`ffdb59` | `scenes/magic/fireball/toon_fire_ramp.tres:6`, `scenes/magic/fire/`, `scenes/effects/staff_muzzle_burst_fire.tscn:8`, `scenes/effects/world/item_aura/fire_aura.tscn:6` |
 | Water | ramp `335285` `1a8ad6` `85bde6` `d1edfa`, lights `4cbfff`…`61c2ff`, missile light `1a8ad6`, muzzle `d1edfa`/`1a8ad6`, aura `1a8ad6`/`d1edfa` | `scenes/magic/water/toon_ice_ramp.tres:6`, `scenes/magic/missile/magic_missile_water.tscn:51`, `scenes/effects/staff_muzzle_burst_frost.tscn:8`, `scenes/effects/world/item_aura/water_aura.tscn:6` |
-| Air | wind `247075`…`dbfafa`, missile on the wind ramp with spark life `f2fffc`→`47b8bd` and light `b0f2e3`, muzzle `f2fffc`/`8febe6`, impact `b0f2e3`/`47b8bd`, aura `66f2e0`; storm ramp `3d14a6` `6b47ff` `3dd1ff` `c2f7ff`, lightning `52dbff`/`7338ff`, storm lights `3373ff`…`6b9eff` →C7 C9 (the effects rework) | `scenes/magic/air/toon_storm_ramp.tres:6`, `scenes/magic/air/lightning.gdshaderinc:4`, `scenes/magic/air/`, `scenes/effects/air_impact.tscn:52`, `scenes/effects/world/item_aura/air_aura.tscn:6` |
+| Air | wind `247075`…`dbfafa`, missile on the wind ramp with spark life `f2fffc`→`47b8bd` and light `b0f2e3`, muzzle `f2fffc`/`8febe6`, impact `b0f2e3`/`47b8bd`, aura `66f2e0`; storm ramp `172b2e` `45b5ad` `59e8de` `bffcf7`, lightning core `f2fffd`, mid `5cf0e6` and glow `42b0a8`, electric bursts `e6fffc`/`4fd1c7`, storm lights `4abfb8`…`66e3db`, storm mist slate `bddbd9`/`142629` with a teal glow | `scenes/magic/air/toon_storm_ramp.tres:6`, `scenes/magic/air/lightning.gdshaderinc:4`, `scenes/magic/air/`, `scenes/effects/air_impact.tscn:52`, `scenes/effects/world/item_aura/air_aura.tscn:6` |
 | Earth | ramp `3d291a` `8a6b40` `c9a36b` `e6d1a8`, missile `c9a36b`/`8a6b40` and light `ffe0a8`, seismic wave `3d291a`→`5c452b` and area ring `735c38`/`998052` (both drawn overbright, peaking near `ffe0a8`), muzzle `c9a36b`/`544230`, impact `c9a36b`, stone `544230`, dust `a68561`, aura `c9a36b`/`e6d1a8`; the ring still draws on the floor →C6 | `scenes/magic/earth/toon_earth_ramp.tres:6`, `scenes/magic/earth/area_ring.gdshader:4`, `scenes/magic/earth/seismic_wave.gdshader:33`, `scenes/magic/missile/magic_missile_earth.tscn:12`, `scenes/effects/staff_muzzle_burst_earth.tscn:8`, `scenes/effects/earth_impact.tscn:78`, `scenes/effects/world/item_aura/earth_aura.tscn:6` |
 | Arcane | ramp `420fad` `942eff` `d9b8ff`, missile `a86bff`/`6b29d1`, light `b857ff`, burst `732eff` | `scenes/magic/missile/toon_arcane_ramp.tres:6`, `scenes/magic/missile/magic_missile.tscn:15`, `scenes/effects/world/arcane/arcane.tscn:14` |
 | Venom | goo `428f29`→`bdf057`, goo glob and poison pool `8cd145`/`b8f55c`, jelly `73c738`/`ccf55c`, slime mark `5cad29`, poison screen `99ff73` | `scenes/effects/world/goo_bound/goo_surface.gdshader:17`, `scenes/enemies/gelatinous_cube/goo_glob.tscn:14`, `scenes/enemies/gelatinous_cube/jelly.gdshader:6`, `scenes/effects/surface_marks/slime.tres:5`, `scenes/effects/screen/shaders/poison.gdshader:19` |
-| Statuses | burning `ff3303`→`ffcc33`, frozen `388cb3`→`ccf7ff`, chilled rim `bfe6ff`, webbed `ccccc2`→`f2f2e6`, paralyzed `8f61a8`/`ff5799` →C14, petrified uses stone skin →C13, invisibility veil `94c2d6` | `scenes/effects/world/burning/burning.tscn:9`, `scenes/magic/water/frozen_surface.gdshader:17`, `scenes/effects/world/chilled/chilled_surface.gdshader:17`, `scenes/effects/world/webbed/web_surface.gdshader:42`, `scenes/effects/world/paralyzed/paralyzed_surface.gdshader:16`, `scenes/player/player.tscn:269`, `scenes/effects/shaders/invisibility.gdshader:9` |
+| Statuses | burning `ff3303`→`ffcc33`, frozen `388cb3`→`ccf7ff`, chilled rim `bfe6ff`, webbed `ccccc2`→`f2f2e6`, paralyzed `7a6a99`/`b38cff`, petrified uses stone skin →C13, invisibility veil `94c2d6` | `scenes/effects/world/burning/burning.tscn:9`, `scenes/magic/water/frozen_surface.gdshader:17`, `scenes/effects/world/chilled/chilled_surface.gdshader:17`, `scenes/effects/world/webbed/web_surface.gdshader:42`, `scenes/effects/world/paralyzed/paralyzed_surface.gdshader:16`, `scenes/player/player.tscn:269`, `scenes/effects/shaders/invisibility.gdshader:9` |
 | Buffs and bursts | iron skin `85b2e6` →C12, stone skin `9e7d4c`, strength `ffa60e`, level-up `ffba3d`, blessed `ffd66e` →C16, healing `ff0e1f`, mana `1f61ff` →C26 C27, teleport `732eff`; each burst's first layer is a ring flat on the floor →C34 | `scenes/effects/world/<name>/<name>.tscn:14` (iron and stone skin `:24`), its `Layer0` at height 0.035, `scenes/effects/world/teleport_base.tscn:29` |
 | Screen | curse `7a0fad`/`db57ff`, near-death `730005`/`ff4c4c`, blindness `9ea3b2` | `scenes/effects/screen/shaders/` |
 | Curse aura | `b20940`/`ff477a` →C15 | `scenes/effects/world/cursed_item/cursed_item.tscn:6` |
@@ -205,20 +206,20 @@ Every color found carrying meaning, with its source. Values are hex; *→* marks
 
 | # | Conflict | Fix |
 | --- | --- | --- |
-| C1 | Normal (`ff4229`) and Unblockable (`e6261f`) warnings are the same red, yet they ask for opposite answers (block, never block) | **Done, slice 2:** Normal yellow, Heavy red, Unblockable magenta; the second cue waits for the warning shader's rework (C29) |
+| C1 | Normal (`ff4229`) and Unblockable (`e6261f`) warnings are the same red, yet they ask for opposite answers (block, never block) | **Done, slice 2:** Normal yellow, Heavy red, Unblockable magenta; since 2026-12-07 Heavy and Unblockable share the red |
 | C2 | The Heavy warning's orange is the Vulnerable orange of rear hits and the Vulnerable fill in the same glance: "don't block" and "hit now" | **Done, slice 2:** Heavy moves to red (C1) |
 | C3 | The gold poise meter sits under the orange Vulnerable fill (hues 40° and 27°) and shares gold with critical numbers | **Done, slice 2:** Poise meter becomes defense steel `d6d9e0` |
 | C4 | Vulnerable orange has two unrelated values, `ff8c33` (numbers) and `e0761e` (bar), and the bar's theme variation is named for the mark's Exposed look (`ExposedHealthFill`), though it shows every Vulnerable state | **Done, slice 2:** One family with named text and fill shades (`number_vulnerable`, `vulnerable_fill`); the variation becomes `VulnerableHealthFill` |
 | C5 | Earth looks like fire: its ramp, missile, muzzle, impact and wave are saturated orange; its item aura is green | **Done, slice 3:** Earth becomes matte ochre stone everywhere, the aura included |
 | C6 | The earth area ring draws an orange ring on the floor, which is reserved for warnings | Sand dust at low alpha and no ring, or a warning ring if it warns. Slice 3 made the ring and wave ochre; their shape and weight wait for the effects rework |
-| C7 | Lightning's violet glow `7338ff` and storm ramp (252–257°) are arcane's `732eff` | Air becomes teal: lightning keeps a white core with a teal glow. Wind, missile, muzzle and impact are teal since slice 3; lightning and the storm wait for the effects rework |
+| C7 | Lightning's violet glow `7338ff` and storm ramp (252–257°) are arcane's `732eff` | **Done, shader merge:** Air is teal: lightning keeps a white core with a teal glow, the storm ramp and lights are teal, the storm mist slate |
 | C8 | Lightning's cyan `52dbff` is the water missile's `52d6ff` | **Done, slice 3:** Water keeps to 195–218°, air to 165–185°; the air missile leaves the storm ramp for the wind's |
-| C9 | Air has no identity: teal aura and wind, violet-blue lightning and lights, a yellow shock bolt | Teal everywhere (C7, C25); done but lightning (C7) |
+| C9 | Air has no identity: teal aura and wind, violet-blue lightning and lights, a yellow shock bolt | **Done:** Teal everywhere (C7, C25) |
 | C10 | The water aura `1f6bff` is the mana burst `1f61ff` | **Done, slice 3:** Water aura takes water's glow and pale highlight |
 | C11 | Teleport `4080ff` reads as mana or water | **Done, slice 3:** Teleport becomes arcane |
 | C12 | Iron skin (a buff) and chilled (a debuff) both tint the body pale blue | Iron skin becomes desaturated steel with a metallic sheen |
 | C13 | Petrified reuses the stone skin buff's look | Petrified gets its own drained statue grey |
-| C14 | Paralysis's rose rim `ff5799` sits beside the cursed aura's crimson `ff477a` | Paralysis takes arcane, its cause (the Vigil Eye's gaze) |
+| C14 | Paralysis's rose rim `ff5799` sits beside the cursed aura's crimson `ff477a` | **Done, shader merge:** Paralysis takes arcane, its cause (the Vigil Eye's gaze): drain `7a6a99`, rim and sparks `b38cff` |
 | C15 | A curse shows in two colors: a crimson aura on the item, a purple screen on the hero | One curse family (purple) for aura and screen; the item's name keeps its quality color |
 | C16 | Strength `ffa60e`, level-up `ffba3d` and blessed `ffd66e` are one amber on the hero's body | Strength Vulnerable orange, level-up gold, blessed pale gold |
 | C17 | Experience lines are lilac while the XP bar and level-up are gold | Reward gold |
@@ -233,13 +234,13 @@ Every color found carrying meaning, with its source. Values are hex; *→* marks
 | C26 | Health glow drifts: bar `c8322b`, burst `ff0e1f`, fountain `ff2938` | Named fill and glow shades |
 | C27 | Mana glow drifts: bar `2f6fd6`, burst `1f61ff`, fountain `4085ff` | Named fill and glow shades |
 | C28 | Arcane's ramp top `eb70ff` drifts into curse purple | **Done, slice 3:** Arcane highlights stay ≤ 275° |
-| C29 | Warning tiers and the Vulnerable fill are hue-only; for deuteranopes red and orange fills look alike | The fill's pulse is done (slice 2); the tiers' cues wait for the warning shader's rework |
+| C29 | Warning tiers and the Vulnerable fill are hue-only; for deuteranopes red and orange fills look alike | **Done:** the fill pulses (slice 2), and since 2026-12-07 the two warnings differ in lightness as well as hue; the reworked warning plasma keeps their hues (its cream highlights are capped) |
 | C30 | A hit on a marked, frozen, staggered or held monster takes Vulnerable's +50% but shows a plain number, while a rear or unaware hit's same +50% shows orange; the fill turns orange in exactly the case whose number stays plain | **Done, slice 2:** One `Vulnerable` emphasis, set whenever the bonus applied, replaces `Rear` and `Sneak`, so number and fill agree |
 | C31 | The badge tints' pale placeholders (`element_*`) lose the saturation that separates families: fire `ffbc79` and earth `d2a86a` read as the slot's gold frame and as each other, water `9fd8ff` is evasion's `99d1ff` and sits beside the mana cost `8fb8ff` | **Done, slice 3:** The family keys as badge tints |
 | C32 | The ice crystal's shadow `245ca8` (and the shader's default `2e6bb2`) is mana's royal blue `2f6fd6` on an item that spends mana | **Done, slice 3:** Water's ramp shade `335285` |
 | C33 | Bolt icons bake their colors: fire and blast share one pale orange though only fire is fire, shock's is gold though shock is air, frost's is its own pale blue, while crystal badges take the element's tint | **Done, slice 3:** Bolt icons drawn uncolored; elemental bolts take their element's tint through `EffectIconTint`, the rest stay cream |
-| C34 | Eight bursts (healing, mana, strength, level-up, blessed, arcane, iron and stone skin) open with a colored ring flat on the floor at the hero's feet, where only warnings draw: healing's red is the Heavy warning's red, level-up's gold nears the Normal yellow | Colors only here: each ring takes its burst's family. Its shape belongs to the effects rework, which may move it off the floor (a halo around the body would also end the fixed 0.035 lift floor markers must not use); until then healing's ring stays the one overlap with Heavy |
-| C35 | Medusa's gaze warning, which asks a fourth answer (turn away), is amber `ffad33`, between the new Normal yellow and the Vulnerable orange | **Done, slice 2:** Unblockable magenta: a gaze is never blocked, and its eye glyph already tells it apart; `warning_gaze` and `UnblockableIsGaze` go |
+| C34 | Eight bursts (healing, mana, strength, level-up, blessed, arcane, iron and stone skin) open with a colored ring flat on the floor at the hero's feet, where only warnings draw: healing's red is the red warning's, level-up's gold nears the Normal yellow | Colors only here: each ring takes its burst's family. Its shape belongs to the effects rework, which may move it off the floor (a halo around the body would also end the fixed 0.035 lift floor markers must not use); until then healing's ring stays the one overlap with the red warning |
+| C35 | Medusa's gaze warning, which asks a fourth answer (turn away), is amber `ffad33`, between the new Normal yellow and the Vulnerable orange | **Done, slice 2:** the Unblockable warning (red since 2026-12-07): a gaze is never blocked, and its eye glyph already tells it apart; `warning_gaze` and `UnblockableIsGaze` go |
 
 ## One source of values
 
@@ -249,22 +250,25 @@ Its first report lists 59 band breaks, all under C5–C11, C15, C25 and C28 (lig
 
 After slice 3 it lists 15 band breaks: 13 in lightning and the storm (`lightning.gdshaderinc`, the lightning arc and ball scenes, `toon_storm_ramp`, `toon_storm_spark_life`, the thunderstorm and storm guard lights), left to the effects rework, and the curse aura's 2 (C15, slice 4). The earth band dropped its value cap: the ramp's top and the glow are pale, and staying unsaturated is what keeps earth from fire. The 16 code colors remain, `EarthSpellVisual`'s glow now in the earth band. `scenes/effects/earth_impact.tscn` and `scenes/effects/air_impact.tscn` are recolored but nothing instances them.
 
+After the shader rework merged (2026-12-06) it lists 2 band breaks, the curse aura's (C15, slice 4); earth's band also takes molten orange (see [Allowed repeats](#allowed-repeats)). The audit now maps the spell clouds to their elements, reads shader colors written to `ALBEDO` or `EMISSION`, and reads HDR colors by hue instead of clipping them. Hit flashes and cast flares read `GamePalette.Element` and `GamePalette.Spell`, with two new entries, `arcane` and `hit_flash_emphasis`; 16 code colors remain, none from the merge.
+
 ## Slices
 
 4. **Statuses and bursts** (C12–C16, C26, C27, C34). Iron skin, a petrified look, paralysis, curse, the strength and blessed bursts, health and mana glows, and the burst rings' colors. Check: a contact sheet from the actor item effect preview (`scenes/debug/effects/`) and the screen effects harness.
 5. **Text and map** (C17–C22). Feed lines collapse to neutral, reward and harm, with item names marked by quality; refusal reds merge; padlocks take key colors. Update [user interface](../user-interface.md). Check: feed and notes suites, a floor map capture with locked doors.
 6. **Land the rules.** Move the contexts, rules and families into a current-system document (`docs/color-language.md`), link it from the index, the UI, world effects and combat documents, and remove this plan.
 
-Slices 1 (the palette source, see [One source of values](#one-source-of-values)), 2 (the combat read) and 3 (the elements) are done; 4 and 5 are independent. Each changes `PALETTE` entries or in-band art, never a scene's copy. Effects being reworked in another branch (lightning, the fire and fireball visuals, blessed, the rune ring, hit flashes, and the player scene with the paralysis rim) take their colors in that rework or once it lands; slices 3 and 4 skip them. The Weak and Resisted words already take the Vulnerable and defended number colors and need nothing more.
+Slices 1 (the palette source, see [One source of values](#one-source-of-values)), 2 (the combat read) and 3 (the elements) are done; 4 and 5 are independent. Each changes `PALETTE` entries or in-band art, never a scene's copy. The effects rework merged on 2026-12-06: lightning, the storm, paralysis, hail, the guard sparks and the hit and cast flashes took their colors then. The Weak and Resisted words already take the Vulnerable and defended number colors and need nothing more.
 
 ## Decisions
 
 Settled on 2026-12-06:
 
-- **Warning tiers** are yellow, red and magenta. The warning shader's later rework adds each tier's second cue and reuses these colors.
+- **Warnings** (2026-12-07) are two colors: yellow when a block holds (Normal), red when it does not (Heavy, Unblockable). Whether a red attack can be parried is learned per monster.
 - **Air** is a near-white teal, **water** a deep blue; they part by value as well as hue.
 - **Strength** takes Vulnerable orange in the potion's burst only; no bar or HUD shows it.
 - **Badges, bolt icons and fletchings, and crystals** take their family's key; crystals are reworked where they stray.
 - **Vulnerable numbers:** every hit with the Vulnerable bonus (from behind, unaware, marked, stunned, staggered) shows orange, as Weak contacts already do; plain hits stay neutral.
-- **Gaze warnings** (C35) take Unblockable magenta, the eye glyph telling them apart.
+- **Gaze warnings** (C35) take the red warning, the eye glyph telling them apart.
+- **Flashes** (2026-12-06, after the shader merge): a spell's hit flash and cast flare take its element, arcane without one; a weapon's hit flash stays the harm hit flash, gold (`hit_flash_emphasis`) when critical or Vulnerable. Guard sparks are steel; weapon hit bursts and parry sparks stay gold, parry's in its own scene.
 - **Colors only.** The slices change colors, not the shape of any effect; the burst rings (C34) keep their shape and take their family's color, and their shape is left to the effects rework.

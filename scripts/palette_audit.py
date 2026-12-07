@@ -26,8 +26,9 @@ FAMILIES = {
 	"fire": {"hue": (350, 50)},
 	"water": {"hue": (195, 218)},
 	"air": {"hue": (165, 185)},
-	# Earth is matte stone: never saturated, which is what keeps it apart from fire.
-	"earth": {"hue": (25, 42), "saturation": (0, 0.6)},
+	# Earth is matte stone: never saturated, which is what keeps it apart from fire. Its molten heat (glowing bases,
+	# cracks, the dust cloud's glow) may take fire's orange: earth spells lean toward lava.
+	"earth": {"hue": (25, 42), "saturation": (0, 0.6), "also": [{"hue": (10, 40)}]},
 	"arcane": {"hue": (250, 275)},
 	"venom": {"hue": (75, 105)},
 	"curse": {"hue": (280, 300)},
@@ -36,13 +37,15 @@ FAMILIES = {
 # Which files show which family, by path pattern from the project root.
 FAMILY_FILES = {
 	"fire": [r"^scenes/magic/(fire|fireball)/", r"^scenes/effects/world/burning/", r"staff_muzzle_burst_fire",
-		r"item_aura/fire_aura", r"magic_missile(_impact)?_fire", r"crystals/crystal_fire", r"fletching_fire"],
+		r"item_aura/fire_aura", r"magic_missile(_impact)?_fire", r"crystals/crystal_fire", r"fletching_fire",
+		r"clouds/fire_smoke"],
 	"water": [r"^scenes/magic/water/", r"^scenes/effects/world/(chilled|frozen)/", r"staff_muzzle_burst_frost",
-		r"item_aura/water_aura", r"magic_missile(_impact)?_water", r"crystals/crystal_ice", r"fletching_frost"],
+		r"item_aura/water_aura", r"magic_missile(_impact)?_water", r"crystals/crystal_ice", r"fletching_frost",
+		r"clouds/frozen_mist"],
 	"air": [r"^scenes/magic/air/", r"^scenes/effects/air_impact", r"staff_muzzle_burst_air", r"item_aura/air_aura",
-		r"magic_missile(_impact)?_air", r"crystals/crystal_air", r"fletching_shock"],
+		r"magic_missile(_impact)?_air", r"crystals/crystal_air", r"fletching_shock", r"clouds/storm_mist"],
 	"earth": [r"^scenes/magic/earth/", r"^scenes/effects/earth_impact", r"staff_muzzle_burst_earth",
-		r"item_aura/earth_aura", r"magic_missile(_impact)?_earth", r"crystals/crystal_earth"],
+		r"item_aura/earth_aura", r"magic_missile(_impact)?_earth", r"crystals/crystal_earth", r"clouds/earth_dust"],
 	"arcane": [r"^scenes/effects/world/(arcane|paralyzed|teleport)", r"^scenes/magic/missile/magic_missile(_impact)?\.tscn",
 		r"toon_arcane_ramp", r"fletching_seeker"],
 	"venom": [r"^scenes/effects/world/goo_bound/", r"^scenes/enemies/gelatinous_cube/", r"surface_marks/slime",
@@ -60,7 +63,9 @@ PALETTE_ENTRY = re.compile(rf"^GamePalette/colors/(\w+) = Color\({NUMBER},{NUMBE
 
 
 def describe(rgb):
-	r, g, b = (min(1.0, max(0.0, c)) for c in rgb)
+	# An HDR color (a channel above 1) keeps its hue: scale it down rather than clip it.
+	peak = max(1.0, *rgb)
+	r, g, b = (min(1.0, max(0.0, c / peak)) for c in rgb)
 	h, s, v = colorsys.rgb_to_hsv(r, g, b)
 	return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255)), h * 360, s, v
 
@@ -79,13 +84,17 @@ def colors_in(line, path):
 			yield [float(match.group(i)) for i in (1, 2, 3)]
 	for match in HEX_COLOR.finditer(line):
 		yield [int(match.group(1)[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-	if path.suffix in (".gdshader", ".gdshaderinc") and "color" in line.lower():
+	# A shader vector is a color when the line names one or writes ALBEDO or EMISSION; others are directions and sizes.
+	if path.suffix in (".gdshader", ".gdshaderinc") and any(word in line.lower() for word in ("color", "albedo", "emission")):
 		for match in SHADER_VECTOR.finditer(line):
 			yield [float(match.group(i)) for i in (1, 2, 3)]
 
 
 def in_band(family, hue, saturation, value):
-	band = FAMILIES[family]
+	return any(fits(band, hue, saturation, value) for band in [FAMILIES[family], *FAMILIES[family].get("also", [])])
+
+
+def fits(band, hue, saturation, value):
 	start, end = band["hue"]
 	hue_ok = start <= hue <= end if start <= end else hue >= start or hue <= end
 	low, high = band.get("saturation", (0, 1))

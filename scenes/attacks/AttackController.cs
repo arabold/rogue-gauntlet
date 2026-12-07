@@ -761,7 +761,9 @@ public partial class AttackController : Node, IParryInterruptible
 			&& release.Revalidate?.Invoke(context) != false && release.Spell.Cast(in context, random);
 		if (cast && EffectsEnabled)
 		{
-			_actor.GetNodeOrNull<SpellCaster>("SpellCaster")?.PlayCastFlare(in context, release.Element);
+			Node3D muzzle = FindMuzzlePoint();
+			Vector3? origin = muzzle == null ? null : VisualMotion?.UnshiftedWorldPosition(muzzle) ?? muzzle.GlobalPosition;
+			release.Caster?.PlayCastFlare(in context, release.Element, origin);
 		}
 		ReportFeedback(cast ? "Cast" : "Fizzled");
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.spell_released", ("execution", _executionSequence),

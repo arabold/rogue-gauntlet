@@ -492,9 +492,10 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.104628, -0.010374, 0)
 [node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
 script = ExtResource("vfx_surface")
 Target = NodePath("../Pivot")
-[node name="WorldEffects" parent="." node_paths=PackedStringArray("SurfaceController", "Health") instance=ExtResource("vfx_host")]
+[node name="WorldEffects" parent="." node_paths=PackedStringArray("SurfaceController", "Health", "OverheadAnchor") instance=ExtResource("vfx_host")]
 SurfaceController = NodePath("../SurfaceAppearanceController")
 Health = NodePath("../HealthComponent")
+OverheadAnchor = NodePath("../Nameplate")
 
 [node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "Movement", "SurfaceAppearance", "VisualMotion", "Invisibility")]
 script = ExtResource("combat_feedback_script")

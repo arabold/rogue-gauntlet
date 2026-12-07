@@ -13,8 +13,8 @@ point_count = 2
 shader = ExtResource("halo_shader")
 shader_parameter/dash_count = 2.0
 shader_parameter/spin_speed = 2.8
-shader_parameter/primary_color = Color(1, 0.85, 0.92, 1)
-shader_parameter/secondary_color = Color(0.95, 0.35, 0.72, 1)
+shader_parameter/primary_color = Color(0.93, 0.88, 1, 1)
+shader_parameter/secondary_color = Color(0.7, 0.55, 1, 1)
 shader_parameter/brightness = 1.7
 
 [sub_resource type="TorusMesh" id="outer_mesh"]
@@ -27,8 +27,8 @@ ring_segments = 6
 shader = ExtResource("halo_shader")
 shader_parameter/dash_count = 3.0
 shader_parameter/spin_speed = -3.4
-shader_parameter/primary_color = Color(1, 0.85, 0.92, 1)
-shader_parameter/secondary_color = Color(0.95, 0.35, 0.72, 1)
+shader_parameter/primary_color = Color(0.93, 0.88, 1, 1)
+shader_parameter/secondary_color = Color(0.7, 0.55, 1, 1)
 shader_parameter/brightness = 1.6
 
 [sub_resource type="TorusMesh" id="inner_mesh"]
@@ -39,8 +39,8 @@ ring_segments = 6
 
 [sub_resource type="ShaderMaterial" id="star_mat"]
 shader = ExtResource("star_shader")
-shader_parameter/primary_color = Color(1, 0.88, 0.94, 1)
-shader_parameter/secondary_color = Color(0.95, 0.35, 0.72, 1)
+shader_parameter/primary_color = Color(0.94, 0.9, 1, 1)
+shader_parameter/secondary_color = Color(0.7, 0.55, 1, 1)
 shader_parameter/spin_speed = 3.2
 shader_parameter/brightness = 1.8
 

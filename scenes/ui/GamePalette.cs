@@ -44,6 +44,8 @@ public static class GamePalette
 	public static Color ElementWater => Get("element_water");
 	public static Color ElementAir => Get("element_air");
 	public static Color ElementEarth => Get("element_earth");
+	/// <summary>The spells without an element: magic missile, teleport, paralysis.</summary>
+	public static Color Arcane => Get("arcane");
 
 	public static Color FeedInfo => Get("feed_info");
 	public static Color FeedDiscovery => Get("feed_discovery");
@@ -56,11 +58,14 @@ public static class GamePalette
 	/// <summary>The bold words of a feed line.</summary>
 	public static Color FeedKeyword => Get("feed_keyword");
 
-	public static Color WarningNormal => Get("warning_normal");
-	public static Color WarningHeavy => Get("warning_heavy");
+	/// <summary>A Normal attack's warning: a block holds.</summary>
+	public static Color WarningBlockable => Get("warning_blockable");
+	/// <summary>A Heavy or Unblockable attack's warning, gazes included: a block does not hold.</summary>
 	public static Color WarningUnblockable => Get("warning_unblockable");
 
 	public static Color HitFlash => Get("hit_flash");
+	/// <summary>A critical or Vulnerable weapon hit's flash.</summary>
+	public static Color HitFlashEmphasis => Get("hit_flash_emphasis");
 	public static Color Swoosh => Get("swoosh");
 	/// <summary>The 360° slam's ring.</summary>
 	public static Color SwooshSlam => Get("swoosh_slam");
@@ -101,6 +106,9 @@ public static class GamePalette
 		_ => Colors.White,
 	};
 
+	/// <summary>A spell's own color: its element's, or arcane for a spell without one.</summary>
+	public static Color Spell(DamageElement element) => element == DamageElement.None ? Arcane : Element(element);
+
 	public static Color Feed(LogSeverity severity) => severity switch
 	{
 		LogSeverity.Discovery => FeedDiscovery,
@@ -113,12 +121,8 @@ public static class GamePalette
 		_ => FeedInfo,
 	};
 
-	public static Color Warning(AttackThreatTier tier) => tier switch
-	{
-		AttackThreatTier.Heavy => WarningHeavy,
-		AttackThreatTier.Unblockable => WarningUnblockable,
-		_ => WarningNormal,
-	};
+	/// <summary>Two warnings, like most action games: the tiers that both say "don't block" share one color.</summary>
+	public static Color Warning(AttackThreatTier tier) => tier == AttackThreatTier.Normal ? WarningBlockable : WarningUnblockable;
 
 	/// <summary>
 	/// Reads one entry. A missing entry means the theme was not rebuilt after the builder changed: it is reported once

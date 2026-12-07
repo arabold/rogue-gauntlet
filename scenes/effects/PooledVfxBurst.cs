@@ -4,6 +4,7 @@ using System.Collections.Generic;
 /// <summary>
 /// Pooled wrapper for short-lived Binbun-style shader/particle burst scenes. Duplicates shader materials per
 /// instance, supports element/outcome tinting, enforces shadow-free VFX lights, and despawns back to <see cref="ScenePool"/>.
+/// Every spawn starts from the scene's own colors, so a tint applied to one use never carries over to the next.
 /// </summary>
 [GlobalClass]
 public partial class PooledVfxBurst : Node3D, IPooledNode
@@ -13,8 +14,8 @@ public partial class PooledVfxBurst : Node3D, IPooledNode
 
 	[Export] public float Duration { get; set; } = 0.55f;
 	[Export] public Color PrimaryColor { get; set; } = Colors.White;
-	[Export] public Color SecondaryColor { get; set; } = new(1f, 0.75f, 0.35f);
-	[Export] public Color LightColor { get; set; } = new(1f, 0.8f, 0.45f);
+	[Export] public Color SecondaryColor { get; set; } = Colors.White;
+	[Export] public Color LightColor { get; set; } = Colors.White;
 	[Export] public float LightPeakEnergy { get; set; } = 0f;
 
 	private readonly List<ShaderMaterial> _materials = [];
@@ -33,6 +34,7 @@ public partial class PooledVfxBurst : Node3D, IPooledNode
 
 	public void OnSpawnedFromPool()
 	{
+		ApplyPalette(PrimaryColor, SecondaryColor, LightColor);
 		RestartEffect();
 	}
 

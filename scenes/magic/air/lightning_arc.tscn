@@ -8,8 +8,8 @@
 [sub_resource type="ShaderMaterial" id="impact_material"]
 shader = ExtResource("flash_shader")
 shader_parameter/expand_burst = true
-shader_parameter/primary_color = Color(0.94, 0.98, 1, 1)
-shader_parameter/secondary_color = Color(0.28, 0.58, 1, 1)
+shader_parameter/primary_color = Color(0.94, 1, 1, 1)
+shader_parameter/secondary_color = Color(0.31, 0.82, 0.78, 1)
 shader_parameter/emission = 3.2
 shader_parameter/star_shape = 0.52
 shader_parameter/streaks_count = 14.0
@@ -36,7 +36,7 @@ material_override = SubResource("impact_material")
 cast_shadow = 0
 mesh = SubResource("impact_mesh")
 [node name="Flash" type="OmniLight3D" parent="Impact"]
-light_color = Color(0.42, 0.62, 1, 1)
+light_color = Color(0.36, 0.85, 0.81, 1)
 light_energy = 1.8
 light_specular = 1.0
 omni_range = 4.5

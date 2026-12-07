@@ -8,6 +8,6 @@ script = ExtResource("definition")
 Id = &"dazed"
 Scene = ExtResource("scene")
 Lifetime = 1
-Anchor = 0
+Anchor = 3
 MaxConcurrent = 1
 SuppressWhileInvisible = true

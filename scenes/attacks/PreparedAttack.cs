@@ -7,11 +7,11 @@ public sealed record AttackPlayback(StringName Style, StringName Clip, double Cl
 /// <summary>
 /// A spell an attack casts once at its contact time, instead of melee contact or projectiles. <paramref name="Revalidate"/>
 /// lets the source re-check its target at release (still alive, in range, visible, worth it); null casts whenever the
-/// spell itself allows.
+/// spell itself allows. <paramref name="Caster"/> is the <see cref="SpellCaster"/> that prepared it and shows its cast flare.
 /// </summary>
 public sealed record SpellRelease(ICombatSpell Spell, SpellCastContext Context,
 	System.Func<SpellCastContext, bool> Revalidate = null, Texture2D WindUpIcon = null,
-	DamageElement Element = DamageElement.None);
+	DamageElement Element = DamageElement.None, SpellCaster Caster = null);
 
 /// <summary>
 /// One actor-owned execution snapshot; never writes timing back into authored Resources. A player combo step

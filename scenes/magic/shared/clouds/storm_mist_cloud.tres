@@ -7,9 +7,9 @@
 render_priority = -1
 shader = ExtResource("1_shader")
 shader_parameter/noise_texture = ExtResource("2_noise")
-shader_parameter/highlight_color = Color(0.68, 0.85, 1, 1)
-shader_parameter/shadow_color = Color(0.08, 0.14, 0.34, 1)
-shader_parameter/inner_glow_color = Color(0.32, 0.66, 1, 1)
+shader_parameter/highlight_color = Color(0.74, 0.86, 0.85, 1)
+shader_parameter/shadow_color = Color(0.08, 0.15, 0.16, 1)
+shader_parameter/inner_glow_color = Color(0.32, 0.85, 0.82, 1)
 shader_parameter/inner_glow_strength = 0.32
 shader_parameter/rim_strength = 0.32
 shader_parameter/opacity = 0.40

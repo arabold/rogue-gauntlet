@@ -50,6 +50,8 @@ const PALETTE := {
 	"element_water": Color("1a8ad6"),
 	"element_air": Color("b0f2e4"),
 	"element_earth": Color("b8915a"),
+	# Arcane: the spells without an element (magic missile, teleport, paralysis), as a cast flare.
+	"arcane": Color("9e59f2"),
 	# Message feed lines.
 	"feed_info": Color(0.89, 0.91, 0.94),
 	"feed_discovery": Color(0.22, 0.74, 0.97),
@@ -60,12 +62,14 @@ const PALETTE := {
 	"feed_warning": Color(0.98, 0.57, 0.24),
 	"feed_error": Color(0.97, 0.44, 0.44),
 	"feed_keyword": Color(1, 1, 1),
-	# Floor warnings, by the answer they ask: any defense, no block, dodge or turn away (gazes are Unblockable too).
-	"warning_normal": Color("ffe14d"),
-	"warning_heavy": Color("ff3b2e"),
-	"warning_unblockable": Color("e8279a"),
+	# Floor warnings, by whether a block holds: yellow it does, red it does not (Heavy breaks the guard, Unblockable
+	# passes it, a gaze is escaped by turning away); whether a red attack can be parried is learned per monster.
+	"warning_blockable": Color("ffe14d"),
+	"warning_unblockable": Color("ff3b2e"),
 	# Weapon feedback and silhouettes.
 	"hit_flash": Color(1, 0.42, 0.3),
+	# A critical or Vulnerable weapon hit's flash: the critical number's gold. Spell hits flash in their element.
+	"hit_flash_emphasis": Color(1, 0.88, 0.45),
 	"swoosh": Color(0.65, 0.9, 1, 0.7),
 	"swoosh_slam": Color(0.92, 0.86, 0.74, 0.85),
 	"xray_hostile": Color(1, 0.32, 0.32, 0.85),

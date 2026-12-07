@@ -5,8 +5,8 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float effect_fade = 1.0;
-uniform vec3 primary_color : source_color = vec3(0.90, 0.97, 1.0);
-uniform vec3 secondary_color : source_color = vec3(0.24, 0.55, 1.0);
+uniform vec3 primary_color : source_color = vec3(0.9, 1, 0.99);
+uniform vec3 secondary_color : source_color = vec3(0.3, 0.8, 0.77);
 uniform float emission = 3.0;
 uniform float impact_frequency = 4.0;
 uniform float grow_amount : hint_range(0.0, 1.0, 0.01) = 0.65;

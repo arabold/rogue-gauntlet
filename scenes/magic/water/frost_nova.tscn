@@ -170,7 +170,7 @@ draw_pass_1 = SubResource("frozen_fog_quad")
 
 [node name="Light" type="OmniLight3D" parent="."]
 position = Vector3(0, 1.3, 0)
-light_color = Color(0.42, 0.86, 1, 1)
+light_color = Color(0.42, 0.82, 1, 1)
 light_energy = 1.9
 light_specular = 1.0
 shadow_enabled = false

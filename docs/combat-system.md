@@ -64,11 +64,11 @@ An attack's `DefenseTraits` (Dodgeable, Guardable, Parryable, BreaksGuard) are t
 | --- | --- | --- | --- | --- | --- |
 | Normal | Guardable or Parryable, no BreaksGuard | Blocks with chip damage | If Parryable | If Dodgeable | Yellow |
 | Heavy | BreaksGuard | Breaks (see above) | If Parryable | If Dodgeable | Red |
-| Unblockable | Neither Guardable nor Parryable | No | No | If Dodgeable | Magenta |
+| Unblockable | Neither Guardable nor Parryable | No | No | If Dodgeable | Red |
 
 Each tier sets the shortest wind-up a monster attack may have so a player can read and answer it (`AttackThreatRules.MinimumWindUp`); monster validation enforces it.
 
-Monsters warn with one reusable `AttackIndicatorComponent` (`attack_indicator.tscn`), Normal melee attacks included. It draws the authored melee footprint or projectile lane on the ground with the shared floor overlay (`ground_overlay.gdshader`), so a warning lies over every tile, rug and stair while walls and bodies in front still hide it. It follows aim during wind-up, sharpens at commitment and fades after release; threat tier changes only the tint, the theme's `warning_*` colors; a gaze such as Medusa's is Unblockable and takes its magenta, told apart by its eye glyph. The indicator does not choose targets, change timing or affect defense. Monster validation requires it for weapon attacks; the player has none.
+Monsters warn with one reusable `AttackIndicatorComponent` (`attack_indicator.tscn`), Normal melee attacks included. It draws the authored melee footprint or projectile lane on the ground with the shared floor overlay (`ground_overlay.gdshader`), so a warning lies over every tile, rug and stair while walls and bodies in front still hide it. It follows aim during wind-up, sharpens at commitment and fades after release; threat tier changes only the tint: yellow (`warning_blockable`) when a block holds, red (`warning_unblockable`) for Heavy and Unblockable attacks, which a block does not stop; a gaze such as Medusa's is Unblockable, told apart by its eye glyph. The indicator does not choose targets, change timing or affect defense. Monster validation requires it for weapon attacks; the player has none.
 
 The Warden's slash is Normal, so blocking it leaves time to counter during its recovery, while its overhead is Heavy and must be dodged or parried. The player's default melee secondary is Heavy against a monster's guard.
 
