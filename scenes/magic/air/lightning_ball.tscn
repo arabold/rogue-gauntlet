@@ -4,9 +4,11 @@
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Script" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/air/storm_shell.gdshader" id="shell_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/air/electric_orb_shell.gdshader" id="shell_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/air/electric_star.gdshader" id="star_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/air/lightning_trail.gdshader" id="trail_shader"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_ball_impact.tscn" id="impact"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_ramp.tres" id="storm_ramp"]
 [ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_spark_life.tres" id="spark_life"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material_res"]
@@ -21,8 +23,24 @@ shader_parameter/heat_bias = 0.2
 [sub_resource type="ShaderMaterial" id="shell_material"]
 render_priority = 1
 shader = ExtResource("shell_shader")
-shader_parameter/brightness = 2.1
-shader_parameter/intensity = 1.5
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/noise_scale = Vector2(2, 2)
+shader_parameter/brightness = 2.6
+shader_parameter/strike_rate = 14.0
+shader_parameter/arc_width = 0.032
+
+[sub_resource type="ShaderMaterial" id="star_material"]
+render_priority = 2
+shader = ExtResource("star_shader")
+shader_parameter/expand_burst = false
+shader_parameter/primary_color = Color(0.95, 0.99, 1, 1)
+shader_parameter/secondary_color = Color(0.28, 0.62, 1, 1)
+shader_parameter/emission = 2.6
+shader_parameter/star_shape = 0.5
+shader_parameter/streaks_count = 12.0
+
+[sub_resource type="QuadMesh" id="star_mesh"]
+size = Vector2(1.3, 1.3)
 
 [sub_resource type="ShaderMaterial" id="trail_material"]
 render_priority = -1
@@ -36,8 +54,8 @@ radial_segments = 10
 rings = 6
 
 [sub_resource type="SphereMesh" id="shell_mesh"]
-radius = 0.57
-height = 1.14
+radius = 0.62
+height = 1.24
 radial_segments = 16
 rings = 8
 
@@ -77,6 +95,11 @@ material_override = SubResource("shell_material")
 cast_shadow = 0
 mesh = SubResource("shell_mesh")
 
+[node name="StarFlare" type="MeshInstance3D" parent="Shell"]
+material_override = SubResource("star_material")
+cast_shadow = 0
+mesh = SubResource("star_mesh")
+
 [node name="Trail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
 material_override = SubResource("trail_material")
 cast_shadow = 0
@@ -108,7 +131,7 @@ omni_range = 5.5
 [node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
 script = ExtResource("timeline")
 FlickerProfile = ExtResource("flicker_profile")
-Surfaces = [NodePath("../Core"), NodePath("../Shell"), NodePath("../Trail")]
+Surfaces = [NodePath("../Core"), NodePath("../Shell"), NodePath("../Trail"), NodePath("../Shell/StarFlare")]
 Lights = [NodePath("../Light")]
 Emitters = [NodePath("../Sparks")]
 Duration = 1.0

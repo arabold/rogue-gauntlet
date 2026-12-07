@@ -3,23 +3,22 @@
 [ext_resource type="Script" path="res://scenes/magic/shared/LightningArc.cs" id="arc"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Shader" path="res://scenes/magic/air/lightning_arc.gdshader" id="shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_ramp.tres" id="storm_ramp"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/air/electric_star.gdshader" id="flash_shader"]
 [ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
 [sub_resource type="ShaderMaterial" id="impact_material"]
 shader = ExtResource("flash_shader")
-shader_parameter/color_ramp = ExtResource("storm_ramp")
-shader_parameter/brightness = 2.1
-shader_parameter/star_points = 4.0
-shader_parameter/pop_scale = 1.4
-shader_parameter/pop_time = 0.08
-shader_parameter/edge_softness = 0.35
+shader_parameter/expand_burst = true
+shader_parameter/primary_color = Color(0.94, 0.98, 1, 1)
+shader_parameter/secondary_color = Color(0.28, 0.58, 1, 1)
+shader_parameter/emission = 3.2
+shader_parameter/star_shape = 0.52
+shader_parameter/streaks_count = 14.0
 [sub_resource type="QuadMesh" id="impact_mesh"]
-size = Vector2(1.2, 1.2)
+size = Vector2(1.6, 1.6)
 [sub_resource type="ShaderMaterial" id="material"]
 shader = ExtResource("shader")
-shader_parameter/brightness = 2.25
-shader_parameter/core_width = 0.2
+shader_parameter/brightness = 2.4
+shader_parameter/core_width = 0.16
 [sub_resource type="Curve" id="light_curve"]
 max_value = 5.0
 _data = [Vector2(0, 1.0), 0.0, 0.0, 1, 1, Vector2(0.08, 2.0), 0.0, 0.0, 1, 1, Vector2(0.14, 1.0), 0.0, 0.0, 1, 1, Vector2(0.2, 1.4), 0.0, 0.0, 1, 1, Vector2(0.26, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0.6), 0.0, 0.0, 1, 1]
@@ -29,6 +28,7 @@ point_count = 6
 material_override = SubResource("material")
 cast_shadow = 0
 script = ExtResource("arc")
+Width = 0.24
 Timeline = NodePath("Timeline")
 Impact = NodePath("Impact")
 [node name="Impact" type="MeshInstance3D" parent="."]

@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://scenes/main/camera/game_camera_profile.tres" id="game_view"]
+[ext_resource type="PackedScene" path="res://scenes/debug/stage/sample_floor.tscn" id="sample_floor"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_light.tscn" id="hero_light"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/world_lighting.tscn" id="world_lighting"]
+[ext_resource type="Script" path="res://scenes/debug/effects/BinbunVfxAudition.cs" id="script"]
+[ext_resource type="Script" path="res://scenes/debug/effects/EffectPreviewCamera.cs" id="orbit_camera"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="hero"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton/skeleton_warrior.tscn" id="target"]
+
+[sub_resource type="Theme" id="Theme"]
+default_font_size = 16
+
+[node name="BinbunVfxAudition" type="Node3D" node_paths=PackedStringArray("Stage", "Camera", "Controls", "Lighting", "UiPanel")]
+script = ExtResource("script")
+Stage = NodePath("Stage")
+Camera = NodePath("Camera3D")
+Controls = NodePath("UI/Panel/Scroll/Margin/Controls")
+Lighting = NodePath("WorldLighting")
+UiPanel = NodePath("UI/Panel")
+HeroScene = ExtResource("hero")
+TargetScene = ExtResource("target")
+
+[node name="SceneDebugEnvironment" type="Node" parent="."]
+
+[node name="Stage" type="Node3D" parent="."]
+
+[node name="SampleFloor" parent="." instance=ExtResource("sample_floor")]
+HalfExtent = 16
+
+[node name="WorldLighting" parent="." instance=ExtResource("world_lighting")]
+
+[node name="HeroLight" parent="." instance=ExtResource("hero_light")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+script = ExtResource("orbit_camera")
+Focus = Vector3(0, 0.9, 0)
+GameView = ExtResource("game_view")
+projection = 1
+size = 10.5
+current = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 11
+
+[node name="Panel" type="PanelContainer" parent="UI"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+theme = SubResource("Theme")
+
+[node name="Scroll" type="ScrollContainer" parent="UI/Panel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="UI/Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Controls" type="VBoxContainer" parent="UI/Panel/Scroll/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8

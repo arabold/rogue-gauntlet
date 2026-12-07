@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="contact"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/claw.tres" id="contact"]
 
 [sub_resource type="Resource" id="rake_attack"]
 script = ExtResource("attack")

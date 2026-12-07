@@ -5,9 +5,9 @@ using Godot;
 public partial class CombatFeedbackProfile : Resource
 {
 	[Export(PropertyHint.Range, "0,3,0.01")] public float Strength { get; set; } = 1;
-	[Export] public Color FlashColor { get; set; } = new(1f, 0.42f, 0.3f);
+	[Export] public Color FlashColor { get; set; } = new(1f, 0.72f, 0.28f);
 	[Export(PropertyHint.Range, "0,1,0.01")] public float FlashAmount { get; set; } = 0.65f;
-	[Export(PropertyHint.Range, "0.01,1,0.01")] public float FlashDuration { get; set; } = 0.12f;
+	[Export(PropertyHint.Range, "0.01,1,0.01")] public float FlashDuration { get; set; } = 0.18f;
 	[Export(PropertyHint.Range, "0,2,0.01")] public float CameraImpulse { get; set; } = 0.16f;
 	[Export(PropertyHint.Range, "0,0.3,0.005")] public float RecoilDistance { get; set; } = 0.035f;
 	[Export(PropertyHint.Range, "0,0.5,0.01")] public float LungeDistance { get; set; } = 0.2f;

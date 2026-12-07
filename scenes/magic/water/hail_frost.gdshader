@@ -1,15 +1,14 @@
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 #include "res://scenes/magic/area_visibility.gdshaderinc"
 #include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
-// Frosted floor under a hailstorm: sparse hard-edged frost patches creep in from the storm's edge, then hold
-// still, so the area reads without anything moving under the action. A broken frost line traces the boundary.
+// Subtle patchy sub-zero floor chill under Blizzard: no hard circular boundary line.
 uniform sampler2D color_ramp : source_color, filter_linear, repeat_disable;
 uniform float progress = 0.0;
 uniform float effect_fade = 1.0;
-uniform float brightness = 0.8;
+uniform float brightness = 1.0;
 
 void vertex() {
 	POSITION = ground_overlay_position(MODELVIEW_MATRIX, PROJECTION_MATRIX, VERTEX);
@@ -18,16 +17,15 @@ void vertex() {
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
 	float r = length(p);
-	if (r > 1.0 || r < 1.0 - smoothstep(0.0, 0.2, progress)) discard;
+	if (r > 1.0 || effect_fade <= 0.005) discard;
+	float entry = smoothstep(0.0, 0.25, progress);
 	if (area_is_blocked(VERTEX, INV_VIEW_MATRIX)) discard;
-	// Static value noise, so the frost forms irregular patches that never crawl.
-	float n = toon_fbm3(vec3(p * 3.2, 0.0));
-	float frost = (n - 0.68) / 0.06 * 0.6;
-	float edge = 1.0 - abs(r - 0.96 + (n - 0.5) * 0.06) / 0.022;
-	if (edge > 0.0) edge *= step(0.45, toon_noise3(vec3(p * 9.0, 1.0)));
-	float body = max(frost, edge) - (1.0 - effect_fade);
-	if (body <= 0.0) discard;
-	vec3 color = toon_ramp(color_ramp, 0.72 + body * 0.25);
-	ALBEDO = color * (1.0 + brightness * 0.8);
-	ALPHA = smoothstep(0.0, 0.08, body) * 0.6;
+
+	float n = toon_fbm3(vec3(p * 3.6, 0.0));
+	float chill = smoothstep(0.42, 0.85, n) * (1.0 - smoothstep(0.45, 0.98, r));
+	if (chill <= 0.02) discard;
+
+	vec3 color = mix(vec3(0.14, 0.42, 0.88), vec3(0.55, 0.86, 1.0), chill);
+	ALBEDO = color * brightness;
+	ALPHA = clamp(chill * 0.22 * effect_fade * entry, 0.0, 0.22);
 }

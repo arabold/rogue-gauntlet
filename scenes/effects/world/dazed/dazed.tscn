@@ -1,0 +1,92 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/world/dazed/DazedHaloEffect.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/world/dazed/dazed_halo.gdshader" id="halo_shader"]
+[ext_resource type="Shader" path="res://scenes/effects/world/dazed/dazed_star.gdshader" id="star_shader"]
+
+[sub_resource type="Curve" id="envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="ShaderMaterial" id="outer_mat"]
+shader = ExtResource("halo_shader")
+shader_parameter/dash_count = 2.0
+shader_parameter/spin_speed = 2.4
+shader_parameter/primary_color = Color(1, 0.92, 0.42, 1)
+shader_parameter/secondary_color = Color(1, 0.56, 0.08, 1)
+shader_parameter/brightness = 1.65
+
+[sub_resource type="TorusMesh" id="outer_mesh"]
+inner_radius = 0.36
+outer_radius = 0.42
+rings = 28
+ring_segments = 6
+
+[sub_resource type="ShaderMaterial" id="inner_mat"]
+shader = ExtResource("halo_shader")
+shader_parameter/dash_count = 3.0
+shader_parameter/spin_speed = -3.0
+shader_parameter/primary_color = Color(1, 0.95, 0.58, 1)
+shader_parameter/secondary_color = Color(1, 0.52, 0.06, 1)
+shader_parameter/brightness = 1.55
+
+[sub_resource type="TorusMesh" id="inner_mesh"]
+inner_radius = 0.24
+outer_radius = 0.29
+rings = 24
+ring_segments = 6
+
+[sub_resource type="ShaderMaterial" id="star_mat"]
+shader = ExtResource("star_shader")
+shader_parameter/primary_color = Color(1, 0.96, 0.72, 1)
+shader_parameter/secondary_color = Color(1, 0.65, 0.12, 1)
+shader_parameter/spin_speed = 2.8
+shader_parameter/brightness = 1.8
+
+[sub_resource type="QuadMesh" id="star_mesh"]
+size = Vector2(0.29, 0.29)
+
+[node name="Dazed" type="Node3D" node_paths=PackedStringArray("HaloPivot", "OuterRing", "InnerRing", "StarOrbit", "Layers")]
+script = ExtResource("script")
+Duration = 1.5
+EnterTime = 0.12
+ExitTime = 0.25
+Envelope = SubResource("envelope")
+Layers = [NodePath("HaloPivot/OuterRing"), NodePath("HaloPivot/InnerRing"), NodePath("HaloPivot/StarOrbit/Star0"), NodePath("HaloPivot/StarOrbit/Star1"), NodePath("HaloPivot/StarOrbit/Star2")]
+HaloPivot = NodePath("HaloPivot")
+OuterRing = NodePath("HaloPivot/OuterRing")
+InnerRing = NodePath("HaloPivot/InnerRing")
+StarOrbit = NodePath("HaloPivot/StarOrbit")
+
+[node name="HaloPivot" type="Node3D" parent="."]
+position = Vector3(0, 1.95, 0)
+
+[node name="OuterRing" type="MeshInstance3D" parent="HaloPivot"]
+material_override = SubResource("outer_mat")
+cast_shadow = 0
+mesh = SubResource("outer_mesh")
+
+[node name="InnerRing" type="MeshInstance3D" parent="HaloPivot"]
+material_override = SubResource("inner_mat")
+cast_shadow = 0
+mesh = SubResource("inner_mesh")
+
+[node name="StarOrbit" type="Node3D" parent="HaloPivot"]
+
+[node name="Star0" type="MeshInstance3D" parent="HaloPivot/StarOrbit"]
+position = Vector3(0.44, 0.04, 0)
+material_override = SubResource("star_mat")
+cast_shadow = 0
+mesh = SubResource("star_mesh")
+
+[node name="Star1" type="MeshInstance3D" parent="HaloPivot/StarOrbit"]
+position = Vector3(-0.22, -0.02, 0.381)
+material_override = SubResource("star_mat")
+cast_shadow = 0
+mesh = SubResource("star_mesh")
+
+[node name="Star2" type="MeshInstance3D" parent="HaloPivot/StarOrbit"]
+position = Vector3(-0.22, 0.06, -0.381)
+material_override = SubResource("star_mat")
+cast_shadow = 0
+mesh = SubResource("star_mesh")

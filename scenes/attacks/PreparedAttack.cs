@@ -10,7 +10,8 @@ public sealed record AttackPlayback(StringName Style, StringName Clip, double Cl
 /// spell itself allows.
 /// </summary>
 public sealed record SpellRelease(ICombatSpell Spell, SpellCastContext Context,
-	System.Func<SpellCastContext, bool> Revalidate = null, Texture2D WindUpIcon = null);
+	System.Func<SpellCastContext, bool> Revalidate = null, Texture2D WindUpIcon = null,
+	DamageElement Element = DamageElement.None);
 
 /// <summary>
 /// One actor-owned execution snapshot; never writes timing back into authored Resources. A player combo step

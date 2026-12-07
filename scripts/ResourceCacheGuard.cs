@@ -41,6 +41,32 @@ public static class ResourceCacheGuard
 	}
 
 	/// <summary>
+	/// Settles any previously collected wrappers and suspends GC for the duration of <paramref name="load"/> so an
+	/// inner dependency cannot be collected and revived mid-load (godotengine/godot#83762).
+	/// </summary>
+	public static T LoadProtected<T>(Func<T> load)
+	{
+		Settle();
+		bool entered = false;
+		if (GCSettings.LatencyMode != GCLatencyMode.NoGCRegion)
+		{
+			try { entered = GC.TryStartNoGCRegion(StartupBudget); }
+			catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException)
+			{
+				GD.PushWarning($"Protected load runs with collections: {error.Message}");
+			}
+		}
+		try
+		{
+			return load();
+		}
+		finally
+		{
+			if (entered && GCSettings.LatencyMode == GCLatencyMode.NoGCRegion) GC.EndNoGCRegion();
+		}
+	}
+
+	/// <summary>
 	/// Collects unreachable wrappers and waits for their finalizers. Blocking, so call it at load boundaries
 	/// such as floor generation, never per frame.
 	/// </summary>

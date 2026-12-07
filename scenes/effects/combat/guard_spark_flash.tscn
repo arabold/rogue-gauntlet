@@ -1,0 +1,245 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/PooledVfxBurst.cs" id="1_burst"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/hit_glow.gdshader" id="2_glow"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/hit_streaks.gdshader" id="3_streaks"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/hit_four_point_star.gdshader" id="4_star"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualPivot/Glow:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Light:light_energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_main"]
+resource_name = "main"
+length = 0.42
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualPivot/Glow:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.14),
+"transitions": PackedFloat32Array(0.45, 1),
+"update": 0,
+"values": [Vector3(1.2, 1.2, 1.2), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Light:light_energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.24),
+"transitions": PackedFloat32Array(0.5, 1),
+"update": 0,
+"values": [2.4, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_guard"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"main": SubResource("Animation_main")
+}
+
+[sub_resource type="ShaderMaterial" id="Mat_spark"]
+shader = ExtResource("2_glow")
+shader_parameter/primary_color = Color(0.94, 0.97, 1, 1)
+shader_parameter/secondary_color = Color(0.55, 0.78, 1, 1)
+shader_parameter/emission = 2.6
+shader_parameter/emission_mult = 1.0
+
+[sub_resource type="Curve" id="Curve_spark_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTex_spark_scale"]
+curve = SubResource("Curve_spark_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_sparks"]
+spread = 180.0
+initial_velocity_min = 4.5
+initial_velocity_max = 8.0
+gravity = Vector3(0, -9, 0)
+scale_min = 0.65
+scale_max = 1.15
+scale_curve = SubResource("CurveTex_spark_scale")
+
+[sub_resource type="SphereMesh" id="Mesh_spark"]
+radius = 0.04
+height = 0.52
+
+[sub_resource type="ShaderMaterial" id="Mat_glow"]
+shader = ExtResource("2_glow")
+shader_parameter/primary_color = Color(0.94, 0.97, 1, 1)
+shader_parameter/secondary_color = Color(0.55, 0.78, 1, 1)
+shader_parameter/emission = 1.6
+shader_parameter/emission_mult = 1.0
+
+[sub_resource type="SphereMesh" id="Mesh_glow"]
+radius = 0.42
+height = 0.84
+
+[sub_resource type="ShaderMaterial" id="Mat_streaks"]
+shader = ExtResource("3_streaks")
+shader_parameter/primary_color = Color(0.94, 0.97, 1, 1)
+shader_parameter/secondary_color = Color(0.55, 0.78, 1, 1)
+shader_parameter/emission = 3.6
+shader_parameter/emission_mult = 1.0
+shader_parameter/streaks1_count = 13.0
+shader_parameter/streaks2_count = 19.0
+shader_parameter/streaks_fade = 0.68
+shader_parameter/streaks_thickness = 0.1
+shader_parameter/center_radius = 0.0
+shader_parameter/fade_radius = 0.42
+shader_parameter/proximity_fade = false
+shader_parameter/proximity_fade_distance = 1.0
+shader_parameter/billboard = false
+
+[sub_resource type="Curve" id="Curve_streaks_alpha"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -0.1, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTex_streaks_alpha"]
+curve = SubResource("Curve_streaks_alpha")
+
+[sub_resource type="Curve" id="Curve_streaks_scale"]
+_data = [Vector2(0, 0.75), 0.0, 0.85, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTex_streaks_scale"]
+curve = SubResource("Curve_streaks_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_streaks"]
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTex_streaks_scale")
+alpha_curve = SubResource("CurveTex_streaks_alpha")
+
+[sub_resource type="QuadMesh" id="Mesh_streaks"]
+size = Vector2(1.75, 1.75)
+
+[sub_resource type="ShaderMaterial" id="Mat_star"]
+shader = ExtResource("4_star")
+shader_parameter/primary_color = Color(0.94, 0.97, 1, 1)
+shader_parameter/secondary_color = Color(0.55, 0.78, 1, 1)
+shader_parameter/emission = 3.0
+shader_parameter/emission_mult = 1.0
+shader_parameter/star_shape = 0.55
+shader_parameter/star_smoothness = 0.08
+shader_parameter/proximity_fade = false
+shader_parameter/proximity_fade_distance = 0.3
+
+[sub_resource type="Curve" id="Curve_star_alpha"]
+_data = [Vector2(0, 1), 0.0, -2.5, 0, 0, Vector2(0.25, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_star_alpha"]
+curve = SubResource("Curve_star_alpha")
+
+[sub_resource type="Curve" id="Curve_star_scale"]
+_data = [Vector2(0, 1), 0.0, -2.0, 0, 0, Vector2(0.25, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 1.1), 1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTex_star_scale"]
+curve = SubResource("Curve_star_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_star"]
+spread = 180.0
+initial_velocity_min = 0.01
+initial_velocity_max = 0.01
+gravity = Vector3(0, 0, 0)
+scale_min = 2.6
+scale_max = 3.8
+scale_curve = SubResource("CurveTex_star_scale")
+alpha_curve = SubResource("CurveTex_star_alpha")
+
+[sub_resource type="QuadMesh" id="Mesh_star"]
+size = Vector2(0.5, 0.5)
+
+[node name="GuardSparkFlash" type="Node3D"]
+script = ExtResource("1_burst")
+Duration = 0.42
+PrimaryColor = Color(0.94, 0.97, 1, 1)
+SecondaryColor = Color(0.55, 0.78, 1, 1)
+LightColor = Color(0.7, 0.85, 1, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_guard")
+
+[node name="VisualPivot" type="Node3D" parent="."]
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="Sparks" type="GPUParticles3D" parent="VisualPivot"]
+material_override = SubResource("Mat_spark")
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+transform_align = 2
+process_material = SubResource("Proc_sparks")
+draw_pass_1 = SubResource("Mesh_spark")
+
+[node name="Glow" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+material_override = SubResource("Mat_glow")
+cast_shadow = 0
+mesh = SubResource("Mesh_glow")
+
+[node name="Streaks" type="GPUParticles3D" parent="VisualPivot"]
+material_override = SubResource("Mat_streaks")
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.24
+one_shot = true
+explosiveness = 0.95
+transform_align = 1
+process_material = SubResource("Proc_streaks")
+draw_pass_1 = SubResource("Mesh_streaks")
+
+[node name="HitCore" type="GPUParticles3D" parent="VisualPivot"]
+material_override = SubResource("Mat_star")
+cast_shadow = 0
+emitting = false
+amount = 2
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+transform_align = 3
+process_material = SubResource("Proc_star")
+draw_pass_1 = SubResource("Mesh_star")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.7, 0.85, 1, 1)
+light_energy = 2.4
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
+shadow_enabled = false
+omni_range = 3.8

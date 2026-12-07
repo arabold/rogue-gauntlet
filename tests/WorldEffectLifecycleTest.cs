@@ -51,7 +51,7 @@ public class WorldEffectLifecycleTest
 	[TestCase]
 	public void ActivationBurstsIncludeTheirParticleTailsWithinOneSecond()
 	{
-		foreach (string id in new[] { "healing", "strength", "arcane", "level_up" })
+		foreach (string id in new[] { "healing", "mana", "strength", "level_up" })
 		{
 			var instance = AutoFree(Definition(id).Scene.Instantiate<WorldEffectInstance>());
 			AssertFloat(instance.Duration + instance.ExitTime).IsLess(1);

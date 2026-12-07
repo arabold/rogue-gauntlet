@@ -1,14 +1,17 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Script" path="res://scenes/magic/shared/CrystalField.cs" id="crystals"]
 [ext_resource type="Shader" path="res://scenes/magic/water/frost_wave.gdshader" id="wave"]
+[ext_resource type="Shader" path="res://scenes/magic/water/frost_shatter_burst.gdshader" id="shatter_shader"]
 [ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
-[ext_resource type="Material" path="res://scenes/magic/water/toon_ice_crystal.tres" id="ice_crystal_material"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
 [ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
 [ext_resource type="Script" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
+[ext_resource type="Material" path="res://scenes/magic/shared/clouds/frozen_mist_cloud.tres" id="frozen_cloud"]
+[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
+[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
 
 [sub_resource type="Resource" id="wave_front"]
 script = ExtResource("wave_front_script")
@@ -17,116 +20,169 @@ End = 1.0514
 Power = 2.0
 TravelFraction = 0.26
 
+[sub_resource type="Curve" id="eruption_light"]
+max_value = 3.0
+_data = [Vector2(0, 1.7), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 3
+
 [sub_resource type="ShaderMaterial" id="wave_material"]
 shader = ExtResource("wave")
 shader_parameter/color_ramp = ExtResource("ice_ramp")
-shader_parameter/brightness = 0.8
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/wave_front = 0.0
+shader_parameter/wave_edge = 0.875
+shader_parameter/effect_fade = 1.0
+shader_parameter/brightness = 1.15
+
 [sub_resource type="PlaneMesh" id="plane"]
 size = Vector2(10, 10)
-[sub_resource type="Curve" id="shard_scale_curve"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
-[sub_resource type="CurveTexture" id="shard_scale_tex"]
-curve = SubResource("shard_scale_curve")
-[sub_resource type="ParticleProcessMaterial" id="shards_process"]
+
+[sub_resource type="ShaderMaterial" id="shatter_material"]
+shader = ExtResource("shatter_shader")
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/tint = Color(0.82, 0.96, 1, 1)
+shader_parameter/brightness = 1.35
+
+[sub_resource type="PlaneMesh" id="shatter_plane"]
+size = Vector2(2.8, 2.8)
+
+[sub_resource type="ParticleProcessMaterial" id="glitter_process"]
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
-emission_ring_height = 0.2
-emission_ring_radius = 1.4
-emission_ring_inner_radius = 0.35
+emission_ring_height = 0.45
+emission_ring_radius = 3.8
+emission_ring_inner_radius = 0.8
 direction = Vector3(0, 1, 0)
-spread = 45.0
-initial_velocity_min = 3.0
-initial_velocity_max = 6.5
-radial_velocity_min = 2.0
-radial_velocity_max = 4.5
-angular_velocity_min = -360.0
-angular_velocity_max = 360.0
-gravity = Vector3(0, -14, 0)
-scale_min = 0.7
+spread = 65.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.6
+radial_velocity_min = 1.8
+radial_velocity_max = 4.2
+gravity = Vector3(0, 0.25, 0)
+scale_min = 0.6
 scale_max = 1.3
-scale_curve = SubResource("shard_scale_tex")
-[sub_resource type="PrismMesh" id="shard_mesh"]
-size = Vector3(0.18, 0.45, 0.18)
+color_ramp = ExtResource("spark_life")
+
+[sub_resource type="QuadMesh" id="glitter_quad"]
+size = Vector2(0.09, 0.09)
+
 [sub_resource type="ParticleProcessMaterial" id="motes_process"]
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
-emission_ring_height = 0.4
-emission_ring_radius = 3.2
-emission_ring_inner_radius = 0.4
+emission_ring_height = 0.5
+emission_ring_radius = 3.6
+emission_ring_inner_radius = 0.5
 direction = Vector3(0, 1, 0)
 spread = 65.0
-initial_velocity_min = 0.6
-initial_velocity_max = 2.2
-gravity = Vector3(0, 0.6, 0)
-scale_min = 0.7
-scale_max = 1.4
+initial_velocity_min = 0.5
+initial_velocity_max = 2.0
+gravity = Vector3(0, 0.55, 0)
+scale_min = 0.65
+scale_max = 1.35
 color_ramp = ExtResource("spark_life")
+
 [sub_resource type="QuadMesh" id="mote_quad"]
 size = Vector2(0.14, 0.14)
-[node name="FrostNova" type="Node3D" node_paths=PackedStringArray("Timeline", "Crystals")]
+
+[sub_resource type="ParticleProcessMaterial" id="frozen_fog_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.35
+emission_ring_radius = 3.75
+emission_ring_inner_radius = 1.6
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.75
+radial_velocity_min = 1.4
+radial_velocity_max = 2.8
+angle_min = -180.0
+angle_max = 180.0
+gravity = Vector3(0, -0.25, 0)
+damping_min = 2.2
+damping_max = 3.6
+scale_min = 0.85
+scale_max = 1.45
+scale_curve = ExtResource("cloud_scale")
+alpha_curve = ExtResource("cloud_alpha")
+
+[sub_resource type="QuadMesh" id="frozen_fog_quad"]
+size = Vector2(1.4, 1.4)
+
+[node name="FrostNova" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")
 Timeline = NodePath("Timeline")
-Crystals = NodePath("Crystals")
 Area = true
+
 [node name="Wave" type="MeshInstance3D" parent="."]
 material_override = SubResource("wave_material")
 cast_shadow = 0
 mesh = SubResource("plane")
-[node name="Crystals" type="Node3D" parent="." node_paths=PackedStringArray("Timeline")]
-script = ExtResource("crystals")
-Timeline = NodePath("../Timeline")
-CrystalMaterial = ExtResource("ice_crystal_material")
-BaseCount = 16
-AdditionalPerLevel = 5
-ClusterSize = 4
-Radius = 4.0
-InnerRadius = 0.5
-Height = 1.85
-HeightPerLevel = 0.25
-Width = 0.54
-Tilt = 0.42
-SpreadTime = 0.1
-GrowTime = 0.1
-ShrinkTime = 0.28
-[node name="IceShards" type="GPUParticles3D" parent="."]
-position = Vector3(0, 0.2, 0)
-material_override = ExtResource("ice_crystal_material")
+
+[node name="ShatterStar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+material_override = SubResource("shatter_material")
 cast_shadow = 0
-amount = 36
-lifetime = 0.55
-one_shot = true
-explosiveness = 0.92
-randomness = 0.7
-local_coords = false
-visibility_aabb = AABB(-6, -2, -6, 12, 8, 12)
-process_material = SubResource("shards_process")
-draw_pass_1 = SubResource("shard_mesh")
-[node name="FrostMotes" type="GPUParticles3D" parent="."]
-position = Vector3(0, 0.3, 0)
+mesh = SubResource("shatter_plane")
+
+[node name="FrostGlitter" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.28, 0)
 material_override = ExtResource("mote_material_res")
 cast_shadow = 0
-amount = 28
-lifetime = 0.75
+amount = 96
+lifetime = 0.65
 one_shot = true
 explosiveness = 0.85
 randomness = 0.8
 local_coords = false
-visibility_aabb = AABB(-6, -2, -6, 12, 8, 12)
+visibility_aabb = AABB(-8, -2, -8, 16, 8, 16)
+process_material = SubResource("glitter_process")
+draw_pass_1 = SubResource("glitter_quad")
+
+[node name="FrostMotes" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.3, 0)
+material_override = ExtResource("mote_material_res")
+cast_shadow = 0
+amount = 48
+lifetime = 0.78
+one_shot = true
+explosiveness = 0.85
+randomness = 0.8
+local_coords = false
+visibility_aabb = AABB(-8, -2, -8, 16, 8, 16)
 process_material = SubResource("motes_process")
 draw_pass_1 = SubResource("mote_quad")
+
+[node name="FrozenFog" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.32, 0)
+material_override = ExtResource("frozen_cloud")
+cast_shadow = 0
+amount = 42
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.82
+randomness = 0.8
+local_coords = false
+visibility_aabb = AABB(-8, -2, -8, 16, 6, 16)
+process_material = SubResource("frozen_fog_process")
+draw_pass_1 = SubResource("frozen_fog_quad")
+
 [node name="Light" type="OmniLight3D" parent="."]
-position = Vector3(0, 1.2, 0)
-light_color = Color(0.35, 0.74, 1, 1)
-light_energy = 1.7
+position = Vector3(0, 1.3, 0)
+light_color = Color(0.42, 0.86, 1, 1)
+light_energy = 1.9
 light_specular = 1.0
-omni_range = 7.0
+shadow_enabled = false
+omni_range = 8.5
+
 [node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
 script = ExtResource("timeline")
 WaveFront = SubResource("wave_front")
-Surfaces = [NodePath("../Wave")]
+Surfaces = [NodePath("../Wave"), NodePath("../ShatterStar")]
 Lights = [NodePath("../Light")]
-Emitters = [NodePath("../IceShards"), NodePath("../FrostMotes")]
+Emitters = [NodePath("../FrostGlitter"), NodePath("../FrostMotes"), NodePath("../FrozenFog")]
 Duration = 0.95
 FadeIn = 0.04
 FadeOutStart = 0.55
+LightCurve = SubResource("eruption_light")

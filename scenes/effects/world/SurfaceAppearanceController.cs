@@ -7,6 +7,11 @@ using System.Linq;
 [GlobalClass]
 public partial class SurfaceAppearanceController : Node
 {
+	private static readonly StringName HitFlashColorParam = "hit_flash_color";
+	private static readonly StringName HitFlashAmountParam = "hit_flash_amount";
+	private static readonly StringName HitProgressParam = "hit_progress";
+	private static readonly StringName HitDirectionParam = "hit_direction";
+	private static Shader _hitImpactShader;
 	[Signal] public delegate void StateChangedEventHandler();
 	[Export] public Node3D Target { get; set; }
 	public bool HasCloak => _requests.Values.Any(r => r.Profile.Kind == SurfaceAppearanceKind.Cloak);
@@ -24,38 +29,53 @@ public partial class SurfaceAppearanceController : Node
 	private Request _winner;
 	private Action _unwatch;
 	private sealed record FlashSurface(MeshInstance3D Mesh, int Surface, Material OriginalOverride,
-		Material Material, StringName ColorProperty, Color OriginalColor);
+		Material Material, StringName ColorProperty, Color OriginalColor, bool IsShaderFlash);
 	private readonly List<FlashSurface> _flashSurfaces = [];
 	private Color _flashColor;
 	private float _flashAmount;
 	private float _flashRemaining;
 	private float _flashDuration;
+	private Vector3 _flashDirection = Vector3.Forward;
 
 	public override void _Process(double delta)
 	{
 		if (_flashRemaining <= 0) return;
 		_flashRemaining = Mathf.Max(0, _flashRemaining - (float)delta);
-		float amount = _flashAmount * (_flashDuration <= 0 ? 0 : _flashRemaining / _flashDuration);
+		float progress = _flashDuration <= 0 ? 1f : 1f - (_flashRemaining / _flashDuration);
+		float amount = _flashAmount * (1f - progress);
 		if (_winner?.Profile.Kind == SurfaceAppearanceKind.Skin)
 		{
 			foreach (var surface in _meshes.Values)
 				foreach (var material in surface.Materials)
 				{
-					material.SetShaderParameter("hit_flash_color", _flashColor);
-					material.SetShaderParameter("hit_flash_amount", amount);
+					material.SetShaderParameter(HitFlashColorParam, _flashColor);
+					material.SetShaderParameter(HitFlashAmountParam, amount);
+					material.SetShaderParameter(HitProgressParam, progress);
 				}
 		}
 		else
 		{
 			foreach (var surface in _flashSurfaces)
 				if (IsInstanceValid(surface.Mesh) && surface.Surface < surface.Mesh.Mesh.GetSurfaceCount())
-					surface.Material.Set(surface.ColorProperty, surface.OriginalColor.Lerp(_flashColor, amount));
+				{
+					if (surface.IsShaderFlash && surface.Material is ShaderMaterial shaderMat)
+					{
+						shaderMat.SetShaderParameter(HitFlashColorParam, _flashColor);
+						shaderMat.SetShaderParameter(HitFlashAmountParam, amount);
+						shaderMat.SetShaderParameter(HitProgressParam, progress);
+						shaderMat.SetShaderParameter(HitDirectionParam, _flashDirection);
+					}
+					else
+					{
+						surface.Material.Set(surface.ColorProperty, surface.OriginalColor.Lerp(_flashColor, amount));
+					}
+				}
 		}
 		if (_flashRemaining <= 0) ClearFlash();
 	}
 
 	/// <summary>Pulse a private source-preserving material channel; cloak and teleport transitions suppress it.</summary>
-	public bool PulseHit(Color color, float amount, float duration)
+	public bool PulseHit(Color color, float amount, float duration, Vector3 hitDirection = default)
 	{
 		if (IsStopped || Target == null || HasCloak || _winner?.Profile.Kind == SurfaceAppearanceKind.Transition
 			|| amount <= 0 || duration <= 0) return false;
@@ -64,6 +84,7 @@ public partial class SurfaceAppearanceController : Node
 		_flashAmount = Mathf.Clamp(amount, 0, 1);
 		_flashDuration = duration;
 		_flashRemaining = duration;
+		_flashDirection = hitDirection.LengthSquared() > 0.0001f ? hitDirection.Normalized() : Vector3.Forward;
 		if (_winner?.Profile.Kind == SurfaceAppearanceKind.Skin) return true;
 		CaptureFlash(Target);
 		return _flashSurfaces.Count > 0;
@@ -157,12 +178,33 @@ public partial class SurfaceAppearanceController : Node
 		if (VisualHelper.IsHelper(node)) return;
 		if (node is MeshInstance3D { Mesh: not null } mesh)
 		{
+			_hitImpactShader ??= GD.Load<Shader>("res://scenes/effects/combat/shaders/hit_impact_surface.gdshader");
 			for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
 			{
 				var active = mesh.GetActiveMaterial(i);
+				var source = WallClippedMaterial.SourceOf(active);
+				if (source != null && source.Transparency != BaseMaterial3D.TransparencyEnum.AlphaDepthPrePass && _hitImpactShader != null)
+				{
+					var mat = new ShaderMaterial { Shader = _hitImpactShader, RenderPriority = source.RenderPriority };
+					SurfaceMaterialFactory.ApplySource(mat, source);
+					mat.SetShaderParameter("source_vertex_color", source.VertexColorUseAsAlbedo);
+					mat.SetShaderParameter("source_mipmaps", source.TextureFilter == BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps);
+					mat.SetShaderParameter("source_repeat", source.TextureRepeat);
+					mat.SetShaderParameter("source_emission", source.Emission);
+					mat.SetShaderParameter("source_emission_energy", source.EmissionEnabled ? source.EmissionEnergyMultiplier : 0f);
+					mat.SetShaderParameter("source_emission_texture", source.EmissionTexture);
+					mat.SetShaderParameter("source_emission_multiply", source.EmissionOperator == BaseMaterial3D.EmissionOperatorEnum.Multiply);
+					mat.SetShaderParameter(HitFlashColorParam, _flashColor);
+					mat.SetShaderParameter(HitFlashAmountParam, _flashAmount);
+					mat.SetShaderParameter(HitProgressParam, 0f);
+					mat.SetShaderParameter(HitDirectionParam, _flashDirection);
+					_flashSurfaces.Add(new FlashSurface(mesh, i, mesh.GetSurfaceOverrideMaterial(i), mat, default, default, true));
+					mesh.SetSurfaceOverrideMaterial(i, mat);
+					continue;
+				}
 				if (WallClippedMaterial.PrivateCopy(active, blending: false) is not var (copy, color)) continue;
-				Color original = WallClippedMaterial.SourceOf(active).AlbedoColor;
-				_flashSurfaces.Add(new FlashSurface(mesh, i, mesh.GetSurfaceOverrideMaterial(i), copy, color, original));
+				Color original = source.AlbedoColor;
+				_flashSurfaces.Add(new FlashSurface(mesh, i, mesh.GetSurfaceOverrideMaterial(i), copy, color, original, false));
 				mesh.SetSurfaceOverrideMaterial(i, copy);
 				copy.Set(color, original.Lerp(_flashColor, _flashAmount));
 			}
@@ -178,8 +220,9 @@ public partial class SurfaceAppearanceController : Node
 		foreach (var surface in _meshes.Values)
 			foreach (var material in surface.Materials)
 			{
-				material.SetShaderParameter("hit_flash_amount", 0f);
-				material.SetShaderParameter("hit_flash_color", Colors.White);
+				material.SetShaderParameter(HitFlashAmountParam, 0f);
+				material.SetShaderParameter(HitProgressParam, 0f);
+				material.SetShaderParameter(HitFlashColorParam, Colors.White);
 			}
 		_flashRemaining = 0;
 	}

@@ -1,61 +1,47 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
-[ext_resource type="Shader" path="res://scenes/effects/world/shaders/energy.gdshader" id="energy"]
+[ext_resource type="Shader" path="res://scenes/effects/world/runes/rune_ground_sigil.gdshader" id="sigil"]
+[ext_resource type="Shader" path="res://scenes/effects/world/blessed/blessed_shatter.gdshader" id="shatter"]
+[ext_resource type="Shader" path="res://scenes/effects/world/runes/rune_streaks.gdshader" id="streaks"]
 [ext_resource type="Texture2D" path="res://scenes/effects/world/textures/spark.svg" id="spark"]
-
 [ext_resource type="PackedScene" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+
 [sub_resource type="Curve" id="Envelope"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.14, 1), 0.0, 0.0, 0, 0, Vector2(0.5, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
 
-[sub_resource type="ShaderMaterial" id="Mat0"]
-shader = ExtResource("energy")
-shader_parameter/tint = Color(1, 0.84, 0.43, 1)
-shader_parameter/shape = 2
-shader_parameter/softness = 0.02
-shader_parameter/density = 3
-shader_parameter/speed = 0.3
-shader_parameter/twist = 1
-shader_parameter/brightness = 0.85
+[sub_resource type="ShaderMaterial" id="GroundMat"]
+shader = ExtResource("sigil")
+shader_parameter/tint = Color(1, 0.95, 0.8, 0.78)
+shader_parameter/brightness = 1.45
 
-[sub_resource type="SphereMesh" id="Mesh0"]
-radius = 1.25
-height = 2.5
-radial_segments = 48
-rings = 24
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+size = Vector2(2.5, 2.5)
 
-[sub_resource type="ShaderMaterial" id="Mat1"]
-shader = ExtResource("energy")
-shader_parameter/tint = Color(1, 0.84, 0.43, 1)
-shader_parameter/shape = 1
-shader_parameter/softness = 0.02
-shader_parameter/density = 2
-shader_parameter/speed = 0.24
-shader_parameter/twist = 1
-shader_parameter/brightness = 0.85
+[sub_resource type="ShaderMaterial" id="Mat3"]
+shader = ExtResource("shatter")
+shader_parameter/tint = Color(1, 0.98, 0.92, 1)
+shader_parameter/brightness = 1.85
+shader_parameter/streaks1_count = 6.0
+shader_parameter/streaks2_count = 14.0
 
-[sub_resource type="CylinderMesh" id="Mesh1"]
-top_radius = 0.649
-bottom_radius = 0.944
-height = 2.3
-radial_segments = 64
-rings = 8
+[sub_resource type="QuadMesh" id="Mesh3"]
+size = Vector2(2.8, 2.8)
+
+[sub_resource type="ShaderMaterial" id="Mat4"]
+shader = ExtResource("streaks")
+shader_parameter/tint = Color(1, 0.97, 0.88, 0.75)
+shader_parameter/brightness = 1.45
+
+[sub_resource type="CylinderMesh" id="Mesh4"]
+top_radius = 1.35
+bottom_radius = 0.95
+height = 2.2
+radial_segments = 32
+rings = 6
 cap_top = false
 cap_bottom = false
-
-[sub_resource type="ShaderMaterial" id="Mat2"]
-shader = ExtResource("energy")
-shader_parameter/tint = Color(1, 0.84, 0.43, 1)
-shader_parameter/shape = 4
-shader_parameter/softness = 0.018
-shader_parameter/density = 10
-shader_parameter/speed = 0.25
-shader_parameter/twist = 1
-shader_parameter/brightness = 0.85
-
-[sub_resource type="PlaneMesh" id="Mesh2"]
-size = Vector2(2.6, 2.6)
 
 [sub_resource type="Gradient" id="ParticleGradient"]
 offsets = PackedFloat32Array(0, 0.12, 0.6, 1)
@@ -87,7 +73,7 @@ particle_flag_disable_z = false
 emission_shape = 1
 emission_sphere_radius = 0.75
 direction = Vector3(0, 1, 0)
-spread = 20
+spread = 20.0
 initial_velocity_min = 0.12
 initial_velocity_max = 0.55
 gravity = Vector3(0, -0.15, 0)
@@ -105,27 +91,27 @@ Duration = 1.0
 EnterTime = 0.22
 ExitTime = 0.85
 Envelope = SubResource("Envelope")
-Layers = [NodePath("Layer0"), NodePath("Layer1"), NodePath("Layer2")]
-Emitters = [NodePath("Motes")]
+Layers = [NodePath("GroundSigil"), NodePath("Layer3"), NodePath("Layer4")]
+Emitters = [NodePath("Motes"), NodePath("ShatterSparks")]
 AccentLight = NodePath("Light")
 
-[node name="Layer0" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.05, 0)
+[node name="GroundSigil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 0)
 cast_shadow = 0
-material_override = SubResource("Mat0")
-mesh = SubResource("Mesh0")
+material_override = SubResource("GroundMat")
+mesh = SubResource("GroundMesh")
 
-[node name="Layer1" type="MeshInstance3D" parent="."]
+[node name="Layer3" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.15, 0)
 cast_shadow = 0
-material_override = SubResource("Mat1")
-mesh = SubResource("Mesh1")
+material_override = SubResource("Mat3")
+mesh = SubResource("Mesh3")
 
-[node name="Layer2" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.035, 0)
+[node name="Layer4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.1, 0)
 cast_shadow = 0
-material_override = SubResource("Mat2")
-mesh = SubResource("Mesh2")
+material_override = SubResource("Mat4")
+mesh = SubResource("Mesh4")
 
 [node name="Motes" type="GPUParticles3D" parent="."]
 position = Vector3(0, 0.85, 0)
@@ -134,16 +120,32 @@ emitting = false
 amount = 24
 lifetime = 0.75
 one_shot = false
-explosiveness = 0
+explosiveness = 0.0
 randomness = 0.25
 local_coords = true
 use_fixed_seed = true
 visibility_aabb = AABB(-3, -1, -3, 6, 6, 6)
 process_material = SubResource("ParticleProcess")
 draw_pass_1 = SubResource("SparkMesh")
+
+[node name="ShatterSparks" type="GPUParticles3D" parent="."]
+position = Vector3(0, 1.05, 0)
+cast_shadow = 0
+emitting = false
+amount = 20
+lifetime = 0.65
+one_shot = false
+explosiveness = 0.15
+randomness = 0.4
+local_coords = true
+use_fixed_seed = true
+visibility_aabb = AABB(-3, -1, -3, 6, 6, 6)
+process_material = SubResource("ParticleProcess")
+draw_pass_1 = SubResource("SparkMesh")
+
 [node name="Light" parent="." instance=ExtResource("accent_light")]
-light_color = Color(1, 0.8, 0.4, 1)
-light_energy = 0.3
-light_specular = 0.2
+light_color = Color(1, 0.96, 0.84, 1)
+light_energy = 1.4
+light_specular = 0.4
 shadow_enabled = false
-omni_range = 2.8
+omni_range = 4.2
