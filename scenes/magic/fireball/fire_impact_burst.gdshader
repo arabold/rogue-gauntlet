@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 #include "res://scenes/magic/area_visibility.gdshaderinc"
+#include "res://scenes/effects/shaders/overlay_blend.gdshaderinc"
+#include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float effect_fade = 1.0;
@@ -10,19 +12,10 @@ uniform float emission = 3.0;
 uniform float streaks1_count = 14.0;
 uniform float streaks2_count = 22.0;
 
-float overlay(float base, float blend) {
-	float limit = step(0.5, base);
-	return mix(2.0 * base * blend, 1.0 - 2.0 * (1.0 - base) * (1.0 - blend), limit);
-}
-
 void vertex() {
 	float pop = mix(0.35, 1.35, 1.0 - pow(1.0 - progress, 2.4));
 	VERTEX *= pop;
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
-		MAIN_CAM_INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0]),
-		MAIN_CAM_INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1]),
-		MAIN_CAM_INV_VIEW_MATRIX[2] * length(MODEL_MATRIX[2]),
-		MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = VIEW_MATRIX * toon_billboard(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX, 0.0);
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 

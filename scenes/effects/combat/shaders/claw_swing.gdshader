@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, fog_disabled;
+#include "res://scenes/effects/shaders/overlay_blend.gdshaderinc"
 
 group_uniforms Color;
 uniform vec3 primary_color : source_color = vec3(1.0);
@@ -21,11 +22,6 @@ uniform float edge_position : hint_range(0.0, 1.0, 0.01) = 0.1;
 uniform float edge_hardness : hint_range(0.0, 1.0, 0.01) = 0.8;
 
 uniform float swing_factor : hint_range(0.0, 1.0, 0.01) = 0.5;
-
-float overlay(float base, float blend) {
-	float limit = step(0.5, base);
-	return mix(2.0 * base * blend, 1.0 - 2.0 * (1.0 - base) * (1.0 - blend), limit);
-}
 
 void fragment() {
 	vec2 centered_uv = UV * 2.0 - 1.0;

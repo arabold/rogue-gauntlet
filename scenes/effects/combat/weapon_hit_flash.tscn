@@ -110,16 +110,12 @@ shader = ExtResource("3_streaks")
 shader_parameter/primary_color = Color(1, 0.96, 0.88, 1)
 shader_parameter/secondary_color = Color(1, 0.72, 0.3, 1)
 shader_parameter/emission = 3.2
-shader_parameter/emission_mult = 1.0
 shader_parameter/streaks1_count = 15.0
 shader_parameter/streaks2_count = 21.0
 shader_parameter/streaks_fade = 0.72
 shader_parameter/streaks_thickness = 0.0
 shader_parameter/center_radius = 0.0
 shader_parameter/fade_radius = 0.39
-shader_parameter/proximity_fade = false
-shader_parameter/proximity_fade_distance = 1.0
-shader_parameter/billboard = false
 
 [sub_resource type="Curve" id="Curve_streaks_alpha"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -0.1, 0.0, 0, 0]
@@ -148,11 +144,8 @@ shader = ExtResource("4_star")
 shader_parameter/primary_color = Color(1, 0.96, 0.88, 1)
 shader_parameter/secondary_color = Color(1, 0.72, 0.3, 1)
 shader_parameter/emission = 2.4
-shader_parameter/emission_mult = 1.0
 shader_parameter/star_shape = 0.6
 shader_parameter/star_smoothness = 0.1
-shader_parameter/proximity_fade = false
-shader_parameter/proximity_fade_distance = 0.3
 
 [sub_resource type="Curve" id="Curve_star_alpha"]
 _data = [Vector2(0, 1), 0.0, -2.5, 0, 0, Vector2(0.25, 0.65), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.5, 0.0, 0, 0]

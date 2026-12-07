@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
+#include "res://scenes/effects/shaders/overlay_blend.gdshaderinc"
+#include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
 uniform vec4 tint : source_color = vec4(1.0, 0.98, 0.92, 1.0);
 uniform float envelope = 1.0;
@@ -9,17 +11,8 @@ uniform float brightness = 1.85;
 uniform float streaks1_count = 6.0;
 uniform float streaks2_count = 14.0;
 
-float overlay(float base, float blend) {
-	float limit = step(0.5, base);
-	return mix(2.0 * base * blend, 1.0 - 2.0 * (1.0 - base) * (1.0 - blend), limit);
-}
-
 void vertex() {
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
-		MAIN_CAM_INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0]),
-		MAIN_CAM_INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1]),
-		MAIN_CAM_INV_VIEW_MATRIX[2] * length(MODEL_MATRIX[2]),
-		MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = VIEW_MATRIX * toon_billboard(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX, 0.0);
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 

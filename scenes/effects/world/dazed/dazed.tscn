@@ -59,7 +59,7 @@ InnerRing = NodePath("HaloPivot/InnerRing")
 StarOrbit = NodePath("HaloPivot/StarOrbit")
 
 [node name="HaloPivot" type="Node3D" parent="."]
-position = Vector3(0, 1.95, 0)
+position = Vector3(0, -0.35, 0)
 
 [node name="OuterRing" type="MeshInstance3D" parent="HaloPivot"]
 material_override = SubResource("outer_mat")

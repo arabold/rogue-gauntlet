@@ -66,41 +66,38 @@ public partial class SpellCaster : Node
 	{
 		release = null;
 		if (!TryResolve(definition, source, context.Power.Level, out var spell) || !spell.CanCast(in context)) return false;
-		release = new SpellRelease(spell, context, WindUpIcon: definition.WindUpIcon, Element: definition.Element, Caster: this);
+		release = new SpellRelease(this, definition, spell, context);
 		return true;
 	}
 
 	/// <summary>Releases an item or other non-combat activation at its existing source-owned commit boundary.</summary>
 	public bool CastImmediate(SpellDefinition definition, GodotObject source, in SpellCastContext context)
 	{
-		if (!TryPrepare(definition, source, in context, out var release)) return false;
-		var preparedContext = release.Context;
-		if (!release.Spell.Cast(in preparedContext, _random)) return false;
-		PlayCastFlare(in preparedContext, definition.Element);
-		return true;
+		return TryPrepare(definition, source, in context, out var release) && Release(release, release.Context, _random);
 	}
 
 	/// <summary>
-	/// Spawns the spell's cast flare in its element's color at <paramref name="origin"/>, the weapon's muzzle, or else
-	/// <see cref="CastFlareHeight"/> above the caster, just ahead of it.
+	/// Casts a prepared spell, then shows its cast flare unless <paramref name="showFlare"/> is false: at
+	/// <paramref name="flareOrigin"/>, a weapon's muzzle, or else <see cref="CastFlareHeight"/> above the caster.
 	/// </summary>
-	public void PlayCastFlare(in SpellCastContext context, DamageElement element, Vector3? origin = null)
+	public bool Release(SpellRelease release, in SpellCastContext context, RandomNumberGenerator random, bool showFlare = true,
+		Vector3? flareOrigin = null)
+	{
+		if (!release.Spell.Cast(in context, random)) return false;
+		if (showFlare) PlayCastFlare(in context, release.Definition.Element, flareOrigin);
+		return true;
+	}
+
+	/// <summary>Spawns the spell's cast flare in its spell's color at <paramref name="origin"/>, or just ahead of the caster.</summary>
+	private void PlayCastFlare(in SpellCastContext context, DamageElement element, Vector3? origin = null)
 	{
 		if (CastFlareScene == null || !IsInsideTree() || context.Caster is not Node3D caster || !GodotObject.IsInstanceValid(caster))
 		{
 			return;
 		}
-		Vector3 forward = -caster.GlobalBasis.Z;
-		forward.Y = 0f;
-		forward = forward.LengthSquared() > 0.0001f ? forward.Normalized() : Vector3.Forward;
-		Node world = GetTree().CurrentScene ?? caster.GetParent();
-		var flare = ScenePool.Spawn<PooledVfxBurst>(CastFlareScene, world);
-		Vector3 pos = origin ?? caster.GlobalPosition + Vector3.Up * CastFlareHeight + forward * 0.55f;
-		flare.GlobalPosition = pos;
-		flare.LookAt(pos + forward, Vector3.Up);
-		flare.ResetPhysicsInterpolation();
-		var (primary, secondary, light) = SpellCastPalette.For(element);
-		flare.ApplyPalette(primary, secondary, light);
+		if (!(-caster.GlobalBasis.Z).TryNormalizeHorizontal(out Vector3 forward)) forward = Vector3.Forward;
+		Vector3 position = origin ?? caster.GlobalPosition + Vector3.Up * CastFlareHeight + forward * 0.55f;
+		ScenePool.SpawnAt<PooledVfxBurst>(CastFlareScene, caster, position, forward)?.Tint(GamePalette.Spell(element));
 	}
 
 	/// <summary>Returns the actor-local spell instance, creating at most one per definition used by this actor.</summary>

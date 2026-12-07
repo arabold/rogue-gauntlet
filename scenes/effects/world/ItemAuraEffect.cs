@@ -16,7 +16,7 @@ public partial class ItemAuraEffect : WorldEffectInstance
 	private readonly List<(MeshInstance3D Source, MeshInstance3D Layer)> _surfaces = [];
 	public bool Configure(Node3D model)
 	{
-		if (WispMaterial?.Shader == null || model == null || model is Player or EnemyBase) return false;
+		if (WispMaterial?.Shader == null || model == null) return false;
 		Collect(model); Layers = _surfaces.ConvertAll(pair => pair.Layer).ToArray();
 		return Layers.Length > 0;
 	}

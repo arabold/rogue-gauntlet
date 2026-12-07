@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// The game's meaning-carrying colors, one property per entry of the project theme's <c>GamePalette</c> type. The
+/// The game's meaning-carrying colors, one property per entry of the project theme's <c>GamePalette</c> type that code
+/// reads (the builder alone uses the theme's own label and bar colors). The
 /// theme is the one source: <c>asset-studio/godot/build_ui_theme.gd</c> writes the entries from its <c>PALETTE</c>
 /// table, so change a color there and rebuild, never in a scene or an export. Reading the theme needs the engine, in
 /// the editor too, so plain-C# code keeps colors out. See docs/user-interface.md#game-palette.
@@ -10,16 +11,9 @@ using Godot;
 public static class GamePalette
 {
 	private static readonly StringName Type = "GamePalette";
-	private static readonly Dictionary<string, StringName> Names = [];
+	/// <summary>Colors read in play; the theme does not change during a run, so each is looked up once.</summary>
+	private static readonly Dictionary<string, Color> Cache = [];
 	private static readonly HashSet<string> Reported = [];
-
-	public static Color UiCream => Get("ui_cream");
-	public static Color UiGold => Get("ui_gold");
-	public static Color HarmText => Get("harm_text");
-
-	public static Color HealthFill => Get("health_fill");
-	public static Color ManaFill => Get("mana_fill");
-	public static Color VulnerableFill => Get("vulnerable_fill");
 
 	public static Color NumberDamage => Get("number_damage");
 	public static Color NumberCritical => Get("number_critical");
@@ -126,15 +120,22 @@ public static class GamePalette
 
 	/// <summary>
 	/// Reads one entry. A missing entry means the theme was not rebuilt after the builder changed: it is reported once
-	/// and shows magenta, so it cannot pass for a real color.
+	/// and shows magenta, so it cannot pass for a real color. The editor reads the theme every time, since it may be
+	/// rebuilt while the editor runs.
 	/// </summary>
 	private static Color Get(string name)
 	{
-		if (!Names.TryGetValue(name, out StringName key)) Names[name] = key = name;
+		bool cache = !Engine.IsEditorHint();
+		if (cache && Cache.TryGetValue(name, out Color cached)) return cached;
 		Theme theme = ThemeDB.GetProjectTheme();
-		if (theme != null && theme.HasColor(key, Type)) return theme.GetColor(key, Type);
-		if (Reported.Add(name))
-			GD.PushError($"GamePalette: the project theme has no '{name}'; rebuild it with asset-studio/godot/build_ui_theme.gd.");
-		return Colors.Magenta;
+		if (theme == null || !theme.HasColor(name, Type))
+		{
+			if (Reported.Add(name))
+				GD.PushError($"GamePalette: the project theme has no '{name}'; rebuild it with asset-studio/godot/build_ui_theme.gd.");
+			return Colors.Magenta;
+		}
+		Color color = theme.GetColor(name, Type);
+		if (cache) Cache[name] = color;
+		return color;
 	}
 }

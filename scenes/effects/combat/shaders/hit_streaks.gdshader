@@ -1,11 +1,11 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, fog_disabled;
+#include "res://scenes/effects/shaders/overlay_blend.gdshaderinc"
 
 group_uniforms Color;
 uniform vec3 primary_color : source_color = vec3(1.0);
 uniform vec3 secondary_color : source_color = vec3(1.0, 0.8, 0.4);
 uniform float emission = 2.0;
-uniform float emission_mult = 1.0;
 
 group_uniforms Shape;
 uniform float streaks1_count = 5.0;
@@ -14,29 +14,6 @@ uniform float streaks_fade : hint_range(-2.0, 2.0, 0.01) = 0.4;
 uniform float streaks_thickness : hint_range(0.0, 4.0, 0.01) = 0.5;
 uniform float center_radius : hint_range(0.0, 1.0, 0.01) = 0.1;
 uniform float fade_radius : hint_range(0.0, 1.0, 0.01) = 0.4;
-
-group_uniforms Alpha;
-uniform bool proximity_fade = false;
-uniform float proximity_fade_distance : hint_range(0.0, 8.0, 0.1) = 0.5;
-uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
-
-group_uniforms Billboard;
-uniform bool billboard = false;
-
-float overlay(float base, float blend) {
-	float limit = step(0.5, base);
-	return mix(2.0 * base * blend, 1.0 - 2.0 * (1.0 - base) * (1.0 - blend), limit);
-}
-
-void vertex() {
-	if (billboard) {
-		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
-			MAIN_CAM_INV_VIEW_MATRIX[0],
-			MAIN_CAM_INV_VIEW_MATRIX[1],
-			MAIN_CAM_INV_VIEW_MATRIX[2],
-			MODEL_MATRIX[3]);
-	}
-}
 
 void fragment() {
 	vec2 centered_uv = UV - 0.5;
@@ -63,14 +40,6 @@ void fragment() {
 	value = smoothstep(0.1, 1.0, value);
 	value *= pow(clamp((radius - center_radius) / (fade_radius - center_radius), 0.0, 1.0), 4.0);
 
-	ALBEDO = mix(secondary_color, primary_color, value) * COLOR.rgb * emission * emission_mult;
+	ALBEDO = mix(secondary_color, primary_color, value) * COLOR.rgb * emission;
 	ALPHA = value * COLOR.a;
-
-	if (proximity_fade) {
-		float proximity_depth_tex = textureLod(depth_texture, SCREEN_UV, 0.0).r;
-		vec4 ndc = OUTPUT_IS_SRGB ? vec4(vec3(SCREEN_UV, proximity_depth_tex) * 2.0 - 1.0, 1.0) : vec4(SCREEN_UV * 2.0 - 1.0, proximity_depth_tex, 1.0);
-		vec4 proximity_view_pos = INV_PROJECTION_MATRIX * ndc;
-		proximity_view_pos.xyz /= proximity_view_pos.w;
-		ALPHA *= clamp(1.0 - smoothstep(proximity_view_pos.z + proximity_fade_distance, proximity_view_pos.z, VERTEX.z), 0.0, 1.0);
-	}
 }

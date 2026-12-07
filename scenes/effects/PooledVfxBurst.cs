@@ -2,9 +2,10 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>
-/// Pooled wrapper for short-lived Binbun-style shader/particle burst scenes. Duplicates shader materials per
-/// instance, supports element/outcome tinting, enforces shadow-free VFX lights, and despawns back to <see cref="ScenePool"/>.
-/// Every spawn starts from the scene's own colors, so a tint applied to one use never carries over to the next.
+/// Pooled wrapper for short-lived shader/particle burst scenes. Duplicates shader materials per instance, takes its
+/// colors from its own exports or a <see cref="Tint"/>, enforces shadow-free VFX lights, and despawns back to
+/// <see cref="ScenePool"/>. The exports color every material and light at ready, so a variant scene that inherits
+/// another (the parry sparks) overrides only them. A tint lasts one use: the next spawn starts from the exports again.
 /// </summary>
 [GlobalClass]
 public partial class PooledVfxBurst : Node3D, IPooledNode
@@ -22,19 +23,23 @@ public partial class PooledVfxBurst : Node3D, IPooledNode
 	private readonly List<GpuParticles3D> _particles = [];
 	private readonly List<(OmniLight3D Light, float BaseEnergy)> _lights = [];
 	private AnimationPlayer _anim;
+	private StringName _clip;
 	private float _age;
 	private bool _active;
+	private bool _tinted;
 
 	public override void _Ready()
 	{
 		CollectChildren(this);
+		_clip = _anim == null ? null : _anim.HasAnimation("main") ? "main" : _anim.HasAnimation("open") ? "open" : null;
 		ApplyPalette(PrimaryColor, SecondaryColor, LightColor);
 		RestartEffect();
 	}
 
 	public void OnSpawnedFromPool()
 	{
-		ApplyPalette(PrimaryColor, SecondaryColor, LightColor);
+		if (_tinted) ApplyPalette(PrimaryColor, SecondaryColor, LightColor);
+		_tinted = false;
 		RestartEffect();
 	}
 
@@ -53,8 +58,18 @@ public partial class PooledVfxBurst : Node3D, IPooledNode
 		}
 	}
 
+	/// <summary>
+	/// Colors this use from one key color, such as a spell's: a near-white core, the color itself as the halo, and a
+	/// paler light.
+	/// </summary>
+	public void Tint(Color color)
+	{
+		ApplyPalette(color.Lerp(Colors.White, 0.75f), color, color.Lerp(Colors.White, 0.35f));
+		_tinted = true;
+	}
+
 	/// <summary>Applies instance-local primary/secondary shader colors and accent light color.</summary>
-	public void ApplyPalette(Color primary, Color secondary, Color lightColor)
+	private void ApplyPalette(Color primary, Color secondary, Color lightColor)
 	{
 		foreach (var material in _materials)
 		{
@@ -139,14 +154,10 @@ public partial class PooledVfxBurst : Node3D, IPooledNode
 		{
 			light.LightEnergy = baseEnergy;
 		}
-		if (_anim != null)
+		if (_clip != null)
 		{
-			string clip = _anim.HasAnimation("main") ? "main" : _anim.HasAnimation("open") ? "open" : "";
-			if (!string.IsNullOrEmpty(clip))
-			{
-				_anim.Play(clip);
-				_anim.Seek(0.0, true);
-			}
+			_anim.Play(_clip);
+			_anim.Seek(0.0, true);
 		}
 		foreach (var particles in _particles)
 		{

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, fog_disabled;
+#include "res://scenes/effects/shaders/overlay_blend.gdshaderinc"
 
 uniform float envelope = 1.0;
 uniform float effect_time = 0.0;
@@ -11,11 +12,6 @@ uniform float emission = 1.05;
 uniform sampler2D noise_texture : repeat_enable, filter_linear;
 uniform vec2 noise_scale = vec2(2.5, 1.0);
 uniform vec2 noise_scroll = vec2(0.10, 0.90);
-
-float overlay(float base, float blend) {
-	float limit = step(0.5, base);
-	return mix(2.0 * base * blend, 1.0 - 2.0 * (1.0 - base) * (1.0 - blend), limit);
-}
 
 void vertex() {
 	float h = 1.0 - UV.y;

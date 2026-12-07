@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, fog_disabled;
 #include "res://scenes/magic/area_visibility.gdshaderinc"
+#include "res://scenes/effects/shaders/overlay_blend.gdshaderinc"
 
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float effect_fade = 1.0;
@@ -12,11 +13,6 @@ uniform float brightness = 1.0;
 uniform sampler2D noise_texture : repeat_enable, filter_linear;
 uniform vec2 noise_scale = vec2(4.0, 1.0);
 uniform vec2 noise_scroll = vec2(0.08, 0.45);
-
-float overlay(float base, float blend) {
-	float limit = step(0.5, base);
-	return mix(2.0 * base * blend, 1.0 - 2.0 * (1.0 - base) * (1.0 - blend), limit);
-}
 
 void vertex() {
 	float flare = pow(1.0 - UV.y, 3.0);

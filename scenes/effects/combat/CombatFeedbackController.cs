@@ -60,7 +60,7 @@ public partial class CombatFeedbackController : Node
 		if (feedback.Outcome == DamageOutcome.Damaged)
 		{
 			float flashAmount = settings.FlashAmount * scale;
-			Color hitColor = HitColorFor(feedback, settings);
+			Color hitColor = HitColorFor(feedback);
 			bool flashTriggered = SurfaceAppearance?.PulseHit(hitColor, flashAmount, settings.FlashDuration, feedback.IncomingDirection) == true;
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.hit_flash", ("outcome", feedback.Outcome.ToString()),
 				("amount", flashAmount), ("duration", settings.FlashDuration),
@@ -94,18 +94,15 @@ public partial class CombatFeedbackController : Node
 	}
 
 	/// <summary>A spell's hit flashes in its element's color; a weapon's in the hit flash, gold when it lands hard.</summary>
-	private static Color HitColorFor(in CombatContactFeedback feedback, in CombatFeedbackSettings settings) =>
+	private static Color HitColorFor(in CombatContactFeedback feedback) =>
 		feedback.Context.Element != DamageElement.None ? GamePalette.Element(feedback.Context.Element)
-		: feedback.Emphasis != DamageEmphasis.None ? GamePalette.HitFlashEmphasis : settings.FlashColor;
+		: feedback.Emphasis != DamageEmphasis.None ? GamePalette.HitFlashEmphasis : GamePalette.HitFlash;
 
+	/// <summary>A hit, guard or parry burst, drawn just in front of the contact so the surface does not hide it.</summary>
 	private void PlayVfxBurst(PackedScene scene, Vector3 position, Vector3 incoming)
 	{
-		if (scene == null || !IsInsideTree()) return;
-		Node world = GetTree().CurrentScene ?? GetTree().Root;
-		var burst = ScenePool.Spawn<PooledVfxBurst>(scene, world);
 		Vector3 offset = incoming.LengthSquared() > 0.0001f ? incoming.Normalized() * 0.35f : Vector3.Zero;
-		burst.GlobalPosition = position - offset;
-		burst.ResetPhysicsInterpolation();
+		ScenePool.SpawnAt<Node3D>(scene, this, position - offset);
 	}
 
 	private void PlayParticles(PackedScene scene, Vector3 position, Vector3 incoming, string cue, DamageOutcome outcome)

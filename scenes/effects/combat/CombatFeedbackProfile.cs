@@ -1,8 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Immutable source-side presentation values captured when an attack is prepared; the flash takes the theme's hit flash
-/// color (<see cref="GamePalette.HitFlash"/>).
+/// Immutable source-side presentation values captured when an attack is prepared; the flash color comes from the theme
+/// (<see cref="GamePalette.HitFlash"/>), not the profile.
 /// </summary>
 [Tool, GlobalClass]
 public partial class CombatFeedbackProfile : Resource
@@ -27,13 +27,13 @@ public partial class CombatFeedbackProfile : Resource
 		&& float.IsFinite(EmphasisScale) && EmphasisScale >= 0;
 
 	public CombatFeedbackSettings Capture() => IsValid
-		? new(true, Strength, GamePalette.HitFlash, FlashAmount, FlashDuration, CameraImpulse, RecoilDistance, LungeDistance,
+		? new(true, Strength, FlashAmount, FlashDuration, CameraImpulse, RecoilDistance, LungeDistance,
 			MotionDuration, BlockedScale, ParriedScale, GuardBrokenScale, EmphasisScale)
 		: default;
 }
 
 /// <summary>Value snapshot; runtime consumers never read mutable shared profile resources.</summary>
-public readonly record struct CombatFeedbackSettings(bool Enabled, float Strength, Color FlashColor, float FlashAmount,
+public readonly record struct CombatFeedbackSettings(bool Enabled, float Strength, float FlashAmount,
 	float FlashDuration, float CameraImpulse, float RecoilDistance, float LungeDistance, float MotionDuration,
 	float BlockedScale, float ParriedScale, float GuardBrokenScale, float EmphasisScale)
 {

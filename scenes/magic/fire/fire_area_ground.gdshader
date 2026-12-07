@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 #include "res://scenes/magic/area_visibility.gdshaderinc"
 #include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
+#include "res://scenes/effects/shaders/overlay_blend.gdshaderinc"
 
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float effect_fade = 1.0;
@@ -10,11 +11,6 @@ uniform vec3 secondary_color : source_color = vec3(1.0, 0.36, 0.06);
 uniform float emission = 2.6;
 uniform float brightness = 1.0;
 uniform sampler2D noise_texture : repeat_enable, filter_linear;
-
-float overlay(float base, float blend) {
-	float limit = step(0.5, base);
-	return mix(2.0 * base * blend, 1.0 - 2.0 * (1.0 - base) * (1.0 - blend), limit);
-}
 
 vec2 to_polar(vec2 uv) {
 	vec2 dir = uv - 0.5;

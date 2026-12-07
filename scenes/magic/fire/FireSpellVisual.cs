@@ -40,13 +40,9 @@ public partial class FireSpellVisual : VisualEffectInstance, IAreaSpellVisual, I
 	/// <summary>Configure a flame burst to the combat definition's radius before entering the tree.</summary>
 	public bool ConfigureArea(int level, float radius)
 	{
-		if (Burst == null || Timeline == null || Burst.Timeline != Timeline || Timeline.Sustained
-			|| !float.IsFinite(Timeline.Duration) || Timeline.Duration <= 0 || AreaRadii == null
-			|| !float.IsFinite(AreaRadiusAtUnitScale) || AreaRadiusAtUnitScale <= 0 || !float.IsFinite(radius) || radius <= 0
-			|| Burst.Ribbons is not { Length: > 0 } || System.Array.Exists(Burst.Ribbons, ribbon => ribbon?.MaterialOverride is not ShaderMaterial)
-			|| Timeline.Surfaces is not { Length: > 0 } || System.Array.Exists(Timeline.Surfaces, surface => surface?.MaterialOverride is not ShaderMaterial)
-			|| Timeline.Lights == null || System.Array.Exists(Timeline.Lights, light => light == null)
-			|| Timeline.Emitters == null || System.Array.Exists(Timeline.Emitters, emitter => emitter?.MaterialOverride is not ShaderMaterial)) return false;
+		if (Burst == null || Timeline == null || Burst.Timeline != Timeline || !Timeline.IsDrivableBurst(requireSurfaces: true)
+			|| AreaRadii == null || !float.IsFinite(AreaRadiusAtUnitScale) || AreaRadiusAtUnitScale <= 0 || !float.IsFinite(radius) || radius <= 0
+			|| Burst.Ribbons is not { Length: > 0 } || System.Array.Exists(Burst.Ribbons, ribbon => ribbon?.MaterialOverride is not ShaderMaterial)) return false;
 		ConfigureLevel(level);
 		PreviewRadius = radius;
 		float horizontal = radius / AreaRadiusAtUnitScale;

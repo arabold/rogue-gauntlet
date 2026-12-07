@@ -68,7 +68,7 @@ const PALETTE := {
 	"warning_unblockable": Color("ff3b2e"),
 	# Weapon feedback and silhouettes.
 	"hit_flash": Color(1, 0.42, 0.3),
-	# A critical or Vulnerable weapon hit's flash: the critical number's gold. Spell hits flash in their element.
+	# A critical or Vulnerable weapon hit's flash: a pale gold beside the critical number's. Spell hits flash in their element.
 	"hit_flash_emphasis": Color(1, 0.88, 0.45),
 	"swoosh": Color(0.65, 0.9, 1, 0.7),
 	"swoosh_slam": Color(0.92, 0.86, 0.74, 0.85),

@@ -90,7 +90,7 @@ public partial class ActorItemEffectPreview : Node3D, ILitWorld
 		var effect = Effects[SelectedEffect];
 		var result = effect.Lifetime == WorldEffectLifetime.Burst
 			? _host.PlayBurst(effect, PreviewSeed)
-			: _host.SetSustained(this, effect, true, PreviewSeed, instance => instance is not ItemAuraEffect aura || aura.Configure(_subject));
+			: _host.SetSustained(this, effect, true, PreviewSeed, instance => instance is not ItemAuraEffect aura || !actorSubject && aura.Configure(_subject));
 		LastResult = result == WorldEffectResult.Rejected
 			? (actorSubject && (effect.Id.ToString().EndsWith("_aura") || effect.Id == "cursed_item")
 				? "Item auras apply to item subjects (switch Subject to Sword or Ring)."

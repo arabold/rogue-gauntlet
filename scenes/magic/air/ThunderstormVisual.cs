@@ -13,11 +13,8 @@ public partial class ThunderstormVisual : VisualEffectInstance, IAreaSpellVisual
 	private float _radius;
 	public bool ConfigureArea(int level, float radius)
 	{
-		if (ArcScene == null || CracksScene == null || Timeline == null || Timeline.Sustained
-			|| !float.IsFinite(Timeline.Duration) || Timeline.Duration <= 0 || !float.IsFinite(radius) || radius <= 0
-			|| Timeline.Surfaces == null || System.Array.Exists(Timeline.Surfaces, surface => surface?.MaterialOverride is not ShaderMaterial)
-			|| Timeline.Lights == null || System.Array.Exists(Timeline.Lights, light => light == null)
-			|| Timeline.Emitters == null || System.Array.Exists(Timeline.Emitters, emitter => emitter?.MaterialOverride is not ShaderMaterial)) return false;
+		if (ArcScene == null || CracksScene == null || Timeline?.IsDrivableBurst(requireSurfaces: false) != true
+			|| !float.IsFinite(radius) || radius <= 0) return false;
 		_level = level; _radius = radius; Timeline.FreeOnCompletion = false; return true;
 	}
 	public void ConfigureTargets(Vector3[] positions) => _targets = positions ?? [];

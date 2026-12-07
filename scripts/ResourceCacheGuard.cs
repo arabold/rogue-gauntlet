@@ -21,22 +21,14 @@ public static class ResourceCacheGuard
 	/// <see cref="Settle"/> cannot protect it, and a collection in its middle can revive a dependency it already loaded.
 	/// Called before the startup scene loads; <see cref="EndStartup"/> resumes collections.
 	/// </summary>
-	public static void BeginStartup()
-	{
-		try { _holdingStartup = GC.TryStartNoGCRegion(StartupBudget); }
-		catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException)
-		{
-			GD.PushWarning($"Startup loads run with collections: {error.Message}");
-		}
-	}
+	public static void BeginStartup() => _holdingStartup = TrySuspendCollections("Startup load");
 
 	/// <summary>Resumes collections after the startup scene loaded and settles what the load left behind.</summary>
 	public static void EndStartup()
 	{
 		if (!_holdingStartup) return;
 		_holdingStartup = false;
-		// A load beyond the budget already ended the region with a collection.
-		if (GCSettings.LatencyMode == GCLatencyMode.NoGCRegion) GC.EndNoGCRegion();
+		ResumeCollections();
 		Settle();
 	}
 
@@ -47,23 +39,33 @@ public static class ResourceCacheGuard
 	public static T LoadProtected<T>(Func<T> load)
 	{
 		Settle();
-		bool entered = false;
-		if (GCSettings.LatencyMode != GCLatencyMode.NoGCRegion)
-		{
-			try { entered = GC.TryStartNoGCRegion(StartupBudget); }
-			catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException)
-			{
-				GD.PushWarning($"Protected load runs with collections: {error.Message}");
-			}
-		}
+		// Inside the startup region already: that region protects this load too and outlives it.
+		bool entered = GCSettings.LatencyMode != GCLatencyMode.NoGCRegion && TrySuspendCollections("Protected load");
 		try
 		{
 			return load();
 		}
 		finally
 		{
-			if (entered && GCSettings.LatencyMode == GCLatencyMode.NoGCRegion) GC.EndNoGCRegion();
+			if (entered) ResumeCollections();
 		}
+	}
+
+	/// <summary>Starts a no-GC region of <see cref="StartupBudget"/>; returns whether it started.</summary>
+	private static bool TrySuspendCollections(string what)
+	{
+		try { return GC.TryStartNoGCRegion(StartupBudget); }
+		catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException)
+		{
+			GD.PushWarning($"{what} runs with collections: {error.Message}");
+			return false;
+		}
+	}
+
+	/// <summary>Ends the no-GC region, unless an allocation beyond the budget already ended it with a collection.</summary>
+	private static void ResumeCollections()
+	{
+		if (GCSettings.LatencyMode == GCLatencyMode.NoGCRegion) GC.EndNoGCRegion();
 	}
 
 	/// <summary>

@@ -5,13 +5,13 @@ public sealed record AttackPlayback(StringName Style, StringName Clip, double Cl
 	StringName WindUpClip = null, double WindUpClipLength = 0, float RefireStart = 0);
 
 /// <summary>
-/// A spell an attack casts once at its contact time, instead of melee contact or projectiles. <paramref name="Revalidate"/>
+/// A spell an attack casts once at its contact time, instead of melee contact or projectiles; the
+/// <paramref name="Caster"/> that prepared it releases it (<see cref="SpellCaster.Release"/>). <paramref name="Revalidate"/>
 /// lets the source re-check its target at release (still alive, in range, visible, worth it); null casts whenever the
-/// spell itself allows. <paramref name="Caster"/> is the <see cref="SpellCaster"/> that prepared it and shows its cast flare.
+/// spell itself allows.
 /// </summary>
-public sealed record SpellRelease(ICombatSpell Spell, SpellCastContext Context,
-	System.Func<SpellCastContext, bool> Revalidate = null, Texture2D WindUpIcon = null,
-	DamageElement Element = DamageElement.None, SpellCaster Caster = null);
+public sealed record SpellRelease(SpellCaster Caster, SpellDefinition Definition, ICombatSpell Spell, SpellCastContext Context,
+	System.Func<SpellCastContext, bool> Revalidate = null);
 
 /// <summary>
 /// One actor-owned execution snapshot; never writes timing back into authored Resources. A player combo step

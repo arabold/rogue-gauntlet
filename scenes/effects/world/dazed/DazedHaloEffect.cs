@@ -25,7 +25,7 @@ public partial class DazedHaloEffect : WorldEffectInstance
 	[Export(PropertyHint.Range, "0.1,3,0.05")] public float MaximumScale { get; set; } = 1.45f;
 
 	private float _baseHeight;
-	private float _localWobble = 0.055f;
+	private float _localWobble;
 
 	public override void Start(WorldEffectHost host, uint seed)
 	{
@@ -35,11 +35,7 @@ public partial class DazedHaloEffect : WorldEffectInstance
 		float anchorHeight = host?.OverheadAnchor is { } anchor ? anchor.GlobalPosition.Y - host.GlobalPosition.Y : ReferenceHeight;
 		float size = Mathf.Clamp(anchorHeight / ReferenceHeight, MinimumScale, MaximumScale);
 		base.Start(host, seed);
-		if (HaloPivot != null)
-		{
-			HaloPivot.Position = new Vector3(0, _baseHeight, 0);
-			HaloPivot.Scale = Vector3.One * (size / hostScale);
-		}
+		if (HaloPivot != null) HaloPivot.Scale = Vector3.One * (size / hostScale);
 		ApplyVisuals();
 	}
 

@@ -123,8 +123,8 @@ void fragment() {
 	float rim_energy = rim_band * (0.48 + 0.52 * plasma_ridge + 0.25 * plasma_mist + threat_boost);
 
 	vec3 deep_col = color.rgb * (0.74 + 0.26 * plasma_mist);
-	// Hot veins brighten the tier's color but keep its hue: only a little cream, so Normal, Heavy and Unblockable still
-	// differ along the moving ridges.
+	// Hot veins brighten the warning's color but keep its hue: only a little cream, so yellow and red still differ along
+	// the moving ridges.
 	vec3 hot_color = mix(color.rgb, vec3(1.0, 0.94, 0.78), 0.18);
 	float hot_mix = clamp(pow(plasma_ridge, 1.35) * 0.52 + lead_plasma * 0.65 + rim_energy * 0.28 + surge_crest * 0.25, 0.0, 0.45);
 	vec3 final_col = mix(deep_col, hot_color, hot_mix) * hdr_boost;

@@ -17,8 +17,6 @@ point_count = 4
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = -1
 shader = ExtResource("impact_shader")
-shader_parameter/primary_color = Color(0.9, 1, 0.99, 1)
-shader_parameter/secondary_color = Color(0.3, 0.8, 0.77, 1)
 shader_parameter/emission = 2.1
 shader_parameter/impact_frequency = 4.5
 shader_parameter/grow_amount = 0.7
@@ -29,8 +27,6 @@ size = Vector2(4.8, 4.8)
 [sub_resource type="ShaderMaterial" id="streaks_material"]
 render_priority = 0
 shader = ExtResource("streaks_shader")
-shader_parameter/primary_color = Color(0.88, 1, 0.99, 1)
-shader_parameter/secondary_color = Color(0.32, 0.83, 0.8, 1)
 shader_parameter/emission = 3.2
 shader_parameter/streaks_frequency = 7.0
 

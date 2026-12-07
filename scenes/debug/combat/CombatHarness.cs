@@ -80,9 +80,9 @@ public partial class CombatHarness : CanvasLayer
 				Player.InputComponent.DeviceEnabled = false;
 			}
 		}
-		// Spawned monsters seed their combat streams from the world, so a run replays with the harness seed.
+		// The hero and spawned monsters (which seed from the world) take the harness seed, so a run replays.
 		Arena.RunSeed = Seed;
-		Player.AttackController.ConfigureRandom(GenerationRandom.DeriveSeed(Seed, "combat.attack", "player"));
+		Player.ConfigureCombatRandom(Seed);
 		_effectRandom.Seed = GenerationRandom.DeriveSeed(Seed, "combat.harness", "effects");
 		_status = GetNode<Label>("%Controls/Status");
 		_monsterActions = GetNode<Label>("%Controls/MonsterActions");

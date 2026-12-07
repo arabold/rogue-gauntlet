@@ -11,7 +11,7 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	private static readonly StringName ShapeModeParameter = "shape_mode";
 	private static readonly StringName LaneWidthParameter = "lane_width";
 	private static readonly StringName ThreatLevelParameter = "threat_level";
-	private static Shader _groundOverlay;
+	private static Shader _shader;
 	private AttackIndicatorProfile _profile;
 	/// <summary>A floor overlay, so the warning reads on every tile, rug and stair; see ground_overlay.gdshaderinc.</summary>
 	private ShaderMaterial _material;
@@ -25,7 +25,9 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	private ArrayMesh _geometryMesh;
 	private AttackIndicatorFrame _geometry;
 	private (float Width, float StartLength, float Growth) _geometryProfile;
-	private int _shapeMode;
+
+	/// <summary>The shader's <c>shape_mode</c>; its mode 4, a lob's inward landing ring, is set by that ring's own scene.</summary>
+	private enum ShapeMode { DirectionalMelee, RadialOutward, ProjectileCone, ProjectileLane }
 	public bool IsCommitted => _lastStage is AttackIndicatorStage.Committed or AttackIndicatorStage.Attacking or AttackIndicatorStage.Released;
 
 	[Export]
@@ -96,11 +98,13 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		if (direction.LengthSquared() < 0.0001f) direction = Vector3.Forward;
 		Basis basis = Basis.LookingAt(direction.Normalized(), Vector3.Up);
 		GlobalTransform = new Transform3D(basis, frame.Origin + Vector3.Up * _profile.GroundOffset);
+		EnsureMaterial();
 		if (!HasSameGeometry(frame))
 		{
 			_geometryMesh ??= new ArrayMesh();
 			_geometryMesh.ClearSurfaces();
-			BuildMesh(_geometryMesh, frame);
+			_material.SetShaderParameter(ShapeModeParameter, (int)BuildMesh(_geometryMesh, frame));
+			_material.SetShaderParameter(LaneWidthParameter, _profile.ProjectileWidth);
 			_geometry = frame with
 			{
 				Execution = default,
@@ -111,20 +115,17 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		}
 		Mesh = _geometryMesh;
 		SetProcess(Engine.IsEditorHint());
-		EnsureMaterial();
-		SetColor(GamePalette.Warning(frame.ThreatTier));
 		float easedAimProgress = Mathf.Pow(Mathf.Clamp(frame.AimProgress, 0, 1), Mathf.Max(0.01f, _profile.AimConeGrowthExponent));
-		_material.SetShaderParameter(FillProgressParameter, frame.Stage == AttackIndicatorStage.Aiming ? easedAimProgress : 1f);
-		_material.SetShaderParameter(StageParameter, (int)frame.Stage);
-		_material.SetShaderParameter(ShapeModeParameter, _shapeMode);
-		_material.SetShaderParameter(LaneWidthParameter, _profile.ProjectileWidth);
-		_material.SetShaderParameter(ThreatLevelParameter, (float)(int)frame.ThreatTier);
-		SetOpacity(frame.Stage switch
+		float opacity = frame.Stage switch
 		{
 			AttackIndicatorStage.Aiming => Mathf.Lerp(_profile.AimingStartOpacity, _profile.AimingOpacity, easedAimProgress),
 			AttackIndicatorStage.Committed => _profile.CommittedOpacity,
 			_ => _profile.AttackingOpacity
-		});
+		};
+		SetColor(GamePalette.Warning(frame.ThreatTier) with { A = Mathf.Clamp(opacity, 0, 1) });
+		_material.SetShaderParameter(FillProgressParameter, frame.Stage == AttackIndicatorStage.Aiming ? easedAimProgress : 1f);
+		_material.SetShaderParameter(StageParameter, (int)frame.Stage);
+		_material.SetShaderParameter(ThreatLevelParameter, (float)(int)frame.ThreatTier);
 		Visible = true;
 	}
 
@@ -173,8 +174,8 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 
 	private void EnsureMaterial()
 	{
-		_groundOverlay ??= GD.Load<Shader>("res://scenes/combat/attack_indicator.gdshader");
-		_material ??= new ShaderMaterial { Shader = _groundOverlay };
+		_shader ??= GD.Load<Shader>("res://scenes/combat/attack_indicator.gdshader");
+		_material ??= new ShaderMaterial { Shader = _shader };
 		MaterialOverride = _material;
 	}
 
@@ -204,35 +205,26 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		return frame.Direction == _geometry.Direction && frame.Directions.AsSpan().SequenceEqual(_geometry.Directions);
 	}
 
-	private void BuildMesh(ArrayMesh mesh, in AttackIndicatorFrame frame)
+	private ShapeMode BuildMesh(ArrayMesh mesh, in AttackIndicatorFrame frame)
 	{
-		if (frame.IsProjectile)
+		if (!frame.IsProjectile) return AddSurface(mesh, frame.Footprint) ? ShapeMode.RadialOutward : ShapeMode.DirectionalMelee;
+		if (frame.Stage == AttackIndicatorStage.Aiming && frame.AimHalfAngleDegrees > 0)
 		{
-			if (frame.Stage == AttackIndicatorStage.Aiming && frame.AimHalfAngleDegrees > 0)
-			{
-				_shapeMode = 2;
-				AddSurface(mesh, BuildAimCone(frame.Length, _profile.ProjectileWidth,
-					frame.AimHalfAngleDegrees, frame.AimProgress, _profile), isQuad: true);
-			}
-			else
-			{
-				_shapeMode = 3;
-				var basis = Basis.LookingAt(frame.Direction.Normalized(), Vector3.Up);
-				var directions = frame.Directions is { Length: > 0 } ? frame.Directions : [frame.Direction];
-				foreach (var lane in directions)
-				{
-					Vector3 local = basis.Inverse() * lane; local.Y = 0;
-					float angle = Mathf.Atan2(local.X, -local.Z);
-					Vector2[] points = BuildBar(frame.Length, _profile.ProjectileWidth);
-					for (int i = 0; i < points.Length; i++) points[i] = points[i].Rotated(angle);
-					AddSurface(mesh, points, isQuad: true);
-				}
-			}
+			AddSurface(mesh, BuildAimCone(frame.Length, _profile.ProjectileWidth,
+				frame.AimHalfAngleDegrees, frame.AimProgress, _profile), isQuad: true);
+			return ShapeMode.ProjectileCone;
 		}
-		else
+		var basis = Basis.LookingAt(frame.Direction.Normalized(), Vector3.Up);
+		var directions = frame.Directions is { Length: > 0 } ? frame.Directions : [frame.Direction];
+		foreach (var lane in directions)
 		{
-			_shapeMode = AddSurface(mesh, frame.Footprint) ? 1 : 0;
+			Vector3 local = basis.Inverse() * lane; local.Y = 0;
+			float angle = Mathf.Atan2(local.X, -local.Z);
+			Vector2[] points = BuildBar(frame.Length, _profile.ProjectileWidth);
+			for (int i = 0; i < points.Length; i++) points[i] = points[i].Rotated(angle);
+			AddSurface(mesh, points, isQuad: true);
 		}
+		return ShapeMode.ProjectileLane;
 	}
 
 	private static bool AddSurface(ArrayMesh mesh, Vector2[] points, bool isQuad = false)

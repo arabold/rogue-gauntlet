@@ -21,7 +21,7 @@ NEUTRAL_SATURATION = 0.2
 # Shadows this dark read as black whatever their hue.
 SHADOW_VALUE = 0.2
 
-# Hue bands in degrees (start, end; a start above the end wraps through red), with optional saturation and value limits.
+# Hue bands in degrees (start, end; a start above the end wraps through red), with optional saturation limits.
 FAMILIES = {
 	"fire": {"hue": (350, 50)},
 	"water": {"hue": (195, 218)},
@@ -90,15 +90,15 @@ def colors_in(line, path):
 			yield [float(match.group(i)) for i in (1, 2, 3)]
 
 
-def in_band(family, hue, saturation, value):
-	return any(fits(band, hue, saturation, value) for band in [FAMILIES[family], *FAMILIES[family].get("also", [])])
+def in_band(family, hue, saturation):
+	return any(fits(band, hue, saturation) for band in [FAMILIES[family], *FAMILIES[family].get("also", [])])
 
 
-def fits(band, hue, saturation, value):
+def fits(band, hue, saturation):
 	start, end = band["hue"]
 	hue_ok = start <= hue <= end if start <= end else hue >= start or hue <= end
 	low, high = band.get("saturation", (0, 1))
-	return hue_ok and low <= saturation <= high and value <= band.get("value", 1)
+	return hue_ok and low <= saturation <= high
 
 
 def family_of(relative):
@@ -122,13 +122,13 @@ def scan(root):
 	for path in sorted(root.joinpath("scenes").rglob("*")) + sorted(root.joinpath("scripts").rglob("*.cs")) \
 			+ sorted(root.joinpath("common").rglob("*.cs")):
 		relative = path.relative_to(root).as_posix()
+		family = None
 		if path.suffix == ".cs":
 			# Debug tools draw their own gizmos; they are not gameplay feedback.
 			if path.name == "GamePalette.cs" or relative.startswith("scenes/debug/"):
 				continue
-		elif path.suffix not in RESOURCE_SUFFIXES or not family_of(relative):
+		elif path.suffix not in RESOURCE_SUFFIXES or not (family := family_of(relative)):
 			continue
-		family = family_of(relative)
 		for number, line in enumerate(path.read_text(errors="ignore").splitlines(), 1):
 			for rgb in colors_in(line, path):
 				hexed, hue, saturation, value = describe(rgb)
@@ -137,7 +137,7 @@ def scan(root):
 				where = f"{relative}:{number}"
 				if path.suffix == ".cs":
 					code.append((where, hexed, hue, saturation))
-				elif not in_band(family, hue, saturation, value):
+				elif not in_band(family, hue, saturation):
 					breaks.append((family, where, hexed, hue, saturation, value))
 	return breaks, code
 

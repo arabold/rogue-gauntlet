@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, fog_disabled;
+#include "res://scenes/effects/shaders/overlay_blend.gdshaderinc"
 
 group_uniforms Color;
 uniform vec3 secondary_color : source_color = vec3(1.0, 0.4, 0.1);
@@ -11,11 +12,6 @@ uniform sampler2D noise_texture;
 uniform vec2 noise_scale = vec2(0.4, 0.4);
 
 varying flat int id;
-
-float overlay(float base, float blend) {
-	float limit = step(0.5, base);
-	return mix(2.0 * base * blend, 1.0 - 2.0 * (1.0 - base) * (1.0 - blend), limit);
-}
 
 void vertex() {
 	id = INSTANCE_ID;
