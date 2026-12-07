@@ -148,6 +148,34 @@ public partial class WorldEffectInstance : Node3D
 		if (Surface != null && IsInstanceValid(_host?.SurfaceController)) _host.SurfaceController.Release(this);
 		EmitSignalFinished(); QueueFree();
 	}
+	protected void TintEmitters(Color tint, Color highlight)
+	{
+		foreach (var emitter in Emitters)
+		{
+			var process = (ParticleProcessMaterial)emitter.ProcessMaterial.Duplicate();
+			emitter.ProcessMaterial = process;
+			if (process.ColorRamp is GradientTexture1D { Gradient: { } heat })
+				process.ColorRamp = new GradientTexture1D { Gradient = PaintHeatGradient(heat, tint, highlight) };
+			if (emitter.DrawPass1 is PrimitiveMesh { Material: BaseMaterial3D } pass)
+			{
+				var spark = (PrimitiveMesh)pass.Duplicate();
+				var glow = (BaseMaterial3D)pass.Material.Duplicate();
+				glow.Emission = tint;
+				spark.Material = glow;
+				emitter.DrawPass1 = spark;
+			}
+		}
+	}
+	protected static Gradient PaintHeatGradient(Gradient heat, Color tint, Color highlight)
+	{
+		var painted = (Gradient)heat.Duplicate();
+		for (int i = 0; i < heat.GetPointCount(); i++)
+		{
+			Color point = heat.GetColor(i);
+			painted.SetColor(i, tint.Lerp(highlight, point.R) with { A = point.A });
+		}
+		return painted;
+	}
 	public override void _ExitTree()
 	{
 		if (!_finished && _started) Finish();

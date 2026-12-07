@@ -60,12 +60,14 @@ public partial class CombatFeedbackController : Node
 		if (feedback.Outcome == DamageOutcome.Damaged)
 		{
 			float flashAmount = settings.FlashAmount * scale;
-			bool flashTriggered = SurfaceAppearance?.PulseHit(settings.FlashColor, flashAmount, settings.FlashDuration) == true;
+			Color hitColor = HitColorFor(feedback, settings);
+			bool flashTriggered = SurfaceAppearance?.PulseHit(hitColor, flashAmount, settings.FlashDuration, feedback.IncomingDirection) == true;
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.hit_flash", ("outcome", feedback.Outcome.ToString()),
 				("amount", flashAmount), ("duration", settings.FlashDuration),
 				("triggered", flashTriggered));
-			PlayParticles(HurtBox.ImpactSurface?.DamageParticles ?? HurtBox.HitEffect, feedback.Position,
-				feedback.IncomingDirection, "damage", feedback.Outcome);
+			PackedScene damageParticles = HurtBox.ImpactSurface != null ? HurtBox.ImpactSurface.DamageParticles : HurtBox.HitEffect;
+			PlayParticles(damageParticles, feedback.Position, feedback.IncomingDirection, "damage", feedback.Outcome);
+			PlayVfxBurst(HurtBox.ImpactSurface?.HitFlashEffect, feedback.Position, feedback.IncomingDirection);
 			if (feedback.Reaction == HitReaction.Flinch)
 			{
 				float distance = settings.RecoilDistance * scale;
@@ -76,6 +78,7 @@ public partial class CombatFeedbackController : Node
 			return;
 		}
 
+		bool isGuard = feedback.Outcome is DamageOutcome.Blocked or DamageOutcome.GuardBroken or DamageOutcome.Absorbed;
 		PackedScene particles = feedback.Outcome switch
 		{
 			DamageOutcome.Blocked or DamageOutcome.GuardBroken => HurtBox.ImpactSurface?.GuardParticles,
@@ -83,8 +86,44 @@ public partial class CombatFeedbackController : Node
 			DamageOutcome.Absorbed => HurtBox.ImpactSurface?.GuardParticles,
 			_ => null
 		};
-		PlayParticles(particles, feedback.Position, feedback.IncomingDirection,
-			feedback.Outcome is DamageOutcome.Blocked or DamageOutcome.GuardBroken or DamageOutcome.Absorbed ? "guard" : "parry", feedback.Outcome);
+		PlayParticles(particles, feedback.Position, feedback.IncomingDirection, isGuard ? "guard" : "parry", feedback.Outcome);
+
+		PackedScene flash = isGuard ? HurtBox.ImpactSurface?.GuardFlashEffect
+			: feedback.Outcome == DamageOutcome.Parried ? HurtBox.ImpactSurface?.ParryFlashEffect : null;
+		if (feedback.Outcome == DamageOutcome.Parried)
+		{
+			PlayVfxBurst(flash, feedback.Position, feedback.IncomingDirection,
+				new Color(1f, 0.97f, 0.82f), new Color(1f, 0.72f, 0.2f), new Color(1f, 0.85f, 0.35f));
+		}
+		else
+		{
+			PlayVfxBurst(flash, feedback.Position, feedback.IncomingDirection);
+		}
+	}
+
+	private static Color HitColorFor(in CombatContactFeedback feedback, in CombatFeedbackSettings settings) =>
+		feedback.Context.Element switch
+		{
+			DamageElement.Fire => new Color(1.0f, 0.48f, 0.08f),
+			DamageElement.Water => new Color(0.32f, 0.86f, 1.0f),
+			DamageElement.Air => new Color(0.45f, 0.74f, 1.0f),
+			DamageElement.Earth => new Color(0.95f, 0.68f, 0.24f),
+			_ => feedback.Emphasis != DamageEmphasis.None ? new Color(1.0f, 0.88f, 0.45f) : settings.FlashColor
+		};
+
+	private void PlayVfxBurst(PackedScene scene, Vector3 position, Vector3 incoming,
+		Color? primary = null, Color? secondary = null, Color? light = null)
+	{
+		if (scene == null || !IsInsideTree()) return;
+		Node world = GetTree().CurrentScene ?? GetTree().Root;
+		var burst = ScenePool.Spawn<PooledVfxBurst>(scene, world);
+		Vector3 offset = incoming.LengthSquared() > 0.0001f ? incoming.Normalized() * 0.35f : Vector3.Zero;
+		burst.GlobalPosition = position - offset;
+		burst.ResetPhysicsInterpolation();
+		if (primary.HasValue && secondary.HasValue && light.HasValue)
+		{
+			burst.ApplyPalette(primary.Value, secondary.Value, light.Value);
+		}
 	}
 
 	private void PlayParticles(PackedScene scene, Vector3 position, Vector3 incoming, string cue, DamageOutcome outcome)

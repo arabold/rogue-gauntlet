@@ -127,7 +127,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		AttachmentManager.Inventory = Inventory;
 		AttachmentManager.Effects = WorldEffects;
 		if (ItemUseEffects != null)
-		{ ItemUseEffects.Inventory = Inventory; ItemUseEffects.Identification = _level?.Run?.Identification; }
+		{ ItemUseEffects.Inventory = Inventory; ItemUseEffects.Identification = (_level?.Run ?? GameSession.Instance?.Run)?.Identification; }
 		QuickItemController.Inventory = Inventory;
 		_hasRuntimeState = true;
 	}

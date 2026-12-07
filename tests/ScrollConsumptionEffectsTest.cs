@@ -66,4 +66,15 @@ public class ScrollConsumptionEffectsTest
 		AssertBool(effects.Single(e => e.Definition == arrival).GlobalPosition.IsEqualApprox(player.GlobalPosition)).IsTrue();
 		await TestFactories.AwaitPhysicsSeconds(runner, .8f); AssertInt(host.ActiveInstanceCount).IsEqual(0);
 	}
+	[TestCase]
+	public async Task CombatHarnessResolvesScrollAppearanceWithoutALevelAncestor()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_protection.tres"));
+		harness.Player.Inventory.NotifyConsumed(scroll);
+		var ring = harness.Player.WorldEffects.InstancesRoot.GetChildren().OfType<RuneRingEffect>().Single(e => e.IsInsideTree() && !e.IsQueuedForDeletion());
+		await TestFactories.AwaitPhysicsSeconds(runner, .2f);
+		AssertFloat(ring.AccentLight.LightEnergy).IsGreater(0f);
+	}
 }

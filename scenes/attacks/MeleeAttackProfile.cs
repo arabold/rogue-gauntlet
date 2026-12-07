@@ -22,6 +22,7 @@ public partial class MeleeAttackProfile : Resource
 	[Export] public float EngagementMargin { get; set; } = 0.4f;
 	[Export(PropertyHint.Layers3DPhysics)] public uint BlockingMask { get; set; } = 19;
 	[Export] public PackedScene SwooshScene { get; set; }
+	[Export] public PackedScene ReleaseBurstScene { get; set; }
 	public float EngagementDistance => Mathf.Max(0.1f, Reach - EngagementMargin);
 
 	public bool IsValid => Enum.IsDefined(Volume) && float.IsFinite(Reach) && Reach > 0

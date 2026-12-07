@@ -1,11 +1,7 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/air/ThunderstormVisual.cs" id="root"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/air/electric_burst.gdshader" id="shader"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_rune_ring.gdshader" id="rune_ring_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_ramp.tres" id="storm_ramp"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_arc.tscn" id="arc"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_cracks.tscn" id="cracks"]
 [ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
@@ -17,43 +13,25 @@ Start = 0.1333
 End = 0.9889
 Power = 1.8
 TravelFraction = 0.38
-[sub_resource type="ShaderMaterial" id="material"]
-shader = ExtResource("shader")
-shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/brightness = 1.85
-[sub_resource type="PlaneMesh" id="plane"]
-size = Vector2(20, 20)
-[sub_resource type="ShaderMaterial" id="rune_ring_material"]
-render_priority = 1
-shader = ExtResource("rune_ring_shader")
-shader_parameter/color_ramp = ExtResource("storm_ramp")
-shader_parameter/brightness = 1.95
-[sub_resource type="PlaneMesh" id="rune_ring_mesh"]
-size = Vector2(14, 14)
+
 [node name="Thunderstorm" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")
 Timeline = NodePath("Timeline")
 ArcScene = ExtResource("arc")
 CracksScene = ExtResource("cracks")
-[node name="ElectricWave" type="MeshInstance3D" parent="."]
-material_override = SubResource("material")
-cast_shadow = 0
-mesh = SubResource("plane")
-[node name="RuneRing" type="MeshInstance3D" parent="."]
-material_override = SubResource("rune_ring_material")
-cast_shadow = 0
-mesh = SubResource("rune_ring_mesh")
+
 [node name="Light" type="OmniLight3D" parent="."]
 position = Vector3(0, 1, 0)
 light_color = Color(0.4, 0.58, 1, 1)
-light_energy = 2.0
-light_specular = 1.0
-omni_range = 8.0
-[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights")]
+light_energy = 0.8
+light_specular = 0.8
+shadow_enabled = false
+omni_range = 5.0
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Lights")]
 script = ExtResource("timeline")
 WaveFront = SubResource("wave_front")
 FlickerProfile = ExtResource("flicker_profile")
-Surfaces = [NodePath("../ElectricWave"), NodePath("../RuneRing")]
 Lights = [NodePath("../Light")]
 Duration = 0.68
 FadeIn = 0.04

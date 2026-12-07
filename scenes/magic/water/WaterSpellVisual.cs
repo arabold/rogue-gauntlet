@@ -12,6 +12,8 @@ public partial class WaterSpellVisual : VisualEffectInstance, IGuardVisual, IAre
 	/// visual, so a wall stays the same height however large its ring is.
 	/// </summary>
 	[Export] public bool RingAtRadius { get; set; }
+	[Export] public float CrystalRadiusInset { get; set; } = .35f;
+	[Export] public float WallRiseDelay { get; set; }
 	[Export] public Node3D[] RingScalers { get; set; } = [];
 	public float PreviewRadius { get; private set; }
 	public bool ConfigureGuard(int level, ulong cosmeticSeed)
@@ -32,9 +34,13 @@ public partial class WaterSpellVisual : VisualEffectInstance, IGuardVisual, IAre
 		if (!Area || Timeline == null || !float.IsFinite(radius) || radius <= 0 || !float.IsFinite(AreaRadiusAtUnitScale) || AreaRadiusAtUnitScale <= 0) return false;
 		ConfigureLevel(level);
 		PreviewRadius = radius;
-		if (RingAtRadius && Crystals != null)
+		if (RingAtRadius)
 		{
-			Crystals.Radius = Crystals.InnerRadius = radius;
+			if (Crystals != null)
+			{
+				float crystalRadius = Mathf.Max(.5f, radius - CrystalRadiusInset);
+				Crystals.Radius = Crystals.InnerRadius = crystalRadius;
+			}
 			if (RingScalers != null)
 			{
 				float ratio = radius / AreaRadiusAtUnitScale;
@@ -51,8 +57,8 @@ public partial class WaterSpellVisual : VisualEffectInstance, IGuardVisual, IAre
 		return true;
 	}
 	public void SetAreaVisibility(AreaVisibility visibility) => SetVisibility(visibility);
-	/// <summary>A ring raised at the radius takes hold of the whole area once its crystals stand.</summary>
-	public override AreaFront Front => RingAtRadius && Crystals != null ? AreaFront.Instant with { Delay = Crystals.RiseSeconds } : base.Front;
+	/// <summary>A ring raised at the radius takes hold of the whole area once its crystals or barrier stand.</summary>
+	public override AreaFront Front => RingAtRadius ? AreaFront.Instant with { Delay = Crystals?.RiseSeconds ?? WallRiseDelay } : base.Front;
 	public override void SetVisibility(AreaVisibility visibility)
 	{
 		base.SetVisibility(visibility);

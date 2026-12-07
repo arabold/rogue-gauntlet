@@ -28,11 +28,7 @@ public static partial class TestFactories
 	/// reload the same scenes back to back, so this first settles collected resources (see <see cref="ResourceCacheGuard"/>).
 	/// </summary>
 #pragma warning disable RS0030 // These wrappers are the only raw loads tests/BannedSymbols.txt allows.
-	public static ISceneRunner LoadScene(string path)
-	{
-		ResourceCacheGuard.Settle();
-		return ISceneRunner.Load(path, true);
-	}
+	public static ISceneRunner LoadScene(string path) => ResourceCacheGuard.LoadProtected(() => ISceneRunner.Load(path, true));
 
 	/// <summary>
 	/// Load a resource after settling collected resources (see <see cref="ResourceCacheGuard"/>). Runtime tests load every
@@ -40,11 +36,8 @@ public static partial class TestFactories
 	/// enforces it): test cases reload by path what an earlier case just dropped, and a load that lands between the GC
 	/// collecting that wrapper and its finalizer reads null, after which the finalizer aborts the engine and the run hangs.
 	/// </summary>
-	public static T Load<T>(string path, ResourceLoader.CacheMode cacheMode = ResourceLoader.CacheMode.Reuse) where T : class
-	{
-		ResourceCacheGuard.Settle();
-		return ResourceLoader.Load<T>(path, cacheMode: cacheMode);
-	}
+	public static T Load<T>(string path, ResourceLoader.CacheMode cacheMode = ResourceLoader.CacheMode.Reuse) where T : class =>
+		ResourceCacheGuard.LoadProtected(() => ResourceLoader.Load<T>(path, cacheMode: cacheMode));
 #pragma warning restore RS0030
 
 	public const string LevelScenePath = "res://scenes/levels/level.tscn";

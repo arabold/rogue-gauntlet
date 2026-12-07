@@ -202,7 +202,11 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private void AddDust(Vector3 position, float radius, int amount)
 	{
 		var fade = new Gradient { Offsets = [0, .15f, .65f, 1], Colors = [new Color(1, 1, 1, 0), new Color(1, 1, 1, 1), new Color(1, 1, 1, .65f), new Color(1, 1, 1, 0)] };
-		var particle = new ParticleProcessMaterial { EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere, EmissionSphereRadius = radius, Direction = Vector3.Up, Spread = 70, InitialVelocityMin = .5f, InitialVelocityMax = 2.2f, Gravity = new Vector3(0, -.6f, 0), ScaleMin = .18f, ScaleMax = .7f, ColorRamp = new GradientTexture1D { Gradient = fade } };
+		var spread = new Curve { MaxValue = 2f };
+		spread.AddPoint(new Vector2(0, .55f));
+		spread.AddPoint(new Vector2(.45f, 1.05f));
+		spread.AddPoint(new Vector2(1, 1.45f));
+		var particle = new ParticleProcessMaterial { EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere, EmissionSphereRadius = radius, Direction = Vector3.Up, Spread = 70, InitialVelocityMin = .5f, InitialVelocityMax = 2.0f, AngleMin = -180f, AngleMax = 180f, Gravity = new Vector3(0, .35f, 0), DampingMin = 1.4f, DampingMax = 2.6f, ScaleMin = .85f, ScaleMax = 1.65f, ScaleCurve = new CurveTexture { Curve = spread }, ColorRamp = new GradientTexture1D { Gradient = fade } };
 		var dust = new GpuParticles3D { Amount = amount, Lifetime = 1.3, OneShot = true, Explosiveness = .85f, ProcessMaterial = particle, DrawPass1 = _dustMesh, Position = position + Vector3.Up * .25f, Emitting = false };
 		AddChild(dust); _dust.Add(dust); dust.Emitting = Kind == EarthKind.Tremor;
 	}

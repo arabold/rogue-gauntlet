@@ -11,6 +11,8 @@ public partial class SpellCaster : Node
 	private readonly Dictionary<ulong, ICombatSpell> _innate = [];
 	private readonly RandomNumberGenerator _random = new();
 
+	[Export] public PackedScene CastFlareScene { get; set; }
+
 	public void ConfigureRandom(ulong seed) => _random.Seed = seed;
 
 	public bool IsBoundTo(GodotObject focus) => focus != null && _boundSpells.ContainsKey(focus);
@@ -59,7 +61,7 @@ public partial class SpellCaster : Node
 	{
 		release = null;
 		if (!TryResolve(definition, source, context.Power.Level, out var spell) || !spell.CanCast(in context)) return false;
-		release = new SpellRelease(spell, context, WindUpIcon: definition.WindUpIcon);
+		release = new SpellRelease(spell, context, WindUpIcon: definition.WindUpIcon, Element: definition.Element);
 		return true;
 	}
 
@@ -68,7 +70,29 @@ public partial class SpellCaster : Node
 	{
 		if (!TryPrepare(definition, source, in context, out var release)) return false;
 		var preparedContext = release.Context;
-		return release.Spell.Cast(in preparedContext, _random);
+		if (!release.Spell.Cast(in preparedContext, _random)) return false;
+		PlayCastFlare(in preparedContext, definition.Element);
+		return true;
+	}
+
+	/// <summary>Spawns an element-tinted cast flare at the caster's hand/focus position.</summary>
+	public void PlayCastFlare(in SpellCastContext context, DamageElement element)
+	{
+		if (CastFlareScene == null || !IsInsideTree() || context.Caster is not Node3D caster || !GodotObject.IsInstanceValid(caster))
+		{
+			return;
+		}
+		Vector3 forward = -caster.GlobalBasis.Z;
+		forward.Y = 0f;
+		forward = forward.LengthSquared() > 0.0001f ? forward.Normalized() : Vector3.Forward;
+		Node world = GetTree().CurrentScene ?? caster.GetParent();
+		var flare = ScenePool.Spawn<PooledVfxBurst>(CastFlareScene, world);
+		Vector3 pos = caster.GlobalPosition + Vector3.Up * 1.15f + forward * 0.55f;
+		flare.GlobalPosition = pos;
+		flare.LookAt(pos + forward, Vector3.Up);
+		flare.ResetPhysicsInterpolation();
+		var (primary, secondary, light) = SpellCastPalette.For(element);
+		flare.ApplyPalette(primary, secondary, light);
 	}
 
 	/// <summary>Returns the actor-local spell instance, creating at most one per definition used by this actor.</summary>

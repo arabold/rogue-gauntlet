@@ -16,7 +16,7 @@ public partial class ItemAuraEffect : WorldEffectInstance
 	private readonly List<(MeshInstance3D Source, MeshInstance3D Layer)> _surfaces = [];
 	public bool Configure(Node3D model)
 	{
-		if (WispMaterial?.Shader == null || model == null) return false;
+		if (WispMaterial?.Shader == null || model == null || model is Player or EnemyBase) return false;
 		Collect(model); Layers = _surfaces.ConvertAll(pair => pair.Layer).ToArray();
 		return Layers.Length > 0;
 	}
@@ -62,17 +62,11 @@ public partial class ItemAuraEffect : WorldEffectInstance
 			for (int i = 0; i < points.Count; i++) image.SetPixel(i, 0, new Color(points[i].X, points[i].Y, points[i].Z));
 			emissionPoints = ImageTexture.CreateFromImage(image);
 		}
+		TintEmitters(Tint, Highlight);
 		foreach (var emitter in Emitters)
 		{
-			// The authored process material and spark mesh are shared by every instance, so each instance paints copies.
-			var process = (ParticleProcessMaterial)emitter.ProcessMaterial.Duplicate(); emitter.ProcessMaterial = process;
-			if (process.ColorRamp is GradientTexture1D { Gradient: { } heat }) process.ColorRamp = new GradientTexture1D { Gradient = Paint(heat) };
-			if (emitter.DrawPass1 is PrimitiveMesh { Material: BaseMaterial3D } pass)
-			{
-				var spark = (PrimitiveMesh)pass.Duplicate(); var glow = (BaseMaterial3D)pass.Material.Duplicate();
-				glow.Emission = Tint; spark.Material = glow; emitter.DrawPass1 = spark;
-			}
 			if (emissionPoints == null) continue;
+			var process = (ParticleProcessMaterial)emitter.ProcessMaterial;
 			float scale = Mathf.Clamp(span, .1f, 1);
 			process.ScaleMin *= scale; process.ScaleMax *= scale;
 			process.InitialVelocityMin *= scale; process.InitialVelocityMax *= scale;
@@ -89,20 +83,5 @@ public partial class ItemAuraEffect : WorldEffectInstance
 			material.SetShaderParameter("outset", Mathf.Clamp(Mathf.Max(size.X, Mathf.Max(size.Y, size.Z)) * .007f, .0001f, .02f));
 			material.SetShaderParameter("bounds_min", box.Position); material.SetShaderParameter("bounds_size", size); material.SetShaderParameter("long_axis", axis);
 		}
-	}
-
-	/// <summary>
-	/// The emitters' color ramps author heat as gray (0 reads <see cref="Tint"/>, 1 <see cref="Highlight"/>) and opacity
-	/// as alpha, so one ramp serves every palette.
-	/// </summary>
-	private Gradient Paint(Gradient heat)
-	{
-		var painted = (Gradient)heat.Duplicate();
-		for (int i = 0; i < heat.GetPointCount(); i++)
-		{
-			Color point = heat.GetColor(i);
-			painted.SetColor(i, Tint.Lerp(Highlight, point.R) with { A = point.A });
-		}
-		return painted;
 	}
 }

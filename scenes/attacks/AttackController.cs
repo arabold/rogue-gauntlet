@@ -73,6 +73,7 @@ public partial class AttackController : Node, IParryInterruptible
 	private bool _contactEvaluated;
 	private bool _blockedContact;
 	private MeleeSwoosh _swoosh;
+	private bool _releaseBurstTriggered;
 	[Export] public PackedScene DefaultProjectileScene { get; set; }
 	[Export] public bool DebugDrawEnabled { get; set; } = false;
 	public static bool GlobalDebugDrawEnabled { get; set; } = false;
@@ -233,6 +234,7 @@ public partial class AttackController : Node, IParryInterruptible
 
 		HasCommittedFacing = false;
 		_contactEvaluated = _blockedContact = false;
+		_releaseBurstTriggered = false;
 		ContactCount = 0;
 		LastDamage = 0;
 		LastResult = "Preparing";
@@ -410,6 +412,18 @@ public partial class AttackController : Node, IParryInterruptible
 				bool swooshTriggered = false;
 				bool followsWeapon = false;
 				string swooshReason = "";
+				if (EffectsEnabled && profile.ReleaseBurstScene != null && !_releaseBurstTriggered)
+				{
+					_releaseBurstTriggered = true;
+					Vector3 forward = -(_contactBasis.Z with { Y = 0f });
+					forward = forward.LengthSquared() > 0.0001f ? forward.Normalized() : Vector3.Forward;
+					Node world = GetTree().CurrentScene ?? _actor.GetParent();
+					var burst = ScenePool.Spawn<PooledVfxBurst>(profile.ReleaseBurstScene, world);
+					Vector3 pos = _actor.GlobalPosition + Vector3.Up * profile.CenterHeight + forward * (profile.Reach * 0.55f);
+					burst.GlobalPosition = pos;
+					burst.LookAt(pos + forward, Vector3.Up);
+					burst.ResetPhysicsInterpolation();
+				}
 				if (EffectsEnabled && profile.SwooshScene != null)
 			{
 				if (_swoosh == null)
@@ -466,6 +480,7 @@ public partial class AttackController : Node, IParryInterruptible
 		MeleeDetector?.CloseWindow();
 		if (GodotObject.IsInstanceValid(_swoosh)) _swoosh.Finish();
 		_swoosh = null;
+		_releaseBurstTriggered = false;
 	}
 
 	/// <summary>
@@ -744,6 +759,10 @@ public partial class AttackController : Node, IParryInterruptible
 		var context = release.Context with { Parent = CurrentExecutionId };
 		bool cast = release.Spell is GodotObject spell && GodotObject.IsInstanceValid(spell)
 			&& release.Revalidate?.Invoke(context) != false && release.Spell.Cast(in context, random);
+		if (cast && EffectsEnabled)
+		{
+			_actor.GetNodeOrNull<SpellCaster>("SpellCaster")?.PlayCastFlare(in context, release.Element);
+		}
 		ReportFeedback(cast ? "Cast" : "Fizzled");
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.spell_released", ("execution", _executionSequence),
 			("execution_source", GetInstanceId()), ("spell", release.Spell?.DisplayName ?? ""), ("level", release.Context.Power.Level),

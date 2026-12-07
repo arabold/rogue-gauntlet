@@ -19,7 +19,7 @@ public partial class RepellingWallDelivery : LingeringDelivery
 	public override bool IsValidLevel(int level) => float.IsFinite(RepelSeconds) && RepelSeconds > 0 && float.IsFinite(RepelPush) && RepelPush >= 0;
 
 	public override bool ConfigureVisual(VisualEffectInstance visual, int level, float radius) =>
-		visual is WaterSpellVisual { Crystals: not null } water && water.ConfigureArea(level, radius);
+		visual is WaterSpellVisual { RingAtRadius: true } water && water.ConfigureArea(level, radius);
 
 	public override DamageContext Contact(in DamageContext contact) => contact with { ForcedPush = RepelPush };
 	public override Contacts Start(LingeringAreaField field) => new Repels(this, field);

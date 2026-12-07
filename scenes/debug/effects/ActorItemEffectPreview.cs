@@ -91,7 +91,11 @@ public partial class ActorItemEffectPreview : Node3D, ILitWorld
 		var result = effect.Lifetime == WorldEffectLifetime.Burst
 			? _host.PlayBurst(effect, PreviewSeed)
 			: _host.SetSustained(this, effect, true, PreviewSeed, instance => instance is not ItemAuraEffect aura || aura.Configure(_subject));
-		LastResult = result == WorldEffectResult.Rejected ? "This effect needs a compatible subject." : "";
+		LastResult = result == WorldEffectResult.Rejected
+			? (actorSubject && (effect.Id.ToString().EndsWith("_aura") || effect.Id == "cursed_item")
+				? "Item auras apply to item subjects (switch Subject to Sword or Ring)."
+				: "This effect needs a compatible subject.")
+			: "";
 		_facetChoice.Visible = Effects[SelectedEffect].Id == "iron_skin" || Effects[SelectedEffect].Id == "stone_skin";
 		_polishChoice.Visible = Effects[SelectedEffect].Id == "iron_skin";
 		ApplySurfaceStyle(); _status.Text = LastResult;
