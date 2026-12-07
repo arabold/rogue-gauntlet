@@ -56,8 +56,10 @@ ATTRIBUTES = dict(
     damage_per_str=0.03,       # physical damage +3% per Strength point above 10
     crit_per_dex=0.01,         # critical chance per Dexterity point (crits deal x2)
     spell_per_int=0.03,        # missile and spell damage +3% per Intelligence point above 10
-    mana_base=20.0,
-    mana_per_int=5.0,
+    # Every class affords one first-tier cast from a full pool (Barbarian 55, Knight 59, Rogue 67); the Mage's 95 at
+    # Intelligence 15, which prices spells (MAGIC `cap`), stays where it was.
+    mana_base=35.0,
+    mana_per_int=4.0,
     mana_regen=0.02,           # share of max mana regenerated per second (MAGIC)
 )
 CRIT_MULTIPLIER = 2.0

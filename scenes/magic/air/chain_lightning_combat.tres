@@ -19,4 +19,4 @@ Element = 3
 Effects = [SubResource("stagger_2")]
 Delivery = SubResource("delivery")
 TargetsByLevel = PackedInt32Array(3, 4, 4, 4, 4)
-DamageScaleByLevel = PackedFloat32Array(1.85, 2.25, 2.65, 3, 3.35)
+DamageScaleByLevel = PackedFloat32Array(1.8, 2.15, 2.45, 2.75, 3)

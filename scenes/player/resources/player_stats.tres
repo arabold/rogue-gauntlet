@@ -11,3 +11,4 @@ Leveling = ExtResource("leveling")
 BaseMaxHealth = 50.0
 ManaRegenRate = 0.02
 BaseSpeed = 6.0
+BaseMaxMana = 35.0

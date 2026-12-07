@@ -26,4 +26,4 @@ Delivery = SubResource("delivery")
 HitRadius = 2.4
 SplashDamageScale = 0.5
 TargetsByLevel = PackedInt32Array(1, 2, 2, 2, 2)
-DamageScaleByLevel = PackedFloat32Array(1.25, 1.5, 1.65, 1.85, 1.95)
+DamageScaleByLevel = PackedFloat32Array(1.25, 1.4, 1.55, 1.7, 1.8)

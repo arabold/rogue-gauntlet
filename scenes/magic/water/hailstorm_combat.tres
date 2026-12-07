@@ -8,7 +8,7 @@
 script = ExtResource("fx_2")
 Look = ExtResource("fx_1")
 Seconds = 1.0
-AmountByLevel = PackedFloat32Array(0.2, 0.2, 0.3, 0.6, 1.1)
+AmountByLevel = PackedFloat32Array(0.2, 0.2, 0.3, 0.3, 0.7)
 
 [sub_resource type="Resource" id="mark"]
 script = ExtResource("fx_2")

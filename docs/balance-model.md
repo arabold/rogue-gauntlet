@@ -91,8 +91,10 @@ class follows the same curves:
 
 - **Health** `= (50 + 7 × (level − 1)) × (1 + 4% × (Vitality − 10))`.
 - **Strength:** +3% physical damage per point above 10. **Dexterity:** 1% crit chance per point (2% for the Rogue).
-  **Intelligence:** +3% missile and spell damage per point above 10; mana `= 20 + 5 × Intelligence`, regenerating
-  2% of the maximum per second. Every class has mana; only a wand or staff spends it.
+  **Intelligence:** +3% missile and spell damage per point above 10; mana `= 35 + 4 × Intelligence`, regenerating
+  2% of the maximum per second. Every class has mana; only a wand or staff spends it. The base is large enough that
+  every class affords one first-tier cast from a full pool (the Barbarian's 55 against spells capped near half the
+  Mage's 95), so a wand in the off hand works for any class while the Mage casts about twice as often.
 - Each level adds one attribute point, split by class (`growth` in `params.py`).
 - **Attribute potions** raise one attribute for good, +1, +2 or +3 by size, every size at every depth at odds of
   4:2:1 (`SUPPLY["attribute_potions"]`). The hero finds about one a floor early and 0.6 late (measured with

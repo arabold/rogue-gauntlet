@@ -13,5 +13,5 @@ script = ExtResource("script")
 SpellName = "Storm Ward"
 Element = 3
 Effects = [SubResource("push_2")]
-CapacityScaleByLevel = PackedFloat32Array(0.65, 0.7, 0.7, 0.65, 0.5)
+CapacityScaleByLevel = PackedFloat32Array(0.65, 0.7, 0.65, 0.6, 0.5)
 ReflectionByLevel = PackedFloat32Array(0.4, 0.5, 0.55, 0.65, 0.7)
