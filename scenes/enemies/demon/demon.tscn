@@ -16,18 +16,19 @@
 [ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/large_locomotion.tres" id="locomotion"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
-radius = 1.3
-height = 3.9
+radius = 1.8
+height = 5.6
 
 [sub_resource type="CapsuleShape3D" id="cap_body"]
-radius = 0.85
-height = 3.6
+radius = 1.15
+height = 5.2
 
 [node name="Demon" instance=ExtResource("1_base") node_paths=PackedStringArray("HealthPhases")]
 Definition = ExtResource("definition")
 HealthPhases = NodePath("HealthPhaseComponent")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+scale = Vector3(1.45, 1.45, 1.45)
 
 [node name="DemonBody" parent="Pivot/Model/DemonRig/Skeleton3D" index="0"]
 layers = 8
@@ -48,13 +49,13 @@ tree_root = ExtResource("locomotion")
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
-position = Vector3(0, 1.95, 0)
+position = Vector3(0, 2.8, 0)
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")
 
 [node name="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
 shape = SubResource("cap_body")
 
 [node name="CombatAnimationComponent" parent="."]
@@ -70,7 +71,7 @@ MaxTurnRate = 110.0
 ResistsKnockback = true
 
 [node name="Nameplate" parent="."]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 4.45, 0)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 6.3, 0)
 
 [node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise", "HealthPhases")]
 Poise = NodePath("../../PoiseComponent")
@@ -80,7 +81,7 @@ HealthPhases = NodePath("../../HealthPhaseComponent")
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]
-scale = Vector3(2, 2, 2)
+scale = Vector3(2.9, 2.9, 2.9)
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
 script = ExtResource("poise_script")
@@ -93,13 +94,13 @@ BakedWeapon = NodePath("../Pivot/Model/DemonRig/Skeleton3D/WeaponHand/Grip/Great
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
-NaturalLocomotionSpeed = 3.0
+NaturalLocomotionSpeed = 4.35
 
 [node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
 
 [node name="AttackCue" parent="."]
-position = Vector3(0, 4.0, -1.1)
+position = Vector3(0, 5.7, -1.5)
 
 [node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
 Target = NodePath("../Pivot")

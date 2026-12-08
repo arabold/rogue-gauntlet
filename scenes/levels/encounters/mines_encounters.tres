@@ -3,14 +3,14 @@
 [ext_resource type="Script" path="res://scenes/levels/encounters/RealmEncounterProfile.cs" id="profile"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mimic/chest_mimic.tscn" id="mimic"]
 [ext_resource type="PackedScene" path="res://scenes/levels/encounters/bat_roost.tscn" id="nest"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/troll/troll.tscn" id="boss"]
-[ext_resource type="Resource" path="res://scenes/enemies/troll/troll_fit.tres" id="fit"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/golem/stone_golem.tscn" id="boss"]
+[ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_fit.tres" id="fit"]
 
 [resource]
 script = ExtResource("profile")
 NestScene = ExtResource("nest")
 GatekeeperScene = ExtResource("boss")
 GatekeeperFit = ExtResource("fit")
-GatekeeperName = "the Troll"
+GatekeeperName = "the Stone Golem"
 MimicScene = ExtResource("mimic")
 MimicChance = 0.15

@@ -47,15 +47,16 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 
 ## Mines, depths 16–20
 
-The Troll guards the Mines' last floor. Giant bats and lone snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
+The Stone Golem guards the Mines' last floor. Giant bats and lone snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
-| [Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Brute twice the hero's height that guards its room: punches and a guard-breaking smash; revives once from rubble | Depths 16–20 |
+| [Troll](../../scenes/enemies/troll/troll_definition.tres) | Brute bigger than the hero that guards its room or hunts in pairs: heavy, guard-breaking club swings | Depths 16–20 |
 | [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
-| [Kobold](../../scenes/enemies/kobold/kobold_definition.tres) | Scrappy mine scavenger with a hatchet: closes in with its band and chops | Pairs from depth 16, bands with a shaman from depth 17 |
-| [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and calls chain lightning, crackling like the Mines' crystals, onto the hero; jabs a hero who closes in back out of reach | With two kobolds from depth 17 |
-| [The Troll](../../scenes/enemies/troll/troll_definition.tres) | Gatekeeper twice the hero's height: a guard-breaking club swing up close, and from range a ground slam that brings rocks down on the hero; attacks faster below half health | Depth 20 |
+| [Kobold](../../scenes/enemies/kobold/kobold_definition.tres) | Scrappy mine scavenger with a hatchet: closes in with its band and chops | Pairs from depth 16, bands with a shaman or foreman from depth 17 |
+| [Kobold Foreman](../../scenes/enemies/kobold/kobold_foreman_definition.tres) | Larger mine leader with a pickaxe and wooden shield: chops, sweeps, guards and shield bashes | Leading bands with a kobold and shaman from depth 17 |
+| [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and calls chain lightning, crackling like the Mines' crystals, onto the hero; jabs a hero who closes in back out of reach | With kobolds from depth 17 |
+| [The Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Gatekeeper more than twice the hero's height: punches, a guard-breaking smash, and from range a slam that brings rocks down on the hero; revives once from rubble and acts faster below half health | Depth 20 |
 
 ## Cathedral, depths 21–23
 

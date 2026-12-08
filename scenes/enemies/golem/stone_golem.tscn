@@ -14,19 +14,22 @@
 [ext_resource type="PackedScene" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="stone"]
 [ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/large_walk_locomotion.tres" id="locomotion"]
+[ext_resource type="Script" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
-radius = 1.3
-height = 3.9
+radius = 1.6
+height = 4.88
 
 [sub_resource type="CapsuleShape3D" id="cap_body"]
-radius = 0.9
-height = 3.9
+radius = 1.1
+height = 4.88
 
-[node name="StoneGolem" instance=ExtResource("1_base")]
+[node name="StoneGolem" instance=ExtResource("1_base") node_paths=PackedStringArray("HealthPhases")]
 Definition = ExtResource("definition")
+HealthPhases = NodePath("HealthPhaseComponent")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+scale = Vector3(1.25, 1.25, 1.25)
 
 [node name="Item" parent="Pivot/Model/Rig_Large/Skeleton3D" index="0"]
 layers = 8
@@ -36,14 +39,14 @@ tree_root = ExtResource("locomotion")
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
-position = Vector3(0, 1.95, 0)
+position = Vector3(0, 2.44, 0)
 ImpactSurface = ExtResource("stone")
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")
 
 [node name="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.44, 0)
 shape = SubResource("cap_body")
 
 [node name="CombatAnimationComponent" parent="."]
@@ -60,16 +63,17 @@ MaxTurnRate = 100.0
 ResistsKnockback = true
 
 [node name="Nameplate" parent="."]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 4.5, 0)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 5.65, 0)
 
-[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise", "HealthPhases")]
 Poise = NodePath("../../PoiseComponent")
+HealthPhases = NodePath("../../HealthPhaseComponent")
 
 [node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]
-scale = Vector3(2, 2, 2)
+scale = Vector3(2.5, 2.5, 2.5)
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
 script = ExtResource("poise_script")
@@ -93,5 +97,13 @@ Health = NodePath("../HealthComponent")
 HurtBox = NodePath("../HurtBoxComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
 Animation = NodePath("../CombatAnimationComponent")
+
+[node name="AttackCue" parent="."]
+position = Vector3(0, 5.1, -1.3)
+
+[node name="HealthPhaseComponent" type="Node" parent="." node_paths=PackedStringArray("Health")]
+script = ExtResource("phase_script")
+Health = NodePath("../HealthComponent")
+EnterHealthFractions = PackedFloat32Array(0.5)
 
 [editable path="Pivot/Model"]

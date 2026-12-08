@@ -91,17 +91,18 @@ transitions = ["Start", "Idle", SubResource("t_start_idle"), "Idle", "Walking", 
 graph_offset = Vector2(0, 40)
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
-radius = 0.65
-height = 2.1
+radius = 0.72
+height = 2.35
 
 [sub_resource type="CapsuleShape3D" id="cap_body"]
-radius = 0.45
-height = 2.0
+radius = 0.5
+height = 2.24
 
 [node name="Medusa" instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+scale = Vector3(1.12, 1.12, 1.12)
 
 [node name="MedusaBody" parent="Pivot/Model/MedusaRig/Skeleton3D" index="0"]
 layers = 8
@@ -110,20 +111,20 @@ layers = 8
 tree_root = SubResource("sm")
 
 [node name="HurtBoxComponent" parent="."]
-position = Vector3(0, 1.05, 0)
+position = Vector3(0, 1.175, 0)
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")
 
 [node name="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
 shape = SubResource("cap_body")
 
 [node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
 
 [node name="Nameplate" parent="."]
-position = Vector3(0, 2.65, 0)
+position = Vector3(0, 2.95, 0)
 
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")

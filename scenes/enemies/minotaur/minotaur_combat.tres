@@ -7,8 +7,8 @@
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="modifier"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/large_unarmed_punch.tres" id="punch_contact"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/large_unarmed_smash.tres" id="smash_contact"]
+[ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_punch_contact.tres" id="punch_contact"]
+[ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_smash_contact.tres" id="smash_contact"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/minotaur_charge.tres" id="charge_contact"]
 [ext_resource type="Resource" path="res://scenes/magic/earth/tremor_shake.tres" id="impact_shake"]
 [ext_resource type="Script" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
@@ -95,7 +95,7 @@ WallImpactShake = ExtResource("impact_shake")
 resource_name = "punch"
 script = ExtResource("attack_action")
 Cooldown = 2.4
-MaximumRange = 3.4
+MaximumRange = 3.8
 MaximumStartAngle = 45.0
 UsesAttackSlot = false
 Attack = SubResource("punch_swing")
@@ -109,7 +109,7 @@ resource_name = "smash"
 script = ExtResource("attack_action")
 Weight = 0.5
 Cooldown = 5.0
-MaximumRange = 3.8
+MaximumRange = 4.2
 MaximumStartAngle = 50.0
 UsesAttackSlot = false
 WeightModifiers = [SubResource("smash_unchained")]
