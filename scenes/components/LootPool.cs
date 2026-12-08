@@ -40,18 +40,18 @@ public partial class LootPool : Resource
 	}
 
 	/// <summary>
-	/// Draws up to <paramref name="count"/> items by weight from the <see cref="Candidates"/> that pass
+	/// Draws up to <paramref name="count"/> entries by weight from the <see cref="Candidates"/> whose items pass
 	/// <paramref name="filter"/>, then shuffles them so a heavier entry is as likely to take any place. With
 	/// <paramref name="distinct"/>, an item is drawn at most once.
 	/// </summary>
-	public List<Item> Draw(FloorPlace place, int count, bool distinct, RandomNumberGenerator rng, Func<Item, bool> filter = null)
+	public List<LootTableItem> Draw(FloorPlace place, int count, bool distinct, RandomNumberGenerator rng, Func<Item, bool> filter = null)
 	{
 		var candidates = Candidates(place).Where(candidate => filter?.Invoke(candidate.Entry.Item) != false).ToList();
-		var drawn = new List<Item>();
+		var drawn = new List<LootTableItem>();
 		for (int i = 0; i < count && candidates.Count > 0; i++)
 		{
 			var entry = candidates[(int)rng.RandWeighted(candidates.Select(candidate => candidate.Weight).ToArray())].Entry;
-			drawn.Add(entry.Item);
+			drawn.Add(entry);
 			if (distinct) candidates.RemoveAll(candidate => candidate.Entry.Item == entry.Item);
 		}
 		GenerationRandom.Shuffle(drawn, rng);

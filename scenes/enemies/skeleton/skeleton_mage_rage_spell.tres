@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Script" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
+
+[ext_resource type="Script" path="res://scenes/buffs/StatChange.cs" id="fx_3"]
+[ext_resource type="Script" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
+[sub_resource type="Resource" id="modifier_2"]
+script = ExtResource("modifier")
+Stat = 8
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="modifier_1"]
+script = ExtResource("modifier")
+Stat = 7
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="buff"]
+script = ExtResource("fx_3")
+Name = "Rage"
+Modifiers = [SubResource("modifier_1"), SubResource("modifier_2")]
+Seconds = 30.0
+
+[sub_resource type="Resource" id="effect"]
+resource_name = "Rage"
+script = ExtResource("fx_4")
+Effects = [SubResource("buff")]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+AttackStyle = &"staff.cast"
+HitWindowStart = 0.25
+HitWindowEnd = 0.35
+IsRanged = true
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Rage"
+SpellScene = ExtResource("scene")
+Effect = SubResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

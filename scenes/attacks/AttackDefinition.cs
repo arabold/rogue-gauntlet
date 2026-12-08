@@ -43,20 +43,26 @@ public partial class AttackDefinition : Resource
 	/// </summary>
 	public AttackThreatTier ThreatTier => DefenseTraits.ThreatTier();
 
-	public AttackImpact Impact => new(PoiseDamage, Knockback, ForcePushback);
+	public AttackImpact Impact => new(PoiseDamage, Knockback);
 
 	/// <summary>Optional actor cue for the wind-up. A spell can provide a default icon.</summary>
 	[Export] public Texture2D WindUpIcon { get; set; }
 
 	public ProjectileFlight Flight => new(HomingTurnRate, HomingDelay, LaunchSpeedScale, LaunchRampDuration, ProjectileArcHeight);
 
-	/// <summary>Elemental identity carried by this attack's projectile contacts; None keeps ordinary damage.</summary>
+	/// <summary>
+	/// The element of this attack's contacts, blows and projectiles alike: a ghost's cold touch, a demon's burning blade.
+	/// It passes armor and meets the defender's resistance instead (<see cref="ResistanceRules"/>); None is physical.
+	/// </summary>
 	[Export] public DamageElement Element { get; set; }
 
 	/// <summary>Stable gameplay volume; null uses the weapon or actor default contact profile.</summary>
 	[Export] public MeleeAttackProfile MeleeContact { get; set; }
-	/// <summary>Optional target-owned statuses rolled after confirmed direct melee or projectile damage.</summary>
-	[Export] public OnHitStatusProfile[] OnHitStatuses { get; set; } = [];
+	/// <summary>
+	/// What the attack does to what it damages besides its own damage, poise and push, applied once the damage lands:
+	/// venom, a burn, a web. Its push and stagger entries add to the contact's own.
+	/// </summary>
+	[Export] public Effect[] Effects { get; set; } = [];
 
 	/// <summary>
 	/// Is this attack a ranged projectile attack?
@@ -99,6 +105,18 @@ public partial class AttackDefinition : Resource
 	/// Damage multiplier applied to each projectile spawned by this attack.
 	/// </summary>
 	[Export] public float ProjectileDamageScale { get; set; } = 1.0f;
+
+	/// <summary>
+	/// Monsters each projectile passes through, striking each once in full as a direct hit, before the next one stops it;
+	/// walls and props always stop it. A piercing bolt's answer to a line of monsters in a corridor.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,10,1")] public int ProjectilePierceCount { get; set; }
+
+	/// <summary>
+	/// Mana each projectile restores to an attacker with a pool (<see cref="IManaOwner"/>) when it damages what it hits:
+	/// a wand's or staff's missiles build the mana its spells spend. A miss, a dodge or a block restores nothing.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,20,0.05,or_greater")] public float ManaOnHit { get; set; }
 
 	/// <summary>
 	/// Speed of the spawned projectile (ranged only).
@@ -153,18 +171,11 @@ public partial class AttackDefinition : Resource
 	[Export] public float PoiseDamage { get; set; } = DefaultPoiseDamage;
 
 	/// <summary>
-	/// Metres a contact pushes its defender when it interrupts or staggers it, whatever the defender's speed; flinches push
-	/// only with <see cref="ForcePushback"/>. A negative value pulls the defender that far toward the attacker instead.
-	/// Zero holds the defender in place, as Diablo II's hit recovery does: knockback belongs to heavy weapons, special
-	/// attacks and signature monster attacks, never to every hit.
+	/// Metres a contact pushes its defender when it interrupts or staggers it, whatever the defender's speed; a negative
+	/// value pulls the defender that far toward the attacker instead. Zero holds the defender in place, as Diablo II's hit
+	/// recovery does: knockback belongs to heavy weapons, special attacks and signature monster attacks, never to every hit.
 	/// </summary>
 	[Export(PropertyHint.Range, "-10,10,0.1,suffix:m")] public float Knockback { get; set; }
-
-	/// <summary>
-	/// Knocks back a defender that would only flinch, interrupting its current action without a stagger.
-	/// Hyper-armored defenders and poise that resists forced pushback (bosses) still only flinch.
-	/// </summary>
-	[Export] public bool ForcePushback { get; set; }
 
 	/// <summary>
 	/// Normalized execution time at which ordinary hits stop interrupting this attack. Only a poise break
@@ -245,8 +256,8 @@ public partial class AttackDefinition : Resource
 	public bool HasValidImpact(float contactStart) => HasValidImpactValues && HasValidArmorWindow && HasValidFacingLock(contactStart);
 
 	/// <summary>
-	/// Flight values are finite and nonnegative, the launch speed is a fraction of full speed, staggered or homing
-	/// flight belongs to a ranged attack, a lob is one unhoming shot, and, when the prepared release time and duration are known,
+	/// Flight values are finite and nonnegative, the launch speed is a fraction of full speed, staggered, homing or piercing
+	/// flight belongs to a ranged attack, a lob is one unhoming, unpiercing shot, and, when the prepared release time and duration are known,
 	/// the last staggered projectile leaves before the attack ends. Shared with <see cref="MonsterSceneValidator"/>.
 	/// </summary>
 	public bool HasValidFlight(float? contactStart = null, double? duration = null)
@@ -256,9 +267,10 @@ public partial class AttackDefinition : Resource
 			|| !float.IsFinite(HomingDelay) || HomingDelay < 0
 			|| !float.IsFinite(LaunchSpeedScale) || LaunchSpeedScale <= 0 || LaunchSpeedScale > 1
 			|| !float.IsFinite(LaunchRampDuration) || LaunchRampDuration < 0
-			|| !float.IsFinite(ProjectileArcHeight) || ProjectileArcHeight < 0) return false;
-		if (ProjectileArcHeight > 0 && (!IsRanged || HomingTurnRate > 0 || ProjectileCount > 1
+			|| !float.IsFinite(ProjectileArcHeight) || ProjectileArcHeight < 0 || ProjectilePierceCount < 0) return false;
+		if (ProjectileArcHeight > 0 && (!IsRanged || HomingTurnRate > 0 || ProjectileCount > 1 || ProjectilePierceCount > 0
 			|| ProjectilePattern != ProjectilePattern.Single)) return false;
+		if (ProjectilePierceCount > 0 && !IsRanged) return false;
 		if (ProjectileStagger == 0 && HomingTurnRate == 0) return true;
 		if (!IsRanged) return false;
 		return contactStart == null || duration == null

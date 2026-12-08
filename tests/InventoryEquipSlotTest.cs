@@ -207,6 +207,41 @@ public class InventoryEquipSlotTest
 		}
 	}
 
+	[TestCase]
+	public async Task GearTabSwitchesTheLoadedBolts()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		(RunMenu menu, GearTab gear, Player player) = await OpenGear(runner);
+		try
+		{
+			Inventory inventory = player.Inventory;
+			foreach (InventoryItemSlot stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray())
+			{
+				inventory.RemoveItem(stack, stack.Quantity);
+			}
+			AssertObject(gear.BoltsSlot.Slot).IsNull();
+			AssertBool(inventory.TryAdd(TestFactories.Load<Item>("res://scenes/items/bolts/bolt_fire.tres"), 7).Success).IsTrue();
+			InventoryItemSlot fire = inventory.Items.Last();
+			AssertBool(inventory.TryAdd(TestFactories.Load<Item>("res://scenes/items/bolts/bolt_frost.tres"), 3).Success).IsTrue();
+			InventoryItemSlot frost = inventory.Items.Last();
+			string[] Offers() => [.. gear.Prompts.Select(prompt => prompt.Label)];
+
+			// The worn slot holds the loaded stack and moves on to the other one, which loads from the list.
+			AssertObject(gear.BoltsSlot.Slot).IsSame(fire);
+			gear.BoltsSlot.FocusSlot();
+			AssertArray(Offers()).ContainsExactly("Switch", "Drop");
+			gear.Invoke("ui_accept");
+			AssertArray(Offers()).ContainsExactly("Load", "Drop");
+			gear.Invoke("ui_accept");
+			AssertObject(inventory.LoadedBolts).IsSame(frost);
+			AssertObject(gear.BoltsSlot.Slot).IsSame(frost);
+		}
+		finally
+		{
+			menu.Close();
+		}
+	}
+
 	/// <summary>Opens the run menu's Gear tab for the combat harness's hero. The menu pauses the game: close it again.</summary>
 	private static async Task<(RunMenu Menu, GearTab Gear, Player Player)> OpenGear(ISceneRunner runner)
 	{

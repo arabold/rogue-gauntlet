@@ -59,6 +59,7 @@ public partial class PlayerStatsController : Node
 		MovementComponent.Speed = Stats.Speed;
 		if (DodgeComponent != null) DodgeComponent.DistanceScale = Stats.DodgeDistanceScale;
 		HurtBoxComponent.Armor = Stats.Armor;
+		foreach (var element in ResistanceRules.Elements) HurtBoxComponent.SetResistance(element, Stats.Resistance(element));
 		HealthComponent.SetHealth(Stats.Health, Stats.MaxHealth);
 		// The component owns current mana; stats only set its limits (see RestoreMana).
 		ManaComponent.MaxMana = Stats.MaxMana;

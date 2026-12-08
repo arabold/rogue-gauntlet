@@ -318,7 +318,8 @@ public class MeleeContactTest
 			controller.CancelAttack();
 		}
 
-		// Sword, axe and broadsword specials, sampled late in their window.
+		// Heavy attacks, sampled late in their window: a two-handed spin trails its blade, a one-handed leap slam spreads a
+		// shockwave ring around the hero instead.
 		foreach (string path in new[] { Weapons + "sword_common.tres", Weapons + "axe_common.tres", Weapons + "broadsword_common.tres" })
 		{
 			AssertBool(harness.ExecuteCommand("equip", path)).IsTrue();
@@ -328,7 +329,8 @@ public class MeleeContactTest
 			AssertBool(controller.StartPreparedWeaponAttack(attack, weapon, isSpecial: true)).IsTrue();
 			controller.SetPhysicsProcess(false);
 			controller._PhysicsProcess(Mathf.Lerp(attack.Definition.HitWindowStart, attack.Definition.HitWindowEnd, .6f));
-			Trail(weapon);
+			if (weapon.IsTwoHanded) Trail(weapon);
+			else AssertBool(harness.Player.GetParent().GetChildren().OfType<MeleeSwoosh>().Last().Ring).OverrideFailureMessage(path).IsTrue();
 			controller.CancelAttack();
 		}
 	}
@@ -418,6 +420,34 @@ public class MeleeContactTest
 		AssertFloat(primaryRanged.Definition.ProjectileSpeed).IsEqual(10.0f);
 		AssertBool(controller.TryPrepareWeaponAttack(crossbow, out var secondaryRanged, isSpecial: true)).IsTrue();
 		AssertFloat(secondaryRanged.Definition.ProjectileSpeed).IsEqual(12.5f);
+	}
+
+	/// <summary>
+	/// The heavy attack strikes all around: a one-handed weapon's leap slam and a two-handed weapon's spin each land on a
+	/// ring of monsters, the one behind the hero included, and push every one of them back.
+	/// </summary>
+	[TestCase]
+	public async Task HeavyAttackHitsEveryMonsterAroundTheHeroAndPushesThemBack()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		harness.Monsters.Count = 4;
+		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue(); // no defense: dodging the slam is the monsters' counterplay
+		foreach (string weapon in new[] { "sword_common.tres", "axedouble_common.tres" })
+		{
+			AssertBool(harness.ExecuteCommand("equip", Weapons + weapon)).IsTrue();
+			AssertBool(harness.ExecuteCommand("spawn", TestFactories.WarriorScene, 2)).IsTrue();
+			var ring = harness.Monsters.Spawned.OfType<EnemyBase>().ToArray();
+			AssertInt(ring.Length).IsEqual(4);
+			foreach (var monster in ring) monster.HealthComponent.MaxHealth = monster.HealthComponent.CurrentHealth = 1000; // none dies before its push
+			await TestFactories.AwaitPhysicsFrames(runner);
+			Vector3 hero = harness.Player.GlobalPosition;
+			AssertFloat(ring.Max(monster => monster.GlobalPosition.HorizontalDistanceTo(hero))).IsLess(2.5f);
+
+			AssertBool(harness.ExecuteCommand("secondary")).OverrideFailureMessage(weapon).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => ring.All(monster => monster.HealthComponent.CurrentHealth < 1000
+				&& monster.GlobalPosition.HorizontalDistanceTo(hero) > 3.5f));
+		}
 	}
 
 	/// <summary>A facing lock lead commits the swing early: turning afterwards cannot redirect it.</summary>

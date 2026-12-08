@@ -53,7 +53,7 @@ public partial class PlayerInventoryController : Node
 	}
 
 	/// <summary>Reading a targeted scroll far enough to pick a target reveals its type, even if the player then cancels.</summary>
-	public void BeginTargeting(Scroll scroll) => IdentifyItemType(scroll, IdentificationSource.Use);
+	public void BeginTargeting(Item item) => IdentifyItemType(item, IdentificationSource.Use);
 
 	/// <summary>Records the item's hidden type with the run. A player outside a level (previews, harnesses) learns nothing.</summary>
 	private void IdentifyItemType(Item item, IdentificationSource source) => Level?.Run?.IdentifyItemType(item, source);
@@ -312,9 +312,34 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
-	public ItemOperationResult TryUse(InventoryItemSlot source, InventoryItemSlot target = null)
+	/// <summary>Uses <paramref name="source"/>, on <paramref name="target"/> when it asks for one: reads, eats or drinks it, or sets a crystal.</summary>
+	public ItemOperationResult TryUse(InventoryItemSlot source, InventoryItemSlot target = null) =>
+		source?.Item is SpellCrystal ? TrySetCrystal(source, target) : TryBeginItemUse(source, target);
+
+	/// <summary>
+	/// Sets the crystal in <paramref name="crystalSlot"/> into the wand or staff in <paramref name="focusSlot"/>, which the
+	/// hero wields, at once: the crystal it held takes the set crystal's place in the pack, and the hero casts the new spell
+	/// from then on, as re-equipping would bind it. A cursed weapon keeps its crystal.
+	/// </summary>
+	public ItemOperationResult TrySetCrystal(InventoryItemSlot crystalSlot, InventoryItemSlot focusSlot)
 	{
-		return TryBeginItemUse(source, target);
+		if (IsCommittingItemOperation || _reservedSlots.Contains(crystalSlot)) { return Report(ItemFailure.Busy); }
+		if (crystalSlot?.Item is not SpellCrystal crystal || !Inventory.Items.Contains(crystalSlot)) { return Report(ItemFailure.NotOwned); }
+		if (!crystal.IsValidTarget(Player, focusSlot)) { return Report(ItemFailure.InvalidTarget); }
+		var focus = (MagicStaff)focusSlot.Item;
+		if (focus.IsCursed) { return Report(new ItemOperationResult(ItemFailure.Cursed, focus)); }
+		if (focus.HeldCrystal is not { } held) { return Report(ItemFailure.InvalidDefinition); }
+
+		IsCommittingItemOperation = true;
+		try
+		{
+			using var update = Inventory.DeferChanges();
+			Inventory.ReplaceItem(crystalSlot, ItemFactory.Create(held));
+			Inventory.ChangeItem(focusSlot, item => ((MagicStaff)item).BoundSpell = crystal.Spell);
+			Player.SpellCaster?.Bind(focus.BoundSpell, focus);
+			return Report(ItemFailure.None);
+		}
+		finally { IsCommittingItemOperation = false; }
 	}
 
 	public ItemOperationResult TryDrop(InventoryItemSlot source, int quantity)

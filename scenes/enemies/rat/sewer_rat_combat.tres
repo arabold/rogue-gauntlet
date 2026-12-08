@@ -1,27 +1,30 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterDashAction.cs" id="dash_action"]
 [ext_resource type="Script" path="res://scenes/combat/DashProfile.cs" id="dash_profile"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
-[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="on_hit"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/flank_rear.tres" id="flank"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/rat_retreat.tres" id="retreat"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/rat_contact.tres" id="contact"]
-[ext_resource type="Resource" path="res://scenes/buffs/rat_venom.tres" id="venom"]
-
-[sub_resource type="Resource" id="venom_on_hit"]
-script = ExtResource("on_hit")
-Effect = ExtResource("venom")
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+StartMessage = "You feel sick as venom courses through your veins."
+Look = ExtResource("fx_1")
+Points = -1
+Ticks = 1.0
+Seconds = 4.0
 Chance = 0.35
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
 MeleeContact = ExtResource("contact")
-OnHitStatuses = [SubResource("venom_on_hit")]
+Effects = [SubResource("effect_3")]
 PoiseDamage = 6.0
 HitStopDuration = 0.03
 FacingLockLead = 0.1
@@ -38,7 +41,7 @@ Attack = SubResource("bite_attack")
 Style = &"melee"
 Duration = 0.52
 MinDamage = 2.5
-MaxDamage = 5.0
+MaxDamage = 5.5
 
 [sub_resource type="Resource" id="rush_dash"]
 script = ExtResource("dash_profile")

@@ -39,10 +39,11 @@ public static class AttackThreatRules
 }
 
 /// <summary>
-/// How hard a contact hits beyond its damage: poise removed and push on interruption or stagger.
-/// <paramref name="ForcePushback"/> also pushes a defender that only flinches (see <see cref="AttackDefinition.ForcePushback"/>).
+/// How hard a contact hits beyond its damage: poise removed and the push of an interruption or stagger
+/// (<paramref name="Knockback"/>). A contact's own push is <see cref="DamageContext.ForcedPush"/>, filled by its
+/// <see cref="PushEffect"/> entries or a trap's computed shove.
 /// </summary>
-public readonly record struct AttackImpact(float PoiseDamage, float Knockback, bool ForcePushback = false)
+public readonly record struct AttackImpact(float PoiseDamage, float Knockback)
 {
 	public static readonly AttackImpact Default = new(AttackDefinition.DefaultPoiseDamage, 0);
 }
@@ -53,7 +54,11 @@ public enum DamageDeliveryKind
 	Projectile,
 	AreaImpact,
 	Hazard,
-	Environmental
+	/// <summary>
+	/// A lasting effect's tick (a burn, venom, poison) or an instant loss of health: it lands like any hit, wards and
+	/// Vulnerable included, but sets nothing off, neither a ward's reflection nor an effect.
+	/// </summary>
+	Status
 }
 
 /// <summary>
@@ -83,28 +88,34 @@ public readonly record struct DamageContext
 	public DamageElement Element { get; init; }
 	/// <summary>Poise removed from a defender with poise; see <see cref="PoiseComponent"/>.</summary>
 	public float PoiseDamage { get; init; }
-	/// <summary>Metres the defender is pushed, only when the contact interrupts or staggers it, or forces pushback.</summary>
+	/// <summary>Metres the defender is pushed when the contact interrupts or staggers it; a negative value pulls.</summary>
 	public float Knockback { get; init; }
-	/// <summary>Metres an unblocked contact pushes its defender, even if armor absorbs the damage.</summary>
+	/// <summary>
+	/// Metres an unblocked contact pushes its defender, even if armor absorbs the damage; a negative push pulls it toward
+	/// the attacker. One that lands interrupts a flinch. Hyper-armor holds against it, and a defender that resists
+	/// knockback takes it as poise instead (<see cref="PoiseDefinition.ResistedPushPoise"/>).
+	/// </summary>
 	public float ForcedPush { get; init; }
 	/// <summary>Reflection cannot trigger another guard reflection.</summary>
 	public bool IsReflected { get; init; }
 	/// <summary>Periodic status damage can bypass armor and avoid interrupting actions.</summary>
 	public bool BypassArmor { get; init; }
 	public bool SuppressHitReaction { get; init; }
-	/// <summary>Push and interrupt a defender that would only flinch, unless it is hyper-armored or resists it.</summary>
-	public bool ForcePushback { get; init; }
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
-	/// <summary>Prepared payloads for direct contacts; area damage deliberately leaves this empty.</summary>
-	public System.Collections.Generic.IReadOnlyList<PreparedHitStatus> OnHitStatuses { get; init; }
+	/// <summary>
+	/// The entries the contact applies once its damage lands (a burn, a chill, a freeze, venom), whatever delivers it; a
+	/// splash carries none. Push and stagger among them already filled <see cref="ForcedPush"/> and
+	/// <see cref="PoiseDamage"/> (<see cref="ContactPayload.Carry"/>).
+	/// </summary>
+	public ContactPayload Payload { get; init; }
 	/// <summary>Optional source presentation snapshot; null delegates to the defender's authored fallback.</summary>
 	public CombatFeedbackSettings? Feedback { get; init; }
 
 	/// <summary>Both impact values at once, so contact builders copy an attack's impact in one assignment.</summary>
 	public AttackImpact Impact
 	{
-		get => new(PoiseDamage, Knockback, ForcePushback);
-		init { PoiseDamage = value.PoiseDamage; Knockback = value.Knockback; ForcePushback = value.ForcePushback; }
+		get => new(PoiseDamage, Knockback);
+		init { PoiseDamage = value.PoiseDamage; Knockback = value.Knockback; }
 	}
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>Self-contained visual studies for earth spells; no combat or equipment behavior.</summary>
-public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
+public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, IFallingStrikeVisual
 {
 	public enum EarthKind { Rockfall, Tremor, Spikes, StoneSkin, Obsidian }
 	[Export] public EarthKind Kind { get; set; }
@@ -20,7 +20,8 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 	[Export] public Shader CrackShader { get; set; }
 	[Export] public Shader AreaStoneShader { get; set; }
 	[Export] public Shader AreaRingShader { get; set; }
-	[Export] public Shader AreaDustShader { get; set; }
+	/// <summary>The area's dust puffs, a soft cloud (<c>earth_dust_cloud.tres</c>) copied per cast so its visibility stays its own.</summary>
+	[Export] public ShaderMaterial AreaDustMaterial { get; set; }
 	/// <summary>Tremor shakes this <see cref="WallDust"/> down the walls its wave reaches; unassigned, the walls stay still.</summary>
 	[Export] public PackedScene WallDustBurst { get; set; }
 	/// <summary>Bursts along one wall stand at least this far apart, each covering its own stretch.</summary>
@@ -61,11 +62,22 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 	public bool ConfigureArea(int level, float radius)
 	{
 		if (Kind is not (EarthKind.Tremor or EarthKind.Spikes) || Timeline == null || Timeline.Sustained || !float.IsFinite(Timeline.Duration) || Timeline.Duration <= 0
-			|| WaveShader == null || Timeline.WaveFront == null || AreaStoneShader == null || AreaRingShader == null || AreaDustShader == null
+			|| WaveShader == null || Timeline.WaveFront == null || AreaStoneShader == null || AreaRingShader == null || AreaDustMaterial == null
 			|| !float.IsFinite(radius) || radius <= 0) return false;
 		ConfigureLevel(level); _areaRadius = radius; return true;
 	}
 	public void SetAreaVisibility(AreaVisibility visibility) => SetVisibility(visibility);
+	/// <summary>Rockfall's boulder falls; the other earth visuals do not.</summary>
+	public bool CanFall => Kind == EarthKind.Rockfall && Fall != null && Timeline != null;
+	/// <summary>Drops Rockfall's boulder, its shape seeded per fall and its wave's falls staggered slightly.</summary>
+	public double Drop(Node parent, Vector3 floor, in FallingStrike strike)
+	{
+		ConfigureLevel(strike.Level); StartDelay = strike.Delay + strike.Index * .04f; Cosmetic = strike.Cosmetic;
+		ShapeSeed = strike.ShapeSeed;
+		if (strike.Cosmetic) Scale *= .55f;
+		parent.AddChild(this); GlobalPosition = floor;
+		return StartDelay + Fall.FlightTime;
+	}
 	public override void _Ready()
 	{
 		if (IsGuard) { Guard?.Build(); SetProcess(false); return; }
@@ -74,10 +86,10 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 		bool area = Kind is EarthKind.Tremor or EarthKind.Spikes;
 		if (area && AreaStoneShader != null) _areaStoneMaterial = new ShaderMaterial { Shader = AreaStoneShader };
 		if (area && AreaRingShader != null) _areaRingMaterial = new ShaderMaterial { Shader = AreaRingShader };
-		if (area && AreaDustShader != null) _areaDustMaterial = new ShaderMaterial { Shader = AreaDustShader };
+		if (area && AreaDustMaterial != null) _areaDustMaterial = (ShaderMaterial)AreaDustMaterial.Duplicate();
 		Material stoneMaterial = _areaStoneMaterial ?? (Material)stone;
 		_dustMesh = new QuadMesh { Size = Vector2.One, Material = _areaDustMaterial ?? (Material)EarthDust.Material(.4f) };
-		_glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(1.9f, 1.1f, .4f, .8f) };
+		_glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(1f, .88f, .66f, .6f) };
 		if (Kind == EarthKind.Rockfall)
 		{
 			_falling = new Node3D(); AddChild(_falling);
@@ -145,7 +157,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 	private void AddSpike(Material material, Vector3 position, Vector3 size, float angle)
 	{
 		Vector3 outward = new Vector3(position.X, 0, position.Z).Normalized();
-		var rock = new MeshInstance3D { Mesh = FacetedSpikeMesh.Create(size, angle, material), Position = position, Basis = new Basis(Vector3.Up.Cross(outward), .3f) };
+		var rock = new MeshInstance3D { Mesh = FacetedSpikeMesh.Create(size, angle, material, SpikeShape.Pointed), Position = position, Basis = new Basis(Vector3.Up.Cross(outward), .3f) };
 		AddChild(rock); _rocks.Add(rock);
 	}
 
@@ -191,7 +203,11 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual
 	private void AddDust(Vector3 position, float radius, int amount)
 	{
 		var fade = new Gradient { Offsets = [0, .15f, .65f, 1], Colors = [new Color(1, 1, 1, 0), new Color(1, 1, 1, 1), new Color(1, 1, 1, .65f), new Color(1, 1, 1, 0)] };
-		var particle = new ParticleProcessMaterial { EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere, EmissionSphereRadius = radius, Direction = Vector3.Up, Spread = 70, InitialVelocityMin = .5f, InitialVelocityMax = 2.2f, Gravity = new Vector3(0, -.6f, 0), ScaleMin = .18f, ScaleMax = .7f, ColorRamp = new GradientTexture1D { Gradient = fade } };
+		var spread = new Curve { MaxValue = 2f };
+		spread.AddPoint(new Vector2(0, .55f));
+		spread.AddPoint(new Vector2(.45f, 1.05f));
+		spread.AddPoint(new Vector2(1, 1.45f));
+		var particle = new ParticleProcessMaterial { EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere, EmissionSphereRadius = radius, Direction = Vector3.Up, Spread = 70, InitialVelocityMin = .5f, InitialVelocityMax = 2.0f, AngleMin = -180f, AngleMax = 180f, Gravity = new Vector3(0, .35f, 0), DampingMin = 1.4f, DampingMax = 2.6f, ScaleMin = .85f, ScaleMax = 1.65f, ScaleCurve = new CurveTexture { Curve = spread }, ColorRamp = new GradientTexture1D { Gradient = fade } };
 		var dust = new GpuParticles3D { Amount = amount, Lifetime = 1.3, OneShot = true, Explosiveness = .85f, ProcessMaterial = particle, DrawPass1 = _dustMesh, Position = position + Vector3.Up * .25f, Emitting = false };
 		AddChild(dust); _dust.Add(dust); dust.Emitting = Kind == EarthKind.Tremor;
 	}

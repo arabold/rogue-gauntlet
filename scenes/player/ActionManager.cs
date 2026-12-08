@@ -42,88 +42,6 @@ public partial class ActionManager : Node
 	private readonly List<ActionSlot> _quickItemSlots = new();
 	private IPlayerAction _currentAction;
 	private ActionSlot _currentSlot;
-	private readonly System.Collections.Generic.Dictionary<string, (double Remaining, double Total)> _wandCooldowns = new();
-	private readonly List<string> _activeWandKeys = [];
-	private readonly List<string> _expiredWandKeys = [];
-
-	public bool IsWandOnCooldown(string instanceId) =>
-		!string.IsNullOrEmpty(instanceId) && _wandCooldowns.TryGetValue(instanceId, out var cd) && cd.Remaining > 0;
-
-	public void TrackWandCooldown(string instanceId, double remaining, double total)
-	{
-		if (string.IsNullOrEmpty(instanceId) || remaining <= 0) return;
-		_wandCooldowns[instanceId] = (remaining, total);
-		SetProcess(true);
-	}
-
-	public bool TryGetWandCooldown(string instanceId, out (double Remaining, double Total) cd)
-	{
-		if (!string.IsNullOrEmpty(instanceId) && _wandCooldowns.TryGetValue(instanceId, out cd) && cd.Remaining > 0)
-		{
-			return true;
-		}
-		cd = default;
-		return false;
-	}
-
-	public System.Collections.Generic.Dictionary<string, float> CaptureWandCooldowns()
-	{
-		var dict = new System.Collections.Generic.Dictionary<string, float>();
-		foreach (var (key, (remaining, _)) in _wandCooldowns)
-		{
-			if (remaining > 0) dict[key] = (float)remaining;
-		}
-		return dict;
-	}
-
-	public void RestoreWandCooldowns(System.Collections.Generic.Dictionary<string, float> cooldowns)
-	{
-		_wandCooldowns.Clear();
-		if (cooldowns == null) return;
-		foreach (var (key, remaining) in cooldowns)
-		{
-			if (!string.IsNullOrEmpty(key) && float.IsFinite(remaining) && remaining > 0)
-			{
-				_wandCooldowns[key] = (remaining, remaining);
-				SetProcess(true);
-			}
-		}
-	}
-
-	public override void _Process(double delta)
-	{
-		if (_wandCooldowns.Count == 0)
-		{
-			SetProcess(false);
-			return;
-		}
-
-		_activeWandKeys.Clear();
-		foreach (string key in _wandCooldowns.Keys) _activeWandKeys.Add(key);
-		_expiredWandKeys.Clear();
-		for (int i = 0; i < _activeWandKeys.Count; i++)
-		{
-			string key = _activeWandKeys[i];
-			var (remaining, total) = _wandCooldowns[key];
-			remaining -= delta;
-			if (remaining <= 0)
-			{
-				_expiredWandKeys.Add(key);
-			}
-			else
-			{
-				_wandCooldowns[key] = (remaining, total);
-			}
-		}
-		for (int i = 0; i < _expiredWandKeys.Count; i++)
-		{
-			_wandCooldowns.Remove(_expiredWandKeys[i]);
-		}
-		if (_wandCooldowns.Count == 0)
-		{
-			SetProcess(false);
-		}
-	}
 
 	public override void _Ready()
 	{
@@ -245,10 +163,6 @@ public partial class ActionManager : Node
 	private void AssignCombatSlot(ActionSlot slot, int slotIndex, ICombatAttackAction action, PackedScene previewScene)
 	{
 		slot?.AssignAction(slotIndex, action as IPlayerAction, previewScene);
-		if (action is SpellCastAction spellCast && TryGetWandCooldown(spellCast.Focus?.InstanceId, out var cd))
-		{
-			slot?.ResumeCooldown(cd.Remaining, cd.Total);
-		}
 		SignalBus.EmitPlayerActionSlotChanged(slotIndex, slot);
 	}
 
@@ -264,10 +178,14 @@ public partial class ActionManager : Node
 		return PrimaryAttackSlot?.TryPerformAction(_player) == true;
 	}
 
-	/// <summary>Cancel the current primary step's recovery into the next step of the weapon's combo.</summary>
+	/// <summary>
+	/// Cancel the current primary step's recovery into the next step of the weapon's combo, or a shot's recovery into the
+	/// next plain shot while the crossbow is still raised (<see cref="AttackController.CanRefire"/>).
+	/// </summary>
 	public bool TryChainPrimary()
 	{
-		if (_player == null || _player.IsDead || _player.IsHit || _player.AttackController?.CanChainPrimary != true) return false;
+		var attack = _player?.AttackController;
+		if (_player == null || _player.IsDead || _player.IsHit || attack == null || !(attack.CanChainPrimary || attack.CanRefire)) return false;
 		return PrimaryAttackSlot?.TryPerformAction(_player, chain: true) == true;
 	}
 

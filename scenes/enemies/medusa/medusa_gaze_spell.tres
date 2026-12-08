@@ -1,16 +1,23 @@
-[gd_resource type="Resource" script_class="SpellDefinition" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
-[ext_resource type="Script" path="res://scenes/magic/shared/BuffSpellEffect.cs" id="buff_effect"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="cast"]
-[ext_resource type="Resource" path="res://scenes/buffs/petrified.tres" id="petrified"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/medusa/medusa_gaze_spell.tscn" id="scene"]
 [ext_resource type="Texture2D" path="res://scenes/combat/cue_icons/gaze.svg" id="icon"]
 
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/petrified.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[ext_resource type="Script" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Look = ExtResource("fx_1")
+State = 1
+Seconds = 2.0
+
 [sub_resource type="Resource" id="effect"]
 resource_name = "Petrifying Gaze"
-script = ExtResource("buff_effect")
-Buff = ExtResource("petrified")
+script = ExtResource("fx_4")
+Effects = [SubResource("effect_3")]
 
 [sub_resource type="Resource" id="attack"]
 script = ExtResource("cast")

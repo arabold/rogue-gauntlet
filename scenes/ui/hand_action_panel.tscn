@@ -1,10 +1,11 @@
-[gd_scene load_steps=4 format=3 uid="uid://bvyqk5m278bce"]
+[gd_scene load_steps=5 format=3 uid="uid://bvyqk5m278bce"]
 
 [ext_resource type="Script" path="res://scenes/ui/HandActionPanel.cs" id="1_hand"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="3_key"]
+[ext_resource type="Material" path="res://scenes/ui/item_icon.tres" id="4_halo"]
 
-[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "FirstActionCooldownBar", "SecondActionCooldownBar", "ManaCostLabel")]
+[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "FirstActionCooldownBar", "SecondActionCooldownBar", "CostLabel", "AmmoIcon")]
 custom_minimum_size = Vector2(88, 88)
 mouse_filter = 2
 theme_type_variation = &"SlotPanel"
@@ -14,7 +15,8 @@ FirstActionKey = NodePath("KeyOverlay/FirstActionKey")
 SecondActionKey = NodePath("KeyOverlay/SecondActionKey")
 FirstActionCooldownBar = NodePath("KeyOverlay/FirstActionCooldownBar")
 SecondActionCooldownBar = NodePath("KeyOverlay/SecondActionCooldownBar")
-ManaCostLabel = NodePath("ManaCostContainer/ManaCostLabel")
+CostLabel = NodePath("CostContainer/Cost/CostLabel")
+AmmoIcon = NodePath("CostContainer/Cost/AmmoIcon")
 
 [node name="Icon" parent="." instance=ExtResource("9_icon")]
 unique_name_in_owner = true
@@ -68,15 +70,30 @@ offset_bottom = 15.0
 theme_type_variation = &"ThinBar"
 show_percentage = false
 
-[node name="ManaCostContainer" type="MarginContainer" parent="."]
+[node name="CostContainer" type="MarginContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
 
-[node name="ManaCostLabel" type="Label" parent="ManaCostContainer"]
+[node name="Cost" type="HBoxContainer" parent="CostContainer"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="AmmoIcon" type="TextureRect" parent="CostContainer/Cost"]
+visible = false
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+material = ExtResource("4_halo")
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CostLabel" type="Label" parent="CostContainer/Cost"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 4
 theme_type_variation = &"CountLabel"
 horizontal_alignment = 2
 vertical_alignment = 2

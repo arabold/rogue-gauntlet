@@ -1,7 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Starts child particle systems and frees the effect after a short authored lifetime.
+/// The base of short-lived effect scenes: starts its child particle systems and, after its authored
+/// <see cref="Lifetime"/>, returns to <see cref="ScenePool"/> (or frees itself when spawned outside it).
 /// </summary>
 public partial class TimedEffect : Node3D, IPooledNode
 {

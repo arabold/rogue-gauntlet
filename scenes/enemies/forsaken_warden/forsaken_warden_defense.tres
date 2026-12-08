@@ -6,6 +6,7 @@
 script = ExtResource("script")
 GuardChance = 0.25
 RiposteChance = 0.35
-ReactionDelay = 0.04
+ReactionDelayMin = 0.15
+ReactionDelayMax = 0.35
 GuardPressureWindow = 0.7
 MaxGuardDuration = 1.5

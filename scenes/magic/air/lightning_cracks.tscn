@@ -1,27 +1,114 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_cracks.gdshader" id="shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_ramp.tres" id="storm_ramp"]
+[ext_resource type="Shader" path="res://scenes/magic/air/electric_ground_impact.gdshader" id="impact_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/air/electric_ground_streaks.gdshader" id="streaks_shader"]
+[ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
+[ext_resource type="Material" path="res://scenes/magic/shared/clouds/storm_mist_cloud.tres" id="storm_cloud"]
+[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
+[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
+
+[sub_resource type="Curve" id="strike_light"]
+max_value = 3.0
+_data = [Vector2(0, 1.8), 0.0, 0.0, 0, 0, Vector2(0.14, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
 [sub_resource type="ShaderMaterial" id="material"]
-shader = ExtResource("shader")
 render_priority = -1
-shader_parameter/color_ramp = ExtResource("storm_ramp")
-shader_parameter/scar_color = Color(0.06, 0.07, 0.16, 1)
+shader = ExtResource("impact_shader")
+shader_parameter/emission = 2.1
+shader_parameter/impact_frequency = 4.5
+shader_parameter/grow_amount = 0.7
+
 [sub_resource type="PlaneMesh" id="mesh"]
-size = Vector2(4, 4)
+size = Vector2(4.8, 4.8)
+
+[sub_resource type="ShaderMaterial" id="streaks_material"]
+render_priority = 0
+shader = ExtResource("streaks_shader")
+shader_parameter/emission = 3.2
+shader_parameter/streaks_frequency = 7.0
+
+[sub_resource type="CylinderMesh" id="streaks_mesh"]
+top_radius = 1.1
+bottom_radius = 0.55
+height = 1.6
+radial_segments = 24
+rings = 4
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ParticleProcessMaterial" id="storm_clouds_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.3
+emission_ring_radius = 1.35
+emission_ring_inner_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.2
+radial_velocity_min = 0.8
+radial_velocity_max = 1.8
+angle_min = -180.0
+angle_max = 180.0
+gravity = Vector3(0, 0.55, 0)
+damping_min = 1.8
+damping_max = 3.0
+scale_min = 0.8
+scale_max = 1.35
+scale_curve = ExtResource("cloud_scale")
+alpha_curve = ExtResource("cloud_alpha")
+
+[sub_resource type="QuadMesh" id="storm_cloud_quad"]
+size = Vector2(1.35, 1.35)
+
 [node name="LightningCracks" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")
 Timeline = NodePath("Timeline")
+
 [node name="Surface" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.05, 0)
+position = Vector3(0, 0.02, 0)
 material_override = SubResource("material")
 cast_shadow = 0
 mesh = SubResource("mesh")
-[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces")]
+
+[node name="ZapStreaks" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.8, 0)
+material_override = SubResource("streaks_material")
+cast_shadow = 0
+mesh = SubResource("streaks_mesh")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1, 0)
+light_color = Color(0.4, 0.89, 0.86, 1)
+light_energy = 1.85
+light_specular = 1.0
+shadow_enabled = false
+omni_range = 7.0
+
+[node name="StormClouds" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.35, 0)
+material_override = ExtResource("storm_cloud")
+cast_shadow = 0
+amount = 14
+lifetime = 0.85
+one_shot = true
+explosiveness = 0.88
+randomness = 0.8
+local_coords = false
+visibility_aabb = AABB(-5, -2, -5, 10, 6, 10)
+process_material = SubResource("storm_clouds_process")
+draw_pass_1 = SubResource("storm_cloud_quad")
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
 script = ExtResource("timeline")
-Surfaces = [NodePath("../Surface")]
-Duration = 1.4
+FlickerProfile = ExtResource("flicker_profile")
+Surfaces = [NodePath("../Surface"), NodePath("../ZapStreaks")]
+Lights = [NodePath("../Light")]
+Emitters = [NodePath("../StormClouds")]
+Duration = 0.95
 FadeIn = 0.04
-FadeOutStart = 0.65
+FadeOutStart = 0.45
+LightCurve = SubResource("strike_light")

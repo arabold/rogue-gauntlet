@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WorldEffectDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="definition"]
+[ext_resource type="PackedScene" path="res://scenes/effects/world/dazed/dazed.tscn" id="scene"]
+
+[resource]
+script = ExtResource("definition")
+Id = &"dazed"
+Scene = ExtResource("scene")
+Lifetime = 1
+Anchor = 3
+MaxConcurrent = 1
+SuppressWhileInvisible = true

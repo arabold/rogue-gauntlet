@@ -1,8 +1,28 @@
-[gd_resource type="Resource" script_class="BuffSpellEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ApplySpellEffect" format=3]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/BuffSpellEffect.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/buffs/rage_scroll.tres" id="buff"]
+[ext_resource type="Script" path="res://scenes/player/resources/StatModifier.cs" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/StatChange.cs" id="fx_4"]
+[ext_resource type="Script" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_6"]
+[sub_resource type="Resource" id="modifier_2"]
+script = ExtResource("fx_1")
+Stat = 7
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="modifier_3"]
+script = ExtResource("fx_1")
+Stat = 8
+Op = 1
+Value = 0.25
+
+[sub_resource type="Resource" id="effect_5"]
+script = ExtResource("fx_4")
+Name = "Rage"
+StartMessage = "Fierce battle fury fills your veins!"
+EndMessage = "Your battle fury subsides."
+Modifiers = [SubResource("modifier_2"), SubResource("modifier_3")]
+Seconds = 30.0
 
 [resource]
-script = ExtResource("script")
-Buff = ExtResource("buff")
+script = ExtResource("fx_6")
+Effects = [SubResource("effect_5")]

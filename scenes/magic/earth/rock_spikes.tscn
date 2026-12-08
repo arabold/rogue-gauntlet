@@ -6,7 +6,7 @@
 [ext_resource type="Shader" path="res://scenes/magic/earth/shattered_ground.gdshader" id="cracks"]
 [ext_resource type="Shader" path="res://scenes/magic/earth/area_stone.gdshader" id="stone"]
 [ext_resource type="Shader" path="res://scenes/magic/earth/area_ring.gdshader" id="ring"]
-[ext_resource type="Shader" path="res://scenes/magic/earth/area_dust.gdshader" id="dust"]
+[ext_resource type="Material" path="res://scenes/magic/shared/clouds/earth_dust_cloud.tres" id="dust"]
 [ext_resource type="Script" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
 
 [sub_resource type="Resource" id="wave_front"]
@@ -24,7 +24,7 @@ WaveShader = ExtResource("wave")
 CrackShader = ExtResource("cracks")
 AreaStoneShader = ExtResource("stone")
 AreaRingShader = ExtResource("ring")
-AreaDustShader = ExtResource("dust")
+AreaDustMaterial = ExtResource("dust")
 
 [node name="Timeline" type="Node" parent="."]
 script = ExtResource("timeline")

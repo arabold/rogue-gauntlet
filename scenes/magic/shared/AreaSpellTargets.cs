@@ -8,9 +8,23 @@ public static class AreaSpellTargets
 {
 	public const float MissileRange = 16.0f;
 	public const float MissileAimingAngle = 55.0f;
-	public const float MissileSpreadAngle = 60.0f;
 
-	/// <summary>Hostile actors within <paramref name="radius"/> of <paramref name="origin"/>, in node-path order, skipping <paramref name="exclude"/>.</summary>
+	/// <summary>
+	/// Horizontal radius of a target's body: a monster's own (<see cref="EnemyBase.BodyRadius"/>), else the hero's 0.5 m
+	/// capsule. Every spell contact measures to this edge, so a big monster is reached from farther than a small one.
+	/// </summary>
+	public static float BodyRadius(Node3D target) => target is EnemyBase enemy ? enemy.BodyRadius : EnemyBase.DefaultBodyRadius;
+
+	/// <summary>Flat distance from <paramref name="point"/> to the edge of <paramref name="target"/>'s body; negative inside it.</summary>
+	public static float EdgeDistance(Node3D target, Vector3 point) => target.GlobalPosition.HorizontalDistanceTo(point) - BodyRadius(target);
+
+	/// <summary>Whether <paramref name="target"/>'s body edge lies within <paramref name="radius"/> of <paramref name="point"/>.</summary>
+	public static bool Reaches(Node3D target, Vector3 point, float radius) => EdgeDistance(target, point) <= radius;
+
+	/// <summary>
+	/// Hostile actors whose body edge lies within <paramref name="radius"/> of <paramref name="origin"/>, in node-path
+	/// order, skipping <paramref name="exclude"/>.
+	/// </summary>
 	public static Node3D[] Capture(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, HashSet<Node3D> exclude = null)
 	{
 		string group = caster.IsInGroup("player") ? "enemy"
@@ -18,8 +32,7 @@ public static class AreaSpellTargets
 		if (group == null) return null;
 		return owner.GetTree().GetNodesInGroup(group).OfType<Node3D>()
 			.Where(target => target != caster && exclude?.Contains(target) != true && target is ICombatDamageable
-				&& AttackController.IsLivingTarget(target) && target.GetWorld3D() == world
-				&& target.GlobalPosition.DistanceTo(origin) <= radius)
+				&& AttackController.IsLivingTarget(target) && target.GetWorld3D() == world && Reaches(target, origin, radius))
 			.Distinct().OrderBy(target => target.GetPath().ToString(), StringComparer.Ordinal).ToArray();
 	}
 
@@ -61,7 +74,7 @@ public static class AreaSpellTargets
 	/// facing, the push direction for a target right at the origin.
 	/// </summary>
 	public static void Resolve(Node3D[] targets, World3D world, Vector3 origin, Vector3 facing,
-		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D, DamageResolution> afterContact = null)
+		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null)
 	{
 		foreach (var target in targets)
 		{
@@ -71,9 +84,9 @@ public static class AreaSpellTargets
 			if (direction.LengthSquared() < .0001f) direction = facing;
 			var (amount, critical) = hit.Roll(contact.Random);
 			var directed = contact with { IncomingDirection = direction.Normalized(), Amount = amount, Critical = critical };
-			var result = ((ICombatDamageable)target).ResolveDamage(in directed);
+			((ICombatDamageable)target).ResolveDamage(in directed);
 			if (!isActive()) break;
-			afterContact?.Invoke(target, result);
+			afterContact?.Invoke(target);
 		}
 	}
 }

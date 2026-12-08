@@ -46,4 +46,4 @@ material_override = SubResource("ring_material")
 process_material = SubResource("spark_process")
 
 [node name="ImpactLight" parent="." index="3"]
-light_color = Color(0.32, 0.84, 1, 1)
+light_color = Color(0.1, 0.54, 0.84, 1)

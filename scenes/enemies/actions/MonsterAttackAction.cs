@@ -64,8 +64,7 @@ public partial class MonsterAttackAction : MonsterTimedAction
 	/// <summary>The payload must reach something: a projectile scene, or melee contact with the actor's detector and warning.</summary>
 	private void ValidateDelivery(MonsterValidationContext context)
 	{
-		foreach (var status in Attack.OnHitStatuses ?? [])
-			context.Check(status?.IsValid == true, "contains an invalid on-hit status payload (refreshing statuses need a saved buff file).");
+		context.Check(Effect.AreValid(Attack.Effects), "contains an invalid effect entry.");
 		context.Check(Attack.IsRanged ? Attack.ProjectileScene != null : Attack.MeleeContact != null,
 			"must bind a projectile scene or a melee contact profile.");
 		if (!Attack.IsRanged)

@@ -8,6 +8,9 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class AttackController : Node, IParryInterruptible
 {
+	private static readonly StringName PlayerGroup = "player";
+	private static readonly StringName EnemyGroup = "enemy";
+
 	/// <summary>One completion notification per accepted execution, after releasing its action/pose ownership.</summary>
 	public event System.Action<AttackIdentity, bool> AttackFinished;
 	/// <summary>
@@ -43,6 +46,12 @@ public partial class AttackController : Node, IParryInterruptible
 	[Export] public ActorActionGateComponent ActionGate { get; set; }
 	private ActorActionLease _actionLease;
 	public float RecoveryRemaining => IsAttacking ? Mathf.Max(0, (float)_preparedAttack.Duration - _elapsedTime) : 0;
+	/// <summary>
+	/// True once a shot that holds its aim has reached its clip's <see cref="AttackPlayback.RefireStart"/>: the next shot,
+	/// plain or special, may cut the recovery short and start already raised, skipping its action's delay.
+	/// </summary>
+	public bool CanRefire => IsAttacking && Phase == ActorActionPhase.Recovery
+		&& _preparedAttack.Playback is { RefireStart: > 0 } playback && _elapsedTime >= playback.RefireStart * _preparedAttack.Duration;
 	public ActorActionPhase Phase => _execution.Phase;
 	public void ConfigureRandom(ulong seed) => _random.Seed = seed;
 
@@ -156,11 +165,11 @@ public partial class AttackController : Node, IParryInterruptible
 		}
 		if (copy.Commit > 0) Commit(copy, (float)duration, copy.Commit * copy.HitWindowStart / (float)duration);
 		if (!copy.HasValidImpact(copy.HitWindowStart) || !copy.HasValidFlight(copy.HitWindowStart, duration)) return false;
-		if (!PreparedHitStatus.TryCapture(copy.OnHitStatuses, out var onHitStatuses)) return false;
+		if (!Effect.AreValid(copy.Effects)) return false;
 		if (!float.IsFinite(copy.ProjectileAimLockDuration) || copy.ProjectileAimLockDuration < 0) return false;
 		if (copy.ProjectileAimLockDuration > 0 && (!copy.IsRanged || copy.ProjectileAimLockDuration > copy.HitWindowStart)) return false;
 		var feedback = copy.FeedbackProfile?.Capture();
-		attack = new PreparedAttack(copy, playback, duration, Feedback: feedback, OnHitStatuses: onHitStatuses);
+		attack = new PreparedAttack(copy, playback, duration, Feedback: feedback, Effects: copy.Effects ?? []);
 		return true;
 	}
 
@@ -220,7 +229,7 @@ public partial class AttackController : Node, IParryInterruptible
 		// A spell warns as the spell strikes, whatever cast plays it; weapon attacks as their delivery reaches.
 		_warning = attack.Spell is { } release ? release.Spell?.Warning(release.Context.Power.Level) ?? default
 			: def.IsRanged ? AttackWarning.Aimed(def.Range, def.AimingAngle)
-			: AttackWarning.Covering(def.MeleeContact.FootprintOutline());
+			: def.MeleeContact.Warning();
 		_lane = null;
 		_currentHit = hit;
 		_targetMask = targetMask;
@@ -250,7 +259,7 @@ public partial class AttackController : Node, IParryInterruptible
 			("traits", def.DefenseTraits.ToString()), ("min_damage", hit.MinDamage), ("max_damage", hit.MaxDamage),
 			("poise_damage", def.PoiseDamage), ("facing_lock_lead", def.FacingLockLead), ("hyper_armor", $"{def.HyperArmorStart}-{def.HyperArmorEnd}"));
 		if (attack.Playback != null) AnimationComponent.Begin(attack.Playback);
-		if (Phase == ActorActionPhase.WindUp) Cue?.Begin(def.WindUpIcon ?? attack.Spell?.WindUpIcon);
+		if (Phase == ActorActionPhase.WindUp) Cue?.Begin(def.WindUpIcon ?? attack.Spell?.Definition.WindUpIcon);
 		UpdateIndicator(AttackIndicatorStage.Aiming);
 		SetPhysicsProcess(true);
 		return true;
@@ -400,10 +409,17 @@ public partial class AttackController : Node, IParryInterruptible
 				if (!ReferenceEquals(execution, _preparedAttack)) return;
 			}
 			_blockedContact |= MeleeDetector.BlockedContacts > 0;
+			bool firstContact = !_contactEvaluated;
 			_contactEvaluated = true;
 				bool swooshTriggered = false;
 				bool followsWeapon = false;
 				string swooshReason = "";
+				if (EffectsEnabled && firstContact && profile.ReleaseBurstScene != null)
+				{
+					if (!(-_contactBasis.Z).TryNormalizeHorizontal(out Vector3 forward)) forward = Vector3.Forward;
+					ScenePool.SpawnAt<Node3D>(profile.ReleaseBurstScene, _actor,
+						_actor.GlobalPosition + Vector3.Up * profile.CenterHeight + forward * (profile.Reach * 0.55f), forward);
+				}
 				if (EffectsEnabled && profile.SwooshScene != null)
 			{
 				if (_swoosh == null)
@@ -540,7 +556,8 @@ public partial class AttackController : Node, IParryInterruptible
 
 	/// <summary>
 	/// Build the execution's <see cref="AttackWarning"/> from its current tracking or already captured release data: an
-	/// aimed warning tracks its target like a shot, a footprint lies around the attacker.
+	/// aimed warning tracks its target like a shot, as a cone while it aims and a lane once committed; a circle or footprint
+	/// lies around the attacker, and a travelling attack's footprint covers its whole run.
 	/// </summary>
 	private void UpdateIndicator(AttackIndicatorStage stage)
 	{
@@ -551,8 +568,15 @@ public partial class AttackController : Node, IParryInterruptible
 		Vector3 direction = HasCommittedFacing ? CommittedFacing : GetActorForward();
 		float length = _warning.Reach;
 		Vector3[] directions = null;
-		Vector2[] footprint = _currentAttack.Travels && stage is AttackIndicatorStage.Aiming or AttackIndicatorStage.Committed
-			? TravelLane(origin, direction) : _warning.Footprint;
+		bool sweeps = !aimed && _currentAttack.Travels && stage is AttackIndicatorStage.Aiming or AttackIndicatorStage.Committed;
+		Vector2[] footprint = sweeps ? TravelLane(origin, direction) : _warning.Footprint;
+		var shape = _warning.Shape switch
+		{
+			AttackWarningShape.Aimed when stage == AttackIndicatorStage.Aiming && _warning.AimHalfAngleDegrees > 0 => AttackIndicatorShape.Cone,
+			AttackWarningShape.Aimed => AttackIndicatorShape.Line,
+			AttackWarningShape.Circle when !sweeps => AttackIndicatorShape.Circle,
+			_ => AttackIndicatorShape.Footprint
+		};
 		if (aimed)
 		{
 			Node3D warningTarget;
@@ -574,8 +598,8 @@ public partial class AttackController : Node, IParryInterruptible
 				origin = GetProjectileOrigin();
 				if (warningTarget != null) direction = GetDirectionToTarget(origin, warningTarget, fallbackHeight);
 			}
-			if (!_actor.IsInGroup("enemy") || warningTarget is not { } target || !GodotObject.IsInstanceValid(target)
-				|| !target.IsInGroup("player") || (_actor as EnemyBase)?.Invisibility?.IsInvisible == true)
+			if (!_actor.IsInGroup(EnemyGroup) || warningTarget is not { } target || !GodotObject.IsInstanceValid(target)
+				|| !target.IsInGroup(PlayerGroup) || (_actor as EnemyBase)?.Invisibility?.IsInvisible == true)
 			{ Indicator.Clear(); return; }
 			length = Mathf.Min(length, WorldSight.ClearDistance(_actor.GetWorld3D(), origin, direction, length));
 			if (length <= 0.05f || origin.DistanceTo(target.GlobalPosition) > length + 0.1f)
@@ -589,7 +613,7 @@ public partial class AttackController : Node, IParryInterruptible
 			aimProgress = lockTime > 0 ? Mathf.Clamp(_elapsedTime / lockTime, 0, 1) : 1;
 		}
 		Indicator.Present(new AttackIndicatorFrame(CurrentExecutionId, stage, _currentAttack.ThreatTier,
-			aimed, origin, direction, length, footprint, directions, aimProgress, _warning.AimHalfAngleDegrees));
+			shape, origin, direction, length, footprint, directions, aimProgress, _warning.AimHalfAngleDegrees));
 	}
 
 	private void CommitMeleeFacing()
@@ -642,11 +666,12 @@ public partial class AttackController : Node, IParryInterruptible
 			IncomingDirection = incomingDir,
 			DefenseTraits = traits,
 			DeliveryKind = DamageDeliveryKind.DirectMelee,
+			Element = _currentAttack.Element,
 			Impact = _currentAttack.Impact,
-				Critical = critical,
-				Feedback = _preparedAttack.Feedback,
-				OnHitStatuses = _preparedAttack.OnHitStatuses
+			Critical = critical,
+			Feedback = _preparedAttack.Feedback
 		};
+		context = new ContactPayload(_preparedAttack.Effects).Carry(context);
 
 		if (target is ICombatDamageable combatDamageable)
 		{
@@ -721,8 +746,8 @@ public partial class AttackController : Node, IParryInterruptible
 			_releaseTarget = FindReleaseTarget(_currentAttack.Range, _currentAttack.AimingAngle, out float fallbackHeight, _currentAttack.Flight.Lobs);
 			aimedDirection = _releaseTarget != null ? GetDirectionToTarget(origin, _releaseTarget, fallbackHeight) : GetActorForward();
 		}
-		SpawnEffect(_currentAttack.CastEffectScene, _actor.GlobalPosition, GetActorForward());
-		SpawnEffect(_currentAttack.MuzzleEffectScene, origin, aimedDirection);
+		ScenePool.SpawnAt<Node3D>(_currentAttack.CastEffectScene, _actor, _actor.GlobalPosition, GetActorForward());
+		ScenePool.SpawnAt<Node3D>(_currentAttack.MuzzleEffectScene, _actor, origin, aimedDirection);
 		_releaseDirections.AddRange(GetProjectileDirections(aimedDirection));
 	}
 
@@ -732,11 +757,14 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	private void ReleaseSpell(SpellRelease release)
 	{
-		SpawnEffect(_currentAttack.CastEffectScene, _actor.GlobalPosition, GetActorForward());
+		ScenePool.SpawnAt<Node3D>(_currentAttack.CastEffectScene, _actor, _actor.GlobalPosition, GetActorForward());
 		var random = new RandomNumberGenerator { Seed = _random.Randi() };
 		var context = release.Context with { Parent = CurrentExecutionId };
+		Node3D muzzle = EffectsEnabled ? FindMuzzlePoint() : null;
+		Vector3? flareOrigin = muzzle == null ? null : VisualMotion?.UnshiftedWorldPosition(muzzle) ?? muzzle.GlobalPosition;
 		bool cast = release.Spell is GodotObject spell && GodotObject.IsInstanceValid(spell)
-			&& release.Revalidate?.Invoke(context) != false && release.Spell.Cast(in context, random);
+			&& release.Revalidate?.Invoke(context) != false
+			&& release.Caster.Release(release, in context, random, EffectsEnabled, flareOrigin);
 		ReportFeedback(cast ? "Cast" : "Fizzled");
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.spell_released", ("execution", _executionSequence),
 			("execution_source", GetInstanceId()), ("spell", release.Spell?.DisplayName ?? ""), ("level", release.Context.Power.Level),
@@ -773,7 +801,7 @@ public partial class AttackController : Node, IParryInterruptible
 			_currentAttack.Range,
 			_currentHit.Scaled(_currentAttack.ProjectileDamageScale),
 				_actor, _currentAttack.DefenseTraits, _currentAttack.AreaDefenseTraits, _random.Randi(), CurrentExecutionId,
-				_preparedAttack.Feedback, _preparedAttack.OnHitStatuses);
+				_preparedAttack.Feedback, new ContactPayload(_preparedAttack.Effects));
 		projectile.ConfigureFlight(_currentAttack.Flight, _releaseTarget);
 
 		GameDebug.Combat($"{_actor.Name} spawned projectile flying {direction}");
@@ -783,6 +811,8 @@ public partial class AttackController : Node, IParryInterruptible
 	{
 		projectile.Impact = _currentAttack.Impact;
 		projectile.Element = _currentAttack.Element;
+		projectile.ManaOnHit = _currentAttack.ManaOnHit;
+		projectile.PierceCount = _currentAttack.ProjectilePierceCount;
 	}
 
 	private Vector3 GetProjectileOrigin()
@@ -817,19 +847,6 @@ public partial class AttackController : Node, IParryInterruptible
 	private Vector3 RotateHorizontal(Vector3 direction, float degrees)
 	{
 		return direction.Rotated(Vector3.Up, Mathf.DegToRad(degrees)).Normalized();
-	}
-
-	private void SpawnEffect(PackedScene effectScene, Vector3 origin, Vector3 direction)
-	{
-		if (effectScene == null) return;
-
-		Node3D effect = ScenePool.Spawn<Node3D>(effectScene, (GetTree().CurrentScene ?? _actor.GetParent()));
-		effect.GlobalPosition = origin;
-		if (direction.LengthSquared() > 0)
-		{
-			effect.LookAt(origin + direction, Vector3.Up);
-		}
-		effect.ResetPhysicsInterpolation();
 	}
 
 	private Node3D FindWeaponInstance()
@@ -885,7 +902,7 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	private Node3D FindReleaseTarget(float range, float aimingAngle, out float fallbackHeight, bool overCover = false)
 	{
-		bool isPlayer = _actor.IsInGroup("player");
+		bool isPlayer = _actor.IsInGroup(PlayerGroup);
 		string targetGroup = isPlayer ? "enemy" : "player";
 		fallbackHeight = 1.0f;
 
@@ -915,7 +932,7 @@ public partial class AttackController : Node, IParryInterruptible
 			// The strategy already chose this target; wind-up turns toward it even before the body has rotated.
 			return TestLineOfSight(target, range, 180, overCover) ? target : null;
 		}
-		string group = _actor.IsInGroup("player") ? "enemy" : "player";
+		StringName group = _actor.IsInGroup(PlayerGroup) ? EnemyGroup : PlayerGroup;
 		return GetTree().GetNodesInGroup(group).OfType<Node3D>()
 			.Where(target => TestLineOfSight(target, range, aimingAngle, overCover))
 			.OrderBy(GetAimAngle).ThenBy(target => _actor.GlobalPosition.DistanceSquaredTo(target.GlobalPosition))
@@ -943,7 +960,7 @@ public partial class AttackController : Node, IParryInterruptible
 		}
 		Vector3 end = _projectileAimOrigin + _projectileAimDirection * _projectileAimLength;
 		// Only incoming shots get warnings. Ordinary depth testing and sight checks avoid revealing shooters through walls.
-		bool visible = _actor.IsInGroup("enemy") && _projectileAimTarget.IsInGroup("player")
+		bool visible = _actor.IsInGroup(EnemyGroup) && _projectileAimTarget.IsInGroup(PlayerGroup)
 			&& (_actor as EnemyBase)?.Invisibility?.IsInvisible != true
 			&& WorldSight.IsClear(_actor.GetWorld3D(), _projectileAimOrigin, end);
 		if (visible) UpdateIndicator(HasCommittedFacing ? AttackIndicatorStage.Committed : AttackIndicatorStage.Aiming);
@@ -1006,7 +1023,7 @@ public partial class AttackController : Node, IParryInterruptible
 			return null;
 		}
 
-		string targetGroup = _actor.IsInGroup("player") ? "enemy" : "player";
+		StringName targetGroup = _actor.IsInGroup(PlayerGroup) ? EnemyGroup : PlayerGroup;
 		return GetTree().GetNodesInGroup(targetGroup).OfType<Node3D>()
 			.Where(target => IsValidAimTarget(target) && WithinMeleeAimAssist(target))
 			.OrderBy(GetAimAngle)

@@ -1,20 +1,17 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/beasts/rat.glb" id="2_glb"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/rat/rat_animation.tres" id="attack_animation_profile"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/rat/rat_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate_script"]
 [ext_resource type="Script" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_walk_clip"]
 animation = &"Run"
 
@@ -27,44 +24,56 @@ nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
 nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
+
 [sub_resource type="AnimationNodeAnimation" id="anim_hit"]
 animation = &"Idle"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_dying"]
 animation = &"Death"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_dead"]
 animation = &"Death"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_walk"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsMoving"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_idle"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "!IsMoving"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_hit"]
 advance_mode = 2
 advance_expression = "IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_hit"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_idle"]
 advance_mode = 2
 advance_expression = "!IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_dying"]
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_dying"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_dying"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_dying_dead"]
 switch_mode = 2
 advance_mode = 2
@@ -87,62 +96,40 @@ graph_offset = Vector2(0, 40)
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.35
 height = 0.75
+
 [sub_resource type="CapsuleShape3D" id="cap_body"]
 radius = 0.35
 height = 0.75
 
-[node name="PlagueRat" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape", "DashComponent")]
-BodyShape = NodePath("CollisionShape3D")
+[node name="PlagueRat" instance=ExtResource("1_base") node_paths=PackedStringArray("DashComponent")]
 Definition = ExtResource("definition")
-ActionGate = NodePath("ActorActionGateComponent")
 DashComponent = NodePath("DashComponent")
 
-[node name="RatModel" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="EnemyBehaviorComponent" parent="." index="1"]
-
-[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
-root_node = NodePath("../../Pivot/RatModel")
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = SubResource("sm")
-advance_expression_base_node = NodePath("..")
-anim_player = NodePath("../../Pivot/RatModel/AnimationPlayer")
 
-[node name="HealthComponent" parent="." index="4"]
-
-[node name="DeathComponent" parent="." index="5"]
-
-[node name="HurtBoxComponent" parent="." index="6"]
+[node name="HurtBoxComponent" parent="."]
 position = Vector3(0, 0.375, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent" index="0"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="8"]
+[node name="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
 shape = SubResource("cap_body")
 
-[node name="CombatAnimationComponent" parent="." index="9"]
-AnimationPlayerPath = NodePath("../Pivot/RatModel/AnimationPlayer")
-AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
+[node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
-[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
-script = ExtResource("gate_script")
-AnimationProfile = ExtResource("defense_animation")
-AnimationComponent = NodePath("../CombatAnimationComponent")
 
-[node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
+[node name="ActorActionGateComponent" parent="."]
+AnimationProfile = ExtResource("defense_animation")
 
 [node name="Nameplate" parent="."]
 position = Vector3(0, 1.1, 0)
 
-[node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
-
-[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")

@@ -3,6 +3,7 @@ render_mode depth_draw_opaque, cull_disabled;
 #include "res://scenes/effects/world/shaders/source_surface.gdshaderinc"
 #include "res://scenes/effects/world/shaders/skin_transition.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
+#include "res://scenes/effects/shaders/hit_flash.gdshaderinc"
 // A spider's web over an actor's own surfaces: pale silk threads wound around the body at uneven slants, wavy and
 // broken, with thin sheets of film and dense wads between them, rising from the feet as `amount` grows.
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
@@ -42,9 +43,13 @@ void fragment() {
 		vec3 white = mix(vec3(0.8, 0.8, 0.76), vec3(0.95, 0.95, 0.9), silk);
 		webbed = mix(original.rgb * 0.7 + vec3(0.06), white, cover);
 	}
-	ALBEDO = mix(original.rgb, webbed, reveal);
 	ROUGHNESS = mix(source_roughness, 0.65, reveal);
 	METALLIC = mix(source_metallic, 0.0, reveal);
 	SPECULAR = mix(source_specular, 0.35, reveal);
 	if (source_normal_enabled) { NORMAL_MAP = source_normal_map(uv); NORMAL_MAP_DEPTH = source_normal_scale * (1.0 - reveal); }
+	vec3 albedo = mix(original.rgb, webbed, reveal);
+	vec3 emission = vec3(0.0);
+	hit_flash(albedo, emission, NORMAL, VIEW, INV_VIEW_MATRIX);
+	ALBEDO = albedo;
+	EMISSION = emission;
 }

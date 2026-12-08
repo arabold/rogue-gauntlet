@@ -34,8 +34,8 @@ MaximumRange = 2.1
 Attack = SubResource("bite_attack")
 Style = &"bite"
 Duration = 1.18
-MinDamage = 6.5
-MaxDamage = 14.0
+MinDamage = 7.0
+MaxDamage = 15.0
 
 [sub_resource type="Resource" id="lash"]
 resource_name = "Tongue lash"
@@ -45,8 +45,8 @@ MaximumRange = 2.9
 Attack = SubResource("lash_attack")
 Style = &"lash"
 Duration = 1.1
-MinDamage = 4.5
-MaxDamage = 9.0
+MinDamage = 5.0
+MaxDamage = 9.5
 
 [resource]
 script = ExtResource("profile")

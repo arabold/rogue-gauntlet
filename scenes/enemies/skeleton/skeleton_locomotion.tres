@@ -1,0 +1,143 @@
+[gd_resource type="AnimationNodeStateMachine" format=3]
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_idauc"]
+animation = &"Death_A_Pose"
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_baa1x"]
+animation = &"Death_A"
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_rjykf"]
+animation = &"Jump_Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_e2sn4"]
+animation = &"Hit_A"
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_gv0bc"]
+animation = &"Idle_Combat"
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_1nhx5"]
+animation = &"Lie_Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_l3c85"]
+animation = &"Spawn_Ground_Skeletons"
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_stcgl"]
+animation = &"Lie_StandUp"
+
+[sub_resource type="AnimationNodeAnimation" id="m_AnimationNodeAnimation_walk_anim"]
+animation = &"Running_A"
+
+[sub_resource type="AnimationNodeTimeScale" id="m_AnimationNodeTimeScale_walk_ts"]
+
+[sub_resource type="AnimationNodeBlendTree" id="m_AnimationNodeBlendTree_walk"]
+nodes/Animation/node = SubResource("m_AnimationNodeAnimation_walk_anim")
+nodes/Animation/position = Vector2(0, 0)
+nodes/TimeScale/node = SubResource("m_AnimationNodeTimeScale_walk_ts")
+nodes/TimeScale/position = Vector2(160, 0)
+nodes/output/position = Vector2(320, 0)
+node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_t6uxn"]
+xfade_time = 0.3
+advance_mode = 2
+advance_expression = "IsMoving"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_d2noq"]
+xfade_time = 0.3
+advance_mode = 2
+advance_expression = "!IsMoving"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_ahwo5"]
+advance_mode = 2
+advance_expression = "IsSleeping"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_jneow"]
+advance_mode = 2
+advance_expression = "!IsSleeping"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_3ftaq"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_551pq"]
+advance_mode = 2
+advance_expression = "IsDead"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_gyync"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_7hibw"]
+xfade_time = 0.3
+advance_mode = 2
+advance_expression = "IsDead"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_o4lkd"]
+xfade_time = 0.3
+advance_mode = 2
+advance_expression = "IsKnockedBack"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_bnfo4"]
+advance_mode = 2
+advance_expression = "IsSleeping"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_kf5fr"]
+advance_mode = 2
+advance_expression = "!IsSleeping"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_gclll"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_jplsx"]
+xfade_time = 0.3
+advance_mode = 2
+advance_expression = "IsFalling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_viqtb"]
+xfade_time = 0.3
+advance_mode = 2
+advance_expression = "IsFalling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_aab00"]
+xfade_time = 0.3
+advance_mode = 2
+advance_expression = "!IsFalling"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_lwwi4"]
+advance_mode = 2
+advance_expression = "IsKnockedBack"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_m1eid"]
+switch_mode = 2
+advance_mode = 2
+advance_expression = "!IsKnockedBack"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="m_AnimationNodeStateMachineTransition_5cn5g"]
+xfade_time = 0.3
+advance_mode = 2
+advance_expression = "IsDead"
+
+[resource]
+states/Dead/node = SubResource("m_AnimationNodeAnimation_idauc")
+states/Dead/position = Vector2(836.725, 96.4097)
+states/Dying/node = SubResource("m_AnimationNodeAnimation_baa1x")
+states/Dying/position = Vector2(650.725, 96.4093)
+states/End/position = Vector2(1021, 97.707)
+states/Falling/node = SubResource("m_AnimationNodeAnimation_rjykf")
+states/Falling/position = Vector2(444.142, 419.077)
+states/Hit/node = SubResource("m_AnimationNodeAnimation_e2sn4")
+states/Hit/position = Vector2(476.575, 193.933)
+states/Idle/node = SubResource("m_AnimationNodeAnimation_gv0bc")
+states/Idle/position = Vector2(368.531, 96.6595)
+states/Lie/node = SubResource("m_AnimationNodeAnimation_1nhx5")
+states/Lie/position = Vector2(266.277, -71.3619)
+states/Spawn/node = SubResource("m_AnimationNodeAnimation_l3c85")
+states/Spawn/position = Vector2(44.2281, 96.4024)
+states/StandUp/node = SubResource("m_AnimationNodeAnimation_stcgl")
+states/StandUp/position = Vector2(475.608, -71.7213)
+states/Start/position = Vector2(44, -71.5416)
+states/Walking/node = SubResource("m_AnimationNodeBlendTree_walk")
+states/Walking/position = Vector2(275.742, 419.298)
+transitions = ["Idle", "Walking", SubResource("m_AnimationNodeStateMachineTransition_t6uxn"), "Walking", "Idle", SubResource("m_AnimationNodeStateMachineTransition_d2noq"), "Idle", "Lie", SubResource("m_AnimationNodeStateMachineTransition_ahwo5"), "Lie", "StandUp", SubResource("m_AnimationNodeStateMachineTransition_jneow"), "StandUp", "Idle", SubResource("m_AnimationNodeStateMachineTransition_3ftaq"), "Idle", "Dying", SubResource("m_AnimationNodeStateMachineTransition_551pq"), "Dying", "Dead", SubResource("m_AnimationNodeStateMachineTransition_gyync"), "Walking", "Dying", SubResource("m_AnimationNodeStateMachineTransition_7hibw"), "Walking", "Hit", SubResource("m_AnimationNodeStateMachineTransition_o4lkd"), "Start", "Lie", SubResource("m_AnimationNodeStateMachineTransition_bnfo4"), "Start", "Spawn", SubResource("m_AnimationNodeStateMachineTransition_kf5fr"), "Spawn", "Idle", SubResource("m_AnimationNodeStateMachineTransition_gclll"), "Walking", "Falling", SubResource("m_AnimationNodeStateMachineTransition_jplsx"), "Idle", "Falling", SubResource("m_AnimationNodeStateMachineTransition_viqtb"), "Falling", "Idle", SubResource("m_AnimationNodeStateMachineTransition_aab00"), "Idle", "Hit", SubResource("m_AnimationNodeStateMachineTransition_lwwi4"), "Hit", "Idle", SubResource("m_AnimationNodeStateMachineTransition_m1eid"), "Hit", "Dying", SubResource("m_AnimationNodeStateMachineTransition_5cn5g")]
+graph_offset = Vector2(-0.209959, 273.549)

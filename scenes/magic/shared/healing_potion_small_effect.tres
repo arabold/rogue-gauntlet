@@ -1,8 +1,18 @@
-[gd_resource type="Resource" script_class="BuffSpellEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ApplySpellEffect" format=3]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/BuffSpellEffect.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/buffs/healing_potion_small.tres" id="buff"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/CureEffect.cs" id="fx_2"]
+[ext_resource type="Script" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_5"]
+[sub_resource type="Resource" id="effect_4"]
+script = ExtResource("fx_1")
+Name = "Small Potion of Healing"
+StartMessage = "A warm glow suffuses you. You feel better."
+Points = 11.6667
+Seconds = 3.0
+
+[sub_resource type="Resource" id="cure_3"]
+script = ExtResource("fx_2")
 
 [resource]
-script = ExtResource("script")
-Buff = ExtResource("buff")
+script = ExtResource("fx_5")
+Effects = [SubResource("cure_3"), SubResource("effect_4")]

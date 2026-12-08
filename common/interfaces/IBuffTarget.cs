@@ -4,4 +4,6 @@ public interface IBuffTarget
 	HealthComponent Health { get; }
 	BuffController Buffs { get; }
 	IStatModifierTarget Modifiers { get; }
+	/// <summary>Shrugs off the states that take an actor out of the fight (<see cref="StateEffect.Incapacitates"/>): bosses do.</summary>
+	bool ResistsIncapacitation => false;
 }

@@ -14,6 +14,8 @@ height = 48
 
 [sub_resource type="ShaderMaterial" id="Material_arc"]
 shader = ExtResource("1_arc")
+shader_parameter/core_color = Color(1, 0.99, 1, 1)
+shader_parameter/mid_color = Color(0.32, 0.86, 1, 1)
 shader_parameter/glow_color = Color(0.32, 0.73, 1, 1)
 
 [node name="CrystalLight" type="Node3D"]

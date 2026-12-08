@@ -17,7 +17,7 @@ parse errors rather than at compile time.
 ## ext_resource (scripts and external resources)
 
 ```
-[ext_resource type="Script" uid="uid://cstatmodbuff0001" path="res://scenes/buffs/StatModifierBuff.cs" id="1_buff"]
+[ext_resource type="Script" uid="uid://cstatchange00001" path="res://scenes/buffs/StatChange.cs" id="1_effect"]
 [ext_resource type="Resource" uid="uid://..." path="res://.../some_other.tres" id="2_x"]
 ```
 
@@ -36,10 +36,10 @@ parse errors rather than at compile time.
 
 ```
 [sub_resource type="Resource" id="Resource_haste"]
-script = ExtResource("1_buff")
+script = ExtResource("1_effect")
 Name = "Haste"
-Duration = 15.0
-metadata/_custom_type_script = ExtResource("1_buff")
+Seconds = 15.0
+metadata/_custom_type_script = ExtResource("1_effect")
 ```
 
 - The `script = ExtResource(...)` line picks the class. The editor also writes

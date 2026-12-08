@@ -6,7 +6,7 @@ using static GdUnit4.Assertions;
 /// <summary>
 /// Tests for <see cref="ActiveBuff"/> duration and periodic-tick behavior, including the
 /// regression where a large frame near expiry must not drive extra ticks past the buff's
-/// end. Needs the Godot runtime: <see cref="ActiveBuff"/> is a Node and <see cref="Buff"/>
+/// end. Needs the Godot runtime: <see cref="ActiveBuff"/> is a Node and <see cref="LastingEffect"/>
 /// is a Resource. <see cref="ActiveBuff._PhysicsProcess"/> is called directly so the test
 /// controls the timestep without relying on the engine clock.
 /// </summary>
@@ -14,22 +14,24 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public partial class ActiveBuffTest
 {
-	/// <summary>A periodic buff that counts its lifecycle callbacks; ignores the (null) player.</summary>
-	private sealed partial class CountingPeriodicBuff : PeriodicBuff
+	/// <summary>A ticking effect that counts its lifecycle callbacks; ignores the (null) player.</summary>
+	private sealed partial class CountingTicker : LastingEffect
 	{
+		public float Rate;
+		public override float TicksPerSecond => Rate;
 		public int ApplyCount;
 		public int RemoveCount;
 		public int TickCount;
 
 		public override void OnApply(ActiveBuff activation) => ApplyCount++;
 		public override void OnRemove(ActiveBuff activation) => RemoveCount++;
-		public override void OnTick(IBuffTarget target) => TickCount++;
+		public override void OnTick(ActiveBuff activation) => TickCount++;
 	}
 
 	[TestCase]
 	public void InitializeAppliesTheBuffOnce()
 	{
-		var buff = new CountingPeriodicBuff { Duration = 5f, TicksPerSecond = 2f };
+		var buff = new CountingTicker { Seconds = 5f, Rate = 2f };
 		var active = AutoFree(new ActiveBuff());
 		active.Initialize(null, buff);
 
@@ -40,13 +42,13 @@ public partial class ActiveBuffTest
 	}
 
 	[TestCase]
-	public void OverlappingActivationsOfOneStatBuffReverseIndependently()
+	public void OverlappingActivationsOfOneStatChangeReverseIndependently()
 	{
-		// A potion stack shares one Buff: the first drink expiring must not strip the second drink's bonus.
+		// A potion stack shares one entry: the first drink expiring must not strip the second drink's bonus.
 		var stats = new PlayerStats();
 		var player = AutoFree(new Player());
 		player.Set(Player.PropertyName.Stats, stats);
-		var buff = new StatModifierBuff { Duration = 5f, Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 2f }] };
+		var buff = new StatChange { Seconds = 5f, Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 2f }] };
 		var first = AutoFree(new ActiveBuff());
 		var second = AutoFree(new ActiveBuff());
 		first.Initialize(player, buff);
@@ -61,10 +63,10 @@ public partial class ActiveBuffTest
 	}
 
 	[TestCase]
-	public void PeriodicBuffTicksAtItsConfiguredRate()
+	public void ATickingEffectTicksAtItsConfiguredRate()
 	{
 		// 2 ticks/sec => one tick per 0.5s (exact in floating point).
-		var buff = new CountingPeriodicBuff { Duration = 10f, TicksPerSecond = 2f };
+		var buff = new CountingTicker { Seconds = 10f, Rate = 2f };
 		var active = AutoFree(new ActiveBuff());
 		active.Initialize(null, buff);
 
@@ -84,7 +86,7 @@ public partial class ActiveBuffTest
 		// Regression: a huge delta must be clamped to the remaining duration so ticks cannot
 		// run far past the buff's end. Duration 1s at 10 ticks/sec caps ticks at ~10, not
 		// the ~1000 an unclamped 100s frame would produce.
-		var buff = new CountingPeriodicBuff { Duration = 1f, TicksPerSecond = 10f };
+		var buff = new CountingTicker { Seconds = 1f, Rate = 10f };
 		var active = AutoFree(new ActiveBuff());
 		active.Initialize(null, buff);
 
@@ -99,7 +101,7 @@ public partial class ActiveBuffTest
 	[TestCase]
 	public void ExpiryRemovesTheBuffOnceAndLaterRemovalsDoNothing()
 	{
-		var buff = new CountingPeriodicBuff { Duration = 1f, TicksPerSecond = 10f };
+		var buff = new CountingTicker { Seconds = 1f, Rate = 10f };
 		var active = AutoFree(new ActiveBuff());
 		active.Initialize(null, buff);
 
@@ -117,8 +119,8 @@ public partial class ActiveBuffTest
 	[TestCase]
 	public void PermanentBuffNeverExpires()
 	{
-		// Duration 0 means permanent: it accrues full frames and is never auto-removed.
-		var buff = new CountingPeriodicBuff { Duration = 0f, TicksPerSecond = 2f };
+		// 0 seconds means held: it accrues full frames and is never auto-removed.
+		var buff = new CountingTicker { Seconds = 0f, Rate = 2f };
 		var active = AutoFree(new ActiveBuff());
 		active.Initialize(null, buff);
 
@@ -132,10 +134,10 @@ public partial class ActiveBuffTest
 	}
 
 	[TestCase]
-	public void PermanentPeriodicBuffStillProcesses()
+	public void AHeldTickingEffectStillProcesses()
 	{
 		var active = new ActiveBuff();
-		active.Initialize(null, new CountingPeriodicBuff { Duration = 0f, TicksPerSecond = 2f });
+		active.Initialize(null, new CountingTicker { Seconds = 0f, Rate = 2f });
 		TestFactories.AddToSceneTree(active);
 		AssertBool(active.IsPhysicsProcessing()).IsTrue();
 	}

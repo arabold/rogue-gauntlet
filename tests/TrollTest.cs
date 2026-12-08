@@ -29,7 +29,8 @@ public partial class TrollTest
 		await TestFactories.AwaitPhysicsSeconds(runner, .6f);
 		AssertInt(hits.Count).IsEqual(0);
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 3);
-		AssertThat(hits[0].Context.DeliveryKind).IsEqual(DamageDeliveryKind.AreaImpact);
+		// A rock landing on the hero strikes it directly.
+		AssertThat(hits[0].Context.DeliveryKind).IsEqual(DamageDeliveryKind.Projectile);
 		AssertThat(hits[0].Context.Element).IsEqual(DamageElement.Earth);
 
 		// Up close it swings its club instead.

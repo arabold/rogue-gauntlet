@@ -13,6 +13,7 @@ public static class InventorySaveCodec
 		{
 			data.EquippedItems.Add(new EquippedItemSaveData { Slot = pair.Key.ToString(), ItemInstanceId = pair.Value.Item.InstanceId });
 		}
+		data.LoadedBoltsInstanceId = inventory.LoadedBolts?.Item.InstanceId ?? string.Empty;
 		return data;
 	}
 
@@ -40,6 +41,9 @@ public static class InventorySaveCodec
 		var weapon = data.EquippedItems.FirstOrDefault(e => e.Slot == nameof(EquipmentSlot.WeaponHand));
 		if (weapon != null && inventory.Items.First(e => e.Item.InstanceId == weapon.ItemInstanceId).Item is Weapon { IsTwoHanded: true }
 			&& slots.Contains(EquipmentSlot.ShieldHand)) { throw new InvalidOperationException("Conflicting saved hand equipment."); }
+		if (!string.IsNullOrEmpty(data.LoadedBoltsInstanceId)
+			&& !inventory.TryLoadBolts(inventory.Items.FirstOrDefault(e => e.Item.InstanceId == data.LoadedBoltsInstanceId)))
+		{ throw new InvalidOperationException("Invalid saved loaded bolts."); }
 		return inventory;
 	}
 }

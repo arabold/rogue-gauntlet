@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-legacy/arrow.gltf.glb" id="arrow"]
+
+[sub_resource type="TorusMesh" id="band_mesh"]
+inner_radius = 0.1
+outer_radius = 0.135
+rings = 16
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="cord"]
+resource_name = "Cord"
+albedo_color = Color(0.36, 0.22, 0.16, 1)
+roughness = 0.85
+
+[node name="BoltBundle" type="Node3D"]
+
+[node name="Low" parent="." instance=ExtResource("arrow")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -0.05, 0.055, 0)
+
+[node name="Side" parent="." instance=ExtResource("arrow")]
+transform = Transform3D(-1.2, 0, 0, 0, -1.2, 0, 0, 0, 1.2, 0.05, 0.055, 0.04)
+
+[node name="Top" parent="." instance=ExtResource("arrow")]
+transform = Transform3D(0, -1.2, 0, 1.2, 0, 0, 0, 0, 1.2, 0, 0.135, -0.03)
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.09, -0.02)
+mesh = SubResource("band_mesh")
+surface_material_override/0 = SubResource("cord")

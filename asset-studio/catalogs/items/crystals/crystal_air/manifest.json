@@ -1,0 +1,163 @@
+{
+  "key": "crystals/crystal_air",
+  "inputs": "6445477b79c8ed18ccd755eb8a5df8e315111b643953efa5347dad9f45bafbc1",
+  "files": {
+    "crystal_air.glb": "ed8a557faceb4830126575741feff2515c3bc20550070c98794e112047637898",
+    "lineup.png": "5d4246f8f24d88a9a0138df346021b72293e053470df2115f2243456711f751d"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 76,
+      "bounds": [
+        [
+          -0.2113979160785675,
+          0.0,
+          -0.16225717961788177
+        ],
+        [
+          0.2113979160785675,
+          0.7200000286102295,
+          0.16225717961788177
+        ]
+      ],
+      "dimensions": [
+        0.422795832157135,
+        0.7200000286102295,
+        0.32451435923576355
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05071899192681129
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Crystal Air",
+      "backend": "procedural",
+      "builder": "crystal",
+      "design": {
+        "kind": "air"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "crease": 5,
+      "placement": {
+        "pivot": "ground",
+        "scale": 1.0
+      },
+      "budget": {
+        "triangles": 400,
+        "materials": 4,
+        "texture_size": 512
+      },
+      "colors": {
+        "deep": [
+          34,
+          124,
+          120
+        ],
+        "body": [
+          92,
+          202,
+          186
+        ],
+        "glow": [
+          127,
+          227,
+          207
+        ]
+      },
+      "materials": {
+        "deep": {
+          "metallic": 0.1,
+          "roughness": 0.2,
+          "crease": 5,
+          "ramp": [
+            [
+              68,
+              178,
+              160
+            ],
+            [
+              16,
+              72,
+              78
+            ],
+            [
+              34,
+              124,
+              120
+            ]
+          ]
+        },
+        "body": {
+          "metallic": 0.06,
+          "roughness": 0.18,
+          "crease": 5,
+          "ramp": [
+            [
+              152,
+              236,
+              220
+            ],
+            [
+              42,
+              144,
+              134
+            ],
+            [
+              92,
+              202,
+              186
+            ]
+          ]
+        },
+        "glow": {
+          "emissive": true,
+          "flat": false,
+          "metallic": 0.0,
+          "roughness": 0.18,
+          "crease": 5,
+          "ramp": [
+            [
+              168,
+              242,
+              226
+            ],
+            [
+              52,
+              164,
+              150
+            ],
+            [
+              127,
+              227,
+              207
+            ]
+          ]
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-items/crystals/crystal_air.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Air spell crystal: shared upright emerald-cut gem with airy teal palette anchored on ElementPalette Air #7fe3cf."
+      }
+    }
+  }
+}

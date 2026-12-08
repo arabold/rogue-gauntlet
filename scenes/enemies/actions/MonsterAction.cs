@@ -62,7 +62,7 @@ public abstract partial class MonsterAction : Resource
 	/// <summary>Whether a defense may answer a blocked attack with this action.</summary>
 	public virtual bool CanRiposte => false;
 
-	/// <summary>Whether the actor has what the action needs right now (components, mana).</summary>
+	/// <summary>Whether the actor has what the action needs right now, such as its components.</summary>
 	public virtual bool IsAvailable(EnemyContext context) => true;
 
 	/// <summary>Whether starting against <paramref name="target"/> would change anything, e.g. a heal on a hurt ally.</summary>
@@ -82,7 +82,7 @@ public abstract partial class MonsterAction : Resource
 	}
 
 	/// <summary>
-	/// Start the executor against <paramref name="target"/>. A failure leaves no side effects: no slot, mana,
+	/// Start the executor against <paramref name="target"/>. A failure leaves no side effects: no slot,
 	/// cooldown, animation or gate ownership.
 	/// </summary>
 	public abstract ActorActionRequestResult TryStart(EnemyContext context, Node3D target, out MonsterActionRun run);

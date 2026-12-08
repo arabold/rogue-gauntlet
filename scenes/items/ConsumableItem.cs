@@ -35,6 +35,6 @@ public partial class ConsumableItem : IdentifiableItem, IPlayerAction
 			var context = SelfCast(player);
 			player.SpellCaster?.CastImmediate(Spell, this, in context);
 		}
-		else ApplyBuff(player);
+		else ApplyEffects(player);
 	}
 }

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CrossbowBolt" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/bolts/CrossbowBolt.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_blast.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://scenes/items/bolts/projectiles/blast_bolt.tscn" id="projectile"]
+[ext_resource type="Texture2D" path="res://scenes/items/bolts/icons/blast.svg" id="effect_icon"]
+
+[resource]
+script = ExtResource("script")
+DamageScale = 1.4
+ProjectileScene = ExtResource("projectile")
+Name = "Blast Bolts"
+Scene = ExtResource("scene")
+Badge = ExtResource("effect_icon")
+Value = 20
+metadata/_custom_type_script = ExtResource("script")

@@ -57,7 +57,8 @@ public partial class PerceptionComponent : Node
 	{
 		foreach (var player in GetTree().GetNodesInGroup("player").OfType<Player>())
 		{
-			if (player.IsDead)
+			// An invisible hero is neither seen nor heard.
+			if (player.IsDead || player.Invisibility?.IsInvisible == true)
 			{
 				continue;
 			}

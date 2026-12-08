@@ -7,5 +7,5 @@
 [node name="SpittingSlime" instance=ExtResource("1_blob")]
 Definition = ExtResource("2_definition")
 
-[node name="CombatAnimationComponent" parent="." index="9"]
+[node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("3_animation")

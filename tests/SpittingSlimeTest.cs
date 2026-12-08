@@ -49,7 +49,7 @@ public class SpittingSlimeTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.BuffController.HasCondition(poisoned), 1);
 
 		// A save made in the pool leaves its poison out: the restored hero stands elsewhere.
-		AssertBool(BuffSaveCodec.Capture(player).Any(record => record.Name == pool.Effect.Name)).IsFalse();
+		AssertBool(BuffSaveCodec.Capture(player).Any(record => record.Name == pool.Effects[0].Name)).IsFalse();
 		// The poison ticks on for as long as the hero stays, longer than any timed dose would last.
 		float entered = player.HealthComponent.CurrentHealth;
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.HealthComponent.CurrentHealth <= entered - 4, 4);

@@ -259,149 +259,70 @@ public partial class GameNarrator : Node
 		GameLog.Player(message, (LogSeverity)severity);
 	}
 
-	private void OnPlayerBuffRefreshed(Buff buff)
+	private void OnPlayerBuffRefreshed(LastingEffect buff)
 	{
-		if (buff?.Condition is { } condition)
+		if (buff?.Look is { } condition)
 		{
 			AnnounceWorsening(condition);
 		}
 	}
 
-	private void OnPlayerBuffApplied(Buff buff, bool hadCondition, bool escalated)
+	/// <summary>
+	/// Speaks the effect's start line, its own or its look's. A look the hero already shows from another source only
+	/// worsens.
+	/// </summary>
+	private void OnPlayerBuffApplied(LastingEffect buff, bool hadCondition)
 	{
 		if (buff == null)
 		{
 			return;
 		}
 
-		if (buff.Condition is { } condition)
+		if (buff.Look is { } condition)
 		{
-			if (!hadCondition)
+			if (hadCondition)
 			{
-				AnnounceConditionStarted(buff, condition, escalated);
+				AnnounceWorsening(condition);
 				return;
 			}
-
-			if (AnnounceWorsening(condition))
-			{
-				return;
-			}
+			_worsenings.Remove(condition);
 		}
-
-		if (buff is TimeScaleBuff { TimeScale: < 1f })
-		{
-			GameLog.Player("Your limbs feel heavy and sluggish.", LogSeverity.Warning);
-			return;
-		}
-
-		if (buff is HealingBuff { CuresAfflictions: true })
-		{
-			GameLog.Player("A warm glow suffuses you. You feel better.", LogSeverity.Info);
-			return;
-		}
-
-		if (buff is StatModifierBuff { Duration: > 0f, Modifiers.Length: > 0 } statBuff)
-		{
-			StatModifier primary = statBuff.Modifiers[0];
-			if (primary.Value < 0f)
-			{
-				GameLog.Player("Your muscles go limp — you suddenly feel weak and exhausted.", LogSeverity.Warning);
-				return;
-			}
-
-			string message = primary.Stat switch
-			{
-				StatType.Strength => "Your muscles surge with power!",
-				StatType.Dexterity => "You feel nimble and light on your feet.",
-				StatType.Vitality or StatType.MaxHealth => "Vigorous energy courses through your body.",
-				StatType.Intelligence or StatType.MaxMana => "Your mind feels sharp and clear.",
-				StatType.Speed => "You feel a sudden burst of speed!",
-				StatType.Armor => "A protective ward settles over you.",
-				StatType.MinDamage or StatType.MaxDamage or StatType.CritChance => "Fierce battle fury fills your veins!",
-				_ => "",
-			};
-			if (message.Length > 0)
-			{
-				GameLog.Player(message, LogSeverity.Info);
-			}
-		}
+		Announce(buff.StartLine, Severity(buff.Look));
 	}
 
-	private void OnPlayerBuffEnded(Buff buff)
+	private void OnPlayerBuffEnded(LastingEffect buff)
 	{
 		if (buff == null)
 		{
 			return;
 		}
 
-		if (buff.Condition is { } condition)
+		if (buff.Look is { } condition)
 		{
 			_worsenings.Remove(condition);
-			Announce(condition.EndMessage, LogSeverity.Info);
-			return;
 		}
-
-		if (buff is TimeScaleBuff { TimeScale: < 1f })
-		{
-			GameLog.Player("You feel yourself speed up.", LogSeverity.Info);
-			return;
-		}
-
-		if (buff is StatModifierBuff { Duration: > 0f, Modifiers.Length: > 0 } statBuff)
-		{
-			StatModifier primary = statBuff.Modifiers[0];
-			string message = primary.Value < 0f
-				? "Your strength returns."
-				: primary.Stat switch
-				{
-					StatType.Strength => "Your surge of strength fades.",
-					StatType.Dexterity => "Your heightened agility fades.",
-					StatType.Vitality or StatType.MaxHealth => "Your extra vigor fades.",
-					StatType.Intelligence or StatType.MaxMana => "Your mental clarity subsides.",
-					StatType.Speed => "Your burst of speed wears off.",
-					StatType.Armor => "Your protective ward dissipates.",
-					StatType.MinDamage or StatType.MaxDamage or StatType.CritChance => "Your battle fury subsides.",
-					_ => "",
-				};
-			if (message.Length > 0)
-			{
-				GameLog.Player(message, LogSeverity.Info);
-			}
-		}
-	}
-
-	/// <summary>
-	/// Speaks <paramref name="condition"/>'s start, or its deepen line when an escalating buff grew into it. Venom has its own
-	/// start line, since it depends on the buff rather than the condition it imposes.
-	/// </summary>
-	private void AnnounceConditionStarted(Buff buff, StatusCondition condition, bool escalated)
-	{
-		_worsenings.Remove(condition);
-		string message = buff.Name?.Contains("Venom", StringComparison.OrdinalIgnoreCase) == true
-			? "You feel sick as venom courses through your veins."
-			: escalated && !string.IsNullOrEmpty(condition.DeepenMessage) ? condition.DeepenMessage : condition.StartMessage;
-		Announce(message, Severity(condition));
+		Announce(buff.EndLine, LogSeverity.Info);
 	}
 
 	/// <summary>
 	/// Speaks the next of <paramref name="condition"/>'s worsening lines as it lands again while it lasts, the last one
-	/// repeating. False, and silent, for a condition without any.
+	/// repeating. Silent for a condition without any.
 	/// </summary>
-	private bool AnnounceWorsening(StatusCondition condition)
+	private void AnnounceWorsening(StatusCondition condition)
 	{
 		string[] lines = condition.WorsenMessages;
 		if (lines == null || lines.Length == 0)
 		{
-			return false;
+			return;
 		}
 
 		_worsenings.TryGetValue(condition, out int count);
 		_worsenings[condition] = count + 1;
 		Announce(lines[Math.Min(count, lines.Length - 1)], Severity(condition));
-		return true;
 	}
 
-	private static LogSeverity Severity(StatusCondition condition) => condition.Harmful ? LogSeverity.Warning : LogSeverity.Info;
+	/// <summary>A warning for an affliction's look, otherwise news.</summary>
+	private static LogSeverity Severity(StatusCondition condition) => condition?.Harmful == true ? LogSeverity.Warning : LogSeverity.Info;
 
 	/// <summary>Logs <paramref name="message"/> to the player unless it is empty: a condition without a line stays silent.</summary>
 	private static void Announce(string message, LogSeverity severity)

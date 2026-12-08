@@ -8,6 +8,5 @@ MaxPoise = 80.0
 RegenDelay = 3.0
 RegenPerSecond = 25.0
 BreakStaggerDuration = 1.5
-StaggeredDamageMultiplier = 1.5
 ShowBar = true
 BreakGrowth = 0.5

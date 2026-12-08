@@ -2,8 +2,9 @@ using Godot;
 
 /// <summary>
 /// An authored <see cref="BaseMaterial3D"/> rebuilt on <c>wall_clipped.gdshaderinc</c>: it looks the same, but stops at
-/// walls once <see cref="WallClipComponent"/> gives its mesh an anchor. Effects that restyle or animate surfaces go
-/// through <see cref="SourceOf"/> and <see cref="PrivateCopy"/>, so base and clipped materials need no special cases.
+/// walls once <see cref="WallClipComponent"/> gives its mesh an anchor, and draws the hit flash
+/// (<see cref="SurfaceAppearanceController"/>). Effects that restyle or fade surfaces go through <see cref="SourceOf"/>
+/// and <see cref="PrivateCopy"/>, so base and clipped materials need no special cases.
 /// </summary>
 public partial class WallClippedMaterial : ShaderMaterial
 {
@@ -19,20 +20,17 @@ public partial class WallClippedMaterial : ShaderMaterial
 	public static BaseMaterial3D SourceOf(Material material) => material is WallClippedMaterial clipped ? clipped.Source : material as BaseMaterial3D;
 
 	/// <summary>
-	/// An instance-local copy of a surface's base or wall-clipped material, and the property holding its color, for
-	/// effects that animate it: the hit flash tints it, a fade (<paramref name="blending"/>) tweens its alpha. Null for any
-	/// other material, or a clipped one that cannot blend without the alpha variant.
+	/// An instance-local blending copy of a surface's base or wall-clipped material, and the property holding its color,
+	/// for a fade to tween its alpha. Null for any other material, or a clipped one without the alpha variant.
 	/// </summary>
-	public static (Material Copy, StringName Color)? PrivateCopy(Material active, bool blending)
+	public static (Material Copy, StringName Color)? PrivateCopy(Material active)
 	{
 		if (active is WallClippedMaterial clipped)
-		{
-			Shader shader = blending ? clipped._alphaShader : clipped.Shader;
-			return shader == null ? null : (Build(clipped.Source, shader, clipped._opaqueShader, clipped._alphaShader), BaseColor);
-		}
+			return clipped._alphaShader == null ? null
+				: (Build(clipped.Source, clipped._alphaShader, clipped._opaqueShader, clipped._alphaShader), BaseColor);
 		if (active is not BaseMaterial3D source) return null;
 		var copy = (BaseMaterial3D)source.Duplicate();
-		if (blending) copy.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
+		copy.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
 		return (copy, AlbedoColor);
 	}
 
@@ -62,14 +60,7 @@ public partial class WallClippedMaterial : ShaderMaterial
 			Shader = shader, Source = source, RenderPriority = source.RenderPriority,
 			_opaqueShader = opaqueShader, _alphaShader = alphaShader,
 		};
-		SurfaceMaterialFactory.ApplySource(material, source);
-		material.SetShaderParameter("source_vertex_color", source.VertexColorUseAsAlbedo);
-		material.SetShaderParameter("source_mipmaps", source.TextureFilter == BaseMaterial3D.TextureFilterEnum.LinearWithMipmaps);
-		material.SetShaderParameter("source_repeat", source.TextureRepeat);
-		material.SetShaderParameter("source_emission", source.Emission);
-		material.SetShaderParameter("source_emission_energy", source.EmissionEnabled ? source.EmissionEnergyMultiplier : 0f);
-		material.SetShaderParameter("source_emission_texture", source.EmissionTexture);
-		material.SetShaderParameter("source_emission_multiply", source.EmissionOperator == BaseMaterial3D.EmissionOperatorEnum.Multiply);
+		SurfaceMaterialFactory.ApplyFullSource(material, source);
 		return material;
 	}
 }

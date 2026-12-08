@@ -55,15 +55,15 @@ public class ItemCatalogTest
 			if (definition is FoodItem food)
 			{
 				AssertBool(food.CanStack || food.IsPoisoned).IsFalse();
-				AssertObject(food.PoisonEffect).IsNotNull();
+				AssertInt(food.Spoiled.Length).IsGreater(0);
 			}
-			if (definition is BuffedItem { Buff: StatModifierBuff statBuff })
+			if (definition is BuffedItem buffed)
 			{
-				AssertArray(statBuff.Validate()).OverrideFailureMessage($"{definition.ResourcePath} has an invalid stat buff").IsEmpty();
+				AssertBool(Effect.AreValid(buffed.Effects)).OverrideFailureMessage($"{definition.ResourcePath} has an invalid effect").IsTrue();
 			}
 			if (definition is ConsumableItem consumable)
 			{
-				AssertBool(consumable.Buff != null || consumable.Spell != null || consumable is Scroll { Effect: not null }).IsTrue();
+				AssertBool(consumable.Effects.Length > 0 || consumable.Spell != null || consumable is Scroll { Effect: not null }).IsTrue();
 				if (definition is not FoodItem) { AssertInt(definition.MaxStackSize).IsEqual(20); }
 			}
 			if (ExcludedFromLoot(definition) && definition is not PortableLightItem) { AssertBool(definition is EquipableItem).IsFalse(); }
@@ -273,12 +273,13 @@ public class ItemCatalogTest
 		// A poison source authored without the condition would poison the player without the overlay.
 		var poisoned = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
 		Item[] items = Definitions().ToArray();
-		Buff[] poisons = items.OfType<BuffedItem>().Select(item => item.Buff)
-			.Concat(items.OfType<FoodItem>().Select(item => (Buff)item.PoisonEffect))
-			.Where(buff => buff is PoisonBuff)
+		HealthOverTime[] poisons = items.OfType<BuffedItem>().SelectMany(item => item.Effects)
+			.Concat(items.OfType<FoodItem>().SelectMany(item => item.Spoiled))
+			.OfType<HealthOverTime>()
+			.Where(effect => effect.LossPerSecond(0) > 0)
 			.ToArray();
 		AssertInt(poisons.Length).IsGreaterEqual(4);
-		AssertBool(poisons.All(buff => buff.Condition == poisoned)).IsTrue();
+		AssertBool(poisons.All(effect => effect.Look == poisoned)).IsTrue();
 	}
 
 	[TestCase]
@@ -298,7 +299,7 @@ public class ItemCatalogTest
 	}
 
 	[TestCase]
-	public void EveryWandAndStaffCastsEachPoolSpellAtItsTierAndFiresThatSpellsMissile()
+	public void EveryWandAndStaffCastsEachCrystalsSpellAtItsTierAndFiresThatSpellsMissile()
 	{
 		var weapons = Definitions().OfType<MagicStaff>().ToArray();
 		AssertArray(weapons.Where(weapon => weapon.IsTwoHanded).Select(weapon => weapon.Tier).Distinct().Order().ToArray())
@@ -308,30 +309,36 @@ public class ItemCatalogTest
 			.Select(group => string.Join(", ", group.Select(weapon => weapon.ResourcePath))).ToArray()).IsEmpty();
 		foreach (var weapon in weapons)
 		{
-			AssertBool(weapon.SpellPool != null && weapon.Missiles != null).OverrideFailureMessage(weapon.ResourcePath).IsTrue();
-			foreach (var spell in weapon.SpellPool.Spells.Append(weapon.BoundSpell))
+			AssertBool(weapon.Crystals != null && weapon.Missiles != null).OverrideFailureMessage(weapon.ResourcePath).IsTrue();
+			foreach (var spell in weapon.CrystalDefinitions.Select(crystal => crystal.Spell).Append(weapon.BoundSpell))
 				AssertBool(weapon.CanBind(spell)).OverrideFailureMessage($"{weapon.ResourcePath}: {spell?.ResourcePath}").IsTrue();
+			// Its own spell has a crystal, which a swap returns to the pack.
+			AssertObject(weapon.HeldCrystal).OverrideFailureMessage(weapon.ResourcePath).IsNotNull();
 		}
 
 		// Each spell scene casts every level a weapon can ask of it and shows the definition's name.
-		var spells = weapons.SelectMany(weapon => weapon.SpellPool.Spells.Append(weapon.BoundSpell)).Distinct();
+		var spells = weapons.SelectMany(weapon => weapon.CrystalDefinitions.Select(crystal => crystal.Spell).Append(weapon.BoundSpell)).Distinct();
 		foreach (var spell in spells)
 		{
 			var instance = spell.Instantiate();
 			AssertBool(instance != null && !string.IsNullOrEmpty(spell.ItemTitle)).OverrideFailureMessage(spell.ResourcePath).IsTrue();
 			AssertInt(instance.LevelCount).OverrideFailureMessage(spell.ResourcePath).IsEqual(SpellLevels.Max);
 			AssertString(instance.DisplayName).IsEqual(spell.DisplayName);
+			// The weapon's missiles take the spell's element, so it must be the element its contacts deal.
+			var contacts = ((Node)instance).Get("Definition").As<SpellContactDefinition>();
+			AssertBool(spell.Element != DamageElement.None && contacts?.Element == spell.Element)
+				.OverrideFailureMessage($"{spell.ResourcePath}: {spell.Element} against {contacts?.Element}").IsTrue();
 			((Node)instance).Free();
 		}
 
 		// Every missile set fires a homing volley of each element.
 		foreach (var missiles in weapons.Select(weapon => weapon.Missiles).Distinct())
-			foreach (MagicElement element in Enum.GetValues<MagicElement>())
+			foreach (DamageElement element in Enum.GetValues<DamageElement>().Where(element => element != DamageElement.None))
 			{
 				var attack = missiles.For(element);
 				AssertString(attack.ResourcePath).OverrideFailureMessage(missiles.ResourcePath).StartsWith("res://scenes/magic/missile/");
 				AssertBool(attack.HomingTurnRate > 0 && attack.ProjectileCount > 1 && attack.HasValidFlight()).IsTrue();
-				AssertObject(attack.Element).OverrideFailureMessage($"{missiles.ResourcePath}: {element}").IsEqual(Enum.Parse<DamageElement>(element.ToString()));
+				AssertObject(attack.Element).OverrideFailureMessage($"{missiles.ResourcePath}: {element}").IsEqual(element);
 			}
 	}
 }

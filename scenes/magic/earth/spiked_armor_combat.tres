@@ -6,5 +6,5 @@
 script = ExtResource("script")
 SpellName = "Thorn Ward"
 Element = 2
-CapacityScaleByLevel = PackedFloat32Array(3.8, 4.4, 5, 5.6, 6.2)
-ReflectionByLevel = PackedFloat32Array(0.45, 0.6, 0.75, 0.8, 0.85)
+CapacityScaleByLevel = PackedFloat32Array(0.65, 0.7, 0.65, 0.6, 0.5)
+ReflectionByLevel = PackedFloat32Array(0.45, 0.55, 0.65, 0.7, 0.8)

@@ -13,12 +13,12 @@ public partial class MissileSet : Resource
 	[Export] public AttackDefinition Earth { get; set; }
 	[Export] public AttackDefinition Air { get; set; }
 
-	public AttackDefinition For(MagicElement element) => element switch
+	public AttackDefinition For(DamageElement element) => element switch
 	{
-		MagicElement.Fire => Fire,
-		MagicElement.Water => Water,
-		MagicElement.Earth => Earth,
-		MagicElement.Air => Air,
+		DamageElement.Fire => Fire,
+		DamageElement.Water => Water,
+		DamageElement.Earth => Earth,
+		DamageElement.Air => Air,
 		_ => null,
 	};
 }

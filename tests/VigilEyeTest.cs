@@ -53,7 +53,7 @@ public partial class VigilEyeTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.BuffController.HasCondition(paralyzed), 3);
 		double heldAt = FrameClock.Seconds;
 		AssertFloat(eye.HealthComponent.CurrentHealth).IsLess(health);
-		AssertBool(hero.ActionGate.IsHardStatusLocked).IsTrue();
+		AssertBool(hero.ActionGate.IsStatusLocked).IsTrue();
 		AssertBool(harness.ExecuteCommand("attack")).IsFalse();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => !hero.BuffController.HasCondition(paralyzed), 2.5f);

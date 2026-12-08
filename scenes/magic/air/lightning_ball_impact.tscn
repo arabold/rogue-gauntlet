@@ -1,43 +1,88 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_ramp.tres" id="storm_ramp"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/air/electric_ground_impact.gdshader" id="ground_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/air/electric_orb_shell.gdshader" id="shell_shader"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
+
 [sub_resource type="ShaderMaterial" id="material"]
+render_priority = 2
 shader = ExtResource("flash_shader")
-shader_parameter/color_ramp = ExtResource("storm_ramp")
-shader_parameter/brightness = 2.4
-shader_parameter/star_points = 4.0
-shader_parameter/pop_scale = 2.0
-shader_parameter/pop_time = 0.1
-shader_parameter/edge_softness = 0.6
+shader_parameter/primary_color = Color(0.95, 1, 1, 1)
+shader_parameter/secondary_color = Color(0.31, 0.82, 0.79, 1)
+shader_parameter/emission = 3.4
+shader_parameter/star_shape = 0.55
+shader_parameter/streaks1_count = 16.0
+shader_parameter/streaks2_count = 25.6
+
 [sub_resource type="QuadMesh" id="mesh"]
-size = Vector2(3.2, 3.2)
+size = Vector2(3.4, 3.4)
+
+[sub_resource type="ShaderMaterial" id="ground_material"]
+render_priority = -1
+shader = ExtResource("ground_shader")
+shader_parameter/emission = 3.0
+shader_parameter/impact_frequency = 5.0
+shader_parameter/grow_amount = 0.8
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(4.6, 4.6)
+
+[sub_resource type="ShaderMaterial" id="shell_material"]
+render_priority = 1
+shader = ExtResource("shell_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/noise_scale = Vector2(2.5, 2.5)
+shader_parameter/brightness = 2.8
+shader_parameter/strike_rate = 18.0
+shader_parameter/arc_width = 0.04
+
+[sub_resource type="SphereMesh" id="shell_mesh"]
+radius = 1.0
+height = 2.0
+radial_segments = 16
+rings = 10
+
 [sub_resource type="Curve" id="light_curve"]
 max_value = 5.0
-_data = [Vector2(0, 1.0), 0.0, 0.0, 1, 1, Vector2(0.1, 2.2), 0.0, 0.0, 1, 1, Vector2(0.2, 1.0), 0.0, 0.0, 1, 1, Vector2(0.28, 1.6), 0.0, 0.0, 1, 1, Vector2(0.36, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0.6), 0.0, 0.0, 1, 1]
+_data = [Vector2(0, 1.0), 0.0, 0.0, 1, 1, Vector2(0.1, 2.4), 0.0, 0.0, 1, 1, Vector2(0.2, 1.2), 0.0, 0.0, 1, 1, Vector2(0.28, 1.8), 0.0, 0.0, 1, 1, Vector2(0.36, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0.4), 0.0, 0.0, 1, 1]
 point_count = 6
 
 [node name="LightningBallImpact" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")
 Timeline = NodePath("Timeline")
+
 [node name="Flash" type="MeshInstance3D" parent="."]
 material_override = SubResource("material")
 cast_shadow = 0
 mesh = SubResource("mesh")
+
+[node name="ShockRing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 0)
+material_override = SubResource("ground_material")
+cast_shadow = 0
+mesh = SubResource("ground_mesh")
+
+[node name="BurstShell" type="MeshInstance3D" parent="."]
+material_override = SubResource("shell_material")
+cast_shadow = 0
+mesh = SubResource("shell_mesh")
+
 [node name="Light" type="OmniLight3D" parent="."]
-light_color = Color(0.38, 0.6, 1, 1)
-light_energy = 2.5
+light_color = Color(0.32, 0.84, 0.81, 1)
+light_energy = 2.8
 light_specular = 1.0
-omni_range = 5.5
+omni_range = 6.0
+
 [node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights")]
 script = ExtResource("timeline")
 FlickerProfile = ExtResource("flicker_profile")
-Surfaces = [NodePath("../Flash")]
+Surfaces = [NodePath("../Flash"), NodePath("../ShockRing"), NodePath("../BurstShell")]
 Lights = [NodePath("../Light")]
 LightCurve = SubResource("light_curve")
-Duration = 0.38
-FadeIn = 0.05
-FadeOutStart = 0.28
+Duration = 0.44
+FadeIn = 0.04
+FadeOutStart = 0.25

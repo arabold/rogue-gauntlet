@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/troll_club.tres" id="club_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/rockfall.tres" id="rockfall_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/troll/troll_rockfall_spell.tres" id="rockfall_spell"]
 
 [sub_resource type="Resource" id="club_swing"]
 script = ExtResource("attack_definition")
@@ -38,8 +38,8 @@ MaximumStartAngle = 45.0
 Attack = SubResource("club_swing")
 Style = &"club"
 Duration = 1.5
-MinDamage = 9.0
-MaxDamage = 19.0
+MinDamage = 10.0
+MaxDamage = 21.0
 
 [sub_resource type="Resource" id="rockfall"]
 resource_name = "rockfall"
@@ -51,8 +51,8 @@ Spell = ExtResource("rockfall_spell")
 Cast = SubResource("slam_cast")
 Style = &"slam"
 Duration = 2.4
-MinDamage = 3.5
-MaxDamage = 5.5
+MinDamage = 4.0
+MaxDamage = 6.0
 
 [resource]
 script = ExtResource("profile")

@@ -502,7 +502,8 @@ def cut(shape, *holes):
 
 def icon_shapes(c):
     """Chunky silhouettes on a 96 px canvas: what each of the seven gear slots holds (helmet, armor, amulet, ring, weapon,
-    shield), and the touch actions "use" and "dodge"."""
+    shield), the touch actions "use" and "dodge", and the crossbow's loaded bolts. New icons go last: each icon's
+    roughness is seeded by its place in this list, so inserting one would redraw those after it."""
     union = np.minimum.reduce
     visor = union([rect(c, 26, 48, 70, 57, 2), rect(c, 43, 55, 53, 76, 2)])
     return {
@@ -518,6 +519,8 @@ def icon_shapes(c):
         'hand': union([rect(c, 30, 42, 67, 82, 11), capsule(c, (36, 46), (36, 22), 5.2), capsule(c, (46, 46), (46, 16), 5.2),
                        capsule(c, (56, 46), (56, 19), 5.2), capsule(c, (65, 50), (66, 28), 4.6), capsule(c, (31, 62), (17, 46), 5.6)]),
         'dodge': union([poly(c, [(14, 20), (44, 48), (14, 76), (26, 48)], 3), poly(c, [(46, 20), (76, 48), (46, 76), (58, 48)], 3)]),
+        'bolt': union([capsule(c, (28, 68), (64, 32), 4.5), poly(c, [(80, 16), (56, 27), (69, 40)], 2.5),
+                       poly(c, [(29, 67), (13, 63), (17, 55), (37, 59)], 2), poly(c, [(29, 67), (33, 83), (41, 79), (37, 59)], 2)]),
     }
 
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
@@ -7,22 +7,36 @@
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="weight_modifier"]
 [ext_resource type="Script" path="res://scenes/combat/DashProfile.cs" id="dash_profile"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
-[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="on_hit"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/giant_spider_contact.tres" id="contact"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/spider/web_shot.tscn" id="web_shot"]
-[ext_resource type="Resource" path="res://scenes/buffs/spider_venom.tres" id="venom"]
-[ext_resource type="Resource" path="res://scenes/buffs/spider_web.tres" id="web"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/webbed.tres" id="webbed"]
+
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_4"]
+[sub_resource type="Resource" id="effect_5"]
+script = ExtResource("fx_4")
+Look = ExtResource("webbed")
+State = 1
+Seconds = 2.0
+
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+StartMessage = "You feel sick as venom courses through your veins."
+Look = ExtResource("fx_1")
+Points = -1
+Ticks = 1.0
+Seconds = 5.0
 
 [sub_resource type="Resource" id="target_webbed"]
 script = ExtResource("target_status")
-Status = ExtResource("webbed")
+State = 1
 
 [sub_resource type="Resource" id="target_free"]
 script = ExtResource("target_status")
-Status = ExtResource("webbed")
+State = 1
 Absent = true
 
 [sub_resource type="Resource" id="favor_webbed"]
@@ -30,15 +44,10 @@ script = ExtResource("weight_modifier")
 Condition = SubResource("target_webbed")
 Multiplier = 8.0
 
-[sub_resource type="Resource" id="venom_on_hit"]
-script = ExtResource("on_hit")
-Effect = ExtResource("venom")
-Chance = 1.0
-
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack_definition")
 MeleeContact = ExtResource("contact")
-OnHitStatuses = [SubResource("venom_on_hit")]
+Effects = [SubResource("effect_3")]
 PoiseDamage = 8.0
 HitStopDuration = 0.04
 FacingLockLead = 0.1
@@ -55,12 +64,7 @@ Attack = SubResource("bite_attack")
 Style = &"bite"
 Duration = 0.73
 MinDamage = 3.5
-MaxDamage = 7.5
-
-[sub_resource type="Resource" id="web_on_hit"]
-script = ExtResource("on_hit")
-Effect = ExtResource("web")
-Chance = 1.0
+MaxDamage = 8.0
 
 [sub_resource type="Resource" id="web_attack"]
 script = ExtResource("attack_definition")
@@ -70,7 +74,7 @@ ProjectileScene = ExtResource("web_shot")
 ProjectileSpeed = 12.0
 ProjectileAimLockDuration = 0.3
 Range = 12.0
-OnHitStatuses = [SubResource("web_on_hit")]
+Effects = [SubResource("effect_5")]
 PoiseDamage = 2.0
 Commit = 0.5
 

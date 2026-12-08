@@ -1,148 +1,14 @@
-[gd_scene load_steps=69 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/slow_status.tscn" id="slow_status_scene"]
-
-[ext_resource type="Script" uid="uid://bh26x2esjipp1" path="res://scenes/enemies/EnemyBase.cs" id="b_1_j62no"]
-
-[ext_resource type="PackedScene" uid="uid://dt3ptc0tqgy5s" path="res://scenes/enemies/enemy_behavior_component.tscn" id="b_2_sr21q"]
-
-[ext_resource type="PackedScene" uid="uid://c6276kjx70mps" path="res://scenes/components/movement_component.tscn" id="b_4_qc6m8"]
-
-[ext_resource type="PackedScene" uid="uid://dud0hid1mwmdw" path="res://scenes/components/loot_table_component.tscn" id="b_5_qpnrt"]
-
-[ext_resource type="PackedScene" uid="uid://bfol3ridi0ig8" path="res://scenes/components/health_component.tscn" id="b_6_g62l6"]
-
-[ext_resource type="PackedScene" uid="uid://prsvhvx843w0" path="res://scenes/components/death_component.tscn" id="b_7_2q7cy"]
-
-[ext_resource type="PackedScene" uid="uid://doui3rts7bdo7" path="res://scenes/components/hurt_box_component.tscn" id="b_8_b88gg"]
-
-[ext_resource type="PackedScene" uid="uid://cs2dyf0ews4ob" path="res://scenes/effects/hit_effect.tscn" id="b_9_d4q6w"]
-
-[ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="b_10_oansv"]
-
-[ext_resource type="Script" path="res://scenes/attacks/AttackController.cs" id="b_11_attack"]
-
-[ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="b_13_projectile"]
-
-[ext_resource type="Script" path="res://scenes/attacks/CombatAnimationComponent.cs" id="b_attack_animation_script"]
-
-[ext_resource type="Script" path="res://scenes/attacks/MeleeHitDetector.cs" id="b_melee_detector_script"]
-
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="enemy_base"]
 [ext_resource type="PackedScene" uid="uid://oym0lur8p7vb" path="res://assets/custom-monsters/undead/ghoul.glb" id="model"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghoul_animation.tres" id="m_attack_animation_profile"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghoul_definition.tres" id="m_monster_definition"]
-
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="m_action_gate_script"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/invisibility_component.tscn" id="invisibility"]
-
-[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="vfx_surface"]
-[ext_resource type="PackedScene" path="res://scenes/combat/attack_indicator.tscn" id="attack_indicator"]
-[ext_resource type="Resource" path="res://scenes/combat/attack_indicator_profiles/default.tres" id="attack_indicator_profile"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="combat_feedback_script"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="combat_feedback_profile"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="impact_surface_profile"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="combat_motion_script"]
-[ext_resource type="PackedScene" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghoul_poise.tres" id="poise_definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_vulnerability.tres" id="vulnerability"]
-[ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
-[ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="damage_number"]
-
-[ext_resource type="Script" path="res://scenes/player/BuffController.cs" id="status_controller"]
-[ext_resource type="Script" path="res://scenes/components/SpellCaster.cs" id="spell_caster_script"]
-[ext_resource type="Script" uid="uid://d2nktmasmdw41" path="res://scenes/components/ManaComponent.cs" id="mana_component_script"]
-[ext_resource type="Script" path="res://scenes/enemies/ActorStatsComponent.cs" id="actor_stats_script"]
-[ext_resource type="Script" path="res://scenes/components/FrozenStatusComponent.cs" id="frozen_driver"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/frozen.tres" id="frozen_condition"]
-[ext_resource type="Resource" path="res://scenes/effects/world/frozen/frozen.tres" id="frozen_effect"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/iron_skin_status.tscn" id="iron_status"]
-[ext_resource type="PackedScene" path="res://scenes/components/stone_skin_status.tscn" id="stone_status"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/editor_status_preview.tscn" id="editor_status_preview"]
-[ext_resource type="PackedScene" path="res://scenes/components/nameplate.tscn" id="nameplate"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
-
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/movement_effects_component.tscn" id="movement_effects"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
-
-[sub_resource type="AnimationNodeAnimation" id="anim_idle"]
-animation = &"Unarmed_Idle"
-[sub_resource type="AnimationNodeAnimation" id="anim_walk_clip"]
-animation = &"Running_A"
-
-[sub_resource type="AnimationNodeTimeScale" id="anim_walk_ts"]
-
-[sub_resource type="AnimationNodeBlendTree" id="anim_walk"]
-nodes/Animation/node = SubResource("anim_walk_clip")
-nodes/Animation/position = Vector2(0, 0)
-nodes/TimeScale/node = SubResource("anim_walk_ts")
-nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
-node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Hit_A"
-[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
-animation = &"Death_A"
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Death_A_Pose"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
-advance_mode = 2
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_walk"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsMoving"
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_idle"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "!IsMoving"
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_hit"]
-advance_mode = 2
-advance_expression = "IsKnockedBack"
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_hit"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsKnockedBack"
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_idle"]
-advance_mode = 2
-advance_expression = "!IsKnockedBack"
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_dying"]
-advance_mode = 2
-advance_expression = "IsDead"
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_dying"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsDead"
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_dying"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsDead"
-[sub_resource type="AnimationNodeStateMachineTransition" id="t_dying_dead"]
-switch_mode = 2
-advance_mode = 2
-
-[sub_resource type="AnimationNodeStateMachine" id="sm"]
-states/Dead/node = SubResource("anim_dead")
-states/Dead/position = Vector2(820, 100)
-states/Dying/node = SubResource("anim_dying")
-states/Dying/position = Vector2(640, 100)
-states/Hit/node = SubResource("anim_hit")
-states/Hit/position = Vector2(440, 220)
-states/Idle/node = SubResource("anim_idle")
-states/Idle/position = Vector2(240, 100)
-states/Start/position = Vector2(60, 100)
-states/Walking/node = SubResource("anim_walk")
-states/Walking/position = Vector2(240, 320)
-transitions = ["Start", "Idle", SubResource("t_start_idle"), "Idle", "Walking", SubResource("t_idle_walk"), "Walking", "Idle", SubResource("t_walk_idle"), "Idle", "Hit", SubResource("t_idle_hit"), "Walking", "Hit", SubResource("t_walk_hit"), "Hit", "Idle", SubResource("t_hit_idle"), "Idle", "Dying", SubResource("t_idle_dying"), "Walking", "Dying", SubResource("t_walk_dying"), "Hit", "Dying", SubResource("t_hit_dying"), "Dying", "Dead", SubResource("t_dying_dead")]
-graph_offset = Vector2(0, 40)
+[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/unarmed_locomotion.tres" id="locomotion"]
 
 [sub_resource type="CapsuleShape3D" id="m_CapsuleShape3D_fv4r8"]
 radius = 0.56
@@ -152,215 +18,48 @@ height = 2.04
 radius = 0.42
 height = 2.04
 
-[node name="Ghoul" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "BuffController", "WorldEffects", "Invisibility", "AttackController", "ActionGate", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "BodyShape", "SpellCaster", "ManaComponent", "Stats") groups=["enemy"]]
-BodyShape = NodePath("CollisionShape3D")
-Nameplate = NodePath("Nameplate")
-BuffController = NodePath("BuffController")
-FrozenStatus = NodePath("FrozenStatusComponent")
-SlowStatus = NodePath("SlowStatusComponent")
-BurningStatus = NodePath("BurningStatusComponent")
-IronSkinStatus = NodePath("IronSkinStatus")
-StoneSkinStatus = NodePath("StoneSkinStatus")
-WorldEffects = NodePath("WorldEffects")
-Invisibility = NodePath("InvisibilityComponent")
-collision_layer = 8
-collision_mask = 599
-platform_floor_layers = 4294901761
-platform_wall_layers = 2
-script = ExtResource("b_1_j62no")
-AttackController = NodePath("AttackController")
-SpellCaster = NodePath("SpellCaster")
-ManaComponent = NodePath("ManaComponent")
-EnemyBehaviorComponent = NodePath("EnemyBehaviorComponent")
-MovementComponent = NodePath("MovementComponent")
-HealthComponent = NodePath("HealthComponent")
-HurtBoxComponent = NodePath("HurtBoxComponent")
-DeathComponent = NodePath("DeathComponent")
-LootTableComponent = NodePath("LootTableComponent")
-Stats = NodePath("ActorStatsComponent")
+[node name="Ghoul" instance=ExtResource("enemy_base")]
 Definition = ExtResource("m_monster_definition")
-ActionGate = NodePath("ActorActionGateComponent")
 
-[node name="Pivot" type="Node3D" parent="."]
-transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0, 0, 0)
-
-[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "HealthComponent") instance=ExtResource("b_2_sr21q")]
-Actor = NodePath("..")
-MovementComponent = NodePath("../MovementComponent")
-HealthComponent = NodePath("../HealthComponent")
-
-[node name="SpellCaster" type="Node" parent="."]
-script = ExtResource("spell_caster_script")
-
-[node name="ManaComponent" type="Node" parent="."]
-script = ExtResource("mana_component_script")
-
-[node name="AttackController" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent", "MeleeDetector", "ActionGate", "Indicator", "VisualMotion")]
-ActionGate = NodePath("../ActorActionGateComponent")
-script = ExtResource("b_11_attack")
-AnimationComponent = NodePath("../CombatAnimationComponent")
-MeleeDetector = NodePath("../MeleeHitDetector")
-Indicator = NodePath("../AttackIndicator")
-VisualMotion = NodePath("../CombatVisualMotion")
-DefaultProjectileScene = ExtResource("b_13_projectile")
-
-[node name="MovementComponent" parent="." node_paths=PackedStringArray("Actor", "ActionGate") instance=ExtResource("b_4_qc6m8")]
-ActionGate = NodePath("../ActorActionGateComponent")
-Actor = NodePath("..")
+[node name="MovementComponent" parent="."]
 MaxTurnRate = 540.0
 
-[node name="LootTableComponent" parent="." instance=ExtResource("b_5_qpnrt")]
-
-[node name="HealthComponent" parent="." instance=ExtResource("b_6_g62l6")]
-
-[node name="DeathComponent" parent="." node_paths=PackedStringArray("HealthComponent", "LootTableComponent") instance=ExtResource("b_7_2q7cy")]
-HealthComponent = NodePath("../HealthComponent")
-LootTableComponent = NodePath("../LootTableComponent")
-
-[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("HealthComponent", "MovementComponent", "Poise", "Buffs") instance=ExtResource("b_8_b88gg")]
-Vulnerability = ExtResource("vulnerability")
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 1.02, 0)
-collision_layer = 8
-HealthComponent = NodePath("../HealthComponent")
-MovementComponent = NodePath("../MovementComponent")
-Buffs = NodePath("../BuffController")
-HitEffect = ExtResource("b_9_d4q6w")
-ImpactSurface = ExtResource("impact_surface_profile")
-FeedbackProfile = ExtResource("combat_feedback_profile")
 
-[node name="Nameplate" parent="." node_paths=PackedStringArray("Health") instance=ExtResource("nameplate")]
+[node name="Nameplate" parent="."]
 position = Vector3(0, 2.34, 0)
-Health = NodePath("../HealthComponent")
 
-[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("HealthComponent", "Invisibility", "ShowWithName") instance=ExtResource("b_10_oansv")]
-HealthComponent = NodePath("../../HealthComponent")
-Invisibility = NodePath("../../InvisibilityComponent")
-ShowWithName = NodePath("..")
-
-[node name="CombatAnimationComponent" type="Node" parent="."]
-script = ExtResource("b_attack_animation_script")
-AnimationPlayerPath = NodePath("../Pivot/Model/AnimationPlayer")
-AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
+[node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("m_attack_animation_profile")
-
-[node name="MeleeHitDetector" type="Node" parent="."]
-script = ExtResource("b_melee_detector_script")
-
-[node name="AttackIndicator" parent="." instance=ExtResource("attack_indicator")]
-Profile = ExtResource("attack_indicator_profile")
-
-[node name="CombatVisualMotion" type="Node" parent="." node_paths=PackedStringArray("Actor", "VisualOffsetRoot")]
-script = ExtResource("combat_motion_script")
-Actor = NodePath("..")
-VisualOffsetRoot = NodePath("../Pivot")
 
 [node name="Model" parent="Pivot" instance=ExtResource("model")]
 
-[node name="GhoulBody" parent="Pivot/Model/GhoulRig/Skeleton3D" index="0"]
+[node name="GhoulBody" parent="Pivot/Model/GhoulRig/Skeleton3D"]
 layers = 8
 
-[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
-root_node = NodePath("../../Pivot/Model")
-tree_root = SubResource("sm")
-advance_expression_base_node = NodePath("..")
-anim_player = NodePath("../../Pivot/Model/AnimationPlayer")
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
+tree_root = ExtResource("locomotion")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent" index="0"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("m_CapsuleShape3D_fv4r8")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" parent="."]
 position = Vector3(0, 1.02, 0)
 shape = SubResource("m_CapsuleShape3D_m4sjw")
 
-[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
-script = ExtResource("m_action_gate_script")
-AnimationComponent = NodePath("../CombatAnimationComponent")
+[node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("stagger_animation")
-
-[node name="InvisibilityComponent" parent="." node_paths=PackedStringArray("Host", "Statuses") instance=ExtResource("invisibility")]
-Host = NodePath("../WorldEffects")
-Statuses = NodePath("../BuffController")
-
-[node name="DamageNumbers" type="Node3D" parent="." node_paths=PackedStringArray("HurtBox", "Anchor", "Invisibility")]
-script = ExtResource("damage_numbers")
-HurtBox = NodePath("../HurtBoxComponent")
-NumberScene = ExtResource("damage_number")
-Anchor = NodePath("../Nameplate/FloatingHealthBar")
-Invisibility = NodePath("../InvisibilityComponent")
-
-[node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
-script = ExtResource("vfx_surface")
-Target = NodePath("../Pivot")
-[node name="WorldEffects" parent="." node_paths=PackedStringArray("SurfaceController", "Health") instance=ExtResource("vfx_host")]
-SurfaceController = NodePath("../SurfaceAppearanceController")
-Health = NodePath("../HealthComponent")
-
-[node name="CombatFeedbackController" type="Node" parent="." node_paths=PackedStringArray("Actor", "HurtBox", "Movement", "SurfaceAppearance", "VisualMotion", "Invisibility")]
-script = ExtResource("combat_feedback_script")
-Actor = NodePath("..")
-HurtBox = NodePath("../HurtBoxComponent")
-Movement = NodePath("../MovementComponent")
-SurfaceAppearance = NodePath("../SurfaceAppearanceController")
-VisualMotion = NodePath("../CombatVisualMotion")
-Invisibility = NodePath("../InvisibilityComponent")
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
 script = ExtResource("poise_script")
 Definition = ExtResource("poise_definition")
 ActionGate = NodePath("../ActorActionGateComponent")
 
-[node name="ActorStatsComponent" type="Node" parent="." node_paths=PackedStringArray("Movement", "Health", "HurtBox")]
-script = ExtResource("actor_stats_script")
-Movement = NodePath("../MovementComponent")
-Health = NodePath("../HealthComponent")
-HurtBox = NodePath("../HurtBoxComponent")
-
-[node name="BuffController" type="Node" parent="." node_paths=PackedStringArray("Actor", "Health")]
-script = ExtResource("status_controller")
-Actor = NodePath("..")
-Health = NodePath("../HealthComponent")
-
-[node name="FrozenStatusComponent" type="Node" parent="." node_paths=PackedStringArray("Statuses", "ActionGate", "Animation", "Effects", "Health")]
-script = ExtResource("frozen_driver")
-Statuses = NodePath("../BuffController")
-Condition = ExtResource("frozen_condition")
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
-Effects = NodePath("../WorldEffects")
-Appearance = ExtResource("frozen_effect")
-Health = NodePath("../HealthComponent")
-
-[node name="IronSkinStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("iron_status")]
-Statuses = NodePath("../BuffController")
-Host = NodePath("../WorldEffects")
-
-[node name="StoneSkinStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("stone_status")]
-Statuses = NodePath("../BuffController")
-Host = NodePath("../WorldEffects")
-
-[node name="EditorStatusPreview" parent="." node_paths=PackedStringArray("Actor", "Target") instance=ExtResource("editor_status_preview")]
-Actor = NodePath("..")
-Target = NodePath("../Pivot")
-
-[node name="SlowStatusComponent" parent="." node_paths=PackedStringArray("Statuses", "Movement", "Health", "Effects") instance=ExtResource("slow_status_scene")]
-Statuses = NodePath("../BuffController")
-Movement = NodePath("../MovementComponent")
-Health = NodePath("../HealthComponent")
-Effects = NodePath("../WorldEffects")
-
-[node name="BurningStatusComponent" parent="." node_paths=PackedStringArray("Statuses", "Health", "Effects") instance=ExtResource("burning_status_scene")]
-Statuses = NodePath("../BuffController")
-Health = NodePath("../HealthComponent")
-Effects = NodePath("../WorldEffects")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 4.9
-
-[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Movement", "Effects") instance=ExtResource("movement_effects")]
-Movement = NodePath("../MovementComponent")
-Effects = NodePath("../WorldEffects")
-Profile = ExtResource("movement_profile")
 
 [editable path="Pivot/Model"]

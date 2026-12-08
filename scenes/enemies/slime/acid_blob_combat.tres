@@ -14,8 +14,8 @@ MaximumRange = 1.6
 Attack = ExtResource("slam_attack")
 Style = &"melee"
 Duration = 0.83
-MinDamage = 2.0
-MaxDamage = 4.5
+MinDamage = 2.5
+MaxDamage = 5.0
 
 [resource]
 script = ExtResource("profile")

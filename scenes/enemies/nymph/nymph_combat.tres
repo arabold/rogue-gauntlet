@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/strategies/RetreatWhileStrategy.cs" id="retreat_while"]
 [ext_resource type="Resource" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="departure"]
 [ext_resource type="Resource" path="res://scenes/effects/world/teleport_arrival/teleport_arrival.tres" id="arrival"]
+[ext_resource type="Script" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
 
 [sub_resource type="Resource" id="jab_attack"]
 script = ExtResource("attack")
@@ -22,12 +23,15 @@ FacingLockLead = 0.1
 WindUpTurnRate = 420.0
 Commit = 0.5
 
+[sub_resource type="Resource" id="kick_attack_push"]
+script = ExtResource("push_effect")
+Metres = 1.3
+
 [sub_resource type="Resource" id="kick_attack"]
 script = ExtResource("attack")
+Effects = [SubResource("kick_attack_push")]
 MeleeContact = ExtResource("unarmed_contact")
 PoiseDamage = 9.0
-Knockback = 1.3
-ForcePushback = true
 HitStopDuration = 0.04
 FacingLockLead = 0.12
 WindUpTurnRate = 420.0
@@ -41,7 +45,7 @@ MaximumRange = 1.9
 Attack = SubResource("jab_attack")
 Style = &"unarmed.punch"
 Duration = 1.3
-MinDamage = 1.5
+MinDamage = 2.0
 MaxDamage = 3.5
 
 [sub_resource type="Resource" id="kick"]
@@ -53,7 +57,7 @@ Attack = SubResource("kick_attack")
 Style = &"unarmed.kick"
 Duration = 1.25
 MinDamage = 2.0
-MaxDamage = 5.0
+MaxDamage = 5.5
 
 [sub_resource type="Resource" id="carrying_loot"]
 script = ExtResource("carrying")

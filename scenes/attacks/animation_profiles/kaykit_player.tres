@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="AnimationLibrary" uid="uid://7b831v1y42df" path="res://assets/kaykit-character-animations/rig_medium/Rig_Medium_CombatMelee.glb" id="rig_medium_melee"]
 
 [sub_resource type="Resource" id="binding_0"]
 script = ExtResource("binding")
@@ -76,6 +77,7 @@ Style = &"crossbow.shoot"
 Clip = &"1H_Ranged_Shoot"
 ContactStart = 0.45
 ContactEnd = 0.45
+RefireStart = 0.7
 
 [sub_resource type="Resource" id="binding_10"]
 script = ExtResource("binding")
@@ -101,10 +103,10 @@ ContactEnd = 0.38
 [sub_resource type="Resource" id="binding_13"]
 script = ExtResource("binding")
 Style = &"sword.1h.special"
-DualWieldStyle = &"dualwield.slice"
-Clip = &"1H_Melee_Attack_Slice_Horizontal"
-ContactStart = 0.2
-ContactEnd = 0.34
+DualWieldStyle = &"dualwield.slam"
+Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+ContactStart = 0.52
+ContactEnd = 0.62
 
 [sub_resource type="Resource" id="binding_14"]
 script = ExtResource("binding")
@@ -116,40 +118,40 @@ ContactEnd = 0.6
 [sub_resource type="Resource" id="binding_15"]
 script = ExtResource("binding")
 Style = &"axe.1h.special"
-DualWieldStyle = &"dualwield.slice"
-Clip = &"1H_Melee_Attack_Slice_Horizontal"
-ContactStart = 0.2
-ContactEnd = 0.34
+DualWieldStyle = &"dualwield.slam"
+Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+ContactStart = 0.52
+ContactEnd = 0.62
 
 [sub_resource type="Resource" id="binding_16"]
 script = ExtResource("binding")
 Style = &"axe.2h.special"
-Clip = &"2H_Melee_Attack_Slice"
-ContactStart = 0.3
-ContactEnd = 0.45
+Clip = &"2H_Melee_Attack_Spin"
+ContactStart = 0.27
+ContactEnd = 0.6
 
 [sub_resource type="Resource" id="binding_17"]
 script = ExtResource("binding")
 Style = &"spear.2h.special"
-Clip = &"2H_Melee_Attack_Slice"
-ContactStart = 0.3
-ContactEnd = 0.45
+Clip = &"2H_Melee_Attack_Spin"
+ContactStart = 0.27
+ContactEnd = 0.6
 
 [sub_resource type="Resource" id="binding_18"]
 script = ExtResource("binding")
 Style = &"dagger.1h.special"
-DualWieldStyle = &"dualwield.slice"
-Clip = &"1H_Melee_Attack_Slice_Horizontal"
-ContactStart = 0.2
-ContactEnd = 0.34
+DualWieldStyle = &"dualwield.slam"
+Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+ContactStart = 0.52
+ContactEnd = 0.62
 
 [sub_resource type="Resource" id="binding_19"]
 script = ExtResource("binding")
 Style = &"blunt.1h.special"
-DualWieldStyle = &"dualwield.slice"
-Clip = &"1H_Melee_Attack_Slice_Horizontal"
-ContactStart = 0.2
-ContactEnd = 0.34
+DualWieldStyle = &"dualwield.slam"
+Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+ContactStart = 0.52
+ContactEnd = 0.62
 
 [sub_resource type="Resource" id="binding_20"]
 script = ExtResource("binding")
@@ -164,6 +166,7 @@ Style = &"crossbow.shoot.special"
 Clip = &"1H_Ranged_Shoot"
 ContactStart = 0.45
 ContactEnd = 0.45
+RefireStart = 0.7
 
 [sub_resource type="Resource" id="binding_22"]
 script = ExtResource("binding")
@@ -320,6 +323,16 @@ Clip = &"Dualwield_Melee_Attack_Stab"
 ContactStart = 0.25
 ContactEnd = 0.4
 
+[sub_resource type="Resource" id="binding_43"]
+script = ExtResource("binding")
+Style = &"dualwield.slam"
+Clip = &"rig_medium/Melee_1H_Attack_Jump_Chop"
+ContactStart = 0.52
+ContactEnd = 0.62
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_23"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26"), SubResource("binding_27"), SubResource("binding_28"), SubResource("binding_29"), SubResource("binding_30"), SubResource("binding_31"), SubResource("binding_32"), SubResource("binding_33"), SubResource("binding_34"), SubResource("binding_35"), SubResource("binding_36"), SubResource("binding_37"), SubResource("binding_38"), SubResource("binding_39"), SubResource("binding_40"), SubResource("binding_41"), SubResource("binding_42")]
+Libraries = Dictionary[StringName, AnimationLibrary]({
+&"rig_medium": ExtResource("rig_medium_melee")
+})
+Bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_23"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26"), SubResource("binding_27"), SubResource("binding_28"), SubResource("binding_29"), SubResource("binding_30"), SubResource("binding_31"), SubResource("binding_32"), SubResource("binding_33"), SubResource("binding_34"), SubResource("binding_35"), SubResource("binding_36"), SubResource("binding_37"), SubResource("binding_38"), SubResource("binding_39"), SubResource("binding_40"), SubResource("binding_41"), SubResource("binding_42"), SubResource("binding_43")]

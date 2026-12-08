@@ -25,8 +25,8 @@ MaximumRange = 2.4
 Attack = SubResource("chop_attack")
 Style = &"axe.1h.chop"
 Duration = 0.7
-MinDamage = 8.5
-MaxDamage = 17.5
+MinDamage = 9.5
+MaxDamage = 19.5
 
 [resource]
 script = ExtResource("profile")

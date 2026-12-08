@@ -22,20 +22,20 @@ public class AcidBlobCorrosionTest
 		harness.Player.InputController.SetPhysicsProcess(false);
 		harness.ExecuteCommand("automation", value: 0);
 		var blob = TestFactories.SpawnHarnessMonster(harness, Blob, 1.6f);
-		var burn = TestFactories.Load<Buff>("res://scenes/buffs/acid_burn.tres");
+		var corroded = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
 		var buffs = harness.Player.BuffController;
 
 		AssertBool(harness.ExecuteCommand("equip", Crossbow)).IsTrue();
 		float health = blob.HealthComponent.CurrentHealth;
 		harness.Attack();
 		await TestFactories.AwaitPhysicsUntil(runner, () => blob.HealthComponent.CurrentHealth < health, 3);
-		AssertBool(buffs.HasEquivalent(burn)).IsFalse();
+		AssertBool(buffs.HasCondition(corroded)).IsFalse();
 
 		AssertBool(harness.ExecuteCommand("equip", Sword)).IsTrue();
 		await TestFactories.AwaitPhysicsSeconds(runner, .6f);
 		health = blob.HealthComponent.CurrentHealth;
 		harness.Attack();
 		await TestFactories.AwaitPhysicsUntil(runner, () => blob.HealthComponent.CurrentHealth < health, 3);
-		AssertBool(buffs.HasEquivalent(burn)).IsTrue();
+		AssertBool(buffs.HasCondition(corroded)).IsTrue();
 	}
 }

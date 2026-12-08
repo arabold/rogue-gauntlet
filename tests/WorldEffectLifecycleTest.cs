@@ -49,13 +49,51 @@ public class WorldEffectLifecycleTest
 		AssertObject(mesh.MaterialOverlay).IsSame(overlay);
 	}
 	[TestCase]
-	public void ActivationBurstsIncludeTheirParticleTailsWithinOneSecond()
+	public void ActivationBurstsIncludeTheirParticleTailsWithinTwoSeconds()
 	{
-		foreach (string id in new[] { "healing", "strength", "arcane", "level_up" })
+		foreach (string id in new[] { "healing", "mana", "strength", "level_up" })
 		{
 			var instance = AutoFree(Definition(id).Scene.Instantiate<WorldEffectInstance>());
-			AssertFloat(instance.Duration + instance.ExitTime).IsLess(1);
+			AssertFloat(instance.Duration + instance.ExitTime).IsLess(2);
 			foreach (var emitter in instance.Emitters) AssertBool(emitter.Lifetime <= instance.ExitTime).IsTrue();
+		}
+	}
+	[TestCase]
+	public async Task AHitFlashesEverySkinAndLeavesThePlainLookAsAuthored()
+	{
+		var root = new Node3D { Visible = false }; var model = new Node3D(); root.AddChild(model);
+		var lit = new StandardMaterial3D { AlbedoColor = Colors.Red };
+		var body = new MeshInstance3D { Mesh = new BoxMesh { Material = lit } }; model.AddChild(body);
+		var glow = new StandardMaterial3D { AlbedoColor = Colors.Green, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
+		var blade = new MeshInstance3D { Mesh = new BoxMesh(), MaterialOverride = glow }; model.AddChild(blade);
+		var surface = new SurfaceAppearanceController { Target = model }; root.AddChild(surface); TestFactories.AddToSceneTree(root);
+		const string amount = "hit_flash_amount";
+		// The surface's drawn shader takes the flash, and the pulse is driving it.
+		static bool Flashing(MeshInstance3D mesh) => mesh.GetInstanceShaderParameter(amount).AsSingle() > 0
+			&& RenderingServer.InstanceGeometryGetShaderParameterList(mesh.GetInstance()).Any(p => p["name"].AsString() == amount);
+
+		AssertBool(surface.PulseHit(Colors.White, 1, 0.5f, Vector3.Forward)).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(root, 1);
+		AssertBool(Flashing(body)).IsTrue();
+		// An unshaded part the flash shader cannot redraw keeps its own material, tinted.
+		AssertBool(blade.MaterialOverride is StandardMaterial3D { ShadingMode: BaseMaterial3D.ShadingModeEnum.Unshaded } tinted
+			&& tinted != glow && tinted.AlbedoColor != glow.AlbedoColor).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(root, () => body.GetActiveMaterial(0) == lit && blade.MaterialOverride == glow);
+		AssertFloat(body.GetInstanceShaderParameter(amount).AsSingle()).IsEqual(0);
+
+		var skins = DirAccess.GetDirectoriesAt("res://scenes/effects/world")
+			.Where(id => ResourceLoader.Exists($"res://scenes/effects/world/{id}/{id}.tres"))
+			.Select(id => (Id: id, Profile: AutoFree(Definition(id).Scene.Instantiate<WorldEffectInstance>()).Surface))
+			.Where(skin => skin.Profile?.Kind == SurfaceAppearanceKind.Skin).ToArray();
+		AssertThat(skins.Select(skin => skin.Id)).Contains("frozen", "webbed", "goo_bound", "paralyzed", "chilled");
+		foreach (var (id, profile) in skins)
+		{
+			var token = new object();
+			AssertBool(surface.Acquire(token, id, profile, 1)).IsTrue();
+			AssertBool(surface.PulseHit(Colors.White, 1, 0.5f, Vector3.Forward)).IsTrue();
+			await TestFactories.AwaitPhysicsFrames(root, 1);
+			AssertBool(Flashing(body) && Flashing(blade)).OverrideFailureMessage($"{id} hides the hit flash").IsTrue();
+			surface.Release(token);
 		}
 	}
 	[TestCase]

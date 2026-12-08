@@ -24,7 +24,7 @@ cast_shadow = 0
 mesh = SubResource("sphere")
 [node name="Light" type="OmniLight3D" parent="."]
 position = Vector3(0, 1, 0)
-light_color = Color(0.2, 0.45, 1, 1)
+light_color = Color(0.29, 0.75, 0.72, 1)
 light_energy = 0.7
 omni_range = 4.0
 [node name="ArcEmitter" type="Node3D" parent="." node_paths=PackedStringArray("Shell")]

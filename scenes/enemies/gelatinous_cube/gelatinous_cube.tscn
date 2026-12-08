@@ -6,7 +6,6 @@
 [ext_resource type="Shader" path="res://scenes/enemies/gelatinous_cube/jelly.gdshader" id="jelly_shader"]
 [ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_animation.tres" id="attack_animation_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate_script"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/goo.tres" id="goo"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
@@ -216,6 +215,7 @@ _data = {
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_walk_clip"]
 animation = &"Walk"
 
@@ -228,44 +228,56 @@ nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
 nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
+
 [sub_resource type="AnimationNodeAnimation" id="anim_hit"]
 animation = &"Hit_A"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_dying"]
 animation = &"Death"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_dead"]
 animation = &"Dead"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_walk"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsMoving"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_idle"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "!IsMoving"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_hit"]
 advance_mode = 2
 advance_expression = "IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_hit"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_idle"]
 advance_mode = 2
 advance_expression = "!IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_dying"]
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_dying"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_dying"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_dying_dead"]
 switch_mode = 2
 advance_mode = 2
@@ -292,67 +304,56 @@ size = Vector3(2.75, 3, 2.75)
 height = 2.9
 radius = 1.3
 
-[node name="GelatinousCube" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape", "HealthPhases")]
-BodyShape = NodePath("CollisionShape3D")
+[node name="GelatinousCube" instance=ExtResource("1_base") node_paths=PackedStringArray("HealthPhases")]
 Definition = ExtResource("definition")
-ActionGate = NodePath("ActorActionGateComponent")
 HealthPhases = NodePath("HealthPhaseComponent")
 
-[node name="CubeModel" type="Node3D" parent="Pivot" index="0"]
+[node name="Model" type="Node3D" parent="Pivot"]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, 0)
 
-[node name="Body" type="Node3D" parent="Pivot/CubeModel"]
+[node name="Body" type="Node3D" parent="Pivot/Model"]
 
-[node name="Contents" parent="Pivot/CubeModel/Body" instance=ExtResource("contents")]
+[node name="Contents" parent="Pivot/Model/Body" instance=ExtResource("contents")]
 
-[node name="gelatinous_cube_contents" parent="Pivot/CubeModel/Body/Contents" index="0"]
+[node name="Item" parent="Pivot/Model/Body/Contents" index="0"]
 layers = 8
 
-[node name="Shell" parent="Pivot/CubeModel/Body" instance=ExtResource("shell")]
+[node name="Shell" parent="Pivot/Model/Body" instance=ExtResource("shell")]
 
-[node name="gelatinous_cube_shell" parent="Pivot/CubeModel/Body/Shell" index="0"]
+[node name="gelatinous_cube_shell" parent="Pivot/Model/Body/Shell" index="0"]
 layers = 8
 cast_shadow = 0
 material_override = SubResource("jelly")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Pivot/CubeModel"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Pivot/Model"]
 libraries = {
 &"": SubResource("clips")
 }
 
-[node name="EnemyBehaviorComponent" parent="." index="1"]
-
-[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
-root_node = NodePath("../../Pivot/CubeModel")
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = SubResource("sm")
-advance_expression_base_node = NodePath("..")
-anim_player = NodePath("../../Pivot/CubeModel/AnimationPlayer")
 
-[node name="TallActorVisibilityComponent" type="Node" parent="." index="3" node_paths=PackedStringArray("Actor")]
+[node name="TallActorVisibilityComponent" type="Node" parent="." node_paths=PackedStringArray("Actor")]
 script = ExtResource("tall_visibility")
 Actor = NodePath("..")
 
-[node name="HurtBoxComponent" parent="." index="6" node_paths=PackedStringArray("Poise")]
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 1.5, 0)
 ImpactSurface = ExtResource("goo")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent" index="0"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("box_hurt")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="8"]
+[node name="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 shape = SubResource("cylinder_body")
 
-[node name="CombatAnimationComponent" parent="." index="9"]
-AnimationPlayerPath = NodePath("../Pivot/CubeModel/AnimationPlayer")
-AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
+[node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
 
-[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
-script = ExtResource("gate_script")
+[node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
-AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [node name="WorldEffects" parent="."]
 scale = Vector3(2.6, 2.6, 2.6)
@@ -362,8 +363,7 @@ script = ExtResource("poise_script")
 Definition = ExtResource("poise_definition")
 ActionGate = NodePath("../ActorActionGateComponent")
 
-[node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
+[node name="MovementComponent" parent="."]
 process_physics_priority = 1
 RotationSpeed = 4.0
 MaxTurnRate = 80.0
@@ -376,13 +376,8 @@ position = Vector3(0, 3.9, 0)
 Poise = NodePath("../../PoiseComponent")
 HealthPhases = NodePath("../../HealthPhaseComponent")
 
-[node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate", "Movement")]
-ActionGate = NodePath("../ActorActionGateComponent")
+[node name="AttackController" parent="." node_paths=PackedStringArray("Movement")]
 Movement = NodePath("../MovementComponent")
-
-[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
@@ -413,5 +408,6 @@ script = ExtResource("phase_script")
 Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.5)
 
-[editable path="Pivot/CubeModel/Body/Contents"]
-[editable path="Pivot/CubeModel/Body/Shell"]
+[editable path="Pivot/Model/Body/Contents"]
+
+[editable path="Pivot/Model/Body/Shell"]

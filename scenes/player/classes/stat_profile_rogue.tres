@@ -8,4 +8,5 @@ CritChancePerDexterity = 0.02
 StrengthPerLevel = 0.2
 DexterityPerLevel = 0.5
 IntelligencePerLevel = 0.05
+ManaPerIntelligence = 4.0
 metadata/_custom_type_script = ExtResource("1_profile")

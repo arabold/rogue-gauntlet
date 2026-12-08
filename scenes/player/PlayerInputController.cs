@@ -145,11 +145,14 @@ public partial class PlayerInputController : Node
 		if (Player.IsPerformingAction)
 		{
 			MovementComponent.SetInputDirection(Vector3.Zero);
-			// A fresh primary press cancels a combo step's recovery into the next step.
-			if (_intents.IsPending(PlayerIntent.Primary, _clock) && ActionManager.TryChainPrimary())
+			// A fresh primary press cancels a combo step's recovery into the next step. A crossbow keeps its aim between
+			// shots: a press, or held J, cuts a shot's recovery into the next plain shot, and K (below) into the heavy shot.
+			if ((_intents.IsPending(PlayerIntent.Primary, _clock)
+				|| (Player.AttackController?.CanRefire == true && InputComponent.IsPrimaryActionPressed()))
+				&& ActionManager.TryChainPrimary())
 				_intents.TryConsume(PlayerIntent.Primary, _clock);
 
-			// Opposite wand handoff during recovery:
+			// Opposite wand handoff, or a crossbow's heavy shot, during recovery:
 			if (Player.AttackController?.Phase == ActorActionPhase.Recovery)
 			{
 				if (_intents.IsPending(PlayerIntent.Secondary, _clock) && ActionManager.TryPerformSecondary())

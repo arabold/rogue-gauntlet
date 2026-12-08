@@ -24,6 +24,13 @@
 [ext_resource type="Resource" path="res://scenes/items/armor/body/ranger_coat.tres" id="coat"]
 [ext_resource type="Resource" path="res://scenes/items/armor/shield/shield_round_wood.tres" id="shield"]
 [ext_resource type="Resource" path="res://scenes/items/armor/body/knight_armor.tres" id="plate"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_seeker.tres" id="bolt_seeker"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_triple.tres" id="bolt_triple"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_blast.tres" id="bolt_blast"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_fire.tres" id="bolt_fire"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_frost.tres" id="bolt_frost"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_shock.tres" id="bolt_shock"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_piercing.tres" id="bolt_piercing"]
 
 [sub_resource type="Resource" id="Entry_bread"]
 script = ExtResource("entry")
@@ -162,10 +169,63 @@ Id = "armor"
 Pool = SubResource("Pool_armor")
 Quantity = 1
 
+[sub_resource type="Resource" id="Entry_bolt_seeker"]
+script = ExtResource("entry")
+Item = ExtResource("bolt_seeker")
+Quantity = 6
+QuantitySpread = 0.3
+
+[sub_resource type="Resource" id="Entry_bolt_triple"]
+script = ExtResource("entry")
+Item = ExtResource("bolt_triple")
+Quantity = 6
+QuantitySpread = 0.3
+
+[sub_resource type="Resource" id="Entry_bolt_blast"]
+script = ExtResource("entry")
+Item = ExtResource("bolt_blast")
+Quantity = 6
+QuantitySpread = 0.3
+
+[sub_resource type="Resource" id="Entry_bolt_fire"]
+script = ExtResource("entry")
+Item = ExtResource("bolt_fire")
+Quantity = 6
+QuantitySpread = 0.3
+
+[sub_resource type="Resource" id="Entry_bolt_frost"]
+script = ExtResource("entry")
+Item = ExtResource("bolt_frost")
+Quantity = 6
+QuantitySpread = 0.3
+
+[sub_resource type="Resource" id="Entry_bolt_shock"]
+script = ExtResource("entry")
+Item = ExtResource("bolt_shock")
+Quantity = 6
+QuantitySpread = 0.3
+
+[sub_resource type="Resource" id="Entry_bolt_piercing"]
+script = ExtResource("entry")
+Item = ExtResource("bolt_piercing")
+Quantity = 6
+QuantitySpread = 0.3
+
+[sub_resource type="Resource" id="Pool_bolts"]
+script = ExtResource("pool")
+Items = [SubResource("Entry_bolt_seeker"), SubResource("Entry_bolt_triple"), SubResource("Entry_bolt_blast"), SubResource("Entry_bolt_fire"), SubResource("Entry_bolt_frost"), SubResource("Entry_bolt_shock"), SubResource("Entry_bolt_piercing")]
+
+[sub_resource type="Resource" id="Stock_bolts"]
+script = ExtResource("stock")
+Id = "bolts"
+Pool = SubResource("Pool_bolts")
+Quantity = 2
+DistinctItems = true
+
 [resource]
 script = ExtResource("script")
 DisplayName = "Quartermaster"
-Stock = [SubResource("Stock_food"), SubResource("Stock_potions"), SubResource("Stock_scroll"), SubResource("Stock_tool"), SubResource("Stock_weapon"), SubResource("Stock_armor")]
+Stock = [SubResource("Stock_food"), SubResource("Stock_potions"), SubResource("Stock_scroll"), SubResource("Stock_tool"), SubResource("Stock_weapon"), SubResource("Stock_armor"), SubResource("Stock_bolts")]
 CreationPolicy = ExtResource("policy")
 Pricing = ExtResource("pricing")
-Buys = 15
+Buys = 143

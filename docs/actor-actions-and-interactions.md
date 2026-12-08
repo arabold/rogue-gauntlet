@@ -18,7 +18,7 @@ Primary and secondary are dedicated inputs driven by the main-hand weapon: prima
 | --- | --- | --- |
 | Move | Continuous directional input | WASD or arrow keys |
 | Primary | Press or hold to repeat complete attacks at their normal cadence | J |
-| Secondary technique or spell | One request per new press; cooldown and mana as authored | K |
+| Secondary technique or spell | One request per new press; a technique's cooldown, a spell's mana | K |
 | Off-hand action | Guard while held, or the off-hand wand's spell | L |
 | Dodge | New press; direction from movement or facing | Space |
 | Interact | Hold on one focused target until its duration completes | E |
@@ -30,7 +30,7 @@ J and K attack even beside a chest, and an interaction press never attacks: ther
 
 ## Weapon techniques, spell weapons and classes
 
-Equipment supplies both weapon actions; the character learns nothing. A martial weapon's secondary is its heavy attack with a cooldown and no mana cost. Magic lives on wands and staves, each carrying one elemental spell chosen when the item is rolled and cast at the level its tier sets; there is no universal secondary spell. Class supplies starting stats and equipment, not a magic permission: any class can cast from a found wand, Intelligence sizes the mana pool, and a mage may swing an axe. [Spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves) owns missiles, casting, mana, cooldowns and focus lifetime, and [elemental spells](weapon-attack-system.md#elemental-spells) owns the roster and targeting.
+Equipment supplies both weapon actions; the character learns nothing. A martial weapon's secondary is its heavy attack with a cooldown and no mana cost. Magic lives on wands and staves, each holding one elemental spell crystal, rolled with the item and swapped from the pack, and cast at the level its tier sets; there is no universal secondary spell. Class supplies starting stats and equipment, not a magic permission: any class can cast from a found wand, Intelligence sizes the mana pool, and a mage may swing an axe. [Spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves) owns missiles, crystals, casting, mana and focus lifetime, and [elemental spells](weapon-attack-system.md#elemental-spells) owns the roster and targeting.
 
 Player spells and monster magic share `SpellDefinition`, spell effects and their targeting, interruption and contact rules. Wands, staves, scrolls, potions and innate monster actions are activation sources that each supply access, power, targets, timing and costs. A monster casts only an explicitly authored spell action, never one inferred from its species, and not every enemy casts.
 
