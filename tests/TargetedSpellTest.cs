@@ -285,6 +285,25 @@ public partial class TargetedSpellTest
 		return spell;
 	}
 
+	[TestCase]
+	public async Task DeadEnemiesOnScreenAreIgnoredByFireballAndDoNotBlockShots()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var dead = await SpawnTarget(runner, new Vector3(0, 0, -3), "DeadTarget");
+		var living = await SpawnTarget(runner, new Vector3(0, 0, -6), "LivingTarget");
+
+		dead.HealthComponent.TakeDamage(dead.HealthComponent.MaxHealth * 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(dead.IsDead && dead.IsInsideTree()).IsTrue();
+
+		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Fireball");
+		AssertBool(TestFactories.CastSpell(harness, "Fireball", 1)).IsTrue();
+		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
+
+		AssertFloat(living.HealthComponent.CurrentHealth).IsLess(50);
+	}
+
 	private static (ulong Frame, ulong Tick) Now() => (Engine.GetProcessFrames(), Engine.GetPhysicsFrames());
 
 	/// <summary>Spawns the case's target; the arena's practice target moves out of range so it takes no strikes.</summary>

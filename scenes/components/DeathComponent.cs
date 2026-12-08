@@ -51,6 +51,7 @@ public partial class DeathComponent : Node
 		owner.CollisionLayer = 0;
 		owner.CollisionMask = 1; // only collide with the floor
 		owner.SetPhysicsProcess(false);
+		DisableHurtBox(owner);
 		if (DeathEffect != null && IsInsideTree())
 		{
 			var effect = ScenePool.Spawn<Node3D>(DeathEffect, GetTree().CurrentScene ?? GetTree().Root);
@@ -99,6 +100,7 @@ public partial class DeathComponent : Node
 		owner.MovementComponent.Stop();
 		owner.CollisionLayer = 0;
 		owner.HurtBoxComponent.Invulnerable = true;
+		DisableHurtBox(owner);
 		var host = owner.WorldEffects;
 		var result = effect != null && host != null
 			? host.PlayBurstConfigured(effect, (uint)owner.GetInstanceId(), instance =>
@@ -113,6 +115,17 @@ public partial class DeathComponent : Node
 		{
 			if (GodotObject.IsInstanceValid(owner)) owner.QueueFree();
 		}
+	}
+
+	/// <summary>Takes the dead or departing actor's hurtbox out of physics queries without blocking inside contact signals.</summary>
+	private static void DisableHurtBox(Node owner)
+	{
+		HurtBoxComponent hurtBox = owner is EnemyBase enemy
+			? enemy.HurtBoxComponent
+			: owner?.GetNodeOrNull<HurtBoxComponent>("HurtBoxComponent");
+		if (!GodotObject.IsInstanceValid(hurtBox)) return;
+		hurtBox.SetDeferred(CollisionObject3D.PropertyName.CollisionLayer, 0u);
+		hurtBox.SetDeferred(Area3D.PropertyName.Monitorable, false);
 	}
 
 	/// <summary>Records the monster's spawn as cleared, so a reloaded floor does not respawn it; unsaved spawns have no id.</summary>
