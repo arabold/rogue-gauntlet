@@ -40,7 +40,8 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	/// <summary>Fraction of this weapon's damage contributed to main-hand attacks when dual-wielded in the off hand.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float OffhandDamageScale { get; set => SetValue(ref field, value); } = 0.5f;
 	[Export] public MeleeAttackProfile MeleeContact { get; set => SetValue(ref field, value); }
-	[Export] public OnHitStatusProfile[] OnHitStatuses { get; set => SetValue(ref field, value ?? []); } = [];
+	/// <summary>What the weapon's hits do besides damage, applied once they land; wearing it does nothing by itself.</summary>
+	[Export] public Effect[] HitEffects { get; set => SetValue(ref field, value ?? []); } = [];
 	/// <summary>Primary combo shared by the weapon family; null keeps a single repeated primary attack.</summary>
 	[Export] public AttackCombo PrimaryCombo { get; set => SetValue(ref field, value); }
 
@@ -60,14 +61,16 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	/// model's weapon kind).</summary>
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:m")] public float Knockback { get; set => SetValue(ref field, value); }
 
-	// Secondary Attack Configuration
+	// Secondary Attack Configuration. A melee weapon's secondary is its heavy attack: a slower blow on everything around
+	// the wielder, on a cooldown, harder than any primary combo step. The balance model's HEAVY prices these defaults
+	// and derives each melee weapon's SecondaryPerformDuration from its swing, so every kind gives up the same swings.
 	[Export] public StringName SecondaryAttackStyle { get; set => SetValue(ref field, value); } = "";
 	[Export] public MeleeAttackProfile SecondaryMeleeContact { get; set => SetValue(ref field, value); }
 	[Export] public AttackDefinition SecondaryCustomAttackDefinition { get; set => SetValue(ref field, value); }
 	[Export] public float SecondaryDelay { get; set => SetValue(ref field, value); } = 0.1f;
-	[Export] public float SecondaryPerformDuration { get; set => SetValue(ref field, value); } = 0.6f;
-	[Export] public float SecondaryCooldownDuration { get; set => SetValue(ref field, value); } = 1.0f;
-	[Export] public float SecondaryDamageMultiplier { get; set => SetValue(ref field, value); } = 1.5f;
+	[Export] public float SecondaryPerformDuration { get; set => SetValue(ref field, value); } = 0.9f;
+	[Export] public float SecondaryCooldownDuration { get; set => SetValue(ref field, value); } = 4.0f;
+	[Export] public float SecondaryDamageMultiplier { get; set => SetValue(ref field, value); } = 2.5f;
 
 	/// <summary>The secondary action this weapon assigns while held: its martial technique unless a subclass casts.</summary>
 	public virtual ICombatAttackAction CreateSecondaryAction() => new MartialTechniqueAction(this);
@@ -94,21 +97,18 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	}
 
 	private static MeleeAttackProfile _defaultSpinProfile;
-	private static MeleeAttackProfile _defaultSlash2hProfile;
+	private static MeleeAttackProfile _defaultSlamProfile;
 
+	/// <summary>
+	/// The heavy attack's contact: all around the wielder, a two-handed weapon's spin reaching farther than a one-handed
+	/// weapon's leaping slam.
+	/// </summary>
 	public virtual MeleeAttackProfile GetEffectiveSecondaryMeleeContact(MeleeAttackProfile fallback = null)
 	{
 		if (SecondaryMeleeContact != null) return SecondaryMeleeContact;
-		if (this is RangedWeapon) return null;
-		if (AttackStyle == "sword.2h.slash" || AttackStyle == "blunt.2h.chop")
-		{
-			return _defaultSpinProfile ??= GD.Load<MeleeAttackProfile>("res://scenes/attacks/melee_profiles/spin.tres");
-		}
-		if (_defaultSlash2hProfile == null)
-		{
-			_defaultSlash2hProfile = GD.Load<MeleeAttackProfile>("res://scenes/attacks/melee_profiles/slash_2h.tres");
-		}
-		return _defaultSlash2hProfile ?? fallback;
+		return (IsTwoHanded
+			? _defaultSpinProfile ??= GD.Load<MeleeAttackProfile>("res://scenes/attacks/melee_profiles/spin.tres")
+			: _defaultSlamProfile ??= GD.Load<MeleeAttackProfile>("res://scenes/attacks/melee_profiles/slam.tres")) ?? fallback;
 	}
 
 	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()

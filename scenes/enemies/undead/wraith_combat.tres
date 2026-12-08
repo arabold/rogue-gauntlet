@@ -20,12 +20,12 @@ Commit = 0.5
 resource_name = "Scythe sweep"
 script = ExtResource("action")
 Cooldown = 2.2
-MaximumRange = 2.6
+MaximumRange = 3.1
 Attack = SubResource("sweep_attack")
 Style = &"scythe.sweep"
 Duration = 0.78
-MinDamage = 10.0
-MaxDamage = 20.5
+MinDamage = 11.0
+MaxDamage = 23.0
 
 [resource]
 script = ExtResource("profile")

@@ -8,23 +8,32 @@ public partial class EnemyDefenseStrategy : Resource
 	[Export(PropertyHint.Range, "0,1,0.01")] public float GuardChance { get; set; }
 	[Export(PropertyHint.Range, "0,1,0.01")] public float DodgeChance { get; set; }
 	[Export(PropertyHint.Range, "0,1,0.01")] public float RiposteChance { get; set; } = .65f;
-	[Export] public float ReactionDelay { get; set; } = .04f;
+	/// <summary>
+	/// Seconds from seeing a melee wind-up to acting on it, drawn per wind-up between these, as a person's reactions vary.
+	/// A dodge after the wind-up is too late, so quick blows land more often than slow, telegraphed ones.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.01,suffix:s")] public float ReactionDelayMin { get; set; } = .2f;
+	[Export(PropertyHint.Range, "0,1,0.01,suffix:s")] public float ReactionDelayMax { get; set; } = .45f;
 	[Export] public float GuardPressureWindow { get; set; } = .85f;
 	[Export] public float MaxGuardDuration { get; set; } = 3.5f;
+	/// <summary>Seconds a lowered guard stays down: a guard holds its ground, so a monster advances open between guards.</summary>
+	[Export(PropertyHint.Range, "0,5,0.05,suffix:s")] public float GuardRest { get; set; } = 1f;
 	[Export] public bool CanDefendProjectiles { get; set; } = true;
 
 	/// <summary>
-	/// Unavailable capabilities leave their interval as no response; never reroll. When the observed attack is
-	/// not safe to guard (not Guardable, or BreaksGuard), the guard interval dodges instead if the actor can.
+	/// Unavailable capabilities leave their interval as no response; never reroll. An attack that is not safe to guard
+	/// (not Guardable, or BreaksGuard) meets the dodge chance alone: the guard interval stands and takes it, so a heavy
+	/// blow is the answer to a guard.
 	/// </summary>
 	public EnemyDefenseMode Choose(bool canGuard, bool canDodge, float roll, bool guardSafe = true)
 	{
 		if (roll < DodgeChance) return canDodge ? EnemyDefenseMode.Dodge : EnemyDefenseMode.None;
-		if (roll < DodgeChance + GuardChance)
-			return guardSafe ? (canGuard ? EnemyDefenseMode.GuardParry : EnemyDefenseMode.None)
-				: canDodge ? EnemyDefenseMode.Dodge : EnemyDefenseMode.None;
+		if (roll < DodgeChance + GuardChance && guardSafe) return canGuard ? EnemyDefenseMode.GuardParry : EnemyDefenseMode.None;
 		return EnemyDefenseMode.None;
 	}
+
+	/// <summary>A reaction delay between the fastest and the slowest, at <paramref name="roll"/> in [0, 1).</summary>
+	public float ReactionDelay(float roll) => Mathf.Lerp(ReactionDelayMin, ReactionDelayMax, roll);
 
 	/// <summary>Probabilities and timings, plus the wired guard/dodge capabilities and clips that nonzero chances need.</summary>
 	public void Validate(MonsterValidationContext context)
@@ -32,8 +41,9 @@ public partial class EnemyDefenseStrategy : Resource
 		context.Check(MonsterValidationContext.IsProbability(GuardChance) && MonsterValidationContext.IsProbability(DodgeChance)
 			&& MonsterValidationContext.IsProbability(RiposteChance) && GuardChance + DodgeChance <= 1,
 			"DefenseStrategy: probabilities must be in [0,1], with guard + dodge <= 1.");
-		context.Check(MonsterValidationContext.IsNonnegative(ReactionDelay) && MonsterValidationContext.IsPositive(GuardPressureWindow)
-			&& MonsterValidationContext.IsPositive(MaxGuardDuration), "DefenseStrategy: invalid delay or guard durations.");
+		context.Check(MonsterValidationContext.IsNonnegative(ReactionDelayMin) && ReactionDelayMax >= ReactionDelayMin
+			&& MonsterValidationContext.IsPositive(GuardPressureWindow) && MonsterValidationContext.IsPositive(MaxGuardDuration)
+			&& MonsterValidationContext.IsNonnegative(GuardRest), "DefenseStrategy: invalid reaction delays or guard durations.");
 		ValidateCapabilities(context);
 	}
 

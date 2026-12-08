@@ -1,0 +1,35 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/custom-items/crystals/crystal_ice.glb" id="1_glb"]
+[ext_resource type="Shader" path="res://scenes/items/crystals/spell_crystal.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crystal"]
+shader = ExtResource("2_shader")
+shader_parameter/color_deep = Color(0.2, 0.32, 0.52, 1)
+shader_parameter/color_mid = Color(0.1, 0.54, 0.84, 1)
+shader_parameter/color_light = Color(0.52, 0.74, 0.9, 1)
+shader_parameter/color_rim = Color(0.82, 0.93, 0.98, 1)
+shader_parameter/crystal_height = 0.72
+shader_parameter/surface_roughness = 0.1
+shader_parameter/surface_metallic = 0.08
+shader_parameter/specular_strength = 1.0
+shader_parameter/rim_power = 3.4
+shader_parameter/rim_strength = 0.85
+shader_parameter/glint_strength = 0.65
+shader_parameter/emission_strength = 0.48
+shader_parameter/shimmer_strength = 0.12
+shader_parameter/shimmer_speed = 0.7
+shader_parameter/shimmer_scale = 5.5
+shader_parameter/pulse_speed = 1.4
+shader_parameter/pulse_amount = 0.06
+
+[node name="CrystalIce" type="Node3D"]
+
+[node name="crystal_ice" parent="." instance=ExtResource("1_glb")]
+layers = 32
+
+[node name="Item" parent="crystal_ice" index="0"]
+layers = 32
+material_override = SubResource("ShaderMaterial_crystal")
+
+[editable path="crystal_ice"]

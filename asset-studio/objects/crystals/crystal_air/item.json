@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Crystal Air",
+  "backend": "procedural",
+  "builder": "crystal",
+  "design": {
+    "kind": "air"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "crease": 5,
+  "placement": {
+    "pivot": "ground",
+    "scale": 1.0
+  },
+  "budget": {
+    "triangles": 400,
+    "materials": 4,
+    "texture_size": 512
+  },
+  "colors": {
+    "deep": [34, 124, 120],
+    "body": [92, 202, 186],
+    "glow": [127, 227, 207]
+  },
+  "materials": {
+    "deep": {
+      "metallic": 0.10,
+      "roughness": 0.20,
+      "crease": 5,
+      "ramp": [[68, 178, 160], [16, 72, 78], [34, 124, 120]]
+    },
+    "body": {
+      "metallic": 0.06,
+      "roughness": 0.18,
+      "crease": 5,
+      "ramp": [[152, 236, 220], [42, 144, 134], [92, 202, 186]]
+    },
+    "glow": {
+      "emissive": true,
+      "flat": false,
+      "metallic": 0.0,
+      "roughness": 0.18,
+      "crease": 5,
+      "ramp": [[168, 242, 226], [52, 164, 150], [127, 227, 207]]
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-items/crystals/crystal_air.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Air spell crystal: shared upright emerald-cut gem with airy teal palette anchored on ElementPalette Air #7fe3cf."
+  }
+}

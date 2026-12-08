@@ -4,23 +4,28 @@
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
-[ext_resource type="Script" path="res://scenes/attacks/OnHitStatusProfile.cs" id="on_hit"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_cleave_contact.tres" id="cleave_contact"]
-[ext_resource type="Resource" path="res://scenes/buffs/demon_burn.tres" id="burn"]
 [ext_resource type="Texture2D" path="res://scenes/combat/cue_icons/fireball.svg" id="fire_icon"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_call_imps_spell.tres" id="call_imps_spell"]
 
-[sub_resource type="Resource" id="burn_on_hit"]
-script = ExtResource("on_hit")
-Effect = ExtResource("burn")
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/burning.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Look = ExtResource("fx_1")
+HitShare = 0.25
+Element = 1
+Ticks = 2.0
+Seconds = 1.5
 
 [sub_resource type="Resource" id="cleave_swing"]
 script = ExtResource("attack_definition")
 WindUpIcon = ExtResource("fire_icon")
 MeleeContact = ExtResource("cleave_contact")
-OnHitStatuses = [SubResource("burn_on_hit")]
+Effects = [SubResource("effect_3")]
+Element = 1
 PoiseDamage = 30.0
 Knockback = 2.0
 HitStopDuration = 0.06
@@ -32,20 +37,20 @@ Commit = 0.5
 resource_name = "Cleave"
 script = ExtResource("attack_action")
 Cooldown = 2.4
-MaximumRange = 4.0
+MaximumRange = 5.4
 MaximumStartAngle = 45.0
 Attack = SubResource("cleave_swing")
 Style = &"cleave"
 Duration = 1.5
-MinDamage = 11.0
-MaxDamage = 23.0
+MinDamage = 12.5
+MaxDamage = 26.0
 
 [sub_resource type="Resource" id="call_imps"]
 resource_name = "Call Imps"
 script = ExtResource("spell_action")
 Priority = 1
 Cooldown = 12.0
-MaximumRange = 8.0
+MaximumRange = 9.5
 Spell = ExtResource("call_imps_spell")
 Style = &"summon"
 Duration = 1.9

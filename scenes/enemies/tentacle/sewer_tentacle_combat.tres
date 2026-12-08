@@ -29,8 +29,8 @@ UsesAttackSlot = false
 Attack = SubResource("slam_attack")
 Style = &"tentacle.slam"
 Duration = 1.4
-MinDamage = 10.0
-MaxDamage = 21.5
+MinDamage = 11.0
+MaxDamage = 23.5
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack_definition")
@@ -51,8 +51,8 @@ UsesAttackSlot = false
 Attack = SubResource("sweep_attack")
 Style = &"tentacle.sweep"
 Duration = 0.95
-MinDamage = 6.5
-MaxDamage = 14.0
+MinDamage = 7.5
+MaxDamage = 15.0
 
 [sub_resource type="Resource" id="erupt_attack"]
 script = ExtResource("attack_definition")
@@ -74,8 +74,8 @@ UsesAttackSlot = false
 Attack = SubResource("erupt_attack")
 Style = &"tentacle.erupt"
 Duration = 1.083
-MinDamage = 8.0
-MaxDamage = 16.0
+MinDamage = 9.0
+MaxDamage = 17.5
 
 [resource]
 script = ExtResource("profile")

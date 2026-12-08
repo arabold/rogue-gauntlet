@@ -36,6 +36,10 @@ public static class CombatAllegiance
 		return (IsPlayerAllied(a) && IsMonsterHostile(b)) || (IsMonsterHostile(a) && IsPlayerAllied(b));
 	}
 
+	/// <summary>True when <paramref name="a"/> and <paramref name="b"/> fight on the same side; a node on neither side has no allies.</summary>
+	public static bool AreAllied(Node a, Node b) =>
+		(IsPlayerAllied(a) && IsPlayerAllied(b)) || (IsMonsterHostile(a) && IsMonsterHostile(b));
+
 	/// <summary>Appends every living-group opposing <see cref="Node3D"/> candidate for <paramref name="actor"/> into <paramref name="results"/> without LINQ allocations.</summary>
 	public static void CollectHostileCandidates(SceneTree tree, Node actor, List<Node3D> results)
 	{

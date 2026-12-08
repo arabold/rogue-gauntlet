@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="base"]
+[ext_resource type="Material" path="res://scenes/items/bolts/materials/fletching_triple.tres" id="fletching"]
+
+[node name="TripleBolt" instance=ExtResource("base")]
+
+
+[node name="arrow" parent="Pivot" index="1"]
+surface_material_override/2 = ExtResource("fletching")

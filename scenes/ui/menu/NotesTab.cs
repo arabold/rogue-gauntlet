@@ -169,9 +169,9 @@ public partial class NotesTab : RunMenuTab, ILogSink
 			MouseFilter = MouseFilterEnum.Pass,
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			Text = HudMessageFeed.FormatMessageBbcode(entry.Message, HudMessageFeed.DefaultKeywordColor),
+			Text = HudMessageFeed.FormatMessageBbcode(entry.Message),
 		};
-		label.AddThemeColorOverride(ThemeDefaultColor, HudMessageFeed.DefaultColorFor(entry.Severity));
+		label.AddThemeColorOverride(ThemeDefaultColor, GamePalette.Feed(entry.Severity));
 		Entries.AddChild(label);
 	}
 

@@ -57,11 +57,27 @@ public partial class MonsterDefinition : Resource
 	[Export(PropertyHint.Range, "0,20,0.1,or_greater")] public float MoveSpeed { get; set; } = 3.2f;
 	/// <summary>Base damage reduction before buffs; the hurtbox rolls it against every physical hit (elemental damage passes armor).</summary>
 	[Export(PropertyHint.Range, "0,100,0.5,or_greater")] public float Armor { get; set; }
-	[Export(PropertyHint.Range, "0,10000,1,or_greater")] public float MaxMana { get; set; }
-	[Export(PropertyHint.Range, "0,50,0.1,or_greater")] public float ManaRegenPerSecond { get; set; }
+	/// <summary>
+	/// A monster resists what it is (<see cref="ResistanceRules"/>), from −50% to +50% and never immune: a fiery
+	/// imp fire +0.5 and water −0.5. The monster review sets each.
+	/// </summary>
+	[Export(PropertyHint.Range, "-0.5,0.5,0.05")] public float FireResistance { get; set; }
+	[Export(PropertyHint.Range, "-0.5,0.5,0.05")] public float EarthResistance { get; set; }
+	[Export(PropertyHint.Range, "-0.5,0.5,0.05")] public float AirResistance { get; set; }
+	[Export(PropertyHint.Range, "-0.5,0.5,0.05")] public float WaterResistance { get; set; }
 	/// <summary>What the monster drops on death and how often.</summary>
 	[Export] public LootDropProfile Loot { get; set; }
 	[Export] public EnemyBehaviorProfile Behavior { get; set; }
+
+	/// <summary>The authored resistance to <paramref name="element"/>; physical damage has none.</summary>
+	public float Resistance(DamageElement element) => element switch
+	{
+		DamageElement.Fire => FireResistance,
+		DamageElement.Earth => EarthResistance,
+		DamageElement.Air => AirResistance,
+		DamageElement.Water => WaterResistance,
+		_ => 0,
+	};
 
 	/// <summary>The balance model owns <see cref="ThreatLevel"/>, so the Inspector shows it without letting it be edited.</summary>
 	public override void _ValidateProperty(Godot.Collections.Dictionary property)
@@ -82,8 +98,9 @@ public partial class MonsterDefinition : Resource
 		context.Check(MonsterValidationContext.IsPositive(MaxHealth), "Definition.MaxHealth: must be positive and finite.");
 		context.Check(MonsterValidationContext.IsNonnegative(MoveSpeed), "Definition.MoveSpeed: must be nonnegative and finite.");
 		context.Check(MonsterValidationContext.IsNonnegative(Armor), "Definition.Armor: must be nonnegative and finite.");
-		context.Check(MonsterValidationContext.IsNonnegative(MaxMana) && MonsterValidationContext.IsNonnegative(ManaRegenPerSecond),
-			"Definition.MaxMana and ManaRegenPerSecond must be nonnegative and finite.");
+		foreach (var element in ResistanceRules.Elements)
+			context.Check(Mathf.Abs(Resistance(element)) <= ResistanceRules.MonsterLimit,
+				$"Definition.{element}Resistance: must lie within ±{ResistanceRules.MonsterLimit:P0}.");
 		if (context.Check(Behavior != null, "Definition.Behavior: assign a behavior Resource."))
 			using (context.Scope("Behavior")) Behavior.Validate(context);
 	}

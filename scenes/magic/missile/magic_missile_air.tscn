@@ -5,8 +5,8 @@
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="ribbon_shader"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_ramp.tres" id="ramp"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_spark_life.tres" id="spark_life"]
+[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_wind_ramp.tres" id="ramp"]
+[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_wind_spark_life.tres" id="spark_life"]
 
 [sub_resource type="ShaderMaterial" id="core_material"]
 shader = ExtResource("core_shader")
@@ -48,7 +48,7 @@ lifetime = 0.25
 process_material = SubResource("garnish_process")
 
 [node name="Light" parent="Pivot" index="3"]
-light_color = Color(0.46, 0.6, 1, 1)
+light_color = Color(0.69, 0.95, 0.89, 1)
 
 [node name="Trail" parent="." index="1"]
 material_override = SubResource("ribbon_material")

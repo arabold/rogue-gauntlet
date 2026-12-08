@@ -4,9 +4,9 @@ Status: proposed (2026-11-30). Every monster gets a small, readable attack kit d
 
 ## Kit rules
 
-1. **One attack, at most two.** A second attack must do something the first cannot: reach (a charge, a web) or break a guard (a smash). A shooter's or caster's second is a **shove**: fast, weak and knocking the hero back, so it regains its distance instead of standing helpless. Movement (rushes, lunges, swoops, pounces, blinks), ambush openers and one support spell (a heal or a ward) do not count. Gatekeepers may have three.
+1. **One attack, at most two.** A second attack must do something the first cannot: reach (a charge, a web) or break a guard (a smash). A shooter's or caster's second is a **shove**: fast, weak and knocking the hero back, so it regains its distance instead of standing helpless. Movement (rushes, lunges, swoops, pounces, blinks), ambush openers and one support spell (a heal or a ward) do not count. Gatekeepers grow a larger kit with depth ([monster review](monster-review.md#gatekeeper-kits)).
 2. **One payload per attack.** An attack carries at most one status: venom, confusion, blindness, chill, burning, a hold, rust, sap, drain or theft. The payload, not a second attack, makes a monster distinct, and across a realm's cast the payloads differ ([threat variety](realm-monster-roster-plan.md#threat-variety)).
-3. **Phases change tempo, not actions.** A gatekeeper's phase speeds its attacks through the combat profile's per-phase scales and `HealthPhaseCondition` weight modifiers ([health phases](../monster-authoring-design.md#health-phases)), instead of a second copy of an action.
+3. **Phases change tempo and may unlock one ability, never a second copy of an action** ([monster review](monster-review.md#gatekeeper-kits)). A gatekeeper's phase speeds its attacks through the combat profile's per-phase scales and `HealthPhaseCondition` weight modifiers ([health phases](../monster-authoring-design.md#health-phases)), instead of a second copy of an action.
 
 ## Attack kinds
 
@@ -44,7 +44,7 @@ Only the monsters whose kit changes; *open* marks a choice still to make.
 | Ghoul | Rake, rising claw | Rake | Merge the two claws |
 | Nymph | Jab, kick, blink | Steal (a weak jab); escape | A nuisance, not a fighter: drop the kick, and once her touch lands she runs, whether or not she took anything |
 | Orc warrior | Chop, diagonal cut, sweep | Chop, sweep | Drop the diagonal cut, a second chop |
-| Orc shaman | Earth volley, regenerate, haste, instant heal | Earth volley, shove (staff), regenerate | Drop haste (the captain's rally leads) and the instant heal |
+| Orc shaman | Earth volley, haste | Earth volley, shove (staff), Stoneskin | Haste gives way to Stoneskin ([monster review](monster-review.md#prison)); regenerate and the instant heal are gone |
 | Orc captain | Chop, sweep, shield bash, rally | Chop, shield bash, rally | Drop the sweep (the warrior's) |
 | Sewer tentacle | Erupt, sweep, slam | Erupt (opener) that grasps, slam | Make it dangerous: its eruption grasps the hero on the bank ([grasp](realm-monster-roster-plan.md#capabilities)), a root it keeps with a squeeze until its poise breaks, while its slams land. Drop the sweep |
 | Chest mimic | Chomp, tongue lash | Surprise chomp (opener), chomp | Add a Heavy surprise chomp as the hero tries to open it, with a short creak of the lid as its tell; drop the lash |

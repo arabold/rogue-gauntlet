@@ -41,6 +41,21 @@ public partial class ScenePool : Node
 		return Instance.SpawnInternal<T>(scene, parent);
 	}
 
+	/// <summary>
+	/// Spawns a world-space effect into the current scene at <paramref name="position"/>, facing
+	/// <paramref name="facing"/> when it has one. Null for a missing scene or a <paramref name="near"/> outside the tree.
+	/// </summary>
+	public static T SpawnAt<T>(PackedScene scene, Node near, Vector3 position, Vector3 facing = default) where T : Node3D
+	{
+		if (scene == null || near?.IsInsideTree() != true) return null;
+		SceneTree tree = near.GetTree();
+		T effect = Spawn<T>(scene, tree.CurrentScene ?? tree.Root);
+		effect.GlobalPosition = position;
+		if (facing.LengthSquared() > 0.0001f) effect.LookAt(position + facing, Vector3.Up);
+		effect.ResetPhysicsInterpolation();
+		return effect;
+	}
+
 	public static void Despawn(Node node)
 	{
 		if (node == null || !GodotObject.IsInstanceValid(node))

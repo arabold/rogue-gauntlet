@@ -26,11 +26,11 @@ Full-screen overlays cover the play focus, darkness, blindness, poison, near dea
 - `StatusScreenEffectDriver` maps `Conditions` (condition → intensity) to an effect and follows the strongest active one. It fades up (`FadeInTime`) when a condition starts or a stronger one takes over, and fades down (`FadeOutTime`) after one ends. This is how confusion shows a faint version of the poison overlay without a separate effect.
 - `DarknessScreenEffectDriver` follows `PlayerLight`'s unlit-darkness signal (see [portable lights](stats-and-itemization.md#portable-light-equipment)).
 
-Status sources never touch effects. A buff declares the condition it imposes in `Buff.Condition`, and `BuffController` notifies observers whenever its buffs change (see [status conditions](stats-and-itemization.md#buffs-and-status-conditions)). Poison potions, poisoned food and venom carry `poisoned`, Potions of Blindness `blinded` and Potions of Confusion `confused`, all under `scenes/buffs/conditions/`. Each overlay therefore appears exactly when its status applies; an unidentified potion or a poisoned apple reveals nothing before it is used. Curing blindness fades its overlay out.
+Status sources never touch effects. An effect entry names the look it shows (`LastingEffect.Look`), and `BuffController` notifies observers whenever its activations change (see [status conditions](stats-and-itemization.md#buffs-and-status-conditions)). Poison potions, poisoned food and venom carry `poisoned`, Potions of Blindness `blinded` and Potions of Confusion `confused`, all under `scenes/buffs/conditions/`. Each overlay therefore appears exactly when its status applies; an unidentified potion or a poisoned apple reveals nothing before it is used. Curing blindness fades its overlay out.
 
-To give a status a screen effect: create its condition `.tres` under `scenes/buffs/conditions/`, set it on the buffs that impose it, then add the condition to an existing driver's `Conditions`, or add the effect scene and a new `StatusScreenEffectDriver` to `screen_effects.tscn` and list the driver in `StatusDrivers`. No code is needed.
+To give a status a screen effect: create its look `.tres` under `scenes/buffs/conditions/`, set it on the entries that impose it, then add the condition to an existing driver's `Conditions`, or add the effect scene and a new `StatusScreenEffectDriver` to `screen_effects.tscn` and list the driver in `StatusDrivers`. No code is needed.
 
-Two statuses act through player components rather than screen effects: `ConfusionComponent` turns the hero's movement off course while `confused`, and `TimeScaleComponent` slows the whole game while a `TimeScaleBuff` (Slowness) is active.
+Two states act through actor components rather than screen effects: `ConfusionComponent` turns the hero's movement off course while Confused, and `SlowStatusComponent` halves the hero's speed while Slowed (Potions of Slowness).
 
 ## Harness
 

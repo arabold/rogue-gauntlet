@@ -1,0 +1,254 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/PooledVfxBurst.cs" id="1_burst"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/claw_swing.gdshader" id="2_swing"]
+[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/claw_arc.gdshader" id="3_claw"]
+
+[sub_resource type="FastNoiseLite" id="Noise_claw"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_claw"]
+generate_mipmaps = false
+noise = SubResource("Noise_claw")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="Mat_swing"]
+shader = ExtResource("2_swing")
+shader_parameter/primary_color = Color(1, 0.94, 0.9, 1)
+shader_parameter/secondary_color = Color(0.85, 0.16, 0.16, 1)
+shader_parameter/tertiary_color = Color(0.24, 0.03, 0.03, 1)
+shader_parameter/emission = 2.0
+shader_parameter/noise_texture = SubResource("NoiseTex_claw")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(1, 0)
+shader_parameter/noise_shape = 1.0
+shader_parameter/swing_center = 0.9
+shader_parameter/edge_position = 0.05
+shader_parameter/edge_hardness = 0.8
+shader_parameter/swing_factor = 0.0
+
+[sub_resource type="PlaneMesh" id="Mesh_swing"]
+size = Vector2(3, 3)
+
+[sub_resource type="ShaderMaterial" id="Mat_claw"]
+shader = ExtResource("3_claw")
+shader_parameter/primary_color = Color(1, 0.94, 0.9, 1)
+shader_parameter/secondary_color = Color(0.85, 0.16, 0.16, 1)
+shader_parameter/emission = 2.1
+shader_parameter/claw_factor = 0.0
+
+[sub_resource type="TorusMesh" id="Mesh_claw"]
+inner_radius = 1.3
+outer_radius = 1.5
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualPivot/Claw1:material_override:shader_parameter/claw_factor")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("VisualPivot/Swing1:material_override:shader_parameter/swing_factor")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("VisualPivot/Claw2:material_override:shader_parameter/claw_factor")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("VisualPivot/Claw3:material_override:shader_parameter/claw_factor")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("VisualPivot/Swing2:material_override:shader_parameter/swing_factor")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("VisualPivot/Swing3:material_override:shader_parameter/swing_factor")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_main"]
+resource_name = "main"
+length = 0.4
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualPivot/Claw1:material_override:shader_parameter/claw_factor")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.38),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [0.0, 0.9999]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("VisualPivot/Swing1:material_override:shader_parameter/swing_factor")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.38),
+"transitions": PackedFloat32Array(0.6, 1),
+"update": 0,
+"values": [0.0, 0.9999]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("VisualPivot/Claw2:material_override:shader_parameter/claw_factor")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.38),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [0.0, 0.9999]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("VisualPivot/Claw3:material_override:shader_parameter/claw_factor")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.38),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [0.0, 0.9999]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("VisualPivot/Swing2:material_override:shader_parameter/swing_factor")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.38),
+"transitions": PackedFloat32Array(0.6, 1),
+"update": 0,
+"values": [0.0, 0.9999]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("VisualPivot/Swing3:material_override:shader_parameter/swing_factor")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.38),
+"transitions": PackedFloat32Array(0.6, 1),
+"update": 0,
+"values": [0.0, 0.9999]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_claw"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"main": SubResource("Animation_main")
+}
+
+[node name="ClawSlash" type="Node3D"]
+script = ExtResource("1_burst")
+Lifetime = 0.45
+PrimaryColor = Color(1, 0.94, 0.9, 1)
+SecondaryColor = Color(0.85, 0.16, 0.16, 1)
+LightColor = Color(1, 0.35, 0.25, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_claw")
+
+[node name="VisualPivot" type="Node3D" parent="."]
+transform = Transform3D(-2.7101e-08, 0, 0.62, 0, 0.62, 0, -0.62, 0, -2.7101e-08, 0, 0, 0)
+
+[node name="Swing1" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(0.939693, 0, 0.34202, 0.34202, -4.37114e-08, -0.939693, 1.49502e-08, 1, -4.10753e-08, 0, 0, 0)
+rotation_order = 1
+material_override = SubResource("Mat_swing")
+cast_shadow = 0
+mesh = SubResource("Mesh_swing")
+
+[node name="Swing2" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(0.845723, 0, 0.307818, 0.307818, -3.93403e-08, -0.845723, 1.34552e-08, 0.9, -3.69677e-08, 0, 0, 0.3)
+rotation_order = 1
+material_override = SubResource("Mat_swing")
+cast_shadow = 0
+mesh = SubResource("Mesh_swing")
+
+[node name="Swing3" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(0.845723, 0, 0.307818, 0.307818, -3.93403e-08, -0.845723, 1.34552e-08, 0.9, -3.69677e-08, 0, 0, -0.3)
+rotation_order = 1
+material_override = SubResource("Mat_swing")
+cast_shadow = 0
+mesh = SubResource("Mesh_swing")
+
+[node name="Claw1" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(0.866025, 0, 0.5, 0.5, -4.37114e-08, -0.866025, 2.18557e-08, 1, -3.78552e-08, 0, 0, 0)
+rotation_order = 1
+material_override = SubResource("Mat_claw")
+cast_shadow = 0
+mesh = SubResource("Mesh_claw")
+
+[node name="Claw2" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(0.779423, 0, 0.45, 0.45, -3.93403e-08, -0.779423, 1.96701e-08, 0.9, -3.40697e-08, 0, 0, 0.3)
+rotation_order = 1
+material_override = SubResource("Mat_claw")
+cast_shadow = 0
+mesh = SubResource("Mesh_claw")
+
+[node name="Claw3" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(0.779423, 0, 0.45, 0.45, -3.93403e-08, -0.779423, 1.96701e-08, 0.9, -3.40697e-08, 0, 0, -0.3)
+rotation_order = 1
+material_override = SubResource("Mat_claw")
+cast_shadow = 0
+mesh = SubResource("Mesh_claw")

@@ -1,0 +1,163 @@
+{
+  "key": "crystals/crystal_fire",
+  "inputs": "633d36462da4e7aba6650f8cb6bf5b49047e80ed7fa941678570be9c4de7f3f7",
+  "files": {
+    "crystal_fire.glb": "e663b228f8e70b348da63aba0fc802b46851fe4376b722c3a63988d702e5167b",
+    "lineup.png": "cd4dcb5ef0ac8659675dd2fca05b573efedd966ef37287b59147406cf14e32a7"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 76,
+      "bounds": [
+        [
+          -0.2113979160785675,
+          0.0,
+          -0.16225717961788177
+        ],
+        [
+          0.2113979160785675,
+          0.7200000286102295,
+          0.16225717961788177
+        ]
+      ],
+      "dimensions": [
+        0.422795832157135,
+        0.7200000286102295,
+        0.32451435923576355
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05071899192681129
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Crystal Fire",
+      "backend": "procedural",
+      "builder": "crystal",
+      "design": {
+        "kind": "fire"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "crease": 5,
+      "placement": {
+        "pivot": "ground",
+        "scale": 1.0
+      },
+      "budget": {
+        "triangles": 400,
+        "materials": 4,
+        "texture_size": 512
+      },
+      "colors": {
+        "deep": [
+          126,
+          38,
+          14
+        ],
+        "body": [
+          224,
+          96,
+          32
+        ],
+        "glow": [
+          255,
+          160,
+          82
+        ]
+      },
+      "materials": {
+        "deep": {
+          "metallic": 0.05,
+          "roughness": 0.28,
+          "crease": 5,
+          "ramp": [
+            [
+              186,
+              68,
+              24
+            ],
+            [
+              68,
+              18,
+              8
+            ],
+            [
+              126,
+              38,
+              14
+            ]
+          ]
+        },
+        "body": {
+          "metallic": 0.05,
+          "roughness": 0.22,
+          "crease": 5,
+          "ramp": [
+            [
+              252,
+              142,
+              60
+            ],
+            [
+              150,
+              48,
+              16
+            ],
+            [
+              224,
+              96,
+              32
+            ]
+          ]
+        },
+        "glow": {
+          "emissive": true,
+          "flat": false,
+          "metallic": 0.0,
+          "roughness": 0.22,
+          "crease": 5,
+          "ramp": [
+            [
+              255,
+              200,
+              132
+            ],
+            [
+              208,
+              76,
+              20
+            ],
+            [
+              255,
+              160,
+              82
+            ]
+          ]
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-items/crystals/crystal_fire.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Fire spell crystal: shared upright emerald-cut gem with fiery orange facet palette anchored on ElementPalette Fire #ffbc79."
+      }
+    }
+  }
+}

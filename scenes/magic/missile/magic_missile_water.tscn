@@ -48,7 +48,7 @@ lifetime = 0.45
 process_material = SubResource("garnish_process")
 
 [node name="Light" parent="Pivot" index="3"]
-light_color = Color(0.32, 0.84, 1, 1)
+light_color = Color(0.1, 0.54, 0.84, 1)
 
 [node name="Trail" parent="." index="1"]
 material_override = SubResource("ribbon_material")

@@ -12,6 +12,8 @@ public partial class ActorActionGateComponent : Node
 	[Signal] public delegate void ActionInterruptedEventHandler(int kind, int reason);
 	[Signal] public delegate void StaggerStartedEventHandler(float duration);
 	[Signal] public delegate void StaggerEndedEventHandler();
+	/// <summary>The first status lock began or the last one ended (<see cref="IsStatusLocked"/>).</summary>
+	[Signal] public delegate void StatusLockChangedEventHandler(bool locked);
 
 	public ActorActionKind CurrentKind { get; private set; } = ActorActionKind.None;
 	public ActorActionPhase CurrentPhase { get; private set; } = ActorActionPhase.None;
@@ -29,26 +31,20 @@ public partial class ActorActionGateComponent : Node
 	/// </summary>
 	[Export] public bool RecoveryCancels { get; set; }
 	public bool Disabled { get; private set; }
-	private readonly System.Collections.Generic.Dictionary<object, bool> _statusLocks = [];
+	private readonly System.Collections.Generic.HashSet<object> _statusLocks = [];
 	public bool IsStatusLocked => _statusLocks.Count > 0;
-	public bool IsHardStatusLocked => _statusLocks.ContainsValue(true);
 
 	/// <summary>
 	/// Stops actions for as long as at least one independent status owns a lock. An unstoppable action runs on and the
-	/// lock ends it when its uninterruptible window closes. A hard lock ends it immediately.
+	/// lock ends it when its uninterruptible window closes.
 	/// </summary>
-	public void SetStatusLock(object owner, bool locked, bool hard = false)
+	public void SetStatusLock(object owner, bool locked)
 	{
 		if (owner == null) return;
-		if (!locked)
-		{
-			_statusLocks.Remove(owner);
-			return;
-		}
-		bool alreadyLocked = _statusLocks.TryGetValue(owner, out bool wasHard);
-		_statusLocks[owner] = hard;
-		if ((!alreadyLocked && !IsUnstoppable) || (hard && !wasHard))
-			CancelCurrent(ActionInterruptReason.Invalidated);
+		bool was = IsStatusLocked;
+		if (!locked) _statusLocks.Remove(owner);
+		else if (_statusLocks.Add(owner) && !IsUnstoppable) CancelCurrent(ActionInterruptReason.Invalidated);
+		if (IsStatusLocked != was) EmitSignalStatusLockChanged(IsStatusLocked);
 	}
 	public float StaggerRemaining => _staggerRemaining;
 
@@ -82,7 +78,7 @@ public partial class ActorActionGateComponent : Node
 
 	/// <summary>
 	/// True while the current action's armor is uninterruptible (<see cref="AttackDefinition.Interruptible"/>).
-	/// The gate refuses stagger and replacement actions. A hard status lock or death ends it immediately.
+	/// The gate refuses stagger and replacement actions. Death ends it immediately.
 	/// </summary>
 	public bool IsUnstoppable { get; private set; }
 
@@ -165,11 +161,17 @@ public partial class ActorActionGateComponent : Node
 		}
 	}
 
+	/// <summary>
+	/// Take the actor's action if the current one yields to <paramref name="kind"/>. A <paramref name="refire"/> is the next
+	/// shot of a weapon that holds its aim (<see cref="AttackController.CanRefire"/>): with recovery cancels it may also
+	/// replace the other attack kind's recovery, so a plain shot follows a special one and back.
+	/// </summary>
 	public ActorActionRequestResult TryAcquire(
 		ActorActionKind kind,
 		ActorActionPhase phase,
 		Action<ActionInterruptReason> onInterrupted,
-		out ActorActionLease lease)
+		out ActorActionLease lease,
+		bool refire = false)
 	{
 		lease = ActorActionLease.None;
 
@@ -180,7 +182,7 @@ public partial class ActorActionGateComponent : Node
 			return ActorActionRequestResult.InvalidDefinition;
 		}
 
-		if (IsUnstoppable || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels))
+		if (IsUnstoppable || !CanTransition(CurrentKind, CurrentPhase, kind, RecoveryCancels, refire))
 		{
 			return ActorActionRequestResult.Busy;
 		}
@@ -248,12 +250,16 @@ public partial class ActorActionGateComponent : Node
 			&& lease.Kind == CurrentKind;
 	}
 
-	/// <summary>The transition table; see <see cref="RecoveryCancels"/> for the recovery entries.</summary>
+	/// <summary>
+	/// The transition table; see <see cref="RecoveryCancels"/> for the recovery entries and <see cref="TryAcquire"/> for a
+	/// <paramref name="refire"/>.
+	/// </summary>
 	public static bool CanTransition(
 		ActorActionKind currentKind,
 		ActorActionPhase currentPhase,
 		ActorActionKind newKind,
-		bool recoveryCancels)
+		bool recoveryCancels,
+		bool refire = false)
 	{
 		if (currentKind == ActorActionKind.None) return true;
 
@@ -265,14 +271,16 @@ public partial class ActorActionGateComponent : Node
 		if (currentKind == ActorActionKind.ItemUse) return false;
 
 		// Wind-up yields to dodge or guard and recovery to dodge; active contact stays committed. With recovery
-		// cancels, guard may also replace recovery, and the next primary step may replace primary recovery.
+		// cancels, guard may also replace recovery, the next primary step may replace primary recovery, and a refire may
+		// replace either attack kind's recovery.
 		if (currentKind == ActorActionKind.PrimaryAttack || currentKind == ActorActionKind.SecondaryTechnique)
 		{
 			return currentPhase switch
 			{
 				ActorActionPhase.WindUp => newKind is ActorActionKind.Dodge or ActorActionKind.Guard,
 				ActorActionPhase.Recovery => newKind == ActorActionKind.Dodge
-					|| (recoveryCancels && (newKind == ActorActionKind.Guard || newKind == currentKind)),
+					|| (recoveryCancels && (newKind == ActorActionKind.Guard || newKind == currentKind
+						|| (refire && newKind is ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique))),
 				_ => false
 			};
 		}

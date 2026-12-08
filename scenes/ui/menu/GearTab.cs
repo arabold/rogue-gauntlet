@@ -7,7 +7,8 @@ using System.Linq;
 /// thing in the pack on the right. Standing on a worn slot dims the gear that does not fit it. Choosing an empty slot
 /// moves to the first thing that does, and gear equipped from there goes into that slot; otherwise gear goes where it
 /// belongs, a hand item to the main hand unless the off hand is asked for. The hero is a <see cref="HeroShowcase"/>
-/// on the run's inventory, so it changes as gear does.
+/// on the run's inventory, so it changes as gear does. The crossbow's loaded bolts have a worn slot of their own and
+/// their stacks join the list, so switching them works like changing gear: choose the slot, then Load another stack.
 /// </summary>
 public partial class GearTab : RunMenuTab
 {
@@ -19,6 +20,8 @@ public partial class GearTab : RunMenuTab
 	[Export] public ItemSlotPanel LeftRingSlot { get; set; }
 	[Export] public ItemSlotPanel AmuletSlot { get; set; }
 	[Export] public ItemSlotPanel RightRingSlot { get; set; }
+	/// <summary>The loaded bolts (<see cref="Inventory.LoadedBolts"/>), shown by their effect icon and count.</summary>
+	[Export] public ItemSlotPanel BoltsSlot { get; set; }
 
 	[ExportGroup("Hero")]
 	[Export] public HeroShowcase Hero { get; set; }
@@ -37,6 +40,8 @@ public partial class GearTab : RunMenuTab
 	[Export] public Label DamageLabel { get; set; }
 	[Export] public Label ArmorLabel { get; set; }
 	[Export] public Label CritLabel { get; set; }
+	/// <summary>Each element the hero resists or is weak to, one a line; a dash for none.</summary>
+	[Export] public Label ResistLabel { get; set; }
 
 	[ExportGroup("Pack")]
 	[Export] public Label GearHeading { get; set; }
@@ -55,25 +60,34 @@ public partial class GearTab : RunMenuTab
 		[EquipmentSlot.Neck] = "Amulet",
 	};
 
-	private readonly Dictionary<ItemSlotPanel, EquipmentSlot> _worn = [];
+	/// <summary>What a worn slot holds: the gear of its equipment slot, or, without one, the loaded bolts.</summary>
+	private readonly record struct Place(EquipmentSlot? Equipment)
+	{
+		public static Place Bolts => new(null);
+		public string Name => Equipment is { } slot ? SlotNames[slot] : "Bolts";
+		public bool Fits(Item item) => Equipment is { } slot ? item is EquipableItem gear && Inventory.Fits(gear, slot) : item is CrossbowBolt;
+	}
+
+	private readonly Dictionary<ItemSlotPanel, Place> _worn = [];
 	/// <summary>
 	/// The worn slot chosen to be filled, so gear equipped from the list goes into it. Standing on a slot only shows
 	/// what fits: the pointer crosses slots on its way to the list without meaning any of them.
 	/// </summary>
-	private EquipmentSlot? _filling;
+	private Place? _filling;
 
 	/// <summary>The worn slot whose fit the list shows by dimming the rest: the one stood on, else the one being filled.</summary>
-	private EquipmentSlot? Fitting => Selected != null && _worn.TryGetValue(Selected, out EquipmentSlot slot) ? slot : _filling;
+	private Place? Fitting => Selected != null && _worn.TryGetValue(Selected, out Place place) ? place : _filling;
 
 	public override void _Ready()
 	{
-		_worn[HelmetSlot] = EquipmentSlot.Head;
-		_worn[MainHandSlot] = EquipmentSlot.WeaponHand;
-		_worn[ArmorSlot] = EquipmentSlot.Chest;
-		_worn[OffHandSlot] = EquipmentSlot.ShieldHand;
-		_worn[LeftRingSlot] = EquipmentSlot.LeftRing;
-		_worn[AmuletSlot] = EquipmentSlot.Neck;
-		_worn[RightRingSlot] = EquipmentSlot.RightRing;
+		_worn[HelmetSlot] = new(EquipmentSlot.Head);
+		_worn[MainHandSlot] = new(EquipmentSlot.WeaponHand);
+		_worn[ArmorSlot] = new(EquipmentSlot.Chest);
+		_worn[OffHandSlot] = new(EquipmentSlot.ShieldHand);
+		_worn[LeftRingSlot] = new(EquipmentSlot.LeftRing);
+		_worn[AmuletSlot] = new(EquipmentSlot.Neck);
+		_worn[RightRingSlot] = new(EquipmentSlot.RightRing);
+		_worn[BoltsSlot] = Place.Bolts;
 		foreach (ItemSlotPanel panel in _worn.Keys)
 		{
 			Connect(panel);
@@ -108,20 +122,22 @@ public partial class GearTab : RunMenuTab
 			{
 				yield break;
 			}
-			if (Selected.Slot is not { Item: EquipableItem item } entry)
+			// An empty worn slot chooses what goes in it, and the loaded bolts move on to the other stacks.
+			if (Selected.Slot is not { Item: not null } entry || Selected == BoltsSlot)
 			{
 				if (FirstFitting() != null)
 				{
-					yield return new MenuPrompt("Choose", Accept);
+					yield return new MenuPrompt(Selected == BoltsSlot ? "Switch" : "Choose", Accept);
 				}
-				yield break;
 			}
-
-			foreach (MenuPrompt prompt in WearPrompts(entry, item, _filling != null))
+			else
 			{
-				yield return prompt;
+				foreach (MenuPrompt prompt in WearPrompts(entry, _filling != null))
+				{
+					yield return prompt;
+				}
 			}
-			if (CanDrop(entry))
+			if (Selected.Slot is { Item: not null } held && CanDrop(held))
 			{
 				yield return new MenuPrompt("Drop", Drop);
 			}
@@ -134,36 +150,35 @@ public partial class GearTab : RunMenuTab
 		{
 			return;
 		}
-		if (Selected.Slot is not { } entry)
+		// An empty worn slot, or the loaded bolts: on to the first thing in the pack that fits it, which then goes into it.
+		InventoryItemSlot entry = Selected.Slot;
+		if (action == Accept && (entry == null || Selected == BoltsSlot))
 		{
-			// An empty worn slot: on to the first thing in the pack that fits it, which then goes into this slot.
-			if (action == Accept && FirstFitting() is { } first)
+			if (FirstFitting() is { } first)
 			{
 				_filling = Fitting;
 				first.FocusSlot();
 			}
-			return;
 		}
-
-		if (action == Accept)
+		else if (action == Accept)
 		{
-			ToggleEquip(entry, _filling);
+			ToggleEquip(entry, _filling?.Equipment);
 		}
-		else
+		else if (entry != null)
 		{
 			InvokeCommon(action, entry);
 		}
 	}
 
-	/// <summary>The first gear in the list that fits the slot stood on or being filled and is not already worn.</summary>
-	private ItemSlotPanel FirstFitting() => Fitting is not { } slot ? null : GearGrid.GetChildren().OfType<ItemSlotPanel>()
-		.FirstOrDefault(panel => panel.Slot?.Item is EquipableItem item && Inventory.Fits(item, slot) && !panel.IsEquipped);
+	/// <summary>The first thing in the list that fits the slot stood on or being filled and is not already worn or loaded.</summary>
+	private ItemSlotPanel FirstFitting() => Fitting is not { } place ? null : GearGrid.GetChildren().OfType<ItemSlotPanel>()
+		.FirstOrDefault(panel => panel.Slot?.Item is { } item && place.Fits(item) && !panel.IsEquipped);
 
 	protected override void Select(ItemSlotPanel panel)
 	{
 		base.Select(panel);
 		// Filling a slot lasts only while the selection stays on gear in the list that fits it.
-		if (_filling is { } slot && (_worn.ContainsKey(panel) || panel.Slot?.Item is not EquipableItem item || !Inventory.Fits(item, slot)))
+		if (_filling is { } place && (_worn.ContainsKey(panel) || panel.Slot?.Item is not { } item || !place.Fits(item)))
 		{
 			_filling = null;
 		}
@@ -180,8 +195,11 @@ public partial class GearTab : RunMenuTab
 		}
 
 		Inventory inventory = Player.Inventory;
-		foreach ((ItemSlotPanel panel, EquipmentSlot slot) in _worn)
+		InventoryItemSlot loaded = inventory.LoadedBolts;
+		BoltsSlot.SetItem(loaded, loaded != null);
+		foreach ((ItemSlotPanel panel, Place place) in _worn)
 		{
+			if (place.Equipment is not { } slot) continue;
 			InventoryItemSlot entry = inventory.EquippedItems[slot];
 			// A two-handed weapon fills both hands: the off hand shows it too, faded.
 			bool isSecondHand = entry == null && slot == EquipmentSlot.ShieldHand && inventory.EquippedWeapon is { IsTwoHanded: true };
@@ -193,11 +211,13 @@ public partial class GearTab : RunMenuTab
 			panel.Dimmed = isSecondHand;
 		}
 
-		List<InventoryItemSlot> gear = [.. inventory.Items.Where(entry => entry.Item is EquipableItem)];
+		// Gear first, then the bolt stacks, the loaded one lit like worn gear.
+		List<InventoryItemSlot> gear = [.. inventory.Items.Where(entry => entry.Item is EquipableItem or CrossbowBolt)
+			.OrderBy(entry => entry.Item is CrossbowBolt)];
 		bool lostSelection = SyncSlots(GearGrid, gear.Count);
 		for (int i = 0; i < gear.Count; i++)
 		{
-			GearGrid.GetChild<ItemSlotPanel>(i).SetItem(gear[i], inventory.IsEquipped(gear[i]));
+			GearGrid.GetChild<ItemSlotPanel>(i).SetItem(gear[i], inventory.IsEquipped(gear[i]) || ReferenceEquals(gear[i], loaded));
 		}
 		EmptyHint.Visible = gear.Count == 0;
 
@@ -212,11 +232,11 @@ public partial class GearTab : RunMenuTab
 
 	private void ApplyFitting()
 	{
-		EquipmentSlot? fitting = Fitting;
-		GearHeading.Text = fitting is { } named ? SlotNames[named] : "Gear";
+		Place? fitting = Fitting;
+		GearHeading.Text = fitting?.Name ?? "Gear";
 		foreach (ItemSlotPanel panel in GearGrid.GetChildren().OfType<ItemSlotPanel>())
 		{
-			panel.Dimmed = fitting is { } slot && panel.Slot?.Item is EquipableItem item && !Inventory.Fits(item, slot);
+			panel.Dimmed = fitting is { } place && panel.Slot?.Item is { } item && !place.Fits(item);
 		}
 	}
 
@@ -224,9 +244,9 @@ public partial class GearTab : RunMenuTab
 	private void Describe()
 	{
 		Item item = Selected?.Slot?.Item;
-		if (item == null && Selected != null && _worn.TryGetValue(Selected, out EquipmentSlot slot))
+		if (item == null && Selected != null && _worn.TryGetValue(Selected, out Place place))
 		{
-			NameLabel.Text = SlotNames[slot];
+			NameLabel.Text = place.Name;
 			NameLabel.SelfModulate = EmptyTint;
 			NameLabel.GetAncestorOrNull<AutoScrollViewport>()?.ResetScroll();
 		}
@@ -254,5 +274,8 @@ public partial class GearTab : RunMenuTab
 		DamageLabel.Text = $"{attack.MinDamage:F0}–{attack.MaxDamage:F0}";
 		ArmorLabel.Text = $"{stats.Armor:F0}";
 		CritLabel.Text = $"{attack.CritChance * 100:F0}%";
+		var resistances = ResistanceRules.Elements.Select(element => (element, Resistance: stats.Resistance(element)))
+			.Where(entry => entry.Resistance != 0).Select(entry => $"{entry.element} {StatModifier.FormatValue(entry.Resistance, isFraction: true)}").ToArray();
+		ResistLabel.Text = resistances.Length > 0 ? string.Join("\n", resistances) : "—";
 	}
 }

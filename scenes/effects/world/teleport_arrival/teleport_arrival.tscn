@@ -7,7 +7,7 @@ point_count = 2
 [sub_resource type="ShaderMaterial" id="Veil"]
 shader = ExtResource("teleport")
 shader_parameter/arriving = true
-shader_parameter/tint = Color(0.25, 0.5, 1, 0.85)
+shader_parameter/tint = Color(0.45, 0.18, 1, 0.85)
 [node name="teleport_arrival" instance=ExtResource("base")]
 SurfaceEnvelope = SubResource("SurfaceCurve")
 [node name="Veil" parent="." index="0"]

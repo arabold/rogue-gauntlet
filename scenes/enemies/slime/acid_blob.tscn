@@ -1,24 +1,29 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/components/ContactRetaliationComponent.cs" id="retaliation_script"]
-[ext_resource type="Resource" path="res://scenes/buffs/acid_burn.tres" id="acid_burn"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/slime/acid_blob.glb" id="2_glb"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_animation.tres" id="attack_animation_profile"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate_script"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/goo.tres" id="goo"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Script" path="res://scenes/effects/surface_marks/TrailMarksComponent.cs" id="trail_script"]
 [ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/slime_mark.tscn" id="slime_mark"]
 [ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Look = ExtResource("fx_1")
+Points = -1
+Ticks = 1.0
+Seconds = 3.0
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_walk_clip"]
 animation = &"Glide"
 
@@ -31,44 +36,56 @@ nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
 nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
+
 [sub_resource type="AnimationNodeAnimation" id="anim_hit"]
 animation = &"Hit"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_dying"]
 animation = &"Melt"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_dead"]
 animation = &"Melted"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_walk"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsMoving"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_idle"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "!IsMoving"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_hit"]
 advance_mode = 2
 advance_expression = "IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_hit"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_idle"]
 advance_mode = 2
 advance_expression = "!IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_dying"]
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_dying"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_dying"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_dying_dead"]
 switch_mode = 2
 advance_mode = 2
@@ -91,65 +108,45 @@ graph_offset = Vector2(0, 40)
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.65
 height = 1.3
+
 [sub_resource type="CapsuleShape3D" id="cap_body"]
 radius = 0.55
 height = 1.15
 
-[node name="AcidBlob" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
-BodyShape = NodePath("CollisionShape3D")
+[node name="AcidBlob" instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
-ActionGate = NodePath("ActorActionGateComponent")
 
-[node name="AcidBlobModel" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
 
-[node name="AcidBlobBody" parent="Pivot/AcidBlobModel/AcidBlobRig/Skeleton3D" index="0"]
+[node name="AcidBlobBody" parent="Pivot/Model/AcidBlobRig/Skeleton3D" index="0"]
 layers = 8
 
-[node name="EnemyBehaviorComponent" parent="." index="1"]
-
-[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
-root_node = NodePath("../../Pivot/AcidBlobModel")
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = SubResource("sm")
-advance_expression_base_node = NodePath("..")
-anim_player = NodePath("../../Pivot/AcidBlobModel/AnimationPlayer")
 
-[node name="DeathComponent" parent="." index="5"]
+[node name="DeathComponent" parent="."]
 Delay = 4.0
 FadeDuration = 1.5
 
-[node name="HurtBoxComponent" parent="." index="6"]
+[node name="HurtBoxComponent" parent="."]
 position = Vector3(0, 0.6, 0)
 ImpactSurface = ExtResource("goo")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent" index="0"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="8"]
+[node name="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("cap_body")
 
-[node name="CombatAnimationComponent" parent="." index="9"]
-AnimationPlayerPath = NodePath("../Pivot/AcidBlobModel/AnimationPlayer")
-AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
+[node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
 
-[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
-script = ExtResource("gate_script")
+[node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
-AnimationComponent = NodePath("../CombatAnimationComponent")
-
-[node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
 
 [node name="Nameplate" parent="."]
 position = Vector3(0, 1.55, 0)
-
-[node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
-
-[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
@@ -168,6 +165,6 @@ MarkScene = ExtResource("slime_mark")
 [node name="ContactRetaliationComponent" type="Node" parent="." node_paths=PackedStringArray("HurtBox")]
 script = ExtResource("retaliation_script")
 HurtBox = NodePath("../HurtBoxComponent")
-Effect = ExtResource("acid_burn")
+Effects = [SubResource("effect_3")]
 
-[editable path="Pivot/AcidBlobModel"]
+[editable path="Pivot/Model"]

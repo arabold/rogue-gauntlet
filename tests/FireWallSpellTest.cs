@@ -5,7 +5,10 @@ using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
-/// <summary>Fire Wall places a static burning strip ahead of the caster, scales width and damage by tier, stops at non-walkable tiles, hits flyers, and cleans up on cancel.</summary>
+/// <summary>
+/// Fire Wall places a static burning strip ahead of the caster, scales width and damage by tier, stops at non-walkable
+/// tiles, hits flyers, and goes with its focus, while the burns it lit run out on their own.
+/// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class FireWallSpellTest
 {
@@ -29,16 +32,19 @@ public partial class FireWallSpellTest
 
 		var spell = TestFactories.GetSpell<FireWallSpell>(harness, "Fire Wall");
 
-		// Level 1 (width 6.0 m, half-width 3.0 + margin): hits center and 2.6 m flank, misses 11 m wide flank and behind-caster enemy.
+		// Level 1 (width 6.0 m, half-width 3.0 to the body's edge): hits center and 2.6 m flank, misses 11 m wide flank and behind-caster enemy.
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => inside.HealthComponent.CurrentHealth < 50 && inside.Burning && t1Flank.HealthComponent.CurrentHealth < 50);
 		AssertFloat(wideFlank.HealthComponent.CurrentHealth).IsEqual(50);
 		AssertFloat(outside.HealthComponent.CurrentHealth).IsEqual(50);
 
 		float level1Damage = 50 - inside.HealthComponent.CurrentHealth;
+		// The wall goes with its focus; the burn it lit outlives it and runs out on its own, and nothing hits after.
 		spell.Cancel();
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(inside.Burning).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !inside.Burning, 3.0f);
+		float settled = inside.HealthComponent.CurrentHealth;
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.0f);
+		AssertFloat(inside.HealthComponent.CurrentHealth).IsEqual(settled);
 
 		inside.HealthComponent.SetHealth(50, 50);
 
@@ -47,11 +53,7 @@ public partial class FireWallSpellTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => inside.HealthComponent.CurrentHealth < 50 && wideFlank.HealthComponent.CurrentHealth < 50);
 		AssertFloat(50 - inside.HealthComponent.CurrentHealth).IsGreater(level1Damage);
 		AssertFloat(outside.HealthComponent.CurrentHealth).IsEqual(50);
-
 		spell.Cancel();
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(inside.Burning).IsFalse();
-		AssertBool(wideFlank.Burning).IsFalse();
 	}
 
 	[TestCase]

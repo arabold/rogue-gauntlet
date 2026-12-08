@@ -15,8 +15,8 @@ public partial class SpellDefinition : Resource
 	[Export] public string DisplayName { get; set; } = "";
 	/// <summary>The item-name tail of a weapon that carries the spell, e.g. "of Meteors".</summary>
 	[Export] public string ItemTitle { get; set; } = "";
-	/// <summary>The spell's element, which also colors the carrying weapon's missiles.</summary>
-	[Export] public MagicElement Element { get; set; }
+	/// <summary>The spell's element, which also colors the carrying weapon's missiles; None for a spell that deals none.</summary>
+	[Export] public DamageElement Element { get; set; }
 	/// <summary>A self-contained scene whose root implements <see cref="ICombatSpell"/>.</summary>
 	[Export] public PackedScene SpellScene { get; set; }
 	/// <summary>Optional shared effect strategy assigned to the common effect spell scene.</summary>
@@ -25,8 +25,11 @@ public partial class SpellDefinition : Resource
 	[Export] public Texture2D WindUpIcon { get; set; }
 	/// <summary>Mana per cast, one entry per level; the spell has as many levels as entries.</summary>
 	[Export] public float[] ManaCostByLevel { get; set; } = [];
-	/// <summary>Seconds before the secondary action can cast again; 0 leaves the spell limited by mana alone.</summary>
-	[Export(PropertyHint.Range, "0,10,0.05")] public float Cooldown { get; set; }
+	/// <summary>
+	/// The spell's shape (aimed, area or ward) as an uncolored line icon, which the element tints: the effect icon of its
+	/// crystal and of the wand or staff holding it.
+	/// </summary>
+	[Export] public Texture2D Badge { get; set; }
 	/// <summary>Cast timing and animation; it carries no projectile, since the spell releases at its contact time.</summary>
 	[Export] public AttackDefinition Cast { get; set; }
 
@@ -35,7 +38,7 @@ public partial class SpellDefinition : Resource
 	/// <summary>Whether the definition can cast at <paramref name="level"/>; the spell scene validates its own levels on cast.</summary>
 	public bool IsValidLevel(int level) => level >= 1 && level <= LevelCount && SpellScene != null && Cast != null
 		&& (Effect == null || level <= Effect.LevelCount)
-		&& float.IsFinite(ManaCostByLevel[level - 1]) && ManaCostByLevel[level - 1] >= 0 && float.IsFinite(Cooldown) && Cooldown >= 0;
+		&& float.IsFinite(ManaCostByLevel[level - 1]) && ManaCostByLevel[level - 1] >= 0;
 
 	public float ManaCost(int level) => ManaCostByLevel[level - 1];
 

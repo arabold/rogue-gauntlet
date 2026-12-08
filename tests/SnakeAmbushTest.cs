@@ -52,7 +52,7 @@ public class SnakeAmbushTest
 	{
 		var (runner, harness, snake) = await TestFactories.StageHarnessMonster(Snake, 5);
 		using var cleanup = runner;
-		var frost = TestFactories.GetSpell<FrostNovaSpell>(harness, "Frost Nova");
+		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
 		float health = snake.HealthComponent.CurrentHealth;
 		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 2 })).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => snake.HealthComponent.CurrentHealth < health, 3);

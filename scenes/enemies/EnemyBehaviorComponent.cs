@@ -73,7 +73,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 			_aiEnabled = value;
 			if (!IsNodeReady() || _context == null) return;
 			if (!value) MovementComponent?.Stop();
-			else SetBehavior(Target != null && GodotObject.IsInstanceValid(Target)
+			else if (!IsDead) SetBehavior(Target != null && GodotObject.IsInstanceValid(Target)
 				? EnemyBehaviorState.Chasing : EnemyBehaviorState.Idle);
 		}
 	}

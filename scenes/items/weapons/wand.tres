@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_xw82a"]
 [ext_resource type="Script" uid="uid://bncpld6hbytsn" path="res://scenes/items/MagicStaff.cs" id="2_magic"]
 [ext_resource type="Resource" path="res://scenes/magic/spells/fireball.tres" id="bound_spell"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/spell_pool_all.tres" id="spell_pool"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/wand_missiles.tres" id="missiles"]
 [ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
@@ -26,7 +26,7 @@ Name = "Wand"
 Scene = ExtResource("1_staff")
 Value = 200
 BoundSpell = ExtResource("bound_spell")
-SpellPool = ExtResource("spell_pool")
+Crystals = ExtResource("crystals")
 Missiles = ExtResource("missiles")
 PoiseDamage = 2.5
 metadata/_custom_type_script = ExtResource("2_magic")

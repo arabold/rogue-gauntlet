@@ -37,6 +37,17 @@ public static class SpellLevels
 	/// <summary>Whole points as damage numbers show them: never 0 for an amount that does damage.</summary>
 	public static int Points(float amount) => Mathf.Max(1, Mathf.RoundToInt(amount));
 
+	/// <summary>The tooltip line of a mark: <see cref="ActorState.Vulnerable"/> for <paramref name="seconds"/>.</summary>
+	public static string Marks(float seconds, string verb = "Marks") =>
+		$"{verb} for {seconds:0.#} s: every hit lands {StateEffect.VulnerableDamageScale - 1:P0} harder";
+
+	/// <summary>The tooltip line of a contact that staggers (<see cref="StaggerEffect"/>).</summary>
+	public static string Staggers(float poise) => $"Staggers: wears {Points(poise)} poise a hit";
+
+	/// <summary>The tooltip line of a contact that pushes, or pulls for a negative distance (<see cref="PushEffect"/>).</summary>
+	public static string Pushes(float metres) => metres < 0 ? $"Pulls in {-metres:0.#} m" : $"Pushes back {metres:0.#} m";
+
+
 	/// <summary>Waves released per cast at <paramref name="level"/>; empty defaults to a single wave.</summary>
 	public static int WavesAt(int[] wavesByLevel, int level) => wavesByLevel is { Length: > 0 } ? wavesByLevel[level - 1] : 1;
 

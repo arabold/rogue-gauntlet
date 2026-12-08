@@ -1,20 +1,14 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/medusa/medusa.glb" id="2_glb"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/medusa/medusa_animation.tres" id="attack_animation_profile"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/medusa/medusa_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate_script"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="flesh"]
-
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
-[ext_resource type="Script" path="res://scenes/combat/AttackIndicatorProfile.cs" id="indicator"]
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Medusa_Idle"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_walk_clip"]
 animation = &"Walking_A"
 
@@ -27,44 +21,56 @@ nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
 nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
+
 [sub_resource type="AnimationNodeAnimation" id="anim_hit"]
 animation = &"Hit_A"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_dying"]
 animation = &"Death_A"
+
 [sub_resource type="AnimationNodeAnimation" id="anim_dead"]
 animation = &"Death_A_Pose"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_walk"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsMoving"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_idle"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "!IsMoving"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_hit"]
 advance_mode = 2
 advance_expression = "IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_hit"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_idle"]
 advance_mode = 2
 advance_expression = "!IsKnockedBack"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_idle_dying"]
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_walk_dying"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_hit_dying"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsDead"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_dying_dead"]
 switch_mode = 2
 advance_mode = 2
@@ -85,76 +91,44 @@ transitions = ["Start", "Idle", SubResource("t_start_idle"), "Idle", "Walking", 
 graph_offset = Vector2(0, 40)
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
-radius = 0.65
-height = 2.1
+radius = 0.72
+height = 2.35
+
 [sub_resource type="CapsuleShape3D" id="cap_body"]
-radius = 0.45
-height = 2.0
+radius = 0.5
+height = 2.24
 
-[sub_resource type="Resource" id="warning_profile"]
-script = ExtResource("indicator")
-UnblockableTint = Color(1, 0.68, 0.2, 1)
-
-[node name="Medusa" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
-BodyShape = NodePath("CollisionShape3D")
+[node name="Medusa" instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
-ActionGate = NodePath("ActorActionGateComponent")
 
-[node name="MedusaModel" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+scale = Vector3(1.12, 1.12, 1.12)
 
-[node name="MedusaBody" parent="Pivot/MedusaModel/MedusaRig/Skeleton3D" index="0"]
+[node name="MedusaBody" parent="Pivot/Model/MedusaRig/Skeleton3D" index="0"]
 layers = 8
 
-[node name="EnemyBehaviorComponent" parent="." index="1"]
-
-[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
-root_node = NodePath("../../Pivot/MedusaModel")
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = SubResource("sm")
-advance_expression_base_node = NodePath("..")
-anim_player = NodePath("../../Pivot/MedusaModel/AnimationPlayer")
 
-[node name="HurtBoxComponent" parent="." index="6"]
-position = Vector3(0, 1.05, 0)
-ImpactSurface = ExtResource("flesh")
+[node name="HurtBoxComponent" parent="."]
+position = Vector3(0, 1.175, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent" index="0"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("cap_hurt")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
 shape = SubResource("cap_body")
 
-[node name="CombatAnimationComponent" parent="." index="9"]
-AnimationPlayerPath = NodePath("../Pivot/MedusaModel/AnimationPlayer")
-AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
+[node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
 
-[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
-script = ExtResource("gate_script")
-AnimationComponent = NodePath("../CombatAnimationComponent")
-
-[node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
-
 [node name="Nameplate" parent="."]
-position = Vector3(0, 2.65, 0)
-
-[node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
-
-[node name="AttackIndicator" parent="."]
-Profile = SubResource("warning_profile")
-
-[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
+position = Vector3(0, 2.95, 0)
 
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 2.35
 
-[node name="MovementEffectsComponent" parent="."]
-Profile = ExtResource("movement_profile")
-
-[editable path="Pivot/MedusaModel"]
+[editable path="Pivot/Model"]

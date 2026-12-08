@@ -77,7 +77,8 @@ public partial class PerceptionComponent : Node
 		if (!isPossessed)
 		{
 			foreach (Node node in GetTree().GetNodesInGroup(CombatAllegiance.PlayerGroup))
-				if (node is Player { IsDead: false } player) Consider(player, ignoreCone: false);
+				// An invisible hero is neither seen nor heard.
+				if (node is Player { IsDead: false } player && player.Invisibility?.IsInvisible != true) Consider(player, ignoreCone: false);
 		}
 
 		foreach (Node node in GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup))

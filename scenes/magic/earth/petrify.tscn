@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/TravelingEffectVisual.cs" id="flight"]
+[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Script" path="res://scenes/magic/shared/FacetedSpikeInstance.cs" id="spike"]
+[ext_resource type="Script" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
+[ext_resource type="Shader" path="res://scenes/magic/earth/rock_shard.gdshader" id="shard_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/water/ice_trail.gdshader" id="trail_shader"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_spark.gdshader" id="spark_shader"]
+[ext_resource type="PackedScene" path="res://scenes/magic/earth/petrify_impact.tscn" id="impact"]
+
+[sub_resource type="ShaderMaterial" id="shard_material"]
+shader = ExtResource("shard_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+
+[sub_resource type="Gradient" id="trail_bands"]
+interpolation_mode = 0
+offsets = PackedFloat32Array(0, 0.28, 0.62, 1)
+colors = PackedColorArray(0.17, 0.11, 0.07, 1, 0.32, 0.23, 0.14, 1, 0.48, 0.36, 0.22, 1, 0.62, 0.5, 0.32, 1)
+
+[sub_resource type="GradientTexture1D" id="ramp"]
+gradient = SubResource("trail_bands")
+width = 64
+
+[sub_resource type="ShaderMaterial" id="trail_material"]
+shader = ExtResource("trail_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/brightness = 0.9
+shader_parameter/color_ramp = SubResource("ramp")
+
+[sub_resource type="ShaderMaterial" id="core_trail_material"]
+shader = ExtResource("trail_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/brightness = 1.0
+shader_parameter/color_ramp = SubResource("ramp")
+
+[sub_resource type="ShaderMaterial" id="chip_material"]
+render_priority = 2
+shader = ExtResource("spark_shader")
+shader_parameter/brightness = 1.0
+shader_parameter/glow = 0.0
+
+[sub_resource type="Gradient" id="grit_life"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(0.79, 0.64, 0.42, 1, 0.54, 0.42, 0.25, 1, 0.24, 0.16, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="grit_ramp"]
+gradient = SubResource("grit_life")
+
+[sub_resource type="ParticleProcessMaterial" id="grit_process"]
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.6
+initial_velocity_max = 2.0
+gravity = Vector3(0, -6, 0)
+scale_min = 0.7
+scale_max = 1.3
+color_ramp = SubResource("grit_ramp")
+
+[sub_resource type="QuadMesh" id="grit_quad"]
+size = Vector2(0.09, 0.14)
+
+[node name="Petrify" type="Node3D" node_paths=PackedStringArray("Timeline", "Core", "DirectionalVisual", "Trails", "Sparks")]
+script = ExtResource("flight")
+Timeline = NodePath("Timeline")
+Core = NodePath("Shape/Core")
+DirectionalVisual = NodePath("Shape")
+Trails = [NodePath("Trail"), NodePath("CoreTrail")]
+Sparks = NodePath("Grit")
+ImpactScene = ExtResource("impact")
+Speed = 34.0
+GroundImpact = true
+
+[node name="Shape" type="Node3D" parent="."]
+
+[node name="Core" type="MeshInstance3D" parent="Shape"]
+rotation_degrees = Vector3(-90, 0, 0)
+material_override = SubResource("shard_material")
+cast_shadow = 0
+script = ExtResource("spike")
+Size = Vector3(0.3, 1.6, 0.3)
+ShapeSeed = 3.0
+
+[node name="Trail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
+material_override = SubResource("trail_material")
+cast_shadow = 0
+script = ExtResource("ribbon")
+Target = NodePath("..")
+MaxPoints = 60
+PointSpacing = 0.08
+Width = 0.45
+TailWidthScale = 0.1
+MeshUpdateInterval = 0.025
+PointLifetime = 1.5
+MaxLength = 4.2
+
+[node name="CoreTrail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
+material_override = SubResource("core_trail_material")
+cast_shadow = 0
+script = ExtResource("ribbon")
+Target = NodePath("..")
+MaxPoints = 60
+PointSpacing = 0.08
+Width = 0.18
+TailWidthScale = 0.06
+MeshUpdateInterval = 0.025
+PointLifetime = 1.5
+MaxLength = 4.2
+
+[node name="Grit" type="GPUParticles3D" parent="."]
+material_override = SubResource("chip_material")
+cast_shadow = 0
+amount = 32
+lifetime = 0.5
+local_coords = false
+process_material = SubResource("grit_process")
+draw_pass_1 = SubResource("grit_quad")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.95, 0.8, 0.58, 1)
+light_energy = 0.5
+light_specular = 0.6
+omni_range = 3.6
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../Shape/Core"), NodePath("../Trail"), NodePath("../CoreTrail")]
+Lights = [NodePath("../Light")]
+Emitters = [NodePath("../Grit")]
+Duration = 1.0
+FadeIn = 0.02
+FadeOutStart = 0.45

@@ -12,10 +12,17 @@ public partial class AttackAnimationBinding : Resource
 	[Export] public StringName WindUpClip { get; set; } = "";
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ContactStart { get; set; } = 0.3f;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ContactEnd { get; set; } = 0.7f;
+	/// <summary>
+	/// Share of the clip from which the next shot may cut the recovery short, before the clip lowers the weapon: a
+	/// crossbow stays raised between shots and the next one skips the raise (<see cref="AttackController.CanRefire"/>).
+	/// 0 for clips that never refire; otherwise at or after the contact.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float RefireStart { get; set; }
 
 	/// <summary>Reject incomplete or ambiguous bindings before accepting an action.</summary>
 	public bool IsValid => !string.IsNullOrWhiteSpace(Style) && !string.IsNullOrWhiteSpace(Clip)
 		&& float.IsFinite(ContactStart) && float.IsFinite(ContactEnd)
 		&& ContactStart >= 0 && ContactEnd >= ContactStart && ContactEnd <= 1
-		&& (string.IsNullOrWhiteSpace(WindUpClip) || ContactStart > 0);
+		&& (string.IsNullOrWhiteSpace(WindUpClip) || ContactStart > 0)
+		&& float.IsFinite(RefireStart) && (RefireStart == 0 || (RefireStart >= ContactEnd && RefireStart < 1));
 }

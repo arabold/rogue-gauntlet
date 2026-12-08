@@ -3,8 +3,8 @@
 [ext_resource type="PackedScene" path="res://scenes/magic/missile/magic_missile_impact.tscn" id="base"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/fireball/impact_ring.gdshader" id="ring_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_ramp.tres" id="ramp"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_spark_life.tres" id="spark_life"]
+[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_wind_ramp.tres" id="ramp"]
+[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_wind_spark_life.tres" id="spark_life"]
 
 [sub_resource type="ShaderMaterial" id="flash_material"]
 render_priority = 3
@@ -46,4 +46,4 @@ material_override = SubResource("ring_material")
 process_material = SubResource("spark_process")
 
 [node name="ImpactLight" parent="." index="3"]
-light_color = Color(0.46, 0.6, 1, 1)
+light_color = Color(0.69, 0.95, 0.89, 1)

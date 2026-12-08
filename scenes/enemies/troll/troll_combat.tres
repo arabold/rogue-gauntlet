@@ -1,13 +1,11 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
-[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/troll_club.tres" id="club_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/rockfall.tres" id="rockfall_spell"]
 
 [sub_resource type="Resource" id="club_swing"]
 script = ExtResource("attack_definition")
@@ -20,45 +18,21 @@ FacingLockLead = 0.3
 WindUpTurnRate = 60.0
 Commit = 0.5
 
-[sub_resource type="Resource" id="slam_cast"]
-script = ExtResource("attack_definition")
-DefenseTraits = 3
-IsRanged = true
-Range = 16.0
-PoiseDamage = 0.0
-Knockback = 0.0
-Commit = 0.5
-
 [sub_resource type="Resource" id="club"]
 resource_name = "club"
 script = ExtResource("attack_action")
-Cooldown = 2.4
-MaximumRange = 4.2
+Cooldown = 2.5
+MaximumRange = 3.0
 MaximumStartAngle = 45.0
 Attack = SubResource("club_swing")
 Style = &"club"
-Duration = 1.5
-MinDamage = 9.0
-MaxDamage = 19.0
-
-[sub_resource type="Resource" id="rockfall"]
-resource_name = "rockfall"
-script = ExtResource("spell_action")
-Cooldown = 7.0
-MinimumRange = 4.0
-MaximumRange = 8.5
-Spell = ExtResource("rockfall_spell")
-Cast = SubResource("slam_cast")
-Style = &"slam"
-Duration = 2.4
-MinDamage = 3.5
-MaxDamage = 5.5
+Duration = 1.47
+MinDamage = 12.0
+MaxDamage = 25.0
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-CooldownByPhase = PackedFloat32Array(1, 0.65)
-TurnRateByPhase = PackedFloat32Array(1, 1.4)
-Actions = [SubResource("club"), SubResource("rockfall")]
+Actions = [SubResource("club")]
 RepeatWeightMultiplier = 0.5

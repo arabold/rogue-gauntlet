@@ -52,8 +52,8 @@ MaximumRange = 1.25
 Attack = SubResource("bite_attack")
 Style = &"ant.bite"
 Duration = 0.5
-MinDamage = 3.0
-MaxDamage = 6.0
+MinDamage = 3.5
+MaxDamage = 7.0
 
 [sub_resource type="Resource" id="charge"]
 resource_name = "Charge"
@@ -65,8 +65,8 @@ MaximumStartAngle = 65.0
 Attack = SubResource("charge_attack")
 Style = &"ant.charge"
 Duration = 1.05
-MinDamage = 4.5
-MaxDamage = 7.0
+MinDamage = 5.0
+MaxDamage = 8.0
 
 [resource]
 script = ExtResource("profile")

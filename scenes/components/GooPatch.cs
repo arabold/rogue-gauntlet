@@ -1,7 +1,7 @@
 using Godot;
 
 /// <summary>
-/// A patch of slime on the floor that holds its <see cref="Effect"/> on the hero while they stand in it, then dries up:
+/// A patch of slime on the floor that holds its <see cref="Effects"/> on the hero while they stand in it, then dries up:
 /// the gelatinous cube's trail and lob slow the hero, the spitting slime's pools poison them. Monsters wade through
 /// unhindered. Saves leave its hold out, since a restored hero stands elsewhere. Pooled: spawning restarts its life
 /// and its look.
@@ -11,8 +11,8 @@ public partial class GooPatch : Node3D, IPooledNode
 {
 	private static readonly StringName PlayerGroup = "player";
 
-	/// <summary>The buff held on the hero for as long as they stand in the patch, whatever its own duration.</summary>
-	[Export] public Buff Effect { get; set; }
+	/// <summary>The lasting effects held on the hero for as long as they stand in the patch, whatever their own seconds.</summary>
+	[Export] public LastingEffect[] Effects { get; set; } = [];
 	[Export(PropertyHint.Range, "0.2,5,0.05,suffix:m")] public float Radius { get; set; } = 1.1f;
 	[Export(PropertyHint.Range, "0.5,30,0.5,suffix:s")] public float Lifetime { get; set; } = 6f;
 	/// <summary>Seconds at the end of its life over which its visual shrinks away; it holds its effect until it is gone.</summary>
@@ -26,7 +26,7 @@ public partial class GooPatch : Node3D, IPooledNode
 
 	public override void _Ready()
 	{
-		if (Effect == null) GD.PushError($"{Name}: assign the buff the patch holds.");
+		if (Effects.Length == 0 || !Effect.AreValid(Effects)) GD.PushError($"{Name}: assign the valid effects the patch holds.");
 		if (Visual != null) _visualScale = Visual.Scale;
 		ProcessPhysicsPriority = CombatPhysics.Damage;
 		Restart();
@@ -53,7 +53,9 @@ public partial class GooPatch : Node3D, IPooledNode
 			? statuses : null;
 		if (inside == _holding) return;
 		Release();
-		if (inside != null && inside.SetPersistentBuff(Effect, this, true, narrate: false)) _holding = inside;
+		if (inside == null) return;
+		foreach (var effect in Effects) inside.Hold(effect, this, true, narrate: false);
+		_holding = inside;
 	}
 
 	private bool Contains(Vector3 point)
@@ -73,7 +75,7 @@ public partial class GooPatch : Node3D, IPooledNode
 	private void Release()
 	{
 		if (GodotObject.IsInstanceValid(_holding) && _holding.IsInsideTree())
-			_holding.SetPersistentBuff(Effect, this, false, narrate: false);
+			_holding.RemoveStatuses(this);
 		_holding = null;
 	}
 }

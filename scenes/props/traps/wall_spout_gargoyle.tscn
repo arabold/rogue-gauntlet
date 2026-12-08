@@ -13,7 +13,7 @@ Shot = NodePath("Shot")
 Indicator = NodePath("AttackIndicator")
 WindUpEffect = NodePath("Model/MouthGlow")
 Damage = 2
-DamagePerDepth = 0.37
+DamagePerDepth = 0.47
 Period = 2.8
 
 [node name="Model" parent="." instance=ExtResource("model")]

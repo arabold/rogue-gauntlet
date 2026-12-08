@@ -2,7 +2,9 @@ using Godot;
 using System.Collections.Generic;
 
 /// <summary>
-/// Latches draining vitality beams onto nearby visible hostile enemies while keeping the caster free to move.
+/// Latches draining beams onto the nearest visible monsters while the caster stays free to move. Each tick lands one
+/// contact per beam, carrying the spell's entries, and heals the caster for its share of the damage dealt; a beam snaps
+/// when its monster dies, leaves sight or strays past the break range.
 /// </summary>
 public partial class LifeDrainSpell : Node, ICombatSpell
 {
@@ -12,12 +14,13 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 
 	private sealed record BeamLink(Node3D Target, DrainBeamVisual Visual);
 
-	private sealed class DrainCast(AreaCastLifecycle.Cast frame, AttackStats hit,
+	private sealed class DrainCast(AreaCastLifecycle.Cast frame, AttackStats hit, ContactPayload payload,
 		float breakRange, float duration, float tickInterval)
 	{
 		public AreaCastLifecycle.Cast Frame { get; } = frame;
 		public AttackStats Hit { get; } = hit;
-		public float BreakRangeSq { get; } = breakRange * breakRange;
+		public ContactPayload Payload { get; } = payload;
+		public float BreakRange { get; } = breakRange;
 		public float Duration { get; } = duration;
 		public float TickInterval { get; } = tickInterval;
 		public List<BeamLink> Beams { get; } = [];
@@ -59,7 +62,8 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 		if (targets.Count == 0) return true;
 
 		AttackStats hit = context.Power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]);
-		var active = new DrainCast(captured, hit, range * Definition.BreakRangeMultiplier, Definition.Duration, Definition.TickInterval);
+		var active = new DrainCast(captured, hit, Definition.PayloadAt(level), range * Definition.BreakRangeMultiplier, Definition.Duration,
+			Definition.TickInterval);
 
 		Vector3 start = captured.Origin + Vector3.Up;
 		float width = 0.2f + 0.02f * (level - 1);
@@ -145,14 +149,8 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 
 	private static bool IsBeamValid(DrainCast cast, Node3D target, Vector3 casterOrigin)
 	{
-		if (!IsInstanceValid(target) || !target.IsInsideTree() || target is not ICombatDamageable
-			|| !CombatAllegiance.AreHostile(cast.Frame.Caster, target)
-			|| (target is IBuffTarget { Health.IsDead: true }))
-			return false;
-		Vector3 pos = target.GlobalPosition;
-		float dx = casterOrigin.X - pos.X;
-		float dz = casterOrigin.Z - pos.Z;
-		return dx * dx + dz * dz <= cast.BreakRangeSq
+		return AttackController.IsLivingTarget(target) && target is ICombatDamageable
+			&& CombatAllegiance.AreHostile(cast.Frame.Caster, target) && AreaSpellTargets.Reaches(target, casterOrigin, cast.BreakRange)
 			&& AreaSpellTargets.IsVisible(target, cast.Frame.World, casterOrigin);
 	}
 
@@ -175,12 +173,12 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 			direction.Y = 0;
 			if (direction.LengthSquared() < 0.0001f) direction = -cast.Frame.Caster.GlobalBasis.Z;
 			var (amount, critical) = cast.Hit.Roll(cast.Frame.Random);
-			var directed = baseContact with
+			var directed = cast.Payload.Carry(baseContact with
 			{
 				IncomingDirection = direction.Normalized(),
 				Amount = amount,
 				Critical = critical
-			};
+			});
 			var result = ((ICombatDamageable)link.Target).ResolveDamage(in directed);
 			if (_generation != generation || !cast.Frame.IsCasterAlive(checkHealth: true)) break;
 

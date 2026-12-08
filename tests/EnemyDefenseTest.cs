@@ -397,10 +397,10 @@ public partial class EnemyDefenseTest
 
 	/// <summary>
 	/// The policy splits one roll into exclusive dodge, guard and idle intervals; an unavailable defense never rerolls into
-	/// another, and an attack that is unsafe to guard turns the guard interval into a dodge (or nothing).
+	/// another, and an attack that is unsafe to guard meets the dodge interval alone.
 	/// </summary>
 	[TestCase]
-	public void DefenseStrategyChoosesByExclusiveIntervalsAndNeverGuardsUnsafeAttacks()
+	public void DefenseStrategyChoosesByExclusiveIntervalsAndOnlyDodgesUnsafeAttacks()
 	{
 		using var strategy = new EnemyDefenseStrategy { DodgeChance = .2f, GuardChance = .5f };
 		AssertObject(strategy.Choose(true, true, .1f)).IsEqual(EnemyDefenseMode.Dodge);
@@ -413,33 +413,55 @@ public partial class EnemyDefenseTest
 		AssertBool(Traits(true).IsSafeToGuard()).IsFalse();
 		AssertBool(AttackDefenseTraits.Dodgeable.IsSafeToGuard()).IsFalse();
 		AssertObject(strategy.Choose(true, true, .3f, guardSafe: true)).IsEqual(EnemyDefenseMode.GuardParry);
-		AssertObject(strategy.Choose(true, true, .3f, guardSafe: false)).IsEqual(EnemyDefenseMode.Dodge);
-		AssertObject(strategy.Choose(true, false, .3f, guardSafe: false)).IsEqual(EnemyDefenseMode.None);
+		AssertObject(strategy.Choose(true, true, .3f, guardSafe: false)).IsEqual(EnemyDefenseMode.None);
 		AssertObject(strategy.Choose(true, true, .1f, guardSafe: false)).IsEqual(EnemyDefenseMode.Dodge);
 	}
 
 	/// <summary>
-	/// A raised guard slows a monster but does not stop it: a shield skeleton blocking a hero's volleys keeps closing in,
-	/// so a hero shooting from range still has to fight it.
+	/// A raised guard holds its ground: a shield skeleton stands still behind it and closes in once it lowers, so a hero
+	/// shooting from range sees it advance open between guards.
 	/// </summary>
 	[TestCase]
-	public async System.Threading.Tasks.Task AGuardingMonsterKeepsClosingIn()
+	public async System.Threading.Tasks.Task AGuardingMonsterHoldsItsGroundAndClosesInBetweenGuards()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
 		var hero = harness.Player;
 		hero.InputController.SetPhysicsProcess(false);
 		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 9f);
-		monster.DefenseController.SetPhysicsProcess(false); // keep the guard raised for the whole approach
+		monster.DefenseController.SetPhysicsProcess(false); // the guard stays up until the controller lowers it
 		harness.ExecuteCommand("automation", "", 1);
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 		float Distance() => monster.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition);
 		AssertObject(monster.GuardComponent.TryBeginGuard(hero.GlobalPosition - monster.GlobalPosition)).IsEqual(DefenseRequestResult.Success);
 		float start = Distance();
+		await TestFactories.AwaitPhysicsSeconds(runner, 1);
+		AssertFloat(Distance()).IsEqualApprox(start, .05);
 
+		// Nothing threatens it, so the controller lowers the guard, and the monster walks in.
+		monster.DefenseController.SetPhysicsProcess(true);
 		await TestFactories.AwaitPhysicsUntil(runner, () => Distance() < start - 1.5f, 3);
-		AssertObject(monster.ActionGate.CurrentKind).IsEqual(ActorActionKind.Guard);
-		AssertFloat(Distance()).IsLess(start - 1.5f);
+		AssertBool(monster.GuardComponent.IsGuarding).IsFalse();
+	}
+
+	/// <summary>
+	/// A shield skeleton reacts like a person and no longer dodges: a quick blow from idle lands before it can answer, and
+	/// a heavy blow, which its guard cannot hold, lands as well.
+	/// </summary>
+	[TestCase]
+	public async System.Threading.Tasks.Task AShieldSkeletonTakesTheBlowsItCannotAnswer()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene);
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/sword_common.tres")).IsTrue();
+		foreach (string blow in new[] { "attack", "secondary" })
+		{
+			float health = monster.HealthComponent.CurrentHealth;
+			AssertBool(harness.ExecuteCommand(blow)).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => !harness.Player.ActionGate.IsBusy, 2);
+			AssertFloat(monster.HealthComponent.CurrentHealth).IsLess(health);
+		}
 	}
 
 	[TestCase]

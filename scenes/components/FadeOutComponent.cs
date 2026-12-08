@@ -134,7 +134,7 @@ public partial class FadeOutComponent : Node
 	{
 		if (meshInstance.MaterialOverride != null)
 		{
-			if (WallClippedMaterial.PrivateCopy(meshInstance.MaterialOverride, blending: true) is var (material, color))
+			if (WallClippedMaterial.PrivateCopy(meshInstance.MaterialOverride) is var (material, color))
 			{
 				meshInstance.MaterialOverride = material;
 				result.Add((material, $"{color}:a"));
@@ -145,7 +145,7 @@ public partial class FadeOutComponent : Node
 		int surfaceCount = meshInstance.Mesh.GetSurfaceCount();
 		for (int surface = 0; surface < surfaceCount; surface++)
 		{
-			if (WallClippedMaterial.PrivateCopy(meshInstance.GetActiveMaterial(surface), blending: true) is not var (material, color))
+			if (WallClippedMaterial.PrivateCopy(meshInstance.GetActiveMaterial(surface)) is not var (material, color))
 			{
 				continue;
 			}

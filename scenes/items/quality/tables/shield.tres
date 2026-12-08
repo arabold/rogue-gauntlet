@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EquipmentRollTable" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="EquipmentRollTable" load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scenes/items/quality/EquipmentRollTable.cs" id="1_table"]
 [ext_resource type="Resource" path="res://scenes/items/affixes/plating/sturdy.tres" id="affix_sturdy"]
@@ -23,11 +23,19 @@
 [ext_resource type="Resource" path="res://scenes/items/affixes/health/of_the_juggernaut.tres" id="affix_of_the_juggernaut"]
 [ext_resource type="Resource" path="res://scenes/items/affixes/speed/of_haste.tres" id="affix_of_haste"]
 [ext_resource type="Resource" path="res://scenes/items/affixes/speed/of_alacrity.tres" id="affix_of_alacrity"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/resistance/fireproof.tres" id="affix_fireproof"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/resistance/dragonscale.tres" id="affix_dragonscale"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/resistance/rooted.tres" id="affix_rooted"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/resistance/bedrock.tres" id="affix_bedrock"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/resistance/insulated.tres" id="affix_insulated"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/resistance/stormproof.tres" id="affix_stormproof"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/resistance/frostproof.tres" id="affix_frostproof"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/resistance/glacial.tres" id="affix_glacial"]
 
 [resource]
 script = ExtResource("1_table")
 PoorAdjectives = PackedStringArray("damaged", "dented", "cracked", "battered")
 SuperiorAdjectives = PackedStringArray("sturdy", "polished", "fine")
-Prefixes = [ExtResource("affix_sturdy"), ExtResource("affix_fortified"), ExtResource("affix_mithril"), ExtResource("affix_warded"), ExtResource("affix_impenetrable")]
+Prefixes = [ExtResource("affix_sturdy"), ExtResource("affix_fortified"), ExtResource("affix_mithril"), ExtResource("affix_warded"), ExtResource("affix_impenetrable"), ExtResource("affix_fireproof"), ExtResource("affix_dragonscale"), ExtResource("affix_rooted"), ExtResource("affix_bedrock"), ExtResource("affix_insulated"), ExtResource("affix_stormproof"), ExtResource("affix_frostproof"), ExtResource("affix_glacial")]
 Suffixes = [ExtResource("affix_of_the_ox"), ExtResource("affix_of_the_titan"), ExtResource("affix_of_the_giant"), ExtResource("affix_of_the_fox"), ExtResource("affix_of_the_elves"), ExtResource("affix_of_shadows"), ExtResource("affix_of_the_bear"), ExtResource("affix_of_the_troll"), ExtResource("affix_of_the_colossus"), ExtResource("affix_of_the_owl"), ExtResource("affix_of_the_sage"), ExtResource("affix_of_the_magi"), ExtResource("affix_of_vigor"), ExtResource("affix_of_life"), ExtResource("affix_of_the_juggernaut"), ExtResource("affix_of_haste"), ExtResource("affix_of_alacrity")]
 metadata/_custom_type_script = ExtResource("1_table")

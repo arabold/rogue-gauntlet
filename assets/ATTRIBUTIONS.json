@@ -24,6 +24,10 @@
 		"game-ui": {
 			"look": "The game's own interface kit: hand-carved warm-brown wood with chipped, wandering edges, oversized gold curls that differ per corner, recessed translucent slots that glow ochre when filled and white when selected, a tone-on-tone scroll-relief backdrop, cream serif titles over curl-ended dividers. Storybook fantasy in the manner of recent Zelda remakes, kept muted: in-game UI is translucent shades and thin carved outlines, with heavy frames only on menus.",
 			"notes": "Rendered by asset-studio/ui/ui_kit.py and applied through scenes/ui/theme.tres. Fonts: Alegreya (display) and Alegreya Sans (body). New interface art extends the generator rather than mixing in third-party UI kits."
+		},
+		"binbun-vfx": {
+			"look": "Stylized shader and particle VFX: unshaded additive glows, streaks, stars and noise-driven clouds, tinted by primary/secondary color uniforms.",
+			"notes": "Effects, not models: they sit beside the KayKit look rather than in it. Game effects adapt their shaders under scenes/ and take colors from the color scheme (docs/specs/color-scheme-plan.md); nothing loads the vendored scenes."
 		}
 	},
 	"packs": [
@@ -252,6 +256,40 @@
 			"compatibility_group": "game-ui",
 			"acquired": "2026-11-15",
 			"notes": "Carved frames, plaques, slots, glow, card, divider, ribbon, header band, backdrop, feathered shade, thin outline frame, carousel arrows, gear-slot icons, touch action icons and the coin, all drawn from distance fields; regenerate with ./.venv/bin/python asset-studio/ui/ui_kit.py rather than editing the PNGs. Rendered at 1x for 1080p. title_logo.png is the title screen's logo, drawn by asset-studio/ui/title_logo.py from the glyphs of the project's Alegreya display font (OFL, see the fonts pack) at 2x."
+		},
+		{
+			"id": "binbun-vfx",
+			"name": "Binbun3D - Beam VFX",
+			"dir": "assets/BinbunVFX",
+			"author": "Binbun3D (bun3d.com)",
+			"source": "https://bun3d.com",
+			"license": "UNKNOWN",
+			"license_url": "",
+			"attribution_required": false,
+			"credited": true,
+			"types": [
+				"vfx"
+			],
+			"compatibility_group": "binbun-vfx",
+			"acquired": "2026-12-06",
+			"notes": "Beam shaders and the base beam scene. Unlike Vol 2, whose sub-packs are CC0, this folder ships no license file: confirm its license on the source page, then set CC0-1.0. Nothing in the game loads it; it is kept as reference. Directory name keeps the vendor's spelling."
+		},
+		{
+			"id": "binbun-vfx-vol2",
+			"name": "Binbun3D - VFX Vol. 2 (Battle, Dark Magic, Electric, Elemental Magic, Status, Stylized Hit)",
+			"dir": "assets/BinbunVFX_Vol2",
+			"author": "Binbun3D (bun3d.com)",
+			"source": "https://bun3d.com",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"credited": true,
+			"types": [
+				"vfx"
+			],
+			"compatibility_group": "binbun-vfx",
+			"acquired": "2026-12-06",
+			"notes": "Each sub-pack carries its own license.txt (CC0; the author asks for a mention of 'Binbun3D' or 'bun3d.com', so the credits name them). Nothing in the game loads these files; the game's hit, guard, parry, claw, cast-flare, cloud and status shaders under scenes/ are local adaptations of them. Directory name keeps the vendor's spelling."
 		}
 	]
 }

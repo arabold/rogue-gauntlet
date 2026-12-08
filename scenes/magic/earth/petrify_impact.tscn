@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
+[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Shader" path="res://scenes/magic/earth/shattered_ground.gdshader" id="cracks_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_spark.gdshader" id="spark_shader"]
+
+[sub_resource type="ShaderMaterial" id="cracks_material"]
+shader = ExtResource("cracks_shader")
+shader_parameter/progress = 0.0
+
+[sub_resource type="PlaneMesh" id="cracks_plane"]
+size = Vector2(2.6, 2.6)
+
+[sub_resource type="ShaderMaterial" id="chip_material"]
+render_priority = 2
+shader = ExtResource("spark_shader")
+shader_parameter/brightness = 1.0
+shader_parameter/glow = 0.0
+
+[sub_resource type="Gradient" id="splinter_life"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(0.79, 0.64, 0.42, 1, 0.54, 0.42, 0.25, 1, 0.24, 0.16, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="splinter_ramp"]
+gradient = SubResource("splinter_life")
+
+[sub_resource type="ParticleProcessMaterial" id="splinters_process"]
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 2.4
+initial_velocity_max = 5.4
+radial_velocity_min = 1.5
+radial_velocity_max = 3.5
+gravity = Vector3(0, -10, 0)
+scale_min = 0.6
+scale_max = 1.15
+color_ramp = SubResource("splinter_ramp")
+
+[sub_resource type="QuadMesh" id="splinter_quad"]
+size = Vector2(0.1, 0.34)
+
+[node name="PetrifyImpact" type="Node3D" node_paths=PackedStringArray("Timeline")]
+script = ExtResource("root")
+Timeline = NodePath("Timeline")
+
+[node name="Cracks" type="MeshInstance3D" parent="."]
+material_override = SubResource("cracks_material")
+cast_shadow = 0
+mesh = SubResource("cracks_plane")
+
+[node name="RockSplinters" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.25, 0)
+material_override = SubResource("chip_material")
+cast_shadow = 0
+amount = 20
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+randomness = 0.6
+local_coords = false
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("splinters_process")
+draw_pass_1 = SubResource("splinter_quad")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.8, 0)
+light_color = Color(0.95, 0.8, 0.58, 1)
+light_energy = 0.8
+light_specular = 0.6
+omni_range = 4.5
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../Cracks")]
+Lights = [NodePath("../Light")]
+Emitters = [NodePath("../RockSplinters")]
+Duration = 0.8
+FadeIn = 0.04
+FadeOutStart = 0.55

@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/fireball/FireballImpact.cs" id="impact"]
 [ext_resource type="Shader" path="res://scenes/magic/fireball/impact_flame.gdshader" id="flame_shader"]
@@ -11,9 +11,12 @@
 [ext_resource type="Material" path="res://scenes/magic/fireball/toon_flame_card.tres" id="flame_card"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material_res"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_rune_ring.gdshader" id="rune_ring_shader"]
 [ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
+[ext_resource type="Material" path="res://scenes/magic/shared/clouds/fire_smoke_cloud.tres" id="fire_smoke"]
+[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
+[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
 
 [sub_resource type="ShaderMaterial" id="shell_material"]
 shader = ExtResource("flame_shader")
@@ -102,15 +105,17 @@ size = Vector2(0.08, 0.3)
 [sub_resource type="ShaderMaterial" id="flash_material"]
 render_priority = 3
 shader = ExtResource("flash_shader")
-shader_parameter/color_ramp = ExtResource("fire_ramp")
-shader_parameter/brightness = 2.6
-shader_parameter/pop_scale = 2.2
-shader_parameter/pop_time = 0.05
-shader_parameter/lifetime = 0.16
-shader_parameter/edge_softness = 0.3
+shader_parameter/primary_color = Color(1, 0.92, 0.65, 1)
+shader_parameter/secondary_color = Color(1, 0.38, 0.06, 1)
+shader_parameter/emission = 3.0
+shader_parameter/star_strength = 0.85
+shader_parameter/streaks1_count = 14.0
+shader_parameter/streaks2_count = 22.0
+shader_parameter/streak_strength = 0.95
+shader_parameter/streak_speed = 6.0
 
 [sub_resource type="QuadMesh" id="flash_quad"]
-size = Vector2(3.2, 3.2)
+size = Vector2(3.6, 3.6)
 
 [sub_resource type="ShaderMaterial" id="rune_ring_material"]
 render_priority = 1
@@ -137,6 +142,26 @@ color_ramp = ExtResource("spark_life")
 [sub_resource type="QuadMesh" id="mote_quad"]
 size = Vector2(0.14, 0.14)
 
+[sub_resource type="ParticleProcessMaterial" id="smoke_clouds_process"]
+emission_shape = 1
+emission_sphere_radius = 0.55
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 1.2
+initial_velocity_max = 3.0
+angle_min = -180.0
+angle_max = 180.0
+gravity = Vector3(0, 1.6, 0)
+damping_min = 2.0
+damping_max = 3.5
+scale_min = 0.8
+scale_max = 1.4
+scale_curve = ExtResource("cloud_scale")
+alpha_curve = ExtResource("cloud_alpha")
+
+[sub_resource type="QuadMesh" id="smoke_cloud_quad"]
+size = Vector2(1.3, 1.3)
+
 [sub_resource type="Curve" id="light_curve"]
 max_value = 5.0
 _data = [Vector2(0, 2.2), 0.0, 0.0, 1, 1, Vector2(0.1, 1.0), 0.0, 0.0, 1, 1, Vector2(0.7, 0.0), 0.0, 0.0, 1, 1, Vector2(1, 0.0), 0.0, 0.0, 1, 1]
@@ -146,7 +171,7 @@ point_count = 4
 script = ExtResource("impact")
 FlameLayers = [NodePath("Flash"), NodePath("FlameShell"), NodePath("GroundWave"), NodePath("RuneRing")]
 GroundLayers = [NodePath("GroundWave"), NodePath("Scorch"), NodePath("RuneRing")]
-Bursts = [NodePath("FlameBurst"), NodePath("Shards"), NodePath("Motes")]
+Bursts = [NodePath("FlameBurst"), NodePath("Shards"), NodePath("Motes"), NodePath("SmokeClouds")]
 ImpactLight = NodePath("ImpactLight")
 LightCurve = SubResource("light_curve")
 FlickerProfile = ExtResource("flicker_profile")
@@ -221,6 +246,19 @@ explosiveness = 0.85
 randomness = 0.8
 process_material = SubResource("motes_process")
 draw_pass_1 = SubResource("mote_quad")
+
+[node name="SmokeClouds" type="GPUParticles3D" parent="."]
+layers = 256
+material_override = ExtResource("fire_smoke")
+cast_shadow = 0
+amount = 18
+lifetime = 1.05
+one_shot = true
+explosiveness = 0.85
+randomness = 0.8
+visibility_aabb = AABB(-5, -2, -5, 10, 8, 10)
+process_material = SubResource("smoke_clouds_process")
+draw_pass_1 = SubResource("smoke_cloud_quad")
 
 [node name="ImpactLight" type="OmniLight3D" parent="."]
 light_color = Color(1, 0.44, 0.08, 1)

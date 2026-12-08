@@ -11,10 +11,10 @@
 [ext_resource type="Script" path="res://scenes/enemies/actions/HealthBelowCondition.cs" id="health_below"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/fireball.tres" id="fireball_spell"]
-[ext_resource type="Resource" path="res://scenes/magic/healing_potion_small.tres" id="regenerate_spell"]
-[ext_resource type="Resource" path="res://scenes/magic/instant_heal.tres" id="heal_spell"]
-[ext_resource type="Resource" path="res://scenes/magic/rage_scroll.tres" id="rage_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_fireball_spell.tres" id="fireball_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_regenerate_spell.tres" id="regenerate_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_heal_spell.tres" id="heal_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_rage_spell.tres" id="rage_spell"]
 
 [sub_resource type="Resource" id="volley_attack"]
 script = ExtResource("attack_definition")
@@ -61,11 +61,10 @@ Fraction = 0.35
 [sub_resource type="Resource" id="fireball"]
 resource_name = "fireball"
 script = ExtResource("spell_action")
-Cooldown = 2.8
+Cooldown = 6.7
 MinimumRange = 3.0
 MaximumRange = 12.0
 Spell = ExtResource("fireball_spell")
-PaysMana = true
 Style = &"staff.cast"
 Duration = 1.2
 MinDamage = 1.0
@@ -82,7 +81,6 @@ MaximumRange = 8.0
 Target = SubResource("allies")
 Conditions = [SubResource("ally_below_75")]
 Spell = ExtResource("regenerate_spell")
-PaysMana = true
 Style = &"staff.cast"
 Duration = 1.2
 MinDamage = 0.0
@@ -97,7 +95,6 @@ MaximumRange = 0.0
 Target = SubResource("self_target")
 Conditions = [SubResource("self_below_35")]
 Spell = ExtResource("heal_spell")
-PaysMana = true
 Style = &"staff.cast"
 Duration = 1.2
 MinDamage = 0.0
@@ -112,7 +109,6 @@ Cooldown = 25.0
 MaximumRange = 8.0
 Target = SubResource("allies")
 Spell = ExtResource("rage_spell")
-PaysMana = true
 Style = &"staff.cast"
 Duration = 1.2
 MinDamage = 0.0

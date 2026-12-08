@@ -1,0 +1,62 @@
+using Godot;
+
+/// <summary>The states a <see cref="StateEffect"/> puts an actor in; each has one rule, whatever look shows it.</summary>
+public enum ActorState
+{
+	/// <summary>Moves at half speed (<see cref="SlowStatusComponent"/>).</summary>
+	Slowed,
+	/// <summary>Cannot act, and is Vulnerable (<see cref="FrozenStatusComponent"/>).</summary>
+	Stunned,
+	/// <summary>Takes +50% from every hit (<see cref="StateEffect.VulnerableDamageScale"/>).</summary>
+	Vulnerable,
+	/// <summary>Sees little (the hero's screen effect).</summary>
+	Blinded,
+	/// <summary>Staggers instead of walking straight (<see cref="ConfusionComponent"/>).</summary>
+	Confused,
+	/// <summary>Unseen (<see cref="InvisibilityComponent"/>).</summary>
+	Invisible,
+	/// <summary>Fights for the hero (<see cref="EnemyBase.IsPossessed"/>).</summary>
+	Possessed
+}
+
+/// <summary>
+/// Puts its target in one <see cref="ActorState"/> while it lasts. Frozen, webbed, petrified, paralyzed and goo-bound are
+/// looks of one Stunned; chilled and goo of one Slowed: the look tells where it came from, the state what it does.
+/// </summary>
+[Tool]
+[GlobalClass]
+public partial class StateEffect : LastingEffect
+{
+	/// <summary>
+	/// The one damage bonus: a Vulnerable target takes this times every hit, never more. Stunned, staggered, struck from
+	/// behind or unaware counts as Vulnerable too (<see cref="HurtBoxComponent"/>).
+	/// </summary>
+	public const float VulnerableDamageScale = 1.5f;
+
+	[Export] public ActorState State { get; set; }
+
+	public override bool IsValid => base.IsValid && System.Enum.IsDefined(State);
+
+	/// <summary>
+	/// Whether the state takes its target out of the fight: Stunned stops it acting, Confused sends it astray, Possessed
+	/// turns it on its own side.
+	/// </summary>
+	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused or ActorState.Possessed;
+
+	/// <summary>Refused on a target that shrugs off incapacitation (<see cref="IBuffTarget.ResistsIncapacitation"/>); the hit still lands.</summary>
+	public override bool CanApplyTo(IBuffTarget target) =>
+		base.CanApplyTo(target) && !(Incapacitates && target?.ResistsIncapacitation == true);
+
+	public override LastingEffectSaveData CaptureSaveData() => new SaveData(State);
+
+	/// <summary>A save's state effect: the state it puts its target in.</summary>
+	public sealed record SaveData(ActorState State) : LastingEffectSaveData
+	{
+		public override LastingEffect CreateEffect() => new StateEffect { State = State };
+	}
+
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => State == ActorState.Vulnerable
+		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
+		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
+			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", _ => "Turns invisible" }, level);
+}

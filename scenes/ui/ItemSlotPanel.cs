@@ -17,7 +17,7 @@ public partial class ItemSlotPanel : PanelContainer
 	/// <summary>The slot took the focus, by keys or by the pointer moving onto it; its item is the one to describe.</summary>
 	[Signal] public delegate void ItemHighlightedEventHandler(ItemSlotPanel itemSlotPanel);
 
-	/// <summary>Opacity of the <see cref="ItemQualityPalette"/> tint behind Magic and Rare equipment.</summary>
+	/// <summary>Opacity of the quality tint (<see cref="GamePalette.Quality(ItemQuality)"/>) behind Magic and Rare equipment.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float QualityTintAlpha { get; set; } = 0.25f;
 	[Export] public Color DefaultColor { get; set; } = new(0.8f, 0.8f, 0.8f, 0.1f);
 	/// <summary>
@@ -36,6 +36,7 @@ public partial class ItemSlotPanel : PanelContainer
 	private SlotTargetingState _targeting;
 	private ColorRect _colorRect;
 	private ItemIcon _icon;
+	private TextureRect _effectIcon;
 	private Preview _preview;
 	private Label _quantityLabel;
 	private Action _unsubscribeSlot = () => { };
@@ -89,6 +90,7 @@ public partial class ItemSlotPanel : PanelContainer
 		_glow ??= GetNode<Panel>("%Glow");
 		_colorRect ??= GetNode<ColorRect>("%ColorRect");
 		_icon ??= GetNode<ItemIcon>("%Icon");
+		_effectIcon ??= GetNode<TextureRect>("%EffectIcon");
 		_preview ??= _icon.Preview;
 		_quantityLabel ??= GetNode<Label>("%QuantityLabel");
 	}
@@ -193,10 +195,12 @@ public partial class ItemSlotPanel : PanelContainer
 			// A worn item's niche is lit gold.
 			ThemeTypeVariation = IsEquipped ? Worn : Empty;
 			_emptyIcon.Visible = false;
+			// Bolt stacks and crystals look alike, so each names its kind by its effect icon beside the count, as the hand slot does.
+			_effectIcon.ShowEffectIcon(Slot.Item);
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
 			_colorRect.Color = Slot.Item is EquipableItem { Quality: >= ItemQuality.Magic } equipment
-				? ItemQualityPalette.Color(equipment.Quality) with { A = QualityTintAlpha }
+				? GamePalette.Quality(equipment.Quality) with { A = QualityTintAlpha }
 				: DefaultColor;
 		}
 		else
@@ -207,6 +211,7 @@ public partial class ItemSlotPanel : PanelContainer
 			ThemeTypeVariation = Empty;
 			_emptyIcon.Texture = EmptyIcon;
 			_emptyIcon.Visible = EmptyIcon != null;
+			_effectIcon.Visible = false;
 			_colorRect.Color = DefaultColor;
 		}
 	}

@@ -77,7 +77,7 @@ func _process(_delta: float) -> bool:
 		45:
 			# The ground-emergence pose deliberately puts limbs below the floor; use a standing pose here.
 			_monster.get_node("EnemyBehaviorComponent/AnimationTree").active = false
-			var animations: AnimationPlayer = _monster.get_node("Pivot/Skeleton_Warrior/AnimationPlayer")
+			var animations: AnimationPlayer = _monster.get_node("Pivot/Model/AnimationPlayer")
 			animations.play("Idle_Combat")
 			animations.seek(0.0, true)
 			animations.pause()

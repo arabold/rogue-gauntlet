@@ -24,7 +24,7 @@ MaximumRange = 1.8
 Attack = SubResource("body_blow_attack")
 Style = &"unarmed.body_blow"
 Duration = 1.5
-MinDamage = 4.5
+MinDamage = 5.0
 MaxDamage = 10.0
 
 [resource]

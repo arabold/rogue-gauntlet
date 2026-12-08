@@ -19,11 +19,8 @@ public partial class ConfusionComponent : Node
 	/// <summary>Input to distort. Required; assign the player's sibling <see cref="InputComponent"/>.</summary>
 	[Export] public InputComponent Input { get; set; }
 
-	/// <summary>Buffs that may impose <see cref="Condition"/>. Required.</summary>
+	/// <summary>The effects that may confuse the player. Required.</summary>
 	[Export] public BuffController Buffs { get; set; }
-
-	/// <summary>Condition that scrambles movement. Required; reference the shared <c>confused.tres</c>.</summary>
-	[Export] public StatusCondition Condition { get; set; }
 
 	/// <summary>Largest deflection from the intended direction, either way.</summary>
 	[Export(PropertyHint.Range, "0,180,1,suffix:°")] public float MaxDeflectionDegrees { get; set; } = 135f;
@@ -48,9 +45,9 @@ public partial class ConfusionComponent : Node
 			ulong levelSeed = this.GetAncestorOrNull<Level>()?.Seed ?? RunState.DefaultSeed;
 			ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.confusion", GetPath().ToString()));
 		}
-		if (Input == null || Buffs == null || Condition == null)
+		if (Input == null || Buffs == null)
 		{
-			GD.PushError($"{Name}: {nameof(ConfusionComponent)} requires {nameof(Input)}, {nameof(Buffs)} and {nameof(Condition)}.");
+			GD.PushError($"{Name}: {nameof(ConfusionComponent)} requires {nameof(Input)} and {nameof(Buffs)}.");
 			SetPhysicsProcess(false);
 			return;
 		}
@@ -62,7 +59,7 @@ public partial class ConfusionComponent : Node
 	/// <summary>Processes only while confused; the stagger starts afresh with every confusion.</summary>
 	private void OnBuffsChanged()
 	{
-		bool confused = Buffs.HasCondition(Condition);
+		bool confused = Buffs.HasState(ActorState.Confused);
 		if (!confused)
 		{
 			_angle = 0f;

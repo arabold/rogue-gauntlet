@@ -19,7 +19,7 @@ public class GelatinousCubeTest
 	private const string Patch = "res://scenes/enemies/gelatinous_cube/goo_patch.tscn";
 	private const string GooBound = "res://scenes/buffs/conditions/goo_bound.tres";
 	private const string Poisoned = "res://scenes/buffs/conditions/poisoned.tres";
-	private const string Slowed = "res://scenes/buffs/conditions/slowed_2.tres";
+	private const string Slowed = "res://scenes/buffs/conditions/slowed.tres";
 
 	[TestCase]
 	public async Task GooLobArcsOverCoverAndBindsAndDigestsTheHeroWhereTheyStood()

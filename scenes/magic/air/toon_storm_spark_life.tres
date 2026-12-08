@@ -2,7 +2,7 @@
 
 [sub_resource type="Gradient" id="spark_life"]
 offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(0.94, 0.99, 1, 1, 0.4, 0.75, 1, 1, 0.12, 0.3, 0.95, 0)
+colors = PackedColorArray(0.94, 1, 1, 1, 0.36, 0.9, 0.86, 1, 0.25, 0.65, 0.63, 0)
 
 [resource]
 gradient = SubResource("spark_life")

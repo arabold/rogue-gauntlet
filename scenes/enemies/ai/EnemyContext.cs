@@ -218,10 +218,13 @@ public sealed class EnemyContext
 	/// <summary>Clears the target-scan throttle so an allegiance flip acquires immediately.</summary>
 	public void ResetScanCooldown() => _scanCooldown.Start(0);
 
-	/// <summary>True while <see cref="Target"/> remains valid, living (for enemies), and on the opposing side.</summary>
+	/// <summary>
+	/// True while <see cref="Target"/> remains valid, living (for enemies), and not on this actor's side: a target that
+	/// turns ally (a possessed monster, or one whose possession ends) is dropped, a target without a side is kept.
+	/// </summary>
 	public bool IsTargetStillHostile() =>
 		GodotObject.IsInstanceValid(Target) && Target.IsInsideTree()
-		&& CombatAllegiance.AreHostile(Actor, Target)
+		&& !CombatAllegiance.AreAllied(Actor, Target)
 		&& (Target is not EnemyBase enemy || !enemy.IsDead);
 
 	/// <summary>True when the enemy has no target and the scan throttle has elapsed.</summary>

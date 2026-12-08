@@ -1,8 +1,8 @@
 /// <summary>
 /// Active pursuit. The enemy follows the target's shared chase field for as long as it can still
 /// reach the target, drops to Searching once the target becomes unreachable (a door closed between
-/// them, say), and attacks when in range. Retention deliberately does NOT require line of sight: an alerted enemy
-/// follows the target around corners and through other doors even when it cannot see the player.
+/// them, say) or turns invisible, and attacks when in range. Retention deliberately does NOT require line of sight: an
+/// alerted enemy follows the target around corners and through other doors even when it cannot see the player.
 /// </summary>
 /// <remarks>
 /// Line of sight gates <em>acquisition</em> only (see <see cref="EnemyContext.LookForNewTarget"/> and
@@ -26,7 +26,8 @@ public sealed class ChasingState : IEnemyState
 			ctx.Target = null;
 			return EnemyBehaviorState.Idle;
 		}
-		if (!ctx.CanReachCurrentTarget())
+		// An invisible hero is searched for where it vanished.
+		if (ctx.Target is Player { Invisibility.IsInvisible: true } || !ctx.CanReachCurrentTarget())
 		{
 			return EnemyBehaviorState.Searching;
 		}

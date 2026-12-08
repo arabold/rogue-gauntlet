@@ -90,5 +90,29 @@ public class InvisibilityTest
 		host.SetSustained(second, definition, false, 42, immediate: true);
 		AssertBool(host.SurfaceController.HasCloak).IsFalse(); AssertInt(host.ActiveInstanceCount).IsEqual(0);
 	}
+	[TestCase]
+	public async Task MonstersLoseAnInvisibleHeroUntilItsOwnHitLands()
+	{
+		var (runner, harness, monster) = await TestFactories.StageHarnessMonster("res://scenes/enemies/skeleton/skeleton_minion.tscn", 3);
+		using var _ = runner;
+		var player = harness.Player;
+		var behavior = monster.EnemyBehaviorComponent;
+		await TestFactories.AwaitPhysicsUntil(runner, () => behavior.Target == player, 2);
+
+		TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_invisibility.tres").PerformAction(player);
+		AssertBool(player.Invisibility.IsInvisible).IsTrue();
+		// The chase breaks off into a search, and the hero standing right there is not found again.
+		await TestFactories.AwaitPhysicsUntil(runner, () => behavior.CurrentBehavior != EnemyBehaviorState.Chasing, 1);
+		await TestFactories.AwaitPhysicsSeconds(runner, 1);
+		AssertObject(behavior.Target).IsNull();
+
+		// The hero's own hit that lands reveals it, and the monster turns on it again.
+		var strike = new DamageContext { Amount = 1, OwnerNode = player, Faction = DamageSourceFlags.Player,
+			DeliveryKind = DamageDeliveryKind.DirectMelee, IncomingDirection = Vector3.Forward };
+		monster.HurtBoxComponent.ResolveDamage(in strike);
+		AssertBool(player.Invisibility.IsInvisible).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(runner, () => behavior.Target == player, 1);
+	}
+
 	// Every actor assembly's cloak wiring is checked with its other statuses in ActorStatusInspectorTest.
 }

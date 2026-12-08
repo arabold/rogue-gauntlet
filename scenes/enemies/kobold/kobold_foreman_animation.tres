@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackAnimationProfile" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+
+[sub_resource type="Resource" id="chop"]
+script = ExtResource("binding")
+Style = &"pick.chop"
+Clip = &"1H_Melee_Attack_Chop"
+ContactStart = 0.5
+ContactEnd = 0.64
+
+[sub_resource type="Resource" id="sweep"]
+script = ExtResource("binding")
+Style = &"pick.sweep"
+Clip = &"1H_Melee_Attack_Slice_Horizontal"
+ContactStart = 0.42
+ContactEnd = 0.58
+
+[sub_resource type="Resource" id="bash"]
+script = ExtResource("binding")
+Style = &"shield.bash"
+Clip = &"Block_Attack"
+ContactStart = 0.32
+ContactEnd = 0.44
+
+[resource]
+script = ExtResource("profile")
+Bindings = [SubResource("chop"), SubResource("sweep"), SubResource("bash")]

@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="LootPool" format=3]
+
+[ext_resource type="Script" path="res://scenes/components/LootPool.cs" id="pool"]
+[ext_resource type="Script" path="res://scenes/components/LootTableItem.cs" id="entry"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_seeker.tres" id="bolt_seeker"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_triple.tres" id="bolt_triple"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_blast.tres" id="bolt_blast"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_fire.tres" id="bolt_fire"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_frost.tres" id="bolt_frost"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_shock.tres" id="bolt_shock"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_piercing.tres" id="bolt_piercing"]
+
+[sub_resource type="Resource" id="from_floor_3"]
+script = ExtResource("placement_profile")
+FromTier = 1
+FromFloor = 3
+
+[sub_resource type="Resource" id="Entry_bolt_seeker"]
+script = ExtResource("entry")
+Weight = 2.0
+Item = ExtResource("bolt_seeker")
+Quantity = 7
+QuantitySpread = 0.3
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_bolt_triple"]
+script = ExtResource("entry")
+Weight = 3.0
+Item = ExtResource("bolt_triple")
+Quantity = 7
+QuantitySpread = 0.3
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_bolt_blast"]
+script = ExtResource("entry")
+Weight = 1.5
+Item = ExtResource("bolt_blast")
+Quantity = 7
+QuantitySpread = 0.3
+Placement = SubResource("from_floor_3")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_bolt_fire"]
+script = ExtResource("entry")
+Weight = 1.5
+Item = ExtResource("bolt_fire")
+Quantity = 7
+QuantitySpread = 0.3
+Placement = SubResource("from_floor_3")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_bolt_frost"]
+script = ExtResource("entry")
+Weight = 1.5
+Item = ExtResource("bolt_frost")
+Quantity = 7
+QuantitySpread = 0.3
+Placement = SubResource("from_floor_3")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_bolt_shock"]
+script = ExtResource("entry")
+Weight = 1.5
+Item = ExtResource("bolt_shock")
+Quantity = 7
+QuantitySpread = 0.3
+Placement = SubResource("from_floor_3")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="Entry_bolt_piercing"]
+script = ExtResource("entry")
+Weight = 1.5
+Item = ExtResource("bolt_piercing")
+Quantity = 7
+QuantitySpread = 0.3
+Placement = SubResource("from_floor_3")
+metadata/_custom_type_script = ExtResource("entry")
+
+[resource]
+script = ExtResource("pool")
+Items = [SubResource("Entry_bolt_seeker"), SubResource("Entry_bolt_triple"), SubResource("Entry_bolt_blast"), SubResource("Entry_bolt_fire"), SubResource("Entry_bolt_frost"), SubResource("Entry_bolt_shock"), SubResource("Entry_bolt_piercing")]
+metadata/_custom_type_script = ExtResource("pool")

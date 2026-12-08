@@ -6,3 +6,6 @@
 resource_name = "Possessed"
 script = ExtResource("condition")
 Harmful = true
+StartMessage = "A will not your own takes hold of you!"
+EndMessage = "Your mind is your own again."
+Verb = "Possesses"

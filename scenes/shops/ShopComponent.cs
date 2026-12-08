@@ -26,12 +26,15 @@ public partial class ShopComponent : Node
 	private const string PriceChanged = "Price changed. Confirm the new price.";
 
 	private readonly List<Item> _offers = [];
+	private readonly Dictionary<Item, int> _quantities = [];
 	private Level _level;
 
 	/// <summary>The floor-unique ID generation gives the shop; it names the shelf's reward streams and offers.</summary>
 	public string Id { get; internal set; } = "";
 	/// <summary>The shelf: one item per offer, sold or not.</summary>
 	public IReadOnlyList<Item> Offers => _offers;
+	/// <summary>How many of <paramref name="offer"/> it sells as one: a stack of bolts, otherwise one.</summary>
+	public int OfferQuantity(Item offer) => _quantities.GetValueOrDefault(offer, 1);
 
 	public override void _EnterTree() => _level = this.GetAncestorOrNull<Level>();
 
@@ -49,6 +52,7 @@ public partial class ShopComponent : Node
 	internal void Stock()
 	{
 		_offers.Clear();
+		_quantities.Clear();
 		FloorPlace place = _level.Place;
 		foreach (ShopStockProfile stock in Profile.Stock)
 		{
@@ -57,9 +61,10 @@ public partial class ShopComponent : Node
 			var drawn = stock.Pool.Draw(place, stock.Quantity, stock.DistinctItems, rng, ShopProfile.CanStock);
 			for (int i = 0; i < drawn.Count; i++)
 			{
-				var item = ItemFactory.Create(drawn[i], Profile.CreationPolicy, place, rng, $"{source}:{i}");
+				var item = ItemFactory.Create(drawn[i].Item, Profile.CreationPolicy, place, rng, $"{source}:{i}");
 				(item as EquipableItem)?.RevealAll();
 				_offers.Add(item);
+				if (item.CanStack) _quantities[item] = drawn[i].RollQuantity(place.Depth, rng);
 			}
 		}
 	}
@@ -78,10 +83,11 @@ public partial class ShopComponent : Node
 	{
 		if (!CanTrade(player) || !_offers.Contains(offer)) return new(null, 0, 0, "Trade unavailable");
 		if (IsSold(offer)) return new(null, 0, 0, "Sold out");
-		int price = Profile.Pricing.RetailPrice(offer, _level.Run.Identification);
+		int quantity = OfferQuantity(offer);
+		int price = Profile.Pricing.RetailPrice(offer, _level.Run.Identification) * quantity;
 		string reason = price > player.Stats.Gold ? "Not enough gold"
-			: !player.Inventory.CanAdd(offer).Success ? "Pack is full" : "";
-		return new(offer, 1, price, reason);
+			: !player.Inventory.CanAdd(offer, quantity).Success ? "Pack is full" : "";
+		return new(offer, quantity, price, reason);
 	}
 
 	public ShopQuote QuoteSale(Player player, InventoryItemSlot entry, int quantity)
@@ -104,7 +110,7 @@ public partial class ShopComponent : Node
 		var quote = QuotePurchase(player, offer);
 		if (!quote.IsAvailable) return quote.Reason;
 		if (quote != displayed) return PriceChanged;
-		return Report(player, player.InventoryController.TryAcquire(offer, 1, () =>
+		return Report(player, player.InventoryController.TryAcquire(offer, quote.Quantity, () =>
 		{
 			_level.Run.MarkCleared(offer.InstanceId);
 			player.Stats.PayGold(quote.Gold);

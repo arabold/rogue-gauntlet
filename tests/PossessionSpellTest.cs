@@ -7,7 +7,8 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Possession converts non-boss enemies onto the player's side with a green surface appearance, ignores bosses,
-/// prevents friendly fire from the player, makes monsters fight each other, and reverts cleanly when ended.
+/// prevents friendly fire from the player, makes monsters fight each other, and reverts cleanly when its seconds run out,
+/// whatever becomes of the focus that cast it.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class PossessionSpellTest
@@ -71,11 +72,12 @@ public partial class PossessionSpellTest
 		AssertBool(second.IsPossessed).IsTrue();
 		AssertBool(boss.IsPossessed).IsFalse();
 
-		// Cancelling reverts possession and restores player damage vulnerability.
+		// The state belongs to the monsters: cancelling the focus leaves it, and it runs out on its own (5 s, then 6 s),
+		// which restores the hero's damage on them.
 		spell.Cancel();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(ally.IsPossessed).IsFalse();
-		AssertBool(second.IsPossessed).IsFalse();
+		AssertBool(ally.IsPossessed).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !ally.IsPossessed && !second.IsPossessed, 8.0f);
 		AssertObject(ally.ResolveDamage(in playerContact).Outcome).IsEqual(DamageOutcome.Damaged);
 	}
 

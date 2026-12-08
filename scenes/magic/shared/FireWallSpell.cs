@@ -1,7 +1,7 @@
 using Godot;
 using System.Collections.Generic;
 
-/// <summary>Creates focus-owned static Fire Wall fields and burn activations, canceled with their focus.</summary>
+/// <summary>Creates focus-owned static Fire Wall fields, canceled with their focus; the burns they light outlive them.</summary>
 public partial class FireWallSpell : Node, ICombatSpell
 {
 	private const float WallStep = ClearanceGrid.DefaultCellSize * 0.5f;
@@ -15,7 +15,6 @@ public partial class FireWallSpell : Node, ICombatSpell
 	[Export] public Node3D VisualRoot { get; set; }
 
 	private readonly List<FireWallField> _fields = [];
-	private readonly Dictionary<BuffController, BurningContact> _burns = [];
 	public ulong Generation { get; private set; }
 
 	public string DisplayName => Definition?.SpellName ?? "";
@@ -114,14 +113,6 @@ public partial class FireWallSpell : Node, ICombatSpell
 		return groundNav.IsTraversable(origin + direction * maxDistance, FloorNavigation.SizeStep) ? maxDistance : lastValid;
 	}
 
-	/// <summary>Refresh this focus's burn on a surviving target without stacking its own casts.</summary>
-	public void Ignite(Node3D caster, Node3D target, RandomNumberGenerator random, float damage)
-	{
-		ulong generation = Generation;
-		BurningContact.Ignite(this, _burns, caster, target, Definition.BurnCondition, random,
-			Definition.BurnDuration, Definition.BurnTickSeconds, damage, () => Generation == generation);
-	}
-
 	public void Cancel()
 	{
 		Generation++;
@@ -129,7 +120,6 @@ public partial class FireWallSpell : Node, ICombatSpell
 		_fields.Clear();
 		foreach (var field in fields)
 			if (IsInstanceValid(field)) field.End();
-		BurningContact.EndAll(_burns);
 	}
 
 	public override void _ExitTree() => Cancel();

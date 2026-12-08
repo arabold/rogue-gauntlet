@@ -28,4 +28,5 @@ CritChance = 0.02
 IsTwoHanded = true
 PerformDuration = 0.65
 PoiseDamage = 15.0
+SecondaryPerformDuration = 1.34
 metadata/_custom_type_script = ExtResource("script")

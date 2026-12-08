@@ -8,64 +8,61 @@ public static class AreaSpellTargets
 {
 	public const float MissileRange = 16.0f;
 	public const float MissileAimingAngle = 55.0f;
-	public const float MissileSpreadAngle = 60.0f;
 
-	private static readonly Comparison<Node3D> ByNodePath = (a, b) =>
-		string.CompareOrdinal(a.GetPath().ToString(), b.GetPath().ToString());
+	/// <summary>
+	/// Horizontal radius of a target's body: a monster's own (<see cref="EnemyBase.BodyRadius"/>), else the hero's 0.5 m
+	/// capsule. Every spell contact measures to this edge, so a big monster is reached from farther than a small one.
+	/// </summary>
+	public static float BodyRadius(Node3D target) => target is EnemyBase enemy ? enemy.BodyRadius : EnemyBase.DefaultBodyRadius;
 
-	/// <summary>Hostile actors within <paramref name="radius"/> of <paramref name="origin"/>, in node-path order, skipping <paramref name="exclude"/>.</summary>
+	/// <summary>Flat distance from <paramref name="point"/> to the edge of <paramref name="target"/>'s body; negative inside it.</summary>
+	public static float EdgeDistance(Node3D target, Vector3 point) => target.GlobalPosition.HorizontalDistanceTo(point) - BodyRadius(target);
+
+	/// <summary>Whether <paramref name="target"/>'s body edge lies within <paramref name="radius"/> of <paramref name="point"/>.</summary>
+	public static bool Reaches(Node3D target, Vector3 point, float radius) => EdgeDistance(target, point) <= radius;
+
+	private static readonly Comparison<Node3D> ByNodePath = (a, b) => string.CompareOrdinal(a.GetPath().ToString(), b.GetPath().ToString());
+
+	/// <summary>
+	/// Living actors on the other side from <paramref name="caster"/> (<see cref="CombatAllegiance"/>) whose body edge lies
+	/// within <paramref name="radius"/> of <paramref name="origin"/>, in node-path order, skipping <paramref name="exclude"/>;
+	/// null for a caster on neither side.
+	/// </summary>
 	public static Node3D[] Capture(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, HashSet<Node3D> exclude = null)
 	{
 		if (!CombatAllegiance.IsPlayerAllied(caster) && !CombatAllegiance.IsMonsterHostile(caster)) return null;
 		var results = new List<Node3D>();
 		CaptureInto(owner, caster, origin, radius, world, results, exclude);
-		return results.ToArray();
+		return [.. results];
 	}
 
-	/// <summary>Populates <paramref name="results"/> with hostile actors within <paramref name="radius"/> in node-path order without LINQ allocations.</summary>
+	/// <summary><see cref="Capture"/> into a list the caller reuses, for a field that captures every tick.</summary>
 	public static void CaptureInto(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, List<Node3D> results,
 		HashSet<Node3D> exclude = null)
 	{
 		CombatAllegiance.CollectHostileCandidates(owner?.GetTree(), caster, results);
-		float radiusSq = radius * radius;
 		for (int i = results.Count - 1; i >= 0; i--)
 		{
 			var target = results[i];
-			if (exclude?.Contains(target) == true || target is not ICombatDamageable || !target.IsInsideTree()
-				|| target.GetWorld3D() != world || target.GlobalPosition.DistanceSquaredTo(origin) > radiusSq)
+			if (exclude?.Contains(target) == true || target is not ICombatDamageable || !AttackController.IsLivingTarget(target)
+				|| target.GetWorld3D() != world || !Reaches(target, origin, radius))
 				results.RemoveAt(i);
 		}
-		if (results.Count > 1) results.Sort(ByNodePath);
+		SortDeterministically(results);
 	}
 
-	/// <summary>Sorts <paramref name="results"/> deterministically by node path when more than one target is present.</summary>
+	/// <summary>Orders <paramref name="results"/> by node path, so contacts land in the same order on every run.</summary>
 	public static void SortDeterministically(List<Node3D> results)
 	{
 		if (results.Count > 1) results.Sort(ByNodePath);
 	}
 
-	/// <summary>Selects up to <paramref name="maxCount"/> eligible targets ordered by horizontal distance from <paramref name="origin"/>, then node path.</summary>
+	/// <summary>Up to <paramref name="maxCount"/> eligible targets, nearest first (then by node path).</summary>
 	public static List<Node3D> NearestEligible(IEnumerable<Node3D> candidates, World3D world, Vector3 origin, int maxCount,
-		Func<Node3D, bool> predicate = null)
-	{
-		var list = new List<(Node3D Target, float DistSq)>();
-		foreach (var target in candidates)
-		{
-			if (!IsEligible(target, world, origin) || (predicate != null && !predicate(target))) continue;
-			float dx = target.GlobalPosition.X - origin.X;
-			float dz = target.GlobalPosition.Z - origin.Z;
-			list.Add((target, dx * dx + dz * dz));
-		}
-		list.Sort((a, b) =>
-		{
-			int c = a.DistSq.CompareTo(b.DistSq);
-			return c != 0 ? c : string.CompareOrdinal(a.Target.GetPath().ToString(), b.Target.GetPath().ToString());
-		});
-		int take = Mathf.Min(maxCount, list.Count);
-		var result = new List<Node3D>(take);
-		for (int i = 0; i < take; i++) result.Add(list[i].Target);
-		return result;
-	}
+		Func<Node3D, bool> predicate = null) =>
+		[.. candidates.Where(target => IsEligible(target, world, origin) && predicate?.Invoke(target) != false)
+			.OrderBy(target => target.GlobalPosition.HorizontalDistanceTo(origin)).ThenBy(target => target.GetPath().ToString(), StringComparer.Ordinal)
+			.Take(maxCount)];
 
 	/// <summary>
 	/// Filters and sorts candidate targets within <paramref name="aimingAngle"/> degrees of <paramref name="facing"/>,
@@ -105,7 +102,7 @@ public static class AreaSpellTargets
 	/// facing, the push direction for a target right at the origin.
 	/// </summary>
 	public static void Resolve(IReadOnlyList<Node3D> targets, World3D world, Vector3 origin, Vector3 facing,
-		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D, DamageResolution> afterContact = null)
+		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null)
 	{
 		for (int i = 0; i < targets.Count; i++)
 		{
@@ -116,9 +113,9 @@ public static class AreaSpellTargets
 			if (direction.LengthSquared() < .0001f) direction = facing;
 			var (amount, critical) = hit.Roll(contact.Random);
 			var directed = contact with { IncomingDirection = direction.Normalized(), Amount = amount, Critical = critical };
-			var result = ((ICombatDamageable)target).ResolveDamage(in directed);
+			((ICombatDamageable)target).ResolveDamage(in directed);
 			if (!isActive()) break;
-			afterContact?.Invoke(target, result);
+			afterContact?.Invoke(target);
 		}
 	}
 }

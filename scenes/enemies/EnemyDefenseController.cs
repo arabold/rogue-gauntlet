@@ -65,7 +65,10 @@ public partial class EnemyDefenseController : Node
 	/// <summary>Maximum distance from attacker to consider a melee attack threatening.</summary>
 	[Export] public float MeleeThreatDistance { get; set; } = 3.8f;
 
-	/// <summary>Fallback reaction delay in seconds before an enemy reacts to a perceived attack wind-up.</summary>
+	/// <summary>
+	/// Reaction delay in seconds of the forced harness modes, which always defend; the monster's own reactions come from
+	/// its defense strategy.
+	/// </summary>
 	[Export] public float ReactionDelay { get; set; } = 0.04f;
 
 	/// <summary>Distance within which incoming projectiles are tracked.</summary>
@@ -89,6 +92,7 @@ public partial class EnemyDefenseController : Node
 
 	private float _pressureRemaining;
 	private float _totalGuardTime;
+	private float _guardRestRemaining;
 	private bool _counterPending;
 	private readonly RandomNumberGenerator _rng = new();
 
@@ -111,6 +115,7 @@ public partial class EnemyDefenseController : Node
 		{
 			GuardComponent.ParrySuccessful -= OnParrySuccessful;
 			GuardComponent.BlockSuccessful -= OnBlockSuccessful;
+			GuardComponent.GuardEnded -= OnGuardEnded;
 		}
 	}
 
@@ -121,18 +126,23 @@ public partial class EnemyDefenseController : Node
 		{
 			_guardComponent.ParrySuccessful -= OnParrySuccessful;
 			_guardComponent.BlockSuccessful -= OnBlockSuccessful;
+			_guardComponent.GuardEnded -= OnGuardEnded;
 		}
 		_guardComponent = guard;
 		if (_guardComponent != null)
 		{
 			_guardComponent.ParrySuccessful += OnParrySuccessful;
 			_guardComponent.BlockSuccessful += OnBlockSuccessful;
+			_guardComponent.GuardEnded += OnGuardEnded;
 		}
 	}
 
 	private void OnParrySuccessful() => RegisterDefendedContact();
 
 	private void OnBlockSuccessful(float chipDamage) => RegisterDefendedContact();
+
+	/// <summary>A guard holds its ground, so a lowered one rests before the next rises and the monster advances open.</summary>
+	private void OnGuardEnded() => _guardRestRemaining = Strategy?.GuardRest ?? 0;
 
 	/// <summary>
 	/// Every defended contact sustains guard and rolls the strategy's riposte chance; a counter it wins runs on the next
@@ -158,6 +168,7 @@ public partial class EnemyDefenseController : Node
 		if (!HasGuardCapability && !HasDodgeCapability) return;
 
 		float dt = (float)delta;
+		if (_guardRestRemaining > 0) _guardRestRemaining -= dt;
 		// A committed (hyper-armored) attack is not abandoned for a guard or dodge, and the gate refuses any defense during
 		// an uninterruptible one, so the monster weighs no threats then and a reaction it had scheduled lapses.
 		if (Enemy.ActionGate?.IsHyperArmored == true) { _meleeReactionTimer = 0; return; }
@@ -329,7 +340,6 @@ public partial class EnemyDefenseController : Node
 			return;
 		}
 
-		float delay = Strategy?.ReactionDelay ?? ReactionDelay;
 		EnemyDefenseMode chosen = ResolveDefenseMode(attackCtrl.CurrentAttack?.DefenseTraits.IsSafeToGuard() ?? true);
 
 		_lastObservedMeleeExecution = execution;
@@ -338,8 +348,9 @@ public partial class EnemyDefenseController : Node
 		{
 			return;
 		}
+		float delay = NextReactionDelay();
 
-		// Forced mode changes probability only. Delay and cooldown remain production behavior.
+		// A forced mode always defends, at its own reaction delay; cooldowns and the guard rest still apply.
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "defense.observed", ("source", CombatTrace.Identity(attackCtrl)),
 			("execution", execution.Sequence), ("decision", chosen.ToString()), ("delay", delay));
 
@@ -358,6 +369,10 @@ public partial class EnemyDefenseController : Node
 		}
 	}
 
+	/// <summary>This wind-up's reaction delay: drawn from the strategy's range, or the forced modes' own.</summary>
+	private float NextReactionDelay() => Mode == EnemyDefenseMode.ProfileDefault && Strategy is { } strategy
+		? strategy.ReactionDelay(_rng.Randf()) : ReactionDelay;
+
 	/// <summary>Forced harness modes bypass the policy, so guard breaks stay reproducible in the harness.</summary>
 	private EnemyDefenseMode ResolveDefenseMode(bool guardSafe)
 	{
@@ -374,7 +389,7 @@ public partial class EnemyDefenseController : Node
 		if (_pendingMeleeAttacker == null || !GodotObject.IsInstanceValid(_pendingMeleeAttacker)
 			|| !ReferenceEquals(_pendingMeleeAttacker, ResolveTarget())) return;
 		if (!GodotObject.IsInstanceValid(_pendingMeleeController) || !_pendingMeleeController.IsAttacking
-			|| _pendingMeleeController.Phase != ActorActionPhase.WindUp || !CanObserve(_pendingMeleeAttacker)) return;
+			|| !CanObserve(_pendingMeleeAttacker)) return;
 		if (_pendingMeleeController.CurrentExecutionId != _lastObservedMeleeExecution) return;
 
 		Vector3 enemyPos = GetPosition(Enemy);
@@ -383,6 +398,9 @@ public partial class EnemyDefenseController : Node
 		if (dist > MeleeThreatDistance + 0.5f) return;
 
 		EnemyDefenseMode chosen = Mode != EnemyDefenseMode.ProfileDefault ? Mode : _chosenMeleeDefense;
+		// Past the wind-up the reaction is too late for this blow: a dodge comes to nothing, but a guard still rises for
+		// the blows that follow.
+		if (_pendingMeleeController.Phase != ActorActionPhase.WindUp && chosen != EnemyDefenseMode.GuardParry) return;
 		TryExecuteDefensiveAction(chosen, attackerPos);
 	}
 
@@ -399,7 +417,7 @@ public partial class EnemyDefenseController : Node
 				return DodgeComponent.TryDodge(dodgeDir) == DefenseRequestResult.Success;
 			}
 		}
-		else if (mode == EnemyDefenseMode.GuardParry && HasGuardCapability)
+		else if (mode == EnemyDefenseMode.GuardParry && HasGuardCapability && _guardRestRemaining <= 0)
 		{
 			// A guard is raised along the current facing; a threat outside its frontal sector cannot be
 			// guarded, so flanking a guarding monster works instead of snapping it around.
@@ -505,7 +523,7 @@ public partial class EnemyDefenseController : Node
 						break;
 					}
 				}
-				else if (chosen == EnemyDefenseMode.GuardParry && HasGuardCapability)
+				else if (chosen == EnemyDefenseMode.GuardParry && HasGuardCapability && _guardRestRemaining <= 0)
 				{
 					if (!GuardComponent.IsGuarding && !GuardComponent.IsGuardRecovering)
 					{

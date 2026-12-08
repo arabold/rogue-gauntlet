@@ -25,6 +25,10 @@ class Raw:
     text: str
 
 
+class Floats(list):
+    """Numbers written as a PackedFloat32Array; a plain list is written as integers."""
+
+
 @dataclass(frozen=True)
 class Ref:
     """A reference to an external or sub-resource by its id in the file."""
@@ -81,9 +85,11 @@ def parse_value(raw: str):
 
 
 def format_value(value) -> str:
-    """Godot's text form of a number (floats keep a decimal point, without float noise) or of a list of integers."""
+    """Godot's text form of a number (floats keep a decimal point, without float noise) or of a list of numbers."""
     if isinstance(value, Raw):
         return value.text
+    if isinstance(value, Floats):
+        return f"PackedFloat32Array({', '.join(f'{v:.4f}'.rstrip('0').rstrip('.') for v in value)})"
     if isinstance(value, list):
         return f"PackedInt32Array({', '.join(str(int(v)) for v in value)})"
     if isinstance(value, bool):
@@ -161,6 +167,10 @@ class TextResource:
     def script_of(self, section: Section) -> str | None:
         ref = parse_value(section.props["script"][2]) if "script" in section.props else None
         return self.ext_path(ref.id) if isinstance(ref, Ref) else None
+
+    def class_of(self, section: Section) -> str:
+        """The script class of a section, by its script's file name; empty without a script."""
+        return (self.script_of(section) or "").rsplit("/", 1)[-1].removesuffix(".cs")
 
     def follow(self, ref: Ref) -> tuple[TextResource, Section]:
         """The resource a reference points at: a sub-resource here, or another file's main resource."""
@@ -265,16 +275,25 @@ def _class_files() -> dict[str, Path]:
     return files
 
 
+_ENUM = re.compile(r"enum\s+(\w+)\s*\{(.*?)\}", re.S)
+
+
 @cache
+def _csharp_enums() -> dict[str, list[str]]:
+    """Every C# enum's members in declaration order, read once; the first declaration of a name wins."""
+    enums = {}
+    for path in sorted(ROOT.glob("scenes/**/*.cs")) + sorted(ROOT.glob("scripts/**/*.cs")):
+        for name, members in _ENUM.findall(path.read_text()):
+            body = " ".join(line.split("//")[0] for line in members.splitlines())  # one line or several
+            enums.setdefault(name, [member.split("=")[0].strip() for member in body.split(",") if member.strip()])
+    return enums
+
+
 def csharp_enum(name: str) -> list[str]:
     """The members of the C# enum `name` in declaration order, which is how Godot stores enum properties."""
-    pattern = re.compile(rf"enum\s+{re.escape(name)}\s*\{{(.*?)\}}", re.S)
-    for path in sorted(ROOT.glob("scenes/**/*.cs")) + sorted(ROOT.glob("scripts/**/*.cs")):
-        match = pattern.search(path.read_text())
-        if match:
-            lines = (line.split("//")[0].strip().rstrip(",") for line in match.group(1).splitlines())
-            return [line.split("=")[0].strip() for line in lines if line]
-    raise KeyError(f"no C# enum {name}")
+    if name not in _csharp_enums():
+        raise KeyError(f"no C# enum {name}")
+    return _csharp_enums()[name]
 
 
 _ZERO = {"float": 0.0, "double": 0.0, "int": 0, "uint": 0, "bool": False}
@@ -282,10 +301,7 @@ _ENUM_MEMBER = re.compile(r"(\w+)\.(\w+)")
 
 
 def _is_enum(type_: str) -> bool:
-    try:
-        return bool(csharp_enum(type_))
-    except KeyError:
-        return False
+    return bool(_csharp_enums().get(type_))
 
 
 @cache

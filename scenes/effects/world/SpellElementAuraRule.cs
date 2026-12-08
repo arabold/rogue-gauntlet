@@ -15,10 +15,10 @@ public partial class SpellElementAuraRule : ItemAuraRule
 	public override WorldEffectDefinition Resolve(EquipableItem item) => item is MagicStaff { BoundSpell: { } spell }
 		? spell.Element switch
 		{
-			MagicElement.Fire => Fire,
-			MagicElement.Water => Water,
-			MagicElement.Earth => Earth,
-			MagicElement.Air => Air,
+			DamageElement.Fire => Fire,
+			DamageElement.Water => Water,
+			DamageElement.Earth => Earth,
+			DamageElement.Air => Air,
 			_ => null,
 		}
 		: null;

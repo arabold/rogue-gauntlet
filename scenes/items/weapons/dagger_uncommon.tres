@@ -34,4 +34,5 @@ ShowInInventory = true
 IsStackable = false
 IsQuestItem = false
 PoiseDamage = 7.0
+SecondaryPerformDuration = 0.62
 metadata/_custom_type_script = ExtResource("2_dagunc")

@@ -3,7 +3,9 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Drives a cast's roaming tornadoes around the live caster position, avoiding walls and resolving periodic Air hits.
+/// Drives a cast's roaming tornadoes around the live caster position, avoiding walls. A tornado touches each monster
+/// whose body edge it reaches at most once per <see cref="WhirlwindDefinition.HitCooldown"/>, each touch carrying the
+/// spell's entries.
 /// </summary>
 public partial class WhirlwindField : Node3D
 {
@@ -23,6 +25,7 @@ public partial class WhirlwindField : Node3D
 	private AreaCastLifecycle.Cast _cast;
 	private WhirlwindDefinition _definition;
 	private AttackStats _hit;
+	private ContactPayload _payload;
 	private float _maxOrbit;
 	private ulong _castGeneration;
 	private readonly List<TornadoState> _tornadoes = [];
@@ -44,6 +47,7 @@ public partial class WhirlwindField : Node3D
 		_castGeneration = source.Generation;
 		_definition = definition;
 		_hit = power.ResolveDamage(definition.DamageScaleByLevel[level - 1]);
+		_payload = definition.PayloadAt(level);
 		_maxOrbit = definition.OrbitRadiusByLevel[level - 1];
 		_isActive = () => !_ended && _source.Generation == _castGeneration && _source.IsInsideTree();
 
@@ -165,24 +169,22 @@ public partial class WhirlwindField : Node3D
 	{
 		if (_candidates.Count == 0) return;
 
-		float hitRadiusSq = _definition.HitRadius * _definition.HitRadius;
 		_due.Clear();
 		for (int i = 0; i < _candidates.Count; i++)
 		{
 			var target = _candidates[i];
-			if (target is not ICombatDamageable || !target.IsInsideTree() || target.GetWorld3D() != _cast.World) continue;
-			if (target.GlobalPosition.DistanceSquaredTo(tornado.Position) > hitRadiusSq) continue;
+			if (target is not ICombatDamageable || !AttackController.IsLivingTarget(target) || target.GetWorld3D() != _cast.World
+				|| !AreaSpellTargets.Reaches(target, tornado.Position, _definition.HitRadius)) continue;
 			if (!tornado.LastHitByTarget.TryGetValue(target, out double next) || _clock >= next)
 				_due.Add(target);
 		}
 		if (_due.Count == 0) return;
 
 		AreaSpellTargets.SortDeterministically(_due);
-		var contact = _cast.CreateDamageContext(new AttackIdentity(_cast.Caster.GetInstanceId(), ++_sequence),
-			DamageElement.Air, push: _definition.PushDistance);
-
+		var contact = _payload.Carry(_cast.CreateDamageContext(new AttackIdentity(_cast.Caster.GetInstanceId(), ++_sequence),
+			_definition.Element));
 		AreaSpellTargets.Resolve(_due, _cast.World, tornado.Position, _cast.Facing, contact, _hit, _isActive,
-			(target, _) => tornado.LastHitByTarget[target] = _clock + _definition.HitCooldown);
+			target => tornado.LastHitByTarget[target] = _clock + _definition.HitCooldown);
 	}
 
 	public void End()

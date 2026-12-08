@@ -1,12 +1,18 @@
-[gd_resource type="Resource" script_class="PossessionDefinition" load_steps=3 format=3]
-
+[gd_resource type="Resource" script_class="PossessionDefinition" format=3]
 [ext_resource type="Script" path="res://scenes/magic/shared/PossessionDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/possessed.tres" id="condition"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/possessed.tres" id="possessed"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
+[sub_resource type="Resource" id="possess"]
+script = ExtResource("state_effect")
+Look = ExtResource("possessed")
+State = 6
+Seconds = 5.0
+AmountByLevel = PackedFloat32Array(5, 5.5, 6, 6.5, 7)
 
 [resource]
 script = ExtResource("script")
 SpellName = "Possession"
-PossessedCondition = ExtResource("condition")
-TargetsByLevel = PackedInt32Array(1, 2, 3, 4, 5)
+Element = 4
+Effects = [SubResource("possess")]
+TargetsByLevel = PackedInt32Array(1, 1, 2, 2, 2)
 RangeByLevel = PackedFloat32Array(9.5, 10.5, 11.5, 12.5, 13.5)
-DurationByLevel = PackedFloat32Array(5, 5.5, 6, 6.5, 7)

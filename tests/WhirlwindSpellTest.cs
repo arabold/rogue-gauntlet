@@ -6,12 +6,12 @@ using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
-/// <summary>Whirlwind spawns tiered roaming tornadoes around the player, damages enemies, and cancels cleanly.</summary>
+/// <summary>Whirlwind spawns its level's roaming tornadoes around the player, damages enemies, and cancels cleanly.</summary>
 [TestSuite, RequireGodotRuntime]
 public partial class WhirlwindSpellTest
 {
 	[TestCase]
-	public async Task HigherTiersSpawnMoreTornadoesThatFollowAndDamageEnemies()
+	public async Task SpawnsTheLevelsTornadoesThatDamageEnemies()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -21,7 +21,7 @@ public partial class WhirlwindSpellTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var level1Fields = spell.VisualRoot.GetChildren().OfType<WhirlwindField>().ToArray();
 		AssertInt(level1Fields.Length).IsEqual(1);
-		AssertInt(level1Fields[0].GetChildren().Count(c => c is VisualEffectInstance)).IsEqual(1);
+		AssertInt(level1Fields[0].GetChildren().Count(c => c is VisualEffectInstance)).IsEqual(spell.Definition.CountByLevel[0]);
 
 		spell.Cancel();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
@@ -41,7 +41,7 @@ public partial class WhirlwindSpellTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var level3Fields = spell.VisualRoot.GetChildren().OfType<WhirlwindField>().ToArray();
 		AssertInt(level3Fields.Length).IsEqual(1);
-		AssertInt(level3Fields[0].GetChildren().Count(c => c is VisualEffectInstance)).IsEqual(3);
+		AssertInt(level3Fields[0].GetChildren().Count(c => c is VisualEffectInstance)).IsEqual(spell.Definition.CountByLevel[2]);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => targets.Any(t => t.HealthComponent.CurrentHealth < 50), 3.0f);
 		float damagedSum = targets.Sum(t => 50 - t.HealthComponent.CurrentHealth);

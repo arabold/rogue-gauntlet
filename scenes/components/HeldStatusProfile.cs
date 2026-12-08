@@ -6,5 +6,4 @@ public partial class HeldStatusProfile : Resource
 {
 	[Export] public StatusCondition Condition { get; set; }
 	[Export] public WorldEffectDefinition Appearance { get; set; }
-	[Export] public bool HardLock { get; set; }
 }

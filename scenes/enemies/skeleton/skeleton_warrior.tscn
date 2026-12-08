@@ -1,168 +1,21 @@
-[gd_scene load_steps=47 format=3 uid="uid://coev873edfqw6"]
+[gd_scene format=3 uid="uid://coev873edfqw6"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_p3la7"]
 [ext_resource type="PackedScene" uid="uid://c7qnx3sxaoosn" path="res://assets/kaykit-skeletons/Skeleton_Warrior.glb" id="2_srno3"]
 [ext_resource type="PackedScene" uid="uid://mqwwxa8pvcxx" path="res://assets/kaykit-skeletons/Skeleton_Axe.gltf" id="3_t2b4n"]
 [ext_resource type="PackedScene" uid="uid://c8g78nlylc3kb" path="res://assets/kaykit-skeletons/Skeleton_Shield_Small_B.gltf" id="4_4cr0r"]
-
 [ext_resource type="Resource" path="res://scenes/attacks/animation_profiles/skeleton_warrior.tres" id="attack_animation_profile"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate_script"]
 [ext_resource type="Script" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
 [ext_resource type="Script" path="res://scenes/enemies/EnemyDefenseController.cs" id="defense_controller_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_guard.tres" id="shield_guard_def"]
 [ext_resource type="Script" path="res://scenes/combat/DodgeComponent.cs" id="dodge_script"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_dodge.tres" id="dodge_def"]
-
 [ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_definition.tres" id="monster_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
-
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_idauc"]
-animation = &"Death_A_Pose"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_baa1x"]
-animation = &"Death_A"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rjykf"]
-animation = &"Jump_Idle"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e2sn4"]
-animation = &"Hit_A"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gv0bc"]
-animation = &"Idle_Combat"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1nhx5"]
-animation = &"Lie_Idle"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l3c85"]
-animation = &"Spawn_Ground_Skeletons"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_stcgl"]
-animation = &"Lie_StandUp"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_walk_anim"]
-animation = &"Running_A"
-
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_walk_ts"]
-
-[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_walk"]
-nodes/Animation/node = SubResource("AnimationNodeAnimation_walk_anim")
-nodes/Animation/position = Vector2(0, 0)
-nodes/TimeScale/node = SubResource("AnimationNodeTimeScale_walk_ts")
-nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
-node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_t6uxn"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsMoving"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_d2noq"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "!IsMoving"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ahwo5"]
-advance_mode = 2
-advance_expression = "IsSleeping"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_jneow"]
-advance_mode = 2
-advance_expression = "!IsSleeping"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_3ftaq"]
-switch_mode = 2
-advance_mode = 2
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_551pq"]
-advance_mode = 2
-advance_expression = "IsDead"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_gyync"]
-switch_mode = 2
-advance_mode = 2
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7hibw"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsDead"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_o4lkd"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsKnockedBack"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bnfo4"]
-advance_mode = 2
-advance_expression = "IsSleeping"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_kf5fr"]
-advance_mode = 2
-advance_expression = "!IsSleeping"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_gclll"]
-switch_mode = 2
-advance_mode = 2
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_jplsx"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsFalling"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_viqtb"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsFalling"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_aab00"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "!IsFalling"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lwwi4"]
-advance_mode = 2
-advance_expression = "IsKnockedBack"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_m1eid"]
-switch_mode = 2
-advance_mode = 2
-advance_expression = "!IsKnockedBack"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5cn5g"]
-xfade_time = 0.3
-advance_mode = 2
-advance_expression = "IsDead"
-
-[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_mq8v6"]
-states/Dead/node = SubResource("AnimationNodeAnimation_idauc")
-states/Dead/position = Vector2(836.725, 96.4097)
-states/Dying/node = SubResource("AnimationNodeAnimation_baa1x")
-states/Dying/position = Vector2(650.725, 96.4093)
-states/End/position = Vector2(1021, 97.707)
-states/Falling/node = SubResource("AnimationNodeAnimation_rjykf")
-states/Falling/position = Vector2(616.142, 419.882)
-states/Hit/node = SubResource("AnimationNodeAnimation_e2sn4")
-states/Hit/position = Vector2(436.553, 350.933)
-states/Idle/node = SubResource("AnimationNodeAnimation_gv0bc")
-states/Idle/position = Vector2(368.031, 96.5347)
-states/Lie/node = SubResource("AnimationNodeAnimation_1nhx5")
-states/Lie/position = Vector2(266.277, -71.3619)
-states/Spawn/node = SubResource("AnimationNodeAnimation_l3c85")
-states/Spawn/position = Vector2(44.2281, 96.4024)
-states/StandUp/node = SubResource("AnimationNodeAnimation_stcgl")
-states/StandUp/position = Vector2(475.608, -71.4518)
-states/Start/position = Vector2(44, -71.5416)
-states/Walking/node = SubResource("AnimationNodeBlendTree_walk")
-states/Walking/position = Vector2(216.242, 417.688)
-transitions = ["Idle", "Walking", SubResource("AnimationNodeStateMachineTransition_t6uxn"), "Walking", "Idle", SubResource("AnimationNodeStateMachineTransition_d2noq"), "Idle", "Lie", SubResource("AnimationNodeStateMachineTransition_ahwo5"), "Lie", "StandUp", SubResource("AnimationNodeStateMachineTransition_jneow"), "StandUp", "Idle", SubResource("AnimationNodeStateMachineTransition_3ftaq"), "Idle", "Dying", SubResource("AnimationNodeStateMachineTransition_551pq"), "Dying", "Dead", SubResource("AnimationNodeStateMachineTransition_gyync"), "Walking", "Dying", SubResource("AnimationNodeStateMachineTransition_7hibw"), "Walking", "Hit", SubResource("AnimationNodeStateMachineTransition_o4lkd"), "Start", "Lie", SubResource("AnimationNodeStateMachineTransition_bnfo4"), "Start", "Spawn", SubResource("AnimationNodeStateMachineTransition_kf5fr"), "Spawn", "Idle", SubResource("AnimationNodeStateMachineTransition_gclll"), "Walking", "Falling", SubResource("AnimationNodeStateMachineTransition_jplsx"), "Idle", "Falling", SubResource("AnimationNodeStateMachineTransition_viqtb"), "Falling", "Idle", SubResource("AnimationNodeStateMachineTransition_aab00"), "Idle", "Hit", SubResource("AnimationNodeStateMachineTransition_lwwi4"), "Hit", "Idle", SubResource("AnimationNodeStateMachineTransition_m1eid"), "Hit", "Dying", SubResource("AnimationNodeStateMachineTransition_5cn5g")]
-graph_offset = Vector2(-45.75, -25.415)
-
+[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/skeleton/skeleton_locomotion.tres" id="locomotion"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5rbcv"]
 radius = 0.75
@@ -170,17 +23,15 @@ radius = 0.75
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4cr0r"]
 radius = 0.6
 
-[node name="SkeletonWarrior" instance=ExtResource("1_p3la7") node_paths=PackedStringArray("GuardComponent", "DodgeComponent", "DefenseController", "ActionGate", "BodyShape")]
-BodyShape = NodePath("CollisionShape3D")
+[node name="SkeletonWarrior" instance=ExtResource("1_p3la7") node_paths=PackedStringArray("GuardComponent", "DodgeComponent", "DefenseController")]
 GuardComponent = NodePath("GuardComponent")
 DodgeComponent = NodePath("DodgeComponent")
 DefenseController = NodePath("EnemyDefenseController")
 Definition = ExtResource("monster_definition")
-ActionGate = NodePath("ActorActionGateComponent")
 
-[node name="Skeleton_Warrior" parent="Pivot" index="0" instance=ExtResource("2_srno3")]
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_srno3")]
 
-[node name="Skeleton3D" parent="Pivot/Skeleton_Warrior/Rig" index="0"]
+[node name="Skeleton3D" parent="Pivot/Model/Rig" index="0"]
 bones/1/position = Vector3(7.16719e-09, 0.301214, -0.0300614)
 bones/1/rotation = Quaternion(2.25595e-10, 0.173193, 2.56491e-09, 0.984888)
 bones/2/rotation = Quaternion(0.116766, -0.12959, 0.0257732, 0.984331)
@@ -244,88 +95,77 @@ bones/41/position = Vector3(-0.544245, 0.745249, -0.0444816)
 bones/41/rotation = Quaternion(-0.892573, 0.0239383, 0.434234, 0.11908)
 bones/41/scale = Vector3(1, 1, 1)
 
-[node name="Skeleton_Warrior_Helmet" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="0"]
+[node name="Skeleton_Warrior_Helmet" parent="Pivot/Model/Rig/Skeleton3D" index="0"]
 transform = Transform3D(0.999789, -0.0162338, -0.0125801, 0.0123919, 0.965305, -0.26083, 0.0163779, 0.260619, 0.965303, 0.000519806, 1.01492, 0.250002)
 
-[node name="Skeleton_Warrior_Helmet" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D/Skeleton_Warrior_Helmet" index="0"]
+[node name="Skeleton_Warrior_Helmet" parent="Pivot/Model/Rig/Skeleton3D/Skeleton_Warrior_Helmet" index="0"]
 layers = 8
 
-[node name="Skeleton_Warrior_ArmLeft" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="1"]
+[node name="Skeleton_Warrior_ArmLeft" parent="Pivot/Model/Rig/Skeleton3D" index="1"]
 layers = 8
 
-[node name="Skeleton_Warrior_ArmRight" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="2"]
+[node name="Skeleton_Warrior_ArmRight" parent="Pivot/Model/Rig/Skeleton3D" index="2"]
 layers = 8
 
-[node name="Skeleton_Warrior_Body" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="3"]
+[node name="Skeleton_Warrior_Body" parent="Pivot/Model/Rig/Skeleton3D" index="3"]
 layers = 8
 
-[node name="Skeleton_Warrior_Cloak" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="4"]
+[node name="Skeleton_Warrior_Cloak" parent="Pivot/Model/Rig/Skeleton3D" index="4"]
 layers = 8
 
-[node name="Skeleton_Warrior_Eyes" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="5"]
+[node name="Skeleton_Warrior_Eyes" parent="Pivot/Model/Rig/Skeleton3D" index="5"]
 layers = 8
 
-[node name="Skeleton_Warrior_Head" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="6"]
+[node name="Skeleton_Warrior_Head" parent="Pivot/Model/Rig/Skeleton3D" index="6"]
 layers = 8
 
-[node name="Skeleton_Warrior_Jaw" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="7"]
+[node name="Skeleton_Warrior_Jaw" parent="Pivot/Model/Rig/Skeleton3D" index="7"]
 layers = 8
 
-[node name="Skeleton_Warrior_LegLeft" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="8"]
+[node name="Skeleton_Warrior_LegLeft" parent="Pivot/Model/Rig/Skeleton3D" index="8"]
 layers = 8
 
-[node name="Skeleton_Warrior_LegRight" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="9"]
+[node name="Skeleton_Warrior_LegRight" parent="Pivot/Model/Rig/Skeleton3D" index="9"]
 layers = 8
 
-[node name="BoneAttachment3D" type="BoneAttachment3D" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="10"]
+[node name="BoneAttachment3D" type="BoneAttachment3D" parent="Pivot/Model/Rig/Skeleton3D" index="10"]
 transform = Transform3D(-0.149477, -0.766184, -0.624994, 0.342134, -0.633128, 0.694329, -0.927686, -0.110046, 0.356775, -0.544298, 0.745403, -0.0445409)
 bone_name = "wrist.r"
 bone_idx = 11
 
-[node name="Skeleton_Axe2" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D/BoneAttachment3D" index="0" instance=ExtResource("3_t2b4n")]
+[node name="Skeleton_Axe2" parent="Pivot/Model/Rig/Skeleton3D/BoneAttachment3D" index="0" instance=ExtResource("3_t2b4n")]
 transform = Transform3D(-0.100654, -0.533149, 0.840013, 0.958823, 0.173386, 0.224936, -0.265571, 0.828064, 0.493743, -0.0661742, 0.125209, 0.0862249)
 
-[node name="BoneAttachment3D2" type="BoneAttachment3D" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D" index="11"]
+[node name="BoneAttachment3D2" type="BoneAttachment3D" parent="Pivot/Model/Rig/Skeleton3D" index="11"]
 transform = Transform3D(0.602759, 0.434887, 0.668995, 0.517515, -0.851231, 0.0870752, 0.607338, 0.29373, -0.738148, 0.568587, 0.678037, 0.0528079)
 bone_name = "hand.l"
 bone_idx = 7
 
-[node name="Skeleton_Shield_Small_B2" parent="Pivot/Skeleton_Warrior/Rig/Skeleton3D/BoneAttachment3D2" index="0" instance=ExtResource("4_4cr0r")]
+[node name="Skeleton_Shield_Small_B2" parent="Pivot/Model/Rig/Skeleton3D/BoneAttachment3D2" index="0" instance=ExtResource("4_4cr0r")]
 transform = Transform3D(0.918956, -0.000218019, 0.394361, 0.000216532, 1, 4.85376e-05, -0.394361, 4.0993e-05, 0.918956, 0.00140689, 0.00603771, -0.000639856)
 
-[node name="EnemyBehaviorComponent" parent="." index="1"]
+[node name="EnemyBehaviorComponent" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00311279, 0, -0.00170898)
 
-[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
-root_node = NodePath("../../Pivot/Skeleton_Warrior")
-tree_root = SubResource("AnimationNodeStateMachine_mq8v6")
-advance_expression_base_node = NodePath("..")
-anim_player = NodePath("../../Pivot/Skeleton_Warrior/AnimationPlayer")
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
+tree_root = ExtResource("locomotion")
 
-[node name="DeathComponent" parent="." index="5"]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent" index="0"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 shape = SubResource("CapsuleShape3D_5rbcv")
 
-[node name="Nameplate" parent="." index="7"]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="8"]
+[node name="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00756836, 1.0, 0.0137939)
 shape = SubResource("CapsuleShape3D_4cr0r")
 
-[editable path="Pivot/Skeleton_Warrior"]
+[editable path="Pivot/Model"]
 
-[node name="CombatAnimationComponent" parent="." index="9"]
-AnimationPlayerPath = NodePath("../Pivot/Skeleton_Warrior/AnimationPlayer")
-AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
+[node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
 
-[node name="ActorActionGateComponent" type="Node" parent="." index="10" node_paths=PackedStringArray("AnimationComponent")]
-script = ExtResource("action_gate_script")
+[node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
-AnimationComponent = NodePath("../CombatAnimationComponent")
 
-[node name="GuardComponent" type="Node" parent="." index="11" node_paths=PackedStringArray("AnimationComponent", "Actor", "MovementComponent", "ActionGate")]
+[node name="GuardComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent", "Actor", "MovementComponent", "ActionGate")]
 script = ExtResource("guard_script")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 Actor = NodePath("..")
@@ -333,7 +173,7 @@ MovementComponent = NodePath("../MovementComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
 GuardDef = ExtResource("shield_guard_def")
 
-[node name="DodgeComponent" type="Node" parent="." index="12" node_paths=PackedStringArray("AnimationComponent", "Actor", "MovementComponent", "ActionGate")]
+[node name="DodgeComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent", "Actor", "MovementComponent", "ActionGate")]
 script = ExtResource("dodge_script")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 Actor = NodePath("..")
@@ -341,14 +181,11 @@ MovementComponent = NodePath("../MovementComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
 DodgeDef = ExtResource("dodge_def")
 
-[node name="EnemyDefenseController" type="Node" parent="." index="13" node_paths=PackedStringArray("Enemy", "GuardComponent", "DodgeComponent")]
+[node name="EnemyDefenseController" type="Node" parent="." node_paths=PackedStringArray("Enemy", "GuardComponent", "DodgeComponent")]
 script = ExtResource("defense_controller_script")
 Enemy = NodePath("..")
 GuardComponent = NodePath("../GuardComponent")
 DodgeComponent = NodePath("../DodgeComponent")
-
-[node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
@@ -358,12 +195,6 @@ script = ExtResource("poise_script")
 Definition = ExtResource("poise_definition")
 ActionGate = NodePath("../ActorActionGateComponent")
 
-[node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
-
-[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")

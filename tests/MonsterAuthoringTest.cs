@@ -12,14 +12,10 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public partial class MonsterAuthoringTest
 {
-	/// <summary>Deliberately unfinished assemblies (the inherited base and the rig-agnostic template, see templates/README.md).</summary>
-	private static readonly string[] UnfinishedScenes =
-	[
-		"res://scenes/enemies/enemy_base.tscn",
-		"res://scenes/enemies/templates/mobile_enemy.tscn",
-	];
+	/// <summary>The deliberately unfinished base every monster inherits (see monster authoring).</summary>
+	private const string BaseScene = "res://scenes/enemies/enemy_base.tscn";
 
-	/// <summary>Every monster scene under scenes/enemies, templates included, validates; a new monster is covered automatically.</summary>
+	/// <summary>Every monster scene under scenes/enemies validates; a new monster is covered automatically.</summary>
 	[TestCase]
 	public void EveryAuthoredMonsterHasACompleteDefinition()
 	{
@@ -29,7 +25,7 @@ public partial class MonsterAuthoringTest
 		foreach (string file in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/enemies"), "*.tscn", SearchOption.AllDirectories))
 		{
 			string path = "res://" + Path.GetRelativePath(root, file).Replace('\\', '/');
-			if (UnfinishedScenes.Contains(path)) continue;
+			if (path == BaseScene) continue;
 			var actor = TestFactories.Load<PackedScene>(path).Instantiate<Node>();
 			try
 			{
@@ -142,6 +138,30 @@ public partial class MonsterAuthoringTest
 			AssertBool(MonsterSceneValidator.Validate(actor).Any(e => e.StartsWith("HurtBoxComponent.Vulnerability:"))).IsTrue();
 		}
 		finally { actor.Free(); }
+	}
+
+	/// <summary>
+	/// A monster casts spells of its own, so retuning a hero spell never changes a monster: a hero spell, with its five
+	/// levels and mana costs, is reported on a monster's spell action.
+	/// </summary>
+	[TestCase]
+	public void AMonsterSpellActionRejectsAHeroSpell()
+	{
+		var mage = TestFactories.Load<PackedScene>(TestFactories.MageScene).Instantiate<EnemyBase>();
+		var heroFireball = TestFactories.Load<SpellDefinition>("res://scenes/magic/spells/fireball.tres");
+		try
+		{
+			var definition = (MonsterDefinition)mage.Definition.Duplicate();
+			definition.Behavior = (EnemyBehaviorProfile)definition.Behavior.Duplicate();
+			definition.Behavior.Combat = (EnemyCombatProfile)definition.Behavior.Combat.Duplicate();
+			var fireball = (MonsterSpellAction)definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>()
+				.Single(action => action.Spell.DisplayName == "Fireball").Duplicate();
+			fireball.Spell = heroFireball;
+			definition.Behavior.Combat.Actions = [fireball];
+			mage.Definition = definition;
+			AssertBool(MonsterSceneValidator.Validate(mage).Any(e => e.Contains("the monster's own spell"))).IsTrue();
+		}
+		finally { mage.Free(); }
 	}
 
 	/// <summary>

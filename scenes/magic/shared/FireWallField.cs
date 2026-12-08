@@ -3,7 +3,8 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// Resolves a static Fire Wall strip: damages and ignites visible hostile enemies inside its oriented box on a cooldown.
+/// Resolves a static Fire Wall strip: touches each visible monster whose body reaches into its oriented box once per
+/// <see cref="FireWallDefinition.TickInterval"/>, each touch carrying the spell's entries.
 /// </summary>
 public partial class FireWallField : Node3D
 {
@@ -18,13 +19,13 @@ public partial class FireWallField : Node3D
 	private float _halfDepth;
 	private float _boundingRadius;
 	private AttackStats _hit;
-	private float _burnDamage;
+	private ContactPayload _payload;
 	private ulong _castGeneration;
 	private readonly Dictionary<Node3D, double> _lastHit = [];
 	private readonly List<Node3D> _candidates = [];
 	private readonly List<Node3D> _due = [];
 	private Func<bool> _isActive;
-	private Action<Node3D, DamageResolution> _afterContact;
+	private Action<Node3D> _afterContact;
 	private double _clock;
 	private ulong _sequence;
 	private bool _ended;
@@ -43,18 +44,13 @@ public partial class FireWallField : Node3D
 		_center = center;
 		_wallRight = wallRight;
 		_wallForward = wallForward;
-		_halfWidth = width * 0.5f + 0.35f;
-		_halfDepth = depth * 0.5f + 0.35f;
-		_boundingRadius = Mathf.Sqrt(_halfWidth * _halfWidth + _halfDepth * _halfDepth) + 2.0f;
+		_halfWidth = width * 0.5f;
+		_halfDepth = depth * 0.5f;
+		_boundingRadius = Mathf.Sqrt(_halfWidth * _halfWidth + _halfDepth * _halfDepth);
 		_hit = power.ResolveDamage(definition.DamageScaleByLevel[level - 1]);
-		_burnDamage = power.Hit.Average * definition.BurnScaleByLevel[level - 1];
+		_payload = definition.PayloadAt(level);
 		_isActive = () => !_ended && _source.Generation == _castGeneration && _source.IsInsideTree();
-		_afterContact = (target, result) =>
-		{
-			_lastHit[target] = _clock + _definition.TickInterval;
-			if (result.Outcome == DamageOutcome.Damaged && IsInstanceValid(target) && target.IsInsideTree())
-				_source.Ignite(_cast.Caster, target, _cast.Random, _burnDamage);
-		};
+		_afterContact = target => _lastHit[target] = _clock + _definition.TickInterval;
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -79,22 +75,25 @@ public partial class FireWallField : Node3D
 		for (int i = 0; i < _candidates.Count; i++)
 		{
 			var target = _candidates[i];
-			if (IsInsideWall(target.GlobalPosition)
+			if (IsInsideWall(target)
 				&& (!_lastHit.TryGetValue(target, out double next) || _clock >= next))
 				_due.Add(target);
 		}
 		if (_due.Count == 0) return;
 
-		var contact = _cast.CreateDamageContext(new AttackIdentity(_cast.Caster.GetInstanceId(), ++_sequence), DamageElement.Fire);
+		var contact = _payload.Carry(_cast.CreateDamageContext(new AttackIdentity(_cast.Caster.GetInstanceId(), ++_sequence),
+			_definition.Element));
 		AreaSpellTargets.Resolve(_due, _cast.World, _center, _wallForward, contact, _hit, _isActive, _afterContact);
 	}
 
-	private bool IsInsideWall(Vector3 point)
+	/// <summary>Whether <paramref name="target"/>'s body reaches into the strip (<see cref="AreaSpellTargets.BodyRadius"/>).</summary>
+	private bool IsInsideWall(Node3D target)
 	{
-		Vector3 offset = point - _center;
+		Vector3 offset = target.GlobalPosition - _center;
 		offset.Y = 0f;
-		return Mathf.Abs(offset.Dot(_wallRight)) <= _halfWidth
-			&& Mathf.Abs(offset.Dot(_wallForward)) <= _halfDepth;
+		float body = AreaSpellTargets.BodyRadius(target);
+		return Mathf.Abs(offset.Dot(_wallRight)) <= _halfWidth + body
+			&& Mathf.Abs(offset.Dot(_wallForward)) <= _halfDepth + body;
 	}
 
 	public void End()

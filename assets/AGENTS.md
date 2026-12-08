@@ -138,7 +138,8 @@ When authoring smaller or larger monsters on a shared rig (e.g., Goblins at `0.7
 3. **Verify the license** and that it's not NC.
 4. **Add a manifest entry** in `ATTRIBUTIONS.json` with: `id`, `name`, `dir`, `author`,
    `source` (URL), `license` (SPDX id), `license_url`, `attribution_required`, `types`,
-   `compatibility_group`, `acquired` (ISO date), `notes`. For CC-BY, record per-asset authorship.
+   `compatibility_group`, `acquired` (ISO date), `notes`. For CC-BY, record per-asset authorship. Add
+   `"credited": true` to credit a pack whose license does not require it (the Binbun3D VFX packs).
 5. **Import into Godot** so `.glb/.gltf/.png/.svg/.ogg/.wav` get import caches + UIDs:
    `.agents/skills/godot-mcp/scripts/godot.sh --headless --path "$PWD" --import`
    (run from the project/worktree root, not from `assets/`).
@@ -152,7 +153,7 @@ When authoring smaller or larger monsters on a shared rig (e.g., Goblins at `0.7
 
 - Keep `ATTRIBUTIONS.json` in lockstep with the directories — no orphan dirs, no orphan entries.
 - A human-readable `CREDITS` for shipping can be generated from this manifest (every
-  `attribution_required: true` pack and its authors); regenerate it when packs change.
+  `attribution_required: true` or `credited: true` pack and its authors); regenerate it when packs change.
 - Don't commit temporary download archives — extract, keep the assets, delete the zip.
 
 ## Eventual skill

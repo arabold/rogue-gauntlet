@@ -29,8 +29,8 @@ MaximumRange = 10.0
 Attack = SubResource("spit_attack")
 Style = &"slime.spit"
 Duration = 1.4
-MinDamage = 6.5
-MaxDamage = 13.0
+MinDamage = 7.0
+MaxDamage = 14.5
 
 [sub_resource type="Resource" id="slam"]
 resource_name = "Slam"
@@ -40,8 +40,8 @@ MaximumRange = 1.6
 Attack = ExtResource("slam_attack")
 Style = &"melee"
 Duration = 0.83
-MinDamage = 4.5
-MaxDamage = 8.5
+MinDamage = 5.0
+MaxDamage = 9.5
 
 [resource]
 script = ExtResource("profile")

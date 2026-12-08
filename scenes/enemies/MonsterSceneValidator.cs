@@ -21,7 +21,7 @@ public static class MonsterSceneValidator
 		var context = new MonsterValidationContext(actor, definition);
 		bool Check(bool valid, string message) => context.CheckWiring(valid, message);
 		bool Local(Node node) => context.Local(node);
-		foreach (var name in new[] { "HealthComponent", "MovementComponent", "EnemyBehaviorComponent", "DeathComponent", "LootTableComponent", "HurtBoxComponent", "ActionGate", "SpellCaster", "ManaComponent", "Stats", "BuffController" })
+		foreach (var name in new[] { "HealthComponent", "MovementComponent", "EnemyBehaviorComponent", "DeathComponent", "LootTableComponent", "HurtBoxComponent", "ActionGate", "SpellCaster", "Stats", "BuffController" })
 			Check(Local(Object<Node>(actor, name)), $"{name}: assign a component within this actor.");
 		var body = Object<CollisionShape3D>(actor, "BodyShape");
 		Check(body != null && body.GetParent() == actor && body.Shape is CapsuleShape3D or CylinderShape3D or SphereShape3D,
@@ -56,7 +56,13 @@ public static class MonsterSceneValidator
 				&& ((frozenEffects == null && frozenAppearance == null) || (frozenEffects == effects && frozenEffects != null && frozenAppearance != null)),
 				"FrozenStatusComponent: bind this actor's status, health, gate, animation and condition; assign both visual dependencies or neither.");
 		}
-		foreach (string name in new[] { "IronSkinStatus", "StoneSkinStatus" })
+		var indicator = actor.GetNodeOrNull<Node>("IncapacitatedIndicator");
+		if (indicator != null)
+			Check(Object<Node>(indicator, "Statuses") == statuses && statuses != null && Object<Node>(indicator, "ActionGate") == gate
+				&& Object<Node>(indicator, "Health") == health && Object<Node>(indicator, "Effects") == effects && effects != null
+				&& Object<Node>(indicator, "HeldStatus") == frozen && Object<Resource>(indicator, "Appearance") != null,
+				"IncapacitatedIndicator: bind this actor's status, gate, health, effect host and frozen status, and assign its appearance.");
+		foreach (string name in new[] { "IronSkinStatus", "StoneSkinStatus", "PossessedStatus" })
 		{
 			var status = Object<Node>(actor, name);
 			if (status != null)
@@ -64,14 +70,6 @@ public static class MonsterSceneValidator
 					&& Object<Node>(status, "Host") == effects && Object<Resource>(status, "Condition") != null
 					&& Object<Resource>(status, "Effect") != null, $"{name}: bind this actor's status controller and effect host, and assign its condition and appearance.");
 		}
-		var possessed = Object<Node>(actor, "PossessedStatus");
-		if (possessed != null)
-			Check(Local(possessed) && Object<Node>(possessed, "Statuses") == statuses && statuses != null
-				&& Object<Node>(possessed, "Health") == health && Object<Node>(possessed, "Effects") == effects
-				&& Object<Node>(possessed, "HurtBox") == Object<Node>(actor, "HurtBoxComponent")
-				&& Object<Node>(possessed, "Behavior") == behavior
-				&& Object<Resource>(possessed, "Condition") != null && Object<Resource>(possessed, "Appearance") != null,
-				"PossessedStatusComponent: bind this actor's status, health, effects, hurtbox, behavior, condition, and appearance.");
 		var death = Object<Node>(actor, "DeathComponent");
 		var loot = Object<Node>(actor, "LootTableComponent");
 		var hurtbox = Object<Node>(actor, "HurtBoxComponent");

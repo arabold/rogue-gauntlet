@@ -1,9 +1,10 @@
 using Godot;
 
 /// <summary>
-/// An innate cast of a shared <see cref="SpellDefinition"/>: the same spell scene and effects players use, prepared by
-/// the actor's <see cref="SpellCaster"/> and timed by its <see cref="AttackController"/>. The target selector decides
-/// whether it is an offensive cast, a self cast or an ally cast.
+/// An innate cast of the monster's own <see cref="SpellDefinition"/>, prepared by the actor's <see cref="SpellCaster"/>
+/// and timed by its <see cref="AttackController"/>. A monster spell may share a hero spell's visual, but it has its own
+/// resources: one level, no mana cost, the monster's own values; its action's <see cref="MonsterAction.Cooldown"/> alone
+/// limits how often it casts. The target selector decides whether it is an offensive cast, a self cast or an ally cast.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -11,9 +12,6 @@ public partial class MonsterSpellAction : MonsterTimedAction
 {
 	[ExportGroup("Spell")]
 	[Export] public SpellDefinition Spell { get; set; }
-	[Export(PropertyHint.Range, "1,5,1")] public int Level { get; set; } = 1;
-	/// <summary>Spend the spell's mana cost from the actor's pool; without it the cast is limited by cooldown only.</summary>
-	[Export] public bool PaysMana { get; set; }
 	/// <summary>
 	/// How this monster casts the spell: its contact timing, hyper armor and threat. Empty uses the spell's own cast, as
 	/// players cast it; a boss's signature cast authors its own, such as an armored slam nothing interrupts.
@@ -23,10 +21,8 @@ public partial class MonsterSpellAction : MonsterTimedAction
 	protected override AttackDefinition Definition => Cast ?? Spell?.Cast;
 	public override float Reach => Definition?.Range ?? float.PositiveInfinity;
 	public override AttackSlotKind? SlotKind => AttackSlotKind.Ranged;
-	private float ManaCost => PaysMana && Spell?.IsValidLevel(Level) == true ? Spell.ManaCost(Level) : 0;
-
-	public override bool IsAvailable(EnemyContext context) => base.IsAvailable(context)
-		&& (!PaysMana || context.Actor.ManaComponent.CanSpend(ManaCost));
+	/// <summary>A monster spell authors a single level.</summary>
+	private const int Level = 1;
 
 	/// <summary>The spell would change something for this target; a spell's usefulness implies it can be cast.</summary>
 	public override bool IsUsefulOn(EnemyContext context, Node3D target)
@@ -41,7 +37,6 @@ public partial class MonsterSpellAction : MonsterTimedAction
 		var actor = context.Actor;
 		var controller = actor.AttackController;
 		if (Spell == null) return ActorActionRequestResult.InvalidDefinition;
-		if (PaysMana && !actor.ManaComponent.CanSpend(ManaCost)) return ActorActionRequestResult.Unavailable;
 		AttackStats power = ResolvePower(context);
 		var cast = CastContext(context, target, power);
 		if (!actor.SpellCaster.TryPrepare(Spell, this, in cast, out var release)) return ActorActionRequestResult.Unavailable;
@@ -53,8 +48,6 @@ public partial class MonsterSpellAction : MonsterTimedAction
 			slots?.Release(actor, yield: false);
 			return ActorActionRequestResult.InvalidDefinition;
 		}
-		// Affordability was checked above in this same call, so the spend cannot fail.
-		if (PaysMana) actor.ManaComponent.TrySpend(ManaCost);
 		if (IsOffensive) context.NotifyAttackAccepted(controller.CurrentExecutionId);
 		run = new MonsterTimedRun(this, target, slots, controller, controller.CurrentExecutionId);
 		return ActorActionRequestResult.Success;
@@ -76,9 +69,9 @@ public partial class MonsterSpellAction : MonsterTimedAction
 	public override void Validate(MonsterValidationContext context)
 	{
 		base.Validate(context);
-		if (!context.Check(Spell?.IsValidLevel(Level) == true, "assign a SpellDefinition that supports this Level.")) return;
-		context.Check(!PaysMana || Spell.ManaCost(Level) > 0, "PaysMana needs a spell level with a mana cost.");
-		context.Check(!PaysMana || context.Definition?.MaxMana >= Spell.ManaCost(Level), "Definition.MaxMana must cover the spell's mana cost.");
+		if (!context.Check(Spell?.IsValidLevel(Level) == true, "assign a SpellDefinition with a castable level.")) return;
+		context.Check(Spell.LevelCount == 1 && Spell.ManaCost(Level) == 0,
+			"assign the monster's own spell: one level that costs no mana, never a hero spell.");
 		context.Check(Definition != null, "assign a Cast or a spell with its own Cast attack definition.");
 	}
 }

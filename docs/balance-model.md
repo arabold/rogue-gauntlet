@@ -38,8 +38,9 @@ The target depths date from the 24-depth run of three-floor realms, where depth 
 gatekeeper and 25 the win; they still need re-keying to the gatekeepers on depths 5, 10, 15, 20, 23 and 25 (see
 [remaining work](#remaining-work)). The skill values are preliminary (see [calibration](#calibration)): *skilled* is
 one developer's profile, avoidance measured in the combat arena against slow monsters and efficiency over four floor
-playtests, and the other tiers keep their earlier spacing. The melee column holds against monsters slow enough for full
-[footwork](#combat-rules-the-model-assumes); faster ones are avoided less. Since footwork caps everyone's melee
+playtests, and the other tiers keep their earlier spacing. The columns hold at the wind-ups they were measured
+against and the melee column against monsters slow enough for full [footwork](#combat-rules-the-model-assumes);
+quicker tells and faster monsters are avoided less. Since footwork caps everyone's melee
 avoidance against fast monsters, skill spreads the outcomes less than the targets ask, and fast heroes (light armor)
 gain the most from skill, heavy ones the least.
 
@@ -55,8 +56,14 @@ gain the most from skill, heavy ones the least.
   Hit-chance armor (Diablo II's defense, NetHack's armor class) is out: confirmed contact has no hidden miss roll.
 - **Magic ignores armor.** Elemental damage (missiles, spells, burning) skips the armor roll, as wand zaps do in
   Shattered Pixel Dungeon, for heroes and monsters alike. Otherwise a wand's three small darts lose most of their
-  damage to an armored gatekeeper, and no Mage tuning reaches parity there. Monster casters' missiles and gatekeepers'
-  area attacks therefore ignore the hero's armor too, so the caster's damage is set low.
+  damage to an armored gatekeeper, and no Mage tuning reaches parity there. Monster casters' missiles, elemental blows
+  (a ghost's touch, the demon's cleave, the Vigil Eye's ray) and gatekeepers' area attacks therefore ignore the hero's
+  armor too, so the caster's damage is set low and an elemental blow raises its monster's threat.
+- **Resistances average out.** The expected hero's resistances stay unmodeled (gear is worn for its armor), and a
+  monster's resistances meet the hero's elemental damage only: the reference hero's sword never, and a Mage's spells
+  about evenly, as the crystals it carries are random and a monster that resists one element is as weak to another
+  (the rest are only a quarter weak to one). Floors and parity therefore treat every monster as neutral; picking the element a realm is weak to is the
+  player's own edge.
 - **Attributes scale; levels and gear grow.** Each attribute changes a shared curve by a
   percentage, so a class's advantage keeps its size at every depth. Flat per-point bonuses fade as levels add health
   and gear adds damage, so a class balanced at depth 1 drifts out of balance by depth 25.
@@ -65,6 +72,15 @@ gain the most from skill, heavy ones the least.
   and not at all once it is as fast (`model.footwork`, `ENGAGEMENT["footwork"]`). Fitted to playtests in which rats at
   0.56 of the hero's speed were avoided six times as often as at 0.87, with the same bite. The hero cannot step away
   from rats, which outrun it, and heavy armor's slowdown costs footwork against everything.
+- **Quick tells are avoided less.** A person avoids only the attacks they act on in time, so avoidance scales with the
+  share of the tier's reactions that come before an attack's contact (`model.reaction`, `REACTION`): reactions spread
+  normally around the tier's `react` (0.50 s novice to 0.32 s expert, 0.25 s spread), and the `SKILL` shares hold at
+  the wind-ups the arena measured them against (0.52 s melee, 0.63 s ranged, 0.66 s homing). Fitted to one skilled
+  player's playtests, in which the same skeletons' blows were avoided 69% at a 0.52 s wind-up and 41% at 0.35 s; the
+  other tiers' spacing is unmeasured. A regular hero thus avoids about 57% as many 0.35 s blows as 0.52 s ones, a
+  novice 52%, an expert 69%. A monster's hit stays sized to the hero's health, so `derive` prices a quick tell in
+  threat: more XP and a bigger share of the floor budget. Area attacks keep their measured share. The rats footwork was fitted to were avoided
+  mostly by spacing, so the model may undercount how well a hero escapes slow monsters with quick tells.
 - **Class and armor bonuses remove a share of the hits that skill lets through.** If they added to the avoid chance
   instead, the same +5% dodge would be worth far more to an expert than to a novice.
 
@@ -75,9 +91,15 @@ class follows the same curves:
 
 - **Health** `= (50 + 7 × (level − 1)) × (1 + 4% × (Vitality − 10))`.
 - **Strength:** +3% physical damage per point above 10. **Dexterity:** 1% crit chance per point (2% for the Rogue).
-  **Intelligence:** +3% missile and spell damage per point above 10; mana `= 20 + 5 × Intelligence`, regenerating
-  1% of the maximum per second.
+  **Intelligence:** +3% missile and spell damage per point above 10; mana `= 35 + 4 × Intelligence`, regenerating
+  2% of the maximum per second. Every class has mana; only a wand or staff spends it. The base is large enough that
+  every class affords one first-tier cast from a full pool (the Barbarian's 55 against spells capped near half the
+  Mage's 95), so a wand in the off hand works for any class while the Mage casts about twice as often.
 - Each level adds one attribute point, split by class (`growth` in `params.py`).
+- **Attribute potions** raise one attribute for good, +1, +2 or +3 by size, every size at every depth at odds of
+  4:2:1 (`SUPPLY["attribute_potions"]`). The hero finds about one a floor early and 0.6 late (measured with
+  `supply`, about 19 a run) and drinks each, so the expected hero gains about 7 points of every attribute by the
+  last floor (`model.potion_attribute_points`), on top of its levels.
 - **Supplies:** healing potions heal fixed points, so a size is worth less as the hero grows and the next size takes
   over: each size heals a set share of the expected hero's health where it arrives (`SUPPLY["potion_sizes"]`), and
   small ones stop once large ones are near. The hero finds about half a healing potion per floor early, rising to one
@@ -105,25 +127,54 @@ the expected hero soon holds most of the on-curve weapon. The Barbarian keeps it
 stronger two-handed weapon than its best one-handed one.
 
 - **Weapons:** the reference one-handed sword's mean hit is `3.7 × 1.05^(depth − 1)`, so a T1 sword rolls 2–5: about
-  3× from tier 1 to tier 5, like Shattered Pixel Dungeon's base weapons, with quality and affixes on top as Diablo II's
-  magic modifiers are. Weapon, armor and monster numbers stay in single digits at T1. Ranges are wide, as in both
+  3× from tier 1 to tier 5, like Shattered Pixel Dungeon's base weapons, with quality and affixes on top as Diablo
+  II's magic modifiers are. Weapon, armor and monster numbers stay in single digits at T1. Ranges are wide, as in both
   games, and set by kind: daggers ±35%, one-handed weapons and crossbows ±40%, two-handed melee ±60%, magic foci ±25%.
   Other kinds are multiples of the sword in hit and seconds per attack (`WEAPONS`): one-handed kinds share the sword's
-  damage per second and differ in hit size (bigger, slower hits cut through armor), two-handed melee kinds add cleave,
-  spears trade the off-hand for a larger hit, and wands and staves fire homing darts. Ranged kinds hit less because the
-  hero kites: a hero whose main weapon is ranged backs off between shots from a melee monster slower than itself and
-  avoids another `kite` share of the melee hits its skill lets through, scaled by `1 − monster speed / hero speed`
-  (unmeasured). Rats outrun the hero and cannot be kited. The wand is set so the Mage survives as often as the other
-  classes; the crossbow so a Rogue who never draws the dagger loses more health than one who opens with it. Wood is a
-  terrible weapon: wooden melee weapons (practice swords, clubs, mallets: the wooden roll table) deal and stagger 25% of
-  their kind and tier; crossbows, wands and staves are wooden by nature and keep full strength.
+  damage per second and differ in hit size (bigger, slower hits cut through armor). In a pack every swing hits
+  `cleave` monsters: 1.45 for a one-handed axe over ten floor playtests, other kinds by their arc and reach (1.35 for
+  daggers to 1.5 for two-handed swords); spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts. Ranged kinds hit less because the hero kites: a
+  hero whose main weapon is ranged backs off between shots from a melee monster slower than itself and avoids another
+  `kite` share of the melee hits its skill lets through, scaled by `1 − monster speed / hero speed` (unmeasured). Rats
+  outrun the hero and cannot be kited. The wand is set so the Mage survives as often as the other classes. The
+  crossbow holds its aim between shots (`refire`): held or tapped, it shoots every 0.56 s, as measured in the arena,
+  and `derive` writes its shot as that over the 70% of it the hero waits. A bolt hits one monster where a swing
+  catches about one and a half, so plain bolts deal 111% of a sword's damage per second; its special bolts add the
+  burst. Wood is a terrible weapon: wooden melee weapons (practice swords, clubs, mallets: the wooden roll table) deal
+  and stagger 25% of their kind and tier; crossbows, wands and staves are wooden by nature and keep full strength.
 - **Hit reactions** (`POISE`): monster attacks commit halfway through their wind-up, after which only a poise break
   stops them. A hit removes poise by its weapon kind's hit share, blunt weapons more; monsters hold a few such hits by
   archetype (gatekeepers the most, rats none), and each break grows the next meter for a while. Only two-handed blunt
-  weapons push on a stagger. The model does not count staggers or lost attacks yet; playtests measure them as uptime.
+  weapons push on a stagger. The simulator gives gatekeepers their meter: direct hits wear it, a push it resists wears it by `push` (8) per metre
+  (`ResistedPushPoise`, unmeasured), and a break stops its attacks for `stagger` seconds. A staggered monster, and
+  one a freeze holds, is [Vulnerable](#vulnerable) meanwhile: the punish window. It leaves out the meter's regeneration, and a scripted harness fight has not broken the
+  Warden yet ([combat roles plan](specs/combat-roles-plan.md)). Other monsters break only by a spell's stagger
+  (below); a weapon's staggers of them and their lost attacks are not counted, and playtests measure them as uptime.
+- **Heavy attack** (`HEAVY`): K with any melee weapon lands 2.5× the weapon's base hit (2.14× the combo-average hit
+  the model works in) on every engaged monster through its guard, and pushes each 2.5 m back, so it walks back before
+  it attacks again: the simulator holds each for a push's measured time (see crowd control under spells below), and
+  gatekeepers resist it, losing `push` poise a metre instead. It deals 2.5× a swing's poise. It takes two of its
+  kind's swings, which `derive` writes as each weapon's `SecondaryPerformDuration`, and recharges for 4 s spent on
+  ordinary swings. It costs every kind the same single-target damage and pays only against packs; the simulator fires
+  it whenever it is ready. Ranged weapons have none; the crossbow's special bolts and a focus's spell take the key ([combat roles plan](specs/combat-roles-plan.md)).
+- **Special bolts** (`BOLTS`): K with a crossbow fires one bolt of the loaded stack ([special
+  bolts](weapon-attack-system.md#special-bolts)). Each kind is priced in crossbow hits: its scale on the target, the
+  hits it adds on the rest of a pack and the armor it ignores (the elements). The simulator also plays the frost bolt's
+  3 s chill and the shock bolt's break of anything but a gatekeeper; the fire bolt's burn and the frost bolt's chill
+  are not priced yet. On a pack a triple's side bolts each strike another monster, a blast splashes half its
+  hit on those within 2.2 m of its target's body edge, and a piercing bolt passes on to each other monster at `line`
+  odds (0.25, unmeasured), up to two; on one monster at `ENGAGEMENT["ranged"]` (6 m) the triple's side bolts miss. The
+  loot pools' weights give the average bolt: 1.34 crossbow hits on one monster and 1.77 on a pack of three, 1.7 and
+  2.2 sword hits, about what 15 and 19 mana buy of a spell (`MAGIC["budget"]`). A special shot takes a plain shot's
+  0.56 s and has no cooldown, so the simulator fires them back to back. The hero finds about four bolts a floor (4.3
+  at depth 1, 3.8 at depth 24, measured with `supply`). Shops sell more, which the model leaves out, and the Rogue
+  starts with eight. The simulator fires a bolt when one is loaded, the crossbow is in hand (for the Rogue, its opener
+  before melee closes in) and the target is a gatekeeper or has company; it meets a gatekeeper with one floor's bolts.
 - **Armor slots** follow the weapon curve, so armor stays in the weapons' range: a Normal medium body piece holds 0.75 of
-  the reference sword's mean hit at its tier's depth, a helmet 0.25, a shield 0.3: as in Diablo II, body armor holds
-  about three helmets and a shield about one, and a shield's block does the rest. Light pieces carry 0.6 of the armor,
+  the reference sword's mean hit at its tier's depth, a helmet 0.25, a shield 0.55: as in Diablo II, body armor holds
+  about three helmets. A shield protects without timing, so its armor carries all its worth, fitted to the Knight
+  against the unmeasured 15% block it replaced; holding guard and the parry are a skill bonus the model leaves out.
+  Light pieces carry 0.6 of the armor,
   heavy ones 1.3×. Body armor sets the hero's movement: light moves 5% faster with the full dodge; medium shortens the
   dodge by a third; heavy halves it and moves 15% slower (`SpeedModifier`, `DodgeDistanceModifier`). The model counts
   the speed through footwork and the dodge as a share of landed hits (unmeasured).
@@ -139,7 +190,80 @@ stronger two-handed weapon than its best one-handed one.
 - **Tiers T1–T5** enter with their realms (depths 1, 6, 11, 16 and 21), drop through the realm and three floors more,
   and are on curve one depth after introduction. The model reads the bands from the world atlas
   ([`world.py`](../scripts/balance/world.py)), as the game does. `simulate.py gear` prints each tier's authoring targets.
-- **Spells** scale off the focus's hit like missiles. The baseline Fireball hits about two monsters of a pack.
+- **Spells** (`MAGIC`, [`spells.py`](../scripts/balance/spells.py)) scale off the focus's hit like missiles. Each
+  costs mana by what a cast is worth on an expected pack of three standard monsters, at `budget` (0.115) focus hits a
+  point. A cast is worth:
+  - **Its contacts:** a full hit on each monster it strikes directly, and its splash share (`SplashDamageScale`, 0.5
+    for aimed spells) on each other monster within its `HitRadius` of the body's edge. Bodies take their archetype's
+    `radius` and packs stand `spread` (4 m) apart. Shots beyond the pack fly the spell's fan around the aimed monster
+    at `ENGAGEMENT["ranged"]`, striking it directly only when they pass within reach of its body. A relaying Chain
+    Lightning spends a hop each time it returns through the caster. The effects below reach only the monsters a
+    contact carrying the effect list lands on: an aimed spell's direct hits and an area spell's every contact, never an
+    aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). The simulator plays it the same way.
+  - **Whirlwind and Fire Wall** land `tornado_touches` (1.5) touches per tornado and `fire_wall_touches` (2.0) per
+    monster in reach, both unmeasured, as the Fire Serpent's `serpent_touches`.
+  - **Its crowd control:** the monster-seconds of attacks a freeze, chill, push or wall stops, each worth `stall_worth(n)` =
+    2h/(n + 1) focus hits on a pack of n (h = the missiles' hits a second). Measured in the combat harness by the hits
+    a pack of three lands on an untouchable hero, with and without the effect (the `crowd_control` scenario, read by
+    `calibrate`): a second of freeze stops `freeze` (1.0) second of attacks, and a push stops the time it carries the
+    monster plus the walk back. The push slides at 6 m/s², but its hit's interrupt frees the monster to start back
+    while it still slides, so the carry counts as slowing at `deceleration` (16 m/s², fitted to 0.5, 3 and 5 m pushes).
+    Walls cut the travel: the free run behind a monster on generated
+    floors averages `room` (5.15 m), so a push of p carries room·(1 − e^(−p/room)). A gatekeeper resists the push,
+    which wears its poise instead, and is never frozen (the rule below), so a freeze is worth nothing on it. A chill halves a monster's speed (`slowed`), which the harness's standing hero
+    cannot measure; the simulator plays it instead (a monster still coming arrives later, and an engaged one is easier
+    to step away from and to kite), and each chilled second is priced as `chill` (0.6) second of attacks, fitted so Ice
+    Lance and Ice Wall land at 0.98 and 1.02 of the other spells' mean in `simulate.py spells` (0.3 left the chilling
+    spells 16% strong).
+  - **Its stagger:** the dose of poise on every contact that carries it: an aimed spell's direct hits, an area spell's
+    every contact and a ward's reflected hits (about its capacity times its reflection over a standard monster's hit).
+    A cast lands that poise over the archetype's meter (`POISE` `hits` × `hit`), at most one, as its share of a break
+    on each monster; swarmers have no poise and never break. A break is worth its hold (`break_hold`: `POISE` `hold`,
+    0.47 second of attacks for each second of `stagger`, measured on skeleton warriors in `crowd_control`) at
+    `stall_worth`. The seconds a spell's break or freeze holds a monster are Vulnerable too, priced like the mark
+    (`punish_worth`). The simulator wears a gatekeeper's meter by the contacts that carry the stagger and breaks any
+    other monster with poise at the share of its meter those contacts wore.
+  - **Its ward's soak:** each focus hit of damage a ward absorbs is priced as the monster-seconds a standard monster
+    needs to deal it to the Mage, `soak` times over, plus its reflection. The simulator casts a ward before a
+    fight and again once it breaks; a ward absorbs after armor, reflects its share to the attacker and lasts across
+    fights. `soak` has one step per spell level (3.4, 3.8, 4.7, 5.1, 5.2), fitted so the five wards' mean matches
+    the Mage with its attack spell at that level's depths: a soak is worth more the fewer hits the Mage takes a pack,
+    and by depth 25 a ward absorbs about a monster's hit, nearly all a pack lands (one 3.2 left the wards at
+    0.60–0.92 of the class mean, strongest at depth). Storm Ward's stagger still runs about 8% strong.
+  - **A drain's heal:** Life Drain heals the caster a share of the damage it deals, each focus hit of health priced as
+    the monster-seconds a standard monster needs to deal it to the Mage (`spells.heal_worth`), a ward's soak without
+    its fitted `soak` factor; unmeasured, and the simulator does not play the heal.
+  - **A possession:** each possessed second is priced as a held one (`freeze`), the attacks the monster no longer
+    makes; what it does to its pack, and the attacks the pack turns on it, are not priced. Possession has no hit for
+    `derive` to fill, so its targets are authored to keep each level under the cap and `derive` prices its mana alone.
+  - **Its mark:** an area spell's Vulnerable entry (4 s), priced by `punish_worth` beyond the seconds its holds
+    already make Vulnerable, as Vulnerable never counts twice.
+  - **What Vulnerable raises of the cast itself:** the mark or freeze lands with a monster's first contact, so each
+    later contact on it and the burn the first one lit land half again (`spells.raised`).
+
+  No cast costs more than half the Mage's pool where its level drops. `derive` builds every spell's levels from one
+  base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at
+  level 1, past the 6 m where shooters and casters stand, and 12 m at level 5, the edge of the default view; each
+  effect's dose grows a fifth of level 1's a level; a cast is worth its share of the cap (a quick bolt's first level half of it, so a wand's first tier casts often), and its hit fills
+  what the effect and the mark leave, never smaller than the level before's nor than one step (a definition rejects a zero hit). An extra wave, target or hop comes only
+  where the cap affords it at that size, which leaves the quick bolts two shots, Chain Lightning four hops and the
+  novas, Stone Spears and Tremor one wave; Meteor and Thunderstorm keep their authored six waves, each strike
+  carrying a sixth of a single strike's stagger and a hit rounded to a hundredth of a focus hit (`steps`), so each level's
+  still grows. At least half a cast's worth is damage: where the effect and
+  the mark would take more, the dose gives way (no lower than the level before's), not the damage. A ward's soak and
+  Ice Wall's barrier are defenses and keep their whole dose. `audit` splits each cast's worth into damage, effect and
+  mark, prices it on one standard monster and on a gatekeeper, and notes levels that keep less than half their pack
+  worth (aimed spells) or 40% (area spells, mark included).
+  - **The off hand** is an item choice of the hero build, not a class flag: `model.hero("knight/frost_ward")` holds
+    that spell's wand in the off hand, `knight/shield` a shield and `knight/` nothing. Support spells cost what they
+    are worth, like every spell, and an off-hand wand's spell scales off a wand's hit for the hero's tier.
+    `simulate.py offhand --cls knight` compares a class's realm cost with each support spell's wand, a shield and
+    nothing.
+- <a id="vulnerable"></a>**Vulnerable** (`VULNERABLE`): a mark, a freeze, a stagger, a rear hit or an unaware target
+  makes every hit land `damage` (1.5×) harder, ticks included, never twice ([combat system](combat-system.md#facing-and-sneak-attacks)).
+  Hero area spells author the mark as a Vulnerable entry of 4 s. The simulator makes what its casts' effects reach,
+  freeze or break Vulnerable and raises every hit on it, burns included; the price assumes the missiles fire at a
+  Vulnerable monster for half its seconds (`follow`, unmeasured).
 
 ## Monsters
 
@@ -270,7 +394,7 @@ and `DamagePerDepth`. `fit` shows gauntlet attrition in its own column; re-measu
 
 Shops are bounded by their stock instead of simulated. From the Prison on, the first floor of each realm stands a
 merchant who sells one finite shelf: the Quartermaster's holds two small potions of different types (healing favored),
-two loaves, a scroll, a lockpick and three pieces of local-tier gear. At most that adds one healing potion per realm,
+two loaves, a scroll, a lockpick, two stacks of special bolts and three pieces of local-tier gear. At most that adds one healing potion per realm,
 less than a fountain's full heal. The model therefore leaves gold out of the run. `supply` reports the gold a floor
 holds, so prices can be checked against it by hand: a thorough hero who clears the Garrison gathers about what the
 Quartermaster's shelf costs, plus what selling spare loot (a fifth of its retail value) brings. Re-measure after
@@ -296,9 +420,9 @@ A class passes when each of these holds at regular skill:
 
 | Class | Start STR/DEX/VIT/INT | Growth per level | Kit | Strong against | Weak against |
 | --- | --- | --- | --- | --- | --- |
-| Knight | 9 / 8 / 10 / 6 | STR .3, DEX .2, VIT .3, INT .2 | sword, shield (blocks 15%, unmeasured), heavy armor | packs, swarms | gatekeepers |
+| Knight | 9 / 8 / 10 / 6 | STR .3, DEX .2, VIT .3, INT .2 | sword, shield, heavy armor | packs, swarms | gatekeepers |
 | Barbarian | 12 / 8 / 10 / 5 | STR .45, DEX .15, VIT .25, INT .15 | one-handed axe, then two-handed, medium armor | gatekeepers | — |
-| Rogue | 9 / 15 / 11 / 8 | STR .2, DEX .5, VIT .25, INT .05 | dagger, crossbow opener, light armor, 2% crit per DEX | gatekeepers | packs |
+| Rogue | 9 / 15 / 11 / 8 | STR .2, DEX .5, VIT .25, INT .05 | dagger, crossbow opener and special bolts, light armor, 2% crit per DEX | gatekeepers | packs |
 | Mage | 6 / 10 / 10 / 15 | STR .1, DEX .1, VIT .3, INT .5 | wand (kites), Fireball, light armor | packs | gatekeepers |
 
 `parity` reports each class against these bands. Survival splits by speed, since footwork multiplies skill: the light
@@ -313,6 +437,8 @@ uv run scripts/balance/simulate.py survival         # arrival odds per skill and
 uv run scripts/balance/simulate.py parity           # realm, floor and gatekeeper cost per class
 uv run scripts/balance/simulate.py fit              # floor budget sized to ATTRITION, then arrival odds
 uv run scripts/balance/simulate.py gear | monsters | classes | xp
+uv run scripts/balance/simulate.py spells           # the Mage's realm cost with each spell as its class spell
+uv run scripts/balance/simulate.py offhand --cls knight  # a class's realm cost by what its off hand holds
 uv run scripts/balance/simulate.py weapon --tier 2 --damage 6-12 --cycle 0.5
 uv run scripts/balance/simulate.py armor --tier 3 --slot body --armor 9 --weight heavy
 uv run scripts/balance/simulate.py monster --depth 3 --hp 140 --armor 3 --damage 10-18 --guard 0.25 --boss
@@ -328,15 +454,15 @@ uv run scripts/balance/simulate.py monster --depth 3 --hp 140 --armor 3 --damage
   a job's numbers depend only on `--seed`, not on which `--classes` run. The default 300 runs can stray about 5 points,
   enough to flag a target near the edge of its tolerance; use `--runs 3000` before trusting a close call.
 - **Supplies in the game.** `supply` runs a headless probe (`scenes/debug/balance/loot_supply_probe.tscn`) that
-  generates seeded floors and samples every loot source on them, then compares healing potions, healing, food and
-  gear per floor with `SUPPLY`, and lists the gold a floor holds. `--save` also writes each depth's weapons, as rolled,
+  generates seeded floors and samples every loot source on them, then compares healing potions, healing, food,
+  special bolts and gear per floor with `SUPPLY` and `BOLTS`, and lists the gold a floor holds. `--save` also writes each depth's weapons, as rolled,
   to `weapon_supply.json` for the expected hero's weapon; run `supply --depths 1-24 --save` after changing loot,
   encounters or weapons.
 
 ### Game content
 
 `audit` compares the game's `.tres` files with the model's targets; `derive` writes the targets into them. Both take
-`--only` with any of `monsters,encounters,weapons,armor,jewelry,curses,classes,supplies,statuses,traps,loot` and `--match <path text>`
+`--only` with any of `monsters,encounters,weapons,spells,armor,jewelry,curses,classes,supplies,statuses,traps,loot` and `--match <path text>`
 (repeatable). `derive` overwrites every value it owns; review the result with `git diff`.
 
 ```bash
@@ -351,6 +477,8 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   designed; the model counts only the first attack, so it underestimates such monsters a little. Every damaging
   attack gets the model's `Commit`, and the poise definition the monster's scene points at gets its archetype's meter,
   break growth and memory. A definition without an archetype is reported and left alone. The `Boss` archetype is the gatekeeper.
+  `audit` notes a monster whose body (`EnemyBase.BodyRadius`) is more than `RADIUS_TOLERANCE` (0.25 m) off its
+  archetype's `radius`, which spells are priced on: today the Gelatinous Cube and the Stone Golem.
 - **Encounters** are the pack placements in the encounter catalog (`MonsterPack.Placements`, one per realm a pack
   belongs to), while the model's floor costs and XP ladder come from `params.PACKS`. Each pack's member scenes name
   their definitions, and their archetypes match the placement to the model pack with the same members. The placement
@@ -363,6 +491,10 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   from `Tier`. A combo's average damage and duration scales count toward the hit and the seconds per attack, so
   `derive` writes the base damage range and `PerformDuration` that reproduce the kind's hit and rhythm, and the kind's
   `PoiseDamage` and `Knockback`. Wand and staff missiles get the kind's dart share and poise, and no knockback.
+- **Spells** get every level series their base names (`SPELL_LEVELS`), built by the [level rules](#gear) from the
+  authored base rather than read back, so derive is idempotent, and then their `ManaCostByLevel` from their worth.
+  The missiles' `ManaOnHit` takes `MAGIC["mana_on_hit"]`. `simulate.py spells` runs the Mage through every realm with
+  each spell in turn, wards included.
 - **Armor** gets its slot from `ValidSlots`, its weight from `Weight` and its target from `Tier` (Normal quality); a
   body piece also gets its weight's `SpeedModifier`.
 - **Jewelry** gets its stat from its type (`ring.protection`) and its values from `Tier`. Each type with points has
@@ -370,7 +502,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
 - **Curses** get their penalty range from their tier and the stat they lower (`weakness_3.tres`), and their tier's gear
   band as their `Placement`; the speed penalty is untiered and rolls everywhere.
 - **Supplies:** healing potions (`TypeId` `potion.healing`) get the points of their size (`AppearanceForm`) and food
-  those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight.
+  those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight. Attribute potions get their size's points and weight, and drop at every depth.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
   `PoisonEffect`, one per portion: `food_poison_small.tres` to `_large`) its portion's, as `DamagePointsPerTick`,
   `Duration` and `TicksPerSecond`. Blindness and confusion potions get their size's `Duration`.
@@ -406,13 +538,20 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   ```
 
   `calibrate` reports the share of monster attacks the player avoided per kind (melee, ranged, homing, area) and the
-  share of the player's own attacks that landed, each with the closest `SKILL` tier. An attack's kind is how its
+  share of the player's own attacks that landed, each with the closest `SKILL` tier at the wind-ups the player faced,
+  and the monster attacks avoided per tenth of a second of wind-up against each tier, to fit `REACTION` (on floors,
+  footwork and crowds mix in). An attack's kind is how its
   contacts arrive, logged when it starts (a projectile that homes in is homing, a cast takes its spell's delivery, and
   a spell without damage has none), and a projectile's or spell's hit counts for the attack that released it. It also
   reports the share of the hero's hits and damage that came from behind or as crits, which the model does not count
   yet, and each archetype's uptime: attacks per second while fighting against the model's rhythm, from a monster's
   first decision or attack to its death. Uptime below 100% means the hero kept attacks from starting; fit
   `ENGAGEMENT["uptime"]` to it. Move the tiers toward the measured values, then retune the targets with `survival`.
+- Measure crowd control with the staged scenarios in `scenes/debug/combat/scenarios/` (`crowd_control.json`,
+  `ward_absorb.json`, `mark_follow.json`): each makes the hero untouchable and counts what the effect changes, and
+  `calibrate` recognizes their traces and reports hits prevented per freeze second and push metre, how often a ward is
+  struck per cast, and the share of the mark's seconds the darts spend on a marked monster. `mark_follow` puts that
+  share's ceiling at 0.84 with a scripted aim; `VULNERABLE["follow"]` stays 0.5 until a playtest measures it.
 - Check time to kill and damage taken against the standard monster and the gatekeeper in the arena. They should
   match the simulator's duel numbers within about 20%. If not, fix the model's timing (attack cycles, engagement
   gap) first.
@@ -459,11 +598,18 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
    playtested before the next one starts.
 7. **Unmodeled systems.** The rest of [Not modeled yet](#not-modeled-yet) enter `params.py` before they are built.
    Shops are the exception: their finite stock bounds them (see [Shops](#shops)).
+8. **Combat roles.** The heavy attack cut the melee classes' realm cost by about a fifth, and survival rose at every
+   skill. Special bolts and the held-aim crossbow moved the Rogue from the class mean to 0.86–0.97 of it. With spells
+   priced on contacts, crowd control and the mark ([combat roles plan](specs/combat-roles-plan.md)), every class's realm
+   cost is within 10% of the mean, the Mage's at 0.91–1.06 with darts at 2 mana; the monsters can be re-derived. Fit
+   the unmeasured inputs (`ENGAGEMENT["ranged"]`, `VULNERABLE["follow"]`, `line`, `ResistedPushPoise`, `wall_presence`)
+   from harness traces and playtests.
 
 ## Not modeled yet
 
 Gold (shops are bounded by stock instead; see [Shops](#shops)), stealth and skipped fights, partial floor clears, the
-cost of harmful potions, spoiled food, blindness and confusion, and the gatekeepers' individual attacks: each
+cost of harmful potions, spoiled food, blindness and confusion, monster holds on the hero (webs, frost) and the
+punish window they open (1.25×), and the gatekeepers' individual attacks: each
 gatekeeper is the archetype above. Nor are the special monster capabilities: nests, lobs that ignore cover, ground
 pools, ambushes, thefts, revives, flight's evasion and per-monster floor caps; each such monster starts on its nearest
 archetype until harness traces and playtests calibrate it. Add them to the model before relying on it for those

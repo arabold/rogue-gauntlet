@@ -1,31 +1,31 @@
 using Godot;
-using Godot.Collections;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Owns runtime buff instances and condition-only status activations for an actor. A buff may impose
-/// a <see cref="StatusCondition"/>; the
-/// condition is active while at least one active buff carries it, so overlapping sources (poisoned food
-/// followed by a poison potion) read as one continuous condition. Observers re-read what they need on
-/// <see cref="BuffsChanged"/>.
+/// Owns an actor's lasting effects (<see cref="LastingEffect"/>): one <see cref="ActiveBuff"/> per activation, one
+/// activation per look, the clocks, the cures and the holds of sources that keep an effect on (equipment, a pool, a
+/// debug toggle). A look is active while any activation shows it, so overlapping sources (poisoned food followed by a
+/// poison potion) read as one. Observers re-read what they need on <see cref="BuffsChanged"/>.
 /// </summary>
 [GlobalClass]
 public partial class BuffController : Node
 {
-	/// <summary>Fired once after buffs were applied, removed, expired or cleared.</summary>
+	/// <summary>Fired once after effects were applied, removed, expired or cleared.</summary>
 	[Signal] public delegate void BuffsChangedEventHandler();
 
 	[Export] public Node3D Actor { get; set; }
 	[Export] public HealthComponent Health { get; set; }
-	/// <summary>The actor buffs act on; a controller without an <see cref="IBuffTarget"/> actor still serves its own health.</summary>
+	/// <summary>The actor effects act on; a controller without an <see cref="IBuffTarget"/> actor still serves its own health.</summary>
 	public IBuffTarget Target => Actor as IBuffTarget ?? (_standalone ??= new StandaloneTarget(this));
 	private StandaloneTarget _standalone;
+	/// <summary>The actor's own gameplay stream, which the chance of an entry applied straight to it rolls on.</summary>
+	public RandomNumberGenerator Random { get; } = new();
 
 	private bool ShouldNarratePlayer(bool narrate = true) => Actor is Player && narrate && Health?.IsDead != true;
 
-	/// <summary>Health and buffs only, for controllers wired without a full actor (tests, props).</summary>
+	/// <summary>Health and effects only, for controllers wired without a full actor (tests, props).</summary>
 	private sealed class StandaloneTarget(BuffController controller) : IBuffTarget
 	{
 		public HealthComponent Health => controller.Health;
@@ -33,15 +33,23 @@ public partial class BuffController : Node
 		public IStatModifierTarget Modifiers => controller.Actor as IStatModifierTarget;
 	}
 
-	public Array<ActiveBuff> ActiveBuffs { get; } = new();
+	/// <summary>
+	/// Seeds <see cref="Random"/> from the actor's stable identity, beside its other combat streams
+	/// (<see cref="EnemyBase.ConfigureCombatRandom"/>); until then it derives from the level's seed and the node's path.
+	/// </summary>
+	public void ConfigureRandom(ulong seed) => Random.Seed = seed;
+
+	public List<ActiveBuff> ActiveBuffs { get; } = [];
 
 	public override void _Ready()
 	{
+		ConfigureRandom(GenerationRandom.DeriveSeed(this.GetAncestorOrNull<Level>()?.Seed ?? RunState.DefaultSeed, "combat.effects",
+			GetPath().ToString()));
 		if (Health != null) this.SubscribeUntilExit(Health, h => h.Died += OnDeath, h => h.Died -= OnDeath);
 		UpdateProcessing();
 	}
 
-	// A periodic buff may be inside its own tick when it kills its owner.
+	// An effect may be inside its own tick when it kills its owner.
 	private void OnDeath() => Callable.From(ClearBuffs).CallDeferred();
 
 	public override void _PhysicsProcess(double delta)
@@ -52,39 +60,46 @@ public partial class BuffController : Node
 		}
 	}
 
-	/// <summary>Whether any active buff currently imposes <paramref name="condition"/>.</summary>
-	public bool HasCondition(StatusCondition condition)
+	/// <summary>Whether any activation shows <paramref name="look"/>.</summary>
+	public bool HasCondition(StatusCondition look)
 	{
-		if (condition == null) return false;
+		if (look == null) return false;
 		// Indexed, like HasEquivalent: monster conditions ask this on every decision.
 		for (int index = 0; index < ActiveBuffs.Count; index++)
-			if (ActiveBuffs[index].Buff.Condition == condition) return true;
+			if (ActiveBuffs[index].Effect.Look == look) return true;
 		return false;
 	}
-	/// <summary>Whether an equivalent shared definition is already active on this actor.</summary>
-	public bool HasEquivalent(Buff definition)
+
+	/// <summary>Whether any activation puts the actor in <paramref name="state"/>.</summary>
+	public bool HasState(ActorState state)
 	{
-		if (definition == null) return false;
-		string path = definition.ResourcePath;
-		var condition = definition.Condition;
+		for (int index = 0; index < ActiveBuffs.Count; index++)
+			if (ActiveBuffs[index].Effect is StateEffect effect && effect.State == state) return true;
+		return false;
+	}
+
+	/// <summary>Whether <paramref name="effect"/>, or another showing its look, is already active on this actor.</summary>
+	public bool HasEquivalent(LastingEffect effect)
+	{
+		if (effect == null) return false;
+		var look = effect.Look;
 		for (int index = 0; index < ActiveBuffs.Count; index++)
 		{
-			var active = ActiveBuffs[index].Buff;
-			if (ReferenceEquals(active, definition) || (condition != null && active.Condition == condition)
-				|| (!string.IsNullOrEmpty(path) && active.ResourcePath == path)) return true;
+			var active = ActiveBuffs[index].Effect;
+			if (ReferenceEquals(active, effect) || (look != null && active.Look == look)) return true;
 		}
 		return false;
 	}
 	/// <summary>
-	/// Whether <paramref name="active"/> is an affliction healing ends: a timed activation of a harmful condition. A hold
-	/// that a source keeps on (a poison pool, a slowing field) lasts while its source holds it.
+	/// Whether <paramref name="active"/> is an affliction a cure ends: a timed activation of a harmful look. A hold that a
+	/// source keeps on (a poison pool, a slowing field) lasts while its source holds it.
 	/// </summary>
-	private static bool IsCurable(ActiveBuff active) => !active.IsExpired && !active.IsPermanent && active.Buff.Condition?.Harmful == true;
+	private static bool IsCurable(ActiveBuff active) => !active.IsExpired && !active.IsPermanent && active.Effect.Look?.Harmful == true;
 
-	/// <summary>Whether healing would end something here (see <see cref="CureAfflictions"/>).</summary>
+	/// <summary>Whether a cure would end something here (see <see cref="CureAfflictions"/>).</summary>
 	public bool HasCurableAffliction => ActiveBuffs.Any(IsCurable);
 
-	/// <summary>Ends every curable affliction, as healing does; returns whether any ended.</summary>
+	/// <summary>Ends every curable affliction (<see cref="CureEffect"/>); returns whether any ended.</summary>
 	public bool CureAfflictions()
 	{
 		if (!RemoveWhere(IsCurable, "cured")) return false;
@@ -92,135 +107,90 @@ public partial class BuffController : Node
 		return true;
 	}
 
-	/// <summary>Whether a live condition activation is still owned by a source.</summary>
-	public bool HasStatusFrom(object source) => source != null && ActiveBuffs.Any(a => !a.IsExpired && ReferenceEquals(a.Source, source));
-
 	/// <summary>
-	/// Applies <paramref name="buff"/>, first ending the afflictions it cures (healing ends poison, blindness and
-	/// confusion). A refreshing buff restarts its existing activation instead (see <see cref="Buff.RefreshKey"/>), and an
-	/// escalating one deepens into its next step (see <see cref="Buff.EscalatesTo"/>).
+	/// Applies <paramref name="effect"/> for its seconds at the <paramref name="context"/>'s level. A look shows
+	/// once: a repeat takes its seconds into the activation that shows it (<see cref="ActiveBuff.Reapply"/>), so an effect
+	/// never stacks with itself; one without a look stacks. A source's hold of the look stays apart, so letting go ends
+	/// only the hold.
 	/// </summary>
-	public BuffApplication ApplyBuff(Buff buff)
+	public BuffApplication ApplyBuff(LastingEffect effect, in EffectContext context = default)
 	{
-		if (buff?.IsValid != true || Target == null || !buff.CanApplyTo(Target)) return BuffApplication.Rejected;
-		if (buff.CuresAfflictions) RemoveWhere(IsCurable, "cured");
-		ActiveBuff superseded = null;
-		if (buff.EscalatesTo != null)
+		if (effect?.IsValid != true || Target == null || !effect.CanApplyTo(Target)
+			|| context.Level < 0) return BuffApplication.Rejected;
+		var look = effect.Look;
+		if (look != null && TimedActivationOf(look) is { } existing)
 		{
-			buff = Escalate(buff, out superseded);
-			if (buff == null || !buff.CanApplyTo(Target)) return BuffApplication.Rejected;
-			// The deeper step replaces the one it grew from silently; the player hears that it deepened.
-			if (superseded != null) RemoveWhere(active => active == superseded, "escalated", narrate: false);
-		}
-		bool hadCondition = buff.Condition != null && HasCondition(buff.Condition);
-		string key = buff.RefreshKey;
-		if (key.Length > 0)
-		{
-			var existing = ActiveBuffs.FirstOrDefault(active => !active.IsExpired && string.Equals(active.StackKey, key, StringComparison.Ordinal));
-			if (existing != null)
-			{
-				existing.Refresh(buff.Duration);
-				Trace("buff.refreshed", existing);
-				if (ShouldNarratePlayer())
-				{
-					SignalBus.EmitPlayerBuffRefreshed(buff);
-				}
-				EmitSignalBuffsChanged();
-				return BuffApplication.Refreshed;
-			}
+			// A repeat never turns a timed activation into a hold, so processing stays as it is.
+			existing.Reapply(effect, in context);
+			Trace("buff.refreshed", existing);
+			if (ShouldNarratePlayer()) SignalBus.EmitPlayerBuffRefreshed(effect);
+			EmitSignalBuffsChanged();
+			return BuffApplication.Refreshed;
 		}
 
-		GameDebug.Combat($"{Actor?.Name ?? Name} applied buff {buff.Name}");
-		AddActivation(buff);
-		if (ShouldNarratePlayer())
-		{
-			SignalBus.EmitPlayerBuffApplied(buff, hadCondition, escalated: superseded != null);
-		}
+		if (GameDebug.CombatLogsEnabled) GameDebug.Combat($"{Actor?.Name ?? Name} applied {effect.DisplayName}");
+		bool hadLook = look != null && HasCondition(look);
+		Trace("buff.applied", AddActivation(effect, in context));
+		if (ShouldNarratePlayer()) SignalBus.EmitPlayerBuffApplied(effect, hadLook);
 		EmitSignalBuffsChanged();
 		return BuffApplication.Applied;
 	}
 
-	/// <summary>
-	/// The step of <paramref name="buff"/>'s escalation chain an application lands on: the step after the deepest one
-	/// active here, whose activation it <paramref name="superseded"/>, or the chain's first step when none is. Null at the
-	/// chain's peak. Only applied steps count, never one a source holds on.
-	/// </summary>
-	private Buff Escalate(Buff buff, out ActiveBuff superseded)
+	/// <summary>The live activation unsourced applications of <paramref name="look"/> refresh, if any.</summary>
+	private ActiveBuff TimedActivationOf(StatusCondition look)
 	{
-		superseded = null;
-		Buff next = buff;
-		for (Buff step = buff; step != null; step = step.EscalatesTo)
-		{
-			ActiveBuff active = null;
-			// A saved step also matches its reloaded copy, by file.
-			string path = step.HasSavedIdentity ? step.ResourcePath : null;
-			for (int index = 0; index < ActiveBuffs.Count && active == null; index++)
-			{
-				var candidate = ActiveBuffs[index];
-				if (!candidate.IsExpired && candidate.Source == null && (ReferenceEquals(candidate.Buff, step)
-					|| (path != null && candidate.Buff.ResourcePath == path))) active = candidate;
-			}
-			if (active == null) continue;
-			superseded = active;
-			next = step.EscalatesTo;
-		}
-		return next;
+		// Indexed, like HasCondition: every hit that re-lands a look asks this.
+		for (int index = 0; index < ActiveBuffs.Count; index++)
+			if (ActiveBuffs[index] is { IsExpired: false, Source: null } active && active.Effect.Look == look) return active;
+		return null;
 	}
 
 	/// <summary>Restore a prevalidated activation without reapplying its one-time cure.</summary>
-	public void RestoreBuff(Buff buff, object source, double remaining, double tickProgress)
+	public void RestoreBuff(LastingEffect effect, object source, double remaining, double tickProgress, float hit = 0)
 	{
-		AddActivation(buff, source, remaining, tickProgress);
-		if (source is IStatusRestoreSource tracked) tracked.StatusRestored(this);
+		var active = AddActivation(effect, new EffectContext(Hit: hit), source);
+		active.RestoreClock(remaining, tickProgress);
+		Trace("buff.restored", active);
 		EmitSignalBuffsChanged();
 	}
-
-	/// <summary>Apply or refresh a timed condition owned by a source; other sources remain independent.</summary>
-	public bool ApplyStatus(StatusCondition condition, object source, float duration)
-	{
-		if (condition == null || source == null || !float.IsFinite(duration) || duration <= 0 || Health?.IsDead == true) return false;
-		bool hadCondition = HasCondition(condition);
-		var existing = ActiveBuffs.FirstOrDefault(a => !a.IsExpired && ReferenceEquals(a.Source, source) && a.Buff.Condition == condition);
-		if (existing != null)
-		{
-			existing.Refresh(duration);
-			UpdateProcessing();
-		}
-		else
-		{
-			var statusBuff = new Buff { Name = condition.ResourceName, Condition = condition, Duration = duration };
-			AddActivation(statusBuff, source);
-			if (ShouldNarratePlayer())
-			{
-				SignalBus.EmitPlayerBuffApplied(statusBuff, hadCondition);
-			}
-		}
-		EmitSignalBuffsChanged();
-		return true;
-	}
-
-	/// <summary>Enable or disable one persistent condition source without disturbing other sources.</summary>
-	public bool SetPersistentStatus(StatusCondition condition, object source, bool enabled, bool narrate = true) =>
-		condition != null && Hold(source, enabled, narrate, active => active.Buff.Condition == condition,
-			() => new Buff { Name = condition.ResourceName, Condition = condition });
 
 	/// <summary>
-	/// Hold <paramref name="definition"/> on from <paramref name="source"/> until the source lets go, whatever the
-	/// definition's own duration: a pool's poison ticks for as long as the hero stands in it. Other sources and timed
-	/// applications of the same definition stay independent.
+	/// Hold <paramref name="effect"/> on from <paramref name="source"/> until the source lets go, whatever its own seconds:
+	/// a pool's poison ticks for as long as the hero stands in it, equipment's stats last while it is worn. Other sources
+	/// and timed applications of the same look stay independent.
 	/// </summary>
-	public bool SetPersistentBuff(Buff definition, object source, bool enabled, bool narrate = true)
+	public bool Hold(LastingEffect effect, object source, bool enabled, bool narrate = true)
 	{
-		if (definition == null || (enabled && (definition.IsValid != true || Target == null || !definition.CanApplyTo(Target)))) return false;
-		return Hold(source, enabled, narrate, active => active.Buff == definition, () => definition);
+		if (effect == null || (enabled && (effect.IsValid != true || Target == null || !effect.CanApplyTo(Target)))) return false;
+		return Hold(source, enabled, narrate, active => SameHold(active.Effect, effect), () => effect);
 	}
+
+	/// <summary>
+	/// Whether <paramref name="held"/> is the hold of <paramref name="effect"/>: the entry itself, or one of its kind showing
+	/// its look, as a loaded save rebuilds it, so the source that held it before the save can still let go.
+	/// </summary>
+	private static bool SameHold(LastingEffect held, LastingEffect effect) => ReferenceEquals(held, effect)
+		|| effect.Look != null && held.Look == effect.Look && held.GetType() == effect.GetType();
+
+	/// <summary>
+	/// Put the actor in <paramref name="state"/>, shown as <paramref name="look"/> (none for no look), while
+	/// <paramref name="source"/> holds it: the status components' debug toggles.
+	/// </summary>
+	public bool HoldState(ActorState state, StatusCondition look, object source, bool enabled) =>
+		Hold(source, enabled, true, active => active.Effect is StateEffect held && held.State == state && held.Look == look,
+			() => new StateEffect { State = state, Look = look, Seconds = 0 });
+
+	/// <summary>Show <paramref name="look"/> alone while <paramref name="source"/> holds it: the debug menu's previews.</summary>
+	public bool HoldLook(StatusCondition look, object source, bool enabled) =>
+		look != null && Hold(source, enabled, true, active => active.Effect is LookOnlyEffect && active.Effect.Look == look,
+			() => new LookOnlyEffect { Look = look, Seconds = 0 });
 
 	/// <summary>
 	/// The one hold mechanism: <paramref name="source"/> keeps the activation that <paramref name="matches"/> on until it
 	/// lets go. Enabling turns a timed activation from the same source into a hold, or adds one made by
 	/// <paramref name="create"/>; disabling removes the source's matching activations and nothing else.
 	/// </summary>
-	private bool Hold(object source, bool enabled, bool narrate, Func<ActiveBuff, bool> matches, Func<Buff> create)
+	private bool Hold(object source, bool enabled, bool narrate, Func<ActiveBuff, bool> matches, Func<LastingEffect> create)
 	{
 		if (source == null || (enabled && Health?.IsDead == true)) return false;
 		if (!enabled)
@@ -234,43 +204,28 @@ public partial class BuffController : Node
 			if (!existing.IsPermanent) { existing.Refresh(0); UpdateProcessing(); EmitSignalBuffsChanged(); }
 			return true;
 		}
-		var buff = create();
-		bool hadCondition = buff.Condition != null && HasCondition(buff.Condition);
-		AddActivation(buff, source, hold: true);
-		if (ShouldNarratePlayer(narrate)) SignalBus.EmitPlayerBuffApplied(buff, hadCondition);
+		var effect = create();
+		bool hadLook = effect.Look != null && HasCondition(effect.Look);
+		Trace("buff.applied", AddActivation(effect, default, source, hold: true));
+		if (ShouldNarratePlayer(narrate)) SignalBus.EmitPlayerBuffApplied(effect, hadLook);
 		EmitSignalBuffsChanged();
 		return true;
 	}
 
-	/// <summary>Apply designer-authored initial conditions as independent persistent sources.</summary>
-	public void ApplyInitialConditions(Array<StatusCondition> conditions, object source)
-	{
-		if (conditions == null || source == null) return;
-		foreach (var condition in conditions)
-		{
-			if (condition == null) { GD.PushWarning($"{Name}: initial conditions contain an empty entry."); continue; }
-			SetPersistentStatus(condition, source, true, narrate: false);
-		}
-	}
-
-	/// <summary>Remove all conditions contributed by one source.</summary>
+	/// <summary>Remove every activation one source holds.</summary>
 	public void RemoveStatuses(object source)
 	{
 		if (source != null && RemoveWhere(active => ReferenceEquals(active.Source, source), "removed")) EmitSignalBuffsChanged();
 	}
 
-	public void RemoveBuff(Buff buff)
+	/// <summary>Ends every timed activation that puts the actor in <paramref name="state"/>; holds stay with their sources.</summary>
+	public void EndState(ActorState state)
 	{
-		var activeBuff = ActiveBuffs.FirstOrDefault(b => b.Buff == buff);
-		if (activeBuff != null)
-		{
-			GD.Print($"{Actor?.Name ?? Name} removed buff {buff.Name}");
-			RemoveWhere(active => active == activeBuff, "removed");
+		if (RemoveWhere(active => !active.IsPermanent && active.Effect is StateEffect effect && effect.State == state, "ended"))
 			EmitSignalBuffsChanged();
-		}
 	}
 
-	/// <summary>Removes every active buff, reversing each exactly once, e.g. before a saved player state is restored.</summary>
+	/// <summary>Removes every activation, reversing each exactly once, e.g. before a saved player state is restored.</summary>
 	public void ClearBuffs()
 	{
 		if (RemoveWhere(_ => true, "cleared", narrate: false))
@@ -279,38 +234,38 @@ public partial class BuffController : Node
 		}
 	}
 
-	/// <summary>Adds one activation of <paramref name="buff"/>; a <paramref name="hold"/> lasts until its source removes it.</summary>
-	private void AddActivation(Buff buff, object source = null, double? remaining = null, double tickProgress = 0, bool hold = false)
+	/// <summary>
+	/// Adds one activation of <paramref name="effect"/> for its <paramref name="context"/>, owned by
+	/// <paramref name="source"/>; a <paramref name="hold"/> lasts until its source removes it.
+	/// </summary>
+	private ActiveBuff AddActivation(LastingEffect effect, in EffectContext context, object source = null, bool hold = false)
 	{
 		var active = new ActiveBuff();
-		active.Initialize(Target, buff);
-		if (hold) active.Refresh(0);
-		active.SetSource(source);
-		if (remaining.HasValue) active.RestoreClock(remaining.Value, tickProgress);
+		active.Initialize(Target, effect, context, source, hold);
 		ActiveBuffs.Add(active);
 		AddChild(active);
 		UpdateProcessing();
-		Trace(remaining.HasValue ? "buff.restored" : "buff.applied", active);
+		return active;
 	}
 
-	/// <summary>Logs a buff's start, refresh or end for playtest reports: its name, condition and remaining time.</summary>
+	/// <summary>Logs an activation's start, refresh or end for playtest reports: its name, look and remaining time.</summary>
 	private void Trace(string eventId, ActiveBuff active, string cause = null)
 	{
 		if (!CombatTrace.Enabled) return;
-		CombatTrace.Write(this, eventId, ("buff", active.Buff.Name), ("condition", active.Buff.Condition?.ResourceName),
+		CombatTrace.Write(this, eventId, ("buff", active.Effect.DisplayName), ("condition", active.Effect.Look?.ResourceName),
 			("remaining", active.IsPermanent ? 0 : active.RemainingDuration), ("cause", cause));
 	}
 
 	private void UpdateProcessing() => SetPhysicsProcess(ActiveBuffs.Any(active => !active.IsPermanent));
 
 	/// <summary>
-	/// Reverses and frees every active buff matching <paramref name="predicate"/>, logging the <paramref name="cause"/>.
+	/// Reverses and frees every activation matching <paramref name="predicate"/>, logging the <paramref name="cause"/>.
 	/// Callers emit <see cref="BuffsChanged"/> once afterwards, so observers see one change per operation.
 	/// </summary>
 	private bool RemoveWhere(Func<ActiveBuff, bool> predicate, string cause, bool narrate = true)
 	{
 		bool shouldNarrate = ShouldNarratePlayer(narrate);
-		List<Buff> removedBuffs = null;
+		List<LastingEffect> removedBuffs = null;
 		bool removed = false;
 		for (int i = ActiveBuffs.Count - 1; i >= 0; i--)
 		{
@@ -322,7 +277,7 @@ public partial class BuffController : Node
 
 			if (shouldNarrate)
 			{
-				(removedBuffs ??= []).Add(activeBuff.Buff);
+				(removedBuffs ??= []).Add(activeBuff.Effect);
 			}
 			activeBuff.Deactivate();
 			Trace("buff.ended", activeBuff, cause);
@@ -340,32 +295,14 @@ public partial class BuffController : Node
 		return removed;
 	}
 
-	private void EmitEndedBuffs(List<Buff> removedBuffs)
+	/// <summary>Narrates each look that ended with its last activation, and each look-less effect that ended.</summary>
+	private void EmitEndedBuffs(List<LastingEffect> removed)
 	{
-		HashSet<StatusCondition> endedConditions = null;
-		foreach (Buff buff in removedBuffs)
+		HashSet<StatusCondition> ended = null;
+		foreach (var effect in removed)
 		{
-			if (buff == null)
-			{
-				continue;
-			}
-
-			if (buff.Condition is { } condition)
-			{
-				if (HasCondition(condition) || !(endedConditions ??= []).Add(condition))
-				{
-					continue;
-				}
-				SignalBus.EmitPlayerBuffEnded(buff);
-				continue;
-			}
-
-			if (buff is TimeScaleBuff { TimeScale: < 1f } && ActiveBuffs.Any(a => a.Buff is TimeScaleBuff { TimeScale: < 1f }))
-			{
-				continue;
-			}
-
-			SignalBus.EmitPlayerBuffEnded(buff);
+			if (effect?.Look is { } look && (HasCondition(look) || !(ended ??= []).Add(look))) continue;
+			if (effect != null) SignalBus.EmitPlayerBuffEnded(effect);
 		}
 	}
 }

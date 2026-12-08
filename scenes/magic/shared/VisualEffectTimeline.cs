@@ -33,6 +33,15 @@ public partial class VisualEffectTimeline : Node
 	public bool Started { get; private set; }
 	/// <summary>The front its surfaces draw, which area contacts follow.</summary>
 	public AreaFront Front => WaveFront.Of(WaveFront, this);
+	/// <summary>
+	/// Whether this is a one-shot burst the timeline can drive: a finite duration, assigned lights, and shader-driven
+	/// emitters and surfaces, at least one surface when <paramref name="requireSurfaces"/>.
+	/// </summary>
+	public bool IsDrivableBurst(bool requireSurfaces) => !Sustained && float.IsFinite(Duration) && Duration > 0
+		&& Surfaces != null && (!requireSurfaces || Surfaces.Length > 0)
+		&& System.Array.TrueForAll(Surfaces, surface => surface?.MaterialOverride is ShaderMaterial)
+		&& Lights != null && System.Array.TrueForAll(Lights, light => light != null)
+		&& Emitters != null && System.Array.TrueForAll(Emitters, emitter => emitter?.MaterialOverride is ShaderMaterial);
 	private ShaderMaterial[] _materials = [];
 	private ShaderMaterial[] _particleMaterials = [];
 	private bool[] _deferredEmitters = [];

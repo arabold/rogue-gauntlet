@@ -1,149 +1,140 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scenes/attacks/Projectile.cs" id="1_projectile"]
 [ext_resource type="PackedScene" uid="uid://blsurcr8183cv" path="res://scenes/components/hit_box_component.tscn" id="2_hitbox"]
 [ext_resource type="PackedScene" path="res://scenes/magic/fireball/fireball_impact.tscn" id="3_impact"]
-[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="5_noise"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="6_core"]
-[ext_resource type="Script" path="res://scenes/effects/RibbonTrail.cs" id="7_ribbon"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="8_wake"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_crown.gdshader" id="9_crown"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_flame_life.tres" id="flame_life"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_flame_alpha.tres" id="flame_alpha"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_smoke_life.tres" id="smoke_life"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
-[ext_resource type="Material" path="res://scenes/magic/fireball/toon_flame_card.tres" id="flame_card"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
+[ext_resource type="Shader" path="res://scenes/magic/fireball/fire_projectile_core.gdshader" id="4_core_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/fireball/fire_projectile_tail.gdshader" id="5_tail_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/fireball/fire_projectile_streaks.gdshader" id="6_streaks_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/fireball/fire_projectile_particles.gdshader" id="7_particles_shader"]
 [ext_resource type="Script" uid="uid://d3b0cqg4qa73" path="res://scenes/effects/FlickeringLight.cs" id="flicker_light"]
 [ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_hit"]
 radius = 0.42
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_fire"]
+seed = 3
+fractal_type = 2
+fractal_octaves = 1
+fractal_weighted_strength = 1.0
+fractal_ping_pong_strength = 0.75
+cellular_distance_function = 1
+cellular_return_type = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_fire"]
+noise = SubResource("FastNoiseLite_fire")
+seamless = true
+
 [sub_resource type="ShaderMaterial" id="core_material"]
-shader = ExtResource("6_core")
-shader_parameter/color_ramp = ExtResource("fire_ramp")
-shader_parameter/brightness = 2.1
-shader_parameter/heat_bias = 0.15
+render_priority = 0
+shader = ExtResource("4_core_shader")
+shader_parameter/primary_color = Color(1, 0.78, 0.28, 1)
+shader_parameter/secondary_color = Color(1, 0.38, 0.08, 1)
+shader_parameter/tertiary_color = Color(0.55, 0.08, 0.03, 1)
+shader_parameter/emission = 2.4
+shader_parameter/color_curve = 3.5
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(0, 1)
+shader_parameter/noise_curve = 1.0
+shader_parameter/grow_amount = 1.0
+shader_parameter/wave_scale = 2.0
+shader_parameter/wave_offset = 0.6
+shader_parameter/wave_speed = 1.0
+shader_parameter/wave_noise = 0.6
+shader_parameter/wave_detail = 3.0
+shader_parameter/wave_twist = 2.0
+shader_parameter/spiral_amount = 0.3
+shader_parameter/spiral_scale = 20.0
+shader_parameter/spiral_count = 8
+shader_parameter/spiral_speed = 20.0
+shader_parameter/edge_hardness = 0.0
+shader_parameter/edge_position = 0.2
 
-[sub_resource type="SphereMesh" id="core_mesh"]
-material = SubResource("core_material")
-radius = 0.34
-height = 0.68
-radial_segments = 10
-rings = 6
+[sub_resource type="SphereMesh" id="flames_01_mesh"]
+radius = 0.2
+height = 2.0
 
-[sub_resource type="ShaderMaterial" id="crown_material"]
-render_priority = 1
-shader = ExtResource("9_crown")
-shader_parameter/color_ramp = ExtResource("fire_ramp")
-shader_parameter/brightness = 1.7
+[sub_resource type="SphereMesh" id="flames_02_mesh"]
+radius = 0.13
+height = 2.6
 
-[sub_resource type="SphereMesh" id="crown_mesh"]
-radius = 0.36
-height = 0.72
-radial_segments = 12
-rings = 8
+[sub_resource type="ShaderMaterial" id="tail_material"]
+render_priority = 0
+shader = ExtResource("5_tail_shader")
+shader_parameter/primary_color = Color(1, 0.78, 0.28, 1)
+shader_parameter/secondary_color = Color(1, 0.38, 0.08, 1)
+shader_parameter/emission = 2.0
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_scroll = Vector2(0, 1)
+shader_parameter/tail_length = 0.7
+shader_parameter/grow_amount = 1.0
+shader_parameter/edge_hardness = 0.0
+shader_parameter/edge_position = 0.2
 
-[sub_resource type="ShaderMaterial" id="ribbon_material"]
-render_priority = -1
-shader = ExtResource("8_wake")
-shader_parameter/noise_texture = ExtResource("5_noise")
-shader_parameter/brightness = 1.45
-shader_parameter/opacity = 0.75
-shader_parameter/color_ramp = ExtResource("fire_ramp")
+[sub_resource type="SphereMesh" id="tail_mesh"]
+radius = 0.14
+height = 3.6
 
-[sub_resource type="ShaderMaterial" id="hot_ribbon_material"]
-render_priority = -1
-shader = ExtResource("8_wake")
-shader_parameter/noise_texture = ExtResource("5_noise")
-shader_parameter/brightness = 1.85
-shader_parameter/opacity = 0.85
-shader_parameter/color_ramp = ExtResource("fire_ramp")
-shader_parameter/heat_bias = 0.22
+[sub_resource type="ShaderMaterial" id="streaks_material"]
+render_priority = 0
+shader = ExtResource("6_streaks_shader")
+shader_parameter/primary_color = Color(1, 0.78, 0.28, 1)
+shader_parameter/emission = 2.2
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/grow_amount = 1.0
+shader_parameter/streaks_width = 0.1
+shader_parameter/spiral_scale = 20.0
+shader_parameter/spiral_count = 8
+shader_parameter/spiral_speed = 20.0
+shader_parameter/spiral_noise = 0.0
+shader_parameter/edge_hardness = 0.0
 
-[sub_resource type="Curve" id="shrink"]
-_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.35), 0.0, 0.0, 0, 0]
+[sub_resource type="SphereMesh" id="streaks_mesh"]
+radius = 0.35
+height = 3.0
+
+[sub_resource type="ShaderMaterial" id="particles_material"]
+render_priority = 0
+shader = ExtResource("7_particles_shader")
+shader_parameter/secondary_color = Color(1, 0.4, 0.1, 1)
+shader_parameter/tertiary_color = Color(0.55, 0.08, 0.03, 1)
+shader_parameter/emission = 2.2
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_fire")
+shader_parameter/noise_scale = Vector2(0.4, 0.4)
+
+[sub_resource type="Curve" id="spark_alpha"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), -1.2, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="spark_alpha_tex"]
+curve = SubResource("spark_alpha")
+
+[sub_resource type="Curve" id="spark_scale"]
+_data = [Vector2(0, 0.3), 0.0, 2.5, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), -0.6, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="shrink_curve"]
-curve = SubResource("shrink")
-
-[sub_resource type="ParticleProcessMaterial" id="wake_process"]
-direction = Vector3(0, 0, 1)
-spread = 25.0
-initial_velocity_min = 3.5
-initial_velocity_max = 7.0
-angle_min = -180.0
-angle_max = 180.0
-gravity = Vector3(0, 1.2, 0)
-scale_min = 0.45
-scale_max = 0.9
-scale_curve = SubResource("shrink_curve")
-color_ramp = ExtResource("flame_life")
-alpha_curve = ExtResource("flame_alpha")
-
-[sub_resource type="ParticleProcessMaterial" id="outer_process"]
-emission_shape = 1
-emission_sphere_radius = 0.22
-direction = Vector3(0, 0, 1)
-spread = 90.0
-initial_velocity_min = 1.0
-initial_velocity_max = 3.0
-angle_min = -180.0
-angle_max = 180.0
-gravity = Vector3(0, 0.8, 0)
-scale_min = 0.4
-scale_max = 0.9
-color_ramp = ExtResource("flame_life")
-alpha_curve = ExtResource("flame_alpha")
-
-[sub_resource type="Curve" id="smoke_puff_curve"]
-_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="smoke_puff_curve_tex"]
-curve = SubResource("smoke_puff_curve")
-
-[sub_resource type="StandardMaterial3D" id="smoke_puff_mat"]
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.24, 0.19, 0.17, 1)
-roughness = 0.95
-
-[sub_resource type="ParticleProcessMaterial" id="smoke_process"]
-direction = Vector3(0, 0, 1)
-spread = 22.0
-initial_velocity_min = 0.8
-initial_velocity_max = 2.0
-gravity = Vector3(0, 0.9, 0)
-scale_min = 0.7
-scale_max = 1.25
-scale_curve = SubResource("smoke_puff_curve_tex")
-color_ramp = ExtResource("smoke_life")
+[sub_resource type="CurveTexture" id="spark_scale_tex"]
+curve = SubResource("spark_scale")
 
 [sub_resource type="ParticleProcessMaterial" id="spark_process"]
-particle_flag_align_y = false
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 0.2
 direction = Vector3(0, 0, 1)
-spread = 55.0
-initial_velocity_min = 2.5
-initial_velocity_max = 6.0
-gravity = Vector3(0, -3, 0)
-scale_min = 0.8
-scale_max = 1.3
-color_ramp = ExtResource("spark_life")
-
-[sub_resource type="QuadMesh" id="flame_quad"]
-size = Vector2(0.38, 0.38)
-
-[sub_resource type="SphereMesh" id="smoke_sphere"]
-radius = 0.24
-height = 0.48
-radial_segments = 8
-rings = 4
+spread = 18.0
+initial_velocity_min = 1.2
+initial_velocity_max = 3.2
+gravity = Vector3(0, 0, 0)
+scale_min = 0.35
+scale_max = 0.9
+scale_curve = SubResource("spark_scale_tex")
+alpha_curve = SubResource("spark_alpha_tex")
 
 [sub_resource type="QuadMesh" id="spark_quad"]
-size = Vector2(0.12, 0.12)
+size = Vector2(0.22, 0.55)
 
 [node name="FireballProjectile" type="Node3D"]
 script = ExtResource("1_projectile")
@@ -159,80 +150,47 @@ unique_name_in_owner = true
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Pivot/HitBoxComponent"]
 shape = SubResource("SphereShape3D_hit")
 
-[node name="Core" type="MeshInstance3D" parent="Pivot"]
-layers = 64
-cast_shadow = 0
-mesh = SubResource("core_mesh")
+[node name="VisualPivot" type="Node3D" parent="Pivot"]
+transform = Transform3D(0, 0, 0.7, 0, 0.7, 0, -0.7, 0, 0, 0, 0, 0)
+physics_interpolation_mode = 2
 
-[node name="FlameCrown" type="MeshInstance3D" parent="Pivot"]
-layers = 64
+[node name="Flames_01" type="MeshInstance3D" parent="Pivot/VisualPivot"]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -0.5, 0, 0)
+physics_interpolation_mode = 2
+material_override = SubResource("core_material")
 cast_shadow = 0
-material_override = SubResource("crown_material")
-mesh = SubResource("crown_mesh")
+mesh = SubResource("flames_01_mesh")
 
-[node name="FlameWake" type="GPUParticles3D" parent="Pivot"]
-material_override = ExtResource("flame_card")
+[node name="Flames_02" type="MeshInstance3D" parent="Pivot/VisualPivot"]
+transform = Transform3D(-4.371139e-08, 1, 0, 1, 4.371139e-08, -8.742278e-08, -8.742278e-08, -3.821371e-15, -1, -0.8, 0, 0)
+physics_interpolation_mode = 2
+material_override = SubResource("core_material")
 cast_shadow = 0
-amount = 10
-lifetime = 0.5
-randomness = 0.9
-local_coords = false
-process_material = SubResource("wake_process")
-draw_pass_1 = SubResource("flame_quad")
+mesh = SubResource("flames_02_mesh")
 
-[node name="OuterFlames" type="GPUParticles3D" parent="Pivot"]
-material_override = ExtResource("flame_card")
+[node name="Tail" type="MeshInstance3D" parent="Pivot/VisualPivot"]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -1.3, 0, 0)
+physics_interpolation_mode = 2
+material_override = SubResource("tail_material")
 cast_shadow = 0
-amount = 8
-lifetime = 0.32
-randomness = 1.0
-local_coords = false
-process_material = SubResource("outer_process")
-draw_pass_1 = SubResource("flame_quad")
+mesh = SubResource("tail_mesh")
 
-[node name="SmokeWake" type="GPUParticles3D" parent="Pivot"]
-material_override = SubResource("smoke_puff_mat")
+[node name="Streaks" type="MeshInstance3D" parent="Pivot/VisualPivot"]
+transform = Transform3D(-4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0, 1, -1, 0, 0)
+physics_interpolation_mode = 2
+material_override = SubResource("streaks_material")
 cast_shadow = 0
-amount = 10
-lifetime = 0.9
-randomness = 1.0
-local_coords = false
-process_material = SubResource("smoke_process")
-draw_pass_1 = SubResource("smoke_sphere")
+mesh = SubResource("streaks_mesh")
 
-[node name="Embers" type="GPUParticles3D" parent="Pivot"]
-material_override = ExtResource("mote_material_res")
+[node name="Sparks" type="GPUParticles3D" parent="Pivot"]
+material_override = SubResource("particles_material")
 cast_shadow = 0
-amount = 22
-lifetime = 0.7
-randomness = 1.0
+amount = 42
+lifetime = 0.38
+randomness = 0.85
 local_coords = false
 process_material = SubResource("spark_process")
 draw_pass_1 = SubResource("spark_quad")
-
-[node name="RibbonTrail" type="MeshInstance3D" parent="."]
-material_override = SubResource("ribbon_material")
-script = ExtResource("7_ribbon")
-Target = NodePath("..")
-MaxPoints = 56
-PointSpacing = 0.09
-Width = 0.75
-TailWidthScale = 0.08
-MeshUpdateInterval = 0.025
-PointLifetime = 1.5
-MaxLength = 4.95
-
-[node name="HotRibbon" type="MeshInstance3D" parent="."]
-material_override = SubResource("hot_ribbon_material")
-script = ExtResource("7_ribbon")
-Target = NodePath("..")
-MaxPoints = 56
-PointSpacing = 0.09
-Width = 0.26
-TailWidthScale = 0.05
-MeshUpdateInterval = 0.025
-PointLifetime = 1.5
-MaxLength = 4.95
 
 [node name="Light" type="OmniLight3D" parent="Pivot"]
 light_color = Color(1, 0.46, 0.1, 1)

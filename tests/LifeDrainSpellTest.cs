@@ -5,12 +5,12 @@ using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
-/// <summary>Life Drain latches beams onto visible enemies, heals the caster, scales beam count with tier, and breaks on range/LOS/cancel.</summary>
+/// <summary>Life Drain latches its level's beams onto the nearest visible enemies, heals the caster, and breaks on range/LOS/cancel.</summary>
 [TestSuite, RequireGodotRuntime]
 public partial class LifeDrainSpellTest
 {
 	[TestCase]
-	public async Task TierScalesBeamCountDamagesTargetsAndHealsCaster()
+	public async Task LatchesTheLevelsBeamsOntoTheNearestAndHealsCaster()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -39,12 +39,16 @@ public partial class LifeDrainSpellTest
 		first.HealthComponent.SetHealth(50, 50);
 		player.HealthComponent.SetHealth(40, 100);
 
-		// Level 3 latches 3 beams simultaneously.
+		// Level 3 latches its level's beams onto the nearest monsters at once and leaves the rest alone.
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 3)).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertFloat(first.HealthComponent.CurrentHealth).IsLess(50);
-		AssertFloat(second.HealthComponent.CurrentHealth).IsLess(50);
-		AssertFloat(third.HealthComponent.CurrentHealth).IsLess(50);
+		var byDistance = new[] { first, second, third };
+		int beams = spell.Definition.BeamsByLevel[2];
+		for (int i = 0; i < byDistance.Length; i++)
+		{
+			if (i < beams) AssertFloat(byDistance[i].HealthComponent.CurrentHealth).IsLess(50);
+			else AssertFloat(byDistance[i].HealthComponent.CurrentHealth).IsEqual(50);
+		}
 		AssertFloat(player.HealthComponent.CurrentHealth).IsGreater(40);
 		spell.Cancel();
 	}

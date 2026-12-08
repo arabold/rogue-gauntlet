@@ -1,7 +1,7 @@
 using Godot;
 
 public enum WorldEffectLifetime { Burst, Sustained }
-public enum WorldEffectAnchor { Origin, Body, Ground }
+public enum WorldEffectAnchor { Origin, Body, Ground, Overhead }
 public enum WorldEffectRetrigger { Restart, Overlap, IgnoreWhileActive }
 public enum WorldEffectResult { Started, Unchanged, Suppressed, Rejected }
 

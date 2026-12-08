@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Script" path="res://scenes/buffs/CureEffect.cs" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthEffect.cs" id="fx_3"]
+[ext_resource type="Script" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_5"]
+[sub_resource type="Resource" id="heal_4"]
+script = ExtResource("fx_3")
+Points = 0.25
+OfMaxHealth = true
+
+[sub_resource type="Resource" id="cure_2"]
+script = ExtResource("fx_1")
+
+[sub_resource type="Resource" id="effect"]
+resource_name = "Healing Light"
+script = ExtResource("fx_5")
+Effects = [SubResource("heal_4"), SubResource("cure_2")]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+HitWindowStart = 0.2
+DefenseTraits = 3
+IsRanged = true
+Range = 16.0
+PoiseDamage = 0.0
+Knockback = 0.0
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Healing Light"
+SpellScene = ExtResource("scene")
+Effect = SubResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

@@ -7,3 +7,4 @@ script = ExtResource("script")
 Id = &"paralyzed"
 Scene = ExtResource("scene")
 Lifetime = 1
+Anchor = 3

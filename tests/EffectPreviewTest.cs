@@ -150,4 +150,19 @@ public class EffectPreviewTest
 		effect.Seek(.15f);
 		AssertBool((effect.AccentLight.GlobalPosition - effect.GlobalPosition).IsEqualApprox(ring.AccentLight.Position)).IsTrue();
 	}
+	[TestCase]
+	public async Task ItemAurasRejectActorSubjectsAndPreviewCleanlyOnItems()
+	{
+		using var runner = TestFactories.LoadScene(Scene); await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var preview = (ActorItemEffectPreview)runner.Scene();
+		int airAuraIndex = System.Array.FindIndex(preview.Effects, e => e.Id == "air_aura");
+		int playerIndex = preview.Subjects.Keys.ToList().IndexOf("Player");
+		int swordIndex = preview.Subjects.Keys.ToList().IndexOf("Sword");
+		preview.SetSubject(playerIndex); preview.SelectEffect(airAuraIndex);
+		AssertInt(preview.InstanceCount).IsEqual(0);
+		AssertBool(string.IsNullOrEmpty(preview.LastResult)).IsFalse();
+		preview.SetSubject(swordIndex);
+		AssertInt(preview.InstanceCount).IsEqual(1);
+		AssertString(preview.LastResult).IsEmpty();
+	}
 }

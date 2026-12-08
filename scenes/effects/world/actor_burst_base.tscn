@@ -1,0 +1,114 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/world/TintedWorldEffect.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/world/runes/rune_ground_sigil.gdshader" id="sigil"]
+[ext_resource type="Shader" path="res://scenes/effects/world/runes/rune_streaks.gdshader" id="streaks"]
+[ext_resource type="Texture2D" path="res://scenes/effects/world/textures/spark.svg" id="spark"]
+[ext_resource type="PackedScene" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+
+[sub_resource type="Curve" id="Envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.14, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.75), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="ShaderMaterial" id="GroundMat"]
+shader = ExtResource("sigil")
+shader_parameter/tint = Color(1, 1, 1, 0.85)
+shader_parameter/brightness = 1.5
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+size = Vector2(5, 5)
+
+[sub_resource type="ShaderMaterial" id="StreaksMat"]
+shader = ExtResource("streaks")
+shader_parameter/tint = Color(1, 1, 1, 0.78)
+shader_parameter/brightness = 1.5
+
+[sub_resource type="CylinderMesh" id="StreaksMesh"]
+top_radius = 1.15
+bottom_radius = 0.82
+height = 2.0
+radial_segments = 32
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="Gradient" id="ParticleGradient"]
+offsets = PackedFloat32Array(0, 0.12, 0.6, 1)
+colors = PackedColorArray(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0.7, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="Ramp"]
+gradient = SubResource("ParticleGradient")
+
+[sub_resource type="StandardMaterial3D" id="SparkMaterial"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("spark")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 1.3
+no_depth_test = false
+
+[sub_resource type="QuadMesh" id="SparkMesh"]
+material = SubResource("SparkMaterial")
+size = Vector2(0.14, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcess"]
+particle_flag_disable_z = false
+emission_shape = 1
+emission_sphere_radius = 0.9
+direction = Vector3(0, 1, 0)
+spread = 22.0
+initial_velocity_min = 0.25
+initial_velocity_max = 0.9
+gravity = Vector3(0, -0.1, 0)
+radial_accel_min = 0.15
+radial_accel_max = 0.45
+tangential_accel_min = 0.2
+tangential_accel_max = 0.5
+scale_min = 0.4
+scale_max = 1.05
+color_ramp = SubResource("Ramp")
+
+[node name="ActorBurst" type="Node3D" node_paths=PackedStringArray("Layers", "Emitters", "AccentLight")]
+script = ExtResource("script")
+Duration = 1.1
+EnterTime = 0.2
+ExitTime = 0.6
+Envelope = SubResource("Envelope")
+Layers = [NodePath("GroundSigil"), NodePath("Streaks")]
+Emitters = [NodePath("Motes")]
+AccentLight = NodePath("Light")
+
+[node name="GroundSigil" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 0)
+cast_shadow = 0
+material_override = SubResource("GroundMat")
+mesh = SubResource("GroundMesh")
+
+[node name="Streaks" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1, 0)
+cast_shadow = 0
+material_override = SubResource("StreaksMat")
+mesh = SubResource("StreaksMesh")
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.85, 0)
+cast_shadow = 0
+emitting = false
+amount = 64
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.75
+randomness = 0.25
+local_coords = true
+use_fixed_seed = true
+visibility_aabb = AABB(-4, -1, -4, 8, 6, 8)
+process_material = SubResource("ParticleProcess")
+draw_pass_1 = SubResource("SparkMesh")
+
+[node name="Light" parent="." instance=ExtResource("accent_light")]
