@@ -1,6 +1,11 @@
 using Godot;
 using System;
 
+/// <summary>
+/// A crossbow: its primary shoots plain bolts that never run out, and its heavy shot fires the hero's loaded special bolts
+/// (<see cref="BoltShotAction"/>) as a plain shot. The bolt's kind sets the shot's strength, so the heavy attack's timing
+/// and multiplier do not apply and stay out of the Inspector, and it has no melee contact.
+/// </summary>
 [Tool]
 [GlobalClass]
 public partial class RangedWeapon : Weapon
@@ -9,11 +14,19 @@ public partial class RangedWeapon : Weapon
     [Export] public float Range { get; set => SetValue(ref field, value); } = 20.0f;
     [Export] public float AimingAngle { get; set => SetValue(ref field, value); } = 45.0f;
 
-    public RangedWeapon()
+    public override void _ValidateProperty(Godot.Collections.Dictionary property)
     {
-        SecondaryDamageMultiplier = 2.0f;
-        SecondaryCooldownDuration = 1.2f;
+        StringName name = property["name"].AsStringName();
+        if (name == PropertyName.SecondaryDelay || name == PropertyName.SecondaryPerformDuration
+            || name == PropertyName.SecondaryCooldownDuration || name == PropertyName.SecondaryDamageMultiplier)
+        {
+            property["usage"] = (int)(property["usage"].As<PropertyUsageFlags>() & ~PropertyUsageFlags.Editor);
+        }
     }
+
+    public override ICombatAttackAction CreateSecondaryAction() => new BoltShotAction(this);
+
+    public override MeleeAttackProfile GetEffectiveSecondaryMeleeContact(MeleeAttackProfile fallback = null) => null;
 
     public override void PerformAction(Player player)
     {

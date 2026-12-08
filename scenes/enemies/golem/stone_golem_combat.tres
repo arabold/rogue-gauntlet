@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_punch_contact.tres" id="punch_contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_smash_contact.tres" id="smash_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/rockfall.tres" id="rockfall_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_rockfall_spell.tres" id="rockfall_spell"]
 
 [sub_resource type="Resource" id="punch_swing"]
 script = ExtResource("attack_definition")

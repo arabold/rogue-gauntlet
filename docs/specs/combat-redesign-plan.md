@@ -4,7 +4,7 @@
 
 ## Guard walking
 
-`GuardDefinition.MovementSpeedMultiplier` already lets a guarding actor move: shield-bearing monsters keep closing in at half speed behind a raised guard, while the player's `weapon_guard.tres`, `shield_guard.tres` and `makeshift_guard.tres` hold still. The guard pose holds the `Blocking` clip, so a moving guard slides, and the KayKit rigs have no guarded walk. Once a clip exists, for example authored from the upper body of `Blocking` and the lower body of a walk cycle:
+`GuardDefinition.MovementSpeedMultiplier` lets a guarding actor move, but every guard holds still: monsters lower theirs to close in ([monster review](monster-review.md#guards-and-dodges)), and the player's `weapon_guard.tres`, `shield_guard.tres` and `makeshift_guard.tres` stand. The guard pose holds the `Blocking` clip, so a moving guard slides, and the KayKit rigs have no guarded walk. Once a clip exists, for example authored from the upper body of `Blocking` and the lower body of a walk cycle:
 
 - Add an optional guard-walk clip to `DefenseAnimationProfile` and switch the guard pose to it while the actor moves, sampled from the movement clock.
 - Give the player's guards a speed (start at 0.4) only on rigs that have the clip.

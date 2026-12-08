@@ -41,7 +41,6 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 		{
 			Name = "OcclusionXrayComponent",
 			Category = XrayCategory.Monster,
-			XrayColor = new Color(1f, 0.32f, 0.32f, 0.85f),
 		};
 		AddChild(xray);
 	}

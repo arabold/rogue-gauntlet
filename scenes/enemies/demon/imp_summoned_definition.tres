@@ -20,4 +20,6 @@ Id = "imp_summoned"
 DisplayName = "Summoned Imp"
 MaxHealth = 12.0
 MoveSpeed = 5.0
+FireResistance = 0.5
+WaterResistance = -0.5
 Behavior = SubResource("behavior")

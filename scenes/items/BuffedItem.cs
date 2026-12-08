@@ -1,26 +1,20 @@
+using System.Linq;
 using Godot;
 
+/// <summary>An item that acts on its user through entries of the one effect list: potions, food, scrolls and equipment.</summary>
 [Tool]
 [GlobalClass]
 public partial class BuffedItem : Item
 {
-	[Export] public Buff Buff { get; set => SetValue(ref field, value); }
+	/// <summary>What using or wearing the item does: a heal, a cure, poison, a stat change, a state.</summary>
+	[Export] public Effect[] Effects { get; set => SetValue(ref field, value ?? []); } = [];
 
-	protected void ApplyBuff(Player player)
-	{
-		if (Buff != null)
-		{
-			GD.Print($"Applying {Buff.Name} to {player.Name}");
-			player.ApplyBuff(Buff);
-		}
-	}
+	/// <summary>Applies every entry to <paramref name="player"/> once, each rolling its chance on the player's stream.</summary>
+	protected void ApplyEffects(Player player) => Effect.ApplyAll(Effects, player, default);
 
-	protected void RemoveBuff(Player player)
+	/// <summary>Holds the lasting entries on <paramref name="player"/> while the item is worn, or lets them go.</summary>
+	protected void HoldEffects(Player player, bool held)
 	{
-		if (Buff != null)
-		{
-			GD.Print($"Removing {Buff.Name} from {player.Name}");
-			player.RemoveBuff(Buff);
-		}
+		foreach (var effect in Effects.OfType<LastingEffect>()) player.BuffController?.Hold(effect, this, held);
 	}
 }

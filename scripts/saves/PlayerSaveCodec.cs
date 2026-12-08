@@ -65,7 +65,7 @@ public static class PlayerSaveCodec
 		ApplyActions(player, data.Actions);
 		player.Stats.ApplySaveData(data.Stats);
 		player.StatsController.SyncStats();
-		foreach (var buff in buffs) player.BuffController.RestoreBuff(buff.Buff, buff.Source, buff.Remaining, buff.TickProgress);
+		foreach (var buff in buffs) player.BuffController.RestoreBuff(buff.Effect, buff.Source, buff.Remaining, buff.TickProgress, buff.Hit);
 		// After equipment and buffs, so the saved mana meets its final maximum.
 		player.StatsController.RestoreMana(data.Stats.Mana);
 		// After equipping, so the ward rises on the spell node its weapon just bound.
@@ -140,10 +140,6 @@ public static class PlayerSaveCodec
 			}
 		}
 
-		if (player.ActionManager != null)
-		{
-			data.WandCooldowns = player.ActionManager.CaptureWandCooldowns();
-		}
 		data.DodgeChargesRemaining = player.DodgeComponent?.ChargesRemaining ?? 0;
 		data.DodgeRechargeRemaining = player.DodgeComponent?.RechargeRemaining ?? 0f;
 		data.DodgeIntervalRemaining = player.DodgeComponent?.IntervalRemaining ?? 0f;
@@ -159,10 +155,6 @@ public static class PlayerSaveCodec
 	{
 		if (data == null) return;
 		data.ValidateCombatTimers();
-		if (player.ActionManager != null && data.WandCooldowns != null)
-		{
-			player.ActionManager.RestoreWandCooldowns(data.WandCooldowns);
-		}
 		if (player.QuickItemController == null) return;
 		player.QuickItemController.IsRestoringSave = true;
 		try

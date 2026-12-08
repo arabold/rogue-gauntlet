@@ -10,6 +10,8 @@ public partial class CombatAnimationComponent : Node
 	[Export] public StringName ReturnState { get; set; } = "Idle";
 	private AnimationPlayer _player;
 	private AnimationTree _tree;
+	/// <summary>The player the profile's extra clips last went onto; a swapped model brings a new one.</summary>
+	private AnimationPlayer _installedOn;
 	private object _owner;
 	private bool _treeWasActive;
 	private StringName _clip;
@@ -21,7 +23,10 @@ public partial class CombatAnimationComponent : Node
 	{
 		_player = GetNodeOrNull<AnimationPlayer>(AnimationPlayerPath);
 		_tree = GetNodeOrNull<AnimationTree>(AnimationTreePath);
-		return GodotObject.IsInstanceValid(_player) && GodotObject.IsInstanceValid(_tree);
+		if (!GodotObject.IsInstanceValid(_player) || !GodotObject.IsInstanceValid(_tree)) return false;
+		// The model may be swapped at runtime (the class hero), so the profile's extra clips go onto whichever is current.
+		if (_player != _installedOn && Profile?.InstallLibraries(_player) != false) _installedOn = _player;
+		return true;
 	}
 
 	public bool HasClip(StringName clip) => !clip.IsEmpty && Resolve() && _player.HasAnimation(clip);
@@ -40,7 +45,7 @@ public partial class CombatAnimationComponent : Node
 			if (!double.IsFinite(windUpLength) || windUpLength <= 0) return false;
 		}
 		playback = new AttackPlayback(style, binding.Clip, length, binding.ContactStart, binding.ContactEnd,
-			binding.WindUpClip, windUpLength);
+			binding.WindUpClip, windUpLength, binding.RefireStart);
 		return true;
 	}
 

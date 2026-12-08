@@ -37,7 +37,7 @@ public partial class EarthGuardVisual : Node
 			else
 			{
 				float height = .6f + .12f * _level;
-				var spike = new MeshInstance3D { Mesh = FacetedSpikeMesh.Create(new Vector3(.25f, height, .25f), angle, stone), Position = radial * .8f + Vector3.Up * (.7f + (i % 3) * .32f), Basis = new Basis(Vector3.Up.Cross(radial), 1.1f) };
+				var spike = new MeshInstance3D { Mesh = FacetedSpikeMesh.Create(new Vector3(.25f, height, .25f), angle, stone, SpikeShape.Pointed), Position = radial * .8f + Vector3.Up * (.7f + (i % 3) * .32f), Basis = new Basis(Vector3.Up.Cross(radial), 1.1f) };
 				_pieces.AddChild(spike); _positions.Add(spike.Position); _bases.Add(spike.Basis);
 			}
 		}

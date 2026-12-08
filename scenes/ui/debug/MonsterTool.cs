@@ -119,7 +119,8 @@ public partial class MonsterTool : DebugTool
 		}
 	}
 
-	private IEnumerable<EnemyBase> SpawnedMonsters => Spawned.OfType<EnemyBase>().Where(monster => !monster.IsDead);
+	/// <summary>The living monsters this tool spawned.</summary>
+	public IEnumerable<EnemyBase> SpawnedMonsters => Spawned.OfType<EnemyBase>().Where(monster => !monster.IsDead);
 
 	private readonly List<Node3D> _spawned = [];
 	/// <summary>Random spots tried per scattered copy before taking the roomiest one found.</summary>

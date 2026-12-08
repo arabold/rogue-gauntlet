@@ -105,4 +105,4 @@ Targets = [NodePath("../SpikeBurst")]
 script = ExtResource("spike_script")
 Spikes = NodePath("../Spikes")
 Damage = 5
-DamagePerDepth = 0.87
+DamagePerDepth = 1.13

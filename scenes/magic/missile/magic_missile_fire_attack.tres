@@ -26,4 +26,5 @@ LaunchSpeedScale = 0.2
 LaunchRampDuration = 0.12
 PoiseDamage = 2.5
 Knockback = 0.0
+ManaOnHit = 2.0
 metadata/_custom_type_script = ExtResource("attack")

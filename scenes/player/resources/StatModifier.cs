@@ -27,7 +27,7 @@ public partial class StatModifier : Resource
 	public bool IsValid => Enum.IsDefined(Stat) && Enum.IsDefined(Op) && float.IsFinite(Value);
 
 	/// <summary>True when <see cref="Value"/> is a fraction shown as a percentage, e.g. 0.1 for +10%.</summary>
-	public bool IsFraction => Op == ModifierOp.Percent || Stat == StatType.CritChance;
+	public bool IsFraction => Op == ModifierOp.Percent || Stat == StatType.CritChance || ResistanceRules.IsResistance(Stat);
 
 	/// <summary>The rounding step for rolled and scaled values: whole percents for fractions, else whole points.</summary>
 	public float Unit => IsFraction ? 0.01f : 1f;

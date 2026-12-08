@@ -110,15 +110,16 @@ public partial class EquipableItem : BuffedItem
 	public virtual void OnEquipped(Player player)
 	{
 		RevealAll();
-		ApplyBuff(player);
+		HoldEffects(player, true);
 		RegisterStats(player.Stats);
 	}
 
 	/// <summary>
 	/// The last step of a random roll (see <see cref="LootRoller.ApplyRoll"/>), for item-specific identity such as a spell
-	/// weapon's spell. Draws nothing by default, so other items roll the same for the same seed.
+	/// weapon's spell, drawn among what drops at <paramref name="place"/>. Draws nothing by default, so other items roll the same
+	/// for the same seed.
 	/// </summary>
-	protected internal virtual void RollIntrinsic(RandomNumberGenerator rng) { }
+	protected internal virtual void RollIntrinsic(FloorPlace place, RandomNumberGenerator rng) { }
 
 	/// <summary>Re-registers a worn item's stats after an in-place change such as enchanting or lifting a curse.</summary>
 	public void RefreshStats(Player player)
@@ -156,7 +157,7 @@ public partial class EquipableItem : BuffedItem
 	public virtual void OnUnequipped(Player player)
 	{
 		player.Stats.RemoveModifiersFrom(this);
-		RemoveBuff(player);
+		HoldEffects(player, false);
 	}
 
 	/// <summary>

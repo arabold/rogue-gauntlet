@@ -22,4 +22,11 @@ public enum StatType
 	MaxMana,
 	/// <summary>Share of its full distance a dodge travels; heavier body armor shortens it.</summary>
 	DodgeDistance,
+
+	// Elemental resistances: a fraction of the element's damage withheld, twice that of its effects' doses
+	// (ResistanceRules). Negative is a weakness.
+	FireResistance,
+	EarthResistance,
+	AirResistance,
+	WaterResistance,
 }

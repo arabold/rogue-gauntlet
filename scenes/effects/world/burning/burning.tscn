@@ -1,50 +1,172 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=19 format=3]
+
 [ext_resource type="Script" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/world/burning/burning_ground.gdshader" id="ground_shader"]
+[ext_resource type="Shader" path="res://scenes/effects/world/burning/burning_flames.gdshader" id="flames_shader"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="Texture2D" path="res://scenes/effects/assets/FireMask.png" id="flame"]
+[ext_resource type="Texture2D" path="res://scenes/effects/world/textures/ember.svg" id="ember"]
+[ext_resource type="PackedScene" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+
 [sub_resource type="Curve" id="envelope"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
-[sub_resource type="Gradient" id="gradient"]
+
+[sub_resource type="ShaderMaterial" id="ground_mat"]
+shader = ExtResource("ground_shader")
+shader_parameter/envelope = 1.0
+shader_parameter/effect_time = 0.0
+shader_parameter/phase = 0.0
+shader_parameter/tint = Color(1, 0.32, 0.03, 0.58)
+shader_parameter/hot_color = Color(1, 0.8, 0.28, 1)
+shader_parameter/brightness = 1.15
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(1.75, 1.75)
+
+[sub_resource type="ShaderMaterial" id="mantle_mat"]
+shader = ExtResource("flames_shader")
+shader_parameter/envelope = 1.0
+shader_parameter/effect_time = 0.0
+shader_parameter/phase = 0.0
+shader_parameter/primary_color = Color(1, 0.72, 0.16, 1)
+shader_parameter/secondary_color = Color(1, 0.26, 0.02, 1)
+shader_parameter/tertiary_color = Color(0.65, 0.06, 0.01, 1)
+shader_parameter/emission = 1.05
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/noise_scale = Vector2(2.5, 1)
+shader_parameter/noise_scroll = Vector2(0.1, 0.9)
+
+[sub_resource type="CylinderMesh" id="mantle_mesh"]
+top_radius = 0.56
+bottom_radius = 0.44
+height = 1.56
+radial_segments = 32
+rings = 8
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="Gradient" id="flame_gradient"]
 offsets = PackedFloat32Array(0, 0.15, 0.65, 1)
-colors = PackedColorArray(1, 0.7, 0.15, 0, 1, 0.8, 0.2, 0.9, 1, 0.2, 0.01, 0.65, 0.3, 0.04, 0.01, 0)
-[sub_resource type="GradientTexture1D" id="ramp"]
-gradient = SubResource("gradient")
-[sub_resource type="StandardMaterial3D" id="material"]
+colors = PackedColorArray(1, 0.68, 0.14, 0, 1, 0.58, 0.1, 0.78, 0.95, 0.18, 0.01, 0.55, 0.3, 0.02, 0.01, 0)
+
+[sub_resource type="GradientTexture1D" id="flame_ramp"]
+gradient = SubResource("flame_gradient")
+
+[sub_resource type="StandardMaterial3D" id="flame_material"]
 transparency = 1
 shading_mode = 0
 blend_mode = 1
 vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("flame")
 billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
 emission_enabled = true
-emission = Color(1, 0.28, 0.02, 1)
-emission_energy_multiplier = 1.5
-[sub_resource type="QuadMesh" id="mesh"]
-material = SubResource("material")
-size = Vector2(0.35, 0.55)
-[sub_resource type="ParticleProcessMaterial" id="process"]
-emission_shape = 1
-emission_sphere_radius = 0.48
+emission = Color(1, 0.26, 0.02, 1)
+emission_energy_multiplier = 0.95
+
+[sub_resource type="QuadMesh" id="flame_mesh"]
+material = SubResource("flame_material")
+size = Vector2(0.42, 0.65)
+
+[sub_resource type="ParticleProcessMaterial" id="flame_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.75
+emission_ring_radius = 0.46
+emission_ring_inner_radius = 0.28
 direction = Vector3(0, 1, 0)
-spread = 20.0
-initial_velocity_min = 0.5
-initial_velocity_max = 1.5
-gravity = Vector3(0, 0.35, 0)
-scale_min = 0.5
-scale_max = 1.1
-color_ramp = SubResource("ramp")
-[node name="Burning" type="Node3D" node_paths=PackedStringArray("Emitters")]
+spread = 18.0
+initial_velocity_min = 0.7
+initial_velocity_max = 1.7
+gravity = Vector3(0, 0.4, 0)
+scale_min = 0.55
+scale_max = 1.15
+color_ramp = SubResource("flame_ramp")
+
+[sub_resource type="StandardMaterial3D" id="ember_material"]
+transparency = 1
+shading_mode = 0
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+emission_enabled = true
+emission = Color(1, 0.55, 0.12, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="QuadMesh" id="ember_mesh"]
+material = SubResource("ember_material")
+size = Vector2(0.09, 0.14)
+
+[sub_resource type="ParticleProcessMaterial" id="ember_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.85
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 26.0
+initial_velocity_min = 0.8
+initial_velocity_max = 1.9
+gravity = Vector3(0, 0.25, 0)
+tangential_accel_min = 0.4
+tangential_accel_max = 1.0
+scale_min = 0.45
+scale_max = 1.05
+color_ramp = SubResource("flame_ramp")
+
+[node name="Burning" type="Node3D" node_paths=PackedStringArray("Layers", "Emitters", "AccentLight")]
 script = ExtResource("script")
-Envelope = SubResource("envelope")
+Duration = 1.0
 EnterTime = 0.15
 ExitTime = 0.7
-Emitters = [NodePath("Flames")]
-[node name="Flames" type="GPUParticles3D" parent="."]
-position = Vector3(0, 0.7, 0)
+Envelope = SubResource("envelope")
+Layers = [NodePath("GroundGlow"), NodePath("FlameMantle")]
+Emitters = [NodePath("Flames"), NodePath("Embers")]
+AccentLight = NodePath("Light")
+
+[node name="GroundGlow" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 0)
 cast_shadow = 0
-emitting = true
-amount = 32
+material_override = SubResource("ground_mat")
+mesh = SubResource("ground_mesh")
+
+[node name="FlameMantle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.78, 0)
+cast_shadow = 0
+material_override = SubResource("mantle_mat")
+mesh = SubResource("mantle_mesh")
+
+[node name="Flames" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.62, 0)
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.55
+local_coords = true
+use_fixed_seed = true
+visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
+process_material = SubResource("flame_process")
+draw_pass_1 = SubResource("flame_mesh")
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.65, 0)
+cast_shadow = 0
+emitting = false
+amount = 24
 lifetime = 0.6
 local_coords = true
-process_material = SubResource("process")
-draw_pass_1 = SubResource("mesh")
+use_fixed_seed = true
+visibility_aabb = AABB(-2, -1, -2, 4, 4, 4)
+process_material = SubResource("ember_process")
+draw_pass_1 = SubResource("ember_mesh")
+
+[node name="Light" parent="." instance=ExtResource("accent_light")]
+light_color = Color(1, 0.42, 0.08, 1)
+light_energy = 0.85
+shadow_enabled = false
+omni_range = 3.8

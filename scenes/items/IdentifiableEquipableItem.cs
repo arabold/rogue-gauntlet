@@ -32,7 +32,7 @@ public partial class IdentifiableEquipableItem : EquipableItem, IIdentifiable
 	/// <summary>
 	/// Stats this item grants intrinsically (its "effect") at scale 1. A Poor or Superior quality scales every one,
 	/// harmful types included, so a superior Ring of Frailty is the worst of its kind. A plain modifier list rather than a
-	/// <see cref="Buff"/> so two worn instances of the same type register under distinct item sources and reverse
+	/// <see cref="StatChange"/> so two worn instances of the same type register under distinct item sources and reverse
 	/// independently.
 	/// </summary>
 	[Export] public StatModifier[] IntrinsicModifiers { get; protected set => SetValue(ref field, value); } = [];

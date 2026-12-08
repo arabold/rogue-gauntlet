@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SpellDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/golem/stone_golem_rockfall_spell.tscn" id="scene"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+HitWindowStart = 0.2
+DefenseTraits = 3
+IsRanged = true
+Range = 16.0
+PoiseDamage = 0.0
+Knockback = 0.0
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Rockfall"
+Element = 2
+SpellScene = ExtResource("scene")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

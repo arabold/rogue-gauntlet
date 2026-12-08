@@ -26,9 +26,6 @@ public partial class ActionContainer : PanelContainer
 		}
 	}
 
-	/// <summary>Color of a spell slot's mana cost, shown where item slots show their stack count.</summary>
-	[Export] public Color ManaCostColor { get; set; } = new("8fb8ff");
-
 	private ProgressBar _cooldownProgressBar;
 	private KeyBinding _keyBinding;
 	private ItemIcon _icon;
@@ -115,7 +112,7 @@ public partial class ActionContainer : PanelContainer
 		{
 			bool isStackable = assigned is Item { CanStack: true };
 			_quantityLabel.Text = manaCost > 0 ? manaCost.ToString("0") : isStackable ? _actionSlot.Quantity.ToString() : "";
-			_quantityLabel.SelfModulate = manaCost > 0 ? ManaCostColor : Colors.White;
+			_quantityLabel.SelfModulate = manaCost > 0 ? GamePalette.ManaText : Colors.White;
 		}
 	}
 

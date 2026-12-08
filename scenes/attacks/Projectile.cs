@@ -26,8 +26,14 @@ public partial class Projectile : Node3D, IPooledNode
 	public Node EffectRoot { get; set; }
 	public DamageElement Element { get; set; }
 	[Export(PropertyHint.Layers3DPhysics)] public uint WorldCollisionMask { get; set; } = BlockingCollisionMask;
+	/// <summary>Reach of the splash this flight bursts in on contact, at a wall or at the end of its range; zero has none.</summary>
 	[Export] public float ImpactRadius { get; set; } = 0.0f;
-	[Export(PropertyHint.Range, "0,1,0.05")] public float ImpactRadiusMinDamageScale { get; set; } = 0.2f;
+	/// <summary>
+	/// Share of the hit every other damage owner in the splash takes: the one struck directly takes the full hit, the rest
+	/// this much, wherever they stand in it. A burst that strikes no one deals this share to everyone. A lob's landing is
+	/// its direct hit on everyone under it.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.05")] public float SplashDamageScale { get; set; } = 1f;
 	/// <summary>
 	/// Depth of the damage lane hanging below the flight line. Only world geometry crossing the flight line blocks a
 	/// shot, so it clears low furniture, yet it still hits any actor it passes over, however short. Zero limits contact
@@ -47,11 +53,20 @@ public partial class Projectile : Node3D, IPooledNode
 	private AttackIdentity _executionId;
 	private AttackIdentity _parentExecution;
 	private CombatFeedbackSettings? _feedback;
-	private PreparedHitStatus[] _onHitStatuses = [];
+	private ContactPayload _payload;
 	private AttackDefenseTraits _defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable;
 	private AttackDefenseTraits _areaDefenseTraits;
 	/// <summary>The releasing attack's impact, set by its executor before flight; unset projectiles use the default.</summary>
 	public AttackImpact Impact { get; set; } = AttackImpact.Default;
+	/// <summary>The releasing attack's <see cref="AttackDefinition.ManaOnHit"/>, set by its executor; 0 on every new flight.</summary>
+	public float ManaOnHit { get; set; }
+	/// <summary>
+	/// The releasing attack's <see cref="AttackDefinition.ProjectilePierceCount"/>, set by its executor; 0 on every new flight:
+	/// the flight passes through that many damage owners, striking each once in full, before the next one stops it.
+	/// </summary>
+	public int PierceCount { get; set; }
+	/// <summary>Damage owners a piercing flight has passed through, each struck once.</summary>
+	private readonly HashSet<Node> _pierced = [];
 	private readonly RandomNumberGenerator _random = new();
 	public AttackIdentity ExecutionId => _executionId;
 	private static ulong _projectileSequence = 0;
@@ -81,19 +96,22 @@ public partial class Projectile : Node3D, IPooledNode
 		ImpactRadius = 0;
 	}
 
-	/// <summary>Configures this flight to detonate in a splash of <paramref name="impactRadius"/> on contact or expiry.</summary>
-	public void ConfigureSplash(float impactRadius, float effectScale = 1f)
+	/// <summary>
+	/// Lets this flight strike whatever it touches first and burst there, and at a wall or the end of its range, in a
+	/// splash of <paramref name="impactRadius"/> dealing <paramref name="splashDamageScale"/> of the hit; zero bursts in none.
+	/// </summary>
+	public void ConfigureSplash(float impactRadius, float splashDamageScale, float effectScale = 1f)
 	{
 		_restrictedTarget = false;
 		_assignedTarget = null;
 		_effectScale = effectScale;
 		ImpactRadius = impactRadius;
-		ImpactRadiusMinDamageScale = 1f;
+		SplashDamageScale = splashDamageScale;
 	}
 	private int _returnVersion;
 	private uint _damageCollisionMask;
 	private float _defaultImpactRadius;
-	private float _defaultImpactRadiusMinDamageScale;
+	private float _defaultSplashDamageScale;
 	private readonly PhysicsRayQueryParameters3D _worldRayQuery = new()
 	{
 		CollisionMask = BlockingCollisionMask,
@@ -131,7 +149,7 @@ public partial class Projectile : Node3D, IPooledNode
 		ProcessPhysicsPriority = CombatPhysics.Damage;
 		AddToGroup("projectile");
 		_defaultImpactRadius = ImpactRadius;
-		_defaultImpactRadiusMinDamageScale = ImpactRadiusMinDamageScale;
+		_defaultSplashDamageScale = SplashDamageScale;
 		_impactQuery.Shape = _impactShape;
 		_hitBoxComponent = GetNode<HitBoxComponent>("%HitBoxComponent");
 		// The hitbox is our own child, so the connection lives as long as we do.
@@ -154,17 +172,17 @@ public partial class Projectile : Node3D, IPooledNode
 		_restrictedTarget = false;
 		EffectRoot = null;
 		Element = DamageElement.None;
-		_onHitStatuses = [];
+		_payload = default;
 		_parentExecution = default;
 		_attackerFaction = DamageSourceFlags.Environment;
 		SetHitBoxMonitoring(false, deferred: true);
 	}
 
-	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, PreparedHitStatus[] onHitStatuses = null)
+	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, ContactPayload payload = default)
 	{
 		_parentExecution = parentExecution;
 		_feedback = feedback;
-		_onHitStatuses = onHitStatuses ?? [];
+		_payload = payload;
 		_areaDefenseTraits = areaDefenseTraits;
 		_random.Seed = randomSeed;
 		_executionId = new AttackIdentity((ulong)GetInstanceId(), ++_projectileSequence);
@@ -177,6 +195,7 @@ public partial class Projectile : Node3D, IPooledNode
 		_attackerFaction = HurtBoxComponent.GetDamageSource(attacker);
 		_distanceTravelled = 0.0f;
 		_hasResolvedHit = false;
+		_pierced.Clear();
 		ResetFlight();
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.spawned", ("execution", _executionId.Sequence), ("execution_source", _executionId.SourceInstanceId),
 			("parent_execution", _parentExecution.Sequence), ("parent_source", _parentExecution.SourceInstanceId), ("owner", CombatTrace.Identity(attacker)),
@@ -372,6 +391,7 @@ public partial class Projectile : Node3D, IPooledNode
 		if (TryGetDamageTarget(body, out Node damageOwner, out IDamageable damageable))
 		{
 			if (_restrictedTarget && (!GodotObject.IsInstanceValid(_assignedTarget) || damageOwner != _assignedTarget)) return;
+			if (_pierced.Contains(damageOwner)) return;
 			var (damage, critical) = Hit.Roll(_random);
 			if (critical) GameDebug.Combat("Critical hit!");
 
@@ -391,17 +411,31 @@ public partial class Projectile : Node3D, IPooledNode
 				Element = Element,
 				Impact = Impact,
 					Critical = critical,
-					Feedback = _feedback,
-					OnHitStatuses = _onHitStatuses
+					Feedback = _feedback
 			};
+			context = _payload.Carry(context);
 
 			if (damageable is ICombatDamageable combatDamageable)
 			{
-				combatDamageable.ResolveDamage(in context);
+				DamageResolution resolution = combatDamageable.ResolveDamage(in context);
+				if (ManaOnHit > 0 && resolution is { Outcome: DamageOutcome.Damaged, Amount: > 0 }
+					&& GetValidAttacker() is IManaOwner { Mana: { } mana })
+				{
+					mana.Restore(ManaOnHit);
+				}
 			}
 			else
 			{
 				damageable.TakeDamage(damage, Direction, GetValidAttacker(), _attackerFaction);
+			}
+
+			// A piercing flight strikes on; walls and props still stop it.
+			if (_pierced.Count < PierceCount)
+			{
+				_pierced.Add(damageOwner);
+				if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.pierced", ("execution", _executionId.Sequence), ("target", CombatTrace.Identity(damageOwner)));
+				SpawnEffect(ImpactEffectScene);
+				return;
 			}
 
 			_hasResolvedHit = true;
@@ -499,9 +533,9 @@ public partial class Projectile : Node3D, IPooledNode
 	}
 
 	/// <summary>
-	/// Hit everyone within <see cref="ImpactRadius"/>, falling off with distance as a splash; a lob's
-	/// <paramref name="landing"/> is its one contact, so it hits everyone under it as the projectile itself: full damage,
-	/// the shot's own defense traits and its on-hit statuses.
+	/// Hit everyone within <see cref="ImpactRadius"/> but <paramref name="excludedDamageOwner"/>, the one struck directly,
+	/// with <see cref="SplashDamageScale"/> of the hit; a lob's <paramref name="landing"/> is its one contact, so it hits
+	/// everyone under it as the projectile itself: full damage, the shot's own defense traits and its on-hit statuses.
 	/// </summary>
 	private void ApplyImpactRadiusDamage(Node excludedDamageOwner = null, bool landing = false)
 	{
@@ -543,7 +577,7 @@ public partial class Projectile : Node3D, IPooledNode
 					continue;
 				}
 
-				float damageScale = landing ? 1 : GetImpactRadiusDamageScale(damageOwner);
+				float damageScale = landing ? 1 : SplashDamageScale;
 				var (amount, critical) = Hit.Roll(_random);
 				float damage = amount * damageScale;
 				if (critical) GameDebug.Combat("Critical impact radius hit!");
@@ -569,11 +603,12 @@ public partial class Projectile : Node3D, IPooledNode
 					DefenseTraits = landing ? _defenseTraits : _areaDefenseTraits,
 					DeliveryKind = landing ? DamageDeliveryKind.Projectile : DamageDeliveryKind.AreaImpact,
 					Element = Element,
-					Impact = Impact with { PoiseDamage = Impact.PoiseDamage * damageScale },
+					// A splash carries no effect: only the struck target is staggered or shoved.
+					Impact = landing ? Impact : Impact with { PoiseDamage = 0 },
 						Critical = critical,
-						Feedback = _feedback,
-						OnHitStatuses = landing ? _onHitStatuses : null
+						Feedback = _feedback
 				};
+				if (landing) areaContext = _payload.Carry(areaContext);
 
 				if (damageable is ICombatDamageable areaCombatDamageable)
 				{
@@ -635,18 +670,6 @@ public partial class Projectile : Node3D, IPooledNode
 		}
 
 		return false;
-	}
-
-	private float GetImpactRadiusDamageScale(Node damageOwner)
-	{
-		if (ImpactRadius <= 0.0f || damageOwner is not Node3D node3D)
-		{
-			return 1.0f;
-		}
-
-		float distance = node3D.GlobalPosition.DistanceTo(GlobalPosition);
-		float t = Mathf.Clamp(distance / ImpactRadius, 0.0f, 1.0f);
-		return Mathf.Lerp(Mathf.Clamp(ImpactRadiusMinDamageScale, 0.0f, 1.0f), 1.0f, 1.0f - t);
 	}
 
 	private void SpawnEffect(PackedScene effectScene)
@@ -732,11 +755,14 @@ public partial class Projectile : Node3D, IPooledNode
 		_effectScale = 1f;
 		EffectRoot = null;
 		Element = DamageElement.None;
-		_onHitStatuses = [];
+		_payload = default;
 		_returnVersion++;
 		ImpactRadius = _defaultImpactRadius;
-		ImpactRadiusMinDamageScale = _defaultImpactRadiusMinDamageScale;
+		SplashDamageScale = _defaultSplashDamageScale;
 		Impact = AttackImpact.Default;
+		ManaOnHit = 0;
+		PierceCount = 0;
+		_pierced.Clear();
 		_feedback = null;
 		SetPhysicsProcess(false);
 		if (_hitBoxComponent != null)

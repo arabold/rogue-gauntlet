@@ -36,7 +36,7 @@ public static class LootRoller
 		bool isCursed = cursed ?? (instance.AlwaysCursed || rng.Randf() < policy.CurseChance);
 		instance.CursePenalty = isCursed ? RollPenalty(place, rng, policy.CursePenalties) : [];
 		instance.CurseStatusKnown = false;
-		instance.RollIntrinsic(rng);
+		instance.RollIntrinsic(place, rng);
 	}
 
 	/// <summary>

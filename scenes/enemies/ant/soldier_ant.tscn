@@ -1,10 +1,9 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/ant/soldier_ant.glb" id="model"]
 [ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_definition.tres" id="definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_animation.tres" id="combat_animation"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
 [ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="footsteps"]
@@ -85,32 +84,24 @@ height = 1.58
 radius = 0.42
 height = 0.84
 
-[node name="SoldierAnt" instance=ExtResource("base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
+[node name="SoldierAnt" instance=ExtResource("base")]
 Definition = ExtResource("definition")
-ActionGate = NodePath("ActorActionGateComponent")
-BodyShape = NodePath("CollisionShape3D")
 
-[node name="AntModel" parent="Pivot" index="0" instance=ExtResource("model")]
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("model")]
 
-[node name="SoldierAntBody" parent="Pivot/AntModel/SoldierAntRig/Skeleton3D" index="0"]
+[node name="SoldierAntBody" parent="Pivot/Model/SoldierAntRig/Skeleton3D" index="0"]
 layers = 8
 
-[node name="EnemyBehaviorComponent" parent="." index="1"]
-
-[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
-root_node = NodePath("../../Pivot/AntModel")
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = SubResource("movement_tree")
-advance_expression_base_node = NodePath("..")
-anim_player = NodePath("../../Pivot/AntModel/AnimationPlayer")
 
-[node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
+[node name="MovementComponent" parent="."]
 MaxTurnRate = 550.0
 
 [node name="HurtBoxComponent" parent="."]
 position = Vector3(0, 0, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.62, 0)
 shape = SubResource("hurt_shape")
 
@@ -118,7 +109,7 @@ shape = SubResource("hurt_shape")
 Delay = 2.5
 FadeDuration = 1.2
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" parent="."]
 position = Vector3(0, 0.42, 0)
 shape = SubResource("body_shape")
 
@@ -130,22 +121,13 @@ position = Vector3(0, 3.0, 0)
 pixel_size = 0.013
 
 [node name="CombatAnimationComponent" parent="."]
-AnimationPlayerPath = NodePath("../Pivot/AntModel/AnimationPlayer")
-AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
 Profile = ExtResource("combat_animation")
 
-[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
-script = ExtResource("gate")
+[node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
-AnimationComponent = NodePath("../CombatAnimationComponent")
 
-[node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate", "Movement")]
-ActionGate = NodePath("../ActorActionGateComponent")
+[node name="AttackController" parent="." node_paths=PackedStringArray("Movement")]
 Movement = NodePath("../MovementComponent")
-
-[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 
 [node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("footsteps")
@@ -155,4 +137,4 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 1.6
 
-[editable path="Pivot/AntModel"]
+[editable path="Pivot/Model"]

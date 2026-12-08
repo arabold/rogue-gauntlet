@@ -1,21 +1,12 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://4cvgrmvj8eqy"]
 
-[ext_resource type="Script" uid="uid://de7pjydt2w7pk" path="res://scenes/buffs/StatModifierBuff.cs" id="buff"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
-[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
+[ext_resource type="Script" path="res://scenes/buffs/AttributeEffect.cs" id="fx_1"]
 
-[sub_resource type="Resource" id="Modifier"]
-script = ExtResource("mod")
-Stat = 1
-Value = 6.0
-metadata/_custom_type_script = ExtResource("mod")
-
-[sub_resource type="Resource" id="Buff"]
-script = ExtResource("buff")
-Modifiers = [SubResource("Modifier")]
-Name = "Large Potion of Dexterity"
-Duration = 30.0
-metadata/_custom_type_script = ExtResource("buff")
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("fx_1")
+Attribute = 1
+Points = 3.0
 
 [resource]
 script = ExtResource("item")
@@ -23,7 +14,7 @@ TypeId = "potion.dexterity"
 TrueName = "Large Potion of Dexterity"
 AppearanceForm = "large"
 UnidentifiedNameTemplate = "large {descriptor} potion"
-Buff = SubResource("Buff")
+Effects = [SubResource("Effect")]
 Name = "Large Potion of Dexterity"
 Value = 375
 IsStackable = true

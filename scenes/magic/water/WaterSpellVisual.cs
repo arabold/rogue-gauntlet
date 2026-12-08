@@ -12,6 +12,7 @@ public partial class WaterSpellVisual : VisualEffectInstance, IGuardVisual, IAre
 	/// visual, so a wall stays the same height however large its ring is.
 	/// </summary>
 	[Export] public bool RingAtRadius { get; set; }
+	[Export] public float CrystalRadiusInset { get; set; } = .35f;
 	[Export] public Node3D[] RingScalers { get; set; } = [];
 	public float PreviewRadius { get; private set; }
 	public bool ConfigureGuard(int level, ulong cosmeticSeed)
@@ -34,13 +35,10 @@ public partial class WaterSpellVisual : VisualEffectInstance, IGuardVisual, IAre
 		PreviewRadius = radius;
 		if (RingAtRadius && Crystals != null)
 		{
-			Crystals.Radius = Crystals.InnerRadius = radius;
-			if (RingScalers != null)
-			{
-				float ratio = radius / AreaRadiusAtUnitScale;
-				foreach (var scaler in RingScalers)
-					if (scaler != null) scaler.Scale = new Vector3(ratio, 1f, ratio);
-			}
+			Crystals.Radius = Crystals.InnerRadius = Mathf.Max(.5f, radius - CrystalRadiusInset);
+			float ratio = radius / AreaRadiusAtUnitScale;
+			foreach (var scaler in RingScalers)
+				if (scaler != null) scaler.Scale = new Vector3(ratio, 1f, ratio);
 		}
 		else
 		{

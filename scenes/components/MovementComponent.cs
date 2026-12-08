@@ -216,26 +216,33 @@ public partial class MovementComponent : Node
 	/// </summary>
 	public const float PushDeceleration = 6f;
 
-	/// <summary>Pushes the body <paramref name="distance"/> metres along <paramref name="direction"/>, starting fast and
-	/// slowing at <see cref="PushDeceleration"/>, whatever its own speed.</summary>
-	public void Push(Vector3 direction, float distance)
-	{
-		SetPush(direction, distance, false);
-	}
+	/// <summary>Pushes the body <paramref name="distance"/> metres along <paramref name="direction"/> (a negative distance
+	/// pulls it back along it), starting fast and slowing at <see cref="PushDeceleration"/>, whatever its own speed.</summary>
+	public void Push(Vector3 direction, float distance) => SetPush(direction, distance, false);
 
-	/// <summary><see cref="Push"/>, carried out even while a status locks the body in place.</summary>
-	public void PushForced(Vector3 direction, float distance)
+	/// <summary>
+	/// A contact's push: <see cref="Push"/>, carried out even while a status locks the body in place, but held by
+	/// hyper-armor as by <see cref="ResistsKnockback"/>. Returns whether the body moves.
+	/// </summary>
+	public bool PushForced(Vector3 direction, float distance)
 	{
-		SetPush(direction, distance, true);
+		if (ActionGate?.IsHyperArmored == true)
+		{
+			CombatTrace.Write(this, "effect.knockback_resisted", ("distance", distance), ("hyper_armor", true));
+			return false;
+		}
+		if (!SetPush(direction, distance, true)) return false;
 		_forcePushWhileLocked = true;
+		return true;
 	}
 
-	private void SetPush(Vector3 direction, float distance, bool bypassStatusLock)
+	private bool SetPush(Vector3 direction, float distance, bool bypassStatusLock)
 	{
+		if (distance < 0) (direction, distance) = (-direction, -distance);
 		if (ResistsKnockback && distance > 0)
 		{
 			CombatTrace.Write(this, "effect.knockback_resisted", ("distance", distance));
-			return;
+			return false;
 		}
 		CancelLunge();
 		_pushDirection = direction.Normalized();
@@ -246,6 +253,7 @@ public partial class MovementComponent : Node
 		_hasOverrideVelocity = false;
 		CombatTrace.Write(this, "effect.knockback", ("direction", CombatTrace.Vector(_pushDirection)),
 			("distance", distance), ("bypass_status_lock", bypassStatusLock));
+		return true;
 	}
 
 	public void SetInputDirection(Vector3 inputDirection)
@@ -263,9 +271,10 @@ public partial class MovementComponent : Node
 		}
 	}
 
+	/// <summary>Snaps the facing to <paramref name="lookAtDirection"/>; a held actor (status-locked) keeps its facing.</summary>
 	public void SetLookAtDirection(Vector3 lookAtDirection)
 	{
-		if (ActionGate?.IsHardStatusLocked == true) return;
+		if (ActionGate?.IsStatusLocked == true) return;
 		LookAtDirection = lookAtDirection.Normalized();
 	}
 
@@ -322,11 +331,6 @@ public partial class MovementComponent : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (ActionGate?.IsHardStatusLocked == true)
-		{
-			ResetTransientMotion();
-			return;
-		}
 		UpdateVelocity(delta);
 		if (ActionGate?.IsStatusLocked != true) SmoothRotateToward(delta);
 		MoveAndSlideActor(delta);

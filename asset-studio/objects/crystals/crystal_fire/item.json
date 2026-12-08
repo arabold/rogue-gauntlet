@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Crystal Fire",
+  "backend": "procedural",
+  "builder": "crystal",
+  "design": {
+    "kind": "fire"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "crease": 5,
+  "placement": {
+    "pivot": "ground",
+    "scale": 1.0
+  },
+  "budget": {
+    "triangles": 400,
+    "materials": 4,
+    "texture_size": 512
+  },
+  "colors": {
+    "deep": [126, 38, 14],
+    "body": [224, 96, 32],
+    "glow": [255, 160, 82]
+  },
+  "materials": {
+    "deep": {
+      "metallic": 0.05,
+      "roughness": 0.28,
+      "crease": 5,
+      "ramp": [[186, 68, 24], [68, 18, 8], [126, 38, 14]]
+    },
+    "body": {
+      "metallic": 0.05,
+      "roughness": 0.22,
+      "crease": 5,
+      "ramp": [[252, 142, 60], [150, 48, 16], [224, 96, 32]]
+    },
+    "glow": {
+      "emissive": true,
+      "flat": false,
+      "metallic": 0.0,
+      "roughness": 0.22,
+      "crease": 5,
+      "ramp": [[255, 200, 132], [208, 76, 20], [255, 160, 82]]
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-items/crystals/crystal_fire.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Fire spell crystal: shared upright emerald-cut gem with fiery orange facet palette anchored on ElementPalette Fire #ffbc79."
+  }
+}

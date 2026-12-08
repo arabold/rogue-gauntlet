@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TargetedSpellDefinition" format=3]
+[ext_resource type="Script" path="res://scenes/magic/shared/TargetedSpellDefinition.cs" id="script"]
+[ext_resource type="Script" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
+[ext_resource type="Script" path="res://scenes/magic/shared/deliveries/ChainDelivery.cs" id="delivery_script"]
+[sub_resource type="Resource" id="stagger_2"]
+script = ExtResource("fx_1")
+Poise = 5.0
+
+[sub_resource type="Resource" id="delivery"]
+script = ExtResource("delivery_script")
+ChainBounceRadius = 6.5
+
+[resource]
+script = ExtResource("script")
+SpellName = "Chain Lightning"
+Element = 3
+Effects = [SubResource("stagger_2")]
+Delivery = SubResource("delivery")
+TargetsByLevel = PackedInt32Array(3)
+DamageScaleByLevel = PackedFloat32Array(1)

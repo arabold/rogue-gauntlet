@@ -17,8 +17,6 @@ shader_parameter/source_specular = 0.5
 shader_parameter/source_normal_enabled = false
 shader_parameter/source_normal_scale = 1.0
 shader_parameter/amount = 0.0
-shader_parameter/hit_flash_color = Color(1, 1, 1, 1)
-shader_parameter/hit_flash_amount = 0.0
 
 [resource]
 script = ExtResource("profile")

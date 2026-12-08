@@ -31,4 +31,5 @@ ShowInInventory = true
 IsStackable = false
 IsQuestItem = false
 PoiseDamage = 15.0
+SecondaryPerformDuration = 1.34
 metadata/_custom_type_script = ExtResource("2_rmilr")

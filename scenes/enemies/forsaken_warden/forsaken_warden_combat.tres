@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_defense.tres" id="defense"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/forsaken_warden.tres" id="swing_contact"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/forsaken_warden_overhead.tres" id="overhead_contact"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/tremor.tres" id="tremor_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_tremor_spell.tres" id="tremor_spell"]
 
 [sub_resource type="Resource" id="phase_two"]
 script = ExtResource("phase")
@@ -95,7 +95,7 @@ Attack = SubResource("swing")
 Style = &"melee"
 Duration = 1.6
 MinDamage = 3.5
-MaxDamage = 7.5
+MaxDamage = 8.0
 
 [sub_resource type="Resource" id="overhead"]
 resource_name = "overhead"
@@ -110,8 +110,8 @@ WeightModifiers = [SubResource("overhead_mid"), SubResource("overhead_late")]
 Attack = SubResource("overhead_swing")
 Style = &"overhead"
 Duration = 1.8
-MinDamage = 6.0
-MaxDamage = 9.5
+MinDamage = 6.5
+MaxDamage = 10.0
 
 [sub_resource type="Resource" id="tremor"]
 resource_name = "tremor"
@@ -125,8 +125,8 @@ Spell = ExtResource("tremor_spell")
 Cast = SubResource("slam_cast")
 Style = &"stomp"
 Duration = 1.1
-MinDamage = 7.0
-MaxDamage = 10.5
+MinDamage = 7.5
+MaxDamage = 11.0
 
 [resource]
 script = ExtResource("profile")

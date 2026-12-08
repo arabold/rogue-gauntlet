@@ -5,6 +5,9 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class WorldEffectInstance : Node3D
 {
+	private static readonly StringName PhaseParam = "phase";
+	private static readonly StringName EffectTimeParam = "effect_time";
+	private static readonly StringName EnvelopeParam = "envelope";
 	[Signal] public delegate void FinishedEventHandler();
 	[Export(PropertyHint.Range, "0.05,10,0.05")] public float Duration { get; set; } = 1.2f;
 	[Export(PropertyHint.Range, "0,3,0.05")] public float EnterTime { get; set; } = 0.18f;
@@ -25,6 +28,7 @@ public partial class WorldEffectInstance : Node3D
 	private bool _started, _finished;
 	private float _tail, _exitFrom, _amount, _enterFrom, _enteredAt;
 	private float _lightEnergy;
+	private float _emitterSpeed = float.NaN;
 	private Vector3 _lightOffset;
 
 	public virtual bool Validate(SurfaceAppearanceController controller)
@@ -42,7 +46,7 @@ public partial class WorldEffectInstance : Node3D
 		foreach (var layer in Layers)
 		{
 			var material = (ShaderMaterial)layer.MaterialOverride.Duplicate(); layer.MaterialOverride = material;
-			material.SetShaderParameter("phase", (seed % 997) / 997f * Mathf.Tau); _materials.Add(material);
+			material.SetShaderParameter(PhaseParam, (seed % 997) / 997f * Mathf.Tau); _materials.Add(material);
 		}
 		for (int i = 0; i < Emitters.Length; i++)
 		{
@@ -65,7 +69,11 @@ public partial class WorldEffectInstance : Node3D
 	{
 		if (!_started || _finished) return;
 		float step = (float)delta * Mathf.Clamp(_host.PlaybackSpeed, 0, 2);
-		foreach (var emitter in Emitters) emitter.SpeedScale = _host.PlaybackSpeed;
+		if (_host.PlaybackSpeed != _emitterSpeed)
+		{
+			_emitterSpeed = _host.PlaybackSpeed;
+			foreach (var emitter in Emitters) emitter.SpeedScale = _emitterSpeed;
+		}
 		if (step <= 0) return;
 		Elapsed += step;
 		if (IsEnding)
@@ -109,8 +117,8 @@ public partial class WorldEffectInstance : Node3D
 	{
 		foreach (var material in _materials)
 		{
-			material.SetShaderParameter("effect_time", VisualTime);
-			material.SetShaderParameter("envelope", IsSuppressed ? 0 : _amount);
+			material.SetShaderParameter(EffectTimeParam, VisualTime);
+			material.SetShaderParameter(EnvelopeParam, IsSuppressed ? 0 : _amount);
 		}
 		// Cloak still arbitrates surface priority; suppressed skins retain their intent underneath it.
 		if (Surface != null) _host.SurfaceController.SetAmount(this, SurfaceEnvelope?.SampleBaked(Mathf.Clamp(Elapsed / Duration, 0, 1)) ?? _amount);
@@ -147,6 +155,34 @@ public partial class WorldEffectInstance : Node3D
 		_finished = true; Visible = false;
 		if (Surface != null && IsInstanceValid(_host?.SurfaceController)) _host.SurfaceController.Release(this);
 		EmitSignalFinished(); QueueFree();
+	}
+	protected void TintEmitters(Color tint, Color highlight)
+	{
+		foreach (var emitter in Emitters)
+		{
+			var process = (ParticleProcessMaterial)emitter.ProcessMaterial.Duplicate();
+			emitter.ProcessMaterial = process;
+			if (process.ColorRamp is GradientTexture1D { Gradient: { } heat })
+				process.ColorRamp = new GradientTexture1D { Gradient = PaintHeatGradient(heat, tint, highlight) };
+			if (emitter.DrawPass1 is PrimitiveMesh { Material: BaseMaterial3D } pass)
+			{
+				var spark = (PrimitiveMesh)pass.Duplicate();
+				var glow = (BaseMaterial3D)pass.Material.Duplicate();
+				glow.Emission = tint;
+				spark.Material = glow;
+				emitter.DrawPass1 = spark;
+			}
+		}
+	}
+	protected static Gradient PaintHeatGradient(Gradient heat, Color tint, Color highlight)
+	{
+		var painted = (Gradient)heat.Duplicate();
+		for (int i = 0; i < heat.GetPointCount(); i++)
+		{
+			Color point = heat.GetColor(i);
+			painted.SetColor(i, tint.Lerp(highlight, point.R) with { A = point.A });
+		}
+		return painted;
 	}
 	public override void _ExitTree()
 	{

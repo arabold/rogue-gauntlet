@@ -3,10 +3,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-/// <summary>Single reversible material owner for cloak and skins, including gear attached during an effect.</summary>
+/// <summary>
+/// Single reversible material owner for cloak and skins, including gear attached during an effect, and the actor's hit
+/// flash. The flash lives in every shader an actor wears (<c>hit_flash.gdshaderinc</c>) and runs on per-mesh instance
+/// uniforms, so a skin or a wall-clipped surface flashes in place; only plain authored materials swap, for the pulse, to
+/// a wall-clipped copy that draws it.
+/// </summary>
 [GlobalClass]
 public partial class SurfaceAppearanceController : Node
 {
+	private static readonly StringName HitFlashColorParam = "hit_flash_color";
+	private static readonly StringName HitFlashAmountParam = "hit_flash_amount";
+	private static readonly StringName HitProgressParam = "hit_progress";
+	private static readonly StringName HitDirectionParam = "hit_direction";
+	private static readonly StringName AmountParam = "amount";
+	private const string FlashShaderPath = "res://scenes/effects/shaders/wall_clipped.gdshader";
+	private const string FlashAlphaShaderPath = "res://scenes/effects/shaders/wall_clipped_alpha.gdshader";
+	private static Shader _flashShader, _flashAlphaShader;
 	[Signal] public delegate void StateChangedEventHandler();
 	[Export] public Node3D Target { get; set; }
 	public bool HasCloak => _requests.Values.Any(r => r.Profile.Kind == SurfaceAppearanceKind.Cloak);
@@ -23,39 +36,43 @@ public partial class SurfaceAppearanceController : Node
 	private readonly Dictionary<MeshInstance3D, Surface> _meshes = [];
 	private Request _winner;
 	private Action _unwatch;
-	private sealed record FlashSurface(MeshInstance3D Mesh, int Surface, Material OriginalOverride,
-		Material Material, StringName ColorProperty, Color OriginalColor);
-	private readonly List<FlashSurface> _flashSurfaces = [];
+	/// <summary>A material slot the pulse swapped (surface -1 is the whole-mesh override), restored when it ends.</summary>
+	private sealed record FlashSwap(MeshInstance3D Mesh, int Surface, Material Original, Material Flash);
+	/// <summary>Meshes whose shaders draw the flash; the pulse drives their instance uniforms.</summary>
+	private readonly List<MeshInstance3D> _flashMeshes = [];
+	private readonly List<FlashSwap> _flashSwaps = [];
+	/// <summary>Unshaded, translucent or multi-pass parts the flash shader cannot redraw, tinted instead.</summary>
+	private readonly List<(BaseMaterial3D Material, Color Original)> _flashTints = [];
+	/// <summary>
+	/// Per authored source, kept across hits: its wall-clipped copy that draws the flash, or null when the source needs a
+	/// tinted copy instead (<see cref="_tintMaterials"/>). A pulse then only writes uniforms and colors.
+	/// </summary>
+	private readonly Dictionary<BaseMaterial3D, WallClippedMaterial> _flashMaterials = [];
+	private readonly Dictionary<BaseMaterial3D, BaseMaterial3D> _tintMaterials = [];
 	private Color _flashColor;
 	private float _flashAmount;
 	private float _flashRemaining;
 	private float _flashDuration;
 
+	public override void _Ready() => SetProcess(false);
+
 	public override void _Process(double delta)
 	{
-		if (_flashRemaining <= 0) return;
 		_flashRemaining = Mathf.Max(0, _flashRemaining - (float)delta);
-		float amount = _flashAmount * (_flashDuration <= 0 ? 0 : _flashRemaining / _flashDuration);
-		if (_winner?.Profile.Kind == SurfaceAppearanceKind.Skin)
-		{
-			foreach (var surface in _meshes.Values)
-				foreach (var material in surface.Materials)
-				{
-					material.SetShaderParameter("hit_flash_color", _flashColor);
-					material.SetShaderParameter("hit_flash_amount", amount);
-				}
-		}
-		else
-		{
-			foreach (var surface in _flashSurfaces)
-				if (IsInstanceValid(surface.Mesh) && surface.Surface < surface.Mesh.Mesh.GetSurfaceCount())
-					surface.Material.Set(surface.ColorProperty, surface.OriginalColor.Lerp(_flashColor, amount));
-		}
+		float progress = _flashDuration <= 0 ? 1f : 1f - (_flashRemaining / _flashDuration);
+		float amount = _flashAmount * (1f - progress);
+		foreach (var mesh in _flashMeshes)
+			if (IsInstanceValid(mesh))
+			{
+				mesh.SetInstanceShaderParameter(HitFlashAmountParam, amount);
+				mesh.SetInstanceShaderParameter(HitProgressParam, progress);
+			}
+		foreach (var (material, original) in _flashTints) material.AlbedoColor = original.Lerp(_flashColor, amount);
 		if (_flashRemaining <= 0) ClearFlash();
 	}
 
-	/// <summary>Pulse a private source-preserving material channel; cloak and teleport transitions suppress it.</summary>
-	public bool PulseHit(Color color, float amount, float duration)
+	/// <summary>Pulse the hit flash over every surface, from the blow's side; cloak and teleport transitions suppress it.</summary>
+	public bool PulseHit(Color color, float amount, float duration, Vector3 hitDirection = default)
 	{
 		if (IsStopped || Target == null || HasCloak || _winner?.Profile.Kind == SurfaceAppearanceKind.Transition
 			|| amount <= 0 || duration <= 0) return false;
@@ -64,9 +81,21 @@ public partial class SurfaceAppearanceController : Node
 		_flashAmount = Mathf.Clamp(amount, 0, 1);
 		_flashDuration = duration;
 		_flashRemaining = duration;
-		if (_winner?.Profile.Kind == SurfaceAppearanceKind.Skin) return true;
-		CaptureFlash(Target);
-		return _flashSurfaces.Count > 0;
+		Vector3 direction = hitDirection.LengthSquared() > 0.0001f ? hitDirection.Normalized() : Vector3.Forward;
+		// A skin's own shader draws the flash; plain surfaces need a material that does.
+		if (_winner != null) _flashMeshes.AddRange(_meshes.Keys.Where(IsInstanceValid));
+		else CaptureFlash(Target);
+		foreach (var mesh in _flashMeshes)
+		{
+			mesh.SetInstanceShaderParameter(HitFlashColorParam, color);
+			mesh.SetInstanceShaderParameter(HitFlashAmountParam, _flashAmount);
+			mesh.SetInstanceShaderParameter(HitProgressParam, 0f);
+			mesh.SetInstanceShaderParameter(HitDirectionParam, direction);
+		}
+		foreach (var (material, original) in _flashTints) material.AlbedoColor = original.Lerp(color, _flashAmount);
+		bool flashing = _flashMeshes.Count > 0 || _flashTints.Count > 0;
+		SetProcess(flashing);
+		return flashing;
 	}
 
 	/// <summary>Reject unsupported materials before modifying the subtree. Existing tokens update in place.</summary>
@@ -141,7 +170,7 @@ public partial class SurfaceAppearanceController : Node
 	private void ApplyAmount()
 	{
 		foreach (var (mesh, surface) in _meshes)
-			if (IsInstanceValid(mesh)) foreach (var material in surface.Materials) material.SetShaderParameter("amount", _winner.Amount);
+			if (IsInstanceValid(mesh)) foreach (var material in surface.Materials) material.SetShaderParameter(AmountParam, _winner.Amount);
 	}
 	private void OnAdded(Node node)
 	{
@@ -157,31 +186,69 @@ public partial class SurfaceAppearanceController : Node
 		if (VisualHelper.IsHelper(node)) return;
 		if (node is MeshInstance3D { Mesh: not null } mesh)
 		{
-			for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
-			{
-				var active = mesh.GetActiveMaterial(i);
-				if (WallClippedMaterial.PrivateCopy(active, blending: false) is not var (copy, color)) continue;
-				Color original = WallClippedMaterial.SourceOf(active).AlbedoColor;
-				_flashSurfaces.Add(new FlashSurface(mesh, i, mesh.GetSurfaceOverrideMaterial(i), copy, color, original));
-				mesh.SetSurfaceOverrideMaterial(i, copy);
-				copy.Set(color, original.Lerp(_flashColor, _flashAmount));
-			}
+			bool flashes = false;
+			// A whole-mesh override hides the surface slots, so it is the one slot to flash.
+			if (mesh.MaterialOverride != null) flashes = PrepareFlash(mesh, -1, mesh.MaterialOverride);
+			else for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++) flashes |= PrepareFlash(mesh, i, mesh.GetActiveMaterial(i));
+			if (flashes) _flashMeshes.Add(mesh);
 		}
 		foreach (Node child in node.GetChildren()) CaptureFlash(child);
 	}
 
+	/// <summary>
+	/// Readies one material slot for the pulse; true when it draws the flash shader. A wall-clipped surface already does;
+	/// a plain one the wall-clipped shader can reproduce swaps to its copy; any other keeps its own look, tinted.
+	/// </summary>
+	private bool PrepareFlash(MeshInstance3D mesh, int surface, Material active)
+	{
+		if (active is WallClippedMaterial) return true;
+		if (active is not BaseMaterial3D source) return false;
+		if (!_flashMaterials.TryGetValue(source, out var flash))
+		{
+			_flashShader ??= GD.Load<Shader>(FlashShaderPath);
+			_flashAlphaShader ??= GD.Load<Shader>(FlashAlphaShaderPath);
+			_flashMaterials[source] = flash = WallClippedMaterial.Create(source, _flashShader, _flashAlphaShader);
+		}
+		Material swapped = flash;
+		if (flash == null)
+		{
+			if (!_tintMaterials.TryGetValue(source, out var tint)) _tintMaterials[source] = tint = (BaseMaterial3D)source.Duplicate();
+			if (!_flashTints.Exists(t => t.Material == tint)) _flashTints.Add((tint, source.AlbedoColor));
+			swapped = tint;
+		}
+		_flashSwaps.Add(new FlashSwap(mesh, surface, Slot(mesh, surface), swapped));
+		SetSlot(mesh, surface, swapped);
+		return flash != null;
+	}
+
+	private static Material Slot(MeshInstance3D mesh, int surface) =>
+		surface < 0 ? mesh.MaterialOverride : mesh.GetSurfaceOverrideMaterial(surface);
+
+	private static void SetSlot(MeshInstance3D mesh, int surface, Material material)
+	{
+		if (surface < 0) mesh.MaterialOverride = material;
+		else mesh.SetSurfaceOverrideMaterial(surface, material);
+	}
+
 	private void ClearFlash()
 	{
-		foreach (var surface in _flashSurfaces)
-			if (IsInstanceValid(surface.Mesh)) surface.Mesh.SetSurfaceOverrideMaterial(surface.Surface, surface.OriginalOverride);
-		_flashSurfaces.Clear();
-		foreach (var surface in _meshes.Values)
-			foreach (var material in surface.Materials)
-			{
-				material.SetShaderParameter("hit_flash_amount", 0f);
-				material.SetShaderParameter("hit_flash_color", Colors.White);
-			}
+		// Restore only slots still showing the pulse's material, so an effect that took a slot meanwhile keeps it.
+		foreach (var swap in _flashSwaps)
+			if (IsInstanceValid(swap.Mesh) && Slot(swap.Mesh, swap.Surface) == swap.Flash) SetSlot(swap.Mesh, swap.Surface, swap.Original);
+		foreach (var mesh in _flashMeshes)
+			if (IsInstanceValid(mesh)) mesh.SetInstanceShaderParameter(HitFlashAmountParam, 0f);
+		foreach (var (material, original) in _flashTints) material.AlbedoColor = original;
+		_flashSwaps.Clear();
+		_flashMeshes.Clear();
+		_flashTints.Clear();
 		_flashRemaining = 0;
+		SetProcess(false);
 	}
-	public override void _ExitTree() => ClearAndRestore();
+
+	public override void _ExitTree()
+	{
+		ClearAndRestore();
+		_flashMaterials.Clear();
+		_tintMaterials.Clear();
+	}
 }

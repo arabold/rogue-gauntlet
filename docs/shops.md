@@ -10,7 +10,7 @@ Generation stands keepers after locks and keys and before fountains, chests, tra
 
 ## Trading
 
-A keeper's trade opens the [run menu](user-interface.md#in-run-screens) on its **Buy** and **Sell** tabs, with the run's own tabs hidden. It has the same pause, gold readout, banner, key row and popup as the Pack. Selecting an item quotes its price. Choosing it shows the priced trade before anything happens, and confirming it trades at that price. If the price changed in between, the shop refuses the trade until the hero confirms the new price. Buy one at a time; sell one, or the whole stack with the alternate key. A sold offer stays on the shelf, dimmed, and the Sell tab dims what the keeper would not buy right now. The price line says why a trade is blocked. A compatible stack can accept a purchase in a full pack. Trades go through `PlayerInventoryController` (a purchase is an acquisition, with a quick slot and a log line; a sale is a hand-over), commit atomically and cannot lose items or gold.
+A keeper's trade opens the [run menu](user-interface.md#in-run-screens) on its **Buy** and **Sell** tabs, with the run's own tabs hidden. It has the same pause, gold readout, banner, key row and popup as the Pack. Selecting an item quotes its price. Choosing it shows the priced trade before anything happens, and confirming it trades at that price. If the price changed in between, the shop refuses the trade until the hero confirms the new price. Buy one offer at a time; a stack offer, such as bolts, comes whole at its count times the price. Sell one, or the whole stack with the alternate key. A sold offer stays on the shelf, dimmed, and the Sell tab dims what the keeper would not buy right now. The price line says why a trade is blocked. A compatible stack can accept a purchase in a full pack. Trades go through `PlayerInventoryController` (a purchase is an acquisition, with a quick slot and a log line; a sale is a hand-over), commit atomically and cannot lose items or gold.
 
 ## The Quartermaster's shelf
 
@@ -20,6 +20,7 @@ A keeper's trade opens the [run menu](user-interface.md#in-run-screens) on its *
 | Potions | 2 different | Small healing and attribute potions, weighted toward healing |
 | Scroll | 1 | Identify, Protection or Remove Curse |
 | Tool | 1 | A lockpick, for optional locked rooms under the usual door rules |
+| Bolts | 2 different | Stacks of about six [special bolts](weapon-attack-system.md#special-bolts), priced per bolt |
 | Weapons | 2 different | Battle axe, sword, dagger, crossbow and crooked wand, so every class can find its kind of weapon |
 | Armor | 1 | Ranger coat, round wooden shield or knight armor |
 

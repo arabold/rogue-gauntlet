@@ -6,7 +6,7 @@ Definitions and stateless strategies are authored in Godot. `ItemFactory` create
 
 ## Authoring rules
 
-- Food and equipment are individual. Potions, scrolls, keys and lockpicks stack to 20 of the exact same definition; gold pickups cap at 999. [Door access](door-access.md) consumes one matching key or pick on a successful unlock.
+- Food and equipment are individual. Potions, scrolls, keys, lockpicks and crossbow bolts stack to 20 of the exact same definition; gold pickups cap at 999. [Door access](door-access.md) consumes one matching key or pick on a successful unlock.
 - A hidden type ID identifies an effect family across visual and size variants, not one mesh. Potency and intrinsic modifiers remain definition data; different definitions do not merge.
 - All active hidden families are in `identity_catalog.tres`; each category has enough distinct appearances for a one-to-one per-run assignment (see [item identification](item-identification-system.md)).
 - Weapons, armor and jewelry drop in their `Tier`'s [depth band](stats-and-itemization.md#loot-eligibility); tier-0 jewelry drops at every depth. The [quality](stats-and-itemization.md#equipment-quality-affixes-and-enchantment), its adjective, value scale and affixes are rolled from the definition's `EquipmentRollTable`, which every equipment definition references. Base names carry no condition words such as "Old" or "Worn"; the quality names the condition, and each base name belongs to one tier. `RequiredStrength` is an advisory value, not an equip restriction.
@@ -18,7 +18,7 @@ Definitions and stateless strategies are authored in Godot. `ItemFactory` create
 
 Potions follow Rogue and NetHack (see [potion effects](item-identification-system.md#potion-effects)): Healing, Strength, Dexterity, Vitality, Intelligence, Poison, Slowness, Blindness and Confusion. Each type has small, medium and large definitions (`potion_<type>_<size>.tres`); size scales healing, damage, attribute gain or duration. No model or color belongs to a type: each run assigns every type a random color from the Asset Studio potion models, shared by all three sizes.
 
-Scrolls work the same way: one `Scroll` definition per type (`scroll_<type>.tres`), so the UI offers Read. Identify, enchant, remove curse, teleport and summon are `ScrollEffect` strategies; haste, protection, rage, weakness, vitality and clarity are plain buffs. Each run assigns every type one of the 12 Asset Studio rune scrolls.
+Scrolls work the same way: one `Scroll` definition per type (`scroll_<type>.tres`), so the UI offers Read. Identify, enchant, remove curse, teleport and summon are `ScrollEffect` strategies; haste, protection, rage, weakness, invisibility and clarity are plain buffs. Each run assigns every type one of the 12 Asset Studio rune scrolls.
 
 Rings and amulets are identity types too. Each jewelry type with points has one definition per tier (1–5), sharing its name and appearance; quality scales or extends each item with affixes. Swiftness, Lethargy and Dread change speed or damage by a percentage and have one tier-0 definition. The three harmful types (Frailty, Lethargy, Dread) have no positive effect and are always created cursed, so wearing one is a trap. Material and gem are part of the run disguise, never a sign of strength. Potion, scroll and jewelry definitions have no model of their own: they only ever show their run appearance.
 
@@ -28,7 +28,7 @@ Food recovery and per-piece contamination use their authored buffs; there is no 
 
 Source tables contain seven Inspector-editable `LootTableGroup`s (gold, food, potions, scrolls, weapons, armor, jewelry), each a weight plus a shared `LootPool` from [`scenes/items/loot/pools/`](../scenes/items/loot/pools/). A pool lists one category's varieties with their placements and quantities, so adding an item is one edit for every table; a placement bands an entry across realms (from a realm's floor to a realm's floor) and can require floor tags or a run chance, and the weapon, armor and jewelry pools drop equipment in its tier's gear band instead, from the depth the run's deal debuts it at ([stats and itemization](stats-and-itemization.md#loot-eligibility)). Rolls read the floor's place (`Level.Place`), so a drop knows its realm and tags. A roll selects a positive-weight eligible group first, then a positive-weight eligible variety inside it, so adding weapon models cannot displace the potion or food budget. Empty or ineligible groups redistribute their weight among the remaining eligible groups. Flat `LootTable.Items` remains available for simple custom tables; `LootTable.Validate()` rejects mixing flat items and groups.
 
-A source's `LootDropProfile` names its table, drop chance, roll count and item creation policy. Monster definitions and chest scenes reference shared profiles in [`scenes/items/loot/drops/`](../scenes/items/loot/drops/); gatekeepers carry their own beside their scenes. Humanoid enemies favor currency and recovery, beasts drop only raw meat, and rarer chests favor equipment. Base tier eligibility and rolled quality are independent, and both are fenced by depth. Every jewelry type is eligible from depth 1, through its tier-1 or tier-0 definition. Guaranteed matching keys are placed by the level access profile separately from random loot. Lockpicks never spawn on floors or in loot tables; the Rogue starts with two, and the [Quartermaster](shops.md) sells them. Portable lights and tools stay out of normal loot (see below). `loot_enemy_elite.tres` is an unused table.
+A source's `LootDropProfile` names its table, drop chance, roll count and item creation policy. Monster definitions and chest scenes reference shared profiles in [`scenes/items/loot/drops/`](../scenes/items/loot/drops/); gatekeepers carry their own beside their scenes. Humanoid enemies favor currency and recovery, beasts drop only raw meat, and rarer chests favor equipment. Base tier eligibility and rolled quality are independent, and both are fenced by depth. Every jewelry type is eligible from depth 1, through its tier-1 or tier-0 definition. Guaranteed matching keys are placed by the level access profile separately from random loot. Lockpicks never spawn on floors or in loot tables; the Rogue starts with two, and the [Quartermaster](shops.md) sells them. Crossbow bolts drop in stacks from chests and skeleton crossbowmen (`drops/crossbowman.tres`), the blast and elemental kinds from depth 3. Portable lights and tools stay out of normal loot (see below). `loot_enemy_elite.tres` is an unused table.
 
 ## Active definitions
 
@@ -42,6 +42,7 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | Potions | [potions/](../scenes/items/potions/) | 27 | 9 types in three sizes; listed below |
 | Scrolls | [scrolls/](../scenes/items/scrolls/) | 11 | Listed below |
 | Gold | [gold/](../scenes/items/gold/) | 1 | `currency`; pile size grows with depth |
+| Crossbow bolts | [bolts/](../scenes/items/bolts/) | 7 | Special bolts for a crossbow's K; see [special bolts](weapon-attack-system.md#special-bolts) |
 | Keys and lockpicks | [keys/key/](../scenes/items/keys/key/), [tools/tool/](../scenes/items/tools/tool/) | 7 | See [access keys and picks](#access-keys-and-picks) |
 | Portable lights | [tools/lamp/](../scenes/items/tools/lamp/) | 6 | Debug only; see [portable lights](#portable-lights) |
 | Deferred tools | [tools/tool/](../scenes/items/tools/tool/) | 5 | See [deferred definitions](#deferred-definitions) |
@@ -96,7 +97,7 @@ Twelve foods and drinks drop from depth 1 with per-piece contamination: [drinks]
 
 ### Potions (27)
 
-Small potions drop at depths 1–12, medium from 9 and large from 17. Healing has the largest share of the potion budget, then blindness and confusion.
+Small potions drop at depths 1–12, medium from 9 and large from 17. Healing has the largest share of the potion budget, then blindness and confusion. Attribute potions (Strength, Dexterity, Vitality, Intelligence) are the exception: they raise their attribute for good, small +1, medium +2 and large +3, and every size drops at every depth, each bigger one half as often.
 
 | Type | Family | Definitions |
 | --- | --- | --- |
@@ -124,9 +125,19 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | [Scroll of Haste](../scenes/items/scrolls/scroll_haste.tres) | `scroll.haste` | Timed speed |
 | [Scroll of Protection](../scenes/items/scrolls/scroll_protection.tres) | `scroll.protection` | Timed armor |
 | [Scroll of Rage](../scenes/items/scrolls/scroll_rage.tres) | `scroll.rage` | Timed damage |
-| [Scroll of Vitality](../scenes/items/scrolls/scroll_vitality.tres) | `scroll.vitality` | Timed Vitality |
+| [Scroll of Invisibility](../scenes/items/scrolls/scroll_invisibility.tres) | `scroll.invisibility` | Monsters lose sight of the reader for 20 s; the reader's first landed hit ends it |
 | [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | Timed Intelligence |
 | [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Timed loss of Strength and speed (harmful) |
+
+### Spell crystals (20)
+
+One crystal per spell ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) bands them by realm, and chests and monsters drop them as their own category, more often than wands. Placeholder models, one per element, until the Asset Studio recipes land.
+
+| From realm | Crystals | Value |
+| --- | --- | --- |
+| 1 | Fireball, Ice Lance, Lightning Orb, Rockfall, Fire Nova, Frost Nova, Tremor, Gust | 120 |
+| 2 | Ember, Frost, Stone, Storm and Thorn Ward; Chain Lightning, Meteor | 180 |
+| 3 | Fire Serpent, Stone Spears, Thunderstorm, Hailstorm, Ice Wall | 240 |
 
 ## Access keys and picks
 

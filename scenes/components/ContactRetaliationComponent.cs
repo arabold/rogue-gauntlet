@@ -1,8 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Punishes whoever strikes this actor in melee: each direct melee hit that damages it applies <see cref="Effect"/> to
-/// the attacker, at <see cref="Chance"/>, rolled on the attacker's own stream. Ranged, spell and area hits are safe, so
+/// Punishes whoever strikes this actor in melee: each direct melee hit that damages it applies <see cref="Effects"/> to
+/// the attacker, each rolling its chance on the attacker's own stream. Ranged, spell and area hits are safe, so
 /// the counter to such a monster is to fight it from a distance. The acid blob corrodes its attackers this way, and the
 /// Vigil Eye paralyzes them.
 /// </summary>
@@ -10,15 +10,14 @@ using Godot;
 public partial class ContactRetaliationComponent : Node
 {
 	[Export] public HurtBoxComponent HurtBox { get; set; }
-	/// <summary>The timed buff an attacker suffers, such as the acid blob's acid burn.</summary>
-	[Export] public Buff Effect { get; set; }
-	[Export(PropertyHint.Range, "0,1,0.01")] public float Chance { get; set; } = 1;
+	/// <summary>What an attacker suffers, such as the acid blob's acid burn or the Vigil Eye's paralysis.</summary>
+	[Export] public Effect[] Effects { get; set; } = [];
 
 	public override void _Ready()
 	{
-		if (HurtBox == null || Effect?.IsValid != true)
+		if (HurtBox == null || Effects.Length == 0 || !Effect.AreValid(Effects))
 		{
-			GD.PushError($"{GetParent()?.Name}/{Name}: assign HurtBox and a valid Effect; melee attackers go unpunished.");
+			GD.PushError($"{GetParent()?.Name}/{Name}: assign HurtBox and valid Effects; melee attackers go unpunished.");
 			return;
 		}
 		HurtBox.ContactResolved += OnContactResolved;
@@ -28,9 +27,9 @@ public partial class ContactRetaliationComponent : Node
 	{
 		var contact = feedback.Context;
 		if (feedback.Outcome != DamageOutcome.Damaged || contact.DeliveryKind != DamageDeliveryKind.DirectMelee) return;
-		if (contact.OwnerNode is not IBuffTarget { Buffs: { } buffs } attacker || ReferenceEquals(attacker, HurtBox.GetParent())) return;
-		if (Chance < 1 && (contact.Random?.Randf() ?? 1) >= Chance) return;
-		var application = buffs.ApplyBuff(Effect);
-		if (CombatTrace.Enabled) CombatTrace.Write(this, "retaliation.applied", ("key", Effect.RefreshKey), ("result", application.ToString()));
+		if (contact.OwnerNode is not IBuffTarget { Buffs: not null } attacker || ReferenceEquals(attacker, HurtBox.GetParent())) return;
+		bool applied = Effect.ApplyAll(Effects, attacker, new EffectContext(Origin: HurtBox.GetParent(),
+			Faction: HurtBoxComponent.GetDamageSource(HurtBox.GetParent()), Random: contact.Random));
+		if (CombatTrace.Enabled) CombatTrace.Write(this, "retaliation.applied", ("applied", applied));
 	}
 }

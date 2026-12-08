@@ -16,13 +16,15 @@ public enum ItemDelivery
 /// <summary>
 /// Spawns authored items for the player, dropped, packed or equipped as <see cref="Delivery"/> says. Every item under the
 /// <see cref="Categories"/> folders is listed. Equipment is rolled like a drop at the world's depth, at
-/// <see cref="Quality"/> and with <see cref="Cursed"/>, and each wand or staff lists the spells its pool can bind.
+/// <see cref="Quality"/> and with <see cref="Cursed"/>, and each wand or staff lists the spells its crystals can bind.
 /// </summary>
 [GlobalClass]
 public partial class ItemSpawnTool : DebugTool
 {
 	/// <summary>How far a spawned item is thrown: the default monster drop distance.</summary>
 	private const float DropDistance = 1.5f;
+	/// <summary>Crossbow bolts come as a bundle, as a stack found in the dungeon does; anything else comes alone.</summary>
+	private const int BoltBundle = 10;
 
 	/// <summary>
 	/// Category label to the res:// folder its submenu lists: every <c>.tres</c> item in the folder or its subfolders, so an
@@ -43,6 +45,8 @@ public partial class ItemSpawnTool : DebugTool
 		{ "Drinks", "res://scenes/items/food/drink/" },
 		{ "Gold", "res://scenes/items/gold/" },
 		{ "Lamps and torches", "res://scenes/items/tools/lamp/" },
+		{ "Crossbow bolts", "res://scenes/items/bolts/" },
+		{ "Crystals", "res://scenes/items/crystals/" },
 	};
 
 	/// <summary>
@@ -118,7 +122,7 @@ public partial class ItemSpawnTool : DebugTool
 	/// <summary>
 	/// A runtime copy of <paramref name="definition"/>: equipment is rolled like a drop at the world's depth with
 	/// <see cref="Quality"/> (rolled too when null) and <see cref="Cursed"/> forced, and a wand or staff then carries
-	/// <paramref name="spell"/>, which the roll would otherwise redraw from its pool. Null when the item cannot carry the spell.
+	/// <paramref name="spell"/>, which the roll would otherwise redraw from its crystals. Null when the item cannot carry the spell.
 	/// </summary>
 	public Item Create(Item definition, SpellDefinition spell = null)
 	{
@@ -128,10 +132,10 @@ public partial class ItemSpawnTool : DebugTool
 	}
 
 	/// <summary>
-	/// A runtime copy of <paramref name="definition"/> rolled from <paramref name="rng"/>, so a seeded caller such as a hero
-	/// build gets the same affixes every time. Without a creation policy, equipment is copied exactly as authored.
+	/// A runtime copy of <paramref name="definition"/> rolled from <paramref name="rng"/>. Without a creation policy,
+	/// equipment is copied exactly as authored.
 	/// </summary>
-	public Item Create(Item definition, SpellDefinition spell, ItemQuality? quality, bool cursed, RandomNumberGenerator rng)
+	private Item Create(Item definition, SpellDefinition spell, ItemQuality? quality, bool cursed, RandomNumberGenerator rng)
 	{
 		if (definition == null)
 		{
@@ -175,7 +179,7 @@ public partial class ItemSpawnTool : DebugTool
 
 		var pickup = player.LootableItemScene.Instantiate<LootableItem>();
 		pickup.Item = item;
-		pickup.Quantity = 1;
+		pickup.Quantity = SpawnQuantity(item);
 		Vector3 origin = player.GlobalPosition - player.GlobalTransform.Basis.Z.Normalized() * 2.0f;
 		Vector3 source = world.FindFreePositionNear(origin);
 		pickup.ThrowFrom(source);
@@ -202,7 +206,7 @@ public partial class ItemSpawnTool : DebugTool
 			GD.PrintErr($"{item.Name} cannot be equipped.");
 			return false;
 		}
-		if (!player.InventoryController.PickupItem(item))
+		if (!player.InventoryController.PickupItem(item, SpawnQuantity(item)))
 		{
 			GD.PrintErr($"{item.Name} does not fit in the backpack.");
 			return false;
@@ -243,6 +247,9 @@ public partial class ItemSpawnTool : DebugTool
 		return packed;
 	}
 
+	/// <summary>How many of <paramref name="item"/> one spawn delivers.</summary>
+	private static int SpawnQuantity(Item item) => item is CrossbowBolt ? BoltBundle : 1;
+
 	/// <summary>Delivers <paramref name="item"/> the way <see cref="Delivery"/> says.</summary>
 	public bool Deliver(Item item) => Delivery switch
 	{
@@ -271,10 +278,10 @@ public partial class ItemSpawnTool : DebugTool
 		for (int i = 0; i < sorted.Count; i++)
 		{
 			var (item, path) = sorted[i];
-			if (item is MagicStaff { SpellPool: not null } staff)
+			if (item is MagicStaff { Crystals: not null } staff)
 			{
 				PopupMenu spells = AddSubmenu(category, labels[i]);
-				foreach (SpellDefinition spell in staff.SpellPool.Spells.Where(staff.CanBind))
+				foreach (SpellDefinition spell in staff.CrystalDefinitions.Select(crystal => crystal.Spell).Where(staff.CanBind))
 				{
 					AddAction(spells, spell.DisplayName, () => Deliver(Create(staff, spell)));
 				}

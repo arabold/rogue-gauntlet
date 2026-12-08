@@ -130,7 +130,7 @@ public abstract partial class RunMenuTab : Control
 	protected static void ShowName(Label label, Item item)
 	{
 		label.Text = item != null ? ItemIdentity.ResolveDisplayName(item) : "";
-		label.SelfModulate = ItemQualityPalette.Color(item);
+		label.SelfModulate = GamePalette.Quality(item);
 		label.GetAncestorOrNull<AutoScrollViewport>()?.ResetScroll();
 	}
 
@@ -141,10 +141,17 @@ public abstract partial class RunMenuTab : Control
 	/// <summary>
 	/// What wearing offers for <paramref name="entry"/>: Equip, or Unequip once it is worn. What either hand can hold
 	/// names the hands instead and always offers the other one, so a worn weapon can change hands without coming off.
-	/// <paramref name="intoChosenSlot"/> says the slot is already decided, as when filling a chosen worn slot.
+	/// <paramref name="intoChosenSlot"/> says the slot is already decided, as when filling a chosen worn slot. A bolt stack
+	/// offers Load unless it is the loaded one.
 	/// </summary>
-	protected IEnumerable<MenuPrompt> WearPrompts(InventoryItemSlot entry, EquipableItem item, bool intoChosenSlot = false)
+	protected IEnumerable<MenuPrompt> WearPrompts(InventoryItemSlot entry, bool intoChosenSlot = false)
 	{
+		if (entry.Item is CrossbowBolt)
+		{
+			if (!ReferenceEquals(entry, Player.Inventory.LoadedBolts)) yield return new MenuPrompt("Load", Accept);
+			yield break;
+		}
+		if (entry.Item is not EquipableItem item) yield break;
 		bool eitherHand = GoesInEitherHand(item);
 		yield return new MenuPrompt(Player.Inventory.IsEquipped(entry) ? "Unequip" : intoChosenSlot || !eitherHand ? "Equip" : "Main Hand", Accept);
 		if (eitherHand)
@@ -188,11 +195,16 @@ public abstract partial class RunMenuTab : Control
 	}
 
 	/// <summary>
-	/// Wears <paramref name="entry"/>, or takes it off when it is worn. A hand item goes to <paramref name="preferred"/>
-	/// when it fits there, else to the main hand when it can, else wherever it belongs.
+	/// Wears <paramref name="entry"/>, or takes it off when it is worn; loads a bolt stack. A hand item goes to
+	/// <paramref name="preferred"/> when it fits there, else to the main hand when it can, else wherever it belongs.
 	/// </summary>
 	protected void ToggleEquip(InventoryItemSlot entry, EquipmentSlot? preferred = null)
 	{
+		if (entry?.Item is CrossbowBolt)
+		{
+			Player.Inventory.TryLoadBolts(entry);
+			return;
+		}
 		if (entry?.Item is not EquipableItem item)
 		{
 			return;

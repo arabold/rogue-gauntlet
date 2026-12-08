@@ -7,8 +7,8 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// The Mines' kobolds: the kobold mobs in with a hatchet chop, and the shaman keeps its distance behind chain lightning
-/// and shoves off a hero who closes in.
+/// The Mines' kobolds: the kobold mobs in with a hatchet chop, and the shaman keeps its distance behind chain lightning,
+/// which never relays back through it, and shoves off a hero who closes in.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class KoboldTest
@@ -55,10 +55,13 @@ public partial class KoboldTest
 		var hits = TestFactories.FaceOff(harness, shaman);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
-		// At range it calls chain lightning down its staff onto the hero.
+		// At range it calls chain lightning down its staff onto the hero, once: a monster's chain never relays back
+		// through its caster, so a lone hero takes one arc.
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 4);
-		await TestFactories.AwaitPhysicsUntil(runner, () => !shaman.AttackController.IsAttacking, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !shaman.AttackController.IsAttacking
+			&& !runner.Scene().FindChildren("*", nameof(TargetedSpell), true, false).OfType<TargetedSpell>().Any(spell => spell.IsPhysicsProcessing()), 3);
+		AssertInt(hits.Count).OverrideFailureMessage("the chain relayed back onto the hero").IsEqual(1);
 
 		// A hero beside it is jabbed and knocked back past the jab's reach, where the lightning reaches again.
 		TestFactories.PlaceAt(shaman, hero.GlobalPosition + Vector3.Forward * 1.2f);

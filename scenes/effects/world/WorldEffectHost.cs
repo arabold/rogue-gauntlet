@@ -12,6 +12,8 @@ public partial class WorldEffectHost : Node3D
 	[Export] public Node3D OriginAnchor { get; set; }
 	[Export] public Node3D BodyAnchor { get; set; }
 	[Export] public Node3D GroundAnchor { get; set; }
+	/// <summary>Above the head, where the actor's nameplate and health bar show; an actor with a nameplate points it there.</summary>
+	[Export] public Node3D OverheadAnchor { get; set; }
 	[Export] public SurfaceAppearanceController SurfaceController { get; set; }
 	[Export] public HealthComponent Health { get; set; }
 	/// <summary>Visual-only effects started at runtime; they do not apply conditions or preview in the editor.</summary>
@@ -116,7 +118,7 @@ public partial class WorldEffectHost : Node3D
 		GD.PushWarning($"{Name}: invalid world effect {definition.Id}; check scene, timeline and surface assignments."); node.Free(); return null;
 	}
 	private Node3D AnchorFor(WorldEffectDefinition definition) => definition.Anchor switch
-	{ WorldEffectAnchor.Body => BodyAnchor, WorldEffectAnchor.Ground => GroundAnchor, _ => OriginAnchor };
+	{ WorldEffectAnchor.Body => BodyAnchor, WorldEffectAnchor.Ground => GroundAnchor, WorldEffectAnchor.Overhead => OverheadAnchor, _ => OriginAnchor };
 	private void Start(WorldEffectInstance instance, WorldEffectDefinition definition, uint seed)
 	{
 		_instances.Add(instance); instance.Definition = definition;

@@ -216,8 +216,8 @@ public partial class CombatAccessibilityTest
 		var shooter = TestFactories.SpawnHarnessMonster(harness, TestFactories.CrossbowScene, 6);
 		await Frames(runner.Scene(), 3);
 		var attack = shooter.AttackController;
-		var clips = shooter.GetNode<AnimationPlayer>("Pivot/Skeleton_Minion/AnimationPlayer");
-		var crossbow = shooter.GetNode<Node3D>("Pivot/Skeleton_Minion/Rig/Skeleton3D/BoneAttachment3D/Skeleton_Crossbow");
+		var clips = shooter.GetNode<AnimationPlayer>("Pivot/Model/AnimationPlayer");
+		var crossbow = shooter.GetNode<Node3D>("Pivot/Model/Rig/Skeleton3D/BoneAttachment3D/Skeleton_Crossbow");
 		Projectile[] Shots() => runner.Scene().GetChildren().OfType<Projectile>().Where(p => p.Attacker == shooter && p.IsInsideTree()).ToArray();
 
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
@@ -288,11 +288,11 @@ public partial class CombatAccessibilityTest
 		AssertBool(cue.IsVisibleInTree()).IsTrue();
 		AssertBool(warning.Visible).IsTrue();
 		AssertBool(warning.IsCommitted).IsFalse();
-		AssertFloat(warning.Mesh.GetAabb().Size.X).IsGreater(2);
+		AssertFloat(warning.CoveredArea.Size.X).IsGreater(2);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => warning.IsCommitted, 2);
 		AssertBool(cue.IsVisibleInTree()).IsFalse();
-		AssertFloat(warning.Mesh.GetAabb().Size.X).IsLess(.5f);
+		AssertFloat(warning.CoveredArea.Size.X).IsLess(.5f);
 		Vector3 lane = (-warning.GlobalBasis.Z).Horizontal().Normalized();
 		AssertFloat(lane.Dot((harness.Player.GlobalPosition - mage.GlobalPosition).Horizontal().Normalized())).IsGreater(.98f);
 		var flight = mage.GetTree().GetNodesInGroup("projectile").OfType<Projectile>().Single(projectile => projectile.Attacker == mage);

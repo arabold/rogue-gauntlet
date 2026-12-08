@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Crystal Ice",
+  "backend": "procedural",
+  "builder": "crystal",
+  "design": {
+    "kind": "ice"
+  },
+  "color_mode": "character",
+  "topology": "closed_surface",
+  "crease": 5,
+  "placement": {
+    "pivot": "ground",
+    "scale": 1.0
+  },
+  "budget": {
+    "triangles": 400,
+    "materials": 4,
+    "texture_size": 512
+  },
+  "colors": {
+    "deep": [46, 106, 174],
+    "body": [118, 184, 238],
+    "glow": [159, 216, 255]
+  },
+  "materials": {
+    "deep": {
+      "metallic": 0.12,
+      "roughness": 0.14,
+      "crease": 5,
+      "ramp": [[88, 162, 224], [26, 60, 112], [46, 106, 174]]
+    },
+    "body": {
+      "metallic": 0.08,
+      "roughness": 0.16,
+      "crease": 5,
+      "ramp": [[184, 226, 255], [60, 124, 192], [118, 184, 238]]
+    },
+    "glow": {
+      "emissive": true,
+      "flat": false,
+      "metallic": 0.05,
+      "roughness": 0.16,
+      "crease": 5,
+      "ramp": [[198, 234, 255], [96, 168, 230], [159, 216, 255]]
+    }
+  },
+  "export": {
+    "glb": "res://assets/custom-items/crystals/crystal_ice.glb"
+  },
+  "provenance": {
+    "kind": "studio_original",
+    "quality_notes": "Water/Ice spell crystal: shared upright emerald-cut gem with pale-blue ice palette anchored on ElementPalette Water #9fd8ff."
+  }
+}

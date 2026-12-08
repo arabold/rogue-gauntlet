@@ -3,11 +3,13 @@ using Godot;
 /// <summary>
 /// Represents an enemy character in the game.
 /// </summary>
-public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IStatusActor, IShieldOwner, ISlowActor, IBurningActor, IBuffTarget, IHideable
+public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable, IStaggerable, IStatusActor, IShieldOwner, IBuffTarget, IHideable
 {
 	HealthComponent IBuffTarget.Health => HealthComponent;
 	BuffController IBuffTarget.Buffs => BuffController;
 	IStatModifierTarget IBuffTarget.Modifiers => Stats;
+	/// <summary>A boss is never stunned or confused: it is the fight, so it stays in it.</summary>
+	bool IBuffTarget.ResistsIncapacitation => Definition?.Archetype == MonsterArchetype.Boss;
 	HurtBoxComponent IShieldOwner.ShieldHurtBox => HurtBoxComponent;
 	public Node3D Pivot;
 	/// <summary>The body's collision shape (a capsule, cylinder or sphere): its radius is the monster's size for navigation.</summary>
@@ -38,18 +40,16 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	[Export] public BuffController BuffController { get; set; }
 	[Export] public FrozenStatusComponent FrozenStatus { get; set; }
 	[Export] public SlowStatusComponent SlowStatus { get; set; }
-	[Export] public BurningStatusComponent BurningStatus { get; set; }
+	[Export] public StatusAppearanceComponent BurningStatus { get; set; }
 	[Export] public StatusAppearanceComponent IronSkinStatus { get; set; }
 	[Export] public StatusAppearanceComponent StoneSkinStatus { get; set; }
-	/// <summary>Additional persistent initial conditions, authored as external Resources in the Inspector.</summary>
 	/// <summary>Initial persistent conditions; each requires a wired actor component to produce behavior or visuals.</summary>
-	[Export] public Godot.Collections.Array<StatusCondition> InitialConditions { get; set; } = [];
 	private bool _initialInvisible, _initialFrozen, _initialIronSkin, _initialStoneSkin, _initialSlowed, _initialBurning;
 	/// <summary>Inspector-authored initial state; at runtime the value reports all active sources.</summary>
 	[Export] public bool Invisible { get => IsNodeReady() ? Invisibility?.IsInvisible == true : _initialInvisible; set { _initialInvisible = value; if (IsNodeReady()) Invisibility?.SetInvisible(value); } }
 	[Export] public bool Frozen { get => IsNodeReady() ? FrozenStatus?.IsFrozen == true : _initialFrozen; set { _initialFrozen = value; if (IsNodeReady()) FrozenStatus?.SetFrozen(value); } }
 	[Export] public bool Slowed { get => IsNodeReady() ? SlowStatus?.IsSlowed == true : _initialSlowed; set { _initialSlowed = value; if (IsNodeReady()) SlowStatus?.SetSlowed(value); } }
-	[Export] public bool Burning { get => IsNodeReady() ? BurningStatus?.IsBurning == true : _initialBurning; set { _initialBurning = value; if (IsNodeReady()) BurningStatus?.SetBurning(value); } }
+	[Export] public bool Burning { get => IsNodeReady() ? BurningStatus?.IsActive == true : _initialBurning; set { _initialBurning = value; if (IsNodeReady()) BurningStatus?.SetActive(value); } }
 	[Export] public bool IronSkin { get => IsNodeReady() ? IronSkinStatus?.IsActive == true : _initialIronSkin; set { _initialIronSkin = value; if (IsNodeReady()) IronSkinStatus?.SetActive(value); } }
 	[Export] public bool StoneSkin { get => IsNodeReady() ? StoneSkinStatus?.IsActive == true : _initialStoneSkin; set { _initialStoneSkin = value; if (IsNodeReady()) StoneSkinStatus?.SetActive(value); } }
 
@@ -66,7 +66,6 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	[Export] public AttackController AttackController { get; set; }
 	[Export] public SpellCaster SpellCaster { get; set; }
 	[Export] public ActorStatsComponent Stats { get; set; }
-	[Export] public ManaComponent ManaComponent { get; set; }
 	/// <summary>Optional: committed displacement for dash actions (rushes, hop-backs).</summary>
 	[Export] public DashComponent DashComponent { get; set; }
 	/// <summary>Optional: steals from the hero on a landed touch and flees with the loot (the nymph).</summary>
@@ -101,8 +100,6 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 			return;
 		}
 		Stats.Initialize(Definition);
-		ManaComponent.SetMana(Definition.MaxMana, Definition.MaxMana);
-		ManaComponent.RegenPerSecond = Definition.ManaRegenPerSecond;
 		DeathComponent.Xp = _level?.ThreatProfile?.Xp(Definition) ?? 0;
 		LootTableComponent.Profile = Definition.Loot;
 		EnemyBehaviorComponent.Profile = Definition.Behavior;
@@ -148,11 +145,10 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public override void _Ready()
 	{
 		if (Engine.IsEditorHint() || !DefinitionValid) return;
-		BuffController?.ApplyInitialConditions(InitialConditions, this);
 		if (_initialInvisible) Invisibility?.SetInvisible(true, true);
 		if (_initialFrozen) FrozenStatus?.SetFrozen(true);
 		if (_initialSlowed) SlowStatus?.SetSlowed(true);
-		if (_initialBurning) BurningStatus?.SetBurning(true);
+		if (_initialBurning) BurningStatus?.SetActive(true);
 		if (_initialIronSkin) IronSkinStatus?.SetActive(true);
 		if (_initialStoneSkin) StoneSkinStatus?.SetActive(true);
 		Pivot = GetNode<Node3D>("Pivot");
@@ -184,7 +180,6 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		{
 			Name = "OcclusionXrayComponent",
 			Category = XrayCategory.Monster,
-			XrayColor = new Color(1f, 0.32f, 0.32f, 0.85f),
 			TargetRoot = "../Pivot",
 			Subject = this,
 			GroundAnchor = this,
@@ -198,6 +193,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		AttackController?.ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.attack", sourceId));
 		SpellCaster?.ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.spell", sourceId));
 		DefenseController?.ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.defense", sourceId));
+		BuffController?.ConfigureRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.effects", sourceId));
 		EnemyBehaviorComponent?.ConfigureActionRandom(GenerationRandom.DeriveSeed(levelSeed, "combat.action", sourceId));
 	}
 

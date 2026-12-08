@@ -18,7 +18,7 @@ public partial class CharacterModelTest
 	[TestCase]
 	public void EveryClassModelResolvesItsAttachmentsAndPreviewAnimation()
 	{
-		CharacterCatalog catalog = CharacterCatalog.LoadDefault();
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 
 		foreach (CharacterClass characterClass in catalog.Classes)
 		{
@@ -47,7 +47,7 @@ public partial class CharacterModelTest
 	[TestCase]
 	public void InstantiateStripsEveryBuiltInProp()
 	{
-		CharacterCatalog catalog = CharacterCatalog.LoadDefault();
+		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 
 		foreach (CharacterClass characterClass in catalog.Classes)
 		{
