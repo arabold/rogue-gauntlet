@@ -4,7 +4,6 @@ render_mode unshaded, blend_add, cull_back, depth_draw_never, fog_disabled;
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 #include "res://scenes/magic/air/lightning.gdshaderinc"
 
-uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float effect_fade = 1.0;
 uniform sampler2D noise_texture : repeat_enable, filter_linear;
 uniform vec2 noise_scale = vec2(2.0, 2.0);

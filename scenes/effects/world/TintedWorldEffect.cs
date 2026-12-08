@@ -1,6 +1,10 @@
 using Godot;
 
-/// <summary>Shared palette-driven world burst backed by clean sigil/streak shaders and tinted motes.</summary>
+/// <summary>
+/// Shared palette-driven world burst backed by clean sigil/streak shaders and tinted motes. Layers whose material
+/// authors a <c>tint</c> take <see cref="Tint"/> and <see cref="Brightness"/>; others, such as Blessed's starburst,
+/// keep their own colours.
+/// </summary>
 [GlobalClass]
 public partial class TintedWorldEffect : WorldEffectInstance
 {
@@ -25,8 +29,8 @@ public partial class TintedWorldEffect : WorldEffectInstance
 		{
 			var material = (ShaderMaterial)layer.MaterialOverride;
 			Variant authoredTint = material.GetShaderParameter("tint");
-			float alpha = authoredTint.VariantType == Variant.Type.Color ? authoredTint.AsColor().A : Tint.A;
-			material.SetShaderParameter("tint", Tint with { A = alpha });
+			if (authoredTint.VariantType != Variant.Type.Color) continue;
+			material.SetShaderParameter("tint", Tint with { A = authoredTint.AsColor().A });
 			material.SetShaderParameter("brightness", Brightness);
 		}
 	}

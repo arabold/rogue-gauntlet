@@ -11,7 +11,7 @@
 [ext_resource type="Material" path="res://scenes/magic/fireball/toon_flame_card.tres" id="flame_card"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material_res"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
-[ext_resource type="Shader" path="res://scenes/magic/fireball/fire_impact_burst.gdshader" id="flash_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_rune_ring.gdshader" id="rune_ring_shader"]
 [ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
 [ext_resource type="Material" path="res://scenes/magic/shared/clouds/fire_smoke_cloud.tres" id="fire_smoke"]
@@ -108,8 +108,11 @@ shader = ExtResource("flash_shader")
 shader_parameter/primary_color = Color(1, 0.92, 0.65, 1)
 shader_parameter/secondary_color = Color(1, 0.38, 0.06, 1)
 shader_parameter/emission = 3.0
+shader_parameter/star_strength = 0.85
 shader_parameter/streaks1_count = 14.0
 shader_parameter/streaks2_count = 22.0
+shader_parameter/streak_strength = 0.95
+shader_parameter/streak_speed = 6.0
 
 [sub_resource type="QuadMesh" id="flash_quad"]
 size = Vector2(3.6, 3.6)

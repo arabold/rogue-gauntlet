@@ -161,7 +161,7 @@ _data = {
 
 [node name="SpellCastFlare" type="Node3D"]
 script = ExtResource("1_burst")
-Duration = 0.42
+Lifetime = 0.42
 PrimaryColor = Color(1, 0.88, 0.38, 1)
 SecondaryColor = Color(1, 0.38, 0.06, 1)
 LightColor = Color(1, 0.58, 0.18, 1)

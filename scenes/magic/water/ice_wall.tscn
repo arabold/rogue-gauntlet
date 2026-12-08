@@ -139,7 +139,6 @@ Tilt = 0.18
 SpreadTime = 0.08
 GrowTime = 0.08
 ShrinkTime = 0.38
-SlenderCrystal = true
 
 [node name="BarrierMistVeil" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.48, 0)

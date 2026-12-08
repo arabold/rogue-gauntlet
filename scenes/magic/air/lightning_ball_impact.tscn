@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/air/electric_star.gdshader" id="flash_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/air/electric_ground_impact.gdshader" id="ground_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/air/electric_orb_shell.gdshader" id="shell_shader"]
 [ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
@@ -11,12 +11,12 @@
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = 2
 shader = ExtResource("flash_shader")
-shader_parameter/expand_burst = true
 shader_parameter/primary_color = Color(0.95, 1, 1, 1)
 shader_parameter/secondary_color = Color(0.31, 0.82, 0.79, 1)
 shader_parameter/emission = 3.4
 shader_parameter/star_shape = 0.55
-shader_parameter/streaks_count = 16.0
+shader_parameter/streaks1_count = 16.0
+shader_parameter/streaks2_count = 25.6
 
 [sub_resource type="QuadMesh" id="mesh"]
 size = Vector2(3.4, 3.4)
