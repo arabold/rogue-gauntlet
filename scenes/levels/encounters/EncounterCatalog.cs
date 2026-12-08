@@ -29,9 +29,6 @@ public partial class EncounterCatalog : MobFactory
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ReturningShare { get; set; } = .25f;
 
-	/// <summary>A floor never spawns more ordinary monsters than this, however cheap they are.</summary>
-	public const int MaximumMonsters = 64;
-
 	/// <summary>One pack the floor may draw: its weight there (reduced for a returning pack) and what it costs there.</summary>
 	private readonly record struct Candidate(MonsterPack Pack, float Weight, float Cost, MonsterSpawnProfile[] SpawnProfiles = null);
 
@@ -77,7 +74,10 @@ public partial class EncounterCatalog : MobFactory
 	/// <summary>
 	/// Spend the floor's budget on packs. Before each weighted draw it drops the packs the floor can no longer afford,
 	/// those that would take a member past its <see cref="MonsterDefinition.MaximumPerFloor"/>, so the cheapest monster
-	/// cannot fill the end of every budget, and water packs once the floor's pools are taken.
+	/// cannot fill the end of every budget, water packs once the floor's pools are taken, and packs larger than the
+	/// monster slots left under <see cref="ThreatProfile.MaximumMonsters"/>. Of the rest it draws among the packs whose
+	/// monsters each cost at least <see cref="ThreatProfile.SlotShare"/> of the budget left per free slot, and only when
+	/// none does among them all, so cheap monsters cannot take the slots the budget means for stronger ones.
 	/// </summary>
 	public override List<EncounterPack> CreatePacks(FloorPlace place, ThreatProfile threat, RandomNumberGenerator rng,
 		int waterSites = 0, IReadOnlySet<WorldTag> landRoomTags = null)
@@ -92,10 +92,15 @@ public partial class EncounterCatalog : MobFactory
 		var result = new List<EncounterPack>();
 		float remaining = FloorBudget(place, threat);
 		int monsters = 0;
-		while (remaining > 0 && monsters < MaximumMonsters)
+		while (remaining > 0 && monsters < threat.MaximumMonsters)
 		{
-			var drawn = Pick(candidates.Where(candidate => WithinLimits(loaded.Definitions(candidate.Pack), spawned)
-				&& (waterSites > 0 || !LivesInWater(loaded.Definitions(candidate.Pack)))).ToArray(), remaining, rng);
+			int slots = threat.MaximumMonsters - monsters;
+			var fitting = candidates.Where(candidate => candidate.Pack.Members.Length <= slots
+				&& WithinLimits(loaded.Definitions(candidate.Pack), spawned)
+				&& (waterSites > 0 || !LivesInWater(loaded.Definitions(candidate.Pack)))).ToArray();
+			float perSlot = threat.SlotShare * remaining / slots;
+			var drawn = Pick(fitting.Where(candidate => candidate.Cost >= perSlot * candidate.Pack.Members.Length).ToArray(), remaining, rng);
+			if (drawn.Pack == null) drawn = Pick(fitting, remaining, rng);
 			var pack = drawn.Pack;
 			if (pack == null) break;
 			var members = loaded.Definitions(pack);

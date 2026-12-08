@@ -203,7 +203,7 @@ THREAT_PROFILE = "res://scenes/levels/encounters/threat_profile.tres"
 
 
 def _threat_profile(g: Group, match):
-    """The constants the game turns threat levels into XP and floor budgets with."""
+    """The constants the game turns threat levels into XP, floor budgets and horde caps with."""
     f = R.load(THREAT_PROFILE)
     if not _selected(f.path, match):
         return
@@ -212,7 +212,8 @@ def _threat_profile(g: Group, match):
     for key, value in {"StandardXp": P.XP["standard_xp"], "XpGrowth": P.XP["growth"],
                        "GatekeeperXpMultiplier": P.XP["boss_multiplier"], "CostGrowth": round(M.cost_growth(), 4),
                        "FirstFloorBudget": first, "LastFloorBudget": last, "LastDepth": P.DEPTHS,
-                       "GatekeeperFloorShare": P.FLOOR["boss_budget_share"]}.items():
+                       "GatekeeperFloorShare": P.FLOOR["boss_budget_share"], "MaximumMonsters": P.FLOOR["max_monsters"],
+                       "SlotShare": P.FLOOR["slot_share"], "MaximumAliveMonsters": P.FLOOR["max_alive"]}.items():
         g.add("Threat profile", f, s, key, value)
 
 
