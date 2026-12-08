@@ -258,7 +258,8 @@ def fight(h, state, members, skill, rng):
     spell_push = spell.pushed(spell_level) * P.POISE["push"] if spell else 0.0
     spell_burn = spell.lit(spell_level) if spell else 0.0
     spell_freeze = spell.amount("freeze", spell_level) if spell else 0.0
-    # The attacks a cast takes from one monster it touches, by whether the monster resists the push (`spells.stall`).
+    # The attacks a cast takes from one monster it touches, by whether it is a gatekeeper, which resists the freeze and
+    # the push (`spells.stall`).
     spell_stall = {resists: spell.stall(spell_level, 1, resists=resists, chill=False) for resists in (False, True)} \
         if spell else {}
     spell_chills = {}  # (pack size, mean radius): seconds a cast keeps each monster it reaches Slowed (`spells.lasting`)
@@ -403,7 +404,7 @@ def fight(h, state, members, skill, rng):
                 # The target takes the cast's first direct hit and the other contacts fall evenly on the pack, rounded
                 # at random. Only a landed contact that carries the effect list reaches a monster with the effects (an
                 # aimed spell's splash carries none): its crowd control holds it back, but a gatekeeper resists the
-                # push, which wears down its poise instead; a stagger wears a gatekeeper's meter by the contacts that
+                # freeze, and the push, which wears down its poise instead; a stagger wears a gatekeeper's meter by the contacts that
                 # carry it, and breaks any other monster with poise by the share of its meter they wore (`spells.breaks`
                 # prices the pack's mean); its mark and freeze land with that first contact, so its later contacts and
                 # its burn land harder; and its chill slows it from then on.
@@ -427,7 +428,8 @@ def fight(h, state, members, skill, rng):
                             if carries and not touched:
                                 touched = True
                                 u.exposed = max(u.exposed, t + spell_mark)
-                                u.held = max(u.held, t + spell_freeze)
+                                if not u.m.boss:
+                                    u.held = max(u.held, t + spell_freeze)
                                 chill(u, spell_chill)
                     meter = M.monster_poise(u.m.archetype)
                     if worn and meter and not u.poise_base and u.hp > 0 and rng.random() < worn / meter:

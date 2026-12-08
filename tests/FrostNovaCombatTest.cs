@@ -8,8 +8,8 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Frost Nova's freeze on real actors: only a hit that damages a living target freezes it, a frozen monster takes half
-/// again from every hit, and a repeat refreshes the one freeze. Which actors a cast reaches is the shared area rule
-/// (<see cref="AreaDamageSpellTest"/>).
+/// again from every hit, a repeat refreshes the one freeze, and a gatekeeper is never frozen. Which actors a cast reaches
+/// is the shared area rule (<see cref="AreaDamageSpellTest"/>).
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class FrostNovaCombatTest
@@ -51,23 +51,37 @@ public partial class FrostNovaCombatTest
 		AssertBool(guarded.BuffController.HasCondition(frozen)).IsFalse();
 	}
 
+	/// <summary>
+	/// One nova on a frozen monster, a free one and a gatekeeper: the frozen one takes half again and keeps one freeze, the
+	/// free one freezes, and the gatekeeper takes the plain hit and stays free, as it shrugs off every state that would
+	/// take it out of the fight (stunned or confused) while lesser ones, a chill, still land.
+	/// </summary>
 	[TestCase]
-	public async Task AFrozenMonsterTakesHalfAgainAndARepeatRefreshesItsFreeze()
+	public async Task AFrozenMonsterTakesHalfAgainARepeatRefreshesItAndAGatekeeperShrugsItOff()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		harness.Player.GlobalPosition = Vector3.Zero;
 		var held = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Held");
 		var free = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(-2, 0, 0), "Free");
+		var gatekeeper = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, 3), "Gatekeeper",
+			"res://scenes/enemies/minotaur/minotaur.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		TestFactories.PrepareCombatMonster(held); TestFactories.PrepareCombatMonster(free);
+		TestFactories.PrepareCombatMonster(held); TestFactories.PrepareCombatMonster(free); TestFactories.PrepareCombatMonster(gatekeeper);
 		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
 		var freeze = Freeze(frost);
 		held.BuffController.ApplyBuff(new StateEffect { State = freeze.State, Seconds = 8, Look = freeze.Look });
 		float amount = TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]);
 		AssertBool(frost.Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 3 })).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => held.HealthComponent.CurrentHealth < 50 && free.HealthComponent.CurrentHealth < 50);
+		await TestFactories.AwaitPhysicsUntil(runner, () => held.HealthComponent.CurrentHealth < 50
+			&& free.HealthComponent.CurrentHealth < 50 && gatekeeper.HealthComponent.CurrentHealth < 50);
 		AssertFloat(free.HealthComponent.CurrentHealth).IsEqualApprox(50 - amount, .01);
+		AssertFloat(gatekeeper.HealthComponent.CurrentHealth).IsEqualApprox(50 - amount, .01);
+		AssertBool(gatekeeper.BuffController.HasState(ActorState.Stunned)).IsFalse();
+		AssertObject(gatekeeper.BuffController.ApplyBuff(new StateEffect { State = ActorState.Confused, Seconds = 4 }))
+			.IsEqual(BuffApplication.Rejected);
+		AssertObject(gatekeeper.BuffController.ApplyBuff(new StateEffect { State = ActorState.Slowed, Seconds = 4 }))
+			.IsEqual(BuffApplication.Applied);
 		AssertFloat(held.HealthComponent.CurrentHealth).IsEqualApprox(50 - amount * StateEffect.VulnerableDamageScale, .01);
 		// The nova's own freeze refreshes the one already there: one activation, still the longer of the two.
 		var freezes = held.BuffController.ActiveBuffs.Where(buff => buff.Effect.Look == freeze.Look).ToArray();

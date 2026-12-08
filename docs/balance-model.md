@@ -208,7 +208,7 @@ stronger two-handed weapon than its best one-handed one.
     while it still slides, so the carry counts as slowing at `deceleration` (16 m/s², fitted to 0.5, 3 and 5 m pushes).
     Walls cut the travel: the free run behind a monster on generated
     floors averages `room` (5.15 m), so a push of p carries room·(1 − e^(−p/room)). A gatekeeper resists the push,
-    which wears its poise instead. A chill halves a monster's speed (`slowed`), which the harness's standing hero
+    which wears its poise instead, and is never frozen (the rule below), so a freeze is worth nothing on it. A chill halves a monster's speed (`slowed`), which the harness's standing hero
     cannot measure; the simulator plays it instead (a monster still coming arrives later, and an engaged one is easier
     to step away from and to kite), and each chilled second is priced as `chill` (0.6) second of attacks, fitted so Ice
     Lance and Ice Wall land at 0.98 and 1.02 of the other spells' mean in `simulate.py spells` (0.3 left the chilling

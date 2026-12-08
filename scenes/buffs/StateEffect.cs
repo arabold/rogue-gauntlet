@@ -35,6 +35,13 @@ public partial class StateEffect : LastingEffect
 
 	public override bool IsValid => base.IsValid && System.Enum.IsDefined(State);
 
+	/// <summary>Whether the state takes its target out of the fight: Stunned stops it acting, Confused sends it astray.</summary>
+	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused;
+
+	/// <summary>Refused on a target that shrugs off incapacitation (<see cref="IBuffTarget.ResistsIncapacitation"/>); the hit still lands.</summary>
+	public override bool CanApplyTo(IBuffTarget target) =>
+		base.CanApplyTo(target) && !(Incapacitates && target?.ResistsIncapacitation == true);
+
 	public override LastingEffectSaveData CaptureSaveData() => new SaveData(State);
 
 	/// <summary>A save's state effect: the state it puts its target in.</summary>

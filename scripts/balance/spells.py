@@ -260,8 +260,11 @@ class Spell:
         return sum(e.chance * e.hit_share * self.scale(level) * self.dose(e, level) for e in self.of("burn"))
 
     def held(self, level: int, n: float, archetype: str = "standard") -> float:
-        """Seconds one cast holds the average one of `n` monsters of `archetype`: its freezes and its poise breaks."""
-        frozen = self.dosed("freeze", level, n, P.ARCHETYPES[archetype]["radius"]) / n
+        """
+        Seconds one cast holds the average one of `n` monsters of `archetype`: its freezes, which a gatekeeper never
+        takes (StateEffect.Incapacitates), and its poise breaks.
+        """
+        frozen = 0.0 if archetype == "boss" else self.dosed("freeze", level, n, P.ARCHETYPES[archetype]["radius"]) / n
         return frozen + self.breaks(level, n, archetype) * stagger_seconds(archetype)
 
     def marked(self, level: int) -> float:
@@ -275,10 +278,10 @@ class Spell:
         """
         Monster-seconds of attacks one cast prevents: its freeze as a hold (`hold_seconds`), its chill (MAGIC `chill`
         of each chilled second; the simulator plays the slow itself, without it), its push (`push_seconds`), a wall
-        held. A monster that `resists` knockback is never pushed (its poise pays instead: `breaks`).
+        held. A gatekeeper `resists` both: it is never frozen, and never pushed (its poise pays instead: `breaks`).
         """
         v, k = self.values, self.kind
-        status = hold_seconds(self.dosed("freeze", level, n))
+        status = 0.0 if resists else hold_seconds(self.dosed("freeze", level, n))
         if chill:
             status += P.MAGIC["chill"] * self.dosed("chill", level, n)
         if k == "AreaDamageDefinition":
@@ -318,7 +321,7 @@ class Spell:
         """
         What one cast's crowd control is worth on `n` monsters of `archetype`, in focus hits: its `stall` at
         `stall_worth`, its poise breaks (`breaks`) at `break_worth`, and the harder hits on what it holds, which is
-        Vulnerable meanwhile (`punish_worth`). A gatekeeper resists the push.
+        Vulnerable meanwhile (`punish_worth`). A gatekeeper resists the freeze and the push.
         """
         return (self.stall(level, n, resists=archetype == "boss") * stall_worth(n)
                 + break_worth(archetype, n, self.breaks(level, n, archetype))
@@ -368,8 +371,8 @@ class Spell:
 
     def lone(self, level: int, archetype: str = "standard") -> float:
         """
-        What one cast is worth on a single monster of `archetype`, in focus hits. A gatekeeper resists the push, which
-        wears down its poise instead (`breaks`).
+        What one cast is worth on a single monster of `archetype`, in focus hits. A gatekeeper resists the freeze, and
+        the push, which wears down its poise instead (`breaks`).
         """
         radius = P.ARCHETYPES[archetype]["radius"]
         return self.damage(level, 1, radius) + self.control(level, 1, archetype) + self.mark(level, 1, archetype)

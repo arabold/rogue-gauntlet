@@ -8,6 +8,8 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	HealthComponent IBuffTarget.Health => HealthComponent;
 	BuffController IBuffTarget.Buffs => BuffController;
 	IStatModifierTarget IBuffTarget.Modifiers => Stats;
+	/// <summary>A boss is never stunned or confused: it is the fight, so it stays in it.</summary>
+	bool IBuffTarget.ResistsIncapacitation => Definition?.Archetype == MonsterArchetype.Boss;
 	HurtBoxComponent IShieldOwner.ShieldHurtBox => HurtBoxComponent;
 	public Node3D Pivot;
 	/// <summary>The body's collision shape (a capsule, cylinder or sphere): its radius is the monster's size for navigation.</summary>
