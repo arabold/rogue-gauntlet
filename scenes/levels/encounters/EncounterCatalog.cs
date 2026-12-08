@@ -30,7 +30,7 @@ public partial class EncounterCatalog : MobFactory
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ReturningShare { get; set; } = .25f;
 
 	/// <summary>A floor never spawns more ordinary monsters than this, however cheap they are.</summary>
-	public const int MaximumMonsters = 32;
+	public const int MaximumMonsters = 64;
 
 	/// <summary>One pack the floor may draw: its weight there (reduced for a returning pack) and what it costs there.</summary>
 	private readonly record struct Candidate(MonsterPack Pack, float Weight, float Cost, MonsterSpawnProfile[] SpawnProfiles = null);

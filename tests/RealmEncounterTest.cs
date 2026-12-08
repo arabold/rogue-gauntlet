@@ -277,19 +277,25 @@ public class RealmEncounterTest
 		var nest = level.FindChildren("*", "", true, false).OfType<DestructibleNest>().First();
 		nest.SetProcess(false);
 		string nestId = nest.GetMeta("persistent_id").AsString();
+		AssertInt(nest.TotalSummons).IsGreater(nest.MaximumAlive);
+		// The nest keeps at most its horde alive at once, and a killed minion frees its place.
 		var first = nest.ReleaseMinion();
 		AssertObject(first).IsNotNull();
-		AssertObject(nest.ReleaseMinion()).IsNotNull();
+		for (int i = 1; i < nest.MaximumAlive; i++) AssertObject(nest.ReleaseMinion()).IsNotNull();
 		AssertObject(nest.ReleaseMinion()).IsNull();
-		AssertInt(nest.LivingMinions).IsEqual(2);
+		AssertInt(nest.LivingMinions).IsEqual(nest.MaximumAlive);
 		first.HealthComponent.TakeDamage(1000);
-		AssertObject(nest.ReleaseMinion()).IsNotNull();
-		foreach (var enemy in level.FindChildren("*", "", true, false).OfType<EnemyBase>()
-			.Where(e => e.GetMeta("persistent_id", "").AsString().StartsWith(nestId + ":summon:") && !e.IsDead))
-			enemy.HealthComponent.TakeDamage(1000);
 		var survivor = nest.ReleaseMinion();
 		AssertObject(survivor).IsNotNull();
-		AssertInt(nest.SummonsReleased).IsEqual(4);
+		// It runs dry after its total, however many of them died.
+		while (nest.SummonsReleased < nest.TotalSummons)
+		{
+			foreach (var enemy in level.FindChildren("*", "", true, false).OfType<EnemyBase>()
+				.Where(e => e.GetMeta("persistent_id", "").AsString().StartsWith(nestId + ":summon:") && !e.IsDead))
+				enemy.HealthComponent.TakeDamage(1000);
+			survivor = nest.ReleaseMinion();
+			AssertObject(survivor).IsNotNull();
+		}
 		AssertObject(nest.ReleaseMinion()).IsNull();
 		nest.TakeDamage(1000, Vector3.Forward, faction: DamageSourceFlags.Player);
 		AssertBool(level.Run.IsCleared(nestId)).IsTrue();

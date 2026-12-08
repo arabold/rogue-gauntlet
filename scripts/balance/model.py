@@ -489,7 +489,7 @@ def monster(archetype: str, depth: float) -> Monster:
     per_swing = net_hit(*spread_range(ref_hit, weapon_spread("sword_1h")), armor)
     hp = a["hp"] * lerp(P.STANDARD["hits_to_kill"], depth) * per_swing
     if archetype != "boss":
-        hp = max(hp, P.STANDARD["min_hits"] * heaviest_hit(depth))
+        hp = max(hp * P.STANDARD["toughness"], P.STANDARD["min_hits"] * heaviest_hit(depth))
     return Monster(archetype=archetype, depth=depth,
                    hp=hp,
                    armor=armor, hit=a["damage"] * standard_hit(depth), cycle=a["cycle"], kind=a["kind"],

@@ -267,11 +267,12 @@ their realm's middle depth, so a realm's first floor holds fewer, relatively str
 ones, for the same budget. Authoring targets come from the **standard monster** at depth `D`, built against the
 reference hero:
 
-- **Health** `= hits_to_kill(D) ×` the expected reference hero's mean hit after the monster's armor, but for every
-  archetype except the gatekeeper at least 1.25 average blows of the heaviest class weapon or opener (`min_hits`), so no
-  class kills ordinary monsters with one routine blow. The archetype multiples follow role targets: on the first floors,
-  with the worn starter, about two hits for a rat, a few for a minion, five or six for a warrior and nearly thirty for the
-  gatekeeper.
+- **Health** `= hits_to_kill(D) ×` the expected reference hero's mean hit after the monster's armor, times `toughness`
+  (0.55) for every archetype except the gatekeeper, but for those at least 1.25 average blows of the heaviest class
+  weapon or opener (`min_hits`), so no class kills ordinary monsters with one routine blow. `toughness` is the horde
+  dial: many monsters that fall quickly, as in Gauntlet and Diablo, rather than a few long fights. The archetype
+  multiples follow role targets: on the first floors, with the worn starter, one or two hits for a rat (`min_hits` sets
+  its health), about two for a minion, three or four for a warrior and nearly thirty for the gatekeeper.
 - **Mean hit** `= hero health / hits_to_die(D) + half the reference hero's armor`, so the reference hero, whose armor
   blocks half its value per hit, dies after `hits_to_die` landed hits.
 - **The difficulty dial:** `hits_to_kill` and `hits_to_die` rise across the run, fitted to the arrival targets with
@@ -342,7 +343,7 @@ them); guard posts (brute and shooter) and vanguards (brute, standard and shoote
 add lone fodder, standard pairs and trios, lone swarmers, swarmer pairs and fodder trios. Each pack has a depth range in
 `params.PACKS`. Gatekeeper floors spend a share of the budget (`boss_budget_share`), then the gatekeeper. The simulator
 fills a floor as the game does: it draws by weight among the eligible packs the remaining budget affords, until none is
-affordable or the floor holds 32 monsters, so a floor ends less than its cheapest pack below its budget. The game also
+affordable or the floor holds 64 monsters, so a floor ends less than its cheapest pack below its budget. The game also
 skips packs that would take a monster past its `MaximumPerFloor` (the Nymph: one a floor); the model's packs are
 archetypes and do not see that, so a Prison floor may leave up to a lone Nymph's cost unspent that the model spends.
 
@@ -355,12 +356,25 @@ The game spends the same budget through the realm's encounter table, whose entri
 growth for each depth deeper. That closed form stays within about 20% of the model's cost at the depths a monster
 spawns. A pack spawns together in one room.
 
-The budget is sized to **attrition** (`params.ATTRITION`, `simulate.py fit`): a regular hero without potions, averaged
-over the classes, loses a set share of max health on an ordinary floor and more on a gatekeeper floor (its packs, traps
-and gatekeeper). Packs cost in proportion to the budget they spend; traps, gauntlets and gatekeepers do not, so `fit`
-solves for the budget line and the gatekeeper floor's share from the class-mean costs at every depth, then reports the
-arrival odds. Fodder and swarmers hit softly, so a floor holds many of them. Healing is not sized to refill the
-attrition: potions stay scarce, so the hero runs down over a realm and the fountains and gatekeepers set the rhythm.
+The budget is measured against **attrition** (`params.ATTRITION`, `simulate.py fit`): a regular hero without potions,
+averaged over the classes, loses a set share of max health on an ordinary floor and more on a gatekeeper floor (its
+packs, traps and gatekeeper). Packs cost in proportion to the budget they spend; traps, gauntlets and gatekeepers do
+not, so `fit` solves for the budget line and the gatekeeper floor's share from the class-mean costs at every depth, then
+reports the arrival odds. Fodder and swarmers hit softly, so a floor holds many of them. Healing is not sized to refill
+the attrition: potions stay scarce, so the hero runs down over a realm and the fountains and gatekeepers set the rhythm.
+
+**Horde density** (2026-12-08, awaiting a playtest): the budget is set for how many monsters a floor holds rather than
+fitted. Three dials make floors play like Gauntlet's and Diablo's hordes, each one line to tune:
+
+- `FLOOR["budget"]` (20 → 30 standard fights) holds about twice the monsters of the (7.1, 10.7) last fitted, 18 to 32 a
+  floor in the model. Twice that budget alone gave 1.45 times the monsters, as rats sit on `min_hits` and so cost more
+  standard fights than before. `max_monsters` (64) only keeps a runaway draw in check.
+- `STANDARD["toughness"]` (0.55) cuts ordinary monsters' health; gatekeepers keep theirs.
+- Each nest scene's `SpawnInterval`, `MaximumAlive` and `TotalSummons` ([level design](level-design.md#encounters));
+  the model does not play nests.
+
+At the regular skill an ordinary floor then costs the classes 53–55% of their health (before, 36–39%) and a gatekeeper
+floor 57–70% (49–63%), still under `ATTRITION`, whose fit would raise the budget to 24 → 33.
 
 **Traps** (`params.TRAPS`) count toward attrition. A floor places a few hidden traps (`MapGenerator.MinTraps..MaxTraps`,
 audited); playtests measured how often a trap springs on the hero, before the spike plate's trigger shrank to its holes,
@@ -512,10 +526,9 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
 All items of one kind and tier get the same numbers, so variety within a tier has to come from affixes, guards,
 weight or attack patterns.
 
-**The monsters are eased on purpose.** They were derived against an earlier, sparser loot supply and deliberately not
-re-derived after floors grew denser, so the game plays easier than the targets; `audit` lists the gap. The threat
-profile's `CostGrowth` and the XP ladder stay with the eased monsters, since their targets assume re-derived ones, while
-the floor budget follows `fit`.
+**Monsters, the threat profile and the XP ladder are derived together.** The horde cut (2026-12-08) re-derived all
+three on the current loot supply. The Garrison's plague rat and spiderling placements split the model's rat pack and
+horde weights between them, which `audit` lists as off target.
 
 ## Calibration
 
@@ -579,8 +592,8 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
 2. **Re-key the arrival targets** (`TARGETS`, and `XP["level_by_depth"]` if needed) to the current realms: the first
    gatekeeper on depth 5 and the win after depth 25.
 3. **The Garrison's depths.** Its ordinary monsters are authored for depth 2 and the Warden for depth 3, from the
-   three-floor realm, against the model's depths 3 and 5; `audit` notes them. They move when the monsters are next
-   re-derived, which ends the deliberate easing above.
+   three-floor realm, against the model's depths 3 and 5; `audit` notes them. `derive` leaves `BalanceDepth` alone, so
+   moving them is a choice of its own.
 4. **First-drop pacing.** Pick the loot change that keeps the first weapon found a 10–20% upgrade over the worn starter:
    floor 1–2 weapons rolling mostly Poor or Normal, or tier 1 dropping from depth 2. A stronger starter is ruled out;
    gatekeepers already drop their own tier.

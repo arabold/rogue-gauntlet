@@ -20,11 +20,16 @@ LEVEL_CAP = 25
 
 # --- Difficulty dial: the standard monster against the reference hero ---------------------------
 STANDARD = dict(
-    hits_to_kill=(5.5, 7.0),   # landed reference sword hits (no crit) to kill a standard monster; misses come on top
+    hits_to_kill=(5.5, 7.0),   # landed reference sword hits (no crit) to kill a gatekeeper-tough standard monster; misses come on top
     hits_to_die=(19.0, 30.0),   # standard monster hits (after the hero's armor) to kill the reference hero
     spread=0.35,               # damage range is mean * (1 -/+ spread)
-    # Ordinary monsters (not gatekeepers) hold at least this many average hits of the heaviest class weapon at their
-    # authored depth, so a one-blow kill takes a high roll or a crit instead of being routine.
+    # Horde dial (2026-12-08): ordinary monsters (not gatekeepers) hold this share of the health `hits_to_kill` gives,
+    # so a floor of many quick kills, as in Gauntlet and Diablo, replaces a few long fights. FLOOR's budget doubled
+    # with it. Gatekeepers keep their whole health. 1.0 restores the monsters before the horde cut.
+    toughness=0.55,
+    # Ordinary monsters hold at least this many average hits of the heaviest class weapon at their authored depth,
+    # so a one-blow kill takes a high roll or a crit instead of being routine. It sets the frailest monsters' health
+    # (rats) below about toughness 0.7.
     min_hits=1.25,
 )
 
@@ -407,9 +412,12 @@ LAUNCHERS = dict(first_depth=2, chance=0.35, lane_fit=0.9, hits=0.75, damage=0.0
 HAZARDS = dict(per_run=2.5, first_depth=2, hits=1.0, rooms=dict(dart=1, fireball=1, blade=1),
                damage=dict(dart=0.05, blade=0.08))
 FLOOR = dict(
-    budget=(7.1, 10.7),        # standard-monster equivalents per floor, packs costed as groups (`fit` sizes it)
+    # Standard-monster equivalents per floor, packs costed as groups. Horde dial (2026-12-08): about twice the monsters
+    # per floor of the (7.1, 10.7) `fit` sized before STANDARD's toughness cut. Twice that budget gave only 1.45 times
+    # the monsters, as rats sit on `min_hits` and so cost more standard fights than before.
+    budget=(20.0, 30.0),
     boss_budget_share=0.50,    # a boss floor spends this share of the budget before the boss (`fit` sizes it)
-    max_monsters=32,           # a floor stops adding packs once it holds this many (EncounterCatalog.MaximumMonsters)
+    max_monsters=64,           # a floor stops adding packs once it holds this many (EncounterCatalog.MaximumMonsters)
     clear_share=0.9,           # share of each floor's monsters an average hero kills
 )
 SUPPLY = dict(

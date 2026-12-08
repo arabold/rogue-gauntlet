@@ -9,8 +9,11 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 	[Export] public HealthComponent HealthComponent { get; set; }
 	[Export] public HurtBoxComponent HurtBoxComponent { get; set; }
 	[Export] public PackedScene MinionScene { get; set; }
+	/// <summary>The most of its minions alive at once: the size of the horde it keeps up.</summary>
 	[Export] public int MaximumAlive { get; set; } = 2;
+	/// <summary>Minions it releases before it runs dry.</summary>
 	[Export] public int TotalSummons { get; set; } = 4;
+	/// <summary>Seconds between releases while the hero is near and the nest revealed.</summary>
 	[Export] public double SpawnInterval { get; set; } = 5;
 	[Export] public float ActivationRange { get; set; } = 18;
 	public int SummonsReleased { get; private set; }
