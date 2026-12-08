@@ -49,12 +49,12 @@ public class WorldEffectLifecycleTest
 		AssertObject(mesh.MaterialOverlay).IsSame(overlay);
 	}
 	[TestCase]
-	public void ActivationBurstsIncludeTheirParticleTailsWithinOneSecond()
+	public void ActivationBurstsIncludeTheirParticleTailsWithinTwoSeconds()
 	{
 		foreach (string id in new[] { "healing", "mana", "strength", "level_up" })
 		{
 			var instance = AutoFree(Definition(id).Scene.Instantiate<WorldEffectInstance>());
-			AssertFloat(instance.Duration + instance.ExitTime).IsLess(1);
+			AssertFloat(instance.Duration + instance.ExitTime).IsLess(2);
 			foreach (var emitter in instance.Emitters) AssertBool(emitter.Lifetime <= instance.ExitTime).IsTrue();
 		}
 	}

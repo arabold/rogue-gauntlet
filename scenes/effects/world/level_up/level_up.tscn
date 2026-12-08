@@ -3,10 +3,10 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
 
 [node name="LevelUp" instance=ExtResource("base")]
-Duration = 0.62
-ExitTime = 0.35
+Duration = 1.3
+ExitTime = 0.6
 Tint = Color(1, 0.78, 0.22, 1)
 Highlight = Color(1, 0.98, 0.82, 1)
 Brightness = 1.85
 LightEnergy = 1.35
-VisualScale = 1.35
+VisualScale = 1.5
