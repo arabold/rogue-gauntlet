@@ -77,17 +77,21 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 	/// <summary>
 	/// Each element's resistance by <see cref="DamageElement"/> (<see cref="ResistanceRules"/>): a fraction of its damage
-	/// withheld and twice that of its effects' doses; negative is a weakness. The actor's stats set them; physical stays 0.
+	/// withheld and twice that of its effects' doses; negative is a weakness. The actor's stats set them; physical and
+	/// arcane stay 0.
 	/// </summary>
 	private readonly float[] _resistances = new float[System.Enum.GetValues<DamageElement>().Length];
 
-	/// <summary>The resistance to <paramref name="element"/>; physical damage has none.</summary>
-	public float Resistance(DamageElement element) => _resistances[(int)element];
+	/// <summary>The resistance to <paramref name="element"/>; physical damage and arcane have none.</summary>
+	public float Resistance(DamageElement element) => ResistanceRules.CanResist(element) ? _resistances[(int)element] : 0;
 
-	/// <summary>Sets the resistance to <paramref name="element"/>, within <see cref="ResistanceRules"/>' limits.</summary>
+	/// <summary>
+	/// Sets the resistance to <paramref name="element"/>, within <see cref="ResistanceRules"/>' limits; ignored for an
+	/// element nothing resists.
+	/// </summary>
 	public void SetResistance(DamageElement element, float resistance)
 	{
-		if (ResistanceRules.Stat(element) != null) _resistances[(int)element] = ResistanceRules.Clamp(resistance);
+		if (ResistanceRules.CanResist(element)) _resistances[(int)element] = ResistanceRules.Clamp(resistance);
 	}
 
 	public override void _ExitTree() => ClearDebugDraw();

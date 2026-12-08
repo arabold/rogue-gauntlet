@@ -38,8 +38,8 @@ public static class GamePalette
 	public static Color ElementWater => Get("element_water");
 	public static Color ElementAir => Get("element_air");
 	public static Color ElementEarth => Get("element_earth");
-	/// <summary>The spells without an element: magic missile, teleport, paralysis.</summary>
-	public static Color Arcane => Get("arcane");
+	/// <summary>Arcane, the element nothing resists; also the cast flare of a spell without an element.</summary>
+	public static Color ElementArcane => Get("element_arcane");
 
 	public static Color FeedInfo => Get("feed_info");
 	public static Color FeedDiscovery => Get("feed_discovery");
@@ -97,11 +97,12 @@ public static class GamePalette
 		DamageElement.Earth => ElementEarth,
 		DamageElement.Air => ElementAir,
 		DamageElement.Water => ElementWater,
+		DamageElement.Arcane => ElementArcane,
 		_ => Colors.White,
 	};
 
-	/// <summary>A spell's own color: its element's, or arcane for a spell without one.</summary>
-	public static Color Spell(DamageElement element) => element == DamageElement.None ? Arcane : Element(element);
+	/// <summary>A spell's own color: its element's, or arcane's for a spell without one.</summary>
+	public static Color Spell(DamageElement element) => element == DamageElement.None ? ElementArcane : Element(element);
 
 	public static Color Feed(LogSeverity severity) => severity switch
 	{

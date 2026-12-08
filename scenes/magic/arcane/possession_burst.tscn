@@ -4,9 +4,9 @@
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_shell.gdshader" id="shell_shader"]
 [ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_possession_ramp.tres" id="ramp"]
+[ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_possession_ramp.tres" id="ramp"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
-[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_possession_spark_life.tres" id="spark_life"]
+[ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_possession_spark_life.tres" id="spark_life"]
 
 [sub_resource type="ShaderMaterial" id="shell_material"]
 shader = ExtResource("shell_shader")
@@ -73,7 +73,7 @@ draw_pass_1 = SubResource("mote_quad")
 
 [node name="Light" type="OmniLight3D" parent="."]
 position = Vector3(0, 1.1, 0)
-light_color = Color(0.24, 0.94, 0.4, 1)
+light_color = Color(0.56, 0.36, 1, 1)
 light_energy = 1.4
 light_specular = 0.7
 omni_range = 3.5

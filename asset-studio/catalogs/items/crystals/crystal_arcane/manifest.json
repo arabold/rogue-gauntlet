@@ -1,0 +1,163 @@
+{
+  "key": "crystals/crystal_arcane",
+  "inputs": "1e6f54b80d862b244404f539a9d3f32261560ee9f4ac2b3613fd629c378071ed",
+  "files": {
+    "crystal_arcane.glb": "e5c0c86c79cef2c63ecc42bb0774e2522a3be8cb3ca9778ad4178ee18c58ac42",
+    "lineup.png": "23df176d346197c99a94fd205755412387259015851614184be3b95cf4cf4f58"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 76,
+      "bounds": [
+        [
+          -0.2113979160785675,
+          0.0,
+          -0.16225717961788177
+        ],
+        [
+          0.2113979160785675,
+          0.7200000286102295,
+          0.16225717961788177
+        ]
+      ],
+      "dimensions": [
+        0.422795832157135,
+        0.7200000286102295,
+        0.32451435923576355
+      ],
+      "materials": 3,
+      "textures": [
+        [
+          128,
+          256
+        ]
+      ],
+      "topology": {
+        "components": 1,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.05071899192681129
+      },
+      "host_fit": null,
+      "warnings": [],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Crystal Arcane",
+      "backend": "procedural",
+      "builder": "crystal",
+      "design": {
+        "kind": "arcane"
+      },
+      "color_mode": "character",
+      "topology": "closed_surface",
+      "crease": 5,
+      "placement": {
+        "pivot": "ground",
+        "scale": 1.0
+      },
+      "budget": {
+        "triangles": 400,
+        "materials": 4,
+        "texture_size": 512
+      },
+      "colors": {
+        "deep": [
+          72,
+          30,
+          150
+        ],
+        "body": [
+          148,
+          92,
+          236
+        ],
+        "glow": [
+          206,
+          176,
+          255
+        ]
+      },
+      "materials": {
+        "deep": {
+          "metallic": 0.12,
+          "roughness": 0.14,
+          "crease": 5,
+          "ramp": [
+            [
+              120,
+              72,
+              210
+            ],
+            [
+              40,
+              14,
+              96
+            ],
+            [
+              72,
+              30,
+              150
+            ]
+          ]
+        },
+        "body": {
+          "metallic": 0.08,
+          "roughness": 0.16,
+          "crease": 5,
+          "ramp": [
+            [
+              204,
+              170,
+              255
+            ],
+            [
+              92,
+              46,
+              176
+            ],
+            [
+              148,
+              92,
+              236
+            ]
+          ]
+        },
+        "glow": {
+          "emissive": true,
+          "flat": false,
+          "metallic": 0.05,
+          "roughness": 0.16,
+          "crease": 5,
+          "ramp": [
+            [
+              226,
+              206,
+              255
+            ],
+            [
+              150,
+              104,
+              236
+            ],
+            [
+              206,
+              176,
+              255
+            ]
+          ]
+        }
+      },
+      "export": {
+        "glb": "res://assets/custom-items/crystals/crystal_arcane.glb"
+      },
+      "provenance": {
+        "kind": "studio_original",
+        "quality_notes": "Arcane spell crystal: shared upright emerald-cut gem with a violet palette in the arcane band (GamePalette element_arcane #9e59f2)."
+      }
+    }
+  }
+}

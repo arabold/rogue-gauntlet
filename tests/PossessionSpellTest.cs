@@ -8,7 +8,8 @@ using static GdUnit4.Assertions;
 /// <summary>
 /// Possession converts non-boss enemies onto the player's side with a green surface appearance, ignores bosses,
 /// prevents friendly fire from the player, makes monsters fight each other, and reverts cleanly when its seconds run out,
-/// whatever becomes of the focus that cast it.
+/// whatever becomes of the focus that cast it. A boss refuses it as loss of control, yet Life Drain, the other arcane
+/// spell, still drains it.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class PossessionSpellTest
@@ -79,6 +80,14 @@ public partial class PossessionSpellTest
 		AssertBool(ally.IsPossessed).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !ally.IsPossessed && !second.IsPossessed, 8.0f);
 		AssertObject(ally.ResolveDamage(in playerContact).Outcome).IsEqual(DamageOutcome.Damaged);
+
+		// The other arcane spell takes no control, so the boss that shrugged off possession is drained like any monster.
+		var drain = TestFactories.GetSpell<LifeDrainSpell>(harness, "Life Drain");
+		float bossHealth = boss.HealthComponent.CurrentHealth;
+		AssertBool(TestFactories.CastSpell(harness, drain.DisplayName, 1)).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertFloat(boss.HealthComponent.CurrentHealth).IsLess(bossHealth);
+		drain.Cancel();
 	}
 
 	[TestCase]

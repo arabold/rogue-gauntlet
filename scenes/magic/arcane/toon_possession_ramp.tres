@@ -3,7 +3,7 @@
 [sub_resource type="Gradient" id="possession_bands"]
 interpolation_mode = 0
 offsets = PackedFloat32Array(0, 0.3, 0.62, 0.86, 1)
-colors = PackedColorArray(0.05, 0.34, 0.14, 1, 0.12, 0.68, 0.28, 1, 0.28, 0.92, 0.42, 1, 0.68, 0.98, 0.62, 1, 0.92, 1, 0.88, 1)
+colors = PackedColorArray(0.16, 0.06, 0.46, 1, 0.34, 0.14, 0.8, 1, 0.56, 0.36, 1, 1, 0.78, 0.66, 1, 1, 0.95, 0.92, 1, 1)
 
 [resource]
 gradient = SubResource("possession_bands")

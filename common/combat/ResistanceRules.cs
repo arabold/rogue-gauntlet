@@ -5,6 +5,7 @@ using System;
 /// its effects' doses (1 − 2 × resistance), never below nothing, so at −50% a defender takes 1.5× the damage and twice
 /// the dose ("Weak") and at +50% half the damage and no effect at all ("Resisted"). A lasting effect's dose is its
 /// seconds; its ticks take nothing more. Physical damage has no resistance: armor is its defense (<see cref="ArmorRules"/>).
+/// Arcane has none either, and no defense but a ward: it is the one element nothing resists or is weak to.
 /// </summary>
 public static class ResistanceRules
 {
@@ -15,7 +16,10 @@ public static class ResistanceRules
 	/// <summary>The widest resistance or weakness a monster is authored with: monsters are never immune.</summary>
 	public const float MonsterLimit = 0.5f;
 
-	/// <summary>Each element a resistance can name, with the stat that resists it: the one list a new element joins.</summary>
+	/// <summary>
+	/// Each element a resistance can name, with the stat that resists it: the one list a resistible element joins.
+	/// Arcane never joins it (<see cref="CanResist"/>).
+	/// </summary>
 	private static readonly (DamageElement Element, StatType Stat)[] Resistances =
 	[
 		(DamageElement.Fire, StatType.FireResistance),
@@ -27,13 +31,20 @@ public static class ResistanceRules
 	/// <summary>The elements a resistance can name.</summary>
 	public static readonly DamageElement[] Elements = Array.ConvertAll(Resistances, entry => entry.Element);
 
-	/// <summary>The stat that resists <paramref name="element"/>; null for physical damage.</summary>
+	/// <summary>The stat that resists <paramref name="element"/>; null for physical damage and arcane.</summary>
 	public static StatType? Stat(DamageElement element)
 	{
+		if (!CanResist(element)) return null;
 		foreach (var (candidate, stat) in Resistances)
 			if (candidate == element) return stat;
 		return null;
 	}
+
+	/// <summary>
+	/// Whether an actor can resist <paramref name="element"/> at all. Physical damage meets armor instead, and arcane
+	/// meets nothing: every resistance to it reads 0, whatever a monster, gear or a potion would set.
+	/// </summary>
+	public static bool CanResist(DamageElement element) => element is not (DamageElement.None or DamageElement.Arcane);
 
 	public static bool IsResistance(StatType stat)
 	{

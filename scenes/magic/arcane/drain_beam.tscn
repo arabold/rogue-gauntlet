@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/magic/shared/DrainBeamVisual.cs" id="root"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/earth/drain_beam.gdshader" id="beam_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/arcane/drain_beam.gdshader" id="beam_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/earth/toon_drain_ramp.tres" id="ramp"]
+[ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_drain_ramp.tres" id="ramp"]
 [ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 
 [sub_resource type="ShaderMaterial" id="beam_material"]
@@ -46,7 +46,7 @@ cast_shadow = 0
 mesh = SubResource("orb_mesh")
 
 [node name="Light" type="OmniLight3D" parent="."]
-light_color = Color(0.95, 0.24, 0.42, 1)
+light_color = Color(0.62, 0.26, 1, 1)
 light_energy = 1.2
 light_specular = 0.6
 omni_range = 4.5

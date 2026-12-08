@@ -2,16 +2,16 @@
 
 [ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="script"]
 [ext_resource type="Texture2D" path="res://scenes/magic/badges/area.svg" id="badge"]
-[ext_resource type="PackedScene" path="res://scenes/magic/water/possession_spell.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://scenes/magic/arcane/possession_spell.tscn" id="scene"]
 [ext_resource type="Resource" path="res://scenes/magic/spells/spell_cast.tres" id="cast"]
 
 [resource]
 script = ExtResource("script")
 DisplayName = "Possession"
 ItemTitle = "of Possession"
-Element = 4
+Element = 5
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(26, 29, 63, 68, 73)
+ManaCostByLevel = PackedFloat32Array(28, 31, 67, 73, 78)
 Cast = ExtResource("cast")
 Badge = ExtResource("badge")
 metadata/_custom_type_script = ExtResource("script")

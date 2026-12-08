@@ -240,6 +240,13 @@ stronger two-handed weapon than its best one-handed one.
     already make Vulnerable, as Vulnerable never counts twice.
   - **What Vulnerable raises of the cast itself:** the mark or freeze lands with a monster's first contact, so each
     later contact on it and the burn the first one lit land half again (`spells.raised`).
+  - **An element nothing resists:** a cast of fire, earth, air or water is priced on a monster that neither resists
+    nor is weak to it, while an arcane cast (Life Drain, Possession) always lands whole, so it is worth what the other
+    four lose to resistance on the average monster besides (`spells.sure`): each monster definition's positive
+    resistance r withholds r of their damage and 2r of their doses (`spells.resisted`), about 3% and 7% on the
+    2026-12 roster, so an arcane cast's damage and its control and mark are worth that much more. Weaknesses
+    are not credited: an element some monsters resist is worth less per mana than one nobody does, whatever else is
+    weak to it (a design rule, unmeasured). The simulator plays no resistances, so it does not see this premium.
 
   No cast costs more than half the Mage's pool where its level drops. `derive` builds every spell's levels from one
   base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at

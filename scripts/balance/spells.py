@@ -4,7 +4,8 @@ one cast is worth in the model's currency: focus hits, the hit of the wand or st
 each contact's damage scale times the contacts `n` monsters take (a direct hit on each struck monster, its splash
 share on the others), plus its burns, the monster-seconds its crowd control keeps monsters from attacking (a freeze, a
 chill, a push, a wall), the harder hits on what it holds (the punish window), the damage its ward soaks and the missile
-damage its mark adds and the damage a drain heals, at MAGIC's exchange rates. `derive` prices every spell from that one
+damage its mark adds and the damage a drain heals, at MAGIC's exchange rates, and an arcane spell, which nothing resists,
+the share the four other elements lose to resistance besides (`sure`). `derive` prices every spell from that one
 budget (`mana`) on the expected pack, `audit` compares it with one monster (`lone`), and the simulator casts the Mage's
 spell through `strikes`.
 """
@@ -40,6 +41,9 @@ STATE_KINDS = {"Stunned": "freeze", "Slowed": "chill", "Vulnerable": "mark", "Po
 PRICED = ("burn", "freeze", "chill", "mark", "push", "stagger", "possess")
 # The `values` key of a derive trial's series for the entry its level rules dose (SPELL_LEVELS `dose`).
 EFFECT = "effect"
+# The elements a monster may resist (ResistanceRules.Resistances), and Arcane, which nothing resists.
+RESISTED = ("Fire", "Earth", "Air", "Water")
+ARCANE = "Arcane"
 
 
 @dataclass(frozen=True, eq=False)
@@ -90,6 +94,7 @@ class Spell:
     combat: R.Section
     entries: tuple = ()        # its effect list, in order (Entry)
     delivered: dict = field(default_factory=dict)  # the keys its delivery declares, to that delivery's (file, section)
+    element: str = "None"      # its DamageElement, by name
 
     def source(self, key: str) -> tuple[R.TextResource, R.Section]:
         """Where `key` is authored: in the definition's delivery for a key the delivery declares, else the definition."""
@@ -140,6 +145,18 @@ class Spell:
     def amount(self, kind: str, level: int) -> float:
         """Its `kind` entries' amount at `level`, each times its chance: a push's metres, a stagger's poise."""
         return sum(e.chance * self.dose(e, level) for e in self.of(kind))
+
+    def sure(self, effects: bool = False) -> float:
+        """
+        What an arcane cast is worth over the same cast of another element: the elements monsters resist lose
+        `resisted`'s share of their damage (or, for `effects`, of their effects' doses) on the average monster, which an
+        arcane cast keeps, as nothing resists it. 1 for any other element, whose worth stays priced on a monster that
+        neither resists it nor is weak to it.
+        """
+        if self.element != ARCANE:
+            return 1.0
+        damage, dose = resisted()
+        return 1 / (1 - (dose if effects else damage))
 
     @property
     def defense(self) -> bool:
@@ -356,20 +373,22 @@ class Spell:
         """
         What one cast's crowd control is worth on `n` monsters of `archetype`, in focus hits: its `stall` at
         `stall_worth`, its poise breaks (`breaks`) at `break_worth`, and the harder hits on what it holds, which is
-        Vulnerable meanwhile (`punish_worth`). A gatekeeper resists the freeze and the push.
+        Vulnerable meanwhile (`punish_worth`). A gatekeeper resists the freeze and the push. An arcane cast's control
+        is at its premium (`sure`).
         """
         return (self.stall(level, n, resists=archetype == "boss") * stall_worth(n)
                 + break_worth(archetype, n, self.breaks(level, n, archetype))
-                + punish_worth(self.held(level, n, archetype)))
+                + punish_worth(self.held(level, n, archetype))) * self.sure(effects=True)
 
     def mark(self, level: int, n: float, archetype: str = "standard") -> float:
         """
         What one cast's mark adds in focus hits: the harder hits (`punish_worth`) of the seconds it keeps the average
         monster Vulnerable beyond what the cast's holds already do, as a freeze or a stagger is Vulnerable too and
-        Vulnerable never counts twice. It does not grow with the pack, as the missiles strike one monster at a time.
+        Vulnerable never counts twice. It does not grow with the pack, as the missiles strike one monster at a time. An
+        arcane cast's mark is at its premium (`sure`).
         """
         held = self.held(level, n, archetype)
-        return punish_worth(max(held, self.marked(level))) - punish_worth(held)
+        return (punish_worth(max(held, self.marked(level))) - punish_worth(held)) * self.sure(effects=True)
 
     def raised(self, level: int, n: float, radius: float = None) -> float:
         """
@@ -392,7 +411,8 @@ class Spell:
     def damage(self, level: int, n: float, radius: float = None) -> float:
         """
         The damage one cast deals `n` monsters, in focus hits: its contacts, its burns, what its Vulnerable raises
-        (`raised`), a ward's soak (`soak_worth`) and reflection, and what a drain heals (`heal_worth`).
+        (`raised`), a ward's soak (`soak_worth`) and reflection, and what a drain heals (`heal_worth`); an arcane
+        cast's at its premium (`sure`).
         """
         dealt = self.at("DamageScaleByLevel", level) * self.contacts(level, n, radius)
         worth = dealt + self.burn(level, n, radius) + self.raised(level, n, radius)
@@ -400,7 +420,7 @@ class Spell:
             worth += self.values["LifeStealFraction"] * dealt * heal_worth(level)
         if self.kind == "MagicGuardDefinition":
             worth += self.at("CapacityScaleByLevel", level) * (soak_worth(level) + self.at("ReflectionByLevel", level))
-        return worth
+        return worth * self.sure()
 
     def value(self, level: int, n: float) -> float:
         """What one cast is worth on a pack of `n` standard monsters, in focus hits."""
@@ -417,6 +437,28 @@ class Spell:
     def mana(self, level: int) -> float:
         """Mana per cast: its worth on the expected pack (MAGIC `pack`) over the budget, in whole points."""
         return max(1.0, round(self.value(level, P.MAGIC["pack"]) / P.MAGIC["budget"]))
+
+
+@functools.cache
+def resisted() -> tuple[float, float]:
+    """
+    The shares of a resistible element's damage and of its effects' doses lost to resistance on the average monster:
+    each monster definition's resistance r to each element of RESISTED withholds r of the damage and 2r of a dose, all
+    of it at most (ResistanceRules). Weaknesses are not credited back, by design and unmeasured: an element some
+    monsters resist is worth less per mana than one nobody resists, whatever else is weak to it.
+    """
+    damage = dose = 0.0
+    count = 0
+    for path in sorted(R.ROOT.glob("scenes/enemies/*/*_definition.tres")):
+        if "templates" in path.parts:
+            continue
+        f = R.load(path)
+        for element in RESISTED:
+            r = max(0.0, f.get(f.main, f"{element}Resistance", 0.0) or 0.0)
+            damage += min(1.0, r)
+            dose += min(1.0, 2 * r)
+            count += 1
+    return (damage / count, dose / count) if count else (0.0, 0.0)
 
 
 def missile_rate(kind: str = None) -> float:
@@ -686,5 +728,6 @@ def catalog() -> dict[str, Spell]:
             values |= {key: xf.get(xs, key) for key in delivered}
         spells[path.stem] = Spell(name=path.stem, title=f.get(f.main, "DisplayName") or path.stem, kind=df.script_class,
                                   values=values, duration=duration, file=f, section=f.main, combat_file=df, combat=ds,
-                                  entries=entries(df, ds), delivered=delivered)
+                                  entries=entries(df, ds), delivered=delivered,
+                                  element=R.csharp_enum("DamageElement")[f.get(f.main, "Element") or 0])
     return spells

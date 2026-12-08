@@ -282,7 +282,7 @@ _ENUM = re.compile(r"enum\s+(\w+)\s*\{(.*?)\}", re.S)
 def _csharp_enums() -> dict[str, list[str]]:
     """Every C# enum's members in declaration order, read once; the first declaration of a name wins."""
     enums = {}
-    for path in sorted(ROOT.glob("scenes/**/*.cs")) + sorted(ROOT.glob("scripts/**/*.cs")):
+    for path in [path for folder in ("scenes", "scripts", "common") for path in sorted(ROOT.glob(f"{folder}/**/*.cs"))]:
         for name, members in _ENUM.findall(path.read_text()):
             body = " ".join(line.split("//")[0] for line in members.splitlines())  # one line or several
             enums.setdefault(name, [member.split("=")[0].strip() for member in body.split(",") if member.strip()])

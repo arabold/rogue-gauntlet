@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/MuzzleBurstEffect.cs" id="1_muzzle"]
+
+[node name="StaffMuzzleBurstArcane" type="Node3D"]
+script = ExtResource("1_muzzle")
+Lifetime = 0.4
+CoreColor = Color(0.85, 0.72, 1, 0.88)
+AccentColor = Color(0.58, 0.18, 1, 0.72)
+EmissionEnergy = 3.8
+SparkCount = 12
+Radius = 0.46
+UpdateInterval = 0.05
