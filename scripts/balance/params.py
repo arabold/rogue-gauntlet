@@ -154,7 +154,10 @@ WEAPONS = {
 #   wards' mean matches the Mage's attack spell at that level's depths (`simulate.py spells`): one 3.2 left the wards
 #   at 0.60-0.92 of the class mean, strongest at depth; Storm Ward's stagger still runs about 8% strong.
 # - `serpent_touches`: how often the Fire Serpent's flames touch each monster in reach; `wall_presence`: the share of
-#   the Ice Wall's life a monster spends pressing on it. Both are unmeasured.
+#   the Ice Wall's life a monster spends pressing on it; `tornado_touches`: how often each of Whirlwind's tornadoes
+#   touches each monster closing in, about one pass in its 5.5 s of circling; `fire_wall_touches`: how often the Fire
+#   Wall's flames touch a monster crossing it, its 1.25 m strip and two body edges at a walk against 0.5 s ticks. All
+#   are unmeasured.
 # - `cast`: the seconds a cast takes (MagicStaff.SecondaryPerformDuration).
 # - `cap`: no cast is worth more than this share of the Mage's pool where its level drops, so a full pool holds two;
 #   `derive` builds each level to fit it (SPELL_RULES).
@@ -162,6 +165,7 @@ WEAPONS = {
 #   it: aimed spells (`aimed`) and area spells with their mark (`area`).
 MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.6, slowed=0.5, deceleration=16.0, room=5.15,
              soak=(3.4, 3.8, 4.7, 5.1, 5.2), cast=0.36, serpent_touches=2.0, wall_presence=0.5, projectile=0.2,
+             tornado_touches=1.5, fire_wall_touches=2.0,
              lone=dict(aimed=0.5, area=0.4))
 
 # The level rules (docs/balance-model.md#gear), which `derive` builds every spell's level series from:
@@ -200,6 +204,9 @@ SPELL_LEVELS = {
     "thunderstorm":    dict(dose=dict(effect=2.5), steps=dict(DamageScaleByLevel=0.01)),
     "tremor":          dict(count=("WavesByLevel", 1), dose=dict(effect=30.0)),
     "fire_serpent":    dict(dose=dict(effect=2.0)),
+    "fire_wall":       dict(dose=dict(effect=2.0)),
+    "whirlwind":       dict(count=("CountByLevel", 1), dose=dict(effect=0.6)),
+    "life_drain":      dict(count=("BeamsByLevel", 1)),
     "gust":            dict(dose=dict(effect=3.0)),
     "frost_nova":      dict(count=("WavesByLevel", 1), dose=dict(effect=1.0)),
     "hailstorm":       dict(density=1.09, dose=dict(effect=1.0)),

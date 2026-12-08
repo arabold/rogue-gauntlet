@@ -62,7 +62,7 @@ public static class MonsterSceneValidator
 				&& Object<Node>(indicator, "Health") == health && Object<Node>(indicator, "Effects") == effects && effects != null
 				&& Object<Node>(indicator, "HeldStatus") == frozen && Object<Resource>(indicator, "Appearance") != null,
 				"IncapacitatedIndicator: bind this actor's status, gate, health, effect host and frozen status, and assign its appearance.");
-		foreach (string name in new[] { "IronSkinStatus", "StoneSkinStatus" })
+		foreach (string name in new[] { "IronSkinStatus", "StoneSkinStatus", "PossessedStatus" })
 		{
 			var status = Object<Node>(actor, name);
 			if (status != null)

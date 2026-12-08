@@ -8,8 +8,8 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class AttackController : Node, IParryInterruptible
 {
-	private static readonly StringName PlayerGroup = "player";
-	private static readonly StringName EnemyGroup = "enemy";
+	/// <summary>Scratch list the target searches reuse, so aiming allocates nothing per call.</summary>
+	private readonly List<Node3D> _hostileBuffer = [];
 
 	/// <summary>One completion notification per accepted execution, after releasing its action/pose ownership.</summary>
 	public event System.Action<AttackIdentity, bool> AttackFinished;
@@ -562,7 +562,8 @@ public partial class AttackController : Node, IParryInterruptible
 	private void UpdateIndicator(AttackIndicatorStage stage)
 	{
 		if (Indicator == null || _currentAttack == null || _warning.Shape == AttackWarningShape.None) return;
-		if (!Indicator.Enabled || (_actor is EnemyBase { Invisibility.IsInvisible: true })) { Indicator.Clear(); return; }
+		if (!Indicator.Enabled || (_actor is EnemyBase { Invisibility.IsInvisible: true })
+			|| (_actor is EnemyBase { IsPossessed: true })) { Indicator.Clear(); return; }
 		bool aimed = _warning.Shape == AttackWarningShape.Aimed;
 		Vector3 origin = _actor.GlobalPosition;
 		Vector3 direction = HasCommittedFacing ? CommittedFacing : GetActorForward();
@@ -598,8 +599,8 @@ public partial class AttackController : Node, IParryInterruptible
 				origin = GetProjectileOrigin();
 				if (warningTarget != null) direction = GetDirectionToTarget(origin, warningTarget, fallbackHeight);
 			}
-			if (!_actor.IsInGroup(EnemyGroup) || warningTarget is not { } target || !GodotObject.IsInstanceValid(target)
-				|| !target.IsInGroup(PlayerGroup) || (_actor as EnemyBase)?.Invisibility?.IsInvisible == true)
+			if (!CombatAllegiance.IsMonsterHostile(_actor) || warningTarget is not { } target || !GodotObject.IsInstanceValid(target)
+				|| !target.IsInGroup(CombatAllegiance.PlayerGroup) || (_actor as EnemyBase)?.Invisibility?.IsInvisible == true)
 			{ Indicator.Clear(); return; }
 			length = Mathf.Min(length, WorldSight.ClearDistance(_actor.GetWorld3D(), origin, direction, length));
 			if (length <= 0.05f || origin.DistanceTo(target.GlobalPosition) > length + 0.1f)
@@ -902,24 +903,29 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	private Node3D FindReleaseTarget(float range, float aimingAngle, out float fallbackHeight, bool overCover = false)
 	{
-		bool isPlayer = _actor.IsInGroup(PlayerGroup);
-		string targetGroup = isPlayer ? "enemy" : "player";
 		fallbackHeight = 1.0f;
 
-		var target = GetTree().GetNodesInGroup(targetGroup).OfType<Node3D>()
-			.Where(candidate => IsValidAimTarget(candidate) && TestLineOfSight(candidate, range, aimingAngle, overCover))
-			.OrderBy(GetAimAngle)
-			.ThenBy(candidate => _actor.GlobalPosition.DistanceTo(candidate.GlobalPosition))
-			.FirstOrDefault();
-		if (target != null || !isPlayer) return target;
+		var target = FindHostileTarget(range, aimingAngle, overCover);
+		if (target != null || !_actor.IsInGroup(CombatAllegiance.PlayerGroup)) return target;
 
 		fallbackHeight = 0.5f;
-		return GetTree().GetNodesInGroup("damageable").OfType<Node3D>()
+		return GetTree().GetNodesInGroup(CombatAllegiance.DamageableGroup).OfType<Node3D>()
 			.Where(node => node is IDamageable
 				&& IsValidAimTarget(node)
+				&& (node is not EnemyBase || CombatAllegiance.AreHostile(_actor, node))
 				&& TestLineOfSight(node, range, aimingAngle, overCover))
 			.OrderBy(GetAimAngle)
 			.ThenBy(node => _actor.GlobalPosition.DistanceTo(node.GlobalPosition))
+			.FirstOrDefault();
+	}
+
+	private Node3D FindHostileTarget(float range, float aimingAngle, bool overCover)
+	{
+		CombatAllegiance.CollectHostileCandidates(GetTree(), _actor, _hostileBuffer);
+		return _hostileBuffer
+			.Where(candidate => IsValidAimTarget(candidate) && TestLineOfSight(candidate, range, aimingAngle, overCover))
+			.OrderBy(GetAimAngle)
+			.ThenBy(candidate => _actor.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition))
 			.FirstOrDefault();
 	}
 
@@ -930,13 +936,9 @@ public partial class AttackController : Node, IParryInterruptible
 		{
 			var target = enemy.EnemyBehaviorComponent.Target;
 			// The strategy already chose this target; wind-up turns toward it even before the body has rotated.
-			return TestLineOfSight(target, range, 180, overCover) ? target : null;
+			return CombatAllegiance.AreHostile(_actor, target) && TestLineOfSight(target, range, 180, overCover) ? target : null;
 		}
-		StringName group = _actor.IsInGroup(PlayerGroup) ? EnemyGroup : PlayerGroup;
-		return GetTree().GetNodesInGroup(group).OfType<Node3D>()
-			.Where(target => TestLineOfSight(target, range, aimingAngle, overCover))
-			.OrderBy(GetAimAngle).ThenBy(target => _actor.GlobalPosition.DistanceSquaredTo(target.GlobalPosition))
-			.FirstOrDefault();
+		return FindHostileTarget(range, aimingAngle, overCover);
 	}
 
 	/// <summary>One gameplay clock owns tracking, commitment and release; presentation never supplies aim.</summary>
@@ -960,7 +962,8 @@ public partial class AttackController : Node, IParryInterruptible
 		}
 		Vector3 end = _projectileAimOrigin + _projectileAimDirection * _projectileAimLength;
 		// Only incoming shots get warnings. Ordinary depth testing and sight checks avoid revealing shooters through walls.
-		bool visible = _actor.IsInGroup(EnemyGroup) && _projectileAimTarget.IsInGroup(PlayerGroup)
+		bool visible = CombatAllegiance.IsMonsterHostile(_actor)
+			&& _projectileAimTarget.IsInGroup(CombatAllegiance.PlayerGroup)
 			&& (_actor as EnemyBase)?.Invisibility?.IsInvisible != true
 			&& WorldSight.IsClear(_actor.GetWorld3D(), _projectileAimOrigin, end);
 		if (visible) UpdateIndicator(HasCommittedFacing ? AttackIndicatorStage.Committed : AttackIndicatorStage.Aiming);
@@ -1023,8 +1026,8 @@ public partial class AttackController : Node, IParryInterruptible
 			return null;
 		}
 
-		StringName targetGroup = _actor.IsInGroup(PlayerGroup) ? EnemyGroup : PlayerGroup;
-		return GetTree().GetNodesInGroup(targetGroup).OfType<Node3D>()
+		CombatAllegiance.CollectHostileCandidates(GetTree(), _actor, _hostileBuffer);
+		return _hostileBuffer
 			.Where(target => IsValidAimTarget(target) && WithinMeleeAimAssist(target))
 			.OrderBy(GetAimAngle)
 			.ThenBy(target => new Vector2(_actor.GlobalPosition.X, _actor.GlobalPosition.Z)

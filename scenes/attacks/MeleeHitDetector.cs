@@ -109,7 +109,8 @@ public partial class MeleeHitDetector : Node
 				Node3D target = collider is HurtBoxComponent ? collider : collider.GetNodeOrNull<HurtBoxComponent>("HurtBoxComponent") ?? collider;
 				Node owner = target is HurtBoxComponent ? target.GetParent() : target;
 				if (target is not IDamageable || owner == _actor || _actor.IsAncestorOf(owner)
-					|| owner.IsAncestorOf(_actor) || !seen.Add(owner.GetInstanceId())) continue;
+					|| owner.IsAncestorOf(_actor) || (owner is EnemyBase && CombatAllegiance.AreAllied(_actor, owner))
+					|| !seen.Add(owner.GetInstanceId())) continue;
 				if (IsBlocked(space, frame.Origin, target, rid)) { BlockedContacts++; continue; }
 				contacts.Add(target);
 			}

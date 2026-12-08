@@ -14,7 +14,9 @@ public enum ActorState
 	/// <summary>Staggers instead of walking straight (<see cref="ConfusionComponent"/>).</summary>
 	Confused,
 	/// <summary>Unseen (<see cref="InvisibilityComponent"/>).</summary>
-	Invisible
+	Invisible,
+	/// <summary>Fights for the hero (<see cref="EnemyBase.IsPossessed"/>).</summary>
+	Possessed
 }
 
 /// <summary>
@@ -35,8 +37,11 @@ public partial class StateEffect : LastingEffect
 
 	public override bool IsValid => base.IsValid && System.Enum.IsDefined(State);
 
-	/// <summary>Whether the state takes its target out of the fight: Stunned stops it acting, Confused sends it astray.</summary>
-	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused;
+	/// <summary>
+	/// Whether the state takes its target out of the fight: Stunned stops it acting, Confused sends it astray, Possessed
+	/// turns it on its own side.
+	/// </summary>
+	public bool Incapacitates => State is ActorState.Stunned or ActorState.Confused or ActorState.Possessed;
 
 	/// <summary>Refused on a target that shrugs off incapacitation (<see cref="IBuffTarget.ResistsIncapacitation"/>); the hit still lands.</summary>
 	public override bool CanApplyTo(IBuffTarget target) =>
@@ -53,5 +58,5 @@ public partial class StateEffect : LastingEffect
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => State == ActorState.Vulnerable
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
 		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
-			ActorState.Confused => "Confuses", _ => "Turns invisible" }, level);
+			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", _ => "Turns invisible" }, level);
 }

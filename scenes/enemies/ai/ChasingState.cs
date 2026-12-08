@@ -21,6 +21,11 @@ public sealed class ChasingState : IEnemyState
 
 	public EnemyBehaviorState? Update(EnemyContext ctx, double delta)
 	{
+		if (!ctx.IsTargetStillHostile())
+		{
+			ctx.Target = null;
+			return EnemyBehaviorState.Idle;
+		}
 		// An invisible hero is searched for where it vanished.
 		if (ctx.Target is Player { Invisibility.IsInvisible: true } || !ctx.CanReachCurrentTarget())
 		{

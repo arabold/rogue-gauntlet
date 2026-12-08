@@ -250,6 +250,12 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		float finalDamage = ArmorRules.Mitigate(incomingAmount, armor, MinimumDamage, random);
 		armorReduction = Mathf.Max(0, incomingAmount) - finalDamage;
 		if (unaware) Awareness.NoticeAttacker(contact.OwnerNode);
+		// An aware monster that takes a hit it survives turns on whoever struck it (a possessed ally among them).
+		Node attacker = contact.OwnerNode;
+		void NoticeHit()
+		{
+			if (!unaware && !isDefended && !lethal) Awareness?.NoticeHostileAttack(attacker);
+		}
 		// Capture the guard before absorption: the final hit can deplete it but still reflects.
 		var shield = _shield;
 		float absorbed = shield?.Absorb(finalDamage) ?? 0;
@@ -264,6 +270,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (finalDamage <= 0)
 		{
 			if (pushes) MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
+			NoticeHit();
 			return isDefended ? Complete(defenseEval.Outcome, 0f) : Complete(DamageOutcome.Absorbed, 0f);
 		}
 
@@ -272,6 +279,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		EmitSignalDamageTaken(finalDamage, contact.IncomingDirection);
 		// A lethal blow the death guard caught (a golem collapsing) lands like a kill: no reaction, push or statuses.
 		lethal = HealthComponent?.TakeDamage(finalDamage) == true;
+		NoticeHit();
 
 		bool caught = lethal && HealthComponent?.IsDead != true;
 		reactionSuppressed = defenseEval.SuppressHitStun || contact.SuppressHitReaction || caught;
@@ -424,22 +432,22 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			return DamageSourceFlags.None;
 		}
 
-		if (attacker.IsInGroup("player"))
+		if (CombatAllegiance.IsPlayerAllied(attacker))
 		{
 			return DamageSourceFlags.Player;
 		}
 
-		if (attacker.IsInGroup("boss"))
+		if (attacker.IsInGroup(CombatAllegiance.BossGroup))
 		{
 			return DamageSourceFlags.Boss;
 		}
 
-		if (attacker.IsInGroup("enemy"))
+		if (attacker.IsInGroup(CombatAllegiance.EnemyGroup))
 		{
 			return DamageSourceFlags.Enemy;
 		}
 
-		if (attacker.IsInGroup("trap"))
+		if (attacker.IsInGroup(CombatAllegiance.TrapGroup))
 		{
 			return DamageSourceFlags.Trap;
 		}

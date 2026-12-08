@@ -127,7 +127,7 @@ public sealed class EnemyContext
 			if (_alliesCollected) return _allies;
 			_alliesCollected = true;
 			foreach (Node node in Actor.GetTree().GetNodesInGroup(EnemyGroup))
-				if (node is EnemyBase ally && !ally.IsDead && ally.IsInsideTree()) _allies.Add(ally);
+				if (node is EnemyBase ally && !ally.IsDead && ally.IsInsideTree() && ally.IsPossessed == Actor.IsPossessed) _allies.Add(ally);
 			return _allies;
 		}
 	}
@@ -215,6 +215,18 @@ public sealed class EnemyContext
 		_reachabilityCooldown.Tick(delta);
 	}
 
+	/// <summary>Clears the target-scan throttle so an allegiance flip acquires immediately.</summary>
+	public void ResetScanCooldown() => _scanCooldown.Start(0);
+
+	/// <summary>
+	/// True while <see cref="Target"/> remains valid, living (for enemies), and not on this actor's side: a target that
+	/// turns ally (a possessed monster, or one whose possession ends) is dropped, a target without a side is kept.
+	/// </summary>
+	public bool IsTargetStillHostile() =>
+		GodotObject.IsInstanceValid(Target) && Target.IsInsideTree()
+		&& !CombatAllegiance.AreAllied(Actor, Target)
+		&& (Target is not EnemyBase enemy || !enemy.IsDead);
+
 	/// <summary>True when the enemy has no target and the scan throttle has elapsed.</summary>
 	public bool ShouldScanForTarget()
 	{
@@ -222,7 +234,7 @@ public sealed class EnemyContext
 	}
 
 	/// <summary>
-	/// Scans for a detectable, reachable player and acquires it. Returns true when a new target was
+	/// Scans for a detectable, reachable hostile target and acquires it. Returns true when a new target was
 	/// acquired this call. Detection (vision cone, hearing radius, line-of-sight) lives in
 	/// <see cref="PerceptionComponent"/>; this only supplies the reachability gate and
 	/// records the sighting. See docs/level-design.md "Enemy Detection (sight &amp; hearing)".
@@ -235,14 +247,14 @@ public sealed class EnemyContext
 			return false;
 		}
 
-		Player player = Perception.FindVisibleTarget(CanReachTarget);
-		if (player == null)
+		Node3D target = Perception.FindVisibleTarget(CanReachTarget);
+		if (target == null)
 		{
 			return false;
 		}
 
-		GameDebug.Ai($"{Actor.Name} has spotted {player.Name}");
-		SetTarget(player);
+		GameDebug.Ai($"{Actor.Name} has spotted {target.Name}");
+		SetTarget(target);
 		return true;
 	}
 

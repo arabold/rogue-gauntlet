@@ -226,12 +226,37 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	public bool IsUnaware => _context != null && !IsDead && Target == null
 		&& CurrentBehavior is EnemyBehaviorState.Sleeping or EnemyBehaviorState.Idle or EnemyBehaviorState.Guarding or EnemyBehaviorState.Patrolling;
 
-	/// <summary>A sneak attack wakes the monster and turns it on the player who struck it.</summary>
+	/// <summary>A sneak attack wakes the monster and turns it on the hostile attacker who struck it.</summary>
 	public void NoticeAttacker(Node attacker)
 	{
-		if (_context == null || IsDead || Target != null || attacker is not Player player) return;
-		SetTarget(player);
+		if (_context == null || IsDead || Target != null || attacker is not Node3D attackerNode
+			|| !CombatAllegiance.AreHostile(Actor, attackerNode)) return;
+		SetTarget(attackerNode);
 		SetBehavior(EnemyBehaviorState.Chasing);
+	}
+
+	/// <summary>When struck by an opposing actor (such as a possessed enemy), switch aggro if idle or busy elsewhere.</summary>
+	public void NoticeHostileAttack(Node attackerNode)
+	{
+		if (attackerNode is not Node3D attacker || _context == null || IsDead || !GodotObject.IsInstanceValid(attacker)
+			|| !CombatAllegiance.AreHostile(Actor, attacker) || !_context.CanReachTarget(attacker)) return;
+		if (Target == null || (Target is Player && attacker is EnemyBase))
+		{
+			SetTarget(attacker);
+			SetBehavior(EnemyBehaviorState.Chasing);
+		}
+	}
+
+	/// <summary>Drops any invalid target and re-scans immediately when this actor's allegiance flips.</summary>
+	public void OnAllegianceChanged()
+	{
+		if (IsDead || _context == null) return;
+		if (CurrentAction == EnemyAction.Acting) SetAction(EnemyAction.None);
+		_context.Target = null;
+		_context.ResetScanCooldown();
+		_context.ResetReachabilityCache();
+		if (CurrentBehavior is not (EnemyBehaviorState.Dead or EnemyBehaviorState.Sleeping))
+			SetBehavior(EnemyBehaviorState.Idle);
 	}
 
 	private void OnPhaseChanged(int previous, int current) => ApplyPhaseTurnRate(current);

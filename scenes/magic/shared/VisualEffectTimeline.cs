@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 
 /// <summary>Owns instance-local shader fades and light timing for a composed visual scene.</summary>
 public partial class VisualEffectTimeline : Node
@@ -23,6 +24,8 @@ public partial class VisualEffectTimeline : Node
 	[Export] public FlickerProfile FlickerProfile { get; set; }
 	/// <summary>Composed effects may keep their root until independently fading children finish.</summary>
 	[Export] public bool FreeOnCompletion { get; set; } = true;
+	/// <summary>Stop assigned particle emitters automatically once fade-out begins.</summary>
+	[Export] public bool StopEmittersOnFadeOut { get; set; }
 	public float StartDelay { get; set; }
 	public float Elapsed { get; private set; }
 	public float Progress { get; private set; }
@@ -43,8 +46,9 @@ public partial class VisualEffectTimeline : Node
 	private ShaderMaterial[] _particleMaterials = [];
 	private bool[] _deferredEmitters = [];
 	private float[] _lightEnergy = [];
+	private readonly Dictionary<StringName, Variant> _shaderParameters = [];
 	private float _delay, _lightMultiplier = 1f;
-	private bool _flash;
+	private bool _flash, _emittersStoppedOnFadeOut;
 	private float _flickerOffset;
 
 	public override void _Ready()
@@ -58,6 +62,7 @@ public partial class VisualEffectTimeline : Node
 			{ GD.PushError("Visual effect timeline requires shader materials on all assigned surfaces."); SetProcess(false); return; }
 			_materials[i] = (ShaderMaterial)material.Duplicate();
 			Surfaces[i].MaterialOverride = _materials[i];
+			foreach (var (key, value) in _shaderParameters) _materials[i].SetShaderParameter(key, value);
 		}
 		_particleMaterials = new ShaderMaterial[Emitters.Length];
 		for (int i = 0; i < Emitters.Length; i++)
@@ -86,6 +91,13 @@ public partial class VisualEffectTimeline : Node
 	{
 		foreach (var material in _materials) visibility.Apply(material);
 		foreach (var material in _particleMaterials) visibility.Apply(material);
+	}
+
+	/// <summary>Sets a parameter on all duplicated surface shader materials, queuing until ready if called earlier.</summary>
+	public void SetShaderParameter(StringName key, Variant value)
+	{
+		_shaderParameters[key] = value;
+		foreach (var material in _materials) material?.SetShaderParameter(key, value);
 	}
 
 	private void SetVisual(float progress, float opacity)
@@ -136,6 +148,12 @@ public partial class VisualEffectTimeline : Node
 			: EffectEnvelope.Evaluate(Progress, Mathf.Max(FadeIn, .001f), Mathf.Clamp(FadeOutStart, 0, .999f));
 		if (!Sustained || previous < 1) SetVisual(Progress, Opacity);
 		else if (FlickerProfile != null) ApplyLights(Opacity);
+		if (StopEmittersOnFadeOut && !_emittersStoppedOnFadeOut && Progress >= FadeOutStart)
+		{
+			_emittersStoppedOnFadeOut = true;
+			for (int i = 0; i < Emitters.Length; i++)
+				if (IsInstanceValid(Emitters[i])) Emitters[i].Emitting = false;
+		}
 		if (!Sustained && Progress >= 1)
 		{
 			if (FreeOnCompletion) GetParent().QueueFree();

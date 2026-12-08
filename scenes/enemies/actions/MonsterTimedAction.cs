@@ -8,8 +8,14 @@ using Godot;
 [GlobalClass]
 public abstract partial class MonsterTimedAction : MonsterAction
 {
-	/// <summary>Collision layer of the player's hurtbox, the only thing monster attacks can damage.</summary>
-	protected const uint HostileMask = 4;
+	/// <summary>Collision layer of the player's hurtbox.</summary>
+	protected const uint HostileMask = CombatAllegiance.PlayerHurtboxMask;
+	/// <summary>Collision layer of enemy hurtboxes.</summary>
+	protected const uint EnemyMask = CombatAllegiance.EnemyHurtboxMask;
+
+	/// <summary>Physics layers this actor's attack or spell can strike based on its current allegiance and target.</summary>
+	protected static uint TargetMaskFor(EnemyBase actor, Node3D target) =>
+		actor?.IsPossessed == true ? EnemyMask : target is EnemyBase { IsPossessed: true } ? HostileMask | EnemyMask : HostileMask;
 
 	[ExportGroup("Timing and power")]
 	/// <summary>Animation style bound in the actor's attack animation profile; the definition's own style wins.</summary>
