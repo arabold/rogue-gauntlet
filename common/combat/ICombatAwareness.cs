@@ -10,4 +10,7 @@ public interface ICombatAwareness
 
 	/// <summary>Called after an unprotected damaging contact so an unaware actor turns on its attacker.</summary>
 	void NoticeAttacker(Node attacker);
+
+	/// <summary>Called when an aware actor takes an unprotected hit so it may switch aggro to a closer threat.</summary>
+	void NoticeHostileAttack(Node attacker) { }
 }

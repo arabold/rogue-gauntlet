@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FireWallDefinition" format=3]
+[ext_resource type="Script" path="res://scenes/magic/shared/FireWallDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/burning.tres" id="burning"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="health_over_time"]
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
+[sub_resource type="Resource" id="burn"]
+script = ExtResource("health_over_time")
+Look = ExtResource("burning")
+HitShare = 0.25
+Element = 1
+Ticks = 2.0
+Seconds = 2.0
+AmountByLevel = PackedFloat32Array(2, 2.4, 2.8, 3.2, 3.6)
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("state_effect")
+Look = ExtResource("exposed")
+State = 2
+Seconds = 4.0
+
+[resource]
+script = ExtResource("script")
+SpellName = "Fire Wall"
+Element = 1
+Effects = [SubResource("burn"), SubResource("mark")]
+WidthByLevel = PackedFloat32Array(6, 8.5, 11, 14, 0)
+MaxUnlimitedHalfWidth = 32.0
+Depth = 1.25
+ForwardOffset = 3.0
+Duration = 6.0
+TickInterval = 0.5
+DamageScaleByLevel = PackedFloat32Array(0.35, 0.4, 0.45, 0.5, 0.5)

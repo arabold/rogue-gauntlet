@@ -1,0 +1,88 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
+[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_shell.gdshader" id="shell_shader"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_possession_ramp.tres" id="ramp"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
+[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_possession_spark_life.tres" id="spark_life"]
+
+[sub_resource type="ShaderMaterial" id="shell_material"]
+shader = ExtResource("shell_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/brightness = 1.4
+shader_parameter/rim_width = 0.22
+shader_parameter/band_width = 0.14
+shader_parameter/flow_scale = Vector2(2.6, 2.2)
+shader_parameter/flow_speed = Vector2(0.25, -0.55)
+shader_parameter/band_frequency = 12.0
+shader_parameter/band_speed = 3.2
+
+[sub_resource type="CylinderMesh" id="cylinder"]
+top_radius = 0.55
+bottom_radius = 0.78
+height = 2.0
+radial_segments = 24
+rings = 2
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ParticleProcessMaterial" id="motes_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 1.2
+emission_ring_radius = 0.7
+emission_ring_inner_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 28.0
+initial_velocity_min = 1.1
+initial_velocity_max = 2.4
+gravity = Vector3(0, 0.6, 0)
+scale_min = 0.75
+scale_max = 1.4
+color_ramp = ExtResource("spark_life")
+
+[sub_resource type="QuadMesh" id="mote_quad"]
+size = Vector2(0.14, 0.14)
+
+[node name="PossessionBurst" type="Node3D" node_paths=PackedStringArray("Timeline")]
+script = ExtResource("root")
+Timeline = NodePath("Timeline")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.0, 0)
+material_override = SubResource("shell_material")
+cast_shadow = 0
+mesh = SubResource("cylinder")
+
+[node name="Motes" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.4, 0)
+material_override = ExtResource("mote_material")
+cast_shadow = 0
+amount = 22
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.82
+randomness = 0.6
+local_coords = false
+visibility_aabb = AABB(-3, -1, -3, 6, 6, 6)
+process_material = SubResource("motes_process")
+draw_pass_1 = SubResource("mote_quad")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.1, 0)
+light_color = Color(0.24, 0.94, 0.4, 1)
+light_energy = 1.4
+light_specular = 0.7
+omni_range = 3.5
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../Shell")]
+Lights = [NodePath("../Light")]
+Emitters = [NodePath("../Motes")]
+Duration = 0.7
+FadeIn = 0.06
+FadeOutStart = 0.55

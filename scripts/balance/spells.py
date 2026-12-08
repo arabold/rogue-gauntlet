@@ -4,7 +4,7 @@ one cast is worth in the model's currency: focus hits, the hit of the wand or st
 each contact's damage scale times the contacts `n` monsters take (a direct hit on each struck monster, its splash
 share on the others), plus its burns, the monster-seconds its crowd control keeps monsters from attacking (a freeze, a
 chill, a push, a wall), the harder hits on what it holds (the punish window), the damage its ward soaks and the missile
-damage its mark adds, at MAGIC's exchange rates. `derive` prices every spell from that one
+damage its mark adds and the damage a drain heals, at MAGIC's exchange rates. `derive` prices every spell from that one
 budget (`mana`) on the expected pack, `audit` compares it with one monster (`lone`), and the simulator casts the Mage's
 spell through `strikes`.
 """
@@ -24,15 +24,20 @@ SPELLS_DIR = "scenes/magic/spells"
 PROJECTILE, TRAVELING, CHAIN, FALLING = "ProjectileDelivery", "TravelingStrikeDelivery", "ChainDelivery", "FallingStrikeDelivery"
 FLAMES, SHARDS, WALL = "SweepingFlameDelivery", "FallingShardDelivery", "RepellingWallDelivery"
 DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING, FLAMES, SHARDS, WALL)
-AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition")
+# The spells with a node of their own rather than a delivery: Life Drain's tethered beams, Whirlwind's roaming tornadoes,
+# Fire Wall's burning strip and Possession, which only turns monsters.
+DRAIN, WHIRLWIND, FIRE_WALL, POSSESSION = ("LifeDrainDefinition", "WhirlwindDefinition", "FireWallDefinition",
+                                           "PossessionDefinition")
+AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition", WHIRLWIND, FIRE_WALL)
 # Each effect class's amount (Effect.Amount): a lasting effect's seconds, a push's metres, a stagger's poise, a health
 # change's points.
 AMOUNTS = {"HealthEffect": "Points", "PushEffect": "Metres", "StaggerEffect": "Poise", "StateEffect": "Seconds",
            "HealthOverTime": "Seconds", "StatChange": "Seconds", "LookOnlyEffect": "Seconds"}
-# What a state entry does, by its ActorState (StateEffect.cs): a freeze holds, a chill slows, the mark exposes.
-STATE_KINDS = {"Stunned": "freeze", "Slowed": "chill", "Vulnerable": "mark"}
+# What a state entry does, by its ActorState (StateEffect.cs): a freeze holds, a chill slows, the mark exposes, a
+# possession turns the monster on its pack.
+STATE_KINDS = {"Stunned": "freeze", "Slowed": "chill", "Vulnerable": "mark", "Possessed": "possess"}
 # The entry kinds a cast's worth prices; `derive` notes any other, which adds nothing to the worth until it is priced.
-PRICED = ("burn", "freeze", "chill", "mark", "push", "stagger")
+PRICED = ("burn", "freeze", "chill", "mark", "push", "stagger", "possess")
 # The `values` key of a derive trial's series for the entry its level rules dose (SPELL_LEVELS `dose`).
 EFFECT = "effect"
 
@@ -92,12 +97,23 @@ class Spell:
 
     @property
     def levels(self) -> int:
-        return len(self.values.get("DamageScaleByLevel") or self.values.get("CapacityScaleByLevel"))
+        v = self.values
+        return len(v.get("DamageScaleByLevel") or v.get("CapacityScaleByLevel") or v.get("TargetsByLevel"))
 
     @property
     def aimed(self) -> bool:
-        """Whether it strikes chosen monsters (TargetedSpellDefinition) rather than everyone in an area."""
-        return self.kind == "TargetedSpellDefinition"
+        """
+        Whether it strikes chosen monsters (TargetedSpellDefinition, Life Drain's beams) rather than everyone in an area.
+        """
+        return self.kind in ("TargetedSpellDefinition", DRAIN)
+
+    def chosen(self, level: int) -> float:
+        """How many monsters a spell that picks the nearest takes hold of at `level`: its beams or possessions."""
+        return self.at("BeamsByLevel" if self.kind == DRAIN else "TargetsByLevel", level, 1)
+
+    def ticks(self) -> float:
+        """Ticks one of Life Drain's beams lands if it holds: one as it latches, then one every interval."""
+        return 1 + math.floor(self.values["Duration"] / self.values["TickInterval"] + 1e-4)
 
     def at(self, key: str, level: int, default=0.0):
         series = self.values.get(key) or []
@@ -128,7 +144,7 @@ class Spell:
     @property
     def defense(self) -> bool:
         """Whether its worth is a defense the damage-first rule leaves whole: a ward's soak, Ice Wall's barrier."""
-        return self.kind == "MagicGuardDefinition" or self.values["Delivery"] == WALL
+        return self.kind == "MagicGuardDefinition" or self.values.get("Delivery") == WALL
 
     def strikes(self, level: int, n: float, radius: float = None, distance: float = None) -> Strikes:
         """
@@ -163,6 +179,12 @@ class Spell:
             return Strikes(direct, splashes, share)
         if k == "AreaDamageDefinition":
             return Strikes(0, n * self.at("WavesByLevel", level, 1))
+        if k == DRAIN:  # each beam ticks on its monster while it holds
+            return Strikes(min(self.chosen(level), n) * self.ticks(), 0)
+        if k == WHIRLWIND:
+            return Strikes(0, n * self.at("CountByLevel", level, 1) * P.MAGIC["tornado_touches"])
+        if k == FIRE_WALL:
+            return Strikes(0, n * P.MAGIC["fire_wall_touches"])
         if k == "LingeringAreaDefinition":
             if v["Delivery"] == SHARDS:
                 share = min(1.0, ((v["ShardHitRadius"] + r) / self.at("RadiusByLevel", level)) ** 2)
@@ -183,11 +205,18 @@ class Spell:
         """
         if self.kind == "MagicGuardDefinition":
             return self.reflections(level)
+        if self.kind == POSSESSION:
+            return min(self.chosen(level), n)
         strikes = self.strikes(level, n, radius)
         return strikes.direct if self.aimed else strikes.area
 
     def reached(self, level: int, n: float, radius: float = None) -> float:
-        """Monsters of `n` one cast's effects reach: an aimed spell's struck ones, every one an area covers."""
+        """
+        Monsters of `n` one cast's effects reach: an aimed spell's struck ones, those a drain or a possession takes hold
+        of, every one an area covers.
+        """
+        if self.kind in (DRAIN, POSSESSION):
+            return min(self.chosen(level), n)
         return min(self.strikes(level, n, radius).direct, n) if self.aimed else n
 
     def repels(self) -> float:
@@ -206,10 +235,15 @@ class Spell:
         return self.at("CapacityScaleByLevel", level) * _focus(level) / M.monster("standard", M.tier_depth(level)).hit
 
     def pushed(self, level: int) -> float:
-        """Metres one cast pushes each monster it reaches: a ring's waves, the Ice Wall's repels, a ward's reflections."""
+        """
+        Metres one cast pushes each monster it reaches: a ring's waves, the tornadoes' touches, the Ice Wall's repels, a
+        ward's reflections.
+        """
         push = self.amount("push", level)
         if self.kind == "AreaDamageDefinition":
             return push * self.at("WavesByLevel", level, 1)
+        if self.kind == WHIRLWIND:
+            return push * self.at("CountByLevel", level, 1) * P.MAGIC["tornado_touches"]
         if self.kind == "MagicGuardDefinition":
             return push * self.reflections(level)
         if self.values["Delivery"] == WALL:
@@ -276,21 +310,22 @@ class Spell:
 
     def stall(self, level: int, n: float, resists: bool = False, chill: bool = True) -> float:
         """
-        Monster-seconds of attacks one cast prevents: its freeze as a hold (`hold_seconds`), its chill (MAGIC `chill`
-        of each chilled second; the simulator plays the slow itself, without it), its push (`push_seconds`), a wall
-        held. A gatekeeper `resists` both: it is never frozen, and never pushed (its poise pays instead: `breaks`).
+        Monster-seconds of attacks one cast prevents: its freeze and its possession as holds (`hold_seconds`; what a
+        possessed monster does to its pack is not priced), its chill (MAGIC `chill` of each chilled second; the
+        simulator plays the slow itself, without it), its push (`push_seconds`), a wall held. A gatekeeper `resists`
+        them: it is never frozen or possessed, and never pushed (its poise pays instead: `breaks`).
         """
         v, k = self.values, self.kind
-        status = 0.0 if resists else hold_seconds(self.dosed("freeze", level, n))
+        status = 0.0 if resists else hold_seconds(self.dosed("freeze", level, n) + self.dosed("possess", level, n))
         if chill:
             status += P.MAGIC["chill"] * self.dosed("chill", level, n)
-        if k == "AreaDamageDefinition":
+        if k in ("AreaDamageDefinition", WHIRLWIND):
             return status + (0.0 if resists else n * push_seconds(self.pushed(level)))
         if k == "MagicGuardDefinition" and not resists:
             # Each reflected hit pushes its attacker on its own, which walks back each time.
             return status + self.reflections(level) * sum(e.chance * push_seconds(self.dose(e, level))
                                                           for e in self.of("push"))
-        if v["Delivery"] == WALL:
+        if v.get("Delivery") == WALL:
             return status + n * P.MAGIC["wall_presence"] * self.duration
         return status
 
@@ -357,10 +392,12 @@ class Spell:
     def damage(self, level: int, n: float, radius: float = None) -> float:
         """
         The damage one cast deals `n` monsters, in focus hits: its contacts, its burns, what its Vulnerable raises
-        (`raised`), and a ward's soak (`soak_worth`) and reflection.
+        (`raised`), a ward's soak (`soak_worth`) and reflection, and what a drain heals (`heal_worth`).
         """
-        worth = (self.at("DamageScaleByLevel", level) * self.contacts(level, n, radius) + self.burn(level, n, radius)
-                 + self.raised(level, n, radius))
+        dealt = self.at("DamageScaleByLevel", level) * self.contacts(level, n, radius)
+        worth = dealt + self.burn(level, n, radius) + self.raised(level, n, radius)
+        if self.kind == DRAIN:
+            worth += self.values["LifeStealFraction"] * dealt * heal_worth(level)
         if self.kind == "MagicGuardDefinition":
             worth += self.at("CapacityScaleByLevel", level) * (soak_worth(level) + self.at("ReflectionByLevel", level))
         return worth
@@ -462,18 +499,26 @@ def _pool(level: int) -> float:
 
 
 @functools.cache
-def soak_worth(level: int) -> float:
+def heal_worth(level: int) -> float:
     """
-    What a ward's soak of one focus hit is worth in focus hits, where a focus of tier `level` is first worn: MAGIC
-    `soak` (its step for the tier) times the monster-seconds of attacks it takes away (the soak over a standard monster's
-    damage a second on the expected Mage, `model.monster_dps`) at `stall_worth`, as crowd control is priced.
+    What restoring one focus hit of health is worth in focus hits, where a focus of tier `level` is first worn: the
+    monster-seconds of attacks it undoes (the health over a standard monster's damage a second on the expected Mage,
+    `model.monster_dps`) at `stall_worth`, as crowd control is priced. A drain's heal is priced so, unmeasured.
     """
     import model as M
     depth = M.tier_depth(level)
     m = M.monster("standard", depth)
     seconds = _focus(level) / M.monster_dps(m, M.hero("mage", depth), P.SKILL[P.REFERENCE_SKILL])
+    return seconds * stall_worth(P.MAGIC["pack"])
+
+
+def soak_worth(level: int) -> float:
+    """
+    What a ward's soak of one focus hit is worth in focus hits, where a focus of tier `level` is first worn: MAGIC
+    `soak` (its step for the tier) times the health it keeps (`heal_worth`).
+    """
     soak = P.MAGIC["soak"]
-    return soak[min(level, len(soak)) - 1] * seconds * stall_worth(P.MAGIC["pack"])
+    return soak[min(level, len(soak)) - 1] * heal_worth(level)
 
 
 @functools.cache
@@ -586,7 +631,8 @@ def step(value: float, unit: float, down: bool = False) -> float:
 # The properties the model reads, from a definition or, for a key its delivery declares, the delivery.
 _KEYS = ("TargetsByLevel", "DamageScaleByLevel", "WavesByLevel", "HitRadius", "SplashOnImpact", "SplashDamageScale",
          "StrikeRadius", "ScatterSpacing", "RelaysThroughCaster", "RadiusByLevel", "ShardsPerSecondByLevel",
-         "ShardHitRadius", "RepelSeconds", "RepelPush", "CapacityScaleByLevel", "ReflectionByLevel")
+         "ShardHitRadius", "RepelSeconds", "RepelPush", "CapacityScaleByLevel", "ReflectionByLevel", "BeamsByLevel",
+         "CountByLevel", "Duration", "TickInterval", "LifeStealFraction")
 
 
 def entries(f: R.TextResource, section: R.Section) -> tuple[Entry, ...]:
@@ -626,8 +672,10 @@ def catalog() -> dict[str, Spell]:
         scene = R.load(R.res_path(f.ext_path(f.get(f.main, "SpellScene").id)))
         df, ds = scene.follow(scene.get(scene.root, "Definition"))
         visual = scene.get(scene.root, "VisualScene")
-        duration = _timeline_duration(R.load(R.res_path(scene.ext_path(visual.id)))) if visual is not None else 0.0
         values = {key: df.get(ds, key) for key in _KEYS}
+        # A spell with a node of its own sets its life in its definition; the others run as long as their visual.
+        duration = values["Duration"] if values["Duration"] is not None else \
+            _timeline_duration(R.load(R.res_path(scene.ext_path(visual.id)))) if visual is not None else 0.0
         values["Delivery"], delivered = None, {}
         if isinstance(ref := df.get(ds, "Delivery"), R.Ref):
             xf, xs = df.follow(ref)

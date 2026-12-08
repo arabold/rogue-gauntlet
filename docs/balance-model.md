@@ -200,6 +200,8 @@ stronger two-handed weapon than its best one-handed one.
     Lightning spends a hop each time it returns through the caster. The effects below reach only the monsters a
     contact carrying the effect list lands on: an aimed spell's direct hits and an area spell's every contact, never an
     aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). The simulator plays it the same way.
+  - **Whirlwind and Fire Wall** land `tornado_touches` (1.5) touches per tornado and `fire_wall_touches` (2.0) per
+    monster in reach, both unmeasured, as the Fire Serpent's `serpent_touches`.
   - **Its crowd control:** the monster-seconds of attacks a freeze, chill, push or wall stops, each worth `stall_worth(n)` =
     2h/(n + 1) focus hits on a pack of n (h = the missiles' hits a second). Measured in the combat harness by the hits
     a pack of three lands on an untouchable hero, with and without the effect (the `crowd_control` scenario, read by
@@ -228,6 +230,12 @@ stronger two-handed weapon than its best one-handed one.
     the Mage with its attack spell at that level's depths: a soak is worth more the fewer hits the Mage takes a pack,
     and by depth 25 a ward absorbs about a monster's hit, nearly all a pack lands (one 3.2 left the wards at
     0.60–0.92 of the class mean, strongest at depth). Storm Ward's stagger still runs about 8% strong.
+  - **A drain's heal:** Life Drain heals the caster a share of the damage it deals, each focus hit of health priced as
+    the monster-seconds a standard monster needs to deal it to the Mage (`spells.heal_worth`), a ward's soak without
+    its fitted `soak` factor; unmeasured, and the simulator does not play the heal.
+  - **A possession:** each possessed second is priced as a held one (`freeze`), the attacks the monster no longer
+    makes; what it does to its pack, and the attacks the pack turns on it, are not priced. Possession has no hit for
+    `derive` to fill, so its targets are authored to keep each level under the cap and `derive` prices its mana alone.
   - **Its mark:** an area spell's Vulnerable entry (4 s), priced by `punish_worth` beyond the seconds its holds
     already make Vulnerable, as Vulnerable never counts twice.
   - **What Vulnerable raises of the cast itself:** the mark or freeze lands with a monster's first contact, so each

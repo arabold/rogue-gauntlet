@@ -390,6 +390,8 @@ public partial class Projectile : Node3D, IPooledNode
 		GameDebug.Combat($"Projectile hit {body.Name}");
 		if (TryGetDamageTarget(body, out Node damageOwner, out IDamageable damageable))
 		{
+			// A monster's shot passes its own side (a possessed ally's passes the hero's); a trap's stops on anyone.
+			if (damageOwner is EnemyBase && CombatAllegiance.AreAllied(GetValidAttacker(), damageOwner)) return;
 			if (_restrictedTarget && (!GodotObject.IsInstanceValid(_assignedTarget) || damageOwner != _assignedTarget)) return;
 			if (!AttackController.IsLivingTarget(damageOwner)) return;
 			if (_pierced.Contains(damageOwner)) return;
@@ -501,25 +503,12 @@ public partial class Projectile : Node3D, IPooledNode
 		}
 	}
 
-	private uint GetDamageCollisionMask()
+	private uint GetDamageCollisionMask() => _attackerFaction switch
 	{
-		if (_attackerFaction == DamageSourceFlags.Player)
-		{
-			return EnemiesLayer;
-		}
-
-		if (_attackerFaction == DamageSourceFlags.Enemy || _attackerFaction == DamageSourceFlags.Boss)
-		{
-			return PlayerLayer;
-		}
-
-		if (_attackerFaction == DamageSourceFlags.None)
-		{
-			return 0;
-		}
-
-		return PlayerLayer | EnemiesLayer;
-	}
+		DamageSourceFlags.Player => EnemiesLayer,
+		DamageSourceFlags.None => 0,
+		_ => PlayerLayer | EnemiesLayer
+	};
 
 	private void StickThenFree(Vector3 hitNormal)
 	{
@@ -572,7 +561,8 @@ public partial class Projectile : Node3D, IPooledNode
 				{
 					continue;
 				}
-				if (!AttackController.IsLivingTarget(damageOwner))
+				if (!AttackController.IsLivingTarget(damageOwner)
+					|| (damageOwner is EnemyBase && CombatAllegiance.AreAllied(GetValidAttacker(), damageOwner)))
 				{
 					continue;
 				}

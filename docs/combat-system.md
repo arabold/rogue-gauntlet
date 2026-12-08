@@ -107,6 +107,14 @@ Defense eligibility is authored per attack: ordinary melee allows dodge, guard a
 
 Attacks, projectiles and spells carry entries of the [effect list](stats-and-itemization.md#buffs-and-status-conditions) (`Effects`). Push and stagger fill the contact when it is built; the hurtbox applies the rest only after the contact resolves as damaging and leaves the target alive, each rolling its `Chance` on the attack's, projectile's or spell's random stream (a full chance draws nothing). Defended, filtered, absorbed, splash and lethal contacts apply nothing.
 
+## Combat allegiance
+
+Two sides fight: the hero with any Possessed monster, and the dungeon's monsters (`CombatAllegiance`). Every contact,
+capture and target scan asks it rather than the actors' groups, so a possessed monster takes no hits from the hero or
+its spells, hunts and strikes its own kind, and is hunted in turn: a monster struck by a possessed one turns on it when
+it was idle or chasing the hero. When the state starts or ends, the monster drops its target and looks again. Traps and
+the environment hurt both sides alike.
+
 ## Facing and sneak attacks
 
 **Vulnerable** is the one damage bonus: a Vulnerable defender takes half again (`StateEffect.VulnerableDamageScale`) from every undefended hit, area hits and ticks included, never more however many reasons apply. A defender is Vulnerable while marked, stunned (frozen, webbed, petrified, paralyzed, goo-bound) or staggered, and against a hit from behind or while unaware. Burning does not make it Vulnerable.

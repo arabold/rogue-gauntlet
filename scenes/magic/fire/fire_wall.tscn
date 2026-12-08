@@ -1,0 +1,120 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/FireWallVisual.cs" id="root"]
+[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Shader" path="res://scenes/magic/fire/fire_wall_curtain.gdshader" id="curtain_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/fire/fire_wall_ground.gdshader" id="ground_shader"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
+[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
+[ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
+
+[sub_resource type="ShaderMaterial" id="curtain_front_material"]
+shader = ExtResource("curtain_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/brightness = 1.6
+shader_parameter/heat_bias = 0.0
+shader_parameter/opacity = 0.88
+shader_parameter/scroll_speed = 1.7
+shader_parameter/tile_x = 3.2
+
+[sub_resource type="ShaderMaterial" id="curtain_back_material"]
+shader = ExtResource("curtain_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/brightness = 1.95
+shader_parameter/heat_bias = 0.16
+shader_parameter/opacity = 0.85
+shader_parameter/scroll_speed = 2.2
+shader_parameter/tile_x = 4.0
+
+[sub_resource type="QuadMesh" id="curtain_mesh"]
+size = Vector2(4.0, 2.0)
+
+[sub_resource type="ShaderMaterial" id="ground_material"]
+shader = ExtResource("ground_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/brightness = 1.45
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(4.0, 1.4)
+
+[sub_resource type="ParticleProcessMaterial" id="embers_process"]
+particle_flag_align_y = true
+emission_shape = 3
+emission_box_extents = Vector3(1.9, 0.25, 0.4)
+direction = Vector3(0, 1, 0)
+spread = 24.0
+initial_velocity_min = 1.6
+initial_velocity_max = 3.4
+gravity = Vector3(0, 0.6, 0)
+scale_min = 0.75
+scale_max = 1.35
+color_ramp = ExtResource("spark_life")
+
+[sub_resource type="QuadMesh" id="ember_quad"]
+size = Vector2(0.08, 0.26)
+
+[node name="FireWall" type="Node3D" node_paths=PackedStringArray("Timeline", "WidthScaler", "Embers")]
+script = ExtResource("root")
+Timeline = NodePath("Timeline")
+WidthScaler = NodePath("WidthScaler")
+Embers = NodePath("Embers")
+UnitWidth = 4.0
+
+[node name="WidthScaler" type="Node3D" parent="."]
+
+[node name="GroundStrip" type="MeshInstance3D" parent="WidthScaler"]
+material_override = SubResource("ground_material")
+cast_shadow = 0
+mesh = SubResource("ground_mesh")
+
+[node name="CurtainFront" type="MeshInstance3D" parent="WidthScaler"]
+position = Vector3(0, 0.95, -0.22)
+material_override = SubResource("curtain_front_material")
+cast_shadow = 0
+mesh = SubResource("curtain_mesh")
+
+[node name="CurtainCenter" type="MeshInstance3D" parent="WidthScaler"]
+position = Vector3(0, 1.05, 0)
+material_override = SubResource("curtain_back_material")
+cast_shadow = 0
+mesh = SubResource("curtain_mesh")
+
+[node name="CurtainBack" type="MeshInstance3D" parent="WidthScaler"]
+position = Vector3(0, 0.95, 0.22)
+material_override = SubResource("curtain_front_material")
+cast_shadow = 0
+mesh = SubResource("curtain_mesh")
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+position = Vector3(0, 0.3, 0)
+material_override = ExtResource("spark_material")
+cast_shadow = 0
+amount = 36
+lifetime = 0.85
+randomness = 0.75
+local_coords = false
+visibility_aabb = AABB(-8, -1, -4, 16, 6, 8)
+process_material = SubResource("embers_process")
+draw_pass_1 = SubResource("ember_quad")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.3, 0)
+light_color = Color(1, 0.46, 0.14, 1)
+light_energy = 1.65
+light_specular = 0.8
+omni_range = 7.5
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
+script = ExtResource("timeline")
+FlickerProfile = ExtResource("flicker_profile")
+Surfaces = [NodePath("../WidthScaler/GroundStrip"), NodePath("../WidthScaler/CurtainFront"), NodePath("../WidthScaler/CurtainCenter"), NodePath("../WidthScaler/CurtainBack")]
+Lights = [NodePath("../Light")]
+Emitters = [NodePath("../Embers")]
+Duration = 6.0
+FadeIn = 0.08
+FadeOutStart = 0.86

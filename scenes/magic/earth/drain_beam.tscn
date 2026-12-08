@@ -1,0 +1,60 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/DrainBeamVisual.cs" id="root"]
+[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Shader" path="res://scenes/magic/earth/drain_beam.gdshader" id="beam_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
+[ext_resource type="Texture2D" path="res://scenes/magic/earth/toon_drain_ramp.tres" id="ramp"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+
+[sub_resource type="ShaderMaterial" id="beam_material"]
+shader = ExtResource("beam_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/brightness = 1.65
+
+[sub_resource type="QuadMesh" id="beam_placeholder"]
+size = Vector2(0.1, 0.1)
+
+[sub_resource type="ShaderMaterial" id="orb_material"]
+shader = ExtResource("core_shader")
+shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/brightness = 2.0
+shader_parameter/pulse = 0.03
+
+[sub_resource type="SphereMesh" id="orb_mesh"]
+radius = 0.26
+height = 0.52
+radial_segments = 12
+rings = 6
+
+[node name="DrainBeam" type="Node3D" node_paths=PackedStringArray("BeamMesh", "TargetOrb", "Light", "Timeline")]
+script = ExtResource("root")
+BeamMesh = NodePath("BeamMesh")
+TargetOrb = NodePath("TargetOrb")
+Light = NodePath("Light")
+Timeline = NodePath("Timeline")
+
+[node name="BeamMesh" type="MeshInstance3D" parent="."]
+material_override = SubResource("beam_material")
+cast_shadow = 0
+mesh = SubResource("beam_placeholder")
+
+[node name="TargetOrb" type="MeshInstance3D" parent="."]
+material_override = SubResource("orb_material")
+cast_shadow = 0
+mesh = SubResource("orb_mesh")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.95, 0.24, 0.42, 1)
+light_energy = 1.2
+light_specular = 0.6
+omni_range = 4.5
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../BeamMesh"), NodePath("../TargetOrb")]
+Lights = [NodePath("../Light")]
+Duration = 3.0
+FadeIn = 0.08
+FadeOutStart = 0.88

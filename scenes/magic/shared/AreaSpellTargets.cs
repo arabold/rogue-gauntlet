@@ -21,20 +21,48 @@ public static class AreaSpellTargets
 	/// <summary>Whether <paramref name="target"/>'s body edge lies within <paramref name="radius"/> of <paramref name="point"/>.</summary>
 	public static bool Reaches(Node3D target, Vector3 point, float radius) => EdgeDistance(target, point) <= radius;
 
+	private static readonly Comparison<Node3D> ByNodePath = (a, b) => string.CompareOrdinal(a.GetPath().ToString(), b.GetPath().ToString());
+
 	/// <summary>
-	/// Hostile actors whose body edge lies within <paramref name="radius"/> of <paramref name="origin"/>, in node-path
-	/// order, skipping <paramref name="exclude"/>.
+	/// Living actors on the other side from <paramref name="caster"/> (<see cref="CombatAllegiance"/>) whose body edge lies
+	/// within <paramref name="radius"/> of <paramref name="origin"/>, in node-path order, skipping <paramref name="exclude"/>;
+	/// null for a caster on neither side.
 	/// </summary>
 	public static Node3D[] Capture(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, HashSet<Node3D> exclude = null)
 	{
-		string group = caster.IsInGroup("player") ? "enemy"
-			: caster.IsInGroup("enemy") || caster.IsInGroup("boss") ? "player" : null;
-		if (group == null) return null;
-		return owner.GetTree().GetNodesInGroup(group).OfType<Node3D>()
-			.Where(target => target != caster && exclude?.Contains(target) != true && target is ICombatDamageable
-				&& AttackController.IsLivingTarget(target) && target.GetWorld3D() == world && Reaches(target, origin, radius))
-			.Distinct().OrderBy(target => target.GetPath().ToString(), StringComparer.Ordinal).ToArray();
+		if (!CombatAllegiance.IsPlayerAllied(caster) && !CombatAllegiance.IsMonsterHostile(caster)) return null;
+		var results = new List<Node3D>();
+		CaptureInto(owner, caster, origin, radius, world, results, exclude);
+		return [.. results];
 	}
+
+	/// <summary><see cref="Capture"/> into a list the caller reuses, for a field that captures every tick.</summary>
+	public static void CaptureInto(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, List<Node3D> results,
+		HashSet<Node3D> exclude = null)
+	{
+		CombatAllegiance.CollectHostileCandidates(owner?.GetTree(), caster, results);
+		for (int i = results.Count - 1; i >= 0; i--)
+		{
+			var target = results[i];
+			if (exclude?.Contains(target) == true || target is not ICombatDamageable || !AttackController.IsLivingTarget(target)
+				|| target.GetWorld3D() != world || !Reaches(target, origin, radius))
+				results.RemoveAt(i);
+		}
+		SortDeterministically(results);
+	}
+
+	/// <summary>Orders <paramref name="results"/> by node path, so contacts land in the same order on every run.</summary>
+	public static void SortDeterministically(List<Node3D> results)
+	{
+		if (results.Count > 1) results.Sort(ByNodePath);
+	}
+
+	/// <summary>Up to <paramref name="maxCount"/> eligible targets, nearest first (then by node path).</summary>
+	public static List<Node3D> NearestEligible(IEnumerable<Node3D> candidates, World3D world, Vector3 origin, int maxCount,
+		Func<Node3D, bool> predicate = null) =>
+		[.. candidates.Where(target => IsEligible(target, world, origin) && predicate?.Invoke(target) != false)
+			.OrderBy(target => target.GlobalPosition.HorizontalDistanceTo(origin)).ThenBy(target => target.GetPath().ToString(), StringComparer.Ordinal)
+			.Take(maxCount)];
 
 	/// <summary>
 	/// Filters and sorts candidate targets within <paramref name="aimingAngle"/> degrees of <paramref name="facing"/>,
@@ -73,11 +101,12 @@ public static class AreaSpellTargets
 	/// does, and stopping immediately when the caller invalidates the cast. <paramref name="facing"/> is the cast's flat
 	/// facing, the push direction for a target right at the origin.
 	/// </summary>
-	public static void Resolve(Node3D[] targets, World3D world, Vector3 origin, Vector3 facing,
+	public static void Resolve(IReadOnlyList<Node3D> targets, World3D world, Vector3 origin, Vector3 facing,
 		DamageContext contact, AttackStats hit, Func<bool> isActive, Action<Node3D> afterContact = null)
 	{
-		foreach (var target in targets)
+		for (int i = 0; i < targets.Count; i++)
 		{
+			var target = targets[i];
 			if (!isActive()) break;
 			if (!IsVisible(target, world, origin)) continue;
 			Vector3 direction = target.GlobalPosition - origin; direction.Y = 0;

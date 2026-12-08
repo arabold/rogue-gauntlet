@@ -8,7 +8,32 @@ public sealed class AreaCastLifecycle
 {
 	/// <summary>One captured cast; <paramref name="Parent"/> is the attack execution that released it.</summary>
 	public readonly record struct Cast(Node Owner, Node3D Caster, Vector3 Origin, Vector3 Facing,
-		World3D World, float Radius, Node3D[] Targets, RandomNumberGenerator Random, AttackIdentity Parent);
+		World3D World, float Radius, Node3D[] Targets, RandomNumberGenerator Random, AttackIdentity Parent)
+	{
+		public bool IsCasterAlive(bool checkHealth = false) =>
+			GodotObject.IsInstanceValid(Owner) && Owner.IsInsideTree()
+			&& GodotObject.IsInstanceValid(Caster) && Caster.IsInsideTree()
+			&& Caster.GetWorld3D() == World
+			&& (!checkHealth || Caster is not IBuffTarget { Health.IsDead: true });
+
+		public DamageContext CreateDamageContext(AttackIdentity executionId, DamageElement element = DamageElement.None,
+			AttackDefenseTraits traits = AttackDefenseTraits.Guardable, float push = 0,
+			bool bypassArmor = false, bool suppressHitReaction = false) => new()
+		{
+			ExecutionId = executionId,
+			Parent = Parent,
+			SourceNode = Owner,
+			OwnerNode = Caster,
+			Faction = HurtBoxComponent.GetDamageSource(Caster),
+			Random = Random,
+			DefenseTraits = traits,
+			DeliveryKind = DamageDeliveryKind.AreaImpact,
+			Element = element,
+			ForcedPush = push,
+			BypassArmor = bypassArmor,
+			SuppressHitReaction = suppressHitReaction
+		};
+	}
 	private readonly List<Node3D> _visuals = [];
 	private readonly List<PendingContact> _pending = [];
 	/// <summary>One cast's contact, sweeping outward with its front; every actor it reaches counts once.</summary>
@@ -20,9 +45,9 @@ public sealed class AreaCastLifecycle
 	private double _clock;
 	private ulong _sequence, _generation;
 
-	/// <summary>Capture eligible targets without mutating the world.</summary>
-	public static bool TryCapture(Node owner, in SpellCastContext context, Node3D visualRoot, RandomNumberGenerator random,
-		float radius, out Cast cast)
+	/// <summary>Validate cast ownership and capture caster origin/facing without scanning targets (for live-querying fields).</summary>
+	public static bool TryCaptureFrame(Node owner, in SpellCastContext context, Node3D visualRoot, RandomNumberGenerator random,
+		out Cast cast)
 	{
 		cast = default;
 		Node3D caster = context.Caster;
@@ -32,10 +57,26 @@ public sealed class AreaCastLifecycle
 		// Every consumer aims along the ground, so the facing is captured flat and normalized.
 		Vector3 origin = caster.GlobalPosition;
 		Vector3 facing = (-caster.GlobalBasis.Z).TryNormalizeHorizontal(out var flat) ? flat : Vector3.Forward;
-		World3D world = caster.GetWorld3D();
-		var targets = AreaSpellTargets.Capture(owner, caster, origin, radius, world);
-		if (targets == null) return false;
-		cast = new Cast(owner, caster, origin, facing, world, radius, targets, random, context.Parent);
+		cast = new Cast(owner, caster, origin, facing, caster.GetWorld3D(), 0f, [], random, context.Parent);
+		return true;
+	}
+
+	/// <summary>Capture eligible targets without mutating the world.</summary>
+	public static bool TryCapture(Node owner, in SpellCastContext context, Node3D visualRoot, RandomNumberGenerator random,
+		float radius, out Cast cast)
+	{
+		if (!TryCaptureFrame(owner, in context, visualRoot, random, out var frame))
+		{
+			cast = default;
+			return false;
+		}
+		var targets = AreaSpellTargets.Capture(owner, frame.Caster, frame.Origin, radius, frame.World);
+		if (targets == null)
+		{
+			cast = default;
+			return false;
+		}
+		cast = frame with { Radius = radius, Targets = targets };
 		return true;
 	}
 
@@ -146,9 +187,16 @@ public sealed class AreaCastLifecycle
 		return visuals;
 	}
 
+	public static void ClearVisual(Node3D visual)
+	{
+		if (!GodotObject.IsInstanceValid(visual)) return;
+		visual.Visible = false;
+		visual.ProcessMode = Node.ProcessModeEnum.Disabled;
+		visual.QueueFree();
+	}
+
 	public static void ClearVisuals(IEnumerable<Node3D> visuals)
 	{
-		foreach (var visual in visuals)
-			if (GodotObject.IsInstanceValid(visual)) { visual.Visible = false; visual.ProcessMode = Node.ProcessModeEnum.Disabled; visual.QueueFree(); }
+		foreach (var visual in visuals) ClearVisual(visual);
 	}
 }

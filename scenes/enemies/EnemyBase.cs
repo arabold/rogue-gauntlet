@@ -41,15 +41,18 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	[Export] public FrozenStatusComponent FrozenStatus { get; set; }
 	[Export] public SlowStatusComponent SlowStatus { get; set; }
 	[Export] public StatusAppearanceComponent BurningStatus { get; set; }
+	/// <summary>The possessed look; the Possessed state itself turns the monster to the hero's side (<see cref="IsPossessed"/>).</summary>
+	[Export] public StatusAppearanceComponent PossessedStatus { get; set; }
 	[Export] public StatusAppearanceComponent IronSkinStatus { get; set; }
 	[Export] public StatusAppearanceComponent StoneSkinStatus { get; set; }
 	/// <summary>Initial persistent conditions; each requires a wired actor component to produce behavior or visuals.</summary>
-	private bool _initialInvisible, _initialFrozen, _initialIronSkin, _initialStoneSkin, _initialSlowed, _initialBurning;
+	private bool _initialInvisible, _initialFrozen, _initialIronSkin, _initialStoneSkin, _initialSlowed, _initialBurning, _initialPossessed;
 	/// <summary>Inspector-authored initial state; at runtime the value reports all active sources.</summary>
 	[Export] public bool Invisible { get => IsNodeReady() ? Invisibility?.IsInvisible == true : _initialInvisible; set { _initialInvisible = value; if (IsNodeReady()) Invisibility?.SetInvisible(value); } }
 	[Export] public bool Frozen { get => IsNodeReady() ? FrozenStatus?.IsFrozen == true : _initialFrozen; set { _initialFrozen = value; if (IsNodeReady()) FrozenStatus?.SetFrozen(value); } }
 	[Export] public bool Slowed { get => IsNodeReady() ? SlowStatus?.IsSlowed == true : _initialSlowed; set { _initialSlowed = value; if (IsNodeReady()) SlowStatus?.SetSlowed(value); } }
 	[Export] public bool Burning { get => IsNodeReady() ? BurningStatus?.IsActive == true : _initialBurning; set { _initialBurning = value; if (IsNodeReady()) BurningStatus?.SetActive(value); } }
+	[Export] public bool Possessed { get => IsNodeReady() ? IsPossessed : _initialPossessed; set { _initialPossessed = value; if (IsNodeReady()) SetPossessed(value); } }
 	[Export] public bool IronSkin { get => IsNodeReady() ? IronSkinStatus?.IsActive == true : _initialIronSkin; set { _initialIronSkin = value; if (IsNodeReady()) IronSkinStatus?.SetActive(value); } }
 	[Export] public bool StoneSkin { get => IsNodeReady() ? StoneSkinStatus?.IsActive == true : _initialStoneSkin; set { _initialStoneSkin = value; if (IsNodeReady()) StoneSkinStatus?.SetActive(value); } }
 
@@ -113,6 +116,33 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public bool IsDead => HealthComponent?.IsDead == true || EnemyBehaviorComponent?.IsDead == true;
 
 	/// <summary>
+	/// Fights for the hero while the Possessed state lasts (<see cref="CombatAllegiance"/>): the hero's hits pass it by and
+	/// the dungeon's monsters become its foes. Bosses shrug the state off (<see cref="StateEffect.Incapacitates"/>).
+	/// </summary>
+	public bool IsPossessed => HealthComponent?.IsDead != true && BuffController?.HasState(ActorState.Possessed) == true;
+	private bool _possessed;
+	private DamageSourceFlags _hostileDamageFilter;
+
+	/// <summary>Turns the monster to the hero's side, or back, when the Possessed state starts or ends.</summary>
+	private void OnBuffsChanged()
+	{
+		bool possessed = IsPossessed;
+		if (possessed == _possessed) return;
+		_possessed = possessed;
+		if (HurtBoxComponent != null)
+		{
+			if (possessed) _hostileDamageFilter = HurtBoxComponent.DamageFilter;
+			HurtBoxComponent.DamageFilter = possessed
+				? (_hostileDamageFilter & ~DamageSourceFlags.Player) | DamageSourceFlags.Enemy | DamageSourceFlags.Boss
+				: _hostileDamageFilter;
+		}
+		EnemyBehaviorComponent?.OnAllegianceChanged();
+	}
+
+	/// <summary>The debug toggle: holds the Possessed state, shown in its look, until switched off.</summary>
+	private void SetPossessed(bool possessed) => BuffController?.HoldState(ActorState.Possessed, PossessedStatus?.Condition, this, possessed);
+
+	/// <summary>
 	/// Lying in wait (<see cref="AmbushComponent"/>): nothing gives it away. The hero's aim-assist and seeking spells pass
 	/// it over (<see cref="AttackController.IsTargetable"/>) and it is hidden from the hero, but it is still an enemy that
 	/// blasts and blows hit, which wakes it.
@@ -151,6 +181,8 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		if (_initialBurning) BurningStatus?.SetActive(true);
 		if (_initialIronSkin) IronSkinStatus?.SetActive(true);
 		if (_initialStoneSkin) StoneSkinStatus?.SetActive(true);
+		if (_initialPossessed) SetPossessed(true);
+		if (BuffController != null) BuffController.BuffsChanged += OnBuffsChanged;
 		Pivot = GetNode<Node3D>("Pivot");
 		if (Invisibility != null) Invisibility.Changed += () => HiddenChanged?.Invoke();
 		if (AmbushComponent != null) AmbushComponent.Woke += () => HiddenChanged?.Invoke();
@@ -164,15 +196,10 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		// prevent any flickering
 		Visible = false;
 
-		// Configure Enemy HurtBox to only take damage from Player, Boss, or environmental hazards (traps)
+		// Configure Enemy HurtBox awareness (default DamageFilter is already Player | Boss | Environment).
 		HurtBoxComponent?.RegisterDefenseEvaluator(DodgeComponent);
 		HurtBoxComponent?.RegisterDefenseEvaluator(GuardComponent);
 		if (HurtBoxComponent != null) HurtBoxComponent.Awareness = EnemyBehaviorComponent;
-
-		if (HurtBoxComponent != null)
-		{
-			HurtBoxComponent.DamageFilter = DamageSourceFlags.Player | DamageSourceFlags.Boss | DamageSourceFlags.Environment;
-		}
 
 		// See-through-wall silhouette so a hidden enemy reads from any camera angle. Properties
 		// are set before AddChild so the component builds its silhouettes with them in place.

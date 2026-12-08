@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/PossessionSpell.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/magic/water/possession_combat.tres" id="definition"]
+[ext_resource type="PackedScene" path="res://scenes/magic/water/possession_ring.tscn" id="wave"]
+[ext_resource type="PackedScene" path="res://scenes/magic/water/possession_burst.tscn" id="burst"]
+
+[node name="PossessionSpell" type="Node" node_paths=PackedStringArray("VisualRoot")]
+script = ExtResource("script")
+Definition = ExtResource("definition")
+WaveVisualScene = ExtResource("wave")
+TargetBurstScene = ExtResource("burst")
+VisualRoot = NodePath("Visuals")
+
+[node name="Visuals" type="Node3D" parent="."]
+top_level = true
