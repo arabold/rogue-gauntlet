@@ -49,7 +49,7 @@ public partial class CrystalField : Node3D
 	private const float MemberStagger = .04f;
 	public override void _Ready()
 	{
-		if (CrystalMaterial?.Shader == null || Timeline == null) { GD.PushError("Crystal field requires an assigned crystal material and timeline."); SetProcess(false); return; }
+		if (CrystalMaterial?.Shader == null || Timeline == null) { GD.PushError("Crystal field requires an assigned crystal material and timeline."); SetProcess(false); SetPhysicsProcess(false); return; }
 		_material = (ShaderMaterial)CrystalMaterial.Duplicate();
 		var random = new RandomNumberGenerator { Seed = GetInstanceId() };
 		int groups = BaseCount + AdditionalPerLevel * (_level - 1);
@@ -57,7 +57,6 @@ public partial class CrystalField : Node3D
 		float width = Width * (1f + .1f * (_level - 1));
 		Mesh crystal = FacetedSpikeMesh.Create(new Vector3(width, 1, width), 1.7f, _material, SpikeShape.Prism);
 		_crystals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = crystal, InstanceCount = groups * cluster };
-		AddChild(new MultiMeshInstance3D { Multimesh = _crystals, CastShadow = CastShadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
 		float height = Height + HeightPerLevel * (_level - 1);
 		for (int group = 0; group < groups; group++)
 		{
@@ -70,6 +69,9 @@ public partial class CrystalField : Node3D
 				_crystals.SetInstanceTransform(_rest.Count - 1, new Transform3D(Basis.FromScale(Vector3.Zero), rest.Origin));
 			}
 		}
+		// Seeded before the instance enters the tree, so these first writes are not interpolated: the multimesh is
+		// physics-interpolated from then on and only moves on physics ticks.
+		AddChild(new MultiMeshInstance3D { Multimesh = _crystals, CastShadow = CastShadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
 		_material.SetShaderParameter(EffectFadeKey, 0f);
 	}
 	private Transform3D RingCrystal(int i, int count, float order)
@@ -105,10 +107,17 @@ public partial class CrystalField : Node3D
 	public void SetVisibility(AreaVisibility visibility) { if (_material != null) visibility.Apply(_material); }
 	public override void _Process(double delta)
 	{
+		if (Timeline.Started) _material.SetShaderParameter(EffectFadeKey, Timeline.Opacity);
+	}
+	/// <summary>
+	/// Spins the field and poses its crystals on physics ticks: this node and its multimesh are physics-interpolated,
+	/// so the renderer smooths the motion between ticks, where a frame-rate update would step it and warn.
+	/// </summary>
+	public override void _PhysicsProcess(double delta)
+	{
 		if (!Timeline.Started) return;
 		float elapsed = Timeline.Elapsed;
 		bool sustained = Timeline.Sustained;
-		_material.SetShaderParameter(EffectFadeKey, Timeline.Opacity);
 		if (sustained) RotateY((float)delta * RotationSpeed);
 		// Between full growth and the final shrink a timed field holds still, so its transforms need no rewrite.
 		bool holding = !sustained && elapsed >= RiseSeconds && elapsed < Timeline.Duration - ShrinkTime;

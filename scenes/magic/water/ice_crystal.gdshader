@@ -1,12 +1,10 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_always, cull_back, fog_disabled;
 #include "res://scenes/magic/area_visibility.gdshaderinc"
-#include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
 // Translucent glacial quartz crystal matching Ref 3: deep midnight arctic-blue glass shadow facets,
 // luminous turquoise heart concentrated at the cluster base, internal frost fracture veins, and
 // razor-sharp icy-white grazing facet rims.
-uniform sampler2D color_ramp : source_color, filter_linear, repeat_disable;
 uniform sampler2D noise_texture : repeat_enable, filter_linear;
 uniform float effect_fade = 1.0;
 uniform float brightness = 1.05;
