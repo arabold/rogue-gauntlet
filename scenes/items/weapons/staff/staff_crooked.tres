@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/staff/staff_crooked.tscn" id="model"]
 [ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/thorn_ward.tres" id="bound_spell"]
+[ext_resource type="Resource" path="res://scenes/magic/spells/stone_spears.tres" id="bound_spell"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/staff_missiles.tres" id="missiles"]
 
