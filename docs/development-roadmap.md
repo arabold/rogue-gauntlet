@@ -43,7 +43,7 @@ Check that pressured or cornered crossbowmen still shoot, retreat never traps or
 
 Combat needs the same review: the [combat redesign](specs/combat-redesign-plan.md) is implemented except a guarded walk ([#41](https://github.com/arabold/rogue-gauntlet/issues/41)); the Warden's overhead already breaks guard. Human review at normal speed remains for dash responsiveness and the bent dodge path. The [combat harness](combat-harness.md) hosts the game's debug menu, whose Monsters and Combat tools control AI, defense modes, invulnerability and debug drawing; whole-world hit stop remains a separate pacing decision.
 
-Authoring acceptance also requires duplicating an actor in Godot, adding/removing guard or dodge with explicit references, saving/reopening, and checking two independent instances; the [template guide](../scenes/enemies/templates/README.md) owns that workflow. Automated checks support these reviews; real navigation and fun require playtesting.
+Authoring acceptance also requires creating an inherited monster scene in Godot, adding/removing guard or dodge with explicit references, saving/reopening, and checking two independent instances; [monster authoring](monster-authoring-design.md#create-a-monster-in-godot) owns that workflow. Automated checks support these reviews; real navigation and fun require playtesting.
 
 ## Monster roster
 

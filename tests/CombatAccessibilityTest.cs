@@ -216,8 +216,8 @@ public partial class CombatAccessibilityTest
 		var shooter = TestFactories.SpawnHarnessMonster(harness, TestFactories.CrossbowScene, 6);
 		await Frames(runner.Scene(), 3);
 		var attack = shooter.AttackController;
-		var clips = shooter.GetNode<AnimationPlayer>("Pivot/Skeleton_Minion/AnimationPlayer");
-		var crossbow = shooter.GetNode<Node3D>("Pivot/Skeleton_Minion/Rig/Skeleton3D/BoneAttachment3D/Skeleton_Crossbow");
+		var clips = shooter.GetNode<AnimationPlayer>("Pivot/Model/AnimationPlayer");
+		var crossbow = shooter.GetNode<Node3D>("Pivot/Model/Rig/Skeleton3D/BoneAttachment3D/Skeleton_Crossbow");
 		Projectile[] Shots() => runner.Scene().GetChildren().OfType<Projectile>().Where(p => p.Attacker == shooter && p.IsInsideTree()).ToArray();
 
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();

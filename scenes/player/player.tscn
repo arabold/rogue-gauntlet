@@ -48,7 +48,7 @@
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/frozen.tres" id="frozen_condition"]
 [ext_resource type="Script" uid="uid://ds3fw1lymp5kj" path="res://scenes/components/FrozenStatusComponent.cs" id="frozen_driver"]
 [ext_resource type="Resource" path="res://scenes/effects/world/frozen/frozen.tres" id="frozen_effect"]
-[ext_resource type="Resource" path="res://scenes/effects/world/dazed/dazed.tres" id="dazed_effect"]
+[ext_resource type="PackedScene" path="res://scenes/components/incapacitated_indicator.tscn" id="incapacitated_indicator"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/goo_bound.tres" id="goo_bound_condition"]
 [ext_resource type="Resource" path="res://scenes/effects/world/goo_bound/goo_bound.tres" id="goo_bound_effect"]
 [ext_resource type="Resource" path="res://scenes/buffs/conditions/webbed.tres" id="webbed_condition"]
@@ -674,9 +674,15 @@ ActionGate = NodePath("../ActorActionGateComponent")
 Animation = NodePath("../AnimationTree")
 Effects = NodePath("../WorldEffects")
 Appearance = ExtResource("frozen_effect")
-IncapacitatedAppearance = ExtResource("dazed_effect")
 Health = NodePath("../HealthComponent")
 AdditionalHolds = Array[ExtResource("held_profile")]([SubResource("goo_hold"), SubResource("web_hold"), SubResource("stone_hold"), SubResource("paralysis_hold")])
+
+[node name="IncapacitatedIndicator" parent="." node_paths=PackedStringArray("Statuses", "ActionGate", "Health", "HeldStatus", "Effects") instance=ExtResource("incapacitated_indicator")]
+Statuses = NodePath("../BuffController")
+ActionGate = NodePath("../ActorActionGateComponent")
+Health = NodePath("../HealthComponent")
+HeldStatus = NodePath("../FrozenStatusComponent")
+Effects = NodePath("../WorldEffects")
 
 [node name="IronSkinStatus" parent="." unique_id=1652896172 node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("iron_status")]
 Statuses = NodePath("../BuffController")

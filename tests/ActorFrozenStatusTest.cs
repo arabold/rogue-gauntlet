@@ -1,5 +1,6 @@
 namespace RogueGauntlet.Tests;
 
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using GdUnit4;
@@ -54,6 +55,57 @@ public partial class ActorFrozenStatusTest
 		AssertBool(monster.ActionGate.IsStatusLocked).IsTrue();
 		monster.BuffController.RemoveStatuses(source);
 		AssertBool(monster.ActionGate.IsStatusLocked).IsFalse();
+	}
+
+	/// <summary>
+	/// The dazed halo marks an actor that cannot act when nothing else shows why: a long stagger (a flinch shows nothing), a
+	/// confusion, or a stun whose look the actor lacks. A web shows the halo on a monster but its own look on the hero; frost
+	/// shows its own look on both.
+	/// </summary>
+	[TestCase]
+	public async Task TheDazedHaloShowsWhenNoLookOfItsOwnExplainsTheDaze()
+	{
+		var (runner, harness, monster) = await TestFactories.StageHarnessMonster(TestFactories.MinionScene, 3, ai: false);
+		using (runner)
+		{
+			var dazed = TestFactories.Load<WorldEffectDefinition>("res://scenes/effects/world/dazed/dazed.tres");
+			var webbed = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/webbed.tres");
+			var frozen = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/frozen.tres");
+			var confused = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/confused.tres");
+			var player = harness.Player;
+			var source = new object();
+			bool Halo(WorldEffectHost host) => host.InstancesRoot.GetChildren().OfType<WorldEffectInstance>()
+				.Any(effect => effect.Definition == dazed && !effect.IsEnding && !effect.IsQueuedForDeletion());
+			void Hold(ActorState state, StatusCondition look, bool enabled)
+			{
+				AssertBool(monster.BuffController.HoldState(state, look, source, enabled)).IsTrue();
+				AssertBool(player.BuffController.HoldState(state, look, source, enabled)).IsTrue();
+			}
+
+			Hold(ActorState.Stunned, webbed, true);
+			AssertBool(Halo(monster.WorldEffects)).IsTrue();
+			AssertBool(Halo(player.WorldEffects)).IsFalse();
+			Hold(ActorState.Stunned, webbed, false);
+			AssertBool(Halo(monster.WorldEffects)).IsFalse();
+
+			Hold(ActorState.Stunned, frozen, true);
+			AssertBool(Halo(monster.WorldEffects) || Halo(player.WorldEffects)).IsFalse();
+			Hold(ActorState.Stunned, frozen, false);
+
+			Hold(ActorState.Confused, confused, true);
+			AssertBool(Halo(monster.WorldEffects) && Halo(player.WorldEffects)).IsTrue();
+			Hold(ActorState.Confused, confused, false);
+			AssertBool(Halo(monster.WorldEffects) || Halo(player.WorldEffects)).IsFalse();
+
+			var gate = monster.ActionGate;
+			AssertBool(gate.TryStagger(0.2f)).IsTrue();
+			AssertBool(Halo(monster.WorldEffects)).IsFalse();
+			await TestFactories.AwaitPhysicsUntil(runner, () => !gate.IsStaggered, 1);
+			AssertBool(gate.TryStagger(1)).IsTrue();
+			AssertBool(Halo(monster.WorldEffects)).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => !gate.IsStaggered, 2);
+			AssertBool(Halo(monster.WorldEffects)).IsFalse();
+		}
 	}
 
 	[TestCase]
