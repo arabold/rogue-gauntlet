@@ -145,7 +145,6 @@ public partial class AreaDamageSpellTest
 			.OfType<WallDust>().Where(dust => dust.Emitting && dust.IsVisibleInTree()).ToArray();
 	}
 
-	[TestCase("Thunderstorm")]
 	[TestCase("Frost Nova")]
 	public async Task WaveSpellsSweepOuterTargetsWithinTravelWindow(string name)
 	{

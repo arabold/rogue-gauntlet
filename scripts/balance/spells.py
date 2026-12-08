@@ -504,7 +504,7 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
     the rest, the dose giving way first where damage would fall below SPELL_RULES `damage` of the worth.
     """
     base, rules, pack = P.SPELL_LEVELS[s.name], P.SPELL_RULES, P.MAGIC["pack"]
-    steps, levels = rules["steps"], range(1, s.levels + 1)
+    steps, levels = rules["steps"] | base.get("steps", {}), range(1, s.levels + 1)
     notes = [f"its {e.kind} entry has no price in the model" for e in s.entries if e.kind not in PRICED]
     out: dict[str, list] = {}
     span = base.get("radius") or (rules["reach"] if s.values.get("RadiusByLevel") else None)

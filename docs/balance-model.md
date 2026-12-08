@@ -239,7 +239,9 @@ stronger two-handed weapon than its best one-handed one.
   effect's dose grows a fifth of level 1's a level; a cast is worth its share of the cap (a quick bolt's first level half of it, so a wand's first tier casts often), and its hit fills
   what the effect and the mark leave, never smaller than the level before's nor than one step (a definition rejects a zero hit). An extra wave, target or hop comes only
   where the cap affords it at that size, which leaves the quick bolts two shots, Chain Lightning four hops and the
-  novas, Stone Spears, Thunderstorm and Tremor one wave. At least half a cast's worth is damage: where the effect and
+  novas, Stone Spears and Tremor one wave; Meteor and Thunderstorm keep their authored six waves, each strike
+  carrying a sixth of a single strike's stagger and a hit rounded to a hundredth of a focus hit (`steps`), so each level's
+  still grows. At least half a cast's worth is damage: where the effect and
   the mark would take more, the dose gives way (no lower than the level before's), not the damage. A ward's soak and
   Ice Wall's barrier are defenses and keep their whole dose. `audit` splits each cast's worth into damage, effect and
   mark, prices it on one standard monster and on a gatekeeper, and notes levels that keep less than half their pack

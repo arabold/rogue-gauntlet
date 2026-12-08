@@ -1,18 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/air/ThunderstormVisual.cs" id="root"]
 [ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_arc.tscn" id="arc"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_cracks.tscn" id="cracks"]
-[ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
-[ext_resource type="Script" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
-
-[sub_resource type="Resource" id="wave_front"]
-script = ExtResource("wave_front_script")
-Start = 0.1333
-End = 0.9889
-Power = 1.8
-TravelFraction = 0.38
 
 [node name="Thunderstorm" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")
@@ -20,19 +11,6 @@ Timeline = NodePath("Timeline")
 ArcScene = ExtResource("arc")
 CracksScene = ExtResource("cracks")
 
-[node name="Light" type="OmniLight3D" parent="."]
-position = Vector3(0, 1, 0)
-light_color = Color(0.33, 0.83, 0.8, 1)
-light_energy = 0.8
-light_specular = 0.8
-shadow_enabled = false
-omni_range = 5.0
-
-[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Lights")]
+[node name="Timeline" type="Node" parent="."]
 script = ExtResource("timeline")
-WaveFront = SubResource("wave_front")
-FlickerProfile = ExtResource("flicker_profile")
-Lights = [NodePath("../Light")]
-Duration = 0.68
-FadeIn = 0.04
-FadeOutStart = 0.48
+Duration = 1.0

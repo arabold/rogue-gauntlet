@@ -46,12 +46,11 @@ public sealed class AreaCastLifecycle
 		_visuals.Add(visual);
 	}
 
-	/// <summary>Spawns one configured visual and scheduled contact sweep per wave, lazily resolving visible target positions.</summary>
+	/// <summary>Spawns one configured visual and scheduled contact sweep per wave.</summary>
 	public bool TryReleaseWaves(PackedScene visualScene, Node3D visualRoot, AreaDamageDefinition definition, Cast cast, int level, float radius,
 		AttackStats hit, Action<Node3D> afterContact, Action onFailure)
 	{
 		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
-		Vector3[] targetPositions = null;
 		int waves = definition.WavesAt(level);
 		var payload = definition.PayloadAt(level);
 		for (int wave = 0; wave < waves; wave++)
@@ -65,12 +64,6 @@ public sealed class AreaCastLifecycle
 			}
 			float waveDelay = wave * definition.WaveInterval;
 			area.StartDelay = waveDelay;
-			if (node is IAreaTargetVisual targetVisual)
-			{
-				targetPositions ??= Array.ConvertAll(Array.FindAll(cast.Targets,
-					target => AreaSpellTargets.IsVisible(target, cast.World, cast.Origin)), target => target.GlobalPosition);
-				targetVisual.ConfigureTargets(targetPositions);
-			}
 			visualRoot.AddChild(visual);
 			visual.GlobalPosition = cast.Origin;
 			area.SetAreaVisibility(visibility);

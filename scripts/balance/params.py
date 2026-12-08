@@ -184,17 +184,19 @@ SPELL_RULES = dict(reach=(8.0, 12.0), dose=0.2, damage=0.5,
 # wave, target or hop when the cap affords it, and its level 1 value. `dose` = each effect series' level 1 value.
 # `radius` = the reach at level 1 and the last level where the area rule does not apply (Ice Wall's ring is sized to
 # what it encloses). `density` = Hailstorm's shards a second per square metre of radius, so a wider storm keeps its
-# hail as dense. Every spell costs what it is worth, so `simulate.py offhand` compares a wand of each in the off hand.
+# hail as dense. `steps` = finer rounding than SPELL_RULES' where a strike is a small share of a focus hit (the strike
+# showers), so every level's hit still grows. Every spell costs what it is worth, so `simulate.py offhand` compares a
+# wand of each in the off hand.
 SPELL_LEVELS = {
     "fireball":        dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
     "ice_lance":       dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
     "lightning_orb":   dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=12.0)),
     "chain_lightning": dict(count=("TargetsByLevel", 3), dose=dict(effect=5.0)),
-    "meteor":          dict(count=("WavesByLevel", 1), dose=dict(effect=12.0)),
+    "meteor":          dict(dose=dict(effect=2.0), steps=dict(DamageScaleByLevel=0.01)),
     "rockfall":        dict(count=("WavesByLevel", 2), dose=dict(effect=12.0)),
     "fire_nova":       dict(count=("WavesByLevel", 1), dose=dict(effect=2.0)),
     "stone_spears":    dict(count=("WavesByLevel", 1), dose=dict(effect=15.0)),
-    "thunderstorm":    dict(count=("WavesByLevel", 1), dose=dict(effect=10.0)),
+    "thunderstorm":    dict(dose=dict(effect=2.5), steps=dict(DamageScaleByLevel=0.01)),
     "tremor":          dict(count=("WavesByLevel", 1), dose=dict(effect=30.0)),
     "fire_serpent":    dict(dose=dict(effect=2.0)),
     "gust":            dict(dose=dict(effect=3.0)),
