@@ -4,7 +4,7 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 #include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
-// Expanding emerald wave for Possession: a crisp sweeping circle trailed by radial spirit glyphs.
+// Expanding violet (arcane) wave for Possession: a crisp sweeping circle trailed by radial spirit glyphs.
 uniform sampler2D color_ramp : source_color, filter_linear, repeat_disable;
 uniform float wave_front = 0.0;
 uniform float wave_edge = 0.9;
