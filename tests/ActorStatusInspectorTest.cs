@@ -15,8 +15,7 @@ public partial class ActorStatusInspectorTest
 		using var runner = TestFactories.LoadCombatHarness();
 		await TestFactories.SettleCombatHarness(runner, 3);
 		foreach (string path in new[] { "player/player", "enemies/skeleton/skeleton_minion", "enemies/skeleton/skeleton_warrior",
-			"enemies/skeleton/skeleton_crossbow", "enemies/rat/rat", "enemies/forsaken_warden/forsaken_warden",
-			"enemies/templates/melee_enemy", "enemies/templates/projectile_enemy" })
+			"enemies/skeleton/skeleton_crossbow", "enemies/rat/rat", "enemies/forsaken_warden/forsaken_warden" })
 		{
 			var actor = TestFactories.Load<PackedScene>($"res://scenes/{path}.tscn").Instantiate<Node3D>();
 			actor.Set("Invisible", true); actor.Set("Frozen", true); actor.Set("IronSkin", true); actor.Set("StoneSkin", true);

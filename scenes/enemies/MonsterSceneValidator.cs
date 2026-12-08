@@ -56,6 +56,12 @@ public static class MonsterSceneValidator
 				&& ((frozenEffects == null && frozenAppearance == null) || (frozenEffects == effects && frozenEffects != null && frozenAppearance != null)),
 				"FrozenStatusComponent: bind this actor's status, health, gate, animation and condition; assign both visual dependencies or neither.");
 		}
+		var indicator = actor.GetNodeOrNull<Node>("IncapacitatedIndicator");
+		if (indicator != null)
+			Check(Object<Node>(indicator, "Statuses") == statuses && statuses != null && Object<Node>(indicator, "ActionGate") == gate
+				&& Object<Node>(indicator, "Health") == health && Object<Node>(indicator, "Effects") == effects && effects != null
+				&& Object<Node>(indicator, "HeldStatus") == frozen && Object<Resource>(indicator, "Appearance") != null,
+				"IncapacitatedIndicator: bind this actor's status, gate, health, effect host and frozen status, and assign its appearance.");
 		foreach (string name in new[] { "IronSkinStatus", "StoneSkinStatus" })
 		{
 			var status = Object<Node>(actor, name);
