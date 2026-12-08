@@ -20,7 +20,8 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	[Export] public Shader CrackShader { get; set; }
 	[Export] public Shader AreaStoneShader { get; set; }
 	[Export] public Shader AreaRingShader { get; set; }
-	[Export] public Shader AreaDustShader { get; set; }
+	/// <summary>The area's dust puffs, a soft cloud (<c>earth_dust_cloud.tres</c>) copied per cast so its visibility stays its own.</summary>
+	[Export] public ShaderMaterial AreaDustMaterial { get; set; }
 	/// <summary>Tremor shakes this <see cref="WallDust"/> down the walls its wave reaches; unassigned, the walls stay still.</summary>
 	[Export] public PackedScene WallDustBurst { get; set; }
 	/// <summary>Bursts along one wall stand at least this far apart, each covering its own stretch.</summary>
@@ -61,7 +62,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	public bool ConfigureArea(int level, float radius)
 	{
 		if (Kind is not (EarthKind.Tremor or EarthKind.Spikes) || Timeline == null || Timeline.Sustained || !float.IsFinite(Timeline.Duration) || Timeline.Duration <= 0
-			|| WaveShader == null || Timeline.WaveFront == null || AreaStoneShader == null || AreaRingShader == null || AreaDustShader == null
+			|| WaveShader == null || Timeline.WaveFront == null || AreaStoneShader == null || AreaRingShader == null || AreaDustMaterial == null
 			|| !float.IsFinite(radius) || radius <= 0) return false;
 		ConfigureLevel(level); _areaRadius = radius; return true;
 	}
@@ -85,7 +86,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 		bool area = Kind is EarthKind.Tremor or EarthKind.Spikes;
 		if (area && AreaStoneShader != null) _areaStoneMaterial = new ShaderMaterial { Shader = AreaStoneShader };
 		if (area && AreaRingShader != null) _areaRingMaterial = new ShaderMaterial { Shader = AreaRingShader };
-		if (area && AreaDustShader != null) _areaDustMaterial = new ShaderMaterial { Shader = AreaDustShader };
+		if (area && AreaDustMaterial != null) _areaDustMaterial = (ShaderMaterial)AreaDustMaterial.Duplicate();
 		Material stoneMaterial = _areaStoneMaterial ?? (Material)stone;
 		_dustMesh = new QuadMesh { Size = Vector2.One, Material = _areaDustMaterial ?? (Material)EarthDust.Material(.4f) };
 		_glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(1f, .88f, .66f, .6f) };
@@ -156,7 +157,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private void AddSpike(Material material, Vector3 position, Vector3 size, float angle)
 	{
 		Vector3 outward = new Vector3(position.X, 0, position.Z).Normalized();
-		var rock = new MeshInstance3D { Mesh = FacetedSpikeMesh.Create(size, angle, material), Position = position, Basis = new Basis(Vector3.Up.Cross(outward), .3f) };
+		var rock = new MeshInstance3D { Mesh = FacetedSpikeMesh.Create(size, angle, material, SpikeShape.Pointed), Position = position, Basis = new Basis(Vector3.Up.Cross(outward), .3f) };
 		AddChild(rock); _rocks.Add(rock);
 	}
 

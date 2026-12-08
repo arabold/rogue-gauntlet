@@ -152,7 +152,7 @@ size = Vector2(0.45, 0.45)
 
 [node name="WeaponHitFlash" type="Node3D"]
 script = ExtResource("1_burst")
-Duration = 0.45
+Lifetime = 0.45
 PrimaryColor = Color(1, 0.96, 0.88, 1)
 SecondaryColor = Color(1, 0.72, 0.3, 1)
 

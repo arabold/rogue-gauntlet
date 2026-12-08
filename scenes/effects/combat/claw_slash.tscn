@@ -200,7 +200,7 @@ _data = {
 
 [node name="ClawSlash" type="Node3D"]
 script = ExtResource("1_burst")
-Duration = 0.45
+Lifetime = 0.45
 PrimaryColor = Color(1, 0.94, 0.9, 1)
 SecondaryColor = Color(0.85, 0.16, 0.16, 1)
 LightColor = Color(1, 0.35, 0.25, 1)

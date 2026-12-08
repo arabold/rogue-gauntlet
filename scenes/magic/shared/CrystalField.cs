@@ -4,7 +4,7 @@ using System.Collections.Generic;
 public enum CrystalLayout { Ring, Sphere }
 
 /// <summary>
-/// Composes independently animated faceted crystals around an effect origin, drawn as one multimesh so even a
+/// Composes independently animated faceted quartz crystals around an effect origin, drawn as one multimesh so even a
 /// dense field costs a single draw. A ring stands crystal clusters around the origin, tilted by <see cref="Tilt"/>;
 /// a sphere bristles single crystals outward from a shell of <see cref="InnerRadius"/> centred at
 /// <see cref="CenterHeight"/>. Crystals spread in over <see cref="SpreadTime"/>, each growing for
@@ -35,7 +35,6 @@ public partial class CrystalField : Node3D
 	[Export] public float ShrinkTime { get; set; } = .6f;
 	[Export] public float RotationSpeed { get; set; } = .35f;
 	[Export] public bool CastShadows { get; set; } = true;
-	[Export] public bool SlenderCrystal { get; set; }
 	private readonly List<Transform3D> _rest = [];
 	private readonly List<float> _delays = [];
 	private ShaderMaterial _material;
@@ -56,9 +55,8 @@ public partial class CrystalField : Node3D
 		int groups = BaseCount + AdditionalPerLevel * (_level - 1);
 		int cluster = Cluster;
 		float width = Width * (1f + .1f * (_level - 1));
-		var crystalSize = new Vector3(width, 1, width);
-		Mesh crystalMesh = SlenderCrystal ? FacetedSpikeMesh.CreateCrystal(crystalSize, 1.7f, _material) : FacetedSpikeMesh.Create(crystalSize, 1.7f, _material);
-		_crystals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = crystalMesh, InstanceCount = groups * cluster };
+		Mesh crystal = FacetedSpikeMesh.Create(new Vector3(width, 1, width), 1.7f, _material, SpikeShape.Prism);
+		_crystals = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = crystal, InstanceCount = groups * cluster };
 		AddChild(new MultiMeshInstance3D { Multimesh = _crystals, CastShadow = CastShadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
 		float height = Height + HeightPerLevel * (_level - 1);
 		for (int group = 0; group < groups; group++)
@@ -91,26 +89,18 @@ public partial class CrystalField : Node3D
 	}
 	/// <summary>
 	/// A crystal's place within its cluster, scaled to its height: the first stands tall at the centre (its height
-	/// varying by cluster), the rest are shorter and lean out from its foot like a natural ice crystal cluster.
+	/// varying by cluster), the rest are shorter, slimmer blades leaning out from its foot like a natural ice crystal
+	/// cluster.
 	/// </summary>
 	private Transform3D ClusterMember(int member, int size, float height, RandomNumberGenerator random)
 	{
-		if (SlenderCrystal)
-		{
-			if (member == 0) return new Transform3D(Basis.FromScale(new Vector3(1, height * random.RandfRange(.85f, 1.15f), 1)), Vector3.Zero);
-			float aroundCrystal = Mathf.Tau * (member - 1) / (size - 1) + random.RandfRange(-.25f, .9f);
-			Vector3 sideCrystal = new(Mathf.Cos(aroundCrystal), 0, Mathf.Sin(aroundCrystal));
-			var leanCrystal = new Basis(Vector3.Up.Cross(sideCrystal).Normalized(), random.RandfRange(.38f, .82f));
-			float bladeW = random.RandfRange(.55f, .78f);
-			var scaleCrystal = Basis.FromScale(new Vector3(bladeW, height * random.RandfRange(.32f, .72f), bladeW));
-			return new Transform3D(leanCrystal * new Basis(Vector3.Up, aroundCrystal * 2.3f) * scaleCrystal, sideCrystal * Width * .65f);
-		}
-		if (member == 0) return new Transform3D(Basis.FromScale(new Vector3(1, height * random.RandfRange(.6f, 1.15f), 1)), Vector3.Zero);
-		float around = Mathf.Tau * (member - 1) / (size - 1) + random.RandfRange(0, 1.4f);
+		if (member == 0) return new Transform3D(Basis.FromScale(new Vector3(1, height * random.RandfRange(.85f, 1.15f), 1)), Vector3.Zero);
+		float around = Mathf.Tau * (member - 1) / (size - 1) + random.RandfRange(-.25f, .9f);
 		Vector3 side = new(Mathf.Cos(around), 0, Mathf.Sin(around));
-		var lean = new Basis(Vector3.Up.Cross(side).Normalized(), random.RandfRange(.3f, .75f));
-		var scale = Basis.FromScale(new Vector3(.75f, height * random.RandfRange(.3f, .65f), .75f));
-		return new Transform3D(lean * new Basis(Vector3.Up, around * 2.3f) * scale, side * Width * 1.1f);
+		var lean = new Basis(Vector3.Up.Cross(side).Normalized(), random.RandfRange(.38f, .82f));
+		float blade = random.RandfRange(.55f, .78f);
+		var scale = Basis.FromScale(new Vector3(blade, height * random.RandfRange(.32f, .72f), blade));
+		return new Transform3D(lean * new Basis(Vector3.Up, around * 2.3f) * scale, side * Width * .65f);
 	}
 	public void SetVisibility(AreaVisibility visibility) { if (_material != null) visibility.Apply(_material); }
 	public override void _Process(double delta)

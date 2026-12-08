@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
 [ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/air/electric_orb_shell.gdshader" id="shell_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/air/electric_star.gdshader" id="star_shader"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/starburst.gdshader" id="star_shader"]
 [ext_resource type="Shader" path="res://scenes/magic/air/lightning_trail.gdshader" id="trail_shader"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_ball_impact.tscn" id="impact"]
 [ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
@@ -36,8 +36,9 @@ shader_parameter/expand_burst = false
 shader_parameter/primary_color = Color(0.95, 1, 1, 1)
 shader_parameter/secondary_color = Color(0.32, 0.83, 0.8, 1)
 shader_parameter/emission = 2.6
-shader_parameter/star_shape = 0.5
-shader_parameter/streaks_count = 12.0
+shader_parameter/star_shape = 0.45
+shader_parameter/streaks1_count = 12.0
+shader_parameter/streaks2_count = 19.2
 
 [sub_resource type="QuadMesh" id="star_mesh"]
 size = Vector2(1.3, 1.3)

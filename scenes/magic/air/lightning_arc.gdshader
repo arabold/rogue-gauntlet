@@ -4,7 +4,6 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 #include "res://scenes/magic/air/lightning.gdshaderinc"
 
 // Sharp Diablo-2 style electric bolt: blinding white razor core with crackling micro-flicker and indigo-cyan bloom.
-uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float effect_fade = 1.0;
 uniform float brightness = 2.4;
 uniform float core_width = 0.16;
