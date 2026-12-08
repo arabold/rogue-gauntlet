@@ -106,8 +106,8 @@ public partial class WallSpout : TrapHazard
 	private AttackIndicatorFrame LaneFrame(AttackIndicatorStage stage, float progress)
 	{
 		Vector3 muzzle = Shot.Muzzle.GlobalPosition;
-		return new AttackIndicatorFrame(_shot, stage, Shot.DefenseTraits.ThreatTier(), true,
-			new Vector3(muzzle.X, GlobalPosition.Y, muzzle.Z), Shot.FireDirection, _laneLength, [], AimProgress: progress);
+		return new AttackIndicatorFrame(_shot, stage, Shot.DefenseTraits.ThreatTier(), AttackIndicatorShape.Line,
+			new Vector3(muzzle.X, GlobalPosition.Y, muzzle.Z), Shot.FireDirection, _laneLength, AimProgress: progress);
 	}
 
 	private void SetWindUpEffect(bool shown)

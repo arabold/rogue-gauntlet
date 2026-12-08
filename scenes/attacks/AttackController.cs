@@ -229,7 +229,7 @@ public partial class AttackController : Node, IParryInterruptible
 		// A spell warns as the spell strikes, whatever cast plays it; weapon attacks as their delivery reaches.
 		_warning = attack.Spell is { } release ? release.Spell?.Warning(release.Context.Power.Level) ?? default
 			: def.IsRanged ? AttackWarning.Aimed(def.Range, def.AimingAngle)
-			: AttackWarning.Covering(def.MeleeContact.FootprintOutline());
+			: def.MeleeContact.Warning();
 		_lane = null;
 		_currentHit = hit;
 		_targetMask = targetMask;
@@ -556,7 +556,8 @@ public partial class AttackController : Node, IParryInterruptible
 
 	/// <summary>
 	/// Build the execution's <see cref="AttackWarning"/> from its current tracking or already captured release data: an
-	/// aimed warning tracks its target like a shot, a footprint lies around the attacker.
+	/// aimed warning tracks its target like a shot, as a cone while it aims and a lane once committed; a circle or footprint
+	/// lies around the attacker, and a travelling attack's footprint covers its whole run.
 	/// </summary>
 	private void UpdateIndicator(AttackIndicatorStage stage)
 	{
@@ -567,8 +568,15 @@ public partial class AttackController : Node, IParryInterruptible
 		Vector3 direction = HasCommittedFacing ? CommittedFacing : GetActorForward();
 		float length = _warning.Reach;
 		Vector3[] directions = null;
-		Vector2[] footprint = _currentAttack.Travels && stage is AttackIndicatorStage.Aiming or AttackIndicatorStage.Committed
-			? TravelLane(origin, direction) : _warning.Footprint;
+		bool sweeps = !aimed && _currentAttack.Travels && stage is AttackIndicatorStage.Aiming or AttackIndicatorStage.Committed;
+		Vector2[] footprint = sweeps ? TravelLane(origin, direction) : _warning.Footprint;
+		var shape = _warning.Shape switch
+		{
+			AttackWarningShape.Aimed when stage == AttackIndicatorStage.Aiming && _warning.AimHalfAngleDegrees > 0 => AttackIndicatorShape.Cone,
+			AttackWarningShape.Aimed => AttackIndicatorShape.Line,
+			AttackWarningShape.Circle when !sweeps => AttackIndicatorShape.Circle,
+			_ => AttackIndicatorShape.Footprint
+		};
 		if (aimed)
 		{
 			Node3D warningTarget;
@@ -605,7 +613,7 @@ public partial class AttackController : Node, IParryInterruptible
 			aimProgress = lockTime > 0 ? Mathf.Clamp(_elapsedTime / lockTime, 0, 1) : 1;
 		}
 		Indicator.Present(new AttackIndicatorFrame(CurrentExecutionId, stage, _currentAttack.ThreatTier,
-			aimed, origin, direction, length, footprint, directions, aimProgress, _warning.AimHalfAngleDegrees));
+			shape, origin, direction, length, footprint, directions, aimProgress, _warning.AimHalfAngleDegrees));
 	}
 
 	private void CommitMeleeFacing()

@@ -288,11 +288,11 @@ public partial class CombatAccessibilityTest
 		AssertBool(cue.IsVisibleInTree()).IsTrue();
 		AssertBool(warning.Visible).IsTrue();
 		AssertBool(warning.IsCommitted).IsFalse();
-		AssertFloat(warning.Mesh.GetAabb().Size.X).IsGreater(2);
+		AssertFloat(warning.CoveredArea.Size.X).IsGreater(2);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => warning.IsCommitted, 2);
 		AssertBool(cue.IsVisibleInTree()).IsFalse();
-		AssertFloat(warning.Mesh.GetAabb().Size.X).IsLess(.5f);
+		AssertFloat(warning.CoveredArea.Size.X).IsLess(.5f);
 		Vector3 lane = (-warning.GlobalBasis.Z).Horizontal().Normalized();
 		AssertFloat(lane.Dot((harness.Player.GlobalPosition - mage.GlobalPosition).Horizontal().Normalized())).IsGreater(.98f);
 		var flight = mage.GetTree().GetNodesInGroup("projectile").OfType<Projectile>().Single(projectile => projectile.Attacker == mage);

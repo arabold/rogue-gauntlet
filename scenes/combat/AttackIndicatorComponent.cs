@@ -1,7 +1,12 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
-/// <summary>Optional actor capability that renders attack footprints and projectile aim cues.</summary>
+/// <summary>
+/// Optional actor capability that renders attack footprints and projectile aim cues. Each frame names its shape. Circles,
+/// cones and lanes draw unit meshes shared by every indicator, posed by the node's transform and sized by the shader's lane
+/// uniforms, so a warning that follows aim or grows never rebuilds a mesh; only a new footprint outline or spread builds one.
+/// </summary>
 [Tool, GlobalClass]
 public partial class AttackIndicatorComponent : MeshInstance3D
 {
@@ -10,8 +15,16 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	private static readonly StringName StageParameter = "stage";
 	private static readonly StringName ShapeModeParameter = "shape_mode";
 	private static readonly StringName LaneWidthParameter = "lane_width";
+	private static readonly StringName LaneFarWidthParameter = "lane_far_width";
+	private static readonly StringName LaneLengthParameter = "lane_length";
 	private static readonly StringName ThreatLevelParameter = "threat_level";
+	private static readonly StringName NoiseParameter = "plasma_noise";
+	/// <summary>Spread lanes this close in angle (radians) are the same spread, so float noise in a turning aim keeps its mesh.</summary>
+	private const float SpreadAngleTolerance = 0.001f;
 	private static Shader _shader;
+	private static Texture3D _noise;
+	private static ArrayMesh _circleMesh;
+	private static ArrayMesh _laneMesh;
 	private AttackIndicatorProfile _profile;
 	/// <summary>A floor overlay, so the warning reads on every tile, rug and stair; see ground_overlay.gdshaderinc.</summary>
 	private ShaderMaterial _material;
@@ -22,13 +35,22 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	private bool _shown;
 	private bool _enabled = true;
 	private bool _editorPreview;
-	private ArrayMesh _geometryMesh;
-	private AttackIndicatorFrame _geometry;
-	private (float Width, float StartLength, float Growth) _geometryProfile;
+	private ArrayMesh _footprintMesh;
+	private Vector2[] _footprint = [];
+	private ArrayMesh _spreadMesh;
+	private float[] _spreadAngles = [];
+	private readonly List<float> _laneAngles = [];
+	private float _boundsReach;
+	private Rect2 _footprintArea;
+	private Rect2 _coveredArea;
 
-	/// <summary>The shader's <c>shape_mode</c>; its mode 4, a lob's inward landing ring, is set by that ring's own scene.</summary>
-	private enum ShapeMode { DirectionalMelee, RadialOutward, ProjectileCone, ProjectileLane }
 	public bool IsCommitted => _lastStage is AttackIndicatorStage.Committed or AttackIndicatorStage.Attacking or AttackIndicatorStage.Released;
+
+	/// <summary>
+	/// The ground the shown warning covers, in meters around its origin: X across its aim, Y along it (forward is -Y).
+	/// Empty while nothing is shown.
+	/// </summary>
+	public Rect2 CoveredArea => _coveredArea;
 
 	[Export]
 	public AttackIndicatorProfile Profile
@@ -52,10 +74,11 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 			if (IsNodeReady() && !value) Clear();
 		}
 	}
+	[Export] public AttackIndicatorShape PreviewShape { get; set; } = AttackIndicatorShape.Footprint;
+	/// <summary>The preview's reach: a footprint's or shot's length, a circle's radius.</summary>
 	[Export] public float PreviewReach { get; set; } = 1.5f;
 	[Export] public float PreviewWidth { get; set; } = 0.8f;
 	[Export] public AttackThreatTier PreviewThreat { get; set; } = AttackThreatTier.Normal;
-	[Export] public bool PreviewProjectileAiming { get; set; }
 	[Export(PropertyHint.Range, "0,1,0.01")] public float PreviewAimProgress { get; set; }
 	[Export(PropertyHint.Range, "0,80,1")] public float PreviewAimHalfAngleDegrees { get; set; } = 35;
 
@@ -71,12 +94,9 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	{
 		if (Engine.IsEditorHint())
 		{
-			if (EditorPreview && PreviewProjectileAiming)
-				Present(new(default, AttackIndicatorStage.Aiming, PreviewThreat, true,
-					GlobalPosition, -GlobalBasis.Z, PreviewReach, [], AimProgress: PreviewAimProgress,
-					AimHalfAngleDegrees: PreviewAimHalfAngleDegrees));
-			else if (EditorPreview) Present(new(default, AttackIndicatorStage.Aiming, PreviewThreat, false,
-				GlobalPosition, -GlobalBasis.Z, PreviewReach, CreatePreviewFootprint()));
+			if (EditorPreview) Present(new(default, AttackIndicatorStage.Aiming, PreviewThreat, PreviewShape, GlobalPosition,
+				-GlobalBasis.Z, PreviewReach, BuildBar(PreviewReach, PreviewWidth), AimProgress: PreviewAimProgress,
+				AimHalfAngleDegrees: PreviewAimHalfAngleDegrees));
 			else Clear();
 			return;
 		}
@@ -94,28 +114,33 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		_lastStage = frame.Stage;
 		_releaseRemaining = 0;
 		_shown = true;
-		var direction = frame.Direction; direction.Y = 0;
+		EnsureMaterial();
+		float easedAimProgress = Mathf.Pow(Mathf.Clamp(frame.AimProgress, 0, 1), Mathf.Max(0.01f, _profile.AimConeGrowthExponent));
+		Vector3 direction = frame.Shape == AttackIndicatorShape.Line && frame.Directions is { Length: 1 } ? frame.Directions[0] : frame.Direction;
+		direction.Y = 0;
 		if (direction.LengthSquared() < 0.0001f) direction = Vector3.Forward;
 		Basis basis = Basis.LookingAt(direction.Normalized(), Vector3.Up);
-		GlobalTransform = new Transform3D(basis, frame.Origin + Vector3.Up * _profile.GroundOffset);
-		EnsureMaterial();
-		if (!HasSameGeometry(frame))
+		switch (frame.Shape)
 		{
-			_geometryMesh ??= new ArrayMesh();
-			_geometryMesh.ClearSurfaces();
-			_material.SetShaderParameter(ShapeModeParameter, (int)BuildMesh(_geometryMesh, frame));
-			_material.SetShaderParameter(LaneWidthParameter, _profile.ProjectileWidth);
-			_geometry = frame with
-			{
-				Execution = default,
-				Footprint = frame.Footprint is { Length: > 0 } ? (Vector2[])frame.Footprint.Clone() : [],
-				Directions = frame.Directions is { Length: > 0 } ? (Vector3[])frame.Directions.Clone() : []
-			};
-			_geometryProfile = (_profile.ProjectileWidth, _profile.AimConeStartLengthScale, _profile.AimConeGrowthExponent);
+			case AttackIndicatorShape.Circle:
+				float radius = Mathf.Max(0.05f, frame.Length);
+				basis = basis.Scaled(new Vector3(radius, 1, radius));
+				UseMesh(CircleMesh, 0);
+				_coveredArea = new Rect2(-radius, -radius, 2 * radius, 2 * radius);
+				break;
+			case AttackIndicatorShape.Cone:
+				PoseCone(frame, easedAimProgress);
+				break;
+			case AttackIndicatorShape.Line:
+				PoseLanes(frame, basis);
+				break;
+			default:
+				UseMesh(FootprintMesh(frame.Footprint), 0);
+				_coveredArea = Mesh != null ? _footprintArea : default;
+				break;
 		}
-		Mesh = _geometryMesh;
+		GlobalTransform = new Transform3D(basis, frame.Origin);
 		SetProcess(Engine.IsEditorHint());
-		float easedAimProgress = Mathf.Pow(Mathf.Clamp(frame.AimProgress, 0, 1), Mathf.Max(0.01f, _profile.AimConeGrowthExponent));
 		float opacity = frame.Stage switch
 		{
 			AttackIndicatorStage.Aiming => Mathf.Lerp(_profile.AimingStartOpacity, _profile.AimingOpacity, easedAimProgress),
@@ -123,6 +148,7 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 			_ => _profile.AttackingOpacity
 		};
 		SetColor(GamePalette.Warning(frame.ThreatTier) with { A = Mathf.Clamp(opacity, 0, 1) });
+		_material.SetShaderParameter(ShapeModeParameter, (int)frame.Shape);
 		_material.SetShaderParameter(FillProgressParameter, frame.Stage == AttackIndicatorStage.Aiming ? easedAimProgress : 1f);
 		_material.SetShaderParameter(StageParameter, (int)frame.Stage);
 		_material.SetShaderParameter(ThreatLevelParameter, (float)(int)frame.ThreatTier);
@@ -148,6 +174,7 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		_lastStage = default;
 		_releaseRemaining = 0;
 		_shown = false;
+		_coveredArea = default;
 		Visible = false;
 		Mesh = null;
 		SetProcess(Engine.IsEditorHint());
@@ -156,9 +183,12 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 	public override void _ExitTree()
 	{
 		Mesh = null;
-		_geometryMesh?.Dispose();
-		_geometryMesh = null;
-		_geometry = default;
+		_footprintMesh?.Dispose();
+		_footprintMesh = null;
+		_footprint = [];
+		_spreadMesh?.Dispose();
+		_spreadMesh = null;
+		_spreadAngles = [];
 	}
 
 	public override string[] _GetConfigurationWarnings()
@@ -174,8 +204,11 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 
 	private void EnsureMaterial()
 	{
+		if (_material != null) return;
 		_shader ??= GD.Load<Shader>("res://scenes/combat/attack_indicator.gdshader");
-		_material ??= new ShaderMaterial { Shader = _shader };
+		_noise ??= GD.Load<Texture3D>("res://scenes/combat/attack_indicator_noise.tres");
+		_material = new ShaderMaterial { Shader = _shader };
+		_material.SetShaderParameter(NoiseParameter, _noise);
 		MaterialOverride = _material;
 	}
 
@@ -191,128 +224,197 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		_material.SetShaderParameter(ColorParameter, color);
 	}
 
-	/// <summary>Only geometry inputs invalidate the single cached mesh; moving and tinting a warning do not.</summary>
-	private bool HasSameGeometry(in AttackIndicatorFrame frame)
+	/// <summary>
+	/// Draws <paramref name="mesh"/>. A lane's vertices are placed by the shader, so its culling bounds come from
+	/// <paramref name="reach"/>, the farthest it can extend; 0 keeps the mesh's own bounds.
+	/// </summary>
+	private void UseMesh(ArrayMesh mesh, float reach)
 	{
-		if (_geometryMesh == null || frame.IsProjectile != _geometry.IsProjectile) return false;
-		if (!frame.IsProjectile) return frame.Footprint.AsSpan().SequenceEqual(_geometry.Footprint);
-		if (frame.Length != _geometry.Length || _profile.ProjectileWidth != _geometryProfile.Width) return false;
-		bool cone = frame.Stage == AttackIndicatorStage.Aiming && frame.AimHalfAngleDegrees > 0;
-		bool previousCone = _geometry.Stage == AttackIndicatorStage.Aiming && _geometry.AimHalfAngleDegrees > 0;
-		if (cone != previousCone) return false;
-		if (cone) return frame.AimProgress == _geometry.AimProgress && frame.AimHalfAngleDegrees == _geometry.AimHalfAngleDegrees
-			&& _profile.AimConeStartLengthScale == _geometryProfile.StartLength && _profile.AimConeGrowthExponent == _geometryProfile.Growth;
-		return frame.Direction == _geometry.Direction && frame.Directions.AsSpan().SequenceEqual(_geometry.Directions);
+		if (Mesh != mesh) Mesh = mesh;
+		if (reach == _boundsReach) return;
+		_boundsReach = reach;
+		CustomAabb = reach > 0 ? new Aabb(new Vector3(-reach, -0.5f, -reach), new Vector3(2 * reach, 1, 2 * reach)) : default;
 	}
 
-	private ShapeMode BuildMesh(ArrayMesh mesh, in AttackIndicatorFrame frame)
+	/// <summary>Start with the attack's authored aim cone and taper its far edge to the projectile lane at lock.</summary>
+	private void PoseCone(in AttackIndicatorFrame frame, float easedAimProgress)
 	{
-		if (!frame.IsProjectile) return AddSurface(mesh, frame.Footprint) ? ShapeMode.RadialOutward : ShapeMode.DirectionalMelee;
-		if (frame.Stage == AttackIndicatorStage.Aiming && frame.AimHalfAngleDegrees > 0)
-		{
-			AddSurface(mesh, BuildAimCone(frame.Length, _profile.ProjectileWidth,
-				frame.AimHalfAngleDegrees, frame.AimProgress, _profile), isQuad: true);
-			return ShapeMode.ProjectileCone;
-		}
-		var basis = Basis.LookingAt(frame.Direction.Normalized(), Vector3.Up);
-		var directions = frame.Directions is { Length: > 0 } ? frame.Directions : [frame.Direction];
-		foreach (var lane in directions)
-		{
-			Vector3 local = basis.Inverse() * lane; local.Y = 0;
-			float angle = Mathf.Atan2(local.X, -local.Z);
-			Vector2[] points = BuildBar(frame.Length, _profile.ProjectileWidth);
-			for (int i = 0; i < points.Length; i++) points[i] = points[i].Rotated(angle);
-			AddSurface(mesh, points, isQuad: true);
-		}
-		return ShapeMode.ProjectileLane;
+		float laneWidth = _profile.ProjectileWidth;
+		float tangent = Mathf.Tan(Mathf.DegToRad(Mathf.Clamp(frame.AimHalfAngleDegrees, 0, 80)));
+		float length = Mathf.Max(0, frame.Length);
+		float shownLength = Mathf.Lerp(length * Mathf.Clamp(_profile.AimConeStartLengthScale, 0.1f, 1), length, easedAimProgress);
+		float farWidth = Mathf.Lerp(Mathf.Max(laneWidth, 2 * shownLength * tangent), laneWidth, Mathf.Clamp(frame.AimProgress, 0, 1));
+		// The cone only narrows and lengthens as it aims, so the cone at full length bounds every frame of it.
+		UseMesh(LaneMesh, length + Mathf.Max(laneWidth, 2 * length * tangent));
+		SetLane(laneWidth, farWidth, shownLength);
+		_coveredArea = LaneArea(0, laneWidth, farWidth, shownLength);
 	}
 
-	private static bool AddSurface(ArrayMesh mesh, Vector2[] points, bool isQuad = false)
+	/// <summary>One lane per direction, turned relative to <paramref name="basis"/>; a spread keeps its mesh while it turns.</summary>
+	private void PoseLanes(in AttackIndicatorFrame frame, Basis basis)
 	{
-		if (points == null || points.Length < 3) return false;
-		int count = points.Length;
-		var vertices = new Vector3[count + 1];
-		var uvs = new Vector2[count + 1];
-		var uv2s = new Vector2[count + 1];
-		Vector2 center = Vector2.Zero;
-		float minX = points[0].X, maxX = points[0].X, minY = points[0].Y, maxY = points[0].Y;
-		for (int i = 0; i < count; i++)
+		float width = _profile.ProjectileWidth;
+		float length = Mathf.Max(0, frame.Length);
+		float reach = length + width;
+		if (frame.Directions is not { Length: > 1 })
 		{
-			Vector2 pt = points[i];
-			vertices[i] = new Vector3(pt.X, 0, pt.Y);
-			center += pt;
-			if (pt.X < minX) minX = pt.X;
-			if (pt.X > maxX) maxX = pt.X;
-			if (pt.Y < minY) minY = pt.Y;
-			if (pt.Y > maxY) maxY = pt.Y;
-		}
-		center /= count;
-		vertices[count] = new Vector3(center.X, 0, center.Y);
-
-		float length = isQuad && count == 4
-			? Mathf.Max(0.05f, points[0].Lerp(points[1], 0.5f).DistanceTo(points[2].Lerp(points[3], 0.5f)))
-			: Mathf.Max(0.05f, maxY - minY);
-		float width = Mathf.Max(0.05f, maxX - minX);
-		bool isRadial = !isQuad && minY < -0.1f && maxY > 0.1f && center.Length() < 0.2f * Mathf.Max(width, length);
-
-		if (isQuad && count == 4)
-		{
-			uvs[0] = new Vector2(0f, 0f);
-			uvs[1] = new Vector2(1f, 0f);
-			uvs[2] = new Vector2(1f, 1f);
-			uvs[3] = new Vector2(0f, 1f);
-			uvs[4] = new Vector2(0.5f, 0.5f);
-		}
-		else if (isRadial)
-		{
-			float halfWidth = width * 0.5f;
-			float halfLength = length * 0.5f;
-			for (int i = 0; i < count; i++)
-				uvs[i] = new Vector2((points[i].X - center.X) / halfWidth, (points[i].Y - center.Y) / halfLength);
-			uvs[count] = Vector2.Zero;
+			UseMesh(LaneMesh, reach);
+			_coveredArea = LaneArea(0, width, width, length);
 		}
 		else
 		{
-			for (int i = 0; i < count; i++)
-				uvs[i] = new Vector2(Mathf.Clamp((points[i].X - minX) / width, 0f, 1f), Mathf.Clamp((maxY - points[i].Y) / length, 0f, 1f));
-			uvs[count] = new Vector2(Mathf.Clamp((center.X - minX) / width, 0f, 1f), Mathf.Clamp((maxY - center.Y) / length, 0f, 1f));
+			Basis inverse = basis.Inverse();
+			_laneAngles.Clear();
+			foreach (Vector3 lane in frame.Directions)
+			{
+				Vector3 local = inverse * lane;
+				_laneAngles.Add(Mathf.Atan2(local.X, -local.Z));
+			}
+			UseMesh(SpreadMesh(_laneAngles), reach);
+			_coveredArea = LaneArea(_laneAngles[0], width, width, length);
+			foreach (float angle in _laneAngles) _coveredArea = _coveredArea.Merge(LaneArea(angle, width, width, length));
 		}
+		SetLane(width, width, length);
+	}
 
-		for (int i = 0; i < count; i++) uv2s[i] = new Vector2(1f, length);
-		uv2s[count] = new Vector2(0f, length);
+	/// <summary>The ground one lane turned by <paramref name="angle"/> from the aim covers.</summary>
+	private static Rect2 LaneArea(float angle, float width, float farWidth, float length) =>
+		new Rect2(new Vector2(-width / 2, 0).Rotated(angle), Vector2.Zero)
+			.Expand(new Vector2(width / 2, 0).Rotated(angle))
+			.Expand(new Vector2(farWidth / 2, -length).Rotated(angle))
+			.Expand(new Vector2(-farWidth / 2, -length).Rotated(angle));
 
-		var indices = new int[count * 3];
-		for (int i = 0; i < count; i++)
+	private void SetLane(float width, float farWidth, float length)
+	{
+		_material.SetShaderParameter(LaneWidthParameter, width);
+		_material.SetShaderParameter(LaneFarWidthParameter, farWidth);
+		_material.SetShaderParameter(LaneLengthParameter, length);
+	}
+
+	/// <summary>The footprint's mesh, rebuilt in place only when its outline changes; moving or tinting it does not.</summary>
+	private ArrayMesh FootprintMesh(Vector2[] outline)
+	{
+		if (outline is not { Length: >= 3 }) return null;
+		_footprintMesh ??= new ArrayMesh();
+		if (outline.AsSpan().SequenceEqual(_footprint)) return _footprintMesh;
+		_footprint = (Vector2[])outline.Clone();
+		float minX = outline[0].X, maxX = minX, minY = outline[0].Y, maxY = minY;
+		foreach (Vector2 point in outline)
 		{
-			int at = i * 3;
-			indices[at] = count;
-			indices[at + 1] = i;
-			indices[at + 2] = (i + 1) % count;
+			minX = Mathf.Min(minX, point.X); maxX = Mathf.Max(maxX, point.X);
+			minY = Mathf.Min(minY, point.Y); maxY = Mathf.Max(maxY, point.Y);
 		}
-		using var arrays = new Godot.Collections.Array(); arrays.Resize((int)Mesh.ArrayType.Max);
-		arrays[(int)Mesh.ArrayType.Vertex] = vertices;
-		arrays[(int)Mesh.ArrayType.TexUV] = uvs;
-		arrays[(int)Mesh.ArrayType.TexUV2] = uv2s;
-		arrays[(int)Mesh.ArrayType.Index] = indices;
-		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-		return isRadial;
+		_footprintArea = new Rect2(minX, minY, maxX - minX, maxY - minY);
+		float width = Mathf.Max(0.05f, maxX - minX), length = Mathf.Max(0.05f, maxY - minY);
+		// UV runs across the outline's bounds and along it from the actor (y = 0) to its far end, as the shader expects.
+		Vector2 Uv(Vector2 point) => new(Mathf.Clamp((point.X - minX) / width, 0, 1), Mathf.Clamp((maxY - point.Y) / length, 0, 1));
+		var fans = new FanMesh();
+		fans.Add(outline, Uv);
+		_footprintMesh.ClearSurfaces();
+		fans.CommitTo(_footprintMesh);
+		return _footprintMesh;
+	}
+
+	/// <summary>A spread's lanes, rebuilt only when their angles relative to the aim change.</summary>
+	private ArrayMesh SpreadMesh(List<float> angles)
+	{
+		_spreadMesh ??= new ArrayMesh();
+		if (SameAngles(angles, _spreadAngles)) return _spreadMesh;
+		_spreadAngles = angles.ToArray();
+		var fans = new FanMesh();
+		foreach (float angle in _spreadAngles) fans.AddLane(angle);
+		_spreadMesh.ClearSurfaces();
+		fans.CommitTo(_spreadMesh);
+		return _spreadMesh;
+	}
+
+	private static bool SameAngles(List<float> angles, float[] built)
+	{
+		if (angles.Count != built.Length) return false;
+		for (int i = 0; i < built.Length; i++)
+			if (Mathf.Abs(angles[i] - built[i]) > SpreadAngleTolerance) return false;
+		return true;
+	}
+
+	/// <summary>A unit circle around the origin; the node's scale makes it any radius.</summary>
+	private static ArrayMesh CircleMesh => _circleMesh ??= BuildCircleMesh();
+
+	/// <summary>One unit lane along -Z, sized and tapered into any cone or lane by the shader.</summary>
+	private static ArrayMesh LaneMesh => _laneMesh ??= BuildLaneMesh();
+
+	private static ArrayMesh BuildCircleMesh()
+	{
+		var fans = new FanMesh();
+		fans.Add(MeleeAttackProfile.RadialOutline(1), point => point);
+		return fans.CommitTo(new ArrayMesh());
+	}
+
+	private static ArrayMesh BuildLaneMesh()
+	{
+		var fans = new FanMesh();
+		fans.AddLane(0);
+		return fans.CommitTo(new ArrayMesh());
 	}
 
 	private static Vector2[] BuildBar(float length, float width) =>
 		[new(-width / 2, 0), new(width / 2, 0), new(width / 2, -length), new(-width / 2, -length)];
 
-	/// <summary>Start with the attack's authored aim cone and taper its far edge to the projectile lane at lock.</summary>
-	private static Vector2[] BuildAimCone(float length, float laneWidth, float halfAngleDegrees, float progress,
-		AttackIndicatorProfile profile)
+	/// <summary>
+	/// Triangle fans around each outline's centroid, in one surface. UV2.x is 1 on an outline and 0 at its centre, the
+	/// shader's distance to the edge; UV2.y is a lane's turn from the aim, which the shader applies.
+	/// </summary>
+	private sealed class FanMesh
 	{
-		float normalizedProgress = Mathf.Clamp(progress, 0, 1);
-		float growth = Mathf.Pow(normalizedProgress, Mathf.Max(0.01f, profile.AimConeGrowthExponent));
-		float shownLength = Mathf.Lerp(length * Mathf.Clamp(profile.AimConeStartLengthScale, 0.1f, 1), length, growth);
-		float angle = Mathf.DegToRad(Mathf.Clamp(halfAngleDegrees, 0, 80));
-		float coneWidth = 2 * Mathf.Max(0, shownLength) * Mathf.Tan(angle);
-		float endWidth = Mathf.Lerp(Mathf.Max(laneWidth, coneWidth), laneWidth, normalizedProgress);
-		return [new(-laneWidth / 2, 0), new(laneWidth / 2, 0), new(endWidth / 2, -shownLength), new(-endWidth / 2, -shownLength)];
-	}
+		private static readonly Vector2[] LaneCorners = [new(0, 0), new(1, 0), new(1, 1), new(0, 1)];
+		private readonly List<Vector3> _vertices = [];
+		private readonly List<Vector2> _uvs = [];
+		private readonly List<Vector2> _uv2s = [];
+		private readonly List<int> _indices = [];
 
-	private Vector2[] CreatePreviewFootprint() => BuildBar(PreviewReach, PreviewWidth);
+		public void Add(ReadOnlySpan<Vector2> outline, Func<Vector2, Vector2> uv, float laneAngle = 0)
+		{
+			int start = _vertices.Count;
+			Vector2 center = Vector2.Zero;
+			foreach (Vector2 point in outline)
+			{
+				_vertices.Add(new Vector3(point.X, 0, point.Y));
+				_uvs.Add(uv(point));
+				_uv2s.Add(new Vector2(1, laneAngle));
+				center += point;
+			}
+			center /= outline.Length;
+			_vertices.Add(new Vector3(center.X, 0, center.Y));
+			_uvs.Add(uv(center));
+			_uv2s.Add(new Vector2(0, laneAngle));
+			for (int i = 0; i < outline.Length; i++)
+				_indices.AddRange([start + outline.Length, start + i, start + (i + 1) % outline.Length]);
+		}
+
+		/// <summary>A unit lane (UV across and along it) turned by <paramref name="angle"/>; the shader sizes it.</summary>
+		public void AddLane(float angle)
+		{
+			Span<Vector2> outline = stackalloc Vector2[LaneCorners.Length];
+			for (int i = 0; i < outline.Length; i++)
+				outline[i] = new Vector2(LaneCorners[i].X - 0.5f, -LaneCorners[i].Y).Rotated(angle);
+			Add(outline, point => UnitLaneUv(point, angle), angle);
+		}
+
+		private static Vector2 UnitLaneUv(Vector2 point, float angle)
+		{
+			Vector2 local = point.Rotated(-angle);
+			return new Vector2(local.X + 0.5f, -local.Y);
+		}
+
+		public ArrayMesh CommitTo(ArrayMesh mesh)
+		{
+			using var arrays = new Godot.Collections.Array();
+			arrays.Resize((int)Mesh.ArrayType.Max);
+			arrays[(int)Mesh.ArrayType.Vertex] = _vertices.ToArray();
+			arrays[(int)Mesh.ArrayType.TexUV] = _uvs.ToArray();
+			arrays[(int)Mesh.ArrayType.TexUV2] = _uv2s.ToArray();
+			arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
+			mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+			return mesh;
+		}
+	}
 }
