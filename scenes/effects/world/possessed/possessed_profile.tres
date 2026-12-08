@@ -17,7 +17,7 @@ shader_parameter/source_specular = 0.5
 shader_parameter/source_normal_enabled = false
 shader_parameter/source_normal_scale = 1.0
 shader_parameter/amount = 0.0
-shader_parameter/tint_color = Color(0.22, 0.92, 0.34, 1)
+shader_parameter/tint_color = Color(0.56, 0.3, 0.96, 1)
 shader_parameter/tint_strength = 0.58
 
 [resource]

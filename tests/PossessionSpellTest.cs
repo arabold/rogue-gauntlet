@@ -6,7 +6,7 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Possession converts non-boss enemies onto the player's side with a green surface appearance, ignores bosses,
+/// Possession converts non-boss enemies onto the player's side with a violet surface appearance, ignores bosses,
 /// prevents friendly fire from the player, makes monsters fight each other, and reverts cleanly when its seconds run out,
 /// whatever becomes of the focus that cast it. A boss refuses it as loss of control, yet Life Drain, the other arcane
 /// spell, still drains it.
@@ -15,7 +15,7 @@ using static GdUnit4.Assertions;
 public partial class PossessionSpellTest
 {
 	[TestCase]
-	public async Task PossessionAppliesGreenSkinIgnoresPlayerDamageAndExcludesBosses()
+	public async Task PossessionAppliesVioletSkinIgnoresPlayerDamageAndExcludesBosses()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -38,7 +38,7 @@ public partial class PossessionSpellTest
 		AssertBool(ally.IsPossessed).IsTrue();
 		AssertBool(second.IsPossessed).IsFalse();
 
-		// Green surface appearance is active on the possessed enemy.
+		// Violet surface appearance is active on the possessed enemy.
 		var appearances = ally.GetNode<SurfaceAppearanceController>("SurfaceAppearanceController");
 		AssertBool(appearances.CanApply).IsTrue();
 		AssertInt(ally.WorldEffects.ActiveInstanceCount).IsGreater(0);
