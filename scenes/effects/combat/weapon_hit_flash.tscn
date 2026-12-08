@@ -19,18 +19,6 @@ tracks/0/keys = {
 "update": 0,
 "values": [Vector3(0, 0, 0)]
 }
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Light:light_energy")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [0.0]
-}
 
 [sub_resource type="Animation" id="Animation_main"]
 resource_name = "main"
@@ -47,18 +35,6 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(0.45, 1),
 "update": 0,
 "values": [Vector3(1.5, 1.5, 1.5), Vector3(0, 0, 0)]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Light:light_energy")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.22),
-"transitions": PackedFloat32Array(0.5, 1),
-"update": 0,
-"values": [1.8, 0.0]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_hit"]
@@ -179,7 +155,6 @@ script = ExtResource("1_burst")
 Duration = 0.45
 PrimaryColor = Color(1, 0.96, 0.88, 1)
 SecondaryColor = Color(1, 0.72, 0.3, 1)
-LightColor = Color(1, 0.82, 0.45, 1)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_hit")
@@ -228,11 +203,3 @@ explosiveness = 1.0
 transform_align = 3
 process_material = SubResource("Proc_star")
 draw_pass_1 = SubResource("Mesh_star")
-
-[node name="Light" type="OmniLight3D" parent="."]
-light_color = Color(1, 0.82, 0.45, 1)
-light_energy = 1.8
-light_indirect_energy = 0.0
-light_volumetric_fog_energy = 0.0
-shadow_enabled = false
-omni_range = 3.5

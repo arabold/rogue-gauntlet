@@ -274,8 +274,9 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		lethal = HealthComponent?.TakeDamage(finalDamage) == true;
 
 		bool caught = lethal && HealthComponent?.IsDead != true;
-		reactionSuppressed = defenseEval.SuppressHitStun || statusLocked || contact.SuppressHitReaction || caught;
-		if (!reactionSuppressed)
+		reactionSuppressed = defenseEval.SuppressHitStun || contact.SuppressHitReaction || caught;
+		// A held body (frozen, webbed, goo, paralyzed) cannot react, but the hit still shows on it.
+		if (!reactionSuppressed && !statusLocked)
 			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
 		else if (pushes && !lethal)
 			MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);

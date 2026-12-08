@@ -86,7 +86,7 @@ public static class SurfaceMaterialFactory
 
 	/// <summary>
 	/// <see cref="ApplySource"/> plus the sampling and emission settings of shaders that redraw the whole surface in place
-	/// of its material: the wall-clipped material and the hit flash.
+	/// of its material: the wall-clipped material, which also carries the hit flash.
 	/// </summary>
 	public static void ApplyFullSource(ShaderMaterial material, BaseMaterial3D source)
 	{
