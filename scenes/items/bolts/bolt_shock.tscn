@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_bundle.tscn" id="base"]
+[ext_resource type="Material" path="res://scenes/items/bolts/materials/fletching_shock.tres" id="fletching"]
+
+[node name="ShockBolts" instance=ExtResource("base")]
+
+[node name="arrow" parent="Low" index="0"]
+surface_material_override/2 = ExtResource("fletching")
+
+[node name="arrow" parent="Side" index="0"]
+surface_material_override/2 = ExtResource("fletching")
+
+[node name="arrow" parent="Top" index="0"]
+surface_material_override/2 = ExtResource("fletching")
+
+[editable path="Low"]
+[editable path="Side"]
+[editable path="Top"]

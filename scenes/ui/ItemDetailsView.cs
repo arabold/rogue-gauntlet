@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 
 /// <summary>
 /// Read-out of an item's display info: quality-colored name, quality, and one line per stat the item grants. The
@@ -8,9 +9,8 @@ using Godot;
 public partial class ItemDetailsView : VBoxContainer
 {
 	private const int MinWidth = 220;
-	private static readonly Color CursedColor = new("e05252");
-	private static readonly Color UncursedColor = new(0.7f, 0.7f, 0.7f);
-	private static readonly Color SpellColor = new("8fb8ff");
+	/// <summary>Side of a bolt's effect icon, a little over two lines tall.</summary>
+	private const int EffectIconSize = 48;
 
 	/// <summary>Whether the first line names the item. Off where the name is shown separately, as in the run menu.</summary>
 	[Export] public bool ShowName { get; set; } = true;
@@ -40,8 +40,34 @@ public partial class ItemDetailsView : VBoxContainer
 			return;
 		}
 
-		Color qualityColor = ItemQualityPalette.Color(item);
+		Color qualityColor = GamePalette.Quality(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
+
+		if (item.EffectIcon != null)
+		{
+			var icon = new TextureRect
+			{
+				CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize),
+				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+				SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+			};
+			icon.ShowEffectIcon(item);
+			AddChild(icon);
+		}
+
+		if (item is CrossbowBolt bolt)
+		{
+			foreach (string line in bolt.Describe()) AddLine(line);
+			if (ReferenceEquals(viewer?.Inventory?.LoadedBolts?.Item, bolt)) AddLine("Loaded");
+			return;
+		}
+
+		if (item is SpellCrystal { Spell: { } crystalSpell })
+		{
+			DescribeCrystal(crystalSpell, viewer);
+			return;
+		}
 
 		if (item is not EquipableItem equipable)
 		{
@@ -53,7 +79,7 @@ public partial class ItemDetailsView : VBoxContainer
 		// The spell is part of the base identity, so it reads the same before identification.
 		if (equipable is MagicStaff { BoundSpell: { } spell } staff)
 		{
-			foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, SpellColor);
+			foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, GamePalette.ManaText);
 		}
 
 		if (ItemIdentity.AreStatsKnown(item))
@@ -68,8 +94,8 @@ public partial class ItemDetailsView : VBoxContainer
 		// The curse status shows once known, with the penalty only after the curse itself is revealed.
 		if (equipable.CurseStatusKnown)
 		{
-			AddLine(equipable.IsCursed ? "Cursed" : "Uncursed", equipable.IsCursed ? CursedColor : UncursedColor);
-			AddModifierLines(equipable.CurseModifiers, CursedColor);
+			AddLine(equipable.IsCursed ? "Cursed" : "Uncursed", equipable.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
+			AddModifierLines(equipable.CurseModifiers, GamePalette.CursedText);
 		}
 	}
 
@@ -84,6 +110,24 @@ public partial class ItemDetailsView : VBoxContainer
 		if (ReferenceEquals(viewer.Inventory?.EquippedWeapon, staff)) return viewer.Stats.ResolveAttack(staff);
 		if (!ItemIdentity.AreStatsKnown(staff)) return null;
 		return viewer.Stats.PreviewAttack(staff, staff.CurseStatusKnown ? staff.StatModifiers : staff.AttributeModifiers);
+	}
+
+	/// <summary>
+	/// What the crystal's spell does in the wand or staff the viewer wields, the weapon hand's first, at its level and with
+	/// its hit; without one that can cast it, the spell's name and what the crystal is for.
+	/// </summary>
+	private void DescribeCrystal(SpellDefinition spell, Player viewer)
+	{
+		MagicStaff focus = new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
+			.OfType<MagicStaff>().FirstOrDefault(staff => staff.CanBind(spell));
+		if (focus == null)
+		{
+			AddLine(spell.DisplayName, GamePalette.ManaText);
+			AddLine("Set it in a wielded wand or staff to cast it");
+			return;
+		}
+		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
+		AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
 	}
 
 	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null)

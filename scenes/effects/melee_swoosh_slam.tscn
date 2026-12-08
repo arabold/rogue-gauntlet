@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/MeleeSwoosh.cs" id="script"]
+
+[node name="MeleeSwoosh" type="MeshInstance3D"]
+script = ExtResource("script")
+InnerRadiusScale = 0.3
+FadeDuration = 0.35
+Ring = true

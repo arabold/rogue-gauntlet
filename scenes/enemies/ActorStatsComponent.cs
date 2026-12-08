@@ -3,8 +3,8 @@ using Godot;
 
 /// <summary>
 /// The single writer of a monster's modifiable stats: base values come from its <see cref="MonsterDefinition"/>, buffs
-/// add modifiers through the shared <see cref="StatModifierLedger"/>, and every change re-resolves health, speed and
-/// armor from both. Nothing else writes those component values after spawn.
+/// add modifiers through the shared <see cref="StatModifierLedger"/>, and every change re-resolves health, speed, armor
+/// and resistances from both. Nothing else writes those component values after spawn.
 /// </summary>
 [GlobalClass]
 public partial class ActorStatsComponent : Node, IStatModifierTarget
@@ -53,7 +53,7 @@ public partial class ActorStatsComponent : Node, IStatModifierTarget
 		Mathf.Clamp(_modifiers.Resolve(StatType.CritChance, criticalChance), 0, 1));
 
 	private static bool IsSupported(StatType stat) => stat is StatType.Speed or StatType.MaxHealth
-		or StatType.MinDamage or StatType.MaxDamage or StatType.CritChance or StatType.Armor;
+		or StatType.MinDamage or StatType.MaxDamage or StatType.CritChance or StatType.Armor || ResistanceRules.IsResistance(stat);
 
 	private float ResolveMaxHealth() => Mathf.Max(1, _modifiers.Resolve(StatType.MaxHealth, _base.MaxHealth));
 
@@ -61,6 +61,8 @@ public partial class ActorStatsComponent : Node, IStatModifierTarget
 	{
 		Movement.Speed = Mathf.Max(0, _modifiers.Resolve(StatType.Speed, _base.MoveSpeed));
 		HurtBox.Armor = Mathf.Max(0, _modifiers.Resolve(StatType.Armor, _base.Armor));
+		foreach (var element in ResistanceRules.Elements)
+			HurtBox.SetResistance(element, _modifiers.Resolve(ResistanceRules.Stat(element).Value, _base.Resistance(element)));
 	}
 
 	/// <summary>Re-resolve after a modifier change; current health keeps its value, clamped to the new maximum.</summary>

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="base"]
+[ext_resource type="Material" path="res://scenes/items/bolts/materials/fletching_blast.tres" id="fletching"]
+[ext_resource type="PackedScene" path="res://scenes/magic/fireball/fireball_impact.tscn" id="impact"]
+
+[node name="BlastBolt" instance=ExtResource("base")]
+ImpactEffectScene = ExtResource("impact")
+ImpactRadius = 2.2
+SplashDamageScale = 0.5
+
+[node name="arrow" parent="Pivot" index="1"]
+surface_material_override/2 = ExtResource("fletching")

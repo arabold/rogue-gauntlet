@@ -40,8 +40,8 @@ MaximumStartAngle = 45.0
 Attack = SubResource("punch_swing")
 Style = &"melee"
 Duration = 1.22
-MinDamage = 11.0
-MaxDamage = 22.5
+MinDamage = 12.0
+MaxDamage = 25.0
 
 [sub_resource type="Resource" id="smash"]
 resource_name = "smash"
@@ -53,8 +53,8 @@ MaximumStartAngle = 50.0
 Attack = SubResource("smash_swing")
 Style = &"smash"
 Duration = 2.6
-MinDamage = 19.5
-MaxDamage = 30.5
+MinDamage = 21.5
+MaxDamage = 33.5
 
 [resource]
 script = ExtResource("profile")

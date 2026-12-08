@@ -38,6 +38,8 @@ public class AttackAnimationTest
 			var character = TestFactories.Load<CharacterClass>($"res://scenes/player/classes/class_{id}.tres");
 			var model = AutoFree(character.CharacterScene.Instantiate<Node3D>());
 			var animations = model.GetNode<AnimationPlayer>("AnimationPlayer");
+			// The heavy's leap slam comes from KayKit's medium-rig pack, which the profile adds to each hero's own skeleton.
+			AssertBool(_profile.InstallLibraries(animations)).OverrideFailureMessage(id).IsTrue();
 			var skeleton = CharacterModel.FindSkeleton(model);
 			AssertBool(skeleton.FindBone("handslot.r") >= 0).IsTrue();
 			foreach (var binding in _profile.Bindings)

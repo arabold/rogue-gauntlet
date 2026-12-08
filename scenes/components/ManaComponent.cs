@@ -92,6 +92,12 @@ public partial class ManaComponent : Node
 		return true;
 	}
 
+	/// <summary>Adds <paramref name="amount"/> up to the maximum: a missile's hit, a fountain's blessing.</summary>
+	public void Restore(float amount)
+	{
+		if (amount > 0) SetMana(_currentMana + amount, _maxMana);
+	}
+
 	public override void _PhysicsProcess(double delta)
 	{
 		float previous = _currentMana;

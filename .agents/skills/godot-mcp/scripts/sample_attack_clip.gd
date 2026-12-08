@@ -6,7 +6,7 @@ extends SceneTree
 #   scripts/godot.sh --headless --path "$PWD" --script <this file> -- \
 #     <actor scene> <AnimationPlayer path from the scene root> <clip> <bone>
 # Example:
-#   ... -- res://scenes/enemies/skeleton/skeleton_minion.tscn Pivot/Skeleton_Minion/AnimationPlayer 1H_Melee_Attack_Chop wrist.r
+#   ... -- res://scenes/enemies/skeleton/skeleton_minion.tscn Pivot/Model/AnimationPlayer 1H_Melee_Attack_Chop wrist.r
 # An unknown bone name prints the skeleton's bone list instead. The strike is the burst of high speed
 # after the wind-up plateau; contact should open as it starts and close as it settles.
 

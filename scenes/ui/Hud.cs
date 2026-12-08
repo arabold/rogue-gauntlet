@@ -21,8 +21,7 @@ public partial class Hud : Control
 	[Export] public Label DepthLabel { get; set; }
 	[Export] public Control InteractionContainer { get; set; }
 	[Export] public ProgressBar InteractionProgressBar { get; set; }
-	/// <summary>The mana bar's tint when a spell is refused for lack of mana; it fades back over <see cref="ManaShortfallFlashSeconds"/>.</summary>
-	[Export] public Color ManaShortfallColor { get; set; } = new(1f, 0.35f, 0.35f);
+	/// <summary>How long the mana bar takes to fade back from the refusal color after a spell is refused for lack of mana.</summary>
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float ManaShortfallFlashSeconds { get; set; } = 0.45f;
 
 	private System.Action _unsubscribeInteraction = () => { };
@@ -134,7 +133,7 @@ public partial class Hud : Control
 	private void OnManaShortfall(float cost)
 	{
 		if (_manaFlash?.IsRunning() == true) return;
-		ManaBar.Modulate = ManaShortfallColor;
+		ManaBar.Modulate = GamePalette.Refusal;
 		_manaFlash = CreateTween();
 		_manaFlash.TweenProperty(ManaBar, "modulate", Colors.White, ManaShortfallFlashSeconds);
 	}

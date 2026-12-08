@@ -1,61 +1,38 @@
 using Godot;
 
 /// <summary>
-/// Composes the storm's clipped field with lightning and ground cracks. Each bolt strikes as the expanding storm front
-/// reaches its point, the moment the spell's contact lands there.
+/// One of Thunderstorm's bolts: lightning from the storm overhead onto its point, cracking the floor where it strikes.
+/// Lightning lands the moment it flashes, the bolts of a wave a beat apart; a cosmetic bolt is thinner and cracks nothing.
 /// </summary>
-public partial class ThunderstormVisual : ScaledAreaVisual, IAreaTargetVisual
+public partial class ThunderstormVisual : VisualEffectInstance, IFallingStrikeVisual
 {
 	[Export] public PackedScene ArcScene { get; set; }
 	[Export] public PackedScene CracksScene { get; set; }
-	private Vector3[] _targets = [];
-	private int _level;
-	private float _radius;
-	public override bool ConfigureArea(int level, float radius)
+	/// <summary>Seconds between the bolts of one wave.</summary>
+	[Export] public float BoltStagger { get; set; } = .06f;
+	/// <summary>How high above its point a bolt leaves the storm.</summary>
+	[Export] public float SkyHeight { get; set; } = 14f;
+	public bool Cosmetic { get; private set; }
+	public bool CanFall => ArcScene != null && CracksScene != null && Timeline != null;
+
+	public double Drop(Node parent, Vector3 floor, in FallingStrike strike)
 	{
-		if (ArcScene == null || CracksScene == null || !base.ConfigureArea(level, radius)) return false;
-		_level = level; _radius = radius; Timeline.FreeOnCompletion = false; return true;
-	}
-	public void ConfigureTargets(Vector3[] positions) => _targets = positions ?? [];
-	public override void SetAreaVisibility(AreaVisibility visibility)
-	{
-		base.SetAreaVisibility(visibility);
-		var random = new RandomNumberGenerator { Seed = GetInstanceId() * 7919UL };
-		int count = 3 + _level;
-		for (int i = 0; i < count; i++)
+		StartDelay = strike.Delay + strike.Index * BoltStagger; Cosmetic = strike.Cosmetic;
+		parent.AddChild(this); GlobalPosition = floor;
+		var random = new RandomNumberGenerator { Seed = strike.ShapeSeed };
+		if (ArcScene.Instantiate() is LightningArc arc)
 		{
-			float angle = Mathf.Tau * i / count + random.RandfRange(-.35f, .35f);
-			float distance = random.RandfRange(Mathf.Max(1.2f, _radius * .25f), _radius * .92f);
-			Vector3 point = i < _targets.Length ? _targets[i] : GlobalPosition + new Vector3(Mathf.Cos(angle) * distance, 0, Mathf.Sin(angle) * distance);
-			if (!visibility.Contains(point)) continue;
-			float strike = Timeline.StartDelay + Front.Arrival(GlobalPosition.HorizontalDistanceTo(point) / _radius);
-			if (ArcScene.Instantiate() is LightningArc arc)
-			{
-				Vector3 toCenter = (GlobalPosition - point) with { Y = 0 };
-				Vector3 slant = toCenter.LengthSquared() > .01f
-					? toCenter.Normalized() * random.RandfRange(.6f, 2.0f)
-					: new Vector3(random.RandfRange(-1.2f, 1.2f), 0, random.RandfRange(-1.2f, 1.2f));
-				Vector3 sky = point + slant + Vector3.Up * 14f;
-				arc.TopLevel = true; arc.Configure(sky, point + Vector3.Up * .15f, random.Randi());
-				arc.Width = .24f + .035f * _level; arc.Timeline.StartDelay = strike + (i % 3) * .035f;
-				arc.Timeline.Duration = .42f; arc.Timeline.FadeOutStart = .42f;
-				AddChild(arc); arc.Timeline.SetVisibility(visibility);
-			}
-			if (CracksScene.Instantiate() is VisualEffectInstance cracks)
-			{
-				cracks.TopLevel = true; cracks.Timeline.StartDelay = strike;
-				AddChild(cracks); cracks.GlobalPosition = point; cracks.SetVisibility(visibility);
-			}
+			var slant = new Vector3(random.RandfRange(-1.5f, 1.5f), 0, random.RandfRange(-1.5f, 1.5f));
+			arc.Configure(floor + slant + Vector3.Up * SkyHeight, floor + Vector3.Up * .15f, random.Randi());
+			arc.Width = (.24f + .035f * strike.Level) * (Cosmetic ? .55f : 1f);
+			arc.Timeline.StartDelay = StartDelay; arc.Timeline.Duration = .42f; arc.Timeline.FadeOutStart = .42f;
+			AddChild(arc); arc.Timeline.SetVisibility(strike.Visibility);
 		}
-	}
-	public override void _Process(double delta)
-	{
-		if (Timeline?.FreeOnCompletion == false && Timeline.Progress >= 1 && !HasActiveChildren()) QueueFree();
-	}
-	private bool HasActiveChildren()
-	{
-		for (int i = 0, n = GetChildCount(); i < n; i++)
-			if (GetChild(i) is LightningArc or VisualEffectInstance) return true;
-		return false;
+		if (!Cosmetic && CracksScene.Instantiate() is VisualEffectInstance cracks)
+		{
+			cracks.StartDelay = StartDelay;
+			AddChild(cracks); cracks.SetVisibility(strike.Visibility);
+		}
+		return StartDelay;
 	}
 }

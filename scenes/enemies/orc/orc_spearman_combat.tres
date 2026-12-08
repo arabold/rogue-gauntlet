@@ -31,7 +31,7 @@ Attack = SubResource("throw_attack")
 Style = &"javelin.throw"
 Duration = 1.26
 MinDamage = 5.0
-MaxDamage = 10.0
+MaxDamage = 11.0
 
 [sub_resource type="Resource" id="stab_attack"]
 script = ExtResource("attack")
@@ -50,8 +50,8 @@ MaximumRange = 3.0
 Attack = SubResource("stab_attack")
 Style = &"spear.stab"
 Duration = 1.3
-MinDamage = 4.0
-MaxDamage = 7.5
+MinDamage = 4.5
+MaxDamage = 8.0
 
 [resource]
 script = ExtResource("profile")

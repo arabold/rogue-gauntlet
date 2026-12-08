@@ -32,6 +32,9 @@ public static class ItemIdentity
 		return item?.Scene;
 	}
 
+	/// <summary>The appearance <paramref name="item"/> is disguised as this run (a scroll's glyph), or null outside a session.</summary>
+	public static ItemAppearance ResolveAppearance(IIdentifiable item) => Service?.GetAppearance(item);
+
 	/// <summary>The label to show this run; see <see cref="ComposeDisplayName"/>.</summary>
 	public static string ResolveDisplayName(Item item) => ComposeDisplayName(item, Service);
 

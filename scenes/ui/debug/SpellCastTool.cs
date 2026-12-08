@@ -8,14 +8,18 @@ using System.Linq;
 [GlobalClass]
 public partial class SpellCastTool : DebugTool
 {
-	/// <summary>Spells the submenu lists; without a pool the tool is unavailable.</summary>
-	[Export] public SpellPool Spells { get; set; }
+	/// <summary>The crystals whose spells the submenu lists; without them the tool is unavailable.</summary>
+	[Export] public LootPool Crystals { get; set; }
 
-	public override bool IsAvailable => Spells != null;
+	public override bool IsAvailable => Crystals != null;
+
+	/// <summary>Every spell a crystal carries, in the pool's order.</summary>
+	public System.Collections.Generic.IEnumerable<SpellDefinition> Spells =>
+		SpellCrystal.In(Crystals).Select(crystal => crystal.Spell).Where(spell => spell != null);
 
 	protected override void BuildMenu(PopupMenu menu)
 	{
-		foreach (SpellDefinition spell in Spells.Spells.Where(spell => spell != null))
+		foreach (SpellDefinition spell in Spells)
 		{
 			PopupMenu levels = AddSubmenu(menu, spell.DisplayName);
 			for (int level = 1; level <= spell.LevelCount; level++)

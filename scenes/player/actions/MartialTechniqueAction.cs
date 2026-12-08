@@ -9,15 +9,15 @@ public partial class MartialTechniqueAction : RefCounted, ICombatAttackAction
 		Weapon = weapon;
 	}
 
-	public float Delay => Weapon?.SecondaryDelay ?? 0.1f;
-	public float PerformDuration => Weapon?.SecondaryPerformDuration ?? 0.6f;
-	public float CooldownDuration => Weapon?.SecondaryCooldownDuration ?? 1.0f;
-	public string CooldownKey => Weapon != null ? Weapon.GetEffectiveSecondaryStyle().ToString() : "special.martial";
+	public float Delay => Weapon.SecondaryDelay;
+	public float PerformDuration => Weapon.SecondaryPerformDuration;
+	public float CooldownDuration => Weapon.SecondaryCooldownDuration;
+	public string CooldownKey => Weapon.GetEffectiveSecondaryStyle().ToString();
 
 	/// <summary>Prepares the technique only while its weapon is the one in the weapon hand.</summary>
 	public bool TryPrepare(Player player, out PreparedAttack attack)
 	{
-		if (Weapon == null || !ReferenceEquals(player.Inventory?.EquippedWeapon, Weapon))
+		if (!ReferenceEquals(player.Inventory?.EquippedWeapon, Weapon))
 		{
 			attack = null;
 			return false;

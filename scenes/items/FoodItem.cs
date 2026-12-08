@@ -14,8 +14,10 @@ public partial class FoodItem : ConsumableItem
 {
 	/// <summary>Which of the balance model's food heals this restores; <c>simulate.py derive</c> writes its healing from it.</summary>
 	[Export] public FoodPortion Portion { get; set => SetValue(ref field, value); }
+	/// <summary>The chance a portion is spoiled, rolled when it is made, so shops and saves know it.</summary>
 	[Export] public float PoisonChance { get; set => SetValue(ref field, value); } = 0.2f;
-	[Export] public PoisonBuff PoisonEffect { get; set => SetValue(ref field, value); }
+	/// <summary>What a spoiled portion does besides its own effects: food poisoning.</summary>
+	[Export] public Effect[] Spoiled { get; set => SetValue(ref field, value ?? []); } = [];
 
 	public bool IsPoisoned { get; private set; } = false;
 
@@ -24,23 +26,7 @@ public partial class FoodItem : ConsumableItem
 
 	public override void PerformAction(Player player)
 	{
-		GD.Print($"Consuming food: {Name}");
-		
-		// Apply the beneficial effect (from ConsumableItem.ApplyBuff)
 		base.PerformAction(player);
-
-		// If the item was already marked as poisoned when it spawned
-		if (IsPoisoned)
-		{
-			if (PoisonEffect != null)
-			{
-				GD.Print($"{player.Name} has been poisoned by {Name}!");
-				player.BuffController.ApplyBuff(PoisonEffect);
-			}
-			else
-			{
-				GD.PushError($"FoodItem: {Name} has PoisonChance > 0 but no PoisonEffect assigned!");
-			}
-		}
+		if (IsPoisoned) Effect.ApplyAll(Spoiled, player, default);
 	}
 }

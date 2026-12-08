@@ -1,26 +1,24 @@
 using Godot;
-
-public enum MagicElement
-{
-	Fire,
-	Water,
-	Earth,
-	Air,
-}
+using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// A wand or staff: a spell weapon. It fires the free magic missile of its bound spell's element as its primary and
-/// casts that spell as its secondary, at the level its tier sets. Dungeon drops roll the spell from
-/// <see cref="SpellPool"/>; fixed creation keeps the authored spell.
+/// casts that spell as its secondary, at the level its tier sets. The spell comes from the <see cref="SpellCrystal"/> it
+/// holds: dungeon drops roll one from <see cref="Crystals"/> as the floor drops them, fixed creation keeps the authored
+/// spell, and the hero swaps crystals in a wielded one.
 /// </summary>
 [Tool]
 [GlobalClass]
 public partial class MagicStaff : RangedWeapon
 {
-	/// <summary>The spell this instance casts: the authored default, replaced by the rolled spell; saved by path.</summary>
+	/// <summary>The spell of the crystal it holds: the authored default, replaced by a rolled or swapped one; saved by path.</summary>
 	[Export] public SpellDefinition BoundSpell { get; set => SetValue(ref field, value); }
-	/// <summary>The spells a random drop may carry; null keeps <see cref="BoundSpell"/> (starting kit, fixed rewards).</summary>
-	[Export] public SpellPool SpellPool { get; protected set => SetValue(ref field, value); }
+	/// <summary>
+	/// The crystals a random drop may hold, drawn as the floor drops them, and the crystal a swap returns to the pack; null
+	/// keeps <see cref="BoundSpell"/> on a roll.
+	/// </summary>
+	[Export] public LootPool Crystals { get; protected set => SetValue(ref field, value); }
 	/// <summary>The missile of each element.</summary>
 	[Export] public MissileSet Missiles { get; protected set => SetValue(ref field, value); }
 
@@ -36,14 +34,28 @@ public partial class MagicStaff : RangedWeapon
 	/// <summary>Whether this weapon can cast <paramref name="spell"/>: the spell must support the weapon's tier.</summary>
 	public bool CanBind(SpellDefinition spell) => spell?.IsValidLevel(SpellLevel) == true;
 
+	/// <summary>Whether it holds <paramref name="spell"/>'s crystal; compared by path, the identity saves keep.</summary>
+	public bool Holds(SpellDefinition spell) => spell != null && BoundSpell?.ResourcePath == spell.ResourcePath;
+
+	/// <summary>The crystals of <see cref="Crystals"/>, every spell it could ever hold.</summary>
+	public IEnumerable<SpellCrystal> CrystalDefinitions => SpellCrystal.In(Crystals);
+
+	/// <summary>The crystal definition of the spell it holds, which a swap returns to the pack; null when the pool has none.</summary>
+	public SpellCrystal HeldCrystal => CrystalDefinitions.FirstOrDefault(crystal => Holds(crystal.Spell));
+
+	public override Texture2D EffectIcon => BoundSpell?.Badge;
+	public override Color EffectIconTint => GamePalette.Element(BoundSpell?.Element ?? DamageElement.None);
+
 	public override AttackDefinition PrimaryAttackDefinition => BoundSpell != null ? Missiles?.For(BoundSpell.Element) : null;
 
 	/// <summary>The spell names the item, visible even before identification: "Wand of Fireball".</summary>
 	protected override string IdentityTail => BoundSpell?.ItemTitle;
 
-	protected internal override void RollIntrinsic(RandomNumberGenerator rng)
+	/// <summary>Draws a crystal it can cast among those that drop at <paramref name="place"/>, by their weights there.</summary>
+	protected internal override void RollIntrinsic(FloorPlace place, RandomNumberGenerator rng)
 	{
-		if (SpellPool != null) BoundSpell = SpellPool.Pick(rng);
+		if (Crystals?.Draw(place, 1, false, rng, item => item is SpellCrystal crystal && CanBind(crystal.Spell))
+			is [{ Item: SpellCrystal drawn }]) BoundSpell = drawn.Spell;
 	}
 
 	public override ICombatAttackAction CreateSecondaryAction() => new SpellCastAction(this);

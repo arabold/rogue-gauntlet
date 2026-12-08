@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://dm5r6t0urjlnv"]
+
+[ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="item"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/invisible.tres" id="condition"]
+
+[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_1"]
+[sub_resource type="Resource" id="Buff"]
+script = ExtResource("fx_1")
+Look = ExtResource("condition")
+State = 5
+Seconds = 20.0
+
+[resource]
+script = ExtResource("item")
+TypeId = "scroll.invisibility"
+IdentityCategory = "scroll"
+TrueName = "Scroll of Invisibility"
+UnidentifiedNameTemplate = "scroll labeled {descriptor}"
+Effects = [SubResource("Buff")]
+Name = "Scroll of Invisibility"
+Value = 125
+IsStackable = true
+MaxStackSize = 20
+metadata/_custom_type_script = ExtResource("item")

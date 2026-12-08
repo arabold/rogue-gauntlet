@@ -9,7 +9,7 @@ Items, spells, monsters, the hero and display settings come from the HUD's [debu
 - **Items** equips what you pick at once.
 - **Monsters → Spawn** lists the dummy and every valid monster scene under `scenes/enemies/` and scatters them at random free spots within the Monsters tool's `ScatterRadius` of the hero, each at least its `ScatterSeparation` from the hero and every other target, so they spawn in view; use **Clear spawned** first to replace the target. Scripted `spawn` commands place straight ahead of the hero.
 - **Monster AI**, **Riposte** and **Rewards** start off. With AI off, monsters still react to hits and defend themselves; turn it on to let them move, chase and attack. **Defense** forces monster default, no defense, always dodge or always guard/parry, and **Invulnerable** is a separate switch. With **Rewards** on, kills award experience; loot still needs a dungeon floor to land on.
-- **Hero → Builds** equips one of the class presets in `scenes/debug/hero_build_profiles/`.
+- **Hero → Statuses** puts any look on the hero, with its rules, until switched off (see the [debug menu](../scenes/debug/README.md#in-game-debug-menu)).
 - **Level → Walls** switches the stage's wall arrangements and **Level → Dark level** darkens the arena as a dark floor does.
 - **Combat** covers slow motion, hit-volume and hurtbox drawing, hit effects, movement dust and dash trails, camera shake and logs. The settings authored on the arena's `CombatDisplayTool` apply on startup and to every monster spawned later. Hit volumes appear only during an attack's contact window, so use slow motion to inspect them.
 
@@ -21,7 +21,7 @@ For ranged warning practice, spawn the **Skeleton Crossbowman**, move sideways o
 
 Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, purple smoke covers the change to his winged form, which starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Frost Nova up close.
 
-Spawn **Medusa** and enable Monster AI to see her call two small snakes and follow with Petrifying Gaze. Turn the hero away while the amber sector and eye glyph are visible, or use the wall layout to break line of sight. Facing her at release turns the hero to stone for two seconds. The snakes can bite during the hold.
+Spawn **Medusa** and enable Monster AI to see her call two small snakes and follow with Petrifying Gaze. Turn the hero away while the red sector and eye glyph are visible, or use the wall layout to break line of sight. Facing her at release turns the hero to stone for two seconds. The snakes can bite during the hold.
 
 ## Capture a scripted run
 
@@ -48,8 +48,13 @@ Scenarios live in `scenes/debug/combat/scenarios/`:
 | `magic_missile_practice.json` | 320 | Low- and high-tier wand volleys at a minion, a guarding warrior and a rat |
 | `movement_feedback.json` | 150 | Run, stop and dash for movement dust and the dash trail |
 | `combo_buffer.json` | 240 | A sword combo from buffered presses, a dodge buffered out of the finisher, both dodge charges and a switch to the axe combo |
+| `crowd_control.json` | 65,880 | A pack of three, a cast every 5 s: pushes of 0.5, 3 and 5 m and freezes of 1 and 3 s on orc warriors, a 3 m push and a poise break on guarding skeleton warriors, each against a baseline |
+| `ward_absorb.json` | 9,840 | Stone Ward and Frost Ward at level 1 taking an orc pack's hits, a cast every 8 s |
+| `mark_follow.json` | 4,320 | Fire Nova marking an orc pack, then wand volleys at whatever stands in front |
 
 A scenario is a regression exercise, not a promise that every requested attack hits: geometry, timing and active defense stay live.
+
+The last three are measurements for the balance model rather than regression exercises: run each for several seeds with `--fixed-fps 60` and read the traces with `scripts/balance/simulate.py calibrate`; `scripts/balance/crowd_control.py`'s docstring has the commands.
 
 `--combat-console` also echoes every record with the `COMBAT ` prefix. `--combat-log` takes an absolute or `user://` path whose directory must exist, creates a fresh file and flushes each entry. Without a path the recorder keeps the most recent 2048 records in memory (`Recorder.RecentRecordsJson`); a file keeps the whole run. Inspector `Seed`, `TracePath` and the recorder's `CaptureFrames`, `EchoToConsole` and `IgnoredEventPrefixes` configure interactive sessions. Engine errors stay in the separate Godot log, so keep both files when investigating a failure.
 
@@ -64,7 +69,6 @@ Scripts are JSON arrays ordered by `Frame` (physics-frame offset), keeping file 
 | `equip` | `Path`: item definition; equips an exact authored copy, replacing the one the previous `equip` gave |
 | `spell` | `Path`: spell definition; the equipped wand or staff, and any equipped later, binds it |
 | `spawn` | `Path`: monster scene, empty for the practice dummy; replaces the arena's targets. `Value`: distance ahead of the hero in metres, 0 for the monster's preferred distance |
-| `build` | `Path`: `HeroBuildProfile`; replaces the hero's attributes and inventory with the build's exact items |
 | `defense` | `Value`: 0 profile default, 1 no defense, 2 always dodge, 3 always guard/parry |
 | `automation` | `Value`: 0 disables monster AI, 1 enables it (movement and attacks) |
 | `attack`, `secondary`, `monster_attack` | No arguments; same action ownership as gameplay |
@@ -75,6 +79,11 @@ Scripts are JSON arrays ordered by `Frame` (physics-frame offset), keeping file 
 | `move` | `X`, `Z`: movement input; zero stops input |
 | `position_player`, `position_monster` | `X`, `Z`: explicit arena placement; height is kept |
 | `reset` | Restore the hero's health, mana and poise and cancel their commitment; restore the practice target; heal a living monster |
+| `count` | `Value`: how many copies each later `spawn` places, evenly around the hero (1–8) |
+| `hero_invulnerable` | `Value`: 1 lets the hero take every hit without losing health, 0 ends it |
+| `push` | `Value`: centimetres every living monster is pushed straight away from the hero, as a spell's push lands on a token hit |
+| `stagger` | `Value`: poise a token hit wears off every living monster, as a spell's stagger does |
+| `status` | `Path`: status condition, `Value`: milliseconds every living monster holds it, as Frost Nova's freeze without its hit |
 
 Spawn a fresh monster after its death. Forced defense modes keep real cooldowns, visibility, delay, gate transitions and collision constraints. A seed isolates combat randomness but does not promise deterministic replay across builds, different inputs or physics configurations.
 
@@ -99,7 +108,7 @@ Each line is one JSON object with `schema`, `run`, a monotonically increasing `s
 | `damage.resolved`, `status.resolved` | Source, owner and execution, the parent attack, delivery and eligibility, incoming direction, raw amount, armor and its roll, poise damage, hit reaction and remaining poise, hit zone, sneak attack, critical roll, outcome, damage and health; statuses applied on hit |
 | `simulation.tick`, `actor.state` | Delta and time scale; actor position, velocity, facing, health, action and phase, attack identity, stagger and defense timers, parry eligibility and dodge immunity |
 
-Monster capabilities and health changes add their own events in the same envelope (`blink.*`, `theft.*`, `ambush.woke`, `actor.collapsed`, `actor.revived`, `actor.died`, `retaliation.applied`, `health.healed`, `poison.tick`), and the playtest recorder writes run records (`floor.entered`, `hero.*`, `item.*`) through the same trace.
+Monster capabilities and health changes add their own events in the same envelope (`blink.*`, `theft.*`, `ambush.woke`, `actor.collapsed`, `actor.revived`, `actor.died`, `retaliation.applied`, `health.healed`, `status.tick` for a health-over-time loss, which also resolves as `damage.resolved`), and the playtest recorder writes run records (`floor.entered`, `hero.*`, `item.*`) through the same trace.
 
 The analyzer validates schema, run identity, record sequence and monotonic clocks, and summarizes event counts, outcomes, interrupted attacks, damage per target and rejected commands. `--require-complete` rejects a truncated capture. Keep raw records for contact-by-contact analysis; aggregates alone cannot explain timing or geometry.
 

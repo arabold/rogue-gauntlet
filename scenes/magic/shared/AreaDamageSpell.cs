@@ -33,7 +33,7 @@ public partial class AreaDamageSpell : Node, ICombatSpell
 		AttackStats hit = power.ResolveDamage(Definition.DamageScaleByLevel[level - 1]);
 		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, radius, out var cast)) return false;
 		var shake = Definition.CameraShake;
-		Action<Node3D, DamageResolution> afterContact = shake != null ? (_, _) => shake.EmitAt(cast.Origin) : null;
+		Action<Node3D> afterContact = shake != null ? _ => shake.EmitAt(cast.Origin) : null;
 		return _cast.TryReleaseWaves(VisualScene, VisualRoot, Definition, cast, level, radius, hit, afterContact, Cancel);
 	}
 

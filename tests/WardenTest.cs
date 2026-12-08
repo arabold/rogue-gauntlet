@@ -256,7 +256,7 @@ public class WardenTest
 		// The slam warns the whole floor its wave reaches, out to the hero standing beyond sword reach.
 		var warning = boss.AttackController.Indicator;
 		AssertBool(warning.Visible).IsTrue();
-		AssertFloat(warning.Mesh.GetAabb().Size.X / 2).IsGreater(warning.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition));
+		AssertFloat(warning.CoveredArea.Size.X / 2).IsGreater(warning.GlobalPosition.HorizontalDistanceTo(hero.GlobalPosition));
 		boss.Frozen = true;
 		boss.MovementComponent.PushForced(Vector3.Back, 4);
 

@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="SpellDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SpellDefinition" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="script"]
+[ext_resource type="Texture2D" path="res://scenes/magic/badges/aimed.svg" id="badge"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/thunderstorm_spell.tscn" id="scene"]
 [ext_resource type="Resource" path="res://scenes/magic/spells/spell_cast.tres" id="cast"]
 
@@ -10,6 +11,7 @@ DisplayName = "Thunderstorm"
 ItemTitle = "of Thunderstorms"
 Element = 3
 SpellScene = ExtResource("scene")
-ManaCostByLevel = PackedFloat32Array(40, 40, 40, 40, 40)
+ManaCostByLevel = PackedFloat32Array(48, 56, 67, 73, 81)
 Cast = ExtResource("cast")
+Badge = ExtResource("badge")
 metadata/_custom_type_script = ExtResource("script")

@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://scenes/items/armor/body/ranger_coat.tres" id="kit_body"]
 [ext_resource type="Resource" path="res://scenes/items/armor/helmet/rogue_hood.tres" id="kit_helmet"]
 [ext_resource type="Resource" path="res://scenes/items/tools/tool/tool_lockpick_set.tres" id="lockpicks"]
+[ext_resource type="Resource" path="res://scenes/items/bolts/bolt_triple.tres" id="bolts"]
 
 [sub_resource type="Resource" id="Slot_body"]
 script = ExtResource("4_slot")
@@ -35,6 +36,11 @@ script = ExtResource("4_slot")
 Item = ExtResource("lockpicks")
 Quantity = 2
 
+[sub_resource type="Resource" id="Slot_bolts"]
+script = ExtResource("4_slot")
+Item = ExtResource("bolts")
+Quantity = 8
+
 [resource]
 script = ExtResource("1_script")
 Id = "rogue"
@@ -46,7 +52,7 @@ BaseStrength = 9.0
 BaseDexterity = 15.0
 BaseVitality = 11.0
 BaseIntelligence = 8.0
-StartingItems = Array[ExtResource("4_slot")]([SubResource("Slot_body"), SubResource("Slot_helmet"), SubResource("Slot_crossbow"), SubResource("Slot_dagger"), SubResource("Slot_lockpicks")])
+StartingItems = Array[ExtResource("4_slot")]([SubResource("Slot_body"), SubResource("Slot_helmet"), SubResource("Slot_crossbow"), SubResource("Slot_dagger"), SubResource("Slot_lockpicks"), SubResource("Slot_bolts")])
 StartingWeaponScale = 0.7
 AttachmentNodeNames = Dictionary[int, String]({
 0: "Knife",

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Fletching"
+cull_mode = 2
+albedo_color = Color(0.69, 0.95, 0.89, 1)
+roughness = 0.85

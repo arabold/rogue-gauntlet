@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="contact"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/claw.tres" id="contact"]
 
 [sub_resource type="Resource" id="rake_attack"]
 script = ExtResource("attack")
@@ -25,7 +25,7 @@ Attack = SubResource("rake_attack")
 Style = &"claw.rake"
 Duration = 1.17
 MinDamage = 3.5
-MaxDamage = 7.5
+MaxDamage = 8.0
 
 [sub_resource type="Resource" id="rising_claw_attack"]
 script = ExtResource("attack")
@@ -45,7 +45,7 @@ Attack = SubResource("rising_claw_attack")
 Style = &"claw.rising"
 Duration = 1.5
 MinDamage = 4.5
-MaxDamage = 6.5
+MaxDamage = 7.0
 
 [resource]
 script = ExtResource("profile")

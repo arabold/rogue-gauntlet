@@ -8,3 +8,5 @@ script = ExtResource("condition")
 Harmful = true
 StartMessage = "You turn to stone!"
 EndMessage = "The stone crumbles away."
+
+Verb = "Petrifies"

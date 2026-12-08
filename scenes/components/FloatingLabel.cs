@@ -102,7 +102,7 @@ public partial class FloatingLabel : Sprite3D
 	{
 		KeyBindingNode.Visible = IsAvailable && !string.IsNullOrEmpty(ActionBinding);
 		KeyBindingNode.IsDisabled = !IsAvailable;
-		LabelNode.Modulate = IsAvailable ? Colors.White : new Color(1, 0.35f, 0.35f);
+		LabelNode.Modulate = IsAvailable ? Colors.White : GamePalette.Refusal;
 	}
 	private void QueueLayout()
 	{

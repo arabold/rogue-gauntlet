@@ -36,7 +36,7 @@ public class ScrollConsumptionEffectsTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2); var preview = (ActorItemEffectPreview)runner.Scene(); preview.ClearEffects();
 		var player = preview.Stage.GetChildren().OfType<Player>().Single();
 		var identity = new IdentificationService(); identity.Initialize(42); player.ItemUseEffects.Identification = identity;
-		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_vitality.tres"));
+		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_clarity.tres"));
 		scroll.UseCue = "healing"; scroll.Set("PerformDuration", 0f); player.Inventory.TryAdd(scroll, 2);
 		var slot = player.Inventory.Items.First(s => s.Item == scroll);
 		AssertBool(player.InventoryController.TryUse(slot).Success).IsTrue();
@@ -65,5 +65,16 @@ public class ScrollConsumptionEffectsTest
 		AssertBool(effects.Single(e => e.Definition == departure).GlobalPosition.IsEqualApprox(origin)).IsTrue();
 		AssertBool(effects.Single(e => e.Definition == arrival).GlobalPosition.IsEqualApprox(player.GlobalPosition)).IsTrue();
 		await TestFactories.AwaitPhysicsSeconds(runner, .8f); AssertInt(host.ActiveInstanceCount).IsEqual(0);
+	}
+	[TestCase]
+	public async Task CombatHarnessResolvesScrollAppearanceWithoutALevelAncestor()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_protection.tres"));
+		harness.Player.Inventory.NotifyConsumed(scroll);
+		var ring = harness.Player.WorldEffects.InstancesRoot.GetChildren().OfType<RuneRingEffect>().Single(e => e.IsInsideTree() && !e.IsQueuedForDeletion());
+		await TestFactories.AwaitPhysicsSeconds(runner, .2f);
+		AssertFloat(ring.AccentLight.LightEnergy).IsGreater(0f);
 	}
 }

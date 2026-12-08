@@ -12,30 +12,31 @@ using static GdUnit4.Assertions;
 [TestSuite, RequireGodotRuntime]
 public partial class GustCombatTest
 {
+	/// <summary>In the open, Gust hurls a monster its full push, farther with each level.</summary>
 	[TestCase]
-	public async Task GustCreatesAControlledPushThatGrowsWithLevel()
+	public async Task GustHurlsAMonsterBackFartherWithLevel()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await SettleAtOrigin(runner);
 		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "PushDistance");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		target.HealthComponent.SetHealth(50, 50); target.HurtBoxComponent.Armor = 0;
-		float start = target.GlobalPosition.X;
-		AssertBool(Gust(harness).Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 11 })).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 50);
-		await TestFactories.AwaitPhysicsUntil(runner, () => !target.MovementComponent.IsPushed);
-		float firstDistance = target.GlobalPosition.X - start;
-		AssertFloat(firstDistance).IsGreater(.25);
-		AssertFloat(firstDistance).IsLess(1.2);
-		target.MovementComponent.ResetTransientMotion(); target.GlobalPosition = new Vector3(2, 0, 0);
-		await TestFactories.AwaitPhysicsFrames(runner, 2); start = target.GlobalPosition.X;
-		float health = target.HealthComponent.CurrentHealth;
-		AssertBool(Gust(harness).Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(3)), new RandomNumberGenerator { Seed = 12 })).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < health);
-		await TestFactories.AwaitPhysicsUntil(runner, () => !target.MovementComponent.IsPushed);
-		float thirdDistance = target.GlobalPosition.X - start;
-		AssertFloat(thirdDistance).IsGreater(firstDistance + .2);
-		AssertFloat(thirdDistance).IsLess(2);
+		target.HealthComponent.SetHealth(1000, 1000); target.HurtBoxComponent.Armor = 0;
+		var definition = Gust(harness).Definition;
+		async Task<float> Hurl(int level, ulong seed)
+		{
+			target.MovementComponent.ResetTransientMotion(); target.GlobalPosition = new Vector3(2, 0, 0);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			float start = target.GlobalPosition.X, health = target.HealthComponent.CurrentHealth;
+			AssertBool(Gust(harness).Cast(TestFactories.CastContext(harness.Player, TestFactories.SpellPower(level)), new RandomNumberGenerator { Seed = seed })).IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < health);
+			await TestFactories.AwaitPhysicsUntil(runner, () => !target.MovementComponent.IsPushed);
+			return target.GlobalPosition.X - start;
+		}
+		float first = await Hurl(1, 11), third = await Hurl(3, 12);
+		float push1 = definition.PayloadAt(1).Carry(default).ForcedPush, push3 = definition.PayloadAt(3).Carry(default).ForcedPush;
+		AssertFloat(first).IsBetween(push1 - .4f, push1 + .2f);
+		AssertFloat(third).IsBetween(push3 - .4f, push3 + .2f);
+		AssertFloat(third).IsGreater(first + .5);
 	}
 
 	[TestCase]

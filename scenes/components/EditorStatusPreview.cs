@@ -40,7 +40,7 @@ public partial class EditorStatusPreview : Node
 		var frozen = ReadBinding("Frozen", "FrozenStatus", "Appearance");
 		var stone = ReadBinding("StoneSkin", "StoneSkinStatus", "Effect");
 		var iron = ReadBinding("IronSkin", "IronSkinStatus", "Effect");
-		var burning = ReadBinding("Burning", "BurningStatus", "Appearance");
+		var burning = ReadBinding("Burning", "BurningStatus", "Effect");
 		if (!_dirty && invisible == _previous[0] && frozen == _previous[1] && stone == _previous[2] && iron == _previous[3] && burning == _previousBurn) return;
 		_previous[0] = invisible; _previous[1] = frozen; _previous[2] = stone; _previous[3] = iron; _dirty = false;
 		_previousBurn = burning;
@@ -75,27 +75,11 @@ public partial class EditorStatusPreview : Node
 		var conditionValue = component.Get("Condition"); var effectValue = component.Get(effectProperty);
 		var condition = conditionValue.VariantType == Variant.Type.Object ? conditionValue.AsGodotObject() as StatusCondition : null;
 		var effect = effectValue.VariantType == Variant.Type.Object ? effectValue.AsGodotObject() as WorldEffectDefinition : null;
-		return new Binding(component, condition, effect, condition != null && HasStatus(flag, condition));
+		return new Binding(component, condition, effect, condition != null && Actor.Get(flag).AsBool());
 	}
 
-	private bool HasStatus(string property, StatusCondition condition)
-	{
-		if (Actor.Get(property).AsBool()) return true;
-		var initial = Actor.Get("InitialConditions");
-		if (condition == null || initial.VariantType != Variant.Type.Array) return false;
-		foreach (var value in initial.AsGodotArray()) if (value.VariantType == Variant.Type.Object && value.AsGodotObject() == condition) return true;
-		return false;
-	}
-
-	private static SurfaceAppearanceProfile SurfaceFor(WorldEffectDefinition effect)
-	{
-		if (effect.Scene == null) return null;
-		var state = effect.Scene.GetState();
-		if (state.GetNodeCount() == 0) return null;
-		for (int i = 0; i < state.GetNodePropertyCount(0); i++)
-			if (state.GetNodePropertyName(0, i) == "Surface") return state.GetNodePropertyValue(0, i).AsGodotObject() as SurfaceAppearanceProfile;
-		return null;
-	}
+	private static SurfaceAppearanceProfile SurfaceFor(WorldEffectDefinition effect) =>
+		effect.Scene?.RootProperty("Surface").AsGodotObject() as SurfaceAppearanceProfile;
 
 	private void OnNodeAdded(Node node) { if (IsInstanceValid(Target) && Target.IsAncestorOf(node)) _dirty = true; }
 	private void OnNodeRemoved(Node node) { if (_preview.Contains(node)) _dirty = true; }

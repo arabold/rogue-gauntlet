@@ -13,10 +13,11 @@ from dataclasses import dataclass, field, replace
 import model as M
 import params as P
 import resources as R
+import spells as SP
 import world as W
 
-CATEGORIES = ("monsters", "encounters", "weapons", "armor", "jewelry", "curses", "classes", "supplies", "statuses",
-              "traps", "loot")
+CATEGORIES = ("monsters", "encounters", "weapons", "spells", "armor", "jewelry", "curses", "classes", "supplies",
+              "statuses", "traps", "loot")
 
 
 @dataclass
@@ -83,7 +84,8 @@ def _relative(current: float, target: float) -> float:
 
 
 def snap(value: float, unit: float, minimum: float = 0.0) -> float:
-    return max(minimum, round(round(value / unit) * unit, 4))
+    """`value` rounded to whole `unit`s (`spells.step`), at least `minimum`."""
+    return max(minimum, SP.step(value, unit))
 
 
 def _selected(path, match) -> bool:
@@ -91,7 +93,8 @@ def _selected(path, match) -> bool:
 
 
 def collect(categories=CATEGORIES, match=None) -> list[Group]:
-    groups = [{"monsters": monsters, "encounters": encounters, "weapons": weapons, "armor": armor, "jewelry": jewelry,
+    groups = [{"monsters": monsters, "encounters": encounters, "weapons": weapons, "spells": spells, "armor": armor,
+               "jewelry": jewelry,
                "curses": curses, "classes": classes, "supplies": supplies, "statuses": statuses,
                "traps": traps, "loot": loot}[c](match) for c in categories]
     _merge_shared(groups)
@@ -168,6 +171,15 @@ def _volley(file: R.TextResource, action: R.Section) -> tuple[int, float]:
     return int(af.get(a, "ProjectileCount", 1)), float(af.get(a, "ProjectileDamageScale", 1.0))
 
 
+def _elemental(file: R.TextResource, action: R.Section) -> bool:
+    """Whether the action's attack carries an element (`AttackDefinition.Element`), which passes armor."""
+    attack = file.get(action, "Attack")
+    if not isinstance(attack, R.Ref):
+        return False
+    af, a = file.follow(attack)
+    return int(af.get(a, "Element", 0) or 0) != 0
+
+
 # AttackThreatRules.MinimumWindUp (common/combat/DamageContext.cs): seconds from start to contact an attack's threat tier
 # needs to stay readable. The game rejects a shorter one, so `derive` never sets a primary attack's wind-up below it.
 TIER_WINDUP = dict(normal=0.25, heavy=0.5, unblockable=0.6)
@@ -224,20 +236,24 @@ def monsters(match=None) -> Group:
             g.note(f"{name}: no damaging action in its combat profile")
             continue
 
-        target = M.monster(archetype, depth)
         pf, primary = attacks[0]
+        target = replace(M.monster(archetype, depth), elemental=_elemental(pf, primary))
         darts, dart_scale = _volley(pf, primary)
         lo, hi = M.spread_range(target.hit / darts / dart_scale, P.STANDARD["spread"])
         lo, hi = snap(lo, 0.5, 0.5), snap(hi, 0.5, 0.5)
         cooldown = snap(target.cycle, 0.05)
         duration = pf.get(primary, "Duration")
         share = _contact_share(d, pf.get(primary, "Style"))
+        windup_now = windup = target.windup
         if share:
             # The clip plays over Duration, so its contact lands at the archetype's wind-up, or the attack tier's minimum
-            # when that is longer; within 0.02 s of the authored Duration the authored timing stands.
+            # when that is longer; within 0.02 s of the authored Duration the authored timing stands. Threat prices the
+            # wind-up the monster ends up with, since quick tells are avoided less (REACTION).
+            windup_now = duration * share
             windup = max(target.windup, _minimum_windup(pf, primary))
             if abs(windup / share - duration) > 0.02:
                 duration = round(windup / share, 2)
+            windup = duration * share
             g.add(f"{name}: {pf.get(primary, 'resource_name') or primary.id}", pf, primary, "Duration", duration)
         else:
             g.note(f"{name}: no attack animation binding for style {pf.get(primary, 'Style')!r}; wind-up not derived")
@@ -245,11 +261,11 @@ def monsters(match=None) -> Group:
         speed = round(target.speed * float(d.get(s, "SpeedScale", 1.0)), 1)
         derived = replace(target, hp=float(max(1, round(target.hp))), armor=snap(target.armor, 0.5),
                           hit=(lo + hi) / 2 * dart_scale * darts, cycle=max(cooldown, duration),
-                          speed=speed, darts=darts)
+                          speed=speed, darts=darts, windup=windup)
         old_lo, old_hi, old_cooldown = pf.get(primary, "MinDamage"), pf.get(primary, "MaxDamage"), pf.get(primary, "Cooldown")
         now = replace(target, hp=d.get(s, "MaxHealth"), armor=d.get(s, "Armor"),
-                      hit=(old_lo + old_hi) / 2 * dart_scale * darts, cycle=max(old_cooldown, duration),
-                      speed=d.get(s, "MoveSpeed"), darts=darts)
+                      hit=(old_lo + old_hi) / 2 * dart_scale * darts, cycle=max(old_cooldown, pf.get(primary, "Duration")),
+                      speed=d.get(s, "MoveSpeed"), darts=darts, windup=windup_now)
         threat = M.threat_level(derived)
 
         g.add(name, d, s, "MaxHealth", derived.hp)
@@ -269,6 +285,9 @@ def monsters(match=None) -> Group:
             if isinstance(attack, R.Ref):
                 g.add(label, *f.follow(attack), "Commit", P.POISE["commit"])
         _poise(g, d, name, archetype)
+        radius, typical = _body_radius(d), P.ARCHETYPES[archetype]["radius"]
+        if radius is not None and abs(radius - typical) > P.RADIUS_TOLERANCE:
+            g.note(f"{name}: a {radius:.2f} m body, where spells are priced on a {typical:.2f} m {archetype}")
         g.rows.append([name, archetype, f"{depth:g}", f"{d.get(s, 'ThreatLevel', 1.0):.1f}",
                        f"{M.threat_level(now):.1f}", f"{threat:.1f}",
                        f"{M.xp_reward(derived):.0f}"])
@@ -292,14 +311,60 @@ def _contact_share(definition: R.TextResource, style: str) -> float | None:
 
 
 @functools.cache
-def _scene_resources() -> dict:
-    """Each monster definition's path, with the resource files its scenes reference."""
+def _monster_scenes() -> dict:
+    """Each monster definition's path, with the scenes whose root saves it in path order (templates aside)."""
     index = defaultdict(list)
     for scene in sorted(R.ROOT.glob("scenes/enemies/*/*.tscn")):
         found = None if "templates" in scene.parts else _definition_of(scene)
         if found is not None:
-            index[found[0].path].extend(_resources(scene))
+            index[found[0].path].append(scene)
     return index
+
+
+@functools.cache
+def _scene_resources() -> dict:
+    """Each monster definition's path, with the resource files its scenes reference."""
+    return {path: [f for scene in scenes for f in _resources(scene)] for path, scenes in _monster_scenes().items()}
+
+
+def _inheritance(scene) -> list[R.TextResource]:
+    """A scene and the scenes it inherits from, most derived first."""
+    chain = [R.load(scene)]
+    while (base := re.search(r'ExtResource\("([^"]+)"\)', chain[-1].root.attrs.get("instance", ""))) \
+            and (path := chain[-1].ext_path(base.group(1))).endswith(".tscn"):
+        chain.append(R.load(path))
+    return chain
+
+
+_SHAPES = ("CapsuleShape3D", "CylinderShape3D", "SphereShape3D")
+
+
+def _body_radius(definition: R.TextResource) -> float | None:
+    """EnemyBase.BodyRadius of the scene whose root saves `definition`: its BodyShape's capsule, cylinder or sphere
+    radius times the node's horizontal scale, or DefaultBodyRadius. None when no scene saves it."""
+    scenes = _monster_scenes().get(definition.path)
+    if not scenes:
+        return None
+    chain = _inheritance(scenes[0])
+    raw = next((f.raw(f.root, "BodyShape") for f in chain if f.raw(f.root, "BodyShape")), None)
+    path = re.fullmatch(r'NodePath\("([^"]*)"\)', raw or "")
+    if not path:
+        return 0.5
+    parent, _, name = path.group(1).rpartition("/")
+    nodes = [(f, s) for f in chain for s in f.sections if s.kind == "node"
+             and s.attrs.get("name") == name and s.attrs.get("parent") == (parent or ".")]
+    shape = next(((f, f.raw(s, "shape")) for f, s in nodes if f.raw(s, "shape")), None)
+    if shape is None:
+        return 0.5
+    sf, section = shape[0].follow(R.parse_value(shape[1]))
+    if section.attrs.get("type") not in _SHAPES:
+        return 0.5
+    radius = float(sf.raw(section, "radius") or 0.5)
+    transform = next((f.raw(s, "transform") for f, s in nodes if f.raw(s, "transform")), None)
+    if transform:
+        m = [float(v) for v in transform[transform.index("(") + 1:-1].split(",")]
+        radius *= max(sum(v * v for v in m[0:3]) ** 0.5, sum(v * v for v in m[6:9]) ** 0.5)
+    return radius
 
 
 def _resources(scene) -> list:
@@ -533,24 +598,83 @@ def weapons(match=None) -> Group:
         material = P.GEAR["wooden"] if _is_wooden(f, s) and not w.get("ranged") else 1.0
         mean = M.reference_weapon_hit(M.tier_depth(tier)) * w["hit"] * material / damage_scale
         lo, hi = (snap(x, 1, 1) for x in M.spread_range(mean, M.weapon_spread(kind)))  # whole points, as players read them
-        fixed = f.get(s, "Delay", 0.0) + f.get(s, "CooldownDuration", 0.0)
-        perform = round((w["cycle"] - fixed) / duration_scale, 2)
+        # A weapon that holds its aim refires before its shot ends and skips its raise (the delay) between shots.
+        refire = w.get("refire")
+        fixed = 0.0 if refire else f.get(s, "Delay", 0.0) + f.get(s, "CooldownDuration", 0.0)
+        perform = round((w["cycle"] - fixed) / (refire or 1.0) / duration_scale, 2)
         label = f"{name} (T{tier})"
         g.add(label, f, s, "DamageMin", lo)
         g.add(label, f, s, "DamageMax", hi)
         g.add(label, f, s, "PerformDuration", perform)
         g.add(label, f, s, "PoiseDamage", M.weapon_poise(kind, material))
         g.add(label, f, s, "Knockback", P.POISE["knockback"].get(kind, 0.0) * material)
+        if not w.get("ranged"):
+            # The heavy attack takes HEAVY's `swings` of the kind's swings, its delay included.
+            heavy = M.heavy_seconds(kind) - f.get(s, "SecondaryDelay", 0.0)
+            g.add(label, f, s, "SecondaryPerformDuration", round(heavy, 2))
         for af, a in _missiles(f, s):
             g.add(f"{label}: {af.path.stem}", af, a, "ProjectileDamageScale", w["dart_scale"])
             g.add(f"{label}: {af.path.stem}", af, a, "PoiseDamage", M.weapon_poise(kind))
             g.add(f"{label}: {af.path.stem}", af, a, "Knockback", 0.0)
+            g.add(f"{label}: {af.path.stem}", af, a, "ManaOnHit", P.MAGIC["mana_on_hit"])
             if af.get(a, "ProjectileCount", 1) != w["darts"]:
                 g.note(f"{af.path.stem}: {af.get(a, 'ProjectileCount', 1)} missiles, the model assumes {w['darts']}")
         if (w["hands"] == 2) != bool(f.get(s, "IsTwoHanded")):
             g.note(f"{name}: IsTwoHanded disagrees with the model's {kind} ({w['hands']} hands)")
         g.rows.append([name, kind, tier, f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
-                       f"{fixed + f.get(s, 'PerformDuration') * duration_scale:.2f}", f"{w['cycle']:.2f}"])
+                       f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{w['cycle']:.2f}"])
+    return g
+
+
+# --- Spells ---------------------------------------------------------------------------------------
+
+def spells(match=None) -> Group:
+    """
+    Each spell's level series, built from its base and the level rules (`spells.derive`), and its mana per level from
+    what a cast is worth (spells.py). The worth columns split a cast's worth on the expected pack into damage, effect
+    and mark; the lone columns give its worth on one standard monster and on a gatekeeper as a share of that, and the
+    notes name every level below MAGIC `lone`.
+    """
+    g = Group("Spells", headers=["spell", "mana", "derived", "damage", "effect", "mark", "lone standard",
+                                 "lone gatekeeper"])
+    pack = P.MAGIC["pack"]
+    for s in SP.catalog().values():
+        if not (_selected(s.file.path, match) or _selected(s.combat_file.path, match)):
+            continue
+        if s.name not in P.SPELL_LEVELS:
+            g.note(f"{s.title}: no base in params.SPELL_LEVELS, so its levels stay as authored")
+        else:
+            series, notes = SP.derive(s)
+            for key, values in series.items():
+                if key == SP.EFFECT:  # the dosed entry's own ladder
+                    if s.effect is None:
+                        g.note(f"{s.title}: params.SPELL_LEVELS doses an effect, but it lists none")
+                        continue
+                    g.add(s.title, s.effect.file, s.effect.section, "AmountByLevel", values)
+                else:
+                    g.add(s.title, *s.source(key), key, values)
+            for note in notes:
+                g.note(f"{s.title} {note}")
+            s = replace(s, values=s.values | series)  # priced on the series as written, so one run settles the mana
+        levels = range(1, s.levels + 1)
+        mana = R.Floats(s.mana(level) for level in levels)
+        g.add(s.title, s.file, s.section, "ManaCostByLevel", mana)
+        current = s.file.get(s.section, "ManaCostByLevel") or []
+        worth = [s.value(level, pack) for level in levels]
+        parts = [[part / w for part, w in zip(values, worth)] for values in (
+            [s.damage(level, pack) for level in levels], [s.control(level, pack) for level in levels],
+            [s.mark(level, pack) for level in levels])]
+        lone = {archetype: [s.lone(level, archetype) / w for level, w in zip(levels, worth)]
+                for archetype in ("standard", "boss")}
+        floor = P.MAGIC["lone"]["aimed" if s.aimed else "area"] if s.aimed or s.kind in SP.AREA_KINDS else None
+        if floor is not None:
+            for archetype, label in (("standard", "a standard monster"), ("boss", "a gatekeeper")):
+                low = [f"{level} ({share:.0%})" for level, share in zip(levels, lone[archetype]) if share < floor]
+                if low:
+                    g.note(f"{s.title}: on {label} below {floor:.0%} of its pack worth at level {', '.join(low)}")
+        g.rows.append([s.title, " ".join(f"{m:g}" for m in current), " ".join(f"{m:g}" for m in mana)]
+                      + [" ".join(f"{share:.0%}" for share in part) for part in parts]
+                      + [" ".join(f"{share:.0%}" for share in lone[a]) for a in ("standard", "boss")])
     return g
 
 
@@ -771,30 +895,35 @@ def curses(match=None) -> Group:
 
 # --- Supplies -------------------------------------------------------------------------------------
 
-def _buffs(file: R.TextResource, section: R.Section, script: str = "HealingBuff", seen=None):
-    """Every buff of class `script` a consumable reaches through its references (its own buff or its spell's effect)."""
+def _entries(file: R.TextResource, section: R.Section, script: str = "HealthOverTime", keys=None, seen=None):
+    """
+    Every effect entry of class `script` a consumable reaches through its references (its own list, its spell's), from
+    its `keys` only when given (a food's `Effects` or its `Spoiled`).
+    """
     seen = seen if seen is not None else set()
     if (file.path, section.start) in seen:
         return []
     seen.add((file.path, section.start))
-    found = [(file, section)] if (file.script_of(section) or "").endswith(f"/{script}.cs") else []
+    found = [(file, section)] if file.class_of(section) == script else []
     for key in section.props:
-        if key == "script" or key.startswith("metadata/"):
+        if key == "script" or key.startswith("metadata/") or keys is not None and key not in keys:
             continue
         value = file.get(section, key)
         for ref in value if isinstance(value, list) else [value]:
             if not isinstance(ref, R.Ref) or (ref.kind == "ExtResource" and not file.ext_path(ref.id).endswith(".tres")):
                 continue
-            found += _buffs(*file.follow(ref), script, seen)
+            found += _entries(*file.follow(ref), script, seen=seen)
     return found
 
 
-def _ticks(file: R.TextResource, buff: R.Section) -> int:
-    return max(1, round(file.get(buff, "Duration", 1.0) * file.get(buff, "TicksPerSecond", 1.0)))
+def _ticks(file: R.TextResource, entry: R.Section) -> int:
+    """A health over time entry's ticks: its seconds times its ticks a second."""
+    return max(1, round(file.get(entry, "Seconds", 1.0) * file.get(entry, "Ticks", 1.0)))
 
 
 POTION_POOL = "res://scenes/items/loot/pools/potions.tres"
 HEALING_POTION = "potion.healing"
+ATTRIBUTE_POTIONS = ("potion.strength", "potion.dexterity", "potion.vitality", "potion.intelligence")
 TRAP_SCENE = "res://scenes/props/traps/pressure_plate_spikes.tscn"
 TRAP_PLACEMENT = "res://scenes/levels/generators/MapGenerator.Loot.cs"
 LAUNCHER_SCENES = "scenes/props/traps/launchers/*.tscn"
@@ -806,10 +935,10 @@ GAUNTLET_PROFILE = "res://scenes/levels/generators/gauntlet_profile.tres"
 
 def _hazard_kind(scene: R.TextResource) -> str | None:
     """A trap scene's gauntlet hazard as HAZARDS names it: a wall spout's dart or elemental fireball, a pendulum's blade."""
-    script = scene.script_of(scene.root) or ""
-    if script.endswith("/WallSpout.cs"):
+    script = scene.class_of(scene.root)
+    if script == "WallSpout":
         return "fireball" if scene.get(scene.node("Shot"), "Element", 0) != 0 else "dart"
-    return "blade" if script.endswith("/PendulumBlade.cs") else None
+    return "blade" if script == "PendulumBlade" else None
 
 
 def _room_hazards(room: R.TextResource) -> set[str]:
@@ -909,8 +1038,9 @@ def _portion(food: R.TextResource) -> str:
 
 def supplies(match=None) -> Group:
     """
-    Healing potions and food restore their model's points, spread over their buff's ticks. Every potion drops in its
-    size's band (its placement); healing potions also take their size's weight.
+    Healing potions and food restore their model's points, spread over their health over time entry's ticks. Every
+    potion drops in its size's band (its placement); healing potions also take their size's weight. Attribute potions
+    raise their size's points and drop at every depth with their size's weight.
     """
     g = Group("Supplies", headers=["item", "heals", "derived"])
     items = [(f, M.potion_points(f.get(f.main, "AppearanceForm"))) for f in _potions()
@@ -920,10 +1050,18 @@ def supplies(match=None) -> Group:
         if not _selected(f.path, match):
             continue
         name = f.get(f.main, "Name") or f.path.stem
-        for bf, buff in _buffs(f, f.main):
-            ticks = _ticks(bf, buff)
-            g.add(name, bf, buff, "HealthPointsPerTick", round(points / ticks, 4))
-            g.rows.append([name, f"{bf.get(buff, 'HealthPointsPerTick', 0.0) * ticks:.0f}", f"{points}"])
+        for bf, entry in _entries(f, f.main, keys=("Effects", "Spell")):
+            if bf.get(entry, "Points", 0.0) <= 0:
+                continue
+            ticks = _ticks(bf, entry)
+            g.add(name, bf, entry, "Points", round(points / ticks, 4))
+            g.rows.append([name, f"{bf.get(entry, 'Points', 0.0) * ticks:.0f}", f"{points}"])
+    attribute_sizes = P.SUPPLY["attribute_potions"]["sizes"]
+    for f in _potions():
+        if f.get(f.main, "TypeId") in ATTRIBUTE_POTIONS and _selected(f.path, match):
+            name = f.get(f.main, "Name") or f.path.stem
+            for bf, entry in _entries(f, f.main, script="AttributeEffect", keys=("Effects",)):
+                g.add(name, bf, entry, "Points", float(attribute_sizes[f.get(f.main, "AppearanceForm")]["points"]), exact=True)
     pool = R.load(POTION_POOL)
     if _selected(pool.path, match):
         for ef, entry, itf, it in _pool_items(pool):
@@ -936,12 +1074,16 @@ def supplies(match=None) -> Group:
                 g.note(f"{label}: give its pool entry a placement for the model's band to land in")
                 continue
             pf, ps = ef.follow(placement)
-            from_tier, from_floor = W.tier_floor(size["intro"])
-            until_tier, until_floor = W.tier_floor(size["last"]) if size["last"] else (0, 0)
+            kind = itf.get(it, "TypeId")
+            attribute = kind in ATTRIBUTE_POTIONS
+            from_tier, from_floor = W.tier_floor(1 if attribute else size["intro"])
+            until_tier, until_floor = W.tier_floor(size["last"]) if size["last"] and not attribute else (0, 0)
             for key, target in (("FromTier", from_tier), ("FromFloor", from_floor), ("UntilTier", until_tier), ("UntilFloor", until_floor)):
                 g.add(label, pf, ps, key, target, exact=True)
-            if itf.get(it, "TypeId") == HEALING_POTION:
+            if kind == HEALING_POTION:
                 g.add(label, ef, entry, "Weight", float(size["weight"]))
+            elif attribute:
+                g.add(label, ef, entry, "Weight", float(attribute_sizes[itf.get(it, "AppearanceForm")]["weight"]))
     return g
 
 
@@ -953,40 +1095,39 @@ STATUS_POTIONS = {"potion.poison": "poison", "potion.blindness": "blindness", "p
 def statuses(match=None) -> Group:
     """
     Poison potions and spoiled food take their model's points in whole ticks over the model's poison time; blindness
-    and confusion potions last their size's seconds. Foods of one portion share one spoiled-food poison.
+    and confusion potions last their size's seconds.
     """
     g = Group("Statuses", headers=["item", "now", "derived"])
     seconds, ticks = P.STATUS["poison_seconds"], P.STATUS["poison_ticks"]
     done = set()
 
-    def poison(label: str, bf: R.TextResource, buff: R.Section, per_tick: int):
+    def poison(label: str, bf: R.TextResource, entry: R.Section, per_tick: int):
         points = per_tick * ticks
-        g.add(label, bf, buff, "DamagePointsPerTick", per_tick, exact=True)
-        g.add(label, bf, buff, "Duration", seconds)
-        g.add(label, bf, buff, "TicksPerSecond", ticks / seconds)
-        if (bf.path, buff.start) not in done:  # foods of one portion share their poison
-            done.add((bf.path, buff.start))
-            now = bf.get(buff, "DamagePointsPerTick", 0) * _ticks(bf, buff)
-            g.rows.append([label, f"{now:g} over {bf.get(buff, 'Duration', 1.0):g} s", f"{points} over {seconds:g} s"])
+        g.add(label, bf, entry, "Points", -per_tick, exact=True)
+        g.add(label, bf, entry, "Seconds", seconds)
+        g.add(label, bf, entry, "Ticks", ticks / seconds)
+        if (bf.path, entry.start) not in done:
+            done.add((bf.path, entry.start))
+            now = -bf.get(entry, "Points", 0) * _ticks(bf, entry)
+            g.rows.append([label, f"{now:g} over {bf.get(entry, 'Seconds', 1.0):g} s", f"{points} over {seconds:g} s"])
 
     for f in _potions():
         kind = STATUS_POTIONS.get(f.get(f.main, "TypeId"))
         if kind is None or not _selected(f.path, match):
             continue
         size, label = f.get(f.main, "AppearanceForm"), f.get(f.main, "Name") or f.path.stem
-        for bf, buff in _buffs(f, f.main, "PoisonBuff" if kind == "poison" else "Buff"):
+        for bf, entry in _entries(f, f.main, "HealthOverTime" if kind == "poison" else "StateEffect", ("Effects",)):
             if kind == "poison":
-                poison(label, bf, buff, M.poison_per_tick(size))
+                poison(label, bf, entry, M.poison_per_tick(size))
                 continue
-            g.add(label, bf, buff, "Duration", float(P.STATUS[kind][size]))
-            g.rows.append([label, f"{bf.get(buff, 'Duration', 1.0):g} s", f"{P.STATUS[kind][size]} s"])
+            g.add(label, bf, entry, "Seconds", float(P.STATUS[kind][size]))
+            g.rows.append([label, f"{bf.get(entry, 'Seconds', 1.0):g} s", f"{P.STATUS[kind][size]} s"])
     for f in _foods():
-        ref = f.get(f.main, "PoisonEffect")
-        if not isinstance(ref, R.Ref) or not _selected(f.path, match):
+        if not _selected(f.path, match):
             continue
-        bf, buff = f.follow(ref)
         portion = _portion(f)
-        poison(f"{bf.get(buff, 'Name') or bf.path.stem} ({portion})", bf, buff, M.food_poison_per_tick(portion))
+        for bf, entry in _entries(f, f.main, keys=("Spoiled",)):
+            poison(f"{f.get(f.main, 'Name') or f.path.stem} ({portion})", bf, entry, M.food_poison_per_tick(portion))
     return g
 
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/spider/spiderling.tscn" id="1_spiderling"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/giant_spider_definition.tres" id="definition"]
@@ -16,17 +16,17 @@ height = 1.2
 [node name="GiantSpider" instance=ExtResource("1_spiderling")]
 Definition = ExtResource("definition")
 
-[node name="SpiderModel" parent="Pivot" index="0"]
+[node name="Model" parent="Pivot"]
 transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
 
-[node name="HurtBoxComponent" parent="." index="6" node_paths=PackedStringArray("Poise")]
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
 
-[node name="CollisionShape3D" parent="HurtBoxComponent" index="0"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.1)
 shape = SubResource("cap_hurt")
 
-[node name="CollisionShape3D" parent="." index="8"]
+[node name="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("cap_body")
 

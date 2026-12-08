@@ -113,7 +113,8 @@ public partial class PendulumBlade : TrapHazard
 				IncomingDirection = away,
 				DefenseTraits = AttackDefenseTraits.Dodgeable,
 				DeliveryKind = DamageDeliveryKind.Hazard,
-				Impact = new AttackImpact(damage, Clearance - offset, ForcePushback: true),
+				Impact = new AttackImpact(damage, 0),
+				ForcedPush = Clearance - offset,
 			};
 			hurtBox.ResolveDamage(in contact);
 		}

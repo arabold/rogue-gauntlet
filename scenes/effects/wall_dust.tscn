@@ -1,15 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/effects/WallDust.cs" id="script"]
-[ext_resource type="Shader" path="res://scenes/magic/earth/area_dust.gdshader" id="dust"]
+[ext_resource type="Material" path="res://scenes/magic/shared/clouds/earth_dust_cloud.tres" id="dust"]
 [ext_resource type="GradientTexture1D" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_fade.tres" id="fade"]
 
-[sub_resource type="ShaderMaterial" id="Dust"]
-shader = ExtResource("dust")
-shader_parameter/dust_color = Color(0.65, 0.52, 0.38, 0.4)
-
 [sub_resource type="QuadMesh" id="Puff"]
-material = SubResource("Dust")
+material = ExtResource("dust")
 size = Vector2(1, 1)
 
 [sub_resource type="Curve" id="SpreadCurve"]

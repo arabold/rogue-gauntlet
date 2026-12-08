@@ -28,11 +28,7 @@ public static partial class TestFactories
 	/// reload the same scenes back to back, so this first settles collected resources (see <see cref="ResourceCacheGuard"/>).
 	/// </summary>
 #pragma warning disable RS0030 // These wrappers are the only raw loads tests/BannedSymbols.txt allows.
-	public static ISceneRunner LoadScene(string path)
-	{
-		ResourceCacheGuard.Settle();
-		return ISceneRunner.Load(path, true);
-	}
+	public static ISceneRunner LoadScene(string path) => ResourceCacheGuard.LoadProtected(() => ISceneRunner.Load(path, true));
 
 	/// <summary>
 	/// Load a resource after settling collected resources (see <see cref="ResourceCacheGuard"/>). Runtime tests load every
@@ -40,11 +36,8 @@ public static partial class TestFactories
 	/// enforces it): test cases reload by path what an earlier case just dropped, and a load that lands between the GC
 	/// collecting that wrapper and its finalizer reads null, after which the finalizer aborts the engine and the run hangs.
 	/// </summary>
-	public static T Load<T>(string path, ResourceLoader.CacheMode cacheMode = ResourceLoader.CacheMode.Reuse) where T : class
-	{
-		ResourceCacheGuard.Settle();
-		return ResourceLoader.Load<T>(path, cacheMode: cacheMode);
-	}
+	public static T Load<T>(string path, ResourceLoader.CacheMode cacheMode = ResourceLoader.CacheMode.Reuse) where T : class =>
+		ResourceCacheGuard.LoadProtected(() => ResourceLoader.Load<T>(path, cacheMode: cacheMode));
 #pragma warning restore RS0030
 
 	public const string LevelScenePath = "res://scenes/levels/level.tscn";
@@ -179,11 +172,11 @@ public static partial class TestFactories
 		return (runner, harness, monster);
 	}
 
-	/// <summary>The hero's own instance of a spell in the arena's pool, found by its authored name; the debug menu casts the same one.</summary>
+	/// <summary>The hero's own instance of a crystal's spell, found by its authored name; the debug menu casts the same one.</summary>
 	public static T GetSpell<T>(CombatHarness harness, string name) where T : class, ICombatSpell
 	{
 		var spells = Tool<SpellCastTool>(harness.Arena);
-		return (T)spells.Resolve(spells.Spells.Spells.Single(spell => spell.DisplayName == name));
+		return (T)spells.Resolve(spells.Spells.Single(spell => spell.DisplayName == name));
 	}
 
 	/// <summary>The debug tool of type <typeparamref name="T"/> in the debug menu under <paramref name="scene"/>.</summary>
@@ -318,10 +311,15 @@ public static partial class TestFactories
 		return actor;
 	}
 
-	/// <summary>Give a contact fixture stable health and prevent movement during assertions.</summary>
+	/// <summary>Whether a mark (the Vulnerable state) is on <paramref name="actor"/>.</summary>
+	public static bool IsMarked(EnemyBase actor) => actor.BuffController.HasState(ActorState.Vulnerable);
+
+	/// <summary>Give a contact fixture stable health, no armor or resistances, and prevent movement during assertions.</summary>
 	public static void PrepareCombatMonster(EnemyBase actor)
 	{
-		actor.HealthComponent.SetHealth(50, 50); actor.HurtBoxComponent.Armor = 0;
+		// Without awareness it is never unaware, so its first hit is no sneak attack, which would land half again.
+		actor.HealthComponent.SetHealth(50, 50); actor.HurtBoxComponent.Armor = 0; actor.HurtBoxComponent.Awareness = null;
+		foreach (var element in ResistanceRules.Elements) actor.HurtBoxComponent.SetResistance(element, 0);
 		actor.MovementComponent.SetPhysicsProcess(false);
 	}
 

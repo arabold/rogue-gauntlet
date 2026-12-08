@@ -57,6 +57,38 @@ public partial class Inventory : Resource
 
 	public bool IsFull => Items.Count >= Capacity;
 
+	private InventoryItemSlot _loadedBolts;
+
+	/// <summary>
+	/// The bolt stack a crossbow's heavy shot fires from, null without bolts. It belongs to the hero, so swapping crossbows
+	/// keeps it. A stack that runs out or leaves the pack hands over to the next bolt stack in pack order, its own kind
+	/// first; picking up bolts with none loaded loads them.
+	/// </summary>
+	public InventoryItemSlot LoadedBolts
+	{
+		get
+		{
+			if (_loadedBolts == null || !Items.Contains(_loadedBolts))
+			{
+				string kind = _loadedBolts?.Item?.DefinitionPath;
+				_loadedBolts = Items.Where(e => e.Item is CrossbowBolt)
+					.OrderByDescending(e => kind != null && e.Item.DefinitionPath == kind)
+					.FirstOrDefault();
+			}
+			return _loadedBolts;
+		}
+	}
+
+	/// <summary>Loads <paramref name="entry"/>'s bolts; false, changing nothing, for anything but a bolt stack in this pack.</summary>
+	public bool TryLoadBolts(InventoryItemSlot entry)
+	{
+		if (entry?.Item is not CrossbowBolt || !Items.Contains(entry)) return false;
+		if (ReferenceEquals(entry, LoadedBolts)) return true;
+		_loadedBolts = entry;
+		NotifyChanged();
+		return true;
+	}
+
 	private int _updateDepth;
 	private bool _changed;
 	private System.Collections.Generic.HashSet<InventoryItemSlot> _changedQuantities;
@@ -367,6 +399,14 @@ public partial class Inventory : Resource
 		{
 			EmitSignalEquippedItemChanged(item);
 		}
+	}
+
+	/// <summary>Puts <paramref name="item"/> in an unworn entry's place, as a crystal swap returns the crystal a weapon held.</summary>
+	public void ReplaceItem(InventoryItemSlot entry, Item item)
+	{
+		if (entry == null || item == null || !Items.Contains(entry) || IsEquipped(entry)) { return; }
+		entry.Item = item;
+		NotifyChanged();
 	}
 
 	/// <summary>Empties every equipment slot, curses aside. Only for replacing the whole state on restore.</summary>

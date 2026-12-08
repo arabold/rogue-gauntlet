@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://scenes/effects/world/healing/healing.tres" id="healing"]
 [ext_resource type="Resource" path="res://scenes/effects/world/mana/mana.tres" id="mana"]
 [ext_resource type="Resource" path="res://scenes/effects/world/strength/strength.tres" id="strength"]
-[ext_resource type="Resource" path="res://scenes/effects/world/arcane/arcane.tres" id="arcane"]
+[ext_resource type="Resource" path="res://scenes/effects/world/burning/burning.tres" id="burning"]
 [ext_resource type="Resource" path="res://scenes/effects/world/level_up/level_up.tres" id="level_up"]
 [ext_resource type="Resource" path="res://scenes/effects/world/blessed/blessed.tres" id="blessed"]
 [ext_resource type="Resource" path="res://scenes/effects/world/cursed_item/cursed_item.tres" id="cursed_item"]
@@ -42,7 +42,7 @@ Lighting = NodePath("WorldLighting")
 ItemHostScene = ExtResource("host")
 TeleportDeparture = ExtResource("teleport_departure")
 TeleportArrival = ExtResource("teleport_arrival")
-Effects = [ExtResource("iron_skin"), ExtResource("stone_skin"), ExtResource("healing"), ExtResource("strength"), ExtResource("arcane"), ExtResource("level_up"), ExtResource("blessed"), ExtResource("cursed_item"), ExtResource("teleport_departure"), ExtResource("teleport_arrival"), ExtResource("invisibility_effect"), ExtResource("frozen"), ExtResource("chilled"), ExtResource("fire_aura"), ExtResource("water_aura"), ExtResource("earth_aura"), ExtResource("air_aura"), ExtResource("mana")]
+Effects = [ExtResource("iron_skin"), ExtResource("stone_skin"), ExtResource("healing"), ExtResource("strength"), ExtResource("burning"), ExtResource("level_up"), ExtResource("blessed"), ExtResource("cursed_item"), ExtResource("teleport_departure"), ExtResource("teleport_arrival"), ExtResource("invisibility_effect"), ExtResource("frozen"), ExtResource("chilled"), ExtResource("fire_aura"), ExtResource("water_aura"), ExtResource("earth_aura"), ExtResource("air_aura"), ExtResource("mana")]
 Subjects = Dictionary[String, PackedScene]({"Player": ExtResource("subject0"), "Skeleton": ExtResource("subject1"), "Warden": ExtResource("subject2"), "Sword": ExtResource("subject3"), "Ring": ExtResource("subject4")})
 [node name="SceneDebugEnvironment" type="Node" parent="."]
 [node name="Stage" type="Node3D" parent="."]

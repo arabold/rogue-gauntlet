@@ -116,21 +116,20 @@ public partial class SignalBus : Node
 
     /// <summary>
     /// Fired when a new buff or status activation is applied to the player. <paramref name="hadCondition"/>: the player
-    /// already had the buff's condition from another source; <paramref name="escalated"/>: the buff is the deeper step an
-    /// escalating buff grew into (see <see cref="Buff.EscalatesTo"/>), replacing the lesser one.
+    /// already had the buff's condition from another source.
     /// </summary>
-    [Signal] public delegate void PlayerBuffAppliedEventHandler(Buff buff, bool hadCondition, bool escalated);
-    public static void EmitPlayerBuffApplied(Buff buff, bool hadCondition, bool escalated = false) =>
-        Instance?.EmitSignalPlayerBuffApplied(buff, hadCondition, escalated);
+    [Signal] public delegate void PlayerBuffAppliedEventHandler(LastingEffect buff, bool hadCondition);
+    public static void EmitPlayerBuffApplied(LastingEffect buff, bool hadCondition) =>
+        Instance?.EmitSignalPlayerBuffApplied(buff, hadCondition);
 
     /// <summary>Fired when an existing stack/refresh buff on the player resets its duration.</summary>
-    [Signal] public delegate void PlayerBuffRefreshedEventHandler(Buff buff);
-    public static void EmitPlayerBuffRefreshed(Buff buff) =>
+    [Signal] public delegate void PlayerBuffRefreshedEventHandler(LastingEffect buff);
+    public static void EmitPlayerBuffRefreshed(LastingEffect buff) =>
         Instance?.EmitSignalPlayerBuffRefreshed(buff);
 
     /// <summary>Fired when a buff or status condition completely finishes on the player.</summary>
-    [Signal] public delegate void PlayerBuffEndedEventHandler(Buff buff);
-    public static void EmitPlayerBuffEnded(Buff buff) =>
+    [Signal] public delegate void PlayerBuffEndedEventHandler(LastingEffect buff);
+    public static void EmitPlayerBuffEnded(LastingEffect buff) =>
         Instance?.EmitSignalPlayerBuffEnded(buff);
 
     public override void _Ready()

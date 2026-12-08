@@ -9,4 +9,5 @@ StrengthPerLevel = 0.1
 DexterityPerLevel = 0.1
 VitalityPerLevel = 0.3
 IntelligencePerLevel = 0.5
+ManaPerIntelligence = 4.0
 metadata/_custom_type_script = ExtResource("1_profile")

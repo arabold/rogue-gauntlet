@@ -111,7 +111,7 @@ public class MonsterRosterTest
 		var harness = await TestFactories.SettleCombatHarness(runner);
 		var player = harness.Player;
 		player.MovementComponent.SetPhysicsProcess(false);
-		var shooter = TestFactories.Load<PackedScene>("res://scenes/enemies/templates/projectile_enemy.tscn").Instantiate<EnemyBase>();
+		var shooter = TestFactories.Load<PackedScene>("res://scenes/enemies/skeleton/skeleton_crossbow.tscn").Instantiate<EnemyBase>();
 		TestFactories.UsePrivateCombatProfile(shooter);
 		shooter.Definition.Behavior.Combat.DefenseStrategy = new EnemyDefenseStrategy { GuardChance = 1, RiposteChance = 1 };
 		var animation = shooter.GetNode<CombatAnimationComponent>("CombatAnimationComponent");

@@ -8,7 +8,7 @@ Rogue Gauntlet draws on the original *Rogue* for consumables and jewelry: potion
 
 Identification is **per run**. The type→appearance assignment is derived deterministically from the run seed, so it re-randomizes on each new game and regenerates identically on load. The save records which types the player has discovered and the full type→appearance assignment, so a restored run reproduces the exact disguises (see [saving](#saving)).
 
-The effect side is ordinary item data: a potion is a `ConsumableItem` carrying a `Buff`, a scroll may carry a `ScrollEffect` strategy instead, and jewelry is equipment with intrinsic modifiers. Identification adds a **disguise layer** on top: a stable type id, a pool of appearances, and a per-run service that maps types to appearances and tracks what has been discovered.
+The effect side is ordinary item data: a potion is a `ConsumableItem` carrying effect entries (`Effects`), a scroll may carry a `ScrollEffect` strategy instead, and jewelry is equipment with intrinsic modifiers. Identification adds a **disguise layer** on top: a stable type id, a pool of appearances, and a per-run service that maps types to appearances and tracks what has been discovered.
 
 ## Core types
 
@@ -46,16 +46,16 @@ There is no separate "unknown" model and no model swap on identification.
 
 ## Potion effects
 
-Potions follow Rogue and NetHack. Effects map onto the `Buff` model. A status with no behavior of its own is a plain `Buff` carrying a [status condition](stats-and-itemization.md#buffs-and-status-conditions), and the systems that care react to the condition. Add dedicated buff classes only when behavior genuinely diverges. Every type comes in small, medium and large, and size sets the strength.
+Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-itemization.md#buffs-and-status-conditions): each potion draws its entries from it, and a new potion needs a new entry kind only when no listed effect does what it is. Every type comes in small, medium and large, and size sets the strength.
 
-| Potion | Effect | Buff |
+| Potion | Effect | Entries |
 | --- | --- | --- |
-| Healing | heals over a few seconds; cures every affliction | `HealingBuff` with `CuresAfflictions` |
-| Strength, Dexterity, Vitality, Intelligence | timed attribute boost | `StatModifierBuff` |
-| Poison | damage over several seconds, less than healing of its size restores | `PoisonBuff` + `poisoned` |
-| Slowness | slows the whole game, monsters and hero alike | `TimeScaleBuff` (`TimeScaleComponent`) |
-| Blindness | vision closes to a circle around the hero | `Buff` + `blinded` (blindness screen effect) |
-| Confusion | movement staggers off course; faint poison overlay | `Buff` + `confused` (`ConfusionComponent`) |
+| Healing | heals over a few seconds; cures every affliction | `CureEffect` + `HealthOverTime` |
+| Strength, Dexterity, Vitality, Intelligence | raises the attribute for good: +1, +2 or +3 by size | `AttributeEffect` |
+| Poison | damage over several seconds, less than healing of its size restores | `HealthOverTime` + `poisoned` |
+| Slowness | halves the hero's speed | `StateEffect` Slowed + `slowed` (`SlowStatusComponent`) |
+| Blindness | vision closes to a circle around the hero | `StateEffect` Blinded + `blinded` (blindness screen effect) |
+| Confusion | movement staggers off course; faint poison overlay | `StateEffect` Confused + `confused` (`ConfusionComponent`) |
 
 Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and Detect Monsters or Magic, See Invisible and Levitation, each of which needs its system first.
 
@@ -82,16 +82,16 @@ Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealC
 - `AreStatsKnown(item)` additionally needs the item's own attributes, which unidentified Magic and Rare items hide along with their affixes and rolled value. It gates `ItemDetailsView`'s stat lines, which show "Unidentified" instead. The name is then just the quality word and base name: "Magic Broadsword", or "Magic Ring of Strength" once another ring revealed the type.
 - `IsFullyIdentified(item)` also needs the curse status. It is what makes an item a valid target for the scroll of identify.
 
-`EquipableItem.CurseStatusKnown` gates the "Cursed"/"Uncursed" line under the item's name, the penalty lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `ItemQualityPalette` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).
+`EquipableItem.CurseStatusKnown` gates the "Cursed"/"Uncursed" line under the item's name, the penalty lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `GamePalette.Quality` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).
 
 ## Scrolls and targeting
 
-Scroll effects like identify, enchant, teleport or summon aren't stat buffs, so they can't reuse `BuffedItem.Buff`. `ScrollEffect : Resource` (`scenes/items/scrolls/ScrollEffect.cs`) is an authored strategy exported on `Scroll : ConsumableItem`: `Apply(player)` for untargeted effects (teleport, summon), or `RequiresTarget = true` plus `IsValidTarget`/`ApplyToTarget` for effects that need a chosen inventory slot (identify, enchant, remove curse). Pure buff and debuff scrolls (haste, protection, rage, weakness, vitality, clarity) need no `ScrollEffect`; they just set `Buff`, exactly like a potion.
+Scroll effects like identify, enchant, teleport or summon aren't on the effect list, so they can't reuse `BuffedItem.Effects`. `ScrollEffect : Resource` (`scenes/items/scrolls/ScrollEffect.cs`) is an authored strategy exported on `Scroll : ConsumableItem`: `Apply(player)` for untargeted effects (teleport, summon), or `RequiresTarget = true` plus `IsValidTarget`/`ApplyToTarget` for effects that need a chosen inventory slot (identify, enchant, remove curse). Pure buff and debuff scrolls (haste, protection, rage, weakness, vitality, clarity) need no `ScrollEffect`; they just list their `Effects`, exactly like a potion.
 
 **Targeting flow:** **Read** on a targeted scroll in the run menu's Pack tab does not consume it immediately. `PackTab` handles it: if nothing is a valid target, it shows a banner and the scroll is *not* consumed; otherwise it identifies the scroll's own type (reading it far enough to pick a target reveals what it is, even on cancel) and enters targeting mode. Ineligible slots dim (`ItemSlotPanel.SetTargetingState`), cancel backs out, and confirming an eligible slot calls `PlayerInventoryController.TryUse`, which revalidates both entries, applies the effect once, and then consumes the scroll. A cancelled or no-target read never wastes the scroll.
 
 ## Jewelry
 
-`IdentifiableEquipableItem : EquipableItem, IIdentifiable` (`scenes/items/IdentifiableEquipableItem.cs`) is the ring and amulet base. It duplicates `IdentifiableItem`'s identity exports (the accepted cost of the sibling-branch split) and adds `IntrinsicModifiers`, a plain `StatModifier[]` rather than a `Buff`, so two worn instances of the same ring type register their contributions under distinct item-instance sources and reverse independently on unequip. The authored values are the tier's baseline; the item's rolled `MagnitudeScale` scales them and its quality's affixes add to them. There are nine ring types (two worn at once) and seven amulet types (one neck slot), listed in the [catalog](item-catalog.md#jewelry-16-types-68-definitions); amulets give more per piece than rings for that reason. World models come from the run appearance.
+`IdentifiableEquipableItem : EquipableItem, IIdentifiable` (`scenes/items/IdentifiableEquipableItem.cs`) is the ring and amulet base. It duplicates `IdentifiableItem`'s identity exports (the accepted cost of the sibling-branch split) and adds `IntrinsicModifiers`, a plain `StatModifier[]` rather than an effect entry, so two worn instances of the same ring type register their contributions under distinct item-instance sources and reverse independently on unequip. The authored values are the tier's baseline; the item's rolled `MagnitudeScale` scales them and its quality's affixes add to them. There are nine ring types (two worn at once) and seven amulet types (one neck slot), listed in the [catalog](item-catalog.md#jewelry-16-types-68-definitions); amulets give more per piece than rings for that reason. World models come from the run appearance.
 
 Wearing jewelry identifies its type, attributes and curse status for free, as consuming identifies a potion.

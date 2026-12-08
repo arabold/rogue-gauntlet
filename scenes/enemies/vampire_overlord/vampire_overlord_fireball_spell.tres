@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SpellDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/vampire_overlord_fireball_spell.tscn" id="scene"]
+[ext_resource type="Texture2D" path="res://scenes/combat/cue_icons/fireball.svg" id="icon"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+HitWindowStart = 0.2
+DefenseTraits = 3
+IsRanged = true
+Range = 16.0
+PoiseDamage = 0.0
+Knockback = 0.0
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Fireball"
+Element = 1
+WindUpIcon = ExtResource("icon")
+SpellScene = ExtResource("scene")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

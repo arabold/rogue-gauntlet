@@ -1,10 +1,9 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/undead/ghost.glb" id="model"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_definition.tres" id="definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_animation.tres" id="combat_animation"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_poise.tres" id="poise_definition"]
@@ -86,38 +85,30 @@ height = 1.7
 radius = 0.45
 height = 1.1
 
-[node name="Ghost" instance=ExtResource("base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
+[node name="Ghost" instance=ExtResource("base")]
 collision_mask = 583
 Definition = ExtResource("definition")
-ActionGate = NodePath("ActorActionGateComponent")
-BodyShape = NodePath("CollisionShape3D")
 
-[node name="GhostModel" parent="Pivot" index="0" instance=ExtResource("model")]
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("model")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 
-[node name="GhostBody" parent="Pivot/GhostModel/GhostRig/Skeleton3D" index="0"]
+[node name="GhostBody" parent="Pivot/Model/GhostRig/Skeleton3D" index="0"]
 layers = 8
 
-[node name="EnemyBehaviorComponent" parent="." index="1"]
-
-[node name="AnimationTree" type="AnimationTree" parent="EnemyBehaviorComponent" index="2"]
-root_node = NodePath("../../Pivot/GhostModel")
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
 tree_root = SubResource("movement_tree")
-advance_expression_base_node = NodePath("..")
-anim_player = NodePath("../../Pivot/GhostModel/AnimationPlayer")
 
 [node name="Navigation" parent="EnemyBehaviorComponent"]
 Layer = 2
 
-[node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
-ActionGate = NodePath("../ActorActionGateComponent")
+[node name="MovementComponent" parent="."]
 MaxTurnRate = 360.0
 
 [node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 0, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent"]
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
 position = Vector3(0, 1.0, 0)
 shape = SubResource("hurt_shape")
 
@@ -125,7 +116,7 @@ shape = SubResource("hurt_shape")
 Delay = 1.8
 FadeDuration = 1.2
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" parent="."]
 position = Vector3(0, 0.55, 0)
 shape = SubResource("body_shape")
 
@@ -136,27 +127,18 @@ position = Vector3(0, 2.05, 0)
 position = Vector3(0, 2.7, 0)
 
 [node name="CombatAnimationComponent" parent="."]
-AnimationPlayerPath = NodePath("../Pivot/GhostModel/AnimationPlayer")
-AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
 Profile = ExtResource("combat_animation")
 
-[node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
-script = ExtResource("gate")
+[node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
-AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
 script = ExtResource("poise_script")
 Definition = ExtResource("poise_definition")
 ActionGate = NodePath("../ActorActionGateComponent")
 
-[node name="AttackController" parent="." node_paths=PackedStringArray("ActionGate", "Movement")]
-ActionGate = NodePath("../ActorActionGateComponent")
+[node name="AttackController" parent="." node_paths=PackedStringArray("Movement")]
 Movement = NodePath("../MovementComponent")
-
-[node name="FrozenStatusComponent" parent="." node_paths=PackedStringArray("ActionGate", "Animation")]
-ActionGate = NodePath("../ActorActionGateComponent")
-Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 
 [node name="MovementEffectsComponent" parent="."]
 Enabled = false
@@ -166,4 +148,4 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 3.5
 
-[editable path="Pivot/GhostModel"]
+[editable path="Pivot/Model"]
