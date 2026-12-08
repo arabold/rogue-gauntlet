@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("profile")
-MinimumClearance = 3.2
-PreferredClearance = 5.4
+MinimumClearance = 3.6
+PreferredClearance = 5.8

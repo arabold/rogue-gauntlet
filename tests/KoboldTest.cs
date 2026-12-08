@@ -14,6 +14,7 @@ using static GdUnit4.Assertions;
 public partial class KoboldTest
 {
 	private const string KoboldScene = "res://scenes/enemies/kobold/kobold.tscn";
+	private const string ForemanScene = "res://scenes/enemies/kobold/kobold_foreman.tscn";
 	private const string ShamanScene = "res://scenes/enemies/kobold/kobold_shaman.tscn";
 
 	[TestCase]
@@ -27,6 +28,21 @@ public partial class KoboldTest
 
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 3);
+	}
+
+	[TestCase]
+	public async Task ForemanChopsWithPickaxeAndCarriesAGuard()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var foreman = TestFactories.SpawnHarnessMonster(harness, ForemanScene, 2.0f);
+		var hits = TestFactories.FaceOff(harness, foreman);
+		await TestFactories.AwaitPhysicsFrames(runner);
+
+		AssertBool(foreman.DefinitionValid).OverrideFailureMessage("the kobold foreman must pass monster validation").IsTrue();
+		AssertObject(foreman.GuardComponent).IsNotNull();
+		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Any(hit => hit.Context.DeliveryKind == DamageDeliveryKind.DirectMelee), 3);
 	}
 
 	[TestCase]

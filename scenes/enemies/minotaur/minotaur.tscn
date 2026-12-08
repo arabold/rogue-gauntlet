@@ -93,11 +93,11 @@ transitions = ["Start", "Idle", SubResource("t_start_idle"), "Idle", "Walking", 
 graph_offset = Vector2(0, 40)
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
-radius = 1.4
-height = 3.9
+radius = 1.6
+height = 4.48
 [sub_resource type="CapsuleShape3D" id="cap_body"]
-radius = 0.9
-height = 3.9
+radius = 1.0
+height = 4.48
 
 [node name="Minotaur" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape", "HealthPhases")]
 BodyShape = NodePath("CollisionShape3D")
@@ -106,6 +106,7 @@ ActionGate = NodePath("ActorActionGateComponent")
 HealthPhases = NodePath("HealthPhaseComponent")
 
 [node name="MinotaurModel" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+scale = Vector3(1.15, 1.15, 1.15)
 
 [node name="MinotaurBody" parent="Pivot/MinotaurModel/MinotaurRig/Skeleton3D" index="0"]
 layers = 8
@@ -124,14 +125,14 @@ anim_player = NodePath("../../Pivot/MinotaurModel/AnimationPlayer")
 
 [node name="HurtBoxComponent" parent="." index="6" node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
-position = Vector3(0, 1.95, 0)
+position = Vector3(0, 2.24, 0)
 ImpactSurface = ExtResource("flesh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent" index="0"]
 shape = SubResource("cap_hurt")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." index="8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.24, 0)
 shape = SubResource("cap_body")
 
 [node name="CombatAnimationComponent" parent="." index="9"]
@@ -151,7 +152,7 @@ MaxTurnRate = 90.0
 ResistsKnockback = true
 
 [node name="Nameplate" parent="."]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 5.1, 0)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 5.65, 0)
 
 [node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise", "HealthPhases")]
 Poise = NodePath("../../PoiseComponent")
@@ -163,7 +164,7 @@ AnimationComponent = NodePath("../CombatAnimationComponent")
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]
-scale = Vector3(2, 2, 2)
+scale = Vector3(2.3, 2.3, 2.3)
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
 script = ExtResource("poise_script")

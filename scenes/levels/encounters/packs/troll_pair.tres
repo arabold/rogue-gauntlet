@@ -7,11 +7,12 @@
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
-Weight = 3.0
+FirstFloor = 3
+Weight = 1.0
 AfterwardsWeight = 0.33
 
 [resource]
 script = ExtResource("pack")
-Id = "lone_golem"
-Members = PackedStringArray("res://scenes/enemies/golem/stone_golem.tscn")
+Id = "troll_pair"
+Members = PackedStringArray("res://scenes/enemies/troll/troll.tscn", "res://scenes/enemies/troll/troll.tscn")
 Placements = [SubResource("placement_mines")]

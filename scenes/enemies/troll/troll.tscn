@@ -6,9 +6,6 @@
 
 [ext_resource type="Resource" path="res://scenes/enemies/troll/troll_animation.tres" id="attack_animation_profile"]
 
-[ext_resource type="Script" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
-[ext_resource type="Script" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
-
 [ext_resource type="Resource" path="res://scenes/enemies/troll/troll_definition.tres" id="definition"]
 [ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="gate_script"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
@@ -17,8 +14,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/troll/troll_poise.tres" id="poise_definition"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
-[ext_resource type="PackedScene" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
+[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="flesh"]
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
@@ -94,19 +90,19 @@ transitions = ["Start", "Idle", SubResource("t_start_idle"), "Idle", "Walking", 
 graph_offset = Vector2(0, 40)
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
-radius = 1.25
-height = 3.9
+radius = 0.9
+height = 2.85
 [sub_resource type="CapsuleShape3D" id="cap_body"]
-radius = 0.75
-height = 3.25
+radius = 0.6
+height = 2.75
 
-[node name="Troll" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape", "HealthPhases")]
+[node name="Troll" instance=ExtResource("1_base") node_paths=PackedStringArray("ActionGate", "BodyShape")]
 BodyShape = NodePath("CollisionShape3D")
 Definition = ExtResource("definition")
 ActionGate = NodePath("ActorActionGateComponent")
-HealthPhases = NodePath("HealthPhaseComponent")
 
 [node name="TrollModel" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+scale = Vector3(0.7, 0.7, 0.7)
 
 [node name="TrollBody" parent="Pivot/TrollModel/TrollRig/Skeleton3D" index="0"]
 layers = 8
@@ -142,24 +138,20 @@ anim_player = NodePath("../../Pivot/TrollModel/AnimationPlayer")
 
 [node name="HurtBoxComponent" parent="." index="6" node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../PoiseComponent")
-position = Vector3(0, 1.95, 0)
+position = Vector3(0, 1.425, 0)
 ImpactSurface = ExtResource("flesh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBoxComponent" index="0"]
 shape = SubResource("cap_hurt")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." index="8"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.375, 0)
 shape = SubResource("cap_body")
 
 [node name="CombatAnimationComponent" parent="." index="9"]
 AnimationPlayerPath = NodePath("../Pivot/TrollModel/AnimationPlayer")
 AnimationTreePath = NodePath("../EnemyBehaviorComponent/AnimationTree")
 Profile = ExtResource("attack_animation_profile")
-
-[node name="TallActorVisibilityComponent" type="Node" parent="." index="3" node_paths=PackedStringArray("Actor")]
-script = ExtResource("tall_visibility")
-Actor = NodePath("..")
 
 [node name="MovementComponent" parent="." node_paths=PackedStringArray("ActionGate")]
 ActionGate = NodePath("../ActorActionGateComponent")
@@ -169,11 +161,10 @@ MaxTurnRate = 110.0
 ResistsKnockback = true
 
 [node name="Nameplate" parent="."]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 4.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
 
-[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise", "HealthPhases")]
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
 Poise = NodePath("../../PoiseComponent")
-HealthPhases = NodePath("../../HealthPhaseComponent")
 
 [node name="ActorActionGateComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent")]
 script = ExtResource("gate_script")
@@ -181,7 +172,7 @@ AnimationComponent = NodePath("../CombatAnimationComponent")
 AnimationProfile = ExtResource("defense_animation")
 
 [node name="WorldEffects" parent="."]
-scale = Vector3(2, 2, 2)
+scale = Vector3(1.35, 1.35, 1.35)
 
 [node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
 script = ExtResource("poise_script")
@@ -199,21 +190,13 @@ Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
-NaturalLocomotionSpeed = 2.2
+NaturalLocomotionSpeed = 1.55
 
 [node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
 
 [node name="AttackCue" parent="."]
-position = Vector3(0, 4, -1.1)
-
-[node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
-Target = NodePath("../Pivot")
-
-[node name="HealthPhaseComponent" type="Node" parent="." node_paths=PackedStringArray("Health")]
-script = ExtResource("phase_script")
-Health = NodePath("../HealthComponent")
-EnterHealthFractions = PackedFloat32Array(0.5)
+position = Vector3(0, 2.85, -0.8)
 
 [editable path="Pivot/TrollModel"]
 [editable path="Pivot/TrollModel/TrollRig/Skeleton3D/ClubHand/Club"]

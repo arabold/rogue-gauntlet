@@ -1,17 +1,18 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_behavior.tres" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_drop.tres" id="loot"]
 
 [resource]
 script = ExtResource("script")
 Id = "stone_golem"
-DisplayName = "Stone Golem"
-Archetype = 4
-BalanceDepth = 18.0
-SpeedScale = 0.8
-MaxHealth = 59.0
-MoveSpeed = 3.2
+DisplayName = "The Stone Golem"
+Archetype = 7
+BalanceDepth = 20.0
+MaxHealth = 289.0
+MoveSpeed = 3.5
+Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
-Armor = 3.0
-ThreatLevel = 21.37
+Armor = 3.5
+ThreatLevel = 31.34

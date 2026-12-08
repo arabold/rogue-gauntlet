@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_ring.tres" id="movement"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_foreman_defense.tres" id="defense"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="chop_contact"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="slash_contact"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/shield_bash.tres" id="bash_contact"]
+
+[sub_resource type="Resource" id="chop_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("chop_contact")
+PoiseDamage = 18.0
+HitStopDuration = 0.05
+FacingLockLead = 0.12
+WindUpTurnRate = 280.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="chop"]
+resource_name = "Pickaxe chop"
+script = ExtResource("action")
+Cooldown = 2.5
+MaximumRange = 2.6
+RiposteEligible = true
+Attack = SubResource("chop_attack")
+Style = &"pick.chop"
+Duration = 0.9
+MinDamage = 11.0
+MaxDamage = 22.5
+
+[sub_resource type="Resource" id="sweep_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("slash_contact")
+PoiseDamage = 20.0
+HitStopDuration = 0.05
+FacingLockLead = 0.14
+WindUpTurnRate = 280.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="sweep"]
+resource_name = "Pickaxe sweep"
+script = ExtResource("action")
+Cooldown = 3.6
+MaximumRange = 2.6
+Attack = SubResource("sweep_attack")
+Style = &"pick.sweep"
+Duration = 1.15
+MinDamage = 13.0
+MaxDamage = 24.5
+
+[sub_resource type="Resource" id="bash_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("bash_contact")
+PoiseDamage = 28.0
+Knockback = 2.8
+HitStopDuration = 0.06
+FacingLockLead = 0.1
+WindUpTurnRate = 280.0
+Commit = 0.5
+
+[sub_resource type="Resource" id="bash"]
+resource_name = "Shield bash"
+script = ExtResource("action")
+Cooldown = 5.0
+MaximumRange = 2.2
+Attack = SubResource("bash_attack")
+Style = &"shield.bash"
+Duration = 1.0
+MinDamage = 6.0
+MaxDamage = 12.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+DefenseStrategy = ExtResource("defense")
+Actions = [SubResource("chop"), SubResource("sweep"), SubResource("bash")]
