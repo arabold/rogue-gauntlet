@@ -38,14 +38,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, 0)
 [node name="Rod" parent="Arm" instance=ExtResource("4_rod")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11, 0)
 
-[node name="pendulum_rod" parent="Arm/Rod" index="0"]
+[node name="Item" parent="Arm/Rod" index="0"]
 cast_shadow = 0
 material_override = SubResource("Material_rod")
 
 [node name="Blade" parent="Arm" instance=ExtResource("5_blade")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11, 0)
 
-[node name="pendulum_blade" parent="Arm/Blade" index="0"]
+[node name="Item" parent="Arm/Blade" index="0"]
 material_override = SubResource("Material_blade")
 
 [node name="Edge" type="ShapeCast3D" parent="Arm"]
