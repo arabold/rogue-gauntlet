@@ -128,7 +128,7 @@ A family recolors a look where it already shows; it adds no display of its own. 
 | Keys | material identities *keep*: bronze `bf591f`, gold `e6a61f`, silver `bfd9ff`, iron `596673`, bone `f2e6a6`, crystal `5966ff` |
 | Bolt fletchings | fire → fire, frost → water `1a8ad6`, shock → air `b0f2e4`, seeker → arcane, piercing → steel `b4bfcc`, triple → neutral `e6dec7` *keep*, blast → soot `3a3430` |
 | Badges | drawn uncolored; a spell's badge and an elemental bolt's icon take the element's key, every other bolt's icon stays cream |
-| Spell crystals | the element's family (`spell_crystal.gdshader` ramps): ice `335285` `1a8ad6` `85bde6` `d1edfa`, the deep crystal; air `247075` `8febe6` `b0f2e4` `f2fffd`, the pale one; fire and earth keep theirs |
+| Spell crystals | the element's family (`spell_crystal.gdshader` ramps): ice `335285` `1a8ad6` `85bde6` `d1edfa`, the deep crystal; air `247075` `8febe6` `b0f2e4` `f2fffd`, the pale one; arcane `3d1f80` `942eff` `c299ff` `e6d6ff`; fire and earth keep theirs |
 
 ### Text
 
@@ -198,7 +198,7 @@ Every color found carrying meaning, with its source. Values are hex; *→* marks
 | Fountains | health `ff2938`, mana `4085ff` →C26 C27 | `scenes/props/fountains/fountain_*_{health,mana}.tscn:14` |
 | Bolts | fletchings: blast soot `3b3330`, fire `db331f`, frost `1a8ad6`, piercing steel `b5bfcc`, seeker `8f5cdb`, shock `b0f2e3`, triple `e6dec7`; icons: fire, frost and shock drawn white and tinted by their element (`EffectIconTint`), blast, piercing and seeker cream `ffe49b`, all with cream `fff0b1` | `scenes/items/bolts/materials/fletching_*.tres:6`, `scenes/items/bolts/icons/*.svg` |
 | Element badges | fire `ff5a24`, water `1a8ad6`, air `b0f2e4`, earth `b8915a`, arcane `9e59f2`, physical white, on uncolored badges | `element_*`, `scenes/magic/badges/*.svg` |
-| Spell crystals | fire `731f0a` `eb611a` `ffbc79` `ffd994`, ice `335285` `1a8ad6` `85bde6` `d1edfa`, air `247075` `8febe6` `b0f2e3` `f2fffc`, earth `422e1c` `855e38` `d2a86a` | `scenes/items/crystals/crystal_*.tscn:8`, `scenes/items/crystals/spell_crystal.gdshader:8` |
+| Spell crystals | fire `731f0a` `eb611a` `ffbc79` `ffd994`, ice `335285` `1a8ad6` `85bde6` `d1edfa`, air `247075` `8febe6` `b0f2e3` `f2fffc`, earth `422e1c` `855e38` `d2a86a`, arcane `3d1f80` `942eff` `c299ff` `e6d6ff` | `scenes/items/crystals/crystal_*.tscn:8`, `scenes/items/crystals/spell_crystal.gdshader:8` |
 
 `ITEM_COLORS` in `asset-studio/prefabs/library.py` is not a rarity table: it holds default material colors for three prefabs (glass flask, wood), so it is exempt art.
 

@@ -18,7 +18,7 @@ public static class ResistanceRules
 
 	/// <summary>
 	/// Each element a resistance can name, with the stat that resists it: the one list a resistible element joins.
-	/// Arcane never joins it (<see cref="CanResist"/>).
+	/// Arcane never joins it, so every resistance to it reads 0, whatever a monster, gear or a potion would set.
 	/// </summary>
 	private static readonly (DamageElement Element, StatType Stat)[] Resistances =
 	[
@@ -34,17 +34,10 @@ public static class ResistanceRules
 	/// <summary>The stat that resists <paramref name="element"/>; null for physical damage and arcane.</summary>
 	public static StatType? Stat(DamageElement element)
 	{
-		if (!CanResist(element)) return null;
 		foreach (var (candidate, stat) in Resistances)
 			if (candidate == element) return stat;
 		return null;
 	}
-
-	/// <summary>
-	/// Whether an actor can resist <paramref name="element"/> at all. Physical damage meets armor instead, and arcane
-	/// meets nothing: every resistance to it reads 0, whatever a monster, gear or a potion would set.
-	/// </summary>
-	public static bool CanResist(DamageElement element) => element is not (DamageElement.None or DamageElement.Arcane);
 
 	public static bool IsResistance(StatType stat)
 	{

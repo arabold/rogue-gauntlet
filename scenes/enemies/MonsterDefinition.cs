@@ -76,8 +76,6 @@ public partial class MonsterDefinition : Resource
 		DamageElement.Earth => EarthResistance,
 		DamageElement.Air => AirResistance,
 		DamageElement.Water => WaterResistance,
-		// Nothing resists arcane (ResistanceRules.CanResist), so no monster authors a value for it.
-		DamageElement.Arcane => 0,
 		_ => 0,
 	};
 

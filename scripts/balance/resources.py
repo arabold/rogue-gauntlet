@@ -267,10 +267,17 @@ _CLASS = re.compile(r"partial class (\w+)\s*:\s*(\w+)")
 
 
 @cache
+def _csharp_sources() -> list[tuple[Path, str]]:
+    """Every C# source the game compiles, with its text, read once: scenes first, then scripts and common."""
+    return [(path, path.read_text()) for folder in ("scenes", "scripts", "common")
+            for path in sorted(ROOT.glob(f"{folder}/**/*.cs"))]
+
+
+@cache
 def _class_files() -> dict[str, Path]:
     files = {}
-    for path in ROOT.glob("scenes/**/*.cs"):
-        for name, _ in _CLASS.findall(path.read_text()):
+    for path, text in _csharp_sources():
+        for name, _ in _CLASS.findall(text):
             files.setdefault(name, path)
     return files
 
@@ -282,11 +289,16 @@ _ENUM = re.compile(r"enum\s+(\w+)\s*\{(.*?)\}", re.S)
 def _csharp_enums() -> dict[str, list[str]]:
     """Every C# enum's members in declaration order, read once; the first declaration of a name wins."""
     enums = {}
-    for path in [path for folder in ("scenes", "scripts", "common") for path in sorted(ROOT.glob(f"{folder}/**/*.cs"))]:
-        for name, members in _ENUM.findall(path.read_text()):
+    for _, text in _csharp_sources():
+        for name, members in _ENUM.findall(text):
             body = " ".join(line.split("//")[0] for line in members.splitlines())  # one line or several
             enums.setdefault(name, [member.split("=")[0].strip() for member in body.split(",") if member.strip()])
     return enums
+
+
+def monster_definitions() -> list[Path]:
+    """Every monster definition outside the templates, in path order."""
+    return [path for path in sorted(ROOT.glob("scenes/enemies/*/*_definition.tres")) if "templates" not in path.parts]
 
 
 def csharp_enum(name: str) -> list[str]:

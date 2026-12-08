@@ -83,7 +83,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	private readonly float[] _resistances = new float[System.Enum.GetValues<DamageElement>().Length];
 
 	/// <summary>The resistance to <paramref name="element"/>; physical damage and arcane have none.</summary>
-	public float Resistance(DamageElement element) => ResistanceRules.CanResist(element) ? _resistances[(int)element] : 0;
+	public float Resistance(DamageElement element) => _resistances[(int)element];
 
 	/// <summary>
 	/// Sets the resistance to <paramref name="element"/>, within <see cref="ResistanceRules"/>' limits; ignored for an
@@ -91,7 +91,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	/// </summary>
 	public void SetResistance(DamageElement element, float resistance)
 	{
-		if (ResistanceRules.CanResist(element)) _resistances[(int)element] = ResistanceRules.Clamp(resistance);
+		if (ResistanceRules.Stat(element) != null) _resistances[(int)element] = ResistanceRules.Clamp(resistance);
 	}
 
 	public override void _ExitTree() => ClearDebugDraw();
