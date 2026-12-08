@@ -759,6 +759,10 @@ public partial class AttackController : Node, IParryInterruptible
 	/// <summary>A staggered projectile leaves from the current muzzle; an aim-locked shot keeps its committed origin.</summary>
 	private void SpawnProjectile(Vector3 direction)
 	{
+		if (!IsProjectileAimLocked && _releaseTarget != null && !IsValidAimTarget(_releaseTarget))
+		{
+			_releaseTarget = FindReleaseTarget(_currentAttack.Range, _currentAttack.AimingAngle, out _, _currentAttack.Flight.Lobs);
+		}
 		Vector3 origin = IsProjectileAimLocked ? _projectileAimOrigin : GetProjectileOrigin();
 		Projectile projectile = ScenePool.Spawn<Projectile>(CurrentProjectileScene, (GetTree().CurrentScene ?? _actor.GetParent()));
 		ApplyProjectileOverrides(projectile);
@@ -895,7 +899,7 @@ public partial class AttackController : Node, IParryInterruptible
 		fallbackHeight = 0.5f;
 		return GetTree().GetNodesInGroup("damageable").OfType<Node3D>()
 			.Where(node => node is IDamageable
-				&& !IsOwnedByActor(node)
+				&& IsValidAimTarget(node)
 				&& TestLineOfSight(node, range, aimingAngle, overCover))
 			.OrderBy(GetAimAngle)
 			.ThenBy(node => _actor.GlobalPosition.DistanceTo(node.GlobalPosition))
@@ -972,11 +976,13 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	public static bool IsLivingTarget(Node node)
 	{
-		if (!GodotObject.IsInstanceValid(node) || !node.IsInsideTree()) return false;
+		if (!GodotObject.IsInstanceValid(node) || !node.IsInsideTree() || node.IsQueuedForDeletion()) return false;
 		if (node is EnemyBase enemy) return !enemy.IsDead;
 		if (node is Player player) return !player.IsDead;
-		if (node.GetParent() is EnemyBase parentEnemy) return !parentEnemy.IsDead;
-		if (node.GetParent() is Player parentPlayer) return !parentPlayer.IsDead;
+		if (node is HurtBoxComponent { HealthComponent: { IsDead: true } }) return false;
+		if (node.GetParent() is EnemyBase parentEnemy) return !parentEnemy.IsQueuedForDeletion() && !parentEnemy.IsDead;
+		if (node.GetParent() is Player parentPlayer) return !parentPlayer.IsQueuedForDeletion() && !parentPlayer.IsDead;
+		if (node.GetNodeOrNull<HealthComponent>("HealthComponent") is { IsDead: true }) return false;
 		return true;
 	}
 

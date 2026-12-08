@@ -113,7 +113,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		}
 	}
 
-	public bool IsDead => EnemyBehaviorComponent?.IsDead ?? HealthComponent?.IsDead ?? false;
+	public bool IsDead => HealthComponent?.IsDead == true || EnemyBehaviorComponent?.IsDead == true;
 
 	/// <summary>
 	/// Lying in wait (<see cref="AmbushComponent"/>): nothing gives it away. The hero's aim-assist and seeking spells pass

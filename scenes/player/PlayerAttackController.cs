@@ -75,7 +75,7 @@ public partial class PlayerAttackController : AttackController
 	public Vector3 GetAimAssistFacing()
 	{
 		if (HasCommittedFacing && IsAttacking) return CommittedFacing;
-		if (!IsAttacking || _aimAssistTarget == null || !GodotObject.IsInstanceValid(_aimAssistTarget))
+		if (!IsAttacking || !AttackController.IsLivingTarget(_aimAssistTarget))
 		{
 			return Vector3.Zero;
 		}

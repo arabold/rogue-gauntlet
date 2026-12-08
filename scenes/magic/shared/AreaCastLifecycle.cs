@@ -69,7 +69,7 @@ public sealed class AreaCastLifecycle
 			if (node is IAreaTargetVisual targetVisual)
 			{
 				targetPositions ??= Array.ConvertAll(Array.FindAll(cast.Targets,
-					target => AreaSpellTargets.IsVisible(target, cast.World, cast.Origin)), target => target.GlobalPosition);
+					target => AreaSpellTargets.IsEligible(target, cast.World, cast.Origin)), target => target.GlobalPosition);
 				targetVisual.ConfigureTargets(targetPositions);
 			}
 			visualRoot.AddChild(visual);

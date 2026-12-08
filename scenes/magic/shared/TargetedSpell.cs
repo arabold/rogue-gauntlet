@@ -60,7 +60,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 						() => IsInstanceValid(hit.Caster) && hit.Caster.IsInsideTree());
 				}
 			}
-			else if (hit.Target != null && IsInstanceValid(hit.Target) && AreaSpellTargets.IsVisible(hit.Target, hit.World, hit.Origin)
+			else if (hit.Target != null && AttackController.IsLivingTarget(hit.Target) && AreaSpellTargets.IsVisible(hit.Target, hit.World, hit.Origin)
 				&& hit.Target.GlobalPosition.DistanceTo(hit.Position) <= hit.Radius)
 			{
 				Vector3 direction = hit.Position - hit.Origin; direction.Y = 0;
