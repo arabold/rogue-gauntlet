@@ -12,6 +12,7 @@ public partial class MissileSet : Resource
 	[Export] public AttackDefinition Water { get; set; }
 	[Export] public AttackDefinition Earth { get; set; }
 	[Export] public AttackDefinition Air { get; set; }
+	[Export] public AttackDefinition Arcane { get; set; }
 
 	public AttackDefinition For(DamageElement element) => element switch
 	{
@@ -19,6 +20,7 @@ public partial class MissileSet : Resource
 		DamageElement.Water => Water,
 		DamageElement.Earth => Earth,
 		DamageElement.Air => Air,
+		DamageElement.Arcane => Arcane,
 		_ => null,
 	};
 }

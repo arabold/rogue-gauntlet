@@ -11,6 +11,7 @@ public partial class SpellElementAuraRule : ItemAuraRule
 	[Export] public WorldEffectDefinition Water { get; set; }
 	[Export] public WorldEffectDefinition Earth { get; set; }
 	[Export] public WorldEffectDefinition Air { get; set; }
+	[Export] public WorldEffectDefinition Arcane { get; set; }
 
 	public override WorldEffectDefinition Resolve(EquipableItem item) => item is MagicStaff { BoundSpell: { } spell }
 		? spell.Element switch
@@ -19,6 +20,7 @@ public partial class SpellElementAuraRule : ItemAuraRule
 			DamageElement.Water => Water,
 			DamageElement.Earth => Earth,
 			DamageElement.Air => Air,
+			DamageElement.Arcane => Arcane,
 			_ => null,
 		}
 		: null;

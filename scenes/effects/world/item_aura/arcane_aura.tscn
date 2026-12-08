@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/world/item_aura/item_aura.tscn" id="base"]
+
+[node name="ArcaneAura" instance=ExtResource("base")]
+Tint = Color(0.58, 0.22, 1, 1)
+Highlight = Color(0.86, 0.76, 1, 1)

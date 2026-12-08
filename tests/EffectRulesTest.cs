@@ -135,6 +135,15 @@ public partial class EffectRulesTest
 		AssertFloat(plain.HealthComponent.CurrentHealth).IsEqualApprox(50 - 10 - 2.5 * 2 - 2, .01);
 		AssertFloat(weak.HealthComponent.CurrentHealth).IsEqualApprox(50 - 15 - 2.5 * 4 - 2, .01);
 
+		// Nothing resists arcane: a monster that resists every other element, and is told to resist arcane too, takes an
+		// arcane blast whole and its chill for every second.
+		foreach (var element in ResistanceRules.Elements) resists.HurtBoxComponent.SetResistance(element, ResistanceRules.Cap);
+		resists.HurtBoxComponent.SetResistance(DamageElement.Arcane, ResistanceRules.Cap);
+		var arcane = blast with { Element = DamageElement.Arcane, Payload = new ContactPayload([chill]) };
+		AssertFloat(resists.HurtBoxComponent.ResolveDamage(in arcane).Amount).IsEqualApprox(10, .001);
+		AssertThat(emphasis[resists]).IsEqual(DamageEmphasis.None);
+		AssertThat(Seconds(resists, chill)).IsEqual(2d);
+
 		// The hero's resistance comes from gear and stops at 75%, however much is worn.
 		var player = harness.Player;
 		var fireproof = new StatChange { Seconds = 30, Modifiers = [new StatModifier { Stat = StatType.FireResistance, Value = .5f }] };

@@ -1,6 +1,6 @@
 """Chunky KayKit-style cut-gem spell crystal geometry.
 
-All four elemental spell crystals share one bold, upright emerald/octagon-cut gem
+All five spell crystals (the four elements and arcane) share one bold, upright emerald/octagon-cut gem
 silhouette (~0.72 m tall, flat-seated base at y = 0) with crisp angular facets
 so every crystal shares a unified item-class silhouette while element colors and
 Godot shader treatments distinguish them.
@@ -54,11 +54,12 @@ KINDS = {
     "ice": lambda: _cut_gem("glow"),
     "air": lambda: _cut_gem("glow"),
     "earth": lambda: _cut_gem("light"),
+    "arcane": lambda: _cut_gem("glow"),
 }
 
 
 def crystal(design):
-    """Build one of the four elemental spell crystals (`fire`, `ice`, `air`, `earth`)."""
+    """Build one of the five spell crystals (`fire`, `ice`, `air`, `earth`, `arcane`)."""
     kind = design.get("kind")
     if kind not in KINDS:
         raise ValueError(f"Unknown crystal design {kind!r}; expected one of {sorted(KINDS)}")

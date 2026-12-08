@@ -129,15 +129,15 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | Timed Intelligence |
 | [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Timed loss of Strength and speed (harmful) |
 
-### Spell crystals (20)
+### Spell crystals (21)
 
-One crystal per spell ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) bands them by realm, and chests and monsters drop them as their own category, more often than wands. Placeholder models, one per element, until the Asset Studio recipes land.
+One crystal per spell ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) bands them by realm, and chests and monsters drop them as their own category, more often than wands. One Asset Studio gem per element (fire, ice, air, earth and arcane), tinted in its family's colors.
 
 | From realm | Crystals | Value |
 | --- | --- | --- |
 | 1 | Fireball, Ice Lance, Lightning Orb, Rockfall, Fire Nova, Frost Nova, Tremor, Gust | 120 |
-| 2 | Ember, Frost, Stone, Storm and Thorn Ward; Chain Lightning, Meteor | 180 |
-| 3 | Fire Serpent, Stone Spears, Thunderstorm, Hailstorm, Ice Wall | 240 |
+| 2 | Ember Ward, Petrify, Chain Lightning, Meteor, Life Drain | 180 |
+| 3 | Fire Serpent, Stone Spears, Thunderstorm, Hailstorm, Ice Wall, Possession, Whirlwind, Fire Wall | 240 |
 
 ## Access keys and picks
 

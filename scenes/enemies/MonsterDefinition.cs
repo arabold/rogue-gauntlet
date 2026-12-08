@@ -69,7 +69,7 @@ public partial class MonsterDefinition : Resource
 	[Export] public LootDropProfile Loot { get; set; }
 	[Export] public EnemyBehaviorProfile Behavior { get; set; }
 
-	/// <summary>The authored resistance to <paramref name="element"/>; physical damage has none.</summary>
+	/// <summary>The authored resistance to <paramref name="element"/>; physical damage and arcane have none.</summary>
 	public float Resistance(DamageElement element) => element switch
 	{
 		DamageElement.Fire => FireResistance,

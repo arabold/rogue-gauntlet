@@ -50,8 +50,8 @@ const PALETTE := {
 	"element_water": Color("1a8ad6"),
 	"element_air": Color("b0f2e4"),
 	"element_earth": Color("b8915a"),
-	# Arcane: the spells without an element (magic missile, teleport, paralysis), as a cast flare.
-	"arcane": Color("9e59f2"),
+	# Arcane, the element nothing resists; also the cast flare of a spell without an element.
+	"element_arcane": Color("9e59f2"),
 	# Message feed lines.
 	"feed_info": Color(0.89, 0.91, 0.94),
 	"feed_discovery": Color(0.22, 0.74, 0.97),

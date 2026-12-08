@@ -140,8 +140,8 @@ def _archetype(file: R.TextResource, definition: R.Section) -> str:
 
 def _definitions(match=None):
     """Every monster definition outside the templates: its file, display name and archetype (`none` if unset)."""
-    for path in sorted(R.ROOT.glob("scenes/enemies/*/*_definition.tres")):
-        if "templates" in path.parts or not _selected(path, match):
+    for path in R.monster_definitions():
+        if not _selected(path, match):
             continue
         d = R.load(path)
         yield d, d.get(d.main, "DisplayName") or path.stem, _archetype(d, d.main)
