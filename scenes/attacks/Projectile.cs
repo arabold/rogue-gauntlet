@@ -232,7 +232,7 @@ public partial class Projectile : Node3D, IPooledNode
 	public void ConfigureFlight(in ProjectileFlight flight, Node3D homingTarget)
 	{
 		_flight = flight;
-		_homingTarget = flight.Homes ? homingTarget : null;
+		_homingTarget = flight.Homes && AttackController.IsLivingTarget(homingTarget) ? homingTarget : null;
 		if (flight.Lobs) BeginLob(homingTarget);
 	}
 
@@ -391,6 +391,7 @@ public partial class Projectile : Node3D, IPooledNode
 		if (TryGetDamageTarget(body, out Node damageOwner, out IDamageable damageable))
 		{
 			if (_restrictedTarget && (!GodotObject.IsInstanceValid(_assignedTarget) || damageOwner != _assignedTarget)) return;
+			if (!AttackController.IsLivingTarget(damageOwner)) return;
 			if (_pierced.Contains(damageOwner)) return;
 			var (damage, critical) = Hit.Roll(_random);
 			if (critical) GameDebug.Combat("Critical hit!");
@@ -568,6 +569,10 @@ public partial class Projectile : Node3D, IPooledNode
 			{
 				Node collider = result[ColliderKey].As<Node>();
 				if (!TryGetDamageTarget(collider, out Node damageOwner, out IDamageable damageable))
+				{
+					continue;
+				}
+				if (!AttackController.IsLivingTarget(damageOwner))
 				{
 					continue;
 				}

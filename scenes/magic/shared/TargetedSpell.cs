@@ -49,7 +49,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 			var hit = _pending[0]; _pending.RemoveAt(0);
 			if (!IsInstanceValid(hit.Caster) || !hit.Caster.IsInsideTree()) continue;
 			if (hit.IsStrike) Strike(hit);
-			else if (IsInstanceValid(hit.Target) && AreaSpellTargets.IsVisible(hit.Target, hit.World, hit.Origin)
+			else if (AttackController.IsLivingTarget(hit.Target) && AreaSpellTargets.IsVisible(hit.Target, hit.World, hit.Origin)
 				&& AreaSpellTargets.Reaches(hit.Target, hit.Position, Definition.HitRadius))
 				Direct(hit, hit.Target, Contact(hit, dodgeable: true));
 		}

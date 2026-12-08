@@ -31,8 +31,8 @@ public static class AreaSpellTargets
 			: caster.IsInGroup("enemy") || caster.IsInGroup("boss") ? "player" : null;
 		if (group == null) return null;
 		return owner.GetTree().GetNodesInGroup(group).OfType<Node3D>()
-			.Where(target => target != caster && exclude?.Contains(target) != true && target is ICombatDamageable && target.IsInsideTree()
-				&& target.GetWorld3D() == world && Reaches(target, origin, radius))
+			.Where(target => target != caster && exclude?.Contains(target) != true && target is ICombatDamageable
+				&& AttackController.IsLivingTarget(target) && target.GetWorld3D() == world && Reaches(target, origin, radius))
 			.Distinct().OrderBy(target => target.GetPath().ToString(), StringComparer.Ordinal).ToArray();
 	}
 

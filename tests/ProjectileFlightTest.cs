@@ -265,4 +265,109 @@ public class ProjectileFlightTest
 			await Clear(released);
 		}
 	}
+
+	[TestCase]
+	public async Task DeadEnemiesOnScreenAreIgnoredByMagicMissilesAndDoNotBlockVolleys()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		harness.Player.InputController.SetPhysicsProcess(false);
+		harness.Player.MovementComponent.SetPhysicsProcess(false);
+		TestFactories.MovePracticeTargetAway(harness);
+
+		var root = runner.Scene();
+		var dead = TestFactories.SpawnCombatMonster(root, new Vector3(0, 0, -3), "DeadTarget");
+		var living = TestFactories.SpawnCombatMonster(root, new Vector3(0, 0, -6), "LivingTarget");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(dead);
+		TestFactories.PrepareCombatMonster(living);
+
+		dead.HealthComponent.TakeDamage(dead.HealthComponent.MaxHealth * 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(dead.IsDead && dead.IsInsideTree()).IsTrue();
+
+		var controller = harness.Player.AttackController;
+		Node parent = harness.Player.GetTree().CurrentScene ?? root;
+		using var volley = Volley(stagger: 0);
+		AssertBool(controller.TryPrepareAttack(volley, "", 1, out var attack)).IsTrue();
+		AssertBool(controller.StartAttack(attack, new AttackStats(10, 10, 0), 0)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => living.HealthComponent.CurrentHealth < 50, 2);
+		AssertFloat(living.HealthComponent.CurrentHealth).IsLess(50);
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => !controller.IsAttacking, 2);
+		living.HealthComponent.TakeDamage(living.HealthComponent.MaxHealth * 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(living.IsDead && living.IsInsideTree()).IsTrue();
+
+		var before = parent.GetChildren().OfType<Projectile>().ToArray();
+		AssertBool(controller.TryPrepareAttack(volley, "", 1, out var emptyAttack)).IsTrue();
+		AssertBool(controller.StartAttack(emptyAttack, new AttackStats(10, 10, 0), 0)).IsTrue();
+		controller.SetPhysicsProcess(false);
+		controller._PhysicsProcess(.5);
+		var released = Released(parent, before);
+		AssertInt(released.Length).IsEqual(3);
+		AssertBool(released.All(projectile => !projectile.IsHoming)).IsTrue();
+
+		await TestFactories.AwaitPhysicsSeconds(runner, .7f);
+		AssertBool(released.Any(projectile => projectile.IsInsideTree() && projectile.GlobalPosition.Z < -6.5f)).IsTrue();
+		controller.CancelAttack();
+		foreach (var projectile in released.Where(p => GodotObject.IsInstanceValid(p) && p.IsInsideTree())) ScenePool.Despawn(projectile);
+	}
+
+	[TestCase]
+	public async Task ConfigureFlightDoesNotHomeOnADeadTarget()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		TestFactories.MovePracticeTargetAway(harness);
+
+		var dead = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, -4), "DeadTarget");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(dead);
+		dead.HealthComponent.TakeDamage(dead.HealthComponent.MaxHealth * 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		var projectile = _scene.Instantiate<Projectile>();
+		runner.Scene().AddChild(projectile);
+		projectile.Initialize(harness.Player.GlobalPosition + Vector3.Up, Vector3.Forward, 16, 30, new AttackStats(1, 1, 0), harness.Player);
+		projectile.SetPhysicsProcess(false);
+		projectile.ConfigureFlight(MissileFlight, dead);
+		AssertBool(projectile.IsHoming).IsFalse();
+	}
+
+	[TestCase]
+	public async Task StaggeredVolleyDropsTargetWhenItDiesMidVolley()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		TestFactories.MovePracticeTargetAway(harness);
+
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, -6), "Target");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(target);
+
+		var controller = harness.Player.AttackController;
+		Node parent = harness.Player.GetTree().CurrentScene ?? runner.Scene();
+		var before = parent.GetChildren().OfType<Projectile>().ToArray();
+		using var staggered = Volley();
+		AssertBool(controller.TryPrepareAttack(staggered, "", 1, out var attack)).IsTrue();
+		AssertBool(controller.StartAttack(attack, new AttackStats(1, 1, 0), 0)).IsTrue();
+		controller.SetPhysicsProcess(false);
+
+		controller._PhysicsProcess(.45);
+		var first = Released(parent, before);
+		AssertInt(first.Length).IsEqual(1);
+		AssertBool(first[0].IsHoming).IsTrue();
+
+		target.HealthComponent.TakeDamage(target.HealthComponent.MaxHealth * 2);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		controller._PhysicsProcess(.06);
+		var allReleased = Released(parent, before);
+		var second = allReleased.Except(first).Single();
+		AssertBool(second.IsHoming).IsFalse();
+
+		controller.CancelAttack();
+		foreach (var projectile in allReleased.Where(p => GodotObject.IsInstanceValid(p) && p.IsInsideTree())) ScenePool.Despawn(projectile);
+	}
 }
