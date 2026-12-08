@@ -30,6 +30,7 @@ public partial class FireballSpell : Node3D
 		_targetRandom.Seed = seed;
 		_visualRandom.Seed = seed ^ 0xB33F17UL;
 		var targets = candidates.Where(t => GodotObject.IsInstanceValid(t) && t.IsInGroup("enemy")
+			&& CombatAllegiance.AreHostile(Caster, t)
 			&& (t.GetNodeOrNull<HealthComponent>("HealthComponent") is not { IsDead: true })
 			&& Caster.GlobalPosition.DistanceTo(t.GlobalPosition) <= Radius
 			&& AreaSpellTargets.IsEligible(t, Caster.GetWorld3D(), Caster.GlobalPosition))

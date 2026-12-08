@@ -49,22 +49,14 @@ public partial class LingeringAreaSpell : Node, ICombatSpell
 		_generation++;
 		var fields = _fields.ToArray(); _fields.Clear();
 		foreach (var field in fields) if (IsInstanceValid(field)) field.End();
-		var burns = new List<BurningContact>(_burns.Values); _burns.Clear();
-		foreach (var burn in burns) if (IsInstanceValid(burn)) burn.End();
+		BurningContact.EndAll(_burns);
 	}
 	/// <summary>Refresh this focus's burn on a surviving target without stacking its own casts; <paramref name="damage"/> is per tick.</summary>
 	public void Ignite(Node3D caster, Node3D target, RandomNumberGenerator random, float damage)
 	{
-		if (target is not ICombatDamageable || target is not IStatusActor { BuffController: { } statuses } || target is not IBurningActor { BurningStatus: not null }
-			|| statuses.Health?.IsDead != false) return;
 		ulong generation = _generation;
-		if (_burns.TryGetValue(statuses, out var existing) && IsInstanceValid(existing) && !existing.IsQueuedForDeletion()
-			&& existing.Refresh(caster, random, Definition.BurnDuration, Definition.BurnTickSeconds, damage)) return;
-		if (_generation != generation) return;
-		var burn = new BurningContact(); AddChild(burn);
-		_burns[statuses] = burn;
-		burn.Ended += ended => { if (_burns.TryGetValue(statuses, out var current) && ReferenceEquals(current, ended)) _burns.Remove(statuses); };
-		if (!burn.Begin(caster, target, statuses, Definition.BurnCondition, random, Definition.BurnDuration, Definition.BurnTickSeconds, damage)) burn.End();
+		BurningContact.Ignite(this, _burns, caster, target, Definition.BurnCondition, random,
+			Definition.BurnDuration, Definition.BurnTickSeconds, damage, () => _generation == generation);
 	}
 	public override void _ExitTree() => Cancel();
 }

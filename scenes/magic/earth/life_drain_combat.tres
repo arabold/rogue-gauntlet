@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LifeDrainDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/LifeDrainDefinition.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+SpellName = "Life Drain"
+Element = 2
+BeamsByLevel = PackedInt32Array(1, 2, 3, 4, 5)
+RangeByLevel = PackedFloat32Array(8, 9, 10, 11, 12)
+BreakRangeMultiplier = 1.25
+Duration = 3.0
+TickInterval = 0.45
+DamageScaleByLevel = PackedFloat32Array(0.22, 0.25, 0.28, 0.31, 0.34)
+LifeStealFraction = 0.5

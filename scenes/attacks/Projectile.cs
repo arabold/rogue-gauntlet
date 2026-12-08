@@ -371,6 +371,8 @@ public partial class Projectile : Node3D, IPooledNode
 		GameDebug.Combat($"Projectile hit {body.Name}");
 		if (TryGetDamageTarget(body, out Node damageOwner, out IDamageable damageable))
 		{
+			Node validAttacker = GetValidAttacker();
+			if (validAttacker != null && damageOwner is EnemyBase && !CombatAllegiance.AreHostile(validAttacker, damageOwner)) return;
 			if (_restrictedTarget && (!GodotObject.IsInstanceValid(_assignedTarget) || damageOwner != _assignedTarget)) return;
 			var (damage, critical) = Hit.Roll(_random);
 			if (critical) GameDebug.Combat("Critical hit!");
@@ -466,25 +468,12 @@ public partial class Projectile : Node3D, IPooledNode
 		}
 	}
 
-	private uint GetDamageCollisionMask()
+	private uint GetDamageCollisionMask() => _attackerFaction switch
 	{
-		if (_attackerFaction == DamageSourceFlags.Player)
-		{
-			return EnemiesLayer;
-		}
-
-		if (_attackerFaction == DamageSourceFlags.Enemy || _attackerFaction == DamageSourceFlags.Boss)
-		{
-			return PlayerLayer;
-		}
-
-		if (_attackerFaction == DamageSourceFlags.None)
-		{
-			return 0;
-		}
-
-		return PlayerLayer | EnemiesLayer;
-	}
+		DamageSourceFlags.Player => EnemiesLayer,
+		DamageSourceFlags.None => 0,
+		_ => PlayerLayer | EnemiesLayer
+	};
 
 	private void StickThenFree(Vector3 hitNormal)
 	{
@@ -534,6 +523,11 @@ public partial class Projectile : Node3D, IPooledNode
 			{
 				Node collider = result[ColliderKey].As<Node>();
 				if (!TryGetDamageTarget(collider, out Node damageOwner, out IDamageable damageable))
+				{
+					continue;
+				}
+				Node validAttacker = GetValidAttacker();
+				if (validAttacker != null && damageOwner is EnemyBase && !CombatAllegiance.AreHostile(validAttacker, damageOwner))
 				{
 					continue;
 				}

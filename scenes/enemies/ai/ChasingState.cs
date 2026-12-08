@@ -21,6 +21,11 @@ public sealed class ChasingState : IEnemyState
 
 	public EnemyBehaviorState? Update(EnemyContext ctx, double delta)
 	{
+		if (!ctx.IsTargetStillHostile())
+		{
+			ctx.Target = null;
+			return EnemyBehaviorState.Idle;
+		}
 		if (!ctx.CanReachCurrentTarget())
 		{
 			return EnemyBehaviorState.Searching;

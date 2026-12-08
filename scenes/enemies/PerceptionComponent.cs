@@ -36,12 +36,12 @@ public partial class PerceptionComponent : Node
 	}
 
 	/// <summary>
-	/// Scans the "player" group and returns the first player this enemy can currently detect, or
+	/// Scans eligible opposing actors and returns the nearest one this enemy can currently detect, or
 	/// null. Both detection modes require a clear line of sight so a target in another room is never
 	/// acquired through a wall:
 	/// <list type="bullet">
-	/// <item>Sight: long range (up to DetectionRange) but only inside the forward vision cone, so
-	/// the player can sneak past behind the enemy.</item>
+	/// <item>Sight: long range (up to DetectionRange) inside the forward vision cone, so
+	/// the player can sneak past behind a normal enemy (possessed enemies scan 360° for former allies).</item>
 	/// <item>Hearing: close range (DetectionRange * CloseDetectionRangeMultiplier), omnidirectional -
 	/// facing is ignored, but the line-of-sight check is not.</item>
 	/// </list>
@@ -49,34 +49,45 @@ public partial class PerceptionComponent : Node
 	/// the cone branch or proximity alone would aggro through walls.
 	/// </summary>
 	/// <param name="isReachable">
-	/// Predicate (supplied by the behavior layer) that rejects players this body cannot walk to,
+	/// Predicate (supplied by the behavior layer) that rejects targets this body cannot walk to,
 	/// so an enemy never locks onto a target it can never reach. Passed as a delegate so perception
 	/// does not depend on the navigation component.
 	/// </param>
-	public Player FindVisibleTarget(Func<Player, bool> isReachable)
+	public Node3D FindVisibleTarget(Func<Node3D, bool> isReachable)
 	{
-		foreach (var player in GetTree().GetNodesInGroup("player").OfType<Player>())
+		bool isPossessed = _actor is EnemyBase { IsPossessed: true };
+		Node3D best = null;
+		float rangeSq = _profile.DetectionRange * _profile.DetectionRange;
+		float bestDistanceSq = float.PositiveInfinity;
+
+		void Consider(Node3D candidate, bool ignoreCone)
 		{
-			if (player.IsDead)
-			{
-				continue;
-			}
-
-			float distance = _actor.GlobalPosition.DistanceTo(player.GlobalPosition);
-			if (distance <= 0 || distance > _profile.DetectionRange)
-			{
-				continue;
-			}
-
+			float distanceSq = _actor.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition);
+			if (distanceSq <= 0 || distanceSq > rangeSq || distanceSq >= bestDistanceSq) return;
+			float distance = Mathf.Sqrt(distanceSq);
 			bool isClose = distance < _profile.DetectionRange * _profile.CloseDetectionRangeMultiplier;
 			// Reachability last: it is the costliest test and sizes shared navigation fields.
-			if ((isClose || IsWithinVisionCone(player)) && CanSee(player) && isReachable(player))
+			if ((ignoreCone || isClose || IsWithinVisionCone(candidate)) && CanSee(candidate) && isReachable(candidate))
 			{
-				return player;
+				best = candidate;
+				bestDistanceSq = distanceSq;
 			}
 		}
 
-		return null;
+		if (!isPossessed)
+		{
+			foreach (Node node in GetTree().GetNodesInGroup(CombatAllegiance.PlayerGroup))
+				if (node is Player { IsDead: false } player) Consider(player, ignoreCone: false);
+		}
+
+		foreach (Node node in GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup))
+		{
+			if (node is not EnemyBase other || other == _actor || other.IsDead || other.IsConcealed) continue;
+			if (other.IsPossessed == isPossessed) continue;
+			Consider(other, ignoreCone: isPossessed);
+		}
+
+		return best;
 	}
 
 	/// <summary>

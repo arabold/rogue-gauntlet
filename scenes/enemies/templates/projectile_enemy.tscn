@@ -1,7 +1,8 @@
-[gd_scene load_steps=77 format=3]
+[gd_scene load_steps=78 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/attack_cue.tscn" id="attack_cue"]
 [ext_resource type="PackedScene" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
+[ext_resource type="PackedScene" path="res://scenes/components/possessed_status.tscn" id="possessed_status_scene"]
 
 [ext_resource type="PackedScene" path="res://scenes/components/slow_status.tscn" id="slow_status_scene"]
 
@@ -229,13 +230,14 @@ radius = 0.75
 [sub_resource type="CapsuleShape3D" id="m_CapsuleShape3D_m4sjw"]
 radius = 0.6
 
-[node name="ProjectileEnemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "BuffController", "WorldEffects", "Invisibility", "AttackController", "ActionGate", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "BodyShape", "SpellCaster", "ManaComponent", "Stats") groups=["enemy"]]
+[node name="ProjectileEnemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "BuffController", "WorldEffects", "Invisibility", "AttackController", "ActionGate", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "BodyShape", "SpellCaster", "ManaComponent", "Stats") groups=["enemy"]]
 BodyShape = NodePath("CollisionShape3D")
 Nameplate = NodePath("Nameplate")
 BuffController = NodePath("BuffController")
 FrozenStatus = NodePath("FrozenStatusComponent")
 SlowStatus = NodePath("SlowStatusComponent")
 BurningStatus = NodePath("BurningStatusComponent")
+PossessedStatus = NodePath("PossessedStatusComponent")
 IronSkinStatus = NodePath("IronSkinStatus")
 StoneSkinStatus = NodePath("StoneSkinStatus")
 WorldEffects = NodePath("WorldEffects")
@@ -554,6 +556,13 @@ Effects = NodePath("../WorldEffects")
 Statuses = NodePath("../BuffController")
 Health = NodePath("../HealthComponent")
 Effects = NodePath("../WorldEffects")
+
+[node name="PossessedStatusComponent" parent="." node_paths=PackedStringArray("Statuses", "Health", "Effects", "HurtBox", "Behavior") instance=ExtResource("possessed_status_scene")]
+Statuses = NodePath("../BuffController")
+Health = NodePath("../HealthComponent")
+Effects = NodePath("../WorldEffects")
+HurtBox = NodePath("../HurtBoxComponent")
+Behavior = NodePath("../EnemyBehaviorComponent")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")

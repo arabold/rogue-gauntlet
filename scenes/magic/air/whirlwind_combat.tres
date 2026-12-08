@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WhirlwindDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/WhirlwindDefinition.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+SpellName = "Whirlwind"
+CountByLevel = PackedInt32Array(1, 2, 3, 4, 5)
+OrbitRadiusByLevel = PackedFloat32Array(3.6, 4.1, 4.6, 5.2, 5.8)
+MinOrbitRadius = 1.6
+DamageScaleByLevel = PackedFloat32Array(0.42, 0.47, 0.52, 0.57, 0.62)
+Duration = 5.5
+HitRadius = 1.2
+HitCooldown = 0.45
+RoamSpeed = 5.2
+PushDistance = 0.6

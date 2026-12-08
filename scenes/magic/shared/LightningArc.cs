@@ -47,12 +47,7 @@ public partial class LightningArc : MeshInstance3D
 	{
 		const int steps = 16;
 		_random.Seed = _seed + (ulong)_frame * 7919;
-		Vector3 direction = _end.Normalized();
-		if (direction.LengthSquared() < .001f) direction = Vector3.Right;
-		Vector3 view = GetViewport().GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back;
-		Vector3 side = direction.Cross(view).Normalized();
-		if (side.LengthSquared() < .001f) side = Vector3.Up;
-		Vector3 other = direction.Cross(side).Normalized();
+		var (direction, side, other) = GetCameraBasis(this, _end, Vector3.Right, Vector3.Up);
 		_surface.Clear();
 		_surface.Begin(Mesh.PrimitiveType.Triangles);
 		float length = _end.Length();
@@ -71,6 +66,19 @@ public partial class LightningArc : MeshInstance3D
 		}
 		Mesh = _surface.Commit();
 	}
+
+	/// <summary>Camera-facing orthonormal basis (direction, side, up) for dynamic beam and arc ribbons.</summary>
+	public static (Vector3 Direction, Vector3 Side, Vector3 Up) GetCameraBasis(Node3D node, Vector3 span, Vector3 fallbackDirection, Vector3 fallbackSide)
+	{
+		Vector3 direction = span.Normalized();
+		if (direction.LengthSquared() < .001f) direction = fallbackDirection;
+		Vector3 view = node.GetViewport()?.GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back;
+		Vector3 side = direction.Cross(view).Normalized();
+		if (side.LengthSquared() < .001f) side = fallbackSide;
+		Vector3 up = direction.Cross(side).Normalized();
+		return (direction, side, up);
+	}
+
 	private void AddStrand(int steps, Vector3 side, Vector3 other, float baseTaper, float widthScale, float jagged, bool recordPoints)
 	{
 		Vector3 previous = Vector3.Zero;
@@ -87,7 +95,8 @@ public partial class LightningArc : MeshInstance3D
 			if (recordPoints) _points[i] = point;
 		}
 	}
-	private static void AddSegment(SurfaceTool surface, Vector3 a, Vector3 sideA, Vector3 b, Vector3 sideB, float u0, float u1)
+
+	public static void AddSegment(SurfaceTool surface, Vector3 a, Vector3 sideA, Vector3 b, Vector3 sideB, float u0, float u1)
 	{
 		AddVertex(surface, a - sideA, u0, 0);
 		AddVertex(surface, a + sideA, u0, 1);
@@ -96,8 +105,25 @@ public partial class LightningArc : MeshInstance3D
 		AddVertex(surface, a + sideA, u0, 1);
 		AddVertex(surface, b + sideB, u1, 1);
 	}
+
+	public static void AddSegment(ImmediateMesh mesh, Vector3 a, Vector3 sideA, Vector3 b, Vector3 sideB, float u0, float u1)
+	{
+		AddVertex(mesh, a - sideA, u0, 0);
+		AddVertex(mesh, a + sideA, u0, 1);
+		AddVertex(mesh, b - sideB, u1, 0);
+		AddVertex(mesh, b - sideB, u1, 0);
+		AddVertex(mesh, a + sideA, u0, 1);
+		AddVertex(mesh, b + sideB, u1, 1);
+	}
+
 	private static void AddVertex(SurfaceTool surface, Vector3 point, float u, float v)
 	{
 		surface.SetUV(new Vector2(u, v)); surface.AddVertex(point);
+	}
+
+	private static void AddVertex(ImmediateMesh mesh, Vector3 point, float u, float v)
+	{
+		mesh.SurfaceSetUV(new Vector2(u, v));
+		mesh.SurfaceAddVertex(point);
 	}
 }

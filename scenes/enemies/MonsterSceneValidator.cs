@@ -64,6 +64,14 @@ public static class MonsterSceneValidator
 					&& Object<Node>(status, "Host") == effects && Object<Resource>(status, "Condition") != null
 					&& Object<Resource>(status, "Effect") != null, $"{name}: bind this actor's status controller and effect host, and assign its condition and appearance.");
 		}
+		var possessed = Object<Node>(actor, "PossessedStatus");
+		if (possessed != null)
+			Check(Local(possessed) && Object<Node>(possessed, "Statuses") == statuses && statuses != null
+				&& Object<Node>(possessed, "Health") == health && Object<Node>(possessed, "Effects") == effects
+				&& Object<Node>(possessed, "HurtBox") == Object<Node>(actor, "HurtBoxComponent")
+				&& Object<Node>(possessed, "Behavior") == behavior
+				&& Object<Resource>(possessed, "Condition") != null && Object<Resource>(possessed, "Appearance") != null,
+				"PossessedStatusComponent: bind this actor's status, health, effects, hurtbox, behavior, condition, and appearance.");
 		var death = Object<Node>(actor, "DeathComponent");
 		var loot = Object<Node>(actor, "LootTableComponent");
 		var hurtbox = Object<Node>(actor, "HurtBoxComponent");

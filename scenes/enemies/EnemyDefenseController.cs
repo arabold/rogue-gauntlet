@@ -471,7 +471,10 @@ public partial class EnemyDefenseController : Node
 			if (projectile.IsInsideTree() && !projectile.IsPhysicsProcessing()) continue;
 
 			if (projectile.Attacker == Enemy) continue;
-			if (projectile.AttackerFaction != DamageSourceFlags.None && (projectile.AttackerFaction & DamageSourceFlags.Enemy) != 0)
+			bool friendlyProjectile = Enemy.IsPossessed
+				? projectile.AttackerFaction == DamageSourceFlags.Player
+				: projectile.AttackerFaction != DamageSourceFlags.None && (projectile.AttackerFaction & DamageSourceFlags.Enemy) != 0;
+			if (friendlyProjectile)
 				continue;
 
 			Vector3 projPos = GetPosition(projectile);

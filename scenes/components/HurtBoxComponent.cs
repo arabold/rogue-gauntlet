@@ -214,6 +214,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		float finalDamage = ArmorRules.Mitigate(incomingAmount, armor, MinimumDamage, random);
 		armorReduction = Mathf.Max(0, incomingAmount) - finalDamage;
 		if (unaware) Awareness.NoticeAttacker(contact.OwnerNode);
+		else if (!isDefended && !lethal && Awareness != null) Awareness.NoticeHostileAttack(contact.OwnerNode);
 		// Capture the guard before absorption: the final hit can deplete it but still reflects.
 		var shield = _shield;
 		float absorbed = shield?.Absorb(finalDamage) ?? 0;
@@ -391,22 +392,22 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			return DamageSourceFlags.None;
 		}
 
-		if (attacker.IsInGroup("player"))
+		if (CombatAllegiance.IsPlayerAllied(attacker))
 		{
 			return DamageSourceFlags.Player;
 		}
 
-		if (attacker.IsInGroup("boss"))
+		if (attacker.IsInGroup(CombatAllegiance.BossGroup))
 		{
 			return DamageSourceFlags.Boss;
 		}
 
-		if (attacker.IsInGroup("enemy"))
+		if (attacker.IsInGroup(CombatAllegiance.EnemyGroup))
 		{
 			return DamageSourceFlags.Enemy;
 		}
 
-		if (attacker.IsInGroup("trap"))
+		if (attacker.IsInGroup(CombatAllegiance.TrapGroup))
 		{
 			return DamageSourceFlags.Trap;
 		}

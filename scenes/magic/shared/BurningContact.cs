@@ -1,9 +1,11 @@
 using Godot;
+using System;
+using System.Collections.Generic;
 
 /// <summary>A focus-owned burn activation that ticks without staggering or rerolling defenses.</summary>
 public partial class BurningContact : Node
 {
-	public event System.Action<BurningContact> Ended;
+	public event Action<BurningContact> Ended;
 	private BuffController _statuses;
 	private Node3D _caster, _target;
 	private RandomNumberGenerator _random;
@@ -48,5 +50,32 @@ public partial class BurningContact : Node
 		if (IsInstanceValid(_statuses)) _statuses.RemoveStatuses(this);
 		QueueFree();
 	}
+
+	/// <summary>Refresh or create one focus-owned burn on a surviving target without stacking its own casts.</summary>
+	public static void Ignite(Node host, Dictionary<BuffController, BurningContact> burns, Node3D caster, Node3D target,
+		StatusCondition condition, RandomNumberGenerator random, float duration, float tickSeconds, float damage, Func<bool> stillValid)
+	{
+		if (condition == null || target is not ICombatDamageable || target is not IStatusActor { BuffController: { } statuses }
+			|| target is not IBurningActor { BurningStatus: not null } || statuses.Health?.IsDead != false) return;
+		if (burns.TryGetValue(statuses, out var existing) && IsInstanceValid(existing) && !existing.IsQueuedForDeletion()
+			&& existing.Refresh(caster, random, duration, tickSeconds, damage)) return;
+		if (!stillValid()) return;
+		var burn = new BurningContact();
+		host.AddChild(burn);
+		burns[statuses] = burn;
+		burn.Ended += ended => { if (burns.TryGetValue(statuses, out var current) && ReferenceEquals(current, ended)) burns.Remove(statuses); };
+		if (!burn.Begin(caster, target, statuses, condition, random, duration, tickSeconds, damage)) burn.End();
+	}
+
+	/// <summary>End every tracked focus-owned burn safely without mutating the dictionary mid-iteration.</summary>
+	public static void EndAll(Dictionary<BuffController, BurningContact> burns)
+	{
+		if (burns.Count == 0) return;
+		var active = new List<BurningContact>(burns.Values);
+		burns.Clear();
+		foreach (var burn in active)
+			if (IsInstanceValid(burn)) burn.End();
+	}
+
 	public override void _ExitTree() => End();
 }
