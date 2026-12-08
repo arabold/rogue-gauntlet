@@ -192,6 +192,7 @@ SPELL_LEVELS = {
     "ice_lance":       dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
     "lightning_orb":   dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=12.0)),
     "chain_lightning": dict(count=("TargetsByLevel", 3), dose=dict(effect=5.0)),
+    "petrify":         dict(dose=dict(effect=3.0)),
     "meteor":          dict(dose=dict(effect=2.0), steps=dict(DamageScaleByLevel=0.01)),
     "rockfall":        dict(count=("WavesByLevel", 2), dose=dict(effect=12.0)),
     "fire_nova":       dict(count=("WavesByLevel", 1), dose=dict(effect=2.0)),

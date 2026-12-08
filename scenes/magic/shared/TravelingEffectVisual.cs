@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Visual-only traveling effect with a fading wake and an independently instanced impact.</summary>
+/// <summary>Visual-only traveling effect with a fading wake and an independently instanced impact; its shell is optional.</summary>
 public partial class TravelingEffectVisual : Node3D
 {
 	[Export] public VisualEffectTimeline Timeline { get; set; }
@@ -25,7 +25,8 @@ public partial class TravelingEffectVisual : Node3D
 		_flightTime = Mathf.Max(.08f, origin.DistanceTo(destination) / Mathf.Max(Speed, .01f));
 		Timeline.Duration = _flightTime + .32f;
 		Timeline.FadeOutStart = _flightTime / Timeline.Duration;
-		Core.Scale = Shell.Scale = Vector3.One * _size;
+		Core.Scale = Vector3.One * _size;
+		if (Shell != null) Shell.Scale = Core.Scale;
 		foreach (var trail in Trails) trail.Width *= _size;
 	}
 	public override void _Ready()

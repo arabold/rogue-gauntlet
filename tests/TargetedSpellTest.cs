@@ -124,6 +124,31 @@ public partial class TargetedSpellTest
 		AssertFloat(bystander.HurtBoxComponent.Poise.Current).IsEqual(bystander.HurtBoxComponent.Poise.Maximum);
 	}
 
+	/// <summary>
+	/// Petrify turns the monster it strikes to stone for its seconds, under the petrified look and with its hit, and leaves
+	/// the one beside it untouched: one target, no splash.
+	/// </summary>
+	[TestCase]
+	public async Task PetrifyHoldsTheMonsterStruckForItsSecondsAndNoOneBesideIt()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var primary = await SpawnTarget(runner, new Vector3(0, 0, -4), "Primary");
+		var bystander = await SpawnTarget(runner, new Vector3(1.2f, 0, -4), "Bystander");
+		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Petrify");
+		var petrify = spell.Definition.Effects.OfType<StateEffect>().Single();
+
+		AssertBool(TestFactories.CastSpell(harness, "Petrify", 1)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => primary.Frozen);
+		ulong petrified = Engine.GetPhysicsFrames();
+		AssertFloat(primary.HealthComponent.CurrentHealth).IsEqualApprox(50 - TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[0]), .01);
+		AssertBool(primary.BuffController.HasCondition(petrify.Look)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !primary.Frozen, petrify.AmountAt(1) + 1);
+		AssertFloat((Engine.GetPhysicsFrames() - petrified) / (float)Engine.PhysicsTicksPerSecond).IsEqualApprox(petrify.AmountAt(1), .05);
+		AssertFloat(bystander.HealthComponent.CurrentHealth).IsEqual(50);
+		AssertBool(bystander.Frozen).IsFalse();
+	}
+
 	/// <summary>A splash reaches to the body's edge: a big monster beside the strike is caught where a smaller one is not.</summary>
 	[TestCase]
 	public async Task ASplashReachesABigMonsterFartherOut()

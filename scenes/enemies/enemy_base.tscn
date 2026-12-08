@@ -52,6 +52,14 @@
 [ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="combat_feedback_profile"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="impact_surface_profile"]
 [ext_resource type="Script" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="combat_motion_script"]
+[ext_resource type="Script" path="res://scenes/components/HeldStatusProfile.cs" id="held_profile"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/petrified.tres" id="petrified_condition"]
+[ext_resource type="Resource" path="res://scenes/effects/world/stone_skin/stone_skin.tres" id="stone_appearance"]
+
+[sub_resource type="Resource" id="stone_hold"]
+script = ExtResource("held_profile")
+Condition = ExtResource("petrified_condition")
+Appearance = ExtResource("stone_appearance")
 
 [node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ActionGate", "BodyShape", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "BuffController", "WorldEffects", "Invisibility", "AttackController", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
 Nameplate = NodePath("Nameplate")
@@ -201,6 +209,7 @@ Animation = NodePath("../EnemyBehaviorComponent/AnimationTree")
 Effects = NodePath("../WorldEffects")
 Appearance = ExtResource("frozen_effect")
 Health = NodePath("../HealthComponent")
+AdditionalHolds = Array[ExtResource("held_profile")]([SubResource("stone_hold")])
 
 [node name="IncapacitatedIndicator" parent="." node_paths=PackedStringArray("Statuses", "ActionGate", "Health", "HeldStatus", "Effects") instance=ExtResource("incapacitated_indicator")]
 Statuses = NodePath("../BuffController")

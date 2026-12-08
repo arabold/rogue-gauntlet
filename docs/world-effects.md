@@ -17,7 +17,7 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 | `burning/burning.tres` | Sustained flames on the body | The `burning` condition (Solar Flares) |
 | `goo_bound/goo_bound.tres`, `webbed/webbed.tres`, `paralyzed/paralyzed.tres` | Slime coating the hero; a silk shell; colors drained to violet grey under a shivering rose rim | The hero's `goo_bound`, `webbed` and `paralyzed` holds |
 | `invisibility/` | Faint cool edges and a shallow shimmer | The `invisible` condition (see [invisibility](#invisibility)) |
-| `iron_skin/iron_skin.tres`, `stone_skin/stone_skin.tres` | Metallic or fractured-mineral body and gear, with a brief entry accent | The Inspector's **Iron Skin** and **Stone Skin** switches; stone also shows the hero's `petrified` hold |
+| `iron_skin/iron_skin.tres`, `stone_skin/stone_skin.tres` | Metallic or fractured-mineral body and gear, with a brief entry accent | The Inspector's **Iron Skin** and **Stone Skin** switches; stone also shows the `petrified` hold on the hero and on monsters |
 | `arcane/arcane.tres`, `blessed/blessed.tres` | Violet counter-rotating strands; a sustained gold shell | Workbench and API only |
 | `cursed_item/cursed_item.tres` | Model-local dark veil, crimson wisps and embers | A known curse on a dropped, held or pictured item (see [item auras](#item-auras)) |
 | `item_aura/{fire,water,earth,air}_aura.tres` | The item aura in orange-gold, deep blue, emerald or pale teal | A wand or staff, by its bound spell's element |

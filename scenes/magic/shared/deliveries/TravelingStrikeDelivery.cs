@@ -8,7 +8,7 @@ using Godot;
 [GlobalClass]
 public partial class TravelingStrikeDelivery : FanDelivery
 {
-	public override bool CanShow(Node visual) => visual is TravelingEffectVisual { Timeline: not null, Core: not null, Shell: not null };
+	public override bool CanShow(Node visual) => visual is TravelingEffectVisual { Timeline: not null, Core: not null };
 
 	protected override void Shoot(TargetedVolley volley, Vector3 start, Vector3 landing, Node3D target)
 	{
