@@ -28,8 +28,8 @@ RiposteEligible = true
 Attack = SubResource("chop_attack")
 Style = &"pick.chop"
 Duration = 0.9
-MinDamage = 11.0
-MaxDamage = 22.5
+MinDamage = 12.0
+MaxDamage = 25.0
 
 [sub_resource type="Resource" id="sweep_attack"]
 script = ExtResource("attack")
@@ -48,8 +48,8 @@ MaximumRange = 2.6
 Attack = SubResource("sweep_attack")
 Style = &"pick.sweep"
 Duration = 1.15
-MinDamage = 13.0
-MaxDamage = 24.5
+MinDamage = 14.5
+MaxDamage = 27.0
 
 [sub_resource type="Resource" id="bash_attack"]
 script = ExtResource("attack")
@@ -69,8 +69,8 @@ MaximumRange = 2.2
 Attack = SubResource("bash_attack")
 Style = &"shield.bash"
 Duration = 1.0
-MinDamage = 6.0
-MaxDamage = 12.0
+MinDamage = 6.5
+MaxDamage = 13.5
 
 [resource]
 script = ExtResource("profile")

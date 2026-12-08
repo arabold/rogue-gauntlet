@@ -27,8 +27,8 @@ MaximumStartAngle = 45.0
 Attack = SubResource("club_swing")
 Style = &"club"
 Duration = 1.47
-MinDamage = 11.0
-MaxDamage = 22.5
+MinDamage = 12.0
+MaxDamage = 25.0
 
 [resource]
 script = ExtResource("profile")

@@ -52,8 +52,8 @@ UsesAttackSlot = false
 Attack = SubResource("punch_swing")
 Style = &"melee"
 Duration = 1.38
-MinDamage = 9.0
-MaxDamage = 19.0
+MinDamage = 10.0
+MaxDamage = 21.0
 
 [sub_resource type="Resource" id="smash"]
 resource_name = "smash"
@@ -66,8 +66,8 @@ UsesAttackSlot = false
 Attack = SubResource("smash_swing")
 Style = &"smash"
 Duration = 2.6
-MinDamage = 16.5
-MaxDamage = 25.5
+MinDamage = 18.5
+MaxDamage = 28.0
 
 [sub_resource type="Resource" id="rockfall"]
 resource_name = "rockfall"
@@ -79,8 +79,8 @@ Spell = ExtResource("rockfall_spell")
 Cast = SubResource("slam_cast")
 Style = &"rockfall"
 Duration = 2.4
-MinDamage = 3.0
-MaxDamage = 4.5
+MinDamage = 3.5
+MaxDamage = 5.0
 
 [resource]
 script = ExtResource("profile")
