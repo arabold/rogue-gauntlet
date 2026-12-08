@@ -89,6 +89,9 @@ public partial class MeleeAttackProfile : Resource
 		return outline.ToArray();
 	}
 
+	/// <summary>The ground warning this contact telegraphs: a circle around the actor for a radial volume, otherwise its outline.</summary>
+	public AttackWarning Warning() => Volume == MeleeVolume.Radial ? AttackWarning.Circle(Reach) : AttackWarning.Covering(FootprintOutline());
+
 	/// <summary>A circle of <paramref name="radius"/> around the actor, in the same actor-local XZ as <see cref="FootprintOutline"/>.</summary>
 	public static Vector2[] RadialOutline(float radius)
 	{

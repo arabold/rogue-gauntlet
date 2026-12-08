@@ -1,34 +1,52 @@
 shader_type spatial;
 // Uniform metric-scale directional flowing plasma ground telegraph (cut cleanly to each footprint shape).
 // Stays above floor relief via ground_overlay_position while preserving walls and actors in front.
+// Aimed cones and lanes are unit quads that vertex() sizes from the lane uniforms, so aiming never rebuilds a mesh.
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabled, fog_disabled;
 
 #include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
-#include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(1.0, 0.25, 0.2, 0.5);
 uniform float fill_progress : hint_range(0.0, 1.0) = 0.0;
 uniform int stage = 0; // 0=Aiming, 1=Committed, 2=Attacking, 3=Released
-uniform int shape_mode = 0; // 0=DirectionalMelee, 1=RadialOutward, 2=ProjectileCone, 3=ProjectileLane, 4=RadialLandingInward
-uniform float lane_width = 0.28;
+uniform int shape_mode = 0; // 0=Footprint, 1=Circle, 2=Cone, 3=Line, 4=RadialLandingInward
+uniform float lane_width = 0.28; // A cone's or lane's width at the attacker.
+uniform float lane_far_width = 0.28; // Its width at the far end: a cone's spread, a lane's own width.
+uniform float lane_length = 1.0;
 uniform float threat_level : hint_range(0.0, 2.0) = 0.0;
+// Two octaves of value noise (attack_indicator_noise.tres) that tile every PLASMA_NOISE_PERIOD noise cells: the texture's
+// size times its noise frequency. One trilinear fetch replaces evaluating the noise per pixel.
+uniform sampler3D plasma_noise : filter_linear, repeat_enable;
+const float PLASMA_NOISE_PERIOD = 8.0;
 
 varying vec2 local_xz;
 varying vec2 radial_offset_m;
 
+float plasma_fbm(vec3 p) {
+	return texture(plasma_noise, p / PLASMA_NOISE_PERIOD).r;
+}
+
 // Shared large-scale flowing plasma field in physical meters (same scale whether narrow lane or wide arc).
 vec3 sample_plasma(vec2 p_m, float t) {
 	vec3 coord = vec3(p_m * 0.72, t);
-	float warp_a = toon_fbm3(coord * 1.15);
-	float warp_b = toon_fbm3(coord * 1.15 + vec3(4.2, -3.1, 1.9));
+	float warp_a = plasma_fbm(coord * 1.15);
+	float warp_b = plasma_fbm(coord * 1.15 + vec3(4.2, -3.1, 1.9));
 	vec3 warped = coord + vec3(warp_a - 0.5, warp_b - 0.5, 0.0) * 1.05;
-	float mist = smoothstep(0.24, 0.84, toon_fbm3(warped * 1.25));
-	float filament_raw = toon_fbm3(warped * 1.95 + vec3(1.7, -2.4, 3.1));
+	float mist = smoothstep(0.24, 0.84, plasma_fbm(warped * 1.25));
+	float filament_raw = plasma_fbm(warped * 1.95 + vec3(1.7, -2.4, 3.1));
 	float ridge = pow(clamp(1.0 - abs(filament_raw * 2.0 - 1.0), 0.0, 1.0), 2.5);
 	return vec3(mist, ridge, warp_a);
 }
 
 void vertex() {
+	if (shape_mode == 2 || shape_mode == 3) {
+		// UV runs across and along the unit lane, UV2.y is its turn from the aim (a spread's side lanes).
+		float half_width = 0.5 * mix(lane_width, lane_far_width, UV.y);
+		vec2 lane = vec2((UV.x * 2.0 - 1.0) * half_width, -UV.y * lane_length);
+		float turn_cos = cos(UV2.y);
+		float turn_sin = sin(UV2.y);
+		VERTEX.xz = vec2(lane.x * turn_cos - lane.y * turn_sin, lane.x * turn_sin + lane.y * turn_cos);
+	}
 	local_xz = VERTEX.xz;
 	radial_offset_m = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz - MODEL_MATRIX[3].xz;
 	POSITION = ground_overlay_position(MODELVIEW_MATRIX, PROJECTION_MATRIX, VERTEX);
@@ -38,7 +56,7 @@ void fragment() {
 	if (color.a <= 0.002) discard;
 
 	float edge_t = clamp(UV2.x, 0.0, 1.0);
-	float len_m = max(UV2.y, 1.0);
+	float len_m = max(lane_length, 1.0);
 	float lat = clamp(UV.x, 0.0, 1.0);
 	float fwd = clamp(UV.y, 0.0, 1.0);
 	float prog = (stage == 0) ? clamp(fill_progress, 0.0, 1.0) : 1.0;

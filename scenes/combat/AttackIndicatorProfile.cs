@@ -11,7 +11,6 @@ public partial class AttackIndicatorProfile : Resource
 	[Export(PropertyHint.Range, "0,1,0.01")] public float AimingStartOpacity { get; set; } = 0.04f;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float CommittedOpacity { get; set; } = 0.38f;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float AttackingOpacity { get; set; } = 0.7f;
-	[Export] public float GroundOffset { get; set; } = 0.035f;
 	[Export] public float ProjectileWidth { get; set; } = 0.28f;
 	[Export(PropertyHint.Range, "0.1,1,0.01")] public float AimConeStartLengthScale { get; set; } = 0.33f;
 	[Export(PropertyHint.Range, "0.5,3,0.1")] public float AimConeGrowthExponent { get; set; } = 1.5f;
