@@ -34,6 +34,8 @@ Mimics wait in chests from the Prison to the Mines. The largest packs hold five 
 
 Every run meets each realm's core cast. Some monsters come only in some runs, marked *sometimes* below: their pack's placement carries a `RunChance` (about one half unless noted), drawn once per run from the run seed, as room types such as the prison cell and the sewer vault already are. A run either has them on all their floors or on none. A *sometimes* monster is a signature, never a realm's only member of a role, so a run without it still meets a full cast. The balance model plans floors from the core casts and counts a *sometimes* pack at its weight times its run chance.
 
+The mark on a planned monster is a proposal, settled when the monster lands and has been played. Run variety can start before then with landed monsters (open decision 1).
+
 ## The plan by realm
 
 Build: a **variant** reuses a landed model (recolor, rescale, a swapped part) and needs no generation; **procedural** is built as Studio objects like the Gelatinous Cube (`asset-studio/items/creatures.py`); a **kit** has a scripted kit recipe in `asset-studio/characters/`; a **concept** has approved reference art; **Tripo** needs a generation. Floors count within the realm; ◆ prefers a motif, and a room tag names the rooms a monster prefers or lives in.
@@ -242,7 +244,12 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 
 ## Open decisions
 
-1. **Which monsters are sometimes, and how often.** Proposed at a run chance of about one half: brood mother, mummy, the Prison's leprechaun, aquator, piercer, ant queen, werewolf and infernal priestess.
+1. **Landed monsters that come only sometimes.** Run variety can start with today's cast. Candidates, each a signature that shares its role with others in its realm:
+   - the Garrison's giant spider (standard, beside skeleton warriors and ghouls);
+   - the Prison's Nymph (fodder thief, beside ghosts);
+   - the Cathedral's Medusa (caster, beside the Evil Sorceress).
+
+   The Sewer's tentacle is its only standard and the Sanctum's cast is too thin, so neither gives one up yet.
 2. **Families that span realms.** The mummy (Garrison and Cathedral) and the gas spore (Sewer to Cathedral) need a definition per tier. Alternative: keep each to one realm.
 3. **The other wanderers.** The gas spore and the leprechaun, each at most one a floor.
 4. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
