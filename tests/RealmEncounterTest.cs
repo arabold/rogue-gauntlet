@@ -67,6 +67,9 @@ public class RealmEncounterTest
 		var pool = PoolAt(catalog, place);
 		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().Where(path => !definitions.ContainsKey(path)))
 			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
+		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().SelectMany(path => definitions[path].Escort).Distinct().Where(path => !definitions.ContainsKey(path)).ToArray())
+			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
+		string[] Party(MonsterPack pack) => [.. pack.Members.SelectMany(path => definitions[path].Escort.Prepend(path))];
 		// Without pools to lurk in, the floor draws no water packs.
 		var costs = pool.Where(pack => !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
 			.ToDictionary(pack => pack, pack => catalog.Cost(pack, depth, threat));
@@ -88,17 +91,40 @@ public class RealmEncounterTest
 			}
 			// The floor spends its budget on whole packs until no eligible pack still fits within the monsters' limits and
 			// the monster slots left.
-			float spent = first.Sum(pack => costs.First(pair => pair.Key.Members.SequenceEqual(pack)).Value);
+			float spent = first.Sum(pack => costs.First(pair => Party(pair.Key).SequenceEqual(pack)).Value);
 			int slots = threat.MaximumMonsters - first.Sum(pack => pack.Length);
 			var byId = spawned.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
-			float cheapest = costs.Where(pair => pair.Key.Members.Length <= slots
-					&& EncounterCatalog.WithinLimits(pair.Key.Members.Select(path => definitions[path]), byId))
+			float cheapest = costs.Where(pair => Party(pair.Key).Length <= slots
+					&& EncounterCatalog.WithinLimits(Party(pair.Key).Select(path => definitions[path]), byId))
 				.Select(pair => pair.Value).DefaultIfEmpty(float.PositiveInfinity).Min();
 			AssertBool(first.Length > 0 && spent <= budget + 1e-4f).IsTrue();
 			AssertInt(slots).IsGreaterEqual(0);
 			AssertBool(budget - spent < cheapest).IsTrue();
 		}
 		return limited;
+	}
+
+	/// <summary>
+	/// A Skeleton Mage brings two Skeleton Minions into every pack it leads, right behind it, and its pack pays for them.
+	/// </summary>
+	[TestCase]
+	public void MagesBringTwoMinionsTheirPackPaysFor()
+	{
+		const string Mage = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
+		var (catalog, atlas, threat) = World();
+		var warband = catalog.Packs.Single(pack => pack.Members.Contains(Mage) && PlacedIn(pack, "garrison"));
+		string[] party = [.. warband.Members.SelectMany(path => path == Mage ? [Mage, TestFactories.MinionScene, TestFactories.MinionScene] : new[] { path })];
+		var place = atlas.Place(atlas.DepthOf(atlas.Realms[0], 4), 1);
+		float[] levels = [.. party.Select(path => EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)).ThreatLevel)];
+		AssertFloat(catalog.Cost(warband, place.Depth, threat)).IsEqualApprox(threat.PackCost(levels, place.Depth), 1e-4f);
+		AssertArray(EncounterCatalog.EscortOf(TestFactories.Load<PackedScene>(Mage)).Select(scene => scene.ResourcePath).ToArray())
+			.ContainsExactly(TestFactories.MinionScene, TestFactories.MinionScene);
+		// The escorted warband costs most of the floor, so isolate it: the floor's first draw is then the warband.
+		using var warbandOnly = new EncounterCatalog { Packs = [warband] };
+		using var rng = GenerationRandom.Create(1, GenerationRandom.Monsters);
+		var packs = Members(warbandOnly.CreatePacks(place, threat, rng));
+		AssertInt(packs.Length).IsGreater(0);
+		foreach (var pack in packs) AssertArray(pack).ContainsExactly(party);
 	}
 
 	/// <summary>

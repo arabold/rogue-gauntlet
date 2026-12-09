@@ -11,7 +11,8 @@ using System.Linq;
 /// every deeper floor, so a realm's monsters keep returning below it. A pack fading in its own realm is still at home
 /// there; in later realms it returns. Together the returning packs hold at most <see cref="ReturningShare"/> of a floor's
 /// draw weight, so each realm's own cast keeps the upper hand however many realms lie above it. Gatekeepers, nests and mimics stay with their realm
-/// (<see cref="Realm.Encounters"/>) and never return.
+/// (<see cref="Realm.Encounters"/>) and never return. A member's escort (<see cref="MonsterDefinition.Escort"/>) joins its
+/// pack right after it, in its cost, its slots and the monsters' per-floor limits.
 /// <para>
 /// A floor where no pack is at home, such as a realm without its own cast yet, draws from <see cref="Fallback"/>
 /// instead. Runtime budget state stays local to each call.
@@ -30,14 +31,27 @@ public partial class EncounterCatalog : MobFactory
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ReturningShare { get; set; } = .25f;
 
-	/// <summary>One pack the floor may draw: its weight there (reduced for a returning pack) and what it costs there.</summary>
-	private readonly record struct Candidate(MonsterPack Pack, float Weight, float Cost, MonsterSpawnProfile[] SpawnProfiles = null);
+	/// <summary>
+	/// One pack the floor may draw: its weight there (reduced for a returning pack), what it costs there and the scenes it
+	/// spawns, its members each followed by their escorts.
+	/// </summary>
+	private readonly record struct Candidate(MonsterPack Pack, float Weight, float Cost, string[] Party = null, MonsterSpawnProfile[] SpawnProfiles = null);
 
-	/// <summary>What <paramref name="pack"/> spends of a floor budget at <paramref name="depth"/>.</summary>
+	/// <summary>What <paramref name="pack"/>, escorts included, spends of a floor budget at <paramref name="depth"/>.</summary>
 	public float Cost(MonsterPack pack, uint depth, ThreatProfile threat) => Cost(pack, depth, threat, new Loaded());
 
 	private static float Cost(MonsterPack pack, uint depth, ThreatProfile threat, Loaded loaded) =>
-		threat.PackCost(loaded.Definitions(pack).Select(definition => definition.ThreatLevel).ToArray(), depth);
+		threat.PackCost(loaded.Party(pack).Select(path => loaded.Definition(path).ThreatLevel).ToArray(), depth);
+
+	/// <summary>
+	/// The scenes that spawn around <paramref name="leader"/> wherever generation places it (<see cref="MonsterDefinition.Escort"/>),
+	/// such as a gatekeeper's guard. Each loads apart from the resource cache, like the catalog's member scenes.
+	/// </summary>
+	public static PackedScene[] EscortOf(PackedScene leader)
+	{
+		var loaded = new Loaded();
+		return leader == null ? [] : [.. DefinitionOf(leader).Escort.Select(loaded.Scene)];
+	}
 
 	/// <summary>Standard fights the ordinary monsters of the floor at <paramref name="place"/> add up to.</summary>
 	public static float FloorBudget(FloorPlace place, ThreatProfile threat) =>
@@ -88,7 +102,7 @@ public partial class EncounterCatalog : MobFactory
 		var candidates = ValidPool(place, threat, loaded, out var errors);
 		Require(errors);
 		for (int i = 0; i < candidates.Length; i++)
-			candidates[i] = ApplySpawnProfiles(candidates[i], loaded.Definitions(candidates[i].Pack), landRoomTags);
+			candidates[i] = ApplySpawnProfiles(candidates[i], candidates[i].Party.Select(loaded.Definition).ToArray(), landRoomTags);
 		var spawned = new Dictionary<string, int>();
 		var result = new List<EncounterPack>();
 		float remaining = FloorBudget(place, threat);
@@ -96,20 +110,19 @@ public partial class EncounterCatalog : MobFactory
 		while (remaining > 0 && monsters < threat.MaximumMonsters)
 		{
 			int slots = threat.MaximumMonsters - monsters;
-			var fitting = candidates.Where(candidate => candidate.Pack.Members.Length <= slots
-				&& WithinLimits(loaded.Definitions(candidate.Pack), spawned)
+			var fitting = candidates.Where(candidate => candidate.Party.Length <= slots
+				&& WithinLimits(candidate.Party.Select(loaded.Definition), spawned)
 				&& (waterSites > 0 || !LivesInWater(loaded.Definitions(candidate.Pack)))).ToArray();
 			float perSlot = threat.SlotShare * remaining / slots;
-			var drawn = Pick(fitting.Where(candidate => candidate.Cost >= perSlot * candidate.Pack.Members.Length).ToArray(), remaining, rng);
+			var drawn = Pick(fitting.Where(candidate => candidate.Cost >= perSlot * candidate.Party.Length).ToArray(), remaining, rng);
 			if (drawn.Pack == null) drawn = Pick(fitting, remaining, rng);
 			var pack = drawn.Pack;
 			if (pack == null) break;
-			var members = loaded.Definitions(pack);
-			bool inWater = LivesInWater(members);
-			result.Add(new EncounterPack(pack.Members.Select(loaded.Scene).ToArray(), inWater, drawn.SpawnProfiles));
-			foreach (var definition in members) spawned[definition.Id] = spawned.GetValueOrDefault(definition.Id) + 1;
+			bool inWater = LivesInWater(loaded.Definitions(pack));
+			result.Add(new EncounterPack(drawn.Party.Select(loaded.Scene).ToArray(), inWater, drawn.SpawnProfiles));
+			foreach (var definition in drawn.Party.Select(loaded.Definition)) spawned[definition.Id] = spawned.GetValueOrDefault(definition.Id) + 1;
 			if (inWater) waterSites--;
-			monsters += pack.Members.Length;
+			monsters += drawn.Party.Length;
 			remaining -= drawn.Cost;
 		}
 		return result;
@@ -192,7 +205,8 @@ public partial class EncounterCatalog : MobFactory
 		var candidates = Candidates(place);
 		errors.AddRange(ValidatePacks(candidates.Select(candidate => candidate.Pack), loaded));
 		if (errors.Count > 0) return [];
-		for (int i = 0; i < candidates.Length; i++) candidates[i] = candidates[i] with { Cost = Cost(candidates[i].Pack, place.Depth, threat, loaded) };
+		for (int i = 0; i < candidates.Length; i++)
+			candidates[i] = candidates[i] with { Cost = Cost(candidates[i].Pack, place.Depth, threat, loaded), Party = loaded.Party(candidates[i].Pack) };
 		float budget = FloorBudget(place, threat);
 		if (budget > 0 && !candidates.Any(candidate => candidate.Cost <= budget))
 			errors.Add($"Depth {place.Depth} has no affordable eligible pack.");
@@ -223,29 +237,37 @@ public partial class EncounterCatalog : MobFactory
 	{
 		var errors = new List<string>(pack.Validate());
 		if (pack.Members is not { Length: > 0 }) return errors;
-		foreach (string path in pack.Members.Distinct().Where(path => !_validScenes.Contains(path ?? "")))
-		{
-			if (string.IsNullOrWhiteSpace(path) || !ResourceLoader.Exists(path))
-			{
-				errors.Add($"Missing monster scene: {path}");
-				continue;
-			}
-			var problems = MonsterSceneValidator.ValidateScene(loaded.Scene(path), out string id);
-			errors.AddRange(problems.Select(error => $"{path}: {error}"));
-			if (_scenesById.TryGetValue(id, out string previous) && previous != path) errors.Add($"Duplicate monster ID '{id}': {previous} and {path}");
-			else if (problems.Length == 0)
-			{
-				_scenesById[id] = path;
-				_validScenes.Add(path);
-			}
-		}
-		// Read definitions only once every member scene loads and validates.
+		foreach (string path in pack.Members.Distinct()) ValidateScene(path, "monster", loaded, errors);
+		// Read definitions only once every member scene loads and validates; then their escorts' scenes.
+		if (errors.Count > 0) return errors;
+		foreach (string path in pack.Members.Distinct().SelectMany(path => loaded.Definition(path).Escort).Distinct())
+			ValidateScene(path, "escort", loaded, errors);
 		if (errors.Count > 0) return errors;
 		var members = loaded.Definitions(pack);
-		if (!WithinLimits(members, new Dictionary<string, int>()))
-			errors.Add($"Monster pack {pack.Id}: holds more of a monster than its MaximumPerFloor, so the pack can never spawn.");
-		if (members.Length > 1 && LivesInWater(members)) errors.Add($"Monster pack {pack.Id}: a water monster lurks alone; give it a pack of its own.");
+		if (!WithinLimits(loaded.Party(pack).Select(loaded.Definition), new Dictionary<string, int>()))
+			errors.Add($"Monster pack {pack.Id}: holds more of a monster, escorts included, than its MaximumPerFloor, so the pack can never spawn.");
+		if (loaded.Party(pack).Length > 1 && LivesInWater(members))
+			errors.Add($"Monster pack {pack.Id}: a water monster lurks alone; give it a pack of its own and no escort.");
 		return errors;
+	}
+
+	/// <summary>Checks one member or escort scene once per loaded catalog: it exists, validates and claims a unique monster ID.</summary>
+	private void ValidateScene(string path, string role, Loaded loaded, List<string> errors)
+	{
+		if (_validScenes.Contains(path ?? "")) return;
+		if (string.IsNullOrWhiteSpace(path) || !ResourceLoader.Exists(path))
+		{
+			errors.Add($"Missing {role} scene: {path}");
+			return;
+		}
+		var problems = MonsterSceneValidator.ValidateScene(loaded.Scene(path), out string id);
+		errors.AddRange(problems.Select(error => $"{path}: {error}"));
+		if (_scenesById.TryGetValue(id, out string previous) && previous != path) errors.Add($"Duplicate monster ID '{id}': {previous} and {path}");
+		else if (problems.Length == 0)
+		{
+			_scenesById[id] = path;
+			_validScenes.Add(path);
+		}
 	}
 
 	private static void Require(IReadOnlyCollection<string> errors)
@@ -320,5 +342,8 @@ public partial class EncounterCatalog : MobFactory
 		}
 
 		public MonsterDefinition[] Definitions(MonsterPack pack) => pack.Members.Select(Definition).ToArray();
+
+		/// <summary>The scenes <paramref name="pack"/> spawns: each member followed by its escort; an escort's own escort is ignored.</summary>
+		public string[] Party(MonsterPack pack) => [.. pack.Members.SelectMany(path => Definition(path).Escort.Prepend(path))];
 	}
 }

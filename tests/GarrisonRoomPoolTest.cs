@@ -59,7 +59,9 @@ public class GarrisonRoomPoolTest
 			using var encounterRng = GenerationRandom.Create(generator.Seed, GenerationRandom.Monsters);
 			var packs = encounters.CreatePacks(generator.CurrentPlace, level.ThreatProfile, encounterRng);
 			int replaced = gatekeeperFloor ? 1 : nestFloor ? MapGenerator.NestsPerFloor : 0;
-			AssertInt(generator.EnemySpawnPoints.Count).IsEqual(replaced + packs.Skip(replaced).Sum(pack => pack.Members.Length));
+			// The gatekeeper brings its escort into the pack's place it takes.
+			int escort = gatekeeperFloor ? EncounterCatalog.EscortOf(generator.Floor.Encounter.Gatekeeper).Length : 0;
+			AssertInt(generator.EnemySpawnPoints.Count).IsEqual(replaced + escort + packs.Skip(replaced).Sum(pack => pack.Members.Length));
 			var ordinary = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:") && !generator.Floor.IsNest(spawn));
 			foreach (var pack in ordinary.GroupBy(spawn => spawn.PersistentId[..spawn.PersistentId.LastIndexOf(':')]))
 			{

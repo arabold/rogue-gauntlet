@@ -286,15 +286,16 @@ public sealed class GeneratedFloor
 	/// A spot for one more pack member near <paramref name="anchor"/>: walkable for a monster's body, in the anchor's room
 	/// (or corridor), within <paramref name="radius"/> and at least <paramref name="spacing"/> from every member already
 	/// placed. Like the anchor, it stays off props and decoration and out of the spawn clearances. Rings widen outward from
-	/// a random start angle; false when the room has no space left that close.
+	/// a random start angle, from <paramref name="inner"/> (or one spacing) away, such as a gatekeeper's escort around the
+	/// clearance its fight keeps; false when the room has no space left that close.
 	/// </summary>
 	public bool TryPlacePackMember(Vector3 anchor, IReadOnlyList<Vector3> pack, float radius, float spacing,
-		RandomNumberGenerator rng, out Vector3 point)
+		RandomNumberGenerator rng, out Vector3 point, float inner = 0)
 	{
 		int room = RoomIdAt(anchor);
 		RefreshPropTiles();
 		float start = rng.Randf() * Mathf.Tau;
-		for (float ring = spacing; ring <= radius; ring += spacing * .5f)
+		for (float ring = Mathf.Max(spacing, inner); ring <= radius; ring += spacing * .5f)
 		{
 			int samples = Mathf.Max(6, Mathf.CeilToInt(Mathf.Tau * ring / spacing));
 			for (int i = 0; i < samples; i++)

@@ -255,7 +255,22 @@ public sealed class EnemyContext
 
 		GameDebug.Ai($"{Actor.Name} has spotted {target.Name}");
 		SetTarget(target);
+		AlertAllies(target);
 		return true;
+	}
+
+	/// <summary>
+	/// Unaware allies this monster can see within its profile's <see cref="EnemyBehaviorProfile.AlertRadius"/> turn on
+	/// <paramref name="target"/> too. They take it as noticed, not spotted, so the alert goes no further.
+	/// </summary>
+	private void AlertAllies(Node3D target)
+	{
+		float radius = Profile.AlertRadius;
+		if (radius <= 0) return;
+		foreach (var ally in Allies)
+			if (ally != Actor && ally is EnemyBase { EnemyBehaviorComponent: { IsUnaware: true } behavior }
+				&& ally.GlobalPosition.DistanceTo(Actor.GlobalPosition) <= radius && CanSee(ally))
+				behavior.NoticeAttacker(target);
 	}
 
 	/// <summary>Sets the chase target and records where it was seen.</summary>

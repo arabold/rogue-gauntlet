@@ -163,7 +163,7 @@ def floor_packs(depth):
     """
     eligible = M.eligible_packs(depth)
     costs = [M.pack_units(p, depth) for p in eligible]
-    members = [[monster_at(a, M.authored_depth(depth)) for a in p["members"]] for p in eligible]
+    members = [[monster_at(a, M.authored_depth(depth)) for a in M.party(p)] for p in eligible]
     return costs, members, [p["weight"] for p in eligible]
 
 
@@ -596,7 +596,7 @@ def run(name, skill_name, rng):
                 return d
         packs = compose_floor(d, rng)
         if M.is_gatekeeper_floor(d):
-            packs.append([monster_at("boss", d)])
+            packs.append(gatekeeper_party(d))
         for pack in packs:
             while state["hp"] < 0.6 * h.hp and food > 0:
                 state["hp"] = min(h.hp, state["hp"] + M.food_heal())
@@ -643,10 +643,18 @@ def packs_cost(name, depth, skill, rng, floors):
     return lost / floors, state.get("casts", 0) / max(1, fights)
 
 
+def gatekeeper_party(depth):
+    """The gatekeeper, authored for its own floor, and its escort of the realm's ordinary monsters."""
+    return [monster_at("boss", depth)] + [monster_at(a, M.authored_depth(depth)) for a in M.gatekeeper_escort(depth)]
+
+
 def boss_cost(name, depth, skill, rng, fights):
-    """Mean share of max health a gatekeeper takes from a hero who arrives with full mana and one floor's bolts."""
+    """
+    Mean share of max health a gatekeeper and its escort take from a hero who arrives with full mana and one floor's
+    bolts.
+    """
     h = hero_at(name, depth)
-    boss = [monster_at("boss", depth)]
+    boss = gatekeeper_party(depth)
     return sum(health_lost(h, {"potions": [], "mana": h.mana, "bolts": poisson(rng, M.bolts_found(depth))}, boss, skill, rng)
                for _ in range(fights)) / fights
 

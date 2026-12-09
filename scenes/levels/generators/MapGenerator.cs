@@ -629,8 +629,9 @@ public partial class MapGenerator : Node3D
 	/// <summary>
 	/// Places the floor's packs and applies its plan. Each pack's first member takes a spawn point spaced from every
 	/// other pack; the rest stand around it in the same room. The gatekeeper takes the first pack's place at its resolved
-	/// site (or at the first picked point when it has neither a marker nor a fit), and the first two packs of a nest
-	/// floor become nests. Water packs lurk in the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
+	/// site (or at the first picked point when it has neither a marker nor a fit), its escort around it once the packs
+	/// stand (<see cref="PlaceGatekeeperEscort"/>), and the first two packs of a nest floor become nests. Water packs lurk
+	/// in the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
 	/// </summary>
 	private void GenerateEnemySpawnPoints()
 	{
@@ -711,7 +712,32 @@ public partial class MapGenerator : Node3D
 				if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", new Transform3D(heading, point));
 			}
 		}
+		PlaceGatekeeperEscort(plan, spawnPoints);
 		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
+	}
+
+	/// <summary>
+	/// Stands the gatekeeper's escort (<see cref="MonsterDefinition.Escort"/>) on a ring just outside the clearance its fit
+	/// keeps for the fight, in its room, so the escort guards the edge of the arena instead of crowding the gatekeeper.
+	/// Like the gatekeeper it is outside the floor's pack budget; an escort without space is dropped.
+	/// </summary>
+	private void PlaceGatekeeperEscort(EncounterPlan plan, List<Vector3> spawnPoints)
+	{
+		if (Floor.GatekeeperSpawn is not { } gatekeeper) return;
+		var escort = EncounterCatalog.EscortOf(plan.Gatekeeper);
+		float arena = plan.GatekeeperFit?.MinimumClearance ?? 0;
+		var site = gatekeeper.GlobalTransform;
+		for (int e = 0; e < escort.Length; e++)
+		{
+			string id = $"{plan.GatekeeperId}:escort:{e}";
+			if (!Floor.TryPlacePackMember(site.Origin, spawnPoints, arena + PackRadius, PackSpacing, _random.Encounters, out var point, arena))
+			{
+				GD.PushWarning($"{id}: no room beside the gatekeeper; it spawns without this escort.");
+				continue;
+			}
+			spawnPoints.Add(point);
+			AddEnemySpawnPoint(escort[e], id, new Transform3D(site.Basis, point));
+		}
 	}
 
 	/// <summary>Reachable room anchors with space around them before ordinary packs claim the floor, by room tag.</summary>

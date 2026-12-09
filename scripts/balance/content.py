@@ -420,6 +420,17 @@ def _definition_of(scene: str):
     return f.follow(ref) if isinstance(ref, R.Ref) else None
 
 
+def _escort(scene: str) -> list[str]:
+    """The monster scenes that spawn around the monster in `scene` (its definition's `Escort`)."""
+    found = _definition_of(scene)
+    return list(found[0].get(found[1], "Escort", []) or []) if found else []
+
+
+def _party(scenes) -> list[str]:
+    """A pack's member scenes, each followed by its escort, as the game spawns them; an escort's own escort is ignored."""
+    return [path for scene in scenes for path in [scene, *_escort(scene)]]
+
+
 def _member(scene: str) -> tuple[str, str]:
     """A pack member's name and archetype."""
     found = _definition_of(scene)
@@ -451,23 +462,23 @@ def encounters(match=None) -> Group:
     """
     Each realm's packs against the model's (`params.PACKS`, which floor costs and the XP ladder come from). Packs live in
     the encounter catalog, each placed in the realms it belongs to (`MonsterPack.Placements`). A placement matches the
-    model pack with the same archetypes and takes its weight and its window: from the realm floor where the model's pack
+    model pack with the same archetypes, escorts included, and takes its weight and its window: from the realm floor where the model's pack
     starts to where it ends. A realm may introduce a pack later than the model does (the spider on the Garrison's third
     floor), so only a placement starting too early is off. An open window keeps the pack returning below its realm at the
     placement's `AfterwardsWeight`; one the model ends returns nowhere. Its monsters must be authored for the realm's
-    middle floor, and its gatekeeper (`Realm.Encounters`) for its last.
+    middle floor, and its gatekeeper (`Realm.Encounters`) for its last, with the escort `params.GATEKEEPER_ESCORTS` plans.
     """
     g = Group("Encounters", headers=["realm", "pack", "members", "weight", "derived", "depths", "derived"])
     model = {}
     for p in P.PACKS:
-        key = tuple(sorted(p["members"]))
+        key = tuple(sorted(M.party(p)))
         if key in model:
             raise SystemExit(f"params.PACKS: {model[key]['name']} and {p['name']} have the same members")
         model[key] = p
     placed = _placements()
     if (floors := [realm["last"] - realm["first"] + 1 for realm in W.realms()]) != P.REALMS:
         g.note(f"the atlas's realms have {floors} floors; params.REALMS plans {P.REALMS}")
-    for realm in W.realms():
+    for number, realm in enumerate(W.realms(), 1):
         name, first, last = realm["id"], realm["first"], realm["last"]
         selected = _selected(realm["file"].path, match)
         entries = [entry for entry in placed[realm["tag"]] if selected or _selected(entry[0].path, match)]
@@ -484,11 +495,16 @@ def encounters(match=None) -> Group:
             ef, es = realm["file"].follow(encounters_ref)
             gatekeeper = ef.get(es, "GatekeeperScene")
             if isinstance(gatekeeper, R.Ref):
-                notes.append(_authored_for(name, ef.ext_path(gatekeeper.id), last))
+                scene = ef.ext_path(gatekeeper.id)
+                notes.append(_authored_for(name, scene, last))
+                escort = sorted(_member(path)[1] for path in _escort(scene))
+                if escort != sorted(planned := P.GATEKEEPER_ESCORTS.get(number, [])):
+                    notes.append(f"{name}: its gatekeeper's escort ({', '.join(escort) or 'none'}) is not the model's "
+                                 f"({', '.join(planned) or 'none'}); change its Escort or params.GATEKEEPER_ESCORTS")
         for note in filter(None, notes):
             g.note(note)
         for pf, ls, paths in entries:
-            members = [_member(path) for path in paths]
+            members = [_member(path) for path in _party(paths)]
             counts = Counter(member for member, _ in members)
             shown = ", ".join(f"{member} x{n}" if n > 1 else member for member, n in counts.items())
             pack = model.get(tuple(sorted(a for _, a in members)))
@@ -522,7 +538,7 @@ def encounters(match=None) -> Group:
         for p in P.PACKS:
             lo, hi = _window(p, first, last)
             if lo <= hi and not matched[p["name"]]:
-                g.note(f"{name}: no pack of the model's {p['name']} ({', '.join(p['members'])}), "
+                g.note(f"{name}: no pack of the model's {p['name']} ({', '.join(M.party(p))}), "
                        f"which spawns at depths {lo}-{hi}")
             elif matched[p["name"]] > 1:
                 g.note(f"{name}: {matched[p['name']]} placements are the model's {p['name']}; "

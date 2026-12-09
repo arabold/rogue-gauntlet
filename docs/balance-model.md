@@ -353,8 +353,9 @@ archetype marks the gatekeeper bonus. `simulate.py monster` evaluates proposed s
 
 A floor spends a budget of standard fights (`FLOOR["budget"]`, rising with depth) on **packs**, not single monsters, so
 roles appear together. Rats lead: rat packs from depth 1 and hordes from depth 2, with fodder pairs, lone standards,
-patrols (standard and fodder), sentries (a shooter) and, from depth 3, warbands (two standards and a caster who heals
-them); guard posts (brute and shooter) and vanguards (brute, standard and shooter) join from depth 4, and deeper realms
+patrols (standard and fodder), sentries (a shooter) and, from depth 4, the Garrison's escorted warbands (two standards
+and a caster who heals them, with the caster's two fodder); guard posts (brute and shooter) and vanguards (brute,
+standard and shooter) join from depth 4, later realms bring warbands without an escort, and deeper realms
 add lone fodder, standard pairs and trios, lone swarmers, swarmer pairs and fodder trios. Each pack has a depth range in
 `params.PACKS`. Gatekeeper floors spend a share of the budget (`boss_budget_share`), then the gatekeeper. The simulator
 fills a floor as the game does: it draws by weight among the eligible packs that the remaining budget affords and the
@@ -364,6 +365,13 @@ the budget left per free slot, and the rest only when none does, so cheap monste
 for stronger ones. All three are written to the threat profile. The game also
 skips packs that would take a monster past its `MaximumPerFloor` (the Nymph: one a floor); the model's packs are
 archetypes and do not see that, so a Prison floor may leave up to a lone Nymph's cost unspent that the model spends.
+
+Some leaders bring an **escort** (`MonsterDefinition.Escort`): monsters that spawn around them wherever a floor places
+them. A model pack lists its escort (`escort` in `params.PACKS`), which counts in its cost, its XP and the floor's
+monster slots like its members (`model.party`). The Skeleton Mage brings two fodder, so the escorted warband costs more
+than a depth-3 floor spends and debuts on depth 4. A realm's gatekeeper may bring one too (`params.GATEKEEPER_ESCORTS`:
+the Forsaken Warden's two fodder), outside the floor's pack budget like the gatekeeper, so the gatekeeper floor's share
+pays for it and the gatekeeper's fight includes it.
 
 A pack costs `(N + 1) / 2` times its members fought alone (`model.group_factor`): the hero kills them one by one while
 the rest keep attacking. The simulator's group fights match that within 10% for swarms, fodder and mixed melee; packs
@@ -511,12 +519,13 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   archetype's `radius`, which spells are priced on: today the Gelatinous Cube and the Stone Golem.
 - **Encounters** are the pack placements in the encounter catalog (`MonsterPack.Placements`, one per realm a pack
   belongs to), while the model's floor costs and XP ladder come from `params.PACKS`. Each pack's member scenes name
-  their definitions, and their archetypes match the placement to the model pack with the same members. The placement
+  their definitions, and their archetypes, escorts included, match the placement to the model pack with the same
+  members and escort. The placement
   takes that pack's `Weight` and its depth window, clamped to the realm's floors, as `FirstFloor` and `LastFloor`; a
   window the model ends inside the realm also takes no `AfterwardsWeight`. These must match exactly. A realm pack the
   model lacks, and a model pack the realm's depths should hold but the realm lacks, are reported, and so is a member or
-  gatekeeper whose `BalanceDepth` is not the realm's middle or last floor, and so are realms whose floor counts differ
-  from `params.REALMS`.
+  gatekeeper whose `BalanceDepth` is not the realm's middle or last floor, a gatekeeper whose escort is not the one
+  `params.GATEKEEPER_ESCORTS` plans, and realms whose floor counts differ from `params.REALMS`.
 - **Weapons** get their kind from their attack style (`MagicStaff` decides wand or staff by hands) and their target
   from `Tier`. A combo's average damage and duration scales count toward the hit and the seconds per attack, so
   `derive` writes the base damage range and `PerformDuration` that reproduce the kind's hit and rhythm, and the kind's
