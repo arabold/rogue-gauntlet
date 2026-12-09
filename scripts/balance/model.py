@@ -481,7 +481,7 @@ def monster(archetype: str, depth: float) -> Monster:
     """
     Target stats of an archetype authored for `depth`. Health is sized in the expected reference hero's hits (its
     found weapon, `expected_weapon`), at least `min_hits` of the heaviest class blow for every archetype but the
-    gatekeeper.
+    gatekeeper: the archetype's own, else the shared `STANDARD` one.
     """
     a = P.ARCHETYPES[archetype]
     ref_hit = hero("reference", depth).hit
@@ -489,7 +489,7 @@ def monster(archetype: str, depth: float) -> Monster:
     per_swing = net_hit(*spread_range(ref_hit, weapon_spread("sword_1h")), armor)
     hp = a["hp"] * lerp(P.STANDARD["hits_to_kill"], depth) * per_swing
     if archetype != "boss":
-        hp = max(hp, P.STANDARD["min_hits"] * heaviest_hit(depth))
+        hp = max(hp, a.get("min_hits", P.STANDARD["min_hits"]) * heaviest_hit(depth))
     return Monster(archetype=archetype, depth=depth,
                    hp=hp,
                    armor=armor, hit=a["damage"] * standard_hit(depth), cycle=a["cycle"], kind=a["kind"],

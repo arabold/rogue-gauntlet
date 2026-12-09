@@ -59,6 +59,7 @@ public partial class DeathComponent : Node
 			effect.ResetPhysicsInterpolation();
 		}
 
+		if (definition != null) SignalBus.EmitMonsterDefeated(definition.DisplayName);
 		// Drop loot and announce rewards without depending on a specific player lookup.
 		if (RewardsEnabled)
 		{

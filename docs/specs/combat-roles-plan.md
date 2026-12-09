@@ -61,10 +61,10 @@ This slice applies the generator and spender model from Diablo III and IV: missi
   - The ratchet: `derive` only ever cuts, so retuning needs the authored values back first.
   - The numbers: most spells cost 49–74 mana from level 2, and Fireball costs 29, 55, 61, 68 and 74.
 - **Hand trims** for spells whose fit kept too little per hit:
-  - Meteor: two meteors in one wave.
+  - Brimstone: two meteors in one wave.
   - Rockfall: one rock in two waves.
   - Ice Wall: lasts 3 s (was 6).
-  - Frost Nova: one pulse at every level, freezing 1–1.8 s (was 1.5–3).
+  - Flash Freeze: one pulse at every level, freezing 1–1.8 s (was 1.5–3).
 - **Cast time:** the model's cast is 0.36 s.
 - **New `derive` group:** `spells` writes `ManaCostByLevel` and the fitted damage. `weapons` writes `ManaOnHit`, and `classes` writes `ManaRegenRate`.
 
@@ -73,7 +73,7 @@ Measured with `simulate.py parity`:
 - **Single target:** missiles plus Fireball deal 75–88% of a sword's damage per second.
 - **Gatekeeper floors:** the Mage is the weakest class there, at 1.06–1.19 of the class mean. Slice 4 addresses this.
 
-**Regression, reverted by part 4a:** monsters cast these same spell resources, so their counts, waves, freezes and mana costs changed with the hero's: the Skeleton Mage afforded one Fireball per pool instead of four, the Troll's Rockfall lost strikes, and the Sorceress's and Vampire's Frost Nova freezes were shorter.
+**Regression, reverted by part 4a:** monsters cast these same spell resources, so their counts, waves, freezes and mana costs changed with the hero's: the Skeleton Mage afforded one Fireball per pool instead of four, the Troll's Rockfall lost strikes, and the Sorceress's and Vampire's Flash Freeze freezes were shorter.
 
 ## Slice 4: one monster or a pack (implemented)
 
@@ -82,8 +82,8 @@ Playtests showed area spells crushing hordes but wasting mana and time on a lone
 | Spells | One monster vs a pack |
 | --- | --- |
 | Fireball, Ice Lance, Lightning Orb (level 3+) | 15–19% |
-| Meteor, Fire Serpent | 20–22% |
-| Novas, storms, Tremor, Chain Lightning | 33% |
+| Brimstone, Fire Serpent | 20–22% |
+| Ring of Fire, Flash Freeze, storms, Tremor, Chain Lightning | 33% |
 | Rockfall | 45% |
 
 **Goal:** every hero attack keeps a single-target floor and still pays off on packs. It follows three patterns from other games:
@@ -99,7 +99,7 @@ Two rules hold throughout:
 
 Monsters no longer share the hero's spell resources or use mana, so the hero-only rules below never reach a monster. The rules now live in [weapon attacks](../weapon-attack-system.md#shared-spell-definitions).
 - **Resources:** 15 monster spells in the monster folders, named `<monster>_<spell>_spell.tres` like Medusa's.
-  - The 8 attack spells (two Fireballs, two Frost Novas, Ice Lance, Chain Lightning, Rockfall, Tremor) each have a `_spell.tscn` on the hero's base and visual and a `_combat.tres` holding the committed values (`HEAD` before slice 3) at level 1. Their damage scale is 1: a monster's hit is its action's damage.
+  - The 8 attack spells (two Fireballs, two Flash Freezes, Ice Lance, Chain Lightning, Rockfall, Tremor) each have a `_spell.tscn` on the hero's base and visual and a `_combat.tres` holding the committed values (`HEAD` before slice 3) at level 1. Their damage scale is 1: a monster's hit is its action's damage.
   - The 7 effect spells (Regenerate, Healing Light, Rage, Haste) carry their effect, buff and cast inline. The shared Healing Light and Haste, which only monsters used, are gone.
   - Every monster spell has its own cast timing, one level and no mana cost. The validator rejects a hero spell on a monster.
 - **No mana:** `MonsterSpellAction.PaysMana` and `Level`, `MonsterDefinition.MaxMana` and `ManaRegenPerSecond`, `EnemyBase.ManaComponent` and the `ManaComponent` node in 7 scenes are removed.
@@ -112,7 +112,7 @@ Monsters no longer share the hero's spell resources or use mana, so the hero-onl
 The rules now live in [weapon attacks](../weapon-attack-system.md#shared-spell-definitions) and [special bolts](../weapon-attack-system.md#special-bolts).
 - **Reach to the body's edge:** `AreaSpellTargets.Reaches` measures every spell contact flat to the target's body edge (`EnemyBase.BodyRadius`, the hero's 0.5 m capsule): captures, strikes, rings, Hailstorm shards, Fire Serpent touches, Ice Wall and Chain Lightning hops. They used to measure to the centre, some in 3D. An ant's or snake's tail is still missed beyond its body circle.
 - **Direct hits and splash:**
-  - `TargetedSpellDefinition.SplashDamageScale` is the share every other monster in a strike's `HitRadius` takes. Its default is 1, so monster spells keep their full splash; the hero's Fireball, Ice Lance, Lightning Orb, Meteor and Rockfall author 0.5.
+  - `TargetedSpellDefinition.SplashDamageScale` is the share every other monster in a strike's `HitRadius` takes. Its default is 1, so monster spells keep their full splash; the hero's Fireball, Ice Lance, Lightning Orb, Brimstone and Rockfall author 0.5.
   - A strike on a point strikes directly the monster whose body edge lies within `StrikeRadius` (0.4 m) of it, the nearest if several. A Fireball's direct hit is what its projectile touches.
   - A direct hit lands as a projectile, so rear hits and Exposed count, but keeps its strike's defenses: a strike is escaped, not dodged through. The hero has no hit zones, so monster spells land as before.
   - `Projectile.SplashDamageScale` replaces the distance falloff: the blast bolt authors 0.5, the slime and cube globs keep their full lob landing.
@@ -132,7 +132,7 @@ The game already had both halves, rear hits and poise with a visible bar on gate
 
 **Exposed: direct hits land as rear hits.**
 - **The mark:** `exposed.tres`, named by `HitVulnerabilityProfile.Exposed`, so only actors with hit zones can be exposed and the hero never is. A contact carries `DamageContext.ExposeSeconds`; the hurtbox applies the mark with itself as the source after an undefended contact deals damage, so it outlives the spell, refreshes and never stacks. A guard that blocks the nova keeps the monster unmarked.
-- **Who applies it:** every hero area spell through one `ExposeSeconds` (4 s) on `AreaDamageDefinition` (Fire Nova, Frost Nova, Tremor, Stone Spears, Gust, Thunderstorm) and `LingeringAreaDefinition` (Hailstorm, Fire Serpent and Ice Wall, refreshed by each shard, touch and repel). Monster definitions leave it 0. One duration rather than one per level: levels already grow damage and reach.
+- **Who applies it:** every hero area spell through one `ExposeSeconds` (4 s) on `AreaDamageDefinition` (Ring of Fire, Flash Freeze, Tremor, Stone Spears, Gust, Thunderstorm) and `LingeringAreaDefinition` (Hailstorm, Fire Serpent and Ice Wall, refreshed by each shard, touch and repel). Monster definitions leave it 0. One duration rather than one per level: levels already grow damage and reach.
 - **What it does:** a direct hit (`DirectMelee` or `Projectile` delivery) on an exposed monster is classified as a rear hit, so today's shared profile gives ×1.5 damage and ×2 poise damage. A real rear hit is still one, a sneak attack still wins, the staggered ×1.5 applies on top, and a raised guard still blocks ([revisited](../development-roadmap.md#combat-design-to-revisit) with the roster).
 - **No new tag:** since part 4b every direct hit, a strike's and a hop's included, is delivered as `Projectile` and every splash, ring, shard and touch as `AreaImpact`, so delivery alone tells them apart and the spell that marks never benefits from its own mark.
 - **Feedback:** boosted hits show the rear damage number and the doubled hit-stop; the trace records `exposed`; the spell tooltips say "Exposes for 4 s: direct hits land as from behind". The mark shows on the monster's floating health bar, which turns the orange of the rear-hit numbers (`FloatingHealthBar.HurtBox`, the theme's `ExposedHealthFill` variations), like Diablo IV's Vulnerable bar. The bar always shows by then, since the contact that marks also deals damage. A world look was tried and dropped: a halo distracted, a floor ring would read as an attack warning, freeze and chill own the surface, and KayKit has no dizzy clip (which would misread as stunned).
@@ -155,14 +155,14 @@ The prices now live in the [balance model](../balance-model.md#gear).
   - **Bolts:** a piercing bolt passes on to each other monster at `line` odds (0.25, unmeasured), up to two. A triple's side bolts strike a lone monster only when they pass within reach of its body at 6 m, which they do not. The average bolt is 1.34 crossbow hits on one monster and 1.77 on a pack of three.
   - `simulate.py spells` (new) runs the Mage through every realm with each damaging spell in turn.
 - **Prices:** still on a pack of 3. `audit` adds the lone columns, on a standard monster and on a gatekeeper, and notes every level below `MAGIC["lone"]`: 50% for aimed spells, 40% for area spells with their mark.
-- **Derive:** the authored damage scales are restored from `HEAD` and the spells derived again. `budget` moved from 0.12 to 0.115, which puts the Mage at 0.93–1.07 of the class mean, and every spell within about 10% of it (Meteor the weakest at 1.02–1.10, Chain Lightning the strongest at 0.89–1.00). `derive` now prices mana on the damage it writes, so one run settles.
+- **Derive:** the authored damage scales are restored from `HEAD` and the spells derived again. `budget` moved from 0.12 to 0.115, which puts the Mage at 0.93–1.07 of the class mean, and every spell within about 10% of it (Brimstone the weakest at 1.02–1.10, Chain Lightning the strongest at 0.89–1.00). `derive` now prices mana on the damage it writes, so one run settles.
 - **Melee in packs:** `cleave` on every melee kind but the spear, from ten floor playtests rather than arena traces: 1.45 for the one-handed axe over 164 landed swings, other kinds by their arc and reach (dagger 1.35, two-handed sword 1.5). Every class's realm cost is now within 10% of the mean.
 - **Tests:** the kobold shaman's chain strikes a lone hero once, and a piercing bolt stops at a wall with pierces to spare. Each fails with its guard removed.
 - **Docs:** [balance model](../balance-model.md) (spell pricing, Exposed, gatekeeper poise, cleave, the average bolt), and each monster's spells in the [monster catalog](../monster-catalog/README.md).
-- **Scripted playtest:** a level-1 Mage with a wand, casting whenever it can afford to and firing missiles otherwise, fought three Skeleton Warriors and the Forsaken Warden in the combat harness with each of the 15 damaging spells of all four elements. Missiles landed exposed hits after every area spell but Fire Nova and Tremor on the pack, whose warriors guarded the ring, and after no aimed spell. The Warden blocked about 40% of the missiles and never broke: its meter fell at most to 36 of 80, after Frost Nova. The simulator's gatekeeper staggers are not borne out yet, as it leaves out poise regeneration (25 a second after 3 s without poise damage) and prices the gatekeeper's guard at 25%.
+- **Scripted playtest:** a level-1 Mage with a wand, casting whenever it can afford to and firing missiles otherwise, fought three Skeleton Warriors and the Forsaken Warden in the combat harness with each of the 15 damaging spells of all four elements. Missiles landed exposed hits after every area spell but Ring of Fire and Tremor on the pack, whose warriors guarded the ring, and after no aimed spell. The Warden blocked about 40% of the missiles and never broke: its meter fell at most to 36 of 80, after Flash Freeze. The simulator's gatekeeper staggers are not borne out yet, as it leaves out poise regeneration (25 a second after 3 s without poise damage) and prices the gatekeeper's guard at 25%.
 
 **Left open** (in the [roadmap](../development-roadmap.md#combat-design-to-revisit)):
-- **Meteor alone:** two strikes a wave, of which one monster takes one; it keeps 29% of its pack worth at every level.
+- **Brimstone alone:** two strikes a wave, of which one monster takes one; it keeps 29% of its pack worth at every level.
 - **Fireball alone:** its side shots miss a monster 6 m away, as the projectile reaches only 0.2 m; 39–43% from level 2.
 - **Area spells' damage:** the mark and crowd control fill much of the cap, so area spells keep little raw damage, and Ice Wall's first level only a token hit.
 - **Unmeasured inputs:** `ENGAGEMENT["ranged"]`, `EXPOSED["follow"]`, `BOLTS["line"]` and the push-to-poise rate.

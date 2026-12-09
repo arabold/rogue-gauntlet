@@ -104,11 +104,22 @@ public class FountainTest
 
 		player.HealthComponent.TakeDamage(player.HealthComponent.MaxHealth / 2);
 		player.ManaComponent.SetMana(0, player.ManaComponent.MaxMana);
-		AssertBool(Drink(health, context)).IsTrue();
-		AssertFloat(player.HealthComponent.CurrentHealth).IsEqual(player.HealthComponent.MaxHealth);
-		AssertFloat(player.ManaComponent.CurrentMana).IsEqual(0);
-		AssertBool(Drink(mana, context)).IsTrue();
-		AssertFloat(player.ManaComponent.CurrentMana).IsEqual(player.ManaComponent.MaxMana);
+		var said = new List<string>();
+		SignalBus.PlayerStatusMessageEventHandler listen = (message, _) => said.Add(message);
+		SignalBus.Instance.PlayerStatusMessage += listen;
+		try
+		{
+			AssertBool(Drink(health, context)).IsTrue();
+			AssertFloat(player.HealthComponent.CurrentHealth).IsEqual(player.HealthComponent.MaxHealth);
+			AssertFloat(player.ManaComponent.CurrentMana).IsEqual(0);
+			AssertBool(Drink(mana, context)).IsTrue();
+			AssertFloat(player.ManaComponent.CurrentMana).IsEqual(player.ManaComponent.MaxMana);
+		}
+		finally { SignalBus.Instance.PlayerStatusMessage -= listen; }
+		// Each drink tells the hero what the water does to them.
+		AssertString(health.Blessing.DrinkMessage).IsNotEmpty();
+		AssertString(mana.Blessing.DrinkMessage).IsNotEmpty();
+		AssertArray(said).Contains(health.Blessing.DrinkMessage, mana.Blessing.DrinkMessage);
 
 		player.HealthComponent.TakeDamage(1);
 		AssertBool(health.IsDrained).IsTrue();

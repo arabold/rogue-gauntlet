@@ -431,7 +431,7 @@ public partial class CombatHarness : CanvasLayer
 	private const float TokenHit = 0.01f;
 
 	/// <summary>
-	/// Stuns every living spawned monster for <paramref name="seconds"/>, shown as <paramref name="look"/>, as Frost Nova's
+	/// Stuns every living spawned monster for <paramref name="seconds"/>, shown as <paramref name="look"/>, as Flash Freeze's
 	/// freeze does after its hit; a repeat refreshes it.
 	/// </summary>
 	private bool HoldMonsters(StatusCondition look, float seconds)

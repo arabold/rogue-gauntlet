@@ -10,7 +10,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Targeted deliveries preserve owner selection and delayed-hit cancellation, strike one monster directly and splash the
-/// rest, and reach to the body's edge. Cases cover the delivery kinds whose code paths differ; Rockfall and Meteor share
+/// rest, and reach to the body's edge. Cases cover the delivery kinds whose code paths differ; Rockfall and Brimstone share
 /// the strike path and differ only in their falling visual.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
@@ -41,7 +41,7 @@ public partial class TargetedSpellTest
 
 	[TestCase("Fireball")]
 	[TestCase("Lightning Orb")]
-	[TestCase("Meteor")]
+	[TestCase("Brimstone")]
 	public async Task MovingAwayOrCancelingPreventsDelayedHits(string name)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -188,7 +188,7 @@ public partial class TargetedSpellTest
 	}
 
 	[TestCase("Rockfall")]
-	[TestCase("Meteor")]
+	[TestCase("Brimstone")]
 	public async Task FallingStrikesAimOnceAtATargetAndDamageWhenTheyLand(string name)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -229,7 +229,7 @@ public partial class TargetedSpellTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var target = await SpawnTarget(runner, new Vector3(0, 0, -3));
-		AssertBool(TestFactories.CastSpell(harness, "Meteor", 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Brimstone", 1)).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 3);
 		// Monster moves 1.5m sideways while the meteor is in flight; still within the 2.5m impact blast.
 		target.GlobalPosition = new Vector3(1.5f, 0, -3);

@@ -11,6 +11,8 @@ public abstract partial class FountainBlessing : Resource
 	[Export] public string DrinkLabel { get; set; } = "Drink";
 	/// <summary>Optional burst on the drinker after a successful drink.</summary>
 	[Export] public WorldEffectDefinition DrinkEffect { get; set; }
+	/// <summary>What the hero's log says as they drink: what the water does to them, not what it restores. Empty stays silent.</summary>
+	[Export] public string DrinkMessage { get; set; } = "";
 
 	public abstract bool CanBenefit(Player drinker);
 

@@ -7,8 +7,8 @@
 
 [resource]
 script = ExtResource("script")
-DisplayName = "Meteor"
-ItemTitle = "of Meteors"
+DisplayName = "Brimstone"
+ItemTitle = "of Brimstone"
 Element = 1
 SpellScene = ExtResource("scene")
 ManaCostByLevel = PackedFloat32Array(48, 58, 66, 74, 81)

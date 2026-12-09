@@ -11,9 +11,9 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class SpellDefinition : Resource
 {
-	/// <summary>The player-facing spell name, e.g. "Meteor".</summary>
+	/// <summary>The player-facing spell name, e.g. "Brimstone".</summary>
 	[Export] public string DisplayName { get; set; } = "";
-	/// <summary>The item-name tail of a weapon that carries the spell, e.g. "of Meteors".</summary>
+	/// <summary>The item-name tail of a weapon that carries the spell, e.g. "of Brimstone".</summary>
 	[Export] public string ItemTitle { get; set; } = "";
 	/// <summary>The spell's element, which also colors the carrying weapon's missiles; None for a spell that deals none.</summary>
 	[Export] public DamageElement Element { get; set; }

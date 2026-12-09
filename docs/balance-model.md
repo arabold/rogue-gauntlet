@@ -200,7 +200,7 @@ stronger two-handed weapon than its best one-handed one.
     Lightning spends a hop each time it returns through the caster. The effects below reach only the monsters a
     contact carrying the effect list lands on: an aimed spell's direct hits and an area spell's every contact, never an
     aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). The simulator plays it the same way.
-  - **Whirlwind and Fire Wall** land `tornado_touches` (1.5) touches per tornado and `fire_wall_touches` (2.0) per
+  - **Tempest and Fire Wall** land `tornado_touches` (1.5) touches per tornado and `fire_wall_touches` (2.0) per
     monster in reach, both unmeasured, as the Fire Serpent's `serpent_touches`.
   - **Its crowd control:** the monster-seconds of attacks a freeze, chill, push or wall stops, each worth `stall_worth(n)` =
     2h/(n + 1) focus hits on a pack of n (h = the missiles' hits a second). Measured in the combat harness by the hits
@@ -253,8 +253,8 @@ stronger two-handed weapon than its best one-handed one.
   level 1, past the 6 m where shooters and casters stand, and 12 m at level 5, the edge of the default view; each
   effect's dose grows a fifth of level 1's a level; a cast is worth its share of the cap (a quick bolt's first level half of it, so a wand's first tier casts often), and its hit fills
   what the effect and the mark leave, never smaller than the level before's nor than one step (a definition rejects a zero hit). An extra wave, target or hop comes only
-  where the cap affords it at that size, which leaves the quick bolts two shots, Chain Lightning four hops and the
-  novas, Stone Spears and Tremor one wave; Meteor and Thunderstorm keep their authored six waves, each strike
+  where the cap affords it at that size, which leaves the quick bolts two shots, Chain Lightning four hops, and
+  Ring of Fire, Flash Freeze, Stone Spears and Tremor one wave; Brimstone and Thunderstorm keep their authored six waves, each strike
   carrying a sixth of a single strike's stagger and a hit rounded to a hundredth of a focus hit (`steps`), so each level's
   still grows. At least half a cast's worth is damage: where the effect and
   the mark would take more, the dose gives way (no lower than the level before's), not the damage. A ward's soak and
@@ -284,9 +284,10 @@ reference hero:
 
 - **Health** `= hits_to_kill(D) ×` the expected reference hero's mean hit after the monster's armor, but for every
   archetype except the gatekeeper at least 1.25 average blows of the heaviest class weapon or opener (`min_hits`), so no
-  class kills ordinary monsters with one routine blow. The archetype multiples follow role targets: on the first floors,
-  with the worn starter, about two hits for a rat, a few for a minion, five or six for a warrior and nearly thirty for the
-  gatekeeper.
+  class kills ordinary monsters with one routine blow. Swarmers are the exception (`min_hits` 0): they come in hordes and
+  fall to one or two blows of any class, and the heaviest often fells one outright. The archetype multiples follow role
+  targets: on the first floors, with the worn starter, one or two hits for a rat, a few for a minion, five or six for a
+  warrior and nearly thirty for the gatekeeper.
 - **Mean hit** `= hero health / hits_to_die(D) + half the reference hero's armor`, so the reference hero, whose armor
   blocks half its value per hit, dies after `hits_to_die` landed hits.
 - **The difficulty dial:** `hits_to_kill` and `hits_to_die` rise across the run, fitted to the arrival targets with
@@ -356,8 +357,11 @@ patrols (standard and fodder), sentries (a shooter) and, from depth 3, warbands 
 them); guard posts (brute and shooter) and vanguards (brute, standard and shooter) join from depth 4, and deeper realms
 add lone fodder, standard pairs and trios, lone swarmers, swarmer pairs and fodder trios. Each pack has a depth range in
 `params.PACKS`. Gatekeeper floors spend a share of the budget (`boss_budget_share`), then the gatekeeper. The simulator
-fills a floor as the game does: it draws by weight among the eligible packs the remaining budget affords, until none is
-affordable or the floor holds 32 monsters, so a floor ends less than its cheapest pack below its budget. The game also
+fills a floor as the game does: it draws by weight among the eligible packs that the remaining budget affords and the
+free monster slots hold, until none does or the floor holds `max_monsters` (20), so a floor ends less than its cheapest
+fitting pack below its budget. Among those it draws only packs whose monsters each cost at least `slot_share` (half) of
+the budget left per free slot, and the rest only when none does, so cheap monsters cannot take the slots the budget means
+for stronger ones. All three are written to the threat profile. The game also
 skips packs that would take a monster past its `MaximumPerFloor` (the Nymph: one a floor); the model's packs are
 archetypes and do not see that, so a Prison floor may leave up to a lone Nymph's cost unspent that the model spends.
 
@@ -376,6 +380,25 @@ and gatekeeper). Packs cost in proportion to the budget they spend; traps, gaunt
 solves for the budget line and the gatekeeper floor's share from the class-mean costs at every depth, then reports the
 arrival odds. Fodder and swarmers hit softly, so a floor holds many of them. Healing is not sized to refill the
 attrition: potions stay scarce, so the hero runs down over a realm and the fountains and gatekeepers set the rhythm.
+
+**Horde density** (2026-12-08, awaiting a playtest): swarmers (rats, bats, spiderlings, imps, snakes, ants) come as
+hordes, as in Gauntlet and Diablo, while every other monster keeps its health and its share of the budget. Each dial is
+one line:
+
+- `ARCHETYPES["swarmer"]` `hp` (0.22, was 0.36) and `min_hits` (0): a swarmer falls to 1.3–1.5 average blows of the
+  Knight, 1.1–1.4 of the Mage, 1.8–2.0 of the Rogue's dagger and 0.8–1.1 of the Barbarian's axe. Cheaper swarmers leave
+  more of the budget for more packs: the model's Garrison floors hold 9.7–11.8 monsters (before, 7.6–10.5).
+- `FLOOR` `max_monsters` (20) and `slot_share` (0.5), above. In the game, where earlier realms' packs return and cost
+  next to nothing deep down, the ordinary floors from depth 13 on that drew 24–34 monsters draw 16–20; the model plays
+  no returning packs. The Garrison's ordinary floors went from 10–13 monsters to 12–16.
+- `FLOOR["max_alive"]` (32, the threat profile's `MaximumAliveMonsters`): a nest releases nothing while its floor holds
+  that many living monsters.
+- Each nest scene's `SpawnInterval`, `MaximumAlive` and `TotalSummons` ([level design](level-design.md#encounters));
+  the model does not play nests.
+
+Class parity holds (all four classes within 10% of the mean over each realm), and a regular hero's ordinary floor still
+costs the classes 34–39% of their health. Area spells gain up to a tenth at depth 5 (Meteor 1.02 → 0.92, Fire Nova
+1.06 → 0.97), single-target ones barely move.
 
 **Traps** (`params.TRAPS`) count toward attrition. A floor places a few hidden traps (`MapGenerator.MinTraps..MaxTraps`,
 audited); playtests measured how often a trap springs on the hero, before the spike plate's trigger shrank to its holes,
@@ -530,7 +553,7 @@ weight or attack patterns.
 **The monsters are eased on purpose.** They were derived against an earlier, sparser loot supply and deliberately not
 re-derived after floors grew denser, so the game plays easier than the targets; `audit` lists the gap. The threat
 profile's `CostGrowth` and the XP ladder stay with the eased monsters, since their targets assume re-derived ones, while
-the floor budget follows `fit`.
+the floor budget follows `fit`. Only the swarmers were re-derived since, for the horde dial (2026-12-08).
 
 ## Calibration
 

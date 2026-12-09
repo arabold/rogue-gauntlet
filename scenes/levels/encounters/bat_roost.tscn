@@ -25,9 +25,9 @@ HurtBoxComponent = NodePath("HurtBoxComponent")
 collision_layer = 16
 collision_mask = 0
 MinionScene = ExtResource("minion")
-MaximumAlive = 3
-TotalSummons = 6
-SpawnInterval = 4.0
+MaximumAlive = 6
+TotalSummons = 15
+SpawnInterval = 2.0
 
 [node name="HealthComponent" parent="." instance=ExtResource("health")]
 MaxHealth = 40.0

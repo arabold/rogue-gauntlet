@@ -24,7 +24,8 @@ STANDARD = dict(
     hits_to_die=(19.0, 30.0),   # standard monster hits (after the hero's armor) to kill the reference hero
     spread=0.35,               # damage range is mean * (1 -/+ spread)
     # Ordinary monsters (not gatekeepers) hold at least this many average hits of the heaviest class weapon at their
-    # authored depth, so a one-blow kill takes a high roll or a crit instead of being routine.
+    # authored depth, so a one-blow kill takes a high roll or a crit instead of being routine. An archetype's own
+    # `min_hits` overrides it.
     min_hits=1.25,
 )
 
@@ -154,7 +155,7 @@ WEAPONS = {
 #   wards' mean matches the Mage's attack spell at that level's depths (`simulate.py spells`): one 3.2 left the wards
 #   at 0.60-0.92 of the class mean, strongest at depth; Storm Ward's stagger still runs about 8% strong.
 # - `serpent_touches`: how often the Fire Serpent's flames touch each monster in reach; `wall_presence`: the share of
-#   the Ice Wall's life a monster spends pressing on it; `tornado_touches`: how often each of Whirlwind's tornadoes
+#   the Ice Wall's life a monster spends pressing on it; `tornado_touches`: how often each of Tempest's tornadoes
 #   touches each monster closing in, about one pass in its 5.5 s of circling; `fire_wall_touches`: how often the Fire
 #   Wall's flames touch a monster crossing it, its 1.25 m strip and two body edges at a walk against 0.5 s ticks. All
 #   are unmeasured.
@@ -306,7 +307,10 @@ MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ mo
 # authored monsters' mean per archetype. `audit` notes a monster more than `RADIUS_TOLERANCE` off its archetype's.
 ARCHETYPES = {
     "fodder":   dict(hp=0.55, armor=0.00, damage=0.325, cycle=2.0, windup=0.35, kind="melee", speed=5.0, radius=0.5),
-    "swarmer":  dict(hp=0.36, armor=0.00, damage=0.35, cycle=1.9, windup=0.25, kind="melee", speed=6.5, radius=0.35,
+    # Horde dial (2026-12-08): swarmers fall to one or two blows of any class, and the heaviest often fells one outright
+    # (`min_hits` 0), so they come cheap and the budget buys hordes of them. They had `hp` 0.36 and the shared `min_hits`.
+    "swarmer":  dict(hp=0.22, min_hits=0.0, armor=0.00, damage=0.35, cycle=1.9, windup=0.25, kind="melee", speed=6.5,
+                     radius=0.35,
                      status=(0.35, 1.2)),   # venom passes armor, so heavy armor shrugs off less of a swarm
     "standard": dict(hp=1.00, armor=0.10, damage=1.00, cycle=2.2, windup=0.35, kind="melee", speed=4.5, radius=0.5),
     "brute":    dict(hp=1.36, armor=0.35, damage=1.30, cycle=2.5, windup=0.45, kind="melee", speed=4.0, radius=0.6,
@@ -416,7 +420,15 @@ HAZARDS = dict(per_run=2.5, first_depth=2, hits=1.0, rooms=dict(dart=1, fireball
 FLOOR = dict(
     budget=(7.1, 10.7),        # standard-monster equivalents per floor, packs costed as groups (`fit` sizes it)
     boss_budget_share=0.50,    # a boss floor spends this share of the budget before the boss (`fit` sizes it)
-    max_monsters=32,           # a floor stops adding packs once it holds this many (EncounterCatalog.MaximumMonsters)
+    # Horde dials (2026-12-08), written to the threat profile. A floor places at most `max_monsters` ordinary monsters
+    # (ThreatProfile.MaximumMonsters), each pack whole, and draws a pack only if its monsters each cost at least
+    # `slot_share` of the budget left per free slot, unless no pack that fits does (ThreatProfile.SlotShare). Cheap
+    # monsters, such as an earlier realm's returning ones deep down, so cannot fill the slots the budget means for
+    # stronger ones. Nests stop releasing while the floor holds `max_alive` living monsters
+    # (ThreatProfile.MaximumAliveMonsters; the model plays no nests).
+    max_monsters=20,
+    slot_share=0.5,
+    max_alive=32,
     clear_share=0.9,           # share of each floor's monsters an average hero kills
 )
 SUPPLY = dict(

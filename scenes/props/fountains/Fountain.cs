@@ -72,6 +72,8 @@ public partial class Fountain : Node3D
 		if (_isDrained || actor.Actor is not Player drinker || !Blessing.CanBenefit(drinker))
 			return InteractionCommitResult.TargetInvalidated;
 
+		// The drink is said before its blessing, so a cure's end lines ("You are no longer ill.") follow it.
+		if (Blessing.DrinkMessage is { Length: > 0 } line) SignalBus.EmitPlayerStatusMessage(line);
 		Blessing.Grant(drinker);
 		_isDrained = true;
 		if (!string.IsNullOrEmpty(SourceId)) _level?.Run?.MarkCleared(SourceId);

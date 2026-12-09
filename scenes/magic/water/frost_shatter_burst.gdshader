@@ -3,7 +3,7 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 #include "res://scenes/magic/area_visibility.gdshaderinc"
 #include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
 
-// Tight, luminous icy-white caster release ring at the caster's feet when Frost Nova fires.
+// Tight, luminous icy-white caster release ring at the caster's feet when Flash Freeze fires.
 uniform float progress = 0.0;
 uniform float effect_fade = 1.0;
 uniform vec4 tint : source_color = vec4(0.82, 0.96, 1.0, 1.0);

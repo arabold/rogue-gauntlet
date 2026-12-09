@@ -26,7 +26,7 @@ public class MonsterCommitmentTest
 
 		// Early in the wind-up a hit stops the bite, and the rat reels in place instead of being pushed away.
 		AssertBool(rat.ActionGate.IsHyperArmored).IsFalse();
-		rat.HurtBoxComponent.ResolveDamage(2, Vector3.Forward, null, DamageSourceFlags.Player);
+		rat.HurtBoxComponent.ResolveDamage(1, Vector3.Forward, null, DamageSourceFlags.Player);
 		AssertBool(rat.AttackController.IsAttacking).IsFalse();
 		AssertBool(rat.ActionGate.IsStaggered).IsTrue();
 		AssertBool(rat.MovementComponent.IsPushed).IsFalse();
@@ -37,7 +37,7 @@ public class MonsterCommitmentTest
 
 		// Once committed, the same hit only makes it flinch.
 		await TestFactories.AwaitPhysicsUntil(runner, () => rat.ActionGate.IsHyperArmored, 1);
-		rat.HurtBoxComponent.ResolveDamage(2, Vector3.Forward, null, DamageSourceFlags.Player);
+		rat.HurtBoxComponent.ResolveDamage(1, Vector3.Forward, null, DamageSourceFlags.Player);
 		AssertBool(rat.AttackController.IsAttacking).IsTrue();
 		AssertBool(rat.ActionGate.IsStaggered).IsFalse();
 	}

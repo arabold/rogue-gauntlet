@@ -9,7 +9,7 @@ Levels 4 and 5 reuse the level-3 compositions: the spell visuals clamp their lev
 ## Gameplay extensions
 
 - **Area boundaries.** Visuals clip to the line-of-sight boundary captured at cast time; moving blockers and height differences are not accounted for yet. Validate with the caster next to a wall, across a doorway and near corners, from both sides.
-- **Meteor debris.** Smaller falling meteors are cosmetic. Explore incidental damage, smaller than a main strike, only when a piece physically hits a monster.
+- **Brimstone debris.** Smaller falling meteors are cosmetic. Explore incidental damage, smaller than a main strike, only when a piece physically hits a monster.
 - **Freeze payloads.** The [combat effects review](combat-effects-review.md#effects) replaces separate freezes with one chill ladder, carried by every water spell's contacts.
 - **Reduce flashing.** A player-facing option to tone down impact flashes and lightning strobes, once there is an options menu.
 

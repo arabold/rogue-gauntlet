@@ -28,6 +28,18 @@ public partial class ThreatProfile : Resource
 	/// <summary>Share of the budget a gatekeeper floor spends on ordinary monsters, besides its gatekeeper.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float GatekeeperFloorShare { get; set; } = 0.6f;
 
+	[ExportGroup("Horde")]
+	/// <summary>The most ordinary monsters a floor places, each pack whole, however cheap they come.</summary>
+	[Export(PropertyHint.Range, "1,100")] public int MaximumMonsters { get; set; } = 20;
+	/// <summary>
+	/// A floor draws a pack only if its monsters each cost at least this share of the budget left per free monster slot,
+	/// unless no pack that fits does. Cheap monsters, such as an earlier realm's returning ones deep down, so cannot take
+	/// the slots the budget means for stronger ones.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float SlotShare { get; set; } = 0.5f;
+	/// <summary>Nests release no minion while the floor holds this many living monsters.</summary>
+	[Export(PropertyHint.Range, "1,200")] public int MaximumAliveMonsters { get; set; } = 32;
+
 	/// <summary>Experience for killing <paramref name="monster"/>.</summary>
 	public int Xp(MonsterDefinition monster)
 	{

@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("script")
 Spell = ExtResource("spell")
-Name = "Crystal of Meteors"
+Name = "Crystal of Brimstone"
 Scene = ExtResource("scene")
 Value = 180
 metadata/_custom_type_script = ExtResource("script")

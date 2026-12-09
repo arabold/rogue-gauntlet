@@ -135,9 +135,9 @@ One crystal per spell ([spell weapons](weapon-attack-system.md#spell-weapons-wan
 
 | From realm | Crystals | Value |
 | --- | --- | --- |
-| 1 | Fireball, Ice Lance, Lightning Orb, Rockfall, Fire Nova, Frost Nova, Tremor, Gust | 120 |
-| 2 | Ember Ward, Petrify, Chain Lightning, Meteor, Life Drain | 180 |
-| 3 | Fire Serpent, Stone Spears, Thunderstorm, Hailstorm, Ice Wall, Possession, Whirlwind, Fire Wall | 240 |
+| 1 | Fireball, Ice Lance, Lightning Orb, Rockfall, Ring of Fire, Flash Freeze, Tremor, Gust | 120 |
+| 2 | Ember Ward, Petrify, Chain Lightning, Brimstone, Life Drain | 180 |
+| 3 | Fire Serpent, Stone Spears, Thunderstorm, Hailstorm, Ice Wall, Possession, Tempest, Fire Wall | 240 |
 
 ## Access keys and picks
 

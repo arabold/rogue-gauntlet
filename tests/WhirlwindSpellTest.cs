@@ -6,7 +6,7 @@ using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
 
-/// <summary>Whirlwind spawns its level's roaming tornadoes around the player, damages enemies, and cancels cleanly.</summary>
+/// <summary>Tempest spawns its level's roaming tornadoes around the player, damages enemies, and cancels cleanly.</summary>
 [TestSuite, RequireGodotRuntime]
 public partial class WhirlwindSpellTest
 {
@@ -16,7 +16,7 @@ public partial class WhirlwindSpellTest
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 
-		var spell = TestFactories.GetSpell<WhirlwindSpell>(harness, "Whirlwind");
+		var spell = TestFactories.GetSpell<WhirlwindSpell>(harness, "Tempest");
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var level1Fields = spell.VisualRoot.GetChildren().OfType<WhirlwindField>().ToArray();

@@ -17,3 +17,4 @@ resource_name = "Health Blessing"
 script = ExtResource("script")
 Effects = [SubResource("cure"), SubResource("heal")]
 DrinkEffect = ExtResource("effect")
+DrinkMessage = "The cool water soothes you, and your wounds close."
