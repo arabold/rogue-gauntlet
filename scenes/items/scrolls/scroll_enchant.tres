@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_enchant"]
 script = ExtResource("2_effect")
+Message = "Your {item} glows softly for a moment."
 QualityLadder = ExtResource("5_ladder")
 TargetPrompt = "Enchant which item?"
 

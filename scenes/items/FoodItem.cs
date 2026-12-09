@@ -14,6 +14,8 @@ public partial class FoodItem : ConsumableItem
 {
 	/// <summary>Which of the balance model's food heals this restores; <c>simulate.py derive</c> writes its healing from it.</summary>
 	[Export] public FoodPortion Portion { get; set => SetValue(ref field, value); }
+	/// <summary>Whether the hero drinks it rather than eats it, so the log says what they did.</summary>
+	[Export] public bool IsDrink { get; set => SetValue(ref field, value); }
 	/// <summary>The chance a portion is spoiled, rolled when it is made, so shops and saves know it.</summary>
 	[Export] public float PoisonChance { get; set => SetValue(ref field, value); } = 0.2f;
 	/// <summary>What a spoiled portion does besides its own effects: food poisoning.</summary>

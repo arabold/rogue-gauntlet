@@ -8,6 +8,7 @@
 
 [sub_resource type="Resource" id="Resource_teleport"]
 script = ExtResource("2_effect")
+Message = "The world lurches, and you find yourself somewhere else."
 Arrival = ExtResource("arrival")
 Departure = ExtResource("departure")
 

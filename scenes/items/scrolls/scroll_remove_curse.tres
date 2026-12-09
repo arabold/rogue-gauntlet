@@ -5,6 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_remove_curse"]
 script = ExtResource("2_effect")
+Message = "A soft light washes over your {item}. It is free of any curse."
 TargetPrompt = "Remove the curse from which item?"
 metadata/_custom_type_script = ExtResource("2_effect")
 

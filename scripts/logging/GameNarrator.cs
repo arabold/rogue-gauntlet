@@ -26,7 +26,7 @@ public partial class GameNarrator : Node
 				bus.ItemPickedUp += OnItemPickedUp;
 				bus.ItemStolen += OnItemStolen;
 				bus.ThiefEscaped += OnThiefEscaped;
-				bus.XpRewarded += OnXpRewarded;
+				bus.MonsterDefeated += OnMonsterDefeated;
 				bus.PlayerLeveledUp += OnPlayerLeveledUp;
 				bus.PlayerDeath += OnPlayerDeath;
 				bus.LevelLoaded += OnLevelLoaded;
@@ -45,7 +45,7 @@ public partial class GameNarrator : Node
 				bus.ItemPickedUp -= OnItemPickedUp;
 				bus.ItemStolen -= OnItemStolen;
 				bus.ThiefEscaped -= OnThiefEscaped;
-				bus.XpRewarded -= OnXpRewarded;
+				bus.MonsterDefeated -= OnMonsterDefeated;
 				bus.PlayerLeveledUp -= OnPlayerLeveledUp;
 				bus.PlayerDeath -= OnPlayerDeath;
 				bus.LevelLoaded -= OnLevelLoaded;
@@ -102,6 +102,7 @@ public partial class GameNarrator : Node
 		string verb = item switch
 		{
 			Scroll => "Read",
+			FoodItem { IsDrink: true } => "Drank",
 			FoodItem => "Ate",
 			_ when item.TypeId?.StartsWith("potion.", StringComparison.OrdinalIgnoreCase) == true
 				|| item.AnimationId == "drink_potion" => "Drank",
@@ -125,7 +126,7 @@ public partial class GameNarrator : Node
 
 		if (item is FoodItem { IsPoisoned: true })
 		{
-			GameLog.Player($"Ulch - that [b]{finalName}[/b] was tainted!", LogSeverity.Warning);
+			GameLog.Player($"Ugh — that [b]{finalName}[/b] was tainted!", LogSeverity.Warning);
 		}
 	}
 
@@ -233,15 +234,23 @@ public partial class GameNarrator : Node
 		GameLog.Player(text, LogSeverity.ItemPickup);
 	}
 
-	private void OnXpRewarded(int xp)
+	/// <summary>
+	/// A kill is said as Rogue says it ("you have defeated the orc"), without the experience it paid: the XP bar shows
+	/// that, and a horde of one kind coalesces into one repeating line.
+	/// </summary>
+	private void OnMonsterDefeated(string name)
 	{
-		if (xp <= 0)
+		if (string.IsNullOrEmpty(name))
 		{
 			return;
 		}
 
-		GameLog.Player($"Gained [b]{xp} XP[/b]", LogSeverity.Experience);
+		GameLog.Player($"Defeated {Definite(name)}", LogSeverity.Experience);
 	}
+
+	/// <summary>A monster's name with its article: a named one ("The Minotaur") keeps its own, any other gets "the".</summary>
+	private static string Definite(string name) =>
+		name.StartsWith("The ", StringComparison.Ordinal) ? $"[b]{name}[/b]" : $"the [b]{name}[/b]";
 
 	private void OnPlayerLeveledUp(int level) => GameLog.Player($"Reached [b]level {level}[/b]", LogSeverity.Experience);
 

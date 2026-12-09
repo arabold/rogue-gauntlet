@@ -42,7 +42,7 @@ public class RunMenuNotesAndLayoutTest
 			AssertInt((int)menu.Page.Value).IsEqual((int)RunMenuPage.Notes);
 			AssertBool(notes.Entries.GetChildren().OfType<RichTextLabel>().Any(r => r.GetParsedText().Contains("floor level 2"))).IsTrue();
 
-			GameLog.Player("Ulch - that [b]Crisp Red Apple[/b] was tainted!", LogSeverity.Warning);
+			GameLog.Player("Ugh — that [b]Crisp Red Apple[/b] was tainted!", LogSeverity.Warning);
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 			AssertBool(notes.Entries.GetChildren().OfType<RichTextLabel>().Any(r => r.GetParsedText().Contains("tainted"))).IsTrue();
 		}
@@ -149,14 +149,14 @@ public class RunMenuNotesAndLayoutTest
 		using ISceneRunner runner = TestFactories.LoadScene("res://scenes/main/main.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 4);
 
-		GameLog.Player("Ulch - that [b]Crisp Red Apple[/b] was tainted!", LogSeverity.Warning);
+		GameLog.Player("Ugh — that [b]Crisp Red Apple[/b] was tainted!", LogSeverity.Warning);
 		GameLog.Player("You feel very sick and nauseous.", LogSeverity.Warning);
 		GameSession.Instance.Notification((int)Node.NotificationWMCloseRequest);
 
 		SaveGame saved = SaveService.Load(1);
 		AssertObject(saved).IsNotNull();
 		AssertBool(saved.Notes.Any(n => n.Message == "You reached [b]floor level 1[/b]")).IsTrue();
-		AssertBool(saved.Notes.Any(n => n.Message == "Ulch - that [b]Crisp Red Apple[/b] was tainted!"
+		AssertBool(saved.Notes.Any(n => n.Message == "Ugh — that [b]Crisp Red Apple[/b] was tainted!"
 			&& n.Severity == (int)LogSeverity.Warning)).IsTrue();
 		AssertBool(saved.Notes.Any(n => n.Message == "You feel very sick and nauseous.")).IsTrue();
 

@@ -14,11 +14,12 @@ Seconds = 10.0
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
 Name = "Vintage Red Wine"
-StartMessage = "A warm glow suffuses you. You feel better."
+StartMessage = "The rich wine warms you from within."
 Points = 3.0
 
 [resource]
 script = ExtResource("4_script")
+IsDrink = true
 PoisonChance = 0.15
 Spoiled = [SubResource("effect_3")]
 TrueName = "Vintage Red Wine"

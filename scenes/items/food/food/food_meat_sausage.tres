@@ -14,7 +14,7 @@ Seconds = 10.0
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
 Name = "Smoked Hunter's Sausage"
-StartMessage = "A warm glow suffuses you. You feel better."
+StartMessage = "Smoky and peppery. Your belly feels full."
 Points = 8.0
 
 [resource]

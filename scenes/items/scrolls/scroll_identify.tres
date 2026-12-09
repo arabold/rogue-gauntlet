@@ -5,6 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_identify"]
 script = ExtResource("2_effect")
+Message = "You study your {item} and learn all its secrets."
 TargetPrompt = "Identify which item?"
 
 [resource]
