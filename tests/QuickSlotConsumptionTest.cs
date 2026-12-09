@@ -54,4 +54,44 @@ public class QuickSlotConsumptionTest
 		AssertInt(player.ActionManager.GetActionSlot(slot).Quantity).IsEqual(0);
 		AssertInt(shownQuantity).IsEqual(0);
 	}
+
+	/// <summary>
+	/// A tick of poison or burning lets the hero finish eating, while a blow still stops the bite before it is eaten. Food
+	/// poisoning used to cancel every bite that met one of its ticks, so a poisoned hero seemingly could not eat.
+	/// </summary>
+	[TestCase]
+	public async Task AStatusTickLetsTheHeroFinishEatingButABlowStopsIt()
+	{
+		using ISceneRunner runner = TestFactories.LoadCombatHarness();
+		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
+		var definition = TestFactories.Load<Item>("res://scenes/items/food/food/food_apple_red.tres");
+		string path = null;
+		for (int i = 0; i < 2; i++)
+		{
+			var apple = (FoodItem)ItemFactory.Create(definition);
+			apple.RestorePoison(false);
+			path = apple.DefinitionPath;
+			AssertBool(player.InventoryController.PickupItem(apple)).IsTrue();
+		}
+		int Apples() => player.Inventory.Items.Count(entry => entry.Item.DefinitionPath == path);
+		InventoryItemSlot NextApple() => player.Inventory.Items.First(entry => entry.Item.DefinitionPath == path);
+		int carried = Apples();
+		int eaten = 0;
+		player.Inventory.ItemConsumed += _ => eaten++;
+
+		AssertBool(player.InventoryController.TryUse(NextApple()).Success).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		// The path every lasting effect's tick takes (ActiveBuff.Strike).
+		HealthEffect.Strike(player, 1, DamageElement.None, null, DamageSourceFlags.Environment);
+		await TestFactories.AwaitPhysicsUntil(runner, () => eaten == 1, 2);
+		AssertInt(eaten).IsEqual(1);
+
+		AssertBool(player.InventoryController.TryUse(NextApple()).Success).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		player.ResolveDamage(new DamageContext { Amount = 5, BypassArmor = true, PoiseDamage = 1, Faction = DamageSourceFlags.Enemy,
+			DeliveryKind = DamageDeliveryKind.DirectMelee, IncomingDirection = Vector3.Forward });
+		await TestFactories.AwaitPhysicsSeconds(runner, 1);
+		AssertInt(eaten).IsEqual(1);
+		AssertInt(Apples()).IsEqual(carried - 1);
+	}
 }
