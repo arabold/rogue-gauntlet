@@ -65,8 +65,9 @@ def split_sheet(sheet, size=1024, height=880, margin=0.86):
     so figures are the four largest connected silhouettes, ordered by row and column, and each is scaled to `height`,
     or lower when the widest figure would otherwise fill more than `margin` of the view.
     """
-    im = sheet.convert("RGB")
-    mask = (np.asarray(im) < BACKGROUND).any(axis=2)
+    cut = mesh.cut_out(sheet)
+    im = Image.fromarray(cut[0]) if cut else sheet.convert("RGB")
+    mask = cut[1] if cut else (np.asarray(im) < BACKGROUND).any(axis=2)
     lab, _ = ndimage.label(ndimage.binary_dilation(mask, iterations=12))
     sizes = ndimage.sum(mask, lab, range(1, lab.max() + 1))
     keep = np.argsort(sizes)[::-1][:4] + 1
