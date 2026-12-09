@@ -47,7 +47,7 @@ Authoring acceptance also requires creating an inherited monster scene in Godot,
 
 ## Monster roster
 
-The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://github.com/arabold/rogue-gauntlet/issues/158)) plans the rest realm by realm: mostly variants of landed models, rare challengers that wait in some runs, new models for goblins and a werewolf, and larger hordes with a member to focus in the Cathedral and the Sanctum (zealots, gargoyles, fiends, manes, a fire elemental, a brimstone rift), and the capabilities they need (grasp, root, bind, rust, invisibility). It also records an idea for a rare hunter that haunts some runs. Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
+The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://github.com/arabold/rogue-gauntlet/issues/158)) plans the rest realm by realm: mostly variants of landed models, rare elites between brutes and gatekeepers, new models for goblins and a werewolf, and larger hordes with a member to focus in the Cathedral and the Sanctum (zealots, gargoyles, fiends, manes, a fire elemental, a brimstone rift), and the capabilities they need (grasp, root, bind, rust, invisibility). It also records an idea for a rare hunter that haunts some runs. Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
 
 ## Dungeon progression
 
