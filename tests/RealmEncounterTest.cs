@@ -37,7 +37,10 @@ public class RealmEncounterTest
 		catalog.Packs.Where(pack => pack.Placements.Where((placement, index) =>
 			placement.Admits(place, pack.PlacementKey(index)) || placement.AfterwardsAt(place, pack.PlacementKey(index)) > 0).Any()).ToArray();
 
-	/// <summary>A copy of <paramref name="pack"/> whose placements end with their windows, so no realm's monsters return.</summary>
+	/// <summary>
+	/// A copy of <paramref name="pack"/> whose placements end with their windows, without a fade that could reach the next
+	/// realm, so no realm's monsters return.
+	/// </summary>
 	private static MonsterPack WithoutReturns(MonsterPack pack)
 	{
 		var copy = (MonsterPack)pack.Duplicate();
@@ -45,6 +48,7 @@ public class RealmEncounterTest
 		{
 			var ended = (PlacementProfile)placement.Duplicate();
 			ended.AfterwardsWeight = 0;
+			ended.FadeFloors = 0;
 			return ended;
 		})];
 		return copy;

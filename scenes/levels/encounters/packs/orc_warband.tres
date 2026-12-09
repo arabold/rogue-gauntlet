@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="placement_prison"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 3
 Weight = 2.0
 AfterwardsWeight = 0.33
 
@@ -15,3 +16,4 @@ script = ExtResource("pack")
 Id = "orc_warband"
 Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_shaman.tscn")
 Placements = [SubResource("placement_prison")]
+Residence = 1

@@ -10,6 +10,8 @@ Requires = [ExtResource("tag_realm_garrison")]
 FirstFloor = 3
 LastFloor = 4
 Weight = 2.0
+AfterwardsWeight = 0.33
+FadeFloors = 2
 
 [resource]
 script = ExtResource("pack")

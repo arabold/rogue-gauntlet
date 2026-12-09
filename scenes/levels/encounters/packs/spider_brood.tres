@@ -8,8 +8,10 @@
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_garrison")]
 FirstFloor = 3
+LastFloor = 4
 Weight = 3.0
 AfterwardsWeight = 0.33
+FadeFloors = 3
 
 [resource]
 script = ExtResource("pack")

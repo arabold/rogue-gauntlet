@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="placement_mines"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_mines")]
+FirstFloor = 2
 Weight = 3.0
 AfterwardsWeight = 0.33
 

@@ -7,8 +7,10 @@
 [sub_resource type="Resource" id="placement_sewer"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_sewer")]
+LastFloor = 2
 Weight = 2.0
 AfterwardsWeight = 0.33
+FadeFloors = 2
 
 [resource]
 script = ExtResource("pack")

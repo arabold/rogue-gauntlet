@@ -76,20 +76,18 @@ The gatekeepers have landed: the Cathedral's Vampire Overlord, who changes into 
 
 ## Where they appear
 
-Proposed room tags (`scenes/world/tags/rooms/`; today `graves`, `crypt` and `caverns`):
+Proposed room tags (`scenes/world/tags/rooms/`; today `graves`, `crypt`, `caverns`, and `ruins` and `stores`, which the [encounter pacing plan](encounter-pacing-plan.md) added with the rats' and spiders' profiles):
 
 | Tag | Rooms |
 | --- | --- |
 | `water` | Junction, sewer vault, cistern hall, outfall chamber, sunken shrine, lake cavern, baptistry |
 | `shrine` | Chapel, side chapel, baptistry, reliquary, ruined shrine, sunken shrine, temple hall |
-| `ruins` | Ruins, ruined shrine, temple hall, in every realm from the Garrison's third floor |
-| `stores` | Storage, partitioned stores and depots, kitchen, root cellar |
 
 What each floor adds; ◆ prefers a motif, and a tag names the rooms a monster prefers. The landed casts per floor are in [realm content](../realm-content.md#realm-by-realm).
 
 | Floor | Garrison | Prison | Sewer | Mines | Cathedral |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Rats prefer `stores` | — | — | Leprechauns | Cultists; gargoyles in `shrine` |
+| 1 | — | — | — | Leprechauns | Cultists; gargoyles in `shrine` |
 | 2 | — | — | Gas spores | — | The reliquary; phantoms |
 | 3 | Spiderlings ◆ `decay`; ghoul and zombie ◆ `undead` | Leprechauns visit | Aquators ◆ `flooded`, in `water`; giant rats in the rat king's nest | Black ants and yellow lights ◆ `crystals`; piercers in `caverns` | Vampire bats ◆ `vampire`; ancient mummies in `crypt` |
 | 4 | Brood mother ◆ `decay`; mummies in `graves` and `crypt` ◆ `undead` | — | Lichens ◆ `moss` | The ant queen; rattlesnakes in `ruins` | — |
@@ -136,7 +134,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 
 Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py audit`. None adds floor generations per room tag: the catalog's weighting tests already cover preferences, and the floors the undead dweller test generates can count every dweller. Summon caps, rewards and cleanup are tested once, on `SummonSpell`.
 
-1. **Placements without new art.** The room tags; spawn profiles for rats, snakes, bats and Medusa (`shrine`); motif preference and the audit fix. Verify with floor fingerprints that only the intended floors change, then playtest Medusa on a generated Cathedral floor: her gaze indicator on decor and stairs, the turn-away window, and her snakes around doors and pillars.
+1. **Placements without new art.** The `water` and `shrine` tags; spawn profiles for snakes, bats and Medusa (`shrine`); motif preference and the audit fix. Verify with floor fingerprints that only the intended floors change, then playtest Medusa on a generated Cathedral floor: her gaze indicator on decor and stairs, the turn-away window, and her snakes around doors and pillars.
 2. **Balance for summoners.** Derive from `PrimaryOffense` and price summons.
 3. **Variants.** Black ant, ant queen, giant rat, brood mother, lichen (root), rattlesnake (sap), vampire bat (drain).
 4. **The Cathedral's cast.** Cultist (ward), gargoyle, phantom, mummies and the reliquary with the shared spawner data.

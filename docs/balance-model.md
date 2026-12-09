@@ -518,13 +518,14 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   `audit` notes a monster whose body (`EnemyBase.BodyRadius`) is more than `RADIUS_TOLERANCE` (0.25 m) off its
   archetype's `radius`, which spells are priced on: today the Gelatinous Cube and the Stone Golem.
 - **Encounters** are the pack placements in the encounter catalog (`MonsterPack.Placements`, one per realm a pack
-  belongs to), while the model's floor costs and XP ladder come from `params.PACKS`. Each pack's member scenes name
-  their definitions, and their archetypes, escorts included, match the placement to the model pack with the same
-  members and escort. The placement
-  takes that pack's `Weight` and its depth window, clamped to the realm's floors, as `FirstFloor` and `LastFloor`; a
-  window the model ends inside the realm also takes no `AfterwardsWeight`. These must match exactly. A realm pack the
-  model lacks, and a model pack the realm's depths should hold but the realm lacks, are reported, and so is a member or
-  gatekeeper whose `BalanceDepth` is not the realm's middle or last floor, a gatekeeper whose escort is not the one
+  belongs to), while the model's floor costs and XP ladder come from `params.PACKS`. The catalog owns pacing: each
+  placement's `Weight`, window, `FadeFloors` and `AfterwardsWeight`, and each pack's `Residence`, are authored there,
+  and `derive` writes none of them. The audit reports how far they drift from the model instead: floor by floor, the
+  archetype mix the realm's own placements draw (weight times members, each member's archetype from its definition,
+  escorts included) beside the mix of the model's eligible packs, with a note for the floors where an archetype's
+  share differs by more than `AUDIT_TOLERANCE`. Tune the placements, or `params.PACKS` when the model should plan the
+  floor as staged. Returning packs are left out, as the model leaves them out. It also reports a member or gatekeeper
+  whose `BalanceDepth` is not the realm's middle or last floor, a gatekeeper whose escort is not the one
   `params.GATEKEEPER_ESCORTS` plans, and realms whose floor counts differ from `params.REALMS`.
 - **Weapons** get their kind from their attack style (`MagicStaff` decides wand or staff by hands) and their target
   from `Tier`. A combo's average damage and duration scales count toward the hit and the seconds per attack, so
@@ -633,8 +634,8 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
    gatekeepers already drop their own tier.
 5. **Role targets per class.** Decide whether the role targets must hold for every class or only on average; parity
    keeps realm costs within 10% today.
-6. **Realm by realm.** Each realm gets its monsters, packs and gear tier through `derive`, passes `audit`, and is
-   playtested before the next one starts.
+6. **Realm by realm.** Each realm gets its monsters and gear tier through `derive`, stages its packs in the catalog
+   with the encounter mix `audit` reports in view, and is playtested before the next one starts.
 7. **Unmodeled systems.** The rest of [Not modeled yet](#not-modeled-yet) enter `params.py` before they are built.
    Shops are the exception: their finite stock bounds them (see [Shops](#shops)).
 8. **Combat roles.** The heavy attack cut the melee classes' realm cost by about a fifth, and survival rose at every

@@ -370,6 +370,8 @@ VULNERABLE = dict(damage=1.5, follow=0.5)
 # the floor model below plans only each realm's own packs. A pack's `escort` lists the archetypes its leader brings
 # (MonsterDefinition.Escort): they spawn around it and count in the pack's cost and the floor's monster cap. Escorted,
 # the Garrison's skeleton warband costs more, so it debuts on depth 4; later realms' warbands come without an escort.
+# The encounter catalog owns pacing (each placement's weight, window, fade and residence): these packs plan the floors'
+# costs and XP, and `simulate.py audit` reports how far each realm floor's archetype mix drifts from theirs.
 PACKS = [
     dict(name="rat pack",      first=1, last=0, weight=6, members=["swarmer"] * 3),
     dict(name="rat horde",     first=2, last=0, weight=3, members=["swarmer"] * 5),

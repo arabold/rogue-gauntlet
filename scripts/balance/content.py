@@ -1,6 +1,7 @@
 """
-The game's authored content in balance-model terms: every value the model sets, paired with its target.
-`simulate.py audit` reports the pairs that differ and `simulate.py derive` writes the targets. How each kind of content
+The game's authored content in balance-model terms: every value the model sets, paired with its target, and where the
+content owns a choice (encounter pacing), how far it drifts from the model's plan. `simulate.py audit` reports the pairs
+that differ and the drift, and `simulate.py derive` writes the targets. How each kind of content
 maps to the model is described under "Game content" in docs/balance-model.md.
 """
 from __future__ import annotations
@@ -453,28 +454,49 @@ def _authored_for(realm: str, scene: str, depth: float) -> str | None:
     return None
 
 
-def _window(pack: dict, first: int, last: int) -> tuple[int, int]:
-    """A model pack's depths within a realm's; empty (first > last) when it never spawns there."""
-    return max(pack["first"], first), min(pack["last"] or last, last)
+def _placement_weight(file: R.TextResource, section: R.Section, floor: int, floors: int) -> float:
+    """
+    A pack placement's draw weight on its realm's `floor` (`PlacementProfile`): its `Weight` from `FirstFloor` to
+    `LastFloor`, then over `FadeFloors` floors falling in even steps toward its `AfterwardsWeight` share, which it keeps
+    below; times its `RunChance`, the share of runs that hold it.
+    """
+    first, last = int(file.get(section, "FirstFloor", 1)), int(file.get(section, "LastFloor", 0)) or floors
+    if floor < first:
+        return 0.0
+    weight = float(file.get(section, "Weight", 1.0)) * float(file.get(section, "RunChance", 1.0))
+    if floor <= last:
+        return weight
+    after, fade, k = float(file.get(section, "AfterwardsWeight", 0.0)), int(file.get(section, "FadeFloors", 0)), floor - last - 1
+    return weight * (after + (1 - after) * (fade - k) / (fade + 1) if k < fade else after)
+
+
+def _mix(weighted) -> dict[str, float]:
+    """Each archetype's share of the monsters a floor draws, from one (weight, archetypes) pair per pack."""
+    counts = Counter()
+    for weight, archetypes in weighted:
+        for archetype in archetypes if weight > 0 else []:
+            counts[archetype] += weight
+    total = sum(counts.values())
+    return {archetype: n / total for archetype, n in counts.items()} if total else {}
+
+
+def _shown_mix(mix: dict[str, float]) -> str:
+    return ", ".join(f"{archetype} {share:.0%}" for archetype, share in sorted(mix.items(), key=lambda item: -item[1]))
 
 
 def encounters(match=None) -> Group:
     """
-    Each realm's packs against the model's (`params.PACKS`, which floor costs and the XP ladder come from). Packs live in
-    the encounter catalog, each placed in the realms it belongs to (`MonsterPack.Placements`). A placement matches the
-    model pack with the same archetypes, escorts included, and takes its weight and its window: from the realm floor where the model's pack
-    starts to where it ends. A realm may introduce a pack later than the model does (the spider on the Garrison's third
-    floor), so only a placement starting too early is off. An open window keeps the pack returning below its realm at the
-    placement's `AfterwardsWeight`; one the model ends returns nowhere. Its monsters must be authored for the realm's
-    middle floor, and its gatekeeper (`Realm.Encounters`) for its last, with the escort `params.GATEKEEPER_ESCORTS` plans.
+    Each realm's floors as the encounter catalog stages them, against the model's packs (`params.PACKS`). The catalog
+    owns pacing: each pack's placements (`MonsterPack.Placements`) set its weight, window, fade and afterwards share, and
+    the pack its residence. The model keeps costs, budgets and XP, which it plans from its own packs. So the audit sets
+    no values and `derive` leaves the packs alone: floor by floor, it compares the archetype mix the realm's own
+    placements draw (weight times members, escorts included) with the mix of the model's eligible packs, and notes the
+    floors where an archetype's share drifts by more than AUDIT_TOLERANCE. Packs returning from earlier realms are capped
+    (`EncounterCatalog.ReturningShare`) and left out, as the model leaves them out; residents count at their weight,
+    though they fill their lairs first. A realm's monsters must be authored for its middle floor, and its gatekeeper
+    (`Realm.Encounters`) for its last, with the escort `params.GATEKEEPER_ESCORTS` plans.
     """
-    g = Group("Encounters", headers=["realm", "pack", "members", "weight", "derived", "depths", "derived"])
-    model = {}
-    for p in P.PACKS:
-        key = tuple(sorted(M.party(p)))
-        if key in model:
-            raise SystemExit(f"params.PACKS: {model[key]['name']} and {p['name']} have the same members")
-        model[key] = p
+    g = Group("Encounters", headers=["realm", "depth", "catalog draws", "model draws", "drift"])
     placed = _placements()
     if (floors := [realm["last"] - realm["first"] + 1 for realm in W.realms()]) != P.REALMS:
         g.note(f"the atlas's realms have {floors} floors; params.REALMS plans {P.REALMS}")
@@ -487,7 +509,6 @@ def encounters(match=None) -> Group:
         if not placed[realm["tag"]]:
             g.note(f"{name}: no pack is placed here; its floors use the development fallback")
             continue
-        matched = Counter()
         scenes = sorted({path for _, _, members in entries for path in members})
         notes = [_authored_for(name, path, M.authored_depth(first)) for path in scenes]
         encounters_ref = realm["file"].get(realm["section"], "Encounters")
@@ -503,46 +524,19 @@ def encounters(match=None) -> Group:
                                  f"({', '.join(planned) or 'none'}); change its Escort or params.GATEKEEPER_ESCORTS")
         for note in filter(None, notes):
             g.note(note)
-        for pf, ls, paths in entries:
-            members = [_member(path) for path in _party(paths)]
-            counts = Counter(member for member, _ in members)
-            shown = ", ".join(f"{member} x{n}" if n > 1 else member for member, n in counts.items())
-            pack = model.get(tuple(sorted(a for _, a in members)))
-            if pack is None:
-                g.note(f"{name}: the model has no pack of {shown} "
-                       f"({', '.join(a for _, a in members)}); add one to params.PACKS")
-                continue
-            matched[pack["name"]] += 1
-            lo, hi = _window(pack, first, last)
-            if lo > hi:
-                g.note(f"{name}: {shown} is the model's {pack['name']}, which spawns at depths "
-                       f"{pack['first']}-{pack['last'] or ''}, outside the realm's {first}-{last}")
-                continue
-            label = f"{name}: {pack['name']}"
-            authored_first = first + int(pf.get(ls, "FirstFloor", 1)) - 1
-            authored_last = int(pf.get(ls, "LastFloor", 0))
-            lo = max(lo, authored_first)
-            g.add(label, pf, ls, "Weight", float(pack["weight"]), exact=True)
-            g.add(label, pf, ls, "FirstFloor", lo - first + 1, exact=True)
-            if pack["last"] and pack["last"] <= last:
-                g.add(label, pf, ls, "LastFloor", pack["last"] - first + 1, exact=True)
-                g.add(label, pf, ls, "AfterwardsWeight", 0, exact=True)
-            elif pack["last"]:
-                g.note(f"{label}: the model ends it at depth {pack['last']}, past the realm, which a placement cannot "
-                       "express; it returns on every deeper floor")
-            else:
-                g.add(label, pf, ls, "LastFloor", 0, exact=True)
-            g.rows.append([name, pack["name"], shown, pf.get(ls, "Weight"), pack["weight"],
-                           f"{authored_first}-{first + authored_last - 1 if authored_last else ''}",
-                           f"{lo}-{pack['last'] or ''}"])
-        for p in P.PACKS:
-            lo, hi = _window(p, first, last)
-            if lo <= hi and not matched[p["name"]]:
-                g.note(f"{name}: no pack of the model's {p['name']} ({', '.join(M.party(p))}), "
-                       f"which spawns at depths {lo}-{hi}")
-            elif matched[p["name"]] > 1:
-                g.note(f"{name}: {matched[p['name']]} placements are the model's {p['name']}; "
-                       f"each takes its weight, so together they spawn more often than the model plans")
+        parties = [(pf, ls, [_member(path)[1] for path in _party(paths)]) for pf, ls, paths in entries]
+        drifting = []
+        for depth in range(first, last + 1):
+            floor = depth - first + 1
+            catalog = _mix((_placement_weight(pf, ls, floor, last - first + 1), archetypes) for pf, ls, archetypes in parties)
+            model = _mix((p["weight"], M.party(p)) for p in M.eligible_packs(depth))
+            drift, archetype = max(((abs(catalog.get(a, 0) - model.get(a, 0)), a) for a in {*catalog, *model}), default=(0.0, ""))
+            g.rows.append([name, depth, _shown_mix(catalog), _shown_mix(model), f"{drift:.0%} {archetype}"])
+            if drift > P.AUDIT_TOLERANCE:
+                drifting.append(f"{floor} ({drift:.0%} {archetype})")
+        if drifting:
+            g.note(f"{name}: its mix drifts from the model's on floor{'s' if len(drifting) > 1 else ''} "
+                   f"{', '.join(drifting)}; tune the placements, or params.PACKS so the model's costs and XP plan them")
     return g
 
 

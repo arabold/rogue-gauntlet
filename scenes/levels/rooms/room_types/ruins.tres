@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=95 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=96 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="2_LShape"]
@@ -69,6 +69,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/ruins.tres" id="interior_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/ruins.tres" id="tag_room_ruins"]
 
 [sub_resource type="Resource" id="LShape_0"]
 script = ExtResource("2_LShape")
@@ -272,6 +273,7 @@ metadata/_custom_type_script = ExtResource("17_ScatterStep")
 
 [resource]
 script = ExtResource("1_RoomType")
+Tags = [ExtResource("tag_room_ruins")]
 Id = "ruins"
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Placements = [SubResource("placement_garrison"), SubResource("placement_prison"), SubResource("placement_sewer"), SubResource("placement_mines")]
