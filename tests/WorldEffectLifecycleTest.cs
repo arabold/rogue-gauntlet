@@ -227,7 +227,7 @@ public class WorldEffectLifecycleTest
 		string Showing() => aura.Host.InstancesRoot.GetChildren().OfType<WorldEffectInstance>().Single(i => !i.IsEnding).Definition.Id;
 
 		AssertString(Showing()).IsEqual("fire_aura");
-		wand.BoundSpell = TestFactories.Load<SpellDefinition>("res://scenes/magic/spells/frost_nova.tres");
+		wand.Crystal = TestFactories.Load<SpellCrystal>("res://scenes/items/crystals/crystal_frost_nova.tres");
 		AssertString(Showing()).IsEqual("water_aura");
 		// An unknown curse keeps the element; revealing it hands the aura to the curse.
 		wand.CurseStatusKnown = false; wand.CursePenalty = [new StatModifier()];

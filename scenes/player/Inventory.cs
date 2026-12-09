@@ -60,9 +60,9 @@ public partial class Inventory : Resource
 	private InventoryItemSlot _loadedBolts;
 
 	/// <summary>
-	/// The bolt stack a crossbow's heavy shot fires from, null without bolts. It belongs to the hero, so swapping crossbows
-	/// keeps it. A stack that runs out or leaves the pack hands over to the next bolt stack in pack order, its own kind
-	/// first; picking up bolts with none loaded loads them.
+	/// The bolt stack a crossbow's heavy shot fires from, null without bolts. Bolts are ammunition the hero owns: the stack
+	/// stays in the pack, and swapping crossbows keeps it. A stack that runs out or leaves the pack hands over to the next
+	/// bolt stack in pack order, its own kind first; picking up bolts with none loaded loads them.
 	/// </summary>
 	public InventoryItemSlot LoadedBolts
 	{
@@ -79,14 +79,47 @@ public partial class Inventory : Resource
 		}
 	}
 
-	/// <summary>Loads <paramref name="entry"/>'s bolts; false, changing nothing, for anything but a bolt stack in this pack.</summary>
-	public bool TryLoadBolts(InventoryItemSlot entry)
+	/// <summary>The hands whose weapon takes <paramref name="load"/>, the main hand first.</summary>
+	public System.Collections.Generic.IEnumerable<EquipmentSlot> HandsTaking(Item load) =>
+		new[] { EquipmentSlot.WeaponHand, EquipmentSlot.ShieldHand }.Where(hand => (EquippedItems[hand]?.Item as Weapon)?.Accepts(load) == true);
+
+	/// <summary>
+	/// Loads <paramref name="entry"/>: one operation for every load, with a policy for each kind. Bolts are the hero's
+	/// ammunition: the stack stays in the pack as the loaded one, whatever the hands hold. A crystal goes into the wand or
+	/// staff in <paramref name="hand"/> when that one takes it, else into the first wielded one that does, and the crystal
+	/// that was there takes its place in the pack; a cursed weapon keeps its crystal. Fails without change when no wielded
+	/// weapon takes it.
+	/// </summary>
+	public ItemOperationResult Load(InventoryItemSlot entry, EquipmentSlot? hand = null)
 	{
-		if (entry?.Item is not CrossbowBolt || !Items.Contains(entry)) return false;
-		if (ReferenceEquals(entry, LoadedBolts)) return true;
-		_loadedBolts = entry;
-		NotifyChanged();
-		return true;
+		if (entry == null || !Items.Contains(entry)) return new(ItemFailure.NotOwned);
+		switch (entry.Item)
+		{
+			case CrossbowBolt:
+				if (!ReferenceEquals(entry, LoadedBolts))
+				{
+					_loadedBolts = entry;
+					NotifyChanged();
+				}
+				return ItemOperationResult.Ok;
+			case SpellCrystal crystal:
+				EquipmentSlot[] hands = [.. HandsTaking(crystal)];
+				if (hands.Length == 0) return new(ItemFailure.NoFittingWeapon);
+				InventoryItemSlot focus = EquippedItems[hand is { } chosen && hands.Contains(chosen) ? chosen : hands[0]];
+				var staff = (MagicStaff)focus.Item;
+				if (staff.IsCursed) return new(ItemFailure.Cursed, staff);
+				if (staff.Crystal.DefinitionPath == crystal.DefinitionPath) return ItemOperationResult.Ok;
+				using (DeferChanges())
+				{
+					// Crystals do not stack, so the entry is this one crystal: the held one takes its place.
+					entry.Item = ItemFactory.Create(staff.Crystal);
+					ChangeItem(focus, item => ((MagicStaff)item).Crystal = crystal.Definition);
+					NotifyChanged();
+				}
+				return ItemOperationResult.Ok;
+			default:
+				return new(ItemFailure.InvalidTarget);
+		}
 	}
 
 	private int _updateDepth;
@@ -399,14 +432,6 @@ public partial class Inventory : Resource
 		{
 			EmitSignalEquippedItemChanged(item);
 		}
-	}
-
-	/// <summary>Puts <paramref name="item"/> in an unworn entry's place, as a crystal swap returns the crystal a weapon held.</summary>
-	public void ReplaceItem(InventoryItemSlot entry, Item item)
-	{
-		if (entry == null || item == null || !Items.Contains(entry) || IsEquipped(entry)) { return; }
-		entry.Item = item;
-		NotifyChanged();
 	}
 
 	/// <summary>Empties every equipment slot, curses aside. Only for replacing the whole state on restore.</summary>

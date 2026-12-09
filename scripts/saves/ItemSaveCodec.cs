@@ -26,7 +26,7 @@ public static class ItemSaveCodec
 			data.CurseStatusKnown = equipment.CurseStatusKnown;
 			data.Affixes = CaptureAffixes(equipment.Affixes);
 		}
-		if (item is MagicStaff staff) data.SpellPath = staff.BoundSpell?.ResourcePath ?? "";
+		if (item is MagicStaff staff) data.CrystalPath = staff.Crystal?.ResourcePath ?? "";
 		return data;
 	}
 
@@ -49,7 +49,7 @@ public static class ItemSaveCodec
 			equipment.CurseStatusKnown = data.CurseStatusKnown;
 			equipment.Affixes = BuildAffixes(data.Affixes);
 		}
-		if (item is MagicStaff staff) staff.BoundSpell = RestoreSpell(data.SpellPath, staff);
+		if (item is MagicStaff staff) staff.Crystal = RestoreCrystal(data.CrystalPath, staff);
 		if (item is FoodItem food)
 		{
 			if (data.Food == null) { throw new InvalidOperationException("Missing saved food state."); }
@@ -60,11 +60,11 @@ public static class ItemSaveCodec
 		return item;
 	}
 
-	/// <summary>The saved spell, which must exist and support the weapon's tier.</summary>
-	private static SpellDefinition RestoreSpell(string path, MagicStaff staff)
+	/// <summary>The saved crystal, which must exist and hold a spell the weapon can cast.</summary>
+	private static SpellCrystal RestoreCrystal(string path, MagicStaff staff)
 	{
-		var spell = !string.IsNullOrEmpty(path) && ResourceLoader.Exists(path) ? ResourceLoader.Load(path) as SpellDefinition : null;
-		return staff.CanBind(spell) ? spell : throw new InvalidOperationException($"Invalid saved spell: {path}");
+		var crystal = !string.IsNullOrEmpty(path) && ResourceLoader.Exists(path) ? ResourceLoader.Load(path) as SpellCrystal : null;
+		return staff.Accepts(crystal) ? crystal : throw new InvalidOperationException($"Invalid saved crystal: {path}");
 	}
 
 	internal static List<RolledAffixSaveData> CaptureAffixes(Godot.Collections.Array<RolledAffix> affixes)

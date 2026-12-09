@@ -310,14 +310,12 @@ public class ItemCatalogTest
 		foreach (var weapon in weapons)
 		{
 			AssertBool(weapon.Crystals != null && weapon.Missiles != null).OverrideFailureMessage(weapon.ResourcePath).IsTrue();
-			foreach (var spell in weapon.CrystalDefinitions.Select(crystal => crystal.Spell).Append(weapon.BoundSpell))
+			foreach (var spell in SpellCrystal.In(weapon.Crystals).Select(crystal => crystal.Spell).Append(weapon.BoundSpell))
 				AssertBool(weapon.CanBind(spell)).OverrideFailureMessage($"{weapon.ResourcePath}: {spell?.ResourcePath}").IsTrue();
-			// Its own spell has a crystal, which a swap returns to the pack.
-			AssertObject(weapon.HeldCrystal).OverrideFailureMessage(weapon.ResourcePath).IsNotNull();
 		}
 
 		// Each spell scene casts every level a weapon can ask of it and shows the definition's name.
-		var spells = weapons.SelectMany(weapon => weapon.CrystalDefinitions.Select(crystal => crystal.Spell).Append(weapon.BoundSpell)).Distinct();
+		var spells = weapons.SelectMany(weapon => SpellCrystal.In(weapon.Crystals).Select(crystal => crystal.Spell).Append(weapon.BoundSpell)).Distinct();
 		foreach (var spell in spells)
 		{
 			var instance = spell.Instantiate();

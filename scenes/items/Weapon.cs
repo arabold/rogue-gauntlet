@@ -75,6 +75,15 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	/// <summary>The secondary action this weapon assigns while held: its martial technique unless a subclass casts.</summary>
 	public virtual ICombatAttackAction CreateSecondaryAction() => new MartialTechniqueAction(this);
 
+	/// <summary>
+	/// Whether <paramref name="load"/> can feed this weapon's special, the load the run menu shows above its hand (see
+	/// <see cref="Inventory.Load"/>): bolts for a crossbow, a crystal for a wand or staff. Martial weapons take none.
+	/// </summary>
+	public virtual bool Accepts(Item load) => false;
+
+	/// <summary>What its special draws on, as the run menu names the slot above its hand ("Bolts"); null when it takes no load.</summary>
+	public virtual string LoadName => null;
+
 	public virtual StringName GetEffectiveSecondaryStyle()
 	{
 		if (!string.IsNullOrEmpty(SecondaryAttackStyle)) return SecondaryAttackStyle;

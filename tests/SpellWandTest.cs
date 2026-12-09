@@ -227,14 +227,13 @@ public partial class SpellWandTest
 	[TestCase]
 	public void SavedWandsRestoreTheirSpellAndRejectAnInvalidOne()
 	{
-		var wand = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(WandPath));
-		wand.BoundSpell = TestFactories.Load<SpellDefinition>(MeteorPath);
+		var wand = Wand(MeteorPath);
 		var data = ItemSaveCodec.Capture(wand, 1);
 
 		var restored = (MagicStaff)ItemSaveCodec.Restore(data);
 		AssertString(restored.BoundSpell.ResourcePath).IsEqual(MeteorPath);
 
-		data.SpellPath = "res://scenes/magic/spells/missing.tres";
+		data.CrystalPath = "res://scenes/items/crystals/missing.tres";
 		bool rejected = false;
 		try { ItemSaveCodec.Restore(data); } catch (InvalidOperationException) { rejected = true; }
 		AssertBool(rejected).IsTrue();
@@ -250,7 +249,7 @@ public partial class SpellWandTest
 		player.ManaComponent.CurrentMana = 50;
 
 		var sword = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/sword_common.tres"));
-		var wand = Wand(TestFactories.Load<SpellDefinition>(FireNovaPath));
+		var wand = Wand(FireNovaPath);
 		EquipBoth(player, sword, wand);
 		AssertObject(player.Inventory.EquippedWeapon).IsEqual(sword);
 		AssertObject(player.Inventory.EquippedOffhandWeapon).IsEqual(wand);
@@ -276,7 +275,8 @@ public partial class SpellWandTest
 		player.Stats.ManaRegenRate = 0;
 		player.Stats.BaseMaxMana = 200; // both casts, whatever they cost
 		player.ManaComponent.CurrentMana = 200;
-		EquipBoth(player, Wand(TestFactories.Load<SpellDefinition>(FireballPath)), Wand(TestFactories.Load<SpellDefinition>(FireNovaPath)));
+		var wands = Wands(FireballPath, FireNovaPath);
+		EquipBoth(player, wands[0], wands[1]);
 
 		// The off-hand wand (L) casts; the main-hand wand (K) cannot interrupt its wind-up.
 		AssertBool(actions.TryPerformOffhand()).IsTrue();
@@ -289,11 +289,18 @@ public partial class SpellWandTest
 		AssertBool(actions.SecondaryTechniqueSlot.IsPerformingAction).IsTrue();
 	}
 
-	private static MagicStaff Wand(SpellDefinition spell)
+	private static MagicStaff Wand(string spellPath) => Wands(spellPath)[0];
+
+	/// <summary>Fresh tier-1 wands holding the crystals of <paramref name="spellPaths"/>, from one load of the wand.</summary>
+	private static MagicStaff[] Wands(params string[] spellPaths)
 	{
-		var wand = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(WandPath));
-		wand.BoundSpell = spell;
-		return wand;
+		var definition = TestFactories.Load<Item>(WandPath);
+		return [.. spellPaths.Select(spellPath =>
+		{
+			var wand = (MagicStaff)ItemFactory.Create(definition);
+			wand.Crystal = SpellCrystal.Carrying(wand.Crystals, spellPath);
+			return wand;
+		})];
 	}
 
 	/// <summary>Equips <paramref name="main"/> in the weapon hand and <paramref name="offhand"/> in the shield hand.</summary>
@@ -310,26 +317,24 @@ public partial class SpellWandTest
 			AssertBool(inventory.TryAdd(item).Success).IsTrue();
 			return inventory.Items.First(entry => ReferenceEquals(entry.Item, item));
 		}
-		InventoryItemSlot crystalSlot = Pack(ItemFactory.Create(TestFactories.Load<Item>(IceLanceCrystalPath)));
+		Item iceLance = TestFactories.Load<Item>(IceLanceCrystalPath);
+		InventoryItemSlot crystalSlot = Pack(ItemFactory.Create(iceLance));
 		int packed = inventory.Items.Count;
 
 		// Fireball's crystal goes back where Ice Lance's lay, and the wand casts Ice Lance from now on.
-		AssertBool(player.InventoryController.TryUse(crystalSlot, wandSlot).Success).IsTrue();
+		AssertBool(player.InventoryController.TryLoad(crystalSlot).Success).IsTrue();
 		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
 		AssertBool(player.SpellCaster.TryGetSpell(wand, out var spell)).IsTrue();
 		AssertString(spell.DisplayName).IsEqual("Ice Lance");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
 		AssertInt(inventory.Items.Count).IsEqual(packed);
 
-		// The same spell, a wand only carried, and a cursed wand all refuse, changing nothing.
-		var sameSpell = Pack(ItemFactory.Create(TestFactories.Load<Item>(IceLanceCrystalPath)));
-		AssertBool(player.InventoryController.TryUse(sameSpell, wandSlot).Success).IsFalse();
-		var carried = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(WandPath));
-		InventoryItemSlot carriedSlot = Pack(carried);
-		AssertBool(player.InventoryController.TryUse(crystalSlot, carriedSlot).Success).IsFalse();
-		AssertString(carried.BoundSpell.DisplayName).IsEqual("Fireball");
+		// The same crystal changes nothing, and a cursed wand refuses.
+		var sameSpell = Pack(ItemFactory.Create(iceLance));
+		AssertBool(player.InventoryController.TryLoad(sameSpell).Success).IsTrue();
+		AssertString(((SpellCrystal)sameSpell.Item).Spell.DisplayName).IsEqual("Ice Lance");
 		inventory.ChangeItem(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
-		AssertObject(player.InventoryController.TryUse(crystalSlot, wandSlot).Failure).IsEqual(ItemFailure.Cursed);
+		AssertObject(player.InventoryController.TryLoad(crystalSlot).Failure).IsEqual(ItemFailure.Cursed);
 		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
 	}
@@ -353,8 +358,7 @@ public partial class SpellWandTest
 		player.GlobalPosition = Vector3.Zero;
 		// No regeneration, so mana assertions read only what casting spent.
 		player.Stats.ManaRegenRate = 0;
-		var wand = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(WandPath));
-		wand.BoundSpell = TestFactories.Load<SpellDefinition>(spellPath);
+		var wand = Wand(spellPath);
 		AssertBool(player.Inventory.TryAdd(wand).Success).IsTrue();
 		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, wand)), EquipmentSlot.WeaponHand);
 		AssertBool(player.SpellCaster.IsBoundTo(wand)).IsTrue();

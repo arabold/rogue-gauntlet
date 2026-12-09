@@ -39,7 +39,7 @@ public class CrossbowBoltTest
 		AssertBool(inventory.TryAdd(TestFactories.Load<Item>(Bolts + "bolt_triple.tres"), 1).Success).IsTrue();
 		var triple = inventory.Items.Last();
 		AssertObject(inventory.LoadedBolts).IsSame(frost);
-		AssertBool(inventory.TryLoadBolts(triple)).IsTrue();
+		AssertBool(inventory.Load(triple).Success).IsTrue();
 		AssertObject(inventory.LoadedBolts).IsSame(triple);
 		AssertBool(hand.SecondActionKey.IsDisabled).IsFalse();
 		AssertString(hand.CostLabel.Text).IsEqual("1");
@@ -196,7 +196,7 @@ public class CrossbowBoltTest
 		var inventory = new Inventory { Capacity = 20 };
 		inventory.TryAdd(TestFactories.Load<Item>(Bolts + "bolt_fire.tres"), 5);
 		inventory.TryAdd(TestFactories.Load<Item>(Bolts + "bolt_shock.tres"), 3);
-		AssertBool(inventory.TryLoadBolts(inventory.Items[1])).IsTrue();
+		AssertBool(inventory.Load(inventory.Items[1]).Success).IsTrue();
 		var data = JsonSerializer.Deserialize<InventorySaveData>(JsonSerializer.Serialize(InventorySaveCodec.Capture(inventory)));
 		var restored = InventorySaveCodec.Restore(data);
 		AssertString(restored.LoadedBolts.Item.InstanceId).IsEqual(inventory.Items[1].Item.InstanceId);

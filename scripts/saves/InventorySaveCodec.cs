@@ -41,9 +41,12 @@ public static class InventorySaveCodec
 		var weapon = data.EquippedItems.FirstOrDefault(e => e.Slot == nameof(EquipmentSlot.WeaponHand));
 		if (weapon != null && inventory.Items.First(e => e.Item.InstanceId == weapon.ItemInstanceId).Item is Weapon { IsTwoHanded: true }
 			&& slots.Contains(EquipmentSlot.ShieldHand)) { throw new InvalidOperationException("Conflicting saved hand equipment."); }
-		if (!string.IsNullOrEmpty(data.LoadedBoltsInstanceId)
-			&& !inventory.TryLoadBolts(inventory.Items.FirstOrDefault(e => e.Item.InstanceId == data.LoadedBoltsInstanceId)))
-		{ throw new InvalidOperationException("Invalid saved loaded bolts."); }
+		if (!string.IsNullOrEmpty(data.LoadedBoltsInstanceId))
+		{
+			var bolts = inventory.Items.FirstOrDefault(e => e.Item.InstanceId == data.LoadedBoltsInstanceId);
+			if (bolts?.Item is not CrossbowBolt || !inventory.Load(bolts).Success)
+			{ throw new InvalidOperationException("Invalid saved loaded bolts."); }
+		}
 		return inventory;
 	}
 }

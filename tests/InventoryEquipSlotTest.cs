@@ -207,34 +207,62 @@ public class InventoryEquipSlotTest
 		}
 	}
 
+	/// <summary>
+	/// The slot above each hand shows what feeds its special and switches it like gear: a crossbow's loaded bolts above
+	/// the main hand, and each wand's crystal above its own hand.
+	/// </summary>
 	[TestCase]
-	public async Task GearTabSwitchesTheLoadedBolts()
+	public async Task GearTabSwitchesEachHandsLoad()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		(RunMenu menu, GearTab gear, Player player) = await OpenGear(runner);
 		try
 		{
 			Inventory inventory = player.Inventory;
+			string[] Offers() => [.. gear.Prompts.Select(prompt => prompt.Label)];
+			void Wield(Item item, EquipmentSlot hand) => AssertBool(inventory.Equip(Entry(player, item), hand).Success).IsTrue();
 			foreach (InventoryItemSlot stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray())
 			{
 				inventory.RemoveItem(stack, stack.Quantity);
 			}
-			AssertObject(gear.BoltsSlot.Slot).IsNull();
+
+			// A crossbow fills both hands, so only the main hand shows its bolts: none yet. A crystal has nothing to go into.
+			Wield(Carry(player, "res://scenes/items/weapons/crossbow_common.tres"), EquipmentSlot.WeaponHand);
+			Item iceLance = Carry(player, "res://scenes/items/crystals/crystal_ice_lance.tres");
+			AssertObject(player.InventoryController.TryLoad(Entry(player, iceLance)).Failure).IsEqual(ItemFailure.NoFittingWeapon);
+			AssertBool(gear.MainLoadSlot.Visible && !gear.OffLoadSlot.Visible).IsTrue();
+			AssertObject(gear.MainLoadSlot.Slot).IsNull();
 			AssertBool(inventory.TryAdd(TestFactories.Load<Item>("res://scenes/items/bolts/bolt_fire.tres"), 7).Success).IsTrue();
 			InventoryItemSlot fire = inventory.Items.Last();
 			AssertBool(inventory.TryAdd(TestFactories.Load<Item>("res://scenes/items/bolts/bolt_frost.tres"), 3).Success).IsTrue();
 			InventoryItemSlot frost = inventory.Items.Last();
-			string[] Offers() => [.. gear.Prompts.Select(prompt => prompt.Label)];
 
-			// The worn slot holds the loaded stack and moves on to the other one, which loads from the list.
-			AssertObject(gear.BoltsSlot.Slot).IsSame(fire);
-			gear.BoltsSlot.FocusSlot();
+			// The slot holds the loaded stack and moves on to the other one, which loads from the list.
+			AssertObject(gear.MainLoadSlot.Slot).IsSame(fire);
+			gear.MainLoadSlot.FocusSlot();
 			AssertArray(Offers()).ContainsExactly("Switch", "Drop");
 			gear.Invoke("ui_accept");
 			AssertArray(Offers()).ContainsExactly("Load", "Drop");
 			gear.Invoke("ui_accept");
 			AssertObject(inventory.LoadedBolts).IsSame(frost);
-			AssertObject(gear.BoltsSlot.Slot).IsSame(frost);
+			AssertObject(gear.MainLoadSlot.Slot).IsSame(frost);
+
+			// Two wands show their crystals, each above its hand; the off hand's swaps for one from the list.
+			Item wand = TestFactories.Load<Item>("res://scenes/items/weapons/wand.tres");
+			var main = (MagicStaff)Carry(player, wand);
+			var off = (MagicStaff)Carry(player, wand);
+			Wield(main, EquipmentSlot.WeaponHand);
+			Wield(off, EquipmentSlot.ShieldHand);
+			AssertBool(gear.MainLoadSlot.Visible && gear.OffLoadSlot.Visible).IsTrue();
+			AssertString(((SpellCrystal)gear.OffLoadSlot.Slot.Item).Spell.DisplayName).IsEqual("Fireball");
+			gear.OffLoadSlot.FocusSlot();
+			AssertArray(Offers()).ContainsExactly("Switch");
+			gear.Invoke("ui_accept");
+			AssertArray(Offers()).ContainsExactly("Socket", "Drop");
+			gear.Invoke("ui_accept");
+			AssertString(off.BoundSpell.DisplayName).IsEqual("Ice Lance");
+			AssertString(main.BoundSpell.DisplayName).IsEqual("Fireball");
+			AssertString(((SpellCrystal)gear.OffLoadSlot.Slot.Item).Spell.DisplayName).IsEqual("Ice Lance");
 		}
 		finally
 		{
@@ -252,9 +280,11 @@ public class InventoryEquipSlotTest
 		return (menu, (GearTab)menu.GearTab, harness.Player);
 	}
 
-	private static Item Carry(Player player, string path)
+	private static Item Carry(Player player, string path) => Carry(player, TestFactories.Load<Item>(path));
+
+	private static Item Carry(Player player, Item definition)
 	{
-		Item item = ItemFactory.Create(TestFactories.Load<Item>(path));
+		Item item = ItemFactory.Create(definition);
 		AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
 		return item;
 	}

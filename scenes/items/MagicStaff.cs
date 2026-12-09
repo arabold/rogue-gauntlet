@@ -1,23 +1,21 @@
 using Godot;
-using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
 /// A wand or staff: a spell weapon. It fires the free magic missile of its bound spell's element as its primary and
 /// casts that spell as its secondary, at the level its tier sets. The spell comes from the <see cref="SpellCrystal"/> it
 /// holds: dungeon drops roll one from <see cref="Crystals"/> as the floor drops them, fixed creation keeps the authored
-/// spell, and the hero swaps crystals in a wielded one.
+/// crystal, and the hero sockets another into a wielded one (<see cref="Inventory.Load"/>).
 /// </summary>
 [Tool]
 [GlobalClass]
 public partial class MagicStaff : RangedWeapon
 {
-	/// <summary>The spell of the crystal it holds: the authored default, replaced by a rolled or swapped one; saved by path.</summary>
-	[Export] public SpellDefinition BoundSpell { get; set => SetValue(ref field, value); }
 	/// <summary>
-	/// The crystals a random drop may hold, drawn as the floor drops them, and the crystal a swap returns to the pack; null
-	/// keeps <see cref="BoundSpell"/> on a roll.
+	/// The crystal it holds, always a definition: the authored default, replaced by a rolled or socketed one; saved by
+	/// path. A wand or staff is never empty: socketing swaps crystals.
 	/// </summary>
+	[Export] public SpellCrystal Crystal { get; set => SetValue(ref field, value); }
+	/// <summary>The crystals a random drop may hold, drawn as the floor drops them.</summary>
 	[Export] public LootPool Crystals { get; protected set => SetValue(ref field, value); }
 	/// <summary>The missile of each element.</summary>
 	[Export] public MissileSet Missiles { get; protected set => SetValue(ref field, value); }
@@ -28,20 +26,19 @@ public partial class MagicStaff : RangedWeapon
 		SecondaryPerformDuration = .36f;
 	}
 
+	/// <summary>The spell it casts: its crystal's.</summary>
+	public SpellDefinition BoundSpell => Crystal?.Spell;
+
 	/// <summary>The bound spell's level: the base item's tier, so deeper weapons carry stronger spells.</summary>
 	public int SpellLevel => Tier;
 
 	/// <summary>Whether this weapon can cast <paramref name="spell"/>: the spell must support the weapon's tier.</summary>
 	public bool CanBind(SpellDefinition spell) => spell?.IsValidLevel(SpellLevel) == true;
 
-	/// <summary>Whether it holds <paramref name="spell"/>'s crystal; compared by path, the identity saves keep.</summary>
-	public bool Holds(SpellDefinition spell) => spell != null && BoundSpell?.ResourcePath == spell.ResourcePath;
+	/// <summary>A crystal whose spell it can cast.</summary>
+	public override bool Accepts(Item load) => load is SpellCrystal crystal && CanBind(crystal.Spell);
 
-	/// <summary>The crystals of <see cref="Crystals"/>, every spell it could ever hold.</summary>
-	public IEnumerable<SpellCrystal> CrystalDefinitions => SpellCrystal.In(Crystals);
-
-	/// <summary>The crystal definition of the spell it holds, which a swap returns to the pack; null when the pool has none.</summary>
-	public SpellCrystal HeldCrystal => CrystalDefinitions.FirstOrDefault(crystal => Holds(crystal.Spell));
+	public override string LoadName => "Crystal";
 
 	public override Texture2D EffectIcon => BoundSpell?.Badge;
 	public override Color EffectIconTint => GamePalette.Element(BoundSpell?.Element ?? DamageElement.None);
@@ -54,8 +51,7 @@ public partial class MagicStaff : RangedWeapon
 	/// <summary>Draws a crystal it can cast among those that drop at <paramref name="place"/>, by their weights there.</summary>
 	protected internal override void RollIntrinsic(FloorPlace place, RandomNumberGenerator rng)
 	{
-		if (Crystals?.Draw(place, 1, false, rng, item => item is SpellCrystal crystal && CanBind(crystal.Spell))
-			is [{ Item: SpellCrystal drawn }]) BoundSpell = drawn.Spell;
+		if (Crystals?.Draw(place, 1, false, rng, Accepts) is [{ Item: SpellCrystal drawn }]) Crystal = drawn;
 	}
 
 	public override ICombatAttackAction CreateSecondaryAction() => new SpellCastAction(this);
@@ -64,6 +60,16 @@ public partial class MagicStaff : RangedWeapon
 	{
 		base.OnEquipped(player);
 		player.SpellCaster?.Bind(BoundSpell, this);
+	}
+
+	/// <summary>
+	/// A new crystal binds its spell. Any other change keeps the bound one, since rebinding releases the spell's effects,
+	/// a ward among them.
+	/// </summary>
+	public override void OnChangedWhileWorn(Player player)
+	{
+		base.OnChangedWhileWorn(player);
+		if (player.SpellCaster is { } caster && !caster.IsBoundTo(this, BoundSpell)) caster.Bind(BoundSpell, this);
 	}
 
 	/// <summary>Releasing the focus ends every effect its spell still has in the world.</summary>
