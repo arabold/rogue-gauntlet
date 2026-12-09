@@ -8,6 +8,7 @@ Status: partly implemented; rewritten 2026-12-09 as the realm-by-realm monster p
 - **Reuse models first.** Like the skeletons, orcs, spiders, rats and blobs, a landed monster grows a family: a recolor, a larger tier, one new capability. A monster gets a model of its own only when it needs a body no landed model has, such as the goblins and the werewolf.
 - **Most roles in every realm.** A realm's own cast mixes fodder, swarmers, standards, brutes, shooters and casters, so a floor mixes bodies to sweep with monsters to focus. A realm may leave a role empty when another monster does its job: the Sewer needs no caster while the Spitting Slime lobs acid from range.
 - **Elites between brutes and gatekeepers.** A few named, recolored, larger tiers of landed bodies are rare, tough fights with a richer drop, made rare by their weight rather than by special logic (see [Elites](#elites)).
+- **The last realms are short and the hardest.** The Cathedral (three floors) and the Sanctum (two) close the run and must be really hard: their floors are the deadliest of the run, not just deeper ones.
 - **Late realms fight in hordes.** The Cathedral and the Sanctum bring the run's largest packs, each with a member worth focusing (a ward, a leader, a caster), so the hero keeps switching between sweeping and focusing.
 - **No monster is locked to one realm.** Every pack returns below its realm, and the [world atlas](world-placement-plan.md) lets a pack also prefer a motif or a kind of room, or wander through several realms.
 - Each realm introduces a recognizable cast, something new on most floors, as the [realm arc](../realms-and-monster-design.md#the-realm-arc) describes, and ends on a gatekeeper with a signature mechanic.
@@ -46,7 +47,8 @@ Between a brute and a gatekeeper stand the elites: a named, larger tier of a lan
 | Sewer | Rat king | A bloated giant rat that calls rat hordes | Fur of another hue | Variant: giant rat |
 | Mines | Ant queen | Twice a soldier ant's size, with a swollen abdomen; calls soldier and black ants | Bolder stripes | Variant: soldier ant |
 | Cathedral | Werewolf | The vampire's hunter: upright and human in figure, the Minotaur's size and a little slower; claws and a leaping pounce | Its own model | Concept, Tripo, on the Minotaur's proportions |
-| Sanctum | Open | — | — | — |
+
+The Sanctum has no elite: on its two floors every pack is already hard, and the Horned Demon waits on the second.
 
 ## The plan by realm
 
@@ -250,10 +252,11 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 16. **Dropped** (2026-12-09): the wererat (a casting rat) and the burning skull, too close to the Vigil Eye and to familiar flaming skulls.
 17. **The werewolf** (2026-12-09): upright and human in figure, with the Minotaur's proportions and a little slower. It is the Cathedral's elite.
 18. **Late realms fight in hordes** (2026-12-09), each with a member worth focusing; a demon (the fiend) and the gargoyle join them.
+19. **The last realms are short and the hardest** (2026-12-09). The Sanctum gets no elite, since its two floors are hard throughout. When the balance model's arrival targets are re-keyed to the gatekeepers ([remaining work](../balance-model.md#remaining-work)), the difficulty dial should rise most steeply over depths 21–25.
 
 ## Open decisions
 
-1. **Elites.** How often each comes (its weight and window), whether to cap it at one a run, whether deriving it deeper prices it right or it needs an archetype of its own, and the Sanctum's elite.
+1. **Elites.** How often each comes (its weight and window), whether to cap it at one a run, and whether deriving it deeper prices it right or it needs an archetype of its own.
 2. **Families that span realms.** The mummy (Garrison and Cathedral) and the gas spore (Sewer to Cathedral) need a definition per tier. Alternative: keep each to one realm.
 3. **The other wanderers.** The gas spore and the leprechaun, each at most one a floor.
 4. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
