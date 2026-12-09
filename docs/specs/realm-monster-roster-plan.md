@@ -7,7 +7,7 @@ Status: partly implemented; rewritten 2026-12-09 as the realm-by-realm monster p
 - Each realm gets a cast of classic roguelike monsters (Rogue, NetHack) that reads at a glance in the KayKit style: chunky silhouettes, big heads, simple shapes. No complex anatomies (dragons, centaurs, griffins).
 - **Reuse models first.** Like the skeletons, orcs, spiders, rats and blobs, a landed monster grows a family: a recolor, a larger tier, one new capability. A monster gets a model of its own only when it needs a body no landed model has, such as the goblins and the werewolf.
 - **Most roles in every realm.** A realm's own cast mixes fodder, swarmers, standards, brutes, shooters and casters, so a floor mixes bodies to sweep with monsters to focus. A realm may leave a role empty when another monster does its job: the Sewer needs no caster while the Spitting Slime lobs acid from range.
-- **Runs differ.** Some monsters come only in some runs, so two runs through the same realm meet different casts (see [Run variety](#run-variety)).
+- **Rare challengers.** Besides the weighted draw's everyday variety, a rare, named monster far stronger than its floor waits in some runs, a real fight with a real reward (see [Rare challengers](#rare-challengers)).
 - **Late realms fight in hordes.** The Cathedral and the Sanctum bring the run's largest packs, each with a member worth focusing (a ward, a leader, a caster), so the hero keeps switching between sweeping and focusing.
 - **No monster is locked to one realm.** Every pack returns below its realm, and the [world atlas](world-placement-plan.md) lets a pack also prefer a motif or a kind of room, or wander through several realms.
 - Each realm introduces a recognizable cast, something new on most floors, as the [realm arc](../realms-and-monster-design.md#the-realm-arc) describes, and ends on a gatekeeper with a signature mechanic.
@@ -30,11 +30,25 @@ The [monster catalog](../monster-catalog/README.md) lists each landed monster an
 
 Mimics wait in chests from the Prison to the Mines. The largest packs hold five monsters down to the Mines (rat hordes, spider swarms, bat flocks), but the Cathedral's hold two and the Sanctum's three. The Garrison and the Prison field every role; the Sewer lacks a brute, the Mines fodder and a shooter, the Cathedral fodder, swarmers, brutes and a nest, and the Sanctum almost everything, so returning monsters fill most of its budget.
 
-## Run variety
+## Rare challengers
 
-Every run meets each realm's core cast. Some monsters come only in some runs, marked *sometimes* below: their pack's placement carries a `RunChance` (about one half unless noted), drawn once per run from the run seed, as room types such as the prison cell and the sewer vault already are. A run either has them on all their floors or on none. A *sometimes* monster is a signature, never a realm's only member of a role, so a run without it still meets a full cast. The balance model plans floors from the core casts and counts a *sometimes* pack at its weight times its run chance.
+The weighted draw already varies every run's floors. On top of it, a run may meet a rare challenger: a named monster far stronger than its floor, close to a gatekeeper, waiting in a room of its own. Meeting one is a real fight with a real reward.
 
-The mark on a planned monster is a proposal, settled when the monster lands and has been played. Run variety can start before then with landed monsters (open decision 1).
+- **Rare.** Each realm has at most one challenger, in about one run in three, on one floor of the realm drawn from the run seed, never the gatekeeper's. Most runs meet one or two in the whole dungeon, and no run meets them all.
+- **Announced.** Its room warns the hero before the fight: a sound or a narrator line at the door, remains and a darker light inside. It lives in that room and rouses when the hero comes in, so the hero chooses whether to fight.
+- **Outside the budget.** Like a gatekeeper it comes on top of the floor's packs, and the balance model leaves it out, since the hero can walk away.
+- **Rewarded.** A guaranteed drop of the best quality the floor can roll, gold and a large share of XP; later a unique item of its own.
+
+Candidates, each a named, larger tier of a body landed or planned:
+
+| Realm | Challenger | Fight | Build |
+| --- | --- | --- | --- |
+| Garrison | Brood mother | A larger, slower giant spider with an egg sac in a web-choked `ruins` room; spits webs and calls spiderlings | Variant: giant spider |
+| Prison | Orc warlord | The captain's named tier with a bodyguard of warriors he rallies | Variant: orc captain |
+| Sewer | Rat king | A bloated giant rat on a throne of junk that calls rat hordes | Variant: giant rat |
+| Mines | Ant queen | Twice a soldier ant's size, with a swollen abdomen; calls soldier and black ants | Variant: soldier ant |
+| Cathedral | Werewolf | The vampire's hunter: upright and human in figure, the Minotaur's size and a little slower; claws and a leaping pounce | Concept, Tripo, on the Minotaur's proportions |
+| Sanctum | Open | — | — |
 
 ## The plan by realm
 
@@ -42,12 +56,11 @@ Build: a **variant** reuses a landed model (recolor, rescale, a swapped part) an
 
 ### Garrison
 
-Every role is filled; two *sometimes* elites give runs a different fourth floor.
+Every role is filled; the mummy adds a grabbing brute to the graves.
 
 | Monster | Role | Where | Build |
 | --- | --- | --- | --- |
-| Brood mother | Caster: a larger, slower giant spider with an egg sac; calls spiderlings | Floor 4 on, ◆ `decay`, in `ruins`; *sometimes* | Variant: giant spider |
-| Mummy | Brute: slow, in loose wraps; its grab binds the hero | Floor 4 on, in `graves` and `crypt` ◆ `undead`; *sometimes* | Kit |
+| Mummy | Brute: slow, in loose wraps; its grab binds the hero | Floor 4 on, in `graves` and `crypt` ◆ `undead` | Kit |
 
 ### Prison
 
@@ -56,7 +69,7 @@ Every role is filled; goblins bring the realm's horde of walkers.
 | Monster | Role | Where | Build |
 | --- | --- | --- | --- |
 | Goblin | Swarmer: the orcs' small, cowardly kin, in rabbles of five or six that scatter once half have fallen | Floor 2 on | Concept, own model |
-| Leprechaun | Fodder thief, visiting from the Mines | Floor 3 on, at most one a floor; *sometimes* | Variant: kobold |
+| Leprechaun | Fodder thief, visiting from the Mines | Floor 3 on, at most one a floor | Variant: kobold |
 
 ### Sewer
 
@@ -66,7 +79,7 @@ The giant rat is the brute. No caster: the Spitting Slime lobs acid that leaves 
 | --- | --- | --- | --- |
 | Gas spore | Fodder: the Vigil Eye's grey-green twin; bursts into confusing spores | Floor 2 on, a wanderer at most one a floor | Variant: Vigil Eye |
 | Giant rat | Brute: a hero-sized rat leading a sewer rat horde | Floor 3 on | Variant: plague rat |
-| Aquator | Standard: shambles out of the water; its touch rusts armor | Floor 3 on, ◆ `flooded`, in `water`; *sometimes* | Concept, Tripo |
+| Aquator | Standard: shambles out of the water; its touch rusts armor | Floor 3 on, ◆ `flooded`, in `water` | Concept, Tripo |
 | Lichen | Fodder: fuzzy green fungus whose touch roots the hero | Floor 4 on, ◆ `moss` | Variant: acid blob |
 
 ### Mines
@@ -79,20 +92,18 @@ Slingers and lights fill the missing shooter and fodder.
 | Leprechaun | Fodder thief: darts in, steals gold and blinks away; killing it drops the gold | Floor 1 on, at most one a floor | Variant: kobold |
 | Black ant | Standard: the soldier ant's darker, heavier-plated tier | Floor 3 on, ◆ `crystals` | Variant: soldier ant |
 | Yellow light | Fodder: a glowing orb that bursts into a blinding flash | Floor 3 on, ◆ `crystals` | Variant: Vigil Eye |
-| Piercer | Standard: clings to cavern ceilings, drops on whoever walks beneath, then crawls | Floor 3 on, in `caverns`; *sometimes* | Concept, Tripo |
-| Ant queen | Caster: a lone elite twice the size, with a swollen abdomen; calls soldier ants | Floor 4 on; *sometimes* | Variant: soldier ant |
+| Piercer | Standard: clings to cavern ceilings, drops on whoever walks beneath, then crawls | Floor 3 on, in `caverns` | Concept, Tripo |
 | Rattlesnake | Swarmer: a sandy snake; a rattle warns, the venom saps strength | Floor 4 on, in `ruins` | Variant: snake |
 
 ### Cathedral
 
-The temple's faithful bring fodder in mobs, the gargoyle and the werewolf bring brutes, and the reliquary is the nest.
+The temple's faithful bring fodder in mobs, the gargoyle and the ancient mummy bring brutes, and the reliquary is the nest.
 
 | Monster | Role | Where | Build |
 | --- | --- | --- | --- |
 | Cultist | Caster: the temple's fallen faithful; a blinding flash, a ward on nearby allies | Floor 1 on | Concept (dark wizard) |
 | Zealot | Fodder: frenzied lay faithful in mobs of five or six that a cultist wards | Floor 1 on, with a cultist | Variant: cultist |
 | Gargoyle | Brute: waits as a statue, then dives and flies; stone skin | Floor 1 on, in `shrine` | Tripo |
-| Werewolf | Brute: the vampire's hunter. Upright and human in figure, the Minotaur's size and a little slower; claws and a leaping pounce | Floors 1–3, at most one a floor; *sometimes* | Concept, Tripo, on the Minotaur's proportions |
 | Phantom | Standard: always invisible but for a shimmer, its footsteps and its hits | Floor 2 on | Variant: wraith |
 | Reliquary | Nest: a bone shrine that releases phantoms or zealots | Floor 2 | Procedural |
 | Vampire bat | Swarmer: the giant bat in black and red, in swarms of five or six; a draining bite | Floor 3, ◆ `vampire` | Variant: giant bat |
@@ -108,7 +119,7 @@ Hordes of manes, the fiend leading them, the fire elemental as the lava monster,
 | Fiend | Brute: the Horned Demon's kin at a brute's size; a burning greatsword cleave, no imps; leads manes | Floor 1 on | Variant: Horned Demon, smaller and recolored |
 | Fire elemental | Standard: a walking column of flame that sets whatever it touches burning | Floor 1 on | Procedural, like the blobs |
 | Brimstone rift | Nest: a lava vent that releases manes and imps | Floor 1 | Procedural |
-| Infernal priestess | Caster: the Evil Sorceress's Sanctum tier; fireballs, and Haste on nearby demons | Floor 2, beside the Horned Demon; *sometimes* | Variant: Evil Sorceress |
+| Infernal priestess | Caster: the Evil Sorceress's Sanctum tier; fireballs, and Haste on nearby demons | Floor 2, beside the Horned Demon | Variant: Evil Sorceress |
 
 Proposed room tags (`scenes/world/tags/rooms/`, beside today's `graves`, `crypt`, `caverns`, `ruins` and `stores`):
 
@@ -125,7 +136,7 @@ The Cathedral and the Sanctum fight in the run's largest packs, and every one of
 
 - **Cathedral:** zealot mobs that a cultist wards, so the hero kills the cultist or watches the mob shrug off sweeps; vampire bat swarms that drain; wraith pairs; and the reliquary.
 - **Sanctum:** manes hordes; a fiend leading four manes, where sweeping the manes leaves the fiend's cleave to dodge and focusing the fiend lets the manes surround; imp swarms of five; and the brimstone rift.
-- **Between the hordes,** lone elites that punish sweeping: Medusa's gaze, the gargoyle's dive, the werewolf's pounce, the Vigil Eye's paralysis.
+- **Between the hordes,** lone elites that punish sweeping: Medusa's gaze, the gargoyle's dive, the Vigil Eye's paralysis.
 
 The [horde density](../balance-model.md#floors-and-gatekeepers) rules hold: fodder and swarmers fall to one or two blows, a floor holds at most 20 ordinary monsters and nests stop at 32 living ones. Packs come by weight whatever they cost ([encounter pacing](encounter-pacing-plan.md#open-decisions), decision 3), so a horde's weight sets how often it comes. Crowds of this size need the [readable crowd size and performance budget](../development-roadmap.md#later-delivery) settled first.
 
@@ -157,7 +168,7 @@ Every pack is a `MonsterPack` in the [encounter catalog](../../scenes/levels/enc
 | Kind | Placement | Below its window | Today |
 | --- | --- | --- | --- |
 | **Realm cast** | The realm's tag, a floor window, a weight, `AfterwardsWeight` 0.33 | Returns on every deeper floor, together at most `ReturningShare` (a quarter) of a floor's draws | Every landed pack |
-| **Sometimes** | A realm placement with a `RunChance` below one | As its placement, in the runs that drew it | None yet |
+| **Challenger** | One floor of its realm in the runs that drew it, outside the floor budget, in a room of its own | Never returns | None yet |
 | **Motif-preferring** | A realm placement that weighs floors carrying a motif up (`Prefers`, `PreferWeight`, to add) | As its placement | None |
 | **Room dweller** | Any placement, plus a `MonsterSpawnProfile` with `PreferredRoomTags`; the pack's `Residence` says whether it prefers those rooms or lives only in them ([level design](../level-design.md#encounters)) | As its placement | Prefer: rats (`stores`), spider broods (`ruins`), ghosts (`graves`, `crypt`), wraiths (`crypt`), soldier ants (`caverns`). Reside: zombies and ghouls (`graves`, `crypt`), spider swarms and giant spiders (`ruins`) |
 | **Wanderer** | A low-weight placement, usually with `MaximumPerFloor` 1, that its returning share carries through every realm below | Returns everywhere below | None yet; bats and snakes have a placement in each realm they fly or crawl through |
@@ -182,7 +193,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 | Rust and sap | Aquator, rattlesnake | `StatModifierBuff`s with harmful conditions, so cures end them: the scroll of weakness's `weakened` buff at a duration of seconds for the sap, the same class on Armor for rust |
 | Gold theft | Leprechaun | `TheftComponent` takes gold as a `Gold` item, so carrying it, escaping and dropping it on death work as for stolen items |
 | Ward allies | Cultist | `MonsterSpellAction` with `AllyTargetSelector` and `BuffSpellEffect`, as the captain's rally, casting an Armor `StatModifierBuff` that shows `iron_skin`. Its cooldown is at least its duration, and cultists join only some packs, so idle wards cost no per-frame ally scans |
-| Call allies | Ant queen, brood mother | `SummonSpell` with a `SummonProfile` each |
+| Call allies | Ant queen, brood mother, rat king | `SummonSpell` with a `SummonProfile` each |
 | Ambush openers | Piercer, gargoyle, mimic | `OpensAmbush` actions: the piercer's drop, its indicator marking the floor below; the gargoyle's dive from a statue disguise; the mimic's surprise chomp |
 | Morale | Goblin | Once half its pack has fallen, the rest flee: a condition on the pack's losses that starts the rat's retreat behavior |
 | Pounce | Werewolf | The giant spider's pounce (`MonsterDashAction`) at a brute's size and wind-up |
@@ -193,7 +204,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 ## Balance and encounters
 
 - **Packs:** each new pack is a `MonsterPack` in `scenes/levels/encounters/packs/`, listed in `encounter_catalog.tres`, with a matching archetype pack in `scripts/balance/params.py`; `simulate.py audit --only encounters` reports the drift.
-- **Sometimes:** the audit counts a placement at its weight times its `RunChance`, so a *sometimes* pack weighs in at its average.
+- **Challengers:** placed on top of the floor's budget like gatekeepers; neither the audit nor the balance model counts them.
 - **Motif preference and the audit:** `PlacementProfile` gains the `Prefers` and `PreferWeight` the [world placement plan](world-placement-plan.md#types) designed. The audit keys each placement by its realm tag alone; it should evaluate placements over the atlas's floors as `PlacementProfile.Fits` does, so motif weighting shows in its numbers.
 - **Summoners:** `derive` treats a monster's first damaging action as its primary attack, and the caster archetype prices homing darts and a heal. Derive from the game's `PrimaryOffense` instead, and price a summon as support: the summoned monster's threat times its `MaximumAlive`. This settles Medusa's hand-set threat and prices the ant queen and brood mother. Until then the summoned snake and the horned demon's summoned imp keep hand-set stats with no archetype, which `derive` leaves alone.
 - **Variants:** a tier is its own definition (archetype, `BalanceDepth`, threat) on its own scene, which instances the first tier's and overrides its material or scale; it keeps its own combat profile ([attack kits](monster-attack-kits-plan.md#family-tiers)).
@@ -212,14 +223,15 @@ Each capability is a component, action, strategy or data on the monsters that us
 
 Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py audit`. None adds floor generations per room tag: the catalog's weighting tests already cover preferences. Summon caps, rewards and cleanup are tested once, on `SummonSpell`.
 
-1. **Placements without new art.** The `water` and `shrine` tags; spawn profiles for snakes, bats and Medusa (`shrine`); motif preference, the run-chance count and the audit fix. Verify with floor fingerprints that only the intended floors change.
+1. **Placements without new art.** The `water` and `shrine` tags; spawn profiles for snakes, bats and Medusa (`shrine`); motif preference and the audit fix. Verify with floor fingerprints that only the intended floors change.
 2. **Balance for summoners.** Derive from `PrimaryOffense` and price summons.
 3. **The Sanctum.** Manes, fiend, fire elemental, infernal priestess and the brimstone rift with a nest floor per realm: the late hordes, almost all variants.
-4. **The Cathedral.** Cultist and zealots (ward), gargoyle, werewolf, phantom, vampire bats (drain), the reliquary with the shared spawner data, then mummies (bind) in both their tiers.
-5. **Variants in the earlier realms.** Giant rat, brood mother, kobold slinger, leprechaun (gold theft), black ant, ant queen, rattlesnake (sap), lichen (root).
-6. **Goblins.** Their own model and the pack's morale.
-7. **Sewer and Mines remainder.** Aquator (rust) and piercer.
-8. **The orbs.** Gas spore and yellow light (bursts).
+4. **The Cathedral.** Cultist and zealots (ward), gargoyle, phantom, vampire bats (drain), the reliquary with the shared spawner data, then mummies (bind) in both their tiers.
+5. **Variants in the earlier realms.** Giant rat, kobold slinger, leprechaun (gold theft), black ant, rattlesnake (sap), lichen (root).
+6. **Rare challengers.** One floor a run outside the budget, the room's warning and the reward, with the brood mother, orc warlord, rat king and ant queen; the werewolf follows with its model.
+7. **Goblins.** Their own model and the pack's morale.
+8. **Sewer and Mines remainder.** Aquator (rust) and piercer.
+9. **The orbs.** Gas spore and yellow light (bursts).
 
 ## Decided
 
@@ -236,20 +248,15 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 11. **The Cathedral splits** (2026-12-01): the Vampire Overlord guards depth 23, and the Sanctum (24–25) follows with the Horned Demon as the final gatekeeper; the demon no longer roams.
 12. **The Evil Sorceress and the succubus** (2026-12-01): the sorceress is the vampire's court caster on the Cathedral's vampire floors (ice lance, frost nova); the succubus holds the Sanctum, her kiss pulling the hero to draining dagger stabs ([catalog](../monster-catalog/README.md)).
 13. **Reuse models first** (2026-12-09); a monster gets its own model only when no landed body fits. Goblins get their own model rather than a smaller orc.
-14. **Runs differ** (2026-12-09): some monsters come only in some runs, through their placement's run chance.
+14. **Rare challengers, not run chances** (2026-12-09): the weighted draw already varies runs. What comes only in some runs is a rare challenger, a real fight with a real reward, not an ordinary monster held back.
 15. **Not every role in every realm** (2026-12-09): the Sewer keeps no caster, since the Spitting Slime lobs acid already, and the Sanctum no shooter.
 16. **Dropped** (2026-12-09): the wererat (a casting rat) and the burning skull, too close to the Vigil Eye and to familiar flaming skulls.
-17. **The werewolf** (2026-12-09): upright and human in figure, with the Minotaur's proportions and a little slower. It hunts for the vampire in the Cathedral, and only in some runs.
+17. **The werewolf** (2026-12-09): upright and human in figure, with the Minotaur's proportions and a little slower. It is the Cathedral's rare challenger.
 18. **Late realms fight in hordes** (2026-12-09), each with a member worth focusing; a demon (the fiend) and the gargoyle join them.
 
 ## Open decisions
 
-1. **Landed monsters that come only sometimes.** Run variety can start with today's cast. Candidates, each a signature that shares its role with others in its realm:
-   - the Garrison's giant spider (standard, beside skeleton warriors and ghouls);
-   - the Prison's Nymph (fodder thief, beside ghosts);
-   - the Cathedral's Medusa (caster, beside the Evil Sorceress).
-
-   The Sewer's tentacle is its only standard and the Sanctum's cast is too thin, so neither gives one up yet.
+1. **Challengers.** How rare (proposed: about one run in three per realm); whether a roused challenger stays in its room or chases the hero through the floor; how its room warns the hero; what it drops; and the Sanctum's challenger.
 2. **Families that span realms.** The mummy (Garrison and Cathedral) and the gas spore (Sewer to Cathedral) need a definition per tier. Alternative: keep each to one realm.
 3. **The other wanderers.** The gas spore and the leprechaun, each at most one a floor.
 4. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
@@ -257,7 +264,7 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 
 ## Idea: the hunter
 
-Recorded 2026-12-09 as an idea, not planned. A rare run, perhaps one in eight drawn from the run seed, is haunted by one monster far too strong to fight. From some depth on it turns up on a few random floors of that run, some time after the hero arrives, announced by a sign (a sound, a creeping darkness, a narrator line), and it hunts the hero across the whole floor. The answer is to escape: reach the stairs, use doors, potions and scrolls. Its wounds stay with it for the run, like other run state, so a determined hero can wear it down over several meetings; killing it pays a huge, unique reward and ends the haunting.
+Recorded 2026-12-09 as an idea, not planned. A rare run, perhaps one in eight drawn from the run seed, is haunted by one monster far too strong to fight. From some depth on it turns up on a few random floors of that run, some time after the hero arrives, announced by a sign (a sound, a creeping darkness, a narrator line), and it hunts the hero across the whole floor. The answer is to escape: reach the stairs, use doors, potions and scrolls. Its wounds stay with it for the run, like other run state, so a determined hero can wear it down over several meetings; killing it pays a huge, unique reward and ends the haunting. Unlike a rare challenger, which waits in its room on one floor, the hunter comes after the hero across floors.
 
 To decide before building it:
 
