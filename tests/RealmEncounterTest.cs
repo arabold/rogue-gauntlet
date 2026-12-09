@@ -242,6 +242,38 @@ public class RealmEncounterTest
 		}
 	}
 
+	/// <summary>
+	/// A pack too expensive to share the floor's budget with much else comes about as often as its weight says, and first:
+	/// cheaper packs drawn before it never price it out.
+	/// </summary>
+	[TestCase]
+	public void ExpensivePacksComeByTheirWeightNotTheirCost()
+	{
+		const string Warrior = "res://scenes/enemies/skeleton/skeleton_warrior.tscn", Mage = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
+		var test = TestFactories.Realm("test");
+		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
+		MonsterPack Pack(string id, string[] members, float weight) =>
+			new() { Id = id, Members = members, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
+		var warband = Pack("warband", [Warrior, Warrior, Mage], 1);
+		using var catalog = new EncounterCatalog { Packs = [warband, Pack("warrior", [Warrior], 3)] };
+		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
+		float budget = EncounterCatalog.FloorBudget(place, threat), cost = catalog.Cost(warband, place.Depth, threat);
+		// A few lone warriors before it leave too little for the warband.
+		AssertFloat(cost).IsBetween(budget / 2, budget);
+		int floors = 0;
+		for (ulong seed = 1; seed <= 40; seed++)
+		{
+			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+			var packs = catalog.CreatePacks(place, threat, rng);
+			int index = packs.FindIndex(pack => pack.Members.Length == 5);
+			AssertBool(index <= 0).OverrideFailureMessage($"The warband comes after a cheaper pack, seed {seed}").IsTrue();
+			if (index == 0) floors++;
+		}
+		// A quarter of the draws are the warband's, and a floor draws about ten before its plan covers the budget; were
+		// the cheap packs drawn first to price it out, it would come only among the first two, on under half the floors.
+		AssertInt(floors).IsGreater(24);
+	}
+
 	private const string Tentacle = "res://scenes/enemies/tentacle/sewer_tentacle.tscn";
 
 	private static readonly string[] GarrisonCast =

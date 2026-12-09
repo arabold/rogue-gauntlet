@@ -93,9 +93,9 @@ Summons (`CreateEnemy`) draw with the same weights and ignore residence, as they
 
 A **lair** is a placed room with a room tag and a free, reachable, spaced anchor, outside secret rooms and the gatekeeper's arena. A `Resides` pack suits a lair when the room carries a tag that every profiled member prefers.
 
-- **Lair draw:** before the ordinary draw, each lair in room order gets at most one resident. The resident is drawn by weight among the live, affordable `Resides` packs that suit the lair and fit the per-floor limits and free slots. The draw stops once residents have spent `LairShare` of the floor's budget.
+- **Lair draw:** residents join the floor's draw at their weight while a lair they suit is free; each one drawn takes the first such lair in room order. (Landed first as a separate draw before the ordinary one, up to `LairShare` of the budget; replaced on 2026-12-09 because lairs spending first priced out large roaming packs. See decision 3.)
 - **Weights:** the lair draw uses the same candidate weights as the ordinary draw, returning cap included. So a realm's own residents usually win its lairs over returning ones.
-- **Always filled:** a lair takes a resident whenever one is live and affordable. Rarity comes from the room's own placement (weight and run chance), not from the pack's weight.
+- **Filled by weight:** a lair takes a resident only when the floor's draw picks one, so a graveyard may stand empty (see decision 5).
 - **Closed:** a room holding residents takes no other pack: no ordinary pack, no `Prefers` pack and no nest. A lair no live pack suits stays an ordinary room.
 
 Changes to `MonsterSpawnProfile`:
@@ -117,10 +117,11 @@ MapGenerator.GenerateEnemySpawnPoints
 │   └─ EncounterCatalog.CreatePacks
 │       ├─ candidates = home (window and own-realm fade) + returning (later-realm fade and afterwards, capped)
 │       │     priced on members with their escorts
-│       ├─ lair draw: per lair while residents spent < LairShare × budget
-│       │     pick among affordable Resides candidates suited to its tags, within limits and slots
+│       ├─ plan: draw by weight (SlotShare, MaximumPerFloor, MaximumMonsters, cost up to the whole budget) until it
+│       │     covers the budget; a Resides pack only while a lair it suits is free, and it claims that lair
 │       │     └─ EncounterPack.LairRoomId = lair.RoomId
-│       └─ ordinary draw over Prefers and Roams candidates, as today (SlotShare, MaximumPerFloor, MaximumMonsters)
+│       ├─ place the plan most expensive first, each pack the budget left affords
+│       └─ fill: what is left over Prefers and Roams candidates the budget affords
 ├─ residents first: an anchor in their lair, members and escorts around it; their rooms close to everyone else
 ├─ the gatekeeper and nests take the first *ordinary* land packs, as today     // never a resident
 ├─ ordinary packs in draw order, as today, outside claimed lairs
@@ -148,10 +149,6 @@ public bool InOwnRealm(FloorPlace place);
 // ~ scenes/levels/encounters/MonsterPack.cs (the enum shares the file)
 public enum PackResidence { Prefers, Roams, Resides }
 [Export] public PackResidence Residence { get; set; }
-
-// ~ scenes/levels/encounters/EncounterCatalog.cs
-/// <summary>The most of a floor's budget its lairs' residents spend.</summary>
-[Export(PropertyHint.Range, "0,1,0.01")] public float LairShare { get; set; } = 0.5f;
 
 // ~ scenes/levels/encounters/MobFactory.cs: the water-site count and room tags become FloorSites
 public virtual List<EncounterPack> CreatePacks(FloorPlace place, ThreatProfile threat, RandomNumberGenerator rng, FloorSites sites = null);
@@ -277,15 +274,16 @@ Slice 4: content
 
 ## Open decisions
 
-1. **The lairs' share of the budget.** Recommended: half. With lairs drawn first, a floor of mostly tagged rooms could otherwise spend its whole budget on residents.
+1. **The lairs' share of the budget.** Landed as half, then dropped with decision 3: residents now spend only what their weight draws.
 2. **Who owns pacing.** The encounter audit holds each placement's weight, window and afterwards share exactly to the model's archetype pack. Staged windows, fades and new strays break that.
    - Recommended: the catalog owns weights, windows, fades and residence; the model keeps costs, budgets and XP. The audit then reports each floor's expected archetype mix against the model's instead of exact fields.
    - This is the world placement plan's pending step of reading pack windows from the catalog.
 3. **The end of the budget.** `Pick` draws only among packs the rest of the budget affords, so cheap packs fill each floor's end more often than their weight says, tails included.
    - Keep it: old swarms return mostly as filler.
    - Or end a floor's draw at the first unaffordable pick, and accept some unspent budget.
+   - Decided 2026-12-09: the floor draws its packs by weight first, then places them most expensive first, so large packs come by their weight and cheap ones fill only the rest. The escorted skeleton warband went from 2% to 42% of Garrison floor-4 floors.
 4. **Closed lairs.** Recommended as specified: a room holding residents takes no other pack. The alternative lets roaming packs wander in, which blurs "the graveyard is the undead's".
-5. **Always-filled lairs.** Recommended as specified: a lair takes a resident whenever one is live, so rare rooms make rare residents. The alternative leaves a lair empty at the pack's faded share, which makes a graveyard without undead possible again.
+5. **Always-filled lairs.** Landed as specified, then replaced with decision 3: residents come by weight, so a graveyard without undead is possible again.
 
 ## Related work
 

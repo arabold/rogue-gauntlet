@@ -169,21 +169,39 @@ def floor_packs(depth):
 
 def compose_floor(depth, rng):
     """
-    One floor's packs, drawn like the game's `EncounterCatalog.CreatePacks`: by weight among the packs that fit the
-    remaining budget and the free monster slots, preferring those whose monsters each cost at least `slot_share` of
-    the budget left per free slot, until no pack fits or the floor holds `max_monsters`.
+    One floor's packs, drawn like the game's `EncounterCatalog.CreatePacks`. The floor first plans: it draws by weight
+    among the packs that fit the free monster slots, whatever they cost up to the whole budget, preferring those whose
+    monsters each cost at least `slot_share` of the budget left per free slot, until the plan covers the budget or the
+    floor holds `max_monsters`. It places the plan most expensive first, each pack the budget left still affords, and
+    spends what is left by the same preference among the packs it affords.
     """
     costs, members, weights = floor_packs(depth)
-    cap, share = P.FLOOR["max_monsters"], P.FLOOR["slot_share"]
-    remaining, packs, monsters = M.floor_budget(depth), [], 0
-    while remaining > 0 and monsters < cap:
-        slots = cap - monsters
-        fitting = [i for i, cost in enumerate(costs) if cost <= remaining and len(members[i]) <= slots]
-        strong = [i for i in fitting if costs[i] >= share * remaining / slots * len(members[i])]
+    cap, share, budget = P.FLOOR["max_monsters"], P.FLOOR["slot_share"], M.floor_budget(depth)
+
+    def draw(left, slots, affordable):
+        fitting = [i for i, cost in enumerate(costs) if cost <= affordable and len(members[i]) <= slots]
+        strong = [i for i in fitting if costs[i] >= share * left / slots * len(members[i])]
         pool = strong or fitting
-        if not pool:
+        return rng.choices(pool, weights=[weights[j] for j in pool])[0] if pool else None
+
+    plan, planned, planned_monsters = [], 0.0, 0
+    while planned < budget and planned_monsters < cap:
+        i = draw(budget - planned, cap - planned_monsters, budget)
+        if i is None:
             break
-        i = rng.choices(pool, weights=[weights[j] for j in pool])[0]
+        plan.append(i)
+        planned += costs[i]
+        planned_monsters += len(members[i])
+    remaining, packs, monsters = budget, [], 0
+    for i in sorted(plan, key=lambda j: -costs[j]):
+        if costs[i] <= remaining:
+            packs.append(members[i])
+            monsters += len(members[i])
+            remaining -= costs[i]
+    while remaining > 0 and monsters < cap:
+        i = draw(remaining, cap - monsters, remaining)
+        if i is None:
+            break
         packs.append(members[i])
         monsters += len(members[i])
         remaining -= costs[i]

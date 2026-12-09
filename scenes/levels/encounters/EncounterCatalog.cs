@@ -14,8 +14,9 @@ using System.Linq;
 /// (<see cref="Realm.Encounters"/>) and never return. A member's escort (<see cref="MonsterDefinition.Escort"/>) joins its
 /// pack right after it, in its cost, its slots and the monsters' per-floor limits.
 /// <para>
-/// Packs that reside (<see cref="PackResidence.Resides"/>) are drawn first, one per lair the floor offers, until they
-/// have spent <see cref="LairShare"/> of its budget; they never join the ordinary draw.
+/// A floor draws its packs by weight before it places any, so a pack's odds of appearing follow its weight, not its cost:
+/// the expensive ones are placed first and the cheap ones fill around them. Packs that reside
+/// (<see cref="PackResidence.Resides"/>) join that draw while the floor offers a lair they suit, one pack per lair.
 /// </para>
 /// <para>
 /// A floor where no pack is at home, such as a realm without its own cast yet, draws from <see cref="Fallback"/>
@@ -34,11 +35,6 @@ public partial class EncounterCatalog : MobFactory
 	/// a ceiling every realm above would add its whole cast, until earlier monsters outweigh the realm's own.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ReturningShare { get; set; } = .25f;
-	/// <summary>
-	/// The share of a floor's budget after which its lairs take no more residents. Lairs draw first, so without it a floor
-	/// of mostly tagged rooms would spend its whole budget on residents.
-	/// </summary>
-	[Export(PropertyHint.Range, "0,1,0.01")] public float LairShare { get; set; } = .5f;
 
 	/// <summary>
 	/// One pack the floor may draw: its weight there (reduced for a returning pack), what it costs there, the scenes it
@@ -99,12 +95,18 @@ public partial class EncounterCatalog : MobFactory
 	/// <summary>
 	/// Spend the floor's budget on packs. A pack fits the floor while it keeps each member within its
 	/// <see cref="MonsterDefinition.MaximumPerFloor"/>, so the cheapest monster cannot fill the end of every budget, while
-	/// the monster slots left under <see cref="ThreatProfile.MaximumMonsters"/> hold it, and, for a water pack, while a
-	/// pool is free. First each lair in <paramref name="sites"/> takes one resident by weight among the affordable
-	/// residing packs that suit it and fit, until residents have spent <see cref="LairShare"/> of the budget; a lair no
-	/// such pack suits stays an ordinary room. Then the ordinary draw spends the rest on the other packs that fit: among
-	/// those whose monsters each cost at least <see cref="ThreatProfile.SlotShare"/> of the budget left per free slot,
-	/// and only when none does among them all, so cheap monsters cannot take the slots the budget means for stronger ones.
+	/// the monster slots left under <see cref="ThreatProfile.MaximumMonsters"/> hold it, for a water pack while a pool is
+	/// free, and for a resident while a lair in <paramref name="sites"/> it suits is free (the first in room order); a lair
+	/// no resident takes stays an ordinary room.
+	/// <para>
+	/// The floor first plans its packs: it draws by weight among those that fit, whatever they cost up to the whole
+	/// budget, until the plan covers the budget. Each draw prefers the packs whose monsters each cost at least
+	/// <see cref="ThreatProfile.SlotShare"/> of the budget left per free slot, and takes any that fits only when none
+	/// does, so cheap monsters cannot take the slots the budget means for stronger ones. It then places the plan most
+	/// expensive first, each pack the budget left still affords, so a drawn pack is never priced out by cheaper ones drawn
+	/// before it. Whatever budget the plan leaves goes to the roaming and preferring packs the same way, by weight among
+	/// those it still affords.
+	/// </para>
 	/// </summary>
 	public override List<EncounterPack> CreatePacks(FloorPlace place, ThreatProfile threat, RandomNumberGenerator rng, FloorSites sites = null)
 	{
@@ -114,45 +116,82 @@ public partial class EncounterCatalog : MobFactory
 		Require(errors);
 		for (int i = 0; i < candidates.Length; i++)
 			candidates[i] = ApplySpawnProfiles(candidates[i], candidates[i].Party.Select(loaded.Definition).ToArray(), sites?.LandRoomTags);
+		float budget = FloorBudget(place, threat);
+		IReadOnlyList<Lair> lairs = sites?.Lairs ?? [];
+
+		// The plan: packs drawn by weight, each with the lair it takes (-1 for none), as if the whole budget were still free.
+		var plan = new List<(Candidate Pack, int Lair)>();
+		var planned = new Dictionary<string, int>();
+		var claimed = new HashSet<int>();
+		float planCost = 0;
+		int planMonsters = 0, planWater = sites?.WaterSites ?? 0;
+		int FreeLair(Candidate candidate) => lairs.FirstOrDefault(lair => !claimed.Contains(lair.RoomId)
+			&& candidate.LairTags.Any(lair.Tags.Contains), new Lair(-1, [])).RoomId;
+		while (planCost < budget && planMonsters < threat.MaximumMonsters)
+		{
+			var fitting = candidates.Where(candidate => candidate.Cost <= budget
+				&& Fits(candidate, threat.MaximumMonsters - planMonsters, planned, planWater, loaded)
+				&& (candidate.Pack.Residence != PackResidence.Resides || FreeLair(candidate) >= 0)).ToArray();
+			var drawn = PickStrong(fitting, budget - planCost, threat.MaximumMonsters - planMonsters, threat, float.PositiveInfinity, rng);
+			if (drawn.Pack == null) break;
+			int lair = drawn.Pack.Residence == PackResidence.Resides ? FreeLair(drawn) : -1;
+			if (lair >= 0) claimed.Add(lair);
+			plan.Add((drawn, lair));
+			Count(drawn, planned, loaded);
+			if (LivesInWater(loaded.Definitions(drawn.Pack))) planWater--;
+			planCost += drawn.Cost;
+			planMonsters += drawn.Party.Length;
+		}
+
 		var spawned = new Dictionary<string, int>();
 		var result = new List<EncounterPack>();
-		float budget = FloorBudget(place, threat), remaining = budget;
+		float remaining = budget;
 		int monsters = 0, waterSites = sites?.WaterSites ?? 0;
-
-		bool Fits(Candidate candidate) => candidate.Party.Length <= threat.MaximumMonsters - monsters
-			&& WithinLimits(candidate.Party.Select(loaded.Definition), spawned)
-			&& (waterSites > 0 || !LivesInWater(loaded.Definitions(candidate.Pack)));
 		void Take(Candidate drawn, int lairRoomId)
 		{
 			bool inWater = LivesInWater(loaded.Definitions(drawn.Pack));
 			result.Add(new EncounterPack([.. drawn.Party.Select(loaded.Scene)], inWater, drawn.SpawnProfiles, lairRoomId));
-			foreach (var definition in drawn.Party.Select(loaded.Definition)) spawned[definition.Id] = spawned.GetValueOrDefault(definition.Id) + 1;
+			Count(drawn, spawned, loaded);
 			if (inWater) waterSites--;
 			monsters += drawn.Party.Length;
 			remaining -= drawn.Cost;
 		}
 
-		var residents = candidates.Where(candidate => candidate.Pack.Residence == PackResidence.Resides).ToArray();
-		IReadOnlyList<Lair> lairs = residents.Length > 0 && sites?.Lairs != null ? sites.Lairs : [];
-		foreach (var lair in lairs)
-		{
-			if (budget - remaining >= LairShare * budget || monsters >= threat.MaximumMonsters) break;
-			// Draw only when some resident suits the lair, so floors without one keep their ordinary draws.
-			var suited = residents.Where(candidate => candidate.Cost <= remaining && candidate.LairTags.Any(lair.Tags.Contains) && Fits(candidate)).ToArray();
-			if (suited.Length > 0) Take(Pick(suited, remaining, rng), lair.RoomId);
-		}
+		// The plan respected every limit, so any part of it does too; only the budget can leave a cheaper pack out.
+		foreach (var (pack, lair) in plan.OrderByDescending(entry => entry.Pack.Cost))
+			if (pack.Cost <= remaining) Take(pack, lair);
 
-		var ordinary = candidates.Where(candidate => candidate.Pack.Residence != PackResidence.Resides).ToArray();
+		var roaming = candidates.Where(candidate => candidate.Pack.Residence != PackResidence.Resides).ToArray();
 		while (remaining > 0 && monsters < threat.MaximumMonsters)
 		{
-			var fitting = ordinary.Where(Fits).ToArray();
-			float perSlot = threat.SlotShare * remaining / (threat.MaximumMonsters - monsters);
-			var drawn = Pick(fitting.Where(candidate => candidate.Cost >= perSlot * candidate.Party.Length).ToArray(), remaining, rng);
-			if (drawn.Pack == null) drawn = Pick(fitting, remaining, rng);
+			var fitting = roaming.Where(candidate => Fits(candidate, threat.MaximumMonsters - monsters, spawned, waterSites, loaded)).ToArray();
+			var drawn = PickStrong(fitting, remaining, threat.MaximumMonsters - monsters, threat, remaining, rng);
 			if (drawn.Pack == null) break;
 			Take(drawn, -1);
 		}
 		return result;
+	}
+
+	/// <summary>Whether <paramref name="candidate"/> fits the free <paramref name="slots"/>, the monsters' limits given <paramref name="spawned"/>, and a free pool if it lives in water.</summary>
+	private static bool Fits(Candidate candidate, int slots, IReadOnlyDictionary<string, int> spawned, int waterSites, Loaded loaded) =>
+		candidate.Party.Length <= slots && WithinLimits(candidate.Party.Select(loaded.Definition), spawned)
+			&& (waterSites > 0 || !LivesInWater(loaded.Definitions(candidate.Pack)));
+
+	private static void Count(Candidate candidate, Dictionary<string, int> spawned, Loaded loaded)
+	{
+		foreach (var definition in candidate.Party.Select(loaded.Definition)) spawned[definition.Id] = spawned.GetValueOrDefault(definition.Id) + 1;
+	}
+
+	/// <summary>
+	/// A pack drawn by weight among <paramref name="fitting"/> packs within <paramref name="affordable"/>: among those
+	/// whose monsters each cost at least <see cref="ThreatProfile.SlotShare"/> of the <paramref name="left"/> budget per
+	/// free slot, and among them all only when none does.
+	/// </summary>
+	private static Candidate PickStrong(Candidate[] fitting, float left, int slots, ThreatProfile threat, float affordable, RandomNumberGenerator rng)
+	{
+		float perSlot = threat.SlotShare * left / slots;
+		var drawn = Pick([.. fitting.Where(candidate => candidate.Cost >= perSlot * candidate.Party.Length)], affordable, rng);
+		return drawn.Pack != null ? drawn : Pick(fitting, affordable, rng);
 	}
 
 	/// <summary>Every pack valid on its own, with a unique ID; scenes and budgets are checked per floor (<see cref="ValidatePool"/>).</summary>

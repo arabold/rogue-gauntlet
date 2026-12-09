@@ -358,11 +358,13 @@ and a caster who heals them, with the caster's two fodder); guard posts (brute a
 standard and shooter) join from depth 4, later realms bring warbands without an escort, and deeper realms
 add lone fodder, standard pairs and trios, lone swarmers, swarmer pairs and fodder trios. Each pack has a depth range in
 `params.PACKS`. Gatekeeper floors spend a share of the budget (`boss_budget_share`), then the gatekeeper. The simulator
-fills a floor as the game does: it draws by weight among the eligible packs that the remaining budget affords and the
-free monster slots hold, until none does or the floor holds `max_monsters` (20), so a floor ends less than its cheapest
-fitting pack below its budget. Among those it draws only packs whose monsters each cost at least `slot_share` (half) of
-the budget left per free slot, and the rest only when none does, so cheap monsters cannot take the slots the budget means
-for stronger ones. All three are written to the threat profile. The game also
+fills a floor as the game does. It first draws by weight among the eligible packs the free monster slots hold, whatever
+they cost up to the whole budget, until the drawn packs cover the budget or the floor holds `max_monsters` (20), then
+places them most expensive first, each one the budget left still affords, so a pack's odds follow its weight, not its
+cost. What is left it spends by weight among the packs it affords, so a floor ends less than its cheapest fitting pack
+below its budget. Each draw takes only packs whose monsters each cost at least `slot_share` (half) of the budget left
+per free slot, and the rest only when none does, so cheap monsters cannot take the slots the budget means for stronger
+ones. All three are written to the threat profile. The game also
 skips packs that would take a monster past its `MaximumPerFloor` (the Nymph: one a floor); the model's packs are
 archetypes and do not see that, so a Prison floor may leave up to a lone Nymph's cost unspent that the model spends.
 

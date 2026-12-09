@@ -23,37 +23,43 @@ public class MonsterSpawnProfileTest
 			new() { Id = id, Members = members, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
 		using var realm = new EncounterCatalog { Packs = [Pack("pair", [Ghoul, Zombie], 4), Pack("skeleton", [Skeleton], 1)] };
 		using var equalOdds = new EncounterCatalog { Packs = [Pack("pair", [Ghoul, Zombie], 1), Pack("skeleton", [Skeleton], 1)] };
-		// Weights alone decide the draw here: the slot rule would always take the stronger pair first.
+		// Weights alone decide the draw here: the slot rule would always take the stronger pair first. Two monster slots
+		// hold one pair or skeletons only, so a floor fields the pair exactly when its first draw is the pair.
 		using var threat = (ThreatProfile)TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath).Duplicate();
 		threat.SlotShare = 0;
+		threat.MaximumMonsters = 2;
 		var graveyard = new HashSet<WorldTag> { TestFactories.RoomTag("graves") };
 		var noRoom = new HashSet<WorldTag> { TestFactories.RoomTag("barracks") };
 		int pairsWithRoom = 0, pairsWithoutRoom = 0;
+		int Pairs(List<EncounterPack> packs) => packs.Count(pack => pack.Members[0].ResourcePath == Ghoul);
 		for (ulong seed = 1; seed <= 24; seed++)
 		{
 			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
 			ulong start = rng.State;
-			string without = realm.CreatePacks(place, threat, rng, new FloorSites(0, noRoom, []))[0].Members[0].ResourcePath;
+			var without = realm.CreatePacks(place, threat, rng, new FloorSites(0, noRoom, []));
 			rng.State = start;
-			string expected = equalOdds.CreatePacks(place, threat, rng, new FloorSites(0, graveyard, []))[0].Members[0].ResourcePath;
-			AssertString(without).OverrideFailureMessage($"First draw for seed {seed}").IsEqual(expected);
+			var expected = equalOdds.CreatePacks(place, threat, rng, new FloorSites(0, graveyard, []));
+			AssertString(Fingerprint(without)).OverrideFailureMessage($"Floor for seed {seed}").IsEqual(Fingerprint(expected));
 			rng.State = start;
-			string with = realm.CreatePacks(place, threat, rng, new FloorSites(0, graveyard, []))[0].Members[0].ResourcePath;
+			var with = realm.CreatePacks(place, threat, rng, new FloorSites(0, graveyard, []));
 			rng.State = start;
-			AssertString(realm.CreatePacks(place, threat, rng)[0].Members[0].ResourcePath).IsEqual(with);
-			if (with == Ghoul) pairsWithRoom++;
-			if (without == Ghoul) pairsWithoutRoom++;
+			AssertString(Fingerprint(realm.CreatePacks(place, threat, rng))).IsEqual(Fingerprint(with));
+			pairsWithRoom += Pairs(with);
+			pairsWithoutRoom += Pairs(without);
 		}
 		AssertInt(pairsWithoutRoom).IsGreater(0);
 		AssertInt(pairsWithRoom).IsGreater(pairsWithoutRoom);
 	}
 
+	private static string Fingerprint(IEnumerable<EncounterPack> packs) =>
+		string.Join("|", packs.Select(pack => string.Join(",", pack.Members.Select(member => member.ResourcePath))));
+
 	/// <summary>
-	/// Each lair a resident suits takes one, by weight, until residents have spent the catalog's lair share of the
-	/// budget; a floor without such a lair never draws it, and a pack that roams carries no room preference.
+	/// Residents take only lairs they suit, one pack per lair; a floor without such a lair never draws them, and a pack
+	/// that roams carries no room preference.
 	/// </summary>
 	[TestCase]
-	public void ResidentsFillTheLairsTheySuitUpToTheirShare()
+	public void ResidentsTakeOnlyLairsTheySuitOneEach()
 	{
 		var test = TestFactories.Realm("test");
 		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
@@ -64,10 +70,10 @@ public class MonsterSpawnProfileTest
 		using var catalog = new EncounterCatalog { Packs = [pair, roaming, Pack("skeleton", [Skeleton], PackResidence.Prefers)] };
 		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
 		AssertArray(EncounterCatalog.ResidenceTags(pair)).ContainsExactly(TestFactories.RoomTag("graves"), TestFactories.RoomTag("crypt"));
-		float share = catalog.LairShare * EncounterCatalog.FloorBudget(place, threat), cost = catalog.Cost(pair, place.Depth, threat);
 		var graves = new WorldTag[] { TestFactories.RoomTag("graves") };
 		Lair[] lairs = [.. Enumerable.Range(0, 12).Select(room => new Lair(room, room % 3 == 1 ? [TestFactories.RoomTag("barracks")] : graves))];
 		var noLairs = new FloorSites(0, new HashSet<WorldTag>(graves), [new Lair(0, [TestFactories.RoomTag("barracks")])]);
+		int housed = 0;
 		for (ulong seed = 1; seed <= 6; seed++)
 		{
 			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
@@ -76,14 +82,13 @@ public class MonsterSpawnProfileTest
 			AssertBool(residents.All(pack => pack.Members[0].ResourcePath == Ghoul && pack.Members.Length == 2)).IsTrue();
 			AssertBool(residents.All(pack => lairs[pack.LairRoomId].Tags.SequenceEqual(graves))).IsTrue();
 			AssertInt(residents.Select(pack => pack.LairRoomId).Distinct().Count()).IsEqual(residents.Length);
-			// Every suited lair takes a resident until the share is spent; the last one may overshoot it.
-			AssertFloat(residents.Length * cost).IsGreaterEqual(share);
-			AssertFloat((residents.Length - 1) * cost).IsLess(share);
+			housed += residents.Length;
 			AssertBool(packs.Where(pack => pack.LairRoomId < 0).All(pack => pack.Members.Length == 1)).IsTrue();
 			AssertBool(packs.Where(pack => pack.Members[0].ResourcePath == Ghoul && pack.LairRoomId < 0).All(pack => pack.SpawnProfiles.Length == 0)).IsTrue();
 			AssertBool(catalog.CreatePacks(place, threat, rng, noLairs).Concat(catalog.CreatePacks(place, threat, rng))
 				.All(pack => pack.LairRoomId < 0 && pack.Members.Length == 1)).IsTrue();
 		}
+		AssertInt(housed).IsGreater(0);
 	}
 
 	/// <summary>
@@ -96,7 +101,7 @@ public class MonsterSpawnProfileTest
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var cleanup = runner;
 		bool replayed = false;
-		for (ulong seed = 20; seed <= 27 && !replayed; seed++)
+		for (ulong seed = 20; seed <= 60 && !replayed; seed++)
 		{
 			uint depth = seed % 2 == 0 ? 3u : 4u;
 			TestFactories.Regenerate(level, seed, depth);
