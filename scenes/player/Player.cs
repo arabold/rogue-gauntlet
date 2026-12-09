@@ -180,17 +180,14 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		HurtBoxComponent?.RegisterDefenseEvaluator(DodgeComponent);
 		HurtBoxComponent?.RegisterDefenseEvaluator(GuardComponent);
 
+		// A blow interrupts eating, drinking and channeled interactions. A tick of poison or burning sets off no hit
+		// reaction, so it does not: food poisoning would otherwise cancel every bite that overlaps a tick.
 		if (HurtBoxComponent != null)
 		{
-			HurtBoxComponent.DamageTaken += (amount, dir) =>
+			HurtBoxComponent.HitReacted += _ =>
 			{
-				if (amount > 0 && ActionGate?.IsBusy == true)
-				{
-					if (ActionGate.CurrentKind == ActorActionKind.ItemUse || ActionGate.CurrentKind == ActorActionKind.WorldInteraction)
-					{
-						ActionGate.CancelCurrent(ActionInterruptReason.Damage);
-					}
-				}
+				if (ActionGate?.CurrentKind is ActorActionKind.ItemUse or ActorActionKind.WorldInteraction)
+					ActionGate.CancelCurrent(ActionInterruptReason.Damage);
 			};
 		}
 
