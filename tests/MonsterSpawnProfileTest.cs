@@ -33,12 +33,12 @@ public class MonsterSpawnProfileTest
 		{
 			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
 			ulong start = rng.State;
-			string without = realm.CreatePacks(place, threat, rng, landRoomTags: noRoom)[0].Members[0].ResourcePath;
+			string without = realm.CreatePacks(place, threat, rng, new FloorSites(0, noRoom, []))[0].Members[0].ResourcePath;
 			rng.State = start;
-			string expected = equalOdds.CreatePacks(place, threat, rng, landRoomTags: graveyard)[0].Members[0].ResourcePath;
+			string expected = equalOdds.CreatePacks(place, threat, rng, new FloorSites(0, graveyard, []))[0].Members[0].ResourcePath;
 			AssertString(without).OverrideFailureMessage($"First draw for seed {seed}").IsEqual(expected);
 			rng.State = start;
-			string with = realm.CreatePacks(place, threat, rng, landRoomTags: graveyard)[0].Members[0].ResourcePath;
+			string with = realm.CreatePacks(place, threat, rng, new FloorSites(0, graveyard, []))[0].Members[0].ResourcePath;
 			rng.State = start;
 			AssertString(realm.CreatePacks(place, threat, rng)[0].Members[0].ResourcePath).IsEqual(with);
 			if (with == Ghoul) pairsWithRoom++;
@@ -48,25 +48,70 @@ public class MonsterSpawnProfileTest
 		AssertInt(pairsWithRoom).IsGreater(pairsWithoutRoom);
 	}
 
+	/// <summary>
+	/// Each lair a resident suits takes one, by weight, until residents have spent the catalog's lair share of the
+	/// budget; a floor without such a lair never draws it, and a pack that roams carries no room preference.
+	/// </summary>
 	[TestCase]
-	public async Task UndeadPacksPreferTheirRoomsAndReplayClearedSpawns()
+	public void ResidentsFillTheLairsTheySuitUpToTheirShare()
+	{
+		var test = TestFactories.Realm("test");
+		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
+		MonsterPack Pack(string id, string[] members, PackResidence residence) =>
+			new() { Id = id, Members = members, Residence = residence, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = 1 }] };
+		var pair = Pack("pair", [Ghoul, Zombie], PackResidence.Resides);
+		var roaming = Pack("roaming", [Ghoul], PackResidence.Roams);
+		using var catalog = new EncounterCatalog { Packs = [pair, roaming, Pack("skeleton", [Skeleton], PackResidence.Prefers)] };
+		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
+		AssertArray(EncounterCatalog.ResidenceTags(pair)).ContainsExactly(TestFactories.RoomTag("graves"), TestFactories.RoomTag("crypt"));
+		float share = catalog.LairShare * EncounterCatalog.FloorBudget(place, threat), cost = catalog.Cost(pair, place.Depth, threat);
+		var graves = new WorldTag[] { TestFactories.RoomTag("graves") };
+		Lair[] lairs = [.. Enumerable.Range(0, 12).Select(room => new Lair(room, room % 3 == 1 ? [TestFactories.RoomTag("barracks")] : graves))];
+		var noLairs = new FloorSites(0, new HashSet<WorldTag>(graves), [new Lair(0, [TestFactories.RoomTag("barracks")])]);
+		for (ulong seed = 1; seed <= 6; seed++)
+		{
+			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+			var packs = catalog.CreatePacks(place, threat, rng, new FloorSites(0, new HashSet<WorldTag>(graves), lairs));
+			var residents = packs.Where(pack => pack.LairRoomId >= 0).ToArray();
+			AssertBool(residents.All(pack => pack.Members[0].ResourcePath == Ghoul && pack.Members.Length == 2)).IsTrue();
+			AssertBool(residents.All(pack => lairs[pack.LairRoomId].Tags.SequenceEqual(graves))).IsTrue();
+			AssertInt(residents.Select(pack => pack.LairRoomId).Distinct().Count()).IsEqual(residents.Length);
+			// Every suited lair takes a resident until the share is spent; the last one may overshoot it.
+			AssertFloat(residents.Length * cost).IsGreaterEqual(share);
+			AssertFloat((residents.Length - 1) * cost).IsLess(share);
+			AssertBool(packs.Where(pack => pack.LairRoomId < 0).All(pack => pack.Members.Length == 1)).IsTrue();
+			AssertBool(packs.Where(pack => pack.Members[0].ResourcePath == Ghoul && pack.LairRoomId < 0).All(pack => pack.SpawnProfiles.Length == 0)).IsTrue();
+			AssertBool(catalog.CreatePacks(place, threat, rng, noLairs).Concat(catalog.CreatePacks(place, threat, rng))
+				.All(pack => pack.LairRoomId < 0 && pack.Members.Length == 1)).IsTrue();
+		}
+	}
+
+	/// <summary>
+	/// The undead reside: on the first Garrison floor that draws them, every ghoul and zombie walker stands in the
+	/// graveyard or crypt it lives in, and replaying the floor without a cleared one keeps every other spawn where it was.
+	/// </summary>
+	[TestCase]
+	public async Task UndeadResideInGraveyardsAndCryptsAndReplayClearedSpawns()
 	{
 		var (runner, level) = await TestFactories.LoadLevelScene();
 		using var cleanup = runner;
-		int preferred = 0, total = 0;
 		bool replayed = false;
-		for (ulong seed = 20; seed <= 27; seed++)
+		for (ulong seed = 20; seed <= 27 && !replayed; seed++)
 		{
 			uint depth = seed % 2 == 0 ? 3u : 4u;
 			TestFactories.Regenerate(level, seed, depth);
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 			var spawns = level.MapGenerator.EnemySpawnPoints;
 			var undead = spawns.Where(spawn => spawn.Scenes[0].ResourcePath is Ghoul or Zombie).ToArray();
-			total += undead.Length;
+			if (undead.Length == 0) continue;
 			foreach (var spawn in undead)
-				if (IsUndeadHabitat(level.Floor, spawn.GlobalPosition)) preferred++;
+			{
+				int room = level.Floor.RoomIdAt(spawn.GlobalPosition);
+				AssertBool(room >= 0 && level.Floor.Rooms[room].TypeId is "graveyard" or "crypt")
+					.OverrideFailureMessage($"{spawn.PersistentId} stands outside a graveyard or crypt").IsTrue();
+				AssertBool(level.Floor.Lairs.TryGetValue(room, out string pack) && spawn.PersistentId.StartsWith(pack + ":")).IsTrue();
+			}
 
-			if (replayed || undead.Length == 0) continue;
 			var original = spawns.Select(spawn => (spawn.PersistentId, spawn.GlobalPosition, spawn.Scenes[0].ResourcePath)).ToArray();
 			string cleared = undead[0].PersistentId;
 			var run = level.Run;
@@ -80,24 +125,6 @@ public class MonsterSpawnProfileTest
 				.Any(enemy => enemy.GetMeta("persistent_id", "").AsString() == cleared)).IsFalse();
 			replayed = true;
 		}
-		AssertInt(preferred * 2).OverrideFailureMessage($"Only {preferred} of {total} undead in a graveyard or crypt").IsGreater(total);
 		AssertBool(replayed).IsTrue();
-
-		// Isolate the authored pair on a floor with suitable rooms, independent of which other packs draw first.
-		using var pairOnly = new EncounterCatalog { Packs = [.. ((EncounterCatalog)level.MapGenerator.MobFactory).Packs.Where(pack => pack.Members.Contains(Ghoul))] };
-		level.MapGenerator.MobFactory = pairOnly;
-		TestFactories.Regenerate(level, 23, 4);
-		await TestFactories.AwaitPhysicsFrames(runner, 1);
-		var spawnsWithPair = level.MapGenerator.EnemySpawnPoints;
-		var ghoul = spawnsWithPair.First(spawn => spawn.Scenes[0].ResourcePath == Ghoul);
-		var walker = spawnsWithPair.Single(spawn => spawn.PersistentId == ghoul.PersistentId[..^1] + "1" && spawn.Scenes[0].ResourcePath == Zombie);
-		AssertBool(IsUndeadHabitat(level.Floor, ghoul.GlobalPosition)).IsTrue();
-		AssertInt(level.Floor.RoomIdAt(walker.GlobalPosition)).IsEqual(level.Floor.RoomIdAt(ghoul.GlobalPosition));
-	}
-
-	private static bool IsUndeadHabitat(GeneratedFloor floor, Vector3 point)
-	{
-		int room = floor.RoomIdAt(point);
-		return room >= 0 && floor.Rooms[room].TypeId is "graveyard" or "crypt";
 	}
 }

@@ -57,11 +57,12 @@ public class GarrisonRoomPoolTest
 			AssertArray(TestFactories.ConnectivityFailures(generator).ToArray()).OverrideFailureMessage($"seed={runSeed} depth={depth}").IsEmpty();
 			// Every pack's members are placed, and stand together in one room around the pack's first member.
 			using var encounterRng = GenerationRandom.Create(generator.Seed, GenerationRandom.Monsters);
-			var packs = encounters.CreatePacks(generator.CurrentPlace, level.ThreatProfile, encounterRng);
+			var packs = encounters.CreatePacks(generator.CurrentPlace, level.ThreatProfile, encounterRng, generator.Floor.Sites);
 			int replaced = gatekeeperFloor ? 1 : nestFloor ? MapGenerator.NestsPerFloor : 0;
-			// The gatekeeper brings its escort into the pack's place it takes.
+			// The gatekeeper brings its escort into the place of the ordinary pack it takes; residents keep theirs.
 			int escort = gatekeeperFloor ? EncounterCatalog.EscortOf(generator.Floor.Encounter.Gatekeeper).Length : 0;
-			AssertInt(generator.EnemySpawnPoints.Count).IsEqual(replaced + escort + packs.Skip(replaced).Sum(pack => pack.Members.Length));
+			AssertInt(generator.EnemySpawnPoints.Count).IsEqual(replaced + escort + packs.Where(pack => pack.LairRoomId >= 0).Sum(pack => pack.Members.Length)
+				+ packs.Where(pack => pack.LairRoomId < 0).Skip(replaced).Sum(pack => pack.Members.Length));
 			var ordinary = generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":pack:") && !generator.Floor.IsNest(spawn));
 			foreach (var pack in ordinary.GroupBy(spawn => spawn.PersistentId[..spawn.PersistentId.LastIndexOf(':')]))
 			{

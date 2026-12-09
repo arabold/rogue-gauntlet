@@ -40,6 +40,10 @@ public sealed class WorldAudit
 	/// <summary>Every look each definition is built in, with each motif a floor that draws it can carry (null: built at all).</summary>
 	private readonly Dictionary<RoomDefinition, HashSet<(WorldTag Look, WorldTag Motif)>> _uses = [];
 	private readonly Dictionary<Resource, RoomDefinition[]> _reachable = [];
+	/// <summary>The room tags some room each depth can build carries, so residents' lairs can be checked.</summary>
+	private readonly Dictionary<uint, HashSet<WorldTag>> _roomTags = [];
+	/// <summary>The definitions the floor being surveyed can build (<see cref="Use"/> collects them).</summary>
+	private HashSet<RoomDefinition> _built = [];
 	/// <summary>Placements some realm floor can admit; the rest are dead.</summary>
 	private readonly HashSet<PlacementProfile> _possible = [];
 	/// <summary>Every motif a floor whose realm uses each corridor factory can carry.</summary>
@@ -102,6 +106,7 @@ public sealed class WorldAudit
 		var place = _atlas.Place(depth, 1);
 		bool ordinary = _atlas.IsOrdinaryFloor(depth, _encounters, 1);
 		bool boss = _encounters?.PlanEncounters(place)?.GatekeeperId != null && realm.BossProfile != null;
+		_built = [];
 
 		var plans = boss ? [realm.BossProfile]
 			: realm.FloorPlans.Where(plan => plan?.Profile != null && plan.Spans(floor)).Select(plan => plan.Profile)
@@ -164,6 +169,7 @@ public sealed class WorldAudit
 				corridors.Add($"{style.Id} ({string.Join(", ", style.Motifs.Where(motifs.Contains).Select(motif => motif.Id))})");
 		}
 
+		_roomTags[depth] = [.. _built.SelectMany(definition => definition.Tags).Where(tag => tag != null)];
 		// The packs at home here in some run, fading ones of the realm included; returning ones are not the floor's own.
 		var packs = new List<MonsterPack>();
 		foreach (var pack in (_encounters as EncounterCatalog)?.Packs ?? [])
@@ -195,6 +201,7 @@ public sealed class WorldAudit
 		var all = motifs.ToArray();
 		foreach (var each in definition is RoomGroup ? Reachable(definition) : [definition])
 		{
+			_built.Add(each);
 			if (!_uses.TryGetValue(each, out var uses)) _uses[each] = uses = [];
 			uses.Add((look, null));
 			foreach (var motif in all) uses.Add((look, motif));
@@ -303,7 +310,10 @@ public sealed class WorldAudit
 				Dead($"{owner} placement {index}", "admits no realm floor: its tags, window or run chance rule every floor out");
 	}
 
-	/// <summary>Every depth needs a valid pool of packs; pack placements no realm floor admits are dead.</summary>
+	/// <summary>
+	/// Every depth needs a valid pool of packs; pack placements no realm floor admits are dead, and so are a resident's
+	/// placements whose floors build no room it may live in (<see cref="EncounterCatalog.ResidenceTags"/>).
+	/// </summary>
 	private void CheckEncounters()
 	{
 		if (_encounters == null) return;
@@ -322,6 +332,30 @@ public sealed class WorldAudit
 		if (placeholders.Count > 0)
 			_findings.Add(new(WorldFindingKind.Placeholder, "encounters", $"depths {Ranges(placeholders)} have no pack of their own and use the development fallback"));
 		foreach (var pack in catalog?.Packs.Where(pack => pack != null) ?? []) DeadPlacements($"pack {pack.Id}", pack.Placements);
+		foreach (var pack in catalog?.Packs.Where(pack => pack?.Residence == PackResidence.Resides) ?? []) DeadResidences(pack);
+	}
+
+	private void DeadResidences(MonsterPack pack)
+	{
+		WorldTag[] lairTags;
+		try { lairTags = EncounterCatalog.ResidenceTags(pack); }
+		catch (System.InvalidOperationException) { return; } // A pack with a missing scene is a gap of its floors' pools already.
+		if (lairTags.Length == 0) return;
+		for (int index = 0; index < pack.Placements.Length; index++)
+		{
+			var placement = pack.Placements[index];
+			if (placement == null || !_possible.Contains(placement)) continue;
+			bool housed = false;
+			for (uint depth = 1; depth <= LastDepth && !housed; depth++)
+			{
+				var realm = _atlas.RealmAt(depth);
+				if (realm == null) continue;
+				int floor = _atlas.FloorOf(depth);
+				bool live = Possible(placement, realm, floor, FloorTags(realm, floor)) || (placement.RunChance > 0 && placement.ShareBelow(_atlas, depth) > 0);
+				housed = live && _roomTags.TryGetValue(depth, out var tags) && lairTags.Any(tags.Contains);
+			}
+			if (!housed) Dead($"pack {pack.Id} placement {index}", $"resides, but none of its floors builds a room tagged {string.Join(" or ", lairTags.Select(tag => tag.Id))}");
+		}
 	}
 
 	/// <summary>

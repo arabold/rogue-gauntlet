@@ -14,6 +14,10 @@ using System.Linq;
 /// (<see cref="Realm.Encounters"/>) and never return. A member's escort (<see cref="MonsterDefinition.Escort"/>) joins its
 /// pack right after it, in its cost, its slots and the monsters' per-floor limits.
 /// <para>
+/// Packs that reside (<see cref="PackResidence.Resides"/>) are drawn first, one per lair the floor offers, until they
+/// have spent <see cref="LairShare"/> of its budget; they never join the ordinary draw.
+/// </para>
+/// <para>
 /// A floor where no pack is at home, such as a realm without its own cast yet, draws from <see cref="Fallback"/>
 /// instead. Runtime budget state stays local to each call.
 /// </para>
@@ -30,12 +34,18 @@ public partial class EncounterCatalog : MobFactory
 	/// a ceiling every realm above would add its whole cast, until earlier monsters outweigh the realm's own.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ReturningShare { get; set; } = .25f;
+	/// <summary>
+	/// The share of a floor's budget after which its lairs take no more residents. Lairs draw first, so without it a floor
+	/// of mostly tagged rooms would spend its whole budget on residents.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float LairShare { get; set; } = .5f;
 
 	/// <summary>
-	/// One pack the floor may draw: its weight there (reduced for a returning pack), what it costs there and the scenes it
-	/// spawns, its members each followed by their escorts.
+	/// One pack the floor may draw: its weight there (reduced for a returning pack), what it costs there, the scenes it
+	/// spawns, its members each followed by their escorts, and for a resident the room tags its lair needs.
 	/// </summary>
-	private readonly record struct Candidate(MonsterPack Pack, float Weight, float Cost, string[] Party = null, MonsterSpawnProfile[] SpawnProfiles = null);
+	private readonly record struct Candidate(MonsterPack Pack, float Weight, float Cost, string[] Party = null,
+		MonsterSpawnProfile[] SpawnProfiles = null, WorldTag[] LairTags = null);
 
 	/// <summary>What <paramref name="pack"/>, escorts included, spends of a floor budget at <paramref name="depth"/>.</summary>
 	public float Cost(MonsterPack pack, uint depth, ThreatProfile threat) => Cost(pack, depth, threat, new Loaded());
@@ -87,43 +97,60 @@ public partial class EncounterCatalog : MobFactory
 	}
 
 	/// <summary>
-	/// Spend the floor's budget on packs. Before each weighted draw it drops the packs the floor can no longer afford,
-	/// those that would take a member past its <see cref="MonsterDefinition.MaximumPerFloor"/>, so the cheapest monster
-	/// cannot fill the end of every budget, water packs once the floor's pools are taken, and packs larger than the
-	/// monster slots left under <see cref="ThreatProfile.MaximumMonsters"/>. Of the rest it draws among the packs whose
-	/// monsters each cost at least <see cref="ThreatProfile.SlotShare"/> of the budget left per free slot, and only when
-	/// none does among them all, so cheap monsters cannot take the slots the budget means for stronger ones.
+	/// Spend the floor's budget on packs. A pack fits the floor while it keeps each member within its
+	/// <see cref="MonsterDefinition.MaximumPerFloor"/>, so the cheapest monster cannot fill the end of every budget, while
+	/// the monster slots left under <see cref="ThreatProfile.MaximumMonsters"/> hold it, and, for a water pack, while a
+	/// pool is free. First each lair in <paramref name="sites"/> takes one resident by weight among the affordable
+	/// residing packs that suit it and fit, until residents have spent <see cref="LairShare"/> of the budget; a lair no
+	/// such pack suits stays an ordinary room. Then the ordinary draw spends the rest on the other packs that fit: among
+	/// those whose monsters each cost at least <see cref="ThreatProfile.SlotShare"/> of the budget left per free slot,
+	/// and only when none does among them all, so cheap monsters cannot take the slots the budget means for stronger ones.
 	/// </summary>
-	public override List<EncounterPack> CreatePacks(FloorPlace place, ThreatProfile threat, RandomNumberGenerator rng,
-		int waterSites = 0, IReadOnlySet<WorldTag> landRoomTags = null)
+	public override List<EncounterPack> CreatePacks(FloorPlace place, ThreatProfile threat, RandomNumberGenerator rng, FloorSites sites = null)
 	{
-		if (!HasCastAt(place)) return Fallback?.CreatePacks(place, threat, rng, waterSites, landRoomTags) ?? [];
+		if (!HasCastAt(place)) return Fallback?.CreatePacks(place, threat, rng, sites) ?? [];
 		var loaded = new Loaded();
 		var candidates = ValidPool(place, threat, loaded, out var errors);
 		Require(errors);
 		for (int i = 0; i < candidates.Length; i++)
-			candidates[i] = ApplySpawnProfiles(candidates[i], candidates[i].Party.Select(loaded.Definition).ToArray(), landRoomTags);
+			candidates[i] = ApplySpawnProfiles(candidates[i], candidates[i].Party.Select(loaded.Definition).ToArray(), sites?.LandRoomTags);
 		var spawned = new Dictionary<string, int>();
 		var result = new List<EncounterPack>();
-		float remaining = FloorBudget(place, threat);
-		int monsters = 0;
-		while (remaining > 0 && monsters < threat.MaximumMonsters)
+		float budget = FloorBudget(place, threat), remaining = budget;
+		int monsters = 0, waterSites = sites?.WaterSites ?? 0;
+
+		bool Fits(Candidate candidate) => candidate.Party.Length <= threat.MaximumMonsters - monsters
+			&& WithinLimits(candidate.Party.Select(loaded.Definition), spawned)
+			&& (waterSites > 0 || !LivesInWater(loaded.Definitions(candidate.Pack)));
+		void Take(Candidate drawn, int lairRoomId)
 		{
-			int slots = threat.MaximumMonsters - monsters;
-			var fitting = candidates.Where(candidate => candidate.Party.Length <= slots
-				&& WithinLimits(candidate.Party.Select(loaded.Definition), spawned)
-				&& (waterSites > 0 || !LivesInWater(loaded.Definitions(candidate.Pack)))).ToArray();
-			float perSlot = threat.SlotShare * remaining / slots;
-			var drawn = Pick(fitting.Where(candidate => candidate.Cost >= perSlot * candidate.Party.Length).ToArray(), remaining, rng);
-			if (drawn.Pack == null) drawn = Pick(fitting, remaining, rng);
-			var pack = drawn.Pack;
-			if (pack == null) break;
-			bool inWater = LivesInWater(loaded.Definitions(pack));
-			result.Add(new EncounterPack(drawn.Party.Select(loaded.Scene).ToArray(), inWater, drawn.SpawnProfiles));
+			bool inWater = LivesInWater(loaded.Definitions(drawn.Pack));
+			result.Add(new EncounterPack([.. drawn.Party.Select(loaded.Scene)], inWater, drawn.SpawnProfiles, lairRoomId));
 			foreach (var definition in drawn.Party.Select(loaded.Definition)) spawned[definition.Id] = spawned.GetValueOrDefault(definition.Id) + 1;
 			if (inWater) waterSites--;
 			monsters += drawn.Party.Length;
 			remaining -= drawn.Cost;
+		}
+
+		var residents = candidates.Where(candidate => candidate.Pack.Residence == PackResidence.Resides).ToArray();
+		IReadOnlyList<Lair> lairs = residents.Length > 0 && sites?.Lairs != null ? sites.Lairs : [];
+		foreach (var lair in lairs)
+		{
+			if (budget - remaining >= LairShare * budget || monsters >= threat.MaximumMonsters) break;
+			// Draw only when some resident suits the lair, so floors without one keep their ordinary draws.
+			var suited = residents.Where(candidate => candidate.Cost <= remaining && candidate.LairTags.Any(lair.Tags.Contains) && Fits(candidate)).ToArray();
+			if (suited.Length > 0) Take(Pick(suited, remaining, rng), lair.RoomId);
+		}
+
+		var ordinary = candidates.Where(candidate => candidate.Pack.Residence != PackResidence.Resides).ToArray();
+		while (remaining > 0 && monsters < threat.MaximumMonsters)
+		{
+			var fitting = ordinary.Where(Fits).ToArray();
+			float perSlot = threat.SlotShare * remaining / (threat.MaximumMonsters - monsters);
+			var drawn = Pick(fitting.Where(candidate => candidate.Cost >= perSlot * candidate.Party.Length).ToArray(), remaining, rng);
+			if (drawn.Pack == null) drawn = Pick(fitting, remaining, rng);
+			if (drawn.Pack == null) break;
+			Take(drawn, -1);
 		}
 		return result;
 	}
@@ -146,26 +173,38 @@ public partial class EncounterCatalog : MobFactory
 	private static bool AtHome(PlacementProfile placement, FloorPlace place, string key) =>
 		placement.Admits(place, key) || (placement.InOwnRealm(place) && placement.AfterwardsAt(place, key) > 0);
 
-	/// <summary>Each monster type scales its pack once. Only the strongest missing-habitat penalty applies.</summary>
-	private static Candidate ApplySpawnProfiles(Candidate candidate, MonsterDefinition[] members, IReadOnlySet<WorldTag> landRoomTags)
+	/// <summary>
+	/// What the members' spawn profiles make of a pack by its <see cref="MonsterPack.Residence"/>: a pack that prefers
+	/// rooms carries each member type's profile for placement, and on a floor without a usable room one of them prefers
+	/// (<paramref name="landRoomTags"/>, null when unknown) it takes the strongest such profile's
+	/// <see cref="MonsterSpawnProfile.OutsideHabitatWeight"/>. A resident carries the room tags its lair needs instead;
+	/// roaming and water packs carry nothing.
+	/// </summary>
+	private static Candidate ApplySpawnProfiles(Candidate candidate, MonsterDefinition[] party, IReadOnlySet<WorldTag> landRoomTags)
 	{
-		if (LivesInWater(members)) return candidate with { SpawnProfiles = [] };
-		var profiles = members.DistinctBy(member => member.Id).Select(member => member.SpawnProfile)
-			.Where(profile => profile != null).ToArray();
-		if (profiles.Length == 0) return candidate with { SpawnProfiles = profiles };
+		if (LivesInWater(party) || candidate.Pack.Residence == PackResidence.Roams) return candidate with { SpawnProfiles = [] };
+		if (candidate.Pack.Residence == PackResidence.Resides) return candidate with { SpawnProfiles = [], LairTags = ResidenceTags(party) };
+		var profiles = party.DistinctBy(member => member.Id).Select(member => member.SpawnProfile).Where(profile => profile != null).ToArray();
+		float outside = landRoomTags == null ? 1 : profiles
+			.Where(profile => profile.PreferredRoomTags.Length > 0 && !profile.PreferredRoomTags.Any(landRoomTags.Contains))
+			.Select(profile => profile.OutsideHabitatWeight).DefaultIfEmpty(1).Min();
+		return candidate with { Weight = candidate.Weight * outside, SpawnProfiles = profiles };
+	}
 
-		double weight = candidate.Weight;
-		float outside = 1;
-		foreach (var profile in profiles)
-		{
-			weight *= profile.SpawnWeightMultiplier;
-			if (landRoomTags != null && profile.PreferredRoomTags.Length > 0 && !profile.PreferredRoomTags.Any(landRoomTags.Contains))
-				outside = Math.Min(outside, profile.OutsideHabitatWeight);
-		}
-		float adjustedWeight = (float)(weight * outside);
-		if (!MonsterValidationContext.IsPositive(adjustedWeight))
-			throw new InvalidOperationException($"{string.Join(", ", members.Select(member => member.Id))}: combined land pack weight must be positive and finite.");
-		return candidate with { Weight = adjustedWeight, SpawnProfiles = profiles };
+	/// <summary>
+	/// The room tags a lair of <paramref name="pack"/>'s may carry: those every profiled member, escorts included,
+	/// prefers, in the first one's order. Empty for a pack without profiled members.
+	/// </summary>
+	public static WorldTag[] ResidenceTags(MonsterPack pack)
+	{
+		var loaded = new Loaded();
+		return ResidenceTags(loaded.Party(pack).Select(loaded.Definition));
+	}
+
+	private static WorldTag[] ResidenceTags(IEnumerable<MonsterDefinition> party)
+	{
+		var profiles = party.Select(member => member.SpawnProfile).Where(profile => profile is { PreferredRoomTags.Length: > 0 }).Distinct().ToArray();
+		return profiles.Length == 0 ? [] : [.. profiles[0].PreferredRoomTags.Where(tag => profiles.All(profile => profile.PreferredRoomTags.Contains(tag)))];
 	}
 
 	/// <summary>Whether a pack lives in water: its (only) member does.</summary>
@@ -248,6 +287,10 @@ public partial class EncounterCatalog : MobFactory
 			errors.Add($"Monster pack {pack.Id}: holds more of a monster, escorts included, than its MaximumPerFloor, so the pack can never spawn.");
 		if (loaded.Party(pack).Length > 1 && LivesInWater(members))
 			errors.Add($"Monster pack {pack.Id}: a water monster lurks alone; give it a pack of its own and no escort.");
+		if (pack.Residence == PackResidence.Resides && LivesInWater(members))
+			errors.Add($"Monster pack {pack.Id}: water monsters lurk in pools; only land packs reside in lairs.");
+		else if (pack.Residence == PackResidence.Resides && ResidenceTags(loaded.Party(pack).Select(loaded.Definition)).Length == 0)
+			errors.Add($"Monster pack {pack.Id}: resides, but its members' spawn profiles share no preferred room tag, so no lair suits it.");
 		return errors;
 	}
 

@@ -70,8 +70,8 @@ public class RealmEncounterTest
 		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().SelectMany(path => definitions[path].Escort).Distinct().Where(path => !definitions.ContainsKey(path)).ToArray())
 			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
 		string[] Party(MonsterPack pack) => [.. pack.Members.SelectMany(path => definitions[path].Escort.Prepend(path))];
-		// Without pools to lurk in, the floor draws no water packs.
-		var costs = pool.Where(pack => !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
+		// Without pools to lurk in or lairs to live in, the floor draws no water packs and no residents.
+		var costs = pool.Where(pack => pack.Residence != PackResidence.Resides && !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
 			.ToDictionary(pack => pack, pack => catalog.Cost(pack, depth, threat));
 		float budget = EncounterCatalog.FloorBudget(place, threat);
 		bool limited = false;

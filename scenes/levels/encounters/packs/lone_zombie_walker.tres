@@ -16,3 +16,4 @@ script = ExtResource("pack")
 Id = "lone_zombie_walker"
 Members = PackedStringArray("res://scenes/enemies/undead/zombie_walker.tscn")
 Placements = [SubResource("placement_garrison")]
+Residence = 2
