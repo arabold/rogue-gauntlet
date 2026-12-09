@@ -5,7 +5,7 @@ The priority is a varied, readable and enjoyable first realm (depths 1–5). [Ga
 ## Existing foundations
 
 - **Dungeon:** six realms over 25 depths (Garrison, Prison, Sewer and Mines of five floors, Cathedral of three, Sanctum of two) with room schedules, headlines and motifs, weighted floor plans and boss plans, room groups with must-traverse members, theme-tagged room types with room-owned doorways and secret doors, locks and key chains, fountains, fog of war and a floor map ([level design](level-design.md), [door access](door-access.md)).
-- **Monsters:** casts in every realm ([catalog](monster-catalog/README.md)) with data-driven actions, health phases and signature capabilities (charge, lob, ambush, theft, blink, flight, revive); six gatekeepers (Warden, Minotaur, Gelatinous Cube, Troll, Vampire Overlord, Horned Demon) seal their realm's descent; threat budgets with per-monster floor caps and finite nests ([monster authoring](monster-authoring-design.md)).
+- **Monsters:** casts in every realm ([catalog](monster-catalog/README.md)) with data-driven actions, health phases and signature capabilities (charge, lob, ambush, theft, blink, flight, revive); six gatekeepers (Warden, Minotaur, Gelatinous Cube, Stone Golem, Vampire Overlord, Horned Demon) seal their realm's descent; threat budgets with per-monster floor caps and finite nests ([monster authoring](monster-authoring-design.md)).
 - **Combat:** shared action ownership, timed contact, dodge, guard/parry/guard break, poise, threat tiers and telegraphs, attack slots and flanking, knockback in metres ([combat](combat-system.md), [weapon attacks](weapon-attack-system.md)).
 - **Traps:** hidden pressure plates fire spikes, darts or fireballs; visible spouts and pendulum blades form gauntlet rooms placed before a few descents per run ([trap gauntlets](level-design.md#trap-gauntlets), [triggers](level-design.md#triggers)).
 - **Magic:** twenty elemental spells on wands and staves across five levels, free homing missiles and a character-owned mana pool ([elemental spells](weapon-attack-system.md#elemental-spells)).
@@ -47,7 +47,7 @@ Authoring acceptance also requires creating an inherited monster scene in Godot,
 
 ## Monster roster
 
-The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://github.com/arabold/rogue-gauntlet/issues/158)) remains for the rest of the Mines and Cathedral casts and the Sewer's aquator, with the capabilities they need (grasp, root, bind, rust, invisibility). Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
+The [realm monster roster](specs/realm-monster-roster-plan.md) ([#158](https://github.com/arabold/rogue-gauntlet/issues/158)) lists each realm's cast by role and proposes the rest: variants and classic monsters so every realm fields every role, larger hordes with a member to focus in the Cathedral and the Sanctum (gargoyles, fiends, manes, a brimstone rift), and the capabilities they need (grasp, root, bind, rust, invisibility). It also records an idea for a rare hunter that haunts some runs. Monsters do not open doors yet ([#44](https://github.com/arabold/rogue-gauntlet/issues/44)).
 
 ## Dungeon progression
 

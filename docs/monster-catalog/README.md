@@ -47,7 +47,7 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 
 ## Mines, depths 16–20
 
-The Stone Golem guards the Mines' last floor. Giant bats and lone snakes, besides every earlier realm's returning monsters, stand in for the rest of the [planned cast](../specs/realm-monster-roster-plan.md), and bat roosts are the realm's nests.
+The Stone Golem guards the Mines' last floor and bat roosts are the realm's nests. Giant bats and lone snakes have placements of their own here, beside the kobolds, ants and trolls; the [roster plan](../specs/realm-monster-roster-plan.md) proposes the rest of the cast.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
