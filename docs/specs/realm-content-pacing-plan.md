@@ -4,7 +4,7 @@ Status: partly implemented. Room and plan windows, headlines, shops in each late
 
 ## Monster habitat preferences
 
-The [spawn profile](../monster-authoring-design.md#strength-placement-and-rewards) is implemented for ordinary land packs. The Ghoul and Zombie Walker use the shared [graveyard profile](../../scenes/enemies/undead/graveyard_spawn.tres). Other monsters below are tuning candidates as the realms' room pools and rosters evolve.
+The [spawn profile](../monster-authoring-design.md#strength-placement-and-rewards) is implemented for ordinary land packs, and prefers room tags rather than the room IDs below. Packs that live in their rooms as lairs, and packs that fade after their debut, are planned in [encounter pacing](encounter-pacing-plan.md). The Ghoul and Zombie Walker use the shared [graveyard profile](../../scenes/enemies/undead/graveyard_spawn.tres). Other monsters below are tuning candidates as the realms' room pools and rosters evolve.
 
 ### Suggested starting values
 

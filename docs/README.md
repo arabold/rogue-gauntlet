@@ -81,6 +81,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Floor progression](specs/floor-progression-plan.md) | A fixed realm rhythm with content drawn by probability: rooms by chance, motifs that move, one schedule for special floors (the labyrinth at or above the Minotaur, lake floors, one to four dark floors), the Sanctum's hellish depths and gear met in a different order each run |
 | [Realm transitions](specs/realm-transitions-plan.md) | Descent rooms in the next realm's look, walls and corridors that change with a realm's floors, and rooms borrowed from the neighbouring realm, so a look change spreads over the floors around its border |
 | [Props for the new floor plans](specs/floor-plan-props.md) | Missing prayer kneeler, well, garden bed and chasm, lake and lava pieces, with mount, size and the rooms they serve |
+| [Encounter pacing, escorts and lairs](specs/encounter-pacing-plan.md) | Packs that fade after their debut, monsters that bring an escort, and packs that live in their rooms as lairs |
 | [Realm monster roster](specs/realm-monster-roster-plan.md) | Variant families, motif-preferring monsters, room dwellers and wanderers and the rest of the Cathedral's cast |
 | [Monster attack kits](specs/monster-attack-kits-plan.md) | One attack per monster, at most two, a shove for shooters and casters, shared attack kinds and movement patterns, and phase tempo for gatekeepers |
 | [Combat redesign](specs/combat-redesign-plan.md) | A guarded walk, and the playtest risks to watch |
