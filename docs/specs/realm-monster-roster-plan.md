@@ -237,17 +237,16 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 14. **Runs differ** (2026-12-09): some monsters come only in some runs, through their placement's run chance.
 15. **Not every role in every realm** (2026-12-09): the Sewer keeps no caster, since the Spitting Slime lobs acid already, and the Sanctum no shooter.
 16. **Dropped** (2026-12-09): the wererat (a casting rat) and the burning skull, too close to the Vigil Eye and to familiar flaming skulls.
-17. **The werewolf** (2026-12-09): upright and human in figure, with the Minotaur's proportions and a little slower.
+17. **The werewolf** (2026-12-09): upright and human in figure, with the Minotaur's proportions and a little slower. It hunts for the vampire in the Cathedral, and only in some runs.
 18. **Late realms fight in hordes** (2026-12-09), each with a member worth focusing; a demon (the fiend) and the gargoyle join them.
 
 ## Open decisions
 
-1. **The werewolf's realm.** Recommended: the Cathedral, as the vampire's hunter, on *sometimes* runs. Alternative: the Prison's last floors, where it would stand beside the Minotaur's similar build.
-2. **Which monsters are sometimes, and how often.** Proposed at a run chance of about one half: brood mother, mummy, the Prison's leprechaun, aquator, piercer, ant queen, werewolf and infernal priestess.
-3. **Families that span realms.** The mummy (Garrison and Cathedral) and the gas spore (Sewer to Cathedral) need a definition per tier. Alternative: keep each to one realm.
-4. **The other wanderers.** The gas spore and the leprechaun, each at most one a floor.
-5. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
-6. **Ghosts in the Garrison's graves.** Ghosts return below the Prison, but the graveyard is the Garrison's. Placing them there means a Garrison placement on `undead` floors, above their authored depth and outside the balance model's Prison-first fodder packs.
+1. **Which monsters are sometimes, and how often.** Proposed at a run chance of about one half: brood mother, mummy, the Prison's leprechaun, aquator, piercer, ant queen, werewolf and infernal priestess.
+2. **Families that span realms.** The mummy (Garrison and Cathedral) and the gas spore (Sewer to Cathedral) need a definition per tier. Alternative: keep each to one realm.
+3. **The other wanderers.** The gas spore and the leprechaun, each at most one a floor.
+4. **Grasper discovery.** Whether the trap discovery roll can reveal hidden graspers, piercers and mimics early, as it does traps.
+5. **Ghosts in the Garrison's graves.** Ghosts return below the Prison, but the graveyard is the Garrison's. Placing them there means a Garrison placement on `undead` floors, above their authored depth and outside the balance model's Prison-first fodder packs.
 
 ## Idea: the hunter
 
