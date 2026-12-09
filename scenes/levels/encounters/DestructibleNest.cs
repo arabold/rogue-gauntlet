@@ -6,11 +6,15 @@ using System.Linq;
 public partial class DestructibleNest : StaticBody3D, IDamageable
 {
 	private static readonly StringName PlayerGroup = "player";
+	private static readonly StringName EnemyGroup = "enemy";
 	[Export] public HealthComponent HealthComponent { get; set; }
 	[Export] public HurtBoxComponent HurtBoxComponent { get; set; }
 	[Export] public PackedScene MinionScene { get; set; }
+	/// <summary>The most of its minions alive at once: the size of the horde it keeps up.</summary>
 	[Export] public int MaximumAlive { get; set; } = 2;
+	/// <summary>Minions it releases before it runs dry.</summary>
 	[Export] public int TotalSummons { get; set; } = 4;
+	/// <summary>Seconds between releases while the hero is near and the nest revealed.</summary>
 	[Export] public double SpawnInterval { get; set; } = 5;
 	[Export] public float ActivationRange { get; set; } = 18;
 	public int SummonsReleased { get; private set; }
@@ -63,11 +67,14 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 		ReleaseMinion();
 	}
 
-	/// <summary>Reconstruct finite summon slots using stable IDs; killed slots never refill.</summary>
+	/// <summary>
+	/// Reconstruct finite summon slots using stable IDs; killed slots never refill. Nothing comes out while the nest's own
+	/// horde is full or the floor already holds its level's <see cref="ThreatProfile.MaximumAliveMonsters"/>.
+	/// </summary>
 	public EnemyBase ReleaseMinion()
 	{
 		if (HealthComponent.IsDead || MinionScene == null || _level == null || string.IsNullOrEmpty(SourceId)
-			|| LivingMinions >= MaximumAlive) return null;
+			|| LivingMinions >= MaximumAlive || FloorIsFull()) return null;
 		string id;
 		do
 		{
@@ -83,6 +90,15 @@ public partial class DestructibleNest : StaticBody3D, IDamageable
 		_level.AddWorldNode(minion, position);
 		_minions.Add(minion);
 		return minion;
+	}
+
+	/// <summary>Whether the level holds as many living monsters as its threat profile lets nests add to.</summary>
+	private bool FloorIsFull()
+	{
+		if (_level.ThreatProfile == null) return false;
+		int living = GetTree().GetNodesInGroup(EnemyGroup).OfType<EnemyBase>()
+			.Count(enemy => !enemy.IsDead && !enemy.IsQueuedForDeletion() && _level.IsAncestorOf(enemy));
+		return living >= _level.ThreatProfile.MaximumAliveMonsters;
 	}
 
 	public void TakeDamage(float amount, Vector3 direction, Node attacker = null,

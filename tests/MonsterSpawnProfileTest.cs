@@ -23,7 +23,9 @@ public class MonsterSpawnProfileTest
 			new() { Id = id, Members = members, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
 		using var realm = new EncounterCatalog { Packs = [Pack("pair", [Ghoul, Zombie], 4), Pack("skeleton", [Skeleton], 1)] };
 		using var equalOdds = new EncounterCatalog { Packs = [Pack("pair", [Ghoul, Zombie], 1), Pack("skeleton", [Skeleton], 1)] };
-		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
+		// Weights alone decide the draw here: the slot rule would always take the stronger pair first.
+		using var threat = (ThreatProfile)TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath).Duplicate();
+		threat.SlotShare = 0;
 		var graveyard = new HashSet<WorldTag> { TestFactories.RoomTag("graves") };
 		var noRoom = new HashSet<WorldTag> { TestFactories.RoomTag("barracks") };
 		int pairsWithRoom = 0, pairsWithoutRoom = 0;

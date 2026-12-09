@@ -13,7 +13,6 @@ docs/balance-model.md describes the model and every command; edit params.py to t
 from __future__ import annotations
 
 import argparse
-import bisect
 import itertools
 import json
 import math
@@ -160,27 +159,31 @@ def monster_at(archetype, depth):
 @cache
 def floor_packs(depth):
     """
-    The packs eligible at `depth`, cheapest first, as costs, members and cumulative weights, drawn from on every floor.
-    Sorted by cost, the packs a remaining budget affords are a prefix of the table.
+    The packs eligible at `depth` as costs, members and weights, drawn from on every floor.
     """
-    eligible = sorted(M.eligible_packs(depth), key=lambda p: M.pack_units(p, depth))
+    eligible = M.eligible_packs(depth)
     costs = [M.pack_units(p, depth) for p in eligible]
     members = [[monster_at(a, M.authored_depth(depth)) for a in p["members"]] for p in eligible]
-    return costs, members, list(itertools.accumulate(p["weight"] for p in eligible))
+    return costs, members, [p["weight"] for p in eligible]
 
 
 def compose_floor(depth, rng):
     """
-    One floor's packs, drawn like the game's `EncounterCatalog.CreatePacks`: by weight among the packs the
-    remaining budget affords, until none is affordable or the floor holds `max_monsters`.
+    One floor's packs, drawn like the game's `EncounterCatalog.CreatePacks`: by weight among the packs that fit the
+    remaining budget and the free monster slots, preferring those whose monsters each cost at least `slot_share` of
+    the budget left per free slot, until no pack fits or the floor holds `max_monsters`.
     """
-    costs, members, cumulative = floor_packs(depth)
+    costs, members, weights = floor_packs(depth)
+    cap, share = P.FLOOR["max_monsters"], P.FLOOR["slot_share"]
     remaining, packs, monsters = M.floor_budget(depth), [], 0
-    while remaining > 0 and monsters < P.FLOOR["max_monsters"]:
-        affordable = bisect.bisect_right(costs, remaining)
-        if not affordable:
+    while remaining > 0 and monsters < cap:
+        slots = cap - monsters
+        fitting = [i for i, cost in enumerate(costs) if cost <= remaining and len(members[i]) <= slots]
+        strong = [i for i in fitting if costs[i] >= share * remaining / slots * len(members[i])]
+        pool = strong or fitting
+        if not pool:
             break
-        i = rng.choices(range(affordable), cum_weights=cumulative[:affordable])[0]
+        i = rng.choices(pool, weights=[weights[j] for j in pool])[0]
         packs.append(members[i])
         monsters += len(members[i])
         remaining -= costs[i]

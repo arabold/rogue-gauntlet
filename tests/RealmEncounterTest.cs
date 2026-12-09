@@ -55,8 +55,9 @@ public class RealmEncounterTest
 		pack.Placements.Any(placement => placement.Requires.Any(tag => tag.Kind == WorldTagKind.Realm && tag.Id == realmId));
 
 	/// <summary>
-	/// Checks eight seeded floors at <paramref name="place"/>: each spends its budget on whole packs and never fields more
-	/// of a monster than its <see cref="MonsterDefinition.MaximumPerFloor"/>. Returns whether a limited monster spawned.
+	/// Checks eight seeded floors at <paramref name="place"/>: each spends its budget on whole packs, never fields more
+	/// than the threat profile's <see cref="ThreatProfile.MaximumMonsters"/> nor more of a monster than its
+	/// <see cref="MonsterDefinition.MaximumPerFloor"/>. Returns whether a limited monster spawned.
 	/// <paramref name="definitions"/> caches each member scene's definition across depths, so each scene loads once.
 	/// </summary>
 	private static bool AssertBudgetSpent(EncounterCatalog catalog, FloorPlace place, ThreatProfile threat,
@@ -85,13 +86,17 @@ public class RealmEncounterTest
 					.IsLessEqual(definition.MaximumPerFloor);
 				limited = true;
 			}
-			// The floor spends its budget on whole packs until no eligible pack still fits within the monsters' limits.
+			// The floor spends its budget on whole packs until no eligible pack still fits within the monsters' limits and
+			// the monster slots left.
 			float spent = first.Sum(pack => costs.First(pair => pair.Key.Members.SequenceEqual(pack)).Value);
+			int slots = threat.MaximumMonsters - first.Sum(pack => pack.Length);
 			var byId = spawned.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
-			float cheapest = costs.Where(pair => EncounterCatalog.WithinLimits(pair.Key.Members.Select(path => definitions[path]), byId))
+			float cheapest = costs.Where(pair => pair.Key.Members.Length <= slots
+					&& EncounterCatalog.WithinLimits(pair.Key.Members.Select(path => definitions[path]), byId))
 				.Select(pair => pair.Value).DefaultIfEmpty(float.PositiveInfinity).Min();
 			AssertBool(first.Length > 0 && spent <= budget + 1e-4f).IsTrue();
-			AssertBool(first.Sum(pack => pack.Length) >= EncounterCatalog.MaximumMonsters || budget - spent < cheapest).IsTrue();
+			AssertInt(slots).IsGreaterEqual(0);
+			AssertBool(budget - spent < cheapest).IsTrue();
 		}
 		return limited;
 	}
@@ -151,6 +156,27 @@ public class RealmEncounterTest
 	}
 
 	private const int Draws = 120;
+
+	/// <summary>
+	/// Cheap packs cannot take the slots the budget means for stronger ones: a floor opens with the stronger pack however
+	/// heavily the cheap one is weighted.
+	/// </summary>
+	[TestCase]
+	public void StrongerPacksTakeTheSlotsBeforeCheapOnes()
+	{
+		const string Rat = "res://scenes/enemies/rat/rat.tscn", Warrior = "res://scenes/enemies/skeleton/skeleton_warrior.tscn";
+		var test = TestFactories.Realm("test");
+		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
+		MonsterPack Pack(string id, string member, float weight) =>
+			new() { Id = id, Members = [member], Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
+		using var catalog = new EncounterCatalog { Packs = [Pack("rat", Rat, 100), Pack("warrior", Warrior, 1)] };
+		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
+		for (ulong seed = 1; seed <= 8; seed++)
+		{
+			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+			AssertString(catalog.CreatePacks(place, threat, rng)[0].Members[0].ResourcePath).IsEqual(Warrior);
+		}
+	}
 
 	private const string Tentacle = "res://scenes/enemies/tentacle/sewer_tentacle.tscn";
 
@@ -277,19 +303,34 @@ public class RealmEncounterTest
 		var nest = level.FindChildren("*", "", true, false).OfType<DestructibleNest>().First();
 		nest.SetProcess(false);
 		string nestId = nest.GetMeta("persistent_id").AsString();
+		AssertInt(nest.TotalSummons).IsGreater(nest.MaximumAlive);
+		// The nest keeps at most its horde alive at once, and a killed minion frees its place.
 		var first = nest.ReleaseMinion();
 		AssertObject(first).IsNotNull();
-		AssertObject(nest.ReleaseMinion()).IsNotNull();
+		for (int i = 1; i < nest.MaximumAlive; i++) AssertObject(nest.ReleaseMinion()).IsNotNull();
 		AssertObject(nest.ReleaseMinion()).IsNull();
-		AssertInt(nest.LivingMinions).IsEqual(2);
+		AssertInt(nest.LivingMinions).IsEqual(nest.MaximumAlive);
 		first.HealthComponent.TakeDamage(1000);
-		AssertObject(nest.ReleaseMinion()).IsNotNull();
-		foreach (var enemy in level.FindChildren("*", "", true, false).OfType<EnemyBase>()
-			.Where(e => e.GetMeta("persistent_id", "").AsString().StartsWith(nestId + ":summon:") && !e.IsDead))
-			enemy.HealthComponent.TakeDamage(1000);
+		// A floor that already holds its threat profile's most living monsters gets nothing more from the nest.
+		var shared = level.ThreatProfile;
+		using (var full = (ThreatProfile)shared.Duplicate())
+		{
+			full.MaximumAliveMonsters = level.FindChildren("*", "", true, false).OfType<EnemyBase>().Count(enemy => !enemy.IsDead);
+			level.ThreatProfile = full;
+			AssertObject(nest.ReleaseMinion()).IsNull();
+			level.ThreatProfile = shared;
+		}
 		var survivor = nest.ReleaseMinion();
 		AssertObject(survivor).IsNotNull();
-		AssertInt(nest.SummonsReleased).IsEqual(4);
+		// It runs dry after its total, however many of them died.
+		while (nest.SummonsReleased < nest.TotalSummons)
+		{
+			foreach (var enemy in level.FindChildren("*", "", true, false).OfType<EnemyBase>()
+				.Where(e => e.GetMeta("persistent_id", "").AsString().StartsWith(nestId + ":summon:") && !e.IsDead))
+				enemy.HealthComponent.TakeDamage(1000);
+			survivor = nest.ReleaseMinion();
+			AssertObject(survivor).IsNotNull();
+		}
 		AssertObject(nest.ReleaseMinion()).IsNull();
 		nest.TakeDamage(1000, Vector3.Forward, faction: DamageSourceFlags.Player);
 		AssertBool(level.Run.IsCleared(nestId)).IsTrue();
