@@ -8,7 +8,7 @@ Status: proposed (2026-12-05); the first delivery step, [guards and dodges](#gua
 - **New shapes, the same effects.** A move's shape is free (a chain, a horn, a flash, a beam); what it does to the hero comes from the one list, so the player reads it the same way everywhere.
 - **A blow takes an element only when the blow is that element:** spells, a ghost's cold touch, the demon's burning blade. Steel, teeth, claws and fists stay physical, so armor keeps its worth everywhere. This narrows the effects review's "monster attacks take the element of what they are", which would have let every imp claw pass armor.
 - **Resistances follow the body.** A monster made of an element resists it 50%; one only touched by it, 25%. Its weakness is what undoes it, at the same size: water quenches fire, fire burns the cold dead and dry wood, lightning runs through anything wet, crushing earth shatters bone, frost cracks stone. At most one resistance and one weakness, so the damage number's "Weak" or "Resisted" always has one reason. Most living creatures have neither.
-- **What comes from the ground misses what flies.** Flyers (`NavigationLayer.Air`: bats, the Vigil Eye, wraiths, and imps if they fly) are not touched by stomps, Stone Spears, floor traps, plates, pools, patches or trails, the hero's or a monster's. What falls or flies (Rockfall, Meteor, Hailstorm, bolts, novas) still hits them. A flyer hovers visibly, so the rule shows itself; earth keeps Rockfall against them.
+- **What comes from the ground misses what flies.** Flyers (`NavigationLayer.Air`: bats, the Vigil Eye, wraiths, and imps if they fly) are not touched by stomps, Stone Spears, floor traps, plates, pools, patches or trails, the hero's or a monster's. What falls or flies (Rockfall, Brimstone, Hailstorm, bolts, novas) still hits them. A flyer hovers visibly, so the rule shows itself; earth keeps Rockfall against them.
 - **Poison needs no resistance:** only the hero is ever poisoned, so no monster needs an immunity.
 
 Each realm then has an element that pays and, from the Prison on, monsters whose blows are elemental, so both the hero's spells and the resistance affixes on gear matter somewhere:
@@ -77,7 +77,7 @@ Each realm then has an element that pays and, from the Prison on, monsters whose
 | Vigil Eye | Physical gaze ray; paralyzes whoever hits it in melee | The focus ray hurts (air); **Bewildering Gaze:** confuses the hero for 3 s on a long cooldown, a gaze like the Medusa's (the pupil widens, turning away avoids it). Paralysis on touch stays | — | Data: `GazeSpell` |
 | Medusa | Gaze petrifies (Stunned 2 s); calls snakes | Unchanged | — | |
 | Summoned Snake | Plain bite | **The snake's venom**, at the rat's 35% | — | Data |
-| Evil Sorceress | Ice Lance chills, Frost Nova freezes | Ice Lance; **Ice Prison:** an Ice Wall ring around the hero holds them in for 3 s while the court shoots; **Mirror Image:** two copies of her that cast harmless lances and burst at one hit | Water 25% · fire 25% | Code: a wall around the hero; data: the copies are summons |
+| Evil Sorceress | Ice Lance chills, Flash Freeze freezes | Ice Lance; **Ice Prison:** an Ice Wall ring around the hero holds them in for 3 s while the court shoots; **Mirror Image:** two copies of her that cast harmless lances and burst at one hit | Water 25% · fire 25% | Code: a wall around the hero; data: the copies are summons |
 | Wraith | Scythe sweep that drains half | Plain scythe; **Soul Siphon:** a beam that drains the hero while they stay within 7 m in its sight; breaking sight or distance ends it | Water 50% · fire 50% | Code: a channelled beam |
 
 ### Sanctum
@@ -93,7 +93,7 @@ Each realm then has an element that pays and, from the Prison on, monsters whose
 | --- | --- | --- | --- | --- |
 | Mimic | Plain chomp and tongue lash | **The tongue lash pulls** the hero 2 m toward the chomp | · fire 25% (a wooden chest) | Data |
 
-After this no monster casts Fireball or Frost Nova: the skeleton mage raises the dead and the Overlord bleeds the hero instead.
+After this no monster casts Fireball or Flash Freeze: the skeleton mage raises the dead and the Overlord bleeds the hero instead.
 
 ## Gatekeeper kits
 
@@ -105,7 +105,7 @@ A gatekeeper is the realm's exam, so its kit grows with depth: an attack for eac
 | The Minotaur | 10 | Punch, smash, charge, frenzied charge | Punch, smash, charge; **Bellow** at half health: Rage and Haste on itself, the labyrinth ringing | Data |
 | The Gelatinous Cube | 15 | Plain engulf, goo lob that holds and digests, slowing trail | **Swallow:** the engulf draws the hero inside, holds and digests; **the lob slows**, as its trail does; **Divide** at half health: two acid blobs bud off | Data |
 | The Troll | 20 | Guard-breaking club, Rockfall | Club; Rockfall, its slam bringing the ceiling down; **Stomp** at whatever stands at its heels, so getting behind the slow turner is no free win; **Regenerate** at half health, which a stagger interrupts like any cast | Data |
-| The Vampire Overlord | 23 | Fireball; winged at half health: swooping bite, Frost Nova | **Crimson Lance**, a lance of blood that heals him by half of what it deals; **Bolt of Darkness**, which blinds the hero for 3 s; **Call Bats**, a swarm of three; winged: the swooping bite, **draining** too, and **Mist Step**, a blink in his purple smoke when the hero closes in. Weak to fire 25% | Data and the drain entry; looks: lance, bolt |
+| The Vampire Overlord | 23 | Fireball; winged at half health: swooping bite, Flash Freeze | **Crimson Lance**, a lance of blood that heals him by half of what it deals; **Bolt of Darkness**, which blinds the hero for 3 s; **Call Bats**, a swarm of three; winged: the swooping bite, **draining** too, and **Mist Step**, a blink in his purple smoke when the hero closes in. Weak to fire 25% | Data and the drain entry; looks: lance, bolt |
 | The Horned Demon | 25 | Burning cleave, calls imps | Cleave, imps; **Devour:** seizes an imp beside it and eats it to heal, so killing imps starves it; **Brimstone:** burning stones rain across the room and leave burning ground (which flyers cross unharmed) | Code: devour; data: falling strikes that leave a burning patch |
 
 - **The cube's swap:** a cube engulfs and digests whoever it touches; a glob of goo sticks. Today it stuns the hero from 13 m every 3.5 s below half health while its engulf is a plain hit; after the swap it controls range with slows and closing in is the danger.

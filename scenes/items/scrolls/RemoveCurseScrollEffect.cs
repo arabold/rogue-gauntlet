@@ -23,6 +23,8 @@ public partial class RemoveCurseScrollEffect : ScrollEffect
 			return;
 		}
 
+		string name = ItemIdentity.ResolveDisplayName(target);
 		player.Inventory.ChangeItem(slot, item => item.LiftCurse());
+		Announce(name);
 	}
 }

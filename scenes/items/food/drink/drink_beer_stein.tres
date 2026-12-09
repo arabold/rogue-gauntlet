@@ -14,11 +14,12 @@ Seconds = 10.0
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
 Name = "Foaming Beer Stein"
-StartMessage = "A warm glow suffuses you. You feel better."
+StartMessage = "The foamy beer goes down easy. Your spirits lift."
 Points = 3.0
 
 [resource]
 script = ExtResource("4_script")
+IsDrink = true
 PoisonChance = 0.15
 Spoiled = [SubResource("effect_3")]
 TrueName = "Foaming Beer Stein"

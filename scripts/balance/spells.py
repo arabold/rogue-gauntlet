@@ -25,7 +25,7 @@ SPELLS_DIR = "scenes/magic/spells"
 PROJECTILE, TRAVELING, CHAIN, FALLING = "ProjectileDelivery", "TravelingStrikeDelivery", "ChainDelivery", "FallingStrikeDelivery"
 FLAMES, SHARDS, WALL = "SweepingFlameDelivery", "FallingShardDelivery", "RepellingWallDelivery"
 DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING, FLAMES, SHARDS, WALL)
-# The spells with a node of their own rather than a delivery: Life Drain's tethered beams, Whirlwind's roaming tornadoes,
+# The spells with a node of their own rather than a delivery: Life Drain's tethered beams, Tempest's roaming tornadoes,
 # Fire Wall's burning strip and Possession, which only turns monsters.
 DRAIN, WHIRLWIND, FIRE_WALL, POSSESSION = ("LifeDrainDefinition", "WhirlwindDefinition", "FireWallDefinition",
                                            "PossessionDefinition")
@@ -179,7 +179,7 @@ class Spell:
             splash = (area or v["SplashOnImpact"]) and share > 0
             others = near(v["HitRadius"] + r) * (n - 1) if splash else 0.0
             struck = min(shots, n)
-            if area:  # Meteor, Rockfall: each wave strikes up to `shots` monsters; the rest fall on empty ground
+            if area:  # Brimstone, Rockfall: each wave strikes up to `shots` monsters; the rest fall on empty ground
                 waves = self.at("WavesByLevel", level, 1)
                 return Strikes(struck * waves, struck * others * waves, share)
             direct, splashes = struck, struck * others

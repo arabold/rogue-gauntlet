@@ -119,7 +119,7 @@ public partial class GameNarratorTest
 	}
 
 	[TestCase]
-	public void DropPickupXpAndDeathEmitAppropriateMessages()
+	public void DropPickupKillAndDeathEmitAppropriateMessages()
 	{
 		GameLog.ResetToDefaults();
 		GameLog.IsConsoleSinkEnabled = false;
@@ -133,20 +133,24 @@ public partial class GameNarratorTest
 		SignalBus.EmitItemPickedUp(null, gold, 50);
 		SignalBus.EmitItemPickedUp(null, arrows, 10);
 		SignalBus.EmitItemDropped(null, arrows, 5);
-		SignalBus.EmitXpRewarded(100);
+		SignalBus.EmitMonsterDefeated("Orc Warrior");
+		SignalBus.EmitXpRewarded(25);
+		SignalBus.EmitMonsterDefeated("The Minotaur");
 		SignalBus.EmitPlayerDeath(null);
 
-		AssertInt(sink.Entries.Count).IsEqual(5);
+		AssertInt(sink.Entries.Count).IsEqual(6);
 		AssertString(sink.Entries[0].Message).IsEqual("Picked up [b]50 Gold[/b]");
 		AssertInt((int)sink.Entries[0].Severity).IsEqual((int)LogSeverity.Gold);
 		AssertString(sink.Entries[1].Message).IsEqual("Picked up [b]10 Arrow[/b]");
 		AssertInt((int)sink.Entries[1].Severity).IsEqual((int)LogSeverity.ItemPickup);
 		AssertString(sink.Entries[2].Message).IsEqual("Dropped [b]5 Arrow[/b]");
 		AssertInt((int)sink.Entries[2].Severity).IsEqual((int)LogSeverity.ItemPickup);
-		AssertString(sink.Entries[3].Message).IsEqual("Gained [b]100 XP[/b]");
+		// A kill names the monster, a named one with its own article; the experience it paid shows on the XP bar only.
+		AssertString(sink.Entries[3].Message).IsEqual("Defeated the [b]Orc Warrior[/b]");
 		AssertInt((int)sink.Entries[3].Severity).IsEqual((int)LogSeverity.Experience);
-		AssertString(sink.Entries[4].Message).IsEqual("[b]You died[/b]");
-		AssertInt((int)sink.Entries[4].Severity).IsEqual((int)LogSeverity.Error);
+		AssertString(sink.Entries[4].Message).IsEqual("Defeated [b]The Minotaur[/b]");
+		AssertString(sink.Entries[5].Message).IsEqual("[b]You died[/b]");
+		AssertInt((int)sink.Entries[5].Severity).IsEqual((int)LogSeverity.Error);
 
 		narrator.QueueFree();
 		GameLog.ResetToDefaults();
@@ -182,8 +186,13 @@ public partial class GameNarratorTest
 			apple.PerformAction(player);
 			SignalBus.EmitItemConsumed(player, apple);
 			// Ensure tainted food warning + poison start are logged even via direct signal/BuffController calls
-			AssertBool(sink.Entries.Skip(beforeFood).Any(e => e.Message == "Ulch - that [b]Crisp Red Apple[/b] was tainted!")).IsTrue();
+			AssertBool(sink.Entries.Skip(beforeFood).Any(e => e.Message == "Ate [b]Crisp Red Apple[/b]")).IsTrue();
+			AssertBool(sink.Entries.Skip(beforeFood).Any(e => e.Message == "Ugh — that [b]Crisp Red Apple[/b] was tainted!")).IsTrue();
 			AssertBool(sink.Entries.Skip(beforeFood).Any(e => e.Message == "You feel very sick and nauseous.")).IsTrue();
+
+			// A drink is drunk, not eaten.
+			SignalBus.EmitItemConsumed(player, ItemFactory.Create(TestFactories.Load<FoodItem>("res://scenes/items/food/drink/drink_water_canteen.tres")) as FoodItem);
+			AssertBool(sink.Entries.Any(e => e.Message == "Drank [b]Water Canteen[/b]")).IsTrue();
 
 			var venom = new HealthOverTime { Points = -1, Seconds = 4,
 				Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres") };

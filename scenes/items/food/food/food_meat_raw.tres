@@ -14,7 +14,7 @@ Seconds = 10.0
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
 Name = "Raw Meat"
-StartMessage = "A warm glow suffuses you. You feel better."
+StartMessage = "You choke down the raw, bloody meat. At least it fills your belly."
 Points = 8.0
 
 [resource]

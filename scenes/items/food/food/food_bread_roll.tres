@@ -14,7 +14,7 @@ Seconds = 10.0
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
 Name = "Glazed Sweet Roll"
-StartMessage = "A warm glow suffuses you. You feel better."
+StartMessage = "Sticky and sweet. Your stomach stops growling."
 Points = 5.0
 
 [resource]

@@ -50,6 +50,9 @@ public partial class SignalBus : Node
     public static void EmitPlayerSpawned(Player player) => Instance?.EmitSignalPlayerSpawned(player);
     public static void EmitPlayerDeath(Player player) => Instance?.EmitSignalPlayerDeath(player);
     public static void EmitXpRewarded(int xp) => Instance?.EmitSignalXpRewarded(xp);
+    /// <summary>A monster died; <c>name</c> is what the hero knows it as (its nameplate).</summary>
+    [Signal] public delegate void MonsterDefeatedEventHandler(string name);
+    public static void EmitMonsterDefeated(string name) => Instance?.EmitSignalMonsterDefeated(name ?? "");
     /// <summary>Fired once per level the hero gains, after their attributes and max health grew.</summary>
     [Signal] public delegate void PlayerLeveledUpEventHandler(int level);
     public static void EmitPlayerLeveledUp(int level) => Instance?.EmitSignalPlayerLeveledUp(level);

@@ -20,6 +20,12 @@ public abstract partial class ScrollEffect : Resource
 	/// <summary>Banner prompt shown while choosing a target, e.g. "Identify which item?".</summary>
 	[Export] public string TargetPrompt { get; set; } = "Choose an item";
 
+	/// <summary>
+	/// What the hero's log says once the scroll has worked, as the reader sees it happen; <c>{item}</c> names the chosen
+	/// item. Empty stays silent.
+	/// </summary>
+	[Export] public string Message { get; set; } = "";
+
 	/// <summary>Runs an untargeted effect immediately on read.</summary>
 	public virtual void Apply(Player player) { }
 
@@ -28,4 +34,11 @@ public abstract partial class ScrollEffect : Resource
 
 	/// <summary>Applies a targeted effect to the chosen slot.</summary>
 	public virtual void ApplyToTarget(Player player, InventoryItemSlot slot) { }
+
+	/// <summary>Says <see cref="Message"/> in the hero's log, with <paramref name="itemName"/> for its <c>{item}</c>.</summary>
+	protected void Announce(string itemName = "")
+	{
+		if (string.IsNullOrEmpty(Message)) return;
+		SignalBus.EmitPlayerStatusMessage(Message.Replace("{item}", $"[b]{itemName}[/b]"));
+	}
 }

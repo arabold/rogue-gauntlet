@@ -19,7 +19,7 @@ The monster section lists the spawned monster's health phase, current tactical d
 
 For ranged warning practice, spawn the **Skeleton Crossbowman**, move sideways or dodge as its [warning](combat-system.md#projectile-warnings) commits, and use slow motion to inspect the phases. The `monster_attack` scenario command requests a hostile attack or spell through the monster's production behavior while AI stays off, so you can inspect its timing without autonomous movement.
 
-Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, purple smoke covers the change to his winged form, which starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Frost Nova up close.
+Spawn the **Vampire Overlord** to review the boss under the game camera. At 50% health, purple smoke covers the change to his winged form, which starts at full health. Both forms use the Cast animation to release Fireball at range. The winged form can also swoop in for a bite and fly backward while facing the hero, or cast Flash Freeze up close.
 
 Spawn **Medusa** and enable Monster AI to see her call two small snakes and follow with Petrifying Gaze. Turn the hero away while the red sector and eye glyph are visible, or use the wall layout to break line of sight. Facing her at release turns the hero to stone for two seconds. The snakes can bite during the hold.
 
@@ -50,7 +50,7 @@ Scenarios live in `scenes/debug/combat/scenarios/`:
 | `combo_buffer.json` | 240 | A sword combo from buffered presses, a dodge buffered out of the finisher, both dodge charges and a switch to the axe combo |
 | `crowd_control.json` | 65,880 | A pack of three, a cast every 5 s: pushes of 0.5, 3 and 5 m and freezes of 1 and 3 s on orc warriors, a 3 m push and a poise break on guarding skeleton warriors, each against a baseline |
 | `ward_absorb.json` | 9,840 | Stone Ward and Frost Ward at level 1 taking an orc pack's hits, a cast every 8 s |
-| `mark_follow.json` | 4,320 | Fire Nova marking an orc pack, then wand volleys at whatever stands in front |
+| `mark_follow.json` | 4,320 | Ring of Fire marking an orc pack, then wand volleys at whatever stands in front |
 
 A scenario is a regression exercise, not a promise that every requested attack hits: geometry, timing and active defense stay live.
 
@@ -83,7 +83,7 @@ Scripts are JSON arrays ordered by `Frame` (physics-frame offset), keeping file 
 | `hero_invulnerable` | `Value`: 1 lets the hero take every hit without losing health, 0 ends it |
 | `push` | `Value`: centimetres every living monster is pushed straight away from the hero, as a spell's push lands on a token hit |
 | `stagger` | `Value`: poise a token hit wears off every living monster, as a spell's stagger does |
-| `status` | `Path`: status condition, `Value`: milliseconds every living monster holds it, as Frost Nova's freeze without its hit |
+| `status` | `Path`: status condition, `Value`: milliseconds every living monster holds it, as Flash Freeze's freeze without its hit |
 
 Spawn a fresh monster after its death. Forced defense modes keep real cooldowns, visibility, delay, gate transitions and collision constraints. A seed isolates combat randomness but does not promise deterministic replay across builds, different inputs or physics configurations.
 

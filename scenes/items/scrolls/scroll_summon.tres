@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="Resource_summon"]
 script = ExtResource("2_effect")
+Message = "The ink flares, and creatures claw their way out of thin air!"
 Arrival = ExtResource("arrival")
 
 [resource]

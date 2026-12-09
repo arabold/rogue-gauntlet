@@ -7,3 +7,4 @@
 resource_name = "Mana Blessing"
 script = ExtResource("script")
 DrinkEffect = ExtResource("effect")
+DrinkMessage = "The water tingles on your tongue. Magic surges back into you."

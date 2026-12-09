@@ -22,7 +22,9 @@ public partial class IdentifyScrollEffect : ScrollEffect
 			return;
 		}
 
-		player?.GetAncestorOrNull<Level>()?.Run.IdentifyItemType(slot.Item, IdentificationSource.Scroll);
+		bool typeRevealed = player?.GetAncestorOrNull<Level>()?.Run.IdentifyItemType(slot.Item, IdentificationSource.Scroll) == true;
 		(slot.Item as EquipableItem)?.RevealAll();
+		// A revealed type already says what the item is ("X is Y"); only gear whose type was known needs its own line.
+		if (!typeRevealed) Announce(ItemIdentity.ResolveDisplayName(slot.Item));
 	}
 }

@@ -27,7 +27,7 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.05")] public float SplashDamageScale { get; set; } = 1;
 	/// <summary>
-	/// A strike landing on a point (Ice Lance, Lightning Orb, Meteor, Rockfall) strikes directly the monster whose body edge
+	/// A strike landing on a point (Ice Lance, Lightning Orb, Brimstone, Rockfall) strikes directly the monster whose body edge
 	/// lies this close to it, about the size of the visual; a Fireball strikes whatever its flight touches.
 	/// </summary>
 	[Export] public float StrikeRadius { get; set; } = .4f;

@@ -25,9 +25,19 @@ public partial class AttributeEffect : Effect
 		if (target is not Player { IsDead: false, Stats: { } stats }) return false;
 		float points = AmountAt(context.Level);
 		if (!stats.RaiseAttribute(Attribute, points)) return false;
-		SignalBus.EmitPlayerStatusMessage($"{Attribute} rises by {SpellLevels.Points(points)}.", LogSeverity.Discovery);
+		SignalBus.EmitPlayerStatusMessage($"{Feeling(Attribute)} [b]+{SpellLevels.Points(points)} {Attribute}[/b]", LogSeverity.Discovery);
 		return true;
 	}
+
+	/// <summary>What the hero feels as the attribute rises, ahead of the number it rose by.</summary>
+	private static string Feeling(StatType attribute) => attribute switch
+	{
+		StatType.Strength => "Power surges through your muscles.",
+		StatType.Dexterity => "Your reflexes sharpen.",
+		StatType.Vitality => "Vigor floods your body.",
+		StatType.Intelligence => "Your thoughts race with new insight.",
+		_ => "",
+	};
 
 	public override bool IsUsefulOn(IBuffTarget target) => target is Player { IsDead: false };
 

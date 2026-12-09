@@ -12,7 +12,7 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 | `level_up/level_up.tres` | Gold-white rising column, ribbons, sigil and celebration sparks | Each hero level-up |
 | `runes/rune_ring.tres` | Expanding ring of the scroll's own glyphs | Every committed scroll read (see [scroll reading](#scroll-reading-preview)) |
 | `teleport_departure`, `teleport_arrival` | Blue-white contracting and expanding veils with an actor fade | Teleportation, summons and monster arrivals (see [teleportation](#teleportation-and-monster-arrivals)) |
-| `frozen/frozen.tres` | Sustained icy body and gear surface | The `frozen` condition (Frost Nova) |
+| `frozen/frozen.tres` | Sustained icy body and gear surface | The `frozen` condition (Flash Freeze) |
 | `chilled/chilled.tres` | Sustained frost-tinted surface | Any `slowed` condition (Hailstorm) |
 | `burning/burning.tres` | Sustained flames on the body | The `burning` condition (Solar Flares) |
 | `goo_bound/goo_bound.tres`, `webbed/webbed.tres`, `paralyzed/paralyzed.tres` | Slime coating the hero; a silk shell; colors drained to violet grey under a shivering rose rim | The hero's `goo_bound`, `webbed` and `paralyzed` holds |

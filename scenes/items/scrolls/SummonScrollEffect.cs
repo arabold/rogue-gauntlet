@@ -28,6 +28,7 @@ public partial class SummonScrollEffect : ScrollEffect
 
 		using var rng = level.Run.CreateLootRng(level.Seed);
 		Vector3 playerPosition = player.GlobalPosition;
+		bool summoned = false;
 		for (int i = 0; i < Count; i++)
 		{
 			PackedScene enemyScene = level.MapGenerator.MobFactory.CreateEnemy(level.MapGenerator.CurrentPlace, rng);
@@ -43,6 +44,8 @@ public partial class SummonScrollEffect : ScrollEffect
 			var enemy = enemyScene.Instantiate<Node3D>();
 			level.AddWorldNode(enemy, spawnPosition);
 			if (enemy is EnemyBase actor) actor.WorldEffects?.PlayBurst(Arrival, (uint)i + 271);
+			summoned = true;
 		}
+		if (summoned) Announce();
 	}
 }

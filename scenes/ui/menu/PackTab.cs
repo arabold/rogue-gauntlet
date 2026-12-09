@@ -73,7 +73,7 @@ public partial class PackTab : ItemGridTab
 			switch (item)
 			{
 				case ConsumableItem consumable:
-					yield return new MenuPrompt(item is Scroll ? "Read" : item is FoodItem ? "Eat" : "Drink", Accept);
+					yield return new MenuPrompt(item is Scroll ? "Read" : item is FoodItem { IsDrink: false } ? "Eat" : "Drink", Accept);
 					if (consumable.AllowQuickUse)
 					{
 						yield return new MenuPrompt("Quick Slot", QuickActions);

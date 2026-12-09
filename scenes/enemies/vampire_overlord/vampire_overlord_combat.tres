@@ -31,7 +31,7 @@ MinDamage = 11.5
 MaxDamage = 24.0
 
 [sub_resource type="Resource" id="frost_nova_cast"]
-resource_name = "Frost Nova"
+resource_name = "Flash Freeze"
 script = ExtResource("spell")
 Spell = ExtResource("nova")
 Priority = 1

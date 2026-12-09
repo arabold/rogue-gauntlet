@@ -27,7 +27,10 @@ public partial class EnchantScrollEffect : ScrollEffect
 			return;
 		}
 
+		// The name the hero knew it by, since that is what they saw glow.
+		string name = ItemIdentity.ResolveDisplayName(target);
 		// The floor being read on, not the session's next depth: a scroll read during a stair fade rolls this floor.
 		player.Inventory.ChangeItem(slot, item => LootRoller.Enchant(item, level.Place, level.Run.CreateLootRng(level.Seed), QualityLadder));
+		Announce(name);
 	}
 }

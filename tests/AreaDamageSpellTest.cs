@@ -8,7 +8,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// The contact rules every area spell shares through <see cref="AreaCastLifecycle"/>: which actors a cast hits,
-/// when its visual's front reaches them, where a delayed contact lands, and how cancellation stops it. Gust, Frost Nova and the lingering fields use the
+/// when its visual's front reaches them, where a delayed contact lands, and how cancellation stops it. Gust, Flash Freeze and the lingering fields use the
 /// same lifecycle, so their suites cover only what they add on top.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
@@ -27,7 +27,7 @@ public partial class AreaDamageSpellTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		foreach (var actor in new[] { hit, blocked, distant }) TestFactories.PrepareCombatMonster(actor);
 		float playerHealth = harness.Player.HealthComponent.CurrentHealth;
-		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Fire Nova");
+		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Ring of Fire");
 
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
 		await AwaitContact(runner, spell);
@@ -107,7 +107,7 @@ public partial class AreaDamageSpellTest
 		var second = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, 2), "BSecond");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(first); TestFactories.PrepareCombatMonster(second);
-		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Fire Nova");
+		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Ring of Fire");
 		first.HurtBoxComponent.DamageResolved += (_, _, _) => spell.Cancel();
 
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
@@ -145,7 +145,7 @@ public partial class AreaDamageSpellTest
 			.OfType<WallDust>().Where(dust => dust.Emitting && dust.IsVisibleInTree()).ToArray();
 	}
 
-	[TestCase("Frost Nova")]
+	[TestCase("Flash Freeze")]
 	public async Task WaveSpellsSweepOuterTargetsWithinTravelWindow(string name)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -168,7 +168,7 @@ public partial class AreaDamageSpellTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(target);
 		target.HealthComponent.SetHealth(200, 200);
-		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Fire Nova");
+		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Ring of Fire");
 		// Three waves at level 5 on a private copy, whatever the shipped counts are.
 		var staged = (AreaDamageDefinition)spell.Definition.Duplicate();
 		int[] waves = [.. staged.WavesByLevel];

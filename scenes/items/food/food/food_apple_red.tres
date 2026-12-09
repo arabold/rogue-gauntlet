@@ -14,7 +14,7 @@ Seconds = 10.0
 [sub_resource type="Resource" id="Resource_buff"]
 script = ExtResource("fx_1")
 Name = "Crisp Red Apple"
-StartMessage = "A warm glow suffuses you. You feel better."
+StartMessage = "Crisp and juicy. Your hunger eases a little."
 Points = 3.0
 
 [resource]
