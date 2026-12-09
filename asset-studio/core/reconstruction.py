@@ -1,6 +1,7 @@
 """`studio.py reconstruct`: the scripted path from an approved concept to a rigged Blender source.
 
-    reconstruct turnaround <key> [--count N]   draft four-view sheets from reference.png (paid image calls)
+    reconstruct turnaround <key> [--count N] [--provider P] [--transparent]
+                                               draft four-view sheets from reference.png (paid image calls)
     reconstruct views <key> [--image SHEET]    install a selected sheet and split it into the four views
     reconstruct tripo <key>                    run the multiview image-to-3D job (spends Tripo credits)
     reconstruct parts <key>                    render a sheet identifying the reconstruction's pieces
@@ -256,14 +257,17 @@ def props(config, rig):
     return placed
 
 
-def turnaround(src, count=1):
-    """Draft sheets from the approved concept and `turnaround.prompt.txt` with the OpenAI image editor."""
+def turnaround(src, count=1, provider="gemini", transparent=False):
+    """Draft 2048 x 2048 sheets from the approved concept and `turnaround.prompt.txt` with the provider's image editor
+    (Nano Banana 3 by default). `transparent` asks for a cut-out, which `split_sheet` splits by its alpha; Tripo gets
+    the views on white either way."""
     prompt = (src.dir / "turnaround.prompt.txt").read_text()
-    provider = ai.get_provider("openai")
+    editor = ai.get_provider(provider)
+    size = {"size": "2048x2048"} if provider == "openai" else {}
     reference = Image.open(src.dir / "reference.png")
     for i in range(count):
         out = src.work / f"turnaround_{len(list(src.work.glob('turnaround_*.png'))) + 1}.png"
-        provider.edit_image(prompt, [reference], size="2048x2048").save(out)
+        editor.edit_image(prompt, [reference], aspect="1:1", transparent=transparent, **size).save(out)
         print(f"draft: {out}")
 
 
@@ -360,9 +364,13 @@ def main(argv):
     ap.add_argument("command", choices=["turnaround", "views", "tripo", "parts", "build", "palette"])
     ap.add_argument("key", help="family/name, e.g. nymph/nymph")
     ap.add_argument("--count", type=int, default=1, help="turnaround: drafts to request")
+    ap.add_argument("--provider", choices=["gemini", "openai"], default="gemini",
+                    help="turnaround: image model (gemini: Nano Banana 3, openai: gpt-image-2)")
+    ap.add_argument("--transparent", action="store_true",
+                    help="turnaround: draw the figures on a transparent background (gemini)")
     ap.add_argument("--image", help="views: the selected sheet to install as turnaround.png")
     args = ap.parse_args(argv)
     src = Source(args.key)
-    {"turnaround": lambda: turnaround(src, args.count), "views": lambda: views(src, args.image),
-     "tripo": lambda: reconstruct(src), "parts": lambda: parts(src), "build": lambda: build(src),
-     "palette": lambda: repaint(src)}[args.command]()
+    {"turnaround": lambda: turnaround(src, args.count, args.provider, args.transparent),
+     "views": lambda: views(src, args.image), "tripo": lambda: reconstruct(src), "parts": lambda: parts(src),
+     "build": lambda: build(src), "palette": lambda: repaint(src)}[args.command]()
