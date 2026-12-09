@@ -13,9 +13,9 @@ public class DebugToolkitTest
 	private const string WandPath = "res://scenes/items/weapons/wand.tres";
 	private const string StaffPath = "res://scenes/items/weapons/staff_common.tres";
 
-	/// <summary>A forced quality and curse roll the weapon without redrawing the spell picked for it, on the arena's floor.</summary>
+	/// <summary>A forced quality and curse roll the weapon without redrawing the crystal picked for it, on the arena's floor.</summary>
 	[TestCase]
-	public async Task SpawnedSpellWeaponsKeepThePickedSpellThroughAForcedRoll()
+	public async Task SpawnedSpellWeaponsKeepThePickedCrystalThroughAForcedRoll()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
@@ -25,12 +25,12 @@ public class DebugToolkitTest
 		foreach (string path in new[] { WandPath, StaffPath })
 		{
 			var definition = TestFactories.Load<MagicStaff>(path);
-			var spells = definition.CrystalDefinitions.Select(crystal => crystal.Spell).Where(definition.CanBind).ToArray();
-			AssertBool(spells.Length > 1).IsTrue();
-			foreach (SpellDefinition spell in spells)
+			var crystals = SpellCrystal.In(definition.Crystals).Where(definition.Accepts).ToArray();
+			AssertBool(crystals.Length > 1).IsTrue();
+			foreach (SpellCrystal crystal in crystals)
 			{
-				var staff = (MagicStaff)tool.Create(definition, spell);
-				AssertObject(staff.BoundSpell).IsSame(spell);
+				var staff = (MagicStaff)tool.Create(definition, crystal);
+				AssertObject(staff.Crystal).IsSame(crystal);
 				AssertBool(staff.Quality == ItemQuality.Rare).IsTrue();
 				AssertBool(staff.IsCursed).IsTrue();
 			}

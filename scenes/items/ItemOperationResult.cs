@@ -1,8 +1,10 @@
 /// <summary>Expected item-operation failures, separate from unexpected programming errors.</summary>
 public enum ItemFailure
 {
-	None, InvalidQuantity, InvalidDefinition, InvalidPolicy, IncompatibleStack,
+	None, InvalidQuantity, InvalidPolicy, IncompatibleStack,
 	InsufficientSpace, NotOwned, InvalidTarget, ProtectedItem, WorldUnavailable, Busy, InvalidSave, Cursed,
+	/// <summary>No wielded weapon takes the load: a crystal without a wand or staff that can cast it.</summary>
+	NoFittingWeapon,
 }
 
 /// <summary>An operation's outcome. <see cref="Subject"/> names the item that blocked it, e.g. the worn cursed item.</summary>

@@ -22,6 +22,10 @@ public partial class SpellCaster : Node
 
 	public bool IsBoundTo(GodotObject focus) => focus != null && _boundSpells.ContainsKey(focus);
 
+	/// <summary>Whether <paramref name="focus"/> is bound to its own instance of <paramref name="spell"/>.</summary>
+	public bool IsBoundTo(GodotObject focus, SpellDefinition spell) =>
+		focus != null && _boundSpells.TryGetValue(focus, out var bound) && ReferenceEquals(bound.Definition, spell);
+
 	public bool TryGetSpell(GodotObject focus, out ICombatSpell spell)
 	{
 		if (focus != null && _boundSpells.TryGetValue(focus, out var bound))

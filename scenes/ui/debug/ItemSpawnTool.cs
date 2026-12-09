@@ -121,30 +121,30 @@ public partial class ItemSpawnTool : DebugTool
 
 	/// <summary>
 	/// A runtime copy of <paramref name="definition"/>: equipment is rolled like a drop at the world's depth with
-	/// <see cref="Quality"/> (rolled too when null) and <see cref="Cursed"/> forced, and a wand or staff then carries
-	/// <paramref name="spell"/>, which the roll would otherwise redraw from its crystals. Null when the item cannot carry the spell.
+	/// <see cref="Quality"/> (rolled too when null) and <see cref="Cursed"/> forced, and a wand or staff then holds
+	/// <paramref name="crystal"/>, which the roll would otherwise redraw from its crystals. Null when the item cannot take it.
 	/// </summary>
-	public Item Create(Item definition, SpellDefinition spell = null)
+	public Item Create(Item definition, SpellCrystal crystal = null)
 	{
 		var rng = new RandomNumberGenerator();
 		rng.Randomize();
-		return Create(definition, spell, Quality, Cursed, rng);
+		return Create(definition, crystal, Quality, Cursed, rng);
 	}
 
 	/// <summary>
 	/// A runtime copy of <paramref name="definition"/> rolled from <paramref name="rng"/>. Without a creation policy,
 	/// equipment is copied exactly as authored.
 	/// </summary>
-	private Item Create(Item definition, SpellDefinition spell, ItemQuality? quality, bool cursed, RandomNumberGenerator rng)
+	private Item Create(Item definition, SpellCrystal crystal, ItemQuality? quality, bool cursed, RandomNumberGenerator rng)
 	{
 		if (definition == null)
 		{
 			GD.PrintErr("Cannot spawn an item without a definition.");
 			return null;
 		}
-		if (spell != null && (definition is not MagicStaff staffDefinition || !staffDefinition.CanBind(spell)))
+		if (crystal != null && (definition as MagicStaff)?.Accepts(crystal) != true)
 		{
-			GD.PrintErr($"{definition.Name} cannot carry {spell.DisplayName}.");
+			GD.PrintErr($"{definition.Name} cannot hold {crystal.Name}.");
 			return null;
 		}
 
@@ -154,9 +154,9 @@ public partial class ItemSpawnTool : DebugTool
 			if (Menu?.DebugWorld?.Place is { } place) { LootRoller.ApplyRoll(equipment, place, rng, CreationPolicy, quality, cursed); }
 			else { GD.PushWarning($"{definition.Name}: the debug world has no floor to roll on; spawned unrolled."); }
 		}
-		if (item is MagicStaff staff && spell != null)
+		if (item is MagicStaff staff && crystal != null)
 		{
-			staff.BoundSpell = spell;
+			staff.Crystal = crystal;
 		}
 		return item;
 	}
@@ -281,9 +281,9 @@ public partial class ItemSpawnTool : DebugTool
 			if (item is MagicStaff { Crystals: not null } staff)
 			{
 				PopupMenu spells = AddSubmenu(category, labels[i]);
-				foreach (SpellDefinition spell in staff.CrystalDefinitions.Select(crystal => crystal.Spell).Where(staff.CanBind))
+				foreach (SpellCrystal crystal in SpellCrystal.In(staff.Crystals).Where(staff.Accepts))
 				{
-					AddAction(spells, spell.DisplayName, () => Deliver(Create(staff, spell)));
+					AddAction(spells, crystal.Spell.DisplayName, () => Deliver(Create(staff, crystal)));
 				}
 			}
 			else

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/wand/wand_bone.tscn" id="model"]
 [ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/ice_lance.tres" id="bound_spell"]
+[ext_resource type="Resource" path="res://scenes/items/crystals/crystal_ice_lance.tres" id="crystal"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/wand_missiles.tres" id="missiles"]
 
@@ -27,7 +27,7 @@ RollTable = ExtResource("roll_table")
 Name = "Bone Wand"
 Scene = ExtResource("model")
 Value = 600
-BoundSpell = ExtResource("bound_spell")
+Crystal = ExtResource("crystal")
 Crystals = ExtResource("crystals")
 Missiles = ExtResource("missiles")
 PoiseDamage = 2.5

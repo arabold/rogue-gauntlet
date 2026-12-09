@@ -53,7 +53,7 @@ public partial class PlayerInventoryController : Node
 	}
 
 	/// <summary>Reading a targeted scroll far enough to pick a target reveals its type, even if the player then cancels.</summary>
-	public void BeginTargeting(Item item) => IdentifyItemType(item, IdentificationSource.Use);
+	public void BeginTargeting(Scroll scroll) => IdentifyItemType(scroll, IdentificationSource.Use);
 
 	/// <summary>Records the item's hidden type with the run. A player outside a level (previews, harnesses) learns nothing.</summary>
 	private void IdentifyItemType(Item item, IdentificationSource source) => Level?.Run?.IdentifyItemType(item, source);
@@ -135,6 +135,7 @@ public partial class PlayerInventoryController : Node
 			ItemFailure.WorldUnavailable => "Cannot drop an item here.",
 			ItemFailure.InvalidTarget => "That item cannot be used on this target.",
 			ItemFailure.Cursed => "You can't remove it. It is cursed.",
+			ItemFailure.NoFittingWeapon => "Wield a wand or staff that can cast it.",
 			_ => "That item is no longer available for this action.",
 		};
 		return new(failure);
@@ -312,33 +313,19 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
-	/// <summary>Uses <paramref name="source"/>, on <paramref name="target"/> when it asks for one: reads, eats or drinks it, or sets a crystal.</summary>
-	public ItemOperationResult TryUse(InventoryItemSlot source, InventoryItemSlot target = null) =>
-		source?.Item is SpellCrystal ? TrySetCrystal(source, target) : TryBeginItemUse(source, target);
+	/// <summary>Uses <paramref name="source"/>, on <paramref name="target"/> when it asks for one: reads, eats or drinks it.</summary>
+	public ItemOperationResult TryUse(InventoryItemSlot source, InventoryItemSlot target = null) => TryBeginItemUse(source, target);
 
 	/// <summary>
-	/// Sets the crystal in <paramref name="crystalSlot"/> into the wand or staff in <paramref name="focusSlot"/>, which the
-	/// hero wields, at once: the crystal it held takes the set crystal's place in the pack, and the hero casts the new spell
-	/// from then on, as re-equipping would bind it. A cursed weapon keeps its crystal.
+	/// Loads <paramref name="source"/> at once (<see cref="Inventory.Load"/>), into <paramref name="hand"/>'s weapon when it
+	/// takes it: bolts become the loaded stack, and a crystal goes into a wielded wand or staff, whose new spell the hero
+	/// casts from then on.
 	/// </summary>
-	public ItemOperationResult TrySetCrystal(InventoryItemSlot crystalSlot, InventoryItemSlot focusSlot)
+	public ItemOperationResult TryLoad(InventoryItemSlot source, EquipmentSlot? hand = null)
 	{
-		if (IsCommittingItemOperation || _reservedSlots.Contains(crystalSlot)) { return Report(ItemFailure.Busy); }
-		if (crystalSlot?.Item is not SpellCrystal crystal || !Inventory.Items.Contains(crystalSlot)) { return Report(ItemFailure.NotOwned); }
-		if (!crystal.IsValidTarget(Player, focusSlot)) { return Report(ItemFailure.InvalidTarget); }
-		var focus = (MagicStaff)focusSlot.Item;
-		if (focus.IsCursed) { return Report(new ItemOperationResult(ItemFailure.Cursed, focus)); }
-		if (focus.HeldCrystal is not { } held) { return Report(ItemFailure.InvalidDefinition); }
-
+		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) { return Report(ItemFailure.Busy); }
 		IsCommittingItemOperation = true;
-		try
-		{
-			using var update = Inventory.DeferChanges();
-			Inventory.ReplaceItem(crystalSlot, ItemFactory.Create(held));
-			Inventory.ChangeItem(focusSlot, item => ((MagicStaff)item).BoundSpell = crystal.Spell);
-			Player.SpellCaster?.Bind(focus.BoundSpell, focus);
-			return Report(ItemFailure.None);
-		}
+		try { return Report(Inventory.Load(source, hand)); }
 		finally { IsCommittingItemOperation = false; }
 	}
 
@@ -417,10 +404,10 @@ public partial class PlayerInventoryController : Node
 		RefreshEffectiveGuard();
 	}
 
-	/// <summary>A worn item changed in place (enchanted, uncursed): only its stats need re-registering.</summary>
+	/// <summary>A worn item changed in place (enchanted, uncursed, a new crystal): it re-registers what it grants.</summary>
 	private void OnEquippedItemChanged(EquipableItem item)
 	{
-		item.RefreshStats(Player);
+		item.OnChangedWhileWorn(Player);
 		StatsController.SyncStats();
 	}
 

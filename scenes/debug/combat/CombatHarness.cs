@@ -136,7 +136,7 @@ public partial class CombatHarness : CanvasLayer
 		if (_equipped != null && Player.Inventory.Items.Contains(_equipped)) Player.Inventory.RemoveItem(_equipped, 1);
 		_equipped = null;
 		var item = ItemFactory.Create(definition);
-		if (item is MagicStaff staff && _spell != null && staff.CanBind(_spell)) staff.BoundSpell = _spell;
+		if (item is MagicStaff staff && _spell != null && staff.CanBind(_spell)) staff.Crystal = CrystalOf(staff, _spell);
 		if (!Items.Give(item, equip: true)) return false;
 		_equipped = Player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, item));
 		CombatTrace.Write(this, "harness.equipped", ("weapon", definition.ResourcePath), ("style", item is Weapon weapon ? weapon.AttackStyle.ToString() : ""));
@@ -144,8 +144,8 @@ public partial class CombatHarness : CanvasLayer
 	}
 
 	/// <summary>
-	/// Picks the spell wands and staves carry and binds it to the equipped one, so its secondary exercises mana and the
-	/// weapon's hit as in gameplay. The weapon reads its spell live, so only the caster's spell node is rebound.
+	/// Picks the spell wands and staves carry and sockets its crystal into the equipped one in place, which binds it, so
+	/// its secondary exercises mana and the weapon's hit as in gameplay.
 	/// </summary>
 	public bool SelectSpell(SpellDefinition spell)
 	{
@@ -153,11 +153,17 @@ public partial class CombatHarness : CanvasLayer
 		_spell = spell;
 		var entry = Player.Inventory.EquippedItems[EquipmentSlot.WeaponHand];
 		if (entry?.Item is not MagicStaff staff || !staff.CanBind(spell) || ReferenceEquals(staff.BoundSpell, spell)) return true;
-		staff.BoundSpell = spell;
 		Player.AttackController.CancelAttack();
-		Player.SpellCaster.Bind(staff.BoundSpell, staff);
+		Player.Inventory.ChangeItem(entry, item => ((MagicStaff)item).Crystal = CrystalOf(staff, spell));
 		return true;
 	}
+
+	/// <summary>
+	/// The crystal of <paramref name="spell"/> among those <paramref name="staff"/> may hold, or, for a spell no crystal
+	/// carries (a ward switched off for play), one made for the harness, which never reaches a save.
+	/// </summary>
+	private static SpellCrystal CrystalOf(MagicStaff staff, SpellDefinition spell) =>
+		SpellCrystal.Carrying(staff.Crystals, spell.ResourcePath) ?? new SpellCrystal { Spell = spell };
 
 	private bool _heroGuardHeld;
 

@@ -519,7 +519,11 @@ public partial class Projectile : Node3D, IPooledNode
 		ApplyImpactRadiusDamage();
 		SpawnSurfaceAlignedEffect(ImpactEffectScene, hitNormal);
 		int returnVersion = _returnVersion;
-		GetTree().CreateTimer(0.3f).Timeout += () => ReturnToPoolOrFree(returnVersion);
+		// The tree's timer outlives a projectile freed with its scene (a level change), so it checks the projectile is still there.
+		GetTree().CreateTimer(0.3f).Timeout += () =>
+		{
+			if (IsInstanceValid(this)) ReturnToPoolOrFree(returnVersion);
+		};
 	}
 
 	/// <summary>

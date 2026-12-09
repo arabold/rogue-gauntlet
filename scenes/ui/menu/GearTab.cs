@@ -7,8 +7,10 @@ using System.Linq;
 /// thing in the pack on the right. Standing on a worn slot dims the gear that does not fit it. Choosing an empty slot
 /// moves to the first thing that does, and gear equipped from there goes into that slot; otherwise gear goes where it
 /// belongs, a hand item to the main hand unless the off hand is asked for. The hero is a <see cref="HeroShowcase"/>
-/// on the run's inventory, so it changes as gear does. The crossbow's loaded bolts have a worn slot of their own and
-/// their stacks join the list, so switching them works like changing gear: choose the slot, then Load another stack.
+/// on the run's inventory, so it changes as gear does. Above each hand sits what feeds its special
+/// (<see cref="Inventory.LoadOf"/>), shown while the hand's weapon takes one: a crossbow's loaded bolts, the crystal of a
+/// wand or staff. Bolt stacks and crystals join the list, so switching a load works like changing gear: choose the slot
+/// above the hand, then Load another stack or Socket another crystal.
 /// </summary>
 public partial class GearTab : RunMenuTab
 {
@@ -20,8 +22,10 @@ public partial class GearTab : RunMenuTab
 	[Export] public ItemSlotPanel LeftRingSlot { get; set; }
 	[Export] public ItemSlotPanel AmuletSlot { get; set; }
 	[Export] public ItemSlotPanel RightRingSlot { get; set; }
-	/// <summary>The loaded bolts (<see cref="Inventory.LoadedBolts"/>), shown by their effect icon and count.</summary>
-	[Export] public ItemSlotPanel BoltsSlot { get; set; }
+	/// <summary>What feeds the main hand's special: a crossbow's loaded bolts, or the crystal in its wand or staff.</summary>
+	[Export] public ItemSlotPanel MainLoadSlot { get; set; }
+	/// <summary>What feeds the off hand's special: the crystal in an off-hand wand.</summary>
+	[Export] public ItemSlotPanel OffLoadSlot { get; set; }
 
 	[ExportGroup("Hero")]
 	[Export] public HeroShowcase Hero { get; set; }
@@ -60,13 +64,8 @@ public partial class GearTab : RunMenuTab
 		[EquipmentSlot.Neck] = "Amulet",
 	};
 
-	/// <summary>What a worn slot holds: the gear of its equipment slot, or, without one, the loaded bolts.</summary>
-	private readonly record struct Place(EquipmentSlot? Equipment)
-	{
-		public static Place Bolts => new(null);
-		public string Name => Equipment is { } slot ? SlotNames[slot] : "Bolts";
-		public bool Fits(Item item) => Equipment is { } slot ? item is EquipableItem gear && Inventory.Fits(gear, slot) : item is CrossbowBolt;
-	}
+	/// <summary>What a worn slot holds: the gear of its equipment slot, or, for a load, what feeds that hand's special.</summary>
+	private readonly record struct Place(EquipmentSlot Slot, bool IsLoad = false);
 
 	private readonly Dictionary<ItemSlotPanel, Place> _worn = [];
 	/// <summary>
@@ -87,7 +86,8 @@ public partial class GearTab : RunMenuTab
 		_worn[LeftRingSlot] = new(EquipmentSlot.LeftRing);
 		_worn[AmuletSlot] = new(EquipmentSlot.Neck);
 		_worn[RightRingSlot] = new(EquipmentSlot.RightRing);
-		_worn[BoltsSlot] = Place.Bolts;
+		_worn[MainLoadSlot] = new(EquipmentSlot.WeaponHand, IsLoad: true);
+		_worn[OffLoadSlot] = new(EquipmentSlot.ShieldHand, IsLoad: true);
 		foreach (ItemSlotPanel panel in _worn.Keys)
 		{
 			Connect(panel);
@@ -122,12 +122,12 @@ public partial class GearTab : RunMenuTab
 			{
 				yield break;
 			}
-			// An empty worn slot chooses what goes in it, and the loaded bolts move on to the other stacks.
-			if (Selected.Slot is not { Item: not null } entry || Selected == BoltsSlot)
+			// An empty worn slot chooses what goes in it, and a load moves on to the others that fit.
+			if (Selected.Slot is not { Item: not null } entry || IsLoadSlot(Selected))
 			{
 				if (FirstFitting() != null)
 				{
-					yield return new MenuPrompt(Selected == BoltsSlot ? "Switch" : "Choose", Accept);
+					yield return new MenuPrompt(IsLoadSlot(Selected) ? "Switch" : "Choose", Accept);
 				}
 			}
 			else
@@ -150,9 +150,9 @@ public partial class GearTab : RunMenuTab
 		{
 			return;
 		}
-		// An empty worn slot, or the loaded bolts: on to the first thing in the pack that fits it, which then goes into it.
+		// An empty worn slot, or a load: on to the first thing in the pack that fits it, which then goes into it.
 		InventoryItemSlot entry = Selected.Slot;
-		if (action == Accept && (entry == null || Selected == BoltsSlot))
+		if (action == Accept && (entry == null || IsLoadSlot(Selected)))
 		{
 			if (FirstFitting() is { } first)
 			{
@@ -162,7 +162,7 @@ public partial class GearTab : RunMenuTab
 		}
 		else if (action == Accept)
 		{
-			ToggleEquip(entry, _filling?.Equipment);
+			ToggleEquip(entry, _filling?.Slot);
 		}
 		else if (entry != null)
 		{
@@ -172,13 +172,38 @@ public partial class GearTab : RunMenuTab
 
 	/// <summary>The first thing in the list that fits the slot stood on or being filled and is not already worn or loaded.</summary>
 	private ItemSlotPanel FirstFitting() => Fitting is not { } place ? null : GearGrid.GetChildren().OfType<ItemSlotPanel>()
-		.FirstOrDefault(panel => panel.Slot?.Item is { } item && place.Fits(item) && !panel.IsEquipped);
+		.FirstOrDefault(panel => panel.Slot?.Item is { } item && Fits(place, item) && !panel.IsEquipped);
+
+	private bool IsLoadSlot(ItemSlotPanel panel) => _worn.TryGetValue(panel, out Place place) && place.IsLoad;
+
+	/// <summary>The weapon in a load's hand when it takes a load; the load's slot shows only then.</summary>
+	private Weapon LoadTaker(Place place) =>
+		place.IsLoad && Player.Inventory.EquippedItems[place.Slot]?.Item is Weapon { LoadName: not null } weapon ? weapon : null;
+
+	/// <summary>Whether <paramref name="item"/> can go into <paramref name="place"/>: gear its slot fits, a load its hand's weapon takes.</summary>
+	private bool Fits(Place place, Item item) => place.IsLoad
+		? LoadTaker(place)?.Accepts(item) == true
+		: item is EquipableItem gear && Inventory.Fits(gear, place.Slot);
+
+	/// <summary>
+	/// What feeds <paramref name="taker"/>'s special: the hero's loaded bolts for a crossbow, or the crystal a wand or staff
+	/// holds, in an entry of its own outside the pack.
+	/// </summary>
+	private InventoryItemSlot LoadIn(Weapon taker) => taker switch
+	{
+		MagicStaff staff => new InventoryItemSlot { Item = staff.Crystal },
+		RangedWeapon => Player.Inventory.LoadedBolts,
+		_ => null,
+	};
+
+	/// <summary>The slot's name, or what the hand's weapon takes ("Bolts", "Crystal").</summary>
+	private string PlaceName(Place place) => place.IsLoad ? LoadTaker(place)?.LoadName ?? "" : SlotNames[place.Slot];
 
 	protected override void Select(ItemSlotPanel panel)
 	{
 		base.Select(panel);
 		// Filling a slot lasts only while the selection stays on gear in the list that fits it.
-		if (_filling is { } place && (_worn.ContainsKey(panel) || panel.Slot?.Item is not { } item || !place.Fits(item)))
+		if (_filling is { } place && (_worn.ContainsKey(panel) || panel.Slot?.Item is not { } item || !Fits(place, item)))
 		{
 			_filling = null;
 		}
@@ -196,10 +221,18 @@ public partial class GearTab : RunMenuTab
 
 		Inventory inventory = Player.Inventory;
 		InventoryItemSlot loaded = inventory.LoadedBolts;
-		BoltsSlot.SetItem(loaded, loaded != null);
 		foreach ((ItemSlotPanel panel, Place place) in _worn)
 		{
-			if (place.Equipment is not { } slot) continue;
+			EquipmentSlot slot = place.Slot;
+			if (place.IsLoad)
+			{
+				// The slot keeps its place in the grid while hidden, so the worn slots never shift.
+				Weapon taker = LoadTaker(place);
+				panel.Visible = taker != null;
+				InventoryItemSlot load = LoadIn(taker);
+				panel.SetItem(load, load != null);
+				continue;
+			}
 			InventoryItemSlot entry = inventory.EquippedItems[slot];
 			// A two-handed weapon fills both hands: the off hand shows it too, faded.
 			bool isSecondHand = entry == null && slot == EquipmentSlot.ShieldHand && inventory.EquippedWeapon is { IsTwoHanded: true };
@@ -211,9 +244,9 @@ public partial class GearTab : RunMenuTab
 			panel.Dimmed = isSecondHand;
 		}
 
-		// Gear first, then the bolt stacks, the loaded one lit like worn gear.
-		List<InventoryItemSlot> gear = [.. inventory.Items.Where(entry => entry.Item is EquipableItem or CrossbowBolt)
-			.OrderBy(entry => entry.Item is CrossbowBolt)];
+		// Gear first, then the bolt stacks, the loaded one lit like worn gear, then the crystals.
+		List<InventoryItemSlot> gear = [.. inventory.Items.Where(entry => entry.Item is EquipableItem || IsLoad(entry.Item))
+			.OrderBy(entry => entry.Item switch { EquipableItem => 0, CrossbowBolt => 1, _ => 2 })];
 		bool lostSelection = SyncSlots(GearGrid, gear.Count);
 		for (int i = 0; i < gear.Count; i++)
 		{
@@ -233,10 +266,10 @@ public partial class GearTab : RunMenuTab
 	private void ApplyFitting()
 	{
 		Place? fitting = Fitting;
-		GearHeading.Text = fitting?.Name ?? "Gear";
+		GearHeading.Text = fitting is { } heading ? PlaceName(heading) : "Gear";
 		foreach (ItemSlotPanel panel in GearGrid.GetChildren().OfType<ItemSlotPanel>())
 		{
-			panel.Dimmed = fitting is { } place && panel.Slot?.Item is { } item && !place.Fits(item);
+			panel.Dimmed = fitting is { } place && panel.Slot?.Item is { } item && !Fits(place, item);
 		}
 	}
 
@@ -244,9 +277,10 @@ public partial class GearTab : RunMenuTab
 	private void Describe()
 	{
 		Item item = Selected?.Slot?.Item;
-		if (item == null && Selected != null && _worn.TryGetValue(Selected, out Place place))
+		Place? place = Selected != null && _worn.TryGetValue(Selected, out Place worn) ? worn : null;
+		if (item == null && place is { } empty)
 		{
-			NameLabel.Text = place.Name;
+			NameLabel.Text = PlaceName(empty);
 			NameLabel.SelfModulate = EmptyTint;
 			NameLabel.GetAncestorOrNull<AutoScrollViewport>()?.ResetScroll();
 		}
@@ -254,7 +288,8 @@ public partial class GearTab : RunMenuTab
 		{
 			ShowName(NameLabel, item);
 		}
-		Details.SetItem(item, Player);
+		// A crystal above a hand reads at that hand's wand or staff.
+		Details.SetItem(item, Player, place is { } at ? LoadTaker(at) as MagicStaff : null);
 	}
 
 	private void RefreshStats()

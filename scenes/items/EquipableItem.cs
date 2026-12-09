@@ -128,6 +128,12 @@ public partial class EquipableItem : BuffedItem
 		RegisterStats(player.Stats);
 	}
 
+	/// <summary>
+	/// A worn item changed in place (<see cref="Inventory.ChangeItem"/>): re-registers its stats. Items whose change
+	/// reaches further, such as a spell weapon's new crystal, extend it.
+	/// </summary>
+	public virtual void OnChangedWhileWorn(Player player) => RefreshStats(player);
+
 	/// <summary>Registers everything this item grants while worn under the item instance.</summary>
 	protected virtual void RegisterStats(PlayerStats stats) => stats.AddModifiers(this, StatModifiers);
 

@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 155;
+	public const int CurrentVersion = 156;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -202,8 +202,8 @@ public sealed class ItemEntrySaveData
 	public bool CurseStatusKnown { get; set; } = true;
 	public float MagnitudeScale { get; set; }
 	public List<RolledAffixSaveData> Affixes { get; set; } = [];
-	/// <summary>A wand's or staff's bound spell definition; empty for other items.</summary>
-	public string SpellPath { get; set; } = string.Empty;
+	/// <summary>The crystal definition a wand or staff holds; empty for other items.</summary>
+	public string CrystalPath { get; set; } = string.Empty;
 }
 
 public sealed class RolledAffixSaveData

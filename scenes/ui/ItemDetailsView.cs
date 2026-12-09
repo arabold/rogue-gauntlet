@@ -18,7 +18,8 @@ public partial class ItemDetailsView : VBoxContainer
 	[Export] public StringName LineVariation { get; set; } = "";
 
 	/// <param name="viewer">The player the item is shown to, whose stats turn a spell weapon's spell into damage numbers.</param>
-	public void SetItem(Item item, Player viewer = null)
+	/// <param name="holder">The wand or staff a shown crystal sits in, whose level and hit it reads at.</param>
+	public void SetItem(Item item, Player viewer = null, MagicStaff holder = null)
 	{
 		// A floor on width so a short item's lines do not collapse to a sliver.
 		CustomMinimumSize = CustomMinimumSize with { X = MinWidth };
@@ -29,11 +30,11 @@ public partial class ItemDetailsView : VBoxContainer
 			child.QueueFree();
 		}
 
-		PopulateDetails(item, viewer);
+		PopulateDetails(item, viewer, holder);
 		this.GetAncestorOrNull<AutoScrollViewport>()?.ResetScroll();
 	}
 
-	private void PopulateDetails(Item item, Player viewer)
+	private void PopulateDetails(Item item, Player viewer, MagicStaff holder)
 	{
 		if (item == null)
 		{
@@ -63,9 +64,9 @@ public partial class ItemDetailsView : VBoxContainer
 			return;
 		}
 
-		if (item is SpellCrystal { Spell: { } crystalSpell })
+		if (item is SpellCrystal { Spell: not null } crystal)
 		{
-			DescribeCrystal(crystalSpell, viewer);
+			DescribeCrystal(crystal, viewer, holder);
 			return;
 		}
 
@@ -113,17 +114,18 @@ public partial class ItemDetailsView : VBoxContainer
 	}
 
 	/// <summary>
-	/// What the crystal's spell does in the wand or staff the viewer wields, the weapon hand's first, at its level and with
-	/// its hit; without one that can cast it, the spell's name and what the crystal is for.
+	/// What the crystal's spell does at the level and with the hit of <paramref name="holder"/>, else of the first wielded
+	/// wand or staff that takes it, the weapon hand's first. Without one, the spell's name and what the crystal is for.
 	/// </summary>
-	private void DescribeCrystal(SpellDefinition spell, Player viewer)
+	private void DescribeCrystal(SpellCrystal crystal, Player viewer, MagicStaff holder)
 	{
-		MagicStaff focus = new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
-			.OfType<MagicStaff>().FirstOrDefault(staff => staff.CanBind(spell));
+		SpellDefinition spell = crystal.Spell;
+		MagicStaff focus = holder ?? new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
+			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
 		if (focus == null)
 		{
 			AddLine(spell.DisplayName, GamePalette.ManaText);
-			AddLine("Set it in a wielded wand or staff to cast it");
+			AddLine("Socket it in a wielded wand or staff to cast it");
 			return;
 		}
 		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);

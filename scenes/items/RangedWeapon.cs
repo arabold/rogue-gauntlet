@@ -26,6 +26,10 @@ public partial class RangedWeapon : Weapon
 
     public override ICombatAttackAction CreateSecondaryAction() => new BoltShotAction(this);
 
+    public override bool Accepts(Item load) => load is CrossbowBolt;
+
+    public override string LoadName => "Bolts";
+
     public override MeleeAttackProfile GetEffectiveSecondaryMeleeContact(MeleeAttackProfile fallback = null) => null;
 
     public override void PerformAction(Player player)
