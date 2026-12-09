@@ -47,8 +47,9 @@ Between a brute and a gatekeeper stand the elites: a named, larger tier of a lan
 | Sewer | Rat king | A bloated giant rat that calls rat hordes | Fur of another hue | Variant: giant rat |
 | Mines | Ant queen | Twice a soldier ant's size, with a swollen abdomen; calls soldier and black ants | Bolder stripes | Variant: soldier ant |
 | Cathedral | Werewolf | The vampire's hunter: upright and human in figure, the Minotaur's size and a little slower; claws and a leaping pounce | Its own model | Concept, Tripo, on the Minotaur's proportions |
+| Sanctum | Fiend | The Horned Demon's kin at a brute's size: a burning greatsword cleave; leads manes | The demon's colors darkened | Variant: Horned Demon, smaller |
 
-The Sanctum has no elite: on its two floors every pack is already hard, and the Horned Demon waits on the second.
+The fiend is the one elite that is not rare: the Sanctum's two floors are the run's hardest, so its brute is an elite and comes at an ordinary weight.
 
 ## The plan by realm
 
@@ -111,12 +112,12 @@ The temple's faithful bring fodder in mobs, the gargoyle and the ancient mummy b
 
 ### Sanctum
 
-Hordes of manes, the fiend leading them, the fire elemental as the lava monster, and the brimstone rift as the nest. No shooter: the infernal priestess's fireballs reach across the room.
+Hordes of manes, the fiend (the realm's elite) leading them, the fire elemental as the lava monster, and the brimstone rift as the nest. No shooter: the infernal priestess's fireballs reach across the room.
 
 | Monster | Role | Where | Build |
 | --- | --- | --- | --- |
 | Manes | Fodder: squat, wingless lesser demons in hordes of six to eight that claw | Floor 1 on | Variant: imp, without wings |
-| Fiend | Brute: the Horned Demon's kin at a brute's size; a burning greatsword cleave, no imps; leads manes | Floor 1 on | Variant: Horned Demon, smaller and recolored |
+| Fiend | Elite: the Horned Demon's kin at a brute's size; a burning greatsword cleave, no imps; leads manes | Floor 1 on, not rare | Variant: Horned Demon, smaller and recolored |
 | Fire elemental | Standard: a walking column of flame that sets whatever it touches burning | Floor 1 on | Procedural, like the blobs |
 | Brimstone rift | Nest: a lava vent that releases manes and imps | Floor 1 | Procedural |
 | Infernal priestess | Caster: the Evil Sorceress's Sanctum tier; fireballs, and Haste on nearby demons | Floor 2, beside the Horned Demon | Variant: Evil Sorceress |
@@ -252,7 +253,7 @@ Each slice lands playable and runs the checks in `AGENTS.md` and `simulate.py au
 16. **Dropped** (2026-12-09): the wererat (a casting rat) and the burning skull, too close to the Vigil Eye and to familiar flaming skulls.
 17. **The werewolf** (2026-12-09): upright and human in figure, with the Minotaur's proportions and a little slower. It is the Cathedral's elite.
 18. **Late realms fight in hordes** (2026-12-09), each with a member worth focusing; a demon (the fiend) and the gargoyle join them.
-19. **The last realms are short and the hardest** (2026-12-09). The Sanctum gets no elite, since its two floors are hard throughout. When the balance model's arrival targets are re-keyed to the gatekeepers ([remaining work](../balance-model.md#remaining-work)), the difficulty dial should rise most steeply over depths 21–25.
+19. **The last realms are short and the hardest** (2026-12-09). The Sanctum's elite, the fiend, is its everyday brute rather than a rare fight. When the balance model's arrival targets are re-keyed to the gatekeepers ([remaining work](../balance-model.md#remaining-work)), the difficulty dial should rise most steeply over depths 21–25.
 
 ## Open decisions
 
