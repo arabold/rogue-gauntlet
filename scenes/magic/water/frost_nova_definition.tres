@@ -19,7 +19,7 @@ Seconds = 4.0
 
 [resource]
 script = ExtResource("script")
-SpellName = "Frost Nova"
+SpellName = "Flash Freeze"
 Effects = [SubResource("effect_3"), SubResource("mark")]
 Element = 4
 RadiusByLevel = PackedFloat32Array(8, 9, 10, 11, 12)

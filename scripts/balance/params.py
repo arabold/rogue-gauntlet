@@ -154,7 +154,7 @@ WEAPONS = {
 #   wards' mean matches the Mage's attack spell at that level's depths (`simulate.py spells`): one 3.2 left the wards
 #   at 0.60-0.92 of the class mean, strongest at depth; Storm Ward's stagger still runs about 8% strong.
 # - `serpent_touches`: how often the Fire Serpent's flames touch each monster in reach; `wall_presence`: the share of
-#   the Ice Wall's life a monster spends pressing on it; `tornado_touches`: how often each of Whirlwind's tornadoes
+#   the Ice Wall's life a monster spends pressing on it; `tornado_touches`: how often each of Tempest's tornadoes
 #   touches each monster closing in, about one pass in its 5.5 s of circling; `fire_wall_touches`: how often the Fire
 #   Wall's flames touch a monster crossing it, its 1.25 m strip and two body edges at a walk against 0.5 s ticks. All
 #   are unmeasured.

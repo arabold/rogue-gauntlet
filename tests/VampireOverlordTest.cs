@@ -38,7 +38,7 @@ public partial class VampireOverlordTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		float heroHealth = harness.Player.HealthComponent.CurrentHealth;
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
-		AssertString(boss.EnemyBehaviorComponent.RunningAction?.Action.Label).IsEqual("Frost Nova");
+		AssertString(boss.EnemyBehaviorComponent.RunningAction?.Action.Label).IsEqual("Flash Freeze");
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < heroHealth, 3);
 
 		// At long range the winged form should still animate and release Fireball.

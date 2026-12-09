@@ -69,7 +69,7 @@ public class RunMenuNotesAndLayoutTest
 			longStaff.Affixes =
 			[
 				new RolledAffix { Kind = AffixKind.Prefix, NameFragment = "Sharp Archmage Astral" },
-				new RolledAffix { Kind = AffixKind.Suffix, NameFragment = "of Meteors and Eternal Destruction" },
+				new RolledAffix { Kind = AffixKind.Suffix, NameFragment = "of Brimstone and Eternal Destruction" },
 			];
 			longStaff.AttributesKnown = true;
 			longStaff.CurseStatusKnown = true;

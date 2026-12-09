@@ -63,8 +63,8 @@ Every spell, asked what it would do. "Before" is its effect besides damage and t
 | Spell | What it is | Before | What it does |
 | --- | --- | --- | --- |
 | Fireball | A ball of fire that bursts on what it hits | Splash only | **Burns** the struck monster |
-| Meteor | Burning rocks drop on two monsters a wave | Splash only | **Staggers:** the rock's weight knocks the struck monster down; the fire is its look |
-| Fire Nova | A ring of flame rolling outward | 0.5 m push | **Burns** everything it passes. Flame does not shove, so the push went |
+| Brimstone | Burning rocks drop on two monsters a wave | Splash only | **Staggers:** the rock's weight knocks the struck monster down; the fire is its look |
+| Ring of Fire | A ring of flame rolling outward | 0.5 m push | **Burns** everything it passes. Flame does not shove, so the push went |
 | Fire Serpent | A serpent of fire circling the hero | Burn | **Burns** |
 | Ember Ward | A shell of embers | Absorbs, reflects damage | Absorbs; its reflected hit **burns** the attacker |
 
@@ -93,7 +93,7 @@ Every spell, asked what it would do. "Before" is its effect besides damage and t
 | Spell | What it is | Before | What it does |
 | --- | --- | --- | --- |
 | Ice Lance | A shard of ice striking a monster | Splash only | **Chills** (Slowed) the struck monster |
-| Frost Nova | A burst of frost | 1–1.8 s freeze, 0.5 m push | **Freezes** (Stunned) everything it reaches. Frost does not shove, so the push went |
+| Flash Freeze | A burst of frost | 1–1.8 s freeze, 0.5 m push | **Freezes** (Stunned) everything it reaches. Frost does not shove, so the push went |
 | Hailstorm | A storm of hail that keeps falling on an area for a few seconds | Slow I–III while inside | **Chills:** each shard that hits refreshes it, so the chill outlasts the storm by a dose |
 | Ice Wall | A ring of ice that holds monsters out | Barrier, 1.4 m repel | **Barrier:** its shove is the wall itself. Touching it **chills** |
 | Frost Ward | A shell of ice | Absorbs, reflects damage | Absorbs; its reflected hit **chills** the attacker |
@@ -102,7 +102,7 @@ Every spell, asked what it would do. "Before" is its effect besides damage and t
 
 - **Darts** from a wand or staff carry no effect. They are the plain hit that refills mana and cashes in Vulnerable; an effect on every dart would let one element decide the whole build.
 - **Bolts:** the fire bolt burns, the frost bolt chills and the shock bolt staggers. The other four bolts are shapes.
-- **Monster spells** are the hero's spells with the monster's numbers, so they do the same to the hero, who has a poise meter too: Fireballs burn (skeleton mage, vampire), Rockfall and Chain Lightning stagger (troll, kobold shaman), Ice Lance chills and Frost Nova freezes (sorceress, vampire), and the Warden's Tremor staggers.
+- **Monster spells** are the hero's spells with the monster's numbers, so they do the same to the hero, who has a poise meter too: Fireballs burn (skeleton mage, vampire), Rockfall and Chain Lightning stagger (troll, kobold shaman), Ice Lance chills and Flash Freeze freezes (sorceress, vampire), and the Warden's Tremor staggers.
 - **Monster blows** pick from the same list: the ghost chills, the demon burns, venoms and the cube's digestion poison, the giant spider's web, the Medusa's gaze, the Vigil Eye's paralysis and the cube's grip stun, and the pushing blows push. Their numbers keep today's threat until [slice 6](#slices) re-derives the monsters.
 - **Potions, food, scrolls, traps and pools** carry entries from the same list, with the amounts they have today.
 
@@ -113,7 +113,7 @@ Any class can take any style, and the hands decide it, as they do for steel: a t
 | Hands | Style | Spells and effects | Strongest against |
 | --- | --- | --- | --- |
 | Staff | **Caster:** power, its hit about a tier above a wand's | One strong spell: area spells mark and darts cash the marks in, or an aimed spell picks off | Packs, and the shooters and casters 6 m out, which an 8 m reach catches |
-| Wand and shield | **Controller:** defense that needs no mana or timing | Frost Nova, Ice Wall, Gust and the wards hold the fight while darts work | Gatekeepers and hard hitters, whose attacks are worth stopping |
+| Wand and shield | **Controller:** defense that needs no mana or timing | Flash Freeze, Ice Wall, Gust and the wards hold the fight while darts work | Gatekeepers and hard hitters, whose attacks are worth stopping |
 | Two wands, or a crossbow | **Kiter:** one hand holds or slows, the other hits | A freeze or stagger makes the pack Vulnerable for the second hand; a chill or push keeps the distance | Swarmers, which outrun the hero: only a chill keeps them off. Slow brutes, which take longest to walk back from a push |
 | Weapon and an off-hand wand | **Flanker:** the wand sets up, steel cashes in | The mark, a freeze or a stagger makes every swing land 50% harder | Guards and shields (Skeleton Warrior, Orc Captain, the Warden), and slow-turning brutes |
 | Two-handed weapon, or a weapon and an off-hand ward | **Brawler** | Thorn Ward reflects and Stone Ward absorbs; the heavy attack | Packs and swarms closing around the hero |
@@ -124,7 +124,7 @@ Other numbers tilt the choice too: elemental damage passes the armor of brutes a
 
 A spell lives in a **crystal**, and a wand or staff holds one, so power and spell are found separately: the hero no longer waits for a wand that is both strong and carries the spell it needs. This is Final Fantasy VII's Materia and Path of Exile's skill gems, at one socket.
 
-- **The weapon sets the power, the crystal the spell.** A wand or staff has a tier, quality, affixes and a hit like any other weapon; its tier is the spell's level and its hit drives the spell, as today (`MagicStaff.SpellLevel`, `SpellPower`). Crystals have no tier: a Frost Nova crystal is the same in any wand or staff, and stronger spells drop only deeper. The socket is today's `MagicStaff.BoundSpell`, so the darts' color (`MissileSet.For`), the item name ("Wand of Fireball") and the spell's binding on equip stay as they are. (The code calls wands and staves foci; players never see the word.)
+- **The weapon sets the power, the crystal the spell.** A wand or staff has a tier, quality, affixes and a hit like any other weapon; its tier is the spell's level and its hit drives the spell, as today (`MagicStaff.SpellLevel`, `SpellPower`). Crystals have no tier: a Flash Freeze crystal is the same in any wand or staff, and stronger spells drop only deeper. The socket is today's `MagicStaff.BoundSpell`, so the darts' color (`MissileSet.For`), the item name ("Wand of Fireball") and the spell's binding on equip stay as they are. (The code calls wands and staves foci; players never see the word.)
 - **The staff's power is its hit alone.** A staff fires a wand's volley at 1.1 a wand's hit (`WEAPONS["staff"]`), fitted so a staff Mage fares as a wand Mage: it gives up the off hand.
 - **Crystals are kept, not spent,** so mana stays the only spell resource. A crystal from the pack goes into a wand or staff as a scroll goes onto an item (`RequiresTarget`, `ApplyToTarget`, `Inventory.ChangeItem`), and the crystal it replaces returns to the pack, so a wand or staff is never empty. The swap releases the old spell and binds the new one, as re-equipping does.
 - **Loot:** crystals are loot-table entries banded by depth (`LootTableItem.Placement`), and a wand or staff rolls its crystal from the same list, which replaces `SpellPool`. The Mage starts with a wand and a Fireball crystal.

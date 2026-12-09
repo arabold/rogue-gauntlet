@@ -17,7 +17,7 @@ its window opens WARMUP seconds later, when the first cast lands; each command i
 - `ward_absorb.json`: the hero holds a tier 1 wand (level 1 spells) and takes the hits; it casts Stone Ward, then
   Frost Ward, every 8 s (`reset` refills health and mana before each cast). A ward lasts from its release to the first
   hit it no longer fully absorbs.
-- `mark_follow.json`: the hero casts Fire Nova at the pack, which marks every monster it damages for 4 s, then fires
+- `mark_follow.json`: the hero casts Ring of Fire at the pack, which marks every monster it damages for 4 s, then fires
   the wand at whatever stands in front until the next segment.
 
 Run each scenario headless for several seeds from the repository root (about 45 s a seed for crowd_control.json),

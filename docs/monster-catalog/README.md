@@ -69,7 +69,7 @@ The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimic
 | [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Depths 22–23 |
 | [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; hitting it in melee paralyzes the hero for 2 s | Depths 21–23 |
 | [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 22; favors rooms tagged `crypt` |
-| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: keeps his distance casting fireballs; at half health purple smoke covers his change to a winged form that also swoops in for a bite, flies back and casts Frost Nova up close | Depth 23 |
+| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: keeps his distance casting fireballs; at half health purple smoke covers his change to a winged form that also swoops in for a bite, flies back and casts Flash Freeze up close | Depth 23 |
 
 ## Sanctum, depths 24–25
 

@@ -7,7 +7,7 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Frost Nova's freeze on real actors: only a hit that damages a living target freezes it, a frozen monster takes half
+/// Flash Freeze's freeze on real actors: only a hit that damages a living target freezes it, a frozen monster takes half
 /// again from every hit, a repeat refreshes the one freeze, and a gatekeeper is never frozen. Which actors a cast reaches
 /// is the shared area rule (<see cref="AreaDamageSpellTest"/>).
 /// </summary>
@@ -37,7 +37,7 @@ public partial class FrostNovaCombatTest
 		var guarded = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, -2), "Guarded");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(immune); TestFactories.PrepareCombatMonster(lethal); TestFactories.PrepareCombatMonster(guarded);
-		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
+		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Flash Freeze");
 		var frozen = Freeze(frost).Look;
 		immune.HurtBoxComponent.Invulnerable = true;
 		guarded.HurtBoxComponent.RegisterDefenseEvaluator(new ChipBlock());
@@ -68,7 +68,7 @@ public partial class FrostNovaCombatTest
 			"res://scenes/enemies/minotaur/minotaur.tscn");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(held); TestFactories.PrepareCombatMonster(free); TestFactories.PrepareCombatMonster(gatekeeper);
-		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
+		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Flash Freeze");
 		var freeze = Freeze(frost);
 		held.BuffController.ApplyBuff(new StateEffect { State = freeze.State, Seconds = 8, Look = freeze.Look });
 		float amount = TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]);
@@ -101,7 +101,7 @@ public partial class FrostNovaCombatTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(monster);
 		float before = harness.Player.HealthComponent.CurrentHealth;
-		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Frost Nova");
+		var frost = TestFactories.GetSpell<AreaDamageSpell>(harness, "Flash Freeze");
 		AssertBool(frost.Cast(TestFactories.CastContext(monster, TestFactories.SpellPower(1)), new RandomNumberGenerator { Seed = 5 })).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < before);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(before - TestFactories.SpellAmount(frost.Definition.DamageScaleByLevel[0]));

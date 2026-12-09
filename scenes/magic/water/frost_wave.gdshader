@@ -27,7 +27,7 @@ void fragment() {
 
 	float angle_01 = atan(p.y, p.x) / TAU + 0.5;
 	// Organic outer perimeter lobes: pull the outer boundary inward with multi-scale noise so
-	// Frost Nova breaks into soft billowing mist tendrils instead of stopping on a crisp circle.
+	// Flash Freeze breaks into soft billowing mist tendrils instead of stopping on a crisp circle.
 	float n_lobe = texture(noise_texture, vec2(angle_01 * 7.0 + 0.13, front * 0.35 - TIME * 0.14)).r;
 	float n_wisp = texture(noise_texture, vec2(angle_01 * 16.0 + 0.61, front * 0.60 - TIME * 0.24)).r;
 	float edge_r = max_r * (1.0 - (1.0 - mix(n_lobe, n_wisp, 0.45)) * 0.24);
