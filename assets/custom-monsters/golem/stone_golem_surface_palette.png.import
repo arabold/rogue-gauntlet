@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7nfcvuwg5pl3"
-path="res://.godot/imported/stone_golem_surface_palette.png-82f08f3eae9ab5f9d0f43bec8608987a.ctex"
+path.s3tc="res://.godot/imported/stone_golem_surface_palette.png-82f08f3eae9ab5f9d0f43bec8608987a.s3tc.ctex"
+path.etc2="res://.godot/imported/stone_golem_surface_palette.png-82f08f3eae9ab5f9d0f43bec8608987a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "41a07ec191f3d099f5d0edf8f3119d58"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/custom-monsters/golem/stone_golem_surface_palette.png"
-dest_files=["res://.godot/imported/stone_golem_surface_palette.png-82f08f3eae9ab5f9d0f43bec8608987a.ctex"]
+dest_files=["res://.godot/imported/stone_golem_surface_palette.png-82f08f3eae9ab5f9d0f43bec8608987a.s3tc.ctex", "res://.godot/imported/stone_golem_surface_palette.png-82f08f3eae9ab5f9d0f43bec8608987a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
