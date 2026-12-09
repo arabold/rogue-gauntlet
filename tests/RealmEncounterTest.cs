@@ -158,6 +158,40 @@ public class RealmEncounterTest
 	private const int Draws = 120;
 
 	/// <summary>
+	/// A pack fading below its window is at home on the rest of its realm's floors, at its full faded weight, and returns
+	/// under the returning share once the fade crosses into a later realm.
+	/// </summary>
+	[TestCase]
+	public void PacksFadeAtHomeInTheirRealmAndReturnBelowIt()
+	{
+		const string Rat = "res://scenes/enemies/rat/rat.tscn", Skeleton = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
+		Realm above = TestFactories.Realm("above", floors: 2), here = TestFactories.Realm("here", floors: 1);
+		var atlas = new WorldAtlas { Realms = [above, here] };
+		// The rats' window is the realm's first floor; their fade keeps their whole weight for two floors after it.
+		using var catalog = new EncounterCatalog
+		{
+			Packs =
+			[
+				new() { Id = "rats", Members = [Rat], Placements = [new PlacementProfile { Requires = [above.Tag], LastFloor = 1, Weight = 100, AfterwardsWeight = 1, FadeFloors = 2 }] },
+				new() { Id = "late", Members = [Skeleton], Placements = [new PlacementProfile { Requires = [above.Tag], FirstFloor = 2 }] },
+				new() { Id = "own", Members = [Skeleton], Placements = [new PlacementProfile { Requires = [here.Tag] }] },
+			],
+		};
+		float RatShare(uint depth)
+		{
+			int rats = 0;
+			for (ulong seed = 1; seed <= Draws; seed++)
+			{
+				using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+				if (catalog.CreateEnemy(atlas.Place(depth, 1), rng).ResourcePath == Rat) rats++;
+			}
+			return rats / (float)Draws;
+		}
+		AssertFloat(RatShare(2)).IsGreater(.9f);
+		AssertFloat(RatShare(3)).IsBetween(.12f, .38f);
+	}
+
+	/// <summary>
 	/// Cheap packs cannot take the slots the budget means for stronger ones: a floor opens with the stronger pack however
 	/// heavily the cheap one is weighted.
 	/// </summary>

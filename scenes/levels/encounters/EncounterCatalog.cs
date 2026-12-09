@@ -7,9 +7,10 @@ using System.Linq;
 /// Every monster pack in the world and the floors' draws from them. Each floor spends the budget its level's
 /// <see cref="ThreatProfile"/> gives its depth on packs, and each pack costs what its members' threat levels are worth
 /// there as a group. Packs come by their placements (<see cref="MonsterPack.Placements"/>): at their weight on the floors
-/// a placement admits, and at its afterwards share on every deeper floor, so a realm's monsters keep returning below it.
-/// Together the returning packs hold at most <see cref="ReturningShare"/> of a floor's draw weight, so each realm's own
-/// cast keeps the upper hand however many realms lie above it. Gatekeepers, nests and mimics stay with their realm
+/// a placement admits, fading over its <see cref="PlacementProfile.FadeFloors"/> after them, and at its afterwards share on
+/// every deeper floor, so a realm's monsters keep returning below it. A pack fading in its own realm is still at home
+/// there; in later realms it returns. Together the returning packs hold at most <see cref="ReturningShare"/> of a floor's
+/// draw weight, so each realm's own cast keeps the upper hand however many realms lie above it. Gatekeepers, nests and mimics stay with their realm
 /// (<see cref="Realm.Encounters"/>) and never return.
 /// <para>
 /// A floor where no pack is at home, such as a realm without its own cast yet, draws from <see cref="Fallback"/>
@@ -125,9 +126,12 @@ public partial class EncounterCatalog : MobFactory
 		return errors.ToArray();
 	}
 
-	/// <summary>The packs at home on <paramref name="place"/>, in catalog order, each once.</summary>
+	/// <summary>The packs at home on <paramref name="place"/>, in catalog order, each once: in their window, or fading in their own realm.</summary>
 	public IEnumerable<MonsterPack> PacksAtHome(FloorPlace place) =>
-		Packs.Where(pack => pack != null && pack.Placements.Where((placement, index) => placement?.Admits(place, pack.PlacementKey(index)) == true).Any());
+		Packs.Where(pack => pack != null && pack.Placements.Where((placement, index) => placement != null && AtHome(placement, place, pack.PlacementKey(index))).Any());
+
+	private static bool AtHome(PlacementProfile placement, FloorPlace place, string key) =>
+		placement.Admits(place, key) || (placement.InOwnRealm(place) && placement.AfterwardsAt(place, key) > 0);
 
 	/// <summary>Each monster type scales its pack once. Only the strongest missing-habitat penalty applies.</summary>
 	private static Candidate ApplySpawnProfiles(Candidate candidate, MonsterDefinition[] members, IReadOnlySet<WorldTag> landRoomTags)
@@ -250,8 +254,9 @@ public partial class EncounterCatalog : MobFactory
 	}
 
 	/// <summary>
-	/// Every pack that may spawn at <paramref name="place"/>, in catalog order: those at home there at their weight, then
-	/// those returning from shallower floors at their afterwards share, scaled down together to at most
+	/// Every pack that may spawn at <paramref name="place"/>, in catalog order: those at home there (in their window, or
+	/// fading in their own realm) at their weight there, then those returning from shallower realms at their faded or
+	/// afterwards share, scaled down together to at most
 	/// <see cref="ReturningShare"/> of the floor's weight. A pack placed in several realms appears once per placement that
 	/// reaches the floor. Unpriced: <see cref="ValidPool"/> prices them once their packs validate.
 	/// </summary>
@@ -267,7 +272,7 @@ public partial class EncounterCatalog : MobFactory
 				if (placement == null || placement.Weight <= 0) continue;
 				string key = pack.PlacementKey(index);
 				if (placement.Admits(place, key)) home.Add((pack, placement.Weight));
-				else if (placement.AfterwardsAt(place, key) is > 0 and var weight) returning.Add((pack, weight));
+				else if (placement.AfterwardsAt(place, key) is > 0 and var weight) (placement.InOwnRealm(place) ? home : returning).Add((pack, weight));
 			}
 		}
 		float homeWeight = home.Sum(entry => entry.Weight), returningWeight = returning.Sum(entry => entry.Weight);
