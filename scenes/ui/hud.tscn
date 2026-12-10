@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://scripts/logging/GameNarrator.cs" id="6_narrator"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/coin.png" id="7_coin"]
 
-[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "XpBar", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar")]
+[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "XpBar", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar") groups=["interface"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -137,7 +137,7 @@ Hero = NodePath("../UI/HUD/DebugMenu/HeroTool")
 StartingWeapon = ExtResource("starting_weapon")
 Recorder = NodePath("../CombatTraceRecorder")
 
-[node name="Panel" type="PanelContainer" parent="Instructions"]
+[node name="Panel" type="PanelContainer" parent="Instructions" groups=["interface"]]
 anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
