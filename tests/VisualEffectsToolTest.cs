@@ -89,4 +89,35 @@ public class VisualEffectsToolTest
 		AssertBool(popup.IsItemDisabled(blur)).IsTrue();
 		AssertBool(popup.IsItemDisabled(fog)).IsFalse();
 	}
+
+	/// <summary>F1 hides the HUD, its debug menu and the harness panel for recording, and brings them back.</summary>
+	[TestCase]
+	public async Task F1HidesTheInterfaceAndBringsItBack()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		await TestFactories.SettleCombatHarness(runner);
+		var scene = runner.Scene();
+		var tool = TestFactories.Tool<VisualEffectsTool>(scene);
+		var hud = scene.GetNode<Control>("UI/HUD");
+		var panel = scene.GetNode<Control>("Instructions/Panel");
+		try
+		{
+			await PressF1(runner);
+			AssertBool(hud.IsVisibleInTree() || tool.Menu.IsVisibleInTree() || panel.IsVisibleInTree()).IsFalse();
+			await PressF1(runner);
+			AssertBool(hud.IsVisibleInTree() && tool.Menu.IsVisibleInTree() && panel.IsVisibleInTree()).IsTrue();
+		}
+		finally
+		{
+			// The switch outlives the scene, so a failure must not leave later suites without a HUD.
+			tool.InterfaceHidden = false;
+		}
+	}
+
+	private static async Task PressF1(ISceneRunner runner)
+	{
+		Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.F1, Keycode = Key.F1, Pressed = true });
+		Input.ParseInputEvent(new InputEventKey { PhysicalKeycode = Key.F1, Keycode = Key.F1, Pressed = false });
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+	}
 }

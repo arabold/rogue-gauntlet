@@ -1,0 +1,35 @@
+{
+ "world": "room",
+ "realm": "mines",
+ "room": "crystal_cavern",
+ "seed": 5,
+ "length": 8,
+ "plates": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 14,
+   "seconds": 0
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "vector": [
+    4,
+    4
+   ]
+  },
+  {
+   "at": 0.3,
+   "do": "walk",
+   "vector": [
+    -1,
+    -1
+   ],
+   "seconds": 7,
+   "strength": 0.4
+  }
+ ],
+ "xray": false
+}

@@ -1,0 +1,120 @@
+{
+ "world": "floor",
+ "seed": 11,
+ "depth": 20,
+ "length": 10,
+ "plates": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "reveal"
+  },
+  {
+   "at": 0,
+   "do": "doors"
+  },
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "give",
+   "path": "res://scenes/items/weapons/axedouble_rare.tres"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "room": "boss",
+   "vector": [
+    -5,
+    5
+   ]
+  },
+  {
+   "at": 1.0,
+   "do": "walk",
+   "path": "enemy",
+   "seconds": 1.2,
+   "strength": 1
+  },
+  {
+   "at": 3.0,
+   "do": "press",
+   "action": "primary_action",
+   "seconds": 0.2
+  },
+  {
+   "at": 4.0,
+   "do": "press",
+   "action": "primary_action",
+   "seconds": 0.2
+  },
+  {
+   "at": 5.2,
+   "do": "walk",
+   "path": "enemy",
+   "seconds": 0.5,
+   "strength": 1
+  },
+  {
+   "at": 6.0,
+   "do": "press",
+   "action": "primary_action",
+   "seconds": 0.2
+  },
+  {
+   "at": 7.0,
+   "do": "press",
+   "action": "dodge",
+   "seconds": 0.1
+  },
+  {
+   "at": 8.0,
+   "do": "press",
+   "action": "primary_action",
+   "seconds": 0.2
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "focus": "between",
+   "size": 11,
+   "pitch": 40,
+   "lift": 1,
+   "seconds": 0
+  },
+  {
+   "at": 1.0,
+   "do": "camera",
+   "focus": "between",
+   "size": 8.5,
+   "pitch": 36,
+   "lift": 1.4,
+   "seconds": 1.5
+  },
+  {
+   "at": 1.45,
+   "do": "timescale",
+   "strength": 0.4,
+   "seconds": 0.15
+  },
+  {
+   "at": 2.6,
+   "do": "timescale",
+   "strength": 1,
+   "seconds": 0.3
+  },
+  {
+   "at": 4.2,
+   "do": "camera",
+   "focus": "enemy",
+   "size": 7,
+   "yaw": 25,
+   "pitch": 34,
+   "lift": 2,
+   "seconds": 1.5
+  }
+ ],
+ "xray": false
+}

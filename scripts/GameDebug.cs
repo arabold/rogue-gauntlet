@@ -17,6 +17,12 @@ public static class GameDebug
 	public static bool MonsterXrayEnabled { get; set; } = true;
 	public static bool LootXrayEnabled { get; set; } = true;
 
+	/// <summary>
+	/// Hides the on-screen interface for recording footage (<see cref="VisualEffectsTool.InterfaceHidden"/>). Kept here
+	/// because a floor change reloads the scene, and a recording should stay clean across the stairs.
+	/// </summary>
+	public static bool InterfaceHidden { get; set; }
+
 	public static void Combat(string message)
 	{
 		if (CombatLogsEnabled)

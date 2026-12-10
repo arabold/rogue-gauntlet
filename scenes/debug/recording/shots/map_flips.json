@@ -1,0 +1,132 @@
+{
+ "world": "map",
+ "length": 7.4,
+ "steps": [
+  {
+   "at": 0.0,
+   "do": "map",
+   "realm": "garrison",
+   "floor": 1,
+   "seed": 101
+  },
+  {
+   "at": 0.4,
+   "do": "map",
+   "realm": "prison",
+   "floor": 1,
+   "seed": 108
+  },
+  {
+   "at": 0.8,
+   "do": "map",
+   "realm": "sewer",
+   "floor": 1,
+   "seed": 115
+  },
+  {
+   "at": 1.2,
+   "do": "map",
+   "realm": "mines",
+   "floor": 1,
+   "seed": 122
+  },
+  {
+   "at": 1.6,
+   "do": "map",
+   "realm": "cathedral",
+   "floor": 1,
+   "seed": 129
+  },
+  {
+   "at": 2.0,
+   "do": "map",
+   "realm": "sanctum",
+   "floor": 1,
+   "seed": 136
+  },
+  {
+   "at": 2.4,
+   "do": "map",
+   "realm": "garrison",
+   "floor": 2,
+   "seed": 143
+  },
+  {
+   "at": 2.8,
+   "do": "map",
+   "realm": "prison",
+   "floor": 2,
+   "seed": 150
+  },
+  {
+   "at": 3.2,
+   "do": "map",
+   "realm": "sewer",
+   "floor": 2,
+   "seed": 157
+  },
+  {
+   "at": 3.6,
+   "do": "map",
+   "realm": "mines",
+   "floor": 2,
+   "seed": 164
+  },
+  {
+   "at": 4.0,
+   "do": "map",
+   "realm": "cathedral",
+   "floor": 2,
+   "seed": 171
+  },
+  {
+   "at": 4.4,
+   "do": "map",
+   "realm": "sanctum",
+   "floor": 2,
+   "seed": 178
+  },
+  {
+   "at": 4.8,
+   "do": "map",
+   "realm": "garrison",
+   "floor": 3,
+   "seed": 185
+  },
+  {
+   "at": 5.2,
+   "do": "map",
+   "realm": "prison",
+   "floor": 3,
+   "seed": 192
+  },
+  {
+   "at": 5.6,
+   "do": "map",
+   "realm": "sewer",
+   "floor": 3,
+   "seed": 199
+  },
+  {
+   "at": 6.0,
+   "do": "map",
+   "realm": "mines",
+   "floor": 3,
+   "seed": 206
+  },
+  {
+   "at": 6.4,
+   "do": "map",
+   "realm": "cathedral",
+   "floor": 3,
+   "seed": 213
+  },
+  {
+   "at": 6.8,
+   "do": "map",
+   "realm": "sanctum",
+   "floor": 3,
+   "seed": 220
+  }
+ ]
+}

@@ -65,7 +65,7 @@ These documents explain code that exists today. Proposed extensions are marked s
 | Document | Coverage |
 | --- | --- |
 | [Combat harness and traces](combat-harness.md) | The game's debug menu in an arena: passive dummy, scatter spawns, hero builds, wall layouts, scenario table, JSONL trace schema and analyzer |
-| [Debug harnesses](../scenes/debug/README.md) | The in-game debug menu and its tools, and the room, map, combat and effects entry points |
+| [Debug harnesses](../scenes/debug/README.md) | The in-game debug menu and its tools, the room, map, combat and effects entry points, and the shot recorder for trailer footage |
 
 ## Remaining implementation plans
 

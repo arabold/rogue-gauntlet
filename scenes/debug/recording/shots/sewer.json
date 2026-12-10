@@ -1,0 +1,54 @@
+{
+ "world": "floor",
+ "seed": 11,
+ "depth": 12,
+ "length": 8,
+ "plates": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "reveal"
+  },
+  {
+   "at": 0,
+   "do": "doors"
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 15,
+   "seconds": 0
+  },
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "room": "drain_tunnel",
+   "vector": [
+    -5,
+    -5
+   ]
+  },
+  {
+   "at": 0.3,
+   "do": "spawn",
+   "path": "res://scenes/enemies/rat/sewer_rat.tscn",
+   "count": 6,
+   "distance": 7
+  },
+  {
+   "at": 0.6,
+   "do": "goto",
+   "room": "drain_tunnel",
+   "vector": [
+    5,
+    5
+   ],
+   "strength": 0.8
+  }
+ ],
+ "xray": false
+}

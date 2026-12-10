@@ -1,0 +1,117 @@
+{
+ "world": "floor",
+ "seed": 7,
+ "depth": 3,
+ "length": 8,
+ "plates": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "rooms"
+  },
+  {
+   "at": 0,
+   "do": "reveal"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "room": "largest"
+  },
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "mana"
+  },
+  {
+   "at": 0,
+   "do": "give",
+   "path": "res://scenes/items/weapons/staff_rare.tres",
+   "crystal": "res://scenes/items/crystals/crystal_fire_nova.tres"
+  },
+  {
+   "at": 0.2,
+   "do": "spawn",
+   "path": "res://scenes/enemies/skeleton/skeleton_warrior.tscn",
+   "count": 6,
+   "distance": 7
+  },
+  {
+   "at": 0.3,
+   "do": "spawn",
+   "path": "res://scenes/enemies/orc/orc_warrior.tscn",
+   "count": 4,
+   "distance": 10
+  },
+  {
+   "at": 0.4,
+   "do": "spawn",
+   "path": "res://scenes/enemies/skeleton/skeleton_minion.tscn",
+   "count": 5,
+   "distance": 5
+  },
+  {
+   "at": 2.0,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 4.0,
+   "do": "mana"
+  },
+  {
+   "at": 4.5,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 7,
+   "pitch": 36,
+   "lift": 0.8,
+   "seconds": 0
+  },
+  {
+   "at": 0.3,
+   "do": "camera",
+   "size": 14,
+   "pitch": 48,
+   "lift": 0,
+   "seconds": 1.7
+  },
+  {
+   "at": 2.0,
+   "do": "camera",
+   "size": 11,
+   "pitch": 44,
+   "seconds": 0.5,
+   "ease": "out"
+  },
+  {
+   "at": 2.1,
+   "do": "timescale",
+   "strength": 0.3,
+   "seconds": 0.15
+  },
+  {
+   "at": 3.1,
+   "do": "timescale",
+   "strength": 1,
+   "seconds": 0.4
+  },
+  {
+   "at": 3.1,
+   "do": "camera",
+   "size": 15,
+   "pitch": 50,
+   "seconds": 1.2
+  }
+ ],
+ "xray": false
+}
