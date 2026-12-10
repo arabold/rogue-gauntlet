@@ -27,6 +27,7 @@ public sealed class GeneratedFloor
 	private readonly Dictionary<Vector2I, int> _tileToRoom = new();
 	private readonly List<(Door Door, Vector2I Connector)> _doors = new();
 	private readonly List<ShopComponent> _shops = new();
+	private readonly Dictionary<int, string> _lairs = [];
 	private WalkabilityGrid _walkability;
 	private ClearanceGrid _phasingClearance;
 	private bool[] _reachable;
@@ -71,6 +72,13 @@ public sealed class GeneratedFloor
 	public SpawnPoint GatekeeperSpawn { get; internal set; }
 	/// <summary>The shops generation stood on this floor; their keepers are solid props under the floor content.</summary>
 	public IReadOnlyList<ShopComponent> Shops => _shops;
+	/// <summary>What the floor offered its mob factory's draw: free pools, usable room tags and lairs; null before monsters are placed.</summary>
+	public FloorSites Sites { get; internal set; }
+	/// <summary>
+	/// The rooms residents live in (<see cref="PackResidence.Resides"/>), by room ID, with the ID of the pack living
+	/// there. No other pack, nest or gatekeeper stands in them; a chest's mimic may.
+	/// </summary>
+	public IReadOnlyDictionary<int, string> Lairs => _lairs;
 	/// <summary>Whether <paramref name="spawn"/> places one of this floor's nests rather than a monster.</summary>
 	public bool IsNest(SpawnPoint spawn) => Encounter?.Nest != null && spawn.Scenes.Count > 0 && spawn.Scenes[0] == Encounter.Nest;
 	public bool IsFrozen { get; private set; }
@@ -110,6 +118,8 @@ public sealed class GeneratedFloor
 	}
 
 	/// <summary>Records a placed keeper's shop. Its spot becomes a spawn anchor, so no pack spawns beside the counter.</summary>
+	internal void AddLair(int roomId, string packId) => _lairs.Add(roomId, packId);
+
 	internal void AddShop(ShopComponent shop, Vector3 position)
 	{
 		RequireLive();
@@ -286,15 +296,16 @@ public sealed class GeneratedFloor
 	/// A spot for one more pack member near <paramref name="anchor"/>: walkable for a monster's body, in the anchor's room
 	/// (or corridor), within <paramref name="radius"/> and at least <paramref name="spacing"/> from every member already
 	/// placed. Like the anchor, it stays off props and decoration and out of the spawn clearances. Rings widen outward from
-	/// a random start angle; false when the room has no space left that close.
+	/// a random start angle, from <paramref name="inner"/> (or one spacing) away, such as a gatekeeper's escort around the
+	/// clearance its fight keeps; false when the room has no space left that close.
 	/// </summary>
 	public bool TryPlacePackMember(Vector3 anchor, IReadOnlyList<Vector3> pack, float radius, float spacing,
-		RandomNumberGenerator rng, out Vector3 point)
+		RandomNumberGenerator rng, out Vector3 point, float inner = 0)
 	{
 		int room = RoomIdAt(anchor);
 		RefreshPropTiles();
 		float start = rng.Randf() * Mathf.Tau;
-		for (float ring = spacing; ring <= radius; ring += spacing * .5f)
+		for (float ring = Mathf.Max(spacing, inner); ring <= radius; ring += spacing * .5f)
 		{
 			int samples = Mathf.Max(6, Mathf.CeilToInt(Mathf.Tau * ring / spacing));
 			for (int i = 0; i < samples; i++)

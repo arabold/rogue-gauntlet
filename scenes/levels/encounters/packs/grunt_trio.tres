@@ -16,3 +16,4 @@ script = ExtResource("pack")
 Id = "grunt_trio"
 Members = PackedStringArray("res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_warrior.tscn", "res://scenes/enemies/orc/orc_warrior.tscn")
 Placements = [SubResource("placement_prison")]
+Residence = 1

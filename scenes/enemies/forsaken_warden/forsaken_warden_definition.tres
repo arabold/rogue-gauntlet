@@ -14,5 +14,6 @@ MaxHealth = 89.0
 MoveSpeed = 3.5
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
+Escort = PackedStringArray("res://scenes/enemies/skeleton/skeleton_minion.tscn", "res://scenes/enemies/skeleton/skeleton_minion.tscn")
 Armor = 1.5
 ThreatLevel = 11.5

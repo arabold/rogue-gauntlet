@@ -163,27 +163,45 @@ def floor_packs(depth):
     """
     eligible = M.eligible_packs(depth)
     costs = [M.pack_units(p, depth) for p in eligible]
-    members = [[monster_at(a, M.authored_depth(depth)) for a in p["members"]] for p in eligible]
+    members = [[monster_at(a, M.authored_depth(depth)) for a in M.party(p)] for p in eligible]
     return costs, members, [p["weight"] for p in eligible]
 
 
 def compose_floor(depth, rng):
     """
-    One floor's packs, drawn like the game's `EncounterCatalog.CreatePacks`: by weight among the packs that fit the
-    remaining budget and the free monster slots, preferring those whose monsters each cost at least `slot_share` of
-    the budget left per free slot, until no pack fits or the floor holds `max_monsters`.
+    One floor's packs, drawn like the game's `EncounterCatalog.CreatePacks`. The floor first plans: it draws by weight
+    among the packs that fit the free monster slots, whatever they cost up to the whole budget, preferring those whose
+    monsters each cost at least `slot_share` of the budget left per free slot, until the plan covers the budget or the
+    floor holds `max_monsters`. It places the plan most expensive first, each pack the budget left still affords, and
+    spends what is left by the same preference among the packs it affords.
     """
     costs, members, weights = floor_packs(depth)
-    cap, share = P.FLOOR["max_monsters"], P.FLOOR["slot_share"]
-    remaining, packs, monsters = M.floor_budget(depth), [], 0
-    while remaining > 0 and monsters < cap:
-        slots = cap - monsters
-        fitting = [i for i, cost in enumerate(costs) if cost <= remaining and len(members[i]) <= slots]
-        strong = [i for i in fitting if costs[i] >= share * remaining / slots * len(members[i])]
+    cap, share, budget = P.FLOOR["max_monsters"], P.FLOOR["slot_share"], M.floor_budget(depth)
+
+    def draw(left, slots, affordable):
+        fitting = [i for i, cost in enumerate(costs) if cost <= affordable and len(members[i]) <= slots]
+        strong = [i for i in fitting if costs[i] >= share * left / slots * len(members[i])]
         pool = strong or fitting
-        if not pool:
+        return rng.choices(pool, weights=[weights[j] for j in pool])[0] if pool else None
+
+    plan, planned, planned_monsters = [], 0.0, 0
+    while planned < budget and planned_monsters < cap:
+        i = draw(budget - planned, cap - planned_monsters, budget)
+        if i is None:
             break
-        i = rng.choices(pool, weights=[weights[j] for j in pool])[0]
+        plan.append(i)
+        planned += costs[i]
+        planned_monsters += len(members[i])
+    remaining, packs, monsters = budget, [], 0
+    for i in sorted(plan, key=lambda j: -costs[j]):
+        if costs[i] <= remaining:
+            packs.append(members[i])
+            monsters += len(members[i])
+            remaining -= costs[i]
+    while remaining > 0 and monsters < cap:
+        i = draw(remaining, cap - monsters, remaining)
+        if i is None:
+            break
         packs.append(members[i])
         monsters += len(members[i])
         remaining -= costs[i]
@@ -596,7 +614,7 @@ def run(name, skill_name, rng):
                 return d
         packs = compose_floor(d, rng)
         if M.is_gatekeeper_floor(d):
-            packs.append([monster_at("boss", d)])
+            packs.append(gatekeeper_party(d))
         for pack in packs:
             while state["hp"] < 0.6 * h.hp and food > 0:
                 state["hp"] = min(h.hp, state["hp"] + M.food_heal())
@@ -643,10 +661,18 @@ def packs_cost(name, depth, skill, rng, floors):
     return lost / floors, state.get("casts", 0) / max(1, fights)
 
 
+def gatekeeper_party(depth):
+    """The gatekeeper, authored for its own floor, and its escort of the realm's ordinary monsters."""
+    return [monster_at("boss", depth)] + [monster_at(a, M.authored_depth(depth)) for a in M.gatekeeper_escort(depth)]
+
+
 def boss_cost(name, depth, skill, rng, fights):
-    """Mean share of max health a gatekeeper takes from a hero who arrives with full mana and one floor's bolts."""
+    """
+    Mean share of max health a gatekeeper and its escort take from a hero who arrives with full mana and one floor's
+    bolts.
+    """
     h = hero_at(name, depth)
-    boss = [monster_at("boss", depth)]
+    boss = gatekeeper_party(depth)
     return sum(health_lost(h, {"potions": [], "mana": h.mana, "bolts": poisson(rng, M.bolts_found(depth))}, boss, skill, rng)
                for _ in range(fights)) / fights
 

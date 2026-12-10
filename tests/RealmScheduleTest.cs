@@ -1,5 +1,6 @@
 namespace RogueGauntlet.Tests;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -177,24 +178,32 @@ public class RealmScheduleTest
 
 	/// <summary>
 	/// A placement with an afterwards weight keeps its content at that share of its weight on every floor below its window,
-	/// in later realms too; one without ends with its window; neither reaches the floors above it. Continuing needs the one
-	/// realm whose window it continues.
+	/// in later realms too; one without ends with its window; neither reaches the floors above it. A fade steps the weight
+	/// down evenly over its floors, across the realm border, to the afterwards share, or retires it at 0. Fading and
+	/// continuing need the one realm whose window they continue.
 	/// </summary>
 	[TestCase]
-	public void PlacementsContinueBelowTheirWindowAtTheirAfterwardsShare()
+	public void PlacementsFadeBelowTheirWindowToTheirAfterwardsShare()
 	{
 		var first = TestFactories.Realm("first", floors: 3);
 		var atlas = new WorldAtlas { Realms = [first, TestFactories.Realm("second", "sewer", 3)] };
-		var returning = new PlacementProfile { Requires = [first.Tag], FirstFloor = 2, LastFloor = 2, Weight = 3, AfterwardsWeight = .5f };
-		var ending = new PlacementProfile { Requires = [first.Tag], FirstFloor = 2, LastFloor = 2, Weight = 3 };
-		float WeightAt(PlacementProfile placement, uint depth)
+		PlacementProfile Placement(float afterwards, int fade) =>
+			new() { Requires = [first.Tag], FirstFloor = 2, LastFloor = 2, Weight = 3, AfterwardsWeight = afterwards, FadeFloors = fade };
+		float[] Curve(PlacementProfile placement) => [.. Enumerable.Range(1, 7).Select(depth =>
 		{
-			var place = atlas.Place(depth, 1);
-			return placement.Admits(place, "test") ? placement.Weight : placement.AfterwardsAt(place, "test");
-		}
-		AssertArray(Enumerable.Range(1, 6).Select(depth => WeightAt(returning, (uint)depth)).ToArray()).ContainsExactly(0f, 3f, 1.5f, 1.5f, 1.5f, 1.5f);
-		AssertArray(Enumerable.Range(1, 6).Select(depth => WeightAt(ending, (uint)depth)).ToArray()).ContainsExactly(0f, 3f, 0f, 0f, 0f, 0f);
+			var place = atlas.Place((uint)depth, 1);
+			return MathF.Round(placement.Admits(place, "test") ? placement.Weight : placement.AfterwardsAt(place, "test"), 2);
+		})];
+		AssertArray(Curve(Placement(.5f, 0))).ContainsExactly(0f, 3f, 1.5f, 1.5f, 1.5f, 1.5f, 1.5f);
+		AssertArray(Curve(Placement(0, 0))).ContainsExactly(0f, 3f, 0f, 0f, 0f, 0f, 0f);
+		// Fade floor k keeps A + (1 − A)(F − k)/(F + 1): a brood's 3, 2.5, 2, 1.5, then a third.
+		AssertArray(Curve(Placement(1 / 3f, 3))).ContainsExactly(0f, 3f, 2.5f, 2f, 1.5f, 1f, 1f);
+		AssertArray(Curve(Placement(0, 2))).ContainsExactly(0f, 3f, 2f, 1f, 0f, 0f, 0f);
 		AssertArray(new PlacementProfile { AfterwardsWeight = .5f }.Validate("test")).IsNotEmpty();
+		AssertArray(new PlacementProfile { FadeFloors = 2 }.Validate("test")).IsNotEmpty();
+		// Only the realm it requires is its own: there it fades at home, below it returns.
+		AssertBool(Placement(0, 2).InOwnRealm(atlas.Place(3, 1))).IsTrue();
+		AssertBool(Placement(0, 2).InOwnRealm(atlas.Place(4, 1))).IsFalse();
 	}
 
 	private static WorldAtlas Atlas() => TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);

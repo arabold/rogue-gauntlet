@@ -367,7 +367,11 @@ VULNERABLE = dict(damage=1.5, follow=0.5)
 # a spitting slime keeps watch alone. Soldier ants hunt the Mines in pairs, and a Medusa (whose snakes she calls
 # herself) stands alone in the Cathedral. A realm's packs also return on later realms' floors, at a third of their weight
 # (each placement's AfterwardsWeight) and together at most a quarter of a floor's draws (EncounterCatalog.ReturningShare);
-# the floor model below plans only each realm's own packs.
+# the floor model below plans only each realm's own packs. A pack's `escort` lists the archetypes its leader brings
+# (MonsterDefinition.Escort): they spawn around it and count in the pack's cost and the floor's monster cap. Escorted,
+# the Garrison's skeleton warband costs more, so it debuts on depth 4; later realms' warbands come without an escort.
+# The encounter catalog owns pacing (each placement's weight, window, fade and residence): these packs plan the floors'
+# costs and XP, and `simulate.py audit` reports how far each realm floor's archetype mix drifts from theirs.
 PACKS = [
     dict(name="rat pack",      first=1, last=0, weight=6, members=["swarmer"] * 3),
     dict(name="rat horde",     first=2, last=0, weight=3, members=["swarmer"] * 5),
@@ -375,7 +379,8 @@ PACKS = [
     dict(name="lone standard", first=1, last=0, weight=2, members=["standard"]),
     dict(name="patrol",        first=2, last=0, weight=2, members=["standard", "fodder"]),
     dict(name="sentry",        first=2, last=0, weight=1, members=["shooter"]),
-    dict(name="warband",       first=3, last=0, weight=2, members=["standard", "standard", "caster"]),
+    dict(name="escorted warband", first=4, last=5, weight=2, members=["standard", "standard", "caster"], escort=["fodder", "fodder"]),
+    dict(name="warband",       first=6, last=0, weight=2, members=["standard", "standard", "caster"]),
     dict(name="lone zombie",   first=3, last=5, weight=2, members=["brute"]),
     dict(name="ghoul and zombie", first=3, last=4, weight=2, members=["standard", "brute"]),
     dict(name="guard post",    first=4, last=0, weight=2, members=["brute", "shooter"]),
@@ -388,6 +393,11 @@ PACKS = [
     dict(name="fodder trio",   first=12, last=0, weight=2, members=["fodder"] * 3),
     dict(name="lone caster",   first=21, last=0, weight=1, members=["caster"]),
 ]
+
+# Gatekeeper escorts by realm (1 = the Garrison): archetypes that spawn around a realm's gatekeeper
+# (MonsterDefinition.Escort), authored for the realm's ordinary monsters, and fight beside it. Like the gatekeeper they
+# are outside the floor's pack budget, so its gatekeeper share pays for them.
+GATEKEEPER_ESCORTS = {1: ["fodder", "fodder"]}
 
 # --- Floors, supplies and experience ------------------------------------------------------------
 # Floor attrition: the share of max health a hero of REFERENCE_SKILL loses to a floor without potions, averaged over

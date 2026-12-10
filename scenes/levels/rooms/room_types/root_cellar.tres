@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=45 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -33,6 +33,7 @@
 [ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="tag_room_stores"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("3_rectangleshape")
@@ -124,6 +125,7 @@ RunChance = 0.6
 
 [resource]
 script = ExtResource("2_roomtype")
+Tags = [ExtResource("tag_room_stores")]
 Id = "root_cellar"
 Looks = [ExtResource("tag_look_garrison")]
 Placements = [SubResource("placement_garrison")]

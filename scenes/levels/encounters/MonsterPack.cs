@@ -2,6 +2,20 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
+/// <summary>How strictly a pack keeps to the rooms its members' spawn profiles (<see cref="MonsterSpawnProfile"/>) name.</summary>
+public enum PackResidence
+{
+	/// <summary>Takes a free room its members prefer at their profile's chance, and is drawn less on floors without one.</summary>
+	Prefers,
+	/// <summary>Ignores its members' profiles and stands anywhere.</summary>
+	Roams,
+	/// <summary>
+	/// Spawns only as the resident of a lair, a room carrying a tag every profiled member prefers, and never joins the
+	/// ordinary draw; a floor without such a room never draws it. Its room takes no other pack.
+	/// </summary>
+	Resides,
+}
+
 /// <summary>
 /// One pack of monsters that spawn together in one room, and where it belongs: a placement per realm or role it appears
 /// in (<see cref="PlacementProfile"/>), so a monster shared by several realms is one pack placed in each, and no realm
@@ -17,6 +31,8 @@ public partial class MonsterPack : Resource
 	[Export(PropertyHint.TypeString, "4/13:*.tscn")] public string[] Members { get; set; } = [];
 	/// <summary>Where the pack spawns and how often; placements with an afterwards weight keep it returning deeper down.</summary>
 	[Export] public PlacementProfile[] Placements { get; set; } = [];
+	/// <summary>How strictly the pack keeps to its members' preferred rooms.</summary>
+	[Export] public PackResidence Residence { get; set; }
 
 	/// <summary>The run-draw key of the placement at <paramref name="index"/>.</summary>
 	public string PlacementKey(int index) => $"pack:{Id}#{index}";

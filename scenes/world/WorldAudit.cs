@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -26,7 +27,7 @@ public readonly record struct WorldFinding(WorldFindingKind Kind, string Subject
 /// Sweeps the world as authored, without generating a floor: for every realm floor it works out which plans, rooms,
 /// looks and motifs can occur, then reports floors that cannot be built (<see cref="WorldFindingKind.Gap"/>), content no
 /// floor can draw (<see cref="WorldFindingKind.Dead"/>) and floors still on stand-ins. <see cref="Report"/> lays the same
-/// survey out per realm floor. Plain C# over the authored resources, so tests and the map harness share it.
+/// survey out per realm floor, with each pack's weight per depth. Plain C# over the authored resources, so tests and the map harness share it.
 /// </summary>
 public sealed class WorldAudit
 {
@@ -39,6 +40,10 @@ public sealed class WorldAudit
 	/// <summary>Every look each definition is built in, with each motif a floor that draws it can carry (null: built at all).</summary>
 	private readonly Dictionary<RoomDefinition, HashSet<(WorldTag Look, WorldTag Motif)>> _uses = [];
 	private readonly Dictionary<Resource, RoomDefinition[]> _reachable = [];
+	/// <summary>The room tags some room each depth can build carries, so residents' lairs can be checked.</summary>
+	private readonly Dictionary<uint, HashSet<WorldTag>> _roomTags = [];
+	/// <summary>The definitions the floor being surveyed can build (<see cref="Use"/> collects them).</summary>
+	private HashSet<RoomDefinition> _built = [];
 	/// <summary>Placements some realm floor can admit; the rest are dead.</summary>
 	private readonly HashSet<PlacementProfile> _possible = [];
 	/// <summary>Every motif a floor whose realm uses each corridor factory can carry.</summary>
@@ -46,6 +51,8 @@ public sealed class WorldAudit
 	private readonly List<FloorSurvey> _floors = [];
 	/// <summary>Per run of depths with the same gear on offer: each slot's item count and share of its pool's weight.</summary>
 	private readonly List<(uint First, uint Last, string[] Cells)> _gear = [];
+	/// <summary>Per pack, its members and its draw weight per run of depths (<see cref="SurveyPackWeights"/>).</summary>
+	private readonly List<(string Pack, string Members, string Weights)> _packWeights = [];
 
 	/// <summary>Equipment slots in the order the report lists them.</summary>
 	private static readonly string[] GearSlots = ["weapons", "shields", "body armor", "helmets", "rings", "amulets"];
@@ -82,6 +89,7 @@ public sealed class WorldAudit
 		CheckCorridors();
 		CheckDeadRooms();
 		CheckEncounters();
+		SurveyPackWeights();
 		CheckLoot();
 	}
 
@@ -94,10 +102,11 @@ public sealed class WorldAudit
 		string at = $"{realm.Id} floor {floor} (depth {depth})";
 		var look = realm.Look;
 		var motifs = realm.MotifsPossibleOn(floor);
-		var tags = new HashSet<WorldTag>(motifs.Append(realm.Tag).Append(look).Where(tag => tag != null));
+		var tags = FloorTags(realm, floor);
 		var place = _atlas.Place(depth, 1);
 		bool ordinary = _atlas.IsOrdinaryFloor(depth, _encounters, 1);
 		bool boss = _encounters?.PlanEncounters(place)?.GatekeeperId != null && realm.BossProfile != null;
+		_built = [];
 
 		var plans = boss ? [realm.BossProfile]
 			: realm.FloorPlans.Where(plan => plan?.Profile != null && plan.Spans(floor)).Select(plan => plan.Profile)
@@ -160,17 +169,24 @@ public sealed class WorldAudit
 				corridors.Add($"{style.Id} ({string.Join(", ", style.Motifs.Where(motifs.Contains).Select(motif => motif.Id))})");
 		}
 
-		// The packs at home here in some run; returning ones are not the floor's own.
+		_roomTags[depth] = [.. _built.SelectMany(definition => definition.Tags).Where(tag => tag != null)];
+		// The packs at home here in some run, fading ones of the realm included; returning ones are not the floor's own.
 		var packs = new List<MonsterPack>();
 		foreach (var pack in (_encounters as EncounterCatalog)?.Packs ?? [])
 		{
 			var admitting = pack?.Placements.Where(placement => placement != null && Possible(placement, realm, floor, tags)).ToList() ?? [];
 			_possible.UnionWith(admitting);
-			if (admitting.Count > 0) packs.Add(pack);
+			bool fading = pack?.Placements.Any(placement => placement != null && placement.RunChance > 0 && placement.Requires.Contains(realm.Tag)
+				&& placement.ShareBelow(_atlas, depth) > 0) == true;
+			if (admitting.Count > 0 || fading) packs.Add(pack);
 		}
 		_floors.Add(new FloorSurvey(realm, floor, depth, plans.Select(plan => FileName(plan.ResourcePath)).Distinct().ToArray(), motifs,
 			[.. corridors], [.. rooms], [.. headlines], packs.Select(Describe).ToArray()));
 	}
+
+	/// <summary>Every tag floor <paramref name="floor"/> of <paramref name="realm"/> can carry: its realm, its look and the motifs possible there.</summary>
+	private static HashSet<WorldTag> FloorTags(Realm realm, int floor) =>
+		new(realm.MotifsPossibleOn(floor).Append(realm.Tag).Append(realm.Look).Where(tag => tag != null));
 
 	/// <summary>
 	/// Whether <paramref name="placement"/> can admit floor <paramref name="floor"/> of <paramref name="realm"/> in some run:
@@ -185,6 +201,7 @@ public sealed class WorldAudit
 		var all = motifs.ToArray();
 		foreach (var each in definition is RoomGroup ? Reachable(definition) : [definition])
 		{
+			_built.Add(each);
 			if (!_uses.TryGetValue(each, out var uses)) _uses[each] = uses = [];
 			uses.Add((look, null));
 			foreach (var motif in all) uses.Add((look, motif));
@@ -293,7 +310,10 @@ public sealed class WorldAudit
 				Dead($"{owner} placement {index}", "admits no realm floor: its tags, window or run chance rule every floor out");
 	}
 
-	/// <summary>Every depth needs a valid pool of packs; pack placements no realm floor admits are dead.</summary>
+	/// <summary>
+	/// Every depth needs a valid pool of packs; pack placements no realm floor admits are dead, and so are a resident's
+	/// placements whose floors build no room it may live in (<see cref="EncounterCatalog.ResidenceTags"/>).
+	/// </summary>
 	private void CheckEncounters()
 	{
 		if (_encounters == null) return;
@@ -312,7 +332,69 @@ public sealed class WorldAudit
 		if (placeholders.Count > 0)
 			_findings.Add(new(WorldFindingKind.Placeholder, "encounters", $"depths {Ranges(placeholders)} have no pack of their own and use the development fallback"));
 		foreach (var pack in catalog?.Packs.Where(pack => pack != null) ?? []) DeadPlacements($"pack {pack.Id}", pack.Placements);
+		foreach (var pack in catalog?.Packs.Where(pack => pack?.Residence == PackResidence.Resides) ?? []) DeadResidences(pack);
 	}
+
+	private void DeadResidences(MonsterPack pack)
+	{
+		WorldTag[] lairTags;
+		try { lairTags = EncounterCatalog.ResidenceTags(pack); }
+		catch (System.InvalidOperationException) { return; } // A pack with a missing scene is a gap of its floors' pools already.
+		if (lairTags.Length == 0) return;
+		for (int index = 0; index < pack.Placements.Length; index++)
+		{
+			var placement = pack.Placements[index];
+			if (placement == null || !_possible.Contains(placement)) continue;
+			bool housed = false;
+			for (uint depth = 1; depth <= LastDepth && !housed; depth++)
+			{
+				var realm = _atlas.RealmAt(depth);
+				if (realm == null) continue;
+				int floor = _atlas.FloorOf(depth);
+				bool live = Possible(placement, realm, floor, FloorTags(realm, floor)) || (placement.RunChance > 0 && placement.ShareBelow(_atlas, depth) > 0);
+				housed = live && _roomTags.TryGetValue(depth, out var tags) && lairTags.Any(tags.Contains);
+			}
+			if (!housed) Dead($"pack {pack.Id} placement {index}", $"resides, but none of its floors builds a room tagged {string.Join(" or ", lairTags.Select(tag => tag.Id))}");
+		}
+	}
+
+	/// <summary>
+	/// Each pack's draw weight at every depth, in runs that include its placements and before the returning packs' cap
+	/// (<see cref="EncounterCatalog.ReturningShare"/>): its window's weight, then its fade and afterwards share, returning
+	/// (↩) in later realms. Depths of one weight merge into runs, so the curve reads at a glance.
+	/// </summary>
+	private void SurveyPackWeights()
+	{
+		foreach (var pack in (_encounters as EncounterCatalog)?.Packs.Where(pack => pack != null) ?? [])
+		{
+			var runs = new List<(uint First, uint Last, string Weight)>();
+			for (uint depth = 1; depth <= LastDepth; depth++)
+			{
+				var realm = _atlas.RealmAt(depth);
+				if (realm == null) continue;
+				int floor = _atlas.FloorOf(depth);
+				var tags = FloorTags(realm, floor);
+				float home = 0, returning = 0;
+				foreach (var placement in pack.Placements.Where(placement => placement != null && placement.RunChance > 0))
+				{
+					if (Possible(placement, realm, floor, tags)) home += placement.Weight;
+					else if (placement.ShareBelow(_atlas, depth) is > 0 and var share)
+					{
+						if (placement.Requires.Contains(realm.Tag)) home += placement.Weight * share;
+						else returning += placement.Weight * share;
+					}
+				}
+				string weight = home > 0 && returning > 0 ? $"{Number(home)} + ↩{Number(returning)}"
+					: home > 0 ? Number(home) : returning > 0 ? $"↩{Number(returning)}" : null;
+				if (weight == null) continue;
+				if (runs.Count > 0 && runs[^1].Last == depth - 1 && runs[^1].Weight == weight) runs[^1] = (runs[^1].First, depth, weight);
+				else runs.Add((depth, depth, weight));
+			}
+			_packWeights.Add((pack.Id, Describe(pack), List(runs.Select(run => $"{(run.First == run.Last ? $"{run.First}" : $"{run.First}–{run.Last}")}: {run.Weight}"), "; ")));
+		}
+	}
+
+	private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
 	/// <summary>Every loot pool should offer something at every depth; entries no depth can drop are dead.</summary>
 	private void CheckLoot()
@@ -402,6 +484,14 @@ public sealed class WorldAudit
 			text.AppendLine("| Floor | Plans | Motifs | Corridor walls | Ordinary rooms | Headline candidates | Packs |").AppendLine("| --- | --- | --- | --- | --- | --- | --- |");
 			foreach (var survey in _floors.Where(survey => survey.Realm == realm))
 				text.AppendLine($"| {survey.Floor} ({survey.Depth}) | {List(survey.Plans)} | {List(survey.Motifs.Select(motif => motif.Id))} | {List(survey.Corridors)} | {List(survey.Rooms)} | {List(survey.Headlines)} | {List(survey.Packs, "; ")} |");
+			text.AppendLine();
+		}
+		if (_packWeights.Count > 0)
+		{
+			text.AppendLine("## Pack weights by depth").AppendLine();
+			text.AppendLine("Each pack's draw weight per depth in runs that include it, before the returning packs' cap; ↩ marks it returning from an earlier realm.").AppendLine();
+			text.AppendLine("| Pack | Members | Weight by depth |").AppendLine("| --- | --- | --- |");
+			foreach (var (pack, members, weights) in _packWeights) text.AppendLine($"| {pack} | {members} | {weights} |");
 			text.AppendLine();
 		}
 		if (_gear.Count > 0)

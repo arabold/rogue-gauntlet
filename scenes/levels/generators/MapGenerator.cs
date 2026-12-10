@@ -628,9 +628,11 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>
 	/// Places the floor's packs and applies its plan. Each pack's first member takes a spawn point spaced from every
-	/// other pack; the rest stand around it in the same room. The gatekeeper takes the first pack's place at its resolved
-	/// site (or at the first picked point when it has neither a marker nor a fit), and the first two packs of a nest
-	/// floor become nests. Water packs lurk in the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
+	/// other pack; the rest stand around it in the same room. Residents move in first, each into the lair the factory
+	/// gave it (<see cref="Lairs"/>), and their rooms take no other pack, nest or pool lurker. Of the other land packs,
+	/// the gatekeeper takes the first one's place at its resolved site (or at the first picked point when it has neither
+	/// a marker nor a fit), its escort around it once the packs stand (<see cref="PlaceGatekeeperEscort"/>), and the next
+	/// two packs of a nest floor become nests. Water packs lurk in the rooms' pools instead (<see cref="PlaceWaterPacks"/>).
 	/// </summary>
 	private void GenerateEnemySpawnPoints()
 	{
@@ -644,12 +646,13 @@ public partial class MapGenerator : Node3D
 		if (gatekeeperSite is Transform3D reserved) spawnPoints.Add(reserved.Origin);
 
 		var candidates = Floor.OpenTileCandidates().Where(point => !hidden.Contains(Map.WorldToTile(point))).ToList();
-		var roomSites = LandRoomSites(candidates, spawnPoints);
-		var drawn = MobFactory.CreatePacks(CurrentPlace, _level?.ThreatProfile, _random.Encounters, pools.Count, roomSites.Keys.ToHashSet());
+		var (roomAnchors, roomSites) = LandRoomSites(candidates, spawnPoints);
+		Floor.Sites = new FloorSites(pools.Count, roomSites.Keys.ToHashSet(), Lairs(roomAnchors, gatekeeperSite));
+		var drawn = MobFactory.CreatePacks(CurrentPlace, _level?.ThreatProfile, _random.Encounters, Floor.Sites);
 		GD.Print($"Generating {drawn.Count} packs of {drawn.Sum(pack => pack.Members.Length)} monsters...");
 		// Pack IDs keep each pack's place in the draw, whichever habitat places it.
 		var byHabitat = drawn.Select((pack, index) => (Pack: pack, Index: index)).ToLookup(entry => entry.Pack.InWater);
-		var packs = byHabitat[false].ToList();
+		var packs = byHabitat[false].Where(entry => entry.Pack.LairRoomId < 0).ToList();
 
 		int first = 0;
 		if (gatekeeperSite is Transform3D site)
@@ -662,6 +665,28 @@ public partial class MapGenerator : Node3D
 		{
 			GD.PrintErr("Cannot generate enemy spawn points: no valid map tiles found.");
 			return;
+		}
+
+		var claimed = new HashSet<int>();
+		foreach (var (pack, p) in byHabitat[false].Where(entry => entry.Pack.LairRoomId >= 0))
+		{
+			string id = $"depth:{DungeonDepth}:pack:{p}";
+			if (!roomAnchors.TryGetValue(pack.LairRoomId, out var lair) || !TryPickSpawn(lair, point => point, spawnPoints, out var anchor))
+			{
+				GD.PushWarning($"{id}: no free anchor in its lair, room {pack.LairRoomId}; the pack does not spawn.");
+				continue;
+			}
+			claimed.Add(pack.LairRoomId);
+			Floor.AddLair(pack.LairRoomId, id);
+			spawnPoints.Add(anchor);
+			PlacePackMembers(pack, id, new Transform3D(RandomHeading(), anchor), spawnPoints);
+		}
+		if (claimed.Count > 0)
+		{
+			bool Open(Vector3 point) => !claimed.Contains(Floor.RoomIdAt(point));
+			candidates = candidates.Where(Open).ToList();
+			foreach (var tagged in roomSites.Values) tagged.RemoveAll(point => !Open(point));
+			pools = pools.Where(pool => pool.All(site => Open(site.Origin))).ToList();
 		}
 
 		int nests = plan?.Nest == null ? 0 : NestsPerFloor;
@@ -679,8 +704,7 @@ public partial class MapGenerator : Node3D
 			spawnPoints.Add(anchor);
 
 			string id = $"depth:{DungeonDepth}:pack:{p}";
-			// The pack faces one way, so it reads as a group.
-			var heading = new Basis(Vector3.Up, (float)(_random.Encounters.Randf() * 2 * Math.PI));
+			var heading = RandomHeading();
 			if (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null)
 			{
 				Floor.GatekeeperSpawn = AddEnemySpawnPoint(plan.Gatekeeper, plan.GatekeeperId, new Transform3D(heading, anchor));
@@ -692,43 +716,95 @@ public partial class MapGenerator : Node3D
 				AddEnemySpawnPoint(plan.Nest, id + ":nest", new Transform3D(heading, anchor));
 				continue;
 			}
-
-			var members = new List<Vector3> { anchor };
-			for (int m = 0; m < pack.Members.Length; m++)
-			{
-				var point = anchor;
-				if (m > 0)
-				{
-					if (!Floor.TryPlacePackMember(anchor, members, PackRadius, PackSpacing, _random.Encounters, out point))
-					{
-						GD.PushWarning($"{id}: no room for member {m}; the pack spawns smaller.");
-						continue;
-					}
-					members.Add(point);
-					spawnPoints.Add(point);
-				}
-				// Enemy scenes are loaded lazily by the factory to keep unused variants out of memory.
-				if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", new Transform3D(heading, point));
-			}
+			PlacePackMembers(pack, id, new Transform3D(heading, anchor), spawnPoints);
 		}
+		PlaceGatekeeperEscort(plan, spawnPoints);
 		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
 	}
 
-	/// <summary>Reachable room anchors with space around them before ordinary packs claim the floor, by room tag.</summary>
-	private Dictionary<WorldTag, List<Vector3>> LandRoomSites(List<Vector3> candidates, List<Vector3> spawnPoints)
+	/// <summary>A pack faces one way, so it reads as a group.</summary>
+	private Basis RandomHeading() => new(Vector3.Up, (float)(_random.Encounters.Randf() * 2 * Math.PI));
+
+	/// <summary>
+	/// Stands <paramref name="pack"/>'s first member at <paramref name="site"/>, already taken, and the rest around it in
+	/// its room; a member without space is dropped.
+	/// </summary>
+	private void PlacePackMembers(EncounterPack pack, string id, Transform3D site, List<Vector3> spawnPoints)
 	{
-		var sites = new Dictionary<WorldTag, List<Vector3>>();
+		var anchor = site.Origin;
+		var members = new List<Vector3> { anchor };
+		for (int m = 0; m < pack.Members.Length; m++)
+		{
+			var point = anchor;
+			if (m > 0)
+			{
+				if (!Floor.TryPlacePackMember(anchor, members, PackRadius, PackSpacing, _random.Encounters, out point))
+				{
+					GD.PushWarning($"{id}: no room for member {m}; the pack spawns smaller.");
+					continue;
+				}
+				members.Add(point);
+				spawnPoints.Add(point);
+			}
+			// Enemy scenes are loaded lazily by the factory to keep unused variants out of memory.
+			if (pack.Members[m] != null) AddEnemySpawnPoint(pack.Members[m], $"{id}:{m}", new Transform3D(site.Basis, point));
+		}
+	}
+
+	/// <summary>
+	/// Stands the gatekeeper's escort (<see cref="MonsterDefinition.Escort"/>) on a ring just outside the clearance its fit
+	/// keeps for the fight, in its room, so the escort guards the edge of the arena instead of crowding the gatekeeper.
+	/// Like the gatekeeper it is outside the floor's pack budget; an escort without space is dropped.
+	/// </summary>
+	private void PlaceGatekeeperEscort(EncounterPlan plan, List<Vector3> spawnPoints)
+	{
+		if (Floor.GatekeeperSpawn is not { } gatekeeper) return;
+		var escort = EncounterCatalog.EscortOf(plan.Gatekeeper);
+		float arena = plan.GatekeeperFit?.MinimumClearance ?? 0;
+		var site = gatekeeper.GlobalTransform;
+		for (int e = 0; e < escort.Length; e++)
+		{
+			string id = $"{plan.GatekeeperId}:escort:{e}";
+			if (!Floor.TryPlacePackMember(site.Origin, spawnPoints, arena + PackRadius, PackSpacing, _random.Encounters, out var point, arena))
+			{
+				GD.PushWarning($"{id}: no room beside the gatekeeper; it spawns without this escort.");
+				continue;
+			}
+			spawnPoints.Add(point);
+			AddEnemySpawnPoint(escort[e], id, new Transform3D(site.Basis, point));
+		}
+	}
+
+	/// <summary>Reachable room anchors with space around them before packs claim the floor, by room and by room tag.</summary>
+	private (Dictionary<int, List<Vector3>> ByRoom, Dictionary<WorldTag, List<Vector3>> ByTag) LandRoomSites(
+		List<Vector3> candidates, List<Vector3> spawnPoints)
+	{
+		var byRoom = new Dictionary<int, List<Vector3>>();
+		var byTag = new Dictionary<WorldTag, List<Vector3>>();
 		foreach (var point in candidates)
 		{
 			int roomId = Floor.RoomIdAt(point);
 			if (roomId < 0 || !Floor.IsReachable(point) || Floor.IsInGatekeeperArena(point) || Floor.IsBlockedSpawnPoint(point, spawnPoints)) continue;
+			if (!byRoom.TryGetValue(roomId, out var anchors)) byRoom.Add(roomId, anchors = []);
+			anchors.Add(point);
 			foreach (var tag in Floor.Rooms[roomId].Tags)
 			{
-				if (!sites.TryGetValue(tag, out var room)) sites.Add(tag, room = []);
+				if (!byTag.TryGetValue(tag, out var room)) byTag.Add(tag, room = []);
 				room.Add(point);
 			}
 		}
-		return sites;
+		return (byRoom, byTag);
+	}
+
+	/// <summary>
+	/// The rooms that may take a resident pack, in room order: tagged rooms with a free anchor (<paramref name="roomAnchors"/>,
+	/// which leave out secret rooms), except the gatekeeper's room.
+	/// </summary>
+	private List<Lair> Lairs(IReadOnlyDictionary<int, List<Vector3>> roomAnchors, Transform3D? gatekeeperSite)
+	{
+		int gatekeeperRoom = gatekeeperSite is Transform3D site ? Floor.RoomIdAt(site.Origin) : -1;
+		return [.. roomAnchors.Keys.Where(room => room != gatekeeperRoom && Floor.Rooms[room].Tags.Count > 0).Order()
+			.Select(room => new Lair(room, Floor.Rooms[room].Tags))];
 	}
 
 	/// <summary>Among open room tags, favor the most members' preferences, using their list order to break ties.</summary>
