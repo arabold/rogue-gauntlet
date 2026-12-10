@@ -14,7 +14,7 @@ public enum EnvironmentalEffect
 }
 
 /// <summary>
-/// A world's shared illumination. Darkness removes ambient light, reflections and haze. The hero's lighting and
+/// A world's shared illumination. Darkness removes the overhead light, ambient fill, reflections and haze. The hero's light and
 /// fixtures respond to <see cref="DarknessChanged"/>.
 /// </summary>
 [Tool] // Exported by the tool Level script: a tool script's exports must be tool types in the editor.
@@ -23,6 +23,9 @@ public partial class WorldLighting : WorldEnvironment
 {
 	[Signal] public delegate void DarknessChangedEventHandler(bool isDark);
 	[Signal] public delegate void EffectsChangedEventHandler();
+
+	/// <summary>Optional straight-down light that casts shadows beneath dungeon props.</summary>
+	[Export] public DirectionalLight3D OverheadLight { get; set; }
 
 	/// <summary>Whether the world's lights are out; debug changes last for this scene only.</summary>
 	[Export]
@@ -119,6 +122,7 @@ public partial class WorldLighting : WorldEnvironment
 	{
 		// Inspector edits in the editor must never write into the shared environment resource.
 		if (Engine.IsEditorHint()) return;
+		if (OverheadLight != null) OverheadLight.Visible = !IsDark;
 		if (Environment != null)
 		{
 			Environment.AmbientLightEnergy = IsDark ? 0f : _normalAmbient * AmbientScale;
