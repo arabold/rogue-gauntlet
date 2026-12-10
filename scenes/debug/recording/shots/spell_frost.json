@@ -1,0 +1,90 @@
+{
+ "world": "room",
+ "realm": "mines",
+ "room": "crystal_cavern",
+ "seed": 3,
+ "length": 6.5,
+ "plates": false,
+ "xray": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "doors"
+  },
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "mana"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "vector": [
+    2,
+    2
+   ]
+  },
+  {
+   "at": 0.05,
+   "do": "face",
+   "vector": [
+    -1,
+    -1
+   ]
+  },
+  {
+   "at": 0,
+   "do": "give",
+   "path": "res://scenes/items/weapons/staff_rare.tres",
+   "crystal": "res://scenes/items/crystals/crystal_frost_nova.tres"
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 12,
+   "pitch": 44,
+   "seconds": 0
+  },
+  {
+   "at": 0.2,
+   "do": "spawn",
+   "path": "res://scenes/enemies/kobold/kobold.tscn",
+   "count": 5,
+   "distance": 4
+  },
+  {
+   "at": 0.30000000000000004,
+   "do": "spawn",
+   "path": "res://scenes/enemies/kobold/pickaxe_kobold.tscn",
+   "count": 3,
+   "distance": 6
+  },
+  {
+   "at": 0.4,
+   "do": "camera",
+   "focus": "between",
+   "size": 9,
+   "pitch": 38,
+   "seconds": 1.4
+  },
+  {
+   "at": 1.8,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 3.6,
+   "do": "mana"
+  },
+  {
+   "at": 4.0,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  }
+ ]
+}

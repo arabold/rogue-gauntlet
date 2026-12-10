@@ -1,0 +1,50 @@
+{
+ "world": "arena",
+ "length": 4.5,
+ "plates": false,
+ "xray": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "hide_hero"
+  },
+  {
+   "at": 0,
+   "do": "face",
+   "vector": [
+    -1,
+    -1
+   ]
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 8,
+   "seconds": 0
+  },
+  {
+   "at": 0.2,
+   "do": "spawn",
+   "path": "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn",
+   "distance": 6
+  },
+  {
+   "at": 0.25,
+   "do": "camera",
+   "focus": "enemy",
+   "size": 5.2,
+   "pitch": 30,
+   "lift": 1.1,
+   "seconds": 0
+  },
+  {
+   "at": 0,
+   "do": "ai",
+   "on": true
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "world": "room",
+ "realm": "sanctum",
+ "room": "hall",
+ "seed": 3,
+ "length": 6.5,
+ "plates": false,
+ "xray": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "doors"
+  },
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "mana"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "vector": [
+    2,
+    2
+   ]
+  },
+  {
+   "at": 0.05,
+   "do": "face",
+   "vector": [
+    -1,
+    -1
+   ]
+  },
+  {
+   "at": 0,
+   "do": "give",
+   "path": "res://scenes/items/weapons/staff_rare.tres",
+   "crystal": "res://scenes/items/crystals/crystal_meteor.tres"
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 12,
+   "pitch": 44,
+   "seconds": 0
+  },
+  {
+   "at": 0.2,
+   "do": "spawn",
+   "path": "res://scenes/enemies/orc/orc_warrior.tscn",
+   "count": 5,
+   "distance": 8
+  },
+  {
+   "at": 0.4,
+   "do": "camera",
+   "focus": "between",
+   "size": 9,
+   "pitch": 38,
+   "seconds": 1.4
+  },
+  {
+   "at": 1.0,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 3.6,
+   "do": "mana"
+  },
+  {
+   "at": 4.0,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 1.6,
+   "do": "timescale",
+   "strength": 0.4,
+   "seconds": 0.15
+  },
+  {
+   "at": 2.8,
+   "do": "timescale",
+   "strength": 1,
+   "seconds": 0.3
+  }
+ ]
+}
