@@ -70,7 +70,8 @@ public partial class LevelItemPersistence : Node
 		foreach (var pair in _baseline)
 		{
 			if (!current.TryGetValue(pair.Key, out var record)) { data.RemovedItemIds.Add(pair.Key); }
-			else if (JsonSerializer.Serialize(record) != JsonSerializer.Serialize(pair.Value)) { data.Overrides.Add(record); }
+			else if (JsonSerializer.Serialize(record, SaveJsonContext.Default.WorldItemSaveData)
+				!= JsonSerializer.Serialize(pair.Value, SaveJsonContext.Default.WorldItemSaveData)) { data.Overrides.Add(record); }
 		}
 		foreach (var pair in current.Where(p => !_baseline.ContainsKey(p.Key))) { data.AddedItems.Add(pair.Value); }
 		return data;

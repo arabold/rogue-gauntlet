@@ -3,9 +3,8 @@ using Godot;
 
 /// <summary>
 /// The depth card shown while a floor is built: the depth the hero is headed to and one short tip. It is an autoload,
-/// so it stays up across the scene change and the floor's generation. Both block the main thread, so
-/// <see cref="Cover"/> finishes its fade before returning: the frozen frames then show a finished card instead of a
-/// stalled animation.
+/// so it stays up across the scene change and the floor's generation. Resource loading runs in the background and generation yields between stages.
+/// The card is fully opaque before the old scene is replaced.
 /// </summary>
 public partial class LoadingScreen : CanvasLayer
 {

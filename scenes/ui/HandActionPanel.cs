@@ -33,6 +33,34 @@ public partial class HandActionPanel : PanelContainer
 	[Export] public TextureRect AmmoIcon { get; set; }
 	private static readonly Color DimmedColor = new(0.4f, 0.4f, 0.4f, 0.6f);
 
+	private Control _touchSecondary;
+
+	/// <summary>Uses the same equipped item and cooldowns with separately positioned touch targets.</summary>
+	public void UseTouchPresentation(Control secondary = null)
+	{
+		_touchSecondary = secondary;
+		FirstActionKey?.Hide();
+		SecondActionKey?.Hide();
+		if (FirstActionCooldownBar != null) MoveTouchCooldown(FirstActionCooldownBar, this);
+		if (secondary != null && SecondActionCooldownBar != null)
+			MoveTouchCooldown(SecondActionCooldownBar, secondary);
+		Refresh();
+	}
+
+	private static void MoveTouchCooldown(ProgressBar bar, Control target)
+	{
+		// Keep the existing bar and its subscriptions. A plain Control keeps the panel from stretching it.
+		var overlay = new Control { MouseFilter = MouseFilterEnum.Ignore };
+		target.AddChild(overlay);
+		overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		bar.Reparent(overlay, false);
+		bar.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
+		bar.OffsetLeft = -20;
+		bar.OffsetRight = 20;
+		bar.OffsetTop = -15;
+		bar.OffsetBottom = -10;
+	}
+
 	private Player _player;
 	private Action _unsubscribePlayer = () => { };
 	private bool _secondaryOnCooldown;
@@ -75,7 +103,7 @@ public partial class HandActionPanel : PanelContainer
 		if (SecondActionKey != null)
 		{
 			SecondActionKey.ActionBinding = Hand == EquipmentSlot.WeaponHand ? "secondary_action" : "";
-			SecondActionKey.Visible = Hand == EquipmentSlot.WeaponHand;
+			SecondActionKey.Visible = Hand == EquipmentSlot.WeaponHand && _touchSecondary == null;
 		}
 		if (SecondActionCooldownBar != null)
 		{
@@ -220,6 +248,9 @@ public partial class HandActionPanel : PanelContainer
 		{
 			SecondActionKey.IsDisabled = secondaryAction == null || !canAfford || !loaded || _secondaryOnCooldown || (_player != null && _player.IsDead);
 		}
+
+		if (_touchSecondary != null)
+			_touchSecondary.Modulate = SecondActionKey?.IsDisabled == true ? DimmedColor : Colors.White;
 
 		if (bolts != null)
 		{

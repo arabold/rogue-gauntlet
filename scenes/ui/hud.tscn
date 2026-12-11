@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://scripts/logging/GameNarrator.cs" id="6_narrator"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/coin.png" id="7_coin"]
 
-[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "XpBar", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar")]
+[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "XpBar", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "OffHand", "QuickItems")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,6 +27,12 @@ GoldLabel = NodePath("Run/Gold/GoldLabel")
 DepthLabel = NodePath("Run/DepthLabel")
 InteractionContainer = NodePath("Interaction")
 InteractionProgressBar = NodePath("Interaction/InteractionProgressBar")
+Vitals = NodePath("Vitals")
+RunReadouts = NodePath("Run")
+DesktopActions = NodePath("Actions")
+MainHand = NodePath("Actions/MainHandActionPanel")
+OffHand = NodePath("Actions/OffHandActionPanel")
+QuickItems = [NodePath("Actions/ActionContainer1"), NodePath("Actions/ActionContainer2"), NodePath("Actions/ActionContainer3"), NodePath("Actions/ActionContainer4")]
 
 [node name="Vitals" type="HBoxContainer" parent="."]
 layout_mode = 1

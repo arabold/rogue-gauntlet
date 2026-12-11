@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -866,19 +867,23 @@ public partial class MapGenerator : Node3D
 		return false;
 	}
 
-	public void GenerateMap(bool includeGameplay = true)
+	public void GenerateMap(bool includeGameplay = true) =>
+		GenerateMapAsync(includeGameplay, null).GetAwaiter().GetResult();
+
+	/// <summary>Only live travel yields. Editor previews and synchronous callers finish in one pass.</summary>
+	internal async Task GenerateMapAsync(bool includeGameplay, Func<Task> renderFrame)
 	{
 		PrepareFloor();
 		for (GenerationAttempt = 0; GenerationAttempt < 8; GenerationAttempt++)
 		{
-			if (GenerateMapAttempt(includeGameplay)) return;
+			if (await GenerateMapAttempt(includeGameplay, renderFrame)) return;
 			GD.Print($"Required structure, progression, encounter or shop placement does not fit; retrying layout (attempt {GenerationAttempt + 1}/8).");
 		}
 		throw new InvalidOperationException("No generated layout provides required stairs, structural fit, encounter and shop space after eight attempts.");
 	}
 
 	/// <summary>Retries layouts whose required stairs, walls, gatekeeper or keeper placement cannot fit.</summary>
-	private bool GenerateMapAttempt(bool includeGameplay)
+	private async Task<bool> GenerateMapAttempt(bool includeGameplay, Func<Task> renderFrame)
 	{
 		Reset();
 
@@ -893,6 +898,7 @@ public partial class MapGenerator : Node3D
 
 		// Step 1: Generate random rooms
 		var plan = GenerateRooms();
+		if (renderFrame != null) await renderFrame();
 		if (plan.Placements.Count == 0) return false;
 
 		// Gameplay needs both stairs. A crowded layout without an exit must be retried, never delivered as a dead end.
@@ -903,12 +909,14 @@ public partial class MapGenerator : Node3D
 		if (!ConnectRooms(plan)) return false;
 		DecorateCorridors();
 		Floor.FreezeDecorations();
+		if (renderFrame != null) await renderFrame();
 
 		// Step 2c: Cap permanent void. Exploration is the level's FloorDiscovery, started once the floor is handed off.
 		PlaceOcclusion();
 		Floor.SolidWalls = WallFootprints.Collect(WallGridMap, solidOnly: true)
 			.Select(box => CollisionOutlines.FromBox(WallGridMap.Transform * box).Polygon).ToList();
 		Floor.InteriorWallSegments = CollectInteriorWallSegments();
+		if (renderFrame != null) await renderFrame();
 
 		if (!includeGameplay)
 		{
@@ -921,6 +929,7 @@ public partial class MapGenerator : Node3D
 		// Step 3.1: Reachability over the finished geometry; everything placed from here on lands on reachable cells.
 		BuildWalkability();
 		PlaceIslandProps();
+		if (renderFrame != null) await renderFrame();
 
 		// Step 3a: Decide special encounters before anything else claims the floor.
 		if (!ResolveEncounters()) return false;
@@ -932,10 +941,12 @@ public partial class MapGenerator : Node3D
 		var placedPoints = new List<Vector3>(_accessPickupPoints);
 		if (!PlaceShops(placedPoints)) return false;
 		PlaceLoot(placedPoints);
+		if (renderFrame != null) await renderFrame();
 
 		// Step 4: The clearance grid monsters navigate on
 		BuildNavigation();
 		SurfaceFinish?.Apply(FloorContent);
+		if (renderFrame != null) await renderFrame();
 
 		// Step 5: Create enemy spawn points
 		GenerateEnemySpawnPoints();

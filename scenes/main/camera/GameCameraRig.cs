@@ -31,7 +31,7 @@ public partial class GameCameraRig : Node
 			return;
 		}
 
-		Camera.Size = Profile.Size;
+		SetZoom(UiScale.TouchEnabled ? Profile.TouchSize : Profile.Size);
 		Basis basis = Profile.ViewBasis;
 		PhantomCamera.GlobalTransform = new Transform3D(basis, Profile.ViewPosition(Vector3.Zero, basis));
 		Camera.GlobalTransform = PhantomCamera.GlobalTransform;
@@ -63,19 +63,106 @@ public partial class GameCameraRig : Node
 		float rotation = Input.GetAxis(RotateLeft, RotateRight);
 		if (!Mathf.IsZeroApprox(rotation))
 		{
-			// Turns the view; recentring below puts it back over the hero.
-			var turn = new Basis(Vector3.Up, Mathf.DegToRad(rotation * Profile.RotationDegreesPerSecond * (float)delta));
-			PhantomCamera.GlobalBasis = (turn * PhantomCamera.GlobalBasis).Orthonormalized();
+			Orbit(Mathf.DegToRad(rotation * Profile.RotationDegreesPerSecond * (float)delta));
 		}
 
 		float zoom = Input.GetAxis(ZoomIn, ZoomOut);
 		if (!Mathf.IsZeroApprox(zoom))
 		{
 			// Orthographic zoom changes the visible area; moving the camera would not change scale.
-			Camera.Size = Mathf.Clamp(Camera.Size + zoom * Profile.ZoomPerSecond * (float)delta, Profile.MinSize, Profile.MaxSize);
+			SetZoom(Camera.Size + zoom * Profile.ZoomPerSecond * (float)delta);
 		}
 
 		CenterOnPlayer();
+	}
+
+	private void SetZoom(float size) => Camera.Size = Mathf.Clamp(size, Profile.MinSize, Profile.MaxSize);
+
+	private void Orbit(float radians) =>
+		PhantomCamera.GlobalBasis = (new Basis(Vector3.Up, radians) * PhantomCamera.GlobalBasis).Orthonormalized();
+
+	private int _first = -1, _second = -1;
+	private Vector2 _firstPoint, _secondPoint, _startSpan;
+	private bool _pinching, _twisting;
+
+	/// <summary>Only accept presses left over after the HUD buttons and joystick claim their fingers.</summary>
+	public override void _UnhandledInput(InputEvent input)
+	{
+		if (input is not InputEventScreenTouch { Pressed: true, Canceled: false } touch
+			|| !IsInstanceValid(_player) || _player.IsDead || LoadingScreen.Instance?.IsCovering == true) return;
+		if (_first < 0)
+		{
+			_first = touch.Index;
+			_firstPoint = touch.Position;
+		}
+		else if (_second < 0 && touch.Index != _first)
+		{
+			_second = touch.Index;
+			_secondPoint = touch.Position;
+			_startSpan = _secondPoint - _firstPoint;
+			_pinching = _twisting = false;
+		}
+	}
+
+	/// <summary>Follow the original pair even if a finger crosses UI. Rebase when fingers meet
+	/// so crossing over cannot flip the camera or jump straight to a zoom limit.</summary>
+	public override void _Input(InputEvent input)
+	{
+		if (_first < 0) return;
+		if (input is InputEventScreenTouch touch)
+		{
+			if (touch.Index == _first)
+			{
+				_first = _second;
+				_firstPoint = _secondPoint;
+				_second = -1;
+			}
+			else if (touch.Index == _second) _second = -1;
+			return;
+		}
+		if (input is not InputEventScreenDrag drag || !IsInstanceValid(_player) || _player.IsDead
+			|| LoadingScreen.Instance?.IsCovering == true) return;
+		Vector2 previous = _secondPoint - _firstPoint;
+		if (drag.Index == _first) _firstPoint = drag.Position;
+		else if (drag.Index == _second) _secondPoint = drag.Position;
+		else return;
+		if (_second < 0) return;
+
+		Vector2 span = _secondPoint - _firstPoint;
+		const float minimumSpan = 48f;
+		if (span.Length() < minimumSpan || previous.Length() < minimumSpan)
+		{
+			_startSpan = span;
+			_pinching = _twisting = false;
+			return;
+		}
+
+		// Independent thresholds let a pinch become a twist without lifting either finger.
+		float distance = span.Length();
+		float change = distance - _startSpan.Length();
+		const float pinchThreshold = 8f;
+		if (_pinching) SetZoom(Camera.Size * previous.Length() / distance);
+		else if (Mathf.Abs(change) > pinchThreshold)
+		{
+			_pinching = true;
+			SetZoom(Camera.Size * (_startSpan.Length() + Mathf.Sign(change) * pinchThreshold) / distance);
+		}
+
+		float twist = _startSpan.AngleTo(span);
+		float threshold = Mathf.DegToRad(Profile.TwistThresholdDegrees);
+		if (_twisting) Orbit(previous.AngleTo(span));
+		else if (Mathf.Abs(twist) > threshold)
+		{
+			_twisting = true;
+			Orbit(twist - Mathf.Sign(twist) * threshold);
+		}
+		CenterOnPlayer();
+	}
+
+	public override void _Notification(int what)
+	{
+		if ((long)what is NotificationPaused or NotificationApplicationPaused or NotificationWMWindowFocusOut or NotificationExitTree)
+			_first = _second = -1;
 	}
 
 	private void CenterOnPlayer()

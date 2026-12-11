@@ -27,6 +27,7 @@ public partial class RunMenu : Control
 	[Export] public RunMenuTab PackTab { get; set; }
 	[Export] public RunMenuTab NotesTab { get; set; }
 	[Export] public RunMenuTab SystemTab { get; set; }
+	[Export] public Button CloseButton { get; set; }
 	[Export] public Button GearButton { get; set; }
 	[Export] public Button PackButton { get; set; }
 	[Export] public Button NotesButton { get; set; }
@@ -72,6 +73,14 @@ public partial class RunMenu : Control
 		Visible = false;
 		_tabs = [GearTab, PackTab, NotesTab, SystemTab, BuyTab, SellTab];
 		_buttons = [GearButton, PackButton, NotesButton, SystemButton, BuyButton, SellButton];
+		if (UiScale.TouchEnabled)
+		{
+			ActionMenu.ThemeTypeVariation = "TouchActionMenu";
+			PromptRow.OffsetTop = -72;
+			PromptRow.OffsetBottom = -24;
+			Resized += FitItemPages;
+			FitItemPages();
+		}
 		for (int i = 0; i < _tabs.Length; i++)
 		{
 			int index = i;
@@ -82,12 +91,57 @@ public partial class RunMenu : Control
 			_tabs[i].ActionsRequested += anchor => { if (index == _current) { OfferActions(anchor); } };
 			_buttons[i].Pressed += () => ShowTab(index);
 		}
+		if (CloseButton != null) CloseButton.Pressed += CancelOrClose;
 		ActionMenu.IndexPressed += index => _tabs[_current].Invoke(ActionMenu.GetItemMetadata((int)index).AsStringName());
 		this.SubscribeUntilExit(SignalBus.Instance, bus => bus.TradeOffered += OnTradeOffered, bus => bus.TradeOffered -= OnTradeOffered);
 	}
 
+	/// <summary>Keep the fixed inventory grids between the tab bar and prompts. Reclaim the
+	/// desktop page margins before shrinking the grid, leaving the popup at full touch scale.</summary>
+	private void FitItemPages()
+	{
+		const float header = 100, footer = 84;
+		if (Size.X <= 0 || Size.Y <= header + footer) return;
+		float scale = Mathf.Min(1f, Mathf.Min(Size.X / 1720f, (Size.Y - header - footer) / 768f));
+		foreach (RunMenuTab tab in new RunMenuTab[] { GearTab, PackTab, BuyTab, SellTab })
+		{
+			tab.SetAnchorsPreset(LayoutPreset.TopLeft);
+			tab.Scale = Vector2.One * scale;
+			tab.Position = new Vector2(0, header - 176 * scale);
+			tab.Size = new Vector2(Size.X, Size.Y - header - footer) / scale + new Vector2(0, 312);
+		}
+	}
+
+	private bool _restoreQuitOnBack;
+
+	public override void _EnterTree()
+	{
+		_restoreQuitOnBack = GetTree().QuitOnGoBack;
+		GetTree().QuitOnGoBack = false;
+	}
+
+	/// <summary>The Android system gesture is distinct from the menu's on-screen Back button.</summary>
+	public override void _Notification(int what)
+	{
+		if (what != NotificationWMGoBackRequest || !IsNodeReady() || LoadingScreen.Instance?.IsCovering == true) return;
+		if (ActionMenu.Visible)
+		{
+			ActionMenu.Hide();
+			return;
+		}
+		if (Page == RunMenuPage.System)
+		{
+			if (GameSession.Instance?.SaveAndExit() != true) Notify("Save failed. Please try again.", false);
+		}
+		else if (IsOpen) CancelOrClose();
+		else if (GetTree().GetFirstNodeInGroup("player") is Player player && CanOpenFor(player))
+			Open(player, RunMenuPage.System);
+		else if (GameSession.Instance?.IsRunOver == true) GetTree().Quit();
+	}
+
 	public override void _ExitTree()
 	{
+		GetTree().QuitOnGoBack = _restoreQuitOnBack;
 		// Whatever runs after this scene must not inherit the menu's pause.
 		if (IsOpen)
 		{
@@ -137,6 +191,12 @@ public partial class RunMenu : Control
 			return;
 		}
 		GetViewport().SetInputAsHandled();
+	}
+
+	/// <summary>Opens the run's Gear tab when gameplay allows opening the menu.</summary>
+	public void OpenFromHud(Player player)
+	{
+		if (!IsOpen && IsInstanceValid(player) && CanOpenFor(player)) Open(player, RunMenuPage.Gear);
 	}
 
 	/// <summary>Pauses the game and shows <paramref name="page"/> for <paramref name="player"/>; already open, it turns to that tab.</summary>

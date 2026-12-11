@@ -22,7 +22,7 @@ public partial class Main : Node
 	/// <summary>Seconds the hero's death plays out before the game pauses under the death screen.</summary>
 	[Export(PropertyHint.Range, "0,10,0.1")] public float DeathScreenDelay { get; set; } = 2.5f;
 
-	public override void _Ready()
+	public override async void _Ready()
 	{
 		GD.Print("Main scene is ready");
 		this.SubscribeUntilExit(
@@ -44,7 +44,24 @@ public partial class Main : Node
 
 		var level = GetNode<Level>("Level");
 		GameSession.Instance?.ConfigureLevel(level);
-		level.Generate();
+		if (LoadingScreen.Instance?.IsCovering == true)
+		{
+			// Do not simulate a partially generated floor between loading frames.
+			SceneTree tree = GetTree();
+			bool wasPaused = tree.Paused;
+			tree.Paused = true;
+			try
+			{
+				await level.GenerateAsync(async () =>
+				{
+					await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+					if (!IsInstanceValid(level) || !level.IsInsideTree()) throw new System.OperationCanceledException();
+				});
+			}
+			catch (System.OperationCanceledException) { return; }
+			finally { if (IsInstanceValid(tree)) tree.Paused = wasPaused; }
+		}
+		else level.Generate();
 
 		var player = GetTree().GetNodesInGroup("player").OfType<Player>().FirstOrDefault();
 		if (player != null)

@@ -26,6 +26,11 @@ public partial class ActionContainer : PanelContainer
 		}
 	}
 
+	/// <summary>Touch slots share the desktop item state and use the slot itself as the affordance.</summary>
+	public void UseTouchPresentation() => _keyBinding.Hide();
+
+	public bool CanChoose => _keyBinding != null && !_keyBinding.IsDisabled && _cooldownProgressBar.Value <= 0;
+
 	private ProgressBar _cooldownProgressBar;
 	private KeyBinding _keyBinding;
 	private ItemIcon _icon;

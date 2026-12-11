@@ -4,8 +4,7 @@ using System.Linq;
 
 /// <summary>
 /// The in-run readouts, one job per corner: the hero's level, health, mana and XP top left; the run's depth and gold top
-/// right; the message feed bottom center; the hands and quick slots bottom right. The bottom-left corner stays empty
-/// for a touch screen's steering stick. Everything is bare text and bars on the game, with no panels.
+/// right; the message feed bottom center; and both desktop and touch arrangements for the action slots.
 /// </summary>
 public partial class Hud : Control
 {
@@ -36,6 +35,7 @@ public partial class Hud : Control
 	{
 		InteractionContainer.Visible = false;
 		DepthLabel.Visible = false;
+		ConfigureTouchLayout();
 
 		this.SubscribeUntilExit(
 			SignalBus.Instance,
@@ -70,6 +70,10 @@ public partial class Hud : Control
 	private void OnPlayerSpawned(Player player)
 	{
 		OnPlayerStatsChanged(player.Stats);
+		SuspendTouchInput();
+		_touchPlayer = player;
+		if (player.InteractionController != null)
+			player.InteractionController.ShowActionBinding = _touchLayout == null;
 		_unsubscribeInteraction();
 		_interaction = player?.InteractionComponent;
 		_unsubscribeInteraction = this.SubscribeUntilExit(
@@ -104,6 +108,7 @@ public partial class Hud : Control
 	private void OnGamePaused(bool isPaused)
 	{
 		_isPaused = isPaused;
+		if (isPaused) SuspendTouchInput();
 		if (isPaused)
 		{
 			foreach (Node child in GetChildren())

@@ -1,18 +1,10 @@
 # UI redesign plan
 
-Status: partly implemented. The rules, kit, theme, front end, depth card, desktop HUD, message feed, run menu, death and confirmation are built and described in [user interface](../user-interface.md). This plan covers what remains: the touch HUD, run menu follow-ups and the later screens. It follows that document's four rules.
+Status: partly implemented. The rules, kit, theme, front end, depth card, desktop HUD, message feed, run menu, death and confirmation are built and described in [user interface](../user-interface.md). This plan covers what remains: run menu follow-ups and the later screens. It follows that document's four rules.
 
 ## Touch HUD
 
-The HUD already keeps its corners for a landscape touch screen (see [user interface](../user-interface.md#in-run-screens)): the bottom-left corner for the left thumb's steering stick, the bottom-right for the right thumb's actions. On a phone it changes like this:
-
-- **Readouts a third larger**: the vitals, depth, gold and feed, so they read at arm's length.
-- **Actions as round thumb buttons with icons, never words:** attack in the bottom-right corner, the second hand action and the off hand around it, the dodge darts above, the quick slots up the right edge.
-- **A context button:** the gold hand appears beside the actions only while a door, chest or item is in reach, and does whatever that offers. It replaces the key prompt.
-- **No pause button:** leaving the app pauses and saves, as closing the window does.
-- **The steering stick** takes the bottom-left corner.
-
-The actions get two layouts over the same slots: the HUD's row with key or button glyphs (built), and the thumb buttons. New kit pieces: round action buttons; the hand and dodge icons exist. Acceptance: reviewed as a mockup, then built together with touch input.
+The landscape layout is implemented. The [touch HUD implementation plan](hud-touch-plan.md) includes the revised mockup, input bindings, delivery slices and phone checks.
 
 ## Run menu follow-ups
 

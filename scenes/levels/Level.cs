@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 
 [Tool]
@@ -182,7 +183,10 @@ public partial class Level : Node, IDebugWorld
 		RestoreExploration(_savedExploration);
 	}
 
-	public void Generate()
+	public void Generate() => GenerateAsync(null).GetAwaiter().GetResult();
+
+	/// <summary>Keep floor mutations on the main thread, with optional frame boundaries while covered.</summary>
+	internal async Task GenerateAsync(System.Func<Task> renderFrame)
 	{
 		if (ItemPersistence == null)
 		{
@@ -200,7 +204,12 @@ public partial class Level : Node, IDebugWorld
 		Discovery?.Clear();
 		// The previous floor was just freed, and generation reloads many of its resources by path.
 		ResourceCacheGuard.Settle();
-		try { MapGenerator.GenerateMap(); }
+		try
+		{
+			if (renderFrame != null) await renderFrame();
+			await MapGenerator.GenerateMapAsync(true, renderFrame);
+			if (renderFrame != null) await renderFrame();
+		}
 		catch (System.InvalidOperationException error)
 		{
 			GD.PushError($"Cannot generate playable floor: {error.Message}");
