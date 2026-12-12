@@ -1,7 +1,10 @@
 using Godot;
 
-/// <summary>Moves and fades a falling meteor, then creates its optional impact visuals once.</summary>
-public partial class FallingMeteorVisual : Node
+/// <summary>
+/// Fades a falling meteor (or a thrown lava blob) in, runs its trail while it flies, and spawns its optional impact
+/// visuals through <see cref="ScenePool"/> once it lands. Pooled scenes replay it on every spawn.
+/// </summary>
+public partial class FallingMeteorVisual : Node, IPooledNode
 {
 	[Export] public VisualEffectTimeline Timeline { get; set; }
 	[Export] public Node3D VisualRoot { get; set; }
@@ -33,9 +36,23 @@ public partial class FallingMeteorVisual : Node
 			_shellMaterial = (ShaderMaterial)shell.Duplicate(); Shell.MaterialOverride = _shellMaterial;
 		}
 		Fall.Impact += OnImpact;
+		Rewind();
+	}
+	/// <summary>Hides the body until its timeline starts, or shows it now when it starts without a delay.</summary>
+	private void Rewind()
+	{
+		_started = false;
 		SetOpacity(0);
 		Meteor.Visible = Timeline.StartDelay <= 0;
 		if (!Meteor.Visible) foreach (var emitter in Emitters) emitter.Emitting = false;
+	}
+	public void OnSpawnedFromPool()
+	{
+		if (IsProcessing()) Rewind();
+	}
+	public void OnDespawnedToPool()
+	{
+		foreach (var emitter in Emitters) emitter.Emitting = false;
 	}
 	private void SetOpacity(float opacity)
 	{
@@ -55,17 +72,15 @@ public partial class FallingMeteorVisual : Node
 	}
 	private void OnImpact()
 	{
-		if (LandingImpact != null)
-		{
-			var impact = LandingImpact.Instantiate<Node3D>(); VisualRoot.GetParent().AddChild(impact);
-			impact.GlobalPosition = VisualRoot.GlobalPosition + Vector3.Up * .08f;
-			impact.Scale = VisualRoot.Scale;
-		}
-		if (GroundCracks != null)
-		{
-			var cracks = GroundCracks.Instantiate<Node3D>(); VisualRoot.GetParent().AddChild(cracks);
-			cracks.GlobalPosition = VisualRoot.GlobalPosition; cracks.Scale = VisualRoot.Scale;
-		}
+		Vector3 landing = Meteor.GlobalPosition with { Y = VisualRoot.GlobalPosition.Y };
+		if (LandingImpact != null) Spawn(LandingImpact, landing + Vector3.Up * .08f);
+		if (GroundCracks != null) Spawn(GroundCracks, landing);
 		foreach (var emitter in Emitters) emitter.Emitting = false;
+	}
+	private void Spawn(PackedScene scene, Vector3 position)
+	{
+		var effect = ScenePool.Spawn<Node3D>(scene, VisualRoot.GetParent());
+		effect.GlobalPosition = position; effect.Scale = VisualRoot.Scale;
+		effect.ResetPhysicsInterpolation();
 	}
 }

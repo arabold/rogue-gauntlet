@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://6nywgx1jbacg" path="res://scenes/magic/fireball/FireballImpact.cs" id="impact"]
+[ext_resource type="Shader" uid="uid://c5mk5j3c23j1" path="res://scenes/magic/fireball/impact_flame.gdshader" id="flame_shader"]
+[ext_resource type="Texture2D" uid="uid://fktommql2jkt" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Shader" uid="uid://b7i3u0l0gwbmu" path="res://scenes/effects/shaders/stylized_fire.gdshader" id="fire_shader"]
+[ext_resource type="Texture2D" uid="uid://c8nnpux2gtihn" path="res://scenes/effects/assets/FireMask.png" id="fire_mask"]
+[ext_resource type="Material" uid="uid://b7wtbmtjjdskk" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
+[ext_resource type="Texture2D" uid="uid://fgd4n0444hoj" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
+
+[sub_resource type="ShaderMaterial" id="ripple_material"]
+render_priority = -1
+shader = ExtResource("flame_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/ground_wave = true
+shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/brightness = 1.25
+shader_parameter/self_grow = true
+shader_parameter/ground_cooling = 0.15
+
+[sub_resource type="PlaneMesh" id="ripple_mesh"]
+size = Vector2(2.6, 2.6)
+
+[sub_resource type="ShaderMaterial" id="fire_material"]
+render_priority = 1
+shader = ExtResource("fire_shader")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/texture_mask = ExtResource("fire_mask")
+shader_parameter/emission_intensity = 2.0
+shader_parameter/time_scale = 3.0
+shader_parameter/texture_scale = Vector2(1, 1)
+shader_parameter/edge_softness = 0.1
+
+[sub_resource type="Gradient" id="fire_gradient"]
+offsets = PackedFloat32Array(0, 0.509091, 1)
+colors = PackedColorArray(1, 0.793299, 0.454752, 1, 0.700443, 0.172525, 0, 0.490196, 0.893914, 0.283703, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="fire_colors"]
+gradient = SubResource("fire_gradient")
+width = 128
+
+[sub_resource type="Curve" id="fire_growth_curve"]
+_data = [Vector2(0, 0.2), 0.0, 2.8912, 0, 0, Vector2(0.57554, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="fire_growth"]
+width = 128
+curve = SubResource("fire_growth_curve")
+
+[sub_resource type="ParticleProcessMaterial" id="lick_process"]
+lifetime_randomness = 0.5
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 1, 0)
+spread = 20.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0, 0)
+linear_accel_min = 1.5
+linear_accel_max = 2.5
+scale_min = 1.0
+scale_max = 1.8
+scale_curve = SubResource("fire_growth")
+color_ramp = SubResource("fire_colors")
+
+[sub_resource type="QuadMesh" id="lick_quad"]
+size = Vector2(0.6, 0.6)
+
+[sub_resource type="ParticleProcessMaterial" id="droplet_process"]
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 2.5
+initial_velocity_max = 4.5
+gravity = Vector3(0, -12, 0)
+scale_min = 0.8
+scale_max = 1.5
+color_ramp = ExtResource("spark_life")
+
+[sub_resource type="QuadMesh" id="droplet_quad"]
+size = Vector2(0.12, 0.3)
+
+[node name="LavaSplash" type="Node3D" node_paths=PackedStringArray("FlameLayers", "GroundLayers", "Bursts")]
+script = ExtResource("impact")
+FlameLayers = [NodePath("Ripple")]
+GroundLayers = [NodePath("Ripple")]
+Bursts = [NodePath("Licks"), NodePath("Droplets")]
+FlameDuration = 0.6
+Lifetime = 0.9
+
+[node name="Ripple" type="MeshInstance3D" parent="."]
+layers = 256
+material_override = SubResource("ripple_material")
+cast_shadow = 0
+mesh = SubResource("ripple_mesh")
+
+[node name="Licks" type="GPUParticles3D" parent="."]
+layers = 256
+material_override = SubResource("fire_material")
+cast_shadow = 0
+amount = 10
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.85
+randomness = 0.6
+process_material = SubResource("lick_process")
+draw_pass_1 = SubResource("lick_quad")
+
+[node name="Droplets" type="GPUParticles3D" parent="."]
+layers = 256
+material_override = ExtResource("spark_material")
+cast_shadow = 0
+amount = 12
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.95
+randomness = 0.7
+process_material = SubResource("droplet_process")
+draw_pass_1 = SubResource("droplet_quad")

@@ -5,8 +5,8 @@ using Godot;
 
 /// <summary>
 /// Open-basin floor realization: emits bridges into the floor GridMap, renders lake/lava surfaces via batched
-/// MultiMesh instances, builds actor-only walking barriers along shores and bridge railings, scatters open-island
-/// props without cutting off passage, and exposes shoreline water-monster sites.
+/// MultiMesh instances, builds actor-only walking barriers along shores and bridge railings, sets the open liquid's
+/// eruptions going, scatters open-island props without cutting off passage, and exposes shoreline water-monster sites.
 /// </summary>
 public partial class MapGenerator
 {
@@ -18,8 +18,8 @@ public partial class MapGenerator
 		Shape3D[] Curbs);
 
 	/// <summary>
-	/// Emits bridge tiles, batched basin liquid surfaces, and actor-only shore/bridge-railing barriers when the
-	/// active <see cref="FloorProfile.Basin"/> is configured.
+	/// Emits bridge tiles, batched basin liquid surfaces, actor-only shore/bridge-railing barriers and the open liquid's
+	/// eruptions when the active <see cref="FloorProfile.Basin"/> is configured.
 	/// </summary>
 	private void PlaceBasin()
 	{
@@ -54,6 +54,7 @@ public partial class MapGenerator
 		var basinItemIds = new Dictionary<string, int>();
 		var liquidVisuals = new Dictionary<int, BasinVisualBatchKey?>();
 		var liquidCollisions = new Dictionary<int, BasinCollisionCache?>();
+		var plainCenters = new List<(Vector2I Tile, Vector3 Surface)>();
 
 		int FindFloorItem(string itemName)
 		{
@@ -151,6 +152,11 @@ public partial class MapGenerator
 						tileTransform = new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(liquidDeg)), world);
 						if (!batches.TryGetValue(batchKey, out var list)) batches[batchKey] = list = [];
 						list.Add(tileTransform);
+						if (liquidKind == BasinPieceKind.Center && variantIndex == 0 && !Map.IsBridge(x, z))
+						{
+							float surface = (batchKey.LocalTransform * batchKey.Mesh.GetAabb()).End.Y;
+							plainCenters.Add((new Vector2I(x, z), (Vector3)world + Vector3.Up * surface));
+						}
 					}
 				}
 			}
@@ -175,6 +181,7 @@ public partial class MapGenerator
 			}
 		}
 
+		PlaceEruptions(basin, plainCenters);
 		if (batches.Count == 0) return;
 
 		var surfaceRoot = new Node3D { Name = "BasinSurface" };
@@ -199,6 +206,40 @@ public partial class MapGenerator
 				CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
 			});
 		}
+	}
+
+	/// <summary>
+	/// Sets the basin's <see cref="BasinProfile.Eruptions"/> going over its open cells: plain center pieces (no outcrop,
+	/// no bridge overhead) whose eight neighbors are open liquid too, so blobs leave and land a whole cell away from
+	/// any shore or bridge. Its rolls are cosmetic, so it changes nothing the generator decides.
+	/// </summary>
+	private void PlaceEruptions(BasinProfile basin, List<(Vector2I Tile, Vector3 Surface)> plainCenters)
+	{
+		if (basin.Eruptions == null) return;
+		var sites = plainCenters.Where(center => IsOpenLiquid(center.Tile)).Select(center => center.Surface).ToArray();
+		if (sites.Length == 0) return;
+		var node = basin.Eruptions.Instantiate();
+		if (node is not LavaEruptions eruptions)
+		{
+			GD.PushError($"{basin.ResourcePath}: Eruptions must have a LavaEruptions root.");
+			node.Free();
+			return;
+		}
+		eruptions.Name = "LavaEruptions";
+		eruptions.Initialize(sites, Seed);
+		FloorContent.AddChild(eruptions);
+	}
+
+	/// <summary>Whether open liquid, not a bridge or land, surrounds the tile on all eight sides.</summary>
+	private bool IsOpenLiquid(Vector2I tile)
+	{
+		for (int dx = -1; dx <= 1; dx++)
+		for (int dz = -1; dz <= 1; dz++)
+		{
+			int x = tile.X + dx, z = tile.Y + dz;
+			if (!Map.IsWithinBounds(x, z) || !Map.IsBasin(x, z)) return false;
+		}
+		return true;
 	}
 
 	/// <summary>
