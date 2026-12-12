@@ -54,6 +54,29 @@
   "part_scales": {
     "Head": {"pivot": [0, -0.03, 1.52], "scale": [1.31, 1.16, 1.095]}
   },
+  "cleanup": {
+    "Head": {"remove_mark": "eye"},
+    "Crown_Top": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]},
+    "Crown_Upper_L": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]},
+    "Crown_Upper_R": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]},
+    "Crown_Outer_L": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]},
+    "Crown_Outer_R": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]}
+  },
+  "supports": {
+    "Eye_L": {"host": "Head", "slot": "eye", "center": [0.157, -0.258, 1.617], "radii": [0.036, 0.029, 0.041], "weights": {"head": 1}},
+    "Eye_R": {"host": "Head", "slot": "eye", "center": [-0.157, -0.258, 1.617], "radii": [0.036, 0.029, 0.041], "weights": {"head": 1}},
+    "TopEye_L": {"host": "Crown_Top", "slot": "snake_eye", "center": [0.111, -0.123, 2.345], "radii": [0.022, 0.022, 0.024], "weights": {"crown_top": 1}, "pupil": {"slot": "snake_pupil", "direction": [1, -0.45, 0.25]}},
+    "TopEye_R": {"host": "Crown_Top", "slot": "snake_eye", "center": [-0.111, -0.123, 2.345], "radii": [0.022, 0.022, 0.024], "weights": {"crown_top": 1}, "pupil": {"slot": "snake_pupil", "direction": [-1, -0.45, 0.25]}},
+    "UpperEye_L": {"host": "Crown_Upper_L", "slot": "snake_eye", "center": [0.422, -0.062, 2.173], "radii": [0.022, 0.022, 0.024], "weights": {"crown_upper_l": 1}, "pupil": {"slot": "snake_pupil", "direction": [-0.35, -1, 0.25]}},
+    "UpperEye_R": {"host": "Crown_Upper_R", "slot": "snake_eye", "center": [-0.422, -0.062, 2.173], "radii": [0.022, 0.022, 0.024], "weights": {"crown_upper_r": 1}, "pupil": {"slot": "snake_pupil", "direction": [0.35, -1, 0.25]}},
+    "OuterEye_L": {"host": "Crown_Outer_L", "slot": "snake_eye", "center": [0.497, 0.034, 1.733], "radii": [0.022, 0.022, 0.024], "weights": {"crown_outer_l": 1}, "pupil": {"slot": "snake_pupil", "direction": [-0.65, -1, 0.25]}},
+    "OuterEye_R": {"host": "Crown_Outer_R", "slot": "snake_eye", "center": [-0.497, 0.034, 1.733], "radii": [0.022, 0.022, 0.024], "weights": {"crown_outer_r": 1}, "pupil": {"slot": "snake_pupil", "direction": [0.65, -1, 0.25]}},
+    "UpperFarEye_L": {"host": "Crown_Upper_L", "slot": "snake_eye", "center": [0.518, 0.018, 2.155], "radii": [0.022, 0.022, 0.024], "weights": {"crown_upper_l": 1}, "pupil": {"slot": "snake_pupil", "direction": [1, 0.6, 0.25]}},
+    "OuterFarEye_L": {"host": "Crown_Outer_L", "slot": "snake_eye", "center": [0.56, 0.104, 1.74], "radii": [0.022, 0.022, 0.024], "weights": {"crown_outer_l": 1}, "pupil": {"slot": "snake_pupil", "direction": [0.25, 1, 0.25]}},
+    "UpperFarEye_R": {"host": "Crown_Upper_R", "slot": "snake_eye", "center": [-0.518, 0.018, 2.155], "radii": [0.022, 0.022, 0.024], "weights": {"crown_upper_r": 1}, "pupil": {"slot": "snake_pupil", "direction": [-1, 0.6, 0.25]}},
+    "OuterFarEye_R": {"host": "Crown_Outer_R", "slot": "snake_eye", "center": [-0.56, 0.104, 1.74], "radii": [0.022, 0.022, 0.024], "weights": {"crown_outer_r": 1}, "pupil": {"slot": "snake_pupil", "direction": [-0.25, 1, 0.25]}}
+  },
+  "contacts": [["Head", "Eye_L"], ["Head", "Eye_R"], ["Crown_Top", "TopEye_L"], ["Crown_Top", "TopEye_R"], ["Crown_Upper_L", "UpperEye_L"], ["Crown_Upper_R", "UpperEye_R"], ["Crown_Outer_L", "OuterEye_L"], ["Crown_Outer_R", "OuterEye_R"], ["Crown_Upper_L", "UpperFarEye_L"], ["Crown_Outer_L", "OuterFarEye_L"], ["Crown_Upper_R", "UpperFarEye_R"], ["Crown_Outer_R", "OuterFarEye_R"]],
   "smooth_angle": 35,
   "palette": {
     "skin": {"base": [228, 169, 115], "match": [229, 165, 110]},

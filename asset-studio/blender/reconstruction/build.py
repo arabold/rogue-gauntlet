@@ -19,7 +19,7 @@ sys.dont_write_bytecode = True
 here = Path(__file__).resolve()
 sys.path[:0] = [str(here.parents[1]), str(here.parents[2])]  # the scripts' package and the Studio's `core.color_math`
 
-from reconstruction import chains, color, parts, props, rig  # noqa: E402
+from reconstruction import chains, color, finish, parts, props, rig  # noqa: E402
 
 
 def build(job):
@@ -68,6 +68,9 @@ def build(job):
     for c in list(bpy.data.collections):
         if c != col:
             bpy.data.collections.remove(c)
+    report["cleanup"] = finish.finish(config, job["atlas"], arm, job["clips"])
+    if report["cleanup"].get("misses"):
+        raise ValueError(report["cleanup"]["misses"])
     bpy.data.orphans_purge(do_recursive=True)
     report["triangles"] = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in col.objects if o.type == "MESH"}
     bpy.ops.wm.save_as_mainfile(filepath=job["blend"], compress=True)

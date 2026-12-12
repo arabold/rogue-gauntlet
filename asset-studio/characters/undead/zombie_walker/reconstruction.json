@@ -121,6 +121,7 @@
       1.198
     ]
   },
+  "cleanup": {"Torso": {"max_area": 0.0025}},
   "smooth_angle": 35,
   "shades": [
     0.55,

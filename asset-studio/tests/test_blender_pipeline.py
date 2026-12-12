@@ -213,6 +213,85 @@ class BlenderRunnerTest(unittest.TestCase):
                 blender.run(job, tmp)
             self.assertFalse(Path(job["glb"]).exists())
 
+    def test_cleanup_preserves_detail_and_only_reduces_uniform_fans(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "cleanup_test.py"
+            script.write_text(dedent("""
+                import json, sys
+                from pathlib import Path
+                import bpy
+                import numpy as np
+                job = json.loads(Path(sys.argv[-1]).read_text())
+                studio = Path(job["studio"])
+                sys.path[:0] = [str(studio / "blender"), str(studio)]
+                from reconstruction.color import _settle
+                from reconstruction.finish import _clean
+
+                links = [np.array([j for j in (i-1, i+1) if 0 <= j < 8]) for i in range(8)]
+                filled = _settle(links, np.array([1]+[0]*6+[2]), np.array([True]+[False]*6+[True]),
+                                  ["base", "skin", "eye"], {"eye"})
+                cells = {s: dict(u=u, v_top=0, v_bot=1) for s,u in [("skin", .25), ("eye", .75)]}
+                def fan(protect, hinge):
+                    me = bpy.data.meshes.new("Fan")
+                    me.from_pydata([(0,0,0), (1,0,0), (1,.1,0), (0,1,0), (-1,0,0), (0,-1,0)], [],
+                                   [(0,i,i%5+1) for i in range(1,6)])
+                    me.update()
+                    obj = bpy.data.objects.new("Fan", me)
+                    obj.vertex_groups.new(name="body").add(list(range(6)),1,"REPLACE")
+                    if hinge:
+                        obj.vertex_groups.new(name="hinge").add([0],.5,"REPLACE")
+                    uv = me.uv_layers.new(name="Palette")
+                    for i, loop in enumerate(uv.data):
+                        loop.uv = (.75 if i < 3 else .25, .5)
+                    _clean(obj, cells, {"max_area": .05, "angle": 5}, protect)
+                    return [len(me.vertices), sum(l.uv.x > .5 for l in me.uv_layers.active.data)]
+                Path(job["report"]).write_text(json.dumps(dict(filled=filled.tolist(), detail=fan({"eye"}, False),
+                                                               flat=fan(set(), False), hinge=fan(set(), True))))
+                """))
+            job = {"studio": str(STUDIO), "report": str(Path(tmp) / "report.json")}
+            result = blender.run(job, tmp, script)
+            self.assertEqual(result["filled"], [1]*7+[2])
+            self.assertEqual(result["detail"], [6, 3])
+            self.assertEqual(result["flat"], [5, 0])
+            self.assertEqual(result["hinge"], [6, 0])
+
+    def test_horn_cut_places_the_swatch_boundary_on_new_edges(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "cut_test.py"
+            script.write_text(dedent("""
+                import json, sys, bpy
+                from pathlib import Path
+                job = json.loads(Path(sys.argv[-1]).read_text())
+                studio = Path(job["studio"])
+                sys.path[:0] = [str(studio / "blender"), str(studio)]
+                from reconstruction.finish import _clean
+                me = bpy.data.meshes.new("Horns")
+                me.from_pydata([(x,0,z) for x in (-1,0,1) for z in (0,2)], [],
+                               [(0,2,3),(0,3,1),(2,4,5),(2,5,3)])
+                me.update()
+                obj = bpy.data.objects.new("Horns", me)
+                uv = me.uv_layers.new(name="Palette")
+                for loop in uv.data:
+                    loop.uv = (.25, .5)
+                cells = {s: dict(u=u, v_top=0, v_bot=1) for s,u in [("skin", .25), ("horn", .75)]}
+                rule = {"cut":dict(slope=.5, height=1, lower=-1, above="horn", below="skin")}
+                counts = []
+                for _ in range(2):
+                    _clean(obj, cells, rule, set())
+                    counts.append(len(me.vertices))
+                areas = [0., 0.]
+                for f in me.polygons:
+                    horn = me.uv_layers.active.data[f.loop_start].uv.x > .5
+                    areas[int(horn)] += f.area
+                    for i in f.vertices:
+                        x, y, z = me.vertices[i].co
+                        assert (z + .5*abs(x) - 1) * (1 if horn else -1) >= -1e-5
+                Path(job["report"]).write_text(json.dumps(dict(counts=counts, areas=areas)))
+                """))
+            result = blender.run({"studio": str(STUDIO), "report": str(Path(tmp) / "out.json")}, tmp, script)
+            self.assertEqual(*result["counts"])
+            np.testing.assert_allclose(result["areas"], [1.5, 2.5], atol=1e-5)
+
     def test_front_mark_keeps_its_outline_across_a_crease(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "project_mark.py"
@@ -284,12 +363,16 @@ class BlenderRunnerTest(unittest.TestCase):
                 skin, cloth, iris = swatches.values()
                 labs = {slot: srgb_to_lab([rgb]) for slot, rgb in swatches.items()}
 
-                def stray_center(points, normal, recover_details):
+                def stray_center(points, normal):
                     return [cloth, skin, skin, skin], []
 
-                def view_with_iris(points, normal, recover_details):
-                    return [skin] * 4, [[iris, iris, skin, skin]] if recover_details else []
+                def view_with_iris(points, normal):
+                    return [skin] * 4, [[iris, iris, skin, skin]]
 
+                def ambiguous(points, normal):
+                    return [cloth, skin, cloth, skin], [[skin] * 4]
+
+                alternate, _ = _label_faces(mesh, list(swatches), labs, {}, None, ambiguous)
                 broad, _ = _label_faces(mesh, list(swatches), labs, {}, None, stray_center)
                 detail, _ = _label_faces(mesh, list(swatches), labs, {}, None, view_with_iris, {"iris"})
                 links = [[1], [0, 2], [1, 3], [2, 4], [3, 5], [4]]
@@ -308,12 +391,13 @@ class BlenderRunnerTest(unittest.TestCase):
                 boundary = sum(sharp.data[index].value for index in crease_edges)
                 _soften_facets(mesh, np.zeros(4, dtype=int), {0}, 35)
                 after = sum(sharp.data[index].value for index in crease_edges)
-                report = {"coverage": int(broad[0]), "detail": int(detail[0]), "islands": islands.tolist(),
+                report = {"alternate": int(alternate[0]), "coverage": int(broad[0]), "detail": int(detail[0]), "islands": islands.tolist(),
                           "before": before, "boundary": boundary, "after": after}
                 Path(job["report"]).write_text(json.dumps(report))
                 """))
             job = {"studio": str(STUDIO), "report": str(Path(tmp) / "report.json")}
             report = blender.run(job, tmp, script)
+            self.assertEqual(report["alternate"], 0)
             self.assertEqual(report["coverage"], 0)
             self.assertEqual(report["detail"], 2)
             self.assertEqual(report["islands"], [1, 2, 0, 0, 0, 0])

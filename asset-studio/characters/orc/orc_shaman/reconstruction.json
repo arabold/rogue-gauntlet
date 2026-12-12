@@ -52,6 +52,14 @@
     "chest": [0, 0.104, 1.053],
     "neck": [0, 0.104, 1.307]
   },
+  "cleanup": {
+    "Skull": {"regions": [{"bounds": [[0.104, 0.208], [-0.308, -0.17], [1.937, 2.019]], "from": ["bone"], "slot": "socket"}, {"bounds": [[0, 0.05], [-0.48, -0.35], [1.903, 1.93]], "from": ["socket_nose"], "slot": "bone"}]}
+  },
+  "supports": {
+    "Socket_L": {"host": "Skull", "slot": "socket", "center": [0.155, -0.293, 1.964], "socket": true, "radii": [0.057, 0.045, 0.045], "weights": {"head": 1}},
+    "Socket_R": {"host": "Skull", "slot": "socket", "center": [-0.155, -0.293, 1.964], "socket": true, "radii": [0.057, 0.045, 0.045], "weights": {"head": 1}}
+  },
+  "contacts": [["Skull", "Socket_L"], ["Skull", "Socket_R"]],
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
   "min_island": 8,

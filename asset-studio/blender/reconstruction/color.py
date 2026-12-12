@@ -122,10 +122,10 @@ def _sample_view(point, normal, view, images, reg, tree):
     return np.median(foreground, axis=0) if len(foreground) else None
 
 
-def _samples(points, normal, recover_details, images, reg, tree):
-    """Use one view for coverage. Small details may also have evidence in a second unobstructed view."""
+def _samples(points, normal, images, reg, tree):
+    """Collect alternate evidence only from unobstructed views with enough projected area."""
     primary = []
-    detail_views = []
+    views = []
     for view in sorted(VIEWS, key=lambda name: -normal.dot(VIEWS[name])):
         facing = normal.dot(VIEWS[view])
         if facing < 0.05:
@@ -137,11 +137,9 @@ def _samples(points, normal, recover_details, images, reg, tree):
         colors = [center, *corners]
         if not primary:
             primary = colors
-        if not recover_details:
-            break
         if facing >= 0.25 and len(colors) > 1:
-            detail_views.append(colors)
-    return primary, detail_views
+            views.append(colors)
+    return primary, views
 
 
 def _matching_slots(colors, slot_labs, allowed):
@@ -172,15 +170,20 @@ def _label_faces(me, slots, lab_of, regions, under, sample, detail_slots=()):
         if not allowed.any():
             continue
         detailed = allowed & detail_mask
-        colors, detail_views = sample(points, nrm, bool(detailed.any()))
+        colors, views = sample(points, nrm)
         if not colors:
             continue
         matches = _matching_slots(colors, slot_labs, allowed)
         coverage = np.bincount(matches, minlength=len(slots))
-        label = coverage.argmax() if coverage.max() >= max(3, len(colors) - 1) else matches[0]
-        if detail_views:
+        confident = coverage.max() >= max(3, len(colors) - 1)
+        label = coverage.argmax() if confident else matches[0]
+        if views:
             votes = np.max([np.bincount(_matching_slots(view, slot_labs, allowed), minlength=len(slots))
-                            for view in detail_views], axis=0)
+                            for view in views], axis=0)
+            # A split primary vote can be shading or a misregistered contour. Require a strong
+            # alternate view and at least one supporting primary sample to overrule its center.
+            if not confident and votes.max() >= 3 and coverage[votes.argmax()] > 0:
+                label = votes.argmax()
             votes[~detailed] = 0
             if votes.max() >= 2:
                 label = votes.argmax()
@@ -198,17 +201,33 @@ def _neighbours(me):
 
 
 def _settle(neighbours, labels, seen, slots, details):
-    """Unseen faces and lone specks take their neighbours' majority slot over three passes; face-detail slots
-    (`details`) may stand alone."""
+    """Grow visible colors into occluded areas in layers, then suppress isolated specks."""
+    # Unobserved zeroes are placeholders. Counting them as votes makes hidden patches take the first swatch.
+    frontier = set(np.flatnonzero(seen))
+    seen = seen.copy()
+    ordinary = np.array([s not in details for s in slots])
+    while frontier:
+        upcoming = {g for f in frontier for g in neighbours[f] if not seen[g]}
+        frontier = set()
+        for f in upcoming:
+            nb = neighbours[f]
+            votes = labels[nb[seen[nb]]]
+            votes = votes[ordinary[votes]]
+            if votes.size:
+                labels[f] = np.bincount(votes).argmax()
+                frontier.add(f)
+        if frontier:
+            seen[list(frontier)] = True
+
     for _ in range(3):
         new = labels.copy()
         for f, nb in enumerate(neighbours):
             if not nb.size:
                 continue
             cnt = np.bincount(labels[nb], minlength=len(slots))
-            if not seen[f] or (cnt[labels[f]] == 0 and slots[labels[f]] not in details):
-                new[f] = int(np.argmax(cnt))
-        labels, seen = new, np.ones_like(seen)
+            if cnt[labels[f]] == 0 and ordinary[labels[f]] and cnt[ordinary].max() >= 2:
+                new[f] = int(np.argmax(cnt * ordinary))
+        labels = new
     return labels
 
 
