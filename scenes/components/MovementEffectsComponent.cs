@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Turns resolved ground movement into small actor-local dust and dash cues.</summary>
+/// <summary>Turns resolved ground movement into small actor-local dust and a motion-blur smear behind dodges and rushes.</summary>
 [GlobalClass]
 public partial class MovementEffectsComponent : Node3D, IPooledNode
 {
@@ -10,7 +10,10 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 	[Export] public GpuParticles3D Dust { get; set; }
 	[Export(PropertyHint.Layers3DPhysics)] public uint GroundMask { get; set; } = 513;
 	[Export] public DodgeComponent Dodge { get; set; }
-	[Export] public RibbonTrail Streak { get; set; }
+	/// <summary>The actor's rush or hop-back, smeared like a dodge.</summary>
+	[Export] public DashComponent Dash { get; set; }
+	/// <summary>The motion-blur smear, a camera-facing trail about the body's height that emits only while a dodge or dash travels.</summary>
+	[Export] public Trail3D Streak { get; set; }
 	[Export] public VisibleOnScreenNotifier3D ScreenVisibility { get; set; }
 	private bool _enabled = true;
 	[Export]
@@ -62,13 +65,7 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 			VisualHelper.Mark(Dust);
 			ConfigureDust();
 		}
-		if (Streak != null)
-		{
-			VisualHelper.Mark(Streak);
-			Streak.MaxPoints = 16;
-			ConfigureStreak(0, 0);
-			Streak.End();
-		}
+		if (Streak != null) ConfigureStreak();
 		if (ScreenVisibility != null) VisualHelper.Mark(ScreenVisibility);
 		if (Dodge != null)
 		{
@@ -78,8 +75,19 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 				Dodge = null;
 			}
 			else this.SubscribeUntilExit(Dodge,
-				dodge => { dodge.DodgeStarted += OnDodgeStarted; dodge.DodgeEnded += OnDodgeEnded; },
-				dodge => { dodge.DodgeStarted -= OnDodgeStarted; dodge.DodgeEnded -= OnDodgeEnded; });
+				dodge => { dodge.DodgeStarted += OnDashStarted; dodge.DodgeEnded += OnDashEnded; },
+				dodge => { dodge.DodgeStarted -= OnDashStarted; dodge.DodgeEnded -= OnDashEnded; });
+		}
+		if (Dash != null)
+		{
+			if (Dash.Actor != Actor || Dash.MovementComponent != Movement)
+			{
+				GD.PushWarning($"{Name}: dash effects require the actor's own DashComponent.");
+				Dash = null;
+			}
+			else this.SubscribeUntilExit(Dash,
+				dash => { dash.DashStarted += OnDashStarted; dash.DashEnded += OnDashEnded; },
+				dash => { dash.DashStarted -= OnDashStarted; dash.DashEnded -= OnDashEnded; });
 		}
 		this.SubscribeUntilExit(Effects, host => host.GateChanged += OnGateChanged, host => host.GateChanged -= OnGateChanged);
 		_previousPosition = Actor.GlobalPosition;
@@ -104,7 +112,7 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		Vector3 direction = displacement.LengthSquared() > 0.0001f ? displacement.Normalized() : Vector3.Zero;
 		bool onGround = Actor.IsOnFloor();
 		bool visible = CanPresent();
-		if (visible && onGround) ProcessDodge(displacement, direction);
+		if (visible && onGround) ProcessDash(displacement, direction);
 		else if (!visible || !onGround) CancelDash(clearTrail: false);
 
 		bool canRun = visible && onGround && !ActionGate.Disabled && !ActionGate.IsStatusLocked
@@ -170,52 +178,47 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		}
 	}
 
-	private void ProcessDodge(Vector3 displacement, Vector3 direction)
+	/// <summary>Dust where a dodge or dash leaves and lands, and the smear while it travels.</summary>
+	private void ProcessDash(Vector3 displacement, Vector3 direction)
 	{
 		bool hasTravel = displacement.LengthSquared() > 0.0001f;
-		if (_dashPending && !_dashTravelled && hasTravel && DodgeTravelIsActive())
+		if (_dashPending && !_dashTravelled && hasTravel && DashTravelIsActive())
 		{
 			if (direction != Vector3.Zero) _dashDirection = direction;
 			EmitDust(Profile.DashPuffCount, _dashOrigin, -_dashDirection);
 			_dashTravelled = true;
-			Streak?.Begin();
-			Streak?.Sample(_dashOrigin);
+			StartStreak();
 			_dashPending = false;
 		}
 
-		if (DodgeTravelIsActive() && hasTravel)
+		if (DashTravelIsActive() && hasTravel)
 		{
 			_dashTravelled = true;
-			if (direction != Vector3.Zero)
-			{
-				_dashDirection = direction;
-				Streak?.Sample(Actor.GlobalPosition);
-			}
+			if (direction != Vector3.Zero) _dashDirection = direction;
 			return;
 		}
 
-		if (_dashTravelled && (_dashEnded || !DodgeTravelIsActive() || !hasTravel))
+		if (_dashTravelled && (_dashEnded || !DashTravelIsActive() || !hasTravel))
 		{
 			if (CanFinishDash()) EmitDust(Profile.RunPuffCount, Actor.GlobalPosition, -_dashDirection);
-			Streak?.End();
+			StopStreak(clear: false);
 			ResetDashState();
 		}
 		else if (_dashEnded && !_dashTravelled)
 		{
-			Streak?.End();
+			StopStreak(clear: false);
 			ResetDashState();
 		}
 	}
 
-	private bool DodgeTravelIsActive() => Dodge?.IsDodging == true
+	private bool DashTravelIsActive() => (Dodge?.IsDodging == true || Dash?.IsDashing == true)
 		&& Movement.LastMotionKind == MovementMotionKind.Override;
 
 	private bool CanFinishDash() => !ActionGate.Disabled && !ActionGate.IsStatusLocked && !ActionGate.IsStaggered
 		&& Movement.LastMotionKind != MovementMotionKind.Push;
 
-	private void OnDodgeStarted(Vector3 direction)
+	private void OnDashStarted(Vector3 direction)
 	{
-		ConfigureStreak(Dodge?.DodgeDef?.Distance ?? 0, Dodge?.DodgeDef?.TravelDuration ?? 0);
 		_dashPending = true;
 		_dashTravelled = false;
 		_dashEnded = false;
@@ -223,19 +226,37 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		_dashDirection = direction.Normalized();
 		if (_dashDirection.IsZeroApprox()) _dashDirection = Movement.LookAtDirection;
 		ResetRunningState();
+		// From the spot it leaves: travel only shows a tick later, a stride away (and after a dash's wind-up).
+		if (IsValidRuntime() && CanPresent() && Actor.IsOnFloor()) StartStreak();
 	}
 
-	/// <summary>Matches the ribbon's range and fade time to the authored dodge while preserving its size-based profile.</summary>
-	private void ConfigureStreak(float dashDistance, float travelDuration)
+	/// <summary>Sizes the smear to the actor and keeps only its recent path, so it reads as motion blur rather than a track.</summary>
+	private void ConfigureStreak()
 	{
-		if (Streak == null || !GodotObject.IsInstanceValid(Streak) || Profile == null) return;
-		Streak.MaxLength = Mathf.Max(Profile.StreakLength * Profile.SizeScale, dashDistance);
-		Streak.PointLifetime = Mathf.Max(Profile.StreakLifetime, travelDuration + Profile.StreakLifetime);
+		Streak.Emitting = false;
+		Streak.Lifetime = Profile.StreakLifetime;
 		Streak.Width = Profile.StreakWidth * Profile.SizeScale;
-		Streak.PointSpacing = Mathf.Max(0.06f, Streak.MaxLength / (Streak.MaxPoints - 1f));
+		Streak.Position = Vector3.Up * Profile.StreakHeight * Profile.SizeScale;
 	}
 
-	private void OnDodgeEnded()
+	/// <summary>
+	/// Starts a fresh streak here. A Trail3D whose emission was off for at least a frame drops its old path when it
+	/// turns back on, so a new dodge never joins the last one's.
+	/// </summary>
+	private void StartStreak()
+	{
+		if (Streak != null && GodotObject.IsInstanceValid(Streak)) Streak.Emitting = true;
+	}
+
+	/// <summary>Stops extending the streak; the path left behind retires on its own unless <paramref name="clear"/>.</summary>
+	private void StopStreak(bool clear)
+	{
+		if (Streak == null || !GodotObject.IsInstanceValid(Streak)) return;
+		Streak.Emitting = false;
+		if (clear) Streak.Clear();
+	}
+
+	private void OnDashEnded()
 	{
 		if (_dashPending) _dashEnded = true;
 	}
@@ -324,7 +345,7 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 	private void CancelDash(bool clearTrail)
 	{
 		ResetDashState();
-		if (clearTrail) Streak?.Clear(); else Streak?.End();
+		StopStreak(clearTrail);
 	}
 
 	/// <summary>Clears pending cues and visual tails after a reset, relocation or pool transition.</summary>

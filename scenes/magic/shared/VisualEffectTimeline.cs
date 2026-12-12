@@ -8,7 +8,8 @@ public partial class VisualEffectTimeline : Node
 	private static readonly StringName EffectFadeKey = "effect_fade";
 	private static readonly StringName WaveFrontKey = "wave_front";
 
-	[Export] public MeshInstance3D[] Surfaces { get; set; } = [];
+	/// <summary>Meshes and trails whose material override the timeline fades; each gets its own copy.</summary>
+	[Export] public GeometryInstance3D[] Surfaces { get; set; } = [];
 	[Export] public OmniLight3D[] Lights { get; set; } = [];
 	[Export] public GpuParticles3D[] Emitters { get; set; } = [];
 	[Export] public float Duration { get; set; } = 1f;

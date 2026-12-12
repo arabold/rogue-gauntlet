@@ -5,7 +5,6 @@
 [ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_ball_impact.tscn" id="impact"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Script" uid="uid://c7tf2abaiqks1" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
 [ext_resource type="Shader" uid="uid://o05cy638w7mi" path="res://scenes/magic/air/electric_orb_shell.gdshader" id="shell_shader"]
 [ext_resource type="Texture2D" uid="uid://cy61vj1pv4614" path="res://scenes/magic/air/toon_storm_spark_life.tres" id="spark_life"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material_res"]
@@ -114,6 +113,10 @@ color_ramp = ExtResource("spark_life")
 [sub_resource type="QuadMesh" id="spark_mesh"]
 size = Vector2(0.07, 0.24)
 
+[sub_resource type="Curve" id="trail_taper"]
+_data = [Vector2(0, 1), 0.0, -0.6, 0, 1, Vector2(1, 0.4), -0.6, 0.0, 1, 0]
+point_count = 2
+
 [node name="LightningBall" type="Node3D" node_paths=PackedStringArray("Timeline", "Core", "Shell", "Trails", "Sparks")]
 script = ExtResource("ball")
 Timeline = NodePath("Timeline")
@@ -139,18 +142,15 @@ material_override = SubResource("star_material")
 cast_shadow = 0
 mesh = SubResource("star_mesh")
 
-[node name="Trail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
+[node name="Trail" type="Trail3D" parent="."]
 material_override = SubResource("trail_material")
 cast_shadow = 0
-script = ExtResource("ribbon")
-Target = NodePath("..")
-MaxPoints = 30
-PointSpacing = 0.08
-Width = 0.65
-TailWidthScale = 0.4
-MeshUpdateInterval = 0.025
-PointLifetime = 1.5
-MaxLength = 2.32
+limit_mode = 1
+max_length = 2.32
+width = 0.65
+width_curve = SubResource("trail_taper")
+tiling_mode = 0
+min_section_length = 0.08
 
 [node name="Sparks" type="GPUParticles3D" parent="."]
 material_override = ExtResource("spark_material_res")

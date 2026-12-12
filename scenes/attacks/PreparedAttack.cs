@@ -1,8 +1,25 @@
 using Godot;
 
-/// <summary>Immutable playback values captured when an attack is accepted; see <see cref="AttackAnimationBinding"/>.</summary>
+/// <summary>
+/// Immutable playback values captured when an attack is accepted; see <see cref="AttackAnimationBinding"/>.
+/// <paramref name="KeyStep"/> is the release clip's key spacing in seconds.
+/// </summary>
 public sealed record AttackPlayback(StringName Style, StringName Clip, double ClipLength, float ContactStart, float ContactEnd,
-	StringName WindUpClip = null, double WindUpClipLength = 0, float RefireStart = 0);
+	StringName WindUpClip = null, double WindUpClipLength = 0, float RefireStart = 0, double KeyStep = 1 / 30.0)
+{
+	/// <summary>The clip shown at <paramref name="progress"/> of the execution and its time: the wind-up clip, when there is one, until contact.</summary>
+	public (StringName Clip, double Seconds) ClipTime(double progress)
+	{
+		progress = System.Math.Clamp(progress, 0, 1);
+		if (WindUpClipLength <= 0) return (Clip, progress * ClipLength);
+		return progress < ContactStart
+			? (WindUpClip, progress / ContactStart * WindUpClipLength)
+			: (Clip, (progress - ContactStart) / System.Math.Max(.0001, 1 - ContactStart) * ClipLength);
+	}
+
+	/// <summary>How many key spacings of the release clip lie between two progresses of its execution.</summary>
+	public double KeysBetween(double from, double to) => System.Math.Abs(ClipTime(to).Seconds - ClipTime(from).Seconds) / KeyStep;
+}
 
 /// <summary>
 /// A spell an attack casts once at its contact time, instead of melee contact or projectiles; the

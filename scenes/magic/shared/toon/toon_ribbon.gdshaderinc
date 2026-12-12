@@ -1,6 +1,7 @@
 // Shared smooth energy ribbon body for toon_ribbon (blended) and toon_ribbon_glow (additive). UV.x runs from
 // the travelling head to the fading tail: a noise-broken mask shapes soft-edged tongues, and heat glides
-// smoothly across the element's colour ramp.
+// smoothly across the element's colour ramp. A spell's wake draws it on a Trail3D, which it faces to the camera.
+#include "res://scenes/effects/shaders/trail_billboard.gdshaderinc"
 #include "res://scenes/magic/area_visibility.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
@@ -15,6 +16,7 @@ uniform float animation_speed = 1.0;
 uniform bool closed_loop = false;
 
 void vertex() {
+	trail_billboard(VERTEX, NORMAL, CUSTOM0, MODELVIEW_MATRIX);
 	float t = TIME * animation_speed;
 	if (closed_loop) {
 		float angle = UV.x * 6.2831853;

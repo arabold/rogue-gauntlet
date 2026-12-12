@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://scenes/effects/shaders/trail_billboard.gdshaderinc"
 #include "res://scenes/magic/area_visibility.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 #include "res://scenes/magic/air/lightning.gdshaderinc"
@@ -14,6 +15,10 @@ uniform float corners = 9.0;
 // Glow half-width of the main strand, as a fraction of the ribbon width.
 uniform float strand_width = 0.22;
 uniform int strands = 2;
+
+void vertex() {
+	trail_billboard(VERTEX, NORMAL, CUSTOM0, MODELVIEW_MATRIX);
+}
 
 void fragment() {
 	if (area_is_blocked(VERTEX, INV_VIEW_MATRIX)) discard;

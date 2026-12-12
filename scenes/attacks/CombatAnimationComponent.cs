@@ -35,7 +35,8 @@ public partial class CombatAnimationComponent : Node
 	{
 		playback = null;
 		if (!Resolve() || Profile == null || !Profile.TryGetBinding(style, out var binding) || !HasClip(binding.Clip)) return false;
-		double length = _player.GetAnimation(binding.Clip).Length;
+		var clip = _player.GetAnimation(binding.Clip);
+		double length = clip.Length;
 		if (!double.IsFinite(length) || length <= 0) return false;
 		double windUpLength = 0;
 		if (!string.IsNullOrWhiteSpace(binding.WindUpClip))
@@ -45,7 +46,7 @@ public partial class CombatAnimationComponent : Node
 			if (!double.IsFinite(windUpLength) || windUpLength <= 0) return false;
 		}
 		playback = new AttackPlayback(style, binding.Clip, length, binding.ContactStart, binding.ContactEnd,
-			binding.WindUpClip, windUpLength, binding.RefireStart);
+			binding.WindUpClip, windUpLength, binding.RefireStart, clip.Step > 0 ? clip.Step : 1 / 30.0);
 		return true;
 	}
 
@@ -97,20 +98,13 @@ public partial class CombatAnimationComponent : Node
 	/// <summary>Optional preparation and release clips share the execution clock; switching clips never changes contact timing.</summary>
 	public void Sample(AttackPlayback playback, double progress)
 	{
-		progress = Mathf.Clamp(progress, 0, 1);
-		if (playback.WindUpClipLength <= 0)
+		var (clip, seconds) = playback.ClipTime(progress);
+		if (playback.WindUpClipLength > 0)
 		{
-			SamplePose(this, progress * playback.ClipLength);
-			return;
+			// Sampling a stale execution cannot reacquire a pose from dodge, stagger or a newer action.
+			if (!ReferenceEquals(_owner, this)) return;
+			if (_clip != clip) BeginPose(this, clip);
 		}
-		bool preparing = progress < playback.ContactStart;
-		StringName clip = preparing ? playback.WindUpClip : playback.Clip;
-		// Sampling a stale execution cannot reacquire a pose from dodge, stagger or a newer action.
-		if (!ReferenceEquals(_owner, this)) return;
-		if (_clip != clip) BeginPose(this, clip);
-		double seconds = preparing
-			? progress / playback.ContactStart * playback.WindUpClipLength
-			: (progress - playback.ContactStart) / System.Math.Max(.0001, 1 - playback.ContactStart) * playback.ClipLength;
 		SamplePose(this, seconds);
 	}
 	public void End() => EndPose(this);

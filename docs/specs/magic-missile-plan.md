@@ -6,7 +6,7 @@
 
 All four elements share one silhouette, size and timing; the element changes only the color ramp and one small garnish. Build from the shared toon pieces in `scenes/magic/shared/toon/` and the [spell look](../weapon-attack-system.md#elemental-spells).
 
-- **Missile.** A small, elongated faceted crystal (about 0.35 m) with a hot white core and element-colored rim (`toon_core` with the element ramp), rolling about its flight axis, followed by a short `RibbonTrail` with `toon_ribbon_glow`. No light in flight. The first pass is a sphere-mesh crystal without roll; an arrowhead shard from `FacetedSpikeMesh` and the roll remain.
+- **Missile.** A small, elongated faceted crystal (about 0.35 m) with a hot white core and element-colored rim (`toon_core` with the element ramp), rolling about its flight axis, followed by a short `Trail3D` wake with `toon_ribbon_glow`. No light in flight. The first pass is a sphere-mesh crystal without roll; an arrowhead shard from `FacetedSpikeMesh` and the roll remain.
 - **Launch.** A tiny sparkle at the wand tip per missile, and a small rotating rune flash replacing the element's staff muzzle burst, which currently dwarfs the darts.
 - **Impact.** A first-frame `toon_flash` card, a thin ring and four to six `toon_spark` diamonds, gone within 0.3 s; no scorch, smoke column or decal, since this fires constantly. Expiry at range plays a smaller fizzle.
 - **Element garnish.** Fire sheds embers; water leaves frost motes; earth is an opaque amber-obsidian shard trailing grit; air crackles with tiny additive sparks. Water and air currently read as two similar blues.

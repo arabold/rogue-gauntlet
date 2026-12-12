@@ -26,6 +26,12 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	private Marker3D _bladeBase, _bladeTip;
 	private BoneAttachment3D _attachment;
 	private readonly List<(Vector3 Base, Vector3 Tip)> _samples = new();
+	/// <summary>Blade samples arrived since the ribbon was last drawn; it is redrawn once per frame, not per sample.</summary>
+	private bool _bladeChanged;
+	private const int MaxSamples = 96;
+	/// <summary>How far the blade tip moves between two drawn ribbon points; the curve between samples is cut into such steps.</summary>
+	private const float CurveStep = .05f;
+	private const int MaxCurveSteps = 8;
 	public bool FollowsWeapon { get; private set; }
 	public int TrailSampleCount => _samples.Count;
 	public Vector3 LastBladeBase => _samples.Count > 0 ? _samples[^1].Base : Vector3.Zero;
@@ -56,6 +62,7 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		_attachment = weapon?.GetAncestorOrNull<BoneAttachment3D>();
 		FollowsWeapon = !Ring && _bladeBase != null && _bladeTip != null;
 		_samples.Clear();
+		_bladeChanged = false;
 		GlobalTransform = FollowsWeapon ? Transform3D.Identity : frame;
 		_radius = reach * RadiusScale;
 		// A ring runs on its own clock from the first contact; contact sampling and closing leave it alone.
@@ -98,22 +105,60 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		if (_samples.Count > 0 && _samples[^1].Base.IsEqualApprox(pair.Item1)
 			&& _samples[^1].Tip.IsEqualApprox(pair.Item2)) return;
 		_samples.Add(pair);
-		if (_samples.Count > 96) _samples.RemoveAt(0);
+		if (_samples.Count > MaxSamples) _samples.RemoveAt(0);
+		_bladeChanged = true;
+	}
+
+	/// <summary>
+	/// Draws the ribbon between blade base and tip along centripetal Catmull-Rom curves through the samples. The attack
+	/// clips interpolate their keys linearly, so straight lines between samples would show a corner at every key.
+	/// </summary>
+	private void DrawBlade()
+	{
+		_bladeChanged = false;
 		_mesh.ClearSurfaces();
-		if (_samples.Count < 2) return;
-		_mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
-		void Vertex(int index, bool tip)
+		int count = _samples.Count;
+		if (count < 2) return;
+		_mesh.SurfaceBegin(Mesh.PrimitiveType.TriangleStrip);
+		void Vertex(Vector3 position, float age, bool tip)
 		{
-			float age = (float)index / (_samples.Count - 1);
 			_mesh.SurfaceSetColor(new Color(_tint.R, _tint.G, _tint.B, _tint.A * (.1f + .9f * age) * (tip ? .15f : 1)));
-			_mesh.SurfaceAddVertex(tip ? _samples[index].Tip : _samples[index].Base);
+			_mesh.SurfaceAddVertex(position);
 		}
-		for (int i = 1; i < _samples.Count; i++)
+		for (int i = 0; i < count - 1; i++)
 		{
-			Vertex(i - 1, false); Vertex(i - 1, true); Vertex(i, true);
-			Vertex(i - 1, false); Vertex(i, true); Vertex(i, false);
+			int steps = Mathf.Clamp(Mathf.CeilToInt(_samples[i].Tip.DistanceTo(_samples[i + 1].Tip) / CurveStep), 1, MaxCurveSteps);
+			// Each segment starts where the previous one ended.
+			for (int step = i == 0 ? 0 : 1; step <= steps; step++)
+			{
+				float t = (float)step / steps, age = (i + t) / (count - 1);
+				Vertex(CatmullRom(Point(i - 1, false), Point(i, false), Point(i + 1, false), Point(i + 2, false), t), age, false);
+				Vertex(CatmullRom(Point(i - 1, true), Point(i, true), Point(i + 1, true), Point(i + 2, true), t), age, true);
+			}
 		}
 		_mesh.SurfaceEnd();
+	}
+
+	/// <summary>A blade sample's base or tip; past either end, the first or last segment continued straight on.</summary>
+	private Vector3 Point(int index, bool tip)
+	{
+		Vector3 At(int i) => tip ? _samples[i].Tip : _samples[i].Base;
+		if (index < 0) return 2 * At(0) - At(1);
+		if (index >= _samples.Count) return 2 * At(_samples.Count - 1) - At(_samples.Count - 2);
+		return At(index);
+	}
+
+	/// <summary>
+	/// The point at <paramref name="t"/> between <paramref name="p1"/> and <paramref name="p2"/> on a centripetal Catmull-Rom
+	/// curve, which, unlike the uniform one, neither overshoots nor loops where sample spacing changes with blade speed.
+	/// </summary>
+	private static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+	{
+		static float Knot(Vector3 a, Vector3 b) => Mathf.Max(Mathf.Sqrt(a.DistanceTo(b)), 1e-4f);
+		static Vector3 Blend(Vector3 a, Vector3 b, float from, float to, float at) => a.Lerp(b, (at - from) / (to - from));
+		float t1 = Knot(p0, p1), t2 = t1 + Knot(p1, p2), t3 = t2 + Knot(p2, p3), at = Mathf.Lerp(t1, t2, t);
+		Vector3 a1 = Blend(p0, p1, 0, t1, at), a2 = Blend(p1, p2, t1, t2, at), a3 = Blend(p2, p3, t2, t3, at);
+		return Blend(Blend(a1, a2, 0, t2, at), Blend(a2, a3, t1, t3, at), t1, t2, at);
 	}
 
 	/// <summary>The spreading ring at <paramref name="t"/> of its life: fast at first, its bright front thinning as it fades.</summary>
@@ -159,6 +204,7 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	}
 	public override void _Process(double delta)
 	{
+		if (_bladeChanged) DrawBlade();
 		if (!_fading) return;
 		_fade += (float)delta;
 		float t = Mathf.Min(1, _fade / Mathf.Max(.01f, FadeDuration));
@@ -171,6 +217,6 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 	{
 		_fading = false; FollowsWeapon = false;
 		_bladeBase = _bladeTip = null; _attachment = null;
-		_samples.Clear(); _mesh.ClearSurfaces();
+		_samples.Clear(); _bladeChanged = false; _mesh.ClearSurfaces();
 	}
 }

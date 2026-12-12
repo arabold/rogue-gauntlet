@@ -8,7 +8,6 @@
 [ext_resource type="Texture2D" uid="uid://c2xadl8cvu01a" path="res://scenes/magic/fireball/toon_flame_life.tres" id="flame_life"]
 [ext_resource type="Shader" uid="uid://djex58hc8277j" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="hot_wake"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Script" uid="uid://c7tf2abaiqks1" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
 [ext_resource type="Shader" uid="uid://c8qoqva24ajhd" path="res://scenes/magic/shared/toon/toon_ribbon.gdshader" id="toon_wake"]
 
 [sub_resource type="ShaderMaterial" id="crown_mat"]
@@ -98,6 +97,14 @@ shader_parameter/effect_fade = 1.0
 shader_parameter/animation_speed = 1.0
 shader_parameter/closed_loop = false
 
+[sub_resource type="Curve" id="trail_taper"]
+_data = [Vector2(0, 1), 0.0, -0.88, 0, 1, Vector2(1, 0.12), -0.88, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="hot_trail_taper"]
+_data = [Vector2(0, 1), 0.0, -0.78, 0, 1, Vector2(1, 0.22), -0.78, 0.0, 1, 0]
+point_count = 2
+
 [node name="FlameOrbit" type="Node3D"]
 
 [node name="Arm" type="Node3D" parent="."]
@@ -132,26 +139,22 @@ light_energy = 2.8
 light_specular = 0.75
 omni_range = 5.5
 
-[node name="Trail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
+[node name="Trail" type="Trail3D" parent="Arm/Head"]
 material_override = SubResource("wake_mat")
-script = ExtResource("ribbon")
-Target = NodePath("../Arm/Head")
-MaxPoints = 150
-PointSpacing = 0.09
-Width = 1.45
-TailWidthScale = 0.12
-MeshUpdateInterval = 0.0
-PointLifetime = 5.0
-MaxLength = 13.41
+cast_shadow = 0
+limit_mode = 1
+max_length = 13.41
+width = 1.45
+width_curve = SubResource("trail_taper")
+tiling_mode = 0
+min_section_length = 0.09
 
-[node name="HotTrail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
+[node name="HotTrail" type="Trail3D" parent="Arm/Head"]
 material_override = SubResource("hot_wake_mat")
-script = ExtResource("ribbon")
-Target = NodePath("../Arm/Head")
-MaxPoints = 150
-PointSpacing = 0.09
-Width = 0.72
-TailWidthScale = 0.22
-MeshUpdateInterval = 0.0
-PointLifetime = 5.0
-MaxLength = 13.41
+cast_shadow = 0
+limit_mode = 1
+max_length = 13.41
+width = 0.72
+width_curve = SubResource("hot_trail_taper")
+tiling_mode = 0
+min_section_length = 0.09

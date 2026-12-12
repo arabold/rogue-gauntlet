@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+#include "res://scenes/effects/shaders/trail_billboard.gdshaderinc"
 #include "res://scenes/magic/area_visibility.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
@@ -9,6 +10,10 @@ uniform sampler2D noise_texture : repeat_enable, filter_linear;
 uniform sampler2D color_ramp : source_color, filter_linear, repeat_disable;
 uniform float effect_fade = 1.0;
 uniform float brightness = 2.0;
+
+void vertex() {
+	trail_billboard(VERTEX, NORMAL, CUSTOM0, MODELVIEW_MATRIX);
+}
 
 void fragment() {
 	if (effect_fade <= 0.005) discard;

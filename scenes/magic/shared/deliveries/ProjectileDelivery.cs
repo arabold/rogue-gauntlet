@@ -12,7 +12,6 @@ public partial class ProjectileDelivery : FanDelivery
 
 	/// <summary>Per-level scale of the projectile's visual layers; levels past the last keep the largest look.</summary>
 	private static readonly float[] LevelVisualScales = [.9f, 1.12f, 1.38f, 1.65f, 1.95f];
-	private static readonly NodePath[] TrailPaths = ["RibbonTrail", "HotRibbon"];
 	private static readonly NodePath[] LayerPaths = ["Pivot/Core", "Pivot/FlameCrown", "Pivot/FlameWake", "Pivot/OuterFlames", "Pivot/SmokeWake", "Pivot/Embers", "Pivot/Light"];
 
 	public override bool CanShow(Node visual) => visual is Projectile;
@@ -43,9 +42,6 @@ public partial class ProjectileDelivery : FanDelivery
 	{
 		int tier = Mathf.Clamp(level, 1, LevelVisualScales.Length);
 		float scale = LevelVisualScales[tier - 1];
-		float trailWidth = Mathf.Lerp(.9f, 1.65f, (tier - 1f) / (LevelVisualScales.Length - 1));
-		foreach (var path in TrailPaths)
-			if (projectile.GetNodeOrNull<RibbonTrail>(path) is { } trail) trail.Width *= trailWidth;
 		foreach (var path in LayerPaths)
 			if (projectile.GetNodeOrNull<Node3D>(path) is { } visual) visual.Scale = Vector3.One * scale;
 	}

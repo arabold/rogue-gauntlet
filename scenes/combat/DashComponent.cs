@@ -24,6 +24,11 @@ public partial class DashComponent : Node
 	[Export] public ActorActionGateComponent ActionGate { get; set; }
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 
+	/// <summary>A dash began its wind-up along <paramref name="direction"/>.</summary>
+	[Signal] public delegate void DashStartedEventHandler(Vector3 direction);
+	/// <summary>The dash finished or was interrupted.</summary>
+	[Signal] public delegate void DashEndedEventHandler();
+
 	private readonly AttackExecution _clock = new();
 	private DashProfile _profile;
 	private AttackPlayback _playback;
@@ -94,6 +99,7 @@ public partial class DashComponent : Node
 		SetPhysicsProcess(true);
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "dash.started", ("execution", Execution.Sequence),
 			("distance", profile.Distance), ("direction", CombatTrace.Vector(_heading)));
+		EmitSignalDashStarted(_heading);
 		return ActorActionRequestResult.Success;
 	}
 
@@ -221,5 +227,6 @@ public partial class DashComponent : Node
 		if (releaseGate && GodotObject.IsInstanceValid(ActionGate) && ActionGate.IsLeaseCurrent(lease)) ActionGate.Release(lease);
 		SetPhysicsProcess(false);
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "dash.finished", ("execution", execution.Sequence), ("interrupted", interrupted));
+		EmitSignalDashEnded();
 	}
 }
