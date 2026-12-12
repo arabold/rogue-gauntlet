@@ -137,7 +137,7 @@ The Cathedral is the oldest temple of the run ([realm arc](realms-and-monster-de
 
 | | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| *Monsters* | Medusa, Vigil Eyes, wraiths, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, Evil Sorceresses | + the Vampire Overlord |
+| *Monsters* | Medusa, Vigil Eyes, wraiths, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, Evil Sorceresses, Gargoyles | + the Vampire Overlord |
 | *Headline* | shop | room | the Vampire Overlord |
 | *Plans* | cloister, cluster | cloister, cathedral | boss |
 | *Motifs* | | `vampire` on 2–3 | |
@@ -148,6 +148,8 @@ The Cathedral is the oldest temple of the run ([realm arc](realms-and-monster-de
 | side chapel | — | ● | ● |
 | nave (cathedral) | — | *plan* | — |
 | crypt | — | ◆ | ◆ |
+
+Decorative Gargoyle statues can appear alongside knights and mages and always stay stone. From Cathedral floor 2 through the Sanctum, the monster budget also draws roaming Gargoyles and disguised guards. Pairs flank entrances, including on gatekeeper floors. Four can face each other across an aisle on depths 22 and 24, where the full floor budget covers them. Both realms use the same depth-22 Standard stats. When one sees the hero within 5.5 metres or takes a hit, its whole group wakes and gives chase. If no formation fits, the pack roams.
 
 The cloister lines its walkway mostly with monk cells, the cathedral with side chapels; on other plans those rooms are drawn like any other.
 
@@ -169,7 +171,7 @@ Below the temple, where the Anchor has melted the bedrock, lie the lava depths a
 
 | | 1 | 2 |
 | --- | --- | --- |
-| *Monsters* | imp flocks, succubi alone and in pairs, with every earlier realm's returning packs filling the rest | + the Horned Demon |
+| *Monsters* | Gargoyles, imp flocks, succubi alone and in pairs, with every earlier realm's returning packs filling the rest | + the Horned Demon |
 | *Headline* | shop | the Horned Demon |
 | *Plans* | lava islands, cathedral | lava islands (gatekeeper hall) |
 | chapel, side chapel, crypt | ● | ● |

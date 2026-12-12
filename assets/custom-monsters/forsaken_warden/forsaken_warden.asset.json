@@ -42,7 +42,7 @@
     "Melee_Blocking"
   ],
   "scale": 1.15,
-  "source_inputs": "6c18bdc2ff363578990581f82b7a7f65c59b31c721eb5feb646af53d26663674",
+  "source_inputs": "8eff683117959bc09b1aec3809516c6117b5d15b8474641281536304d6025ad9",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

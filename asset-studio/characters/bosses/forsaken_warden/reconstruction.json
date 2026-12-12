@@ -36,6 +36,12 @@
     "chest": [0, 0.05, 2.35],
     "neck": [0, 0.08, 3.05]
   },
+  "cleanup": {
+    "Torso": {"max_area": 0.0015},
+    "Arm_L": {"max_area": 0.0015},
+    "Arm_R": {"max_area": 0.0015},
+    "Leg_L": {"max_area": 0.0006}
+  },
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
   "min_island": 6,

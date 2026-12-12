@@ -1,5 +1,6 @@
 {
   "name": "Imp",
+  "face": "imp",
   "height": 2.3,
   "center_on": ["Leg_L", "Leg_R"],
   "offset": [0, 0, 0],
@@ -46,13 +47,19 @@
   },
   "cleanup": {
     "Eyes": {"remove_mark": "pupil"},
-    "Head": {"regions": [{"bounds": [[0, 0.129], [-0.38, -0.27], [1.25, 1.293]], "from": ["tooth"], "slot": "brow"}]}
+    "TorsoArms": {"regions": [{"bounds": [[0, 0.16], [-0.4, -0.21], [0.52, 0.79]], "from": ["skin"], "slot": "belly"}]}
   },
   "supports": {
     "Pupil_L": {"host": "Eyes", "slot": "pupil", "center": [0.19, -0.293, 1.47], "radii": [0.025, 0.022, 0.066], "weights": {"head": 1}},
-    "Pupil_R": {"host": "Eyes", "slot": "pupil", "center": [-0.19, -0.293, 1.47], "radii": [0.025, 0.022, 0.066], "weights": {"head": 1}}
+    "Pupil_R": {"host": "Eyes", "slot": "pupil", "center": [-0.19, -0.293, 1.47], "radii": [0.025, 0.022, 0.066], "weights": {"head": 1}},
+    "Fang_L": {"host": "Head", "slot": "tooth", "rings": [[0.151, -0.268, 1.343, 0.037, 0.026], [0.151, -0.268, 1.306, 0.037, 0.026], [0.14, -0.277, 1.229, 0.004, 0.004]], "weights": {"head": 1}},
+    "Tooth_L": {"host": "Head", "slot": "tooth", "rings": [[0.057, -0.307, 1.324, 0.032, 0.026], [0.057, -0.307, 1.287, 0.032, 0.026], [0.053, -0.316, 1.257, 0.004, 0.004]], "weights": {"head": 1}},
+    "Fang_R": {"host": "Head", "slot": "tooth", "rings": [[-0.151, -0.268, 1.343, 0.037, 0.026], [-0.151, -0.268, 1.306, 0.037, 0.026], [-0.14, -0.277, 1.229, 0.004, 0.004]], "weights": {"head": 1}},
+    "Tooth_R": {"host": "Head", "slot": "tooth", "rings": [[-0.057, -0.307, 1.324, 0.032, 0.026], [-0.057, -0.307, 1.287, 0.032, 0.026], [-0.053, -0.316, 1.257, 0.004, 0.004]], "weights": {"head": 1}},
+    "Brow_L": {"host": "Head", "slot": "brow", "weights": {"head": 1}, "axis": "x", "rings": [[0.023, -0.324, 1.567, 0.039, 0.035], [0.078, -0.325, 1.577, 0.056, 0.048], [0.19, -0.29, 1.628, 0.059, 0.048], [0.267, -0.248, 1.646, 0.06, 0.038], [0.323, -0.185, 1.699, 0.023, 0.006]]},
+    "Brow_R": {"host": "Head", "slot": "brow", "weights": {"head": 1}, "axis": "x", "rings": [[-0.023, -0.324, 1.567, 0.039, 0.035], [-0.078, -0.325, 1.577, 0.056, 0.048], [-0.19, -0.29, 1.628, 0.059, 0.048], [-0.267, -0.248, 1.646, 0.06, 0.038], [-0.323, -0.185, 1.699, 0.023, 0.006]]}
   },
-  "contacts": [["Eyes", "Pupil_L"], ["Eyes", "Pupil_R"]],
+  "contacts": [["Eyes", "Pupil_L"], ["Eyes", "Pupil_R"], ["Head", "Fang_L"], ["Head", "Tooth_L"], ["Head", "Fang_R"], ["Head", "Tooth_R"], ["Head", "Brow_L"], ["Head", "Brow_R"]],
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
   "min_island": 5,
@@ -69,7 +76,7 @@
     "claw": [54, 48, 52]
   },
   "slots": {
-    "Head": ["skin", "brow", "tooth"],
+    "Head": ["skin", "brow", "tooth", "pupil"],
     "Horns": ["horn"],
     "Ears": ["skin"],
     "Eyes": ["iris", "pupil"],

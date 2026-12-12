@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -46,6 +47,15 @@ public partial class AmbushComponent : Node
 	public bool IsAwake => State != AmbushState.Waiting;
 
 	[Signal] public delegate void WokeEventHandler();
+
+	/// <summary>Only guards placed together share the first sighting or hit, even across successive packs in one room.</summary>
+	internal void JoinFormation(List<AmbushComponent> guards)
+	{
+		_formation = guards;
+		guards.Add(this);
+	}
+
+	private List<AmbushComponent> _formation;
 
 	private Node3D _disguise;
 	private float _near;
@@ -120,6 +130,16 @@ public partial class AmbushComponent : Node
 	{
 		if (State != AmbushState.Waiting) return;
 		State = AmbushState.Waking;
+		if (_formation is { } guards)
+		{
+			foreach (var guard in guards)
+			{
+				if (!GodotObject.IsInstanceValid(guard) || !guard.IsInsideTree() || guard.Actor.IsDead) continue;
+				guard._formation = null;
+				if (guard != this) guard.Wake(target);
+			}
+			guards.Clear();
+		}
 		SetPhysicsProcess(false);
 		if (GodotObject.IsInstanceValid(_disguise)) _disguise.QueueFree();
 		if (Model != null) Model.Visible = true;

@@ -1,0 +1,229 @@
+{
+  "name": "Gargoyle",
+  "height": 2.45,
+  "center_on": ["Torso"],
+  "offset": [0, -0.022, 0],
+  "parts": {
+    "Head": [0],
+    "Torso": [1],
+    "Jewel": [11],
+    "Wing_L": [3],
+    "UpperArm_L": [8, 10],
+    "Forearm_L": [5],
+    "Leg_L": [6],
+    "Wing_R": [2],
+    "UpperArm_R": [9],
+    "Forearm_R": [4],
+    "Leg_R": [7]
+  },
+  "budgets": {
+    "Head": 3300,
+    "Torso": 1100,
+    "Jewel": 56,
+    "Wing_L": 820,
+    "UpperArm_L": 320,
+    "Forearm_L": 675,
+    "Leg_L": 670,
+    "Wing_R": 820,
+    "UpperArm_R": 320,
+    "Forearm_R": 675,
+    "Leg_R": 670
+  },
+  "symmetric": ["Head", "Torso"],
+  "joints": {
+    "hips": [0, 0, 0.55],
+    "spine": [0, 0, 0.79],
+    "chest": [0, 0, 1.01],
+    "neck": [0, -0.1, 1.44],
+    "shoulder.l": [0.535, 0, 1.31],
+    "forearm.l": [0.76, 0.034, 0.89],
+    "fist_tip.l": [0.8, -0.38, 0.3],
+    "hip.l": [0.24, 0, 0.523],
+    "knee.l": [0.32, -0.073, 0.33],
+    "ankle.l": [0.347, 0.015, 0.147],
+    "foot_tip.l": [0.35, -0.24, 0.065],
+    "toe_tip.l": [0.36, -0.456, 0.052]
+  },
+  "smooth_angle": 27,
+  "shades": [0.5, 0.62, 0.75, 0.88, 1],
+  "min_island": 6,
+  "palette": {
+    "stone": [109, 130, 149],
+    "limestone": [160, 164, 171],
+    "horn": [50, 56, 78],
+    "wing": [79, 87, 116],
+    "shadow": [32, 28, 43],
+    "ivory": [241, 223, 178],
+    "amber": [255, 173, 32]
+  },
+  "slots": {
+    "Head": ["stone", "limestone", "horn", "shadow", "ivory", "amber"],
+    "Torso": ["stone", "limestone", "horn"],
+    "Jewel": ["amber"],
+    "Wing_L": ["wing"],
+    "UpperArm_L": ["stone"],
+    "Forearm_L": ["stone"],
+    "Leg_L": ["stone", "horn"],
+    "Wing_R": ["wing"],
+    "UpperArm_R": ["stone"],
+    "Forearm_R": ["stone"],
+    "Leg_R": ["stone", "horn"]
+  },
+  "regions": {
+    "limestone": {"z": [0.45, 1.68], "half_width": 0.48, "facing": 0.24},
+    "shadow": {"z": [1.25, 1.734], "half_width": 0.245, "facing": -0.05},
+    "ivory": {"z": [1.29, 1.54], "half_width": 0.21, "facing": 0.05},
+    "amber": {"z": [1.73, 1.92], "half_width": [0.056, 0.325], "facing": 0.05},
+    "horn": {"z": [2, 2.5], "half_width": [0.12, 0.49], "facing": -1.1}
+  },
+  "emissive_slots": ["amber"],
+  "detail_slots": ["amber", "ivory", "shadow"],
+  "rig": {
+    "clips": [
+      "Idle",
+      "Unarmed_Idle",
+      "Walking_A",
+      "Running_A",
+      "Unarmed_Melee_Attack_Punch_A",
+      "Unarmed_Melee_Attack_Punch_B",
+      "Unarmed_Melee_Attack_Kick",
+      "Hit_A",
+      "Death_A",
+      "Death_A_Pose",
+      "Dodge_Backward",
+      "Dodge_Forward",
+      "Dodge_Left",
+      "Dodge_Right"
+    ],
+    "idle": "Unarmed_Idle",
+    "arm_fractions": {"elbow": 0.43, "wrist": 0.68, "hand": 0.78},
+    "head_length": 0.85,
+    "weights": {
+      "Head": "head",
+      "Torso": ["hips", "spine", "chest"],
+      "Jewel": ["hips", "spine", "chest"],
+      "Wing_L": "chest",
+      "UpperArm_L": "upperarm.l",
+      "Forearm_L": ["lowerarm.l", "wrist.l", "hand.l"],
+      "Leg_L": ["hips", "upperleg.l", "lowerleg.l", "foot.l", "toes.l"],
+      "Wing_R": "chest",
+      "UpperArm_R": "upperarm.r",
+      "Forearm_R": ["lowerarm.r", "wrist.r", "hand.r"],
+      "Leg_R": ["hips", "upperleg.r", "lowerleg.r", "foot.r", "toes.r"]
+    }
+  },
+  "contacts": [
+    ["Head", "Torso"],
+    ["Wing_L", "Torso"],
+    ["UpperArm_L", "Torso"],
+    ["Forearm_L", "UpperArm_L"],
+    ["Leg_L", "Torso"],
+    ["Wing_R", "Torso"],
+    ["UpperArm_R", "Torso"],
+    ["Forearm_R", "UpperArm_R"],
+    ["Leg_R", "Torso"],
+    ["Jewel", "Torso"],
+    ["Head", "Nose"],
+    ["Head", "Fang_L"],
+    ["Head", "Tusk_L"],
+    ["Head", "Fang_R"],
+    ["Head", "Tusk_R"],
+    ["Head", "Throat"]
+  ],
+  "part_scales": {
+    "Jewel": {"pivot": [0, -0.532, 0.96], "scale": [1.28, 2.4, 1.21]},
+    "UpperArm_L": {"pivot": [0.796, 0, 0.92], "scale": [1.25, 1.06, 1.06]},
+    "Wing_L": {"pivot": [1.24, 0.81, 1.48], "scale": [1.08, 1.08, 1]},
+    "Leg_L": {"pivot": [0.34, -0.01, 0.05], "scale": [1.035, 1.035, 1.1]},
+    "UpperArm_R": {"pivot": [-0.796, 0, 0.92], "scale": [1.25, 1.06, 1.06]},
+    "Wing_R": {"pivot": [-1.24, 0.81, 1.48], "scale": [1.08, 1.08, 1]},
+    "Leg_R": {"pivot": [-0.34, -0.01, 0.05], "scale": [1.035, 1.035, 1.1]},
+    "Forearm_L": {"pivot": [0, -0.34, 0.32], "scale": [1, 1.08, 1.13]},
+    "Forearm_R": {"pivot": [0, -0.34, 0.32], "scale": [1, 1.08, 1.13]}
+  },
+  "cleanup": {
+    "Head": {
+      "regions": [
+        {
+          "bounds": [[0, 0.7], [-1, 0.3], [1.1, 2.5]],
+          "slot": "stone",
+          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
+        },
+        {
+          "bounds": [[0.204, 0.515], [-0.6, 0.21], [2.072, 2.5]],
+          "slot": "horn",
+          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
+        },
+        {
+          "bounds": [[0, 0.25], [-1, -0.72], [1.445, 1.68]],
+          "slot": "limestone",
+          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
+        },
+        {
+          "bounds": [[0, 0.216], [-0.946, -0.52], [1.295, 1.45]],
+          "slot": "shadow",
+          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
+        },
+        {
+          "bounds": [[0, 0.14], [-1, -0.7], [1.195, 1.296]],
+          "slot": "limestone",
+          "from": ["stone", "horn", "limestone", "ivory", "shadow"]
+        }
+      ],
+      "max_area": 0.00065
+    },
+    "Leg_L": {"regions": [{"bounds": [[0, 0.65], [-0.55, -0.265], [-0.25, 0.13]], "slot": "horn", "from": ["stone"]}]},
+    "Leg_R": {"regions": [{"bounds": [[0, 0.65], [-0.55, -0.265], [-0.25, 0.13]], "slot": "horn", "from": ["stone"]}]},
+    "Torso": {
+      "regions": [{"bounds": [[0, 0.17], [-0.56, -0.468], [0.75, 1.19]], "slot": "horn", "from": ["stone", "limestone"]}],
+      "max_area": 0.002
+    }
+  },
+  "supports": {
+    "Nose": {
+      "host": "Head",
+      "slot": "horn",
+      "rings": [[0, -0.957, 1.566, 0.04, 0.04], [0, -0.956, 1.646, 0.124, 0.062], [0, -0.93, 1.697, 0.107, 0.044]],
+      "weights": {"head": 1}
+    },
+    "Fang_L": {
+      "host": "Head",
+      "slot": "ivory",
+      "weights": {"head": 1},
+      "rings": [[0.156, -0.837, 1.49, 0.044, 0.041], [0.156, -0.849, 1.4354, 0.044, 0.037], [0.139, -0.859, 1.36, 0.005, 0.006]]
+    },
+    "Tusk_L": {
+      "host": "Head",
+      "slot": "ivory",
+      "weights": {"head": 1},
+      "rings": [[0.104, -0.79, 1.269, 0.034, 0.041], [0.104, -0.802, 1.3076, 0.034, 0.037], [0.093, -0.812, 1.361, 0.005, 0.006]]
+    },
+    "Fang_R": {
+      "host": "Head",
+      "slot": "ivory",
+      "weights": {"head": 1},
+      "rings": [
+        [-0.156, -0.837, 1.49, 0.044, 0.041],
+        [-0.156, -0.849, 1.4354, 0.044, 0.037],
+        [-0.139, -0.859, 1.36, 0.005, 0.006]
+      ]
+    },
+    "Tusk_R": {
+      "host": "Head",
+      "slot": "ivory",
+      "weights": {"head": 1},
+      "rings": [
+        [-0.104, -0.79, 1.269, 0.034, 0.041],
+        [-0.104, -0.802, 1.3076, 0.034, 0.037],
+        [-0.093, -0.812, 1.361, 0.005, 0.006]
+      ]
+    },
+    "Throat": {
+      "host": "Head",
+      "slot": "shadow",
+      "center": [0, -0.685, 1.374],
+      "radii": [0.179, 0.074, 0.102],
+      "weights": {"head": 1}
+    }
+  }
+}

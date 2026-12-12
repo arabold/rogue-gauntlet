@@ -1,11 +1,11 @@
 {
   "key": "demon/imp",
-  "inputs": "369c25e9e5f74f9962ecbd96416c1d2f560d1c59d56d9dc77e1866c32b832b16",
+  "inputs": "aaec5f1de0ce01e517a5779a27e5bf3b2ce955046eeff4080b5ff8832b43fd52",
   "files": {
-    "model.glb": "9f8c1be3f128c2cdf9afacec2fb69b2163939825c0a8b7884c8cd4c4497b9039",
-    "lineup.png": "b6d1cb5ba000ccfb636ac3ad728f1cd66798962f33e130a9f34c29b543655cfc",
-    "lineup.gif": "e7893104ea932197fb370457e613b2a8f5d6e696f8b87f0d4f368a3c18bdb2e4",
-    "asset.json": "f975891ec3d5f2d2849e202f6e87b385924e627481805e02db23556ec009bbf5"
+    "model.glb": "ed0e611c27858f44d2620fbfd39ae9eabffb7c8d5f9cccf5735396efd148921c",
+    "lineup.png": "f6251c5d29e29a79a4ea7560b6af41e4954b31ecea0cb9c9325fe13bf67d0374",
+    "lineup.gif": "5170fae8166eb57eb38927a84b8ef3f337d29bf37abd465b57eeb28eb750973e",
+    "asset.json": "0b31cebe2ac47dfb66299ec9f0c3aa6797ef53f243236f4cb86d21e073667217"
   },
   "metadata": {
     "engine_import_verified": true

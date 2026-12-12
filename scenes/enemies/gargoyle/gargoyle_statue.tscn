@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/gargoyle/gargoyle.tscn" id="base"]
+[ext_resource type="Script" path="res://scenes/enemies/AmbushComponent.cs" id="ambush"]
+[ext_resource type="PackedScene" path="res://assets/custom-props/chapel/statue_gargoyle.glb" id="stone"]
+
+[node name="GargoyleStatue" node_paths=PackedStringArray("AmbushComponent") instance=ExtResource("base")]
+AmbushComponent = NodePath("AmbushComponent")
+
+[node name="AmbushComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Model", "AnimationPlayer", "AnimationTree")]
+script = ExtResource("ambush")
+Actor = NodePath("..")
+Model = NodePath("../Pivot/Model")
+Disguise = ExtResource("stone")
+AnimationPlayer = NodePath("../Pivot/Model/AnimationPlayer")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+WakeRadius = 5.5
+WakeDelay = 0.0

@@ -179,8 +179,9 @@ def plinth(a, rng):
         board(a, rng, (.74, .18, 1.46), (x, .78, 0), 'stone', chips=2, chip_slot='stone_dark')
 
 
-# Statues are the pack's own adventurers carved in the plinth's stone: posed in Blender (`items/pose_kaykit.py`).
+# Capture idle poses with items/pose_kaykit.py. The Gargoyle also needs items/cast_gargoyle.py to seal its joints.
 STATUES = {
+    'gargoyle': ('gargoyle_idle', ('GargoyleBody',)),
     'knight': ('knight_idle', ('Knight_Body', 'Knight_Head', 'Knight_Helmet', 'Knight_Cape', 'Knight_ArmLeft', 'Knight_ArmRight',
                                'Knight_LegLeft', 'Knight_LegRight')),
     'mage': ('mage_idle', ('Mage_Body', 'Mage_Head', 'Mage_Hat', 'Mage_Cape', 'Mage_ArmLeft', 'Mage_ArmRight', 'Mage_LegLeft',
@@ -190,7 +191,7 @@ PLINTH_TOP = .87
 
 
 def standing(character, scale=1.0):
-    """A pack character in stone, standing on the plinth top, facing +Z."""
+    """A character in stone, standing on the plinth top, facing +Z."""
     name, parts = STATUES[character]
     body = figure(name, parts).scale((scale,) * 3)
     lo, hi = np.asarray(body.bounding_box()[:3]), np.asarray(body.bounding_box()[3:])
@@ -1410,7 +1411,7 @@ KNIGHT = ('Knight_Body', 'Knight_Head', 'Knight_Helmet', 'Knight_ArmLeft', 'Knig
 
 
 def figure(name, parts):
-    """A posed KayKit character (`items/pose_kaykit.py`) as one solid: its closed parts unioned. Small features such as
+    """A posed character as one solid: its closed parts unioned. Small features such as
     the eyes sit on the face as bodies of their own; slivers with no volume are dropped."""
     data = np.load(FIGURES / f'{name}.npz')
     solids = []

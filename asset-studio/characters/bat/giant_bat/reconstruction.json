@@ -69,6 +69,11 @@
     "Head",
     "Body"
   ],
+  "cleanup": {
+    "Wing_L": {"max_area": 0.0005, "protect": ["claw"]},
+    "Wing_R": {"max_area": 0.0005, "protect": ["claw"]},
+    "Ear_R": {"max_area": 0.0003}
+  },
   "smooth_angle": 35,
   "shades": [
     0.62,

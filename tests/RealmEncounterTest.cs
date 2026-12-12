@@ -274,6 +274,7 @@ public class RealmEncounterTest
 		AssertInt(floors).IsGreater(24);
 	}
 
+	private const string Gargoyle = "res://scenes/enemies/gargoyle/gargoyle.tscn";
 	private const string Tentacle = "res://scenes/enemies/tentacle/sewer_tentacle.tscn";
 
 	private static readonly string[] GarrisonCast =
@@ -299,9 +300,9 @@ public class RealmEncounterTest
 			"res://scenes/enemies/ant/soldier_ant.tscn",
 			"res://scenes/enemies/kobold/kobold.tscn", "res://scenes/enemies/kobold/kobold_foreman.tscn", "res://scenes/enemies/kobold/kobold_shaman.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/golem/stone_golem.tscn"),
-		("cathedral", ["res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
+		("cathedral", [Gargoyle, "res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
 			"res://scenes/enemies/sorceress/evil_sorceress.tscn"], null, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
-		("sanctum", ["res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/succubus/succubus.tscn"], null, "res://scenes/enemies/demon/demon.tscn"),
+		("sanctum", [Gargoyle, "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/succubus/succubus.tscn"], null, "res://scenes/enemies/demon/demon.tscn"),
 	];
 
 	[TestCase]

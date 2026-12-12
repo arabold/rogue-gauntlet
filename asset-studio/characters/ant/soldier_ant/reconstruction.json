@@ -78,6 +78,9 @@
     }
   },
   "min_island": 4,
+  "cleanup": {
+    "Thorax": {"max_area": 0.002}
+  },
   "smooth_angle": 28,
   "rig": {
     "kind": "authored",

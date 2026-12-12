@@ -24,7 +24,9 @@ public partial class DividerWallStyle : WallStyle
 	{
 		if (!base.Build(room, rng)) return false;
 		var grid = room.Room.WallGridMap;
-		var runs = room.WallRuns.Where(run => run.Outward.X != 0 && run.Length >= 3 && run.Length % 2 == 1).ToList();
+		// Runs on both sides advance along +Z. For even lengths, use the same central tile
+		// on both sides so the junctions line up and leave a full tile clear at either end.
+		var runs = room.WallRuns.Where(run => run.Outward.X != 0 && run.Length >= 3).ToList();
 		GenerationRandom.Shuffle(runs, rng);
 		var placedSides = new HashSet<Vector2I>();
 		foreach (var run in runs)

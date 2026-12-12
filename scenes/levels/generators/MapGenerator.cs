@@ -695,6 +695,8 @@ public partial class MapGenerator : Node3D
 		{
 			var (pack, p) = packs[slot];
 			bool special = nests > 0 || (plan?.Gatekeeper != null && Floor.GatekeeperSpawn == null);
+			if (!special && pack.AmbushScene != null &&
+				TryPlaceGuards(pack, $"depth:{DungeonDepth}:pack:{p}", candidates, spawnPoints)) continue;
 			Vector3 anchor = default;
 			bool preferred = !special && TryPickPreferredSpawn(pack.SpawnProfiles, roomSites, spawnPoints, out anchor);
 			if (!preferred && !TryPickSpawn(candidates, point => point, spawnPoints, out anchor))
@@ -721,6 +723,67 @@ public partial class MapGenerator : Node3D
 		}
 		PlaceGatekeeperEscort(plan, spawnPoints);
 		PlaceWaterPacks(byHabitat[true], pools, spawnPoints);
+	}
+
+	/// <summary>
+	/// Pairs flank an entrance. Four guards face across two consecutive rows of a clear aisle.
+	/// Reserve the whole formation together so its own spacing never cuts a row in half.
+	/// </summary>
+	private bool TryPlaceGuards(EncounterPack pack, string id, List<Vector3> candidates, List<Vector3> taken)
+	{
+		var open = candidates.Where(point => Floor.RoomIdAt(point) >= 0 && !Floor.IsInGatekeeperArena(point)
+			&& !Floor.IsBlockedSpawnPoint(point, taken)).Select(point => Map.WorldToTile(point)).ToHashSet();
+		var sites = new List<(Vector2I Center, Vector2I Forward)>();
+		bool gallery = pack.Members.Length == 4;
+		void Consider(Vector2I center, Vector2I forward)
+		{
+			if (!open.Contains(center)) return;
+			int room = Floor.RoomIdAt(center);
+			var side = new Vector2I(-forward.Y, forward.X);
+			bool Clear(Vector2I tile) => open.Contains(tile) && Floor.RoomIdAt(tile) == room;
+			bool Row(Vector2I tile) => Clear(tile - side) && Clear(tile) && Clear(tile + side);
+			if (Row(center) && (!gallery || Row(center + forward))) sites.Add((center, forward));
+		}
+
+		if (gallery)
+		{
+			foreach (var point in candidates)
+			{
+				var tile = Map.WorldToTile(point);
+				Consider(tile, Vector2I.Right);
+				Consider(tile, Vector2I.Down);
+			}
+		}
+		else
+		{
+			// Open archways have connector tiles too. Leave space for the frame and any swinging door.
+			foreach (var room in Floor.Rooms)
+			foreach (var door in room.ConnectorTiles)
+			foreach (var outside in Map.GetConnectorDirections(door.X, door.Y))
+			{
+				var entry = door - outside;
+				if (Floor.RoomIdAt(entry) != room.Id) continue;
+				Consider(entry, -outside);
+				if (open.Contains(entry)) Consider(entry - outside, -outside);
+			}
+		}
+		if (sites.Count == 0) return false;
+
+		var (start, axis) = sites[_random.Encounters.RandiRange(0, sites.Count - 1)];
+		var guards = new List<AmbushComponent>();
+		for (int m = 0; m < pack.Members.Length; m++)
+		{
+			var center = start + axis * (m / 2);
+			var offset = new Vector2I(-axis.Y, axis.X) * (m % 2 == 0 ? 1 : -1);
+			Vector3 point = Map.TileToWorld(center + offset);
+			Vector3 facing = Map.TileToWorld(gallery ? center : start - axis);
+			var site = new Transform3D(Basis.LookingAt(facing - point), point);
+			var spawn = AddEnemySpawnPoint(pack.AmbushScene, $"{id}:{m}", site);
+			spawn.ArrivalEffect = null;
+			spawn.Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(guards);
+			taken.Add(point);
+		}
+		return true;
 	}
 
 	/// <summary>A pack faces one way, so it reads as a group.</summary>
