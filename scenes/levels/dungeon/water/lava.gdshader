@@ -20,7 +20,6 @@ uniform float bubble_density : hint_range(0.0, 1.0) = 0.3;
 uniform vec2 bubble_period = vec2(1.4, 3.2);
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 
-varying vec2 flow_uv;
 varying vec2 world_xz;
 
 // Pure-ALU 2D hash (avoids transcendental sin() bottlenecks on Mobile GPUs).
@@ -53,7 +52,6 @@ float fbm3(vec2 p) {
 
 void vertex() {
 	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
-	flow_uv = world_xz * flow_scale;
 }
 
 // The bubble in this pixel's cell: x is its glow (the swelling dome and the ring it pops into), y the dark rim of
@@ -84,7 +82,7 @@ void fragment() {
 	float thickness = max(VERTEX.z - behind_z, 0.0);
 	float shore = 1.0 - smoothstep(0.0, shore_glow_width, thickness);
 
-	vec2 p = flow_uv;
+	vec2 p = world_xz * flow_scale;
 	float t = TIME * flow_speed;
 	vec2 warp = vec2(fbm2(p + vec2(t, -0.7 * t)), fbm2(p + vec2(-0.6 * t, 0.9 * t) + vec2(5.2, 1.3)));
 	float field = fbm3(p * 1.15 + warp * 1.45 - vec2(t * 0.5, t * 0.35));
@@ -98,7 +96,9 @@ void fragment() {
 	float heat = clamp(molten + edge_heat * 0.55, 0.0, 1.0);
 	float core = clamp(hot + shore * 0.35, 0.0, 1.0);
 	// Bubbles rise only through molten patches, never through cooled crust or the thin shore.
-	vec2 boil = bubble(world_xz) * (1.0 - shore) * smoothstep(0.25, 0.75, molten);
+	vec2 boil = vec2(0.0);
+	float boiling = (1.0 - shore) * smoothstep(0.25, 0.75, molten);
+	if (boiling > 0.0) boil = bubble(world_xz) * boiling;
 	heat = clamp(heat * (1.0 - boil.y * 0.7) + boil.x, 0.0, 1.0);
 	core = clamp(core * (1.0 - boil.y) + boil.x * 0.8, 0.0, 1.0);
 

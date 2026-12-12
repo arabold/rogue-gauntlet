@@ -1,0 +1,9 @@
+[gd_resource type="GradientTexture1D" format=3]
+
+[sub_resource type="Gradient" id="gradient"]
+offsets = PackedFloat32Array(0, 0.509091, 1)
+colors = PackedColorArray(1, 0.793299, 0.454752, 1, 0.700443, 0.172525, 0, 0.490196, 0.893914, 0.283703, 0, 0)
+
+[resource]
+gradient = SubResource("gradient")
+width = 128

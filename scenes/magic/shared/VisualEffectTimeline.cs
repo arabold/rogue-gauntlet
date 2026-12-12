@@ -49,7 +49,7 @@ public partial class VisualEffectTimeline : Node, IPooledNode
 		&& Emitters != null && System.Array.TrueForAll(Emitters, emitter => emitter?.MaterialOverride is ShaderMaterial);
 	private ShaderMaterial[] _materials = [];
 	private ShaderMaterial[] _particleMaterials = [];
-	private bool[] _deferredEmitters = [];
+	private bool[] _authoredEmitting = [];
 	private float[] _lightEnergy = [];
 	private readonly Dictionary<StringName, Variant> _shaderParameters = [];
 	private float _delay, _lightMultiplier = 1f;
@@ -77,29 +77,33 @@ public partial class VisualEffectTimeline : Node, IPooledNode
 			_particleMaterials[i] = (ShaderMaterial)material.Duplicate();
 			Emitters[i].MaterialOverride = _particleMaterials[i];
 		}
-		if (StartDelay > 0 && Emitters.Length > 0)
+		_authoredEmitting = new bool[Emitters.Length];
+		for (int i = 0; i < Emitters.Length; i++)
 		{
-			_deferredEmitters = new bool[Emitters.Length];
-			for (int i = 0; i < Emitters.Length; i++)
-			{
-				_deferredEmitters[i] = Emitters[i].Emitting;
-				Emitters[i].Emitting = false;
-			}
+			_authoredEmitting[i] = Emitters[i].Emitting;
+			if (StartDelay > 0) Emitters[i].Emitting = false;
 		}
 		_lightEnergy = new float[Lights.Length];
 		for (int i = 0; i < Lights.Length; i++) _lightEnergy[i] = Lights[i].LightEnergy;
 		SetVisual(0, 0);
 	}
 
-	/// <summary>Rewinds to the start, dark, so the reused effect plays again once its spawner has configured it.</summary>
+	/// <summary>
+	/// Rewinds to the start, dark, so the reused effect plays again once its spawner has configured it: emitters return
+	/// to their authored state, held back until the start when it is delayed.
+	/// </summary>
 	public void OnSpawnedFromPool()
 	{
 		if (_materials.Length != Surfaces.Length || _particleMaterials.Length != Emitters.Length) return;
 		_delay = 0;
 		Elapsed = Progress = Opacity = 0;
 		Started = _flash = _emittersStoppedOnFadeOut = false;
-		if (_deferredEmitters.Length == Emitters.Length)
-			foreach (var emitter in Emitters) emitter.Emitting = false;
+		for (int i = 0; i < Emitters.Length; i++)
+		{
+			bool emitNow = _authoredEmitting[i] && StartDelay <= 0;
+			if (emitNow) Emitters[i].Restart();
+			Emitters[i].Emitting = emitNow;
+		}
 		SetVisual(0, 0);
 		SetProcess(true);
 	}
@@ -160,9 +164,9 @@ public partial class VisualEffectTimeline : Node, IPooledNode
 		if (!Started)
 		{
 			_flash = LightCurve != null && ImpactFlash.TryClaim();
-			if (_deferredEmitters.Length == Emitters.Length)
+			if (StartDelay > 0)
 				for (int i = 0; i < Emitters.Length; i++)
-					if (_deferredEmitters[i]) { Emitters[i].Restart(); Emitters[i].Emitting = true; }
+					if (_authoredEmitting[i]) { Emitters[i].Restart(); Emitters[i].Emitting = true; }
 		}
 		Started = true;
 		Elapsed += step;
@@ -181,10 +185,7 @@ public partial class VisualEffectTimeline : Node, IPooledNode
 		if (!Sustained && Progress >= 1)
 		{
 			SetProcess(false);
-			if (!FreeOnCompletion) return;
-			Node root = GetParent();
-			if (ScenePool.IsTracked(root)) ScenePool.Despawn(root);
-			else root.QueueFree();
+			if (FreeOnCompletion) ScenePool.Despawn(GetParent());
 		}
 	}
 }

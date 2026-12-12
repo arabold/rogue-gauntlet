@@ -5,12 +5,12 @@
 [ext_resource type="Script" uid="uid://brujwdhbkqy57" path="res://scenes/magic/fire/FallingMeteorVisual.cs" id="motion"]
 [ext_resource type="Script" uid="uid://bxjgs18xooi7w" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
 [ext_resource type="PackedScene" path="res://scenes/effects/lava/lava_splash.tscn" id="splash"]
-[ext_resource type="Shader" uid="uid://b7i3u0l0gwbmu" path="res://scenes/effects/shaders/stylized_fire.gdshader" id="fire_shader"]
-[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="fire_noise"]
-[ext_resource type="Texture2D" uid="uid://c8nnpux2gtihn" path="res://scenes/effects/assets/FireMask.png" id="fire_mask"]
 [ext_resource type="Material" uid="uid://b7wtbmtjjdskk" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
 [ext_resource type="Texture2D" uid="uid://fgd4n0444hoj" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
 [ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
+[ext_resource type="Material" path="res://scenes/effects/lava/lava_flame_material.tres" id="flame_material"]
+[ext_resource type="Texture2D" path="res://scenes/effects/lava/lava_flame_colors.tres" id="flame_colors"]
+[ext_resource type="Texture2D" path="res://scenes/effects/lava/lava_flame_growth.tres" id="flame_growth"]
 
 [sub_resource type="StandardMaterial3D" id="blob_material"]
 albedo_color = Color(0.95, 0.28, 0.04, 1)
@@ -26,32 +26,6 @@ height = 0.56
 radial_segments = 10
 rings = 6
 
-[sub_resource type="ShaderMaterial" id="fire_material"]
-render_priority = 1
-shader = ExtResource("fire_shader")
-shader_parameter/noise_texture = ExtResource("fire_noise")
-shader_parameter/texture_mask = ExtResource("fire_mask")
-shader_parameter/emission_intensity = 2.0
-shader_parameter/time_scale = 3.0
-shader_parameter/texture_scale = Vector2(1, 1)
-shader_parameter/edge_softness = 0.1
-
-[sub_resource type="Gradient" id="fire_gradient"]
-offsets = PackedFloat32Array(0, 0.509091, 1)
-colors = PackedColorArray(1, 0.793299, 0.454752, 1, 0.700443, 0.172525, 0, 0.490196, 0.893914, 0.283703, 0, 0)
-
-[sub_resource type="GradientTexture1D" id="fire_colors"]
-gradient = SubResource("fire_gradient")
-width = 128
-
-[sub_resource type="Curve" id="fire_growth_curve"]
-_data = [Vector2(0, 0.2), 0.0, 2.8912, 0, 0, Vector2(0.57554, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="fire_growth"]
-width = 128
-curve = SubResource("fire_growth_curve")
-
 [sub_resource type="ParticleProcessMaterial" id="fire_process"]
 lifetime_randomness = 0.6
 emission_shape = 1
@@ -65,8 +39,8 @@ linear_accel_min = 2.5
 linear_accel_max = 3.0
 scale_min = 1.0
 scale_max = 1.8
-scale_curve = SubResource("fire_growth")
-color_ramp = SubResource("fire_colors")
+scale_curve = ExtResource("flame_growth")
+color_ramp = ExtResource("flame_colors")
 
 [sub_resource type="QuadMesh" id="fire_quad"]
 size = Vector2(0.6, 0.6)
@@ -91,8 +65,6 @@ size = Vector2(0.07, 0.22)
 script = ExtResource("script")
 Fall = NodePath("Fall")
 LaunchSplash = ExtResource("splash")
-Depth = 0.6
-Afterglow = 0.5
 Timeline = NodePath("Timeline")
 
 [node name="Blob" type="Node3D" parent="."]
@@ -102,7 +74,7 @@ cast_shadow = 0
 mesh = SubResource("blob_mesh")
 
 [node name="Fire" type="GPUParticles3D" parent="Blob"]
-material_override = SubResource("fire_material")
+material_override = ExtResource("flame_material")
 cast_shadow = 0
 amount = 40
 lifetime = 0.6
@@ -135,10 +107,8 @@ omni_range = 11.0
 script = ExtResource("timeline")
 Surfaces = []
 Lights = [NodePath("../Blob/Light")]
-Emitters = [NodePath("../Blob/Fire"), NodePath("../Blob/Embers")]
-Duration = 1.6
+Emitters = [NodePath("../Blob/Embers")]
 FadeIn = 0.06
-FadeOutStart = 0.75
 FlickerProfile = ExtResource("flicker_profile")
 
 [node name="Motion" type="Node" parent="." node_paths=PackedStringArray("Timeline", "VisualRoot", "Meteor", "Fall", "Rock", "Emitters")]
@@ -157,8 +127,4 @@ FadeAfterImpact = 0.15
 script = ExtResource("fall")
 Timeline = NodePath("../Timeline")
 Body = NodePath("../Blob")
-Start = Vector3(0, -0.6, 0)
-End = Vector3(1.5, -0.6, 0)
-FlightTime = 1.6
-Rise = 3.0
 RotationSpeed = 4.0

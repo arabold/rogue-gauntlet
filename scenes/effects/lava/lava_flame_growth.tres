@@ -1,0 +1,9 @@
+[gd_resource type="CurveTexture" format=3]
+
+[sub_resource type="Curve" id="curve"]
+_data = [Vector2(0, 0.2), 0.0, 2.8912, 0, 0, Vector2(0.57554, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[resource]
+width = 128
+curve = SubResource("curve")

@@ -53,8 +53,7 @@ public partial class AtmosphereWallDust : AtmosphereEffect
 	/// <summary>Picks a wall in view near its center whose face the camera sees, not the back of a wall it looks over.</summary>
 	private bool TryPickWall(Camera3D camera, out AtmosphereContext.WallFace face)
 	{
-		Vector3 eye = camera.GlobalPosition, forward = -camera.GlobalBasis.Z;
-		Vector3 center = forward.Y < -.01f ? eye + forward * (-eye.Y / forward.Y) : eye;
+		Vector3 eye = camera.GlobalPosition, center = camera.ViewCenterAt(0);
 		_candidates.Clear();
 		foreach (var wall in Context.WallFaces)
 		{

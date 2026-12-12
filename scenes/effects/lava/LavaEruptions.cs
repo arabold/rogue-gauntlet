@@ -37,12 +37,11 @@ public partial class LavaEruptions : Node3D
 	/// <summary>Pulls blobs back down: a flight lasts as long as its rise takes under it, so every arc reads as thrown.</summary>
 	[Export(PropertyHint.Range, "1,40,0.5,suffix:m/s²")] public float Gravity { get; set; } = 7f;
 
-	/// <summary>A copy of the open cells' centers, on the lava surface, that blobs burst out of.</summary>
-	public Vector3[] Sites => [.. _sites];
+	/// <summary>The open cells' centers, on the lava surface, that blobs burst out of.</summary>
+	public IReadOnlyList<Vector3> Sites => _sites;
 
 	private Vector3[] _sites = [];
 	private readonly List<Vector3> _candidates = [];
-	private readonly List<LavaEruption> _live = [];
 	private RandomNumberGenerator _random;
 	private FloorDiscovery _discovery;
 	private Cooldown _wait;
@@ -66,42 +65,43 @@ public partial class LavaEruptions : Node3D
 
 	public override void _Process(double delta)
 	{
-		if (_random == null || _sites.Length == 0) return;
-		for (int i = _live.Count - 1; i >= 0; i--)
-			if (!IsInstanceValid(_live[i]) || _live[i].GetParent() != this) _live.RemoveAt(i);
-		if (!_wait.Tick(delta)) return;
+		if (_random == null || _sites.Length == 0 || !_wait.Tick(delta)) return;
 		_wait.Start(NextWait());
-		if (_live.Count >= MaxLive || GetViewport().GetCamera3D() is not { } camera || !TryPickSite(camera, out var site)) return;
+		if (InFlight() >= MaxLive || GetViewport().GetCamera3D() is not { } camera || !TryPickSite(camera, out var site)) return;
 
-		Vector3 launch = Scattered(site, _random.RandfRange(-Scatter, Scatter), _random.RandfRange(-Scatter, Scatter));
-		Vector3 hop = Vector3.Forward.Rotated(Vector3.Up, _random.RandfRange(0, Mathf.Tau)) * Between(MinHop, MaxHop);
-		Vector3 landing = Scattered(site, launch.X + hop.X - site.X, launch.Z + hop.Z - site.Z);
-		float rise = Between(MinRise, MaxRise);
-		var eruption = ScenePool.Spawn<LavaEruption>(Eruption, this);
-		eruption.Play(launch, landing, rise, 2 * Mathf.Sqrt(2 * rise / Gravity));
-		_live.Add(eruption);
+		// Both ends stay inside the open cell around the site, which more lava rings.
+		var cell = new Vector3(Scatter, 0, Scatter);
+		Vector3 launch = site + new Vector3(_random.RandfRange(-Scatter, Scatter), 0, _random.RandfRange(-Scatter, Scatter));
+		Vector3 hop = Vector3.Forward.Rotated(Vector3.Up, _random.RandfRange(0, Mathf.Tau)) * _random.RandfRange(MinHop, MaxHop);
+		Vector3 landing = site + (launch + hop - site).Clamp(-cell, cell);
+		float rise = _random.RandfRange(MinRise, MaxRise);
+		ScenePool.Spawn<LavaEruption>(Eruption, this).Play(launch, landing, rise, 2 * Mathf.Sqrt(2 * rise / Gravity));
 	}
 
-	/// <summary>A point of the open cell around <paramref name="site"/>, offset by up to <see cref="Scatter"/> on each axis.</summary>
-	private Vector3 Scattered(Vector3 site, float x, float z) =>
-		site + new Vector3(Mathf.Clamp(x, -Scatter, Scatter), 0, Mathf.Clamp(z, -Scatter, Scatter));
+	/// <summary>Blobs still flying or glowing: a finished blob leaves for the pool.</summary>
+	private int InFlight()
+	{
+		int count = 0;
+		for (int i = GetChildCount() - 1; i >= 0; i--)
+			if (GetChild(i) is LavaEruption) count++;
+		return count;
+	}
 
-	private float Between(float min, float max) => _random.RandfRange(Mathf.Min(min, max), Mathf.Max(min, max));
-
-	private float NextWait() => Between(MinInterval, MaxInterval);
+	private float NextWait() => _random.RandfRange(MinInterval, MaxInterval);
 
 	/// <summary>Picks an explored site in view near its center, where the hero is looking.</summary>
 	private bool TryPickSite(Camera3D camera, out Vector3 site)
 	{
-		Vector3 eye = camera.GlobalPosition, forward = -camera.GlobalBasis.Z;
-		Vector3 center = forward.Y < -.01f ? eye + forward * ((GlobalPosition.Y - eye.Y) / forward.Y) : eye;
+		Vector3 center = camera.ViewCenterAt(GlobalPosition.Y);
+		// Not ExplorationVisibility, which hides everything until exploration starts: a level that never explores, such
+		// as the map harness's, shows its lava erupting.
 		bool fogged = _discovery?.RevealedTiles != null;
 		_candidates.Clear();
 		foreach (var candidate in _sites)
 		{
 			if ((center - candidate).Xz().LengthSquared() > Reach * Reach
-				|| !camera.IsPositionInFrustum(candidate + Vector3.Up)
-				|| fogged && !_discovery.IsRevealedAt(candidate)) continue;
+				|| fogged && !_discovery.IsRevealedAt(candidate)
+				|| !camera.IsPositionInFrustum(candidate + Vector3.Up)) continue;
 			_candidates.Add(candidate);
 		}
 		site = _candidates.Count > 0 ? _candidates[_random.RandiRange(0, _candidates.Count - 1)] : default;

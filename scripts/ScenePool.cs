@@ -267,5 +267,6 @@ public partial class ScenePool : Node
 public interface IPooledNode
 {
 	void OnSpawnedFromPool();
-	void OnDespawnedToPool();
+	/// <summary>Releases what the node holds while it waits in the pool; nothing by default.</summary>
+	void OnDespawnedToPool() { }
 }

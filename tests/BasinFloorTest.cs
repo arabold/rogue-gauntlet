@@ -135,12 +135,15 @@ public class BasinFloorTest
 
 		var map = level.Floor.Map;
 		var lava = level.MapGenerator.FloorContent.GetNode<LavaEruptions>("LavaEruptions");
-		Vector3[] sites = lava.Sites;
-		AssertInt(sites.Length).OverrideFailureMessage("The lava lake has no open lava to erupt from.").IsGreater(0);
+		var sites = lava.Sites;
+		AssertInt(sites.Count).OverrideFailureMessage("The lava lake has no open lava to erupt from.").IsGreater(0);
 		AssertArray(sites.Where(site => !IsOpenLava(map, site)).ToArray())
 			.OverrideFailureMessage("An eruption site borders a shore or bridge.").IsEmpty();
+		// Erupting as often as it may packs every launch against the cap and keeps the waits short.
+		lava.MinInterval = lava.MaxInterval = .1f;
+		lava.Initialize([.. sites], level.Seed);
 
-		Vector3 view = sites[sites.Length / 2];
+		Vector3 view = sites[sites.Count / 2];
 		var camera = TestFactories.AddToSceneTree(new Camera3D { Current = true, PhysicsInterpolationMode = Node.PhysicsInterpolationModeEnum.Off });
 		camera.LookAtFromPosition(view + new Vector3(0, 12, 9), view);
 
@@ -153,20 +156,20 @@ public class BasinFloorTest
 			mostInFlight = Mathf.Max(mostInFlight, flying.Count);
 			foreach (var blob in flying)
 			{
-				if (!blobs.Add((blob.GetInstanceId(), blob.Launch))) continue;
-				if (!IsOpenLava(map, blob.Launch)) strays.Add(blob.Launch);
+				if (!blobs.Add((blob.GetInstanceId(), blob.GlobalPosition))) continue;
+				if (!IsOpenLava(map, blob.GlobalPosition)) strays.Add(blob.GlobalPosition);
 				if (!IsOpenLava(map, blob.Landing)) strays.Add(blob.Landing);
 			}
 			return blobs.Count >= wanted;
 		}
 
 		// The fog still hides the lake: it lies still.
-		ulong fogged = Engine.GetPhysicsFrames() + 3u * (ulong)Engine.PhysicsTicksPerSecond;
+		ulong fogged = Engine.GetPhysicsFrames() + (ulong)Engine.PhysicsTicksPerSecond;
 		await TestFactories.AwaitPhysicsUntil(runner, () => Watch(1) || Engine.GetPhysicsFrames() >= fogged);
 		AssertInt(blobs.Count).OverrideFailureMessage("Lava erupted under the fog.").IsEqual(0);
 
 		level.Discovery.RevealAll();
-		await TestFactories.AwaitPhysicsUntil(runner, () => Watch(4), 15);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Watch(4), 10);
 		AssertArray(strays.ToArray()).OverrideFailureMessage("A blob left or landed off open lava.").IsEmpty();
 		AssertInt(mostInFlight).OverrideFailureMessage("More blobs, and lights, flew at once than the cap allows.")
 			.IsLessEqual(lava.MaxLive);
