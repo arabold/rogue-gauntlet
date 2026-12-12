@@ -14,6 +14,23 @@ public class RoomStyleSamplesTest
 	private const string RoomTypes = "res://scenes/levels/rooms/room_types/";
 
 	[TestCase]
+	public void DepotFitsBothDividersOnThePreviouslyFailingSeed()
+	{
+		var type = TestFactories.Load<RoomType>($"{RoomTypes}partitioned_depot.tres");
+		var blueprint = RoomAssembler.Build(type, 10279837605183285783UL);
+		try
+		{
+			AssertBool(blueprint.IsAcceptable).IsTrue();
+			AssertInt(blueprint.Footprint.Length).IsEqual(6);
+			var cells = blueprint.Room.DividerCells;
+			AssertInt(cells.Count).IsEqual(4);
+			AssertInt(cells.Select(cell => cell.Z).Distinct().Count()).IsEqual(1);
+			AssertString(WallFootprints.FindOverlap(blueprint.Room.WallGridMap)).IsEmpty();
+		}
+		finally { blueprint.Room.Free(); }
+	}
+
+	[TestCase]
 	public void RoomLightingIsSeededAndIndependentOfPlacement()
 	{
 		using var type = (RoomType)TestFactories.Load<RoomType>($"{RoomTypes}treasury.tres").Duplicate();
