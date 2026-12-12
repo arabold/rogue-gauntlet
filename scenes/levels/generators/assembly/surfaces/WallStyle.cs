@@ -45,18 +45,18 @@ public partial class WallStyle : Resource
 	[Export] public string TSplit { get; set; } = "wall_Tsplit";
 	[Export] public string Crossing { get; set; } = "wall_crossing";
 
-	/// <summary>Primary opaque straight piece used for structural fallbacks, secret doors, and partition walls.</summary>
+	/// <summary>
+	/// Primary opaque straight piece used for structural fallbacks, secret doors, and partition walls: the heaviest
+	/// <see cref="Straight"/> piece that is not <see cref="ExteriorOnly"/>, the first by name among equals. Never the
+	/// first key, since Godot saves a dictionary's keys sorted.
+	/// </summary>
 	public string FallbackStraight
 	{
 		get
 		{
-			string first = null;
-			foreach (string key in Straight.Keys)
-			{
-				first ??= key;
-				if (ExteriorOnly == null || Array.IndexOf(ExteriorOnly, key) < 0) return key;
-			}
-			return first ?? "wall";
+			var interior = Straight.Keys.Where(key => ExteriorOnly == null || Array.IndexOf(ExteriorOnly, key) < 0).ToArray();
+			return (interior.Length > 0 ? interior : Straight.Keys.ToArray()).OrderByDescending(key => Straight[key])
+				.ThenBy(key => key, StringComparer.Ordinal).FirstOrDefault() ?? "wall";
 		}
 	}
 

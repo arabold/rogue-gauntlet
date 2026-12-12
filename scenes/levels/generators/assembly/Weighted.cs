@@ -39,9 +39,12 @@ public static class Weighted
 		return last;
 	}
 
-	/// <summary>Weighted choice from an item-name map, as authored on surface Resources.</summary>
+	/// <summary>
+	/// Weighted choice from an item-name map, as authored on surface Resources, in ordinal key order: Godot saves a
+	/// dictionary's keys sorted, so the order they were written in is not data and must not steer the draw.
+	/// </summary>
 	public static string Pick(Godot.Collections.Dictionary<string, float> items, RandomNumberGenerator rng) =>
-		Pick(items.Keys.ToArray(), key => items[key], rng);
+		Pick(items.Keys.Order(StringComparer.Ordinal).ToArray(), key => items[key], rng);
 
 	/// <summary>
 	/// Weighted choice balanced over uses: each option scores (uses + a random fraction) / weight and the lowest wins.
