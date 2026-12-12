@@ -164,7 +164,7 @@ For the agent's built-in ImageGen tool, first print the exact prompt and referen
   --brief "One chunky bread roll cut open at one end, with one thick slice leaning against its cut face"
 ```
 
-Inspect the listed style images, then pass the returned prompt and images to ImageGen. Keep proposals in the image tool’s preview history; import only the selected concept with `--image` and retain its exact prompt as `reference.prompt.txt`. API generation uses the same prompt/reference contract and writes a `.prompt.txt` sidecar. Concept art guides modeling; inspect the actual GLB in its Godot lineup before accepting geometry or shading.
+Inspect the listed style images, then pass the returned prompt and images to ImageGen. Keep proposals in the image tool’s preview history; import only the selected concept with `--image` and retain its exact prompt as `reference.prompt.txt`. API generation uses the same prompt/reference contract and writes a `.prompt.txt` sidecar. Gemini generation (Nano Banana 3, `core/ai.py`) also takes `--transparent`, here and on the character `reference`: the concept comes back as a cut-out whose alpha the view splitters read instead of guessing the subject from near-white paper, which keeps pale parts such as bone, linen and steel highlights. Clear pixels are white, so tools that ignore the alpha see an ordinary drawing on paper. Concept art guides modeling; inspect the actual GLB in its Godot lineup before accepting geometry or shading.
 
 ```bash
 ./.venv/bin/python asset-studio/studio.py item new tools/moon_lantern --backend source
