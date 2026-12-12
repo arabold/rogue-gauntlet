@@ -246,9 +246,10 @@ public partial class MapGenerator
 				if (IsMimic(id))
 				{
 					// A mimic takes the chest's spot and identity: it waits there as a monster, and killing it persists.
+					// A chest's front is its +Z and a monster faces its -Z, so the mimic turns half round to face the same way.
 					if (!PreservesRoomPassage(probe, candidate.Point, candidate.RotationDegrees, doorClearances)) continue;
 					AddEnemySpawnPoint(Floor.Encounter.Definition.MimicScene, id,
-						new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(candidate.RotationDegrees)), candidate.Point));
+						new Transform3D(new Basis(Vector3.Up, Mathf.DegToRad(candidate.RotationDegrees + 180)), candidate.Point));
 				}
 				else
 				{

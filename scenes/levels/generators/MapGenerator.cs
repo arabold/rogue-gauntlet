@@ -609,8 +609,8 @@ public partial class MapGenerator : Node3D
 		var marker = GatekeeperSpawnMarker.Find(_level);
 		if (marker != null)
 		{
-			// SpawnPoint turns what it spawns around; the marker's own facing is the boss's.
-			Floor.GatekeeperSite = new Transform3D(marker.GlobalBasis * new Basis(Vector3.Up, Mathf.Pi), marker.GlobalPosition);
+			// The marker's own facing is the boss's.
+			Floor.GatekeeperSite = new Transform3D(marker.GlobalBasis, marker.GlobalPosition);
 			return true;
 		}
 		if (plan.GatekeeperFit == null) return true;
