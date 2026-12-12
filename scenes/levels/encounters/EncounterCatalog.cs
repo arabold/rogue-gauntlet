@@ -150,7 +150,8 @@ public partial class EncounterCatalog : MobFactory
 		void Take(Candidate drawn, int lairRoomId)
 		{
 			bool inWater = LivesInWater(loaded.Definitions(drawn.Pack));
-			result.Add(new EncounterPack([.. drawn.Party.Select(loaded.Scene)], inWater, drawn.SpawnProfiles, lairRoomId));
+			result.Add(new EncounterPack([.. drawn.Party.Select(loaded.Scene)], inWater, drawn.SpawnProfiles, lairRoomId,
+				string.IsNullOrEmpty(drawn.Pack.AmbushScene) ? null : loaded.Scene(drawn.Pack.AmbushScene)));
 			Count(drawn, spawned, loaded);
 			if (inWater) waterSites--;
 			monsters += drawn.Party.Length;
@@ -315,6 +316,8 @@ public partial class EncounterCatalog : MobFactory
 	{
 		var errors = new List<string>(pack.Validate());
 		if (pack.Members is not { Length: > 0 }) return errors;
+		if (!string.IsNullOrEmpty(pack.AmbushScene) && !ResourceLoader.Exists(pack.AmbushScene))
+			errors.Add($"Missing ambush scene: {pack.AmbushScene}");
 		foreach (string path in pack.Members.Distinct()) ValidateScene(path, "monster", loaded, errors);
 		// Read definitions only once every member scene loads and validates; then their escorts' scenes.
 		if (errors.Count > 0) return errors;
@@ -322,6 +325,17 @@ public partial class EncounterCatalog : MobFactory
 			ValidateScene(path, "escort", loaded, errors);
 		if (errors.Count > 0) return errors;
 		var members = loaded.Definitions(pack);
+		if (!string.IsNullOrEmpty(pack.AmbushScene))
+		{
+			var variant = loaded.Scene(pack.AmbushScene).Instantiate<Node>();
+			try
+			{
+				if (variant is not EnemyBase { AmbushComponent: not null } guard || guard.Definition != members[0]
+					|| members[0].Escort.Length != 0)
+					errors.Add($"Monster pack {pack.Id}: the ambush needs a disguised guard with the same definition and no escort.");
+			}
+			finally { variant.Free(); }
+		}
 		if (!WithinLimits(loaded.Party(pack).Select(loaded.Definition), new Dictionary<string, int>()))
 			errors.Add($"Monster pack {pack.Id}: holds more of a monster, escorts included, than its MaximumPerFloor, so the pack can never spawn.");
 		if (loaded.Party(pack).Length > 1 && LivesInWater(members))

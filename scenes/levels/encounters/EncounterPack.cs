@@ -6,4 +6,4 @@ using Godot;
 /// carry each distinct member type's authored spawn preference; a lair's resident carries the room it lives in
 /// (<see cref="Lair.RoomId"/>, -1 for every other pack).
 /// </summary>
-public sealed record EncounterPack(PackedScene[] Members, bool InWater, MonsterSpawnProfile[] SpawnProfiles, int LairRoomId = -1);
+public sealed record EncounterPack(PackedScene[] Members, bool InWater, MonsterSpawnProfile[] SpawnProfiles, int LairRoomId = -1, PackedScene AmbushScene = null);

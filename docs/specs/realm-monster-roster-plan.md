@@ -104,7 +104,7 @@ The temple's faithful bring fodder in mobs, the gargoyle and the ancient mummy b
 | --- | --- | --- | --- |
 | Cultist | Caster: the temple's fallen faithful; a blinding flash, a ward on nearby allies | Floor 1 on | Concept (dark wizard) |
 | Zealot | Fodder: frenzied lay faithful in mobs of five or six that a cultist wards | Floor 1 on, with a cultist | Variant: cultist |
-| Gargoyle | Brute: waits as a statue, then dives and flies; stone skin | Floor 1 on, in `shrine` | Tripo |
+| Gargoyle | Roaming melee and statue ambushes implemented. Flight and a dive remain proposals | Cathedral floor 2 through Sanctum | Existing |
 | Phantom | Standard: always invisible but for a shimmer, its footsteps and its hits | Floor 2 on | Variant: wraith |
 | Reliquary | Nest: a bone shrine that releases phantoms or zealots | Floor 2 | Procedural |
 | Vampire bat | Swarmer: the giant bat in black and red, in swarms of five or six; a draining bite | Floor 3, ◆ `vampire` | Variant: giant bat |
@@ -214,7 +214,7 @@ Each capability is a component, action, strategy or data on the monsters that us
 ## Art
 
 - Built with the [Asset Studio](../../asset-studio/README.md) monster pipeline in the KayKit style, with the user's approval per monster, along the build path in the tables above.
-- New models: the goblin, werewolf, cultist, mummy, gargoyle, aquator and piercer; the fire elemental, reliquary and brimstone rift are procedural. Every other planned monster is a variant. Tripo is needed for the werewolf, gargoyle, aquator and piercer.
+- New models: the goblin, werewolf, cultist, mummy, aquator and piercer; the fire elemental, reliquary and brimstone rift are procedural. Every other planned monster is a variant. Tripo is needed for the werewolf, aquator and piercer.
 - Families share one look per rig: each tier is drawn over the family's first tier and changes gear, size, palette and one silhouette mark. Concepts stay empty-handed; tiers hold the game's own weapons on their hand slots.
 - The werewolf stands on the Minotaur's proportions and large brute rig, so it shares its clips where it can.
 - The piercer, the orbs and the fire elemental animate by transform and shader (bob, sway, squash and stretch, a pulsing lid, flicker), with no skeleton, like the blobs.

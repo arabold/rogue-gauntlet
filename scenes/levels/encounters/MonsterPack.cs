@@ -29,6 +29,8 @@ public partial class MonsterPack : Resource
 	[Export] public string Id { get; set; } = "";
 	/// <summary>The pack's monster scenes, one entry per monster; repeat a scene for several of it.</summary>
 	[Export(PropertyHint.TypeString, "4/13:*.tscn")] public string[] Members { get; set; } = [];
+	/// <summary>Optional disguised variant for paired sentries or a four-guard aisle. Without space the pack roams.</summary>
+	[Export(PropertyHint.File, "*.tscn")] public string AmbushScene { get; set; } = "";
 	/// <summary>Where the pack spawns and how often; placements with an afterwards weight keep it returning deeper down.</summary>
 	[Export] public PlacementProfile[] Placements { get; set; } = [];
 	/// <summary>How strictly the pack keeps to its members' preferred rooms.</summary>
@@ -42,6 +44,8 @@ public partial class MonsterPack : Resource
 		var errors = new List<string>();
 		if (string.IsNullOrWhiteSpace(Id)) errors.Add("Monster pack: assign a stable ID.");
 		if (Members is not { Length: > 0 }) errors.Add($"Monster pack {Id}: list its members.");
+		if (!string.IsNullOrEmpty(AmbushScene) && (Members?.Length is not (2 or 4) || Members.Distinct().Count() != 1))
+			errors.Add($"Monster pack {Id}: an ambush requires two or four identical guards.");
 		if (Placements.Length == 0 || Placements.Any(placement => placement == null)) errors.Add($"Monster pack {Id}: give it placements without empty entries.");
 		if (Placements.Any(placement => placement?.Headline == true)) errors.Add($"Monster pack {Id}: headlines are rooms; clear Headline on its placements.");
 		errors.AddRange(Placements.Where(placement => placement != null).SelectMany(placement => placement.Validate($"Monster pack {Id}")));
