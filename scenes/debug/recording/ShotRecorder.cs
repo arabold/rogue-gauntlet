@@ -37,6 +37,8 @@ public partial class ShotRecorder : Node
 	/// <summary>Timeline seconds of video time; negative until the world has settled.</summary>
 	private double _clock = -1;
 	private int _next;
+	/// <summary>The monster scene the camera, walks and <c>hurt</c> look for, set by a <c>target</c> step; empty for any monster.</summary>
+	private string _target = "";
 	private readonly List<(double Until, StringName Action)> _held = [];
 	private (double Until, Vector3 Direction, bool TowardEnemy)? _walk;
 	/// <summary>Waypoints of a <c>goto</c> walk and the pace it walks them at.</summary>
@@ -199,6 +201,8 @@ public partial class ShotRecorder : Node
 				EnemyBase target = NearestEnemy();
 				target?.HealthComponent.TakeDamage(target.HealthComponent.MaxHealth * step.Strength);
 				break;
+			// Narrows "the nearest monster" to scenes whose path contains Path, such as a boss among its escorts; empty clears it.
+			case "target": _target = step.Path; break;
 			case "intent": player.InputController.PushIntent(Enum.Parse<PlayerIntent>(step.Action)); break;
 			case "spawn":
 				var monsters = _menu.GetTool<MonsterTool>();
@@ -371,7 +375,7 @@ public partial class ShotRecorder : Node
 	private EnemyBase NearestEnemy()
 	{
 		Vector3 hero = _menu.Player.GlobalPosition;
-		return GetTree().GetNodesInGroup("enemy").OfType<EnemyBase>().Where(enemy => !enemy.IsDead)
+		return GetTree().GetNodesInGroup("enemy").OfType<EnemyBase>().Where(enemy => !enemy.IsDead && enemy.SceneFilePath.Contains(_target))
 			.OrderBy(enemy => enemy.GlobalPosition.DistanceSquaredTo(hero)).FirstOrDefault();
 	}
 
@@ -415,7 +419,7 @@ public partial class ShotRecorder : Node
 		public double At { get; set; }
 		public string Do { get; set; } = "";
 		public bool On { get; set; } = true;
-		/// <summary>The item, spell or monster scene; <c>enemy</c> for a walk toward the nearest monster.</summary>
+		/// <summary>The item, spell or monster scene; <c>enemy</c> for a walk toward the nearest monster; part of a monster scene's path for <c>target</c>.</summary>
 		public string Path { get; set; } = "";
 		public string Action { get; set; } = "";
 		public double Seconds { get; set; } = 0.1;
