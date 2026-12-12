@@ -114,8 +114,8 @@ MaxTurnRate = 240.0
 [node name="Nameplate" parent="."]
 position = Vector3(0, 3.0, 0)
 
-[node name="CombatFeedbackController" parent="." node_paths=PackedStringArray("Movement")]
-Movement = NodePath("")
+[node name="CombatFeedbackController" parent="."]
+LungesOnHit = false
 
 [editable path="Pivot/Model"]
 
