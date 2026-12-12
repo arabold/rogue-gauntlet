@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from core import reconstruction
+from core import mesh, reconstruction
 
 STUDIO = Path(__file__).resolve().parents[1]
 
@@ -30,6 +30,33 @@ class SplitSheetTest(unittest.TestCase):
             ys, _ = np.nonzero((a < reconstruction.BACKGROUND).any(axis=2))
             self.assertAlmostEqual(ys.max() - ys.min() + 1, 200, delta=2)
             self.assertTrue(np.all(np.abs(a[128, 128].astype(int) - color) < 30), name)
+
+
+class CutOutTest(unittest.TestCase):
+    """Transparent image-model output: the alpha is the subject, whatever the model left under the clear pixels."""
+
+    BONE = (246, 244, 238)  # pale enough that a paper test takes it for background
+
+    def cut_out(self, size, boxes):
+        rng = np.random.default_rng(1)
+        pixels = np.dstack([rng.integers(60, 240, (size[1], size[0], 3)), np.zeros((size[1], size[0]))]).astype(np.uint8)
+        for (x0, y0, x1, y1), color in boxes:
+            pixels[y0:y1, x0:x1] = (*color, 255)
+        return Image.fromarray(pixels, "RGBA")
+
+    def test_a_turnaround_cut_out_keeps_its_pale_figure(self):
+        boxes = [((100, 60, 220, 360), (200, 0, 0)), ((520, 80, 600, 340), self.BONE),
+                 ((110, 420, 210, 700), (0, 0, 200)), ((540, 440, 610, 690), (200, 200, 0))]
+        views = reconstruction.split_sheet(self.cut_out((800, 800), boxes), size=256, height=200)
+        for name, (_, color) in zip(reconstruction.VIEWS, boxes):
+            a = np.asarray(views[name]).astype(int)
+            self.assertTrue(np.all(np.abs(a[128, 128] - color) < 4), name)
+            self.assertTrue(np.all(a[4, 4] == 255), name)
+
+    def test_concept_views_split_by_alpha(self):
+        views = mesh.split_views(self.cut_out((600, 300), [((40, 40, 240, 260), self.BONE),
+                                                           ((360, 60, 520, 260), (90, 60, 30))]), 2)
+        self.assertEqual([v.mask.sum() for v in views], [200 * 220, 160 * 200])
 
 
 class ConfigCheckTest(unittest.TestCase):

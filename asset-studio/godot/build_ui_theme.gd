@@ -22,6 +22,9 @@ const PALETTE := {
 	# The interface's own text and accents.
 	"ui_cream": Color("f7ecd2"),
 	"ui_gold": Color("e9c06a"),
+	"gold_glint": Color("fff1c1"),
+	"gold_shadow": Color("875022"),
+	"gold_edge": Color("402412"),
 	"harm_text": Color("ff8f7a"),
 	# Bars. A Vulnerable monster's health fill takes the Vulnerable orange; its poise meter is defense steel.
 	"health_fill": Color("c8322b"),
@@ -327,8 +330,30 @@ func _panels(theme: Theme) -> void:
 	theme.set_type_variation("FilledSlotPanel", "PanelContainer")
 	theme.set_stylebox("panel", "FilledSlotPanel", kit("slot_filled", Vector4(26, 26, 26, 26), Vector4(8, 8, 8, 8)))
 
+	theme.set_type_variation("RoundSlotPanel", "SlotPanel")
+	var round_slot := _round_control(Color(INK, 0.84), PALETTE.gold_edge)
+	theme.set_stylebox("panel", "RoundSlotPanel", round_slot)
+	var shortcut := _round_control(INK, PALETTE.gold_shadow.lightened(0.18))
+	shortcut.set_corner_radius_all(7)
+	shortcut.set_border_width_all(2)
+	theme.set_stylebox("key", "ActionShortcut", shortcut)
+	theme.set_stylebox("normal_joystick", "VirtualJoystick", round_slot)
+	theme.set_stylebox("pressed_joystick", "VirtualJoystick", _round_control(Color(INK, 0.85), Color(MUTED, 0.76)))
+	theme.set_stylebox("normal_tip", "VirtualJoystick", _round_control(Color("46372a"), Color(MUTED, 0.60)))
+	theme.set_stylebox("pressed_tip", "VirtualJoystick", _round_control(Color("5b4834"), Color(MUTED, 0.85)))
+
 	theme.set_stylebox("separator", "HSeparator", kit("divider", Vector4(80, 0, 80, 0), Vector4(0, 20, 0, 20)))
 	theme.set_constant("separation", "HSeparator", 40)
+
+
+func _round_control(fill: Color, rim: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = rim
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(256)
+	box.corner_detail = 16
+	return box
 
 
 func _bars(theme: Theme) -> void:
@@ -447,6 +472,10 @@ func _popups(theme: Theme) -> void:
 	theme.set_color("font_outline_color", "PopupMenu", INK)
 	theme.set_constant("outline_size", "PopupMenu", 3)
 	theme.set_constant("v_separation", "PopupMenu", 10)
+	theme.set_type_variation("TouchActionMenu", "PopupMenu")
+	theme.set_constant("item_end_padding", "TouchActionMenu", 96)
+	theme.set_constant("item_start_padding", "TouchActionMenu", 96)
+	theme.set_constant("v_separation", "TouchActionMenu", 38)
 
 	theme.set_stylebox("panel", "TooltipPanel", kit("card", Vector4(24, 24, 24, 24), Vector4(18, 12, 18, 14)))
 	theme.set_font("font", "TooltipLabel", body)

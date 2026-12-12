@@ -9,7 +9,7 @@ using static GdUnit4.Assertions;
 public class WorldLightingTest
 {
 	[TestCase]
-	public void DarknessRestoresHazeAndReflectionsWithoutChangingAnotherWorld()
+	public void DarknessRestoresLightingAndEffectsWithoutChangingAnotherWorld()
 	{
 		var authored = new Godot.Environment
 		{
@@ -18,6 +18,12 @@ public class WorldLightingTest
 		};
 		var dark = new WorldLighting { Environment = authored, IsDark = true };
 		var lit = new WorldLighting { Environment = authored };
+		var darkOverhead = new DirectionalLight3D();
+		var litOverhead = new DirectionalLight3D();
+		dark.OverheadLight = darkOverhead;
+		lit.OverheadLight = litOverhead;
+		dark.AddChild(darkOverhead);
+		lit.AddChild(litOverhead);
 		var world = new Node();
 		var first = new SubViewport { OwnWorld3D = true };
 		var second = new SubViewport { OwnWorld3D = true };
@@ -27,6 +33,8 @@ public class WorldLightingTest
 		world.AddChild(second);
 		TestFactories.AddToSceneTree(world);
 
+		AssertBool(darkOverhead.IsVisibleInTree()).IsFalse();
+		AssertBool(litOverhead.IsVisibleInTree()).IsTrue();
 		AssertFloat(dark.Environment.AmbientLightEnergy).IsZero();
 		AssertBool(dark.Environment.FogEnabled).IsFalse();
 		AssertBool(dark.Environment.VolumetricFogEnabled).IsFalse();
@@ -40,6 +48,8 @@ public class WorldLightingTest
 
 		dark.IsDark = false;
 		lit.IsDark = true;
+		AssertBool(darkOverhead.IsVisibleInTree()).IsTrue();
+		AssertBool(litOverhead.IsVisibleInTree()).IsFalse();
 		AssertFloat(dark.Environment.AmbientLightEnergy).IsEqual(.4f);
 		AssertBool(dark.Environment.FogEnabled).IsTrue();
 		AssertBool(dark.Environment.VolumetricFogEnabled).IsTrue();

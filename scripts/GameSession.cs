@@ -111,12 +111,36 @@ public partial class GameSession : Node
 			});
 	}
 
+	/// <summary>Android Back from System exits only after the current run is safe.</summary>
+	public bool SaveAndExit()
+	{
+		if (!SaveRun(interrupt: true)) return false;
+		GetTree().Quit();
+		return true;
+	}
+
+	private bool _pausedForApplication;
+
 	public override void _Notification(int what)
 	{
 		// Closing the window leaves the game, so the run is saved to continue from here.
 		if (what == NotificationWMCloseRequest)
 		{
 			SaveRun(interrupt: true);
+		}
+		else if (what == NotificationApplicationPaused && IsGameActive && !IsRunOver && IsInsideTree())
+		{
+			SaveRun(interrupt: true);
+			if (!GetTree().Paused)
+			{
+				_pausedForApplication = true;
+				GetTree().Paused = true;
+			}
+		}
+		else if (what == NotificationApplicationResumed && _pausedForApplication)
+		{
+			_pausedForApplication = false;
+			GetTree().Paused = false;
 		}
 	}
 
@@ -185,7 +209,16 @@ public partial class GameSession : Node
 		// The menu stays up under the card until the scene changes; nothing on it may act meanwhile.
 		GetViewport().GuiReleaseFocus();
 		await CoverScreen();
-		GetTree().ChangeSceneToFile(GameplayScenePath);
+		// Keep drawing the depth card while resources load. Instantiate on the main thread.
+		if (ResourceLoader.LoadThreadedRequest(GameplayScenePath, "PackedScene") == Error.Ok)
+		{
+			while (ResourceLoader.LoadThreadedGetStatus(GameplayScenePath) == ResourceLoader.ThreadLoadStatus.InProgress)
+				await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+			if (ResourceLoader.LoadThreadedGet(GameplayScenePath) is PackedScene scene
+				&& GetTree().ChangeSceneToPacked(scene) == Error.Ok) return;
+		}
+		GD.PushError("Could not load the gameplay scene.");
+		ReturnToMenu();
 	}
 
 	/// <summary>

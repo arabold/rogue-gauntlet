@@ -42,8 +42,8 @@ public class CrossbowBoltTest
 		AssertBool(inventory.Load(triple).Success).IsTrue();
 		AssertObject(inventory.LoadedBolts).IsSame(triple);
 		AssertBool(hand.SecondActionKey.IsDisabled).IsFalse();
-		AssertString(hand.CostLabel.Text).IsEqual("1");
-		AssertObject(hand.AmmoIcon.Texture).IsSame(((CrossbowBolt)triple.Item).EffectIcon);
+		AssertString(hand.BoltCount.Text).IsEqual("1");
+		AssertObject(hand.EffectIcon.Texture).IsSame(((CrossbowBolt)triple.Item).EffectIcon);
 
 		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue();
 		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 6);
@@ -51,7 +51,7 @@ public class CrossbowBoltTest
 		AssertBool(harness.ExecuteCommand("secondary")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !inventory.Items.Contains(triple)); // spent as the shot starts
 		AssertObject(inventory.LoadedBolts).IsSame(frost);
-		AssertObject(hand.AmmoIcon.Texture).OverrideFailureMessage("the slot shows the next stack's effect")
+		AssertObject(hand.EffectIcon.Texture).OverrideFailureMessage("the slot shows the next stack's effect")
 			.IsSame(((CrossbowBolt)frost.Item).EffectIcon);
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.HealthComponent.CurrentHealth < 1000);
 
@@ -63,8 +63,8 @@ public class CrossbowBoltTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.BuffController.HasCondition(chilled));
 		AssertObject(inventory.LoadedBolts).IsNull();
 		AssertBool(hand.SecondActionKey.IsDisabled).IsTrue();
-		AssertString(hand.CostLabel.Text).IsEmpty();
-		AssertObject(hand.AmmoIcon.Texture).IsNull();
+		AssertString(hand.BoltCount.Text).IsEmpty();
+		AssertObject(hand.EffectIcon.Texture).IsNull();
 	}
 
 	[TestCase]

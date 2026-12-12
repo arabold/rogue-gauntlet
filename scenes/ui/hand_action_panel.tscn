@@ -1,22 +1,28 @@
-[gd_scene load_steps=5 format=3 uid="uid://bvyqk5m278bce"]
+[gd_scene load_steps=6 format=3 uid="uid://bvyqk5m278bce"]
 
 [ext_resource type="Script" path="res://scenes/ui/HandActionPanel.cs" id="1_hand"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="3_key"]
 [ext_resource type="Material" path="res://scenes/ui/item_icon.tres" id="4_halo"]
 
-[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "FirstActionCooldownBar", "SecondActionCooldownBar", "CostLabel", "AmmoIcon")]
+[ext_resource type="Script" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
+
+[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "Cooldown", "BoltCount", "EffectIcon")]
 custom_minimum_size = Vector2(88, 88)
 mouse_filter = 2
-theme_type_variation = &"SlotPanel"
+theme_type_variation = &"RoundSlotPanel"
 script = ExtResource("1_hand")
 Icon = NodePath("Icon")
-FirstActionKey = NodePath("KeyOverlay/FirstActionKey")
-SecondActionKey = NodePath("KeyOverlay/SecondActionKey")
-FirstActionCooldownBar = NodePath("KeyOverlay/FirstActionCooldownBar")
-SecondActionCooldownBar = NodePath("KeyOverlay/SecondActionCooldownBar")
-CostLabel = NodePath("CostContainer/Cost/CostLabel")
-AmmoIcon = NodePath("CostContainer/Cost/AmmoIcon")
+FirstActionKey = NodePath("KeyOverlay/Keys/FirstActionKey")
+SecondActionKey = NodePath("KeyOverlay/Keys/SecondActionKey")
+Cooldown = NodePath("Cooldown")
+BoltCount = NodePath("BadgeContainer/Badge/BoltCount")
+EffectIcon = NodePath("BadgeContainer/Badge/EffectIcon")
+
+[node name="Cooldown" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8_radial")
 
 [node name="Icon" parent="." instance=ExtResource("9_icon")]
 unique_name_in_owner = true
@@ -24,63 +30,49 @@ layout_mode = 2
 Overhang = 14.0
 
 
-[node name="KeyOverlay" type="Node2D" parent="."]
+[node name="KeyOverlay" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
 
-[node name="FirstActionKey" parent="KeyOverlay" instance=ExtResource("3_key")]
+[node name="Keys" type="HBoxContainer" parent="KeyOverlay"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_top = -16.0
+offset_bottom = 18.0
+mouse_filter = 2
+alignment = 1
+
+[node name="FirstActionKey" parent="KeyOverlay/Keys" instance=ExtResource("3_key")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 36)
-offset_left = -12.0
-offset_top = -26.0
-offset_right = 24.0
-offset_bottom = 10.0
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture = null
+custom_minimum_size = Vector2(34, 34)
+ActionBadge = true
+layout_mode = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="FirstActionCooldownBar" type="ProgressBar" parent="KeyOverlay"]
+[node name="SecondActionKey" parent="KeyOverlay/Keys" instance=ExtResource("3_key")]
 unique_name_in_owner = true
-offset_left = -8.0
-offset_top = 10.0
-offset_right = 20.0
-offset_bottom = 15.0
-theme_type_variation = &"ThinBar"
-show_percentage = false
-
-[node name="SecondActionKey" parent="KeyOverlay" instance=ExtResource("3_key")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 36)
-offset_left = 26.0
-offset_top = -26.0
-offset_right = 62.0
-offset_bottom = 10.0
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture = null
+custom_minimum_size = Vector2(34, 34)
+ActionBadge = true
+layout_mode = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SecondActionCooldownBar" type="ProgressBar" parent="KeyOverlay"]
-unique_name_in_owner = true
-offset_left = 30.0
-offset_top = 10.0
-offset_right = 58.0
-offset_bottom = 15.0
-theme_type_variation = &"ThinBar"
-show_percentage = false
-
-[node name="CostContainer" type="MarginContainer" parent="."]
+[node name="BadgeContainer" type="MarginContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 8
-size_flags_vertical = 8
+size_flags_vertical = 0
 mouse_filter = 2
 
-[node name="Cost" type="HBoxContainer" parent="CostContainer"]
+[node name="Badge" type="HBoxContainer" parent="BadgeContainer"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="AmmoIcon" type="TextureRect" parent="CostContainer/Cost"]
+[node name="EffectIcon" type="TextureRect" parent="BadgeContainer/Badge"]
 visible = false
 custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
@@ -90,7 +82,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CostLabel" type="Label" parent="CostContainer/Cost"]
+[node name="BoltCount" type="Label" parent="BadgeContainer/Badge"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4

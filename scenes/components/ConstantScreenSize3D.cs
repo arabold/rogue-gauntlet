@@ -36,6 +36,7 @@ public partial class ConstantScreenSize3D : Node
 		Camera3D camera = GetViewport().GetCamera3D();
 		if (camera == null || !IsInstanceValid(Target)) return;
 		float factor = camera.Projection == Camera3D.ProjectionType.Orthogonal ? camera.Size / ReferenceCameraSize : 1f;
+		factor *= GetTree().Root.ContentScaleFactor;
 		// Zoom changes only on input; an unchanged scale would still propagate a transform change every frame.
 		if (factor == _factor) return;
 		_factor = factor;
