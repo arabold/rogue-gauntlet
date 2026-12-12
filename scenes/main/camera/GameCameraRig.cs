@@ -81,6 +81,8 @@ public partial class GameCameraRig : Node
 	private void Orbit(float radians) =>
 		PhantomCamera.GlobalBasis = (new Basis(Vector3.Up, radians) * PhantomCamera.GlobalBasis).Orthonormalized();
 
+	private bool CanGesture => IsInstanceValid(_player) && !_player.IsDead && LoadingScreen.Instance?.IsCovering != true;
+
 	private int _first = -1, _second = -1;
 	private Vector2 _firstPoint, _secondPoint, _startSpan;
 	private bool _pinching, _twisting;
@@ -89,7 +91,7 @@ public partial class GameCameraRig : Node
 	public override void _UnhandledInput(InputEvent input)
 	{
 		if (input is not InputEventScreenTouch { Pressed: true, Canceled: false } touch
-			|| !IsInstanceValid(_player) || _player.IsDead || LoadingScreen.Instance?.IsCovering == true) return;
+			|| !CanGesture) return;
 		if (_first < 0)
 		{
 			_first = touch.Index;
@@ -120,17 +122,20 @@ public partial class GameCameraRig : Node
 			else if (touch.Index == _second) _second = -1;
 			return;
 		}
-		if (input is not InputEventScreenDrag drag || !IsInstanceValid(_player) || _player.IsDead
-			|| LoadingScreen.Instance?.IsCovering == true) return;
+		if (input is not InputEventScreenDrag drag || !CanGesture) return;
 		Vector2 previous = _secondPoint - _firstPoint;
 		if (drag.Index == _first) _firstPoint = drag.Position;
 		else if (drag.Index == _second) _secondPoint = drag.Position;
 		else return;
-		if (_second < 0) return;
+		if (_second >= 0) ApplyGesture(previous, _secondPoint - _firstPoint);
+	}
 
-		Vector2 span = _secondPoint - _firstPoint;
+	private void ApplyGesture(Vector2 previous, Vector2 span)
+	{
 		const float minimumSpan = 48f;
-		if (span.Length() < minimumSpan || previous.Length() < minimumSpan)
+		float distance = span.Length();
+		float previousDistance = previous.Length();
+		if (distance < minimumSpan || previousDistance < minimumSpan)
 		{
 			_startSpan = span;
 			_pinching = _twisting = false;
@@ -138,23 +143,29 @@ public partial class GameCameraRig : Node
 		}
 
 		// Independent thresholds let a pinch become a twist without lifting either finger.
-		float distance = span.Length();
-		float change = distance - _startSpan.Length();
 		const float pinchThreshold = 8f;
-		if (_pinching) SetZoom(Camera.Size * previous.Length() / distance);
-		else if (Mathf.Abs(change) > pinchThreshold)
+		if (_pinching) SetZoom(Camera.Size * previousDistance / distance);
+		else
 		{
-			_pinching = true;
-			SetZoom(Camera.Size * (_startSpan.Length() + Mathf.Sign(change) * pinchThreshold) / distance);
+			float start = _startSpan.Length();
+			float change = distance - start;
+			if (Mathf.Abs(change) > pinchThreshold)
+			{
+				_pinching = true;
+				SetZoom(Camera.Size * (start + Mathf.Sign(change) * pinchThreshold) / distance);
+			}
 		}
 
-		float twist = _startSpan.AngleTo(span);
-		float threshold = Mathf.DegToRad(Profile.TwistThresholdDegrees);
 		if (_twisting) Orbit(previous.AngleTo(span));
-		else if (Mathf.Abs(twist) > threshold)
+		else
 		{
-			_twisting = true;
-			Orbit(twist - Mathf.Sign(twist) * threshold);
+			float twist = _startSpan.AngleTo(span);
+			float threshold = Mathf.DegToRad(Profile.TwistThresholdDegrees);
+			if (Mathf.Abs(twist) > threshold)
+			{
+				_twisting = true;
+				Orbit(twist - Mathf.Sign(twist) * threshold);
+			}
 		}
 		CenterOnPlayer();
 	}

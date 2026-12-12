@@ -183,7 +183,7 @@ public partial class Level : Node, IDebugWorld
 		RestoreExploration(_savedExploration);
 	}
 
-	public void Generate() => GenerateAsync(null).GetAwaiter().GetResult();
+	public void Generate() => GenerateAsync(static () => Task.CompletedTask).GetAwaiter().GetResult();
 
 	/// <summary>Keep floor mutations on the main thread, with optional frame boundaries while covered.</summary>
 	internal async Task GenerateAsync(System.Func<Task> renderFrame)
@@ -206,9 +206,9 @@ public partial class Level : Node, IDebugWorld
 		ResourceCacheGuard.Settle();
 		try
 		{
-			if (renderFrame != null) await renderFrame();
+			await renderFrame();
 			await MapGenerator.GenerateMapAsync(true, renderFrame);
-			if (renderFrame != null) await renderFrame();
+			await renderFrame();
 		}
 		catch (System.InvalidOperationException error)
 		{

@@ -103,7 +103,12 @@ public partial class RunMenu : Control
 		const float header = 100, footer = 84;
 		if (Size.X <= 0 || Size.Y <= header + footer) return;
 		float scale = Mathf.Min(1f, Mathf.Min(Size.X / 1720f, (Size.Y - header - footer) / 768f));
-		foreach (RunMenuTab tab in new RunMenuTab[] { GearTab, PackTab, BuyTab, SellTab })
+		Fit(GearTab);
+		Fit(PackTab);
+		Fit(BuyTab);
+		Fit(SellTab);
+
+		void Fit(RunMenuTab tab)
 		{
 			tab.SetAnchorsPreset(LayoutPreset.TopLeft);
 			tab.Scale = Vector2.One * scale;
@@ -134,9 +139,7 @@ public partial class RunMenu : Control
 			if (GameSession.Instance?.SaveAndExit() != true) Notify("Save failed. Please try again.", false);
 		}
 		else if (IsOpen) CancelOrClose();
-		else if (GetTree().GetFirstNodeInGroup("player") is Player player && CanOpenFor(player))
-			Open(player, RunMenuPage.System);
-		else if (GameSession.Instance?.IsRunOver == true) GetTree().Quit();
+		else if (!TryOpen(RunMenuPage.System) && GameSession.Instance?.IsRunOver == true) GetTree().Quit();
 	}
 
 	public override void _ExitTree()
@@ -160,11 +163,7 @@ public partial class RunMenu : Control
 		{
 			RunMenuPage? page = @event.IsActionPressed(InventoryAction) ? RunMenuPage.Gear
 				: @event.IsActionPressed(PauseAction) ? RunMenuPage.System : null;
-			if (page is { } opened && GetTree().GetFirstNodeInGroup("player") is Player player && CanOpenFor(player))
-			{
-				Open(player, opened);
-				GetViewport().SetInputAsHandled();
-			}
+			if (page is { } requested && TryOpen(requested)) GetViewport().SetInputAsHandled();
 			return;
 		}
 
@@ -191,6 +190,14 @@ public partial class RunMenu : Control
 			return;
 		}
 		GetViewport().SetInputAsHandled();
+	}
+
+	/// <summary>Keyboard and system Back use the same active hero and pause rules.</summary>
+	private bool TryOpen(RunMenuPage page)
+	{
+		if (GetTree().GetFirstNodeInGroup("player") is not Player player || !CanOpenFor(player)) return false;
+		Open(player, page);
+		return true;
 	}
 
 	/// <summary>Opens the run's Gear tab when gameplay allows opening the menu.</summary>

@@ -18,7 +18,6 @@ public partial class Hud
 
 	private Control _touchLayout;
 	private VirtualJoystick _joystick;
-	private HBoxContainer _touchReadouts;
 	private VBoxContainer _quickItems;
 	private Control _interactButton;
 	private Control _badgeMenuCue;
@@ -36,17 +35,17 @@ public partial class Hud
 		_touchLayout.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		_touchLayout.Hide();
 
-		_touchReadouts = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
-		_touchLayout.AddChild(_touchReadouts);
+		var touchReadouts = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
+		_touchLayout.AddChild(touchReadouts);
 		foreach (Control readout in RunReadouts.GetChildren().OfType<Control>().ToArray())
 		{
-			readout.Reparent(_touchReadouts, false);
+			readout.Reparent(touchReadouts, false);
 			readout.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 		}
 
 		if (TouchMap != null)
 		{
-			var map = AddIconPanel(_touchReadouts, "Map", "map", UtilitySize);
+			var map = AddIconPanel(touchReadouts, "Map", "map", UtilitySize);
 			AddTouchTarget(map, activated: () =>
 			{
 				CloseQuickItems();
@@ -56,7 +55,7 @@ public partial class Hud
 
 		_quickItems = new VBoxContainer { Name = "QuickItems", MouseFilter = MouseFilterEnum.Ignore };
 		_touchLayout.AddChild(_quickItems);
-		var pouch = AddIconPanel(_touchReadouts, "QuickItemPouch", "pouch", UtilitySize);
+		var pouch = AddIconPanel(touchReadouts, "QuickItemPouch", "pouch", UtilitySize);
 		AddTouchTarget(pouch, activated: () => _quickItems.Visible = !_quickItems.Visible);
 		foreach (ActionContainer slot in QuickItems)
 		{
@@ -100,10 +99,10 @@ public partial class Hud
 			JoystickSize = 208,
 			TipSize = 74,
 			DeadzoneRatio = 0.12f,
-			ActionLeft = "touch_move_left",
-			ActionRight = "touch_move_right",
-			ActionUp = "touch_move_up",
-			ActionDown = "touch_move_down",
+			ActionLeft = InputComponent.TouchMoveLeft,
+			ActionRight = InputComponent.TouchMoveRight,
+			ActionUp = InputComponent.TouchMoveUp,
+			ActionDown = InputComponent.TouchMoveDown,
 			FocusMode = FocusModeEnum.None,
 		};
 		_touchLayout.AddChild(_joystick);
@@ -124,7 +123,7 @@ public partial class Hud
 		}
 
 		Resized += LayoutTouchControls;
-		_touchReadouts.Resized += LayoutTouchControls;
+		touchReadouts.Resized += LayoutTouchControls;
 		Callable.From(LayoutTouchControls).CallDeferred();
 
 		void LayoutTouchControls()
@@ -139,7 +138,7 @@ public partial class Hud
 
 			Vector2 upperRight = new(safe.End.X - 32, safe.Position.Y + 16);
 			Vitals.Position = safe.Position + new Vector2(32, 32);
-			_touchReadouts.Position = upperRight - new Vector2(_touchReadouts.Size.X, 0);
+			touchReadouts.Position = upperRight - new Vector2(touchReadouts.Size.X, 0);
 			_quickItems.Position = upperRight + new Vector2(-UtilitySize, UtilitySize + 8);
 
 			// Leave the pouch column clear even with a short safe area.
@@ -158,7 +157,6 @@ public partial class Hud
 	/// <summary>Refreshes touch eligibility across loading, focus changes and player lifecycle transitions.</summary>
 	public override void _Process(double delta)
 	{
-		if (_touchLayout == null) return;
 		bool active = _touchFocused && !_isPaused && !GetTree().Paused && IsVisibleInTree()
 			&& IsInstanceValid(_touchPlayer) && !_touchPlayer.IsDead && LoadingScreen.Instance?.IsCovering != true;
 		if (!active)
@@ -166,9 +164,12 @@ public partial class Hud
 			SuspendTouchInput();
 			return;
 		}
-		_touchLayout.Show();
-		if (_badgeMenuCue != null) _badgeMenuCue.Show();
-		_badgeTouch?.Show();
+		if (!_touchLayout.Visible)
+		{
+			_touchLayout.Show();
+			_badgeMenuCue?.Show();
+			_badgeTouch?.Show();
+		}
 		_interactButton.Visible = _touchPlayer.InteractionController?.HasActionableOffer == true
 			|| (IsInstanceValid(_interaction) && _interaction.IsActive);
 	}

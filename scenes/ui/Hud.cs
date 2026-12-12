@@ -36,6 +36,7 @@ public partial class Hud : Control
 		InteractionContainer.Visible = false;
 		DepthLabel.Visible = false;
 		ConfigureTouchLayout();
+		SetProcess(_touchLayout != null);
 
 		this.SubscribeUntilExit(
 			SignalBus.Instance,
@@ -108,9 +109,9 @@ public partial class Hud : Control
 	private void OnGamePaused(bool isPaused)
 	{
 		_isPaused = isPaused;
-		if (isPaused) SuspendTouchInput();
 		if (isPaused)
 		{
+			SuspendTouchInput();
 			foreach (Node child in GetChildren())
 			{
 				if (child is Control { Visible: true } control && control is not HudMessageFeed && control != InteractionContainer)

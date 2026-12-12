@@ -868,7 +868,7 @@ public partial class MapGenerator : Node3D
 	}
 
 	public void GenerateMap(bool includeGameplay = true) =>
-		GenerateMapAsync(includeGameplay, null).GetAwaiter().GetResult();
+		GenerateMapAsync(includeGameplay, static () => Task.CompletedTask).GetAwaiter().GetResult();
 
 	/// <summary>Only live travel yields. Editor previews and synchronous callers finish in one pass.</summary>
 	internal async Task GenerateMapAsync(bool includeGameplay, Func<Task> renderFrame)
@@ -898,7 +898,7 @@ public partial class MapGenerator : Node3D
 
 		// Step 1: Generate random rooms
 		var plan = GenerateRooms();
-		if (renderFrame != null) await renderFrame();
+		await renderFrame();
 		if (plan.Placements.Count == 0) return false;
 
 		// Gameplay needs both stairs. A crowded layout without an exit must be retried, never delivered as a dead end.
@@ -909,14 +909,14 @@ public partial class MapGenerator : Node3D
 		if (!ConnectRooms(plan)) return false;
 		DecorateCorridors();
 		Floor.FreezeDecorations();
-		if (renderFrame != null) await renderFrame();
+		await renderFrame();
 
 		// Step 2c: Cap permanent void. Exploration is the level's FloorDiscovery, started once the floor is handed off.
 		PlaceOcclusion();
 		Floor.SolidWalls = WallFootprints.Collect(WallGridMap, solidOnly: true)
 			.Select(box => CollisionOutlines.FromBox(WallGridMap.Transform * box).Polygon).ToList();
 		Floor.InteriorWallSegments = CollectInteriorWallSegments();
-		if (renderFrame != null) await renderFrame();
+		await renderFrame();
 
 		if (!includeGameplay)
 		{
@@ -929,7 +929,7 @@ public partial class MapGenerator : Node3D
 		// Step 3.1: Reachability over the finished geometry; everything placed from here on lands on reachable cells.
 		BuildWalkability();
 		PlaceIslandProps();
-		if (renderFrame != null) await renderFrame();
+		await renderFrame();
 
 		// Step 3a: Decide special encounters before anything else claims the floor.
 		if (!ResolveEncounters()) return false;
@@ -941,12 +941,12 @@ public partial class MapGenerator : Node3D
 		var placedPoints = new List<Vector3>(_accessPickupPoints);
 		if (!PlaceShops(placedPoints)) return false;
 		PlaceLoot(placedPoints);
-		if (renderFrame != null) await renderFrame();
+		await renderFrame();
 
 		// Step 4: The clearance grid monsters navigate on
 		BuildNavigation();
 		SurfaceFinish?.Apply(FloorContent);
-		if (renderFrame != null) await renderFrame();
+		await renderFrame();
 
 		// Step 5: Create enemy spawn points
 		GenerateEnemySpawnPoints();
