@@ -4,7 +4,6 @@
  "room": "fighting_pit",
  "seed": 3,
  "length": 9,
- "plates": false,
  "xray": false,
  "steps": [
   {

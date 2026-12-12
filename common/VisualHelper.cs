@@ -7,6 +7,10 @@ public static class VisualHelper
 {
 	// Existing 3D render layer 10 is reserved for debug presentation, outside world-only probes.
 	public const uint DebugRenderLayer = 1u << 9;
+	/// <summary>3D render layer 11: interface drawn in the world (prompts, monster names and health bars, notices), which
+	/// <see cref="VisualEffectsTool.InterfaceHidden"/> hides with the HUD. Damage numbers are action, not interface, and
+	/// stay on the default layer.</summary>
+	public const uint InterfaceRenderLayer = 1u << 10;
 	public const string MetaKey = "visual_helper";
 	public static void Mark(Node node) => node.SetMeta(MetaKey, true);
 	public static bool IsHelper(Node node) => node.HasMeta(MetaKey);

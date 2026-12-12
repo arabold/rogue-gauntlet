@@ -3,8 +3,12 @@
  "seed": 11,
  "depth": 20,
  "length": 10,
- "plates": false,
  "steps": [
+  {
+   "at": 0,
+   "do": "target",
+   "path": "stone_golem"
+  },
   {
    "at": 0,
    "do": "reveal"
@@ -106,14 +110,14 @@
    "seconds": 0.3
   },
   {
-   "at": 4.2,
+   "at": 2.8,
    "do": "camera",
-   "focus": "enemy",
-   "size": 7,
+   "focus": "between",
+   "size": 10,
    "yaw": 25,
-   "pitch": 34,
-   "lift": 2,
-   "seconds": 1.5
+   "pitch": 40,
+   "lift": 3,
+   "seconds": 1.0
   }
  ],
  "xray": false

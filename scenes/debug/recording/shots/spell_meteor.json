@@ -4,7 +4,6 @@
  "room": "hall",
  "seed": 3,
  "length": 6.5,
- "plates": false,
  "xray": false,
  "steps": [
   {

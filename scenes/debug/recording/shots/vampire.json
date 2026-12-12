@@ -4,7 +4,6 @@
  "room": "vampire_crypt",
  "seed": 3,
  "length": 10,
- "plates": false,
  "xray": false,
  "steps": [
   {

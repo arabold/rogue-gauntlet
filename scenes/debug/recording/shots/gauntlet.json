@@ -4,7 +4,6 @@
  "room": "pendulum_hall",
  "seed": 3,
  "length": 8,
- "plates": false,
  "steps": [
   {
    "at": 0,

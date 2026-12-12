@@ -72,7 +72,7 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
 - **`spawn` lands ahead of the hero**, along its facing: `teleport` and `face` first, or monsters spawn into walls and
   props and the camera sees their backs. In `vampire_crypt`, `teleport [-3,-3]` + `face [-1,-1]` gives front views.
 - **Camera `focus: enemy` follows the nearest monster**: a summoner (Medusa's snakes, the Demon's imps) drags the
-  frame onto its summons. Use a monster that summons nothing, or `between`.
+  frame onto its summons. Use a monster that summons nothing, `between`, or a `target` step naming the monster's scene (a boss among its escorts: `{"do": "target", "path": "stone_golem"}`).
 - **The arena turns monster AI off**: add `ai` to make them fight. For a roster tile also `hide_hero` (the model
   only) and `invulnerable`; the hero's light still lights the monster. Framing per monster (camera `size`/`lift`,
   pitch 30) is in `shots/roster_*.json`; record at 1920×1080 and the grid crops the middle.
@@ -80,7 +80,9 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
   cast on `secondary_action`; slow motion is `timescale`, eased, while the timeline keeps video time.
 - **Some casts miss**: Hailstorm did not cast and Stone Spears hit the wall in the teaser takes. Always check the
   sheet before cutting.
-- **Plates and x-ray**: `"plates": false` hides names and bars, `"xray": false` the outlines through walls.
+- **Re-recording on a newer build** repeats a take only if gameplay is unchanged: new encounters, AI or attack rules move the moments (Dec 2026: the dark corridor's monster, the sewer's slime and the boss's escorts changed). Keep the old takes, compare each clip's window old against new, and retime the cut where a moment moved.
+- **Plates and x-ray**: the hidden interface takes names, bars and interaction prompts ("Close Door") with it; `"plates": true` brings them back (a boss's name and bar), `"xray": false` hides the outlines through walls.
+- **One build can still drift**: in one of three runs the sewer's rats moved differently from 1.3 s on. Check every take on its sheet before cutting, and record again if a moment moved.
 
 ## Post pitfalls
 

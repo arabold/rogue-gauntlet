@@ -37,13 +37,13 @@ public partial class ShotRecorder : Node
 	/// <summary>Timeline seconds of video time; negative until the world has settled.</summary>
 	private double _clock = -1;
 	private int _next;
+	/// <summary>The monster scene the camera, walks and <c>hurt</c> look for, set by a <c>target</c> step; empty for any monster.</summary>
+	private string _target = "";
 	private readonly List<(double Until, StringName Action)> _held = [];
 	private (double Until, Vector3 Direction, bool TowardEnemy)? _walk;
 	/// <summary>Waypoints of a <c>goto</c> walk and the pace it walks them at.</summary>
 	private readonly List<Vector2> _route = [];
 	private float _routePace = 1;
-	/// <summary>Monster names and health bars, hidden every frame when the shot turns <see cref="Shot.Plates"/> off.</summary>
-	private readonly List<Node3D> _plates = [];
 	private GameCameraRig _rig;
 	/// <summary>The camera's pose once a <c>camera</c> step has taken it over from the rig's plain follow; null before.</summary>
 	private CameraPose? _pose;
@@ -54,8 +54,8 @@ public partial class ShotRecorder : Node
 	{
 		// Before the hero's input (CombatPhysics.Input), so a press made here is "just pressed" in this physics frame.
 		ProcessPhysicsPriority = CombatPhysics.Input - 40;
-		// After every plate's own process, which shows it again wherever the floor is revealed, and after the camera
-		// rig's follow but before the Phantom Camera host (300) copies the pose to the camera and adds hit shake.
+		// After the camera rig's follow but before the Phantom Camera host (300) copies the pose to the camera and adds
+		// hit shake.
 		ProcessPriority = 100;
 		// The timeline keeps running if something pauses the game, so a take always ends.
 		ProcessMode = ProcessModeEnum.Always;
@@ -71,10 +71,6 @@ public partial class ShotRecorder : Node
 		_shot.Steps = _shot.Steps.OrderBy(step => step.At).ToArray();
 		// Door, monster and loot outlines through walls read as stray shapes in footage; a shot may turn them off.
 		GameDebug.DoorXrayEnabled = GameDebug.MonsterXrayEnabled = GameDebug.LootXrayEnabled = _shot.Xray;
-		if (!_shot.Plates)
-		{
-			GetTree().NodeAdded += node => { if (node is Nameplate or FloatingHealthBar) _plates.Add((Node3D)node); };
-		}
 		if (_shot.World == "room")
 		{
 			_world = RoomScene.Instantiate();
@@ -126,6 +122,8 @@ public partial class ShotRecorder : Node
 			_clock = 0;
 			// The arena's practice dummy would stand in every shot of it.
 			foreach (Node target in _world.FindChildren("*", "", true, false).OfType<CombatPracticeTarget>()) target.QueueFree();
+			// The hidden interface takes the world's labels with it; a shot may draw them again.
+			if (_shot.Plates && GetViewport().GetCamera3D() is { } camera) camera.CullMask |= VisualHelper.InterfaceRenderLayer;
 			GD.Print($"SHOT_START frame={Engine.GetFramesDrawn()}");
 		}
 		else
@@ -199,6 +197,8 @@ public partial class ShotRecorder : Node
 				EnemyBase target = NearestEnemy();
 				target?.HealthComponent.TakeDamage(target.HealthComponent.MaxHealth * step.Strength);
 				break;
+			// Narrows "the nearest monster" to scenes whose path contains Path, such as a boss among its escorts; empty clears it.
+			case "target": _target = step.Path; break;
 			case "intent": player.InputController.PushIntent(Enum.Parse<PlayerIntent>(step.Action)); break;
 			case "spawn":
 				var monsters = _menu.GetTool<MonsterTool>();
@@ -236,8 +236,6 @@ public partial class ShotRecorder : Node
 
 	public override void _Process(double delta)
 	{
-		_plates.RemoveAll(plate => !IsInstanceValid(plate));
-		foreach (Node3D plate in _plates) plate.Visible = false;
 		if (_pose == null || _rig == null) return;
 
 		// The rig has just centred the view on the hero; this poses it for the shot instead.
@@ -371,7 +369,7 @@ public partial class ShotRecorder : Node
 	private EnemyBase NearestEnemy()
 	{
 		Vector3 hero = _menu.Player.GlobalPosition;
-		return GetTree().GetNodesInGroup("enemy").OfType<EnemyBase>().Where(enemy => !enemy.IsDead)
+		return GetTree().GetNodesInGroup("enemy").OfType<EnemyBase>().Where(enemy => !enemy.IsDead && enemy.SceneFilePath.Contains(_target))
 			.OrderBy(enemy => enemy.GlobalPosition.DistanceSquaredTo(hero)).FirstOrDefault();
 	}
 
@@ -400,8 +398,11 @@ public partial class ShotRecorder : Node
 		public string Room { get; set; } = "";
 		/// <summary>Quarter turns of a harness room.</summary>
 		public int Rotation { get; set; }
-		/// <summary>Whether monsters show their names and health bars; off keeps a busy frame readable.</summary>
-		public bool Plates { get; set; } = true;
+		/// <summary>
+		/// Whether the labels drawn in the world show (monster names and health bars, prompts over doors and chests),
+		/// which the hidden interface takes with it otherwise: on for a shot that wants a boss's name and health bar.
+		/// </summary>
+		public bool Plates { get; set; }
 		/// <summary>Whether doors, monsters and loot show through walls (<see cref="VisualEffectsTool"/>'s x-rays).</summary>
 		public bool Xray { get; set; } = true;
 		/// <summary>Seconds the timeline plays before the run quits.</summary>
@@ -415,7 +416,7 @@ public partial class ShotRecorder : Node
 		public double At { get; set; }
 		public string Do { get; set; } = "";
 		public bool On { get; set; } = true;
-		/// <summary>The item, spell or monster scene; <c>enemy</c> for a walk toward the nearest monster.</summary>
+		/// <summary>The item, spell or monster scene; <c>enemy</c> for a walk toward the nearest monster; part of a monster scene's path for <c>target</c>.</summary>
 		public string Path { get; set; } = "";
 		public string Action { get; set; } = "";
 		public double Seconds { get; set; } = 0.1;

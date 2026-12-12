@@ -13,6 +13,7 @@ script = ExtResource("2_screen")
 Target = NodePath("..")
 
 [node name="NameLabel" type="Label3D" parent="."]
+layers = 1024
 script = ExtResource("3_label")
 position = Vector3(0, 0.45, 0)
 billboard = 1

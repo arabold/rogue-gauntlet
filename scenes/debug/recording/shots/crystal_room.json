@@ -4,7 +4,6 @@
  "room": "crystal_cavern",
  "seed": 5,
  "length": 8,
- "plates": false,
  "steps": [
   {
    "at": 0,
