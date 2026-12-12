@@ -7,7 +7,6 @@
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="Script" uid="uid://dxnc8f13ftw8j" path="res://scenes/attacks/Projectile.cs" id="projectile"]
-[ext_resource type="Script" uid="uid://c7tf2abaiqks1" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
 [ext_resource type="Shader" uid="uid://djex58hc8277j" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="ribbon_shader"]
 
 [sub_resource type="SphereShape3D" id="hit_shape"]
@@ -67,6 +66,10 @@ shader_parameter/effect_fade = 1.0
 shader_parameter/animation_speed = 1.0
 shader_parameter/closed_loop = false
 
+[sub_resource type="Curve" id="trail_taper"]
+_data = [Vector2(0, 1), 0.0, -0.96, 0, 1, Vector2(1, 0.04), -0.96, 0.0, 1, 0]
+point_count = 2
+
 [node name="MagicMissile" type="Node3D"]
 script = ExtResource("projectile")
 Speed = 24.0
@@ -105,15 +108,13 @@ light_energy = 2.4
 light_specular = 0.85
 omni_range = 4.0
 
-[node name="Trail" type="MeshInstance3D" parent="."]
+[node name="Trail" type="Trail3D" parent="."]
 layers = 64
 material_override = SubResource("ribbon_material")
-script = ExtResource("ribbon")
-Target = NodePath("..")
-MaxPoints = 20
-PointSpacing = 0.07
-Width = 0.18
-TailWidthScale = 0.04
-MeshUpdateInterval = 0.025
-PointLifetime = 0.5
-MaxLength = 1.45
+cast_shadow = 0
+limit_mode = 1
+max_length = 1.45
+width = 0.18
+width_curve = SubResource("trail_taper")
+tiling_mode = 0
+min_section_length = 0.07

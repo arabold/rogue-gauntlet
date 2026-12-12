@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://cj6krbwbwd1uc" path="res://scenes/magic/water/ice_impact.tscn" id="impact"]
 [ext_resource type="Material" uid="uid://dia3x2krrpqns" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Script" uid="uid://c7tf2abaiqks1" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
 [ext_resource type="Texture2D" uid="uid://caarfli5qlpsq" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Shader" uid="uid://d14o23eb1caq8" path="res://scenes/magic/water/ice_trail.gdshader" id="trail_shader"]
@@ -56,6 +55,14 @@ color_ramp = ExtResource("spark_life")
 [sub_resource type="QuadMesh" id="spark_mesh"]
 size = Vector2(0.12, 0.12)
 
+[sub_resource type="Curve" id="trail_taper"]
+_data = [Vector2(0, 1), 0.0, -0.9, 0, 1, Vector2(1, 0.1), -0.9, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="hot_trail_taper"]
+_data = [Vector2(0, 1), 0.0, -0.94, 0, 1, Vector2(1, 0.06), -0.94, 0.0, 1, 0]
+point_count = 2
+
 [node name="IceLance" type="Node3D" node_paths=PackedStringArray("Timeline", "Core", "DirectionalVisual", "Shell", "Trails", "Sparks")]
 script = ExtResource("ball")
 Timeline = NodePath("Timeline")
@@ -82,31 +89,25 @@ material_override = ExtResource("ice_shell_material")
 cast_shadow = 0
 mesh = SubResource("shell_mesh")
 
-[node name="Trail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
+[node name="Trail" type="Trail3D" parent="."]
 material_override = SubResource("trail_material")
 cast_shadow = 0
-script = ExtResource("ribbon")
-Target = NodePath("..")
-MaxPoints = 60
-PointSpacing = 0.08
-Width = 0.45
-TailWidthScale = 0.1
-MeshUpdateInterval = 0.025
-PointLifetime = 1.5
-MaxLength = 4.72
+limit_mode = 1
+max_length = 4.72
+width = 0.45
+width_curve = SubResource("trail_taper")
+tiling_mode = 0
+min_section_length = 0.08
 
-[node name="HotTrail" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Target")]
+[node name="HotTrail" type="Trail3D" parent="."]
 material_override = SubResource("hot_trail_material")
 cast_shadow = 0
-script = ExtResource("ribbon")
-Target = NodePath("..")
-MaxPoints = 60
-PointSpacing = 0.08
-Width = 0.18
-TailWidthScale = 0.06
-MeshUpdateInterval = 0.025
-PointLifetime = 1.5
-MaxLength = 4.72
+limit_mode = 1
+max_length = 4.72
+width = 0.18
+width_curve = SubResource("hot_trail_taper")
+tiling_mode = 0
+min_section_length = 0.08
 
 [node name="Sparks" type="GPUParticles3D" parent="."]
 material_override = ExtResource("mote_material_res")

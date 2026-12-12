@@ -2,7 +2,6 @@
 
 [ext_resource type="Material" path="res://scenes/effects/movement/dash_streak_material.tres" id="dash_material"]
 [ext_resource type="Shader" uid="uid://3kdwki0we41f" path="res://scenes/effects/movement/dust_puff.gdshader" id="dust_shader"]
-[ext_resource type="Script" uid="uid://c7tf2abaiqks1" path="res://scenes/effects/RibbonTrail.cs" id="ribbon_script"]
 [ext_resource type="Script" uid="uid://b5rbdg1ew8c31" path="res://scenes/components/MovementEffectsComponent.cs" id="script"]
 
 [sub_resource type="Curve" id="dust_alpha_curve_data"]
@@ -36,6 +35,10 @@ shader = ExtResource("dust_shader")
 material = SubResource("dust_material")
 size = Vector2(0.35, 0.35)
 
+[sub_resource type="Curve" id="streak_taper"]
+_data = [Vector2(0, 1), 0.0, -0.88, 0, 1, Vector2(1, 0.12), -0.88, 0.0, 1, 0]
+point_count = 2
+
 [node name="MovementEffectsComponent" type="Node3D" node_paths=PackedStringArray("Dust", "Streak", "ScreenVisibility")]
 script = ExtResource("script")
 Dust = NodePath("Dust")
@@ -48,11 +51,13 @@ visibility_aabb = AABB(-20, -2, -20, 40, 8, 40)
 process_material = SubResource("dust_process")
 draw_pass_1 = SubResource("dust_quad")
 
-[node name="Streak" type="MeshInstance3D" parent="."]
+[node name="Streak" type="Trail3D" parent="."]
 material_override = ExtResource("dash_material")
 cast_shadow = 0
-script = ExtResource("ribbon_script")
-TailWidthScale = 0.12
+emitting = false
+width_curve = SubResource("streak_taper")
+tiling_mode = 0
+min_section_length = 0.06
 
 [node name="ScreenVisibility" type="VisibleOnScreenNotifier3D" parent="."]
 aabb = AABB(-1, -0.15, -1, 2, 2.4, 2)

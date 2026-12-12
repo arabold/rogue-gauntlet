@@ -10,7 +10,8 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 	[Export] public GpuParticles3D Dust { get; set; }
 	[Export(PropertyHint.Layers3DPhysics)] public uint GroundMask { get; set; } = 513;
 	[Export] public DodgeComponent Dodge { get; set; }
-	[Export] public RibbonTrail Streak { get; set; }
+	/// <summary>The dodge's streak. It trails this node, so it emits only while a dodge travels.</summary>
+	[Export] public Trail3D Streak { get; set; }
 	[Export] public VisibleOnScreenNotifier3D ScreenVisibility { get; set; }
 	private bool _enabled = true;
 	[Export]
@@ -64,10 +65,8 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		}
 		if (Streak != null)
 		{
-			VisualHelper.Mark(Streak);
-			Streak.MaxPoints = 16;
-			ConfigureStreak(0, 0);
-			Streak.End();
+			ConfigureStreak(0);
+			Streak.Emitting = false;
 		}
 		if (ScreenVisibility != null) VisualHelper.Mark(ScreenVisibility);
 		if (Dodge != null)
@@ -178,31 +177,26 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 			if (direction != Vector3.Zero) _dashDirection = direction;
 			EmitDust(Profile.DashPuffCount, _dashOrigin, -_dashDirection);
 			_dashTravelled = true;
-			Streak?.Begin();
-			Streak?.Sample(_dashOrigin);
+			StartStreak();
 			_dashPending = false;
 		}
 
 		if (DodgeTravelIsActive() && hasTravel)
 		{
 			_dashTravelled = true;
-			if (direction != Vector3.Zero)
-			{
-				_dashDirection = direction;
-				Streak?.Sample(Actor.GlobalPosition);
-			}
+			if (direction != Vector3.Zero) _dashDirection = direction;
 			return;
 		}
 
 		if (_dashTravelled && (_dashEnded || !DodgeTravelIsActive() || !hasTravel))
 		{
 			if (CanFinishDash()) EmitDust(Profile.RunPuffCount, Actor.GlobalPosition, -_dashDirection);
-			Streak?.End();
+			StopStreak(clear: false);
 			ResetDashState();
 		}
 		else if (_dashEnded && !_dashTravelled)
 		{
-			Streak?.End();
+			StopStreak(clear: false);
 			ResetDashState();
 		}
 	}
@@ -215,7 +209,7 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 
 	private void OnDodgeStarted(Vector3 direction)
 	{
-		ConfigureStreak(Dodge?.DodgeDef?.Distance ?? 0, Dodge?.DodgeDef?.TravelDuration ?? 0);
+		ConfigureStreak(Dodge?.DodgeDef?.TravelDuration ?? 0);
 		_dashPending = true;
 		_dashTravelled = false;
 		_dashEnded = false;
@@ -223,16 +217,33 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		_dashDirection = direction.Normalized();
 		if (_dashDirection.IsZeroApprox()) _dashDirection = Movement.LookAtDirection;
 		ResetRunningState();
+		// From the spot the dodge leaves: its travel only shows a tick later, a stride away.
+		if (IsValidRuntime() && CanPresent() && Actor.IsOnFloor()) StartStreak();
 	}
 
-	/// <summary>Matches the ribbon's range and fade time to the authored dodge while preserving its size-based profile.</summary>
-	private void ConfigureStreak(float dashDistance, float travelDuration)
+	/// <summary>Holds the whole path of the authored dodge until it ends, then lets it retire over the profile's lifetime.</summary>
+	private void ConfigureStreak(float travelDuration)
 	{
 		if (Streak == null || !GodotObject.IsInstanceValid(Streak) || Profile == null) return;
-		Streak.MaxLength = Mathf.Max(Profile.StreakLength * Profile.SizeScale, dashDistance);
-		Streak.PointLifetime = Mathf.Max(Profile.StreakLifetime, travelDuration + Profile.StreakLifetime);
+		Streak.Lifetime = travelDuration + Profile.StreakLifetime;
 		Streak.Width = Profile.StreakWidth * Profile.SizeScale;
-		Streak.PointSpacing = Mathf.Max(0.06f, Streak.MaxLength / (Streak.MaxPoints - 1f));
+	}
+
+	/// <summary>
+	/// Starts a fresh streak here. A Trail3D whose emission was off for at least a frame drops its old path when it
+	/// turns back on, so a new dodge never joins the last one's.
+	/// </summary>
+	private void StartStreak()
+	{
+		if (Streak != null && GodotObject.IsInstanceValid(Streak)) Streak.Emitting = true;
+	}
+
+	/// <summary>Stops extending the streak; the path left behind retires on its own unless <paramref name="clear"/>.</summary>
+	private void StopStreak(bool clear)
+	{
+		if (Streak == null || !GodotObject.IsInstanceValid(Streak)) return;
+		Streak.Emitting = false;
+		if (clear) Streak.Clear();
 	}
 
 	private void OnDodgeEnded()
@@ -324,7 +335,7 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 	private void CancelDash(bool clearTrail)
 	{
 		ResetDashState();
-		if (clearTrail) Streak?.Clear(); else Streak?.End();
+		StopStreak(clearTrail);
 	}
 
 	/// <summary>Clears pending cues and visual tails after a reset, relocation or pool transition.</summary>

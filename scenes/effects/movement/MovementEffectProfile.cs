@@ -18,6 +18,6 @@ public partial class MovementEffectProfile : Resource
 	[Export(PropertyHint.Range, "0,24,1")] public int DashPuffCount { get; set; } = 7;
 	[Export(PropertyHint.Range, "1,128,1")] public int ParticleCapacity { get; set; } = 64;
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float StreakWidth { get; set; } = 0.3f;
-	[Export(PropertyHint.Range, "0.1,4,0.1")] public float StreakLength { get; set; } = 1.2f;
+	/// <summary>How long the streak outlasts the dodge's travel before its path has retired.</summary>
 	[Export(PropertyHint.Range, "0.05,1,0.05")] public float StreakLifetime { get; set; } = 0.12f;
 }
