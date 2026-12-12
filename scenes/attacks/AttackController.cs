@@ -464,25 +464,39 @@ public partial class AttackController : Node, IParryInterruptible
 		if (step.Completed) FinishAttack(false);
 	}
 
-	/// <summary>Trace cosmetics through intermediate poses, keeping collision independent of animation geometry.</summary>
+	/// <summary>
+	/// Trace the blade through the poses of this tick's slice of the contact window, keeping collision independent of
+	/// animation geometry. One pose per animation key is enough: the swoosh curves through them, and denser poses only
+	/// trace the clip's linear interpolation between keys. A tick that crosses one key or less uses the pose it already set.
+	/// </summary>
 	private void SampleSwoosh(Transform3D frame, float previous)
 	{
 		float start = _currentAttack.HitWindowStart, end = _currentAttack.HitWindowEnd;
 		float window = Mathf.Max(.0001f, end - start);
-		if (_swoosh.FollowsWeapon && _preparedAttack.Playback != null)
+		var playback = _preparedAttack.Playback;
+		if (!_swoosh.FollowsWeapon || playback == null)
 		{
-			float from = Mathf.Max(previous, start), to = Mathf.Min(_elapsedTime, end);
-			int steps = Mathf.Clamp(Mathf.CeilToInt((to - from) / (float)_preparedAttack.Duration * 60), 1, 32);
-			for (int i = 0; i <= steps; i++)
-			{
-				float time = Mathf.Lerp(from, to, (float)i / steps);
-				AnimationComponent.Sample(_preparedAttack.Playback, time / _preparedAttack.Duration);
-				_swoosh.Sample(frame, (time - start) / window);
-			}
-			AnimationComponent.Sample(_preparedAttack.Playback, _elapsedTime / _preparedAttack.Duration);
-			_swoosh.RefreshWeaponPose();
+			_swoosh.Sample(frame, (_elapsedTime - start) / window);
+			return;
 		}
-		else _swoosh.Sample(frame, (_elapsedTime - start) / window);
+		double duration = _preparedAttack.Duration;
+		float from = Mathf.Max(previous, start), to = Mathf.Min(_elapsedTime, end);
+		int steps = Mathf.Clamp(Mathf.CeilToInt((float)playback.KeysBetween(from / duration, to / duration)), 1, 32);
+		// The tick already posed the actor at its own time; any other sample poses it there again afterwards.
+		bool posed = true;
+		for (int i = _swoosh.TrailSampleCount == 0 ? 0 : 1; i <= steps; i++)
+		{
+			float time = i == steps ? to : Mathf.Lerp(from, to, (float)i / steps);
+			if (time != _elapsedTime || !posed)
+			{
+				AnimationComponent.Sample(playback, time / duration);
+				posed = time == _elapsedTime;
+			}
+			_swoosh.Sample(frame, (time - start) / window);
+		}
+		if (posed) return;
+		AnimationComponent.Sample(playback, _elapsedTime / duration);
+		_swoosh.RefreshWeaponPose();
 	}
 
 	private void CloseContact()
