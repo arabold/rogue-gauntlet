@@ -16,6 +16,10 @@
     "rocks": 10,
     "rim_pebbles": 8,
     "steps": 28,
+    "floor": {
+      "family": "dungeon/floor_cave",
+      "slot": "ground"
+    },
     "liquid_slot": "water",
     "bank_slot": "bank",
     "bed_slot": "bed",

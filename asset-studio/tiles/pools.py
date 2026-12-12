@@ -15,6 +15,7 @@ import manifold3d as mf
 import numpy as np
 
 from core import kit
+from core.color_math import ramp_coordinates
 from core.export import corner_normals
 from tiles import dressing, kaykit, overlays
 from tiles.geometry import box, ground_slab, rng, rock, smoothstep
@@ -122,6 +123,25 @@ def basin_outline(heights, limit, step=.02, tolerance=.04):
     if any(np.abs(polygon).max() < HALF - 1e-3 for polygon in polygons):
         raise ValueError("A shore basin must reach a tile edge")
     return [[[round(float(a), 4), round(float(b), 4)] for a, b in polygon] for polygon in polygons]
+
+
+def rim_shading(floor, looks, bank_slot, heights, ups, rim_top, below):
+    """Ramp positions of corners shaded as the floor a shore's dry rim continues, and where the bank's ramp starts.
+
+    `floor` is that floor family's slot and shading height range, which the tile workflow resolves from the recipe's
+    `design.floor`; `looks` holds both slots' swatch ranges. Shaded this way, the rim samples exactly the atlas texels
+    of the floor's own ground, so the two read as one surface. The bank's gradient toward the bed starts at the rim's
+    shade, so no band shows where they meet; `below`, the bank's position just under the rim, must stay darker."""
+    ground, bank = looks[floor["slot"]], looks[bank_slot]
+    if ground.get("swatch") != bank.get("swatch") or "range" not in ground or "range" not in bank:
+        raise ValueError(f"The shore's {bank_slot} and the floor's {floor['slot']} must share one swatch, each with a range")
+    # The rim is level: one shade, the floor's ground at the rim's height, which the bank starts from.
+    flat_t = float(ramp_coordinates(np.array([rim_top]), np.ones(1), floor["height_range"])[0])
+    (g0, g1), (b0, b1) = ground["range"], bank["range"]
+    start = (g0 + flat_t * (g1 - g0) - b0) / (b1 - b0)
+    if not 0 <= start <= below:
+        raise ValueError(f"The floor's {floor['slot']} shade falls outside the top of the shore's {bank_slot} range")
+    return ramp_coordinates(heights, ups, floor["height_range"]), start
 
 
 def _smin(a, b, k):
@@ -251,7 +271,16 @@ def shore(design, piece, variant, family):
         vy = terrain.verts[terrain.faces][:, :, 1]
         marks_y = [bed_y, level - .14, level + .08, rim_top - .055, rim_top]
         marks_t = [.95, .78, .56, .24, .05]
-        terrain.uv_t = np.interp(vy, marks_y, marks_t)
+        floor = design.get("floor")
+        if floor:
+            # The level dry rim continues the floor around the pool: it takes that floor's slot and shading.
+            rim_t, marks_t[-1] = rim_shading(floor, design["looks"], bank_slot, vy, terrain.normals[:, :, 1], rim_top,
+                                             marks_t[-2])
+            dry = np.all(vy >= rim_top - 1e-9, axis=1)
+            terrain.slots[dry] = floor["slot"]
+            terrain.uv_t = np.where(dry[:, None], rim_t, np.interp(vy, marks_y, marks_t))
+        else:
+            terrain.uv_t = np.interp(vy, marks_y, marks_t)
     parts = [terrain]
 
     # Chunky faceted shoreline rocks and dry-rim pebbles, kept strictly inside the tile footprint and y <= TOP.

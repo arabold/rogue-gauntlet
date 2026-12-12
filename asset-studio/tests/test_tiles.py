@@ -273,6 +273,36 @@ class TileGeometryTest(unittest.TestCase):
         self.assertGreaterEqual(flat_bank[:, 1].min(), 0.0)
         self.assertLessEqual(flat_bank[:, 1].max(), 0.25)
 
+    def test_lake_rim_and_bank_top_sample_the_cave_floor_they_continue(self):
+        from core import mesh
+        from core.export import dungeon_atlas, export_static
+
+        def level_corners(key, piece, height):
+            """Atlas v of every exported corner lying level at `height`."""
+            family = workflow.Family(key)
+            data = family.recipe()
+            colors = family.colors(data)
+            with tempfile.TemporaryDirectory() as tmp:
+                glb = Path(tmp) / "tile.glb"
+                export_static(str(glb), "tile", family.build_piece(data, piece, "A"), colors,
+                              materials=family.looks(data, colors), crease=30.0, height_range=workflow.HEIGHT_RANGE[data["kind"]],
+                              shared_atlas=dungeon_atlas(export_dir=data["export"]["folder"]))
+                g, _, acc = mesh.read_glb(str(glb))
+            corners = []
+            for prim in g["meshes"][0]["primitives"]:
+                index = acc(prim["indices"]).ravel()
+                position, normal, uv = (acc(prim["attributes"][name])[index] for name in ("POSITION", "NORMAL", "TEXCOORD_0"))
+                corners.append(uv[np.isclose(position[:, 1], height, atol=1e-6) & (normal[:, 1] > .999), 1])
+            return np.concatenate(corners)
+
+        lake = workflow.Family("dungeon/floor_lake").recipe()
+        # The cave ground's seam band lies level at the lake rim's height, so tiles meeting there must sample one texel row.
+        cave = level_corners("dungeon/floor_cave", "large", lake["design"]["rim_top"])
+        rim = level_corners("dungeon/floor_lake", "corner", lake["design"]["rim_top"])
+        self.assertGreater(len(cave), 100)
+        self.assertGreater(len(rim), 100)
+        self.assertTrue(np.allclose(rim, np.median(cave), atol=1e-6), "lake rim or bank top strays from the cave floor's shade")
+
     def test_dungeon_palette_supports_semantic_swatches_without_rgb_colors(self):
         from core import kit, mesh
         from core.export import dungeon_atlas, export_static
@@ -341,7 +371,9 @@ class TileGeometryTest(unittest.TestCase):
             for piece in ("edge", "corner", "inner_corner", "runner", "runner_end"):
                 with self.subTest(key=key, piece=piece):
                     built = family.build_piece(recipe, piece, "A")
-                    bank = built.verts[built.faces][built.slots == recipe["design"]["bank_slot"]]
+                    # The ground: the bank and, where the recipe names the floor it continues, its dry rim.
+                    terrain = [recipe["design"]["bank_slot"], recipe["design"].get("floor", {}).get("slot")]
+                    bank = built.verts[built.faces][np.isin(built.slots, terrain)]
                     bank = bank.reshape(-1, 3)
                     within = np.all(np.abs(bank[:, [0, 2]]) < pools.HALF - .05, axis=1)
                     dry = bank[within & (bank[:, 1] > limit + .03)][:, [0, 2]]

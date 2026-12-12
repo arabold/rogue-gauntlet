@@ -166,6 +166,10 @@ class Family:
         is_dungeon = data.get("palette") == "dungeon"
         slots = set(colors) | (set(recipe_materials) | set(decor_materials) if is_dungeon else set())
         looks = {}
+        if (floor := self.floor_look(data)) is not None:
+            if floor[0] in slots:
+                raise ValueError(f"{self.key}: slot {floor[0]} is the floor's (design.floor); do not define it here")
+            looks[floor[0]] = floor[1]
         for slot in slots:
             # Matte like KayKit's dungeon material once imported (`assets/kaykit_matte_import.gd`): no metal, roughness 0.85.
             spec = {"metallic": 0.0, "roughness": .85, "crease": 30.0, **decor_materials.get(slot, {}),
@@ -187,8 +191,29 @@ class Family:
             looks[slot] = spec
         return looks
 
+    def floor_look(self, data):
+        """`(slot, look, shading height range)` of the floor slot a recipe's `design.floor` (`{"family", "slot"}`) names,
+        or None. A shore's dry rim continues that floor, so it takes the floor family's own material and shading."""
+        ref = data.get("design", {}).get("floor")
+        if ref is None:
+            return None
+        floor = Family(ref["family"])
+        floor_data = floor.recipe()
+        look = floor.looks(floor_data, floor.colors(floor_data)).get(ref["slot"])
+        if look is None:
+            raise ValueError(f"{self.key}: design.floor {ref['family']} has no slot {ref['slot']}")
+        return ref["slot"], look, HEIGHT_RANGE[floor_data["kind"]]
+
+    def design(self, data):
+        """The design a style builder reads: the recipe's own, with a `floor` resolved to its slot and shading height
+        range plus the family's `looks`, whose swatch ranges place the floor's shade on the family's own ramps."""
+        design = data.get("design", {})
+        if (floor := self.floor_look(data)) is None:
+            return design
+        return {**design, "floor": {"slot": floor[0], "height_range": floor[2]}, "looks": self.looks(data, self.colors(data))}
+
     def build_piece(self, data, piece, variant):
-        return KINDS[data["kind"]][data["style"]](data.get("design", {}), piece, variant, self.key)
+        return KINDS[data["kind"]][data["style"]](self.design(data), piece, variant, self.key)
 
     def build(self):
         """Stage every tile of the family, then validate each one and the shared seams."""
@@ -278,7 +303,10 @@ class Family:
         return report
 
     def inputs(self):
-        return {str(self.path.relative_to(REPO)): digest(self.path), **_shared_tile_inputs()}
+        """Digests of what a build reads: the recipe, the floor recipe its `design.floor` names, and the builders."""
+        floor = json.loads(self.path.read_text()).get("design", {}).get("floor")
+        recipes = [self.path, *([Family(floor["family"]).path] if floor else [])]
+        return {**{str(p.relative_to(REPO)): digest(p) for p in recipes}, **_shared_tile_inputs()}
 
     def fingerprint(self, inputs=None):
         """Shared Studio inputs plus the tile builders, which the shared fingerprint does not cover."""
