@@ -134,7 +134,7 @@ shape = SubResource("BoxShape3D_transition_blocker")
 [node name="Enclosure" type="GridMap" parent="."]
 position = Vector3(0, -4, 0)
 mesh_library = ExtResource("6_jkn5o")
-cell_size = Vector3(1, 1, 1)
+cell_size = Vector3(1.115, 1, 1)
 cell_center_x = false
 cell_center_y = false
 cell_center_z = false
