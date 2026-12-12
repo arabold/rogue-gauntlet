@@ -14,10 +14,6 @@ public static class SaveService
 	internal static string SaveDirectory { get; set; } = "user://saves";
 	/// <summary>Suffix of the half-written file an atomic write replaces its slot with.</summary>
 	private const string TemporarySuffix = ".tmp";
-	private static readonly JsonSerializerOptions JsonOptions = new()
-	{
-		WriteIndented = true,
-	};
 
 	public static string GetSlotPath(int slotId)
 	{
@@ -71,7 +67,7 @@ public static class SaveService
 		{
 			throw new JsonException("Incompatible save version. Start a new run; development saves are not migrated.");
 		}
-		var save = JsonSerializer.Deserialize<SaveGame>(json, JsonOptions);
+		var save = JsonSerializer.Deserialize(json, SaveJsonContext.Default.SaveGame);
 		save?.Player?.Actions?.ValidateCombatTimers();
 		return save;
 	}
@@ -84,7 +80,7 @@ public static class SaveService
 		{
 			EnsureSaveDirectory();
 			string path = ProjectSettings.GlobalizePath(GetSlotPath(saveGame.SlotId));
-			string json = JsonSerializer.Serialize(saveGame, JsonOptions);
+			string json = JsonSerializer.Serialize(saveGame, SaveJsonContext.Default.SaveGame);
 			WriteAtomically(path, json);
 			return true;
 		}

@@ -4,8 +4,7 @@ using System.Linq;
 
 /// <summary>
 /// The in-run readouts, one job per corner: the hero's level, health, mana and XP top left; the run's depth and gold top
-/// right; the message feed bottom center; the hands and quick slots bottom right. The bottom-left corner stays empty
-/// for a touch screen's steering stick. Everything is bare text and bars on the game, with no panels.
+/// right; the message feed bottom center; and both desktop and touch arrangements for the action slots.
 /// </summary>
 public partial class Hud : Control
 {
@@ -14,7 +13,7 @@ public partial class Hud : Control
 	[Export] public ProgressBar ManaBar { get; set; }
 	[Export] public Label ManaLabel { get; set; }
 	/// <summary>Progress through the hero's current level.</summary>
-	[Export] public ProgressBar XpBar { get; set; }
+	[Export] public LevelShield LevelBadge { get; set; }
 	[Export] public Label LevelLabel { get; set; }
 	[Export] public Label GoldLabel { get; set; }
 	/// <summary>The floor's depth; hidden where no floor is loaded, as in the combat arena.</summary>
@@ -36,6 +35,19 @@ public partial class Hud : Control
 	{
 		InteractionContainer.Visible = false;
 		DepthLabel.Visible = false;
+		ConfigureTouchLayout();
+		SetProcess(_touchLayout != null);
+		SetProcessInput(_touchLayout == null);
+		if (_touchLayout == null && KeyBinding.GamepadActive) UpdateShortcuts();
+		if (_touchLayout == null && TouchRunMenu != null)
+		{
+			LevelBadge.MouseFilter = MouseFilterEnum.Stop;
+			LevelBadge.GuiInput += input =>
+			{
+				if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+					TouchRunMenu.OpenFromHud(_touchPlayer);
+			};
+		}
 
 		this.SubscribeUntilExit(
 			SignalBus.Instance,
@@ -61,6 +73,19 @@ public partial class Hud : Control
 		}
 	}
 
+	public override void _Input(InputEvent input)
+	{
+		KeyBinding.TrackInput(input);
+		if (MainHand.FirstActionKey.UseGamepad != KeyBinding.GamepadActive) UpdateShortcuts();
+	}
+
+	private void UpdateShortcuts()
+	{
+		MainHand.FirstActionKey.UseGamepad = MainHand.SecondActionKey.UseGamepad = KeyBinding.GamepadActive;
+		OffHand.FirstActionKey.UseGamepad = KeyBinding.GamepadActive;
+		foreach (var item in QuickItems) item.Shortcut.UseGamepad = KeyBinding.GamepadActive;
+	}
+
 	private void OnLevelLoaded(Level level)
 	{
 		DepthLabel.Text = $"Depth {level.Depth}";
@@ -70,6 +95,10 @@ public partial class Hud : Control
 	private void OnPlayerSpawned(Player player)
 	{
 		OnPlayerStatsChanged(player.Stats);
+		SuspendTouchInput();
+		_touchPlayer = player;
+		if (player.InteractionController != null)
+			player.InteractionController.ShowActionBinding = _touchLayout == null;
 		_unsubscribeInteraction();
 		_interaction = player?.InteractionComponent;
 		_unsubscribeInteraction = this.SubscribeUntilExit(
@@ -106,6 +135,7 @@ public partial class Hud : Control
 		_isPaused = isPaused;
 		if (isPaused)
 		{
+			SuspendTouchInput();
 			foreach (Node child in GetChildren())
 			{
 				if (child is Control { Visible: true } control && control is not HudMessageFeed && control != InteractionContainer)
@@ -122,6 +152,7 @@ public partial class Hud : Control
 				if (IsInstanceValid(control)) control.Visible = true;
 			}
 			_hiddenForPause.Clear();
+			if (_touchLayout == null) UpdateShortcuts();
 		}
 		RefreshInteraction();
 	}
@@ -162,8 +193,8 @@ public partial class Hud : Control
 	{
 		var (gained, needed) = stats.LevelProgress;
 		LevelLabel.Text = stats.XpLevel.ToString();
-		XpBar.MaxValue = Mathf.Max(1, needed);
-		XpBar.Value = needed > 0 ? gained : 0;
+		LevelBadge.MaxValue = Mathf.Max(1, needed);
+		LevelBadge.Value = needed > 0 ? gained : 0;
 		GoldLabel.Text = stats.Gold.ToString();
 		HealthBar.MaxValue = stats.MaxHealth;
 		HealthBar.Value = stats.Health;

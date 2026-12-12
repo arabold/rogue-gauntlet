@@ -52,6 +52,26 @@ public class MainSceneSmokeTest
 			rig.SetProcess(true);
 			await TestFactories.AwaitPhysicsFrames(runner, 3);
 			AssertFloat(camera.Size).IsEqualApprox(32f, 0.001f);
+
+			// Start with two unused fingers on the world. Small twists during a pinch should not turn it.
+			Viewport viewport = main.GetViewport();
+			void Touch(int index, Vector2 point, bool pressed) =>
+				viewport.PushInput(new InputEventScreenTouch { Index = index, Position = point, Pressed = pressed }, true);
+			void Drag(Vector2 point) => viewport.PushInput(new InputEventScreenDrag { Index = 5, Position = point }, true);
+			Basis heading = pcam.GlobalBasis;
+			Touch(2, new Vector2(600, 400), true);
+			Touch(5, new Vector2(800, 400), true);
+			Drag(new Vector2(900, 405));
+			AssertFloat(camera.Size).IsLess(32f);
+			AssertBool(pcam.GlobalBasis.IsEqualApprox(heading)).IsTrue();
+			Drag(new Vector2(600, 700));
+			AssertBool(pcam.GlobalBasis.IsEqualApprox(heading)).IsFalse();
+			Drag(new Vector2(1500, 400));
+			AssertFloat(camera.Size).IsEqualApprox(10f, 0.001f);
+			Touch(2, new Vector2(600, 400), false);
+			Drag(new Vector2(800, 400));
+			AssertFloat(camera.Size).IsEqualApprox(10f, 0.001f);
+			Touch(5, new Vector2(800, 400), false);
 		}
 		finally
 		{

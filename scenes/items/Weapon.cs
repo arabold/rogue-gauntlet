@@ -51,7 +51,7 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 
 	[Export] public float Delay { get; set => SetValue(ref field, value); } = 0f;
 	[Export] public float PerformDuration { get; set => SetValue(ref field, value); } = 0.5f;
-	[Export] public float CooldownDuration { get; set => SetValue(ref field, value); } = 0f;
+	public float CooldownDuration => 0;
 	/// <summary>
 	/// Poise each primary hit removes: heavier weapons stagger sooner. The default attack and its secondary scale from it;
 	/// <c>simulate.py derive</c> writes it from the balance model's weapon kind.

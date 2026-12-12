@@ -34,6 +34,10 @@ public partial class InputComponent : Node
 	private static readonly StringName ActionMoveLeft = "move_left";
 	private static readonly StringName ActionMoveUp = "move_up";
 	private static readonly StringName ActionMoveDown = "move_down";
+	internal static readonly StringName TouchMoveLeft = "touch_move_left";
+	internal static readonly StringName TouchMoveRight = "touch_move_right";
+	internal static readonly StringName TouchMoveUp = "touch_move_up";
+	internal static readonly StringName TouchMoveDown = "touch_move_down";
 
 	private static readonly StringName[] QuickItemActions =
 	[
@@ -104,7 +108,9 @@ public partial class InputComponent : Node
 		if (cameraForward.LengthSquared() > 0.0001f) cameraForward = cameraForward.Normalized();
 		if (cameraRight.LengthSquared() > 0.0001f) cameraRight = cameraRight.Normalized();
 
-		Vector2 raw = Input.GetVector(ActionMoveLeft, ActionMoveRight, ActionMoveUp, ActionMoveDown);
+		// Separate bindings let the joystick reset without releasing held physical inputs.
+		Vector2 raw = Input.GetVector(TouchMoveLeft, TouchMoveRight, TouchMoveUp, TouchMoveDown);
+		if (raw == Vector2.Zero) raw = Input.GetVector(ActionMoveLeft, ActionMoveRight, ActionMoveUp, ActionMoveDown);
 		var direction = Vector3.Zero;
 
 		if (raw != Vector2.Zero)

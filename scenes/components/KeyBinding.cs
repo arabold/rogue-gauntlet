@@ -33,6 +33,69 @@ public partial class KeyBinding : TextureRect
 	[Export] public Dictionary<string, Texture2D> KeyboardDict { get; set; } = [];
 	[Export] public Dictionary<string, Texture2D> XboxDict { get; set; } = [];
 
+	/// <summary>HUD slots draw a compact keycap. Other prompts keep their existing artwork.</summary>
+	[Export] public bool ActionBadge { get; set; }
+	private string _keyText;
+	private Texture2D _padGlyph;
+
+	public bool Recharging
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			UpdateTint();
+		}
+	}
+
+	private void UpdateTint() => Modulate = IsDisabled || Recharging ? Colors.White.Darkened(0.45f) : Colors.White;
+
+	public override void _Draw()
+	{
+		if (!ActionBadge && _padGlyph == null) return;
+		if (_keyText == null)
+		{
+			if (_padGlyph == null) return;
+			// The controller artwork uses cutouts for the letters.
+			DrawCircle(Size / 2, Size.X * .415f, Colors.Black, true, -1, true);
+			DrawTextureRect(_padGlyph, new Rect2(Vector2.Zero, Size), false);
+			return;
+		}
+
+		DrawStyleBox(GetThemeStylebox("key", "ActionShortcut"), new Rect2(Vector2.Zero, Size));
+		Font font = GetThemeFont("font", "CountLabel");
+		int size = GetThemeFontSize("font_size", "CountLabel");
+		float baseline = (Size.Y + font.GetAscent(size) - font.GetDescent(size)) / 2;
+		DrawString(font, new Vector2(0, baseline), _keyText, HorizontalAlignment.Center, Size.X, size,
+			GetThemeColor("font_color", "CountLabel"));
+	}
+
+	/// <summary>Retain the active input across floor changes and while gameplay is paused.</summary>
+	public static bool GamepadActive { get; private set; }
+
+	/// <summary>Ignore stick drift and releases when switching shortcut artwork.</summary>
+	public static void TrackInput(InputEvent input) => GamepadActive = input switch
+	{
+		InputEventJoypadButton { Pressed: true } => true,
+		InputEventJoypadMotion motion when Mathf.Abs(motion.AxisValue) > 0.5f => true,
+		InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true }
+			or InputEventScreenTouch { Pressed: true } => false,
+		_ => GamepadActive,
+	};
+
+	/// <summary>Prefer the matching controller glyph where the action has one.</summary>
+	public bool UseGamepad
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			if (IsNodeReady()) Update();
+		}
+	}
+
 	public override void _Ready()
 	{
 		Update();
@@ -41,14 +104,30 @@ public partial class KeyBinding : TextureRect
 	private void Update()
 	{
 		string key = ActionBinding;
-		if (key != null && KeyboardDict.TryGetValue(key, out var tex))
+		_keyText = null;
+		_padGlyph = null;
+		Texture = null;
+		UpdateTint();
+		QueueRedraw();
+		if (string.IsNullOrEmpty(key)) return;
+		if (UseGamepad && XboxDict.TryGetValue(key, out var button))
 		{
-			Texture = tex;
-			Modulate = IsDisabled ? new Color(0.5f, 0.5f, 0.5f, 1) : Colors.White;
+			if (ActionBadge || key is "ui_accept" or "ui_cancel" or "menu_alternate" or "menu_drop") _padGlyph = button;
+			else Texture = button;
+			return;
 		}
-		else
+		if (ActionBadge && InputMap.HasAction(key))
 		{
-			Texture = null;
+			foreach (var binding in InputMap.ActionGetEvents(key))
+			{
+				if (binding is not InputEventKey keyboard) continue;
+				var code = keyboard.PhysicalKeycode == Key.None ? keyboard.Keycode : keyboard.PhysicalKeycode;
+				string text = OS.GetKeycodeString(code);
+				if (text.Length != 1) break;
+				_keyText = text;
+				return;
+			}
 		}
+		if (KeyboardDict.TryGetValue(key, out var icon)) Texture = icon;
 	}
 }

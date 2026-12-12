@@ -1,0 +1,41 @@
+using Godot;
+
+/// <summary>Draws a beveled gold rim beneath the slot contents, so equipped models can overhang it.</summary>
+[Tool]
+public partial class RoundSlot : PanelContainer
+{
+	public override void _Draw()
+	{
+		const int segments = 80;
+		Vector2[] circle = new Vector2[segments + 1];
+		Vector2 center = Size / 2;
+		float radius = Mathf.Min(center.X, center.Y) - 1.5f;
+		if (radius <= 0) return;
+		for (int i = 0; i < segments; i++)
+			circle[i] = center + Vector2.Up.Rotated(Mathf.Tau * i / segments) * radius;
+		circle[segments] = circle[0];
+		DrawRim(this, circle, Size.X < 60 ? 2 : 3);
+	}
+
+	/// <summary>Shared light direction and reflected bands for circular controls and the level shield.</summary>
+	internal static void DrawRim(Control owner, Vector2[] outline, float width)
+	{
+		Color[] colors = new Color[outline.Length];
+		Color shadow = GamePalette.GoldShadow, gold = GamePalette.UiGold, glint = GamePalette.GoldGlint;
+		for (int i = 0; i < outline.Length; i++)
+		{
+			Vector2 uv = outline[i] / owner.Size;
+			float t = uv.Y * .85f + uv.X * .15f;
+			colors[i] = t switch
+			{
+				< .14f => gold.Lerp(glint, t / .14f),
+				< .32f => glint.Lerp(gold, (t - .14f) / .18f),
+				< .66f => gold.Lerp(shadow, (t - .32f) / .34f),
+				< .84f => shadow.Lerp(gold, (t - .66f) / .18f),
+				_ => gold.Lerp(shadow, (t - .84f) / .16f)
+			};
+		}
+		owner.DrawPolyline(outline, GamePalette.GoldEdge, width + 2, true);
+		owner.DrawPolylineColors(outline, colors, width, true);
+	}
+}

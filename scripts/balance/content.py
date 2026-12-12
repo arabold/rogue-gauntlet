@@ -601,7 +601,7 @@ def weapons(match=None) -> Group:
         lo, hi = (snap(x, 1, 1) for x in M.spread_range(mean, M.weapon_spread(kind)))  # whole points, as players read them
         # A weapon that holds its aim refires before its shot ends and skips its raise (the delay) between shots.
         refire = w.get("refire")
-        fixed = 0.0 if refire else f.get(s, "Delay", 0.0) + f.get(s, "CooldownDuration", 0.0)
+        fixed = 0.0 if refire else f.get(s, "Delay", 0.0)
         perform = round((w["cycle"] - fixed) / (refire or 1.0) / duration_scale, 2)
         label = f"{name} (T{tier})"
         g.add(label, f, s, "DamageMin", lo)

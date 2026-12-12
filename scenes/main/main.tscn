@@ -44,7 +44,9 @@ Markers = NodePath("Markers")
 [node name="Markers" type="Control" parent="FloorMapOverlay/Map"]
 mouse_filter = 2
 
-[node name="HUD" parent="." unique_id=2078119296 instance=ExtResource("3_stuk7")]
+[node name="HUD" parent="." unique_id=2078119296 node_paths=PackedStringArray("TouchRunMenu", "TouchMap") instance=ExtResource("3_stuk7")]
+TouchRunMenu = NodePath("../RunMenu")
+TouchMap = NodePath("../FloorMapOverlay")
 
 [node name="DebugMenu" parent="HUD" index="2" node_paths=PackedStringArray("World", "FocusBlur")]
 World = NodePath("../../Level")

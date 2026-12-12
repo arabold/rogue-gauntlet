@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Linq;
 
-public partial class ActionContainer : PanelContainer
+public partial class ActionContainer : RoundSlot
 {
 	[Export] public int Slot { get; set; }
 	[Export]
@@ -12,7 +12,7 @@ public partial class ActionContainer : PanelContainer
 		set
 		{
 			field = value;
-			if (IsNodeReady()) { _keyBinding.ActionBinding = value; }
+			if (IsNodeReady()) { Shortcut.ActionBinding = value; }
 		}
 	}
 	[Export]
@@ -26,8 +26,11 @@ public partial class ActionContainer : PanelContainer
 		}
 	}
 
-	private ProgressBar _cooldownProgressBar;
-	private KeyBinding _keyBinding;
+	/// <summary>Touch slots share the desktop item state and use the slot itself as the affordance.</summary>
+	public void UseTouchPresentation() => Shortcut.Hide();
+
+	[Export] public RadialCooldown Cooldown { get; set; }
+	[Export] public KeyBinding Shortcut { get; set; }
 	private ItemIcon _icon;
 	private Preview _preview;
 	private Label _quantityLabel;
@@ -37,11 +40,8 @@ public partial class ActionContainer : PanelContainer
 
 	public override void _Ready()
 	{
-		_cooldownProgressBar = GetNode<ProgressBar>("%CooldownProgressBar");
-
-		_keyBinding = GetNode<KeyBinding>("%KeyBinding");
-		_keyBinding.ActionBinding = ActionBinding;
-		_keyBinding.IsDisabled = true;
+		Shortcut.ActionBinding = ActionBinding;
+		Shortcut.IsDisabled = true;
 
 		_icon = GetNode<ItemIcon>("%Icon");
 		_preview = _icon.Preview;
@@ -99,20 +99,19 @@ public partial class ActionContainer : PanelContainer
 
 	private void OnManaChanged(float currentMana, float maxMana) => Refresh();
 
-	/// <summary>Greys out a used-up stack or an unaffordable spell and labels the stack count or the spell's cost.</summary>
+	/// <summary>Greys out a used-up stack or an unaffordable spell and labels only stack quantities.</summary>
 	private void Refresh()
 	{
 		IPlayerAction assigned = _actionSlot?.AssignedAction;
 		float manaCost = (assigned as SpellCastAction)?.ManaCost ?? 0;
 		bool isDepleted = assigned != null && (_actionSlot.Quantity == 0 || !(_mana?.CanSpend(manaCost) ?? manaCost == 0));
 		_icon.Modulate = isDepleted ? new Color(0.4f, 0.4f, 0.4f, 0.6f) : Colors.White;
-		_keyBinding.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || isDepleted);
+		Shortcut.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || isDepleted);
 
 		if (_quantityLabel != null)
 		{
 			bool isStackable = assigned is Item { CanStack: true };
-			_quantityLabel.Text = manaCost > 0 ? manaCost.ToString("0") : isStackable ? _actionSlot.Quantity.ToString() : "";
-			_quantityLabel.SelfModulate = manaCost > 0 ? GamePalette.ManaText : Colors.White;
+			_quantityLabel.Text = isStackable ? $"x{_actionSlot.Quantity}" : "";
 		}
 	}
 
@@ -120,7 +119,7 @@ public partial class ActionContainer : PanelContainer
 	{
 		if (slotIndex == Slot)
 		{
-			_cooldownProgressBar.Value = totalTime > 0 ? 100 * remainingTime / totalTime : 0;
+			Cooldown.UpdateTime(remainingTime, totalTime);
 		}
 	}
 }
