@@ -1,0 +1,28 @@
+{
+ "world": "room",
+ "realm": "garrison",
+ "room": "pendulum_hall",
+ "seed": 3,
+ "length": 8,
+ "plates": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 15,
+   "seconds": 0
+  },
+  {
+   "at": 0.5,
+   "do": "walk",
+   "path": "inward",
+   "seconds": 6.5,
+   "strength": 1
+  }
+ ],
+ "xray": false
+}

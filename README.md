@@ -84,7 +84,7 @@ rogue-gauntlet/
 │   ├── items/          # Item definitions, drop presets, and grip transforms
 │   ├── levels/         # Level generation, realms, room types, assembly steps, and encounters
 │   ├── props/          # Doors, chests, traps, triggers and furnishings
-│   ├── debug/          # Combat, room and map harnesses and effect previews
+│   ├── debug/          # Combat, room and map harnesses, effect previews and the shot recorder
 │   └── ui/             # HUD, run menu, front end, and the debug menu
 ├── scripts/            # Autoloads (GameSession, SignalBus, ScenePool), save codecs, balance simulator
 ├── common/             # Shared C# infrastructure, ObservableResource, interfaces

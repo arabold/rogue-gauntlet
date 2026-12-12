@@ -1,0 +1,27 @@
+{
+	"clips": [
+		{"shot": "battle_open", "in": 0.3, "out": 1.4, "enter": "black"},
+		{"shot": "battle_open", "in": 3.4, "out": 4.2, "enter": "zoom"},
+		{"shot": "minotaur", "in": 1.2, "out": 2.2, "enter": "flash", "shake": 6},
+		{"shot": "spell_chain", "in": 2.3, "out": 2.8, "enter": "flash"},
+		{"shot": "dark", "in": 4.4, "out": 5.6, "enter": "black"},
+		{"shot": "dark", "in": 8.4, "out": 9.4},
+		{"shot": "zoom", "in": 1.0, "out": 2.4, "enter": "zoom"},
+		{"shot": "spell_meteor", "in": 1.8, "out": 3.2, "enter": "zoom"},
+		{"shot": "crystal_room", "in": 1.8, "out": 2.8},
+		{"shot": "sewer", "in": 1.4, "out": 2.4, "enter": "zoom"},
+		{"shot": "spell_serpent", "in": 2.4, "out": 3.4},
+		{"shot": "spell_frost", "in": 2.3, "out": 3.0, "enter": "zoom"},
+		{"shot": "gauntlet", "in": 1.6, "out": 2.8, "enter": "zoom"},
+		{"shot": "cathedral", "in": 3.0, "out": 4.2, "enter": "flash"},
+		{"shot": "vampire", "in": 2.9, "out": 3.5, "enter": "zoom"},
+		{"shot": "vampire", "in": 4.2, "out": 5.0, "enter": "flash", "shake": 6},
+		{"shot": "boss_close", "in": 4.8, "out": 6.4, "enter": "zoom"},
+		{"shot": "battle_open", "in": 5.4, "out": 6.2, "exit": "zoom"},
+		{"shot": "dungeon_zoom", "in": 0.6, "out": 5.2, "speed": 1.1, "drift": [1, 1.7], "enter": "flash", "caption": "Every floor is generated"},
+		{"shot": "map_flips", "in": 0.0, "out": 7.2, "speed": 1.6, "drift": [1, 1], "exit": "zoom", "pulse": [2.5, 1.8, 0.3]},
+		{"tiles": [["roster_minotaur", 0.6], ["roster_golem", 0.8], ["roster_vampire", 0.9], ["roster_demon", 0.6], ["roster_troll", 0.6], ["roster_warden", 0.6]], "seconds": 3.6999999999999997, "caption": "Dozens of monsters"},
+		{"tiles": [["roster_cube", 0.6], ["roster_succubus", 0.6], ["roster_spider", 0.6], ["roster_sorceress", 0.6], ["roster_eye", 0.6], ["roster_wraith", 0.6]], "seconds": 3.5, "exit": "zoom"}
+	],
+	"card": {"shot": "battle_open", "in": 6.2, "seconds": 5.0, "blurred": true, "lines": ["Free and open source  ·  Work in progress", "github.com/arabold/rogue-gauntlet"]}
+}

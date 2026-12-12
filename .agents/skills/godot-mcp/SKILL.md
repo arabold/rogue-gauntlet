@@ -132,6 +132,7 @@ floor on an open arena, hosting the same debug menu as the game (see
   ```
 - **Recordings:** add `--fixed-fps 30 --write-movie <dir>/frame.png --quit-after <frames>` before
   `--` on a windowed run to record a scenario, then stitch with `scripts/frames_to_gif.py`.
+  Footage for a trailer or clip is the `gameplay-video` skill's job (`.agents/skills/gameplay-video/`).
 - **Probes:** from a temporary script, call the harness's `ExecuteCommand("spawn", path, distance,
   Vector3.ZERO)` or the debug tools under `UI/HUD/DebugMenu` (`SpellCastTool.Cast`,
   `LevelTool.SetWalls`, `LevelTool.SetDark`, `MonsterTool.Count`).
@@ -191,7 +192,8 @@ that a rotated room's doors still stand in their doorways.
 
 ## Visual verification: animated GIFs
 
-For motion (tweens, VFX, pickups, animations), record a GIF instead of single screenshots.
+For motion (tweens, VFX, pickups, animations), record a GIF instead of single screenshots. For a trailer,
+teaser or other video meant for players, use the `gameplay-video` skill instead.
 `scripts/record_gif.sh` runs a scene **windowed** with Godot's Movie Maker (`--write-movie`), which
 forces a fixed frame rate, so tweens play at their true timing however slow the render, then
 stitches the frames with `scripts/frames_to_gif.py` (needs Pillow, which the project's `.venv`

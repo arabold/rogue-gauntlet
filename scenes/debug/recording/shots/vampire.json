@@ -1,0 +1,85 @@
+{
+ "world": "room",
+ "realm": "cathedral",
+ "room": "vampire_crypt",
+ "seed": 3,
+ "length": 10,
+ "plates": false,
+ "xray": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "doors"
+  },
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "mana"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "vector": [
+    -3,
+    -3
+   ]
+  },
+  {
+   "at": 0.05,
+   "do": "face",
+   "vector": [
+    -1,
+    -1
+   ]
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 12,
+   "seconds": 0
+  },
+  {
+   "at": 0.3,
+   "do": "spawn",
+   "path": "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn",
+   "distance": 7
+  },
+  {
+   "at": 0.4,
+   "do": "camera",
+   "focus": "enemy",
+   "size": 7,
+   "pitch": 36,
+   "lift": 1.6,
+   "seconds": 1.2
+  },
+  {
+   "at": 2.5,
+   "do": "hurt",
+   "strength": 0.51
+  },
+  {
+   "at": 2.5,
+   "do": "camera",
+   "focus": "enemy",
+   "size": 5.5,
+   "yaw": 30,
+   "pitch": 30,
+   "lift": 1.8,
+   "seconds": 3.5
+  },
+  {
+   "at": 6.5,
+   "do": "camera",
+   "focus": "between",
+   "size": 11,
+   "yaw": 45,
+   "pitch": 42,
+   "lift": 1,
+   "seconds": 1.5
+  }
+ ]
+}

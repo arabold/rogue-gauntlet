@@ -13,7 +13,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/widgets/RoundSlot.cs" id="10_slot"]
 
-[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "OffHand", "QuickItems")]
+[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "OffHand", "QuickItems") groups=["interface"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

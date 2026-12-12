@@ -1,0 +1,47 @@
+{
+ "world": "floor",
+ "seed": 11,
+ "depth": 7,
+ "length": 10,
+ "plates": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "doors"
+  },
+  {
+   "at": 0,
+   "do": "dark"
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 12,
+   "seconds": 0
+  },
+  {
+   "at": 0,
+   "do": "give",
+   "path": "res://scenes/items/tools/lamp/tool_lamp_oil.tres"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "room": "entrance"
+  },
+  {
+   "at": 0.5,
+   "do": "goto",
+   "room": "guardroom",
+   "strength": 0.5
+  },
+  {
+   "at": 3.5,
+   "do": "camera",
+   "size": 8,
+   "seconds": 4.5,
+   "ease": "linear"
+  }
+ ],
+ "xray": false
+}

@@ -1,0 +1,69 @@
+{
+ "world": "floor",
+ "seed": 11,
+ "depth": 22,
+ "length": 10,
+ "plates": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "reveal"
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 22,
+   "seconds": 0
+  },
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "mana"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "room": "nave"
+  },
+  {
+   "at": 0,
+   "do": "give",
+   "path": "res://scenes/items/weapons/staff_rare.tres",
+   "crystal": "res://scenes/items/crystals/crystal_thunderstorm.tres"
+  },
+  {
+   "at": 0.2,
+   "do": "spawn",
+   "path": "res://scenes/enemies/undead/zombie_walker.tscn",
+   "count": 8,
+   "distance": 8
+  },
+  {
+   "at": 0.3,
+   "do": "spawn",
+   "path": "res://scenes/enemies/undead/ghoul.tscn",
+   "count": 5,
+   "distance": 11
+  },
+  {
+   "at": 2.5,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  },
+  {
+   "at": 5.0,
+   "do": "mana"
+  },
+  {
+   "at": 5.5,
+   "do": "press",
+   "action": "secondary_action",
+   "seconds": 0.15
+  }
+ ],
+ "xray": false
+}

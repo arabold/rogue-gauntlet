@@ -1,16 +1,72 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-/// <summary>Visual diagnostics shared by gameplay and debug worlds.</summary>
+/// <summary>
+/// Visual diagnostics shared by gameplay and debug worlds, and the switch that hides the interface for recording
+/// footage. The interface is every <see cref="CanvasItem"/> in the <see cref="InterfaceGroup"/> group: the HUD, which
+/// carries this menu, and the harness panels.
+/// </summary>
 [GlobalClass]
 public partial class VisualEffectsTool : DebugTool
 {
+	/// <summary>The group of on-screen interface that <see cref="InterfaceHidden"/> hides.</summary>
+	public static readonly StringName InterfaceGroup = "interface";
+	private static readonly StringName ToggleInterfaceAction = "debug_toggle_interface";
+
 	private int _ssaoId, _blurId;
 	private readonly List<int> _effectIds = [];
+	/// <summary>The interface this tool hid: only these come back, so a panel hidden for its own reasons stays hidden.</summary>
+	private readonly List<CanvasItem> _hiddenInterface = [];
+
+	/// <summary>
+	/// Whether the interface is hidden, this menu with it, so <c>debug_toggle_interface</c> (F1) brings it back. It lasts
+	/// for the session, across floors, until switched off.
+	/// </summary>
+	public bool InterfaceHidden
+	{
+		get => GameDebug.InterfaceHidden;
+		set
+		{
+			GameDebug.InterfaceHidden = value;
+			ApplyInterface();
+		}
+	}
+
+	/// <summary>A scene loaded while the interface is hidden starts hidden, once all of its interface is in the tree.</summary>
+	protected internal override void OnAttached()
+	{
+		if (InterfaceHidden) Callable.From(ApplyInterface).CallDeferred();
+	}
+
+	/// <summary>The hotkey works in debug builds only, where the menu shows, and while the menu is hidden with the HUD.</summary>
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (Menu?.Visible != true || !@event.IsActionPressed(ToggleInterfaceAction)) return;
+		InterfaceHidden = !InterfaceHidden;
+		GetViewport().SetInputAsHandled();
+	}
+
+	private void ApplyInterface()
+	{
+		if (!InterfaceHidden)
+		{
+			foreach (CanvasItem item in _hiddenInterface.Where(IsInstanceValid)) item.Visible = true;
+			_hiddenInterface.Clear();
+			return;
+		}
+		foreach (CanvasItem item in GetTree().GetNodesInGroup(InterfaceGroup).OfType<CanvasItem>().Where(item => item.Visible))
+		{
+			item.Visible = false;
+			_hiddenInterface.Add(item);
+		}
+	}
 
 	protected override void BuildMenu(PopupMenu menu)
 	{
+		AddToggle(menu, "Hide interface (F1)", () => InterfaceHidden, value => InterfaceHidden = value);
+		menu.AddSeparator();
 		AddToggle(menu, "Door x-ray", () => GameDebug.DoorXrayEnabled, value => SetXray(() => GameDebug.DoorXrayEnabled = value));
 		AddToggle(menu, "Monster x-ray", () => GameDebug.MonsterXrayEnabled, value => SetXray(() => GameDebug.MonsterXrayEnabled = value));
 		AddToggle(menu, "Loot x-ray", () => GameDebug.LootXrayEnabled, value => SetXray(() => GameDebug.LootXrayEnabled = value));
