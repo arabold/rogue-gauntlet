@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://scenes/ui/menu/SellTab.cs" id="12_sell"]
 [ext_resource type="PackedScene" uid="uid://c03l8q524arxf" path="res://scenes/ui/item_slot_panel.tscn" id="13_slot"]
 
-[node name="RunMenu" type="Control" node_paths=PackedStringArray("GearTab", "PackTab", "NotesTab", "SystemTab", "CloseButton", "GearButton", "PackButton", "NotesButton", "SystemButton", "BuyTab", "SellTab", "BuyButton", "SellButton", "GoldLabel", "Banner", "PromptRow", "ActionMenu")]
+[node name="RunMenu" type="Control" node_paths=PackedStringArray("GearTab", "PackTab", "NotesTab", "SystemTab", "CloseButton", "GearButton", "PackButton", "NotesButton", "SystemButton", "BuyTab", "SellTab", "BuyButton", "SellButton", "GoldLabel", "Banner", "PromptRow", "PreviousKey", "NextKey", "ActionMenu")]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -40,6 +40,8 @@ SellButton = NodePath("Header/Tabs/SellButton")
 GoldLabel = NodePath("Header/Gold/GoldLabel")
 Banner = NodePath("Banner")
 PromptRow = NodePath("Prompts")
+PreviousKey = NodePath("Header/Tabs/PreviousKey")
+NextKey = NodePath("Header/Tabs/NextKey")
 PromptScene = ExtResource("5_prompt")
 ActionMenu = NodePath("ActionMenu")
 

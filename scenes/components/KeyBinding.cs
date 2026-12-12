@@ -53,7 +53,7 @@ public partial class KeyBinding : TextureRect
 
 	public override void _Draw()
 	{
-		if (!ActionBadge) return;
+		if (!ActionBadge && _padGlyph == null) return;
 		if (_keyText == null)
 		{
 			if (_padGlyph == null) return;
@@ -70,6 +70,19 @@ public partial class KeyBinding : TextureRect
 		DrawString(font, new Vector2(0, baseline), _keyText, HorizontalAlignment.Center, Size.X, size,
 			GetThemeColor("font_color", "CountLabel"));
 	}
+
+	/// <summary>Retain the active input across floor changes and while gameplay is paused.</summary>
+	public static bool GamepadActive { get; private set; }
+
+	/// <summary>Ignore stick drift and releases when switching shortcut artwork.</summary>
+	public static void TrackInput(InputEvent input) => GamepadActive = input switch
+	{
+		InputEventJoypadButton { Pressed: true } => true,
+		InputEventJoypadMotion motion when Mathf.Abs(motion.AxisValue) > 0.5f => true,
+		InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true }
+			or InputEventScreenTouch { Pressed: true } => false,
+		_ => GamepadActive,
+	};
 
 	/// <summary>Prefer the matching controller glyph where the action has one.</summary>
 	public bool UseGamepad
@@ -99,7 +112,7 @@ public partial class KeyBinding : TextureRect
 		if (string.IsNullOrEmpty(key)) return;
 		if (UseGamepad && XboxDict.TryGetValue(key, out var button))
 		{
-			if (ActionBadge) _padGlyph = button;
+			if (ActionBadge || key is "ui_accept" or "ui_cancel" or "menu_alternate" or "menu_drop") _padGlyph = button;
 			else Texture = button;
 			return;
 		}

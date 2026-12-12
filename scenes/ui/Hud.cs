@@ -38,7 +38,7 @@ public partial class Hud : Control
 		ConfigureTouchLayout();
 		SetProcess(_touchLayout != null);
 		SetProcessInput(_touchLayout == null);
-		if (_touchLayout == null && _gamepad) UpdateShortcuts();
+		if (_touchLayout == null && KeyBinding.GamepadActive) UpdateShortcuts();
 		if (_touchLayout == null && TouchRunMenu != null)
 		{
 			LevelBadge.MouseFilter = MouseFilterEnum.Stop;
@@ -73,28 +73,17 @@ public partial class Hud : Control
 		}
 	}
 
-	// Retain the last device across floor changes, including when a controller is already held.
-	private static bool _gamepad;
-
 	public override void _Input(InputEvent input)
 	{
-		bool gamepad = input switch
-		{
-			InputEventJoypadButton { Pressed: true } => true,
-			InputEventJoypadMotion motion when Mathf.Abs(motion.AxisValue) > 0.5f => true,
-			InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true } => false,
-			_ => _gamepad,
-		};
-		if (_gamepad == gamepad) return;
-		_gamepad = gamepad;
-		UpdateShortcuts();
+		KeyBinding.TrackInput(input);
+		if (MainHand.FirstActionKey.UseGamepad != KeyBinding.GamepadActive) UpdateShortcuts();
 	}
 
 	private void UpdateShortcuts()
 	{
-		MainHand.FirstActionKey.UseGamepad = MainHand.SecondActionKey.UseGamepad = _gamepad;
-		OffHand.FirstActionKey.UseGamepad = _gamepad;
-		foreach (var item in QuickItems) item.Shortcut.UseGamepad = _gamepad;
+		MainHand.FirstActionKey.UseGamepad = MainHand.SecondActionKey.UseGamepad = KeyBinding.GamepadActive;
+		OffHand.FirstActionKey.UseGamepad = KeyBinding.GamepadActive;
+		foreach (var item in QuickItems) item.Shortcut.UseGamepad = KeyBinding.GamepadActive;
 	}
 
 	private void OnLevelLoaded(Level level)
@@ -163,6 +152,7 @@ public partial class Hud : Control
 				if (IsInstanceValid(control)) control.Visible = true;
 			}
 			_hiddenForPause.Clear();
+			if (_touchLayout == null) UpdateShortcuts();
 		}
 		RefreshInteraction();
 	}

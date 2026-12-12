@@ -99,7 +99,7 @@ public partial class ActionContainer : RoundSlot
 
 	private void OnManaChanged(float currentMana, float maxMana) => Refresh();
 
-	/// <summary>Greys out a used-up stack or an unaffordable spell and labels the stack count or the spell's cost.</summary>
+	/// <summary>Greys out a used-up stack or an unaffordable spell and labels only stack quantities.</summary>
 	private void Refresh()
 	{
 		IPlayerAction assigned = _actionSlot?.AssignedAction;
@@ -111,8 +111,7 @@ public partial class ActionContainer : RoundSlot
 		if (_quantityLabel != null)
 		{
 			bool isStackable = assigned is Item { CanStack: true };
-			_quantityLabel.Text = manaCost > 0 ? manaCost.ToString("0") : isStackable ? $"x{_actionSlot.Quantity}" : "";
-			_quantityLabel.SelfModulate = manaCost > 0 ? GamePalette.ManaText : Colors.White;
+			_quantityLabel.Text = isStackable ? $"x{_actionSlot.Quantity}" : "";
 		}
 	}
 

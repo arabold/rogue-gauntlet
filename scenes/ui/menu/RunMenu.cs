@@ -42,6 +42,8 @@ public partial class RunMenu : Control
 	/// <summary>One line under the header band: what a scroll asks for, or why something did not happen.</summary>
 	[Export] public Label Banner { get; set; }
 	[Export(PropertyHint.Range, "0.5,5,0.1,suffix:s")] public float NoticeSeconds { get; set; } = 1.5f;
+	[Export] public KeyBinding PreviousKey { get; set; }
+	[Export] public KeyBinding NextKey { get; set; }
 	[Export] public HBoxContainer PromptRow { get; set; }
 	[Export] public PackedScene PromptScene { get; set; }
 	/// <summary>Lists what the open tab offers for a clicked slot.</summary>
@@ -91,6 +93,7 @@ public partial class RunMenu : Control
 			_tabs[i].ActionsRequested += anchor => { if (index == _current) { OfferActions(anchor); } };
 			_buttons[i].Pressed += () => ShowTab(index);
 		}
+		UpdateShortcuts();
 		if (CloseButton != null) CloseButton.Pressed += CancelOrClose;
 		ActionMenu.IndexPressed += index => _tabs[_current].Invoke(ActionMenu.GetItemMetadata((int)index).AsStringName());
 		this.SubscribeUntilExit(SignalBus.Instance, bus => bus.TradeOffered += OnTradeOffered, bus => bus.TradeOffered -= OnTradeOffered);
@@ -152,6 +155,28 @@ public partial class RunMenu : Control
 		}
 	}
 
+	// Observe input before the focused grid or a tab consumes the event, even while paused.
+	public override void _Input(InputEvent input)
+	{
+		KeyBinding.TrackInput(input);
+		if (PreviousKey.UseGamepad == KeyBinding.GamepadActive) return;
+		UpdateShortcuts();
+		if (IsOpen) RefreshPrompts();
+	}
+
+	private void UpdateShortcuts()
+	{
+		bool show = KeyBinding.GamepadActive || !UiScale.TouchEnabled;
+		PreviousKey.Visible = NextKey.Visible = PromptRow.Visible = show;
+		PreviousKey.UseGamepad = NextKey.UseGamepad = KeyBinding.GamepadActive;
+		if (PackTab is not PackTab pack) return;
+		foreach (var slot in pack.QuickRow.GetChildren().OfType<ActionContainer>())
+		{
+			slot.Shortcut.Visible = show;
+			slot.Shortcut.UseGamepad = KeyBinding.GamepadActive;
+		}
+	}
+
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		if (@event is InputEventKey { Echo: true })
@@ -181,7 +206,7 @@ public partial class RunMenu : Control
 		{
 			TurnTab(1);
 		}
-		else if (_prompts.SelectMany(prompt => prompt.Actions).FirstOrDefault(action => @event.IsActionPressed(action)) is { } action)
+		else if (ShortcutPrompts().SelectMany(prompt => prompt.Actions).FirstOrDefault(action => @event.IsActionPressed(action)) is { } action)
 		{
 			Do(action);
 		}
@@ -310,32 +335,37 @@ public partial class RunMenu : Control
 
 	private void RefreshGold() => GoldLabel.Text = _player.Stats.Gold.ToString();
 
+	// The D-pad navigates the grid. Keep quick-slot assignment in the popup so a
+	// direction at the edge of the grid cannot accidentally reassign an item.
+	private System.Collections.Generic.IEnumerable<MenuPrompt> ShortcutPrompts() =>
+		_prompts.Where(prompt => !KeyBinding.GamepadActive || prompt.Actions.Length == 1);
+
 	private void RefreshPrompts()
 	{
 		RunMenuTab tab = _tabs[_current];
 		_prompts = [.. tab.Prompts];
+		if (!PromptRow.Visible) return;
 
 		// The accept key opens the list of what can be done, so the row names that rather than the list's first entry.
-		var row = _prompts
+		var row = ShortcutPrompts()
 			.Select(prompt => tab.AsksWhatToDo && prompt.Actions is [var only] && only == AcceptAction ? new MenuPrompt("Select", AcceptAction) : prompt)
-			.Append(new MenuPrompt(tab.CancelLabel, PauseAction));
-		// The row changes with every slot the pointer crosses, so its buttons stay and are relabelled.
+			.Append(new MenuPrompt(tab.CancelLabel, KeyBinding.GamepadActive ? CancelAction : PauseAction));
+		// The row changes with every slot the pointer crosses, so its hints stay and are relabelled.
 		int shown = 0;
 		foreach (MenuPrompt prompt in row)
 		{
-			MenuPromptButton button;
+			MenuPromptView hint;
 			if (shown < PromptRow.GetChildCount())
 			{
-				button = PromptRow.GetChild<MenuPromptButton>(shown);
+				hint = PromptRow.GetChild<MenuPromptView>(shown);
 			}
 			else
 			{
-				button = PromptScene.Instantiate<MenuPromptButton>();
-				PromptRow.AddChild(button);
-				button.Pressed += OnPromptPressed;
+				hint = PromptScene.Instantiate<MenuPromptView>();
+				PromptRow.AddChild(hint);
 			}
-			button.Display(prompt);
-			button.Visible = true;
+			hint.Display(prompt, KeyBinding.GamepadActive);
+			hint.Visible = true;
 			shown++;
 		}
 		for (; shown < PromptRow.GetChildCount(); shown++)
@@ -367,19 +397,7 @@ public partial class RunMenu : Control
 		}
 	}
 
-	private void OnPromptPressed(StringName action)
-	{
-		if (action == PauseAction)
-		{
-			CancelOrClose();
-		}
-		else
-		{
-			Do(action);
-		}
-	}
-
-	/// <summary>A key or a click on the key row: the accept key chooses the selection, every other acts on it at once.</summary>
+	/// <summary>Accept chooses the selection. Other shortcuts act on the item directly.</summary>
 	private void Do(StringName action)
 	{
 		if (action == AcceptAction)

@@ -7,7 +7,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
 
-[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "Cooldown", "CostLabel", "AmmoIcon")]
+[node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "Cooldown", "BoltCount", "EffectIcon")]
 custom_minimum_size = Vector2(88, 88)
 mouse_filter = 2
 theme_type_variation = &"RoundSlotPanel"
@@ -16,8 +16,8 @@ Icon = NodePath("Icon")
 FirstActionKey = NodePath("KeyOverlay/Keys/FirstActionKey")
 SecondActionKey = NodePath("KeyOverlay/Keys/SecondActionKey")
 Cooldown = NodePath("Cooldown")
-CostLabel = NodePath("CostContainer/Cost/CostLabel")
-AmmoIcon = NodePath("CostContainer/Cost/AmmoIcon")
+BoltCount = NodePath("BadgeContainer/Badge/BoltCount")
+EffectIcon = NodePath("BadgeContainer/Badge/EffectIcon")
 
 [node name="Cooldown" type="Control" parent="."]
 layout_mode = 2
@@ -62,17 +62,17 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CostContainer" type="MarginContainer" parent="."]
+[node name="BadgeContainer" type="MarginContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 mouse_filter = 2
 
-[node name="Cost" type="HBoxContainer" parent="CostContainer"]
+[node name="Badge" type="HBoxContainer" parent="BadgeContainer"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="AmmoIcon" type="TextureRect" parent="CostContainer/Cost"]
+[node name="EffectIcon" type="TextureRect" parent="BadgeContainer/Badge"]
 visible = false
 custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
@@ -82,7 +82,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CostLabel" type="Label" parent="CostContainer/Cost"]
+[node name="BoltCount" type="Label" parent="BadgeContainer/Badge"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4

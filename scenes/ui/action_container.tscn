@@ -22,7 +22,7 @@ script = ExtResource("8_radial")
 [node name="Icon" parent="." instance=ExtResource("9_icon")]
 unique_name_in_owner = true
 layout_mode = 2
-Overhang = 0.0
+Overhang = 14.0
 
 
 [node name="KeyOverlay" type="Control" parent="."]

@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/ui/menu/MenuPromptButton.cs" id="1_script"]
+[ext_resource type="Script" path="res://scenes/ui/menu/MenuPromptView.cs" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="2_key"]
 
 [node name="MenuPrompt" type="HBoxContainer" node_paths=PackedStringArray("FirstKey", "Dash", "LastKey", "Label")]
-mouse_filter = 0
+mouse_filter = 2
 theme_override_constants/separation = 10
 script = ExtResource("1_script")
 FirstKey = NodePath("FirstKey")
