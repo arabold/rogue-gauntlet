@@ -108,7 +108,10 @@ public partial class RunMenu : Control
 
 		void Fit(RunMenuTab tab)
 		{
+			// Placed by its top-left corner, the page must grow right and down. The scenes' full-rect preset grows
+			// both ways, and since Godot 4.8 setting Size honours that: the page grew from its centre, off the screen.
 			tab.SetAnchorsPreset(LayoutPreset.TopLeft);
+			tab.GrowHorizontal = tab.GrowVertical = GrowDirection.End;
 			tab.Scale = Vector2.One * scale;
 			tab.Position = new Vector2(0, header - 176 * scale);
 			tab.Size = new Vector2(Size.X, Size.Y - header - footer) / scale + new Vector2(0, 312);
