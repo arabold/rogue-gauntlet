@@ -110,6 +110,18 @@ def _clean(obj, cells, rule, protected):
         for f in removed_marks:
             del labels[f]
         bmesh.ops.delete(bm, geom=removed_marks, context="FACES")
+    # Compress along the plane normal. Flattening the old spikes entirely folds their side walls.
+    compression = rule.get("compress")
+    if compression and not obj.data.get("profile_compressed"):
+        height, slope, fraction = compression
+        for v in bm.verts:
+            x, _, z = v.co
+            excess = max(0, z + slope * abs(x) - height)
+            shift = excess * (1 - fraction) / (1 + slope ** 2)
+            v.co.z -= shift
+            v.co.x -= math.copysign(slope * shift, x)
+        obj.data["profile_compressed"] = True
+        bm.normal_update()
     original = labels.copy()
     for face, slot in labels.items():
         x, y, z = face.calc_center_median()
@@ -142,10 +154,29 @@ def _clean(obj, cells, rule, protected):
         # Removing one fan can make a neighbouring fan eligible. Finish the same rule in one run.
         while count := _simplify(bm, uv, rule["angle"], locked):
             removed += count
-    if changes or removed or removed_marks or cut:
+    if changes or removed or removed_marks or cut or compression:
         bm.to_mesh(obj.data)
     bm.free()
     return {"faces": dict(changes), "overlay_faces_removed": len(removed_marks), "vertices_removed": removed}
+
+
+def _loft(bm, rings, axis):
+    """Join parallel octagons in rest space. Each row supplies a center and two transverse radii."""
+    previous = None
+    for x, y, z, a, b in rings:
+        ring = []
+        for i in range(8):
+            u, v = a * math.cos(i * math.pi / 4), b * math.sin(i * math.pi / 4)
+            ring.append(bm.verts.new((x, y + u, z + v) if axis == "x" else (x + u, y + v, z)))
+        if previous is None:
+            bm.faces.new(ring)
+        else:
+            for i in range(8):
+                bm.faces.new((previous[i-1], previous[i], ring[i], ring[i-1]))
+        previous = ring
+    bm.faces.new(previous)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
 
 
 def _support(arm, config, cells, name, spec, parts):
@@ -158,15 +189,18 @@ def _support(arm, config, cells, name, spec, parts):
         bpy.data.objects.remove(old, do_unlink=True)
     mesh = bpy.data.meshes.new(key)
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
-    for v in bm.verts:
-        if spec.get("socket"):
-            # Recess the front hemisphere inside the skull rim. Keep the back enclosed.
-            x, y, z = v.co
-            v.co.y = .58 * y * y if y < 0 else y
-        v.co = [x * r + c for x, r, c in zip(v.co, spec["radii"], spec["center"])]
-        if spec.get("socket"):
-            v.co.y += (abs(v.co.x) - abs(spec["center"][0])) * .65
+    if "rings" in spec:
+        _loft(bm, spec["rings"], spec.get("axis", "z"))
+    else:
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+        for v in bm.verts:
+            if spec.get("socket"):
+                # Recess the front hemisphere inside the skull rim. Keep the back enclosed.
+                x, y, z = v.co
+                v.co.y = .58 * y * y if y < 0 else y
+            v.co = [x * r + c for x, r, c in zip(v.co, spec["radii"], spec["center"])]
+            if spec.get("socket"):
+                v.co.y += (abs(v.co.x) - abs(spec["center"][0])) * .65
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
@@ -256,6 +290,9 @@ def finish(config, atlas, arm, clips):
         cells = {s: atlas[s] for s in config["slots"][name]}
         marks = {m["slot"] for m in config.get("front_marks", {}).get(name, [])}
         report[name] = _clean(parts[name], cells, rule, protected | marks | set(rule.get("protect", [])))
+    if config.get("face") == "imp":
+        from . import imp
+        imp.rebuild(parts, atlas)
     if config.get("face") == "minotaur":
         from . import minotaur
         minotaur.rebuild(parts, atlas)

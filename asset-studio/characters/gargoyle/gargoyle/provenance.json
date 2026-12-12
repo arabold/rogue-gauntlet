@@ -1,0 +1,24 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt",
+    "generator": "Asset Studio reference, Gemini Nano Banana 3, medium idle mannequin"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "Asset Studio reconstruct turnaround, Gemini Nano Banana 3, reference.png",
+    "views": ["turnaround/front.png", "turnaround/left.png", "turnaround/back.png", "turnaround/right.png"]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true,
+    "task_id": "4e71e4a5-f2bd-4929-bb59-347b3d93ecf2"
+  },
+  "authoring": "gargoyle_rigged.blend built from the untextured Tripo parts with Asset Studio reconstruct build gargoyle/gargoyle. Palette UVs, fitted nose, recessed throat and four fangs on the humanoid skeleton."
+}

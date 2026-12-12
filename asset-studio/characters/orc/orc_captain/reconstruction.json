@@ -42,11 +42,17 @@
     "chest": [0, -0.019, 1.11],
     "neck": [0, -0.019, 1.357]
   },
+  "cleanup": {
+    "Torso": {"max_area": 0.0006},
+    "Hips": {"max_area": 0.0005},
+    "Leg_R": {"max_area": 0.0016},
+    "Arm_R": {"max_area": 0.0016}
+  },
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
   "min_island": 6,
   "palette": {
-    "skin": [148, 164, 104],
+    "skin": {"base": [142, 194, 76], "match": [148, 164, 104], "light": [200, 234, 134], "shadow": [85, 135, 48]},
     "eye": [32, 30, 32],
     "brow": [128, 96, 60],
     "mouth": [72, 64, 48],

@@ -34,6 +34,16 @@
     "Throat",
     "Lips"
   ],
+  "cleanup": {
+    "Body": {"regions": [{"bounds": [[0, 0.3], [0.1, 1.8], [0.09, 0.6]], "from": ["belly"], "slot": "hide"}, {"bounds": [[0, 0.28], [-0.4, 0], [0.84, 1.06]], "from": ["eye", "pupil"], "slot": "hide"}]}
+  },
+  "supports": {
+    "Iris_L": {"host": "Body", "slot": "eye", "center": [0.137, -0.206, 0.916], "radii": [0.059, 0.055, 0.047], "weights": {"Head": 1}},
+    "Iris_R": {"host": "Body", "slot": "eye", "center": [-0.137, -0.206, 0.916], "radii": [0.059, 0.055, 0.047], "weights": {"Head": 1}},
+    "Pupil_L": {"host": "Body", "slot": "pupil", "center": [0.164, -0.249, 0.922], "radii": [0.014, 0.015, 0.028], "weights": {"Head": 1}},
+    "Pupil_R": {"host": "Body", "slot": "pupil", "center": [-0.164, -0.249, 0.922], "radii": [0.014, 0.015, 0.028], "weights": {"Head": 1}}
+  },
+  "contacts": [["Body", "Iris_L"], ["Body", "Iris_R"], ["Iris_L", "Pupil_L"], ["Iris_R", "Pupil_R"]],
   "smooth_angle": 35,
   "palette": {
     "hide": [

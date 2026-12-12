@@ -1,0 +1,13 @@
+{
+  "key": "gargoyle/gargoyle",
+  "inputs": "dc3a835c5ffee6a1d83af01edc4ad071c0727a6de2439945cf2ae8960d6b16f0",
+  "files": {
+    "model.glb": "88cee0c17372a1afea415303bf5a49c3e1f20c9623ef06006becd82e931862c5",
+    "lineup.png": "ce004b27570fa1e715147e96e147ca136e4e8819d3699c536415846cb8e6d68e",
+    "lineup.gif": "162706200fc2a9055f3708849881e4e67b0d44bb5aa7e96c11d2efea98c82978",
+    "asset.json": "75f17ae56962d96e356d0d357cf9c1cbc75e6466d47c15ac4bd7d68a9d612702"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}

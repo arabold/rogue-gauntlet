@@ -218,6 +218,9 @@ def check_config(config):
         if "remove_mark" in rule and rule["remove_mark"] not in {
                 m["slot"] for m in config.get("front_marks", {}).get(name, [])}:
             problems.append(f"cleanup {name} can remove only a projected mark")
+        if "compress" in rule and (not vector(rule["compress"], 3) or rule["compress"][1] < 0
+                                   or not 0 < rule["compress"][2] < 1):
+            problems.append(f"cleanup {name} needs a height, nonnegative slope and compression fraction")
         if cut := rule.get("cut"):
             if ({cut.get("above"), cut.get("below")} - slots
                     or not vector([cut.get(k) for k in ("height", "slope", "lower")], 3)):
@@ -239,13 +242,26 @@ def check_config(config):
             if (pupil.get("slot") not in config["palette"] or not vector(direction, 3)
                     or not any(direction)):
                 problems.append(f"invalid pupil on {name}")
+        if "rings" in support:
+            rings = support["rings"]
+            shape_ok = (isinstance(rings, list) and len(rings) >= 2 and support.get("axis", "z") in ("x", "z")
+                        and not {"socket", "center", "radii"} & support.keys()
+                        and all(vector(r, 5) and min(r[3:]) > 0 for r in rings))
+            if shape_ok:
+                axis = 0 if support.get("axis") == "x" else 2
+                steps = [b[axis] - a[axis] for a, b in zip(rings, rings[1:])]
+                shape_ok = min(steps) > 0 or max(steps) < 0
+        else:
+            shape_ok = vector(support.get("center"), 3) and vector(support.get("radii"), 3, positive=True)
         if (name in parts or name in config.get("props", {}) or support.get("host") not in parts
-                or support.get("slot") not in config["palette"] or not vector(support.get("center"), 3)
-                or not vector(support.get("radii"), 3, positive=True) or not 1 <= len(weights) <= 4
+                or support.get("slot") not in config["palette"] or not shape_ok or not 1 <= len(weights) <= 4
                 or not vector(weights, len(weights), positive=True) or not math.isclose(sum(weights), 1)):
             problems.append(f"invalid support {name}: check host, slot, dimensions and normalized weights")
     features = set()
-    if "face" in config:
+    if config.get("face") == "imp":
+        if config["name"] != "Imp" or not {"skin", "pupil"} <= set(config["slots"].get("Head", [])):
+            problems.append("face needs the Imp head and mouth palette")
+    elif "face" in config:
         if (config["face"] != "minotaur" or config["name"] != "Minotaur"
                 or not {"Head", "Ring"} <= parts or not {"hide", "muzzle", "brass", "dark"} <= set(config["palette"])):
             problems.append("face needs the Minotaur head, ring and facial palette")

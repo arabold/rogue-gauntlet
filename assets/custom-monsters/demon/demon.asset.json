@@ -1,5 +1,5 @@
 {
-  "triangles": 10908,
+  "triangles": 11268,
   "joints": 23,
   "bounds": [
     [
@@ -49,7 +49,7 @@
     "Melee_Unarmed_Idle"
   ],
   "scale": 1.0,
-  "source_inputs": "4fce57a52b10b82e4fc8b8601ca5d80b9f9cd4f7e70b8b22c098dc70d7a1fd66",
+  "source_inputs": "75c50b9e69b3bcbcefe50eb53c0a6826ccdebd8ce1d37e39a3a3b27e511b3e81",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

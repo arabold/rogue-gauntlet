@@ -91,6 +91,23 @@ class ConfigCheckTest(unittest.TestCase):
         for message in ("projected mark", "cleanup cut", "invalid pupil"):
             self.assertIn(message, problems)
 
+    def test_fitted_rings_need_depth_and_ordered_sections(self):
+        config = json.loads((STUDIO / "characters/demon/imp/reconstruction.json").read_text())
+        self.assertEqual([], reconstruction.check_config(config))
+        brow = config["supports"]["Brow_L"]
+        for rings in ([], [[0, 0, 0, 1, 1]], [[0, 0, 0, 1, 0], [1, 0, 0, 1, 1]],
+                      [[0, 0, 0, 1, 1], [0, 1, 0, 1, 1]], [[0, 0, 0, 1, 1], [1, 0, 0, 1, 1], [0, 0, 0, 1, 1]]):
+            with self.subTest(rings=rings):
+                brow["rings"] = rings
+                self.assertIn("invalid support Brow_L", " ".join(reconstruction.check_config(config)))
+
+    def test_compression_cannot_flatten_or_invert_spikes(self):
+        config = json.loads((STUDIO / "characters/demon/demon/reconstruction.json").read_text())
+        self.assertEqual([], reconstruction.check_config(config))
+        for fraction in (-1, 0, 1, 2):
+            config["cleanup"]["Torso"]["compress"][2] = fraction
+            self.assertIn("compression fraction", " ".join(reconstruction.check_config(config)))
+
     def test_gaps_are_named_before_blender_runs(self):
         broken = copy.deepcopy(self.config)
         del broken["budgets"]["Hair"]
