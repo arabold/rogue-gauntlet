@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2o7agv5oggl6"
-path="res://.godot/imported/wraith_wraith_ember.png-c795e64633482f167f74cf613938db52.ctex"
+path.s3tc="res://.godot/imported/wraith_wraith_ember.png-c795e64633482f167f74cf613938db52.s3tc.ctex"
+path.etc2="res://.godot/imported/wraith_wraith_ember.png-c795e64633482f167f74cf613938db52.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f7e0371a0cb4546cb02b24632b399a8b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/custom-monsters/undead/wraith_wraith_ember.png"
-dest_files=["res://.godot/imported/wraith_wraith_ember.png-c795e64633482f167f74cf613938db52.ctex"]
+dest_files=["res://.godot/imported/wraith_wraith_ember.png-c795e64633482f167f74cf613938db52.s3tc.ctex", "res://.godot/imported/wraith_wraith_ember.png-c795e64633482f167f74cf613938db52.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

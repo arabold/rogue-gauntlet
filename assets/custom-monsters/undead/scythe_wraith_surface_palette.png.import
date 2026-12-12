@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://uwdrq12lc0xo"
-path="res://.godot/imported/scythe_wraith_surface_palette.png-70275c7e53e96c870b3bc5c9e3b2f019.ctex"
+path.s3tc="res://.godot/imported/scythe_wraith_surface_palette.png-70275c7e53e96c870b3bc5c9e3b2f019.s3tc.ctex"
+path.etc2="res://.godot/imported/scythe_wraith_surface_palette.png-70275c7e53e96c870b3bc5c9e3b2f019.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fdd29197c6196054519eb620b54f979b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/custom-monsters/undead/scythe_wraith_surface_palette.png"
-dest_files=["res://.godot/imported/scythe_wraith_surface_palette.png-70275c7e53e96c870b3bc5c9e3b2f019.ctex"]
+dest_files=["res://.godot/imported/scythe_wraith_surface_palette.png-70275c7e53e96c870b3bc5c9e3b2f019.s3tc.ctex", "res://.godot/imported/scythe_wraith_surface_palette.png-70275c7e53e96c870b3bc5c9e3b2f019.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3f5rv7ll24ao"
-path="res://.godot/imported/scorch.svg-1463e6a56951d6f6645366a9b2cc9575.ctex"
+path.s3tc="res://.godot/imported/scorch.svg-1463e6a56951d6f6645366a9b2cc9575.s3tc.ctex"
+path.etc2="res://.godot/imported/scorch.svg-1463e6a56951d6f6645366a9b2cc9575.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://scenes/magic/fireball/scorch.svg"
-dest_files=["res://.godot/imported/scorch.svg-1463e6a56951d6f6645366a9b2cc9575.ctex"]
+dest_files=["res://.godot/imported/scorch.svg-1463e6a56951d6f6645366a9b2cc9575.s3tc.ctex", "res://.godot/imported/scorch.svg-1463e6a56951d6f6645366a9b2cc9575.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -40,7 +42,7 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
 svg/scale=1.0
 editor/scale_with_editor_scale=false
 editor/convert_colors_with_editor_theme=false
