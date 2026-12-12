@@ -1,9 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://tcmnsk6nj7wv"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/crystals/crystal_arcane.glb" id="1_glb"]
-[ext_resource type="Shader" path="res://scenes/items/crystals/spell_crystal.gdshader" id="2_shader"]
+[ext_resource type="PackedScene" uid="uid://gxqktm30dum3" path="res://assets/custom-items/crystals/crystal_arcane.glb" id="1_glb"]
+[ext_resource type="Shader" uid="uid://2bjra01aaxb5" path="res://scenes/items/crystals/spell_crystal.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_crystal"]
+render_priority = 0
 shader = ExtResource("2_shader")
 shader_parameter/color_deep = Color(0.24, 0.12, 0.5, 1)
 shader_parameter/color_mid = Color(0.58, 0.18, 1, 1)

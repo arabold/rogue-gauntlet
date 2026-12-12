@@ -1,20 +1,26 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://b1rvkl0ge3tt1"]
 
-[ext_resource type="Script" path="res://scenes/magic/fire/FireSpellVisual.cs" id="script"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Script" path="res://scenes/magic/fire/FireSweepMotion.cs" id="motion"]
-[ext_resource type="PackedScene" path="res://scenes/magic/fire/flame_orbit.tscn" id="orbit"]
 [ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
+[ext_resource type="Script" uid="uid://vro7e8pjwjsy" path="res://scenes/magic/fire/FireSweepMotion.cs" id="motion"]
+[ext_resource type="PackedScene" uid="uid://bbrluqgjbh74q" path="res://scenes/magic/fire/flame_orbit.tscn" id="orbit"]
+[ext_resource type="Script" uid="uid://bk70yn3d1rxgj" path="res://scenes/magic/fire/FireSpellVisual.cs" id="script"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [node name="FireSpellVisual" type="Node3D" node_paths=PackedStringArray("Timeline", "Sweep")]
 script = ExtResource("script")
 Timeline = NodePath("Timeline")
 Sweep = NodePath("Motion")
+
 [node name="Orbit0" parent="." instance=ExtResource("orbit")]
+
 [node name="Orbit1" parent="." instance=ExtResource("orbit")]
+
 [node name="Orbit2" parent="." instance=ExtResource("orbit")]
+
 [node name="Orbit3" parent="." instance=ExtResource("orbit")]
+
 [node name="Orbit4" parent="." instance=ExtResource("orbit")]
+
 [node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights", "Emitters")]
 script = ExtResource("timeline")
 FlickerProfile = ExtResource("flicker_profile")
@@ -23,6 +29,7 @@ Lights = [NodePath("../Orbit0/Arm/Head/Light"), NodePath("../Orbit1/Arm/Head/Lig
 Duration = 1.75
 Emitters = [NodePath("../Orbit0/Arm/Head/Flames"), NodePath("../Orbit1/Arm/Head/Flames"), NodePath("../Orbit2/Arm/Head/Flames"), NodePath("../Orbit3/Arm/Head/Flames"), NodePath("../Orbit4/Arm/Head/Flames")]
 FadeOutStart = 0.76
+
 [node name="Motion" type="Node" parent="." node_paths=PackedStringArray("Timeline", "Orbits", "Arms", "Heads", "Emitters")]
 script = ExtResource("motion")
 Timeline = NodePath("../Timeline")

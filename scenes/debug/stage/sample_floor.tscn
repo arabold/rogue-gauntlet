@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c0p2mcougn8yx"]
 
-[ext_resource type="Script" path="res://scenes/debug/stage/SampleFloor.cs" id="1_floor"]
-[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="2_library"]
+[ext_resource type="Script" uid="uid://cc3k3ayhd0qsk" path="res://scenes/debug/stage/SampleFloor.cs" id="1_floor"]
+[ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="2_library"]
 
 [node name="SampleFloor" type="GridMap"]
 mesh_library = ExtResource("2_library")

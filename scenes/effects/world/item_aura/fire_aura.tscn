@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b5yv052021ipl"]
 
 [ext_resource type="PackedScene" path="res://scenes/effects/world/item_aura/item_aura.tscn" id="base"]
 

@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://dud0hid1mwmdw"]
+[gd_scene format=3 uid="uid://dud0hid1mwmdw"]
 
-[ext_resource type="Script" path="res://scenes/components/LootTableComponent.cs" id="1_ppr6f"]
+[ext_resource type="Script" uid="uid://d0bi1u60mg0w5" path="res://scenes/components/LootTableComponent.cs" id="1_ppr6f"]
 [ext_resource type="PackedScene" uid="uid://ccltoxuycom37" path="res://scenes/items/lootable_item.tscn" id="2_85fo6"]
 
 [node name="LootTableComponent" type="Node"]

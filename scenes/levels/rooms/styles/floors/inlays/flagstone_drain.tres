@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="FloorInlay" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FloorInlay" format=3 uid="uid://wekx2tppmc81"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/FloorInlay.cs" id="2_floorinlay"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones.tres" id="3_flagstones"]
+[ext_resource type="Script" uid="uid://dus2pubq2nttx" path="res://scenes/levels/generators/assembly/surfaces/FloorInlay.cs" id="2_floorinlay"]
+[ext_resource type="Resource" uid="uid://broft675i3mov" path="res://scenes/levels/rooms/styles/floors/flagstones.tres" id="3_flagstones"]
 
 [resource]
 script = ExtResource("2_floorinlay")
 Id = "flagstone_drain"
-Items = Dictionary[String, float]({"floor_tile_big_grate": 3.0, "floor_tile_big_grate_open": 1.0})
+Items = Dictionary[String, float]({
+"floor_tile_big_grate": 3.0,
+"floor_tile_big_grate_open": 1.0
+})
 Host = ExtResource("3_flagstones")
 Chance = 0.8
-MinimumCount = 1
 MaximumCount = 3
 metadata/_custom_type_script = ExtResource("2_floorinlay")

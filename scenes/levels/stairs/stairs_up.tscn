@@ -1,10 +1,10 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://bl8250s1iqjfe"]
 
-[ext_resource type="Texture2D" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="1_eph4r"]
-[ext_resource type="Script" path="res://scenes/levels/DebugVolumeVisualizer.cs" id="2_llhmm"]
-[ext_resource type="PackedScene" path="res://scenes/levels/player_spawn_point.tscn" id="3_bqtam"]
-[ext_resource type="Script" path="res://scenes/levels/PlayerSpawnPoint.cs" id="4_kvxtw"]
-[ext_resource type="Script" path="res://scenes/levels/LevelTransitionTrigger.cs" id="5_bd70v"]
+[ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="1_eph4r"]
+[ext_resource type="Script" uid="uid://ddncvvlwm35nh" path="res://scenes/levels/DebugVolumeVisualizer.cs" id="2_llhmm"]
+[ext_resource type="PackedScene" uid="uid://cnrwt32gqdhx" path="res://scenes/levels/player_spawn_point.tscn" id="3_bqtam"]
+[ext_resource type="Script" uid="uid://c4men3j1wobey" path="res://scenes/levels/PlayerSpawnPoint.cs" id="4_kvxtw"]
+[ext_resource type="Script" uid="uid://cmaamo4055ana" path="res://scenes/levels/LevelTransitionTrigger.cs" id="5_bd70v"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0qmis"]
 resource_name = "texture"

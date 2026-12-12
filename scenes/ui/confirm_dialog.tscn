@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://sfcadfcwbckw"]
 
-[ext_resource type="Script" path="res://scenes/ui/ConfirmDialog.cs" id="1_dialog"]
+[ext_resource type="Script" uid="uid://bflujnkeqkxnj" path="res://scenes/ui/ConfirmDialog.cs" id="1_dialog"]
 
 [node name="ConfirmDialog" type="Control" node_paths=PackedStringArray("QuestionLabel", "DetailLabel", "ConfirmButton", "CancelButton")]
 process_mode = 3

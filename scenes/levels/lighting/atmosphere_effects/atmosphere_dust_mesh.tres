@@ -1,11 +1,12 @@
-[gd_resource type="QuadMesh" load_steps=3 format=3]
+[gd_resource type="QuadMesh" format=3 uid="uid://cjq0jms4tcqhw"]
 
-[ext_resource type="Shader" path="res://scenes/effects/shaders/dust_particle.gdshader" id="1_shader"]
+[ext_resource type="Shader" uid="uid://ddhpi1t1wjflb" path="res://scenes/effects/shaders/dust_particle.gdshader" id="1_shader"]
 
 [sub_resource type="ShaderMaterial" id="Material"]
+render_priority = 0
 shader = ExtResource("1_shader")
 shader_parameter/light_gain = 3.0
+shader_parameter/glint_strength = 1.7
 
 [resource]
 material = SubResource("Material")
-size = Vector2(1, 1)

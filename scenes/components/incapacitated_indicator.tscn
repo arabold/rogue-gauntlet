@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://tpnmb7pnwuw6"]
 
-[ext_resource type="Script" path="res://scenes/components/IncapacitatedIndicatorComponent.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/effects/world/dazed/dazed.tres" id="dazed"]
+[ext_resource type="Script" uid="uid://d137qt1otxnrl" path="res://scenes/components/IncapacitatedIndicatorComponent.cs" id="script"]
 
 [node name="IncapacitatedIndicator" type="Node"]
 script = ExtResource("script")

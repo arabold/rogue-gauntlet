@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://lj3wwocfkbbu"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/mines/timber_frame_cracked.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://ci8o1nspfg7hk" path="res://assets/custom-props/mines/timber_frame_cracked.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="post"]
 size = Vector3(0.64, 4, 0.72)

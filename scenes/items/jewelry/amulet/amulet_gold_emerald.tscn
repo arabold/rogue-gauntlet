@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://btitxc4yrbunc"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/amulet/amulet_gold_emerald.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://sy2hoqit36sv" path="res://assets/custom-items/jewelry/amulet/amulet_gold_emerald.glb" id="1_glb"]
 
 [node name="AmuletGoldEmerald" type="Node3D"]
 

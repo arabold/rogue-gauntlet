@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d1gmdsr7w30c4"]
 
+[ext_resource type="PackedScene" uid="uid://c5j1dmi0rmnol" path="res://assets/kaykit-skeletons/Skeleton_Crossbow.gltf" id="crossbow_visual"]
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="enemy_base"]
+[ext_resource type="Resource" uid="uid://d2cilbyfmuv7f" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="impact_surface_profile"]
+[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/skeleton/skeleton_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="PackedScene" uid="uid://dx6rvie14m5bg" path="res://assets/kaykit-skeletons/Skeleton_Minion.glb" id="m_2_lb3ug"]
 [ext_resource type="PackedScene" uid="uid://poi1cfpu8w0h" path="res://assets/kaykit-skeletons/Skeleton_Blade.gltf" id="m_3_7afn0"]
-[ext_resource type="Resource" path="res://scenes/attacks/animation_profiles/skeleton_crossbow.tres" id="m_attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://nube5lsxgkyy" path="res://scenes/attacks/animation_profiles/skeleton_crossbow.tres" id="m_attack_animation_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_crossbow_definition.tres" id="m_monster_definition"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-skeletons/Skeleton_Crossbow.gltf" id="crossbow_visual"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="impact_surface_profile"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_crossbow_poise.tres" id="poise_definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/skeleton/skeleton_locomotion.tres" id="locomotion"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
 
 [sub_resource type="CapsuleShape3D" id="m_CapsuleShape3D_fv4r8"]
 radius = 0.75
@@ -164,8 +164,6 @@ shape = SubResource("m_CapsuleShape3D_m4sjw")
 [node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("stagger_animation")
 
-[editable path="Pivot/Model"]
-
 [node name="Skeleton_Crossbow" parent="Pivot/Model/Rig/Skeleton3D/BoneAttachment3D" instance=ExtResource("crossbow_visual")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.104628, -0.010374, 0)
 
@@ -177,3 +175,5 @@ ActionGate = NodePath("../ActorActionGateComponent")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+
+[editable path="Pivot/Model"]

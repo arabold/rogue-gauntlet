@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bge7r31eunun0"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/gilded_full_plate.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://blro5wnujdl6o" path="res://assets/custom-items/armor/body/gilded_full_plate.glb" id="model"]
 
 [node name="GildedFullPlate" type="Node3D"]
 

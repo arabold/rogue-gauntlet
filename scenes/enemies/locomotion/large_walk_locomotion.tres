@@ -1,4 +1,13 @@
-[gd_resource type="AnimationNodeStateMachine" format=3]
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://d0qpg86wmwr0"]
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
+animation = &"Death_A_Pose"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
+animation = &"Death_A"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
+animation = &"Hit_A"
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle_A"
@@ -9,21 +18,12 @@ animation = &"Walking_A"
 [sub_resource type="AnimationNodeTimeScale" id="anim_walk_ts"]
 
 [sub_resource type="AnimationNodeBlendTree" id="anim_walk"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("anim_walk_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Hit_A"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
-animation = &"Death_A"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Death_A_Pose"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2

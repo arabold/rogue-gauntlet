@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://ns87fyqh00q8"]
 
-[ext_resource type="Shader" uid="uid://4psmw6y8clvk" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_particles.gdshader" id="1_8q2ac"]
-[ext_resource type="Script" uid="uid://fhc6w7hebqe0" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/script/VFXDarkBallBB.gd" id="1_owski"]
-[ext_resource type="Shader" uid="uid://dpvlabsj8scdf" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_aura.gdshader" id="2_owski"]
-[ext_resource type="Shader" uid="uid://c2pru63227n55" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_ball.gdshader" id="3_cyecv"]
-[ext_resource type="Shader" uid="uid://cepdpbw285jdn" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_core.gdshader" id="4_gpu3n"]
-[ext_resource type="Script" uid="uid://bwmucxp58uvvt" path="res://assets/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd" id="6_cyecv"]
+[ext_resource type="Shader" uid="uid://dqgb4klqdpyy1" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_particles.gdshader" id="1_8q2ac"]
+[ext_resource type="Script" uid="uid://b5siewpxf2f57" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/script/VFXDarkBallBB.gd" id="1_owski"]
+[ext_resource type="Shader" uid="uid://bih4duo4ihlw4" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_aura.gdshader" id="2_owski"]
+[ext_resource type="Shader" uid="uid://bxlr037kcxeoc" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_ball.gdshader" id="3_cyecv"]
+[ext_resource type="Shader" uid="uid://6ytwgq2oqfqn" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_core.gdshader" id="4_gpu3n"]
+[ext_resource type="Script" uid="uid://dhmeoad2jqet1" path="res://assets/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd" id="6_cyecv"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_excg5"]
 seed = 3

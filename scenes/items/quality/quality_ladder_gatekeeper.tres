@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="QualityLadder" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="QualityLadder" format=3 uid="uid://b8ca6kqvhuaw6"]
 
-[ext_resource type="Script" path="res://scenes/items/quality/QualityLadder.cs" id="1_ladder"]
-[ext_resource type="Script" path="res://scenes/items/quality/QualityLevel.cs" id="2_level"]
+[ext_resource type="Script" uid="uid://bbohyjojdvfec" path="res://scenes/items/quality/QualityLadder.cs" id="1_ladder"]
+[ext_resource type="Script" uid="uid://cn4dlhp0abiwo" path="res://scenes/items/quality/QualityLevel.cs" id="2_level"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 
 [sub_resource type="Resource" id="Level_poor"]
@@ -37,8 +37,8 @@ FromFloor = 5
 
 [sub_resource type="Resource" id="Level_rare"]
 script = ExtResource("2_level")
-Placement = SubResource("placement_Level_rare")
 Quality = 4
+Placement = SubResource("placement_Level_rare")
 StartWeight = 8.0
 WeightPerDepth = 2.0
 MinAffixes = 3

@@ -1,15 +1,13 @@
-[gd_resource type="Resource" script_class="SeatedTable" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SeatedTable" format=3 uid="uid://do4k15mp44yv7"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/SeatedTable.cs" id="1_SeatedTable"]
+[ext_resource type="Script" uid="uid://d3nikd73mm2c3" path="res://scenes/levels/generators/assembly/content/SeatedTable.cs" id="1_SeatedTable"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/set_medium_table.tres" id="2_set_medium_t"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/table_medium.tres" id="3_table_medium"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/chair.tres" id="4_chair"]
+[ext_resource type="Resource" uid="uid://biu34yqc7qbgk" path="res://scenes/levels/rooms/props/furniture/table_medium.tres" id="3_table_medium"]
+[ext_resource type="Resource" uid="uid://bcwv1qj6s1c3x" path="res://scenes/levels/rooms/props/furniture/chair.tres" id="4_chair"]
 
 [resource]
 script = ExtResource("1_SeatedTable")
-Id = "reading_table"
 Tables = [ExtResource("2_set_medium_t"), ExtResource("3_table_medium")]
 Seats = [ExtResource("4_chair")]
-SeatSpacing = 1.3
-SeatChance = 0.8
+Id = "reading_table"
 metadata/_custom_type_script = ExtResource("1_SeatedTable")

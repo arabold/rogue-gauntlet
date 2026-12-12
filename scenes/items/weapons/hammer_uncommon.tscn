@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dh74magsbva4e"]
 
 [ext_resource type="PackedScene" uid="uid://d1jcjjlc0dhsa" path="res://assets/kaykit-dungeon-legacy/hammer_uncommon.gltf.glb" id="1_glb"]
 

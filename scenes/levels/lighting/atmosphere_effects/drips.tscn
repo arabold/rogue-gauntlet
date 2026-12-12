@@ -1,18 +1,28 @@
-[gd_scene load_steps=6 format=3]
-[ext_resource type="Script" path="res://scenes/levels/lighting/AtmosphereParticles.cs" id="script"]
-[ext_resource type="Shader" path="res://scenes/effects/shaders/drip_splash.gdshader" id="shader"]
-[sub_resource type="ShaderMaterial" id="Material"]
-shader = ExtResource("shader")
-[sub_resource type="QuadMesh" id="Mesh"]
-material = SubResource("Material")
-size = Vector2(1, 1)
+[gd_scene format=3 uid="uid://mdmxncfipsex"]
+
+[ext_resource type="Script" uid="uid://5ixlkwfo240s" path="res://scenes/levels/lighting/AtmosphereParticles.cs" id="script"]
+[ext_resource type="Shader" uid="uid://b5565tdg6xfmb" path="res://scenes/effects/shaders/drip_splash.gdshader" id="shader"]
+
 [sub_resource type="ParticleProcessMaterial" id="Motion"]
 emission_shape = 4
+emission_point_count = 1
 gravity = Vector3(0, 0, 0)
-initial_velocity_min = 0.0
-initial_velocity_max = 0.0
-scale_min = 1.0
-scale_max = 1.0
+
+[sub_resource type="ShaderMaterial" id="Material"]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/tint = Color(0.67, 0.84, 0.92, 0.8)
+shader_parameter/drop_height = 3.2
+shader_parameter/splash_radius = 0.28
+shader_parameter/drop_width = 0.045
+shader_parameter/drop_length = 0.22
+shader_parameter/idle_fraction = 0.2
+shader_parameter/splash_fraction = 0.25
+shader_parameter/surface_range = 0.8
+
+[sub_resource type="QuadMesh" id="Mesh"]
+material = SubResource("Material")
+
 [node name="Drips" type="Node3D" node_paths=PackedStringArray("Particles")]
 script = ExtResource("script")
 Category = 8
@@ -26,6 +36,7 @@ MaxHeight = 0.025
 DryFloorOnly = true
 SamplesPerTile = 4
 TileInset = 0.25
+
 [node name="Particles" type="GPUParticles3D" parent="."]
 layers = 256
 cast_shadow = 0

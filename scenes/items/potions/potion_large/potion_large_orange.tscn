@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://d2mo37m13ti8y"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/potions/potion_large/potion_large_orange.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://b6bmqq6iu46jo" path="res://assets/custom-items/potions/potion_large/potion_large_orange.glb" id="1_glb"]
 
 [node name="PotionLargeOrange" type="Node3D"]
 

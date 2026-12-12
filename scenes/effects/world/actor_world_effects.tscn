@@ -1,5 +1,7 @@
-[gd_scene load_steps=2 format=3]
-[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectHost.cs" id="host"]
+[gd_scene format=3 uid="uid://c55aoxcajexkn"]
+
+[ext_resource type="Script" uid="uid://bnotkjggucg8w" path="res://scenes/effects/world/WorldEffectHost.cs" id="host"]
+
 [node name="WorldEffects" type="Node3D" node_paths=PackedStringArray("InstancesRoot", "OriginAnchor", "BodyAnchor", "GroundAnchor", "OverheadAnchor")]
 script = ExtResource("host")
 InstancesRoot = NodePath("Instances")
@@ -7,9 +9,13 @@ OriginAnchor = NodePath("Origin")
 BodyAnchor = NodePath("Body")
 GroundAnchor = NodePath("Origin")
 OverheadAnchor = NodePath("Overhead")
+
 [node name="Origin" type="Marker3D" parent="."]
+
 [node name="Body" type="Marker3D" parent="."]
 position = Vector3(0, 1, 0)
+
 [node name="Overhead" type="Marker3D" parent="."]
 position = Vector3(0, 2.3, 0)
+
 [node name="Instances" type="Node3D" parent="."]

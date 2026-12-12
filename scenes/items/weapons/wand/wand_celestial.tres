@@ -3,32 +3,33 @@
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_4wm61"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/wand/wand_celestial.tscn" id="1_staff"]
 [ext_resource type="Script" uid="uid://bncpld6hbytsn" path="res://scenes/items/MagicStaff.cs" id="2_magic"]
-[ext_resource type="Resource" path="res://scenes/items/crystals/crystal_fireball.tres" id="crystal"]
-[ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
+[ext_resource type="Resource" uid="uid://drvpjretfr5m0" path="res://scenes/items/crystals/crystal_fireball.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/wand_missiles.tres" id="missiles"]
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("2_magic")
+Crystal = ExtResource("crystal")
+Crystals = ExtResource("crystals")
+Missiles = ExtResource("missiles")
 ProjectileSpeed = 16.0
 Range = 16.0
 AimingAngle = 55.0
 RequiredStrength = 21
-DamageMin = 8
-DamageMax = 13
+DamageMin = 8.0
+DamageMax = 13.0
 CritChance = 0.03
 AttackStyle = &"staff.cast"
 Grip = ExtResource("weapon_grip")
 PerformDuration = 0.6
+PoiseDamage = 2.5
+SecondaryPerformDuration = 0.36
 ValidSlots = 768
-Tier = 5
 RollTable = ExtResource("roll_table")
+Tier = 5
 Name = "Celestial Golden Wand"
 Scene = ExtResource("1_staff")
 Value = 1000
-Crystal = ExtResource("crystal")
-Crystals = ExtResource("crystals")
-Missiles = ExtResource("missiles")
-PoiseDamage = 2.5
 metadata/_custom_type_script = ExtResource("2_magic")

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="AttackIndicatorProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AttackIndicatorProfile" format=3 uid="uid://c5y4rtn7glkug"]
 
-[ext_resource type="Script" path="res://scenes/combat/AttackIndicatorProfile.cs" id="1"]
+[ext_resource type="Script" uid="uid://db4jnn8pfgln4" path="res://scenes/combat/AttackIndicatorProfile.cs" id="1"]
 
 [resource]
 script = ExtResource("1")

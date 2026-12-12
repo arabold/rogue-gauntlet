@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://04ep8p8ppq3i"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/gelatinous_cube/goo_glob.tscn" id="1_glob"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/slime/poison_pool.tscn" id="2_pool"]
+[ext_resource type="PackedScene" uid="uid://dhdw0rh1k42a1" path="res://scenes/enemies/gelatinous_cube/goo_glob.tscn" id="1_glob"]
+[ext_resource type="PackedScene" uid="uid://d3iyf5l2o0w4m" path="res://scenes/enemies/slime/poison_pool.tscn" id="2_pool"]
 
 [node name="SpitGlob" instance=ExtResource("1_glob")]
 ImpactEffectScene = ExtResource("2_pool")

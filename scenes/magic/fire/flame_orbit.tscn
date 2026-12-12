@@ -1,37 +1,29 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene format=3 uid="uid://bbrluqgjbh74q"]
 
-[ext_resource type="Script" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_ribbon.gdshader" id="toon_wake"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="hot_wake"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_crown.gdshader" id="crown"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_flame_life.tres" id="flame_life"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_flame_alpha.tres" id="flame_alpha"]
+[ext_resource type="Shader" uid="uid://dfsw3j2c6xlbw" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core"]
+[ext_resource type="Shader" uid="uid://dge8hg4vyxrij" path="res://scenes/magic/shared/toon/toon_crown.gdshader" id="crown"]
+[ext_resource type="Texture2D" uid="uid://fktommql2jkt" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
+[ext_resource type="Texture2D" uid="uid://cxf72bmtgwvl" path="res://scenes/magic/fireball/toon_flame_alpha.tres" id="flame_alpha"]
 [ext_resource type="Material" path="res://scenes/magic/fireball/toon_flame_card.tres" id="flame_card"]
-
-[sub_resource type="ShaderMaterial" id="wake_mat"]
-render_priority = -1
-shader = ExtResource("toon_wake")
-shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/brightness = 1.35
-shader_parameter/color_ramp = ExtResource("fire_ramp")
-
-[sub_resource type="ShaderMaterial" id="hot_wake_mat"]
-shader = ExtResource("hot_wake")
-shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/brightness = 1.65
-shader_parameter/opacity = 0.85
-shader_parameter/color_ramp = ExtResource("fire_ramp")
-shader_parameter/heat_bias = 0.2
+[ext_resource type="Texture2D" uid="uid://c2xadl8cvu01a" path="res://scenes/magic/fireball/toon_flame_life.tres" id="flame_life"]
+[ext_resource type="Shader" uid="uid://djex58hc8277j" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="hot_wake"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" uid="uid://c7tf2abaiqks1" path="res://scenes/effects/RibbonTrail.cs" id="ribbon"]
+[ext_resource type="Shader" uid="uid://c8qoqva24ajhd" path="res://scenes/magic/shared/toon/toon_ribbon.gdshader" id="toon_wake"]
 
 [sub_resource type="ShaderMaterial" id="crown_mat"]
 render_priority = 1
 shader = ExtResource("crown")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("fire_ramp")
 shader_parameter/brightness = 1.6
 shader_parameter/stretch = 1.8
+shader_parameter/taper = 0.6
+shader_parameter/flicker_speed = 7.0
+shader_parameter/erosion = 0.85
+shader_parameter/effect_fade = 1.0
 
 [sub_resource type="SphereMesh" id="crown_mesh"]
 radius = 0.58
@@ -40,9 +32,18 @@ radial_segments = 12
 rings = 8
 
 [sub_resource type="ShaderMaterial" id="core_mat"]
+render_priority = 0
 shader = ExtResource("core")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("fire_ramp")
 shader_parameter/brightness = 2.0
+shader_parameter/noise_scale = 2.6
+shader_parameter/flow_speed = 2.2
+shader_parameter/pulse = 0.035
+shader_parameter/heat_bias = 0.0
+shader_parameter/effect_fade = 1.0
 
 [sub_resource type="SphereMesh" id="core_mesh"]
 radius = 0.42
@@ -50,23 +51,52 @@ height = 0.84
 radial_segments = 10
 rings = 6
 
-[sub_resource type="QuadMesh" id="flame_mesh"]
-size = Vector2(0.72, 0.72)
-
 [sub_resource type="ParticleProcessMaterial" id="process"]
 emission_shape = 1
 emission_sphere_radius = 0.55
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 1, 0)
 spread = 35.0
 initial_velocity_min = 0.7
 initial_velocity_max = 2.0
-angle_min = -180.0
-angle_max = 180.0
 gravity = Vector3(0, 0.5, 0)
 scale_min = 0.5
-scale_max = 1.0
 color_ramp = ExtResource("flame_life")
 alpha_curve = ExtResource("flame_alpha")
+
+[sub_resource type="QuadMesh" id="flame_mesh"]
+size = Vector2(0.72, 0.72)
+
+[sub_resource type="ShaderMaterial" id="wake_mat"]
+render_priority = -1
+shader = ExtResource("toon_wake")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/brightness = 1.35
+shader_parameter/heat_bias = 0.0
+shader_parameter/opacity = 1.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/animation_speed = 1.0
+shader_parameter/closed_loop = false
+
+[sub_resource type="ShaderMaterial" id="hot_wake_mat"]
+render_priority = 0
+shader = ExtResource("hot_wake")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/brightness = 1.65
+shader_parameter/heat_bias = 0.2
+shader_parameter/opacity = 0.85
+shader_parameter/effect_fade = 1.0
+shader_parameter/animation_speed = 1.0
+shader_parameter/closed_loop = false
 
 [node name="FlameOrbit" type="Node3D"]
 

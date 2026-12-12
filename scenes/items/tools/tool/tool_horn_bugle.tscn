@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bud132yfv70p6"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/tools/tool/tool_horn_bugle.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://e38hpjmyoa58" path="res://assets/custom-items/tools/tool/tool_horn_bugle.glb" id="1_glb"]
 
 [node name="ToolHornBugle" type="Node3D"]
 

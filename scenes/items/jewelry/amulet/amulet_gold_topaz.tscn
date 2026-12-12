@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://d3trbpdj0vftv"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/amulet/amulet_gold_topaz.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://dg3cdsbgna5o5" path="res://assets/custom-items/jewelry/amulet/amulet_gold_topaz.glb" id="1_glb"]
 
 [node name="AmuletGoldTopaz" type="Node3D"]
 

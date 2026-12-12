@@ -1,11 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://xbdsoolqu71i"]
 
-[ext_resource type="Script" path="res://scenes/effects/screen/ScreenEffect.cs" id="1_script"]
-[ext_resource type="Shader" path="res://scenes/effects/screen/shaders/curse.gdshader" id="2_shader"]
+[ext_resource type="Script" uid="uid://cw6xruw6ensx0" path="res://scenes/effects/screen/ScreenEffect.cs" id="1_script"]
+[ext_resource type="Shader" uid="uid://b40t0bry0cbic" path="res://scenes/effects/screen/shaders/curse.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_curse"]
 resource_local_to_scene = true
 shader = ExtResource("2_shader")
+shader_parameter/intensity = 0.0
+shader_parameter/motion = 1.0
+shader_parameter/aura_color = Color(0.48, 0.06, 0.68, 1)
+shader_parameter/arc_color = Color(0.86, 0.34, 1, 1)
+shader_parameter/core_color = Color(1, 0.86, 1, 1)
+shader_parameter/border_width = 0.22
+shader_parameter/crackle_speed = 15.0
 
 [node name="Curse" type="Control" node_paths=PackedStringArray("Surface")]
 process_mode = 3

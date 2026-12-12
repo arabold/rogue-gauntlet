@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c8ujlnmyv3wyj"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
-[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
-[ext_resource type="Resource" path="res://scenes/enemies/undead/ghoul_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" uid="uid://2ub62ppdblvm" path="res://scenes/enemies/undead/ghoul_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/graveyard_spawn.tres" id="spawn"]
 
@@ -22,12 +22,12 @@ DisplayName = "Ghoul"
 Archetype = 3
 BalanceDepth = 3.0
 SpeedScale = 1.25
+ThreatLevel = 3.5
 MaximumPerFloor = 2
 SpawnProfile = ExtResource("spawn")
+MaxHealth = 20.0
+MoveSpeed = 5.6
+Armor = 0.5
+FireResistance = -0.25
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-MaxHealth = 20.0
-Armor = 0.5
-MoveSpeed = 5.6
-FireResistance = -0.25
-ThreatLevel = 3.5

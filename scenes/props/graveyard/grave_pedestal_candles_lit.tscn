@@ -1,9 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://dyepkleosnicc"]
 
-[ext_resource type="Script" path="res://scenes/props/LightFixture.cs" id="1_candle"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/graveyard/grave_pedestal_candles.glb" id="2_model"]
+[ext_resource type="Script" uid="uid://cso083ufd37o8" path="res://scenes/props/LightFixture.cs" id="1_candle"]
+[ext_resource type="PackedScene" uid="uid://3wtqo0a3cvrw" path="res://assets/custom-props/graveyard/grave_pedestal_candles.glb" id="2_model"]
 [ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="3_light"]
-[ext_resource type="PackedScene" path="res://scenes/effects/candle_flame.tscn" id="4_flame"]
+[ext_resource type="PackedScene" uid="uid://b8t4yql2cnk50" path="res://scenes/effects/candle_flame.tscn" id="4_flame"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="5_gate"]
 [ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="6_lighting"]
 

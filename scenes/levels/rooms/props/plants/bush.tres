@@ -1,18 +1,16 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://c0n7085oiq2vk"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/jungle/bush.glb" id="2_bush"]
-
-[ext_resource type="PackedScene" path="res://scenes/effects/ambient_motion/foliage_motion.tscn" id="motion"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://dpkk2wafdvklq" path="res://assets/custom-props/jungle/bush.glb" id="2_bush"]
+[ext_resource type="PackedScene" uid="uid://n6ttijm5m5td" path="res://scenes/effects/ambient_motion/foliage_motion.tscn" id="motion"]
 
 [resource]
 script = ExtResource("1_Prop")
-Motion = ExtResource("motion")
-Id = "bush"
 Scenes = [ExtResource("2_bush")]
-Blocking = false
+Motion = ExtResource("motion")
 Gap = 0.1
+Blocking = false
 TurnJitter = 45.0
 ShiftJitter = 0.1
-Weight = 1.0
+Id = "bush"
 metadata/_custom_type_script = ExtResource("1_Prop")

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://csskb1tr1ugkl"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/potions/potion_small/potion_small_coral.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://c6q3p3dcfyrfq" path="res://assets/custom-items/potions/potion_small/potion_small_coral.glb" id="1_glb"]
 
 [node name="PotionSmallCoral" type="Node3D"]
 

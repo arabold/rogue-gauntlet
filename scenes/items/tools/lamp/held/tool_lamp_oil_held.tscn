@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://m6qa5x54a0x3"]
 
-[ext_resource type="PackedScene" path="res://scenes/items/tools/lamp/tool_lamp_oil.tscn" id="model"]
-[ext_resource type="PackedScene" path="res://scenes/effects/fire.tscn" id="fire"]
+[ext_resource type="PackedScene" uid="uid://cdpdt64lfmt86" path="res://scenes/effects/fire.tscn" id="fire"]
+[ext_resource type="PackedScene" uid="uid://cjwsun0ijx3ry" path="res://scenes/items/tools/lamp/tool_lamp_oil.tscn" id="model"]
 
 [node name="HeldLight" type="Node3D"]
 

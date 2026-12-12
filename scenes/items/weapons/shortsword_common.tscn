@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://yl0vwmoaedou"]
 
 [ext_resource type="PackedScene" uid="uid://ddkigg2atj5wo" path="res://assets/kaykit-dungeon-legacy/sword_common.gltf.glb" id="1_glb"]
 
@@ -7,7 +7,7 @@
 [node name="sword_common" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(0.00000, 0.37699, 0)
+position = Vector3(0, 0.37699, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(0.00000, 1.08662, 0)
+position = Vector3(0, 1.08662, 0)

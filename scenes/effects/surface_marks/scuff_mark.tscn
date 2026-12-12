@@ -1,16 +1,16 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://b8u7ubnqfh0ua"]
 
 [ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/surface_mark.tscn" id="base"]
-[ext_resource type="Script" path="res://scenes/effects/surface_marks/SurfaceMarkProfile.cs" id="profile"]
-[ext_resource type="Texture2D" path="res://scenes/effects/surface_marks/scuff_mask.svg" id="mask"]
-[ext_resource type="Texture2D" path="res://scenes/effects/surface_marks/blood_drag_mask.svg" id="drag"]
-[ext_resource type="Texture2D" path="res://scenes/effects/surface_marks/drag_mask_split.svg" id="split"]
-[ext_resource type="Texture2D" path="res://scenes/effects/surface_marks/drag_mask_smear.svg" id="smear"]
+[ext_resource type="Texture2D" uid="uid://dcv4gllu75p1j" path="res://scenes/effects/surface_marks/blood_drag_mask.svg" id="drag"]
+[ext_resource type="Texture2D" uid="uid://d0bak4pxql8m0" path="res://scenes/effects/surface_marks/scuff_mask.svg" id="mask"]
+[ext_resource type="Script" uid="uid://brxnqjb76rkau" path="res://scenes/effects/surface_marks/SurfaceMarkProfile.cs" id="profile"]
+[ext_resource type="Texture2D" uid="uid://bpba6h0wwp1b8" path="res://scenes/effects/surface_marks/drag_mask_smear.svg" id="smear"]
+[ext_resource type="Texture2D" uid="uid://dp560xji31h6f" path="res://scenes/effects/surface_marks/drag_mask_split.svg" id="split"]
 
 [sub_resource type="Resource" id="Scuff"]
 script = ExtResource("profile")
-AlbedoMasks = [ExtResource("mask"), ExtResource("split"), ExtResource("drag"), ExtResource("smear")]
 Tint = Color(0.065, 0.051, 0.038, 0.68)
+AlbedoMasks = [ExtResource("mask"), ExtResource("split"), ExtResource("drag"), ExtResource("smear")]
 AffectRoughness = false
 AlbedoMix = 0.9
 

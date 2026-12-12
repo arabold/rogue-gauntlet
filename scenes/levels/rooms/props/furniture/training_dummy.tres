@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://dg6ayur47qpfa"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/barracks/training_dummy.glb" id="2_training_dum"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://sc3s2siqb5vs" path="res://assets/custom-props/barracks/training_dummy.glb" id="2_training_dum"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "training_dummy"
 Scenes = [ExtResource("2_training_dum")]
 Gap = 0.4
 TurnJitter = 15.0
 ShiftJitter = 0.1
-Weight = 1.0
+Id = "training_dummy"
 metadata/_custom_type_script = ExtResource("1_Prop")

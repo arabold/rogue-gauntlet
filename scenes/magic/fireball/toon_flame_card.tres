@@ -1,10 +1,17 @@
-[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dalgv835n6pc5"]
 
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_card.gdshader" id="shader"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Shader" uid="uid://5wqck8rqpj27" path="res://scenes/magic/shared/toon/toon_card.gdshader" id="shader"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/inner_color = Color(1, 0.86, 0.38, 1)
 shader_parameter/brightness = 1.45
+shader_parameter/noise_scale = 0.75
+shader_parameter/scroll_speed = 1.4
+shader_parameter/effect_fade = 1.0

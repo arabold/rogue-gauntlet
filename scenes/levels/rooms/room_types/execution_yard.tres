@@ -1,45 +1,49 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=38 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://binr6rhu205bv"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="3_CenterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/gallows.tres" id="4_gallows"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="5_AlongWallsStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/stocks.tres" id="6_stocks"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/chopping_block.tres" id="7_chopping_block"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/iron_maiden.tres" id="8_iron_maiden"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="9_WallDecorStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/hanging_cage.tres" id="10_hanging_cage"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/shackles.tres" id="11_shackles"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="12_CornersStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="13_brazier"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="14_ScatterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="15_bone_pile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="16_bucket"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="17_hay_bale"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="18_torch"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="3_CenterStep"]
+[ext_resource type="Resource" uid="uid://cwmfw6cw8feh5" path="res://scenes/levels/rooms/props/prison/gallows.tres" id="4_gallows"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="5_AlongWallsStep"]
+[ext_resource type="Resource" uid="uid://hdkcc6lr4aym" path="res://scenes/levels/rooms/props/prison/stocks.tres" id="6_stocks"]
+[ext_resource type="Resource" uid="uid://cv7arretwo51v" path="res://scenes/levels/rooms/props/furniture/chopping_block.tres" id="7_chopping_block"]
+[ext_resource type="Resource" uid="uid://budjvy81h56h3" path="res://scenes/levels/rooms/props/prison/iron_maiden.tres" id="8_iron_maiden"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="9_WallDecorStep"]
+[ext_resource type="Resource" uid="uid://crqnnbr8nytdr" path="res://scenes/levels/rooms/props/prison/hanging_cage.tres" id="10_hanging_cage"]
+[ext_resource type="Resource" uid="uid://bq0xm4tjwudka" path="res://scenes/levels/rooms/props/wall/shackles.tres" id="11_shackles"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="12_CornersStep"]
+[ext_resource type="Resource" uid="uid://dfwul7jlin72n" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="13_brazier"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="14_ScatterStep"]
+[ext_resource type="Resource" uid="uid://cbd0immwhvstm" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="15_bone_pile"]
+[ext_resource type="Resource" uid="uid://cj1i51l853vy8" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="16_bucket"]
+[ext_resource type="Resource" uid="uid://jv5nmaeq6wd8" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="17_hay_bale"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="18_torch"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/prison_walls.tres" id="19_prison_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="20_ruined_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="21_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_floor.tres" id="22_dirt_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="23_flagstones_ruined_flo"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+FirstFloor = 3
+LastFloor = 4
+Headline = true
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
-Weight = 1.0
 MinimumSize = Vector2i(4, 4)
-MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
 
 [sub_resource type="Resource" id="CrossShape_1"]
 script = ExtResource("cross_shape")
 Weight = 0.5
 MinimumSize = Vector2i(5, 5)
-MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="step_gallows"]
@@ -52,21 +56,21 @@ metadata/_custom_type_script = ExtResource("3_CenterStep")
 
 [sub_resource type="Resource" id="step_pillories"]
 script = ExtResource("5_AlongWallsStep")
+AvoidDoorwayWalls = true
+Spacing = 1.5
 Id = "pillories"
 Content = [ExtResource("6_stocks"), ExtResource("7_chopping_block"), ExtResource("8_iron_maiden")]
 MinimumCount = 1
-Spacing = 1.5
-AvoidDoorwayWalls = true
 Density = 0.22
 metadata/_custom_type_script = ExtResource("5_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_cages"]
 script = ExtResource("9_WallDecorStep")
+Spacing = 4.0
 Id = "cages"
 Content = [ExtResource("10_hanging_cage")]
 MaximumCount = 2
 Chance = 0.7
-Spacing = 4.0
 metadata/_custom_type_script = ExtResource("9_WallDecorStep")
 
 [sub_resource type="Resource" id="step_shackles"]
@@ -80,44 +84,34 @@ metadata/_custom_type_script = ExtResource("9_WallDecorStep")
 script = ExtResource("12_CornersStep")
 Id = "braziers"
 Content = [ExtResource("13_brazier")]
-MaximumCount = 4
 metadata/_custom_type_script = ExtResource("12_CornersStep")
 
 [sub_resource type="Resource" id="step_remains"]
 script = ExtResource("14_ScatterStep")
+WallChance = 0.5
 Id = "remains"
 Content = [ExtResource("15_bone_pile"), ExtResource("16_bucket"), ExtResource("17_hay_bale")]
-WallChance = 0.5
 Density = 0.22
 metadata/_custom_type_script = ExtResource("14_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]
 script = ExtResource("9_WallDecorStep")
+BesideDoorways = true
 Id = "door_torches"
 Content = [ExtResource("18_torch")]
 MaximumCount = 2
-BesideDoorways = true
 metadata/_custom_type_script = ExtResource("9_WallDecorStep")
-
-[sub_resource type="Resource" id="placement_prison"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_prison")]
-FirstFloor = 3
-LastFloor = 4
-Headline = true
 
 [resource]
 script = ExtResource("1_RoomType")
-Id = "execution_yard"
-MaxPerFloor = 1
-Looks = [ExtResource("tag_look_garrison")]
-Placements = [SubResource("placement_prison")]
-Weight = 1.0
 Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1")]
-MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.4
 Walls = [ExtResource("19_prison_walls"), ExtResource("20_ruined_walls")]
 Floors = [ExtResource("21_earth_floor"), ExtResource("22_dirt_floor"), ExtResource("23_flagstones_ruined_flo")]
 Steps = [SubResource("step_gallows"), SubResource("step_pillories"), SubResource("step_cages"), SubResource("step_shackles"), SubResource("step_braziers"), SubResource("step_remains"), SubResource("step_door_torches")]
+Id = "execution_yard"
+Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_prison")]
+MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_RoomType")

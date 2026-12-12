@@ -1,7 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://b3loadingscrn1"]
+[gd_scene format=3 uid="uid://q5cwlxfq3rjs"]
 
 [ext_resource type="Script" uid="uid://cwd1ot3jruei7" path="res://scenes/ui/loading/LoadingScreen.cs" id="1_screen"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/backdrop.png" id="2_backdrop"]
+[ext_resource type="Texture2D" uid="uid://bajawiy5x5xck" path="res://assets/ui-kit/backdrop.png" id="2_backdrop"]
 [ext_resource type="Script" uid="uid://btv6qdm4hqd14" path="res://scenes/ui/widgets/LoadingPips.cs" id="3_pips"]
 
 [sub_resource type="Gradient" id="Gradient_vignette"]
@@ -24,7 +24,7 @@ script = ExtResource("1_screen")
 Card = NodePath("Card")
 DepthLabel = NodePath("Card/Center/Depth")
 TipLabel = NodePath("Card/Center/Tip")
-Tips = PackedStringArray("Death is permanent. Tread carefully.", "Strange potions keep their secrets until tasted.", "Some gear clings to its wearer.", "A certain scroll loosens a cursed grip.", "A well-timed dodge passes through harm.", "A guard raised at the last moment turns blades.", "Armor softens blows. It never stops them.", "Keep a wall at your back.", "Missiles are free. Magic has its price.", "Every lock yields to patience.", "Quick slots don't wait for peace.", "Beware of snakes! They strike when you pass close.", "Chests may bite!", "Nymphs have quick fingers and quicker feet.", "Acid blobs repay every blow.", "What falls in stone may rise again.", "A charging beast fears only walls.", "Keen minds notice what others miss.", "A revealed trap still bites.", "Every lock guards something worth keeping.", "Some walls hide more than stone.", "In the dark, carry your own flame.")
+Tips = PackedStringArray("Death is permanent. Tread carefully.", "Strange potions keep their secrets until tasted.", "Some gear clings to its wearer.", "A certain scroll loosens a cursed grip.", "A well-timed dodge passes through harm.", "A guard raised at the last moment turns blades.", "Armor softens blows. It never stops them.", "Keep a wall at your back.", "Missiles are free. Magic has its price.", "Every lock yields to patience.", "Quick slots don\'t wait for peace.", "Beware of snakes! They strike when you pass close.", "Chests may bite!", "Nymphs have quick fingers and quicker feet.", "Acid blobs repay every blow.", "What falls in stone may rise again.", "A charging beast fears only walls.", "Keen minds notice what others miss.", "A revealed trap still bites.", "Every lock guards something worth keeping.", "Some walls hide more than stone.", "In the dark, carry your own flame.")
 
 [node name="Card" type="Control" parent="."]
 layout_mode = 3

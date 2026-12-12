@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://btcogoplyr4iq"]
 
-[ext_resource type="Script" uid="uid://01ha0mhq1306" path="res://assets/BinbunVFX/beam_vfx/src/script/vfx_beam_controller.gd" id="1_q6okr"]
-[ext_resource type="Shader" uid="uid://dn5pkcobqe27n" path="res://assets/BinbunVFX/beam_vfx/src/shader/beam_ball.gdshader" id="2_v1dkf"]
-[ext_resource type="Shader" uid="uid://bg85j65p5k5up" path="res://assets/BinbunVFX/beam_vfx/src/shader/beam_core.gdshader" id="3_5cohp"]
-[ext_resource type="Shader" uid="uid://cxeffrqr4ks4o" path="res://assets/BinbunVFX/beam_vfx/src/shader/beam_outer.gdshader" id="4_fhrsq"]
-[ext_resource type="Shader" uid="uid://dq3rqsr21ys4w" path="res://assets/BinbunVFX/beam_vfx/src/shader/beam_flare.gdshader" id="5_3tvn7"]
-[ext_resource type="Shader" uid="uid://jqylukwjbuo" path="res://assets/BinbunVFX/beam_vfx/src/shader/glow_particle.gdshader" id="6_gut48"]
+[ext_resource type="Script" uid="uid://bmtqwo2pdhtkl" path="res://assets/BinbunVFX/beam_vfx/src/script/vfx_beam_controller.gd" id="1_q6okr"]
+[ext_resource type="Shader" uid="uid://cdthr7d0gruei" path="res://assets/BinbunVFX/beam_vfx/src/shader/beam_ball.gdshader" id="2_v1dkf"]
+[ext_resource type="Shader" uid="uid://byawul4vumd4g" path="res://assets/BinbunVFX/beam_vfx/src/shader/beam_core.gdshader" id="3_5cohp"]
+[ext_resource type="Shader" uid="uid://d0jhmj03ku2po" path="res://assets/BinbunVFX/beam_vfx/src/shader/beam_outer.gdshader" id="4_fhrsq"]
+[ext_resource type="Shader" uid="uid://ct00pn7x347bi" path="res://assets/BinbunVFX/beam_vfx/src/shader/beam_flare.gdshader" id="5_3tvn7"]
+[ext_resource type="Shader" uid="uid://be4e6ddeptnr0" path="res://assets/BinbunVFX/beam_vfx/src/shader/glow_particle.gdshader" id="6_gut48"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2lygp"]
 render_priority = 0

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://3p2w1wu2vpi7"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/ring/ring_silver_sapphire.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://cgfxncs55xet1" path="res://assets/custom-items/jewelry/ring/ring_silver_sapphire.glb" id="1_glb"]
 
 [node name="RingSilverSapphire" type="Node3D"]
 

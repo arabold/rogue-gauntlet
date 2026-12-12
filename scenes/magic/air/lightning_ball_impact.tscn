@@ -1,22 +1,35 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://b0d3vl3teaqws"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/air/electric_ground_impact.gdshader" id="ground_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/air/electric_orb_shell.gdshader" id="shell_shader"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Shader" uid="uid://b0w0uts02lswh" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
 [ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
+[ext_resource type="Shader" uid="uid://dkajy2qaerdln" path="res://scenes/magic/air/electric_ground_impact.gdshader" id="ground_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" uid="uid://cp4yff1er5klp" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
+[ext_resource type="Shader" uid="uid://o05cy638w7mi" path="res://scenes/magic/air/electric_orb_shell.gdshader" id="shell_shader"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = 2
 shader = ExtResource("flash_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/envelope = 1.0
+shader_parameter/phase = 0.0
+shader_parameter/expand_burst = true
 shader_parameter/primary_color = Color(0.95, 1, 1, 1)
 shader_parameter/secondary_color = Color(0.31, 0.82, 0.79, 1)
 shader_parameter/emission = 3.4
 shader_parameter/star_shape = 0.55
+shader_parameter/star_strength = 0.95
+shader_parameter/core_strength = 1.0
 shader_parameter/streaks1_count = 16.0
 shader_parameter/streaks2_count = 25.6
+shader_parameter/streak_strength = 0.55
+shader_parameter/streak_speed = 10.0
+shader_parameter/pulse = 0.0
 
 [sub_resource type="QuadMesh" id="mesh"]
 size = Vector2(3.4, 3.4)
@@ -24,6 +37,13 @@ size = Vector2(3.4, 3.4)
 [sub_resource type="ShaderMaterial" id="ground_material"]
 render_priority = -1
 shader = ExtResource("ground_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/primary_color = Color(0.9, 1, 0.99, 1)
+shader_parameter/secondary_color = Color(0.3, 0.8, 0.77, 1)
 shader_parameter/emission = 3.0
 shader_parameter/impact_frequency = 5.0
 shader_parameter/grow_amount = 0.8
@@ -34,6 +54,13 @@ size = Vector2(4.6, 4.6)
 [sub_resource type="ShaderMaterial" id="shell_material"]
 render_priority = 1
 shader = ExtResource("shell_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/core_color = Color(0.95, 1, 0.99, 1)
+shader_parameter/mid_color = Color(0.36, 0.94, 0.9, 1)
+shader_parameter/glow_color = Color(0.26, 0.69, 0.66, 1)
+shader_parameter/effect_fade = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/noise_scale = Vector2(2.5, 2.5)
 shader_parameter/brightness = 2.8
@@ -47,8 +74,8 @@ radial_segments = 16
 rings = 10
 
 [sub_resource type="Curve" id="light_curve"]
-max_value = 5.0
-_data = [Vector2(0, 1.0), 0.0, 0.0, 1, 1, Vector2(0.1, 2.4), 0.0, 0.0, 1, 1, Vector2(0.2, 1.2), 0.0, 0.0, 1, 1, Vector2(0.28, 1.8), 0.0, 0.0, 1, 1, Vector2(0.36, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0.4), 0.0, 0.0, 1, 1]
+_limits = [0.0, 5.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.1, 2.4), 0.0, 0.0, 1, 1, Vector2(0.2, 1.2), 0.0, 0.0, 1, 1, Vector2(0.28, 1.8), 0.0, 0.0, 1, 1, Vector2(0.36, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0.4), 0.0, 0.0, 1, 1]
 point_count = 6
 
 [node name="LightningBallImpact" type="Node3D" node_paths=PackedStringArray("Timeline")]

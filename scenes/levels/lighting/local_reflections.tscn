@@ -1,5 +1,7 @@
-[gd_scene load_steps=2 format=3]
-[ext_resource type="Script" path="res://scenes/levels/lighting/LocalReflectionProbe.cs" id="script"]
+[gd_scene format=3 uid="uid://dyfoli4n3b1ou"]
+
+[ext_resource type="Script" uid="uid://c5uyck1ojp6x3" path="res://scenes/levels/lighting/LocalReflectionProbe.cs" id="script"]
+
 [node name="LocalReflections" type="ReflectionProbe"]
 size = Vector3(28, 10, 28)
 max_distance = 32.0

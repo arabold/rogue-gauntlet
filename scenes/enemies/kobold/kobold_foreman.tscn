@@ -1,19 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dt2cambgkt3p3"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/kobold/kobold.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://bih6ved6ggfcl" path="res://assets/custom-monsters/kobold/kobold.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_foreman_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Script" uid="uid://n0br051k4t7s" path="res://scenes/enemies/EnemyDefenseController.cs" id="defense_controller_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_foreman_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_foreman_poise.tres" id="poise_definition"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/kobold/pickaxe_kobold.tscn" id="held_0"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
-[ext_resource type="PackedScene" path="res://scenes/items/armor/shield/shield_round_wood.tscn" id="held_1"]
-[ext_resource type="Script" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
-[ext_resource type="Script" path="res://scenes/enemies/EnemyDefenseController.cs" id="defense_controller_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_foreman_guard.tres" id="guard_definition"]
+[ext_resource type="Script" uid="uid://bw2ttraept3oh" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/kobold/pickaxe_kobold.tscn" id="held_0"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/shield/shield_round_wood.tscn" id="held_1"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_foreman_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.7
@@ -23,7 +23,7 @@ height = 2.2
 radius = 0.52
 height = 2.1
 
-[node name="KoboldForeman" instance=ExtResource("1_base") node_paths=PackedStringArray("GuardComponent", "DefenseController")]
+[node name="KoboldForeman" node_paths=PackedStringArray("GuardComponent", "DefenseController") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 GuardComponent = NodePath("GuardComponent")
 DefenseController = NodePath("EnemyDefenseController")
@@ -109,11 +109,7 @@ AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 2.75
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/Model/KoboldRig/Skeleton3D/WeaponHand/Grip/Pickaxe"]
-
 [editable path="Pivot/Model/KoboldRig/Skeleton3D/WeaponHand/Grip/Pickaxe/Model"]
-
 [editable path="Pivot/Model/KoboldRig/Skeleton3D/ShieldHand/Grip/Shield"]
-
 [editable path="Pivot/Model/KoboldRig/Skeleton3D/ShieldHand/Grip/Shield/Model"]

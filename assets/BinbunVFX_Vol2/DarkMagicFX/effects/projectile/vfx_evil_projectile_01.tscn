@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://7pvs17q0bkd8"]
 
-[ext_resource type="Script" uid="uid://cd6nkni6j3q6n" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/script/VFXDarkProjectileBB.gd" id="1_c2orm"]
-[ext_resource type="Shader" uid="uid://b6ylnyk1xb726" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/dark_projectile_flares.gdshader" id="1_pjq3p"]
-[ext_resource type="Shader" uid="uid://c50kuw7x1c80k" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/dark_projectile_trail.gdshader" id="2_r1jfq"]
-[ext_resource type="Shader" uid="uid://dh0rf7fiv2m8c" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/dark_projectile_glow.gdshader" id="3_c2orm"]
-[ext_resource type="Shader" uid="uid://cepdpbw285jdn" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_core.gdshader" id="4_mtusg"]
-[ext_resource type="Script" uid="uid://bwmucxp58uvvt" path="res://assets/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd" id="5_r1jfq"]
+[ext_resource type="Script" uid="uid://cognl8qthjyr0" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/script/VFXDarkProjectileBB.gd" id="1_c2orm"]
+[ext_resource type="Shader" uid="uid://dm0l2pa1xnt2k" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/dark_projectile_flares.gdshader" id="1_pjq3p"]
+[ext_resource type="Shader" uid="uid://c6tyqyqjwi6u2" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/dark_projectile_trail.gdshader" id="2_r1jfq"]
+[ext_resource type="Shader" uid="uid://c1n2vfgsfdhf1" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/dark_projectile_glow.gdshader" id="3_c2orm"]
+[ext_resource type="Shader" uid="uid://6ytwgq2oqfqn" path="res://assets/BinbunVFX_Vol2/DarkMagicFX/shader/void_core.gdshader" id="4_mtusg"]
+[ext_resource type="Script" uid="uid://dhmeoad2jqet1" path="res://assets/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd" id="5_r1jfq"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_excg5"]
 seed = 3

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dukpof8mksqwq"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/shield/shield_round_wood.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://2362gv6re1lg" path="res://assets/custom-items/armor/shield/shield_round_wood.glb" id="1_model"]
 
 [node name="ShieldRoundWood" type="Node3D"]
 

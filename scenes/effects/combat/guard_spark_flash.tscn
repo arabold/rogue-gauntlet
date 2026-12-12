@@ -1,9 +1,9 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene format=3 uid="uid://hf28ilexwc36"]
 
-[ext_resource type="Script" path="res://scenes/effects/PooledVfxBurst.cs" id="1_burst"]
-[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/hit_glow.gdshader" id="2_glow"]
-[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/hit_streaks.gdshader" id="3_streaks"]
-[ext_resource type="Shader" path="res://scenes/effects/combat/shaders/hit_four_point_star.gdshader" id="4_star"]
+[ext_resource type="Script" uid="uid://82w5cifhr8nh" path="res://scenes/effects/PooledVfxBurst.cs" id="1_burst"]
+[ext_resource type="Shader" uid="uid://d1css7d52w37n" path="res://scenes/effects/combat/shaders/hit_glow.gdshader" id="2_glow"]
+[ext_resource type="Shader" uid="uid://b5y8cma1hlyxt" path="res://scenes/effects/combat/shaders/hit_streaks.gdshader" id="3_streaks"]
+[ext_resource type="Shader" uid="uid://bg7n4htlkwy7e" path="res://scenes/effects/combat/shaders/hit_four_point_star.gdshader" id="4_star"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -68,6 +68,7 @@ _data = {
 }
 
 [sub_resource type="ShaderMaterial" id="Mat_spark"]
+render_priority = 0
 shader = ExtResource("2_glow")
 shader_parameter/primary_color = Color(0.94, 0.95, 0.97, 1)
 shader_parameter/secondary_color = Color(0.71, 0.75, 0.8, 1)
@@ -95,6 +96,7 @@ radius = 0.04
 height = 0.52
 
 [sub_resource type="ShaderMaterial" id="Mat_glow"]
+render_priority = 0
 shader = ExtResource("2_glow")
 shader_parameter/primary_color = Color(0.94, 0.95, 0.97, 1)
 shader_parameter/secondary_color = Color(0.71, 0.75, 0.8, 1)
@@ -106,6 +108,7 @@ radius = 0.42
 height = 0.84
 
 [sub_resource type="ShaderMaterial" id="Mat_streaks"]
+render_priority = 0
 shader = ExtResource("3_streaks")
 shader_parameter/primary_color = Color(0.94, 0.95, 0.97, 1)
 shader_parameter/secondary_color = Color(0.71, 0.75, 0.8, 1)
@@ -140,6 +143,7 @@ alpha_curve = SubResource("CurveTex_streaks_alpha")
 size = Vector2(1.75, 1.75)
 
 [sub_resource type="ShaderMaterial" id="Mat_star"]
+render_priority = 0
 shader = ExtResource("4_star")
 shader_parameter/primary_color = Color(0.94, 0.95, 0.97, 1)
 shader_parameter/secondary_color = Color(0.71, 0.75, 0.8, 1)

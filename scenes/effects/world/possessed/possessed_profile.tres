@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SurfaceAppearanceProfile" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SurfaceAppearanceProfile" format=3 uid="uid://b7kftogfifhfh"]
 
-[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
-[ext_resource type="Shader" path="res://scenes/effects/world/possessed/possessed_surface.gdshader" id="shader"]
+[ext_resource type="Script" uid="uid://clxc8wik51wv5" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
+[ext_resource type="Shader" uid="uid://c1l4voppj58d1" path="res://scenes/effects/world/possessed/possessed_surface.gdshader" id="shader"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = 0
@@ -23,5 +23,4 @@ shader_parameter/tint_strength = 0.58
 [resource]
 script = ExtResource("profile")
 Material = SubResource("material")
-Kind = 0
 Priority = 15

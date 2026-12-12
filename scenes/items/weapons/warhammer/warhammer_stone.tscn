@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://sjbc4v1rvcn4"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/warhammer/warhammer_stone.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://guxvds1483ex" path="res://assets/custom-items/weapons/warhammer/warhammer_stone.glb" id="1_glb"]
 [ext_resource type="Script" uid="uid://d3b0cqg4qa73" path="res://scenes/effects/FlickeringLight.cs" id="glow_light"]
 
 [node name="WarhammerStone" type="Node3D"]
@@ -8,10 +8,10 @@
 [node name="warhammer_stone" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.40000, 1.02000, 0)
+position = Vector3(-0.4, 1.02, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.40000, 1.46000, 0)
+position = Vector3(-0.4, 1.46, 0)
 
 [node name="GlowLight" type="OmniLight3D" parent="."]
 position = Vector3(0, 1.24, 0)

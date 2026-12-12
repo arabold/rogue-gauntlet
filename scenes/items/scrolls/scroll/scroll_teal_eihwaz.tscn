@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bjl3flceo3qcq"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/scrolls/scroll/scroll_teal_eihwaz.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://cp74uvtsly7ic" path="res://assets/custom-items/scrolls/scroll/scroll_teal_eihwaz.glb" id="1_glb"]
 
 [node name="ScrollTealEihwaz" type="Node3D"]
 

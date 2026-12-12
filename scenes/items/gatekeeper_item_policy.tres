@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ItemCreationPolicy" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ItemCreationPolicy" format=3 uid="uid://ckxmbd0bg4phi"]
 
-[ext_resource type="Script" path="res://scenes/items/ItemCreationPolicy.cs" id="1_policy"]
+[ext_resource type="Script" uid="uid://r1jvdjwdtp5i" path="res://scenes/items/ItemCreationPolicy.cs" id="1_policy"]
 [ext_resource type="Resource" path="res://scenes/items/quality/quality_ladder_gatekeeper.tres" id="2_ladder"]
 
 [resource]

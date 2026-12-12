@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AmbientMotionProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AmbientMotionProfile" format=3 uid="uid://b40uewfyscn3b"]
 
 [ext_resource type="Script" uid="uid://cxh1tqre2afqw" path="res://scenes/effects/ambient_motion/AmbientMotionProfile.cs" id="1_profile"]
 

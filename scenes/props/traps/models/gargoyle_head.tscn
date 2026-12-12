@@ -1,6 +1,6 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://caaomlqr4mj5t"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/traps/gargoyle_head.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://vbvbg4h3c85f" path="res://assets/custom-props/traps/gargoyle_head.glb" id="1_model"]
 
 [sub_resource type="StandardMaterial3D" id="Material_glow"]
 shading_mode = 0
@@ -18,7 +18,6 @@ initial_velocity_min = 0.3
 initial_velocity_max = 0.8
 gravity = Vector3(0, 0.6, 0)
 scale_min = 0.5
-scale_max = 1.0
 
 [sub_resource type="StandardMaterial3D" id="Material_embers"]
 transparency = 1
@@ -26,9 +25,6 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_color = Color(1, 0.6, 0.2, 0.9)
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_embers"]
 material = SubResource("Material_embers")

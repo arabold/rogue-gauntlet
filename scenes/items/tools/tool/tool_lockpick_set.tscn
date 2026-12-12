@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://crprqnqagdegi"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/tools/tool/tool_lockpick_set.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://cdi78y1yenhy" path="res://assets/custom-items/tools/tool/tool_lockpick_set.glb" id="1_glb"]
 
 [node name="ToolLockpickSet" type="Node3D"]
 

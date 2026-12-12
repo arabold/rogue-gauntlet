@@ -1,19 +1,19 @@
-[gd_resource type="Resource" script_class="LootPool" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="LootPool" format=3 uid="uid://ckv0173qn5ovk"]
 
-[ext_resource type="Script" path="res://scenes/components/LootPool.cs" id="pool"]
-[ext_resource type="Script" path="res://scenes/components/LootTableItem.cs" id="entry"]
-[ext_resource type="Resource" uid="uid://dm5r6t0urjlnv" path="res://scenes/items/scrolls/scroll_invisibility.tres" id="item_scroll_invisibility"]
+[ext_resource type="Script" uid="uid://b2kapi7dsmanb" path="res://scenes/components/LootTableItem.cs" id="entry"]
 [ext_resource type="Resource" uid="uid://flquiwhe487i" path="res://scenes/items/scrolls/scroll_clarity.tres" id="item_scroll_clarity"]
 [ext_resource type="Resource" uid="uid://crxfq8ewtdyo" path="res://scenes/items/scrolls/scroll_enchant.tres" id="item_scroll_enchant"]
 [ext_resource type="Resource" uid="uid://efmdvhh2g7xs" path="res://scenes/items/scrolls/scroll_haste.tres" id="item_scroll_haste"]
 [ext_resource type="Resource" uid="uid://dugi60t1urnyh" path="res://scenes/items/scrolls/scroll_identify.tres" id="item_scroll_identify"]
+[ext_resource type="Resource" uid="uid://dm5r6t0urjlnv" path="res://scenes/items/scrolls/scroll_invisibility.tres" id="item_scroll_invisibility"]
 [ext_resource type="Resource" uid="uid://ctb8db6bp7487" path="res://scenes/items/scrolls/scroll_protection.tres" id="item_scroll_protection"]
 [ext_resource type="Resource" uid="uid://d8pfmnkebusg" path="res://scenes/items/scrolls/scroll_rage.tres" id="item_scroll_rage"]
+[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_remove_curse.tres" id="item_scroll_remove_curse"]
 [ext_resource type="Resource" uid="uid://hwq1rsevthtc" path="res://scenes/items/scrolls/scroll_summon.tres" id="item_scroll_summon"]
 [ext_resource type="Resource" uid="uid://bu6e6ayylfs28" path="res://scenes/items/scrolls/scroll_teleport.tres" id="item_scroll_teleport"]
 [ext_resource type="Resource" uid="uid://2vrfb6l44x1k" path="res://scenes/items/scrolls/scroll_weakness.tres" id="item_scroll_weakness"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_remove_curse.tres" id="item_scroll_remove_curse"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Script" uid="uid://p7dafq67a6wh" path="res://scenes/components/LootPool.cs" id="pool"]
 
 [sub_resource type="Resource" id="Entry_scroll_invisibility"]
 script = ExtResource("entry")
@@ -32,8 +32,8 @@ FromFloor = 2
 
 [sub_resource type="Resource" id="Entry_scroll_enchant"]
 script = ExtResource("entry")
-Placement = SubResource("placement_Entry_scroll_enchant")
 Item = ExtResource("item_scroll_enchant")
+Placement = SubResource("placement_Entry_scroll_enchant")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_haste"]
@@ -63,8 +63,8 @@ FromFloor = 2
 
 [sub_resource type="Resource" id="Entry_scroll_summon"]
 script = ExtResource("entry")
-Placement = SubResource("placement_Entry_scroll_summon")
 Item = ExtResource("item_scroll_summon")
+Placement = SubResource("placement_Entry_scroll_summon")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_scroll_teleport"]

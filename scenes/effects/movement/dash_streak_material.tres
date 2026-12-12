@@ -1,6 +1,8 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bka6hh28j85jo"]
 
-[ext_resource type="Shader" path="res://scenes/effects/movement/dash_streak.gdshader" id="shader"]
+[ext_resource type="Shader" uid="uid://dly3ek7uo5u8o" path="res://scenes/effects/movement/dash_streak.gdshader" id="shader"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("shader")
+shader_parameter/streak_color = Color(0.72, 0.69, 0.59, 0.58)

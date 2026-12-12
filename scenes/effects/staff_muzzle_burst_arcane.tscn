@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://7wkwqtdnl3h8"]
 
-[ext_resource type="Script" path="res://scenes/effects/MuzzleBurstEffect.cs" id="1_muzzle"]
+[ext_resource type="Script" uid="uid://sgpwkhv17dos" path="res://scenes/effects/MuzzleBurstEffect.cs" id="1_muzzle"]
 
 [node name="StaffMuzzleBurstArcane" type="Node3D"]
 script = ExtResource("1_muzzle")

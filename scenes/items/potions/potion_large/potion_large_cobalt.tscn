@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cg5mkyf30xy8n"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/potions/potion_large/potion_large_cobalt.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://glbofw0qkqdo" path="res://assets/custom-items/potions/potion_large/potion_large_cobalt.glb" id="1_glb"]
 
 [node name="PotionLargeCobalt" type="Node3D"]
 

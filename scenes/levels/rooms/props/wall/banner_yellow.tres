@@ -1,23 +1,21 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://jljt4eh5nnfn"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/banner_yellow.gltf" id="2_banner_yello"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/banner_patternA_yellow.gltf" id="3_banner_patte"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/banner_patternB_yellow.gltf" id="4_banner_patte"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/banner_patternC_yellow.gltf" id="5_banner_patte"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/banner_thin_yellow.gltf" id="6_banner_thin_"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/banner_shield_yellow.gltf" id="7_banner_shiel"]
-
-[ext_resource type="PackedScene" path="res://scenes/effects/ambient_motion/cloth_motion.tscn" id="motion"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://bd2phhvrbf46a" path="res://assets/kaykit-dungeon-remastered/banner_yellow.gltf" id="2_banner_yello"]
+[ext_resource type="PackedScene" uid="uid://dq40qybrq3u8t" path="res://assets/kaykit-dungeon-remastered/banner_patternA_yellow.gltf" id="3_banner_patte"]
+[ext_resource type="PackedScene" uid="uid://dcqrvjulsyndw" path="res://assets/kaykit-dungeon-remastered/banner_patternB_yellow.gltf" id="4_banner_patte"]
+[ext_resource type="PackedScene" uid="uid://ccue3mlfu0o1c" path="res://assets/kaykit-dungeon-remastered/banner_patternC_yellow.gltf" id="5_banner_patte"]
+[ext_resource type="PackedScene" uid="uid://db4sco8dqq2e4" path="res://assets/kaykit-dungeon-remastered/banner_thin_yellow.gltf" id="6_banner_thin_"]
+[ext_resource type="PackedScene" uid="uid://cnnw82ocaq50o" path="res://assets/kaykit-dungeon-remastered/banner_shield_yellow.gltf" id="7_banner_shiel"]
+[ext_resource type="PackedScene" uid="uid://c1x407htnmv37" path="res://scenes/effects/ambient_motion/cloth_motion.tscn" id="motion"]
 
 [resource]
 script = ExtResource("1_Prop")
-Motion = ExtResource("motion")
-Id = "banner_yellow"
 Scenes = [ExtResource("2_banner_yello"), ExtResource("3_banner_patte"), ExtResource("4_banner_patte"), ExtResource("5_banner_patte"), ExtResource("6_banner_thin_"), ExtResource("7_banner_shiel")]
+Motion = ExtResource("motion")
 Mount = 1
 MountHeight = 0.0
-Blocking = false
 Gap = 0.3
-Weight = 1.0
+Blocking = false
+Id = "banner_yellow"
 metadata/_custom_type_script = ExtResource("1_Prop")

@@ -1,95 +1,95 @@
-[gd_resource type="Resource" script_class="IdentityCatalog" load_steps=65 format=3 uid="uid://didentitycat1"]
+[gd_resource type="Resource" script_class="IdentityCatalog" format=3 uid="uid://didentitycat1"]
 
-[ext_resource type="Script" path="res://scenes/items/identity/IdentityCatalog.cs" id="catalog"]
-[ext_resource type="Script" path="res://scenes/items/identity/IdentityCategory.cs" id="category"]
-[ext_resource type="Resource" path="res://scenes/items/identity/potion_appearances.tres" id="pool_potion"]
-[ext_resource type="Resource" path="res://scenes/items/identity/scroll_appearances.tres" id="pool_scroll"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_invisibility.tres" id="item_49"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_clarity.tres" id="item_53"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_enchant.tres" id="item_59"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_haste.tres" id="item_60"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_identify.tres" id="item_61"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_protection.tres" id="item_62"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_rage.tres" id="item_63"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_summon.tres" id="item_64"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_teleport.tres" id="item_65"]
-[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_weakness.tres" id="item_66"]
-[ext_resource type="Resource" path="res://scenes/items/identity/ring_appearances.tres" id="pool_ring"]
-[ext_resource type="Resource" path="res://scenes/items/identity/amulet_appearances.tres" id="pool_amulet"]
-
-[ext_resource type="Resource" uid="uid://b0ek7egdqm8bc" path="res://scenes/items/potions/potion_healing_small.tres" id="potion_healing_small"]
-[ext_resource type="Resource" uid="uid://bcbnk0ocrjssw" path="res://scenes/items/potions/potion_healing_medium.tres" id="potion_healing_medium"]
-[ext_resource type="Resource" uid="uid://b0fxsr0kyyrj" path="res://scenes/items/potions/potion_healing_large.tres" id="potion_healing_large"]
-[ext_resource type="Resource" uid="uid://s56ddo74vavs" path="res://scenes/items/potions/potion_strength_small.tres" id="potion_strength_small"]
-[ext_resource type="Resource" uid="uid://dsyy4q24rthif" path="res://scenes/items/potions/potion_strength_medium.tres" id="potion_strength_medium"]
-[ext_resource type="Resource" uid="uid://c0djfnxymv7kd" path="res://scenes/items/potions/potion_strength_large.tres" id="potion_strength_large"]
-[ext_resource type="Resource" uid="uid://ba0n4ypxt32nj" path="res://scenes/items/potions/potion_dexterity_small.tres" id="potion_dexterity_small"]
-[ext_resource type="Resource" uid="uid://b5onjvyg2yp1b" path="res://scenes/items/potions/potion_dexterity_medium.tres" id="potion_dexterity_medium"]
-[ext_resource type="Resource" uid="uid://4cvgrmvj8eqy" path="res://scenes/items/potions/potion_dexterity_large.tres" id="potion_dexterity_large"]
-[ext_resource type="Resource" uid="uid://ddqh0ws61k85u" path="res://scenes/items/potions/potion_vitality_small.tres" id="potion_vitality_small"]
-[ext_resource type="Resource" uid="uid://cciifhgm4l58t" path="res://scenes/items/potions/potion_vitality_medium.tres" id="potion_vitality_medium"]
-[ext_resource type="Resource" uid="uid://btuyxpuqonbof" path="res://scenes/items/potions/potion_vitality_large.tres" id="potion_vitality_large"]
-[ext_resource type="Resource" uid="uid://dnf4tucojxwjd" path="res://scenes/items/potions/potion_intelligence_small.tres" id="potion_intelligence_small"]
-[ext_resource type="Resource" uid="uid://bn727iqn81vty" path="res://scenes/items/potions/potion_intelligence_medium.tres" id="potion_intelligence_medium"]
-[ext_resource type="Resource" uid="uid://4ohp20o5delb" path="res://scenes/items/potions/potion_intelligence_large.tres" id="potion_intelligence_large"]
-[ext_resource type="Resource" uid="uid://beihvhdjknaud" path="res://scenes/items/potions/potion_poison_small.tres" id="potion_poison_small"]
-[ext_resource type="Resource" uid="uid://5hbcb0kygpqj" path="res://scenes/items/potions/potion_poison_medium.tres" id="potion_poison_medium"]
-[ext_resource type="Resource" uid="uid://cwe4u5hwo1thh" path="res://scenes/items/potions/potion_poison_large.tres" id="potion_poison_large"]
-[ext_resource type="Resource" uid="uid://coud1vpojlt3v" path="res://scenes/items/potions/potion_slowness_small.tres" id="potion_slowness_small"]
-[ext_resource type="Resource" uid="uid://b654nacykbkfr" path="res://scenes/items/potions/potion_slowness_medium.tres" id="potion_slowness_medium"]
-[ext_resource type="Resource" uid="uid://d0whsjng816at" path="res://scenes/items/potions/potion_slowness_large.tres" id="potion_slowness_large"]
-[ext_resource type="Resource" uid="uid://cpotionblindnesssmall" path="res://scenes/items/potions/potion_blindness_small.tres" id="potion_blindness_small"]
-[ext_resource type="Resource" uid="uid://cpotionblindnessmedium" path="res://scenes/items/potions/potion_blindness_medium.tres" id="potion_blindness_medium"]
-[ext_resource type="Resource" uid="uid://cpotionblindnesslarge" path="res://scenes/items/potions/potion_blindness_large.tres" id="potion_blindness_large"]
-[ext_resource type="Resource" uid="uid://cpotionconfusionsmall" path="res://scenes/items/potions/potion_confusion_small.tres" id="potion_confusion_small"]
-[ext_resource type="Resource" uid="uid://cpotionconfusionmedium" path="res://scenes/items/potions/potion_confusion_medium.tres" id="potion_confusion_medium"]
-[ext_resource type="Resource" uid="uid://cpotionconfusionlarge" path="res://scenes/items/potions/potion_confusion_large.tres" id="potion_confusion_large"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_strength_1.tres" id="ring_strength"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_dexterity_1.tres" id="ring_dexterity"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_vitality_1.tres" id="ring_vitality"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_mind_1.tres" id="ring_mind"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_health_1.tres" id="ring_health"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_protection_1.tres" id="ring_protection"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_savagery_1.tres" id="ring_savagery"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_frailty_1.tres" id="ring_frailty"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_lethargy.tres" id="ring_lethargy"]
+[ext_resource type="Script" uid="uid://cyllicia8xh4i" path="res://scenes/items/Item.cs" id="3_ucnug"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/amulet/amulet_dread.tres" id="amulet_dread"]
 [ext_resource type="Resource" path="res://scenes/items/jewelry/amulet/amulet_health_1.tres" id="amulet_health"]
 [ext_resource type="Resource" path="res://scenes/items/jewelry/amulet/amulet_mind_1.tres" id="amulet_mind"]
 [ext_resource type="Resource" path="res://scenes/items/jewelry/amulet/amulet_protection_1.tres" id="amulet_protection"]
 [ext_resource type="Resource" path="res://scenes/items/jewelry/amulet/amulet_strength_1.tres" id="amulet_strength"]
 [ext_resource type="Resource" path="res://scenes/items/jewelry/amulet/amulet_swiftness.tres" id="amulet_swiftness"]
 [ext_resource type="Resource" path="res://scenes/items/jewelry/amulet/amulet_vitality_1.tres" id="amulet_vitality"]
-[ext_resource type="Resource" path="res://scenes/items/jewelry/amulet/amulet_dread.tres" id="amulet_dread"]
+[ext_resource type="Script" uid="uid://cidcatalog001" path="res://scenes/items/identity/IdentityCatalog.cs" id="catalog"]
+[ext_resource type="Script" uid="uid://cidcategory01" path="res://scenes/items/identity/IdentityCategory.cs" id="category"]
+[ext_resource type="Resource" uid="uid://dm5r6t0urjlnv" path="res://scenes/items/scrolls/scroll_invisibility.tres" id="item_49"]
+[ext_resource type="Resource" uid="uid://flquiwhe487i" path="res://scenes/items/scrolls/scroll_clarity.tres" id="item_53"]
+[ext_resource type="Resource" uid="uid://crxfq8ewtdyo" path="res://scenes/items/scrolls/scroll_enchant.tres" id="item_59"]
+[ext_resource type="Resource" uid="uid://efmdvhh2g7xs" path="res://scenes/items/scrolls/scroll_haste.tres" id="item_60"]
+[ext_resource type="Resource" uid="uid://dugi60t1urnyh" path="res://scenes/items/scrolls/scroll_identify.tres" id="item_61"]
+[ext_resource type="Resource" uid="uid://ctb8db6bp7487" path="res://scenes/items/scrolls/scroll_protection.tres" id="item_62"]
+[ext_resource type="Resource" uid="uid://d8pfmnkebusg" path="res://scenes/items/scrolls/scroll_rage.tres" id="item_63"]
+[ext_resource type="Resource" uid="uid://hwq1rsevthtc" path="res://scenes/items/scrolls/scroll_summon.tres" id="item_64"]
+[ext_resource type="Resource" uid="uid://bu6e6ayylfs28" path="res://scenes/items/scrolls/scroll_teleport.tres" id="item_65"]
+[ext_resource type="Resource" uid="uid://2vrfb6l44x1k" path="res://scenes/items/scrolls/scroll_weakness.tres" id="item_66"]
+[ext_resource type="Resource" uid="uid://lr4fbjfbeppu" path="res://scenes/items/identity/amulet_appearances.tres" id="pool_amulet"]
+[ext_resource type="Resource" uid="uid://dpotionapprs1" path="res://scenes/items/identity/potion_appearances.tres" id="pool_potion"]
+[ext_resource type="Resource" path="res://scenes/items/identity/ring_appearances.tres" id="pool_ring"]
+[ext_resource type="Resource" path="res://scenes/items/identity/scroll_appearances.tres" id="pool_scroll"]
+[ext_resource type="Resource" uid="uid://ia4rs0upmouu" path="res://scenes/items/potions/potion_blindness_large.tres" id="potion_blindness_large"]
+[ext_resource type="Resource" uid="uid://kb1mv08lu6s3" path="res://scenes/items/potions/potion_blindness_medium.tres" id="potion_blindness_medium"]
+[ext_resource type="Resource" uid="uid://ia4rs0uwx602" path="res://scenes/items/potions/potion_blindness_small.tres" id="potion_blindness_small"]
+[ext_resource type="Resource" uid="uid://cuesmfmgmss1y" path="res://scenes/items/potions/potion_confusion_large.tres" id="potion_confusion_large"]
+[ext_resource type="Resource" uid="uid://ddthgd74hxurs" path="res://scenes/items/potions/potion_confusion_medium.tres" id="potion_confusion_medium"]
+[ext_resource type="Resource" uid="uid://cuesmfmgt5b66" path="res://scenes/items/potions/potion_confusion_small.tres" id="potion_confusion_small"]
+[ext_resource type="Resource" uid="uid://4cvgrmvj8eqy" path="res://scenes/items/potions/potion_dexterity_large.tres" id="potion_dexterity_large"]
+[ext_resource type="Resource" uid="uid://b5onjvyg2yp1b" path="res://scenes/items/potions/potion_dexterity_medium.tres" id="potion_dexterity_medium"]
+[ext_resource type="Resource" uid="uid://ba0n4ypxt32nj" path="res://scenes/items/potions/potion_dexterity_small.tres" id="potion_dexterity_small"]
+[ext_resource type="Resource" uid="uid://b0fxsr0kyyrj" path="res://scenes/items/potions/potion_healing_large.tres" id="potion_healing_large"]
+[ext_resource type="Resource" uid="uid://bcbnk0ocrjssw" path="res://scenes/items/potions/potion_healing_medium.tres" id="potion_healing_medium"]
+[ext_resource type="Resource" uid="uid://b0ek7egdqm8bc" path="res://scenes/items/potions/potion_healing_small.tres" id="potion_healing_small"]
+[ext_resource type="Resource" uid="uid://4ohp20o5delb" path="res://scenes/items/potions/potion_intelligence_large.tres" id="potion_intelligence_large"]
+[ext_resource type="Resource" uid="uid://bn727iqn81vty" path="res://scenes/items/potions/potion_intelligence_medium.tres" id="potion_intelligence_medium"]
+[ext_resource type="Resource" uid="uid://dnf4tucojxwjd" path="res://scenes/items/potions/potion_intelligence_small.tres" id="potion_intelligence_small"]
+[ext_resource type="Resource" uid="uid://cwe4u5hwo1thh" path="res://scenes/items/potions/potion_poison_large.tres" id="potion_poison_large"]
+[ext_resource type="Resource" uid="uid://5hbcb0kygpqj" path="res://scenes/items/potions/potion_poison_medium.tres" id="potion_poison_medium"]
+[ext_resource type="Resource" uid="uid://beihvhdjknaud" path="res://scenes/items/potions/potion_poison_small.tres" id="potion_poison_small"]
+[ext_resource type="Resource" uid="uid://d0whsjng816at" path="res://scenes/items/potions/potion_slowness_large.tres" id="potion_slowness_large"]
+[ext_resource type="Resource" uid="uid://b654nacykbkfr" path="res://scenes/items/potions/potion_slowness_medium.tres" id="potion_slowness_medium"]
+[ext_resource type="Resource" uid="uid://coud1vpojlt3v" path="res://scenes/items/potions/potion_slowness_small.tres" id="potion_slowness_small"]
+[ext_resource type="Resource" uid="uid://c0djfnxymv7kd" path="res://scenes/items/potions/potion_strength_large.tres" id="potion_strength_large"]
+[ext_resource type="Resource" uid="uid://dsyy4q24rthif" path="res://scenes/items/potions/potion_strength_medium.tres" id="potion_strength_medium"]
+[ext_resource type="Resource" uid="uid://s56ddo74vavs" path="res://scenes/items/potions/potion_strength_small.tres" id="potion_strength_small"]
+[ext_resource type="Resource" uid="uid://btuyxpuqonbof" path="res://scenes/items/potions/potion_vitality_large.tres" id="potion_vitality_large"]
+[ext_resource type="Resource" uid="uid://cciifhgm4l58t" path="res://scenes/items/potions/potion_vitality_medium.tres" id="potion_vitality_medium"]
+[ext_resource type="Resource" uid="uid://ddqh0ws61k85u" path="res://scenes/items/potions/potion_vitality_small.tres" id="potion_vitality_small"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_dexterity_1.tres" id="ring_dexterity"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_frailty_1.tres" id="ring_frailty"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_health_1.tres" id="ring_health"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_lethargy.tres" id="ring_lethargy"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_mind_1.tres" id="ring_mind"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_protection_1.tres" id="ring_protection"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_savagery_1.tres" id="ring_savagery"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_strength_1.tres" id="ring_strength"]
+[ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_vitality_1.tres" id="ring_vitality"]
 [ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_remove_curse.tres" id="scroll_remove_curse"]
+
 [sub_resource type="Resource" id="Category_potion"]
 script = ExtResource("category")
-Category = "potion"
 AppearancePool = ExtResource("pool_potion")
-Types = [ExtResource("potion_healing_small"), ExtResource("potion_healing_medium"), ExtResource("potion_healing_large"), ExtResource("potion_strength_small"), ExtResource("potion_strength_medium"), ExtResource("potion_strength_large"), ExtResource("potion_dexterity_small"), ExtResource("potion_dexterity_medium"), ExtResource("potion_dexterity_large"), ExtResource("potion_vitality_small"), ExtResource("potion_vitality_medium"), ExtResource("potion_vitality_large"), ExtResource("potion_intelligence_small"), ExtResource("potion_intelligence_medium"), ExtResource("potion_intelligence_large"), ExtResource("potion_poison_small"), ExtResource("potion_poison_medium"), ExtResource("potion_poison_large"), ExtResource("potion_slowness_small"), ExtResource("potion_slowness_medium"), ExtResource("potion_slowness_large"), ExtResource("potion_blindness_small"), ExtResource("potion_blindness_medium"), ExtResource("potion_blindness_large"), ExtResource("potion_confusion_small"), ExtResource("potion_confusion_medium"), ExtResource("potion_confusion_large")]
+Types = Array[ExtResource("3_ucnug")]([ExtResource("potion_healing_small"), ExtResource("potion_healing_medium"), ExtResource("potion_healing_large"), ExtResource("potion_strength_small"), ExtResource("potion_strength_medium"), ExtResource("potion_strength_large"), ExtResource("potion_dexterity_small"), ExtResource("potion_dexterity_medium"), ExtResource("potion_dexterity_large"), ExtResource("potion_vitality_small"), ExtResource("potion_vitality_medium"), ExtResource("potion_vitality_large"), ExtResource("potion_intelligence_small"), ExtResource("potion_intelligence_medium"), ExtResource("potion_intelligence_large"), ExtResource("potion_poison_small"), ExtResource("potion_poison_medium"), ExtResource("potion_poison_large"), ExtResource("potion_slowness_small"), ExtResource("potion_slowness_medium"), ExtResource("potion_slowness_large"), ExtResource("potion_blindness_small"), ExtResource("potion_blindness_medium"), ExtResource("potion_blindness_large"), ExtResource("potion_confusion_small"), ExtResource("potion_confusion_medium"), ExtResource("potion_confusion_large")])
 metadata/_custom_type_script = ExtResource("category")
 
 [sub_resource type="Resource" id="Category_scroll"]
 script = ExtResource("category")
 Category = "scroll"
 AppearancePool = ExtResource("pool_scroll")
-Types = [ExtResource("item_49"), ExtResource("item_53"), ExtResource("item_59"), ExtResource("item_60"), ExtResource("item_61"), ExtResource("item_62"), ExtResource("item_63"), ExtResource("item_64"), ExtResource("item_65"), ExtResource("item_66"), ExtResource("scroll_remove_curse")]
+Types = Array[ExtResource("3_ucnug")]([ExtResource("item_49"), ExtResource("item_53"), ExtResource("item_59"), ExtResource("item_60"), ExtResource("item_61"), ExtResource("item_62"), ExtResource("item_63"), ExtResource("item_64"), ExtResource("item_65"), ExtResource("item_66"), ExtResource("scroll_remove_curse")])
 metadata/_custom_type_script = ExtResource("category")
 
 [sub_resource type="Resource" id="Category_ring"]
 script = ExtResource("category")
 Category = "ring"
 AppearancePool = ExtResource("pool_ring")
-Types = [ExtResource("ring_strength"), ExtResource("ring_dexterity"), ExtResource("ring_vitality"), ExtResource("ring_mind"), ExtResource("ring_health"), ExtResource("ring_protection"), ExtResource("ring_savagery"), ExtResource("ring_frailty"), ExtResource("ring_lethargy")]
+Types = Array[ExtResource("3_ucnug")]([ExtResource("ring_strength"), ExtResource("ring_dexterity"), ExtResource("ring_vitality"), ExtResource("ring_mind"), ExtResource("ring_health"), ExtResource("ring_protection"), ExtResource("ring_savagery"), ExtResource("ring_frailty"), ExtResource("ring_lethargy")])
 metadata/_custom_type_script = ExtResource("category")
 
 [sub_resource type="Resource" id="Category_amulet"]
 script = ExtResource("category")
 Category = "amulet"
 AppearancePool = ExtResource("pool_amulet")
-Types = [ExtResource("amulet_health"), ExtResource("amulet_mind"), ExtResource("amulet_protection"), ExtResource("amulet_strength"), ExtResource("amulet_swiftness"), ExtResource("amulet_vitality"), ExtResource("amulet_dread")]
+Types = Array[ExtResource("3_ucnug")]([ExtResource("amulet_health"), ExtResource("amulet_mind"), ExtResource("amulet_protection"), ExtResource("amulet_strength"), ExtResource("amulet_swiftness"), ExtResource("amulet_vitality"), ExtResource("amulet_dread")])
 metadata/_custom_type_script = ExtResource("category")
 
 [resource]
 script = ExtResource("catalog")
-Categories = [SubResource("Category_potion"), SubResource("Category_scroll"), SubResource("Category_ring"), SubResource("Category_amulet")]
+Categories = Array[ExtResource("category")]([SubResource("Category_potion"), SubResource("Category_scroll"), SubResource("Category_ring"), SubResource("Category_amulet")])
 metadata/_custom_type_script = ExtResource("catalog")

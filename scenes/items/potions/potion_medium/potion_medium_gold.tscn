@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://y8gu2wk06nxx"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/potions/potion_medium/potion_medium_gold.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://j8rdhq74dnyu" path="res://assets/custom-items/potions/potion_medium/potion_medium_gold.glb" id="1_glb"]
 
 [node name="PotionMediumGold" type="Node3D"]
 

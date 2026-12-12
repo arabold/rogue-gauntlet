@@ -1,63 +1,61 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://bhb1h2r3qruoj"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CrossFireStep.cs" id="hazard_step"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/catacomb_walls.tres" id="w_crypt_walls"]
+[ext_resource type="Resource" uid="uid://cbd0immwhvstm" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
+[ext_resource type="Resource" uid="uid://pw26catec8gl" path="res://scenes/levels/rooms/props/decor/candle_pile.tres" id="candle_pile"]
+[ext_resource type="Resource" uid="uid://d3h654tsudlg" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="candle_stubs"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="corners"]
+[ext_resource type="Resource" uid="uid://duhsrsw352xxn" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="floor_debris"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="f_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="f_flagstones_ruined_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="f_stone_floor"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="wall_decor"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="scatter"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="corners"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/sconce.tres" id="sconce"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_pile.tres" id="candle_pile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candle_stubs.tres" id="candle_stubs"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="bone_pile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="floor_debris"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="web_corner_small"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="web_corner_large"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/traps/gargoyle_head.tres" id="gargoyle_head"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="t_slimy_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/silted_bricks.tres" id="t_silted_bricks"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="t_drained_flagstones"]
+[ext_resource type="Resource" uid="uid://cjbdokdaeamyg" path="res://scenes/levels/rooms/props/traps/gargoyle_head.tres" id="gargoyle_head"]
+[ext_resource type="Script" uid="uid://djmhya6wc1wtx" path="res://scenes/levels/generators/assembly/steps/CrossFireStep.cs" id="hazard_step"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="rectangle"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="room_type"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="scatter"]
+[ext_resource type="Resource" uid="uid://cgfqsw6sqw8vy" path="res://scenes/levels/rooms/props/wall/sconce.tres" id="sconce"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="t_drained_flagstones"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/silted_bricks.tres" id="t_silted_bricks"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="t_slimy_walls"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="wall_decor"]
+[ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="web_corner_large"]
+[ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="web_corner_small"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/catacomb_walls.tres" id="w_crypt_walls"]
 
 [sub_resource type="Resource" id="shape"]
 script = ExtResource("rectangle")
-Weight = 1.0
 MinimumSize = Vector2i(3, 5)
 MaximumSize = Vector2i(3, 7)
 metadata/_custom_type_script = ExtResource("rectangle")
 
 [sub_resource type="Resource" id="fire_rows"]
 script = ExtResource("hazard_step")
+Pattern = 1
+PeriodRange = Vector2(2.6, 3.2)
 Id = "fire_rows"
 Content = [ExtResource("gargoyle_head")]
 MinimumCount = 2
 MaximumCount = 5
 Uniform = true
-Pattern = 1
-Sides = 0
-PeriodRange = Vector2(2.6, 3.2)
 metadata/_custom_type_script = ExtResource("hazard_step")
 
 [sub_resource type="Resource" id="sconces"]
 script = ExtResource("wall_decor")
+Spacing = 6.0
 Id = "sconces"
 Content = [ExtResource("sconce")]
 MaximumCount = 2
-Spacing = 6.0
 metadata/_custom_type_script = ExtResource("wall_decor")
 
 [sub_resource type="Resource" id="candles"]
 script = ExtResource("scatter")
+WallChance = 1.0
 Id = "candles"
 Content = [ExtResource("candle_pile"), ExtResource("candle_stubs")]
 MaximumCount = 3
-WallChance = 1.0
 metadata/_custom_type_script = ExtResource("scatter")
 
 [sub_resource type="Resource" id="bones"]
@@ -69,25 +67,23 @@ metadata/_custom_type_script = ExtResource("scatter")
 
 [sub_resource type="Resource" id="corner_webs"]
 script = ExtResource("corners")
-Id = "corner_webs"
-Content = [ExtResource("web_corner_small"), ExtResource("web_corner_large")]
 Clearance = 0.2
 Diagonal = true
+Id = "corner_webs"
+Content = [ExtResource("web_corner_small"), ExtResource("web_corner_large")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("corners")
 
 [resource]
 script = ExtResource("room_type")
-Id = "gargoyle_crypt"
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Shapes = [SubResource("shape")]
 MinDoorways = 2
 MaxDoorways = 2
 DoorwayPlacement = 1
-DoorChance = 0.0
-FrameChance = 0.5
 Circulation = 1
 Walls = [ExtResource("w_crypt_walls"), ExtResource("t_slimy_walls")]
 Floors = [ExtResource("f_flagstones_floor"), ExtResource("f_flagstones_ruined_floor"), ExtResource("f_stone_floor"), ExtResource("t_silted_bricks"), ExtResource("t_drained_flagstones")]
 Steps = [SubResource("fire_rows"), SubResource("sconces"), SubResource("candles"), SubResource("bones"), SubResource("corner_webs")]
+Id = "gargoyle_crypt"
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 metadata/_custom_type_script = ExtResource("room_type")

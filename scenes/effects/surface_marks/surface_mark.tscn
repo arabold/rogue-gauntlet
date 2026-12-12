@@ -1,5 +1,7 @@
-[gd_scene load_steps=2 format=3]
-[ext_resource type="Script" path="res://scenes/effects/surface_marks/SurfaceMark.cs" id="script"]
+[gd_scene format=3 uid="uid://e5c45gp03mlg"]
+
+[ext_resource type="Script" uid="uid://cycf1iog8n25c" path="res://scenes/effects/surface_marks/SurfaceMark.cs" id="script"]
+
 [node name="SurfaceMark" type="Decal"]
 size = Vector3(1.4, 0.6, 1.8)
 cull_mask = 1

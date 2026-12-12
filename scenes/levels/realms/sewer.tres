@@ -1,80 +1,72 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="Realm" format=3 uid="uid://d3t6h73mgywm4"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
+[ext_resource type="Resource" uid="uid://yef3mj6l24ic" path="res://scenes/levels/lighting/atmosphere_profiles/sewer.tres" id="atmosphere"]
+[ext_resource type="Resource" uid="uid://pc6ewpd0ny56" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
+[ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
+[ext_resource type="Resource" uid="uid://ch1qxpjtjaiyk" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
+[ext_resource type="Resource" uid="uid://bgxtjr6xlbwip" path="res://scenes/levels/generators/floor_profiles/cluster_large.tres" id="cluster_large"]
 [ext_resource type="Resource" path="res://scenes/levels/realms/sewer_corridors.tres" id="corridors"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/sewer.tres" id="atmosphere"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cluster_large.tres" id="cluster_large"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
+[ext_resource type="Resource" uid="uid://cgetx782pb0ci" path="res://scenes/levels/encounters/sewer_encounters.tres" id="encounters"]
+[ext_resource type="Script" uid="uid://c4fbjatja6s27" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
-[ext_resource type="Script" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
+[ext_resource type="Script" uid="uid://c73r346vgtncn" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
-[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
-[ext_resource type="Resource" path="res://scenes/levels/encounters/sewer_encounters.tres" id="encounters"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 
 [sub_resource type="Resource" id="plan_cluster_large"]
 script = ExtResource("choice")
 Profile = ExtResource("cluster_large")
 Weight = 3.0
-FirstFloor = 1
 LastFloor = 5
 
 [sub_resource type="Resource" id="plan_cluster"]
 script = ExtResource("choice")
 Profile = ExtResource("cluster")
-Weight = 1.0
-FirstFloor = 1
 LastFloor = 3
 
 [sub_resource type="Resource" id="motif_flooded_0"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_flooded")
 FirstFloor = 3
-LastFloor = 5
+Tag = ExtResource("tag_motif_flooded")
 MinimumFloors = 1
 MaximumFloors = 2
 
 [sub_resource type="Resource" id="motif_moss_0"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_moss")
 FirstFloor = 4
-LastFloor = 5
+Tag = ExtResource("tag_motif_moss")
 
 [sub_resource type="Resource" id="motif_moss_1"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_moss")
 FirstFloor = 3
 LastFloor = 3
-MinimumFloors = 0
+Tag = ExtResource("tag_motif_moss")
 MaximumFloors = 1
 
 [sub_resource type="Resource" id="motif_roots_0"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_roots")
 FirstFloor = 5
-LastFloor = 5
+Tag = ExtResource("tag_motif_roots")
 
 [sub_resource type="Resource" id="motif_roots_1"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_roots")
 FirstFloor = 4
 LastFloor = 4
-MinimumFloors = 0
+Tag = ExtResource("tag_motif_roots")
 MaximumFloors = 1
 
 [resource]
 script = ExtResource("realm")
-Encounters = ExtResource("encounters")
 Id = "sewer"
 Tag = ExtResource("tag_realm_sewer")
 Look = ExtResource("tag_look_sewer")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
 Shops = [ExtResource("quartermaster")]
+Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_flooded_0"), SubResource("motif_moss_0"), SubResource("motif_moss_1"), SubResource("motif_roots_0"), SubResource("motif_roots_1")]
 FloorPlans = [SubResource("plan_cluster_large"), SubResource("plan_cluster")]
 BossProfile = ExtResource("boss")

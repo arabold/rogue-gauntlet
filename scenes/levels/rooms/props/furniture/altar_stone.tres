@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://qqex6d8knvfm"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/chapel/altar_stone.glb" id="2_altar_stone"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://cees6e4obwfcv" path="res://assets/custom-props/chapel/altar_stone.glb" id="2_altar_stone"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "altar_stone"
-MaxPerRoom = 1
 Scenes = [ExtResource("2_altar_stone")]
 BackToWall = true
 Gap = 0.15
-Weight = 1.0
+MaxPerRoom = 1
+Id = "altar_stone"
 metadata/_custom_type_script = ExtResource("1_Prop")

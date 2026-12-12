@@ -1,35 +1,40 @@
-[gd_resource type="Resource" script_class="RoomType" format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://blcjdsskn5blf"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="3_CenterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/cathedral/church_bell.tres" id="4_church_bell"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="5_CornersStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="6_barrel"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="7_crate"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="8_candelabra"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="9_AlongWallsStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bench.tres" id="10_bench"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk.tres" id="11_trunk"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="12_WallDecorStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_white.tres" id="13_banner_white"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="14_banner_red"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="15_web_corner_small"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="16_web_corner_large"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="17_torch"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="3_CenterStep"]
+[ext_resource type="Resource" uid="uid://se2nl5m8p1ts" path="res://scenes/levels/rooms/props/cathedral/church_bell.tres" id="4_church_bell"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="5_CornersStep"]
+[ext_resource type="Resource" uid="uid://3ukdu4twbqal" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="6_barrel"]
+[ext_resource type="Resource" uid="uid://clv7jd8u22a8y" path="res://scenes/levels/rooms/props/storage/crate.tres" id="7_crate"]
+[ext_resource type="Resource" uid="uid://bfvl1ps5ak5wi" path="res://scenes/levels/rooms/props/decor/candelabra.tres" id="8_candelabra"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="9_AlongWallsStep"]
+[ext_resource type="Resource" uid="uid://5kjevnopipsj" path="res://scenes/levels/rooms/props/furniture/bench.tres" id="10_bench"]
+[ext_resource type="Resource" uid="uid://bw6n1c58ah4ml" path="res://scenes/levels/rooms/props/storage/trunk.tres" id="11_trunk"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="12_WallDecorStep"]
+[ext_resource type="Resource" uid="uid://r6m2sg162tbe" path="res://scenes/levels/rooms/props/wall/banner_white.tres" id="13_banner_white"]
+[ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="14_banner_red"]
+[ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="15_web_corner_small"]
+[ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="16_web_corner_large"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="17_torch"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="18_stone_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="19_arched_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_floor.tres" id="20_planks_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="21_stone_floor"]
+[ext_resource type="Resource" uid="uid://b8fl7i02a6ud5" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/chapel.tres" id="interior_profile"]
+
+[sub_resource type="Resource" id="placement_cathedral"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_cathedral")]
+FirstFloor = 2
+LastFloor = 2
+Headline = true
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
-Weight = 1.0
-MinimumSize = Vector2i(3, 3)
 MaximumSize = Vector2i(3, 3)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
 
@@ -45,14 +50,13 @@ metadata/_custom_type_script = ExtResource("3_CenterStep")
 script = ExtResource("5_CornersStep")
 Id = "stores"
 Content = [ExtResource("6_barrel"), ExtResource("7_crate"), ExtResource("8_candelabra")]
-MaximumCount = 4
 metadata/_custom_type_script = ExtResource("5_CornersStep")
 
 [sub_resource type="Resource" id="step_benches"]
 script = ExtResource("9_AlongWallsStep")
+Spacing = 1.0
 Id = "benches"
 Content = [ExtResource("10_bench"), ExtResource("11_trunk")]
-Spacing = 1.0
 Density = 0.23
 metadata/_custom_type_script = ExtResource("9_AlongWallsStep")
 
@@ -66,41 +70,32 @@ metadata/_custom_type_script = ExtResource("12_WallDecorStep")
 
 [sub_resource type="Resource" id="step_webs"]
 script = ExtResource("5_CornersStep")
-Id = "webs"
-Content = [ExtResource("15_web_corner_small"), ExtResource("16_web_corner_large")]
 Clearance = 0.2
 Diagonal = true
+Id = "webs"
+Content = [ExtResource("15_web_corner_small"), ExtResource("16_web_corner_large")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("5_CornersStep")
 
 [sub_resource type="Resource" id="step_door_torches"]
 script = ExtResource("12_WallDecorStep")
+BesideDoorways = true
 Id = "door_torches"
 Content = [ExtResource("17_torch")]
 MaximumCount = 2
-BesideDoorways = true
 metadata/_custom_type_script = ExtResource("12_WallDecorStep")
-
-[sub_resource type="Resource" id="placement_cathedral"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_cathedral")]
-FirstFloor = 2
-LastFloor = 2
-Headline = true
 
 [resource]
 script = ExtResource("1_RoomType")
-Id = "bell_tower"
-MaxPerFloor = 1
-Looks = [ExtResource("tag_look_garrison")]
-Placements = [SubResource("placement_cathedral")]
-Weight = 1.0
 Shapes = [SubResource("RectangleShape_0")]
-MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.5
 Walls = [ExtResource("18_stone_walls"), ExtResource("19_arched_walls")]
 Floors = [ExtResource("20_planks_floor"), ExtResource("21_stone_floor")]
 Steps = [SubResource("step_bell"), SubResource("step_stores"), SubResource("step_benches"), SubResource("step_banners"), SubResource("step_webs"), SubResource("step_door_torches")]
 Interior = ExtResource("interior_profile")
+Id = "bell_tower"
+Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_cathedral")]
+MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_RoomType")

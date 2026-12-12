@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://5276bixtvf4l"]
 
-[ext_resource type="PackedScene" path="res://scenes/props/fountains/fountain_tiered.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://c0woqyptnwsg0" path="res://scenes/props/fountains/fountain_tiered.tscn" id="base"]
 [ext_resource type="Resource" path="res://scenes/props/fountains/health_blessing.tres" id="blessing"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/fountains/fountain_tiered_health.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://vmb3a5gj74yg" path="res://assets/custom-props/fountains/fountain_tiered_health.glb" id="model"]
 
 [node name="FountainTieredHealth" node_paths=PackedStringArray("Liquid") instance=ExtResource("base")]
 Blessing = ExtResource("blessing")

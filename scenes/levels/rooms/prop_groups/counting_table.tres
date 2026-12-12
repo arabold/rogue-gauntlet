@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="SeatedTable" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="SeatedTable" format=3 uid="uid://chfonyl3fxck6"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/SeatedTable.cs" id="seated"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="group"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="member"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/table_medium_plain.tres" id="table"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/coin_piles.tres" id="coins"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/tableware/candle.tres" id="candle"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/chair.tres" id="chair"]
+[ext_resource type="Resource" uid="uid://dsrmuw0ltqvsd" path="res://scenes/levels/rooms/props/tableware/candle.tres" id="candle"]
+[ext_resource type="Resource" uid="uid://bcwv1qj6s1c3x" path="res://scenes/levels/rooms/props/furniture/chair.tres" id="chair"]
+[ext_resource type="Resource" uid="uid://dy82418gyjg11" path="res://scenes/levels/rooms/props/decor/coin_piles.tres" id="coins"]
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="group"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="member"]
+[ext_resource type="Script" uid="uid://d3nikd73mm2c3" path="res://scenes/levels/generators/assembly/content/SeatedTable.cs" id="seated"]
+[ext_resource type="Resource" uid="uid://bjtbbxe8xg0rc" path="res://scenes/levels/rooms/props/furniture/table_medium_plain.tres" id="table"]
 
 [sub_resource type="Resource" id="coins"]
 script = ExtResource("member")
@@ -22,16 +22,15 @@ metadata/_custom_type_script = ExtResource("member")
 
 [sub_resource type="Resource" id="setting"]
 script = ExtResource("group")
-Id = "counting_table_setting"
 Anchor = [ExtResource("table")]
 Members = [SubResource("coins"), SubResource("candle")]
+Id = "counting_table_setting"
 metadata/_custom_type_script = ExtResource("group")
 
 [resource]
 script = ExtResource("seated")
-Id = "counting_table"
 Tables = [SubResource("setting")]
 Seats = [ExtResource("chair")]
 SeatSpacing = 1.0
-SeatChance = 0.8
+Id = "counting_table"
 metadata/_custom_type_script = ExtResource("seated")

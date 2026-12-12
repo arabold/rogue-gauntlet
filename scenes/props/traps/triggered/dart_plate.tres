@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="TriggeredTrapProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="TriggeredTrapProfile" format=3 uid="uid://ci2m02h0wg0qy"]
 
-[ext_resource type="Script" path="res://scenes/props/traps/TriggeredTrapProfile.cs" id="profile"]
-[ext_resource type="PackedScene" path="res://scenes/props/triggers/pressure_plate.tscn" id="plate"]
-[ext_resource type="Resource" path="res://scenes/props/traps/launchers/dart_launcher.tres" id="launcher"]
+[ext_resource type="Resource" uid="uid://sf5fwapoee0t" path="res://scenes/props/traps/launchers/dart_launcher.tres" id="launcher"]
 [ext_resource type="Resource" path="res://scenes/props/triggers/modes/pulse.tres" id="mode"]
+[ext_resource type="PackedScene" path="res://scenes/props/triggers/pressure_plate.tscn" id="plate"]
+[ext_resource type="Script" uid="uid://bse3gckg0myvq" path="res://scenes/props/traps/TriggeredTrapProfile.cs" id="profile"]
 
 [resource]
 script = ExtResource("profile")

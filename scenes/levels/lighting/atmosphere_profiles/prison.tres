@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="AtmosphereProfile" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AtmosphereProfile" format=3 uid="uid://b3c4j4l7idhfy"]
 
+[ext_resource type="PackedScene" uid="uid://de2v6u5s0k4pd" path="res://scenes/levels/lighting/atmosphere_effects/blood_drags.tscn" id="drags"]
+[ext_resource type="PackedScene" uid="uid://dj60e6fanfb44" path="res://scenes/levels/lighting/atmosphere_effects/dust_garrison.tscn" id="dust"]
+[ext_resource type="PackedScene" uid="uid://3m80mo88h7w1" path="res://scenes/levels/lighting/atmosphere_effects/haze_garrison.tscn" id="haze"]
 [ext_resource type="Script" uid="uid://dljt3e3wp3eho" path="res://scenes/levels/lighting/AtmosphereProfile.cs" id="profile"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/haze_garrison.tscn" id="haze"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/dust_garrison.tscn" id="dust"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/scuffs.tscn" id="scuffs"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/blood_splatters.tscn" id="splatters"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/blood_drags.tscn" id="drags"]
+[ext_resource type="PackedScene" uid="uid://klm4fvclynm6" path="res://scenes/levels/lighting/atmosphere_effects/scuffs.tscn" id="scuffs"]
+[ext_resource type="PackedScene" uid="uid://dv0jpeq3yxh4d" path="res://scenes/levels/lighting/atmosphere_effects/blood_splatters.tscn" id="splatters"]
 
 [resource]
 script = ExtResource("profile")

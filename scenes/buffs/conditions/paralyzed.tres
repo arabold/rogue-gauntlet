@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="StatusCondition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="StatusCondition" format=3 uid="uid://bg0rq1y4tdnlh"]
 
-[ext_resource type="Script" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+[ext_resource type="Script" uid="uid://b06jcqqcjmgqh" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
 
 [resource]
 resource_name = "Paralyzed"
 script = ExtResource("condition")
 Harmful = true
+Verb = "Paralyzes"
 StartMessage = "Your muscles lock rigid — you are paralyzed!"
 EndMessage = "Feeling floods back into your limbs."
-
-Verb = "Paralyzes"

@@ -1,18 +1,18 @@
-[gd_resource type="Resource" script_class="Realm" format=3]
+[gd_resource type="Resource" script_class="Realm" format=3 uid="uid://cmgwufagvwkge"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
-[ext_resource type="Resource" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cloister.tres" id="cloister"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
-[ext_resource type="Resource" path="res://scenes/levels/encounters/cathedral_encounters.tres" id="encounters"]
+[ext_resource type="Resource" uid="uid://dofvn5ixh5y8r" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
+[ext_resource type="Resource" uid="uid://pc6ewpd0ny56" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
+[ext_resource type="Resource" uid="uid://dovhg0sn5opu3" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
+[ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
+[ext_resource type="Resource" uid="uid://b6jjiawawacef" path="res://scenes/levels/generators/floor_profiles/cloister.tres" id="cloister"]
+[ext_resource type="Resource" uid="uid://ch1qxpjtjaiyk" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
+[ext_resource type="Resource" uid="uid://djtuce71qkm72" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
+[ext_resource type="Resource" uid="uid://dcrc252tdvnul" path="res://scenes/levels/encounters/cathedral_encounters.tres" id="encounters"]
+[ext_resource type="Script" uid="uid://c4fbjatja6s27" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
-[ext_resource type="Script" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
+[ext_resource type="Script" uid="uid://c73r346vgtncn" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/vampire.tres" id="tag_motif_vampire"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
 
 [sub_resource type="Resource" id="plan_cathedral"]
@@ -26,21 +26,18 @@ LastFloor = 3
 script = ExtResource("choice")
 Profile = ExtResource("cloister")
 Weight = 2.0
-FirstFloor = 1
 LastFloor = 2
 
 [sub_resource type="Resource" id="plan_cluster"]
 script = ExtResource("choice")
 Profile = ExtResource("cluster")
-Weight = 1.0
-FirstFloor = 1
 LastFloor = 1
 
 [sub_resource type="Resource" id="motif_vampire"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_vampire")
 FirstFloor = 2
 LastFloor = 3
+Tag = ExtResource("tag_motif_vampire")
 
 [resource]
 script = ExtResource("realm")

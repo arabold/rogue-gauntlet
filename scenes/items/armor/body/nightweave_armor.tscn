@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bu7wjahiuepqs"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/nightweave_armor.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://djbkhgsngfbik" path="res://assets/custom-items/armor/body/nightweave_armor.glb" id="model"]
 
 [node name="NightweaveArmor" type="Node3D"]
 

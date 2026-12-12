@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c104x065w7m7c"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/dagger/dagger_short.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://dfpi83gt8ergj" path="res://assets/custom-items/weapons/dagger/dagger_short.glb" id="1_model"]
 
 [node name="DaggerShort" type="Node3D"]
 

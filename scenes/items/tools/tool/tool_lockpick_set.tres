@@ -1,15 +1,13 @@
-[gd_resource type="Resource" script_class="LockpickItem" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="LockpickItem" format=3 uid="uid://bc8si4apomghf"]
 
 [ext_resource type="PackedScene" path="res://scenes/items/tools/tool/tool_lockpick_set.tscn" id="1_scene"]
-[ext_resource type="Script" path="res://scenes/items/LockpickItem.cs" id="2_script"]
+[ext_resource type="Script" uid="uid://cmp24e0al06b1" path="res://scenes/items/LockpickItem.cs" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
 Name = "Thief's Lockpick Set"
 Scene = ExtResource("1_scene")
 Value = 110
-ShowInInventory = true
 IsStackable = true
 MaxStackSize = 20
-IsQuestItem = false
 metadata/_custom_type_script = ExtResource("2_script")

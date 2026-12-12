@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WallStyle" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="WallStyle" format=3 uid="uid://d2ih3m0fa54s0"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_WallStyle"]
-[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_WallsMeshLib"]
+[ext_resource type="Script" uid="uid://bgwmy1any6avy" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_WallStyle"]
+[ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_WallsMeshLib"]
 [ext_resource type="PackedScene" uid="uid://dbns86sg2gnll" path="res://scenes/props/door.tscn" id="door"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
@@ -10,9 +10,12 @@
 script = ExtResource("1_WallStyle")
 Id = "ruined_walls"
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
-Weight = 1.0
 Library = ExtResource("2_WallsMeshLib")
-Straight = Dictionary[String, float]({"wall": 4.0, "wall_cracked": 3.0, "wall_broken": 2.0})
-ExteriorOnly = PackedStringArray("wall_broken")
+Straight = Dictionary[String, float]({
+"wall": 4.0,
+"wall_broken": 2.0,
+"wall_cracked": 3.0
+})
 DoorScene = ExtResource("door")
+ExteriorOnly = PackedStringArray("wall_broken")
 metadata/_custom_type_script = ExtResource("1_WallStyle")

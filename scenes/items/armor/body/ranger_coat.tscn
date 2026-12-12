@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dtgxqjtlxg37y"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/ranger_coat.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://da7tc6o8wxf25" path="res://assets/custom-items/armor/body/ranger_coat.glb" id="model"]
 
 [node name="RangerCoat" type="Node3D"]
 

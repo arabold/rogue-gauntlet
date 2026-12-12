@@ -5,11 +5,11 @@
 
 [resource]
 script = ExtResource("4_scroll")
+Spell = ExtResource("rage_spell")
 TypeId = "scroll.rage"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Rage"
 UnidentifiedNameTemplate = "scroll labeled {descriptor}"
-Spell = ExtResource("rage_spell")
 Name = "Scroll of Rage"
 Value = 125
 IsStackable = true

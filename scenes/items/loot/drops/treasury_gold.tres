@@ -1,12 +1,9 @@
-[gd_resource type="Resource" script_class="LootDropProfile" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="LootDropProfile" format=3 uid="uid://4eo2hddjujje"]
 
-[ext_resource type="Script" path="res://scenes/components/LootDropProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/items/loot/loot_treasury_gold.tres" id="table"]
+[ext_resource type="Script" uid="uid://ecq6v7157akx" path="res://scenes/components/LootDropProfile.cs" id="profile"]
+[ext_resource type="Resource" uid="uid://b3mwimoju86ob" path="res://scenes/items/loot/loot_treasury_gold.tres" id="table"]
 
 [resource]
 script = ExtResource("profile")
 Table = ExtResource("table")
-Chance = 1.0
-CountMin = 1
-CountMax = 1
 metadata/_custom_type_script = ExtResource("profile")

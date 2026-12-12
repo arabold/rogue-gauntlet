@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="RealmEncounterProfile" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="RealmEncounterProfile" format=3 uid="uid://d2cjhfcccbuuj"]
 
-[ext_resource type="Script" path="res://scenes/levels/encounters/RealmEncounterProfile.cs" id="profile"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/mimic/chest_mimic.tscn" id="mimic"]
-[ext_resource type="PackedScene" path="res://scenes/levels/encounters/bat_roost.tscn" id="nest"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/minotaur/minotaur.tscn" id="boss"]
-[ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_fit.tres" id="fit"]
+[ext_resource type="PackedScene" uid="uid://caujrn6qs41vx" path="res://scenes/enemies/minotaur/minotaur.tscn" id="boss"]
+[ext_resource type="Resource" uid="uid://c4ro3jnj7lcje" path="res://scenes/enemies/minotaur/minotaur_fit.tres" id="fit"]
+[ext_resource type="PackedScene" uid="uid://c3eh2cub5bn26" path="res://scenes/enemies/mimic/chest_mimic.tscn" id="mimic"]
+[ext_resource type="PackedScene" uid="uid://bv4bwt168o1es" path="res://scenes/levels/encounters/bat_roost.tscn" id="nest"]
+[ext_resource type="Script" uid="uid://dkv5qrdm6dctc" path="res://scenes/levels/encounters/RealmEncounterProfile.cs" id="profile"]
 
 [resource]
 script = ExtResource("profile")

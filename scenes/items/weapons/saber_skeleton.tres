@@ -1,32 +1,27 @@
-[gd_resource type="Resource" script_class="Weapon" load_steps=7 format=3 uid="uid://bal38w8u6iir4"]
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://bal38w8u6iir4"]
 
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="melee_contact"]
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_71k06"]
 [ext_resource type="PackedScene" uid="uid://dc0ppe5q235ts" path="res://scenes/items/weapons/saber_skeleton.tscn" id="1_j2fue"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_ci3fm"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
-[ext_resource type="Resource" path="res://scenes/attacks/combos/sword_1h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://br6wqyuiwkspb" path="res://scenes/attacks/melee_profiles/slash_1h.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://uubdhe3yvcyf" path="res://scenes/attacks/combos/sword_1h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("2_ci3fm")
-MeleeContact = ExtResource("melee_contact")
-PrimaryCombo = ExtResource("primary_combo")
+RequiredStrength = 12
+DamageMin = 3.0
+DamageMax = 6.0
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")
-Tier = 2
-RequiredStrength = 12
-DamageMin = 3
-DamageMax = 6
-CritChance = 0.0
-IsTwoHanded = false
-Delay = 0.0
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.45
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
+Tier = 2
 Name = "Saber"
 Scene = ExtResource("1_j2fue")
 Value = 400
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
 metadata/_custom_type_script = ExtResource("2_ci3fm")

@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://7q0aftvbj7m8"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/mines/ore_vein_crystal.glb" id="1_model"]
-[ext_resource type="PackedScene" path="res://scenes/effects/crystal_light.tscn" id="2_light"]
+[ext_resource type="PackedScene" uid="uid://bb23u5ilwmsd8" path="res://assets/custom-props/mines/ore_vein_crystal.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://calb1dso71pwr" path="res://scenes/effects/crystal_light.tscn" id="2_light"]
 
 [node name="OreVeinCrystal" type="Node3D"]
 

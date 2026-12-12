@@ -1,23 +1,31 @@
-[gd_scene load_steps=17 format=4 uid="uid://cap6wqfjubqjx"]
+[gd_scene format=4 uid="uid://cap6wqfjubqjx"]
 
-[ext_resource type="Script" path="res://scenes/props/triggers/PressurePlate.cs" id="1_064fn"]
-
-[ext_resource type="Script" path="res://scenes/props/triggers/TriggerOutputComponent.cs" id="output_script"]
-
-[ext_resource type="Resource" path="res://scenes/props/triggers/modes/pulse.tres" id="pulse"]
-
-[ext_resource type="Script" path="res://scenes/props/traps/SpikeBurst.cs" id="spike_script"]
-[ext_resource type="Shader" path="res://scenes/props/traps/spike_holes.gdshader" id="holes_shader"]
-
+[ext_resource type="Script" uid="uid://ekooisei3wt7" path="res://scenes/props/triggers/PressurePlate.cs" id="1_064fn"]
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_ev4jl"]
-
 [ext_resource type="PackedScene" uid="uid://d2l47r6atc27d" path="res://scenes/components/trigger_component.tscn" id="3_ny7u4"]
-
-[ext_resource type="Resource" path="res://scenes/levels/access/trap_detection.tres" id="detection"]
-
-[ext_resource type="PackedScene" path="res://scenes/effects/discovery_pulse.tscn" id="discovery_effect"]
-
+[ext_resource type="Resource" uid="uid://bf0ldqxbhfb0q" path="res://scenes/levels/access/trap_detection.tres" id="detection"]
+[ext_resource type="PackedScene" uid="uid://dpyskblllfrex" path="res://scenes/effects/discovery_pulse.tscn" id="discovery_effect"]
 [ext_resource type="Script" uid="uid://cgw68vsnlt58" path="res://scenes/levels/access/ProximityDiscoveryComponent.cs" id="discovery_script"]
+[ext_resource type="Shader" uid="uid://cpj2mk46l6uu2" path="res://scenes/props/traps/spike_holes.gdshader" id="holes_shader"]
+[ext_resource type="Script" uid="uid://b15h7o5sqebcr" path="res://scenes/props/triggers/TriggerOutputComponent.cs" id="output_script"]
+[ext_resource type="Resource" path="res://scenes/props/triggers/modes/pulse.tres" id="pulse"]
+[ext_resource type="Script" uid="uid://bmohf71lmuslr" path="res://scenes/props/traps/SpikeBurst.cs" id="spike_script"]
+
+[sub_resource type="ShaderMaterial" id="Material_holes"]
+render_priority = 0
+shader = ExtResource("holes_shader")
+shader_parameter/hole_color = Color(0.02, 0.018, 0.016, 0.95)
+shader_parameter/lip_color = Color(0, 0, 0, 0.45)
+shader_parameter/spacing = 1.0
+shader_parameter/holes_per_side = 3
+shader_parameter/radius = 0.17
+shader_parameter/lip = 0.07
+shader_parameter/reveal = 1.0
+shader_parameter/reveal_glow = Color(0, 0, 0, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_holes"]
+material = SubResource("Material_holes")
+size = Vector2(2.6, 2.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glrei"]
 resource_name = "texture"
@@ -55,13 +63,6 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_wavfr")
-
-[sub_resource type="ShaderMaterial" id="Material_holes"]
-shader = ExtResource("holes_shader")
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_holes"]
-material = SubResource("Material_holes")
-size = Vector2(2.6, 2.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_t1utv"]
 size = Vector3(2.4, 1, 2.4)

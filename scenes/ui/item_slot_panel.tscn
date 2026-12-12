@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://c03l8q524arxf"]
+[gd_scene format=3 uid="uid://c03l8q524arxf"]
 
 [ext_resource type="Script" uid="uid://c0g8vw8xh13dv" path="res://scenes/ui/ItemSlotPanel.cs" id="1_pe6wt"]
-[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
-[ext_resource type="Material" path="res://scenes/ui/item_icon.tres" id="10_halo"]
+[ext_resource type="PackedScene" uid="uid://dhkyy7v7ksbsr" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
+[ext_resource type="Material" uid="uid://d27s2e0rk2e27" path="res://scenes/ui/item_icon.tres" id="10_halo"]
 
 [node name="ItemSlotPanel" type="PanelContainer"]
 custom_minimum_size = Vector2(104, 104)

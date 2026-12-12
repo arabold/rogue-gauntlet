@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dvmjpakkf6lfe"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/food/food/food_grapes_bunch.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://ed5jmygj7iwp" path="res://assets/custom-items/food/food/food_grapes_bunch.glb" id="1_glb"]
 
 [node name="FoodGrapesBunch" type="Node3D"]
 

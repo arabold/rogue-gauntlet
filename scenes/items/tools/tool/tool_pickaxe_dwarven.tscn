@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dfabjkftaosyo"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/tools/tool/tool_pickaxe_dwarven.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://bypy3nfewouge" path="res://assets/custom-items/tools/tool/tool_pickaxe_dwarven.glb" id="1_glb"]
 
 [node name="ToolPickaxeDwarven" type="Node3D"]
 

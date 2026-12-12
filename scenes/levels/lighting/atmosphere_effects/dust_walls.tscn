@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://ct280vaien24s"]
 
-[ext_resource type="Script" path="res://scenes/levels/lighting/AtmosphereWallDust.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/effects/wall_dust.tscn" id="burst"]
+[ext_resource type="PackedScene" uid="uid://df8mvupkbfe2d" path="res://scenes/effects/wall_dust.tscn" id="burst"]
+[ext_resource type="Script" uid="uid://cppf413gwevas" path="res://scenes/levels/lighting/AtmosphereWallDust.cs" id="script"]
 
 [node name="SettlingWallDust" type="Node3D"]
 script = ExtResource("script")

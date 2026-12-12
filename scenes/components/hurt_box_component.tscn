@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://doui3rts7bdo7"]
+[gd_scene format=3 uid="uid://doui3rts7bdo7"]
 
-[ext_resource type="Script" path="res://scenes/components/HurtBoxComponent.cs" id="1_lc47c"]
+[ext_resource type="Script" uid="uid://cpbngda4o3jc1" path="res://scenes/components/HurtBoxComponent.cs" id="1_lc47c"]
 
 [node name="HurtBoxComponent" type="Area3D" groups=["damageable"]]
 collision_layer = 0

@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://be7fcvoh5d5bo"]
 
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/targeted_spell.tscn" id="base"]
-[ext_resource type="Resource" path="res://scenes/magic/air/thunderstorm_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/air/thunderstorm.tscn" id="visual"]
+[ext_resource type="Resource" uid="uid://bl6gywgrg0m8a" path="res://scenes/magic/air/thunderstorm_combat.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://cc2ncx20vuppi" path="res://scenes/magic/air/thunderstorm.tscn" id="visual"]
 
 [node name="ThunderstormSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
 Definition = ExtResource("definition")

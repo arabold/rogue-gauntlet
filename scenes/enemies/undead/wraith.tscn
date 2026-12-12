@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://m1i6kdrml7gu"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/undead/wraith.glb" id="2_glb"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/undead/scythe_wraith.glb" id="3_scythe"]
+[ext_resource type="PackedScene" uid="uid://dahcyjc80ho01" path="res://assets/custom-monsters/undead/wraith.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://b2vu2cy2y1yfl" path="res://assets/custom-monsters/undead/scythe_wraith.glb" id="3_scythe"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://d2cilbyfmuv7f" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="bone"]
+[ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="bone"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Script" uid="uid://dumvd87nc161o" path="res://scenes/components/DrainComponent.cs" id="drain_script"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://ydm3g8vmq6ga" path="res://scenes/enemies/locomotion/hover_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_poise.tres" id="poise_definition"]
-[ext_resource type="Script" path="res://scenes/components/DrainComponent.cs" id="drain_script"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/hover_locomotion.tres" id="locomotion"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.78
@@ -109,5 +109,4 @@ Share = 0.5
 scale = Vector3(1.25, 1.25, 1.25)
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/Model/WraithRig/Skeleton3D/WeaponHand/Grip/Scythe"]

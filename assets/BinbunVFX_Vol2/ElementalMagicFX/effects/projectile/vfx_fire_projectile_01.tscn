@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://c4jq7s82wru52"]
 
-[ext_resource type="Shader" uid="uid://dcd0atk42jpsx" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_core.gdshader" id="1_8kg2j"]
-[ext_resource type="Script" uid="uid://bwyvxyekjghix" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/script/VFXElementalProjectileBB.gd" id="1_vu0ob"]
-[ext_resource type="Shader" uid="uid://kvpd2pe0cx6i" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_tail.gdshader" id="2_323vy"]
-[ext_resource type="Shader" uid="uid://c5etpnne8apgr" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_streaks.gdshader" id="3_vu0ob"]
-[ext_resource type="Shader" uid="uid://pbpcjxgcjbh0" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_particles.gdshader" id="4_0lsa6"]
-[ext_resource type="Script" uid="uid://bwmucxp58uvvt" path="res://assets/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd" id="6_vu0ob"]
+[ext_resource type="Shader" uid="uid://u257plrh68b8" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_core.gdshader" id="1_8kg2j"]
+[ext_resource type="Script" uid="uid://d4hu425lrpk3r" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/script/VFXElementalProjectileBB.gd" id="1_vu0ob"]
+[ext_resource type="Shader" uid="uid://dlc2bwll82m3s" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_tail.gdshader" id="2_323vy"]
+[ext_resource type="Shader" uid="uid://bs1yaxlmagivf" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_streaks.gdshader" id="3_vu0ob"]
+[ext_resource type="Shader" uid="uid://3pfbwnue4p7t" path="res://assets/BinbunVFX_Vol2/ElementalMagicFX/shader/projectile_particles.gdshader" id="4_0lsa6"]
+[ext_resource type="Script" uid="uid://dhmeoad2jqet1" path="res://assets/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd" id="6_vu0ob"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_dophw"]
 seed = 3
@@ -44,11 +44,14 @@ shader_parameter/color_curve = 4.0
 shader_parameter/noise_texture = SubResource("NoiseTexture2D_vu0ob")
 shader_parameter/noise_scale = Vector2(1, 1)
 shader_parameter/noise_scroll = Vector2(0, 1)
+shader_parameter/noise_curve = 1.0
 shader_parameter/grow_amount = 1.0
 shader_parameter/wave_scale = 2.0
 shader_parameter/wave_offset = 0.6
 shader_parameter/wave_speed = 1.0
 shader_parameter/wave_noise = 0.6
+shader_parameter/wave_detail = 3.0
+shader_parameter/wave_twist = 2.0
 shader_parameter/spiral_amount = 0.3
 shader_parameter/spiral_scale = 20.0
 shader_parameter/spiral_count = 8
@@ -112,6 +115,7 @@ shader_parameter/secondary_color = Color(1, 0.4, 0.101960786, 1)
 shader_parameter/tertiary_color = Color(0.5058824, 0.078431375, 0.03529412, 1)
 shader_parameter/noise_texture = SubResource("NoiseTexture2D_vu0ob")
 shader_parameter/noise_scale = Vector2(0.4, 0.4)
+shader_parameter/use_icon = false
 
 [sub_resource type="Curve" id="Curve_fentt"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), -1.4815123, 0.0, 0, 0]

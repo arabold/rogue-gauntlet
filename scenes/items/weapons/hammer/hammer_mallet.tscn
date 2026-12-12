@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b2jfm856jd4ok"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/hammer/hammer_mallet.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://j1f6r0ssy452" path="res://assets/custom-items/weapons/hammer/hammer_mallet.glb" id="1_glb"]
 
 [node name="HammerMallet" type="Node3D"]
 
 [node name="hammer_mallet" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.33000, 0.76000, 0)
+position = Vector3(-0.33, 0.76, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.33000, 1.00000, 0)
+position = Vector3(-0.33, 1, 0)

@@ -1,34 +1,29 @@
-[gd_resource type="Resource" script_class="Weapon" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://bvu56ajnm48do"]
 
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="melee_contact"]
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/axe_rare.tscn" id="1_axerare"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_gg8p4"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_axerare"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
-[ext_resource type="Resource" path="res://scenes/attacks/combos/axe_1h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://cw8dkye567w1v" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://kn16y0olmcsj" path="res://scenes/attacks/combos/axe_1h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("2_axerare")
-MeleeContact = ExtResource("melee_contact")
-PrimaryCombo = ExtResource("primary_combo")
+RequiredStrength = 17
+DamageMin = 5.0
+DamageMax = 11.0
 AttackStyle = &"axe.1h.chop"
 Grip = ExtResource("weapon_grip")
-Tier = 4
-RequiredStrength = 17
-DamageMin = 5
-DamageMax = 11
-CritChance = 0.0
-IsTwoHanded = false
-Delay = 0.0
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.52
+PoiseDamage = 11.5
+SecondaryPerformDuration = 1.05
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
+Tier = 4
 Name = "Royal Axe"
 Scene = ExtResource("1_axerare")
 Value = 800
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
-PoiseDamage = 11.5
-SecondaryPerformDuration = 1.05
 metadata/_custom_type_script = ExtResource("2_axerare")

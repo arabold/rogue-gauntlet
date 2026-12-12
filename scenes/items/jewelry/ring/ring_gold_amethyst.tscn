@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://rucx8lcvwyhm"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/ring/ring_gold_amethyst.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://c46rn5el12f1p" path="res://assets/custom-items/jewelry/ring/ring_gold_amethyst.glb" id="1_glb"]
 
 [node name="RingGoldAmethyst" type="Node3D"]
 

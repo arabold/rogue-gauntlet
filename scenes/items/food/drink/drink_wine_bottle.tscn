@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://buc3dyii0krto"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/food/drink/drink_wine_bottle.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://c0eedf7l7pnpi" path="res://assets/custom-items/food/drink/drink_wine_bottle.glb" id="1_glb"]
 
 [node name="DrinkWineBottle" type="Node3D"]
 

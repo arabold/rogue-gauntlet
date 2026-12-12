@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://dekj8iq2d1qp5"]
+[gd_scene format=3 uid="uid://dekj8iq2d1qp5"]
 
 [ext_resource type="Script" uid="uid://hp3clda15elw" path="res://scenes/components/InteractiveComponent.cs" id="1_3unqb"]
 [ext_resource type="PackedScene" uid="uid://bwn75e8ldk4nt" path="res://scenes/components/floating_label.tscn" id="2_0adgp"]

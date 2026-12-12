@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bmh0td20buxfx"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/ring/ring_gold_signet.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://dmhmbex3jv8nx" path="res://assets/custom-items/jewelry/ring/ring_gold_signet.glb" id="1_glb"]
 
 [node name="RingGoldSignet" type="Node3D"]
 

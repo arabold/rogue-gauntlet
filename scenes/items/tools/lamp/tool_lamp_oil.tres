@@ -1,22 +1,19 @@
-[gd_resource type="Resource" script_class="PortableLightItem" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="PortableLightItem" format=3 uid="uid://iriadb4oyfrj"]
 
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_iih8y"]
 [ext_resource type="PackedScene" path="res://scenes/items/tools/lamp/tool_lamp_oil.tscn" id="1_scene"]
-[ext_resource type="Script" path="res://scenes/items/PortableLightItem.cs" id="2_script"]
-
+[ext_resource type="Script" uid="uid://bqj7nnxohowch" path="res://scenes/items/PortableLightItem.cs" id="2_script"]
+[ext_resource type="Resource" uid="uid://bgfevh8233v8" path="res://scenes/combat/definitions/makeshift_guard.tres" id="guard_makeshift"]
 [ext_resource type="PackedScene" path="res://scenes/items/tools/lamp/held/tool_lamp_oil_held.tscn" id="held"]
-[ext_resource type="Resource" path="res://scenes/items/grips/portable_light_left.tres" id="left_grip"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/makeshift_guard.tres" id="guard_makeshift"]
+[ext_resource type="Resource" uid="uid://d3ikh7m0ser34" path="res://scenes/items/grips/portable_light_left.tres" id="left_grip"]
 
 [resource]
 script = ExtResource("2_script")
+HeldScene = ExtResource("held")
+ShieldHandGrip = ExtResource("left_grip")
 Guard = ExtResource("guard_makeshift")
+ValidSlots = 512
 Name = "Brass Oil Lamp"
 Scene = ExtResource("1_scene")
 Value = 165
-ShowInInventory = true
-ValidSlots = 512
-HeldScene = ExtResource("held")
-ShieldHandGrip = ExtResource("left_grip")
-IsStackable = false
-IsQuestItem = false
 metadata/_custom_type_script = ExtResource("2_script")

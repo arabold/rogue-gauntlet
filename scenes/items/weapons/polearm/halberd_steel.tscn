@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cga4n54eofora"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/polearm/halberd_steel.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://dm0hs5i6fcq3u" path="res://assets/custom-items/weapons/polearm/halberd_steel.glb" id="1_model"]
 
 [node name="HalberdSteel" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.44000, 1.30000, 0)
+position = Vector3(-0.44, 1.3, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.44000, 1.70000, 0)
+position = Vector3(-0.44, 1.7, 0)

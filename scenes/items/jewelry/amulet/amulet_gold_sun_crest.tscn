@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://rcn6erpgkgl6"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/amulet/amulet_gold_sun_crest.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://fljkbrwkn6dj" path="res://assets/custom-items/jewelry/amulet/amulet_gold_sun_crest.glb" id="1_glb"]
 
 [node name="AmuletGoldSunCrest" type="Node3D"]
 

@@ -1,17 +1,16 @@
-[gd_resource type="Resource" script_class="SplitFloor" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SplitFloor" format=3 uid="uid://5forcyyelgbk"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/SplitFloor.cs" id="2_splitfloor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones.tres" id="3_flagstones"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth.tres" id="4_earth"]
+[ext_resource type="Script" uid="uid://d2hec4q0hs2pv" path="res://scenes/levels/generators/assembly/surfaces/SplitFloor.cs" id="2_splitfloor"]
+[ext_resource type="Resource" uid="uid://broft675i3mov" path="res://scenes/levels/rooms/styles/floors/flagstones.tres" id="3_flagstones"]
+[ext_resource type="Resource" uid="uid://d3chgsxvjdk7i" path="res://scenes/levels/rooms/styles/floors/earth.tres" id="4_earth"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [resource]
 script = ExtResource("2_splitfloor")
-Id = "flagstones_earth"
-Looks = [ExtResource("tag_look_garrison")]
 Base = ExtResource("3_flagstones")
 Other = ExtResource("4_earth")
 DiagonalChance = 0.0
 MinimumShare = 0.3
-MaximumShare = 0.5
+Id = "flagstones_earth"
+Looks = [ExtResource("tag_look_garrison")]
 metadata/_custom_type_script = ExtResource("2_splitfloor")

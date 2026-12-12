@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bp1mpl2r4pv0y"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="enemy_base"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://bcu5xsjon2uqu" path="res://scenes/enemies/locomotion/unarmed_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="PackedScene" uid="uid://oym0lur8p7vb" path="res://assets/custom-monsters/undead/ghoul.glb" id="model"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghoul_animation.tres" id="m_attack_animation_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghoul_definition.tres" id="m_monster_definition"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghoul_poise.tres" id="poise_definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/unarmed_locomotion.tres" id="locomotion"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
 
 [sub_resource type="CapsuleShape3D" id="m_CapsuleShape3D_fv4r8"]
 radius = 0.56

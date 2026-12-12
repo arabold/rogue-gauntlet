@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://bkmg8840v4uca"]
 
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/magic_guard_spell.tscn" id="base"]
-[ext_resource type="Resource" path="res://scenes/magic/air/storm_guard_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/air/storm_guard.tscn" id="visual"]
+[ext_resource type="Resource" uid="uid://fg4upqaxlwqi" path="res://scenes/magic/air/storm_guard_combat.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://df55tn4xs3720" path="res://scenes/magic/air/storm_guard.tscn" id="visual"]
 
 [node name="StormGuardSpell" instance=ExtResource("base")]
 Definition = ExtResource("definition")

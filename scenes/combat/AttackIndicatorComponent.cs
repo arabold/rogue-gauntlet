@@ -90,6 +90,17 @@ public partial class AttackIndicatorComponent : MeshInstance3D
 		SetProcess(Engine.IsEditorHint());
 	}
 
+	/// <summary>
+	/// The mesh, its bounds and its material are drawn here, in the editor too, so they are never saved: a scene opened in
+	/// the editor would otherwise store the indicator's generated material and preview mesh.
+	/// </summary>
+	public override void _ValidateProperty(Godot.Collections.Dictionary property)
+	{
+		StringName name = property["name"].AsStringName();
+		if (name != PropertyName.MaterialOverride && name != PropertyName.Mesh && name != PropertyName.CustomAabb) return;
+		property["usage"] = (long)((PropertyUsageFlags)property["usage"].AsInt64() & ~PropertyUsageFlags.Storage);
+	}
+
 	public override void _Process(double delta)
 	{
 		if (Engine.IsEditorHint())

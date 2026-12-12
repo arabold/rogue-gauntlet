@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://r4yyw0ohxwh3"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/food/food/food_bread_roll.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://kn80og2wwl4s" path="res://assets/custom-items/food/food/food_bread_roll.glb" id="1_glb"]
 
 [node name="FoodBreadRoll" type="Node3D"]
 

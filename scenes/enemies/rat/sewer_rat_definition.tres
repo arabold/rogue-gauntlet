@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://b2mrkvbwgovkc"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/enemies/rat/sewer_rat_behavior.tres" id="behavior"]
+[ext_resource type="Resource" uid="uid://dmnxixyyybmhd" path="res://scenes/enemies/rat/sewer_rat_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
@@ -10,8 +10,8 @@ Id = "sewer_rat"
 DisplayName = "Sewer Rat"
 Archetype = 2
 BalanceDepth = 13.0
+ThreatLevel = 1.5
 MaxHealth = 11.0
 MoveSpeed = 6.5
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
-ThreatLevel = 1.5

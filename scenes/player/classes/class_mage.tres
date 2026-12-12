@@ -6,8 +6,8 @@
 [ext_resource type="Script" uid="uid://s73gxicbccb2" path="res://scenes/player/InventoryItemSlot.cs" id="4_slot"]
 [ext_resource type="Resource" uid="uid://b0npueya07rvp" path="res://scenes/items/weapons/wand.tres" id="5_staff"]
 [ext_resource type="Resource" uid="uid://b0ek7egdqm8bc" path="res://scenes/items/potions/potion_healing_small.tres" id="6_potion"]
-[ext_resource type="Resource" path="res://scenes/items/armor/body/mage_coat.tres" id="kit_body"]
-[ext_resource type="Resource" path="res://scenes/items/armor/helmet/wizard_hat.tres" id="kit_helmet"]
+[ext_resource type="Resource" uid="uid://dkspwhkousb1r" path="res://scenes/items/armor/body/mage_coat.tres" id="kit_body"]
+[ext_resource type="Resource" uid="uid://b3suw47swbrs7" path="res://scenes/items/armor/helmet/wizard_hat.tres" id="kit_helmet"]
 
 [sub_resource type="Resource" id="Slot_body"]
 script = ExtResource("4_slot")

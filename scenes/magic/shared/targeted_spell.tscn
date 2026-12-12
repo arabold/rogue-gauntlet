@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://nqiggp7r6627"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/TargetedSpell.cs" id="script"]
+[ext_resource type="Script" uid="uid://m8vi6xa3tlcb" path="res://scenes/magic/shared/TargetedSpell.cs" id="script"]
 
 [node name="TargetedSpell" type="Node"]
 script = ExtResource("script")

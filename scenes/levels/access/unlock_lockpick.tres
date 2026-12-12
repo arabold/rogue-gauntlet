@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LockpickUnlockMethod" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="LockpickUnlockMethod" format=3 uid="uid://guw8dbp4d3ei"]
 
 [ext_resource type="Script" uid="uid://p8frwprcyd35" path="res://scenes/levels/access/LockpickUnlockMethod.cs" id="script"]
 

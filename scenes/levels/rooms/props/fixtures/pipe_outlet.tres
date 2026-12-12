@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://dpli0elvhiuvy"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/pipe_outlet.glb" id="2_pipe_outlet"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://cducxqbmiehbw" path="res://assets/custom-props/sewer/pipe_outlet.glb" id="2_pipe_outlet"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "pipe_outlet"
 Scenes = [ExtResource("2_pipe_outlet")]
 BackToWall = true
 WallReach = 0.35
 Gap = 0.3
-Weight = 1.0
+Id = "pipe_outlet"
 metadata/_custom_type_script = ExtResource("1_Prop")

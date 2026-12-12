@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://b8t4yql2cnk50"]
+[gd_scene format=3 uid="uid://b8t4yql2cnk50"]
 
 [ext_resource type="Shader" uid="uid://b7i3u0l0gwbmu" path="res://scenes/effects/shaders/stylized_fire.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="2_noise"]
@@ -39,7 +39,6 @@ initial_velocity_max = 0.25
 gravity = Vector3(0, 0, 0)
 linear_accel_min = 0.5
 linear_accel_max = 1.0
-scale_max = 1.0
 scale_curve = SubResource("CurveTexture_candle")
 color_ramp = SubResource("GradientTexture1D_candle")
 

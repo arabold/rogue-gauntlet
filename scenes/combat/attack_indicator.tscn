@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c38iyelwbnjt8"]
 
-[ext_resource type="Script" path="res://scenes/combat/AttackIndicatorComponent.cs" id="1"]
+[ext_resource type="Script" uid="uid://diyhsvm6qp0u5" path="res://scenes/combat/AttackIndicatorComponent.cs" id="1"]
 
 [node name="AttackIndicator" type="MeshInstance3D"]
 visible = false

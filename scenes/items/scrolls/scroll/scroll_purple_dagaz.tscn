@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://x2cp0x3fnl5u"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/scrolls/scroll/scroll_purple_dagaz.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://bhnwj1qpxy0g0" path="res://assets/custom-items/scrolls/scroll/scroll_purple_dagaz.glb" id="1_glb"]
 
 [node name="ScrollPurpleDagaz" type="Node3D"]
 

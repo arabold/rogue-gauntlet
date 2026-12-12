@@ -1,17 +1,14 @@
-[gd_scene load_steps=18 format=4 uid="uid://dbns86sg2gnll"]
+[gd_scene format=4 uid="uid://dbns86sg2gnll"]
 
 [ext_resource type="Script" uid="uid://bbavd8jl8n263" path="res://scenes/props/Door.cs" id="1_rychn"]
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_yt2ch"]
 [ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="3_0wdxa"]
-
-[ext_resource type="Script" path="res://scenes/levels/access/DoorLockComponent.cs" id="lock_script"]
-[ext_resource type="Script" path="res://scenes/levels/access/SecretDoorComponent.cs" id="secret_script"]
-
-[ext_resource type="PackedScene" path="res://scenes/props/key_marker.tscn" id="key_marker"]
-
-[ext_resource type="PackedScene" path="res://scenes/effects/discovery_pulse.tscn" id="discovery_effect"]
+[ext_resource type="Resource" uid="uid://temwqbdoc2fw" path="res://scenes/levels/access/proximity_detection.tres" id="detection"]
+[ext_resource type="PackedScene" uid="uid://dpyskblllfrex" path="res://scenes/effects/discovery_pulse.tscn" id="discovery_effect"]
 [ext_resource type="Script" uid="uid://cgw68vsnlt58" path="res://scenes/levels/access/ProximityDiscoveryComponent.cs" id="discovery_script"]
-[ext_resource type="Resource" path="res://scenes/levels/access/proximity_detection.tres" id="detection"]
+[ext_resource type="PackedScene" path="res://scenes/props/key_marker.tscn" id="key_marker"]
+[ext_resource type="Script" uid="uid://8n81wc5my61x" path="res://scenes/levels/access/DoorLockComponent.cs" id="lock_script"]
+[ext_resource type="Script" uid="uid://d0fjrqcb6l1jj" path="res://scenes/levels/access/SecretDoorComponent.cs" id="secret_script"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xy2m3"]
 resource_name = "texture"
@@ -84,14 +81,14 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_yxqci")
 
-[sub_resource type="BoxShape3D" id="LeafShape"]
-size = Vector3(2, 2.75, 0.5)
-
 [sub_resource type="BoxShape3D" id="JambShape"]
 size = Vector3(1, 4, 1)
 
 [sub_resource type="BoxShape3D" id="LintelShape"]
 size = Vector3(2, 1.25, 1)
+
+[sub_resource type="BoxShape3D" id="LeafShape"]
+size = Vector3(2, 2.75, 0.5)
 
 [node name="Door" type="Node3D" node_paths=PackedStringArray("Lock", "Secret", "Interactive", "KeyMarker", "DoorVisual", "Leaf", "Collision") groups=["door", "prop"]]
 script = ExtResource("1_rychn")

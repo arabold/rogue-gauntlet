@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://cyhgulmubyts8"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/valve.glb" id="2_valve"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://b5nabnchjkus6" path="res://assets/custom-props/sewer/valve.glb" id="2_valve"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "valve"
 Scenes = [ExtResource("2_valve")]
 BackToWall = true
 WallReach = 0.35
 Gap = 0.3
-Weight = 1.0
+Id = "valve"
 metadata/_custom_type_script = ExtResource("1_Prop")

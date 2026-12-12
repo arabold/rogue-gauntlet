@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://6rm08l80b726"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
 [ext_resource type="PackedScene" path="res://scenes/props/structure/arcade_arch.tscn" id="2_arch"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "arcade_arch"
 Scenes = [ExtResource("2_arch")]
 Gap = 0.0
 Structural = true
-Weight = 1.0
+Id = "arcade_arch"
 metadata/_custom_type_script = ExtResource("1_Prop")

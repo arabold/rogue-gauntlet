@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WallStyle" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="WallStyle" format=3 uid="uid://eqidwlq6b6w4"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_WallStyle"]
-[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_WallsMeshLib"]
+[ext_resource type="Script" uid="uid://bgwmy1any6avy" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_WallStyle"]
+[ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_WallsMeshLib"]
 [ext_resource type="PackedScene" uid="uid://dbns86sg2gnll" path="res://scenes/props/door.tscn" id="door"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
@@ -9,10 +9,10 @@
 script = ExtResource("1_WallStyle")
 Id = "windowed_walls"
 Looks = [ExtResource("tag_look_garrison")]
-Weight = 1.0
 Library = ExtResource("2_WallsMeshLib")
-Straight = Dictionary[String, float]({"wall": 1.0})
-Accents = Dictionary[String, float]({"wall_window_closed": 1.0})
-AccentChance = 0.3
 DoorScene = ExtResource("door")
+Accents = Dictionary[String, float]({
+"wall_window_closed": 1.0
+})
+AccentChance = 0.3
 metadata/_custom_type_script = ExtResource("1_WallStyle")

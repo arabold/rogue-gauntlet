@@ -1,21 +1,21 @@
-[gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://cpotionconfusionmedium"]
+[gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://ddthgd74hxurs"]
 
-[ext_resource type="Resource" uid="uid://cstatusconfused" path="res://scenes/buffs/conditions/confused.tres" id="condition"]
+[ext_resource type="Resource" uid="uid://b2ekvd6xmyqpf" path="res://scenes/buffs/conditions/confused.tres" id="condition"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_1"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
 
-[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_1"]
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
-Look = ExtResource("condition")
 State = 4
 Seconds = 20.0
+Look = ExtResource("condition")
 
 [resource]
 script = ExtResource("item")
 TypeId = "potion.confusion"
 TrueName = "Medium Potion of Confusion"
-AppearanceForm = "medium"
 UnidentifiedNameTemplate = "medium {descriptor} potion"
+AppearanceForm = "medium"
 Effects = [SubResource("Buff")]
 Name = "Medium Potion of Confusion"
 Value = 75

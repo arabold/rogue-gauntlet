@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="PoiseDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="PoiseDefinition" format=3 uid="uid://b4e3ebaehrwin"]
 
-[ext_resource type="Script" path="res://scenes/combat/PoiseDefinition.cs" id="poise"]
+[ext_resource type="Script" uid="uid://88npoo1clkpx" path="res://scenes/combat/PoiseDefinition.cs" id="poise"]
 
 [resource]
 script = ExtResource("poise")
@@ -10,4 +10,3 @@ RegenPerSecond = 15.0
 BreakStaggerDuration = 1.1
 ShowBar = true
 BreakGrowth = 0.5
-BreakMemory = 10.0

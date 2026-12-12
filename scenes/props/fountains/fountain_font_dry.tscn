@@ -1,6 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://djrhbwivc3n7x"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/fountains/fountain_font_health.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://bxp2dtm0grvi6" path="res://assets/custom-props/fountains/fountain_font_health.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="Shape0"]
 size = Vector3(1.56, 0.26, 1.56)

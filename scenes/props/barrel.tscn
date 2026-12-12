@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=4 uid="uid://c5y1dtkex8ba4"]
+[gd_scene format=4 uid="uid://c5y1dtkex8ba4"]
 
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="1_eupbt"]
 [ext_resource type="Script" uid="uid://bbr7akosk5v2j" path="res://scenes/props/Barrel.cs" id="1_hqi8w"]
@@ -48,7 +48,7 @@ points = PackedVector3Array(-0.23885, 0.770804, -0.392957, 0.00780376, 0.772202,
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_vrtfn"]
 height = 1.0
 
-[node name="Barrel" type="Node3D" groups=["prop"] node_paths=PackedStringArray("HealthComponent")]
+[node name="Barrel" type="Node3D" node_paths=PackedStringArray("HealthComponent") groups=["prop"]]
 script = ExtResource("1_hqi8w")
 HealthComponent = NodePath("HealthComponent")
 

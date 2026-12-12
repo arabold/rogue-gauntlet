@@ -1,11 +1,21 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dmxd0eqdyifvg"]
 
-[ext_resource type="Script" path="res://scenes/effects/screen/ScreenEffect.cs" id="1_script"]
-[ext_resource type="Shader" path="res://scenes/effects/screen/shaders/near_death.gdshader" id="2_shader"]
+[ext_resource type="Script" uid="uid://cw6xruw6ensx0" path="res://scenes/effects/screen/ScreenEffect.cs" id="1_script"]
+[ext_resource type="Shader" uid="uid://bk3co6vlbht7c" path="res://scenes/effects/screen/shaders/near_death.gdshader" id="2_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_near_death"]
 resource_local_to_scene = true
 shader = ExtResource("2_shader")
+shader_parameter/intensity = 0.0
+shader_parameter/blood_color = Color(0.45, 0, 0.02, 1)
+shader_parameter/wash_color = Color(1, 0.3, 0.3, 1)
+shader_parameter/wash_strength = 0.55
+shader_parameter/desaturation = 0.5
+shader_parameter/heartbeat_rate = 1.1
+shader_parameter/pulse_strength = 0.5
+shader_parameter/motion = 1.0
+shader_parameter/vignette_inner = 0.25
+shader_parameter/vignette_width = 0.6
 
 [node name="NearDeath" type="Control" node_paths=PackedStringArray("Surface")]
 layout_mode = 3

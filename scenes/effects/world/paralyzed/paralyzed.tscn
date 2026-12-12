@@ -1,20 +1,24 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://b700ptuiuid7m"]
 
-[ext_resource type="Script" path="res://scenes/effects/world/dazed/DazedHaloEffect.cs" id="script"]
+[ext_resource type="Shader" uid="uid://c5yrs0twihgrm" path="res://scenes/effects/world/dazed/dazed_halo.gdshader" id="halo_shader"]
+[ext_resource type="Script" uid="uid://tmpfy7axhrce" path="res://scenes/effects/world/dazed/DazedHaloEffect.cs" id="script"]
+[ext_resource type="Shader" uid="uid://bp3fgsjqy3wev" path="res://scenes/effects/world/dazed/dazed_star.gdshader" id="star_shader"]
 [ext_resource type="Resource" path="res://scenes/effects/world/paralyzed/paralyzed_profile.tres" id="surface"]
-[ext_resource type="Shader" path="res://scenes/effects/world/dazed/dazed_halo.gdshader" id="halo_shader"]
-[ext_resource type="Shader" path="res://scenes/effects/world/dazed/dazed_star.gdshader" id="star_shader"]
 
 [sub_resource type="Curve" id="envelope"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="ShaderMaterial" id="outer_mat"]
+render_priority = 0
 shader = ExtResource("halo_shader")
-shader_parameter/dash_count = 2.0
-shader_parameter/spin_speed = 2.8
+shader_parameter/effect_time = 0.0
+shader_parameter/envelope = 1.0
+shader_parameter/phase = 0.0
 shader_parameter/primary_color = Color(0.93, 0.88, 1, 1)
 shader_parameter/secondary_color = Color(0.7, 0.55, 1, 1)
+shader_parameter/dash_count = 2.0
+shader_parameter/spin_speed = 2.8
 shader_parameter/brightness = 1.7
 
 [sub_resource type="TorusMesh" id="outer_mesh"]
@@ -24,11 +28,15 @@ rings = 28
 ring_segments = 6
 
 [sub_resource type="ShaderMaterial" id="inner_mat"]
+render_priority = 0
 shader = ExtResource("halo_shader")
-shader_parameter/dash_count = 3.0
-shader_parameter/spin_speed = -3.4
+shader_parameter/effect_time = 0.0
+shader_parameter/envelope = 1.0
+shader_parameter/phase = 0.0
 shader_parameter/primary_color = Color(0.93, 0.88, 1, 1)
 shader_parameter/secondary_color = Color(0.7, 0.55, 1, 1)
+shader_parameter/dash_count = 3.0
+shader_parameter/spin_speed = -3.4
 shader_parameter/brightness = 1.6
 
 [sub_resource type="TorusMesh" id="inner_mesh"]
@@ -38,7 +46,11 @@ rings = 24
 ring_segments = 6
 
 [sub_resource type="ShaderMaterial" id="star_mat"]
+render_priority = 0
 shader = ExtResource("star_shader")
+shader_parameter/effect_time = 0.0
+shader_parameter/envelope = 1.0
+shader_parameter/phase = 0.0
 shader_parameter/primary_color = Color(0.94, 0.9, 1, 1)
 shader_parameter/secondary_color = Color(0.7, 0.55, 1, 1)
 shader_parameter/spin_speed = 3.2
@@ -47,7 +59,7 @@ shader_parameter/brightness = 1.8
 [sub_resource type="QuadMesh" id="star_mesh"]
 size = Vector2(0.29, 0.29)
 
-[node name="Paralyzed" type="Node3D" node_paths=PackedStringArray("HaloPivot", "OuterRing", "InnerRing", "StarOrbit", "Layers")]
+[node name="Paralyzed" type="Node3D" node_paths=PackedStringArray("Layers", "HaloPivot", "OuterRing", "InnerRing", "StarOrbit")]
 script = ExtResource("script")
 Duration = 2.0
 EnterTime = 0.1

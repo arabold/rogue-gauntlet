@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://blsurcr8183cv"]
+[gd_scene format=3 uid="uid://blsurcr8183cv"]
 
-[ext_resource type="Script" path="res://scenes/components/HitBoxComponent.cs" id="1_6rfbr"]
+[ext_resource type="Script" uid="uid://b2jayshuaoidv" path="res://scenes/components/HitBoxComponent.cs" id="1_6rfbr"]
 
 [node name="HitBoxComponent" type="Area3D"]
 collision_layer = 0

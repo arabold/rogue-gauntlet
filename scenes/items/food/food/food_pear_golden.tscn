@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bvnqih1arxkjs"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/food/food/food_pear_golden.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://c1xqhyfbiqy05" path="res://assets/custom-items/food/food/food_pear_golden.glb" id="1_glb"]
 
 [node name="FoodPearGolden" type="Node3D"]
 

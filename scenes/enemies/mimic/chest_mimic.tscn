@@ -1,14 +1,23 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c3eh2cub5bn26"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/mimic/chest_mimic.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://ejwjvmx0hhty" path="res://assets/custom-monsters/mimic/chest_mimic.glb" id="2_glb"]
+[ext_resource type="Script" uid="uid://w8m5ahv2keay" path="res://scenes/enemies/AmbushComponent.cs" id="ambush_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/mimic/chest_mimic_animation.tres" id="attack_animation_profile"]
-[ext_resource type="Resource" path="res://scenes/enemies/mimic/chest_mimic_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://cgi3a5fi0sxu6" path="res://scenes/props/chest.tscn" id="chest_disguise"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/mimic/chest_mimic_death_burst.tscn" id="death_burst"]
 [ext_resource type="Resource" path="res://scenes/enemies/mimic/chest_mimic_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" path="res://scenes/enemies/AmbushComponent.cs" id="ambush_script"]
-[ext_resource type="PackedScene" path="res://scenes/props/chest.tscn" id="chest_disguise"]
+[ext_resource type="Resource" path="res://scenes/enemies/mimic/chest_mimic_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
+animation = &"Dead"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
+animation = &"Hit"
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle"
@@ -19,21 +28,12 @@ animation = &"Hop"
 [sub_resource type="AnimationNodeTimeScale" id="anim_walk_ts"]
 
 [sub_resource type="AnimationNodeBlendTree" id="anim_walk"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("anim_walk_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Hit"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
-animation = &"Death"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Dead"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
@@ -102,7 +102,7 @@ height = 1.9
 radius = 0.58
 height = 1.5
 
-[node name="ChestMimic" instance=ExtResource("1_base") node_paths=PackedStringArray("AmbushComponent")]
+[node name="ChestMimic" node_paths=PackedStringArray("AmbushComponent") instance=ExtResource("1_base")]
 AmbushComponent = NodePath("AmbushComponent")
 Definition = ExtResource("definition")
 

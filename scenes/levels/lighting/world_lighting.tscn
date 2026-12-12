@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cgw1tywgffufp"]
 
-[ext_resource type="Script" path="res://scenes/levels/lighting/WorldLighting.cs" id="1_lighting"]
-[ext_resource type="Environment" path="res://scenes/levels/lighting/game_environment.tres" id="2_environment"]
+[ext_resource type="Script" uid="uid://cur50bbyeppft" path="res://scenes/levels/lighting/WorldLighting.cs" id="1_lighting"]
+[ext_resource type="Environment" uid="uid://cf5si4pid8r3s" path="res://scenes/levels/lighting/game_environment.tres" id="2_environment"]
 
 [node name="WorldLighting" type="WorldEnvironment" node_paths=PackedStringArray("OverheadLight")]
 environment = ExtResource("2_environment")

@@ -1,27 +1,25 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="Realm" format=3 uid="uid://7jxa3kjwyy3n"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
-[ext_resource type="Resource" path="res://scenes/levels/realms/jungle_corridors.tres" id="corridors"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/mines.tres" id="atmosphere"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/mines.tres" id="mines"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cluster_large.tres" id="cluster_large"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/underground_lake.tres" id="underground_lake"]
+[ext_resource type="Resource" uid="uid://di848456vt1e7" path="res://scenes/levels/lighting/atmosphere_profiles/mines.tres" id="atmosphere"]
+[ext_resource type="Resource" uid="uid://pc6ewpd0ny56" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
+[ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
+[ext_resource type="Resource" uid="uid://bgxtjr6xlbwip" path="res://scenes/levels/generators/floor_profiles/cluster_large.tres" id="cluster_large"]
+[ext_resource type="Resource" uid="uid://dugd7s8mevqn5" path="res://scenes/levels/realms/jungle_corridors.tres" id="corridors"]
+[ext_resource type="Resource" uid="uid://bocdw6o21jtk" path="res://scenes/levels/encounters/mines_encounters.tres" id="encounters"]
+[ext_resource type="Resource" uid="uid://uxh0hwki3lu6" path="res://scenes/levels/generators/floor_profiles/mines.tres" id="mines"]
+[ext_resource type="Script" uid="uid://c4fbjatja6s27" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
-[ext_resource type="Script" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
+[ext_resource type="Script" uid="uid://c73r346vgtncn" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
-[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/worked.tres" id="tag_motif_worked"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystals.tres" id="tag_motif_crystals"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/crystal_depths.tres" id="tag_motif_crystal_depths"]
-[ext_resource type="Resource" path="res://scenes/levels/encounters/mines_encounters.tres" id="encounters"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/worked.tres" id="tag_motif_worked"]
+[ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
+[ext_resource type="Resource" uid="uid://btuv4ql0um0i0" path="res://scenes/levels/generators/floor_profiles/underground_lake.tres" id="underground_lake"]
 
 [sub_resource type="Resource" id="plan_mines_first"]
 script = ExtResource("choice")
 Profile = ExtResource("mines")
-Weight = 1.0
-FirstFloor = 1
 LastFloor = 1
 
 [sub_resource type="Resource" id="plan_mines"]
@@ -35,13 +33,11 @@ LastFloor = 5
 script = ExtResource("choice")
 Profile = ExtResource("cluster_large")
 Weight = 3.0
-FirstFloor = 1
 LastFloor = 1
 
 [sub_resource type="Resource" id="plan_cluster_large"]
 script = ExtResource("choice")
 Profile = ExtResource("cluster_large")
-Weight = 1.0
 FirstFloor = 2
 LastFloor = 3
 
@@ -49,56 +45,50 @@ LastFloor = 3
 script = ExtResource("choice")
 Profile = ExtResource("underground_lake")
 Weight = 2.0
-FirstFloor = 1
 LastFloor = 5
 
 [sub_resource type="Resource" id="motif_crystals_0"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_crystals")
 FirstFloor = 3
-LastFloor = 5
+Tag = ExtResource("tag_motif_crystals")
 
 [sub_resource type="Resource" id="motif_crystals_1"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_crystals")
 FirstFloor = 2
 LastFloor = 2
-MinimumFloors = 0
+Tag = ExtResource("tag_motif_crystals")
 MaximumFloors = 1
 
 [sub_resource type="Resource" id="motif_worked_0"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_worked")
-FirstFloor = 1
 LastFloor = 1
+Tag = ExtResource("tag_motif_worked")
 
 [sub_resource type="Resource" id="motif_worked_1"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_worked")
 FirstFloor = 2
 LastFloor = 2
-MinimumFloors = 0
+Tag = ExtResource("tag_motif_worked")
 MaximumFloors = 1
 
 [sub_resource type="Resource" id="motif_crystal_depths_0"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_crystal_depths")
 FirstFloor = 4
-LastFloor = 5
+Tag = ExtResource("tag_motif_crystal_depths")
 MinimumFloors = 1
 MaximumFloors = 2
 
 [resource]
 script = ExtResource("realm")
-Encounters = ExtResource("encounters")
 Id = "mines"
 Tag = ExtResource("tag_realm_mines")
 Look = ExtResource("tag_look_jungle")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
-Shops = [ExtResource("quartermaster")]
 AmbientScale = 1.3
-AmbientTint = Color(1.07, 1.04, 1.0, 1)
+AmbientTint = Color(1.07, 1.04, 1, 1)
+Shops = [ExtResource("quartermaster")]
+Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_crystals_0"), SubResource("motif_crystals_1"), SubResource("motif_worked_0"), SubResource("motif_worked_1"), SubResource("motif_crystal_depths_0")]
 FloorPlans = [SubResource("plan_mines_first"), SubResource("plan_mines"), SubResource("plan_cluster_large_first"), SubResource("plan_cluster_large"), SubResource("plan_underground_lake")]
 BossProfile = ExtResource("boss")

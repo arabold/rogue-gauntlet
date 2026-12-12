@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="PropGroup" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="PropGroup" format=3 uid="uid://csbnrqih6at2s"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="group"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="member"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/chest_treasury.tres" id="chest"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/coin_piles.tres" id="coins"]
+[ext_resource type="Resource" uid="uid://d0h5bsesajprs" path="res://scenes/levels/rooms/props/storage/chest_treasury.tres" id="chest"]
+[ext_resource type="Resource" uid="uid://dy82418gyjg11" path="res://scenes/levels/rooms/props/decor/coin_piles.tres" id="coins"]
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="group"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="member"]
 
 [sub_resource type="Resource" id="left"]
 script = ExtResource("member")
@@ -19,7 +19,7 @@ metadata/_custom_type_script = ExtResource("member")
 
 [resource]
 script = ExtResource("group")
-Id = "treasury_cache"
 Anchor = [ExtResource("chest")]
 Members = [SubResource("left"), SubResource("right")]
+Id = "treasury_cache"
 metadata/_custom_type_script = ExtResource("group")

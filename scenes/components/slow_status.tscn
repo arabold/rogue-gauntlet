@@ -1,7 +1,9 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://scenes/components/SlowStatusComponent.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/slowed.tres" id="slowed"]
+[gd_scene format=3 uid="uid://d3w0kidg6wyc"]
+
 [ext_resource type="Resource" path="res://scenes/effects/world/chilled/chilled.tres" id="appearance"]
+[ext_resource type="Script" uid="uid://b7kagw4eykp68" path="res://scenes/components/SlowStatusComponent.cs" id="script"]
+[ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="slowed"]
+
 [node name="SlowStatusComponent" type="Node"]
 script = ExtResource("script")
 Condition = ExtResource("slowed")

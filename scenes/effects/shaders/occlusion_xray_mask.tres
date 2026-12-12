@@ -1,6 +1,8 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ur34dif2j2uw"]
 
-[ext_resource type="Shader" path="res://scenes/effects/shaders/occlusion_xray_mask.gdshader" id="1_mask"]
+[ext_resource type="Shader" uid="uid://bla5j8mlpah88" path="res://scenes/effects/shaders/occlusion_xray_mask.gdshader" id="1_mask"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("1_mask")
+shader_parameter/occlusion_bias = 0.02

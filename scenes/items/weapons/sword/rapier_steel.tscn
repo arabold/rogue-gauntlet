@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://5p3lkmndotdm"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/sword/rapier_steel.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://cd1qndtwdhybw" path="res://assets/custom-items/weapons/sword/rapier_steel.glb" id="1_model"]
 
 [node name="RapierSteel" type="Node3D"]
 

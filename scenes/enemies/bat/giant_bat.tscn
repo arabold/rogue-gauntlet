@@ -1,13 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bshsjyb64tfui"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/bat/giant_bat.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://lsjnvvah3srb" path="res://assets/custom-monsters/bat/giant_bat.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/bat/giant_bat_animation.tres" id="attack_animation_profile"]
-[ext_resource type="Resource" path="res://scenes/enemies/bat/giant_bat_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
+[ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/bat/giant_bat_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/bat/giant_bat_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" uid="uid://uosg10rq28dh" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
+animation = &"Dead"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
+animation = &"Hit"
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Fly"
@@ -18,21 +27,12 @@ animation = &"Fly"
 [sub_resource type="AnimationNodeTimeScale" id="anim_walk_ts"]
 
 [sub_resource type="AnimationNodeBlendTree" id="anim_walk"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("anim_walk_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Hit"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
-animation = &"Death"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Dead"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
@@ -100,7 +100,7 @@ height = 1.7
 [sub_resource type="SphereShape3D" id="sphere_body"]
 radius = 0.4
 
-[node name="GiantBat" instance=ExtResource("1_base") node_paths=PackedStringArray("DashComponent")]
+[node name="GiantBat" node_paths=PackedStringArray("DashComponent") instance=ExtResource("1_base")]
 collision_mask = 87
 Definition = ExtResource("definition")
 DashComponent = NodePath("DashComponent")

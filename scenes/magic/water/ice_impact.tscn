@@ -1,24 +1,21 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://cj6krbwbwd1uc"]
 
-[ext_resource type="Script" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/water/frost_wave.gdshader" id="wave"]
-[ext_resource type="Shader" path="res://scenes/magic/water/frost_shatter_burst.gdshader" id="shatter_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
-[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
-[ext_resource type="Script" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
-
-[sub_resource type="Resource" id="wave_front"]
-script = ExtResource("wave_front_script")
-Start = 0.08
-End = 0.92
-Power = 2.0
-TravelFraction = 0.35
+[ext_resource type="Texture2D" uid="uid://d0agnied3mlqp" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" uid="uid://1ymhntf8q7qm" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
+[ext_resource type="Shader" uid="uid://hhi6rv71yeni" path="res://scenes/magic/water/frost_shatter_burst.gdshader" id="shatter_shader"]
+[ext_resource type="Texture2D" uid="uid://caarfli5qlpsq" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
+[ext_resource type="Material" uid="uid://b7wtbmtjjdskk" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Shader" uid="uid://brlyqqlilr68y" path="res://scenes/magic/water/frost_wave.gdshader" id="wave"]
+[ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
 
 [sub_resource type="ShaderMaterial" id="wave_material"]
+render_priority = 0
 shader = ExtResource("wave")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("ice_ramp")
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/wave_front = 0.0
@@ -30,7 +27,11 @@ shader_parameter/brightness = 1.1
 size = Vector2(3, 3)
 
 [sub_resource type="ShaderMaterial" id="shatter_material"]
+render_priority = 0
 shader = ExtResource("shatter_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/progress = 0.0
 shader_parameter/effect_fade = 1.0
 shader_parameter/tint = Color(0.14, 0.68, 1, 1)
@@ -56,6 +57,12 @@ color_ramp = ExtResource("spark_life")
 
 [sub_resource type="QuadMesh" id="splinter_quad"]
 size = Vector2(0.08, 0.38)
+
+[sub_resource type="Resource" id="wave_front"]
+script = ExtResource("wave_front_script")
+Start = 0.08
+End = 0.92
+TravelFraction = 0.35
 
 [node name="IceImpact" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")

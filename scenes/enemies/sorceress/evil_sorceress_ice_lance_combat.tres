@@ -1,23 +1,25 @@
-[gd_resource type="Resource" script_class="TargetedSpellDefinition" format=3]
-[ext_resource type="Script" path="res://scenes/magic/shared/TargetedSpellDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/chilled.tres" id="fx_1"]
-[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
-[ext_resource type="Script" path="res://scenes/magic/shared/deliveries/TravelingStrikeDelivery.cs" id="delivery_script"]
-[sub_resource type="Resource" id="effect_3"]
-script = ExtResource("fx_2")
-Look = ExtResource("fx_1")
-Seconds = 1.5
+[gd_resource type="Resource" script_class="TargetedSpellDefinition" format=3 uid="uid://dvudt1sfk6yuq"]
+
+[ext_resource type="Script" uid="uid://bmscepljiw1ew" path="res://scenes/magic/shared/deliveries/TravelingStrikeDelivery.cs" id="delivery_script"]
+[ext_resource type="Resource" uid="uid://dyewx46m7t6nt" path="res://scenes/buffs/conditions/chilled.tres" id="fx_1"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[ext_resource type="Script" uid="uid://dkqqlc4h7sim8" path="res://scenes/magic/shared/TargetedSpellDefinition.cs" id="script"]
 
 [sub_resource type="Resource" id="delivery"]
 script = ExtResource("delivery_script")
 SplashOnImpact = true
 
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+Seconds = 1.5
+Look = ExtResource("fx_1")
+
 [resource]
 script = ExtResource("script")
+Delivery = SubResource("delivery")
+TargetsByLevel = PackedInt32Array(1)
+DamageScaleByLevel = PackedFloat32Array(1)
+HitRadius = 1.6
 SpellName = "Ice Lance"
 Element = 4
 Effects = [SubResource("effect_3")]
-Delivery = SubResource("delivery")
-HitRadius = 1.6
-TargetsByLevel = PackedInt32Array(1)
-DamageScaleByLevel = PackedFloat32Array(1)

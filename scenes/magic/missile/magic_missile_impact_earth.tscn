@@ -1,9 +1,37 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://b57jh23v0kvbi"]
 
-[ext_resource type="PackedScene" path="res://scenes/magic/missile/magic_missile_impact.tscn" id="base"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/fireball/impact_ring.gdshader" id="ring_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/earth/toon_earth_ramp.tres" id="ramp"]
+[ext_resource type="PackedScene" uid="uid://cpugy0255cr7h" path="res://scenes/magic/missile/magic_missile_impact.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://824etfajneg7" path="res://scenes/magic/shared/toon/toon_flash.gdshader" id="flash_shader"]
+[ext_resource type="Texture2D" uid="uid://cwgfat1587jl8" path="res://scenes/magic/earth/toon_earth_ramp.tres" id="ramp"]
+[ext_resource type="Shader" uid="uid://1qp1vp3ac6lu" path="res://scenes/magic/fireball/impact_ring.gdshader" id="ring_shader"]
+
+[sub_resource type="ShaderMaterial" id="flash_material"]
+render_priority = 3
+shader = ExtResource("flash_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/brightness = 3.0
+shader_parameter/star_points = 0.0
+shader_parameter/pop_scale = 1.8
+shader_parameter/pop_time = 0.12
+shader_parameter/lifetime = 0.75
+shader_parameter/edge_softness = 0.24
+
+[sub_resource type="ShaderMaterial" id="ring_material"]
+render_priority = 0
+shader = ExtResource("ring_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/brightness = 2.4
+shader_parameter/segments = 5.0
+shader_parameter/phase = 0.7
 
 [sub_resource type="Gradient" id="grit_life"]
 offsets = PackedFloat32Array(0, 0.4, 1)
@@ -11,21 +39,6 @@ colors = PackedColorArray(0.79, 0.64, 0.42, 1, 0.54, 0.42, 0.25, 1, 0.24, 0.16, 
 
 [sub_resource type="GradientTexture1D" id="spark_life"]
 gradient = SubResource("grit_life")
-
-[sub_resource type="ShaderMaterial" id="flash_material"]
-render_priority = 3
-shader = ExtResource("flash_shader")
-shader_parameter/color_ramp = ExtResource("ramp")
-shader_parameter/brightness = 3.0
-shader_parameter/pop_scale = 1.8
-shader_parameter/pop_time = 0.12
-shader_parameter/lifetime = 0.75
-
-[sub_resource type="ShaderMaterial" id="ring_material"]
-shader = ExtResource("ring_shader")
-shader_parameter/color_ramp = ExtResource("ramp")
-shader_parameter/brightness = 2.4
-shader_parameter/segments = 5.0
 
 [sub_resource type="ParticleProcessMaterial" id="spark_process"]
 particle_flag_align_y = true

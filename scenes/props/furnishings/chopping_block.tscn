@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cjsi5eapx8l1n"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/kitchen/chopping_block.glb" id="1_stump"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-legacy/axe_uncommon.gltf.glb" id="2_axe"]
+[ext_resource type="PackedScene" uid="uid://yehy3ju2bht6" path="res://assets/custom-props/kitchen/chopping_block.glb" id="1_stump"]
+[ext_resource type="PackedScene" uid="uid://b4xcfkrs30ckj" path="res://assets/kaykit-dungeon-legacy/axe_uncommon.gltf.glb" id="2_axe"]
 
 [node name="ChoppingBlock" type="Node3D"]
 

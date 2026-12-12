@@ -1,20 +1,18 @@
 [gd_scene format=3 uid="uid://cm078mis4nj2k"]
 
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
-[ext_resource type="Resource" path="res://scenes/world/world_atlas.tres" id="world_atlas"]
-
-[ext_resource type="Script" path="res://scenes/debug/combat/CombatHarness.cs" id="harness"]
-[ext_resource type="Script" path="res://scenes/debug/stage/DebugArena.cs" id="arena"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
+[ext_resource type="Script" uid="uid://bllyvwcwxso5r" path="res://scenes/debug/stage/DebugArena.cs" id="arena"]
+[ext_resource type="PackedScene" path="res://scenes/props/furnishings/brazier_lit.tscn" id="brazier"]
+[ext_resource type="PackedScene" path="res://scenes/main/camera/game_camera.tscn" id="camera"]
+[ext_resource type="Script" uid="uid://c00mx0wqxql0w" path="res://scenes/debug/combat/CombatHarness.cs" id="harness"]
+[ext_resource type="PackedScene" uid="uid://beddkxj3k6x7i" path="res://scenes/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/world_lighting.tscn" id="lighting"]
+[ext_resource type="Resource" path="res://scenes/levels/navigation/navigation_profiles/default.tres" id="navigation_profile"]
+[ext_resource type="PackedScene" uid="uid://hshntmwu857e" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="Script" uid="uid://xqbxcx3y11c6" path="res://scenes/debug/combat/CombatTraceRecorder.cs" id="recorder"]
 [ext_resource type="PackedScene" path="res://scenes/effects/screen/screen_effects.tscn" id="screen_effects"]
 [ext_resource type="PackedScene" path="res://scenes/debug/stage/debug_stage.tscn" id="stage"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/world_lighting.tscn" id="lighting"]
-[ext_resource type="PackedScene" path="res://scenes/main/camera/game_camera.tscn" id="camera"]
-[ext_resource type="PackedScene" path="res://scenes/props/furnishings/brazier_lit.tscn" id="brazier"]
-[ext_resource type="Resource" path="res://scenes/items/weapons/sword_common.tres" id="starting_weapon"]
-
-[ext_resource type="Script" path="res://scenes/debug/combat/CombatTraceRecorder.cs" id="recorder"]
-[ext_resource type="Resource" path="res://scenes/levels/navigation/navigation_profiles/default.tres" id="navigation_profile"]
+[ext_resource type="Resource" uid="uid://btk1o3ydc6yaf" path="res://scenes/items/weapons/sword_common.tres" id="starting_weapon"]
+[ext_resource type="Resource" path="res://scenes/world/world_atlas.tres" id="world_atlas"]
 
 [sub_resource type="BoxShape3D" id="floor_shape"]
 size = Vector3(40, 1, 40)
@@ -25,9 +23,6 @@ size = Vector3(40, 2, 1)
 [sub_resource type="BoxShape3D" id="east_boundary_shape"]
 size = Vector3(1, 2, 40)
 
-[sub_resource type="Theme" id="controls_theme"]
-default_font_size = 16
-
 [sub_resource type="StyleBoxFlat" id="panel_style"]
 content_margin_left = 12.0
 content_margin_top = 12.0
@@ -36,8 +31,11 @@ content_margin_bottom = 12.0
 bg_color = Color(0.055, 0.063, 0.08, 0.94)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="controls_theme"]
+default_font_size = 16
 
 [node name="CombatHarness" type="Node3D" node_paths=PackedStringArray("Stage", "Lighting")]
 script = ExtResource("arena")

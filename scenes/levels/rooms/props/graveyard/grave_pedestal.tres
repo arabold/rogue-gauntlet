@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://ry8ejgclo62m"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/graveyard/grave_pedestal.glb" id="2_scene"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://crgwni7y3toe0" path="res://assets/custom-props/graveyard/grave_pedestal.glb" id="2_scene"]
 [ext_resource type="PackedScene" path="res://scenes/props/graveyard/grave_pedestal_candles_lit.tscn" id="3_scene"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "grave_pedestal"
 Scenes = [ExtResource("2_scene"), ExtResource("3_scene")]
 Gap = 0.25
 TurnJitter = 5.0
 ShiftJitter = 0.04
-Weight = 1.0
+Id = "grave_pedestal"
 metadata/_custom_type_script = ExtResource("1_Prop")

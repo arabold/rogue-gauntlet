@@ -1,7 +1,9 @@
-[gd_scene load_steps=4 format=3]
-[ext_resource type="Script" path="res://scenes/components/InvisibilityComponent.cs" id="script"]
+[gd_scene format=3 uid="uid://dnrsalkhsesad"]
+
+[ext_resource type="Resource" uid="uid://0rcbja1papgx" path="res://scenes/buffs/conditions/invisible.tres" id="condition"]
 [ext_resource type="Resource" path="res://scenes/effects/world/invisibility/invisibility.tres" id="effect"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/invisible.tres" id="condition"]
+[ext_resource type="Script" uid="uid://ok8hnqnmrmcx" path="res://scenes/components/InvisibilityComponent.cs" id="script"]
+
 [node name="InvisibilityComponent" type="Node"]
 script = ExtResource("script")
 Effect = ExtResource("effect")

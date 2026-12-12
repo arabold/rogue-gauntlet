@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://71neouajr77i"]
 
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-legacy/bookcaseWideFilled.gltf.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://caigb41uvma5p" path="res://assets/kaykit-dungeon-legacy/bookcaseWideFilled.gltf.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="Shape"]
-size = Vector3(4.0, 2.0, 1.25)
+size = Vector3(4, 2, 1.25)
 
 [node name="LibraryStack" type="Node3D" groups=["prop"]]
 
@@ -17,11 +17,11 @@ position = Vector3(1, 0, 0.35)
 
 [node name="BackLeft" parent="Geometry" instance=ExtResource("model")]
 position = Vector3(-1, 0, -0.35)
-rotation = Vector3(0, 3.14159265, 0)
+rotation = Vector3(0, 3.1415927, 0)
 
 [node name="BackRight" parent="Geometry" instance=ExtResource("model")]
 position = Vector3(1, 0, -0.35)
-rotation = Vector3(0, 3.14159265, 0)
+rotation = Vector3(0, 3.1415927, 0)
 
 [node name="Body" type="StaticBody3D" parent="Geometry"]
 collision_layer = 16

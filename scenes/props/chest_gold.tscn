@@ -1,8 +1,8 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://crfega1rc5hgf"]
 
+[ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_sjahf"]
 [ext_resource type="PackedScene" uid="uid://cgi3a5fi0sxu6" path="res://scenes/props/chest.tscn" id="chest"]
-[ext_resource type="Texture2D" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_sjahf"]
-[ext_resource type="Resource" path="res://scenes/items/loot/drops/chest_uncommon.tres" id="loot"]
+[ext_resource type="Resource" uid="uid://b788vs2tf62jy" path="res://scenes/items/loot/drops/chest_uncommon.tres" id="loot"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tc5i1"]
 resource_name = "texture"

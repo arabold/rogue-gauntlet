@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="Realm" format=3 uid="uid://cnk2tu2jk2qht"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
-[ext_resource type="Resource" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/lava_islands_boss.tres" id="boss"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/lava_islands.tres" id="lava_islands"]
+[ext_resource type="Resource" uid="uid://dofvn5ixh5y8r" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
+[ext_resource type="Resource" uid="uid://dgvalpfxp3o7c" path="res://scenes/levels/generators/floor_profiles/lava_islands_boss.tres" id="boss"]
+[ext_resource type="Resource" uid="uid://dovhg0sn5opu3" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
+[ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
+[ext_resource type="Resource" uid="uid://djtuce71qkm72" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
+[ext_resource type="Resource" uid="uid://cw05wpmvmkiyr" path="res://scenes/levels/encounters/sanctum_encounters.tres" id="encounters"]
+[ext_resource type="Resource" uid="uid://qogy73urgc2b" path="res://scenes/levels/generators/floor_profiles/lava_islands.tres" id="lava_islands"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_placement.tres" id="quartermaster"]
-[ext_resource type="Resource" path="res://scenes/levels/encounters/sanctum_encounters.tres" id="encounters"]
+[ext_resource type="Script" uid="uid://c73r346vgtncn" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sanctum.tres" id="tag_realm_sanctum"]
 
@@ -16,14 +16,11 @@
 script = ExtResource("choice")
 Profile = ExtResource("lava_islands")
 Weight = 2.0
-FirstFloor = 1
 LastFloor = 2
 
 [sub_resource type="Resource" id="plan_cathedral"]
 script = ExtResource("choice")
 Profile = ExtResource("cathedral")
-Weight = 1.0
-FirstFloor = 1
 LastFloor = 2
 
 [resource]

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="HoldPositionStrategy" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="HoldPositionStrategy" format=3 uid="uid://dkmqan3jsp623"]
 
-[ext_resource type="Script" path="res://scenes/enemies/strategies/HoldPositionStrategy.cs" id="script"]
+[ext_resource type="Script" uid="uid://iqe27u1flsy2" path="res://scenes/enemies/strategies/HoldPositionStrategy.cs" id="script"]
 
 [resource]
 script = ExtResource("script")

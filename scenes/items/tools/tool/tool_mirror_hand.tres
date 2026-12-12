@@ -1,14 +1,11 @@
-[gd_resource type="Resource" script_class="Item" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Item" format=3 uid="uid://d3l6a1foht5po"]
 
 [ext_resource type="PackedScene" path="res://scenes/items/tools/tool/tool_mirror_hand.tscn" id="1_scene"]
-[ext_resource type="Script" path="res://scenes/items/Item.cs" id="2_script"]
+[ext_resource type="Script" uid="uid://cyllicia8xh4i" path="res://scenes/items/Item.cs" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
 Name = "Gilded Looking Glass"
 Scene = ExtResource("1_scene")
 Value = 165
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
 metadata/_custom_type_script = ExtResource("2_script")

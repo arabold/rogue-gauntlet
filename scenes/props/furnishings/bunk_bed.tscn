@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dm1qjleg8tp15"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/barracks/bunk_bed.glb" id="1_frame"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/barracks/bed_bedding.glb" id="2_bedding"]
+[ext_resource type="PackedScene" uid="uid://djx4j6hgy04kq" path="res://assets/custom-props/barracks/bunk_bed.glb" id="1_frame"]
+[ext_resource type="PackedScene" uid="uid://dotn1pi5khh1a" path="res://assets/custom-props/barracks/bed_bedding.glb" id="2_bedding"]
 
 [node name="BunkBed" type="Node3D"]
 

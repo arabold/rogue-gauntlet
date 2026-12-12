@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=4 uid="uid://c71hsyyiyu6y4"]
+[gd_scene format=4 uid="uid://c71hsyyiyu6y4"]
 
 [ext_resource type="Script" uid="uid://dxnc8f13ftw8j" path="res://scenes/attacks/Projectile.cs" id="1_ve8w4"]
 [ext_resource type="PackedScene" uid="uid://blsurcr8183cv" path="res://scenes/components/hit_box_component.tscn" id="2_p3b8w"]

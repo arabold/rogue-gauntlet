@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=4 uid="uid://c3qy5hoelwn6j"]
+[gd_scene format=4 uid="uid://c3qy5hoelwn6j"]
 
 [ext_resource type="Script" uid="uid://c2qmmex75h6vb" path="res://scenes/items/gold/CoinStack.cs" id="1_v44mh"]
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_0g4l6"]

@@ -1,51 +1,54 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://dl4lvp4crlb2q"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="3_CenterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/sewer/rat_king_heap.tres" id="4_rat_king_heap"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="5_ScatterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="6_hay_bale"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="7_bone_pile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/goo_puddle.tres" id="8_goo_puddle"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/sack.tres" id="9_sack"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="10_CornersStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="11_web_corner_small"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="12_web_corner_large"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="13_floor_debris"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="14_rubble_scatter"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="15_WallDecorStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="16_torch"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="3_CenterStep"]
+[ext_resource type="Resource" uid="uid://cgdi4swcso0re" path="res://scenes/levels/rooms/props/sewer/rat_king_heap.tres" id="4_rat_king_heap"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="5_ScatterStep"]
+[ext_resource type="Resource" uid="uid://jv5nmaeq6wd8" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="6_hay_bale"]
+[ext_resource type="Resource" uid="uid://cbd0immwhvstm" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="7_bone_pile"]
+[ext_resource type="Resource" uid="uid://dnsomvfd6kxss" path="res://scenes/levels/rooms/props/debris/goo_puddle.tres" id="8_goo_puddle"]
+[ext_resource type="Resource" uid="uid://d2l0u1hia4v" path="res://scenes/levels/rooms/props/storage/sack.tres" id="9_sack"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="10_CornersStep"]
+[ext_resource type="Resource" uid="uid://cnyfnrxtliqhk" path="res://scenes/levels/rooms/props/wall/web_corner_small.tres" id="11_web_corner_small"]
+[ext_resource type="Resource" uid="uid://blgdipg6dkphg" path="res://scenes/levels/rooms/props/wall/web_corner_large.tres" id="12_web_corner_large"]
+[ext_resource type="Resource" uid="uid://duhsrsw352xxn" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="13_floor_debris"]
+[ext_resource type="Resource" uid="uid://cc57alc703upe" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="14_rubble_scatter"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="15_WallDecorStep"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="16_torch"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="17_ruined_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="18_slimy_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/silt_floor.tres" id="19_silt_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="20_flagstones_ruined_flo"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="cross_shape"]
+[ext_resource type="Resource" uid="uid://bpm3rxy5a07iv" path="res://scenes/levels/rooms/interior_profiles/vermin.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/vermin.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://bixp3mdgge0oe" path="res://scenes/levels/generators/assembly/shapes/UShape.cs" id="u_shape"]
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sewer")]
+FirstFloor = 3
+LastFloor = 5
+Headline = true
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
-Weight = 1.0
 MinimumSize = Vector2i(4, 4)
-MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
 
 [sub_resource type="Resource" id="CrossShape_1"]
 script = ExtResource("cross_shape")
 Weight = 0.5
 MinimumSize = Vector2i(5, 5)
-MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("cross_shape")
 
 [sub_resource type="Resource" id="UShape_2"]
 script = ExtResource("u_shape")
 Weight = 0.4
 MinimumSize = Vector2i(4, 5)
-MaximumSize = Vector2i(5, 6)
 metadata/_custom_type_script = ExtResource("u_shape")
 
 [sub_resource type="Resource" id="step_heap"]
@@ -58,19 +61,19 @@ metadata/_custom_type_script = ExtResource("3_CenterStep")
 
 [sub_resource type="Resource" id="step_nests"]
 script = ExtResource("5_ScatterStep")
+WallChance = 0.4
 Id = "nests"
 Content = [ExtResource("6_hay_bale"), ExtResource("7_bone_pile"), ExtResource("8_goo_puddle"), ExtResource("9_sack")]
 MinimumCount = 2
-WallChance = 0.4
 Density = 0.44
 metadata/_custom_type_script = ExtResource("5_ScatterStep")
 
 [sub_resource type="Resource" id="step_webs"]
 script = ExtResource("10_CornersStep")
-Id = "webs"
-Content = [ExtResource("11_web_corner_small"), ExtResource("12_web_corner_large")]
 Clearance = 0.2
 Diagonal = true
+Id = "webs"
+Content = [ExtResource("11_web_corner_small"), ExtResource("12_web_corner_large")]
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("10_CornersStep")
 
@@ -83,32 +86,23 @@ metadata/_custom_type_script = ExtResource("5_ScatterStep")
 
 [sub_resource type="Resource" id="step_door_torches"]
 script = ExtResource("15_WallDecorStep")
+BesideDoorways = true
 Id = "door_torches"
 Content = [ExtResource("16_torch")]
 MaximumCount = 2
-BesideDoorways = true
 metadata/_custom_type_script = ExtResource("15_WallDecorStep")
-
-[sub_resource type="Resource" id="placement_sewer"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_sewer")]
-FirstFloor = 3
-LastFloor = 5
-Headline = true
 
 [resource]
 script = ExtResource("1_RoomType")
-Id = "rat_king_nest"
-MaxPerFloor = 1
-Looks = [ExtResource("tag_look_sewer")]
-Placements = [SubResource("placement_sewer")]
-Weight = 1.0
 Shapes = [SubResource("RectangleShape_0"), SubResource("CrossShape_1"), SubResource("UShape_2")]
-MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.3
 Walls = [ExtResource("17_ruined_walls"), ExtResource("18_slimy_walls")]
 Floors = [ExtResource("19_silt_floor"), ExtResource("20_flagstones_ruined_flo")]
 Steps = [SubResource("step_heap"), SubResource("step_nests"), SubResource("step_webs"), SubResource("step_gnawed"), SubResource("step_door_torches")]
 Interior = ExtResource("interior_profile")
+Id = "rat_king_nest"
+Looks = [ExtResource("tag_look_sewer")]
+Placements = [SubResource("placement_sewer")]
+MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_RoomType")

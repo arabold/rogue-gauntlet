@@ -1,4 +1,4 @@
-[gd_resource type="ArrayMesh" load_steps=3 format=4]
+[gd_resource type="ArrayMesh" format=4 uid="uid://cqh80x2tmkyag"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xqjn6"]
 resource_name = "StoneDark"

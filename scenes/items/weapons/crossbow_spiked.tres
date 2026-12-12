@@ -1,32 +1,27 @@
-[gd_resource type="Resource" script_class="RangedWeapon" load_steps=5 format=3 uid="uid://qmeb2ougex4n"]
+[gd_resource type="Resource" script_class="RangedWeapon" format=3 uid="uid://qmeb2ougex4n"]
 
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_crossbow.tres" id="weapon_grip"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_3l8wv"]
 [ext_resource type="PackedScene" uid="uid://difr21mu3khh3" path="res://scenes/items/weapons/crossbow_spiked.tscn" id="1_ykv4r"]
 [ext_resource type="Script" uid="uid://ddieqpfh5m7w8" path="res://scenes/items/RangedWeapon.cs" id="2_5qbun"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://bcmrc80lychg0" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dov6yuyrigf2x" path="res://scenes/items/grips/kaykit_crossbow.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("2_5qbun")
+ProjectileSpeed = 24.0
+RequiredStrength = 10
+DamageMin = 4.0
+DamageMax = 9.0
+IsTwoHanded = true
 AttackStyle = &"crossbow.shoot"
 Grip = ExtResource("weapon_grip")
-ProjectileSpeed = 24.0
-Range = 20.0
-AimingAngle = 45.0
-Tier = 2
-RequiredStrength = 10
-DamageMin = 4
-DamageMax = 9
-CritChance = 0.0
-IsTwoHanded = true
 Delay = 0.15
 PerformDuration = 0.8
+PoiseDamage = 12.5
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
+Tier = 2
 Name = "Spiked Crossbow"
 Scene = ExtResource("1_ykv4r")
 Value = 400
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
-PoiseDamage = 12.5
 metadata/_custom_type_script = ExtResource("2_5qbun")

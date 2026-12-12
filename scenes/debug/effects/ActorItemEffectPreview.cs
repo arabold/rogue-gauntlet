@@ -63,6 +63,9 @@ public partial class ActorItemEffectPreview : Node3D, ILitWorld
 		if (index < 0 || index >= Subjects.Count) return;
 		SelectedSubject = index; _subjectSelection.Selected = index; Rebuild();
 	}
+	/// <summary>Shows the subject named <paramref name="name"/>. Pick subjects by name: Godot saves dictionary keys sorted, so
+	/// a subject's position is not authored.</summary>
+	public void SelectSubject(string name) => SetSubject(Subjects.Keys.ToList().IndexOf(name));
 	public void SetAnimation(int index) { _animation = Mathf.Clamp(index, 0, 2); PlayAnimations(); }
 	public void SetPlaybackSpeed(float speed)
 	{

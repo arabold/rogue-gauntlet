@@ -1,41 +1,36 @@
-[gd_resource type="Resource" script_class="PropGroup" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="PropGroup" format=3 uid="uid://bbygep8ttmnba"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/table_medium_plain.tres" id="2_table_medium"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/tableware/mortar.tres" id="3_mortar"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="4_PropGroupMem"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/tableware/bottle.tres" id="5_bottle"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/tableware/candle_cluster.tres" id="6_candle_clust"]
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
+[ext_resource type="Resource" uid="uid://bjtbbxe8xg0rc" path="res://scenes/levels/rooms/props/furniture/table_medium_plain.tres" id="2_table_medium"]
+[ext_resource type="Resource" uid="uid://cac3gxo4paa1d" path="res://scenes/levels/rooms/props/tableware/mortar.tres" id="3_mortar"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="4_PropGroupMem"]
+[ext_resource type="Resource" uid="uid://ce1fsax57qti2" path="res://scenes/levels/rooms/props/tableware/bottle.tres" id="5_bottle"]
+[ext_resource type="Resource" uid="uid://dqjllkpjvxrpi" path="res://scenes/levels/rooms/props/tableware/candle_cluster.tres" id="6_candle_clust"]
 
 [sub_resource type="Resource" id="PropGroupMember_1"]
 script = ExtResource("4_PropGroupMem")
 Options = [ExtResource("3_mortar")]
-Offset = Vector3(-0.45, 1.00, -0.40)
+Offset = Vector3(-0.45, 1, -0.4)
 Chance = 0.95
-QuarterTurns = 0
 metadata/_custom_type_script = ExtResource("4_PropGroupMem")
 
 [sub_resource type="Resource" id="PropGroupMember_2"]
 script = ExtResource("4_PropGroupMem")
 Options = [ExtResource("5_bottle")]
-Offset = Vector3(0.50, 1.00, 0.45)
+Offset = Vector3(0.5, 1, 0.45)
 Chance = 0.7
-QuarterTurns = 0
 metadata/_custom_type_script = ExtResource("4_PropGroupMem")
 
 [sub_resource type="Resource" id="PropGroupMember_3"]
 script = ExtResource("4_PropGroupMem")
 Options = [ExtResource("6_candle_clust")]
-Offset = Vector3(0.50, 1.00, -0.50)
+Offset = Vector3(0.5, 1, -0.5)
 Chance = 0.6
-QuarterTurns = 0
 metadata/_custom_type_script = ExtResource("4_PropGroupMem")
 
 [resource]
 script = ExtResource("1_PropGroup")
-Id = "brewing_table"
-Weight = 1.0
 Anchor = [ExtResource("2_table_medium")]
 Members = [SubResource("PropGroupMember_1"), SubResource("PropGroupMember_2"), SubResource("PropGroupMember_3")]
-MirrorChance = 0.5
+Id = "brewing_table"
 metadata/_custom_type_script = ExtResource("1_PropGroup")

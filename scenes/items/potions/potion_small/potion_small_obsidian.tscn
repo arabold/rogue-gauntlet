@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://blsluntbl6212"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/potions/potion_small/potion_small_obsidian.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://c88dspe75g2mu" path="res://assets/custom-items/potions/potion_small/potion_small_obsidian.glb" id="1_glb"]
 
 [node name="PotionSmallObsidian" type="Node3D"]
 

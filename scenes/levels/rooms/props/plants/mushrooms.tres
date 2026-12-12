@@ -1,19 +1,18 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://d3q1qnvkixx8u"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/jungle/mushrooms_red.glb" id="2_mushrooms_re"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/jungle/mushrooms_tan.glb" id="3_mushrooms_ta"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/jungle/toadstool.glb" id="4_toadstool"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/jungle/mushrooms_brown.glb" id="5_mushrooms_br"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/jungle/mushrooms_violet.glb" id="6_mushrooms_vi"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://bhfqdysabupfg" path="res://assets/custom-props/jungle/mushrooms_red.glb" id="2_mushrooms_re"]
+[ext_resource type="PackedScene" uid="uid://h0nx8o3xh4ch" path="res://assets/custom-props/jungle/mushrooms_tan.glb" id="3_mushrooms_ta"]
+[ext_resource type="PackedScene" uid="uid://cmgat4urhoy8b" path="res://assets/custom-props/jungle/toadstool.glb" id="4_toadstool"]
+[ext_resource type="PackedScene" uid="uid://6832lgwptxvj" path="res://assets/custom-props/jungle/mushrooms_brown.glb" id="5_mushrooms_br"]
+[ext_resource type="PackedScene" uid="uid://dmudjq0mnro04" path="res://assets/custom-props/jungle/mushrooms_violet.glb" id="6_mushrooms_vi"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "mushrooms"
 Scenes = [ExtResource("2_mushrooms_re"), ExtResource("3_mushrooms_ta"), ExtResource("4_toadstool"), ExtResource("5_mushrooms_br"), ExtResource("6_mushrooms_vi")]
-Blocking = false
 Gap = 0.1
+Blocking = false
 TurnJitter = 45.0
 ShiftJitter = 0.1
-Weight = 1.0
+Id = "mushrooms"
 metadata/_custom_type_script = ExtResource("1_Prop")

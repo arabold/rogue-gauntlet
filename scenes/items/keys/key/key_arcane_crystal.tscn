@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cw235snxo1r6f"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/keys/key/key_arcane_crystal.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://3k26lrd2kvd3" path="res://assets/custom-items/keys/key/key_arcane_crystal.glb" id="1_glb"]
 
 [node name="KeyArcaneCrystal" type="Node3D"]
 

@@ -1,53 +1,7 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://do5qyiy6f5dqx"]
 
-[ext_resource type="Script" path="res://scenes/effects/PooledVfxBurst.cs" id="1_burst"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/cast/cast_flare.gdshader" id="2_flare"]
-
-[sub_resource type="FastNoiseLite" id="Noise_cast"]
-seed = 3
-fractal_type = 2
-fractal_octaves = 1
-fractal_weighted_strength = 1.0
-fractal_ping_pong_strength = 0.75
-cellular_distance_function = 1
-cellular_return_type = 3
-
-[sub_resource type="NoiseTexture2D" id="NoiseTex_cast"]
-generate_mipmaps = false
-noise = SubResource("Noise_cast")
-seamless = true
-
-[sub_resource type="ShaderMaterial" id="Mat_flare"]
-shader = ExtResource("2_flare")
-shader_parameter/primary_color = Color(1, 0.88, 0.38, 1)
-shader_parameter/secondary_color = Color(1, 0.38, 0.06, 1)
-shader_parameter/emission = 3.2
-shader_parameter/color_curve = 1.0
-shader_parameter/noise_texture = SubResource("NoiseTex_cast")
-shader_parameter/noise_scale = Vector2(1, 2)
-shader_parameter/noise_scroll = Vector2(0.1, 0.3)
-shader_parameter/shape_curve = 1.0
-shader_parameter/grow_amount = 0.0
-shader_parameter/edge_hardness = 0.5
-shader_parameter/edge_position = 0.2
-
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-radius = 1.6
-height = 3.0
-radial_segments = 24
-rings = 16
-
-[sub_resource type="SphereMesh" id="SphereMesh_2"]
-radius = 1.4
-height = 5.0
-radial_segments = 24
-rings = 24
-
-[sub_resource type="SphereMesh" id="SphereMesh_3"]
-radius = 1.2
-height = 8.0
-radial_segments = 24
-rings = 24
+[ext_resource type="Script" uid="uid://82w5cifhr8nh" path="res://scenes/effects/PooledVfxBurst.cs" id="1_burst"]
+[ext_resource type="Shader" uid="uid://dh0ks810crv1g" path="res://scenes/magic/shared/cast/cast_flare.gdshader" id="2_flare"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -158,6 +112,53 @@ _data = {
 &"RESET": SubResource("Animation_reset"),
 &"main": SubResource("Animation_main")
 }
+
+[sub_resource type="FastNoiseLite" id="Noise_cast"]
+seed = 3
+fractal_type = 2
+fractal_octaves = 1
+fractal_weighted_strength = 1.0
+fractal_ping_pong_strength = 0.75
+cellular_distance_function = 1
+cellular_return_type = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTex_cast"]
+generate_mipmaps = false
+noise = SubResource("Noise_cast")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="Mat_flare"]
+render_priority = 0
+shader = ExtResource("2_flare")
+shader_parameter/primary_color = Color(1, 0.88, 0.38, 1)
+shader_parameter/secondary_color = Color(1, 0.38, 0.06, 1)
+shader_parameter/emission = 3.2
+shader_parameter/color_curve = 1.0
+shader_parameter/noise_texture = SubResource("NoiseTex_cast")
+shader_parameter/noise_scale = Vector2(1, 2)
+shader_parameter/noise_scroll = Vector2(0.1, 0.3)
+shader_parameter/shape_curve = 1.0
+shader_parameter/grow_amount = 0.0
+shader_parameter/edge_hardness = 0.5
+shader_parameter/edge_position = 0.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radius = 1.6
+height = 3.0
+radial_segments = 24
+rings = 16
+
+[sub_resource type="SphereMesh" id="SphereMesh_2"]
+radius = 1.4
+height = 5.0
+radial_segments = 24
+rings = 24
+
+[sub_resource type="SphereMesh" id="SphereMesh_3"]
+radius = 1.2
+height = 8.0
+radial_segments = 24
+rings = 24
 
 [node name="SpellCastFlare" type="Node3D"]
 script = ExtResource("1_burst")

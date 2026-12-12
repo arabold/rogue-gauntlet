@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cykf5f07afdnh"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/sword/sword_frost.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://c2xtjp8tjki5e" path="res://assets/custom-items/weapons/sword/sword_frost.glb" id="1_glb"]
 
 [node name="SwordFrost" type="Node3D"]
 
 [node name="sword_frost" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(0.00000, 0.50000, 0)
+position = Vector3(0, 0.5, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(0.00000, 1.38000, 0)
+position = Vector3(0, 1.38, 0)

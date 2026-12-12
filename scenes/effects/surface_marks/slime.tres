@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="SurfaceMarkProfile" load_steps=2 format=3]
-[ext_resource type="Script" path="res://scenes/effects/surface_marks/SurfaceMarkProfile.cs" id="script"]
+[gd_resource type="Resource" script_class="SurfaceMarkProfile" format=3 uid="uid://bdyh1aawmo87x"]
+
+[ext_resource type="Script" uid="uid://brxnqjb76rkau" path="res://scenes/effects/surface_marks/SurfaceMarkProfile.cs" id="script"]
+
 [resource]
 script = ExtResource("script")
 Tint = Color(0.36, 0.68, 0.16, 0.7)

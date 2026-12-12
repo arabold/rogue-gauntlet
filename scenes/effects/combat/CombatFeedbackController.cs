@@ -11,6 +11,11 @@ public partial class CombatFeedbackController : Node
 	[Export] public SurfaceAppearanceController SurfaceAppearance { get; set; }
 	[Export] public CombatVisualMotionComponent VisualMotion { get; set; }
 	[Export] public InvisibilityComponent Invisibility { get; set; }
+	/// <summary>
+	/// Carries the actor forward a little on each melee hit it lands; off for monsters rooted in place. A switch, not an
+	/// emptied <see cref="Movement"/>: Godot drops a node reference cleared in an inherited scene when the scene is saved.
+	/// </summary>
+	[Export] public bool LungesOnHit { get; set; } = true;
 	[Export]
 	public bool Enabled
 	{
@@ -38,7 +43,7 @@ public partial class CombatFeedbackController : Node
 	private void OnWorldContact(in CombatContactFeedback feedback)
 	{
 		if (!ReferenceEquals(feedback.Context.OwnerNode, Actor) || ReferenceEquals(feedback.Target, HurtBox)) return;
-		if (!Enabled || feedback.Outcome != DamageOutcome.Damaged || feedback.Context.DeliveryKind != DamageDeliveryKind.DirectMelee
+		if (!Enabled || !LungesOnHit || feedback.Outcome != DamageOutcome.Damaged || feedback.Context.DeliveryKind != DamageDeliveryKind.DirectMelee
 			|| feedback.Lethal || feedback.Settings.Enabled != true) return;
 		float scale = feedback.Settings.ScaleFor(feedback.Outcome, feedback.Emphasis);
 		float distance = feedback.Settings.LungeDistance * scale;

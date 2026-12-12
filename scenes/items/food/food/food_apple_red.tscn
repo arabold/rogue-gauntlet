@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ccxag8lutek3d"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/food/food/food_apple_red.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://bsodecvtr81b3" path="res://assets/custom-items/food/food/food_apple_red.glb" id="1_glb"]
 
 [node name="FoodAppleRed" type="Node3D"]
 

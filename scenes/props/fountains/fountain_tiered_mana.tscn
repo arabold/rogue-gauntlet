@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://l82aqioorrae"]
 
-[ext_resource type="PackedScene" path="res://scenes/props/fountains/fountain_tiered.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://c0woqyptnwsg0" path="res://scenes/props/fountains/fountain_tiered.tscn" id="base"]
 [ext_resource type="Resource" path="res://scenes/props/fountains/mana_blessing.tres" id="blessing"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/fountains/fountain_tiered_mana.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://dpy4qrturuc57" path="res://assets/custom-props/fountains/fountain_tiered_mana.glb" id="model"]
 
 [node name="FountainTieredMana" node_paths=PackedStringArray("Liquid") instance=ExtResource("base")]
 Blessing = ExtResource("blessing")

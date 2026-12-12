@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://jfb4073t0ke7"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/fountains/fountain_chalice_health.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://ccoe8t47dh5jl" path="res://assets/custom-props/fountains/fountain_chalice_health.glb" id="model"]
 
 [sub_resource type="CylinderShape3D" id="Shape0"]
 height = 1.17

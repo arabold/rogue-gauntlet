@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="CloseDistanceStrategy" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CloseDistanceStrategy" format=3 uid="uid://c1v36ep4sovou"]
 
-[ext_resource type="Script" path="res://scenes/enemies/strategies/CloseDistanceStrategy.cs" id="strategy"]
+[ext_resource type="Script" uid="uid://c8b262ovriu0a" path="res://scenes/enemies/strategies/CloseDistanceStrategy.cs" id="strategy"]
 
 [resource]
 script = ExtResource("strategy")

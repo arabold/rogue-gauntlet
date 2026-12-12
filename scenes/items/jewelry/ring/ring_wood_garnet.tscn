@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cm6cd07mu8bxj"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/ring/ring_wood_garnet.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://crrewxdnp03qk" path="res://assets/custom-items/jewelry/ring/ring_wood_garnet.glb" id="1_glb"]
 
 [node name="RingWoodGarnet" type="Node3D"]
 

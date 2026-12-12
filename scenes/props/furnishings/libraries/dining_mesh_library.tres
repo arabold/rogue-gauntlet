@@ -1,10 +1,9 @@
-[gd_resource type="MeshLibrary" load_steps=5 format=3]
+[gd_resource type="MeshLibrary" format=3 uid="uid://bdad3klgpe6op"]
 
-[ext_resource type="ArrayMesh" path="res://scenes/props/furnishings/libraries/meshes/table.res" id="table"]
 [ext_resource type="ArrayMesh" path="res://scenes/props/furnishings/libraries/meshes/chair.res" id="chair"]
+[ext_resource type="ArrayMesh" path="res://scenes/props/furnishings/libraries/meshes/table.res" id="table"]
 
 [sub_resource type="BoxShape3D" id="TableShape"]
-size = Vector3(1, 1, 1)
 
 [sub_resource type="BoxShape3D" id="ChairShape"]
 size = Vector3(0.75, 1.23, 0.75)

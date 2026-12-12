@@ -1,12 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://df8mvupkbfe2d"]
 
-[ext_resource type="Script" path="res://scenes/effects/WallDust.cs" id="script"]
 [ext_resource type="Material" path="res://scenes/magic/shared/clouds/earth_dust_cloud.tres" id="dust"]
-[ext_resource type="GradientTexture1D" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_fade.tres" id="fade"]
-
-[sub_resource type="QuadMesh" id="Puff"]
-material = ExtResource("dust")
-size = Vector2(1, 1)
+[ext_resource type="Texture2D" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_fade.tres" id="fade"]
+[ext_resource type="Script" uid="uid://bagilta6llhnf" path="res://scenes/effects/WallDust.cs" id="script"]
 
 [sub_resource type="Curve" id="SpreadCurve"]
 _data = [Vector2(0, 0.6), 0.0, 0.6, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
@@ -24,7 +20,6 @@ initial_velocity_min = 0.2
 initial_velocity_max = 0.8
 gravity = Vector3(0, -0.6, 0)
 scale_min = 0.3
-scale_max = 1.0
 scale_curve = SubResource("Spread")
 color_ramp = ExtResource("fade")
 turbulence_enabled = true
@@ -32,6 +27,9 @@ turbulence_noise_strength = 1.5
 turbulence_noise_scale = 3.0
 turbulence_influence_min = 0.05
 turbulence_influence_max = 0.15
+
+[sub_resource type="QuadMesh" id="Puff"]
+material = ExtResource("dust")
 
 [node name="WallDust" type="GPUParticles3D"]
 layers = 256

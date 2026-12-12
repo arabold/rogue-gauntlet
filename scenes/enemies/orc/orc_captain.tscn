@@ -1,19 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cly3x36va4ctc"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/orc/orc_captain.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://doe10mkmx6jfr" path="res://assets/custom-monsters/orc/orc_captain.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/orc/orc_captain_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Script" uid="uid://n0br051k4t7s" path="res://scenes/enemies/EnemyDefenseController.cs" id="defense_controller_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/orc/orc_captain_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_captain_poise.tres" id="poise_definition"]
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/mace/morning_star_iron.tscn" id="held_0"]
-[ext_resource type="PackedScene" path="res://scenes/items/armor/shield/shield_badge_spikes_red.tscn" id="held_1"]
-[ext_resource type="Script" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
-[ext_resource type="Script" path="res://scenes/enemies/EnemyDefenseController.cs" id="defense_controller_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/orc/orc_captain_guard.tres" id="guard_definition"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_walk_locomotion.tres" id="locomotion"]
+[ext_resource type="Script" uid="uid://bw2ttraept3oh" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/mace/morning_star_iron.tscn" id="held_0"]
+[ext_resource type="PackedScene" uid="uid://ku1nkqx1y1rk" path="res://scenes/items/armor/shield/shield_badge_spikes_red.tscn" id="held_1"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://d3ruwafthjb1y" path="res://scenes/enemies/locomotion/humanoid_walk_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_captain_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.95
@@ -23,7 +23,7 @@ height = 2.9
 radius = 0.6
 height = 2.8
 
-[node name="OrcCaptain" instance=ExtResource("1_base") node_paths=PackedStringArray("GuardComponent", "DefenseController")]
+[node name="OrcCaptain" node_paths=PackedStringArray("GuardComponent", "DefenseController") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 GuardComponent = NodePath("GuardComponent")
 DefenseController = NodePath("EnemyDefenseController")
@@ -108,9 +108,6 @@ AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 2.5
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/Model/OrcCaptainRig/Skeleton3D/WeaponHand/Grip/MorningStar"]
-
 [editable path="Pivot/Model/OrcCaptainRig/Skeleton3D/WeaponHand/Grip/MorningStar/Model"]
-
 [editable path="Pivot/Model/OrcCaptainRig/Skeleton3D/ShieldHand/Grip/Shield"]

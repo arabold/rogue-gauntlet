@@ -1,9 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://drdgrldrocw2e"]
 
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/targeted_spell.tscn" id="base"]
-[ext_resource type="Resource" path="res://scenes/magic/fire/meteor_shower_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/fire/meteor_shower.tscn" id="visual"]
-[ext_resource type="PackedScene" path="res://scenes/magic/fire/meteor_debris.tscn" id="debris"]
+[ext_resource type="PackedScene" uid="uid://bn6o7kw8rnfng" path="res://scenes/magic/fire/meteor_debris.tscn" id="debris"]
+[ext_resource type="Resource" uid="uid://bg7b74m3t6cbo" path="res://scenes/magic/fire/meteor_shower_combat.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://de8oanjlyh5d2" path="res://scenes/magic/fire/meteor_shower.tscn" id="visual"]
 
 [node name="MeteorShowerSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
 Definition = ExtResource("definition")

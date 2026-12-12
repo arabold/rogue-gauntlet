@@ -1,11 +1,14 @@
-[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cujpbqgpgq48x"]
 
-[ext_resource type="Shader" path="res://scenes/magic/shared/volumetric_cloud.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="2_noise"]
+[ext_resource type="Shader" uid="uid://b4xt81v3klxae" path="res://scenes/magic/shared/volumetric_cloud.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="2_noise"]
 
 [resource]
 render_priority = -1
 shader = ExtResource("1_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("2_noise")
 shader_parameter/highlight_color = Color(0.42, 0.36, 0.33, 1)
 shader_parameter/shadow_color = Color(0.06, 0.05, 0.05, 1)

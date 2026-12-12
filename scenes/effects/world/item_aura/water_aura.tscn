@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://xyp524iog1wg"]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/world/item_aura/item_aura.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://dlieya08pegee" path="res://scenes/effects/world/item_aura/item_aura.tscn" id="base"]
 
 [node name="WaterAura" instance=ExtResource("base")]
 Tint = Color(0.1, 0.54, 0.84, 1)

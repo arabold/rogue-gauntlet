@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://djofnldasixuu"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_behavior.tres" id="behavior"]
+[ext_resource type="Resource" uid="uid://clrqhtcfsyyso" path="res://scenes/enemies/skeleton/skeleton_mage_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
@@ -10,10 +10,10 @@ Id = "skeleton_mage"
 DisplayName = "Skeleton Mage"
 Archetype = 6
 BalanceDepth = 2.0
+ThreatLevel = -0.89
+Escort = PackedStringArray("res://scenes/enemies/skeleton/skeleton_minion.tscn", "res://scenes/enemies/skeleton/skeleton_minion.tscn")
 MaxHealth = 11.0
 MoveSpeed = 3.5
 EarthResistance = -0.25
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
-Escort = PackedStringArray("res://scenes/enemies/skeleton/skeleton_minion.tscn", "res://scenes/enemies/skeleton/skeleton_minion.tscn")
-ThreatLevel = -0.89

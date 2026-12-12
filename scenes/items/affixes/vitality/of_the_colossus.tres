@@ -17,9 +17,9 @@ FromTier = 4
 
 [resource]
 script = ExtResource("1_affix")
-Placement = SubResource("placement")
 NameFragment = "of the Colossus"
 Group = "vitality"
+Placement = SubResource("placement")
 Weight = 4.0
 Modifiers = [SubResource("Range_0")]
 metadata/_custom_type_script = ExtResource("1_affix")

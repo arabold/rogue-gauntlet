@@ -1,94 +1,112 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=54 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://8b2kh2hwm0fx"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="3_stone_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="4_ruined_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="5_stone_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_floor.tres" id="6_dirt_floor"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ChoiceStep.cs" id="8_ChoiceStep"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/FencedAreaStep.cs" id="9_FencedAreaSt"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/barrel_station.tres" id="10_barrel_stati"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="11_crate_stack"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="12_barrel_stack"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence.tres" id="13_fence"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_panel.tres" id="14_fence_panel"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_half.tres" id="15_fence_half"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/fence_corner.tres" id="16_fence_corner"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/half_wall.tres" id="17_half_wall"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="18_CornersStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/supply_corner.tres" id="19_supply_corne"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="20_AlongWallsSt"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/keg_station.tres" id="21_keg_station"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="22_ScatterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="23_crate"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="24_small_box"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="25_WallDecorSte"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="26_torch"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cellar_alcove_walls.tres" id="x_cellar_alcove_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="x_earth_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="x_slimy_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rotten_floor.tres" id="x_planks_rotten_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/goo_barrel.tres" id="p_goo_barrel"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Script" uid="uid://c1inxdlv8hpso" path="res://scenes/levels/generators/assembly/steps/ChoiceStep.cs" id="8_ChoiceStep"]
+[ext_resource type="Script" uid="uid://c2nv7oxbaoexf" path="res://scenes/levels/generators/assembly/steps/FencedAreaStep.cs" id="9_FencedAreaSt"]
+[ext_resource type="Resource" uid="uid://r0laxywqrani" path="res://scenes/levels/rooms/prop_groups/barrel_station.tres" id="10_barrel_stati"]
+[ext_resource type="Resource" uid="uid://dg1akoc4rk05c" path="res://scenes/levels/rooms/props/storage/crate_stack.tres" id="11_crate_stack"]
+[ext_resource type="Resource" uid="uid://bvsvoae3kwnno" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="12_barrel_stack"]
+[ext_resource type="Resource" uid="uid://cvrqvnhn23vdr" path="res://scenes/levels/rooms/props/structure/fence.tres" id="13_fence"]
+[ext_resource type="Resource" uid="uid://chjy5d7w46rhh" path="res://scenes/levels/rooms/props/structure/fence_panel.tres" id="14_fence_panel"]
+[ext_resource type="Resource" uid="uid://cyg17ukxgwvcs" path="res://scenes/levels/rooms/props/structure/fence_half.tres" id="15_fence_half"]
+[ext_resource type="Resource" uid="uid://jej7aw570skq" path="res://scenes/levels/rooms/props/structure/fence_corner.tres" id="16_fence_corner"]
+[ext_resource type="Resource" uid="uid://dclwlwdxiv7bu" path="res://scenes/levels/rooms/props/structure/half_wall.tres" id="17_half_wall"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="18_CornersStep"]
+[ext_resource type="Resource" uid="uid://da5kckjlmib5k" path="res://scenes/levels/rooms/prop_groups/supply_corner.tres" id="19_supply_corne"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="20_AlongWallsSt"]
+[ext_resource type="Resource" uid="uid://medt37xropm5" path="res://scenes/levels/rooms/prop_groups/keg_station.tres" id="21_keg_station"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="22_ScatterStep"]
+[ext_resource type="Resource" uid="uid://clv7jd8u22a8y" path="res://scenes/levels/rooms/props/storage/crate.tres" id="23_crate"]
+[ext_resource type="Resource" uid="uid://b88xlql0dy7e0" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="24_small_box"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="25_WallDecorSte"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="26_torch"]
+[ext_resource type="Resource" uid="uid://dwnbxdyskaw5r" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" uid="uid://opcy2ttg664y" path="res://scenes/levels/rooms/props/storage/goo_barrel.tres" id="p_goo_barrel"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="tag_room_stores"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cellar_alcove_walls.tres" id="x_cellar_alcove_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="x_earth_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_rotten_floor.tres" id="x_planks_rotten_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="x_slimy_walls"]
+
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+LastFloor = 3
+RunChance = 0.7
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison")]
+LastFloor = 4
+RunChance = 0.7
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sewer")]
+LastFloor = 2
+RunChance = 0.6
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_RectangleSha")
-Weight = 1.0
-MinimumSize = Vector2i(3, 3)
 MaximumSize = Vector2i(4, 4)
-OddWidth = false
+metadata/_custom_type_script = ExtResource("2_RectangleSha")
+
+[sub_resource type="Resource" id="RectangleShape_Compact"]
+script = ExtResource("2_RectangleSha")
+Weight = 0.5
+MaximumSize = Vector2i(3, 3)
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [sub_resource type="Resource" id="FencedAreaStep_2"]
 script = ExtResource("9_FencedAreaSt")
-Id = "corner_bay"
 Mode = 1
-Content = [ExtResource("10_barrel_stati"), ExtResource("11_crate_stack"), ExtResource("12_barrel_stack")]
-MaximumCount = 3
 Segments = [ExtResource("13_fence"), ExtResource("14_fence_panel")]
 Half = ExtResource("15_fence_half")
 Corner = ExtResource("16_fence_corner")
+Id = "corner_bay"
+Content = [ExtResource("10_barrel_stati"), ExtResource("11_crate_stack"), ExtResource("12_barrel_stack")]
+MaximumCount = 3
 metadata/_custom_type_script = ExtResource("9_FencedAreaSt")
 
 [sub_resource type="Resource" id="FencedAreaStep_3"]
 script = ExtResource("9_FencedAreaSt")
-Id = "wall_bay"
-Mode = 0
-Content = [ExtResource("10_barrel_stati"), ExtResource("11_crate_stack"), ExtResource("12_barrel_stack")]
-MaximumCount = 3
 Segments = [ExtResource("13_fence"), ExtResource("14_fence_panel")]
 Half = ExtResource("15_fence_half")
 Corner = ExtResource("16_fence_corner")
+Id = "wall_bay"
+Content = [ExtResource("10_barrel_stati"), ExtResource("11_crate_stack"), ExtResource("12_barrel_stack")]
+MaximumCount = 3
 metadata/_custom_type_script = ExtResource("9_FencedAreaSt")
 
 [sub_resource type="Resource" id="FencedAreaStep_4"]
 script = ExtResource("9_FencedAreaSt")
-Id = "divider"
 Mode = 3
 Segments = [ExtResource("17_half_wall")]
-DividerLength = 4.0
+Id = "divider"
 metadata/_custom_type_script = ExtResource("9_FencedAreaSt")
 
 [sub_resource type="Resource" id="ChoiceStep_2"]
 script = ExtResource("8_ChoiceStep")
-Id = "partition"
 Options = [SubResource("FencedAreaStep_2"), SubResource("FencedAreaStep_3"), SubResource("FencedAreaStep_4")]
+Id = "partition"
 metadata/_custom_type_script = ExtResource("8_ChoiceStep")
 
 [sub_resource type="Resource" id="CornersStep_6"]
 script = ExtResource("18_CornersStep")
 Id = "corner_supplies"
 Content = [ExtResource("19_supply_corne"), ExtResource("11_crate_stack"), ExtResource("12_barrel_stack")]
-MinimumCount = 0
 MaximumCount = 2
 metadata/_custom_type_script = ExtResource("18_CornersStep")
 
@@ -96,77 +114,46 @@ metadata/_custom_type_script = ExtResource("18_CornersStep")
 script = ExtResource("20_AlongWallsSt")
 Id = "supply_stations"
 Content = [ExtResource("10_barrel_stati"), ExtResource("21_keg_station")]
-MinimumCount = 0
 MaximumCount = 2
-Sides = 3
 metadata/_custom_type_script = ExtResource("20_AlongWallsSt")
 
 [sub_resource type="Resource" id="ScatterStep_8"]
 script = ExtResource("22_ScatterStep")
+WallChance = 0.8
 Id = "loose_supplies"
 Content = [ExtResource("23_crate"), ExtResource("24_small_box")]
 MaximumCount = 2
+metadata/_custom_type_script = ExtResource("22_ScatterStep")
+
+[sub_resource type="Resource" id="ScatterStep_goo"]
+script = ExtResource("22_ScatterStep")
 WallChance = 0.8
+Id = "goo"
+Content = [ExtResource("p_goo_barrel")]
+MaximumCount = 1
+Looks = [ExtResource("tag_look_sewer")]
 metadata/_custom_type_script = ExtResource("22_ScatterStep")
 
 [sub_resource type="Resource" id="WallDecorStep_9"]
 script = ExtResource("25_WallDecorSte")
+BesideDoorways = true
 Id = "door_torches"
 Content = [ExtResource("26_torch")]
 MaximumCount = 2
-BesideDoorways = true
 metadata/_custom_type_script = ExtResource("25_WallDecorSte")
-
-[sub_resource type="Resource" id="ScatterStep_goo"]
-script = ExtResource("22_ScatterStep")
-Id = "goo"
-Looks = [ExtResource("tag_look_sewer")]
-Content = [ExtResource("p_goo_barrel")]
-MaximumCount = 1
-WallChance = 0.8
-metadata/_custom_type_script = ExtResource("22_ScatterStep")
-
-[sub_resource type="Resource" id="RectangleShape_Compact"]
-script = ExtResource("2_RectangleSha")
-Weight = 0.5
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 3)
-metadata/_custom_type_script = ExtResource("2_RectangleSha")
-
-[sub_resource type="Resource" id="placement_garrison"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_garrison")]
-FirstFloor = 1
-LastFloor = 3
-RunChance = 0.7
-
-[sub_resource type="Resource" id="placement_prison"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_prison")]
-FirstFloor = 1
-LastFloor = 4
-RunChance = 0.7
-
-[sub_resource type="Resource" id="placement_sewer"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_sewer")]
-FirstFloor = 1
-LastFloor = 2
-RunChance = 0.6
 
 [resource]
 script = ExtResource("1_RoomType")
-Tags = [ExtResource("tag_room_stores")]
-Id = "partitioned_store"
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
-Placements = [SubResource("placement_garrison"), SubResource("placement_prison"), SubResource("placement_sewer")]
-Weight = 0.6
 Shapes = [SubResource("RectangleShape_1"), SubResource("RectangleShape_Compact")]
-MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.6
 Walls = [ExtResource("3_stone_walls"), ExtResource("4_ruined_walls"), ExtResource("x_cellar_alcove_walls"), ExtResource("x_slimy_walls")]
 Floors = [ExtResource("5_stone_floor"), ExtResource("6_dirt_floor"), ExtResource("x_bricks_floor"), ExtResource("x_earth_floor"), ExtResource("x_planks_rotten_floor")]
 Steps = [SubResource("ChoiceStep_2"), SubResource("CornersStep_6"), SubResource("AlongWallsStep_7"), SubResource("ScatterStep_8"), SubResource("ScatterStep_goo"), SubResource("WallDecorStep_9")]
 Interior = ExtResource("interior_profile")
+Id = "partitioned_store"
+Weight = 0.6
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_prison"), SubResource("placement_sewer")]
+Tags = [ExtResource("tag_room_stores")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://de08ncf3c1pg7"]
 
-[ext_resource type="Script" path="res://scenes/ui/menu/NotesTab.cs" id="1_script"]
+[ext_resource type="Script" uid="uid://dd1jdus7s5062" path="res://scenes/ui/menu/NotesTab.cs" id="1_script"]
 
 [node name="Notes" type="Control" node_paths=PackedStringArray("Scroll", "Entries", "EmptyHint")]
 layout_mode = 3

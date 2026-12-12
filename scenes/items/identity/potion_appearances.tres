@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AppearancePool" load_steps=51 format=3 uid="uid://dpotionapprs1"]
+[gd_resource type="Resource" script_class="AppearancePool" format=3 uid="uid://dpotionapprs1"]
 
 [ext_resource type="Script" uid="uid://cappearpool01" path="res://scenes/items/identity/AppearancePool.cs" id="1_pool"]
 [ext_resource type="Script" uid="uid://citemappear01" path="res://scenes/items/identity/ItemAppearance.cs" id="2_appr"]
@@ -42,76 +42,124 @@
 [sub_resource type="Resource" id="Appearance_crimson"]
 script = ExtResource("2_appr")
 Descriptor = "crimson"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m1"), "medium": ExtResource("m2"), "large": ExtResource("m3")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m3"),
+"medium": ExtResource("m2"),
+"small": ExtResource("m1")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_emerald"]
 script = ExtResource("2_appr")
 Descriptor = "emerald"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m4"), "medium": ExtResource("m5"), "large": ExtResource("m6")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m6"),
+"medium": ExtResource("m5"),
+"small": ExtResource("m4")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_lime"]
 script = ExtResource("2_appr")
 Descriptor = "lime green"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m7"), "medium": ExtResource("m8"), "large": ExtResource("m9")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m9"),
+"medium": ExtResource("m8"),
+"small": ExtResource("m7")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_obsidian"]
 script = ExtResource("2_appr")
 Descriptor = "inky black"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m10"), "medium": ExtResource("m11"), "large": ExtResource("m12")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m12"),
+"medium": ExtResource("m11"),
+"small": ExtResource("m10")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_coral"]
 script = ExtResource("2_appr")
 Descriptor = "coral"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m13"), "medium": ExtResource("m14"), "large": ExtResource("m15")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m15"),
+"medium": ExtResource("m14"),
+"small": ExtResource("m13")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_purple"]
 script = ExtResource("2_appr")
 Descriptor = "purple"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m16"), "medium": ExtResource("m17"), "large": ExtResource("m18")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m18"),
+"medium": ExtResource("m17"),
+"small": ExtResource("m16")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_magenta"]
 script = ExtResource("2_appr")
 Descriptor = "magenta"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m19"), "medium": ExtResource("m20"), "large": ExtResource("m21")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m21"),
+"medium": ExtResource("m20"),
+"small": ExtResource("m19")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_orange"]
 script = ExtResource("2_appr")
 Descriptor = "orange"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m22"), "medium": ExtResource("m23"), "large": ExtResource("m24")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m24"),
+"medium": ExtResource("m23"),
+"small": ExtResource("m22")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_cobalt"]
 script = ExtResource("2_appr")
 Descriptor = "cobalt blue"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m25"), "medium": ExtResource("m26"), "large": ExtResource("m27")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m27"),
+"medium": ExtResource("m26"),
+"small": ExtResource("m25")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_gold"]
 script = ExtResource("2_appr")
 Descriptor = "golden"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m28"), "medium": ExtResource("m29"), "large": ExtResource("m30")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m30"),
+"medium": ExtResource("m29"),
+"small": ExtResource("m28")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_teal"]
 script = ExtResource("2_appr")
 Descriptor = "teal"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m31"), "medium": ExtResource("m32"), "large": ExtResource("m33")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m33"),
+"medium": ExtResource("m32"),
+"small": ExtResource("m31")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_silver"]
 script = ExtResource("2_appr")
 Descriptor = "silver"
-Models = Dictionary[String, PackedScene]({"small": ExtResource("m34"), "medium": ExtResource("m35"), "large": ExtResource("m36")})
+Models = Dictionary[String, PackedScene]({
+"large": ExtResource("m36"),
+"medium": ExtResource("m35"),
+"small": ExtResource("m34")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [resource]
 script = ExtResource("1_pool")
-Appearances = [SubResource("Appearance_crimson"), SubResource("Appearance_emerald"), SubResource("Appearance_lime"), SubResource("Appearance_obsidian"), SubResource("Appearance_coral"), SubResource("Appearance_purple"), SubResource("Appearance_magenta"), SubResource("Appearance_orange"), SubResource("Appearance_cobalt"), SubResource("Appearance_gold"), SubResource("Appearance_teal"), SubResource("Appearance_silver")]
+Appearances = Array[ExtResource("2_appr")]([SubResource("Appearance_crimson"), SubResource("Appearance_emerald"), SubResource("Appearance_lime"), SubResource("Appearance_obsidian"), SubResource("Appearance_coral"), SubResource("Appearance_purple"), SubResource("Appearance_magenta"), SubResource("Appearance_orange"), SubResource("Appearance_cobalt"), SubResource("Appearance_gold"), SubResource("Appearance_teal"), SubResource("Appearance_silver")])
 metadata/_custom_type_script = ExtResource("1_pool")

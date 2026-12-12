@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ds7yb7q16mcqf"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/shield/shield_dragon_scale.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://b0xvq0lx8t1cq" path="res://assets/custom-items/armor/shield/shield_dragon_scale.glb" id="1_model"]
 
 [node name="ShieldDragonScale" type="Node3D"]
 

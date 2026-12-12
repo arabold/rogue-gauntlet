@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://xl61dbd6hpau"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/scrolls/scroll/scroll_orange_thurisaz.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://chdmd6uvo8me" path="res://assets/custom-items/scrolls/scroll/scroll_orange_thurisaz.glb" id="1_glb"]
 
 [node name="ScrollOrangeThurisaz" type="Node3D"]
 

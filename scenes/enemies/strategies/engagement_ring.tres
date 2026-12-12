@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="EngagementRingStrategy" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EngagementRingStrategy" format=3 uid="uid://8vvum78bybqf"]
 
-[ext_resource type="Script" path="res://scenes/enemies/strategies/EngagementRingStrategy.cs" id="strategy"]
+[ext_resource type="Script" uid="uid://dwkhln65r8jgv" path="res://scenes/enemies/strategies/EngagementRingStrategy.cs" id="strategy"]
 
 [resource]
 script = ExtResource("strategy")
-RingDistance = 3.5

@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="StatusCondition" load_steps=2 format=3]
-[ext_resource type="Script" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+[gd_resource type="Resource" script_class="StatusCondition" format=3 uid="uid://oqabv21x5csf"]
+
+[ext_resource type="Script" uid="uid://b06jcqqcjmgqh" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+
 [resource]
 resource_name = "Exposed"
 script = ExtResource("condition")

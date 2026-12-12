@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c1ny2gcd8voyq"]
 
-[ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_bundle.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://c0ii2bkxatrjd" path="res://scenes/items/bolts/bolt_bundle.tscn" id="base"]
 [ext_resource type="Material" path="res://scenes/items/bolts/materials/fletching_seeker.tres" id="fletching"]
 
 [node name="SeekerBolts" instance=ExtResource("base")]

@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://52vrg3jcjyj2"]
 
-[ext_resource type="Script" path="res://scenes/components/GooPatch.cs" id="1_patch"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="3_puddle"]
+[ext_resource type="Script" uid="uid://rjlonilhj6on" path="res://scenes/components/GooPatch.cs" id="1_patch"]
+[ext_resource type="PackedScene" uid="uid://c4dufat3edvc" path="res://assets/custom-props/sewer/goo_puddle_small.glb" id="3_puddle"]
+[ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="fx_1"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/slowed.tres" id="fx_1"]
-[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
 Look = ExtResource("fx_1")

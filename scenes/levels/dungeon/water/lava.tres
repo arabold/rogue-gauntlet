@@ -1,7 +1,15 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b0bt25w8wkfqo"]
 
-[ext_resource type="Shader" path="res://scenes/levels/dungeon/water/lava.gdshader" id="1_lava"]
+[ext_resource type="Shader" uid="uid://dk7givka3x4hq" path="res://scenes/levels/dungeon/water/lava.gdshader" id="1_lava"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_lava")
+shader_parameter/crust_color = Color(0.16, 0.09, 0.08, 1)
+shader_parameter/magma_color = Color(0.95, 0.28, 0.04, 1)
+shader_parameter/core_color = Color(1, 0.82, 0.26, 1)
+shader_parameter/flow_scale = 0.62
+shader_parameter/flow_speed = 0.08
+shader_parameter/crust_threshold = 0.5
+shader_parameter/emission_strength = 1.85
+shader_parameter/shore_glow_width = 0.22

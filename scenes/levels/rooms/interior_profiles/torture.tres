@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="InteriorProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="InteriorProfile" format=3 uid="uid://rjee83dfwdyf"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/iron_maiden.tres" id="r_iron_maiden"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/stocks.tres" id="r_stocks"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/torture_rack.tres" id="r_torture_rack"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/prison/iron_maiden.tres" id="r_iron_maiden"]
 
 [resource]
 script = ExtResource("profile")

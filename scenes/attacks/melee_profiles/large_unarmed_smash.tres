@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="MeleeAttackProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MeleeAttackProfile" format=3 uid="uid://ce3ox8ryakwm5"]
 
-[ext_resource type="Script" path="res://scenes/attacks/MeleeAttackProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://ciwi18ereq3i3" path="res://scenes/attacks/MeleeAttackProfile.cs" id="profile"]
 
 [resource]
 script = ExtResource("profile")
-Volume = 0
 Reach = 3.8
 Width = 3.4
 CenterHeight = 0.6

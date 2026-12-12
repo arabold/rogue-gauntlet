@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c7de4q4gtifs1"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/axe/axe_executioner.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://dbauv1ied4w5h" path="res://assets/custom-items/weapons/axe/axe_executioner.glb" id="1_glb"]
 
 [node name="AxeExecutioner" type="Node3D"]
 
 [node name="axe_executioner" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.50000, 0.60000, 0)
+position = Vector3(-0.5, 0.6, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.50000, 1.00000, 0)
+position = Vector3(-0.5, 1, 0)

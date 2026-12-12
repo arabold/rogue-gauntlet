@@ -1,11 +1,16 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://mjnd1jj5s2hl"]
 
-[ext_resource type="Script" path="res://scenes/effects/screen/ScreenEffect.cs" id="script"]
-[ext_resource type="Shader" path="res://scenes/effects/screen/shaders/focus_blur.gdshader" id="shader"]
+[ext_resource type="Script" uid="uid://cw6xruw6ensx0" path="res://scenes/effects/screen/ScreenEffect.cs" id="script"]
+[ext_resource type="Shader" uid="uid://cn1nu88rjyfk5" path="res://scenes/effects/screen/shaders/focus_blur.gdshader" id="shader"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 resource_local_to_scene = true
 shader = ExtResource("shader")
+shader_parameter/intensity = 1.0
+shader_parameter/focus_uv = Vector2(0.5, 0.48)
+shader_parameter/clear_radius_uv = Vector2(0.26, 0.3)
+shader_parameter/falloff = 0.65
+shader_parameter/blur_pixels = 2.0
 
 [node name="FocusBlur" type="Control" node_paths=PackedStringArray("Surface")]
 layout_mode = 3

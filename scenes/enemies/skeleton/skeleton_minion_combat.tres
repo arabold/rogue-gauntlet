@@ -1,39 +1,39 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://bhnjh8fbf2i3g"]
 
-[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_ring.tres" id="movement"]
+[ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_3xe1f"]
+[ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_dd1aw"]
+[ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_x1et7"]
+[ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Resource" uid="uid://cu8foky2tlug5" path="res://scenes/attacks/melee_profiles/monster_skeleton_minion.tres" id="contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/surround.tres" id="flank"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/monster_skeleton_minion.tres" id="contact"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_ring.tres" id="movement"]
+[ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 
 [sub_resource type="Resource" id="strike_attack"]
 script = ExtResource("attack_definition")
-MeleeContact = ExtResource("contact")
 HitWindowStart = 0.3
 HitWindowEnd = 0.7
-PoiseDamage = 10.0
+MeleeContact = ExtResource("contact")
+Commit = 0.5
 HitStopDuration = 0.03
 FacingLockLead = 0.15
 WindUpTurnRate = 360.0
-Commit = 0.5
 
 [sub_resource type="Resource" id="strike"]
 resource_name = "strike"
 script = ExtResource("attack_action")
+Attack = SubResource("strike_attack")
+RiposteEligible = true
+Duration = 0.67
+MaxDamage = 2.5
 Cooldown = 2.0
 MaximumRange = 2.4
-RiposteEligible = true
-Attack = SubResource("strike_attack")
-Style = &"melee"
-Duration = 0.67
-MinDamage = 1.0
-MaxDamage = 2.5
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
 Flank = ExtResource("flank")
-Actions = [SubResource("strike")]
+Actions = Array[ExtResource("1_3xe1f")]([SubResource("strike")])

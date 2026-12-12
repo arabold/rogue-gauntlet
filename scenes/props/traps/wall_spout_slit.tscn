@@ -1,10 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://nq8k6b8bmak4"]
 
 [ext_resource type="Script" uid="uid://cqrml0dw6jham" path="res://scenes/props/traps/WallSpout.cs" id="1_spout"]
-[ext_resource type="Script" path="res://scenes/props/traps/TrapShotComponent.cs" id="5_shot"]
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="2_dart"]
-[ext_resource type="PackedScene" path="res://scenes/combat/attack_indicator.tscn" id="3_indicator"]
-[ext_resource type="Resource" path="res://scenes/combat/attack_indicator_profiles/default.tres" id="4_indicator_profile"]
+[ext_resource type="PackedScene" uid="uid://c38iyelwbnjt8" path="res://scenes/combat/attack_indicator.tscn" id="3_indicator"]
+[ext_resource type="Resource" uid="uid://c5y4rtn7glkug" path="res://scenes/combat/attack_indicator_profiles/default.tres" id="4_indicator_profile"]
+[ext_resource type="Script" uid="uid://cabpsfhf2hutm" path="res://scenes/props/traps/TrapShotComponent.cs" id="5_shot"]
 [ext_resource type="PackedScene" path="res://scenes/props/traps/models/dart_slit.tscn" id="model"]
 
 [node name="WallSpoutSlit" type="Node3D" node_paths=PackedStringArray("Shot", "Indicator", "WindUpEffect")]

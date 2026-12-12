@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bx8o6kojltj0n"]
 
-[ext_resource type="Script" path="res://scenes/ui/menu/MenuPromptView.cs" id="1_script"]
+[ext_resource type="Script" uid="uid://qjlilng3ebbo" path="res://scenes/ui/menu/MenuPromptView.cs" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="2_key"]
 
 [node name="MenuPrompt" type="HBoxContainer" node_paths=PackedStringArray("FirstKey", "Dash", "LastKey", "Label")]

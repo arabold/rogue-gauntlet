@@ -1,7 +1,13 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b7wtbmtjjdskk"]
 
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_spark.gdshader" id="shader"]
+[ext_resource type="Shader" uid="uid://n6jlb6irgaf8" path="res://scenes/magic/shared/toon/toon_spark.gdshader" id="shader"]
 
 [resource]
 render_priority = 2
 shader = ExtResource("shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/brightness = 2.4
+shader_parameter/glow = 1.0
+shader_parameter/effect_fade = 1.0

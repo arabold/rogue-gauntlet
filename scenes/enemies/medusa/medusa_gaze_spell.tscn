@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bx6otrli6sqg2"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/GazeSpell.cs" id="gaze"]
+[ext_resource type="Script" uid="uid://bxq8veu00x6mi" path="res://scenes/magic/shared/GazeSpell.cs" id="gaze"]
 
 [node name="PetrifyingGaze" type="Node"]
 script = ExtResource("gaze")

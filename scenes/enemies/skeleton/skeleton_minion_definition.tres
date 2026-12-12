@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://j2ya7gaspik2"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_minion_behavior.tres" id="behavior"]
+[ext_resource type="Resource" uid="uid://d3gsgerrcnoql" path="res://scenes/enemies/skeleton/skeleton_minion_behavior.tres" id="behavior"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
 
 [resource]
@@ -10,9 +10,9 @@ Id = "skeleton_minion"
 DisplayName = "Skeleton Minion"
 Archetype = 1
 BalanceDepth = 2.0
+ThreatLevel = -6.11
 MaxHealth = 11.0
 MoveSpeed = 5.0
 EarthResistance = -0.25
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
-ThreatLevel = -6.11

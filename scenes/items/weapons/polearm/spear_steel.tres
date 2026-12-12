@@ -1,32 +1,31 @@
-[gd_resource type="Resource" script_class="Weapon" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://cbg6yx2lqik14"]
 
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/thrust.tres" id="melee_contact"]
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
-[ext_resource type="Script" path="res://scenes/items/Weapon.cs" id="script"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_deof5"]
+[ext_resource type="Resource" uid="uid://ddtawwg0q3vsw" path="res://scenes/attacks/melee_profiles/thrust.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://cermlgw6k4v8s" path="res://scenes/attacks/combos/spear_2h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/polearm/spear_steel.tscn" id="scene"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
-[ext_resource type="Resource" path="res://scenes/attacks/combos/spear_2h.tres" id="primary_combo"]
-
+[ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="script"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("script")
-MeleeContact = ExtResource("melee_contact")
-PrimaryCombo = ExtResource("primary_combo")
-AttackStyle = &"spear.2h.thrust"
-Grip = ExtResource("weapon_grip")
-Scene = ExtResource("scene")
-RollTable = ExtResource("roll_table")
-Name = "Steel Spear"
-Tier = 2
-ValidSlots = 256
-Value = 400
-IsStackable = false
 RequiredStrength = 12
-DamageMin = 3
-DamageMax = 11
+DamageMin = 3.0
+DamageMax = 11.0
 CritChance = 0.02
 IsTwoHanded = true
+AttackStyle = &"spear.2h.thrust"
+Grip = ExtResource("weapon_grip")
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.64
 PoiseDamage = 15.5
 SecondaryPerformDuration = 1.3
+ValidSlots = 256
+RollTable = ExtResource("roll_table")
+Tier = 2
+Name = "Steel Spear"
+Scene = ExtResource("scene")
+Value = 400
 metadata/_custom_type_script = ExtResource("script")

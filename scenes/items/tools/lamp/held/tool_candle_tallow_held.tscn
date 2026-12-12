@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bklfx434xgs21"]
 
-[ext_resource type="PackedScene" path="res://scenes/items/tools/lamp/tool_candle_tallow.tscn" id="model"]
-[ext_resource type="PackedScene" path="res://scenes/effects/fire.tscn" id="fire"]
+[ext_resource type="PackedScene" uid="uid://cdpdt64lfmt86" path="res://scenes/effects/fire.tscn" id="fire"]
+[ext_resource type="PackedScene" uid="uid://dgjqjllyl5ri3" path="res://scenes/items/tools/lamp/tool_candle_tallow.tscn" id="model"]
 
 [node name="HeldLight" type="Node3D"]
 
@@ -9,5 +9,5 @@
 
 [node name="Flame" parent="." instance=ExtResource("fire")]
 rotation_degrees = Vector3(0, 0, -90)
-position = Vector3(0.68, -0, 0)
+position = Vector3(0.68, 0, 0)
 scale = Vector3(0.08, 0.08, 0.08)

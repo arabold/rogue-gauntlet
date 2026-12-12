@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://t0dsyl1jki73"]
 
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/polearm/spear_steel.glb" id="2_spear"]
+[ext_resource type="PackedScene" uid="uid://bghphg126rygm" path="res://assets/custom-items/weapons/polearm/spear_steel.glb" id="2_spear"]
 
 [node name="JavelinProjectile" instance=ExtResource("1_base")]
 

@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="InteriorProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="InteriorProfile" format=3 uid="uid://d0kfxp8ijhr7j"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://csq2kqhtb3ikt" path="res://scenes/levels/generators/assembly/InteriorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/bush.tres" id="r_bush"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/graveyard/grave_pedestal.tres" id="r_grave_pedestal"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/statue.tres" id="r_statue"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/bush.tres" id="r_bush"]
 
 [resource]
 script = ExtResource("profile")

@@ -1,34 +1,37 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://cyogh1x3375lk"]
 
-[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="contact"]
+[ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_cya2s"]
+[ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_c7e87"]
+[ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_heyhx"]
+[ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" uid="uid://jk806ggiwrng" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="contact"]
+[ext_resource type="Resource" uid="uid://c1v36ep4sovou" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 
 [sub_resource type="Resource" id="body_blow_attack"]
 script = ExtResource("attack")
 MeleeContact = ExtResource("contact")
 PoiseDamage = 16.0
+Commit = 0.5
 HitStopDuration = 0.05
 FacingLockLead = 0.19
 WindUpTurnRate = 120.0
-Commit = 0.5
 
 [sub_resource type="Resource" id="body_blow"]
 resource_name = "Body Blow"
 script = ExtResource("action")
-Cooldown = 2.5
-MaximumRange = 1.8
 Attack = SubResource("body_blow_attack")
 Style = &"unarmed.body_blow"
 Duration = 1.5
 MinDamage = 5.0
 MaxDamage = 10.0
+Cooldown = 2.5
+MaximumRange = 1.8
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = [SubResource("body_blow")]
+Actions = Array[ExtResource("1_cya2s")]([SubResource("body_blow")])

@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="LootTable" load_steps=19 format=3 uid="uid://cejfteahemiuq"]
+[gd_resource type="Resource" script_class="LootTable" format=3 uid="uid://cejfteahemiuq"]
 
-[ext_resource type="Script" path="res://scenes/components/LootTable.cs" id="table"]
-[ext_resource type="Script" path="res://scenes/components/LootTableGroup.cs" id="group"]
-[ext_resource type="Resource" path="res://scenes/items/loot/pools/gold.tres" id="pool_gold"]
+[ext_resource type="Script" uid="uid://chw322qg21sxj" path="res://scenes/components/LootTableGroup.cs" id="group"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/armor.tres" id="pool_armor"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="pool_crystals"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/food.tres" id="pool_food"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/gold.tres" id="pool_gold"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/jewelry.tres" id="pool_jewelry"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/potions.tres" id="pool_potions"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/scrolls.tres" id="pool_scrolls"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/weapons.tres" id="pool_weapons"]
-[ext_resource type="Resource" path="res://scenes/items/loot/pools/armor.tres" id="pool_armor"]
-[ext_resource type="Resource" path="res://scenes/items/loot/pools/jewelry.tres" id="pool_jewelry"]
-[ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="pool_crystals"]
+[ext_resource type="Script" uid="uid://cikyvi0i1bfcu" path="res://scenes/components/LootTable.cs" id="table"]
 
 [sub_resource type="Resource" id="Group_gold"]
 resource_name = "Gold"

@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://1qlfysvfxsvp"]
 
 [ext_resource type="Script" uid="uid://cln0hoqfty6u3" path="res://scenes/levels/lighting/DungeonAtmosphere.cs" id="1_air"]
 

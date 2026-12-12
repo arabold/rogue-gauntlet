@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="DoorLockDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="DoorLockDefinition" format=3 uid="uid://chvfni0fucong"]
 
-[ext_resource type="Script" path="res://scenes/levels/access/DoorLockDefinition.cs" id="lock"]
-[ext_resource type="Resource" path="res://scenes/items/keys/key/key_arcane_crystal.tres" id="key"]
-[ext_resource type="Resource" path="res://scenes/levels/access/unlock_key.tres" id="unlock_key"]
-[ext_resource type="Resource" path="res://scenes/levels/access/unlock_lockpick.tres" id="unlock_pick"]
+[ext_resource type="Resource" uid="uid://boxl6e31qpncs" path="res://scenes/items/keys/key/key_arcane_crystal.tres" id="key"]
+[ext_resource type="Script" uid="uid://ojkske6tprss" path="res://scenes/levels/access/DoorLockDefinition.cs" id="lock"]
+[ext_resource type="Resource" uid="uid://dro4dfx83stc7" path="res://scenes/levels/access/unlock_key.tres" id="unlock_key"]
+[ext_resource type="Resource" uid="uid://guw8dbp4d3ei" path="res://scenes/levels/access/unlock_lockpick.tres" id="unlock_pick"]
 
 [resource]
 script = ExtResource("lock")

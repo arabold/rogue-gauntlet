@@ -1,63 +1,59 @@
-[gd_resource type="Resource" script_class="Realm" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="Realm" format=3 uid="uid://dcyx7ayrx64bx"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/Realm.cs" id="realm"]
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
-[ext_resource type="Resource" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/floor_profiles/hallway.tres" id="hallway"]
-[ext_resource type="Script" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/decay.tres" id="tag_motif_decay"]
+[ext_resource type="Resource" uid="uid://dofvn5ixh5y8r" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
+[ext_resource type="Resource" uid="uid://pc6ewpd0ny56" path="res://scenes/levels/generators/floor_profiles/boss.tres" id="boss"]
+[ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
+[ext_resource type="Resource" uid="uid://ch1qxpjtjaiyk" path="res://scenes/levels/generators/floor_profiles/cluster.tres" id="cluster"]
+[ext_resource type="Resource" uid="uid://djtuce71qkm72" path="res://scenes/levels/realms/garrison_corridors.tres" id="corridors"]
+[ext_resource type="Resource" uid="uid://cde31yxj5s84w" path="res://scenes/levels/encounters/garrison_encounters.tres" id="encounters"]
+[ext_resource type="Resource" uid="uid://bp0yk44sl8hru" path="res://scenes/levels/generators/floor_profiles/hallway.tres" id="hallway"]
+[ext_resource type="Script" uid="uid://c4fbjatja6s27" path="res://scenes/levels/generators/RealmMotif.cs" id="motif_RealmMotif"]
+[ext_resource type="Script" uid="uid://c73r346vgtncn" path="res://scenes/levels/generators/Realm.cs" id="realm"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/decay.tres" id="tag_motif_decay"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/undead.tres" id="tag_motif_undead"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
-[ext_resource type="Resource" path="res://scenes/levels/encounters/garrison_encounters.tres" id="encounters"]
 
 [sub_resource type="Resource" id="plan_cluster"]
 script = ExtResource("choice")
 Profile = ExtResource("cluster")
 Weight = 3.0
-FirstFloor = 1
 LastFloor = 5
 
 [sub_resource type="Resource" id="plan_hallway"]
 script = ExtResource("choice")
 Profile = ExtResource("hallway")
 Weight = 2.0
-FirstFloor = 1
 LastFloor = 4
 
 [sub_resource type="Resource" id="motif_undead_0"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_undead")
 FirstFloor = 3
 LastFloor = 4
+Tag = ExtResource("tag_motif_undead")
 MinimumFloors = 1
 MaximumFloors = 2
 
 [sub_resource type="Resource" id="motif_undead_1"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_undead")
 FirstFloor = 5
-LastFloor = 5
+Tag = ExtResource("tag_motif_undead")
 
 [sub_resource type="Resource" id="motif_decay_2"]
 script = ExtResource("motif_RealmMotif")
-Tag = ExtResource("tag_motif_decay")
 FirstFloor = 3
-LastFloor = 5
+Tag = ExtResource("tag_motif_decay")
 MinimumFloors = 1
 MaximumFloors = 2
 
 [resource]
 script = ExtResource("realm")
-Encounters = ExtResource("encounters")
 Id = "garrison"
 Tag = ExtResource("tag_realm_garrison")
 Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
+Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_undead_0"), SubResource("motif_undead_1"), SubResource("motif_decay_2")]
 FloorPlans = [SubResource("plan_cluster"), SubResource("plan_hallway")]
 BossProfile = ExtResource("boss")

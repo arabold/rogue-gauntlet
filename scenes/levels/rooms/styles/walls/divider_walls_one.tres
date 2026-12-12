@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="DividerWallStyle" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="DividerWallStyle" format=3 uid="uid://b3apofswv6y6n"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/DividerWallStyle.cs" id="style"]
-[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="library"]
-[ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="door"]
+[ext_resource type="PackedScene" uid="uid://dbns86sg2gnll" path="res://scenes/props/door.tscn" id="door"]
+[ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="library"]
+[ext_resource type="Script" uid="uid://bgcftaqofxagr" path="res://scenes/levels/generators/assembly/surfaces/DividerWallStyle.cs" id="style"]
 
 [resource]
 script = ExtResource("style")
+Ends = PackedStringArray("wall_half_endcap", "wall_half_endcap_sloped")
 Id = "divider_walls_one"
 Library = ExtResource("library")
-Straight = Dictionary[String, float]({"wall": 8.0, "wall_cracked": 1.0})
+Straight = Dictionary[String, float]({
+"wall": 8.0,
+"wall_cracked": 1.0
+})
 DoorScene = ExtResource("door")
-Ends = PackedStringArray("wall_half_endcap", "wall_half_endcap_sloped")
-Sides = 1
 metadata/_custom_type_script = ExtResource("style")

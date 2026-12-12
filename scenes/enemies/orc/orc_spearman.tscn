@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://q3tl6xywu8ih"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/orc/orc_spearman.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://nhdoive1shf3" path="res://assets/custom-monsters/orc/orc_spearman.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/orc/orc_spearman_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/orc/orc_spearman_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_spearman_poise.tres" id="poise_definition"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/polearm/spear_steel.tscn" id="held_0"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_walk_locomotion.tres" id="locomotion"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://d3ruwafthjb1y" path="res://scenes/enemies/locomotion/humanoid_walk_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_spearman_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.85
@@ -89,7 +89,5 @@ AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 2.5
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/Model/OrcSpearmanRig/Skeleton3D/WeaponHand/Grip/Spear"]
-
 [editable path="Pivot/Model/OrcSpearmanRig/Skeleton3D/WeaponHand/Grip/Spear/Model"]

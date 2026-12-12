@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dn7lnwqpfpayj"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/potions/potion_medium/potion_medium_crimson.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://xihtt80p3v2q" path="res://assets/custom-items/potions/potion_medium/potion_medium_crimson.glb" id="1_glb"]
 
 [node name="PotionMediumCrimson" type="Node3D"]
 

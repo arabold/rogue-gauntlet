@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="PulseTriggerMode" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="PulseTriggerMode" format=3 uid="uid://bcwymu8c2aojo"]
 
-[ext_resource type="Script" path="res://scenes/props/triggers/PulseTriggerMode.cs" id="mode"]
+[ext_resource type="Script" uid="uid://du22vgswn75ac" path="res://scenes/props/triggers/PulseTriggerMode.cs" id="mode"]
 
 [resource]
 script = ExtResource("mode")

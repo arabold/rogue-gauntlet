@@ -1,26 +1,26 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://js4ma047wsqw"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/grasper/sewer_tentacle.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://ct6ahv8ml0jcy" path="res://assets/custom-monsters/grasper/sewer_tentacle.glb" id="2_glb"]
+[ext_resource type="Script" uid="uid://w8m5ahv2keay" path="res://scenes/enemies/AmbushComponent.cs" id="ambush_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/tentacle/sewer_tentacle_animation.tres" id="attack_animation_profile"]
-[ext_resource type="Resource" path="res://scenes/enemies/tentacle/sewer_tentacle_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/enemies/AmbushComponent.cs" id="ambush_script"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/tentacle/tentacle_bubbles.tscn" id="bubbles"]
+[ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/tentacle/sewer_tentacle_definition.tres" id="definition"]
+[ext_resource type="Resource" uid="uid://bfhlltg2b5xo2" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
-[sub_resource type="AnimationNodeAnimation" id="anim_idle"]
-animation = &"Idle"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Hit"
+[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
+animation = &"Dead"
 
 [sub_resource type="AnimationNodeAnimation" id="anim_dying"]
 animation = &"Death"
 
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Dead"
+[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
+animation = &"Hit"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_idle"]
+animation = &"Idle"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
@@ -67,7 +67,7 @@ height = 2.6
 radius = 0.4
 height = 2.4
 
-[node name="SewerTentacle" instance=ExtResource("1_base") node_paths=PackedStringArray("AmbushComponent")]
+[node name="SewerTentacle" node_paths=PackedStringArray("AmbushComponent") instance=ExtResource("1_base")]
 collision_mask = 87
 Definition = ExtResource("definition")
 AmbushComponent = NodePath("AmbushComponent")
@@ -112,12 +112,10 @@ ResistsKnockback = true
 MaxTurnRate = 240.0
 
 [node name="Nameplate" parent="."]
-position = Vector3(0, 3.0, 0)
+position = Vector3(0, 3, 0)
 
 [node name="CombatFeedbackController" parent="."]
-Movement = null
-
-[editable path="Pivot/Model"]
+LungesOnHit = false
 
 [node name="TentacleBubbles" parent="." instance=ExtResource("bubbles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
@@ -133,3 +131,5 @@ WakeClip = &"Emerge"
 WakeRadius = 3.2
 WakeDelay = 0.0
 Tell = NodePath("../TentacleBubbles")
+
+[editable path="Pivot/Model"]

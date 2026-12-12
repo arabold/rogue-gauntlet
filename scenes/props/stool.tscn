@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=4 uid="uid://bt8vnyalblki6"]
+[gd_scene format=4 uid="uid://bt8vnyalblki6"]
 
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="1_rw0pl"]
 

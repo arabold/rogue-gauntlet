@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cj8ogf5jcr2x8"]
 
-[ext_resource type="Script" path="res://scenes/components/LocomotionAnimationComponent.cs" id="script"]
+[ext_resource type="Script" uid="uid://truxvx2y8m5r" path="res://scenes/components/LocomotionAnimationComponent.cs" id="script"]
 
-[node name="LocomotionAnimationComponent" type="Node" node_paths=PackedStringArray("Movement", "AnimationTree")]
+[node name="LocomotionAnimationComponent" type="Node"]
 script = ExtResource("script")

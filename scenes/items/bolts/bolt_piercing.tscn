@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c3d8vivdlp1gx"]
 
-[ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_bundle.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://c0ii2bkxatrjd" path="res://scenes/items/bolts/bolt_bundle.tscn" id="base"]
 [ext_resource type="Material" path="res://scenes/items/bolts/materials/fletching_piercing.tres" id="fletching"]
 
 [node name="PiercingBolts" instance=ExtResource("base")]

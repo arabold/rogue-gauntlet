@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="LootDropProfile" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="LootDropProfile" format=3 uid="uid://ylstxi6enyl6"]
 
-[ext_resource type="Script" path="res://scenes/components/LootDropProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_loot.tres" id="table"]
 [ext_resource type="Resource" path="res://scenes/items/gatekeeper_item_policy.tres" id="policy"]
+[ext_resource type="Script" uid="uid://ecq6v7157akx" path="res://scenes/components/LootDropProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_loot.tres" id="table"]
 
 [resource]
 script = ExtResource("profile")
 Table = ExtResource("table")
-Chance = 1.0
 CreationPolicy = ExtResource("policy")
 metadata/_custom_type_script = ExtResource("profile")

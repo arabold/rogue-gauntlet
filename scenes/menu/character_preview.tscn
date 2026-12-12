@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://ccharpreviewtsn"]
+[gd_scene format=3 uid="uid://cl2qskq2w5s8t"]
 
-[ext_resource type="Script" uid="uid://ccharpreviewcs1" path="res://scenes/menu/CharacterPreview.cs" id="1_preview"]
+[ext_resource type="Script" uid="uid://cl2qskq2w5b87" path="res://scenes/menu/CharacterPreview.cs" id="1_preview"]
 
 [node name="CharacterPreview" type="SubViewport"]
 own_world_3d = true

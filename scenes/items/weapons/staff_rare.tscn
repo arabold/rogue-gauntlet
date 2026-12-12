@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ckbuuuyrick8j"]
 
 [ext_resource type="PackedScene" uid="uid://bq56gf4om8a4m" path="res://assets/kaykit-dungeon-legacy/staff_rare.gltf.glb" id="1_glb"]
 

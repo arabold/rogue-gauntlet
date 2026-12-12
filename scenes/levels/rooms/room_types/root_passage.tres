@@ -1,77 +1,69 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://brttsght5qri7"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="4_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="6_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="7_flagstones_ruine"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="8_rubble"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="9_floor_debris"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="10_bone_pile"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="11_scatterstep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/mine_lantern_wall.tres" id="13_lantern_wall"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="14_walldecorstep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="p_roots_knot"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="p_roots_surface"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="p_fern"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="p_mushrooms"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
+[ext_resource type="Resource" uid="uid://0nm8m3imeuly" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="8_rubble"]
+[ext_resource type="Resource" uid="uid://duhsrsw352xxn" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="9_floor_debris"]
+[ext_resource type="Resource" uid="uid://cbd0immwhvstm" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="10_bone_pile"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="11_scatterstep"]
+[ext_resource type="Resource" uid="uid://c3j2ygn0nwg04" path="res://scenes/levels/rooms/props/wall/mine_lantern_wall.tres" id="13_lantern_wall"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="14_walldecorstep"]
+[ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" uid="uid://dv4oxiantcyqi" path="res://scenes/levels/rooms/props/plants/fern.tres" id="p_fern"]
+[ext_resource type="Resource" uid="uid://d3q1qnvkixx8u" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="p_mushrooms"]
+[ext_resource type="Resource" uid="uid://cvvu5jf2ympp5" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="p_roots_knot"]
+[ext_resource type="Resource" uid="uid://bs0b1iqbpq2d1" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="p_roots_surface"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
 
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_mines")]
+LastFloor = 5
+
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
-Weight = 1.0
 MinimumSize = Vector2i(1, 3)
 MaximumSize = Vector2i(2, 5)
 metadata/_custom_type_script = ExtResource("3_rectangleshape")
 
 [sub_resource type="Resource" id="LShape_1"]
 script = ExtResource("l_shape")
-Weight = 0.4
-MinimumSize = Vector2i(3, 3)
-MaximumSize = Vector2i(3, 5)
 ArmWidth = 1
+Weight = 0.4
+MaximumSize = Vector2i(3, 5)
 metadata/_custom_type_script = ExtResource("l_shape")
+
+[sub_resource type="Resource" id="ScatterStep_roots"]
+script = ExtResource("11_scatterstep")
+WallChance = 0.6
+Id = "roots"
+Content = [ExtResource("p_roots_knot"), ExtResource("p_roots_surface"), ExtResource("p_fern"), ExtResource("p_mushrooms")]
+metadata/_custom_type_script = ExtResource("11_scatterstep")
 
 [sub_resource type="Resource" id="ScatterStep_2"]
 script = ExtResource("11_scatterstep")
+WallChance = 1.0
 Id = "debris"
 Content = [ExtResource("8_rubble"), ExtResource("9_floor_debris"), ExtResource("10_bone_pile")]
 MaximumCount = 2
-WallChance = 1.0
 metadata/_custom_type_script = ExtResource("11_scatterstep")
 
 [sub_resource type="Resource" id="WallDecorStep_3"]
 script = ExtResource("14_walldecorstep")
+Spacing = 6.0
 Id = "torches"
 Content = [ExtResource("13_lantern_wall")]
 MaximumCount = 1
-Spacing = 6.0
 metadata/_custom_type_script = ExtResource("14_walldecorstep")
-
-[sub_resource type="Resource" id="ScatterStep_roots"]
-script = ExtResource("11_scatterstep")
-Id = "roots"
-Content = [ExtResource("p_roots_knot"), ExtResource("p_roots_surface"), ExtResource("p_fern"), ExtResource("p_mushrooms")]
-MaximumCount = 4
-WallChance = 0.6
-metadata/_custom_type_script = ExtResource("11_scatterstep")
-
-[sub_resource type="Resource" id="placement_mines"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_mines")]
-FirstFloor = 1
-LastFloor = 5
 
 [resource]
 script = ExtResource("2_roomtype")
-Id = "root_passage"
-Looks = [ExtResource("tag_look_jungle")]
-Placements = [SubResource("placement_mines")]
-Weight = 0.8
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
 MinDoorways = 2
 MaxDoorways = 2
@@ -80,4 +72,8 @@ Circulation = 1
 Walls = [ExtResource("4_cave_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("6_earth_floor"), ExtResource("7_flagstones_ruine")]
 Steps = [SubResource("ScatterStep_roots"), SubResource("ScatterStep_2"), SubResource("WallDecorStep_3")]
+Id = "root_passage"
+Weight = 0.8
+Looks = [ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_mines")]
 metadata/_custom_type_script = ExtResource("2_roomtype")

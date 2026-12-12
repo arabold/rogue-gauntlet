@@ -1,16 +1,14 @@
-[gd_resource type="Resource" script_class="BorderedFloor" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BorderedFloor" format=3 uid="uid://f0qy1yw351qo"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/BorderedFloor.cs" id="1_BorderedFloo"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone.tres" id="2_stone"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/light_wood.tres" id="3_light_wood"]
+[ext_resource type="Script" uid="uid://36tsdehubq1q" path="res://scenes/levels/generators/assembly/surfaces/BorderedFloor.cs" id="1_BorderedFloo"]
+[ext_resource type="Resource" uid="uid://ckn61vo1dm3ns" path="res://scenes/levels/rooms/styles/floors/stone.tres" id="2_stone"]
+[ext_resource type="Resource" uid="uid://jhqkwkiqgdip" path="res://scenes/levels/rooms/styles/floors/light_wood.tres" id="3_light_wood"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [resource]
 script = ExtResource("1_BorderedFloo")
-Id = "stone_bordered_light_wood"
-Looks = [ExtResource("tag_look_garrison")]
-Weight = 1.0
 Border = ExtResource("2_stone")
 Center = ExtResource("3_light_wood")
-Width = 1
+Id = "stone_bordered_light_wood"
+Looks = [ExtResource("tag_look_garrison")]
 metadata/_custom_type_script = ExtResource("1_BorderedFloo")

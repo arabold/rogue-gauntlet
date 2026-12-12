@@ -1,27 +1,28 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://djjmgghlwlvm"]
 
 [ext_resource type="Script" uid="uid://5ixlkwfo240s" path="res://scenes/levels/lighting/AtmosphereParticles.cs" id="1_effect"]
-[ext_resource type="GradientTexture1D" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_fade.tres" id="2_fade"]
-[ext_resource type="QuadMesh" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_mote_mesh.tres" id="3_mesh"]
+[ext_resource type="Texture2D" uid="uid://o0vvt11570py" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_fade.tres" id="2_fade"]
+[ext_resource type="QuadMesh" uid="uid://qerf4i8wcc1r" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_mote_mesh.tres" id="3_mesh"]
 
 [sub_resource type="ParticleProcessMaterial" id="Motion"]
 emission_shape = 4
+emission_point_count = 1
+angle_max = 360.0
 direction = Vector3(1, 0.25, 0.4)
 spread = 180.0
 initial_velocity_min = 0.12
 initial_velocity_max = 0.25
-angle_max = 360.0
 gravity = Vector3(0, 0, 0)
 scale_min = 0.08
 scale_max = 0.16
 color = Color(0.58, 0.86, 0.4, 0.65)
+color_ramp = ExtResource("2_fade")
 turbulence_enabled = true
 turbulence_noise_strength = 0.5
 turbulence_noise_scale = 2.2
 turbulence_noise_speed = Vector3(-0.025, 0.015, 0.035)
 turbulence_influence_min = 0.4
 turbulence_influence_max = 0.7
-color_ramp = ExtResource("2_fade")
 
 [node name="GlowMotes" type="Node3D" node_paths=PackedStringArray("Particles")]
 script = ExtResource("1_effect")

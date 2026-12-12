@@ -1,69 +1,64 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=46 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://boqdivom77hmd"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="3_LShape"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="4_CrossShape"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
+[ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="3_LShape"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="4_CrossShape"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="5_stone_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/ruined_walls.tres" id="6_ruined_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="7_pillared_wal"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="8_stone_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt_floor.tres" id="10_dirt_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cobble_floor.tres" id="12_cobble_floor"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/StairsStep.cs" id="13_StairsStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stairs_down.tres" id="14_stairs_down"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="15_ScatterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="16_rubble"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="17_barrel_stack"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="18_crate"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="19_small_box"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="20_WallDecorSte"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="21_torch"]
+[ext_resource type="Script" uid="uid://cyoastdr57ooe" path="res://scenes/levels/generators/assembly/steps/StairsStep.cs" id="13_StairsStep"]
+[ext_resource type="Resource" uid="uid://b4u1ch2iu88p8" path="res://scenes/levels/rooms/props/structure/stairs_down.tres" id="14_stairs_down"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="15_ScatterStep"]
+[ext_resource type="Resource" uid="uid://0nm8m3imeuly" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="16_rubble"]
+[ext_resource type="Resource" uid="uid://bvsvoae3kwnno" path="res://scenes/levels/rooms/props/storage/barrel_stack.tres" id="17_barrel_stack"]
+[ext_resource type="Resource" uid="uid://clv7jd8u22a8y" path="res://scenes/levels/rooms/props/storage/crate.tres" id="18_crate"]
+[ext_resource type="Resource" uid="uid://b88xlql0dy7e0" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="19_small_box"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="20_WallDecorSte"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="21_torch"]
+[ext_resource type="Resource" uid="uid://cqdabhl6s7i0m" path="res://scenes/levels/rooms/interior_profiles/stairs.tres" id="interior_profile"]
+[ext_resource type="Resource" uid="uid://vx02ko38u8mc" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
+[ext_resource type="Resource" uid="uid://cc57alc703upe" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="r_rubble_scatter"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
+[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="x_cave_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="x_cave_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="x_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_floor.tres" id="x_flagstones_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined_floor.tres" id="x_flagstones_ruined_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="x_slimy_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="x_cave_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks_floor.tres" id="x_bricks_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="x_earth_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="x_cave_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_scatter.tres" id="r_rubble_scatter"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="r_rubble_boulders"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
-[ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/stairs.tres" id="interior_profile"]
 
 [sub_resource type="Resource" id="RectangleShape_1"]
 script = ExtResource("2_RectangleSha")
 Weight = 2.0
 MinimumSize = Vector2i(3, 4)
 MaximumSize = Vector2i(4, 5)
-OddWidth = false
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [sub_resource type="Resource" id="LShape_2"]
 script = ExtResource("3_LShape")
-Weight = 1.0
+ArmWidth = 3
 MinimumSize = Vector2i(4, 5)
 MaximumSize = Vector2i(5, 5)
-ArmWidth = 3
 metadata/_custom_type_script = ExtResource("3_LShape")
 
 [sub_resource type="Resource" id="RectangleShape_3"]
 script = ExtResource("2_RectangleSha")
-Weight = 1.0
 MinimumSize = Vector2i(4, 4)
 MaximumSize = Vector2i(5, 5)
-OddWidth = false
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [sub_resource type="Resource" id="CrossShape_4"]
 script = ExtResource("4_CrossShape")
-MinimumSize = Vector2i(5, 5)
-MaximumSize = Vector2i(5, 6)
 ArmWidth = 3
+MinimumSize = Vector2i(5, 5)
 metadata/_custom_type_script = ExtResource("4_CrossShape")
 
 [sub_resource type="Resource" id="StairsStep_5"]
@@ -76,67 +71,65 @@ metadata/_custom_type_script = ExtResource("13_StairsStep")
 
 [sub_resource type="Resource" id="ScatterStep_scatter"]
 script = ExtResource("15_ScatterStep")
+WallChance = 0.4
 Id = "scatter"
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Content = [ExtResource("r_rubble_scatter")]
 MaximumCount = 2
-WallChance = 0.4
 Chance = 0.6
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 metadata/_custom_type_script = ExtResource("15_ScatterStep")
 
 [sub_resource type="Resource" id="ScatterStep_rubble"]
 script = ExtResource("15_ScatterStep")
 Id = "rubble"
-Looks = [ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Content = [ExtResource("16_rubble")]
 MaximumCount = 2
-WallChance = 0.7
 Chance = 0.6
+Looks = [ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 metadata/_custom_type_script = ExtResource("15_ScatterStep")
 
 [sub_resource type="Resource" id="ScatterStep_boulders"]
 script = ExtResource("15_ScatterStep")
+WallChance = 0.8
 Id = "boulders"
-Looks = [ExtResource("tag_look_jungle")]
 Content = [ExtResource("r_rubble_boulders")]
 MaximumCount = 1
-WallChance = 0.8
 Chance = 0.5
+Looks = [ExtResource("tag_look_jungle")]
 metadata/_custom_type_script = ExtResource("15_ScatterStep")
 
 [sub_resource type="Resource" id="ScatterStep_7"]
 script = ExtResource("15_ScatterStep")
+WallChance = 1.0
 Id = "supplies"
 Content = [ExtResource("17_barrel_stack"), ExtResource("18_crate"), ExtResource("19_small_box")]
 MaximumCount = 2
-WallChance = 1.0
 metadata/_custom_type_script = ExtResource("15_ScatterStep")
 
 [sub_resource type="Resource" id="WallDecorStep_8"]
 script = ExtResource("20_WallDecorSte")
+BesideDoorways = true
 Id = "door_torches"
 Content = [ExtResource("21_torch")]
 MaximumCount = 2
-BesideDoorways = true
 metadata/_custom_type_script = ExtResource("20_WallDecorSte")
 
 [sub_resource type="Resource" id="WallDecorStep_9"]
 script = ExtResource("20_WallDecorSte")
+Spacing = 6.0
 Id = "torches"
 Content = [ExtResource("21_torch")]
 MaximumCount = 2
-Spacing = 6.0
 metadata/_custom_type_script = ExtResource("20_WallDecorSte")
 
 [resource]
 script = ExtResource("1_RoomType")
-Id = "exit"
-Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 Shapes = [SubResource("RectangleShape_1"), SubResource("LShape_2"), SubResource("RectangleShape_3"), SubResource("CrossShape_4")]
-MinDoorways = 1
 MaxDoorways = 2
 Walls = [ExtResource("5_stone_walls"), ExtResource("6_ruined_walls"), ExtResource("7_pillared_wal"), ExtResource("x_slimy_walls"), ExtResource("x_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("8_stone_floor"), ExtResource("10_dirt_floor"), ExtResource("12_cobble_floor"), ExtResource("x_flagstones_floor"), ExtResource("x_flagstones_ruined_floor"), ExtResource("x_bricks_floor"), ExtResource("x_earth_floor"), ExtResource("x_cave_floor")]
 Steps = [SubResource("StairsStep_5"), SubResource("ScatterStep_scatter"), SubResource("ScatterStep_rubble"), SubResource("ScatterStep_boulders"), SubResource("ScatterStep_7"), SubResource("WallDecorStep_8"), SubResource("WallDecorStep_9")]
 Interior = ExtResource("interior_profile")
+Id = "exit"
+Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer"), ExtResource("tag_look_jungle")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

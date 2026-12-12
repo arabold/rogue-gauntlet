@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="Scroll" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://cpc1aw76gd5ue"]
 
-[ext_resource type="Script" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
-[ext_resource type="Script" path="res://scenes/items/scrolls/RemoveCurseScrollEffect.cs" id="2_effect"]
+[ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
+[ext_resource type="Script" uid="uid://bbujccj7repgb" path="res://scenes/items/scrolls/RemoveCurseScrollEffect.cs" id="2_effect"]
 
 [sub_resource type="Resource" id="Resource_remove_curse"]
 script = ExtResource("2_effect")
-Message = "A soft light washes over your {item}. It is free of any curse."
 TargetPrompt = "Remove the curse from which item?"
+Message = "A soft light washes over your {item}. It is free of any curse."
 metadata/_custom_type_script = ExtResource("2_effect")
 
 [resource]

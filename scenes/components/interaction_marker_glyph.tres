@@ -1,4 +1,4 @@
-[gd_resource type="ArrayMesh" format=4]
+[gd_resource type="ArrayMesh" format=4 uid="uid://kbkah1assl6g"]
 
 [resource]
 resource_name = "Interaction marker glyph"

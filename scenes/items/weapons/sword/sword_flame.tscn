@@ -1,22 +1,22 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dbn203hofnk71"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/sword/sword_flame.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://bd8o3ivsoluqj" path="res://assets/custom-items/weapons/sword/sword_flame.glb" id="1_glb"]
+[ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="glow_flicker"]
 [ext_resource type="Script" uid="uid://d3b0cqg4qa73" path="res://scenes/effects/FlickeringLight.cs" id="glow_light"]
-[ext_resource type="Resource" path="res://scenes/effects/flicker_profiles/flame.tres" id="glow_flicker"]
 
 [node name="SwordFlame" type="Node3D"]
 
 [node name="sword_flame" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(0.00000, 0.50000, 0)
+position = Vector3(0, 0.5, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(0.00000, 1.42000, 0)
+position = Vector3(0, 1.42, 0)
 
 [node name="GlowLight" type="OmniLight3D" parent="."]
 position = Vector3(0, 0.85, 0)
-light_color = Color(1.0, 0.55, 0.2, 1)
+light_color = Color(1, 0.55, 0.2, 1)
 light_specular = 0.0
 omni_range = 3.0
 script = ExtResource("glow_light")

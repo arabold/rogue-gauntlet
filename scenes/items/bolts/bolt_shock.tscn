@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cul6fbotyed4i"]
 
-[ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_bundle.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://c0ii2bkxatrjd" path="res://scenes/items/bolts/bolt_bundle.tscn" id="base"]
 [ext_resource type="Material" path="res://scenes/items/bolts/materials/fletching_shock.tres" id="fletching"]
 
 [node name="ShockBolts" instance=ExtResource("base")]

@@ -56,6 +56,14 @@ metadata/_custom_type_script = ExtResource("1_effect")
   Modifiers = [SubResource("R_a"), SubResource("R_b")]
   Affixes = [SubResource("A_x"), SubResource("A_y")]
   ```
+- **Never clear an inherited node export** to switch a capability off in an inherited scene.
+  Godot 4.8 resolves the base scene's node path after `Movement = null`, and saving the scene in the
+  editor drops an empty `NodePath("")` override, so the base's node comes back either way. Give the
+  component a `bool` export and override that:
+  ```
+  [node name="CombatFeedbackController" parent="."]
+  LungesOnHit = false
+  ```
 - The main resource's properties go in a final `[resource]` block.
 
 ## One `[GlobalClass]` resource per `.cs` file

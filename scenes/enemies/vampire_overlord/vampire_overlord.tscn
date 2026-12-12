@@ -1,39 +1,25 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://clrj1wyufyeu0"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord.glb" id="human"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord_transformed.glb" id="winged"]
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="base"]
+[ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+[ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://c3sjnl38ajose" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord.glb" id="human"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
+[ext_resource type="Script" uid="uid://dc7e60caigqvk" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase"]
+[ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/vampire_overlord_smoke.tscn" id="smoke"]
-[ext_resource type="Script" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase"]
-[ext_resource type="Script" path="res://scenes/enemies/TransformationComponent.cs" id="transformation"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
-[ext_resource type="Script" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
+[ext_resource type="Script" uid="uid://c0bnsbqeh3rxu" path="res://scenes/enemies/TransformationComponent.cs" id="transformation"]
+[ext_resource type="PackedScene" uid="uid://byivqy1xexr25" path="res://assets/custom-monsters/vampire_overlord/vampire_overlord_transformed.glb" id="winged"]
 
-[sub_resource type="Resource" id="cast"]
-script = ExtResource("binding")
-Style = &"vampire.cast"
-Clip = &"Cast"
-ContactStart = 0.5
-ContactEnd = 0.64
+[sub_resource type="AnimationNodeAnimation" id="dead"]
+animation = &"Dead"
 
-[sub_resource type="Resource" id="bite"]
-script = ExtResource("binding")
-Style = &"vampire.bite"
-Clip = &"SwoopBite"
-ContactStart = 0.42
-ContactEnd = 0.91
+[sub_resource type="AnimationNodeAnimation" id="death"]
+animation = &"Death"
 
-[sub_resource type="Resource" id="retreat"]
-script = ExtResource("binding")
-Style = &"vampire.retreat"
-Clip = &"SwoopRetreat"
-
-[sub_resource type="Resource" id="animation_profile"]
-script = ExtResource("profile")
-Bindings = [SubResource("cast"), SubResource("bite"), SubResource("retreat")]
+[sub_resource type="AnimationNodeAnimation" id="hit"]
+animation = &"Hit"
 
 [sub_resource type="AnimationNodeAnimation" id="idle"]
 animation = &"Idle"
@@ -45,17 +31,10 @@ animation = &"Walk"
 
 [sub_resource type="AnimationNodeBlendTree" id="locomotion_walk"]
 nodes/Animation/node = SubResource("walk")
+nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("walk_speed")
+nodes/TimeScale/position = Vector2(0, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="hit"]
-animation = &"Hit"
-
-[sub_resource type="AnimationNodeAnimation" id="death"]
-animation = &"Death"
-
-[sub_resource type="AnimationNodeAnimation" id="dead"]
-animation = &"Dead"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="start"]
 advance_mode = 2
@@ -90,27 +69,50 @@ switch_mode = 2
 advance_mode = 2
 
 [sub_resource type="AnimationNodeStateMachine" id="states"]
+states/Dead/node = SubResource("dead")
+states/Dead/position = Vector2(740, 95)
+states/Dying/node = SubResource("death")
+states/Dying/position = Vector2(580, 95)
+states/Hit/node = SubResource("hit")
+states/Hit/position = Vector2(400, 245)
 states/Idle/node = SubResource("idle")
 states/Idle/position = Vector2(230, 95)
 states/Walking/node = SubResource("locomotion_walk")
 states/Walking/position = Vector2(230, 245)
-states/Hit/node = SubResource("hit")
-states/Hit/position = Vector2(400, 245)
-states/Dying/node = SubResource("death")
-states/Dying/position = Vector2(580, 95)
-states/Dead/node = SubResource("dead")
-states/Dead/position = Vector2(740, 95)
 transitions = ["Start", "Idle", SubResource("start"), "Idle", "Walking", SubResource("to_walk"), "Walking", "Idle", SubResource("to_idle"), "Idle", "Hit", SubResource("to_hit"), "Walking", "Hit", SubResource("to_hit"), "Hit", "Idle", SubResource("after_hit"), "Idle", "Dying", SubResource("to_death"), "Walking", "Dying", SubResource("to_death"), "Hit", "Dying", SubResource("to_death"), "Dying", "Dead", SubResource("after_death")]
-
-[sub_resource type="CapsuleShape3D" id="body"]
-radius = 0.88
-height = 3.26
 
 [sub_resource type="CapsuleShape3D" id="hurt"]
 radius = 1.04
 height = 3.42
 
-[node name="VampireOverlord" instance=ExtResource("base") node_paths=PackedStringArray("HealthPhases", "DashComponent")]
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("binding")
+Style = &"vampire.cast"
+Clip = &"Cast"
+ContactStart = 0.5
+ContactEnd = 0.64
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("binding")
+Style = &"vampire.bite"
+Clip = &"SwoopBite"
+ContactStart = 0.42
+ContactEnd = 0.91
+
+[sub_resource type="Resource" id="retreat"]
+script = ExtResource("binding")
+Style = &"vampire.retreat"
+Clip = &"SwoopRetreat"
+
+[sub_resource type="Resource" id="animation_profile"]
+script = ExtResource("profile")
+Bindings = [SubResource("cast"), SubResource("bite"), SubResource("retreat")]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.88
+height = 3.26
+
+[node name="VampireOverlord" node_paths=PackedStringArray("HealthPhases", "DashComponent") instance=ExtResource("base")]
 Definition = ExtResource("definition")
 HealthPhases = NodePath("HealthPhaseComponent")
 DashComponent = NodePath("DashComponent")
@@ -185,5 +187,4 @@ ActionGate = NodePath("../ActorActionGateComponent")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/TransformedModel"]

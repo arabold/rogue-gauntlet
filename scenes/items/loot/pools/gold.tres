@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="LootPool" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="LootPool" format=3 uid="uid://l8grmdbtevfv"]
 
-[ext_resource type="Script" path="res://scenes/components/LootPool.cs" id="pool"]
-[ext_resource type="Script" path="res://scenes/components/LootTableItem.cs" id="entry"]
+[ext_resource type="Script" uid="uid://b2kapi7dsmanb" path="res://scenes/components/LootTableItem.cs" id="entry"]
 [ext_resource type="Resource" uid="uid://dnxrasu67oe6k" path="res://scenes/items/gold/gold.tres" id="item_gold"]
+[ext_resource type="Script" uid="uid://p7dafq67a6wh" path="res://scenes/components/LootPool.cs" id="pool"]
 
 [sub_resource type="Resource" id="Entry_gold"]
 script = ExtResource("entry")

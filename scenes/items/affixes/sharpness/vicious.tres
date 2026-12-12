@@ -24,9 +24,9 @@ FromTier = 2
 
 [resource]
 script = ExtResource("1_affix")
-Placement = SubResource("placement")
 NameFragment = "Vicious"
 Group = "sharpness"
+Placement = SubResource("placement")
 Weight = 5.0
 Modifiers = [SubResource("Range_0"), SubResource("Range_1")]
 metadata/_custom_type_script = ExtResource("1_affix")

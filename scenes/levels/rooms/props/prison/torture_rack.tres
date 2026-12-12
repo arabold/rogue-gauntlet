@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://puml6r4ujpnk"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/prison/torture_rack.glb" id="2_rack"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://dueqpvjuqduoj" path="res://assets/custom-props/prison/torture_rack.glb" id="2_rack"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "torture_rack"
-MaxPerRoom = 1
 Scenes = [ExtResource("2_rack")]
 Gap = 0.3
+MaxPerRoom = 1
 TurnJitter = 8.0
 ShiftJitter = 0.12
+Id = "torture_rack"
 Weight = 2.0
 metadata/_custom_type_script = ExtResource("1_Prop")

@@ -1,37 +1,31 @@
-[gd_resource type="Resource" script_class="Weapon" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://dyno4bw0gifgn"]
 
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/dagger.tres" id="melee_contact"]
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee_offhand.tres" id="offhand_grip"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_gwvb4"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/dagger/dagger_fang.tscn" id="1_scene"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_script"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
-[ext_resource type="Resource" path="res://scenes/attacks/combos/dagger_1h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://dkmbau7gyx4kl" path="res://scenes/attacks/melee_profiles/dagger.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://bn8m83ixant5c" path="res://scenes/items/grips/kaykit_melee_offhand.tres" id="offhand_grip"]
+[ext_resource type="Resource" uid="uid://c25b0a3tunr1e" path="res://scenes/attacks/combos/dagger_1h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("2_script")
-MeleeContact = ExtResource("melee_contact")
-PrimaryCombo = ExtResource("primary_combo")
+RequiredStrength = 21
+DamageMin = 4.0
+DamageMax = 9.0
 AttackStyle = &"dagger.1h.thrust"
 Grip = ExtResource("weapon_grip")
 OffhandGrip = ExtResource("offhand_grip")
-OffhandDamageScale = 0.5
-Tier = 5
-RequiredStrength = 21
-DamageMin = 4
-DamageMax = 9
-CritChance = 0.0
-IsTwoHanded = false
-Delay = 0.0
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.33
+PoiseDamage = 7.0
+SecondaryPerformDuration = 0.62
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
+Tier = 5
 Name = "Obsidian Fang Dagger"
 Scene = ExtResource("1_scene")
 Value = 1000
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
-PoiseDamage = 7.0
-SecondaryPerformDuration = 0.62
 metadata/_custom_type_script = ExtResource("2_script")

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://d2l47r6atc27d"]
+[gd_scene format=3 uid="uid://d2l47r6atc27d"]
 
-[ext_resource type="Script" path="res://scenes/components/TriggerComponent.cs" id="1_5qaxp"]
+[ext_resource type="Script" uid="uid://b6iajny0p4kye" path="res://scenes/components/TriggerComponent.cs" id="1_5qaxp"]
 
 [node name="TriggerComponent" type="Area3D" groups=["trigger"]]
 collision_layer = 16

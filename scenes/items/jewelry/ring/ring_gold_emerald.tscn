@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dk6rom8svqkd0"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/ring/ring_gold_emerald.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://crf8uhka8k3fu" path="res://assets/custom-items/jewelry/ring/ring_gold_emerald.glb" id="1_glb"]
 
 [node name="RingGoldEmerald" type="Node3D"]
 

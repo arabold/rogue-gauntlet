@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="LatchTriggerMode" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="LatchTriggerMode" format=3 uid="uid://cswe2ppxlrcvf"]
 
-[ext_resource type="Script" path="res://scenes/props/triggers/LatchTriggerMode.cs" id="mode"]
+[ext_resource type="Script" uid="uid://d0a31ctriswum" path="res://scenes/props/triggers/LatchTriggerMode.cs" id="mode"]
 
 [resource]
 script = ExtResource("mode")

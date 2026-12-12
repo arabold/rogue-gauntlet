@@ -1,24 +1,13 @@
-[gd_resource type="Resource" script_class="EnemyBehaviorProfile" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EnemyBehaviorProfile" format=3 uid="uid://d3gsgerrcnoql"]
 
-[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="1_profile"]
-
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="1_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_minion_combat.tres" id="combat"]
 
 [resource]
 script = ExtResource("1_profile")
-InitialBehavior = 1
-InitialAction = 1
+Combat = ExtResource("combat")
 DetectionRange = 18.0
 DetectionAngle = 55.0
-CloseDetectionRangeMultiplier = 0.5
 RoamRadius = 7.0
 RoamPauseMin = 0.75
 RoamPauseMax = 2.25
-RoamTargetDistance = 0.75
-RoamTargetAttempts = 8
-SpawningActionDuration = 3.5
-StandingUpActionDuration = 2.33
-HitActionDuration = 0.35
-DyingActionDuration = 2.0
-
-Combat = ExtResource("combat")

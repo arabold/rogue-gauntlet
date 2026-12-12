@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="BorderedFloor" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BorderedFloor" format=3 uid="uid://d1nge2r8ysoip"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/BorderedFloor.cs" id="2_borderedfloor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks.tres" id="3_bricks"]
+[ext_resource type="Script" uid="uid://36tsdehubq1q" path="res://scenes/levels/generators/assembly/surfaces/BorderedFloor.cs" id="2_borderedfloor"]
+[ext_resource type="Resource" uid="uid://bh738i3molih6" path="res://scenes/levels/rooms/styles/floors/bricks.tres" id="3_bricks"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones.tres" id="4_flagstones"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
 
 [resource]
 script = ExtResource("2_borderedfloor")
-Id = "bricks_bordered_flagstones"
-Looks = [ExtResource("tag_look_sewer")]
 Border = ExtResource("3_bricks")
 Center = ExtResource("4_flagstones")
-Width = 1
+Id = "bricks_bordered_flagstones"
+Looks = [ExtResource("tag_look_sewer")]
 metadata/_custom_type_script = ExtResource("2_borderedfloor")

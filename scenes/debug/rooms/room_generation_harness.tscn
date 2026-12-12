@@ -1,30 +1,27 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cc8dorvoqpwak"]
 
-[ext_resource type="Script" path="res://scenes/debug/stage/DebugArena.cs" id="arena"]
-[ext_resource type="Script" uid="uid://dmt5scqvd325o" path="res://scenes/debug/rooms/RoomGenerationHarness.cs" id="harness"]
-[ext_resource type="Resource" path="res://scenes/levels/navigation/navigation_profiles/default.tres" id="navigation_profile"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/world_lighting.tscn" id="lighting"]
-[ext_resource type="PackedScene" path="res://scenes/main/camera/game_camera.tscn" id="camera"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
-[ext_resource type="PackedScene" path="res://scenes/effects/screen/screen_effects.tscn" id="screen_effects"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://scenes/effects/ambient_motion/airflow.tscn" id="airflow"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_pool.tres" id="room_pool"]
-[ext_resource type="Resource" path="res://scenes/world/world_atlas.tres" id="world_atlas"]
-[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="floors"]
-[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="walls"]
-[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="decorations"]
-[ext_resource type="Script" path="res://scenes/levels/lighting/DungeonSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="Script" uid="uid://bllyvwcwxso5r" path="res://scenes/debug/stage/DebugArena.cs" id="arena"]
+[ext_resource type="PackedScene" path="res://scenes/main/camera/game_camera.tscn" id="camera"]
+[ext_resource type="MeshLibrary" uid="uid://cdkoxk8gs2jhr" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="decorations"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/cloth.tres" id="finish_cloth"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/stone.tres" id="finish_stone"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/wet_stone.tres" id="finish_wet"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/wood.tres" id="finish_wood"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/stone.tres" id="finish_stone"]
+[ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="floors"]
+[ext_resource type="Script" uid="uid://dmt5scqvd325o" path="res://scenes/debug/rooms/RoomGenerationHarness.cs" id="harness"]
+[ext_resource type="PackedScene" uid="uid://beddkxj3k6x7i" path="res://scenes/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/world_lighting.tscn" id="lighting"]
+[ext_resource type="Resource" path="res://scenes/levels/navigation/navigation_profiles/default.tres" id="navigation_profile"]
+[ext_resource type="PackedScene" uid="uid://hshntmwu857e" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_pool.tres" id="room_pool"]
+[ext_resource type="PackedScene" path="res://scenes/effects/screen/screen_effects.tscn" id="screen_effects"]
+[ext_resource type="Script" uid="uid://daooqvjtktlkx" path="res://scenes/levels/lighting/DungeonSurfaceFinish.cs" id="surface_finish"]
+[ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="walls"]
+[ext_resource type="Resource" path="res://scenes/world/world_atlas.tres" id="world_atlas"]
 
 [sub_resource type="BoxShape3D" id="floor_shape"]
 size = Vector3(400, 1, 400)
-
-[sub_resource type="Theme" id="controls_theme"]
-default_font_size = 16
 
 [sub_resource type="StyleBoxFlat" id="panel_style"]
 content_margin_left = 12.0
@@ -34,8 +31,11 @@ content_margin_bottom = 12.0
 bg_color = Color(0.055, 0.063, 0.08, 0.94)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_left = 8
 corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="controls_theme"]
+default_font_size = 16
 
 [node name="RoomGenerationHarness" type="Node3D" node_paths=PackedStringArray("Lighting", "Structure")]
 script = ExtResource("arena")

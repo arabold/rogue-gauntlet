@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://dfy5m2x7k8p9b"]
+[gd_scene format=3 uid="uid://dfy5m2x7k8qab"]
 
 [ext_resource type="Shader" uid="uid://b7i3u0l0gwbmu" path="res://scenes/effects/shaders/stylized_fire.gdshader" id="1_shader"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="2_noise"]

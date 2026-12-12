@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://k81h25v71vel"]
 
 [ext_resource type="PackedScene" uid="uid://cmguxod8mb5o6" path="res://scenes/ui/preview.tscn" id="4_preview"]
-[ext_resource type="Script" path="res://scenes/ui/ItemDetailsView.cs" id="6_details"]
-[ext_resource type="Script" path="res://scenes/ui/menu/AutoScrollViewport.cs" id="7_autoscroll"]
-[ext_resource type="Texture2D" path="res://scenes/ui/menu/oval_shade.tres" id="20_oval"]
+[ext_resource type="Script" uid="uid://bdlbrtfb6luke" path="res://scenes/ui/ItemDetailsView.cs" id="6_details"]
+[ext_resource type="Script" uid="uid://jison6udfq3q" path="res://scenes/ui/menu/AutoScrollViewport.cs" id="7_autoscroll"]
+[ext_resource type="Texture2D" uid="uid://c21thco0l2n3c" path="res://scenes/ui/menu/oval_shade.tres" id="20_oval"]
 
 [node name="Trade" type="Control"]
 layout_mode = 3

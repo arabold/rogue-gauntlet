@@ -1,6 +1,8 @@
-[gd_scene load_steps=3 format=3]
-[ext_resource type="Script" path="res://scenes/levels/lighting/AtmosphereSurfaceMarks.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/wet_mark.tscn" id="mark"]
+[gd_scene format=3 uid="uid://bdsqje2uy10cg"]
+
+[ext_resource type="PackedScene" uid="uid://5x78mrbud85e" path="res://scenes/effects/surface_marks/wet_mark.tscn" id="mark"]
+[ext_resource type="Script" uid="uid://bwju2oamyf111" path="res://scenes/levels/lighting/AtmosphereSurfaceMarks.cs" id="script"]
+
 [node name="WetSpots" type="Node3D"]
 script = ExtResource("script")
 Category = 2

@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="CrossbowBolt" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="CrossbowBolt" format=3 uid="uid://crkfvfbnh6yth"]
 
-[ext_resource type="Script" path="res://scenes/items/bolts/CrossbowBolt.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_shock.tscn" id="scene"]
+[ext_resource type="Texture2D" uid="uid://chs06fh4xr1c7" path="res://scenes/items/bolts/icons/shock.svg" id="effect_icon"]
 [ext_resource type="PackedScene" path="res://scenes/items/bolts/projectiles/shock_bolt.tscn" id="projectile"]
-[ext_resource type="Texture2D" path="res://scenes/items/bolts/icons/shock.svg" id="effect_icon"]
-[ext_resource type="Script" path="res://scenes/buffs/StaggerEffect.cs" id="stagger_effect"]
+[ext_resource type="PackedScene" path="res://scenes/items/bolts/bolt_shock.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://lbctd2yn2s8" path="res://scenes/items/bolts/CrossbowBolt.cs" id="script"]
+[ext_resource type="Script" uid="uid://dfny560mlok7k" path="res://scenes/buffs/StaggerEffect.cs" id="stagger_effect"]
 
 [sub_resource type="Resource" id="stagger"]
 script = ExtResource("stagger_effect")
@@ -14,10 +14,12 @@ Poise = 37.5
 script = ExtResource("script")
 DamageScale = 1.4
 Element = 3
-Effects = [SubResource("stagger")]
 ProjectileScene = ExtResource("projectile")
+Effects = [SubResource("stagger")]
+Badge = ExtResource("effect_icon")
 Name = "Shock Bolts"
 Scene = ExtResource("scene")
-Badge = ExtResource("effect_icon")
 Value = 20
+IsStackable = true
+MaxStackSize = 20
 metadata/_custom_type_script = ExtResource("script")
