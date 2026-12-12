@@ -1,46 +1,64 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene format=3 uid="uid://uap0jar2clf6"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/FireWallVisual.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/fire/fire_wall_curtain.gdshader" id="curtain_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/fire/fire_wall_ground.gdshader" id="ground_shader"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
+[ext_resource type="Shader" uid="uid://cg02dj2ot6h5w" path="res://scenes/magic/fire/fire_wall_curtain.gdshader" id="curtain_shader"]
+[ext_resource type="Texture2D" uid="uid://fktommql2jkt" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
 [ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
+[ext_resource type="Shader" uid="uid://pxk0cb5t05is" path="res://scenes/magic/fire/fire_wall_ground.gdshader" id="ground_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" uid="uid://bmeuvx1r3jxn4" path="res://scenes/magic/shared/FireWallVisual.cs" id="root"]
+[ext_resource type="Texture2D" uid="uid://fgd4n0444hoj" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+
+[sub_resource type="ShaderMaterial" id="ground_material"]
+render_priority = 0
+shader = ExtResource("ground_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/brightness = 1.45
+shader_parameter/effect_fade = 1.0
+shader_parameter/width_scale = 1.0
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(4, 1.4)
 
 [sub_resource type="ShaderMaterial" id="curtain_front_material"]
+render_priority = 0
 shader = ExtResource("curtain_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/color_ramp = ExtResource("fire_ramp")
 shader_parameter/brightness = 1.6
 shader_parameter/heat_bias = 0.0
 shader_parameter/opacity = 0.88
+shader_parameter/effect_fade = 1.0
 shader_parameter/scroll_speed = 1.7
 shader_parameter/tile_x = 3.2
+shader_parameter/width_scale = 1.0
+
+[sub_resource type="QuadMesh" id="curtain_mesh"]
+size = Vector2(4, 2)
 
 [sub_resource type="ShaderMaterial" id="curtain_back_material"]
+render_priority = 0
 shader = ExtResource("curtain_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/color_ramp = ExtResource("fire_ramp")
 shader_parameter/brightness = 1.95
 shader_parameter/heat_bias = 0.16
 shader_parameter/opacity = 0.85
+shader_parameter/effect_fade = 1.0
 shader_parameter/scroll_speed = 2.2
 shader_parameter/tile_x = 4.0
-
-[sub_resource type="QuadMesh" id="curtain_mesh"]
-size = Vector2(4.0, 2.0)
-
-[sub_resource type="ShaderMaterial" id="ground_material"]
-shader = ExtResource("ground_shader")
-shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/color_ramp = ExtResource("fire_ramp")
-shader_parameter/brightness = 1.45
-
-[sub_resource type="PlaneMesh" id="ground_mesh"]
-size = Vector2(4.0, 1.4)
+shader_parameter/width_scale = 1.0
 
 [sub_resource type="ParticleProcessMaterial" id="embers_process"]
 particle_flag_align_y = true

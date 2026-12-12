@@ -1,19 +1,18 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene format=3 uid="uid://tr4ftbjsts1o"]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/screen/blindness_effect.tscn" id="1_blind"]
-[ext_resource type="PackedScene" path="res://scenes/effects/screen/poison_effect.tscn" id="2_poison"]
-[ext_resource type="PackedScene" path="res://scenes/effects/screen/near_death_effect.tscn" id="3_near_death"]
-[ext_resource type="Script" path="res://scenes/effects/screen/HealthScreenEffectDriver.cs" id="4_driver"]
-[ext_resource type="Script" path="res://scenes/effects/screen/ScreenEffectsLayer.cs" id="5_layer"]
-[ext_resource type="Script" path="res://scenes/effects/screen/StatusScreenEffectDriver.cs" id="6_status_driver"]
-[ext_resource type="Resource" uid="uid://cstatuspoisoned" path="res://scenes/buffs/conditions/poisoned.tres" id="7_poisoned"]
-[ext_resource type="Resource" uid="uid://cstatusconfused" path="res://scenes/buffs/conditions/confused.tres" id="8_confused"]
-[ext_resource type="Resource" uid="uid://cstatusblinded" path="res://scenes/buffs/conditions/blinded.tres" id="9_blinded"]
+[ext_resource type="PackedScene" uid="uid://birbpen66jel" path="res://scenes/effects/screen/blindness_effect.tscn" id="1_blind"]
+[ext_resource type="PackedScene" uid="uid://8qwdfil0mjy3" path="res://scenes/effects/screen/poison_effect.tscn" id="2_poison"]
+[ext_resource type="PackedScene" uid="uid://dmxd0eqdyifvg" path="res://scenes/effects/screen/near_death_effect.tscn" id="3_near_death"]
+[ext_resource type="Script" uid="uid://vq1e85ojnoj0" path="res://scenes/effects/screen/HealthScreenEffectDriver.cs" id="4_driver"]
+[ext_resource type="Script" uid="uid://c78wdmn2qt2ey" path="res://scenes/effects/screen/ScreenEffectsLayer.cs" id="5_layer"]
+[ext_resource type="Script" uid="uid://bo8hy2eius4l7" path="res://scenes/effects/screen/StatusScreenEffectDriver.cs" id="6_status_driver"]
+[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="7_poisoned"]
+[ext_resource type="Resource" uid="uid://b2ekvd6xmyqpf" path="res://scenes/buffs/conditions/confused.tres" id="8_confused"]
+[ext_resource type="Resource" uid="uid://bsbovj21263pj" path="res://scenes/buffs/conditions/blinded.tres" id="9_blinded"]
 [ext_resource type="Script" uid="uid://b06jcqqcjmgqh" path="res://scenes/buffs/StatusCondition.cs" id="10_condition_script"]
-[ext_resource type="PackedScene" path="res://scenes/effects/screen/curse_effect.tscn" id="11_curse"]
-[ext_resource type="Script" path="res://scenes/effects/screen/CurseScreenEffectDriver.cs" id="12_curse_driver"]
-
-[ext_resource type="PackedScene" path="res://scenes/effects/screen/focus_blur_effect.tscn" id="13_focus_blur"]
+[ext_resource type="PackedScene" uid="uid://xbdsoolqu71i" path="res://scenes/effects/screen/curse_effect.tscn" id="11_curse"]
+[ext_resource type="Script" uid="uid://djm8nytc7jyfq" path="res://scenes/effects/screen/CurseScreenEffectDriver.cs" id="12_curse_driver"]
+[ext_resource type="PackedScene" uid="uid://mjnd1jj5s2hl" path="res://scenes/effects/screen/focus_blur_effect.tscn" id="13_focus_blur"]
 [ext_resource type="Script" uid="uid://c0ryj8vlrkb60" path="res://scenes/effects/screen/DarknessScreenEffectDriver.cs" id="14_darkness_driver"]
 
 [node name="ScreenEffects" type="CanvasLayer" node_paths=PackedStringArray("Blindness", "Darkness", "DarknessDriver", "HealthDrivers", "StatusDrivers", "CurseDrivers")]
@@ -50,13 +49,18 @@ Effect = NodePath("../NearDeath")
 [node name="BlindnessDriver" type="Node" parent="." node_paths=PackedStringArray("Effect")]
 script = ExtResource("6_status_driver")
 Effect = NodePath("../Blindness")
-Conditions = Dictionary[ExtResource("10_condition_script"), float]({ExtResource("9_blinded"): 1.0})
+Conditions = Dictionary[ExtResource("10_condition_script"), float]({
+ExtResource("9_blinded"): 1.0
+})
 FadeInTime = 1.0
 
 [node name="PoisonDriver" type="Node" parent="." node_paths=PackedStringArray("Effect")]
 script = ExtResource("6_status_driver")
 Effect = NodePath("../Poison")
-Conditions = Dictionary[ExtResource("10_condition_script"), float]({ExtResource("7_poisoned"): 1.0, ExtResource("8_confused"): 0.35})
+Conditions = Dictionary[ExtResource("10_condition_script"), float]({
+ExtResource("7_poisoned"): 1.0,
+ExtResource("8_confused"): 0.35
+})
 
 [node name="CurseDriver" type="Node" parent="." node_paths=PackedStringArray("Effect")]
 script = ExtResource("12_curse_driver")

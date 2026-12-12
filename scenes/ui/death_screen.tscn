@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b3a2awaxh4qto"]
 
-[ext_resource type="Script" path="res://scenes/ui/DeathScreen.cs" id="1_death"]
+[ext_resource type="Script" uid="uid://brshnuv10ff2p" path="res://scenes/ui/DeathScreen.cs" id="1_death"]
 
 [node name="DeathScreen" type="Control" node_paths=PackedStringArray("EpitaphLabel", "LevelLabel", "GoldLabel", "TimeLabel", "DismissButton")]
 process_mode = 3

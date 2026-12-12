@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="ErraticFlightStrategy" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ErraticFlightStrategy" format=3 uid="uid://hhcegwhmjky8"]
 
-[ext_resource type="Script" path="res://scenes/enemies/strategies/ErraticFlightStrategy.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="pattern"]
+[ext_resource type="Resource" uid="uid://c36fldnki31mg" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="pattern"]
+[ext_resource type="Script" uid="uid://b53c40mykcf0j" path="res://scenes/enemies/strategies/ErraticFlightStrategy.cs" id="script"]
 
 [resource]
 script = ExtResource("script")

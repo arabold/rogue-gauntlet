@@ -1,18 +1,19 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene format=3 uid="uid://cx3c1tvoyjiwp"]
 
-[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
-[ext_resource type="Shader" path="res://scenes/effects/world/burning/burning_ground.gdshader" id="ground_shader"]
-[ext_resource type="Shader" path="res://scenes/effects/world/burning/burning_flames.gdshader" id="flames_shader"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/FireMask.png" id="flame"]
-[ext_resource type="Texture2D" path="res://scenes/effects/world/textures/ember.svg" id="ember"]
-[ext_resource type="PackedScene" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+[ext_resource type="PackedScene" uid="uid://cfhjniyfschr7" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+[ext_resource type="Texture2D" uid="uid://drr03k3uhrwbk" path="res://scenes/effects/world/textures/ember.svg" id="ember"]
+[ext_resource type="Texture2D" uid="uid://c8nnpux2gtihn" path="res://scenes/effects/assets/FireMask.png" id="flame"]
+[ext_resource type="Shader" uid="uid://cw43fql14lpe4" path="res://scenes/effects/world/burning/burning_flames.gdshader" id="flames_shader"]
+[ext_resource type="Shader" uid="uid://lweaxn87xysu" path="res://scenes/effects/world/burning/burning_ground.gdshader" id="ground_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
 
 [sub_resource type="Curve" id="envelope"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="ShaderMaterial" id="ground_mat"]
+render_priority = 0
 shader = ExtResource("ground_shader")
 shader_parameter/envelope = 1.0
 shader_parameter/effect_time = 0.0
@@ -25,6 +26,7 @@ shader_parameter/brightness = 1.15
 size = Vector2(1.75, 1.75)
 
 [sub_resource type="ShaderMaterial" id="mantle_mat"]
+render_priority = 0
 shader = ExtResource("flames_shader")
 shader_parameter/envelope = 1.0
 shader_parameter/effect_time = 0.0
@@ -53,29 +55,13 @@ colors = PackedColorArray(1, 0.68, 0.14, 0, 1, 0.58, 0.1, 0.78, 0.95, 0.18, 0.01
 [sub_resource type="GradientTexture1D" id="flame_ramp"]
 gradient = SubResource("flame_gradient")
 
-[sub_resource type="StandardMaterial3D" id="flame_material"]
-transparency = 1
-shading_mode = 0
-blend_mode = 1
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("flame")
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-emission_enabled = true
-emission = Color(1, 0.26, 0.02, 1)
-emission_energy_multiplier = 0.95
-
-[sub_resource type="QuadMesh" id="flame_mesh"]
-material = SubResource("flame_material")
-size = Vector2(0.42, 0.65)
-
 [sub_resource type="ParticleProcessMaterial" id="flame_process"]
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.75
 emission_ring_radius = 0.46
 emission_ring_inner_radius = 0.28
+emission_ring_cone_angle = 90.0
 direction = Vector3(0, 1, 0)
 spread = 18.0
 initial_velocity_min = 0.7
@@ -85,22 +71,17 @@ scale_min = 0.55
 scale_max = 1.15
 color_ramp = SubResource("flame_ramp")
 
-[sub_resource type="StandardMaterial3D" id="ember_material"]
+[sub_resource type="StandardMaterial3D" id="flame_material"]
 transparency = 1
-shading_mode = 0
 blend_mode = 1
+shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("ember")
+albedo_texture = ExtResource("flame")
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-emission_enabled = true
-emission = Color(1, 0.55, 0.12, 1)
-emission_energy_multiplier = 1.8
 
-[sub_resource type="QuadMesh" id="ember_mesh"]
-material = SubResource("ember_material")
-size = Vector2(0.09, 0.14)
+[sub_resource type="QuadMesh" id="flame_mesh"]
+material = SubResource("flame_material")
+size = Vector2(0.42, 0.65)
 
 [sub_resource type="ParticleProcessMaterial" id="ember_process"]
 emission_shape = 6
@@ -108,6 +89,7 @@ emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.85
 emission_ring_radius = 0.5
 emission_ring_inner_radius = 0.3
+emission_ring_cone_angle = 90.0
 direction = Vector3(0, 1, 0)
 spread = 26.0
 initial_velocity_min = 0.8
@@ -118,6 +100,18 @@ tangential_accel_max = 1.0
 scale_min = 0.45
 scale_max = 1.05
 color_ramp = SubResource("flame_ramp")
+
+[sub_resource type="StandardMaterial3D" id="ember_material"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("ember")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="ember_mesh"]
+material = SubResource("ember_material")
+size = Vector2(0.09, 0.14)
 
 [node name="Burning" type="Node3D" node_paths=PackedStringArray("Layers", "Emitters", "AccentLight")]
 script = ExtResource("script")

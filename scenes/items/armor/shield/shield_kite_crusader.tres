@@ -1,21 +1,18 @@
-[gd_resource type="Resource" script_class="Armor" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="Armor" format=3 uid="uid://bbdsxds0dfbhw"]
 
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_n6445"]
 [ext_resource type="PackedScene" path="res://scenes/items/armor/shield/shield_kite_crusader.tscn" id="1_scene"]
 [ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="2_script"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
 
 [resource]
 script = ExtResource("2_script")
-Tier = 4
 RequiredStrength = 17
 ArmorPoints = 4
-SpeedModifier = 1.0
 ValidSlots = 512
 RollTable = ExtResource("roll_table")
+Tier = 4
 Name = "Crimson Kite Shield"
 Scene = ExtResource("1_scene")
 Value = 700
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
 metadata/_custom_type_script = ExtResource("2_script")

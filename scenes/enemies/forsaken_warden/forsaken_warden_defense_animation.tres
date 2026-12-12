@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="DefenseAnimationProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="DefenseAnimationProfile" format=3 uid="uid://d0au6prmau2eq"]
 
-[ext_resource type="Script" path="res://scenes/combat/DefenseAnimationProfile.cs" id="script"]
+[ext_resource type="Script" uid="uid://cv3jrrrrhv6gt" path="res://scenes/combat/DefenseAnimationProfile.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
 GuardHoldClip = &"Melee_Blocking"
+RecoveryClip = &"Idle_A"
 ParryClip = &"Melee_Block_Attack"
 BlockHitClip = &"Melee_Block_Hit"
-RecoveryClip = &"Idle_A"
-StaggerClip = &"Hit_A"

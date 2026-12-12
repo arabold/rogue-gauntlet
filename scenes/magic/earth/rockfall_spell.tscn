@@ -1,13 +1,12 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://cvhvwfvmn0da8"]
 
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/targeted_spell.tscn" id="base"]
-[ext_resource type="Resource" path="res://scenes/magic/earth/rockfall_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/earth/rockfall.tscn" id="visual"]
-[ext_resource type="PackedScene" path="res://scenes/magic/earth/rockfall.tscn" id="debris"]
+[ext_resource type="PackedScene" uid="uid://cv3gfqa77x0hj" path="res://scenes/magic/earth/rockfall.tscn" id="debris"]
+[ext_resource type="Resource" uid="uid://brt7khsknc8sf" path="res://scenes/magic/earth/rockfall_combat.tres" id="definition"]
 
 [node name="RockfallSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
 Definition = ExtResource("definition")
-VisualScene = ExtResource("visual")
+VisualScene = ExtResource("debris")
 DebrisScene = ExtResource("debris")
 VisualRoot = NodePath("Visuals")
 

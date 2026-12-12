@@ -1,12 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ddj8xlf3mhpap"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/ant/soldier_ant.glb" id="model"]
-[ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_animation.tres" id="combat_animation"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="footsteps"]
+[ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_definition.tres" id="definition"]
+[ext_resource type="Resource" uid="uid://uosg10rq28dh" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="footsteps"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cqywyxey1ihtr" path="res://assets/custom-monsters/ant/soldier_ant.glb" id="model"]
+
+[sub_resource type="AnimationNodeAnimation" id="dead"]
+animation = &"Dead"
+
+[sub_resource type="AnimationNodeAnimation" id="death"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="hit"]
+animation = &"Hit"
 
 [sub_resource type="AnimationNodeAnimation" id="idle"]
 animation = &"Idle"
@@ -17,21 +26,12 @@ animation = &"Walk"
 [sub_resource type="AnimationNodeTimeScale" id="walk_speed"]
 
 [sub_resource type="AnimationNodeBlendTree" id="walk"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("walk_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("walk_speed")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="hit"]
-animation = &"Hit"
-
-[sub_resource type="AnimationNodeAnimation" id="death"]
-animation = &"Death"
-
-[sub_resource type="AnimationNodeAnimation" id="dead"]
-animation = &"Dead"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="start_idle"]
 advance_mode = 2
@@ -117,7 +117,7 @@ shape = SubResource("body_shape")
 position = Vector3(0, 1.62, 0)
 
 [node name="AttackCue" parent="."]
-position = Vector3(0, 3.0, 0)
+position = Vector3(0, 3, 0)
 pixel_size = 0.013
 
 [node name="CombatAnimationComponent" parent="."]

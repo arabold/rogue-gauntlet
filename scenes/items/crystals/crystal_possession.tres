@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SpellCrystal" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SpellCrystal" format=3 uid="uid://baf5lgkpfb8uq"]
 
-[ext_resource type="Script" path="res://scenes/items/crystals/SpellCrystal.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/items/crystals/crystal_arcane.tscn" id="scene"]
+[ext_resource type="PackedScene" uid="uid://tcmnsk6nj7wv" path="res://scenes/items/crystals/crystal_arcane.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://cjxibq517fn2s" path="res://scenes/items/crystals/SpellCrystal.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/magic/spells/possession.tres" id="spell"]
 
 [resource]

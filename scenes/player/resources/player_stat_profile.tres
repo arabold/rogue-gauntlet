@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="StatProfile" load_steps=2 format=3 uid="uid://dstatprofile001"]
+[gd_resource type="Resource" script_class="StatProfile" format=3 uid="uid://cge7ht3hw2arg"]
 
-[ext_resource type="Script" uid="uid://cstatprofile0001" path="res://scenes/player/resources/StatProfile.cs" id="1_profile"]
+[ext_resource type="Script" uid="uid://dfbsu2001w7pk" path="res://scenes/player/resources/StatProfile.cs" id="1_profile"]
 
 [resource]
 script = ExtResource("1_profile")
-CritChancePerDexterity = 0.01
 ManaPerIntelligence = 4.0
 metadata/_custom_type_script = ExtResource("1_profile")

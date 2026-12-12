@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b8rfj5ke4g3au"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/food/drink/drink_beer_stein.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://dptbhbjwf7s3x" path="res://assets/custom-items/food/drink/drink_beer_stein.glb" id="1_glb"]
 
 [node name="DrinkBeerStein" type="Node3D"]
 

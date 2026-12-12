@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bfkko6175erys"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/mage_coat.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://bo7obbkf4qul1" path="res://assets/custom-items/armor/body/mage_coat.glb" id="model"]
 
 [node name="MageCoat" type="Node3D"]
 

@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://du017p6twu8db"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/AreaDamageSpell.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/magic/air/gust_definition.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/air/gust.tscn" id="visual"]
+[ext_resource type="Resource" uid="uid://cbyaty8e53wrv" path="res://scenes/magic/air/gust_definition.tres" id="definition"]
+[ext_resource type="Script" uid="uid://drrs8up5lv0ht" path="res://scenes/magic/shared/AreaDamageSpell.cs" id="script"]
+[ext_resource type="PackedScene" uid="uid://ca21k2mh5i1kj" path="res://scenes/magic/air/gust.tscn" id="visual"]
 
 [node name="GustSpell" type="Node" node_paths=PackedStringArray("VisualRoot")]
 script = ExtResource("script")

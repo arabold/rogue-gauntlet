@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cl5pdxjqyiyld"]
 
 [ext_resource type="PackedScene" path="res://scenes/enemies/spider/spiderling.tscn" id="1_spiderling"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/giant_spider_definition.tres" id="definition"]
+[ext_resource type="Resource" uid="uid://bfhlltg2b5xo2" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_poise.tres" id="poise_definition"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.75

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cid6lq5tkn3t8"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/shield/shield_heroic_quarters.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://ts7j1u547s8n" path="res://assets/custom-items/armor/shield/shield_heroic_quarters.glb" id="1_model"]
 
 [node name="ShieldHeroicQuarters" type="Node3D"]
 

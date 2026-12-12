@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AttackDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AttackDefinition" format=3 uid="uid://8ch7cw83muij"]
 
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 
@@ -9,5 +9,4 @@ DefenseTraits = 3
 IsRanged = true
 Range = 16.0
 PoiseDamage = 0.0
-Knockback = 0.0
 metadata/_custom_type_script = ExtResource("attack")

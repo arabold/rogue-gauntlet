@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dy0xff5hq6578"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/amulet/amulet_wood_jade.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://023gkqirmb6m" path="res://assets/custom-items/jewelry/amulet/amulet_wood_jade.glb" id="1_glb"]
 
 [node name="AmuletWoodJade" type="Node3D"]
 

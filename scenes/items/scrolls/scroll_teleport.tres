@@ -2,15 +2,14 @@
 
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
 [ext_resource type="Script" uid="uid://dg40jgktjrquo" path="res://scenes/items/scrolls/TeleportScrollEffect.cs" id="2_effect"]
-
-[ext_resource type="Resource" path="res://scenes/effects/world/teleport_arrival/teleport_arrival.tres" id="arrival"]
-[ext_resource type="Resource" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="departure"]
+[ext_resource type="Resource" uid="uid://cjixvg1wkoig4" path="res://scenes/effects/world/teleport_arrival/teleport_arrival.tres" id="arrival"]
+[ext_resource type="Resource" uid="uid://cgevfjw15fuda" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="departure"]
 
 [sub_resource type="Resource" id="Resource_teleport"]
 script = ExtResource("2_effect")
-Message = "The world lurches, and you find yourself somewhere else."
-Arrival = ExtResource("arrival")
 Departure = ExtResource("departure")
+Arrival = ExtResource("arrival")
+Message = "The world lurches, and you find yourself somewhere else."
 
 [resource]
 script = ExtResource("1_scroll")

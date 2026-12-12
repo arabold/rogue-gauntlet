@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bky2bi7vi6yci"]
 
-[ext_resource type="Script" path="res://scenes/menu/RunCard.cs" id="1_card"]
-[ext_resource type="PackedScene" uid="uid://ccharpreviewtsn" path="res://scenes/menu/character_preview.tscn" id="2_preview"]
+[ext_resource type="Script" uid="uid://35vrcskm51pa" path="res://scenes/menu/RunCard.cs" id="1_card"]
+[ext_resource type="PackedScene" uid="uid://cl2qskq2w5s8t" path="res://scenes/menu/character_preview.tscn" id="2_preview"]
 
 [node name="RunCard" type="Button" node_paths=PackedStringArray("Portrait", "PortraitView", "EmptyMark", "NameLabel", "LineLabel", "SavedLabel")]
 custom_minimum_size = Vector2(360, 508)

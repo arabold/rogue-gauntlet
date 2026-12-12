@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ds2n4y55q6elq"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/rat/rat.tscn" id="rat"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/sewer_rat_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://r8qx2r1td0gm" path="res://scenes/enemies/rat/rat.tscn" id="rat"]
 
 [node name="SewerRat" instance=ExtResource("rat")]
 Definition = ExtResource("definition")

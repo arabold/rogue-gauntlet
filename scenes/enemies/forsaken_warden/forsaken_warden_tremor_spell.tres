@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="SpellDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SpellDefinition" format=3 uid="uid://bte6afpn5oyvx"]
 
-[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/forsaken_warden/forsaken_warden_tremor_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")
@@ -11,7 +11,6 @@ DefenseTraits = 3
 IsRanged = true
 Range = 16.0
 PoiseDamage = 0.0
-Knockback = 0.0
 
 [resource]
 script = ExtResource("spell")

@@ -1,9 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://d0r4o0af0bpkt"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/PossessionSpell.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/magic/arcane/possession_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/arcane/possession_ring.tscn" id="wave"]
-[ext_resource type="PackedScene" path="res://scenes/magic/arcane/possession_burst.tscn" id="burst"]
+[ext_resource type="PackedScene" uid="uid://20j566qjqwek" path="res://scenes/magic/arcane/possession_burst.tscn" id="burst"]
+[ext_resource type="Resource" uid="uid://cs053vhuqt7us" path="res://scenes/magic/arcane/possession_combat.tres" id="definition"]
+[ext_resource type="Script" uid="uid://d1nucerm072i8" path="res://scenes/magic/shared/PossessionSpell.cs" id="script"]
+[ext_resource type="PackedScene" uid="uid://cswse6y12l2ju" path="res://scenes/magic/arcane/possession_ring.tscn" id="wave"]
 
 [node name="PossessionSpell" type="Node" node_paths=PackedStringArray("VisualRoot")]
 script = ExtResource("script")

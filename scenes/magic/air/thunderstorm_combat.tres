@@ -1,35 +1,34 @@
-[gd_resource type="Resource" script_class="TargetedSpellDefinition" format=3]
+[gd_resource type="Resource" script_class="TargetedSpellDefinition" format=3 uid="uid://bl6gywgrg0m8a"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/TargetedSpellDefinition.cs" id="script"]
-[ext_resource type="Script" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
-[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
-[ext_resource type="Script" path="res://scenes/magic/shared/deliveries/FallingStrikeDelivery.cs" id="delivery_script"]
-
-[sub_resource type="Resource" id="stagger_2"]
-script = ExtResource("fx_1")
-Poise = 10
-AmountByLevel = PackedFloat32Array(2.5, 3, 3.5, 4, 4.5)
-
-[sub_resource type="Resource" id="mark"]
-script = ExtResource("state_effect")
-Look = ExtResource("exposed")
-State = 2
-Seconds = 4.0
+[ext_resource type="Script" uid="uid://mkfa5dmxo11j" path="res://scenes/magic/shared/deliveries/FallingStrikeDelivery.cs" id="delivery_script"]
+[ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
+[ext_resource type="Script" uid="uid://dfny560mlok7k" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
+[ext_resource type="Script" uid="uid://dkqqlc4h7sim8" path="res://scenes/magic/shared/TargetedSpellDefinition.cs" id="script"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 
 [sub_resource type="Resource" id="delivery"]
 script = ExtResource("delivery_script")
 WavesByLevel = PackedInt32Array(6, 6, 6, 6, 6)
 WaveInterval = 0.35
 
+[sub_resource type="Resource" id="stagger_2"]
+script = ExtResource("fx_1")
+AmountByLevel = PackedFloat32Array(2.5, 3, 3.5, 4, 4.5)
+
+[sub_resource type="Resource" id="mark"]
+script = ExtResource("state_effect")
+State = 2
+Seconds = 4.0
+Look = ExtResource("exposed")
+
 [resource]
 script = ExtResource("script")
-SpellName = "Thunderstorm"
-Element = 3
-Effects = [SubResource("stagger_2"), SubResource("mark")]
 Delivery = SubResource("delivery")
 TargetsByLevel = PackedInt32Array(2, 2, 2, 2, 2)
 DamageScaleByLevel = PackedFloat32Array(0.18, 0.22, 0.27, 0.3, 0.34)
 Radius = 10.0
 HitRadius = 1.5
 SplashDamageScale = 0.5
+SpellName = "Thunderstorm"
+Element = 3
+Effects = [SubResource("stagger_2"), SubResource("mark")]

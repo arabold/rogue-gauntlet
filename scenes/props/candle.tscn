@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://b3gauosmertqj"]
 
-[ext_resource type="Script" path="res://scenes/props/LightFixture.cs" id="1_mht1s"]
+[ext_resource type="Script" uid="uid://cso083ufd37o8" path="res://scenes/props/LightFixture.cs" id="1_mht1s"]
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="2_oclty"]
 [ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="3_demc0"]
-[ext_resource type="PackedScene" path="res://scenes/effects/candle_flame.tscn" id="4_flame"]
+[ext_resource type="PackedScene" uid="uid://b8t4yql2cnk50" path="res://scenes/effects/candle_flame.tscn" id="4_flame"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="5_gate"]
 [ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="6_lighting"]
 

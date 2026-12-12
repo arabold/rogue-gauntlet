@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cnjceuenm2j3v"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/scale_mail.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://6eby1gkemlo6" path="res://assets/custom-items/armor/body/scale_mail.glb" id="model"]
 
 [node name="ScaleMail" type="Node3D"]
 

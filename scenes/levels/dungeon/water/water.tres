@@ -1,7 +1,21 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dtlgk0lraiyh1"]
 
-[ext_resource type="Shader" path="res://scenes/levels/dungeon/water/water.gdshader" id="1_water"]
+[ext_resource type="Shader" uid="uid://dwf73he5vfhyd" path="res://scenes/levels/dungeon/water/water.gdshader" id="1_water"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_water")
+shader_parameter/clear_color = Color(0.38, 0.7, 0.64, 1)
+shader_parameter/murk_color = Color(0.11, 0.29, 0.27, 1)
+shader_parameter/clarity = 0.3
+shader_parameter/murk_depth = 1.1
+shader_parameter/foam_color = Color(0.66, 0.84, 0.76, 1)
+shader_parameter/foam_width = 0.08
+shader_parameter/ripple_scale = 0.55
+shader_parameter/ripple_speed = 0.16
+shader_parameter/ripple_light = 0.1
+shader_parameter/wave_scale = 2.2
+shader_parameter/wave_speed = 0.65
+shader_parameter/wave_strength = 0.085
+shader_parameter/caustic_strength = 0.09
+shader_parameter/surface_roughness = 0.16

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://68l5flq36x8j"]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/combat/guard_spark_flash.tscn" id="1_guard"]
+[ext_resource type="PackedScene" uid="uid://hf28ilexwc36" path="res://scenes/effects/combat/guard_spark_flash.tscn" id="1_guard"]
 
 [node name="ParrySparkFlash" instance=ExtResource("1_guard")]
 PrimaryColor = Color(1, 0.97, 0.82, 1)

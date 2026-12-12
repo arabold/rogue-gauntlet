@@ -1,13 +1,14 @@
-[gd_resource type="Resource" script_class="AttackDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="AttackDefinition" format=3 uid="uid://b12fotvkg1a2j"]
 
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
-[ext_resource type="PackedScene" path="res://scenes/magic/missile/magic_missile_water.tscn" id="projectile"]
-[ext_resource type="PackedScene" path="res://scenes/effects/staff_muzzle_burst_frost.tscn" id="muzzle"]
+[ext_resource type="PackedScene" uid="uid://dxsgvtbeydd3l" path="res://scenes/effects/staff_muzzle_burst_frost.tscn" id="muzzle"]
+[ext_resource type="PackedScene" uid="uid://bejopapip4i86" path="res://scenes/magic/missile/magic_missile_water.tscn" id="projectile"]
 
 [resource]
 script = ExtResource("attack")
 HitWindowStart = 0.2
 DefenseTraits = 3
+Element = 4
 IsRanged = true
 ProjectileScene = ExtResource("projectile")
 MuzzleEffectScene = ExtResource("muzzle")
@@ -15,16 +16,14 @@ ProjectilePattern = 1
 ProjectileCount = 3
 SpreadAngle = 70.0
 ProjectileDamageScale = 0.24
+ManaOnHit = 2.0
 ProjectileSpeed = 24.0
 Range = 16.0
 AimingAngle = 55.0
-Element = 4
 ProjectileStagger = 0.05
 HomingTurnRate = 480.0
 HomingDelay = 0.1
 LaunchSpeedScale = 0.2
 LaunchRampDuration = 0.12
 PoiseDamage = 2.5
-Knockback = 0.0
-ManaOnHit = 2.0
 metadata/_custom_type_script = ExtResource("attack")

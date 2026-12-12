@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bbev2dlaggl4y"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/scrolls/scroll/scroll_coral_sowilo.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://s8624iwrqivt" path="res://assets/custom-items/scrolls/scroll/scroll_coral_sowilo.glb" id="1_glb"]
 
 [node name="ScrollCoralSowilo" type="Node3D"]
 

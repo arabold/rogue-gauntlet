@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://5x78mrbud85e"]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/surface_mark.tscn" id="base"]
-[ext_resource type="Resource" path="res://scenes/effects/surface_marks/wet.tres" id="profile"]
+[ext_resource type="PackedScene" uid="uid://e5c45gp03mlg" path="res://scenes/effects/surface_marks/surface_mark.tscn" id="base"]
+[ext_resource type="Resource" uid="uid://b0vbsdqsucpf3" path="res://scenes/effects/surface_marks/wet.tres" id="profile"]
 [ext_resource type="Script" uid="uid://nohg22ag2fto" path="res://scenes/effects/surface_marks/CameraSheen.cs" id="sheen"]
 
 [node name="SurfaceMark" unique_id=1193743934 instance=ExtResource("base")]

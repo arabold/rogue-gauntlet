@@ -1,32 +1,28 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://bsk2g2m2vsbf2"]
 
-[ext_resource type="PackedScene" path="res://scenes/magic/missile/magic_missile.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://w3ju8bhlu1j1" path="res://scenes/magic/missile/magic_missile.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://dfsw3j2c6xlbw" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
 [ext_resource type="PackedScene" path="res://scenes/magic/missile/magic_missile_impact_air.tscn" id="impact"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="ribbon_shader"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_wind_ramp.tres" id="ramp"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_wind_spark_life.tres" id="spark_life"]
+[ext_resource type="Texture2D" uid="uid://ctgvbqk2buqxs" path="res://scenes/magic/air/toon_wind_ramp.tres" id="ramp"]
+[ext_resource type="Shader" uid="uid://djex58hc8277j" path="res://scenes/magic/shared/toon/toon_ribbon_glow.gdshader" id="ribbon_shader"]
+[ext_resource type="Texture2D" uid="uid://csubnqrjo5f3k" path="res://scenes/magic/air/toon_wind_spark_life.tres" id="spark_life"]
 
 [sub_resource type="ShaderMaterial" id="core_material"]
+render_priority = 0
 shader = ExtResource("core_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("ramp")
 shader_parameter/brightness = 3.8
 shader_parameter/noise_scale = 4.0
+shader_parameter/flow_speed = 2.2
 shader_parameter/pulse = 0.0
 shader_parameter/heat_bias = 0.3
-
-[sub_resource type="ShaderMaterial" id="ribbon_material"]
-render_priority = -1
-shader = ExtResource("ribbon_shader")
-shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/color_ramp = ExtResource("ramp")
-shader_parameter/brightness = 2.6
-shader_parameter/heat_bias = 0.22
-shader_parameter/opacity = 0.95
+shader_parameter/effect_fade = 1.0
 
 [sub_resource type="ParticleProcessMaterial" id="garnish_process"]
-particle_flag_align_y = false
 direction = Vector3(0, 0, 1)
 spread = 90.0
 initial_velocity_min = 1.2
@@ -35,6 +31,21 @@ gravity = Vector3(0, 0, 0)
 scale_min = 0.75
 scale_max = 1.25
 color_ramp = ExtResource("spark_life")
+
+[sub_resource type="ShaderMaterial" id="ribbon_material"]
+render_priority = -1
+shader = ExtResource("ribbon_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/brightness = 2.6
+shader_parameter/heat_bias = 0.22
+shader_parameter/opacity = 0.95
+shader_parameter/effect_fade = 1.0
+shader_parameter/animation_speed = 1.0
+shader_parameter/closed_loop = false
 
 [node name="MagicMissileAir" instance=ExtResource("base")]
 ImpactEffectScene = ExtResource("impact")

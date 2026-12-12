@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=4 uid="uid://se52qjc81s2u"]
+[gd_scene format=4 uid="uid://se52qjc81s2u"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s7oxd"]
 resource_name = "Metal"
@@ -108,7 +108,7 @@ mesh = SubResource("ArrayMesh_ebjuh")
 skeleton = NodePath("")
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.63013, 0.86650, 0)
+position = Vector3(-0.63013, 0.8665, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
 position = Vector3(-0.63013, 1.24878, 0)

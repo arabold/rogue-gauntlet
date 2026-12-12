@@ -1,6 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://t4klq075avoh"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/graveyard/graveyard_gate.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://kdj4inj518ji" path="res://assets/custom-props/graveyard/graveyard_gate.glb" id="1_model"]
 
 [sub_resource type="BoxShape3D" id="pillar"]
 size = Vector3(0.8, 2.1, 0.8)

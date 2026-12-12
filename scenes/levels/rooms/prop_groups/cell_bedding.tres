@@ -1,26 +1,23 @@
-[gd_resource type="Resource" script_class="PropGroup" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="PropGroup" format=3 uid="uid://depvuj54up81p"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bedroll.tres" id="2_bedroll"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bed.tres" id="3_bed"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="4_PropGroupMem"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="5_small_box"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="6_hay_bale"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="7_bucket"]
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
+[ext_resource type="Resource" uid="uid://b4yfgwvne63k3" path="res://scenes/levels/rooms/props/furniture/bedroll.tres" id="2_bedroll"]
+[ext_resource type="Resource" uid="uid://bk6vvfeudperi" path="res://scenes/levels/rooms/props/furniture/bed.tres" id="3_bed"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="4_PropGroupMem"]
+[ext_resource type="Resource" uid="uid://b88xlql0dy7e0" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="5_small_box"]
+[ext_resource type="Resource" uid="uid://jv5nmaeq6wd8" path="res://scenes/levels/rooms/props/storage/hay_bale.tres" id="6_hay_bale"]
+[ext_resource type="Resource" uid="uid://cj1i51l853vy8" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="7_bucket"]
 
 [sub_resource type="Resource" id="PropGroupMember_1"]
 script = ExtResource("4_PropGroupMem")
 Options = [ExtResource("5_small_box"), ExtResource("7_bucket")]
-Offset = Vector3(1.5, 0.0, 0.95)
+Offset = Vector3(1.5, 0, 0.95)
 Chance = 0.35
-QuarterTurns = 0
 metadata/_custom_type_script = ExtResource("4_PropGroupMem")
 
 [resource]
 script = ExtResource("1_PropGroup")
-Id = "cell_bedding"
-Weight = 1.0
 Anchor = [ExtResource("2_bedroll"), ExtResource("3_bed"), ExtResource("6_hay_bale")]
 Members = [SubResource("PropGroupMember_1")]
-MirrorChance = 0.5
+Id = "cell_bedding"
 metadata/_custom_type_script = ExtResource("1_PropGroup")

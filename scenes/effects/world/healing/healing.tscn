@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dwihe3ejmig1s"]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://sghugbuau0h1" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
 
 [node name="Healing" instance=ExtResource("base")]
 Tint = Color(1, 0.14, 0.22, 1)

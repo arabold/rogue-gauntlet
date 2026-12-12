@@ -1,17 +1,12 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://cjhvxnitrbnta"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
-[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
-[ext_resource type="Script" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="habitat"]
-[ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_combat.tres" id="combat"]
-[ext_resource type="Resource" path="res://scenes/world/tags/rooms/graves.tres" id="tag_room_graves"]
-[ext_resource type="Resource" path="res://scenes/world/tags/rooms/crypt.tres" id="tag_room_crypt"]
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" uid="uid://dckeskcwni8ks" path="res://scenes/enemies/undead/ghost_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" uid="uid://g7d7ohpdyw6o" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="habitat"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
-
-[sub_resource type="Resource" id="haunt"]
-script = ExtResource("habitat")
-PreferredRoomTags = [ExtResource("tag_room_graves"), ExtResource("tag_room_crypt")]
-PreferredRoomChance = 0.6
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/crypt.tres" id="tag_room_crypt"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/graves.tres" id="tag_room_graves"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -23,6 +18,11 @@ RoamRadius = 5.0
 SearchDuration = 8.0
 DyingActionDuration = 1.5
 
+[sub_resource type="Resource" id="haunt"]
+script = ExtResource("habitat")
+PreferredRoomTags = [ExtResource("tag_room_graves"), ExtResource("tag_room_crypt")]
+PreferredRoomChance = 0.6
+
 [resource]
 script = ExtResource("definition")
 Id = "ghost"
@@ -30,11 +30,11 @@ DisplayName = "Ghost"
 Archetype = 1
 BalanceDepth = 8.0
 SpeedScale = 0.7
+ThreatLevel = 0.61
 SpawnProfile = SubResource("haunt")
-Loot = ExtResource("loot")
-Behavior = SubResource("behavior")
 MaxHealth = 18.0
 MoveSpeed = 3.5
 FireResistance = -0.5
 WaterResistance = 0.5
-ThreatLevel = 0.61
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")

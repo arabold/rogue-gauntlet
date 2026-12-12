@@ -1,10 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://22xaaowrj1t3"]
 
-[ext_resource type="Script" path="res://scenes/debug/recording/ShotRecorder.cs" id="1_recorder"]
-[ext_resource type="PackedScene" path="res://scenes/main/main.tscn" id="2_floor"]
+[ext_resource type="Script" uid="uid://31idcmc28im8" path="res://scenes/debug/recording/ShotRecorder.cs" id="1_recorder"]
+[ext_resource type="PackedScene" uid="uid://ds1fgmaafnkkj" path="res://scenes/main/main.tscn" id="2_floor"]
 [ext_resource type="PackedScene" path="res://scenes/debug/rooms/room_generation_harness.tscn" id="3_room"]
-[ext_resource type="PackedScene" path="res://scenes/debug/combat/combat_harness.tscn" id="4_arena"]
-[ext_resource type="PackedScene" path="res://scenes/debug/maps/map_generation_harness.tscn" id="5_map"]
+[ext_resource type="PackedScene" uid="uid://cm078mis4nj2k" path="res://scenes/debug/combat/combat_harness.tscn" id="4_arena"]
+[ext_resource type="PackedScene" uid="uid://d0mlba13kh5tp" path="res://scenes/debug/maps/map_generation_harness.tscn" id="5_map"]
 
 [node name="ShotRecorder" type="Node"]
 script = ExtResource("1_recorder")

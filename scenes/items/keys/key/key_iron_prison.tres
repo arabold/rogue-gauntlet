@@ -1,16 +1,14 @@
-[gd_resource type="Resource" script_class="KeyItem" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="KeyItem" format=3 uid="uid://bxi7mts61hw4t"]
 
 [ext_resource type="PackedScene" path="res://scenes/items/keys/key/key_iron_prison.tscn" id="1_scene"]
-[ext_resource type="Script" path="res://scenes/items/KeyItem.cs" id="2_script"]
+[ext_resource type="Script" uid="uid://3hmjisbwsvym" path="res://scenes/items/KeyItem.cs" id="2_script"]
 
 [resource]
 script = ExtResource("2_script")
+MarkerColor = Color(0.35, 0.4, 0.45, 1)
 Name = "Rusty Iron Prison Key"
 Scene = ExtResource("1_scene")
 Value = 75
-ShowInInventory = true
 IsStackable = true
 MaxStackSize = 20
-IsQuestItem = false
 metadata/_custom_type_script = ExtResource("2_script")
-MarkerColor = Color(0.35, 0.4, 0.45, 1)

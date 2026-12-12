@@ -1,16 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bhwkpmqkdxqvm"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/troll/troll.glb" id="2_glb"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/troll/club_troll.glb" id="club"]
+[ext_resource type="PackedScene" uid="uid://omjn767dr2jh" path="res://assets/custom-monsters/troll/troll.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/troll/troll_animation.tres" id="attack_animation_profile"]
+[ext_resource type="PackedScene" uid="uid://bfwwxvpnubiqt" path="res://assets/custom-monsters/troll/club_troll.glb" id="club"]
+[ext_resource type="Resource" uid="uid://dmv8tce5y77fd" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/troll/troll_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://d0qpg86wmwr0" path="res://scenes/enemies/locomotion/large_walk_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" uid="uid://dublkpoog4q7i" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/troll/troll_poise.tres" id="poise_definition"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/large_walk_locomotion.tres" id="locomotion"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.9
@@ -101,5 +101,4 @@ Profile = ExtResource("movement_profile")
 position = Vector3(0, 2.85, -0.8)
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/Model/TrollRig/Skeleton3D/ClubHand/Club"]

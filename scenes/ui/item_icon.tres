@@ -1,6 +1,8 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://d27s2e0rk2e27"]
 
-[ext_resource type="Shader" path="res://scenes/ui/item_icon.gdshader" id="1_shader"]
+[ext_resource type="Shader" uid="uid://tpnxh7t3nmo1" path="res://scenes/ui/item_icon.gdshader" id="1_shader"]
 
 [resource]
 shader = ExtResource("1_shader")
+shader_parameter/halo_color = Color(0.04, 0.025, 0.015, 0.9)
+shader_parameter/halo_radius = 11.0

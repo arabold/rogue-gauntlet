@@ -1,9 +1,12 @@
-[gd_resource type="Resource" script_class="FloorProfile" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="FloorProfile" format=3 uid="uid://uxh0hwki3lu6"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/levels/generators/layouts/SparseRoomLayout.cs" id="layout"]
-[ext_resource type="Script" path="res://scenes/levels/generators/connectors/MineCorridorConnector.cs" id="connector"]
-[ext_resource type="Resource" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
+[ext_resource type="Resource" uid="uid://gqn4pv768di3" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
+[ext_resource type="Script" uid="uid://uqbro37krwcg" path="res://scenes/levels/generators/connectors/MineCorridorConnector.cs" id="connector"]
+[ext_resource type="Script" uid="uid://c5j7du6t58exy" path="res://scenes/levels/generators/layouts/SparseRoomLayout.cs" id="layout"]
+[ext_resource type="Script" uid="uid://bvpmgxmj66rmo" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
+
+[sub_resource type="Resource" id="MineCorridorConnector"]
+script = ExtResource("connector")
 
 [sub_resource type="Resource" id="SparseRoomLayout"]
 script = ExtResource("layout")
@@ -11,9 +14,6 @@ MinDedicatedRooms = 4
 MaxDedicatedRooms = 6
 MinRoomGap = 4
 MinExitDistance = 20
-
-[sub_resource type="Resource" id="MineCorridorConnector"]
-script = ExtResource("connector")
 
 [resource]
 script = ExtResource("profile")

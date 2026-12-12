@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://hgdxtpk7nlr5"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_u7kdf"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-skeletons/Skeleton_Mage.glb" id="mage_model"]
-[ext_resource type="Resource" path="res://scenes/attacks/animation_profiles/skeleton_mage.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://cqged1qlva5u2" path="res://scenes/attacks/animation_profiles/skeleton_mage.tres" id="attack_animation_profile"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://bvl64ddsg1hjh" path="res://scenes/enemies/skeleton/skeleton_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="PackedScene" uid="uid://vxgn00yjqifi" path="res://assets/kaykit-skeletons/Skeleton_Mage.glb" id="mage_model"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_definition.tres" id="monster_definition"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_poise.tres" id="poise_definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/skeleton/skeleton_locomotion.tres" id="locomotion"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_fv4r8"]
 radius = 0.75
@@ -31,10 +31,8 @@ Poise = NodePath("../PoiseComponent")
 shape = SubResource("CapsuleShape3D_fv4r8")
 
 [node name="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_m4sjw")
-
-[editable path="Pivot/Model"]
 
 [node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
@@ -50,3 +48,5 @@ ActionGate = NodePath("../ActorActionGateComponent")
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+
+[editable path="Pivot/Model"]

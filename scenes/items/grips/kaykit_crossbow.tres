@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponGrip" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WeaponGrip" format=3 uid="uid://dov6yuyrigf2x"]
 
-[ext_resource type="Script" path="res://scenes/items/WeaponGrip.cs" id="grip"]
+[ext_resource type="Script" uid="uid://cm4l2istrd1ta" path="res://scenes/items/WeaponGrip.cs" id="grip"]
 
 [resource]
 script = ExtResource("grip")
-Bone = &"handslot.r"
 Transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.104628, -0.010374, 0)

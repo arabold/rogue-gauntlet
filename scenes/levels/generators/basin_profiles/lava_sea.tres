@@ -1,19 +1,18 @@
-[gd_resource type="Resource" script_class="BasinProfile" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="BasinProfile" format=3 uid="uid://blasm1if0gugr"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/BasinProfile.cs" id="basin_profile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined.tres" id="island_floor"]
+[ext_resource type="Script" uid="uid://dwgby8n7or70w" path="res://scenes/levels/generators/BasinProfile.cs" id="basin_profile"]
 [ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="floor_library"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="prop_boulders"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/statue_broken.tres" id="prop_statue"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar_broken.tres" id="prop_pillar"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones_ruined.tres" id="island_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="prop_bones"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble_boulders.tres" id="prop_boulders"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar_broken.tres" id="prop_pillar"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/statue_broken.tres" id="prop_statue"]
 
 [resource]
 script = ExtResource("basin_profile")
 Kind = 2
 IslandFloor = ExtResource("island_floor")
 Library = ExtResource("floor_library")
-SpawnWaterMonsters = false
 Center = PackedStringArray("floor_lava_center_A", "floor_lava_center_B")
 Edge = PackedStringArray("floor_lava_edge_A", "floor_lava_edge_B", "floor_lava_edge_C")
 Corner = PackedStringArray("floor_lava_corner_A", "floor_lava_corner_B", "floor_lava_corner_C")

@@ -1,23 +1,23 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3 uid="uid://cswse6y12l2ju"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Script" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
-[ext_resource type="Shader" path="res://scenes/magic/arcane/possession_wave.gdshader" id="wave_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_possession_ramp.tres" id="ramp"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
+[ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_possession_ramp.tres" id="ramp"]
+[ext_resource type="Script" uid="uid://bpjtlou7q4rfa" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
 [ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_possession_spark_life.tres" id="spark_life"]
-
-[sub_resource type="Resource" id="wave_front"]
-script = ExtResource("wave_front_script")
-Start = 0.05
-End = 1.0
-Power = 1.6
-TravelFraction = 0.55
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
+[ext_resource type="Shader" uid="uid://c1is7qqg1l833" path="res://scenes/magic/arcane/possession_wave.gdshader" id="wave_shader"]
 
 [sub_resource type="ShaderMaterial" id="wave_material"]
+render_priority = 0
 shader = ExtResource("wave_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/wave_front = 0.0
+shader_parameter/wave_edge = 0.9
+shader_parameter/effect_fade = 1.0
 shader_parameter/brightness = 1.1
 
 [sub_resource type="PlaneMesh" id="plane"]
@@ -29,8 +29,8 @@ emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.4
 emission_ring_radius = 4.2
 emission_ring_inner_radius = 0.6
+emission_ring_cone_angle = 90.0
 direction = Vector3(0, 1, 0)
-spread = 45.0
 initial_velocity_min = 0.8
 initial_velocity_max = 2.0
 gravity = Vector3(0, 0.5, 0)
@@ -40,6 +40,12 @@ color_ramp = ExtResource("spark_life")
 
 [sub_resource type="QuadMesh" id="mote_quad"]
 size = Vector2(0.14, 0.14)
+
+[sub_resource type="Resource" id="wave_front"]
+script = ExtResource("wave_front_script")
+Start = 0.05
+Power = 1.6
+TravelFraction = 0.55
 
 [node name="PossessionRing" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")

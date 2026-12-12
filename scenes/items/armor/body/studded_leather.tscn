@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dpnj68q38iham"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/studded_leather.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://ctrvi7eb32d0o" path="res://assets/custom-items/armor/body/studded_leather.glb" id="model"]
 
 [node name="StuddedLeather" type="Node3D"]
 

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ThreatProfile" format=3]
+[gd_resource type="Resource" script_class="ThreatProfile" format=3 uid="uid://bqnrl4loln07v"]
 
-[ext_resource type="Script" path="res://scenes/levels/encounters/ThreatProfile.cs" id="script"]
+[ext_resource type="Script" uid="uid://v4a6hefgm065" path="res://scenes/levels/encounters/ThreatProfile.cs" id="script"]
 
 [resource]
 script = ExtResource("script")

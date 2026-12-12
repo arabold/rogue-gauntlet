@@ -1,24 +1,21 @@
-[gd_resource type="Resource" script_class="Armor" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Armor" format=3 uid="uid://xlc06smquk3u"]
 
-[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/items/armor/body/ranger_coat.tscn" id="scene"]
-[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/ranger_coat.glb" id="worn"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_lkjqk"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/body/ranger_coat.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" uid="uid://bpc5pkr36vhsg" path="res://assets/custom-heroes/armor/ranger_coat.glb" id="worn"]
 
 [resource]
 script = ExtResource("script")
 Weight = 0
-Tier = 1
+WornScene = ExtResource("worn")
+HiddenModelParts = PackedStringArray("Arms", "Legs")
+ArmorPoints = 2
+SpeedModifier = 1.05
 ValidSlots = 2
 RollTable = ExtResource("roll_table")
 Name = "Ranger Coat"
 Scene = ExtResource("scene")
-WornScene = ExtResource("worn")
-HiddenModelParts = PackedStringArray("Arms", "Legs")
 Value = 200
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
-ArmorPoints = 2
-SpeedModifier = 1.05
 metadata/_custom_type_script = ExtResource("script")

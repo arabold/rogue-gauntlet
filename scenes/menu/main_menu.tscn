@@ -1,14 +1,14 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://nqwmvf6stq5b"]
 
-[ext_resource type="Script" path="res://scenes/menu/MainMenu.cs" id="1_menu"]
+[ext_resource type="Script" uid="uid://dsxeejuio3xwm" path="res://scenes/menu/MainMenu.cs" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/menu/stage/menu_stage.tscn" id="2_stage"]
-[ext_resource type="PackedScene" uid="uid://ccharpaneltscn1" path="res://scenes/menu/character_panel.tscn" id="3_hero"]
+[ext_resource type="PackedScene" uid="uid://cl2qbs86d1b37" path="res://scenes/menu/character_panel.tscn" id="3_hero"]
 [ext_resource type="PackedScene" path="res://scenes/ui/death_screen.tscn" id="4_death"]
-[ext_resource type="Resource" uid="uid://ccharcatalog001" path="res://scenes/player/classes/character_catalog.tres" id="5_catalog"]
+[ext_resource type="Resource" uid="uid://cl2dby457o0g7" path="res://scenes/player/classes/character_catalog.tres" id="5_catalog"]
 [ext_resource type="PackedScene" path="res://scenes/menu/run_card.tscn" id="6_card"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/header_band.png" id="7_band"]
+[ext_resource type="Texture2D" uid="uid://d2os5jjj7o1je" path="res://assets/ui-kit/header_band.png" id="7_band"]
 [ext_resource type="PackedScene" path="res://scenes/ui/confirm_dialog.tscn" id="8_confirm"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/title_logo.png" id="9_logo"]
+[ext_resource type="Texture2D" uid="uid://cs0nwjyco8hoh" path="res://assets/ui-kit/title_logo.png" id="9_logo"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
 offsets = PackedFloat32Array(0, 0.45, 1)

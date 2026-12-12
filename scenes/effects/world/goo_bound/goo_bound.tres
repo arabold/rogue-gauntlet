@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="WorldEffectDefinition" load_steps=3 format=3]
-[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[gd_resource type="Resource" script_class="WorldEffectDefinition" format=3 uid="uid://cm37c0xigbl2x"]
+
 [ext_resource type="PackedScene" path="res://scenes/effects/world/goo_bound/goo_bound.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+
 [resource]
 resource_name = "Goo-bound"
 script = ExtResource("script")

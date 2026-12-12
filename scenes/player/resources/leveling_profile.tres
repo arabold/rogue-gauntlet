@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="LevelingProfile" format=3]
+[gd_resource type="Resource" script_class="LevelingProfile" format=3 uid="uid://dsvqvgtysphcl"]
 
-[ext_resource type="Script" path="res://scenes/player/resources/LevelingProfile.cs" id="script"]
+[ext_resource type="Script" uid="uid://bn4vaqyusywwb" path="res://scenes/player/resources/LevelingProfile.cs" id="script"]
 
 [resource]
 script = ExtResource("script")

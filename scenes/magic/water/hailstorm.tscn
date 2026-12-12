@@ -1,22 +1,25 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene format=3 uid="uid://ewmrwtmj0x58"]
 
-[ext_resource type="Script" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Script" path="res://scenes/magic/water/HailstormVisual.cs" id="storm"]
-[ext_resource type="Shader" path="res://scenes/magic/water/hail_frost.gdshader" id="frost_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/water/hail_shard.gdshader" id="shard_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/water/hail_mark.gdshader" id="mark_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
-[ext_resource type="Material" path="res://scenes/magic/shared/clouds/frozen_mist_cloud.tres" id="frozen_cloud"]
-[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
-[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
+[ext_resource type="Texture2D" uid="uid://w58eavv4rsdm" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
+[ext_resource type="Texture2D" uid="uid://b10ruuy38bg8y" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
+[ext_resource type="Shader" uid="uid://c383c4icw4k8k" path="res://scenes/magic/water/hail_frost.gdshader" id="frost_shader"]
+[ext_resource type="Material" uid="uid://bbagkne8i418h" path="res://scenes/magic/shared/clouds/frozen_mist_cloud.tres" id="frozen_cloud"]
+[ext_resource type="Texture2D" uid="uid://d0agnied3mlqp" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
+[ext_resource type="Shader" uid="uid://4brjg77e4pk4" path="res://scenes/magic/water/hail_mark.gdshader" id="mark_shader"]
+[ext_resource type="Material" uid="uid://dia3x2krrpqns" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" uid="uid://1ymhntf8q7qm" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
+[ext_resource type="Shader" uid="uid://g31fe3mj0qfm" path="res://scenes/magic/water/hail_shard.gdshader" id="shard_shader"]
+[ext_resource type="Texture2D" uid="uid://caarfli5qlpsq" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
+[ext_resource type="Script" uid="uid://dkktqdw3raug5" path="res://scenes/magic/water/HailstormVisual.cs" id="storm"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [sub_resource type="ShaderMaterial" id="frost_material"]
 render_priority = -1
 shader = ExtResource("frost_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("ice_ramp")
 shader_parameter/progress = 0.0
 shader_parameter/effect_fade = 1.0
@@ -45,13 +48,23 @@ color_ramp = ExtResource("spark_life")
 size = Vector2(0.08, 0.08)
 
 [sub_resource type="ShaderMaterial" id="shard_material"]
+render_priority = 0
 shader = ExtResource("shard_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/effect_fade = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/core_color = Color(0.95, 0.99, 1, 1)
 shader_parameter/mist_color = Color(0.26, 0.68, 0.98, 1)
 shader_parameter/deep_color = Color(0.06, 0.35, 0.8, 1)
 shader_parameter/emission = 1.25
+
+[sub_resource type="ParticleProcessMaterial" id="shard_process"]
+particle_flag_align_y = true
+gravity = Vector3(0, 0, 0)
+sub_emitter_mode = 2
+sub_emitter_amount_at_end = 24
 
 [sub_resource type="CylinderMesh" id="shard_mesh"]
 top_radius = 0.04
@@ -62,24 +75,22 @@ rings = 1
 cap_top = false
 cap_bottom = false
 
-[sub_resource type="ParticleProcessMaterial" id="shard_process"]
-particle_flag_align_y = true
-gravity = Vector3(0, 0, 0)
-sub_emitter_mode = 2
-sub_emitter_amount_at_end = 24
-
 [sub_resource type="ShaderMaterial" id="mark_material"]
+render_priority = 0
 shader = ExtResource("mark_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("ice_ramp")
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/impact_at = 0.45
 shader_parameter/effect_fade = 1.0
 
-[sub_resource type="PlaneMesh" id="mark_mesh"]
-size = Vector2(2.4, 2.4)
-
 [sub_resource type="ParticleProcessMaterial" id="mark_process"]
 gravity = Vector3(0, 0, 0)
+
+[sub_resource type="PlaneMesh" id="mark_mesh"]
+size = Vector2(2.4, 2.4)
 
 [sub_resource type="ParticleProcessMaterial" id="shatter_process"]
 direction = Vector3(0, 1, 0)
@@ -99,12 +110,12 @@ size = Vector2(0.13, 0.13)
 [sub_resource type="ParticleProcessMaterial" id="frozen_fog_process"]
 emission_shape = 3
 emission_box_extents = Vector3(3.6, 0.3, 3.6)
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0.4, 0.05, 0.2)
 spread = 65.0
 initial_velocity_min = 0.3
 initial_velocity_max = 0.8
-angle_min = -180.0
-angle_max = 180.0
 gravity = Vector3(0, -0.15, 0)
 tangential_accel_min = 0.8
 tangential_accel_max = 1.6

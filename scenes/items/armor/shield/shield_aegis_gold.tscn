@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ccpgulyq64cjm"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/shield/shield_aegis_gold.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://bqi8xd7fp0ldj" path="res://assets/custom-items/armor/shield/shield_aegis_gold.glb" id="1_glb"]
 
 [node name="ShieldAegisGold" type="Node3D"]
 

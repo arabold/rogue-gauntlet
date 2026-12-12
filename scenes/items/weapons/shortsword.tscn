@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=4 uid="uid://bvbseceiyudbr"]
+[gd_scene format=4 uid="uid://bvbseceiyudbr"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3exbu"]
 resource_name = "Stone"

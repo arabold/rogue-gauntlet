@@ -1,60 +1,60 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://cptb1xa51gsmt"]
 
-[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_eiq70"]
+[ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_lmptl"]
+[ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_1dx3q"]
+[ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="PackedScene" uid="uid://t0dsyl1jki73" path="res://scenes/attacks/javelin_projectile.tscn" id="javelin"]
 [ext_resource type="Resource" path="res://scenes/enemies/orc/orc_spearman_movement.tres" id="movement"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/javelin_projectile.tscn" id="javelin"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/thrust.tres" id="thrust"]
+[ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/shooter_tactics.tres" id="tactics"]
+[ext_resource type="Resource" uid="uid://ddtawwg0q3vsw" path="res://scenes/attacks/melee_profiles/thrust.tres" id="thrust"]
 
 [sub_resource type="Resource" id="throw_attack"]
 script = ExtResource("attack")
-IsRanged = true
+HitWindowStart = 0.5
 DefenseTraits = 3
+IsRanged = true
 ProjectileScene = ExtResource("javelin")
-ProjectileSpeed = 15.0
 ProjectileAimLockDuration = 0.3
 Range = 18.0
-HitWindowStart = 0.5
-PoiseDamage = 10.0
 Commit = 0.5
 
 [sub_resource type="Resource" id="throw"]
 resource_name = "Javelin throw"
 script = ExtResource("action")
-Cooldown = 3.2
-MinimumRange = 3.0
-MaximumRange = 13.0
-RiposteEligible = true
 Attack = SubResource("throw_attack")
+RiposteEligible = true
 Style = &"javelin.throw"
 Duration = 1.26
 MinDamage = 5.0
 MaxDamage = 11.0
+Cooldown = 3.2
+MinimumRange = 3.0
+MaximumRange = 13.0
 
 [sub_resource type="Resource" id="stab_attack"]
 script = ExtResource("attack")
 MeleeContact = ExtResource("thrust")
 PoiseDamage = 12.0
+Commit = 0.5
 HitStopDuration = 0.04
 FacingLockLead = 0.12
 WindUpTurnRate = 300.0
-Commit = 0.5
 
 [sub_resource type="Resource" id="stab"]
 resource_name = "Spear stab"
 script = ExtResource("action")
-Cooldown = 2.4
-MaximumRange = 3.0
 Attack = SubResource("stab_attack")
 Style = &"spear.stab"
 Duration = 1.3
 MinDamage = 4.5
 MaxDamage = 8.0
+Cooldown = 2.4
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = [SubResource("throw"), SubResource("stab")]
+Actions = Array[ExtResource("1_eiq70")]([SubResource("throw"), SubResource("stab")])

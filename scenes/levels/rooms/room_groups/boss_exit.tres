@@ -1,19 +1,15 @@
-[gd_resource type="Resource" script_class="RoomGroup" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="RoomGroup" format=3 uid="uid://c5wcj1jvuicd8"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomGroup.cs" id="1_RoomGroup"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomGroupMember.cs" id="2_RoomGroupMem"]
+[ext_resource type="Script" uid="uid://c2q0yaogbm37p" path="res://scenes/levels/generators/assembly/RoomGroup.cs" id="1_RoomGroup"]
+[ext_resource type="Script" uid="uid://bdiavk7o4gb5r" path="res://scenes/levels/generators/assembly/RoomGroupMember.cs" id="2_RoomGroupMem"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/gatekeeper_hall.tres" id="gatekeeper_hall"]
 
 [sub_resource type="Resource" id="RoomGroupMember_boss"]
 script = ExtResource("2_RoomGroupMem")
 Options = [ExtResource("gatekeeper_hall")]
-AttachToIndex = -1
 SlotId = "boss"
 MustTraverse = true
-AllowExternalDoorways = true
 AllowSecretDoors = false
-DoorChanceOverride = -1.0
-ReserveAccess = false
 metadata/_custom_type_script = ExtResource("2_RoomGroupMem")
 
 [sub_resource type="Resource" id="RoomGroupMember_exit"]
@@ -21,7 +17,6 @@ script = ExtResource("2_RoomGroupMem")
 PoolSlot = 2
 AttachToIndex = 0
 SlotId = "exit"
-MustTraverse = false
 AllowExternalDoorways = false
 AllowSecretDoors = false
 DoorChanceOverride = 1.0
@@ -30,8 +25,7 @@ metadata/_custom_type_script = ExtResource("2_RoomGroupMem")
 
 [resource]
 script = ExtResource("1_RoomGroup")
-Id = "boss_exit"
-Weight = 1.0
 Members = [SubResource("RoomGroupMember_boss"), SubResource("RoomGroupMember_exit")]
 Attempts = 8
+Id = "boss_exit"
 metadata/_custom_type_script = ExtResource("1_RoomGroup")

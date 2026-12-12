@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="WorldTag" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WorldTag" format=3 uid="uid://bkhkjnd8qqiyp"]
 
-[ext_resource type="Script" path="res://scenes/world/WorldTag.cs" id="1_tag"]
+[ext_resource type="Script" uid="uid://cpks3vpiiwivh" path="res://scenes/world/WorldTag.cs" id="1_tag"]
 
 [resource]
 script = ExtResource("1_tag")
 Id = "sewer"
-Kind = 0

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dnv3keqavx03f"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/amulet/amulet_wood_druid_talisman.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://dj2081xhi7u4q" path="res://assets/custom-items/jewelry/amulet/amulet_wood_druid_talisman.glb" id="1_glb"]
 
 [node name="AmuletWoodDruidTalisman" type="Node3D"]
 

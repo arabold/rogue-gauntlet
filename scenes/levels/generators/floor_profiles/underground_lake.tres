@@ -1,25 +1,16 @@
-[gd_resource type="Resource" script_class="FloorProfile" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="FloorProfile" format=3 uid="uid://btuv4ql0um0i0"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/levels/generators/layouts/UndergroundLakeLayout.cs" id="layout"]
-[ext_resource type="Script" path="res://scenes/levels/generators/connectors/BasinCorridorConnector.cs" id="connector"]
-[ext_resource type="Resource" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
-[ext_resource type="Resource" path="res://scenes/levels/generators/basin_profiles/underground_lake.tres" id="basin"]
-
-[sub_resource type="Resource" id="UndergroundLakeLayout"]
-script = ExtResource("layout")
-LakeCoverage = 0.46
-MinLakeRooms = 1
-MaxLakeRooms = 3
-MinShoreRooms = 3
-MaxShoreRooms = 5
-RoomBuffer = 2
+[ext_resource type="Resource" uid="uid://gqn4pv768di3" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
+[ext_resource type="Resource" uid="uid://btubdxgqy7hbp" path="res://scenes/levels/generators/basin_profiles/underground_lake.tres" id="basin"]
+[ext_resource type="Script" uid="uid://ddidpndqpkvys" path="res://scenes/levels/generators/connectors/BasinCorridorConnector.cs" id="connector"]
+[ext_resource type="Script" uid="uid://dhn0y6wp55cvg" path="res://scenes/levels/generators/layouts/UndergroundLakeLayout.cs" id="layout"]
+[ext_resource type="Script" uid="uid://bvpmgxmj66rmo" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
 
 [sub_resource type="Resource" id="BasinCorridorConnector"]
 script = ExtResource("connector")
-LoopFraction = 0.3
-DeadEndCount = 3
-DeadEndLength = 4
+
+[sub_resource type="Resource" id="UndergroundLakeLayout"]
+script = ExtResource("layout")
 
 [resource]
 script = ExtResource("profile")

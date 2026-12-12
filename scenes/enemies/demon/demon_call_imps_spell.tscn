@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bp50jrmyg5aak"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/SummonSpell.cs" id="spell"]
-[ext_resource type="Script" path="res://scenes/magic/shared/SummonProfile.cs" id="profile"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/demon/imp_summoned.tscn" id="imp"]
+[ext_resource type="Script" uid="uid://j8kpty62m3y7" path="res://scenes/magic/shared/SummonProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://bkf5ssfg2nj61" path="res://scenes/magic/shared/SummonSpell.cs" id="spell"]
 
 [sub_resource type="Resource" id="summon_profile"]
 resource_name = "Call Imps"

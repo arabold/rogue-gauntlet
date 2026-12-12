@@ -1,22 +1,22 @@
-[gd_resource type="Resource" script_class="FloorProfile" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="FloorProfile" format=3 uid="uid://dovhg0sn5opu3"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/levels/generators/layouts/CourtyardRoomLayout.cs" id="layout"]
-[ext_resource type="Script" path="res://scenes/levels/generators/connectors/AStarCorridorConnector.cs" id="connector"]
-[ext_resource type="Resource" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/nave.tres" id="nave"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/side_chapel.tres" id="side_chapel"]
+[ext_resource type="Resource" uid="uid://gqn4pv768di3" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/chapel.tres" id="chapel"]
+[ext_resource type="Script" uid="uid://he7ib5c3gsey" path="res://scenes/levels/generators/connectors/AStarCorridorConnector.cs" id="connector"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/crypt.tres" id="crypt"]
+[ext_resource type="Script" uid="uid://daj0yli3wvx8v" path="res://scenes/levels/generators/layouts/CourtyardRoomLayout.cs" id="layout"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/library.tres" id="library"]
-
-[sub_resource type="Resource" id="CourtyardRoomLayout"]
-script = ExtResource("layout")
-SideRooms = [ExtResource("side_chapel"), ExtResource("chapel"), ExtResource("crypt"), ExtResource("library")]
-Center = ExtResource("nave")
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/nave.tres" id="nave"]
+[ext_resource type="Script" uid="uid://bvpmgxmj66rmo" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/room_types/side_chapel.tres" id="side_chapel"]
 
 [sub_resource type="Resource" id="AStarCorridorConnector"]
 script = ExtResource("connector")
+
+[sub_resource type="Resource" id="CourtyardRoomLayout"]
+script = ExtResource("layout")
+Center = ExtResource("nave")
+SideRooms = [ExtResource("side_chapel"), ExtResource("chapel"), ExtResource("crypt"), ExtResource("library")]
 
 [resource]
 script = ExtResource("profile")

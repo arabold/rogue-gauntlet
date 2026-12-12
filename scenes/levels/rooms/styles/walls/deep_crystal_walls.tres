@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="WallStyle" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="WallStyle" format=3 uid="uid://d0fk8wmm20njr"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_wallstyle"]
+[ext_resource type="Script" uid="uid://bgwmy1any6avy" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_wallstyle"]
 [ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_wallsmeshlibrary"]
 [ext_resource type="PackedScene" path="res://scenes/props/cave_door.tscn" id="3_cave_door"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
@@ -19,6 +19,8 @@ Straight = Dictionary[String, float]({
 "wall_cave_C": 1.0,
 "wall_cave_D": 1.0
 })
+Opening = "wall_cave_doorway_A"
+DoorScene = ExtResource("3_cave_door")
 Accents = Dictionary[String, float]({
 "wall_cave_crumbled_A": 0.6,
 "wall_cave_crumbled_B": 0.6,
@@ -35,6 +37,4 @@ Short = "wall_cave_junction_short_A"
 Corner = "wall_cave_corner_A"
 TSplit = "wall_cave_Tsplit_A"
 Crossing = "wall_cave_crossing_A"
-Opening = "wall_cave_doorway_A"
-DoorScene = ExtResource("3_cave_door")
 metadata/_custom_type_script = ExtResource("1_wallstyle")

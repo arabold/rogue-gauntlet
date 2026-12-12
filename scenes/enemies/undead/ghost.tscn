@@ -1,13 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c5pp1m08fj2ft"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_base.tscn" id="base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/undead/ghost.glb" id="model"]
-[ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="base"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_animation.tres" id="combat_animation"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://1cvu717cxd8t" path="res://assets/custom-monsters/undead/ghost.glb" id="model"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_poise.tres" id="poise_definition"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+
+[sub_resource type="AnimationNodeAnimation" id="dead"]
+animation = &"Dead"
+
+[sub_resource type="AnimationNodeAnimation" id="death"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="hit"]
+animation = &"Hit"
 
 [sub_resource type="AnimationNodeAnimation" id="idle"]
 animation = &"Idle"
@@ -18,21 +27,12 @@ animation = &"Glide"
 [sub_resource type="AnimationNodeTimeScale" id="glide_speed"]
 
 [sub_resource type="AnimationNodeBlendTree" id="glide"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("glide_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("glide_speed")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="hit"]
-animation = &"Hit"
-
-[sub_resource type="AnimationNodeAnimation" id="death"]
-animation = &"Death"
-
-[sub_resource type="AnimationNodeAnimation" id="dead"]
-animation = &"Dead"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="start_idle"]
 advance_mode = 2
@@ -109,7 +109,7 @@ Poise = NodePath("../PoiseComponent")
 position = Vector3(0, 0, 0)
 
 [node name="CollisionShape3D" parent="HurtBoxComponent"]
-position = Vector3(0, 1.0, 0)
+position = Vector3(0, 1, 0)
 shape = SubResource("hurt_shape")
 
 [node name="DeathComponent" parent="."]

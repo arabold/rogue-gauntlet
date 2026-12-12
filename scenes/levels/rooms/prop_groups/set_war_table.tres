@@ -1,23 +1,19 @@
-[gd_resource type="Resource" script_class="PropGroup" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="PropGroup" format=3 uid="uid://b8aqexefk0epq"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/table_medium_plain.tres" id="2_table_medium"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/tableware/war_map.tres" id="3_war_map"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="4_PropGroupMem"]
+[ext_resource type="Script" uid="uid://ocicpairc054" path="res://scenes/levels/generators/assembly/content/PropGroup.cs" id="1_PropGroup"]
+[ext_resource type="Resource" uid="uid://bjtbbxe8xg0rc" path="res://scenes/levels/rooms/props/furniture/table_medium_plain.tres" id="2_table_medium"]
+[ext_resource type="Resource" uid="uid://yk6ee3exmcl7" path="res://scenes/levels/rooms/props/tableware/war_map.tres" id="3_war_map"]
+[ext_resource type="Script" uid="uid://bcknapb327g7l" path="res://scenes/levels/generators/assembly/content/PropGroupMember.cs" id="4_PropGroupMem"]
 
 [sub_resource type="Resource" id="PropGroupMember_1"]
 script = ExtResource("4_PropGroupMem")
 Options = [ExtResource("3_war_map")]
-Offset = Vector3(0.00, 1.00, 0.00)
-Chance = 1.0
-QuarterTurns = 0
+Offset = Vector3(0, 1, 0)
 metadata/_custom_type_script = ExtResource("4_PropGroupMem")
 
 [resource]
 script = ExtResource("1_PropGroup")
-Id = "set_war_table"
-Weight = 1.0
 Anchor = [ExtResource("2_table_medium")]
 Members = [SubResource("PropGroupMember_1")]
-MirrorChance = 0.5
+Id = "set_war_table"
 metadata/_custom_type_script = ExtResource("1_PropGroup")

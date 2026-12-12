@@ -1,17 +1,16 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://cv3gfqa77x0hj"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
-[ext_resource type="Script" path="res://scenes/magic/earth/EarthSpellVisual.cs" id="script"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/earth/seismic_wave.gdshader" id="wave"]
-[ext_resource type="Shader" path="res://scenes/magic/earth/shattered_ground.gdshader" id="cracks"]
-[ext_resource type="Script" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
+[ext_resource type="Shader" uid="uid://bgohvkxppfx27" path="res://scenes/magic/earth/shattered_ground.gdshader" id="cracks"]
+[ext_resource type="Script" uid="uid://bxjgs18xooi7w" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
+[ext_resource type="Script" uid="uid://d1ru7j3sxw74k" path="res://scenes/magic/earth/EarthSpellVisual.cs" id="script"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Shader" uid="uid://bs2ct1ax7aqj7" path="res://scenes/magic/earth/seismic_wave.gdshader" id="wave"]
+[ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
 
 [sub_resource type="Resource" id="wave_front"]
 script = ExtResource("wave_front_script")
 Start = 0.08
 End = 0.86
-Power = 2.0
 TravelFraction = 0.35
 
 [node name="EarthSpellVisual" type="Node3D" node_paths=PackedStringArray("Timeline", "Fall")]
@@ -27,6 +26,7 @@ script = ExtResource("timeline")
 WaveFront = SubResource("wave_front")
 Duration = 1.0
 FadeOutStart = 0.55
+
 [node name="Fall" type="Node" parent="." node_paths=PackedStringArray("Timeline")]
 script = ExtResource("fall")
 Timeline = NodePath("../Timeline")

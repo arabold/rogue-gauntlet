@@ -1,13 +1,17 @@
-[gd_scene load_steps=3 format=3]
-[ext_resource type="Script" path="res://scenes/debug/effects/EffectHarnessNavigation.cs" id="script"]
+[gd_scene format=3 uid="uid://dxj0bgqnnqd6f"]
+
+[ext_resource type="Script" uid="uid://d1mktwln8oyog" path="res://scenes/debug/effects/EffectHarnessNavigation.cs" id="script"]
+
 [sub_resource type="Theme" id="Theme"]
 default_font_size = 18
+
 [node name="Navigation" type="CanvasLayer" node_paths=PackedStringArray("Tabs")]
 layer = 20
 script = ExtResource("script")
 Tabs = NodePath("Tabs")
 Titles = PackedStringArray("World effects", "Actor / item effects", "Scroll reading")
 ScenePaths = PackedStringArray("res://scenes/debug/effects/world_effect_harness.tscn", "res://scenes/debug/effects/actor_item_effect_preview.tscn", "res://scenes/debug/effects/runes/scroll_rune_study.tscn")
+
 [node name="Tabs" type="TabBar" parent="."]
 anchor_right = 1.0
 offset_left = 16.0

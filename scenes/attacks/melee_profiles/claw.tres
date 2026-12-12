@@ -1,14 +1,11 @@
-[gd_resource type="Resource" script_class="MeleeAttackProfile" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="MeleeAttackProfile" format=3 uid="uid://cn3u7qbvdqwlv"]
 
-[ext_resource type="Script" path="res://scenes/attacks/MeleeAttackProfile.cs" id="profile"]
 [ext_resource type="PackedScene" path="res://scenes/effects/combat/claw_slash.tscn" id="claw_slash"]
+[ext_resource type="Script" uid="uid://ciwi18ereq3i3" path="res://scenes/attacks/MeleeAttackProfile.cs" id="profile"]
 
 [resource]
 script = ExtResource("profile")
 Volume = 2
 Reach = 1.8
 Width = 1.5
-CenterHeight = 1.0
-ArcDegrees = 120
-EngagementMargin = 0.4
 ReleaseBurstScene = ExtResource("claw_slash")

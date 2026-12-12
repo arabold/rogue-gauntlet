@@ -1,5 +1,7 @@
-[gd_scene load_steps=2 format=3]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/wet_spots.tscn" id="base"]
+[gd_scene format=3 uid="uid://brnhrjyi3uw8d"]
+
+[ext_resource type="PackedScene" uid="uid://bdsqje2uy10cg" path="res://scenes/levels/lighting/atmosphere_effects/wet_spots.tscn" id="base"]
+
 [node name="WetSpots" instance=ExtResource("base")]
 MarksPerTile = 0.45
 MaximumCount = 256

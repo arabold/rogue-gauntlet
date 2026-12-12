@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cxgbh5vnv7ryw"]
 
 [ext_resource type="ArrayMesh" path="res://scenes/props/furnishings/libraries/meshes/sword_shield.res" id="sword_shield"]
 

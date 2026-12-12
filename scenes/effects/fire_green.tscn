@@ -1,18 +1,18 @@
-[gd_scene load_steps=11 format=3 uid="uid://pjohl1lsr5gy"]
+[gd_scene format=3 uid="uid://pjohl1lsr5gy"]
 
-[ext_resource type="Shader" path="res://scenes/effects/shaders/stylized_fire.gdshader" id="1_208dr"]
+[ext_resource type="Shader" uid="uid://b7i3u0l0gwbmu" path="res://scenes/effects/shaders/stylized_fire.gdshader" id="1_208dr"]
 [ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="2_e3xrr"]
 [ext_resource type="Texture2D" uid="uid://c8nnpux2gtihn" path="res://scenes/effects/assets/FireMask.png" id="3_bk0kq"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8onoy"]
 render_priority = 0
 shader = ExtResource("1_208dr")
+shader_parameter/noise_texture = ExtResource("2_e3xrr")
+shader_parameter/texture_mask = ExtResource("3_bk0kq")
 shader_parameter/emission_intensity = 2.0
 shader_parameter/time_scale = 3.0
 shader_parameter/texture_scale = Vector2(1, 1)
 shader_parameter/edge_softness = 0.1
-shader_parameter/noise_texture = ExtResource("2_e3xrr")
-shader_parameter/texture_mask = ExtResource("3_bk0kq")
 
 [sub_resource type="Gradient" id="Gradient_tpqa3"]
 colors = PackedColorArray(0.732402, 1, 0.707756, 1, 0, 0.298039, 0, 0.580392)

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://qlroares375g"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/keys/key/key_gold_treasury.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://dt3ldsk2dujcg" path="res://assets/custom-items/keys/key/key_gold_treasury.glb" id="1_glb"]
 
 [node name="KeyGoldTreasury" type="Node3D"]
 

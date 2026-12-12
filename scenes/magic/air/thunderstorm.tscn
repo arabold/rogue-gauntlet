@@ -1,9 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://cc2ncx20vuppi"]
 
-[ext_resource type="Script" path="res://scenes/magic/air/ThunderstormVisual.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_arc.tscn" id="arc"]
-[ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_cracks.tscn" id="cracks"]
+[ext_resource type="PackedScene" uid="uid://db727qqgqd06v" path="res://scenes/magic/air/lightning_arc.tscn" id="arc"]
+[ext_resource type="PackedScene" uid="uid://bcj6bhb1xhw5g" path="res://scenes/magic/air/lightning_cracks.tscn" id="cracks"]
+[ext_resource type="Script" uid="uid://c404wgkfwrndo" path="res://scenes/magic/air/ThunderstormVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [node name="Thunderstorm" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")

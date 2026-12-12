@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://sxlp6xx4jjv"]
 
-[ext_resource type="PackedScene" path="res://scenes/magic/shared/lingering_area_spell.tscn" id="base"]
-[ext_resource type="Resource" path="res://scenes/magic/water/hailstorm_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/water/hailstorm.tscn" id="visual"]
+[ext_resource type="PackedScene" uid="uid://627dnjl1lf2j" path="res://scenes/magic/shared/lingering_area_spell.tscn" id="base"]
+[ext_resource type="Resource" uid="uid://cstvmfqyeie3s" path="res://scenes/magic/water/hailstorm_combat.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://ewmrwtmj0x58" path="res://scenes/magic/water/hailstorm.tscn" id="visual"]
 
 [node name="HailstormSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
 Definition = ExtResource("definition")

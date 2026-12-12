@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dtfsepg45f6ib"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/potions/potion_small/potion_small_emerald.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://cnom4tbpnoyo4" path="res://assets/custom-items/potions/potion_small/potion_small_emerald.glb" id="1_glb"]
 
 [node name="PotionSmallEmerald" type="Node3D"]
 

@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dqn1iue2sw7nw"]
 
-[ext_resource type="Script" path="res://scenes/ui/menu/AttributeReadout.cs" id="1_script"]
+[ext_resource type="Script" uid="uid://4wb8845i43fy" path="res://scenes/ui/menu/AttributeReadout.cs" id="1_script"]
 
 [node name="AttributeReadout" type="VBoxContainer" node_paths=PackedStringArray("CaptionLabel", "ValueLabel", "BonusLabel")]
 size_flags_horizontal = 3

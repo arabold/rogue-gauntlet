@@ -1,8 +1,15 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://calb1dso71pwr"]
 
-[ext_resource type="Shader" path="res://scenes/effects/shaders/crystal_arc.gdshader" id="1_arc"]
+[ext_resource type="Shader" uid="uid://dfsdscxck8haw" path="res://scenes/effects/shaders/crystal_arc.gdshader" id="1_arc"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="2_gate"]
 [ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="3_lighting"]
+
+[sub_resource type="ShaderMaterial" id="Material_arc"]
+render_priority = 0
+shader = ExtResource("1_arc")
+shader_parameter/core_color = Color(1, 0.99, 1, 1)
+shader_parameter/mid_color = Color(0.32, 0.86, 1, 1)
+shader_parameter/glow_color = Color(0.32, 0.73, 1, 1)
 
 [sub_resource type="Gradient" id="Gradient_card"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
@@ -11,12 +18,6 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
 gradient = SubResource("Gradient_card")
 width = 128
 height = 48
-
-[sub_resource type="ShaderMaterial" id="Material_arc"]
-shader = ExtResource("1_arc")
-shader_parameter/core_color = Color(1, 0.99, 1, 1)
-shader_parameter/mid_color = Color(0.32, 0.86, 1, 1)
-shader_parameter/glow_color = Color(0.32, 0.73, 1, 1)
 
 [node name="CrystalLight" type="Node3D"]
 

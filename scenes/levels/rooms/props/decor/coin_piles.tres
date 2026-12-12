@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://dy82418gyjg11"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="prop"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/coin_stack_small.gltf" id="small"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/coin_stack_medium.gltf" id="medium"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-remastered/coin_stack_large.gltf" id="large"]
+[ext_resource type="PackedScene" uid="uid://1vfj687g0ptc" path="res://assets/kaykit-dungeon-remastered/coin_stack_large.gltf" id="large"]
+[ext_resource type="PackedScene" uid="uid://dspke7hnmpjly" path="res://assets/kaykit-dungeon-remastered/coin_stack_medium.gltf" id="medium"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="prop"]
+[ext_resource type="PackedScene" uid="uid://d0bgdite7ffgl" path="res://assets/kaykit-dungeon-remastered/coin_stack_small.gltf" id="small"]
 
 [resource]
 script = ExtResource("prop")
-Id = "decorative_coins"
 Scenes = [ExtResource("small"), ExtResource("medium"), ExtResource("large")]
-Blocking = false
 Gap = 0.15
+Blocking = false
 TurnJitter = 15.0
 ShiftJitter = 0.08
+Id = "decorative_coins"
 metadata/_custom_type_script = ExtResource("prop")

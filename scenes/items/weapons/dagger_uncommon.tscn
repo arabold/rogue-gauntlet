@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ds2dp6bc0yl37"]
 
 [ext_resource type="PackedScene" uid="uid://b0k08or0t2tnc" path="res://assets/kaykit-dungeon-legacy/dagger_uncommon.gltf.glb" id="1_glb"]
 

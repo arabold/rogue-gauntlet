@@ -1,32 +1,24 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene format=3 uid="uid://csue14ira2mo8"]
 
-[ext_resource type="Script" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/water/frost_wave.gdshader" id="wave"]
-[ext_resource type="Shader" path="res://scenes/magic/water/frost_shatter_burst.gdshader" id="shatter_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
-[ext_resource type="Texture2D" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
-[ext_resource type="Script" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
-[ext_resource type="Material" path="res://scenes/magic/shared/clouds/frozen_mist_cloud.tres" id="frozen_cloud"]
-[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
-[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
-
-[sub_resource type="Resource" id="wave_front"]
-script = ExtResource("wave_front_script")
-Start = 0.0914
-End = 1.0514
-Power = 2.0
-TravelFraction = 0.26
-
-[sub_resource type="Curve" id="eruption_light"]
-max_value = 3.0
-_data = [Vector2(0, 1.7), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
-point_count = 3
+[ext_resource type="Texture2D" uid="uid://w58eavv4rsdm" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
+[ext_resource type="Texture2D" uid="uid://b10ruuy38bg8y" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
+[ext_resource type="Material" uid="uid://bbagkne8i418h" path="res://scenes/magic/shared/clouds/frozen_mist_cloud.tres" id="frozen_cloud"]
+[ext_resource type="Texture2D" uid="uid://d0agnied3mlqp" path="res://scenes/magic/water/toon_ice_ramp.tres" id="ice_ramp"]
+[ext_resource type="Material" uid="uid://dia3x2krrpqns" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" uid="uid://1ymhntf8q7qm" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
+[ext_resource type="Shader" uid="uid://hhi6rv71yeni" path="res://scenes/magic/water/frost_shatter_burst.gdshader" id="shatter_shader"]
+[ext_resource type="Texture2D" uid="uid://caarfli5qlpsq" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Shader" uid="uid://brlyqqlilr68y" path="res://scenes/magic/water/frost_wave.gdshader" id="wave"]
+[ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
 
 [sub_resource type="ShaderMaterial" id="wave_material"]
+render_priority = 0
 shader = ExtResource("wave")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("ice_ramp")
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/wave_front = 0.0
@@ -38,7 +30,11 @@ shader_parameter/brightness = 1.15
 size = Vector2(10, 10)
 
 [sub_resource type="ShaderMaterial" id="shatter_material"]
+render_priority = 0
 shader = ExtResource("shatter_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/progress = 0.0
 shader_parameter/effect_fade = 1.0
 shader_parameter/tint = Color(0.82, 0.96, 1, 1)
@@ -53,6 +49,7 @@ emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.45
 emission_ring_radius = 3.8
 emission_ring_inner_radius = 0.8
+emission_ring_cone_angle = 90.0
 direction = Vector3(0, 1, 0)
 spread = 65.0
 initial_velocity_min = 0.4
@@ -73,6 +70,7 @@ emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.5
 emission_ring_radius = 3.6
 emission_ring_inner_radius = 0.5
+emission_ring_cone_angle = 90.0
 direction = Vector3(0, 1, 0)
 spread = 65.0
 initial_velocity_min = 0.5
@@ -91,14 +89,15 @@ emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.35
 emission_ring_radius = 3.75
 emission_ring_inner_radius = 1.6
+emission_ring_cone_angle = 90.0
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 1, 0)
 spread = 65.0
 initial_velocity_min = 0.25
 initial_velocity_max = 0.75
 radial_velocity_min = 1.4
 radial_velocity_max = 2.8
-angle_min = -180.0
-angle_max = 180.0
 gravity = Vector3(0, -0.25, 0)
 damping_min = 2.2
 damping_max = 3.6
@@ -109,6 +108,17 @@ alpha_curve = ExtResource("cloud_alpha")
 
 [sub_resource type="QuadMesh" id="frozen_fog_quad"]
 size = Vector2(1.4, 1.4)
+
+[sub_resource type="Resource" id="wave_front"]
+script = ExtResource("wave_front_script")
+Start = 0.0914
+End = 1.0514
+TravelFraction = 0.26
+
+[sub_resource type="Curve" id="eruption_light"]
+_limits = [0.0, 3.0, 0.0, 1.0]
+_data = [Vector2(0, 1.7), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 3
 
 [node name="FrostNova" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")

@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cgn1tlcwhslrs"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/mage/evil_sorceress.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://cgpr8adx8hwjn" path="res://assets/custom-monsters/mage/evil_sorceress.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/sorceress/evil_sorceress_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/sorceress/evil_sorceress_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/sorceress/evil_sorceress_poise.tres" id="poise_definition"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/sorceress/staff_sorceress.tscn" id="held_0"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://dp0meti4mwjon" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
+[ext_resource type="Resource" path="res://scenes/enemies/sorceress/evil_sorceress_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.66
@@ -79,7 +79,5 @@ AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 3.1
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/Model/EvilSorceressRig/Skeleton3D/StaffHand/Grip/Staff"]
-
 [editable path="Pivot/Model/EvilSorceressRig/Skeleton3D/StaffHand/Grip/Staff/staff_sorceress"]

@@ -1,15 +1,13 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://oya74iif6ilt"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="MeshLibrary" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="2_DecorationMe"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="MeshLibrary" uid="uid://cdkoxk8gs2jhr" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="2_DecorationMe"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "candle_tiles"
 Library = ExtResource("2_DecorationMe")
-Items = ["candle_pile", "candle_arc", "candle_corner", "candle_ring", "candle_stubs", "candle_plate"]
-Gap = 0.2
+Items = PackedStringArray("candle_pile", "candle_arc", "candle_corner", "candle_ring", "candle_stubs", "candle_plate")
 TurnJitter = 25.0
 ShiftJitter = 0.08
-Weight = 1.0
+Id = "candle_tiles"
 metadata/_custom_type_script = ExtResource("1_Prop")

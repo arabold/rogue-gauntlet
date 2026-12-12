@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://d002dhnrgflwy"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/sword/saber_steel.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://diy5g4sem7ug2" path="res://assets/custom-items/weapons/sword/saber_steel.glb" id="1_model"]
 
 [node name="SaberSteel" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(0.01000, 0.48000, 0)
+position = Vector3(0.01, 0.48, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(0.22000, 1.38000, 0)
+position = Vector3(0.22, 1.38, 0)

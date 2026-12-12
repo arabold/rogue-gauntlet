@@ -1,13 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://chxo4x1vlffa6"]
 
-[ext_resource type="Script" path="res://scenes/effects/HitEffect.cs" id="1"]
+[ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="SparkMaterial"]
-shading_mode = 0
 transparency = 1
+shading_mode = 0
 albedo_color = Color(1, 0.72, 0.22, 1)
-emission_enabled = true
-emission = Color(1, 0.52, 0.12, 1)
 
 [sub_resource type="ParticleProcessMaterial" id="SparkProcess"]
 direction = Vector3(0, 1, 0)

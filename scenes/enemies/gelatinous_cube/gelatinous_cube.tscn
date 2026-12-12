@@ -1,190 +1,43 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c3m20xigl2522"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/gelatinous_cube/gelatinous_cube_shell.glb" id="shell"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/gelatinous_cube/gelatinous_cube_contents.glb" id="contents"]
-[ext_resource type="Shader" path="res://scenes/enemies/gelatinous_cube/jelly.gdshader" id="jelly_shader"]
 [ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_animation.tres" id="attack_animation_profile"]
+[ext_resource type="PackedScene" uid="uid://ds8cbgxkhfcoy" path="res://assets/custom-monsters/gelatinous_cube/gelatinous_cube_contents.glb" id="contents"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/goo.tres" id="goo"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_poise.tres" id="poise_definition"]
-[ext_resource type="Script" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
-[ext_resource type="Script" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
-[ext_resource type="Script" path="res://scenes/components/SlimeTrailComponent.cs" id="trail_script"]
+[ext_resource type="Resource" uid="uid://blq081stgm4pm" path="res://scenes/effects/combat/impact_surface_profiles/goo.tres" id="goo"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/gelatinous_cube/slime_trail_patch.tscn" id="goo_patch"]
-[ext_resource type="Script" path="res://scenes/effects/surface_marks/TrailMarksComponent.cs" id="marks_script"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/gelatinous_cube/cube_slime_mark.tscn" id="slime_mark"]
+[ext_resource type="Shader" uid="uid://bb4qg8u57dcip" path="res://scenes/enemies/gelatinous_cube/jelly.gdshader" id="jelly_shader"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Script" uid="uid://cochjkqbuenq3" path="res://scenes/effects/surface_marks/TrailMarksComponent.cs" id="marks_script"]
+[ext_resource type="Resource" uid="uid://3v547h80ma22" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
+[ext_resource type="Script" uid="uid://dc7e60caigqvk" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
+[ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="PackedScene" uid="uid://cyyxcc13s1ax1" path="res://assets/custom-monsters/gelatinous_cube/gelatinous_cube_shell.glb" id="shell"]
+[ext_resource type="PackedScene" uid="uid://co4sd2mp767ss" path="res://scenes/enemies/gelatinous_cube/cube_slime_mark.tscn" id="slime_mark"]
+[ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
+[ext_resource type="Script" uid="uid://cshgr1tsiv0un" path="res://scenes/components/SlimeTrailComponent.cs" id="trail_script"]
 
 [sub_resource type="ShaderMaterial" id="jelly"]
 render_priority = 0
 shader = ExtResource("jelly_shader")
-
-[sub_resource type="Animation" id="clip_reset"]
-resource_name = "RESET"
-length = 0.001
-tracks/0/type = "value"
-tracks/0/path = NodePath("Body:scale")
-tracks/0/interp = 2
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector3(1, 1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Body:position")
-tracks/1/interp = 2
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector3(0, 0, 0)]
-}
-tracks/2/type = "value"
-tracks/2/path = NodePath("Body/Contents:position")
-tracks/2/interp = 2
-tracks/2/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector3(0, 0, 0)]
-}
-
-[sub_resource type="Animation" id="clip_idle"]
-resource_name = "Idle"
-length = 2
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/path = NodePath("Body:scale")
-tracks/0/interp = 2
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 1, 2),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector3(1, 1, 1), Vector3(1.03, 0.96, 1.03), Vector3(1, 1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Body/Contents:position")
-tracks/1/interp = 2
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 1, 2),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector3(0, 0, 0), Vector3(0, 0.05, 0), Vector3(0, 0, 0)]
-}
-
-[sub_resource type="Animation" id="clip_walk"]
-resource_name = "Walk"
-length = 1.2
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/path = NodePath("Body:scale")
-tracks/0/interp = 2
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
-"update": 0,
-"values": [Vector3(1, 1, 1), Vector3(1.06, 0.92, 1.06), Vector3(0.97, 1.05, 0.97), Vector3(1.04, 0.95, 1.04), Vector3(1, 1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Body:position")
-tracks/1/interp = 2
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
-"update": 0,
-"values": [Vector3(0, 0, 0), Vector3(0, 0, 0.08), Vector3(0, 0.04, 0), Vector3(0, 0, 0.06), Vector3(0, 0, 0)]
-}
-
-[sub_resource type="Animation" id="clip_engulf"]
-resource_name = "Engulf"
-length = 1.6
-tracks/0/type = "value"
-tracks/0/path = NodePath("Body:scale")
-tracks/0/interp = 2
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.5, 0.72, 1, 1.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
-"update": 0,
-"values": [Vector3(1, 1, 1), Vector3(1.02, 1.12, 0.88), Vector3(0.94, 0.9, 1.35), Vector3(1.05, 0.92, 1.1), Vector3(1, 1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Body:position")
-tracks/1/interp = 2
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.5, 0.72, 1, 1.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
-"update": 0,
-"values": [Vector3(0, 0, 0), Vector3(0, 0, -0.25), Vector3(0, 0, 0.55), Vector3(0, 0, 0.3), Vector3(0, 0, 0)]
-}
-
-[sub_resource type="Animation" id="clip_lob"]
-resource_name = "Lob"
-length = 1.4
-tracks/0/type = "value"
-tracks/0/path = NodePath("Body:scale")
-tracks/0/interp = 2
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.6, 0.7, 1, 1.4),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
-"update": 0,
-"values": [Vector3(1, 1, 1), Vector3(0.9, 1.18, 0.9), Vector3(1.08, 0.86, 1.08), Vector3(0.97, 1.04, 0.97), Vector3(1, 1, 1)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Body/Contents:position")
-tracks/1/interp = 2
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.6, 0.7, 1.4),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [Vector3(0, 0, 0), Vector3(0, 0.15, 0), Vector3(0, -0.05, 0), Vector3(0, 0, 0)]
-}
-
-[sub_resource type="Animation" id="clip_hit_a"]
-resource_name = "Hit_A"
-length = 0.5
-tracks/0/type = "value"
-tracks/0/path = NodePath("Body:scale")
-tracks/0/interp = 2
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.1, 0.25, 0.5),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [Vector3(1, 1, 1), Vector3(1.08, 0.9, 1.08), Vector3(0.95, 1.06, 0.95), Vector3(1, 1, 1)]
-}
-
-[sub_resource type="Animation" id="clip_death"]
-resource_name = "Death"
-length = 1.6
-tracks/0/type = "value"
-tracks/0/path = NodePath("Body:scale")
-tracks/0/interp = 2
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.3, 1.6),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector3(1, 1, 1), Vector3(1.05, 0.9, 1.05), Vector3(1.45, 0.12, 1.45)]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath("Body/Contents:position")
-tracks/1/interp = 2
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 1.6),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Vector3(0, 0, 0), Vector3(0, -0.9, 0)]
-}
+shader_parameter/body_color = Color(0.45, 0.78, 0.22, 0.45)
+shader_parameter/rim_color = Color(0.8, 0.96, 0.36, 0.85)
+shader_parameter/rim_power = 2.6
+shader_parameter/wobble_amount = 0.045
+shader_parameter/wobble_speed = 2.2
+shader_parameter/wobble_scale = 2.4
 
 [sub_resource type="Animation" id="clip_dead"]
 resource_name = "Dead"
 length = 0.1
 tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
 tracks/0/path = NodePath("Body:scale")
 tracks/0/interp = 2
+tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
@@ -192,8 +45,11 @@ tracks/0/keys = {
 "values": [Vector3(1.45, 0.12, 1.45)]
 }
 tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
 tracks/1/path = NodePath("Body/Contents:position")
 tracks/1/interp = 2
+tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
@@ -201,17 +57,224 @@ tracks/1/keys = {
 "values": [Vector3(0, -0.9, 0)]
 }
 
+[sub_resource type="Animation" id="clip_death"]
+resource_name = "Death"
+length = 1.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.05, 0.9, 1.05), Vector3(1.45, 0.12, 1.45)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Contents:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, -0.9, 0)]
+}
+
+[sub_resource type="Animation" id="clip_engulf"]
+resource_name = "Engulf"
+length = 1.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.72, 1, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.02, 1.12, 0.88), Vector3(0.94, 0.9, 1.35), Vector3(1.05, 0.92, 1.1), Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 0.72, 1, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, -0.25), Vector3(0, 0, 0.55), Vector3(0, 0, 0.3), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="clip_hit_a"]
+resource_name = "Hit_A"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.25, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.08, 0.9, 1.08), Vector3(0.95, 1.06, 0.95), Vector3(1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="clip_idle"]
+resource_name = "Idle"
+length = 2.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.03, 0.96, 1.03), Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Contents:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.05, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="clip_lob"]
+resource_name = "Lob"
+length = 1.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6, 0.7, 1, 1.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(0.9, 1.18, 0.9), Vector3(1.08, 0.86, 1.08), Vector3(0.97, 1.04, 0.97), Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Contents:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6, 0.7, 1.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.15, 0), Vector3(0, -0.05, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="clip_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Body/Contents:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="clip_walk"]
+resource_name = "Walk"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.06, 0.92, 1.06), Vector3(0.97, 1.05, 0.97), Vector3(1.04, 0.95, 1.04), Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0.08), Vector3(0, 0.04, 0), Vector3(0, 0, 0.06), Vector3(0, 0, 0)]
+}
+
 [sub_resource type="AnimationLibrary" id="clips"]
 _data = {
-&"RESET": SubResource("clip_reset"),
-&"Idle": SubResource("clip_idle"),
-&"Walk": SubResource("clip_walk"),
-&"Engulf": SubResource("clip_engulf"),
-&"Lob": SubResource("clip_lob"),
-&"Hit_A": SubResource("clip_hit_a"),
+&"Dead": SubResource("clip_dead"),
 &"Death": SubResource("clip_death"),
-&"Dead": SubResource("clip_dead")
+&"Engulf": SubResource("clip_engulf"),
+&"Hit_A": SubResource("clip_hit_a"),
+&"Idle": SubResource("clip_idle"),
+&"Lob": SubResource("clip_lob"),
+&"RESET": SubResource("clip_reset"),
+&"Walk": SubResource("clip_walk")
 }
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
+animation = &"Dead"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
+animation = &"Hit_A"
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle"
@@ -222,21 +285,12 @@ animation = &"Walk"
 [sub_resource type="AnimationNodeTimeScale" id="anim_walk_ts"]
 
 [sub_resource type="AnimationNodeBlendTree" id="anim_walk"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("anim_walk_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Hit_A"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
-animation = &"Death"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Dead"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
@@ -304,7 +358,7 @@ size = Vector3(2.75, 3, 2.75)
 height = 2.9
 radius = 1.3
 
-[node name="GelatinousCube" instance=ExtResource("1_base") node_paths=PackedStringArray("HealthPhases")]
+[node name="GelatinousCube" node_paths=PackedStringArray("HealthPhases") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 HealthPhases = NodePath("HealthPhaseComponent")
 
@@ -409,5 +463,4 @@ Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.5)
 
 [editable path="Pivot/Model/Body/Contents"]
-
 [editable path="Pivot/Model/Body/Shell"]

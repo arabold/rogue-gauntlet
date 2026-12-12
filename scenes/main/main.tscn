@@ -4,13 +4,13 @@
 [ext_resource type="PackedScene" uid="uid://beddkxj3k6x7i" path="res://scenes/ui/hud.tscn" id="3_stuk7"]
 [ext_resource type="PackedScene" uid="uid://b1b1kyg5ak1kw" path="res://scenes/levels/level.tscn" id="5_nxjfc"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/run_menu.tscn" id="7_menu"]
-[ext_resource type="PackedScene" path="res://scenes/effects/screen/screen_effects.tscn" id="10_effects"]
+[ext_resource type="PackedScene" uid="uid://tr4ftbjsts1o" path="res://scenes/effects/screen/screen_effects.tscn" id="10_effects"]
 [ext_resource type="PackedScene" path="res://scenes/main/camera/game_camera.tscn" id="11_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/death_screen.tscn" id="12_death"]
 [ext_resource type="Script" uid="uid://cb2bhp7vfuy1v" path="res://scenes/ui/map/FloorMapOverlay.cs" id="13_map_overlay"]
 [ext_resource type="Script" uid="uid://cc6w6kwght6ef" path="res://scenes/ui/map/FloorMap.cs" id="14_map"]
 
-[node name="Main" type="Node" unique_id=488156596 node_paths=PackedStringArray("ScreenEffects", "DeathScreen", "Reflections")]
+[node name="Main" type="Node" unique_id=488156596 node_paths=PackedStringArray("ScreenEffects", "Reflections", "DeathScreen")]
 script = ExtResource("1_dl2xl")
 ScreenEffects = NodePath("ScreenEffects")
 Reflections = NodePath("Level/LocalReflections")

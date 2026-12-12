@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://dfsggsxlq7a42"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_behavior.tres" id="behavior"]
+[ext_resource type="Resource" uid="uid://cvwl65tswh5xr" path="res://scenes/enemies/forsaken_warden/forsaken_warden_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_drop.tres" id="loot"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
@@ -10,10 +10,10 @@ Id = "forsaken_warden"
 DisplayName = "The Forsaken Warden"
 Archetype = 7
 BalanceDepth = 3.0
+ThreatLevel = 11.5
+Escort = PackedStringArray("res://scenes/enemies/skeleton/skeleton_minion.tscn", "res://scenes/enemies/skeleton/skeleton_minion.tscn")
 MaxHealth = 89.0
 MoveSpeed = 3.5
+Armor = 1.5
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
-Escort = PackedStringArray("res://scenes/enemies/skeleton/skeleton_minion.tscn", "res://scenes/enemies/skeleton/skeleton_minion.tscn")
-Armor = 1.5
-ThreatLevel = 11.5

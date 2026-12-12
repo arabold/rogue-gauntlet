@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://dq7r3l3i5xpgt"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/graveyard/graveyard_fence_broken.glb" id="2_scene"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://rik6gtlg3cfb" path="res://assets/custom-props/graveyard/graveyard_fence_broken.glb" id="2_scene"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "graveyard_fence_broken"
 Scenes = [ExtResource("2_scene")]
 Gap = 0.0
-Weight = 1.0
+Id = "graveyard_fence_broken"
 metadata/_custom_type_script = ExtResource("1_Prop")

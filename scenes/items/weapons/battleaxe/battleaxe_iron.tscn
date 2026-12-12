@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://vwxwy0vdv86e"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/battleaxe/battleaxe_iron.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://vj4fwc0i6klp" path="res://assets/custom-items/weapons/battleaxe/battleaxe_iron.glb" id="1_glb"]
 
 [node name="BattleaxeIron" type="Node3D"]
 
 [node name="battleaxe_iron" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.62000, 0.92000, 0)
+position = Vector3(-0.62, 0.92, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.62000, 1.40000, 0)
+position = Vector3(-0.62, 1.4, 0)

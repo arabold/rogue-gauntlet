@@ -1,20 +1,18 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://bv3wx1s8la8dt"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
-[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
-[ext_resource type="Resource" path="res://scenes/enemies/succubus/succubus_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" uid="uid://dpt15u2dfsle8" path="res://scenes/enemies/succubus/succubus_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
-InitialAction = 1
+Combat = ExtResource("combat")
 DetectionRange = 16.0
 DetectionAngle = 65.0
 RoamRadius = 7.0
 RoamPauseMin = 0.75
 RoamPauseMax = 2.25
-HitActionDuration = 0.35
-Combat = ExtResource("combat")
 
 [resource]
 script = ExtResource("definition")
@@ -22,11 +20,11 @@ Id = "succubus"
 DisplayName = "Succubus"
 Archetype = 3
 BalanceDepth = 24.5
+ThreatLevel = 24.5
 MaxHealth = 121.0
 MoveSpeed = 4.5
+Armor = 2.0
 FireResistance = 0.5
 WaterResistance = -0.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-Armor = 2.0
-ThreatLevel = 24.5

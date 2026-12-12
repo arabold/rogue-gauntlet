@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bgkqegy3subgi"]
 
-[ext_resource type="Script" path="res://scenes/combat/AttackCueComponent.cs" id="cue"]
+[ext_resource type="Script" uid="uid://ndlosbabceoa" path="res://scenes/combat/AttackCueComponent.cs" id="cue"]
 
 [node name="AttackCue" type="Sprite3D"]
 visible = false

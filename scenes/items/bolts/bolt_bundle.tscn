@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c0ii2bkxatrjd"]
 
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-legacy/arrow.gltf.glb" id="arrow"]
+[ext_resource type="PackedScene" uid="uid://vikqdybf62mg" path="res://assets/kaykit-dungeon-legacy/arrow.gltf.glb" id="arrow"]
 
 [sub_resource type="TorusMesh" id="band_mesh"]
 inner_radius = 0.1

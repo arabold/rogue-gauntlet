@@ -1,33 +1,39 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://dtpcs38maw2i"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="3_AlongWallsStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/furnace.tres" id="4_furnace"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="5_CenterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/workbench.tres" id="6_workbench"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/mining/ore_pile.tres" id="7_ore_pile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="8_barrel"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="9_crate"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="10_WallDecorStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/tool_rack.tres" id="11_tool_rack"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/mine_lantern_wall.tres" id="12_mine_lantern_wall"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="13_ScatterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="14_bucket"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleShape"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="3_AlongWallsStep"]
+[ext_resource type="Resource" uid="uid://c7pghup7qc0w0" path="res://scenes/levels/rooms/props/mining/furnace.tres" id="4_furnace"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="5_CenterStep"]
+[ext_resource type="Resource" uid="uid://b4j8fg2m0ghxx" path="res://scenes/levels/rooms/props/furniture/workbench.tres" id="6_workbench"]
+[ext_resource type="Resource" uid="uid://cb2f6e5hfhmpo" path="res://scenes/levels/rooms/props/mining/ore_pile.tres" id="7_ore_pile"]
+[ext_resource type="Resource" uid="uid://3ukdu4twbqal" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="8_barrel"]
+[ext_resource type="Resource" uid="uid://clv7jd8u22a8y" path="res://scenes/levels/rooms/props/storage/crate.tres" id="9_crate"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="10_WallDecorStep"]
+[ext_resource type="Resource" uid="uid://cq3pdp27ne0qp" path="res://scenes/levels/rooms/props/wall/tool_rack.tres" id="11_tool_rack"]
+[ext_resource type="Resource" uid="uid://c3j2ygn0nwg04" path="res://scenes/levels/rooms/props/wall/mine_lantern_wall.tres" id="12_mine_lantern_wall"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="13_ScatterStep"]
+[ext_resource type="Resource" uid="uid://cj1i51l853vy8" path="res://scenes/levels/rooms/props/storage/bucket.tres" id="14_bucket"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/cave_walls.tres" id="15_cave_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/earth_floor.tres" id="16_earth_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/cave_floor.tres" id="17_cave_floor"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
+[ext_resource type="Resource" uid="uid://bnnpwl7ftt5a7" path="res://scenes/levels/rooms/interior_profiles/mine.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="l_shape"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/jungle.tres" id="tag_look_jungle"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/mines.tres" id="tag_realm_mines"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mine_walls.tres" id="w_mine_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/veined_cave_walls.tres" id="w_veined_cave_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/mine.tres" id="interior_profile"]
+
+[sub_resource type="Resource" id="placement_mines"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_mines")]
+FirstFloor = 2
+LastFloor = 3
+Headline = true
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleShape")
-Weight = 1.0
 MinimumSize = Vector2i(3, 4)
 MaximumSize = Vector2i(4, 5)
 metadata/_custom_type_script = ExtResource("2_RectangleShape")
@@ -41,13 +47,13 @@ metadata/_custom_type_script = ExtResource("l_shape")
 
 [sub_resource type="Resource" id="step_furnace"]
 script = ExtResource("3_AlongWallsStep")
+Sides = 2
+AvoidDoorwayWalls = true
+Centered = true
 Id = "furnace"
 Content = [ExtResource("4_furnace")]
 MinimumCount = 1
 MaximumCount = 1
-Sides = 2
-Centered = true
-AvoidDoorwayWalls = true
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_bench"]
@@ -59,49 +65,39 @@ metadata/_custom_type_script = ExtResource("5_CenterStep")
 
 [sub_resource type="Resource" id="step_ore"]
 script = ExtResource("3_AlongWallsStep")
+Spacing = 1.0
 Id = "ore"
 Content = [ExtResource("7_ore_pile"), ExtResource("8_barrel"), ExtResource("9_crate")]
 MinimumCount = 1
-MaximumCount = 4
-Spacing = 1.0
 metadata/_custom_type_script = ExtResource("3_AlongWallsStep")
 
 [sub_resource type="Resource" id="step_tools"]
 script = ExtResource("10_WallDecorStep")
+Spacing = 3.0
 Id = "tools"
 Content = [ExtResource("11_tool_rack"), ExtResource("12_mine_lantern_wall")]
 MaximumCount = 2
-Spacing = 3.0
 metadata/_custom_type_script = ExtResource("10_WallDecorStep")
 
 [sub_resource type="Resource" id="step_slag"]
 script = ExtResource("13_ScatterStep")
+WallChance = 0.5
 Id = "slag"
 Content = [ExtResource("7_ore_pile"), ExtResource("14_bucket")]
 MaximumCount = 2
-WallChance = 0.5
 metadata/_custom_type_script = ExtResource("13_ScatterStep")
-
-[sub_resource type="Resource" id="placement_mines"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_mines")]
-FirstFloor = 2
-LastFloor = 3
-Headline = true
 
 [resource]
 script = ExtResource("1_RoomType")
-Id = "smelter"
-MaxPerFloor = 1
-Looks = [ExtResource("tag_look_jungle")]
-Placements = [SubResource("placement_mines")]
-Weight = 1.0
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1")]
-MinDoorways = 1
 MaxDoorways = 2
 DoorChance = 0.3
 Walls = [ExtResource("15_cave_walls"), ExtResource("w_mine_walls"), ExtResource("w_veined_cave_walls")]
 Floors = [ExtResource("16_earth_floor"), ExtResource("17_cave_floor")]
 Steps = [SubResource("step_furnace"), SubResource("step_bench"), SubResource("step_ore"), SubResource("step_tools"), SubResource("step_slag")]
 Interior = ExtResource("interior_profile")
+Id = "smelter"
+Looks = [ExtResource("tag_look_jungle")]
+Placements = [SubResource("placement_mines")]
+MaxPerFloor = 1
 metadata/_custom_type_script = ExtResource("1_RoomType")

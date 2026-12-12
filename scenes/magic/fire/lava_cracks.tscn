@@ -1,14 +1,21 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://ekd3tt7i7h1u"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="script"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_cracks.gdshader" id="shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
+[ext_resource type="Texture2D" uid="uid://fktommql2jkt" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
+[ext_resource type="Script" uid="uid://cp4yff1er5klp" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="script"]
+[ext_resource type="Shader" uid="uid://ckk3oyqwcc8r5" path="res://scenes/magic/shared/toon/toon_cracks.gdshader" id="shader"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [sub_resource type="ShaderMaterial" id="mat"]
 render_priority = -1
 shader = ExtResource("shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
 shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/scar_color = Color(0.09, 0.06, 0.05, 1)
+shader_parameter/brightness = 2.4
 
 [sub_resource type="PlaneMesh" id="mesh"]
 size = Vector2(4, 4)

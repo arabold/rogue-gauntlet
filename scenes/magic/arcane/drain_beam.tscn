@@ -1,26 +1,39 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://d0fvk0n28n5q2"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/DrainBeamVisual.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/arcane/drain_beam.gdshader" id="beam_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
+[ext_resource type="Shader" uid="uid://dxwgmjbep754j" path="res://scenes/magic/arcane/drain_beam.gdshader" id="beam_shader"]
+[ext_resource type="Shader" uid="uid://dfsw3j2c6xlbw" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
 [ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_drain_ramp.tres" id="ramp"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" uid="uid://dkd1m5ag3vslt" path="res://scenes/magic/shared/DrainBeamVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [sub_resource type="ShaderMaterial" id="beam_material"]
+render_priority = 0
 shader = ExtResource("beam_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/color_ramp = ExtResource("ramp")
 shader_parameter/brightness = 1.65
+shader_parameter/effect_fade = 1.0
 
 [sub_resource type="QuadMesh" id="beam_placeholder"]
 size = Vector2(0.1, 0.1)
 
 [sub_resource type="ShaderMaterial" id="orb_material"]
+render_priority = 0
 shader = ExtResource("core_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("ramp")
 shader_parameter/brightness = 2.0
+shader_parameter/noise_scale = 2.6
+shader_parameter/flow_speed = 2.2
 shader_parameter/pulse = 0.03
+shader_parameter/heat_bias = 0.0
+shader_parameter/effect_fade = 1.0
 
 [sub_resource type="SphereMesh" id="orb_mesh"]
 radius = 0.26

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b6wajvymovhja"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/keys/key/key_bone_skull.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://clyhbokkbeo2e" path="res://assets/custom-items/keys/key/key_bone_skull.glb" id="1_glb"]
 
 [node name="KeyBoneSkull" type="Node3D"]
 

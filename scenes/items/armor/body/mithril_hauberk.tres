@@ -1,24 +1,21 @@
-[gd_resource type="Resource" script_class="Armor" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Armor" format=3 uid="uid://b20via22ege36"]
 
-[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/items/armor/body/mithril_hauberk.tscn" id="scene"]
-[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/mithril_hauberk.glb" id="worn"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_hwgda"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/body/mithril_hauberk.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" uid="uid://dl31oxac3pcig" path="res://assets/custom-heroes/armor/mithril_hauberk.glb" id="worn"]
 
 [resource]
 script = ExtResource("script")
-Weight = 1
-Tier = 5
-ValidSlots = 2
-RollTable = ExtResource("roll_table")
-Name = "Mithril Hauberk"
-Scene = ExtResource("scene")
 WornScene = ExtResource("worn")
 HiddenModelParts = PackedStringArray("Arms", "Legs")
-Value = 1000
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
 ArmorPoints = 8
 DodgeDistanceModifier = 0.67
+ValidSlots = 2
+RollTable = ExtResource("roll_table")
+Tier = 5
+Name = "Mithril Hauberk"
+Scene = ExtResource("scene")
+Value = 1000
 metadata/_custom_type_script = ExtResource("script")

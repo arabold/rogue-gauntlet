@@ -1,30 +1,24 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://dhwia6ftkl8hp"]
 
-[ext_resource type="Script" uid="uid://cggr3rbo84qxg" path="res://scenes/debug/combat/CombatPracticeTarget.cs" id="practice_target"]
-[ext_resource type="PackedScene" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
-[ext_resource type="PackedScene" path="res://scenes/components/health_component.tscn" id="health"]
-
+[ext_resource type="Script" uid="uid://bh83jdlbm1ga7" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate"]
 [ext_resource type="Script" uid="uid://wi1l4pav2ehr" path="res://scenes/components/ConstantScreenSize3D.cs" id="constant_screen_size"]
-[ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
-[ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="damage_number"]
-[ext_resource type="PackedScene" path="res://scenes/components/movement_component.tscn" id="movement"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate"]
-[ext_resource type="Script" path="res://scenes/combat/PoiseComponent.cs" id="poise"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_minion_poise.tres" id="poise_profile"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_profile"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="feedback"]
-[ext_resource type="Script" path="res://scenes/components/WorldLabel3D.cs" id="world_label"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="motion"]
+[ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
+[ext_resource type="Script" uid="uid://dmofbqvrppj87" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
+[ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="feedback"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="feedback_profile"]
+[ext_resource type="PackedScene" uid="uid://bfol3ridi0ig8" path="res://scenes/components/health_component.tscn" id="health"]
+[ext_resource type="PackedScene" uid="uid://doui3rts7bdo7" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
+[ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="motion"]
+[ext_resource type="PackedScene" uid="uid://c6276kjx70mps" path="res://scenes/components/movement_component.tscn" id="movement"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise"]
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_minion_poise.tres" id="poise_profile"]
+[ext_resource type="Script" uid="uid://cggr3rbo84qxg" path="res://scenes/debug/combat/CombatPracticeTarget.cs" id="practice_target"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_profile"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="surface_profile"]
-
-[sub_resource type="CapsuleShape3D" id="shape"]
-radius = 0.4
-height = 2.0
+[ext_resource type="Script" uid="uid://dhrkwgbhofl6b" path="res://scenes/components/WorldLabel3D.cs" id="world_label"]
 
 [sub_resource type="CapsuleMesh" id="mesh"]
 radius = 0.4
-height = 2.0
 
 [sub_resource type="StandardMaterial3D" id="material"]
 albedo_color = Color(0.8, 0.35, 0.12, 1)
@@ -34,7 +28,10 @@ top_radius = 0.55
 bottom_radius = 0.55
 height = 0.1
 
-[node name="PracticeTarget" type="CharacterBody3D" groups=["enemy"] node_paths=PackedStringArray("HurtBox", "Health", "Movement", "ActionGate")]
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.4
+
+[node name="PracticeTarget" type="CharacterBody3D" node_paths=PackedStringArray("HurtBox", "Health", "Movement", "ActionGate") groups=["enemy"]]
 collision_layer = 8
 collision_mask = 1
 script = ExtResource("practice_target")

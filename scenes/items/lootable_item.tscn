@@ -1,10 +1,9 @@
-[gd_scene load_steps=9 format=3 uid="uid://ccltoxuycom37"]
+[gd_scene format=3 uid="uid://ccltoxuycom37"]
 
 [ext_resource type="Script" uid="uid://bjnjjpaq5mwlp" path="res://scenes/items/LootableItem.cs" id="1_an4ny"]
 [ext_resource type="PackedScene" uid="uid://d2l47r6atc27d" path="res://scenes/components/trigger_component.tscn" id="2_an4ny"]
-
-[ext_resource type="PackedScene" path="res://scenes/effects/world/item_aura_presenter.tscn" id="aura_vfx"]
-[ext_resource type="PackedScene" path="res://scenes/components/nameplate.tscn" id="nameplate"]
+[ext_resource type="PackedScene" uid="uid://461dxq2ax16o" path="res://scenes/effects/world/item_aura_presenter.tscn" id="aura_vfx"]
+[ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_gwbx5"]
 
@@ -70,7 +69,7 @@ _data = {
 &"spin": SubResource("Animation_b0fih")
 }
 
-[node name="LootableItem" type="Node3D" groups=["loot", "prop"] node_paths=PackedStringArray("Pivot", "Trigger", "AnimationPlayer", "Nameplate")]
+[node name="LootableItem" type="Node3D" node_paths=PackedStringArray("Pivot", "Trigger", "AnimationPlayer", "Nameplate") groups=["loot", "prop"]]
 script = ExtResource("1_an4ny")
 AuraPresentation = ExtResource("aura_vfx")
 Pivot = NodePath("Pivot")

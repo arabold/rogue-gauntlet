@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://s8yeq16bnddp"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/scrolls/scroll/scroll_silver_ingwaz.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://yanrrolqunc4" path="res://assets/custom-items/scrolls/scroll/scroll_silver_ingwaz.glb" id="1_glb"]
 
 [node name="ScrollSilverIngwaz" type="Node3D"]
 

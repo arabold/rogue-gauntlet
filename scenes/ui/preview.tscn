@@ -1,7 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://cmguxod8mb5o6"]
+[gd_scene format=3 uid="uid://cmguxod8mb5o6"]
 
 [ext_resource type="Script" uid="uid://6brhycbekdik" path="res://scenes/ui/Preview.cs" id="1_lnfqo"]
-[ext_resource type="PackedScene" path="res://scenes/effects/world/item_aura_presenter.tscn" id="2_aura"]
+[ext_resource type="PackedScene" uid="uid://461dxq2ax16o" path="res://scenes/effects/world/item_aura_presenter.tscn" id="2_aura"]
 
 [sub_resource type="Environment" id="Environment_lpme6"]
 ambient_light_source = 2

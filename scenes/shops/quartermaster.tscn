@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dsusikbtv5je7"]
 
-[ext_resource type="Script" path="res://scenes/shops/Shopkeeper.cs" id="keeper"]
-[ext_resource type="Script" path="res://scenes/shops/ShopComponent.cs" id="shop"]
+[ext_resource type="Script" uid="uid://cu36ov2613jiu" path="res://scenes/interactions/InteractionDefinition.cs" id="action"]
+[ext_resource type="Resource" uid="uid://xlc06smquk3u" path="res://scenes/items/armor/body/ranger_coat.tres" id="coat"]
+[ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="interactive"]
+[ext_resource type="Script" uid="uid://bbksop4h367ov" path="res://scenes/shops/Shopkeeper.cs" id="keeper"]
+[ext_resource type="PackedScene" uid="uid://biqkj46hns40n" path="res://scenes/components/interaction_marker.tscn" id="marker"]
 [ext_resource type="Resource" path="res://scenes/shops/quartermaster_profile.tres" id="profile"]
-[ext_resource type="PackedScene" path="res://assets/custom-heroes/rogue.glb" id="rogue"]
-[ext_resource type="Resource" path="res://scenes/items/armor/body/ranger_coat.tres" id="coat"]
-[ext_resource type="Script" path="res://scenes/interactions/InteractionDefinition.cs" id="action"]
-[ext_resource type="PackedScene" path="res://scenes/components/interactive_component.tscn" id="interactive"]
-[ext_resource type="PackedScene" path="res://scenes/components/interaction_marker.tscn" id="marker"]
+[ext_resource type="PackedScene" uid="uid://b4ks58yt7urcq" path="res://assets/custom-heroes/rogue.glb" id="rogue"]
+[ext_resource type="Script" uid="uid://3qmfcv5kjmk3" path="res://scenes/shops/ShopComponent.cs" id="shop"]
 
 [sub_resource type="CylinderShape3D" id="Body"]
 height = 1.8

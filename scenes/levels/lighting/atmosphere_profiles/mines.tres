@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="AtmosphereProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="AtmosphereProfile" format=3 uid="uid://di848456vt1e7"]
 
+[ext_resource type="PackedScene" uid="uid://gtat47c8iy01" path="res://scenes/levels/lighting/atmosphere_effects/dust_falling.tscn" id="dust"]
 [ext_resource type="Script" uid="uid://dljt3e3wp3eho" path="res://scenes/levels/lighting/AtmosphereProfile.cs" id="profile"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/scuffs.tscn" id="scuffs"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/dust_falling.tscn" id="dust"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/dust_walls.tscn" id="walls"]
+[ext_resource type="PackedScene" uid="uid://klm4fvclynm6" path="res://scenes/levels/lighting/atmosphere_effects/scuffs.tscn" id="scuffs"]
+[ext_resource type="PackedScene" uid="uid://ct280vaien24s" path="res://scenes/levels/lighting/atmosphere_effects/dust_walls.tscn" id="walls"]
 
 [resource]
 script = ExtResource("profile")

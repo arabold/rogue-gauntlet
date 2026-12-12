@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dxohwmq3dl067"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/steel_plate.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://b2o4bonwycwe6" path="res://assets/custom-items/armor/body/steel_plate.glb" id="model"]
 
 [node name="SteelPlate" type="Node3D"]
 

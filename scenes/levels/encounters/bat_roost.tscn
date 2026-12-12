@@ -1,24 +1,24 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene format=3 uid="uid://bv4bwt168o1es"]
 
-[ext_resource type="Script" path="res://scenes/levels/encounters/DestructibleNest.cs" id="nest"]
-[ext_resource type="PackedScene" path="res://scenes/components/health_component.tscn" id="health"]
-[ext_resource type="PackedScene" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
-[ext_resource type="PackedScene" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
-[ext_resource type="PackedScene" path="res://scenes/components/nameplate.tscn" id="nameplate"]
-[ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
-[ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="damage_number"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/bat/giant_bat.tscn" id="minion"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/ruins/rubble_large.glb" id="rubble"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/bat/giant_bat.glb" id="bat"]
-
-[sub_resource type="CylinderShape3D" id="body"]
-radius = 0.9
-height = 1.0
+[ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
+[ext_resource type="PackedScene" uid="uid://lsjnvvah3srb" path="res://assets/custom-monsters/bat/giant_bat.glb" id="bat"]
+[ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
+[ext_resource type="Script" uid="uid://dmofbqvrppj87" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
+[ext_resource type="PackedScene" uid="uid://bfol3ridi0ig8" path="res://scenes/components/health_component.tscn" id="health"]
+[ext_resource type="PackedScene" uid="uid://doui3rts7bdo7" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
+[ext_resource type="PackedScene" uid="uid://bshsjyb64tfui" path="res://scenes/enemies/bat/giant_bat.tscn" id="minion"]
+[ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
+[ext_resource type="Script" uid="uid://c2074n2rn3r3c" path="res://scenes/levels/encounters/DestructibleNest.cs" id="nest"]
+[ext_resource type="PackedScene" uid="uid://dqkhy37l68tjh" path="res://assets/custom-props/ruins/rubble_large.glb" id="rubble"]
 
 [sub_resource type="SphereShape3D" id="hit"]
 radius = 1.2
 
-[node name="BatRoost" type="StaticBody3D" groups=["enemy", "prop"] node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent")]
+[sub_resource type="CylinderShape3D" id="body"]
+height = 1.0
+radius = 0.9
+
+[node name="BatRoost" type="StaticBody3D" node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
 script = ExtResource("nest")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")
@@ -55,7 +55,7 @@ transform = Transform3D(0.3759, 0, -0.1368, 0, 0.4, 0, 0.1368, 0, 0.3759, 0.35, 
 
 [node name="AnimationPlayer" parent="Roost/Bat1"]
 autoplay = &"Fly"
-speed_scale = 0.30
+speed_scale = 0.3
 
 [node name="Bat2" parent="Roost" instance=ExtResource("bat")]
 transform = Transform3D(-0.3759, 0, -0.1368, 0, 0.4, 0, 0.1368, 0, -0.3759, -0.45, 0.62, 0.25)
@@ -72,7 +72,7 @@ autoplay = &"Fly"
 speed_scale = 0.37
 
 [node name="Nameplate" parent="." node_paths=PackedStringArray("Health") instance=ExtResource("nameplate")]
-position = Vector3(0, 2.0, 0)
+position = Vector3(0, 2, 0)
 Health = NodePath("../HealthComponent")
 
 [node name="NameLabel" parent="Nameplate" index="1"]

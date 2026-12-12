@@ -1,23 +1,26 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://csf8kbvx8oogu"]
 
-[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
-[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterDashAction.cs" id="dash_action"]
-[ext_resource type="Script" path="res://scenes/combat/DashProfile.cs" id="dash_profile"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/flank_rear.tres" id="flank"]
+[ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_o8006"]
+[ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="6_h2e65"]
+[ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="7_00qp6"]
+[ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/spiderling_contact.tres" id="contact"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
-[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[ext_resource type="Script" uid="uid://nvgw65nssort" path="res://scenes/enemies/actions/MonsterDashAction.cs" id="dash_action"]
+[ext_resource type="Script" uid="uid://rw0vbabu2n2y" path="res://scenes/combat/DashProfile.cs" id="dash_profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/flank_rear.tres" id="flank"]
+[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
+[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
+[ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
-StartMessage = "You feel sick as venom courses through your veins."
-Look = ExtResource("fx_1")
-Points = -1
-Ticks = 1.0
+Points = -1.0
 Seconds = 5.0
+Look = ExtResource("fx_1")
+StartMessage = "You feel sick as venom courses through your veins."
 Chance = 0.35
 
 [sub_resource type="Resource" id="bite_attack"]
@@ -25,22 +28,22 @@ script = ExtResource("attack_definition")
 MeleeContact = ExtResource("contact")
 Effects = [SubResource("effect_3")]
 PoiseDamage = 6.0
+Commit = 0.5
 HitStopDuration = 0.03
 FacingLockLead = 0.1
 WindUpTurnRate = 720.0
-Commit = 0.5
 
 [sub_resource type="Resource" id="bite"]
 resource_name = "Bite"
 script = ExtResource("attack_action")
-Cooldown = 1.9
-MaximumRange = 1.3
-RiposteEligible = true
 Attack = SubResource("bite_attack")
+RiposteEligible = true
 Style = &"bite"
 Duration = 0.52
 MinDamage = 1.5
 MaxDamage = 2.5
+Cooldown = 1.9
+MaximumRange = 1.3
 
 [sub_resource type="Resource" id="rush_dash"]
 script = ExtResource("dash_profile")
@@ -52,15 +55,15 @@ TravelDuration = 0.35
 [sub_resource type="Resource" id="rush"]
 resource_name = "Rush"
 script = ExtResource("dash_action")
+Dash = SubResource("rush_dash")
 Weight = 0.45
 Cooldown = 3.5
 MinimumRange = 2.0
 MaximumRange = 4.5
-Dash = SubResource("rush_dash")
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
 Flank = ExtResource("flank")
-Actions = [SubResource("bite"), SubResource("rush")]
+Actions = Array[ExtResource("1_o8006")]([SubResource("bite"), SubResource("rush")])

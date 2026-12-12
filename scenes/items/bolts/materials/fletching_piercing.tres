@@ -1,4 +1,4 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cfeh1o8e635mc"]
 
 [resource]
 resource_name = "Fletching"

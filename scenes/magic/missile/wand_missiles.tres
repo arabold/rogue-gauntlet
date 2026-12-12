@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="MissileSet" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="MissileSet" format=3 uid="uid://b02dga4civ3xi"]
 
-[ext_resource type="Script" path="res://scenes/magic/MissileSet.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/magic/missile/magic_missile_fire_attack.tres" id="fire"]
-[ext_resource type="Resource" path="res://scenes/magic/missile/magic_missile_water_attack.tres" id="water"]
-[ext_resource type="Resource" path="res://scenes/magic/missile/magic_missile_earth_attack.tres" id="earth"]
-[ext_resource type="Resource" path="res://scenes/magic/missile/magic_missile_air_attack.tres" id="air"]
-[ext_resource type="Resource" path="res://scenes/magic/missile/magic_missile_arcane_attack.tres" id="arcane"]
+[ext_resource type="Resource" uid="uid://bjg4raindpc1o" path="res://scenes/magic/missile/magic_missile_air_attack.tres" id="air"]
+[ext_resource type="Resource" uid="uid://28oup5mwd1jy" path="res://scenes/magic/missile/magic_missile_arcane_attack.tres" id="arcane"]
+[ext_resource type="Resource" uid="uid://rl34tbtvk82b" path="res://scenes/magic/missile/magic_missile_earth_attack.tres" id="earth"]
+[ext_resource type="Resource" uid="uid://dxn6paqog1jvd" path="res://scenes/magic/missile/magic_missile_fire_attack.tres" id="fire"]
+[ext_resource type="Script" uid="uid://dm2030acorqik" path="res://scenes/magic/MissileSet.cs" id="script"]
+[ext_resource type="Resource" uid="uid://b5rpg2rfymx0i" path="res://scenes/magic/missile/magic_missile_water_attack.tres" id="water"]
 
 [resource]
 script = ExtResource("script")

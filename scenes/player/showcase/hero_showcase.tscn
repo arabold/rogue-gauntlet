@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://cmsfdtal0mgwv"]
 
-[ext_resource type="Script" path="res://scenes/player/showcase/HeroShowcase.cs" id="1_showcase"]
-[ext_resource type="PackedScene" path="res://scenes/components/bone_attachment_manager.tscn" id="2_attachments"]
-[ext_resource type="Resource" path="res://scenes/attacks/animation_profiles/kaykit_player.tres" id="3_animations"]
+[ext_resource type="Script" uid="uid://d4a74bbanvsja" path="res://scenes/player/showcase/HeroShowcase.cs" id="1_showcase"]
+[ext_resource type="PackedScene" uid="uid://n0xkrntlfaa1" path="res://scenes/components/bone_attachment_manager.tscn" id="2_attachments"]
+[ext_resource type="Resource" uid="uid://dct1orgrtmguy" path="res://scenes/attacks/animation_profiles/kaykit_player.tres" id="3_animations"]
 
 [node name="HeroShowcase" type="Node3D"]
 script = ExtResource("1_showcase")

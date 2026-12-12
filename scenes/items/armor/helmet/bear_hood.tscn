@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://73be15jy5f46"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/helmet/bear_hood.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://dntqkjjfkrt05" path="res://assets/custom-items/armor/helmet/bear_hood.glb" id="model"]
 
 [node name="BearHood" type="Node3D"]
 

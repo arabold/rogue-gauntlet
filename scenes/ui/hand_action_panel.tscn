@@ -1,11 +1,10 @@
-[gd_scene load_steps=6 format=3 uid="uid://bvyqk5m278bce"]
+[gd_scene format=3 uid="uid://bvyqk5m278bce"]
 
-[ext_resource type="Script" path="res://scenes/ui/HandActionPanel.cs" id="1_hand"]
-[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
+[ext_resource type="Script" uid="uid://d2lsiorilvd7y" path="res://scenes/ui/HandActionPanel.cs" id="1_hand"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="3_key"]
 [ext_resource type="Material" path="res://scenes/ui/item_icon.tres" id="4_halo"]
-
-[ext_resource type="Script" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
+[ext_resource type="Script" uid="uid://bejk5isolnf3u" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
 
 [node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "Cooldown", "BoltCount", "EffectIcon")]
 custom_minimum_size = Vector2(88, 88)
@@ -28,7 +27,6 @@ script = ExtResource("8_radial")
 unique_name_in_owner = true
 layout_mode = 2
 Overhang = 14.0
-
 
 [node name="KeyOverlay" type="Control" parent="."]
 layout_mode = 2

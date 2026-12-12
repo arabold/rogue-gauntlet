@@ -1,7 +1,7 @@
-[gd_scene load_steps=8 format=3 uid="uid://cs2dyf0ews4ob"]
+[gd_scene format=3 uid="uid://cs2dyf0ews4ob"]
 
 [ext_resource type="Shader" uid="uid://bqx7berfiywk2" path="res://scenes/effects/blood.tres" id="1_p0uex"]
-[ext_resource type="Script" path="res://scenes/effects/HitEffect.cs" id="2_jsjxl"]
+[ext_resource type="Script" uid="uid://d3v0ovbk8v6hm" path="res://scenes/effects/HitEffect.cs" id="2_jsjxl"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_trbx2"]
 render_priority = 0

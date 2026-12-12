@@ -1,7 +1,7 @@
-[gd_resource type="CurveTexture" load_steps=2 format=3]
+[gd_resource type="CurveTexture" format=3 uid="uid://b10ruuy38bg8y"]
 
 [sub_resource type="Curve" id="cloud_scale"]
-max_value = 2.0
+_limits = [0.0, 2.0, 0.0, 1.0]
 _data = [Vector2(0, 0.55), 0.0, 1.15, 0, 0, Vector2(0.45, 1.05), 0.85, 0.85, 0, 0, Vector2(1, 1.45), 0.45, 0.0, 0, 0]
 point_count = 3
 

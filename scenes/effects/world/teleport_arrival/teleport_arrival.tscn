@@ -1,14 +1,23 @@
-[gd_scene load_steps=5 format=3]
-[ext_resource type="PackedScene" path="res://scenes/effects/world/teleport_base.tscn" id="base"]
-[ext_resource type="Shader" path="res://scenes/effects/world/shaders/teleport.gdshader" id="teleport"]
+[gd_scene format=3 uid="uid://2se5cdhgueip"]
+
+[ext_resource type="PackedScene" uid="uid://2xyvlq1ck6xj" path="res://scenes/effects/world/teleport_base.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://djxq3thxgr4yr" path="res://scenes/effects/world/shaders/teleport.gdshader" id="teleport"]
+
 [sub_resource type="Curve" id="SurfaceCurve"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
+
 [sub_resource type="ShaderMaterial" id="Veil"]
+render_priority = 0
 shader = ExtResource("teleport")
-shader_parameter/arriving = true
 shader_parameter/tint = Color(0.45, 0.18, 1, 0.85)
+shader_parameter/effect_time = 0.0
+shader_parameter/envelope = 0.0
+shader_parameter/phase = 0.0
+shader_parameter/arriving = true
+
 [node name="teleport_arrival" instance=ExtResource("base")]
 SurfaceEnvelope = SubResource("SurfaceCurve")
+
 [node name="Veil" parent="." index="0"]
 material_override = SubResource("Veil")

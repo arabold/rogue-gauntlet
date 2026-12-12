@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="MovementEffectProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MovementEffectProfile" format=3 uid="uid://uosg10rq28dh"]
 
-[ext_resource type="Script" path="res://scenes/effects/movement/MovementEffectProfile.cs" id="script"]
+[ext_resource type="Script" uid="uid://5yfx5xr5exl7" path="res://scenes/effects/movement/MovementEffectProfile.cs" id="script"]
 
 [resource]
 script = ExtResource("script")

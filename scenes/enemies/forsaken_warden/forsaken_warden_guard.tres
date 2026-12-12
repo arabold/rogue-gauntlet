@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="GuardDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="GuardDefinition" format=3 uid="uid://5bnnqpcwwsrn"]
 
-[ext_resource type="Script" path="res://scenes/combat/GuardDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_defense_animation.tres" id="animation"]
+[ext_resource type="Resource" uid="uid://d0au6prmau2eq" path="res://scenes/enemies/forsaken_warden/forsaken_warden_defense_animation.tres" id="animation"]
+[ext_resource type="Script" uid="uid://biisu6m3hlqx" path="res://scenes/combat/GuardDefinition.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
-AnimationProfile = ExtResource("animation")
-CanParry = true
 RaiseDuration = 0.06
 ParryWindow = 0.24
 ReleaseRecovery = 0.35
 DamageMultiplier = 0.5
+AnimationProfile = ExtResource("animation")

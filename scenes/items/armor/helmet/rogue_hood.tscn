@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://5dw4mumtjyeb"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/helmet/rogue_hood.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://b1evd4k7khe61" path="res://assets/custom-items/armor/helmet/rogue_hood.glb" id="model"]
 
 [node name="RogueHood" type="Node3D"]
 

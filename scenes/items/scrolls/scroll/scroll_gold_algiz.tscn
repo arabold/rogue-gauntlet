@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b50bmaareqc4n"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/scrolls/scroll/scroll_gold_algiz.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://rluyinjtdyts" path="res://assets/custom-items/scrolls/scroll/scroll_gold_algiz.glb" id="1_glb"]
 
 [node name="ScrollGoldAlgiz" type="Node3D"]
 

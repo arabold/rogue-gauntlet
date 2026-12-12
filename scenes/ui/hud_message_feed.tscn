@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://cmsgfeed001"]
+[gd_scene format=3 uid="uid://cmsgfeed001"]
 
-[ext_resource type="Script" path="res://scenes/ui/HudMessageFeed.cs" id="1_feed"]
+[ext_resource type="Script" uid="uid://rnrpok7hfegc" path="res://scenes/ui/HudMessageFeed.cs" id="1_feed"]
 
 [node name="HudMessageFeed" type="VBoxContainer"]
 process_mode = 3

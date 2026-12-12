@@ -1,28 +1,28 @@
-[gd_resource type="Resource" script_class="AreaDamageDefinition" format=3]
+[gd_resource type="Resource" script_class="AreaDamageDefinition" format=3 uid="uid://d0tbhlcr3iisv"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/AreaDamageDefinition.cs" id="script"]
+[ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
+[ext_resource type="Script" uid="uid://dfny560mlok7k" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
+[ext_resource type="Script" uid="uid://pu66tnh2w8hg" path="res://scenes/magic/shared/AreaDamageDefinition.cs" id="script"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 
-[ext_resource type="Script" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
-[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
 [sub_resource type="Resource" id="stagger_2"]
 script = ExtResource("fx_1")
-Poise = 15
+Poise = 15.0
 AmountByLevel = PackedFloat32Array(15, 18, 21, 24, 27)
 
 [sub_resource type="Resource" id="mark"]
 script = ExtResource("state_effect")
-Look = ExtResource("exposed")
 State = 2
 Seconds = 4.0
+Look = ExtResource("exposed")
 
 [resource]
 script = ExtResource("script")
+RadiusByLevel = PackedFloat32Array(8, 9, 10, 11, 12)
+DamageScaleByLevel = PackedFloat32Array(1.35, 1.65, 1.95, 2.2, 2.5)
+WavesByLevel = PackedInt32Array(1, 1, 1, 1, 1)
+WaveInterval = 0.28
+ContactDelay = 0.1
 SpellName = "Stone Spears"
 Element = 2
 Effects = [SubResource("stagger_2"), SubResource("mark")]
-ContactDelay = 0.1
-RadiusByLevel = PackedFloat32Array(8, 9, 10, 11, 12)
-WavesByLevel = PackedInt32Array(1, 1, 1, 1, 1)
-WaveInterval = 0.28
-DamageScaleByLevel = PackedFloat32Array(1.35, 1.65, 1.95, 2.2, 2.5)

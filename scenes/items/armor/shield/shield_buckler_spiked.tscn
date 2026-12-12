@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://0erui420f3t5"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/shield/shield_buckler_spiked.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://btuj6m1qsjs2j" path="res://assets/custom-items/armor/shield/shield_buckler_spiked.glb" id="1_model"]
 
 [node name="ShieldBucklerSpiked" type="Node3D"]
 

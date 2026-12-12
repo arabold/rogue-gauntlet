@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="FloorTransition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="FloorTransition" format=3 uid="uid://davaod05irsjm"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/FloorTransition.cs" id="1_FloorTransit"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone.tres" id="2_stone"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/dirt.tres" id="3_dirt"]
+[ext_resource type="Script" uid="uid://cpl5b5ltq8484" path="res://scenes/levels/generators/assembly/surfaces/FloorTransition.cs" id="1_FloorTransit"]
+[ext_resource type="Resource" uid="uid://ckn61vo1dm3ns" path="res://scenes/levels/rooms/styles/floors/stone.tres" id="2_stone"]
+[ext_resource type="Resource" uid="uid://7nbi5kvjydsv" path="res://scenes/levels/rooms/styles/floors/dirt.tres" id="3_dirt"]
 
 [resource]
 script = ExtResource("1_FloorTransit")
 From = ExtResource("2_stone")
 To = ExtResource("3_dirt")
-Items = Dictionary[String, float]({"floor_dirt_small_corner": 1.0})
+Items = Dictionary[String, float]({
+"floor_dirt_small_corner": 1.0
+})
 metadata/_custom_type_script = ExtResource("1_FloorTransit")

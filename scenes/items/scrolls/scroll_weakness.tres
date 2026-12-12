@@ -2,24 +2,24 @@
 
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="2_mod"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="4_scroll"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
+[ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_3"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 
-[ext_resource type="Script" path="res://scenes/buffs/StatChange.cs" id="fx_3"]
+[sub_resource type="Resource" id="modifier_1"]
+script = ExtResource("2_mod")
+Value = -4.0
+
 [sub_resource type="Resource" id="modifier_2"]
 script = ExtResource("2_mod")
 Stat = 5
 Op = 1
 Value = -0.15
 
-[sub_resource type="Resource" id="modifier_1"]
-script = ExtResource("2_mod")
-Value = -4.0
-
 [sub_resource type="Resource" id="Resource_weakness"]
 script = ExtResource("fx_3")
-Look = ExtResource("weakened")
 Modifiers = [SubResource("modifier_1"), SubResource("modifier_2")]
 Seconds = 45.0
+Look = ExtResource("weakened")
 
 [resource]
 script = ExtResource("4_scroll")

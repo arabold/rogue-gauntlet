@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=4 uid="uid://bho5s2rxlogin"]
+[gd_scene format=4 uid="uid://bho5s2rxlogin"]
 
 [ext_resource type="Texture2D" uid="uid://wkx3tsvgmseo" path="res://assets/kaykit-skeletons/skeleton_texture.png" id="1_di2sj"]
 
@@ -48,7 +48,7 @@ mesh = SubResource("ArrayMesh_oqe6x")
 skeleton = NodePath("")
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.36620, 0.85373, 0)
+position = Vector3(-0.3662, 0.85373, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.36620, 1.23038, 0)
+position = Vector3(-0.3662, 1.23038, 0)

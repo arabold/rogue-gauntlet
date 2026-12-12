@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://3cusimtd1ato"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_behavior.tres" id="behavior"]
+[ext_resource type="Resource" uid="uid://cy7ghgonw7wvu" path="res://scenes/enemies/minotaur/minotaur_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_drop.tres" id="loot"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
@@ -10,9 +10,9 @@ Id = "minotaur"
 DisplayName = "The Minotaur"
 Archetype = 7
 BalanceDepth = 10.0
+ThreatLevel = 20.55
 MaxHealth = 162.0
 MoveSpeed = 3.5
+Armor = 2.5
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
-Armor = 2.5
-ThreatLevel = 20.55

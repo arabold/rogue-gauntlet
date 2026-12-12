@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cxrjana5semmx"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/club/club_wood_old.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://b11unekmeupqu" path="res://assets/custom-items/weapons/club/club_wood_old.glb" id="1_model"]
 
 [node name="ClubWoodOld" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.13000, 0.72000, 0)
+position = Vector3(-0.13, 0.72, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.13000, 1.02000, 0)
+position = Vector3(-0.13, 1.02, 0)

@@ -1,24 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://udllj0x1ke1o"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/eye/floating_eye.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://bmvip7qybhvu7" path="res://assets/custom-monsters/eye/floating_eye.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/eye/vigil_eye_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/eye/vigil_eye_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/eye/vigil_eye_poise.tres" id="poise_definition"]
-[ext_resource type="Script" path="res://scenes/components/ContactRetaliationComponent.cs" id="retaliation_script"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/paralyzed.tres" id="fx_1"]
-[ext_resource type="Script" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="fx_1"]
+[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 [ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/hover_locomotion.tres" id="locomotion"]
-
-[sub_resource type="Resource" id="effect_3"]
-script = ExtResource("fx_2")
-Look = ExtResource("fx_1")
-State = 1
-Seconds = 2.0
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" uid="uid://uosg10rq28dh" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/eye/vigil_eye_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Script" uid="uid://bkpx5wslxqnj4" path="res://scenes/components/ContactRetaliationComponent.cs" id="retaliation_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.7
@@ -26,6 +20,12 @@ height = 1.9
 
 [sub_resource type="SphereShape3D" id="sphere_body"]
 radius = 0.4
+
+[sub_resource type="Resource" id="effect_3"]
+script = ExtResource("fx_2")
+State = 1
+Seconds = 2.0
+Look = ExtResource("fx_1")
 
 [node name="VigilEye" instance=ExtResource("1_base")]
 collision_mask = 87

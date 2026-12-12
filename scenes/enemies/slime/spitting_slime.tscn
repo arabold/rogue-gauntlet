@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dio1d2r5a6p86"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/slime/acid_blob.tscn" id="1_blob"]
+[ext_resource type="PackedScene" uid="uid://60kuy55svbg1" path="res://scenes/enemies/slime/acid_blob.tscn" id="1_blob"]
 [ext_resource type="Resource" path="res://scenes/enemies/slime/spitting_slime_definition.tres" id="2_definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/slime/spitting_slime_animation.tres" id="3_animation"]
 

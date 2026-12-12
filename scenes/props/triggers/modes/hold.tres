@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="HoldTriggerMode" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="HoldTriggerMode" format=3 uid="uid://b1jukvm1vog51"]
 
-[ext_resource type="Script" path="res://scenes/props/triggers/HoldTriggerMode.cs" id="mode"]
+[ext_resource type="Script" uid="uid://bnn7j6suwkmdo" path="res://scenes/props/triggers/HoldTriggerMode.cs" id="mode"]
 
 [resource]
 script = ExtResource("mode")

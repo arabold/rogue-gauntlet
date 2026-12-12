@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=4 uid="uid://diehb2x5li50a"]
+[gd_scene format=4 uid="uid://diehb2x5li50a"]
 
 [ext_resource type="Texture2D" uid="uid://d3dkjav5b87ml" path="res://assets/kaykit-adventurers/knight_texture.png" id="1_ehp0s"]
 
@@ -50,7 +50,7 @@ mesh = SubResource("ArrayMesh_bs7vi")
 skeleton = NodePath("")
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(0.00000, 0.66791, 0)
+position = Vector3(0, 0.66791, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(0.00000, 1.92515, 0)
+position = Vector3(0, 1.92515, 0)

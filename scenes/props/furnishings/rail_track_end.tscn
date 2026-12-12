@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cxg2hvd313wyv"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/mines/rail_track_end.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://be80832m02hbc" path="res://assets/custom-props/mines/rail_track_end.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="buffer_stop"]
 size = Vector3(1.62, 0.86, 0.98)

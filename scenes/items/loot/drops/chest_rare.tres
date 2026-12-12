@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="LootDropProfile" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="LootDropProfile" format=3 uid="uid://dnbiayk1hpa1t"]
 
-[ext_resource type="Script" path="res://scenes/components/LootDropProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/items/loot/loot_chest_rare.tres" id="table"]
-[ext_resource type="Resource" path="res://scenes/items/dungeon_item_policy.tres" id="policy"]
+[ext_resource type="Resource" uid="uid://dgjlh01ek6mn5" path="res://scenes/items/dungeon_item_policy.tres" id="policy"]
+[ext_resource type="Script" uid="uid://ecq6v7157akx" path="res://scenes/components/LootDropProfile.cs" id="profile"]
+[ext_resource type="Resource" uid="uid://e48vblt6yudi" path="res://scenes/items/loot/loot_chest_rare.tres" id="table"]
 
 [resource]
 script = ExtResource("profile")
 Table = ExtResource("table")
-Chance = 1.0
 CountMin = 2
 CountMax = 3
 CreationPolicy = ExtResource("policy")

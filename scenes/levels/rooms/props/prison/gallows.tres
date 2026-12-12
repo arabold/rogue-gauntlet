@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://cwmfw6cw8feh5"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/prison/gallows.glb" id="2_gallows"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://c3mbgshenxorh" path="res://assets/custom-props/prison/gallows.glb" id="2_gallows"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "gallows"
-MaxPerRoom = 1
 Scenes = [ExtResource("2_gallows")]
 Gap = 0.5
+MaxPerRoom = 1
 TurnJitter = 4.0
 ShiftJitter = 0.05
-Weight = 1.0
+Id = "gallows"
 metadata/_custom_type_script = ExtResource("1_Prop")

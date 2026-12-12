@@ -1,7 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://cfxi0cocgsfgw"]
 
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/targeted_spell.tscn" id="base"]
-[ext_resource type="Resource" path="res://scenes/magic/air/ball_lightning_combat.tres" id="definition"]
+[ext_resource type="Resource" uid="uid://o3wgh47h5lr4" path="res://scenes/magic/air/ball_lightning_combat.tres" id="definition"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_ball.tscn" id="visual"]
 
 [node name="BallLightningSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]

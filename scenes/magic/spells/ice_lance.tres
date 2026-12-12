@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="SpellDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SpellDefinition" format=3 uid="uid://d1ln0pnxyg2cp"]
 
-[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="script"]
-[ext_resource type="Texture2D" path="res://scenes/magic/badges/aimed.svg" id="badge"]
-[ext_resource type="PackedScene" path="res://scenes/magic/water/ice_lance_spell.tscn" id="scene"]
+[ext_resource type="Texture2D" uid="uid://dyeeo5kk4tvy1" path="res://scenes/magic/badges/aimed.svg" id="badge"]
 [ext_resource type="Resource" path="res://scenes/magic/spells/spell_cast.tres" id="cast"]
+[ext_resource type="PackedScene" path="res://scenes/magic/water/ice_lance_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
@@ -12,6 +12,6 @@ ItemTitle = "of Ice Lances"
 Element = 4
 SpellScene = ExtResource("scene")
 ManaCostByLevel = PackedFloat32Array(25, 57, 67, 74, 82)
-Cast = ExtResource("cast")
 Badge = ExtResource("badge")
+Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

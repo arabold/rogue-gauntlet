@@ -1,10 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://c6oltejkpt4a0"]
+[gd_scene format=3 uid="uid://c6oltejkpt4a0"]
 
 [ext_resource type="Script" uid="uid://c5wta6m4wxnis" path="res://scenes/ui/ActionContainer.cs" id="1_j233v"]
-[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="3_ve64a"]
-
-[ext_resource type="Script" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
+[ext_resource type="Script" uid="uid://bejk5isolnf3u" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
 
 [node name="ActionContainer" type="PanelContainer" node_paths=PackedStringArray("Cooldown", "Shortcut", "Icon", "QuantityLabel")]
 custom_minimum_size = Vector2(72, 72)
@@ -25,7 +24,6 @@ script = ExtResource("8_radial")
 unique_name_in_owner = true
 layout_mode = 2
 Overhang = 14.0
-
 
 [node name="KeyOverlay" type="Control" parent="."]
 layout_mode = 2

@@ -1,17 +1,15 @@
-[gd_scene load_steps=11 format=3 uid="uid://beddkxj3k6x7i"]
+[gd_scene format=3 uid="uid://beddkxj3k6x7i"]
 
 [ext_resource type="Script" uid="uid://bqo7ff6mav3rv" path="res://scenes/ui/Hud.cs" id="1_fp313"]
 [ext_resource type="PackedScene" uid="uid://c6oltejkpt4a0" path="res://scenes/ui/action_container.tscn" id="2_kicr4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/debug/debug_menu.tscn" id="3_debug_menu"]
 [ext_resource type="PackedScene" uid="uid://bvyqk5m278bce" path="res://scenes/ui/hand_action_panel.tscn" id="4_hand_panel"]
 [ext_resource type="PackedScene" uid="uid://cmsgfeed001" path="res://scenes/ui/hud_message_feed.tscn" id="5_msg_feed"]
-[ext_resource type="Script" path="res://scripts/logging/GameNarrator.cs" id="6_narrator"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/coin.png" id="7_coin"]
-
-[ext_resource type="Script" path="res://scenes/ui/widgets/LevelShield.cs" id="8_shield"]
-[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_menu.png" id="9_menu"]
-
-[ext_resource type="Script" path="res://scenes/ui/widgets/RoundSlot.cs" id="10_slot"]
+[ext_resource type="Script" uid="uid://ctjvolxx41bf5" path="res://scripts/logging/GameNarrator.cs" id="6_narrator"]
+[ext_resource type="Texture2D" uid="uid://d0su10gmtpv0l" path="res://assets/ui-kit/coin.png" id="7_coin"]
+[ext_resource type="Script" uid="uid://b280sfi6inl0j" path="res://scenes/ui/widgets/LevelShield.cs" id="8_shield"]
+[ext_resource type="Texture2D" uid="uid://bos60mdgph4ml" path="res://assets/ui-kit/icon_menu.png" id="9_menu"]
+[ext_resource type="Script" uid="uid://beeaqj8y6cm1d" path="res://scenes/ui/widgets/RoundSlot.cs" id="10_slot"]
 
 [node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "OffHand", "QuickItems") groups=["interface"]]
 layout_mode = 3

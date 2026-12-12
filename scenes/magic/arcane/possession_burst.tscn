@@ -1,17 +1,22 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://20j566qjqwek"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_shell.gdshader" id="shell_shader"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_possession_ramp.tres" id="ramp"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_possession_ramp.tres" id="ramp"]
+[ext_resource type="Script" uid="uid://cp4yff1er5klp" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
+[ext_resource type="Shader" uid="uid://db3j8a26g2g6" path="res://scenes/magic/shared/toon/toon_shell.gdshader" id="shell_shader"]
 [ext_resource type="Texture2D" path="res://scenes/magic/arcane/toon_possession_spark_life.tres" id="spark_life"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [sub_resource type="ShaderMaterial" id="shell_material"]
+render_priority = 0
 shader = ExtResource("shell_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/color_ramp = ExtResource("ramp")
+shader_parameter/effect_fade = 1.0
 shader_parameter/brightness = 1.4
 shader_parameter/rim_width = 0.22
 shader_parameter/band_width = 0.14
@@ -19,11 +24,14 @@ shader_parameter/flow_scale = Vector2(2.6, 2.2)
 shader_parameter/flow_speed = Vector2(0.25, -0.55)
 shader_parameter/band_frequency = 12.0
 shader_parameter/band_speed = 3.2
+shader_parameter/band_warp = 1.5
+shader_parameter/swirl_frequency = 12.566
+shader_parameter/swirl_speed = 0.9
+shader_parameter/swirl_amount = 1.1
 
 [sub_resource type="CylinderMesh" id="cylinder"]
 top_radius = 0.55
 bottom_radius = 0.78
-height = 2.0
 radial_segments = 24
 rings = 2
 cap_top = false
@@ -35,6 +43,7 @@ emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 1.2
 emission_ring_radius = 0.7
 emission_ring_inner_radius = 0.25
+emission_ring_cone_angle = 90.0
 direction = Vector3(0, 1, 0)
 spread = 28.0
 initial_velocity_min = 1.1
@@ -52,7 +61,7 @@ script = ExtResource("root")
 Timeline = NodePath("Timeline")
 
 [node name="Shell" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.0, 0)
+position = Vector3(0, 1, 0)
 material_override = SubResource("shell_material")
 cast_shadow = 0
 mesh = SubResource("cylinder")

@@ -1,11 +1,5 @@
 [gd_scene format=3 uid="uid://cvvu87irfmqm1"]
 
-[ext_resource type="PackedScene" path="res://scenes/combat/attack_cue.tscn" id="attack_cue"]
-[ext_resource type="PackedScene" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
-[ext_resource type="PackedScene" path="res://scenes/components/possessed_status.tscn" id="possessed_status_scene"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/slow_status.tscn" id="slow_status_scene"]
-
 [ext_resource type="Script" uid="uid://bh26x2esjipp1" path="res://scenes/enemies/EnemyBase.cs" id="1_j62no"]
 [ext_resource type="PackedScene" uid="uid://dt3ptc0tqgy5s" path="res://scenes/enemies/enemy_behavior_component.tscn" id="2_sr21q"]
 [ext_resource type="PackedScene" uid="uid://c6276kjx70mps" path="res://scenes/components/movement_component.tscn" id="4_qc6m8"]
@@ -15,54 +9,51 @@
 [ext_resource type="PackedScene" uid="uid://doui3rts7bdo7" path="res://scenes/components/hurt_box_component.tscn" id="8_b88gg"]
 [ext_resource type="PackedScene" uid="uid://cs2dyf0ews4ob" path="res://scenes/effects/hit_effect.tscn" id="9_d4q6w"]
 [ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="10_oansv"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackController.cs" id="11_attack"]
+[ext_resource type="Script" uid="uid://bif1q6p2dss1c" path="res://scenes/attacks/AttackController.cs" id="11_attack"]
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="13_projectile"]
-
-[ext_resource type="Script" path="res://scenes/attacks/CombatAnimationComponent.cs" id="attack_animation_script"]
-
-[ext_resource type="Script" path="res://scenes/attacks/MeleeHitDetector.cs" id="melee_detector_script"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/invisibility_component.tscn" id="invisibility"]
-
-[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="vfx_surface"]
-[ext_resource type="PackedScene" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_vulnerability.tres" id="vulnerability"]
-[ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
-[ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="damage_number"]
-[ext_resource type="PackedScene" path="res://scenes/components/movement_effects_component.tscn" id="movement_effects"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
-
-[ext_resource type="Script" path="res://scenes/player/BuffController.cs" id="status_controller"]
-[ext_resource type="Script" path="res://scenes/enemies/ActorStatsComponent.cs" id="actor_stats_script"]
-[ext_resource type="Script" path="res://scenes/components/SpellCaster.cs" id="spell_caster_script"]
+[ext_resource type="Script" uid="uid://bh83jdlbm1ga7" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate_script"]
+[ext_resource type="Script" uid="uid://c3ldotnmdpwcb" path="res://scenes/enemies/ActorStatsComponent.cs" id="actor_stats_script"]
+[ext_resource type="Script" uid="uid://8apc7iyxodol" path="res://scenes/attacks/CombatAnimationComponent.cs" id="attack_animation_script"]
+[ext_resource type="PackedScene" uid="uid://bgkqegy3subgi" path="res://scenes/combat/attack_cue.tscn" id="attack_cue"]
+[ext_resource type="PackedScene" uid="uid://c38iyelwbnjt8" path="res://scenes/combat/attack_indicator.tscn" id="attack_indicator"]
+[ext_resource type="Resource" uid="uid://c5y4rtn7glkug" path="res://scenes/combat/attack_indicator_profiles/default.tres" id="attack_indicator_profile"]
+[ext_resource type="PackedScene" uid="uid://db02m6espgg16" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/cast/spell_cast_flare.tscn" id="cast_flare"]
-[ext_resource type="Script" path="res://scenes/components/FrozenStatusComponent.cs" id="frozen_driver"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/frozen.tres" id="frozen_condition"]
-[ext_resource type="Resource" path="res://scenes/effects/world/frozen/frozen.tres" id="frozen_effect"]
-[ext_resource type="PackedScene" path="res://scenes/components/incapacitated_indicator.tscn" id="incapacitated_indicator"]
-[ext_resource type="Script" path="res://scenes/actions/ActorActionGateComponent.cs" id="action_gate_script"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/iron_skin_status.tscn" id="iron_status"]
-[ext_resource type="PackedScene" path="res://scenes/components/stone_skin_status.tscn" id="stone_status"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/editor_status_preview.tscn" id="editor_status_preview"]
-[ext_resource type="PackedScene" path="res://scenes/components/nameplate.tscn" id="nameplate"]
-[ext_resource type="PackedScene" path="res://scenes/combat/attack_indicator.tscn" id="attack_indicator"]
-[ext_resource type="Resource" path="res://scenes/combat/attack_indicator_profiles/default.tres" id="attack_indicator_profile"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="combat_feedback_script"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="combat_feedback_profile"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="impact_surface_profile"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="combat_motion_script"]
-[ext_resource type="Script" path="res://scenes/components/HeldStatusProfile.cs" id="held_profile"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/petrified.tres" id="petrified_condition"]
-[ext_resource type="Resource" path="res://scenes/effects/world/stone_skin/stone_skin.tres" id="stone_appearance"]
+[ext_resource type="Resource" uid="uid://dvy13tlcftvmt" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="combat_feedback_profile"]
+[ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="combat_feedback_script"]
+[ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="combat_motion_script"]
+[ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
+[ext_resource type="Script" uid="uid://dmofbqvrppj87" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
+[ext_resource type="PackedScene" uid="uid://dao6ig7l6r175" path="res://scenes/components/editor_status_preview.tscn" id="editor_status_preview"]
+[ext_resource type="Resource" uid="uid://46uakeubir20" path="res://scenes/buffs/conditions/frozen.tres" id="frozen_condition"]
+[ext_resource type="Script" uid="uid://ds3fw1lymp5kj" path="res://scenes/components/FrozenStatusComponent.cs" id="frozen_driver"]
+[ext_resource type="Resource" uid="uid://dhkaba34g1ylr" path="res://scenes/effects/world/frozen/frozen.tres" id="frozen_effect"]
+[ext_resource type="Script" uid="uid://ce70gfcd4sf5o" path="res://scenes/components/HeldStatusProfile.cs" id="held_profile"]
+[ext_resource type="Resource" uid="uid://bapily5ey623a" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="impact_surface_profile"]
+[ext_resource type="PackedScene" uid="uid://tpnmb7pnwuw6" path="res://scenes/components/incapacitated_indicator.tscn" id="incapacitated_indicator"]
+[ext_resource type="PackedScene" uid="uid://dnrsalkhsesad" path="res://scenes/components/invisibility_component.tscn" id="invisibility"]
+[ext_resource type="PackedScene" uid="uid://bbqqno515jode" path="res://scenes/components/iron_skin_status.tscn" id="iron_status"]
+[ext_resource type="Script" uid="uid://bm63kr1lxetb3" path="res://scenes/attacks/MeleeHitDetector.cs" id="melee_detector_script"]
+[ext_resource type="PackedScene" uid="uid://1oura6mk2siv" path="res://scenes/components/movement_effects_component.tscn" id="movement_effects"]
+[ext_resource type="Resource" uid="uid://dublkpoog4q7i" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
+[ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
+[ext_resource type="Resource" uid="uid://djbsm5tuu8e73" path="res://scenes/buffs/conditions/petrified.tres" id="petrified_condition"]
+[ext_resource type="PackedScene" uid="uid://bv4pbxo6h3r2r" path="res://scenes/components/possessed_status.tscn" id="possessed_status_scene"]
+[ext_resource type="PackedScene" uid="uid://d3w0kidg6wyc" path="res://scenes/components/slow_status.tscn" id="slow_status_scene"]
+[ext_resource type="Script" uid="uid://coi0ldc4hkyug" path="res://scenes/components/SpellCaster.cs" id="spell_caster_script"]
+[ext_resource type="Script" uid="uid://cxsakr00s1y3t" path="res://scenes/player/BuffController.cs" id="status_controller"]
+[ext_resource type="Resource" uid="uid://dy0ed12kbnay0" path="res://scenes/effects/world/stone_skin/stone_skin.tres" id="stone_appearance"]
+[ext_resource type="PackedScene" uid="uid://bjg4xc663ohll" path="res://scenes/components/stone_skin_status.tscn" id="stone_status"]
+[ext_resource type="PackedScene" uid="uid://c55aoxcajexkn" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
+[ext_resource type="Script" uid="uid://xi6k1bn5o4rh" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="vfx_surface"]
+[ext_resource type="Resource" uid="uid://wawvt3jovbde" path="res://scenes/combat/definitions/humanoid_vulnerability.tres" id="vulnerability"]
 
 [sub_resource type="Resource" id="stone_hold"]
 script = ExtResource("held_profile")
 Condition = ExtResource("petrified_condition")
 Appearance = ExtResource("stone_appearance")
 
-[node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ActionGate", "BodyShape", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "BuffController", "WorldEffects", "Invisibility", "AttackController", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
+[node name="Enemy" type="CharacterBody3D" node_paths=PackedStringArray("Nameplate", "ActionGate", "BodyShape", "BuffController", "FrozenStatus", "SlowStatus", "BurningStatus", "PossessedStatus", "IronSkinStatus", "StoneSkinStatus", "WorldEffects", "Invisibility", "AttackController", "SpellCaster", "EnemyBehaviorComponent", "MovementComponent", "HealthComponent", "HurtBoxComponent", "DeathComponent", "LootTableComponent", "Stats") groups=["enemy"]]
 Nameplate = NodePath("Nameplate")
 ActionGate = NodePath("ActorActionGateComponent")
 BodyShape = NodePath("CollisionShape3D")
@@ -186,6 +177,7 @@ Statuses = NodePath("../BuffController")
 [node name="SurfaceAppearanceController" type="Node" parent="." node_paths=PackedStringArray("Target")]
 script = ExtResource("vfx_surface")
 Target = NodePath("../Pivot")
+
 [node name="WorldEffects" parent="." node_paths=PackedStringArray("SurfaceController", "Health", "OverheadAnchor") instance=ExtResource("vfx_host")]
 SurfaceController = NodePath("../SurfaceAppearanceController")
 Health = NodePath("../HealthComponent")

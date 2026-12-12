@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://20kklwt530lm"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/wand/wand_crooked.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://cb0yfpfdp1m7g" path="res://assets/custom-items/weapons/wand/wand_crooked.glb" id="1_glb"]
 
 [node name="WandCrooked" type="Node3D"]
 

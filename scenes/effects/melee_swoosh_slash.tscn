@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b6cvmyr1leexi"]
 
-[ext_resource type="Script" path="res://scenes/effects/MeleeSwoosh.cs" id="script"]
+[ext_resource type="Script" uid="uid://cg52ynq4c1fcy" path="res://scenes/effects/MeleeSwoosh.cs" id="script"]
 
 [node name="MeleeSwoosh" type="MeshInstance3D"]
 script = ExtResource("script")

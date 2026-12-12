@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c532e36q4ubbh"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/scrolls/scroll/scroll_lime_hagalaz.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://d3jgsvt3i28xq" path="res://assets/custom-items/scrolls/scroll/scroll_lime_hagalaz.glb" id="1_glb"]
 
 [node name="ScrollLimeHagalaz" type="Node3D"]
 

@@ -19,9 +19,9 @@ FromFloor = 4
 
 [resource]
 script = ExtResource("1_affix")
-Placement = SubResource("placement")
 NameFragment = "of Alacrity"
 Group = "speed"
+Placement = SubResource("placement")
 Weight = 5.0
 Modifiers = [SubResource("Range_0")]
 metadata/_custom_type_script = ExtResource("1_affix")

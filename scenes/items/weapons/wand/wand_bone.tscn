@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://6apt8h8q5nj4"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/wand/wand_bone.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://bp5qm3ik37q8h" path="res://assets/custom-items/weapons/wand/wand_bone.glb" id="1_glb"]
 
 [node name="WandBone" type="Node3D"]
 

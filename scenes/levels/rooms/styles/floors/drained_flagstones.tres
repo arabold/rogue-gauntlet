@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="UniformFloor" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="UniformFloor" format=3 uid="uid://cb55l8g34yjem"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/UniformFloor.cs" id="2_uniformfloor"]
+[ext_resource type="Script" uid="uid://cl2rogtj5w4v" path="res://scenes/levels/generators/assembly/surfaces/UniformFloor.cs" id="2_uniformfloor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/flagstones.tres" id="3_flagstones"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/inlays/flagstone_gutter.tres" id="4_gutter"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/inlays/flagstone_drain.tres" id="5_drain"]
@@ -8,9 +8,9 @@
 
 [resource]
 script = ExtResource("2_uniformfloor")
-Id = "drained_flagstones"
-Looks = [ExtResource("tag_look_sewer")]
-Weight = 1.5
 Material = ExtResource("3_flagstones")
+Id = "drained_flagstones"
+Weight = 1.5
+Looks = [ExtResource("tag_look_sewer")]
 Inlays = [ExtResource("4_gutter"), ExtResource("5_drain")]
 metadata/_custom_type_script = ExtResource("2_uniformfloor")

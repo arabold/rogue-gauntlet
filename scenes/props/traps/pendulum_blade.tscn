@@ -1,16 +1,19 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://csjllv1u5sig1"]
 
 [ext_resource type="Script" uid="uid://c284tmb1ho6vg" path="res://scenes/props/traps/PendulumBlade.cs" id="1_pendulum"]
-[ext_resource type="Shader" path="res://scenes/props/traps/pendulum_rod.gdshader" id="2_rod_shader"]
+[ext_resource type="Shader" uid="uid://biikwrvpsajay" path="res://scenes/props/traps/pendulum_rod.gdshader" id="2_rod_shader"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="3_gate"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/traps/pendulum_rod.glb" id="4_rod"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/traps/pendulum_blade.glb" id="5_blade"]
+[ext_resource type="PackedScene" uid="uid://k2pu02n5xaqk" path="res://assets/custom-props/traps/pendulum_rod.glb" id="4_rod"]
+[ext_resource type="PackedScene" uid="uid://b8jie4n1gn2d7" path="res://assets/custom-props/traps/pendulum_blade.glb" id="5_blade"]
 [ext_resource type="Texture2D" uid="uid://cbum6i0uor0jw" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="6_dungeon_texture"]
 
 [sub_resource type="ShaderMaterial" id="Material_rod"]
 render_priority = 0
 shader = ExtResource("2_rod_shader")
 shader_parameter/albedo_texture = ExtResource("6_dungeon_texture")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/metallic = 0.0
+shader_parameter/roughness = 0.85
 shader_parameter/fade_start = 5.0
 shader_parameter/fade_end = 10.0
 

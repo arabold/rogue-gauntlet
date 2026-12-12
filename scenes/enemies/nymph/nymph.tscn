@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cgrmr8b2um7jy"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/nymph/nymph.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://bkvqgogyu30xf" path="res://assets/custom-monsters/nymph/nymph.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/nymph/nymph_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/nymph/nymph_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" path="res://scenes/enemies/TheftComponent.cs" id="theft_script"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://bcu5xsjon2uqu" path="res://scenes/enemies/locomotion/unarmed_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="PackedScene" uid="uid://ccltoxuycom37" path="res://scenes/items/lootable_item.tscn" id="lootable_item"]
-[ext_resource type="Resource" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="vanish_effect"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/unarmed_locomotion.tres" id="locomotion"]
+[ext_resource type="Script" uid="uid://dlsf6ii87qm2e" path="res://scenes/enemies/TheftComponent.cs" id="theft_script"]
+[ext_resource type="Resource" uid="uid://cgevfjw15fuda" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="vanish_effect"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.65
@@ -17,9 +17,8 @@ height = 2.1
 
 [sub_resource type="CapsuleShape3D" id="cap_body"]
 radius = 0.45
-height = 2.0
 
-[node name="Nymph" instance=ExtResource("1_base") node_paths=PackedStringArray("TheftComponent")]
+[node name="Nymph" node_paths=PackedStringArray("TheftComponent") instance=ExtResource("1_base")]
 TheftComponent = NodePath("TheftComponent")
 Definition = ExtResource("definition")
 
@@ -38,7 +37,7 @@ position = Vector3(0, 1.05, 0)
 shape = SubResource("cap_hurt")
 
 [node name="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("cap_body")
 
 [node name="CombatAnimationComponent" parent="."]

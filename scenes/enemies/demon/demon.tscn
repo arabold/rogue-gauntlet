@@ -1,19 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dtq14ga4k3cvh"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/demon/demon.glb" id="2_glb"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/demon/greatsword_hellfire.tscn" id="greatsword"]
+[ext_resource type="PackedScene" uid="uid://tgmcocxlnf8j" path="res://assets/custom-monsters/demon/demon.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://dmv8tce5y77fd" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
-[ext_resource type="Script" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/demon/demon_poise.tres" id="poise_definition"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
-[ext_resource type="PackedScene" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/demon/greatsword_hellfire.tscn" id="greatsword"]
 [ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/large_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" uid="uid://3v547h80ma22" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
+[ext_resource type="Script" uid="uid://dc7e60caigqvk" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
+[ext_resource type="Resource" path="res://scenes/enemies/demon/demon_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
+[ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 1.8
@@ -23,7 +23,7 @@ height = 5.6
 radius = 1.15
 height = 5.2
 
-[node name="Demon" instance=ExtResource("1_base") node_paths=PackedStringArray("HealthPhases")]
+[node name="Demon" node_paths=PackedStringArray("HealthPhases") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 HealthPhases = NodePath("HealthPhaseComponent")
 
@@ -111,7 +111,5 @@ Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.5)
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/Model/DemonRig/Skeleton3D/WeaponHand/Grip/Greatsword"]
-
 [editable path="Pivot/Model/DemonRig/Skeleton3D/WeaponHand/Grip/Greatsword/greatsword_hellfire"]

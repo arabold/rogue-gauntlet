@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bn0rqpbgn8m7p"]
 
-[ext_resource type="PackedScene" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://sghugbuau0h1" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
 
 [node name="Mana" instance=ExtResource("base")]
 Tint = Color(0.18, 0.48, 1, 1)

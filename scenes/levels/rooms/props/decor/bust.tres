@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="Prop" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="Prop" format=3 uid="uid://krmhkfmlefn8"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/hall/bust_pedestal.glb" id="2_bust_pedesta"]
+[ext_resource type="Script" uid="uid://dkrb416agkg6h" path="res://scenes/levels/generators/assembly/content/Prop.cs" id="1_Prop"]
+[ext_resource type="PackedScene" uid="uid://db5snr7m5u6wj" path="res://assets/custom-props/hall/bust_pedestal.glb" id="2_bust_pedesta"]
 
 [resource]
 script = ExtResource("1_Prop")
-Id = "bust"
 Scenes = [ExtResource("2_bust_pedesta")]
 Gap = 0.3
 TurnJitter = 10.0
 ShiftJitter = 0.04
-Weight = 1.0
+Id = "bust"
 metadata/_custom_type_script = ExtResource("1_Prop")

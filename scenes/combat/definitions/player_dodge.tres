@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="DodgeDefinition" load_steps=3 format=3 uid="uid://b0hniequ3jca"]
+[gd_resource type="Resource" script_class="DodgeDefinition" format=3 uid="uid://b0hniequ3jca"]
 
 [ext_resource type="Script" uid="uid://dcnhlp866igcm" path="res://scenes/combat/DodgeDefinition.cs" id="1_dodge"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="animation"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="animation"]
 
 [resource]
 script = ExtResource("1_dodge")

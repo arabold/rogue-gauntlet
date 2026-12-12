@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="MaintainDistanceStrategy" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MaintainDistanceStrategy" format=3 uid="uid://v7wsgj5mryqx"]
 
-[ext_resource type="Script" path="res://scenes/enemies/strategies/MaintainDistanceStrategy.cs" id="script"]
+[ext_resource type="Script" uid="uid://cg6m3maih3xdj" path="res://scenes/enemies/strategies/MaintainDistanceStrategy.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
 MinimumDistance = 4.0
-PreferredDistance = 7.0
 MaximumDistance = 11.0

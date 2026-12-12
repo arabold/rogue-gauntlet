@@ -1,13 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://r8qx2r1td0gm"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/beasts/rat.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://bahu2di4cvhsc" path="res://assets/custom-monsters/beasts/rat.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/rat_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/rat_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" uid="uid://uosg10rq28dh" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
+animation = &"Death"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
+animation = &"Idle"
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Idle"
@@ -18,21 +27,12 @@ animation = &"Run"
 [sub_resource type="AnimationNodeTimeScale" id="anim_walk_ts"]
 
 [sub_resource type="AnimationNodeBlendTree" id="anim_walk"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("anim_walk_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Idle"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
-animation = &"Death"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Death"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
@@ -101,7 +101,7 @@ height = 0.75
 radius = 0.35
 height = 0.75
 
-[node name="PlagueRat" instance=ExtResource("1_base") node_paths=PackedStringArray("DashComponent")]
+[node name="PlagueRat" node_paths=PackedStringArray("DashComponent") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 DashComponent = NodePath("DashComponent")
 

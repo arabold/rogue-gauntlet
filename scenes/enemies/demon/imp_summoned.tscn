@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c3u0emhvslc80"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/demon/imp.tscn" id="imp"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/imp_summoned_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://jptog0u7honp" path="res://scenes/enemies/demon/imp.tscn" id="imp"]
 
 [node name="SummonedImp" instance=ExtResource("imp")]
 Definition = ExtResource("definition")

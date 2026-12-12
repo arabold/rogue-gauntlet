@@ -1,46 +1,67 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene format=3 uid="uid://csdvav1wlsbdv"]
 
-[ext_resource type="Script" path="res://scenes/magic/fireball/FireballImpact.cs" id="impact"]
-[ext_resource type="Shader" path="res://scenes/magic/fireball/impact_flame.gdshader" id="flame_shader"]
-[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/scorch.svg" id="scorch"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/scorch_glow.svg" id="scorch_glow"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
-[ext_resource type="Shader" path="res://scenes/magic/fireball/scorch.gdshader" id="scorch_shader"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
-[ext_resource type="Material" path="res://scenes/magic/fireball/toon_flame_card.tres" id="flame_card"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material_res"]
-[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_rune_ring.gdshader" id="rune_ring_shader"]
-[ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
-[ext_resource type="Material" path="res://scenes/magic/shared/clouds/fire_smoke_cloud.tres" id="fire_smoke"]
-[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
 [ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
+[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
+[ext_resource type="Texture2D" uid="uid://fktommql2jkt" path="res://scenes/magic/fireball/toon_fire_ramp.tres" id="fire_ramp"]
+[ext_resource type="Material" path="res://scenes/magic/shared/clouds/fire_smoke_cloud.tres" id="fire_smoke"]
+[ext_resource type="Material" path="res://scenes/magic/fireball/toon_flame_card.tres" id="flame_card"]
+[ext_resource type="Shader" uid="uid://c5mk5j3c23j1" path="res://scenes/magic/fireball/impact_flame.gdshader" id="flame_shader"]
+[ext_resource type="Shader" uid="uid://b0w0uts02lswh" path="res://scenes/magic/shared/starburst.gdshader" id="flash_shader"]
+[ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker_profile"]
+[ext_resource type="Script" uid="uid://6nywgx1jbacg" path="res://scenes/magic/fireball/FireballImpact.cs" id="impact"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Shader" uid="uid://pluvxilt1t22" path="res://scenes/magic/shared/toon/toon_rune_ring.gdshader" id="rune_ring_shader"]
+[ext_resource type="Texture2D" uid="uid://b3f5rv7ll24ao" path="res://scenes/magic/fireball/scorch.svg" id="scorch"]
+[ext_resource type="Texture2D" uid="uid://den03688573fa" path="res://scenes/magic/fireball/scorch_glow.svg" id="scorch_glow"]
+[ext_resource type="Shader" uid="uid://dt887fb2uugx8" path="res://scenes/magic/fireball/scorch.gdshader" id="scorch_shader"]
+[ext_resource type="Texture2D" uid="uid://fgd4n0444hoj" path="res://scenes/magic/fireball/toon_spark_life.tres" id="spark_life"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark_material_res"]
+
+[sub_resource type="Curve" id="light_curve"]
+_limits = [0.0, 5.0, 0.0, 1.0]
+_data = [Vector2(0, 2.2), 0.0, 0.0, 1, 1, Vector2(0.1, 1), 0.0, 0.0, 1, 1, Vector2(0.7, 0), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="ShaderMaterial" id="flash_material"]
+render_priority = 3
+shader = ExtResource("flash_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/envelope = 1.0
+shader_parameter/phase = 0.0
+shader_parameter/expand_burst = true
+shader_parameter/primary_color = Color(1, 0.92, 0.65, 1)
+shader_parameter/secondary_color = Color(1, 0.38, 0.06, 1)
+shader_parameter/emission = 3.0
+shader_parameter/star_shape = 0.55
+shader_parameter/star_strength = 0.85
+shader_parameter/core_strength = 1.0
+shader_parameter/streaks1_count = 14.0
+shader_parameter/streaks2_count = 22.0
+shader_parameter/streak_strength = 0.95
+shader_parameter/streak_speed = 6.0
+shader_parameter/pulse = 0.0
+
+[sub_resource type="QuadMesh" id="flash_quad"]
+size = Vector2(3.6, 3.6)
 
 [sub_resource type="ShaderMaterial" id="shell_material"]
+render_priority = 0
 shader = ExtResource("flame_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/ground_wave = false
 shader_parameter/color_ramp = ExtResource("fire_ramp")
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/brightness = 1.75
-
-[sub_resource type="ShaderMaterial" id="wave_material"]
-render_priority = -1
-shader = ExtResource("flame_shader")
-shader_parameter/ground_wave = true
-shader_parameter/color_ramp = ExtResource("fire_ramp")
-shader_parameter/noise_texture = ExtResource("noise")
-shader_parameter/brightness = 1.55
-
-[sub_resource type="ShaderMaterial" id="scorch_material"]
-render_priority = -3
-shader = ExtResource("scorch_shader")
-shader_parameter/scorch_texture = ExtResource("scorch")
-shader_parameter/glow_texture = ExtResource("scorch_glow")
-shader_parameter/glow_energy = 1.8
-
-[sub_resource type="PlaneMesh" id="scorch_mesh"]
-size = Vector2(2.4, 2.4)
+shader_parameter/self_grow = true
 
 [sub_resource type="SphereMesh" id="shell_mesh"]
 radius = 1.35
@@ -48,8 +69,43 @@ height = 2.7
 radial_segments = 16
 rings = 10
 
+[sub_resource type="ShaderMaterial" id="wave_material"]
+render_priority = -1
+shader = ExtResource("flame_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/ground_wave = true
+shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/brightness = 1.55
+shader_parameter/self_grow = true
+
 [sub_resource type="PlaneMesh" id="wave_mesh"]
 size = Vector2(5, 5)
+
+[sub_resource type="ShaderMaterial" id="scorch_material"]
+render_priority = -3
+shader = ExtResource("scorch_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/scorch_texture = ExtResource("scorch")
+shader_parameter/glow_texture = ExtResource("scorch_glow")
+shader_parameter/opacity = 1.0
+shader_parameter/glow_energy = 1.8
+
+[sub_resource type="PlaneMesh" id="scorch_mesh"]
+size = Vector2(2.4, 2.4)
+
+[sub_resource type="Curve" id="burst_alpha"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.75), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="burst_alpha_curve"]
+curve = SubResource("burst_alpha")
 
 [sub_resource type="Gradient" id="burst_life"]
 interpolation_mode = 1
@@ -59,22 +115,15 @@ colors = PackedColorArray(1, 0.84, 0.32, 1, 1, 0.66, 0.14, 1, 1, 0.42, 0.06, 1, 
 [sub_resource type="GradientTexture1D" id="burst_ramp"]
 gradient = SubResource("burst_life")
 
-[sub_resource type="Curve" id="burst_alpha"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.75), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 4
-
-[sub_resource type="CurveTexture" id="burst_alpha_curve"]
-curve = SubResource("burst_alpha")
-
 [sub_resource type="ParticleProcessMaterial" id="burst_process"]
 emission_shape = 1
 emission_sphere_radius = 0.3
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 1, 0)
 spread = 180.0
 initial_velocity_min = 2.5
 initial_velocity_max = 6.5
-angle_min = -180.0
-angle_max = 180.0
 gravity = Vector3(0, 1.5, 0)
 damping_min = 5.0
 damping_max = 8.0
@@ -82,6 +131,9 @@ scale_min = 0.7
 scale_max = 1.5
 color_ramp = SubResource("burst_ramp")
 alpha_curve = SubResource("burst_alpha_curve")
+
+[sub_resource type="QuadMesh" id="flame_quad"]
+size = Vector2(0.55, 0.55)
 
 [sub_resource type="ParticleProcessMaterial" id="shard_process"]
 particle_flag_align_y = true
@@ -92,37 +144,25 @@ spread = 75.0
 initial_velocity_min = 5.0
 initial_velocity_max = 10.0
 gravity = Vector3(0, -14, 0)
-scale_min = 1.0
 scale_max = 1.8
 color_ramp = ExtResource("spark_life")
-
-[sub_resource type="QuadMesh" id="flame_quad"]
-size = Vector2(0.55, 0.55)
 
 [sub_resource type="QuadMesh" id="shard_quad"]
 size = Vector2(0.08, 0.3)
 
-[sub_resource type="ShaderMaterial" id="flash_material"]
-render_priority = 3
-shader = ExtResource("flash_shader")
-shader_parameter/primary_color = Color(1, 0.92, 0.65, 1)
-shader_parameter/secondary_color = Color(1, 0.38, 0.06, 1)
-shader_parameter/emission = 3.0
-shader_parameter/star_strength = 0.85
-shader_parameter/streaks1_count = 14.0
-shader_parameter/streaks2_count = 22.0
-shader_parameter/streak_strength = 0.95
-shader_parameter/streak_speed = 6.0
-
-[sub_resource type="QuadMesh" id="flash_quad"]
-size = Vector2(3.6, 3.6)
-
 [sub_resource type="ShaderMaterial" id="rune_ring_material"]
 render_priority = 1
 shader = ExtResource("rune_ring_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/color_ramp = ExtResource("fire_ramp")
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
 shader_parameter/brightness = 2.0
 shader_parameter/ring_width = 0.035
+shader_parameter/tick_count = 12.0
+shader_parameter/spin_speed = 0.8
 
 [sub_resource type="PlaneMesh" id="rune_ring_mesh"]
 size = Vector2(5.2, 5.2)
@@ -145,12 +185,12 @@ size = Vector2(0.14, 0.14)
 [sub_resource type="ParticleProcessMaterial" id="smoke_clouds_process"]
 emission_shape = 1
 emission_sphere_radius = 0.55
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 1, 0)
 spread = 70.0
 initial_velocity_min = 1.2
 initial_velocity_max = 3.0
-angle_min = -180.0
-angle_max = 180.0
 gravity = Vector3(0, 1.6, 0)
 damping_min = 2.0
 damping_max = 3.5
@@ -161,11 +201,6 @@ alpha_curve = ExtResource("cloud_alpha")
 
 [sub_resource type="QuadMesh" id="smoke_cloud_quad"]
 size = Vector2(1.3, 1.3)
-
-[sub_resource type="Curve" id="light_curve"]
-max_value = 5.0
-_data = [Vector2(0, 2.2), 0.0, 0.0, 1, 1, Vector2(0.1, 1.0), 0.0, 0.0, 1, 1, Vector2(0.7, 0.0), 0.0, 0.0, 1, 1, Vector2(1, 0.0), 0.0, 0.0, 1, 1]
-point_count = 4
 
 [node name="FireballImpact" type="Node3D" node_paths=PackedStringArray("FlameLayers", "GroundLayers", "Bursts", "ImpactLight", "Scorch")]
 script = ExtResource("impact")

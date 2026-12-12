@@ -1,12 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://crrb5mqeftbun"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/earth/shattered_ground.gdshader" id="cracks_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_spark.gdshader" id="spark_shader"]
+[ext_resource type="Shader" uid="uid://bgohvkxppfx27" path="res://scenes/magic/earth/shattered_ground.gdshader" id="cracks_shader"]
+[ext_resource type="Script" uid="uid://cp4yff1er5klp" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
+[ext_resource type="Shader" uid="uid://n6jlb6irgaf8" path="res://scenes/magic/shared/toon/toon_spark.gdshader" id="spark_shader"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [sub_resource type="ShaderMaterial" id="cracks_material"]
+render_priority = 0
 shader = ExtResource("cracks_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/progress = 0.0
 
 [sub_resource type="PlaneMesh" id="cracks_plane"]
@@ -15,8 +19,12 @@ size = Vector2(2.6, 2.6)
 [sub_resource type="ShaderMaterial" id="chip_material"]
 render_priority = 2
 shader = ExtResource("spark_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/brightness = 1.0
 shader_parameter/glow = 0.0
+shader_parameter/effect_fade = 1.0
 
 [sub_resource type="Gradient" id="splinter_life"]
 offsets = PackedFloat32Array(0, 0.4, 1)

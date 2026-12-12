@@ -1,16 +1,16 @@
-[gd_resource type="Resource" script_class="FloorProfile" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="FloorProfile" format=3 uid="uid://pc6ewpd0ny56"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/levels/generators/layouts/LinearRoomLayout.cs" id="layout"]
-[ext_resource type="Script" path="res://scenes/levels/generators/connectors/AStarCorridorConnector.cs" id="connector"]
-[ext_resource type="Resource" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
+[ext_resource type="Resource" uid="uid://gqn4pv768di3" path="res://scenes/levels/access/floor_access_profiles/rare_lock.tres" id="access"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_groups/boss_exit.tres" id="boss_exit"]
-
-[sub_resource type="Resource" id="LinearRoomLayout"]
-script = ExtResource("layout")
+[ext_resource type="Script" uid="uid://he7ib5c3gsey" path="res://scenes/levels/generators/connectors/AStarCorridorConnector.cs" id="connector"]
+[ext_resource type="Script" uid="uid://dunu3pk2pr132" path="res://scenes/levels/generators/layouts/LinearRoomLayout.cs" id="layout"]
+[ext_resource type="Script" uid="uid://bvpmgxmj66rmo" path="res://scenes/levels/generators/FloorProfile.cs" id="profile"]
 
 [sub_resource type="Resource" id="AStarCorridorConnector"]
 script = ExtResource("connector")
+
+[sub_resource type="Resource" id="LinearRoomLayout"]
+script = ExtResource("layout")
 
 [resource]
 script = ExtResource("profile")

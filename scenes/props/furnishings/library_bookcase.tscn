@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dii0ifeqfkexl"]
 
-[ext_resource type="PackedScene" path="res://assets/kaykit-dungeon-legacy/bookcaseWideFilled.gltf.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://caigb41uvma5p" path="res://assets/kaykit-dungeon-legacy/bookcaseWideFilled.gltf.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="Shape"]
-size = Vector3(4.0, 2.0, 0.55)
+size = Vector3(4, 2, 0.55)
 
 [node name="LibraryBookcase" type="Node3D" groups=["prop"]]
 

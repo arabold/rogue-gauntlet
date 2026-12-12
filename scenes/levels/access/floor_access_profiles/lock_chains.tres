@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="FloorAccessProfile" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="FloorAccessProfile" format=3 uid="uid://qk8cclv1nkob"]
 
-[ext_resource type="Script" path="res://scenes/levels/access/FloorAccessProfile.cs" id="profile"]
-[ext_resource type="Resource" path="res://scenes/levels/access/locks/gold.tres" id="gold"]
-[ext_resource type="Resource" path="res://scenes/levels/access/locks/silver.tres" id="silver"]
 [ext_resource type="Resource" path="res://scenes/levels/access/locks/arcane.tres" id="arcane"]
+[ext_resource type="Resource" path="res://scenes/levels/access/locks/gold.tres" id="gold"]
+[ext_resource type="Script" uid="uid://ccyeym8fhbum4" path="res://scenes/levels/access/FloorAccessProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/levels/access/locks/silver.tres" id="silver"]
 
 [resource]
 script = ExtResource("profile")

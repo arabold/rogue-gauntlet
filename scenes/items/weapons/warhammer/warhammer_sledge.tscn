@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dr6qoej008d3k"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/warhammer/warhammer_sledge.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://dln1h8g6fifpo" path="res://assets/custom-items/weapons/warhammer/warhammer_sledge.glb" id="1_glb"]
 
 [node name="WarhammerSledge" type="Node3D"]
 
 [node name="warhammer_sledge" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.46000, 1.02000, 0)
+position = Vector3(-0.46, 1.02, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.46000, 1.46000, 0)
+position = Vector3(-0.46, 1.46, 0)

@@ -1,6 +1,31 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dc0jsnlx18ogi"]
 
-[ext_resource type="Shader" path="res://scenes/effects/ambient_motion/ambient_motion.gdshader" id="1_shader"]
+[ext_resource type="Shader" uid="uid://hof7w23qbvms" path="res://scenes/effects/ambient_motion/ambient_motion.gdshader" id="1_shader"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("1_shader")
+shader_parameter/base_color = Color(1, 1, 1, 1)
+shader_parameter/source_uv_scale = Vector3(1, 1, 1)
+shader_parameter/source_uv_offset = Vector3(0, 0, 0)
+shader_parameter/source_alpha_scissor = 0.0
+shader_parameter/source_cull = 0
+shader_parameter/source_roughness = 0.7
+shader_parameter/source_metallic = 0.0
+shader_parameter/source_specular = 0.5
+shader_parameter/source_normal_enabled = false
+shader_parameter/source_normal_scale = 1.0
+shader_parameter/mesh_to_target = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+shader_parameter/target_to_mesh = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+shader_parameter/motion_anchor = Vector3(0, 0, 0)
+shader_parameter/free_axis = Vector3(0, -1, 0)
+shader_parameter/support_normal = Vector3(0, 0, 0)
+shader_parameter/free_span = 1.0
+shader_parameter/pinned_fraction = 0.18
+shader_parameter/bend_amplitude = 0.25
+shader_parameter/flutter_amplitude = 0.035
+shader_parameter/flutter_frequency = 1.15
+shader_parameter/motion_wind = Vector3(0, 0, 0)
+shader_parameter/motion_time = 0.0
+shader_parameter/motion_phase = 0.0
+shader_parameter/source_vertex_color = false

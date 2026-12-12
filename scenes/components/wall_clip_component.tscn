@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bf70ucyfsdjre"]
 
-[ext_resource type="Script" path="res://scenes/components/WallClipComponent.cs" id="1_script"]
-[ext_resource type="Shader" path="res://scenes/effects/shaders/wall_clipped.gdshader" id="2_shader"]
-[ext_resource type="Shader" path="res://scenes/effects/shaders/wall_clipped_alpha.gdshader" id="3_alpha"]
+[ext_resource type="Script" uid="uid://do1518tl06xgt" path="res://scenes/components/WallClipComponent.cs" id="1_script"]
+[ext_resource type="Shader" uid="uid://bkffqep1esbx4" path="res://scenes/effects/shaders/wall_clipped.gdshader" id="2_shader"]
+[ext_resource type="Shader" uid="uid://cty73m5jqlapo" path="res://scenes/effects/shaders/wall_clipped_alpha.gdshader" id="3_alpha"]
 
 [node name="WallClipComponent" type="Node"]
 script = ExtResource("1_script")

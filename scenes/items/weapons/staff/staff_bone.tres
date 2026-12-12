@@ -1,34 +1,36 @@
-[gd_resource type="Resource" script_class="MagicStaff" format=3]
+[gd_resource type="Resource" script_class="MagicStaff" format=3 uid="uid://cr8ftmaqad8nw"]
 
-[ext_resource type="Script" uid="uid://bncpld6hbytsn" path="res://scenes/items/MagicStaff.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/items/weapons/staff/staff_bone.tscn" id="model"]
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
-[ext_resource type="Resource" path="res://scenes/items/crystals/crystal_meteor.tres" id="crystal"]
-[ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_hp0af"]
+[ext_resource type="Resource" uid="uid://i3mgs676c3vr" path="res://scenes/items/crystals/crystal_meteor.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/staff_missiles.tres" id="missiles"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/staff/staff_bone.tscn" id="model"]
+[ext_resource type="Resource" uid="uid://bcmrc80lychg0" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
+[ext_resource type="Script" uid="uid://bncpld6hbytsn" path="res://scenes/items/MagicStaff.cs" id="script"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("script")
+Crystal = ExtResource("crystal")
+Crystals = ExtResource("crystals")
+Missiles = ExtResource("missiles")
 ProjectileSpeed = 16.0
 Range = 16.0
 AimingAngle = 55.0
 RequiredStrength = 14
-DamageMin = 5
-DamageMax = 9
+DamageMin = 5.0
+DamageMax = 9.0
 CritChance = 0.05
 IsTwoHanded = true
 AttackStyle = &"staff.cast"
 Grip = ExtResource("weapon_grip")
 PerformDuration = 0.6
+PoiseDamage = 2.5
+SecondaryPerformDuration = 0.36
 ValidSlots = 256
-Tier = 3
 RollTable = ExtResource("roll_table")
+Tier = 3
 Name = "Bone Staff"
 Scene = ExtResource("model")
 Value = 600
-Crystal = ExtResource("crystal")
-Crystals = ExtResource("crystals")
-Missiles = ExtResource("missiles")
-PoiseDamage = 2.5
 metadata/_custom_type_script = ExtResource("script")

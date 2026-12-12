@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cfhjniyfschr7"]
 
 [node name="Light" type="OmniLight3D"]
 position = Vector3(0, 1.15, 1.1)

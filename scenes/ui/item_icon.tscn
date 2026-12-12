@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dhkyy7v7ksbsr"]
 
-[ext_resource type="Script" path="res://scenes/ui/ItemIcon.cs" id="1_icon"]
+[ext_resource type="Script" uid="uid://flw1187rtbay" path="res://scenes/ui/ItemIcon.cs" id="1_icon"]
 [ext_resource type="PackedScene" uid="uid://cmguxod8mb5o6" path="res://scenes/ui/preview.tscn" id="2_preview"]
-[ext_resource type="Material" path="res://scenes/ui/item_icon.tres" id="3_halo"]
+[ext_resource type="Material" uid="uid://d27s2e0rk2e27" path="res://scenes/ui/item_icon.tres" id="3_halo"]
 
 [node name="ItemIcon" type="Control" node_paths=PackedStringArray("View", "Preview")]
 layout_mode = 3

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="SurfaceFinishProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SurfaceFinishProfile" format=3 uid="uid://bhb701wevdjxx"]
 
-[ext_resource type="Script" path="res://scenes/levels/lighting/SurfaceFinishProfile.cs" id="1_profile"]
+[ext_resource type="Script" uid="uid://b3yb1dkaikel0" path="res://scenes/levels/lighting/SurfaceFinishProfile.cs" id="1_profile"]
 
 [resource]
 script = ExtResource("1_profile")

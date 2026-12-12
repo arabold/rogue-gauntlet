@@ -1,7 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://d2w75s2cxw8gn"]
 
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/targeted_spell.tscn" id="base"]
-[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_shaman_chain_lightning_combat.tres" id="definition"]
+[ext_resource type="Resource" uid="uid://di84h1ohiah6k" path="res://scenes/enemies/kobold/kobold_shaman_chain_lightning_combat.tres" id="definition"]
 [ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_arc.tscn" id="visual"]
 
 [node name="ChainLightningSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]

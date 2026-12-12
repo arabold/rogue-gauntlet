@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://twf1osewajqc"]
 
-[ext_resource type="Script" path="res://scenes/components/DamageNumber.cs" id="number"]
-[ext_resource type="Script" path="res://scenes/components/ConstantScreenSize3D.cs" id="screen_size"]
-[ext_resource type="Script" path="res://scenes/components/WorldLabel3D.cs" id="world_label"]
+[ext_resource type="Script" uid="uid://dhkvjhdcd5t0c" path="res://scenes/components/DamageNumber.cs" id="number"]
+[ext_resource type="Script" uid="uid://wi1l4pav2ehr" path="res://scenes/components/ConstantScreenSize3D.cs" id="screen_size"]
+[ext_resource type="Script" uid="uid://dhrkwgbhofl6b" path="res://scenes/components/WorldLabel3D.cs" id="world_label"]
 
 [node name="DamageNumber" type="Node3D" node_paths=PackedStringArray("Label")]
 script = ExtResource("number")

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://daujvsgbi2hfe"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/barbarian_harness.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://bkbeo5byfxawp" path="res://assets/custom-items/armor/body/barbarian_harness.glb" id="model"]
 
 [node name="BarbarianHarness" type="Node3D"]
 

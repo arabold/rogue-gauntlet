@@ -1,49 +1,93 @@
-[gd_scene load_steps=17 format=3]
-[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
-[ext_resource type="Shader" path="res://scenes/effects/world/shaders/teleport.gdshader" id="teleport"]
-[ext_resource type="Shader" path="res://scenes/effects/world/shaders/energy.gdshader" id="energy"]
-[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
-[ext_resource type="Shader" path="res://scenes/effects/world/shaders/teleport_surface.gdshader" id="surface_shader"]
-[ext_resource type="Shader" path="res://scenes/effects/world/shaders/teleport_depth.gdshader" id="depth_shader"]
-[ext_resource type="PackedScene" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+[gd_scene format=3 uid="uid://2xyvlq1ck6xj"]
+
+[ext_resource type="PackedScene" uid="uid://cfhjniyfschr7" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+[ext_resource type="Shader" uid="uid://bvbr8is34a2fy" path="res://scenes/effects/world/shaders/teleport_depth.gdshader" id="depth_shader"]
+[ext_resource type="Shader" uid="uid://cthocwlfrv4og" path="res://scenes/effects/world/shaders/energy.gdshader" id="energy"]
+[ext_resource type="Script" uid="uid://clxc8wik51wv5" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Shader" uid="uid://csnhbn1rcrtfr" path="res://scenes/effects/world/shaders/teleport_surface.gdshader" id="surface_shader"]
+[ext_resource type="Shader" uid="uid://djxq3thxgr4yr" path="res://scenes/effects/world/shaders/teleport.gdshader" id="teleport"]
+
+[sub_resource type="Curve" id="Envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.16, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="SurfaceCurve"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
 [sub_resource type="ShaderMaterial" id="FadeMaterial"]
-shader = ExtResource("surface_shader")
 render_priority = -9
+shader = ExtResource("surface_shader")
+shader_parameter/base_color = Color(1, 1, 1, 1)
+shader_parameter/source_uv_scale = Vector3(1, 1, 1)
+shader_parameter/source_uv_offset = Vector3(0, 0, 0)
+shader_parameter/source_alpha_scissor = 0.0
+shader_parameter/source_cull = 0
+shader_parameter/source_roughness = 0.7
+shader_parameter/source_metallic = 0.0
+shader_parameter/source_specular = 0.5
+shader_parameter/source_normal_enabled = false
+shader_parameter/source_normal_scale = 1.0
+shader_parameter/amount = 0.0
+shader_parameter/light_color = Color(0.25, 0.5, 1, 1)
+
 [sub_resource type="ShaderMaterial" id="SurfaceMaterial"]
-shader = ExtResource("depth_shader")
 render_priority = -10
 next_pass = SubResource("FadeMaterial")
+shader = ExtResource("depth_shader")
+shader_parameter/base_color = Color(1, 1, 1, 1)
+shader_parameter/source_uv_scale = Vector3(1, 1, 1)
+shader_parameter/source_uv_offset = Vector3(0, 0, 0)
+shader_parameter/source_alpha_scissor = 0.0
+shader_parameter/source_cull = 0
+shader_parameter/source_roughness = 0.7
+shader_parameter/source_metallic = 0.0
+shader_parameter/source_specular = 0.5
+shader_parameter/source_normal_enabled = false
+shader_parameter/source_normal_scale = 1.0
+shader_parameter/amount = 0.0
+
 [sub_resource type="Resource" id="Surface"]
 script = ExtResource("profile")
 Material = SubResource("SurfaceMaterial")
 Kind = 2
-[sub_resource type="Curve" id="SurfaceCurve"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-[sub_resource type="Curve" id="Envelope"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.16, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 4
-[sub_resource type="ShaderMaterial" id="Veil"]
-shader = ExtResource("teleport")
-shader_parameter/arriving = false
-shader_parameter/tint = Color(0.45, 0.18, 1, 0.85)
-[sub_resource type="ShaderMaterial" id="Seal"]
-shader = ExtResource("energy")
-shader_parameter/tint = Color(0.45, 0.18, 1, 0.8)
-shader_parameter/shape = 0
-shader_parameter/softness = 0.035
-shader_parameter/brightness = 1.5
-shader_parameter/density = 6.0
+
 [sub_resource type="CylinderMesh" id="VeilMesh"]
 top_radius = 0.65
 bottom_radius = 0.85
 height = 2.8
-radial_segments = 64
 rings = 12
 cap_top = false
 cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="Veil"]
+render_priority = 0
+shader = ExtResource("teleport")
+shader_parameter/tint = Color(0.45, 0.18, 1, 0.85)
+shader_parameter/effect_time = 0.0
+shader_parameter/envelope = 0.0
+shader_parameter/phase = 0.0
+shader_parameter/arriving = false
+
 [sub_resource type="PlaneMesh" id="SealMesh"]
 size = Vector2(3.3, 3.3)
+
+[sub_resource type="ShaderMaterial" id="Seal"]
+render_priority = 0
+shader = ExtResource("energy")
+shader_parameter/tint = Color(0.45, 0.18, 1, 0.8)
+shader_parameter/envelope = 1.0
+shader_parameter/entry_only = false
+shader_parameter/effect_time = 0.0
+shader_parameter/phase = 0.0
+shader_parameter/shape = 0
+shader_parameter/speed = 1.0
+shader_parameter/density = 6.0
+shader_parameter/brightness = 1.5
+shader_parameter/softness = 0.035
+shader_parameter/twist = 1.0
+
 [node name="Teleport" type="Node3D" node_paths=PackedStringArray("Layers", "AccentLight")]
 script = ExtResource("script")
 Duration = 0.35
@@ -53,16 +97,19 @@ SurfaceEnvelope = SubResource("SurfaceCurve")
 Surface = SubResource("Surface")
 Layers = [NodePath("Veil"), NodePath("Seal")]
 AccentLight = NodePath("Light")
+
 [node name="Veil" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.3, 0)
 cast_shadow = 0
 mesh = SubResource("VeilMesh")
 material_override = SubResource("Veil")
+
 [node name="Seal" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.04, 0)
 cast_shadow = 0
 mesh = SubResource("SealMesh")
 material_override = SubResource("Seal")
+
 [node name="Light" parent="." instance=ExtResource("accent_light")]
 light_color = Color(0.45, 0.18, 1, 1)
 light_energy = 1.0

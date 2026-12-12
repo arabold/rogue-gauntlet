@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="WallStyle" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="WallStyle" format=3 uid="uid://d153ey42ktfmu"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_wallstyle"]
+[ext_resource type="Script" uid="uid://bgwmy1any6avy" path="res://scenes/levels/generators/assembly/surfaces/WallStyle.cs" id="1_wallstyle"]
 [ext_resource type="MeshLibrary" uid="uid://b686hpw5x2r8t" path="res://scenes/levels/dungeon/WallsMeshLibrary.tres" id="2_wallsmeshlibrary"]
 [ext_resource type="PackedScene" uid="uid://dbns86sg2gnll" path="res://scenes/props/door.tscn" id="3_door"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
@@ -15,6 +15,7 @@ Straight = Dictionary[String, float]({
 "wall": 5.0,
 "wall_cracked": 1.5
 })
+DoorScene = ExtResource("3_door")
 Accents = Dictionary[String, float]({
 "wall_catacomb_A": 1.3,
 "wall_catacomb_B": 1.0,
@@ -26,5 +27,4 @@ Accents = Dictionary[String, float]({
 "wall_crypt_B": 0.6
 })
 AccentChance = 0.55
-DoorScene = ExtResource("3_door")
 metadata/_custom_type_script = ExtResource("1_wallstyle")

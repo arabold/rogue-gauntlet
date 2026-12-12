@@ -1,22 +1,24 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene format=3 uid="uid://bcj6bhb1xhw5g"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/air/electric_ground_impact.gdshader" id="impact_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/air/electric_ground_streaks.gdshader" id="streaks_shader"]
-[ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
-[ext_resource type="Material" path="res://scenes/magic/shared/clouds/storm_mist_cloud.tres" id="storm_cloud"]
-[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
 [ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_alpha_curve.tres" id="cloud_alpha"]
-
-[sub_resource type="Curve" id="strike_light"]
-max_value = 3.0
-_data = [Vector2(0, 1.8), 0.0, 0.0, 0, 0, Vector2(0.14, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 4
+[ext_resource type="Texture2D" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
+[ext_resource type="Resource" uid="uid://v8gnnl1bnqv5" path="res://scenes/effects/flicker_profiles/electric.tres" id="flicker_profile"]
+[ext_resource type="Shader" uid="uid://dkajy2qaerdln" path="res://scenes/magic/air/electric_ground_impact.gdshader" id="impact_shader"]
+[ext_resource type="Script" uid="uid://cp4yff1er5klp" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
+[ext_resource type="Material" path="res://scenes/magic/shared/clouds/storm_mist_cloud.tres" id="storm_cloud"]
+[ext_resource type="Shader" uid="uid://dsr6ehudn70bh" path="res://scenes/magic/air/electric_ground_streaks.gdshader" id="streaks_shader"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = -1
 shader = ExtResource("impact_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/primary_color = Color(0.9, 1, 0.99, 1)
+shader_parameter/secondary_color = Color(0.3, 0.8, 0.77, 1)
 shader_parameter/emission = 2.1
 shader_parameter/impact_frequency = 4.5
 shader_parameter/grow_amount = 0.7
@@ -27,6 +29,13 @@ size = Vector2(4.8, 4.8)
 [sub_resource type="ShaderMaterial" id="streaks_material"]
 render_priority = 0
 shader = ExtResource("streaks_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/primary_color = Color(0.88, 1, 0.99, 1)
+shader_parameter/secondary_color = Color(0.32, 0.83, 0.8, 1)
 shader_parameter/emission = 3.2
 shader_parameter/streaks_frequency = 7.0
 
@@ -35,7 +44,6 @@ top_radius = 1.1
 bottom_radius = 0.55
 height = 1.6
 radial_segments = 24
-rings = 4
 cap_top = false
 cap_bottom = false
 
@@ -45,14 +53,15 @@ emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.3
 emission_ring_radius = 1.35
 emission_ring_inner_radius = 0.25
+emission_ring_cone_angle = 90.0
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 1, 0)
 spread = 65.0
 initial_velocity_min = 0.4
 initial_velocity_max = 1.2
 radial_velocity_min = 0.8
 radial_velocity_max = 1.8
-angle_min = -180.0
-angle_max = 180.0
 gravity = Vector3(0, 0.55, 0)
 damping_min = 1.8
 damping_max = 3.0
@@ -63,6 +72,11 @@ alpha_curve = ExtResource("cloud_alpha")
 
 [sub_resource type="QuadMesh" id="storm_cloud_quad"]
 size = Vector2(1.35, 1.35)
+
+[sub_resource type="Curve" id="strike_light"]
+_limits = [0.0, 3.0, 0.0, 1.0]
+_data = [Vector2(0, 1.8), 0.0, 0.0, 0, 0, Vector2(0.14, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
 
 [node name="LightningCracks" type="Node3D" node_paths=PackedStringArray("Timeline")]
 script = ExtResource("root")

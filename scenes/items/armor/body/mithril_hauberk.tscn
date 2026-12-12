@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://3jxers736qyj"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/mithril_hauberk.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://b0o455722aok5" path="res://assets/custom-items/armor/body/mithril_hauberk.glb" id="model"]
 
 [node name="MithrilHauberk" type="Node3D"]
 

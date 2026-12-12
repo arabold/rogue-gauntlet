@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="AttackDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AttackDefinition" format=3 uid="uid://c6xu8l5f8kwpa"]
 
-[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
-[ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_contact.tres" id="contact"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Resource" uid="uid://0m88mrkc2my7" path="res://scenes/enemies/slime/acid_blob_contact.tres" id="contact"]
 
 [resource]
 script = ExtResource("attack")
 MeleeContact = ExtResource("contact")
 PoiseDamage = 6.0
+Commit = 0.5
 HitStopDuration = 0.03
 FacingLockLead = 0.1
 WindUpTurnRate = 240.0
-Commit = 0.5

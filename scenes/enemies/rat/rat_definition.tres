@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c02xs0bf7lkk4"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/enemies/rat/rat_behavior.tres" id="behavior"]
+[ext_resource type="Resource" uid="uid://b8xy5o2r02imt" path="res://scenes/enemies/rat/rat_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/stores_spawn.tres" id="spawn"]
 
 [resource]
@@ -11,9 +11,9 @@ Id = "rat"
 DisplayName = "Plague Rat"
 Archetype = 2
 BalanceDepth = 2.0
+ThreatLevel = -6.56
+SpawnProfile = ExtResource("spawn")
 MaxHealth = 4.0
 MoveSpeed = 6.5
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
-SpawnProfile = ExtResource("spawn")
-ThreatLevel = -6.56

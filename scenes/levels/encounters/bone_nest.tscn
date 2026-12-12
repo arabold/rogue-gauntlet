@@ -1,23 +1,21 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://cqvvoe4c7n7gx"]
 
-[ext_resource type="Script" path="res://scenes/levels/encounters/DestructibleNest.cs" id="nest"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/rat/rat.tscn" id="minion"]
-[ext_resource type="PackedScene" path="res://scenes/components/health_component.tscn" id="health"]
-[ext_resource type="PackedScene" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
-[ext_resource type="PackedScene" path="res://assets/kaykit-skeletons/Skeleton_Shield_Small_B.gltf" id="shield"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/nameplate.tscn" id="nameplate"]
-[ext_resource type="Script" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
-[ext_resource type="PackedScene" path="res://scenes/components/damage_number.tscn" id="damage_number"]
-
-[sub_resource type="CylinderShape3D" id="body"]
-radius = 1.0
-height = 1.0
+[ext_resource type="PackedScene" uid="uid://c6i0b6qufb14m" path="res://scenes/components/floating_health_bar.tscn" id="bar"]
+[ext_resource type="PackedScene" uid="uid://twf1osewajqc" path="res://scenes/components/damage_number.tscn" id="damage_number"]
+[ext_resource type="Script" uid="uid://dmofbqvrppj87" path="res://scenes/components/DamageNumbersComponent.cs" id="damage_numbers"]
+[ext_resource type="PackedScene" uid="uid://bfol3ridi0ig8" path="res://scenes/components/health_component.tscn" id="health"]
+[ext_resource type="PackedScene" uid="uid://doui3rts7bdo7" path="res://scenes/components/hurt_box_component.tscn" id="hurtbox"]
+[ext_resource type="PackedScene" uid="uid://r8qx2r1td0gm" path="res://scenes/enemies/rat/rat.tscn" id="minion"]
+[ext_resource type="PackedScene" uid="uid://djr3mi26271ik" path="res://scenes/components/nameplate.tscn" id="nameplate"]
+[ext_resource type="Script" uid="uid://c2074n2rn3r3c" path="res://scenes/levels/encounters/DestructibleNest.cs" id="nest"]
+[ext_resource type="PackedScene" uid="uid://c8g78nlylc3kb" path="res://assets/kaykit-skeletons/Skeleton_Shield_Small_B.gltf" id="shield"]
 
 [sub_resource type="SphereShape3D" id="hit"]
 radius = 1.25
+
+[sub_resource type="CylinderShape3D" id="body"]
+height = 1.0
+radius = 1.0
 
 [sub_resource type="CylinderMesh" id="pile"]
 top_radius = 0.65
@@ -29,7 +27,7 @@ radial_segments = 7
 albedo_color = Color(0.5, 0.43, 0.31, 1)
 roughness = 0.9
 
-[node name="BoneNest" type="StaticBody3D" groups=["enemy", "prop"] node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent")]
+[node name="BoneNest" type="StaticBody3D" node_paths=PackedStringArray("HealthComponent", "HurtBoxComponent") groups=["enemy", "prop"]]
 script = ExtResource("nest")
 HealthComponent = NodePath("HealthComponent")
 HurtBoxComponent = NodePath("HurtBoxComponent")

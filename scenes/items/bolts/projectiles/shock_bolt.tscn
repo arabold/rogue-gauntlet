@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://rxcb4fpnwunv"]
 
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="base"]
-[ext_resource type="Material" path="res://scenes/items/bolts/materials/fletching_shock.tres" id="fletching"]
+[ext_resource type="Material" uid="uid://via5fbjo7s01" path="res://scenes/items/bolts/materials/fletching_shock.tres" id="fletching"]
 [ext_resource type="PackedScene" path="res://scenes/magic/missile/magic_missile_impact_air.tscn" id="impact"]
 
 [node name="ShockBolt" instance=ExtResource("base")]

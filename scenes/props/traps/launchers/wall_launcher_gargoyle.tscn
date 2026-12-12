@@ -1,8 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://chyxvkylxemv5"]
 
-[ext_resource type="Script" path="res://scenes/props/traps/WallLauncher.cs" id="1_launcher"]
-[ext_resource type="Script" path="res://scenes/props/traps/TrapShotComponent.cs" id="5_shot"]
-[ext_resource type="PackedScene" path="res://scenes/magic/fireball/fireball_visual.tscn" id="2_fireball"]
+[ext_resource type="Script" uid="uid://opncfanwyce3" path="res://scenes/props/traps/WallLauncher.cs" id="1_launcher"]
+[ext_resource type="PackedScene" uid="uid://cid1yemjairlv" path="res://scenes/magic/fireball/fireball_visual.tscn" id="2_fireball"]
+[ext_resource type="Script" uid="uid://cabpsfhf2hutm" path="res://scenes/props/traps/TrapShotComponent.cs" id="5_shot"]
 [ext_resource type="PackedScene" path="res://scenes/props/traps/models/gargoyle_head.tscn" id="model"]
 
 [node name="WallLauncherGargoyle" type="Node3D" node_paths=PackedStringArray("Shot", "ClickEffect")]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=4 uid="uid://d1wllojmdvrux"]
+[gd_scene format=4 uid="uid://d1wllojmdvrux"]
 
 [ext_resource type="Texture2D" uid="uid://wkx3tsvgmseo" path="res://assets/kaykit-skeletons/skeleton_texture.png" id="1_h4sai"]
 

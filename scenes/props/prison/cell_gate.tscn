@@ -1,10 +1,13 @@
-[gd_scene load_steps=6 format=3]
-[ext_resource type="Script" path="res://scenes/props/Door.cs" id="door"]
-[ext_resource type="Script" path="res://scenes/levels/access/InteriorDoorComponent.cs" id="interior"]
+[gd_scene format=3 uid="uid://bgdd5fvfqoxyv"]
+
+[ext_resource type="Script" uid="uid://bbavd8jl8n263" path="res://scenes/props/Door.cs" id="door"]
+[ext_resource type="PackedScene" uid="uid://dekj8iq2d1qp5" path="res://scenes/components/interactive_component.tscn" id="interactive"]
+[ext_resource type="Script" uid="uid://cp4ttjjgg3orx" path="res://scenes/levels/access/InteriorDoorComponent.cs" id="interior"]
 [ext_resource type="ArrayMesh" path="res://scenes/props/prison/cell_gate_mesh.tres" id="mesh"]
-[ext_resource type="PackedScene" path="res://scenes/components/interactive_component.tscn" id="interactive"]
+
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(2.4, 4, 0.3)
+
 [node name="CellGate" type="Node3D" node_paths=PackedStringArray("Interior", "Interactive", "DoorVisual", "Leaf", "Collision") groups=["door", "prop"]]
 script = ExtResource("door")
 Interior = NodePath("InteriorDoor")
@@ -12,18 +15,23 @@ Interactive = NodePath("InteractiveComponent")
 DoorVisual = NodePath("Leaf")
 Leaf = NodePath("Leaf")
 Collision = NodePath("Body/Collision")
+
 [node name="Leaf" type="MeshInstance3D" parent="."]
 position = Vector3(-1.2, 0, 0)
 scale = Vector3(2.4, 1, 1)
 mesh = ExtResource("mesh")
+
 [node name="Body" type="StaticBody3D" parent="."]
 collision_layer = 16
 collision_mask = 0
+
 [node name="Collision" type="CollisionShape3D" parent="Body"]
 position = Vector3(0, 2, 0)
 shape = SubResource("shape")
+
 [node name="InteractiveComponent" parent="." instance=ExtResource("interactive")]
 position = Vector3(0, 2, 0)
+
 [node name="InteriorDoor" type="Node" parent="." node_paths=PackedStringArray("Door")]
 script = ExtResource("interior")
 Door = NodePath("..")

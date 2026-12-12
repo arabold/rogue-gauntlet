@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="SpellDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SpellDefinition" format=3 uid="uid://cdl7jfidt8f1h"]
 
-[ext_resource type="Script" path="res://scenes/magic/SpellDefinition.cs" id="script"]
-[ext_resource type="Texture2D" path="res://scenes/magic/badges/ward.svg" id="badge"]
-[ext_resource type="PackedScene" path="res://scenes/magic/earth/spiked_armor_spell.tscn" id="scene"]
-[ext_resource type="Resource" path="res://scenes/magic/spells/spell_cast.tres" id="cast"]
+[ext_resource type="Texture2D" uid="uid://bwnnpb0e5romj" path="res://scenes/magic/badges/ward.svg" id="badge"]
+[ext_resource type="Resource" uid="uid://8ch7cw83muij" path="res://scenes/magic/spells/spell_cast.tres" id="cast"]
+[ext_resource type="PackedScene" uid="uid://c0m2qntkh7p0k" path="res://scenes/magic/earth/spiked_armor_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
@@ -12,6 +12,6 @@ ItemTitle = "of Thorn Ward"
 Element = 2
 SpellScene = ExtResource("scene")
 ManaCostByLevel = PackedFloat32Array(49, 57, 63, 72, 81)
-Cast = ExtResource("cast")
 Badge = ExtResource("badge")
+Cast = ExtResource("cast")
 metadata/_custom_type_script = ExtResource("script")

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ItemCreationPolicy" load_steps=29 format=3]
+[gd_resource type="Resource" script_class="ItemCreationPolicy" format=3 uid="uid://dgjlh01ek6mn5"]
 
-[ext_resource type="Script" path="res://scenes/items/ItemCreationPolicy.cs" id="1_policy"]
+[ext_resource type="Script" uid="uid://r1jvdjwdtp5i" path="res://scenes/items/ItemCreationPolicy.cs" id="1_policy"]
 [ext_resource type="Resource" path="res://scenes/items/quality/quality_ladder.tres" id="3_ladder"]
 [ext_resource type="Resource" path="res://scenes/items/affixes/curses/brittleness_1.tres" id="curse_0"]
 [ext_resource type="Resource" path="res://scenes/items/affixes/curses/brittleness_2.tres" id="curse_1"]

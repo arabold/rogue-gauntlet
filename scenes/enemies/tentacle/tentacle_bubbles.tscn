@@ -1,11 +1,4 @@
-[gd_scene load_steps=14 format=3]
-
-[sub_resource type="Curve" id="bubble_size"]
-_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.75, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="CurveTexture" id="bubble_size_texture"]
-curve = SubResource("bubble_size")
+[gd_scene format=3 uid="uid://dq78it73b2o4m"]
 
 [sub_resource type="Gradient" id="bubble_fade"]
 offsets = PackedFloat32Array(0, 0.2, 0.85, 1)
@@ -14,12 +7,20 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.6, 1, 1, 1, 0.6, 1, 1, 1, 0)
 [sub_resource type="GradientTexture1D" id="bubble_fade_texture"]
 gradient = SubResource("bubble_fade")
 
+[sub_resource type="Curve" id="bubble_size"]
+_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(0.75, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="bubble_size_texture"]
+curve = SubResource("bubble_size")
+
 [sub_resource type="ParticleProcessMaterial" id="bubble_process"]
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.0
 emission_ring_radius = 0.4
 emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
 direction = Vector3(0, 1, 0)
 spread = 15.0
 initial_velocity_min = 0.03
@@ -45,13 +46,6 @@ height = 0.08
 radial_segments = 8
 rings = 3
 
-[sub_resource type="Curve" id="ripple_size"]
-_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="ripple_size_texture"]
-curve = SubResource("ripple_size")
-
 [sub_resource type="Gradient" id="ripple_fade"]
 offsets = PackedFloat32Array(0, 0.25, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.3, 1, 1, 1, 0)
@@ -59,12 +53,20 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.3, 1, 1, 1, 0)
 [sub_resource type="GradientTexture1D" id="ripple_fade_texture"]
 gradient = SubResource("ripple_fade")
 
+[sub_resource type="Curve" id="ripple_size"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="ripple_size_texture"]
+curve = SubResource("ripple_size")
+
 [sub_resource type="ParticleProcessMaterial" id="ripple_process"]
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.0
 emission_ring_radius = 0.3
 emission_ring_inner_radius = 0.0
+emission_ring_cone_angle = 90.0
 gravity = Vector3(0, 0, 0)
 scale_curve = SubResource("ripple_size_texture")
 color_ramp = SubResource("ripple_fade_texture")

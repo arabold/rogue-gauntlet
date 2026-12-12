@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c6codmn46yvf7"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
-[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
-[ext_resource type="Resource" path="res://scenes/enemies/demon/demon_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" uid="uid://cosi2bfwahodc" path="res://scenes/enemies/demon/demon_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/demon/demon_drop.tres" id="loot"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
+Combat = ExtResource("combat")
 InitialAction = 0
 DetectionRange = 24.0
 DetectionAngle = 100.0
@@ -16,7 +17,6 @@ RoamPauseMin = 1.5
 RoamPauseMax = 3.5
 HitActionDuration = 0.5
 DyingActionDuration = 1.667
-Combat = ExtResource("combat")
 
 [resource]
 script = ExtResource("definition")
@@ -24,11 +24,11 @@ Id = "demon"
 DisplayName = "Horned Demon"
 Archetype = 7
 BalanceDepth = 25.0
+ThreatLevel = 35.99
 MaxHealth = 537.0
 MoveSpeed = 3.5
+Armor = 6.5
 FireResistance = 0.5
 WaterResistance = -0.5
-Armor = 6.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-ThreatLevel = 35.99

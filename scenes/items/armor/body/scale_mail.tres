@@ -1,24 +1,21 @@
-[gd_resource type="Resource" script_class="Armor" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Armor" format=3 uid="uid://c5ymlb26xggwr"]
 
-[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/items/armor/body/scale_mail.tscn" id="scene"]
-[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/scale_mail.glb" id="worn"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_iv3ju"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/body/scale_mail.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" uid="uid://dsk5pg0qo1ptw" path="res://assets/custom-heroes/armor/scale_mail.glb" id="worn"]
 
 [resource]
 script = ExtResource("script")
-Weight = 1
-Tier = 3
-ValidSlots = 2
-RollTable = ExtResource("roll_table")
-Name = "Scale Mail"
-Scene = ExtResource("scene")
 WornScene = ExtResource("worn")
 HiddenModelParts = PackedStringArray("Arms", "Legs")
-Value = 600
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
 ArmorPoints = 5
 DodgeDistanceModifier = 0.67
+ValidSlots = 2
+RollTable = ExtResource("roll_table")
+Tier = 3
+Name = "Scale Mail"
+Scene = ExtResource("scene")
+Value = 600
 metadata/_custom_type_script = ExtResource("script")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://b78n5264goi8f"]
 
 [ext_resource type="PackedScene" uid="uid://dbns86sg2gnll" path="res://scenes/props/door.tscn" id="1_door"]
 [ext_resource type="ArrayMesh" path="res://scenes/levels/dungeon/custom_tiles/meshes/wall_cave_doorway_A.res" id="2_doorway"]

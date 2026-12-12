@@ -1,20 +1,20 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c3731cmk0xy5m"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
-[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
-[ext_resource type="Resource" path="res://scenes/enemies/snake/snake_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" uid="uid://2xcrsx75hs5w" path="res://scenes/enemies/snake/snake_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
-FacesTravel = true
+Combat = ExtResource("combat")
 DetectionRange = 7.0
 DetectionAngle = 100.0
+FacesTravel = true
 RoamRadius = 0.0
 RoamPauseMax = 2.5
 HitActionDuration = 0.3
 DyingActionDuration = 1.8
-Combat = ExtResource("combat")
 
 [resource]
 script = ExtResource("definition")
@@ -23,8 +23,8 @@ DisplayName = "Snake"
 Archetype = 2
 BalanceDepth = 13.0
 SpeedScale = 0.7
+ThreatLevel = 1.5
 MaxHealth = 11.0
 MoveSpeed = 4.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-ThreatLevel = 1.5

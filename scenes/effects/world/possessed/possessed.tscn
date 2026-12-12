@@ -1,6 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dda3vdrjm545v"]
 
-[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/effects/world/possessed/possessed_profile.tres" id="surface"]
 
 [sub_resource type="Curve" id="envelope"]

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StatusCondition" load_steps=2 format=3 uid="uid://cstatusblinded"]
+[gd_resource type="Resource" script_class="StatusCondition" format=3 uid="uid://bsbovj21263pj"]
 
 [ext_resource type="Script" uid="uid://b06jcqqcjmgqh" path="res://scenes/buffs/StatusCondition.cs" id="1_condition"]
 

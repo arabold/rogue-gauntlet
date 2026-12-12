@@ -1,6 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://boy7favy2w58b"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/traps/dart_slit.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://ct3wdfxfb6k0n" path="res://assets/custom-props/traps/dart_slit.glb" id="1_model"]
 
 [sub_resource type="ParticleProcessMaterial" id="Process_dust"]
 direction = Vector3(0, 0, 1)
@@ -17,9 +17,6 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.72, 0.66, 0.56, 0.6)
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_dust"]
 material = SubResource("Material_dust")

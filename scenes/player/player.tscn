@@ -1,13 +1,6 @@
 [gd_scene format=3 uid="uid://hshntmwu857e"]
 
-[ext_resource type="Resource" path="res://scenes/effects/world/level_up/level_up.tres" id="level_up_effect"]
-[ext_resource type="PackedScene" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
-[ext_resource type="PackedScene" path="res://scenes/player/player_light.tscn" id="player_light_scene"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/slow_status.tscn" id="slow_status_scene"]
-
 [ext_resource type="Script" uid="uid://cdixyxoip67xq" path="res://scenes/player/Player.cs" id="1_5y8vd"]
-[ext_resource type="Resource" uid="uid://cclassbarb00001" path="res://scenes/player/classes/class_barbarian.tres" id="default_class"]
 [ext_resource type="PackedScene" uid="uid://clvqxenvpgif1" path="res://assets/kaykit-adventurers/Barbarian.glb" id="1_jv6xc"]
 [ext_resource type="Resource" uid="uid://nmu6am3fevbi" path="res://scenes/player/resources/player_stats.tres" id="2_sug4b"]
 [ext_resource type="Script" uid="uid://s73gxicbccb2" path="res://scenes/player/InventoryItemSlot.cs" id="3_uf5tr"]
@@ -27,9 +20,6 @@
 [ext_resource type="Script" uid="uid://cxsakr00s1y3t" path="res://scenes/player/BuffController.cs" id="12_t4bx0"]
 [ext_resource type="Script" uid="uid://cbvsiwxjby8f6" path="res://scenes/player/PlayerInteractionController.cs" id="13_0dcb4"]
 [ext_resource type="Script" uid="uid://dd42hp2in4eih" path="res://scenes/player/PlayerStatsController.cs" id="14_ilumj"]
-[ext_resource type="Script" uid="uid://d2nktmasmdw41" path="res://scenes/components/ManaComponent.cs" id="mana_component_script"]
-[ext_resource type="Script" uid="uid://coi0ldc4hkyug" path="res://scenes/components/SpellCaster.cs" id="spell_caster_script"]
-[ext_resource type="PackedScene" path="res://scenes/magic/shared/cast/spell_cast_flare.tscn" id="cast_flare"]
 [ext_resource type="Script" uid="uid://dcj2fef6cpvd1" path="res://scenes/player/PlayerInventoryController.cs" id="15_gknh4"]
 [ext_resource type="Script" uid="uid://dg5rouukujtfm" path="res://scenes/player/PlayerInputController.cs" id="16_1atg5"]
 [ext_resource type="Script" uid="uid://c3ep64ls3jnhc" path="res://scenes/player/PlayerAttackController.cs" id="17_sh3lf"]
@@ -39,56 +29,63 @@
 [ext_resource type="Resource" uid="uid://dct1orgrtmguy" path="res://scenes/attacks/animation_profiles/kaykit_player.tres" id="attack_animation_profile"]
 [ext_resource type="Script" uid="uid://8apc7iyxodol" path="res://scenes/attacks/CombatAnimationComponent.cs" id="attack_animation_script"]
 [ext_resource type="Script" uid="uid://cx8awxd4t4mhu" path="res://scenes/combat/AttackSlotsComponent.cs" id="attack_slots_script"]
+[ext_resource type="PackedScene" uid="uid://db02m6espgg16" path="res://scenes/components/burning_status.tscn" id="burning_status_scene"]
 [ext_resource type="Script" uid="uid://cq8mc8i450v8q" path="res://scenes/actions/ActorCapabilities.cs" id="capabilities_script"]
+[ext_resource type="PackedScene" uid="uid://do5qyiy6f5dqx" path="res://scenes/magic/shared/cast/spell_cast_flare.tscn" id="cast_flare"]
+[ext_resource type="Resource" uid="uid://dvy13tlcftvmt" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="combat_feedback_profile"]
+[ext_resource type="Script" uid="uid://cfbpkold8sgqg" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="combat_feedback_script"]
+[ext_resource type="Script" uid="uid://bb0ep5jjpduhc" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="combat_motion_script"]
 [ext_resource type="Script" uid="uid://b1ktfwjjuomyq" path="res://scenes/player/ConfusionComponent.cs" id="confusion_script"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" uid="uid://cqoxqepmy14pg" path="res://scenes/player/classes/class_barbarian.tres" id="default_class"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" uid="uid://b0hniequ3jca" path="res://scenes/combat/definitions/player_dodge.tres" id="dodge_def"]
 [ext_resource type="Script" uid="uid://dvvv7pk1tehun" path="res://scenes/combat/DodgeComponent.cs" id="dodge_script"]
-[ext_resource type="PackedScene" path="res://scenes/components/editor_status_preview.tscn" id="editor_status_preview"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/frozen.tres" id="frozen_condition"]
+[ext_resource type="PackedScene" uid="uid://dao6ig7l6r175" path="res://scenes/components/editor_status_preview.tscn" id="editor_status_preview"]
+[ext_resource type="Resource" uid="uid://46uakeubir20" path="res://scenes/buffs/conditions/frozen.tres" id="frozen_condition"]
 [ext_resource type="Script" uid="uid://ds3fw1lymp5kj" path="res://scenes/components/FrozenStatusComponent.cs" id="frozen_driver"]
-[ext_resource type="Resource" path="res://scenes/effects/world/frozen/frozen.tres" id="frozen_effect"]
-[ext_resource type="PackedScene" path="res://scenes/components/incapacitated_indicator.tscn" id="incapacitated_indicator"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/goo_bound.tres" id="goo_bound_condition"]
-[ext_resource type="Resource" path="res://scenes/effects/world/goo_bound/goo_bound.tres" id="goo_bound_effect"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/webbed.tres" id="webbed_condition"]
-[ext_resource type="Resource" path="res://scenes/effects/world/webbed/webbed.tres" id="webbed_effect"]
-[ext_resource type="Script" path="res://scenes/components/HeldStatusProfile.cs" id="held_profile"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/petrified.tres" id="petrified_condition"]
-[ext_resource type="Resource" path="res://scenes/effects/world/stone_skin/stone_skin.tres" id="stone_appearance"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/paralyzed.tres" id="paralyzed_condition"]
-[ext_resource type="Resource" path="res://scenes/effects/world/paralyzed/paralyzed.tres" id="paralyzed_effect"]
+[ext_resource type="Resource" uid="uid://dhkaba34g1ylr" path="res://scenes/effects/world/frozen/frozen.tres" id="frozen_effect"]
+[ext_resource type="Resource" uid="uid://bd07n4qcuv4n3" path="res://scenes/buffs/conditions/goo_bound.tres" id="goo_bound_condition"]
+[ext_resource type="Resource" uid="uid://cm37c0xigbl2x" path="res://scenes/effects/world/goo_bound/goo_bound.tres" id="goo_bound_effect"]
 [ext_resource type="Resource" uid="uid://bceqight3yi5n" path="res://scenes/combat/definitions/shield_guard.tres" id="guard_def"]
 [ext_resource type="Script" uid="uid://bw2ttraept3oh" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
+[ext_resource type="Script" uid="uid://ce70gfcd4sf5o" path="res://scenes/components/HeldStatusProfile.cs" id="held_profile"]
+[ext_resource type="Resource" uid="uid://o3wj5ie3g83k" path="res://scenes/combat/definitions/hero_vulnerability.tres" id="hero_vulnerability"]
+[ext_resource type="Resource" uid="uid://bapily5ey623a" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="impact_surface_profile"]
+[ext_resource type="PackedScene" uid="uid://tpnmb7pnwuw6" path="res://scenes/components/incapacitated_indicator.tscn" id="incapacitated_indicator"]
 [ext_resource type="Resource" uid="uid://c6impykd7marf" path="res://scenes/combat/definitions/weapon_guard.tres" id="innate_guard"]
 [ext_resource type="Script" uid="uid://dgiq0d302k3ul" path="res://scenes/interactions/ActorInteractionComponent.cs" id="interaction_script"]
-[ext_resource type="PackedScene" path="res://scenes/components/invisibility_component.tscn" id="invisibility"]
-[ext_resource type="PackedScene" path="res://scenes/components/iron_skin_status.tscn" id="iron_status"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="melee_default"]
+[ext_resource type="PackedScene" uid="uid://dnrsalkhsesad" path="res://scenes/components/invisibility_component.tscn" id="invisibility"]
+[ext_resource type="PackedScene" uid="uid://bbqqno515jode" path="res://scenes/components/iron_skin_status.tscn" id="iron_status"]
+[ext_resource type="Resource" uid="uid://c6g1qo7bis8m6" path="res://scenes/effects/world/level_up/level_up.tres" id="level_up_effect"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Script" uid="uid://d2nktmasmdw41" path="res://scenes/components/ManaComponent.cs" id="mana_component_script"]
+[ext_resource type="Resource" uid="uid://jk806ggiwrng" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="melee_default"]
 [ext_resource type="Script" uid="uid://bm63kr1lxetb3" path="res://scenes/attacks/MeleeHitDetector.cs" id="melee_detector_script"]
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/spin.tres" id="melee_spin"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/player_poise.tres" id="poise_definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/hero_vulnerability.tres" id="hero_vulnerability"]
+[ext_resource type="Resource" uid="uid://cuyyx1bawggcc" path="res://scenes/attacks/melee_profiles/spin.tres" id="melee_spin"]
+[ext_resource type="PackedScene" uid="uid://1oura6mk2siv" path="res://scenes/components/movement_effects_component.tscn" id="movement_effects"]
+[ext_resource type="Resource" uid="uid://b415p8ow2lgw4" path="res://scenes/effects/movement/movement_effect_profiles/medium.tres" id="movement_profile"]
+[ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="paralyzed_condition"]
+[ext_resource type="Resource" uid="uid://bwgr65htvmli7" path="res://scenes/effects/world/paralyzed/paralyzed.tres" id="paralyzed_effect"]
+[ext_resource type="Resource" uid="uid://djbsm5tuu8e73" path="res://scenes/buffs/conditions/petrified.tres" id="petrified_condition"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_light.tscn" id="player_light_scene"]
+[ext_resource type="Resource" uid="uid://dorrvc0qr6gd0" path="res://scenes/combat/definitions/player_poise.tres" id="poise_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Script" uid="uid://dd4dxnyubvshs" path="res://scenes/player/PlayerQuickItemController.cs" id="quick_items_script"]
-[ext_resource type="PackedScene" path="res://scenes/components/stone_skin_status.tscn" id="stone_status"]
-[ext_resource type="Resource" path="res://scenes/effects/world/healing/healing.tres" id="vfx_healing"]
-[ext_resource type="PackedScene" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
-[ext_resource type="Resource" path="res://scenes/effects/world/runes/rune_ring.tres" id="vfx_scroll"]
-[ext_resource type="Resource" path="res://scenes/effects/world/strength/strength.tres" id="vfx_strength"]
+[ext_resource type="PackedScene" uid="uid://d3w0kidg6wyc" path="res://scenes/components/slow_status.tscn" id="slow_status_scene"]
+[ext_resource type="Script" uid="uid://coi0ldc4hkyug" path="res://scenes/components/SpellCaster.cs" id="spell_caster_script"]
+[ext_resource type="Resource" uid="uid://dy0ed12kbnay0" path="res://scenes/effects/world/stone_skin/stone_skin.tres" id="stone_appearance"]
+[ext_resource type="PackedScene" uid="uid://bjg4xc663ohll" path="res://scenes/components/stone_skin_status.tscn" id="stone_status"]
+[ext_resource type="Resource" uid="uid://dyfkkj5vo8sj6" path="res://scenes/effects/world/healing/healing.tres" id="vfx_healing"]
+[ext_resource type="PackedScene" uid="uid://c55aoxcajexkn" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
+[ext_resource type="Resource" uid="uid://h6do3dts5c4v" path="res://scenes/effects/world/runes/rune_ring.tres" id="vfx_scroll"]
+[ext_resource type="Resource" uid="uid://dhsar5dfh27uq" path="res://scenes/effects/world/strength/strength.tres" id="vfx_strength"]
 [ext_resource type="Script" uid="uid://xi6k1bn5o4rh" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="vfx_surface"]
-[ext_resource type="PackedScene" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
-[ext_resource type="Script" path="res://scenes/components/XrayOccluderComponent.cs" id="xray_occluder_script"]
-[ext_resource type="Material" path="res://scenes/effects/shaders/occlusion_xray_mask.tres" id="xray_mask"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatFeedbackController.cs" id="combat_feedback_script"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatVisualMotionComponent.cs" id="combat_motion_script"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/feedback_profiles/default.tres" id="combat_feedback_profile"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/flesh.tres" id="impact_surface_profile"]
 [ext_resource type="Script" uid="uid://ciaiejkejh513" path="res://scenes/effects/world/ItemUseWorldEffectDriver.cs" id="vfx_use"]
-
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/movement_effects_component.tscn" id="movement_effects"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium.tres" id="movement_profile"]
+[ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
+[ext_resource type="Resource" uid="uid://cl3aawegoourx" path="res://scenes/buffs/conditions/webbed.tres" id="webbed_condition"]
+[ext_resource type="Resource" uid="uid://bsjf7xrstumxm" path="res://scenes/effects/world/webbed/webbed.tres" id="webbed_effect"]
+[ext_resource type="Material" uid="uid://ur34dif2j2uw" path="res://scenes/effects/shaders/occlusion_xray_mask.tres" id="xray_mask"]
+[ext_resource type="Script" uid="uid://bykopn4l3y34p" path="res://scenes/components/XrayOccluderComponent.cs" id="xray_occluder_script"]
 
 [sub_resource type="Resource" id="Resource_3j4b4"]
 script = ExtResource("3_uf5tr")
@@ -115,7 +112,6 @@ InnateDodge = ExtResource("dodge_def")
 InnateGuard = ExtResource("innate_guard")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
-radius = 0.5
 height = 2.2
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5um42"]
@@ -136,18 +132,19 @@ animation = &"Idle"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8nu1q"]
 animation = &"Use_Item"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_walk_clip"]
-animation = &"Walking_B"
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_walk_run"]
+sync = true
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_run_clip"]
 animation = &"Running_A"
 
-[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_walk_run"]
-sync = true
-
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_walk_ts"]
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_walk_clip"]
+animation = &"Walking_B"
+
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_walk"]
+nodes/output/position = Vector2(360, 0)
 nodes/Walk/node = SubResource("AnimationNodeAnimation_walk_clip")
 nodes/Walk/position = Vector2(-160, -60)
 nodes/Run/node = SubResource("AnimationNodeAnimation_run_clip")
@@ -156,23 +153,12 @@ nodes/Blend2/node = SubResource("AnimationNodeBlend2_walk_run")
 nodes/Blend2/position = Vector2(40, 0)
 nodes/TimeScale/node = SubResource("AnimationNodeTimeScale_walk_ts")
 nodes/TimeScale/position = Vector2(200, 0)
-nodes/output/position = Vector2(360, 0)
-node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Blend2", &"Blend2", 0, &"Walk", &"Blend2", 1, &"Run"]
+node_connections = [&"output", 0, &"TimeScale", &"Blend2", 0, &"Walk", &"Blend2", 1, &"Run", &"TimeScale", 0, &"Blend2"]
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5p13e"]
 xfade_time = 0.3
 advance_mode = 2
 advance_expression = "IsMoving"
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_walk_use"]
-xfade_time = 0.15
-advance_mode = 2
-advance_expression = "CurrentActionId == \"drink_potion\""
-
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_use_walk"]
-xfade_time = 0.2
-advance_mode = 2
-advance_expression = "IsMoving && CurrentActionId != \"drink_potion\""
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_a2x46"]
 xfade_time = 0.3
@@ -218,6 +204,16 @@ advance_expression = "CurrentActionId == \"drink_potion\""
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_fya0a"]
 switch_mode = 2
 advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_walk_use"]
+xfade_time = 0.15
+advance_mode = 2
+advance_expression = "CurrentActionId == \"drink_potion\""
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_use_walk"]
+xfade_time = 0.2
+advance_mode = 2
+advance_expression = "IsMoving && CurrentActionId != \"drink_potion\""
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lhye1"]
 xfade_time = 0.3
@@ -696,8 +692,6 @@ Host = NodePath("../WorldEffects")
 Actor = NodePath("..")
 Target = NodePath("../Pivot")
 
-[editable path="Pivot/Character"]
-
 [node name="SlowStatusComponent" parent="." node_paths=PackedStringArray("Statuses", "Movement", "Health", "Effects") instance=ExtResource("slow_status_scene")]
 Statuses = NodePath("../BuffController")
 Movement = NodePath("../MovementComponent")
@@ -707,6 +701,7 @@ Effects = NodePath("../WorldEffects")
 [node name="BurningStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("burning_status_scene")]
 Statuses = NodePath("../BuffController")
 Host = NodePath("../WorldEffects")
+
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../AnimationTree")
@@ -717,3 +712,5 @@ Movement = NodePath("../MovementComponent")
 Effects = NodePath("../WorldEffects")
 Profile = ExtResource("movement_profile")
 Dodge = NodePath("../DodgeComponent")
+
+[editable path="Pivot/Character"]

@@ -1,24 +1,28 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://uv6ltcvs1bjo"]
 
-[ext_resource type="Script" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Script" path="res://scenes/magic/shared/CrystalField.cs" id="crystals"]
+[ext_resource type="Script" uid="uid://htbmq6ceklgv" path="res://scenes/magic/shared/CrystalField.cs" id="crystals"]
 [ext_resource type="Material" path="res://scenes/magic/water/toon_ice_crystal.tres" id="ice_crystal_material"]
 [ext_resource type="Material" path="res://scenes/magic/water/toon_ice_shell.tres" id="ice_shell_material"]
+[ext_resource type="Script" uid="uid://1ymhntf8q7qm" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+
 [sub_resource type="SphereMesh" id="sphere"]
 radius = 1.6
 height = 3.2
 radial_segments = 24
 rings = 12
+
 [node name="FrostGuard" type="Node3D" node_paths=PackedStringArray("Timeline", "Crystals")]
 script = ExtResource("root")
 Timeline = NodePath("Timeline")
 Crystals = NodePath("Crystals")
+
 [node name="WaterShell" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.1, 0)
 material_override = ExtResource("ice_shell_material")
 cast_shadow = 0
 mesh = SubResource("sphere")
+
 [node name="Crystals" type="Node3D" parent="." node_paths=PackedStringArray("Timeline")]
 script = ExtResource("crystals")
 Timeline = NodePath("../Timeline")
@@ -33,11 +37,13 @@ Width = 0.13
 CenterHeight = 1.1
 SpreadTime = 0.3
 RotationSpeed = 0.5
+
 [node name="Light" type="OmniLight3D" parent="."]
 position = Vector3(0, 1, 0)
 light_color = Color(0.3, 0.75, 1, 1)
 light_energy = 0.65
 omni_range = 4.0
+
 [node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces", "Lights")]
 script = ExtResource("timeline")
 Surfaces = [NodePath("../WaterShell")]

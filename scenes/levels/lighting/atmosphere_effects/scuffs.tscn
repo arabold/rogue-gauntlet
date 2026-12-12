@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://klm4fvclynm6"]
 
-[ext_resource type="Script" path="res://scenes/levels/lighting/AtmosphereSurfaceMarks.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/scuff_mark.tscn" id="mark"]
+[ext_resource type="PackedScene" uid="uid://b8u7ubnqfh0ua" path="res://scenes/effects/surface_marks/scuff_mark.tscn" id="mark"]
+[ext_resource type="Script" uid="uid://bwju2oamyf111" path="res://scenes/levels/lighting/AtmosphereSurfaceMarks.cs" id="script"]
 
 [node name="Scuffs" type="Node3D"]
 script = ExtResource("script")

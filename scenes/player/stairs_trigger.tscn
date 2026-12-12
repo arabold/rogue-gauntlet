@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://b65sojfh3ktgj"]
+[gd_scene format=3 uid="uid://b65sojfh3ktgj"]
 
-[ext_resource type="Script" path="res://scenes/player/StairsTrigger.cs" id="1_lhxr1"]
+[ext_resource type="Script" uid="uid://bsyxrxgasjaqf" path="res://scenes/player/StairsTrigger.cs" id="1_lhxr1"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ivui0"]
 size = Vector3(1.2, 0.75, 2.25)

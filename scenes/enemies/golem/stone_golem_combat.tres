@@ -1,37 +1,66 @@
-[gd_resource type="Resource" script_class="EnemyCombatProfile" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3 uid="uid://cq53w7yjoqxge"]
 
-[ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
-[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
-[ext_resource type="Script" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
-[ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
-[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="1_x0ejk"]
+[ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="4_1lhp1"]
+[ext_resource type="Script" uid="uid://56abar3r0qxf" path="res://scenes/enemies/actions/MonsterActionWeightModifier.cs" id="5_2bqhb"]
+[ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_punch_contact.tres" id="punch_contact"]
-[ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_smash_contact.tres" id="smash_contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_rockfall_spell.tres" id="rockfall_spell"]
+[ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_smash_contact.tres" id="smash_contact"]
+[ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 
 [sub_resource type="Resource" id="punch_swing"]
 script = ExtResource("attack_definition")
 MeleeContact = ExtResource("punch_contact")
 PoiseDamage = 30.0
 Knockback = 2.1
+Commit = 0.5
 HitStopDuration = 0.05
 FacingLockLead = 0.25
 WindUpTurnRate = 90.0
-Commit = 0.5
+
+[sub_resource type="Resource" id="punch"]
+resource_name = "punch"
+script = ExtResource("attack_action")
+Attack = SubResource("punch_swing")
+Duration = 1.38
+MinDamage = 10.0
+MaxDamage = 21.0
+Cooldown = 2.4
+MaximumRange = 4.2
+MaximumStartAngle = 45.0
+UsesAttackSlot = false
 
 [sub_resource type="Resource" id="smash_swing"]
 script = ExtResource("attack_definition")
-MeleeContact = ExtResource("smash_contact")
 DefenseTraits = 15
+MeleeContact = ExtResource("smash_contact")
 PoiseDamage = 40.0
 Knockback = 4.1
 HyperArmorEnd = 0.4
+Commit = 0.5
 Interruptible = false
 HitStopDuration = 0.07
 FacingLockLead = 0.3
 WindUpTurnRate = 45.0
-Commit = 0.5
+
+[sub_resource type="Resource" id="smash"]
+resource_name = "smash"
+script = ExtResource("attack_action")
+Attack = SubResource("smash_swing")
+Style = &"smash"
+Duration = 2.6
+MinDamage = 18.5
+MaxDamage = 28.0
+Weight = 0.6
+Cooldown = 6.0
+MaximumRange = 4.6
+MaximumStartAngle = 50.0
+UsesAttackSlot = false
 
 [sub_resource type="Resource" id="slam_cast"]
 script = ExtResource("attack_definition")
@@ -39,54 +68,25 @@ DefenseTraits = 3
 IsRanged = true
 Range = 16.0
 PoiseDamage = 0.0
-Knockback = 0.0
 Commit = 0.5
-
-[sub_resource type="Resource" id="punch"]
-resource_name = "punch"
-script = ExtResource("attack_action")
-Cooldown = 2.4
-MaximumRange = 4.2
-MaximumStartAngle = 45.0
-UsesAttackSlot = false
-Attack = SubResource("punch_swing")
-Style = &"melee"
-Duration = 1.38
-MinDamage = 10.0
-MaxDamage = 21.0
-
-[sub_resource type="Resource" id="smash"]
-resource_name = "smash"
-script = ExtResource("attack_action")
-Weight = 0.6
-Cooldown = 6.0
-MaximumRange = 4.6
-MaximumStartAngle = 50.0
-UsesAttackSlot = false
-Attack = SubResource("smash_swing")
-Style = &"smash"
-Duration = 2.6
-MinDamage = 18.5
-MaxDamage = 28.0
 
 [sub_resource type="Resource" id="rockfall"]
 resource_name = "rockfall"
 script = ExtResource("spell_action")
-Cooldown = 7.0
-MinimumRange = 4.5
-MaximumRange = 9.5
 Spell = ExtResource("rockfall_spell")
 Cast = SubResource("slam_cast")
 Style = &"rockfall"
 Duration = 2.4
 MinDamage = 3.5
-MaxDamage = 5.0
+Cooldown = 7.0
+MinimumRange = 4.5
+MaximumRange = 9.5
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-CooldownByPhase = PackedFloat32Array(1, 0.65)
-TurnRateByPhase = PackedFloat32Array(1, 1.4)
-Actions = [SubResource("punch"), SubResource("smash"), SubResource("rockfall")]
+Actions = Array[ExtResource("1_x0ejk")]([SubResource("punch"), SubResource("smash"), SubResource("rockfall")])
 RepeatWeightMultiplier = 0.4
+TurnRateByPhase = PackedFloat32Array(1, 1.4)
+CooldownByPhase = PackedFloat32Array(1, 0.65)

@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="DungeonTileFactory" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="DungeonTileFactory" format=3 uid="uid://c44xi5vt4d1x8"]
 
-[ext_resource type="Script" path="res://scenes/levels/dungeon/DungeonTileFactory.cs" id="2_dungeontilefacto"]
+[ext_resource type="Script" uid="uid://j1ny8jowafpm" path="res://scenes/levels/dungeon/DungeonTileFactory.cs" id="2_dungeontilefacto"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/bricks.tres" id="3_bricks"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/sewer_corridor_walls.tres" id="4_sewer_corridor_walls"]
-[ext_resource type="Script" path="res://scenes/levels/generators/corridors/CorridorPassagewayStep.cs" id="5_passageway_step"]
-[ext_resource type="Script" path="res://scenes/levels/generators/corridors/CorridorThresholdStep.cs" id="6_threshold_step"]
-[ext_resource type="Script" path="res://scenes/levels/generators/corridors/CorridorCornerStep.cs" id="7_corner_step"]
-[ext_resource type="Script" path="res://scenes/levels/generators/corridors/CorridorHallwayStep.cs" id="8_hallway_step"]
+[ext_resource type="Script" uid="uid://bnq0s6elxwtt0" path="res://scenes/levels/generators/corridors/CorridorPassagewayStep.cs" id="5_passageway_step"]
+[ext_resource type="Script" uid="uid://02k2c2ujk7ej" path="res://scenes/levels/generators/corridors/CorridorThresholdStep.cs" id="6_threshold_step"]
+[ext_resource type="Script" uid="uid://epee7hcslwya" path="res://scenes/levels/generators/corridors/CorridorCornerStep.cs" id="7_corner_step"]
+[ext_resource type="Script" uid="uid://d1m5sowcehxwe" path="res://scenes/levels/generators/corridors/CorridorHallwayStep.cs" id="8_hallway_step"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/stone_passageway.tres" id="9_stone_passageway"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/scaffold_passageway.tres" id="10_scaffold_passageway"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="11_torch"]
@@ -15,25 +15,23 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/keyring.tres" id="15_keyring"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/wall_shelf.tres" id="16_wall_shelf"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_brown.tres" id="17_banner_brown"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_corridor_walls.tres" id="w_overgrown_sewer_corridor_walls"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_corridor_walls.tres" id="w_mossy_sewer_corridor_walls"]
-[ext_resource type="Script" path="res://scenes/levels/generators/corridors/CorridorDeadEndStep.cs" id="dead_end_step"]
+[ext_resource type="Script" uid="uid://cibgmb0bk4k68" path="res://scenes/levels/generators/corridors/CorridorDeadEndStep.cs" id="dead_end_step"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="plant_broadleaf"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="plant_fern"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="plant_mushrooms"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="plant_roots_knot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="plant_roots_surface"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
 [ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="plant_mushrooms"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="plant_fern"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="plant_broadleaf"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="plant_roots_surface"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="plant_roots_knot"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_corridor_walls.tres" id="w_mossy_sewer_corridor_walls"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_corridor_walls.tres" id="w_overgrown_sewer_corridor_walls"]
 
 [sub_resource type="Resource" id="Resource_passageways"]
 script = ExtResource("5_passageway_step")
-MinimumSpanTiles = 3
 PerSpanChance = 0.6
 Id = "passageways"
 Content = [ExtResource("9_stone_passageway"), ExtResource("10_scaffold_passageway")]
 MaximumCount = 5
-Chance = 1.0
 Spacing = 8.0
 
 [sub_resource type="Resource" id="Resource_doorway_torches"]
@@ -42,19 +40,12 @@ PerThresholdChance = 0.5
 PairChance = 0.2
 Id = "doorway_torches"
 Content = [ExtResource("11_torch"), ExtResource("12_sconce")]
-MaximumCount = 8
-Chance = 1.0
 Spacing = 8.0
 
 [sub_resource type="Resource" id="Resource_corner_torches"]
 script = ExtResource("7_corner_step")
-IncludeCorners = true
-IncludeTJunctions = true
-PerJunctionChance = 0.5
 Id = "corner_torches"
 Content = [ExtResource("11_torch"), ExtResource("12_sconce")]
-MaximumCount = 8
-Chance = 1.0
 Spacing = 8.0
 
 [sub_resource type="Resource" id="Resource_hallway_lights"]
@@ -64,7 +55,6 @@ PairAcrossChance = 0.2
 Id = "hallway_lights"
 Content = [ExtResource("11_torch"), ExtResource("12_sconce")]
 MaximumCount = 5
-Chance = 1.0
 Spacing = 12.0
 
 [sub_resource type="Resource" id="Resource_hallway_decor"]
@@ -73,34 +63,29 @@ MinimumRunTiles = 2
 PairAcrossChance = 0.2
 Id = "hallway_decor"
 Content = [ExtResource("13_shackles"), ExtResource("11_torch"), ExtResource("15_keyring"), ExtResource("16_wall_shelf"), ExtResource("17_banner_brown")]
-MaximumCount = 8
-Chance = 1.0
-Spacing = 6.0
-
-[sub_resource type="Resource" id="Resource_moss_dead_ends"]
-script = ExtResource("dead_end_step")
-PerDeadEndChance = 0.6
-Id = "moss_dead_ends"
-Content = [ExtResource("plant_mushrooms"), ExtResource("plant_fern"), ExtResource("plant_broadleaf")]
-Motifs = [ExtResource("tag_motif_moss")]
-MaximumCount = 6
-Chance = 1.0
-Spacing = 0.0
 
 [sub_resource type="Resource" id="Resource_root_dead_ends"]
 script = ExtResource("dead_end_step")
 PerDeadEndChance = 0.7
 Id = "root_dead_ends"
 Content = [ExtResource("plant_roots_surface"), ExtResource("plant_roots_knot")]
-Motifs = [ExtResource("tag_motif_roots")]
 MaximumCount = 6
-Chance = 1.0
 Spacing = 0.0
+Motifs = [ExtResource("tag_motif_roots")]
+
+[sub_resource type="Resource" id="Resource_moss_dead_ends"]
+script = ExtResource("dead_end_step")
+PerDeadEndChance = 0.6
+Id = "moss_dead_ends"
+Content = [ExtResource("plant_mushrooms"), ExtResource("plant_fern"), ExtResource("plant_broadleaf")]
+MaximumCount = 6
+Spacing = 0.0
+Motifs = [ExtResource("tag_motif_moss")]
 
 [resource]
 script = ExtResource("2_dungeontilefacto")
-MotifWalls = [ExtResource("w_overgrown_sewer_corridor_walls"), ExtResource("w_mossy_sewer_corridor_walls")]
 Floor = ExtResource("3_bricks")
 Walls = ExtResource("4_sewer_corridor_walls")
+MotifWalls = [ExtResource("w_overgrown_sewer_corridor_walls"), ExtResource("w_mossy_sewer_corridor_walls")]
 Steps = [SubResource("Resource_passageways"), SubResource("Resource_doorway_torches"), SubResource("Resource_corner_torches"), SubResource("Resource_hallway_lights"), SubResource("Resource_hallway_decor"), SubResource("Resource_root_dead_ends"), SubResource("Resource_moss_dead_ends")]
 metadata/_custom_type_script = ExtResource("2_dungeontilefacto")

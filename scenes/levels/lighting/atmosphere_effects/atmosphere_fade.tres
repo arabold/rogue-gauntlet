@@ -1,4 +1,4 @@
-[gd_resource type="GradientTexture1D" load_steps=2 format=3]
+[gd_resource type="GradientTexture1D" format=3 uid="uid://o0vvt11570py"]
 
 [sub_resource type="Gradient" id="Lifetime"]
 offsets = PackedFloat32Array(0, 0.15, 0.75, 1)

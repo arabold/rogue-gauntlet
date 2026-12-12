@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ctqhob3q4oc05"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/keys/key/key_bronze_ornate.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://ccb2jnxj423ft" path="res://assets/custom-items/keys/key/key_bronze_ornate.glb" id="1_glb"]
 
 [node name="KeyBronzeOrnate" type="Node3D"]
 

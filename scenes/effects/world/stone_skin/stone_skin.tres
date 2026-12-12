@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="WorldEffectDefinition" load_steps=3 format=3]
-[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+[gd_resource type="Resource" script_class="WorldEffectDefinition" format=3 uid="uid://dy0ed12kbnay0"]
+
 [ext_resource type="PackedScene" path="res://scenes/effects/world/stone_skin/stone_skin.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+
 [resource]
 resource_name = "Stone Skin"
 script = ExtResource("script")
 Id = &"stone_skin"
 Scene = ExtResource("scene")
 Lifetime = 1
-Retrigger = 0
-MaxConcurrent = 2

@@ -1,18 +1,36 @@
-[gd_scene load_steps=7 format=3]
-[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
-[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
-[ext_resource type="Shader" path="res://scenes/effects/shaders/invisibility.gdshader" id="shader"]
+[gd_scene format=3 uid="uid://dgky72ermiry8"]
+
+[ext_resource type="Script" uid="uid://clxc8wik51wv5" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Shader" uid="uid://c1g47jmfyoaty" path="res://scenes/effects/shaders/invisibility.gdshader" id="shader"]
+
+[sub_resource type="Curve" id="Envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
 [sub_resource type="ShaderMaterial" id="Material"]
+render_priority = 0
 shader = ExtResource("shader")
+shader_parameter/base_color = Color(1, 1, 1, 1)
+shader_parameter/source_uv_scale = Vector3(1, 1, 1)
+shader_parameter/source_uv_offset = Vector3(0, 0, 0)
+shader_parameter/source_alpha_scissor = 0.0
+shader_parameter/source_cull = 0
+shader_parameter/source_roughness = 0.7
+shader_parameter/source_metallic = 0.0
+shader_parameter/source_specular = 0.5
+shader_parameter/source_normal_enabled = false
+shader_parameter/source_normal_scale = 1.0
+shader_parameter/amount = 1.0
 shader_parameter/body_opacity = 0.025
 shader_parameter/edge_opacity = 0.14
+shader_parameter/veil_color = Color(0.58, 0.76, 0.84, 1)
+
 [sub_resource type="Resource" id="Surface"]
 script = ExtResource("profile")
 Material = SubResource("Material")
 Kind = 1
-[sub_resource type="Curve" id="Envelope"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
+
 [node name="Invisibility" type="Node3D"]
 script = ExtResource("script")
 EnterTime = 0.25

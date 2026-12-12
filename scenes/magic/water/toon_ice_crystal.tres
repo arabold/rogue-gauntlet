@@ -1,10 +1,15 @@
-[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://pcjvgdbeona5"]
 
-[ext_resource type="Shader" path="res://scenes/magic/water/ice_crystal.gdshader" id="shader"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Shader" uid="uid://dj70y1qym61op" path="res://scenes/magic/water/ice_crystal.gdshader" id="shader"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/effect_fade = 1.0
 shader_parameter/brightness = 1.05
 shader_parameter/rim_power = 3.0

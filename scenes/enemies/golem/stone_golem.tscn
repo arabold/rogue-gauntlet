@@ -1,20 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dek5jiruabu52"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/golem/stone_golem.glb" id="2_glb"]
-[ext_resource type="Resource" path="res://scenes/attacks/animation_profiles/stone_golem.tres" id="attack_animation_profile"]
-[ext_resource type="Script" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
+[ext_resource type="PackedScene" uid="uid://c82kiqawnuvqq" path="res://assets/custom-monsters/golem/stone_golem.glb" id="2_glb"]
+[ext_resource type="Resource" uid="uid://b2qyk10u6o72n" path="res://scenes/attacks/animation_profiles/stone_golem.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://dmv8tce5y77fd" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_definition.tres" id="definition"]
-[ext_resource type="Script" path="res://scenes/components/ReviveComponent.cs" id="revive_script"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
-[ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_poise.tres" id="poise_definition"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
-[ext_resource type="PackedScene" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
-[ext_resource type="Resource" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="stone"]
 [ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/large_walk_locomotion.tres" id="locomotion"]
-[ext_resource type="Script" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" uid="uid://3v547h80ma22" path="res://scenes/effects/movement/movement_effect_profiles/large.tres" id="movement_profile"]
+[ext_resource type="Script" uid="uid://dc7e60caigqvk" path="res://scenes/enemies/HealthPhaseComponent.cs" id="phase_script"]
+[ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Script" uid="uid://bc7xob6hdcw4v" path="res://scenes/components/ReviveComponent.cs" id="revive_script"]
+[ext_resource type="Resource" uid="uid://d2cilbyfmuv7f" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="stone"]
+[ext_resource type="Script" uid="uid://bn3l0blligq4y" path="res://scenes/enemies/TallActorVisibilityComponent.cs" id="tall_visibility"]
+[ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 1.6
@@ -24,7 +24,7 @@ height = 4.88
 radius = 1.1
 height = 4.88
 
-[node name="StoneGolem" instance=ExtResource("1_base") node_paths=PackedStringArray("HealthPhases")]
+[node name="StoneGolem" node_paths=PackedStringArray("HealthPhases") instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 HealthPhases = NodePath("HealthPhaseComponent")
 

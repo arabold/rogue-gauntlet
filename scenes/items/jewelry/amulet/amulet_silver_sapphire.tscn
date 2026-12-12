@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bsvnawnplq6rr"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/jewelry/amulet/amulet_silver_sapphire.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://8pswrplmyvwn" path="res://assets/custom-items/jewelry/amulet/amulet_silver_sapphire.glb" id="1_glb"]
 
 [node name="AmuletSilverSapphire" type="Node3D"]
 

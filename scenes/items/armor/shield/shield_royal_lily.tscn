@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c3gfeu1q5o1kt"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/shield/shield_royal_lily.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://c7ulnqd1dypk7" path="res://assets/custom-items/armor/shield/shield_royal_lily.glb" id="1_model"]
 
 [node name="ShieldRoyalLily" type="Node3D"]
 

@@ -1,16 +1,15 @@
-[gd_resource type="Resource" script_class="BorderedFloor" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BorderedFloor" format=3 uid="uid://dflh166hpaut"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/surfaces/BorderedFloor.cs" id="1_BorderedFloo"]
+[ext_resource type="Script" uid="uid://36tsdehubq1q" path="res://scenes/levels/generators/assembly/surfaces/BorderedFloor.cs" id="1_BorderedFloo"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/decorated_stone.tres" id="2_decorated_st"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone.tres" id="3_stone"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
 
 [resource]
 script = ExtResource("1_BorderedFloo")
-Id = "decorated_bordered"
-Looks = [ExtResource("tag_look_garrison")]
-Weight = 1.0
 Border = ExtResource("2_decorated_st")
 Center = ExtResource("3_stone")
 Width = 2
+Id = "decorated_bordered"
+Looks = [ExtResource("tag_look_garrison")]
 metadata/_custom_type_script = ExtResource("1_BorderedFloo")

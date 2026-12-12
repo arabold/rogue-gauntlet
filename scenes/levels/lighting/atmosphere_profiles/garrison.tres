@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="AtmosphereProfile" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="AtmosphereProfile" format=3 uid="uid://dofvn5ixh5y8r"]
 
 [ext_resource type="Script" uid="uid://dljt3e3wp3eho" path="res://scenes/levels/lighting/AtmosphereProfile.cs" id="1_profile"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/haze_garrison.tscn" id="2_effect"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/dust_garrison.tscn" id="3_effect"]
-
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/drips.tscn" id="drips"]
-
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/wet_spots.tscn" id="wet"]
+[ext_resource type="PackedScene" uid="uid://3m80mo88h7w1" path="res://scenes/levels/lighting/atmosphere_effects/haze_garrison.tscn" id="2_effect"]
+[ext_resource type="PackedScene" uid="uid://dj60e6fanfb44" path="res://scenes/levels/lighting/atmosphere_effects/dust_garrison.tscn" id="3_effect"]
+[ext_resource type="PackedScene" uid="uid://mdmxncfipsex" path="res://scenes/levels/lighting/atmosphere_effects/drips.tscn" id="drips"]
+[ext_resource type="PackedScene" uid="uid://bdsqje2uy10cg" path="res://scenes/levels/lighting/atmosphere_effects/wet_spots.tscn" id="wet"]
 
 [resource]
 script = ExtResource("1_profile")

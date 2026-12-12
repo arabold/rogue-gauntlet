@@ -1,147 +1,144 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwapuyg1mx6kj"]
 
 [ext_resource type="Script" uid="uid://dj2m5qvvpmfb7" path="res://scenes/ui/debug/DebugMenu.cs" id="1_debug_menu"]
-[ext_resource type="Resource" path="res://scenes/items/dungeon_item_policy.tres" id="2_quality_rules"]
-[ext_resource type="Resource" path="res://scenes/items/loot/pools/crystals.tres" id="3_spells"]
-[ext_resource type="Script" path="res://scenes/ui/debug/ItemSpawnTool.cs" id="4_item_tool"]
-[ext_resource type="Script" path="res://scenes/ui/debug/SpellCastTool.cs" id="5_spell_tool"]
-[ext_resource type="Script" path="res://scenes/ui/debug/MonsterTool.cs" id="6_monster_tool"]
-[ext_resource type="Script" path="res://scenes/ui/debug/HeroTool.cs" id="7_hero_tool"]
-[ext_resource type="Script" path="res://scenes/ui/debug/CombatDisplayTool.cs" id="8_combat_tool"]
-[ext_resource type="Script" path="res://scenes/ui/debug/LevelTool.cs" id="9_level_tool"]
-[ext_resource type="Script" path="res://scenes/ui/debug/PlaytestTool.cs" id="10_playtest_tool"]
-[ext_resource type="Script" path="res://scenes/ui/debug/VisualEffectsTool.cs" id="12_visual_tool"]
-[ext_resource type="PackedScene" path="res://scenes/debug/combat/combat_practice_target.tscn" id="10_practice_target"]
-[ext_resource type="Resource" path="res://scenes/items/food/food/food_bread_roll.tres" id="11_fill_item"]
+[ext_resource type="Resource" uid="uid://dgjlh01ek6mn5" path="res://scenes/items/dungeon_item_policy.tres" id="2_quality_rules"]
+[ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="3_spells"]
+[ext_resource type="Script" uid="uid://bmvn3lxkc3uec" path="res://scenes/ui/debug/ItemSpawnTool.cs" id="4_item_tool"]
+[ext_resource type="Script" uid="uid://bgk2vjbgnfodn" path="res://scenes/ui/debug/SpellCastTool.cs" id="5_spell_tool"]
+[ext_resource type="Script" uid="uid://d1hwj0s5n2vht" path="res://scenes/ui/debug/MonsterTool.cs" id="6_monster_tool"]
+[ext_resource type="Script" uid="uid://b4f2mcehu0gqq" path="res://scenes/ui/debug/HeroTool.cs" id="7_hero_tool"]
+[ext_resource type="Script" uid="uid://xqjxbcoka2pa" path="res://scenes/ui/debug/CombatDisplayTool.cs" id="8_combat_tool"]
+[ext_resource type="Script" uid="uid://cgnr4nnkdltup" path="res://scenes/ui/debug/LevelTool.cs" id="9_level_tool"]
+[ext_resource type="Script" uid="uid://cb8u1t1il5ppn" path="res://scenes/ui/debug/PlaytestTool.cs" id="10_playtest_tool"]
+[ext_resource type="PackedScene" uid="uid://dhwia6ftkl8hp" path="res://scenes/debug/combat/combat_practice_target.tscn" id="10_practice_target"]
+[ext_resource type="Resource" uid="uid://ckg22fpngqemx" path="res://scenes/items/food/food/food_bread_roll.tres" id="11_fill_item"]
+[ext_resource type="Script" uid="uid://bt3st4xcbltfv" path="res://scenes/ui/debug/VisualEffectsTool.cs" id="12_visual_tool"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="13_state_effect"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="14_stat_change"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="15_stat_modifier"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/frozen.tres" id="look_frozen"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/goo_bound.tres" id="look_goo_bound"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/webbed.tres" id="look_webbed"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/petrified.tres" id="look_petrified"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/paralyzed.tres" id="look_paralyzed"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/chilled.tres" id="look_chilled"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/slowed.tres" id="look_slowed"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/exposed.tres" id="look_exposed"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/blinded.tres" id="look_blinded"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/confused.tres" id="look_confused"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/invisible.tres" id="look_invisible"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/weakened.tres" id="look_weakened"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.03, 0.035, 0.045, 0.72)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
+[ext_resource type="Resource" uid="uid://bsbovj21263pj" path="res://scenes/buffs/conditions/blinded.tres" id="look_blinded"]
+[ext_resource type="Resource" uid="uid://dyewx46m7t6nt" path="res://scenes/buffs/conditions/chilled.tres" id="look_chilled"]
+[ext_resource type="Resource" uid="uid://b2ekvd6xmyqpf" path="res://scenes/buffs/conditions/confused.tres" id="look_confused"]
+[ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="look_exposed"]
+[ext_resource type="Resource" uid="uid://46uakeubir20" path="res://scenes/buffs/conditions/frozen.tres" id="look_frozen"]
+[ext_resource type="Resource" uid="uid://bd07n4qcuv4n3" path="res://scenes/buffs/conditions/goo_bound.tres" id="look_goo_bound"]
+[ext_resource type="Resource" uid="uid://0rcbja1papgx" path="res://scenes/buffs/conditions/invisible.tres" id="look_invisible"]
+[ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="look_paralyzed"]
+[ext_resource type="Resource" uid="uid://djbsm5tuu8e73" path="res://scenes/buffs/conditions/petrified.tres" id="look_petrified"]
+[ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="look_slowed"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="look_weakened"]
+[ext_resource type="Resource" uid="uid://cl3aawegoourx" path="res://scenes/buffs/conditions/webbed.tres" id="look_webbed"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_normal"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
 bg_color = Color(0.16, 0.18, 0.22, 0.88)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
 content_margin_left = 10.0
 content_margin_top = 4.0
 content_margin_right = 10.0
 content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
 bg_color = Color(0.26, 0.3, 0.38, 0.95)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
 content_margin_left = 10.0
 content_margin_top = 4.0
 content_margin_right = 10.0
 content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
 bg_color = Color(0.1, 0.12, 0.16, 0.95)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
-content_margin_left = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 8.0
 content_margin_top = 4.0
-content_margin_right = 10.0
+content_margin_right = 8.0
 content_margin_bottom = 4.0
+bg_color = Color(0.03, 0.035, 0.045, 0.72)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="LabelSettings" id="LabelSettings_fps"]
-font_size = 16
 font_color = Color(0.78, 0.93, 0.75, 1)
 
 [sub_resource type="Resource" id="status_frozen"]
 script = ExtResource("13_state_effect")
+State = 1
 Seconds = 0.0
 Look = ExtResource("look_frozen")
-State = 1
 
 [sub_resource type="Resource" id="status_goo_bound"]
 script = ExtResource("13_state_effect")
+State = 1
 Seconds = 0.0
 Look = ExtResource("look_goo_bound")
-State = 1
 
 [sub_resource type="Resource" id="status_webbed"]
 script = ExtResource("13_state_effect")
+State = 1
 Seconds = 0.0
 Look = ExtResource("look_webbed")
-State = 1
 
 [sub_resource type="Resource" id="status_petrified"]
 script = ExtResource("13_state_effect")
+State = 1
 Seconds = 0.0
 Look = ExtResource("look_petrified")
-State = 1
 
 [sub_resource type="Resource" id="status_paralyzed"]
 script = ExtResource("13_state_effect")
+State = 1
 Seconds = 0.0
 Look = ExtResource("look_paralyzed")
-State = 1
 
 [sub_resource type="Resource" id="status_chilled"]
 script = ExtResource("13_state_effect")
 Seconds = 0.0
 Look = ExtResource("look_chilled")
-State = 0
 
 [sub_resource type="Resource" id="status_slowed"]
 script = ExtResource("13_state_effect")
 Seconds = 0.0
 Look = ExtResource("look_slowed")
-State = 0
 
 [sub_resource type="Resource" id="status_exposed"]
 script = ExtResource("13_state_effect")
+State = 2
 Seconds = 0.0
 Look = ExtResource("look_exposed")
-State = 2
 
 [sub_resource type="Resource" id="status_blinded"]
 script = ExtResource("13_state_effect")
+State = 3
 Seconds = 0.0
 Look = ExtResource("look_blinded")
-State = 3
 
 [sub_resource type="Resource" id="status_confused"]
 script = ExtResource("13_state_effect")
+State = 4
 Seconds = 0.0
 Look = ExtResource("look_confused")
-State = 4
 
 [sub_resource type="Resource" id="status_invisible"]
 script = ExtResource("13_state_effect")
+State = 5
 Seconds = 0.0
 Look = ExtResource("look_invisible")
-State = 5
 
 [sub_resource type="Resource" id="status_weakened_strength"]
 script = ExtResource("15_stat_modifier")
@@ -155,9 +152,9 @@ Value = -0.15
 
 [sub_resource type="Resource" id="status_weakened"]
 script = ExtResource("14_stat_change")
+Modifiers = [SubResource("status_weakened_strength"), SubResource("status_weakened_speed")]
 Seconds = 0.0
 Look = ExtResource("look_weakened")
-Modifiers = [SubResource("status_weakened_strength"), SubResource("status_weakened_speed")]
 
 [node name="DebugMenu" type="HBoxContainer" node_paths=PackedStringArray("Tools")]
 visible = false

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="IdentifiableEquipableItem" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="IdentifiableEquipableItem" format=3 uid="uid://celfa2di171ku"]
 
-[ext_resource type="Script" path="res://scenes/items/IdentifiableEquipableItem.cs" id="1_item"]
-[ext_resource type="Script" path="res://scenes/player/resources/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_0buao"]
+[ext_resource type="Script" uid="uid://cadjyq7h2j4fb" path="res://scenes/items/IdentifiableEquipableItem.cs" id="1_item"]
+[ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="3_modifier"]
 [ext_resource type="Resource" path="res://scenes/items/quality/tables/ring.tres" id="roll_table"]
 
 [sub_resource type="Resource" id="Modifier_0"]
@@ -21,9 +22,9 @@ script = ExtResource("1_item")
 TypeId = "ring.savagery"
 TrueName = "Ring of Savagery"
 IntrinsicModifiers = [SubResource("Modifier_0"), SubResource("Modifier_1")]
-Tier = 4
 ValidSlots = 192
 RollTable = ExtResource("roll_table")
+Tier = 4
 Name = "Ring of Savagery"
 Value = 3600
 metadata/_custom_type_script = ExtResource("1_item")

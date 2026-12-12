@@ -1,12 +1,12 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://bn6o7kw8rnfng"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Script" path="res://scenes/magic/fire/FallingMeteorVisual.cs" id="motion"]
-[ext_resource type="Script" path="res://scenes/magic/fire/FireSpellVisual.cs" id="script"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_flame_life.tres" id="flame_life"]
-[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_flame_alpha.tres" id="flame_alpha"]
+[ext_resource type="Script" uid="uid://bxjgs18xooi7w" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
+[ext_resource type="Texture2D" uid="uid://cxf72bmtgwvl" path="res://scenes/magic/fireball/toon_flame_alpha.tres" id="flame_alpha"]
 [ext_resource type="Material" path="res://scenes/magic/fireball/toon_flame_card.tres" id="flame_card"]
+[ext_resource type="Texture2D" uid="uid://c2xadl8cvu01a" path="res://scenes/magic/fireball/toon_flame_life.tres" id="flame_life"]
+[ext_resource type="Script" uid="uid://brujwdhbkqy57" path="res://scenes/magic/fire/FallingMeteorVisual.cs" id="motion"]
+[ext_resource type="Script" uid="uid://bk70yn3d1rxgj" path="res://scenes/magic/fire/FireSpellVisual.cs" id="script"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 
 [sub_resource type="StandardMaterial3D" id="stone"]
 albedo_color = Color(0.16, 0.06, 0.035, 1)
@@ -19,23 +19,22 @@ emission_energy_multiplier = 0.5
 material = SubResource("stone")
 size = Vector3(0.8, 1.1, 0.7)
 
-[sub_resource type="QuadMesh" id="spark"]
-size = Vector2(0.6, 0.6)
-
 [sub_resource type="ParticleProcessMaterial" id="process"]
 emission_shape = 1
 emission_sphere_radius = 0.25
+angle_min = -180.0
+angle_max = 180.0
 direction = Vector3(0, 1, 0)
 spread = 35.0
 initial_velocity_min = 0.8
 initial_velocity_max = 1.8
-angle_min = -180.0
-angle_max = 180.0
 gravity = Vector3(0, 0.3, 0)
 scale_min = 0.5
-scale_max = 1.0
 color_ramp = ExtResource("flame_life")
 alpha_curve = ExtResource("flame_alpha")
+
+[sub_resource type="QuadMesh" id="spark"]
+size = Vector2(0.6, 0.6)
 
 [node name="MeteorDebris" type="Node3D" node_paths=PackedStringArray("Timeline", "Meteor")]
 script = ExtResource("script")
@@ -66,7 +65,7 @@ Emitters = [NodePath("../Meteor/Trail")]
 FadeIn = 0.08
 FadeOutStart = 0.6
 
-[node name="Motion" type="Node" parent="." node_paths=PackedStringArray("Timeline", "VisualRoot", "Meteor", "Rock", "Shell", "Emitters", "Fall")]
+[node name="Motion" type="Node" parent="." node_paths=PackedStringArray("Timeline", "VisualRoot", "Meteor", "Fall", "Rock", "Emitters")]
 script = ExtResource("motion")
 Timeline = NodePath("../Timeline")
 VisualRoot = NodePath("..")

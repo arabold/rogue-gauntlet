@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dm12bvh76gvod"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/body/knight_armor.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://46jt518j6u7c" path="res://assets/custom-items/armor/body/knight_armor.glb" id="model"]
 
 [node name="KnightArmor" type="Node3D"]
 

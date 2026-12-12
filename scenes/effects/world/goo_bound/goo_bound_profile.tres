@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SurfaceAppearanceProfile" format=3]
+[gd_resource type="Resource" script_class="SurfaceAppearanceProfile" format=3 uid="uid://4dduyad8tfd1"]
 
-[ext_resource type="Script" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
-[ext_resource type="Shader" path="res://scenes/effects/world/goo_bound/goo_surface.gdshader" id="shader"]
+[ext_resource type="Script" uid="uid://clxc8wik51wv5" path="res://scenes/effects/world/SurfaceAppearanceProfile.cs" id="profile"]
+[ext_resource type="Shader" uid="uid://cbh2ba8m1alk7" path="res://scenes/effects/world/goo_bound/goo_surface.gdshader" id="shader"]
 
 [sub_resource type="ShaderMaterial" id="material"]
 render_priority = 0

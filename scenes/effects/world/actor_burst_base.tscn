@@ -1,32 +1,39 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene format=3 uid="uid://sghugbuau0h1"]
 
-[ext_resource type="Script" path="res://scenes/effects/world/TintedWorldEffect.cs" id="script"]
-[ext_resource type="Shader" path="res://scenes/effects/world/runes/rune_ground_sigil.gdshader" id="sigil"]
-[ext_resource type="Shader" path="res://scenes/effects/world/runes/rune_streaks.gdshader" id="streaks"]
-[ext_resource type="Texture2D" path="res://scenes/effects/world/textures/spark.svg" id="spark"]
-[ext_resource type="PackedScene" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+[ext_resource type="PackedScene" uid="uid://cfhjniyfschr7" path="res://scenes/effects/world/accent_light.tscn" id="accent_light"]
+[ext_resource type="Script" uid="uid://cbaciulwi34ja" path="res://scenes/effects/world/TintedWorldEffect.cs" id="script"]
+[ext_resource type="Shader" uid="uid://cw82xb4yyo7vp" path="res://scenes/effects/world/runes/rune_ground_sigil.gdshader" id="sigil"]
+[ext_resource type="Texture2D" uid="uid://btb12elprq1kk" path="res://scenes/effects/world/textures/spark.svg" id="spark"]
+[ext_resource type="Shader" uid="uid://c1wb1ir78p6yq" path="res://scenes/effects/world/runes/rune_streaks.gdshader" id="streaks"]
 
 [sub_resource type="Curve" id="Envelope"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.14, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.75), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
 
 [sub_resource type="ShaderMaterial" id="GroundMat"]
+render_priority = 0
 shader = ExtResource("sigil")
 shader_parameter/tint = Color(1, 1, 1, 0.85)
+shader_parameter/envelope = 1.0
+shader_parameter/effect_time = 0.0
+shader_parameter/phase = 0.0
 shader_parameter/brightness = 1.5
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
 size = Vector2(5, 5)
 
 [sub_resource type="ShaderMaterial" id="StreaksMat"]
+render_priority = 0
 shader = ExtResource("streaks")
 shader_parameter/tint = Color(1, 1, 1, 0.78)
+shader_parameter/envelope = 1.0
+shader_parameter/effect_time = 0.0
+shader_parameter/phase = 0.0
 shader_parameter/brightness = 1.5
 
 [sub_resource type="CylinderMesh" id="StreaksMesh"]
 top_radius = 1.15
 bottom_radius = 0.82
-height = 2.0
 radial_segments = 32
 rings = 6
 cap_top = false
@@ -39,26 +46,7 @@ colors = PackedColorArray(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0.7, 0, 0, 0, 0)
 [sub_resource type="GradientTexture1D" id="Ramp"]
 gradient = SubResource("ParticleGradient")
 
-[sub_resource type="StandardMaterial3D" id="SparkMaterial"]
-shading_mode = 0
-transparency = 1
-blend_mode = 1
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("spark")
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-emission_enabled = true
-emission = Color(1, 1, 1, 1)
-emission_energy_multiplier = 1.3
-no_depth_test = false
-
-[sub_resource type="QuadMesh" id="SparkMesh"]
-material = SubResource("SparkMaterial")
-size = Vector2(0.14, 0.22)
-
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcess"]
-particle_flag_disable_z = false
 emission_shape = 1
 emission_sphere_radius = 0.9
 direction = Vector3(0, 1, 0)
@@ -73,6 +61,18 @@ tangential_accel_max = 0.5
 scale_min = 0.4
 scale_max = 1.05
 color_ramp = SubResource("Ramp")
+
+[sub_resource type="StandardMaterial3D" id="SparkMaterial"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("spark")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="SparkMesh"]
+material = SubResource("SparkMaterial")
+size = Vector2(0.14, 0.22)
 
 [node name="ActorBurst" type="Node3D" node_paths=PackedStringArray("Layers", "Emitters", "AccentLight")]
 script = ExtResource("script")

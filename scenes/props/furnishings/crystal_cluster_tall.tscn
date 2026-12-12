@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://c0khl8swykn6"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-props/mines/crystal_cluster_tall.glb" id="1_model"]
-[ext_resource type="PackedScene" path="res://scenes/effects/crystal_light.tscn" id="2_light"]
+[ext_resource type="PackedScene" uid="uid://b6u3mi0uias7a" path="res://assets/custom-props/mines/crystal_cluster_tall.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://calb1dso71pwr" path="res://scenes/effects/crystal_light.tscn" id="2_light"]
 
 [node name="CrystalClusterTall" type="Node3D"]
 

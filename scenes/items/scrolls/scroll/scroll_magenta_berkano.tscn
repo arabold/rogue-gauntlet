@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://rcr5jde430j6"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/scrolls/scroll/scroll_magenta_berkano.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://c7rj381ucub7b" path="res://assets/custom-items/scrolls/scroll/scroll_magenta_berkano.glb" id="1_glb"]
 
 [node name="ScrollMagentaBerkano" type="Node3D"]
 

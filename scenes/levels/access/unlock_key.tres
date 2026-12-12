@@ -1,8 +1,6 @@
-[gd_resource type="Resource" script_class="KeyUnlockMethod" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="KeyUnlockMethod" format=3 uid="uid://dro4dfx83stc7"]
 
 [ext_resource type="Script" uid="uid://nq43neirrhbe" path="res://scenes/levels/access/KeyUnlockMethod.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
-Label = "Unlock"
-Duration = 1.0

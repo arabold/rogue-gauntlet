@@ -1,19 +1,24 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene format=3 uid="uid://bndqss46vcw3u"]
 
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
-[ext_resource type="Script" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="Shader" path="res://scenes/magic/air/whirlwind_funnel.gdshader" id="funnel_shader"]
-[ext_resource type="Shader" path="res://scenes/magic/air/whirlwind_ring.gdshader" id="ring_shader"]
-[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_wind_ramp.tres" id="wind_ramp"]
+[ext_resource type="Shader" uid="uid://nnclup1cajbe" path="res://scenes/magic/air/whirlwind_funnel.gdshader" id="funnel_shader"]
 [ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material"]
-[ext_resource type="Texture2D" path="res://scenes/magic/air/toon_storm_spark_life.tres" id="spark_life"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Shader" uid="uid://c1n4e8lakgp4l" path="res://scenes/magic/air/whirlwind_ring.gdshader" id="ring_shader"]
+[ext_resource type="Script" uid="uid://cp4yff1er5klp" path="res://scenes/magic/shared/VisualEffectInstance.cs" id="root"]
+[ext_resource type="Texture2D" uid="uid://cy61vj1pv4614" path="res://scenes/magic/air/toon_storm_spark_life.tres" id="spark_life"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="Texture2D" uid="uid://ctgvbqk2buqxs" path="res://scenes/magic/air/toon_wind_ramp.tres" id="wind_ramp"]
 
 [sub_resource type="ShaderMaterial" id="outer_material"]
+render_priority = 0
 shader = ExtResource("funnel_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/color_ramp = ExtResource("wind_ramp")
 shader_parameter/brightness = 1.45
+shader_parameter/effect_fade = 1.0
 shader_parameter/spin_speed = 5.2
 shader_parameter/sway_amount = 0.14
 shader_parameter/opacity = 0.85
@@ -28,10 +33,15 @@ cap_top = false
 cap_bottom = false
 
 [sub_resource type="ShaderMaterial" id="inner_material"]
+render_priority = 0
 shader = ExtResource("funnel_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/color_ramp = ExtResource("wind_ramp")
 shader_parameter/brightness = 1.85
+shader_parameter/effect_fade = 1.0
 shader_parameter/spin_speed = 8.4
 shader_parameter/sway_amount = 0.08
 shader_parameter/opacity = 0.92
@@ -46,10 +56,15 @@ cap_top = false
 cap_bottom = false
 
 [sub_resource type="ShaderMaterial" id="ring_material"]
+render_priority = 0
 shader = ExtResource("ring_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
 shader_parameter/noise_texture = ExtResource("noise")
 shader_parameter/color_ramp = ExtResource("wind_ramp")
 shader_parameter/brightness = 1.35
+shader_parameter/effect_fade = 1.0
 
 [sub_resource type="PlaneMesh" id="ring_mesh"]
 size = Vector2(2.4, 2.4)
@@ -60,6 +75,7 @@ emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 2.0
 emission_ring_radius = 0.95
 emission_ring_inner_radius = 0.2
+emission_ring_cone_angle = 90.0
 direction = Vector3(0, 1, 0)
 spread = 22.0
 initial_velocity_min = 1.4

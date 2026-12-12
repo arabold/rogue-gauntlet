@@ -1,13 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cenrm3ddu2rty"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="enemy_base"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="PackedScene" uid="uid://r635pi1vyras" path="res://assets/custom-monsters/zombie/zombie_walker.glb" id="model"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/zombie_walker_animation.tres" id="m_attack_animation_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/zombie_walker_definition.tres" id="m_monster_definition"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/zombie_walker_poise.tres" id="poise_definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
+animation = &"Death_A_Pose"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
+animation = &"Death_A"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
+animation = &"Hit_A"
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Unarmed_Idle"
@@ -18,21 +27,12 @@ animation = &"Walking_D_Skeletons"
 [sub_resource type="AnimationNodeTimeScale" id="anim_walk_ts"]
 
 [sub_resource type="AnimationNodeBlendTree" id="anim_walk"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("anim_walk_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Hit_A"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
-animation = &"Death_A"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Death_A_Pose"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dekwcvcb1wcsn"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/armor/helmet/wizard_hat.glb" id="model"]
+[ext_resource type="PackedScene" uid="uid://dcwecwp1nxo3" path="res://assets/custom-items/armor/helmet/wizard_hat.glb" id="model"]
 
 [node name="WizardHat" type="Node3D"]
 

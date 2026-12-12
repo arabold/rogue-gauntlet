@@ -1,16 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b7pryf0p4csn"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/demon/succubus.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://bad40qydhsk0" path="res://assets/custom-monsters/demon/succubus.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/succubus/succubus_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/succubus/succubus_definition.tres" id="definition"]
-[ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
-[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Script" uid="uid://dumvd87nc161o" path="res://scenes/components/DrainComponent.cs" id="drain_script"]
+[ext_resource type="PackedScene" uid="uid://bnjwk1ltdrhu" path="res://scenes/enemies/succubus/dagger_succubus.tscn" id="held_0"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://dp0meti4mwjon" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
 [ext_resource type="Resource" path="res://scenes/enemies/succubus/succubus_poise.tres" id="poise_definition"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/succubus/dagger_succubus.tscn" id="held_0"]
-[ext_resource type="Script" path="res://scenes/components/DrainComponent.cs" id="drain_script"]
-[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
 
 [sub_resource type="CapsuleShape3D" id="cap_hurt"]
 radius = 0.65
@@ -85,7 +85,5 @@ Health = NodePath("../HealthComponent")
 Share = 0.5
 
 [editable path="Pivot/Model"]
-
 [editable path="Pivot/Model/SuccubusRig/Skeleton3D/WeaponHand/Grip/Dagger"]
-
 [editable path="Pivot/Model/SuccubusRig/Skeleton3D/WeaponHand/Grip/Dagger/dagger_succubus"]

@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://b43hdstkltshd"]
 
-[ext_resource type="Script" uid="uid://8osc0nd6m8n7" path="res://assets/BinbunVFX_Vol2/BattleFX/script/VFXBattleShieldBB.gd" id="1_epw6m"]
-[ext_resource type="Shader" uid="uid://jc8qo48jsar1" path="res://assets/BinbunVFX_Vol2/BattleFX/shader/shield_surface.gdshader" id="2_x1kf4"]
-[ext_resource type="Shader" uid="uid://cs3pushk8s5es" path="res://assets/BinbunVFX_Vol2/BattleFX/shader/shield_aura.gdshader" id="3_aejyp"]
-[ext_resource type="Shader" uid="uid://4sali0d7rugj" path="res://assets/BinbunVFX_Vol2/BattleFX/shader/shield_orbit.gdshader" id="4_6jehu"]
-[ext_resource type="Shader" uid="uid://bgx3u5wl4xom0" path="res://assets/BinbunVFX_Vol2/BattleFX/shader/shards.gdshader" id="5_0fbpg"]
+[ext_resource type="Script" uid="uid://b3y083w1jn2eh" path="res://assets/BinbunVFX_Vol2/BattleFX/script/VFXBattleShieldBB.gd" id="1_epw6m"]
+[ext_resource type="Shader" uid="uid://dc5hc4x6yhc3x" path="res://assets/BinbunVFX_Vol2/BattleFX/shader/shield_surface.gdshader" id="2_x1kf4"]
+[ext_resource type="Shader" uid="uid://1d2tkebotco3" path="res://assets/BinbunVFX_Vol2/BattleFX/shader/shield_aura.gdshader" id="3_aejyp"]
+[ext_resource type="Shader" uid="uid://c3hbv0h2n80w7" path="res://assets/BinbunVFX_Vol2/BattleFX/shader/shield_orbit.gdshader" id="4_6jehu"]
+[ext_resource type="Shader" uid="uid://casym5eyge6o2" path="res://assets/BinbunVFX_Vol2/BattleFX/shader/shards.gdshader" id="5_0fbpg"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_epw6m"]
 fractal_octaves = 3

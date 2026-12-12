@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="MonsterPack" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="MonsterPack" format=3 uid="uid://m8meodu4ccoe"]
 
-[ext_resource type="Script" path="res://scenes/levels/encounters/MonsterPack.cs" id="pack"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Script" uid="uid://bapsklko5jm3a" path="res://scenes/levels/encounters/MonsterPack.cs" id="pack"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 
 [sub_resource type="Resource" id="placement_garrison"]
 script = ExtResource("placement_profile")
 Requires = [ExtResource("tag_realm_garrison")]
-FirstFloor = 1
 LastFloor = 1
 Weight = 3.0
 FadeFloors = 2

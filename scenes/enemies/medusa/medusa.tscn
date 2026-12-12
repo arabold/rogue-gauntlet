@@ -1,10 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://caqoys35oiwnb"]
 
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://assets/custom-monsters/medusa/medusa.glb" id="2_glb"]
+[ext_resource type="PackedScene" uid="uid://c65atao8odm45" path="res://assets/custom-monsters/medusa/medusa.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/medusa/medusa_animation.tres" id="attack_animation_profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/medusa/medusa_definition.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
+animation = &"Death_A_Pose"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
+animation = &"Death_A"
+
+[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
+animation = &"Hit_A"
 
 [sub_resource type="AnimationNodeAnimation" id="anim_idle"]
 animation = &"Medusa_Idle"
@@ -15,21 +24,12 @@ animation = &"Walking_A"
 [sub_resource type="AnimationNodeTimeScale" id="anim_walk_ts"]
 
 [sub_resource type="AnimationNodeBlendTree" id="anim_walk"]
+nodes/output/position = Vector2(320, 0)
 nodes/Animation/node = SubResource("anim_walk_clip")
 nodes/Animation/position = Vector2(0, 0)
 nodes/TimeScale/node = SubResource("anim_walk_ts")
 nodes/TimeScale/position = Vector2(160, 0)
-nodes/output/position = Vector2(320, 0)
 node_connections = [&"output", 0, &"TimeScale", &"TimeScale", 0, &"Animation"]
-
-[sub_resource type="AnimationNodeAnimation" id="anim_hit"]
-animation = &"Hit_A"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dying"]
-animation = &"Death_A"
-
-[sub_resource type="AnimationNodeAnimation" id="anim_dead"]
-animation = &"Death_A_Pose"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="t_start_idle"]
 advance_mode = 2
@@ -95,7 +95,6 @@ radius = 0.72
 height = 2.35
 
 [sub_resource type="CapsuleShape3D" id="cap_body"]
-radius = 0.5
 height = 2.24
 
 [node name="Medusa" instance=ExtResource("1_base")]

@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bwh30m2htjj5i"]
 
-[ext_resource type="Shader" path="res://scenes/levels/dungeon/water/water.gdshader" id="1_water"]
+[ext_resource type="Shader" uid="uid://dwf73he5vfhyd" path="res://scenes/levels/dungeon/water/water.gdshader" id="1_water"]
 
 [resource]
 render_priority = 0

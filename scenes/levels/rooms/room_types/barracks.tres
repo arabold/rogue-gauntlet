@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=68 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://bkskv5pmxejjg"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="3_LShape"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
+[ext_resource type="Script" uid="uid://cct4xchhbn01x" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
+[ext_resource type="Script" uid="uid://cyidu204pysuw" path="res://scenes/levels/generators/assembly/shapes/LShape.cs" id="3_LShape"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/stone_walls.tres" id="4_stone_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/pillared_walls.tres" id="5_pillared_wal"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="6_arched_walls"]
@@ -11,46 +11,63 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_floor.tres" id="9_stone_floor"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/stone_bordered_wood.tres" id="10_stone_border"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planked_stone.tres" id="11_planked_ston"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/columns/AisleColumns.cs" id="12_AisleColumns"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar.tres" id="13_pillar"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/structure/pillar_ornate.tres" id="14_pillar_ornat"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="15_AlongWallsSt"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/bed_cluster.tres" id="16_bed_cluster"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bedroll.tres" id="17_bedroll"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="18_CornersStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk.tres" id="19_trunk"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/trunk_large.tres" id="20_trunk_large"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/crate.tres" id="21_crate"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="22_WallDecorSte"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="23_torch"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="25_banner_red"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_blue.tres" id="26_banner_blue"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_green.tres" id="27_banner_green"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_yellow.tres" id="28_banner_yello"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_white.tres" id="29_banner_white"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/banner_brown.tres" id="30_banner_brown"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/trophy.tres" id="31_trophy"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/sword_shield.tres" id="32_sword_shield"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="33_ScatterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/stool.tres" id="34_stool"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="35_small_box"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/bunk_bed.tres" id="36_bunk_bed"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="37_weapon_rack"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="38_armor_stand"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/furniture/training_dummy.tres" id="39_training_dum"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/heraldic_shield.tres" id="40_heraldic_shi"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_floor.tres" id="x_planks_floor"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_dark_floor.tres" id="x_planks_dark_floor"]
-
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="41_CenterStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/prop_groups/guard_table.tres" id="42_guard_table"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
+[ext_resource type="Script" uid="uid://bl4l61fw2iadr" path="res://scenes/levels/generators/assembly/columns/AisleColumns.cs" id="12_AisleColumns"]
+[ext_resource type="Resource" uid="uid://b5xrjuvfyyo1p" path="res://scenes/levels/rooms/props/structure/pillar.tres" id="13_pillar"]
+[ext_resource type="Resource" uid="uid://c1bvuxuwyjhp1" path="res://scenes/levels/rooms/props/structure/pillar_ornate.tres" id="14_pillar_ornat"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="15_AlongWallsSt"]
+[ext_resource type="Resource" uid="uid://1l4bl5443oe5" path="res://scenes/levels/rooms/prop_groups/bed_cluster.tres" id="16_bed_cluster"]
+[ext_resource type="Resource" uid="uid://b4yfgwvne63k3" path="res://scenes/levels/rooms/props/furniture/bedroll.tres" id="17_bedroll"]
+[ext_resource type="Script" uid="uid://dux05pp8r5skj" path="res://scenes/levels/generators/assembly/steps/CornersStep.cs" id="18_CornersStep"]
+[ext_resource type="Resource" uid="uid://bw6n1c58ah4ml" path="res://scenes/levels/rooms/props/storage/trunk.tres" id="19_trunk"]
+[ext_resource type="Resource" uid="uid://cdesiyty73shc" path="res://scenes/levels/rooms/props/storage/trunk_large.tres" id="20_trunk_large"]
+[ext_resource type="Resource" uid="uid://clv7jd8u22a8y" path="res://scenes/levels/rooms/props/storage/crate.tres" id="21_crate"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="22_WallDecorSte"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="23_torch"]
+[ext_resource type="Resource" uid="uid://t7iw4kyekk6u" path="res://scenes/levels/rooms/props/wall/banner_red.tres" id="25_banner_red"]
+[ext_resource type="Resource" uid="uid://ddjig7wlk1t7b" path="res://scenes/levels/rooms/props/wall/banner_blue.tres" id="26_banner_blue"]
+[ext_resource type="Resource" uid="uid://dnuh8hw74n0n" path="res://scenes/levels/rooms/props/wall/banner_green.tres" id="27_banner_green"]
+[ext_resource type="Resource" uid="uid://jljt4eh5nnfn" path="res://scenes/levels/rooms/props/wall/banner_yellow.tres" id="28_banner_yello"]
+[ext_resource type="Resource" uid="uid://r6m2sg162tbe" path="res://scenes/levels/rooms/props/wall/banner_white.tres" id="29_banner_white"]
+[ext_resource type="Resource" uid="uid://bgf037p7hbjxg" path="res://scenes/levels/rooms/props/wall/banner_brown.tres" id="30_banner_brown"]
+[ext_resource type="Resource" uid="uid://ofvojmrd4an7" path="res://scenes/levels/rooms/props/wall/trophy.tres" id="31_trophy"]
+[ext_resource type="Resource" uid="uid://doc4tn05ejjml" path="res://scenes/levels/rooms/props/wall/sword_shield.tres" id="32_sword_shield"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="33_ScatterStep"]
+[ext_resource type="Resource" uid="uid://b1sjdfkvyo275" path="res://scenes/levels/rooms/props/furniture/stool.tres" id="34_stool"]
+[ext_resource type="Resource" uid="uid://b88xlql0dy7e0" path="res://scenes/levels/rooms/props/storage/small_box.tres" id="35_small_box"]
+[ext_resource type="Resource" uid="uid://ctdammyr4y3q" path="res://scenes/levels/rooms/props/furniture/bunk_bed.tres" id="36_bunk_bed"]
+[ext_resource type="Resource" uid="uid://b23jqyp5j48s3" path="res://scenes/levels/rooms/props/furniture/weapon_rack.tres" id="37_weapon_rack"]
+[ext_resource type="Resource" uid="uid://j835le088k1v" path="res://scenes/levels/rooms/props/decor/armor_stand.tres" id="38_armor_stand"]
+[ext_resource type="Resource" uid="uid://dg6ayur47qpfa" path="res://scenes/levels/rooms/props/furniture/training_dummy.tres" id="39_training_dum"]
+[ext_resource type="Resource" uid="uid://5cs1xxb66yeo" path="res://scenes/levels/rooms/props/wall/heraldic_shield.tres" id="40_heraldic_shi"]
+[ext_resource type="Script" uid="uid://cdigd7ml5yijy" path="res://scenes/levels/generators/assembly/steps/CenterStep.cs" id="41_CenterStep"]
+[ext_resource type="Resource" uid="uid://dfu5xeugccdox" path="res://scenes/levels/rooms/prop_groups/guard_table.tres" id="42_guard_table"]
+[ext_resource type="Resource" uid="uid://dnvxngcxrt5ph" path="res://scenes/levels/rooms/interior_profiles/barracks.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/garrison.tres" id="tag_look_garrison"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/warband.tres" id="tag_motif_warband"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/garrison.tres" id="tag_realm_garrison"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/prison.tres" id="tag_realm_prison"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/barracks.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://2n0cgsnfrplr" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="t_shape"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_dark_floor.tres" id="x_planks_dark_floor"]
+[ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/planks_floor.tres" id="x_planks_floor"]
+
+[sub_resource type="Resource" id="AisleColumns_3"]
+script = ExtResource("12_AisleColumns")
+Id = "aisle"
+Column = [ExtResource("13_pillar"), ExtResource("14_pillar_ornat")]
+metadata/_custom_type_script = ExtResource("12_AisleColumns")
+
+[sub_resource type="Resource" id="placement_garrison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_garrison")]
+LastFloor = 3
+RunChance = 0.8
+
+[sub_resource type="Resource" id="placement_prison"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_prison"), ExtResource("tag_motif_warband")]
+FirstFloor = 3
+LastFloor = 5
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -61,7 +78,6 @@ metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
 [sub_resource type="Resource" id="LShape_1"]
 script = ExtResource("3_LShape")
-Weight = 1.0
 MinimumSize = Vector2i(4, 4)
 MaximumSize = Vector2i(6, 6)
 metadata/_custom_type_script = ExtResource("3_LShape")
@@ -80,55 +96,71 @@ MinimumSize = Vector2i(2, 3)
 MaximumSize = Vector2i(3, 3)
 metadata/_custom_type_script = ExtResource("2_RectangleSha")
 
-[sub_resource type="Resource" id="AisleColumns_3"]
-script = ExtResource("12_AisleColumns")
-Id = "aisle"
-Column = [ExtResource("13_pillar"), ExtResource("14_pillar_ornat")]
-Spacing = 2
-metadata/_custom_type_script = ExtResource("12_AisleColumns")
-
 [sub_resource type="Resource" id="AlongWallsStep_4"]
 script = ExtResource("15_AlongWallsSt")
+Sides = 1
+Spacing = 0.35
 Id = "beds"
 Content = [ExtResource("16_bed_cluster"), ExtResource("17_bedroll"), ExtResource("36_bunk_bed")]
 MinimumCount = 2
-Sides = 1
-Spacing = 0.35
 Density = 0.54
+metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
+
+[sub_resource type="Resource" id="CenterStep_SharedTable"]
+script = ExtResource("41_CenterStep")
+Id = "shared_table"
+Content = [ExtResource("42_guard_table")]
+MaximumCount = 1
+metadata/_custom_type_script = ExtResource("41_CenterStep")
+
+[sub_resource type="Resource" id="AlongWallsStep_10"]
+script = ExtResource("15_AlongWallsSt")
+Sides = 2
+Id = "arms"
+Content = [ExtResource("37_weapon_rack"), ExtResource("38_armor_stand")]
+Density = 0.13
+Chance = 0.8
 metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
 
 [sub_resource type="Resource" id="CornersStep_5"]
 script = ExtResource("18_CornersStep")
 Id = "footlockers"
 Content = [ExtResource("19_trunk"), ExtResource("20_trunk_large"), ExtResource("21_crate")]
-MinimumCount = 0
-MaximumCount = 4
 metadata/_custom_type_script = ExtResource("18_CornersStep")
+
+[sub_resource type="Resource" id="ScatterStep_11"]
+script = ExtResource("33_ScatterStep")
+WallChance = 0.2
+Id = "training"
+Content = [ExtResource("39_training_dum")]
+MaximumCount = 1
+Chance = 0.5
+metadata/_custom_type_script = ExtResource("33_ScatterStep")
 
 [sub_resource type="Resource" id="WallDecorStep_6"]
 script = ExtResource("22_WallDecorSte")
+BesideDoorways = true
 Id = "door_torches"
 Content = [ExtResource("23_torch")]
 MaximumCount = 2
-BesideDoorways = true
 metadata/_custom_type_script = ExtResource("22_WallDecorSte")
 
 [sub_resource type="Resource" id="WallDecorStep_7"]
 script = ExtResource("22_WallDecorSte")
+Spacing = 4.0
 Id = "banners"
 Content = [ExtResource("25_banner_red"), ExtResource("26_banner_blue"), ExtResource("27_banner_green"), ExtResource("28_banner_yello"), ExtResource("29_banner_white"), ExtResource("30_banner_brown")]
 MaximumCount = 2
-Uniform = true
-Spacing = 4.0
 Chance = 0.7
+Uniform = true
 metadata/_custom_type_script = ExtResource("22_WallDecorSte")
 
 [sub_resource type="Resource" id="WallDecorStep_8"]
 script = ExtResource("22_WallDecorSte")
+Spacing = 4.0
 Id = "trophies"
 Content = [ExtResource("31_trophy"), ExtResource("32_sword_shield"), ExtResource("40_heraldic_shi")]
 MaximumCount = 1
-Spacing = 4.0
 metadata/_custom_type_script = ExtResource("22_WallDecorSte")
 
 [sub_resource type="Resource" id="ScatterStep_9"]
@@ -138,62 +170,19 @@ Content = [ExtResource("34_stool"), ExtResource("35_small_box")]
 Density = 0.09
 metadata/_custom_type_script = ExtResource("33_ScatterStep")
 
-[sub_resource type="Resource" id="AlongWallsStep_10"]
-script = ExtResource("15_AlongWallsSt")
-Id = "arms"
-Content = [ExtResource("37_weapon_rack"), ExtResource("38_armor_stand")]
-MinimumCount = 0
-Sides = 2
-Chance = 0.8
-Density = 0.13
-metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
-
-[sub_resource type="Resource" id="ScatterStep_11"]
-script = ExtResource("33_ScatterStep")
-Id = "training"
-Content = [ExtResource("39_training_dum")]
-MaximumCount = 1
-Chance = 0.5
-WallChance = 0.2
-metadata/_custom_type_script = ExtResource("33_ScatterStep")
-
-[sub_resource type="Resource" id="CenterStep_SharedTable"]
-script = ExtResource("41_CenterStep")
-Id = "shared_table"
-Content = [ExtResource("42_guard_table")]
-MaximumCount = 1
-metadata/_custom_type_script = ExtResource("41_CenterStep")
-
 [sub_resource type="Resource" id="AlongWallsStep_warband_arms"]
 script = ExtResource("15_AlongWallsSt")
+Spacing = 1.5
 Id = "warband_arms"
 Content = [ExtResource("37_weapon_rack"), ExtResource("39_training_dum")]
 MaximumCount = 2
 Chance = 0.8
-Spacing = 1.5
 Motifs = [ExtResource("tag_motif_warband")]
 metadata/_custom_type_script = ExtResource("15_AlongWallsSt")
 
-[sub_resource type="Resource" id="placement_garrison"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_garrison")]
-FirstFloor = 1
-LastFloor = 3
-RunChance = 0.8
-
-[sub_resource type="Resource" id="placement_prison"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_prison"), ExtResource("tag_motif_warband")]
-FirstFloor = 3
-LastFloor = 5
-
 [resource]
 script = ExtResource("1_RoomType")
-Id = "barracks"
-Looks = [ExtResource("tag_look_garrison")]
-Placements = [SubResource("placement_garrison"), SubResource("placement_prison")]
 Shapes = [SubResource("RectangleShape_0"), SubResource("LShape_1"), SubResource("TShape_2"), SubResource("RectangleShape_3")]
-MinDoorways = 1
 MaxDoorways = 2
 Walls = [ExtResource("4_stone_walls"), ExtResource("5_pillared_wal"), ExtResource("6_arched_walls")]
 Floors = [ExtResource("7_light_wood_f"), ExtResource("8_dark_wood_fl"), ExtResource("9_stone_floor"), ExtResource("10_stone_border"), ExtResource("11_planked_ston"), ExtResource("x_planks_floor"), ExtResource("x_planks_dark_floor")]
@@ -201,4 +190,7 @@ Columns = [SubResource("AisleColumns_3")]
 ColumnChance = 0.3
 Steps = [SubResource("AlongWallsStep_4"), SubResource("CenterStep_SharedTable"), SubResource("AlongWallsStep_10"), SubResource("CornersStep_5"), SubResource("ScatterStep_11"), SubResource("WallDecorStep_6"), SubResource("WallDecorStep_7"), SubResource("WallDecorStep_8"), SubResource("ScatterStep_9"), SubResource("AlongWallsStep_warband_arms")]
 Interior = ExtResource("interior_profile")
+Id = "barracks"
+Looks = [ExtResource("tag_look_garrison")]
+Placements = [SubResource("placement_garrison"), SubResource("placement_prison")]
 metadata/_custom_type_script = ExtResource("1_RoomType")

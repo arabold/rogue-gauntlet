@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dcvtkwysp02vi"]
 
-[ext_resource type="Script" path="res://scenes/main/camera/GameCameraRig.cs" id="1_rig"]
+[ext_resource type="Script" uid="uid://dyf7wx86vjrnr" path="res://scenes/main/camera/GameCameraRig.cs" id="1_rig"]
 [ext_resource type="Resource" path="res://scenes/main/camera/game_camera_profile.tres" id="2_profile"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="3_host"]
 [ext_resource type="Script" uid="uid://csjccrhj5wnx7" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="4_pcam"]
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="5_tween"]
 [ext_resource type="Script" uid="uid://ccmiitq0sdh7j" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_noise_emitter_3d.gd" id="6_noise_emitter"]
 [ext_resource type="Script" uid="uid://cuffvge5ad4aa" path="res://addons/phantom_camera/scripts/resources/phantom_camera_noise_3d.gd" id="7_noise"]
-[ext_resource type="Script" path="res://scenes/effects/combat/CombatCameraFeedbackController.cs" id="8_feedback"]
+[ext_resource type="Script" uid="uid://bodel87c7ufu2" path="res://scenes/effects/combat/CombatCameraFeedbackController.cs" id="8_feedback"]
 
 [sub_resource type="Resource" id="Resource_tween"]
 script = ExtResource("5_tween")

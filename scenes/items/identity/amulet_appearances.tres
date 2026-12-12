@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AppearancePool" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="AppearancePool" format=3 uid="uid://lr4fbjfbeppu"]
 
 [ext_resource type="Script" uid="uid://cappearpool01" path="res://scenes/items/identity/AppearancePool.cs" id="1_pool"]
 [ext_resource type="Script" uid="uid://citemappear01" path="res://scenes/items/identity/ItemAppearance.cs" id="2_appr"]
@@ -18,76 +18,100 @@
 [sub_resource type="Resource" id="Appearance_gold_emerald"]
 script = ExtResource("2_appr")
 Descriptor = "golden emerald"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m1")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m1")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_gold_ruby"]
 script = ExtResource("2_appr")
 Descriptor = "golden ruby"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m2")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m2")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_gold_sun_crest"]
 script = ExtResource("2_appr")
 Descriptor = "sun-crested golden"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m3")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m3")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_gold_topaz"]
 script = ExtResource("2_appr")
 Descriptor = "golden topaz"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m4")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m4")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_silver_amethyst"]
 script = ExtResource("2_appr")
 Descriptor = "silver amethyst"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m5")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m5")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_silver_onyx"]
 script = ExtResource("2_appr")
 Descriptor = "silver onyx"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m6")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m6")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_silver_runic_crest"]
 script = ExtResource("2_appr")
 Descriptor = "runic silver"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m7")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m7")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_silver_sapphire"]
 script = ExtResource("2_appr")
 Descriptor = "silver sapphire"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m8")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m8")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_wood_coral"]
 script = ExtResource("2_appr")
 Descriptor = "wooden coral"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m9")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m9")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_wood_druid_talisman"]
 script = ExtResource("2_appr")
 Descriptor = "druidic wooden"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m10")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m10")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_wood_jade"]
 script = ExtResource("2_appr")
 Descriptor = "wooden jade"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m11")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m11")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [sub_resource type="Resource" id="Appearance_wood_peridot"]
 script = ExtResource("2_appr")
 Descriptor = "wooden peridot"
-Models = Dictionary[String, PackedScene]({"": ExtResource("m12")})
+Models = Dictionary[String, PackedScene]({
+"": ExtResource("m12")
+})
 metadata/_custom_type_script = ExtResource("2_appr")
 
 [resource]
 script = ExtResource("1_pool")
-Appearances = [SubResource("Appearance_gold_emerald"), SubResource("Appearance_gold_ruby"), SubResource("Appearance_gold_sun_crest"), SubResource("Appearance_gold_topaz"), SubResource("Appearance_silver_amethyst"), SubResource("Appearance_silver_onyx"), SubResource("Appearance_silver_runic_crest"), SubResource("Appearance_silver_sapphire"), SubResource("Appearance_wood_coral"), SubResource("Appearance_wood_druid_talisman"), SubResource("Appearance_wood_jade"), SubResource("Appearance_wood_peridot")]
+Appearances = Array[ExtResource("2_appr")]([SubResource("Appearance_gold_emerald"), SubResource("Appearance_gold_ruby"), SubResource("Appearance_gold_sun_crest"), SubResource("Appearance_gold_topaz"), SubResource("Appearance_silver_amethyst"), SubResource("Appearance_silver_onyx"), SubResource("Appearance_silver_runic_crest"), SubResource("Appearance_silver_sapphire"), SubResource("Appearance_wood_coral"), SubResource("Appearance_wood_druid_talisman"), SubResource("Appearance_wood_jade"), SubResource("Appearance_wood_peridot")])
 metadata/_custom_type_script = ExtResource("1_pool")

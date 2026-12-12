@@ -1,14 +1,13 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://dftt1wy42efk1"]
 
-[ext_resource type="Script" path="res://scenes/props/LightFixture.cs" id="1_fixture"]
-[ext_resource type="PackedScene" path="res://assets/custom-props/chapel/brazier.glb" id="1_model"]
+[ext_resource type="Script" uid="uid://cso083ufd37o8" path="res://scenes/props/LightFixture.cs" id="1_fixture"]
+[ext_resource type="PackedScene" uid="uid://dnlo4po5njha8" path="res://assets/custom-props/chapel/brazier.glb" id="1_model"]
 [ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="2_light"]
-[ext_resource type="PackedScene" uid="uid://c6v2d9w5m8p1a" path="res://scenes/effects/brazier_fire.tscn" id="3_fire"]
+[ext_resource type="PackedScene" uid="uid://c6v2eaw5m8p1a" path="res://scenes/effects/brazier_fire.tscn" id="3_fire"]
 [ext_resource type="Resource" uid="uid://bithpkdcvodbw" path="res://scenes/effects/flicker_profiles/torch.tres" id="4_flicker"]
 [ext_resource type="Script" uid="uid://cqxw2ow56hai2" path="res://scenes/components/ExplorationGateComponent.cs" id="5_gate"]
 [ext_resource type="Script" uid="uid://c7jefenbk3vi0" path="res://scenes/components/EnvironmentalLightComponent.cs" id="6_lighting"]
-
-[ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/soot_mark.tscn" id="soot"]
+[ext_resource type="PackedScene" uid="uid://cn6cwxkx3rca1" path="res://scenes/effects/surface_marks/soot_mark.tscn" id="soot"]
 
 [node name="BrazierLit" type="Node3D" node_paths=PackedStringArray("Flame", "Light", "EnvironmentalLight")]
 script = ExtResource("1_fixture")
@@ -29,7 +28,7 @@ omni_range = 11.0
 Profile = ExtResource("4_flicker")
 
 [node name="ExplorationGateComponent" type="Node3D" parent="." node_paths=PackedStringArray("Target")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("5_gate")
 Target = NodePath("..")
 

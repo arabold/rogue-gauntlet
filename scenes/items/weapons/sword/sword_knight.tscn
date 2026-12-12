@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://d0n5847j1ip4m"]
 
-[ext_resource type="PackedScene" path="res://assets/custom-items/weapons/sword/sword_knight.glb" id="1_glb"]
+[ext_resource type="PackedScene" uid="uid://cnm1prv3kndaa" path="res://assets/custom-items/weapons/sword/sword_knight.glb" id="1_glb"]
 
 [node name="SwordKnight" type="Node3D"]
 
 [node name="sword_knight" parent="." instance=ExtResource("1_glb")]
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(0.00000, 0.50000, 0)
+position = Vector3(0, 0.5, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(0.00000, 1.40000, 0)
+position = Vector3(0, 1.4, 0)

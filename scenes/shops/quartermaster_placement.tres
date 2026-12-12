@@ -1,12 +1,9 @@
-[gd_resource type="Resource" script_class="ShopPlacementProfile" format=3]
+[gd_resource type="Resource" script_class="ShopPlacementProfile" format=3 uid="uid://b82nq6uhjpkmy"]
 
-[ext_resource type="Script" path="res://scenes/shops/ShopPlacementProfile.cs" id="script"]
-[ext_resource type="PackedScene" path="res://scenes/shops/quartermaster.tscn" id="keeper"]
+[ext_resource type="PackedScene" uid="uid://dsusikbtv5je7" path="res://scenes/shops/quartermaster.tscn" id="keeper"]
+[ext_resource type="Script" uid="uid://1l8icb40nv2p" path="res://scenes/shops/ShopPlacementProfile.cs" id="script"]
 
 [resource]
 script = ExtResource("script")
 Id = "quartermaster"
-Floor = 1
 KeeperScene = ExtResource("keeper")
-DistanceFromArrival = 7.0
-MinimumDistanceFromArrival = 3.0

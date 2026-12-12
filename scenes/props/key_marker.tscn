@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cpxclawprx740"]
 
-[ext_resource type="Script" path="res://scenes/props/DoorKeyMarker.cs" id="marker"]
 [ext_resource type="ArrayMesh" path="res://scenes/props/key_marker_diamond.tres" id="diamond"]
-[ext_resource type="Shader" path="res://scenes/effects/shaders/pixel_perfect_outline3D.gdshader" id="outline"]
-[ext_resource type="Shader" path="res://scenes/effects/shaders/world_marker_overlay.gdshader" id="world_marker"]
+[ext_resource type="Script" uid="uid://bvs0x470svrcv" path="res://scenes/props/DoorKeyMarker.cs" id="marker"]
+[ext_resource type="Shader" uid="uid://bm5fudqhjq0uc" path="res://scenes/effects/shaders/pixel_perfect_outline3D.gdshader" id="outline"]
+[ext_resource type="Shader" uid="uid://d1pdypju33t0b" path="res://scenes/effects/shaders/world_marker_overlay.gdshader" id="world_marker"]
 
 [sub_resource type="ShaderMaterial" id="Ink"]
 render_priority = 121
@@ -15,6 +15,10 @@ shader_parameter/outline_width = 2.5
 render_priority = 122
 next_pass = SubResource("Ink")
 shader = ExtResource("world_marker")
+shader_parameter/light_direction = Vector3(-0.62, 0.18, 0.76)
+shader_parameter/shadow = 0.42
+shader_parameter/highlight = 0.25
+shader_parameter/highlight_energy = 1.3
 
 [node name="KeyMarker" type="MeshInstance3D"]
 physics_interpolation_mode = 2

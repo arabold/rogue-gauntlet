@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://dbxojkr0k7vsg"]
 
-[ext_resource type="Script" uid="uid://cmpof68vvmhk2" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd" id="1_uno15"]
-[ext_resource type="Shader" uid="uid://ddaykxb1ucbsl" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader" id="3_7ctnx"]
-[ext_resource type="Shader" uid="uid://dkenjalb0a7f6" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader" id="4_05nkx"]
-[ext_resource type="Script" uid="uid://bwmucxp58uvvt" path="res://assets/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd" id="5_6dt2h"]
-[ext_resource type="Shader" uid="uid://n0hv5j1ofiye" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/shader/flare.gdshader" id="6_x23ew"]
-[ext_resource type="Shader" uid="uid://bndvdknhjeps4" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gdshader" id="7_7ctnx"]
+[ext_resource type="Script" uid="uid://dqil7l012xleo" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/script/VFXImpactBB.gd" id="1_uno15"]
+[ext_resource type="Shader" uid="uid://bacmvqv7iqeoq" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/shader/glow.gdshader" id="3_7ctnx"]
+[ext_resource type="Shader" uid="uid://blahuprewe3c4" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/shader/streaks.gdshader" id="4_05nkx"]
+[ext_resource type="Script" uid="uid://dhmeoad2jqet1" path="res://assets/BinbunVFX_Vol2/shared/script/VFXOmniLightBB.gd" id="5_6dt2h"]
+[ext_resource type="Shader" uid="uid://b6q3cfbe7rd7g" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/shader/flare.gdshader" id="6_x23ew"]
+[ext_resource type="Shader" uid="uid://de48ws7t8byyf" path="res://assets/BinbunVFX_Vol2/StylizedHitFX/shader/four_point_star.gdshader" id="7_7ctnx"]
 
 [sub_resource type="Animation" id="Animation_ffe1e"]
 length = 0.001

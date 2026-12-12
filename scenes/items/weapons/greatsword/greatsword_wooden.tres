@@ -1,34 +1,29 @@
-[gd_resource type="Resource" script_class="Weapon" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://blol72p2x06i8"]
 
-[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/slash_2h.tres" id="melee_contact"]
-[ext_resource type="Resource" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_qxgf3"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/greatsword/greatsword_wooden.tscn" id="1_scene"]
 [ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_script"]
-[ext_resource type="Resource" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
-[ext_resource type="Resource" path="res://scenes/attacks/combos/sword_2h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://baljajeipjrbr" path="res://scenes/attacks/melee_profiles/slash_2h.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://dk01x8bvtbjs1" path="res://scenes/attacks/combos/sword_2h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bcmrc80lychg0" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
 
 [resource]
 script = ExtResource("2_script")
-MeleeContact = ExtResource("melee_contact")
-PrimaryCombo = ExtResource("primary_combo")
+RequiredStrength = 8
+DamageMin = 1.0
+DamageMax = 2.0
+IsTwoHanded = true
 AttackStyle = &"sword.2h.slash"
 Grip = ExtResource("weapon_grip")
-Tier = 1
-RequiredStrength = 8
-DamageMin = 1
-DamageMax = 2
-CritChance = 0.0
-IsTwoHanded = true
-Delay = 0.0
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.59
+PoiseDamage = 3.5
+SecondaryPerformDuration = 1.2
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
 Name = "Wooden Practice Greatsword"
 Scene = ExtResource("1_scene")
 Value = 200
-ShowInInventory = true
-IsStackable = false
-IsQuestItem = false
-PoiseDamage = 3.5
-SecondaryPerformDuration = 1.2
 metadata/_custom_type_script = ExtResource("2_script")

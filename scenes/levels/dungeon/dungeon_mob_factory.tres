@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DungeonMobFactory" load_steps=2 format=3 uid="uid://rwocqk74o36p"]
+[gd_resource type="Resource" script_class="DungeonMobFactory" format=3 uid="uid://rwocqk74o36p"]
 
 [ext_resource type="Script" uid="uid://cdxtax3rdfgrc" path="res://scenes/levels/dungeon/DungeonMobFactory.cs" id="1_1dmj6"]
 

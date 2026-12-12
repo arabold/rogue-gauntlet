@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c08tratfina0v"]
 
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/atmosphere_effects/drips.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://mdmxncfipsex" path="res://scenes/levels/lighting/atmosphere_effects/drips.tscn" id="base"]
 
 [node name="Drips" instance=ExtResource("base")]
 ParticlesPerTile = 0.8

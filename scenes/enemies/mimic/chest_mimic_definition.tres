@@ -1,21 +1,20 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://bykd5jnkcmtvj"]
 
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
-[ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
-[ext_resource type="Resource" path="res://scenes/enemies/mimic/chest_mimic_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" uid="uid://ceab3l57udy0w" path="res://scenes/enemies/mimic/chest_mimic_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/chest_common.tres" id="loot"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
-StayInHomeRoom = true
-FacesTravel = true
+Combat = ExtResource("combat")
 DetectionRange = 12.0
 DetectionAngle = 120.0
+StayInHomeRoom = true
+FacesTravel = true
 RoamRadius = 0.0
-RoamPauseMax = 3.0
 HitActionDuration = 0.3
 DyingActionDuration = 1.5
-Combat = ExtResource("combat")
 
 [resource]
 script = ExtResource("definition")
@@ -24,10 +23,10 @@ DisplayName = "Mimic"
 Archetype = 4
 BalanceDepth = 8.0
 SpeedScale = 0.75
+ThreatLevel = 9.5
 MaxHealth = 37.0
 MoveSpeed = 3.0
+Armor = 2.0
 FireResistance = -0.25
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-ThreatLevel = 9.5
-Armor = 2.0

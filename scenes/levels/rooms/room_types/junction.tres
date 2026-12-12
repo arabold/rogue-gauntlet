@@ -1,139 +1,133 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=48 format=3]
+[gd_resource type="Resource" script_class="RoomType" format=3 uid="uid://bwirudgto8sga"]
 
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="3_crossshape"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="4_tshape"]
+[ext_resource type="Script" uid="uid://d2dnutdudteyk" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
+[ext_resource type="Script" uid="uid://deby2rp4rkv8o" path="res://scenes/levels/generators/assembly/shapes/CrossShape.cs" id="3_crossshape"]
+[ext_resource type="Script" uid="uid://2n0cgsnfrplr" path="res://scenes/levels/generators/assembly/shapes/TShape.cs" id="4_tshape"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/slimy_walls.tres" id="5_slimy_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/arched_walls.tres" id="6_arched_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/grated_flagstones.tres" id="7_grated_flagstone"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/floors/drained_flagstones.tres" id="8_drained_flagston"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="9_rubble"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="10_floor_debris"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="11_bone_pile"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="12_barrel"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="13_scatterstep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/wall/torch.tres" id="15_torch"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="16_walldecorstep"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="p_AlongWallsStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/fixtures/valve.tres" id="p_valve"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/fixtures/pipe_run.tres" id="p_pipe_run"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/debris/goo_puddle.tres" id="p_goo_puddle"]
-[ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/PoolStep.cs" id="motif_PoolStep"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_center.tres" id="motif_pool_center"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_edge.tres" id="motif_pool_edge"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_corner.tres" id="motif_pool_corner"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner.tres" id="motif_pool_runner"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="motif_pool_runner_end"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
+[ext_resource type="Resource" uid="uid://0nm8m3imeuly" path="res://scenes/levels/rooms/props/debris/rubble.tres" id="9_rubble"]
+[ext_resource type="Resource" uid="uid://duhsrsw352xxn" path="res://scenes/levels/rooms/props/debris/floor_debris.tres" id="10_floor_debris"]
+[ext_resource type="Resource" uid="uid://cbd0immwhvstm" path="res://scenes/levels/rooms/props/debris/bone_pile.tres" id="11_bone_pile"]
+[ext_resource type="Resource" uid="uid://3ukdu4twbqal" path="res://scenes/levels/rooms/props/storage/barrel.tres" id="12_barrel"]
+[ext_resource type="Script" uid="uid://dj0um5mbplc4n" path="res://scenes/levels/generators/assembly/steps/ScatterStep.cs" id="13_scatterstep"]
+[ext_resource type="Resource" uid="uid://ynvbaixpfjkg" path="res://scenes/levels/rooms/props/wall/torch.tres" id="15_torch"]
+[ext_resource type="Script" uid="uid://cbodoy7b8u58i" path="res://scenes/levels/generators/assembly/steps/WallDecorStep.cs" id="16_walldecorstep"]
+[ext_resource type="Resource" uid="uid://cyeatlt1uvnjb" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
+[ext_resource type="Resource" uid="uid://dv4oxiantcyqi" path="res://scenes/levels/rooms/props/plants/fern.tres" id="g_fern"]
+[ext_resource type="Resource" uid="uid://d3q1qnvkixx8u" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="g_mushrooms"]
+[ext_resource type="Resource" uid="uid://cvvu5jf2ympp5" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
+[ext_resource type="Resource" uid="uid://bs0b1iqbpq2d1" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
+[ext_resource type="Resource" uid="uid://dha6n5iekvbl2" path="res://scenes/levels/rooms/interior_profiles/sewer.tres" id="interior_profile"]
+[ext_resource type="Script" uid="uid://wu6qa22csew" path="res://scenes/levels/generators/assembly/steps/PoolStep.cs" id="motif_PoolStep"]
+[ext_resource type="Resource" uid="uid://kiaq15ttym41" path="res://scenes/levels/rooms/props/pool/pool_center.tres" id="motif_pool_center"]
+[ext_resource type="Resource" uid="uid://rjw6rtgqv4pv" path="res://scenes/levels/rooms/props/pool/pool_corner.tres" id="motif_pool_corner"]
+[ext_resource type="Resource" uid="uid://dj84pqrhjhxh3" path="res://scenes/levels/rooms/props/pool/pool_edge.tres" id="motif_pool_edge"]
+[ext_resource type="Resource" uid="uid://bd1mxdxxv1a5e" path="res://scenes/levels/rooms/props/pool/pool_runner.tres" id="motif_pool_runner"]
+[ext_resource type="Resource" uid="uid://cvuqs03ui4scm" path="res://scenes/levels/rooms/props/pool/pool_runner_end.tres" id="motif_pool_runner_end"]
+[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Script" uid="uid://2iektaimb623" path="res://scenes/levels/generators/assembly/steps/AlongWallsStep.cs" id="p_AlongWallsStep"]
+[ext_resource type="Resource" uid="uid://dnsomvfd6kxss" path="res://scenes/levels/rooms/props/debris/goo_puddle.tres" id="p_goo_puddle"]
+[ext_resource type="Resource" uid="uid://bsu04ww0umvl5" path="res://scenes/levels/rooms/props/fixtures/pipe_run.tres" id="p_pipe_run"]
+[ext_resource type="Resource" uid="uid://cyhgulmubyts8" path="res://scenes/levels/rooms/props/fixtures/valve.tres" id="p_valve"]
 [ext_resource type="Resource" path="res://scenes/world/tags/looks/sewer.tres" id="tag_look_sewer"]
-[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/flooded.tres" id="tag_motif_flooded"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
+[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/mossy_sewer_walls.tres" id="w_mossy_sewer_walls"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/styles/walls/overgrown_sewer_walls.tres" id="w_overgrown_sewer_walls"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/moss.tres" id="tag_motif_moss"]
-[ext_resource type="Resource" path="res://scenes/world/tags/motifs/roots.tres" id="tag_motif_roots"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/mushrooms.tres" id="g_mushrooms"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/fern.tres" id="g_fern"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/broadleaf.tres" id="g_broadleaf"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_surface.tres" id="g_roots_surface"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/props/plants/roots_knot.tres" id="g_roots_knot"]
-[ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/sewer.tres" id="interior_profile"]
+
+[sub_resource type="Resource" id="placement_sewer"]
+script = ExtResource("placement_profile")
+Requires = [ExtResource("tag_realm_sewer")]
+LastFloor = 5
 
 [sub_resource type="Resource" id="CrossShape_1"]
 script = ExtResource("3_crossshape")
+ArmWidth = 3
 MinimumSize = Vector2i(5, 5)
 MaximumSize = Vector2i(5, 5)
-ArmWidth = 3
 metadata/_custom_type_script = ExtResource("3_crossshape")
 
 [sub_resource type="Resource" id="TShape_2"]
 script = ExtResource("4_tshape")
+StemWidth = 3
 MinimumSize = Vector2i(5, 4)
 MaximumSize = Vector2i(5, 5)
-StemWidth = 3
-BarDepth = 2
 metadata/_custom_type_script = ExtResource("4_tshape")
-
-[sub_resource type="Resource" id="ScatterStep_3"]
-script = ExtResource("13_scatterstep")
-Id = "debris"
-Content = [ExtResource("9_rubble"), ExtResource("10_floor_debris"), ExtResource("11_bone_pile"), ExtResource("12_barrel"), ExtResource("p_goo_puddle")]
-MaximumCount = 3
-WallChance = 0.9
-metadata/_custom_type_script = ExtResource("13_scatterstep")
-
-[sub_resource type="Resource" id="WallDecorStep_4"]
-script = ExtResource("16_walldecorstep")
-Id = "torches"
-Content = [ExtResource("15_torch")]
-MaximumCount = 2
-Spacing = 6.0
-metadata/_custom_type_script = ExtResource("16_walldecorstep")
-
-[sub_resource type="Resource" id="AlongWallsStep_pipework"]
-script = ExtResource("p_AlongWallsStep")
-Id = "pipework"
-Content = [ExtResource("p_valve"), ExtResource("p_pipe_run")]
-MaximumCount = 2
-Spacing = 0.8
-metadata/_custom_type_script = ExtResource("p_AlongWallsStep")
 
 [sub_resource type="Resource" id="PoolStep_flooding"]
 script = ExtResource("motif_PoolStep")
-Id = "flooding"
-Layout = 0
-MinimumCount = 0
-MaximumCount = 2
 Center = ExtResource("motif_pool_center")
 Edge = ExtResource("motif_pool_edge")
 Corner = ExtResource("motif_pool_corner")
 Runner = ExtResource("motif_pool_runner")
 RunnerEnd = ExtResource("motif_pool_runner_end")
-MinimumSize = Vector2i(1, 2)
 MaximumSize = Vector2i(2, 2)
+Id = "flooding"
+MaximumCount = 2
 Motifs = [ExtResource("tag_motif_flooded")]
 metadata/_custom_type_script = ExtResource("motif_PoolStep")
 
-[sub_resource type="Resource" id="placement_sewer"]
-script = ExtResource("placement_profile")
-Requires = [ExtResource("tag_realm_sewer")]
-FirstFloor = 1
-LastFloor = 5
+[sub_resource type="Resource" id="AlongWallsStep_pipework"]
+script = ExtResource("p_AlongWallsStep")
+Spacing = 0.8
+Id = "pipework"
+Content = [ExtResource("p_valve"), ExtResource("p_pipe_run")]
+MaximumCount = 2
+metadata/_custom_type_script = ExtResource("p_AlongWallsStep")
+
+[sub_resource type="Resource" id="ScatterStep_3"]
+script = ExtResource("13_scatterstep")
+WallChance = 0.9
+Id = "debris"
+Content = [ExtResource("9_rubble"), ExtResource("10_floor_debris"), ExtResource("11_bone_pile"), ExtResource("12_barrel"), ExtResource("p_goo_puddle")]
+MaximumCount = 3
+metadata/_custom_type_script = ExtResource("13_scatterstep")
+
+[sub_resource type="Resource" id="WallDecorStep_4"]
+script = ExtResource("16_walldecorstep")
+Spacing = 6.0
+Id = "torches"
+Content = [ExtResource("15_torch")]
+MaximumCount = 2
+metadata/_custom_type_script = ExtResource("16_walldecorstep")
 
 [sub_resource type="Resource" id="ScatterStep_moss_growth"]
 script = ExtResource("13_scatterstep")
-Id = "moss_growth"
-Looks = [ExtResource("tag_look_sewer")]
-Motifs = [ExtResource("tag_motif_moss")]
-Content = [ExtResource("g_mushrooms"), ExtResource("g_fern"), ExtResource("g_broadleaf")]
 WallChance = 0.85
+Id = "moss_growth"
+Content = [ExtResource("g_mushrooms"), ExtResource("g_fern"), ExtResource("g_broadleaf")]
 Density = 0.04
 Chance = 0.8
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_moss")]
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [sub_resource type="Resource" id="ScatterStep_root_growth"]
 script = ExtResource("13_scatterstep")
-Id = "root_growth"
-Looks = [ExtResource("tag_look_sewer")]
-Motifs = [ExtResource("tag_motif_roots")]
-Content = [ExtResource("g_roots_surface"), ExtResource("g_roots_knot")]
 WallChance = 0.6
+Id = "root_growth"
+Content = [ExtResource("g_roots_surface"), ExtResource("g_roots_knot")]
 Density = 0.04
 Chance = 0.9
+Looks = [ExtResource("tag_look_sewer")]
+Motifs = [ExtResource("tag_motif_roots")]
 metadata/_custom_type_script = ExtResource("13_scatterstep")
 
 [resource]
 script = ExtResource("2_roomtype")
-Id = "junction"
-Looks = [ExtResource("tag_look_sewer")]
-Placements = [SubResource("placement_sewer")]
-Weight = 0.8
 Shapes = [SubResource("CrossShape_1"), SubResource("TShape_2")]
 MinDoorways = 2
 MaxDoorways = 4
-Circulation = 0
 Walls = [ExtResource("5_slimy_walls"), ExtResource("6_arched_walls"), ExtResource("w_mossy_sewer_walls"), ExtResource("w_overgrown_sewer_walls")]
 Floors = [ExtResource("7_grated_flagstone"), ExtResource("8_drained_flagston")]
 Steps = [SubResource("PoolStep_flooding"), SubResource("AlongWallsStep_pipework"), SubResource("ScatterStep_3"), SubResource("WallDecorStep_4"), SubResource("ScatterStep_moss_growth"), SubResource("ScatterStep_root_growth")]
 Interior = ExtResource("interior_profile")
+Id = "junction"
+Weight = 0.8
+Looks = [ExtResource("tag_look_sewer")]
+Placements = [SubResource("placement_sewer")]
 metadata/_custom_type_script = ExtResource("2_roomtype")

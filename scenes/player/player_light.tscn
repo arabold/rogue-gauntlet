@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jpc1ah4ic8vp"]
 
 [ext_resource type="Script" uid="uid://bcsithvgd546d" path="res://scenes/player/PlayerLight.cs" id="1_player_light"]
 [ext_resource type="Resource" path="res://scenes/player/player_light_lit.tres" id="2_lit"]
 [ext_resource type="Resource" path="res://scenes/player/player_light_dark.tres" id="3_dark"]
-[ext_resource type="Resource" path="res://scenes/player/player_light_normal.tres" id="5_normal"]
 [ext_resource type="PackedScene" uid="uid://bkpudkppdj568" path="res://scenes/effects/flickering_light.tscn" id="4_flickering_light"]
+[ext_resource type="Resource" path="res://scenes/player/player_light_normal.tres" id="5_normal"]
 
 [node name="PlayerLight" type="Node3D" node_paths=PackedStringArray("Light", "Highlight")]
 script = ExtResource("1_player_light")
