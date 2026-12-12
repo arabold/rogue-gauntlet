@@ -409,6 +409,7 @@ public partial class LootableItem : Node3D
 			{
 				Text = player.InventoryController.LastOperationMessage, Position = Vector3.Up * 1.5f,
 				Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true, RenderPriority = FloatingLabel.LabelRenderPriority,
+				Layers = VisualHelper.InterfaceRenderLayer,
 			};
 			label.AddChild(new ConstantScreenSize3D { Target = label });
 			AddChild(label);

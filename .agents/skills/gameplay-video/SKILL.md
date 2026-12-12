@@ -81,7 +81,8 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
 - **Some casts miss**: Hailstorm did not cast and Stone Spears hit the wall in the teaser takes. Always check the
   sheet before cutting.
 - **Re-recording on a newer build** repeats a take only if gameplay is unchanged: new encounters, AI or attack rules move the moments (Dec 2026: the dark corridor's monster, the sewer's slime and the boss's escorts changed). Keep the old takes, compare each clip's window old against new, and retime the cut where a moment moved.
-- **Plates and x-ray**: `"plates": false` hides names and bars, `"xray": false` the outlines through walls.
+- **Plates and x-ray**: the hidden interface takes names, bars and interaction prompts ("Close Door") with it; `"plates": true` brings them back (a boss's name and bar), `"xray": false` hides the outlines through walls.
+- **One build can still drift**: in one of three runs the sewer's rats moved differently from 1.3 s on. Check every take on its sheet before cutting, and record again if a moment moved.
 
 ## Post pitfalls
 

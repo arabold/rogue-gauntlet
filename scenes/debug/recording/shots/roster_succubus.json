@@ -1,7 +1,6 @@
 {
  "world": "arena",
  "length": 4.5,
- "plates": false,
  "xray": false,
  "steps": [
   {

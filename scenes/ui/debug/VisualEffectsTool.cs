@@ -5,8 +5,10 @@ using System.Linq;
 
 /// <summary>
 /// Visual diagnostics shared by gameplay and debug worlds, and the switch that hides the interface for recording
-/// footage. The interface is every <see cref="CanvasItem"/> in the <see cref="InterfaceGroup"/> group: the HUD, which
-/// carries this menu, and the harness panels.
+/// footage. The interface is every <see cref="CanvasItem"/> in the <see cref="InterfaceGroup"/> group (the HUD, which
+/// carries this menu, and the harness panels) and the interface drawn in the world on
+/// <see cref="VisualHelper.InterfaceRenderLayer"/> (prompts, monster names and health bars, notices), which the cameras
+/// stop drawing. Damage numbers stay: they are part of the action.
 /// </summary>
 [GlobalClass]
 public partial class VisualEffectsTool : DebugTool
@@ -19,6 +21,8 @@ public partial class VisualEffectsTool : DebugTool
 	private readonly List<int> _effectIds = [];
 	/// <summary>The interface this tool hid: only these come back, so a panel hidden for its own reasons stays hidden.</summary>
 	private readonly List<CanvasItem> _hiddenInterface = [];
+	/// <summary>The cameras this tool stopped drawing world labels in; only these draw them again.</summary>
+	private readonly List<Camera3D> _labelCameras = [];
 
 	/// <summary>
 	/// Whether the interface is hidden, this menu with it, so <c>debug_toggle_interface</c> (F1) brings it back. It lasts
@@ -54,12 +58,22 @@ public partial class VisualEffectsTool : DebugTool
 		{
 			foreach (CanvasItem item in _hiddenInterface.Where(IsInstanceValid)) item.Visible = true;
 			_hiddenInterface.Clear();
+			foreach (Camera3D camera in _labelCameras.Where(IsInstanceValid)) camera.CullMask |= VisualHelper.InterfaceRenderLayer;
+			_labelCameras.Clear();
 			return;
 		}
 		foreach (CanvasItem item in GetTree().GetNodesInGroup(InterfaceGroup).OfType<CanvasItem>().Where(item => item.Visible))
 		{
 			item.Visible = false;
 			_hiddenInterface.Add(item);
+		}
+		// A layer the camera skips hides every label on it, those spawned later and those that show themselves again
+		// (a prompt on focus, a nameplate once the floor is revealed) included.
+		foreach (Camera3D camera in GetTree().Root.FindChildren("*", nameof(Camera3D), true, false).OfType<Camera3D>()
+			.Where(camera => (camera.CullMask & VisualHelper.InterfaceRenderLayer) != 0))
+		{
+			camera.CullMask &= ~VisualHelper.InterfaceRenderLayer;
+			_labelCameras.Add(camera);
 		}
 	}
 

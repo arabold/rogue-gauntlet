@@ -10,7 +10,7 @@
 viewport_path = NodePath("SubViewport")
 
 [node name="FloatingLabel" type="Sprite3D"]
-layers = 256
+layers = 1024
 billboard = 1
 no_depth_test = true
 render_priority = 122

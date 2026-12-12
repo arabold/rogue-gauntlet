@@ -303,6 +303,7 @@ debug_toggle_interface={
 3d_render/layer_8="npcs"
 3d_render/layer_9="effects"
 3d_render/layer_10="debug"
+3d_render/layer_11="interface"
 3d_physics/layer_1="world"
 3d_physics/layer_2="walls"
 3d_physics/layer_3="player"

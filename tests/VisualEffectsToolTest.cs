@@ -90,7 +90,7 @@ public class VisualEffectsToolTest
 		AssertBool(popup.IsItemDisabled(fog)).IsFalse();
 	}
 
-	/// <summary>F1 hides the HUD, its debug menu and the harness panel for recording, and brings them back.</summary>
+	/// <summary>F1 hides the HUD, its debug menu, the harness panel and the labels drawn in the world for recording, and brings them back.</summary>
 	[TestCase]
 	public async Task F1HidesTheInterfaceAndBringsItBack()
 	{
@@ -100,12 +100,15 @@ public class VisualEffectsToolTest
 		var tool = TestFactories.Tool<VisualEffectsTool>(scene);
 		var hud = scene.GetNode<Control>("UI/HUD");
 		var panel = scene.GetNode<Control>("Instructions/Panel");
+		Camera3D camera = scene.GetViewport().GetCamera3D();
 		try
 		{
 			await PressF1(runner);
 			AssertBool(hud.IsVisibleInTree() || tool.Menu.IsVisibleInTree() || panel.IsVisibleInTree()).IsFalse();
+			AssertBool(DrawsWorldLabels(camera)).IsFalse();
 			await PressF1(runner);
 			AssertBool(hud.IsVisibleInTree() && tool.Menu.IsVisibleInTree() && panel.IsVisibleInTree()).IsTrue();
+			AssertBool(DrawsWorldLabels(camera)).IsTrue();
 		}
 		finally
 		{
@@ -113,6 +116,8 @@ public class VisualEffectsToolTest
 			tool.InterfaceHidden = false;
 		}
 	}
+
+	private static bool DrawsWorldLabels(Camera3D camera) => (camera.CullMask & VisualHelper.InterfaceRenderLayer) != 0;
 
 	private static async Task PressF1(ISceneRunner runner)
 	{
