@@ -21,9 +21,7 @@ public partial class LavaEruption : VisualEffectInstance
 	/// <summary>Seconds its light glows on under the surface after the blob sinks, a hot spot cooling into the lava.</summary>
 	[Export(PropertyHint.Range, "0.05,2,0.05,suffix:s")] public float Afterglow { get; set; } = .5f;
 
-	/// <summary>The lava surface point the blob bursts out of.</summary>
-	public Vector3 Launch => GlobalPosition;
-	/// <summary>The lava surface point the blob falls back into.</summary>
+	/// <summary>The lava surface point the blob falls back into; it bursts out of its own position.</summary>
 	public Vector3 Landing => GlobalPosition + new Vector3(Fall.End.X, 0, Fall.End.Z);
 
 	/// <summary>
@@ -41,9 +39,6 @@ public partial class LavaEruption : VisualEffectInstance
 		Fall.FlightTime = flightTime;
 		Timeline.Duration = flightTime + Afterglow;
 		Timeline.FadeOutStart = flightTime / Timeline.Duration;
-		if (LaunchSplash == null) return;
-		var splash = ScenePool.Spawn<Node3D>(LaunchSplash, GetParent());
-		splash.GlobalPosition = launch;
-		splash.ResetPhysicsInterpolation();
+		ScenePool.SpawnAt<Node3D>(LaunchSplash, this, launch);
 	}
 }

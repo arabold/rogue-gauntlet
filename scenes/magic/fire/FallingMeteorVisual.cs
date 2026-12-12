@@ -50,10 +50,6 @@ public partial class FallingMeteorVisual : Node, IPooledNode
 	{
 		if (IsProcessing()) Rewind();
 	}
-	public void OnDespawnedToPool()
-	{
-		foreach (var emitter in Emitters) emitter.Emitting = false;
-	}
 	private void SetOpacity(float opacity)
 	{
 		if (_rockMaterial != null) { Color color = _rockMaterial.AlbedoColor; color.A = _rockOpacity * opacity; _rockMaterial.AlbedoColor = color; }

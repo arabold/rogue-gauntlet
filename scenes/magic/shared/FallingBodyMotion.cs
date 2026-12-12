@@ -48,6 +48,4 @@ public partial class FallingBodyMotion : Node, IPooledNode
 		if (HideOnImpact && Body != null) Body.Visible = true;
 		SetProcess(true);
 	}
-
-	public void OnDespawnedToPool() { }
 }
