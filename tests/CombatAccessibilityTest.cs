@@ -261,6 +261,43 @@ public partial class CombatAccessibilityTest
 	}
 
 	/// <summary>
+	/// A skeleton minion's ordinary swing winds up without a ground warning, while the same swing made guard-breaking warns;
+	/// the Combat menu's plain swing warnings bring the ordinary swing's warning back.
+	/// </summary>
+	[TestCase]
+	public async Task OnlySwingsHeavierThanPlainWarnOnTheGround()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		await Frames(runner.Scene(), 4);
+		var harness = runner.Scene().GetNode<CombatHarness>("Instructions");
+		var minion = TestFactories.SpawnHarnessMonster(harness, TestFactories.MinionScene, 1.5f);
+		await Frames(runner.Scene(), 3);
+		var attack = minion.AttackController;
+		var hit = new AttackStats(1, 1, 0);
+		bool WarnsWhenStarted(AttackDefinition swing, StringName style)
+		{
+			AssertBool(attack.TryPrepareAttack(swing, style, 0, out var prepared) && attack.StartAttack(prepared, hit, 0)).IsTrue();
+			bool warns = attack.Indicator.Visible;
+			attack.CancelAttack();
+			return warns;
+		}
+
+		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
+		attack.SetPhysicsProcess(false);
+		AssertBool(attack.IsAttacking).IsTrue();
+		AssertBool(attack.Indicator.Visible).IsFalse();
+		var plain = (AttackDefinition)attack.CurrentAttack.Duplicate();
+		var heavy = (AttackDefinition)plain.Duplicate();
+		heavy.DefenseTraits |= AttackDefenseTraits.BreaksGuard;
+		StringName style = attack.CurrentStyle;
+		attack.CancelAttack();
+
+		AssertBool(WarnsWhenStarted(heavy, style)).IsTrue();
+		TestFactories.Tool<CombatDisplayTool>(harness.Arena).PlainSwingWarningsEnabled = true;
+		AssertBool(WarnsWhenStarted(plain, style)).IsTrue();
+	}
+
+	/// <summary>
 	/// A monster's forward spell warns like its shots: the skeleton mage's Fireball opens a wide aim cone toward the hero
 	/// as it winds up, narrows it to the one lane the fireball then flies along, and the warning fades once the cast ends.
 	/// </summary>

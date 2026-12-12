@@ -11,7 +11,7 @@ Items, spells, monsters, the hero and display settings come from the HUD's [debu
 - **Monster AI**, **Riposte** and **Rewards** start off. With AI off, monsters still react to hits and defend themselves; turn it on to let them move, chase and attack. **Defense** forces monster default, no defense, always dodge or always guard/parry, and **Invulnerable** is a separate switch. With **Rewards** on, kills award experience; loot still needs a dungeon floor to land on.
 - **Hero → Statuses** puts any look on the hero, with its rules, until switched off (see the [debug menu](../scenes/debug/README.md#in-game-debug-menu)).
 - **Level → Walls** switches the stage's wall arrangements and **Level → Dark level** darkens the arena as a dark floor does.
-- **Combat** covers slow motion, hit-volume and hurtbox drawing, hit effects, movement dust and dash trails, camera shake and logs. The settings authored on the arena's `CombatDisplayTool` apply on startup and to every monster spawned later. Hit volumes appear only during an attack's contact window, so use slow motion to inspect them.
+- **Combat** covers slow motion, hit-volume and hurtbox drawing, hit effects, movement dust and dash trails, camera shake, plain swing warnings and logs. The settings authored on the arena's `CombatDisplayTool` apply on startup and to every monster spawned later. Hit volumes appear only during an attack's contact window, so use slow motion to inspect them.
 
 The harness panel on the right keeps what only the arena has: hero attack, guard and dodge buttons, **Restore health**, the status line, the spawned monster's action list and the combat log. It is mouse-operated, so the keys stay free to control the hero.
 
