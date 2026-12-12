@@ -4,6 +4,16 @@ using Godot;
 [Tool]
 public partial class RoundSlot : PanelContainer
 {
+	protected static readonly Color DimmedColor = new(0.4f, 0.4f, 0.4f, 0.6f);
+
+	/// <summary>Check spell availability without triggering a mana-shortfall warning.</summary>
+	protected static bool CanAfford(IPlayerAction action, ManaComponent mana)
+	{
+		if (action is not SpellCastAction spell) return true;
+		float cost = spell.ManaCost;
+		return mana?.CanSpend(cost) ?? cost == 0;
+	}
+
 	public override void _Draw()
 	{
 		const int segments = 80;

@@ -6,13 +6,15 @@
 
 [ext_resource type="Script" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
 
-[node name="ActionContainer" type="PanelContainer" node_paths=PackedStringArray("Cooldown", "Shortcut")]
+[node name="ActionContainer" type="PanelContainer" node_paths=PackedStringArray("Cooldown", "Shortcut", "Icon", "QuantityLabel")]
 custom_minimum_size = Vector2(72, 72)
 mouse_filter = 2
 theme_type_variation = &"RoundSlotPanel"
 script = ExtResource("1_j233v")
 Cooldown = NodePath("Cooldown")
 Shortcut = NodePath("KeyOverlay/Keys/KeyBinding")
+Icon = NodePath("Icon")
+QuantityLabel = NodePath("QuantityContainer/QuantityLabel")
 
 [node name="Cooldown" type="Control" parent="."]
 layout_mode = 2

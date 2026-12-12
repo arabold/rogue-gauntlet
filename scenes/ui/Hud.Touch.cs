@@ -18,12 +18,10 @@ public partial class Hud
 
 	private Control _touchLayout;
 	private VirtualJoystick _joystick;
-	private VBoxContainer _quickItems;
 	private Control _interactButton;
 	/// <summary>A display preference shared across floor reloads, independent of the run save.</summary>
 	private static bool _quickItemsExpanded;
 	private TouchScreenButton _badgeTouch;
-	private Player _touchPlayer;
 	private bool _touchFocused = true;
 
 	private void ConfigureTouchLayout()
@@ -50,22 +48,22 @@ public partial class Hud
 			AddTouchTarget(map, activated: TouchMap.ToggleFromHud);
 		}
 
-		_quickItems = new VBoxContainer { Name = "QuickItems", MouseFilter = MouseFilterEnum.Ignore };
-		_touchLayout.AddChild(_quickItems);
+		var quickItems = new VBoxContainer { Name = "QuickItems", MouseFilter = MouseFilterEnum.Ignore };
+		_touchLayout.AddChild(quickItems);
 		var pouch = AddIconPanel(touchReadouts, "QuickItemPouch", "pouch", UtilitySize);
 		AddTouchTarget(pouch, activated: () => SetExpanded(!_quickItemsExpanded));
 		foreach (ActionContainer slot in QuickItems)
 		{
-			slot.Reparent(_quickItems, false);
+			slot.Reparent(quickItems, false);
 			slot.CustomMinimumSize = Vector2.One * QuickSize;
 			slot.UseTouchPresentation();
-			AddTouchTarget(slot, slot.ActionBinding, round: true);
+			AddTouchTarget(slot, slot.ActionBinding);
 		}
 		SetExpanded(_quickItemsExpanded);
 
 		void SetExpanded(bool expanded)
 		{
-			_quickItemsExpanded = _quickItems.Visible = expanded;
+			_quickItemsExpanded = quickItems.Visible = expanded;
 			pouch.ThemeTypeVariation = expanded ? "FilledSlotPanel" : "SlotPanel";
 			pouch.SelfModulate = expanded ? GamePalette.UiGold : Colors.White;
 		}
@@ -80,11 +78,11 @@ public partial class Hud
 		OffHand.UseTouchPresentation();
 		var dodge = AddIconPanel(_touchLayout, "Dodge", "dodge", 98, round: true);
 		_interactButton = AddIconPanel(_touchLayout, "Interact", "hand", 98, round: true);
-		AddTouchTarget(MainHand, "primary_action", round: true);
-		AddTouchTarget(OffHand, "offhand_action", round: true);
-		AddTouchTarget(secondary, "secondary_action", round: true);
-		AddTouchTarget(dodge, "dodge", round: true);
-		AddTouchTarget(_interactButton, "interact", round: true);
+		AddTouchTarget(MainHand, MainHand.FirstActionKey.ActionBinding);
+		AddTouchTarget(OffHand, OffHand.FirstActionKey.ActionBinding);
+		AddTouchTarget(secondary, MainHand.SecondActionKey.ActionBinding);
+		AddTouchTarget(dodge, "dodge");
+		AddTouchTarget(_interactButton, "interact");
 		DesktopActions.Hide();
 
 		_joystick = new VirtualJoystick
@@ -106,7 +104,7 @@ public partial class Hud
 		if (TouchRunMenu != null)
 		{
 			LevelBadge.CustomMinimumSize = new Vector2(96, 100);
-			_badgeTouch = AddTouchTarget(LevelBadge, activated: () => TouchRunMenu.OpenFromHud(_touchPlayer));
+			_badgeTouch = AddTouchTarget(LevelBadge, activated: () => TouchRunMenu.OpenFromHud(_player));
 			pause = new RoundSlot
 			{
 				Name = "Pause", ThemeTypeVariation = "RoundSlotPanel",
@@ -119,7 +117,7 @@ public partial class Hud
 				for (int side = -1; side <= 1; side += 2)
 					pause.DrawRect(new Rect2(center + new Vector2(side * 8 - 4, -14), new Vector2(8, 28)), GamePalette.UiGold);
 			};
-			AddTouchTarget(pause, round: true, activated: () => TouchRunMenu.OpenFromHud(_touchPlayer, RunMenuPage.System));
+			AddTouchTarget(pause, activated: () => TouchRunMenu.OpenFromHud(_player, RunMenuPage.System));
 		}
 
 		Resized += LayoutTouchControls;
@@ -140,11 +138,11 @@ public partial class Hud
 			Vitals.Position = safe.Position + new Vector2(32, 32);
 			if (pause != null) pause.Position = Vitals.Position + new Vector2((LevelBadge.Size.X - pause.Size.X) / 2, LevelBadge.Size.Y + 28);
 			touchReadouts.Position = upperRight - new Vector2(touchReadouts.Size.X, 0);
-			_quickItems.Position = upperRight + new Vector2(-(UtilitySize + QuickSize) / 2, UtilitySize + 8);
+			quickItems.Position = upperRight + new Vector2(-(UtilitySize + QuickSize) / 2, UtilitySize + 8);
 
 			// Leave the pouch column clear even with a short safe area.
 			Vector2 corner = safe.End - new Vector2(48, 32);
-			float columnBottom = _quickItems.Position.Y + _quickItems.GetCombinedMinimumSize().Y;
+			float columnBottom = quickItems.Position.Y + quickItems.GetCombinedMinimumSize().Y;
 			if (columnBottom + 8 > corner.Y - 258) corner.X -= UtilitySize;
 			MainHand.Position = corner - new Vector2(190, 154);
 			OffHand.Position = corner - new Vector2(288, 252);
@@ -159,7 +157,7 @@ public partial class Hud
 	public override void _Process(double delta)
 	{
 		bool active = _touchFocused && !_isPaused && !GetTree().Paused && IsVisibleInTree()
-			&& IsInstanceValid(_touchPlayer) && !_touchPlayer.IsDead && LoadingScreen.Instance?.IsCovering != true;
+			&& IsInstanceValid(_player) && !_player.IsDead && LoadingScreen.Instance?.IsCovering != true;
 		if (!active)
 		{
 			SuspendTouchInput();
@@ -170,7 +168,7 @@ public partial class Hud
 			_touchLayout.Show();
 			_badgeTouch?.Show();
 		}
-		_interactButton.Visible = _touchPlayer.InteractionController?.HasActionableOffer == true
+		_interactButton.Visible = _player.InteractionController?.HasActionableOffer == true
 			|| (IsInstanceValid(_interaction) && _interaction.IsActive);
 	}
 
@@ -237,9 +235,9 @@ public partial class Hud
 		return panel;
 	}
 
-	private static TouchScreenButton AddTouchTarget(Control owner, string action = "", bool round = false, System.Action activated = null)
+	private static TouchScreenButton AddTouchTarget(Control owner, string action = "", System.Action activated = null)
 	{
-		Shape2D shape = round ? new CircleShape2D() : new RectangleShape2D();
+		Shape2D shape = owner is RoundSlot ? new CircleShape2D() : new RectangleShape2D();
 		var target = new TouchScreenButton { Action = action, Shape = shape, ShapeVisible = false, ShapeCentered = true };
 		owner.AddChild(target);
 		// TouchScreenButton emits its action but leaves the original press available to
@@ -258,7 +256,7 @@ public partial class Hud
 		{
 			Vector2 size = owner is LevelShield shield ? shield.HitSize : owner.Size;
 			target.Position = size * 0.5f;
-			if (shape is CircleShape2D circle) circle.Radius = Mathf.Min(owner.Size.X, owner.Size.Y) * 0.5f;
+			if (shape is CircleShape2D circle) circle.Radius = Mathf.Min(size.X, size.Y) * 0.5f;
 			if (shape is RectangleShape2D rectangle) rectangle.Size = size;
 		}
 	}

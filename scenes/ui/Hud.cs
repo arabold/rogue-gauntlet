@@ -27,6 +27,7 @@ public partial class Hud : Control
 	private System.Action _unsubscribeMana = () => { };
 	private Tween _manaFlash;
 	private ActorInteractionComponent _interaction;
+	private Player _player;
 	private bool _isPaused;
 	/// <summary>The readouts this HUD hid for the run menu: only these come back, so one hidden for its own reasons stays hidden.</summary>
 	private readonly List<Control> _hiddenForPause = [];
@@ -45,7 +46,7 @@ public partial class Hud : Control
 			LevelBadge.GuiInput += input =>
 			{
 				if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
-					TouchRunMenu.OpenFromHud(_touchPlayer);
+					TouchRunMenu.OpenFromHud(_player);
 			};
 		}
 
@@ -96,7 +97,7 @@ public partial class Hud : Control
 	{
 		OnPlayerStatsChanged(player.Stats);
 		SuspendTouchInput();
-		_touchPlayer = player;
+		_player = player;
 		if (player.InteractionController != null)
 			player.InteractionController.ShowActionBinding = _touchLayout == null;
 		_unsubscribeInteraction();

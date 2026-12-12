@@ -26,7 +26,6 @@ public partial class HandActionPanel : RoundSlot
 	/// <summary>Only ammunition has a numeric count. Spells keep their element and shape badge.</summary>
 	[Export] public Label BoltCount { get; set; }
 	[Export] public TextureRect EffectIcon { get; set; }
-	private static readonly Color DimmedColor = new(0.4f, 0.4f, 0.4f, 0.6f);
 
 	private Control _touchSecondary;
 
@@ -120,7 +119,13 @@ public partial class HandActionPanel : RoundSlot
 	}
 
 	private void OnEquippedItemChanged(EquipableItem item) => Refresh();
-	private void OnManaChanged(float current, float max) => Refresh();
+	private void OnManaChanged(float current, float max)
+	{
+		// Regeneration changes affordability, never the preview, effect badge or count.
+		if (TimedAction is SpellCastAction spell) RefreshAvailability(spell, null);
+	}
+
+	private IPlayerAction TimedAction => _player?.ActionManager?.GetAction(TimedSlot);
 
 	private void OnPlayerActionSlotChanged(int slotIndex, ActionSlot slot)
 	{
@@ -145,28 +150,7 @@ public partial class HandActionPanel : RoundSlot
 	{
 		if (!IsNodeReady()) return;
 
-		Item displayedItem = null;
-		if (_player?.Inventory != null)
-		{
-			if (Hand == EquipmentSlot.WeaponHand)
-			{
-				displayedItem = _player.Inventory.EquippedWeapon;
-			}
-			else
-			{
-				Weapon weapon = _player.Inventory.EquippedWeapon;
-				if (weapon != null && weapon.IsTwoHanded)
-				{
-					// Two-handed equipment projected into off hand
-					displayedItem = weapon;
-				}
-				else if (_player.Inventory.EquippedItems.TryGetValue(EquipmentSlot.ShieldHand, out var shieldSlot))
-				{
-					displayedItem = shieldSlot?.Item;
-				}
-			}
-		}
-
+		Item displayedItem = DisplayedItem;
 		if (Icon != null)
 		{
 			Icon.Preview.Scene = displayedItem != null ? ItemIdentity.ResolveScene(displayedItem) : null;
@@ -174,91 +158,41 @@ public partial class HandActionPanel : RoundSlot
 			Icon.Filled = displayedItem != null;
 		}
 
+		var action = TimedAction;
+		var bolts = action is BoltShotAction && Hand == EquipmentSlot.WeaponHand ? _player?.Inventory?.LoadedBolts : null;
+		ShowEffect(action, bolts);
+		RefreshAvailability(action, bolts);
+	}
+
+	private Item DisplayedItem
+	{
+		get
+		{
+			if (_player?.Inventory is not { } inventory) return null;
+			var weapon = inventory.EquippedWeapon;
+			if (Hand == EquipmentSlot.WeaponHand || weapon?.IsTwoHanded == true) return weapon;
+			return inventory.EquippedItems.TryGetValue(EquipmentSlot.ShieldHand, out var slot) ? slot?.Item : null;
+		}
+	}
+
+	private void RefreshAvailability(IPlayerAction action, InventoryItemSlot bolts)
+	{
+		bool dead = _player?.IsDead == true;
+		bool affordable = CanAfford(action, _player?.ManaComponent);
 		if (Hand == EquipmentSlot.WeaponHand)
 		{
-			RefreshMainHand();
-		}
-		else
-		{
-			RefreshOffHand(displayedItem);
-		}
-	}
-
-	private void RefreshMainHand()
-	{
-		if (Icon != null)
-		{
-			Icon.Modulate = (_player != null && _player.IsDead) ? DimmedColor : Colors.White;
+			if (Icon != null) Icon.Modulate = dead ? DimmedColor : Colors.White;
+			if (FirstActionKey != null) FirstActionKey.IsDisabled = _player == null || dead;
+			bool disabled = dead || action == null || !affordable || (action is BoltShotAction && bolts == null);
+			if (SecondActionKey != null) SecondActionKey.IsDisabled = disabled;
+			if (_touchSecondary != null) _touchSecondary.Modulate = disabled ? DimmedColor : Colors.White;
+			return;
 		}
 
-		if (FirstActionKey != null)
-		{
-			FirstActionKey.IsDisabled = _player == null || _player.IsDead;
-		}
-
-		ActionSlot secondarySlot = _player?.ActionManager?.SecondaryTechniqueSlot;
-		IPlayerAction secondaryAction = secondarySlot?.AssignedAction;
-		bool canAfford = CanAfford(secondaryAction);
-		InventoryItemSlot bolts = secondaryAction is BoltShotAction ? _player?.Inventory?.LoadedBolts : null;
-		bool loaded = secondaryAction is not BoltShotAction || bolts != null;
-
-		if (SecondActionKey != null)
-		{
-			SecondActionKey.IsDisabled = secondaryAction == null || !canAfford || !loaded || (_player != null && _player.IsDead);
-		}
-
-		if (_touchSecondary != null)
-			_touchSecondary.Modulate = SecondActionKey?.IsDisabled == true ? DimmedColor : Colors.White;
-
-		ShowEffect(secondaryAction, bolts);
-	}
-
-	private void RefreshOffHand(Item displayedItem)
-	{
-		bool hasGuard = _player?.GuardComponent?.HasGuard == true;
-
-		ActionSlot offhandSlot = _player?.ActionManager?.OffhandActionSlot;
-		IPlayerAction offhandAction = offhandSlot?.AssignedAction;
-		bool canAfford = CanAfford(offhandAction);
-
-		bool actionAvailable = false;
-		bool panelDimmed = false;
-
-		if (offhandAction != null)
-		{
-			// Off-hand spell action (e.g. wand in Slice 2)
-			actionAvailable = canAfford && (_player == null || !_player.IsDead);
-			panelDimmed = !canAfford;
-		}
-		else if (hasGuard)
-		{
-			// Guard action available (shield, weapon guard, or fallback innate guard)
-			actionAvailable = _player == null || !_player.IsDead;
-			panelDimmed = false;
-		}
-		else
-		{
-			actionAvailable = false;
-			panelDimmed = displayedItem != null;
-		}
-
-		if (Icon != null)
-		{
-			Icon.Modulate = panelDimmed ? DimmedColor : Colors.White;
-		}
-
-		if (FirstActionKey != null)
-		{
-			FirstActionKey.IsDisabled = !actionAvailable;
-		}
-
-		ShowEffect(offhandAction);
-	}
-
-	private bool CanAfford(IPlayerAction action)
-	{
-		float cost = (action as SpellCastAction)?.ManaCost ?? 0;
-		return _player?.ManaComponent?.CanSpend(cost) ?? cost == 0;
+		bool usable = action != null ? affordable : _player?.GuardComponent?.HasGuard == true;
+		bool dim = !usable && (action != null || DisplayedItem != null);
+		if (Icon != null) Icon.Modulate = dim ? DimmedColor : Colors.White;
+		if (FirstActionKey != null) FirstActionKey.IsDisabled = dead || !usable;
 	}
 
 	private void ShowEffect(IPlayerAction action, InventoryItemSlot bolts = null)

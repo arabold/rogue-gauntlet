@@ -20,6 +20,7 @@ mouse_filter = 2
 texture = null
 expand_mode = 1
 stretch_mode = 5
+RoundGamepadBadge = true
 
 [node name="Dash" type="Label" parent="."]
 visible = false

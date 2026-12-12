@@ -14,8 +14,9 @@ public partial class KeyBinding : TextureRect
 		get;
 		set
 		{
+			if (field == value) return;
 			field = value;
-			if (IsNodeReady()) { Update(); }
+			if (IsNodeReady()) Update();
 		}
 	}
 
@@ -25,8 +26,9 @@ public partial class KeyBinding : TextureRect
 		get;
 		set
 		{
+			if (field == value) return;
 			field = value;
-			if (IsNodeReady()) { Update(); }
+			UpdateTint();
 		}
 	}
 
@@ -35,6 +37,8 @@ public partial class KeyBinding : TextureRect
 
 	/// <summary>HUD slots draw a compact keycap. Other prompts keep their existing artwork.</summary>
 	[Export] public bool ActionBadge { get; set; }
+	/// <summary>Back the cutout letters on controller face buttons in the menu footer.</summary>
+	[Export] public bool RoundGamepadBadge { get; set; }
 	private string _keyText;
 	private Texture2D _padGlyph;
 
@@ -53,16 +57,15 @@ public partial class KeyBinding : TextureRect
 
 	public override void _Draw()
 	{
-		if (!ActionBadge && _padGlyph == null) return;
-		if (_keyText == null)
+		if (_padGlyph != null)
 		{
-			if (_padGlyph == null) return;
 			// The controller artwork uses cutouts for the letters.
 			DrawCircle(Size / 2, Size.X * .415f, Colors.Black, true, -1, true);
 			DrawTextureRect(_padGlyph, new Rect2(Vector2.Zero, Size), false);
 			return;
 		}
 
+		if (_keyText == null) return;
 		DrawStyleBox(GetThemeStylebox("key", "ActionShortcut"), new Rect2(Vector2.Zero, Size));
 		Font font = GetThemeFont("font", "CountLabel");
 		int size = GetThemeFontSize("font_size", "CountLabel");
@@ -112,7 +115,7 @@ public partial class KeyBinding : TextureRect
 		if (string.IsNullOrEmpty(key)) return;
 		if (UseGamepad && XboxDict.TryGetValue(key, out var button))
 		{
-			if (ActionBadge || key is "ui_accept" or "ui_cancel" or "menu_alternate" or "menu_drop") _padGlyph = button;
+			if (ActionBadge || RoundGamepadBadge) _padGlyph = button;
 			else Texture = button;
 			return;
 		}

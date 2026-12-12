@@ -22,7 +22,7 @@ public partial class ActionContainer : RoundSlot
 		set
 		{
 			field = value;
-			if (IsNodeReady()) { _preview.Scene = value; }
+			if (IsNodeReady()) Icon.Preview.Scene = value;
 		}
 	}
 
@@ -31,9 +31,8 @@ public partial class ActionContainer : RoundSlot
 
 	[Export] public RadialCooldown Cooldown { get; set; }
 	[Export] public KeyBinding Shortcut { get; set; }
-	private ItemIcon _icon;
-	private Preview _preview;
-	private Label _quantityLabel;
+	[Export] public ItemIcon Icon { get; set; }
+	[Export] public Label QuantityLabel { get; set; }
 	private ActionSlot _actionSlot;
 	private ManaComponent _mana;
 	private Action _unsubscribeMana = () => { };
@@ -43,11 +42,8 @@ public partial class ActionContainer : RoundSlot
 		Shortcut.ActionBinding = ActionBinding;
 		Shortcut.IsDisabled = true;
 
-		_icon = GetNode<ItemIcon>("%Icon");
-		_preview = _icon.Preview;
-		_preview.Scene = PreviewScene;
-		_icon.Filled = PreviewScene != null;
-		_quantityLabel = GetNodeOrNull<Label>("%QuantityLabel");
+		Icon.Preview.Scene = PreviewScene;
+		Icon.Filled = PreviewScene != null;
 
 		this.SubscribeUntilExit(
 			SignalBus.Instance,
@@ -90,29 +86,25 @@ public partial class ActionContainer : RoundSlot
 		if (slotIndex != Slot) return;
 		_actionSlot = action;
 		// Attack actions (a weapon, or its martial technique) preview the weapon, which lies diagonally like in the inventory.
-		_preview.Diagonal = action?.AssignedAction is ICombatAttackAction;
+		Icon.Preview.Diagonal = action?.AssignedAction is ICombatAttackAction;
 		// The preview scene is already the run appearance model (see PlayerQuickItemController).
-		_preview.Scene = action?.PreviewScene;
-		_icon.Filled = action?.PreviewScene != null;
-		Refresh();
+		Icon.Preview.Scene = action?.PreviewScene;
+		Icon.Filled = action?.PreviewScene != null;
+		QuantityLabel.Text = action?.AssignedAction is Item { CanStack: true } ? $"x{action.Quantity}" : "";
+		RefreshAvailability();
 	}
 
-	private void OnManaChanged(float currentMana, float maxMana) => Refresh();
+	private void OnManaChanged(float currentMana, float maxMana)
+	{
+		if (_actionSlot?.AssignedAction is SpellCastAction) RefreshAvailability();
+	}
 
-	/// <summary>Greys out a used-up stack or an unaffordable spell and labels only stack quantities.</summary>
-	private void Refresh()
+	private void RefreshAvailability()
 	{
 		IPlayerAction assigned = _actionSlot?.AssignedAction;
-		float manaCost = (assigned as SpellCastAction)?.ManaCost ?? 0;
-		bool isDepleted = assigned != null && (_actionSlot.Quantity == 0 || !(_mana?.CanSpend(manaCost) ?? manaCost == 0));
-		_icon.Modulate = isDepleted ? new Color(0.4f, 0.4f, 0.4f, 0.6f) : Colors.White;
-		Shortcut.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || isDepleted);
-
-		if (_quantityLabel != null)
-		{
-			bool isStackable = assigned is Item { CanStack: true };
-			_quantityLabel.Text = isStackable ? $"x{_actionSlot.Quantity}" : "";
-		}
+		bool depleted = assigned != null && (_actionSlot.Quantity == 0 || !CanAfford(assigned, _mana));
+		Icon.Modulate = depleted ? DimmedColor : Colors.White;
+		Shortcut.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || depleted);
 	}
 
 	private void OnCooldownUpdated(int slotIndex, float remainingTime, float totalTime)

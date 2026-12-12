@@ -26,10 +26,10 @@ public partial class RadialCooldown : Control
 		}
 
 		int steps = Mathf.CeilToInt(64 * _remaining);
-		Vector2[] sector = new Vector2[steps + 2];
+		System.Span<Vector2> sector = stackalloc Vector2[steps + 2];
 		sector[0] = center;
 		for (int i = 0; i <= steps; i++)
 			sector[i + 1] = center + Vector2.Up.Rotated(Mathf.Tau * _remaining * i / steps) * radius;
-		DrawColoredPolygon(sector, fill);
+		DrawColoredPolygon(sector, fill, [], null);
 	}
 }
