@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Visual diagnostics shared by gameplay and debug worlds, and the switch that hides the interface for recording
-/// footage. The interface is every <see cref="CanvasItem"/> in the <see cref="InterfaceGroup"/> group (the HUD, which
-/// carries this menu, and the harness panels) and the interface drawn in the world on
+/// Visual diagnostics shared by gameplay and debug worlds, the frame rate limit, and the switch that hides the interface
+/// for recording footage. The interface is every <see cref="CanvasItem"/> in the <see cref="InterfaceGroup"/> group (the
+/// HUD, which carries this menu, and the harness panels) and the interface drawn in the world on
 /// <see cref="VisualHelper.InterfaceRenderLayer"/> (prompts, monster names and health bars, notices), which the cameras
 /// stop drawing. Damage numbers stay: they are part of the action.
 /// </summary>
@@ -16,6 +16,12 @@ public partial class VisualEffectsTool : DebugTool
 	/// <summary>The group of on-screen interface that <see cref="InterfaceHidden"/> hides.</summary>
 	public static readonly StringName InterfaceGroup = "interface";
 	private static readonly StringName ToggleInterfaceAction = "debug_toggle_interface";
+	/// <summary>
+	/// The limits the menu offers to try how the game plays and drains power at each rate; 0 is none, which VSync holds
+	/// to the display's refresh rate. One lasts for the session; a restart brings back the project's
+	/// <c>application/run/max_fps</c>: the display's rate on desktop, 60 on phones.
+	/// </summary>
+	private static readonly int[] FrameRateLimits = [30, 60, 90, 120, 0];
 
 	private int _ssaoId, _blurId;
 	private readonly List<int> _effectIds = [];
@@ -96,6 +102,12 @@ public partial class VisualEffectsTool : DebugTool
 		AddEffectToggle(menu, "Dust and glimmer", EnvironmentalEffect.Dust);
 		AddEffectToggle(menu, "Wind (banners and plants)", EnvironmentalEffect.Wind);
 		AddEffectToggle(menu, "Reflections", EnvironmentalEffect.Reflections);
+		menu.AddSeparator();
+		PopupMenu frameRates = AddSubmenu(menu, "Frame rate limit");
+		foreach (int limit in FrameRateLimits)
+		{
+			AddRadio(frameRates, limit == 0 ? "Display rate" : $"{limit} FPS", () => Engine.MaxFps == limit, () => Engine.MaxFps = limit);
+		}
 	}
 
 	private void AddEffectToggle(PopupMenu menu, string label, EnvironmentalEffect effect)
