@@ -10,9 +10,11 @@ Requires = [ExtResource("tag_realm_garrison")]
 FirstFloor = 5
 Weight = 2.0
 AfterwardsWeight = 0.33
+FadeFloors = 2
 
 [resource]
 script = ExtResource("pack")
 Id = "lone_giant_spider"
 Members = PackedStringArray("res://scenes/enemies/spider/giant_spider.tscn")
 Placements = [SubResource("placement_garrison")]
+Residence = 2

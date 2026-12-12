@@ -12,6 +12,7 @@ Open the scene in Godot and run it with **F6**. Each feature folder keeps its sc
 | Scroll reading | [effects/runes/scroll_rune_study.tscn](effects/runes/scroll_rune_study.tscn) | Preview the production ring with its assigned scroll appearance; [guide](../../docs/world-effects.md#scroll-reading-preview) |
 | Screen effects | [effects/screen_effect_harness.tscn](effects/screen_effect_harness.tscn) | Exercise overlays in gameplay; [guide](../../docs/screen-effects.md) |
 | Loot supply probe | [balance/loot_supply_probe.tscn](balance/loot_supply_probe.tscn) | Headless: samples every loot source on seeded floors for the balance model's `simulate.py supply` |
+| Encounter pacing probe | [balance/encounter_pacing_probe.tscn](balance/encounter_pacing_probe.tscn) | Headless: prints, per depth over seeded floors (`--pacing-depths=1-5 --pacing-seeds=50`), the share of floors each pack appears on, residents marked |
 
 Shared pieces live beside them: `stage/` (the `DebugArena` world, its `DebugStage` wall arrangements and the sample floor), and the helpers behind two debug tools, `navigation/` (the clearance-grid overlay) and `playtest/` (the playtest recorder).
 

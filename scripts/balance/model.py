@@ -792,9 +792,30 @@ def _authored_xp(archetype: str, depth: float) -> float:
     return xp_reward(monster(archetype, depth))
 
 
+def party(pack) -> list[str]:
+    """The archetypes a model pack spawns: its members, then the escort its leader brings (`params.PACKS` `escort`)."""
+    return [*pack["members"], *pack.get("escort", [])]
+
+
+def gatekeeper_escort(depth: int) -> list[str]:
+    """The archetypes that spawn around the gatekeeper of the realm holding `depth` (`params.GATEKEEPER_ESCORTS`)."""
+    return P.GATEKEEPER_ESCORTS.get(realm_number(depth), [])
+
+
+def realm_number(depth: int) -> int:
+    """The realm holding `depth`, from 1 (`params.REALMS`); below the last realm, the last."""
+    first = 1
+    for number, floors in enumerate(P.REALMS, 1):
+        if depth < first + floors:
+            return number
+        first += floors
+    return len(P.REALMS)
+
+
 def pack_units(pack, depth: float) -> float:
-    """Budget cost of a pack at `depth`, in standard monsters."""
-    return group_factor(len(pack["members"])) * sum(archetype_units(a, depth) for a in pack["members"])
+    """Budget cost of a pack at `depth`, its escort included, in standard monsters."""
+    members = party(pack)
+    return group_factor(len(members)) * sum(archetype_units(a, depth) for a in members)
 
 
 def health_line(share: float) -> tuple[int, float]:
@@ -889,11 +910,11 @@ def floor_budget(depth: int) -> float:
 @functools.cache
 def expected_floor_xp(depth: int) -> float:
     packs = eligible_packs(depth)
-    xp_per_unit = sum(p["weight"] * sum(archetype_xp(a, depth) for a in p["members"]) for p in packs)
+    xp_per_unit = sum(p["weight"] * sum(archetype_xp(a, depth) for a in party(p)) for p in packs)
     units = sum(p["weight"] * pack_units(p, depth) for p in packs)
     xp = floor_budget(depth) * xp_per_unit / units * P.FLOOR["clear_share"]
     if is_gatekeeper_floor(depth):
-        xp += xp_reward(monster("boss", depth))
+        xp += xp_reward(monster("boss", depth)) + sum(archetype_xp(a, depth) for a in gatekeeper_escort(depth))
     return xp
 
 

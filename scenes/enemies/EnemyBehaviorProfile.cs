@@ -42,6 +42,12 @@ public partial class EnemyBehaviorProfile : Resource
 	[Export] public float CloseDetectionRangeMultiplier { get; set; } = 0.5f;
 
 	/// <summary>
+	/// On spotting a target, the monster wakes the unaware allies it can see within this distance, so a pack joins the
+	/// fight together. 0 disables it; woken allies do not pass the alert on.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,30,0.5,or_greater")] public float AlertRadius { get; set; } = 8f;
+
+	/// <summary>
 	/// Keep the monster in the room it spawns in: it walks anywhere inside, but holds at the room's edge rather than
 	/// follow a target out. Bosses guarding an arena use it; turning it off lets them roam like any other monster.
 	/// </summary>
@@ -122,6 +128,7 @@ public partial class EnemyBehaviorProfile : Resource
 
 	public void Validate(MonsterValidationContext context)
 	{
+		context.Check(MonsterValidationContext.IsNonnegative(AlertRadius), "AlertRadius: must be nonnegative and finite.");
 		if (context.Check(Combat != null, "Combat: assign a combat profile."))
 			using (context.Scope("Combat")) Combat.Validate(context);
 	}

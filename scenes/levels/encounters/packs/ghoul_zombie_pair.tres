@@ -10,9 +10,12 @@ Requires = [ExtResource("tag_realm_garrison")]
 FirstFloor = 3
 LastFloor = 4
 Weight = 2.0
+AfterwardsWeight = 0.33
+FadeFloors = 2
 
 [resource]
 script = ExtResource("pack")
 Id = "ghoul_zombie_pair"
 Members = PackedStringArray("res://scenes/enemies/undead/ghoul.tscn", "res://scenes/enemies/undead/zombie_walker.tscn")
 Placements = [SubResource("placement_garrison")]
+Residence = 2

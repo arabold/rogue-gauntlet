@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=62 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=63 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="2_roomtype"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="3_rectangleshape"]
@@ -49,6 +49,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/temple.tres" id="interior_profile"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/steps/RowsStep.cs" id="rows_lights"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/props/decor/brazier.tres" id="light_brazier"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/ruins.tres" id="tag_room_ruins"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("3_rectangleshape")
@@ -155,6 +156,7 @@ Columns = 1
 
 [resource]
 script = ExtResource("2_roomtype")
+Tags = [ExtResource("tag_room_ruins")]
 Id = "temple_hall"
 MaxPerFloor = 1
 Looks = [ExtResource("tag_look_jungle")]

@@ -15,4 +15,5 @@ MoveSpeed = 3.5
 EarthResistance = -0.25
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
+Escort = PackedStringArray("res://scenes/enemies/skeleton/skeleton_minion.tscn", "res://scenes/enemies/skeleton/skeleton_minion.tscn")
 ThreatLevel = -0.89

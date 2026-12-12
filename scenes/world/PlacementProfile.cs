@@ -5,7 +5,8 @@ using Godot;
 /// <summary>
 /// Where one piece of content belongs and how often: the tags a floor must carry (a realm, a motif), the floors of the
 /// realm it spans, its weight, the chance a run includes it at all and, for content that keeps turning up after it was
-/// introduced (monster packs), the share of its weight it keeps on every deeper floor. Content that spans realms, such as
+/// introduced (monster packs), how its weight fades after its window to the share it keeps on every deeper floor. Content
+/// that spans realms, such as
 /// loot, takes a band from one realm floor to another instead. Content lists one placement per realm or role it appears
 /// in, so adding a room or a pack is one file and no realm lists it. Questions it does not set stay open: no tags means
 /// any floor, a last floor of 0 means the realm's last, and no band means any depth.
@@ -31,6 +32,12 @@ public partial class PlacementProfile : Resource
 	/// whose window it continues.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float AfterwardsWeight { get; set; }
+	/// <summary>
+	/// Floors after the window over which the weight falls in even steps to the <see cref="AfterwardsWeight"/> share, across
+	/// realm borders too; 0 drops it there at once. Needs exactly one realm among <see cref="Requires"/>, like the
+	/// afterwards share.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,25")] public int FadeFloors { get; set; }
 
 	[ExportGroup("Band across realms")]
 	/// <summary>The realm, by its place in the descent from 1, whose floor <see cref="FromFloor"/> starts the band; 0 leaves it open at the top.</summary>
@@ -87,23 +94,31 @@ public partial class PlacementProfile : Resource
 	public int LastFloorIn(int floorCount) => LastFloor > 0 ? LastFloor : floorCount;
 
 	/// <summary>
-	/// The content's weight at <paramref name="place"/> deeper than its window (<see cref="IsAfter"/>): its
-	/// <see cref="AfterwardsWeight"/> share of <see cref="Weight"/> when its run includes it, otherwise 0.
+	/// The content's weight at <paramref name="place"/> deeper than its window, when the floor carries its other required
+	/// tags and its run includes it: the fade's steps, then the afterwards share (<see cref="ShareBelow"/>); otherwise 0.
 	/// </summary>
 	public float AfterwardsAt(FloorPlace place, string key) =>
-		IsAfter(place) && InRun(place.RunSeed, key) ? Weight * AfterwardsWeight : 0;
+		place != null && Requires.All(tag => tag != null && (tag.Kind == WorldTagKind.Realm || place.Tags.Contains(tag)))
+		&& ShareBelow(place.Atlas, place.Depth) is > 0 and var share && InRun(place.RunSeed, key) ? Weight * share : 0;
 
 	/// <summary>
-	/// Whether <paramref name="place"/> lies deeper than the last floor of this placement's window in the realm it requires,
-	/// carrying its other required tags, so content with an <see cref="AfterwardsWeight"/> turns up there.
+	/// The share of <see cref="Weight"/> the content keeps at <paramref name="depth"/> below the last floor of its window in
+	/// the realm it requires: on the <see cref="FadeFloors"/> floors after it, fade floor k (from 0) keeps
+	/// A + (1 − A) × (F − k) / (F + 1) of an <see cref="AfterwardsWeight"/> A, then A on every deeper floor. 0 on and above
+	/// the window's last floor and without exactly one realm to continue.
 	/// </summary>
-	private bool IsAfter(FloorPlace place)
+	public float ShareBelow(WorldAtlas atlas, uint depth)
 	{
-		if (AfterwardsWeight <= 0 || place?.Atlas == null) return false;
-		var realm = Requires.Select(place.Atlas.RealmTagged).FirstOrDefault(realm => realm != null);
-		return realm != null && place.Depth > place.Atlas.DepthOf(realm, LastFloorIn(realm.FloorCount))
-			&& Requires.All(tag => tag != null && (tag.Kind == WorldTagKind.Realm || place.Tags.Contains(tag)));
+		if ((AfterwardsWeight <= 0 && FadeFloors <= 0) || atlas == null) return 0;
+		var realm = Requires.Select(atlas.RealmTagged).FirstOrDefault(realm => realm != null);
+		if (realm == null) return 0;
+		long past = depth - (long)atlas.DepthOf(realm, LastFloorIn(realm.FloorCount));
+		if (past <= 0) return 0;
+		return past > FadeFloors ? AfterwardsWeight : AfterwardsWeight + (1 - AfterwardsWeight) * (FadeFloors - past + 1) / (FadeFloors + 1f);
 	}
+
+	/// <summary>Whether <paramref name="place"/> lies in the realm the placement requires, where a fading pack is at home.</summary>
+	public bool InOwnRealm(FloorPlace place) => place?.Realm?.Tag != null && Requires.Contains(place.Realm.Tag);
 
 	/// <summary>Whether the run of <paramref name="runSeed"/> includes this placement; always with a run chance of 1.</summary>
 	private bool InRun(ulong runSeed, string key)
@@ -125,8 +140,9 @@ public partial class PlacementProfile : Resource
 		if (!float.IsFinite(RunChance) || RunChance < 0 || RunChance > 1) errors.Add($"{owner}: a placement's run chance must be between zero and one.");
 		if (!float.IsFinite(AfterwardsWeight) || AfterwardsWeight < 0 || AfterwardsWeight > 1)
 			errors.Add($"{owner}: a placement's afterwards weight must be between zero and one.");
-		else if (AfterwardsWeight > 0 && Requires.Count(tag => tag?.Kind == WorldTagKind.Realm) != 1)
-			errors.Add($"{owner}: a placement that continues after its window must require exactly one realm.");
+		else if ((AfterwardsWeight > 0 || FadeFloors > 0) && Requires.Count(tag => tag?.Kind == WorldTagKind.Realm) != 1)
+			errors.Add($"{owner}: a placement that fades or continues after its window must require exactly one realm.");
+		if (FadeFloors < 0) errors.Add($"{owner}: a placement's fade must not be negative.");
 		return errors.ToArray();
 	}
 }

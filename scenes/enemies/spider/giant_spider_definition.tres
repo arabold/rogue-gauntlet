@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="MonsterDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Script" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/giant_spider_combat.tres" id="combat"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/enemies/spider/ruins_spawn.tres" id="spawn"]
 
 [sub_resource type="Resource" id="behavior"]
 script = ExtResource("behavior")
@@ -24,5 +25,6 @@ MaxHealth = 20.0
 MoveSpeed = 4.5
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
+SpawnProfile = ExtResource("spawn")
 ThreatLevel = 2.97
 Armor = 0.5

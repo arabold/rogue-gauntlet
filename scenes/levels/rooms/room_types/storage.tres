@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RoomType" load_steps=83 format=3]
+[gd_resource type="Resource" script_class="RoomType" load_steps=84 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/RoomType.cs" id="1_RoomType"]
 [ext_resource type="Script" path="res://scenes/levels/generators/assembly/shapes/RectangleShape.cs" id="2_RectangleSha"]
@@ -61,6 +61,7 @@
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/sewer.tres" id="tag_realm_sewer"]
 [ext_resource type="Resource" path="res://scenes/world/tags/realms/cathedral.tres" id="tag_realm_cathedral"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/interior_profiles/store.tres" id="interior_profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="tag_room_stores"]
 
 [sub_resource type="Resource" id="RectangleShape_0"]
 script = ExtResource("2_RectangleSha")
@@ -236,6 +237,7 @@ RunChance = 0.7
 
 [resource]
 script = ExtResource("1_RoomType")
+Tags = [ExtResource("tag_room_stores")]
 Id = "storage"
 Looks = [ExtResource("tag_look_garrison"), ExtResource("tag_look_sewer")]
 Placements = [SubResource("placement_garrison"), SubResource("placement_prison"), SubResource("placement_sewer"), SubResource("placement_cathedral")]

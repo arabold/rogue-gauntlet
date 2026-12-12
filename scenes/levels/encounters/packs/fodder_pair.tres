@@ -15,3 +15,4 @@ script = ExtResource("pack")
 Id = "fodder_pair"
 Members = PackedStringArray("res://scenes/enemies/skeleton/skeleton_minion.tscn", "res://scenes/enemies/skeleton/skeleton_minion.tscn")
 Placements = [SubResource("placement_garrison")]
+Residence = 1

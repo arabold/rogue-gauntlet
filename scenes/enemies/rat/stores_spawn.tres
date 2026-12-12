@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MonsterSpawnProfile" load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://g7d7ohpdyw6o" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/stores.tres" id="tag_room_stores"]
+
+[resource]
+script = ExtResource("profile")
+PreferredRoomTags = [ExtResource("tag_room_stores")]
+PreferredRoomChance = 0.85

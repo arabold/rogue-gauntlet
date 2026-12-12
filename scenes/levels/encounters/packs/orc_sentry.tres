@@ -15,3 +15,4 @@ script = ExtResource("pack")
 Id = "orc_sentry"
 Members = PackedStringArray("res://scenes/enemies/orc/orc_spearman.tscn")
 Placements = [SubResource("placement_prison")]
+Residence = 1

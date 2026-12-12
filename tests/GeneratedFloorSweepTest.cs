@@ -12,8 +12,9 @@ using static GdUnit4.Assertions;
 /// checked for every contract: every tile edge that must be sealed is covered by wall meshes (a missing segment is a
 /// see-through gap), wall pieces never interpenetrate, doorway frames and secret disguises keep clear of the floor's
 /// walls, every walkable tile is reachable and every doorway opens onto a corridor, every room door stands in the
-/// gap of its doorway, no solid corridor prop stands in a doorway's approach, and corridor wall decor hangs on its wall's
-/// mounting face. A floor that fails to generate at all is a failure too. Coverage is measured from mesh
+/// gap of its doorway, no solid corridor prop stands in a doorway's approach, corridor wall decor hangs on its wall's
+/// mounting face, and on floors with monsters every resident keeps to its lair. A floor that fails to generate at all is
+/// a failure too. Coverage is measured from mesh
 /// footprints (<see cref="WallFootprints"/>), not the narrower colliders.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
@@ -566,6 +567,31 @@ public class GeneratedFloorSweepTest
 		}
 	}
 
+	/// <summary>
+	/// Garrison floors 2 to 4, the nest floor and the graveyard floors: residents move into their lairs first, each lair
+	/// takes no other pack, nest or gatekeeper, and monsters that only reside never stand outside a lair.
+	/// </summary>
+	[TestCase]
+	public async Task ResidentsKeepTheirLairsToThemselves()
+	{
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using (runner)
+		{
+			var contracts = new FloorContracts();
+			int residents = 0;
+			for (ulong seed = 1; seed <= 6; seed++)
+			{
+				uint depth = 2 + (uint)((seed - 1) % 3);
+				TestFactories.Regenerate(level, seed, depth);
+				contracts.CheckLairs(level.MapGenerator, $"seed {seed} depth {depth}");
+				residents += level.Floor.Lairs.Count;
+				await TestFactories.AwaitPhysicsFrames(runner, 1);
+			}
+			contracts.AssertHeld();
+			AssertInt(residents).IsGreater(0);
+		}
+	}
+
 	private static async Task Sweep(MapGenerator generator, FloorContracts contracts, int seeds, System.Func<ulong, uint> depth,
 		string config = "")
 	{
@@ -592,6 +618,7 @@ public class GeneratedFloorSweepTest
 			["generation"] = [], ["wall gaps"] = [], ["overlapping wall pieces"] = [], ["doorway frames overlapping walls"] = [],
 			["connectivity"] = [], ["doors outside their doorways"] = [], ["solid corridor props in doorways"] = [],
 			["corridor wall props off their wall"] = [], ["descent look"] = [], ["walls outside their motifs"] = [],
+			["lairs"] = [],
 		};
 
 		public int Doors { get; private set; }
@@ -646,6 +673,31 @@ public class GeneratedFloorSweepTest
 					_failures["solid corridor props in doorways"].Add($"{label}: {failure}");
 				foreach (string failure in WallPropsOffTheirWall(generator, corridorProps))
 					_failures["corridor wall props off their wall"].Add($"{label}: {failure}");
+			}
+			CheckLairs(generator, label);
+		}
+
+		/// <summary>
+		/// Every resident stands in its lair, no other pack, nest, gatekeeper or escort stands in a lair (a chest's mimic
+		/// may), and a monster that only residing packs hold stands in a lair. Floors generated without monsters hold.
+		/// </summary>
+		public void CheckLairs(MapGenerator generator, string label)
+		{
+			var floor = generator.Floor;
+			var packs = (generator.MobFactory as EncounterCatalog)?.Packs.Where(pack => pack != null).ToArray() ?? [];
+			var residentOnly = packs.Where(pack => pack.Residence == PackResidence.Resides).SelectMany(pack => pack.Members)
+				.Except(packs.Where(pack => pack.Residence != PackResidence.Resides).SelectMany(pack => pack.Members)).ToHashSet();
+			foreach (var spawn in generator.EnemySpawnPoints)
+			{
+				int room = floor.RoomIdAt(spawn.GlobalPosition);
+				string id = spawn.PersistentId;
+				string pack = floor.Lairs.Values.FirstOrDefault(resident => id.StartsWith(resident + ":"));
+				bool encounter = id.Contains(":pack:") || id.Contains(":gatekeeper");
+				if (pack != null && floor.Lairs.GetValueOrDefault(room) != pack) _failures["lairs"].Add($"{label}: resident {id} stands in room {room}, outside its lair");
+				else if (pack == null && encounter && floor.Lairs.TryGetValue(room, out string resident))
+					_failures["lairs"].Add($"{label}: {id} stands in room {room}, the lair of {resident}");
+				else if (pack == null && residentOnly.Contains(spawn.Scenes[0].ResourcePath))
+					_failures["lairs"].Add($"{label}: {id} only resides, but stands outside a lair");
 			}
 		}
 

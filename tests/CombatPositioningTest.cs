@@ -84,6 +84,25 @@ public class CombatPositioningTest
 		AssertFloat(DamageOf(unaware, Contact(harness.Player, 2, 1, Vector3.Back))).IsEqualApprox(vulnerable, .001);
 	}
 
+	/// <summary>A monster that spots the hero wakes the unaware packmates it can see, but none beyond its alert radius.</summary>
+	[TestCase]
+	public async Task SpottingTheHeroAlertsNearbyPackmates()
+	{
+		var (runner, harness) = await Load();
+		using var cleanup = runner;
+		var spotter = await AddMinion(runner, new Vector3(0, 0, -4));
+		var packmate = await AddMinion(runner, new Vector3(3, 0, -6));
+		var distant = await AddMinion(runner, new Vector3(10, 0, 2));
+		AssertFloat(distant.GlobalPosition.DistanceTo(spotter.GlobalPosition)).IsGreater(spotter.Definition.Behavior.AlertRadius);
+		spotter.EnemyBehaviorComponent.SetAction(EnemyAction.None);
+		spotter.EnemyBehaviorComponent.AIEnabled = true;
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => spotter.EnemyBehaviorComponent.Target == harness.Player);
+		AssertObject(packmate.EnemyBehaviorComponent.Target).IsEqual(harness.Player);
+		AssertObject(packmate.EnemyBehaviorComponent.CurrentBehavior).IsEqual(EnemyBehaviorState.Chasing);
+		AssertBool(distant.EnemyBehaviorComponent.IsUnaware).IsTrue();
+	}
+
 	/// <summary>
 	/// An area contact marks a monster Vulnerable without landing harder itself; until the mark expires every hit lands
 	/// half again, a rear hit no more than that (only its poise wears faster), and shows the Vulnerable emphasis. Its health

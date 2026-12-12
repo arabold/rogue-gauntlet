@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 /// <summary>Where a floor places a monster.</summary>
@@ -51,6 +52,13 @@ public partial class MonsterDefinition : Resource
 	[Export] public MonsterHabitat Habitat { get; set; }
 	/// <summary>Optional room and weight preferences for ordinary land packs.</summary>
 	[Export] public MonsterSpawnProfile SpawnProfile { get; set; }
+	/// <summary>
+	/// Monster scenes that spawn around this monster wherever a floor places it, in a pack or as a gatekeeper: fixed company
+	/// that follows a leader everywhere, one entry per monster. In a pack they count in its cost, its slots and each
+	/// monster's <see cref="MaximumPerFloor"/>; summons and the debug tools spawn the monster alone, and an escort's own
+	/// escort is ignored. A water monster lurks alone and takes none.
+	/// </summary>
+	[Export(PropertyHint.TypeString, "4/13:*.tscn")] public string[] Escort { get; set; } = [];
 
 	[ExportGroup("Stats")]
 	[Export(PropertyHint.Range, "1,10000,1,or_greater")] public float MaxHealth { get; set; } = 10;
@@ -93,6 +101,11 @@ public partial class MonsterDefinition : Resource
 		context.Check(MonsterValidationContext.IsPositive(BalanceDepth), "Definition.BalanceDepth: must be positive and finite.");
 		context.Check(MonsterValidationContext.IsNonnegative(SpeedScale), "Definition.SpeedScale: must be nonnegative and finite.");
 		context.Check(MaximumPerFloor >= 0, "Definition.MaximumPerFloor: must be 0 (unlimited) or more.");
+		if (context.Check(Escort != null, "Definition.Escort: use an empty list for no escort."))
+		{
+			context.Check(Escort.All(path => !string.IsNullOrWhiteSpace(path)), "Definition.Escort: remove empty entries.");
+			context.Check(Escort.Length == 0 || Habitat != MonsterHabitat.Water, "Definition.Escort: a water monster lurks alone; clear its escort.");
+		}
 		if (SpawnProfile != null)
 			using (context.Scope("SpawnProfile")) SpawnProfile.Validate(context);
 		context.Check(MonsterValidationContext.IsPositive(MaxHealth), "Definition.MaxHealth: must be positive and finite.");

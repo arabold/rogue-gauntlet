@@ -37,7 +37,10 @@ public class RealmEncounterTest
 		catalog.Packs.Where(pack => pack.Placements.Where((placement, index) =>
 			placement.Admits(place, pack.PlacementKey(index)) || placement.AfterwardsAt(place, pack.PlacementKey(index)) > 0).Any()).ToArray();
 
-	/// <summary>A copy of <paramref name="pack"/> whose placements end with their windows, so no realm's monsters return.</summary>
+	/// <summary>
+	/// A copy of <paramref name="pack"/> whose placements end with their windows, without a fade that could reach the next
+	/// realm, so no realm's monsters return.
+	/// </summary>
 	private static MonsterPack WithoutReturns(MonsterPack pack)
 	{
 		var copy = (MonsterPack)pack.Duplicate();
@@ -45,6 +48,7 @@ public class RealmEncounterTest
 		{
 			var ended = (PlacementProfile)placement.Duplicate();
 			ended.AfterwardsWeight = 0;
+			ended.FadeFloors = 0;
 			return ended;
 		})];
 		return copy;
@@ -67,8 +71,11 @@ public class RealmEncounterTest
 		var pool = PoolAt(catalog, place);
 		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().Where(path => !definitions.ContainsKey(path)))
 			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
-		// Without pools to lurk in, the floor draws no water packs.
-		var costs = pool.Where(pack => !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
+		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().SelectMany(path => definitions[path].Escort).Distinct().Where(path => !definitions.ContainsKey(path)).ToArray())
+			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
+		string[] Party(MonsterPack pack) => [.. pack.Members.SelectMany(path => definitions[path].Escort.Prepend(path))];
+		// Without pools to lurk in or lairs to live in, the floor draws no water packs and no residents.
+		var costs = pool.Where(pack => pack.Residence != PackResidence.Resides && !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
 			.ToDictionary(pack => pack, pack => catalog.Cost(pack, depth, threat));
 		float budget = EncounterCatalog.FloorBudget(place, threat);
 		bool limited = false;
@@ -88,17 +95,40 @@ public class RealmEncounterTest
 			}
 			// The floor spends its budget on whole packs until no eligible pack still fits within the monsters' limits and
 			// the monster slots left.
-			float spent = first.Sum(pack => costs.First(pair => pair.Key.Members.SequenceEqual(pack)).Value);
+			float spent = first.Sum(pack => costs.First(pair => Party(pair.Key).SequenceEqual(pack)).Value);
 			int slots = threat.MaximumMonsters - first.Sum(pack => pack.Length);
 			var byId = spawned.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
-			float cheapest = costs.Where(pair => pair.Key.Members.Length <= slots
-					&& EncounterCatalog.WithinLimits(pair.Key.Members.Select(path => definitions[path]), byId))
+			float cheapest = costs.Where(pair => Party(pair.Key).Length <= slots
+					&& EncounterCatalog.WithinLimits(Party(pair.Key).Select(path => definitions[path]), byId))
 				.Select(pair => pair.Value).DefaultIfEmpty(float.PositiveInfinity).Min();
 			AssertBool(first.Length > 0 && spent <= budget + 1e-4f).IsTrue();
 			AssertInt(slots).IsGreaterEqual(0);
 			AssertBool(budget - spent < cheapest).IsTrue();
 		}
 		return limited;
+	}
+
+	/// <summary>
+	/// A Skeleton Mage brings two Skeleton Minions into every pack it leads, right behind it, and its pack pays for them.
+	/// </summary>
+	[TestCase]
+	public void MagesBringTwoMinionsTheirPackPaysFor()
+	{
+		const string Mage = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
+		var (catalog, atlas, threat) = World();
+		var warband = catalog.Packs.Single(pack => pack.Members.Contains(Mage) && PlacedIn(pack, "garrison"));
+		string[] party = [.. warband.Members.SelectMany(path => path == Mage ? [Mage, TestFactories.MinionScene, TestFactories.MinionScene] : new[] { path })];
+		var place = atlas.Place(atlas.DepthOf(atlas.Realms[0], 4), 1);
+		float[] levels = [.. party.Select(path => EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)).ThreatLevel)];
+		AssertFloat(catalog.Cost(warband, place.Depth, threat)).IsEqualApprox(threat.PackCost(levels, place.Depth), 1e-4f);
+		AssertArray(EncounterCatalog.EscortOf(TestFactories.Load<PackedScene>(Mage)).Select(scene => scene.ResourcePath).ToArray())
+			.ContainsExactly(TestFactories.MinionScene, TestFactories.MinionScene);
+		// The escorted warband costs most of the floor, so isolate it: the floor's first draw is then the warband.
+		using var warbandOnly = new EncounterCatalog { Packs = [warband] };
+		using var rng = GenerationRandom.Create(1, GenerationRandom.Monsters);
+		var packs = Members(warbandOnly.CreatePacks(place, threat, rng));
+		AssertInt(packs.Length).IsGreater(0);
+		foreach (var pack in packs) AssertArray(pack).ContainsExactly(party);
 	}
 
 	/// <summary>
@@ -158,6 +188,40 @@ public class RealmEncounterTest
 	private const int Draws = 120;
 
 	/// <summary>
+	/// A pack fading below its window is at home on the rest of its realm's floors, at its full faded weight, and returns
+	/// under the returning share once the fade crosses into a later realm.
+	/// </summary>
+	[TestCase]
+	public void PacksFadeAtHomeInTheirRealmAndReturnBelowIt()
+	{
+		const string Rat = "res://scenes/enemies/rat/rat.tscn", Skeleton = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
+		Realm above = TestFactories.Realm("above", floors: 2), here = TestFactories.Realm("here", floors: 1);
+		var atlas = new WorldAtlas { Realms = [above, here] };
+		// The rats' window is the realm's first floor; their fade keeps their whole weight for two floors after it.
+		using var catalog = new EncounterCatalog
+		{
+			Packs =
+			[
+				new() { Id = "rats", Members = [Rat], Placements = [new PlacementProfile { Requires = [above.Tag], LastFloor = 1, Weight = 100, AfterwardsWeight = 1, FadeFloors = 2 }] },
+				new() { Id = "late", Members = [Skeleton], Placements = [new PlacementProfile { Requires = [above.Tag], FirstFloor = 2 }] },
+				new() { Id = "own", Members = [Skeleton], Placements = [new PlacementProfile { Requires = [here.Tag] }] },
+			],
+		};
+		float RatShare(uint depth)
+		{
+			int rats = 0;
+			for (ulong seed = 1; seed <= Draws; seed++)
+			{
+				using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+				if (catalog.CreateEnemy(atlas.Place(depth, 1), rng).ResourcePath == Rat) rats++;
+			}
+			return rats / (float)Draws;
+		}
+		AssertFloat(RatShare(2)).IsGreater(.9f);
+		AssertFloat(RatShare(3)).IsBetween(.12f, .38f);
+	}
+
+	/// <summary>
 	/// Cheap packs cannot take the slots the budget means for stronger ones: a floor opens with the stronger pack however
 	/// heavily the cheap one is weighted.
 	/// </summary>
@@ -176,6 +240,38 @@ public class RealmEncounterTest
 			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
 			AssertString(catalog.CreatePacks(place, threat, rng)[0].Members[0].ResourcePath).IsEqual(Warrior);
 		}
+	}
+
+	/// <summary>
+	/// A pack too expensive to share the floor's budget with much else comes about as often as its weight says, and first:
+	/// cheaper packs drawn before it never price it out.
+	/// </summary>
+	[TestCase]
+	public void ExpensivePacksComeByTheirWeightNotTheirCost()
+	{
+		const string Warrior = "res://scenes/enemies/skeleton/skeleton_warrior.tscn", Mage = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
+		var test = TestFactories.Realm("test");
+		var place = new WorldAtlas { Realms = [test] }.Place(4, 1);
+		MonsterPack Pack(string id, string[] members, float weight) =>
+			new() { Id = id, Members = members, Placements = [new PlacementProfile { Requires = [test.Tag], Weight = weight }] };
+		var warband = Pack("warband", [Warrior, Warrior, Mage], 1);
+		using var catalog = new EncounterCatalog { Packs = [warband, Pack("warrior", [Warrior], 3)] };
+		var threat = TestFactories.Load<ThreatProfile>(TestFactories.ThreatProfilePath);
+		float budget = EncounterCatalog.FloorBudget(place, threat), cost = catalog.Cost(warband, place.Depth, threat);
+		// A few lone warriors before it leave too little for the warband.
+		AssertFloat(cost).IsBetween(budget / 2, budget);
+		int floors = 0;
+		for (ulong seed = 1; seed <= 40; seed++)
+		{
+			using var rng = GenerationRandom.Create(seed, GenerationRandom.Monsters);
+			var packs = catalog.CreatePacks(place, threat, rng);
+			int index = packs.FindIndex(pack => pack.Members.Length == 5);
+			AssertBool(index <= 0).OverrideFailureMessage($"The warband comes after a cheaper pack, seed {seed}").IsTrue();
+			if (index == 0) floors++;
+		}
+		// A quarter of the draws are the warband's, and a floor draws about ten before its plan covers the budget; were
+		// the cheap packs drawn first to price it out, it would come only among the first two, on under half the floors.
+		AssertInt(floors).IsGreater(24);
 	}
 
 	private const string Tentacle = "res://scenes/enemies/tentacle/sewer_tentacle.tscn";

@@ -54,7 +54,7 @@ The original concept partitioned the descent into eight sunken epochs. They are 
 
 ## 3. The Realm Cadence
 
-Every realm escalates recognizably from its first floor to its gatekeeper floor, and the floors between share the escalation role. The first four realms span five floors; the Cathedral's three leave one escalation floor and the Sanctum's two none, so the descent closes faster at the end. These are intended roles, not a claim that every encounter, room or merchant is implemented.
+Every realm escalates recognizably from its first floor to its gatekeeper floor, and the floors between share the escalation role. The first four realms span five floors; the Cathedral's three leave one escalation floor and the Sanctum's two none, so the descent closes faster at the end, and harder: the last two realms are the run's deadliest. These are intended roles, not a claim that every encounter, room or merchant is implemented.
 
 | Floor | Progression role | Content direction |
 | --- | --- | --- |
