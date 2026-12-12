@@ -14,13 +14,14 @@ public partial class Hud
 	[Export] public HandActionPanel OffHand { get; set; }
 	[Export] public ActionContainer[] QuickItems { get; set; } = [];
 
-	private const float UtilitySize = 96;
+	private const float UtilitySize = 96, QuickSize = 84;
 
 	private Control _touchLayout;
 	private VirtualJoystick _joystick;
 	private VBoxContainer _quickItems;
 	private Control _interactButton;
-	private Control _badgeMenuCue;
+	/// <summary>A display preference shared across floor reloads, independent of the run save.</summary>
+	private static bool _quickItemsExpanded;
 	private TouchScreenButton _badgeTouch;
 	private Player _touchPlayer;
 	private bool _touchFocused = true;
@@ -46,38 +47,32 @@ public partial class Hud
 		if (TouchMap != null)
 		{
 			var map = AddIconPanel(touchReadouts, "Map", "map", UtilitySize);
-			AddTouchTarget(map, activated: () =>
-			{
-				CloseQuickItems();
-				TouchMap.ToggleFromHud();
-			});
+			AddTouchTarget(map, activated: TouchMap.ToggleFromHud);
 		}
 
 		_quickItems = new VBoxContainer { Name = "QuickItems", MouseFilter = MouseFilterEnum.Ignore };
 		_touchLayout.AddChild(_quickItems);
 		var pouch = AddIconPanel(touchReadouts, "QuickItemPouch", "pouch", UtilitySize);
-		AddTouchTarget(pouch, activated: () => _quickItems.Visible = !_quickItems.Visible);
+		AddTouchTarget(pouch, activated: () => SetExpanded(!_quickItemsExpanded));
 		foreach (ActionContainer slot in QuickItems)
 		{
 			slot.Reparent(_quickItems, false);
-			slot.CustomMinimumSize = new Vector2(UtilitySize, 84);
+			slot.CustomMinimumSize = Vector2.One * QuickSize;
 			slot.UseTouchPresentation();
-			var target = AddTouchTarget(slot, slot.ActionBinding);
-			bool choseItem = false;
-			target.Pressed += () => choseItem = slot.CanChoose;
-			target.Released += () =>
-			{
-				if (choseItem) Callable.From(CloseQuickItems).CallDeferred();
-				choseItem = false;
-			};
+			AddTouchTarget(slot, slot.ActionBinding, round: true);
 		}
-		CloseQuickItems();
+		SetExpanded(_quickItemsExpanded);
+
+		void SetExpanded(bool expanded)
+		{
+			_quickItemsExpanded = _quickItems.Visible = expanded;
+			pouch.ThemeTypeVariation = expanded ? "FilledSlotPanel" : "SlotPanel";
+			pouch.SelfModulate = expanded ? GamePalette.UiGold : Colors.White;
+		}
 
 		MainHand.Reparent(_touchLayout, false);
-		MainHand.ThemeTypeVariation = "RoundSlotPanel";
 		MainHand.CustomMinimumSize = new Vector2(154, 154);
 		OffHand.Reparent(_touchLayout, false);
-		OffHand.ThemeTypeVariation = "RoundSlotPanel";
 		OffHand.CustomMinimumSize = new Vector2(98, 98);
 
 		var secondary = AddIconPanel(_touchLayout, "SecondaryAction", "secondary", 98, round: true);
@@ -107,19 +102,24 @@ public partial class Hud
 		};
 		_touchLayout.AddChild(_joystick);
 
-		if (TouchRunMenu != null && LevelLabel.GetParent() is Control badge)
+		PanelContainer pause = null;
+		if (TouchRunMenu != null)
 		{
-			badge.CustomMinimumSize = new Vector2(UtilitySize, UtilitySize);
-			var menuCue = new TextureRect
+			LevelBadge.CustomMinimumSize = new Vector2(96, 100);
+			_badgeTouch = AddTouchTarget(LevelBadge, activated: () => TouchRunMenu.OpenFromHud(_touchPlayer));
+			pause = new RoundSlot
 			{
-				Texture = LoadTouchIcon("menu"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
-				CustomMinimumSize = new Vector2(18, 16),
-				SizeFlagsVertical = SizeFlags.ShrinkEnd, SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+				Name = "Pause", ThemeTypeVariation = "RoundSlotPanel",
+				CustomMinimumSize = new Vector2(72, 72), MouseFilter = MouseFilterEnum.Ignore,
 			};
-			badge.AddChild(menuCue);
-			_badgeMenuCue = menuCue;
-			_badgeTouch = AddTouchTarget(badge, activated: () => TouchRunMenu.OpenFromHud(_touchPlayer));
+			_touchLayout.AddChild(pause);
+			pause.Draw += () =>
+			{
+				Vector2 center = pause.Size * 0.5f;
+				for (int side = -1; side <= 1; side += 2)
+					pause.DrawRect(new Rect2(center + new Vector2(side * 8 - 4, -14), new Vector2(8, 28)), GamePalette.UiGold);
+			};
+			AddTouchTarget(pause, round: true, activated: () => TouchRunMenu.OpenFromHud(_touchPlayer, RunMenuPage.System));
 		}
 
 		Resized += LayoutTouchControls;
@@ -138,8 +138,9 @@ public partial class Hud
 
 			Vector2 upperRight = new(safe.End.X - 32, safe.Position.Y + 16);
 			Vitals.Position = safe.Position + new Vector2(32, 32);
+			if (pause != null) pause.Position = Vitals.Position + new Vector2((LevelBadge.Size.X - pause.Size.X) / 2, LevelBadge.Size.Y + 28);
 			touchReadouts.Position = upperRight - new Vector2(touchReadouts.Size.X, 0);
-			_quickItems.Position = upperRight + new Vector2(-UtilitySize, UtilitySize + 8);
+			_quickItems.Position = upperRight + new Vector2(-(UtilitySize + QuickSize) / 2, UtilitySize + 8);
 
 			// Leave the pouch column clear even with a short safe area.
 			Vector2 corner = safe.End - new Vector2(48, 32);
@@ -167,7 +168,6 @@ public partial class Hud
 		if (!_touchLayout.Visible)
 		{
 			_touchLayout.Show();
-			_badgeMenuCue?.Show();
 			_badgeTouch?.Show();
 		}
 		_interactButton.Visible = _touchPlayer.InteractionController?.HasActionableOffer == true
@@ -197,8 +197,6 @@ public partial class Hud
 	private void SuspendTouchInput()
 	{
 		if (!IsInstanceValid(_touchLayout) || !_touchLayout.Visible) return;
-		CloseQuickItems();
-		_badgeMenuCue?.Hide();
 		_badgeTouch?.Hide();
 		_touchLayout.Hide();
 		// The native stick resets its finger and action strengths on resize.
@@ -207,23 +205,35 @@ public partial class Hud
 		_joystick.Size = size;
 	}
 
-	private void CloseQuickItems() => _quickItems?.Hide();
 
 	private static Texture2D LoadTouchIcon(string icon) => GD.Load<Texture2D>($"res://assets/ui-kit/icon_{icon}.png");
 
 	private static PanelContainer AddIconPanel(Control parent, string name, string icon, float size, bool round = false)
 	{
-		var panel = new PanelContainer
-		{
-			Name = name, CustomMinimumSize = new Vector2(size, size), MouseFilter = MouseFilterEnum.Ignore,
-			ThemeTypeVariation = round ? "RoundSlotPanel" : "SlotPanel",
-		};
+		PanelContainer panel = round ? new RoundSlot() : new PanelContainer();
+		panel.Name = name;
+		panel.CustomMinimumSize = new Vector2(size, size);
+		panel.MouseFilter = MouseFilterEnum.Ignore;
+		panel.ThemeTypeVariation = round ? "RoundSlotPanel" : "SlotPanel";
 		parent.AddChild(panel);
-		panel.AddChild(new TextureRect
+		var glyph = new TextureRect
 		{
 			Texture = LoadTouchIcon(icon), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
-		});
+		};
+		if (icon is "dodge" or "secondary")
+		{
+			// Center the artwork within the rim, keeping the full panel for cooldown and input.
+			var inset = new Control { MouseFilter = MouseFilterEnum.Ignore };
+			panel.AddChild(inset);
+			inset.AddChild(glyph);
+			Vector2 center = icon == "dodge" ? new(.52f, .5f) : new(.48f, .475f);
+			glyph.AnchorLeft = center.X - .4f;
+			glyph.AnchorRight = center.X + .4f;
+			glyph.AnchorTop = center.Y - .4f;
+			glyph.AnchorBottom = center.Y + .4f;
+		}
+		else panel.AddChild(glyph);
 		return panel;
 	}
 
@@ -246,9 +256,10 @@ public partial class Hud
 
 		void ResizeShape()
 		{
-			target.Position = owner.Size * 0.5f;
+			Vector2 size = owner is LevelShield shield ? shield.HitSize : owner.Size;
+			target.Position = size * 0.5f;
 			if (shape is CircleShape2D circle) circle.Radius = Mathf.Min(owner.Size.X, owner.Size.Y) * 0.5f;
-			if (shape is RectangleShape2D rectangle) rectangle.Size = owner.Size;
+			if (shape is RectangleShape2D rectangle) rectangle.Size = size;
 		}
 	}
 }

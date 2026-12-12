@@ -200,10 +200,10 @@ public partial class RunMenu : Control
 		return true;
 	}
 
-	/// <summary>Opens the run's Gear tab when gameplay allows opening the menu.</summary>
-	public void OpenFromHud(Player player)
+	/// <summary>The shield opens Gear and the touch pause button opens System.</summary>
+	public void OpenFromHud(Player player, RunMenuPage page = RunMenuPage.Gear)
 	{
-		if (!IsOpen && IsInstanceValid(player) && CanOpenFor(player)) Open(player, RunMenuPage.Gear);
+		if (!IsOpen && IsInstanceValid(player) && CanOpenFor(player)) Open(player, page);
 	}
 
 	/// <summary>Pauses the game and shows <paramref name="page"/> for <paramref name="player"/>; already open, it turns to that tab.</summary>

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://beddkxj3k6x7i"]
+[gd_scene load_steps=11 format=3 uid="uid://beddkxj3k6x7i"]
 
 [ext_resource type="Script" uid="uid://bqo7ff6mav3rv" path="res://scenes/ui/Hud.cs" id="1_fp313"]
 [ext_resource type="PackedScene" uid="uid://c6oltejkpt4a0" path="res://scenes/ui/action_container.tscn" id="2_kicr4"]
@@ -8,7 +8,12 @@
 [ext_resource type="Script" path="res://scripts/logging/GameNarrator.cs" id="6_narrator"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/coin.png" id="7_coin"]
 
-[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "XpBar", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "OffHand", "QuickItems")]
+[ext_resource type="Script" path="res://scenes/ui/widgets/LevelShield.cs" id="8_shield"]
+[ext_resource type="Texture2D" path="res://assets/ui-kit/icon_menu.png" id="9_menu"]
+
+[ext_resource type="Script" path="res://scenes/ui/widgets/RoundSlot.cs" id="10_slot"]
+
+[node name="HUD" type="Control" node_paths=PackedStringArray("HealthBar", "HealthLabel", "ManaBar", "ManaLabel", "LevelBadge", "LevelLabel", "GoldLabel", "DepthLabel", "InteractionContainer", "InteractionProgressBar", "Vitals", "RunReadouts", "DesktopActions", "MainHand", "OffHand", "QuickItems")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +26,7 @@ HealthBar = NodePath("Vitals/Bars/Health/HealthBar")
 HealthLabel = NodePath("Vitals/Bars/Health/HealthLabel")
 ManaBar = NodePath("Vitals/Bars/Mana/ManaBar")
 ManaLabel = NodePath("Vitals/Bars/Mana/ManaLabel")
-XpBar = NodePath("Vitals/Bars/XpBar")
+LevelBadge = NodePath("Vitals/LevelBadge")
 LevelLabel = NodePath("Vitals/LevelBadge/LevelLabel")
 GoldLabel = NodePath("Run/Gold/GoldLabel")
 DepthLabel = NodePath("Run/DepthLabel")
@@ -41,18 +46,51 @@ offset_top = 32.0
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="LevelBadge" type="PanelContainer" parent="Vitals"]
-custom_minimum_size = Vector2(64, 64)
+[node name="LevelBadge" type="Range" parent="Vitals"]
+custom_minimum_size = Vector2(84, 92)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"SlotPanel"
+script = ExtResource("8_shield")
+value = 40.0
 
 [node name="LevelLabel" type="Label" parent="Vitals/LevelBadge"]
-layout_mode = 2
-theme_type_variation = &"AccentLabel"
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 0.8
+mouse_filter = 2
+theme_type_variation = &"ValueLabel"
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Menu" type="PanelContainer" parent="Vitals/LevelBadge"]
+script = ExtResource("10_slot")
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_right = 20.0
+offset_top = -26.0
+offset_bottom = 14.0
+theme_type_variation = &"RoundSlotPanel"
+mouse_filter = 2
+
+[node name="Inset" type="Control" parent="Vitals/LevelBadge/Menu"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Glyph" type="TextureRect" parent="Vitals/LevelBadge/Menu/Inset"]
+layout_mode = 1
+anchor_left = 0.14
+anchor_right = 0.86
+anchor_top = 0.14
+anchor_bottom = 0.86
+mouse_filter = 2
+texture = ExtResource("9_menu")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Bars" type="VBoxContainer" parent="Vitals"]
 layout_mode = 2
@@ -97,15 +135,6 @@ show_percentage = false
 layout_mode = 2
 theme_type_variation = &"CountLabel"
 text = "45"
-
-[node name="XpBar" type="ProgressBar" parent="Vitals/Bars"]
-custom_minimum_size = Vector2(320, 6)
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-theme_type_variation = &"ThinBar"
-value = 40.0
-show_percentage = false
 
 [node name="Run" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -192,9 +221,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -32.0
-offset_top = -32.0
+offset_top = -48.0
 offset_right = -32.0
-offset_bottom = -32.0
+offset_bottom = -48.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2

@@ -13,7 +13,7 @@ public partial class Hud : Control
 	[Export] public ProgressBar ManaBar { get; set; }
 	[Export] public Label ManaLabel { get; set; }
 	/// <summary>Progress through the hero's current level.</summary>
-	[Export] public ProgressBar XpBar { get; set; }
+	[Export] public LevelShield LevelBadge { get; set; }
 	[Export] public Label LevelLabel { get; set; }
 	[Export] public Label GoldLabel { get; set; }
 	/// <summary>The floor's depth; hidden where no floor is loaded, as in the combat arena.</summary>
@@ -37,6 +37,17 @@ public partial class Hud : Control
 		DepthLabel.Visible = false;
 		ConfigureTouchLayout();
 		SetProcess(_touchLayout != null);
+		SetProcessInput(_touchLayout == null);
+		if (_touchLayout == null && _gamepad) UpdateShortcuts();
+		if (_touchLayout == null && TouchRunMenu != null)
+		{
+			LevelBadge.MouseFilter = MouseFilterEnum.Stop;
+			LevelBadge.GuiInput += input =>
+			{
+				if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+					TouchRunMenu.OpenFromHud(_touchPlayer);
+			};
+		}
 
 		this.SubscribeUntilExit(
 			SignalBus.Instance,
@@ -60,6 +71,30 @@ public partial class Hud : Control
 		{
 			OnPlayerSpawned(player);
 		}
+	}
+
+	// Retain the last device across floor changes, including when a controller is already held.
+	private static bool _gamepad;
+
+	public override void _Input(InputEvent input)
+	{
+		bool gamepad = input switch
+		{
+			InputEventJoypadButton { Pressed: true } => true,
+			InputEventJoypadMotion motion when Mathf.Abs(motion.AxisValue) > 0.5f => true,
+			InputEventKey { Pressed: true } or InputEventMouseButton { Pressed: true } => false,
+			_ => _gamepad,
+		};
+		if (_gamepad == gamepad) return;
+		_gamepad = gamepad;
+		UpdateShortcuts();
+	}
+
+	private void UpdateShortcuts()
+	{
+		MainHand.FirstActionKey.UseGamepad = MainHand.SecondActionKey.UseGamepad = _gamepad;
+		OffHand.FirstActionKey.UseGamepad = _gamepad;
+		foreach (var item in QuickItems) item.Shortcut.UseGamepad = _gamepad;
 	}
 
 	private void OnLevelLoaded(Level level)
@@ -168,8 +203,8 @@ public partial class Hud : Control
 	{
 		var (gained, needed) = stats.LevelProgress;
 		LevelLabel.Text = stats.XpLevel.ToString();
-		XpBar.MaxValue = Mathf.Max(1, needed);
-		XpBar.Value = needed > 0 ? gained : 0;
+		LevelBadge.MaxValue = Mathf.Max(1, needed);
+		LevelBadge.Value = needed > 0 ? gained : 0;
 		GoldLabel.Text = stats.Gold.ToString();
 		HealthBar.MaxValue = stats.MaxHealth;
 		HealthBar.Value = stats.Health;

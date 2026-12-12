@@ -20,7 +20,9 @@ Players and monsters share one attack executor for melee contact, projectiles an
 | Two-handed staff | Occupied | Free missiles | Bound spell | None |
 | Two-handed melee | Occupied | Primary | Heavy attack (spin) | Weapon or innate guard |
 
-The HUD's two hand slots ([user interface](user-interface.md#in-run-screens), `HandActionPanel`) mirror this table: J and K on the main hand, L on the off hand, each with its own cooldown bar and a spell's mana cost or the loaded bolts' count; a two-handed item fills both, and an unusable action dims only its own glyph.
+The [HUD](user-interface.md#in-run-screens) shows J/K (A/X) together under the main weapon and L (Y) under the off hand. Touch gives each action its own target. A radial fill behind the model indicates remaining cooldown and a dimmed binding identifies the recharging action. Mana cost or loaded bolt count appears beside the weapon.
+
+Primary attacks can repeat as soon as their animation finishes. Wand and staff primaries take 0.6 seconds at base speed, including the former 0.1-second recovery.
 
 ## Heavy attack
 

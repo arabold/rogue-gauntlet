@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://cr2cd42w861x0"]
+[gd_scene load_steps=23 format=3 uid="uid://cr2cd42w861x0"]
 
 [ext_resource type="Texture2D" uid="uid://c6rdgh17kn84w" path="res://assets/kenny-input-prompts/keyboard/keyboard_1.svg" id="1_dcgba"]
 [ext_resource type="Script" uid="uid://bmc2k5y606gvq" path="res://scenes/components/KeyBinding.cs" id="2_l65vd"]
@@ -16,6 +16,14 @@
 [ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/keyboard/keyboard_f.svg" id="22_f"]
 [ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/keyboard/keyboard_space.svg" id="23_space"]
 [ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/keyboard/keyboard_escape.svg" id="24_escape"]
+
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_a.svg" id="pad_primary_action"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_x.svg" id="pad_secondary_action"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_button_color_y.svg" id="pad_offhand_action"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_dpad_up.svg" id="pad_quick_item_1"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_dpad_right.svg" id="pad_quick_item_2"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_dpad_down.svg" id="pad_quick_item_3"]
+[ext_resource type="Texture2D" path="res://assets/kenny-input-prompts/xbox/xbox_dpad_left.svg" id="pad_quick_item_4"]
 
 [node name="KeyBinding" type="TextureRect"]
 texture = ExtResource("1_dcgba")
@@ -37,4 +45,13 @@ KeyboardDict = Dictionary[String, Texture2D]({
 "quick_item_4": ExtResource("6_62b3s"),
 "secondary_action": ExtResource("13_secondary"),
 "ui_accept": ExtResource("23_space")
+})
+XboxDict = Dictionary[String, Texture2D]({
+"primary_action": ExtResource("pad_primary_action"),
+"secondary_action": ExtResource("pad_secondary_action"),
+"offhand_action": ExtResource("pad_offhand_action"),
+"quick_item_1": ExtResource("pad_quick_item_1"),
+"quick_item_2": ExtResource("pad_quick_item_2"),
+"quick_item_3": ExtResource("pad_quick_item_3"),
+"quick_item_4": ExtResource("pad_quick_item_4")
 })

@@ -21,7 +21,6 @@ CritChance = 0.0
 IsTwoHanded = false
 Delay = 0.0
 PerformDuration = 0.45
-CooldownDuration = 0.0
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Name = "Sword"

@@ -3,7 +3,7 @@ using System;
 using System.Linq;
 
 [GlobalClass]
-public partial class HandActionPanel : PanelContainer
+public partial class HandActionPanel : RoundSlot
 {
 	private EquipmentSlot _hand = EquipmentSlot.WeaponHand;
 	[Export]
@@ -22,8 +22,7 @@ public partial class HandActionPanel : PanelContainer
 	[Export] public ItemIcon Icon { get; set; }
 	[Export] public KeyBinding FirstActionKey { get; set; }
 	[Export] public KeyBinding SecondActionKey { get; set; }
-	[Export] public ProgressBar FirstActionCooldownBar { get; set; }
-	[Export] public ProgressBar SecondActionCooldownBar { get; set; }
+	[Export] public RadialCooldown Cooldown { get; set; }
 	/// <summary>What the second action costs: a spell's mana, or the bolts a crossbow has left to fire.</summary>
 	[Export] public Label CostLabel { get; set; }
 	/// <summary>
@@ -41,30 +40,18 @@ public partial class HandActionPanel : PanelContainer
 		_touchSecondary = secondary;
 		FirstActionKey?.Hide();
 		SecondActionKey?.Hide();
-		if (FirstActionCooldownBar != null) MoveTouchCooldown(FirstActionCooldownBar, this);
-		if (secondary != null && SecondActionCooldownBar != null)
-			MoveTouchCooldown(SecondActionCooldownBar, secondary);
+		if (secondary != null)
+		{
+			Cooldown.Reparent(secondary, false);
+			secondary.MoveChild(Cooldown, 0);
+		}
 		Refresh();
-	}
-
-	private static void MoveTouchCooldown(ProgressBar bar, Control target)
-	{
-		// Keep the existing bar and its subscriptions. A plain Control keeps the panel from stretching it.
-		var overlay = new Control { MouseFilter = MouseFilterEnum.Ignore };
-		target.AddChild(overlay);
-		overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		bar.Reparent(overlay, false);
-		bar.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
-		bar.OffsetLeft = -20;
-		bar.OffsetRight = 20;
-		bar.OffsetTop = -15;
-		bar.OffsetBottom = -10;
 	}
 
 	private Player _player;
 	private Action _unsubscribePlayer = () => { };
-	private bool _secondaryOnCooldown;
-	private bool _offhandOnCooldown;
+	private int TimedSlot => Hand == EquipmentSlot.WeaponHand
+		? ActionManager.SecondarySlotIndex : ActionManager.OffhandSlotIndex;
 
 	public override void _Ready()
 	{
@@ -105,10 +92,7 @@ public partial class HandActionPanel : PanelContainer
 			SecondActionKey.ActionBinding = Hand == EquipmentSlot.WeaponHand ? "secondary_action" : "";
 			SecondActionKey.Visible = Hand == EquipmentSlot.WeaponHand && _touchSecondary == null;
 		}
-		if (SecondActionCooldownBar != null)
-		{
-			SecondActionCooldownBar.Visible = Hand == EquipmentSlot.WeaponHand;
-		}
+		RefreshCooldown(0, 0);
 	}
 
 	private void OnPlayerSpawned(Player player) => BindPlayer(player);
@@ -144,43 +128,21 @@ public partial class HandActionPanel : PanelContainer
 
 	private void OnPlayerActionSlotChanged(int slotIndex, ActionSlot slot)
 	{
-		if (Hand == EquipmentSlot.WeaponHand && (slotIndex == ActionManager.PrimarySlotIndex || slotIndex == ActionManager.SecondarySlotIndex))
-		{
-			Refresh();
-		}
-		else if (Hand == EquipmentSlot.ShieldHand && slotIndex == ActionManager.OffhandSlotIndex)
-		{
-			Refresh();
-		}
+		if (slotIndex == TimedSlot) RefreshCooldown((float)slot.RemainingTime, (float)slot.TotalDuration);
+		else if (Hand != EquipmentSlot.WeaponHand || slotIndex != ActionManager.PrimarySlotIndex) return;
+		Refresh();
 	}
 
 	private void OnCooldownUpdated(int slotIndex, float remainingTime, float totalTime)
 	{
-		if (Hand == EquipmentSlot.WeaponHand)
-		{
-			if (slotIndex != ActionManager.PrimarySlotIndex && slotIndex != ActionManager.SecondarySlotIndex) return;
-			float pct = totalTime > 0 ? 100f * remainingTime / totalTime : 0f;
-			if (slotIndex == ActionManager.PrimarySlotIndex)
-			{
-				if (FirstActionCooldownBar != null) FirstActionCooldownBar.Value = pct;
-			}
-			else
-			{
-				if (SecondActionCooldownBar != null) SecondActionCooldownBar.Value = pct;
-				bool wasCooldown = _secondaryOnCooldown;
-				_secondaryOnCooldown = remainingTime > 0;
-				if (wasCooldown != _secondaryOnCooldown) Refresh();
-			}
-		}
-		else if (Hand == EquipmentSlot.ShieldHand)
-		{
-			if (slotIndex != ActionManager.OffhandSlotIndex) return;
-			float pct = totalTime > 0 ? 100f * remainingTime / totalTime : 0f;
-			if (FirstActionCooldownBar != null) FirstActionCooldownBar.Value = pct;
-			bool wasCooldown = _offhandOnCooldown;
-			_offhandOnCooldown = remainingTime > 0;
-			if (wasCooldown != _offhandOnCooldown) Refresh();
-		}
+		if (slotIndex == TimedSlot) RefreshCooldown(remainingTime, totalTime);
+	}
+
+	private void RefreshCooldown(float remaining, float total)
+	{
+		Cooldown.UpdateTime(remaining, total);
+		// The primary and technique share a weapon. Mark only the binding that owns the timer.
+		if (SecondActionKey != null) SecondActionKey.Recharging = Hand == EquipmentSlot.WeaponHand && remaining > 0;
 	}
 
 	public void Refresh()
@@ -246,7 +208,7 @@ public partial class HandActionPanel : PanelContainer
 
 		if (SecondActionKey != null)
 		{
-			SecondActionKey.IsDisabled = secondaryAction == null || !canAfford || !loaded || _secondaryOnCooldown || (_player != null && _player.IsDead);
+			SecondActionKey.IsDisabled = secondaryAction == null || !canAfford || !loaded || (_player != null && _player.IsDead);
 		}
 
 		if (_touchSecondary != null)
@@ -287,8 +249,8 @@ public partial class HandActionPanel : PanelContainer
 		if (offhandAction != null)
 		{
 			// Off-hand spell action (e.g. wand in Slice 2)
-			actionAvailable = canAfford && !_offhandOnCooldown && (_player == null || !_player.IsDead);
-			panelDimmed = !canAfford || _offhandOnCooldown;
+			actionAvailable = canAfford && (_player == null || !_player.IsDead);
+			panelDimmed = !canAfford;
 		}
 		else if (hasGuard)
 		{

@@ -65,6 +65,12 @@ public partial class SpellWandTest
 		var mana = player.ManaComponent;
 		mana.CurrentMana = 0;
 
+		// The old post-cast cooldown now lives in the animation. The next shot is ready at recovery.
+		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
+		AssertFloat((float)player.AttackController.PerformDuration).IsEqualApprox(0.6f, 0.001f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.PrimaryAttackSlot.IsPerformingAction);
+		AssertBool(player.ActionManager.PrimaryAttackSlot.IsOnCooldown).IsFalse();
+
 		// A volley at nothing flies out and restores nothing.
 		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.AttackController.IsAttacking);

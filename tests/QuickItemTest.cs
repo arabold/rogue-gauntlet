@@ -62,7 +62,7 @@ public partial class QuickItemTest
 		AssertObject(actions.PrimaryAttackSlot.AssignedAction).IsEqual(axe);
 		AssertObject(((MartialTechniqueAction)actions.SecondaryTechniqueSlot.AssignedAction).Weapon).IsEqual(axe);
 
-		// Attacking cools down only the attack slots, never a quick slot (indices 0..3).
+		// Only the technique publishes cooldowns. Primary timing belongs to the attack itself.
 		var cooledDown = new List<int>();
 		void OnCooldown(int slot, float remaining, float total) => cooledDown.Add(slot);
 		SignalBus.Instance.CooldownUpdated += OnCooldown;
@@ -77,7 +77,7 @@ public partial class QuickItemTest
 		{
 			SignalBus.Instance.CooldownUpdated -= OnCooldown;
 		}
-		AssertBool(cooledDown.Contains(ActionManager.PrimarySlotIndex)).IsTrue();
+		AssertBool(cooledDown.Contains(ActionManager.PrimarySlotIndex)).IsFalse();
 		AssertBool(cooledDown.Contains(ActionManager.SecondarySlotIndex)).IsTrue();
 		AssertBool(cooledDown.Any(slot => slot >= 0)).IsFalse();
 	}
@@ -263,15 +263,15 @@ public partial class QuickItemTest
 		actionSlot.SetQuantity(0);
 
 		SignalBus.EmitPlayerActionSlotChanged(0, actionSlot);
-		AssertString(label.Text).IsEqual("0");
+		AssertString(label.Text).IsEqual("x0");
 
 		actionSlot.SetQuantity(1);
 		SignalBus.EmitPlayerActionSlotChanged(0, actionSlot);
-		AssertString(label.Text).IsEqual("1");
+		AssertString(label.Text).IsEqual("x1");
 
 		actionSlot.SetQuantity(5);
 		SignalBus.EmitPlayerActionSlotChanged(0, actionSlot);
-		AssertString(label.Text).IsEqual("5");
+		AssertString(label.Text).IsEqual("x5");
 
 		// Non-stackable food never displays count
 		actionSlot.AssignAction(0, food as IPlayerAction, null);

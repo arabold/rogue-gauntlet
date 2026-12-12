@@ -65,9 +65,9 @@ door=""
 
 [gui]
 
+theme/custom="uid://b0hdi5gdamdfw"
 touch/phone_scale=1.35
 touch/tablet_scale=1.15
-theme/custom="uid://b0hdi5gdamdfw"
 
 [input]
 
