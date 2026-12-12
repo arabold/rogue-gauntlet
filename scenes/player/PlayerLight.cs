@@ -48,6 +48,7 @@ public partial class PlayerLight : Node3D
 	private WorldLighting _lighting;
 	private Vector3 _spot;
 	private PhysicsRayQueryParameters3D _ray;
+	private readonly PhysicsIntersectRayResult3D _hit = new();
 	private bool _heldLight;
 
 	/// <summary>Whether the player needs the limited-visibility overlay.</summary>
@@ -82,9 +83,8 @@ public partial class PlayerLight : Node3D
 		var above = Vector3.Up * _spot.Y;
 		_ray.From = ToGlobal(above);
 		_ray.To = ToGlobal(_spot);
-		var hit = GetWorld3D().DirectSpaceState.IntersectRay(_ray);
-		float reach = hit.Count == 0 ? 1f
-			: Mathf.Max(0f, _ray.From.DistanceTo(hit["position"].AsVector3()) - WallGap) / _ray.From.DistanceTo(_ray.To);
+		float reach = !GetWorld3D().DirectSpaceState.IntersectRayInto(_ray, _hit) ? 1f
+			: Mathf.Max(0f, _ray.From.DistanceTo(_hit.Position) - WallGap) / _ray.From.DistanceTo(_ray.To);
 		Light.Position = above.Lerp(_spot, reach);
 	}
 

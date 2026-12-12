@@ -288,6 +288,9 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		}
 	}
 
+	private PhysicsRayQueryParameters3D _groundRay;
+	private PhysicsIntersectRayResult3D _groundHit;
+
 	private bool HasGround(Vector3 around, out Vector3 position, out Vector3 normal)
 	{
 		position = around;
@@ -296,13 +299,14 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		Vector3 anchor = GodotObject.IsInstanceValid(Effects.GroundAnchor) ? Effects.GroundAnchor.GlobalPosition : Actor.GlobalPosition;
 		Vector3 from = new(around.X, anchor.Y + 0.3f, around.Z);
 		Vector3 to = from - Vector3.Up * (0.5f + Profile.SizeScale * 0.1f);
-		var query = PhysicsRayQueryParameters3D.Create(from, to, GroundMask,
-			new Godot.Collections.Array<Rid> { Actor.GetRid() });
-		var hit = Actor.GetWorld3D().DirectSpaceState.IntersectRay(query);
-		if (hit.Count == 0 || !hit.TryGetValue("position", out var hitPosition)
-			|| !hit.TryGetValue("normal", out var hitNormal)) return false;
-		position = hitPosition.AsVector3();
-		normal = hitNormal.AsVector3();
+		_groundRay ??= new PhysicsRayQueryParameters3D { Exclude = [Actor.GetRid()] };
+		_groundRay.From = from;
+		_groundRay.To = to;
+		_groundRay.CollisionMask = GroundMask;
+		_groundHit ??= new PhysicsIntersectRayResult3D();
+		if (!Actor.GetWorld3D().DirectSpaceState.IntersectRayInto(_groundRay, _groundHit)) return false;
+		position = _groundHit.Position;
+		normal = _groundHit.Normal;
 		return normal.Dot(Vector3.Up) >= 0.65f;
 	}
 

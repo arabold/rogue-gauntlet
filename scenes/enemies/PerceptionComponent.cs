@@ -18,6 +18,7 @@ public partial class PerceptionComponent : Node
 	private EnemyBehaviorProfile _profile;
 	private RayCast3D _sightRay;
 	private PhysicsRayQueryParameters3D _query;
+	private readonly PhysicsIntersectRayResult3D _hit = new();
 
 	/// <summary>
 	/// Wires the component to the actor that perceives and the <see cref="RayCast3D"/> whose
@@ -147,8 +148,7 @@ public partial class PerceptionComponent : Node
 		_query.From = from;
 		_query.To = to;
 		_query.CollisionMask = mask;
-		using var result = _sightRay.GetWorld3D().DirectSpaceState.IntersectRay(_query);
 		// A tall or short actor can cast above/below the target body. An empty ray is still clear.
-		return result.Count == 0 || result["collider"].Obj == node;
+		return !_sightRay.GetWorld3D().DirectSpaceState.IntersectRayInto(_query, _hit) || _hit.Collider == node;
 	}
 }

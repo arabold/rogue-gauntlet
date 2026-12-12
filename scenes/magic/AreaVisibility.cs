@@ -21,20 +21,20 @@ public sealed class AreaVisibility
 		Extent = extent;
 		var image = Image.CreateEmpty(Samples, 1, false, Image.Format.Rf);
 		Vector3 start = origin + Vector3.Up;
-		var ray = PhysicsRayQueryParameters3D.Create(start, start, WorldSight.Blockers);
+		using var ray = PhysicsRayQueryParameters3D.Create(start, start, WorldSight.Blockers);
+		using var hit = new PhysicsIntersectRayResult3D();
 		for (int i = 0; i < Samples; i++)
 		{
 			float angle = Mathf.Tau * i / Samples;
 			Vector3 direction = new(Mathf.Cos(angle), 0, Mathf.Sin(angle));
 			ray.To = start + direction * extent;
-			var hit = world.DirectSpaceState.IntersectRay(ray);
 			_distances[i] = extent;
-			if (hit.Count > 0)
+			if (world.DirectSpaceState.IntersectRayInto(ray, hit))
 			{
-				Vector3 position = hit["position"].AsVector3(), normal = hit["normal"].AsVector3();
+				Vector3 position = hit.Position, normal = hit.Normal;
 				_distances[i] = Mathf.Max(0, start.DistanceTo(position) - Padding);
 				// An upright face of the structure (not a prop) is a wall.
-				if (Mathf.Abs(normal.Y) < .5f && (PhysicsServer3D.BodyGetCollisionLayer(hit["rid"].AsRid()) & WorldSight.Structure) != 0)
+				if (Mathf.Abs(normal.Y) < .5f && (PhysicsServer3D.BodyGetCollisionLayer(hit.ColliderRid) & WorldSight.Structure) != 0)
 					_walls.Add((position with { Y = origin.Y }, normal));
 			}
 			image.SetPixel(i, 0, new Color(_distances[i] / extent, 0, 0));

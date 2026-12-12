@@ -537,6 +537,9 @@ public partial class EnemyDefenseController : Node
 		}
 	}
 
+	private readonly PhysicsRayQueryParameters3D _floorProbe = new() { CollisionMask = 1 };
+	private readonly PhysicsIntersectRayResult3D _floorHit = new();
+
 	/// <summary>AI declines a dash without a supported endpoint, a collision-free path, or room for its body there.</summary>
 	private bool IsSafeDodge(Vector3 direction)
 	{
@@ -546,8 +549,9 @@ public partial class EnemyDefenseController : Node
 		if (Enemy.TestMove(Enemy.GlobalTransform, motion)) return false;
 		Vector3 end = Enemy.GlobalPosition + motion;
 		if (Enemy.EnemyBehaviorComponent?.Navigation?.CanStandAt(end) == false) return false;
-		var query = PhysicsRayQueryParameters3D.Create(end + Vector3.Up, end - Vector3.Up * 2, 1);
-		return Enemy.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
+		_floorProbe.From = end + Vector3.Up;
+		_floorProbe.To = end - Vector3.Up * 2;
+		return Enemy.GetWorld3D().DirectSpaceState.IntersectRayInto(_floorProbe, _floorHit);
 	}
 
 	public bool RequestDodge(Vector3 direction)

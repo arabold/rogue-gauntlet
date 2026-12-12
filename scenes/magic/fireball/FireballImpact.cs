@@ -7,7 +7,6 @@ using Godot;
 /// </summary>
 public partial class FireballImpact : TimedEffect
 {
-	private static readonly StringName PositionKey = "position";
 	private static readonly StringName ProgressKey = "progress";
 	private static readonly StringName OpacityKey = "opacity";
 	private static readonly StringName GlowKey = "glow_energy";
@@ -44,6 +43,7 @@ public partial class FireballImpact : TimedEffect
 	private ShaderMaterial[] _materials = [];
 	private Transform3D[] _groundTransforms = [];
 	private readonly PhysicsRayQueryParameters3D _groundQuery = new();
+	private readonly PhysicsIntersectRayResult3D _groundHit = new();
 
 	public override void _Ready()
 	{
@@ -145,14 +145,14 @@ public partial class FireballImpact : TimedEffect
 		Vector3 origin = GlobalPosition;
 		_groundQuery.From = origin + Vector3.Up * 0.1f;
 		_groundQuery.To = origin + Vector3.Down * GroundProbeDistance;
-		var hit = GetWorld3D().DirectSpaceState.IntersectRay(_groundQuery);
-		Vector3 ground = hit.Count > 0 ? hit[PositionKey].AsVector3() + Vector3.Up * 0.03f : origin;
+		bool grounded = GetWorld3D().DirectSpaceState.IntersectRayInto(_groundQuery, _groundHit);
+		Vector3 ground = grounded ? _groundHit.Position + Vector3.Up * 0.03f : origin;
 		Basis level = Basis.Identity.Scaled(GlobalBasis.Scale);
 		for (int i = 0; i < GroundLayers.Length; i++)
 		{
 			GroundLayers[i].GlobalTransform = new Transform3D(level * _groundTransforms[i].Basis, ground + level * _groundTransforms[i].Origin);
 			GroundLayers[i].Visible = true;
 		}
-		if (hit.Count == 0 && Scorch != null) Scorch.Visible = false;
+		if (!grounded && Scorch != null) Scorch.Visible = false;
 	}
 }
