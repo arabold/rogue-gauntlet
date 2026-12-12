@@ -14,7 +14,7 @@
 [ext_resource type="Script" uid="uid://cmss3qggrausb" path="res://scenes/ui/menu/SellTab.cs" id="12_sell"]
 [ext_resource type="PackedScene" uid="uid://c03l8q524arxf" path="res://scenes/ui/item_slot_panel.tscn" id="13_slot"]
 
-[node name="RunMenu" type="Control" node_paths=PackedStringArray("GearTab", "PackTab", "NotesTab", "SystemTab", "CloseButton", "GearButton", "PackButton", "NotesButton", "SystemButton", "BuyTab", "SellTab", "BuyButton", "SellButton", "GoldLabel", "Banner", "PromptRow", "PreviousKey", "NextKey", "ActionMenu")]
+[node name="RunMenu" type="Control" node_paths=PackedStringArray("GearTab", "PackTab", "NotesTab", "SystemTab", "CloseButton", "BuyTab", "SellTab", "TabStrip", "GoldLabel", "Banner", "PromptRow", "PreviousKey", "NextKey", "ActionMenu")]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -29,14 +29,9 @@ PackTab = NodePath("Pages/Pack")
 NotesTab = NodePath("Pages/Notes")
 SystemTab = NodePath("Pages/System")
 CloseButton = NodePath("Header/Close")
-GearButton = NodePath("Header/Tabs/GearButton")
-PackButton = NodePath("Header/Tabs/PackButton")
-NotesButton = NodePath("Header/Tabs/NotesButton")
-SystemButton = NodePath("Header/Tabs/SystemButton")
 BuyTab = NodePath("Pages/Buy")
 SellTab = NodePath("Pages/Sell")
-BuyButton = NodePath("Header/Tabs/BuyButton")
-SellButton = NodePath("Header/Tabs/SellButton")
+TabStrip = NodePath("Header/Tabs/TabStrip")
 GoldLabel = NodePath("Header/Gold/GoldLabel")
 Banner = NodePath("Banner")
 PromptRow = NodePath("Prompts")
@@ -158,49 +153,21 @@ custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="GearButton" type="Button" parent="Header/Tabs"]
+[node name="TabStrip" type="TabBar" parent="Header/Tabs"]
 layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "Gear"
-
-[node name="PackButton" type="Button" parent="Header/Tabs"]
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "Pack"
-
-[node name="NotesButton" type="Button" parent="Header/Tabs"]
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "Notes"
-
-[node name="SystemButton" type="Button" parent="Header/Tabs"]
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "System"
-
-[node name="BuyButton" type="Button" parent="Header/Tabs"]
-visible = false
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "Buy"
-
-[node name="SellButton" type="Button" parent="Header/Tabs"]
-visible = false
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "Sell"
+theme_type_variation = &"MenuTabBar"
+current_tab = 0
+clip_tabs = false
+scrolling_enabled = false
+scroll_to_selected = false
+tab_count = 6
+tab_0/title = "Gear"
+tab_1/title = "Pack"
+tab_2/title = "Notes"
+tab_3/title = "System"
+tab_4/title = "Buy"
+tab_5/title = "Sell"
 
 [node name="RightGap" type="Control" parent="Header/Tabs"]
 custom_minimum_size = Vector2(24, 0)

@@ -28,14 +28,10 @@ public partial class RunMenu : Control
 	[Export] public RunMenuTab NotesTab { get; set; }
 	[Export] public RunMenuTab SystemTab { get; set; }
 	[Export] public Button CloseButton { get; set; }
-	[Export] public Button GearButton { get; set; }
-	[Export] public Button PackButton { get; set; }
-	[Export] public Button NotesButton { get; set; }
-	[Export] public Button SystemButton { get; set; }
 	[Export] public TradeTab BuyTab { get; set; }
 	[Export] public TradeTab SellTab { get; set; }
-	[Export] public Button BuyButton { get; set; }
-	[Export] public Button SellButton { get; set; }
+	/// <summary>The header's tab strip: one tab per <see cref="RunMenuPage"/>, in its order.</summary>
+	[Export] public TabBar TabStrip { get; set; }
 
 	[ExportGroup("Readouts")]
 	[Export] public Label GoldLabel { get; set; }
@@ -56,7 +52,6 @@ public partial class RunMenu : Control
 		TradePages = [RunMenuPage.Buy, RunMenuPage.Sell];
 
 	private RunMenuTab[] _tabs;
-	private Button[] _buttons;
 	private int _current = -1;
 	/// <summary>The tabs the open menu shows and turns through: the run's own, or a trade's.</summary>
 	private RunMenuPage[] _pages = RunPages;
@@ -74,7 +69,8 @@ public partial class RunMenu : Control
 		ProcessMode = ProcessModeEnum.Always;
 		Visible = false;
 		_tabs = [GearTab, PackTab, NotesTab, SystemTab, BuyTab, SellTab];
-		_buttons = [GearButton, PackButton, NotesButton, SystemButton, BuyButton, SellButton];
+		ShowPages(RunPages);
+		TabStrip.TabClicked += index => ShowTab((int)index);
 		if (UiScale.TouchEnabled)
 		{
 			ActionMenu.ThemeTypeVariation = "TouchActionMenu";
@@ -91,7 +87,6 @@ public partial class RunMenu : Control
 			_tabs[i].Notified += Notify;
 			_tabs[i].CloseRequested += Close;
 			_tabs[i].ActionsRequested += anchor => { if (index == _current) { OfferActions(anchor); } };
-			_buttons[i].Pressed += () => ShowTab(index);
 		}
 		UpdateShortcuts();
 		if (CloseButton != null) CloseButton.Pressed += CancelOrClose;
@@ -243,12 +238,15 @@ public partial class RunMenu : Control
 			_unsubscribeStats = this.SubscribeUntilExit(player.Stats, stats => stats.Changed += RefreshGold, stats => stats.Changed -= RefreshGold);
 			RefreshGold();
 		}
-		_pages = Array.IndexOf(TradePages, page) >= 0 ? TradePages : RunPages;
-		for (int i = 0; i < _buttons.Length; i++)
-		{
-			_buttons[i].Visible = Array.IndexOf(_pages, (RunMenuPage)i) >= 0;
-		}
+		ShowPages(Array.IndexOf(TradePages, page) >= 0 ? TradePages : RunPages);
 		ShowTab((int)page);
+	}
+
+	/// <summary>Shows the tabs of <paramref name="pages"/>, the run's own or a trade's, and hides the others.</summary>
+	private void ShowPages(RunMenuPage[] pages)
+	{
+		_pages = pages;
+		for (int i = 0; i < TabStrip.TabCount; i++) TabStrip.SetTabHidden(i, Array.IndexOf(pages, (RunMenuPage)i) < 0);
 	}
 
 	/// <summary>Pauses the game on <paramref name="shop"/>'s Buy tab for <paramref name="player"/>, with Sell beside it.</summary>
@@ -295,10 +293,7 @@ public partial class RunMenu : Control
 	{
 		LeaveTab();
 		_current = index;
-		for (int i = 0; i < _buttons.Length; i++)
-		{
-			_buttons[i].SetPressedNoSignal(i == index);
-		}
+		TabStrip.CurrentTab = index;
 		_tabs[index].Visible = true;
 		_tabs[index].Open(_player);
 		_tabs[index].FocusDefault();

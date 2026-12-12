@@ -57,7 +57,7 @@ The pieces are rendered at 1× for a 1080p canvas, so they soften slightly when 
 | `CardPanel` | PanelContainer | a translucent inset card inside or over other UI |
 | `SlotPanel`, `FilledSlotPanel` | PanelContainer | item niches: empty, and lit ochre for what is worn |
 | `SlotButton`, `SlotGlowPanel` | Button, Panel | the button over a niche, which draws nothing; the white selection glow, which the slot shows behind its item |
-| `TabButton` | Button | a run-menu tab on the header band; the open one sits on the pennant, which its stylebox draws past the band's scallops |
+| `MenuTabBar` | TabBar | the run menu's tab strip on the header band; the open tab sits on the pennant, which its stylebox draws past the band's scallops |
 | `ValueLabel`, `BonusLabel` | Label | a stat's value in the serif; the gold bonus gear adds to it |
 | `CountLabel` | Label | numbers on the game: bar values, stack counts, costs |
 | `WorldLabel`, `CombatWorldLabel` | Label | floating text in the menu buttons' Alegreya serif: one size for item and enemy names, prompts, notices and objectives (32 px); combat numbers, larger because they vanish quickly (64 px) |
