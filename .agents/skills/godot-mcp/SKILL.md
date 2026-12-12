@@ -1,7 +1,7 @@
 ---
 name: godot-mcp
 description: >
-  Use when working on this Godot 4.7 C# project's scenes, GridMaps, mesh libraries, or
+  Use when working on this Godot 4.8 C# project's scenes, GridMaps, mesh libraries, or
   `.tres`/`.tscn` resources — including hand-authoring or validating resources, fixing
   UID/import issues, and editor or headless game smoke checks. Covers this machine's Godot
   and dotnet binary paths, the build->import->validate workflow, and a headless GDScript

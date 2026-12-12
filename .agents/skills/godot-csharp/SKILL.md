@@ -3,12 +3,12 @@ name: godot-csharp
 description: >
   Use when writing, modifying, or refactoring C# gameplay, component, actor, UI, or Resource scripts
   in Rogue Gauntlet (`scenes/**/*.cs`, `scripts/**/*.cs`, `common/**/*.cs`, `tests/**/*.cs`). Covers
-  Godot 4.7 C# architecture (Composition, Strategy, Factory), Editor-first `[Export]` authoring,
+  Godot 4.8 C# architecture (Composition, Strategy, Factory), Editor-first `[Export]` authoring,
   the three-tier notification model (`[Signal]`, `ObservableResource`, `SignalBus`), runtime/physics
   lifecycle, and Mobile renderer (`rendering_method="mobile"`) transparency rules.
 ---
 
-# Godot 4.7 C# Patterns for Rogue Gauntlet
+# Godot 4.8 C# Patterns for Rogue Gauntlet
 
 Write C# so every actor, component, strategy, and resource works first-class in the Godot Editor Inspector, `AnimationPlayer`, `AnimationTree`, and the Mobile renderer.
 

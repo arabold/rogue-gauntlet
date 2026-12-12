@@ -130,5 +130,5 @@ When adding new features or modifying existing ones:
 
 - Adhere to the **Composition, Strategy & Factory** and **Editor-First `[Export]`** principles: build functionality from `[GlobalClass]` node components and `[GlobalClass] Resource` strategies wired via `[Export]` properties.
 - Follow the **Three-Tier Notification Model**: `[Signal]` delegates for local component events, `ObservableResource` for observed runtime data, and `SignalBus` (with `SubscribeUntilExit`) for cross-system broadcasts.
-- Consult `AGENTS.md`, `.agents/skills/godot-csharp/SKILL.md`, and `README.md` for project setup, Godot 4.7 C# idioms, Mobile renderer rules, and testing workflows.
+- Consult `AGENTS.md`, `.agents/skills/godot-csharp/SKILL.md`, and `README.md` for project setup, Godot 4.8 C# idioms, Mobile renderer rules, and testing workflows.
 - Keep this `ARCHITECTURE.md` updated if significant changes are made to the core structure or principles.

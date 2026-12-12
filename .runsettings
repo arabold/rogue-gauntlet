@@ -13,9 +13,6 @@
            your shell instead, e.g. (macOS):
              export GODOT_BIN="/Applications/Godot_mono.app/Contents/MacOS/Godot"
            GdUnit4 reads it from the environment. -->
-      <!-- The net9.0 testhost rolls forward onto the locally installed .NET 10 runtime.
-           Scoped to the test run here so normal Debug gameplay stays on its declared TFM. -->
-      <DOTNET_ROLL_FORWARD>LatestMajor</DOTNET_ROLL_FORWARD>
     </EnvironmentVariables>
   </RunConfiguration>
   <GdUnit4>

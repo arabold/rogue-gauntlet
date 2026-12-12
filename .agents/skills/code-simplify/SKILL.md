@@ -3,7 +3,7 @@ name: code-simplify
 description: >
   Review the current diff in this repo for reuse, simplification, efficiency and altitude cleanups, then apply the
   fixes and verify them. Tuned for both halves of the codebase: the `asset-studio/` Python pipeline (procedural
-  meshes, recipes, shading, export) and the Godot 4.7 C#/GDScript game. Runs four review subagents in parallel.
+  meshes, recipes, shading, export) and the Godot 4.8 C#/GDScript game. Runs four review subagents in parallel.
   Quality only; it does not hunt for correctness bugs.
 ---
 
