@@ -14,7 +14,21 @@ def _seat_cheeks(bm):
             v.co.x *= 1 - .075 * min(1, max(0, (-v.co.y - .76) / .05))
 
 
+def _fit_strap(strap):
+    for v in strap.vertices:
+        x, y, z = v.co
+        t = max(0, min(1, (-y - .27) / .14, (x + .6) / .42, (.9 - x) / .35, (2.62 - z) / .31))
+        v.co.y -= .077 * t
+    strap.update()
+
+
 def rebuild(parts, atlas):
+    # The front strap shares the shoulder plate mesh. Seat it outside the expanded chest,
+    # tapering the adjustment into the plate and keeping the rear strap untouched.
+    strap = parts["Pauldron"].data
+    if not strap.get("strap_fitted"):
+        _fit_strap(strap)
+        strap["strap_fitted"] = True
     head, ring = parts["Head"], parts["Ring"]
     bm = bmesh.new()
     bm.from_mesh(head.data)

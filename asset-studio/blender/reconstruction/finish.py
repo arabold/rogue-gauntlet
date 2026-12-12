@@ -96,8 +96,28 @@ def _clean(obj, cells, rule, protected):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     uv = bm.loops.layers.uv["Palette"]
+    cut = rule.get("cut")
+    if cut:
+        for sign in (-1, 1):
+            bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=1e-5,
+                                   plane_co=(0, 0, cut["height"]), plane_no=(sign * cut["slope"], 0, 1))
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
     labels = {f: _slot(f, uv, cells) for f in bm.faces}
+    # Projected marks are separate surface patches. Remove only the named overlay before fitting its replacement.
+    overlay = rule.get("remove_mark")
+    removed_marks = [f for f, slot in labels.items() if slot == overlay]
+    if removed_marks:
+        for f in removed_marks:
+            del labels[f]
+        bmesh.ops.delete(bm, geom=removed_marks, context="FACES")
     original = labels.copy()
+    for face, slot in labels.items():
+        x, y, z = face.calc_center_median()
+        if cut and z > cut["lower"]:
+            labels[face] = cut["above" if z + cut["slope"] * abs(x) > cut["height"] else "below"]
+        for region in rule.get("regions", []):
+            if slot in region["from"] and all(lo <= v <= hi for v, (lo, hi) in zip((abs(x), y, z), region["bounds"])):
+                labels[face] = region["slot"]
     for band in rule.get("bands", []):
         for face in labels:
             if band["z"][0] <= face.calc_center_median().z < band["z"][1]:
@@ -122,10 +142,10 @@ def _clean(obj, cells, rule, protected):
         # Removing one fan can make a neighbouring fan eligible. Finish the same rule in one run.
         while count := _simplify(bm, uv, rule["angle"], locked):
             removed += count
-    if changes or removed:
+    if changes or removed or removed_marks or cut:
         bm.to_mesh(obj.data)
     bm.free()
-    return {"faces": dict(changes), "vertices_removed": removed}
+    return {"faces": dict(changes), "overlay_faces_removed": len(removed_marks), "vertices_removed": removed}
 
 
 def _support(arm, config, cells, name, spec, parts):
@@ -140,11 +160,23 @@ def _support(arm, config, cells, name, spec, parts):
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
     for v in bm.verts:
+        if spec.get("socket"):
+            # Recess the front hemisphere inside the skull rim. Keep the back enclosed.
+            x, y, z = v.co
+            v.co.y = .58 * y * y if y < 0 else y
         v.co = [x * r + c for x, r, c in zip(v.co, spec["radii"], spec["center"])]
+        if spec.get("socket"):
+            v.co.y += (abs(v.co.x) - abs(spec["center"][0])) * .65
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
-    map_palette(mesh, [cells[spec["slot"]]], np.zeros(len(mesh.polygons), int),
+    palette = [cells[spec["slot"]]]
+    labels = np.zeros(len(mesh.polygons), int)
+    if pupil := spec.get("pupil"):
+        palette.append(cells[pupil["slot"]])
+        axis = np.array(pupil["direction"])
+        labels = np.array([int(np.dot(f.normal, axis) > .84 * np.linalg.norm(axis)) for f in mesh.polygons])
+    map_palette(mesh, palette, labels,
                 host.data.materials[0], config.get("smooth_angle", 35))
     obj = bpy.data.objects.new(key, mesh)
     host.users_collection[0].objects.link(obj)

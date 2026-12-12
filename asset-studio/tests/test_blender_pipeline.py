@@ -255,6 +255,43 @@ class BlenderRunnerTest(unittest.TestCase):
             self.assertEqual(result["flat"], [5, 0])
             self.assertEqual(result["hinge"], [6, 0])
 
+    def test_horn_cut_places_the_swatch_boundary_on_new_edges(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "cut_test.py"
+            script.write_text(dedent("""
+                import json, sys, bpy
+                from pathlib import Path
+                job = json.loads(Path(sys.argv[-1]).read_text())
+                studio = Path(job["studio"])
+                sys.path[:0] = [str(studio / "blender"), str(studio)]
+                from reconstruction.finish import _clean
+                me = bpy.data.meshes.new("Horns")
+                me.from_pydata([(x,0,z) for x in (-1,0,1) for z in (0,2)], [],
+                               [(0,2,3),(0,3,1),(2,4,5),(2,5,3)])
+                me.update()
+                obj = bpy.data.objects.new("Horns", me)
+                uv = me.uv_layers.new(name="Palette")
+                for loop in uv.data:
+                    loop.uv = (.25, .5)
+                cells = {s: dict(u=u, v_top=0, v_bot=1) for s,u in [("skin", .25), ("horn", .75)]}
+                rule = {"cut":dict(slope=.5, height=1, lower=-1, above="horn", below="skin")}
+                counts = []
+                for _ in range(2):
+                    _clean(obj, cells, rule, set())
+                    counts.append(len(me.vertices))
+                areas = [0., 0.]
+                for f in me.polygons:
+                    horn = me.uv_layers.active.data[f.loop_start].uv.x > .5
+                    areas[int(horn)] += f.area
+                    for i in f.vertices:
+                        x, y, z = me.vertices[i].co
+                        assert (z + .5*abs(x) - 1) * (1 if horn else -1) >= -1e-5
+                Path(job["report"]).write_text(json.dumps(dict(counts=counts, areas=areas)))
+                """))
+            result = blender.run({"studio": str(STUDIO), "report": str(Path(tmp) / "out.json")}, tmp, script)
+            self.assertEqual(*result["counts"])
+            np.testing.assert_allclose(result["areas"], [1.5, 2.5], atol=1e-5)
+
     def test_front_mark_keeps_its_outline_across_a_crease(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "project_mark.py"

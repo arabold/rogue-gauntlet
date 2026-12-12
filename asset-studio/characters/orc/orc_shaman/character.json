@@ -7,7 +7,7 @@
     1.15,
     1.25
   ],
-  "triangle_budget": 7200,
+  "triangle_budget": 7500,
   "roles": {
     "Idle": "Idle_Combat",
     "Walk": "Walking_A",

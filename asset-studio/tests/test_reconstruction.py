@@ -65,7 +65,7 @@ class ConfigCheckTest(unittest.TestCase):
         self.config = json.loads((STUDIO / "characters/nymph/nymph/reconstruction.json").read_text())
 
     def test_the_authored_configs_are_complete(self):
-        for key in ("minotaur/minotaur", "demon/demon", "kobold/kobold", "undead/zombie_walker",
+        for key in ("minotaur/minotaur", "demon/demon", "demon/imp", "kobold/kobold", "undead/zombie_walker",
                     "nymph/nymph", "slime/acid_blob", "bat/giant_bat", "mimic/chest_mimic", "snake/snake", "medusa/medusa",
                     "bosses/forsaken_warden", "orc/orc_spearman", "orc/orc_shaman", "orc/orc_captain",
                     "grasper/sewer_tentacle", "ant/soldier_ant"):
@@ -81,6 +81,15 @@ class ConfigCheckTest(unittest.TestCase):
         self.assertIn("ChestCore", problems)
         self.assertIn("Legs", problems)
         self.assertIn("Unknown", problems)
+
+    def test_detail_rules_reject_unsafe_replacements(self):
+        config = json.loads((STUDIO / "characters/medusa/medusa/reconstruction.json").read_text())
+        config["cleanup"]["Head"]["remove_mark"] = "skin"
+        config["cleanup"]["Head"]["cut"] = {"above": "missing"}
+        config["supports"]["TopEye_L"]["pupil"]["direction"] = [0, 0, 0]
+        problems = " ".join(reconstruction.check_config(config))
+        for message in ("projected mark", "cleanup cut", "invalid pupil"):
+            self.assertIn(message, problems)
 
     def test_gaps_are_named_before_blender_runs(self):
         broken = copy.deepcopy(self.config)

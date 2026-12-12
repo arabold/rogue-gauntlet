@@ -48,7 +48,18 @@
     "foot_tip.l": [0.21, -0.15, 0.04],
     "toe_tip.l": [0.21, -0.28, 0.03]
   },
-  "cleanup": {"LowerJawTorso": {"max_area": 0.0015}, "Pauldron": {"angle": 10}},
+  "cleanup": {
+    "UpperHead": {"cut": {"height": 2.01, "slope": 0.32, "lower": 1.81, "above": "horn", "below": "scale"}, "regions": [{"bounds": [[0, 0.28], [-1, 0], [1.55, 1.79]], "from": ["eye"], "slot": "scale"}]},
+    "LowerJawTorso": {"max_area": 0.0015},
+    "Pauldron": {"angle": 10}
+  },
+  "supports": {
+    "Eye_L": {"host": "UpperHead", "slot": "eye", "center": [0.207, -0.299, 1.699], "radii": [0.048, 0.035, 0.046], "weights": {"head": 1}},
+    "Eye_R": {"host": "UpperHead", "slot": "eye", "center": [-0.207, -0.299, 1.699], "radii": [0.048, 0.035, 0.046], "weights": {"head": 1}},
+    "Nostril_L": {"host": "UpperHead", "slot": "eye", "center": [0.086, -0.615, 1.611], "radii": [0.023, 0.027, 0.022], "weights": {"head": 1}},
+    "Nostril_R": {"host": "UpperHead", "slot": "eye", "center": [-0.086, -0.615, 1.611], "radii": [0.023, 0.027, 0.022], "weights": {"head": 1}}
+  },
+  "contacts": [["UpperHead", "Eye_L"], ["UpperHead", "Eye_R"], ["UpperHead", "Nostril_L"], ["UpperHead", "Nostril_R"]],
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
   "min_island": 6,

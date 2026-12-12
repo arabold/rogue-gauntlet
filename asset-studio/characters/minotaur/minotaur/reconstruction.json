@@ -46,7 +46,7 @@
     "Legs": {"bands": [{"z": [-1, 0.23], "slot": "hoof"}, {"z": [0.23, 2], "slot": "hide"}]},
     "Head": {"max_area": 0.0015, "angle": 10},
     "Pauldron": {"max_area": 0.002},
-    "Belt": {"max_area": 0.003, "protect": ["brass"]},
+    "Belt": {"regions": [{"bounds": [[0, 0.75], [-1, 1], [1.49, 1.8]], "from": ["cloth"], "slot": "leather"}], "protect": ["brass"], "max_area": 0.003},
     "Cuff_L": {"angle": 12}, "Cuff_R": {"angle": 12},
     "Fist_L": {"angle": 12}, "Fist_R": {"angle": 12},
     "Horns": {"angle": 7}

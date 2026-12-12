@@ -215,6 +215,18 @@ def check_config(config):
             problems.append(f"cleanup {name} needs a known part and protected slots")
         if not 0 <= rule.get("max_area", 0) < 1 or not 0 <= rule.get("angle", 0) < 90:
             problems.append(f"cleanup {name} needs a fractional max_area and an angle below 90 degrees")
+        if "remove_mark" in rule and rule["remove_mark"] not in {
+                m["slot"] for m in config.get("front_marks", {}).get(name, [])}:
+            problems.append(f"cleanup {name} can remove only a projected mark")
+        if cut := rule.get("cut"):
+            if ({cut.get("above"), cut.get("below")} - slots
+                    or not vector([cut.get(k) for k in ("height", "slope", "lower")], 3)):
+                problems.append(f"invalid cleanup cut on {name}")
+        for region in rule.get("regions", []):
+            bounds = region.get("bounds", [])
+            if (region.get("slot") not in slots or not region.get("from") or set(region["from"]) - slots
+                    or len(bounds) != 3 or not all(vector(b, 2) and b[0] <= b[1] for b in bounds)):
+                problems.append(f"invalid cleanup region on {name}")
         for band in rule.get("bands", []):
             z = band.get("z")
             if band.get("slot") not in slots or not vector(z, 2) or z[0] >= z[1]:
@@ -222,6 +234,11 @@ def check_config(config):
     supports = config.get("supports", {})
     for name, support in supports.items():
         weights = list(support.get("weights", {}).values())
+        if pupil := support.get("pupil"):
+            direction = pupil.get("direction")
+            if (pupil.get("slot") not in config["palette"] or not vector(direction, 3)
+                    or not any(direction)):
+                problems.append(f"invalid pupil on {name}")
         if (name in parts or name in config.get("props", {}) or support.get("host") not in parts
                 or support.get("slot") not in config["palette"] or not vector(support.get("center"), 3)
                 or not vector(support.get("radii"), 3, positive=True) or not 1 <= len(weights) <= 4

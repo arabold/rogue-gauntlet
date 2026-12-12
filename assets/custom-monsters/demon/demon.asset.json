@@ -49,7 +49,7 @@
     "Melee_Unarmed_Idle"
   ],
   "scale": 1.0,
-  "source_inputs": "39484821c81dccfb5699156917a1950104e0cc09b1ed6f823128668b72c9f704",
+  "source_inputs": "4fce57a52b10b82e4fc8b8601ca5d80b9f9cd4f7e70b8b22c098dc70d7a1fd66",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

@@ -9,7 +9,7 @@ A small mischievous crimson dungeon imp reworked into KayKit proportions with th
 | [Editable rigged Blender source](imp_rigged.blend) | 11 named parts (from 15 Tripo pieces), palette UVs, and 15 humanoid clips |
 | [Godot GLB](../../../../assets/custom-monsters/demon/imp.glb) | Imported model exported at scale `0.68` |
 
-The turnaround was reconstructed with Tripo H3.1 (`v3.1-20260211`, seed 1) using untextured, separate parts; [`provenance.json`](provenance.json) records the inputs. [`reconstruction.json`](reconstruction.json) decimates each part (6,007 triangles total), projects vertical slit pupils onto `Eyes` via `front_marks`, weights the bat wings rigidly to `chest`, and omits the tail so template locomotion/death clips play cleanly without extra bone tracks.
+The turnaround was reconstructed with Tripo H3.1 (`v3.1-20260211`, seed 1) using untextured, separate parts; [`provenance.json`](provenance.json) records the inputs. [`reconstruction.json`](reconstruction.json) decimates each part (6,047 triangles total), replaces the projected pupils with fitted shapes and separates the teeth with a dark mouth crease, weights the bat wings rigidly to `chest`, and omits the tail so template locomotion/death clips play cleanly without extra bone tracks.
 
 Rebuild the source after editing `reconstruction.json` (the Tripo result must be in temporary storage; `reconstruct tripo` recreates it for 40 credits), then review and export it.
 

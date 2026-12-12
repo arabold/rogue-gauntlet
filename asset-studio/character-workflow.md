@@ -72,6 +72,14 @@ Use the [Minotaur recipe](characters/minotaur/minotaur/reconstruction.json) as a
 - **Facial features.** If existing triangles cannot follow the outline, author the shape and its palette slots together. The [Minotaur](characters/minotaur/minotaur/README.md) uses `"face": "minotaur"` to replace the broken snout with a fitted muzzle, recessed nostrils, a mouth crease, eyes and a ring. This fit is specific to its head. Check the front, profile and three-quarter views before and after posing, and include the new parts in `contacts`.
 - **Motion.** Prefer continuous skin across bends. For hollow, overlapping shells, `supports` adds skinned interior volumes. Specify the host mesh, center, radii, palette slot and up to four normalized bone weights. List part pairs in `contacts` to check surface intersection at each integer frame of the exported clips. A contained piece may give a miss. A passing pair can still leave a local hole or poke through armor. Inspect the worst poses on all sides.
 
+### Fitting small features
+
+Use triangle targets as planning guides. The exporter checks the authored `triangle_budget`, so revise that number in `character.json` when reviewed detail justifies it. Check close-ups from both sides and compare the silhouette at game scale.
+
+- For a continuous color boundary crossing triangles, the Kobold's `cleanup.UpperHead.cut` splits faces along mirrored planes. Above `lower`, the boundary follows `z + slope * abs(x) = height`. Choose a cut that clears ears and brows. For existing facets, `cleanup` regions change only the listed source slots within inclusive bounds on absolute X, Y and Z.
+- For fitted eyes, `remove_mark` deletes a separately projected mark by slot. Reserve that slot for the overlay alone. A fitted volume in `supports` follows its specified bones. Its optional `pupil` uses the faces within a cap around a rest-space direction. Medusa's crown eyes follow each snake independently. The Shaman's `socket` setting recesses the front of an insert and slopes it towards the side of the skull.
+- Add contacts between inserts and their hosts. Inspect the visible depth as well as the contact result. A sphere can touch its host and still stand too far forward.
+
 Inspect `candidate.blend` and `cleanup.json` in the temporary folder. Run `reconstruct cleanup minotaur/minotaur --apply` to install the candidate from a fresh pass. Missed contacts block installation. Review the lineup and export separately. Keep the original source under version control because removing a rule cannot undo edits already baked into a saved mesh.
 
 ## Shade with the project's palette approach

@@ -1,11 +1,11 @@
 {
   "key": "minotaur/minotaur",
-  "inputs": "a5bd62a984fb1679e4a7afbdb46d7a033cb18bbaf104ce7aed2ac4a8dea13ba9",
+  "inputs": "092c7c3114684d7ad96d517fea4d95d9e86977104085061cfe9a9b8a1c90ecc1",
   "files": {
-    "model.glb": "002386115110f4126c4c904bf1d493b8bce25bb088868ae3d2ae1f3eba9ca773",
-    "lineup.png": "dd4ec9621de65ba99687aba721dd64214f8207075b339088d49b7514483b9842",
-    "lineup.gif": "6e4b13440ec484cb9ea3cfafbb1ce89c1a7cf2ce197f8b8304bfd3e336f31224",
-    "asset.json": "edfcd6c331d45396394c62698c2a94dab74a657c7ee9bcf0e407a13c85cd7fa7"
+    "model.glb": "965d07f34e7c7b0e9201fa12c16f684285ddd5cca03dcae8277874e524a57d2d",
+    "lineup.png": "2732ed8b0e3af45a11a54fc3e5a5afffe4399823993c97cdc85d7f4d5a5ff48f",
+    "lineup.gif": "865e5372931f5d96643dbf034c4abd196d1c9a0a17fbab1bb9066063597a8925",
+    "asset.json": "8e8687d0fd15a5d7d47557b93b3631b5171a052aa2c97354537613fbcb282fdb"
   },
   "metadata": {
     "engine_import_verified": true
