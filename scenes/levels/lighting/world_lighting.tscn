@@ -3,6 +3,16 @@
 [ext_resource type="Script" path="res://scenes/levels/lighting/WorldLighting.cs" id="1_lighting"]
 [ext_resource type="Environment" path="res://scenes/levels/lighting/game_environment.tres" id="2_environment"]
 
-[node name="WorldLighting" type="WorldEnvironment"]
+[node name="WorldLighting" type="WorldEnvironment" node_paths=PackedStringArray("OverheadLight")]
 environment = ExtResource("2_environment")
 script = ExtResource("1_lighting")
+OverheadLight = NodePath("OverheadLight")
+
+[node name="OverheadLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-90, 0, 0)
+light_energy = 0.12
+light_specular = 0.2
+light_volumetric_fog_energy = 0.0
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 48.0
