@@ -34,7 +34,7 @@ public class EffectPreviewTest
 	public async Task CurseReusesTheItemSurfaceAndHasNoProxyShell()
 	{
 		using var runner = TestFactories.LoadScene(Scene); await TestFactories.AwaitPhysicsFrames(runner, 2);
-		var preview = (ActorItemEffectPreview)runner.Scene(); preview.SelectEffect(7); preview.SetSubject(3);
+		var preview = (ActorItemEffectPreview)runner.Scene(); preview.SelectEffect(7); preview.SelectSubject("Sword");
 		var subject = preview.Stage.GetChild(0);
 		AssertInt(subject.FindChildren("*", "", true, false).OfType<ItemAuraPresenter>().Count()).IsEqual(0);
 		var host = subject.GetChildren().OfType<WorldEffectHost>().Single();
@@ -111,9 +111,9 @@ public class EffectPreviewTest
 	{
 		using var runner = TestFactories.LoadScene(Scene); await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var preview = (ActorItemEffectPreview)runner.Scene();
-		foreach (int subject in new[] { 1, 2 })
+		foreach (string subject in new[] { "Skeleton", "Warden" })
 		{
-			preview.SetSubject(subject); await TestFactories.AwaitPhysicsFrames(runner, 2);
+			preview.SelectSubject(subject); await TestFactories.AwaitPhysicsFrames(runner, 2);
 			var helpers = preview.Stage.GetChild(0).FindChildren("*_Xray", "MeshInstance3D", true, false).OfType<MeshInstance3D>().ToArray();
 			AssertInt(helpers.Length).IsGreater(0);
 			foreach (var helper in helpers)
@@ -156,12 +156,10 @@ public class EffectPreviewTest
 		using var runner = TestFactories.LoadScene(Scene); await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var preview = (ActorItemEffectPreview)runner.Scene();
 		int airAuraIndex = System.Array.FindIndex(preview.Effects, e => e.Id == "air_aura");
-		int playerIndex = preview.Subjects.Keys.ToList().IndexOf("Player");
-		int swordIndex = preview.Subjects.Keys.ToList().IndexOf("Sword");
-		preview.SetSubject(playerIndex); preview.SelectEffect(airAuraIndex);
+		preview.SelectSubject("Player"); preview.SelectEffect(airAuraIndex);
 		AssertInt(preview.InstanceCount).IsEqual(0);
 		AssertBool(string.IsNullOrEmpty(preview.LastResult)).IsFalse();
-		preview.SetSubject(swordIndex);
+		preview.SelectSubject("Sword");
 		AssertInt(preview.InstanceCount).IsEqual(1);
 		AssertString(preview.LastResult).IsEmpty();
 	}
