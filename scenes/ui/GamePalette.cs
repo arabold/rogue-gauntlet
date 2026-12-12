@@ -32,6 +32,10 @@ public static class GamePalette
 	public static Color QualityPoor => Get("quality_poor");
 	public static Color QualityMagic => Get("quality_magic");
 	public static Color QualityRare => Get("quality_rare");
+	public static Color GoldGlint => Get("gold_glint");
+	public static Color GoldShadow => Get("gold_shadow");
+	public static Color GoldEdge => Get("gold_edge");
+	public static Color UiGold => Get("ui_gold");
 	public static Color LootGold => Get("loot_gold");
 
 	public static Color ElementFire => Get("element_fire");

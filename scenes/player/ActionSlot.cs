@@ -100,7 +100,8 @@ public partial class ActionSlot : Node
 
 		double duration = attack?.Duration ?? action.PerformDuration;
 		double delay = refire ? 0 : action.Delay;
-		double cooldown = action.CooldownDuration;
+		// Primary timing belongs entirely to the attack and its recovery animation.
+		double cooldown = SlotIndex == ActionManager.PrimarySlotIndex ? 0 : action.CooldownDuration;
 		if (!double.IsFinite(delay) || !double.IsFinite(duration) || !double.IsFinite(cooldown)
 			|| delay < 0 || duration < 0 || cooldown < 0) return false;
 
@@ -130,7 +131,7 @@ public partial class ActionSlot : Node
 		RemainingTime = TotalDuration;
 		SetProcess(true);
 		if (delay > 0) SetPhysicsProcess(true);
-		SignalBus.EmitCooldownUpdated(SlotIndex, (float)RemainingTime, (float)TotalDuration);
+		PublishCooldown();
 
 		if (delay > 0)
 		{
@@ -209,6 +210,12 @@ public partial class ActionSlot : Node
 
 	private bool IsCurrent(ulong generation) => GodotObject.IsInstanceValid(this) && IsInsideTree() && generation == _generation;
 
+	private void PublishCooldown()
+	{
+		if (SlotIndex == ActionManager.PrimarySlotIndex) return;
+		SignalBus.EmitCooldownUpdated(SlotIndex, (float)RemainingTime, RemainingTime > 0 ? (float)TotalDuration : 0);
+	}
+
 	private void Reset()
 	{
 		IsDelayed = IsPerformingAction = IsOnCooldown = false;
@@ -217,7 +224,7 @@ public partial class ActionSlot : Node
 		_activeLease = ActorActionLease.None;
 		SetProcess(false);
 		SetPhysicsProcess(false);
-		SignalBus.EmitCooldownUpdated(SlotIndex, 0, 0);
+		PublishCooldown();
 	}
 
 	public override void _ExitTree() => _generation++;
@@ -238,7 +245,7 @@ public partial class ActionSlot : Node
 		if (IsDelayed || IsPerformingAction || IsOnCooldown)
 		{
 			RemainingTime = System.Math.Max(RemainingTime - delta, 0);
-			SignalBus.EmitCooldownUpdated(SlotIndex, (float)RemainingTime, (float)TotalDuration);
+			PublishCooldown();
 			if (IsOnCooldown && RemainingTime <= 0)
 			{
 				IsOnCooldown = false;

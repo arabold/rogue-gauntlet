@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Shows the floor map for a single uninterrupted hold during live gameplay.</summary>
+/// <summary>Shows the floor map during live gameplay, held by desktop input or toggled by touch.</summary>
 public partial class FloorMapOverlay : Control
 {
 	[Export] public Level Level { get; set; }
@@ -9,6 +9,7 @@ public partial class FloorMapOverlay : Control
 	private static readonly StringName MapAction = "map_overlay";
 	private static readonly StringName PlayerGroup = "player";
 	private Player _player;
+	private bool _touchOpened;
 
 	public override void _Ready()
 	{
@@ -23,19 +24,33 @@ public partial class FloorMapOverlay : Control
 		if (Visible)
 		{
 			if (!input.IsAction(MapAction)) return;
-			if (input.IsActionReleased(MapAction)) HideOverlay();
+			if (!_touchOpened && input.IsActionReleased(MapAction)) HideOverlay();
 			GetViewport().SetInputAsHandled();
 			return;
 		}
 
 		// Not an exact match: the map must open while a modifier such as walk's Shift is held.
-		if (!input.IsActionPressed(MapAction)
-			|| GetTree().GetFirstNodeInGroup(PlayerGroup) is not Player player || !CanShowFor(player)) return;
+		if (input.IsActionPressed(MapAction) && TryShowOverlay(touch: false))
+			GetViewport().SetInputAsHandled();
+	}
+
+	/// <summary>Toggles the same live floor map used by the desktop binding.</summary>
+	public void ToggleFromHud()
+	{
+		if (Visible) HideOverlay();
+		else TryShowOverlay(touch: true);
+	}
+
+	private bool TryShowOverlay(bool touch)
+	{
+		if (Map == null || GetTree().GetFirstNodeInGroup(PlayerGroup) is not Player player || !CanShowFor(player))
+			return false;
+		_touchOpened = touch;
 		_player = player;
 		PresentMap(0, refreshMarkers: true);
 		Show();
 		SetProcess(true);
-		GetViewport().SetInputAsHandled();
+		return true;
 	}
 
 	public override void _Process(double delta)
@@ -58,7 +73,7 @@ public partial class FloorMapOverlay : Control
 
 	public override void _Notification(int what)
 	{
-		if (what == NotificationPaused || what == NotificationWMWindowFocusOut) HideOverlay();
+		if (what == NotificationPaused || what == NotificationWMWindowFocusOut || what == NotificationApplicationPaused) HideOverlay();
 	}
 
 	private bool CanShowFor(Player player) =>

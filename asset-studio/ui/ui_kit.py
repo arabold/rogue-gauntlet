@@ -521,6 +521,11 @@ def icon_shapes(c):
         'dodge': union([poly(c, [(14, 20), (44, 48), (14, 76), (26, 48)], 3), poly(c, [(46, 20), (76, 48), (46, 76), (58, 48)], 3)]),
         'bolt': union([capsule(c, (28, 68), (64, 32), 4.5), poly(c, [(80, 16), (56, 27), (69, 40)], 2.5),
                        poly(c, [(29, 67), (13, 63), (17, 55), (37, 59)], 2), poly(c, [(29, 67), (33, 83), (41, 79), (37, 59)], 2)]),
+        'map': cut(poly(c, [(14, 26), (36, 18), (60, 26), (82, 18), (82, 70), (60, 78), (36, 70), (14, 78)], 3),
+                   union([rect(c, 34, 16, 37, 80, 1), rect(c, 59, 16, 62, 80, 1)])),
+        'pouch': union([disc(c, 48, 58, 24), poly(c, [(32, 22), (64, 22), (54, 39), (66, 55), (30, 55), (42, 39)], 3)]),
+        'secondary': union([capsule(c, (22, 62), (65, 26), 5), capsule(c, (36, 76), (79, 40), 5)]),
+        'menu': union([rect(c, 16, y, 80, y + 8, 3) for y in (18, 44, 70)]),
     }
 
 
@@ -530,7 +535,7 @@ def icons(out):
     for index, (name, shape) in enumerate(icon_shapes(c).items()):
         c.rgba[:] = 0
         shape = rough(c, shape, 100 + index, amount=0.18)
-        if name in ('hand', 'dodge'):
+        if name in ('hand', 'dodge', 'map', 'pouch', 'secondary', 'menu'):
             drop_shadow(c, shape, offset=3, spread=4, opacity=0.5)
             raised(c, shape, 5, GOLD_DARK, GOLD_LIGHT, outline=2.2)
         else:

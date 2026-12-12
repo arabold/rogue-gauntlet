@@ -20,6 +20,12 @@ public partial class GameCameraProfile : Resource
 	/// <summary>Visible height of the orthographic view, in metres.</summary>
 	[Export] public float Size { get; set; } = 20;
 
+	/// <summary>Show the hero closer on small displays without changing desktop framing.</summary>
+	[Export] public float TouchSize { get; set; } = 16;
+
+	/// <summary>Ignore incidental twist during a pinch until the fingers turn deliberately.</summary>
+	[Export(PropertyHint.Range, "0,45,1")] public float TwistThresholdDegrees { get; set; } = 10;
+
 	[Export] public float MinSize { get; set; } = 10;
 	[Export] public float MaxSize { get; set; } = 32;
 

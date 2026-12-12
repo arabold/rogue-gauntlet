@@ -49,6 +49,21 @@ public class ConstantScreenSize3DTest
 				AssertBool(visuals[i].GlobalPosition.IsEqualApprox(anchors[i])).IsTrue();
 			AssertFloat(Gap()).IsEqualApprox(gap, 0.01f);
 		}
+		Window root = viewport.GetTree().Root;
+		float original = root.ContentScaleFactor;
+		try
+		{
+			root.ContentScaleFactor = original * 1.35f;
+			await Frame(viewport);
+			await Frame(viewport);
+			AssertFloat(ProjectedWidth(camera, prompt, 256 * prompt.PixelSize)).IsEqualApprox(widths[0] * 1.35f, 0.01f);
+			AssertFloat(ProjectedWidth(camera, health, 256 * health.PixelSize)).IsEqualApprox(widths[1] * 1.35f, 0.01f);
+			AssertFloat(ProjectedWidth(camera, title, 100 * title.PixelSize)).IsEqualApprox(widths[2] * 1.35f, 0.01f);
+			AssertFloat(Gap()).IsEqualApprox(gap * 1.35f, 0.01f);
+		}
+		finally { root.ContentScaleFactor = original; }
+		await Frame(viewport);
+		await Frame(viewport);
 		AssertVector(title.Scale).IsEqual(new Vector3(0.8f, 0.8f, 0.8f));
 	}
 
