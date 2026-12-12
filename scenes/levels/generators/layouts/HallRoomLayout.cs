@@ -85,7 +85,7 @@ public abstract partial class HallRoomLayout : RoomLayoutStrategy
 			{
 				room = context.Pool.CreateFrom(headline ?? Weighted.PickBalanced(available, context.Pool.WeightOf, def => uses.GetValueOrDefault(def), rng), rng, options);
 			}
-			catch (InvalidOperationException)
+			catch (RoomFitException)
 			{
 				failures++;
 				continue;

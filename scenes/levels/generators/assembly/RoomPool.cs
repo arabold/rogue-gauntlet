@@ -103,6 +103,9 @@ public partial class RoomPool : Resource
 	public RoomCluster CreateStandardRoom(RandomNumberGenerator rng, Func<RoomDefinition, int> getUses = null, RoomAssemblyOptions options = null) =>
 		Assemble(Rooms, "room", rng, getUses, options);
 
+	/// <summary>Lets the active layout release unplaced clusters if a later room fails to assemble.</summary>
+	internal event Action<RoomCluster> ClusterCreated;
+
 	/// <summary>Assembles an explicit <paramref name="definition"/> in this pool's realm context.</summary>
 	public RoomCluster CreateFrom(RoomDefinition definition, RandomNumberGenerator rng, RoomAssemblyOptions options = null)
 	{
@@ -112,10 +115,12 @@ public partial class RoomPool : Resource
 		// The look and motifs the pool resolves for the definition apply unless the caller names its own.
 		if (resolved.Look == null) resolved = resolved with { Look = LookOf(definition), Contrast = ContrastOf(definition) };
 		if (resolved.Motifs == null) resolved = resolved with { Motifs = MotifsOf(definition) };
-		return RoomAssembler.AssembleCluster(definition, seed, resolved, this);
+		var cluster = RoomAssembler.AssembleCluster(definition, seed, resolved, this);
+		ClusterCreated?.Invoke(cluster);
+		return cluster;
 	}
 
-	/// <summary>A selected definition must succeed: substituting another room would hide broken authoring.</summary>
+	/// <summary>A random slot may try another eligible definition on a failed fit. Explicit requests and authoring errors stay strict.</summary>
 	private RoomCluster Assemble(
 		RoomDefinition[] definitions,
 		string slot,
@@ -125,12 +130,28 @@ public partial class RoomPool : Resource
 	{
 		if (definitions.Length == 0 || definitions.Any(def => def == null))
 			throw new InvalidOperationException($"Room pool: assign every {slot} entry{(Look == null ? "" : $" for the {Look} look")}.");
-		// Per-floor limits narrow the choice; a slot never goes unfilled because of them.
+		// A branch can require more doors than a narrow room can support. Apply that
+		// constraint before the soft per-floor limits, so relaxing a cap never loses it.
+		if (options?.MinDoorways is int required)
+		{
+			definitions = [.. definitions.Where(def => def is not RoomType type || type.MaxDoorways >= required)];
+			if (definitions.Length == 0) throw new RoomFitException($"No {slot} supports {required} required doorways.");
+		}
 		var offered = Available(definitions, getUses);
 		if (offered.Count == 0) offered = [.. definitions];
-		var definition = getUses == null
-			? Weighted.Pick(offered, WeightOf, rng)
-			: Weighted.PickBalanced(offered, WeightOf, getUses, rng);
-		return CreateFrom(definition, rng, options);
+		while (true)
+		{
+			var definition = getUses == null
+				? Weighted.Pick(offered, WeightOf, rng)
+				: Weighted.PickBalanced(offered, WeightOf, getUses, rng);
+			try
+			{
+				return CreateFrom(definition, rng, options);
+			}
+			catch (RoomFitException) when (offered.Count > 1)
+			{
+				offered.Remove(definition);
+			}
+		}
 	}
 }

@@ -50,13 +50,14 @@ public abstract partial class RoomLayoutStrategy : Resource
 	protected static RoomCluster CreateBalancedRoom(FloorBuildContext context, Dictionary<RoomDefinition, int> uses, RoomAssemblyOptions options = null)
 	{
 		options ??= context.Profile?.CreateRoomOptions();
-		if (context.Headline?.Take(uses) is { } headline)
+		if (context.Headline?.Take(uses) is { } headline
+			&& (headline is not RoomType type || options?.MinDoorways is not int required || type.MaxDoorways >= required))
 		{
 			try
 			{
 				return context.Pool.CreateFrom(headline, context.Rng, options);
 			}
-			catch (InvalidOperationException)
+			catch (RoomFitException)
 			{
 				// A headline that cannot be assembled with these options gives way to an ordinary room.
 			}

@@ -9,9 +9,36 @@ using static GdUnit4.Assertions;
 
 /// <summary>The production room pool: every type drawable, seeded replay, and the actual first three floors it builds.</summary>
 [TestSuite, RequireGodotRuntime]
-public class GarrisonRoomPoolTest
+public partial class GarrisonRoomPoolTest
 {
 	private const string Preset = TestFactories.RoomPoolPath;
+
+	/// <summary>Force a spatial failure after an entrance has already been allocated.</summary>
+	private sealed partial class CrowdedFirstLayout : PackedRoomLayout
+	{
+		public Room RejectedEntrance { get; private set; }
+
+		public override FloorPlan GenerateLayout(MapData map, FloorBuildContext context)
+		{
+			if (RejectedEntrance is null)
+			{
+				RejectedEntrance = context.Pool.CreateEntrance(context.Rng).PrimaryRoom;
+				throw new RoomFitException("No space for the next room.");
+			}
+			return base.GenerateLayout(map, context);
+		}
+	}
+
+	[TestCase]
+	public async Task AnExhaustedRoomReleasesThePartialLayoutAndRetriesTheFloor()
+	{
+		var layout = new CrowdedFirstLayout();
+		var (runner, generator) = await TestFactories.LoadGenerator(layout);
+		using var cleanup = runner;
+		generator.GenerateMap();
+		AssertBool(GodotObject.IsInstanceValid(layout.RejectedEntrance)).IsFalse();
+		AssertBool(generator.Floor.Arrival != null && generator.Floor.Descent != null).IsTrue();
+	}
 
 	/// <summary>Every room type in the pool can be drawn: some realm's view holds it, only realms it is tagged for do, and its weight is positive.</summary>
 	[TestCase]

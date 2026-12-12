@@ -268,7 +268,7 @@ public partial class LinearRoomLayout : RoomLayoutStrategy
 					return true;
 				}
 			}
-			catch (InvalidOperationException)
+			catch (RoomFitException)
 			{
 				cluster?.Free();
 				cluster = null;
@@ -313,7 +313,7 @@ public partial class LinearRoomLayout : RoomLayoutStrategy
 			{
 				sidearm = context.Pool.CreateFrom(def, rng, opts);
 			}
-			catch (InvalidOperationException)
+			catch (RoomFitException)
 			{
 				sidearm?.Free();
 				continue;

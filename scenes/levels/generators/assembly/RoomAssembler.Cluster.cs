@@ -66,7 +66,7 @@ public static partial class RoomAssembler
 			var candidates = CandidateDefinitions(member, pool, options.Look, minDoorways, maxDoorways);
 			if (candidates.Count == 0)
 			{
-				throw new InvalidOperationException($"RoomGroup {group.Id} seed {seed}: member {i} ({member.SlotId}) has no matching definitions.");
+				throw new RoomFitException($"RoomGroup {group.Id} seed {seed}: member {i} ({member.SlotId}) has no matching definitions.");
 			}
 			memberSpecs[i] = (candidates, minDoorways, maxDoorways);
 			failedDefs[i] = [];
@@ -120,7 +120,7 @@ public static partial class RoomAssembler
 						ulong memberSeed = GenerationRandom.DeriveSeed(seed, $"{group.Id}:member:{attempt}", i.ToString());
 						child = AssembleCluster(selected, memberSeed, memberOptions, pool);
 					}
-					catch (InvalidOperationException ex)
+					catch (RoomFitException ex)
 					{
 						failedDefs[i].Add(selected);
 						lastFailure = ex.Message;
@@ -192,7 +192,7 @@ public static partial class RoomAssembler
 			}
 		}
 
-		throw new InvalidOperationException($"RoomGroup {group.Id} seed {seed}: failed after {group.Attempts} attempts; last: {lastFailure}.");
+		throw new RoomFitException($"RoomGroup {group.Id} seed {seed}: failed after {group.Attempts} attempts; last: {lastFailure}.");
 	}
 
 	private static List<ClusterMember> TagMembers(IReadOnlyList<ClusterMember> members, RoomGroupMember spec)

@@ -167,7 +167,21 @@ public partial class MapGenerator : Node3D
 		var headline = CurrentRealmFloor?.Headline;
 		var goal = AttemptGoal();
 		var context = new FloorBuildContext(_realmRooms, CurrentProfile, Floor.Encounter, RoomBudget, _random.Layout, new HeadlineSlot(headline), goal);
-		var plan = CurrentProfile.Layout.GenerateLayout(Map, context);
+		// Until a plan is returned, the layout owns unparented rooms, including any it
+		// has already placed. Free is idempotent for clusters the layout rejected itself.
+		var created = new List<RoomCluster>();
+		_realmRooms.ClusterCreated += created.Add;
+		FloorPlan plan;
+		try
+		{
+			plan = CurrentProfile.Layout.GenerateLayout(Map, context);
+		}
+		catch
+		{
+			foreach (var cluster in created) cluster.Free();
+			throw;
+		}
+		finally { _realmRooms.ClusterCreated -= created.Add; }
 		if (headline != null && !plan.Placements.Any(placed => (placed.Cluster.Definition ?? placed.Cluster.PrimaryRoom?.Type) == headline))
 			GD.Print($"No room for the headline {headline.Id} on this layout attempt.");
 		if (CurrentGauntlet != null && goal == null) GD.Print($"No room for the gauntlet {CurrentGauntlet.Id}; this attempt goes without it.");
@@ -1036,7 +1050,13 @@ public partial class MapGenerator : Node3D
 		CurrentProfile.ValidateOrThrow();
 
 		// Step 1: Generate random rooms
-		var plan = GenerateRooms();
+		FloorPlan plan;
+		try { plan = GenerateRooms(); }
+		catch (RoomFitException error)
+		{
+			GD.Print($"Layout attempt {GenerationAttempt + 1}: {error.Message}");
+			return false;
+		}
 		await renderFrame();
 		if (plan.Placements.Count == 0) return false;
 
