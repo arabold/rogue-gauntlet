@@ -186,5 +186,8 @@ MovementComponent = NodePath("../MovementComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 
+[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dash")]
+Dash = NodePath("../DashComponent")
+
 [editable path="Pivot/Model"]
 [editable path="Pivot/TransformedModel"]

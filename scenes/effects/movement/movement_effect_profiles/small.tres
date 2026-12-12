@@ -14,5 +14,4 @@ RunPuffCount = 1
 StopPuffCount = 3
 DashPuffCount = 5
 ParticleCapacity = 32
-StreakWidth = 0.18
-StreakLifetime = 0.1
+StreakLifetime = 0.2

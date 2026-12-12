@@ -14,5 +14,4 @@ RunPuffCount = 3
 StopPuffCount = 7
 DashPuffCount = 9
 ParticleCapacity = 96
-StreakWidth = 0.5
 StreakLifetime = 0.16

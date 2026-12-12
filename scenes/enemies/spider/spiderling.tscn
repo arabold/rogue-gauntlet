@@ -139,7 +139,8 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 1.4
 
-[node name="MovementEffectsComponent" parent="."]
+[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dash")]
+Dash = NodePath("../DashComponent")
 Profile = ExtResource("movement_profile")
 
 [node name="DashComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
