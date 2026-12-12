@@ -10,7 +10,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Regression tests for staircase spawning and arrival/load behavior:
-/// 1) Entering a floor on <c>stairs_up.tscn</c> walks forward down the stairs toward Landing in a single smooth walk without triggering <c>UpTransitionTrigger</c>.
+/// 1) Entering a floor on <c>stairs_up.tscn</c> spawns the hero facing Landing and walks forward down the stairs toward it in a single smooth walk without triggering <c>UpTransitionTrigger</c>.
 /// 2) Restoring an arrival save at the spawn point inside <c>UpTransitionTrigger</c> leaves the player completely still with no <see cref="StairAutoWalk"/>.
 /// </summary>
 [TestSuite]
@@ -59,6 +59,11 @@ public class StairAutoWalkTest
 		// 2. Simulating LoadGame from the arrival save: restore the player at the spawn point inside UpTransitionTrigger.
 		SaveGame arrivalSave = SaveService.Load(1);
 		AssertObject(arrivalSave?.Player).IsNotNull();
+		// The arrival save captures the hero as spawned: facing off the stairs toward the landing, not up into them.
+		var savedRotation = arrivalSave.Player.Rotation;
+		Vector3 spawnFacing = Basis.FromEuler(new Vector3(savedRotation.X, savedRotation.Y, savedRotation.Z)) * Vector3.Forward;
+		Vector3 towardLanding = ((landingPos - startPos) with { Y = 0f }).Normalized();
+		AssertFloat(spawnFacing.Dot(towardLanding)).IsGreater(0.99f);
 		PlayerSaveCodec.Apply(entered, arrivalSave.Player);
 		SignalBus.EmitPlayerSpawned(entered);
 

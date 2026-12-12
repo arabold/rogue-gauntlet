@@ -78,7 +78,6 @@ public partial class SpawnPoint : Node3D
 		var scene = Scenes[rng.RandiRange(0, Scenes.Count - 1)];
 		var node = scene.Instantiate<Node3D>();
 		node.GlobalTransform = GlobalTransform;
-		node.Rotate(Vector3.Up, Mathf.DegToRad(180)); // FIXME: Why?
 
 		if (!string.IsNullOrEmpty(PersistentId))
 		{
