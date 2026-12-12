@@ -95,10 +95,11 @@ public partial class RunMenu : Control
 	}
 
 	/// <summary>Keep the fixed inventory grids between the tab bar and prompts. Reclaim the
-	/// desktop page margins before shrinking the grid, leaving the popup at full touch scale.</summary>
+	/// desktop page margins before shrinking the grid, leaving the popup at full touch scale.
+	/// The pages start below the header band's scallops, so their headings stay readable.</summary>
 	private void FitItemPages()
 	{
-		const float header = 100, footer = 84;
+		const float header = 128, footer = 84;
 		if (Size.X <= 0 || Size.Y <= header + footer) return;
 		float scale = Mathf.Min(1f, Mathf.Min(Size.X / 1720f, (Size.Y - header - footer) / 768f));
 		Fit(GearTab);
