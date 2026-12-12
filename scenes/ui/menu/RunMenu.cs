@@ -95,10 +95,11 @@ public partial class RunMenu : Control
 	}
 
 	/// <summary>Keep the fixed inventory grids between the tab bar and prompts. Reclaim the
-	/// desktop page margins before shrinking the grid, leaving the popup at full touch scale.</summary>
+	/// desktop page margins before shrinking the grid, leaving the popup at full touch scale.
+	/// The pages start below the header band's scallops, so their headings stay readable.</summary>
 	private void FitItemPages()
 	{
-		const float header = 100, footer = 84;
+		const float header = 128, footer = 84;
 		if (Size.X <= 0 || Size.Y <= header + footer) return;
 		float scale = Mathf.Min(1f, Mathf.Min(Size.X / 1720f, (Size.Y - header - footer) / 768f));
 		Fit(GearTab);
@@ -108,7 +109,10 @@ public partial class RunMenu : Control
 
 		void Fit(RunMenuTab tab)
 		{
+			// Placed by its top-left corner, the page must grow right and down. The scenes' full-rect preset grows
+			// both ways, and since Godot 4.8 setting Size honours that: the page grew from its centre, off the screen.
 			tab.SetAnchorsPreset(LayoutPreset.TopLeft);
+			tab.GrowHorizontal = tab.GrowVertical = GrowDirection.End;
 			tab.Scale = Vector2.One * scale;
 			tab.Position = new Vector2(0, header - 176 * scale);
 			tab.Size = new Vector2(Size.X, Size.Y - header - footer) / scale + new Vector2(0, 312);
