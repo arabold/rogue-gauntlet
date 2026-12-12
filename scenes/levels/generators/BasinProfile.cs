@@ -12,7 +12,8 @@ public enum BasinKind
 
 /// <summary>
 /// Data-driven visual and ecological recipe for an open-basin floor plan (underground lake or molten lava sea):
-/// liquid shore pieces, bridge pieces, island floor material, optional water-monster habitat, and open-island props.
+/// liquid shore pieces, bridge pieces, island floor material, optional water-monster habitat, open-island props and
+/// optional eruptions over the open liquid.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -46,6 +47,10 @@ public partial class BasinProfile : Resource
 	[ExportGroup("Island Dressing")]
 	[Export] public Prop[] IslandProps { get; set; } = [];
 	[Export(PropertyHint.Range, "0,0.4,0.01")] public float IslandPropDensity { get; set; } = 0.08f;
+
+	[ExportGroup("Ambience")]
+	/// <summary>A <see cref="LavaEruptions"/> scene that spits molten blobs out of the open lava; unassigned, the basin lies still.</summary>
+	[Export] public PackedScene Eruptions { get; set; }
 
 	public string[] LiquidItems(BasinPieceKind kind) => kind switch
 	{

@@ -36,7 +36,7 @@ FAMILIES = {
 
 # Which files show which family, by path pattern from the project root.
 FAMILY_FILES = {
-	"fire": [r"^scenes/magic/(fire|fireball)/", r"^scenes/effects/world/burning/", r"staff_muzzle_burst_fire",
+	"fire": [r"^scenes/magic/(fire|fireball)/", r"^scenes/effects/world/burning/", r"^scenes/effects/lava/", r"staff_muzzle_burst_fire",
 		r"item_aura/fire_aura", r"magic_missile(_impact)?_fire", r"crystals/crystal_fire", r"fletching_fire",
 		r"clouds/fire_smoke"],
 	"water": [r"^scenes/magic/water/", r"^scenes/effects/world/(chilled|frozen)/", r"staff_muzzle_burst_frost",

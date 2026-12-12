@@ -121,6 +121,67 @@ public class BasinFloorTest
 		AssertBool(level.Discovery.CanSeeAcross(shorePairA.Value, shorePairB.Value)).IsTrue();
 	}
 
+	/// <summary>
+	/// Lava spits blobs only out of open lava the hero has explored, never next to a shore or bridge, and keeps at most its
+	/// cap of blobs, and so of lights, in flight.
+	/// </summary>
+	[TestCase]
+	public async Task LavaEruptsFromExploredOpenLavaWithinItsLightBudget()
+	{
+		var lavaProfile = TestFactories.Load<FloorProfile>(LavaIslandsProfilePath);
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var _ = runner;
+		TestFactories.Regenerate(level, 5200u, 24u, lavaProfile);
+
+		var map = level.Floor.Map;
+		var lava = level.MapGenerator.FloorContent.GetNode<LavaEruptions>("LavaEruptions");
+		Vector3[] sites = lava.Sites;
+		AssertInt(sites.Length).OverrideFailureMessage("The lava lake has no open lava to erupt from.").IsGreater(0);
+		AssertArray(sites.Where(site => !IsOpenLava(map, site)).ToArray())
+			.OverrideFailureMessage("An eruption site borders a shore or bridge.").IsEmpty();
+
+		Vector3 view = sites[sites.Length / 2];
+		var camera = TestFactories.AddToSceneTree(new Camera3D { Current = true, PhysicsInterpolationMode = Node.PhysicsInterpolationModeEnum.Off });
+		camera.LookAtFromPosition(view + new Vector3(0, 12, 9), view);
+
+		var blobs = new HashSet<(ulong Id, Vector3 Launch)>();
+		var strays = new List<Vector3>();
+		int mostInFlight = 0;
+		bool Watch(int wanted)
+		{
+			var flying = lava.GetChildren().OfType<LavaEruption>().ToList();
+			mostInFlight = Mathf.Max(mostInFlight, flying.Count);
+			foreach (var blob in flying)
+			{
+				if (!blobs.Add((blob.GetInstanceId(), blob.Launch))) continue;
+				if (!IsOpenLava(map, blob.Launch)) strays.Add(blob.Launch);
+				if (!IsOpenLava(map, blob.Landing)) strays.Add(blob.Landing);
+			}
+			return blobs.Count >= wanted;
+		}
+
+		// The fog still hides the lake: it lies still.
+		ulong fogged = Engine.GetPhysicsFrames() + 3u * (ulong)Engine.PhysicsTicksPerSecond;
+		await TestFactories.AwaitPhysicsUntil(runner, () => Watch(1) || Engine.GetPhysicsFrames() >= fogged);
+		AssertInt(blobs.Count).OverrideFailureMessage("Lava erupted under the fog.").IsEqual(0);
+
+		level.Discovery.RevealAll();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Watch(4), 15);
+		AssertArray(strays.ToArray()).OverrideFailureMessage("A blob left or landed off open lava.").IsEmpty();
+		AssertInt(mostInFlight).OverrideFailureMessage("More blobs, and lights, flew at once than the cap allows.")
+			.IsLessEqual(lava.MaxLive);
+	}
+
+	/// <summary>Whether <paramref name="point"/> lies in a lava tile ringed by lava on all eight sides.</summary>
+	private static bool IsOpenLava(MapData map, Vector3 point)
+	{
+		Vector2I tile = map.WorldToTile(point);
+		for (int x = -1; x <= 1; x++)
+		for (int z = -1; z <= 1; z++)
+			if (!map.IsWithinBounds(tile.X + x, tile.Y + z) || !map.IsBasin(tile.X + x, tile.Y + z)) return false;
+		return true;
+	}
+
 	private static void AssertBasinFloorContracts(Level level, BasinKind expectedKind, string label)
 	{
 		var generator = level.MapGenerator;

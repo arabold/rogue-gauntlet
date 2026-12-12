@@ -1,8 +1,11 @@
 using Godot;
 using System.Collections.Generic;
 
-/// <summary>Owns instance-local shader fades and light timing for a composed visual scene.</summary>
-public partial class VisualEffectTimeline : Node
+/// <summary>
+/// Owns instance-local shader fades and light timing for a composed visual scene. A scene spawned through
+/// <see cref="ScenePool"/> returns there on completion and replays from the start on its next spawn.
+/// </summary>
+public partial class VisualEffectTimeline : Node, IPooledNode
 {
 	private static readonly StringName ProgressKey = "progress";
 	private static readonly StringName EffectFadeKey = "effect_fade";
@@ -23,7 +26,8 @@ public partial class VisualEffectTimeline : Node
 	[Export] public Curve LightCurve { get; set; }
 	/// <summary>Optional flicker on the timeline lights, such as a soft flame waver or a hard electric strobe.</summary>
 	[Export] public FlickerProfile FlickerProfile { get; set; }
-	/// <summary>Composed effects may keep their root until independently fading children finish.</summary>
+	/// <summary>Frees (or returns to the pool) the effect's root on completion; composed effects may keep their root until
+	/// independently fading children finish.</summary>
 	[Export] public bool FreeOnCompletion { get; set; } = true;
 	/// <summary>Stop assigned particle emitters automatically once fade-out begins.</summary>
 	[Export] public bool StopEmittersOnFadeOut { get; set; }
@@ -85,6 +89,25 @@ public partial class VisualEffectTimeline : Node
 		_lightEnergy = new float[Lights.Length];
 		for (int i = 0; i < Lights.Length; i++) _lightEnergy[i] = Lights[i].LightEnergy;
 		SetVisual(0, 0);
+	}
+
+	/// <summary>Rewinds to the start, dark, so the reused effect plays again once its spawner has configured it.</summary>
+	public void OnSpawnedFromPool()
+	{
+		if (_materials.Length != Surfaces.Length || _particleMaterials.Length != Emitters.Length) return;
+		_delay = 0;
+		Elapsed = Progress = Opacity = 0;
+		Started = _flash = _emittersStoppedOnFadeOut = false;
+		if (_deferredEmitters.Length == Emitters.Length)
+			foreach (var emitter in Emitters) emitter.Emitting = false;
+		SetVisual(0, 0);
+		SetProcess(true);
+	}
+
+	public void OnDespawnedToPool()
+	{
+		foreach (var emitter in Emitters)
+			if (IsInstanceValid(emitter)) emitter.Emitting = false;
 	}
 
 	/// <summary>Applies a cast-local boundary to every compatible shader surface.</summary>
@@ -157,8 +180,11 @@ public partial class VisualEffectTimeline : Node
 		}
 		if (!Sustained && Progress >= 1)
 		{
-			if (FreeOnCompletion) GetParent().QueueFree();
-			else SetProcess(false);
+			SetProcess(false);
+			if (!FreeOnCompletion) return;
+			Node root = GetParent();
+			if (ScenePool.IsTracked(root)) ScenePool.Despawn(root);
+			else root.QueueFree();
 		}
 	}
 }
