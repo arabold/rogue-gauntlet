@@ -72,6 +72,21 @@ public partial class CombatDisplayTool : DebugTool
 		}
 	} = true;
 
+	/// <summary>
+	/// Ground warnings on plain monster swings as well, which the game leaves to their wind-up
+	/// (<see cref="AttackController.WarnsPlainSwings"/>).
+	/// </summary>
+	[Export]
+	public bool PlainSwingWarningsEnabled
+	{
+		get;
+		set
+		{
+			field = value;
+			ApplyToScene();
+		}
+	}
+
 	/// <summary>Runs the game at a quarter of the speed it had when slow motion was turned on.</summary>
 	[Export]
 	public bool SlowMotionEnabled
@@ -90,7 +105,8 @@ public partial class CombatDisplayTool : DebugTool
 	private Action _stopWatching;
 
 	/// <summary>Whether actors need this tool's settings: only while one differs from the game's.</summary>
-	private bool OverridesActors => DebugMeshesEnabled || HurtboxesEnabled || !EffectsEnabled || !MovementEffectsEnabled || !CameraShakeEnabled;
+	private bool OverridesActors => DebugMeshesEnabled || HurtboxesEnabled || !EffectsEnabled || !MovementEffectsEnabled || !CameraShakeEnabled
+		|| PlainSwingWarningsEnabled;
 
 	public override void _EnterTree() => ApplySlowMotion();
 
@@ -117,6 +133,7 @@ public partial class CombatDisplayTool : DebugTool
 		AddToggle(menu, "Hit effects", () => EffectsEnabled, value => EffectsEnabled = value);
 		AddToggle(menu, "Movement effects", () => MovementEffectsEnabled, value => MovementEffectsEnabled = value);
 		AddToggle(menu, "Camera shake", () => CameraShakeEnabled, value => CameraShakeEnabled = value);
+		AddToggle(menu, "Plain swing warnings", () => PlainSwingWarningsEnabled, value => PlainSwingWarningsEnabled = value);
 		AddToggle(menu, "Slow motion", () => SlowMotionEnabled, value => SlowMotionEnabled = value);
 		menu.AddSeparator();
 		AddToggle(menu, "Combat logs", () => GameDebug.CombatLogsEnabled, value => GameDebug.CombatLogsEnabled = value);
@@ -162,6 +179,7 @@ public partial class CombatDisplayTool : DebugTool
 			case AttackController attackController:
 				attackController.DebugDrawEnabled = DebugMeshesEnabled;
 				attackController.EffectsEnabled = EffectsEnabled;
+				attackController.WarnsPlainSwings = PlainSwingWarningsEnabled;
 				break;
 			case HurtBoxComponent hurtBox:
 				hurtBox.DebugDrawEnabled = HurtboxesEnabled;

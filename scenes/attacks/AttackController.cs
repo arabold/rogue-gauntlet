@@ -79,6 +79,12 @@ public partial class AttackController : Node, IParryInterruptible
 	[Export] public PackedScene DefaultProjectileScene { get; set; }
 	[Export] public bool DebugDrawEnabled { get; set; } = false;
 	public static bool GlobalDebugDrawEnabled { get; set; } = false;
+	/// <summary>
+	/// Whether a plain swing (<see cref="IsPlainSwing"/>) draws its ground warning. Off by default: its reach shows in the
+	/// attacker's body, so it is read from its wind-up, and only heavy, unblockable, all-around, charging and aimed attacks
+	/// and spells warn on the ground, where the warning tells something the body cannot.
+	/// </summary>
+	[Export] public bool WarnsPlainSwings { get; set; }
 
 	/// <summary>
 	/// Maximum distance a melee attack will auto-turn the actor toward a target ("aim assist"), so a
@@ -229,7 +235,8 @@ public partial class AttackController : Node, IParryInterruptible
 		// A spell warns as the spell strikes, whatever cast plays it; weapon attacks as their delivery reaches.
 		_warning = attack.Spell is { } release ? release.Spell?.Warning(release.Context.Power.Level) ?? default
 			: def.IsRanged ? AttackWarning.Aimed(def.Range, def.AimingAngle)
-			: def.MeleeContact.Warning();
+			: WarnsPlainSwings || !IsPlainSwing(def) ? def.MeleeContact.Warning()
+			: default;
 		_lane = null;
 		_currentHit = hit;
 		_targetMask = targetMask;
@@ -269,6 +276,13 @@ public partial class AttackController : Node, IParryInterruptible
 	private static string TraceDelivery(PreparedAttack attack) => attack.Spell != null
 		? attack.Spell.Spell?.Delivery?.ToString() ?? "None"
 		: (attack.Definition.IsRanged ? DamageDeliveryKind.Projectile : DamageDeliveryKind.DirectMelee).ToString();
+
+	/// <summary>
+	/// An ordinary blow whose reach the attacker's own body shows: a guardable melee swing that neither travels nor strikes
+	/// all around it.
+	/// </summary>
+	private static bool IsPlainSwing(AttackDefinition def) => !def.IsRanged && !def.Travels
+		&& def.ThreatTier == AttackThreatTier.Normal && def.MeleeContact.Volume != MeleeVolume.Radial;
 
 	/// <summary>
 	/// Cancels any active attack and cleans up active hitboxes.
