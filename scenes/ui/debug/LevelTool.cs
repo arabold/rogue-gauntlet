@@ -110,7 +110,7 @@ public partial class LevelTool : DebugTool
 	public void RestartLevel()
 	{
 		GameSession.Instance?.ResetCurrentLevelDebugState();
-		GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
+		GameSession.Instance?.ReloadSceneDeferred();
 	}
 
 	/// <summary>Jumps directly to a floor using the session's normal hero and floor-state capture, without stair requirements.</summary>

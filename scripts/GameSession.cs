@@ -209,7 +209,9 @@ public partial class GameSession : Node
 		// The menu stays up under the card until the scene changes; nothing on it may act meanwhile.
 		GetViewport().GuiReleaseFocus();
 		await CoverScreen();
-		// Keep drawing the depth card while resources load. Instantiate on the main thread.
+		// Keep drawing the depth card while resources load. Instantiate on the main thread. The load spans frames, so it
+		// cannot run without collections; settling first keeps the menu's dropped wrappers from racing it.
+		ResourceCacheGuard.Settle();
 		if (ResourceLoader.LoadThreadedRequest(GameplayScenePath, "PackedScene") == Error.Ok)
 		{
 			while (ResourceLoader.LoadThreadedGetStatus(GameplayScenePath) == ResourceLoader.ThreadLoadStatus.InProgress)
@@ -271,7 +273,7 @@ public partial class GameSession : Node
 		ClearSession();
 		_run = new RunState(seed);
 		GD.Print($"Replaying unsaved run with seed {seed}.");
-		GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
+		ReloadSceneDeferred();
 	}
 
 	public void LoadGame(int slotId)
@@ -632,7 +634,7 @@ public partial class GameSession : Node
 		// The menu should not keep a run active just because this autoload survives
 		// scene changes. Clearing here releases save data and prevents stale state reuse.
 		ClearSession();
-		GetTree().ChangeSceneToFile(MenuScenePath);
+		ResourceCacheGuard.LoadProtected(() => GetTree().ChangeSceneToFile(MenuScenePath));
 	}
 
 	/// <summary>
@@ -789,8 +791,16 @@ public partial class GameSession : Node
 		// This can start from the transition trigger's physics callback (BodyEntered), so
 		// defer the reload to idle — reloading now would free the current scene's
 		// collision bodies (including the player) mid-physics-step.
-		GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
+		ReloadSceneDeferred();
 	}
+
+	/// <summary>
+	/// Reloads the current scene at idle time as a protected load (<see cref="ResourceCacheGuard"/>), since the reload
+	/// asks the cache again for most of the resources the floor being left used.
+	/// </summary>
+	public void ReloadSceneDeferred() => CallDeferred(MethodName.ReloadScene);
+
+	private void ReloadScene() => ResourceCacheGuard.LoadProtected(() => GetTree().ReloadCurrentScene());
 
 	private async void RevealAfterLevelSettled()
 	{
