@@ -11,7 +11,8 @@ using Godot;
 /// </summary>
 public static class ResourceCacheGuard
 {
-	private const int MaxPasses = 8;
+	/// <summary>Bounds a settle; freeing a scene can take more than eight passes, each one level of a chain of owners.</summary>
+	private const int MaxPasses = 16;
 	/// <summary>Allocation the startup scene's load may make without a collection; a larger load collects as usual.</summary>
 	private const long StartupBudget = 192L * 1024 * 1024;
 	private static bool _holdingStartup;
@@ -51,10 +52,19 @@ public static class ResourceCacheGuard
 		}
 	}
 
-	/// <summary>Starts a no-GC region of <see cref="StartupBudget"/>; returns whether it started.</summary>
+	/// <summary>
+	/// Starts a no-GC region of <see cref="StartupBudget"/>; returns whether it started. Starting the region runs a full
+	/// collection of its own, so this waits for the finalizers it queued: left running, they release wrappers while the
+	/// load revives their resources from the cache, the very race the region holds off.
+	/// </summary>
 	private static bool TrySuspendCollections(string what)
 	{
-		try { return GC.TryStartNoGCRegion(StartupBudget); }
+		try
+		{
+			if (!GC.TryStartNoGCRegion(StartupBudget)) return false;
+			GC.WaitForPendingFinalizers();
+			return true;
+		}
 		catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException or NotImplementedException)
 		{
 			GD.PushWarning($"{what} runs with collections: {error.Message}");
@@ -74,16 +84,17 @@ public static class ResourceCacheGuard
 	/// </summary>
 	public static void Settle()
 	{
-		// Freeing one resource can leave another owned only by its unreachable wrapper, so repeat until a pass
-		// frees no cached resource.
-		double cached = Performance.GetMonitor(Performance.Monitor.ObjectResourceCount);
+		// Freeing one object can leave a resource owned only by its unreachable wrapper, so repeat until a pass frees
+		// no object at all. Counting resources alone stopped too early: a freed reference that is not a resource, such
+		// as a tween or a scene state, releases the resources it held without lowering the resource count.
+		double live = Performance.GetMonitor(Performance.Monitor.ObjectCount);
 		for (int pass = 0; pass < MaxPasses; pass++)
 		{
 			GC.Collect();
 			GC.WaitForPendingFinalizers();
-			double remaining = Performance.GetMonitor(Performance.Monitor.ObjectResourceCount);
-			if (remaining >= cached) return;
-			cached = remaining;
+			double remaining = Performance.GetMonitor(Performance.Monitor.ObjectCount);
+			if (remaining >= live) return;
+			live = remaining;
 		}
 	}
 }
