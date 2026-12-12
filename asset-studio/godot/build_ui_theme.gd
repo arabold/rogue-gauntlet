@@ -239,9 +239,9 @@ func _buttons(theme: Theme) -> void:
 	theme.set_type_variation("SlotGlowPanel", "Panel")
 	theme.set_stylebox("panel", "SlotGlowPanel", glow())
 
-	# Run-menu tabs on the header band: serif words, the open one cream on the kit's pennant, which hangs from the
-	# top edge past the band's scallops: the stylebox draws that far below the button.
-	theme.set_type_variation("TabButton", "Button")
+	# The run menu's tab strip on the header band: serif words, the open one cream on the kit's pennant, which hangs
+	# from the top edge past the band's scallops: the stylebox draws that far below the tab.
+	theme.set_type_variation("MenuTabBar", "TabBar")
 	var tab := kit("tab_pennant", Vector4(44, 8, 44, 70), Vector4(44, 14, 44, 18))
 	tab.expand_margin_bottom = 96
 	var closed := StyleBoxEmpty.new()
@@ -249,19 +249,18 @@ func _buttons(theme: Theme) -> void:
 	closed.content_margin_right = 44
 	closed.content_margin_top = 14
 	closed.content_margin_bottom = 18
-	for state in ["normal", "hover", "disabled"]:
-		theme.set_stylebox(state, "TabButton", closed)
-	for state in ["pressed", "hover_pressed"]:
-		theme.set_stylebox(state, "TabButton", tab)
-	theme.set_stylebox("focus", "TabButton", StyleBoxEmpty.new())
-	theme.set_font("font", "TabButton", display)
-	theme.set_font_size("font_size", "TabButton", 44)
-	theme.set_color("font_color", "TabButton", Color("b9a27c"))
-	theme.set_color("font_focus_color", "TabButton", Color("b9a27c"))
-	for state in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-		theme.set_color(state, "TabButton", PALETTE.ui_cream)
-	theme.set_color("font_outline_color", "TabButton", INK)
-	theme.set_constant("outline_size", "TabButton", 6)
+	for state in ["tab_unselected", "tab_hovered", "tab_disabled"]:
+		theme.set_stylebox(state, "MenuTabBar", closed)
+	theme.set_stylebox("tab_selected", "MenuTabBar", tab)
+	theme.set_stylebox("tab_focus", "MenuTabBar", StyleBoxEmpty.new())
+	theme.set_font("font", "MenuTabBar", display)
+	theme.set_font_size("font_size", "MenuTabBar", 44)
+	for state in ["font_unselected_color", "font_disabled_color"]:
+		theme.set_color(state, "MenuTabBar", Color("b9a27c"))
+	for state in ["font_hovered_color", "font_selected_color"]:
+		theme.set_color(state, "MenuTabBar", PALETTE.ui_cream)
+	theme.set_color("font_outline_color", "MenuTabBar", INK)
+	theme.set_constant("outline_size", "MenuTabBar", 6)
 
 	# A list row (save slots): a recessed card that brightens on hover and glows when focused.
 	theme.set_type_variation("CardButton", "Button")

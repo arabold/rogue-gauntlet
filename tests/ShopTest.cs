@@ -154,7 +154,7 @@ public class ShopTest
 				AssertBool(level.GetTree().Paused).IsTrue();
 				AssertBool(hud.InteractionContainer.Visible).IsFalse();
 				AssertInt((int)menu.Page.Value).IsEqual((int)RunMenuPage.Buy);
-				AssertBool(menu.GearButton.Visible || menu.SystemButton.Visible).IsFalse();
+				AssertBool(menu.TabStrip.IsTabHidden((int)RunMenuPage.Gear) && menu.TabStrip.IsTabHidden((int)RunMenuPage.System)).IsTrue();
 
 				var buy = (BuyTab)menu.BuyTab;
 				int potionIndex = shop.Offers.ToList().FindIndex(offer => offer is ConsumableItem { HasIdentity: true });
@@ -192,7 +192,7 @@ public class ShopTest
 				buy.Invoke("ui_accept");
 				AssertBool(shop.IsSold(other)).IsTrue();
 
-				menu.SellButton.EmitSignal(Button.SignalName.Pressed);
+				menu.TabStrip.EmitSignal(TabBar.SignalName.TabClicked, (int)RunMenuPage.Sell);
 				var sell = (SellTab)menu.SellTab;
 				bought.Quantity = 3;
 				Panel(sell, player.Inventory.Items.IndexOf(bought)).FocusSlot();

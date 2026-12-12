@@ -62,8 +62,9 @@ public class RunMenuNotesAndLayoutTest
 		try
 		{
 			// The run's own tabs; a keeper's Buy and Sell tabs show only while trading.
-			var tabButtons = menu.GetNode<HBoxContainer>("Header/Tabs").GetChildren().OfType<Button>().Where(button => button.Visible).ToArray();
-			AssertArray(tabButtons.Select(b => b.Text).ToArray()).ContainsExactly("Gear", "Pack", "Notes", "System");
+			var strip = menu.TabStrip;
+			var shown = Enumerable.Range(0, strip.TabCount).Where(i => !strip.IsTabHidden(i)).Select(strip.GetTabTitle).ToArray();
+			AssertArray(shown).ContainsExactly("Gear", "Pack", "Notes", "System");
 
 			menu.Open(harness.Player, RunMenuPage.Notes);
 			var notes = (NotesTab)menu.NotesTab;
