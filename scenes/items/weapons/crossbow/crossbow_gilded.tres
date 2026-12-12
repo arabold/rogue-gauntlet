@@ -20,7 +20,6 @@ CritChance = 0.0
 IsTwoHanded = true
 Delay = 0.15
 PerformDuration = 0.8
-CooldownDuration = 0.0
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
 Name = "Gilded Siege Arbalest"

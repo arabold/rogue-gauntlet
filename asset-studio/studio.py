@@ -260,8 +260,9 @@ def preview(c, size=420):
     return lineup(c, size=size)
 
 
-def reference(c, brief, provider="gemini"):
-    """`reference.png`: mannequin in the idle pose, front and side, redrawn by `brief` (one paid call)."""
+def reference(c, brief, provider="gemini", transparent=False):
+    """`reference.png`: mannequin in the idle pose, front and side, redrawn by `brief` (one paid call); `transparent`
+    keeps it as a cut-out whose alpha the view splitter reads."""
     r = c.recipe() if os.path.exists(c.recipe_path) else {}
     size = "large" if r.get("rig") == "large" else "medium"
     D = Rig.load(size).deltas("Idle_A", 0.0)
@@ -273,7 +274,7 @@ def reference(c, brief, provider="gemini"):
     sheet = Image.new("RGB", (1024, 512), WHITE)
     for i, v in enumerate(views):
         sheet.paste(v, (512 * i, 0))
-    drawing = match.inspire(sheet, brief, provider, prompt=match.CREATURE_PROMPT).convert("RGB")
+    drawing = match.inspire(sheet, brief, provider, prompt=match.CREATURE_PROMPT, transparent=transparent)
     if drawing.width > 1400:
         drawing = drawing.resize((1376, round(drawing.height * 1376 / drawing.width)), Image.LANCZOS)
     os.makedirs(c.dir, exist_ok=True)
@@ -423,6 +424,7 @@ def main():
     ap.add_argument("--base", help="new: the character to extend")
     ap.add_argument("--brief", help="reference: what to draw over the mannequin")
     ap.add_argument("--provider", default="gemini")
+    ap.add_argument("--transparent", action="store_true", help="reference: draw a cut-out on a transparent background (gemini)")
     ap.add_argument("--no-import", action="store_true", help="export: leave the Godot import for later")
     ap.add_argument("-o", "--out", help="catalog: output PNG path")
     ap.add_argument("--yaws", default="0,32,90,180", help="catalog: comma-separated yaw angles in degrees")
@@ -495,7 +497,7 @@ def main():
         if not args.brief:
             raise SystemExit("reference needs --brief")
         for c in chars:
-            reference(c, args.brief, args.provider)
+            reference(c, args.brief, args.provider, args.transparent)
     elif args.command == "preview":
         for c in chars:
             preview(c)

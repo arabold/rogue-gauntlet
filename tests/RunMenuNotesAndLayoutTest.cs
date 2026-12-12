@@ -19,6 +19,36 @@ using static GdUnit4.Assertions;
 public class RunMenuNotesAndLayoutTest
 {
 	[TestCase]
+	public async Task OpenPackSwitchesShortcutHintsWithInputDevice()
+	{
+		using ISceneRunner runner = TestFactories.LoadCombatHarness();
+		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
+		var menu = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
+		menu.Open(harness.Player, RunMenuPage.Pack);
+		var quick = ((PackTab)menu.PackTab).QuickRow.GetChild<ActionContainer>(0).Shortcut;
+		MenuPromptView CloseHint() => menu.PromptRow.GetChildren().OfType<MenuPromptView>().Last(h => h.Visible);
+		try
+		{
+			menu._Input(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true });
+			AssertString(menu.NextKey.Texture.ResourcePath).EndsWith("xbox_rb.svg");
+			AssertBool(quick.UseGamepad).IsTrue();
+			AssertString(CloseHint().FirstKey.ActionBinding).IsEqual("ui_cancel");
+			AssertBool(CloseHint().FirstKey.UseGamepad).IsTrue();
+
+			menu._Input(new InputEventKey { PhysicalKeycode = Key.Q, Pressed = true });
+			AssertString(menu.NextKey.Texture.ResourcePath).EndsWith("keyboard_e.svg");
+			AssertBool(quick.UseGamepad).IsFalse();
+			AssertString(CloseHint().FirstKey.ActionBinding).IsEqual("pause");
+		}
+		finally
+		{
+			menu.Close();
+			menu.QueueFree();
+		}
+	}
+
+	[TestCase]
 	public async Task NotesTabSitsBetweenPackAndSystemAndDisplaysRunLogs()
 	{
 		GameLog.ResetToDefaults();

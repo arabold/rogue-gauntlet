@@ -7,6 +7,10 @@ Two providers expose the same three calls, so pipeline stages never depend on a 
   - `edit_image(prompt, refs, aspect)`            reference image(s) + text -> image (part isolation)
   - `analyze_json(prompt, images, schema)`        vision LLM -> JSON matching `schema` (part manifest)
 
+`transparent=True` on either image call asks Gemini for a cut-out: an RGBA image whose alpha is the subject, so
+splitters need not guess it from near-white paper (`mesh.drawing`). Fully transparent pixels are painted white, so a
+consumer that drops the alpha still sees a drawing on white paper. OpenAI calls refuse it.
+
 Keys come from the repo `.env` (`GEMINI_API_KEY`, `OPENAI_API_KEY`); values are never printed.
 Models default to the strongest image/vision models these keys can reach and can be overridden per call
 site (`--image-model`, `--text-model`).
@@ -24,7 +28,7 @@ STUDIO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REPO_ROOT = os.path.abspath(os.path.join(STUDIO_ROOT, ".."))
 
 DEFAULT_MODELS = {
-    "gemini": {"image": "gemini-3-pro-image", "text": "gemini-3.8-flash"},
+    "gemini": {"image": "gemini-nano-banana-3", "text": "gemini-3.8-flash"},
     "openai": {"image": "gpt-image-2", "text": "gpt-5.4"},
 }
 
@@ -57,6 +61,20 @@ def _png_bytes(img):
     return buf.getvalue()
 
 
+def _white_under_clear(img):
+    """An RGBA cut-out with its fully transparent pixels painted white. The model leaves arbitrary colors there, which
+    a consumer that drops the alpha (`convert("RGB")`) would see as background; edge pixels keep their color."""
+    rgba = img.convert("RGBA")
+    clear = Image.eval(rgba.getchannel("A"), lambda a: 255 if a == 0 else 0)
+    rgba.paste((255, 255, 255, 0), mask=clear)
+    return rgba
+
+
+def _refuse_transparent(transparent):
+    if transparent:
+        raise ValueError("transparent output needs the gemini provider")
+
+
 def _retry(fn, attempts=3, delay=4.0):
     """Retries transient API failures (rate limits, 5xx, empty image responses) with linear backoff."""
     last = None
@@ -78,6 +96,7 @@ class GeminiProvider:
         self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
         self.image_model = image_model or DEFAULT_MODELS["gemini"]["image"]
         self.text_model = text_model or DEFAULT_MODELS["gemini"]["text"]
+        self._cutout_client = None
 
     def _image_call(self, contents, aspect):
         from google.genai import types
@@ -97,12 +116,38 @@ class GeminiProvider:
 
         return _retry(call)
 
-    def generate_image(self, prompt, aspect="16:9"):
+    def _transparent_call(self, prompt, refs, aspect):
+        """A cut-out through the Interactions API, the only surface (v1beta) with `background: transparent`."""
+        from google import genai
+
+        if self._cutout_client is None:
+            self._cutout_client = genai.Client(
+                api_key=os.environ["GEMINI_API_KEY"], http_options={"api_version": "v1beta", "timeout": 300_000})
+        inputs = [{"type": "image", "data": base64.b64encode(_png_bytes(r)).decode("ascii"), "mime_type": "image/png"}
+                  for r in refs] + [{"type": "text", "text": prompt}]
+        response_format = {"type": "image", "background": "transparent", "mime_type": "image/png",
+                           "aspect_ratio": aspect, "image_size": "2K"}
+
+        def call():
+            out = self._cutout_client.interactions.create(
+                model=self.image_model, input=inputs, response_format=response_format)
+            data = out.output_image.data if out.output_image else None
+            if not data:
+                raise RuntimeError("no image in response")
+            return _white_under_clear(Image.open(io.BytesIO(base64.b64decode(data) if isinstance(data, str) else data)))
+
+        return _retry(call)
+
+    def generate_image(self, prompt, aspect="16:9", transparent=False):
+        if transparent:
+            return self._transparent_call(prompt, [], aspect)
         return self._image_call([prompt], aspect)
 
-    def edit_image(self, prompt, refs, aspect="16:9"):
+    def edit_image(self, prompt, refs, aspect="16:9", transparent=False):
         from google.genai import types
 
+        if transparent:
+            return self._transparent_call(prompt, refs, aspect)
         parts = [types.Part.from_bytes(data=_png_bytes(r), mime_type="image/png") for r in refs]
         return self._image_call(parts + [prompt], aspect)
 
@@ -132,13 +177,15 @@ class OpenAIProvider:
     def _decode(resp):
         return Image.open(io.BytesIO(base64.b64decode(resp.data[0].b64_json))).convert("RGB")
 
-    def generate_image(self, prompt, aspect="16:9"):
+    def generate_image(self, prompt, aspect="16:9", transparent=False):
+        _refuse_transparent(transparent)
         size = _OPENAI_SIZES.get(aspect, "1536x1024")
         return _retry(lambda: self._decode(
             self.client.images.generate(model=self.image_model, prompt=prompt, size=size, quality="high")))
 
-    def edit_image(self, prompt, refs, aspect="16:9", size=None):
+    def edit_image(self, prompt, refs, aspect="16:9", size=None, transparent=False):
         """`size` (e.g. "2048x2048") overrides the aspect's default resolution."""
+        _refuse_transparent(transparent)
         size = size or _OPENAI_SIZES.get(aspect, "1536x1024")
 
         def call():

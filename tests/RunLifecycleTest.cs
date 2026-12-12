@@ -41,6 +41,12 @@ public class RunLifecycleTest
 		AssertInt((int)arrival.DungeonDepth).IsEqual(1);
 
 		Player player = main.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
+		RunMenu menu = main.GetNode<RunMenu>("RunMenu");
+		menu.Notification((int)Node.NotificationWMGoBackRequest);
+		AssertBool(menu.Page == RunMenuPage.System && main.GetTree().Paused).IsTrue();
+		menu.CloseButton.EmitSignal(BaseButton.SignalName.Pressed);
+		AssertBool(menu.IsOpen || main.GetTree().Paused).IsFalse();
+
 		player.Stats.Gold = 77;
 		player.ActionGate.TryAcquire(ActorActionKind.PrimaryAttack, ActorActionPhase.WindUp, _ => { }, out _);
 		AssertBool(player.ActionGate.IsBusy).IsTrue();

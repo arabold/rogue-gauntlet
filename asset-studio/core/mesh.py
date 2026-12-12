@@ -73,6 +73,30 @@ def foreground_mask(rgb, white=228, chroma=28, min_frac=0.002):
     return fg
 
 
+def cut_out(img):
+    """`(rgb, foreground)` of a cut-out with transparency (the image providers' `transparent` output): flattened onto
+    white paper, its alpha the foreground. None for an image without transparent pixels."""
+    if img.mode not in ("RGBA", "LA") and "transparency" not in img.info:
+        return None
+    rgba = img.convert("RGBA")
+    alpha = np.asarray(rgba.getchannel("A"))
+    if not (alpha < 128).any():
+        return None
+    paper = Image.new("RGB", rgba.size, "white")
+    paper.paste(rgba, mask=rgba.getchannel("A"))
+    return np.asarray(paper), alpha >= 128
+
+
+def drawing(img):
+    """`(rgb, foreground)` of a drawing: a cut-out's alpha, which keeps the pale parts the paper test would eat (bone,
+    steel highlights), or for a drawing on paper everything `foreground_mask` keeps."""
+    cut = cut_out(img)
+    if cut:
+        return cut
+    rgb = np.asarray(img.convert("RGB"))
+    return rgb, foreground_mask(rgb)
+
+
 def _view_masks_by_columns(fg, n):
     """Views separated by empty columns; merges the narrowest gaps until `n` groups remain (None if < n)."""
     runs = _runs(fg.any(0))
@@ -138,8 +162,7 @@ def _drop_strays(m, rel_gap=0.05):
 
 def split_views(img, n, max_h=512):
     """Splits an image holding `n` views side by side into `View`s, left -> right."""
-    rgb = np.asarray(img.convert("RGB"))
-    fg = foreground_mask(rgb)
+    rgb, fg = drawing(img)
     masks = _view_masks_by_columns(fg, n) or _view_masks_by_components(fg, n)
     if masks is None:
         raise ValueError(f"could not find {n} separate views")
@@ -379,8 +402,7 @@ def segment_body(img, max_h=640, ext=None, neck=None):
     `neck` overrides the neck row of the front crop (found by placing a head-only drawing, `place_head`).
     """
     ext = ext or {"torso": 0.08, "arm": 0.12, "leg": 0.22}
-    rgb = np.asarray(img.convert("RGB"))
-    fg = foreground_mask(rgb)
+    rgb, fg = drawing(img)
     masks = _view_masks_by_columns(fg, 3) or _view_masks_by_components(fg, 3)
     if masks is None:
         raise ValueError("body image: could not find front, side and back views")

@@ -256,11 +256,13 @@ class Item:
         sheet.save(path)
         return path
 
-    def reference(self, brief=None, provider="gemini", image=None, prompt_only=False, turnaround=False):
+    def reference(self, brief=None, provider="gemini", image=None, prompt_only=False, turnaround=False,
+                  transparent=False):
         """Import a concept (including ImageGen output) or explicitly request a provider call.
 
         `turnaround` asks for the three-view sheet `item compare` scores against; a worn item's sheet is drawn on
-        its host's reference head, which is passed as the first image.
+        its host's reference head, which is passed as the first image. `transparent` asks for a cut-out, whose alpha
+        `item compare` splits the views by.
         """
         data = self.recipe()
         from core.prompts import item_prompt, style_images, style_references, turnaround_prompt
@@ -289,7 +291,7 @@ class Item:
             if dummy:
                 with Image.open(dummy) as im:
                     references.insert(0, im.copy())
-            get_provider(provider).edit_image(prompt, references, aspect=aspect).save(target)
+            get_provider(provider).edit_image(prompt, references, aspect=aspect, transparent=transparent).save(target)
             target.with_suffix(".prompt.txt").write_text(prompt + "\n")
         if brief:
             data["concept"] = brief
@@ -903,6 +905,8 @@ def main(argv=None):
             cmd.add_argument("--prompt-only", action="store_true", help="Print shared prompt and style image paths without generation or writes")
             cmd.add_argument("--turnaround", action="store_true",
                              help="Three-view sheet in the compare views (worn items: drawn on the host's dummy head)")
+            cmd.add_argument("--transparent", action="store_true",
+                             help="Draw a cut-out on a transparent background (gemini)")
         elif name == "export":
             cmd.add_argument("--no-import", action="store_true")
             cmd.add_argument("--force", action="store_true")
@@ -952,7 +956,8 @@ def main(argv=None):
                     continue
                 try:
                     if args.command == "reference":
-                        item.reference(args.brief, args.provider, args.image, args.prompt_only, args.turnaround)
+                        item.reference(args.brief, args.provider, args.image, args.prompt_only, args.turnaround,
+                                       args.transparent)
                     elif args.command == "preserve":
                         from items.preserve import preserve
                         if preserve(item, args.revision):

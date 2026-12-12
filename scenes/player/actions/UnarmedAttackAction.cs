@@ -7,7 +7,7 @@ public partial class UnarmedAttackAction : Resource, ICombatAttackAction
 
 	[Export] public float Delay { get; set; } = 0f;
 	[Export] public float PerformDuration { get; set; } = 0.5f;
-	[Export] public float CooldownDuration { get; set; } = 0f;
+	public float CooldownDuration => 0;
 	public string CooldownKey => "unarmed.punch";
 
 	public bool TryPrepare(Player player, out PreparedAttack attack)

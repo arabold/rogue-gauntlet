@@ -184,13 +184,17 @@ public partial class InteractiveComponent : Area3D, IInteractionTarget, IInterac
 
 	/// <summary>Shows or hides the prompt. While focused, the prompt mirrors the focusing actor's current offer,
 	/// including blocked offers such as a missing key.</summary>
-	public void SetFocused(bool focused, in InteractionOffer offer = default)
+	public void SetFocused(bool focused, in InteractionOffer offer = default, bool showActionBinding = true)
 	{
 		_isFocused = focused;
 		if (focused && offer.IsValid)
 		{
 			if (Text != offer.VerbLabel) Text = offer.VerbLabel;
-			if (_floatingLabel != null) _floatingLabel.IsAvailable = offer.IsActionable;
+			if (_floatingLabel != null)
+			{
+				_floatingLabel.ShowActionBinding = showActionBinding;
+				_floatingLabel.IsAvailable = offer.IsActionable;
+			}
 		}
 		Update();
 	}

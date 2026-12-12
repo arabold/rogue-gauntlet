@@ -40,7 +40,7 @@ PART_PROMPT = (
 )
 
 
-def inspire(image, brief, provider="gemini", prompt=CREATURE_PROMPT):
-    """A concept drawing of `image` redesigned by `brief` (one paid image call)."""
+def inspire(image, brief, provider="gemini", prompt=CREATURE_PROMPT, transparent=False):
+    """A concept drawing of `image` redesigned by `brief` (one paid image call); `transparent` returns a cut-out."""
     p = ai.get_provider(provider)
-    return p.edit_image(compose(prompt.format(brief=brief)), [image], aspect="16:9")
+    return p.edit_image(compose(prompt.format(brief=brief)), [image], aspect="16:9", transparent=transparent)

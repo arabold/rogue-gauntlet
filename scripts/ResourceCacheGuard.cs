@@ -55,7 +55,7 @@ public static class ResourceCacheGuard
 	private static bool TrySuspendCollections(string what)
 	{
 		try { return GC.TryStartNoGCRegion(StartupBudget); }
-		catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException)
+		catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException or NotImplementedException)
 		{
 			GD.PushWarning($"{what} runs with collections: {error.Message}");
 			return false;

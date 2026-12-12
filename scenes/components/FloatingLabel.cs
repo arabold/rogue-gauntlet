@@ -58,6 +58,18 @@ public partial class FloatingLabel : Sprite3D
 			if (IsNodeReady()) { RefreshAvailability(); QueueLayout(); }
 		}
 	} = true;
+	/// <summary>Touch prompts keep the offer text and let the HUD show the action affordance.</summary>
+	public bool ShowActionBinding
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			if (IsNodeReady()) { RefreshAvailability(); QueueLayout(); }
+		}
+	} = true;
+
 	private bool _layoutQueued;
 	private SubViewport _viewport;
 	private HBoxContainer _content;
@@ -100,7 +112,7 @@ public partial class FloatingLabel : Sprite3D
 
 	private void RefreshAvailability()
 	{
-		KeyBindingNode.Visible = IsAvailable && !string.IsNullOrEmpty(ActionBinding);
+		KeyBindingNode.Visible = ShowActionBinding && IsAvailable && !string.IsNullOrEmpty(ActionBinding);
 		KeyBindingNode.IsDisabled = !IsAvailable;
 		LabelNode.Modulate = IsAvailable ? Colors.White : GamePalette.Refusal;
 	}

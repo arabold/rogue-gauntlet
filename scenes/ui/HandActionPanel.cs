@@ -3,7 +3,7 @@ using System;
 using System.Linq;
 
 [GlobalClass]
-public partial class HandActionPanel : PanelContainer
+public partial class HandActionPanel : RoundSlot
 {
 	private EquipmentSlot _hand = EquipmentSlot.WeaponHand;
 	[Export]
@@ -22,21 +22,31 @@ public partial class HandActionPanel : PanelContainer
 	[Export] public ItemIcon Icon { get; set; }
 	[Export] public KeyBinding FirstActionKey { get; set; }
 	[Export] public KeyBinding SecondActionKey { get; set; }
-	[Export] public ProgressBar FirstActionCooldownBar { get; set; }
-	[Export] public ProgressBar SecondActionCooldownBar { get; set; }
-	/// <summary>What the second action costs: a spell's mana, or the bolts a crossbow has left to fire.</summary>
-	[Export] public Label CostLabel { get; set; }
-	/// <summary>
-	/// The effect icon of the bolt kind a crossbow's heavy shot fires, left of the bolts' count; hidden without a crossbow
-	/// or bolts.
-	/// </summary>
-	[Export] public TextureRect AmmoIcon { get; set; }
-	private static readonly Color DimmedColor = new(0.4f, 0.4f, 0.4f, 0.6f);
+	[Export] public RadialCooldown Cooldown { get; set; }
+	/// <summary>Only ammunition has a numeric count. Spells keep their element and shape badge.</summary>
+	[Export] public Label BoltCount { get; set; }
+	[Export] public TextureRect EffectIcon { get; set; }
+
+	private Control _touchSecondary;
+
+	/// <summary>Uses the same equipped item and cooldowns with separately positioned touch targets.</summary>
+	public void UseTouchPresentation(Control secondary = null)
+	{
+		_touchSecondary = secondary;
+		FirstActionKey?.Hide();
+		SecondActionKey?.Hide();
+		if (secondary != null)
+		{
+			Cooldown.Reparent(secondary, false);
+			secondary.MoveChild(Cooldown, 0);
+		}
+		Refresh();
+	}
 
 	private Player _player;
 	private Action _unsubscribePlayer = () => { };
-	private bool _secondaryOnCooldown;
-	private bool _offhandOnCooldown;
+	private int TimedSlot => Hand == EquipmentSlot.WeaponHand
+		? ActionManager.SecondarySlotIndex : ActionManager.OffhandSlotIndex;
 
 	public override void _Ready()
 	{
@@ -75,12 +85,9 @@ public partial class HandActionPanel : PanelContainer
 		if (SecondActionKey != null)
 		{
 			SecondActionKey.ActionBinding = Hand == EquipmentSlot.WeaponHand ? "secondary_action" : "";
-			SecondActionKey.Visible = Hand == EquipmentSlot.WeaponHand;
+			SecondActionKey.Visible = Hand == EquipmentSlot.WeaponHand && _touchSecondary == null;
 		}
-		if (SecondActionCooldownBar != null)
-		{
-			SecondActionCooldownBar.Visible = Hand == EquipmentSlot.WeaponHand;
-		}
+		RefreshCooldown(0, 0);
 	}
 
 	private void OnPlayerSpawned(Player player) => BindPlayer(player);
@@ -112,75 +119,38 @@ public partial class HandActionPanel : PanelContainer
 	}
 
 	private void OnEquippedItemChanged(EquipableItem item) => Refresh();
-	private void OnManaChanged(float current, float max) => Refresh();
+	private void OnManaChanged(float current, float max)
+	{
+		// Regeneration changes affordability, never the preview, effect badge or count.
+		if (TimedAction is SpellCastAction spell) RefreshAvailability(spell, null);
+	}
+
+	private IPlayerAction TimedAction => _player?.ActionManager?.GetAction(TimedSlot);
 
 	private void OnPlayerActionSlotChanged(int slotIndex, ActionSlot slot)
 	{
-		if (Hand == EquipmentSlot.WeaponHand && (slotIndex == ActionManager.PrimarySlotIndex || slotIndex == ActionManager.SecondarySlotIndex))
-		{
-			Refresh();
-		}
-		else if (Hand == EquipmentSlot.ShieldHand && slotIndex == ActionManager.OffhandSlotIndex)
-		{
-			Refresh();
-		}
+		if (slotIndex == TimedSlot) RefreshCooldown((float)slot.RemainingTime, (float)slot.TotalDuration);
+		else if (Hand != EquipmentSlot.WeaponHand || slotIndex != ActionManager.PrimarySlotIndex) return;
+		Refresh();
 	}
 
 	private void OnCooldownUpdated(int slotIndex, float remainingTime, float totalTime)
 	{
-		if (Hand == EquipmentSlot.WeaponHand)
-		{
-			if (slotIndex != ActionManager.PrimarySlotIndex && slotIndex != ActionManager.SecondarySlotIndex) return;
-			float pct = totalTime > 0 ? 100f * remainingTime / totalTime : 0f;
-			if (slotIndex == ActionManager.PrimarySlotIndex)
-			{
-				if (FirstActionCooldownBar != null) FirstActionCooldownBar.Value = pct;
-			}
-			else
-			{
-				if (SecondActionCooldownBar != null) SecondActionCooldownBar.Value = pct;
-				bool wasCooldown = _secondaryOnCooldown;
-				_secondaryOnCooldown = remainingTime > 0;
-				if (wasCooldown != _secondaryOnCooldown) Refresh();
-			}
-		}
-		else if (Hand == EquipmentSlot.ShieldHand)
-		{
-			if (slotIndex != ActionManager.OffhandSlotIndex) return;
-			float pct = totalTime > 0 ? 100f * remainingTime / totalTime : 0f;
-			if (FirstActionCooldownBar != null) FirstActionCooldownBar.Value = pct;
-			bool wasCooldown = _offhandOnCooldown;
-			_offhandOnCooldown = remainingTime > 0;
-			if (wasCooldown != _offhandOnCooldown) Refresh();
-		}
+		if (slotIndex == TimedSlot) RefreshCooldown(remainingTime, totalTime);
+	}
+
+	private void RefreshCooldown(float remaining, float total)
+	{
+		Cooldown.UpdateTime(remaining, total);
+		// The primary and technique share a weapon. Mark only the binding that owns the timer.
+		if (SecondActionKey != null) SecondActionKey.Recharging = Hand == EquipmentSlot.WeaponHand && remaining > 0;
 	}
 
 	public void Refresh()
 	{
 		if (!IsNodeReady()) return;
 
-		Item displayedItem = null;
-		if (_player?.Inventory != null)
-		{
-			if (Hand == EquipmentSlot.WeaponHand)
-			{
-				displayedItem = _player.Inventory.EquippedWeapon;
-			}
-			else
-			{
-				Weapon weapon = _player.Inventory.EquippedWeapon;
-				if (weapon != null && weapon.IsTwoHanded)
-				{
-					// Two-handed equipment projected into off hand
-					displayedItem = weapon;
-				}
-				else if (_player.Inventory.EquippedItems.TryGetValue(EquipmentSlot.ShieldHand, out var shieldSlot))
-				{
-					displayedItem = shieldSlot?.Item;
-				}
-			}
-		}
-
+		Item displayedItem = DisplayedItem;
 		if (Icon != null)
 		{
 			Icon.Preview.Scene = displayedItem != null ? ItemIdentity.ResolveScene(displayedItem) : null;
@@ -188,126 +158,48 @@ public partial class HandActionPanel : PanelContainer
 			Icon.Filled = displayedItem != null;
 		}
 
+		var action = TimedAction;
+		var bolts = action is BoltShotAction && Hand == EquipmentSlot.WeaponHand ? _player?.Inventory?.LoadedBolts : null;
+		ShowEffect(action, bolts);
+		RefreshAvailability(action, bolts);
+	}
+
+	private Item DisplayedItem
+	{
+		get
+		{
+			if (_player?.Inventory is not { } inventory) return null;
+			var weapon = inventory.EquippedWeapon;
+			if (Hand == EquipmentSlot.WeaponHand || weapon?.IsTwoHanded == true) return weapon;
+			return inventory.EquippedItems.TryGetValue(EquipmentSlot.ShieldHand, out var slot) ? slot?.Item : null;
+		}
+	}
+
+	private void RefreshAvailability(IPlayerAction action, InventoryItemSlot bolts)
+	{
+		bool dead = _player?.IsDead == true;
+		bool affordable = CanAfford(action, _player?.ManaComponent);
 		if (Hand == EquipmentSlot.WeaponHand)
 		{
-			RefreshMainHand();
+			if (Icon != null) Icon.Modulate = dead ? DimmedColor : Colors.White;
+			if (FirstActionKey != null) FirstActionKey.IsDisabled = _player == null || dead;
+			bool disabled = dead || action == null || !affordable || (action is BoltShotAction && bolts == null);
+			if (SecondActionKey != null) SecondActionKey.IsDisabled = disabled;
+			if (_touchSecondary != null) _touchSecondary.Modulate = disabled ? DimmedColor : Colors.White;
+			return;
 		}
-		else
-		{
-			RefreshOffHand(displayedItem);
-		}
+
+		bool usable = action != null ? affordable : _player?.GuardComponent?.HasGuard == true;
+		bool dim = !usable && (action != null || DisplayedItem != null);
+		if (Icon != null) Icon.Modulate = dim ? DimmedColor : Colors.White;
+		if (FirstActionKey != null) FirstActionKey.IsDisabled = dead || !usable;
 	}
 
-	private void RefreshMainHand()
+	private void ShowEffect(IPlayerAction action, InventoryItemSlot bolts = null)
 	{
-		if (Icon != null)
-		{
-			Icon.Modulate = (_player != null && _player.IsDead) ? DimmedColor : Colors.White;
-		}
-
-		if (FirstActionKey != null)
-		{
-			FirstActionKey.IsDisabled = _player == null || _player.IsDead;
-		}
-
-		ActionSlot secondarySlot = _player?.ActionManager?.SecondaryTechniqueSlot;
-		IPlayerAction secondaryAction = secondarySlot?.AssignedAction;
-		float manaCost = ManaCost(secondaryAction, out bool canAfford);
-		InventoryItemSlot bolts = secondaryAction is BoltShotAction ? _player?.Inventory?.LoadedBolts : null;
-		bool loaded = secondaryAction is not BoltShotAction || bolts != null;
-
-		if (SecondActionKey != null)
-		{
-			SecondActionKey.IsDisabled = secondaryAction == null || !canAfford || !loaded || _secondaryOnCooldown || (_player != null && _player.IsDead);
-		}
-
-		if (bolts != null)
-		{
-			ShowBolts(bolts);
-		}
-		else
-		{
-			ShowManaCost(secondaryAction, manaCost, canAfford);
-		}
-	}
-
-	/// <summary>Shows the loaded bolt kind's effect icon and how many are left.</summary>
-	private void ShowBolts(InventoryItemSlot bolts)
-	{
-		ShowAmmo(bolts.Item);
-		if (CostLabel != null)
-		{
-			CostLabel.Text = bolts.Quantity.ToString();
-			CostLabel.SelfModulate = Colors.White;
-		}
-	}
-
-	private void RefreshOffHand(Item displayedItem)
-	{
-		bool hasGuard = _player?.GuardComponent?.HasGuard == true;
-
-		ActionSlot offhandSlot = _player?.ActionManager?.OffhandActionSlot;
-		IPlayerAction offhandAction = offhandSlot?.AssignedAction;
-		float manaCost = ManaCost(offhandAction, out bool canAfford);
-
-		bool actionAvailable = false;
-		bool panelDimmed = false;
-
-		if (offhandAction != null)
-		{
-			// Off-hand spell action (e.g. wand in Slice 2)
-			actionAvailable = canAfford && !_offhandOnCooldown && (_player == null || !_player.IsDead);
-			panelDimmed = !canAfford || _offhandOnCooldown;
-		}
-		else if (hasGuard)
-		{
-			// Guard action available (shield, weapon guard, or fallback innate guard)
-			actionAvailable = _player == null || !_player.IsDead;
-			panelDimmed = false;
-		}
-		else
-		{
-			actionAvailable = false;
-			panelDimmed = displayedItem != null;
-		}
-
-		if (Icon != null)
-		{
-			Icon.Modulate = panelDimmed ? DimmedColor : Colors.White;
-		}
-
-		if (FirstActionKey != null)
-		{
-			FirstActionKey.IsDisabled = !actionAvailable;
-		}
-
-		ShowManaCost(offhandAction, manaCost, canAfford);
-	}
-
-	/// <summary>A spell action's mana per cast, 0 for any other action, and whether the pool can pay it now.</summary>
-	private float ManaCost(IPlayerAction action, out bool canAfford)
-	{
-		float manaCost = (action as SpellCastAction)?.ManaCost ?? 0;
-		canAfford = _player?.ManaComponent?.CanSpend(manaCost) ?? manaCost == 0;
-		return manaCost;
-	}
-
-	/// <summary>
-	/// Labels a spell's mana cost, dimmed while the pool cannot pay it, beside its wand's or staff's spell badge; empty for
-	/// an action without one.
-	/// </summary>
-	private void ShowManaCost(IPlayerAction action, float manaCost, bool canAfford)
-	{
-		ShowAmmo((action as SpellCastAction)?.Focus);
-		if (CostLabel == null) return;
-		CostLabel.Text = manaCost > 0 ? manaCost.ToString("0") : "";
-		CostLabel.SelfModulate = canAfford ? GamePalette.ManaText : DimmedColor;
-	}
-
-	/// <summary>Shows <paramref name="item"/>'s effect icon beside the count: a bolt's effect, a spell weapon's badge.</summary>
-	private void ShowAmmo(Item item)
-	{
-		if (AmmoIcon == null) return;
-		AmmoIcon.ShowEffectIcon(item);
+		EffectIcon?.ShowEffectIcon(bolts?.Item ?? (action as SpellCastAction)?.Focus);
+		if (BoltCount == null) return;
+		BoltCount.Visible = bolts != null;
+		BoltCount.Text = bolts?.Quantity.ToString() ?? "";
 	}
 }
