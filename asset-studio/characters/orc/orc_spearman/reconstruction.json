@@ -39,6 +39,7 @@
     "chest": [0, 0.039, 1.06],
     "neck": [0, 0.039, 1.301]
   },
+  "cleanup": {"Torso": {"max_area": 0.001}, "Quiver": {"max_area": 0.001, "angle": 10}, "Head": {"angle": 9}},
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
   "min_island": 6,

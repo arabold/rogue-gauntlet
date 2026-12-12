@@ -54,6 +54,26 @@ Use this workflow for new enemies, helmets, body armor, and future heroes. The [
 
 Review the build with `lineup`, then adjust the landmarks, budgets or palette and build again. Hand edits to the saved source are lost on the next build, so keep changes in `reconstruction.json` while the scripted build still serves.
 
+## Inspect and repair a saved monster
+
+Run these from the repository root. The first two commands only write temporary results. Both work from the saved Blender source without Tripo or new concept images.
+
+```bash
+./.venv/bin/python asset-studio/studio.py reconstruct audit minotaur/minotaur
+./.venv/bin/python asset-studio/studio.py reconstruct cleanup minotaur/minotaur
+```
+
+Open the printed audit JSON. It lists open edges by part and small connected palette patches with a sample face center in Blender rest coordinates. A patch is a review candidate when it covers at most 0.5% of the part and shares at least 80% of its neighboring perimeter with one region over four times its area. Inspect eyes, trim, teeth and buckles before changing any labels. Custom UV layouts that don't match the recipe are flagged and skipped by the survey.
+
+Use the [Minotaur recipe](characters/minotaur/minotaur/reconstruction.json) as an example. The same finishing pass runs after skinning on fresh builds. All coordinates are in mesh rest space before export scaling.
+
+- **Color.** Projection uses another visible view to resolve split votes and spreads observed colors through hidden faces without growing detail slots. For a persistent wrong patch, set a part's `cleanup.max_area` to a fraction of its surface. Only patches meeting the perimeter and neighbor size checks above can merge. Detail, emissive, projected mark and per-part `protect` slots are excluded. Explicit `bands` override the slot within a height interval, including its lower bound and excluding its upper bound. They work for hooves and other horizontal divisions. A slot change preserves the face's position on the palette ramp.
+- **Geometry.** Set a part's `cleanup.angle` in degrees for nearly planar surfaces. The pass removes interior vertices only when the surrounding triangles agree on swatch, material and skin weights, the ramp stays close to linear and the edges are smooth and continuous. Irregular boundaries and changing joint weights limit savings. Rebuild broken shells or use limb rings where the topology needs more control. Compare exported vertex counts too, since hard normals and UV seams split vertices.
+- **Facial features.** If existing triangles cannot follow the outline, author the shape and its palette slots together. The [Minotaur](characters/minotaur/minotaur/README.md) uses `"face": "minotaur"` to replace the broken snout with a fitted muzzle, recessed nostrils, a mouth crease, eyes and a ring. This fit is specific to its head. Check the front, profile and three-quarter views before and after posing, and include the new parts in `contacts`.
+- **Motion.** Prefer continuous skin across bends. For hollow, overlapping shells, `supports` adds skinned interior volumes. Specify the host mesh, center, radii, palette slot and up to four normalized bone weights. List part pairs in `contacts` to check surface intersection at each integer frame of the exported clips. A contained piece may give a miss. A passing pair can still leave a local hole or poke through armor. Inspect the worst poses on all sides.
+
+Inspect `candidate.blend` and `cleanup.json` in the temporary folder. Run `reconstruct cleanup minotaur/minotaur --apply` to install the candidate from a fresh pass. Missed contacts block installation. Review the lineup and export separately. Keep the original source under version control because removing a rule cannot undo edits already baked into a saved mesh.
+
 ## Shade with the project's palette approach
 
 Use palette UVs to map faces and corners into a small shared gradient atlas. The Studio's [atlas builder](core/mesh.py) can produce the palette ramps. Choose swatches for the design and vary their shade across surfaces to show volume, cavities, and edges. Keep a distinguishable value range on steel, including the helmet, pauldrons, and fasteners. Keep metallic at zero like the KayKit comparators. Export makes non-metal surfaces matte (roughness 0.85) the way the game imports KayKit, so authored gloss between 0.25 and 0.85 does not survive; metal and deliberate gloss below 0.25 do. The baked axe carries its existing palette. Keep painted color variation in the atlas and use the stock game lighting for the final judgment.

@@ -1,11 +1,11 @@
 {
   "key": "undead/zombie_walker",
-  "inputs": "f795f8188451e4fa275062f9037c6c64c202be72ead3b30362e84a24a26c228c",
+  "inputs": "122642f183df9120dedeb0e7e7632da28cb39f53b766106f0758277697f71910",
   "files": {
-    "model.glb": "23549babcf88b2d86bc3af3595a92cad6e01dc8c7a154c4e4b0a3cd4ddeea2af",
-    "lineup.png": "72a8ee957a1e6b99c55e87e9d292622774f01bbc1057d74f022eda7e0ab5e5e4",
-    "lineup.gif": "7d86713219f56deb8004332b7479c2f65b6d0e22796a8f1b7dbcdab4c031ca94",
-    "asset.json": "c3f6affd5df8aba795d75671676c42f37769e9e5c3c742cee6a2dfb73de01223"
+    "model.glb": "bcc6caaef35ddb1b1dbfc0f985b8c51741286240cb1de91b2245c6c6255aa78c",
+    "lineup.png": "5127072b3b90d9ef609a2fc2481fe36db82309426cd4b1ae9643c116a35608ae",
+    "lineup.gif": "0331110c0dfe1e7b09f5f0dd66f711edf59aa8e44f134cce6c9c2f5ecf7b2a83",
+    "asset.json": "eadc5ac8dc4162b62b219bb8c7520fc0831909d7b507f7e6d50febebaa00df87"
   },
   "metadata": {
     "engine_import_verified": true

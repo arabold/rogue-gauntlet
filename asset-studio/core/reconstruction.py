@@ -7,6 +7,8 @@
     reconstruct parts <key>                    render a sheet identifying the reconstruction's pieces
     reconstruct build <key>                    build the rigged Blender source from reconstruction.json (from the
                                                Tripo job, or from its procedural parts without one)
+    reconstruct audit <key>                    inspect a saved source for small patches and open edges
+    reconstruct cleanup <key> [--apply]        preview bind-space repairs, optionally install the result
     reconstruct palette <key>                  recolor the saved source from reconstruction.json's palette
 
 Selected inputs (sheet, views, prompts, `reconstruction.json`, the source) live in the character folder; drafts, the
@@ -207,6 +209,33 @@ def check_config(config):
             problems.append(f"prop {name} names unknown frame {prop['frame']}")
         problems += [f"prop {name} maps to {s}, missing from the palette" for s in prop["slots"].values()
                      if s not in config["palette"]]
+    for name, rule in config.get("cleanup", {}).items():
+        slots = set(config["slots"].get(name, []))
+        if name not in parts or set(rule.get("protect", [])) - slots:
+            problems.append(f"cleanup {name} needs a known part and protected slots")
+        if not 0 <= rule.get("max_area", 0) < 1 or not 0 <= rule.get("angle", 0) < 90:
+            problems.append(f"cleanup {name} needs a fractional max_area and an angle below 90 degrees")
+        for band in rule.get("bands", []):
+            z = band.get("z")
+            if band.get("slot") not in slots or not vector(z, 2) or z[0] >= z[1]:
+                problems.append(f"cleanup {name} needs increasing z bounds and a part slot")
+    supports = config.get("supports", {})
+    for name, support in supports.items():
+        weights = list(support.get("weights", {}).values())
+        if (name in parts or name in config.get("props", {}) or support.get("host") not in parts
+                or support.get("slot") not in config["palette"] or not vector(support.get("center"), 3)
+                or not vector(support.get("radii"), 3, positive=True) or not 1 <= len(weights) <= 4
+                or not vector(weights, len(weights), positive=True) or not math.isclose(sum(weights), 1)):
+            problems.append(f"invalid support {name}: check host, slot, dimensions and normalized weights")
+    features = set()
+    if "face" in config:
+        if (config["face"] != "minotaur" or config["name"] != "Minotaur"
+                or not {"Head", "Ring"} <= parts or not {"hide", "muzzle", "brass", "dark"} <= set(config["palette"])):
+            problems.append("face needs the Minotaur head, ring and facial palette")
+        features = {"Muzzle", "Eye_L", "Eye_R"}
+    for pair in config.get("contacts", []):
+        if len(pair) != 2 or pair[0] == pair[1] or set(pair) - parts - set(supports) - features:
+            problems.append(f"contacts needs two distinct known parts: {pair}")
     return problems
 
 
@@ -337,6 +366,36 @@ def repaint(src):
     print(f"{src.key}: {blend.relative_to(STUDIO)} repainted")
 
 
+def cleanup(src, apply=False, audit=False):
+    """Stage a finished copy before replacing any editable source."""
+    config, recipe = src.json("reconstruction.json"), src.json("character.json")
+    if problems := check_config(config):
+        raise SystemExit("; ".join(problems))
+    if not audit and not any(config.get(k) for k in ("cleanup", "supports", "contacts", "face")):
+        raise SystemExit("Declare cleanup, supports or contacts in reconstruction.json first")
+    source = src.dir / recipe["source"]
+    candidate = src.work / "candidate.blend"
+    _, atlas = palette_atlas(src, config)
+    report_path = src.work / ("audit.json" if audit else "cleanup.json")
+    job = {"audit": audit, "config": config, "atlas": atlas, "arm": recipe["blender"]["rig_object"],
+           "clips": recipe["clips"], "report": str(report_path), "blend": str(candidate)}
+    report = blender.run(job, src.work, JOBS / "cleanup.py", source=source, outputs=() if audit else ("blend",))
+    if audit:
+        print(report_path, sum(len(row.get("patches", [])) for row in report.values() if isinstance(row, dict)),
+              "small patches")
+        for part, row in report.items():
+            if isinstance(row, dict) and "skipped" in row:
+                print(f"  {part} skipped: {row['skipped']}")
+        if report.get("misses"):
+            print("  Missing contacts:", ", ".join(report["misses"]))
+        return
+    print(candidate, json.dumps(report, indent=2))
+    if apply:
+        if report.get("misses"):
+            raise SystemExit("Review missed contacts before applying")
+        shutil.copy2(candidate, source)
+
+
 def build(src):
     config = src.json("reconstruction.json")
     if problems := check_config(config):
@@ -346,7 +405,7 @@ def build(src):
         raise SystemExit(f"{src.key}: run `reconstruct tripo` first")
     recipe = src.json("character.json")
     atlas_png, cells = palette_atlas(src, config)
-    job = {"config": config, "reconstruction": str(src.glb), "procedural": built, "views": str(src.dir / "turnaround"),
+    job = {"config": config, "clips": recipe.get("clips", []), "reconstruction": str(src.glb), "procedural": built, "views": str(src.dir / "turnaround"),
            "atlas_png": str(atlas_png), "atlas": cells, "report": str(src.work / "build.json"),
            "colors": {n: match_color(v) for n, v in config["palette"].items()},
            "template": str(character_workflow.rig_template(recipe["rig"]) or ""),
@@ -361,7 +420,7 @@ def build(src):
 def main(argv):
     ap = argparse.ArgumentParser(prog="studio.py reconstruct", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["turnaround", "views", "tripo", "parts", "build", "palette"])
+    ap.add_argument("command", choices=["turnaround", "views", "tripo", "parts", "build", "palette", "cleanup", "audit"])
     ap.add_argument("key", help="family/name, e.g. nymph/nymph")
     ap.add_argument("--count", type=int, default=1, help="turnaround: drafts to request")
     ap.add_argument("--provider", choices=["gemini", "openai"], default="gemini",
@@ -369,8 +428,10 @@ def main(argv):
     ap.add_argument("--transparent", action="store_true",
                     help="turnaround: draw the figures on a transparent background (gemini)")
     ap.add_argument("--image", help="views: the selected sheet to install as turnaround.png")
+    ap.add_argument("--apply", action="store_true", help="cleanup: install the candidate as the source")
     args = ap.parse_args(argv)
     src = Source(args.key)
     {"turnaround": lambda: turnaround(src, args.count, args.provider, args.transparent),
      "views": lambda: views(src, args.image), "tripo": lambda: reconstruct(src), "parts": lambda: parts(src),
-     "build": lambda: build(src), "palette": lambda: repaint(src)}[args.command]()
+     "audit": lambda: cleanup(src, audit=True),
+     "cleanup": lambda: cleanup(src, args.apply), "build": lambda: build(src), "palette": lambda: repaint(src)}[args.command]()

@@ -41,6 +41,24 @@
     "chest": [0, 0.04, 2.22],
     "neck": [0, -0.22, 2.66]
   },
+  "face": "minotaur",
+  "cleanup": {
+    "Legs": {"bands": [{"z": [-1, 0.23], "slot": "hoof"}, {"z": [0.23, 2], "slot": "hide"}]},
+    "Head": {"max_area": 0.0015, "angle": 10},
+    "Pauldron": {"max_area": 0.002},
+    "Belt": {"max_area": 0.003, "protect": ["brass"]},
+    "Cuff_L": {"angle": 12}, "Cuff_R": {"angle": 12},
+    "Fist_L": {"angle": 12}, "Fist_R": {"angle": 12},
+    "Horns": {"angle": 7}
+  },
+  "supports": {
+    "ChestCore": {"host": "Torso", "slot": "hide", "center": [0, 0.115, 2.26], "radii": [0.685, 0.592, 0.67], "weights": {"chest": 1}},
+    "Shoulder_R": {"host": "Arm_R", "slot": "hide", "center": [-0.72, 0.065, 2.53], "radii": [0.425, 0.38, 0.38], "weights": {"upperarm.r": 1}},
+    "Shoulder_L": {"host": "Arm_L", "slot": "hide", "center": [0.72, 0.07, 2.51], "radii": [0.43, 0.314, 0.36], "weights": {"upperarm.l": 1}}
+  },
+  "contacts": [["Head", "ChestCore"], ["Torso", "ChestCore"], ["Shoulder_L", "Arm_L"], ["Shoulder_R", "Arm_R"],
+               ["Shoulder_L", "ChestCore"], ["Shoulder_R", "ChestCore"], ["Muzzle", "Head"],
+               ["Eye_L", "Head"], ["Eye_R", "Head"], ["Ring", "Muzzle"]],
   "smooth_angle": 35,
   "shades": [0.5, 0.62, 0.75, 0.88, 1.0],
   "min_island": 6,

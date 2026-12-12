@@ -1,4 +1,5 @@
 """Concept reconstruction inputs: turnaround splitting and reconstruction.json checks (no Blender, no paid calls)."""
+from collections import Counter
 import copy
 import json
 from pathlib import Path
@@ -64,11 +65,22 @@ class ConfigCheckTest(unittest.TestCase):
         self.config = json.loads((STUDIO / "characters/nymph/nymph/reconstruction.json").read_text())
 
     def test_the_authored_configs_are_complete(self):
-        for key in ("nymph/nymph", "slime/acid_blob", "bat/giant_bat", "mimic/chest_mimic", "snake/snake", "medusa/medusa",
+        for key in ("minotaur/minotaur", "demon/demon", "kobold/kobold", "undead/zombie_walker",
+                    "nymph/nymph", "slime/acid_blob", "bat/giant_bat", "mimic/chest_mimic", "snake/snake", "medusa/medusa",
                     "bosses/forsaken_warden", "orc/orc_spearman", "orc/orc_shaman", "orc/orc_captain",
                     "grasper/sewer_tentacle", "ant/soldier_ant"):
             config = json.loads((STUDIO / "characters" / key / "reconstruction.json").read_text())
             self.assertEqual(reconstruction.check_config(config), [], key)
+
+    def test_invalid_repairs_fail_before_editing_the_source(self):
+        config = json.loads((STUDIO / "characters/minotaur/minotaur/reconstruction.json").read_text())
+        config["supports"]["ChestCore"]["weights"]["chest"] = 0.5
+        config["cleanup"]["Legs"]["bands"][0]["slot"] = "brass"
+        config["contacts"].append(["Torso", "Unknown"])
+        problems = " ".join(reconstruction.check_config(config))
+        self.assertIn("ChestCore", problems)
+        self.assertIn("Legs", problems)
+        self.assertIn("Unknown", problems)
 
     def test_gaps_are_named_before_blender_runs(self):
         broken = copy.deepcopy(self.config)
@@ -125,6 +137,26 @@ class ConfigCheckTest(unittest.TestCase):
         broken = copy.deepcopy(self.config)
         broken["palette"]["skin"] = {"base": [150, 178, 166], "light": [200, 210, 200]}
         self.assertIn("palette skin", " | ".join(reconstruction.check_config(broken)))
+
+
+class FaceTest(unittest.TestCase):
+    def test_minotaur_muzzle_and_ring_are_closed_and_fit_the_budget(self):
+        from prefabs.creatures import minotaur
+        folder = STUDIO / "characters/minotaur/minotaur"
+        recipe = json.loads((folder / "reconstruction.json").read_text())
+        triangles = sum(recipe["budgets"].values()) - recipe["budgets"]["Ring"]
+        triangles += 80 * (len(recipe["supports"]) + 2)  # Joint volumes and eyes.
+        for builder in (minotaur.muzzle, minotaur.ring):
+            points, faces, slots = builder()
+            self.assertEqual(len(faces), len(slots))
+            self.assertLessEqual(set(slots), set(recipe["palette"]))
+            edges = Counter((a, b) for face in faces for a, b in zip(face, face[1:] + face[:1]))
+            for (a, b), count in edges.items():
+                self.assertNotEqual(a, b)
+                self.assertEqual((count, edges[b, a]), (1, 1))
+            self.assertEqual(len(points) - len(edges) // 2 + len(faces), 2)
+            triangles += sum(len(face) - 2 for face in faces)
+        self.assertLessEqual(triangles, json.loads((folder / "character.json").read_text())["triangle_budget"])
 
 
 class PropTest(unittest.TestCase):
