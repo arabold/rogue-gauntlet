@@ -40,6 +40,7 @@ public sealed class GeneratedFloor
 	private ulong _propTilesFrame = ulong.MaxValue;
 	private int _propTilesCount = -1;
 	private PhysicsShapeQueryParameters3D _columnQuery;
+	private PhysicsIntersectShapeResult3D _columnHit;
 
 	/// <param name="world">The generator: the physics space, scene tree and the subtree holding progression anchors.</param>
 	/// <param name="decoration">Read live until <see cref="Freeze"/>.</param>
@@ -571,7 +572,8 @@ public sealed class GeneratedFloor
 			CollideWithAreas = false,
 		};
 		_columnQuery.Transform = new Transform3D(Basis.Identity, worldPosition + Vector3.Up * 1.0f);
-		return space.IntersectShape(_columnQuery, 1).Count > 0;
+		_columnHit ??= new PhysicsIntersectShapeResult3D { MaxIntersections = 1 };
+		return space.IntersectShapeInto(_columnQuery, _columnHit);
 	}
 
 	/// <summary>Decoration with collision occupies its tile; walk-over decoration such as rugs does not.</summary>

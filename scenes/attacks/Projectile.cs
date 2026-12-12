@@ -3,9 +3,6 @@ using System.Collections.Generic;
 
 public partial class Projectile : Node3D, IPooledNode
 {
-	private static readonly StringName PositionKey = "position";
-	private static readonly StringName NormalKey = "normal";
-	private static readonly StringName ColliderKey = "collider";
 
 	private const uint WorldLayer = 1 << 0;
 	private const uint WallsLayer = 1 << 1;
@@ -117,12 +114,14 @@ public partial class Projectile : Node3D, IPooledNode
 		CollisionMask = BlockingCollisionMask,
 		HitFromInside = false,
 	};
+	private readonly PhysicsIntersectRayResult3D _worldHit = new();
 	private readonly SphereShape3D _impactShape = new();
 	private readonly PhysicsShapeQueryParameters3D _impactQuery = new()
 	{
 		CollideWithBodies = true,
 		CollideWithAreas = true,
 	};
+	private readonly PhysicsIntersectShapeResult3D _impactHits = new() { MaxIntersections = 32 };
 	private readonly HashSet<Node> _damagedImpactOwners = [];
 	private readonly BoxShape3D _laneShape = new();
 	private readonly PhysicsShapeQueryParameters3D _laneQuery = new()
@@ -130,6 +129,7 @@ public partial class Projectile : Node3D, IPooledNode
 		CollideWithBodies = true,
 		CollideWithAreas = true,
 	};
+	private readonly PhysicsIntersectShapeResult3D _laneHits = new() { MaxIntersections = 8 };
 
 	public Node Attacker => GetValidAttacker();
 	public DamageSourceFlags AttackerFaction => _attackerFaction;
@@ -466,16 +466,15 @@ public partial class Projectile : Node3D, IPooledNode
 		_worldRayQuery.CollisionMask = WorldCollisionMask;
 		_worldRayQuery.HitFromInside = false;
 
-		var result = WorldSight.FirstHit(space, _worldRayQuery);
-		if (result.Count == 0)
+		if (!WorldSight.FirstHit(space, _worldRayQuery, _worldHit))
 		{
 			hitPosition = default;
 			hitNormal = default;
 			return false;
 		}
 
-		hitPosition = result[PositionKey].AsVector3();
-		hitNormal = result[NormalKey].AsVector3();
+		hitPosition = _worldHit.Position;
+		hitNormal = _worldHit.Normal;
 		return true;
 	}
 
@@ -496,9 +495,10 @@ public partial class Projectile : Node3D, IPooledNode
 		_laneQuery.Transform = new Transform3D(new Basis(Vector3.Up, Mathf.Atan2(travel.X, travel.Z)),
 			(start + end) * 0.5f + Vector3.Down * (GroundReach * 0.5f));
 		_laneQuery.CollisionMask = _damageCollisionMask;
-		foreach (Godot.Collections.Dictionary result in space.IntersectShape(_laneQuery, 8))
+		space.IntersectShapeInto(_laneQuery, _laneHits);
+		for (int i = 0; i < _laneHits.GetIntersectionCount(); i++)
 		{
-			OnHitDetected(result[ColliderKey].As<Node>());
+			OnHitDetected(_laneHits.GetCollider(i) as Node);
 			if (_hasResolvedHit) return;
 		}
 	}
@@ -558,9 +558,10 @@ public partial class Projectile : Node3D, IPooledNode
 
 		try
 		{
-			foreach (Godot.Collections.Dictionary result in space.IntersectShape(_impactQuery, 32))
+			space.IntersectShapeInto(_impactQuery, _impactHits);
+			for (int i = 0; i < _impactHits.GetIntersectionCount(); i++)
 			{
-				Node collider = result[ColliderKey].As<Node>();
+				Node collider = _impactHits.GetCollider(i) as Node;
 				if (!TryGetDamageTarget(collider, out Node damageOwner, out IDamageable damageable))
 				{
 					continue;

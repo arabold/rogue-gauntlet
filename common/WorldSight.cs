@@ -13,36 +13,49 @@ public static class WorldSight
 	private const float SeamNudge = .001f;
 
 	/// <summary>
-	/// The first hit on <paramref name="query"/>'s segment, as <see cref="PhysicsDirectSpaceState3D.IntersectRay"/> reports
-	/// it. Wall pieces meet face to face, and the physics engine's rounding can leave a hairline between them that a ray
-	/// lying exactly in their shared plane slips through, so a miss is cast again <see cref="SeamNudge"/> to the side.
-	/// That leaves the query nudged.
+	/// Every caller runs on the main thread and reads the result before casting again, so one query and one result
+	/// serve them all without allocating per cast.
 	/// </summary>
-	public static Godot.Collections.Dictionary FirstHit(PhysicsDirectSpaceState3D space, PhysicsRayQueryParameters3D query)
+	private static readonly PhysicsRayQueryParameters3D Query = new();
+	private static readonly PhysicsIntersectRayResult3D Hit = new();
+
+	/// <summary>
+	/// Casts <paramref name="query"/>'s segment into <paramref name="hit"/>, as
+	/// <see cref="PhysicsDirectSpaceState3D.IntersectRayInto"/> does. Wall pieces meet face to face, and the physics
+	/// engine's rounding can leave a hairline between them that a ray lying exactly in their shared plane slips through,
+	/// so a miss is cast again <see cref="SeamNudge"/> to the side. That leaves the query nudged.
+	/// </summary>
+	public static bool FirstHit(PhysicsDirectSpaceState3D space, PhysicsRayQueryParameters3D query, PhysicsIntersectRayResult3D hit)
 	{
-		var hit = space.IntersectRay(query);
-		if (hit.Count > 0) return hit;
+		if (space.IntersectRayInto(query, hit)) return true;
 		Vector3 aside = (query.To - query.From).Cross(Vector3.Up).Normalized() * SeamNudge;
-		if (aside == Vector3.Zero) return hit;
+		if (aside == Vector3.Zero) return false;
 		query.From += aside;
 		query.To += aside;
-		return space.IntersectRay(query);
+		return space.IntersectRayInto(query, hit);
 	}
 
 	/// <summary>True when nothing on <paramref name="mask"/> blocks the segment, or when <paramref name="acceptHit"/>
 	/// recognizes the first hit (collider, position) as the target itself.</summary>
 	public static bool IsClear(World3D world, Vector3 from, Vector3 to, Func<GodotObject, Vector3, bool> acceptHit = null, uint mask = Blockers)
 	{
-		var hit = world.DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, mask));
-		return hit.Count == 0 || acceptHit?.Invoke(hit["collider"].AsGodotObject(), hit["position"].AsVector3()) == true;
+		Aim(from, to, mask);
+		return !world.DirectSpaceState.IntersectRayInto(Query, Hit) || acceptHit?.Invoke(Hit.Collider, Hit.Position) == true;
 	}
 
 	/// <summary>How far sight runs from <paramref name="from"/> along <paramref name="direction"/> before a blocker,
 	/// up to <paramref name="maxDistance"/>: where a shot down that line stops.</summary>
 	public static float ClearDistance(World3D world, Vector3 from, Vector3 direction, float maxDistance)
 	{
-		Vector3 to = from + direction.Normalized() * maxDistance;
-		var hit = FirstHit(world.DirectSpaceState, PhysicsRayQueryParameters3D.Create(from, to, Blockers));
-		return hit.Count == 0 ? maxDistance : from.DistanceTo(hit["position"].AsVector3());
+		Aim(from, from + direction.Normalized() * maxDistance, Blockers);
+		return FirstHit(world.DirectSpaceState, Query, Hit) ? from.DistanceTo(Hit.Position) : maxDistance;
+	}
+
+	/// <summary>Points the shared query; nothing else on it ever changes, so it casts as a freshly created one would.</summary>
+	private static void Aim(Vector3 from, Vector3 to, uint mask)
+	{
+		Query.From = from;
+		Query.To = to;
+		Query.CollisionMask = mask;
 	}
 }

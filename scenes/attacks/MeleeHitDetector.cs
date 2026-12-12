@@ -5,9 +5,6 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class MeleeHitDetector : Node
 {
-	private static readonly StringName RidKey = "rid";
-	private static readonly StringName ColliderKey = "collider";
-
 	[Export(PropertyHint.Range, "8,1024,8")] public int QueryBatchSize { get; set; } = 128;
 	private Node3D _actor;
 	private MeleeAttackProfile _profile;
@@ -16,6 +13,10 @@ public partial class MeleeHitDetector : Node
 	private uint _targetMask;
 	private MeshInstance3D _debugMesh, _bodyDebugMesh;
 	private readonly Godot.Collections.Array<Rid> _self = new();
+	private readonly PhysicsShapeQueryParameters3D _query = new() { CollideWithAreas = true, CollideWithBodies = true };
+	private readonly PhysicsIntersectShapeResult3D _hits = new();
+	private readonly PhysicsRayQueryParameters3D _blockRay = new() { CollideWithAreas = false, HitFromInside = true };
+	private readonly PhysicsIntersectRayResult3D _blockHit = new();
 	public int BlockedContacts { get; private set; }
 
 	/// <summary>Capture runtime geometry; authored definitions are never modified.</summary>
@@ -91,21 +92,23 @@ public partial class MeleeHitDetector : Node
 	{
 		var exclude = new Godot.Collections.Array<Rid>(_self);
 		var excludedRids = new HashSet<Rid>(_self);
-		using var query = new PhysicsShapeQueryParameters3D {
-			Shape = shape, Transform = frame, CollisionMask = _targetMask,
-			CollideWithAreas = true, CollideWithBodies = true, Exclude = exclude
-		};
+		_query.Shape = shape;
+		_query.Transform = frame;
+		_query.CollisionMask = _targetMask;
+		_query.Exclude = exclude;
 		var space = _actor.GetWorld3D().DirectSpaceState;
 		int batch = Mathf.Max(8, QueryBatchSize);
+		_hits.MaxIntersections = batch;
 		while (true)
 		{
-			var results = space.IntersectShape(query, batch);
+			space.IntersectShapeInto(_query, _hits);
+			int count = _hits.GetIntersectionCount();
 			bool progressed = false;
-			foreach (var hit in results)
+			for (int i = 0; i < count; i++)
 			{
-				Rid rid = hit[RidKey].AsRid();
+				Rid rid = _hits.GetColliderRid(i);
 				if (excludedRids.Add(rid)) { exclude.Add(rid); progressed = true; }
-				if (hit[ColliderKey].AsGodotObject() is not Node3D collider) continue;
+				if (_hits.GetCollider(i) is not Node3D collider) continue;
 				Node3D target = collider is HurtBoxComponent ? collider : collider.GetNodeOrNull<HurtBoxComponent>("HurtBoxComponent") ?? collider;
 				Node owner = target is HurtBoxComponent ? target.GetParent() : target;
 				if (target is not IDamageable || owner == _actor || _actor.IsAncestorOf(owner)
@@ -114,8 +117,8 @@ public partial class MeleeHitDetector : Node
 				if (IsBlocked(space, frame.Origin, target, rid)) { BlockedContacts++; continue; }
 				contacts.Add(target);
 			}
-			if (results.Count < batch || !progressed) break;
-			query.Exclude = exclude;
+			if (count < batch || !progressed) break;
+			_query.Exclude = exclude;
 		}
 	}
 
@@ -128,10 +131,11 @@ public partial class MeleeHitDetector : Node
 		if (_profile.BlockingMask == 0 || origin.DistanceSquaredTo(destination) < .0001f) return false;
 		var excluded = new Godot.Collections.Array<Rid>(_self) { targetRid };
 		if (target.GetParent() is CollisionObject3D body) excluded.Add(body.GetRid());
-		using var ray = PhysicsRayQueryParameters3D.Create(origin, destination, _profile.BlockingMask, excluded);
-		ray.CollideWithAreas = false;
-		ray.HitFromInside = true;
-		return space.IntersectRay(ray).Count > 0;
+		_blockRay.From = origin;
+		_blockRay.To = destination;
+		_blockRay.CollisionMask = _profile.BlockingMask;
+		_blockRay.Exclude = excluded;
+		return space.IntersectRayInto(_blockRay, _blockHit);
 	}
 
 	private static void CollectRids(Node node, Godot.Collections.Array<Rid> rids)
@@ -151,6 +155,8 @@ public partial class MeleeHitDetector : Node
 		if (GodotObject.IsInstanceValid(_debugMesh)) _debugMesh.QueueFree();
 		if (GodotObject.IsInstanceValid(_bodyDebugMesh)) _bodyDebugMesh.QueueFree();
 		_debugMesh = _bodyDebugMesh = null;
+		// Releases the shape; assigning a null Shape is an engine error.
+		_query.ShapeRid = default;
 		_shape?.Dispose(); _shape = null;
 		_bodyShape?.Dispose(); _bodyShape = null;
 		_profile = null; _actor = null;

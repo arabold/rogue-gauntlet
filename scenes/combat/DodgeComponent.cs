@@ -52,6 +52,8 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 	private readonly System.Collections.Generic.List<(PhysicsShapeQueryParameters3D Query, Node3D Shape, Aabb Bounds)> _exitQueries = [];
 	private readonly System.Collections.Generic.List<PhysicsBody3D> _passThroughBodies = [];
 	private const int PassThroughQueryBatchSize = 32;
+	private readonly PhysicsIntersectShapeResult3D _passThroughHits = new() { MaxIntersections = PassThroughQueryBatchSize };
+	private readonly PhysicsIntersectShapeResult3D _exitHit = new() { MaxIntersections = 1 };
 	private readonly Godot.Collections.Array<Rid> _passThroughExclude = [];
 	private PhysicsShapeQueryParameters3D _passThroughQuery;
 
@@ -389,12 +391,12 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 			// Page results so dense crowds exceed the query limit without one native query per body.
 			while (true)
 			{
-				var hits = space.IntersectShape(_passThroughQuery, PassThroughQueryBatchSize);
-				if (hits.Count == 0) break;
+				if (!space.IntersectShapeInto(_passThroughQuery, _passThroughHits)) break;
+				int count = _passThroughHits.GetIntersectionCount();
 				bool progressed = false;
-				foreach (var hit in hits)
+				for (int i = 0; i < count; i++)
 				{
-					if (hit["collider"].AsGodotObject() is not PhysicsBody3D body) continue;
+					if (_passThroughHits.GetCollider(i) is not PhysicsBody3D body) continue;
 					Rid rid = body.GetRid();
 					if (_passThroughExclude.Contains(rid)) continue;
 					Actor.AddCollisionExceptionWith(body);
@@ -403,7 +405,7 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 					progressed = true;
 				}
 				_passThroughQuery.Exclude = _passThroughExclude;
-				if (hits.Count < PassThroughQueryBatchSize || !progressed) break;
+				if (count < PassThroughQueryBatchSize || !progressed) break;
 			}
 		}
 	}
@@ -446,7 +448,7 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 		foreach (var (query, shape, _) in _exitQueries)
 		{
 			query.Transform = shape.GlobalTransform;
-			if (space.IntersectShape(query, 1).Count > 0) return true;
+			if (space.IntersectShapeInto(query, _exitHit)) return true;
 		}
 		return false;
 	}
