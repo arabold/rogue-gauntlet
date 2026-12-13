@@ -8,4 +8,5 @@ public sealed class ExplorationVisibility
 	public bool HasLevelContext => _level != null;
 	public ExplorationVisibility(Node context) => _level = context.GetAncestorOrNull<Level>();
 	public bool IsRevealed(Vector3 worldPosition) => _level?.Discovery?.IsRevealedAt(worldPosition) ?? true;
+	public bool IsRevealed(Door door) => door != null && (_level?.Discovery?.IsDoorRevealed(door) ?? true);
 }

@@ -8,7 +8,7 @@
 
 [node name="HandActionPanel" type="PanelContainer" node_paths=PackedStringArray("Icon", "FirstActionKey", "SecondActionKey", "Cooldown", "BoltCount", "EffectIcon")]
 custom_minimum_size = Vector2(88, 88)
-mouse_filter = 2
+mouse_filter = 0
 theme_type_variation = &"RoundSlotPanel"
 script = ExtResource("1_hand")
 Icon = NodePath("Icon")

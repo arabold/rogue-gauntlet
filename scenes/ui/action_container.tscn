@@ -7,7 +7,7 @@
 
 [node name="ActionContainer" type="PanelContainer" node_paths=PackedStringArray("Cooldown", "Shortcut", "Icon", "QuantityLabel")]
 custom_minimum_size = Vector2(72, 72)
-mouse_filter = 2
+mouse_filter = 0
 theme_type_variation = &"RoundSlotPanel"
 script = ExtResource("1_j233v")
 Cooldown = NodePath("Cooldown")

@@ -124,6 +124,13 @@ public partial class PlayerInteractionController : Node
 		SetFocusedNode(bestCandidate, bestOffer);
 	}
 
+	/// <summary>Displays the prompt for <paramref name="target"/> and its <paramref name="offer"/> on arrival.</summary>
+	public void ShowOfferPrompt(IInteractionTarget target, in InteractionOffer offer)
+	{
+		if (target is not Node node) return;
+		SetFocusedNode(node, offer);
+	}
+
 	/// <summary>Moves focus and refreshes the focused prompt with this frame's offer, so it tracks changes such as a
 	/// newly carried key while the player stays focused.</summary>
 	private void SetFocusedNode(Node node, in InteractionOffer offer = default)

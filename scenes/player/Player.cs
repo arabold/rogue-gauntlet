@@ -74,6 +74,8 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 	[Export] public PlayerStatsController StatsController { get; protected set; }
 	[Export] public PlayerInventoryController InventoryController { get; protected set; }
 	[Export] public PlayerInputController InputController { get; protected set; }
+	[Export] public PlayerPointerController PointerController { get; protected set; }
+	[Export] public PointerFeedbackComponent PointerFeedback { get; protected set; }
 	[Export] public PlayerAttackController AttackController { get; protected set; }
 
 	[Export] public InteractionArea InteractionArea { get; protected set; }

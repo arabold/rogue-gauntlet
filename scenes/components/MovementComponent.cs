@@ -278,6 +278,17 @@ public partial class MovementComponent : Node
 		LookAtDirection = lookAtDirection.Normalized();
 	}
 
+	/// <summary>Updates <see cref="LookAtDirection"/> and rotates the actor immediately when inside the tree.</summary>
+	public void SnapLookAtDirection(Vector3 lookAtDirection)
+	{
+		if (ActionGate?.IsStatusLocked == true || !lookAtDirection.TryNormalizeHorizontal(out Vector3 dir)) return;
+		LookAtDirection = dir;
+		if (Actor != null && Actor.IsInsideTree())
+		{
+			Actor.LookAt(Actor.GlobalPosition + LookAtDirection, Vector3.Up);
+		}
+	}
+
 	/// <summary>
 	/// Requests a smooth turn toward a world-space direction for this physics frame, independent of
 	/// movement. Call it every physics frame while the facing should hold (e.g. during an attack

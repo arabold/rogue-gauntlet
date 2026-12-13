@@ -161,7 +161,7 @@ public partial class PlayerAttackController : AttackController
 			duration = isSpecial ? (weapon?.SecondaryPerformDuration ?? 0.9) : (weapon?.PerformDuration ?? 0.5);
 		}
 		duration *= step?.DurationScale ?? 1;
-		var contact = isSpecial ? (weapon?.GetEffectiveSecondaryMeleeContact(SpecialMeleeContact) ?? SpecialMeleeContact) : weapon?.MeleeContact;
+		var contact = ResolveMeleeContact(weapon, isSpecial);
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
 		if (weapon?.HitEffects is { Length: > 0 } weaponEffects)
 		{
@@ -179,6 +179,10 @@ public partial class PlayerAttackController : AttackController
 		attack = attack with { ComboStep = comboStep, DamageScale = step.DamageScale };
 		return true;
 	}
+
+	/// <summary>Resolves the melee contact profile for a primary or special weapon attack.</summary>
+	public MeleeAttackProfile ResolveMeleeContact(Weapon weapon, bool isSpecial) =>
+		isSpecial ? (weapon?.GetEffectiveSecondaryMeleeContact(SpecialMeleeContact) ?? SpecialMeleeContact) : weapon?.MeleeContact;
 
 	/// <summary>Start the accepted snapshot with current actor stats and local aim assistance.</summary>
 	public bool StartPreparedWeaponAttack(PreparedAttack attack, Weapon weapon = null, bool isSpecial = false, ActorActionLease lease = default)

@@ -30,6 +30,8 @@ public partial class Nameplate : Node3D
 	public IHideable Subject { get; set; }
 	/// <summary>Lets the owner hold the name back, e.g. while a thrown drop is still in the air.</summary>
 	[Export] public bool Enabled { get; set; } = true;
+	/// <summary>Forces the nameplate visible while hovered by the pointer, still subject to fog, alive, and stealth checks.</summary>
+	public bool ForceShown { get; set; }
 
 	private ExplorationVisibility _exploration;
 	private PlayerLookup _player;
@@ -56,9 +58,9 @@ public partial class Nameplate : Node3D
 	public override void _Process(double delta)
 	{
 		bool allowed = RefreshFog() && Enabled && Health?.IsDead != true && Subject?.IsHiddenFromHero != true;
-		Node3D player = allowed ? _player.Find(this, delta) : null;
-		bool shown = player != null
-			&& player.GlobalPosition.HorizontalDistanceTo(GlobalPosition) <= ShowDistance + (IsShown ? HideMargin : 0f);
+		Node3D player = allowed && !ForceShown ? _player.Find(this, delta) : null;
+		bool shown = allowed && (ForceShown || (player != null
+			&& player.GlobalPosition.HorizontalDistanceTo(GlobalPosition) <= ShowDistance + (IsShown ? HideMargin : 0f)));
 		if (_fade.Set(shown, FadeDuration)) EmitSignalShownChanged(shown);
 	}
 

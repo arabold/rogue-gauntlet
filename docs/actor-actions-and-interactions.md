@@ -12,21 +12,21 @@ Melee is horizontal gameplay with reliable timed contact. Armor mitigates contac
 
 ## Player controls and four item quick-action slots
 
-Primary and secondary are dedicated inputs driven by the main-hand weapon: primary is its basic attack, with an unarmed fallback; secondary is its technique, a heavy attack for a martial weapon or the bound spell of a wand or staff. L performs the off hand's action: a shield or makeshift guard with its opening parry window, or the off-hand wand's spell; paired melee weapons and two-handed weapons leave it empty ([hand capabilities](weapon-attack-system.md#equipment-and-hand-capabilities)). None of these uses a quick slot.
+Primary and secondary are dedicated inputs driven by the main-hand weapon: primary is its basic attack, with an unarmed fallback; secondary is its technique, a heavy attack for a martial weapon or the bound spell of a wand or staff. `L` (or `Q` / Middle Click / Mouse 4) performs the off hand's action: a shield or makeshift guard with its opening parry window, or the off-hand wand's spell; paired melee weapons and two-handed weapons leave it empty ([hand capabilities](weapon-attack-system.md#equipment-and-hand-capabilities)). None of these uses a quick slot.
 
-| Intent | Input behavior | Keyboard |
-| --- | --- | --- |
-| Move | Continuous directional input | WASD or arrow keys |
-| Primary | Press or hold to repeat complete attacks at their normal cadence | J |
-| Secondary technique or spell | One request per new press; a technique's cooldown, a spell's mana | K |
-| Off-hand action | Guard while held, or the off-hand wand's spell | L |
-| Dodge | New press; direction from movement or facing | Space |
-| Interact | Hold on one focused target until its duration completes | E |
-| Item quick slots | One use per new press; never repeats while held | 1–4 |
+| Intent | Input behavior | Keyboard | Mouse |
+| --- | --- | --- | --- |
+| Move | Continuous directional input or pathfind to clicked destination | WASD or arrow keys | Left Click / Hold on ground (`WASD` overrides) |
+| Primary | Press or hold to repeat complete attacks at their normal cadence | J | Left Click / Hold on enemy (melee approaches; ranged fires in place; `Shift + Left Click` in place) |
+| Secondary technique or spell | One request per new press; a technique's cooldown, a spell's mana | K | Right Click (melee approaches enemy; ranged & spells fire in place toward cursor) |
+| Off-hand action | Guard while held, or the off-hand wand's spell | L or Q | Middle Click / Mouse 4 (aimed toward cursor) |
+| Dodge | New press; direction from movement, cursor (if standing still), or facing | Space | — |
+| Interact | Hold `E` on one focused target, or click an interactive to walk and auto-channel | E | Left Click on target |
+| Item quick slots | One use per new press; never repeats while held | 1–4 | Left Click HUD slot |
 
-Bindings live in the project's Input Map; player remapping waits for a settings menu. Keyboard and gamepad are the primary targets: aiming and menus never require a mouse. The gamepad puts the weapon actions on the face buttons (A primary, X secondary, Y off-hand, B dodge), interaction on RB, the quick slots on the D-pad, the camera on the right stick, the floor map on LB, and the run menu on Start (Gear) and View (System); each gameplay button has one action, and menu bindings reuse buttons only while the game is paused. The [README](../README.md#controls) lists every binding. UI input owns its context and must not leak clicks or held buttons into gameplay when a menu closes.
+Bindings live in the project's Input Map (with world pointer controls handled via `_UnhandledInput` in `PlayerPointerController`); player remapping waits for a settings menu. Keyboard, mouse, and gamepad are all supported: aiming and menus never require a mouse, and pointer HUD clicks never leak into world orders. The gamepad puts the weapon actions on the face buttons (A primary, X secondary, Y off-hand, B dodge), interaction on RB, the quick slots on the D-pad, the camera on the right stick, the floor map on LB, and the run menu on Start (Gear) and View (System); each gameplay button has one action, and menu bindings reuse buttons only while the game is paused. The [README](../README.md#controls) lists every binding. UI input owns its context and must not leak clicks or held buttons into gameplay when a menu closes.
 
-J and K attack even beside a chest, and an interaction press never attacks: there is no tap-to-attack, hold-to-interact multiplexing and no fallback to another action when one fails. Interact with no valid target only gives feedback. A hold interaction completes at most once per press, so it never reopens a door while the button stays down.
+J and K attack even beside a chest, and an interaction press never attacks: there is no tap-to-attack, hold-to-interact multiplexing on keyboard/gamepad and no fallback to another action when one fails. On mouse, left-clicking or right-clicking a hostile enemy with a melee weapon walks into reach first and attacks, while ranged weapons and all magic spells fire or cast immediately in place toward the target even when beyond range; left-clicking a visible interactive walks into range and auto-channels, and `Shift + Click` forces an attack in place toward the cursor. Interact with no valid target only gives feedback. A hold interaction completes at most once per press, so it never reopens a door while the button stays down.
 
 ## Weapon techniques, spell weapons and classes
 
@@ -63,7 +63,7 @@ Picking and opening is one compound verb: a successful channel unlocks and opens
 
 One eligible nearby target is focused by visibility, reachable range, facing and distance, with a stable tie-break; never through a wall and never revealing a concealed passage. Its prompt shows the verb and bound input, or the unmet prerequisite, such as a missing key. A fresh hold locks target and verb for the attempt, and a progress ring near the hero fills with accepted progress only.
 
-Starting requires standing still, in range, with the needed capability and tool and no conflicting action; there is no automatic walk to the target. Releasing interact, moving, or a fresh combat or quick-item request cancels the channel first, so the player can abandon a dangerous lock at once but loses the time spent. Health damage, hit stun, death, displacement, lost range or sight, or a target state change also cancel; armor absorbing a hit without a reaction does not. A new attempt needs a fresh press.
+Starting with `E` requires standing still, in range, with the needed capability and tool and no conflicting action; clicking an interactive with the mouse pathfinds into range on the floor's clearance grid and automatically starts the channel on arrival (or shows its blocked prompt if a key/tool is missing). Releasing `E` (when keyboard-held), moving, clicking elsewhere, or a fresh combat, dodge, or quick-item request cancels the channel first, so the player can abandon a dangerous lock at once but loses the time spent. Health damage, hit stun, death, displacement, lost range or sight, or a target state change also cancel; armor absorbing a hit without a reaction does not. A new attempt needs a fresh press or click.
 
 Progress resets on cancellation, target change, save/load or floor change. At completion the actor, target, range, sight, capability and tools are validated again and the change commits once: before that boundary nothing opens, unlocks, drops or is consumed; after it, the change stays even if the hero moves during its animation. Only one actor may reserve a target at a time; others see it as busy. Committed changes persist through the existing source and delta saves, so a chest never duplicates or loses its seeded reward.
 

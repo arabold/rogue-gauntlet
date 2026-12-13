@@ -143,23 +143,23 @@ dotnet test "Rogue Gauntlet.csproj" --settings .runsettings
 
 ## Controls
 
-The game is playable with keyboard or gamepad (Xbox labels). In menus the gamepad uses `A` to accept, `B` to go back, `LB` / `RB` to switch tabs, `X` for the alternate action and `Y` to drop.
+The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus the gamepad uses `A` to accept, `B` to go back, `LB` / `RB` to switch tabs, `X` for the alternate action and `Y` to drop.
 
-| Action | Keyboard | Gamepad |
-| :--- | :--- | :--- |
-| **Move** | `W` / `A` / `S` / `D` or Arrow Keys | Left Stick (tilt to walk) |
-| **Walk** | Hold `Shift` | — |
-| **Primary Action** (Basic Attack / Wand Volley) | `J` | `A` |
-| **Secondary Action** (Heavy Technique / Bound Spell) | `K` | `X` |
-| **Off-hand Action** (Guard & Parry / Off-hand Attack) | `L` (hold to guard) | `Y` (hold to guard) |
-| **Dodge** | `Space` | `B` |
-| **Interact** (Doors, Chests, Fountains) | `E` (hold to interact) | `RB` (hold to interact) |
-| **Item Quick Slots 1–4** | `1`, `2`, `3`, `4` | D-pad Up, Right, Down, Left |
-| **Run Menu: Gear** (equipment and pack) | `I` | `Menu` (Start) |
-| **Run Menu: System** (pause and settings) | `Esc` | `View` (Back) |
-| **Floor Map** | Hold `Tab` | Hold `LB` |
-| **Rotate Camera** | `,` / `.` | Right Stick left / right |
-| **Zoom Camera** | `'` / `/` | Right Stick up / down |
+| Action | Keyboard | Mouse | Gamepad |
+| :--- | :--- | :--- | :--- |
+| **Move** | `W` / `A` / `S` / `D` or Arrow Keys | `Left Click` / Hold on ground (overridden by `WASD`) | Left Stick (tilt to walk) |
+| **Walk** | Hold `Shift` | — | — |
+| **Primary Action** (Basic Attack / Wand Volley) | `J` | `Left Click` / Hold on enemy (melee approaches; ranged fires in place; `Shift + Left Click` in place) | `A` |
+| **Secondary Action** (Heavy Technique / Bound Spell) | `K` | `Right Click` (melee approaches enemy; ranged & spells fire in place toward cursor) | `X` |
+| **Off-hand Action** (Guard & Parry / Off-hand Attack) | `L` or `Q` (hold to guard) | `Middle Click` / `Mouse 4` (hold to guard, aimed toward cursor) | `Y` (hold to guard) |
+| **Dodge** | `Space` | `Space` (aims toward cursor when standing still) | `B` |
+| **Interact** (Doors, Chests, Fountains) | `E` (hold to interact) | `Left Click` on target (walks over & auto-channels) | `RB` (hold to interact) |
+| **Item Quick Slots 1–4** | `1`, `2`, `3`, `4` | `Left Click` HUD slot | D-pad Up, Right, Down, Left |
+| **Run Menu: Gear** (equipment and pack) | `I` | — | `Menu` (Start) |
+| **Run Menu: System** (pause and settings) | `Esc` | — | `View` (Back) |
+| **Floor Map** | Hold `Tab` | — | Hold `LB` |
+| **Rotate Camera** | `,` / `.` | `Alt` + `Left` / `Middle Drag` | Right Stick left / right |
+| **Zoom Camera** | `'` / `/` | `Scroll Wheel` | Right Stick up / down |
 
 ---
 

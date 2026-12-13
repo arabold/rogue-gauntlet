@@ -21,6 +21,7 @@ public partial class GameCameraRig : Node
 	private static readonly StringName ZoomIn = "camera_zoom_in", ZoomOut = "camera_zoom_out";
 
 	private Player _player;
+	private bool _isMouseRotating;
 
 	public override void _Ready()
 	{
@@ -66,10 +67,10 @@ public partial class GameCameraRig : Node
 			Orbit(Mathf.DegToRad(rotation * Profile.RotationDegreesPerSecond * (float)delta));
 		}
 
+		// Orthographic zoom changes the visible area; moving the camera would not change scale.
 		float zoom = Input.GetAxis(ZoomIn, ZoomOut);
 		if (!Mathf.IsZeroApprox(zoom))
 		{
-			// Orthographic zoom changes the visible area; moving the camera would not change scale.
 			SetZoom(Camera.Size + zoom * Profile.ZoomPerSecond * (float)delta);
 		}
 
@@ -81,6 +82,13 @@ public partial class GameCameraRig : Node
 	private void Orbit(float radians) =>
 		PhantomCamera.GlobalBasis = (new Basis(Vector3.Up, radians) * PhantomCamera.GlobalBasis).Orthonormalized();
 
+	/// <summary>Adjusts the orthographic zoom by <paramref name="steps"/> mouse-wheel notches, clamped to the profile range.</summary>
+	public void ApplyZoomSteps(float steps)
+	{
+		if (Profile == null || Camera == null) return;
+		SetZoom(Camera.Size + steps * Profile.MouseZoomStep);
+	}
+
 	private bool CanGesture => IsInstanceValid(_player) && !_player.IsDead && LoadingScreen.Instance?.IsCovering != true;
 
 	private int _first = -1, _second = -1;
@@ -90,19 +98,54 @@ public partial class GameCameraRig : Node
 	/// <summary>Only accept presses left over after the HUD buttons and joystick claim their fingers.</summary>
 	public override void _UnhandledInput(InputEvent input)
 	{
-		if (input is not InputEventScreenTouch { Pressed: true, Canceled: false } touch
-			|| !CanGesture) return;
-		if (_first < 0)
+		if (input is InputEventScreenTouch { Pressed: true, Canceled: false } touch)
 		{
-			_first = touch.Index;
-			_firstPoint = touch.Position;
+			if (!CanGesture) return;
+			if (_first < 0)
+			{
+				_first = touch.Index;
+				_firstPoint = touch.Position;
+			}
+			else if (_second < 0 && touch.Index != _first)
+			{
+				_second = touch.Index;
+				_secondPoint = touch.Position;
+				_startSpan = _secondPoint - _firstPoint;
+				_pinching = _twisting = false;
+			}
+			return;
 		}
-		else if (_second < 0 && touch.Index != _first)
+
+		if (Profile == null || Camera == null || PhantomCamera == null
+			|| !GodotObject.IsInstanceValid(_player) || GetTree()?.Paused == true
+			|| _player.InputComponent?.DeviceEnabled == false)
 		{
-			_second = touch.Index;
-			_secondPoint = touch.Position;
-			_startSpan = _secondPoint - _firstPoint;
-			_pinching = _twisting = false;
+			return;
+		}
+
+		if (input is InputEventMouseButton { Pressed: true } mb && mb.Device != -1)
+		{
+			if (mb.ButtonIndex == MouseButton.WheelUp)
+			{
+				ApplyZoomSteps(-1f);
+				GetViewport()?.SetInputAsHandled();
+			}
+			else if (mb.ButtonIndex == MouseButton.WheelDown)
+			{
+				ApplyZoomSteps(1f);
+				GetViewport()?.SetInputAsHandled();
+			}
+			else if ((mb.ButtonIndex == MouseButton.Left || mb.ButtonIndex == MouseButton.Middle) && mb.AltPressed)
+			{
+				_isMouseRotating = true;
+				GetViewport()?.SetInputAsHandled();
+			}
+		}
+		else if (input is InputEventMouseMotion motion && motion.Device != -1 && _isMouseRotating)
+		{
+			Orbit(Mathf.DegToRad(-motion.Relative.X * Profile.MouseRotateDegreesPerPixel));
+			CenterOnPlayer();
+			GetViewport()?.SetInputAsHandled();
 		}
 	}
 
@@ -110,6 +153,13 @@ public partial class GameCameraRig : Node
 	/// so crossing over cannot flip the camera or jump straight to a zoom limit.</summary>
 	public override void _Input(InputEvent input)
 	{
+		if (_isMouseRotating
+			&& (input is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left or MouseButton.Middle }
+				|| input is InputEventKey { Pressed: false, Keycode: Key.Alt }))
+		{
+			_isMouseRotating = false;
+		}
+
 		if (_first < 0) return;
 		if (input is InputEventScreenTouch touch)
 		{
@@ -173,7 +223,10 @@ public partial class GameCameraRig : Node
 	public override void _Notification(int what)
 	{
 		if ((long)what is NotificationPaused or NotificationApplicationPaused or NotificationWMWindowFocusOut or NotificationExitTree)
+		{
 			_first = _second = -1;
+			_isMouseRotating = false;
+		}
 	}
 
 	private void CenterOnPlayer()
