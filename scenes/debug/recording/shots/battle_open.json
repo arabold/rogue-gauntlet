@@ -2,7 +2,7 @@
  "world": "floor",
  "seed": 7,
  "depth": 3,
- "length": 8,
+ "length": 9,
  "steps": [
   {
    "at": 0,
@@ -32,38 +32,38 @@
    "crystal": "res://scenes/items/crystals/crystal_fire_nova.tres"
   },
   {
-   "at": 0.2,
+   "at": 0,
    "do": "spawn",
-   "path": "res://scenes/enemies/skeleton/skeleton_warrior.tscn",
-   "count": 6,
-   "distance": 7
+   "path": "res://scenes/enemies/skeleton/skeleton_minion.tscn",
+   "count": 5,
+   "distance": 9
   },
   {
-   "at": 0.3,
+   "at": 0,
    "do": "spawn",
    "path": "res://scenes/enemies/orc/orc_warrior.tscn",
    "count": 4,
    "distance": 10
   },
   {
-   "at": 0.4,
+   "at": 0,
    "do": "spawn",
-   "path": "res://scenes/enemies/skeleton/skeleton_minion.tscn",
-   "count": 5,
-   "distance": 5
+   "path": "res://scenes/enemies/skeleton/skeleton_warrior.tscn",
+   "count": 6,
+   "distance": 11
   },
   {
-   "at": 2.0,
+   "at": 2.6,
    "do": "press",
    "action": "secondary_action",
    "seconds": 0.15
   },
   {
-   "at": 4.0,
+   "at": 4.6,
    "do": "mana"
   },
   {
-   "at": 4.5,
+   "at": 5.1,
    "do": "press",
    "action": "secondary_action",
    "seconds": 0.15
@@ -77,15 +77,15 @@
    "seconds": 0
   },
   {
-   "at": 0.3,
+   "at": 0.8,
    "do": "camera",
    "size": 14,
    "pitch": 48,
    "lift": 0,
-   "seconds": 1.7
+   "seconds": 1.8
   },
   {
-   "at": 2.0,
+   "at": 2.6,
    "do": "camera",
    "size": 11,
    "pitch": 44,
@@ -93,19 +93,19 @@
    "ease": "out"
   },
   {
-   "at": 2.1,
+   "at": 2.7,
    "do": "timescale",
    "strength": 0.3,
    "seconds": 0.15
   },
   {
-   "at": 3.1,
+   "at": 3.7,
    "do": "timescale",
    "strength": 1,
    "seconds": 0.4
   },
   {
-   "at": 3.1,
+   "at": 3.7,
    "do": "camera",
    "size": 15,
    "pitch": 50,
