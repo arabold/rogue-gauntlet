@@ -370,11 +370,11 @@ public partial class PlayerPointerController : Node
 
 		if (InputComponent == null) return;
 
-		if (!UiScale.TouchEnabled && InputComponent.DeviceEnabled && _isFocused && GetTree()?.Paused != true)
+		if (!UiScale.TouchEnabled && MouseCursor.IsShown && InputComponent.DeviceEnabled && _isFocused && GetTree()?.Paused != true)
 		{
 			UpdateCursorPick();
 		}
-		else if (UiScale.TouchEnabled || (!InputComponent.DeviceEnabled && !_hasTestCursorOverride))
+		else if (UiScale.TouchEnabled || ((!InputComponent.DeviceEnabled || !MouseCursor.IsShown) && !_hasTestCursorOverride))
 		{
 			ClearHover();
 		}
