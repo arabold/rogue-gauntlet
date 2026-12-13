@@ -10,9 +10,11 @@ public partial class MovementEffectProfile : Resource
 	[Export(PropertyHint.Range, "0.1,5,0.05")] public float StepDistance { get; set; } = 1.2f;
 	[Export(PropertyHint.Range, "0,20,0.1")] public float StopMinimumSpeed { get; set; } = 3.5f;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float StopCooldown { get; set; } = 0.15f;
+	/// <summary>A puff's diameter in metres, already sized for the actor (not scaled by <see cref="SizeScale"/>); the dust material varies and grows it.</summary>
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float PuffDiameter { get; set; } = 0.3f;
 	[Export(PropertyHint.Range, "0.05,2,0.05")] public float DustLifetime { get; set; } = 0.4f;
-	[Export] public Color DustColor { get; set; } = new(0.42f, 0.39f, 0.33f, 0.5f);
+	/// <summary>The puffs' color as picked; their alpha also fades out over each puff's life.</summary>
+	[Export] public Color DustColor { get; set; } = new(0.8f, 0.76f, 0.68f, 0.7f);
 	[Export(PropertyHint.Range, "0,16,1")] public int RunPuffCount { get; set; } = 2;
 	[Export(PropertyHint.Range, "0,24,1")] public int StopPuffCount { get; set; } = 5;
 	[Export(PropertyHint.Range, "0,24,1")] public int DashPuffCount { get; set; } = 7;
