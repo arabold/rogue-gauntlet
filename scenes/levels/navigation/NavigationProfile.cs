@@ -14,10 +14,16 @@ public partial class NavigationProfile : Resource
 	/// <summary>Clearance beyond the body radius past which a step costs nothing extra.</summary>
 	[Export(PropertyHint.Range, "0.1,4,0.05")] public float PreferredMargin { get; set; } = 1f;
 
-	/// <summary>A shared field for a moving target is recomputed at most this often (physics frames).</summary>
+	/// <summary>A shared field for a moving target is rebuilt at most this often (physics frames).</summary>
 	[Export(PropertyHint.Range, "1,60,1")] public int FieldRefreshFrames { get; set; } = 12;
 
-	/// <summary>Field cost past the farthest agent of a size class that is still computed, so agents can wander a bit.</summary>
+	/// <summary>
+	/// Physics frames between starting a shared field's build on a worker thread and agents steering by it. Longer gives
+	/// slow devices more time before the game waits for the worker; agents follow an older field meanwhile.
+	/// </summary>
+	[Export(PropertyHint.Range, "1,30,1")] public int FieldBuildFrames { get; set; } = 6;
+
+	/// <summary>Field cost past the farthest agent asking for a field that is still computed, so agents can wander a bit.</summary>
 	[Export(PropertyHint.Range, "0,40,0.5")] public float FieldBoundMargin { get; set; } = 8f;
 
 	/// <summary>Fields stop at this cost; targets farther away count as unreachable.</summary>

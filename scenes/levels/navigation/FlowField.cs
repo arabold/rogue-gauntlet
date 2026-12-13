@@ -7,16 +7,24 @@ using Godot;
 /// traversable cell. Walking downhill leads to the goal along the cheapest route, which keeps to the middle of
 /// passages because tight cells cost more (<see cref="NavigationCosts"/>). An <see cref="Away"/> field instead leads
 /// away from a threat, preferring routes with somewhere to go over dead ends. Immutable once built; many agents of
-/// one size share a field.
+/// one size share a field. Building one only reads the frozen grid and the gate flags it is given, so it may run on a
+/// worker thread.
 /// </summary>
 public sealed class FlowField
 {
-	private readonly float[] _cost;
+	// Each thread reuses one queue: fields rebuild several times a second, and a fresh queue regrows its heap every time.
+	[ThreadStatic] private static PriorityQueue<int, float> _queue;
 
-	private FlowField(ClearanceGrid grid, float radius, float[] cost, bool isComplete)
+	// Null for an unbuilt field.
+	private readonly float[] _cost;
+	// The moves the field was searched with, which an away field derived from it searches again; null when unbuilt.
+	private readonly StepTable _steps;
+
+	private FlowField(ClearanceGrid grid, float radius, StepTable steps, float[] cost, bool isComplete)
 	{
 		Grid = grid;
 		Radius = radius;
+		_steps = steps;
 		_cost = cost;
 		IsComplete = isComplete;
 	}
@@ -26,8 +34,11 @@ public sealed class FlowField
 	/// <summary>True when the search settled every cell it could reach; otherwise it stopped at its cost bound.</summary>
 	public bool IsComplete { get; }
 
+	/// <summary>The whole-grid cost array the field fills, so its owner can recycle it for a later build of the same grid.</summary>
+	internal float[] Buffer => _cost;
+
 	/// <summary>Cost to the goal (for an away field: lower is safer); +inf where the search did not reach.</summary>
-	public float CostAt(Vector2I cell) => Grid.Contains(cell) ? _cost[Grid.IndexOf(cell)] : float.PositiveInfinity;
+	public float CostAt(Vector2I cell) => _cost != null && Grid.Contains(cell) ? _cost[Grid.IndexOf(cell)] : float.PositiveInfinity;
 	public float CostAt(Vector3 point) => CostAt(Grid.CellAt(point));
 	public bool Reaches(Vector2I cell) => float.IsFinite(CostAt(cell));
 
@@ -58,73 +69,66 @@ public sealed class FlowField
 		return next != from;
 	}
 
+	/// <summary>A field that reaches no cell and has no step anywhere, for agents to hold by until a real one is built.</summary>
+	public static FlowField Unbuilt(ClearanceGrid grid, float radius) => new(grid, radius, null, null, false);
+
 	/// <summary>
 	/// The field leading to <paramref name="goal"/> (snapped to the nearest traversable cell within
-	/// <paramref name="snapRadius"/>), searched until costs exceed <paramref name="bound"/>. With no traversable goal
-	/// nearby every cell is unreached.
+	/// <paramref name="snapRadius"/>) for the body size <paramref name="steps"/> was measured for, searched until costs
+	/// exceed <paramref name="bound"/>. With no traversable goal nearby every cell is unreached. <paramref name="buffer"/>,
+	/// when given, is a whole-grid array the field fills instead of allocating one.
 	/// </summary>
-	public static FlowField Toward(ClearanceGrid grid, Vector2 goal, float radius, bool[] openGates, NavigationCosts costs,
-		float bound, float snapRadius)
+	public static FlowField Toward(StepTable steps, Vector2 goal, bool[] openGates, float bound, float snapRadius, float[] buffer = null)
 	{
-		var cost = new float[grid.Size.X * grid.Size.Y];
-		Array.Fill(cost, float.PositiveInfinity);
-		if (!grid.TryFindTraversable(goal, radius, snapRadius, openGates, out var start))
-			return new FlowField(grid, radius, cost, true);
-		var queue = new PriorityQueue<int, float>();
+		var grid = steps.Grid;
+		var cost = Prepare(grid, buffer);
+		if (!grid.TryFindTraversable(goal, steps.Radius, snapRadius, openGates, out var start))
+			return new FlowField(grid, steps.Radius, steps, cost, true);
+		var queue = Queue();
 		int origin = grid.IndexOf(start);
 		cost[origin] = 0;
 		queue.Enqueue(origin, 0);
-		bool complete = Relax(grid, radius, openGates, costs, cost, queue, bound, null);
-		return new FlowField(grid, radius, cost, complete);
+		bool complete = steps.Relax(cost, queue, bound, openGates, null);
+		return new FlowField(grid, steps.Radius, steps, cost, complete);
 	}
 
 	/// <summary>
 	/// The field leading away from <paramref name="chase"/>'s goal: every cell the chase field reached starts at
-	/// -<paramref name="coefficient"/> × its chase cost and is relaxed again, so a cell's value also reflects how far
-	/// it is from somewhere farther still. Downhill is away from the threat and out of dead ends rather than into them.
-	/// Covers only the cells <paramref name="chase"/> reached.
+	/// -<paramref name="coefficient"/> × its chase cost and is relaxed again with the same step costs, so a cell's value
+	/// also reflects how far it is from somewhere farther still. Downhill is away from the threat and out of dead ends
+	/// rather than into them. Covers only the cells <paramref name="chase"/> reached. <paramref name="buffer"/> works as
+	/// for <see cref="Toward"/>.
 	/// </summary>
-	public static FlowField Away(FlowField chase, float coefficient, NavigationCosts costs, bool[] openGates)
+	public static FlowField Away(FlowField chase, float coefficient, bool[] openGates, float[] buffer = null)
 	{
 		var grid = chase.Grid;
-		var cost = new float[grid.Size.X * grid.Size.Y];
-		Array.Fill(cost, float.PositiveInfinity);
-		var queue = new PriorityQueue<int, float>();
-		var domain = new bool[cost.Length];
+		var cost = Prepare(grid, buffer);
+		var queue = Queue();
 		for (int index = 0; index < cost.Length; index++)
 		{
 			float value = chase._cost[index];
 			if (!float.IsFinite(value)) continue;
-			domain[index] = true;
 			cost[index] = -coefficient * value;
 			queue.Enqueue(index, cost[index]);
 		}
-		Relax(grid, chase.Radius, openGates, costs, cost, queue, float.PositiveInfinity, domain);
-		return new FlowField(grid, chase.Radius, cost, chase.IsComplete);
+		chase._steps.Relax(cost, queue, float.PositiveInfinity, openGates, chase._cost);
+		return new FlowField(grid, chase.Radius, chase._steps, cost, chase.IsComplete);
 	}
 
-	/// <summary>Dijkstra relaxation over traversable cells (within <paramref name="domain"/> when given). True when exhausted.</summary>
-	private static bool Relax(ClearanceGrid grid, float radius, bool[] openGates, NavigationCosts costs, float[] cost,
-		PriorityQueue<int, float> queue, float bound, bool[] domain)
+	/// <summary><paramref name="buffer"/> (or a new whole-grid array) with every cell unreached.</summary>
+	private static float[] Prepare(ClearanceGrid grid, float[] buffer)
 	{
-		while (queue.TryDequeue(out int index, out float settled))
-		{
-			if (settled > cost[index]) continue;
-			if (settled > bound) return false;
-			var cell = grid.CellOf(index);
-			foreach (var step in ClearanceGrid.Steps)
-			{
-				var next = cell + step;
-				if (!grid.Contains(next)) continue;
-				int nextIndex = grid.IndexOf(next);
-				if (domain != null && !domain[nextIndex]) continue;
-				if (!grid.CanMove(cell, next, radius, openGates)) continue;
-				float candidate = settled + costs.StepCost(grid, cell, next, radius);
-				if (candidate >= cost[nextIndex]) continue;
-				cost[nextIndex] = candidate;
-				queue.Enqueue(nextIndex, candidate);
-			}
-		}
-		return true;
+		int cells = grid.Size.X * grid.Size.Y;
+		if (buffer != null && buffer.Length != cells) throw new ArgumentException("The buffer must cover the whole grid.", nameof(buffer));
+		var cost = buffer ?? new float[cells];
+		Array.Fill(cost, float.PositiveInfinity);
+		return cost;
+	}
+
+	private static PriorityQueue<int, float> Queue()
+	{
+		var queue = _queue ??= new PriorityQueue<int, float>();
+		queue.Clear();
+		return queue;
 	}
 }

@@ -11,7 +11,7 @@ public partial class HoldPositionStrategy : EnemyMovementStrategy
 	public override EnemyMovementIntent Evaluate(EnemyContext context) => new(EnemyMovementGoal.Hold, true);
 
 	/// <summary>It never walks, so it gets at a target only within reach of its ordinary offensive actions.</summary>
-	public override bool CanReach(EnemyContext context, Node3D target)
+	public override bool CanReach(EnemyContext context, Node3D target, bool whenUnknown)
 	{
 		float reach = 0;
 		foreach (var action in context.CombatProfile.Actions)

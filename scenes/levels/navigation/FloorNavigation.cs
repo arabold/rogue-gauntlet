@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Godot;
 
 /// <summary>
@@ -10,10 +11,14 @@ using Godot;
 /// navigation; standalone arenas may own one over a frozen grid. It never moves an agent.
 /// </summary>
 /// <remarks>
-/// Fields are computed lazily, only for size classes and targets someone asks about, and only as far as the farthest
-/// registered agent of that class plus <see cref="NavigationProfile.FieldBoundMargin"/>. A field for a moving target
-/// is recomputed at most every <see cref="NavigationProfile.FieldRefreshFrames"/>; agents close to their target head
-/// straight for it, which hides that staleness. A field returned during a physics frame does not change during it.
+/// Fields are computed lazily, only for size classes and targets someone asks about, and only as far as the agents
+/// asking for them need: the farthest requester since the last build, plus <see cref="NavigationProfile.FieldBoundMargin"/>.
+/// Builds run on a worker thread, over the frozen grid and a copy of the gate flags, while agents keep steering by the
+/// last finished field. A build is adopted exactly <see cref="NavigationProfile.FieldBuildFrames"/> physics frames
+/// after it started, waiting for the worker if it is not done by then, so what agents see never depends on thread
+/// timing. A field for a moving target is rebuilt at most every <see cref="NavigationProfile.FieldRefreshFrames"/>;
+/// agents close to their target head straight for it, which hides that staleness. A field returned during a physics
+/// frame does not change during it and stays intact until the next build lands, when its storage is reused.
 /// </remarks>
 public sealed class FloorNavigation
 {
@@ -29,20 +34,40 @@ public sealed class FloorNavigation
 	private readonly bool _passesGates;
 	private readonly List<NavigationComponent> _agents = [];
 	private readonly Dictionary<(Node3D Target, float Size), FieldEntry> _fields = [];
+	// Per size class, measured on a worker thread once an agent of that size registers or a build needs it.
+	private readonly Dictionary<float, Task<StepTable>> _steps = [];
+	// Cost arrays of retired fields for later builds to fill; only the main thread takes and returns them.
+	private readonly Stack<float[]> _buffers = [];
 	private ulong _gateFrame = ulong.MaxValue;
 	private int _gateVersion;
 
+	/// <summary>One target's shared fields for one size class.</summary>
 	private sealed class FieldEntry
 	{
-		public FlowField Chase;
-		public FlowField Flee;
+		// The last adopted build, which agents steer by; null until the first one lands.
+		public FieldBuild Served;
+		// The build in flight, adopted FieldBuildFrames after it started.
+		public FieldBuild Pending;
+		// The farthest bound the requests since the last build started need.
+		public float Demand;
+		// Set once anything flees this target; every build after that includes the flee field, so later retreats find
+		// one ready.
+		public bool Flees;
+		// The gate version under which a requester the bounded search missed asked for a full search; builds under it
+		// search fully straight away instead of bounded first.
+		public int FullVersion = -1;
+	}
+
+	/// <summary>One build of an entry's fields: what it was built for, and its fields once adopted.</summary>
+	private sealed class FieldBuild
+	{
 		public Vector2I Goal;
 		public ulong Frame;
 		public int Version;
 		public float Bound;
-		// A requester the bounded search missed asked for a full search; later recomputes under this gate version search
-		// fully straight away instead of bounded first.
-		public bool NeedsFull;
+		public Task<(FlowField Chase, FlowField Flee)> Work;
+		public FlowField Chase;
+		public FlowField Flee;
 	}
 
 	/// <summary>Navigation over <paramref name="floor"/>'s grid for <paramref name="layer"/>, with live door gates.</summary>
@@ -83,10 +108,15 @@ public sealed class FloorNavigation
 
 	public static float SizeClass(float radius) => Mathf.Max(SizeStep, Mathf.Ceil(radius / SizeStep - .001f) * SizeStep);
 
-	/// <summary>Agents bound field extents and are each other's neighbors for separation. Idempotent.</summary>
+	/// <summary>
+	/// Agents are each other's neighbors for separation. Registering also starts measuring the agent's size class on a
+	/// worker thread, so its first field build need not. Idempotent.
+	/// </summary>
 	public void Register(NavigationComponent agent)
 	{
-		if (!_agents.Contains(agent)) _agents.Add(agent);
+		if (_agents.Contains(agent)) return;
+		_agents.Add(agent);
+		StepsFor(SizeClass(agent.BodyRadius));
 	}
 
 	public void Unregister(NavigationComponent agent) => _agents.Remove(agent);
@@ -96,22 +126,35 @@ public sealed class FloorNavigation
 
 	/// <summary>
 	/// The field leading to <paramref name="target"/> for bodies of <paramref name="radius"/>, shared by everyone chasing
-	/// it. It covers <paramref name="requester"/> whenever the target is reachable from there within
-	/// <see cref="NavigationProfile.MaxFieldCost"/>.
+	/// it: the last one built, which covers <paramref name="requester"/> whenever the target is reachable from there
+	/// within <see cref="NavigationProfile.MaxFieldCost"/> once a build that asked for it lands. Before the first build
+	/// lands it reaches nothing.
 	/// </summary>
 	public FlowField ChaseField(Node3D target, float radius, Vector3 requester) =>
-		Entry(target, radius, requester, 0).Chase;
+		Entry(target, radius, requester, false, out _).Served?.Chase ?? FlowField.Unbuilt(Grid, SizeClass(radius));
 
-	/// <summary>Whether the chase field reaches the requester or can recover it from a blocked cell.</summary>
-	public bool CanReach(Node3D target, float radius, Vector3 requester) =>
-		ChaseField(target, radius, requester).ReachesNear(Grid.CellAt(requester), _openGates);
-
-	/// <summary>The shared field leading away from <paramref name="threat"/>, covering at least <see cref="NavigationProfile.FleeHorizon"/> past the requester.</summary>
-	public FlowField FleeField(Node3D threat, float radius, Vector3 requester)
+	/// <summary>
+	/// Whether the chase field reaches the requester or can recover it from a blocked cell. While the field that settles
+	/// it is still being built (none yet, the requester lies past the last one's bound, or that bounded search missed it)
+	/// the answer is <paramref name="whenUnknown"/>: acquiring a target waits for the field, a chase under way goes on.
+	/// </summary>
+	public bool CanReach(Node3D target, float radius, Vector3 requester, bool whenUnknown)
 	{
-		var entry = Entry(threat, radius, requester, Profile.FleeHorizon);
-		entry.Flee ??= FlowField.Away(entry.Chase, Profile.FleeCoefficient, Profile.Costs, _openGates);
-		return entry.Flee;
+		Entry(target, radius, requester, false, out bool? reaches);
+		return reaches ?? whenUnknown;
+	}
+
+	/// <summary>
+	/// The shared field leading away from <paramref name="threat"/>, covering at least <see cref="NavigationProfile.FleeHorizon"/>
+	/// past the requester once a build that asked for it lands. <paramref name="pending"/> while the field that settles
+	/// the requester is still being built (the first flee from this threat, or a requester past the last field's bound);
+	/// the field leads nowhere until then.
+	/// </summary>
+	public FlowField FleeField(Node3D threat, float radius, Vector3 requester, out bool pending)
+	{
+		var served = Entry(threat, radius, requester, true, out bool? reaches).Served;
+		pending = reaches == null || (reaches == true && served.Flee == null);
+		return served?.Flee ?? FlowField.Unbuilt(Grid, SizeClass(radius));
 	}
 
 	/// <summary>
@@ -201,53 +244,119 @@ public sealed class FloorNavigation
 		return direction.LengthSquared() < .0001f ? Vector3.Zero : new Vector3(direction.X, 0, direction.Y).Normalized();
 	}
 
-	/// <remarks>
-	/// A recompute bounds the search by the farthest agent of the size class, so later requests only check their own
-	/// distance: one agent drifting out of range does not make every other agent rescan the roster each frame.
-	/// </remarks>
-	private FieldEntry Entry(Node3D target, float radius, Vector3 requester, float extra)
+	/// <summary>
+	/// The entry for <paramref name="target"/>'s fields at this size: adopts a build that is due, records what the
+	/// requester needs, and starts a build when the served one is stale or does not settle the requester. Reports whether
+	/// the served chase field reaches the requester, or null while that is unknown.
+	/// </summary>
+	private FieldEntry Entry(Node3D target, float radius, Vector3 requester, bool flee, out bool? reaches)
 	{
 		RefreshGates();
 		float size = SizeClass(radius);
 		var goal = target.GlobalPosition;
 		var goalCell = Grid.CellAt(goal);
-		ulong frame = Engine.GetPhysicsFrames();
-		if (!_fields.TryGetValue((target, size), out var entry)) _fields[(target, size)] = entry = new FieldEntry();
-		if (entry.Version != _gateVersion) entry.NeedsFull = false;
-		bool stale = entry.Chase == null || entry.Version != _gateVersion
-			|| (entry.Goal != goalCell && frame - entry.Frame >= (ulong)Profile.FieldRefreshFrames)
-			|| (!entry.Chase.IsComplete && entry.Bound < BoundFor(goal.HorizontalDistanceTo(requester), extra));
-		if (stale) Compute(entry, goal, goalCell, size, entry.NeedsFull ? Profile.MaxFieldCost : NeededBound(goal, size, requester, extra), frame);
-		// A requester the bounded search missed gets a full search rather than a false "unreachable".
-		if (!entry.Chase.IsComplete && entry.Bound < Profile.MaxFieldCost && !entry.Chase.ReachesNear(Grid.CellAt(requester), _openGates))
+		ulong frame = _gateFrame;
+		if (!_fields.TryGetValue((target, size), out var entry))
 		{
-			entry.NeedsFull = true;
-			Compute(entry, goal, goalCell, size, Profile.MaxFieldCost, frame);
+			ForgetFreedTargets();
+			_fields[(target, size)] = entry = new FieldEntry();
 		}
+		if (entry.Pending != null && frame >= entry.Pending.Frame + (ulong)Profile.FieldBuildFrames) Adopt(entry);
+
+		float extra = flee ? Profile.FleeHorizon : 0;
+		float straight = BoundFor(goal.HorizontalDistanceTo(requester), extra);
+		float demand = straight;
+		reaches = null;
+		var served = entry.Served;
+		if (served != null)
+		{
+			var cell = Grid.CellAt(requester);
+			float cost = served.Chase.CostAt(cell);
+			// A requester on a detour needs the bound its route takes, not only its straight-line one.
+			if (float.IsFinite(cost)) demand = Mathf.Max(demand, cost + Profile.FieldBoundMargin + extra);
+			if (served.Chase.ReachesNear(cell, _openGates)) reaches = true;
+			else if (served.Chase.IsComplete || served.Bound >= Profile.MaxFieldCost) reaches = false;
+			// Within the bound yet unreached: only a full search can tell a long detour from no route at all.
+			else if (served.Bound >= straight && served.Version == _gateVersion) entry.FullVersion = _gateVersion;
+		}
+		entry.Demand = Mathf.Max(entry.Demand, demand);
+		entry.Flees |= flee;
+
+		// Unsettled requesters (no field yet, or missed by a bounded one) always rebuild.
+		bool stale = reaches == null || served.Version != _gateVersion
+			|| (served.Goal != goalCell && frame - served.Frame >= (ulong)Profile.FieldRefreshFrames)
+			|| (!served.Chase.IsComplete && served.Bound < straight)
+			|| (flee && served.Flee == null);
+		if (stale && entry.Pending == null) Build(entry, goal, goalCell, size, frame);
 		return entry;
 	}
 
-	private void Compute(FieldEntry entry, Vector3 goal, Vector2I goalCell, float size, float bound, ulong frame)
+	/// <summary>
+	/// Starts building <paramref name="entry"/>'s fields on a worker thread, as far as the requests since the last build
+	/// need (or fully, when one was missed under this gate version), with a flee field once anything fled its target.
+	/// </summary>
+	private void Build(FieldEntry entry, Vector3 goal, Vector2I goalCell, float size, ulong frame)
 	{
-		entry.Chase = FlowField.Toward(Grid, goal.Xz(), size, _openGates, Profile.Costs, bound, size + Grid.CellSize * 2);
-		entry.Flee = null;
-		entry.Goal = goalCell;
-		entry.Frame = frame;
-		entry.Version = _gateVersion;
-		entry.Bound = bound;
+		float bound = entry.FullVersion == _gateVersion ? Profile.MaxFieldCost : Mathf.Min(Profile.MaxFieldCost, entry.Demand);
+		bool flee = entry.Flees;
+		var gates = (bool[])_openGates.Clone();
+		float coefficient = Profile.FleeCoefficient, snapRadius = size + Grid.CellSize * 2;
+		var from = goal.Xz();
+		float[] chaseBuffer = TakeBuffer(), fleeBuffer = flee ? TakeBuffer() : null;
+		entry.Pending = new FieldBuild
+		{
+			Goal = goalCell,
+			Frame = frame,
+			Version = _gateVersion,
+			Bound = bound,
+			// Chained to the size's measurement, so a build never holds a worker waiting for it.
+			Work = StepsFor(size).ContinueWith(steps =>
+			{
+				var chase = FlowField.Toward(steps.Result, from, gates, bound, snapRadius, chaseBuffer);
+				return (chase, flee ? FlowField.Away(chase, coefficient, gates, fleeBuffer) : null);
+			}, TaskScheduler.Default),
+		};
+		entry.Demand = 0;
 	}
 
-	/// <summary>The cost bound covering every registered agent of this size class (and the requester) with margin.</summary>
-	private float NeededBound(Vector3 goal, float size, Vector3 requester, float extra)
+	/// <summary>
+	/// Serves the pending build, waiting for its worker if needed, and recycles the one it replaces: agents use a field
+	/// only within the call that returned it, and adoption comes first in a frame, so nothing still reads that one.
+	/// </summary>
+	private void Adopt(FieldEntry entry)
 	{
-		float farthest = goal.HorizontalDistanceTo(requester);
-		for (int index = 0; index < _agents.Count; index++)
+		var build = entry.Pending;
+		(build.Chase, build.Flee) = build.Work.GetAwaiter().GetResult();
+		build.Work = null;
+		entry.Pending = null;
+		Recycle(entry.Served);
+		entry.Served = build;
+	}
+
+	/// <summary>The size class's moves, measured once on a worker thread from the first time anything needs them.</summary>
+	private Task<StepTable> StepsFor(float size) =>
+		_steps.TryGetValue(size, out var steps) ? steps : _steps[size] = Measure(Grid, size, Profile.Costs);
+
+	private static Task<StepTable> Measure(ClearanceGrid grid, float size, NavigationCosts costs) =>
+		Task.Run(() => new StepTable(grid, size, costs));
+
+	private float[] TakeBuffer() => _buffers.TryPop(out var buffer) ? buffer : null;
+
+	private void Recycle(FieldBuild build)
+	{
+		if (build?.Chase.Buffer is { } chase) _buffers.Push(chase);
+		if (build?.Flee?.Buffer is { } flee) _buffers.Push(flee);
+	}
+
+	/// <summary>Drops the fields of targets that were freed, such as dead summons, and recycles their storage.</summary>
+	private void ForgetFreedTargets()
+	{
+		foreach (var (key, entry) in _fields)
 		{
-			var agent = _agents[index];
-			if (!GodotObject.IsInstanceValid(agent) || !agent.IsInsideTree() || SizeClass(agent.BodyRadius) != size) continue;
-			farthest = Mathf.Max(farthest, goal.HorizontalDistanceTo(agent.Position));
+			if (GodotObject.IsInstanceValid(key.Target)) continue;
+			Recycle(entry.Served);
+			_fields.Remove(key);
 		}
-		return BoundFor(farthest, extra);
 	}
 
 	/// <summary>

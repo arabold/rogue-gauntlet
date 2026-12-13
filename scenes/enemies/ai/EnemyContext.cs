@@ -247,7 +247,8 @@ public sealed class EnemyContext
 			return false;
 		}
 
-		Node3D target = Perception.FindVisibleTarget(CanReachTarget);
+		// A target is acquired only once its chase field says it can be reached.
+		Node3D target = Perception.FindVisibleTarget(candidate => CanReachTarget(candidate, whenUnknown: false));
 		if (target == null)
 		{
 			return false;
@@ -284,13 +285,17 @@ public sealed class EnemyContext
 		RecordTargetPosition();
 	}
 
-	/// <summary>Whether this body can get at <paramref name="target"/>, as its movement strategy judges (see <see cref="EnemyMovementStrategy.CanReach"/>).</summary>
-	public bool CanReachTarget(Node3D target) =>
-		target != null && (CombatProfile?.MovementStrategy?.CanReach(this, target) ?? Navigation.CanReach(target));
+	/// <summary>
+	/// Whether this body can get at <paramref name="target"/>, as its movement strategy judges (see
+	/// <see cref="EnemyMovementStrategy.CanReach"/>); <paramref name="whenUnknown"/> while its chase field is still being built.
+	/// </summary>
+	public bool CanReachTarget(Node3D target, bool whenUnknown) =>
+		target != null && (CombatProfile?.MovementStrategy?.CanReach(this, target, whenUnknown) ?? Navigation.CanReach(target, whenUnknown));
 
 	/// <summary>
 	/// Throttled reachability check for the current <see cref="Target"/>, caching the last answer so
-	/// the field query runs at most once per <see cref="TargetReachabilityCheckInterval"/>.
+	/// the field query runs at most once per <see cref="TargetReachabilityCheckInterval"/>. A chase field still being
+	/// built does not end the chase.
 	/// </summary>
 	public bool CanReachCurrentTarget()
 	{
@@ -300,7 +305,7 @@ public sealed class EnemyContext
 		}
 
 		_reachabilityCooldown.Start(TargetReachabilityCheckInterval);
-		_lastReachable = CanReachTarget(Target);
+		_lastReachable = CanReachTarget(Target, whenUnknown: true);
 		return _lastReachable;
 	}
 
