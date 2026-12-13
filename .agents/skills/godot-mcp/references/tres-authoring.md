@@ -66,6 +66,23 @@ metadata/_custom_type_script = ExtResource("1_effect")
   ```
 - The main resource's properties go in a final `[resource]` block.
 
+## Edits inside an instanced scene need `[editable path]`
+
+A scene may override a property of, or add a child under, a node that belongs to a scene it
+instances: `[node name="Navigation" parent="EnemyBehaviorComponent"]` with `Layer = 1`, where
+`Navigation` comes from the instanced `enemy_behavior_component.tscn`. The text loader applies
+that, so the project plays right, but packing the scene again, as every export and editor save
+does, drops it unless the instance is marked editable at the end of the file:
+
+```
+[editable path="EnemyBehaviorComponent"]
+```
+
+Without it the edit is gone only on exported builds (flyers became walkers on Android). Overrides
+on the instance's own root (`[node name="X" parent="." instance=...]`) and on nodes an inherited
+scene's base creates itself need no mark; nodes from the base's own instances (as above) do. `SceneRepackTest` finds edits inside unmarked instances and repacks those
+scenes to list what packing would drop.
+
 ## One `[GlobalClass]` resource per `.cs` file
 
 A `.tres` sub_resource references a script by **file** (`script = ExtResource("<file>")`).

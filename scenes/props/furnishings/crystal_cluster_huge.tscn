@@ -17,3 +17,5 @@ omni_range = 9.0
 
 [node name="Arc" parent="CrystalLight" index="1"]
 pixel_size = 0.01875
+
+[editable path="CrystalLight"]

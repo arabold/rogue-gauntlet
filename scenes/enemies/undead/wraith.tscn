@@ -110,3 +110,4 @@ scale = Vector3(1.25, 1.25, 1.25)
 
 [editable path="Pivot/Model"]
 [editable path="Pivot/Model/WraithRig/Skeleton3D/WeaponHand/Grip/Scythe"]
+[editable path="EnemyBehaviorComponent"]

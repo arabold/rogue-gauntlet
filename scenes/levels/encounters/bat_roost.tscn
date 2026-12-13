@@ -91,3 +91,4 @@ Anchor = NodePath("../Nameplate/FloatingHealthBar")
 [editable path="Roost/Bat1"]
 [editable path="Roost/Bat2"]
 [editable path="Roost/Bat3"]
+[editable path="Nameplate"]

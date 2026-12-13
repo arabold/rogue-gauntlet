@@ -64,3 +64,6 @@ collide_with_bodies = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 script = ExtResource("3_gate")
 Target = NodePath("../Arm")
+
+[editable path="Arm/Rod"]
+[editable path="Arm/Blade"]

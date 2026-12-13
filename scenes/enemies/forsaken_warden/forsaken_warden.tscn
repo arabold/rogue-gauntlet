@@ -121,3 +121,5 @@ Target = NodePath("../Pivot")
 script = ExtResource("phase_script")
 Health = NodePath("../HealthComponent")
 EnterHealthFractions = PackedFloat32Array(0.65, 0.3)
+
+[editable path="Pivot/Model"]

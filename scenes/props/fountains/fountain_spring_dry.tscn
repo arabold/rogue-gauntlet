@@ -27,3 +27,5 @@ shape = SubResource("Shape0")
 [node name="CollisionShape1" type="CollisionShape3D" parent="StaticBody3D"]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -0.6505, 0.62, -0.6505)
 shape = SubResource("Shape1")
+
+[editable path="Model"]

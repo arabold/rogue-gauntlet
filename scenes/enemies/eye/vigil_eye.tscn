@@ -97,3 +97,4 @@ HurtBox = NodePath("../HurtBoxComponent")
 Effects = [SubResource("effect_3")]
 
 [editable path="Pivot/Model"]
+[editable path="EnemyBehaviorComponent"]
