@@ -27,13 +27,18 @@ public partial class ActionContainer : RoundSlot
 	}
 
 	/// <summary>Touch slots share the desktop item state and use the slot itself as the affordance.</summary>
-	public void UseTouchPresentation() => Shortcut.Hide();
+	public void UseTouchPresentation()
+	{
+		Shortcut.Hide();
+		MouseFilter = MouseFilterEnum.Ignore;
+	}
 
 	[Export] public RadialCooldown Cooldown { get; set; }
 	[Export] public KeyBinding Shortcut { get; set; }
 	[Export] public ItemIcon Icon { get; set; }
 	[Export] public Label QuantityLabel { get; set; }
 	private ActionSlot _actionSlot;
+	private Player _player;
 	private ManaComponent _mana;
 	private Action _unsubscribeMana = () => { };
 
@@ -69,6 +74,7 @@ public partial class ActionContainer : RoundSlot
 
 	private void OnPlayerSpawned(Player player)
 	{
+		_player = player;
 		// A spell slot dims while the pool cannot pay for it, so it follows the player's mana.
 		_unsubscribeMana();
 		_mana = player?.ManaComponent;
@@ -105,6 +111,7 @@ public partial class ActionContainer : RoundSlot
 		bool depleted = assigned != null && (_actionSlot.Quantity == 0 || !CanAfford(assigned, _mana));
 		Icon.Modulate = depleted ? DimmedColor : Colors.White;
 		Shortcut.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || depleted);
+		MouseDefaultCursorShape = !UiScale.TouchEnabled && assigned != null ? CursorShape.PointingHand : CursorShape.Arrow;
 	}
 
 	private void OnCooldownUpdated(int slotIndex, float remainingTime, float totalTime)
@@ -112,6 +119,17 @@ public partial class ActionContainer : RoundSlot
 		if (slotIndex == Slot)
 		{
 			Cooldown.UpdateTime(remainingTime, totalTime);
+		}
+	}
+
+	public override void _GuiInput(InputEvent @event)
+	{
+		if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } mb
+			&& mb.Device != -1
+			&& !UiScale.TouchEnabled)
+		{
+			_player?.InputController?.TryUseQuickSlot(Slot);
+			AcceptEvent();
 		}
 	}
 }

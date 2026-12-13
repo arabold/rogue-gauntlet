@@ -2,6 +2,8 @@
 public static class CombatPhysics
 {
 	public const int Input = -60;
+	/// <summary>Pointer steering runs immediately after hardware input reads and before status modifiers.</summary>
+	public const int PointerInput = -58;
 	/// <summary>Status effects that distort raw input (e.g. confusion) before intent reads it.</summary>
 	public const int InputModifier = -55;
 	public const int Intent = -50;

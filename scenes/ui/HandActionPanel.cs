@@ -33,6 +33,7 @@ public partial class HandActionPanel : RoundSlot
 	public void UseTouchPresentation(Control secondary = null)
 	{
 		_touchSecondary = secondary;
+		MouseFilter = MouseFilterEnum.Ignore;
 		FirstActionKey?.Hide();
 		SecondActionKey?.Hide();
 		if (secondary != null)

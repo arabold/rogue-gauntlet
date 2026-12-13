@@ -65,16 +65,9 @@ public partial class ActorInteractionComponent : Node
 			return InteractionRequestResult.PermissionDenied;
 		}
 
-		if (GodotObject.IsInstanceValid(offer.Target.TargetNode))
+		if (!IsWithinRange(offer.Target.TargetNode, offer.Range, 2.5f))
 		{
-			Vector3 actorPos = GetActorPosition();
-			Vector3 targetPos = GetNodePosition(offer.Target.TargetNode);
-			float horizDist = new Vector2(actorPos.X - targetPos.X, actorPos.Z - targetPos.Z).Length();
-			float vertDist = Mathf.Abs(actorPos.Y - targetPos.Y);
-			if (horizDist > offer.Range || vertDist > 2.5f)
-			{
-				return InteractionRequestResult.OutOfRange;
-			}
+			return InteractionRequestResult.OutOfRange;
 		}
 
 		if (Actor is CharacterBody3D body)
@@ -159,14 +152,10 @@ public partial class ActorInteractionComponent : Node
 			return;
 		}
 
-		if (GodotObject.IsInstanceValid(CurrentTarget.TargetNode))
+		if (!IsWithinRange(CurrentTarget.TargetNode, CurrentOffer.Range + 0.5f, 3.0f))
 		{
-			float dist = GetActorPosition().DistanceTo(GetNodePosition(CurrentTarget.TargetNode));
-			if (dist > CurrentOffer.Range + 0.5f)
-			{
-				Cancel(InteractionCancelReason.OutOfRange);
-				return;
-			}
+			Cancel(InteractionCancelReason.OutOfRange);
+			return;
 		}
 
 		Elapsed += (float)delta;
@@ -236,6 +225,14 @@ public partial class ActorInteractionComponent : Node
 	public void CancelCurrent() => Cancel(InteractionCancelReason.InputReleased);
 	public float GetCurrentProgress() => Progress;
 	public bool IsChanneling() => IsActive;
-private Vector3 GetActorPosition() => GetNodePosition(Actor);
+	private bool IsWithinRange(Node3D targetNode, float maxHoriz, float maxVert)
+	{
+		if (!GodotObject.IsInstanceValid(targetNode)) return true;
+		Vector3 actorPos = GetActorPosition();
+		Vector3 targetPos = GetNodePosition(targetNode);
+		return actorPos.HorizontalDistanceTo(targetPos) <= maxHoriz && Mathf.Abs(actorPos.Y - targetPos.Y) <= maxVert;
+	}
+
+	private Vector3 GetActorPosition() => GetNodePosition(Actor);
 	private static Vector3 GetNodePosition(Node3D node) => node == null ? Vector3.Zero : (node.IsInsideTree() ? node.GlobalPosition : node.Position);
 }

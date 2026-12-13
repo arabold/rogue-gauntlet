@@ -83,7 +83,7 @@ public partial class ConfusionComponent : Node
 		_angle = Mathf.MoveToward(_angle, _targetAngle, Mathf.DegToRad(TurnRateDegrees) * (float)delta);
 		if (Input.InputDirection != Vector3.Zero)
 		{
-			Input.InputDirection = Input.InputDirection.Rotated(Vector3.Up, _angle);
+			Input.ApplyDirectionModifier(Input.InputDirection.Rotated(Vector3.Up, _angle));
 		}
 	}
 }

@@ -6,7 +6,40 @@ public partial class InputComponent : Node
 	[Signal] public delegate void DirectionChangedEventHandler(Vector3 direction);
 	[Signal] public delegate void ActionEventHandler(int action);
 
-	public Vector3 InputDirection { get; set; } = Vector3.Zero;
+	private Vector3 _inputDirection = Vector3.Zero;
+	public Vector3 InputDirection
+	{
+		get => _inputDirection;
+		set
+		{
+			_inputDirection = value;
+			IsPointerDriven = false;
+		}
+	}
+
+	/// <summary>True when <see cref="InputDirection"/> was written by pointer steering rather than WASD/stick or a script.</summary>
+	public bool IsPointerDriven { get; private set; }
+
+	public void SetPointerDirection(Vector3 direction)
+	{
+		_inputDirection = direction;
+		IsPointerDriven = direction != Vector3.Zero;
+	}
+
+	public void ClearPointerDirection()
+	{
+		if (!IsPointerDriven) return;
+		_inputDirection = Vector3.Zero;
+		IsPointerDriven = false;
+	}
+
+	/// <summary>Updates <see cref="InputDirection"/> from an input modifier (such as confusion) without clearing <see cref="IsPointerDriven"/>.</summary>
+	public void ApplyDirectionModifier(Vector3 direction) => _inputDirection = direction;
+
+	private bool _offhandFromCursorKey;
+
+	/// <summary>True when the active offhand press came from the cursor-aimed keyboard shortcut (<c>Q</c>).</summary>
+	public bool IsOffhandFromCursorKey => DeviceEnabled && _offhandFromCursorKey;
 
 	/// <summary>
 	/// Reads keyboard, mouse and gamepad state. Scripted harness runs turn it off so device state cannot
@@ -91,6 +124,14 @@ public partial class InputComponent : Node
 	public bool IsOffhandJustPressed()
 	{
 		return DeviceEnabled && Input.IsActionJustPressed(ActionOffhand);
+	}
+
+	public override void _Input(InputEvent @event)
+	{
+		if (DeviceEnabled && @event.IsActionPressed(ActionOffhand))
+		{
+			_offhandFromCursorKey = @event is InputEventKey key && (key.PhysicalKeycode == Key.Q || key.Keycode == Key.Q);
+		}
 	}
 
 	public override void _Ready() { ProcessPhysicsPriority = CombatPhysics.Input; }

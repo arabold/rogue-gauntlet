@@ -22,6 +22,11 @@
 [ext_resource type="Script" uid="uid://dd42hp2in4eih" path="res://scenes/player/PlayerStatsController.cs" id="14_ilumj"]
 [ext_resource type="Script" uid="uid://dcj2fef6cpvd1" path="res://scenes/player/PlayerInventoryController.cs" id="15_gknh4"]
 [ext_resource type="Script" uid="uid://dg5rouukujtfm" path="res://scenes/player/PlayerInputController.cs" id="16_1atg5"]
+[ext_resource type="Script" path="res://scenes/player/PlayerPointerController.cs" id="pointer_controller_script"]
+[ext_resource type="Script" path="res://scenes/player/PointerFeedbackComponent.cs" id="pointer_feedback_script"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/ground_overlay.gdshader" id="ground_overlay_shader"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/hover_outline_mask.gdshader" id="hover_outline_mask_shader"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/hover_outline.gdshader" id="hover_outline_shader"]
 [ext_resource type="Script" uid="uid://c3ep64ls3jnhc" path="res://scenes/player/PlayerAttackController.cs" id="17_sh3lf"]
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="19_projectile"]
 [ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="50_5xbmr"]
@@ -272,7 +277,7 @@ script = ExtResource("held_profile")
 Condition = ExtResource("paralyzed_condition")
 Appearance = ExtResource("paralyzed_effect")
 
-[node name="Player" type="CharacterBody3D" unique_id=1814290365 node_paths=PackedStringArray("WorldEffects", "ItemUseEffects", "Lighting", "Invisibility", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "ActionGate", "QuickItemController", "InteractionComponent", "DodgeComponent", "GuardComponent", "AttackSlots", "HealthComponent", "ManaComponent", "SpellCaster", "HurtBoxComponent", "MovementComponent", "InputComponent", "ActionManager", "BuffController", "InteractionController", "StatsController", "InventoryController", "InputController", "AttackController", "InteractionArea", "Pivot", "CharacterModelNode", "AnimationTree", "AttachmentManager") groups=["player"]]
+[node name="Player" type="CharacterBody3D" unique_id=1814290365 node_paths=PackedStringArray("WorldEffects", "ItemUseEffects", "Lighting", "Invisibility", "FrozenStatus", "SlowStatus", "BurningStatus", "IronSkinStatus", "StoneSkinStatus", "ActionGate", "QuickItemController", "InteractionComponent", "DodgeComponent", "GuardComponent", "AttackSlots", "HealthComponent", "ManaComponent", "SpellCaster", "HurtBoxComponent", "MovementComponent", "InputComponent", "ActionManager", "BuffController", "InteractionController", "StatsController", "InventoryController", "InputController", "PointerController", "PointerFeedback", "AttackController", "InteractionArea", "Pivot", "CharacterModelNode", "AnimationTree", "AttachmentManager") groups=["player"]]
 collision_layer = 4
 collision_mask = 763
 platform_floor_layers = 4294901761
@@ -309,6 +314,8 @@ InteractionController = NodePath("PlayerInteractionController")
 StatsController = NodePath("PlayerStatsController")
 InventoryController = NodePath("PlayerInventoryController")
 InputController = NodePath("PlayerInputController")
+PointerController = NodePath("PlayerPointerController")
+PointerFeedback = NodePath("PointerFeedbackComponent")
 AttackController = NodePath("PlayerAttackController")
 InteractionArea = NodePath("InteractionArea")
 Pivot = NodePath("Pivot")
@@ -537,13 +544,14 @@ ActionManager = NodePath("../ActionManager")
 StatsController = NodePath("../PlayerStatsController")
 LootableItemScene = ExtResource("11_wj3nu")
 
-[node name="PlayerInputController" type="Node" parent="." unique_id=980165432 node_paths=PackedStringArray("Player", "InputComponent", "MovementComponent", "ActionManager", "InteractionController")]
+[node name="PlayerInputController" type="Node" parent="." unique_id=980165432 node_paths=PackedStringArray("Player", "InputComponent", "MovementComponent", "ActionManager", "InteractionController", "PointerController")]
 script = ExtResource("16_1atg5")
 Player = NodePath("..")
 InputComponent = NodePath("../InputComponent")
 MovementComponent = NodePath("../MovementComponent")
 ActionManager = NodePath("../ActionManager")
 InteractionController = NodePath("../PlayerInteractionController")
+PointerController = NodePath("../PlayerPointerController")
 DodgeSteeringWindow = 0.04
 DodgeDirectionMemoryDuration = 0.08
 
@@ -712,5 +720,20 @@ Movement = NodePath("../MovementComponent")
 Effects = NodePath("../WorldEffects")
 Profile = ExtResource("movement_profile")
 Dodge = NodePath("../DodgeComponent")
+
+[node name="PlayerPointerController" type="Node" parent="." node_paths=PackedStringArray("Player", "InputComponent", "MovementComponent", "InputController")]
+script = ExtResource("pointer_controller_script")
+Player = NodePath("..")
+InputComponent = NodePath("../InputComponent")
+MovementComponent = NodePath("../MovementComponent")
+InputController = NodePath("../PlayerInputController")
+
+[node name="PointerFeedbackComponent" type="Node" parent="." node_paths=PackedStringArray("PointerController", "Player")]
+script = ExtResource("pointer_feedback_script")
+PointerController = NodePath("../PlayerPointerController")
+Player = NodePath("..")
+GroundOverlayShader = ExtResource("ground_overlay_shader")
+HoverOutlineMaskShader = ExtResource("hover_outline_mask_shader")
+HoverOutlineShader = ExtResource("hover_outline_shader")
 
 [editable path="Pivot/Character"]

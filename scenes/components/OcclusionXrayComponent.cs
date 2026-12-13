@@ -197,21 +197,8 @@ public partial class OcclusionXrayComponent : Node
 
 	private void AddDuplicate(MeshInstance3D src, ShaderMaterial material)
 	{
-		var duplicate = new MeshInstance3D
-		{
-			Name = $"{src.Name}_Xray",
-			Mesh = src.Mesh,
-			Skin = src.Skin,
-			// Stencil silhouettes must never feed back into reflection captures.
-			Layers = VisualHelper.DebugRenderLayer,
-			Skeleton = src.Skeleton,
-			MaterialOverride = material,
-			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-			Transform = src.Transform,
-			Visible = false,
-		};
-		VisualHelper.Mark(duplicate);
-		src.GetParent().AddChild(duplicate);
+		MeshInstance3D duplicate = VisualHelper.CreateMeshDuplicate(src, material, "_Xray", attachAsSibling: true);
+		duplicate.Visible = false;
 		_silhouettes.Add(duplicate);
 	}
 

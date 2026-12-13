@@ -35,6 +35,12 @@ public partial class GameCameraProfile : Resource
 	/// <summary>Change of <see cref="Size"/> per second while a zoom action is held.</summary>
 	[Export] public float ZoomPerSecond { get; set; } = 12;
 
+	/// <summary>Change of <see cref="Size"/> per mouse wheel notch.</summary>
+	[Export(PropertyHint.Range, "0.25,10,0.25")] public float MouseZoomStep { get; set; } = 2.0f;
+
+	/// <summary>Horizontal rotation sensitivity in degrees per pixel while dragging with Alt+LMB/MMB.</summary>
+	[Export(PropertyHint.Range, "0.05,2,0.05")] public float MouseRotateDegreesPerPixel { get; set; } = 0.35f;
+
 	/// <summary>The view's starting orientation; the camera looks along its negative Z axis.</summary>
 	public Basis ViewBasis =>
 		new Basis(Vector3.Up, Mathf.DegToRad(YawDegrees)) * new Basis(Vector3.Right, -Mathf.DegToRad(PitchDegrees));

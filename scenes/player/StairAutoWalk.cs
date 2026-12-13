@@ -61,6 +61,7 @@ public partial class StairAutoWalk : Node
 		}
 
 		Cancel(player);
+		player.PointerController?.CancelOrder(clearHolds: true);
 		player.ActionGate?.CancelCurrent(ActionInterruptReason.Invalidated);
 
 		var autoWalk = new StairAutoWalk
@@ -79,6 +80,7 @@ public partial class StairAutoWalk : Node
 	{
 		ProcessPhysicsPriority = CombatPhysics.Intent;
 		_player.InputController.SetPhysicsProcess(false);
+		_player.PointerController?.SetPhysicsProcess(false);
 		_player.InputComponent.SetPhysicsProcess(false);
 	}
 
@@ -112,6 +114,7 @@ public partial class StairAutoWalk : Node
 		{
 			_player.MovementComponent.Stop();
 			_player.InputController.SetPhysicsProcess(true);
+			_player.PointerController?.SetPhysicsProcess(true);
 			_player.InputComponent.SetPhysicsProcess(true);
 		}
 

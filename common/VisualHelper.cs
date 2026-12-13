@@ -65,4 +65,35 @@ public static class VisualHelper
 		}
 		foreach (Node child in node.GetChildren()) MergeMeshBounds(child, toSpace, ref bounds);
 	}
+
+	/// <summary>Creates a tagged, shadow-free debug-layer duplicate of <paramref name="source"/> for stencil silhouettes.</summary>
+	public static MeshInstance3D CreateMeshDuplicate(MeshInstance3D source, Material material, string suffix, bool attachAsSibling)
+	{
+		var duplicate = new MeshInstance3D
+		{
+			Name = $"{source.Name}{suffix}",
+			Mesh = source.Mesh,
+			MaterialOverride = material,
+			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+			// Stencil silhouettes must never feed back into reflection captures.
+			Layers = DebugRenderLayer,
+		};
+		Mark(duplicate);
+
+		if (attachAsSibling && source.GetParent() is Node parent)
+		{
+			duplicate.Skin = source.Skin;
+			duplicate.Skeleton = source.Skeleton;
+			duplicate.Transform = source.Transform;
+			duplicate.Visible = source.Visible;
+			parent.AddChild(duplicate);
+		}
+		else
+		{
+			duplicate.Transform = Transform3D.Identity;
+			source.AddChild(duplicate);
+		}
+
+		return duplicate;
+	}
 }

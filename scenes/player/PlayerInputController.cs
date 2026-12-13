@@ -10,6 +10,7 @@ public partial class PlayerInputController : Node
 	[Export] public MovementComponent MovementComponent { get; set; }
 	[Export] public ActionManager ActionManager { get; set; }
 	[Export] public PlayerInteractionController InteractionController { get; set; }
+	[Export] public PlayerPointerController PointerController { get; set; }
 	/// <summary>Seconds a fresh primary, secondary, dodge or guard press waits for an action that can accept it.</summary>
 	[Export(PropertyHint.Range, "0,0.5,0.01")] public float InputBufferWindow { get; set; } = 0.2f;
 	private float _dodgeSteeringWindow = 0.04f;
@@ -37,13 +38,15 @@ public partial class PlayerInputController : Node
 	private bool _guardIntent;
 	private bool _isFocused = true;
 	public void SetGuardIntent(bool held) => _guardIntent = held;
-	private bool IsGuardHeld => _guardIntent || InputComponent.IsOffhandPressed();
+	private bool IsGuardHeld => _guardIntent || InputComponent.IsOffhandPressed() || PointerController?.IsOffhandHeld == true;
+	private bool IsPrimaryHeld => InputComponent.IsPrimaryActionPressed() || PointerController?.IsPrimaryHeld == true;
 	public void RequireFreshDefenseInput()
 	{
 		_requireDefenseRelease = true;
 		_guardIntent = false;
 		_intents?.Clear();
 		ClearDodgeDirectionState();
+		PointerController?.CancelOrder(clearHolds: true);
 		Player?.GuardComponent?.EndGuard();
 	}
 
@@ -52,11 +55,16 @@ public partial class PlayerInputController : Node
 
 	public override void _Notification(int what)
 	{
-		if (what == NotificationPaused) RequireFreshDefenseInput();
+		if (what == NotificationPaused)
+		{
+			RequireFreshDefenseInput();
+			MovementComponent?.SetInputDirection(Vector3.Zero);
+		}
 		else if (what == NotificationWMWindowFocusOut)
 		{
 			_isFocused = false;
 			RequireFreshDefenseInput();
+			MovementComponent?.SetInputDirection(Vector3.Zero);
 		}
 		else if (what == NotificationWMWindowFocusIn)
 		{
@@ -78,8 +86,19 @@ public partial class PlayerInputController : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (Player.IsDead) { MovementComponent.Stop(); _intents.Clear(); ClearDodgeDirectionState(); return; }
-		if (!_isFocused) return;
+		if (Player.IsDead)
+		{
+			MovementComponent.Stop();
+			_intents.Clear();
+			ClearDodgeDirectionState();
+			PointerController?.CancelOrder(clearHolds: true);
+			return;
+		}
+		if (!_isFocused)
+		{
+			MovementComponent?.SetInputDirection(Vector3.Zero);
+			return;
+		}
 		_clock += delta;
 		_dodgeDirectionMemory.Observe(InputComponent.InputDirection, _clock);
 		BufferFreshPresses();
@@ -91,7 +110,7 @@ public partial class PlayerInputController : Node
 
 			if (TryBufferedDodge()) return;
 
-			if (!InputComponent.IsInteractPressed())
+			if (PointerController?.IsAutoChanneling != true && !InputComponent.IsInteractPressed())
 			{
 				Player.InteractionComponent.Cancel(InteractionCancelReason.InputReleased);
 				return;
@@ -103,7 +122,7 @@ public partial class PlayerInputController : Node
 				return;
 			}
 
-			if (InputComponent.IsPrimaryActionPressed() || InputComponent.IsSecondaryActionJustPressed())
+			if (IsAnyCombatOrQuickIntentPressed())
 			{
 				Player.InteractionComponent.Cancel(InteractionCancelReason.CombatIntent);
 				return;
@@ -117,10 +136,25 @@ public partial class PlayerInputController : Node
 
 		// 2. Guard: raise while the press is fresh and still held (it may cancel attack recovery), hold, release
 		if (!_requireDefenseRelease && IsGuardHeld && Player.GuardComponent?.HasGuard == true && Player.GuardComponent?.IsGuarding == false
-			&& _intents.IsPending(PlayerIntent.Offhand, _clock)
-			&& Player.GuardComponent.TryBeginGuard(MovementComponent.LookAtDirection) == DefenseRequestResult.Success)
+			&& _intents.IsPending(PlayerIntent.Offhand, _clock))
 		{
-			_intents.Clear();
+			bool allowCursorFallback = PointerController?.IsOffhandHeld == true
+				|| (InputComponent.IsOffhandPressed() && InputComponent.IsOffhandFromCursorKey);
+			Vector3 guardAim = ResolvePointerAim(allowCursorFallback);
+			Vector3 prevLook = MovementComponent.LookAtDirection;
+			Basis prevBasis = Player.GlobalBasis;
+			if (guardAim != Vector3.Zero) MovementComponent.SnapLookAtDirection(guardAim);
+			Vector3 guardFacing = guardAim != Vector3.Zero ? guardAim : MovementComponent.LookAtDirection;
+			if (Player.GuardComponent.TryBeginGuard(guardFacing) == DefenseRequestResult.Success)
+			{
+				PointerController?.ConsumePendingAimDirection();
+				PointerController?.CancelOrder();
+				_intents.Clear();
+			}
+			else if (guardAim != Vector3.Zero)
+			{
+				RestoreFacing(prevLook, prevBasis);
+			}
 		}
 
 		if (Player.GuardComponent?.IsGuarding == true && !IsGuardHeld)
@@ -146,19 +180,28 @@ public partial class PlayerInputController : Node
 		{
 			MovementComponent.SetInputDirection(Vector3.Zero);
 			// A fresh primary press cancels a combo step's recovery into the next step. A crossbow keeps its aim between
-			// shots: a press, or held J, cuts a shot's recovery into the next plain shot, and K (below) into the heavy shot.
-			if ((_intents.IsPending(PlayerIntent.Primary, _clock)
-				|| (Player.AttackController?.CanRefire == true && InputComponent.IsPrimaryActionPressed()))
-				&& ActionManager.TryChainPrimary())
-				_intents.TryConsume(PlayerIntent.Primary, _clock);
+			// shots: a press, or held J/LMB, cuts a shot's recovery into the next plain shot, and K/RMB into the heavy shot.
+			if (_intents.IsPending(PlayerIntent.Primary, _clock)
+				|| (Player.AttackController?.CanRefire == true && IsPrimaryHeld))
+			{
+				TryPerformAimedAction(
+					PlayerIntent.Primary,
+					ActionManager.TryChainPrimary,
+					allowCursorFallback: PointerController?.IsPrimaryHeld == true,
+					cancelOrder: false);
+			}
 
 			// Opposite wand handoff, or a crossbow's heavy shot, during recovery:
 			if (Player.AttackController?.Phase == ActorActionPhase.Recovery)
 			{
-				if (_intents.IsPending(PlayerIntent.Secondary, _clock) && ActionManager.TryPerformSecondary())
-					_intents.TryConsume(PlayerIntent.Secondary, _clock);
-				else if (_intents.IsPending(PlayerIntent.Offhand, _clock) && ActionManager.TryPerformOffhand())
-					_intents.TryConsume(PlayerIntent.Offhand, _clock);
+				if (_intents.IsPending(PlayerIntent.Secondary, _clock))
+				{
+					TryPerformAimedAction(PlayerIntent.Secondary, ActionManager.TryPerformSecondary, allowCursorFallback: false);
+				}
+				else if (_intents.IsPending(PlayerIntent.Offhand, _clock))
+				{
+					TryPerformAimedAction(PlayerIntent.Offhand, ActionManager.TryPerformOffhand, allowCursorFallback: InputComponent.IsOffhandFromCursorKey);
+				}
 			}
 
 			// Aim-assist: while attacking, turn toward the locked target so the player does not have to
@@ -178,24 +221,22 @@ public partial class PlayerInputController : Node
 		}
 
 		// Offhand action (wand cast): one request per buffered press
-		bool started = false;
-		if (_intents.IsPending(PlayerIntent.Offhand, _clock))
-		{
-			started = ActionManager.TryPerformOffhand();
-			if (started) _intents.TryConsume(PlayerIntent.Offhand, _clock);
-		}
+		bool started = _intents.IsPending(PlayerIntent.Offhand, _clock)
+			&& TryPerformAimedAction(PlayerIntent.Offhand, ActionManager.TryPerformOffhand, allowCursorFallback: InputComponent.IsOffhandFromCursorKey);
 
 		// Secondary technique: one request per buffered press
 		if (!started && _intents.IsPending(PlayerIntent.Secondary, _clock))
 		{
-			started = ActionManager.TryPerformSecondary();
-			if (started) _intents.TryConsume(PlayerIntent.Secondary, _clock);
+			started = TryPerformAimedAction(PlayerIntent.Secondary, ActionManager.TryPerformSecondary, allowCursorFallback: false);
 		}
 		// Primary action: press, or hold to repeat complete attacks (and combo steps) at normal cadence
-		if (!started && (_intents.IsPending(PlayerIntent.Primary, _clock) || InputComponent.IsPrimaryActionPressed()))
+		if (!started && (_intents.IsPending(PlayerIntent.Primary, _clock) || IsPrimaryHeld))
 		{
-			started = ActionManager.TryPerformPrimary();
-			if (started) _intents.TryConsume(PlayerIntent.Primary, _clock);
+			started = TryPerformAimedAction(
+				PlayerIntent.Primary,
+				ActionManager.TryPerformPrimary,
+				allowCursorFallback: PointerController?.IsPrimaryHeld == true,
+				cancelOrder: false);
 		}
 		if (!started)
 		{
@@ -204,19 +245,16 @@ public partial class PlayerInputController : Node
 			{
 				if (InputComponent.IsQuickItemJustPressed(i))
 				{
-					if (Player.QuickItemController != null)
-					{
-						Player.QuickItemController.TryUseSlot(i);
-					}
-					else
-					{
-						ActionManager.TryPerformAction(i);
-					}
+					TryUseQuickSlot(i);
 					break;
 				}
 			}
 		}
 
+		if (InputComponent.IsInteractPressed())
+		{
+			PointerController?.CancelOrder();
+		}
 		InteractionController.HandleInteractInput(InputComponent.IsInteractPressed());
 
 		MovementComponent.SetInputDirection(InputComponent.InputDirection);
@@ -225,9 +263,109 @@ public partial class PlayerInputController : Node
 	private void BufferFreshPresses()
 	{
 		if (InputComponent.IsDodgeJustPressed()) _intents.Push(PlayerIntent.Dodge, _clock);
-		if (InputComponent.IsOffhandJustPressed()) _intents.Push(PlayerIntent.Offhand, _clock);
-		if (InputComponent.IsPrimaryActionJustPressed()) _intents.Push(PlayerIntent.Primary, _clock);
-		if (InputComponent.IsSecondaryActionJustPressed()) _intents.Push(PlayerIntent.Secondary, _clock);
+		if (InputComponent.IsOffhandJustPressed())
+		{
+			_intents.Push(PlayerIntent.Offhand, _clock);
+			PointerController?.CancelOrder();
+			if (!InputComponent.IsOffhandFromCursorKey)
+			{
+				PointerController?.ClearPointerActive();
+			}
+		}
+		if (InputComponent.IsPrimaryActionJustPressed())
+		{
+			_intents.Push(PlayerIntent.Primary, _clock);
+			PointerController?.CancelOrder();
+			PointerController?.ClearPointerActive();
+		}
+		if (InputComponent.IsSecondaryActionJustPressed())
+		{
+			_intents.Push(PlayerIntent.Secondary, _clock);
+			PointerController?.CancelOrder();
+			PointerController?.ClearPointerActive();
+		}
+	}
+
+	private bool IsAnyCombatOrQuickIntentPressed()
+	{
+		if (InputComponent.IsPrimaryActionPressed()
+			|| InputComponent.IsSecondaryActionJustPressed()
+			|| InputComponent.IsOffhandJustPressed()
+			|| _intents.IsPending(PlayerIntent.Primary, _clock)
+			|| _intents.IsPending(PlayerIntent.Secondary, _clock)
+			|| _intents.IsPending(PlayerIntent.Offhand, _clock))
+		{
+			return true;
+		}
+
+		for (int i = 0; i < ActionManager.ActionSlotCount; i++)
+		{
+			if (InputComponent.IsQuickItemJustPressed(i)) return true;
+		}
+		return false;
+	}
+
+	/// <summary>Uses quick slot <paramref name="slotIndex"/> if the player can accept input, cancelling active walk/channel orders.</summary>
+	public bool TryUseQuickSlot(int slotIndex)
+	{
+		if (Player == null || Player.IsDead || !_isFocused || GetTree()?.Paused == true || InputComponent?.DeviceEnabled == false)
+		{
+			return false;
+		}
+		if (Player.InteractionComponent?.IsActive == true)
+		{
+			Player.InteractionComponent.Cancel(InteractionCancelReason.CombatIntent);
+		}
+		PointerController?.CancelOrder();
+		if (Player.QuickItemController != null)
+		{
+			Player.QuickItemController.TryUseSlot(slotIndex);
+		}
+		else
+		{
+			ActionManager?.TryPerformAction(slotIndex);
+		}
+		return true;
+	}
+
+	private bool TryPerformAimedAction(PlayerIntent intent, System.Func<bool> perform, bool allowCursorFallback, bool cancelOrder = true)
+	{
+		Vector3 aim = ResolvePointerAim(allowCursorFallback);
+		Vector3 prevLook = MovementComponent.LookAtDirection;
+		Basis prevBasis = Player.GlobalBasis;
+		if (aim != Vector3.Zero) MovementComponent.SnapLookAtDirection(aim);
+		if (!perform())
+		{
+			if (aim != Vector3.Zero) RestoreFacing(prevLook, prevBasis);
+			return false;
+		}
+		PointerController?.ConsumePendingAimDirection();
+		if (cancelOrder) PointerController?.CancelOrder();
+		_intents.TryConsume(intent, _clock);
+		return true;
+	}
+
+	private void RestoreFacing(Vector3 prevLook, Basis prevBasis)
+	{
+		if (prevLook != Vector3.Zero)
+		{
+			MovementComponent.SnapLookAtDirection(prevLook);
+		}
+		else if (Player.IsInsideTree())
+		{
+			Player.GlobalBasis = prevBasis;
+		}
+	}
+
+	private Vector3 ResolvePointerAim(bool allowCursorFallback)
+	{
+		if (PointerController == null) return Vector3.Zero;
+		if (PointerController.TryPeekPendingAimDirection(out Vector3 pending)) return pending;
+		if (allowCursorFallback && PointerController is { PointerActiveRecently: true, HasCursorAim: true })
+		{
+			return PointerController.CursorAimDirection;
+		}
+		return Vector3.Zero;
 	}
 
 	/// <summary>Dodge while a press is buffered; an accepted dodge drops every older press.</summary>
@@ -236,17 +374,20 @@ public partial class PlayerInputController : Node
 		if (!_intents.IsPending(PlayerIntent.Dodge, _clock)
 			|| Player.DodgeComponent?.TryDodge(GetDodgeDirection(), DodgeSteeringWindow) != DefenseRequestResult.Success) return false;
 		_intents.Clear();
+		PointerController?.CancelOrder();
 		return true;
 	}
 
-	/// <summary>Use current steering, recent steering, or facing for a neutral dash; never derive direction from velocity.</summary>
+	/// <summary>Use current steering, recent steering, cursor aim (if pointer active), or facing for a neutral dash; never derive direction from velocity.</summary>
 	public Vector3 GetDodgeDirection()
 	{
-		Vector3 facing = MovementComponent != null && MovementComponent.LookAtDirection != Vector3.Zero
-			? MovementComponent.LookAtDirection
-			: (Player != null ? -Player.GlobalTransform.Basis.Z : Vector3.Forward);
+		Vector3 fallbackFacing = PointerController is { PointerActiveRecently: true, HasCursorAim: true }
+			? PointerController.CursorAimDirection
+			: (MovementComponent != null && MovementComponent.LookAtDirection != Vector3.Zero
+				? MovementComponent.LookAtDirection
+				: (Player != null ? -Player.GlobalTransform.Basis.Z : Vector3.Forward));
 		Vector3 input = _isFocused && InputComponent != null ? InputComponent.InputDirection : Vector3.Zero;
-		return _dodgeDirectionMemory.Resolve(input, facing, _clock, DodgeDirectionMemoryDuration);
+		return _dodgeDirectionMemory.Resolve(input, fallbackFacing, _clock, DodgeDirectionMemoryDuration);
 	}
 
 	private void ClearDodgeDirectionState()
