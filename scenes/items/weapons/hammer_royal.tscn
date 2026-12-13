@@ -5,9 +5,10 @@
 [node name="HammerRoyal" type="Node3D"]
 
 [node name="hammer_rare" parent="." instance=ExtResource("1_glb")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.33774, 0.4471, 0)
+position = Vector3(-0.40529, 0.53652, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.33774, 0.64434, 0)
+position = Vector3(-0.40529, 0.77321, 0)

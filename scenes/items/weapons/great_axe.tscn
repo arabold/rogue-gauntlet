@@ -5,9 +5,10 @@
 [node name="GreatAxe" type="Node3D"]
 
 [node name="axeDouble_uncommon" parent="." instance=ExtResource("1_glb")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 0, 0, 0)
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.31706, 0.51186, 0)
+position = Vector3(-0.60241, 0.97253, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.31706, 0.73768, 0)
+position = Vector3(-0.60241, 1.40159, 0)

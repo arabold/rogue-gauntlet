@@ -101,14 +101,14 @@ blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_8d1k5")
 
 [node name="Hammer" type="Node3D"]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="hammer_rare" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.55, 0, 0, 0, 1.55, 0, 0, 0, 1.55, 0, 0, 0)
 mesh = SubResource("ArrayMesh_5fgih")
 skeleton = NodePath("")
 
 [node name="TrailBase" type="Marker3D" parent="."]
-position = Vector3(-0.67549, 0.89419, 0)
+position = Vector3(-0.5235, 0.693, 0)
 
 [node name="TrailTip" type="Marker3D" parent="."]
-position = Vector3(-0.67549, 1.28869, 0)
+position = Vector3(-0.5235, 0.99873, 0)
