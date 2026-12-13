@@ -42,10 +42,10 @@ public class PortableLightTest
 	public void LightsTakeOnlyTheOffHandAndHandConflictsAreAtomic()
 	{
 		var inventory = new Inventory();
-		var weapon = Add(inventory, "res://scenes/items/weapons/sword_common.tres");
+		var weapon = Add(inventory, "res://scenes/items/weapons/longsword.tres");
 		var shield = Add(inventory, "res://scenes/items/armor/shield/shield_round_wood.tres");
 		var lamp = Add(inventory, "res://scenes/items/tools/lamp/tool_lamp_oil.tres");
-		var twoHanded = Add(inventory, "res://scenes/items/weapons/crossbow_common.tres");
+		var twoHanded = Add(inventory, "res://scenes/items/weapons/crossbow.tres");
 		inventory.Equip(weapon);
 		inventory.Equip(shield);
 		((EquipableItem)shield.Item).CursePenalty = [new StatModifier { Stat = StatType.Strength, Value = -1 }];

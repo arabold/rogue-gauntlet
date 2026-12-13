@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://darostom7dbl6"]
+
+[ext_resource type="PackedScene" uid="uid://dpi1j1md8bwdy" path="res://assets/kaykit-dungeon-legacy/axe_rare.gltf.glb" id="1_glb"]
+
+[node name="AxeRoyal" type="Node3D"]
+
+[node name="axe_rare" parent="." instance=ExtResource("1_glb")]
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.3232, 0.50468, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.3232, 0.72734, 0)

@@ -22,6 +22,6 @@
     }
   ],
   "weapons": {
-    "handslot.r": "res://scenes/items/weapons/dagger_common.tres"
+    "handslot.r": "res://scenes/items/weapons/dagger.tres"
   }
 }

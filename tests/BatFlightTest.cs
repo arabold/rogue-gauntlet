@@ -85,7 +85,7 @@ public class BatFlightTest
 		harness.Player.InputController.SetPhysicsProcess(false);
 		harness.ExecuteCommand("automation", value: 0);
 		var bat = TestFactories.SpawnHarnessMonster(harness, Bat, 1.6f);
-		foreach (string weapon in new[] { "res://scenes/items/weapons/crossbow_common.tres", "res://scenes/items/weapons/shortsword_common.tres" })
+		foreach (string weapon in new[] { "res://scenes/items/weapons/crossbow.tres", "res://scenes/items/weapons/shortsword.tres" })
 		{
 			AssertBool(harness.ExecuteCommand("equip", weapon)).IsTrue();
 			await TestFactories.AwaitPhysicsSeconds(runner, .6f);

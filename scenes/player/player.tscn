@@ -5,7 +5,7 @@
 [ext_resource type="Resource" uid="uid://nmu6am3fevbi" path="res://scenes/player/resources/player_stats.tres" id="2_sug4b"]
 [ext_resource type="Script" uid="uid://s73gxicbccb2" path="res://scenes/player/InventoryItemSlot.cs" id="3_uf5tr"]
 [ext_resource type="Script" uid="uid://7aetn0f4oogq" path="res://scenes/player/InteractionArea.cs" id="4_rbblq"]
-[ext_resource type="Resource" uid="uid://bc4es25jpb62o" path="res://scenes/items/weapons/axe_common.tres" id="4_uf5tr"]
+[ext_resource type="Resource" uid="uid://bc4es25jpb62o" path="res://scenes/items/weapons/axe.tres" id="4_uf5tr"]
 [ext_resource type="Script" uid="uid://tqq4nke7m3g1" path="res://scenes/player/Inventory.cs" id="5_8ydkj"]
 [ext_resource type="Resource" uid="uid://kgk80xoii6kd" path="res://scenes/items/armor/shield/shield_badge_color.tres" id="6_8ydkj"]
 [ext_resource type="PackedScene" uid="uid://c6276kjx70mps" path="res://scenes/components/movement_component.tscn" id="7_7mjdt"]
