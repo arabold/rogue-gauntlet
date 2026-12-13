@@ -12,9 +12,9 @@
   { "Frame": 150, "Command": "dodge", "Z": 1 },
   { "Frame": 180, "Command": "move" },
   { "Frame": 190, "Command": "position_player", "X": 0, "Z": 0 },
-  { "Frame": 200, "Command": "equip", "Path": "res://scenes/items/weapons/crossbow_common.tres" },
+  { "Frame": 200, "Command": "equip", "Path": "res://scenes/items/weapons/crossbow.tres" },
   { "Frame": 210, "Command": "attack" },
   { "Frame": 270, "Command": "spawn", "Path": "res://scenes/enemies/skeleton/skeleton_warrior.tscn" },
-  { "Frame": 280, "Command": "equip", "Path": "res://scenes/items/weapons/staff_common.tres" },
+  { "Frame": 280, "Command": "equip", "Path": "res://scenes/items/weapons/staff.tres" },
   { "Frame": 290, "Command": "attack" }
 ]

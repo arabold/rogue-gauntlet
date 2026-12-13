@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://c37lp711gdhon"]
+
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_2x6py"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/dagger_assassin.tscn" id="1_dagrare"]
+[ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_dagrare"]
+[ext_resource type="Resource" uid="uid://dkmbau7gyx4kl" path="res://scenes/attacks/melee_profiles/dagger.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://bn8m83ixant5c" path="res://scenes/items/grips/kaykit_melee_offhand.tres" id="offhand_grip"]
+[ext_resource type="Resource" uid="uid://c25b0a3tunr1e" path="res://scenes/attacks/combos/dagger_1h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+
+[resource]
+script = ExtResource("2_dagrare")
+DamageMin = 3.0
+DamageMax = 7.0
+CritChance = 0.15
+AttackStyle = &"dagger.1h.thrust"
+Grip = ExtResource("weapon_grip")
+OffhandGrip = ExtResource("offhand_grip")
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
+PerformDuration = 0.33
+PoiseDamage = 7.0
+SecondaryPerformDuration = 0.62
+ValidSlots = 768
+RollTable = ExtResource("roll_table")
+Tier = 4
+Name = "Assassin's Dagger"
+Scene = ExtResource("1_dagrare")
+Value = 800
+metadata/_custom_type_script = ExtResource("2_dagrare")

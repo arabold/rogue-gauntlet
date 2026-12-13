@@ -171,6 +171,6 @@
   },
   "concept": "turn this mannequin into a sinister dark wizard: a tall crooked pointed hat with a wide brim, a pale shadowed face with glowing violet eyes, a long grey beard down to the belt, a long dark blue robe with silver trim and rune embroidery, a high stiff collar, long flared sleeves, a sash belt with a hanging skull charm, pointed shoes; for the whole roster: a chunky stylized dungeon-crawler monster with heroic stylized proportions (big head, short limbs), a bold readable silhouette, exaggerated oversized accessories, a limited palette of four to six flat colors, empty hands (no weapons)",
   "weapons": {
-    "handslot.r": "res://scenes/items/weapons/staff_rare.tres"
+    "handslot.r": "res://scenes/items/weapons/staff_rune.tres"
   }
 }

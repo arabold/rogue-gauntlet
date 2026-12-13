@@ -158,7 +158,7 @@ Studio (`studio.py armor suit <costume>`).
 
 ```bash
 .agents/skills/godot-mcp/scripts/godot.sh --path "$PWD" \
-  --script asset-studio/godot/render_held_items.gd -- <outdir> res://scenes/items/weapons/axe_rare.tres [more...]
+  --script asset-studio/godot/render_held_items.gd -- <outdir> res://scenes/items/weapons/axe_royal.tres [more...]
 ```
 
 ## Visual verification: top-down level/room screenshots

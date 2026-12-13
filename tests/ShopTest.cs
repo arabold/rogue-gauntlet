@@ -241,7 +241,7 @@ public class ShopTest
 			AssertBool(pricing.SalePrice(item, run.Identification) < item.Value).IsTrue();
 		}
 
-		var sword = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/sword_common.tres"));
+		var sword = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
 		sword.Quality = ItemQuality.Magic;
 		sword.AttributesKnown = false;
 		sword.CurseStatusKnown = false;

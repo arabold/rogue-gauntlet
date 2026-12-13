@@ -16,8 +16,8 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class WeaponAttackStatsTest
 {
-	private const string Sword = "res://scenes/items/weapons/sword_common.tres";
-	private const string Dagger = "res://scenes/items/weapons/dagger_common.tres";
+	private const string Sword = "res://scenes/items/weapons/longsword.tres";
+	private const string Dagger = "res://scenes/items/weapons/dagger.tres";
 
 	private static Weapon Create(string path) => (Weapon)ItemFactory.Create(TestFactories.Load<Item>(path));
 
@@ -62,7 +62,7 @@ public class WeaponAttackStatsTest
 	{
 		var stats = new PlayerStats();
 		var dagger = Create(Dagger);
-		var crossbow = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/crossbow_common.tres"));
+		var crossbow = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/crossbow.tres"));
 		stats.AddWeaponModifiers(crossbow, crossbow.StatModifiers);
 		stats.AddWeaponModifiers(dagger, dagger.StatModifiers);
 

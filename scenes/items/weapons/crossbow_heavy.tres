@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RangedWeapon" format=3 uid="uid://dkre1jr3jhsqx"]
+
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/crossbow_heavy.tscn" id="1_crossunc"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_ywa1w"]
+[ext_resource type="Script" uid="uid://ddieqpfh5m7w8" path="res://scenes/items/RangedWeapon.cs" id="2_crossunc"]
+[ext_resource type="Resource" uid="uid://bcmrc80lychg0" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dov6yuyrigf2x" path="res://scenes/items/grips/kaykit_crossbow.tres" id="weapon_grip"]
+
+[resource]
+script = ExtResource("2_crossunc")
+ProjectileSpeed = 24.0
+RequiredStrength = 13
+DamageMin = 5.0
+DamageMax = 11.0
+IsTwoHanded = true
+AttackStyle = &"crossbow.shoot"
+Grip = ExtResource("weapon_grip")
+Delay = 0.15
+PerformDuration = 0.8
+PoiseDamage = 12.5
+ValidSlots = 256
+RollTable = ExtResource("roll_table")
+Tier = 3
+Name = "Heavy Crossbow"
+Scene = ExtResource("1_crossunc")
+Value = 600
+metadata/_custom_type_script = ExtResource("2_crossunc")

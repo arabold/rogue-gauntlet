@@ -14,7 +14,7 @@ using static GdUnit4.Assertions;
 public class LichenRootTest
 {
 	private const string Lichen = "res://scenes/enemies/slime/lichen.tscn";
-	private const string Sword = "res://scenes/items/weapons/shortsword_common.tres";
+	private const string Sword = "res://scenes/items/weapons/shortsword.tres";
 
 	[TestCase]
 	public async Task ARootedHeroFightsButCannotWalkOrDodgeUntilItWearsOff()

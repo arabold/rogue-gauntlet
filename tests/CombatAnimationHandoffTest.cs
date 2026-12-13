@@ -100,9 +100,9 @@ public class CombatAnimationHandoffTest
 
 		player.Inventory.Unequip(player.Inventory.EquippedItems[EquipmentSlot.WeaponHand]);
 		await Perform("unarmed attack", player.ActionManager.TryPerformPrimary);
-		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/sword_common.tres")).IsTrue();
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/longsword.tres")).IsTrue();
 		await Perform("technique", player.ActionManager.TryPerformSecondary);
-		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/staff_common.tres")).IsTrue();
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/staff.tres")).IsTrue();
 		await Perform("spell", player.ActionManager.TryPerformSecondary);
 	}
 

@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bo854rpwt116b"]
+
+[ext_resource type="PackedScene" uid="uid://b4xcfkrs30ckj" path="res://assets/kaykit-dungeon-legacy/axe_uncommon.gltf.glb" id="1_glb"]
+
+[node name="WarAxe" type="Node3D"]
+
+[node name="axe_uncommon" parent="." instance=ExtResource("1_glb")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.47559, 0.75702, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.47559, 1.09101, 0)

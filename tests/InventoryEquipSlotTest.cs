@@ -57,7 +57,7 @@ public class InventoryEquipSlotTest
 	public void WeaponAutoEquipsToMainHandEvenWithEmptyOffhand()
 	{
 		var inventory = new Inventory();
-		var dagger = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/dagger_common.tres");
+		var dagger = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/dagger.tres");
 		var slot = new InventoryItemSlot { Item = dagger, Quantity = 1 };
 		inventory.Items.Add(slot);
 
@@ -71,7 +71,7 @@ public class InventoryEquipSlotTest
 	public void TwoHandedWeaponDisplacesOffhand()
 	{
 		var inventory = new Inventory();
-		var dagger = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/dagger_common.tres");
+		var dagger = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/dagger.tres");
 		var twoHanded = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/greatsword/claymore_iron.tres");
 		var slotDagger = new InventoryItemSlot { Item = dagger, Quantity = 1 };
 		var slotTwoHanded = new InventoryItemSlot { Item = twoHanded, Quantity = 1 };
@@ -94,7 +94,7 @@ public class InventoryEquipSlotTest
 		(RunMenu menu, GearTab gear, Player player) = await OpenGear(runner);
 		try
 		{
-			Item weapon = Carry(player, "res://scenes/items/weapons/crossbow_common.tres");
+			Item weapon = Carry(player, "res://scenes/items/weapons/crossbow.tres");
 			player.InventoryController.TryEquip(Entry(player, weapon));
 
 			AssertObject(gear.MainHandSlot.Slot.Item).IsEqual(weapon);
@@ -121,8 +121,8 @@ public class InventoryEquipSlotTest
 	public void AnyOneHandedWeaponCanExplicitlyEquipToOffhand()
 	{
 		var inventory = new Inventory();
-		var swordA = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/sword_common.tres");
-		var swordB = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/axe_common.tres");
+		var swordA = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/longsword.tres");
+		var swordB = TestFactories.Load<EquipableItem>("res://scenes/items/weapons/axe.tres");
 		var slotA = new InventoryItemSlot { Item = swordA, Quantity = 1 };
 		var slotB = new InventoryItemSlot { Item = swordB, Quantity = 1 };
 		inventory.Items.Add(slotA);
@@ -165,9 +165,9 @@ public class InventoryEquipSlotTest
 			{
 				inventory.Unequip(worn);
 			}
-			Item sword = Carry(player, "res://scenes/items/weapons/sword_common.tres");
+			Item sword = Carry(player, "res://scenes/items/weapons/longsword.tres");
 			Item twoHanded = Carry(player, "res://scenes/items/weapons/greatsword/claymore_iron.tres");
-			Item shield = Carry(player, "res://scenes/items/armor/shield/shield_common.tres");
+			Item shield = Carry(player, "res://scenes/items/armor/shield/shield_wooden.tres");
 			Item torch = Carry(player, "res://scenes/items/tools/lamp/tool_torch_wooden.tres");
 
 			// What the tab offers for an item once it is selected in the gear list.
@@ -227,7 +227,7 @@ public class InventoryEquipSlotTest
 			}
 
 			// A crossbow fills both hands, so only the main hand shows its bolts: none yet. A crystal has nothing to go into.
-			Wield(Carry(player, "res://scenes/items/weapons/crossbow_common.tres"), EquipmentSlot.WeaponHand);
+			Wield(Carry(player, "res://scenes/items/weapons/crossbow.tres"), EquipmentSlot.WeaponHand);
 			Item iceLance = Carry(player, "res://scenes/items/crystals/crystal_ice_lance.tres");
 			AssertObject(player.InventoryController.TryLoad(Entry(player, iceLance)).Failure).IsEqual(ItemFailure.NoFittingWeapon);
 			AssertBool(gear.MainLoadSlot.Visible && !gear.OffLoadSlot.Visible).IsTrue();
