@@ -73,3 +73,5 @@ script = ExtResource("damage_numbers")
 HurtBox = NodePath("../HurtBoxComponent")
 NumberScene = ExtResource("damage_number")
 Anchor = NodePath("../Nameplate/FloatingHealthBar")
+
+[editable path="Nameplate"]

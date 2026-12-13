@@ -156,3 +156,4 @@ ActionGate = NodePath("../ActorActionGateComponent")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [editable path="Pivot/Model"]
+[editable path="EnemyBehaviorComponent"]

@@ -149,3 +149,4 @@ AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 3.5
 
 [editable path="Pivot/Model"]
+[editable path="EnemyBehaviorComponent"]

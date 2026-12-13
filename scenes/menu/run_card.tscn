@@ -67,3 +67,5 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_type_variation = &"SmallCapsLabel"
 horizontal_alignment = 1
+
+[editable path="Layout/PortraitView/Portrait"]
