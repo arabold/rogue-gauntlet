@@ -557,7 +557,8 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   (`LootPool.DropsByTier`) drop each equipment entry in its item tier's band, so there is nothing to write.
 - **Classes** match the model's classes by `Id`. `derive` writes base attributes, and the hero sheet and stat
   profiles that reproduce the model's level-1 health, mana and crit chance, its attribute growth and the percentage
-  each attribute point adds.
+  each attribute point adds. It also writes the expected hero's level and potion attribute points per depth into
+  `scenes/ui/debug/expected_hero_profile.tres`, which the Hero debug tool's **Upgrade to match floor** applies.
 
 All items of one kind and tier get the same numbers, so variety within a tier has to come from affixes, guards,
 weight or attack patterns.
@@ -595,7 +596,9 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   struck per cast, and the share of the mark's seconds the darts spend on a marked monster. `mark_follow` puts that
   share's ceiling at 0.84 with a scripted aim; `VULNERABLE["follow"]` stays 0.5 until a playtest measures it.
 - Check time to kill and damage taken against the standard monster and the gatekeeper in the arena. They should
-  match the simulator's duel numbers within about 20%. If not, fix the model's timing (attack cycles, engagement
+  match the simulator's duel numbers within about 20%. To play a deep floor or the arena at its `Depth` as the model's
+  hero, use **Debug → Hero → Upgrade to match floor**: the expected level and attribute potions, and Normal worn gear
+  of the floor's tier (found gear's bonus is left out). If not, fix the model's timing (attack cycles, engagement
   gap) first.
 - Record whole playtests of the first floors. **Debug → Playtest → Record playtest** in the game, or launching with
   `-- --playtest-log[=PATH]`, writes one JSONL file under `user://playtests/` that follows the run across floors: the
