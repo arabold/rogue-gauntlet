@@ -7,7 +7,8 @@ using Godot;
 /// Monster navigation over one frozen <see cref="ClearanceGrid"/>: shares chase and flee fields between agents of one
 /// size, plans point-to-point routes, and answers clearance queries.
 /// Door state is read once per physics frame. Revealing, opening or closing a door can invalidate cached fields.
-/// Agents on <see cref="NavigationLayer.Phasing"/> pass discovered doors even while shut. A level owns its floor
+/// Agents on <see cref="NavigationLayer.Phasing"/> pass every door, shut or still a hidden secret: a gate stands between
+/// walkable tiles, where they phase through walls anyway. A level owns its floor
 /// navigation; standalone arenas may own one over a frozen grid. It never moves an agent.
 /// </summary>
 /// <remarks>
@@ -80,7 +81,7 @@ public sealed class FloorNavigation
 
 	/// <summary>
 	/// Navigation over a frozen standalone grid, for arenas without a generated floor; optional <paramref name="gates"/>
-	/// match <see cref="ClearanceGrid.AddGate"/> order. Only phasing agents can pass gates without a bound door.
+	/// match <see cref="ClearanceGrid.AddGate"/> order. Gates without a bound door stay shut to all but phasing agents.
 	/// </summary>
 	public FloorNavigation(ClearanceGrid grid, NavigationProfile profile, IReadOnlyList<Door> gates = null,
 		NavigationLayer layer = NavigationLayer.Ground)
@@ -383,7 +384,7 @@ public sealed class FloorNavigation
 		for (int gate = 0; gate < _openGates.Length; gate++)
 		{
 			Door door = _gates != null && gate < _gates.Count ? _gates[gate] : null;
-			bool open = GodotObject.IsInstanceValid(door) ? door.IsDiscovered && (_passesGates || door.IsOpen) : _passesGates;
+			bool open = _passesGates || GodotObject.IsInstanceValid(door) && door.IsDiscovered && door.IsOpen;
 			changed |= open != _openGates[gate];
 			_openGates[gate] = open;
 		}

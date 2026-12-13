@@ -18,11 +18,12 @@ public class MonsterChaseTest
 	private const float MeleeReach = 3.2f;
 	private const int Copies = 2;
 	private const string GhostScene = "res://scenes/enemies/undead/ghost.tscn";
+	private const string WalkerScene = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
 	private static readonly Rect2 DoorwayBounds = new(-.5f, -6, 1, 12);
 	private static readonly string[] Chasers =
 	[
 		"res://scenes/enemies/rat/rat.tscn",
-		"res://scenes/enemies/skeleton/skeleton_minion.tscn",
+		WalkerScene,
 		"res://scenes/enemies/skeleton/skeleton_warrior.tscn",
 	];
 
@@ -104,7 +105,7 @@ public class MonsterChaseTest
 		threat.QueueFree();
 
 		// Either side of a door that is the only way between them once every door shuts.
-		var minion = Instantiate(TestFactories.Load<PackedScene>(Chasers[1]));
+		var minion = Instantiate(TestFactories.Load<PackedScene>(WalkerScene));
 		Vector3? start = null, goal = null;
 		var ground = level.NavigationFor(NavigationLayer.Ground);
 		foreach (var door in level.Floor.NavigationGates)
@@ -149,50 +150,68 @@ public class MonsterChaseTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => ghost.GlobalPosition.HorizontalDistanceTo(target.GlobalPosition) < 2, 8);
 	}
 
-	/// <summary>The target runs into the room through the secret door that originally broke this chase.</summary>
+	/// <summary>
+	/// A secret door is a wall until the hero finds it: walkers cannot pass it, and a ghost phases through it like any
+	/// wall without giving it away. Found, it is a door: shut, it stops walkers; open, a walker chases its target through.
+	/// </summary>
 	[TestCase]
-	public async Task AChaseContinuesThroughARevealedSecretDoor()
+	public async Task ASecretDoorIsAWallUntilFoundAndThenADoor()
 	{
 		var (runner, level) = await TestFactories.GenerateLevel(17, 7);
 		using var scope = runner;
-		var door = level.Floor.NavigationGates.Single(door => door.ConnectionId == "connector:20:8:4");
-		var outside = door.GlobalPosition + Vector3.Right * 2.5f;
-		var inside = door.GlobalPosition + Vector3.Left * 2.5f;
+		var door = level.Floor.NavigationGates.FirstOrDefault(gate => gate.Secret?.IsSecret == true);
+		AssertObject(door).OverrideFailureMessage("This floor has no secret door.").IsNotNull();
+		// The leaf spans the door's local X, so its sides lie along local Z; "inside" is a room's side.
+		var across = door.GlobalBasis.Z.Normalized();
+		if (level.Floor.RoomIdAt(door.GlobalPosition - across * 2.5f) >= 0) across = -across;
+		var outside = door.GlobalPosition - across * 2.5f;
+		var inside = door.GlobalPosition + across * 2.5f;
 		var ground = level.NavigationFor(NavigationLayer.Ground);
 		var phasing = level.NavigationFor(NavigationLayer.Phasing);
 		AssertBool(ground.HasClearLine(outside, inside, .45f)).IsFalse();
-		AssertBool(phasing.HasClearLine(outside, inside, .45f)).IsFalse();
+		AssertBool(phasing.HasClearLine(outside, inside, .45f)).IsTrue();
+
+		var marker = AddMarker(level, inside);
+		var ghost = Instantiate(TestFactories.Load<PackedScene>(GhostScene));
+		ghost.Position = outside + Vector3.Up * .1f;
+		level.AddWorldNode(ghost);
+		await Settle(runner);
+		ghost.EnemyBehaviorComponent.SetTarget(marker);
+		ghost.EnemyBehaviorComponent.SetBehavior(EnemyBehaviorState.Chasing);
+		await TestFactories.AwaitPhysicsUntil(runner, () => ghost.GlobalPosition.HorizontalDistanceTo(inside) < 1.5f, 6);
+		AssertBool(door.IsDiscovered).IsFalse();
+		ghost.QueueFree();
+		marker.QueueFree();
 
 		AssertBool(door.Secret.Reveal()).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		AssertBool(ground.HasClearLine(outside, inside, .45f)).IsFalse();
-		AssertBool(phasing.HasClearLine(outside, inside, .45f)).IsTrue();
 		door.IsOpen = true;
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		AssertBool(ground.HasClearLine(outside, inside, .45f)).IsTrue();
 
-		// Walk the actual player capsule across the threshold while the ghost follows it.
+		// Walk the actual player capsule across the threshold while a walker follows it.
 		var player = TestFactories.Load<PackedScene>("res://scenes/player/player.tscn");
 		var target = TestFactories.CreatePlayerBody(player, outside + Vector3.Up * .15f);
 		target.CollisionLayer = 0;
 		level.AddWorldNode(target);
-		var ghost = Instantiate(TestFactories.Load<PackedScene>(GhostScene));
-		var behavior = ghost.EnemyBehaviorComponent;
+		var walker = Instantiate(TestFactories.Load<PackedScene>(WalkerScene));
+		var behavior = walker.EnemyBehaviorComponent;
 		behavior.AIEnabled = false;
-		ghost.Position = target.Position + Vector3.Right * 2.25f;
-		level.AddWorldNode(ghost);
+		walker.Position = target.Position - across * 2.25f;
+		level.AddWorldNode(walker);
 		await Settle(runner);
 		behavior.SetTarget(target);
 		behavior.AIEnabled = true;
 		for (int frame = 0; frame < 82; frame++)
 		{
-			target.MoveAndCollide(Vector3.Left * .1f);
+			target.MoveAndCollide(across * .1f);
 			await TestFactories.AwaitPhysicsFrames(runner, 1);
 			if (behavior.Target != target)
-				AssertBool(false).OverrideFailureMessage($"Ghost lost its chase at {target.GlobalPosition}").IsTrue();
+				AssertBool(false).OverrideFailureMessage($"The walker lost its chase at {target.GlobalPosition}").IsTrue();
 		}
 		AssertInt(level.Floor.RoomIdAt(target.GlobalPosition)).IsGreaterEqual(0);
-		await TestFactories.AwaitPhysicsUntil(runner, () => level.Floor.RoomIdAt(ghost.GlobalPosition) == level.Floor.RoomIdAt(target.GlobalPosition), 5);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Arrived(walker, target), 5);
 	}
 
 	[TestCase]
@@ -277,7 +296,7 @@ public class MonsterChaseTest
 		grid.AddFloor(DoorwayBounds);
 		grid.AddGate(door.NavigationFootprint(door.GlobalTransform));
 		grid.Freeze();
-		var skeleton = Instantiate(TestFactories.Load<PackedScene>(Chasers[1]));
+		var skeleton = Instantiate(TestFactories.Load<PackedScene>(WalkerScene));
 		skeleton.EnemyBehaviorComponent.AIEnabled = false;
 		arena.AddWorldNode(skeleton, new Vector3(0, .1f, -3));
 		var navigation = skeleton.EnemyBehaviorComponent.Navigation;
@@ -297,7 +316,7 @@ public class MonsterChaseTest
 	}
 
 	[TestCase]
-	public async Task FlatArenaKeepsItsSecretDoorGatedUntilDiscovery()
+	public async Task FlatArenaGatesItsSecretDoorForWalkersAndFlyersUntilDiscovery()
 	{
 		var (arena, door) = CreateFlatDoorway(secret: true);
 		var ground = arena.NavigationFor(NavigationLayer.Ground);
@@ -309,7 +328,7 @@ public class MonsterChaseTest
 
 		AssertBool(CanCross(ground)).IsFalse();
 		AssertBool(CanCross(air)).IsFalse();
-		AssertBool(CanCross(phasing)).IsFalse();
+		AssertBool(CanCross(phasing)).IsTrue();
 		door.Secret.Restore(true);
 		await TestFactories.AwaitPhysicsFrames(arena);
 		AssertBool(CanCross(ground)).IsFalse();
