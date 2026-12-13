@@ -71,6 +71,9 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
   `cistern_hall` is its big room); pick from the room harness's picker.
 - **`spawn` lands ahead of the hero**, along its facing: `teleport` and `face` first, or monsters spawn into walls and
   props and the camera sees their backs. In `vampire_crypt`, `teleport [-3,-3]` + `face [-1,-1]` gives front views.
+- **Spawned monsters pop in**, with no arrival effect: spawn them before the clip's in-point and outside the frame,
+  and let them walk in. The opening horde spawns at 0 s, 9–11 m out, beyond the size-7 close-up's corners (about
+  8.6 m), and the camera pulls back only once they are in view.
 - **Camera `focus: enemy` follows the nearest monster**: a summoner (Medusa's snakes, the Demon's imps) drags the
   frame onto its summons. Use a monster that summons nothing, `between`, or a `target` step naming the monster's scene (a boss among its escorts: `{"do": "target", "path": "stone_golem"}`).
 - **The arena turns monster AI off**: add `ai` to make them fight. For a roster tile also `hide_hero` (the model
