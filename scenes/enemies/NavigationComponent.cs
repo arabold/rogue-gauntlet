@@ -107,17 +107,18 @@ public partial class NavigationComponent : Node
 		ResetStuckTracking();
 	}
 
-	/// <summary>Ignore the wall layer only within the floor that supports phasing. Reserve room for collision sliding as
-	/// well as the intended heading, so contact with another body cannot slide a ghost into unsupported terrain.</summary>
+	/// <summary>
+	/// Ignore the wall layer wherever the phasing grid admits the step. That grid keeps every wall a ghost must not
+	/// cross (beside pits and the void) as an obstacle and leaves out the ones it may, hidden secret doors among them,
+	/// whose disguise stands in an open doorway that only a gate closes. Reserve room for collision sliding as well as
+	/// the intended heading, so contact with another body cannot slide a ghost into unsupported terrain.
+	/// </summary>
 	private uint CollisionLayersToIgnore(Vector3 motion)
 	{
 		var phasing = Navigation;
-		var ground = _world?.NavigationFor(NavigationLayer.Ground);
-		if (phasing == null || ground == null || phasing.Grid == ground.Grid) return 0;
+		if (phasing == null) return 0;
 		var position = Position;
-		float sweptRadius = BodyRadius + motion.Length();
-		bool canPhase = ground.Grid.ClearanceAt(position.Xz()) < sweptRadius
-			&& phasing.Grid.ClearanceAt(position.Xz()) >= sweptRadius
+		bool canPhase = phasing.Grid.ClearanceAt(position.Xz()) >= BodyRadius + motion.Length()
 			&& phasing.HasClearLine(position, position + motion, BodyRadius);
 		return canPhase ? CollisionOutlines.WallLayer : 0;
 	}
