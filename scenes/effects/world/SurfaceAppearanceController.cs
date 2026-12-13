@@ -17,6 +17,8 @@ public partial class SurfaceAppearanceController : Node
 	private static readonly StringName HitProgressParam = "hit_progress";
 	private static readonly StringName HitDirectionParam = "hit_direction";
 	private static readonly StringName AmountParam = "amount";
+	/// <summary>The target's height in the world, for skins that measure from the feet (a root climbing the legs).</summary>
+	private static readonly StringName GroundParam = "target_ground";
 	private const string FlashShaderPath = "res://scenes/effects/shaders/wall_clipped.gdshader";
 	private const string FlashAlphaShaderPath = "res://scenes/effects/shaders/wall_clipped_alpha.gdshader";
 	private static Shader _flashShader, _flashAlphaShader;
@@ -165,12 +167,18 @@ public partial class SurfaceAppearanceController : Node
 		// A skin recolors a solid actor, so its overlay (the hero's x-ray mask) stays; cloak and transitions hide the actor.
 		snapshot.ApplySurfaces(overrides, clearOverlay: _winner.Profile.Kind != SurfaceAppearanceKind.Skin);
 		snapshot.Mesh.CastShadow = _winner.Profile.Kind == SurfaceAppearanceKind.Cloak ? GeometryInstance3D.ShadowCastingSetting.Off : snapshot.CastShadow;
+		foreach (var material in materials) material.SetShaderParameter(GroundParam, Target.GlobalPosition.Y);
 		return new Surface(snapshot, materials);
 	}
 	private void ApplyAmount()
 	{
 		foreach (var (mesh, surface) in _meshes)
-			if (IsInstanceValid(mesh)) foreach (var material in surface.Materials) material.SetShaderParameter(AmountParam, _winner.Amount);
+			if (IsInstanceValid(mesh))
+				foreach (var material in surface.Materials)
+				{
+					material.SetShaderParameter(AmountParam, _winner.Amount);
+					material.SetShaderParameter(GroundParam, Target.GlobalPosition.Y);
+				}
 	}
 	private void OnAdded(Node node)
 	{

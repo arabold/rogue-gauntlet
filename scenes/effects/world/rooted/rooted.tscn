@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/effects/world/rooted/rooted_profile.tres" id="surface"]
+
+[sub_resource type="Curve" id="envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Rooted" type="Node3D"]
+script = ExtResource("script")
+Duration = 1.0
+EnterTime = 0.25
+ExitTime = 0.5
+Envelope = SubResource("envelope")
+Surface = ExtResource("surface")

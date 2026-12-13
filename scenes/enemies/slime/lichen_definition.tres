@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/slime/lichen_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+Combat = ExtResource("combat")
+DetectionRange = 12.0
+DetectionAngle = 90.0
+RoamRadius = 4.0
+HitActionDuration = 0.3
+
+[resource]
+script = ExtResource("definition")
+Id = "lichen"
+DisplayName = "Lichen"
+Archetype = 1
+BalanceDepth = 13.0
+SpeedScale = 0.45
+MaxHealth = 27.0
+MoveSpeed = 2.2
+FireResistance = -0.5
+WaterResistance = 0.5
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")
+ThreatLevel = 0.31

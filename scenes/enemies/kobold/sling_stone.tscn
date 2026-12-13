@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="projectile"]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.55, 0.52, 0.48, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="stone_mesh"]
+material = SubResource("stone")
+radius = 0.12
+height = 0.2
+radial_segments = 6
+rings = 3
+
+[node name="SlingStone" instance=ExtResource("projectile")]
+
+[node name="arrow" parent="Pivot" index="1"]
+visible = false
+
+[node name="Stone" type="MeshInstance3D" parent="Pivot" index="2"]
+transform = Transform3D(0.85, 0.3, 0, -0.3, 0.85, 0, 0, 0, 1, 0, 0, 0)
+layers = 64
+mesh = SubResource("stone_mesh")

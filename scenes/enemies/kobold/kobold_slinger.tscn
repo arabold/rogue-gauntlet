@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://bih6ved6ggfcl" path="res://assets/custom-monsters/kobold/kobold.glb" id="2_glb"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_slinger_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_slinger_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
+[ext_resource type="Texture2D" path="res://assets/custom-monsters/kobold/kobold_slinger_palette.png" id="palette"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_slinger_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+
+[sub_resource type="StandardMaterial3D" id="kobold_slinger_palette"]
+albedo_texture = ExtResource("palette")
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.55, 0.52, 0.48, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="stone_mesh"]
+material = SubResource("stone")
+radius = 0.12
+height = 0.2
+radial_segments = 6
+rings = 3
+
+[sub_resource type="CapsuleShape3D" id="cap_hurt"]
+radius = 0.55
+height = 1.76
+
+[sub_resource type="CapsuleShape3D" id="cap_body"]
+radius = 0.42
+height = 1.7
+
+[node name="KoboldSlinger" instance=ExtResource("1_base")]
+Definition = ExtResource("definition")
+
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+
+[node name="KoboldBody" parent="Pivot/Model/KoboldRig/Skeleton3D" index="0"]
+layers = 8
+material_override = SubResource("kobold_slinger_palette")
+
+[node name="WeaponHand" type="BoneAttachment3D" parent="Pivot/Model/KoboldRig/Skeleton3D"]
+bone_name = "handslot.r"
+
+[node name="Grip" type="Node3D" parent="Pivot/Model/KoboldRig/Skeleton3D/WeaponHand"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.033309, 0)
+
+[node name="Stone" type="MeshInstance3D" parent="Pivot/Model/KoboldRig/Skeleton3D/WeaponHand/Grip"]
+transform = Transform3D(0.85, 0.3, 0, -0.3, 0.85, 0, 0, 0, 1, 0, 0.06, 0)
+layers = 8
+mesh = SubResource("stone_mesh")
+
+[node name="Muzzle" type="Marker3D" parent="Pivot/Model/KoboldRig/Skeleton3D/WeaponHand/Grip/Stone"]
+
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
+tree_root = ExtResource("locomotion_tree")
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
+position = Vector3(0, 0.88, 0)
+
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("cap_hurt")
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("cap_body")
+
+[node name="CombatAnimationComponent" parent="."]
+Profile = ExtResource("attack_animation_profile")
+
+[node name="ActorActionGateComponent" parent="."]
+AnimationProfile = ExtResource("defense_animation")
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="Nameplate" parent="."]
+position = Vector3(0, 2.2, 0)
+
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../../PoiseComponent")
+
+[node name="AttackController" parent="." node_paths=PackedStringArray("BakedWeapon")]
+BakedWeapon = NodePath("../Pivot/Model/KoboldRig/Skeleton3D/WeaponHand/Grip/Stone")
+
+[node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
+Movement = NodePath("../MovementComponent")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+NaturalLocomotionSpeed = 2.2
+
+[editable path="Pivot/Model"]

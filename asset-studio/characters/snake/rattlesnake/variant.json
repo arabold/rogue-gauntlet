@@ -1,0 +1,8 @@
+{
+  "base": "snake/snake",
+  "colors": {
+    "hide": [200, 172, 124],
+    "marking": [128, 72, 46],
+    "belly": [238, 220, 182]
+  }
+}

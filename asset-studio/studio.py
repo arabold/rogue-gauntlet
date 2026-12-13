@@ -405,6 +405,11 @@ def main():
         from core.reconstruction import main as reconstruct_main
         reconstruct_main(sys.argv[2:])
         return
+    # Palette variants recolor a landed monster's atlas for a tier that shares its model.
+    if len(sys.argv) > 1 and sys.argv[1] == "variant":
+        from core.palette_variants import main as variant_main
+        variant_main(sys.argv[2:])
+        return
     # Items have their own recipes and static-mesh lifecycle; retain character CLI compatibility.
     if len(sys.argv) > 1 and sys.argv[1] == "item":
         from items.workflow import main as item_main

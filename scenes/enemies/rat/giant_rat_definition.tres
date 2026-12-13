@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Resource" path="res://scenes/enemies/rat/giant_rat_behavior.tres" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/stores_spawn.tres" id="spawn"]
+
+[resource]
+script = ExtResource("script")
+Id = "giant_rat"
+DisplayName = "Giant Rat"
+Archetype = 4
+BalanceDepth = 13.0
+SpeedScale = 1.1
+SpawnProfile = ExtResource("spawn")
+MaxHealth = 55.0
+MoveSpeed = 4.4
+Loot = ExtResource("loot")
+Behavior = ExtResource("behavior")
+Armor = 2.5
+ThreatLevel = 17.5

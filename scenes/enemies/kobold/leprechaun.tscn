@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://d2pw7xyny2jgu" path="res://assets/custom-monsters/kobold/leprechaun.glb" id="2_glb"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/leprechaun_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/kobold/leprechaun_definition.tres" id="definition"]
+[ext_resource type="Resource" uid="uid://dnxrasu67oe6k" path="res://scenes/items/gold/gold.tres" id="gold"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="AnimationNodeStateMachine" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion_tree"]
+[ext_resource type="PackedScene" uid="uid://ccltoxuycom37" path="res://scenes/items/lootable_item.tscn" id="lootable_item"]
+[ext_resource type="Texture2D" path="res://assets/custom-monsters/kobold/leprechaun_palette.png" id="palette"]
+[ext_resource type="Script" uid="uid://dlsf6ii87qm2e" path="res://scenes/enemies/TheftComponent.cs" id="theft_script"]
+[ext_resource type="Resource" uid="uid://cgevfjw15fuda" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="vanish_effect"]
+
+[sub_resource type="StandardMaterial3D" id="leprechaun_palette"]
+albedo_texture = ExtResource("palette")
+roughness = 0.85
+
+[sub_resource type="CapsuleShape3D" id="cap_hurt"]
+radius = 0.45
+height = 1.45
+
+[sub_resource type="CapsuleShape3D" id="cap_body"]
+radius = 0.34
+height = 1.36
+
+[node name="Leprechaun" node_paths=PackedStringArray("TheftComponent") instance=ExtResource("1_base")]
+Definition = ExtResource("definition")
+TheftComponent = NodePath("TheftComponent")
+
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="KoboldBody" parent="Pivot/Model/KoboldRig/Skeleton3D" index="0"]
+layers = 8
+material_override = SubResource("leprechaun_palette")
+
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
+tree_root = ExtResource("locomotion_tree")
+
+[node name="HurtBoxComponent" parent="."]
+position = Vector3(0, 0.72, 0)
+
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("cap_hurt")
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+shape = SubResource("cap_body")
+
+[node name="CombatAnimationComponent" parent="."]
+Profile = ExtResource("attack_animation_profile")
+
+[node name="ActorActionGateComponent" parent="."]
+AnimationProfile = ExtResource("defense_animation")
+
+[node name="Nameplate" parent="."]
+position = Vector3(0, 1.8, 0)
+
+[node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
+Movement = NodePath("../MovementComponent")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+NaturalLocomotionSpeed = 1.8
+
+[node name="TheftComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "AttackController", "Health")]
+script = ExtResource("theft_script")
+Actor = NodePath("..")
+AttackController = NodePath("../AttackController")
+Health = NodePath("../HealthComponent")
+LootableItemScene = ExtResource("lootable_item")
+VanishEffect = ExtResource("vanish_effect")
+Gold = ExtResource("gold")
+
+[editable path="Pivot/Model"]
