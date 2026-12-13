@@ -23,6 +23,7 @@ run/max_fps.mobile=60
 [autoload]
 
 UiScale="*res://scenes/ui/UiScale.cs"
+MouseCursor="*res://scenes/ui/MouseCursor.cs"
 SignalBus="*res://scripts/SignalBus.cs"
 GameSession="*res://scripts/GameSession.cs"
 ScenePool="*res://scripts/ScenePool.cs"

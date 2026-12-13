@@ -115,9 +115,9 @@ public class LootPlacementTest
 		Vector2I tile = mapGenerator.Map.WorldToTile(chest.GlobalPosition);
 		MapData map = mapGenerator.Map;
 
-		if (!map.IsRoom(tile.X, tile.Y) && !map.IsCorridor(tile.X, tile.Y))
+		if (!map.IsRoom(tile.X, tile.Y))
 		{
-			failures.Add($"seed {seed}: chest at tile {tile} is not on a room or corridor tile");
+			failures.Add($"seed {seed}: chest at tile {tile} is not on a room tile");
 			return failures;
 		}
 

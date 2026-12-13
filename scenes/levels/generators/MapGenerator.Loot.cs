@@ -209,7 +209,7 @@ public partial class MapGenerator
 		var candidates = GetChestCandidates();
 		if (candidates.Count == 0)
 		{
-			GD.PrintErr("Cannot place chests: no valid wall-adjacent room or corridor tiles found.");
+			GD.PrintErr("Cannot place chests: no valid wall-adjacent room tiles found.");
 			return;
 		}
 
@@ -503,9 +503,8 @@ public partial class MapGenerator
 	}
 
 	/// <summary>
-	/// Every wall-backed solid prop tile (including corridor dead ends and corners/junctions, skipping straight 1-tile
-	/// corridor bottlenecks), paired with the Y-rotation facing away from the backing wall: the wall-backed spots, or the
-	/// corner spots on a floor without any.
+	/// Every wall-backed room tile a chest may stand on, paired with the Y-rotation facing away from the backing wall: the
+	/// spots with one backing wall, or the corner spots on a floor without any.
 	/// </summary>
 	private List<(Vector2I Tile, Vector3 Point, float RotationDegrees)> GetChestCandidates()
 	{
@@ -522,64 +521,35 @@ public partial class MapGenerator
 	}
 
 	/// <summary>
-	/// Chest spots split into the preferred ones (one backing wall, or a corridor dead end) and corners and junctions.
+	/// Wall-backed chest spots on room tiles, split into the preferred ones (one backing wall) and corners. Corridors
+	/// never hold chests, nor the mimics that take their spots: however much room a passage has, a chest belongs in a room.
 	/// </summary>
 	private (List<(Vector2I Tile, Vector3 Point, float RotationDegrees)> Primary, List<(Vector2I Tile, Vector3 Point, float RotationDegrees)> Corners) ChestSpots()
 	{
 		var primary = new List<(Vector2I, Vector3, float)>();
 		var corners = new List<(Vector2I, Vector3, float)>();
-		foreach (var (tile, point, wallMask) in GetSolidPropTiles(includeCorridors: true))
+		foreach (var (tile, point, wallMask) in GetSolidPropTiles())
 		{
 			if (wallMask == 0)
 			{
 				continue;
 			}
 
-			int wallCount = System.Numerics.BitOperations.PopCount(wallMask);
-			bool isCorridor = Map.IsCorridor(tile.X, tile.Y);
-			int openNeighbors = Map.OpenNeighborCount(tile.X, tile.Y);
-
-			Vector2I firstWall = default;
+			// Back onto the first wall with open floor in front of it, or the first wall when none has.
 			Vector2I wallDir = default;
-			bool twoOpposite = false;
-			int seenWalls = 0;
-			for (int i = 0; i < MapData.CardinalOffsets.Count; i++)
-			{
-				if ((wallMask & (1 << i)) == 0) continue;
-				var dir = MapData.CardinalOffsets[i];
-				if (seenWalls == 0)
-				{
-					firstWall = dir;
-					wallDir = dir;
-				}
-				else if (seenWalls == 1 && dir == -firstWall && wallCount == 2)
-				{
-					twoOpposite = true;
-				}
-				seenWalls++;
-			}
-			if (isCorridor && openNeighbors == 2 && twoOpposite)
-			{
-				// Straight 1-tile corridor chokepoint: keep clear for passage.
-				continue;
-			}
-
-			bool isDeadEnd = openNeighbors == 1;
 			for (int i = 0; i < MapData.CardinalOffsets.Count; i++)
 			{
 				if ((wallMask & (1 << i)) == 0) continue;
 				var w = MapData.CardinalOffsets[i];
 				var front = tile - w;
-				if (!Map.HasWallToward(tile.X, tile.Y, -w) && Map.IsWalkable(front.X, front.Y))
-				{
-					wallDir = w;
-					break;
-				}
+				bool opensForward = !Map.HasWallToward(tile.X, tile.Y, -w) && Map.IsWalkable(front.X, front.Y);
+				if (wallDir == default || opensForward) wallDir = w;
+				if (opensForward) break;
 			}
 
 			// Rotating toward the wall direction faces chest.tscn out into the open tile.
 			float rotation = MapData.FacingYaw(wallDir);
-			(wallCount == 1 || (isCorridor && isDeadEnd) ? primary : corners).Add((tile, point, rotation));
+			(System.Numerics.BitOperations.PopCount(wallMask) == 1 ? primary : corners).Add((tile, point, rotation));
 		}
 
 		return (primary, corners);

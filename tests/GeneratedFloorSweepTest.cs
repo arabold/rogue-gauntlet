@@ -227,9 +227,17 @@ public class GeneratedFloorSweepTest
 					if (node is not (LootableItem or PressurePlate or Chest)) continue;
 					var tile = map.WorldToTile(node.GlobalPosition);
 					if (map.IsCorridor(tile.X, tile.Y)) totalCorridorLoot++;
+					if (node is Chest && !map.IsRoom(tile.X, tile.Y)) contracts.Fail("chests outside rooms", $"{fullLabel}: {node.Name} at {tile}");
 
 					if (!TestFactories.IsLootReachable(generator.Floor, node))
 						contracts.Fail("connectivity", $"{fullLabel}: {node.Name} at {tile} is unreachable");
+				}
+
+				// A mimic takes a chest's spot, so it waits in a room too.
+				foreach (var mimic in generator.EnemySpawnPoints.Where(spawn => spawn.PersistentId.Contains(":chest:")))
+				{
+					var tile = map.WorldToTile(mimic.GlobalPosition);
+					if (!map.IsRoom(tile.X, tile.Y)) contracts.Fail("chests outside rooms", $"{fullLabel}: mimic {mimic.PersistentId} at {tile}");
 				}
 
 				var lockedDoors = generator.Floor.Doors.Where(d => d.Door.Lock?.IsLocked == true).ToList();
@@ -618,7 +626,7 @@ public class GeneratedFloorSweepTest
 			["generation"] = [], ["wall gaps"] = [], ["overlapping wall pieces"] = [], ["doorway frames overlapping walls"] = [],
 			["connectivity"] = [], ["doors outside their doorways"] = [], ["solid corridor props in doorways"] = [],
 			["corridor wall props off their wall"] = [], ["descent look"] = [], ["walls outside their motifs"] = [],
-			["lairs"] = [],
+			["lairs"] = [], ["chests outside rooms"] = [],
 		};
 
 		public int Doors { get; private set; }
