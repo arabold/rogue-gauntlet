@@ -239,7 +239,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	public void NoticeHostileAttack(Node attackerNode)
 	{
 		if (attackerNode is not Node3D attacker || _context == null || IsDead || !GodotObject.IsInstanceValid(attacker)
-			|| !CombatAllegiance.AreHostile(Actor, attacker) || !_context.CanReachTarget(attacker)) return;
+			|| !CombatAllegiance.AreHostile(Actor, attacker) || !_context.CanReachTarget(attacker, whenUnknown: true)) return;
 		if (Target == null || (Target is Player && attacker is EnemyBase))
 		{
 			SetTarget(attacker);

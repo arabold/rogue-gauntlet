@@ -175,7 +175,7 @@ public class ClearanceNavigationTest
 		withAlcove.AddObstacle(new Rect2(0, 0, 1, 16));
 		withAlcove.AddObstacle(new Rect2(31, 0, 1, 16));
 		var chase = FlowField.Toward(withAlcove, new Vector2(9, 6), .5f, null, Centered, float.PositiveInfinity, 1);
-		var walked = Descend(FlowField.Away(chase, 1.2f, Centered, null), new Vector2(12, 6));
+		var walked = Descend(FlowField.Away(chase, 1.2f, null), new Vector2(12, 6));
 		AssertBool(walked.TrueForAll(cell => withAlcove.CellCenter(cell).Y < 8.5f)).IsTrue();
 		AssertFloat(withAlcove.CellCenter(walked[^1]).X).IsGreater(25f);
 	}
@@ -186,7 +186,7 @@ public class ClearanceNavigationTest
 		// The threat stands near the corridor's far end: there is no way past it to anywhere farther.
 		var grid = Corridor(10);
 		var chase = FlowField.Toward(grid, new Vector2(10, 6), .5f, null, Centered, float.PositiveInfinity, 1);
-		var walked = Descend(FlowField.Away(chase, 1.2f, Centered, null), new Vector2(4, 6));
+		var walked = Descend(FlowField.Away(chase, 1.2f, null), new Vector2(4, 6));
 		AssertFloat(grid.CellCenter(walked[^1]).X).IsLess(2f);
 	}
 

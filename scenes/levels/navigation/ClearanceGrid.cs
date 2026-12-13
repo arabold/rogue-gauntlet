@@ -529,7 +529,7 @@ public sealed class ClearanceGrid
 
 	private float SampleAt(int x, int z) => x < 0 || z < 0 || x >= _samples.X || z >= _samples.Y ? 0 : _sample[z * _samples.X + x];
 
-	private bool IsGateOpen(int index, bool[] openGates)
+	internal bool IsGateOpen(int index, bool[] openGates)
 	{
 		int gate = _gate[index];
 		return gate < 0 || openGates == null || (gate < openGates.Length && openGates[gate]);

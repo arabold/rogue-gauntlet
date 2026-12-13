@@ -137,7 +137,7 @@ Monster Resources are `[Tool]` and validate themselves, so **Project â†’ Tools â
 
 ## Awareness and pursuit
 
-Acquisition requires navigation reachability and unobstructed sight. Long-range detection is directional; close detection ignores facing but still requires sight, preventing hearing through walls or closed doors. Sight rays use the authored eye height. A monster that spots a target wakes the unaware allies it can see within its behavior profile's `AlertRadius` (8 m; 0 disables it), so a pack joins the fight together; woken allies do not pass the alert on.
+Acquisition requires navigation reachability and unobstructed sight; a target whose chase field is still being built is not acquired yet, while a chase under way is not ended by one. Long-range detection is directional; close detection ignores facing but still requires sight, preventing hearing through walls or closed doors. Sight rays use the authored eye height. A monster that spots a target wakes the unaware allies it can see within its behavior profile's `AlertRadius` (8 m; 0 disables it), so a pack joins the fight together; woken allies do not pass the alert on.
 
 An acquired target remains pursued while reachable, even around corners without sight. Breaking the path starts a search at the last reachable position; losing sight alone does not end a valid chase. An invisible hero is never acquired, and a chase after one turns into a search where it vanished; the hero's own landed hit ends its invisibility (`InvisibilityComponent.RevealOnStrike`). Doorway crossings retain their commitment. Defense observes visible threats, never input presses or hidden future state.
 

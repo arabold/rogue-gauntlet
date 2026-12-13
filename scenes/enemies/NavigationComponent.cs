@@ -149,12 +149,15 @@ public partial class NavigationComponent : Node
 		}
 	}
 
-	/// <summary>Whether the chase field to <paramref name="target"/> reaches this body (door-aware, size-aware).</summary>
-	public bool CanReach(Node3D target)
+	/// <summary>
+	/// Whether the chase field to <paramref name="target"/> reaches this body (door-aware, size-aware); while that field
+	/// is still being built, <paramref name="whenUnknown"/> (see <see cref="FloorNavigation.CanReach"/>).
+	/// </summary>
+	public bool CanReach(Node3D target, bool whenUnknown)
 	{
 		var navigation = Navigation;
 		if (navigation == null || !GodotObject.IsInstanceValid(target)) return false;
-		return navigation.CanReach(target, BodyRadius, Position);
+		return navigation.CanReach(target, BodyRadius, Position, whenUnknown);
 	}
 
 	/// <summary>Require a clear, body-sized straight corridor and keep a held actor inside its home room before a dash.</summary>
@@ -230,16 +233,21 @@ public partial class NavigationComponent : Node
 	}
 
 	/// <summary>
-	/// One physics step away from <paramref name="threat"/> along the shared flee field. False, holding still, when
-	/// cornered (no step leads anywhere safer) or without navigation.
+	/// One physics step away from <paramref name="threat"/> along the shared flee field, holding still for the few
+	/// frames that field is still being built. False, holding still, when cornered (no step leads anywhere safer) or
+	/// without navigation.
 	/// </summary>
 	public bool Flee(Node3D threat)
 	{
 		var navigation = Navigation;
 		if (navigation == null || !GodotObject.IsInstanceValid(threat)) { Stop(); return false; }
 		_hasRoute = false;
-		var field = navigation.FleeField(threat, BodyRadius, Position);
-		if (!navigation.TrySteer(field, Position, out var point)) { HoldStill(); return false; }
+		var field = navigation.FleeField(threat, BodyRadius, Position, out bool pending);
+		if (!navigation.TrySteer(field, Position, out var point))
+		{
+			HoldStill();
+			return pending;
+		}
 		Steer(point, field.CostAt(Position), threat);
 		return true;
 	}
