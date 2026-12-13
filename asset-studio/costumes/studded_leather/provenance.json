@@ -1,0 +1,9 @@
+{
+  "kind": "blender_authored",
+  "blender": "5.2.2",
+  "design_reference": "../../catalogs/costumes/field_family.png",
+  "design": "Tier 3 Rogue coat with a staggered side panel, fitted bracers and a long split hem.",
+  "technical_donor": "assets/custom-heroes/rogue.glb",
+  "source": "studded_leather.blend",
+  "atlas": "assets/kaykit-dungeon-remastered/dungeon_texture.png"
+}

@@ -1,0 +1,63 @@
+{
+  "status": "needs_visual_review",
+  "review": "Color variant of the fitted ranger coat paired with the emberfall hood.",
+  "body": {
+    "torso": "standard"
+  },
+  "outfit": [
+    {
+      "kind": "costume",
+      "variant": "ranger"
+    }
+  ],
+  "colors": {
+    "cloth": [
+      105,
+      35,
+      68
+    ],
+    "cloth_dark": [
+      189,
+      82,
+      98
+    ],
+    "cloak": [
+      64,
+      21,
+      45
+    ],
+    "cloak_dark": [
+      203,
+      134,
+      65
+    ],
+    "leather": [
+      111,
+      70,
+      46
+    ],
+    "leather_dark": [
+      75,
+      47,
+      33
+    ],
+    "leather_worn": [
+      159,
+      111,
+      73
+    ],
+    "metal": [
+      203,
+      134,
+      65
+    ]
+  },
+  "item": {
+    "glb": "res://assets/custom-items/armor/body/emberfall_coat.glb",
+    "limb_colors": {
+      "rogue_10": "cloak",
+      "rogue_11": "cloth"
+    }
+  },
+  "limbs": "rogue"
+}

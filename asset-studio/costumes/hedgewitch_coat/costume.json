@@ -1,0 +1,64 @@
+{
+  "status": "needs_visual_review",
+  "review": "Color variant of the fitted mage coat paired with the hedgewitch hat.",
+  "body": {
+    "torso": "standard"
+  },
+  "outfit": [
+    {
+      "kind": "costume",
+      "variant": "arcanist"
+    }
+  ],
+  "colors": {
+    "cloth": [
+      102,
+      61,
+      39
+    ],
+    "cloth_dark": [
+      168,
+      118,
+      73
+    ],
+    "cloak": [
+      57,
+      39,
+      31
+    ],
+    "cloak_dark": [
+      188,
+      148,
+      98
+    ],
+    "leather": [
+      111,
+      70,
+      46
+    ],
+    "leather_dark": [
+      75,
+      47,
+      33
+    ],
+    "leather_worn": [
+      159,
+      111,
+      73
+    ],
+    "metal": [
+      188,
+      148,
+      98
+    ]
+  },
+  "item": {
+    "glb": "res://assets/custom-items/armor/body/hedgewitch_coat.glb",
+    "limb_colors": {
+      "mage_10": "cloth",
+      "mage_04": "metal",
+      "mage_17": "cloak"
+    }
+  },
+  "limbs": "mage"
+}

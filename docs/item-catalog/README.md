@@ -1,5 +1,7 @@
 # Item Catalog
 
+The [helmet](helmets.md) and [body armor](armor.md) galleries show equipment on heroes by tier, up close and from the gameplay angle.
+
 Pictures of every weapon and shield definition, by tier, beside the [monster catalog](../monster-catalog/README.md). The [gameplay item catalog](../item-catalog.md) maps all definitions, families and rules; stats live in each linked `.tres`. Renders come from each item's world model (the one shown in the inventory and dropped in the world) through `asset-studio/godot/render_item_catalog.gd` (see the `assets` skill); the Studio shields without a render here link to their [Asset Studio lineup](../../asset-studio/catalogs/items/README.md#shields).
 
 `Tier` is the base item's rung (1–5), which fences the depths it drops at; the quality an instance rolls (Poor to Rare) is separate (see [stats and itemization](../stats-and-itemization.md#equipment-quality-affixes-and-enchantment)). Wands and staves are spell weapons: each drop rolls its spell (see [spell weapons](../weapon-attack-system.md#spell-weapons-wands-and-staves)). The four elemental-looking weapons deal physical damage.

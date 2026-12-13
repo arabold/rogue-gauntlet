@@ -1,0 +1,7 @@
+{
+  "source": "steel_plate.blend",
+  "exports": {
+    "worn.glb": "assets/custom-heroes/armor/steel_plate.glb",
+    "body.glb": "assets/custom-items/armor/body/steel_plate.glb"
+  }
+}

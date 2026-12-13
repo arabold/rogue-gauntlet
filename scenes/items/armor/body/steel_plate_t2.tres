@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Armor" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/body/steel_plate_t2.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/steel_plate_t2.glb" id="worn"]
+[ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+
+[resource]
+script = ExtResource("script")
+Weight = 2
+Tier = 2
+ValidSlots = 2
+RollTable = ExtResource("roll_table")
+Name = "Steel Plate"
+Scene = ExtResource("scene")
+WornScene = ExtResource("worn")
+HiddenModelParts = PackedStringArray("Arms", "Legs")
+Value = 400
+ShowInInventory = true
+IsStackable = false
+IsQuestItem = false
+ArmorPoints = 5
+SpeedModifier = 0.85
+DodgeDistanceModifier = 0.5
+metadata/_custom_type_script = ExtResource("script")

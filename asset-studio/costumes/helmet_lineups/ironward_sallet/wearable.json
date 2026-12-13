@@ -1,0 +1,16 @@
+{
+  "source": "ironward_sallet.blend",
+  "exports": {
+    "helmet.glb": "assets/custom-heroes/armor/ironward_sallet.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/ironward_sallet.glb"
+  },
+  "variants": {
+    "blacksteel_sallet": {
+      "metal": "blacksteel"
+    },
+    "bloodiron_sallet": {
+      "metal": "bloodiron"
+    }
+  },
+  "studio_only": true
+}

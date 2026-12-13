@@ -22,6 +22,19 @@ from prefabs.outfits import armor, belts, costumes
 
 
 class ArmorFittingTest(unittest.TestCase):
+    def test_inventory_coat_has_openings_without_cutting_the_worn_tunic(self):
+        suit = fittings.suit(json.loads(fittings.source_path("costume_arcanist").read_text()))
+        worn = kit.Piece.merge(*suit.worn.values())
+        display = fittings.inventory_torso(suit)
+        # The cut surfaces should line the neck and each side of the sleeveless tunic.
+        lining = display.verts[display.faces[display.slots == "lining"]].mean(axis=1)
+        self.assertTrue(np.any((lining[:, 1] > 1.2) & (np.abs(lining[:, 0]) < .16)))
+        for side in (-1, 1):
+            self.assertTrue(np.any(lining[:, 0] * side > .30))
+        after = kit.Piece.merge(*suit.worn.values())
+        np.testing.assert_array_equal(worn.verts, after.verts)
+        np.testing.assert_array_equal(worn.faces, after.faces)
+
     def test_travel_costumes_have_closed_supported_parts_and_stay_within_budget(self):
         from prefabs.outfits.travel_costumes import _fused
         hosts,_ = bodies.build({"torso":"standard"})

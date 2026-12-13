@@ -1,6 +1,6 @@
 # Gameplay Item Catalog
 
-The Godot `.tres` definitions under [`scenes/items/`](../scenes/items/) are the gameplay catalog; this page maps their folders, families and rules. Stats, timing, prices and weights live in the definitions and loot Resources, not here. Exported art under `assets/custom-items/` supplies models through each item's wrapper scene; it does not determine effects. The [visual item catalog](item-catalog/README.md) pictures every weapon and shield by tier, and the [Asset Studio catalogs](../asset-studio/catalogs/items/README.md) show the published models.
+The Godot `.tres` definitions under [`scenes/items/`](../scenes/items/) are the gameplay catalog; this page maps their folders, families and rules. Stats, timing, prices and weights live in the definitions and loot Resources, not here. Exported art under `assets/custom-items/` supplies models through each item's wrapper scene; it does not determine effects. The [visual item catalog](item-catalog/README.md) pictures every weapon and shield by tier and links to the [helmet gallery](item-catalog/helmets.md), and the [Asset Studio catalogs](../asset-studio/catalogs/items/README.md) show the published models.
 
 Definitions and stateless strategies are authored in Godot. `ItemFactory` creates runtime copies once; `ItemSaveCodec` restores exact state without rolling. See [stats and itemization](stats-and-itemization.md) for runtime creation, quality and inventory rules.
 
@@ -9,7 +9,7 @@ Definitions and stateless strategies are authored in Godot. `ItemFactory` create
 - Food and equipment are individual. Potions, scrolls, keys, lockpicks and crossbow bolts stack to 20 of the exact same definition; gold pickups cap at 999. [Door access](door-access.md) consumes one matching key or pick on a successful unlock.
 - A hidden type ID identifies an effect family across visual and size variants, not one mesh. Potency and intrinsic modifiers remain definition data; different definitions do not merge.
 - All active hidden families are in `identity_catalog.tres`; each category has enough distinct appearances for a one-to-one per-run assignment (see [item identification](item-identification-system.md)).
-- Weapons, armor and jewelry drop in their `Tier`'s [depth band](stats-and-itemization.md#loot-eligibility); tier-0 jewelry drops at every depth. The [quality](stats-and-itemization.md#equipment-quality-affixes-and-enchantment), its adjective, value scale and affixes are rolled from the definition's `EquipmentRollTable`, which every equipment definition references. Base names carry no condition words such as "Old" or "Worn"; the quality names the condition, and each base name belongs to one tier. `RequiredStrength` is an advisory value, not an equip restriction.
+- Weapons, armor and jewelry drop in their `Tier`'s [depth band](stats-and-itemization.md#loot-eligibility); tier-0 jewelry drops at every depth. The [quality](stats-and-itemization.md#equipment-quality-affixes-and-enchantment), its adjective, value scale and affixes are rolled from the definition's `EquipmentRollTable`, which every equipment definition references. Base names carry no condition words such as "Old" or "Worn"; the quality names the condition, and worn armor can share a base name across tiers. `RequiredStrength` is an advisory value, not an equip restriction.
 - Equipment numbers come from the [balance model](balance-model.md#gear) through `simulate.py derive`; consumable potency and source weights are authored tuning.
 - Every weapon names an attack style and a grip. Polearms use the shared melee styles (the spear and trident thrust, the halberd chops, the scythe slashes); their names imply no reach or cleave rules. Wands and staves are spell weapons (see [weapon attacks](weapon-attack-system.md#spell-weapons-wands-and-staves)).
 - A pickup shows its model at the size its wrapper scene sets. Weapons and shields lie at the size the hero holds them and body armor at the size the hero wears it. Helmets and hats lie at three quarters of their worn size: at full size the pack's big heads look oversized on the floor. Every other pickup only ever shows on the floor and as an icon, so its wrapper sizes it to the pack's props beside the 2.2 m hero (KayKit's bottles and key are about 0.9 m), never below what reads from the game camera. `ItemCatalogTest` holds every pickup to a minimum size and floor-only ones to a maximum.
@@ -36,7 +36,7 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | --- | --- | ---: | --- |
 | Weapons | [weapons/](../scenes/items/weapons/) | 80 | Tiers 1–5; one subfolder per kind for the newer models. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
 | Shields | [armor/shield/](../scenes/items/armor/shield/) | 28 | Tiers 1–5; pictured in the [visual catalog](item-catalog/README.md#shields) |
-| Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 14 | Listed below |
+| Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 55 | Listed below |
 | Jewelry | [jewelry/ring/](../scenes/items/jewelry/ring/), [jewelry/amulet/](../scenes/items/jewelry/amulet/) | 68 | 16 types; listed below |
 | Food and drink | [food/food/](../scenes/items/food/food/), [food/drink/](../scenes/items/food/drink/) | 13 | Listed below |
 | Potions | [potions/](../scenes/items/potions/) | 27 | 9 types in three sizes; listed below |
@@ -47,26 +47,67 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | Portable lights | [tools/lamp/](../scenes/items/tools/lamp/) | 6 | Debug only; see [portable lights](#portable-lights) |
 | Deferred tools | [tools/tool/](../scenes/items/tools/tool/) | 5 | See [deferred definitions](#deferred-definitions) |
 
-### Body armor and helmets (14)
+### Body armor and helmets (55)
 
-Body armor and helmets show on the hero. Body armor is a whole suit: the torso plus a KayKit class's own arms and legs (gauntlets, sleeves, greaves, boots), worn on the hero's own skeleton in place of the hero's plain limbs; its floor and inventory model is the torso alone. Helmets are the classes' own KayKit hats, mounted on the head bone, and a helmet hides the head parts it covers. Each class starts in its own pair (see [character classes](character-classes.md#the-shipped-roster)). Each weight has suits at tiers 1, 3 and 5, its limbs from one KayKit class: light the rogue's (the mage coat the mage's), medium the barbarian's, heavy the knight's.
+Body armor replaces the hero's arms and legs and is skinned to the hero's skeleton. The [inventory and floor models](item-catalog/armor/inventory.png) show the garment with neck and arm openings and any attached shoulder armor. Helmets mount to the head bone and hide the hair or ears they cover. Each class starts in its own pair. The [body armor gallery](item-catalog/armor.md) shows every weight at tiers 1–5. Color variants reuse fitted rigs. [Matching armor and headgear](item-catalog/armor.md#matching-pairs) share a name and tier and drop independently. The Tier 5 suits for all four classes were authored on the shared hero rig in Blender.
 
 | Definition | Slot | Weight | Tier |
 | --- | --- | --- | --- |
 | [Mage Coat](../scenes/items/armor/body/mage_coat.tres) | Body | Light | 1 |
+| [Foxfire Coat](../scenes/items/armor/body/foxfire_coat.tres) | Body | Light | 2 |
+| [Hedgewitch Coat](../scenes/items/armor/body/hedgewitch_coat.tres) | Body | Light | 1 |
+| [Pyromancer Coat](../scenes/items/armor/body/pyromancer_coat.tres) | Body | Light | 3 |
 | [Ranger Coat](../scenes/items/armor/body/ranger_coat.tres) | Body | Light | 1 |
+| [Tideveil Coat](../scenes/items/armor/body/tideveil_coat.tres) | Body | Light | 3 |
+| [Emberfall Coat](../scenes/items/armor/body/emberfall_coat.tres) | Body | Light | 2 |
 | [Studded Leather](../scenes/items/armor/body/studded_leather.tres) | Body | Light | 3 |
+| [Studded Leather](../scenes/items/armor/body/studded_leather_t2.tres) | Body | Light | 2 |
+| [Astral Vestments](../scenes/items/armor/body/astral_vestments.tres) | Body | Light | 5 |
+| [Astral Vestments](../scenes/items/armor/body/astral_vestments_t4.tres) | Body | Light | 4 |
+| [Astral Vestments](../scenes/items/armor/body/astral_vestments_t2.tres) | Body | Light | 2 |
 | [Nightweave Armor](../scenes/items/armor/body/nightweave_armor.tres) | Body | Light | 5 |
+| [Nightweave Armor](../scenes/items/armor/body/nightweave_armor_t4.tres) | Body | Light | 4 |
 | [Barbarian Harness](../scenes/items/armor/body/barbarian_harness.tres) | Body | Medium | 1 |
 | [Scale Mail](../scenes/items/armor/body/scale_mail.tres) | Body | Medium | 3 |
+| [Scale Mail](../scenes/items/armor/body/scale_mail_t2.tres) | Body | Medium | 2 |
+| [Dragonscale Mail](../scenes/items/armor/body/dragon_scale_mail.tres) | Body | Medium | 3 |
 | [Mithril Hauberk](../scenes/items/armor/body/mithril_hauberk.tres) | Body | Medium | 5 |
+| [Mithril Hauberk](../scenes/items/armor/body/mithril_hauberk_t4.tres) | Body | Medium | 4 |
+| [Oathbreaker Harness](../scenes/items/armor/body/oathbreaker_harness.tres) | Body | Medium | 5 |
 | [Knight Armor](../scenes/items/armor/body/knight_armor.tres) | Body | Heavy | 1 |
 | [Steel Plate](../scenes/items/armor/body/steel_plate.tres) | Body | Heavy | 3 |
+| [Steel Plate](../scenes/items/armor/body/steel_plate_t4.tres) | Body | Heavy | 4 |
+| [Steel Plate](../scenes/items/armor/body/steel_plate_t2.tres) | Body | Heavy | 2 |
 | [Gilded Full Plate](../scenes/items/armor/body/gilded_full_plate.tres) | Body | Heavy | 5 |
+| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate.tres) | Body | Heavy | 5 |
+| [Blacksteel Full Plate](../scenes/items/armor/body/blacksteel_full_plate.tres) | Body | Heavy | 5 |
 | [Rogue Hood](../scenes/items/armor/helmet/rogue_hood.tres) | Helmet | Light | 1 |
+| [Ashpath Hood](../scenes/items/armor/helmet/ashpath_hood.tres) | Helmet | Light | 1 |
+| [Briarwood Cowl](../scenes/items/armor/helmet/briarwood_cowl.tres) | Helmet | Light | 1 |
+| [Emberfall Hood](../scenes/items/armor/helmet/emberfall_hood.tres) | Helmet | Light | 2 |
+| [Mossrunner Hood](../scenes/items/armor/helmet/mossrunner_hood.tres) | Helmet | Light | 2 |
+| [Cinderfox Cowl](../scenes/items/armor/helmet/cinderfox_cowl.tres) | Helmet | Light | 3 |
+| [Tideveil Hood](../scenes/items/armor/helmet/tideveil_hood.tres) | Helmet | Light | 3 |
+| [Starfall Veil](../scenes/items/armor/helmet/starfall_veil.tres) | Helmet | Light | 4 |
+| [Bloodrose Cowl](../scenes/items/armor/helmet/bloodrose_cowl.tres) | Helmet | Light | 4 |
+| [Veil of the Eclipse](../scenes/items/armor/helmet/veil_of_the_eclipse.tres) | Helmet | Light | 5 |
+| [Amethyst Veil](../scenes/items/armor/helmet/amethyst_veil.tres) | Helmet | Light | 5 |
+| [Hedgewitch Hat](../scenes/items/armor/helmet/hedgewitch_hat.tres) | Helmet | Light | 1 |
+| [Briar Sage Hat](../scenes/items/armor/helmet/briar_sage_hat.tres) | Helmet | Light | 2 |
+| [Foxfire Hat](../scenes/items/armor/helmet/fox_fire_hat.tres) | Helmet | Light | 2 |
+| [Pyromancer Hat](../scenes/items/armor/helmet/pyromancer_hat.tres) | Helmet | Light | 3 |
+| [Glacier Hat](../scenes/items/armor/helmet/glacier_hat.tres) | Helmet | Light | 4 |
+| [Midnight Hat](../scenes/items/armor/helmet/midnight_hat.tres) | Helmet | Light | 5 |
+| [Blacksteel Cathedral Helm](../scenes/items/armor/helmet/blacksteel_cathedral_helm.tres) | Helmet | Heavy | 5 |
+| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm.tres) | Helmet | Heavy | 5 |
 | [Wizard Hat](../scenes/items/armor/helmet/wizard_hat.tres) | Helmet | Light | 1 |
 | [Bear Hood](../scenes/items/armor/helmet/bear_hood.tres) | Helmet | Medium | 1 |
 | [Knight Helmet](../scenes/items/armor/helmet/knight_helmet.tres) | Helmet | Heavy | 1 |
+| [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t4.tres) | Helmet | Heavy | 4 |
+| [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t3.tres) | Helmet | Heavy | 3 |
+| [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t2.tres) | Helmet | Heavy | 2 |
+| [Ironward Kettle Helm](../scenes/items/armor/helmet/ironward_kettle.tres) | Helmet | Heavy | 1 |
+| [Ironward Cathedral Helm](../scenes/items/armor/helmet/ironward_cathedral_helm.tres) | Helmet | Heavy | 5 |
 
 ### Jewelry (16 types, 68 definitions)
 
