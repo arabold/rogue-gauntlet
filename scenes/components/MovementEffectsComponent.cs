@@ -33,6 +33,7 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 	private ExplorationVisibility _exploration;
 	private CharacterBody3D Actor => Movement?.Actor;
 	private ActorActionGateComponent ActionGate => Movement?.ActionGate;
+	private Color _dustColor;
 	private Vector3 _previousPosition;
 	private Vector3 _lastTravelDirection;
 	private Vector3 _dashOrigin;
@@ -276,13 +277,12 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		{
 			Vector3 offset = side * _random.RandfRange(-0.16f, 0.16f) * Profile.SizeScale;
 			Vector3 position = ground + normal * 0.025f + offset;
-			float scale = Profile.PuffDiameter * Profile.SizeScale * _random.RandfRange(0.65f, 1.2f);
 			Vector3 up = normal.Cross(side).Normalized();
+			// Only the orientation survives: the process material normalizes each puff's basis and sizes it itself.
 			Basis basis = new Basis(side, up, normal).Rotated(normal, _random.RandfRange(0f, Mathf.Tau));
-			basis = basis.Scaled(Vector3.One * scale);
 			Vector3 velocity = normal * _random.RandfRange(0.15f, 0.55f)
 				- tangent * _random.RandfRange(0.1f, 0.5f);
-			Dust.EmitParticle(new Transform3D(basis, position), velocity, Profile.DustColor, Colors.White,
+			Dust.EmitParticle(new Transform3D(basis, position), velocity, _dustColor, Colors.White,
 				(uint)(GpuParticles3D.EmitFlags.Position | GpuParticles3D.EmitFlags.RotationScale
 					| GpuParticles3D.EmitFlags.Velocity | GpuParticles3D.EmitFlags.Color));
 		}
@@ -310,8 +310,16 @@ public partial class MovementEffectsComponent : Node3D, IPooledNode
 		return normal.Dot(Vector3.Up) >= 0.65f;
 	}
 
+	/// <summary>
+	/// Sizes and tints this actor's puffs. The process material keeps each puff's emitted color but sizes puffs
+	/// itself, so the puff quad (local to each component) carries the actor's <see cref="MovementEffectProfile.PuffDiameter"/>
+	/// and the material only varies it. The unshaded puff shader draws the color as linear, so the profile's
+	/// color is converted to show as picked.
+	/// </summary>
 	private void ConfigureDust()
 	{
+		if (Dust.DrawPass1 is QuadMesh puff) puff.Size = Vector2.One * Profile.PuffDiameter;
+		_dustColor = Profile.DustColor.SrgbToLinear();
 		Dust.Amount = Profile.ParticleCapacity;
 		Dust.Lifetime = Profile.DustLifetime;
 		Dust.OneShot = false;

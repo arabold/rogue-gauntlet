@@ -20,10 +20,12 @@ curve = SubResource("dust_scale_curve_data")
 
 [sub_resource type="ParticleProcessMaterial" id="dust_process"]
 lifetime_randomness = 0.15
+particle_flag_preserve_color = true
 direction = Vector3(0, 1, 0)
 spread = 180.0
 gravity = Vector3(0, 0.25, 0)
 scale_min = 0.8
+scale_max = 1.2
 scale_curve = SubResource("dust_scale_curve")
 alpha_curve = SubResource("dust_alpha_curve")
 
@@ -32,8 +34,9 @@ render_priority = 0
 shader = ExtResource("dust_shader")
 
 [sub_resource type="QuadMesh" id="dust_quad"]
+resource_local_to_scene = true
 material = SubResource("dust_material")
-size = Vector2(0.35, 0.35)
+size = Vector2(0.3, 0.3)
 
 [sub_resource type="Curve" id="streak_taper"]
 _data = [Vector2(0, 0.85), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.45), 0.0, 0.0, 0, 0]
