@@ -8,6 +8,13 @@ using Godot;
 /// on that resource inside this window revives it from the <c>ResourceCache</c> without a managed instance: C#
 /// reads it as null (an exported resource comes back empty) and debug builds abort once the finalizer runs.
 /// Settling runs those finalizers so dead resources leave the cache before a load can revive them.
+/// <para>
+/// The race lives in Godot's GC-handle bookkeeping, so every runtime has it; they differ in how a load can be held off.
+/// Desktop builds run on CoreCLR, which suspends collections for a load inside a no-GC region. Android exports run on
+/// Mono, which has no no-GC region (<c>GC.TryStartNoGCRegion</c> throws <see cref="NotImplementedException"/>) and no
+/// other managed way to defer a collection, since its latency mode is fixed too. There loads are protected only by the
+/// settle before them: a collection that falls inside a load can still revive a resource the load already used.
+/// </para>
 /// </summary>
 public static class ResourceCacheGuard
 {
@@ -16,11 +23,16 @@ public static class ResourceCacheGuard
 	/// <summary>Allocation the startup scene's load may make without a collection; a larger load collects as usual.</summary>
 	private const long StartupBudget = 192L * 1024 * 1024;
 	private static bool _holdingStartup;
+	/// <summary>
+	/// Whether the runtime has no-GC regions. The first attempt that finds them unimplemented (Mono) clears it, so later
+	/// loads skip the attempt without a warning on every scene change.
+	/// </summary>
+	private static bool _canSuspendCollections = true;
 
 	/// <summary>
 	/// Suspends collections while the engine loads the startup scene. No load boundary precedes that load, so
 	/// <see cref="Settle"/> cannot protect it, and a collection in its middle can revive a dependency it already loaded.
-	/// Called before the startup scene loads; <see cref="EndStartup"/> resumes collections.
+	/// Called before the startup scene loads; <see cref="EndStartup"/> resumes collections. Does nothing on Mono.
 	/// </summary>
 	public static void BeginStartup() => _holdingStartup = TrySuspendCollections("Startup load");
 
@@ -35,7 +47,7 @@ public static class ResourceCacheGuard
 
 	/// <summary>
 	/// Settles any previously collected wrappers and suspends GC for the duration of <paramref name="load"/> so an
-	/// inner dependency cannot be collected and revived mid-load (godotengine/godot#83762).
+	/// inner dependency cannot be collected and revived mid-load (godotengine/godot#83762). On Mono only the settle runs.
 	/// </summary>
 	public static T LoadProtected<T>(Func<T> load)
 	{
@@ -55,17 +67,24 @@ public static class ResourceCacheGuard
 	/// <summary>
 	/// Starts a no-GC region of <see cref="StartupBudget"/>; returns whether it started. Starting the region runs a full
 	/// collection of its own, so this waits for the finalizers it queued: left running, they release wrappers while the
-	/// load revives their resources from the cache, the very race the region holds off.
+	/// load revives their resources from the cache, the very race the region holds off. On Mono it returns false without a
+	/// warning: that runtime cannot suspend collections at all (see the class remarks).
 	/// </summary>
 	private static bool TrySuspendCollections(string what)
 	{
+		if (!_canSuspendCollections) return false;
 		try
 		{
 			if (!GC.TryStartNoGCRegion(StartupBudget)) return false;
 			GC.WaitForPendingFinalizers();
 			return true;
 		}
-		catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException or NotImplementedException)
+		catch (NotImplementedException)
+		{
+			_canSuspendCollections = false;
+			return false;
+		}
+		catch (Exception error) when (error is ArgumentOutOfRangeException or InvalidOperationException)
 		{
 			GD.PushWarning($"{what} runs with collections: {error.Message}");
 			return false;
