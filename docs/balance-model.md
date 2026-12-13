@@ -131,9 +131,12 @@ stronger two-handed weapon than its best one-handed one.
   II's magic modifiers are. Weapon, armor and monster numbers stay in single digits at T1. Ranges are wide, as in both
   games, and set by kind: daggers ±35%, one-handed weapons and crossbows ±40%, two-handed melee ±60%, magic foci ±25%.
   Other kinds are multiples of the sword in hit and seconds per attack (`WEAPONS`): one-handed kinds share the sword's
-  damage per second and differ in hit size (bigger, slower hits cut through armor). In a pack every swing hits
-  `cleave` monsters: 1.45 for a one-handed axe over ten floor playtests, other kinds by their arc and reach (1.35 for
-  daggers to 1.5 for two-handed swords); spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts. Ranged kinds hit less because the hero kites: a
+  damage per second and differ in hit size (bigger, slower hits cut through armor). In a pack every swing strikes
+  its target and each other engaged monster on its own `cleave` chance, so a crowd of three can all be struck: 0.6
+  for a one-handed axe or sword, estimated from playtests until one measures it with the traced crowd (see
+  [Calibration](#calibration)), other kinds by their arc and reach (0.45 for daggers to 0.65 for two-handed swords).
+  At most three melee monsters are engaged at once: crowds of four attacking within two seconds were rare in
+  playtests, as the hero's attack slots let only two wind up together. Spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts. Ranged kinds hit less because the hero kites: a
   hero whose main weapon is ranged backs off between shots from a melee monster slower than itself and avoids another
   `kite` share of the melee hits its skill lets through, scaled by `1 − monster speed / hero speed` (unmeasured). Rats
   outrun the hero and cannot be kited. The wand is set so the Mage survives as often as the other classes. The
@@ -588,7 +591,10 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   reports the share of the hero's hits and damage that came from behind or as crits, which the model does not count
   yet, and each archetype's uptime: attacks per second while fighting against the model's rhythm, from a monster's
   first decision or attack to its death. Uptime below 100% means the hero kept attacks from starting; fit
-  `ENGAGEMENT["uptime"]` to it. Move the tiers toward the measured values, then retune the targets with `survival`.
+  `ENGAGEMENT["uptime"]` to it. For melee swings in a crowd it reports the chance each other monster was struck too,
+  per attack style against `WEAPONS` `cleave`: the game traces the monsters within a swing's reach as its contact
+  opens (`attack.crowd`), and older traces fall back to the monsters that attacked in the two seconds before, which
+  reads high. Move the tiers toward the measured values, then retune the targets with `survival`.
 - Measure crowd control with the staged scenarios in `scenes/debug/combat/scenarios/` (`crowd_control.json`,
   `ward_absorb.json`, `mark_follow.json`): each makes the hero untouchable and counts what the effect changes, and
   `calibrate` recognizes their traces and reports hits prevented per freeze second and push metre, how often a ward is
@@ -646,6 +652,9 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
    cost is within 10% of the mean, the Mage's at 0.91–1.06 with darts at 2 mana; the monsters can be re-derived. Fit
    the unmeasured inputs (`ENGAGEMENT["ranged"]`, `VULNERABLE["follow"]`, `line`, `ResistedPushPoise`, `wall_presence`)
    from harness traces and playtests.
+9. **Measure cleave.** Fit `WEAPONS` `cleave` from the next melee playtests' traced crowds; its 0.6 is estimated from
+   older traces. Per-neighbour cleave raised melee survival by 3–8 points and lowered the class-mean realm cost by
+   about 3%, leaving the Mage, which does not cleave, a little further behind the melee classes in survival.
 
 ## Not modeled yet
 
