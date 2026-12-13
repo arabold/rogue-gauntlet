@@ -1,0 +1,10 @@
+{
+  "base": "kobold/kobold",
+  "colors": {
+    "vest": [40, 122, 62],
+    "leather": [46, 86, 46],
+    "iron": [222, 182, 78],
+    "pouch": [214, 170, 56]
+  },
+  "trim": [{"slot": "horn", "above": 1.75, "keep": 0.35, "point": 1.4}]
+}

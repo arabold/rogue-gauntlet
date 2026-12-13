@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
+
+[ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="action_base"]
+[ext_resource type="Script" uid="uid://6vtobi7efc36" path="res://scenes/enemies/actions/MonsterActionCondition.cs" id="condition_base"]
+[ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
+[ext_resource type="Resource" uid="uid://cjixvg1wkoig4" path="res://scenes/effects/world/teleport_arrival/teleport_arrival.tres" id="arrival"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" uid="uid://bxyirdru5snar" path="res://scenes/enemies/actions/MonsterBlinkAction.cs" id="blink_action"]
+[ext_resource type="Script" uid="uid://dieg3itq6yphv" path="res://scenes/enemies/actions/CarryingLootCondition.cs" id="carrying"]
+[ext_resource type="Resource" uid="uid://cgevfjw15fuda" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="departure"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/flank_rear.tres" id="flank"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/bite_and_dart.tres" id="movement"]
+[ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://cs13838w5u25t" path="res://scenes/enemies/strategies/RetreatWhileStrategy.cs" id="retreat_while"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Resource" uid="uid://jk806ggiwrng" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="unarmed_contact"]
+
+[sub_resource type="Resource" id="snatch_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("unarmed_contact")
+PoiseDamage = 4.0
+Commit = 0.5
+HitStopDuration = 0.03
+FacingLockLead = 0.1
+WindUpTurnRate = 480.0
+
+[sub_resource type="Resource" id="snatch"]
+resource_name = "Snatch"
+script = ExtResource("action")
+Attack = SubResource("snatch_attack")
+Style = &"unarmed.punch"
+Duration = 1.3
+MinDamage = 2.0
+MaxDamage = 3.5
+Cooldown = 2.0
+MaximumRange = 1.7
+
+[sub_resource type="Resource" id="carrying_loot"]
+script = ExtResource("carrying")
+MinimumSeconds = 0.6
+
+[sub_resource type="Resource" id="blink"]
+resource_name = "Blink"
+script = ExtResource("blink_action")
+Departure = ExtResource("departure")
+Arrival = ExtResource("arrival")
+Cooldown = 4.0
+MaximumRange = 6.0
+Conditions = Array[ExtResource("condition_base")]([SubResource("carrying_loot")])
+
+[sub_resource type="Resource" id="carrying"]
+script = ExtResource("carrying")
+
+[sub_resource type="Resource" id="escape"]
+script = ExtResource("retreat_while")
+Condition = SubResource("carrying")
+Pattern = ExtResource("movement")
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = SubResource("escape")
+Flank = ExtResource("flank")
+Actions = Array[ExtResource("action_base")]([SubResource("snatch"), SubResource("blink")])

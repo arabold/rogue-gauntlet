@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://m2ptqegyibg7" path="res://scenes/enemies/snake/snake.tscn" id="snake"]
+[ext_resource type="Resource" path="res://scenes/enemies/snake/rattlesnake_definition.tres" id="definition"]
+[ext_resource type="Texture2D" path="res://assets/custom-monsters/snake/rattlesnake_palette.png" id="palette"]
+
+[sub_resource type="StandardMaterial3D" id="rattlesnake_palette"]
+albedo_texture = ExtResource("palette")
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="rattle_light"]
+albedo_color = Color(0.82, 0.71, 0.53, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="rattle_dark"]
+albedo_color = Color(0.5, 0.31, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="bead_large"]
+material = SubResource("rattle_light")
+radius = 0.1
+height = 0.13
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="bead_medium"]
+material = SubResource("rattle_dark")
+radius = 0.088
+height = 0.115
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="bead_small"]
+material = SubResource("rattle_light")
+radius = 0.072
+height = 0.095
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="bead_tip"]
+material = SubResource("rattle_dark")
+radius = 0.055
+height = 0.075
+radial_segments = 10
+rings = 5
+
+[node name="Rattlesnake" instance=ExtResource("snake")]
+Definition = ExtResource("definition")
+
+[node name="SnakeBody" parent="Pivot/Model/SnakeRig/Skeleton3D" index="0"]
+material_override = SubResource("rattlesnake_palette")
+
+[node name="Rattle" type="BoneAttachment3D" parent="Pivot/Model/SnakeRig/Skeleton3D" index="1"]
+bone_name = "Body6"
+bone_idx = 6
+
+[node name="BeadLarge" type="MeshInstance3D" parent="Pivot/Model/SnakeRig/Skeleton3D/Rattle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+layers = 8
+mesh = SubResource("bead_large")
+
+[node name="BeadMedium" type="MeshInstance3D" parent="Pivot/Model/SnakeRig/Skeleton3D/Rattle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.265, 0)
+layers = 8
+mesh = SubResource("bead_medium")
+
+[node name="BeadSmall" type="MeshInstance3D" parent="Pivot/Model/SnakeRig/Skeleton3D/Rattle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.355, 0)
+layers = 8
+mesh = SubResource("bead_small")
+
+[node name="BeadTip" type="MeshInstance3D" parent="Pivot/Model/SnakeRig/Skeleton3D/Rattle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+layers = 8
+mesh = SubResource("bead_tip")
+
+[node name="AmbushComponent" parent="."]
+WakeRadius = 4.5
+WakeDelay = 0.5
+
+[editable path="Pivot/Model"]

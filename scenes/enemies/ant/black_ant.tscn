@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/ant/soldier_ant.tscn" id="soldier_ant"]
+[ext_resource type="Resource" path="res://scenes/enemies/ant/black_ant_definition.tres" id="definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/ant/black_ant_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Texture2D" path="res://assets/custom-monsters/ant/black_ant_palette.png" id="palette"]
+
+[sub_resource type="StandardMaterial3D" id="black_ant_palette"]
+albedo_texture = ExtResource("palette")
+roughness = 0.85
+
+[sub_resource type="CapsuleShape3D" id="hurt_shape"]
+radius = 0.41
+height = 1.9
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.5
+height = 1.0
+
+[node name="BlackAnt" instance=ExtResource("soldier_ant")]
+Definition = ExtResource("definition")
+
+[node name="Model" parent="Pivot" index="0"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
+
+[node name="SoldierAntBody" parent="Pivot/Model/SoldierAntRig/Skeleton3D" index="0"]
+material_override = SubResource("black_ant_palette")
+
+[node name="MovementComponent" parent="."]
+MaxTurnRate = 420.0
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
+
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.74, 0)
+shape = SubResource("hurt_shape")
+
+[node name="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("body_shape")
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="Nameplate" parent="."]
+position = Vector3(0, 1.9, 0)
+
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../../PoiseComponent")
+
+[node name="LocomotionAnimationComponent" parent="."]
+NaturalLocomotionSpeed = 1.9
+
+[editable path="Pivot/Model"]

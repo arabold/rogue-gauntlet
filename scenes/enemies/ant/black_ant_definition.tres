@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/ant/black_ant_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" uid="uid://g7d7ohpdyw6o" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="habitat"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/caverns.tres" id="tag_room_caverns"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+Combat = ExtResource("combat")
+DetectionRange = 13.0
+DetectionAngle = 110.0
+RoamRadius = 4.0
+DyingActionDuration = 1.42
+
+[sub_resource type="Resource" id="cavern_habitat"]
+script = ExtResource("habitat")
+PreferredRoomTags = [ExtResource("tag_room_caverns")]
+OutsideHabitatWeight = 0.45
+
+[resource]
+script = ExtResource("definition")
+Id = "black_ant"
+DisplayName = "Black Ant"
+Archetype = 3
+BalanceDepth = 18.0
+SpawnProfile = SubResource("cavern_habitat")
+MaxHealth = 63.0
+Armor = 1.0
+MoveSpeed = 4.5
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")
+ThreatLevel = 18.11

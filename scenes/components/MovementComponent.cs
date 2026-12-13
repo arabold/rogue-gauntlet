@@ -116,10 +116,12 @@ public partial class MovementComponent : Node
 		: (TargetDirection != Vector3.Zero ? TargetDirection.Normalized() : Vector3.Zero);
 	public float LocomotionSpeed => (_hasOverrideVelocity ? _overrideSpeed : Speed * _speedMultiplier) * _statusSpeedFactor;
 	public float StatusSpeedFactor => _statusSpeedFactor;
-	/// <summary>Apply a source-owned status multiplier independently of attack locomotion overrides.</summary>
+	/// <summary>A status holds the actor in place (a factor of 0): it neither walks nor dodges, but still turns and acts.</summary>
+	public bool IsRooted => _statusSpeedFactor <= 0;
+	/// <summary>Apply a source-owned status multiplier independently of attack locomotion overrides; 0 roots the actor.</summary>
 	public void SetStatusSpeedFactor(object source, float factor)
 	{
-		if (source == null || !float.IsFinite(factor) || factor <= 0 || factor > 1) return;
+		if (source == null || !float.IsFinite(factor) || factor < 0 || factor > 1) return;
 		if (factor == 1) _statusSpeedFactors.Remove(source); else _statusSpeedFactors[source] = factor;
 		_statusSpeedFactor = 1;
 		foreach (float value in _statusSpeedFactors.Values) _statusSpeedFactor = Mathf.Min(_statusSpeedFactor, value);

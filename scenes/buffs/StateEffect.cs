@@ -16,7 +16,9 @@ public enum ActorState
 	/// <summary>Unseen (<see cref="InvisibilityComponent"/>).</summary>
 	Invisible,
 	/// <summary>Fights for the hero (<see cref="EnemyBase.IsPossessed"/>).</summary>
-	Possessed
+	Possessed,
+	/// <summary>Cannot move or dodge, but turns, attacks, guards and uses items (<see cref="SlowStatusComponent"/>).</summary>
+	Rooted,
 }
 
 /// <summary>
@@ -58,5 +60,6 @@ public partial class StateEffect : LastingEffect
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => State == ActorState.Vulnerable
 		? SpellLevels.Marks(AmountAt(level), Verb("Marks"))
 		: ForSeconds(State switch { ActorState.Slowed => "Slows", ActorState.Stunned => "Stuns", ActorState.Blinded => "Blinds",
-			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", _ => "Turns invisible" }, level);
+			ActorState.Confused => "Confuses", ActorState.Possessed => "Possesses", ActorState.Rooted => "Roots",
+			_ => "Turns invisible" }, level);
 }

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusCondition" format=3]
+
+[ext_resource type="Script" uid="uid://b06jcqqcjmgqh" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+
+[resource]
+resource_name = "Rooted"
+script = ExtResource("condition")
+Harmful = true
+Verb = "Roots"
+StartMessage = "Lichen grips your feet — you cannot move, but you can still fight!"
+EndMessage = "The lichen lets go of your feet."

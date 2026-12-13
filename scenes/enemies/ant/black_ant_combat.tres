@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="EnemyCombatProfile" format=3]
+
+[ext_resource type="Script" uid="uid://buaybgv08dkdl" path="res://scenes/enemies/actions/MonsterAction.cs" id="action_base"]
+[ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
+[ext_resource type="Texture2D" uid="uid://cnacoulolnn3l" path="res://scenes/combat/cue_icons/charge.svg" id="charge_icon"]
+[ext_resource type="Script" uid="uid://ciwi18ereq3i3" path="res://scenes/attacks/MeleeAttackProfile.cs" id="contact"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/flank_rear.tres" id="flank"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
+[ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+
+[sub_resource type="Resource" id="bite_contact"]
+script = ExtResource("contact")
+Reach = 1.5
+Width = 1.0
+CenterHeight = 0.86
+ArcDegrees = 75.0
+EngagementMargin = 0.14
+
+[sub_resource type="Resource" id="bite_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = SubResource("bite_contact")
+PoiseDamage = 9.0
+Commit = 0.5
+FacingLockLead = 0.1
+WindUpTurnRate = 420.0
+
+[sub_resource type="Resource" id="bite"]
+resource_name = "Mandible Bite"
+script = ExtResource("attack_action")
+Attack = SubResource("bite_attack")
+Style = &"ant.bite"
+Duration = 0.7
+MinDamage = 9.5
+MaxDamage = 19.5
+Cooldown = 2.2
+MaximumRange = 1.5
+
+[sub_resource type="Resource" id="charge_contact"]
+script = ExtResource("contact")
+Volume = 1
+Reach = 1.25
+Width = 1.15
+CenterHeight = 0.86
+EngagementMargin = 0.2
+
+[sub_resource type="Resource" id="charge_attack"]
+script = ExtResource("attack_definition")
+WindUpIcon = ExtResource("charge_icon")
+MeleeContact = SubResource("charge_contact")
+PoiseDamage = 14.0
+Knockback = 1.8
+Commit = 0.5
+FacingLockLead = 0.16
+WindUpTurnRate = 200.0
+TravelDistance = 3.8
+
+[sub_resource type="Resource" id="charge"]
+resource_name = "Charge"
+script = ExtResource("attack_action")
+Attack = SubResource("charge_attack")
+Style = &"ant.charge"
+Duration = 1.15
+MinDamage = 13.5
+MaxDamage = 21.5
+Cooldown = 4.0
+MinimumRange = 1.9
+MaximumRange = 5.0
+MaximumStartAngle = 65.0
+
+[resource]
+script = ExtResource("profile")
+TacticalStrategy = ExtResource("tactics")
+MovementStrategy = ExtResource("movement")
+Flank = ExtResource("flank")
+Actions = Array[ExtResource("action_base")]([SubResource("bite"), SubResource("charge")])

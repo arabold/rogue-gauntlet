@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
+[ext_resource type="Resource" path="res://scenes/enemies/snake/rattlesnake_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Script" uid="uid://g7d7ohpdyw6o" path="res://scenes/enemies/MonsterSpawnProfile.cs" id="habitat"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
+[ext_resource type="Resource" path="res://scenes/world/tags/rooms/ruins.tres" id="tag_room_ruins"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior")
+Combat = ExtResource("combat")
+DetectionRange = 7.0
+DetectionAngle = 100.0
+FacesTravel = true
+RoamRadius = 0.0
+RoamPauseMax = 2.5
+HitActionDuration = 0.3
+DyingActionDuration = 1.8
+
+[sub_resource type="Resource" id="ruins_habitat"]
+script = ExtResource("habitat")
+PreferredRoomTags = [ExtResource("tag_room_ruins")]
+OutsideHabitatWeight = 0.35
+
+[resource]
+script = ExtResource("definition")
+Id = "rattlesnake"
+DisplayName = "Rattlesnake"
+Archetype = 2
+BalanceDepth = 18.0
+SpeedScale = 0.7
+SpawnProfile = SubResource("ruins_habitat")
+MaxHealth = 15.0
+MoveSpeed = 4.5
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")
+ThreatLevel = 4.5

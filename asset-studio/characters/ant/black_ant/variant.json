@@ -1,0 +1,10 @@
+{
+  "base": "ant/soldier_ant",
+  "colors": {
+    "dark_chitin": [36, 32, 40],
+    "red_chitin": [60, 54, 64],
+    "amber": [176, 56, 40],
+    "ochre_band": [112, 42, 38],
+    "ivory": [198, 186, 164]
+  }
+}

@@ -106,7 +106,9 @@ public partial class DodgeComponent : Node, IDefenseEvaluator
 			return DefenseRequestResult.Disabled;
 		}
 
-		if (Actor is Player { IsDead: true } || Actor is EnemyBase { IsDead: true } || MovementComponent?.IsPushed == true)
+		// A push carries the actor and a root holds it in place, so neither leaves room to dodge.
+		if (Actor is Player { IsDead: true } || Actor is EnemyBase { IsDead: true } || MovementComponent?.IsPushed == true
+			|| MovementComponent?.IsRooted == true)
 			return DefenseRequestResult.Disabled;
 		if (!float.IsFinite(DodgeDef.TravelDuration) || DodgeDef.TravelDuration <= 0 || !float.IsFinite(DodgeDef.Distance) || DodgeDef.Distance < 0
 			|| !float.IsFinite(DodgeDef.RecoveryDuration) || DodgeDef.RecoveryDuration < 0 || !float.IsFinite(DodgeDef.CooldownDuration) || DodgeDef.CooldownDuration < 0

@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://r8qx2r1td0gm" path="res://scenes/enemies/rat/rat.tscn" id="rat"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/giant_rat_definition.tres" id="definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/rat/giant_rat_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="Texture2D" path="res://assets/custom-monsters/beasts/giant_rat_palette.png" id="palette"]
+[ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
+
+[sub_resource type="StandardMaterial3D" id="giant_rat_palette"]
+albedo_texture = ExtResource("palette")
+roughness = 0.86
+
+[sub_resource type="CapsuleShape3D" id="cap_hurt"]
+radius = 0.65
+height = 1.35
+
+[sub_resource type="CapsuleShape3D" id="cap_body"]
+radius = 0.6
+height = 1.35
+
+[node name="GiantRat" instance=ExtResource("rat")]
+Definition = ExtResource("definition")
+
+[node name="Model" parent="Pivot" index="0"]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
+
+[node name="Item" parent="Pivot/Model/GroundContact/StudyRigScale/RootNode/RatArmature/Skeleton3D" index="0"]
+material_override = SubResource("giant_rat_palette")
+
+[node name="MovementComponent" parent="."]
+MaxTurnRate = 200.0
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
+position = Vector3(0, 0.675, 0)
+
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("cap_hurt")
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
+shape = SubResource("cap_body")
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="Nameplate" parent="."]
+position = Vector3(0, 1.9, 0)
+
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../../PoiseComponent")
+
+[node name="LocomotionAnimationComponent" parent="."]
+NaturalLocomotionSpeed = 3.6
+
+[node name="MovementEffectsComponent" parent="."]
+Profile = ExtResource("movement_profile")
+
+[editable path="Pivot/Model"]

@@ -10,6 +10,7 @@ Asset Studio owns visual authoring and exports for Rogue Gauntlet. Godot gamepla
 | Food, potions, weapons, shields, tools, and props | [Standalone item workflow](#standalone-item-workflow). Keep the existing recipe, validation, review and export lifecycle. |
 | Modular floors, walls and rugs | [Tileset workflow](#modular-floor-and-wall-tiles). |
 | Existing kit characters, creature rigs and costume recipes | [Maintenance commands](maintenance/character-and-wearable-recipes.md). |
+| A recolored tier of a landed monster | [Monster recolors](#monster-recolors). |
 
 The Orc's Studio export uses its approved Blender source. Its [earlier kit recipe](maintenance/orc-warrior-kit/README.md) is archived outside the active character recipes.
 
@@ -29,6 +30,18 @@ Rendering stages candidates. Publication copies selected reviews to the catalog 
 ## Class heroes
 
 Existing classes use the recipe-built heroes described in the [maintenance guide](maintenance/character-and-wearable-recipes.md#class-heroes) and the [game's model swap documentation](../docs/character-classes.md#the-model-swap). New hero and wearable art follows the [character workflow](character-workflow.md#rig-and-fit-for-the-assets-role).
+
+## Monster recolors
+
+A variant monster reuses its base's model and gives it a palette of its own ([roster plan](../docs/specs/realm-monster-roster-plan.md#balance-and-encounters)). Its recipe is `characters/<family>/<name>/variant.json`: the base (`family/name`) and a new color for each palette slot it changes, named as in the base's `reconstruction.json` or `surface.json`.
+
+```json
+{"base": "beasts/rat", "colors": {"coat": [92, 68, 50], "muzzle": [122, 96, 76], "skin": [156, 100, 92]}}
+```
+
+`python studio.py variant beasts/giant_rat` (or `--all`) writes `assets/custom-monsters/<family>/<name>_palette.png`. Each slot's column is retinted around its new color, keeping the base's shading steps, so the variant keeps the base's contrast and gradients; a near-grey base slot takes the new color's hue outright. The variant's Godot scene inherits the base's and sets the palette as the body mesh's material override.
+
+A variant can also trim a part painted in a slot of its own down to a short point: `"trim": [{"slot": "horn", "above": 1.75, "keep": 0.35, "point": 1.4}]` cuts each piece of that slot above the given height (source units, +Z up) across at `keep` of its length, whatever its color past the cut, and closes it with a cone `point` times the cut's radius tall in the slot's color, so lower faces in the slot (the kobold's teeth) stay. It runs [`blender/variant_trim.py`](blender/variant_trim.py) on the base's Blender source in a fresh headless Blender, and the base's own exporter writes `<name>.glb` beside the base's model with its rig, clips and scale; the leprechaun's baby horns are made this way. Its `.glb.import` copies the base's, for the clips' loop modes.
 
 ## Item CLI quick start
 

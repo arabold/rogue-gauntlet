@@ -40,6 +40,8 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | --- | --- | --- |
 | [Sewer Rat](../../scenes/enemies/rat/sewer_rat_definition.tres) | The plague rat's scene with Sewer-strength stats, in packs and hordes | Packs from depth 11, hordes from depth 12 |
 | [Acid Blob](../../scenes/enemies/slime/acid_blob_definition.tres) | Slow slam; burns whoever hits it in melee with acid and leaves a slime trail | Alone on depths 11–12, fading after; pairs from depth 12, threes from depth 13; and slime vats |
+| [Lichen](../../scenes/enemies/slime/lichen_definition.tres) | Fodder on the acid blob's scene, smaller and furred sage green: its slow slam roots the hero for 1.5 s, and striking it in melee roots them for 1 s. Rooted, the hero cannot walk or dodge but still fights | Pairs and patches of three from depth 14 |
+| [Giant Rat](../../scenes/enemies/rat/giant_rat_definition.tres) | Brute on the plague rat's scene at the hero's size, in brown fur: a venomous bite and a rush, leading three sewer rats | Hordes from depth 13 |
 | [Spitting Slime](../../scenes/enemies/slime/spitting_slime_definition.tres) | Shooter on the acid blob's scene: keeps its distance and lobs globs that leave a poison pool; slams up close | Depths 12–15 |
 | [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Alone on depths 11–20, in pairs on depths 13–15 |
 | [Sewer Tentacle](../../scenes/enemies/tentacle/sewer_tentacle_definition.tres) | Water ambusher rooted in a pool: hidden but for faint bubbles until the hero comes to the bank, then erupts straight into a slam like a trap; stays up and slams and sweeps around the pool | One per room with water, from depth 11 |
@@ -53,9 +55,13 @@ The Stone Golem guards the Mines' last floor and bat roosts are the realm's nest
 | --- | --- | --- |
 | [Troll](../../scenes/enemies/troll/troll_definition.tres) | Brute bigger than the hero that guards its room or hunts in pairs: heavy, guard-breaking club swings | Alone from depth 17, with two bats from depth 18, in pairs from depth 19 |
 | [Soldier Ant](../../scenes/enemies/ant/soldier_ant_definition.tres) | Fast swarmer that telegraphs a straight charge and snaps its mandibles up close | Pairs from depth 16, favoring rooms tagged `caverns` (caverns, ore chambers, lake and crystal caverns) |
+| [Black Ant](../../scenes/enemies/ant/black_ant_definition.tres) | The soldier ant's larger, black-plated tier: a harder charge and bite | Alone or leading two soldier ants from depth 18, favoring caverns |
+| [Rattlesnake](../../scenes/enemies/snake/rattlesnake_definition.tres) | The snake's sandy tier with a rattle on its tail: lies coiled until the hero comes within 4.5 m, rattles for half a second, then bites and lunges; half its bites sap 4 Strength and 15% speed for 8 s | Alone or in pairs from depth 19, favoring rooms tagged `ruins` |
 | [Kobold](../../scenes/enemies/kobold/kobold_definition.tres) | Scrappy mine scavenger with a hatchet: closes in with its band and chops | Pairs from depth 16, bands with a shaman from depth 17 or a foreman from depth 18 |
 | [Kobold Foreman](../../scenes/enemies/kobold/kobold_foreman_definition.tres) | Larger mine leader with a pickaxe and wooden shield: chops, sweeps, guards and shield bashes | Leading bands with a kobold and shaman from depth 18 |
 | [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and calls chain lightning, crackling like the Mines' crystals, onto the hero; jabs a hero who closes in back out of reach | With kobolds from depth 17 |
+| [Kobold Slinger](../../scenes/enemies/kobold/kobold_slinger_definition.tres) | Shooter in blue-grey scales: keeps its distance and slings stones | With a kobold from depth 16, in pairs from depth 17 |
+| [Leprechaun](../../scenes/enemies/kobold/leprechaun_definition.tres) | Thief: a small kobold in green with gold trim that darts in and jabs; its first hit steals half the hero's gold, then it runs and blinks away and vanishes with it unless killed first, dropping the coins | Alone from depth 16, at most one a floor; a rare visitor in the Prison from depth 8 |
 | [The Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Gatekeeper more than twice the hero's height: punches, a guard-breaking smash, and from range a slam that brings rocks down on the hero; revives once from rubble and acts faster below half health | Depth 20 |
 
 ## Cathedral, depths 21–23
