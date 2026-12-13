@@ -30,7 +30,7 @@ public partial class CourtyardRoomLayout : HallRoomLayout
 		{
 			center = context.Pool.CreateFrom(Center, rng, CreateRoomOptions(context, isProgressionRoom: true));
 		}
-		catch (InvalidOperationException)
+		catch (RoomFitException)
 		{
 			return null;
 		}

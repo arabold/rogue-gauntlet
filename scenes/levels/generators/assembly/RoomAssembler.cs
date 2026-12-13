@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
+/// <summary>A valid room or group exhausted its spatial choices. Only this failure may retry another layout.</summary>
+internal sealed class RoomFitException(string message) : InvalidOperationException(message);
+
 /// <summary>Overrides for single-room or cluster assembly; production defaults stay seeded and defer to each <see cref="RoomType"/>.</summary>
 public sealed record RoomAssemblyOptions
 {
@@ -63,7 +66,7 @@ public static partial class RoomAssembler
 			var blueprint = TryBuild(type, seed, attempt, options, out failure);
 			if (blueprint != null) return blueprint;
 		}
-		throw new InvalidOperationException($"Room type {type.Id} seed {seed}: no layout fits after {type.Attempts} attempts; last: {failure}.");
+		throw new RoomFitException($"Room type {type.Id} seed {seed}: no layout fits after {type.Attempts} attempts; last: {failure}.");
 	}
 
 	private static RoomBlueprint TryBuild(RoomType type, ulong seed, int attempt, RoomAssemblyOptions options, out string failure)
@@ -80,7 +83,10 @@ public static partial class RoomAssembler
 			failure = "the shape cannot fit the required doorways";
 			return null;
 		}
-		using var wallRng = GenerationRandom.Create(seed, GenerationRandom.Decoration, $"{type.Id}:walls");
+		// Accents can leave too few mounting points for required fixtures. Keep the original
+		// first draw, then give each new footprint its own deterministic wall roll.
+		string wallKey = attempt == 0 ? $"{type.Id}:walls" : $"{type.Id}:walls:{attempt}";
+		using var wallRng = GenerationRandom.Create(seed, GenerationRandom.Decoration, wallKey);
 		using var floorRng = GenerationRandom.Create(seed, GenerationRandom.Decoration, $"{type.Id}:floor");
 		using var doorRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:doors");
 		using var secretRng = GenerationRandom.Create(seed, GenerationRandom.Layout, $"{type.Id}:secret-doors");
@@ -123,9 +129,10 @@ public static partial class RoomAssembler
 					using var chanceRng = blueprint.Random($"step:{index}:{step.Id}:chance");
 					if (chanceRng.Randf() >= step.Chance) continue;
 					using var stepRng = blueprint.Random($"step:{index}:{step.Id}");
-					if (step.Furnish(blueprint, stepRng) >= step.MinimumCount) continue;
-					failure = $"step {step.Id} placed fewer than {step.MinimumCount}"
-						+ (blueprint.LastRejection == "" ? "" : $" (last rejection: {blueprint.LastRejection})");
+					int placed = step.Furnish(blueprint, stepRng);
+					if (placed >= step.MinimumCount) continue;
+					failure = placed < 0 ? $"step {step.Id} could not fit" : $"step {step.Id} placed fewer than {step.MinimumCount}";
+					if (blueprint.LastRejection != "") failure += $" (last rejection: {blueprint.LastRejection})";
 					room.Free();
 					return null;
 				}

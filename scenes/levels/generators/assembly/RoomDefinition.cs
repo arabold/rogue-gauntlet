@@ -31,6 +31,11 @@ public abstract partial class RoomDefinition : Resource
 	/// <summary>True when this definition can be assembled in <paramref name="look"/>; a null look (previews) takes every definition.</summary>
 	public virtual bool SupportsLook(WorldTag look) => WorldTag.Allows(Looks, look);
 
+	/// <summary>Whether the requested doorway range overlaps this room's. Groups check their members during assembly.</summary>
+	internal bool SupportsDoorways(int? minimum, int? maximum = null) =>
+		this is not RoomType room || (minimum == null || room.MaxDoorways >= minimum)
+			&& (maximum == null || room.MinDoorways <= maximum);
+
 	public abstract string[] Validate();
 
 	/// <summary>The key placement <paramref name="index"/> draws its run chance with.</summary>

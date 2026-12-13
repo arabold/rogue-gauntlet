@@ -23,6 +23,63 @@ public class RoomAssemblyTest
 	private static IEnumerable<RoomType> RoomTypes() =>
 		DebugCatalog.Resources<RoomType>($"{Levels}rooms/room_types").Select(entry => entry.Resource);
 
+	/// <summary>With the same wall accents every attempt, this seed left too few mounts for the two torches.</summary>
+	[TestCase]
+	public void SewerGatekeeperHallFitsRequiredLightsWithEitherDoorCount()
+	{
+		var hall = Load("gatekeeper_hall");
+		foreach (int count in new[] { 1, 2 })
+		{
+			var room = RoomAssembler.Build(hall, 39595, In("sewer/gatekeeper_hall") with { MinDoorways = count, MaxDoorways = count });
+			try
+			{
+				AssertInt(room.Doorways.Count).IsEqual(count);
+				AssertBool(room.IsAcceptable).IsTrue();
+			}
+			finally { room.Room.Free(); }
+		}
+	}
+
+	[TestCase]
+	public void AFailedFitRedrawsOnlyTheRandomSlot()
+	{
+		using var hall = (RoomType)Load("hall").Duplicate();
+		hall.MaxPerFloor = 0;
+		using var cramped = (RoomType)hall.Duplicate();
+		cramped.Id = "cramped";
+		cramped.Shapes = [new RectangleShape { MinimumSize = Vector2I.One, MaximumSize = Vector2I.One }];
+		using var pool = new RoomPool { Rooms = [cramped, hall] };
+		using var rng = new RandomNumberGenerator { Seed = 42 };
+		var options = In("garrison/hall") with { MinDoorways = 2, MaxDoorways = 2 };
+		// A single tile cannot fit two separated doorways. The explicit request must still fail.
+		bool rejected = false;
+		try { pool.CreateFrom(cramped, rng, options).Free(); }
+		catch (RoomFitException) { rejected = true; }
+		AssertBool(rejected).IsTrue();
+		// The balance score always chooses the unused room first.
+		var cluster = pool.CreateStandardRoom(rng, def => def == cramped ? 0 : 2, options);
+		try { AssertBool(cluster.Definition == hall).IsTrue(); }
+		finally { cluster.Free(); }
+	}
+
+	[TestCase]
+	public void AThreeDoorBranchCannotDrawATwoDoorWalkway()
+	{
+		var walkway = Load("fenced_walkway");
+		var hall = Load("hall");
+		using var pool = new RoomPool { Rooms = [walkway, hall] };
+		using var rng = new RandomNumberGenerator { Seed = 1 };
+		var options = In("garrison/hall") with { MinDoorways = 3, MaxDoorways = 3 };
+		// The only compatible room has already hit its soft per-floor cap.
+		var cluster = pool.CreateStandardRoom(rng, def => def == hall ? hall.MaxPerFloor : 0, options);
+		try
+		{
+			AssertBool(cluster.Definition == hall).IsTrue();
+			AssertInt(RoomCluster.GetExternalConnectors(cluster.Map).Count).IsEqual(3);
+		}
+		finally { cluster.Free(); }
+	}
+
 	/// <summary>
 	/// Every room type, the pool and every realm with its corridor tiles validate; validation recurses into their styles,
 	/// steps and props.
