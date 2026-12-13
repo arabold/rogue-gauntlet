@@ -15,7 +15,7 @@ public sealed class FlowField
 	// Each thread reuses one queue: fields rebuild several times a second, and a fresh queue regrows its heap every time.
 	[ThreadStatic] private static PriorityQueue<int, float> _queue;
 
-	// Null for a field that reaches nothing.
+	// Null for an unbuilt field.
 	private readonly float[] _cost;
 	// The moves the field was searched with, which an away field derived from it searches again; null when unbuilt.
 	private readonly StepTable _steps;
@@ -74,17 +74,9 @@ public sealed class FlowField
 
 	/// <summary>
 	/// The field leading to <paramref name="goal"/> (snapped to the nearest traversable cell within
-	/// <paramref name="snapRadius"/>), searched until costs exceed <paramref name="bound"/>. With no traversable goal
-	/// nearby every cell is unreached.
-	/// </summary>
-	public static FlowField Toward(ClearanceGrid grid, Vector2 goal, float radius, bool[] openGates, NavigationCosts costs,
-		float bound, float snapRadius) =>
-		Toward(new StepTable(grid, radius, costs), goal, openGates, bound, snapRadius);
-
-	/// <summary>
-	/// <see cref="Toward(ClearanceGrid, Vector2, float, bool[], NavigationCosts, float, float)"/> over moves measured
-	/// once per body size. <paramref name="buffer"/>, when given, is a whole-grid array the field fills instead of
-	/// allocating one.
+	/// <paramref name="snapRadius"/>) for the body size <paramref name="steps"/> was measured for, searched until costs
+	/// exceed <paramref name="bound"/>. With no traversable goal nearby every cell is unreached. <paramref name="buffer"/>,
+	/// when given, is a whole-grid array the field fills instead of allocating one.
 	/// </summary>
 	public static FlowField Toward(StepTable steps, Vector2 goal, bool[] openGates, float bound, float snapRadius, float[] buffer = null)
 	{
@@ -105,12 +97,11 @@ public sealed class FlowField
 	/// -<paramref name="coefficient"/> × its chase cost and is relaxed again with the same step costs, so a cell's value
 	/// also reflects how far it is from somewhere farther still. Downhill is away from the threat and out of dead ends
 	/// rather than into them. Covers only the cells <paramref name="chase"/> reached. <paramref name="buffer"/> works as
-	/// for <see cref="Toward(StepTable, Vector2, bool[], float, float, float[])"/>.
+	/// for <see cref="Toward"/>.
 	/// </summary>
 	public static FlowField Away(FlowField chase, float coefficient, bool[] openGates, float[] buffer = null)
 	{
 		var grid = chase.Grid;
-		if (chase._cost == null) return Unbuilt(grid, chase.Radius);
 		var cost = Prepare(grid, buffer);
 		var queue = Queue();
 		for (int index = 0; index < cost.Length; index++)

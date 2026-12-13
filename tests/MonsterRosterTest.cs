@@ -10,7 +10,7 @@ using static GdUnit4.Assertions;
 [TestSuite, RequireGodotRuntime]
 public class MonsterRosterTest
 {
-	/// <summary>A shooter whose retreat is blocked takes its shot at once instead of standing idle.</summary>
+	/// <summary>A shooter whose retreat is blocked takes its shot, once its flee field shows it cornered, instead of standing idle.</summary>
 	[TestCase]
 	public async Task ABlockedRetreatTakesTheShotInsteadOfLeavingTheShooterIdle()
 	{
@@ -29,9 +29,12 @@ public class MonsterRosterTest
 		var context = new EnemyContext(shooter, shooter.MovementComponent, behavior.GetNode<PerceptionComponent>("Perception"),
 			behavior.Navigation, shooter.Definition.Behavior, filter => behavior.TryRequestAction(filter));
 		context.Target = harness.Player;
-		context.TickThrottles(1.0 / 60);
-		context.ExecuteTactics();
-		AssertBool(shooter.AttackController.IsAttacking).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () =>
+		{
+			context.TickThrottles(1.0 / 60);
+			context.ExecuteTactics();
+			return shooter.AttackController.IsAttacking;
+		}, .5f);
 		AssertBool(shooter.AttackController.IsRanged).IsTrue();
 	}
 

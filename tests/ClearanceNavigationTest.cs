@@ -42,8 +42,12 @@ public class ClearanceNavigationTest
 		return grid;
 	}
 
+	/// <summary>The unbounded field leading to <paramref name="goal"/>, snapped within a metre.</summary>
+	private static FlowField Toward(ClearanceGrid grid, Vector2 goal, float radius, bool[] gates, NavigationCosts costs) =>
+		FlowField.Toward(new StepTable(grid, radius, costs), goal, gates, float.PositiveInfinity, 1);
+
 	private static bool Reaches(ClearanceGrid grid, float radius, bool[] gates, NavigationCosts costs = default) =>
-		FlowField.Toward(grid, new Vector2(10, 6), radius, gates, costs, float.PositiveInfinity, 1).Reaches(grid.CellAt(new Vector2(2, 6)));
+		Toward(grid, new Vector2(10, 6), radius, gates, costs).Reaches(grid.CellAt(new Vector2(2, 6)));
 
 	/// <summary>Cells visited walking downhill from <paramref name="start"/>, ending where the field has no lower neighbor.</summary>
 	private static List<Vector2I> Descend(FlowField field, Vector2 start, int limit = 400)
@@ -78,7 +82,7 @@ public class ClearanceNavigationTest
 			var grid = OpenFloor();
 			grid.AddObstacle(new Rect2(5.75f, 0, .5f, 6 + shift - gap / 2));
 			grid.AddObstacle(new Rect2(5.75f, 6 + shift + gap / 2, .5f, 6 - shift - gap / 2));
-			bool reaches = FlowField.Toward(grid, new Vector2(10, 6), 1, null, Centered, float.PositiveInfinity, 1)
+			bool reaches = Toward(grid, new Vector2(10, 6), 1, null, Centered)
 				.Reaches(grid.CellAt(new Vector2(2, 6)));
 			AssertBool(reaches).OverrideFailureMessage($"gap {gap} shifted {shift}").IsEqual(open);
 		}
@@ -99,7 +103,7 @@ public class ClearanceNavigationTest
 		const float radius = .35f;
 		var grid = OpenFloor();
 		grid.AddObstacle(new Rect2(5.96f, 0, .08f, 12));
-		var field = FlowField.Toward(grid, new Vector2(8, 6.25f), radius, null, Centered, float.PositiveInfinity, 1);
+		var field = Toward(grid, new Vector2(8, 6.25f), radius, null, Centered);
 		var from = grid.CellAt(new Vector2(5.6f, 6.25f));
 		AssertBool(grid.IsTraversable(from, radius, null)).IsTrue();
 		AssertBool(field.Reaches(from + Vector2I.Right)).IsTrue();
@@ -114,7 +118,7 @@ public class ClearanceNavigationTest
 		grid.AddGate(CollisionOutlines.Corners(new Rect2(5.95f, 0, .1f, 12)));
 		bool[] gates = [false];
 		var from = grid.CellAt(new Vector2(6.25f, 6.25f));
-		var field = FlowField.Toward(grid, new Vector2(8, 6.25f), .35f, gates, Centered, float.PositiveInfinity, 1);
+		var field = Toward(grid, new Vector2(8, 6.25f), .35f, gates, Centered);
 		AssertBool(field.Reaches(from)).IsFalse();
 		AssertBool(field.ReachesNear(from, gates)).IsTrue();
 		AssertBool(field.TryDescend(from, gates, out var next)).IsTrue();
@@ -154,8 +158,8 @@ public class ClearanceNavigationTest
 		var grid = Corridor(20);
 		var goal = new Vector2(19, 4.6f);
 		var start = new Vector2(2, 4.6f);
-		var centered = Descend(FlowField.Toward(grid, goal, .5f, null, Centered, float.PositiveInfinity, 1), start);
-		var shortest = Descend(FlowField.Toward(grid, goal, .5f, null, Shortest, float.PositiveInfinity, 1), start);
+		var centered = Descend(Toward(grid, goal, .5f, null, Centered), start);
+		var shortest = Descend(Toward(grid, goal, .5f, null, Shortest), start);
 		float Midway(List<Vector2I> walked) => grid.BestPoint(walked.Find(cell => grid.CellCenter(cell).X > 10)).Y;
 		// Clearance past the body radius plus the preferred margin costs nothing: the middle half unit of the corridor.
 		AssertFloat(Mathf.Abs(Midway(centered) - 6)).IsLessEqual(.55f);
@@ -174,7 +178,7 @@ public class ClearanceNavigationTest
 		withAlcove.AddObstacle(new Rect2(12.5f, 12, 3, 4));
 		withAlcove.AddObstacle(new Rect2(0, 0, 1, 16));
 		withAlcove.AddObstacle(new Rect2(31, 0, 1, 16));
-		var chase = FlowField.Toward(withAlcove, new Vector2(9, 6), .5f, null, Centered, float.PositiveInfinity, 1);
+		var chase = Toward(withAlcove, new Vector2(9, 6), .5f, null, Centered);
 		var walked = Descend(FlowField.Away(chase, 1.2f, null), new Vector2(12, 6));
 		AssertBool(walked.TrueForAll(cell => withAlcove.CellCenter(cell).Y < 8.5f)).IsTrue();
 		AssertFloat(withAlcove.CellCenter(walked[^1]).X).IsGreater(25f);
@@ -185,7 +189,7 @@ public class ClearanceNavigationTest
 	{
 		// The threat stands near the corridor's far end: there is no way past it to anywhere farther.
 		var grid = Corridor(10);
-		var chase = FlowField.Toward(grid, new Vector2(10, 6), .5f, null, Centered, float.PositiveInfinity, 1);
+		var chase = Toward(grid, new Vector2(10, 6), .5f, null, Centered);
 		var walked = Descend(FlowField.Away(chase, 1.2f, null), new Vector2(4, 6));
 		AssertFloat(grid.CellCenter(walked[^1]).X).IsLess(2f);
 	}

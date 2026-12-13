@@ -18,7 +18,7 @@ using Godot;
 /// after it started, waiting for the worker if it is not done by then, so what agents see never depends on thread
 /// timing. A field for a moving target is rebuilt at most every <see cref="NavigationProfile.FieldRefreshFrames"/>;
 /// agents close to their target head straight for it, which hides that staleness. A field returned during a physics
-/// frame does not change during it and stays intact until two builds later, when its storage is reused.
+/// frame does not change during it and stays intact until the next build lands, when its storage is reused.
 /// </remarks>
 public sealed class FloorNavigation
 {
@@ -35,7 +35,7 @@ public sealed class FloorNavigation
 	private readonly List<NavigationComponent> _agents = [];
 	private readonly Dictionary<(Node3D Target, float Size), FieldEntry> _fields = [];
 	// Per size class, measured on a worker thread once an agent of that size registers or a build needs it.
-	private readonly Dictionary<float, Lazy<StepTable>> _steps = [];
+	private readonly Dictionary<float, Task<StepTable>> _steps = [];
 	// Cost arrays of retired fields for later builds to fill; only the main thread takes and returns them.
 	private readonly Stack<float[]> _buffers = [];
 	private ulong _gateFrame = ulong.MaxValue;
@@ -46,8 +46,6 @@ public sealed class FloorNavigation
 	{
 		// The last adopted build, which agents steer by; null until the first one lands.
 		public FieldBuild Served;
-		// The build Served replaced, kept intact until the next adoption so a field handed out just before stays valid.
-		public FieldBuild Retired;
 		// The build in flight, adopted FieldBuildFrames after it started.
 		public FieldBuild Pending;
 		// The farthest bound the requests since the last build started need.
@@ -118,10 +116,7 @@ public sealed class FloorNavigation
 	{
 		if (_agents.Contains(agent)) return;
 		_agents.Add(agent);
-		float size = SizeClass(agent.BodyRadius);
-		if (_steps.ContainsKey(size)) return;
-		var steps = StepsFor(size);
-		Task.Run(() => steps.Value);
+		StepsFor(SizeClass(agent.BodyRadius));
 	}
 
 	public void Unregister(NavigationComponent agent) => _agents.Remove(agent);
@@ -152,24 +147,14 @@ public sealed class FloorNavigation
 	/// <summary>
 	/// The shared field leading away from <paramref name="threat"/>, covering at least <see cref="NavigationProfile.FleeHorizon"/>
 	/// past the requester once a build that asked for it lands. <paramref name="pending"/> while the field that settles
-	/// the requester is still being built (the first flee from this threat, or a requester past the last field's bound)
-	/// and the requester has room to move at all; the field leads nowhere until then.
+	/// the requester is still being built (the first flee from this threat, or a requester past the last field's bound);
+	/// the field leads nowhere until then.
 	/// </summary>
 	public FlowField FleeField(Node3D threat, float radius, Vector3 requester, out bool pending)
 	{
 		var served = Entry(threat, radius, requester, true, out bool? reaches).Served;
-		pending = (reaches == null || (reaches == true && served.Flee == null)) && HasRoomAround(requester, SizeClass(radius));
+		pending = reaches == null || (reaches == true && served.Flee == null);
 		return served?.Flee ?? FlowField.Unbuilt(Grid, SizeClass(radius));
-	}
-
-	/// <summary>Whether a body of <paramref name="size"/> fits in the cell at <paramref name="position"/> or one beside it.</summary>
-	private bool HasRoomAround(Vector3 position, float size)
-	{
-		var cell = Grid.CellAt(position);
-		if (Grid.IsTraversable(cell, size, _openGates)) return true;
-		foreach (var step in ClearanceGrid.Steps)
-			if (Grid.IsTraversable(cell + step, size, _openGates)) return true;
-		return false;
 	}
 
 	/// <summary>
@@ -270,7 +255,7 @@ public sealed class FloorNavigation
 		float size = SizeClass(radius);
 		var goal = target.GlobalPosition;
 		var goalCell = Grid.CellAt(goal);
-		ulong frame = Engine.GetPhysicsFrames();
+		ulong frame = _gateFrame;
 		if (!_fields.TryGetValue((target, size), out var entry))
 		{
 			ForgetFreedTargets();
@@ -281,7 +266,6 @@ public sealed class FloorNavigation
 		float extra = flee ? Profile.FleeHorizon : 0;
 		float straight = BoundFor(goal.HorizontalDistanceTo(requester), extra);
 		float demand = straight;
-		bool missed = false;
 		reaches = null;
 		var served = entry.Served;
 		if (served != null)
@@ -289,20 +273,17 @@ public sealed class FloorNavigation
 			var cell = Grid.CellAt(requester);
 			float cost = served.Chase.CostAt(cell);
 			// A requester on a detour needs the bound its route takes, not only its straight-line one.
-			if (float.IsFinite(cost)) demand = Mathf.Max(demand, Mathf.Min(Profile.MaxFieldCost, cost + Profile.FieldBoundMargin + extra));
+			if (float.IsFinite(cost)) demand = Mathf.Max(demand, cost + Profile.FieldBoundMargin + extra);
 			if (served.Chase.ReachesNear(cell, _openGates)) reaches = true;
 			else if (served.Chase.IsComplete || served.Bound >= Profile.MaxFieldCost) reaches = false;
 			// Within the bound yet unreached: only a full search can tell a long detour from no route at all.
-			else if (served.Bound >= straight)
-			{
-				missed = true;
-				if (served.Version == _gateVersion) entry.FullVersion = _gateVersion;
-			}
+			else if (served.Bound >= straight && served.Version == _gateVersion) entry.FullVersion = _gateVersion;
 		}
 		entry.Demand = Mathf.Max(entry.Demand, demand);
 		entry.Flees |= flee;
 
-		bool stale = served == null || served.Version != _gateVersion || missed
+		// Unsettled requesters (no field yet, or missed by a bounded one) always rebuild.
+		bool stale = reaches == null || served.Version != _gateVersion
 			|| (served.Goal != goalCell && frame - served.Frame >= (ulong)Profile.FieldRefreshFrames)
 			|| (!served.Chase.IsComplete && served.Bound < straight)
 			|| (flee && served.Flee == null);
@@ -318,7 +299,6 @@ public sealed class FloorNavigation
 	{
 		float bound = entry.FullVersion == _gateVersion ? Profile.MaxFieldCost : Mathf.Min(Profile.MaxFieldCost, entry.Demand);
 		bool flee = entry.Flees;
-		var steps = StepsFor(size);
 		var gates = (bool[])_openGates.Clone();
 		float coefficient = Profile.FleeCoefficient, snapRadius = size + Grid.CellSize * 2;
 		var from = goal.Xz();
@@ -329,57 +309,54 @@ public sealed class FloorNavigation
 			Frame = frame,
 			Version = _gateVersion,
 			Bound = bound,
-			Work = Task.Run(() =>
+			// Chained to the size's measurement, so a build never holds a worker waiting for it.
+			Work = StepsFor(size).ContinueWith(steps =>
 			{
-				var chase = FlowField.Toward(steps.Value, from, gates, bound, snapRadius, chaseBuffer);
+				var chase = FlowField.Toward(steps.Result, from, gates, bound, snapRadius, chaseBuffer);
 				return (chase, flee ? FlowField.Away(chase, coefficient, gates, fleeBuffer) : null);
-			}),
+			}, TaskScheduler.Default),
 		};
 		entry.Demand = 0;
 	}
 
-	/// <summary>Serves the pending build (waiting for its worker if needed) and recycles the build before the one it replaces.</summary>
+	/// <summary>
+	/// Serves the pending build, waiting for its worker if needed, and recycles the one it replaces: agents use a field
+	/// only within the call that returned it, and adoption comes first in a frame, so nothing still reads that one.
+	/// </summary>
 	private void Adopt(FieldEntry entry)
 	{
 		var build = entry.Pending;
 		(build.Chase, build.Flee) = build.Work.GetAwaiter().GetResult();
 		build.Work = null;
 		entry.Pending = null;
-		Recycle(entry.Retired);
-		entry.Retired = entry.Served;
+		Recycle(entry.Served);
 		entry.Served = build;
 	}
 
-	/// <summary>The size class's moves, measured once by whichever worker first needs them.</summary>
-	private Lazy<StepTable> StepsFor(float size)
-	{
-		if (_steps.TryGetValue(size, out var steps)) return steps;
-		var grid = Grid;
-		var costs = Profile.Costs;
-		return _steps[size] = new Lazy<StepTable>(() => new StepTable(grid, size, costs));
-	}
+	/// <summary>The size class's moves, measured once on a worker thread from the first time anything needs them.</summary>
+	private Task<StepTable> StepsFor(float size) =>
+		_steps.TryGetValue(size, out var steps) ? steps : _steps[size] = Measure(Grid, size, Profile.Costs);
+
+	private static Task<StepTable> Measure(ClearanceGrid grid, float size, NavigationCosts costs) =>
+		Task.Run(() => new StepTable(grid, size, costs));
 
 	private float[] TakeBuffer() => _buffers.TryPop(out var buffer) ? buffer : null;
 
 	private void Recycle(FieldBuild build)
 	{
-		if (build?.Chase?.Buffer is { } chase) _buffers.Push(chase);
+		if (build?.Chase.Buffer is { } chase) _buffers.Push(chase);
 		if (build?.Flee?.Buffer is { } flee) _buffers.Push(flee);
 	}
 
 	/// <summary>Drops the fields of targets that were freed, such as dead summons, and recycles their storage.</summary>
 	private void ForgetFreedTargets()
 	{
-		List<(Node3D, float)> freed = null;
 		foreach (var (key, entry) in _fields)
 		{
 			if (GodotObject.IsInstanceValid(key.Target)) continue;
-			(freed ??= []).Add(key);
 			Recycle(entry.Served);
-			Recycle(entry.Retired);
+			_fields.Remove(key);
 		}
-		if (freed == null) return;
-		foreach (var key in freed) _fields.Remove(key);
 	}
 
 	/// <summary>

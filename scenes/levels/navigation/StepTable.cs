@@ -11,7 +11,7 @@ public sealed class StepTable
 {
 	// Per cell: bit s is set when a body may move to the neighbor at ClearanceGrid.Steps[s] with every gate open.
 	private readonly byte[] _moves;
-	// Per cell: the step cost multiplier for entering it (NavigationCosts.Multiplier of its clearance).
+	// Per cell the body fits in: the step cost multiplier for entering it (NavigationCosts.Multiplier of its clearance).
 	private readonly float[] _entry;
 	// Index offsets of ClearanceGrid.Steps.
 	private readonly int[] _offsets;
@@ -24,15 +24,25 @@ public sealed class StepTable
 		_moves = new byte[cells];
 		_entry = new float[cells];
 		_offsets = new int[ClearanceGrid.Steps.Length];
-		for (int step = 0; step < _offsets.Length; step++) _offsets[step] = ClearanceGrid.Steps[step].Y * grid.Size.X + ClearanceGrid.Steps[step].X;
+		for (int step = 0; step < _offsets.Length; step++) _offsets[step] = grid.IndexOf(ClearanceGrid.Steps[step]);
+		// Whether the body fits in each cell, measured once rather than again for every move into or beside it.
+		var fits = new bool[cells];
+		for (int index = 0; index < cells; index++) fits[index] = grid.IsTraversable(grid.CellOf(index), radius, null);
+		bool Fits(Vector2I cell) => grid.Contains(cell) && fits[grid.IndexOf(cell)];
 		for (int index = 0; index < cells; index++)
 		{
+			if (!fits[index]) continue;
 			var cell = grid.CellOf(index);
 			_entry[index] = costs.Multiplier(grid.ClearanceAt(cell), radius);
-			if (!grid.IsTraversable(cell, radius, null)) continue;
 			int moves = 0;
 			for (int step = 0; step < ClearanceGrid.Steps.Length; step++)
-				if (grid.CanMove(cell, cell + ClearanceGrid.Steps[step], radius, null)) moves |= 1 << step;
+			{
+				// The moves ClearanceGrid.CanMove allows: into a fitting cell, past two fitting cells on a diagonal, and
+				// through a shared sample with room for the body.
+				var to = cell + ClearanceGrid.Steps[step];
+				if (!Fits(to) || (step >= 4 && !(Fits(new Vector2I(to.X, cell.Y)) && Fits(new Vector2I(cell.X, to.Y))))) continue;
+				if (grid.CanStep(cell, to, radius)) moves |= 1 << step;
+			}
 			_moves[index] = (byte)moves;
 		}
 	}

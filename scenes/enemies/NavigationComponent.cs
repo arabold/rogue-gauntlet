@@ -242,13 +242,14 @@ public partial class NavigationComponent : Node
 		var navigation = Navigation;
 		if (navigation == null || !GodotObject.IsInstanceValid(threat)) { Stop(); return false; }
 		_hasRoute = false;
-		var field = navigation.FleeField(threat, BodyRadius, Position, out bool pending);
-		if (!navigation.TrySteer(field, Position, out var point))
+		var position = Position;
+		var field = navigation.FleeField(threat, BodyRadius, position, out bool pending);
+		if (!navigation.TrySteer(field, position, out var point))
 		{
 			HoldStill();
 			return pending;
 		}
-		Steer(point, field.CostAt(Position), threat);
+		Steer(point, field.CostAt(position), threat);
 		return true;
 	}
 
