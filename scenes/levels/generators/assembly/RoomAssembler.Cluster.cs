@@ -238,16 +238,8 @@ public static partial class RoomAssembler
 			raw = [];
 		}
 
-		return raw.Where(def =>
-		{
-			if (def == null || !def.SupportsLook(pool?.LookOf(def) ?? look)) return false;
-			if (def is RoomType rt)
-			{
-				if (maxDoorways.HasValue && rt.MinDoorways > maxDoorways.Value) return false;
-				if (minDoorways.HasValue && rt.MaxDoorways < minDoorways.Value) return false;
-			}
-			return true;
-		}).ToList();
+		return raw.Where(def => def != null && def.SupportsLook(pool?.LookOf(def) ?? look)
+			&& def.SupportsDoorways(minDoorways, maxDoorways)).ToList();
 	}
 
 	/// <summary>

@@ -66,7 +66,7 @@ public class RoomAssemblyTest
 	public void AThreeDoorBranchCannotDrawATwoDoorWalkway()
 	{
 		var walkway = Load("fenced_walkway");
-		using var hall = (RoomType)Load("hall").Duplicate();
+		var hall = Load("hall");
 		using var pool = new RoomPool { Rooms = [walkway, hall] };
 		using var rng = new RandomNumberGenerator { Seed = 1 };
 		var options = In("garrison/hall") with { MinDoorways = 3, MaxDoorways = 3 };

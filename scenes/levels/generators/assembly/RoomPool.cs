@@ -132,13 +132,13 @@ public partial class RoomPool : Resource
 			throw new InvalidOperationException($"Room pool: assign every {slot} entry{(Look == null ? "" : $" for the {Look} look")}.");
 		// A branch can require more doors than a narrow room can support. Apply that
 		// constraint before the soft per-floor limits, so relaxing a cap never loses it.
-		if (options?.MinDoorways is int required)
-		{
-			definitions = [.. definitions.Where(def => def is not RoomType type || type.MaxDoorways >= required)];
-			if (definitions.Length == 0) throw new RoomFitException($"No {slot} supports {required} required doorways.");
-		}
-		var offered = Available(definitions, getUses);
-		if (offered.Count == 0) offered = [.. definitions];
+		var minimum = options?.MinDoorways;
+		var candidates = minimum.HasValue
+			? definitions.Where(def => def.SupportsDoorways(minimum))
+			: definitions;
+		var offered = Available(candidates, getUses);
+		if (offered.Count == 0) offered = [.. candidates];
+		if (offered.Count == 0) throw new RoomFitException($"No {slot} supports {minimum} required doorways.");
 		while (true)
 		{
 			var definition = getUses == null
