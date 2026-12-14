@@ -91,6 +91,7 @@ Each plan describes only proposed work; the linked feature documents own what is
 | [Elemental spells](specs/elemental-spells-plan.md) | Distinct level 4–5 visuals, area boundaries for moving blockers and height, meteor debris damage, freeze payloads, a reduce-flashing option, acceptance and balance |
 | [Magic missile](specs/magic-missile-plan.md) | The finished dart look (shard and roll, launch rune, impacts, garnish) and acceptance |
 | [Potion and scroll feedback](specs/consumable-feedback-plan.md) | Not started: a unique activation signature for all 20 potion and scroll types, with world and screen channels and catalog coverage checks |
+| [Gear requirements and weapon speed](specs/gear-requirements-plan.md) | Not started: per-class attribute tables per tier, requirements blended from the archetypes each family suits and the item's power, a flat 20% penalty on the unmet item, slowdowns that add up to rooting the hero, fast wands and slow staves, per-base speed and power grades, item lines after the inventory rework |
 | [Shop rooms and future merchants](specs/shop-design.md) | A dedicated shop room with a safe threshold, a shelf for every depth, later merchants |
 | [Logging](specs/logging-plan.md) | Internal and Debug channels replacing the Combat/AI log toggles, settings, command-line switches and JSONL output |
 | [Landscape touch HUD](specs/hud-touch-plan.md) | Reviewed layout, virtual joystick, thumb actions and phone verification |
