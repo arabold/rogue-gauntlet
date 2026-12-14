@@ -13,8 +13,8 @@ using static GdUnit4.Assertions;
 public partial class VigilEyeTest
 {
 	private const string Eye = "res://scenes/enemies/eye/vigil_eye.tscn";
-	private const string Crossbow = "res://scenes/items/weapons/crossbow_common.tres";
-	private const string Sword = "res://scenes/items/weapons/shortsword_common.tres";
+	private const string Crossbow = "res://scenes/items/weapons/crossbow.tres";
+	private const string Sword = "res://scenes/items/weapons/shortsword.tres";
 
 	[TestCase]
 	public async Task TheFocusRayHitsAHeroStandingAtRange()

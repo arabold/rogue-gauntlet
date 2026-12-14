@@ -104,7 +104,7 @@ must reference:
 ## Wrapping a raw `.glb` for grip/orientation/scale corrections
 
 An item's `Scene` field can reference a `.glb` directly (proven pattern — see
-`sword_rare.tres`), or a thin wrapper `.tscn` around it when the raw model needs a correction.
+`sword_royal.tres`), or a thin wrapper `.tscn` around it when the raw model needs a correction.
 Prefer wrapping **every** weapon/shield in this project now (not just ones that need a fix) so
 model swaps stay a one-line `ext_resource` change and future corrections don't require an
 unwrap/rewrap — but the correction technique below applies either way:
@@ -120,7 +120,7 @@ unwrap/rewrap — but the correction technique below applies either way:
 rotation_degrees = Vector3(-90, 0, 0)
 ```
 
-- Name the wrapper file after the **item** (`sword_common.tscn` for `sword_common.tres`), not
+- Name the wrapper file after the **item** (`longsword.tscn` for `longsword.tres`), not
   the underlying asset — the whole point is that the asset can change later without a rename.
 - A wrong local-axis convention (the model's "extends away from grip" axis doesn't match what
   the target bone's rest pose expects) makes the model invisible from every normal camera angle,

@@ -167,7 +167,7 @@ public class NameplateTest
 		using var runner = LoadHarness();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var potion = TestFactories.Pickup("res://scenes/items/potions/potion_healing_small.tres", 3);
-		var sword = TestFactories.Pickup("res://scenes/items/weapons/sword_rare.tres");
+		var sword = TestFactories.Pickup("res://scenes/items/weapons/sword_royal.tres");
 		potion.Animate = sword.Animate = false;
 		runner.Scene().AddChild(potion);
 		runner.Scene().AddChild(sword);

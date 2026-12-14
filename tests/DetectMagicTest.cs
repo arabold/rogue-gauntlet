@@ -15,7 +15,7 @@ using static GdUnit4.Assertions;
 [TestSuite, RequireGodotRuntime]
 public partial class DetectMagicTest
 {
-	private const string Sword = "res://scenes/items/weapons/sword_common.tres";
+	private const string Sword = "res://scenes/items/weapons/longsword.tres";
 	private const string Armor = "res://scenes/items/armor/body/barbarian_harness.tres";
 	private const string Ring = "res://scenes/items/jewelry/ring/ring_dexterity_1.tres";
 	private const string Crystal = "res://scenes/items/crystals/crystal_gust.tres";

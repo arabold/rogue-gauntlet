@@ -11,7 +11,7 @@ using static GdUnit4.Assertions;
 public class DebugToolkitTest
 {
 	private const string WandPath = "res://scenes/items/weapons/wand.tres";
-	private const string StaffPath = "res://scenes/items/weapons/staff_common.tres";
+	private const string StaffPath = "res://scenes/items/weapons/staff.tres";
 
 	/// <summary>A forced quality and curse roll the weapon without redrawing the crystal picked for it, on the arena's floor.</summary>
 	[TestCase]

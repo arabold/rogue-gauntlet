@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://b2kapi7dsmanb" path="res://scenes/components/LootTableItem.cs" id="entry"]
 [ext_resource type="Script" uid="uid://cikyvi0i1bfcu" path="res://scenes/components/LootTable.cs" id="table"]
 [ext_resource type="Resource" path="res://scenes/items/weapons/axe/axe_executioner.tres" id="weapon_0"]
-[ext_resource type="Resource" path="res://scenes/items/weapons/axedouble_rare.tres" id="weapon_1"]
+[ext_resource type="Resource" path="res://scenes/items/weapons/double_axe_royal.tres" id="weapon_1"]
 [ext_resource type="Resource" path="res://scenes/items/weapons/battleaxe/battleaxe_gilded.tres" id="weapon_2"]
 [ext_resource type="Resource" path="res://scenes/items/weapons/crossbow/crossbow_gilded.tres" id="weapon_3"]
 [ext_resource type="Resource" path="res://scenes/items/weapons/dagger/dagger_fang.tres" id="weapon_4"]
