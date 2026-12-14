@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_ktxjh")
-RequiredStrength = 12
+RequiredStrength = 13
 DamageMin = 3.0
 DamageMax = 8.0
 AttackStyle = &"blunt.1h.chop"

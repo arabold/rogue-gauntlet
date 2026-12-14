@@ -7,7 +7,7 @@
 
 [resource]
 script = ExtResource("script")
-RequiredStrength = 15
+RequiredStrength = 13
 ArmorPoints = 3
 SpeedModifier = 0.85
 ValidSlots = 512

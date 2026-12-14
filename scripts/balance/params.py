@@ -303,26 +303,26 @@ BOLTS = dict(
 # Classes differ by attributes, kit and defense bonuses only; attributes scale shared curves, so a class's
 # strengths keep their proportion at every depth. `growth` = attribute points gained per level.
 # `offhand` = what its off hand holds, a shield or a spell's wand by its SpellDefinition stem (`model.hero` names
-# other builds). `uses` = the weapon kinds the class picks up in place of its own: the expected hero wields the best of
-# them it has found.
+# other builds). `uses` = the weapon kinds the class's fight plays: the expected hero wields the strongest of them it
+# has found, a weapon it cannot handle (REQUIREMENTS) at the penalty's cost.
 CLASSES = {
     # The yardstick monsters are derived from; tuned to sit at the class mean.
     "reference": dict(attrs=dict(STR=12, DEX=11, VIT=12, INT=10),
                       growth=dict(STR=0.25, DEX=0.25, VIT=0.25, INT=0.25),
                       weapon="sword_1h", uses=["sword_1h", "axe_1h", "blunt_1h"], armor="medium"),
     # Heavy armor and a shield; pays with low Strength and the heavy armor's lost footwork.
-    "knight":    dict(attrs=dict(STR=9, DEX=8, VIT=10, INT=6),
-                      growth=dict(STR=0.3, DEX=0.2, VIT=0.3, INT=0.2),
+    "knight":    dict(attrs=dict(STR=9, DEX=9, VIT=10, INT=6),
+                      growth=dict(STR=0.3, DEX=0.25, VIT=0.3, INT=0.15),
                       weapon="sword_1h", uses=["sword_1h", "axe_1h", "blunt_1h"], armor="heavy", offhand="shield"),
     # Two-handed cleaving damage once found; starts with a one-handed axe. No shield, medium armor.
-    "barbarian": dict(attrs=dict(STR=12, DEX=8, VIT=10, INT=5),
-                      growth=dict(STR=0.45, DEX=0.15, VIT=0.25, INT=0.15),
+    "barbarian": dict(attrs=dict(STR=12, DEX=7, VIT=10, INT=5),
+                      growth=dict(STR=0.45, DEX=0.1, VIT=0.25, INT=0.15),
                       weapon="axe_2h", starter="axe_1h", uses=["axe_1h", "sword_1h", "blunt_1h", "axe_2h", "sword_2h", "blunt_2h",
                                                                   "spear_2h"],
                       armor="medium"),
     # Fast dagger crits after crossbow openers; light armor, quick feet.
     "rogue":     dict(attrs=dict(STR=9, DEX=15, VIT=11, INT=8),
-                      growth=dict(STR=0.2, DEX=0.5, VIT=0.25, INT=0.05),
+                      growth=dict(STR=0.2, DEX=0.5, VIT=0.25, INT=0.15),
                       weapon="dagger", opener="crossbow", uses=["dagger", "sword_1h", "axe_1h", "blunt_1h"],
                       armor="light", bolts=8,
                       profile=dict(crit_per_dex=0.02)),
@@ -331,6 +331,35 @@ CLASSES = {
                       growth=dict(STR=0.1, DEX=0.1, VIT=0.3, INT=0.5),
                       weapon="wand", spell="fireball", uses=["wand", "staff"], armor="light"),
 }
+# Gear requirements (docs/specs/gear-requirements-plan.md): an item asks what the classes it suits have where its power is
+# on the curve, and one the hero cannot handle does `penalty` of its job worse (EquipmentRequirements.cs). Per family
+# and attribute, the class an item is meant for at tier 1 and at tier 5, blended a quarter of the way per tier; a
+# class's `own` attribute counts `jewelry` of a ring of the tier before, as a ring it may or may not have found. Weapon
+# families are the weapon kinds, armor families the weights, and a base may name another (GRADES' `family`). Gear's
+# slowdown of `root_slowdown` roots the hero.
+REQUIREMENTS = dict(
+    penalty=0.2,
+    jewelry=0.5,
+    root_slowdown=0.75,
+    own=dict(knight="STR", barbarian="STR", rogue="DEX", mage="INT"),
+    families=dict(
+        dagger=dict(DEX=("mage", "mage")),
+        sword_1h=dict(STR=("rogue", "rogue")),
+        axe_1h=dict(STR=("knight", "knight")),
+        blunt_1h=dict(STR=("knight", "knight")),
+        sword_2h=dict(STR=("barbarian", "barbarian")),
+        axe_2h=dict(STR=("barbarian", "barbarian")),
+        blunt_2h=dict(STR=("barbarian", "barbarian")),
+        spear_2h=dict(STR=("barbarian", "barbarian")),
+        crossbow=dict(DEX=("knight", "rogue")),
+        wand=dict(INT=("knight", "mage")),
+        staff=dict(INT=("mage", "mage")),
+        shield=dict(STR=("mage", "knight")),
+        heavy=dict(STR=("knight", "knight"), DEX=("barbarian", "knight")),
+        medium=dict(STR=("mage", "rogue")),
+        light=dict(),
+    ),
+)
 PARITY_TOLERANCE = 0.10        # every class's realm cost (its floors and the gatekeeper) within +-10% of the class mean
 MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ more: classes have favorable matchups
 

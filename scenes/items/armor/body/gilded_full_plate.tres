@@ -20,4 +20,6 @@ Tier = 5
 Name = "Gilded Full Plate"
 Scene = ExtResource("scene")
 Value = 1000
+RequiredStrength = 24
+RequiredDexterity = 20
 metadata/_custom_type_script = ExtResource("script")

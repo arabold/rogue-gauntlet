@@ -11,7 +11,6 @@
 
 [resource]
 script = ExtResource("script")
-RequiredStrength = 8
 DamageMin = 1
 DamageMax = 3.0
 CritChance = 0.05
@@ -28,4 +27,5 @@ RollTable = ExtResource("roll_table")
 Name = "Short Steel Dagger"
 Scene = ExtResource("scene")
 Value = 200
+RequiredDexterity = 10
 metadata/_custom_type_script = ExtResource("script")

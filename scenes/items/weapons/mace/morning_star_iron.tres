@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("script")
-RequiredStrength = 12
+RequiredStrength = 17
 DamageMin = 5
 DamageMax = 11
 CritChance = 0.03

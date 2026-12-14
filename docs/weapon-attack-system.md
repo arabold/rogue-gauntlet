@@ -22,7 +22,7 @@ Players and monsters share one attack executor for melee contact, projectiles an
 
 The [HUD](user-interface.md#in-run-screens) shows J/K (A/X) together under the main weapon and L (Y) under the off hand. Touch gives each action its own target. A radial fill behind the model indicates remaining cooldown and a dimmed binding identifies the recharging action. Spell actions show their effect badge without a mana number. A loaded crossbow shows the bolt effect and remaining quantity.
 
-Primary attacks can repeat as soon as their animation finishes. Each kind has its rhythm and each base a speed grade around it (the [balance model](balance-model.md#gear) derives both into `PerformDuration`): a stiletto stabs every 0.31 s, a Stone Maul swings every 0.99 s, and a faster base hits proportionally lighter. Wand primaries take 0.5 seconds, staff primaries 0.75.
+Primary attacks can repeat as soon as their animation finishes. Each kind has its rhythm and each base a speed grade around it (the [balance model](balance-model.md#gear) derives both into `PerformDuration`): a stiletto stabs every 0.31 s, a Stone Maul swings every 0.99 s, and a faster base hits proportionally lighter. Wand primaries take 0.5 seconds, staff primaries 0.75. A weapon whose [requirements](stats-and-itemization.md#equipment-requirements) the hero misses swings 1.25 times as long, contact window included, and hits 20% softer, and an unmet wand's or staff's spells cost 20% more mana.
 
 ## Heavy attack
 

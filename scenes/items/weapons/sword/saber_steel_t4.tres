@@ -26,4 +26,5 @@ Scene = ExtResource("scene")
 Value = 800
 PoiseDamage = 9.0
 SecondaryPerformDuration = 0.81
+RequiredStrength = 17
 metadata/_custom_type_script = ExtResource("script")

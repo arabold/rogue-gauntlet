@@ -108,7 +108,7 @@ public partial class ActionContainer : RoundSlot
 	private void RefreshAvailability()
 	{
 		IPlayerAction assigned = _actionSlot?.AssignedAction;
-		bool depleted = assigned != null && (_actionSlot.Quantity == 0 || !CanAfford(assigned, _mana));
+		bool depleted = assigned != null && (_actionSlot.Quantity == 0 || !CanAfford(assigned, _player));
 		Icon.Modulate = depleted ? DimmedColor : Colors.White;
 		Shortcut.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || depleted);
 		MouseDefaultCursorShape = !UiScale.TouchEnabled && assigned != null ? CursorShape.PointingHand : CursorShape.Arrow;

@@ -1038,9 +1038,9 @@ def report_supply(depths, seeds, samples, save=False):
 
 def weapon_supply(report: dict) -> dict:
     """
-    The probe's weapons per depth as [kind, mean hit per swing, expected count]: each rolled weapon's mean damage times
-    its combo's average damage scale and its base's speed (GRADES), so a quick base's small hits count at its kind's
-    swing rate, merged by kind and mean.
+    The probe's weapons per depth as [kind, mean hit per swing, expected count, tier, base]: each rolled weapon's mean
+    damage times its combo's average damage scale and its base's speed (GRADES), so a quick base's small hits count at
+    its kind's swing rate, merged by kind, mean, tier and base. Tier and base give what it asks (REQUIREMENTS).
     """
     supply = {}
     for depth, items in report.items():
@@ -1054,8 +1054,9 @@ def weapon_supply(report: dict) -> dict:
             if kind is None:
                 continue
             per_swing = round(float(mean) * C.combo_scales(f, f.main)[0] * C.grade(f)[0], 3)
-            merged[(kind, per_swing)] = merged.get((kind, per_swing), 0.0) + count
-        supply[depth] = [[kind, mean, round(count, 4)] for (kind, mean), count in sorted(merged.items())]
+            entry = (kind, per_swing, int(f.get(f.main, "Tier", 1)), C.weapon_base(f))
+            merged[entry] = merged.get(entry, 0.0) + count
+        supply[depth] = [[kind, mean, round(count, 4), tier, base] for (kind, mean, tier, base), count in sorted(merged.items())]
     return supply
 
 
@@ -1481,7 +1482,10 @@ def derive(categories, match):
     written = 0
     for g in groups:
         for v in g.values:
-            written += v.file.set(v.section, v.key, v.target)
+            if v.omitted_at is not None and v.target == v.omitted_at:
+                written += v.file.unset(v.section, v.key)
+            else:
+                written += v.file.set(v.section, v.key, v.target)
         for note in g.notes:
             print(f"- {g.name}: {note}")
     changed = R.save_all()

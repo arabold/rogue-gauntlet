@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_axeunc")
-RequiredStrength = 12
+RequiredStrength = 13
 DamageMin = 3.0
 DamageMax = 8
 AttackStyle = &"axe.1h.chop"

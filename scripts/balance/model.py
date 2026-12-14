@@ -92,6 +92,7 @@ class Hero:
     spell: SP.Spell | None = None  # the class spell, which scales off the focus's hit
     spell_level: int = 1       # the focus's tier
     spell_hit: float = 0.0     # the hit of the focus that casts it: the main weapon's, or an off-hand wand's
+    mana_scale: float = 1.0    # the cast's price over the spell's: more through an off-hand wand the hero cannot handle
     avoid_bonus: dict = field(default_factory=dict)
     speed: float = P.ENGAGEMENT["hero_speed"]   # movement speed in the class's armor
     opener: str | None = None  # the weapon kind of a ranged opener before closing in
@@ -110,7 +111,7 @@ class Hero:
     @functools.cached_property
     def spell_mana(self) -> float:
         """Mana one cast of the class spell costs at the focus's level, priced once (`hero` sets the spell)."""
-        return self.spell.mana(self.spell_level) if self.spell else 0.0
+        return self.spell.mana(self.spell_level) * self.mana_scale if self.spell else 0.0
 
     @property
     def heavy(self) -> float:
@@ -167,6 +168,65 @@ def potion_attribute_points(depth: float) -> float:
     return found * points / 4
 
 
+# --- Gear requirements ------------------------------------------------------------------------------
+
+def potions_before(depth: float) -> float:
+    """Points of each attribute the expected hero drank from the attribute potions of the floors before `depth`."""
+    a = P.SUPPLY["attribute_potions"]
+    sizes = a["sizes"].values()
+    points = sum(s["points"] * s["weight"] for s in sizes) / sum(s["weight"] for s in sizes)
+    whole = int(depth)
+    found = sum(lerp(a["per_floor"], floor) for floor in range(1, whole)) + (depth - whole) * lerp(a["per_floor"], depth)
+    return found * points / 4
+
+
+def tier_at(depth: float) -> int:
+    """The newest gear tier dropping at `depth`."""
+    return max(t for t, (first, _) in enumerate(W.tier_bands(), 1) if first <= depth) if depth >= 1 else 1
+
+
+@functools.cache
+def expected_attribute(name: str, attr: str, depth: float) -> float:
+    """
+    Class `name`'s `attr` on arriving at `depth`: its levels (one a floor, past the level cap too, so a requirement keeps
+    climbing past the last floor), the attribute potions drunk so far and, for the class's own attribute
+    (REQUIREMENTS `own`), `jewelry` of a ring of the tier before.
+    """
+    cls, r = P.CLASSES[name], P.REQUIREMENTS
+    value = cls["attrs"][attr] + cls["growth"][attr] * (max(1.0, depth) - 1) + potions_before(depth)
+    tier = tier_at(depth)
+    if r["own"].get(name) == attr and tier > 1:
+        value += r["jewelry"] * jewelry_values("attribute", "ring", tier - 1)[0]
+    return value
+
+
+@functools.cache
+def requirements(family: str, tier: int, power: float = 1.0) -> dict[str, int]:
+    """
+    What an item of `family` and `tier` asks per attribute: what the family's classes for that tier have on arriving at
+    the depth where the item's `power` is on the curve, blended from the tier 1 class to the tier 5 one a quarter of the
+    way per tier, rounded down. The curve grows by `weapon_hit`'s growth a floor, so 5% stronger asks about a floor later.
+    """
+    first = W.tier_bands()[tier - 1][0]
+    depth = max(1.0, first + math.log(power) / math.log(P.GEAR["weapon_hit"][1]))
+    share = (tier - 1) / 4
+    out = {}
+    for attr, (low, high) in P.REQUIREMENTS["families"].get(family, {}).items():
+        value = (1 - share) * expected_attribute(low, attr, depth) + share * expected_attribute(high, attr, depth)
+        out[attr] = max(0, math.floor(value + 1e-9))
+    return out
+
+
+def meets(name: str, needs: dict[str, int], depth: float) -> bool:
+    """Whether class `name`'s expected hero on `depth` has what `needs` asks, its attributes rounded down as the game counts them."""
+    return all(math.floor(expected_attribute(name, attr, depth) + 1e-9) >= value for attr, value in needs.items())
+
+
+def weapon_family(kind: str, base: str) -> str:
+    """The requirement family of a weapon base: its kind, or the family its grade names (GRADES `family`)."""
+    return P.GRADES.get(base, {}).get("family", kind)
+
+
 def hero_hp(cls: dict, level: float, depth: float = 0) -> float:
     a = attributes(cls, level, depth)
     base = P.ATTRIBUTES["hp_base"] + P.ATTRIBUTES["hp_per_level"] * (level - 1)
@@ -198,17 +258,22 @@ def weapon_hit(kind: str, power: float, cls: dict, depth: float) -> float:
     return base * (1 + _profile(cls, "damage_per_str") * (a["STR"] - 10))
 
 
-def _found(kinds: frozenset, depth: int) -> list[tuple[float, float]]:
+def _found(kinds: frozenset, depth: int, name: str = None) -> list[tuple[float, float]]:
     """
     (sword-equivalent power, expected count) of the `kinds` weapons found before fighting on `depth`: every earlier
-    floor's drops (WEAPON_SUPPLY) and half of this floor's. Power is a weapon's mean hit over its kind's `hit`.
+    floor's drops (WEAPON_SUPPLY) and half of this floor's. Power is a weapon's mean hit over its kind's `hit`; one that
+    class `name` cannot handle on `depth` (REQUIREMENTS) hits `penalty` softer and as much less often.
     """
+    keep = (1 - P.REQUIREMENTS["penalty"]) ** 2
     found = {}
     for floor in range(1, depth + 1):
         share = 1.0 if floor < depth else 0.5
-        for kind, mean, count in P.WEAPON_SUPPLY.get(floor, []):
+        for kind, mean, count, tier, base in P.WEAPON_SUPPLY.get(floor, []):
             if kind in kinds:
                 power = mean / P.WEAPONS[kind]["hit"]
+                needs = requirements(weapon_family(kind, base), tier, P.GRADES.get(base, {}).get("power", 1.0))
+                if name and not meets(name, needs, depth):
+                    power *= keep
                 found[power] = found.get(power, 0.0) + count * share
     return list(found.items())
 
@@ -232,23 +297,23 @@ def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = Non
     """
     The weapon kind the expected hero of class `name` wields on `depth` (its opener with `opener`) and that weapon's
     expected sword-equivalent power: the better of the worn starter and the best weapon of the class's `uses` found
-    so far. A class that starts with a kind of other hands than its main one (the barbarian's one-handed axe) wields
+    so far, after the penalty for one it cannot handle. A class that starts with a kind of other hands than its main one (the barbarian's one-handed axe) wields
     whichever hands' weapons it can expect to be stronger. A `kind` in place of the class's own weapon (the Mage's
     staff) is found among the class's `uses` of its hands only.
     """
     cls = P.CLASSES[name]
     if kind:
         usable = frozenset(k for k in cls["uses"] if P.WEAPONS[k]["hands"] == P.WEAPONS[kind]["hands"])
-        return kind, _expected_best(P.GEAR["starter"] * reference_weapon_hit(tier_depth(1)), _found(usable, depth))
+        return kind, _expected_best(P.GEAR["starter"] * reference_weapon_hit(tier_depth(1)), _found(usable, depth, name))
     main = cls["opener"] if opener else cls["weapon"]
     start = main if opener else cls.get("starter", main)
     usable = [main] if opener else cls["uses"]
     worn = P.GEAR["starter"] * reference_weapon_hit(tier_depth(1))
     hands = frozenset(k for k in usable if P.WEAPONS[k]["hands"] == P.WEAPONS[main]["hands"])
     if P.WEAPONS[start]["hands"] == P.WEAPONS[main]["hands"]:
-        return main, _expected_best(worn, _found(frozenset(usable), depth))
-    main_power = _expected_best(worn, _found(hands, depth))
-    other_power = _expected_best(worn, _found(frozenset(usable) - hands, depth))
+        return main, _expected_best(worn, _found(frozenset(usable), depth, name))
+    main_power = _expected_best(worn, _found(hands, depth, name))
+    other_power = _expected_best(worn, _found(frozenset(usable) - hands, depth, name))
     return (main, main_power) if main_power >= other_power else (start, other_power)
 
 
@@ -429,10 +494,14 @@ def hero(name: str, depth: float) -> Hero:
     weight_avoid = P.GEAR["weight"][cls["armor"]]["avoid"]
     bonus = {k: weight_avoid for k in ("melee", "ranged", "homing", "area")}
     weapon, power = expected_weapon(name, round(depth), kind=kind or None)
+    # The newest tier's armor, helmet and shield: each the hero cannot handle slows it by the penalty (EquipmentRequirements.cs).
+    tier, penalty = tier_at(depth), P.REQUIREMENTS["penalty"]
+    pieces = [cls["armor"], cls["armor"]] + (["shield"] if offhand == "shield" else [])
+    unmet = sum(not meets(name, requirements(piece, tier), depth) for piece in pieces)
     h = Hero(name=build, depth=depth, level=level, hp=hero_hp(cls, level, depth),
              armor=armor, weapon=weapon, hit=weapon_hit(weapon, power, cls, depth),
              crit=_profile(cls, "crit_per_dex") * a["DEX"], cycle=P.WEAPONS[weapon]["cycle"], avoid_bonus=bonus,
-             speed=P.ENGAGEMENT["hero_speed"] * P.GEAR["weight"][cls["armor"]]["speed"])
+             speed=P.ENGAGEMENT["hero_speed"] * (P.GEAR["weight"][cls["armor"]]["speed"] - penalty * unmet))
     h.mana = P.ATTRIBUTES["mana_base"] + _profile(cls, "mana_per_int") * a["INT"]
     h.mana_regen = h.mana * P.ATTRIBUTES["mana_regen"]
     focus = "darts" in P.WEAPONS[weapon]
@@ -443,6 +512,8 @@ def hero(name: str, depth: float) -> Hero:
         h.spell_level = focus_level(depth)
         # An off-hand wand casts off its own hit, found alongside the main weapon at the same power.
         h.spell_hit = h.hit if spell != offhand else weapon_hit("wand", power, cls, depth)
+        if spell == offhand and not meets(name, requirements("wand", tier), depth):
+            h.mana_scale = 1 + penalty
     if "opener" in cls:
         h.opener = cls["opener"]
         h.opener_hit = weapon_hit(cls["opener"], expected_weapon(name, round(depth), opener=True)[1], cls, depth)

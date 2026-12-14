@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_hamunc")
-RequiredStrength = 14
+RequiredStrength = 17
 DamageMin = 5
 DamageMax = 11
 AttackStyle = &"blunt.1h.chop"

@@ -27,4 +27,5 @@ Tier = 5
 Name = "Heavy Hunting Dirk"
 Scene = ExtResource("1_scene")
 Value = 1000
+RequiredDexterity = 18
 metadata/_custom_type_script = ExtResource("2_script")

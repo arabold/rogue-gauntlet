@@ -11,7 +11,7 @@
 
 [resource]
 script = ExtResource("2_rmilr")
-RequiredStrength = 8
+RequiredStrength = 12
 DamageMin = 2.0
 DamageMax = 8.0
 IsTwoHanded = true

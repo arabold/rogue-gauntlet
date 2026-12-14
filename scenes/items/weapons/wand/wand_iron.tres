@@ -31,4 +31,5 @@ Tier = 2
 Name = "Iron Wand"
 Scene = ExtResource("model")
 Value = 400
+RequiredIntelligence = 11
 metadata/_custom_type_script = ExtResource("script")

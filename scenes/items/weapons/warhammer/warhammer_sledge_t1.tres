@@ -27,4 +27,5 @@ Tier = 1
 Name = "Heavy Sledge"
 Scene = ExtResource("1_scene")
 Value = 200
+RequiredStrength = 12
 metadata/_custom_type_script = ExtResource("2_script")

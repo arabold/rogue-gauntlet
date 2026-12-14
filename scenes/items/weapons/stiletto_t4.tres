@@ -28,4 +28,5 @@ Tier = 4
 Name = "Stiletto"
 Scene = ExtResource("1_dagunc")
 Value = 800
+RequiredDexterity = 16
 metadata/_custom_type_script = ExtResource("2_dagunc")

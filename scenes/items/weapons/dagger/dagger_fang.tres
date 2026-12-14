@@ -11,7 +11,6 @@
 
 [resource]
 script = ExtResource("2_script")
-RequiredStrength = 21
 DamageMin = 4.0
 DamageMax = 9.0
 AttackStyle = &"dagger.1h.thrust"
@@ -28,4 +27,5 @@ Tier = 5
 Name = "Obsidian Fang Dagger"
 Scene = ExtResource("1_scene")
 Value = 1000
+RequiredDexterity = 18
 metadata/_custom_type_script = ExtResource("2_script")

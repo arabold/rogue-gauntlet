@@ -27,4 +27,5 @@ Tier = 4
 Name = "Storm Trident"
 Scene = ExtResource("1_scene")
 Value = 800
+RequiredStrength = 25
 metadata/_custom_type_script = ExtResource("2_script")

@@ -9,7 +9,6 @@
 [resource]
 script = ExtResource("2_cecn6")
 ProjectileSpeed = 24.0
-RequiredStrength = 10
 DamageMin = 3.0
 DamageMax = 7.0
 IsTwoHanded = true
@@ -23,4 +22,5 @@ RollTable = ExtResource("roll_table")
 Name = "Crossbow"
 Scene = ExtResource("1_7ihye")
 Value = 200
+RequiredDexterity = 9
 metadata/_custom_type_script = ExtResource("2_cecn6")

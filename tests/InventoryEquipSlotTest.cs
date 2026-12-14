@@ -43,6 +43,8 @@ public class InventoryEquipSlotTest
 		await player.ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
 		float armor = player.Stats.Armor, speed = player.Stats.Speed;
 		var plate = (Armor)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/armor/body/steel_plate.tres"));
+		// Its own weight alone: EquipmentRequirementTest covers the penalty for plate the hero cannot handle.
+		plate.RequiredStrength = plate.RequiredDexterity = plate.RequiredIntelligence = 0;
 		AssertBool(player.Inventory.TryAdd(plate).Success).IsTrue();
 
 		AssertBool(player.InventoryController.TryEquip(player.Inventory.Items.Last()).Success).IsTrue();

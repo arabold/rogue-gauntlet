@@ -10,7 +10,6 @@
 
 [resource]
 script = ExtResource("script")
-RequiredStrength = 10
 DamageMin = 2.0
 DamageMax = 4.0
 CritChance = 0.1
@@ -27,4 +26,5 @@ Tier = 2
 Name = "Steel Rapier"
 Scene = ExtResource("scene")
 Value = 400
+RequiredDexterity = 12
 metadata/_custom_type_script = ExtResource("script")

@@ -29,4 +29,5 @@ RollTable = ExtResource("roll_table")
 Name = "Crooked Wand"
 Scene = ExtResource("model")
 Value = 200
+RequiredIntelligence = 6
 metadata/_custom_type_script = ExtResource("script")

@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_6vmda")
-RequiredStrength = 18
+RequiredStrength = 25
 DamageMin = 5.0
 DamageMax = 19.0
 IsTwoHanded = true

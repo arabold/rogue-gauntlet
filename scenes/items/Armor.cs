@@ -35,10 +35,6 @@ public partial class Armor : EquipableItem
 	/// </summary>
 	[Export] public string[] HiddenModelParts { get; set => SetValue(ref field, value ?? []); } = [];
 	/// <summary>
-	/// Strength required to wear this armor effectively.
-	/// </summary>
-	[Export] public int RequiredStrength { get; protected set => SetValue(ref field, value); } = 0;
-	/// <summary>
 	/// Authored armor bonus at quality scale 1. Stacks up with other items' armor bonus; the wearer gets
 	/// <see cref="ScaledArmorPoints"/>.
 	/// </summary>

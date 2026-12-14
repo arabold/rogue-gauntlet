@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_wslmm")
-RequiredStrength = 14
+RequiredStrength = 21
 DamageMin = 3.0
 DamageMax = 13.0
 IsTwoHanded = true

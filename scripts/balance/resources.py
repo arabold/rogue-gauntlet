@@ -203,6 +203,19 @@ class TextResource:
         self._reparse()
         return True
 
+    def unset(self, section: Section, key: str) -> bool:
+        """Remove a one-line property, leaving it at its default; returns whether the file changed."""
+        section = self._current(section)
+        if key not in section.props:
+            return False
+        start, end, _ = section.props[key]
+        if end != start:
+            raise ValueError(f"{self.path}: cannot remove multi-line property {key}")
+        del self.lines[start]
+        self.dirty = True
+        self._reparse()
+        return True
+
     def _current(self, section: Section) -> Section:
         """The live section matching one parsed before earlier edits moved its lines; scene nodes match by name and parent."""
         def key(s: Section):

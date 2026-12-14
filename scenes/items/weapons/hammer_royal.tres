@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_hamrare")
-RequiredStrength = 16
+RequiredStrength = 20
 DamageMin = 5.0
 DamageMax = 13.0
 AttackStyle = &"blunt.1h.chop"

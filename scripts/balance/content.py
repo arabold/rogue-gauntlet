@@ -31,6 +31,7 @@ class Value:
     current: float
     target: float
     exact: bool = False  # counts, such as weights and depths, are off by any difference
+    omitted_at: float | None = None  # derive removes the property instead of writing this value, its default
 
     @property
     def off(self) -> float:
@@ -67,13 +68,14 @@ class Group:
     values: list[Value] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
-    def add(self, item: str, file: R.TextResource, section: R.Section, key: str, target, exact: bool = False):
+    def add(self, item: str, file: R.TextResource, section: R.Section, key: str, target, exact: bool = False,
+            omitted_at: float | None = None):
         if isinstance(target, R.Raw):
             self.values.append(Value(item, file, section, key, R.Raw(file.raw(section, key) or ""), target))
             return
         current = file.get(section, key)
         current = current if isinstance(current, list) else float(current or 0)
-        self.values.append(Value(item, file, section, key, current, target, exact))
+        self.values.append(Value(item, file, section, key, current, target, exact, omitted_at))
 
     def note(self, text: str):
         if text not in self.notes:
@@ -601,12 +603,35 @@ def _missiles(file: R.TextResource, section: R.Section):
     return out
 
 
+REQUIREMENT_KEYS = {"STR": "RequiredStrength", "DEX": "RequiredDexterity", "INT": "RequiredIntelligence"}
+
+
+def _add_requirements(g: Group, label: str, f: R.TextResource, s: R.Section, needs: dict[str, int]):
+    """Writes what an item asks per attribute (REQUIREMENTS), leaving out what it does not ask."""
+    for attr, key in REQUIREMENT_KEYS.items():
+        g.add(label, f, s, key, needs.get(attr, 0), exact=True, omitted_at=0)
+
+
+def item_needs(f: R.TextResource, s: R.Section) -> dict[str, int]:
+    """What a weapon, armor piece or shield asks per attribute (REQUIREMENTS); nothing for other items."""
+    tier = int(f.get(s, "Tier", 1))
+    if f.script_class in WEAPON_CLASSES and (kind := weapon_kind(f, s)):
+        return M.requirements(M.weapon_family(kind, weapon_base(f)), tier, grade(f)[1])
+    if f.script_class == "Armor" and (slot := SLOT_FLAGS.get(f.get(s, "ValidSlots", 0))):
+        return M.requirements("shield" if slot == "shield" else _weight(f, s), tier)
+    return {}
+
+
+def _shown_needs(needs: dict[str, int]) -> str:
+    return " ".join(f"{attr} {value}" for attr, value in needs.items())
+
+
 def weapons(match=None) -> Group:
     """
     Each weapon's damage range and timing: its kind's at its tier's curve, through its base's grade (GRADES), which
     trades hit size for speed at the same damage a second.
     """
-    g = Group("Weapons", headers=["weapon", "kind", "tier", "grade", "damage", "derived", "seconds", "derived"])
+    g = Group("Weapons", headers=["weapon", "kind", "tier", "grade", "damage", "derived", "seconds", "derived", "requires"])
     bases = set()
     for path in sorted(R.ROOT.glob("scenes/items/weapons/**/*.tres")):
         if not _selected(path, match):
@@ -634,6 +659,8 @@ def weapons(match=None) -> Group:
         cycle = w["cycle"] / speed
         perform = round((cycle - fixed) / (refire or 1.0) / duration_scale, 2)
         label = f"{name} (T{tier})"
+        needs = M.requirements(M.weapon_family(kind, weapon_base(f)), tier, power)
+        _add_requirements(g, label, f, s, needs)
         g.add(label, f, s, "DamageMin", lo)
         g.add(label, f, s, "DamageMax", hi)
         g.add(label, f, s, "PerformDuration", perform)
@@ -654,7 +681,8 @@ def weapons(match=None) -> Group:
             g.note(f"{name}: IsTwoHanded disagrees with the model's {kind} ({w['hands']} hands)")
         g.rows.append([name, kind, tier, f"{speed:g}x{power:g}" if (speed, power) != (1.0, 1.0) else "",
                        f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
-                       f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{cycle:.2f}"])
+                       f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{cycle:.2f}",
+                       _shown_needs(needs)])
     for base in sorted(set(P.GRADES) - bases) if match is None else []:
         g.note(f"params.GRADES grades {base}, which no weapon file is named after")
     return g
@@ -726,7 +754,7 @@ def _weight(file: R.TextResource, section: R.Section) -> str:
 
 def armor(match=None) -> Group:
     """Body armor and helmets by slot, weight and tier; shields by tier. Body armor also gets its weight's speed."""
-    g = Group("Armor", headers=["armor", "slot", "weight", "tier", "armor", "derived"])
+    g = Group("Armor", headers=["armor", "slot", "weight", "tier", "armor", "derived", "requires"])
     authored = R.script_default(HURTBOX, "MinimumDamage")
     if abs(authored - P.ARMOR["minimum"]) > 1e-6:
         g.note(f"HurtBoxComponent.MinimumDamage is {authored:g}; params.ARMOR['minimum'] is {P.ARMOR['minimum']:g}")
@@ -746,10 +774,12 @@ def armor(match=None) -> Group:
         weight = "medium" if slot == "shield" else _weight(f, s)
         target = max(1, round(M.slot_armor(slot, weight, M.tier_depth(tier), found=False)))
         g.add(f"{name} (T{tier})", f, s, "ArmorPoints", target)
+        needs = M.requirements("shield" if slot == "shield" else weight, tier)
+        _add_requirements(g, f"{name} (T{tier})", f, s, needs)
         if slot == "body":
             g.add(f"{name} (T{tier})", f, s, "SpeedModifier", P.GEAR["weight"][weight]["speed"])
             g.add(f"{name} (T{tier})", f, s, "DodgeDistanceModifier", P.GEAR["weight"][weight]["dodge"])
-        g.rows.append([name, slot, "" if slot == "shield" else weight, tier, f.get(s, "ArmorPoints"), target])
+        g.rows.append([name, slot, "" if slot == "shield" else weight, tier, f.get(s, "ArmorPoints"), target, _shown_needs(needs)])
     return g
 
 
@@ -769,6 +799,20 @@ def _profile_values(cls: dict) -> dict:
             "CritChancePerDexterity": M._profile(cls, "crit_per_dex"),
             "StrengthPerLevel": growth["STR"], "DexterityPerLevel": growth["DEX"],
             "VitalityPerLevel": growth["VIT"], "IntelligencePerLevel": growth["INT"]}
+
+
+def _kit_misses(file: R.TextResource, section: R.Section, cls: dict) -> list[str]:
+    """The class's starting items that ask more than it has at level 1, with what each asks."""
+    misses = []
+    for ref in file.get(section, "StartingItems", []):
+        sf, slot = file.follow(ref)
+        item = sf.get(slot, "Item")
+        if isinstance(item, R.Ref):
+            itf, it = sf.follow(item)
+            needs = item_needs(itf, it)
+            if any(cls["attrs"][attr] < value for attr, value in needs.items()):
+                misses.append(f"{itf.get(it, 'Name') or itf.path.stem} ({_shown_needs(needs)})")
+    return misses
 
 
 def _kit_kinds(file: R.TextResource, section: R.Section) -> set[str]:
@@ -831,6 +875,8 @@ def classes(match=None) -> Group:
         pf, p = f.follow(f.get(s, "StatProfile"))
         for key, value in _profile_values(cls).items():
             g.add(f"{name} profile", pf, p, key, value)
+        if misses := _kit_misses(f, s, cls):
+            g.note(f"{name}: starts with gear it cannot handle: {', '.join(misses)}")
         kinds = _kit_kinds(f, s)
         expected = {cls.get("starter", cls["weapon"])} | ({cls["opener"]} if "opener" in cls else set())
         if not expected <= kinds:

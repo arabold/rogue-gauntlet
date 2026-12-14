@@ -1,6 +1,6 @@
 # Gear requirements and weapon speed
 
-Status: slice 1 (speed) done 2026-12-14; slices 2–4 not started. This plan makes weapon choice more than a damage comparison: an item asks for attributes, an item the hero cannot handle does its job worse, and weapons differ in speed. It answers the roadmap's [gear requirements](../development-roadmap.md) entry and builds on [stats and itemization](../stats-and-itemization.md), [weapon attacks](../weapon-attack-system.md), [character classes](../character-classes.md) and the [balance model](../balance-model.md#gear).
+Status: slice 1 (speed) and slice 2 (requirements) done 2026-12-14; slices 3–4 not started. This plan makes weapon choice more than a damage comparison: an item asks for attributes, an item the hero cannot handle does its job worse, and weapons differ in speed. It answers the roadmap's [gear requirements](../development-roadmap.md) entry and builds on [stats and itemization](../stats-and-itemization.md), [weapon attacks](../weapon-attack-system.md), [character classes](../character-classes.md) and the [balance model](../balance-model.md#gear).
 
 ## Today
 
@@ -29,7 +29,7 @@ Status: slice 1 (speed) done 2026-12-14; slices 2–4 not started. This plan mak
 | Body armor, helmet, shield | The wearer moves 20% slower |
 
 - **Spells pay twice on purpose.** A spell's power follows its focus, so a strong staff in the wrong hands, such as a quickly levelled Barbarian with a tier 5 staff, would otherwise outclass its own weapon. Weaker and dearer spells keep it from paying off.
-- **Slowdowns add up.** Movement penalties add to each other and to body armor's own weight (heavy −15%, light +5%) in the stat sheet's percent sum. Gear alone slows the hero by at most 85% (heavy armor 15%, the heaviest shield 10%, three unmet pieces 60%), so it can never reach zero; instead, when gear's slowdowns reach 75% the hero is rooted, as by the lichen's root (`MovementComponent.IsRooted`): no walking or dodging, while turning, attacks, guards and items still work. Heavy armor with body, helmet and shield all unmet does it, a Mage in full plate. The log says why: "Your gear is too heavy: you cannot move."
+- **Slowdowns add up.** Movement penalties add to each other and to body armor's own weight (heavy −15%, light +5%) in the stat sheet's percent sum. Gear alone slows the hero by at most 90% (heavy armor 15%, the tower shield 15%, three unmet pieces 60%), so it can never reach zero; instead, when gear's slowdowns reach 75% the hero is rooted, as by the lichen's root (`MovementComponent.IsRooted`): no walking or dodging, while turning, attacks, guards and items still work. Heavy armor with body, helmet and shield all unmet does it, a Mage in full plate. The log says why: "Your gear is too heavy: you cannot move."
 - **Penalties stay on their item.** A paired off-hand weapon the hero cannot handle adds 20% less damage, and the main weapon still sets the pace. An off-hand wand's spells cost more; the main hand's do not.
 - **Attributes from everything but the item itself.** An item's requirement is checked against the hero's attributes as they stand (levels, potions, buffs, curses and every other worn item's bonuses) without that item's own bonuses. A ring of Strength can carry a heavy axe; an axe "of the Ox" cannot carry itself. Penalties never change attributes, so the check has no loop: two items whose bonuses meet each other's requirements both count as met.
 - **The check is live.** A level, a potion, a buff running out, a revealed curse or another item coming off can change it mid-fight; the log says so ("The Great Axe feels light in your hands now", "The Great Axe is too heavy for you").
@@ -160,10 +160,10 @@ public float ManaCostScale(MagicStaff focus);
 // ResolveAttack(weapon, offhand) folds the damage penalty into each hand's share.
 // Speed adds -Penalty per unmet worn armor piece to the percent sum; gear's slowdowns of 75% or more root the hero.
 
-public readonly record struct RequirementShortfall(StatType Attribute, int Required, float Have);
+public readonly record struct RequirementShortfall(StatType Attribute, int Required, int Have);
 
 // StatModifierLedger
-public float Resolve(StatType stat, float baseValue, Weapon weapon = null, object excluding = null);
+public float Resolve(StatType stat, float baseValue, Weapon weapon = null, object excluding = null, float extraPercent = 0);
 ```
 
 Where penalties take hold:
@@ -173,7 +173,7 @@ Where penalties take hold:
 - `MeetsRequirements` compares each attribute rounded down; the Gear tab's `AttributeReadout` shows attributes and their bonuses rounded down too (today it rounds to nearest), with the inventory rework.
 - `PlayerStatsController.SyncStats`, on every stats change:
   1. pushes `Stats.Speed` to movement as today;
-  2. while gear's slowdowns (armor weight and unmet pieces) reach `root_slowdown`, holds a Rooted state with an "overburdened" look (a `LastingEffect` of 0 seconds, held by its source), and drops it when they fall below;
+  2. while gear's slowdowns (armor weight and unmet pieces) reach `root_slowdown`, roots the hero through movement's status speed factor (as a root does), with a status line, and frees it when they fall below; the hero shows no look of its own for it;
   3. compares each worn item's status with the last sync and emits `SignalBus.EmitEquipmentRequirementChanged(player, item, met)` for each change; `GameNarrator` logs it. Equipping an unmet item logs its warning after the equip line, as a curse does.
 
 ### Interface
@@ -186,15 +186,15 @@ The inventory is being reworked separately, so this plan leaves the run menu, `I
 
 ## Balance model
 
-- `model.expected_weapon` scores every found weapon by damage per second after the class's expected attributes, the requirement penalty and the base's grade, replacing `CLASSES[...]["uses"]`. Expected attributes are the baselines' own: levels, potions and half a ring of the class's own attribute; affix attributes are left out, which leans conservative.
-- Expected armor stays the class's weight; where the class falls short of it (the Mage in anything but light), the model counts the penalty.
+- `model.expected_weapon` counts each found weapon the class cannot handle at the penalty's cost (hit and rate), through the supply's tier and base. It keeps `CLASSES[...]["uses"]` as the kinds a class's fight plays rather than scoring every weapon by damage a second, as the model has one fight per kind. Expected attributes are the baselines' own: levels, potions and half a ring of the class's own attribute; affix attributes are left out, which leans conservative.
+- Expected armor stays the class's weight, which each class meets; an armor piece or shield a build cannot handle (the shield Mage) slows it, and an off-hand wand it cannot handle raises its spell's cost.
 - `audit` flags requirements off the derivation.
 - Rerun `parity` and `survival`; refit the staff for the wand/staff split.
 
 ## Slices
 
 1. **Speed** (done). The wand/staff split, `GRADES` with `power` 1 (quick 1.1–1.15, slow 0.85–0.9, wooden weapons ungraded) and ten tier variants that reuse their bases' models and names: they fill the kinds' empty tiers (a Heavy Sledge and a Steel Spear at tier 1, Steel Spear at 3, Storm Trident at 4) and carry graded bases to other tiers (Stiletto 4, Heavy Hunting Dirk 5, Steel Saber 4, Executioner's Gilded Hatchet 3, Steel Cudgel 4, Curved Greatblade 2). The weapon supply counts a graded hit at its kind's rate and was re-measured (the last measurement predated a fortnight of loot changes, so monsters were re-derived on it, most losing about a tenth of their health), and the staff is refit to it. Save version 173.
-2. **Requirements and the 20% rule.** The class retune, the three requirements on `EquipableItem` written by derive (the hand-set `RequiredStrength` values go), the evaluation on `PlayerStats`, every penalty above, rooting under heavy unmet gear, the log lines, and the model's expected weapon. Tests: an unmet weapon's swing takes 1.25 times as long and hits 20% less; another item's bonus lifts the penalty and the item's own does not; unmet armor pieces add up until the hero cannot walk or dodge but still attacks; an unmet focus's spells cost 20% more. Bump the save version.
+2. **Requirements and the 20% rule** (done). The class retune, the three requirements on `EquipableItem` written by derive (the hand-set `RequiredStrength` values go), the evaluation on `PlayerStats`, every penalty above, rooting under heavy unmet gear, the log lines, and the model's expected weapon. Tests: an unmet weapon's swing takes 1.25 times as long and hits 20% less; another item's bonus lifts the penalty and the item's own does not; unmet armor pieces add up until the hero cannot walk or dodge but still attacks; an unmet focus's spells cost 20% more. Save version 174.
 3. **Grades off the curve.** `power` above and below 1 with its points, magic robes, the model's grades and a playtest.
 4. **Item lines,** after the inventory rework merges: speed classes, requirements and Gear marks.
 

@@ -22,6 +22,7 @@ public partial class GameNarrator : Node
 				bus.ItemIdentityRevealed += OnItemIdentityRevealed;
 				bus.ItemEquipped += OnItemEquipped;
 				bus.ItemUnequipped += OnItemUnequipped;
+				bus.EquipmentRequirementChanged += OnEquipmentRequirementChanged;
 				bus.ItemDropped += OnItemDropped;
 				bus.ItemPickedUp += OnItemPickedUp;
 				bus.ItemStolen += OnItemStolen;
@@ -41,6 +42,7 @@ public partial class GameNarrator : Node
 				bus.ItemIdentityRevealed -= OnItemIdentityRevealed;
 				bus.ItemEquipped -= OnItemEquipped;
 				bus.ItemUnequipped -= OnItemUnequipped;
+				bus.EquipmentRequirementChanged -= OnEquipmentRequirementChanged;
 				bus.ItemDropped -= OnItemDropped;
 				bus.ItemPickedUp -= OnItemPickedUp;
 				bus.ItemStolen -= OnItemStolen;
@@ -134,6 +136,39 @@ public partial class GameNarrator : Node
 	{
 		GameLog.Player($"[b]{disguisedName}[/b] is [b]{trueName}[/b]", LogSeverity.Discovery);
 	}
+
+	/// <summary>
+	/// A worn item the hero came to handle, or one it cannot: what it asks for and the word that fits its first missing
+	/// attribute, too heavy for Strength, too unwieldy for Dexterity, beyond the hero's skill for Intelligence.
+	/// </summary>
+	private void OnEquipmentRequirementChanged(Player player, EquipableItem item, bool met)
+	{
+		if (item == null) return;
+		string name = ItemIdentity.ResolveDisplayName(item);
+		if (met)
+		{
+			GameLog.Player($"You can handle [b]{name}[/b] now", LogSeverity.Equipment);
+			return;
+		}
+		RequirementShortfall[] shortfalls = player?.Stats?.Shortfalls(item) ?? [];
+		if (shortfalls.Length == 0) return;
+		string verdict = shortfalls[0].Attribute switch
+		{
+			StatType.Strength => "is too heavy for you",
+			StatType.Dexterity => "is too unwieldy for you",
+			_ => "is beyond your skill",
+		};
+		string needs = string.Join(" and ", shortfalls.Select(s => $"{s.Required} {AttributeName(s.Attribute)}"));
+		GameLog.Player($"[b]{name}[/b] {verdict}: it needs {needs}", LogSeverity.Warning);
+	}
+
+	private static string AttributeName(StatType attribute) => attribute switch
+	{
+		StatType.Strength => "Strength",
+		StatType.Dexterity => "Dexterity",
+		StatType.Intelligence => "Intelligence",
+		_ => attribute.ToString(),
+	};
 
 	private void OnItemEquipped(Player player, EquipableItem item)
 	{

@@ -21,4 +21,5 @@ IsStackable = false
 IsQuestItem = false
 ArmorPoints = 6
 DodgeDistanceModifier = 0.67
+RequiredStrength = 16
 metadata/_custom_type_script = ExtResource("script")

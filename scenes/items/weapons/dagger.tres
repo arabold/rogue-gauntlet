@@ -11,7 +11,6 @@
 
 [resource]
 script = ExtResource("2_r05mt")
-RequiredStrength = 10
 DamageMin = 2.0
 DamageMax = 3.0
 AttackStyle = &"dagger.1h.thrust"
@@ -27,4 +26,5 @@ RollTable = ExtResource("roll_table")
 Name = "Dagger"
 Scene = ExtResource("1_xjf30")
 Value = 200
+RequiredDexterity = 10
 metadata/_custom_type_script = ExtResource("2_r05mt")

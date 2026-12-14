@@ -161,6 +161,8 @@ public partial class PlayerAttackController : AttackController
 			duration = isSpecial ? (weapon?.SecondaryPerformDuration ?? 0.9) : (weapon?.PerformDuration ?? 0.5);
 		}
 		duration *= step?.DurationScale ?? 1;
+		// A weapon the hero cannot handle swings slower; the clip and its contact window stretch with the duration.
+		duration /= Player?.Stats?.AttackRate(weapon) ?? 1;
 		var contact = ResolveMeleeContact(weapon, isSpecial);
 		if (!TryPrepareAttack(definition, style, duration, out attack, contact)) return false;
 		if (weapon?.HitEffects is { Length: > 0 } weaponEffects)
@@ -308,7 +310,7 @@ public partial class PlayerAttackController : AttackController
 		if (weapon != null)
 		{
 			def.AttackStyle = isSpecial ? weapon.GetEffectiveSecondaryStyle() : weapon.AttackStyle;
-			float duration = isSpecial ? weapon.SecondaryPerformDuration : weapon.PerformDuration;
+			float duration = (isSpecial ? weapon.SecondaryPerformDuration : weapon.PerformDuration) / (Player?.Stats?.AttackRate(weapon) ?? 1);
 			def.HitWindowStart = (isSpecial ? 0.25f : 0.3f) * duration;
 			def.HitWindowEnd = (isSpecial ? 0.75f : 0.7f) * duration;
 			def.Range = weapon is RangedWeapon ranged ? ranged.Range : 20.0f;

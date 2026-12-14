@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_nvcxl")
-RequiredStrength = 10
+RequiredStrength = 9
 DamageMin = 2.0
 DamageMax = 5.0
 AttackStyle = &"axe.1h.chop"

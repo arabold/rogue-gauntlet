@@ -25,4 +25,5 @@ Tier = 4
 Name = "Steel Cudgel"
 Scene = ExtResource("scene")
 Value = 800
+RequiredStrength = 20
 metadata/_custom_type_script = ExtResource("script")

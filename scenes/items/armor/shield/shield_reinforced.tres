@@ -7,7 +7,7 @@
 
 [resource]
 script = ExtResource("2_shieldunc")
-RequiredStrength = 12
+RequiredStrength = 13
 ArmorPoints = 3
 SpeedModifier = 0.97
 ValidSlots = 512

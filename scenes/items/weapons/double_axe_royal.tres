@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_axedblrare")
-RequiredStrength = 23
+RequiredStrength = 30
 DamageMin = 6
 DamageMax = 24
 IsTwoHanded = true

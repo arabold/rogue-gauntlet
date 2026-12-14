@@ -27,4 +27,5 @@ Tier = 2
 Name = "Curved Greatblade"
 Scene = ExtResource("1_scene")
 Value = 400
+RequiredStrength = 17
 metadata/_custom_type_script = ExtResource("2_script")

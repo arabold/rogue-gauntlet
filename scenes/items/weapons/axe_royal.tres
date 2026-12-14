@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_axerare")
-RequiredStrength = 17
+RequiredStrength = 20
 DamageMin = 5.0
 DamageMax = 11.0
 AttackStyle = &"axe.1h.chop"

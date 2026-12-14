@@ -9,7 +9,6 @@
 [resource]
 script = ExtResource("2_hepbj")
 ProjectileSpeed = 24.0
-RequiredStrength = 12
 DamageMin = 5.0
 DamageMax = 12
 IsTwoHanded = true
@@ -24,4 +23,5 @@ Tier = 3
 Name = "Large Crossbow"
 Scene = ExtResource("1_0l2f5")
 Value = 600
+RequiredDexterity = 20
 metadata/_custom_type_script = ExtResource("2_hepbj")
