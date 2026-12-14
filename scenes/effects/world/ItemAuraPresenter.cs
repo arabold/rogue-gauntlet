@@ -2,7 +2,8 @@ using Godot;
 
 /// <summary>
 /// Decorates an item's exact runtime model with the aura its first matching rule picks, without replacing its
-/// materials: a known curse before a spell weapon's element. Item changes swap or end the aura.
+/// materials: a known curse before a spell weapon's element, then the element of magic Detect Magic sensed. Item changes
+/// swap or end the aura.
 /// </summary>
 [GlobalClass]
 public partial class ItemAuraPresenter : Node3D
@@ -13,16 +14,16 @@ public partial class ItemAuraPresenter : Node3D
 	/// <summary>Asked in order; the first aura wins.</summary>
 	[Export] public ItemAuraRule[] Rules { get; set; } = [];
 	[Export] public uint CosmeticSeed { get; set; } = 271;
-	private EquipableItem _item;
+	private Item _item;
 	private WorldEffectHost _actor;
 	private Node3D _model;
 	private WorldEffectDefinition _active;
 
-	public EquipableItem Item => _item;
+	public Item Item => _item;
 	public WorldEffectDefinition ActiveEffect => _active;
 
 	/// <summary>Initialize before adding to the model tree. The presenter lifetime follows that model.</summary>
-	public void Initialize(EquipableItem item, Node3D model, WorldEffectHost actor = null)
+	public void Initialize(Item item, Node3D model, WorldEffectHost actor = null)
 	{ _item = item; _model = model; _actor = actor; }
 	public override void _Ready()
 	{

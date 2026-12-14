@@ -164,9 +164,10 @@ public partial class SpellWandTest
 		AssertArray(TooltipLines(wand, player))
 			.Contains("Fireball (Level 1)", $"{wand.BoundSpell.ManaCost(1):0} mana per cast", SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
 
-		// A staff in the backpack quotes the damage it deals once it replaces the wand.
+		// A staff in the backpack quotes the damage it deals once it replaces the wand, its spell once known.
 		var staff = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
 		AssertBool(player.Inventory.TryAdd(staff).Success).IsTrue();
+		GameSession.Instance.Run.Identification.Identify(staff.Crystal.TypeId);
 		var quoted = TooltipLines(staff, player);
 		AssertArray(quoted).Contains("Chain Lightning (Level 4)", $"{staff.BoundSpell.ManaCost(4):0} mana per cast");
 		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, staff)), EquipmentSlot.WeaponHand);
@@ -339,7 +340,7 @@ public partial class SpellWandTest
 		var sameSpell = Pack(ItemFactory.Create(iceLance));
 		AssertBool(player.InventoryController.TryLoad(sameSpell).Success).IsTrue();
 		AssertString(((SpellCrystal)sameSpell.Item).Spell.DisplayName).IsEqual("Ice Lance");
-		inventory.ChangeItem(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
+		inventory.ChangeItem<EquipableItem>(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
 		AssertObject(player.InventoryController.TryLoad(crystalSlot).Failure).IsEqual(ItemFailure.Cursed);
 		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");

@@ -22,9 +22,13 @@ public static class ItemSaveCodec
 			data.MagnitudeScale = equipment.MagnitudeScale;
 			data.QualityAdjective = equipment.QualityAdjective;
 			data.AttributesKnown = equipment.AttributesKnown;
-			data.CursePenalty = CaptureModifiers(equipment.CursePenalty);
-			data.CurseStatusKnown = equipment.CurseStatusKnown;
+			data.MagicSensed = equipment.MagicSensed;
 			data.Affixes = CaptureAffixes(equipment.Affixes);
+		}
+		if (item is ICursable cursable)
+		{
+			data.CursePenalty = CaptureModifiers(cursable.CursePenalty);
+			data.CurseStatusKnown = cursable.CurseStatusKnown;
 		}
 		if (item is MagicStaff staff) data.CrystalPath = staff.Crystal?.ResourcePath ?? "";
 		return data;
@@ -45,9 +49,13 @@ public static class ItemSaveCodec
 			equipment.MagnitudeScale = data.MagnitudeScale;
 			equipment.QualityAdjective = data.QualityAdjective ?? "";
 			equipment.AttributesKnown = data.AttributesKnown;
-			equipment.CursePenalty = BuildModifiers(data.CursePenalty);
-			equipment.CurseStatusKnown = data.CurseStatusKnown;
+			equipment.MagicSensed = data.MagicSensed;
 			equipment.Affixes = BuildAffixes(data.Affixes);
+		}
+		if (item is ICursable cursable)
+		{
+			cursable.CursePenalty = BuildModifiers(data.CursePenalty);
+			cursable.CurseStatusKnown = data.CurseStatusKnown;
 		}
 		if (item is MagicStaff staff) staff.Crystal = RestoreCrystal(data.CrystalPath, staff);
 		if (item is FoodItem food)

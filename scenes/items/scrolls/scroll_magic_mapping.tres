@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Scroll" format=3]
+
+[ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
+[ext_resource type="Script" path="res://scenes/items/scrolls/MagicMappingScrollEffect.cs" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_mapping"]
+script = ExtResource("2_effect")
+Message = "A map of this floor unfolds in your mind."
+
+[resource]
+script = ExtResource("1_scroll")
+Effect = SubResource("Resource_mapping")
+TypeId = "scroll.magic_mapping"
+IdentityCategory = "scroll"
+TrueName = "Scroll of Magic Mapping"
+UnidentifiedNameTemplate = "scroll labeled {descriptor}"
+Name = "Scroll of Magic Mapping"
+Value = 125
+IsStackable = true
+MaxStackSize = 20
+metadata/_custom_type_script = ExtResource("1_scroll")

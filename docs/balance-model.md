@@ -103,28 +103,39 @@ class follows the same curves:
 - **Supplies:** healing potions heal fixed points, so a size is worth less as the hero grows and the next size takes
   over: each size heals a set share of the expected hero's health where it arrives (`SUPPLY["potion_sizes"]`), and
   small ones stop once large ones are near. The hero finds about half a healing potion per floor early, rising to one
-  late, as measured with `supply`. Healing potions are only about a quarter of the potions found, so their bottle
+  late, as measured with `supply`. Healing potions are only about three in ten of the potions found, so their bottle
   stays a guess until one is drunk or identified. Food heals a little by its portion (small: fruit and drinks; medium:
-  bread and cheese; large: meat), about one per floor; health fountains give a few full heals per run. Health never
-  regenerates on its own. The model starts every class without potions (`starting_potions`); in the game only the Mage
-  packs one.
-- **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 10 s: a poison potion
+  bread and cheese; large: meat), about 1.3 a floor in the Garrison and two deeper down, as measured with `supply`;
+  health fountains give a few full heals per run. Health never regenerates on its own. The model starts every class
+  without potions (`starting_potions`); in the game only the Mage packs one.
+- **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 20 s: a poison potion
   takes half of what the healing potion of its size gives, spoiled food twice what its portion heals, so a bad bite
   costs more than a good one gives. Food heals without curing; the healing that cures afflictions is listed under
-  [status conditions](stats-and-itemization.md#buffs-and-status-conditions). Blindness and confusion last long
-  enough by potion size that a pack finds the hero before they pass (Rogue blinds for hundreds of turns and confuses for
-  about twenty). The survival simulation does not charge them yet.
+  [status conditions](stats-and-itemization.md#buffs-and-status-conditions). A hero can wait out any timer in a
+  cleared room, and floors bring a fight every 20 to 40 s, so harmful effects last until the next one: poison still
+  ticks there; blindness and confusion (30, 45 or 60 s by potion size) outlast a pack finding the hero; slowness, the
+  most dangerous in a fight, runs 20, 30 or 45 s; and the scroll of weakness 90 s. Rogue blinds for hundreds of turns
+  and confuses for about twenty, but its confusion also turns blows, ours only steering. The survival simulation does
+  not charge the timed effects yet. Harmful potions are about a quarter of the potions
+  found, as in Rogue, NetHack and Shattered Pixel Dungeon (26–28%); the source tables give the weight they would take
+  to scrolls, about one and a half a floor, of which one in ten identifies. Mind Vision, Stone Skin and Detect Magic
+  take their share of the potion weight from the scrolls as well, so healing and attribute potions drop as often as
+  before; the survival simulation uses none of them, nor cursed crystals (a dropped crystal curses at gear's chance and
+  passes the curse to the wand it goes into).
 
 ### Gear
 
 The expected hero wears armor that is on curve for its depth, plus a quality and affix bonus that grows from 0% at
-depth 1 to 25% at depth 24. Its weapon is what the floors actually drop (`model.expected_weapon`): every class starts
-with worn (Poor) weapons at 70% of a tier 1 weapon's damage and wields the expected best of that and the weapons of
-the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included. Each found
-weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so the best
-one beats a damage `x` with chance `1 − exp(−count above x)`. Most floor weapons come from chests and reward rooms, so
-the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until it can expect a
-stronger two-handed weapon than its best one-handed one.
+depth 1 to 25% at depth 24. To make that likely, a floor drops about one and a quarter armor pieces beside one and a
+half weapons, and shields weigh 0.4 in the armor pool, as they fit only one-handed fighters, so body armor and helmets
+make up most of it. Rings and amulets drop about one floor in two, rarer than gear but far commoner than Rogue's or
+Shattered Pixel Dungeon's rings. The hero's weapon is what the floors actually drop (`model.expected_weapon`): every class
+starts with worn (Poor) weapons at 70% of a tier 1 weapon's damage and wields the expected best of that and the
+weapons of the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included.
+Each found weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so
+the best one beats a damage `x` with chance `1 − exp(−count above x)`. Most floor weapons come from chests and reward
+rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until it
+can expect a stronger two-handed weapon than its best one-handed one.
 
 - **Weapons:** the reference one-handed sword's mean hit is `3.7 × 1.05^(depth − 1)`, so a T1 sword rolls 2–5: about
   3× from tier 1 to tier 5, like Shattered Pixel Dungeon's base weapons, with quality and affixes on top as Diablo
@@ -547,7 +558,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight. Attribute potions get their size's points and weight, and drop at every depth.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
   `PoisonEffect`, one per portion: `food_poison_small.tres` to `_large`) its portion's, as `DamagePointsPerTick`,
-  `Duration` and `TicksPerSecond`. Blindness and confusion potions get their size's `Duration`.
+  `Duration` and `TicksPerSecond`. Blindness, confusion, slowness and Mind Vision potions get their size's `Duration`.
 - **Traps:** the spike plate (`SpikeBurst`), each wall launcher (`scenes/props/traps/launchers/`) and each gauntlet
   hazard (a `WallSpout` or `PendulumBlade` scene in `scenes/props/traps/`) get their damage line as `Damage` and
   `DamagePerDepth`; an elemental shot takes the fireball's. The audit notes trap counts, plate trap odds, the gauntlets

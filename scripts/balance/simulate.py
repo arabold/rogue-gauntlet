@@ -594,7 +594,7 @@ def run(name, skill_name, rng):
         sizes = M.potion_sizes_at(d)
         state["potions"] += [M.potion_points(rng.choices(list(sizes), list(sizes.values()))[0])
                              for _ in range(poisson(rng, M.healing_potions(d))) if rng.random() < skill["potion_known"]]
-        food += poisson(rng, P.SUPPLY["food"])
+        food += poisson(rng, M.food_found(d))
         state["bolts"] += poisson(rng, M.bolts_found(d))
         if d in P.SUPPLY["fountain_depths"]:
             state["hp"] = h.hp
@@ -1028,7 +1028,7 @@ def report_supply(depths, seeds, samples, save=False):
         rows.append([depth, f"{items.get('monsters', 0):.1f}", f"{sum(potions.values()):.2f}", f"{M.healing_potions(int(depth)):.2f}",
                      f"{heal:.0%}", f"{M.healing_share(int(depth)):.0%}", f"{attribute:.2f}",
                      f"{M.lerp(s['attribute_potions']['per_floor'], int(depth)):.2f}", f"{items.get('food', 0):.2f}",
-                     f"{s['food']:.2f}", f"{items.get('gold', 0):.0f}", f"{items.get('CrossbowBolt', 0):.1f}",
+                     f"{M.food_found(int(depth)):.2f}", f"{items.get('gold', 0):.0f}", f"{items.get('CrossbowBolt', 0):.1f}",
                      f"{M.bolts_found(int(depth)):.1f}", gear])
     table(["depth", "monsters", "healing potions", "model", "healing", "model", "attribute potions", "model", "food",
            "model", "gold", "bolts", "model",

@@ -33,10 +33,19 @@ public static class LootRoller
 		instance.Affixes = new Godot.Collections.Array<RolledAffix>(
 			count > 0 ? table.RollAffixes(place, count, rng) : System.Array.Empty<RolledAffix>());
 		instance.AttributesKnown = instance.Quality < ItemQuality.Magic;
-		bool isCursed = cursed ?? (instance.AlwaysCursed || rng.Randf() < policy.CurseChance);
-		instance.CursePenalty = isCursed ? RollPenalty(place, rng, policy.CursePenalties) : [];
-		instance.CurseStatusKnown = false;
+		RollCurse(instance, place, rng, policy, cursed ?? (instance.AlwaysCursed ? true : null));
 		instance.RollIntrinsic(place, rng);
+	}
+
+	/// <summary>
+	/// Curses <paramref name="item"/> at the policy's chance, unless <paramref name="cursed"/> decides, with a penalty
+	/// open on the floor at <paramref name="place"/>, and hides whether it is cursed.
+	/// </summary>
+	public static void RollCurse(ICursable item, FloorPlace place, RandomNumberGenerator rng, ItemCreationPolicy policy, bool? cursed = null)
+	{
+		bool isCursed = cursed ?? rng.Randf() < policy.CurseChance;
+		item.CursePenalty = isCursed ? RollPenalty(place, rng, policy.CursePenalties) : [];
+		item.CurseStatusKnown = false;
 	}
 
 	/// <summary>

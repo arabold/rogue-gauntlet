@@ -58,7 +58,7 @@ public partial class ItemSpawnTool : DebugTool
 	/// <summary>Quality forced onto spawned equipment; null rolls it like a drop at the world's depth.</summary>
 	public ItemQuality? Quality { get; set; }
 
-	/// <summary>Whether spawned equipment is cursed, with its curse status still unknown.</summary>
+	/// <summary>Whether spawned equipment and crystals are cursed, with their curse status still unknown.</summary>
 	public bool Cursed { get; set; }
 
 	/// <summary>Where menu spawns go; an arena without an inventory screen equips them.</summary>
@@ -157,6 +157,10 @@ public partial class ItemSpawnTool : DebugTool
 		if (item is MagicStaff staff && crystal != null)
 		{
 			staff.Crystal = crystal;
+		}
+		if (item is SpellCrystal spawnedCrystal && cursed && CreationPolicy != null && Menu?.DebugWorld?.Place is { } crystalPlace)
+		{
+			LootRoller.RollCurse(spawnedCrystal, crystalPlace, rng, CreationPolicy, cursed: true);
 		}
 		return item;
 	}

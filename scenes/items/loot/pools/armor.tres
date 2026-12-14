@@ -47,141 +47,169 @@
 
 [sub_resource type="Resource" id="Entry_shield_aegis_gold"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_aegis_gold")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_buckler_spiked"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_buckler_spiked")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_dragon_scale"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_dragon_scale")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_heater_iron"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_heater_iron")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_heroic_quarters"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_heroic_quarters")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_heroic_sun"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_heroic_sun")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_iron_tower"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_iron_tower")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_kite_crusader"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_kite_crusader")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_round_wood"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_round_wood")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_royal_crown"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_royal_crown")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_royal_lily"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_royal_lily")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_scutum_wood"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_scutum_wood")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_wood_simple"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_wood_simple")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_badge"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_badge")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_badge_color"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_badge_color")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_badge_spikes"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_badge_spikes")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_badge_spikes_red"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_badge_spikes_red")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_common"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_common")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_large_skull"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_large_skull")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_large_spikes"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_large_spikes")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_rare"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_rare")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_round_blue"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_round_blue")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_round_common"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_round_common")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_round_old"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_round_old")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_round_red"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_round_red")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_square"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_square")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_square_red"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_square_red")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_shield_uncommon"]
 script = ExtResource("entry")
+Weight = 0.4
 Item = ExtResource("item_shield_uncommon")
 metadata/_custom_type_script = ExtResource("entry")
 

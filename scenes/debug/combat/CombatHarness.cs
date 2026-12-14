@@ -154,7 +154,7 @@ public partial class CombatHarness : CanvasLayer
 		var entry = Player.Inventory.EquippedItems[EquipmentSlot.WeaponHand];
 		if (entry?.Item is not MagicStaff staff || !staff.CanBind(spell) || ReferenceEquals(staff.BoundSpell, spell)) return true;
 		Player.AttackController.CancelAttack();
-		Player.Inventory.ChangeItem(entry, item => ((MagicStaff)item).Crystal = CrystalOf(staff, spell));
+		Player.Inventory.ChangeItem<MagicStaff>(entry, held => held.Crystal = CrystalOf(staff, spell));
 		return true;
 	}
 
