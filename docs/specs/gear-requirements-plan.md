@@ -1,6 +1,6 @@
 # Gear requirements and weapon speed
 
-Status: proposed (2026-12-14), not started. This plan makes weapon choice more than a damage comparison: an item asks for attributes, an item the hero cannot handle does its job worse, and weapons differ in speed. It answers the roadmap's [gear requirements](../development-roadmap.md) entry and builds on [stats and itemization](../stats-and-itemization.md), [weapon attacks](../weapon-attack-system.md), [character classes](../character-classes.md) and the [balance model](../balance-model.md#gear).
+Status: slice 1 (speed) done 2026-12-14; slices 2–4 not started. This plan makes weapon choice more than a damage comparison: an item asks for attributes, an item the hero cannot handle does its job worse, and weapons differ in speed. It answers the roadmap's [gear requirements](../development-roadmap.md) entry and builds on [stats and itemization](../stats-and-itemization.md), [weapon attacks](../weapon-attack-system.md), [character classes](../character-classes.md) and the [balance model](../balance-model.md#gear).
 
 ## Today
 
@@ -112,7 +112,7 @@ A home class without its ring falls 1–3 short of its own family's baselines fr
 ## Speed
 
 - **Kinds set the base.** `WEAPONS`' `cycle` stays the kind's speed.
-- **Wands fast, staves slow.** A wand fires about every 0.5 s, a staff about every 0.75 s with a much bigger volley, still worth `staff`'s premium over a wand for its two hands. A dart refills mana per hit, so a wand refills mana faster and a staff hits harder: the sustained caster and the burst caster.
+- **Wands fast, staves slow.** A wand fires every 0.5 s and a staff every 0.75 s, at the same missile damage a second per point of hit: a wand's darts carry 0.2 of its hit, a staff's 0.3. Spells scale off the focus's hit, so the wand keeps its spells and its missiles' damage while its darts refill mana half again as fast as a staff's, and the staff's hit (1.2 of a wand's, was 1.1) is its premium for two hands: the sustained caster and the burst caster. Changing the hit instead would have repriced every spell.
 - **Grades per base.** A base item carries a grade: `speed`, its attacks per second over its kind's, and `power`, its damage per second over its tier's curve. Most bases keep `power` near 1 and trade speed for hit size (a stiletto quicker and lighter than a dagger). Some run above or below the curve, a fast, strong one asking more and a slow, weak one less. Nothing flags them; quality and affixes move them further.
 - **Grades belong to the base, numbers to the tier.** Weapons reuse their models across tiers as armor does (`steel_plate_t2.tres` beside `steel_plate.tres`): the same model and name at another tier, with that tier's numbers and requirements. A Stiletto is quick at every tier.
 - **Fast and slow both pay.** At equal damage per second, fast weapons commit for less time (the dodge comes sooner) and suit swarmers; slow ones cut through armor and break poise sooner, and suit brutes. The model already prices armor and poise; the shorter commitment is unmodeled.
@@ -193,7 +193,7 @@ The inventory is being reworked separately, so this plan leaves the run menu, `I
 
 ## Slices
 
-1. **Speed.** The wand/staff split, grades with `power` 1 and tier variants of weapon bases that reuse their models. Parity holds by construction; the staff is refit. Bump `SaveGame.CurrentVersion`.
+1. **Speed** (done). The wand/staff split, `GRADES` with `power` 1 (quick 1.1–1.15, slow 0.85–0.9, wooden weapons ungraded) and ten tier variants that reuse their bases' models and names: they fill the kinds' empty tiers (a Heavy Sledge and a Steel Spear at tier 1, Steel Spear at 3, Storm Trident at 4) and carry graded bases to other tiers (Stiletto 4, Heavy Hunting Dirk 5, Steel Saber 4, Executioner's Gilded Hatchet 3, Steel Cudgel 4, Curved Greatblade 2). The weapon supply counts a graded hit at its kind's rate and was re-measured (the last measurement predated a fortnight of loot changes, so monsters were re-derived on it, most losing about a tenth of their health), and the staff is refit to it. Save version 173.
 2. **Requirements and the 20% rule.** The class retune, the three requirements on `EquipableItem` written by derive (the hand-set `RequiredStrength` values go), the evaluation on `PlayerStats`, every penalty above, rooting under heavy unmet gear, the log lines, and the model's expected weapon. Tests: an unmet weapon's swing takes 1.25 times as long and hits 20% less; another item's bonus lifts the penalty and the item's own does not; unmet armor pieces add up until the hero cannot walk or dodge but still attacks; an unmet focus's spells cost 20% more. Bump the save version.
 3. **Grades off the curve.** `power` above and below 1 with its points, magic robes, the model's grades and a playtest.
 4. **Item lines,** after the inventory rework merges: speed classes, requirements and Gear marks.

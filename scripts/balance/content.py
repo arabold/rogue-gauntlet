@@ -555,6 +555,17 @@ def weapon_kind(file: R.TextResource, section: R.Section) -> str | None:
     return next((kind for prefix, kind in STYLE_KINDS.items() if style.startswith(prefix)), None)
 
 
+def weapon_base(file: R.TextResource) -> str:
+    """A weapon's base: its file stem without a tier variant's `_t<tier>` suffix, which names its grade (GRADES)."""
+    return re.sub(r"_t\d$", "", file.path.stem)
+
+
+def grade(file: R.TextResource) -> tuple[float, float]:
+    """(speed, power) of a weapon's base (params.GRADES), 1 where none is set."""
+    g = P.GRADES.get(weapon_base(file), {})
+    return g.get("speed", 1.0), g.get("power", 1.0)
+
+
 def _is_wooden(file: R.TextResource, section: R.Section) -> bool:
     """Whether a weapon rolls on the wooden weapon table."""
     table = file.get(section, "RollTable")
@@ -591,7 +602,12 @@ def _missiles(file: R.TextResource, section: R.Section):
 
 
 def weapons(match=None) -> Group:
-    g = Group("Weapons", headers=["weapon", "kind", "tier", "damage", "derived", "seconds", "derived"])
+    """
+    Each weapon's damage range and timing: its kind's at its tier's curve, through its base's grade (GRADES), which
+    trades hit size for speed at the same damage a second.
+    """
+    g = Group("Weapons", headers=["weapon", "kind", "tier", "grade", "damage", "derived", "seconds", "derived"])
+    bases = set()
     for path in sorted(R.ROOT.glob("scenes/items/weapons/**/*.tres")):
         if not _selected(path, match):
             continue
@@ -605,23 +621,27 @@ def weapons(match=None) -> Group:
             g.note(f"{name}: attack style {f.get(s, 'AttackStyle')!r} matches no weapon kind in params.WEAPONS")
             continue
         tier, w = int(f.get(s, "Tier", 1)), P.WEAPONS[kind]
+        bases.add(weapon_base(f))
+        speed, power = grade(f)
         damage_scale, duration_scale = combo_scales(f, s)
         material = P.GEAR["wooden"] if _is_wooden(f, s) and not w.get("ranged") else 1.0
-        mean = M.reference_weapon_hit(M.tier_depth(tier)) * w["hit"] * material / damage_scale
+        per_hit = material * power / speed  # a graded base's hit at the same damage a second, times its power
+        mean = M.reference_weapon_hit(M.tier_depth(tier)) * w["hit"] * per_hit / damage_scale
         lo, hi = (snap(x, 1, 1) for x in M.spread_range(mean, M.weapon_spread(kind)))  # whole points, as players read them
         # A weapon that holds its aim refires before its shot ends and skips its raise (the delay) between shots.
         refire = w.get("refire")
         fixed = 0.0 if refire else f.get(s, "Delay", 0.0)
-        perform = round((w["cycle"] - fixed) / (refire or 1.0) / duration_scale, 2)
+        cycle = w["cycle"] / speed
+        perform = round((cycle - fixed) / (refire or 1.0) / duration_scale, 2)
         label = f"{name} (T{tier})"
         g.add(label, f, s, "DamageMin", lo)
         g.add(label, f, s, "DamageMax", hi)
         g.add(label, f, s, "PerformDuration", perform)
-        g.add(label, f, s, "PoiseDamage", M.weapon_poise(kind, material))
-        g.add(label, f, s, "Knockback", P.POISE["knockback"].get(kind, 0.0) * material)
+        g.add(label, f, s, "PoiseDamage", M.weapon_poise(kind, per_hit))
+        g.add(label, f, s, "Knockback", round(P.POISE["knockback"].get(kind, 0.0) * per_hit, 2))
         if not w.get("ranged"):
-            # The heavy attack takes HEAVY's `swings` of the kind's swings, its delay included.
-            heavy = M.heavy_seconds(kind) - f.get(s, "SecondaryDelay", 0.0)
+            # The heavy attack takes HEAVY's `swings` of the base's swings, its delay included.
+            heavy = M.heavy_seconds(kind) / speed - f.get(s, "SecondaryDelay", 0.0)
             g.add(label, f, s, "SecondaryPerformDuration", round(heavy, 2))
         for af, a in _missiles(f, s):
             g.add(f"{label}: {af.path.stem}", af, a, "ProjectileDamageScale", w["dart_scale"])
@@ -632,8 +652,11 @@ def weapons(match=None) -> Group:
                 g.note(f"{af.path.stem}: {af.get(a, 'ProjectileCount', 1)} missiles, the model assumes {w['darts']}")
         if (w["hands"] == 2) != bool(f.get(s, "IsTwoHanded")):
             g.note(f"{name}: IsTwoHanded disagrees with the model's {kind} ({w['hands']} hands)")
-        g.rows.append([name, kind, tier, f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
-                       f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{w['cycle']:.2f}"])
+        g.rows.append([name, kind, tier, f"{speed:g}x{power:g}" if (speed, power) != (1.0, 1.0) else "",
+                       f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
+                       f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{cycle:.2f}"])
+    for base in sorted(set(P.GRADES) - bases) if match is None else []:
+        g.note(f"params.GRADES grades {base}, which no weapon file is named after")
     return g
 
 

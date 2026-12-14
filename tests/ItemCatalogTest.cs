@@ -234,7 +234,7 @@ public class ItemCatalogTest
 	}
 
 	[TestCase]
-	public void EquipmentNamesLeaveConditionToQualityAndAllowArmorAcrossTiers()
+	public void EquipmentNamesLeaveConditionToQualityAndAllowTierVariants()
 	{
 		var words = Paths("res://scenes/items/quality/tables", ".tres").Select(path => TestFactories.Load<EquipmentRollTable>(path))
 			.SelectMany(table => table.PoorAdjectives.Concat(table.SuperiorAdjectives)).Append("old").Append("common").Append("worn")
@@ -246,13 +246,22 @@ public class ItemCatalogTest
 			{ AssertObject(item.RollTable).OverrideFailureMessage($"{item.ResourcePath} has no roll table").IsNotNull(); }
 			AssertBool(item.Name.Split(' ').Any(words.Contains)).OverrideFailureMessage($"'{item.Name}' carries a condition word").IsFalse();
 		}
-		// Worn color variants share a name across tiers while keeping the same slot and weight.
+		// Worn color variants share a name across tiers while keeping the same slot and weight, and weapon tier variants
+		// while keeping the same model and attack.
 		foreach (IGrouping<string, EquipableItem> sameName in equipment.GroupBy(item => item.Name))
 		{
 			if (sameName.All(item => item is Armor { WornScene: not null }))
 			{
 				AssertInt(sameName.Cast<Armor>().Select(item => (item.ValidSlots, item.Weight)).Distinct().Count())
 					.OverrideFailureMessage($"'{sameName.Key}' spans different armor types").IsEqual(1);
+				continue;
+			}
+			if (sameName.All(item => item is Weapon))
+			{
+				AssertInt(sameName.Cast<Weapon>().Select(item => (item.Scene?.ResourcePath, (string)item.AttackStyle, item.IsTwoHanded))
+					.Distinct().Count()).OverrideFailureMessage($"'{sameName.Key}' names different weapons").IsEqual(1);
+				AssertInt(sameName.Select(item => item.Tier).Distinct().Count())
+					.OverrideFailureMessage($"'{sameName.Key}' repeats a tier").IsEqual(sameName.Count());
 				continue;
 			}
 			AssertInt(sameName.Select(item => item.Tier).Distinct().Count())

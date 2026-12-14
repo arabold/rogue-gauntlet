@@ -1039,7 +1039,8 @@ def report_supply(depths, seeds, samples, save=False):
 def weapon_supply(report: dict) -> dict:
     """
     The probe's weapons per depth as [kind, mean hit per swing, expected count]: each rolled weapon's mean damage times
-    its combo's average damage scale, merged by kind and mean.
+    its combo's average damage scale and its base's speed (GRADES), so a quick base's small hits count at its kind's
+    swing rate, merged by kind and mean.
     """
     supply = {}
     for depth, items in report.items():
@@ -1052,7 +1053,7 @@ def weapon_supply(report: dict) -> dict:
             kind = C.weapon_kind(f, f.main)
             if kind is None:
                 continue
-            per_swing = round(float(mean) * C.combo_scales(f, f.main)[0], 3)
+            per_swing = round(float(mean) * C.combo_scales(f, f.main)[0] * C.grade(f)[0], 3)
             merged[(kind, per_swing)] = merged.get((kind, per_swing), 0.0) + count
         supply[depth] = [[kind, mean, round(count, 4)] for (kind, mean), count in sorted(merged.items())]
     return supply

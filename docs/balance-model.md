@@ -147,7 +147,7 @@ can expect a stronger two-handed weapon than its best one-handed one.
   for a one-handed axe or sword, estimated from playtests until one measures it with the traced crowd (see
   [Calibration](#calibration)), other kinds by their arc and reach (0.45 for daggers to 0.65 for two-handed swords).
   At most three melee monsters are engaged at once: crowds of four attacking within two seconds were rare in
-  playtests, as the hero's attack slots let only two wind up together. Spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts. Ranged kinds hit less because the hero kites: a
+  playtests, as the hero's attack slots let only two wind up together. Spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts: a wand small volleys every 0.5 s, a staff volleys half again as big from a 35% bigger hit every 0.75 s. Both fire the same missile damage a second per point of hit, so a wand's darts refill mana half again as fast and a staff's bigger hit makes its spells hit harder; the staff's hit is fitted so a staff Mage fares as a wand Mage (`simulate.py offhand`). Ranged kinds hit less because the hero kites: a
   hero whose main weapon is ranged backs off between shots from a melee monster slower than itself and avoids another
   `kite` share of the melee hits its skill lets through, scaled by `1 − monster speed / hero speed` (unmeasured). Rats
   outrun the hero and cannot be kited. The wand is set so the Mage survives as often as the other classes. The
@@ -156,6 +156,13 @@ can expect a stronger two-handed weapon than its best one-handed one.
   catches about one and a half, so plain bolts deal 111% of a sword's damage per second; its special bolts add the
   burst. Wood is a terrible weapon: wooden melee weapons (practice swords, clubs, mallets: the wooden roll table) deal
   and stagger 25% of their kind and tier; crossbows, wands and staves are wooden by nature and keep full strength.
+- **Speed grades** (`GRADES`): a weapon base's `speed` scales its kind's attacks a second (0.85 to 1.15, by its name:
+  a stiletto is quick, an executioner's axe slow) and divides its hit, poise and knockback alike, so every grade deals
+  its tier's damage a second: quick bases' small hits lose more to armor, slow bases' big ones cut through and stagger
+  sooner. A base keeps its grade at every tier it drops at; tier variants (`stiletto_t4.tres`) reuse its model and
+  name. `power`, damage a second over the curve, stays 1 until the
+  [gear requirements plan](specs/gear-requirements-plan.md) prices it in requirement points. The weapon supply
+  counts a graded weapon's hit at its kind's rate (`simulate.py supply`).
 - **Hit reactions** (`POISE`): monster attacks commit halfway through their wind-up, after which only a poise break
   stops them. A hit removes poise by its weapon kind's hit share, blunt weapons more; monsters hold a few such hits by
   archetype (gatekeepers the most, rats none), and each break grows the next meter for a while. Only two-handed blunt
@@ -511,7 +518,8 @@ uv run scripts/balance/simulate.py monster --depth 3 --hp 140 --armor 3 --damage
   generates seeded floors and samples every loot source on them, then compares healing potions, healing, food,
   special bolts and gear per floor with `SUPPLY` and `BOLTS`, and lists the gold a floor holds. `--save` also writes each depth's weapons, as rolled,
   to `weapon_supply.json` for the expected hero's weapon; run `supply --depths 1-24 --save` after changing loot,
-  encounters or weapons.
+  encounters or weapons, then `derive`, as the reference hero's weapon sizes the monsters. A stale file misleads quietly:
+  it counts the weapons at the damage they had when measured.
 
 ### Game content
 
@@ -545,8 +553,9 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   `params.GATEKEEPER_ESCORTS` plans, and realms whose floor counts differ from `params.REALMS`.
 - **Weapons** get their kind from their attack style (`MagicStaff` decides wand or staff by hands) and their target
   from `Tier`. A combo's average damage and duration scales count toward the hit and the seconds per attack, so
-  `derive` writes the base damage range and `PerformDuration` that reproduce the kind's hit and rhythm, and the kind's
-  `PoiseDamage` and `Knockback`. Wand and staff missiles get the kind's dart share and poise, and no knockback.
+  `derive` writes the base damage range and `PerformDuration` that reproduce the kind's hit and rhythm through the
+  base's speed grade, and the kind's `PoiseDamage` and `Knockback` per hit alike. Wand and staff missiles get the
+  kind's dart share and poise, and no knockback.
 - **Spells** get every level series their base names (`SPELL_LEVELS`), built by the [level rules](#gear) from the
   authored base rather than read back, so derive is idempotent, and then their `ManaCostByLevel` from their worth.
   The missiles' `ManaOnHit` takes `MAGIC["mana_on_hit"]`. `simulate.py spells` runs the Mage through every realm with

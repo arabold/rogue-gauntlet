@@ -131,10 +131,42 @@ WEAPONS = {
     "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=0.60),
     "spear_2h": dict(hit=1.55, cycle=0.70, hands=2, spread=0.60),  # thrusts one target; reach is not modeled
     "crossbow": dict(hit=1.25, cycle=0.56, hands=2, spread=0.40, ranged=True, refire=0.70),
-    "wand":     dict(hit=1.00, cycle=0.60, hands=1, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.24),
-    # A staff fires a wand's volley; its hit is fitted so a staff Mage fares as a wand Mage (`simulate.py offhand`): two
-    # hands give up the off hand, which on a Mage holds no shield (see the roadmap's gear requirements).
-    "staff":    dict(hit=1.10, cycle=0.60, hands=2, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.24),
+    # A wand fires quick, small volleys and a staff slow, big ones, at the same missile damage a second per point of
+    # hit (darts * dart_scale / cycle). Each dart that lands refills mana (MAGIC `mana_on_hit`), so a wand refills it
+    # faster: the sustained caster. Spells scale off the focus's hit, so a staff's bigger hit makes it the burst
+    # caster; that hit is fitted so a staff Mage fares as a wand Mage (`simulate.py offhand`): two hands give up the
+    # off hand, which on a Mage holds no shield (see the roadmap's gear requirements).
+    "wand":     dict(hit=1.00, cycle=0.50, hands=1, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.20),
+    "staff":    dict(hit=1.20, cycle=0.75, hands=2, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.30),
+}
+
+# Grades of weapon bases, by file stem without a `_t<tier>` suffix, so a base keeps its grade at every tier it drops
+# at: `speed` = its attacks a second over its kind's (WEAPONS `cycle`), `power` = its damage a second over its tier's
+# curve; a missing base or key is 1. `derive` writes a PerformDuration of the kind's cycle / speed and a mean hit of the
+# kind's hit * power / speed, and scales poise and knockback per hit alike, so speed alone trades hit size for rate at
+# the same damage a second: a quick base's small hits lose more to armor, a slow base's big ones cut through it and
+# stagger sooner. Names pick the grade (a stiletto is quick, an executioner's axe slow); quick runs to 1.15 and slow
+# to 0.85, as faster swings outrun their clips' reading and slower ones feel stuck. Wooden weapons stay ungraded, as
+# their one- and two-point hits have no room to shrink, and wands and staves keep their kinds' speeds, which already
+# split them. See docs/specs/gear-requirements-plan.md#speed.
+GRADES = {
+    # daggers and rapiers (0.36 s)
+    "dagger_short": dict(speed=1.1), "stiletto": dict(speed=1.15), "rapier_steel": dict(speed=1.1),
+    "dagger_assassin": dict(speed=1.1), "dagger_dirk": dict(speed=0.9),
+    # one-handed swords (0.5 s)
+    "shortsword": dict(speed=1.1), "saber_steel": dict(speed=1.1), "saber_skeleton": dict(speed=1.1),
+    "longsword": dict(speed=0.9), "sword_knight": dict(speed=0.9),
+    # one-handed axes (0.575 s) and maces (0.65 s)
+    "war_axe": dict(speed=0.9), "axe_executioner": dict(speed=0.85),
+    "club_steel": dict(speed=1.1), "battle_hammer": dict(speed=0.9),
+    "morning_star_iron": dict(speed=0.9),
+    # two-handed swords (0.65 s), axes (0.72 s), mauls (0.84 s) and spears (0.7 s)
+    "longblade_crescent": dict(speed=1.1), "greatblade_curved": dict(speed=1.1),
+    "scythe_iron": dict(speed=0.9), "double_axe": dict(speed=0.9), "double_axe_royal": dict(speed=0.9),
+    "great_axe": dict(speed=0.9), "warhammer_stone": dict(speed=0.85), "spear_steel": dict(speed=1.1),
+    # crossbows (0.56 s a held shot)
+    "crossbow_2handed": dict(speed=0.9), "crossbow_heavy": dict(speed=0.85), "arbalest": dict(speed=0.9),
+    "crossbow_gilded": dict(speed=0.9),
 }
 
 # The magic economy: a focus's missiles build mana and its spell spends it, as Diablo III's generators and spenders do.

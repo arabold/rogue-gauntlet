@@ -12,7 +12,7 @@
 [resource]
 script = ExtResource("script")
 RequiredStrength = 8
-DamageMin = 2.0
+DamageMin = 1
 DamageMax = 3.0
 CritChance = 0.05
 AttackStyle = &"dagger.1h.thrust"
@@ -20,9 +20,9 @@ Grip = ExtResource("weapon_grip")
 OffhandGrip = ExtResource("offhand_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
-PerformDuration = 0.33
-PoiseDamage = 7.0
-SecondaryPerformDuration = 0.62
+PerformDuration = 0.3
+PoiseDamage = 6.5
+SecondaryPerformDuration = 0.55
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Name = "Short Steel Dagger"

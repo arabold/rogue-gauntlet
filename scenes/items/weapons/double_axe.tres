@@ -11,16 +11,16 @@
 [resource]
 script = ExtResource("2_axedblcom")
 RequiredStrength = 16
-DamageMin = 3.0
-DamageMax = 13.0
+DamageMin = 4
+DamageMax = 14
 IsTwoHanded = true
 AttackStyle = &"axe.2h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
-PerformDuration = 0.65
-PoiseDamage = 15.0
-SecondaryPerformDuration = 1.34
+PerformDuration = 0.73
+PoiseDamage = 16.5
+SecondaryPerformDuration = 1.5
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
 Tier = 3

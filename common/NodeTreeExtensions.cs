@@ -4,15 +4,16 @@ public static class NodeTreeExtensions
 {
 	/// <summary>
 	/// The value <paramref name="scene"/>'s root is saved with for <paramref name="property"/>, read without instancing the
-	/// scene; nil when the root does not save it.
+	/// scene; nil when the root does not save it. An inherited scene that leaves it to its base reads the base's.
 	/// </summary>
 	public static Variant RootProperty(this PackedScene scene, StringName property)
 	{
-		SceneState state = scene?.GetState();
-		if (state == null || state.GetNodeCount() == 0) return default;
-		for (int i = 0; i < state.GetNodePropertyCount(0); i++)
+		for (SceneState state = scene?.GetState(); state != null && state.GetNodeCount() > 0; state = state.GetBaseSceneState())
 		{
-			if (state.GetNodePropertyName(0, i) == property) return state.GetNodePropertyValue(0, i);
+			for (int i = 0; i < state.GetNodePropertyCount(0); i++)
+			{
+				if (state.GetNodePropertyName(0, i) == property) return state.GetNodePropertyValue(0, i);
+			}
 		}
 		return default;
 	}

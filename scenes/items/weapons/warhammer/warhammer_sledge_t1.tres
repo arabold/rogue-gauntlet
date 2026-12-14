@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_2bem1"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/warhammer/warhammer_sledge.tscn" id="1_scene"]
+[ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_script"]
+[ext_resource type="Resource" uid="uid://f6lscc33nex1" path="res://scenes/attacks/melee_profiles/chop_2h.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://c18wtwqbmrgks" path="res://scenes/attacks/combos/blunt_2h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+
+[resource]
+script = ExtResource("2_script")
+DamageMin = 2
+DamageMax = 9
+IsTwoHanded = true
+AttackStyle = &"blunt.2h.chop"
+Grip = ExtResource("weapon_grip")
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
+PerformDuration = 0.76
+PoiseDamage = 23.0
+Knockback = 1.1
+SecondaryPerformDuration = 1.58
+ValidSlots = 256
+RollTable = ExtResource("roll_table")
+Tier = 1
+Name = "Heavy Sledge"
+Scene = ExtResource("1_scene")
+Value = 200
+metadata/_custom_type_script = ExtResource("2_script")

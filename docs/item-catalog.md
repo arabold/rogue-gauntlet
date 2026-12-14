@@ -34,7 +34,7 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 
 | Category | Folder | Definitions | Notes |
 | --- | --- | ---: | --- |
-| Weapons | [weapons/](../scenes/items/weapons/) | 80 | Tiers 1–5; one subfolder per kind for the newer models. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
+| Weapons | [weapons/](../scenes/items/weapons/) | 90 | Tiers 1–5; one subfolder per kind for the newer models. A tier variant (`stiletto_t4.tres`) reuses its base's model, name and speed grade at another tier. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
 | Shields | [armor/shield/](../scenes/items/armor/shield/) | 28 | Tiers 1–5; pictured in the [visual catalog](item-catalog/README.md#shields) |
 | Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 55 | Listed below |
 | Jewelry | [jewelry/ring/](../scenes/items/jewelry/ring/), [jewelry/amulet/](../scenes/items/jewelry/amulet/) | 68 | 16 types; listed below |
@@ -206,7 +206,7 @@ These remain valid inventory definitions and can be inspected deliberately, but 
 
 ## Attack animation coverage
 
-All 80 weapon definitions assign an attack style and a KayKit grip adapter. Player profiles select distinct one- and two-handed slash, chop, thrust, crossbow and casting clips; monsters use actor-specific melee and ranged mappings. Timing and interruption are shared with the attack executor. See [attack styles, rig profiles and timing](weapon-attack-system.md#attack-styles-rig-profiles-and-timing).
+All 90 weapon definitions assign an attack style and a KayKit grip adapter. Player profiles select distinct one- and two-handed slash, chop, thrust, crossbow and casting clips; monsters use actor-specific melee and ranged mappings. Timing and interruption are shared with the attack executor. See [attack styles, rig profiles and timing](weapon-attack-system.md#attack-styles-rig-profiles-and-timing).
 
 All non-ranged weapons assign contact profiles with authored reach and geometry. Optional slash and chop swooshes trace editable blade markers on the shared contact timeline; gameplay volumes keep independently authored geometry. Thrusts omit them. See [melee contact](weapon-attack-system.md#reliable-melee-contact). Bow authoring has a profile entry but no active bow definition.
 
