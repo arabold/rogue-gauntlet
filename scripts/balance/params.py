@@ -104,25 +104,31 @@ GEAR = dict(
 # is mean * (1 -/+ spread). Ranges are wide, as in Diablo II and Shattered Pixel Dungeon: daggers +-35%, one-handed
 # weapons and crossbows +-40%, two-handed melee +-60%, so a big hit is possible but not routine (Diablo II's Great Axe
 # rolls 9-30, Shattered's Greataxe 5-45). Magic foci keep +-25%, a missile's steady damage.
-# `cleave` = average monsters hit per swing while two or more are engaged: every swing hits every monster in its arc
-# (scenes/attacks/melee_profiles/). Ten floor playtests (2026-11-12..14) measured 1.45 over 164 landed one-handed axe
-# swings (120 degrees, 2.5 m); the other kinds scale the extra monster by their arc's angle and, below 2.5 m, its
-# reach: two-handed swords slash 140 degrees, daggers reach 1.9 m and spears thrust a line at one monster. `darts` split
-# a volley, each dealing `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ
+# `cleave` = the chance that each other engaged monster is also struck: every swing hits every monster in its arc
+# (scenes/attacks/melee_profiles/), and each one beside the target is in it on its own chance, so a crowd of three can
+# all be struck. Twelve playtests (2026-11-13..12-08) give 0.5-0.7 per other monster beside a landed one-handed axe or
+# sword swing (120 degrees, 2.5 m), about the same with two monsters close as with three. They predate the traced
+# crowd (`attack.crowd`, the monsters within reach as contact opens), so `calibrate` guesses it from the monsters
+# that attacked shortly before, and the answer moves with that window; 0.6 stands until a playtest measures it. The
+# other kinds scale it by their arc's angle and, below 2.5 m, its reach: two-handed swords slash 140 degrees, daggers
+# reach 1.9 m and spears thrust a line at one monster. At most `melee_cap` (ENGAGEMENT) are engaged:
+# crowds of four or more attacking within 2 s were 1 in 138 monster attacks, as the hero's attack slots hold
+# wind-ups to two at once.
+# `darts` split a volley, each dealing `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ
 # in hit size (bigger hits cut through armor); two-handed melee kinds trade speed for reach and bigger hits. Ranged
 # kinds hit one target and pay for it with `kite` (SKILL). The crossbow holds its aim between shots: `refire` = the share of a shot after which the next one may start,
 # raised (the animation profile's RefireStart), so `cycle` is the held-aim shot rate and PerformDuration = cycle / refire.
-# Its plain bolts deal 111% of a sword's damage per second, as a bolt hits one monster where a swing catches 1.45, its
+# Its plain bolts deal 111% of a sword's damage per second, as a bolt hits one monster where a swing catches the crowd beside its target, its
 # special bolts (BOLTS) add the burst, and the wand sits the mage at parity. Kinds no class starts with are not in the
 # parity runs.
 WEAPONS = {
-    "sword_1h": dict(hit=1.00, cycle=0.50, hands=1, spread=0.40, cleave=1.45),
-    "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35, cleave=1.35),
-    "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40, cleave=1.45),
-    "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40, cleave=1.45),
-    "sword_2h": dict(hit=1.35, cycle=0.65, hands=2, spread=0.60, cleave=1.50),
-    "axe_2h":   dict(hit=1.50, cycle=0.72, hands=2, spread=0.60, cleave=1.45),
-    "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=1.45),
+    "sword_1h": dict(hit=1.00, cycle=0.50, hands=1, spread=0.40, cleave=0.60),
+    "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35, cleave=0.45),
+    "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40, cleave=0.60),
+    "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40, cleave=0.60),
+    "sword_2h": dict(hit=1.35, cycle=0.65, hands=2, spread=0.60, cleave=0.65),
+    "axe_2h":   dict(hit=1.50, cycle=0.72, hands=2, spread=0.60, cleave=0.60),
+    "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=0.60),
     "spear_2h": dict(hit=1.55, cycle=0.70, hands=2, spread=0.60),  # thrusts one target; reach is not modeled
     "crossbow": dict(hit=1.25, cycle=0.56, hands=2, spread=0.40, ranged=True, refire=0.70),
     "wand":     dict(hit=1.00, cycle=0.60, hands=1, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.24),
