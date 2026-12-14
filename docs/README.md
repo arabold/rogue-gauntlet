@@ -103,7 +103,7 @@ Completed plans are consolidated into current-system documents and removed. The 
 
 - [Level generation folders](../scenes/levels/README.md): generator code, realms, floor profiles, room types and their content.
 - [Room assembly authoring](../scenes/levels/generators/assembly/README.md): props, groups, styles, steps and room types, scheduling a room in a realm; harness and editor plugin.
-- [Gameplay item catalog](item-catalog.md), its [visual catalog](item-catalog/README.md) and the [monster catalog](monster-catalog/README.md): references for authored gameplay content. Use the Asset Studio catalogs below for published models and previews.
+- [Gameplay item catalog](item-catalog.md), the [body armor gallery](item-catalog/armor.md), the [helmet gallery](item-catalog/helmets.md), the [weapon and shield gallery](item-catalog/README.md) and the [monster catalog](monster-catalog/README.md): references for authored gameplay content. Use the Asset Studio catalogs below for published models and previews.
 - [Asset Studio](../asset-studio/README.md) covers [new character and wearable art](../asset-studio/character-workflow.md), [standalone items](../asset-studio/README.md#standalone-item-workflow), and [existing recipe maintenance](../asset-studio/maintenance/character-and-wearable-recipes.md). See the [architecture and export boundary](../asset-studio/ARCHITECTURE.md) and the [item](../asset-studio/catalogs/items/README.md) and [character](../asset-studio/catalogs/characters/README.md) visual catalogs.
 
 ## Organization rules

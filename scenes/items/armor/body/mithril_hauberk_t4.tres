@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Armor" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/body/mithril_hauberk_t4.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://assets/custom-heroes/armor/mithril_hauberk_t4.glb" id="worn"]
+[ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+
+[resource]
+script = ExtResource("script")
+Weight = 1
+Tier = 4
+ValidSlots = 2
+RollTable = ExtResource("roll_table")
+Name = "Mithril Hauberk"
+Scene = ExtResource("scene")
+WornScene = ExtResource("worn")
+HiddenModelParts = PackedStringArray("Arms", "Legs")
+Value = 800
+ShowInInventory = true
+IsStackable = false
+IsQuestItem = false
+ArmorPoints = 6
+DodgeDistanceModifier = 0.67
+metadata/_custom_type_script = ExtResource("script")

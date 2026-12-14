@@ -409,13 +409,28 @@ def suit_review(keys):
     return records
 
 
+def inventory_torso(suit):
+    """Open the shoulder bridge and tunic under the cape, keeping the authored trims and mounted pauldrons."""
+    import manifold3d as mf
+    from items.solid import Assembly
+
+    neck = mf.Manifold.cylinder(.65, .158, circular_segments=20).rotate((-90, 0, 0)).translate((0, .87, 0))
+    arms = mf.Manifold.cylinder(1.4, .15, circular_segments=16, center=True).rotate((0, 90, 0)).translate((0, 1.05, 0))
+    pieces = []
+    for name, piece in suit.torso.items():
+        if name.rstrip("0123456789") in {"CostumeShoulderCloth", "CostumeTunic", "CostumeChest", "CostumeBack"}:
+            piece = Assembly().add(piece).cut(neck, "lining").cut(arms, "lining").build(loose=True)
+        pieces.append(piece)
+    return kit.Piece.merge(*pieces)
+
+
 def equip(key):
     """Write costume `key` as a body armor suit for the class heroes (`suit`), at its `item.glb` path under `assets/`:
 
     - `assets/custom-heroes/armor/<id>.glb`: what the hero wears (`write_worn`). Its limbs replace the hero's
       (`HiddenModelParts: Arms, Legs`).
-    - `item.glb`: its display model for floors and inventory icons, standing on the ground: the torso alone, without
-      the limbs, which would float beside it.
+    - `item.glb`: its display model for floors and inventory icons, grounded with lined openings and the attached
+      shoulder armor, without the hero’s limbs.
     """
     from core.export import export_static, import_settings
     from items import model
@@ -434,11 +449,13 @@ def equip(key):
     import_settings(str(worn), "knight")
     raw = CACHE / f"{display.stem}_display.glb"
     CACHE.mkdir(parents=True, exist_ok=True)
-    export_static(str(raw), title, kit.Piece.merge(*built.torso.values()), built.colors, materials=built.looks)
+    display_mesh = inventory_torso(built)
+    export_static(str(raw), title, display_mesh, {**built.colors, "lining": (37, 30, 38)},
+                  materials=built.looks)
     model.place(raw, display, {"pivot": "ground"})
     print(f"{key}: {worn.relative_to(STUDIO.parent)}, {display.relative_to(STUDIO.parent)} "
           f"({sum(len(p.faces) for p in built.worn.values())} triangles worn, "
-          f"{sum(len(p.faces) for p in built.torso.values())} shown)")
+          f"{len(display_mesh.faces)} shown)")
 
 
 def main(argv):

@@ -1,0 +1,8 @@
+{
+  "source": "veilguard_spellward_helm.blend",
+  "exports": {
+    "helmet.glb": "assets/custom-heroes/armor/veilguard_spellward_helm.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/veilguard_spellward_helm.glb"
+  },
+  "studio_only": true
+}

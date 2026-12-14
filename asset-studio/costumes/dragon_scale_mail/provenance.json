@@ -1,0 +1,9 @@
+{
+  "kind": "blender_authored",
+  "blender": "5.2.2",
+  "design_reference": "../scale_mail/README.md",
+  "design": "Green and jade dragon scales with violet edges, a nacre finish, and short bone shoulder spurs.",
+  "technical_donor": "assets/custom-heroes/barbarian.glb",
+  "source": "dragon_scale_mail.blend",
+  "atlas": "assets/kaykit-dungeon-remastered/dungeon_texture.png"
+}

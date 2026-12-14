@@ -1,0 +1,7 @@
+{
+  "source": "oathbreaker_harness.blend",
+  "exports": {
+    "worn.glb": "assets/custom-heroes/armor/oathbreaker_harness.glb",
+    "body.glb": "assets/custom-items/armor/body/oathbreaker_harness.glb"
+  }
+}

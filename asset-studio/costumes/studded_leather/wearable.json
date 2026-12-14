@@ -1,0 +1,7 @@
+{
+  "source": "studded_leather.blend",
+  "exports": {
+    "worn.glb": "assets/custom-heroes/armor/studded_leather.glb",
+    "body.glb": "assets/custom-items/armor/body/studded_leather.glb"
+  }
+}

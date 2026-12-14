@@ -61,6 +61,8 @@ public partial class WallClippedMaterial : ShaderMaterial
 			_opaqueShader = opaqueShader, _alphaShader = alphaShader,
 		};
 		SurfaceMaterialFactory.ApplyFullSource(material, source);
+		material.SetShaderParameter("source_clearcoat", source.ClearcoatEnabled ? source.Clearcoat : 0f);
+		material.SetShaderParameter("source_clearcoat_roughness", source.ClearcoatRoughness);
 		return material;
 	}
 }

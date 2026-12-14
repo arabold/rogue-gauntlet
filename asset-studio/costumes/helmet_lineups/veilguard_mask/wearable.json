@@ -1,0 +1,8 @@
+{
+  "source": "veilguard_mask.blend",
+  "exports": {
+    "helmet.glb": "assets/custom-heroes/armor/veilguard_mask.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/veilguard_mask.glb"
+  },
+  "studio_only": true
+}

@@ -1,0 +1,64 @@
+{
+  "status": "needs_visual_review",
+  "review": "Color variant of the fitted mage coat paired with the fox fire hat.",
+  "body": {
+    "torso": "standard"
+  },
+  "outfit": [
+    {
+      "kind": "costume",
+      "variant": "arcanist"
+    }
+  ],
+  "colors": {
+    "cloth": [
+      190,
+      80,
+      24
+    ],
+    "cloth_dark": [
+      243,
+      180,
+      83
+    ],
+    "cloak": [
+      127,
+      41,
+      26
+    ],
+    "cloak_dark": [
+      240,
+      172,
+      64
+    ],
+    "leather": [
+      111,
+      70,
+      46
+    ],
+    "leather_dark": [
+      75,
+      47,
+      33
+    ],
+    "leather_worn": [
+      159,
+      111,
+      73
+    ],
+    "metal": [
+      240,
+      172,
+      64
+    ]
+  },
+  "item": {
+    "glb": "res://assets/custom-items/armor/body/foxfire_coat.glb",
+    "limb_colors": {
+      "mage_10": "cloth",
+      "mage_04": "metal",
+      "mage_17": "cloak"
+    }
+  },
+  "limbs": "mage"
+}

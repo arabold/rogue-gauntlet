@@ -193,7 +193,7 @@ public class DebugToolkitTest
 	/// health, and a second upgrade to a shallower depth replaces the first rather than adding to it, with no level-up
 	/// announced. Each worn piece becomes a Normal, uncursed one of the same kind at the newest tier the floor drops, or
 	/// the kind's highest below it: a T1 wand a T5 one keeping its crystal, heavy T1 body armor heavy T5 armor, and a
-	/// helmet with no higher tier a fresh T1 one. The replaced pieces leave the pack.
+	/// medium helmet, which has no higher tier, a fresh T1 one. The replaced pieces leave the pack.
 	/// </summary>
 	[TestCase]
 	public async Task UpgradeToMatchFloorGivesTheModelsHeroOfTheArenaDepth()
@@ -210,7 +210,7 @@ public class DebugToolkitTest
 		var deepWand = TestFactories.Load<MagicStaff>("res://scenes/items/weapons/wand/wand_celestial.tres");
 		SpellCrystal crystal = SpellCrystal.In(wand.Crystals).First(c => wand.Accepts(c) && deepWand.Accepts(c));
 		Item[] staged = [items.Create(wand, crystal), items.Create(TestFactories.Load<Armor>("res://scenes/items/armor/body/knight_armor.tres")),
-			items.Create(TestFactories.Load<Armor>("res://scenes/items/armor/helmet/knight_helmet.tres"))];
+			items.Create(TestFactories.Load<Armor>("res://scenes/items/armor/helmet/bear_hood.tres"))];
 		foreach (Item item in staged) AssertBool(items.Give(item, equip: true)).IsTrue();
 
 		harness.Arena.Depth = 25;
