@@ -135,15 +135,18 @@ weapons of the kinds its class picks up (`uses`) found on the floors before, hal
 each at its [requirement penalty](#gear-requirements) where the class cannot handle it on that depth.
 Each found weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so
 the best one beats a damage `x` with chance `1 − exp(−count above x)`. Most floor weapons come from chests and reward
-rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until it
-can expect a stronger two-handed weapon than its best one-handed one.
+rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until a
+two-handed weapon it can expect does more in its fight than its best one-handed one (`fight_value`: damage a second
+through a standard monster's armor, with the crowd a swing strikes).
 
 - **Weapons:** the reference one-handed sword's mean hit is `3.7 × 1.05^(depth − 1)`, so a T1 sword rolls 2–5: about
   3× from tier 1 to tier 5, like Shattered Pixel Dungeon's base weapons, with quality and affixes on top as Diablo
   II's magic modifiers are. Weapon, armor and monster numbers stay in single digits at T1. Ranges are wide, as in both
   games, and set by kind: daggers ±35%, one-handed weapons and crossbows ±40%, two-handed melee ±60%, magic foci ±25%.
   Other kinds are multiples of the sword in hit and seconds per attack (`WEAPONS`): one-handed kinds share the sword's
-  damage per second and differ in hit size (bigger, slower hits cut through armor). In a pack every swing strikes
+  damage per second and differ in hit size (bigger, slower hits cut through armor); two-handed melee deals a fifth more
+  a second, the price of the shield it gives up, so a Barbarian fares the same with a two-hander as with a one-hander and
+  a shield (`simulate.py offhand --cls barbarian`). In a pack every swing strikes
   its target and each other engaged monster on its own `cleave` chance, so a crowd of three can all be struck: 0.6
   for a one-handed axe or sword, estimated from playtests until one measures it with the traced crowd (see
   [Calibration](#calibration)), other kinds by their arc and reach (0.45 for daggers to 0.65 for two-handed swords).
@@ -161,9 +164,12 @@ can expect a stronger two-handed weapon than its best one-handed one.
   a stiletto is quick, an executioner's axe slow) and divides its hit, poise and knockback alike, so every grade deals
   its tier's damage a second: quick bases' small hits lose more to armor, slow bases' big ones cut through and stagger
   sooner. A base keeps its grade at every tier it drops at; tier variants (`stiletto_t4.tres`) reuse its model and
-  name. `power`, damage a second over the curve, stays 1 until the
-  [gear requirements plan](specs/gear-requirements-plan.md) prices it in requirement points. The weapon supply
-  counts a graded weapon's hit at its kind's rate (`simulate.py supply`).
+  name. `power` sets a base's damage a second, or an armor base's armor, over its tier's curve: 0.85 to 1.1 by name
+  (a short or crooked base below, a royal or gilded one above), only where its family has another base at the tier,
+  and a base above asks more [requirement](#gear-requirements) points, one below fewer. Magic robes, the caster-looking
+  light pieces from tier 3, carry 15% more armor and ask a Mage's Intelligence and Dexterity. The weapon supply counts
+  a graded weapon's hit at its kind's rate (`simulate.py supply`), so the expected hero finds the strong bases too;
+  armor stays on the curve in the model.
 - **Hit reactions** (`POISE`): monster attacks commit halfway through their wind-up, after which only a poise break
   stops them. A hit removes poise by its weapon kind's hit share, blunt weapons more; monsters hold a few such hits by
   archetype (gatekeepers the most, rats none), and each break grows the next meter for a while. Only two-handed blunt
@@ -303,7 +309,9 @@ the Knight to the Mage, shields from the Mage to the Knight, heavy armor asks th
 the Barbarian's to the Knight's. An item asks what those classes are expected to have on arriving where its power is on
 the curve (its tier's first depth, a floor later per 5% of `GRADES` `power`), rounded down: levels at one a floor
 (uncapped, so the last tier keeps climbing), the attribute potions of the floors before, and, for the class's own
-attribute (`own`), half a ring of the tier before. So each class can use its own weapons and armor at every tier.
+attribute (`own`), half a ring of the tier before. So each class can use its own weapons and armor at every tier,
+and the bases below the curve let it do so on arriving without that ring: `audit` notes a class and tier where none
+of its own kit's bases would.
 
 The expected hero counts the penalty (`penalty`, 20%) where it falls short: a found weapon it cannot handle hits 20%
 softer and as much less often, an off-hand wand's spells cost 20% more, and each armor piece or shield it cannot handle

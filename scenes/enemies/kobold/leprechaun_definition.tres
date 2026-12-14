@@ -27,4 +27,4 @@ MaxHealth = 17.0
 MoveSpeed = 5.8
 Loot = ExtResource("loot")
 Behavior = SubResource("behavior")
-ThreatLevel = -1.54
+ThreatLevel = -1.56

@@ -12,7 +12,7 @@
 [resource]
 script = ExtResource("2_dagrare")
 DamageMin = 3.0
-DamageMax = 6
+DamageMax = 7
 CritChance = 0.15
 AttackStyle = &"dagger.1h.thrust"
 Grip = ExtResource("weapon_grip")
@@ -20,7 +20,7 @@ OffhandGrip = ExtResource("offhand_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.3
-PoiseDamage = 6.5
+PoiseDamage = 7.0
 SecondaryPerformDuration = 0.55
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
@@ -28,5 +28,5 @@ Tier = 4
 Name = "Assassin's Dagger"
 Scene = ExtResource("1_dagrare")
 Value = 800
-RequiredDexterity = 16
+RequiredDexterity = 17
 metadata/_custom_type_script = ExtResource("2_dagrare")

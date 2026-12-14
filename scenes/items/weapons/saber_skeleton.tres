@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_ci3fm")
-RequiredStrength = 11
+RequiredStrength = 10
 DamageMin = 2
 DamageMax = 5
 AttackStyle = &"sword.1h.slash"
@@ -24,6 +24,6 @@ Tier = 2
 Name = "Saber"
 Scene = ExtResource("1_j2fue")
 Value = 400
-PoiseDamage = 9.0
+PoiseDamage = 8.0
 SecondaryPerformDuration = 0.81
 metadata/_custom_type_script = ExtResource("2_ci3fm")

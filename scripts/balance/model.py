@@ -186,16 +186,16 @@ def tier_at(depth: float) -> int:
 
 
 @functools.cache
-def expected_attribute(name: str, attr: str, depth: float) -> float:
+def expected_attribute(name: str, attr: str, depth: float, ring: bool = True) -> float:
     """
     Class `name`'s `attr` on arriving at `depth`: its levels (one a floor, past the level cap too, so a requirement keeps
     climbing past the last floor), the attribute potions drunk so far and, for the class's own attribute
-    (REQUIREMENTS `own`), `jewelry` of a ring of the tier before.
+    (REQUIREMENTS `own`) and with `ring`, `jewelry` of a ring of the tier before.
     """
     cls, r = P.CLASSES[name], P.REQUIREMENTS
     value = cls["attrs"][attr] + cls["growth"][attr] * (max(1.0, depth) - 1) + potions_before(depth)
     tier = tier_at(depth)
-    if r["own"].get(name) == attr and tier > 1:
+    if ring and r["own"].get(name) == attr and tier > 1:
         value += r["jewelry"] * jewelry_values("attribute", "ring", tier - 1)[0]
     return value
 
@@ -217,14 +217,26 @@ def requirements(family: str, tier: int, power: float = 1.0) -> dict[str, int]:
     return out
 
 
-def meets(name: str, needs: dict[str, int], depth: float) -> bool:
+def meets(name: str, needs: dict[str, int], depth: float, ring: bool = True) -> bool:
     """Whether class `name`'s expected hero on `depth` has what `needs` asks, its attributes rounded down as the game counts them."""
-    return all(math.floor(expected_attribute(name, attr, depth) + 1e-9) >= value for attr, value in needs.items())
+    return all(math.floor(expected_attribute(name, attr, depth, ring) + 1e-9) >= value for attr, value in needs.items())
 
 
 def weapon_family(kind: str, base: str) -> str:
     """The requirement family of a weapon base: its kind, or the family its grade names (GRADES `family`)."""
     return P.GRADES.get(base, {}).get("family", kind)
+
+
+def armor_grade(base: str, weight: str, tier: int) -> tuple[str, float]:
+    """
+    (requirement family, power) of an armor base at `tier`: its weight at the curve, or its grade's (GRADES); a magic
+    robe below REQUIREMENTS `robe_tier` is a plain light piece.
+    """
+    g = P.GRADES.get(base, {})
+    family = g.get("family", weight)
+    if family == "robe" and tier < P.REQUIREMENTS["robe_tier"]:
+        return weight, 1.0
+    return family, g.get("power", 1.0)
 
 
 def hero_hp(cls: dict, level: float, depth: float = 0) -> float:
@@ -297,9 +309,9 @@ def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = Non
     """
     The weapon kind the expected hero of class `name` wields on `depth` (its opener with `opener`) and that weapon's
     expected sword-equivalent power: the better of the worn starter and the best weapon of the class's `uses` found
-    so far, after the penalty for one it cannot handle. A class that starts with a kind of other hands than its main one (the barbarian's one-handed axe) wields
-    whichever hands' weapons it can expect to be stronger. A `kind` in place of the class's own weapon (the Mage's
-    staff) is found among the class's `uses` of its hands only.
+    so far, after the penalty for one it cannot handle. A class that starts with a kind of other hands than its main one
+    (the barbarian's one-handed axe) wields whichever hands' weapons do more in its fight (`fight_value`). A `kind` in
+    place of the class's own weapon (the Mage's staff) is found among the class's `uses` of its hands only.
     """
     cls = P.CLASSES[name]
     if kind:
@@ -314,7 +326,22 @@ def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = Non
         return main, _expected_best(worn, _found(frozenset(usable), depth, name))
     main_power = _expected_best(worn, _found(hands, depth, name))
     other_power = _expected_best(worn, _found(frozenset(usable) - hands, depth, name))
-    return (main, main_power) if main_power >= other_power else (start, other_power)
+    if fight_value(main, main_power, depth) >= fight_value(start, other_power, depth):
+        return main, main_power
+    return start, other_power
+
+
+def fight_value(kind: str, power: float, depth: int) -> float:
+    """
+    What a `kind` weapon of sword-equivalent `power` does in a melee fight on `depth`: its damage a second through the
+    standard monster's armor, and on each other monster of an engaged crowd its `cleave` share. Kinds of the same hands
+    share damage a second at a power, but not across hands: power alone would pick a one-hander a tenth stronger over
+    a two-hander that deals more.
+    """
+    w = P.WEAPONS[kind]
+    armor = P.ARCHETYPES["standard"]["armor"] * reference_weapon_hit(depth)
+    per_target = net_hit(*spread_range(power * w["hit"], w["spread"]), armor) / w["cycle"]
+    return per_target * (1 + w.get("cleave", 0.0) * (P.ENGAGEMENT["melee_cap"] - 1))
 
 
 def weapon_poise(kind: str, scale: float = 1.0) -> float:

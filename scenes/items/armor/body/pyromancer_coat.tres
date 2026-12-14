@@ -21,4 +21,6 @@ IsStackable = false
 IsQuestItem = false
 ArmorPoints = 3
 SpeedModifier = 1.05
+RequiredDexterity = 15
+RequiredIntelligence = 27
 metadata/_custom_type_script = ExtResource("script")

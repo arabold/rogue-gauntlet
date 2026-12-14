@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RangedWeapon" format=3]
+
+[ext_resource type="PackedScene" uid="uid://bmgxp3twebo5d" path="res://scenes/items/weapons/crossbow_2handed.tscn" id="1_0l2f5"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_sy8og"]
+[ext_resource type="Script" uid="uid://ddieqpfh5m7w8" path="res://scenes/items/RangedWeapon.cs" id="2_hepbj"]
+[ext_resource type="Resource" uid="uid://bcmrc80lychg0" path="res://scenes/items/quality/tables/wooden_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dov6yuyrigf2x" path="res://scenes/items/grips/kaykit_crossbow.tres" id="weapon_grip"]
+
+[resource]
+script = ExtResource("2_hepbj")
+ProjectileSpeed = 24.0
+DamageMin = 8
+DamageMax = 18
+IsTwoHanded = true
+AttackStyle = &"crossbow.shoot"
+Grip = ExtResource("weapon_grip")
+Delay = 0.15
+PerformDuration = 0.89
+PoiseDamage = 12.5
+ValidSlots = 256
+RollTable = ExtResource("roll_table")
+Tier = 5
+Name = "Large Crossbow"
+Scene = ExtResource("1_0l2f5")
+Value = 1000
+RequiredDexterity = 31
+metadata/_custom_type_script = ExtResource("2_hepbj")

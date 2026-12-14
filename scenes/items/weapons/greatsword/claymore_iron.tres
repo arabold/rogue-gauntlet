@@ -10,16 +10,16 @@
 
 [resource]
 script = ExtResource("2_script")
-RequiredStrength = 17
+RequiredStrength = 14
 DamageMin = 2.0
-DamageMax = 9.0
+DamageMax = 9
 IsTwoHanded = true
 AttackStyle = &"sword.2h.slash"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.59
-PoiseDamage = 13.5
+PoiseDamage = 14.0
 SecondaryPerformDuration = 1.2
 ValidSlots = 256
 RollTable = ExtResource("roll_table")

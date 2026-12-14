@@ -558,7 +558,7 @@ def weapon_kind(file: R.TextResource, section: R.Section) -> str | None:
 
 
 def weapon_base(file: R.TextResource) -> str:
-    """A weapon's base: its file stem without a tier variant's `_t<tier>` suffix, which names its grade (GRADES)."""
+    """A weapon's or armor piece's base: its file stem without a tier variant's `_t<tier>` suffix, which names its grade (GRADES)."""
     return re.sub(r"_t\d$", "", file.path.stem)
 
 
@@ -612,14 +612,56 @@ def _add_requirements(g: Group, label: str, f: R.TextResource, s: R.Section, nee
         g.add(label, f, s, key, needs.get(attr, 0), exact=True, omitted_at=0)
 
 
-def item_needs(f: R.TextResource, s: R.Section) -> dict[str, int]:
-    """What a weapon, armor piece or shield asks per attribute (REQUIREMENTS); nothing for other items."""
+def item_family(f: R.TextResource, s: R.Section) -> tuple[str, str, float] | None:
+    """(kit, requirement family, power) of a weapon, armor piece or shield, the kit being its kind, weight or "shield"."""
     tier = int(f.get(s, "Tier", 1))
     if f.script_class in WEAPON_CLASSES and (kind := weapon_kind(f, s)):
-        return M.requirements(M.weapon_family(kind, weapon_base(f)), tier, grade(f)[1])
+        return kind, M.weapon_family(kind, weapon_base(f)), grade(f)[1]
     if f.script_class == "Armor" and (slot := SLOT_FLAGS.get(f.get(s, "ValidSlots", 0))):
-        return M.requirements("shield" if slot == "shield" else _weight(f, s), tier)
-    return {}
+        kit = "shield" if slot == "shield" else _weight(f, s)
+        return kit, *M.armor_grade(weapon_base(f), kit, tier)
+    return None
+
+
+def item_needs(f: R.TextResource, s: R.Section) -> dict[str, int]:
+    """What a weapon, armor piece or shield asks per attribute (REQUIREMENTS); nothing for other items."""
+    graded = item_family(f, s)
+    return M.requirements(graded[1], int(f.get(s, "Tier", 1)), graded[2]) if graded else {}
+
+
+@functools.cache
+def _armor_bases() -> frozenset[str]:
+    return frozenset(re.sub(r"_t\d$", "", path.stem) for path in R.ROOT.glob("scenes/items/armor/**/*.tres"))
+
+
+@functools.cache
+def gear_by_kit() -> dict[tuple[str, int], list[tuple[str, dict[str, int]]]]:
+    """Every weapon, armor piece and shield by (kit, tier), as (name, what it asks)."""
+    found = {}
+    for path in sorted(R.ROOT.glob("scenes/items/weapons/**/*.tres")) + sorted(R.ROOT.glob("scenes/items/armor/**/*.tres")):
+        f = R.load(path)
+        if graded := item_family(f, f.main):
+            found.setdefault((graded[0], int(f.get(f.main, "Tier", 1))), []).append(
+                (f.get(f.main, "Name") or path.stem, item_needs(f, f.main)))
+    return found
+
+
+def _own_gear_gaps(name: str, cls: dict) -> list[str]:
+    """
+    The tiers at which class `name` finds none of its own kit's bases it handles on arriving without a ring of its
+    attribute: its weapon, opener, armor weight and shield (REQUIREMENTS: every class keeps its own gear).
+    """
+    families = P.REQUIREMENTS["families"]
+    kits = [cls["weapon"], cls.get("opener"), cls["armor"], "shield" if cls.get("offhand") == "shield" else None]
+    gaps = []
+    for kit in filter(None, kits):
+        # A weapon counts beside the kinds asking alike (two-handed swords, axes, mauls and spears).
+        alike = [k for k in P.WEAPONS if families.get(k) == families[kit]] if kit in P.WEAPONS else [kit]
+        for tier, (first, _) in enumerate(W.tier_bands(), 1):
+            bases = [b for k in alike for b in gear_by_kit().get((k, tier), [])]
+            if bases and not any(M.meets(name, needs, first, ring=False) for _, needs in bases):
+                gaps.append(f"{kit} T{tier} (least {min(bases, key=lambda b: sum(b[1].values()))[1]})")
+    return gaps
 
 
 def _shown_needs(needs: dict[str, int]) -> str:
@@ -684,7 +726,8 @@ def weapons(match=None) -> Group:
                        f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{cycle:.2f}",
                        _shown_needs(needs)])
     for base in sorted(set(P.GRADES) - bases) if match is None else []:
-        g.note(f"params.GRADES grades {base}, which no weapon file is named after")
+        if base not in _armor_bases():
+            g.note(f"params.GRADES grades {base}, which no weapon or armor file is named after")
     return g
 
 
@@ -772,9 +815,10 @@ def armor(match=None) -> Group:
             continue
         tier = int(f.get(s, "Tier", 1))
         weight = "medium" if slot == "shield" else _weight(f, s)
-        target = max(1, round(M.slot_armor(slot, weight, M.tier_depth(tier), found=False)))
+        family, power = M.armor_grade(weapon_base(f), "shield" if slot == "shield" else weight, tier)
+        target = max(1, round(M.slot_armor(slot, weight, M.tier_depth(tier), found=False) * power))
         g.add(f"{name} (T{tier})", f, s, "ArmorPoints", target)
-        needs = M.requirements("shield" if slot == "shield" else weight, tier)
+        needs = M.requirements(family, tier, power)
         _add_requirements(g, f"{name} (T{tier})", f, s, needs)
         if slot == "body":
             g.add(f"{name} (T{tier})", f, s, "SpeedModifier", P.GEAR["weight"][weight]["speed"])
@@ -877,6 +921,8 @@ def classes(match=None) -> Group:
             g.add(f"{name} profile", pf, p, key, value)
         if misses := _kit_misses(f, s, cls):
             g.note(f"{name}: starts with gear it cannot handle: {', '.join(misses)}")
+        if gaps := _own_gear_gaps(f.get(s, "Id"), cls):
+            g.note(f"{name}: arrives at a tier without a ring of its attribute and handles none of its own: {', '.join(gaps)}")
         kinds = _kit_kinds(f, s)
         expected = {cls.get("starter", cls["weapon"])} | ({cls["opener"]} if "opener" in cls else set())
         if not expected <= kinds:

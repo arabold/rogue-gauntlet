@@ -11,15 +11,15 @@
 [resource]
 script = ExtResource("2_6vmda")
 RequiredStrength = 25
-DamageMin = 5.0
-DamageMax = 19.0
+DamageMin = 6
+DamageMax = 22
 IsTwoHanded = true
 AttackStyle = &"blunt.2h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.76
-PoiseDamage = 23.0
+PoiseDamage = 26.0
 Knockback = 1.1
 SecondaryPerformDuration = 1.58
 ValidSlots = 256

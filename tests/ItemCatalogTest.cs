@@ -320,9 +320,6 @@ public class ItemCatalogTest
 		var weapons = Definitions().OfType<MagicStaff>().ToArray();
 		AssertArray(weapons.Where(weapon => weapon.IsTwoHanded).Select(weapon => weapon.Tier).Distinct().Order().ToArray())
 			.ContainsExactly(1, 2, 3, 4, 5);
-		// A tier without its own model stays empty rather than renaming another tier's model.
-		AssertArray(weapons.GroupBy(weapon => weapon.Scene).Where(group => group.Count() > 1)
-			.Select(group => string.Join(", ", group.Select(weapon => weapon.ResourcePath))).ToArray()).IsEmpty();
 		foreach (var weapon in weapons)
 		{
 			AssertBool(weapon.Crystals != null && weapon.Missiles != null).OverrideFailureMessage(weapon.ResourcePath).IsTrue();

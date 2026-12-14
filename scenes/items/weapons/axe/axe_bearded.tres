@@ -10,15 +10,15 @@
 
 [resource]
 script = ExtResource("2_script")
-RequiredStrength = 17
-DamageMin = 4.0
-DamageMax = 9.0
+RequiredStrength = 15
+DamageMin = 3
+DamageMax = 8
 AttackStyle = &"axe.1h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
 PerformDuration = 0.52
-PoiseDamage = 11.5
+PoiseDamage = 10.5
 SecondaryPerformDuration = 1.05
 ValidSlots = 768
 RollTable = ExtResource("roll_table")

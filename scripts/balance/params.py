@@ -115,7 +115,9 @@ GEAR = dict(
 # crowds of four or more attacking within 2 s were 1 in 138 monster attacks, as the hero's attack slots hold
 # wind-ups to two at once.
 # `darts` split a volley, each dealing `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ
-# in hit size (bigger hits cut through armor); two-handed melee kinds trade speed for reach and bigger hits. Ranged
+# in hit size (bigger hits cut through armor); two-handed melee kinds trade speed for reach and bigger hits, and deal a
+# fifth more a second than one-handers to pay for the shield they give up: a hero fares about the same with either
+# (`simulate.py offhand barbarian`), the two-hander striking the crowd harder, the shield asking less of its timing. Ranged
 # kinds hit one target and pay for it with `kite` (SKILL). The crossbow holds its aim between shots: `refire` = the share of a shot after which the next one may start,
 # raised (the animation profile's RefireStart), so `cycle` is the held-aim shot rate and PerformDuration = cycle / refire.
 # Its plain bolts deal 111% of a sword's damage per second, as a bolt hits one monster where a swing catches the crowd beside its target, its
@@ -126,10 +128,10 @@ WEAPONS = {
     "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35, cleave=0.45),
     "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40, cleave=0.60),
     "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40, cleave=0.60),
-    "sword_2h": dict(hit=1.35, cycle=0.65, hands=2, spread=0.60, cleave=0.65),
-    "axe_2h":   dict(hit=1.50, cycle=0.72, hands=2, spread=0.60, cleave=0.60),
-    "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=0.60),
-    "spear_2h": dict(hit=1.55, cycle=0.70, hands=2, spread=0.60),  # thrusts one target; reach is not modeled
+    "sword_2h": dict(hit=1.55, cycle=0.65, hands=2, spread=0.60, cleave=0.65),
+    "axe_2h":   dict(hit=1.73, cycle=0.72, hands=2, spread=0.60, cleave=0.60),
+    "blunt_2h": dict(hit=2.01, cycle=0.84, hands=2, spread=0.60, cleave=0.60),
+    "spear_2h": dict(hit=1.78, cycle=0.70, hands=2, spread=0.60),  # thrusts one target; reach is not modeled
     "crossbow": dict(hit=1.25, cycle=0.56, hands=2, spread=0.40, ranged=True, refire=0.70),
     # A wand fires quick, small volleys and a staff slow, big ones, at the same missile damage a second per point of
     # hit (darts * dart_scale / cycle). Each dart that lands refills mana (MAGIC `mana_on_hit`), so a wand refills it
@@ -140,9 +142,14 @@ WEAPONS = {
     "staff":    dict(hit=1.20, cycle=0.75, hands=2, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.30),
 }
 
-# Grades of weapon bases, by file stem without a `_t<tier>` suffix, so a base keeps its grade at every tier it drops
-# at: `speed` = its attacks a second over its kind's (WEAPONS `cycle`), `power` = its damage a second over its tier's
-# curve; a missing base or key is 1. `derive` writes a PerformDuration of the kind's cycle / speed and a mean hit of the
+# Grades of weapon and armor bases, by file stem without a `_t<tier>` suffix, so a base keeps its grade at every tier
+# it drops at: `speed` = its attacks a second over its kind's (WEAPONS `cycle`), `power` = its damage a second, or its
+# armor, over its tier's curve, and `family` = the requirement family it asks as instead of its kind or weight; a
+# missing base or key is 1. Power runs from 0.85 to 1.1 by name (a short or crooked base below, a royal or gilded one
+# above), and only where its family has another base at the tier, so the expected hero's tier keeps its curve; a base
+# above it asks a floor's growth more per 5% (REQUIREMENTS), one below asks less, so a class without a ring of its
+# attribute still finds bases it handles (`audit` notes a tier where it finds none). At tier 5 that takes 0.85, half a
+# tier 4 ring being about three points. Magic robes add 15% armor for asking a Mage's Intelligence and Dexterity. `derive` writes a PerformDuration of the kind's cycle / speed and a mean hit of the
 # kind's hit * power / speed, and scales poise and knockback per hit alike, so speed alone trades hit size for rate at
 # the same damage a second: a quick base's small hits lose more to armor, a slow base's big ones cut through it and
 # stagger sooner. Names pick the grade (a stiletto is quick, an executioner's axe slow); quick runs to 1.15 and slow
@@ -151,22 +158,41 @@ WEAPONS = {
 # split them. See docs/specs/gear-requirements-plan.md#speed.
 GRADES = {
     # daggers and rapiers (0.36 s)
-    "dagger_short": dict(speed=1.1), "stiletto": dict(speed=1.15), "rapier_steel": dict(speed=1.1),
-    "dagger_assassin": dict(speed=1.1), "dagger_dirk": dict(speed=0.9),
+    "dagger_short": dict(speed=1.1, power=0.9), "stiletto": dict(speed=1.15), "rapier_steel": dict(speed=1.1),
+    "dagger_assassin": dict(speed=1.1, power=1.1), "dagger_dirk": dict(speed=0.9), "dagger_fang": dict(power=1.1),
     # one-handed swords (0.5 s)
-    "shortsword": dict(speed=1.1), "saber_steel": dict(speed=1.1), "saber_skeleton": dict(speed=1.1),
-    "longsword": dict(speed=0.9), "sword_knight": dict(speed=0.9),
+    "shortsword": dict(speed=1.1, power=0.9), "saber_steel": dict(speed=1.1), "saber_skeleton": dict(speed=1.1, power=0.9),
+    "longsword": dict(speed=0.9), "sword_knight": dict(speed=0.9), "sword_royal": dict(power=1.1),
+    "sword_sunblade": dict(power=1.1),
     # one-handed axes (0.575 s) and maces (0.65 s)
-    "war_axe": dict(speed=0.9), "axe_executioner": dict(speed=0.85),
-    "club_steel": dict(speed=1.1), "battle_hammer": dict(speed=0.9),
-    "morning_star_iron": dict(speed=0.9),
+    "axe_old": dict(power=0.9), "war_axe": dict(speed=0.9), "axe_bearded": dict(power=0.9),
+    "axe_executioner": dict(speed=0.85),
+    "club_steel": dict(speed=1.1), "hammer": dict(power=0.9), "battle_hammer": dict(speed=0.9),
+    "morning_star_iron": dict(speed=0.9, power=0.9), "hammer_royal": dict(power=1.1),
     # two-handed swords (0.65 s), axes (0.72 s), mauls (0.84 s) and spears (0.7 s)
+    "claymore_iron": dict(power=0.9), "broadsword": dict(power=0.9), "broadsword_royal": dict(power=1.1),
     "longblade_crescent": dict(speed=1.1), "greatblade_curved": dict(speed=1.1),
-    "scythe_iron": dict(speed=0.9), "double_axe": dict(speed=0.9), "double_axe_royal": dict(speed=0.9),
-    "great_axe": dict(speed=0.9), "warhammer_stone": dict(speed=0.85), "spear_steel": dict(speed=1.1),
+    "scythe_iron": dict(speed=0.9), "battleaxe_skeleton": dict(power=0.9), "halberd_steel": dict(power=1.1),
+    "double_axe": dict(speed=0.9), "double_axe_royal": dict(speed=0.9), "battleaxe_gilded": dict(power=1.1),
+    "great_axe": dict(speed=0.9), "warhammer_stone": dict(speed=0.85, power=0.9), "spear_steel": dict(speed=1.1),
+    "trident_storm": dict(power=0.85),
     # crossbows (0.56 s a held shot)
-    "crossbow_2handed": dict(speed=0.9), "crossbow_heavy": dict(speed=0.85), "arbalest": dict(speed=0.9),
-    "crossbow_gilded": dict(speed=0.9),
+    "crossbow_2handed": dict(speed=0.9, power=0.9), "crossbow_heavy": dict(speed=0.85, power=1.1),
+    "arbalest": dict(speed=0.9), "crossbow_gilded": dict(speed=0.9),
+    # wands and staves keep their kinds' speeds
+    "wand_crooked": dict(power=0.9), "wand_bone": dict(power=0.9), "wand_ruby": dict(power=1.1),
+    "staff_crooked": dict(power=0.9), "staff_skeleton": dict(power=0.9), "staff_bone": dict(power=0.9),
+    "staff_emerald": dict(power=1.1), "staff_rune": dict(power=1.1),
+    # shields and heavy armor
+    "shield_dragon_scale": dict(power=0.85), "shield_aegis_gold": dict(power=1.1),
+    "bloodiron_full_plate": dict(power=0.85), "gilded_full_plate": dict(power=1.1),
+    "bloodiron_cathedral_helm": dict(power=0.85),
+    # medium helmets: the bear hood's black recolor is the lighter pelt, the polar one the heavier
+    "black_bear_hood": dict(power=0.9), "polar_bear_hood": dict(power=1.1),
+    # magic robes: light pieces with a caster's look, from tier 3 (REQUIREMENTS `robe`)
+    **{robe: dict(power=1.15, family="robe") for robe in (
+        "astral_vestments", "pyromancer_coat", "pyromancer_hat", "tideveil_coat", "tideveil_hood", "glacier_hat",
+        "starfall_veil", "amethyst_veil", "midnight_hat")},
 }
 
 # The magic economy: a focus's missiles build mana and its spell spends it, as Diablo III's generators and spenders do.
@@ -358,7 +384,9 @@ REQUIREMENTS = dict(
         heavy=dict(STR=("knight", "knight"), DEX=("barbarian", "knight")),
         medium=dict(STR=("mage", "rogue")),
         light=dict(),
+        robe=dict(INT=("mage", "mage"), DEX=("mage", "mage")),
     ),
+    robe_tier=3,  # robes below it are plain light pieces, at the curve
 )
 PARITY_TOLERANCE = 0.10        # every class's realm cost (its floors and the gatekeeper) within +-10% of the class mean
 MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ more: classes have favorable matchups

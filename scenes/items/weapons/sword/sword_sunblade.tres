@@ -10,9 +10,9 @@
 
 [resource]
 script = ExtResource("2_script")
-RequiredStrength = 19
-DamageMin = 5.0
-DamageMax = 12.0
+RequiredStrength = 20
+DamageMin = 6
+DamageMax = 14
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
@@ -24,4 +24,5 @@ Tier = 5
 Name = "Gilded Sunblade"
 Scene = ExtResource("1_scene")
 Value = 1000
+PoiseDamage = 11.0
 metadata/_custom_type_script = ExtResource("2_script")

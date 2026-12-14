@@ -805,12 +805,15 @@ def report_offhand(cls, floors, seed):
     """
     What a class's off hand is worth: its realm cost (`report_parity`) with a shield, with nothing, with a wand of
     each spell and with a two-handed kind it uses in both hands (the Mage's staff),
-    over its cost with its own off hand and over the class mean (the parity band), and the casts a pack.
+    over its cost with its own off hand and over the class mean (the parity band), and the casts a pack. A class of
+    two-handed weapons (the Barbarian) holds its one-handed starter for the off hands, so its rows compare the
+    two-hander with a one-hander and a shield.
     """
     c = P.CLASSES[cls]
     own = c.get("offhand")
-    builds = [cls] + [f"{cls}/{o}" for o in ["shield", ""] if o != own]
-    builds += [f"{cls}/{name}" for name in P.SPELL_LEVELS]
+    one_hand = f"{cls}@{c.get('starter', c['weapon'])}" if P.WEAPONS[c["weapon"]]["hands"] == 2 else cls
+    builds = [cls] + [f"{one_hand}/{o}" for o in ["shield", ""] if o != own or one_hand != cls]
+    builds += [f"{one_hand}/{name}" for name in P.SPELL_LEVELS]
     builds += [f"{cls}@{k}" for k in c["uses"] if P.WEAPONS[k]["hands"] == 2 != P.WEAPONS[c["weapon"]]["hands"]]
     results = class_attrition(list(dict.fromkeys(builds + CLASS_NAMES)), floors, seed)  # one pool for both
     base = {d: realm_cost(results[cls], d) for d in GATEKEEPER_DEPTHS}

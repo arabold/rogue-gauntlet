@@ -34,9 +34,9 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 
 | Category | Folder | Definitions | Notes |
 | --- | --- | ---: | --- |
-| Weapons | [weapons/](../scenes/items/weapons/) | 90 | Tiers 1–5; one subfolder per kind for the newer models. A tier variant (`stiletto_t4.tres`) reuses its base's model, name and speed grade at another tier. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
+| Weapons | [weapons/](../scenes/items/weapons/) | 92 | Tiers 1–5; one subfolder per kind for the newer models. A tier variant (`stiletto_t4.tres`) reuses its base's model, name and grade at another tier; wands and staves may too. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
 | Shields | [armor/shield/](../scenes/items/armor/shield/) | 28 | Tiers 1–5; pictured in the [visual catalog](item-catalog/README.md#shields) |
-| Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 55 | Listed below |
+| Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 69 | Listed below |
 | Jewelry | [jewelry/ring/](../scenes/items/jewelry/ring/), [jewelry/amulet/](../scenes/items/jewelry/amulet/) | 68 | 16 types; listed below |
 | Food and drink | [food/food/](../scenes/items/food/food/), [food/drink/](../scenes/items/food/drink/) | 13 | Listed below |
 | Potions | [potions/](../scenes/items/potions/) | 36 | 12 types in three sizes; listed below |
@@ -47,7 +47,7 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | Portable lights | [tools/lamp/](../scenes/items/tools/lamp/) | 6 | Debug only; see [portable lights](#portable-lights) |
 | Deferred tools | [tools/tool/](../scenes/items/tools/tool/) | 5 | See [deferred definitions](#deferred-definitions) |
 
-### Body armor and helmets (55)
+### Body armor and helmets (69)
 
 Body armor replaces the hero's arms and legs and is skinned to the hero's skeleton. The [inventory and floor models](item-catalog/armor/inventory.png) show the garment with neck and arm openings and any attached shoulder armor. Helmets mount to the head bone and hide the hair or ears they cover. Each class starts in its own pair. The [body armor gallery](item-catalog/armor.md) shows every weight at tiers 1–5. Color variants reuse fitted rigs. [Matching armor and headgear](item-catalog/armor.md#matching-pairs) share a name and tier and drop independently. The Tier 5 suits for all four classes were authored on the shared hero rig in Blender.
 
@@ -80,6 +80,9 @@ Body armor replaces the hero's arms and legs and is skinned to the hero's skelet
 | [Steel Plate](../scenes/items/armor/body/steel_plate_t2.tres) | Body | Heavy | 2 |
 | [Gilded Full Plate](../scenes/items/armor/body/gilded_full_plate.tres) | Body | Heavy | 5 |
 | [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate.tres) | Body | Heavy | 5 |
+| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t2.tres) | Body | Heavy | 2 |
+| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t3.tres) | Body | Heavy | 3 |
+| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t4.tres) | Body | Heavy | 4 |
 | [Blacksteel Full Plate](../scenes/items/armor/body/blacksteel_full_plate.tres) | Body | Heavy | 5 |
 | [Rogue Hood](../scenes/items/armor/helmet/rogue_hood.tres) | Helmet | Light | 1 |
 | [Ashpath Hood](../scenes/items/armor/helmet/ashpath_hood.tres) | Helmet | Light | 1 |
@@ -100,8 +103,19 @@ Body armor replaces the hero's arms and legs and is skinned to the hero's skelet
 | [Midnight Hat](../scenes/items/armor/helmet/midnight_hat.tres) | Helmet | Light | 5 |
 | [Blacksteel Cathedral Helm](../scenes/items/armor/helmet/blacksteel_cathedral_helm.tres) | Helmet | Heavy | 5 |
 | [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm.tres) | Helmet | Heavy | 5 |
+| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t2.tres) | Helmet | Heavy | 2 |
+| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t3.tres) | Helmet | Heavy | 3 |
+| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t4.tres) | Helmet | Heavy | 4 |
 | [Wizard Hat](../scenes/items/armor/helmet/wizard_hat.tres) | Helmet | Light | 1 |
 | [Bear Hood](../scenes/items/armor/helmet/bear_hood.tres) | Helmet | Medium | 1 |
+| [Bear Hood](../scenes/items/armor/helmet/bear_hood_t2.tres) | Helmet | Medium | 2 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood.tres) | Helmet | Medium | 2 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t3.tres) | Helmet | Medium | 3 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t4.tres) | Helmet | Medium | 4 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t5.tres) | Helmet | Medium | 5 |
+| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood.tres) | Helmet | Medium | 3 |
+| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood_t4.tres) | Helmet | Medium | 4 |
+| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood_t5.tres) | Helmet | Medium | 5 |
 | [Knight Helmet](../scenes/items/armor/helmet/knight_helmet.tres) | Helmet | Heavy | 1 |
 | [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t4.tres) | Helmet | Heavy | 4 |
 | [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t3.tres) | Helmet | Heavy | 3 |
