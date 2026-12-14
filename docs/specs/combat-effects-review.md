@@ -1,6 +1,6 @@
 # Combat effects: one short list
 
-Status: slices 1–6 done but the crystal art. This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules. (The color scheme plan is still on its own branch, so its links resolve once both land.)
+Status: slices 1–6 done, crystal art included; a playtest of the mark's follow-up remains (see the [roadmap](../development-roadmap.md)). This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules. (The color scheme plan is still on its own branch, so its links resolve once both land.)
 
 ## Rules
 
