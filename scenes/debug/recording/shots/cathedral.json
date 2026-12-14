@@ -1,5 +1,6 @@
 {
  "world": "floor",
+ "class": "mage",
  "seed": 11,
  "depth": 22,
  "length": 10,
@@ -32,6 +33,10 @@
    "do": "give",
    "path": "res://scenes/items/weapons/staff_rune.tres",
    "crystal": "res://scenes/items/crystals/crystal_thunderstorm.tres"
+  },
+  {
+   "at": 0,
+   "do": "kill_all"
   },
   {
    "at": 0.2,

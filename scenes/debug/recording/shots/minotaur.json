@@ -1,5 +1,6 @@
 {
  "world": "room",
+ "class": "knight",
  "realm": "prison",
  "room": "fighting_pit",
  "seed": 3,
@@ -33,11 +34,6 @@
     -1,
     -1
    ]
-  },
-  {
-   "at": 0,
-   "do": "give",
-   "path": "res://scenes/items/weapons/double_axe_royal.tres"
   },
   {
    "at": 0,

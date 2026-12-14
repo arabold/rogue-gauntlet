@@ -1,0 +1,72 @@
+{
+ "world": "floor",
+ "class": "barbarian",
+ "seed": 7,
+ "depth": 24,
+ "length": 10,
+ "xray": false,
+ "steps": [
+  {
+   "at": 0,
+   "do": "reveal"
+  },
+  {
+   "at": 0,
+   "do": "teleport",
+   "room": "entrance"
+  },
+  {
+   "at": 0,
+   "do": "invulnerable"
+  },
+  {
+   "at": 0,
+   "do": "doors"
+  },
+  {
+   "at": 0,
+   "do": "camera",
+   "size": 11,
+   "pitch": 50,
+   "seconds": 0
+  },
+  {
+   "at": 0.2,
+   "do": "goto",
+   "room": "exit",
+   "strength": 1
+  },
+  {
+   "at": 0.5,
+   "do": "spawn",
+   "path": "res://scenes/enemies/demon/imp.tscn",
+   "count": 5,
+   "distance": 7
+  },
+  {
+   "at": 6.4,
+   "do": "stop"
+  },
+  {
+   "at": 6.5,
+   "do": "press",
+   "action": "secondary_action"
+  },
+  {
+   "at": 7.6,
+   "do": "press",
+   "action": "primary_action"
+  },
+  {
+   "at": 8.3,
+   "do": "press",
+   "action": "primary_action"
+  },
+  {
+   "at": 9.0,
+   "do": "goto",
+   "room": "exit",
+   "strength": 1
+  }
+ ]
+}
