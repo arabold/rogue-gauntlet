@@ -8,5 +8,5 @@ using Godot;
 public abstract partial class ItemAuraRule : Resource
 {
 	/// <summary>The aura <paramref name="item"/> shows now, or null when this rule has none for it.</summary>
-	public abstract WorldEffectDefinition Resolve(EquipableItem item);
+	public abstract WorldEffectDefinition Resolve(Item item);
 }

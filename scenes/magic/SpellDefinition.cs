@@ -17,6 +17,9 @@ public partial class SpellDefinition : Resource
 	[Export] public string ItemTitle { get; set; } = "";
 	/// <summary>The spell's element, which also colors the carrying weapon's missiles; None for a spell that deals none.</summary>
 	[Export] public DamageElement Element { get; set; }
+
+	/// <summary>The element a spell of <paramref name="element"/> reads and shows as: its own, or arcane for one that deals none.</summary>
+	public static DamageElement ShownElement(DamageElement element) => element == DamageElement.None ? DamageElement.Arcane : element;
 	/// <summary>A self-contained scene whose root implements <see cref="ICombatSpell"/>.</summary>
 	[Export] public PackedScene SpellScene { get; set; }
 	/// <summary>Optional shared effect strategy assigned to the common effect spell scene.</summary>

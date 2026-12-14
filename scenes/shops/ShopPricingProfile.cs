@@ -49,7 +49,7 @@ public partial class ShopPricingProfile : Resource
 	private float AffixPremium(EquipableItem gear)
 	{
 		float premium = 0;
-		foreach (var modifier in gear.Affixes.SelectMany(affix => affix.Modifiers))
+		foreach (var modifier in gear.AffixModifiers)
 		{
 			if (!modifier.IsValid || modifier.Value <= 0) continue;
 			float unitPrice = AffixUnitPrices.TryGetValue(modifier.Stat, out float price) ? price : DefaultAffixUnitPrice;

@@ -459,7 +459,9 @@ SUPPLY = dict(
     attribute_potions=dict(per_floor=(1.0, 0.6),
                            sizes=dict(small=dict(points=1, weight=0.8), medium=dict(points=2, weight=0.4),
                                       large=dict(points=3, weight=0.2))),
-    food=1.0,                  # expected food per floor
+    # Expected food per floor (Poisson), depths 1 to 24; measured with `supply`: about 1.3 in the Garrison, about 2 from
+    # depth 8 where floors hold more monsters, some realms more (2026-12-13: 4.5 at depth 11).
+    food=(1.3, 2.2),
     # Food heals fixed points by its `Portion`, as a share of a level 1 hero's health: minor healing that fades deeper
     # down. Fruit and drinks are small, bread and cheese medium, meat large.
     food_portions=dict(small=0.06, medium=0.10, large=0.15),
@@ -468,16 +470,22 @@ SUPPLY = dict(
 )
 # Harmful potions and spoiled food. Poison takes fixed points, as healing gives them, in `poison_ticks` whole ticks over
 # `poison_seconds`: a poison potion takes `poison` of what the healing potion of its size gives, spoiled food
-# `food_poison` times what its portion heals. Any healing potion cures poison and blindness. Blindness and confusion
-# last, by potion size, long enough that a pack finds the hero before they pass (Rogue blinds for hundreds of turns and
-# confuses for about twenty). Rat venom is priced with the rat (ARCHETYPES' `status`).
+# `food_poison` times what its portion heals. Any healing potion cures poison and blindness. Floors take one to three
+# minutes with a fight every 20 to 40 s, and a hero can wait out any timer in a cleared room, so a harmful effect lasts
+# long enough to reach the next fight: poison still ticks there, blindness and confusion outlast a pack finding the
+# hero (Rogue blinds for hundreds of turns; its confusion is short, but it also turns blows, ours only steering), and
+# slowness, the most dangerous in a fight, a little less. Rat venom is priced with the rat (ARCHETYPES' `status`).
 STATUS = dict(
     poison=0.5,
     food_poison=2.0,
-    poison_seconds=10.0,
+    poison_seconds=20.0,
     poison_ticks=5,
     blindness=dict(small=30, medium=45, large=60),
-    confusion=dict(small=15, medium=20, large=30),
+    confusion=dict(small=30, medium=45, large=60),
+    slowness=dict(small=20, medium=30, large=45),
+    # Mind Vision shows every monster on the floor for its seconds: a large one about a whole floor (playtest floors took
+    # one to three minutes), a small one a fight or two. Unmodeled: the survival simulation does not use it.
+    mind_vision=dict(small=45, medium=90, large=180),
 )
 # Jewelry comes in tiers 1-5 that drop in the gear tier bands. A piece is sized at its tier's on-curve depth as a share of
 # the stat it raises: armor against the standard monster's mean hit, health against the hero's, damage against the

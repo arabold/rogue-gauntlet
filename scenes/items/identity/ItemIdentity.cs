@@ -6,7 +6,8 @@ using Godot;
 /// whole run, identified or not; only its label changes from the disguised descriptor to the
 /// true name. Centralizes that logic so world pickups, inventory and action-bar previews and
 /// labels stay consistent, and falls back to the item's own data when no game session
-/// applies, which keeps the editor working. Identifiable types have no model of their own.
+/// applies, which keeps the editor working. Disguised types have no model of their own; a crystal's spell is hidden
+/// but its model, which shows the element, is its own.
 /// </summary>
 public static class ItemIdentity
 {
@@ -14,9 +15,16 @@ public static class ItemIdentity
 	private static IdentificationService Service => GameSession.Instance?.Run.Identification;
 
 	/// <summary>
+	/// The run a hero in <paramref name="level"/> learns item types in: the level's, or outside a level (previews,
+	/// harnesses) the session's, whose identification names and tooltips show.
+	/// </summary>
+	public static RunState RunFor(Level level) => level?.Run ?? GameSession.Instance?.Run;
+
+	/// <summary>
 	/// The model to show for <paramref name="item"/>: its type's run appearance model for the item's
 	/// <see cref="IIdentifiable.AppearanceForm"/>, else the definition's own <see cref="Item.Scene"/>.
-	/// Identifiable types leave <see cref="Item.Scene"/> empty, so they have no model outside a session.
+	/// Disguised types leave <see cref="Item.Scene"/> empty, so they have no model outside a session; crystals, which have
+	/// no run appearance, keep their own.
 	/// </summary>
 	public static PackedScene ResolveScene(Item item)
 	{
@@ -43,7 +51,8 @@ public static class ItemIdentity
 	/// capitalized: a revealed curse leads with "cursed"; a hidden type reads as the quality word and disguise ("Shiny
 	/// golden ruby ring", "Magic golden ruby ring"); hidden attributes read as quality word and name ("Magic Broadsword");
 	/// known attributes fold in the adjective or affixes and, for jewelry, the signed value ("Vicious Broadsword of the Ox",
-	/// "Shiny Ring of Strength +4"). The quality is never secret, but affixes and values would leak hidden knowledge.
+	/// "Shiny Ring of Strength +4"); an unknown spell reads as its element ("Wand of Unknown Fire Magic"). The quality is never
+	/// secret, but affixes and values would leak hidden knowledge.
 	/// </summary>
 	public static string ComposeDisplayName(Item item, IdentificationService service)
 	{
@@ -53,16 +62,22 @@ public static class ItemIdentity
 		}
 
 		string baseName = item is IIdentifiable identifiable && service != null ? service.GetDisplayName(identifiable) : item.Name;
+		string curse = item is ICursable { IsCursed: true, CurseStatusKnown: true } ? "cursed" : null;
 		if (item is not EquipableItem equipable)
 		{
-			return baseName.UpperFirst();
+			return TextExtensions.JoinWords(curse, baseName).UpperFirst();
 		}
 
 		string name = !IsTypeKnown(item, service) ? TextExtensions.JoinWords(equipable.QualityWord, baseName)
-			: equipable.AttributesKnown ? equipable.ComposeName(baseName) : equipable.ComposeUnidentifiedName(baseName);
-		string curse = equipable.IsCursed && equipable.CurseStatusKnown ? "cursed" : null;
+			: equipable.AttributesKnown ? equipable.ComposeName(baseName, service) : equipable.ComposeUnidentifiedName(baseName, service);
 		return TextExtensions.JoinWords(curse, name).UpperFirst();
 	}
+
+	/// <summary>Whether the spell a crystal, wand or staff carries is known this run; true for every other item.</summary>
+	public static bool IsSpellKnown(Item item) => IsSpellKnown(item, Service);
+
+	public static bool IsSpellKnown(Item item, IdentificationService service) =>
+		item?.HiddenType is not SpellCrystal spell || IsTypeKnown(spell, service);
 
 	/// <summary>
 	/// True for items with no hidden type, or once their type is identified this run. Editor/tests without an active
@@ -79,6 +94,7 @@ public static class ItemIdentity
 	/// </summary>
 	public static bool AreStatsKnown(Item item) => IsTypeKnown(item) && item is not EquipableItem { AttributesKnown: false };
 
-	/// <summary>Stats and, for equipment, curse status are known. The scroll of identify targets anything less.</summary>
-	public static bool IsFullyIdentified(Item item) => AreStatsKnown(item) && item is not EquipableItem { CurseStatusKnown: false };
+	/// <summary>Stats, any spell and any curse status are known. The scroll of identify targets anything less.</summary>
+	public static bool IsFullyIdentified(Item item) =>
+		AreStatsKnown(item) && IsSpellKnown(item) && item is not ICursable { CurseStatusKnown: false };
 }

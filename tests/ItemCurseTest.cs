@@ -180,7 +180,7 @@ public class ItemCurseTest
 		inventory.Equip(entry, EquipmentSlot.LeftRing);
 		EquipableItem changed = null;
 		inventory.EquippedItemChanged += item => changed = item;
-		inventory.ChangeItem(entry, item => item.LiftCurse());
+		inventory.ChangeItem<EquipableItem>(entry, item => item.LiftCurse());
 
 		AssertBool(changed == knownCursed).IsTrue();
 		AssertBool(inventory.EquippedItems[EquipmentSlot.LeftRing] == entry).IsTrue();

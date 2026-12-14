@@ -22,7 +22,7 @@ public enum ValidSlots
 
 [Tool]
 [GlobalClass]
-public partial class EquipableItem : BuffedItem
+public partial class EquipableItem : BuffedItem, ICursable
 {
 	/// <summary>
 	/// Type of this item
@@ -68,9 +68,15 @@ public partial class EquipableItem : BuffedItem
 
 	/// <summary>
 	/// Whether the player knows if this item is cursed. Rolled items start unknown; wearing, Identify,
-	/// Enchant and Remove Curse reveal it.
+	/// Enchant, Remove Curse and Detect Magic reveal it.
 	/// </summary>
 	[Export] public bool CurseStatusKnown { get; set => SetValue(ref field, value); } = true;
+
+	/// <summary>
+	/// Whether Detect Magic has sensed this item's magic: a Magic or Rare item then glows with the element its affixes
+	/// serve (<see cref="SensedMagicAuraRule"/>), without naming them.
+	/// </summary>
+	[Export] public bool MagicSensed { get; set => SetValue(ref field, value); }
 
 	/// <summary>
 	/// The base item's ladder rung (1-5) for weapons and armor, independent of its rolled quality. Loot-table depth
@@ -96,9 +102,11 @@ public partial class EquipableItem : BuffedItem
 	};
 
 	/// <summary>The stats the item shows once identified: its intrinsic stats, then its rolled affixes.</summary>
-	public IEnumerable<StatModifier> AttributeModifiers =>
-		BuildIntrinsicModifiers().Concat(Affixes?.Where(affix => affix?.Modifiers != null)
-			.SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null) ?? []);
+	public IEnumerable<StatModifier> AttributeModifiers => BuildIntrinsicModifiers().Concat(AffixModifiers);
+
+	/// <summary>The stats of the item's rolled affixes.</summary>
+	public IEnumerable<StatModifier> AffixModifiers => Affixes?.Where(affix => affix?.Modifiers != null)
+		.SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null) ?? [];
 
 	/// <summary>The curse penalty's stats while cursed; hidden from the item's lines until the curse is revealed.</summary>
 	public IEnumerable<StatModifier> CurseModifiers => CursePenalty?.Where(modifier => modifier != null) ?? [];
@@ -144,6 +152,8 @@ public partial class EquipableItem : BuffedItem
 	public void RevealCurseStatus() => CurseStatusKnown = true;
 
 	/// <summary>Reveals everything the item hides: its attributes and whether it is cursed.</summary>
+	public override void RevealOwnTraits() => RevealAll();
+
 	public void RevealAll()
 	{
 		RevealAttributes();
@@ -177,10 +187,13 @@ public partial class EquipableItem : BuffedItem
 	/// ("Cracked Broadsword"); Magic and Rare wrap the base name in their first prefix and first suffix ("Vicious
 	/// Broadsword of the Ox"). Further affixes add stats but no name.
 	/// </summary>
-	public string ComposeName(string baseName) => TextExtensions.JoinWords(LeadWord, baseName, NameTail);
+	/// <param name="service">The run's knowledge of hidden types, such as a wand's spell; null reads every type as known.</param>
+	public string ComposeName(string baseName, IdentificationService service = null) =>
+		TextExtensions.JoinWords(LeadWord, baseName, NameTail(service));
 
 	/// <summary>The name while attributes are hidden: the quality word, base name and identity tail, e.g. "Magic Broadsword".</summary>
-	public string ComposeUnidentifiedName(string baseName) => TextExtensions.JoinWords(QualityWord.UpperFirst(), baseName, IdentityTail);
+	public string ComposeUnidentifiedName(string baseName, IdentificationService service = null) =>
+		TextExtensions.JoinWords(QualityWord.UpperFirst(), baseName, IdentityTail(service));
 
 	/// <summary>The word before the base name: the first prefix for Magic and Rare, else the Poor or Superior adjective.</summary>
 	protected string LeadWord => Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Prefix) : QualityAdjective.UpperFirst();
@@ -189,13 +202,15 @@ public partial class EquipableItem : BuffedItem
 	/// The words after the base name: the identity tail when the item has one, otherwise the first suffix for Magic and
 	/// Rare.
 	/// </summary>
-	protected virtual string NameTail => IdentityTail ?? (Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Suffix) : null);
+	protected virtual string NameTail(IdentificationService service) =>
+		IdentityTail(service) ?? (Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Suffix) : null);
 
 	/// <summary>
-	/// Words after the base name that belong to the item's base identity, such as a spell weapon's spell. They show in
-	/// every name, identified or not, and take the place of the first suffix's name.
+	/// Words after the base name that belong to the item's base identity, such as a spell weapon's spell, as far as
+	/// <paramref name="service"/> knows it. They show in every name, identified or not, and take the place of the first
+	/// suffix's name.
 	/// </summary>
-	protected virtual string IdentityTail => null;
+	protected virtual string IdentityTail(IdentificationService service) => null;
 
 	/// <summary>The name fragment of the first rolled affix of <paramref name="kind"/>, or null.</summary>
 	protected string FirstAffixName(AffixKind kind) =>

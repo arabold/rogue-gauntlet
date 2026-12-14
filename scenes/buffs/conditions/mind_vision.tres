@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusCondition" format=3]
+
+[ext_resource type="Script" uid="uid://b06jcqqcjmgqh" path="res://scenes/buffs/StatusCondition.cs" id="1_condition"]
+
+[resource]
+resource_name = "Mind Vision"
+script = ExtResource("1_condition")
+StartMessage = "You sense the minds of every creature on this floor."
+EndMessage = "The other minds fade from your senses."
+metadata/_custom_type_script = ExtResource("1_condition")

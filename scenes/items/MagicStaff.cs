@@ -38,15 +38,32 @@ public partial class MagicStaff : RangedWeapon
 	/// <summary>A crystal whose spell it can cast.</summary>
 	public override bool Accepts(Item load) => load is SpellCrystal crystal && CanBind(crystal.Spell);
 
+	/// <summary>
+	/// Casts <paramref name="crystal"/>'s spell from now on. A cursed crystal's curse passes into the weapon, known at
+	/// once, so the weapon can no longer be put down or take another crystal until the curse is lifted.
+	/// </summary>
+	public void Socket(SpellCrystal crystal)
+	{
+		Crystal = crystal.Definition;
+		if (!crystal.IsCursed) return;
+		CursePenalty = crystal.CursePenalty;
+		RevealCurseStatus();
+	}
+
 	public override string LoadName => "Crystal";
 
+	public override IIdentifiable HiddenType => Crystal;
 	public override Texture2D EffectIcon => BoundSpell?.Badge;
 	public override Color EffectIconTint => GamePalette.Element(BoundSpell?.Element ?? DamageElement.None);
 
 	public override AttackDefinition PrimaryAttackDefinition => BoundSpell != null ? Missiles?.For(BoundSpell.Element) : null;
 
-	/// <summary>The spell names the item, visible even before identification: "Wand of Fireball".</summary>
-	protected override string IdentityTail => BoundSpell?.ItemTitle;
+	/// <summary>
+	/// The spell names the item once known this run, whether or not the weapon itself is identified ("Wand of Fireball");
+	/// until then only its element shows ("Wand of Unknown Fire Magic").
+	/// </summary>
+	protected override string IdentityTail(IdentificationService service) => BoundSpell == null ? null
+		: ItemIdentity.IsSpellKnown(this, service) ? BoundSpell.ItemTitle : SpellCrystal.UnknownSpellTitle(BoundSpell.Element);
 
 	/// <summary>Draws a crystal it can cast among those that drop at <paramref name="place"/>, by their weights there.</summary>
 	protected internal override void RollIntrinsic(FloorPlace place, RandomNumberGenerator rng)

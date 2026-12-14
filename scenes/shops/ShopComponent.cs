@@ -62,7 +62,7 @@ public partial class ShopComponent : Node
 			for (int i = 0; i < drawn.Count; i++)
 			{
 				var item = ItemFactory.Create(drawn[i].Item, Profile.CreationPolicy, place, rng, $"{source}:{i}");
-				(item as EquipableItem)?.RevealAll();
+				item.RevealOwnTraits();
 				_offers.Add(item);
 				if (item.CanStack) _quantities[item] = drawn[i].RollQuantity(place.Depth, rng);
 			}

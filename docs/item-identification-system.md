@@ -4,7 +4,7 @@ Current-system documentation for hidden item identities. Shared RNG ownership an
 
 ## Overview
 
-Rogue Gauntlet draws on the original *Rogue* for consumables and jewelry: potions, scrolls, rings and amulets have a hidden identity. Each run randomly assigns every item **type** (e.g. "Healing", "Confusion") a disguising **appearance**: a model and a name ("small crimson potion"). The player sees only the appearance until they discover the effect, by using or wearing the item or by reading a scroll of identify. Once a type is identified, every item of that type shows its true name for the rest of the run. Wands and staves have no type disguise: their spell is part of their visible name.
+Rogue Gauntlet draws on the original *Rogue* for consumables and jewelry: potions, scrolls, rings and amulets have a hidden identity. Each run randomly assigns every item **type** (e.g. "Healing", "Confusion") a disguising **appearance**: a model and a name ("small crimson potion"). The player sees only the appearance until they discover the effect, by using or wearing the item or by reading a scroll of identify. Once a type is identified, every item of that type shows its true name for the rest of the run. Spells are hidden types too, but keep their element in sight: a crystal, and a wand or staff holding one, read "Crystal of Unknown Fire Magic" and "Wand of Unknown Fire Magic" until the run learns the spell (see [spells](#spells)).
 
 Identification is **per run**. The type→appearance assignment is derived deterministically from the run seed, so it re-randomizes on each new game and regenerates identically on load. The save records which types the player has discovered and the full type→appearance assignment, so a restored run reproduces the exact disguises (see [saving](#saving)).
 
@@ -15,12 +15,12 @@ The effect side is ordinary item data: a potion is a `ConsumableItem` carrying e
 - `ItemAppearance` (Resource): one disguise, made of a `Descriptor` ("crimson", "golden ruby") and the `Models` it is shown with, keyed by appearance form. Scrolls and jewelry have one model (form `""`); potions have one per size (`small`, `medium`, `large`). The model is the disguise. Scroll appearances also pair a `GlyphId`, `GlyphMesh` and luminous `GlyphColor`, which the [scroll-reading ring](world-effects.md#scroll-reading-preview) shows; the glyph follows the appearance, not the scroll's type.
 - `AppearancePool` (Resource): an ordered list of `ItemAppearance`s for one category (potion, scroll, ring, amulet) in [`scenes/items/identity/`](../scenes/items/identity/). It must hold at least as many appearances as the category has types; each holds 12 today.
 - `IdentityCatalog` (`identity_catalog.tres`): every active hidden type per category.
-- `IIdentifiable` (`common/interfaces/IIdentifiable.cs`): the identity contract, `TypeId` (stable key such as `"potion.healing"`, independent of file path), `IdentityCategory`, `TrueName` and `UnidentifiedNameTemplate` (e.g. `"small {descriptor} potion"`), plus `AppearanceForm`, which of the appearance's models the item shows. `IdentifiableItem : BuffedItem` implements it for potions and scrolls, and `IdentifiableEquipableItem : EquipableItem` for jewelry; C# single inheritance keeps them sibling branches, so `IdentificationService` and `ItemIdentity` consume the interface. `IdentityCategory.Types` is typed as the base `Item` because Godot cannot export a typed array of an interface; callers filter with `.OfType<IIdentifiable>()`.
+- `IIdentifiable` (`common/interfaces/IIdentifiable.cs`): the identity contract, `TypeId` (stable key such as `"potion.healing"`, independent of file path), `IdentityCategory`, `TrueName` and `UnidentifiedNameTemplate` (e.g. `"small {descriptor} potion"`), plus `AppearanceForm`, which of the appearance's models the item shows. `IdentifiableItem : BuffedItem` implements it for potions and scrolls, `IdentifiableEquipableItem : EquipableItem` for jewelry and `SpellCrystal` for spells; C# single inheritance keeps them sibling branches, so `IdentificationService` and `ItemIdentity` consume the interface. `IdentityCategory.Types` is typed as the base `Item` because Godot cannot export a typed array of an interface; callers filter with `.OfType<IIdentifiable>()`.
 - `IdentificationService`: per-run state owned by the run's `RunState`. It shuffles each pool against the run seed to assign appearances, resolves an item's appearance and display name, and records discovered types.
 
 ## Discovery
 
-Discovery is driven by the player's own item operations. `RunState.IdentifyItemType(item)` records a type and emits `SignalBus.ItemIdentityRevealed` with the disguised and true names, which the [message feed](user-interface.md#message-feed-and-notes) announces ("Small murky potion is Small Potion of Healing"), and `SignalBus.ItemIdentified`, which relabels every open item slot. `PlayerInventoryController` calls it when an item is consumed (before `ItemConsumed` is emitted), when one is equipped (auto-equipped starting gear included) and when a targeted scroll is read far enough to pick a target; the scroll of identify calls it for its target. A class's starting consumables are known from the start (`PreIdentifiedTypeIds`): the Mage knows its healing potions.
+Discovery is driven by the player's own item operations. `RunState.IdentifyItemType(item)` records a type and emits `SignalBus.ItemIdentityRevealed` with the disguised and true names, which the [message feed](user-interface.md#message-feed-and-notes) announces ("Small murky potion is Small Potion of Healing"), and `SignalBus.ItemIdentified`, which relabels every open item slot. `PlayerInventoryController` calls it when an item is consumed (before `ItemConsumed` is emitted), when one is equipped (auto-equipped starting gear included), when a crystal is socketed and when a targeted scroll is read far enough to pick a target; the scroll of identify calls it for its target. A player outside a level (a harness) records it in the session's run, which its names read. A class's starting kit is known from the start (`PreIdentifiedTypeIds`): the Mage knows its healing potions and its wand's Fireball.
 
 Identity is **type-level**, not instance-level, so stacking and inventory saving are unaffected: two unidentified potions of the same type stack normally, and identifying one reveals the whole stack.
 
@@ -56,23 +56,30 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 | Slowness | halves the hero's speed | `StateEffect` Slowed + `slowed` (`SlowStatusComponent`) |
 | Blindness | vision closes to a circle around the hero | `StateEffect` Blinded + `blinded` (blindness screen effect) |
 | Confusion | movement staggers off course; faint poison overlay | `StateEffect` Confused + `confused` (`ConfusionComponent`) |
+| Mind Vision | every monster on the floor shows through walls and fog and on the floor map, for 45, 90 or 180 s by size | `StateEffect` MindVision + `mind_vision` |
+| Detect Magic | shows which gear and crystals are cursed, the hero's own only (small), also within 30 m (medium) or on the whole floor (large); magic gear glows with its element | `DetectMagicEffect` |
+| Stone Skin | resists fire, earth, air and water by 20%, 30% or 40% by size for 60 s | `StatChange` of the four resistances + `stone_skin` |
 
-Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and Detect Monsters or Magic, See Invisible and Levitation, each of which needs its system first.
+Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and See Invisible and Levitation, each of which needs its system first.
+
+**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its penalty and aura) or Uncursed, and nothing else: types, spells and affixes stay hidden. Magic and Rare gear it reaches (not jewelry, whose glow would hint at its type) is marked `MagicSensed` and glows with the element its first elemental affix serves, a resistance its element's aura, intelligence or mana the arcane one (`SensedMagicAuraRule`); other magic shows nothing. The quality is never secret, so only the color adds knowledge.
 
 ## Per-item knowledge
 
-Type knowledge is per run; attribute and curse knowledge belong to each equipment instance, and both are saved with the item:
+Type knowledge is per run; attribute and curse knowledge belong to each equipment or crystal instance, and both are saved with the item:
 - `EquipableItem.AttributesKnown` is false for Magic and Rare items when they drop. It is true for every other quality, for definitions and for fixed creation.
-- `EquipableItem.CurseStatusKnown` is false for every rolled item. See [curses](stats-and-itemization.md#equipment-quality-affixes-and-enchantment).
+- `CurseStatusKnown` is false for every rolled item, crystals included (`ICursable`, shared by `EquipableItem` and `SpellCrystal`). See [curses](stats-and-itemization.md#equipment-quality-affixes-and-enchantment).
 
 | Learned by | Type (run-wide) | This item's attributes | Curse status |
 | --- | --- | --- | --- |
 | Consuming a potion or scroll | ✓ | – | – |
-| Wearing equipment | ✓ | ✓ | ✓ |
+| Wearing equipment | ✓ (a wand's spell too) | ✓ | ✓ |
+| Socketing a crystal | ✓ (its spell) | – | ✓ (a curse passes to the weapon) |
 | Trying to remove a worn cursed item | – | – | ✓ (cursed) |
 | Scroll of Identify | ✓ | ✓ | ✓ |
 | Scroll of Enchantment | – | ✓ | ✓ (lifted) |
 | Scroll of Remove Curse | – | – | ✓ (lifted) |
+| Potion of Detect Magic | – | – (an element glow) | ✓ |
 | Buying from a shop | – | ✓ | ✓ (uncursed) |
 
 Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealCurseStatus()`, `RevealAll()` (equipping, the scroll of identify, shop stock) and `LiftCurse()` (Enchant and Remove Curse). Each emits the item's own `Changed`, which `ItemSlotPanel` follows to relabel just that slot.
@@ -80,9 +87,16 @@ Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealC
 `ItemIdentity` gates every UI surface that could leak hidden knowledge:
 - `IsTypeKnown(item)` hides a jewelry, potion or scroll type behind its disguise.
 - `AreStatsKnown(item)` additionally needs the item's own attributes, which unidentified Magic and Rare items hide along with their affixes and rolled value. It gates `ItemDetailsView`'s stat lines, which show "Unidentified" instead. The name is then just the quality word and base name: "Magic Broadsword", or "Magic Ring of Strength" once another ring revealed the type.
-- `IsFullyIdentified(item)` also needs the curse status. It is what makes an item a valid target for the scroll of identify.
+- `IsSpellKnown(item)` hides a crystal's, wand's or staff's spell: its tooltip lines, badge and name read only the element until the spell is known.
+- `IsFullyIdentified(item)` also needs the spell and the curse status. It is what makes an item a valid target for the scroll of identify.
 
-`EquipableItem.CurseStatusKnown` gates the "Cursed"/"Uncursed" line under the item's name, the penalty lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `GamePalette.Quality` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).
+`CurseStatusKnown` gates the "Cursed"/"Uncursed" line under the item's name, the penalty lines, the "Cursed" name prefix, and the curse aura on world, equipped and inventory models (see [world effects](world-effects.md#item-auras)). The quality is deliberately visible either way, so name color, the quality line and `ItemSlotPanel`'s tint use `GamePalette.Quality` without those checks. Shop prices follow the same gates (see [shops](shops.md#prices)).
+
+## Spells
+
+A spell is a hidden type that belongs to its crystal (`SpellCrystal : IIdentifiable`, `TypeId` `spell.<file>` from its `SpellDefinition`, such as `spell.fireball`). A wand or staff holding the crystal shares its knowledge (`ItemIdentity.HiddenType`), so learning Fireball names every Fireball crystal and Fireball wand at once. Crystals keep their element's model and wands their element's bolts and aura, so the element is never secret; the name reads it ("Crystal of Unknown Water Magic", "Wand of Unknown Fire Magic"), and the tooltip says "Unknown water spell" without the spell's lines or badge. Wielding the wand or socketing the crystal reveals the spell at once, as wearing reveals jewelry; the scroll of identify does too. An unknown crystal sells at a flat price, like a potion (see [shops](shops.md#prices)).
+
+A dropped crystal rolls a curse at equipment's chance (`LootRoller.RollCurse`), hidden until known. Socketing a cursed crystal passes the curse into the weapon (`MagicStaff.Socket`), known at once: the weapon keeps its crystal and stays in hand until Remove Curse lifts it. Remove Curse, Identify and Detect Magic take crystals as targets.
 
 ## Scrolls and targeting
 

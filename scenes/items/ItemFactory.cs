@@ -37,17 +37,18 @@ public static class ItemFactory
 		{
 			throw new ArgumentException("Rolled equipment requires an authored roll table.", nameof(definition));
 		}
-		if (policy?.RollEquipment == true && definition is EquipableItem equipable
-			&& (equipable.AlwaysCursed || policy.CurseChance > 0) && (policy.CursePenalties?.Length ?? 0) == 0)
+		// Crystals roll with equipment: they may be cursed, and pass the curse to the wand or staff they go into.
+		bool rollsEquipment = policy?.RollEquipment == true && definition is EquipableItem or SpellCrystal;
+		if (rollsEquipment && (definition is EquipableItem { AlwaysCursed: true } || policy.CurseChance > 0)
+			&& (policy.CursePenalties?.Length ?? 0) == 0)
 		{
 			throw new ArgumentException("Cursed equipment requires authored curse penalties.", nameof(policy));
 		}
-		if ((policy?.RollEquipment == true && definition is EquipableItem
-			|| policy?.RollFoodContamination == true && definition is FoodItem) && rng == null)
+		if ((rollsEquipment || policy?.RollFoodContamination == true && definition is FoodItem) && rng == null)
 		{
 			throw new ArgumentNullException(nameof(rng));
 		}
-		if (policy?.RollEquipment == true && definition is EquipableItem && place == null)
+		if (rollsEquipment && place == null)
 		{
 			throw new ArgumentNullException(nameof(place), "Rolled equipment needs the floor it is created on.");
 		}
@@ -55,9 +56,13 @@ public static class ItemFactory
 			&& foodDefinition.PoisonChance > 0 && foodDefinition.Spoiled.Length == 0)
 		{ throw new ArgumentException("Contaminated food requires a poison effect.", nameof(definition)); }
 		Item item = CopyDefinition(definition, instanceId);
-		if (item is EquipableItem equipment && policy?.RollEquipment == true)
+		if (item is EquipableItem equipment && rollsEquipment)
 		{
 			LootRoller.ApplyRoll(equipment, place, rng, policy);
+		}
+		if (item is SpellCrystal crystal && rollsEquipment)
+		{
+			LootRoller.RollCurse(crystal, place, rng, policy);
 		}
 		if (item is FoodItem food)
 		{

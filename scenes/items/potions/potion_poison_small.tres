@@ -7,8 +7,8 @@
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
 Points = -4.0
-Ticks = 0.5
-Seconds = 10.0
+Ticks = 0.25
+Seconds = 20.0
 Look = ExtResource("poisoned")
 StartMessage = "The potion burns your throat. You feel very sick."
 
