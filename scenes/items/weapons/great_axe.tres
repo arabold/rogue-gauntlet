@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://ddd7xe137t3rv"]
+
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/great_axe.tscn" id="1_axedblunc"]
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_t5onm"]
+[ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_axedblunc"]
+[ext_resource type="Resource" uid="uid://f6lscc33nex1" path="res://scenes/attacks/melee_profiles/chop_2h.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://beifa4gf8pcrl" path="res://scenes/attacks/combos/axe_2h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+
+[resource]
+script = ExtResource("2_axedblunc")
+RequiredStrength = 19
+DamageMin = 4.0
+DamageMax = 17.0
+IsTwoHanded = true
+AttackStyle = &"axe.2h.chop"
+Grip = ExtResource("weapon_grip")
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
+PerformDuration = 0.65
+PoiseDamage = 15.0
+SecondaryPerformDuration = 1.34
+ValidSlots = 256
+RollTable = ExtResource("roll_table")
+Tier = 4
+Name = "Great Axe"
+Scene = ExtResource("1_axedblunc")
+Value = 800
+metadata/_custom_type_script = ExtResource("2_axedblunc")

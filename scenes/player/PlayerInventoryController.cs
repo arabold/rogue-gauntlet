@@ -55,8 +55,9 @@ public partial class PlayerInventoryController : Node
 	/// <summary>Reading a targeted scroll far enough to pick a target reveals its type, even if the player then cancels.</summary>
 	public void BeginTargeting(Scroll scroll) => IdentifyItemType(scroll, IdentificationSource.Use);
 
-	/// <summary>Records the item's hidden type with the run. A player outside a level (previews, harnesses) learns nothing.</summary>
-	private void IdentifyItemType(Item item, IdentificationSource source) => Level?.Run?.IdentifyItemType(item, source);
+	/// <summary>Records the item's hidden type with the run its names read from (<see cref="ItemIdentity.RunFor"/>).</summary>
+	private void IdentifyItemType(Item item, IdentificationSource source) =>
+		ItemIdentity.RunFor(Level)?.IdentifyItemType(item, source);
 
 	/// <summary>Suppresses equipment log broadcasts and equip feedback while applying initial or restored gear.</summary>
 	public IDisposable SuppressEquipmentBroadcasts()
@@ -319,14 +320,28 @@ public partial class PlayerInventoryController : Node
 	/// <summary>
 	/// Loads <paramref name="source"/> at once (<see cref="Inventory.Load"/>), into <paramref name="hand"/>'s weapon when it
 	/// takes it: bolts become the loaded stack, and a crystal goes into a wielded wand or staff, whose new spell the hero
-	/// casts from then on.
+	/// casts and knows from then on. A cursed crystal curses the weapon it goes into.
 	/// </summary>
 	public ItemOperationResult TryLoad(InventoryItemSlot source, EquipmentSlot? hand = null)
 	{
 		if (IsCommittingItemOperation || _reservedSlots.Contains(source)) { return Report(ItemFailure.Busy); }
 		IsCommittingItemOperation = true;
-		try { return Report(Inventory.Load(source, hand)); }
+		try
+		{
+			bool cursing = source?.Item is SpellCrystal { IsCursed: true };
+			ItemOperationResult loaded = Inventory.Load(source, hand);
+			if (loaded.Success && cursing && loaded.Subject is MagicStaff staff) { OnCursedCrystalSocketed(staff); }
+			return Report(loaded);
+		}
 		finally { IsCommittingItemOperation = false; }
+	}
+
+	/// <summary>The curse a socketed crystal carried now holds the weapon.</summary>
+	private void OnCursedCrystalSocketed(MagicStaff staff)
+	{
+		SignalBus.EmitPlayerStatusMessage(
+			$"A dark curse seeps from the crystal into your {ItemIdentity.ResolveDisplayName(staff)} — it will not let go.", LogSeverity.Warning);
+		EmitSignalCursedItemEquipped(staff);
 	}
 
 	public ItemOperationResult TryDrop(InventoryItemSlot source, int quantity)
@@ -404,11 +419,15 @@ public partial class PlayerInventoryController : Node
 		RefreshEffectiveGuard();
 	}
 
-	/// <summary>A worn item changed in place (enchanted, uncursed, a new crystal): it re-registers what it grants.</summary>
+	/// <summary>
+	/// A worn item changed in place (enchanted, uncursed, a new crystal): it re-registers what it grants, and a new
+	/// crystal's spell is learned as wearing it would be.
+	/// </summary>
 	private void OnEquippedItemChanged(EquipableItem item)
 	{
 		item.OnChangedWhileWorn(Player);
 		StatsController.SyncStats();
+		IdentifyItemType(item, IdentificationSource.Wear);
 	}
 
 	private void OnItemUnequipped(EquipableItem item, EquipmentSlot slot)

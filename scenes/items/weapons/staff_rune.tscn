@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://ckbuuuyrick8j"]
+
+[ext_resource type="PackedScene" uid="uid://bq56gf4om8a4m" path="res://assets/kaykit-dungeon-legacy/staff_rare.gltf.glb" id="1_glb"]
+
+[node name="StaffRune" type="Node3D"]
+
+[node name="staff_rare" parent="." instance=ExtResource("1_glb")]
+transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 0, 0, 0)
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.15934, 0.89742, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.15934, 1.29335, 0)

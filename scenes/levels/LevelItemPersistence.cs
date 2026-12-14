@@ -30,7 +30,7 @@ public partial class LevelItemPersistence : Node
 	public static Vector3SaveData SavePosition(Vector3 position) => new() { X = position.X, Y = position.Y, Z = position.Z };
 	public static Vector3 Position(Vector3SaveData position) => new(position.X, position.Y, position.Z);
 	private IEnumerable<LootableItem> Pickups() => _level.FindChildren("*", "", true, false)
-		.OfType<LootableItem>().Where(p => !p.IsCollected && !p.IsQueuedForDeletion());
+		.OfType<LootableItem>().Where(p => p.IsLying);
 	private static void ValidatePosition(Vector3SaveData position)
 	{
 		if (position == null || !float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z))

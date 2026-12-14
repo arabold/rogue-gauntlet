@@ -44,7 +44,7 @@ public partial class ItemDetailsView : VBoxContainer
 		Color qualityColor = GamePalette.Quality(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
 
-		if (item.EffectIcon != null)
+		if (EffectIconDisplay.IconFor(item) != null)
 		{
 			var icon = new TextureRect
 			{
@@ -77,10 +77,17 @@ public partial class ItemDetailsView : VBoxContainer
 
 		// The quality is never secret; an unidentified type or item (an unworn ring, a Magic sword) hides only its stats.
 		AddLine(equipable.Quality.ToString(), qualityColor);
-		// The spell is part of the base identity, so it reads the same before identification.
+		// The spell belongs to the crystal inside: known run-wide once learned, whether or not the weapon is identified.
 		if (equipable is MagicStaff { BoundSpell: { } spell } staff)
 		{
-			foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, GamePalette.ManaText);
+			if (ItemIdentity.IsSpellKnown(staff))
+			{
+				foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, GamePalette.ManaText);
+			}
+			else
+			{
+				AddLine(SpellCrystal.UnknownSpellLine(spell.Element), GamePalette.ManaText);
+			}
 		}
 
 		if (ItemIdentity.AreStatsKnown(item))
@@ -92,12 +99,15 @@ public partial class ItemDetailsView : VBoxContainer
 			AddLine("Unidentified");
 		}
 
-		// The curse status shows once known, with the penalty only after the curse itself is revealed.
-		if (equipable.CurseStatusKnown)
-		{
-			AddLine(equipable.IsCursed ? "Cursed" : "Uncursed", equipable.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
-			AddModifierLines(equipable.CurseModifiers, GamePalette.CursedText);
-		}
+		AddCurseLines(equipable);
+	}
+
+	/// <summary>The curse status once known, with the penalty only after the curse itself is revealed.</summary>
+	private void AddCurseLines(ICursable item)
+	{
+		if (!item.CurseStatusKnown) return;
+		AddLine(item.IsCursed ? "Cursed" : "Uncursed", item.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
+		AddModifierLines(item.CurseModifiers, GamePalette.CursedText);
 	}
 
 	/// <summary>
@@ -115,21 +125,30 @@ public partial class ItemDetailsView : VBoxContainer
 
 	/// <summary>
 	/// What the crystal's spell does at the level and with the hit of <paramref name="holder"/>, else of the first wielded
-	/// wand or staff that takes it, the weapon hand's first. Without one, the spell's name and what the crystal is for.
+	/// wand or staff that takes it, the weapon hand's first. Without one, the spell's name and what the crystal is for. A
+	/// spell not yet learned reads only as its element; a known curse follows.
 	/// </summary>
 	private void DescribeCrystal(SpellCrystal crystal, Player viewer, MagicStaff holder)
 	{
 		SpellDefinition spell = crystal.Spell;
 		MagicStaff focus = holder ?? new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
 			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
-		if (focus == null)
+		if (!ItemIdentity.IsSpellKnown(crystal))
+		{
+			AddLine(SpellCrystal.UnknownSpellLine(spell.Element), GamePalette.ManaText);
+			AddLine("Socket it in a wielded wand or staff to learn it");
+		}
+		else if (focus == null)
 		{
 			AddLine(spell.DisplayName, GamePalette.ManaText);
 			AddLine("Socket it in a wielded wand or staff to cast it");
-			return;
 		}
-		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
-		AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
+		else
+		{
+			foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
+			AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
+		}
+		AddCurseLines(crystal);
 	}
 
 	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null)

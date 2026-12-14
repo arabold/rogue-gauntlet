@@ -298,7 +298,7 @@ public partial class EnemyDefenseTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
 		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene);
-		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/sword_common.tres")).IsTrue();
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/longsword.tres")).IsTrue();
 		monster.DefenseController.Mode = EnemyDefenseMode.Dodge;
 		float initialHp = monster.HealthComponent.CurrentHealth;
 
@@ -454,7 +454,7 @@ public partial class EnemyDefenseTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
 		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene);
-		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/sword_common.tres")).IsTrue();
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/longsword.tres")).IsTrue();
 		foreach (string blow in new[] { "attack", "secondary" })
 		{
 			float health = monster.HealthComponent.CurrentHealth;

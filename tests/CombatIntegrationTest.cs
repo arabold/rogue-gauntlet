@@ -116,7 +116,7 @@ public partial class CombatIntegrationTest
 		var (runner, harness) = await Load();
 		using (runner)
 		{
-			const string axePath = "res://scenes/items/weapons/axe_common.tres";
+			const string axePath = "res://scenes/items/weapons/axe.tres";
 			var weapons = harness.Items.Popup.GetNode<PopupMenu>("SpawnWeaponsMenu");
 			TestFactories.Press(weapons, i => weapons.GetItemTooltip(i) == axePath);
 			AssertString(harness.Player.Inventory.EquippedWeapon?.Name).IsEqual(TestFactories.Load<Weapon>(axePath).Name);
@@ -309,7 +309,7 @@ public partial class CombatIntegrationTest
 		using (runner)
 		{
 			AssertBool(harness.RequestHeroGuard(true)).IsTrue();
-			var replacement = ItemFactory.Create(TestFactories.Load<Armor>("res://scenes/items/armor/shield/shield_common.tres"));
+			var replacement = ItemFactory.Create(TestFactories.Load<Armor>("res://scenes/items/armor/shield/shield_wooden.tres"));
 			AssertBool(harness.Player.Inventory.TryAdd(replacement).Success).IsTrue();
 			var slot = harness.Player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, replacement));
 			harness.Player.Inventory.Equip(slot, EquipmentSlot.ShieldHand);

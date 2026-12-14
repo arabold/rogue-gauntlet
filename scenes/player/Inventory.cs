@@ -113,10 +113,10 @@ public partial class Inventory : Resource
 				{
 					// Crystals do not stack, so the entry is this one crystal: the held one takes its place.
 					entry.Item = ItemFactory.Create(staff.Crystal);
-					ChangeItem(focus, item => ((MagicStaff)item).Crystal = crystal.Definition);
+					ChangeItem<MagicStaff>(focus, held => held.Socket(crystal));
 					NotifyChanged();
 				}
-				return ItemOperationResult.Ok;
+				return new(ItemFailure.None, staff);
 			default:
 				return new(ItemFailure.InvalidTarget);
 		}
@@ -420,17 +420,17 @@ public partial class Inventory : Resource
 			? new(ItemFailure.Cursed, cursed) : ItemOperationResult.Ok;
 
 	/// <summary>
-	/// Changes an owned equipment item in place, curses aside, as Enchant and Remove Curse do. The item keeps its
-	/// instance and its slots; when worn, <see cref="EquippedItemChanged"/> lets listeners re-register its stats. Item
-	/// views relabel from the item's own <c>Changed</c>.
+	/// Changes an owned item of type <typeparamref name="T"/> in place, curses aside, as Enchant and Remove Curse do. The
+	/// item keeps its instance and its slots; when worn, <see cref="EquippedItemChanged"/> lets listeners re-register its
+	/// stats. Item views relabel from the item's own <c>Changed</c>.
 	/// </summary>
-	public void ChangeItem(InventoryItemSlot entry, Action<EquipableItem> change)
+	public void ChangeItem<T>(InventoryItemSlot entry, Action<T> change) where T : class
 	{
-		if (entry?.Item is not EquipableItem { IsRuntimeInstance: true } item || !Items.Contains(entry)) { return; }
+		if (entry?.Item is not { IsRuntimeInstance: true } runtime || runtime is not T item || !Items.Contains(entry)) { return; }
 		change(item);
-		if (IsEquipped(entry))
+		if (runtime is EquipableItem worn && IsEquipped(entry))
 		{
-			EmitSignalEquippedItemChanged(item);
+			EmitSignalEquippedItemChanged(worn);
 		}
 	}
 

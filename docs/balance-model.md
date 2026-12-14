@@ -103,37 +103,51 @@ class follows the same curves:
 - **Supplies:** healing potions heal fixed points, so a size is worth less as the hero grows and the next size takes
   over: each size heals a set share of the expected hero's health where it arrives (`SUPPLY["potion_sizes"]`), and
   small ones stop once large ones are near. The hero finds about half a healing potion per floor early, rising to one
-  late, as measured with `supply`. Healing potions are only about a quarter of the potions found, so their bottle
+  late, as measured with `supply`. Healing potions are only about three in ten of the potions found, so their bottle
   stays a guess until one is drunk or identified. Food heals a little by its portion (small: fruit and drinks; medium:
-  bread and cheese; large: meat), about one per floor; health fountains give a few full heals per run. Health never
-  regenerates on its own. The model starts every class without potions (`starting_potions`); in the game only the Mage
-  packs one.
-- **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 10 s: a poison potion
+  bread and cheese; large: meat), about 1.3 a floor in the Garrison and two deeper down, as measured with `supply`;
+  health fountains give a few full heals per run. Health never regenerates on its own. The model starts every class
+  without potions (`starting_potions`); in the game only the Mage packs one.
+- **Harmful supplies:** poison takes fixed points as healing gives them, in five ticks over 20 s: a poison potion
   takes half of what the healing potion of its size gives, spoiled food twice what its portion heals, so a bad bite
   costs more than a good one gives. Food heals without curing; the healing that cures afflictions is listed under
-  [status conditions](stats-and-itemization.md#buffs-and-status-conditions). Blindness and confusion last long
-  enough by potion size that a pack finds the hero before they pass (Rogue blinds for hundreds of turns and confuses for
-  about twenty). The survival simulation does not charge them yet.
+  [status conditions](stats-and-itemization.md#buffs-and-status-conditions). A hero can wait out any timer in a
+  cleared room, and floors bring a fight every 20 to 40 s, so harmful effects last until the next one: poison still
+  ticks there; blindness and confusion (30, 45 or 60 s by potion size) outlast a pack finding the hero; slowness, the
+  most dangerous in a fight, runs 20, 30 or 45 s; and the scroll of weakness 90 s. Rogue blinds for hundreds of turns
+  and confuses for about twenty, but its confusion also turns blows, ours only steering. The survival simulation does
+  not charge the timed effects yet. Harmful potions are about a quarter of the potions
+  found, as in Rogue, NetHack and Shattered Pixel Dungeon (26–28%); the source tables give the weight they would take
+  to scrolls, about one and a half a floor, of which one in ten identifies. Mind Vision, Stone Skin and Detect Magic
+  take their share of the potion weight from the scrolls as well, so healing and attribute potions drop as often as
+  before; the survival simulation uses none of them, nor cursed crystals (a dropped crystal curses at gear's chance and
+  passes the curse to the wand it goes into).
 
 ### Gear
 
 The expected hero wears armor that is on curve for its depth, plus a quality and affix bonus that grows from 0% at
-depth 1 to 25% at depth 24. Its weapon is what the floors actually drop (`model.expected_weapon`): every class starts
-with worn (Poor) weapons at 70% of a tier 1 weapon's damage and wields the expected best of that and the weapons of
-the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included. Each found
-weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so the best
-one beats a damage `x` with chance `1 − exp(−count above x)`. Most floor weapons come from chests and reward rooms, so
-the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until it can expect a
-stronger two-handed weapon than its best one-handed one.
+depth 1 to 25% at depth 24. To make that likely, a floor drops about one and a quarter armor pieces beside one and a
+half weapons, and shields weigh 0.4 in the armor pool, as they fit only one-handed fighters, so body armor and helmets
+make up most of it. Rings and amulets drop about one floor in two, rarer than gear but far commoner than Rogue's or
+Shattered Pixel Dungeon's rings. The hero's weapon is what the floors actually drop (`model.expected_weapon`): every class
+starts with worn (Poor) weapons at 70% of a tier 1 weapon's damage and wields the expected best of that and the
+weapons of the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included.
+Each found weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so
+the best one beats a damage `x` with chance `1 − exp(−count above x)`. Most floor weapons come from chests and reward
+rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until it
+can expect a stronger two-handed weapon than its best one-handed one.
 
 - **Weapons:** the reference one-handed sword's mean hit is `3.7 × 1.05^(depth − 1)`, so a T1 sword rolls 2–5: about
   3× from tier 1 to tier 5, like Shattered Pixel Dungeon's base weapons, with quality and affixes on top as Diablo
   II's magic modifiers are. Weapon, armor and monster numbers stay in single digits at T1. Ranges are wide, as in both
   games, and set by kind: daggers ±35%, one-handed weapons and crossbows ±40%, two-handed melee ±60%, magic foci ±25%.
   Other kinds are multiples of the sword in hit and seconds per attack (`WEAPONS`): one-handed kinds share the sword's
-  damage per second and differ in hit size (bigger, slower hits cut through armor). In a pack every swing hits
-  `cleave` monsters: 1.45 for a one-handed axe over ten floor playtests, other kinds by their arc and reach (1.35 for
-  daggers to 1.5 for two-handed swords); spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts. Ranged kinds hit less because the hero kites: a
+  damage per second and differ in hit size (bigger, slower hits cut through armor). In a pack every swing strikes
+  its target and each other engaged monster on its own `cleave` chance, so a crowd of three can all be struck: 0.6
+  for a one-handed axe or sword, estimated from playtests until one measures it with the traced crowd (see
+  [Calibration](#calibration)), other kinds by their arc and reach (0.45 for daggers to 0.65 for two-handed swords).
+  At most three melee monsters are engaged at once: crowds of four attacking within two seconds were rare in
+  playtests, as the hero's attack slots let only two wind up together. Spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts. Ranged kinds hit less because the hero kites: a
   hero whose main weapon is ranged backs off between shots from a melee monster slower than itself and avoids another
   `kite` share of the melee hits its skill lets through, scaled by `1 − monster speed / hero speed` (unmeasured). Rats
   outrun the hero and cannot be kited. The wand is set so the Mage survives as often as the other classes. The
@@ -547,7 +561,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   those of its `Portion`, spread over their buff's ticks. Every potion pool entry gets its size's band (its `Placement`, from a realm's floor to a realm's floor), and healing potions its weight. Attribute potions get their size's points and weight, and drop at every depth.
 - **Statuses:** poison potions (`potion.poison`) get their size's poison points and spoiled food (each food's
   `PoisonEffect`, one per portion: `food_poison_small.tres` to `_large`) its portion's, as `DamagePointsPerTick`,
-  `Duration` and `TicksPerSecond`. Blindness and confusion potions get their size's `Duration`.
+  `Duration` and `TicksPerSecond`. Blindness, confusion, slowness and Mind Vision potions get their size's `Duration`.
 - **Traps:** the spike plate (`SpikeBurst`), each wall launcher (`scenes/props/traps/launchers/`) and each gauntlet
   hazard (a `WallSpout` or `PendulumBlade` scene in `scenes/props/traps/`) get their damage line as `Damage` and
   `DamagePerDepth`; an elemental shot takes the fireball's. The audit notes trap counts, plate trap odds, the gauntlets
@@ -557,7 +571,8 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   (`LootPool.DropsByTier`) drop each equipment entry in its item tier's band, so there is nothing to write.
 - **Classes** match the model's classes by `Id`. `derive` writes base attributes, and the hero sheet and stat
   profiles that reproduce the model's level-1 health, mana and crit chance, its attribute growth and the percentage
-  each attribute point adds.
+  each attribute point adds. It also writes the expected hero's level and potion attribute points per depth into
+  `scenes/ui/debug/expected_hero_profile.tres`, which the Hero debug tool's **Upgrade to match floor** applies.
 
 All items of one kind and tier get the same numbers, so variety within a tier has to come from affixes, guards,
 weight or attack patterns.
@@ -588,14 +603,19 @@ The model can be no better than its skill tiers. Measure them before tuning numb
   reports the share of the hero's hits and damage that came from behind or as crits, which the model does not count
   yet, and each archetype's uptime: attacks per second while fighting against the model's rhythm, from a monster's
   first decision or attack to its death. Uptime below 100% means the hero kept attacks from starting; fit
-  `ENGAGEMENT["uptime"]` to it. Move the tiers toward the measured values, then retune the targets with `survival`.
+  `ENGAGEMENT["uptime"]` to it. For melee swings in a crowd it reports the chance each other monster was struck too,
+  per attack style against `WEAPONS` `cleave`: the game traces the monsters within a swing's reach as its contact
+  opens (`attack.crowd`), and older traces fall back to the monsters that attacked in the two seconds before, which
+  reads high. Move the tiers toward the measured values, then retune the targets with `survival`.
 - Measure crowd control with the staged scenarios in `scenes/debug/combat/scenarios/` (`crowd_control.json`,
   `ward_absorb.json`, `mark_follow.json`): each makes the hero untouchable and counts what the effect changes, and
   `calibrate` recognizes their traces and reports hits prevented per freeze second and push metre, how often a ward is
   struck per cast, and the share of the mark's seconds the darts spend on a marked monster. `mark_follow` puts that
   share's ceiling at 0.84 with a scripted aim; `VULNERABLE["follow"]` stays 0.5 until a playtest measures it.
 - Check time to kill and damage taken against the standard monster and the gatekeeper in the arena. They should
-  match the simulator's duel numbers within about 20%. If not, fix the model's timing (attack cycles, engagement
+  match the simulator's duel numbers within about 20%. To play a deep floor or the arena at its `Depth` as the model's
+  hero, use **Debug → Hero → Upgrade to match floor**: the expected level and attribute potions, and Normal worn gear
+  of the floor's tier (found gear's bonus is left out). If not, fix the model's timing (attack cycles, engagement
   gap) first.
 - Record whole playtests of the first floors. **Debug → Playtest → Record playtest** in the game, or launching with
   `-- --playtest-log[=PATH]`, writes one JSONL file under `user://playtests/` that follows the run across floors: the
@@ -646,6 +666,9 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
    cost is within 10% of the mean, the Mage's at 0.91–1.06 with darts at 2 mana; the monsters can be re-derived. Fit
    the unmeasured inputs (`ENGAGEMENT["ranged"]`, `VULNERABLE["follow"]`, `line`, `ResistedPushPoise`, `wall_presence`)
    from harness traces and playtests.
+9. **Measure cleave.** Fit `WEAPONS` `cleave` from the next melee playtests' traced crowds; its 0.6 is estimated from
+   older traces. Per-neighbour cleave raised melee survival by 3–8 points and lowered the class-mean realm cost by
+   about 3%, leaving the Mage, which does not cleave, a little further behind the melee classes in survival.
 
 ## Not modeled yet
 

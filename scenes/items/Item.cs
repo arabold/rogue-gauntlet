@@ -35,6 +35,15 @@ public partial class Item : ObservableResource
 	/// <summary>The color <see cref="EffectIcon"/> is drawn in: white keeps an icon's own colors; a spell's or an elemental bolt's element tints its icon.</summary>
 	public virtual Color EffectIconTint => Colors.White;
 
+	/// <summary>
+	/// The hidden type using, wearing or identifying this item reveals: its own, or for a spell weapon the spell of the
+	/// crystal it holds. Null when nothing about it is hidden run-wide.
+	/// </summary>
+	public virtual IIdentifiable HiddenType => this as IIdentifiable;
+
+	/// <summary>Reveals what the item hides about itself, short of its run-wide type: attributes, a curse status.</summary>
+	public virtual void RevealOwnTraits() { }
+
 	public virtual void OnPickup(Player player, int quantity)
 	{ }
 

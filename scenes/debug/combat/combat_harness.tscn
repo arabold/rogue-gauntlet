@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://xqbxcx3y11c6" path="res://scenes/debug/combat/CombatTraceRecorder.cs" id="recorder"]
 [ext_resource type="PackedScene" path="res://scenes/effects/screen/screen_effects.tscn" id="screen_effects"]
 [ext_resource type="PackedScene" path="res://scenes/debug/stage/debug_stage.tscn" id="stage"]
-[ext_resource type="Resource" uid="uid://btk1o3ydc6yaf" path="res://scenes/items/weapons/sword_common.tres" id="starting_weapon"]
+[ext_resource type="Resource" uid="uid://btk1o3ydc6yaf" path="res://scenes/items/weapons/longsword.tres" id="starting_weapon"]
 [ext_resource type="Resource" path="res://scenes/world/world_atlas.tres" id="world_atlas"]
 
 [sub_resource type="BoxShape3D" id="floor_shape"]

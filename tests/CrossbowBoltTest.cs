@@ -17,7 +17,7 @@ using static GdUnit4.Assertions;
 public class CrossbowBoltTest
 {
 	private const string Bolts = "res://scenes/items/bolts/";
-	private const string Crossbow = "res://scenes/items/weapons/crossbow_common.tres";
+	private const string Crossbow = "res://scenes/items/weapons/crossbow.tres";
 
 	[TestCase]
 	public async Task HeavyShotFiresTheLoadedBoltsAndTheNextStackTakesOver()

@@ -46,6 +46,6 @@ public partial class IdentifiableEquipableItem : EquipableItem, IIdentifiable
 	/// Jewelry names end in the signed primary value: "Ring of Strength +3", "Shiny Ring of Strength +4", "Keen Ring of
 	/// Strength +3". Suffixes only show in the tooltip, since the true name already reads "… of …".
 	/// </summary>
-	protected override string NameTail => IntrinsicModifiers?.FirstOrDefault(modifier => modifier != null) is { } primary
+	protected override string NameTail(IdentificationService service) => IntrinsicModifiers?.FirstOrDefault(modifier => modifier != null) is { } primary
 		? StatModifier.FormatValue(ScaledValue(primary), primary.IsFraction) : null;
 }

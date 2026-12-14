@@ -20,9 +20,9 @@ public class ItemCurseTest
 	private const string Ring = "res://scenes/items/jewelry/ring/ring_strength_1.tres";
 	private const string OtherRing = "res://scenes/items/jewelry/ring/ring_dexterity_1.tres";
 	private const string Frailty = "res://scenes/items/jewelry/ring/ring_frailty_1.tres";
-	private const string Sword = "res://scenes/items/weapons/broadsword_common.tres";
-	private const string TwoHandedAxe = "res://scenes/items/weapons/battleaxe_common.tres";
-	private const string Shield = "res://scenes/items/armor/shield/shield_common.tres";
+	private const string Sword = "res://scenes/items/weapons/broadsword.tres";
+	private const string TwoHandedAxe = "res://scenes/items/weapons/battleaxe_steel.tres";
+	private const string Shield = "res://scenes/items/armor/shield/shield_wooden.tres";
 
 	private static ItemCreationPolicy Policy => TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
 
@@ -180,7 +180,7 @@ public class ItemCurseTest
 		inventory.Equip(entry, EquipmentSlot.LeftRing);
 		EquipableItem changed = null;
 		inventory.EquippedItemChanged += item => changed = item;
-		inventory.ChangeItem(entry, item => item.LiftCurse());
+		inventory.ChangeItem<EquipableItem>(entry, item => item.LiftCurse());
 
 		AssertBool(changed == knownCursed).IsTrue();
 		AssertBool(inventory.EquippedItems[EquipmentSlot.LeftRing] == entry).IsTrue();

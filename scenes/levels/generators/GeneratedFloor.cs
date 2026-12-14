@@ -465,14 +465,19 @@ public sealed class GeneratedFloor
 	/// blockers, etc.). Returns <paramref name="origin"/> when nothing nearby is free, so the item still drops next to
 	/// the player rather than teleporting across the map.
 	/// </summary>
-	public Vector3 FindFreePositionNear(Vector3 origin, float maxRadius = 6f) => FindFreePositionNear(origin, maxRadius, null);
+	public Vector3 FindFreePositionNear(Vector3 origin, float maxRadius = 6f) =>
+		TryFindFreePositionNear(origin, null, out Vector3 spot, maxRadius) ? spot : origin;
 
-	/// <summary>As <see cref="FindFreePositionNear(Vector3, float)"/>, taking only ring points <paramref name="accept"/> allows.</summary>
-	private Vector3 FindFreePositionNear(Vector3 origin, float maxRadius, System.Func<Vector3, bool> accept)
+	/// <summary>
+	/// As <see cref="FindFreePositionNear(Vector3, float)"/>, taking only spots <paramref name="accept"/> allows; false when
+	/// no free spot within <paramref name="maxRadius"/> is.
+	/// </summary>
+	public bool TryFindFreePositionNear(Vector3 origin, System.Func<Vector3, bool> accept, out Vector3 spot, float maxRadius = 6f)
 	{
-		if (IsSpawnPositionFree(origin))
+		spot = origin;
+		if (IsSpawnPositionFree(origin) && accept?.Invoke(origin) != false)
 		{
-			return origin;
+			return true;
 		}
 
 		const int samplesPerRing = 12;
@@ -489,16 +494,15 @@ public sealed class GeneratedFloor
 
 				if (IsSpawnPositionFree(candidate) && accept?.Invoke(candidate) != false)
 				{
-					return candidate;
+					spot = candidate;
+					return true;
 				}
 			}
 		}
 
-		return origin;
+		return false;
 	}
 
-	/// <summary>Headings a thrown drop tries, in degrees from its preferred one: the closest turns first.</summary>
-	private static readonly float[] DropTurns = [0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f];
 	/// <summary>Shares of the full throw distance a drop tries along each heading, the full throw first.</summary>
 	private static readonly float[] DropReaches = [1f, 0.7f, 0.4f];
 	/// <summary>Height of the sight line from a drop's source to its landing spot: clear above a chest's body.</summary>
@@ -521,7 +525,7 @@ public sealed class GeneratedFloor
 		}
 
 		Vector3 sight = Vector3.Up * DropSightHeight;
-		foreach (float turn in DropTurns)
+		foreach (float turn in VectorExtensions.ClosestTurns)
 		{
 			Vector3 heading = preferred.Rotated(Vector3.Up, Mathf.DegToRad(turn));
 			foreach (float reach in DropReaches)
@@ -536,7 +540,8 @@ public sealed class GeneratedFloor
 
 		// Nothing in throwing range: over water a flyer's drop lands on the nearest dry floor no wall stands in front of
 		// instead. Falling from above the water, it clears the railings along a bank.
-		return FindFreePositionNear(source, 6f, candidate => WorldSight.IsClear(world, source + sight, candidate + sight, mask: WorldSight.Structure));
+		return TryFindFreePositionNear(source, candidate => WorldSight.IsClear(world, source + sight, candidate + sight, mask: WorldSight.Structure),
+			out Vector3 landing) ? landing : source;
 	}
 
 	private bool IsSpawnPositionFree(Vector3 worldPosition)

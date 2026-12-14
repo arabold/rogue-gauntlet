@@ -106,7 +106,7 @@ public static class GamePalette
 	};
 
 	/// <summary>A spell's own color: its element's, or arcane's for a spell without one.</summary>
-	public static Color Spell(DamageElement element) => element == DamageElement.None ? ElementArcane : Element(element);
+	public static Color Spell(DamageElement element) => Element(SpellDefinition.ShownElement(element));
 
 	public static Color Feed(LogSeverity severity) => severity switch
 	{

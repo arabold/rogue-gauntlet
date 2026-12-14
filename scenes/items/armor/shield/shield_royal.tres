@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Armor" format=3 uid="uid://ib670ps25e5r"]
+
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_55rdd"]
+[ext_resource type="PackedScene" path="res://scenes/items/armor/shield/shield_royal.tscn" id="1_shieldrare"]
+[ext_resource type="Script" uid="uid://toi2pwgfoo72" path="res://scenes/items/Armor.cs" id="2_shieldrare"]
+[ext_resource type="Resource" path="res://scenes/items/quality/tables/shield.tres" id="roll_table"]
+
+[resource]
+script = ExtResource("2_shieldrare")
+RequiredStrength = 16
+ArmorPoints = 4
+SpeedModifier = 0.95
+ValidSlots = 512
+RollTable = ExtResource("roll_table")
+Tier = 4
+Name = "Royal Shield"
+Scene = ExtResource("1_shieldrare")
+Value = 800
+metadata/_custom_type_script = ExtResource("2_shieldrare")

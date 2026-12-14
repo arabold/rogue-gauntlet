@@ -521,10 +521,11 @@ def fight(h, state, members, skill, rng):
                     mana = min(h.mana, mana + w["darts"] * h.mana_on_hit)
                 else:
                     hit_unit(target, h.hit, poise=swing_poise)
-            cleave = w.get("cleave", 1.0) - 1
-            neighbours = [u for u in engaged_melee if u is not target and u.hp > 0]
-            if cleave > 0 and neighbours and rng.random() < cleave and rng.random() < eff:
-                hit_unit(rng.choice(neighbours), h.hit, poise=swing_poise)
+            # Every other engaged monster is in the swing's arc on its own chance, so a crowd of three can all be struck.
+            cleave = w.get("cleave", 0.0)
+            for u in [u for u in engaged_melee if u is not target and u.hp > 0] if cleave > 0 else []:
+                if rng.random() < cleave and rng.random() < eff:
+                    hit_unit(u, h.hit, poise=swing_poise)
             hero_next = t + h.cycle
             continue
         for u in sorted(attackers, key=lambda x: x.next):
@@ -594,7 +595,7 @@ def run(name, skill_name, rng):
         sizes = M.potion_sizes_at(d)
         state["potions"] += [M.potion_points(rng.choices(list(sizes), list(sizes.values()))[0])
                              for _ in range(poisson(rng, M.healing_potions(d))) if rng.random() < skill["potion_known"]]
-        food += poisson(rng, P.SUPPLY["food"])
+        food += poisson(rng, M.food_found(d))
         state["bolts"] += poisson(rng, M.bolts_found(d))
         if d in P.SUPPLY["fountain_depths"]:
             state["hp"] = h.hp
@@ -1028,7 +1029,7 @@ def report_supply(depths, seeds, samples, save=False):
         rows.append([depth, f"{items.get('monsters', 0):.1f}", f"{sum(potions.values()):.2f}", f"{M.healing_potions(int(depth)):.2f}",
                      f"{heal:.0%}", f"{M.healing_share(int(depth)):.0%}", f"{attribute:.2f}",
                      f"{M.lerp(s['attribute_potions']['per_floor'], int(depth)):.2f}", f"{items.get('food', 0):.2f}",
-                     f"{s['food']:.2f}", f"{items.get('gold', 0):.0f}", f"{items.get('CrossbowBolt', 0):.1f}",
+                     f"{M.food_found(int(depth)):.2f}", f"{items.get('gold', 0):.0f}", f"{items.get('CrossbowBolt', 0):.1f}",
                      f"{M.bolts_found(int(depth)):.1f}", gear])
     table(["depth", "monsters", "healing potions", "model", "healing", "model", "attribute potions", "model", "food",
            "model", "gold", "bolts", "model",
@@ -1073,6 +1074,20 @@ def is_hero(actor: str) -> bool:
     return "/Player/" in actor + "/"
 
 
+# Seconds before a swing's contact in which a monster's melee attack counts it in the crowd around the hero: about a
+# monster's attack cycle.
+CROWD_WINDOW = 2.0
+
+
+def weapon_kind(style: str) -> str | None:
+    """The WEAPONS kind a hero attack style belongs to (`axe.1h.chop` is `axe_1h`), or None for a dual-wield pair."""
+    family, hands = (style.split(".") + ["", ""])[:2]
+    if family == "dagger":
+        return "dagger"
+    kind = f"{family}_{hands}"
+    return kind if kind in P.WEAPONS else None
+
+
 def read_trace(path):
     """
     What a combat trace (`--combat-log`, or a playtest log) shows of skill: every attack with who made it, its kind, its
@@ -1081,9 +1096,11 @@ def read_trace(path):
     """
     attacks, landed = {}, set()
     hits, fighting, fights = [], {}, []
+    swings, struck, melee, deaths, reach = {}, {}, [], {}, {}
 
     def engaged(monster, time):
-        return fighting.setdefault(monster, {"start": time, "end": time, "attacks": 0, "name": monster.rsplit("/", 1)[-1]})
+        return fighting.setdefault(monster, {"actor": monster, "start": time, "end": time, "attacks": 0,
+                                             "name": monster.rsplit("/", 1)[-1]})
 
     for record in records(path):
         event, data, actor, time = record["event"], record["data"], record["actor"], record["time"]
@@ -1092,25 +1109,48 @@ def read_trace(path):
         hero = is_hero(actor)
         if event == "attack.started":
             kind = "homing" if data["homing"] else TRACE_KINDS.get(data["delivery"])
-            attacks[(data["execution_source"], data["execution"])] = {"hero": hero, "kind": kind,
-                                                                      "windup": data.get("contact_start")}
+            key = (data["execution_source"], data["execution"])
+            attacks[key] = {"hero": hero, "kind": kind, "windup": data.get("contact_start")}
+            if data["delivery"] == "DirectMelee":
+                if hero:  # the crowd is counted at the swing's contact
+                    swings[key] = (time + data["contact_start"] * data["duration"], data["style"])
+                else:
+                    melee.append((time, actor.rsplit("/", 1)[0]))
             if not hero:
                 f = engaged(actor.rsplit("/", 1)[0], time)
                 f["attacks"] += 1
                 f["end"] = time
+        elif event == "attack.crowd":
+            reach[(data["execution_source"], data["execution"])] = data["in_reach"]
         elif event.startswith("ai.") and not hero:
             engaged(actor, time)
         elif event == "actor.died" and actor in fighting:
+            deaths[actor] = time
             f = fighting.pop(actor)
             fights.append(dict(f, end=time, name=data.get("monster", f["name"])))
         elif event == "damage.resolved" and data["outcome"] == "Damaged":
             parent = (data["parent_source"], data["parent_execution"])
-            landed.add(parent if parent[0] else (data["execution_source"], data["execution"]))
+            key = parent if parent[0] else (data["execution_source"], data["execution"])
+            landed.add(key)
+            if key in swings:
+                struck.setdefault(key, set()).add(actor.rsplit("/", 1)[0])
             if is_hero(data.get("owner", "")) and not hero:
                 hits.append({"rear": data.get("zone") == "Rear", "critical": bool(data.get("critical")),
                              "damage": data["damage"]})
     fights += fighting.values()
-    return {"attacks": [dict(a, landed=key in landed) for key, a in attacks.items()], "hits": hits, "fights": fights}
+    monsters = {f["actor"] for f in fights}
+    crowds = []
+    for key, (time, style) in swings.items():
+        hit = struck.get(key, set()) & monsters  # props the hero struck are no crowd
+        if hit:
+            # The crowd: the monsters within the swing's reach all around the hero as its contact opened. Traces
+            # recorded before the game counted them (`attack.crowd`) stand in the monsters that started a melee attack
+            # in the CROWD_WINDOW seconds before it and still lived, which guesses high.
+            near = {m for t, m in melee if time - CROWD_WINDOW <= t <= time and deaths.get(m, time) >= time}
+            crowds.append({"style": style, "near": max(reach[key], len(hit)) if key in reach else len(near | hit),
+                           "struck": len(hit), "measured": key in reach})
+    return {"attacks": [dict(a, landed=key in landed) for key, a in attacks.items()], "hits": hits, "fights": fights,
+            "crowds": crowds}
 
 
 def report_calibration(paths):
@@ -1169,6 +1209,25 @@ def report_calibration(paths):
         table(["hits", "share of hits", "share of damage"],
               [[name, f"{sum(h[name] for h in hits) / len(hits):.0%}",
                 f"{sum(h['damage'] for h in hits if h[name]) / total:.0%}"] for name in ("rear", "critical")])
+
+    crowds = [c for t in traces for c in t["crowds"] if c["near"] >= 2]
+    if crowds:
+        measured = sum(c["measured"] for c in crowds)
+        print(f"\nMelee swings in a crowd of two or more monsters, to fit WEAPONS `cleave`: the chance each other monster "
+              f"in the crowd is struck too. {measured} of {len(crowds)} crowds were counted within the swing's reach; the "
+              f"rest are guessed from monsters that attacked within {CROWD_WINDOW:.0f} s, which reads high\n")
+        by_style = {}
+        for c in crowds:
+            by_style.setdefault(".".join(c["style"].split(".")[:2]), []).append(c)
+        rows = []
+        for style, group in sorted(by_style.items()):
+            others = sum(c["near"] - 1 for c in group)
+            kind = weapon_kind(style)
+            rows.append([style, len(group), f"{sum(c['near'] for c in group) / len(group):.1f}",
+                         f"{sum(c['struck'] for c in group) / len(group):.2f}",
+                         f"{sum(c['struck'] - 1 for c in group) / others:.2f}",
+                         f"{P.WEAPONS[kind].get('cleave', 0):.2f}" if kind else "-"])
+        table(["style", "swings", "crowd", "struck", "chance each", "model"], rows)
 
     archetypes = C.monster_archetypes()
     by_archetype = {}

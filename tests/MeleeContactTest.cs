@@ -299,7 +299,7 @@ public class MeleeContactTest
 		}
 
 		// Axe, broadsword and halberd primaries: two steps inside the weapon's contact window, which follows its strike.
-		foreach (string path in new[] { Weapons + "axe_common.tres", Weapons + "broadsword_common.tres", Weapons + "polearm/halberd_steel.tres" })
+		foreach (string path in new[] { Weapons + "axe.tres", Weapons + "broadsword.tres", Weapons + "polearm/halberd_steel.tres" })
 		{
 			AssertBool(harness.ExecuteCommand("equip", path)).IsTrue();
 			var weapon = (Weapon)harness.Player.Inventory.EquippedItems[EquipmentSlot.WeaponHand].Item;
@@ -320,7 +320,7 @@ public class MeleeContactTest
 
 		// Heavy attacks, sampled late in their window: a two-handed spin trails its blade, a one-handed leap slam spreads a
 		// shockwave ring around the hero instead.
-		foreach (string path in new[] { Weapons + "sword_common.tres", Weapons + "axe_common.tres", Weapons + "broadsword_common.tres" })
+		foreach (string path in new[] { Weapons + "longsword.tres", Weapons + "axe.tres", Weapons + "broadsword.tres" })
 		{
 			AssertBool(harness.ExecuteCommand("equip", path)).IsTrue();
 			controller.EffectsEnabled = true;
@@ -433,7 +433,7 @@ public class MeleeContactTest
 		using var _ = runner;
 		harness.Monsters.Count = 4;
 		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue(); // no defense: dodging the slam is the monsters' counterplay
-		foreach (string weapon in new[] { "sword_common.tres", "axedouble_common.tres" })
+		foreach (string weapon in new[] { "longsword.tres", "double_axe.tres" })
 		{
 			AssertBool(harness.ExecuteCommand("equip", Weapons + weapon)).IsTrue();
 			AssertBool(harness.ExecuteCommand("spawn", TestFactories.WarriorScene, 2)).IsTrue();

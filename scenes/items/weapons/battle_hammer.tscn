@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dh74magsbva4e"]
+
+[ext_resource type="PackedScene" uid="uid://d1jcjjlc0dhsa" path="res://assets/kaykit-dungeon-legacy/hammer_uncommon.gltf.glb" id="1_glb"]
+
+[node name="BattleHammer" type="Node3D"]
+
+[node name="hammer_uncommon" parent="." instance=ExtResource("1_glb")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
+
+[node name="TrailBase" type="Marker3D" parent="."]
+position = Vector3(-0.37807, 0.5199, 0)
+
+[node name="TrailTip" type="Marker3D" parent="."]
+position = Vector3(-0.37807, 0.74927, 0)

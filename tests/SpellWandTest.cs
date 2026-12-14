@@ -23,7 +23,7 @@ public partial class SpellWandTest
 	private const string MeteorPath = "res://scenes/magic/spells/meteor.tres";
 	private const string EmberWardPath = "res://scenes/magic/spells/ember_ward.tres";
 	private const string FireballPath = "res://scenes/magic/spells/fireball.tres";
-	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rare.tres";
+	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rune.tres";
 	private const string IceLanceCrystalPath = "res://scenes/items/crystals/crystal_ice_lance.tres";
 
 	[TestCase]
@@ -164,9 +164,10 @@ public partial class SpellWandTest
 		AssertArray(TooltipLines(wand, player))
 			.Contains("Fireball (Level 1)", $"{wand.BoundSpell.ManaCost(1):0} mana per cast", SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
 
-		// A staff in the backpack quotes the damage it deals once it replaces the wand.
+		// A staff in the backpack quotes the damage it deals once it replaces the wand, its spell once known.
 		var staff = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
 		AssertBool(player.Inventory.TryAdd(staff).Success).IsTrue();
+		GameSession.Instance.Run.Identification.Identify(staff.Crystal.TypeId);
 		var quoted = TooltipLines(staff, player);
 		AssertArray(quoted).Contains("Chain Lightning (Level 4)", $"{staff.BoundSpell.ManaCost(4):0} mana per cast");
 		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, staff)), EquipmentSlot.WeaponHand);
@@ -220,7 +221,7 @@ public partial class SpellWandTest
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/staff_common.tres")).IsTrue();
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/staff.tres")).IsTrue();
 		var iceLance = TestFactories.Tool<SpellCastTool>(harness.Arena).Spells.Single(spell => spell.DisplayName == "Ice Lance");
 		AssertBool(harness.ExecuteCommand("spell", iceLance.ResourcePath)).IsTrue();
 
@@ -254,7 +255,7 @@ public partial class SpellWandTest
 		player.Stats.ManaRegenRate = 0;
 		player.ManaComponent.CurrentMana = 50;
 
-		var sword = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/sword_common.tres"));
+		var sword = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
 		var wand = Wand(FireNovaPath);
 		EquipBoth(player, sword, wand);
 		AssertObject(player.Inventory.EquippedWeapon).IsEqual(sword);
@@ -339,7 +340,7 @@ public partial class SpellWandTest
 		var sameSpell = Pack(ItemFactory.Create(iceLance));
 		AssertBool(player.InventoryController.TryLoad(sameSpell).Success).IsTrue();
 		AssertString(((SpellCrystal)sameSpell.Item).Spell.DisplayName).IsEqual("Ice Lance");
-		inventory.ChangeItem(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
+		inventory.ChangeItem<EquipableItem>(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
 		AssertObject(player.InventoryController.TryLoad(crystalSlot).Failure).IsEqual(ItemFailure.Cursed);
 		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");

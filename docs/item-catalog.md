@@ -16,9 +16,9 @@ Definitions and stateless strategies are authored in Godot. `ItemFactory` create
 
 ## Effects
 
-Potions follow Rogue and NetHack (see [potion effects](item-identification-system.md#potion-effects)): Healing, Strength, Dexterity, Vitality, Intelligence, Poison, Slowness, Blindness and Confusion. Each type has small, medium and large definitions (`potion_<type>_<size>.tres`); size scales healing, damage, attribute gain or duration. No model or color belongs to a type: each run assigns every type a random color from the Asset Studio potion models, shared by all three sizes.
+Potions follow Rogue and NetHack (see [potion effects](item-identification-system.md#potion-effects)): Healing, Strength, Dexterity, Vitality, Intelligence, Mind Vision, Stone Skin, Detect Magic, Poison, Slowness, Blindness and Confusion. Each type has small, medium and large definitions (`potion_<type>_<size>.tres`); size scales healing, damage, attribute gain or duration. No model or color belongs to a type: each run assigns every type a random color from the Asset Studio potion models, shared by all three sizes.
 
-Scrolls work the same way: one `Scroll` definition per type (`scroll_<type>.tres`), so the UI offers Read. Identify, enchant, remove curse, teleport and summon are `ScrollEffect` strategies; haste, protection, rage, weakness, invisibility and clarity are plain buffs. Each run assigns every type one of the 12 Asset Studio rune scrolls.
+Scrolls work the same way: one `Scroll` definition per type (`scroll_<type>.tres`), so the UI offers Read. Identify, enchant, remove curse, teleport, summon and magic mapping are `ScrollEffect` strategies; haste, protection, rage, weakness, invisibility and clarity are plain buffs. Each run assigns every type one of the 12 Asset Studio rune scrolls; all 12 are in use, so another scroll type needs new models first.
 
 Rings and amulets are identity types too. Each jewelry type with points has one definition per tier (1–5), sharing its name and appearance; quality scales or extends each item with affixes. Swiftness, Lethargy and Dread change speed or damage by a percentage and have one tier-0 definition. The three harmful types (Frailty, Lethargy, Dread) have no positive effect and are always created cursed, so wearing one is a trap. Material and gem are part of the run disguise, never a sign of strength. Potion, scroll and jewelry definitions have no model of their own: they only ever show their run appearance.
 
@@ -39,8 +39,8 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 55 | Listed below |
 | Jewelry | [jewelry/ring/](../scenes/items/jewelry/ring/), [jewelry/amulet/](../scenes/items/jewelry/amulet/) | 68 | 16 types; listed below |
 | Food and drink | [food/food/](../scenes/items/food/food/), [food/drink/](../scenes/items/food/drink/) | 13 | Listed below |
-| Potions | [potions/](../scenes/items/potions/) | 27 | 9 types in three sizes; listed below |
-| Scrolls | [scrolls/](../scenes/items/scrolls/) | 11 | Listed below |
+| Potions | [potions/](../scenes/items/potions/) | 36 | 12 types in three sizes; listed below |
+| Scrolls | [scrolls/](../scenes/items/scrolls/) | 12 | Listed below |
 | Gold | [gold/](../scenes/items/gold/) | 1 | `currency`; pile size grows with depth |
 | Crossbow bolts | [bolts/](../scenes/items/bolts/) | 7 | Special bolts for a crossbow's K; see [special bolts](weapon-attack-system.md#special-bolts) |
 | Keys and lockpicks | [keys/key/](../scenes/items/keys/key/), [tools/tool/](../scenes/items/tools/tool/) | 7 | See [access keys and picks](#access-keys-and-picks) |
@@ -136,9 +136,9 @@ Tiered types have five definitions, `<type>_1.tres` to `<type>_5.tres`; the link
 
 Twelve foods and drinks drop from depth 1 with per-piece contamination: [drinks](../scenes/items/food/drink/) (beer stein, water canteen, red wine) and [food](../scenes/items/food/food/) (apple, bread loaf, sweet roll, cheese, grapes, drumstick, sausage, steak, golden pear). [Raw Meat](../scenes/items/food/food/food_meat_raw.tres) is the beasts' only drop and is often tainted. The `food_poison_*.tres` files beside them are the food-poisoning buffs, not items.
 
-### Potions (27)
+### Potions (36)
 
-Small potions drop at depths 1–12, medium from 9 and large from 17. Healing has the largest share of the potion budget, then blindness and confusion. Attribute potions (Strength, Dexterity, Vitality, Intelligence) are the exception: they raise their attribute for good, small +1, medium +2 and large +3, and every size drops at every depth, each bigger one half as often.
+Small potions drop at depths 1–12, medium from 9 and large from 17. Healing has the largest share of the potion budget, then blindness and confusion, then Mind Vision, Stone Skin and Detect Magic, then poison and slowness. Attribute potions (Strength, Dexterity, Vitality, Intelligence) are the exception: they raise their attribute for good, small +1, medium +2 and large +3, and every size drops at every depth, each bigger one half as often.
 
 | Type | Family | Definitions |
 | --- | --- | --- |
@@ -151,28 +151,32 @@ Small potions drop at depths 1–12, medium from 9 and large from 17. Healing ha
 | Slowness | `potion.slowness` | [small](../scenes/items/potions/potion_slowness_small.tres), [medium](../scenes/items/potions/potion_slowness_medium.tres), [large](../scenes/items/potions/potion_slowness_large.tres) |
 | Blindness | `potion.blindness` | [small](../scenes/items/potions/potion_blindness_small.tres), [medium](../scenes/items/potions/potion_blindness_medium.tres), [large](../scenes/items/potions/potion_blindness_large.tres) |
 | Confusion | `potion.confusion` | [small](../scenes/items/potions/potion_confusion_small.tres), [medium](../scenes/items/potions/potion_confusion_medium.tres), [large](../scenes/items/potions/potion_confusion_large.tres) |
+| Mind Vision | `potion.mind_vision` | [small](../scenes/items/potions/potion_mind_vision_small.tres), [medium](../scenes/items/potions/potion_mind_vision_medium.tres), [large](../scenes/items/potions/potion_mind_vision_large.tres) |
+| Stone Skin | `potion.stone_skin` | [small](../scenes/items/potions/potion_stone_skin_small.tres), [medium](../scenes/items/potions/potion_stone_skin_medium.tres), [large](../scenes/items/potions/potion_stone_skin_large.tres) |
+| Detect Magic | `potion.detect_magic` | [small](../scenes/items/potions/potion_detect_magic_small.tres), [medium](../scenes/items/potions/potion_detect_magic_medium.tres), [large](../scenes/items/potions/potion_detect_magic_large.tres) |
 
-### Scrolls (11)
+### Scrolls (12)
 
 Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting](item-identification-system.md#scrolls-and-targeting)). Summoning and Enchantment drop from depth 2, the rest from depth 1.
 
 | Definition | Family | Effect |
 | --- | --- | --- |
-| [Scroll of Identification](../scenes/items/scrolls/scroll_identify.tres) | `scroll.identify` | Reveals a chosen item's type, attributes and curse status (targeted) |
+| [Scroll of Identification](../scenes/items/scrolls/scroll_identify.tres) | `scroll.identify` | Reveals a chosen item's type or spell, attributes and curse status (targeted) |
 | [Scroll of Enchantment](../scenes/items/scrolls/scroll_enchant.tres) | `scroll.enchant` | Adds one affix to a chosen item and lifts its curse (targeted) |
-| [Scroll of Remove Curse](../scenes/items/scrolls/scroll_remove_curse.tres) | `scroll.remove_curse` | Lifts the curse from a chosen item (targeted) |
+| [Scroll of Remove Curse](../scenes/items/scrolls/scroll_remove_curse.tres) | `scroll.remove_curse` | Lifts the curse from a chosen item or crystal (targeted) |
 | [Scroll of Teleportation](../scenes/items/scrolls/scroll_teleport.tres) | `scroll.teleport` | Moves the reader to a random free spot |
+| [Scroll of Magic Mapping](../scenes/items/scrolls/scroll_magic_mapping.tres) | `scroll.magic_mapping` | Draws the floor on the map, its doors and stairs included, but nothing behind an undiscovered secret door; the fog stays, so rooms, loot and monsters are still found by walking in |
 | [Scroll of Summoning](../scenes/items/scrolls/scroll_summon.tres) | `scroll.summon` | Summons monsters around the reader (harmful) |
 | [Scroll of Haste](../scenes/items/scrolls/scroll_haste.tres) | `scroll.haste` | Timed speed |
 | [Scroll of Protection](../scenes/items/scrolls/scroll_protection.tres) | `scroll.protection` | Timed armor |
 | [Scroll of Rage](../scenes/items/scrolls/scroll_rage.tres) | `scroll.rage` | Timed damage |
 | [Scroll of Invisibility](../scenes/items/scrolls/scroll_invisibility.tres) | `scroll.invisibility` | Monsters lose sight of the reader for 20 s; the reader's first landed hit ends it |
 | [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | Timed Intelligence |
-| [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Timed loss of Strength and speed (harmful) |
+| [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Loss of Strength and speed for 90 s (harmful) |
 
 ### Spell crystals (21)
 
-One crystal per spell ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) bands them by realm, and chests and monsters drop them as their own category, more often than wands. One Asset Studio gem per element (fire, ice, air, earth and arcane), tinted in its family's colors.
+One crystal per spell ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) bands them by realm, and chests and monsters drop them as their own category, more often than wands. One Asset Studio gem per element (fire, ice, air, earth and arcane), tinted in its family's colors. The spell is [hidden](item-identification-system.md#spells) until learned, the element never; a dropped crystal may be cursed and curses the weapon it is socketed into.
 
 | From realm | Crystals | Value |
 | --- | --- | --- |

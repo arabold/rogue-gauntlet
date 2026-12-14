@@ -103,7 +103,8 @@ public sealed class RunState
 	/// </summary>
 	public bool IdentifyItemType(Item item, IdentificationSource source)
 	{
-		if (item is IIdentifiable identifiable && identifiable.HasIdentity)
+		// The names read before and after are the item's own, so a wand's spell reads "Wand of Unknown Fire Magic is Wand of Fireball".
+		if (item?.HiddenType is { HasIdentity: true } identifiable)
 		{
 			if (Identification.IsIdentified(identifiable))
 			{
