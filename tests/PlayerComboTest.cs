@@ -15,7 +15,7 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public partial class PlayerComboTest
 {
-	private const string Sword = "res://scenes/items/weapons/sword_common.tres", Axe = "res://scenes/items/weapons/axe_common.tres";
+	private const string Sword = "res://scenes/items/weapons/longsword.tres", Axe = "res://scenes/items/weapons/axe.tres";
 
 	private static async Task<(ISceneRunner, CombatHarness)> Load(string weapon = Sword)
 	{

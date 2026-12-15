@@ -183,6 +183,6 @@ public partial class PlaytestRecorder : Node
 		["type_id"] = (item as IIdentifiable)?.TypeId, ["form"] = (item as IIdentifiable)?.AppearanceForm,
 		["identified"] = item is IIdentifiable { HasIdentity: true } identifiable ? _run?.Identification.IsIdentified(identifiable) : null,
 		["tier"] = (item as EquipableItem)?.Tier, ["quality"] = (item as EquipableItem)?.Quality.ToString(),
-		["cursed"] = (item as EquipableItem)?.IsCursed,
+		["cursed"] = (item as ICursable)?.IsCursed,
 	};
 }

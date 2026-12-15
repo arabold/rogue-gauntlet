@@ -37,7 +37,7 @@
   {
    "at": 0,
    "do": "give",
-   "path": "res://scenes/items/weapons/staff_rare.tres",
+   "path": "res://scenes/items/weapons/staff_rune.tres",
    "crystal": "res://scenes/items/crystals/crystal_frost_nova.tres"
   },
   {

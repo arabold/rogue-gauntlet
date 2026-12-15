@@ -1,0 +1,9 @@
+{
+  "kind": "blender_authored",
+  "blender": "5.2.2",
+  "design_reference": "../../catalogs/costumes/mail_family.png",
+  "design": "Tier 3 medium armor with broad overlapping scales across the torso and hinged shoulder saddles.",
+  "technical_donor": "assets/custom-heroes/barbarian.glb",
+  "source": "scale_mail.blend",
+  "atlas": "assets/kaykit-dungeon-remastered/dungeon_texture.png"
+}

@@ -23,7 +23,7 @@ public partial class SpellWandTest
 	private const string MeteorPath = "res://scenes/magic/spells/meteor.tres";
 	private const string EmberWardPath = "res://scenes/magic/spells/ember_ward.tres";
 	private const string FireballPath = "res://scenes/magic/spells/fireball.tres";
-	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rare.tres";
+	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rune.tres";
 	private const string IceLanceCrystalPath = "res://scenes/items/crystals/crystal_ice_lance.tres";
 
 	[TestCase]
@@ -157,7 +157,14 @@ public partial class SpellWandTest
 	[TestCase]
 	public void EquipmentShowsTheBoundSpellWithoutTheCastBreakdown()
 	{
+		// A fresh run has not learned the spell: it shows only as its element, in the name and nowhere else.
+		GameSession.Instance.StartUnsavedRun(91);
 		var staff = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
+		var hidden = TooltipLines(staff, null);
+		AssertString(hidden[0]).EndsWith(SpellCrystal.UnknownSpellTitle(staff.BoundSpell.Element));
+		AssertBool(hidden.Any(line => line.Contains("Chain Lightning"))).IsFalse();
+
+		GameSession.Instance.Run.Identification.Identify(staff.Crystal.TypeId);
 		foreach (bool known in new[] { true, false })
 		{
 			staff.AttributesKnown = known;
@@ -206,7 +213,7 @@ public partial class SpellWandTest
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/staff_common.tres")).IsTrue();
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/staff.tres")).IsTrue();
 		var iceLance = TestFactories.Tool<SpellCastTool>(harness.Arena).Spells.Single(spell => spell.DisplayName == "Ice Lance");
 		AssertBool(harness.ExecuteCommand("spell", iceLance.ResourcePath)).IsTrue();
 
@@ -240,7 +247,7 @@ public partial class SpellWandTest
 		player.Stats.ManaRegenRate = 0;
 		player.ManaComponent.CurrentMana = 50;
 
-		var sword = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/sword_common.tres"));
+		var sword = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
 		var wand = Wand(FireNovaPath);
 		EquipBoth(player, sword, wand);
 		AssertObject(player.Inventory.EquippedWeapon).IsEqual(sword);
@@ -321,11 +328,18 @@ public partial class SpellWandTest
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
 		AssertInt(inventory.Items.Count).IsEqual(packed);
 
+		// The crystal in the pack, not the wand, quotes the spell: at the wielded wand's level and with its hit.
+		var fireballDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/fire/fireball_combat.tres");
+		AssertArray(TooltipLines(crystalSlot.Item, player)).Contains("Fireball (Level 1)",
+			$"{((SpellCrystal)crystalSlot.Item).Spell.ManaCost(1):0} mana per cast",
+			SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
+		AssertBool(TooltipLines(crystalSlot.Item, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
+
 		// The same crystal changes nothing, and a cursed wand refuses.
 		var sameSpell = Pack(ItemFactory.Create(iceLance));
 		AssertBool(player.InventoryController.TryLoad(sameSpell).Success).IsTrue();
 		AssertString(((SpellCrystal)sameSpell.Item).Spell.DisplayName).IsEqual("Ice Lance");
-		inventory.ChangeItem(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
+		inventory.ChangeItem<EquipableItem>(wandSlot, item => item.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -1 }]);
 		AssertObject(player.InventoryController.TryLoad(crystalSlot).Failure).IsEqual(ItemFailure.Cursed);
 		AssertString(wand.BoundSpell.DisplayName).IsEqual("Ice Lance");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");

@@ -320,18 +320,40 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// </summary>
 	public void LevelUp()
 	{
-		float maxHealth = MaxHealth;
-		XpLevel++;
-		if (Profile != null)
-		{
-			BaseStrength += Profile.StrengthPerLevel;
-			BaseDexterity += Profile.DexterityPerLevel;
-			BaseVitality += Profile.VitalityPerLevel;
-			BaseIntelligence += Profile.IntelligencePerLevel;
-		}
-		Health += MaxHealth - maxHealth;
+		Grow(1);
 		EmitChanged();
 		EmitSignalLeveledUp(XpLevel);
+	}
+
+	/// <summary>
+	/// Moves the hero to <paramref name="level"/> at once, within the <see cref="Leveling"/> ladder, with the class's
+	/// attribute growth for every level between and the experience that level takes. No level-up is announced: this stages
+	/// a hero for testing (the Hero debug tool's Upgrade to match floor), it is not progress made in play.
+	/// </summary>
+	public void SetLevel(int level)
+	{
+		level = Mathf.Clamp(level, 1, Leveling?.LevelCap ?? level);
+		Grow(level - XpLevel);
+		if (Leveling != null) Xp = Leveling.XpToReach(level);
+		EmitChanged();
+	}
+
+	/// <summary>
+	/// Adds <paramref name="levels"/> levels, or takes them away when negative, with their attribute growth. Current health
+	/// rises with its maximum, so a level never heals damage taken, and a lost level only caps it at the new maximum.
+	/// </summary>
+	private void Grow(int levels)
+	{
+		float maxHealth = MaxHealth;
+		XpLevel += levels;
+		if (Profile != null)
+		{
+			BaseStrength += Profile.StrengthPerLevel * levels;
+			BaseDexterity += Profile.DexterityPerLevel * levels;
+			BaseVitality += Profile.VitalityPerLevel * levels;
+			BaseIntelligence += Profile.IntelligencePerLevel * levels;
+		}
+		Health = levels >= 0 ? Health + MaxHealth - maxHealth : Mathf.Min(Health, MaxHealth);
 	}
 
 	/// <summary>

@@ -326,6 +326,11 @@ def healing_potions(depth: float) -> float:
     return lerp(P.SUPPLY["healing_potions"], depth)
 
 
+def food_found(depth: float) -> float:
+    """Expected food found on a floor at `depth`; more deeper down, where floors hold more monsters."""
+    return lerp(P.SUPPLY["food"], depth)
+
+
 def potion_heal(depth: float) -> float:
     """Expected health one healing potion found at `depth` restores."""
     return sum(odds * potion_points(size) for size, odds in potion_sizes_at(depth).items())

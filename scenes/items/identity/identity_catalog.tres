@@ -61,18 +61,28 @@
 [ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_strength_1.tres" id="ring_strength"]
 [ext_resource type="Resource" path="res://scenes/items/jewelry/ring/ring_vitality_1.tres" id="ring_vitality"]
 [ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_remove_curse.tres" id="scroll_remove_curse"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_mind_vision_small.tres" id="potion_mind_vision_small"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_mind_vision_medium.tres" id="potion_mind_vision_medium"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_mind_vision_large.tres" id="potion_mind_vision_large"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_stone_skin_small.tres" id="potion_stone_skin_small"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_stone_skin_medium.tres" id="potion_stone_skin_medium"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_stone_skin_large.tres" id="potion_stone_skin_large"]
+[ext_resource type="Resource" path="res://scenes/items/scrolls/scroll_magic_mapping.tres" id="scroll_magic_mapping"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_detect_magic_small.tres" id="potion_detect_magic_small"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_detect_magic_medium.tres" id="potion_detect_magic_medium"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_detect_magic_large.tres" id="potion_detect_magic_large"]
 
 [sub_resource type="Resource" id="Category_potion"]
 script = ExtResource("category")
 AppearancePool = ExtResource("pool_potion")
-Types = Array[ExtResource("3_ucnug")]([ExtResource("potion_healing_small"), ExtResource("potion_healing_medium"), ExtResource("potion_healing_large"), ExtResource("potion_strength_small"), ExtResource("potion_strength_medium"), ExtResource("potion_strength_large"), ExtResource("potion_dexterity_small"), ExtResource("potion_dexterity_medium"), ExtResource("potion_dexterity_large"), ExtResource("potion_vitality_small"), ExtResource("potion_vitality_medium"), ExtResource("potion_vitality_large"), ExtResource("potion_intelligence_small"), ExtResource("potion_intelligence_medium"), ExtResource("potion_intelligence_large"), ExtResource("potion_poison_small"), ExtResource("potion_poison_medium"), ExtResource("potion_poison_large"), ExtResource("potion_slowness_small"), ExtResource("potion_slowness_medium"), ExtResource("potion_slowness_large"), ExtResource("potion_blindness_small"), ExtResource("potion_blindness_medium"), ExtResource("potion_blindness_large"), ExtResource("potion_confusion_small"), ExtResource("potion_confusion_medium"), ExtResource("potion_confusion_large")])
+Types = Array[ExtResource("3_ucnug")]([ExtResource("potion_healing_small"), ExtResource("potion_healing_medium"), ExtResource("potion_healing_large"), ExtResource("potion_strength_small"), ExtResource("potion_strength_medium"), ExtResource("potion_strength_large"), ExtResource("potion_dexterity_small"), ExtResource("potion_dexterity_medium"), ExtResource("potion_dexterity_large"), ExtResource("potion_vitality_small"), ExtResource("potion_vitality_medium"), ExtResource("potion_vitality_large"), ExtResource("potion_intelligence_small"), ExtResource("potion_intelligence_medium"), ExtResource("potion_intelligence_large"), ExtResource("potion_poison_small"), ExtResource("potion_poison_medium"), ExtResource("potion_poison_large"), ExtResource("potion_slowness_small"), ExtResource("potion_slowness_medium"), ExtResource("potion_slowness_large"), ExtResource("potion_blindness_small"), ExtResource("potion_blindness_medium"), ExtResource("potion_blindness_large"), ExtResource("potion_confusion_small"), ExtResource("potion_confusion_medium"), ExtResource("potion_confusion_large"), ExtResource("potion_mind_vision_small"), ExtResource("potion_mind_vision_medium"), ExtResource("potion_mind_vision_large"), ExtResource("potion_stone_skin_small"), ExtResource("potion_stone_skin_medium"), ExtResource("potion_stone_skin_large"), ExtResource("potion_detect_magic_small"), ExtResource("potion_detect_magic_medium"), ExtResource("potion_detect_magic_large")])
 metadata/_custom_type_script = ExtResource("category")
 
 [sub_resource type="Resource" id="Category_scroll"]
 script = ExtResource("category")
 Category = "scroll"
 AppearancePool = ExtResource("pool_scroll")
-Types = Array[ExtResource("3_ucnug")]([ExtResource("item_49"), ExtResource("item_53"), ExtResource("item_59"), ExtResource("item_60"), ExtResource("item_61"), ExtResource("item_62"), ExtResource("item_63"), ExtResource("item_64"), ExtResource("item_65"), ExtResource("item_66"), ExtResource("scroll_remove_curse")])
+Types = Array[ExtResource("3_ucnug")]([ExtResource("item_49"), ExtResource("item_53"), ExtResource("item_59"), ExtResource("item_60"), ExtResource("item_61"), ExtResource("item_62"), ExtResource("item_63"), ExtResource("item_64"), ExtResource("item_65"), ExtResource("item_66"), ExtResource("scroll_remove_curse"), ExtResource("scroll_magic_mapping")])
 metadata/_custom_type_script = ExtResource("category")
 
 [sub_resource type="Resource" id="Category_ring"]

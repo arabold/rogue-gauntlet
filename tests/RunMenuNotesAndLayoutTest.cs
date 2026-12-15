@@ -67,7 +67,7 @@ public class RunMenuNotesAndLayoutTest
 			menu.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
 			menu.Size = new Vector2(1920, 1080);
 			inventory.Capacity = 33;
-			TestFactories.Tool<ItemSpawnTool>(runner.Scene()).FillBackpack(TestFactories.Load<Item>("res://scenes/items/weapons/sword_common.tres"));
+			TestFactories.Tool<ItemSpawnTool>(runner.Scene()).FillBackpack(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
 			inventory.Capacity++; // Leave a spare slot beside the final item.
 			menu.Open(harness.Player, RunMenuPage.Inventory);
 			InventoryTab tab = menu.InventoryTab;
@@ -173,9 +173,9 @@ public class RunMenuNotesAndLayoutTest
 			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
 		try
 		{
-			var shortSword = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/sword_common.tres"));
+			var shortSword = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
 
-			var longStaff = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/sword_common.tres"));
+			var longStaff = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
 			longStaff.Quality = ItemQuality.Rare;
 			longStaff.Affixes =
 			[

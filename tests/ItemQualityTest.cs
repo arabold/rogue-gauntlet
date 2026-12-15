@@ -64,7 +64,7 @@ public class ItemQualityTest
 	{
 		ItemCreationPolicy policy = Policy;
 		QualityLadder ladder = policy.QualityLadder;
-		string[] paths = ["res://scenes/items/weapons/broadsword_common.tres", "res://scenes/items/armor/shield/shield_common.tres",
+		string[] paths = ["res://scenes/items/weapons/broadsword.tres", "res://scenes/items/armor/shield/shield_wooden.tres",
 			"res://scenes/items/jewelry/ring/ring_strength_1.tres"];
 		Item[] definitions = paths.Select(path => TestFactories.Load<Item>(path)).ToArray();
 		var qualities = new HashSet<ItemQuality>();
@@ -104,7 +104,7 @@ public class ItemQualityTest
 		ItemCreationPolicy policy = Policy;
 		QualityLevel superior = policy.QualityLadder.Level(ItemQuality.Superior), rare = policy.QualityLadder.Level(ItemQuality.Rare);
 		float middle = (superior.MinScale + superior.MaxScale) / 2;
-		var common = TestFactories.Load<Item>("res://scenes/items/weapons/broadsword_common.tres");
+		var common = TestFactories.Load<Item>("res://scenes/items/weapons/broadsword.tres");
 		var deepest = TestFactories.Load<Item>("res://scenes/items/weapons/sword/sword_sunblade.tres");
 		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
 		using var rng = GenerationRandom.Create(42, "quality-lean");
@@ -159,7 +159,7 @@ public class ItemQualityTest
 	[TestCase]
 	public void NamesFollowTheQualityAndJewelryShowsItsValue()
 	{
-		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword_common.tres");
+		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
 		sword.Quality = ItemQuality.Poor;
 		sword.QualityAdjective = "cracked";
 		AssertString(sword.ComposeName(sword.Name)).IsEqual("Cracked Broadsword");
@@ -194,7 +194,7 @@ public class ItemQualityTest
 	[TestCase]
 	public void MagicItemsHideTheirAttributesUntilIdentified()
 	{
-		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword_common.tres");
+		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
 		var rng = new RandomNumberGenerator { Seed = 4 };
 		LootRoller.ApplyRoll(sword, TestFactories.Place(12), rng, Policy, ItemQuality.Magic, cursed: false);
 		var slot = new InventoryItemSlot { Item = sword };

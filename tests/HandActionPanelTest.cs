@@ -30,7 +30,7 @@ public class HandActionPanelTest
 
 		// Main hand: the wielded sword, its attack key live.
 		panel.Hand = EquipmentSlot.WeaponHand;
-		Equip(player, "res://scenes/items/weapons/sword_common.tres", EquipmentSlot.WeaponHand);
+		Equip(player, "res://scenes/items/weapons/longsword.tres", EquipmentSlot.WeaponHand);
 		AssertBool(panel.FirstActionKey.IsDisabled).IsFalse();
 		AssertObject(panel.Icon.Preview.Scene).IsNotNull();
 
@@ -41,13 +41,13 @@ public class HandActionPanelTest
 
 		// Off hand with a melee dagger: shown, but it has no off-hand action, so the key is off and the preview dimmed.
 		panel.Hand = EquipmentSlot.ShieldHand;
-		Equip(player, "res://scenes/items/weapons/dagger_common.tres", EquipmentSlot.ShieldHand);
+		Equip(player, "res://scenes/items/weapons/dagger.tres", EquipmentSlot.ShieldHand);
 		AssertBool(panel.FirstActionKey.IsDisabled).IsTrue();
 		AssertObject(panel.Icon.Preview.Scene).IsNotNull();
 		AssertObject(panel.Icon.Modulate).IsNotEqual(Colors.White);
 
 		// Off hand with a shield: equipping alone makes the guard key live and undims the preview.
-		Equip(player, "res://scenes/items/armor/shield/shield_common.tres", EquipmentSlot.ShieldHand);
+		Equip(player, "res://scenes/items/armor/shield/shield_wooden.tres", EquipmentSlot.ShieldHand);
 		AssertBool(panel.FirstActionKey.IsDisabled).IsFalse();
 		AssertObject(panel.Icon.Preview.Scene).IsNotNull();
 		AssertObject(panel.Icon.Modulate).IsEqual(Colors.White);

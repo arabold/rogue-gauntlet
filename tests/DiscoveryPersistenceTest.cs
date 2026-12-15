@@ -14,7 +14,7 @@ using static GdUnit4.Assertions;
 public class DiscoveryPersistenceTest
 {
 	[TestCase]
-	public async Task SampleHistorySurvivesRegenerationExactlyAndInvalidRestoreIsAtomic()
+	public async Task SampleHistoryAndTheFloorMapSurviveRegenerationExactlyAndInvalidRestoreIsAtomic()
 	{
 		var (runner, level) = await TestFactories.LoadLevel(new PackedRoomLayout());
 		using var scope = runner;
@@ -22,14 +22,22 @@ public class DiscoveryPersistenceTest
 		AssertInt(level.CaptureExploration().ExploredSamples.Count).IsEqual(0);
 		Vector3 position = level.Floor.Arrival.GlobalPosition;
 		level.Discovery.RevealFrom(position);
+		int revealed = level.Discovery.RevealedTiles.Count;
+		// Mapping draws the whole floor on the map but lifts no fog in the world.
+		level.Discovery.Map();
+		AssertInt(level.Discovery.RevealedTiles.Count).IsEqual(revealed);
+		AssertBool(level.Discovery.MapTiles.Contains(level.Floor.Map.WorldToTile(level.Floor.Descent.GlobalPosition))).IsTrue();
 		var saved = JsonSerializer.Deserialize<RevealedLevelSaveData>(JsonSerializer.Serialize(level.CaptureExploration()));
 		AssertBool(saved.ExploredSamples.Count > 0).IsTrue();
 		AssertBool(level.Discovery.IsRevealedAt(position)).IsTrue();
 		level.Generate();
 		AssertInt(level.CaptureExploration().ExploredSamples.Count).IsEqual(0);
+		AssertBool(level.Discovery.IsMapped).IsFalse();
 		level.RestoreExploration(saved);
 		AssertBool(level.CaptureExploration().ExploredSamples.SequenceEqual(saved.ExploredSamples)).IsTrue();
 		AssertBool(level.Discovery.IsRevealedAt(position)).IsTrue();
+		AssertBool(level.Discovery.IsMapped).IsTrue();
+		AssertInt(level.Discovery.RevealedTiles.Count).IsEqual(revealed);
 		saved.ExploredSamples.Add(int.MaxValue);
 		bool rejected = false;
 		try { level.RestoreExploration(saved); } catch (InvalidOperationException) { rejected = true; }
@@ -89,7 +97,10 @@ public class DiscoveryPersistenceTest
 		AssertBool(level.Discovery.IsRevealedAt(map.TileToWorld(6, 5))).IsTrue();
 	}
 
-	/// <summary>A secret doorway seals sight from the corridor until its door is open, even once discovered.</summary>
+	/// <summary>
+	/// A secret doorway seals sight from the corridor until its door is open, even once discovered, and a mapped floor
+	/// leaves what lies behind an undiscovered one off the map.
+	/// </summary>
 	[TestCase]
 	public async Task SecretsStaySealedUntilOpened()
 	{
@@ -104,6 +115,9 @@ public class DiscoveryPersistenceTest
 		var outside = secret.Connector + direction;
 		level.Discovery.RevealFrom(Point(outside));
 		AssertBool(level.Discovery.IsRevealedAt(Point(secret.Connector))).IsFalse();
+		level.Discovery.Map();
+		AssertBool(level.Discovery.MapTiles.Contains(outside)).IsTrue();
+		AssertBool(level.Discovery.MapTiles.Contains(secret.Connector)).OverrideFailureMessage("Mapping gave a secret door away").IsFalse();
 		secret.Door.Secret.Restore(true);
 		level.Discovery.RevealFrom(Point(outside));
 		AssertBool(level.Discovery.IsRevealedAt(Point(secret.Connector))).IsFalse();

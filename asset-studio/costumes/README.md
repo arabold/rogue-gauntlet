@@ -1,6 +1,6 @@
 # Existing costume recipes
 
-This manual covers existing costume construction, fittings, and published wearable recipes. Use the [character workflow](../character-workflow.md#rig-and-fit-for-the-assets-role) for new body armor and helmets.
+This manual covers existing costume construction, fittings, and published wearable recipes. Use the [character workflow](../character-workflow.md#rig-and-fit-for-the-assets-role) for new body armor and helmets. The [Gilded Full Plate and Greathelm](gilded_full_plate/README.md), [Astral Vestments and Circlet](astral_vestments/README.md), [Nightweave Armor and Nightglass Hood](nightweave_armor/README.md), and [Oathbreaker Harness and Ironhorn Helm](oathbreaker_harness/README.md) show how to author plate, cloth, leather, and fur directly in Blender on the shared hero rig. The [Mithril Hauberk](mithril_hauberk/README.md) uses the same Blender workflow for silver mail and a fitted mantle. The [Ironward and Veilguard helmets](helmet_lineups/README.md) each have five standalone Blender recipes.
 
 The [Paladin plate costume](knight_plate/README.md) set the construction, proportion and shading reference for the recipe-built suits. See its [fitting sheet](../catalogs/costumes/knight_plate/lineup.png) and [animated fitting](../catalogs/costumes/knight_plate/lineup.gif).
 
@@ -12,6 +12,12 @@ The [Paladin plate costume](knight_plate/README.md) set the construction, propor
 - Keep art-only recipes, one selected reference/prompt in authoring folders. All generated candidates and comparisons go to OS temporary storage outside the repository; publish final fittings with `armor publish`. `armor export` includes the wearable GLB and animated previews. Gameplay stats and resource composition belong to a separate step.
 
 This is a shared quality and construction pattern, not a requirement to repeat the Paladin's colors, sunburst emblem or plate material on every armor family. Adapt the forms and material details for mail, leather, bone and other designs while preserving fit, readability and coherent shading.
+
+## Tier colors
+
+Run `python3 asset-studio/costumes/armor_colors.py /tmp/armor-colors` from the project root to stage body variants. Add `--install` to update both the skinned suit and the torso pickup. Each entry in [armor_colors.py](armor_colors.py) remaps selected gradient cells on the original fitted Blender source. Blacksteel and Bloodiron Full Plate use the Gilded Full Plate source and the [Cathedral Helm finishes](../blender/metal_finish.py). Rebuild after changing the source fit or UVs. Knight Helmet colors use the original helmet prefab in [headgear](../objects/headgear/).
+
+Keep the base display name across tiers unless matching a named hat or hood. Rebuild the paired travel coats with `python3 asset-studio/studio.py armor equip costume_pyromancer_coat costume_hedgewitch_coat costume_foxfire_coat costume_emberfall_coat costume_tideveil_coat`. Their costume recipes reuse the arcanist and ranger shapes with tinted limb swatches. Check the [suits](../../docs/item-catalog/armor.md) and [helmets](../../docs/item-catalog/helmets.md) on heroes from both angles.
 
 ## Plate family
 
@@ -98,14 +104,16 @@ Use a full body to author and fit clothing, but retain only visible skin in the 
 
 ## Body armor suits for the class heroes
 
+[Steel Plate](steel_plate/README.md), [Studded Leather](studded_leather/README.md), and [Scale Mail](scale_mail/README.md) use the Blender workflow for their worn and display exports. The segmented plate, brigandine, and silver scale costumes remain construction studies.
+
 A costume with an `item` (`{"glb": "res://assets/custom-items/armor/body/<id>.glb"}`) is a body armor suit the game's class heroes can wear: its torso plus a KayKit class's own arms and legs. `armor equip <costume>` fits it over the shared hero body and its underclothes (`heroes/hero_base`) and writes two files:
 
 - **`assets/custom-heroes/armor/<id>.glb`:** what the hero wears. One skinned node on the hero rig, weighted from the hero body under it, carrying the heroes' shoulder hinges, with no props or clips. The game moves its mesh onto any class hero's skeleton.
-- **`<id>.glb`** at the item path: the static display model for floors and inventory icons, the torso alone (the limbs would float beside it).
+- **`<id>.glb`** at the item path: the static display model for floors and inventory icons, the garment with its shoulder armor and no limbs. The Blender exporter cuts lined openings in copies of the closed torso layers before grounding. Register new foundation and collar names in [armor_display.py](../blender/armor_display.py). Check the [inventory sheet](../../docs/item-catalog/armor/inventory.png) for blocked collars, cut fabric and detached plates.
 
-A costume's `limbs` names the KayKit class whose own arms, legs and hips (sleeves, bracers, gauntlets; pants, greaves, boots) the suit brings, in KayKit's colors and gradients. The item then hides the hero's plain limbs while worn (`HiddenModelParts: Arms, Legs`). The [item catalog](../../docs/item-catalog.md#body-armor-and-helmets-14) gives each suit's weight and tier, and which class's limbs each weight takes.
+A costume's `limbs` names the KayKit class whose own arms, legs and hips (sleeves, bracers, gauntlets; pants, greaves, boots) the suit brings, in KayKit's colors and gradients. The item then hides the hero's plain limbs while worn (`HiddenModelParts: Arms, Legs`). The [item catalog](../../docs/item-catalog.md#body-armor-and-helmets-55) gives each suit's weight and tier, and which class's limbs each weight takes.
 
-The item recolors the suit without changing the costume: its `colors` give the suit's own slots an RGB (the Mithril Hauberk's silver mail), and its `limb_colors` dress a KayKit swatch of the limbs in a suit slot's color (`{"knight_03": "armor"}`), keeping KayKit's shading. A swatch has one slot whichever limb it colors. The class suits keep KayKit's own limb colors; the other suits dress their limbs in their own leather, cloth and plate.
+The item recolors the suit without changing the costume: its `colors` give the suit's own slots an RGB, and its `limb_colors` dress a KayKit swatch of the limbs in a suit slot's color (`{"knight_03": "armor"}`), keeping KayKit's shading. A swatch has one slot whichever limb it colors. The class suits keep KayKit's own limb colors; the other suits dress their limbs in their own leather, cloth and plate.
 
 The suit's torso fits over the heroes' own tunic, so no skin needs masking at runtime; the tunic stays underneath. A suit's dummy study wears the heroes' `underlayer` too, so garments fitted to the tunic (the barbarian harness's belt) fit the same way there. `armor suit <costume>` renders the suit on the class hero, its torso and KayKit limbs in place of the hero's, in temporary storage; `armor equip <costume>` then writes it into the game.
 
@@ -113,14 +121,8 @@ The suit's torso fits over the heroes' own tunic, so no skin needs masking at ru
 | --- | --- | --- | --- |
 | `ranger` | `ranger_coat` | rogue | Rogue |
 | `arcanist` | `mage_coat` | mage | Mage |
-| `brigandine` | `studded_leather` | rogue | |
-| `scout` | `nightweave_armor` | rogue | |
 | `barbarian_harness` | `barbarian_harness` | barbarian | Barbarian |
-| `scale` | `scale_mail` | barbarian | |
-| `chain_mail` | `mithril_hauberk` | barbarian | |
 | `knight` | `knight_armor` | knight | Knight |
-| `segmented` | `steel_plate` | knight | |
-| `knight_plate` | `gilded_full_plate` | knight | |
 
 ## Character costume references
 

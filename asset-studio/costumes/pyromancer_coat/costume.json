@@ -1,0 +1,64 @@
+{
+  "status": "needs_visual_review",
+  "review": "Color variant of the fitted mage coat paired with the pyromancer hat.",
+  "body": {
+    "torso": "standard"
+  },
+  "outfit": [
+    {
+      "kind": "costume",
+      "variant": "arcanist"
+    }
+  ],
+  "colors": {
+    "cloth": [
+      137,
+      25,
+      34
+    ],
+    "cloth_dark": [
+      228,
+      175,
+      71
+    ],
+    "cloak": [
+      89,
+      16,
+      26
+    ],
+    "cloak_dark": [
+      239,
+      190,
+      86
+    ],
+    "leather": [
+      111,
+      70,
+      46
+    ],
+    "leather_dark": [
+      75,
+      47,
+      33
+    ],
+    "leather_worn": [
+      159,
+      111,
+      73
+    ],
+    "metal": [
+      239,
+      190,
+      86
+    ]
+  },
+  "item": {
+    "glb": "res://assets/custom-items/armor/body/pyromancer_coat.glb",
+    "limb_colors": {
+      "mage_10": "cloth",
+      "mage_04": "metal",
+      "mage_17": "cloak"
+    }
+  },
+  "limbs": "mage"
+}

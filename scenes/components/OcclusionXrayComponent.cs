@@ -45,6 +45,7 @@ public partial class OcclusionXrayComponent : Node
 		set { field = value; if (IsNodeReady()) Evaluate(); }
 	}
 	private static readonly StringName GroundHeightParameter = "xray_ground_height";
+	private static readonly StringName SensedParameter = "xray_sensed";
 	/// <summary>
 	/// Silhouette tint (alpha is honored; the shader fades it further with distance): a hostile's by default, an item's
 	/// loot color when its owner sets one. Theme-owned (<see cref="GamePalette"/>), so no scene saves a copy; a component
@@ -85,6 +86,10 @@ public partial class OcclusionXrayComponent : Node
 	private static ShaderMaterial MaskMaterial => _maskMaterial ??= GD.Load<ShaderMaterial>(MaskMaterialPath);
 
 	private readonly List<MeshInstance3D> _silhouettes = new();
+	/// <summary>Per silhouette: whether it is an x-ray (the rest are masks).</summary>
+	private readonly List<bool> _isXray = new();
+	/// <summary>The Mind Vision flag last pushed to the x-rays; the shader starts at 0.</summary>
+	private bool _sensedApplied;
 	private Node3D _targetRoot;
 	private ExplorationVisibility _exploration;
 	private HealthComponent _health;
@@ -200,6 +205,7 @@ public partial class OcclusionXrayComponent : Node
 		MeshInstance3D duplicate = VisualHelper.CreateMeshDuplicate(src, material, "_Xray", attachAsSibling: true);
 		duplicate.Visible = false;
 		_silhouettes.Add(duplicate);
+		_isXray.Add(material.Shader == XrayShader);
 	}
 
 	private ShaderMaterial CreateXrayMaterial()
@@ -227,17 +233,26 @@ public partial class OcclusionXrayComponent : Node
 			return;
 		}
 
-		_revealed = _exploration.IsRevealed(_targetRoot.GlobalPosition);
+		bool explored = _exploration.IsRevealed(_targetRoot.GlobalPosition);
+		// Sensed (Mind Vision) beyond the explored tiles: shown wherever it stands, fog or no wall in front of it.
+		bool sensed = !explored && Category == XrayCategory.Monster && _exploration.SensesMonsters;
+		_revealed = explored || sensed;
 		bool alive = _health == null || !_health.IsDead;
 		bool visible = IsEnabled && GlobalFlagEnabled() && _revealed && alive && Subject?.IsHiddenFromHero != true;
 		IsShown = visible;
 
-		foreach (MeshInstance3D silhouette in _silhouettes)
+		bool pushSensed = sensed != _sensedApplied;
+		_sensedApplied = sensed;
+		for (int i = 0; i < _silhouettes.Count; i++)
 		{
-			silhouette.Visible = visible;
-			if (silhouette.MaterialOverride is ShaderMaterial material && material.Shader == XrayShader)
-				silhouette.SetInstanceShaderParameter(GroundHeightParameter,
-					IsInstanceValid(GroundAnchor) ? GroundAnchor.GlobalPosition.Y : -1e30f);
+			MeshInstance3D silhouette = _silhouettes[i];
+			bool xray = _isXray[i];
+			// A sensed actor's masks would mark its fogged body as in plain view and gate its own silhouette away.
+			silhouette.Visible = visible && (xray || !sensed || OcclusionMaterial != null);
+			if (!xray) continue;
+			silhouette.SetInstanceShaderParameter(GroundHeightParameter,
+				IsInstanceValid(GroundAnchor) ? GroundAnchor.GlobalPosition.Y : -1e30f);
+			if (pushSensed) silhouette.SetInstanceShaderParameter(SensedParameter, sensed ? 1f : 0f);
 		}
 	}
 

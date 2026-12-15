@@ -7,7 +7,10 @@ public enum ItemFailure
 	NoFittingWeapon,
 }
 
-/// <summary>An operation's outcome. <see cref="Subject"/> names the item that blocked it, e.g. the worn cursed item.</summary>
+/// <summary>
+/// An operation's outcome. <see cref="Subject"/> names the item that blocked it, e.g. the worn cursed item, or the one a
+/// successful load changed.
+/// </summary>
 public readonly record struct ItemOperationResult(ItemFailure Failure, Item Subject = null)
 {
 	public bool Success => Failure == ItemFailure.None;

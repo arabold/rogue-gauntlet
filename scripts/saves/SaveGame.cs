@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 167;
+	public const int CurrentVersion = 172;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -200,6 +200,8 @@ public sealed class ItemEntrySaveData
 	public bool AttributesKnown { get; set; } = true;
 	public List<StatModifierSaveData> CursePenalty { get; set; } = [];
 	public bool CurseStatusKnown { get; set; } = true;
+	/// <summary>Whether Detect Magic sensed the equipment's magic, so it glows with its element.</summary>
+	public bool MagicSensed { get; set; }
 	public float MagnitudeScale { get; set; }
 	public List<RolledAffixSaveData> Affixes { get; set; } = [];
 	/// <summary>The crystal definition a wand or staff holds; empty for other items.</summary>
@@ -279,6 +281,8 @@ public sealed class RevealedLevelSaveData
 	public List<int> ExploredSamples { get; set; } = [];
 	public List<DoorAccessSaveData> Doors { get; set; } = [];
 	public List<string> DiscoveredPlateIds { get; set; } = [];
+	/// <summary>Whether the hero mapped this floor (<see cref="FloorDiscovery.Map"/>).</summary>
+	public bool Mapped { get; set; }
 }
 
 public sealed class FoodItemSaveData

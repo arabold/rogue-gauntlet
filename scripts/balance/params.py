@@ -104,25 +104,31 @@ GEAR = dict(
 # is mean * (1 -/+ spread). Ranges are wide, as in Diablo II and Shattered Pixel Dungeon: daggers +-35%, one-handed
 # weapons and crossbows +-40%, two-handed melee +-60%, so a big hit is possible but not routine (Diablo II's Great Axe
 # rolls 9-30, Shattered's Greataxe 5-45). Magic foci keep +-25%, a missile's steady damage.
-# `cleave` = average monsters hit per swing while two or more are engaged: every swing hits every monster in its arc
-# (scenes/attacks/melee_profiles/). Ten floor playtests (2026-11-12..14) measured 1.45 over 164 landed one-handed axe
-# swings (120 degrees, 2.5 m); the other kinds scale the extra monster by their arc's angle and, below 2.5 m, its
-# reach: two-handed swords slash 140 degrees, daggers reach 1.9 m and spears thrust a line at one monster. `darts` split
-# a volley, each dealing `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ
+# `cleave` = the chance that each other engaged monster is also struck: every swing hits every monster in its arc
+# (scenes/attacks/melee_profiles/), and each one beside the target is in it on its own chance, so a crowd of three can
+# all be struck. Twelve playtests (2026-11-13..12-08) give 0.5-0.7 per other monster beside a landed one-handed axe or
+# sword swing (120 degrees, 2.5 m), about the same with two monsters close as with three. They predate the traced
+# crowd (`attack.crowd`, the monsters within reach as contact opens), so `calibrate` guesses it from the monsters
+# that attacked shortly before, and the answer moves with that window; 0.6 stands until a playtest measures it. The
+# other kinds scale it by their arc's angle and, below 2.5 m, its reach: two-handed swords slash 140 degrees, daggers
+# reach 1.9 m and spears thrust a line at one monster. At most `melee_cap` (ENGAGEMENT) are engaged:
+# crowds of four or more attacking within 2 s were 1 in 138 monster attacks, as the hero's attack slots hold
+# wind-ups to two at once.
+# `darts` split a volley, each dealing `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ
 # in hit size (bigger hits cut through armor); two-handed melee kinds trade speed for reach and bigger hits. Ranged
 # kinds hit one target and pay for it with `kite` (SKILL). The crossbow holds its aim between shots: `refire` = the share of a shot after which the next one may start,
 # raised (the animation profile's RefireStart), so `cycle` is the held-aim shot rate and PerformDuration = cycle / refire.
-# Its plain bolts deal 111% of a sword's damage per second, as a bolt hits one monster where a swing catches 1.45, its
+# Its plain bolts deal 111% of a sword's damage per second, as a bolt hits one monster where a swing catches the crowd beside its target, its
 # special bolts (BOLTS) add the burst, and the wand sits the mage at parity. Kinds no class starts with are not in the
 # parity runs.
 WEAPONS = {
-    "sword_1h": dict(hit=1.00, cycle=0.50, hands=1, spread=0.40, cleave=1.45),
-    "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35, cleave=1.35),
-    "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40, cleave=1.45),
-    "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40, cleave=1.45),
-    "sword_2h": dict(hit=1.35, cycle=0.65, hands=2, spread=0.60, cleave=1.50),
-    "axe_2h":   dict(hit=1.50, cycle=0.72, hands=2, spread=0.60, cleave=1.45),
-    "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=1.45),
+    "sword_1h": dict(hit=1.00, cycle=0.50, hands=1, spread=0.40, cleave=0.60),
+    "dagger":   dict(hit=0.72, cycle=0.36, hands=1, spread=0.35, cleave=0.45),
+    "axe_1h":   dict(hit=1.15, cycle=0.575, hands=1, spread=0.40, cleave=0.60),
+    "blunt_1h": dict(hit=1.30, cycle=0.65, hands=1, spread=0.40, cleave=0.60),
+    "sword_2h": dict(hit=1.35, cycle=0.65, hands=2, spread=0.60, cleave=0.65),
+    "axe_2h":   dict(hit=1.50, cycle=0.72, hands=2, spread=0.60, cleave=0.60),
+    "blunt_2h": dict(hit=1.75, cycle=0.84, hands=2, spread=0.60, cleave=0.60),
     "spear_2h": dict(hit=1.55, cycle=0.70, hands=2, spread=0.60),  # thrusts one target; reach is not modeled
     "crossbow": dict(hit=1.25, cycle=0.56, hands=2, spread=0.40, ranged=True, refire=0.70),
     "wand":     dict(hit=1.00, cycle=0.60, hands=1, spread=0.25, ranged=True, homing=True, darts=3, dart_scale=0.24),
@@ -459,7 +465,9 @@ SUPPLY = dict(
     attribute_potions=dict(per_floor=(1.0, 0.6),
                            sizes=dict(small=dict(points=1, weight=0.8), medium=dict(points=2, weight=0.4),
                                       large=dict(points=3, weight=0.2))),
-    food=1.0,                  # expected food per floor
+    # Expected food per floor (Poisson), depths 1 to 24; measured with `supply`: about 1.3 in the Garrison, about 2 from
+    # depth 8 where floors hold more monsters, some realms more (2026-12-13: 4.5 at depth 11).
+    food=(1.3, 2.2),
     # Food heals fixed points by its `Portion`, as a share of a level 1 hero's health: minor healing that fades deeper
     # down. Fruit and drinks are small, bread and cheese medium, meat large.
     food_portions=dict(small=0.06, medium=0.10, large=0.15),
@@ -468,16 +476,22 @@ SUPPLY = dict(
 )
 # Harmful potions and spoiled food. Poison takes fixed points, as healing gives them, in `poison_ticks` whole ticks over
 # `poison_seconds`: a poison potion takes `poison` of what the healing potion of its size gives, spoiled food
-# `food_poison` times what its portion heals. Any healing potion cures poison and blindness. Blindness and confusion
-# last, by potion size, long enough that a pack finds the hero before they pass (Rogue blinds for hundreds of turns and
-# confuses for about twenty). Rat venom is priced with the rat (ARCHETYPES' `status`).
+# `food_poison` times what its portion heals. Any healing potion cures poison and blindness. Floors take one to three
+# minutes with a fight every 20 to 40 s, and a hero can wait out any timer in a cleared room, so a harmful effect lasts
+# long enough to reach the next fight: poison still ticks there, blindness and confusion outlast a pack finding the
+# hero (Rogue blinds for hundreds of turns; its confusion is short, but it also turns blows, ours only steering), and
+# slowness, the most dangerous in a fight, a little less. Rat venom is priced with the rat (ARCHETYPES' `status`).
 STATUS = dict(
     poison=0.5,
     food_poison=2.0,
-    poison_seconds=10.0,
+    poison_seconds=20.0,
     poison_ticks=5,
     blindness=dict(small=30, medium=45, large=60),
-    confusion=dict(small=15, medium=20, large=30),
+    confusion=dict(small=30, medium=45, large=60),
+    slowness=dict(small=20, medium=30, large=45),
+    # Mind Vision shows every monster on the floor for its seconds: a large one about a whole floor (playtest floors took
+    # one to three minutes), a small one a fight or two. Unmodeled: the survival simulation does not use it.
+    mind_vision=dict(small=45, medium=90, large=180),
 )
 # Jewelry comes in tiers 1-5 that drop in the gear tier bands. A piece is sized at its tier's on-curve depth as a share of
 # the stat it raises: armor against the standard monster's mean hit, health against the hero's, damage against the

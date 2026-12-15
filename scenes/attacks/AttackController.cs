@@ -416,6 +416,7 @@ public partial class AttackController : Node, IParryInterruptible
 			var profile = _currentAttack.MeleeContact;
 			var frame = new Transform3D(_contactBasis, _actor.GlobalPosition + Vector3.Up * profile.CenterHeight);
 			var execution = _preparedAttack;
+			if (!_contactEvaluated && CombatTrace.Enabled && _actor is Player) TraceCrowd(profile.Reach);
 			foreach (var target in MeleeDetector.Sample(frame).OrderBy(node =>
 				(node is HurtBoxComponent ? node.GetParent() : node).GetInstanceId()))
 			{
@@ -660,6 +661,19 @@ public partial class AttackController : Node, IParryInterruptible
 		ActionGate?.ReportPhase(_actionLease, Phase);
 		bool armored = _currentAttack.IsHyperArmoredAt(_elapsedTime / (float)_preparedAttack.Duration);
 		ActionGate?.ReportHyperArmor(_actionLease, armored, !_currentAttack.Interruptible);
+	}
+
+	/// <summary>
+	/// Traces how many living monsters stand within <paramref name="reach"/> of the hero all around as a swing's contact
+	/// opens: the crowd its arc picks from, which <c>simulate.py calibrate</c> fits the balance model's cleave to.
+	/// </summary>
+	private void TraceCrowd(float reach)
+	{
+		CombatAllegiance.CollectHostileCandidates(GetTree(), _actor, _hostileBuffer);
+		int crowd = _hostileBuffer.Count(target => target is EnemyBase && IsValidAimTarget(target)
+			&& AreaSpellTargets.Reaches(target, _actor.GlobalPosition, reach));
+		CombatTrace.Write(this, "attack.crowd", ("execution", _executionSequence), ("execution_source", GetInstanceId()),
+			("in_reach", crowd));
 	}
 
 	private void ApplyMeleeContact(Node3D target)

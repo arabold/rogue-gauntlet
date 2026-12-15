@@ -82,9 +82,13 @@ public partial class DebugArena : Node3D, IDebugWorld
 		node.ResetPhysicsInterpolation();
 	}
 
-	public Vector3 FindFreePositionNear(Vector3 origin) =>
-		IsFree(origin) ? origin
-		: Ground.TryFindTraversable(origin, StandingRadius, FreeSearchRadius, out Vector3 spot) ? spot : origin;
+	/// <summary>The origin when free, else the nearest traversable spot within <see cref="FreeSearchRadius"/>; false when <paramref name="accept"/> refuses it.</summary>
+	public bool TryFindFreePositionNear(Vector3 origin, System.Func<Vector3, bool> accept, out Vector3 spot)
+	{
+		spot = origin;
+		if (!IsFree(origin) && !Ground.TryFindTraversable(origin, StandingRadius, FreeSearchRadius, out spot)) return false;
+		return accept?.Invoke(spot) != false;
+	}
 
 	public Vector3 FindDropLanding(Vector3 source, Vector3 direction, float distance)
 	{

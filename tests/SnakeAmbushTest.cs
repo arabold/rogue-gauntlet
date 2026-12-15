@@ -40,7 +40,7 @@ public class SnakeAmbushTest
 	{
 		var (runner, harness, snake) = await TestFactories.StageHarnessMonster(Snake, 6);
 		using var cleanup = runner;
-		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/crossbow_common.tres")).IsTrue();
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/crossbow.tres")).IsTrue();
 		await TestFactories.AwaitPhysicsSeconds(runner, .6f);
 		AssertBool(snake.IsConcealed).IsTrue();
 		harness.Attack();

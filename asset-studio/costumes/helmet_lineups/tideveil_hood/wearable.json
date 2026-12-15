@@ -1,0 +1,65 @@
+{
+  "source": "tideveil_hood.blend",
+  "exports": {
+    "helmet.glb": "assets/custom-heroes/armor/tideveil_hood.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/tideveil_hood.glb"
+  },
+  "variants": {
+    "starfall_veil": {
+      "hood": [
+        2,
+        6,
+        0.43,
+        0.97
+      ],
+      "mask": [
+        1,
+        3,
+        0.78,
+        0.99
+      ]
+    },
+    "bloodrose_cowl": {
+      "hood": [
+        2,
+        3,
+        0.45,
+        0.99
+      ],
+      "mask": [
+        0,
+        3,
+        0.33,
+        0.85
+      ]
+    },
+    "veil_of_the_eclipse": {
+      "hood": [
+        0,
+        3,
+        0.31,
+        0.97
+      ],
+      "mask": [
+        1,
+        4,
+        0.79,
+        0.99
+      ]
+    },
+    "amethyst_veil": {
+      "hood": [
+        1,
+        3,
+        0.32,
+        0.98
+      ],
+      "mask": [
+        0,
+        3,
+        0.22,
+        0.82
+      ]
+    }
+  }
+}

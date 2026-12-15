@@ -1,0 +1,16 @@
+{
+  "source": "ironward_bascinet.blend",
+  "exports": {
+    "helmet.glb": "assets/custom-heroes/armor/ironward_bascinet.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/ironward_bascinet.glb"
+  },
+  "variants": {
+    "blacksteel_bascinet": {
+      "metal": "blacksteel"
+    },
+    "bloodiron_bascinet": {
+      "metal": "bloodiron"
+    }
+  },
+  "studio_only": true
+}

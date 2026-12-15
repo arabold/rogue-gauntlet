@@ -1,0 +1,63 @@
+{
+  "status": "needs_visual_review",
+  "review": "Color variant of the fitted ranger coat paired with the tideveil hood.",
+  "body": {
+    "torso": "standard"
+  },
+  "outfit": [
+    {
+      "kind": "costume",
+      "variant": "ranger"
+    }
+  ],
+  "colors": {
+    "cloth": [
+      19,
+      101,
+      115
+    ],
+    "cloth_dark": [
+      86,
+      180,
+      172
+    ],
+    "cloak": [
+      11,
+      65,
+      66
+    ],
+    "cloak_dark": [
+      180,
+      209,
+      204
+    ],
+    "leather": [
+      111,
+      70,
+      46
+    ],
+    "leather_dark": [
+      75,
+      47,
+      33
+    ],
+    "leather_worn": [
+      159,
+      111,
+      73
+    ],
+    "metal": [
+      180,
+      209,
+      204
+    ]
+  },
+  "item": {
+    "glb": "res://assets/custom-items/armor/body/tideveil_coat.glb",
+    "limb_colors": {
+      "rogue_10": "cloak",
+      "rogue_11": "cloth"
+    }
+  },
+  "limbs": "rogue"
+}

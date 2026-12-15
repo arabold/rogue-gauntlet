@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://b3kya74yugb85"]
+
+[ext_resource type="PackedScene" uid="uid://bd3ib2oodwh3g" path="res://assets/kaykit-dungeon-legacy/shield_rare.gltf.glb" id="1_glb"]
+
+[node name="ShieldRoyal" type="Node3D"]
+
+[node name="shield_rare" parent="." instance=ExtResource("1_glb")]

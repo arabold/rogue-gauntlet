@@ -761,6 +761,8 @@ def _kit_kinds(file: R.TextResource, section: R.Section) -> set[str]:
 
 
 LEVELING = "res://scenes/player/resources/leveling_profile.tres"
+# The expected hero per depth, which the Hero debug tool's Upgrade to match floor turns the hero into.
+EXPECTED_HERO = "res://scenes/ui/debug/expected_hero_profile.tres"
 
 
 def classes(match=None) -> Group:
@@ -784,6 +786,12 @@ def classes(match=None) -> Group:
         need, _ = M.xp_ladder()
         g.add("XP ladder", leveling, leveling.main, "XpToNextLevel", [int(n) for n in need])
         g.add("XP ladder", leveling, leveling.main, "HealthPerLevel", a["hp_per_level"])
+    expected = R.load(EXPECTED_HERO)
+    if _selected(expected.path, match):
+        depths = range(1, P.DEPTHS + 1)
+        g.add("Expected hero", expected, expected.main, "LevelByDepth", [int(M.level_at(d)) for d in depths])
+        g.add("Expected hero", expected, expected.main, "AttributePointsByDepth",
+              R.Floats(round(M.potion_attribute_points(d), 2) for d in depths))
     base_health = sheet.get(hs, "BaseMaxHealth")
     for path in sorted(R.ROOT.glob("scenes/player/classes/class_*.tres")):
         if not _selected(path, match):
@@ -1100,13 +1108,14 @@ def supplies(match=None) -> Group:
 
 # --- Statuses -------------------------------------------------------------------------------------
 
-STATUS_POTIONS = {"potion.poison": "poison", "potion.blindness": "blindness", "potion.confusion": "confusion"}
+STATUS_POTIONS = {"potion.poison": "poison", "potion.blindness": "blindness", "potion.confusion": "confusion",
+                  "potion.slowness": "slowness", "potion.mind_vision": "mind_vision"}
 
 
 def statuses(match=None) -> Group:
     """
-    Poison potions and spoiled food take their model's points in whole ticks over the model's poison time; blindness
-    and confusion potions last their size's seconds.
+    Poison potions and spoiled food take their model's points in whole ticks over the model's poison time; blindness,
+    confusion, slowness and mind vision potions last their size's seconds.
     """
     g = Group("Statuses", headers=["item", "now", "derived"])
     seconds, ticks = P.STATUS["poison_seconds"], P.STATUS["poison_ticks"]

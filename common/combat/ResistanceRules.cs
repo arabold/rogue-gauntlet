@@ -39,6 +39,14 @@ public static class ResistanceRules
 		return null;
 	}
 
+	/// <summary>The element <paramref name="stat"/> resists; null for any other stat.</summary>
+	public static DamageElement? Element(StatType stat)
+	{
+		foreach (var (element, candidate) in Resistances)
+			if (candidate == stat) return element;
+		return null;
+	}
+
 	public static bool IsResistance(StatType stat)
 	{
 		foreach (var (_, candidate) in Resistances)

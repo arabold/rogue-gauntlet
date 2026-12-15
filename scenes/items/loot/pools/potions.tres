@@ -30,6 +30,15 @@
 [ext_resource type="Resource" uid="uid://ddqh0ws61k85u" path="res://scenes/items/potions/potion_vitality_small.tres" id="item_potion_vitality_small"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Script" uid="uid://p7dafq67a6wh" path="res://scenes/components/LootPool.cs" id="pool"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_mind_vision_small.tres" id="item_potion_mind_vision_small"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_mind_vision_medium.tres" id="item_potion_mind_vision_medium"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_mind_vision_large.tres" id="item_potion_mind_vision_large"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_stone_skin_small.tres" id="item_potion_stone_skin_small"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_stone_skin_medium.tres" id="item_potion_stone_skin_medium"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_stone_skin_large.tres" id="item_potion_stone_skin_large"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_detect_magic_small.tres" id="item_potion_detect_magic_small"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_detect_magic_medium.tres" id="item_potion_detect_magic_medium"]
+[ext_resource type="Resource" path="res://scenes/items/potions/potion_detect_magic_large.tres" id="item_potion_detect_magic_large"]
 
 [sub_resource type="Resource" id="placement_Entry_potion_intelligence_large"]
 script = ExtResource("placement_profile")
@@ -49,6 +58,7 @@ FromFloor = 2
 
 [sub_resource type="Resource" id="Entry_potion_slowness_large"]
 script = ExtResource("entry")
+Weight = 0.5
 Item = ExtResource("item_potion_slowness_large")
 Placement = SubResource("placement_Entry_potion_slowness_large")
 metadata/_custom_type_script = ExtResource("entry")
@@ -83,6 +93,7 @@ FromFloor = 2
 
 [sub_resource type="Resource" id="Entry_potion_poison_large"]
 script = ExtResource("entry")
+Weight = 0.5
 Item = ExtResource("item_potion_poison_large")
 Placement = SubResource("placement_Entry_potion_poison_large")
 metadata/_custom_type_script = ExtResource("entry")
@@ -127,6 +138,7 @@ FromFloor = 4
 
 [sub_resource type="Resource" id="Entry_potion_slowness_medium"]
 script = ExtResource("entry")
+Weight = 0.5
 Item = ExtResource("item_potion_slowness_medium")
 Placement = SubResource("placement_Entry_potion_slowness_medium")
 metadata/_custom_type_script = ExtResource("entry")
@@ -161,6 +173,7 @@ FromFloor = 4
 
 [sub_resource type="Resource" id="Entry_potion_poison_medium"]
 script = ExtResource("entry")
+Weight = 0.5
 Item = ExtResource("item_potion_poison_medium")
 Placement = SubResource("placement_Entry_potion_poison_medium")
 metadata/_custom_type_script = ExtResource("entry")
@@ -206,6 +219,7 @@ UntilFloor = 2
 
 [sub_resource type="Resource" id="Entry_potion_slowness_small"]
 script = ExtResource("entry")
+Weight = 0.5
 Item = ExtResource("item_potion_slowness_small")
 Placement = SubResource("placement_Entry_potion_slowness_small")
 metadata/_custom_type_script = ExtResource("entry")
@@ -242,6 +256,7 @@ UntilFloor = 2
 
 [sub_resource type="Resource" id="Entry_potion_poison_small"]
 script = ExtResource("entry")
+Weight = 0.5
 Item = ExtResource("item_potion_poison_small")
 Placement = SubResource("placement_Entry_potion_poison_small")
 metadata/_custom_type_script = ExtResource("entry")
@@ -275,7 +290,7 @@ FromFloor = 2
 
 [sub_resource type="Resource" id="Entry_potion_blindness_large"]
 script = ExtResource("entry")
-Weight = 3.0
+Weight = 1.5
 Item = ExtResource("item_potion_blindness_large")
 Placement = SubResource("placement_Entry_potion_blindness_large")
 metadata/_custom_type_script = ExtResource("entry")
@@ -287,7 +302,7 @@ FromFloor = 2
 
 [sub_resource type="Resource" id="Entry_potion_confusion_large"]
 script = ExtResource("entry")
-Weight = 3.0
+Weight = 1.5
 Item = ExtResource("item_potion_confusion_large")
 Placement = SubResource("placement_Entry_potion_confusion_large")
 metadata/_custom_type_script = ExtResource("entry")
@@ -299,7 +314,7 @@ FromFloor = 4
 
 [sub_resource type="Resource" id="Entry_potion_blindness_medium"]
 script = ExtResource("entry")
-Weight = 3.0
+Weight = 1.5
 Item = ExtResource("item_potion_blindness_medium")
 Placement = SubResource("placement_Entry_potion_blindness_medium")
 metadata/_custom_type_script = ExtResource("entry")
@@ -311,7 +326,7 @@ FromFloor = 4
 
 [sub_resource type="Resource" id="Entry_potion_confusion_medium"]
 script = ExtResource("entry")
-Weight = 3.0
+Weight = 1.5
 Item = ExtResource("item_potion_confusion_medium")
 Placement = SubResource("placement_Entry_potion_confusion_medium")
 metadata/_custom_type_script = ExtResource("entry")
@@ -324,7 +339,7 @@ UntilFloor = 2
 
 [sub_resource type="Resource" id="Entry_potion_blindness_small"]
 script = ExtResource("entry")
-Weight = 3.0
+Weight = 1.5
 Item = ExtResource("item_potion_blindness_small")
 Placement = SubResource("placement_Entry_potion_blindness_small")
 metadata/_custom_type_script = ExtResource("entry")
@@ -337,12 +352,123 @@ UntilFloor = 2
 
 [sub_resource type="Resource" id="Entry_potion_confusion_small"]
 script = ExtResource("entry")
-Weight = 3.0
+Weight = 1.5
 Item = ExtResource("item_potion_confusion_small")
 Placement = SubResource("placement_Entry_potion_confusion_small")
 metadata/_custom_type_script = ExtResource("entry")
 
+[sub_resource type="Resource" id="placement_Entry_potion_mind_vision_small"]
+script = ExtResource("placement_profile")
+FromTier = 1
+UntilTier = 3
+UntilFloor = 2
+
+[sub_resource type="Resource" id="Entry_potion_mind_vision_small"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_mind_vision_small")
+Placement = SubResource("placement_Entry_potion_mind_vision_small")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_potion_mind_vision_medium"]
+script = ExtResource("placement_profile")
+FromTier = 2
+FromFloor = 4
+
+[sub_resource type="Resource" id="Entry_potion_mind_vision_medium"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_mind_vision_medium")
+Placement = SubResource("placement_Entry_potion_mind_vision_medium")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_potion_mind_vision_large"]
+script = ExtResource("placement_profile")
+FromTier = 4
+FromFloor = 2
+
+[sub_resource type="Resource" id="Entry_potion_mind_vision_large"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_mind_vision_large")
+Placement = SubResource("placement_Entry_potion_mind_vision_large")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_potion_stone_skin_small"]
+script = ExtResource("placement_profile")
+FromTier = 1
+UntilTier = 3
+UntilFloor = 2
+
+[sub_resource type="Resource" id="Entry_potion_stone_skin_small"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_stone_skin_small")
+Placement = SubResource("placement_Entry_potion_stone_skin_small")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_potion_stone_skin_medium"]
+script = ExtResource("placement_profile")
+FromTier = 2
+FromFloor = 4
+
+[sub_resource type="Resource" id="Entry_potion_stone_skin_medium"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_stone_skin_medium")
+Placement = SubResource("placement_Entry_potion_stone_skin_medium")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_potion_stone_skin_large"]
+script = ExtResource("placement_profile")
+FromTier = 4
+FromFloor = 2
+
+[sub_resource type="Resource" id="Entry_potion_stone_skin_large"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_stone_skin_large")
+Placement = SubResource("placement_Entry_potion_stone_skin_large")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_potion_detect_magic_small"]
+script = ExtResource("placement_profile")
+FromTier = 1
+UntilTier = 3
+UntilFloor = 2
+
+[sub_resource type="Resource" id="Entry_potion_detect_magic_small"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_detect_magic_small")
+Placement = SubResource("placement_Entry_potion_detect_magic_small")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_potion_detect_magic_medium"]
+script = ExtResource("placement_profile")
+FromTier = 2
+FromFloor = 4
+
+[sub_resource type="Resource" id="Entry_potion_detect_magic_medium"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_detect_magic_medium")
+Placement = SubResource("placement_Entry_potion_detect_magic_medium")
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="placement_Entry_potion_detect_magic_large"]
+script = ExtResource("placement_profile")
+FromTier = 4
+FromFloor = 2
+
+[sub_resource type="Resource" id="Entry_potion_detect_magic_large"]
+script = ExtResource("entry")
+Weight = 0.75
+Item = ExtResource("item_potion_detect_magic_large")
+Placement = SubResource("placement_Entry_potion_detect_magic_large")
+metadata/_custom_type_script = ExtResource("entry")
+
 [resource]
 script = ExtResource("pool")
-Items = [SubResource("Entry_potion_intelligence_large"), SubResource("Entry_potion_slowness_large"), SubResource("Entry_potion_healing_large"), SubResource("Entry_potion_dexterity_large"), SubResource("Entry_potion_poison_large"), SubResource("Entry_potion_vitality_large"), SubResource("Entry_potion_strength_large"), SubResource("Entry_potion_intelligence_medium"), SubResource("Entry_potion_slowness_medium"), SubResource("Entry_potion_healing_medium"), SubResource("Entry_potion_dexterity_medium"), SubResource("Entry_potion_poison_medium"), SubResource("Entry_potion_vitality_medium"), SubResource("Entry_potion_strength_medium"), SubResource("Entry_potion_intelligence_small"), SubResource("Entry_potion_slowness_small"), SubResource("Entry_potion_healing_small"), SubResource("Entry_potion_dexterity_small"), SubResource("Entry_potion_poison_small"), SubResource("Entry_potion_vitality_small"), SubResource("Entry_potion_strength_small"), SubResource("Entry_potion_blindness_large"), SubResource("Entry_potion_confusion_large"), SubResource("Entry_potion_blindness_medium"), SubResource("Entry_potion_confusion_medium"), SubResource("Entry_potion_blindness_small"), SubResource("Entry_potion_confusion_small")]
+Items = [SubResource("Entry_potion_intelligence_large"), SubResource("Entry_potion_slowness_large"), SubResource("Entry_potion_healing_large"), SubResource("Entry_potion_dexterity_large"), SubResource("Entry_potion_poison_large"), SubResource("Entry_potion_vitality_large"), SubResource("Entry_potion_strength_large"), SubResource("Entry_potion_intelligence_medium"), SubResource("Entry_potion_slowness_medium"), SubResource("Entry_potion_healing_medium"), SubResource("Entry_potion_dexterity_medium"), SubResource("Entry_potion_poison_medium"), SubResource("Entry_potion_vitality_medium"), SubResource("Entry_potion_strength_medium"), SubResource("Entry_potion_intelligence_small"), SubResource("Entry_potion_slowness_small"), SubResource("Entry_potion_healing_small"), SubResource("Entry_potion_dexterity_small"), SubResource("Entry_potion_poison_small"), SubResource("Entry_potion_vitality_small"), SubResource("Entry_potion_strength_small"), SubResource("Entry_potion_blindness_large"), SubResource("Entry_potion_confusion_large"), SubResource("Entry_potion_blindness_medium"), SubResource("Entry_potion_confusion_medium"), SubResource("Entry_potion_blindness_small"), SubResource("Entry_potion_confusion_small"), SubResource("Entry_potion_mind_vision_small"), SubResource("Entry_potion_mind_vision_medium"), SubResource("Entry_potion_mind_vision_large"), SubResource("Entry_potion_stone_skin_small"), SubResource("Entry_potion_stone_skin_medium"), SubResource("Entry_potion_stone_skin_large"), SubResource("Entry_potion_detect_magic_small"), SubResource("Entry_potion_detect_magic_medium"), SubResource("Entry_potion_detect_magic_large")]
 metadata/_custom_type_script = ExtResource("pool")

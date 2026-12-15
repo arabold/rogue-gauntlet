@@ -1,15 +1,28 @@
 using Godot;
+using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Actions on the player character: restoring or killing them, switching their loot magnet, and putting any status look
-/// from <see cref="ConditionDirectory"/> on them until it is switched off.
+/// Actions on the player character: restoring or killing them, switching their loot magnet, putting any status look
+/// from <see cref="ConditionDirectory"/> on them until it is switched off, and making them the hero the balance model
+/// expects on the world's floor (<see cref="UpgradeToMatchFloor"/>), so a floor reached by a debug jump plays as it was sized to.
 /// </summary>
 [GlobalClass]
 public partial class HeroTool : DebugTool
 {
+	private static readonly StatType[] Attributes = [StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence];
+
 	/// <summary>Folder whose looks the Statuses submenu lists, so a new look shows up without a menu edit.</summary>
 	[Export] public string ConditionDirectory { get; set; } = "res://scenes/buffs/conditions/";
+
+	/// <summary>The balance model's expected level and potion attributes per depth, which <see cref="UpgradeToMatchFloor"/> applies.</summary>
+	[Export] public ExpectedHeroProfile ExpectedHero { get; set; }
+
+	/// <summary>Rolls the pieces <see cref="UpgradeToMatchFloor"/> hands out, as dungeon loot is rolled.</summary>
+	[Export] public ItemCreationPolicy CreationPolicy { get; set; }
+
+	/// <summary>Folders whose weapons and armor <see cref="UpgradeToMatchFloor"/> picks from, so new gear counts without a code change.</summary>
+	[Export] public string[] GearDirectories { get; set; } = ["res://scenes/items/weapons/", "res://scenes/items/armor/"];
 
 	/// <summary>
 	/// What a look does while the Statuses submenu holds it on the hero, its rules with it: frozen and the other holds
@@ -18,7 +31,7 @@ public partial class HeroTool : DebugTool
 	/// </summary>
 	[Export] public LastingEffect[] StatusEffects { get; set; } = [];
 
-	private int _lootMagnetId;
+	private int _lootMagnetId, _upgradeId;
 	private PopupMenu _statusMenu;
 
 	protected override void BuildMenu(PopupMenu menu)
@@ -26,6 +39,8 @@ public partial class HeroTool : DebugTool
 		AddAction(menu, "Restore health", Reset);
 		AddAction(menu, "Kill player", Kill);
 		_lootMagnetId = AddToggle(menu, "Loot magnet", () => Menu?.Player?.InventoryController.AttractsLoot ?? false, SetLootMagnet);
+		menu.AddSeparator();
+		_upgradeId = AddAction(menu, "Upgrade to match floor", () => UpgradeToMatchFloor());
 		var looks = DebugCatalog.Resources<StatusCondition>(ConditionDirectory);
 		if (looks.Count == 0) return;
 		_statusMenu = AddSubmenu(menu, "Statuses", "StatusMenu");
@@ -43,6 +58,7 @@ public partial class HeroTool : DebugTool
 	{
 		bool noPlayer = Menu?.Player == null;
 		SetDisabled(Popup, _lootMagnetId, noPlayer);
+		SetDisabled(Popup, _upgradeId, noPlayer || Menu.DebugWorld?.Place == null || ExpectedHero == null || CreationPolicy == null);
 		if (_statusMenu == null) return;
 		for (int index = 0; index < _statusMenu.ItemCount; index++) _statusMenu.SetItemDisabled(index, noPlayer);
 	}
@@ -70,6 +86,127 @@ public partial class HeroTool : DebugTool
 
 	/// <summary>Takes every status this tool holds off the player.</summary>
 	public void ClearStatuses() => Menu?.Player?.BuffController.RemoveStatuses(this);
+
+	/// <summary>
+	/// Makes the hero the balance model's expected hero on the world's floor (an arena's <see cref="DebugArena.Depth"/>),
+	/// in level and attributes and in worn gear, at full health and mana. The levels, potions and gear the hero had are
+	/// replaced, not added to, so it also steps a hero down for a shallower floor. Better gear is then the Items tool's.
+	/// </summary>
+	public bool UpgradeToMatchFloor()
+	{
+		Player player = Menu?.Player;
+		CharacterClass heroClass = GameSession.Instance?.ActiveCharacterClass ?? CharacterCatalog.LoadDefault()?.DefaultClass;
+		if (player?.Inventory == null || Menu.DebugWorld?.Place is not { } place || ExpectedHero == null
+			|| CreationPolicy == null || heroClass == null)
+		{
+			GD.PushWarning("Upgrade to match floor needs a player on a floor, an expected hero, a creation policy and a class.");
+			return false;
+		}
+		MatchStats(player.Stats, heroClass, place.Depth);
+		EquipFloorGear(player, place);
+		Reset();
+		return true;
+	}
+
+	/// <summary>
+	/// The hero's class at level 1, taken to the expected level on <paramref name="depth"/> with the class's growth, plus
+	/// the points of every attribute the expected hero has drunk from attribute potions by then. A hero without a run's
+	/// class (a harness) takes the catalog's default class.
+	/// </summary>
+	private void MatchStats(PlayerStats stats, CharacterClass heroClass, uint depth)
+	{
+		stats.SetLevel(1);
+		heroClass.ApplyToStats(stats);
+		stats.SetLevel(ExpectedHero.LevelAt(depth));
+		float points = ExpectedHero.AttributePointsAt(depth);
+		foreach (StatType attribute in Attributes)
+		{
+			stats.RaiseAttribute(attribute, points);
+		}
+	}
+
+	/// <summary>
+	/// Replaces every weapon and armor piece the hero wears with a piece of the same kind (a weapon's class, attack style
+	/// and hands, an armor piece's slots and weight) of the newest tier that drops on <paramref name="place"/>, or the
+	/// highest tier below it the kind has. Each is Normal quality and uncursed, rolled on the floor as dungeon loot is, and
+	/// a wand or staff keeps its crystal: the gear the balance model sizes the floor against, without the bonuses found
+	/// gear adds. Replaced pieces are discarded; a cursed one stays, as does a piece whose kind has no tier to offer.
+	/// </summary>
+	private void EquipFloorGear(Player player, FloorPlace place)
+	{
+		int tier = NewestTier(place);
+		var catalog = GearDirectories.SelectMany(DebugCatalog.Resources<EquipableItem>).Select(entry => entry.Resource).ToList();
+		var worn = player.Inventory.EquippedItems.Where(pair => pair.Value?.Item is Weapon or Armor)
+			.DistinctBy(pair => pair.Value).ToList();
+		foreach (var (slot, entry) in worn)
+		{
+			var piece = (EquipableItem)entry.Item;
+			if (FloorPiece(catalog, piece, tier) is not { } definition)
+			{
+				GD.PushWarning($"No piece like {piece.Name} up to tier {tier}; kept it.");
+				continue;
+			}
+			EquipmentSlot hand = piece is Weapon { IsTwoHanded: true } ? EquipmentSlot.WeaponHand : slot;
+			Replace(player, entry, hand, Roll(definition, place, piece));
+		}
+	}
+
+	/// <summary>The newest gear tier whose band has begun by <paramref name="place"/>'s depth.</summary>
+	private static int NewestTier(FloorPlace place)
+	{
+		int newest = 1;
+		for (int tier = 1; tier <= place.Atlas.GearTiers; tier++)
+		{
+			if (place.Atlas.GearBand(tier) is { X: > 0 } band && band.X <= place.Depth) newest = tier;
+		}
+		return newest;
+	}
+
+	/// <summary>The first piece by path of the highest tier up to <paramref name="tier"/> that is the same kind as <paramref name="worn"/>.</summary>
+	private static EquipableItem FloorPiece(IEnumerable<EquipableItem> catalog, EquipableItem worn, int tier) => catalog
+		.Where(piece => piece.Tier <= tier && !piece.AlwaysCursed && piece.RollTable != null && piece.GetType() == worn.GetType()
+			&& IsSameKind(piece, worn))
+		.OrderByDescending(piece => piece.Tier)
+		.FirstOrDefault();
+
+	private static bool IsSameKind(EquipableItem piece, EquipableItem worn) => (piece, worn) switch
+	{
+		(Weapon a, Weapon b) => a.AttackStyle == b.AttackStyle && a.IsTwoHanded == b.IsTwoHanded,
+		(Armor a, Armor b) => a.ValidSlots == b.ValidSlots && a.Weight == b.Weight,
+		_ => false,
+	};
+
+	/// <summary>A Normal, uncursed copy of <paramref name="definition"/> rolled on <paramref name="place"/>, from a stream of its own.</summary>
+	private EquipableItem Roll(EquipableItem definition, FloorPlace place, EquipableItem worn)
+	{
+		var piece = (EquipableItem)ItemFactory.Create(definition);
+		using var rng = GenerationRandom.Create(place.RunSeed, "debug.hero.gear", $"{place.Depth}:{definition.ResourcePath}");
+		LootRoller.ApplyRoll(piece, place, rng, CreationPolicy, ItemQuality.Normal, cursed: false);
+		if (piece is MagicStaff staff && worn is MagicStaff { Crystal: { } crystal } && staff.Accepts(crystal))
+		{
+			staff.Crystal = crystal;
+		}
+		return piece;
+	}
+
+	/// <summary>Picks <paramref name="piece"/> up, wears it in <paramref name="hand"/> and discards <paramref name="worn"/>; changes nothing when it cannot.</summary>
+	private static void Replace(Player player, InventoryItemSlot worn, EquipmentSlot hand, EquipableItem piece)
+	{
+		if (!player.InventoryController.PickupItem(piece))
+		{
+			GD.PushWarning($"{piece.Name} does not fit in the backpack; kept {worn.Item.Name}.");
+			return;
+		}
+		InventoryItemSlot entry = player.Inventory.Items.First(slot => ReferenceEquals(slot.Item, piece));
+		ItemOperationResult equipped = player.InventoryController.TryEquip(entry, hand);
+		if (!equipped.Success)
+		{
+			player.Inventory.RemoveItem(entry, entry.Quantity);
+			GD.PushWarning($"Could not wear {piece.Name} ({equipped.Failure}); kept {worn.Item.Name}.");
+			return;
+		}
+		player.Inventory.RemoveItem(worn, worn.Quantity);
+	}
 
 	/// <summary>
 	/// Returns the player to a fresh stance: full health, mana and poise, no action, motion or stagger, and a guard or

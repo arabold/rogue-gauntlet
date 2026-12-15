@@ -1,0 +1,8 @@
+{
+  "source": "ironward_nasal_helm.blend",
+  "exports": {
+    "helmet.glb": "assets/custom-heroes/armor/ironward_nasal_helm.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/ironward_nasal_helm.glb"
+  },
+  "studio_only": true
+}

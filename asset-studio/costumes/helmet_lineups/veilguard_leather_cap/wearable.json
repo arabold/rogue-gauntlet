@@ -1,0 +1,8 @@
+{
+  "studio_only": true,
+  "source": "veilguard_leather_cap.blend",
+  "exports": {
+    "helmet.glb": "assets/custom-heroes/armor/veilguard_leather_cap.glb",
+    "helmet_display.glb": "assets/custom-items/armor/helmet/veilguard_leather_cap.glb"
+  }
+}

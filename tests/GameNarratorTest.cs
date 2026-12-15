@@ -172,7 +172,7 @@ public partial class GameNarratorTest
 			SignalBus.EmitLevelLoaded(level);
 			AssertString(sink.Entries[^1].Message).IsEqual("You reached [b]floor level 3[/b]");
 
-			var sword = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/broadsword_common.tres"));
+			var sword = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/broadsword.tres"));
 			sword.CursePenalty = [new StatModifier { Stat = StatType.Strength, Value = -3 }];
 			sword.CurseStatusKnown = false;
 			SignalBus.EmitItemEquipped(player, sword);

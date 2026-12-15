@@ -43,8 +43,9 @@ public class ItemCatalogTest
 		{
 			AssertBool(definition.IsRuntimeInstance).IsFalse();
 			AssertBool(!string.IsNullOrWhiteSpace(definition.Name)).IsTrue();
-			// Identity types only ever show their run appearance, so they carry no model of their own.
-			if (definition is IIdentifiable { HasIdentity: true }) { AssertObject(definition.Scene).IsNull(); }
+			// Disguised types only ever show their run appearance, so they carry no model of their own; a crystal hides
+			// only its spell and shows its element's model.
+			if (definition is IIdentifiable { HasIdentity: true } and not SpellCrystal) { AssertObject(definition.Scene).IsNull(); }
 			else { AssertObject(definition.Scene).IsNotNull(); }
 			Item runtime = ItemFactory.Create(definition, ExcludedFromLoot(definition) ? null : policy, place, rng);
 			AssertString(runtime.DefinitionPath).IsEqual(definition.ResourcePath);
@@ -188,7 +189,7 @@ public class ItemCatalogTest
 			AssertInt(category.AppearancePool.Appearances.Select(a => a.Descriptor).Distinct().Count())
 				.IsEqual(category.AppearancePool.Appearances.Count);
 		}
-		foreach (var item in Definitions().OfType<IIdentifiable>().Where(item => item.HasIdentity))
+		foreach (var item in Definitions().OfType<IIdentifiable>().Where(item => item.HasIdentity && item is not SpellCrystal))
 		{
 			ItemAppearance appearance = service.GetAppearance(item);
 			AssertObject(appearance).IsNotNull();
@@ -233,7 +234,7 @@ public class ItemCatalogTest
 	}
 
 	[TestCase]
-	public void EquipmentNamesLeaveConditionToQualityAndNameOneBaseTier()
+	public void EquipmentNamesLeaveConditionToQualityAndAllowArmorAcrossTiers()
 	{
 		var words = Paths("res://scenes/items/quality/tables", ".tres").Select(path => TestFactories.Load<EquipmentRollTable>(path))
 			.SelectMany(table => table.PoorAdjectives.Concat(table.SuperiorAdjectives)).Append("old").Append("common").Append("worn")
@@ -245,9 +246,15 @@ public class ItemCatalogTest
 			{ AssertObject(item.RollTable).OverrideFailureMessage($"{item.ResourcePath} has no roll table").IsNotNull(); }
 			AssertBool(item.Name.Split(' ').Any(words.Contains)).OverrideFailureMessage($"'{item.Name}' carries a condition word").IsFalse();
 		}
-		// A base name stands for one base tier, so "Battle Axe" never names two different strengths.
+		// Worn color variants share a name across tiers while keeping the same slot and weight.
 		foreach (IGrouping<string, EquipableItem> sameName in equipment.GroupBy(item => item.Name))
 		{
+			if (sameName.All(item => item is Armor { WornScene: not null }))
+			{
+				AssertInt(sameName.Cast<Armor>().Select(item => (item.ValidSlots, item.Weight)).Distinct().Count())
+					.OverrideFailureMessage($"'{sameName.Key}' spans different armor types").IsEqual(1);
+				continue;
+			}
 			AssertInt(sameName.Select(item => item.Tier).Distinct().Count())
 				.OverrideFailureMessage($"'{sameName.Key}' names several tiers").IsEqual(1);
 		}

@@ -11,7 +11,7 @@ using static GdUnit4.Assertions;
 public class DebugToolkitTest
 {
 	private const string WandPath = "res://scenes/items/weapons/wand.tres";
-	private const string StaffPath = "res://scenes/items/weapons/staff_common.tres";
+	private const string StaffPath = "res://scenes/items/weapons/staff.tres";
 
 	/// <summary>A forced quality and curse roll the weapon without redrawing the crystal picked for it, on the arena's floor.</summary>
 	[TestCase]
@@ -185,5 +185,71 @@ public class DebugToolkitTest
 			for (int j = i + 1; j < spots.Length; j++)
 				AssertFloat(spots[i].HorizontalDistanceTo(spots[j])).IsGreaterEqual(tool.ScatterSeparation);
 		}
+	}
+
+	/// <summary>
+	/// Upgrade to match floor turns the hero into the one the balance model sizes the arena's depth against. Their stats
+	/// match a hero of their class who played up to that depth's level and drank its share of attribute potions, at full
+	/// health, and a second upgrade to a shallower depth replaces the first rather than adding to it, with no level-up
+	/// announced. Each worn piece becomes a Normal, uncursed one of the same kind at the newest tier the floor drops, or
+	/// the kind's highest below it: a T1 wand a T5 one keeping its crystal, heavy T1 body armor heavy T5 armor, and a
+	/// medium helmet, which has no higher tier, a fresh T1 one. The replaced pieces leave the pack.
+	/// </summary>
+	[TestCase]
+	public async Task UpgradeToMatchFloorGivesTheModelsHeroOfTheArenaDepth()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		PlayerStats stats = harness.Player.Stats;
+		PlayerStats played = stats.CreateRuntimeCopy();
+		int announced = 0;
+		stats.LeveledUp += _ => announced++;
+		var items = TestFactories.Tool<ItemSpawnTool>(runner.Scene());
+		items.Quality = ItemQuality.Rare;
+		var wand = TestFactories.Load<MagicStaff>(WandPath);
+		var deepWand = TestFactories.Load<MagicStaff>("res://scenes/items/weapons/wand/wand_celestial.tres");
+		SpellCrystal crystal = SpellCrystal.In(wand.Crystals).First(c => wand.Accepts(c) && deepWand.Accepts(c));
+		Item[] staged = [items.Create(wand, crystal), items.Create(TestFactories.Load<Armor>("res://scenes/items/armor/body/knight_armor.tres")),
+			items.Create(TestFactories.Load<Armor>("res://scenes/items/armor/helmet/bear_hood.tres"))];
+		foreach (Item item in staged) AssertBool(items.Give(item, equip: true)).IsTrue();
+
+		harness.Arena.Depth = 25;
+		AssertBool(harness.Hero.UpgradeToMatchFloor()).IsTrue();
+		Inventory inventory = harness.Player.Inventory;
+		var hand = (MagicStaff)inventory.EquippedItems[EquipmentSlot.WeaponHand].Item;
+		var body = (Armor)inventory.EquippedItems[EquipmentSlot.Chest].Item;
+		var head = (Armor)inventory.EquippedItems[EquipmentSlot.Head].Item;
+		AssertInt(hand.Tier).IsEqual(5);
+		AssertBool(hand.IsTwoHanded).IsFalse();
+		AssertObject(hand.Crystal).IsSame(crystal);
+		AssertInt(body.Tier).IsEqual(5);
+		AssertBool(body.Weight == ((Armor)staged[1]).Weight).IsTrue();
+		AssertInt(head.Tier).IsEqual(1);
+		AssertBool(head.Weight == ((Armor)staged[2]).Weight).IsTrue();
+		foreach (EquipableItem piece in new EquipableItem[] { hand, body, head })
+		{
+			AssertBool(piece.Quality == ItemQuality.Normal && !piece.IsCursed).IsTrue();
+		}
+		AssertBool(inventory.Items.Any(entry => staged.Contains(entry.Item))).IsFalse();
+
+		harness.Player.HealthComponent.SetHealth(1, stats.MaxHealth);
+		harness.Arena.Depth = 12;
+		AssertBool(harness.Hero.UpgradeToMatchFloor()).IsTrue();
+
+		ExpectedHeroProfile expected = harness.Hero.ExpectedHero;
+		CharacterClass heroClass = GameSession.Instance?.ActiveCharacterClass ?? CharacterCatalog.LoadDefault().DefaultClass;
+		heroClass.ApplyToStats(played);
+		played.AddXp(played.Leveling.XpToReach(expected.LevelAt(12)));
+		foreach (StatType attribute in new[] { StatType.Strength, StatType.Dexterity, StatType.Vitality, StatType.Intelligence })
+			played.RaiseAttribute(attribute, expected.AttributePointsAt(12));
+
+		AssertInt(stats.XpLevel).IsEqual(expected.LevelAt(12));
+		AssertInt(stats.Xp).IsEqual(played.Xp);
+		AssertFloat(stats.BaseStrength).IsEqualApprox(played.BaseStrength, 0.001f);
+		AssertFloat(stats.BaseDexterity).IsEqualApprox(played.BaseDexterity, 0.001f);
+		AssertFloat(stats.BaseVitality).IsEqualApprox(played.BaseVitality, 0.001f);
+		AssertFloat(stats.BaseIntelligence).IsEqualApprox(played.BaseIntelligence, 0.001f);
+		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqualApprox(stats.MaxHealth, 0.001f);
+		AssertInt(announced).IsEqual(0);
 	}
 }

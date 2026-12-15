@@ -11,6 +11,8 @@ uniform bool source_vertex_color = false;
 uniform bool source_mipmaps = true;
 // False clamps to the edge texels, as a texture without repeat does.
 uniform bool source_repeat = true;
+uniform float source_clearcoat = 0.0;
+uniform float source_clearcoat_roughness = 0.0;
 uniform vec4 source_emission : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 // Zero while the source has emission disabled.
 uniform float source_emission_energy = 0.0;
@@ -37,6 +39,8 @@ void fragment() {
 	ROUGHNESS = source_roughness;
 	METALLIC = source_metallic;
 	SPECULAR = source_specular;
+	CLEARCOAT = source_clearcoat;
+	CLEARCOAT_ROUGHNESS = source_clearcoat_roughness;
 	vec3 emission = vec3(0.0);
 	if (source_emission_energy > 0.0) {
 		vec3 emission_texel = wall_clipped_sample(source_emission_texture, UV).rgb;

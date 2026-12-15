@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Buff"]
 script = ExtResource("fx_1")
 State = 4
-Seconds = 30.0
+Seconds = 60.0
 Look = ExtResource("condition")
 
 [resource]

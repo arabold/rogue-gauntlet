@@ -3,6 +3,9 @@ using Godot;
 /// <summary>Small vector helpers shared by placement and navigation.</summary>
 public static class VectorExtensions
 {
+	/// <summary>Turns in degrees a search along a heading tries, straight on first, then ever further aside.</summary>
+	public static readonly float[] ClosestTurns = [0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f];
+
 	/// <summary>Normalize a finite, nonzero direction on the horizontal plane.</summary>
 	public static bool TryNormalizeHorizontal(this Vector3 direction, out Vector3 normalized)
 	{

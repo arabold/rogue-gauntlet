@@ -14,8 +14,8 @@ StartMessage = "Sticky and sweet. Your stomach stops growling."
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_1")
 Points = -2.0
-Ticks = 0.5
-Seconds = 10.0
+Ticks = 0.25
+Seconds = 20.0
 Look = ExtResource("fx_2")
 
 [resource]

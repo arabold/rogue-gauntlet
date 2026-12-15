@@ -43,7 +43,7 @@ public partial class ItemDetailsView : VBoxContainer
 		Color qualityColor = GamePalette.Quality(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
 
-		if (item.EffectIcon != null)
+		if (EffectIconDisplay.IconFor(item) != null)
 		{
 			var icon = new TextureRect
 			{
@@ -88,8 +88,10 @@ public partial class ItemDetailsView : VBoxContainer
 				string hands = weapon.IsTwoHanded ? "Two-handed" : "One-handed";
 				AddLine($"{SpeedName(weapon.PerformDuration)} · {hands}");
 				Requirement(weapon.RequiredStrength, viewer);
-				// Some spell titles use a different phrase (e.g. Fire Rings for Ring of Fire).
-				if (weapon is MagicStaff { BoundSpell: { } spell } && !ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
+				// A known spell whose title is another phrase (Fire Rings for Ring of Fire) names it; an unknown one
+				// shows nothing more than the name's "of Unknown Fire Magic".
+				if (weapon is MagicStaff { BoundSpell: { } spell } && ItemIdentity.IsSpellKnown(weapon)
+					&& !ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
 					AddLine(spell.DisplayName, GamePalette.ManaText);
 				if (known)
 				{
@@ -107,15 +109,15 @@ public partial class ItemDetailsView : VBoxContainer
 				break;
 		}
 
-		if (!equipable.CurseStatusKnown)
-		{
-			if (known) AddLine("Curse unknown");
-		}
-		else if (equipable.IsCursed)
-		{
-			AddLine("Cursed", GamePalette.CursedText);
-			AddModifierLines(equipable.CurseModifiers, GamePalette.CursedText);
-		}
+		AddCurseLines(equipable);
+	}
+
+	/// <summary>The curse status once known, with the penalty only after the curse itself is revealed.</summary>
+	private void AddCurseLines(ICursable item)
+	{
+		if (!item.CurseStatusKnown) return;
+		AddLine(item.IsCursed ? "Cursed" : "Uncursed", item.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
+		AddModifierLines(item.CurseModifiers, GamePalette.CursedText);
 	}
 
 	/// <summary>Group primary attack durations into readable bands around the default half-second swing.</summary>
@@ -148,21 +150,30 @@ public partial class ItemDetailsView : VBoxContainer
 
 	/// <summary>
 	/// What the crystal's spell does at the level and with the hit of <paramref name="holder"/>, else of the first wielded
-	/// wand or staff that takes it, the weapon hand's first. Without one, the spell's name and what the crystal is for.
+	/// wand or staff that takes it, the weapon hand's first. Without one, the spell's name and what the crystal is for. A
+	/// spell not yet learned reads only as its element; a known curse follows.
 	/// </summary>
 	private void DescribeCrystal(SpellCrystal crystal, Player viewer, MagicStaff holder)
 	{
 		SpellDefinition spell = crystal.Spell;
 		MagicStaff focus = holder ?? new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
 			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
-		if (focus == null)
+		if (!ItemIdentity.IsSpellKnown(crystal))
+		{
+			AddLine(SpellCrystal.UnknownSpellLine(spell.Element), GamePalette.ManaText);
+			AddLine("Socket it in a wielded wand or staff to learn it");
+		}
+		else if (focus == null)
 		{
 			AddLine(spell.DisplayName, GamePalette.ManaText);
 			AddLine("Socket it in a wielded wand or staff to cast it");
-			return;
 		}
-		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
-		AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
+		else
+		{
+			foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
+			AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
+		}
+		AddCurseLines(crystal);
 	}
 
 	/// <summary>Keep the equipment location above the scrolling item description.</summary>

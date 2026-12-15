@@ -307,7 +307,7 @@ public partial class MouseSupportTest
 		Player player = harness.Player;
 		player.InputComponent.DeviceEnabled = false;
 
-		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/crossbow_common.tres")).IsTrue();
+		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/crossbow.tres")).IsTrue();
 		EnemyBase monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.MinionScene, 8f);
 		TestFactories.PrepareCombatMonster(monster);
 		monster.Position = player.GlobalPosition + Vector3.Back * 8f;

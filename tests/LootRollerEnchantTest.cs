@@ -15,7 +15,7 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class LootRollerEnchantTest
 {
-	private const string AxeCommonPath = "res://scenes/items/weapons/axe_common.tres";
+	private const string AxePath = "res://scenes/items/weapons/axe.tres";
 	private const string RingPath = "res://scenes/items/jewelry/ring/ring_strength_1.tres";
 
 	private static QualityLadder Ladder => TestFactories.Load<QualityLadder>("res://scenes/items/quality/quality_ladder.tres");
@@ -25,7 +25,7 @@ public class LootRollerEnchantTest
 	[TestCase]
 	public void EnchantAddsOneAffixAndMakesTheItemMagicWithoutTouchingTheDefinition()
 	{
-		var definition = TestFactories.Load<EquipableItem>(AxeCommonPath);
+		var definition = TestFactories.Load<EquipableItem>(AxePath);
 		var instance = (EquipableItem)ItemFactory.CopyDefinition(definition);
 		var rng = new RandomNumberGenerator { Seed = 99 };
 
@@ -60,7 +60,7 @@ public class LootRollerEnchantTest
 	[TestCase]
 	public void EnchantRevealsAnUnidentifiedItemsAttributes()
 	{
-		EquipableItem instance = Copy(AxeCommonPath);
+		EquipableItem instance = Copy(AxePath);
 		var rng = new RandomNumberGenerator { Seed = 21 };
 		var place = TestFactories.Place(10);
 		LootRoller.ApplyRoll(instance, place, rng, TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres"),
@@ -76,7 +76,7 @@ public class LootRollerEnchantTest
 	public void EnchantNeverStacksAFamily()
 	{
 		QualityLadder ladder = Ladder;
-		EquipableItem instance = Copy(AxeCommonPath);
+		EquipableItem instance = Copy(AxePath);
 		var rng = new RandomNumberGenerator { Seed = 7 };
 		var place = TestFactories.Place(24);
 
