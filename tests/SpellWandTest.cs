@@ -155,31 +155,17 @@ public partial class SpellWandTest
 	}
 
 	[TestCase]
-	public async Task TooltipsQuoteTheSpellDamageTheWeaponDealsOnceWielded()
+	public void EquipmentShowsTheBoundSpellWithoutTheCastBreakdown()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, wand) = await EquipWand(runner, FireballPath);
-		var player = harness.Player;
-		var fireballDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/fire/fireball_combat.tres");
-		AssertArray(TooltipLines(wand, player))
-			.Contains("Fireball (Level 1)", $"{wand.BoundSpell.ManaCost(1):0} mana per cast", SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
-
-		// A staff in the backpack quotes the damage it deals once it replaces the wand.
 		var staff = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
-		AssertBool(player.Inventory.TryAdd(staff).Success).IsTrue();
-		var quoted = TooltipLines(staff, player);
-		AssertArray(quoted).Contains("Chain Lightning (Level 4)", $"{staff.BoundSpell.ManaCost(4):0} mana per cast");
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, staff)), EquipmentSlot.WeaponHand);
-		AssertBool(player.SpellCaster.IsBoundTo(staff)).IsTrue();
-		AssertArray(TooltipLines(staff, player)).IsEqual(quoted);
-		var chainDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/air/chain_lightning_combat.tres");
-		AssertArray(quoted).Contains(SpellLevels.Damage(player.Stats.ResolveAttack(staff).Scaled(chainDef.DamageScaleByLevel[3])) + " per hit");
-
-		// No damage without a viewer, or for a weapon whose stats are unidentified.
-		var hidden = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
-		hidden.AttributesKnown = false;
-		AssertBool(TooltipLines(wand, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
-		AssertBool(TooltipLines(hidden, player).Any(line => line.EndsWith(" per hit"))).IsFalse();
+		foreach (bool known in new[] { true, false })
+		{
+			staff.AttributesKnown = known;
+			var lines = TooltipLines(staff, null);
+			AssertInt(lines.Count(line => line.Contains("Chain Lightning"))).IsEqual(1);
+			AssertBool(lines.Any(line => line.Contains("per hit") || line.Contains("per cast"))).IsFalse();
+			AssertBool(lines.Any(line => line.EndsWith(" Damage"))).IsEqual(known);
+		}
 	}
 
 	[TestCase]

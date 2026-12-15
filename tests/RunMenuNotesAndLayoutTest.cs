@@ -10,36 +10,41 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Verifies the RunMenu tab order (<c>Gear</c>, <c>Pack</c>, <c>Notes</c>, <c>System</c>), live and
+/// Verifies the RunMenu tab order (<c>Inventory</c>, <c>Notes</c>, <c>System</c>), live and
 /// historical log playback in <see cref="NotesTab"/>, and fixed-size auto-scrolling layout for long item
-/// titles and multi-line item details in <see cref="PackTab"/> and <see cref="GearTab"/>.
+/// titles and multi-line item details in <see cref="InventoryTab"/>.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
 public class RunMenuNotesAndLayoutTest
 {
 	[TestCase]
-	public async Task OpenPackSwitchesShortcutHintsWithInputDevice()
+	public async Task OpenInventorySwitchesShortcutHintsWithInputDevice()
 	{
 		using ISceneRunner runner = TestFactories.LoadCombatHarness();
 		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
 		var menu = TestFactories.AddToSceneTree(
 			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
-		menu.Open(harness.Player, RunMenuPage.Pack);
-		var quick = ((PackTab)menu.PackTab).QuickRow.GetChild<ActionContainer>(0).Shortcut;
-		MenuPromptView CloseHint() => menu.PromptRow.GetChildren().OfType<MenuPromptView>().Last(h => h.Visible);
+		menu.Open(harness.Player, RunMenuPage.Inventory);
+		var quick = menu.InventoryTab.QuickRow.GetChildren().OfType<ActionContainer>().First().Shortcut;
 		try
 		{
 			menu._Input(new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true });
 			AssertString(menu.NextKey.Texture.ResourcePath).EndsWith("xbox_rb.svg");
-			AssertBool(quick.UseGamepad).IsTrue();
-			AssertString(CloseHint().FirstKey.ActionBinding).IsEqual("ui_cancel");
-			AssertBool(CloseHint().FirstKey.UseGamepad).IsTrue();
+			AssertBool(quick.Visible).IsFalse();
+			AssertString(menu.CloseButton.Hint.ActionBinding).IsEqual("ui_cancel");
+			AssertBool(menu.CloseButton.Hint.UseGamepad).IsTrue();
+			menu.InventoryTab.Grid.GetChild<ItemSlotPanel>(0).FocusSlot();
+			var primary = menu.InventoryTab.Actions.GetChild<ShortcutButton>(0);
+			AssertBool(primary.Hint.UseGamepad).IsTrue();
+			AssertString(primary.Hint.ActionBinding).IsEqual("ui_accept");
 
 			menu._Input(new InputEventKey { PhysicalKeycode = Key.Q, Pressed = true });
 			AssertString(menu.NextKey.Texture.ResourcePath).EndsWith("keyboard_e.svg");
 			AssertBool(quick.UseGamepad).IsFalse();
-			AssertString(CloseHint().FirstKey.ActionBinding).IsEqual("pause");
+			AssertBool(primary.Hint.UseGamepad).IsFalse();
+			AssertString(primary.Hint.Texture.ResourcePath).EndsWith("keyboard_space.svg");
+			AssertString(menu.CloseButton.Hint.ActionBinding).IsEqual("pause");
 		}
 		finally
 		{
@@ -49,7 +54,81 @@ public class RunMenuNotesAndLayoutTest
 	}
 
 	[TestCase]
-	public async Task NotesTabSitsBetweenPackAndSystemAndDisplaysRunLogs()
+	public async Task InventoryOpensOnHeroAndScrollsToTheLastItemWithoutMovingQuickSlots()
+	{
+		using ISceneRunner runner = TestFactories.LoadCombatHarness();
+		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
+		var menu = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
+		try
+		{
+			var inventory = harness.Player.Inventory;
+			// The headless runner can be tall enough to show the entire extended pack.
+			menu.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+			menu.Size = new Vector2(1920, 1080);
+			inventory.Capacity = 33;
+			TestFactories.Tool<ItemSpawnTool>(runner.Scene()).FillBackpack(TestFactories.Load<Item>("res://scenes/items/weapons/sword_common.tres"));
+			inventory.Capacity++; // Leave a spare slot beside the final item.
+			menu.Open(harness.Player, RunMenuPage.Inventory);
+			InventoryTab tab = menu.InventoryTab;
+			await TestFactories.AwaitPhysicsFrames(runner, 3);
+			AssertBool(tab.HeroView.IsVisibleInTree()).IsTrue();
+			object source = new();
+			harness.Player.Stats.AddModifiers(source, [
+				new StatModifier { Stat = StatType.FireResistance, Value = .15f },
+				new StatModifier { Stat = StatType.AirResistance, Value = -.1f }
+			]);
+			AssertString(tab.FireResistance.Text).IsEqual("15%");
+			AssertString(tab.WaterResistance.Text).IsEqual("0%");
+			AssertString(tab.EarthResistance.Text).IsEqual("0%");
+			AssertString(tab.AirResistance.Text).IsEqual("-10%");
+			harness.Player.Stats.RemoveModifiersFrom(source);
+			AssertString(tab.FireResistance.Text).IsEqual("0%");
+			Vector2 quick = tab.QuickRow.GlobalPosition;
+			Vector2 start = tab.Grid.GetChild<ItemSlotPanel>(11).GetGlobalRect().GetCenter();
+			tab._Input(new InputEventScreenTouch { Index = 0, Position = start, Pressed = true });
+			Vector2 end = start - new Vector2(0, 120);
+			tab._Input(new InputEventScreenDrag { Index = 0, Position = end });
+			tab._Input(new InputEventScreenTouch { Index = 0, Position = end, Pressed = false });
+			AssertInt(tab.PackScroll.ScrollVertical).OverrideFailureMessage(
+				$"Swipe from {start} did not move {tab.Grid.GetGlobalRect()} in {tab.PackScroll.GetGlobalRect()}").IsGreater(0);
+			AssertBool(tab.HeroView.IsVisibleInTree()).IsTrue();
+
+			var last = tab.Grid.GetChild<ItemSlotPanel>(32);
+			last.FocusSlot();
+			await TestFactories.AwaitPhysicsFrames(runner, 3);
+			AssertBool(tab.Inspector.IsVisibleInTree()).IsTrue();
+			AssertBool(tab.PackScroll.GetGlobalRect().Encloses(last.GetGlobalRect())).IsTrue();
+			AssertBool(tab.QuickRow.GlobalPosition.IsEqualApprox(quick)).IsTrue();
+			AssertBool(menu.ActionMenu.Visible).IsFalse();
+
+			Button ButtonFor(string text) => tab.Actions.GetChildren().OfType<Button>().First(b => b.Visible && b.Text == text);
+			ButtonFor("Main Hand").EmitSignal(Button.SignalName.Pressed);
+			AssertObject(inventory.EquippedWeapon).IsSame(last.Slot.Item);
+			Click(last);
+			AssertBool(tab.HeroView.IsVisibleInTree()).IsTrue();
+			Click(last);
+			AssertBool(tab.Inspector.IsVisibleInTree()).IsTrue();
+			Click(tab.Grid.GetChild<ItemSlotPanel>(33));
+
+			void Click(ItemSlotPanel panel)
+			{
+				tab._Input(new InputEventMouseButton { Pressed = true, ButtonIndex = MouseButton.Left });
+				panel.FocusSlot();
+				panel.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, panel);
+			}
+			AssertBool(tab.HeroView.IsVisibleInTree()).IsTrue();
+			AssertBool(tab.Inspector.IsVisibleInTree()).IsFalse();
+		}
+		finally
+		{
+			menu.Close();
+			menu.QueueFree();
+		}
+	}
+
+	[TestCase]
+	public async Task NotesTabSitsBetweenInventoryAndSystemAndDisplaysRunLogs()
 	{
 		GameLog.ResetToDefaults();
 		GameLog.IsConsoleSinkEnabled = false;
@@ -64,7 +143,7 @@ public class RunMenuNotesAndLayoutTest
 			// The run's own tabs; a keeper's Buy and Sell tabs show only while trading.
 			var strip = menu.TabStrip;
 			var shown = Enumerable.Range(0, strip.TabCount).Where(i => !strip.IsTabHidden(i)).Select(strip.GetTabTitle).ToArray();
-			AssertArray(shown).ContainsExactly("Gear", "Pack", "Notes", "System");
+			AssertArray(shown).ContainsExactly("Inventory", "Notes", "System");
 
 			menu.Open(harness.Player, RunMenuPage.Notes);
 			var notes = (NotesTab)menu.NotesTab;
@@ -120,8 +199,8 @@ public class RunMenuNotesAndLayoutTest
 			AssertBool(harness.Player.Inventory.TryAdd(shortSword).Success).IsTrue();
 			AssertBool(harness.Player.Inventory.TryAdd(longStaff).Success).IsTrue();
 
-			menu.Open(harness.Player, RunMenuPage.Pack);
-			var pack = (PackTab)menu.PackTab;
+			menu.Open(harness.Player, RunMenuPage.Inventory);
+			var pack = menu.InventoryTab;
 			var itemsColumn = pack.GetNode<Control>("Columns/Items");
 			var infoBox = pack.GetNode<Control>("Columns/Selected/Info");
 			var nameRow = pack.GetNode<Control>("Columns/Selected/Info/NameClip/Name");
@@ -149,21 +228,6 @@ public class RunMenuNotesAndLayoutTest
 			detailsClip._Process(2.0);
 			AssertFloat(nameRow.Position.X).IsLess(0f);
 			AssertFloat(pack.Details.Position.Y).IsLess(0f);
-
-			// Verify GearTab keeps fixed Info height and clips long names too.
-			menu.Open(harness.Player, RunMenuPage.Gear);
-			var gear = (GearTab)menu.GearTab;
-			var gearInfo = gear.GetNode<Control>("Columns/Center/Info");
-			var gearNameClip = gear.GetNode<AutoScrollViewport>("Columns/Center/Info/NameClip");
-			var gearDetailsClip = gear.GetNode<AutoScrollViewport>("Columns/Center/Info/DetailsClip");
-			var gearLongSlot = gear.GearGrid.GetChildren().OfType<ItemSlotPanel>().First(p => p.Slot?.Item == longStaff);
-			gearLongSlot.FocusSlot();
-			await TestFactories.AwaitPhysicsFrames(runner, 2);
-			AssertFloat(gearInfo.Size.Y).IsEqualApprox(328f, 1f);
-			gearNameClip._Process(2.0);
-			gearDetailsClip._Process(2.0);
-			AssertFloat(gear.NameLabel.Position.X).IsLess(0f);
-			AssertFloat(gear.Details.Position.Y).IsLess(0f);
 		}
 		finally
 		{

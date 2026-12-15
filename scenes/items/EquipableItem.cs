@@ -97,8 +97,12 @@ public partial class EquipableItem : BuffedItem
 
 	/// <summary>The stats the item shows once identified: its intrinsic stats, then its rolled affixes.</summary>
 	public IEnumerable<StatModifier> AttributeModifiers =>
-		BuildIntrinsicModifiers().Concat(Affixes?.Where(affix => affix?.Modifiers != null)
-			.SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null) ?? []);
+		BuildIntrinsicModifiers().Concat(AffixModifiers);
+
+	/// <summary>Rolled bonuses only, for descriptions that already summarize the base equipment.</summary>
+	public IEnumerable<StatModifier> AffixModifiers =>
+		Affixes?.Where(affix => affix?.Modifiers != null)
+			.SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null) ?? [];
 
 	/// <summary>The curse penalty's stats while cursed; hidden from the item's lines until the curse is revealed.</summary>
 	public IEnumerable<StatModifier> CurseModifiers => CursePenalty?.Where(modifier => modifier != null) ?? [];

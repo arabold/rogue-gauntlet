@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://4wb8845i43fy" path="res://scenes/ui/menu/AttributeReadout.cs" id="1_script"]
 
-[node name="AttributeReadout" type="VBoxContainer" node_paths=PackedStringArray("CaptionLabel", "ValueLabel", "BonusLabel")]
+[node name="AttributeReadout" type="HBoxContainer" node_paths=PackedStringArray("CaptionLabel", "ValueLabel", "BonusLabel")]
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 script = ExtResource("1_script")
@@ -12,9 +12,8 @@ BonusLabel = NodePath("Row/Bonus")
 
 [node name="Caption" type="Label" parent="."]
 layout_mode = 2
-theme_type_variation = &"SmallCapsLabel"
-horizontal_alignment = 1
-uppercase = true
+size_flags_horizontal = 3
+theme_type_variation = &"CaptionLabel"
 
 [node name="Row" type="HBoxContainer" parent="."]
 layout_mode = 2
@@ -29,6 +28,5 @@ text = "10"
 [node name="Bonus" type="Label" parent="Row"]
 visible = false
 layout_mode = 2
-size_flags_vertical = 8
 theme_type_variation = &"BonusLabel"
-text = "+1"
+text = "(+1)"

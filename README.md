@@ -155,7 +155,7 @@ The game is playable with keyboard, mouse, or gamepad (Xbox labels). In menus th
 | **Dodge** | `Space` | `Space` (aims toward cursor when standing still) | `B` |
 | **Interact** (Doors, Chests, Fountains) | `E` (hold to interact) | `Left Click` on target (walks over & auto-channels) | `RB` (hold to interact) |
 | **Item Quick Slots 1–4** | `1`, `2`, `3`, `4` | `Left Click` HUD slot | D-pad Up, Right, Down, Left |
-| **Run Menu: Gear** (equipment and pack) | `I` | — | `Menu` (Start) |
+| **Run Menu: Inventory** (equipment and pack) | `I` | — | `Menu` (Start) |
 | **Run Menu: System** (pause and settings) | `Esc` | — | `View` (Back) |
 | **Floor Map** | Hold `Tab` | — | Hold `LB` |
 | **Rotate Camera** | `,` / `.` | `Alt` + `Left` / `Middle Drag` | Right Stick left / right |

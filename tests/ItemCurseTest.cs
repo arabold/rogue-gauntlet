@@ -51,6 +51,18 @@ public class ItemCurseTest
 	}
 
 	[TestCase]
+	public void WeaponHandlingAndRequirementsStayPublicWhileDamageIsUnidentified()
+	{
+		var sword = (Weapon)Create("res://scenes/items/weapons/sword_common.tres");
+		sword.CurseStatusKnown = true;
+		sword.AttributesKnown = true;
+		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly("3–6 Damage", "Fast · One-handed", "Requires 10 STR");
+		sword.AttributesKnown = false;
+		sword.PerformDuration = 0.8f;
+		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly("Unidentified", "Very slow · One-handed", "Requires 10 STR");
+	}
+
+	[TestCase]
 	public void CreationCursesByChanceAndHarmfulTypesAlways()
 	{
 		ItemCreationPolicy policy = Policy;

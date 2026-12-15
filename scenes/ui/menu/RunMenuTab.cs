@@ -4,19 +4,16 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// One tab of the <see cref="RunMenu"/>. The menu opens the tab for the hero and shows its <see cref="Prompts"/> twice:
-/// as the key row, whose keys act at once, and as a popup on a chosen slot, which the accept key and a click both
-/// open, so it is always plain what choosing an item will do. Either way the action reaches <see cref="Invoke"/>.
+/// One tab of the <see cref="RunMenu"/>. Shortcuts, inline buttons and popup choices
+/// use the same <see cref="Prompts"/> and reach the same <see cref="Invoke"/> method.
 /// What every tab of items shares lives here: following the pack, the grid of slots, wearing, changing hands, dropping.
 /// </summary>
 public abstract partial class RunMenuTab : Control
 {
-	/// <summary>The selection changed what the tab offers; the menu redraws the key row.</summary>
+	/// <summary>The selection changed what the tab offers; the menu refreshes its inline buttons.</summary>
 	[Signal] public delegate void PromptsChangedEventHandler();
 	/// <summary>A line for the menu's banner. Held lines stay until an empty one clears them; others fade on their own.</summary>
 	[Signal] public delegate void NotifiedEventHandler(string message, bool held);
-	/// <summary>A slot was chosen: the menu offers the tab's <see cref="Prompts"/> as a popup on <paramref name="anchor"/>.</summary>
-	[Signal] public delegate void ActionsRequestedEventHandler(Control anchor);
 	/// <summary>The tab is done with the menu, e.g. Resume, or a potion the hero now drinks in the world.</summary>
 	[Signal] public delegate void CloseRequestedEventHandler();
 
@@ -28,14 +25,6 @@ public abstract partial class RunMenuTab : Control
 	protected Player Player { get; private set; }
 	/// <summary>The slot the tab's prompts are about: the one last pointed at or moved onto.</summary>
 	protected ItemSlotPanel Selected { get; set; }
-	/// <summary>
-	/// Whether choosing the selection asks what to do with it. False where there is one thing to do, such as an empty
-	/// slot or a scroll's target, which is then done at once.
-	/// </summary>
-	public virtual bool AsksWhatToDo => Selected?.Slot != null;
-
-	/// <summary>What the cancel key does here: it closes the menu unless the tab is in the middle of something.</summary>
-	public virtual string CancelLabel => "Close";
 	public virtual IEnumerable<MenuPrompt> Prompts => [];
 
 	private readonly List<Action> _unwatch = [];
@@ -59,18 +48,6 @@ public abstract partial class RunMenuTab : Control
 	/// <summary>Puts the focus where the tab starts.</summary>
 	public abstract void FocusDefault();
 	public virtual void Invoke(StringName action) { }
-	/// <summary>The selection was chosen, by the accept key or a click: asks what to do with it, or does the one thing there is.</summary>
-	public void Activate()
-	{
-		if (AsksWhatToDo)
-		{
-			EmitSignalActionsRequested(Selected);
-		}
-		else
-		{
-			Invoke(Accept);
-		}
-	}
 	/// <summary>Backs out of whatever the tab is in the middle of. False when there was nothing, so the menu closes.</summary>
 	public virtual bool Cancel() => false;
 
@@ -87,14 +64,16 @@ public abstract partial class RunMenuTab : Control
 	/// </summary>
 	protected void Connect(ItemSlotPanel panel)
 	{
+		panel.FocusOnHover = FocusOnHover;
 		panel.ItemHighlighted += Select;
 		// A click reaches the slot before the pointer's focus is certain to have settled on it.
-		panel.ItemSelected += chosen =>
-		{
-			Select(chosen);
-			Activate();
-		};
+		panel.ItemSelected += Choose;
 	}
+
+	protected virtual bool FocusOnHover => true;
+
+	// A pointer selects an item. Only an explicit action can commit a trade.
+	protected virtual void Choose(ItemSlotPanel panel) => Select(panel);
 
 	protected virtual void Select(ItemSlotPanel panel) => Selected = panel;
 
@@ -142,19 +121,19 @@ public abstract partial class RunMenuTab : Control
 	/// <summary>
 	/// What wearing offers for <paramref name="entry"/>: Equip, or Unequip once it is worn. What either hand can hold
 	/// names the hands instead and always offers the other one, so a worn weapon can change hands without coming off.
-	/// <paramref name="intoChosenSlot"/> says the slot is already decided, as when filling a chosen worn slot. A load
+	/// A load
 	/// offers loading instead (<see cref="LoadPrompts"/>).
 	/// </summary>
-	protected IEnumerable<MenuPrompt> WearPrompts(InventoryItemSlot entry, bool intoChosenSlot = false)
+	protected IEnumerable<MenuPrompt> WearPrompts(InventoryItemSlot entry)
 	{
 		if (IsLoad(entry.Item))
 		{
-			foreach (MenuPrompt prompt in LoadPrompts(entry, intoChosenSlot)) yield return prompt;
+			foreach (MenuPrompt prompt in LoadPrompts(entry)) yield return prompt;
 			yield break;
 		}
 		if (entry.Item is not EquipableItem item) yield break;
 		bool eitherHand = GoesInEitherHand(item);
-		yield return new MenuPrompt(Player.Inventory.IsEquipped(entry) ? "Unequip" : intoChosenSlot || !eitherHand ? "Equip" : "Main Hand", Accept);
+		yield return new MenuPrompt(Player.Inventory.IsEquipped(entry) ? "Unequip" : !eitherHand ? "Equip" : "Main Hand", Accept);
 		if (eitherHand)
 		{
 			yield return new MenuPrompt(OtherHand(entry) == EquipmentSlot.WeaponHand ? "Main Hand" : "Off Hand", Alternate);
@@ -167,15 +146,15 @@ public abstract partial class RunMenuTab : Control
 	/// <summary>
 	/// What loading offers for <paramref name="entry"/>: Load for a bolt stack that is not the loaded one, Socket for a
 	/// crystal. When both hands hold a wand that takes the crystal, the hands are named instead, as for gear either hand
-	/// holds, unless the hand is already decided.
+	/// holds.
 	/// </summary>
-	private IEnumerable<MenuPrompt> LoadPrompts(InventoryItemSlot entry, bool intoChosenSlot)
+	private IEnumerable<MenuPrompt> LoadPrompts(InventoryItemSlot entry)
 	{
 		if (entry.Item is CrossbowBolt)
 		{
 			if (!ReferenceEquals(entry, Player.Inventory.LoadedBolts)) yield return new MenuPrompt("Load", Accept);
 		}
-		else if (!intoChosenSlot && Player.Inventory.HandsTaking(entry.Item).Count() > 1)
+		else if (Player.Inventory.HandsTaking(entry.Item).Count() > 1)
 		{
 			yield return new MenuPrompt("Main Hand", Accept);
 			yield return new MenuPrompt("Off Hand", Alternate);

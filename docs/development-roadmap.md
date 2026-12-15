@@ -10,7 +10,7 @@ The priority is a varied, readable and enjoyable first realm (depths 1–5). [Ga
 - **Traps:** hidden pressure plates fire spikes, darts or fireballs; visible spouts and pendulum blades form gauntlet rooms placed before a few descents per run ([trap gauntlets](level-design.md#trap-gauntlets), [triggers](level-design.md#triggers)).
 - **Magic:** twenty elemental spells on wands and staves across five levels, free homing missiles and a character-owned mana pool ([elemental spells](weapon-attack-system.md#elemental-spells)).
 - **Items:** Diablo II-style [quality and affixes](stats-and-itemization.md#equipment-quality-affixes-and-enchantment), per-run identification and hidden curses, grouped loot, quick slots, body armor and helmets worn on the rig, and a [Quartermaster](shops.md) on the first floor of each realm after the Garrison.
-- **Interface:** front end, depth card, HUD with a message feed, floor map, run menu (Gear, Pack, Notes, System, and Buy/Sell when trading), death screen and confirmations ([user interface](user-interface.md)).
+- **Interface:** front end, depth card, HUD with a message feed, floor map, run menu (Inventory, Notes, System, and Buy/Sell when trading), death screen and confirmations ([user interface](user-interface.md)).
 - **Balance:** the [balance model](balance-model.md) and its simulator derive monster stats, XP, floor budgets and trap damage.
 - **Runs:** class selection, saving on floor arrival and exit, and [permadeath](run-lifecycle.md) with a death screen.
 

@@ -10,7 +10,7 @@ using System.Collections.Generic;
 public abstract partial class TradeTab : ItemGridTab
 {
 	[Export] public Label TitleLabel { get; set; }
-	/// <summary>The selection's quote: its price, and why it cannot be traded when it cannot.</summary>
+	/// <summary>Explains a blocked trade in place of the priced action buttons.</summary>
 	[Export] public Label PriceLabel { get; set; }
 
 	/// <summary>The keeper whose shelf the tab trades with, for as long as the menu is open on the trade.</summary>
@@ -20,7 +20,12 @@ public abstract partial class TradeTab : ItemGridTab
 	protected ShopQuote One { get; private set; }
 	protected ShopQuote Stack { get; private set; }
 
-	public override bool AsksWhatToDo => One.IsAvailable || Stack.IsAvailable;
+	protected override bool FocusOnHover => false;
+
+	protected override void Choose(ItemSlotPanel panel)
+	{
+		if (!Dragged && Selected != panel) Select(panel);
+	}
 
 	/// <summary>"Buy" or "Sell": the verb of the tab's prompts.</summary>
 	protected abstract string Verb { get; }
@@ -38,7 +43,11 @@ public abstract partial class TradeTab : ItemGridTab
 	{
 		get
 		{
-			if (One.IsAvailable) yield return new MenuPrompt($"{Verb} · {One.Gold} gold", Accept);
+			if (One.IsAvailable)
+			{
+				string quantity = Stack.IsAvailable ? " 1" : One.Quantity > 1 ? $" {One.Quantity}" : "";
+				yield return new MenuPrompt($"{Verb}{quantity} · {One.Gold} gold", Accept);
+			}
 			if (Stack.IsAvailable) yield return new MenuPrompt($"{Verb} {Stack.Quantity} · {Stack.Gold} gold", Alternate);
 		}
 	}
@@ -86,7 +95,9 @@ public abstract partial class TradeTab : ItemGridTab
 	{
 		(One, Stack) = Selected != null ? Quote(Selected.GetIndex()) : default;
 		base.Describe();
-		PriceLabel.Text = One.Describe();
+		PriceLabel.Text = One.IsAvailable ? "" : One.Describe();
+		PriceLabel.Visible = PriceLabel.Text.Length > 0;
+		Actions.Visible = !PriceLabel.Visible;
 		EmitSignalPromptsChanged();
 	}
 

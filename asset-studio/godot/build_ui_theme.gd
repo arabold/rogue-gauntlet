@@ -182,7 +182,11 @@ func _labels(theme: Theme) -> void:
 	_label_variation(theme, "WarningLabel", body_strong, 24, PALETTE.harm_text, 4)
 	# A stat's value in the run menu, and the gold bonus gear adds to it.
 	_label_variation(theme, "ValueLabel", display, 30, PALETTE.ui_cream, 5)
-	_label_variation(theme, "BonusLabel", body_strong, 22, PALETTE.ui_gold, 4)
+	# Match the total's font and baseline for both signs of the included modifier.
+	theme.set_type_variation("BonusLabel", "ValueLabel")
+	theme.set_color("font_color", "BonusLabel", PALETTE.ui_gold)
+	theme.set_type_variation("PenaltyLabel", "ValueLabel")
+	theme.set_color("font_color", "PenaltyLabel", PALETTE.harm_text)
 	# Numbers on the game: bar values, stack counts and costs.
 	_label_variation(theme, "CountLabel", body_strong, 22, PALETTE.ui_cream, 5)
 	# Floating world text in the menu buttons' serif. All of it, item and enemy names, prompts, notices and objectives,

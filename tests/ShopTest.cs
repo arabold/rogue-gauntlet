@@ -154,7 +154,7 @@ public class ShopTest
 				AssertBool(level.GetTree().Paused).IsTrue();
 				AssertBool(hud.InteractionContainer.Visible).IsFalse();
 				AssertInt((int)menu.Page.Value).IsEqual((int)RunMenuPage.Buy);
-				AssertBool(menu.TabStrip.IsTabHidden((int)RunMenuPage.Gear) && menu.TabStrip.IsTabHidden((int)RunMenuPage.System)).IsTrue();
+				AssertBool(menu.TabStrip.IsTabHidden((int)RunMenuPage.Inventory) && menu.TabStrip.IsTabHidden((int)RunMenuPage.System)).IsTrue();
 
 				var buy = (BuyTab)menu.BuyTab;
 				int potionIndex = shop.Offers.ToList().FindIndex(offer => offer is ConsumableItem { HasIdentity: true });
@@ -162,6 +162,7 @@ public class ShopTest
 				player.Stats.PayGold(player.Stats.Gold);
 				Panel(buy, potionIndex).FocusSlot();
 				AssertString(buy.PriceLabel.Text).EndsWith("Not enough gold");
+				AssertBool(buy.Actions.IsVisibleInTree()).IsFalse();
 				AssertArray(buy.Prompts.ToArray()).IsEmpty();
 				buy.Invoke("ui_accept");
 				AssertBool(shop.IsSold(potion)).IsFalse();
@@ -169,10 +170,15 @@ public class ShopTest
 				player.Stats.AddGold(5000);
 				int gold = player.Stats.Gold;
 				int price = shop.QuotePurchase(player, potion).Gold;
-				// Choosing the item shows the trade at its price before anything happens; the entry confirms it.
-				buy.Activate();
-				AssertString(menu.ActionMenu.GetItemText(0)).IsEqual($"Buy · {price} gold");
-				menu.ActionMenu.EmitSignal(PopupMenu.SignalName.IndexPressed, 0);
+				// The shelf only selects. The priced button confirms the quote.
+				var panel = Panel(buy, potionIndex);
+				panel.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, panel);
+				AssertBool(menu.ActionMenu.Visible).IsFalse();
+				AssertInt(player.Stats.Gold).IsEqual(gold);
+				var purchase = buy.Actions.GetChild<ShortcutButton>(0);
+				AssertBool(purchase.IsVisibleInTree()).IsTrue();
+				AssertString(purchase.Text).IsEqual($"Buy · {price} gold");
+				purchase.EmitSignal(Button.SignalName.Pressed);
 				AssertBool(shop.IsSold(potion)).IsTrue();
 				AssertInt(player.Stats.Gold).IsEqual(gold - price);
 				// A potion the hero already carries takes the bought one into its stack.
@@ -199,9 +205,18 @@ public class ShopTest
 				int each = shop.QuoteSale(player, bought, 1).Gold;
 				AssertInt(each).IsGreater(0);
 				gold = player.Stats.Gold;
-				sell.Invoke("ui_accept");
+				var pad = new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true };
+				menu._Input(pad);
+				AssertBool(sell.Actions.GetChild<ShortcutButton>(0).Hint.UseGamepad).IsTrue();
+				sell._Input(pad);
 				AssertInt(bought.Quantity).IsEqual(2);
-				sell.Invoke("menu_alternate");
+				var stack = sell.Actions.GetChild<ShortcutButton>(1);
+				AssertString(stack.Text).IsEqual($"Sell 2 · {2 * each} gold");
+				AssertString(stack.Hint.ActionBinding).IsEqual("menu_alternate");
+				var key = new InputEventKey { PhysicalKeycode = Key.F, Pressed = true };
+				menu._Input(key);
+				AssertBool(stack.Hint.UseGamepad).IsFalse();
+				menu._UnhandledInput(key);
 				AssertBool(player.Inventory.Items.Contains(bought)).IsFalse();
 				AssertInt(player.Stats.Gold).IsEqual(gold + each * 3);
 

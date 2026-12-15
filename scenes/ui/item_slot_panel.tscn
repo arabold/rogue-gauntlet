@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://dhkyy7v7ksbsr" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
 [ext_resource type="Material" uid="uid://d27s2e0rk2e27" path="res://scenes/ui/item_icon.tres" id="10_halo"]
 
+[ext_resource type="Texture2D" uid="uid://cdo8rogptps70" path="res://assets/ui-kit/icon_equipped.png" id="11_check"]
+
 [node name="ItemSlotPanel" type="PanelContainer"]
 custom_minimum_size = Vector2(104, 104)
 mouse_filter = 1
@@ -16,14 +18,6 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
-
-[node name="EmptyIcon" type="TextureRect" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Glow" type="Panel" parent="."]
 unique_name_in_owner = true
@@ -65,6 +59,15 @@ size_flags_vertical = 4
 theme_type_variation = &"CountLabel"
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="Equipped" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+texture = ExtResource("11_check")
 
 [node name="Button" type="Button" parent="."]
 unique_name_in_owner = true

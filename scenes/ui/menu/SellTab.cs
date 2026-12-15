@@ -1,7 +1,7 @@
 using System.Linq;
 
 /// <summary>
-/// The trade's Sell tab: the hero's pack, as the Pack tab shows it. What the keeper would not buy right now (worn gear,
+/// The trade's Sell tab: the hero's pack, as Inventory shows it. What the keeper would not buy right now (worn gear,
 /// goods outside the keeper's trade) dims; the alternate prompt sells a whole stack.
 /// </summary>
 public partial class SellTab : TradeTab

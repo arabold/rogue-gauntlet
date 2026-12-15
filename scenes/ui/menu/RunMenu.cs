@@ -4,8 +4,7 @@ using System.Linq;
 
 public enum RunMenuPage
 {
-	Gear,
-	Pack,
+	Inventory,
 	Notes,
 	System,
 	Buy,
@@ -13,21 +12,16 @@ public enum RunMenuPage
 }
 
 /// <summary>
-/// The one menu of a run: Gear, Pack, Notes and System as tabs under the header band, over the paused and darkened game. The
-/// inventory key opens Gear and the pause key System; a dead hero cannot open it, the death screen takes over. The
-/// open tab says what it offers for the selection. The menu draws that as the key row, whose keys act at once, and
-/// as a popup on a chosen slot, which the accept key and a click both open: choosing an item always shows what can
-/// be done with it before anything happens. A keeper's trade opens the same menu on its Buy and Sell tabs instead,
-/// with the run's own tabs hidden, so trading pauses the game and acts on items the way the pack does.
+/// Pauses play for Inventory, Notes and System or a keeper's Buy and Sell pages.
+/// Tabs supply the prompts for shortcuts, inline actions and the controller quick-slot picker.
 /// </summary>
 public partial class RunMenu : Control
 {
 	[ExportGroup("Tabs")]
-	[Export] public RunMenuTab GearTab { get; set; }
-	[Export] public RunMenuTab PackTab { get; set; }
+	[Export] public InventoryTab InventoryTab { get; set; }
 	[Export] public RunMenuTab NotesTab { get; set; }
 	[Export] public RunMenuTab SystemTab { get; set; }
-	[Export] public Button CloseButton { get; set; }
+	[Export] public ShortcutButton CloseButton { get; set; }
 	[Export] public TradeTab BuyTab { get; set; }
 	[Export] public TradeTab SellTab { get; set; }
 	/// <summary>The header's tab strip: one tab per <see cref="RunMenuPage"/>, in its order.</summary>
@@ -35,20 +29,17 @@ public partial class RunMenu : Control
 
 	[ExportGroup("Readouts")]
 	[Export] public Label GoldLabel { get; set; }
-	/// <summary>One line under the header band: what a scroll asks for, or why something did not happen.</summary>
+	/// <summary>One line in the footer showing what a scroll asks for, or why something did not happen.</summary>
 	[Export] public Label Banner { get; set; }
 	[Export(PropertyHint.Range, "0.5,5,0.1,suffix:s")] public float NoticeSeconds { get; set; } = 1.5f;
 	[Export] public KeyBinding PreviousKey { get; set; }
 	[Export] public KeyBinding NextKey { get; set; }
-	[Export] public HBoxContainer PromptRow { get; set; }
-	[Export] public PackedScene PromptScene { get; set; }
-	/// <summary>Lists what the open tab offers for a clicked slot.</summary>
+	/// <summary>Lists the available quick slots on controller.</summary>
 	[Export] public PopupMenu ActionMenu { get; set; }
 
 	private static readonly StringName InventoryAction = "inventory", PauseAction = "pause", CancelAction = "ui_cancel",
-		AcceptAction = "ui_accept",
 		PreviousTabAction = "menu_previous_tab", NextTabAction = "menu_next_tab";
-	private static readonly RunMenuPage[] RunPages = [RunMenuPage.Gear, RunMenuPage.Pack, RunMenuPage.Notes, RunMenuPage.System],
+	private static readonly RunMenuPage[] RunPages = [RunMenuPage.Inventory, RunMenuPage.Notes, RunMenuPage.System],
 		TradePages = [RunMenuPage.Buy, RunMenuPage.Sell];
 
 	private RunMenuTab[] _tabs;
@@ -68,14 +59,12 @@ public partial class RunMenu : Control
 	{
 		ProcessMode = ProcessModeEnum.Always;
 		Visible = false;
-		_tabs = [GearTab, PackTab, NotesTab, SystemTab, BuyTab, SellTab];
+		_tabs = [InventoryTab, NotesTab, SystemTab, BuyTab, SellTab];
 		ShowPages(RunPages);
 		TabStrip.TabClicked += index => ShowTab((int)index);
 		if (UiScale.TouchEnabled)
 		{
 			ActionMenu.ThemeTypeVariation = "TouchActionMenu";
-			PromptRow.OffsetTop = -72;
-			PromptRow.OffsetBottom = -24;
 			Resized += FitItemPages;
 			FitItemPages();
 		}
@@ -86,36 +75,27 @@ public partial class RunMenu : Control
 			_tabs[i].PromptsChanged += () => { if (index == _current) { RefreshPrompts(); } };
 			_tabs[i].Notified += Notify;
 			_tabs[i].CloseRequested += Close;
-			_tabs[i].ActionsRequested += anchor => { if (index == _current) { OfferActions(anchor); } };
 		}
 		UpdateShortcuts();
-		if (CloseButton != null) CloseButton.Pressed += CancelOrClose;
+		InventoryTab.QuickSlotsRequested += OfferQuickSlots;
+		CloseButton.Pressed += CancelOrClose;
 		ActionMenu.IndexPressed += index => _tabs[_current].Invoke(ActionMenu.GetItemMetadata((int)index).AsStringName());
 		this.SubscribeUntilExit(SignalBus.Instance, bus => bus.TradeOffered += OnTradeOffered, bus => bus.TradeOffered -= OnTradeOffered);
 	}
 
-	/// <summary>Keep the fixed inventory grids between the tab bar and prompts. Reclaim the
-	/// desktop page margins before shrinking the grid, leaving the popup at full touch scale.
-	/// The pages start below the header band's scallops, so their headings stay readable.</summary>
+	/// <summary>Keep all item pages on the same grid between the header and the notification banner.</summary>
 	private void FitItemPages()
 	{
-		const float header = 128, footer = 84;
-		if (Size.X <= 0 || Size.Y <= header + footer) return;
-		float scale = Mathf.Min(1f, Mathf.Min(Size.X / 1720f, (Size.Y - header - footer) / 768f));
-		Fit(GearTab);
-		Fit(PackTab);
-		Fit(BuyTab);
-		Fit(SellTab);
-
-		void Fit(RunMenuTab tab)
+		float available = Size.Y - 184 - 52;
+		float fit = Mathf.Min(1f, Mathf.Min((Size.X - 160) / 1552f, available / 700f));
+		if (fit <= 0) return;
+		foreach (var tab in _tabs.OfType<ItemGridTab>())
 		{
-			// Placed by its top-left corner, the page must grow right and down. The scenes' full-rect preset grows
-			// both ways, and since Godot 4.8 setting Size honours that: the page grew from its centre, off the screen.
 			tab.SetAnchorsPreset(LayoutPreset.TopLeft);
 			tab.GrowHorizontal = tab.GrowVertical = GrowDirection.End;
-			tab.Scale = Vector2.One * scale;
-			tab.Position = new Vector2(0, header - 176 * scale);
-			tab.Size = new Vector2(Size.X, Size.Y - header - footer) / scale + new Vector2(0, 312);
+			tab.Scale = Vector2.One * fit;
+			tab.Position = new Vector2(-104 * fit, 184 - 208 * fit);
+			tab.Size = new Vector2(Size.X / fit + 208, available / fit + 208 + 76);
 		}
 	}
 
@@ -166,13 +146,14 @@ public partial class RunMenu : Control
 	private void UpdateShortcuts()
 	{
 		bool show = KeyBinding.GamepadActive || !UiScale.TouchEnabled;
-		PreviousKey.Visible = NextKey.Visible = PromptRow.Visible = show;
+		PreviousKey.Visible = NextKey.Visible = show;
+		CloseButton.ShowShortcut(KeyBinding.GamepadActive ? CancelAction : PauseAction);
 		PreviousKey.UseGamepad = NextKey.UseGamepad = KeyBinding.GamepadActive;
-		if (PackTab is not PackTab pack) return;
-		foreach (var slot in pack.QuickRow.GetChildren().OfType<ActionContainer>())
+		foreach (var slot in InventoryTab.QuickRow.GetChildren().OfType<ActionContainer>())
 		{
-			slot.Shortcut.Visible = show;
-			slot.Shortcut.UseGamepad = KeyBinding.GamepadActive;
+			// The D-pad navigates the pack. Only number keys assign slots directly here.
+			slot.Shortcut.Visible = show && !KeyBinding.GamepadActive;
+			slot.Shortcut.UseGamepad = false;
 		}
 	}
 
@@ -185,7 +166,7 @@ public partial class RunMenu : Control
 
 		if (!IsOpen)
 		{
-			RunMenuPage? page = @event.IsActionPressed(InventoryAction) ? RunMenuPage.Gear
+			RunMenuPage? page = @event.IsActionPressed(InventoryAction) ? RunMenuPage.Inventory
 				: @event.IsActionPressed(PauseAction) ? RunMenuPage.System : null;
 			if (page is { } requested && TryOpen(requested)) GetViewport().SetInputAsHandled();
 			return;
@@ -205,9 +186,9 @@ public partial class RunMenu : Control
 		{
 			TurnTab(1);
 		}
-		else if (ShortcutPrompts().SelectMany(prompt => prompt.Actions).FirstOrDefault(action => @event.IsActionPressed(action)) is { } action)
+		else if (_prompts.SelectMany(prompt => prompt.Actions).FirstOrDefault(action => @event.IsActionPressed(action)) is { } action)
 		{
-			Do(action);
+			_tabs[_current].Invoke(action);
 		}
 		else
 		{
@@ -224,8 +205,8 @@ public partial class RunMenu : Control
 		return true;
 	}
 
-	/// <summary>The shield opens Gear and the touch pause button opens System.</summary>
-	public void OpenFromHud(Player player, RunMenuPage page = RunMenuPage.Gear)
+	/// <summary>The shield opens Inventory and the touch pause button opens System.</summary>
+	public void OpenFromHud(Player player, RunMenuPage page = RunMenuPage.Inventory)
 	{
 		if (!IsOpen && IsInstanceValid(player) && CanOpenFor(player)) Open(player, page);
 	}
@@ -297,6 +278,8 @@ public partial class RunMenu : Control
 	{
 		LeaveTab();
 		_current = index;
+		// The HUD feed normally floats above the menu. Keep it behind inventory's quick row.
+		ZIndex = Page == RunMenuPage.Inventory ? 21 : 0;
 		TabStrip.CurrentTab = index;
 		_tabs[index].Visible = true;
 		_tabs[index].Open(_player);
@@ -334,79 +317,26 @@ public partial class RunMenu : Control
 
 	private void RefreshGold() => GoldLabel.Text = _player.Stats.Gold.ToString();
 
-	// The D-pad navigates the grid. Keep quick-slot assignment in the popup so a
-	// direction at the edge of the grid cannot accidentally reassign an item.
-	private System.Collections.Generic.IEnumerable<MenuPrompt> ShortcutPrompts() =>
-		_prompts.Where(prompt => !KeyBinding.GamepadActive || prompt.Actions.Length == 1);
-
 	private void RefreshPrompts()
 	{
 		RunMenuTab tab = _tabs[_current];
 		_prompts = [.. tab.Prompts];
-		if (!PromptRow.Visible) return;
-
-		// The accept key opens the list of what can be done, so the row names that rather than the list's first entry.
-		var row = ShortcutPrompts()
-			.Select(prompt => tab.AsksWhatToDo && prompt.Actions is [var only] && only == AcceptAction ? new MenuPrompt("Select", AcceptAction) : prompt)
-			.Append(new MenuPrompt(tab.CancelLabel, KeyBinding.GamepadActive ? CancelAction : PauseAction));
-		// The row changes with every slot the pointer crosses, so its hints stay and are relabelled.
-		int shown = 0;
-		foreach (MenuPrompt prompt in row)
-		{
-			MenuPromptView hint;
-			if (shown < PromptRow.GetChildCount())
-			{
-				hint = PromptRow.GetChild<MenuPromptView>(shown);
-			}
-			else
-			{
-				hint = PromptScene.Instantiate<MenuPromptView>();
-				PromptRow.AddChild(hint);
-			}
-			hint.Display(prompt, KeyBinding.GamepadActive);
-			hint.Visible = true;
-			shown++;
-		}
-		for (; shown < PromptRow.GetChildCount(); shown++)
-		{
-			PromptRow.GetChild<Control>(shown).Visible = false;
-		}
+		if (tab is ItemGridTab items) items.ShowActions(_prompts);
 	}
 
-	/// <summary>Pops up what the open tab offers for its selection, on the clicked slot. A range lists each of its slots.</summary>
-	private void OfferActions(Control anchor)
+	/// <summary>Keep the D-pad free to navigate until the player explicitly asks to assign a slot.</summary>
+	private void OfferQuickSlots(Control anchor)
 	{
 		ActionMenu.Clear();
-		foreach (MenuPrompt prompt in _prompts)
+		MenuPrompt prompt = InventoryTab.QuickSlotPrompt;
+		for (int i = 0; i < prompt.Actions.Length; i++)
 		{
-			for (int i = 0; i < prompt.Actions.Length; i++)
-			{
-				ActionMenu.AddItem(prompt.Actions.Length > 1 ? $"{prompt.Label} {i + 1}" : prompt.Label);
-				ActionMenu.SetItemMetadata(ActionMenu.ItemCount - 1, prompt.Actions[i]);
-			}
+			ActionMenu.AddItem($"{prompt.Label} {i + 1}");
+			ActionMenu.SetItemMetadata(i, prompt.Actions[i]);
 		}
-
-		if (ActionMenu.ItemCount > 0)
-		{
-			ActionMenu.ResetSize();
-			// From the slot's middle, so the item stays in view beside the list; the window keeps it on screen.
-			ActionMenu.Popup(new Rect2I((Vector2I)anchor.GetGlobalRect().GetCenter(), Vector2I.Zero));
-			// The first entry is what the item is mostly chosen for; the keys start on it.
-			ActionMenu.SetFocusedItem(0);
-		}
-	}
-
-	/// <summary>Accept chooses the selection. Other shortcuts act on the item directly.</summary>
-	private void Do(StringName action)
-	{
-		if (action == AcceptAction)
-		{
-			_tabs[_current].Activate();
-		}
-		else
-		{
-			_tabs[_current].Invoke(action);
-		}
+		ActionMenu.ResetSize();
+		ActionMenu.Popup(new Rect2I((Vector2I)anchor.GetGlobalRect().GetCenter(), Vector2I.Zero));
+		ActionMenu.SetFocusedItem(0);
 	}
 
 	/// <summary>Shows a line in the banner. A held line stays until an empty one clears it; any other gives way to it again.</summary>
@@ -418,8 +348,7 @@ public partial class RunMenu : Control
 			_heldNotice = message;
 		}
 
-		Banner.Text = message;
-		Banner.Visible = message.Length > 0;
+		ShowBanner(message);
 		if (held || message.Length == 0)
 		{
 			return;
@@ -427,10 +356,12 @@ public partial class RunMenu : Control
 
 		_noticeTween = CreateTween();
 		_noticeTween.TweenInterval(NoticeSeconds);
-		_noticeTween.TweenCallback(Callable.From(() =>
-		{
-			Banner.Text = _heldNotice;
-			Banner.Visible = _heldNotice.Length > 0;
-		}));
+		_noticeTween.TweenCallback(Callable.From(() => ShowBanner(_heldNotice)));
+	}
+
+	private void ShowBanner(string message)
+	{
+		Banner.Text = message;
+		Banner.Visible = message.Length > 0;
 	}
 }

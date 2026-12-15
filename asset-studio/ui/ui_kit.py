@@ -548,6 +548,15 @@ def icons(out):
     c.save(out / 'coin.png')
 
 
+def equipped_check(out):
+    """An outlined check that stays legible on bright and dark item models."""
+    c = Canvas(34, 32)
+    mark = polyline(c.x, c.y, [(7, 16), (14, 23), (27, 8)])
+    c.over(color('#000000'), fill(mark - 6))
+    c.over(color('#ffffff'), fill(mark - 3))
+    c.save(out / 'icon_equipped.png')
+
+
 def backdrop(out):
     """A tileable warm-wood backdrop with low tone-on-tone scroll relief, 256 px square."""
     c = Canvas(256, 256)
@@ -589,6 +598,7 @@ def main():
     tab_pennant(out)
     arrow(out)
     icons(out)
+    equipped_check(out)
     backdrop(out)
 
 

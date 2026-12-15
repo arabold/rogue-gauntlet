@@ -2,9 +2,8 @@ using Godot;
 using System.Linq;
 
 /// <summary>
-/// Read-out of an item's display info: quality-colored name, quality, and one line per stat the item grants. The
-/// run menu's Gear and Pack tabs show it under the selected item. Builds its labels in <see cref="SetItem"/>, so it
-/// works whether or not it is already in the tree.
+/// Compact inventory and trade descriptions. Public handling and requirements stay visible
+/// even when identification hides rolled attributes and penalties.
 /// </summary>
 public partial class ItemDetailsView : VBoxContainer
 {
@@ -75,29 +74,63 @@ public partial class ItemDetailsView : VBoxContainer
 			return;
 		}
 
-		// The quality is never secret; an unidentified type or item (an unworn ring, a Magic sword) hides only its stats.
-		AddLine(equipable.Quality.ToString(), qualityColor);
-		// The spell is part of the base identity, so it reads the same before identification.
-		if (equipable is MagicStaff { BoundSpell: { } spell } staff)
+		bool known = ItemIdentity.AreStatsKnown(item);
+		if (!known) AddLine("Unidentified");
+
+		switch (equipable)
 		{
-			foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, GamePalette.ManaText);
+			case Weapon weapon:
+				if (known)
+				{
+					float min = weapon.ScaledDamageMin, max = weapon.ScaledDamageMax;
+					AddLine(min == max ? $"{min:0} Damage" : $"{min:0}–{max:0} Damage");
+				}
+				string hands = weapon.IsTwoHanded ? "Two-handed" : "One-handed";
+				AddLine($"{SpeedName(weapon.PerformDuration)} · {hands}");
+				Requirement(weapon.RequiredStrength, viewer);
+				// Some spell titles use a different phrase (e.g. Fire Rings for Ring of Fire).
+				if (weapon is MagicStaff { BoundSpell: { } spell } && !ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
+					AddLine(spell.DisplayName, GamePalette.ManaText);
+				if (known)
+				{
+					if (weapon.CritChance != 0) AddLine($"{StatModifier.FormatValue(weapon.CritChance, true)} Crit");
+					AddModifierLines(weapon.AffixModifiers);
+				}
+				break;
+			case Armor armor:
+				if (known) AddLine($"{armor.ScaledArmorPoints} Armor");
+				Requirement(armor.RequiredStrength, viewer);
+				if (known) AddModifierLines(armor.AffixModifiers);
+				break;
+			default:
+				if (known) AddModifierLines(equipable.AttributeModifiers);
+				break;
 		}
 
-		if (ItemIdentity.AreStatsKnown(item))
+		if (!equipable.CurseStatusKnown)
 		{
-			AddModifierLines(equipable.AttributeModifiers);
+			if (known) AddLine("Curse unknown");
 		}
-		else
+		else if (equipable.IsCursed)
 		{
-			AddLine("Unidentified");
-		}
-
-		// The curse status shows once known, with the penalty only after the curse itself is revealed.
-		if (equipable.CurseStatusKnown)
-		{
-			AddLine(equipable.IsCursed ? "Cursed" : "Uncursed", equipable.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
+			AddLine("Cursed", GamePalette.CursedText);
 			AddModifierLines(equipable.CurseModifiers, GamePalette.CursedText);
 		}
+	}
+
+	/// <summary>Group primary attack durations into readable bands around the default half-second swing.</summary>
+	private static string SpeedName(float duration) => duration switch
+	{
+		< 0.4f => "Very fast",
+		< 0.5f => "Fast",
+		< 0.64f => "Normal",
+		< 0.75f => "Slow",
+		_ => "Very slow",
+	};
+
+	private void Requirement(int strength, Player viewer)
+	{
+		if (strength > 0) AddLine($"Requires {strength} STR", viewer?.Stats?.Strength < strength ? GamePalette.Refusal : null);
 	}
 
 	/// <summary>
@@ -130,6 +163,13 @@ public partial class ItemDetailsView : VBoxContainer
 		}
 		foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
 		AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
+	}
+
+	/// <summary>Keep the equipment location above the scrolling item description.</summary>
+	public void ShowEquipped(string location)
+	{
+		AddLine($"Equipped · {location}");
+		MoveChild(GetChild(-1), 0);
 	}
 
 	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null)
