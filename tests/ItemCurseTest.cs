@@ -57,6 +57,7 @@ public class ItemCurseTest
 		sword.CurseStatusKnown = true;
 		sword.AttributesKnown = true;
 		sword.RequiredDexterity = 12;
+		sword.PerformDuration = 0.45f;
 		string[] requirements = [$"Requires {sword.RequiredStrength} STR", "Requires 12 DEX"];
 		AssertArray(TooltipLines(sword).Skip(1).ToArray())
 			.ContainsExactly([$"{sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0} Damage", "Fast · One-handed", .. requirements, "Uncursed"]);
