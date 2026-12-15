@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://datcd8c2aoi8i" path="res://scenes/ui/menu/ItemListView.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c03l8q524arxf" path="res://scenes/ui/item_slot_panel.tscn" id="2_slot"]
+
+[node name="Items" type="VBoxContainer" node_paths=PackedStringArray("Title", "CountLabel", "Scroll", "Grid")]
+custom_minimum_size = Vector2(652, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+script = ExtResource("1_script")
+Title = NodePath("Heading/Title")
+CountLabel = NodePath("Heading/CountLabel")
+Scroll = NodePath("Scroll")
+Grid = NodePath("Scroll/Padding/Grid")
+SlotScene = ExtResource("2_slot")
+
+[node name="Heading" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccentLabel"
+text = "Pack"
+uppercase = true
+
+[node name="CountLabel" type="Label" parent="Heading"]
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "0 / 0"
+horizontal_alignment = 2
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+scroll_deadzone = 16
+
+[node name="Padding" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Grid" type="GridContainer" parent="Scroll/Padding"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 20
+columns = 5

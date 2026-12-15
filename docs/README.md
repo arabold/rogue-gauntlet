@@ -55,7 +55,7 @@ These documents explain code that exists today. Proposed extensions are marked s
 
 | Document | Coverage |
 | --- | --- |
-| [User interface](user-interface.md) | Visual language and layout rules, fonts, the generated UI kit, the theme and its variations, the front end on its 3D stage, depth card, HUD and message feed, floor map, run menu (Gear, Pack, Notes, System; Buy and Sell for trades), death and confirmation |
+| [User interface](user-interface.md) | Visual language and layout rules, fonts, the generated UI kit, the theme and its variations, the front end on its 3D stage, depth card, HUD and message feed, floor map, run menu (Inventory, Notes, System; Buy and Sell for trades), death and confirmation |
 | [Actor and item world effects](world-effects.md) | Reusable burst/sustained VFX, status looks (frozen, chilled, burning, goo, invisibility), shared cloak/skin ownership, item auras (curse, spell element), glowing weapons, item-use and level-up bursts, fountains, teleports and the workbench |
 | [Screen effects](screen-effects.md) | Focus blur, darkness, blindness, poison, near-death and curse overlays, their wiring through health, light and status conditions, and the harness |
 | [Ambient motion](ambient-motion.md) | Generated banner/foliage motion, shared airflow, per-prop response components and exported authoring controls |

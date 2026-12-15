@@ -1,10 +1,8 @@
 [gd_scene format=3 uid="uid://cw4o5v2ryq6c"]
 
 [ext_resource type="Script" uid="uid://d24jmm2s5thpx" path="res://scenes/ui/menu/RunMenu.cs" id="1_script"]
-[ext_resource type="PackedScene" uid="uid://bwlkdwblulyar" path="res://scenes/ui/menu/gear_tab.tscn" id="2_gear"]
-[ext_resource type="PackedScene" uid="uid://c1u0saoqey52j" path="res://scenes/ui/menu/pack_tab.tscn" id="3_pack"]
+[ext_resource type="PackedScene" uid="uid://bwlkdwblulyar" path="res://scenes/ui/menu/inventory_tab.tscn" id="2_inventory"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/system_tab.tscn" id="4_system"]
-[ext_resource type="PackedScene" uid="uid://bx8o6kojltj0n" path="res://scenes/ui/menu/menu_prompt.tscn" id="5_prompt"]
 [ext_resource type="Texture2D" uid="uid://d2os5jjj7o1je" path="res://assets/ui-kit/header_band.png" id="6_band"]
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="7_key"]
 [ext_resource type="Texture2D" uid="uid://d0su10gmtpv0l" path="res://assets/ui-kit/coin.png" id="8_coin"]
@@ -12,9 +10,10 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/trade_tab.tscn" id="10_trade"]
 [ext_resource type="Script" uid="uid://b6w8clbl7nwd" path="res://scenes/ui/menu/BuyTab.cs" id="11_buy"]
 [ext_resource type="Script" uid="uid://cmss3qggrausb" path="res://scenes/ui/menu/SellTab.cs" id="12_sell"]
-[ext_resource type="PackedScene" uid="uid://c03l8q524arxf" path="res://scenes/ui/item_slot_panel.tscn" id="13_slot"]
 
-[node name="RunMenu" type="Control" node_paths=PackedStringArray("GearTab", "PackTab", "NotesTab", "SystemTab", "CloseButton", "BuyTab", "SellTab", "TabStrip", "GoldLabel", "Banner", "PromptRow", "PreviousKey", "NextKey", "ActionMenu")]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="shortcut"]
+
+[node name="RunMenu" type="Control" node_paths=PackedStringArray("InventoryTab", "NotesTab", "SystemTab", "CloseButton", "BuyTab", "SellTab", "TabStrip", "GoldLabel", "Banner", "PreviousKey", "NextKey", "ActionMenu")]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -24,8 +23,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
-GearTab = NodePath("Pages/Gear")
-PackTab = NodePath("Pages/Pack")
+InventoryTab = NodePath("Pages/Inventory")
 NotesTab = NodePath("Pages/Notes")
 SystemTab = NodePath("Pages/System")
 CloseButton = NodePath("Header/Close")
@@ -34,10 +32,8 @@ SellTab = NodePath("Pages/Sell")
 TabStrip = NodePath("Header/Tabs/TabStrip")
 GoldLabel = NodePath("Header/Gold/GoldLabel")
 Banner = NodePath("Banner")
-PromptRow = NodePath("Prompts")
 PreviousKey = NodePath("Header/Tabs/PreviousKey")
 NextKey = NodePath("Header/Tabs/NextKey")
-PromptScene = ExtResource("5_prompt")
 ActionMenu = NodePath("ActionMenu")
 
 [node name="Veil" type="ColorRect" parent="."]
@@ -58,11 +54,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Gear" parent="Pages" instance=ExtResource("2_gear")]
-visible = false
-layout_mode = 1
-
-[node name="Pack" parent="Pages" instance=ExtResource("3_pack")]
+[node name="Inventory" parent="Pages" instance=ExtResource("2_inventory")]
 visible = false
 layout_mode = 1
 
@@ -74,55 +66,42 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
-[node name="Buy" parent="Pages" node_paths=PackedStringArray("Grid", "TitleLabel", "CountLabel", "ItemPreview", "NameLabel", "QuantityLabel", "PriceLabel", "Details") instance=ExtResource("10_trade")]
+[node name="Buy" parent="Pages" node_paths=PackedStringArray("List", "Inspector", "PriceLabel") instance=ExtResource("10_trade")]
 visible = false
 layout_mode = 1
 script = ExtResource("11_buy")
-Grid = NodePath("Columns/Items/Grid")
-TitleLabel = NodePath("Columns/Items/Heading/Title")
-CountLabel = NodePath("Columns/Items/Heading/CountLabel")
-SlotScene = ExtResource("13_slot")
-ItemPreview = NodePath("Columns/Selected/ItemView/Viewport/Preview")
-NameLabel = NodePath("Columns/Selected/Info/NameClip/Name/NameLabel")
-QuantityLabel = NodePath("Columns/Selected/Info/NameClip/Name/QuantityLabel")
-PriceLabel = NodePath("Columns/Selected/Info/PriceLabel")
-Details = NodePath("Columns/Selected/Info/DetailsClip/Details")
+List = NodePath("Columns/Items")
+Inspector = NodePath("Columns/Selected")
+PriceLabel = NodePath("Columns/Selected/PriceLabel")
 
-[node name="Sell" parent="Pages" node_paths=PackedStringArray("Grid", "TitleLabel", "CountLabel", "ItemPreview", "NameLabel", "QuantityLabel", "PriceLabel", "Details") instance=ExtResource("10_trade")]
+[node name="Sell" parent="Pages" node_paths=PackedStringArray("List", "Inspector", "PriceLabel") instance=ExtResource("10_trade")]
 visible = false
 layout_mode = 1
 script = ExtResource("12_sell")
-Grid = NodePath("Columns/Items/Grid")
-TitleLabel = NodePath("Columns/Items/Heading/Title")
-CountLabel = NodePath("Columns/Items/Heading/CountLabel")
-SlotScene = ExtResource("13_slot")
-ItemPreview = NodePath("Columns/Selected/ItemView/Viewport/Preview")
-NameLabel = NodePath("Columns/Selected/Info/NameClip/Name/NameLabel")
-QuantityLabel = NodePath("Columns/Selected/Info/NameClip/Name/QuantityLabel")
-PriceLabel = NodePath("Columns/Selected/Info/PriceLabel")
-Details = NodePath("Columns/Selected/Info/DetailsClip/Details")
+List = NodePath("Columns/Items")
+Inspector = NodePath("Columns/Selected")
+PriceLabel = NodePath("Columns/Selected/PriceLabel")
 
-[node name="Header" type="TextureRect" parent="."]
+[node name="Header" type="NinePatchRect" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 148.0
+offset_bottom = 174.0
 grow_horizontal = 2
 mouse_filter = 2
 texture = ExtResource("6_band")
-expand_mode = 1
-stretch_mode = 1
+patch_margin_bottom = 68
+axis_stretch_horizontal = 1
 
-[node name="Close" type="Button" parent="Header"]
-custom_minimum_size = Vector2(120, 54)
+[node name="Close" parent="Header" instance=ExtResource("shortcut")]
+custom_minimum_size = Vector2(264, 76)
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -692.0
-offset_top = 16.0
-offset_right = -572.0
-offset_bottom = 70.0
-focus_mode = 0
+offset_left = -760.0
+offset_top = 14.0
+offset_right = -480.0
+offset_bottom = 90.0
 text = "Back"
 
 [node name="Tabs" type="HBoxContainer" parent="Header"]
@@ -132,7 +111,7 @@ anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -480.0
 offset_right = 480.0
-offset_bottom = 84.0
+offset_bottom = 94.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
@@ -161,13 +140,12 @@ current_tab = 0
 clip_tabs = false
 scrolling_enabled = false
 scroll_to_selected = false
-tab_count = 6
-tab_0/title = "Gear"
-tab_1/title = "Pack"
-tab_2/title = "Notes"
-tab_3/title = "System"
-tab_4/title = "Buy"
-tab_5/title = "Sell"
+tab_count = 5
+tab_0/title = "Inventory"
+tab_1/title = "Notes"
+tab_2/title = "System"
+tab_3/title = "Buy"
+tab_4/title = "Sell"
 
 [node name="RightGap" type="Control" parent="Header/Tabs"]
 custom_minimum_size = Vector2(24, 0)
@@ -190,9 +168,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -344.0
-offset_top = 20.0
+offset_top = 26.0
 offset_right = -144.0
-offset_bottom = 68.0
+offset_bottom = 74.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 8
@@ -215,28 +193,15 @@ text = "0"
 [node name="Banner" type="Label" parent="."]
 visible = false
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
 anchor_right = 1.0
-offset_top = 184.0
-offset_bottom = 228.0
+offset_top = -48.0
+offset_bottom = -4.0
+mouse_filter = 2
 grow_horizontal = 2
 theme_type_variation = &"AccentLabel"
 horizontal_alignment = 1
-
-[node name="Prompts" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 144.0
-offset_top = -112.0
-offset_right = -144.0
-offset_bottom = -64.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 40
-alignment = 2
 
 [node name="ActionMenu" type="PopupMenu" parent="."]

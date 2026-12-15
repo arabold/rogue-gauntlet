@@ -155,32 +155,24 @@ public partial class SpellWandTest
 	}
 
 	[TestCase]
-	public async Task TooltipsQuoteTheSpellDamageTheWeaponDealsOnceWielded()
+	public void EquipmentShowsTheBoundSpellWithoutTheCastBreakdown()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, wand) = await EquipWand(runner, FireballPath);
-		var player = harness.Player;
-		var fireballDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/fire/fireball_combat.tres");
-		AssertArray(TooltipLines(wand, player))
-			.Contains("Fireball (Level 1)", $"{wand.BoundSpell.ManaCost(1):0} mana per cast", SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
-
-		// A staff in the backpack quotes the damage it deals once it replaces the wand, its spell once known.
+		// A fresh run has not learned the spell: it shows only as its element, in the name and nowhere else.
+		GameSession.Instance.StartUnsavedRun(91);
 		var staff = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
-		AssertBool(player.Inventory.TryAdd(staff).Success).IsTrue();
-		GameSession.Instance.Run.Identification.Identify(staff.Crystal.TypeId);
-		var quoted = TooltipLines(staff, player);
-		AssertArray(quoted).Contains("Chain Lightning (Level 4)", $"{staff.BoundSpell.ManaCost(4):0} mana per cast");
-		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, staff)), EquipmentSlot.WeaponHand);
-		AssertBool(player.SpellCaster.IsBoundTo(staff)).IsTrue();
-		AssertArray(TooltipLines(staff, player)).IsEqual(quoted);
-		var chainDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/air/chain_lightning_combat.tres");
-		AssertArray(quoted).Contains(SpellLevels.Damage(player.Stats.ResolveAttack(staff).Scaled(chainDef.DamageScaleByLevel[3])) + " per hit");
+		var hidden = TooltipLines(staff, null);
+		AssertString(hidden[0]).EndsWith(SpellCrystal.UnknownSpellTitle(staff.BoundSpell.Element));
+		AssertBool(hidden.Any(line => line.Contains("Chain Lightning"))).IsFalse();
 
-		// No damage without a viewer, or for a weapon whose stats are unidentified.
-		var hidden = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(RuneStaffPath));
-		hidden.AttributesKnown = false;
-		AssertBool(TooltipLines(wand, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
-		AssertBool(TooltipLines(hidden, player).Any(line => line.EndsWith(" per hit"))).IsFalse();
+		GameSession.Instance.Run.Identification.Identify(staff.Crystal.TypeId);
+		foreach (bool known in new[] { true, false })
+		{
+			staff.AttributesKnown = known;
+			var lines = TooltipLines(staff, null);
+			AssertInt(lines.Count(line => line.Contains("Chain Lightning"))).IsEqual(1);
+			AssertBool(lines.Any(line => line.Contains("per hit") || line.Contains("per cast"))).IsFalse();
+			AssertBool(lines.Any(line => line.EndsWith(" Damage"))).IsEqual(known);
+		}
 	}
 
 	[TestCase]
@@ -335,6 +327,13 @@ public partial class SpellWandTest
 		AssertString(spell.DisplayName).IsEqual("Ice Lance");
 		AssertString(((SpellCrystal)crystalSlot.Item).Spell.DisplayName).IsEqual("Fireball");
 		AssertInt(inventory.Items.Count).IsEqual(packed);
+
+		// The crystal in the pack, not the wand, quotes the spell: at the wielded wand's level and with its hit.
+		var fireballDef = TestFactories.Load<TargetedSpellDefinition>("res://scenes/magic/fire/fireball_combat.tres");
+		AssertArray(TooltipLines(crystalSlot.Item, player)).Contains("Fireball (Level 1)",
+			$"{((SpellCrystal)crystalSlot.Item).Spell.ManaCost(1):0} mana per cast",
+			SpellLevels.Damage(player.Stats.ResolveAttack(wand).Scaled(fireballDef.DamageScaleByLevel[0])) + " per hit");
+		AssertBool(TooltipLines(crystalSlot.Item, null).Any(line => line.EndsWith(" per hit"))).IsFalse();
 
 		// The same crystal changes nothing, and a cursed wand refuses.
 		var sameSpell = Pack(ItemFactory.Create(iceLance));

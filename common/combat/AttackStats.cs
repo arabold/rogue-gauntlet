@@ -1,4 +1,5 @@
 using Godot;
+using System;
 
 /// <summary>
 /// The damage range and critical-hit chance of one hit, resolved per attack (see <see cref="PlayerStats.ResolveAttack"/>),
@@ -11,6 +12,13 @@ public readonly record struct AttackStats(float MinDamage, float MaxDamage, floa
 
 	/// <summary>The mean non-critical hit, for effects that need one number, such as a ward's capacity.</summary>
 	public float Average => (MinDamage + MaxDamage) / 2;
+
+	/// <summary>A damage range as players read it, in whole points: "6–14", or "9" when both ends round alike.</summary>
+	public static string FormatRange(float min, float max)
+	{
+		float low = MathF.Round(min, MidpointRounding.AwayFromZero), high = MathF.Round(max, MidpointRounding.AwayFromZero);
+		return low == high ? $"{low:0}" : $"{low:0}–{high:0}";
+	}
 
 	/// <summary>The range multiplied by <paramref name="scale"/>; the critical chance stays.</summary>
 	public AttackStats Scaled(float scale) => this with { MinDamage = MinDamage * scale, MaxDamage = MaxDamage * scale };

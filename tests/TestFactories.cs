@@ -338,6 +338,18 @@ public static partial class TestFactories
 		return node;
 	}
 
+	/// <summary>
+	/// The run menu, closed, in the scene tree: under <paramref name="parent"/>, which frees it with itself, or else at
+	/// the root, freed after the test.
+	/// </summary>
+	public static RunMenu AddRunMenu(Node parent = null)
+	{
+		var menu = Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>();
+		if (parent == null) return AddToSceneTree(menu);
+		parent.AddChild(menu);
+		return menu;
+	}
+
 	/// <summary>A pickup of <paramref name="itemPath"/>'s item, ready to add to a scene.</summary>
 	public static LootableItem Pickup(string itemPath, int quantity = 1)
 	{

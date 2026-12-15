@@ -20,17 +20,12 @@ public partial class ItemSlotPanel : PanelContainer
 	/// <summary>Opacity of the quality tint (<see cref="GamePalette.Quality(ItemQuality)"/>) behind Magic and Rare equipment.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float QualityTintAlpha { get; set; } = 0.25f;
 	[Export] public Color DefaultColor { get; set; } = new(0.8f, 0.8f, 0.8f, 0.1f);
-	/// <summary>
-	/// What an empty slot shows: the kit's icon for the kind of item it holds. Unset, an empty slot stays bare. Applied at
-	/// runtime only: in the editor the slot's script-typed nodes are placeholders (see <see cref="_Ready"/>).
-	/// </summary>
-	[Export] public Texture2D EmptyIcon { get; set { field = value; if (IsNodeReady() && !Engine.IsEditorHint()) { Update(); } } }
 	/// <summary>Fades the slot back without disabling it, e.g. gear that does not fit the slot being filled.</summary>
 	public bool Dimmed { get; set { field = value; ApplyModulate(); } }
 
 	private static readonly StringName Empty = "SlotPanel", Worn = "FilledSlotPanel";
 	private Button _button;
-	private TextureRect _emptyIcon;
+	private TextureRect _equipped;
 	/// <summary>The selection glow, drawn behind the item so the model stands on it rather than under it.</summary>
 	private Panel _glow;
 	private SlotTargetingState _targeting;
@@ -62,13 +57,9 @@ public partial class ItemSlotPanel : PanelContainer
 				EmitSignalItemSelected(this);
 			}
 		};
-		// Pointing at a slot focuses it, so pointer and keys always agree on which item is being looked at. The
-		// focused item comes alive; every other slot stays a still, render-once icon.
-		_button.MouseEntered += () =>
-		{
-			SetPointedAt(true);
-			if (!_button.Disabled && _button.FocusMode != FocusModeEnum.None) { _button.GrabFocus(); }
-		};
+		// Pointing at a slot only lights it; a click or the keys select it. The focused item comes alive; every other
+		// slot stays a still, render-once icon.
+		_button.MouseEntered += () => SetPointedAt(true);
 		_button.MouseExited += () => SetPointedAt(false);
 		_button.FocusEntered += () => { OnFocusChanged(); EmitSignalItemHighlighted(this); };
 		_button.FocusExited += OnFocusChanged;
@@ -86,7 +77,7 @@ public partial class ItemSlotPanel : PanelContainer
 	private void CacheNodes()
 	{
 		_button ??= GetNode<Button>("%Button");
-		_emptyIcon ??= GetNode<TextureRect>("%EmptyIcon");
+		_equipped ??= GetNode<TextureRect>("%Equipped");
 		_glow ??= GetNode<Panel>("%Glow");
 		_colorRect ??= GetNode<ColorRect>("%ColorRect");
 		_icon ??= GetNode<ItemIcon>("%Icon");
@@ -103,8 +94,7 @@ public partial class ItemSlotPanel : PanelContainer
 	}
 
 	/// <summary>
-	/// Whether the slot can be focused and pressed; an empty pack niche cannot. Applied at runtime only, like
-	/// <see cref="EmptyIcon"/>: the editor re-sets it when it reloads the assembly, while the slot's script-typed nodes are
+	/// Whether the slot can be focused and pressed; an empty pack niche cannot. Applied at runtime only because the editor re-sets it when it reloads the assembly, while the slot's script-typed nodes are
 	/// placeholders.
 	/// </summary>
 	public bool Selectable
@@ -115,8 +105,8 @@ public partial class ItemSlotPanel : PanelContainer
 			field = value;
 			if (Engine.IsEditorHint()) return;
 			CacheNodes();
+			// Empty niches stay out of keyboard navigation, but a click on one still clears the inspection.
 			_button.FocusMode = value ? FocusModeEnum.All : FocusModeEnum.None;
-			_button.MouseFilter = value ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
 		}
 	} = true;
 
@@ -194,7 +184,7 @@ public partial class ItemSlotPanel : PanelContainer
 			_quantityLabel.Text = Slot.Item.CanStack ? Slot.Quantity.ToString() : "";
 			// A worn item's niche is lit gold.
 			ThemeTypeVariation = IsEquipped ? Worn : Empty;
-			_emptyIcon.Visible = false;
+			_equipped.Visible = IsEquipped;
 			// Bolt stacks and crystals look alike, so each names its kind by its effect icon beside the count, as the hand slot does.
 			_effectIcon.ShowEffectIcon(Slot.Item);
 
@@ -209,8 +199,7 @@ public partial class ItemSlotPanel : PanelContainer
 			_icon.Filled = false;
 			_quantityLabel.Text = "";
 			ThemeTypeVariation = Empty;
-			_emptyIcon.Texture = EmptyIcon;
-			_emptyIcon.Visible = EmptyIcon != null;
+			_equipped.Visible = false;
 			_effectIcon.Visible = false;
 			_colorRect.Color = DefaultColor;
 		}

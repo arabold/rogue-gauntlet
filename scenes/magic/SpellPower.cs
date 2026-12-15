@@ -28,11 +28,7 @@ public static class SpellLevels
 	public const int Max = 5;
 
 	/// <summary>A damage range as tooltip text, "6–14 damage", or "9 damage" when both ends round alike.</summary>
-	public static string Damage(AttackStats hit)
-	{
-		int min = Points(hit.MinDamage), max = Points(hit.MaxDamage);
-		return min == max ? $"{min} damage" : $"{min}–{max} damage";
-	}
+	public static string Damage(AttackStats hit) => $"{AttackStats.FormatRange(Points(hit.MinDamage), Points(hit.MaxDamage))} damage";
 
 	/// <summary>Whole points as damage numbers show them: never 0 for an amount that does damage.</summary>
 	public static int Points(float amount) => Mathf.Max(1, Mathf.RoundToInt(amount));

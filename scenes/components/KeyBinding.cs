@@ -76,6 +76,11 @@ public partial class KeyBinding : TextureRect
 
 	/// <summary>Retain the active input across floor changes and while gameplay is paused.</summary>
 	public static bool GamepadActive { get; private set; }
+	/// <summary>Whether key and button hints show: always for a controller, and for keys unless the screen is for touch.</summary>
+	public static bool HintsShown => GamepadActive || !UiScale.TouchEnabled;
+	/// <summary>The input that backs out of a menu on the active device: the controller's cancel button, else Esc (pause).</summary>
+	public static StringName BackAction => GamepadActive ? CancelAction : PauseAction;
+	private static readonly StringName CancelAction = "ui_cancel", PauseAction = "pause";
 
 	/// <summary>Ignore stick drift and releases when switching shortcut artwork.</summary>
 	public static void TrackInput(InputEvent input) => GamepadActive = input switch

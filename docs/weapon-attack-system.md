@@ -66,7 +66,7 @@ Wands and staves are spell weapons. Each holds one spell crystal (`MagicStaff.Cr
 - **Spell power.** Spells author damage as scales of that hit, so weapon damage, quality, affixes and crit raise them as they raise the missiles, while the martial secondary's damage multiplier does not apply. Because tier already raises the hit, each level adds only a tenth of the level-1 scale and otherwise grows reach, targets or radius. Later stat changes never alter a released spell.
 - **Mana alone.** Spells have no cooldowns; mana is their only limit.
 - **Two wands.** As soon as one wand's cast releases, the other can take over its recovery (`AttackController.CanHandoffSpell`) without cancelling the first spell's projectiles or effects.
-- **Tooltip.** Each spell describes its level for the item tooltip: name, level, mana per cast and damage per hit from the viewer's actual hit. For a weapon in the backpack that is the hit it would deal in place of the current one (`PlayerStats.PreviewAttack`), left out while its stats are unidentified.
+- **Tooltip.** Wands and staves show the bound spell name and icon. Crystals show the detailed spell description, including damage when a compatible focus with known stats is available.
 - **Focus lifetime.** The actor's `SpellCaster` holds each equipped focus's own spell scene. Unequipping releases it, which ends its in-flight projectiles, pending strikes, fields and ward at once; completed damage is not undone, and equipping another weapon with the same spell restores nothing. An active ward is the one effect saves keep: its remaining capacity is stored with the player and raised again on the restored weapon after a load or the stairs.
 
 ## Loads

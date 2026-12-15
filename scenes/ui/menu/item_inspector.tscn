@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bdlbrtfb6luke" path="res://scenes/ui/ItemDetailsView.cs" id="6_details"]
+[ext_resource type="Script" uid="uid://jison6udfq3q" path="res://scenes/ui/menu/AutoScrollViewport.cs" id="7_autoscroll"]
+[ext_resource type="Texture2D" uid="uid://c21thco0l2n3c" path="res://scenes/ui/menu/oval_shade.tres" id="20_oval"]
+[ext_resource type="PackedScene" uid="uid://cmguxod8mb5o6" path="res://scenes/ui/preview.tscn" id="4_preview"]
+[ext_resource type="Script" uid="uid://bjrj0nve5237r" path="res://scenes/ui/menu/ItemInspector.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="2_button"]
+
+[node name="Selected" type="VBoxContainer" node_paths=PackedStringArray("Preview", "NameLabel", "QuantityLabel", "Details")]
+custom_minimum_size = Vector2(680, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_script")
+Preview = NodePath("ItemView/Viewport/Preview")
+NameLabel = NodePath("Info/NameClip/Name/NameLabel")
+QuantityLabel = NodePath("Info/NameClip/Name/QuantityLabel")
+Details = NodePath("Info/DetailsClip/Details")
+ButtonScene = ExtResource("2_button")
+
+[node name="ItemView" type="Control" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Oval" type="TextureRect" parent="ItemView"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("20_oval")
+expand_mode = 1
+
+[node name="Viewport" type="SubViewportContainer" parent="ItemView"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -104.0
+offset_top = -104.0
+offset_right = 104.0
+offset_bottom = 104.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="Preview" parent="ItemView/Viewport" instance=ExtResource("4_preview")]
+size = Vector2i(208, 208)
+
+[node name="Info" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 298)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NameClip" type="Control" parent="Info"]
+clip_contents = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7_autoscroll")
+ScrollHorizontal = true
+ScrollSpeed = 72.0
+
+[node name="Name" type="HBoxContainer" parent="Info/NameClip"]
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="NameLabel" type="Label" parent="Info/NameClip/Name"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+horizontal_alignment = 1
+
+[node name="QuantityLabel" type="Label" parent="Info/NameClip/Name"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"AccentLabel"
+
+[node name="Rule" type="HSeparator" parent="Info"]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="DetailsClip" type="Control" parent="Info"]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("7_autoscroll")
+ScrollHorizontal = true
+ScrollVertical = true
+ScrollSpeed = 36.0
+
+[node name="Details" type="VBoxContainer" parent="Info/DetailsClip"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("6_details")
+ShowName = false
+LineVariation = &"ValueLabel"
+theme_override_constants/separation = 10

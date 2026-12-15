@@ -2,9 +2,8 @@ using Godot;
 using System.Linq;
 
 /// <summary>
-/// Read-out of an item's display info: quality-colored name, quality, and one line per stat the item grants. The
-/// run menu's Gear and Pack tabs show it under the selected item. Builds its labels in <see cref="SetItem"/>, so it
-/// works whether or not it is already in the tree.
+/// Compact inventory and trade descriptions. Public handling and requirements stay visible
+/// even when identification hides rolled attributes and penalties.
 /// </summary>
 public partial class ItemDetailsView : VBoxContainer
 {
@@ -75,30 +74,23 @@ public partial class ItemDetailsView : VBoxContainer
 			return;
 		}
 
-		// The quality is never secret; an unidentified type or item (an unworn ring, a Magic sword) hides only its stats.
-		AddLine(equipable.Quality.ToString(), qualityColor);
-		// The spell belongs to the crystal inside: known run-wide once learned, whether or not the weapon is identified.
-		if (equipable is MagicStaff { BoundSpell: { } spell } staff)
+		// The item's own numbers lead; handling, requirement and spell are public; rolled bonuses follow.
+		bool known = ItemIdentity.AreStatsKnown(item);
+		if (!known) AddLine("Unidentified");
+		else AddModifierLines(equipable.BaseModifiers, signed: equipable is IdentifiableEquipableItem);
+		if (equipable is Weapon weapon)
 		{
-			if (ItemIdentity.IsSpellKnown(staff))
-			{
-				foreach (string line in spell.Describe(staff.SpellLevel, SpellHit(staff, viewer))) AddLine(line, GamePalette.ManaText);
-			}
-			else
-			{
-				AddLine(SpellCrystal.UnknownSpellLine(spell.Element), GamePalette.ManaText);
-			}
+			AddLine($"{SpeedName(weapon.PerformDuration)} · {(weapon.IsTwoHanded ? "Two-handed" : "One-handed")}");
 		}
-
-		if (ItemIdentity.AreStatsKnown(item))
+		AddRequirementLines(equipable, viewer);
+		// A known spell whose title is another phrase (Fire Rings for Ring of Fire) names it; an unknown one
+		// shows nothing more than the name's "of Unknown Fire Magic".
+		if (equipable is MagicStaff { BoundSpell: { } spell } staff && ItemIdentity.IsSpellKnown(staff)
+			&& !ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
 		{
-			AddModifierLines(equipable.AttributeModifiers);
+			AddLine(spell.DisplayName, GamePalette.ManaText);
 		}
-		else
-		{
-			AddLine("Unidentified");
-		}
-
+		if (known) AddModifierLines(equipable.AffixModifiers);
 		AddCurseLines(equipable);
 	}
 
@@ -109,6 +101,39 @@ public partial class ItemDetailsView : VBoxContainer
 		AddLine(item.IsCursed ? "Cursed" : "Uncursed", item.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
 		AddModifierLines(item.CurseModifiers, GamePalette.CursedText);
 	}
+
+	/// <summary>Group primary attack durations into readable bands around the default half-second swing.</summary>
+	private static string SpeedName(float duration) => duration switch
+	{
+		< 0.4f => "Very fast",
+		< 0.5f => "Fast",
+		< 0.64f => "Normal",
+		< 0.75f => "Slow",
+		_ => "Very slow",
+	};
+
+	/// <summary>
+	/// One line per attribute the item asks for, in the refusal color when the viewer falls short of it, counted the way
+	/// <see cref="PlayerStats.Shortfalls"/> counts: without the item's own bonuses.
+	/// </summary>
+	private void AddRequirementLines(EquipableItem item, Player viewer)
+	{
+		RequirementShortfall[] shortfalls = viewer?.Stats?.Shortfalls(item) ?? [];
+		foreach (StatType attribute in EquipmentRequirements.Attributes)
+		{
+			int required = EquipmentRequirements.Required(item, attribute);
+			if (required <= 0) continue;
+			bool unmet = shortfalls.Any(shortfall => shortfall.Attribute == attribute);
+			AddLine($"Requires {required} {AttributeAbbreviation(attribute)}", unmet ? GamePalette.Refusal : null);
+		}
+	}
+
+	private static string AttributeAbbreviation(StatType attribute) => attribute switch
+	{
+		StatType.Strength => "STR",
+		StatType.Dexterity => "DEX",
+		_ => "INT",
+	};
 
 	/// <summary>
 	/// The hit a spell weapon's damage lines quote: the wielded weapon's actual hit, or for another the hit it would deal
@@ -151,14 +176,37 @@ public partial class ItemDetailsView : VBoxContainer
 		AddCurseLines(crystal);
 	}
 
-	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null)
+	/// <summary>Keep the equipment location above the scrolling item description.</summary>
+	public void ShowEquipped(string location)
 	{
-		foreach (StatModifier modifier in modifiers)
+		AddLine($"Equipped · {location}");
+		MoveChild(GetChild(-1), 0);
+	}
+
+	/// <summary>
+	/// One line per stat that shows, "Max Health" for MaxHealth, with a flat Min and Max Damage pair as one range. Bonuses
+	/// and penalties carry their sign; <paramref name="signed"/> off reads a flat number as the item's own (a weapon's
+	/// "5–9 Damage", armor's "12 Armor"), while fractions such as crit or speed keep theirs.
+	/// </summary>
+	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null, bool signed = true)
+	{
+		StatModifier[] shown = [.. modifiers];
+		for (int i = 0; i < shown.Length; i++)
 		{
-			if (modifier.Value != 0f)
+			StatModifier modifier = shown[i];
+			bool own = !signed && !modifier.IsFraction;
+			if (modifier is { Stat: StatType.MinDamage, Op: ModifierOp.Flat } && i + 1 < shown.Length
+				&& shown[i + 1] is { Stat: StatType.MaxDamage, Op: ModifierOp.Flat } max)
 			{
-				// The stat's name as words: "Max Health", not the enum's "MaxHealth".
-				AddLine($"{modifier.FormatValue()} {modifier.Stat.ToString().Capitalize()}", color);
+				i++;
+				if (modifier.Round(modifier.Value) == 0 && max.Round(max.Value) == 0) continue;
+				string range = AttackStats.FormatRange(modifier.Value, max.Value);
+				AddLine($"{(own || modifier.Value < 0 ? "" : "+")}{range} Damage", color);
+			}
+			else if (modifier.Round(modifier.Value) != 0)
+			{
+				string value = own ? $"{modifier.Round(modifier.Value):0}" : modifier.FormatValue();
+				AddLine($"{value} {modifier.Stat.ToString().Capitalize()}", color);
 			}
 		}
 	}

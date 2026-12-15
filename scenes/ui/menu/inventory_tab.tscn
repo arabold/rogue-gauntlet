@@ -1,0 +1,347 @@
+[gd_scene format=3 uid="uid://bwlkdwblulyar"]
+
+[ext_resource type="Script" uid="uid://78nbkhkmcxux" path="res://scenes/ui/menu/InventoryTab.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dqn1iue2sw7nw" path="res://scenes/ui/menu/attribute_readout.tscn" id="3_attribute"]
+[ext_resource type="PackedScene" uid="uid://cmsfdtal0mgwv" path="res://scenes/player/showcase/hero_showcase.tscn" id="4_hero"]
+[ext_resource type="Resource" uid="uid://cqoxqepmy14pg" path="res://scenes/player/classes/class_barbarian.tres" id="5_class"]
+[ext_resource type="Texture2D" uid="uid://c21thco0l2n3c" path="res://scenes/ui/menu/oval_shade.tres" id="20_oval"]
+
+[ext_resource type="PackedScene" uid="uid://c6oltejkpt4a0" path="res://scenes/ui/action_container.tscn" id="3_quick"]
+
+[ext_resource type="Script" path="res://scenes/ui/menu/ResistanceReadout.cs" id="resistance"]
+[ext_resource type="Texture2D" uid="uid://x0ncndhw857h" path="res://scenes/items/bolts/icons/fire.svg" id="icon_fire"]
+[ext_resource type="Texture2D" uid="uid://dnof6iwn05wk5" path="res://scenes/items/bolts/icons/frost.svg" id="icon_frost"]
+[ext_resource type="Texture2D" uid="uid://b4khqxkvfsj74" path="res://scenes/magic/badges/earth.svg" id="icon_earth"]
+[ext_resource type="Texture2D" uid="uid://chs06fh4xr1c7" path="res://scenes/items/bolts/icons/shock.svg" id="icon_shock"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/item_list.tscn" id="list"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/item_inspector.tscn" id="inspector"]
+
+[node name="Inventory" type="Control" node_paths=PackedStringArray("Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "Resistances", "QuickRow", "HeroView", "List", "Inspector")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+MenuZIndex = 21
+Hero = NodePath("Columns/HeroView/Model/Viewport/SubViewport/Hero")
+FallbackClass = ExtResource("5_class")
+Strength = NodePath("Columns/HeroView/Readouts/Attributes/Strength")
+Dexterity = NodePath("Columns/HeroView/Readouts/Attributes/Dexterity")
+Vitality = NodePath("Columns/HeroView/Readouts/Attributes/Vitality")
+Intelligence = NodePath("Columns/HeroView/Readouts/Attributes/Intelligence")
+DamageLabel = NodePath("Columns/HeroView/Readouts/Stats/DamageLabel")
+ArmorLabel = NodePath("Columns/HeroView/Readouts/Stats/ArmorLabel")
+CritLabel = NodePath("Columns/HeroView/Readouts/Stats/CritLabel")
+Resistances = [NodePath("Columns/HeroView/Resistances/Fire"), NodePath("Columns/HeroView/Resistances/Water"), NodePath("Columns/HeroView/Resistances/Earth"), NodePath("Columns/HeroView/Resistances/Air")]
+QuickRow = NodePath("Columns/Items/QuickRow")
+HeroView = NodePath("Columns/HeroView")
+List = NodePath("Columns/Items")
+Inspector = NodePath("Columns/Selected")
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 184.0
+offset_top = 208.0
+offset_right = -184.0
+offset_bottom = -76.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 80
+
+[node name="Items" parent="Columns" instance=ExtResource("list")]
+layout_mode = 2
+
+[node name="QuickRow" type="HBoxContainer" parent="Columns/Items"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="QuickHeading" type="Label" parent="Columns/Items/QuickRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccentLabel"
+text = "Quick"
+uppercase = true
+
+[node name="QuickSlot1" parent="Columns/Items/QuickRow" instance=ExtResource("3_quick")]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+mouse_filter = 0
+ActionBinding = "quick_item_1"
+
+[node name="QuickSlot2" parent="Columns/Items/QuickRow" instance=ExtResource("3_quick")]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+mouse_filter = 0
+Slot = 1
+ActionBinding = "quick_item_2"
+
+[node name="QuickSlot3" parent="Columns/Items/QuickRow" instance=ExtResource("3_quick")]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+mouse_filter = 0
+Slot = 2
+ActionBinding = "quick_item_3"
+
+[node name="QuickSlot4" parent="Columns/Items/QuickRow" instance=ExtResource("3_quick")]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+mouse_filter = 0
+Slot = 3
+ActionBinding = "quick_item_4"
+
+[node name="HeroView" type="VBoxContainer" parent="Columns"]
+custom_minimum_size = Vector2(680, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Model" type="Control" parent="Columns/HeroView"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Oval" type="TextureRect" parent="Columns/HeroView/Model"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("20_oval")
+expand_mode = 1
+
+[node name="Viewport" type="SubViewportContainer" parent="Columns/HeroView/Model"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Columns/HeroView/Model/Viewport"]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(748, 560)
+
+[node name="Hero" parent="Columns/HeroView/Model/Viewport/SubViewport" instance=ExtResource("4_hero")]
+
+[node name="Camera3D" type="Camera3D" parent="Columns/HeroView/Model/Viewport/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 0.996195, 0.0871557, 0, -0.0871557, 0.996195, 0, 1.75, 6.2)
+fov = 29.0
+
+[node name="KeyLight" type="DirectionalLight3D" parent="Columns/HeroView/Model/Viewport/SubViewport"]
+transform = Transform3D(0.815939, -0.0041906, -0.578122, 0.434696, 0.663717, 0.608702, 0.381159, -0.747972, 0.543375, 0, 0, 0)
+
+[node name="FillLight" type="DirectionalLight3D" parent="Columns/HeroView/Model/Viewport/SubViewport"]
+transform = Transform3D(-1, 0, 0, 0, 0.825, 0.564, 0, 0.564, -0.825, 0, 0, 0)
+light_energy = 0.4
+
+[node name="Readouts" type="HBoxContainer" parent="Columns/HeroView"]
+custom_minimum_size = Vector2(680, 0)
+size_flags_horizontal = 4
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 80
+
+[node name="Attributes" type="VBoxContainer" parent="Columns/HeroView/Readouts"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Strength" parent="Columns/HeroView/Readouts/Attributes" instance=ExtResource("3_attribute")]
+layout_mode = 2
+Caption = "Strength"
+
+[node name="Dexterity" parent="Columns/HeroView/Readouts/Attributes" instance=ExtResource("3_attribute")]
+layout_mode = 2
+Caption = "Dexterity"
+
+[node name="Vitality" parent="Columns/HeroView/Readouts/Attributes" instance=ExtResource("3_attribute")]
+layout_mode = 2
+Caption = "Vitality"
+
+[node name="Intelligence" parent="Columns/HeroView/Readouts/Attributes" instance=ExtResource("3_attribute")]
+layout_mode = 2
+Caption = "Intelligence"
+
+[node name="Stats" type="GridContainer" parent="Columns/HeroView/Readouts"]
+size_flags_horizontal = 3
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 32
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="DamageCaption" type="Label" parent="Columns/HeroView/Readouts/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CaptionLabel"
+text = "Damage"
+
+[node name="DamageLabel" type="Label" parent="Columns/HeroView/Readouts/Stats"]
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="ArmorCaption" type="Label" parent="Columns/HeroView/Readouts/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CaptionLabel"
+text = "Armor"
+
+[node name="ArmorLabel" type="Label" parent="Columns/HeroView/Readouts/Stats"]
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="CritCaption" type="Label" parent="Columns/HeroView/Readouts/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CaptionLabel"
+text = "Crit"
+
+[node name="CritLabel" type="Label" parent="Columns/HeroView/Readouts/Stats"]
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="Rule" type="HSeparator" parent="Columns/HeroView"]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 32
+
+[node name="Resistances" type="HBoxContainer" parent="Columns/HeroView"]
+custom_minimum_size = Vector2(680, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Fire" type="HBoxContainer" parent="Columns/HeroView/Resistances" node_paths=PackedStringArray("Icon", "ValueLabel")]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+script = ExtResource("resistance")
+Element = 1
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Resistance")
+
+[node name="Icon" type="TextureRect" parent="Columns/HeroView/Resistances/Fire"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_fire")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Resistance" type="Label" parent="Columns/HeroView/Resistances/Fire"]
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "0%"
+
+[node name="Water" type="HBoxContainer" parent="Columns/HeroView/Resistances" node_paths=PackedStringArray("Icon", "ValueLabel")]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+script = ExtResource("resistance")
+Element = 4
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Resistance")
+
+[node name="Icon" type="TextureRect" parent="Columns/HeroView/Resistances/Water"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_frost")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Resistance" type="Label" parent="Columns/HeroView/Resistances/Water"]
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "0%"
+
+[node name="Earth" type="HBoxContainer" parent="Columns/HeroView/Resistances" node_paths=PackedStringArray("Icon", "ValueLabel")]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+script = ExtResource("resistance")
+Element = 2
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Resistance")
+
+[node name="Icon" type="TextureRect" parent="Columns/HeroView/Resistances/Earth"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_earth")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Resistance" type="Label" parent="Columns/HeroView/Resistances/Earth"]
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "0%"
+
+[node name="Air" type="HBoxContainer" parent="Columns/HeroView/Resistances" node_paths=PackedStringArray("Icon", "ValueLabel")]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+script = ExtResource("resistance")
+Element = 3
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Resistance")
+
+[node name="Icon" type="TextureRect" parent="Columns/HeroView/Resistances/Air"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_shock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Resistance" type="Label" parent="Columns/HeroView/Resistances/Air"]
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "0%"
+
+[node name="Selected" parent="Columns" node_paths=PackedStringArray("Actions") instance=ExtResource("inspector")]
+layout_mode = 2
+visible = false
+Actions = NodePath("Actions")
+
+[node name="Actions" type="HFlowContainer" parent="Columns/Selected"]
+custom_minimum_size = Vector2(712, 196)
+size_flags_horizontal = 4
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+alignment = 1

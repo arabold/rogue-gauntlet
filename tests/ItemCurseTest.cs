@@ -51,6 +51,33 @@ public class ItemCurseTest
 	}
 
 	[TestCase]
+	public void WeaponHandlingAndRequirementsStayPublicWhileDamageIsUnidentified()
+	{
+		var sword = (Weapon)Create("res://scenes/items/weapons/longsword.tres");
+		sword.CurseStatusKnown = true;
+		sword.AttributesKnown = true;
+		sword.RequiredDexterity = 12;
+		sword.PerformDuration = 0.45f;
+		string[] requirements = [$"Requires {sword.RequiredStrength} STR", "Requires 12 DEX"];
+		AssertArray(TooltipLines(sword).Skip(1).ToArray())
+			.ContainsExactly([$"{sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0} Damage", "Fast · One-handed", .. requirements, "Uncursed"]);
+		sword.AttributesKnown = false;
+		sword.PerformDuration = 0.8f;
+		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly(["Unidentified", "Very slow · One-handed", .. requirements, "Uncursed"]);
+	}
+
+	/// <summary>Heavy armor names what it costs the wearer, its slower step and shorter dodge, beside its points.</summary>
+	[TestCase]
+	public void ArmorShowsItsSpeedAndDodgePenalties()
+	{
+		var plate = (Armor)Create("res://scenes/items/armor/body/steel_plate.tres");
+		plate.AttributesKnown = true;
+		AssertArray(TooltipLines(plate).Skip(1).Take(3).ToArray()).ContainsExactly($"{plate.ScaledArmorPoints} Armor",
+			StatModifier.FormatValue(plate.SpeedModifier - 1, true) + " Speed",
+			StatModifier.FormatValue(plate.DodgeDistanceModifier - 1, true) + " Dodge Distance");
+	}
+
+	[TestCase]
 	public void CreationCursesByChanceAndHarmfulTypesAlways()
 	{
 		ItemCreationPolicy policy = Policy;

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byc0hmdsi3psc"
-path="res://.godot/imported/icon_secondary.png-057ea1040d2cd74aa7b448692cba0030.ctex"
+uid="uid://b4khqxkvfsj74"
+path="res://.godot/imported/earth.svg-aabc639f7f4106559677832dfcf2ddfa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui-kit/icon_secondary.png"
-dest_files=["res://.godot/imported/icon_secondary.png-057ea1040d2cd74aa7b448692cba0030.ctex"]
+source_file="res://scenes/magic/badges/earth.svg"
+dest_files=["res://.godot/imported/earth.svg-aabc639f7f4106559677832dfcf2ddfa.ctex"]
 
 [params]
 
@@ -41,3 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false
