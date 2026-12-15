@@ -82,7 +82,7 @@ public partial class ItemDetailsView : VBoxContainer
 		{
 			AddLine($"{SpeedName(weapon.PerformDuration)} · {(weapon.IsTwoHanded ? "Two-handed" : "One-handed")}");
 		}
-		Requirement(equipable switch { Weapon held => held.RequiredStrength, Armor worn => worn.RequiredStrength, _ => 0 }, viewer);
+		AddRequirementLines(equipable, viewer);
 		// A known spell whose title is another phrase (Fire Rings for Ring of Fire) names it; an unknown one
 		// shows nothing more than the name's "of Unknown Fire Magic".
 		if (equipable is MagicStaff { BoundSpell: { } spell } staff && ItemIdentity.IsSpellKnown(staff)
@@ -112,10 +112,28 @@ public partial class ItemDetailsView : VBoxContainer
 		_ => "Very slow",
 	};
 
-	private void Requirement(int strength, Player viewer)
+	/// <summary>
+	/// One line per attribute the item asks for, in the refusal color when the viewer falls short of it, counted the way
+	/// <see cref="PlayerStats.Shortfalls"/> counts: without the item's own bonuses.
+	/// </summary>
+	private void AddRequirementLines(EquipableItem item, Player viewer)
 	{
-		if (strength > 0) AddLine($"Requires {strength} STR", viewer?.Stats?.Strength < strength ? GamePalette.Refusal : null);
+		RequirementShortfall[] shortfalls = viewer?.Stats?.Shortfalls(item) ?? [];
+		foreach (StatType attribute in EquipmentRequirements.Attributes)
+		{
+			int required = EquipmentRequirements.Required(item, attribute);
+			if (required <= 0) continue;
+			bool unmet = shortfalls.Any(shortfall => shortfall.Attribute == attribute);
+			AddLine($"Requires {required} {AttributeAbbreviation(attribute)}", unmet ? GamePalette.Refusal : null);
+		}
 	}
+
+	private static string AttributeAbbreviation(StatType attribute) => attribute switch
+	{
+		StatType.Strength => "STR",
+		StatType.Dexterity => "DEX",
+		_ => "INT",
+	};
 
 	/// <summary>
 	/// The hit a spell weapon's damage lines quote: the wielded weapon's actual hit, or for another the hit it would deal

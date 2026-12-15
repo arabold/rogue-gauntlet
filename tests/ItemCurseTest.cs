@@ -56,12 +56,13 @@ public class ItemCurseTest
 		var sword = (Weapon)Create("res://scenes/items/weapons/longsword.tres");
 		sword.CurseStatusKnown = true;
 		sword.AttributesKnown = true;
-		string requirement = $"Requires {sword.RequiredStrength} STR";
+		sword.RequiredDexterity = 12;
+		string[] requirements = [$"Requires {sword.RequiredStrength} STR", "Requires 12 DEX"];
 		AssertArray(TooltipLines(sword).Skip(1).ToArray())
-			.ContainsExactly($"{sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0} Damage", "Fast · One-handed", requirement, "Uncursed");
+			.ContainsExactly([$"{sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0} Damage", "Fast · One-handed", .. requirements, "Uncursed"]);
 		sword.AttributesKnown = false;
 		sword.PerformDuration = 0.8f;
-		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly("Unidentified", "Very slow · One-handed", requirement, "Uncursed");
+		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly(["Unidentified", "Very slow · One-handed", .. requirements, "Uncursed"]);
 	}
 
 	/// <summary>Heavy armor names what it costs the wearer, its slower step and shorter dodge, beside its points.</summary>
