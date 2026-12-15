@@ -59,11 +59,16 @@ gain the most from skill, heavy ones the least.
   damage to an armored gatekeeper, and no Mage tuning reaches parity there. Monster casters' missiles, elemental blows
   (a ghost's touch, the demon's cleave, the Vigil Eye's ray) and gatekeepers' area attacks therefore ignore the hero's
   armor too, so the caster's damage is set low and an elemental blow raises its monster's threat.
-- **Resistances average out.** The expected hero's resistances stay unmodeled (gear is worn for its armor), and a
-  monster's resistances meet the hero's elemental damage only: the reference hero's sword never, and a Mage's spells
-  about evenly, as the crystals it carries are random and a monster that resists one element is as weak to another
-  (the rest are only a quarter weak to one). Floors and parity therefore treat every monster as neutral; picking the element a realm is weak to is the
-  player's own edge.
+- **Ordinary resistances average out; gatekeepers' count.** The expected hero's resistances stay unmodeled (gear is
+  worn for its armor; a base's own resistance, `RESISTANCE`, and the rolled affixes are side bonuses). A monster's
+  resistances meet the hero's elemental damage only, its spells, wand missiles and burns; weapons deal physical damage,
+  which armor alone defends. An ordinary monster's are small and even out (one that resists an element is as weak to
+  another, the rest a quarter weak to one), so floors treat it as neutral. A gatekeeper resists several elements, up to
+  outright, as its realm's lesson, so the simulator's gatekeeper resists as the one its realm's encounter catalog
+  spawns (`model.gatekeeper_resistances`). The hero's spells and missiles there take the crystal it resists least of
+  the two of different elements a hero carries (`CRYSTALS`), and the crossbow's fire, frost and shock bolts their own
+  element; each gatekeeper has a weakness and arcane is never resisted, so a hero who swaps lands 10-20% more on it
+  than on a neutral monster.
 - **Attributes scale; levels and gear grow.** Each attribute changes a shared curve by a
   percentage, so a class's advantage keeps its size at every depth. Flat per-point bonuses fade as levels add health
   and gear adds damage, so a class balanced at depth 1 drifts out of balance by depth 25.
@@ -270,11 +275,12 @@ through a standard monster's armor, with the crowd a swing strikes).
     later contact on it and the burn the first one lit land half again (`spells.raised`).
   - **An element nothing resists:** a cast of fire, earth, air or water is priced on a monster that neither resists
     nor is weak to it, while an arcane cast (Life Drain, Possession) always lands whole, so it is worth what the other
-    four lose to resistance on the average monster besides (`spells.sure`): each monster definition's positive
-    resistance r withholds r of their damage and 2r of their doses (`spells.resisted`), about 3% and 7% on the
+    four lose to resistance on the average ordinary monster besides (`spells.sure`): each definition's positive
+    resistance r withholds r of their damage and of their effects' doses alike (`spells.resisted`), about 3% on the
     2026-12 roster, so an arcane cast's damage and its control and mark are worth that much more. Weaknesses
     are not credited: an element some monsters resist is worth less per mana than one nobody does, whatever else is
-    weak to it (a design rule, unmeasured). The simulator plays no resistances, so it does not see this premium.
+    weak to it (a design rule, unmeasured). The simulator plays only gatekeepers' resistances, so it does not see
+    this premium.
 
   No cast costs more than half the Mage's pool where its level drops. `derive` builds every spell's levels from one
   base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at

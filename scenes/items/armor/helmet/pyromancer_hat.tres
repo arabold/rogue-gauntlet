@@ -21,4 +21,6 @@ IsQuestItem = false
 ArmorPoints = 1
 RequiredDexterity = 15
 RequiredIntelligence = 27
+ResistedElement = 1
+BaseResistance = 0.1
 metadata/_custom_type_script = ExtResource("script")

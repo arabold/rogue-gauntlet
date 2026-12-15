@@ -17,4 +17,6 @@ Name = "Black Bear Hood"
 Scene = ExtResource("scene")
 Value = 330
 RequiredStrength = 15
+ResistedElement = 2
+BaseResistance = 0.15
 metadata/_custom_type_script = ExtResource("script")

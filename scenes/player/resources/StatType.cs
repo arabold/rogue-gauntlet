@@ -23,8 +23,8 @@ public enum StatType
 	/// <summary>Share of its full distance a dodge travels; heavier body armor shortens it.</summary>
 	DodgeDistance,
 
-	// Elemental resistances: a fraction of the element's damage withheld, twice that of its effects' doses
-	// (ResistanceRules). Negative is a weakness.
+	// Elemental resistances: a fraction of the element's damage and of its effects' doses withheld (ResistanceRules).
+	// Negative is a weakness.
 	FireResistance,
 	EarthResistance,
 	AirResistance,

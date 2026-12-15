@@ -23,4 +23,6 @@ ArmorPoints = 3
 SpeedModifier = 1.05
 RequiredDexterity = 15
 RequiredIntelligence = 27
+ResistedElement = 4
+BaseResistance = 0.1
 metadata/_custom_type_script = ExtResource("script")

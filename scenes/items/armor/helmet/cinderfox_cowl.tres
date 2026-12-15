@@ -20,4 +20,6 @@ ShowInInventory = true
 IsStackable = false
 IsQuestItem = false
 ArmorPoints = 1
+ResistedElement = 1
+BaseResistance = 0.1
 metadata/_custom_type_script = ExtResource("script")

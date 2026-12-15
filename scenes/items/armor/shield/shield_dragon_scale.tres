@@ -16,4 +16,6 @@ Tier = 5
 Name = "Dragonscale Shield"
 Scene = ExtResource("scene")
 Value = 1000
+ResistedElement = 1
+BaseResistance = 0.2
 metadata/_custom_type_script = ExtResource("script")

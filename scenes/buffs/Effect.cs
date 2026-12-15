@@ -6,7 +6,7 @@ using Godot;
 /// which keeps each entry's own amount; see <see cref="Effect.AmountByLevel"/>), the <paramref name="Hit"/> that set it
 /// before armor (a burn deals its share of it), who set it (<paramref name="Origin"/>, <paramref name="Faction"/>), whom its
 /// ticks strike as, the gameplay stream its chance rolls on (<paramref name="Random"/>; without one the target's own
-/// stream rolls), and the <paramref name="Dose"/> the target's resistance lets through (<see cref="ResistanceRules.Dose"/>),
+/// stream rolls), and the <paramref name="Dose"/> the target's resistance lets through (<see cref="ResistanceRules.Share"/>),
 /// which scales a lasting effect's seconds and a health entry's points; none (as in <c>default</c>) is the full dose.
 /// </summary>
 public readonly record struct EffectContext(int Level = 0, float Hit = 0, Node Origin = null,

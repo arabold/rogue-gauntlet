@@ -12,7 +12,7 @@ AmountByLevel = PackedFloat32Array(2, 2.4, 2.8, 3.2, 3.6)
 
 [resource]
 script = ExtResource("script")
-CapacityScaleByLevel = PackedFloat32Array(0.6, 0.65, 0.6, 0.6, 0.5)
+CapacityScaleByLevel = PackedFloat32Array(0.65, 0.75, 0.7, 0.65, 0.55)
 ReflectionByLevel = PackedFloat32Array(0.3, 0.35, 0.4, 0.5, 0.55)
 SpellName = "Frost Ward"
 Element = 4

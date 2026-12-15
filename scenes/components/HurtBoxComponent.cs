@@ -77,8 +77,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 	/// <summary>
 	/// Each element's resistance by <see cref="DamageElement"/> (<see cref="ResistanceRules"/>): a fraction of its damage
-	/// withheld and twice that of its effects' doses; negative is a weakness. The actor's stats set them; physical and
-	/// arcane stay 0.
+	/// and of its effects' doses withheld; negative is a weakness. The actor's stats set them; physical and arcane stay 0.
 	/// </summary>
 	private readonly float[] _resistances = new float[System.Enum.GetValues<DamageElement>().Length];
 
@@ -247,7 +246,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		if (contact.DeliveryKind != DamageDeliveryKind.Status)
 		{
 			resistance = Resistance(contact.Element);
-			incomingAmount *= ResistanceRules.DamageScale(resistance);
+			incomingAmount *= ResistanceRules.Share(resistance);
 		}
 		// Armor blocks a roll of physical blows only (ArmorRules): elemental damage (missiles, spells, burning) passes it.
 		float armor = contact.BypassArmor || contact.Element != DamageElement.None ? 0 : Armor;
@@ -275,7 +274,9 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		{
 			if (pushes) MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
 			NoticeHit();
-			return isDefended ? Complete(defenseEval.Outcome, 0f) : Complete(DamageOutcome.Absorbed, 0f);
+			if (isDefended) return Complete(defenseEval.Outcome);
+			// An element the defender resists outright reads as immunity, not as a ward's absorption.
+			return Complete(resistance >= ResistanceRules.Immune ? DamageOutcome.Invulnerable : DamageOutcome.Absorbed);
 		}
 
 		// Death can clear a status during TakeDamage; preserve the contact's reaction rules.
@@ -310,7 +311,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		foreach (var effect in contact.Payload.Effects)
 		{
 			if (effect == null || effect.RidesHit) continue;
-			float dose = ResistanceRules.Dose(Resistance(effect.DoseElement(contact.Element)));
+			float dose = ResistanceRules.Share(Resistance(effect.DoseElement(contact.Element)));
 			bool applied = dose > 0 && effect.TryApply(Buffs.Target, context with { Dose = dose });
 			if (CombatTrace.Enabled)
 				CombatTrace.Write(this, "status.resolved", ("execution_source", contact.ExecutionId.SourceInstanceId),

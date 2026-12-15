@@ -269,6 +269,11 @@ def fight(h, state, members, skill, rng):
     """Resolve one pack against the hero; mutates `state` (hp, potions, mana, bolts). Returns False when the hero dies."""
     gap = P.ENGAGEMENT["gap"]
     units = [Live(m, h, skill, rng, gap) for m in members]
+    # The element of the hero's spells and missiles: of the CRYSTALS it carries into a gatekeeper fight, each of a
+    # different element drawn from the five, the one the gatekeeper resists least. Other fights draw none.
+    gatekeeper = next((m for m in members if m.resistances), None)
+    crystal = max(rng.sample([e for e in R.csharp_enum("DamageElement") if e != "None"], P.CRYSTALS["carried"]),
+                  key=gatekeeper.share) if gatekeeper else None
     w = P.WEAPONS[h.weapon]
     spread = M.weapon_spread(h.weapon)
     opener_spread = M.weapon_spread(h.opener) if h.opener else spread
@@ -309,12 +314,15 @@ def fight(h, state, members, skill, rng):
         """VULNERABLE `damage` while a mark, a freeze or a stagger keeps `u` Vulnerable, else 1."""
         return P.VULNERABLE["damage"] if t < max(u.exposed, u.held, u.staggered) else 1.0
 
-    def hit_unit(u, mean, armor_scale=1.0, spread=spread, poise=0.0):
-        """One hit on `u`, harder while it is Vulnerable (`vulnerable`); `poise` wears a gatekeeper's meter."""
+    def hit_unit(u, mean, armor_scale=1.0, spread=spread, poise=0.0, element=None):
+        """
+        One hit on `u`, harder while it is Vulnerable (`vulnerable`); `poise` wears a gatekeeper's meter; an `element`
+        lands its share (`Monster.share`).
+        """
         dmg = rng.uniform(*M.spread_range(mean, spread))
         if rng.random() < h.crit:
             dmg *= P.CRIT_MULTIPLIER
-        dmg = M.roll_armor(dmg * vulnerable(u), u.m.armor * armor_scale, rng)
+        dmg = M.roll_armor(dmg * vulnerable(u) * u.m.share(element), u.m.armor * armor_scale, rng)
         u.hp -= dmg
         if poise:
             wear(u, poise)
@@ -444,7 +452,7 @@ def fight(h, state, members, skill, rng):
                     contacts = [(hit, direct_poise, True)] * ((u is target and first) + rounded(direct))
                     for mean, poise, carries in contacts + [(hit * strikes.share, area_poise, not spell.aimed)] * rounded(area):
                         if rng.random() < eff:
-                            hit_unit(u, mean, P.MAGIC_ARMOR_SHARE, poise=poise)
+                            hit_unit(u, mean, P.MAGIC_ARMOR_SHARE, poise=poise, element=crystal)
                             worn += poise
                             if carries and not touched:
                                 touched = True
@@ -456,7 +464,8 @@ def fight(h, state, members, skill, rng):
                     if worn and meter and not u.poise_base and u.hp > 0 and rng.random() < worn / meter:
                         stagger(u)
                     if touched and spell_burn:
-                        u.hp -= M.roll_armor(h.spell_hit * spell_burn * vulnerable(u), u.m.armor * P.MAGIC_ARMOR_SHARE, rng)
+                        u.hp -= M.roll_armor(h.spell_hit * spell_burn * vulnerable(u) * u.m.share(crystal),
+                                             u.m.armor * P.MAGIC_ARMOR_SHARE, rng)
                     if touched and u.m.boss and spell_push:
                         wear(u, spell_push)
                     if u.hp > 0 and touched:
@@ -469,12 +478,13 @@ def fight(h, state, members, skill, rng):
                 state["bolts"] -= 1
                 bolt = rng.choices(BOLT_KINDS, cum_weights=BOLT_ODDS)[0]
                 mean, armor, poise = h.bolt_hit * bolt["scale"], bolt.get("armor", 1.0), BOLT_POISE + bolt.get("poise", 0.0)
+                element = bolt.get("element")
                 others = [u for u in alive if u is not target]
                 # A triple's side bolts strike a lone monster too when it stands close enough for its body to catch them.
                 volley = 1 + (2 if not others and M.bolt_side_hits(bolt, target.radius) else 0)
                 for _ in range(volley):
                     if rng.random() < (1.0 if bolt.get("homing") else eff) * (1 - target.m.guard):
-                        hit_unit(target, mean, armor, spread=BOLT_SPREAD, poise=poise)
+                        hit_unit(target, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element)
                 if target.hp > 0:
                     if bolt.get("breaks") and not target.poise_base:
                         stagger(target)
@@ -486,13 +496,13 @@ def fight(h, state, members, skill, rng):
                 for u in others:
                     if bolt.get("splash"):
                         if rng.random() < SP.near(bolt["radius"] + u.radius) and rng.random() < eff:
-                            hit_unit(u, mean * bolt["splash"], armor, spread=BOLT_SPREAD)
+                            hit_unit(u, mean * bolt["splash"], armor, spread=BOLT_SPREAD, element=element)
                     elif passes and rng.random() < P.BOLTS["line"]:
                         passes -= 1
                         if rng.random() < eff:
-                            hit_unit(u, mean, armor, spread=BOLT_SPREAD, poise=poise)
+                            hit_unit(u, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element)
                     elif rng.random() < extra and rng.random() < eff:
-                        hit_unit(u, mean, armor, spread=BOLT_SPREAD, poise=poise)
+                        hit_unit(u, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element)
                 hero_next = t + BOLT_CYCLE
                 continue
             if heavy_time and not opening and t >= heavy_ready:
@@ -517,7 +527,7 @@ def fight(h, state, members, skill, rng):
             if rng.random() < eff * (1 - target.m.guard):
                 if "darts" in w:
                     for _ in range(w["darts"]):
-                        hit_unit(target, h.hit * w["dart_scale"], P.MAGIC_ARMOR_SHARE, poise=swing_poise)
+                        hit_unit(target, h.hit * w["dart_scale"], P.MAGIC_ARMOR_SHARE, poise=swing_poise, element=crystal)
                     mana = min(h.mana, mana + w["darts"] * h.mana_on_hit)
                 else:
                     hit_unit(target, h.hit, poise=swing_poise)

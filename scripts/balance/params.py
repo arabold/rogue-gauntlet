@@ -316,9 +316,9 @@ BOLTS = dict(
         seeker=dict(scale=1.6, weight=2.0, homing=True),
         triple=dict(scale=1.0, weight=3.0, pack=1.0, fan=12.0),
         blast=dict(scale=1.4, weight=1.5, splash=0.5, radius=2.2),
-        fire=dict(scale=1.6, weight=1.5, armor=0.0, burn=2.0),
-        frost=dict(scale=1.2, weight=1.5, armor=0.0, chill=3.0),
-        shock=dict(scale=1.4, weight=1.5, armor=0.0, poise=37.5, breaks=True),
+        fire=dict(scale=1.6, weight=1.5, armor=0.0, element="Fire", burn=2.0),
+        frost=dict(scale=1.2, weight=1.5, armor=0.0, element="Water", chill=3.0),
+        shock=dict(scale=1.4, weight=1.5, armor=0.0, element="Air", poise=37.5, breaks=True),
         piercing=dict(scale=1.4, weight=1.5, pierce=2),
     ),
     line=0.25,
@@ -357,6 +357,16 @@ CLASSES = {
                       growth=dict(STR=0.1, DEX=0.1, VIT=0.3, INT=0.5),
                       weapon="wand", spell="fireball", uses=["wand", "staff"], armor="light"),
 }
+# Elemental resistance on gear: `bases` whose material resists an element (Armor.ResistedElement, a DamageElement) resist
+# `base_per_tier` of it for each tier above the first (a tier 1 base resists nothing), under the rolled affixes. The
+# model leaves the hero's resistances out (`model.monster_dps`), so they are a side bonus, not priced.
+RESISTANCE = dict(base_per_tier=0.05, bases={
+    "pyromancer_coat": "Fire", "pyromancer_hat": "Fire", "dragon_scale_mail": "Fire", "shield_dragon_scale": "Fire",
+    "emberfall_coat": "Fire", "emberfall_hood": "Fire", "cinderfox_cowl": "Fire", "shield_heroic_sun": "Fire",
+    "black_bear_hood": "Earth", "mossrunner_hood": "Earth", "briar_sage_hat": "Earth", "bloodrose_cowl": "Earth",
+    "shield_scutum_wood": "Earth", "shield_iron_tower": "Earth",
+    "tideveil_coat": "Water", "tideveil_hood": "Water", "glacier_hat": "Water", "polar_bear_hood": "Water",
+    "starfall_veil": "Air", "astral_vestments": "Air"})
 # Gear requirements (docs/specs/gear-requirements-plan.md): an item asks what the classes it suits have where its power is
 # on the curve, and one the hero cannot handle does `penalty` of its job worse (EquipmentRequirements.cs). Per family
 # and attribute, the class an item is meant for at tier 1 and at tier 5, blended a quarter of the way per tier; a
@@ -493,6 +503,10 @@ PACKS = [
 # (MonsterDefinition.Escort), authored for the realm's ordinary monsters, and fight beside it. Like the gatekeeper they
 # are outside the floor's pack budget, so its gatekeeper share pays for them.
 GATEKEEPER_ESCORTS = {1: ["fodder", "fodder"]}
+# The spell crystals a hero carries into a gatekeeper fight, each of a different element drawn from the five; its spells
+# and missiles take the one the gatekeeper resists least (unmeasured: a player who swaps wands for the boss). A
+# gatekeeper immune to `carried` elements would leave some fights unwinnable: the simulator caps no fight.
+CRYSTALS = dict(carried=2)
 
 # --- Floors, supplies and experience ------------------------------------------------------------
 # Floor attrition: the share of max health a hero of REFERENCE_SKILL loses to a floor without potions, averaged over

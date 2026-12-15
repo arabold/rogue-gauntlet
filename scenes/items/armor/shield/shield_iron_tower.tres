@@ -16,4 +16,6 @@ Tier = 3
 Name = "Iron Tower Shield"
 Scene = ExtResource("scene")
 Value = 600
+ResistedElement = 2
+BaseResistance = 0.1
 metadata/_custom_type_script = ExtResource("script")

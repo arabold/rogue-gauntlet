@@ -17,6 +17,7 @@ from dataclasses import dataclass, field, replace
 
 import params as P
 import resources as R
+import world as W
 
 SPELLS_DIR = "scenes/magic/spells"
 # The delivery strategies (TargetedDelivery, LingeringDelivery) the model prices, by class: a definition's `Delivery`
@@ -145,18 +146,17 @@ class Spell:
         """Its `kind` entries' amount at `level`, each times its chance: a push's metres, a stagger's poise."""
         return sum(e.chance * self.dose(e, level) for e in self.of(kind))
 
-    def sure(self, effects: bool = False) -> float:
+    def sure(self) -> float:
         """
         What an arcane cast is worth over the same cast of another element: the elements monsters resist lose
-        `resisted`'s share of their damage (or, for `effects`, of their effects' doses) on the average monster, which an
+        `resisted`'s share of their damage and of their effects' doses on the average monster, which an
         arcane cast keeps, as nothing resists it. 1 for any other element, whose worth stays priced on a monster that
         neither resists it nor is weak to it. It scales only what resistance softens: a contact's damage and the seconds
         of its holds, chills and marks, never a push, a stagger, a wall, a burn (dosed by fire) or a ward's soak.
         """
         if self.element != ARCANE:
             return 1.0
-        damage, dose = resisted()
-        return 1 / (1 - (dose if effects else damage))
+        return 1 / (1 - resisted())
 
     @property
     def defense(self) -> bool:
@@ -378,7 +378,7 @@ class Spell:
         Vulnerable meanwhile (`punish_worth`). A gatekeeper resists the freeze and the push. An arcane cast's holds are
         at its premium (`sure`).
         """
-        sure = self.sure(effects=True)
+        sure = self.sure()
         return (self.stall(level, n, resists=archetype == "boss", sure=sure) * stall_worth(n)
                 + break_worth(archetype, n, self.breaks(level, n, archetype))
                 + punish_worth(self.held(level, n, archetype, sure)))
@@ -390,7 +390,7 @@ class Spell:
         Vulnerable never counts twice. It does not grow with the pack, as the missiles strike one monster at a time. An
         arcane cast's mark is at its premium (`sure`).
         """
-        sure = self.sure(effects=True)
+        sure = self.sure()
         held = self.held(level, n, archetype, sure)
         return punish_worth(max(held, sure * self.marked(level))) - punish_worth(held)
 
@@ -444,25 +444,29 @@ class Spell:
 
 
 @functools.cache
-def resisted() -> tuple[float, float]:
-    """
-    The shares of a resistible element's damage and of its effects' doses lost to resistance on the average monster:
-    each monster definition's resistance r to each element with a resistance stat (ResistanceRules) withholds r of the
-    damage and 2r of a dose, all of it at most. Weaknesses are not credited back, by design and unmeasured: an element some
-    monsters resist is worth less per mana than one nobody resists, whatever else is weak to it.
-    """
+def resistible() -> tuple[str, ...]:
+    """The elements a monster can resist, those with a resistance stat (ResistanceRules): arcane never is."""
     stats = R.csharp_enum("StatType")
-    elements = [e for e in R.csharp_enum("DamageElement") if f"{e}Resistance" in stats]
-    damage = dose = 0.0
-    count = 0
-    for path in R.monster_definitions():
-        f = R.load(path)
-        for element in elements:
-            r = max(0.0, f.get(f.main, f"{element}Resistance", 0.0) or 0.0)
-            damage += min(1.0, r)
-            dose += min(1.0, 2 * r)
-            count += 1
-    return (damage / count, dose / count) if count else (0.0, 0.0)
+    return tuple(e for e in R.csharp_enum("DamageElement") if f"{e}Resistance" in stats)
+
+
+def resistances(f, section) -> dict[str, float]:
+    """A monster definition's resistance per element it resists (a weakness below zero), each withholding that share."""
+    return {e: r for e in resistible() if (r := f.get(section, f"{e}Resistance", 0.0) or 0.0)}
+
+
+@functools.cache
+def resisted() -> float:
+    """
+    The share of a resistible element's damage and of its effects' doses lost to resistance on the average ordinary
+    monster: each definition's resistance r to each element withholds r of both. Gatekeepers are left out, as the
+    simulator fights them with their own (`model.monster`). Weaknesses are not credited back, by design and unmeasured:
+    an element some monsters resist is worth less per mana than one nobody resists, whatever else is weak to it.
+    """
+    gatekeepers = {R.definition_of(scene)[0].path for n in range(1, len(W.realms()) + 1) if (scene := W.gatekeeper_scene(n))}
+    found = [R.load(path) for path in R.monster_definitions() if path not in gatekeepers]
+    withheld = sum(max(0.0, r) for f in found for r in resistances(f, f.main).values())
+    return withheld / (len(found) * len(resistible())) if found else 0.0
 
 
 def missile_rate(kind: str = None) -> float:

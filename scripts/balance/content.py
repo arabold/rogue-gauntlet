@@ -319,7 +319,7 @@ def _monster_scenes() -> dict:
     """Each monster definition's path, with the scenes whose root saves it in path order (templates aside)."""
     index = defaultdict(list)
     for scene in sorted(R.ROOT.glob("scenes/enemies/*/*.tscn")):
-        found = None if "templates" in scene.parts else _definition_of(scene)
+        found = None if "templates" in scene.parts else R.definition_of(scene)
         if found is not None:
             index[found[0].path].append(scene)
     return index
@@ -378,7 +378,7 @@ def _resources(scene) -> list:
     found = [R.load(s.attrs["path"]) for s in f.sections
              if s.kind == "ext_resource" and s.attrs.get("path", "").endswith(".tres")]
     base = re.search(r'ExtResource\("([^"]+)"\)', f.root.attrs.get("instance", ""))
-    if base and (path := f.ext_path(base.group(1))).endswith(".tscn") and _definition_of(path) is not None:
+    if base and (path := f.ext_path(base.group(1))).endswith(".tscn") and R.definition_of(path) is not None:
         found += _resources(path)
     return found
 
@@ -416,16 +416,9 @@ def _placements():
     return placed
 
 
-def _definition_of(scene: str):
-    """The monster definition a scene's root saves, which is what the game reads: (file, section), or None."""
-    f = R.load(scene)
-    ref = f.get(f.root, "Definition")
-    return f.follow(ref) if isinstance(ref, R.Ref) else None
-
-
 def _escort(scene: str) -> list[str]:
     """The monster scenes that spawn around the monster in `scene` (its definition's `Escort`)."""
-    found = _definition_of(scene)
+    found = R.definition_of(scene)
     return list(found[0].get(found[1], "Escort", []) or []) if found else []
 
 
@@ -436,7 +429,7 @@ def _party(scenes) -> list[str]:
 
 def _member(scene: str) -> tuple[str, str]:
     """A pack member's name and archetype."""
-    found = _definition_of(scene)
+    found = R.definition_of(scene)
     if found is None:
         return R.load(scene).path.stem, "none"
     df, d = found
@@ -445,7 +438,7 @@ def _member(scene: str) -> tuple[str, str]:
 
 def _authored_for(realm: str, scene: str, depth: float) -> str | None:
     """A note when the monster in `scene` is not authored (`BalanceDepth`) for the depth the model plans for it."""
-    found = _definition_of(scene)
+    found = R.definition_of(scene)
     if found is None:
         return None
     df, d = found
@@ -513,17 +506,12 @@ def encounters(match=None) -> Group:
             continue
         scenes = sorted({path for _, _, members in entries for path in members})
         notes = [_authored_for(name, path, M.authored_depth(first)) for path in scenes]
-        encounters_ref = realm["file"].get(realm["section"], "Encounters")
-        if isinstance(encounters_ref, R.Ref):
-            ef, es = realm["file"].follow(encounters_ref)
-            gatekeeper = ef.get(es, "GatekeeperScene")
-            if isinstance(gatekeeper, R.Ref):
-                scene = ef.ext_path(gatekeeper.id)
-                notes.append(_authored_for(name, scene, last))
-                escort = sorted(_member(path)[1] for path in _escort(scene))
-                if escort != sorted(planned := P.GATEKEEPER_ESCORTS.get(number, [])):
-                    notes.append(f"{name}: its gatekeeper's escort ({', '.join(escort) or 'none'}) is not the model's "
-                                 f"({', '.join(planned) or 'none'}); change its Escort or params.GATEKEEPER_ESCORTS")
+        if scene := W.gatekeeper_scene(number):
+            notes.append(_authored_for(name, scene, last))
+            escort = sorted(_member(path)[1] for path in _escort(scene))
+            if escort != sorted(planned := P.GATEKEEPER_ESCORTS.get(number, [])):
+                notes.append(f"{name}: its gatekeeper's escort ({', '.join(escort) or 'none'}) is not the model's "
+                             f"({', '.join(planned) or 'none'}); change its Escort or params.GATEKEEPER_ESCORTS")
         for note in filter(None, notes):
             g.note(note)
         parties = [(pf, ls, [_member(path)[1] for path in _party(paths)]) for pf, ls, paths in entries]
@@ -725,9 +713,9 @@ def weapons(match=None) -> Group:
                        f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
                        f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{cycle:.2f}",
                        _shown_needs(needs)])
-    for base in sorted(set(P.GRADES) - bases) if match is None else []:
+    for base in sorted((set(P.GRADES) | set(P.RESISTANCE["bases"])) - bases) if match is None else []:
         if base not in _armor_bases():
-            g.note(f"params.GRADES grades {base}, which no weapon or armor file is named after")
+            g.note(f"params.GRADES or RESISTANCE names {base}, which no weapon or armor file is named after")
     return g
 
 
@@ -815,11 +803,15 @@ def armor(match=None) -> Group:
             continue
         tier = int(f.get(s, "Tier", 1))
         weight = "medium" if slot == "shield" else _weight(f, s)
-        family, power = M.armor_grade(weapon_base(f), "shield" if slot == "shield" else weight, tier)
+        base = weapon_base(f)
+        family, power = M.armor_grade(base, "shield" if slot == "shield" else weight, tier)
         target = max(1, round(M.slot_armor(slot, weight, M.tier_depth(tier), found=False) * power))
         g.add(f"{name} (T{tier})", f, s, "ArmorPoints", target)
         needs = M.requirements(family, tier, power)
         _add_requirements(g, f"{name} (T{tier})", f, s, needs)
+        if element := P.RESISTANCE["bases"].get(base):
+            g.add(f"{name} (T{tier})", f, s, "ResistedElement", R.csharp_enum("DamageElement").index(element))
+            g.add(f"{name} (T{tier})", f, s, "BaseResistance", round(P.RESISTANCE["base_per_tier"] * (tier - 1), 2))
         if slot == "body":
             g.add(f"{name} (T{tier})", f, s, "SpeedModifier", P.GEAR["weight"][weight]["speed"])
             g.add(f"{name} (T{tier})", f, s, "DodgeDistanceModifier", P.GEAR["weight"][weight]["dodge"])

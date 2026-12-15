@@ -314,6 +314,13 @@ def monster_definitions() -> list[Path]:
     return [path for path in sorted(ROOT.glob("scenes/enemies/*/*_definition.tres")) if "templates" not in path.parts]
 
 
+def definition_of(scene: str):
+    """The monster definition a scene's root saves, which is what the game reads: (file, section), or None."""
+    f = load(scene)
+    ref = f.get(f.root, "Definition")
+    return f.follow(ref) if isinstance(ref, Ref) else None
+
+
 def csharp_enum(name: str) -> list[str]:
     """The members of the C# enum `name` in declaration order, which is how Godot stores enum properties."""
     if name not in _csharp_enums():

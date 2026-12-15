@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass, field
 
 import params as P
+import resources as R
 import spells as SP
 import world as W
 
@@ -569,6 +570,11 @@ class Monster:
     boss: bool = False
     windup: float = 0.5        # seconds from an attack's start to its contact
     elemental: bool = False    # its blows carry an element (a ghost's touch), so they pass armor as missiles do
+    resistances: dict = field(default_factory=dict)  # a gatekeeper's per element (its definition's); others none
+
+    def share(self, element: str | None) -> float:
+        """The share of a hit of `element` that lands (ResistanceRules.Share): all of a physical one (None)."""
+        return 1 - self.resistances.get(element, 0.0)
 
 
 @functools.cache
@@ -598,7 +604,16 @@ def monster(archetype: str, depth: float) -> Monster:
                    armor=armor, hit=a["damage"] * standard_hit(depth), cycle=a["cycle"], kind=a["kind"],
                    speed=a["speed"], guard=a.get("guard", 0.0), darts=a.get("darts", 1),
                    status=a.get("status", (0.0, 0.0)), support=a.get("support"),
-                   phases=a.get("phases", []), area=a.get("area", 0.0), boss=archetype == "boss", windup=a["windup"])
+                   phases=a.get("phases", []), area=a.get("area", 0.0), boss=archetype == "boss", windup=a["windup"],
+                   resistances=gatekeeper_resistances(realm_number(depth)) if archetype == "boss" else {})
+
+
+@functools.cache
+def gatekeeper_resistances(realm: int) -> dict[str, float]:
+    """The resistances of the gatekeeper ending `realm`, the one its encounter catalog spawns (`world.gatekeeper_scene`)."""
+    scene = W.gatekeeper_scene(realm)
+    found = R.definition_of(scene) if scene else None
+    return SP.resistances(*found) if found else {}
 
 
 # --- Expected duel cost -----------------------------------------------------------------------------

@@ -16,4 +16,6 @@ Tier = 2
 Name = "Wooden Guard Scutum"
 Scene = ExtResource("scene")
 Value = 400
+ResistedElement = 2
+BaseResistance = 0.05
 metadata/_custom_type_script = ExtResource("script")

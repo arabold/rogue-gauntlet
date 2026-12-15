@@ -14,5 +14,7 @@ ThreatLevel = 20.41
 MaxHealth = 149.0
 MoveSpeed = 3.5
 Armor = 2.0
+FireResistance = -0.5
+WaterResistance = 0.5
 Loot = ExtResource("loot")
 Behavior = ExtResource("behavior")
