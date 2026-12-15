@@ -29,7 +29,7 @@ Fonts ship under `assets/fonts/` with their licenses (SIL OFL 1.1, recorded in [
 | `header_band`, `backdrop` | horizontally tiling carved header with scalloped curls and 88 px of clear space for a title; tiling scroll-relief backdrop |
 | `tab_pennant` | dark swallowtail pennant with a gold hem that hangs from the top edge over the header band and marks the open tab (9-slice 44 sides, 8 top, 70 bottom); its two cloth tones are arguments of the generator |
 | `arrow_left`, `arrow_right` | carved gold darts for carousels |
-| `icon_*`, `coin` | chunky carved placeholders for the gear slots (helmet, armor, weapon, shield, ring, amulet, bolt); the gold "use" hand and "dodge" darts for touch; the gold coin |
+| `icon_menu`, `icon_equipped`, `coin` | the gold three-bar menu icon of the HUD's touch button; the outlined check on worn items; the gold coin |
 
 The pieces are rendered at 1× for a 1080p canvas, so they soften slightly when the window scales well above that.
 
