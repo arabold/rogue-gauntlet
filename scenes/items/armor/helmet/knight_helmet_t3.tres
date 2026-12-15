@@ -20,4 +20,6 @@ ShowInInventory = true
 IsStackable = false
 IsQuestItem = false
 ArmorPoints = 2
+RequiredStrength = 17
+RequiredDexterity = 13
 metadata/_custom_type_script = ExtResource("script")

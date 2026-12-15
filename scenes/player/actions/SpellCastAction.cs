@@ -27,6 +27,9 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 	/// <summary>Mana per cast at the focus's level, or 0 when the focus cannot cast its spell.</summary>
 	public float ManaCost => _focus?.CanBind(Spell) == true ? Spell.ManaCost(_focus.SpellLevel) : 0;
 
+	/// <summary>What a cast costs <paramref name="stats"/>' hero: more from a focus it cannot handle (<see cref="PlayerStats.ManaCostScale"/>).</summary>
+	public float ManaCostFor(PlayerStats stats) => ManaCost * (stats?.ManaCostScale(_focus) ?? 1);
+
 	/// <summary>
 	/// Validates its assigned hand, spell instance and mana, then captures the cast using the shared spell runtime.
 	/// Mutates nothing; a mana shortfall is announced to the HUD's cue.
@@ -43,7 +46,7 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 
 		if (player.SpellCaster?.TryGetSpell(_focus, out var combatSpell) != true
 			|| combatSpell.LevelCount < _focus.SpellLevel) return false;
-		if (player.ManaComponent?.CheckCost(ManaCost) != true || !player.AttackController.CanHandoffSpell(_focus)) return false;
+		if (player.ManaComponent?.CheckCost(ManaCostFor(player.Stats)) != true || !player.AttackController.CanHandoffSpell(_focus)) return false;
 
 		if (!player.AttackController.TryPrepareAttack(Spell.Cast, _focus.AttackStyle, 0, out attack)) return false;
 		var power = new SpellPower(_focus.SpellLevel, player.Stats.ResolveAttack(_focus));
@@ -64,7 +67,7 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 			|| !ReferenceEquals(combatSpell, attack.Spell.Spell)) return false;
 		if (!player.AttackController.StartPreparedSpellCast(attack, _focus, lease)) return false;
 		// Preparation checked the cost and nothing else spends mana, so this cannot fail.
-		player.ManaComponent.TrySpend(ManaCost);
+		player.ManaComponent.TrySpend(ManaCostFor(player.Stats));
 		return true;
 	}
 

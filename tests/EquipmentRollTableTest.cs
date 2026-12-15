@@ -58,9 +58,10 @@ public class EquipmentRollTableTest
 		var table = new EquipmentRollTable
 		{
 			Prefixes = [MakeAffix("Sturdy", "plating"), MakeAffix("Fortified", "plating"), MakeAffix("Keen", "keenness"),
-				MakeAffix("Deadly", "keenness"), MakeAffix("Warded", "warding")],
+				MakeAffix("Deadly", "keenness"), MakeAffix("Warded", "warding"), MakeAffix("Rooted", "earth_resistance")],
 			Suffixes = [MakeAffix("of the Ox", "strength"), MakeAffix("of the Titan", "strength"), MakeAffix("of the Fox", "dexterity"),
-				MakeAffix("of the Owl", "intelligence")],
+				MakeAffix("of the Owl", "intelligence"), // an element suffix shares its prefix's family, so an item holds one or the other
+				MakeAffix("of the Golem", "earth_resistance")],
 		};
 		var rng = new RandomNumberGenerator { Seed = 7 };
 		var place = TestFactories.DeepPlace(24);

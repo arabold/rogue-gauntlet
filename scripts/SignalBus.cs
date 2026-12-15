@@ -80,6 +80,13 @@ public partial class SignalBus : Node
         Instance?.EmitSignalItemIdentityRevealed(typeId, disguisedName, trueName, source);
     public static void EmitItemEquipped(Player player, EquipableItem item) => Instance?.EmitSignalItemEquipped(player, item);
     public static void EmitItemUnequipped(Player player, EquipableItem item) => Instance?.EmitSignalItemUnequipped(player, item);
+    /// <summary>
+    /// Whether the hero handles a worn item well changed (<see cref="PlayerStats.MeetsRequirements"/>): a level, a potion, a
+    /// buff, a curse or other gear moved an attribute across what the item asks, or the hero put on an item it cannot handle.
+    /// </summary>
+    [Signal] public delegate void EquipmentRequirementChangedEventHandler(Player player, EquipableItem item, bool met);
+    public static void EmitEquipmentRequirementChanged(Player player, EquipableItem item, bool met) =>
+        Instance?.EmitSignalEquipmentRequirementChanged(player, item, met);
     public static void EmitItemDestroyed(Player player, Item item, int quantity) => Instance?.EmitSignalItemDestroyed(player, item, quantity);
     public static void EmitItemDropped(Player player, Item item, int quantity) => Instance?.EmitSignalItemDropped(player, item, quantity);
     public static void EmitItemPickedUp(Player player, Item item, int quantity) => Instance?.EmitSignalItemPickedUp(player, item, quantity);

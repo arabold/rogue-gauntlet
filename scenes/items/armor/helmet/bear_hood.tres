@@ -16,4 +16,5 @@ RollTable = ExtResource("roll_table")
 Name = "Bear Hood"
 Scene = ExtResource("scene")
 Value = 125
+RequiredStrength = 6
 metadata/_custom_type_script = ExtResource("script")

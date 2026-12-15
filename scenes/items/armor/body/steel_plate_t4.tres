@@ -22,4 +22,6 @@ IsQuestItem = false
 ArmorPoints = 8
 SpeedModifier = 0.85
 DodgeDistanceModifier = 0.5
+RequiredStrength = 20
+RequiredDexterity = 16
 metadata/_custom_type_script = ExtResource("script")

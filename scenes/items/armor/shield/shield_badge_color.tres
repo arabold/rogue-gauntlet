@@ -8,7 +8,7 @@
 
 [resource]
 script = ExtResource("2_47uxn")
-RequiredStrength = 10
+RequiredStrength = 6
 ArmorPoints = 2
 Guard = ExtResource("guard_shield")
 ValidSlots = 512

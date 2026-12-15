@@ -84,6 +84,17 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// </summary>
 	[Export] public int Tier { get; protected set => SetValue(ref field, value); } = 1;
 
+	// The attributes the hero needs to handle the item well, as whole points; 0 asks for nothing. The balance model writes
+	// them (`simulate.py derive`) from the classes each kind of gear suits and the item's power, and the hero is checked
+	// without the item's own bonuses (PlayerStats.MeetsRequirements). Missing one costs the item a share of its job
+	// (EquipmentRequirements); quality and affixes leave them alone, and jewelry asks for none.
+	[Export] public int RequiredStrength { get; set => SetValue(ref field, value); }
+	[Export] public int RequiredDexterity { get; set => SetValue(ref field, value); }
+	[Export] public int RequiredIntelligence { get; set => SetValue(ref field, value); }
+
+	/// <summary>Whether the item asks for any attribute.</summary>
+	public bool HasRequirements => RequiredStrength > 0 || RequiredDexterity > 0 || RequiredIntelligence > 0;
+
 	/// <summary>
 	/// Instance-level affixes rolled onto this item when it dropped. Empty on shared
 	/// definitions; populated on the duplicated instance produced by <see cref="LootRoller"/>.

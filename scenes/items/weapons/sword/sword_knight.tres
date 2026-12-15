@@ -11,17 +11,19 @@
 [resource]
 script = ExtResource("2_script")
 RequiredStrength = 14
-DamageMin = 3.0
+DamageMin = 4
 DamageMax = 8.0
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
-PerformDuration = 0.45
+PerformDuration = 0.51
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Tier = 3
 Name = "Knightly Broadblade"
 Scene = ExtResource("1_scene")
 Value = 600
+PoiseDamage = 11.0
+SecondaryPerformDuration = 1.01
 metadata/_custom_type_script = ExtResource("2_script")

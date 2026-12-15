@@ -10,19 +10,21 @@
 
 [resource]
 script = ExtResource("script")
-RequiredStrength = 10
-DamageMin = 3.0
-DamageMax = 6.0
+RequiredStrength = 11
+DamageMin = 2
+DamageMax = 5
 CritChance = 0.05
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
-PerformDuration = 0.45
+PerformDuration = 0.41
 ValidSlots = 768
 RollTable = ExtResource("roll_table")
 Tier = 2
 Name = "Steel Saber"
 Scene = ExtResource("scene")
 Value = 400
+PoiseDamage = 9.0
+SecondaryPerformDuration = 0.81
 metadata/_custom_type_script = ExtResource("script")

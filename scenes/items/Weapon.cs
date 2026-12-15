@@ -6,10 +6,6 @@ using System;
 public partial class Weapon : EquipableItem, ICombatAttackAction
 {
 	/// <summary>
-	/// Strength required to wield this weapon effectively.
-	/// </summary>
-	[Export] public int RequiredStrength { get; protected set => SetValue(ref field, value); } = 0;
-	/// <summary>
 	/// Authored minimum damage bonus at quality scale 1. It adds to the wielder's damage only for attacks made with this
 	/// weapon, never to another weapon's; the wielder gets <see cref="ScaledDamageMin"/>.
 	/// </summary>

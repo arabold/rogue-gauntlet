@@ -59,7 +59,7 @@ public partial class SpellWandTest
 	public async Task MissilesThatDamageRestoreManaAndMissesRestoreNone()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
-		var (harness, _) = await EquipWand(runner, FireballPath);
+		var (harness, wand) = await EquipWand(runner, FireballPath);
 		TestFactories.MovePracticeTargetAway(harness);
 		var player = harness.Player;
 		var mana = player.ManaComponent;
@@ -67,7 +67,7 @@ public partial class SpellWandTest
 
 		// The old post-cast cooldown now lives in the animation. The next shot is ready at recovery.
 		AssertBool(player.ActionManager.TryPerformPrimary()).IsTrue();
-		AssertFloat((float)player.AttackController.PerformDuration).IsEqualApprox(0.6f, 0.001f);
+		AssertFloat((float)player.AttackController.PerformDuration).IsEqualApprox(wand.PerformDuration, 0.001f);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.PrimaryAttackSlot.IsPerformingAction);
 		AssertBool(player.ActionManager.PrimaryAttackSlot.IsOnCooldown).IsFalse();
 

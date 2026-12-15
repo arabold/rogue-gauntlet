@@ -20,4 +20,6 @@ Tier = 3
 Name = "Steel Plate"
 Scene = ExtResource("scene")
 Value = 600
+RequiredStrength = 17
+RequiredDexterity = 13
 metadata/_custom_type_script = ExtResource("script")

@@ -35,22 +35,36 @@ public class InventoryEquipSlotTest
 		AssertObject(inventory.EquippedItems[EquipmentSlot.RightRing]).IsEqual(slotB);
 	}
 
-	/// <summary>Worn body armor adds its armor to the hero's, and a heavy piece slows them.</summary>
+	/// <summary>
+	/// Worn body armor adds its armor to the hero's, and a heavy piece slows them; a worn piece's own resistance protects
+	/// from its material's element alone, and leaves with the piece.
+	/// </summary>
 	[TestCase]
-	public async Task WornBodyArmorArmorsAndSlowsTheWearer()
+	public async Task WornArmorArmorsSlowsAndResistsItsElement()
 	{
 		var player = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").Instantiate<Player>());
 		await player.ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
 		float armor = player.Stats.Armor, speed = player.Stats.Speed;
-		var plate = (Armor)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/armor/body/steel_plate.tres"));
-		AssertBool(player.Inventory.TryAdd(plate).Success).IsTrue();
+		var plate = (Armor)Carry(player, "res://scenes/items/armor/body/steel_plate.tres");
+		var hood = (Armor)Carry(player, "res://scenes/items/armor/helmet/polar_bear_hood_t5.tres");
+		// Their own effects alone: EquipmentRequirementTest covers the penalty for gear the hero cannot handle.
+		foreach (var piece in new[] { plate, hood })
+			piece.RequiredStrength = piece.RequiredDexterity = piece.RequiredIntelligence = 0;
 
-		AssertBool(player.InventoryController.TryEquip(player.Inventory.Items.Last()).Success).IsTrue();
+		AssertBool(player.InventoryController.TryEquip(Entry(player, plate)).Success).IsTrue();
 
 		AssertObject(player.Inventory.EquippedItems[EquipmentSlot.Chest]?.Item).IsSame(plate);
 		AssertFloat(player.Stats.Armor).IsEqual(armor + plate.ScaledArmorPoints);
 		AssertFloat(player.HurtBoxComponent.Armor).IsEqual(player.Stats.Armor);
 		AssertFloat(player.Stats.Speed).IsEqualApprox(speed * plate.SpeedModifier, 0.001f);
+
+		AssertBool(player.InventoryController.TryEquip(Entry(player, hood)).Success).IsTrue();
+
+		AssertFloat(hood.BaseResistance).IsGreater(0);
+		foreach (DamageElement element in ResistanceRules.Elements)
+			AssertFloat(player.HurtBoxComponent.Resistance(element)).IsEqualApprox(element == hood.ResistedElement ? hood.BaseResistance : 0, 0.001f);
+		AssertBool(player.InventoryController.TryUnequip(player.Inventory.EquippedItems[EquipmentSlot.Head]).Success).IsTrue();
+		AssertFloat(player.HurtBoxComponent.Resistance(hood.ResistedElement)).IsEqual(0);
 	}
 
 	[TestCase]

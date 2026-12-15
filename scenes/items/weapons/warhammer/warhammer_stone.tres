@@ -10,18 +10,18 @@
 
 [resource]
 script = ExtResource("2_script")
-RequiredStrength = 18
-DamageMin = 5.0
-DamageMax = 19.0
+RequiredStrength = 23
+DamageMin = 6
+DamageMax = 24
 IsTwoHanded = true
 AttackStyle = &"blunt.2h.chop"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
 PrimaryCombo = ExtResource("primary_combo")
-PerformDuration = 0.76
-PoiseDamage = 23.0
-Knockback = 1.1
-SecondaryPerformDuration = 1.58
+PerformDuration = 0.9
+PoiseDamage = 27.5
+Knockback = 1.16
+SecondaryPerformDuration = 1.88
 ValidSlots = 256
 RollTable = ExtResource("roll_table")
 Tier = 4

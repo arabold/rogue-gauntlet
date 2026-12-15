@@ -9,7 +9,7 @@ Definitions and stateless strategies are authored in Godot. `ItemFactory` create
 - Food and equipment are individual. Potions, scrolls, keys, lockpicks and crossbow bolts stack to 20 of the exact same definition; gold pickups cap at 999. [Door access](door-access.md) consumes one matching key or pick on a successful unlock.
 - A hidden type ID identifies an effect family across visual and size variants, not one mesh. Potency and intrinsic modifiers remain definition data; different definitions do not merge.
 - All active hidden families are in `identity_catalog.tres`; each category has enough distinct appearances for a one-to-one per-run assignment (see [item identification](item-identification-system.md)).
-- Weapons, armor and jewelry drop in their `Tier`'s [depth band](stats-and-itemization.md#loot-eligibility); tier-0 jewelry drops at every depth. The [quality](stats-and-itemization.md#equipment-quality-affixes-and-enchantment), its adjective, value scale and affixes are rolled from the definition's `EquipmentRollTable`, which every equipment definition references. Base names carry no condition words such as "Old" or "Worn"; the quality names the condition, and worn armor can share a base name across tiers. `RequiredStrength` is an advisory value, not an equip restriction.
+- Weapons, armor and jewelry drop in their `Tier`'s [depth band](stats-and-itemization.md#loot-eligibility); tier-0 jewelry drops at every depth. The [quality](stats-and-itemization.md#equipment-quality-affixes-and-enchantment), its adjective, value scale and affixes are rolled from the definition's `EquipmentRollTable`, which every equipment definition references. Base names carry no condition words such as "Old" or "Worn"; the quality names the condition, and worn armor can share a base name across tiers. Weapons, armor and shields ask for attributes, which `simulate.py derive` writes; unmet ones are a penalty, not an equip restriction ([equipment requirements](stats-and-itemization.md#equipment-requirements)).
 - Equipment numbers come from the [balance model](balance-model.md#gear) through `simulate.py derive`; consumable potency and source weights are authored tuning.
 - Every weapon names an attack style and a grip. Polearms use the shared melee styles (the spear and trident thrust, the halberd chops, the scythe slashes); their names imply no reach or cleave rules. Wands and staves are spell weapons (see [weapon attacks](weapon-attack-system.md#spell-weapons-wands-and-staves)).
 - A pickup shows its model at the size its wrapper scene sets. Weapons and shields lie at the size the hero holds them and body armor at the size the hero wears it. Helmets and hats lie at three quarters of their worn size: at full size the pack's big heads look oversized on the floor. Every other pickup only ever shows on the floor and as an icon, so its wrapper sizes it to the pack's props beside the 2.2 m hero (KayKit's bottles and key are about 0.9 m), never below what reads from the game camera. `ItemCatalogTest` holds every pickup to a minimum size and floor-only ones to a maximum.
@@ -34,9 +34,9 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 
 | Category | Folder | Definitions | Notes |
 | --- | --- | ---: | --- |
-| Weapons | [weapons/](../scenes/items/weapons/) | 80 | Tiers 1–5; one subfolder per kind for the newer models. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
+| Weapons | [weapons/](../scenes/items/weapons/) | 92 | Tiers 1–5; one subfolder per kind for the newer models. A tier variant (`stiletto_t4.tres`) reuses its base's model, name and grade at another tier; wands and staves may too. Pictured by tier in the [visual catalog](item-catalog/README.md#weapons) |
 | Shields | [armor/shield/](../scenes/items/armor/shield/) | 28 | Tiers 1–5; pictured in the [visual catalog](item-catalog/README.md#shields) |
-| Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 55 | Listed below |
+| Body armor and helmets | [armor/body/](../scenes/items/armor/body/), [armor/helmet/](../scenes/items/armor/helmet/) | 69 | Listed below |
 | Jewelry | [jewelry/ring/](../scenes/items/jewelry/ring/), [jewelry/amulet/](../scenes/items/jewelry/amulet/) | 68 | 16 types; listed below |
 | Food and drink | [food/food/](../scenes/items/food/food/), [food/drink/](../scenes/items/food/drink/) | 13 | Listed below |
 | Potions | [potions/](../scenes/items/potions/) | 36 | 12 types in three sizes; listed below |
@@ -47,7 +47,7 @@ A source's `LootDropProfile` names its table, drop chance, roll count and item c
 | Portable lights | [tools/lamp/](../scenes/items/tools/lamp/) | 6 | Debug only; see [portable lights](#portable-lights) |
 | Deferred tools | [tools/tool/](../scenes/items/tools/tool/) | 5 | See [deferred definitions](#deferred-definitions) |
 
-### Body armor and helmets (55)
+### Body armor and helmets (69)
 
 Body armor replaces the hero's arms and legs and is skinned to the hero's skeleton. The [inventory and floor models](item-catalog/armor/inventory.png) show the garment with neck and arm openings and any attached shoulder armor. Helmets mount to the head bone and hide the hair or ears they cover. Each class starts in its own pair. The [body armor gallery](item-catalog/armor.md) shows every weight at tiers 1–5. Color variants reuse fitted rigs. [Matching armor and headgear](item-catalog/armor.md#matching-pairs) share a name and tier and drop independently. The Tier 5 suits for all four classes were authored on the shared hero rig in Blender.
 
@@ -80,6 +80,9 @@ Body armor replaces the hero's arms and legs and is skinned to the hero's skelet
 | [Steel Plate](../scenes/items/armor/body/steel_plate_t2.tres) | Body | Heavy | 2 |
 | [Gilded Full Plate](../scenes/items/armor/body/gilded_full_plate.tres) | Body | Heavy | 5 |
 | [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate.tres) | Body | Heavy | 5 |
+| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t2.tres) | Body | Heavy | 2 |
+| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t3.tres) | Body | Heavy | 3 |
+| [Bloodiron Full Plate](../scenes/items/armor/body/bloodiron_full_plate_t4.tres) | Body | Heavy | 4 |
 | [Blacksteel Full Plate](../scenes/items/armor/body/blacksteel_full_plate.tres) | Body | Heavy | 5 |
 | [Rogue Hood](../scenes/items/armor/helmet/rogue_hood.tres) | Helmet | Light | 1 |
 | [Ashpath Hood](../scenes/items/armor/helmet/ashpath_hood.tres) | Helmet | Light | 1 |
@@ -100,8 +103,19 @@ Body armor replaces the hero's arms and legs and is skinned to the hero's skelet
 | [Midnight Hat](../scenes/items/armor/helmet/midnight_hat.tres) | Helmet | Light | 5 |
 | [Blacksteel Cathedral Helm](../scenes/items/armor/helmet/blacksteel_cathedral_helm.tres) | Helmet | Heavy | 5 |
 | [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm.tres) | Helmet | Heavy | 5 |
+| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t2.tres) | Helmet | Heavy | 2 |
+| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t3.tres) | Helmet | Heavy | 3 |
+| [Bloodiron Cathedral Helm](../scenes/items/armor/helmet/bloodiron_cathedral_helm_t4.tres) | Helmet | Heavy | 4 |
 | [Wizard Hat](../scenes/items/armor/helmet/wizard_hat.tres) | Helmet | Light | 1 |
 | [Bear Hood](../scenes/items/armor/helmet/bear_hood.tres) | Helmet | Medium | 1 |
+| [Bear Hood](../scenes/items/armor/helmet/bear_hood_t2.tres) | Helmet | Medium | 2 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood.tres) | Helmet | Medium | 2 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t3.tres) | Helmet | Medium | 3 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t4.tres) | Helmet | Medium | 4 |
+| [Black Bear Hood](../scenes/items/armor/helmet/black_bear_hood_t5.tres) | Helmet | Medium | 5 |
+| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood.tres) | Helmet | Medium | 3 |
+| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood_t4.tres) | Helmet | Medium | 4 |
+| [Polar Bear Hood](../scenes/items/armor/helmet/polar_bear_hood_t5.tres) | Helmet | Medium | 5 |
 | [Knight Helmet](../scenes/items/armor/helmet/knight_helmet.tres) | Helmet | Heavy | 1 |
 | [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t4.tres) | Helmet | Heavy | 4 |
 | [Knight Helmet](../scenes/items/armor/helmet/knight_helmet_t3.tres) | Helmet | Heavy | 3 |
@@ -206,7 +220,7 @@ These remain valid inventory definitions and can be inspected deliberately, but 
 
 ## Attack animation coverage
 
-All 80 weapon definitions assign an attack style and a KayKit grip adapter. Player profiles select distinct one- and two-handed slash, chop, thrust, crossbow and casting clips; monsters use actor-specific melee and ranged mappings. Timing and interruption are shared with the attack executor. See [attack styles, rig profiles and timing](weapon-attack-system.md#attack-styles-rig-profiles-and-timing).
+All 90 weapon definitions assign an attack style and a KayKit grip adapter. Player profiles select distinct one- and two-handed slash, chop, thrust, crossbow and casting clips; monsters use actor-specific melee and ranged mappings. Timing and interruption are shared with the attack executor. See [attack styles, rig profiles and timing](weapon-attack-system.md#attack-styles-rig-profiles-and-timing).
 
 All non-ranged weapons assign contact profiles with authored reach and geometry. Optional slash and chop swooshes trace editable blade markers on the shared contact timeline; gameplay volumes keep independently authored geometry. Thrusts omit them. See [melee contact](weapon-attack-system.md#reliable-melee-contact). Bow authoring has a profile entry but no active bow definition.
 

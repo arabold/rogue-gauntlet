@@ -59,11 +59,16 @@ gain the most from skill, heavy ones the least.
   damage to an armored gatekeeper, and no Mage tuning reaches parity there. Monster casters' missiles, elemental blows
   (a ghost's touch, the demon's cleave, the Vigil Eye's ray) and gatekeepers' area attacks therefore ignore the hero's
   armor too, so the caster's damage is set low and an elemental blow raises its monster's threat.
-- **Resistances average out.** The expected hero's resistances stay unmodeled (gear is worn for its armor), and a
-  monster's resistances meet the hero's elemental damage only: the reference hero's sword never, and a Mage's spells
-  about evenly, as the crystals it carries are random and a monster that resists one element is as weak to another
-  (the rest are only a quarter weak to one). Floors and parity therefore treat every monster as neutral; picking the element a realm is weak to is the
-  player's own edge.
+- **Ordinary resistances average out; gatekeepers' count.** The expected hero's resistances stay unmodeled (gear is
+  worn for its armor; a base's own resistance, `RESISTANCE`, and the rolled affixes are side bonuses). A monster's
+  resistances meet the hero's elemental damage only, its spells, wand missiles and burns; weapons deal physical damage,
+  which armor alone defends. An ordinary monster's are small and even out (one that resists an element is as weak to
+  another, the rest a quarter weak to one), so floors treat it as neutral. A gatekeeper resists several elements, up to
+  outright, as its realm's lesson, so the simulator's gatekeeper resists as the one its realm's encounter catalog
+  spawns (`model.gatekeeper_resistances`). The hero's spells and missiles there take the crystal it resists least of
+  the two of different elements a hero carries (`CRYSTALS`), and the crossbow's fire, frost and shock bolts their own
+  element; each gatekeeper has a weakness and arcane is never resisted, so a hero who swaps lands 10-20% more on it
+  than on a neutral monster.
 - **Attributes scale; levels and gear grow.** Each attribute changes a shared curve by a
   percentage, so a class's advantage keeps its size at every depth. Flat per-point bonuses fade as levels add health
   and gear adds damage, so a class balanced at depth 1 drifts out of balance by depth 25.
@@ -131,23 +136,27 @@ half weapons, and shields weigh 0.4 in the armor pool, as they fit only one-hand
 make up most of it. Rings and amulets drop about one floor in two, rarer than gear but far commoner than Rogue's or
 Shattered Pixel Dungeon's rings. The hero's weapon is what the floors actually drop (`model.expected_weapon`): every class
 starts with worn (Poor) weapons at 70% of a tier 1 weapon's damage and wields the expected best of that and the
-weapons of the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included.
+weapons of the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included,
+each at its [requirement penalty](#gear-requirements) where the class cannot handle it on that depth.
 Each found weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so
 the best one beats a damage `x` with chance `1 − exp(−count above x)`. Most floor weapons come from chests and reward
-rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until it
-can expect a stronger two-handed weapon than its best one-handed one.
+rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until a
+two-handed weapon it can expect does more in its fight than its best one-handed one (`fight_value`: damage a second
+through a standard monster's armor, with the crowd a swing strikes).
 
 - **Weapons:** the reference one-handed sword's mean hit is `3.7 × 1.05^(depth − 1)`, so a T1 sword rolls 2–5: about
   3× from tier 1 to tier 5, like Shattered Pixel Dungeon's base weapons, with quality and affixes on top as Diablo
   II's magic modifiers are. Weapon, armor and monster numbers stay in single digits at T1. Ranges are wide, as in both
   games, and set by kind: daggers ±35%, one-handed weapons and crossbows ±40%, two-handed melee ±60%, magic foci ±25%.
   Other kinds are multiples of the sword in hit and seconds per attack (`WEAPONS`): one-handed kinds share the sword's
-  damage per second and differ in hit size (bigger, slower hits cut through armor). In a pack every swing strikes
+  damage per second and differ in hit size (bigger, slower hits cut through armor); two-handed melee deals a fifth more
+  a second, the price of the shield it gives up, so a Barbarian fares the same with a two-hander as with a one-hander and
+  a shield (`simulate.py offhand --cls barbarian`). In a pack every swing strikes
   its target and each other engaged monster on its own `cleave` chance, so a crowd of three can all be struck: 0.6
   for a one-handed axe or sword, estimated from playtests until one measures it with the traced crowd (see
   [Calibration](#calibration)), other kinds by their arc and reach (0.45 for daggers to 0.65 for two-handed swords).
   At most three melee monsters are engaged at once: crowds of four attacking within two seconds were rare in
-  playtests, as the hero's attack slots let only two wind up together. Spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts. Ranged kinds hit less because the hero kites: a
+  playtests, as the hero's attack slots let only two wind up together. Spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts: a wand small volleys every 0.5 s, a staff volleys half again as big from a 20% bigger hit every 0.75 s. Both fire the same missile damage a second per point of hit, so a wand's darts refill mana half again as fast and a staff's bigger hit makes its spells hit harder; the staff's hit is fitted so a staff Mage fares as a wand Mage (`simulate.py offhand`). Ranged kinds hit less because the hero kites: a
   hero whose main weapon is ranged backs off between shots from a melee monster slower than itself and avoids another
   `kite` share of the melee hits its skill lets through, scaled by `1 − monster speed / hero speed` (unmeasured). Rats
   outrun the hero and cannot be kited. The wand is set so the Mage survives as often as the other classes. The
@@ -156,6 +165,16 @@ can expect a stronger two-handed weapon than its best one-handed one.
   catches about one and a half, so plain bolts deal 111% of a sword's damage per second; its special bolts add the
   burst. Wood is a terrible weapon: wooden melee weapons (practice swords, clubs, mallets: the wooden roll table) deal
   and stagger 25% of their kind and tier; crossbows, wands and staves are wooden by nature and keep full strength.
+- **Speed grades** (`GRADES`): a weapon base's `speed` scales its kind's attacks a second (0.85 to 1.15, by its name:
+  a stiletto is quick, an executioner's axe slow) and divides its hit, poise and knockback alike, so every grade deals
+  its tier's damage a second: quick bases' small hits lose more to armor, slow bases' big ones cut through and stagger
+  sooner. A base keeps its grade at every tier it drops at; tier variants (`stiletto_t4.tres`) reuse its model and
+  name. `power` sets a base's damage a second, or an armor base's armor, over its tier's curve: 0.85 to 1.1 by name
+  (a short or crooked base below, a royal or gilded one above), only where its family has another base at the tier,
+  and a base above asks more [requirement](#gear-requirements) points, one below fewer. Magic robes, the caster-looking
+  light pieces from tier 3, carry 15% more armor and ask a Mage's Intelligence and Dexterity. The weapon supply counts
+  a graded weapon's hit at its kind's rate (`simulate.py supply`), so the expected hero finds the strong bases too;
+  armor stays on the curve in the model.
 - **Hit reactions** (`POISE`): monster attacks commit halfway through their wind-up, after which only a poise break
   stops them. A hit removes poise by its weapon kind's hit share, blunt weapons more; monsters hold a few such hits by
   archetype (gatekeepers the most, rats none), and each break grows the next meter for a while. Only two-handed blunt
@@ -256,11 +275,12 @@ can expect a stronger two-handed weapon than its best one-handed one.
     later contact on it and the burn the first one lit land half again (`spells.raised`).
   - **An element nothing resists:** a cast of fire, earth, air or water is priced on a monster that neither resists
     nor is weak to it, while an arcane cast (Life Drain, Possession) always lands whole, so it is worth what the other
-    four lose to resistance on the average monster besides (`spells.sure`): each monster definition's positive
-    resistance r withholds r of their damage and 2r of their doses (`spells.resisted`), about 3% and 7% on the
+    four lose to resistance on the average ordinary monster besides (`spells.sure`): each definition's positive
+    resistance r withholds r of their damage and of their effects' doses alike (`spells.resisted`), about 3% on the
     2026-12 roster, so an arcane cast's damage and its control and mark are worth that much more. Weaknesses
     are not credited: an element some monsters resist is worth less per mana than one nobody does, whatever else is
-    weak to it (a design rule, unmeasured). The simulator plays no resistances, so it does not see this premium.
+    weak to it (a design rule, unmeasured). The simulator plays only gatekeepers' resistances, so it does not see
+    this premium.
 
   No cast costs more than half the Mage's pool where its level drops. `derive` builds every spell's levels from one
   base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at
@@ -285,6 +305,24 @@ can expect a stronger two-handed weapon than its best one-handed one.
   Hero area spells author the mark as a Vulnerable entry of 4 s. The simulator makes what its casts' effects reach,
   freeze or break Vulnerable and raises every hit on it, burns included; the price assumes the missiles fire at a
   Vulnerable monster for half its seconds (`follow`, unmeasured).
+
+### Gear requirements
+
+Requirements (`REQUIREMENTS`, the [gear requirements plan](specs/gear-requirements-plan.md#deriving-a-requirement))
+give each family of gear, per attribute, the class it is meant for at tier 1 and at tier 5, blended a quarter of the
+way per tier: daggers are the Mage's and the Rogue's sidearm, crossbows move from the Knight to the Rogue, wands from
+the Knight to the Mage, shields from the Mage to the Knight, heavy armor asks the Knight's Strength and Dexterity from
+the Barbarian's to the Knight's. An item asks what those classes are expected to have on arriving where its power is on
+the curve (its tier's first depth, a floor later per 5% of `GRADES` `power`), rounded down: levels at one a floor
+(uncapped, so the last tier keeps climbing), the attribute potions of the floors before, and, for the class's own
+attribute (`own`), half a ring of the tier before. So each class can use its own weapons and armor at every tier,
+and the bases below the curve let it do so on arriving without that ring: `audit` notes a class and tier where none
+of its own kit's bases would.
+
+The expected hero counts the penalty (`penalty`, 20%) where it falls short: a found weapon it cannot handle hits 20%
+softer and as much less often, an off-hand wand's spells cost 20% more, and each armor piece or shield it cannot handle
+slows it by 20%. Its attributes leave affixes out, which leans conservative. `uses` still names the kinds a class's
+fight plays, rather than every weapon scored by its damage a second, since the model has one fight per kind.
 
 ## Monsters
 
@@ -474,9 +512,9 @@ A class passes when each of these holds at regular skill:
 
 | Class | Start STR/DEX/VIT/INT | Growth per level | Kit | Strong against | Weak against |
 | --- | --- | --- | --- | --- | --- |
-| Knight | 9 / 8 / 10 / 6 | STR .3, DEX .2, VIT .3, INT .2 | sword, shield, heavy armor | packs, swarms | gatekeepers |
-| Barbarian | 12 / 8 / 10 / 5 | STR .45, DEX .15, VIT .25, INT .15 | one-handed axe, then two-handed, medium armor | gatekeepers | — |
-| Rogue | 9 / 15 / 11 / 8 | STR .2, DEX .5, VIT .25, INT .05 | dagger, crossbow opener and special bolts, light armor, 2% crit per DEX | gatekeepers | packs |
+| Knight | 9 / 9 / 10 / 6 | STR .3, DEX .25, VIT .3, INT .15 | sword, shield, heavy armor | packs, swarms | gatekeepers |
+| Barbarian | 12 / 7 / 10 / 5 | STR .45, DEX .1, VIT .25, INT .15 | one-handed axe, then two-handed, medium armor | gatekeepers | — |
+| Rogue | 9 / 15 / 11 / 8 | STR .2, DEX .5, VIT .25, INT .15 | dagger, crossbow opener and special bolts, light armor, 2% crit per DEX | gatekeepers | packs |
 | Mage | 6 / 10 / 10 / 15 | STR .1, DEX .1, VIT .3, INT .5 | wand (kites), Fireball, light armor | packs | gatekeepers |
 
 `parity` reports each class against these bands. Survival splits by speed, since footwork multiplies skill: the light
@@ -511,7 +549,8 @@ uv run scripts/balance/simulate.py monster --depth 3 --hp 140 --armor 3 --damage
   generates seeded floors and samples every loot source on them, then compares healing potions, healing, food,
   special bolts and gear per floor with `SUPPLY` and `BOLTS`, and lists the gold a floor holds. `--save` also writes each depth's weapons, as rolled,
   to `weapon_supply.json` for the expected hero's weapon; run `supply --depths 1-24 --save` after changing loot,
-  encounters or weapons.
+  encounters or weapons, then `derive`, as the reference hero's weapon sizes the monsters. A stale file misleads quietly:
+  it counts the weapons at the damage they had when measured.
 
 ### Game content
 
@@ -545,8 +584,10 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   `params.GATEKEEPER_ESCORTS` plans, and realms whose floor counts differ from `params.REALMS`.
 - **Weapons** get their kind from their attack style (`MagicStaff` decides wand or staff by hands) and their target
   from `Tier`. A combo's average damage and duration scales count toward the hit and the seconds per attack, so
-  `derive` writes the base damage range and `PerformDuration` that reproduce the kind's hit and rhythm, and the kind's
-  `PoiseDamage` and `Knockback`. Wand and staff missiles get the kind's dart share and poise, and no knockback.
+  `derive` writes the base damage range and `PerformDuration` that reproduce the kind's hit and rhythm through the
+  base's speed grade, and the kind's `PoiseDamage` and `Knockback` per hit alike. Wand and staff missiles get the
+  kind's dart share and poise, and no knockback. Weapons, armor and shields get their
+  [requirements](#gear-requirements); one asking nothing of an attribute leaves it out of the file.
 - **Spells** get every level series their base names (`SPELL_LEVELS`), built by the [level rules](#gear) from the
   authored base rather than read back, so derive is idempotent, and then their `ManaCostByLevel` from their worth.
   The missiles' `ManaOnHit` takes `MAGIC["mana_on_hit"]`. `simulate.py spells` runs the Mage through every realm with
@@ -573,6 +614,7 @@ uv run scripts/balance/simulate.py derive --match skeleton     # write the targe
   profiles that reproduce the model's level-1 health, mana and crit chance, its attribute growth and the percentage
   each attribute point adds. It also writes the expected hero's level and potion attribute points per depth into
   `scenes/ui/debug/expected_hero_profile.tres`, which the Hero debug tool's **Upgrade to match floor** applies.
+  `audit` notes a class whose starting gear asks more than it has.
 
 All items of one kind and tier get the same numbers, so variety within a tier has to come from affixes, guards,
 weight or attack patterns.

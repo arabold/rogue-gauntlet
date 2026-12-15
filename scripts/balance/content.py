@@ -31,6 +31,7 @@ class Value:
     current: float
     target: float
     exact: bool = False  # counts, such as weights and depths, are off by any difference
+    omitted_at: float | None = None  # derive removes the property instead of writing this value, its default
 
     @property
     def off(self) -> float:
@@ -67,13 +68,14 @@ class Group:
     values: list[Value] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
-    def add(self, item: str, file: R.TextResource, section: R.Section, key: str, target, exact: bool = False):
+    def add(self, item: str, file: R.TextResource, section: R.Section, key: str, target, exact: bool = False,
+            omitted_at: float | None = None):
         if isinstance(target, R.Raw):
             self.values.append(Value(item, file, section, key, R.Raw(file.raw(section, key) or ""), target))
             return
         current = file.get(section, key)
         current = current if isinstance(current, list) else float(current or 0)
-        self.values.append(Value(item, file, section, key, current, target, exact))
+        self.values.append(Value(item, file, section, key, current, target, exact, omitted_at))
 
     def note(self, text: str):
         if text not in self.notes:
@@ -317,7 +319,7 @@ def _monster_scenes() -> dict:
     """Each monster definition's path, with the scenes whose root saves it in path order (templates aside)."""
     index = defaultdict(list)
     for scene in sorted(R.ROOT.glob("scenes/enemies/*/*.tscn")):
-        found = None if "templates" in scene.parts else _definition_of(scene)
+        found = None if "templates" in scene.parts else R.definition_of(scene)
         if found is not None:
             index[found[0].path].append(scene)
     return index
@@ -376,7 +378,7 @@ def _resources(scene) -> list:
     found = [R.load(s.attrs["path"]) for s in f.sections
              if s.kind == "ext_resource" and s.attrs.get("path", "").endswith(".tres")]
     base = re.search(r'ExtResource\("([^"]+)"\)', f.root.attrs.get("instance", ""))
-    if base and (path := f.ext_path(base.group(1))).endswith(".tscn") and _definition_of(path) is not None:
+    if base and (path := f.ext_path(base.group(1))).endswith(".tscn") and R.definition_of(path) is not None:
         found += _resources(path)
     return found
 
@@ -414,16 +416,9 @@ def _placements():
     return placed
 
 
-def _definition_of(scene: str):
-    """The monster definition a scene's root saves, which is what the game reads: (file, section), or None."""
-    f = R.load(scene)
-    ref = f.get(f.root, "Definition")
-    return f.follow(ref) if isinstance(ref, R.Ref) else None
-
-
 def _escort(scene: str) -> list[str]:
     """The monster scenes that spawn around the monster in `scene` (its definition's `Escort`)."""
-    found = _definition_of(scene)
+    found = R.definition_of(scene)
     return list(found[0].get(found[1], "Escort", []) or []) if found else []
 
 
@@ -434,7 +429,7 @@ def _party(scenes) -> list[str]:
 
 def _member(scene: str) -> tuple[str, str]:
     """A pack member's name and archetype."""
-    found = _definition_of(scene)
+    found = R.definition_of(scene)
     if found is None:
         return R.load(scene).path.stem, "none"
     df, d = found
@@ -443,7 +438,7 @@ def _member(scene: str) -> tuple[str, str]:
 
 def _authored_for(realm: str, scene: str, depth: float) -> str | None:
     """A note when the monster in `scene` is not authored (`BalanceDepth`) for the depth the model plans for it."""
-    found = _definition_of(scene)
+    found = R.definition_of(scene)
     if found is None:
         return None
     df, d = found
@@ -511,17 +506,12 @@ def encounters(match=None) -> Group:
             continue
         scenes = sorted({path for _, _, members in entries for path in members})
         notes = [_authored_for(name, path, M.authored_depth(first)) for path in scenes]
-        encounters_ref = realm["file"].get(realm["section"], "Encounters")
-        if isinstance(encounters_ref, R.Ref):
-            ef, es = realm["file"].follow(encounters_ref)
-            gatekeeper = ef.get(es, "GatekeeperScene")
-            if isinstance(gatekeeper, R.Ref):
-                scene = ef.ext_path(gatekeeper.id)
-                notes.append(_authored_for(name, scene, last))
-                escort = sorted(_member(path)[1] for path in _escort(scene))
-                if escort != sorted(planned := P.GATEKEEPER_ESCORTS.get(number, [])):
-                    notes.append(f"{name}: its gatekeeper's escort ({', '.join(escort) or 'none'}) is not the model's "
-                                 f"({', '.join(planned) or 'none'}); change its Escort or params.GATEKEEPER_ESCORTS")
+        if scene := W.gatekeeper_scene(number):
+            notes.append(_authored_for(name, scene, last))
+            escort = sorted(_member(path)[1] for path in _escort(scene))
+            if escort != sorted(planned := P.GATEKEEPER_ESCORTS.get(number, [])):
+                notes.append(f"{name}: its gatekeeper's escort ({', '.join(escort) or 'none'}) is not the model's "
+                             f"({', '.join(planned) or 'none'}); change its Escort or params.GATEKEEPER_ESCORTS")
         for note in filter(None, notes):
             g.note(note)
         parties = [(pf, ls, [_member(path)[1] for path in _party(paths)]) for pf, ls, paths in entries]
@@ -553,6 +543,17 @@ def weapon_kind(file: R.TextResource, section: R.Section) -> str | None:
         return "staff" if file.get(section, "IsTwoHanded") else "wand"
     style = file.get(section, "AttackStyle") or ""
     return next((kind for prefix, kind in STYLE_KINDS.items() if style.startswith(prefix)), None)
+
+
+def weapon_base(file: R.TextResource) -> str:
+    """A weapon's or armor piece's base: its file stem without a tier variant's `_t<tier>` suffix, which names its grade (GRADES)."""
+    return re.sub(r"_t\d$", "", file.path.stem)
+
+
+def grade(file: R.TextResource) -> tuple[float, float]:
+    """(speed, power) of a weapon's base (params.GRADES), 1 where none is set."""
+    g = P.GRADES.get(weapon_base(file), {})
+    return g.get("speed", 1.0), g.get("power", 1.0)
 
 
 def _is_wooden(file: R.TextResource, section: R.Section) -> bool:
@@ -590,8 +591,78 @@ def _missiles(file: R.TextResource, section: R.Section):
     return out
 
 
+REQUIREMENT_KEYS = {"STR": "RequiredStrength", "DEX": "RequiredDexterity", "INT": "RequiredIntelligence"}
+
+
+def _add_requirements(g: Group, label: str, f: R.TextResource, s: R.Section, needs: dict[str, int]):
+    """Writes what an item asks per attribute (REQUIREMENTS), leaving out what it does not ask."""
+    for attr, key in REQUIREMENT_KEYS.items():
+        g.add(label, f, s, key, needs.get(attr, 0), exact=True, omitted_at=0)
+
+
+def item_family(f: R.TextResource, s: R.Section) -> tuple[str, str, float] | None:
+    """(kit, requirement family, power) of a weapon, armor piece or shield, the kit being its kind, weight or "shield"."""
+    tier = int(f.get(s, "Tier", 1))
+    if f.script_class in WEAPON_CLASSES and (kind := weapon_kind(f, s)):
+        return kind, M.weapon_family(kind, weapon_base(f)), grade(f)[1]
+    if f.script_class == "Armor" and (slot := SLOT_FLAGS.get(f.get(s, "ValidSlots", 0))):
+        kit = "shield" if slot == "shield" else _weight(f, s)
+        return kit, *M.armor_grade(weapon_base(f), kit, tier)
+    return None
+
+
+def item_needs(f: R.TextResource, s: R.Section) -> dict[str, int]:
+    """What a weapon, armor piece or shield asks per attribute (REQUIREMENTS); nothing for other items."""
+    graded = item_family(f, s)
+    return M.requirements(graded[1], int(f.get(s, "Tier", 1)), graded[2]) if graded else {}
+
+
+@functools.cache
+def _armor_bases() -> frozenset[str]:
+    return frozenset(re.sub(r"_t\d$", "", path.stem) for path in R.ROOT.glob("scenes/items/armor/**/*.tres"))
+
+
+@functools.cache
+def gear_by_kit() -> dict[tuple[str, int], list[tuple[str, dict[str, int]]]]:
+    """Every weapon, armor piece and shield by (kit, tier), as (name, what it asks)."""
+    found = {}
+    for path in sorted(R.ROOT.glob("scenes/items/weapons/**/*.tres")) + sorted(R.ROOT.glob("scenes/items/armor/**/*.tres")):
+        f = R.load(path)
+        if graded := item_family(f, f.main):
+            found.setdefault((graded[0], int(f.get(f.main, "Tier", 1))), []).append(
+                (f.get(f.main, "Name") or path.stem, item_needs(f, f.main)))
+    return found
+
+
+def _own_gear_gaps(name: str, cls: dict) -> list[str]:
+    """
+    The tiers at which class `name` finds none of its own kit's bases it handles on arriving without a ring of its
+    attribute: its weapon, opener, armor weight and shield (REQUIREMENTS: every class keeps its own gear).
+    """
+    families = P.REQUIREMENTS["families"]
+    kits = [cls["weapon"], cls.get("opener"), cls["armor"], "shield" if cls.get("offhand") == "shield" else None]
+    gaps = []
+    for kit in filter(None, kits):
+        # A weapon counts beside the kinds asking alike (two-handed swords, axes, mauls and spears).
+        alike = [k for k in P.WEAPONS if families.get(k) == families[kit]] if kit in P.WEAPONS else [kit]
+        for tier, (first, _) in enumerate(W.tier_bands(), 1):
+            bases = [b for k in alike for b in gear_by_kit().get((k, tier), [])]
+            if bases and not any(M.meets(name, needs, first, ring=False) for _, needs in bases):
+                gaps.append(f"{kit} T{tier} (least {min(bases, key=lambda b: sum(b[1].values()))[1]})")
+    return gaps
+
+
+def _shown_needs(needs: dict[str, int]) -> str:
+    return " ".join(f"{attr} {value}" for attr, value in needs.items())
+
+
 def weapons(match=None) -> Group:
-    g = Group("Weapons", headers=["weapon", "kind", "tier", "damage", "derived", "seconds", "derived"])
+    """
+    Each weapon's damage range and timing: its kind's at its tier's curve, through its base's grade (GRADES), which
+    trades hit size for speed at the same damage a second.
+    """
+    g = Group("Weapons", headers=["weapon", "kind", "tier", "grade", "damage", "derived", "seconds", "derived", "requires"])
+    bases = set()
     for path in sorted(R.ROOT.glob("scenes/items/weapons/**/*.tres")):
         if not _selected(path, match):
             continue
@@ -605,23 +676,29 @@ def weapons(match=None) -> Group:
             g.note(f"{name}: attack style {f.get(s, 'AttackStyle')!r} matches no weapon kind in params.WEAPONS")
             continue
         tier, w = int(f.get(s, "Tier", 1)), P.WEAPONS[kind]
+        bases.add(weapon_base(f))
+        speed, power = grade(f)
         damage_scale, duration_scale = combo_scales(f, s)
         material = P.GEAR["wooden"] if _is_wooden(f, s) and not w.get("ranged") else 1.0
-        mean = M.reference_weapon_hit(M.tier_depth(tier)) * w["hit"] * material / damage_scale
+        per_hit = material * power / speed  # a graded base's hit at the same damage a second, times its power
+        mean = M.reference_weapon_hit(M.tier_depth(tier)) * w["hit"] * per_hit / damage_scale
         lo, hi = (snap(x, 1, 1) for x in M.spread_range(mean, M.weapon_spread(kind)))  # whole points, as players read them
         # A weapon that holds its aim refires before its shot ends and skips its raise (the delay) between shots.
         refire = w.get("refire")
         fixed = 0.0 if refire else f.get(s, "Delay", 0.0)
-        perform = round((w["cycle"] - fixed) / (refire or 1.0) / duration_scale, 2)
+        cycle = w["cycle"] / speed
+        perform = round((cycle - fixed) / (refire or 1.0) / duration_scale, 2)
         label = f"{name} (T{tier})"
+        needs = M.requirements(M.weapon_family(kind, weapon_base(f)), tier, power)
+        _add_requirements(g, label, f, s, needs)
         g.add(label, f, s, "DamageMin", lo)
         g.add(label, f, s, "DamageMax", hi)
         g.add(label, f, s, "PerformDuration", perform)
-        g.add(label, f, s, "PoiseDamage", M.weapon_poise(kind, material))
-        g.add(label, f, s, "Knockback", P.POISE["knockback"].get(kind, 0.0) * material)
+        g.add(label, f, s, "PoiseDamage", M.weapon_poise(kind, per_hit))
+        g.add(label, f, s, "Knockback", round(P.POISE["knockback"].get(kind, 0.0) * per_hit, 2))
         if not w.get("ranged"):
-            # The heavy attack takes HEAVY's `swings` of the kind's swings, its delay included.
-            heavy = M.heavy_seconds(kind) - f.get(s, "SecondaryDelay", 0.0)
+            # The heavy attack takes HEAVY's `swings` of the base's swings, its delay included.
+            heavy = M.heavy_seconds(kind) / speed - f.get(s, "SecondaryDelay", 0.0)
             g.add(label, f, s, "SecondaryPerformDuration", round(heavy, 2))
         for af, a in _missiles(f, s):
             g.add(f"{label}: {af.path.stem}", af, a, "ProjectileDamageScale", w["dart_scale"])
@@ -632,8 +709,13 @@ def weapons(match=None) -> Group:
                 g.note(f"{af.path.stem}: {af.get(a, 'ProjectileCount', 1)} missiles, the model assumes {w['darts']}")
         if (w["hands"] == 2) != bool(f.get(s, "IsTwoHanded")):
             g.note(f"{name}: IsTwoHanded disagrees with the model's {kind} ({w['hands']} hands)")
-        g.rows.append([name, kind, tier, f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
-                       f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{w['cycle']:.2f}"])
+        g.rows.append([name, kind, tier, f"{speed:g}x{power:g}" if (speed, power) != (1.0, 1.0) else "",
+                       f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
+                       f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{cycle:.2f}",
+                       _shown_needs(needs)])
+    for base in sorted((set(P.GRADES) | set(P.RESISTANCE["bases"])) - bases) if match is None else []:
+        if base not in _armor_bases():
+            g.note(f"params.GRADES or RESISTANCE names {base}, which no weapon or armor file is named after")
     return g
 
 
@@ -703,7 +785,7 @@ def _weight(file: R.TextResource, section: R.Section) -> str:
 
 def armor(match=None) -> Group:
     """Body armor and helmets by slot, weight and tier; shields by tier. Body armor also gets its weight's speed."""
-    g = Group("Armor", headers=["armor", "slot", "weight", "tier", "armor", "derived"])
+    g = Group("Armor", headers=["armor", "slot", "weight", "tier", "armor", "derived", "requires"])
     authored = R.script_default(HURTBOX, "MinimumDamage")
     if abs(authored - P.ARMOR["minimum"]) > 1e-6:
         g.note(f"HurtBoxComponent.MinimumDamage is {authored:g}; params.ARMOR['minimum'] is {P.ARMOR['minimum']:g}")
@@ -721,12 +803,19 @@ def armor(match=None) -> Group:
             continue
         tier = int(f.get(s, "Tier", 1))
         weight = "medium" if slot == "shield" else _weight(f, s)
-        target = max(1, round(M.slot_armor(slot, weight, M.tier_depth(tier), found=False)))
+        base = weapon_base(f)
+        family, power = M.armor_grade(base, "shield" if slot == "shield" else weight, tier)
+        target = max(1, round(M.slot_armor(slot, weight, M.tier_depth(tier), found=False) * power))
         g.add(f"{name} (T{tier})", f, s, "ArmorPoints", target)
+        needs = M.requirements(family, tier, power)
+        _add_requirements(g, f"{name} (T{tier})", f, s, needs)
+        if element := P.RESISTANCE["bases"].get(base):
+            g.add(f"{name} (T{tier})", f, s, "ResistedElement", R.csharp_enum("DamageElement").index(element))
+            g.add(f"{name} (T{tier})", f, s, "BaseResistance", round(P.RESISTANCE["base_per_tier"] * (tier - 1), 2))
         if slot == "body":
             g.add(f"{name} (T{tier})", f, s, "SpeedModifier", P.GEAR["weight"][weight]["speed"])
             g.add(f"{name} (T{tier})", f, s, "DodgeDistanceModifier", P.GEAR["weight"][weight]["dodge"])
-        g.rows.append([name, slot, "" if slot == "shield" else weight, tier, f.get(s, "ArmorPoints"), target])
+        g.rows.append([name, slot, "" if slot == "shield" else weight, tier, f.get(s, "ArmorPoints"), target, _shown_needs(needs)])
     return g
 
 
@@ -746,6 +835,20 @@ def _profile_values(cls: dict) -> dict:
             "CritChancePerDexterity": M._profile(cls, "crit_per_dex"),
             "StrengthPerLevel": growth["STR"], "DexterityPerLevel": growth["DEX"],
             "VitalityPerLevel": growth["VIT"], "IntelligencePerLevel": growth["INT"]}
+
+
+def _kit_misses(file: R.TextResource, section: R.Section, cls: dict) -> list[str]:
+    """The class's starting items that ask more than it has at level 1, with what each asks."""
+    misses = []
+    for ref in file.get(section, "StartingItems", []):
+        sf, slot = file.follow(ref)
+        item = sf.get(slot, "Item")
+        if isinstance(item, R.Ref):
+            itf, it = sf.follow(item)
+            needs = item_needs(itf, it)
+            if any(cls["attrs"][attr] < value for attr, value in needs.items()):
+                misses.append(f"{itf.get(it, 'Name') or itf.path.stem} ({_shown_needs(needs)})")
+    return misses
 
 
 def _kit_kinds(file: R.TextResource, section: R.Section) -> set[str]:
@@ -808,6 +911,10 @@ def classes(match=None) -> Group:
         pf, p = f.follow(f.get(s, "StatProfile"))
         for key, value in _profile_values(cls).items():
             g.add(f"{name} profile", pf, p, key, value)
+        if misses := _kit_misses(f, s, cls):
+            g.note(f"{name}: starts with gear it cannot handle: {', '.join(misses)}")
+        if gaps := _own_gear_gaps(f.get(s, "Id"), cls):
+            g.note(f"{name}: arrives at a tier without a ring of its attribute and handles none of its own: {', '.join(gaps)}")
         kinds = _kit_kinds(f, s)
         expected = {cls.get("starter", cls["weapon"])} | ({cls["opener"]} if "opener" in cls else set())
         if not expected <= kinds:

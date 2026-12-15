@@ -24,6 +24,17 @@ def realms() -> list[dict]:
     return found
 
 
+def gatekeeper_scene(realm: int) -> str | None:
+    """The scene of the gatekeeper ending `realm` (from 1), as its encounter catalog spawns it (`GatekeeperScene`)."""
+    r = realms()[realm - 1]
+    ref = r["file"].get(r["section"], "Encounters")
+    if not isinstance(ref, R.Ref):
+        return None
+    ef, es = r["file"].follow(ref)
+    scene = ef.get(es, "GatekeeperScene")
+    return ef.ext_path(scene.id) if isinstance(scene, R.Ref) else None
+
+
 def tier_bands() -> list[tuple[int, int]]:
     """
     Depths each gear tier drops at, as the game derives them from the world atlas (`WorldAtlas.GearBand`): a realm's

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "Polar Bear Hood",
+  "backend": "procedural",
+  "builder": "kaykit_headgear",
+  "design": {
+    "prefab": "barbarian_hat"
+  },
+  "color_mode": "character",
+  "colors": {
+    "kay_barbarian_07": [
+      226,
+      218,
+      196
+    ]
+  },
+  "materials": {},
+  "crease": 50,
+  "placement": {
+    "pivot": "authored"
+  },
+  "budget": {
+    "triangles": 1000,
+    "materials": 6
+  },
+  "export": {
+    "glb": "res://assets/custom-items/armor/helmet/polar_bear_hood.glb"
+  },
+  "topology": "authored_assembly",
+  "provenance": {
+    "kind": "recolor",
+    "base": "headgear/bear_hood",
+    "quality_notes": "KayKit's bear-head hood recolored as a polar bear: cream pelt; eyes, nose and fangs keep KayKit's colors."
+  }
+}

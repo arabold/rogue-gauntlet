@@ -6,6 +6,6 @@
 script = ExtResource("1_profile")
 ManaPerIntelligence = 4.0
 StrengthPerLevel = 0.45
-DexterityPerLevel = 0.15
+DexterityPerLevel = 0.1
 IntelligencePerLevel = 0.15
 metadata/_custom_type_script = ExtResource("1_profile")

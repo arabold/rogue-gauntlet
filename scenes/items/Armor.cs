@@ -35,16 +35,22 @@ public partial class Armor : EquipableItem
 	/// </summary>
 	[Export] public string[] HiddenModelParts { get; set => SetValue(ref field, value ?? []); } = [];
 	/// <summary>
-	/// Strength required to wear this armor effectively.
-	/// </summary>
-	[Export] public int RequiredStrength { get; protected set => SetValue(ref field, value); } = 0;
-	/// <summary>
 	/// Authored armor bonus at quality scale 1. Stacks up with other items' armor bonus; the wearer gets
 	/// <see cref="ScaledArmorPoints"/>.
 	/// </summary>
 	[Export] public int ArmorPoints { get; set => SetValue(ref field, value); } = 0;
 	/// <summary>Armor bonus after quality scaling, rounded to whole points.</summary>
 	public int ScaledArmorPoints => (int)ScaleWhole(ArmorPoints);
+	/// <summary>
+	/// The element this piece's own material resists (a polar bear's pelt frost, <see cref="DamageElement.Water"/>), by
+	/// <see cref="BaseResistance"/>. Physical damage and arcane resist nothing (<see cref="ResistanceRules"/>).
+	/// </summary>
+	[Export] public DamageElement ResistedElement { get; set => SetValue(ref field, value); } = DamageElement.None;
+	/// <summary>
+	/// The piece's own resistance to <see cref="ResistedElement"/>, a fraction like a resistance affix's, which adds to it.
+	/// Part of the base, so quality does not scale it and it shows as soon as the item's stats are known.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,0.5,0.05")] public float BaseResistance { get; set => SetValue(ref field, value); }
 	/// <summary>
 	/// Speed modifier for this armor. Quality does not scale it.
 	/// </summary>
@@ -59,5 +65,7 @@ public partial class Armor : EquipableItem
 		// value of 0.9 becomes a -10% percent modifier.
 		yield return new StatModifier { Stat = StatType.Speed, Op = ModifierOp.Percent, Value = SpeedModifier - 1f };
 		yield return new StatModifier { Stat = StatType.DodgeDistance, Op = ModifierOp.Percent, Value = DodgeDistanceModifier - 1f };
+		if (BaseResistance != 0 && ResistanceRules.Stat(ResistedElement) is { } resistance)
+			yield return new StatModifier { Stat = resistance, Op = ModifierOp.Flat, Value = BaseResistance };
 	}
 }
