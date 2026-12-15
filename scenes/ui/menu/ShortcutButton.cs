@@ -9,6 +9,6 @@ public partial class ShortcutButton : Button
 	{
 		Hint.ActionBinding = action;
 		Hint.UseGamepad = KeyBinding.GamepadActive;
-		Hint.Visible = KeyBinding.GamepadActive || !UiScale.TouchEnabled;
+		Hint.Visible = KeyBinding.HintsShown;
 	}
 }

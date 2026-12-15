@@ -78,12 +78,13 @@ public class RunMenuNotesAndLayoutTest
 				new StatModifier { Stat = StatType.FireResistance, Value = .15f },
 				new StatModifier { Stat = StatType.AirResistance, Value = -.1f }
 			]);
-			AssertString(tab.FireResistance.Text).IsEqual("15%");
-			AssertString(tab.WaterResistance.Text).IsEqual("0%");
-			AssertString(tab.EarthResistance.Text).IsEqual("0%");
-			AssertString(tab.AirResistance.Text).IsEqual("-10%");
+			string Resistance(DamageElement element) => tab.Resistances.Single(readout => readout.Element == element).ValueLabel.Text;
+			AssertString(Resistance(DamageElement.Fire)).IsEqual("15%");
+			AssertString(Resistance(DamageElement.Water)).IsEqual("0%");
+			AssertString(Resistance(DamageElement.Earth)).IsEqual("0%");
+			AssertString(Resistance(DamageElement.Air)).IsEqual("-10%");
 			harness.Player.Stats.RemoveModifiersFrom(source);
-			AssertString(tab.FireResistance.Text).IsEqual("0%");
+			AssertString(Resistance(DamageElement.Fire)).IsEqual("0%");
 			Vector2 quick = tab.QuickRow.GlobalPosition;
 			Vector2 start = tab.Grid.GetChild<ItemSlotPanel>(11).GetGlobalRect().GetCenter();
 			tab._Input(new InputEventScreenTouch { Index = 0, Position = start, Pressed = true });

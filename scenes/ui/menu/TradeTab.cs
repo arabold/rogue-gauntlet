@@ -20,8 +20,6 @@ public abstract partial class TradeTab : ItemGridTab
 	protected ShopQuote One { get; private set; }
 	protected ShopQuote Stack { get; private set; }
 
-	protected override bool FocusOnHover => false;
-
 	protected override void Choose(ItemSlotPanel panel)
 	{
 		if (!Dragged && Selected != panel) Select(panel);

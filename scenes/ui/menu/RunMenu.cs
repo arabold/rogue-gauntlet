@@ -145,7 +145,7 @@ public partial class RunMenu : Control
 
 	private void UpdateShortcuts()
 	{
-		bool show = KeyBinding.GamepadActive || !UiScale.TouchEnabled;
+		bool show = KeyBinding.HintsShown;
 		PreviousKey.Visible = NextKey.Visible = show;
 		CloseButton.ShowShortcut(KeyBinding.GamepadActive ? CancelAction : PauseAction);
 		PreviousKey.UseGamepad = NextKey.UseGamepad = KeyBinding.GamepadActive;

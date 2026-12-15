@@ -40,7 +40,6 @@ public partial class ItemSlotPanel : PanelContainer
 	private Item _observedItem;
 	private bool _isPointedAt;
 
-	public bool FocusOnHover { get; set; } = true;
 	public bool IsEquipped { get; private set; }
 	public InventoryItemSlot Slot { get; private set; }
 
@@ -58,13 +57,9 @@ public partial class ItemSlotPanel : PanelContainer
 				EmitSignalItemSelected(this);
 			}
 		};
-		// Pointing at a slot focuses it, so pointer and keys always agree on which item is being looked at. The
-		// focused item comes alive; every other slot stays a still, render-once icon.
-		_button.MouseEntered += () =>
-		{
-			SetPointedAt(true);
-			if (FocusOnHover && !_button.Disabled && _button.FocusMode != FocusModeEnum.None) { _button.GrabFocus(); }
-		};
+		// Pointing at a slot only lights it; a click or the keys select it. The focused item comes alive; every other
+		// slot stays a still, render-once icon.
+		_button.MouseEntered += () => SetPointedAt(true);
 		_button.MouseExited += () => SetPointedAt(false);
 		_button.FocusEntered += () => { OnFocusChanged(); EmitSignalItemHighlighted(this); };
 		_button.FocusExited += OnFocusChanged;
@@ -110,9 +105,8 @@ public partial class ItemSlotPanel : PanelContainer
 			field = value;
 			if (Engine.IsEditorHint()) return;
 			CacheNodes();
+			// Empty niches stay out of keyboard navigation, but a click on one still clears the inspection.
 			_button.FocusMode = value ? FocusModeEnum.All : FocusModeEnum.None;
-			// Empty inventory slots clear inspection on click but stay out of keyboard navigation.
-			_button.MouseFilter = value || !FocusOnHover ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
 		}
 	} = true;
 

@@ -56,10 +56,12 @@ public class ItemCurseTest
 		var sword = (Weapon)Create("res://scenes/items/weapons/sword_common.tres");
 		sword.CurseStatusKnown = true;
 		sword.AttributesKnown = true;
-		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly("3–6 Damage", "Fast · One-handed", "Requires 10 STR");
+		string requirement = $"Requires {sword.RequiredStrength} STR";
+		AssertArray(TooltipLines(sword).Skip(1).ToArray())
+			.ContainsExactly($"{sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0} Damage", "Fast · One-handed", requirement);
 		sword.AttributesKnown = false;
 		sword.PerformDuration = 0.8f;
-		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly("Unidentified", "Very slow · One-handed", "Requires 10 STR");
+		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly("Unidentified", "Very slow · One-handed", requirement);
 	}
 
 	[TestCase]

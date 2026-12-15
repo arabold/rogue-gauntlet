@@ -9,6 +9,7 @@
 
 [ext_resource type="PackedScene" uid="uid://c6oltejkpt4a0" path="res://scenes/ui/action_container.tscn" id="3_quick"]
 
+[ext_resource type="Script" path="res://scenes/ui/menu/ResistanceReadout.cs" id="resistance"]
 [ext_resource type="Texture2D" uid="uid://x0ncndhw857h" path="res://scenes/items/bolts/icons/fire.svg" id="icon_fire"]
 [ext_resource type="Texture2D" uid="uid://dnof6iwn05wk5" path="res://scenes/items/bolts/icons/frost.svg" id="icon_frost"]
 [ext_resource type="Texture2D" uid="uid://b4khqxkvfsj74" path="res://scenes/magic/badges/earth.svg" id="icon_earth"]
@@ -19,7 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_list.tscn" id="list"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_inspector.tscn" id="inspector"]
 
-[node name="Inventory" type="Control" node_paths=PackedStringArray("Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "FireIcon", "FireResistance", "WaterIcon", "WaterResistance", "EarthIcon", "EarthResistance", "AirIcon", "AirResistance", "Grid", "CountLabel", "QuickRow", "ItemPreview", "NameLabel", "QuantityLabel", "Details", "HeroView", "Inspector", "Actions", "PackScroll")]
+[node name="Inventory" type="Control" node_paths=PackedStringArray("Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "Resistances", "Grid", "CountLabel", "QuickRow", "ItemPreview", "NameLabel", "QuantityLabel", "Details", "HeroView", "Inspector", "Actions", "PackScroll")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,14 +38,7 @@ Intelligence = NodePath("Columns/HeroView/Readouts/Attributes/Intelligence")
 DamageLabel = NodePath("Columns/HeroView/Readouts/Stats/DamageLabel")
 ArmorLabel = NodePath("Columns/HeroView/Readouts/Stats/ArmorLabel")
 CritLabel = NodePath("Columns/HeroView/Readouts/Stats/CritLabel")
-FireIcon = NodePath("Columns/HeroView/Resistances/Fire/Icon")
-FireResistance = NodePath("Columns/HeroView/Resistances/Fire/Resistance")
-WaterIcon = NodePath("Columns/HeroView/Resistances/Water/Icon")
-WaterResistance = NodePath("Columns/HeroView/Resistances/Water/Resistance")
-EarthIcon = NodePath("Columns/HeroView/Resistances/Earth/Icon")
-EarthResistance = NodePath("Columns/HeroView/Resistances/Earth/Resistance")
-AirIcon = NodePath("Columns/HeroView/Resistances/Air/Icon")
-AirResistance = NodePath("Columns/HeroView/Resistances/Air/Resistance")
+Resistances = [NodePath("Columns/HeroView/Resistances/Fire"), NodePath("Columns/HeroView/Resistances/Water"), NodePath("Columns/HeroView/Resistances/Earth"), NodePath("Columns/HeroView/Resistances/Air")]
 Grid = NodePath("Columns/Items/Scroll/Padding/Grid")
 SlotScene = ExtResource("2_slot")
 CountLabel = NodePath("Columns/Items/Heading/CountLabel")
@@ -254,12 +248,16 @@ layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 
-[node name="Fire" type="HBoxContainer" parent="Columns/HeroView/Resistances"]
+[node name="Fire" type="HBoxContainer" parent="Columns/HeroView/Resistances" node_paths=PackedStringArray("Icon", "ValueLabel")]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 12
+script = ExtResource("resistance")
+Element = 1
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Resistance")
 
 [node name="Icon" type="TextureRect" parent="Columns/HeroView/Resistances/Fire"]
 custom_minimum_size = Vector2(48, 48)
@@ -274,12 +272,16 @@ layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = "0%"
 
-[node name="Water" type="HBoxContainer" parent="Columns/HeroView/Resistances"]
+[node name="Water" type="HBoxContainer" parent="Columns/HeroView/Resistances" node_paths=PackedStringArray("Icon", "ValueLabel")]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 12
+script = ExtResource("resistance")
+Element = 4
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Resistance")
 
 [node name="Icon" type="TextureRect" parent="Columns/HeroView/Resistances/Water"]
 custom_minimum_size = Vector2(48, 48)
@@ -294,12 +296,16 @@ layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = "0%"
 
-[node name="Earth" type="HBoxContainer" parent="Columns/HeroView/Resistances"]
+[node name="Earth" type="HBoxContainer" parent="Columns/HeroView/Resistances" node_paths=PackedStringArray("Icon", "ValueLabel")]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 12
+script = ExtResource("resistance")
+Element = 2
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Resistance")
 
 [node name="Icon" type="TextureRect" parent="Columns/HeroView/Resistances/Earth"]
 custom_minimum_size = Vector2(48, 48)
@@ -314,12 +320,16 @@ layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = "0%"
 
-[node name="Air" type="HBoxContainer" parent="Columns/HeroView/Resistances"]
+[node name="Air" type="HBoxContainer" parent="Columns/HeroView/Resistances" node_paths=PackedStringArray("Icon", "ValueLabel")]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 alignment = 1
 theme_override_constants/separation = 12
+script = ExtResource("resistance")
+Element = 3
+Icon = NodePath("Icon")
+ValueLabel = NodePath("Resistance")
 
 [node name="Icon" type="TextureRect" parent="Columns/HeroView/Resistances/Air"]
 custom_minimum_size = Vector2(48, 48)
