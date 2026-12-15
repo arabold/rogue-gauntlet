@@ -203,6 +203,19 @@ class TextResource:
         self._reparse()
         return True
 
+    def unset(self, section: Section, key: str) -> bool:
+        """Remove a one-line property, leaving it at its default; returns whether the file changed."""
+        section = self._current(section)
+        if key not in section.props:
+            return False
+        start, end, _ = section.props[key]
+        if end != start:
+            raise ValueError(f"{self.path}: cannot remove multi-line property {key}")
+        del self.lines[start]
+        self.dirty = True
+        self._reparse()
+        return True
+
     def _current(self, section: Section) -> Section:
         """The live section matching one parsed before earlier edits moved its lines; scene nodes match by name and parent."""
         def key(s: Section):
@@ -299,6 +312,13 @@ def _csharp_enums() -> dict[str, list[str]]:
 def monster_definitions() -> list[Path]:
     """Every monster definition outside the templates, in path order."""
     return [path for path in sorted(ROOT.glob("scenes/enemies/*/*_definition.tres")) if "templates" not in path.parts]
+
+
+def definition_of(scene: str):
+    """The monster definition a scene's root saves, which is what the game reads: (file, section), or None."""
+    f = load(scene)
+    ref = f.get(f.root, "Definition")
+    return f.follow(ref) if isinstance(ref, Ref) else None
 
 
 def csharp_enum(name: str) -> list[str]:

@@ -10,9 +10,9 @@
 
 [resource]
 script = ExtResource("2_swordrare")
-RequiredStrength = 15
-DamageMin = 4.0
-DamageMax = 10.0
+RequiredStrength = 18
+DamageMin = 5
+DamageMax = 11
 AttackStyle = &"sword.1h.slash"
 Grip = ExtResource("weapon_grip")
 MeleeContact = ExtResource("melee_contact")
@@ -24,4 +24,5 @@ Tier = 4
 Name = "Royal Sword"
 Scene = ExtResource("1_swordrare")
 Value = 800
+PoiseDamage = 11.0
 metadata/_custom_type_script = ExtResource("2_swordrare")

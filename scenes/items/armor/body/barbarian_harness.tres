@@ -17,4 +17,5 @@ RollTable = ExtResource("roll_table")
 Name = "Barbarian Harness"
 Scene = ExtResource("scene")
 Value = 200
+RequiredStrength = 6
 metadata/_custom_type_script = ExtResource("script")

@@ -9,7 +9,6 @@
 [resource]
 script = ExtResource("2_5qbun")
 ProjectileSpeed = 24.0
-RequiredStrength = 10
 DamageMin = 4.0
 DamageMax = 9.0
 IsTwoHanded = true
@@ -24,4 +23,5 @@ Tier = 2
 Name = "Spiked Crossbow"
 Scene = ExtResource("1_ykv4r")
 Value = 400
+RequiredDexterity = 14
 metadata/_custom_type_script = ExtResource("2_5qbun")

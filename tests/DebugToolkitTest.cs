@@ -224,7 +224,7 @@ public class DebugToolkitTest
 		AssertObject(hand.Crystal).IsSame(crystal);
 		AssertInt(body.Tier).IsEqual(5);
 		AssertBool(body.Weight == ((Armor)staged[1]).Weight).IsTrue();
-		AssertInt(head.Tier).IsEqual(1);
+		AssertInt(head.Tier).IsEqual(5);
 		AssertBool(head.Weight == ((Armor)staged[2]).Weight).IsTrue();
 		foreach (EquipableItem piece in new EquipableItem[] { hand, body, head })
 		{

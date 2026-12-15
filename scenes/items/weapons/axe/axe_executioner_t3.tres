@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_dmg6x"]
+[ext_resource type="PackedScene" path="res://scenes/items/weapons/axe/axe_executioner.tscn" id="1_scene"]
+[ext_resource type="Script" uid="uid://bb7ire18vxwkm" path="res://scenes/items/Weapon.cs" id="2_script"]
+[ext_resource type="Resource" uid="uid://cw8dkye567w1v" path="res://scenes/attacks/melee_profiles/chop_1h.tres" id="melee_contact"]
+[ext_resource type="Resource" uid="uid://kn16y0olmcsj" path="res://scenes/attacks/combos/axe_1h.tres" id="primary_combo"]
+[ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
+[ext_resource type="Resource" uid="uid://dje3ssta7fuya" path="res://scenes/items/grips/kaykit_melee.tres" id="weapon_grip"]
+
+[resource]
+script = ExtResource("2_script")
+DamageMin = 4
+DamageMax = 10
+AttackStyle = &"axe.1h.chop"
+Grip = ExtResource("weapon_grip")
+MeleeContact = ExtResource("melee_contact")
+PrimaryCombo = ExtResource("primary_combo")
+PerformDuration = 0.61
+PoiseDamage = 13.5
+SecondaryPerformDuration = 1.25
+ValidSlots = 768
+RollTable = ExtResource("roll_table")
+Tier = 3
+Name = "Executioner's Gilded Hatchet"
+Scene = ExtResource("1_scene")
+Value = 600
+RequiredStrength = 17
+metadata/_custom_type_script = ExtResource("2_script")

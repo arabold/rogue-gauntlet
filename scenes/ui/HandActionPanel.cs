@@ -179,7 +179,7 @@ public partial class HandActionPanel : RoundSlot
 	private void RefreshAvailability(IPlayerAction action, InventoryItemSlot bolts)
 	{
 		bool dead = _player?.IsDead == true;
-		bool affordable = CanAfford(action, _player?.ManaComponent);
+		bool affordable = CanAfford(action, _player);
 		if (Hand == EquipmentSlot.WeaponHand)
 		{
 			if (Icon != null) Icon.Modulate = dead ? DimmedColor : Colors.White;

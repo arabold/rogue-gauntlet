@@ -7,7 +7,7 @@
 
 [resource]
 script = ExtResource("script")
-RequiredStrength = 12
+RequiredStrength = 9
 ArmorPoints = 3
 SpeedModifier = 0.9
 ValidSlots = 512
@@ -16,4 +16,6 @@ Tier = 2
 Name = "Wooden Guard Scutum"
 Scene = ExtResource("scene")
 Value = 400
+ResistedElement = 2
+BaseResistance = 0.05
 metadata/_custom_type_script = ExtResource("script")

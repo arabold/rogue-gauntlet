@@ -7,7 +7,7 @@
 
 [resource]
 script = ExtResource("2_shieldrare")
-RequiredStrength = 16
+RequiredStrength = 18
 ArmorPoints = 4
 SpeedModifier = 0.95
 ValidSlots = 512

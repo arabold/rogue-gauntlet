@@ -18,4 +18,5 @@ Tier = 3
 Name = "Scale Mail"
 Scene = ExtResource("scene")
 Value = 600
+RequiredStrength = 12
 metadata/_custom_type_script = ExtResource("script")

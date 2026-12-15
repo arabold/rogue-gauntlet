@@ -16,4 +16,6 @@ Tier = 4
 Name = "Heroic Sun Shield"
 Scene = ExtResource("scene")
 Value = 800
+ResistedElement = 1
+BaseResistance = 0.15
 metadata/_custom_type_script = ExtResource("script")

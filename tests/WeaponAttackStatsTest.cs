@@ -19,7 +19,13 @@ public class WeaponAttackStatsTest
 	private const string Sword = "res://scenes/items/weapons/longsword.tres";
 	private const string Dagger = "res://scenes/items/weapons/dagger.tres";
 
-	private static Weapon Create(string path) => (Weapon)ItemFactory.Create(TestFactories.Load<Item>(path));
+	/// <summary>A fresh weapon asking nothing, so damage resolves in full (EquipmentRequirementTest covers the penalty).</summary>
+	private static Weapon Create(string path)
+	{
+		var weapon = (Weapon)ItemFactory.Create(TestFactories.Load<Item>(path));
+		weapon.RequiredStrength = weapon.RequiredDexterity = weapon.RequiredIntelligence = 0;
+		return weapon;
+	}
 
 	[TestCase]
 	public void WornWeaponDamageCountsOnlyForItsOwnAttacks()

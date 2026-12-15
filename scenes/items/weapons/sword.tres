@@ -10,7 +10,7 @@
 
 [resource]
 script = ExtResource("2_e51uk")
-RequiredStrength = 10
+RequiredStrength = 9
 DamageMin = 2.0
 DamageMax = 5.0
 AttackStyle = &"sword.1h.slash"

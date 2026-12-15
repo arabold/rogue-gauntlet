@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("script")
 RequiredStrength = 21
-ArmorPoints = 6
+ArmorPoints = 5
 SpeedModifier = 0.95
 ValidSlots = 512
 RollTable = ExtResource("roll_table")
@@ -16,4 +16,6 @@ Tier = 5
 Name = "Dragonscale Shield"
 Scene = ExtResource("scene")
 Value = 1000
+ResistedElement = 1
+BaseResistance = 0.2
 metadata/_custom_type_script = ExtResource("script")
