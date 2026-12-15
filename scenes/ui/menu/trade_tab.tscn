@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_list.tscn" id="list"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_inspector.tscn" id="inspector"]
-[ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="shortcut"]
 
 [node name="Trade" type="Control"]
 layout_mode = 3
@@ -30,8 +29,10 @@ theme_override_constants/separation = 80
 [node name="Items" parent="Columns" instance=ExtResource("list")]
 layout_mode = 2
 
-[node name="Selected" parent="Columns" instance=ExtResource("inspector")]
+[node name="Selected" parent="Columns" node_paths=PackedStringArray("Actions") instance=ExtResource("inspector")]
 layout_mode = 2
+Actions = NodePath("Actions")
+ButtonSize = Vector2(620, 92)
 
 [node name="PriceLabel" type="Label" parent="Columns/Selected"]
 custom_minimum_size = Vector2(0, 196)
@@ -47,12 +48,3 @@ size_flags_horizontal = 4
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
-
-[node name="Single" parent="Columns/Selected/Actions" instance=ExtResource("shortcut")]
-custom_minimum_size = Vector2(620, 92)
-layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-
-[node name="Stack" parent="Columns/Selected/Actions" instance=ExtResource("shortcut")]
-custom_minimum_size = Vector2(620, 92)
-layout_mode = 2

@@ -411,7 +411,7 @@ public partial class Inventory : Resource
 	}
 
 	/// <summary>The equipment slots <paramref name="entry"/> is worn in.</summary>
-	private System.Collections.Generic.IEnumerable<EquipmentSlot> SlotsOf(InventoryItemSlot entry) =>
+	public System.Collections.Generic.IEnumerable<EquipmentSlot> SlotsOf(InventoryItemSlot entry) =>
 		EquippedItems.Where(pair => pair.Value == entry).Select(pair => pair.Key);
 
 	/// <summary>The sticky-curse rule: emptying these slots fails, naming the first cursed occupant, or succeeds.</summary>

@@ -1,10 +1,19 @@
 [gd_scene format=3]
 
-[node name="Items" type="VBoxContainer"]
+[ext_resource type="Script" uid="uid://datcd8c2aoi8i" path="res://scenes/ui/menu/ItemListView.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c03l8q524arxf" path="res://scenes/ui/item_slot_panel.tscn" id="2_slot"]
+
+[node name="Items" type="VBoxContainer" node_paths=PackedStringArray("Title", "CountLabel", "Scroll", "Grid")]
 custom_minimum_size = Vector2(652, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
+script = ExtResource("1_script")
+Title = NodePath("Heading/Title")
+CountLabel = NodePath("Heading/CountLabel")
+Scroll = NodePath("Scroll")
+Grid = NodePath("Scroll/Padding/Grid")
+SlotScene = ExtResource("2_slot")
 
 [node name="Heading" type="HBoxContainer" parent="."]
 layout_mode = 2

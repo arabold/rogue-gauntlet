@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/trade_tab.tscn" id="10_trade"]
 [ext_resource type="Script" uid="uid://b6w8clbl7nwd" path="res://scenes/ui/menu/BuyTab.cs" id="11_buy"]
 [ext_resource type="Script" uid="uid://cmss3qggrausb" path="res://scenes/ui/menu/SellTab.cs" id="12_sell"]
-[ext_resource type="PackedScene" uid="uid://c03l8q524arxf" path="res://scenes/ui/item_slot_panel.tscn" id="13_slot"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="shortcut"]
 
@@ -67,37 +66,21 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
-[node name="Buy" parent="Pages" node_paths=PackedStringArray("Grid", "TitleLabel", "CountLabel", "ItemPreview", "NameLabel", "QuantityLabel", "PriceLabel", "Details", "PackScroll", "Actions") instance=ExtResource("10_trade")]
+[node name="Buy" parent="Pages" node_paths=PackedStringArray("List", "Inspector", "PriceLabel") instance=ExtResource("10_trade")]
 visible = false
 layout_mode = 1
 script = ExtResource("11_buy")
-Grid = NodePath("Columns/Items/Scroll/Padding/Grid")
-PackScroll = NodePath("Columns/Items/Scroll")
-Actions = NodePath("Columns/Selected/Actions")
-TitleLabel = NodePath("Columns/Items/Heading/Title")
-CountLabel = NodePath("Columns/Items/Heading/CountLabel")
-SlotScene = ExtResource("13_slot")
-ItemPreview = NodePath("Columns/Selected/ItemView/Viewport/Preview")
-NameLabel = NodePath("Columns/Selected/Info/NameClip/Name/NameLabel")
-QuantityLabel = NodePath("Columns/Selected/Info/NameClip/Name/QuantityLabel")
+List = NodePath("Columns/Items")
+Inspector = NodePath("Columns/Selected")
 PriceLabel = NodePath("Columns/Selected/PriceLabel")
-Details = NodePath("Columns/Selected/Info/DetailsClip/Details")
 
-[node name="Sell" parent="Pages" node_paths=PackedStringArray("Grid", "TitleLabel", "CountLabel", "ItemPreview", "NameLabel", "QuantityLabel", "PriceLabel", "Details", "PackScroll", "Actions") instance=ExtResource("10_trade")]
+[node name="Sell" parent="Pages" node_paths=PackedStringArray("List", "Inspector", "PriceLabel") instance=ExtResource("10_trade")]
 visible = false
 layout_mode = 1
 script = ExtResource("12_sell")
-Grid = NodePath("Columns/Items/Scroll/Padding/Grid")
-PackScroll = NodePath("Columns/Items/Scroll")
-Actions = NodePath("Columns/Selected/Actions")
-TitleLabel = NodePath("Columns/Items/Heading/Title")
-CountLabel = NodePath("Columns/Items/Heading/CountLabel")
-SlotScene = ExtResource("13_slot")
-ItemPreview = NodePath("Columns/Selected/ItemView/Viewport/Preview")
-NameLabel = NodePath("Columns/Selected/Info/NameClip/Name/NameLabel")
-QuantityLabel = NodePath("Columns/Selected/Info/NameClip/Name/QuantityLabel")
+List = NodePath("Columns/Items")
+Inspector = NodePath("Columns/Selected")
 PriceLabel = NodePath("Columns/Selected/PriceLabel")
-Details = NodePath("Columns/Selected/Info/DetailsClip/Details")
 
 [node name="Header" type="NinePatchRect" parent="."]
 layout_mode = 1

@@ -9,7 +9,6 @@ using System.Collections.Generic;
 /// </summary>
 public abstract partial class TradeTab : ItemGridTab
 {
-	[Export] public Label TitleLabel { get; set; }
 	/// <summary>Explains a blocked trade in place of the priced action buttons.</summary>
 	[Export] public Label PriceLabel { get; set; }
 
@@ -20,9 +19,10 @@ public abstract partial class TradeTab : ItemGridTab
 	protected ShopQuote One { get; private set; }
 	protected ShopQuote Stack { get; private set; }
 
+	/// <summary>A click or the accept key on a niche only selects it; an empty niche of the pack is no selection.</summary>
 	protected override void Choose(ItemSlotPanel panel)
 	{
-		if (!Dragged && Selected != panel) Select(panel);
+		if (panel.Slot != null && Selected != panel) Select(panel);
 	}
 
 	/// <summary>"Buy" or "Sell": the verb of the tab's prompts.</summary>
@@ -30,7 +30,7 @@ public abstract partial class TradeTab : ItemGridTab
 	/// <summary>The banner's line once a trade went through.</summary>
 	protected abstract string Receipt { get; }
 	protected abstract string Title { get; }
-	/// <summary>Fills the grid and its count.</summary>
+	/// <summary>Fills the list and its count.</summary>
 	protected abstract void Fill();
 	/// <summary>The quotes for the item in niche <paramref name="index"/>; default for an empty niche.</summary>
 	protected abstract (ShopQuote One, ShopQuote Stack) Quote(int index);
@@ -95,7 +95,7 @@ public abstract partial class TradeTab : ItemGridTab
 		base.Describe();
 		PriceLabel.Text = One.IsAvailable ? "" : One.Describe();
 		PriceLabel.Visible = PriceLabel.Text.Length > 0;
-		Actions.Visible = !PriceLabel.Visible;
+		Inspector.Actions.Visible = !PriceLabel.Visible;
 		EmitSignalPromptsChanged();
 	}
 
@@ -107,7 +107,7 @@ public abstract partial class TradeTab : ItemGridTab
 		}
 
 		Fill();
-		TitleLabel.Text = Title;
+		List.Title.Text = Title;
 		KeepSelection();
 		Describe();
 	}

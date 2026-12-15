@@ -23,8 +23,7 @@ public class RunMenuNotesAndLayoutTest
 	{
 		using ISceneRunner runner = TestFactories.LoadCombatHarness();
 		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
-		var menu = TestFactories.AddToSceneTree(
-			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
+		var menu = TestFactories.AddRunMenu();
 		menu.Open(harness.Player, RunMenuPage.Inventory);
 		var quick = menu.InventoryTab.QuickRow.GetChildren().OfType<ActionContainer>().First().Shortcut;
 		try
@@ -34,8 +33,8 @@ public class RunMenuNotesAndLayoutTest
 			AssertBool(quick.Visible).IsFalse();
 			AssertString(menu.CloseButton.Hint.ActionBinding).IsEqual("ui_cancel");
 			AssertBool(menu.CloseButton.Hint.UseGamepad).IsTrue();
-			menu.InventoryTab.Grid.GetChild<ItemSlotPanel>(0).FocusSlot();
-			var primary = menu.InventoryTab.Actions.GetChild<ShortcutButton>(0);
+			menu.InventoryTab.List.Panel(0).FocusSlot();
+			var primary = menu.InventoryTab.Inspector.Actions.GetChild<ShortcutButton>(0);
 			AssertBool(primary.Hint.UseGamepad).IsTrue();
 			AssertString(primary.Hint.ActionBinding).IsEqual("ui_accept");
 
@@ -58,8 +57,7 @@ public class RunMenuNotesAndLayoutTest
 	{
 		using ISceneRunner runner = TestFactories.LoadCombatHarness();
 		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
-		var menu = TestFactories.AddToSceneTree(
-			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
+		var menu = TestFactories.AddRunMenu();
 		try
 		{
 			var inventory = harness.Player.Inventory;
@@ -86,35 +84,39 @@ public class RunMenuNotesAndLayoutTest
 			harness.Player.Stats.RemoveModifiersFrom(source);
 			AssertString(Resistance(DamageElement.Fire)).IsEqual("0%");
 			Vector2 quick = tab.QuickRow.GlobalPosition;
-			Vector2 start = tab.Grid.GetChild<ItemSlotPanel>(11).GetGlobalRect().GetCenter();
-			tab._Input(new InputEventScreenTouch { Index = 0, Position = start, Pressed = true });
+			ItemListView list = tab.List;
+			Vector2 start = list.Panel(11).GetGlobalRect().GetCenter();
+			list._Input(new InputEventScreenTouch { Index = 0, Position = start, Pressed = true });
 			Vector2 end = start - new Vector2(0, 120);
-			tab._Input(new InputEventScreenDrag { Index = 0, Position = end });
-			tab._Input(new InputEventScreenTouch { Index = 0, Position = end, Pressed = false });
-			AssertInt(tab.PackScroll.ScrollVertical).OverrideFailureMessage(
-				$"Swipe from {start} did not move {tab.Grid.GetGlobalRect()} in {tab.PackScroll.GetGlobalRect()}").IsGreater(0);
+			list._Input(new InputEventScreenDrag { Index = 0, Position = end });
+			list._Input(new InputEventScreenTouch { Index = 0, Position = end, Pressed = false });
+			AssertInt(list.Scroll.ScrollVertical).OverrideFailureMessage(
+				$"Swipe from {start} did not move {list.Grid.GetGlobalRect()} in {list.Scroll.GetGlobalRect()}").IsGreater(0);
 			AssertBool(tab.HeroView.IsVisibleInTree()).IsTrue();
 
-			var last = tab.Grid.GetChild<ItemSlotPanel>(32);
+			var last = list.Panel(32);
 			last.FocusSlot();
 			await TestFactories.AwaitPhysicsFrames(runner, 3);
 			AssertBool(tab.Inspector.IsVisibleInTree()).IsTrue();
-			AssertBool(tab.PackScroll.GetGlobalRect().Encloses(last.GetGlobalRect())).IsTrue();
+			AssertBool(list.Scroll.GetGlobalRect().Encloses(last.GetGlobalRect())).IsTrue();
 			AssertBool(tab.QuickRow.GlobalPosition.IsEqualApprox(quick)).IsTrue();
 			AssertBool(menu.ActionMenu.Visible).IsFalse();
 
-			Button ButtonFor(string text) => tab.Actions.GetChildren().OfType<Button>().First(b => b.Visible && b.Text == text);
+			Button ButtonFor(string text) => tab.Inspector.Actions.GetChildren().OfType<Button>().First(b => b.Visible && b.Text == text);
 			ButtonFor("Main Hand").EmitSignal(Button.SignalName.Pressed);
 			AssertObject(inventory.EquippedWeapon).IsSame(last.Slot.Item);
 			Click(last);
 			AssertBool(tab.HeroView.IsVisibleInTree()).IsTrue();
 			Click(last);
 			AssertBool(tab.Inspector.IsVisibleInTree()).IsTrue();
-			Click(tab.Grid.GetChild<ItemSlotPanel>(33));
+			Click(list.Panel(33));
 
+			// A press reaches the list and the tab, children before parents, before the niche reports the click.
 			void Click(ItemSlotPanel panel)
 			{
-				tab._Input(new InputEventMouseButton { Pressed = true, ButtonIndex = MouseButton.Left });
+				var press = new InputEventMouseButton { Pressed = true, ButtonIndex = MouseButton.Left };
+				list._Input(press);
+				tab._Input(press);
 				panel.FocusSlot();
 				panel.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, panel);
 			}
@@ -137,8 +139,7 @@ public class RunMenuNotesAndLayoutTest
 
 		using ISceneRunner runner = TestFactories.LoadCombatHarness();
 		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
-		RunMenu menu = TestFactories.AddToSceneTree(
-			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
+		RunMenu menu = TestFactories.AddRunMenu();
 		try
 		{
 			// The run's own tabs; a keeper's Buy and Sell tabs show only while trading.
@@ -169,8 +170,7 @@ public class RunMenuNotesAndLayoutTest
 	{
 		using ISceneRunner runner = TestFactories.LoadCombatHarness();
 		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
-		RunMenu menu = TestFactories.AddToSceneTree(
-			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
+		RunMenu menu = TestFactories.AddRunMenu();
 		try
 		{
 			var shortSword = (Weapon)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
@@ -208,7 +208,7 @@ public class RunMenuNotesAndLayoutTest
 			var nameClip = pack.GetNode<AutoScrollViewport>("Columns/Selected/Info/NameClip");
 			var detailsClip = pack.GetNode<AutoScrollViewport>("Columns/Selected/Info/DetailsClip");
 
-			ItemSlotPanel SlotFor(Item item) => pack.Grid.GetChildren().OfType<ItemSlotPanel>().First(p => p.Slot?.Item == item);
+			ItemSlotPanel SlotFor(Item item) => pack.List.Panels.First(p => p.Slot?.Item == item);
 
 			SlotFor(shortSword).FocusSlot();
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
@@ -228,7 +228,7 @@ public class RunMenuNotesAndLayoutTest
 			nameClip._Process(2.0);
 			detailsClip._Process(2.0);
 			AssertFloat(nameRow.Position.X).IsLess(0f);
-			AssertFloat(pack.Details.Position.Y).IsLess(0f);
+			AssertFloat(pack.Inspector.Details.Position.Y).IsLess(0f);
 		}
 		finally
 		{
@@ -262,8 +262,7 @@ public class RunMenuNotesAndLayoutTest
 			new LogEntry(LogChannel.Player, n.Message, (LogSeverity)n.Severity, LogCategory.General)));
 
 		var player = runner.Scene().GetTree().GetNodesInGroup("player").OfType<Player>().First();
-		RunMenu menu = TestFactories.AddToSceneTree(
-			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
+		RunMenu menu = TestFactories.AddRunMenu();
 		try
 		{
 			menu.Open(player, RunMenuPage.Notes);
@@ -292,8 +291,7 @@ public class RunMenuNotesAndLayoutTest
 
 		using ISceneRunner runner = TestFactories.LoadCombatHarness();
 		CombatHarness harness = await TestFactories.SettleCombatHarness(runner, 3);
-		RunMenu menu = TestFactories.AddToSceneTree(
-			TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>());
+		RunMenu menu = TestFactories.AddRunMenu();
 		try
 		{
 			menu.Open(harness.Player, RunMenuPage.Notes);

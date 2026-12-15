@@ -12,7 +12,6 @@ public partial class InventoryTab : ItemGridTab
 	/// <summary>The hero shown when the run has no class, as when the gameplay scene runs on its own.</summary>
 	[Export] public CharacterClass FallbackClass { get; set; }
 	[Export] public Control HeroView { get; set; }
-	[Export] public Control Inspector { get; set; }
 	[ExportGroup("Stats")]
 	[Export] public AttributeReadout Strength { get; set; }
 	[Export] public AttributeReadout Dexterity { get; set; }
@@ -26,14 +25,15 @@ public partial class InventoryTab : ItemGridTab
 	/// <summary>Holds the quick slots in order; clicking one gives it the selected item.</summary>
 	[Export] public Container QuickRow { get; set; }
 
-	[Signal] public delegate void QuickSlotsRequestedEventHandler(Control anchor);
-
 	private static readonly StringName[] QuickActions = ["quick_item_1", "quick_item_2", "quick_item_3", "quick_item_4"];
 	private static readonly StringName Left = "ui_left", Right = "ui_right", Up = "ui_up", Down = "ui_down";
-	public static readonly MenuPrompt QuickSlotPrompt = new("Quick Slot", QuickActions);
+	private static readonly MenuPrompt QuickSlotPrompt = new("Quick Slot", QuickActions);
 
-	/// <summary>The scroll waiting for the player to choose what it acts on; null outside such a choice.</summary>
-	private InventoryItemSlot _reading;
+	/// <summary>Two slots that take the same things; the player picks one by name.</summary>
+	private readonly record struct SlotPair(EquipmentSlot First, EquipmentSlot Second);
+
+	private static readonly SlotPair Hands = new(EquipmentSlot.WeaponHand, EquipmentSlot.ShieldHand);
+	private static readonly SlotPair[] Pairs = [Hands, new(EquipmentSlot.LeftRing, EquipmentSlot.RightRing)];
 
 	private static readonly Dictionary<EquipmentSlot, string> SlotNames = new()
 	{
@@ -45,6 +45,12 @@ public partial class InventoryTab : ItemGridTab
 		[EquipmentSlot.RightRing] = "Right Ring",
 		[EquipmentSlot.Neck] = "Amulet",
 	};
+
+	/// <summary>The scroll waiting for the player to choose what it acts on; null outside such a choice.</summary>
+	private InventoryItemSlot _reading;
+	/// <summary>What was inspected when the pointer went down: the pointer moves the focus on press, before the niche
+	/// reports the click on release.</summary>
+	private ItemSlotPanel _pressedSelection;
 
 	public override void _Ready()
 	{
@@ -85,7 +91,17 @@ public partial class InventoryTab : ItemGridTab
 	public override void FocusDefault()
 	{
 		GetViewport().GuiReleaseFocus();
-		PackScroll.ScrollVertical = 0;
+		List.Reset();
+	}
+
+	/// <summary>The D-pad navigates the pack, so only number keys assign quick slots here, and only their hints show.</summary>
+	public override void OnInputDeviceChanged()
+	{
+		foreach (ActionContainer slot in QuickRow.GetChildren().OfType<ActionContainer>())
+		{
+			slot.Shortcut.Visible = KeyBinding.HintsShown && !KeyBinding.GamepadActive;
+			slot.Shortcut.UseGamepad = false;
+		}
 	}
 
 	/// <summary>The first directional input enters the grid without preselecting an item on open.</summary>
@@ -98,10 +114,19 @@ public partial class InventoryTab : ItemGridTab
 		GetViewport().SetInputAsHandled();
 	}
 
-	// Pointer presses only inspect. A scroll target is chosen directly.
+	public override void _Input(InputEvent input)
+	{
+		if (Player == null) return;
+		if (input is InputEventMouseButton { Pressed: true }) _pressedSelection = Selected;
+		else if (input is InputEventKey { Pressed: true } or InputEventJoypadButton { Pressed: true }) _pressedSelection = null;
+	}
+
+	/// <summary>
+	/// A click or the accept key on a niche inspects its item; on the item already inspected, or on an empty niche, it
+	/// goes back to the hero. While a scroll waits for its target, it reads the scroll on the niche's item.
+	/// </summary>
 	protected override void Choose(ItemSlotPanel panel)
 	{
-		if (Dragged) return;
 		if (_reading == null && (panel.Slot == null || panel == _pressedSelection))
 		{
 			ShowHero();
@@ -109,15 +134,6 @@ public partial class InventoryTab : ItemGridTab
 		}
 		if (Selected != panel) Select(panel);
 		if (_reading != null) Invoke(Accept);
-	}
-
-	// Focus changes on pointer down, before the button reports the click on release.
-	private ItemSlotPanel _pressedSelection;
-	public override void _Input(InputEvent input)
-	{
-		if (input is InputEventMouseButton { Pressed: true }) _pressedSelection = Selected;
-		if (input is InputEventJoypadButton { Pressed: true }) _pressedSelection = null;
-		base._Input(input);
 	}
 
 	private void ShowHero()
@@ -148,11 +164,6 @@ public partial class InventoryTab : ItemGridTab
 				if (consumable.AllowQuickUse) yield return KeyBinding.GamepadActive
 					? new MenuPrompt(QuickSlotPrompt.Label, Alternate) : QuickSlotPrompt;
 			}
-			else if (NeedsRingChoice(entry))
-			{
-				yield return new MenuPrompt("Left Ring", Accept);
-				yield return new MenuPrompt("Right Ring", Alternate);
-			}
 			else
 			{
 				foreach (MenuPrompt prompt in WearPrompts(entry)) yield return prompt;
@@ -160,9 +171,6 @@ public partial class InventoryTab : ItemGridTab
 			if (CanDrop(entry)) yield return new MenuPrompt("Drop", Drop);
 		}
 	}
-
-	private bool NeedsRingChoice(InventoryItemSlot entry) => !Player.Inventory.IsEquipped(entry)
-		&& entry.Item is EquipableItem gear && Inventory.Fits(gear, EquipmentSlot.LeftRing) && Inventory.Fits(gear, EquipmentSlot.RightRing);
 
 	public override void Invoke(StringName action)
 	{
@@ -179,22 +187,16 @@ public partial class InventoryTab : ItemGridTab
 			}
 			return;
 		}
+		if (entry == null) return;
 
-		if (entry != null)
-		{
-			int quickSlot = Array.IndexOf(QuickActions, action);
-			if (quickSlot >= 0)
-			{
-				Player.QuickItemController.ToggleAssignment(quickSlot, entry.Item as ConsumableItem);
-			}
-			else if (action == Alternate && entry.Item is ConsumableItem { AllowQuickUse: true })
-				EmitSignalQuickSlotsRequested(Selected);
-			else if ((action == Accept || action == Alternate) && NeedsRingChoice(entry))
-				ToggleEquip(entry, action == Accept ? EquipmentSlot.LeftRing : EquipmentSlot.RightRing);
-			else if (action != Accept) InvokeCommon(action, entry);
-			else if (entry.Item is ConsumableItem) Use(entry);
-			else ToggleEquip(entry);
-		}
+		int quickSlot = Array.IndexOf(QuickActions, action);
+		if (quickSlot >= 0) Player.QuickItemController.ToggleAssignment(quickSlot, entry.Item as ConsumableItem);
+		else if (action == Alternate && entry.Item is ConsumableItem { AllowQuickUse: true })
+			EmitSignalChoiceRequested(Selected, QuickSlotPrompt.Label, QuickActions);
+		else if (action == Alternate && PairFor(entry) is { } pair) PutIn(entry, OtherOf(entry, pair));
+		else if (action == Accept && entry.Item is ConsumableItem) Use(entry);
+		else if (action == Accept) ToggleWear(entry, PairFor(entry)?.First);
+		else if (action == Drop && CanDrop(entry)) Report(Player.InventoryController.TryDrop(entry, entry.Quantity));
 	}
 
 	public override bool Cancel()
@@ -246,7 +248,7 @@ public partial class InventoryTab : ItemGridTab
 		Player.InventoryController.BeginTargeting(scroll);
 		EmitSignalNotified(scroll.Effect.TargetPrompt, true);
 		ApplyTargeting();
-		Grid.GetChildren().OfType<ItemSlotPanel>().FirstOrDefault(panel => panel.Slot != null && IsTarget(panel.Slot))?.FocusSlot();
+		List.Panels.FirstOrDefault(panel => panel.Slot != null && IsTarget(panel.Slot))?.FocusSlot();
 		EmitSignalPromptsChanged();
 	}
 
@@ -262,7 +264,7 @@ public partial class InventoryTab : ItemGridTab
 	/// <summary>While an item asks for its target, dims and disables what it cannot act on.</summary>
 	private void ApplyTargeting()
 	{
-		foreach (ItemSlotPanel panel in Grid.GetChildren().OfType<ItemSlotPanel>())
+		foreach (ItemSlotPanel panel in List.Panels)
 		{
 			panel.SetTargetingState(_reading == null ? SlotTargetingState.None
 				: IsTarget(panel.Slot) ? SlotTargetingState.Eligible : SlotTargetingState.Ineligible);
@@ -286,7 +288,7 @@ public partial class InventoryTab : ItemGridTab
 		EmitSignalPromptsChanged();
 	}
 
-	/// <summary>Equipment stays in the pack. Name the exact slot even when the model cannot show it.</summary>
+	/// <summary>The hero, or the selected item in their place. A worn item names its slot, which its model cannot show.</summary>
 	protected override void Describe()
 	{
 		HeroView.Visible = Selected == null;
@@ -294,14 +296,11 @@ public partial class InventoryTab : ItemGridTab
 		Hero.ProcessMode = Selected == null ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
 		Inspector.Visible = Selected != null;
 		base.Describe();
-		if (Selected?.Slot?.Item is not EquipableItem candidate) return;
-		foreach ((EquipmentSlot slot, InventoryItemSlot entry) in Player.Inventory.EquippedItems)
+		if (Selected?.Slot is not { } entry) return;
+		EquipmentSlot[] worn = [.. Player.Inventory.SlotsOf(entry)];
+		if (worn.Length > 0)
 		{
-			if (entry == Selected.Slot)
-			{
-				Details.ShowEquipped(candidate is Weapon { IsTwoHanded: true } ? "Both Hands" : SlotNames[slot]);
-				break;
-			}
+			Inspector.Details.ShowEquipped(entry.Item is Weapon { IsTwoHanded: true } ? "Both Hands" : SlotNames[worn[0]]);
 		}
 	}
 
@@ -319,92 +318,85 @@ public partial class InventoryTab : ItemGridTab
 		Intelligence.Display(stats.BaseIntelligence, stats.Intelligence);
 
 		AttackStats attack = stats.ResolveAttack(Player.Inventory.EquippedWeapon, Player.Inventory.EquippedOffhandWeapon);
-		DamageLabel.Text = $"{attack.MinDamage:F0}–{attack.MaxDamage:F0}";
+		DamageLabel.Text = AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage);
 		ArmorLabel.Text = $"{stats.Armor:F0}";
 		CritLabel.Text = $"{attack.CritChance * 100:F0}%";
 		foreach (ResistanceReadout resistance in Resistances) resistance.Display(stats);
 	}
 
-	/// <summary>Whether either hand can hold <paramref name="item"/>, so the player has to say which.</summary>
-	private static bool GoesInEitherHand(EquipableItem item) =>
-		Inventory.Fits(item, EquipmentSlot.WeaponHand) && Inventory.Fits(item, EquipmentSlot.ShieldHand);
-
 	/// <summary>
-	/// What wearing offers for <paramref name="entry"/>: Equip, or Unequip once it is worn. What either hand can hold
-	/// names the hands instead and always offers the other one, so a worn weapon can change hands without coming off.
-	/// A load
-	/// offers loading instead (<see cref="LoadPrompts"/>).
+	/// What wearing offers for <paramref name="entry"/>. Something either slot of a pair takes names the slots instead of
+	/// Equip, and once worn offers the other one, so it changes sides without coming off. Bolts load and a crystal goes
+	/// into the wand that takes it.
 	/// </summary>
 	private IEnumerable<MenuPrompt> WearPrompts(InventoryItemSlot entry)
 	{
-		if (IsLoad(entry.Item))
+		bool worn = Player.Inventory.IsEquipped(entry);
+		if (PairFor(entry) is { } pair)
 		{
-			foreach (MenuPrompt prompt in LoadPrompts(entry)) yield return prompt;
-			yield break;
+			yield return new MenuPrompt(worn ? "Unequip" : SlotNames[pair.First], Accept);
+			yield return new MenuPrompt(SlotNames[OtherOf(entry, pair)], Alternate);
 		}
-		if (entry.Item is not EquipableItem item) yield break;
-		bool eitherHand = GoesInEitherHand(item);
-		yield return new MenuPrompt(Player.Inventory.IsEquipped(entry) ? "Unequip" : !eitherHand ? "Equip" : "Main Hand", Accept);
-		if (eitherHand)
-		{
-			yield return new MenuPrompt(OtherHand(entry) == EquipmentSlot.WeaponHand ? "Main Hand" : "Off Hand", Alternate);
-		}
-	}
-
-	/// <summary>Whether <paramref name="item"/> feeds a weapon's special rather than being worn: bolts and crystals.</summary>
-	private static bool IsLoad(Item item) => item is CrossbowBolt or SpellCrystal;
-
-	/// <summary>
-	/// What loading offers for <paramref name="entry"/>: Load for a bolt stack that is not the loaded one, Socket for a
-	/// crystal. When both hands hold a wand that takes the crystal, the hands are named instead, as for gear either hand
-	/// holds.
-	/// </summary>
-	private IEnumerable<MenuPrompt> LoadPrompts(InventoryItemSlot entry)
-	{
-		if (entry.Item is CrossbowBolt)
+		else if (entry.Item is CrossbowBolt)
 		{
 			if (!ReferenceEquals(entry, Player.Inventory.LoadedBolts)) yield return new MenuPrompt("Load", Accept);
 		}
-		else if (Player.Inventory.HandsTaking(entry.Item).Count() > 1)
-		{
-			yield return new MenuPrompt("Main Hand", Accept);
-			yield return new MenuPrompt("Off Hand", Alternate);
-		}
-		else
+		else if (entry.Item is SpellCrystal)
 		{
 			yield return new MenuPrompt("Socket", Accept);
 		}
+		else if (entry.Item is EquipableItem)
+		{
+			yield return new MenuPrompt(worn ? "Unequip" : "Equip", Accept);
+		}
 	}
+
+	/// <summary>
+	/// The pair of slots the player picks between for <paramref name="entry"/>: the hands or the ring fingers when the
+	/// item fits both, or the hands when both hold a wand that takes the crystal. Null when there is nothing to pick.
+	/// </summary>
+	private SlotPair? PairFor(InventoryItemSlot entry)
+	{
+		if (entry.Item is SpellCrystal crystal) return Player.Inventory.HandsTaking(crystal).Count() > 1 ? Hands : null;
+		if (entry.Item is not EquipableItem gear) return null;
+		foreach (SlotPair pair in Pairs)
+		{
+			if (Inventory.Fits(gear, pair.First) && Inventory.Fits(gear, pair.Second)) return pair;
+		}
+		return null;
+	}
+
+	/// <summary>The slot of <paramref name="pair"/> the alternate action puts <paramref name="entry"/> in: the second, or the first for what the second holds.</summary>
+	private EquipmentSlot OtherOf(InventoryItemSlot entry, SlotPair pair) =>
+		Player.Inventory.EquippedItems[pair.Second] == entry ? pair.First : pair.Second;
+
+	/// <summary>Whether <paramref name="item"/> feeds a weapon's special rather than being worn: bolts and crystals.</summary>
+	private static bool IsLoad(Item item) => item is CrossbowBolt or SpellCrystal;
 
 	/// <summary>Only what is in the pack drops, not a crystal in its wand; worn things come off first, and quest items stay.</summary>
 	private bool CanDrop(InventoryItemSlot entry) =>
 		Player.Inventory.Items.Contains(entry) && !Player.Inventory.IsEquipped(entry) && !entry.Item.IsQuestItem;
 
-	/// <summary>Does what every tab of items offers alike: the other hand, for gear and crystals, and drop. False for any other action.</summary>
-	private bool InvokeCommon(StringName action, InventoryItemSlot entry)
-	{
-		if (action == Alternate && entry.Item is EquipableItem item && GoesInEitherHand(item))
-		{
-			Report(Player.InventoryController.TryEquip(entry, OtherHand(entry)));
-		}
-		else if (action == Alternate && IsLoad(entry.Item))
-		{
-			Report(Player.InventoryController.TryLoad(entry, EquipmentSlot.ShieldHand));
-		}
-		else if (action == Drop && CanDrop(entry))
-		{
-			Report(Player.InventoryController.TryDrop(entry, entry.Quantity));
-		}
-		else
-		{
-			return false;
-		}
-		return true;
-	}
+	/// <summary>Puts <paramref name="entry"/> in <paramref name="slot"/>: wears it there, or loads it into what that hand holds.</summary>
+	private void PutIn(InventoryItemSlot entry, EquipmentSlot slot) => Report(IsLoad(entry.Item)
+		? Player.InventoryController.TryLoad(entry, slot) : Player.InventoryController.TryEquip(entry, slot));
 
-	/// <summary>The hand the alternate action puts a hand item in: the off hand, or the main hand for what the off hand holds.</summary>
-	private EquipmentSlot OtherHand(InventoryItemSlot entry) =>
-		Player.Inventory.EquippedItems[EquipmentSlot.ShieldHand] == entry ? EquipmentSlot.WeaponHand : EquipmentSlot.ShieldHand;
+	/// <summary>
+	/// Wears <paramref name="entry"/>, or takes it off when it is worn; loads bolts or sockets a crystal. It goes to
+	/// <paramref name="preferred"/>, else to the main hand when it can, else wherever it belongs.
+	/// </summary>
+	private void ToggleWear(InventoryItemSlot entry, EquipmentSlot? preferred)
+	{
+		if (IsLoad(entry.Item))
+		{
+			Report(Player.InventoryController.TryLoad(entry, preferred));
+		}
+		else if (entry.Item is EquipableItem item)
+		{
+			Report(Player.Inventory.IsEquipped(entry) ? Player.InventoryController.TryUnequip(entry)
+				: Player.InventoryController.TryEquip(entry, preferred ?? (Inventory.Fits(item, EquipmentSlot.WeaponHand) ? EquipmentSlot.WeaponHand : null)));
+		}
+	}
 
 	/// <summary>Tells the player why an item operation did not happen.</summary>
 	private void Report(ItemOperationResult? result)
@@ -413,33 +405,5 @@ public partial class InventoryTab : ItemGridTab
 		{
 			EmitSignalNotified(Player?.InventoryController.LastOperationMessage ?? "", false);
 		}
-	}
-
-	/// <summary>
-	/// Wears <paramref name="entry"/>, or takes it off when it is worn; loads bolts or sockets a crystal. A hand item or a
-	/// crystal goes to <paramref name="preferred"/> when it fits there, else to the main hand when it can, else wherever it
-	/// belongs.
-	/// </summary>
-	private void ToggleEquip(InventoryItemSlot entry, EquipmentSlot? preferred = null)
-	{
-		if (IsLoad(entry?.Item))
-		{
-			Report(Player.InventoryController.TryLoad(entry, preferred));
-			return;
-		}
-		if (entry?.Item is not EquipableItem item)
-		{
-			return;
-		}
-
-		if (Player.Inventory.IsEquipped(entry))
-		{
-			Report(Player.InventoryController.TryUnequip(entry));
-			return;
-		}
-
-		EquipmentSlot? target = preferred is { } slot && Inventory.Fits(item, slot) ? slot
-			: Inventory.Fits(item, EquipmentSlot.WeaponHand) ? EquipmentSlot.WeaponHand : null;
-		Report(Player.InventoryController.TryEquip(entry, target));
 	}
 }

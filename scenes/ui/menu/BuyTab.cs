@@ -12,11 +12,11 @@ public partial class BuyTab : TradeTab
 
 	protected override void Fill()
 	{
-		SyncSlots(Grid, Shop.Offers.Count);
+		SyncSlots(Shop.Offers.Count);
 		for (int i = 0; i < Shop.Offers.Count; i++)
 		{
 			Item offer = Shop.Offers[i];
-			var panel = Grid.GetChild<ItemSlotPanel>(i);
+			ItemSlotPanel panel = List.Panel(i);
 			if (panel.Slot?.Item != offer)
 			{
 				panel.SetItem(new InventoryItemSlot { Item = offer, Quantity = Shop.OfferQuantity(offer) }, false);
@@ -24,7 +24,7 @@ public partial class BuyTab : TradeTab
 			panel.Selectable = true;
 			panel.Dimmed = Shop.IsSold(offer);
 		}
-		CountLabel.Text = $"{Shop.Offers.Count(offer => !Shop.IsSold(offer))} / {Shop.Offers.Count}";
+		List.CountLabel.Text = $"{Shop.Offers.Count(offer => !Shop.IsSold(offer))} / {Shop.Offers.Count}";
 	}
 
 	protected override (ShopQuote One, ShopQuote Stack) Quote(int index) => (Shop.QuotePurchase(Player, Shop.Offers[index]), default);

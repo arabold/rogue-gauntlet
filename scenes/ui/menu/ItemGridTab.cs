@@ -1,170 +1,126 @@
 using Godot;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
-/// A run-menu tab of items: a grid of niches on the left, the selected item large on the right with its name, stack
-/// count and details. Inventory and a trade's Buy and Sell tabs share it.
+/// A run-menu tab of items: the list of niches on the left (<see cref="ItemListView"/>), the selected item large on the
+/// right with its actions (<see cref="ItemInspector"/>). Inventory and a trade's Buy and Sell tabs share it.
 /// </summary>
 public abstract partial class ItemGridTab : RunMenuTab
 {
-	[Export] public GridContainer Grid { get; set; }
-	[Export] public Label CountLabel { get; set; }
+	[Export] public ItemListView List { get; set; }
+	[Export] public ItemInspector Inspector { get; set; }
 
-	[ExportGroup("Selected item")]
-	[Export] public Preview ItemPreview { get; set; }
-	[Export] public Label NameLabel { get; set; }
-	[Export] public Label QuantityLabel { get; set; }
-	[Export] public ItemDetailsView Details { get; set; }
-
-	[Export] public Container Actions { get; set; }
-	[Export] public ScrollContainer PackScroll { get; set; }
+	/// <summary>The niche the tab's prompts are about: the one last moved onto or chosen.</summary>
+	protected ItemSlotPanel Selected { get; private set; }
+	/// <summary>The entry the selection was made on, to tell when it left its niche.</summary>
+	private InventoryItemSlot _selectedEntry;
 
 	public override void _Ready()
 	{
-		foreach (Button button in Actions.GetChildren().OfType<Button>())
+		List.SlotHighlighted += Select;
+		List.SlotChosen += Choose;
+		Inspector.ActionPressed += action =>
 		{
-			button.Pressed += () => _buttons[button]();
-		}
+			if (HasCancelAction && action == KeyBinding.BackAction) Cancel();
+			else Invoke(action);
+		};
 	}
 
-	private int _finger = -1;
-	private float _touchStart;
-	private int _scrollStart;
-	protected bool Dragged { get; private set; }
-
-	/// <summary>Track pack swipes before the focused item's button can consume the drag.
-	/// Use the original scroll position so the distance follows the finger even on a scaled canvas.</summary>
-	public override void _Input(InputEvent input)
+	public override void Open(Player player)
 	{
-		if (Player == null) return;
-		switch (input)
-		{
-			case InputEventScreenTouch { Pressed: true } touch when _finger < 0:
-				Dragged = false;
-				if (PackScroll.GetGlobalRect().HasPoint(touch.Position))
-				{
-					_finger = touch.Index;
-					_touchStart = touch.Position.Y;
-					_scrollStart = PackScroll.ScrollVertical;
-				}
-				break;
-			case InputEventScreenDrag drag when drag.Index == _finger:
-				float distance = (_touchStart - drag.Position.Y) / Scale.Y;
-				if (!Dragged && Mathf.Abs(distance) < PackScroll.ScrollDeadzone) return;
-				Dragged = true;
-				PackScroll.ScrollVertical = _scrollStart + Mathf.RoundToInt(distance);
-				GetViewport().SetInputAsHandled();
-				break;
-			case InputEventScreenTouch touch when touch.Index == _finger:
-				_finger = -1;
-				break;
-			case InputEventMouseButton { Pressed: true }:
-			case InputEventJoypadButton { Pressed: true }:
-				Dragged = false;
-				break;
-		}
-
-		if (Selected != null && (input is InputEventKey or InputEventJoypadButton) && input.IsActionPressed(Accept))
-		{
-			// Handle accept before the slot button turns it into an indistinguishable click.
-			GetViewport().SetInputAsHandled();
-			Invoke(Accept);
-		}
+		base.Open(player);
+		Track(null);
 	}
-
-	/// <summary>Keep the action targets stable even when moving between items with different verbs.</summary>
-	public void ShowActions(IEnumerable<MenuPrompt> prompts)
-	{
-		int index = 0;
-		foreach (MenuPrompt prompt in prompts)
-		{
-			if (prompt.Actions.Length != 1) continue; // The quick row itself assigns these.
-			StringName action = prompt.Actions[0];
-			AddButton(prompt.Label, action, () => Invoke(action));
-		}
-		if (HasCancelAction) AddButton("Cancel", KeyBinding.GamepadActive ? "ui_cancel" : "pause", () => Cancel());
-		while (index < Actions.GetChildCount()) Actions.GetChild<Button>(index++).Hide();
-
-		void AddButton(string label, StringName action, Action run)
-		{
-			var button = Actions.GetChild<ShortcutButton>(index++);
-			button.ShowShortcut(action);
-			button.Text = label;
-			button.Show();
-			_buttons[button] = run;
-		}
-	}
-
-	protected virtual bool HasCancelAction => false;
-
-	private readonly Dictionary<Button, Action> _buttons = [];
 
 	public override void Close()
 	{
-		_finger = -1;
-		Dragged = false;
+		List.Reset();
 		// The large preview renders live while it shows something; nobody is looking now.
-		ItemPreview.Animated = false;
-		ItemPreview.ShowItem(null);
+		Inspector.ShowItem(null, null);
 		base.Close();
 	}
 
 	public override void FocusDefault()
 	{
-		PackScroll.ScrollVertical = 0;
-		if (Grid.GetChildCount() > 0 && Grid.GetChild<ItemSlotPanel>(0).Slot != null)
+		List.Reset();
+		if (List.Grid.GetChildCount() > 0 && List.Panel(0).Slot != null)
 		{
-			Grid.GetChild<ItemSlotPanel>(0).FocusSlot();
+			List.Panel(0).FocusSlot();
 		}
 	}
 
-	/// <summary>Shows the pack in the grid: one niche per place in it, worn items lit; an empty niche cannot be selected.</summary>
+	/// <summary>The tab's prompts as the inspector's buttons, with Cancel while the tab is in the middle of something.</summary>
+	public override void ShowPrompts(IReadOnlyList<MenuPrompt> prompts) =>
+		Inspector.ShowActions(HasCancelAction ? [.. prompts, new MenuPrompt("Cancel", KeyBinding.BackAction)] : prompts);
+
+	/// <summary>Whether the tab offers Cancel: it is in the middle of something <see cref="RunMenuTab.Cancel"/> backs out of.</summary>
+	protected virtual bool HasCancelAction => false;
+
+	/// <summary>A niche was chosen by a click or the accept key; by default that only selects it.</summary>
+	protected virtual void Choose(ItemSlotPanel panel) => Select(panel);
+
+	protected virtual void Select(ItemSlotPanel panel) => Track(panel);
+
+	/// <summary>Makes <paramref name="panel"/> the selection without describing it; the caller redraws.</summary>
+	private void Track(ItemSlotPanel panel)
+	{
+		Selected = panel;
+		_selectedEntry = panel?.Slot;
+	}
+
+	/// <summary>
+	/// Gives the list exactly <paramref name="count"/> niches; a selection among those removed is cleared.
+	/// </summary>
+	protected void SyncSlots(int count)
+	{
+		List.SyncSlots(count);
+		if (Selected != null && Selected.GetParent() == null) Track(null);
+	}
+
+	/// <summary>Shows the pack in the list: one niche per place in it, worn items lit; an empty niche cannot be selected.</summary>
 	protected void ShowPack()
 	{
 		Inventory inventory = Player.Inventory;
 		int niches = Mathf.Max(inventory.Capacity, inventory.Items.Count);
-		SyncSlots(Grid, niches);
+		SyncSlots(niches);
 		for (int i = 0; i < niches; i++)
 		{
 			InventoryItemSlot entry = i < inventory.Items.Count ? inventory.Items[i] : null;
-			var panel = Grid.GetChild<ItemSlotPanel>(i);
+			ItemSlotPanel panel = List.Panel(i);
 			panel.SetItem(entry, entry != null && (inventory.IsEquipped(entry) || entry == inventory.LoadedBolts));
 			panel.Selectable = entry != null;
 		}
-		CountLabel.Text = $"{inventory.Items.Count} / {inventory.Capacity}";
+		List.CountLabel.Text = $"{inventory.Items.Count} / {inventory.Capacity}";
 	}
 
-	/// <summary>The selected niche emptied (its item was the last in the grid's order): falls back to the last filled one.</summary>
+	/// <summary>
+	/// The selected item left its niche (used up, sold, dropped). The item that slid into the niche keeps the focus
+	/// there but not the selection, so the next accept only selects it and a further one acts on it. With none left to
+	/// slide in, the focus goes back to the last filled niche.
+	/// </summary>
 	protected void KeepSelection()
 	{
-		if (Selected is not { Slot: null })
+		if (Selected == null || Selected.Slot == _selectedEntry)
 		{
 			return;
 		}
 
-		Selected = null;
-		for (int i = Grid.GetChildCount() - 1; i >= 0; i--)
+		ItemSlotPanel emptied = Selected.Slot == null ? Selected : null;
+		Track(null);
+		if (emptied == null)
 		{
-			var panel = Grid.GetChild<ItemSlotPanel>(i);
-			if (panel.Slot != null)
+			return;
+		}
+		for (int i = List.Grid.GetChildCount() - 1; i >= 0; i--)
+		{
+			if (List.Panel(i).Slot != null)
 			{
-				panel.FocusSlot();
+				List.Panel(i).FocusSlot();
 				return;
 			}
 		}
 	}
 
-	/// <summary>Shows the selected item large: its model, its name in its quality's color, its stack count and details.</summary>
-	protected virtual void Describe()
-	{
-		InventoryItemSlot entry = Selected?.Slot;
-		Item item = entry?.Item;
-		ItemPreview.ShowItem(item);
-		ItemPreview.Animated = item != null;
-		ShowName(NameLabel, item);
-		QuantityLabel.Text = entry is { Quantity: > 1 } ? $"×{entry.Quantity}" : "";
-		Details.SetItem(item, Player);
-	}
+	/// <summary>Shows the selected item in the inspector; the caller redraws after every change of the selection.</summary>
+	protected virtual void Describe() => Inspector.ShowItem(Selected?.Slot, Player);
 }

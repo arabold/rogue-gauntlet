@@ -1,5 +1,3 @@
-using System.Linq;
-
 /// <summary>
 /// The trade's Sell tab: the hero's pack, as Inventory shows it. What the keeper would not buy right now (worn gear,
 /// goods outside the keeper's trade) dims; the alternate prompt sells a whole stack.
@@ -13,7 +11,7 @@ public partial class SellTab : TradeTab
 	protected override void Fill()
 	{
 		ShowPack();
-		foreach (ItemSlotPanel panel in Grid.GetChildren().OfType<ItemSlotPanel>())
+		foreach (ItemSlotPanel panel in List.Panels)
 		{
 			panel.Dimmed = panel.Slot != null && !Shop.QuoteSale(Player, panel.Slot, 1).IsAvailable;
 		}

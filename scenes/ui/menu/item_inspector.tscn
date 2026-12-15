@@ -4,13 +4,21 @@
 [ext_resource type="Script" uid="uid://jison6udfq3q" path="res://scenes/ui/menu/AutoScrollViewport.cs" id="7_autoscroll"]
 [ext_resource type="Texture2D" uid="uid://c21thco0l2n3c" path="res://scenes/ui/menu/oval_shade.tres" id="20_oval"]
 [ext_resource type="PackedScene" uid="uid://cmguxod8mb5o6" path="res://scenes/ui/preview.tscn" id="4_preview"]
+[ext_resource type="Script" uid="uid://bjrj0nve5237r" path="res://scenes/ui/menu/ItemInspector.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="2_button"]
 
-[node name="Selected" type="VBoxContainer"]
+[node name="Selected" type="VBoxContainer" node_paths=PackedStringArray("Preview", "NameLabel", "QuantityLabel", "Details")]
 custom_minimum_size = Vector2(680, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 16
+script = ExtResource("1_script")
+Preview = NodePath("ItemView/Viewport/Preview")
+NameLabel = NodePath("Info/NameClip/Name/NameLabel")
+QuantityLabel = NodePath("Info/NameClip/Name/QuantityLabel")
+Details = NodePath("Info/DetailsClip/Details")
+ButtonScene = ExtResource("2_button")
 
 [node name="ItemView" type="Control" parent="."]
 layout_mode = 2

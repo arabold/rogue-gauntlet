@@ -125,8 +125,7 @@ public class ShopTest
 			ShopComponent shop = level.Floor.Shops.Single();
 			var keeper = (Node3D)shop.Owner;
 			Player player = FindPlayer(level);
-			var menu = TestFactories.Load<PackedScene>("res://scenes/ui/menu/run_menu.tscn").Instantiate<RunMenu>();
-			level.AddChild(menu);
+			RunMenu menu = TestFactories.AddRunMenu(level);
 			var hud = TestFactories.Load<PackedScene>("res://scenes/ui/hud.tscn").Instantiate<Hud>();
 			level.AddChild(hud);
 			AssertBool(shop.Interaction.IdleMarker.Visible).IsTrue();
@@ -162,7 +161,7 @@ public class ShopTest
 				player.Stats.PayGold(player.Stats.Gold);
 				Panel(buy, potionIndex).FocusSlot();
 				AssertString(buy.PriceLabel.Text).EndsWith("Not enough gold");
-				AssertBool(buy.Actions.IsVisibleInTree()).IsFalse();
+				AssertBool(buy.Inspector.Actions.IsVisibleInTree()).IsFalse();
 				AssertArray(buy.Prompts.ToArray()).IsEmpty();
 				buy.Invoke("ui_accept");
 				AssertBool(shop.IsSold(potion)).IsFalse();
@@ -175,7 +174,7 @@ public class ShopTest
 				panel.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, panel);
 				AssertBool(menu.ActionMenu.Visible).IsFalse();
 				AssertInt(player.Stats.Gold).IsEqual(gold);
-				var purchase = buy.Actions.GetChild<ShortcutButton>(0);
+				var purchase = buy.Inspector.Actions.GetChild<ShortcutButton>(0);
 				AssertBool(purchase.IsVisibleInTree()).IsTrue();
 				AssertString(purchase.Text).IsEqual($"Buy · {price} gold");
 				purchase.EmitSignal(Button.SignalName.Pressed);
@@ -204,13 +203,21 @@ public class ShopTest
 				Panel(sell, player.Inventory.Items.IndexOf(bought)).FocusSlot();
 				int each = shop.QuoteSale(player, bought, 1).Gold;
 				AssertInt(each).IsGreater(0);
+				// An empty niche of the pack is nothing to sell: clicking one keeps the item selected.
+				string[] offered = [.. sell.Prompts.Select(prompt => prompt.Label)];
+				ItemSlotPanel empty = Panel(sell, player.Inventory.Items.Count);
+				AssertObject(empty.Slot).IsNull();
+				empty.EmitSignal(ItemSlotPanel.SignalName.ItemSelected, empty);
+				AssertArray(sell.Prompts.Select(prompt => prompt.Label).ToArray()).ContainsExactly(offered);
 				gold = player.Stats.Gold;
+				// The engine runs a child's _Input before its parent's: the list sees the button, then the menu takes it
+				// for the prompt before the focused niche can turn it into a click.
 				var pad = new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true };
+				sell.List._Input(pad);
 				menu._Input(pad);
-				AssertBool(sell.Actions.GetChild<ShortcutButton>(0).Hint.UseGamepad).IsTrue();
-				sell._Input(pad);
+				AssertBool(sell.Inspector.Actions.GetChild<ShortcutButton>(0).Hint.UseGamepad).IsTrue();
 				AssertInt(bought.Quantity).IsEqual(2);
-				var stack = sell.Actions.GetChild<ShortcutButton>(1);
+				var stack = sell.Inspector.Actions.GetChild<ShortcutButton>(1);
 				AssertString(stack.Text).IsEqual($"Sell 2 · {2 * each} gold");
 				AssertString(stack.Hint.ActionBinding).IsEqual("menu_alternate");
 				var key = new InputEventKey { PhysicalKeycode = Key.F, Pressed = true };
@@ -270,7 +277,7 @@ public class ShopTest
 
 	private static Player FindPlayer(Level level) => (Player)level.GetTree().GetFirstNodeInGroup("player");
 
-	private static ItemSlotPanel Panel(TradeTab tab, int index) => tab.Grid.GetChild<ItemSlotPanel>(index);
+	private static ItemSlotPanel Panel(TradeTab tab, int index) => tab.List.Panel(index);
 
 	private static void PressE(bool pressed)
 	{

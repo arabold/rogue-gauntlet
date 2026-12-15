@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bwlkdwblulyar"]
 
 [ext_resource type="Script" uid="uid://78nbkhkmcxux" path="res://scenes/ui/menu/InventoryTab.cs" id="1_script"]
-[ext_resource type="PackedScene" uid="uid://c03l8q524arxf" path="res://scenes/ui/item_slot_panel.tscn" id="2_slot"]
 [ext_resource type="PackedScene" uid="uid://dqn1iue2sw7nw" path="res://scenes/ui/menu/attribute_readout.tscn" id="3_attribute"]
 [ext_resource type="PackedScene" uid="uid://cmsfdtal0mgwv" path="res://scenes/player/showcase/hero_showcase.tscn" id="4_hero"]
 [ext_resource type="Resource" uid="uid://cqoxqepmy14pg" path="res://scenes/player/classes/class_barbarian.tres" id="5_class"]
@@ -15,12 +14,10 @@
 [ext_resource type="Texture2D" uid="uid://b4khqxkvfsj74" path="res://scenes/magic/badges/earth.svg" id="icon_earth"]
 [ext_resource type="Texture2D" uid="uid://chs06fh4xr1c7" path="res://scenes/items/bolts/icons/shock.svg" id="icon_shock"]
 
-[ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="shortcut"]
-
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_list.tscn" id="list"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_inspector.tscn" id="inspector"]
 
-[node name="Inventory" type="Control" node_paths=PackedStringArray("Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "Resistances", "Grid", "CountLabel", "QuickRow", "ItemPreview", "NameLabel", "QuantityLabel", "Details", "HeroView", "Inspector", "Actions", "PackScroll")]
+[node name="Inventory" type="Control" node_paths=PackedStringArray("Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "Resistances", "QuickRow", "HeroView", "List", "Inspector")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,6 +26,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
+MenuZIndex = 21
 Hero = NodePath("Columns/HeroView/Model/Viewport/SubViewport/Hero")
 FallbackClass = ExtResource("5_class")
 Strength = NodePath("Columns/HeroView/Readouts/Attributes/Strength")
@@ -39,19 +37,10 @@ DamageLabel = NodePath("Columns/HeroView/Readouts/Stats/DamageLabel")
 ArmorLabel = NodePath("Columns/HeroView/Readouts/Stats/ArmorLabel")
 CritLabel = NodePath("Columns/HeroView/Readouts/Stats/CritLabel")
 Resistances = [NodePath("Columns/HeroView/Resistances/Fire"), NodePath("Columns/HeroView/Resistances/Water"), NodePath("Columns/HeroView/Resistances/Earth"), NodePath("Columns/HeroView/Resistances/Air")]
-Grid = NodePath("Columns/Items/Scroll/Padding/Grid")
-SlotScene = ExtResource("2_slot")
-CountLabel = NodePath("Columns/Items/Heading/CountLabel")
 QuickRow = NodePath("Columns/Items/QuickRow")
-ItemPreview = NodePath("Columns/Selected/ItemView/Viewport/Preview")
-NameLabel = NodePath("Columns/Selected/Info/NameClip/Name/NameLabel")
-QuantityLabel = NodePath("Columns/Selected/Info/NameClip/Name/QuantityLabel")
-Details = NodePath("Columns/Selected/Info/DetailsClip/Details")
-
 HeroView = NodePath("Columns/HeroView")
+List = NodePath("Columns/Items")
 Inspector = NodePath("Columns/Selected")
-Actions = NodePath("Columns/Selected/Actions")
-PackScroll = NodePath("Columns/Items/Scroll")
 
 [node name="Columns" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -344,9 +333,10 @@ layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = "0%"
 
-[node name="Selected" parent="Columns" instance=ExtResource("inspector")]
+[node name="Selected" parent="Columns" node_paths=PackedStringArray("Actions") instance=ExtResource("inspector")]
 layout_mode = 2
 visible = false
+Actions = NodePath("Actions")
 
 [node name="Actions" type="HFlowContainer" parent="Columns/Selected"]
 custom_minimum_size = Vector2(712, 196)
@@ -355,16 +345,3 @@ layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
 alignment = 1
-
-[node name="Action1" parent="Columns/Selected/Actions" instance=ExtResource("shortcut")]
-custom_minimum_size = Vector2(350, 92)
-layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-
-[node name="Action2" parent="Columns/Selected/Actions" instance=ExtResource("shortcut")]
-custom_minimum_size = Vector2(350, 92)
-layout_mode = 2
-
-[node name="Action3" parent="Columns/Selected/Actions" instance=ExtResource("shortcut")]
-custom_minimum_size = Vector2(350, 92)
-layout_mode = 2

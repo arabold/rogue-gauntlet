@@ -12,8 +12,8 @@ public enum RunMenuPage
 }
 
 /// <summary>
-/// Pauses play for Inventory, Notes and System or a keeper's Buy and Sell pages.
-/// Tabs supply the prompts for shortcuts, inline actions and the controller quick-slot picker.
+/// Pauses play for Inventory, Notes and System or a keeper's Buy and Sell pages. Tabs supply the prompts the menu turns
+/// into shortcuts, the tab's own buttons and the popup's choices.
 /// </summary>
 public partial class RunMenu : Control
 {
@@ -34,11 +34,11 @@ public partial class RunMenu : Control
 	[Export(PropertyHint.Range, "0.5,5,0.1,suffix:s")] public float NoticeSeconds { get; set; } = 1.5f;
 	[Export] public KeyBinding PreviousKey { get; set; }
 	[Export] public KeyBinding NextKey { get; set; }
-	/// <summary>Lists the available quick slots on controller.</summary>
+	/// <summary>Lists the choices a tab asks the player to pick from, such as the quick slots on a controller.</summary>
 	[Export] public PopupMenu ActionMenu { get; set; }
 
 	private static readonly StringName InventoryAction = "inventory", PauseAction = "pause", CancelAction = "ui_cancel",
-		PreviousTabAction = "menu_previous_tab", NextTabAction = "menu_next_tab";
+		AcceptAction = "ui_accept", PreviousTabAction = "menu_previous_tab", NextTabAction = "menu_next_tab";
 	private static readonly RunMenuPage[] RunPages = [RunMenuPage.Inventory, RunMenuPage.Notes, RunMenuPage.System],
 		TradePages = [RunMenuPage.Buy, RunMenuPage.Sell];
 
@@ -75,9 +75,9 @@ public partial class RunMenu : Control
 			_tabs[i].PromptsChanged += () => { if (index == _current) { RefreshPrompts(); } };
 			_tabs[i].Notified += Notify;
 			_tabs[i].CloseRequested += Close;
+			_tabs[i].ChoiceRequested += OfferChoice;
 		}
-		UpdateShortcuts();
-		InventoryTab.QuickSlotsRequested += OfferQuickSlots;
+		ApplyInputDevice();
 		CloseButton.Pressed += CancelOrClose;
 		ActionMenu.IndexPressed += index => _tabs[_current].Invoke(ActionMenu.GetItemMetadata((int)index).AsStringName());
 		this.SubscribeUntilExit(SignalBus.Instance, bus => bus.TradeOffered += OnTradeOffered, bus => bus.TradeOffered -= OnTradeOffered);
@@ -134,27 +134,31 @@ public partial class RunMenu : Control
 		}
 	}
 
-	// Observe input before the focused grid or a tab consumes the event, even while paused.
+	/// <summary>
+	/// Follows the input device, even while paused, and takes the accept key for the open tab's prompt. The tabs see the
+	/// input first and leave both alone, so the hints switch device before the key acts.
+	/// </summary>
 	public override void _Input(InputEvent input)
 	{
 		KeyBinding.TrackInput(input);
-		if (PreviousKey.UseGamepad == KeyBinding.GamepadActive) return;
-		UpdateShortcuts();
-		if (IsOpen) RefreshPrompts();
+		if (PreviousKey.UseGamepad != KeyBinding.GamepadActive) ApplyInputDevice();
+		// The focused niche would turn the key into a click, and a click only selects.
+		if (IsOpen && !ActionMenu.Visible && (input is InputEventKey or InputEventJoypadButton) && input.IsActionPressed(AcceptAction)
+			&& _prompts.Any(prompt => prompt.Actions.Contains(AcceptAction)))
+		{
+			GetViewport().SetInputAsHandled();
+			_tabs[_current].Invoke(AcceptAction);
+		}
 	}
 
-	private void UpdateShortcuts()
+	/// <summary>Shows the hints of the active input device: the menu's own, the tabs', and the open tab's prompts.</summary>
+	private void ApplyInputDevice()
 	{
-		bool show = KeyBinding.HintsShown;
-		PreviousKey.Visible = NextKey.Visible = show;
-		CloseButton.ShowShortcut(KeyBinding.GamepadActive ? CancelAction : PauseAction);
+		PreviousKey.Visible = NextKey.Visible = KeyBinding.HintsShown;
 		PreviousKey.UseGamepad = NextKey.UseGamepad = KeyBinding.GamepadActive;
-		foreach (var slot in InventoryTab.QuickRow.GetChildren().OfType<ActionContainer>())
-		{
-			// The D-pad navigates the pack. Only number keys assign slots directly here.
-			slot.Shortcut.Visible = show && !KeyBinding.GamepadActive;
-			slot.Shortcut.UseGamepad = false;
-		}
+		CloseButton.ShowShortcut(KeyBinding.BackAction);
+		foreach (RunMenuTab tab in _tabs) tab.OnInputDeviceChanged();
+		if (IsOpen) RefreshPrompts();
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -278,8 +282,7 @@ public partial class RunMenu : Control
 	{
 		LeaveTab();
 		_current = index;
-		// The HUD feed normally floats above the menu. Keep it behind inventory's quick row.
-		ZIndex = Page == RunMenuPage.Inventory ? 21 : 0;
+		ZIndex = _tabs[index].MenuZIndex;
 		TabStrip.CurrentTab = index;
 		_tabs[index].Visible = true;
 		_tabs[index].Open(_player);
@@ -321,18 +324,17 @@ public partial class RunMenu : Control
 	{
 		RunMenuTab tab = _tabs[_current];
 		_prompts = [.. tab.Prompts];
-		if (tab is ItemGridTab items) items.ShowActions(_prompts);
+		tab.ShowPrompts(_prompts);
 	}
 
-	/// <summary>Keep the D-pad free to navigate until the player explicitly asks to assign a slot.</summary>
-	private void OfferQuickSlots(Control anchor)
+	/// <summary>Lists <paramref name="actions"/> in the popup beside <paramref name="anchor"/>, numbered after <paramref name="label"/>.</summary>
+	private void OfferChoice(Control anchor, string label, StringName[] actions)
 	{
 		ActionMenu.Clear();
-		MenuPrompt prompt = InventoryTab.QuickSlotPrompt;
-		for (int i = 0; i < prompt.Actions.Length; i++)
+		for (int i = 0; i < actions.Length; i++)
 		{
-			ActionMenu.AddItem($"{prompt.Label} {i + 1}");
-			ActionMenu.SetItemMetadata(i, prompt.Actions[i]);
+			ActionMenu.AddItem($"{label} {i + 1}");
+			ActionMenu.SetItemMetadata(i, actions[i]);
 		}
 		ActionMenu.ResetSize();
 		ActionMenu.Popup(new Rect2I((Vector2I)anchor.GetGlobalRect().GetCenter(), Vector2I.Zero));
