@@ -17,7 +17,9 @@ public class ShopTest
 	/// <summary>
 	/// Generation stands the Quartermaster as a solid prop the hero can walk up to: monsters cannot path through the
 	/// counter and nothing spawns or drops into it. Its shelf holds only sound, fully revealed goods, and what the hero
-	/// bought stays sold when the floor regenerates for the same run; another run rolls the same shelf unsold.
+	/// bought stays sold when the floor regenerates for the same run; another run rolls the same shelf unsold. A deeper
+	/// shelf offers larger backpacks: a full pack still takes one, a pack found meanwhile voids the outstanding quote, the
+	/// shelf shows only packs larger than the worn one, and the worn pack is saved.
 	/// </summary>
 	[TestCase]
 	public async Task KeeperStandsSolidAndItsShelfOutlivesTheFloor()
@@ -65,6 +67,51 @@ public class ShopTest
 			ShopComponent otherRun = level.Floor.Shops.Single();
 			AssertArray(otherRun.Offers.Select(offer => offer.InstanceId).ToArray()).ContainsExactly(shelf);
 			AssertBool(otherRun.Offers.Any(otherRun.IsSold)).IsFalse();
+
+			TestFactories.Regenerate(level, 42, 16);
+			TestFactories.RemoveFloorMonsters(level);
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			player = FindPlayer(level);
+			shop = level.Floor.Shops.Single();
+			var packs = shop.Offers.OfType<Backpack>().OrderBy(pack => pack.Capacity).ToArray();
+			AssertInt(packs.Length).IsEqual(2);
+			var apple = TestFactories.Load<Item>("res://scenes/items/food/food/food_apple_red.tres");
+			while (!player.Inventory.IsFull) AssertBool(player.InventoryController.PickupItem(ItemFactory.Create(apple))).IsTrue();
+			player.Stats.AddGold(5000);
+			int gold = player.Stats.Gold;
+			var quote = shop.QuotePurchase(player, packs[0]);
+			AssertString(quote.Reason).IsEmpty();
+			// A chest's pack of the same size lands first: the quote for the shelf's is void, and nothing is paid.
+			AssertBool(player.InventoryController.PickupItem(ItemFactory.CopyDefinition(packs[0]))).IsTrue();
+			AssertInt(player.Inventory.Capacity).IsEqual(packs[0].Capacity);
+			AssertBool(shop.Buy(player, packs[0], quote).Length > 0).IsTrue();
+			AssertBool(shop.IsSold(packs[0])).IsFalse();
+			AssertInt(player.Stats.Gold).IsEqual(gold);
+			while (!player.Inventory.IsFull) AssertBool(player.InventoryController.PickupItem(ItemFactory.Create(apple))).IsTrue();
+			int carried = player.Inventory.Items.Count;
+			quote = shop.QuotePurchase(player, packs[1]);
+			var menu = TestFactories.AddRunMenu(level);
+			var buy = (BuyTab)menu.BuyTab;
+			ItemSlotPanel[] VisiblePacks() => [.. buy.List.Panels.Where(panel => panel.Slot?.Item is Backpack)];
+			try
+			{
+				menu.OpenTrade(shop, player);
+				var upgrade = VisiblePacks().Single();
+				AssertBool(upgrade.Slot.Item == packs[1]).IsTrue();
+				upgrade.FocusSlot();
+				buy.Invoke("ui_accept");
+				AssertInt(VisiblePacks().Length).IsEqual(0);
+				menu.Close();
+				menu.OpenTrade(shop, player);
+				AssertInt(VisiblePacks().Length).IsEqual(0);
+			}
+			finally { menu.Close(); }
+			AssertBool(shop.IsSold(packs[1])).IsTrue();
+			AssertInt(player.Stats.Gold).IsEqual(gold - quote.Gold);
+			AssertBool(player.InventoryController.PickupItem(packs[0])).IsFalse();
+			var restored = InventorySaveCodec.Restore(PlayerSaveCodec.Capture(player, false).Inventory);
+			AssertInt(restored.Capacity).IsEqual(packs[1].Capacity);
+			AssertInt(restored.Items.Count).IsEqual(carried);
 		}
 	}
 

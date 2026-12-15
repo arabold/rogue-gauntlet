@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "name": "Expedition Backpack",
+  "backend": "procedural",
+  "builder": "backpack",
+  "design": {
+    "style": "expedition"
+  },
+  "atlas": "dungeon",
+  "materials": {
+    "leather": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.5,
+        0.98
+      ]
+    },
+    "leather_light": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.05,
+        0.75
+      ]
+    },
+    "leather_dark": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.5,
+        1
+      ]
+    },
+    "hide": {
+      "swatch": "kaykit_11"
+    },
+    "gold": {
+      "swatch": "kaykit_31"
+    },
+    "cloth": {
+      "swatch": "kaykit_32",
+      "range": [
+        0.32,
+        0.94
+      ]
+    },
+    "hide_dark": {
+      "swatch": "kaykit_03",
+      "range": [
+        0,
+        0.2
+      ]
+    },
+    "scuff": {
+      "swatch": "kaykit_02",
+      "range": [
+        0.02,
+        0.19
+      ]
+    }
+  },
+  "placement": {
+    "pivot": "ground"
+  },
+  "budget": {
+    "triangles": 3800,
+    "materials": 4,
+    "texture_size": 1024
+  },
+  "export": {
+    "glb": "res://assets/custom-items/backpacks/backpack_expedition.glb"
+  }
+}

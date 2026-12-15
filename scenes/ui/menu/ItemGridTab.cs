@@ -69,12 +69,15 @@ public abstract partial class ItemGridTab : RunMenuTab
 	}
 
 	/// <summary>
-	/// Gives the list exactly <paramref name="count"/> niches; a selection among those removed is cleared.
+	/// Gives the list exactly <paramref name="count"/> niches; a selection among those removed is cleared, and the focus
+	/// it held (a bought pack leaving the shelf) goes to the last niche left.
 	/// </summary>
 	protected void SyncSlots(int count)
 	{
 		List.SyncSlots(count);
-		if (Selected != null && Selected.GetParent() == null) Track(null);
+		if (Selected == null || Selected.GetParent() != null) return;
+		Track(null);
+		if (count > 0 && GetViewport().GuiGetFocusOwner() == null) List.Panel(count - 1).FocusSlot();
 	}
 
 	/// <summary>Shows the pack in the list: one niche per place in it, worn items lit; an empty niche cannot be selected.</summary>

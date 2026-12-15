@@ -19,6 +19,31 @@ using static GdUnit4.Assertions;
 public class RunMenuNotesAndLayoutTest
 {
 	[TestCase]
+	public async Task LargerBackpacksGrowTheListAndShowTheWornPack()
+	{
+		using ISceneRunner runner = TestFactories.LoadCombatHarness();
+		var hero = (await TestFactories.SettleCombatHarness(runner)).Player;
+		var menu = TestFactories.AddRunMenu();
+		menu.Open(hero, RunMenuPage.Inventory);
+		try
+		{
+			foreach (string style in new[] { "adventurer", "reinforced", "expedition" })
+			{
+				var pack = TestFactories.Load<Backpack>($"res://scenes/items/backpacks/backpack_{style}.tres");
+				if (pack.Capacity > hero.Inventory.Capacity) AssertBool(hero.InventoryController.PickupItem(ItemFactory.Create(pack))).IsTrue();
+				await TestFactories.AwaitPhysicsFrames(runner, 3);
+				AssertInt(menu.InventoryTab.List.Grid.GetChildCount()).IsEqual(pack.Capacity);
+				AssertObject(menu.InventoryTab.PackIcon.Preview.Scene).IsEqual(pack.Scene);
+			}
+		}
+		finally
+		{
+			menu.Close();
+			menu.QueueFree();
+		}
+	}
+
+	[TestCase]
 	public async Task OpenInventorySwitchesShortcutHintsWithInputDevice()
 	{
 		using ISceneRunner runner = TestFactories.LoadCombatHarness();
@@ -64,9 +89,9 @@ public class RunMenuNotesAndLayoutTest
 			// The headless runner can be tall enough to show the entire extended pack.
 			menu.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
 			menu.Size = new Vector2(1920, 1080);
-			inventory.Capacity = 33;
+			inventory.Pack = new Backpack { Capacity = 33 };
 			TestFactories.Tool<ItemSpawnTool>(runner.Scene()).FillBackpack(TestFactories.Load<Item>("res://scenes/items/weapons/longsword.tres"));
-			inventory.Capacity++; // Leave a spare slot beside the final item.
+			inventory.Pack = new Backpack { Capacity = 34 }; // Leave a spare slot beside the final item.
 			menu.Open(harness.Player, RunMenuPage.Inventory);
 			InventoryTab tab = menu.InventoryTab;
 			await TestFactories.AwaitPhysicsFrames(runner, 3);

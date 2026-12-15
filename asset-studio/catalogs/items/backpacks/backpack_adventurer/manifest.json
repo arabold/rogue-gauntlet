@@ -1,0 +1,102 @@
+{
+  "key": "backpacks/backpack_adventurer",
+  "inputs": "dfbf59face72fe28cb27c1bd06b4f31f0bca27d324e9d2d15b33cfbf5078a35a",
+  "files": {
+    "backpack_adventurer.glb": "fd25c79e1fb4827e5aa703532a36abd1bf7f5b268014797b56e3b4d9b444e51e",
+    "lineup.png": "94acbc67ab8d8c5d2baa9961f3880265375cfd645396bafef96028c257630d8e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 1722,
+      "bounds": [
+        [
+          -0.2150000035762787,
+          0.0,
+          -0.1951102763414383
+        ],
+        [
+          0.2150000035762787,
+          0.45725724566727877,
+          0.1951102763414383
+        ]
+      ],
+      "dimensions": [
+        0.4300000071525574,
+        0.45725724566727877,
+        0.3902205526828766
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 19,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.051247504594625605
+      },
+      "host_fit": null,
+      "warnings": [
+        "19 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Adventurer's Backpack",
+      "backend": "procedural",
+      "builder": "backpack",
+      "design": {
+        "style": "adventurer"
+      },
+      "atlas": "dungeon",
+      "materials": {
+        "leather": {
+          "swatch": "kaykit_04"
+        },
+        "leather_light": {
+          "swatch": "kaykit_02"
+        },
+        "leather_dark": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.5,
+            1
+          ]
+        },
+        "hide": {
+          "swatch": "kaykit_11"
+        },
+        "stitch": {
+          "swatch": "kaykit_30"
+        },
+        "gold": {
+          "swatch": "kaykit_31"
+        },
+        "scuff": {
+          "swatch": "kaykit_02",
+          "range": [
+            0.02,
+            0.19
+          ]
+        }
+      },
+      "placement": {
+        "pivot": "ground"
+      },
+      "budget": {
+        "triangles": 3800,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/backpacks/backpack_adventurer.glb"
+      }
+    }
+  }
+}

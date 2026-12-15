@@ -44,6 +44,12 @@ public partial class Item : ObservableResource
 	/// <summary>Reveals what the item hides about itself, short of its run-wide type: attributes, a curse status.</summary>
 	public virtual void RevealOwnTraits() { }
 
+	/// <summary>
+	/// The item's own say over whether <paramref name="player"/> can take it now, before any room in the pack is
+	/// counted: a backpack no larger than the worn one is refused. Every acquisition asks it, pickups and purchases alike.
+	/// </summary>
+	public virtual ItemOperationResult CanPickUp(Player player) => ItemOperationResult.Ok;
+
 	public virtual void OnPickup(Player player, int quantity)
 	{ }
 

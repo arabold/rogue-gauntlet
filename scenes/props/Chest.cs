@@ -52,7 +52,7 @@ public partial class Chest : Node3D
 		Lid.RotationDegrees = new Vector3(IsOpen ? OpenRotationDegrees : 0, 0, 0);
 	}
 
-	private void OpenChest()
+	private void OpenChest(Inventory inventory)
 	{
 		if (IsOpen || _isAnimating)
 			return;
@@ -63,7 +63,7 @@ public partial class Chest : Node3D
 		if (Xray != null) Xray.IsEnabled = false;
 		// Commit the reward with opening, rather than after the animation: a save
 		// during the tween must not restore an empty opened chest.
-		LootTable?.DropLoot();
+		LootTable?.DropLoot(inventory?.Capacity ?? 0);
 
 		_activeTween?.Kill();
 		_activeTween = CreateTween();
@@ -94,13 +94,13 @@ public partial class Chest : Node3D
 	private InteractionCommitResult OnCommitInteraction(InteractionReservation reservation, ActorInteractionContext actor)
 	{
 		if (IsOpen || _isAnimating) return InteractionCommitResult.TargetInvalidated;
-		OpenChest();
+		OpenChest(actor.Inventory);
 		return InteractionCommitResult.Success;
 	}
 
 	private void OnInteract(Player actor)
 	{
-		OpenChest();
+		OpenChest(actor?.Inventory);
 	}
 
 	public void OnOpened()

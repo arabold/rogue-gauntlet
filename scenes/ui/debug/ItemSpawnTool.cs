@@ -43,6 +43,7 @@ public partial class ItemSpawnTool : DebugTool
 		{ "Jewelry", "res://scenes/items/jewelry/" },
 		{ "Food", "res://scenes/items/food/food/" },
 		{ "Drinks", "res://scenes/items/food/drink/" },
+		{ "Backpacks", "res://scenes/items/backpacks/" },
 		{ "Gold", "res://scenes/items/gold/" },
 		{ "Lamps and torches", "res://scenes/items/tools/lamp/" },
 		{ "Crossbow bolts", "res://scenes/items/bolts/" },

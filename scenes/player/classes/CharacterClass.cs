@@ -82,12 +82,12 @@ public partial class CharacterClass : Resource
 	}
 
 	/// <summary>
-	/// Builds a fresh runtime inventory from the starting items, with worn weapons (<see cref="StartingWeaponScale"/>);
-	/// the authored slot definitions are never mutated.
+	/// Builds a fresh runtime inventory from the starting items in <paramref name="pack"/>, with worn weapons
+	/// (<see cref="StartingWeaponScale"/>); the authored slot definitions are never mutated.
 	/// </summary>
-	public Inventory CreateStartingInventory(int capacity)
+	public Inventory CreateStartingInventory(Backpack pack = null)
 	{
-		var inventory = new Inventory { Capacity = capacity, Items = StartingItems }.CreateRuntimeCopy();
+		var inventory = new Inventory { Pack = pack, Items = StartingItems }.CreateRuntimeCopy();
 		if (StartingWeaponScale >= 1) return inventory;
 		foreach (var slot in inventory.Items)
 		{

@@ -16,8 +16,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_list.tscn" id="list"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/item_inspector.tscn" id="inspector"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="pack_icon"]
 
-[node name="Inventory" type="Control" node_paths=PackedStringArray("Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "Resistances", "QuickRow", "HeroView", "List", "Inspector")]
+[node name="Inventory" type="Control" node_paths=PackedStringArray("Hero", "Strength", "Dexterity", "Vitality", "Intelligence", "DamageLabel", "ArmorLabel", "CritLabel", "Resistances", "QuickRow", "PackIcon", "HeroView", "List", "Inspector")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,6 +39,7 @@ ArmorLabel = NodePath("Columns/HeroView/Readouts/Stats/ArmorLabel")
 CritLabel = NodePath("Columns/HeroView/Readouts/Stats/CritLabel")
 Resistances = [NodePath("Columns/HeroView/Resistances/Fire"), NodePath("Columns/HeroView/Resistances/Water"), NodePath("Columns/HeroView/Resistances/Earth"), NodePath("Columns/HeroView/Resistances/Air")]
 QuickRow = NodePath("Columns/Items/QuickRow")
+PackIcon = NodePath("Columns/Items/Heading/PackIcon")
 HeroView = NodePath("Columns/HeroView")
 List = NodePath("Columns/Items")
 Inspector = NodePath("Columns/Selected")
@@ -58,6 +60,11 @@ theme_override_constants/separation = 80
 
 [node name="Items" parent="Columns" instance=ExtResource("list")]
 layout_mode = 2
+
+[node name="PackIcon" parent="Columns/Items/Heading" index="0" instance=ExtResource("pack_icon")]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+Overhang = 4.0
 
 [node name="QuickRow" type="HBoxContainer" parent="Columns/Items"]
 layout_mode = 2
@@ -345,3 +352,5 @@ layout_mode = 2
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 12
 alignment = 1
+
+[editable path="Columns/Items"]

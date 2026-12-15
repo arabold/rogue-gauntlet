@@ -24,6 +24,8 @@ public partial class InventoryTab : ItemGridTab
 
 	/// <summary>Holds the quick slots in order; clicking one gives it the selected item.</summary>
 	[Export] public Container QuickRow { get; set; }
+	/// <summary>The worn pack, beside the list's heading: the pack sets how many niches the list has.</summary>
+	[Export] public ItemIcon PackIcon { get; set; }
 
 	private static readonly StringName[] QuickActions = ["quick_item_1", "quick_item_2", "quick_item_3", "quick_item_4"];
 	private static readonly StringName Left = "ui_left", Right = "ui_right", Up = "ui_up", Down = "ui_down";
@@ -282,6 +284,7 @@ public partial class InventoryTab : ItemGridTab
 	{
 		if (Player == null) return;
 		ShowPack();
+		PackIcon.Preview.ShowItem(Player.Inventory.Pack);
 		ApplyTargeting();
 		KeepSelection();
 		Describe();

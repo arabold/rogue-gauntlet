@@ -47,9 +47,24 @@ public partial class Inventory : Resource
 	public Weapon EquippedOffhandWeapon => EquippedItems[EquipmentSlot.ShieldHand]?.Item as Weapon;
 
 	/// <summary>
-	/// The maximum number of items that can be stored in the inventory.
+	/// The pack the owner wears: its size is the inventory's <see cref="Capacity"/>. Picking up a larger
+	/// <see cref="Backpack"/> replaces it, even when every slot is taken; the pack itself takes none.
 	/// </summary>
-	[Export] public int Capacity = 20;
+	[Export]
+	public Backpack Pack
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			NotifyChanged();
+		}
+	}
+	/// <summary>How many stacks an inventory without a <see cref="Pack"/> holds, such as a scratch inventory.</summary>
+	[Export] public int BaseCapacity { get; set; } = 20;
+	/// <summary>How many stacks the inventory holds: the worn pack's size, else <see cref="BaseCapacity"/>.</summary>
+	public int Capacity => Pack?.Capacity ?? BaseCapacity;
 	/// <summary>
 	/// The list of items in the inventory.
 	/// </summary>
@@ -168,7 +183,7 @@ public partial class Inventory : Resource
 
 	public Inventory CreateRuntimeCopy()
 	{
-		var inventory = new Inventory { Capacity = Capacity };
+		var inventory = new Inventory { Pack = Pack, BaseCapacity = BaseCapacity };
 		foreach (var entry in Items)
 		{
 			foreach (var copy in ItemFactory.CreateBatch(entry.Item, entry.Quantity))

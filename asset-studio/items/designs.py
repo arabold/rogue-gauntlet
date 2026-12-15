@@ -315,6 +315,7 @@ def tool(design):
 
 from items import axes, blades, blunt, polearms, staves, ranged
 from items.crystals import crystal
+from items.backpacks import backpack
 from items.shieldcraft import shieldcraft
 from items.furnishings import furnishing
 from items.creatures import creature
@@ -332,4 +333,4 @@ WEAPONS = {"axe": axes, "blade": blades, "blunt": blunt, "polearm": polearms, "s
 FAMILIES = {"shieldcraft": shieldcraft, **{name: getattr(module, name) for name, module in WEAPONS.items()},
             "crystal": crystal, "furnishing": furnishing, "creature": creature, "potion": potion, "weapon": weapon, "shield": shield, "scroll": scroll,
             "jewelry": jewelry, "key": key, "food": food, "lamp": lamp, "tool": tool,
-            "fountain": fountain, "kaykit_headgear": kaykit_headgear}
+            "backpack": backpack, "fountain": fountain, "kaykit_headgear": kaykit_headgear}

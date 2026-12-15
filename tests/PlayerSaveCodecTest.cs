@@ -127,7 +127,7 @@ public class PlayerSaveCodecTest
 		// Level travel leaves placement to the next floor's arrival.
 		AssertBool(PlayerSaveCodec.Capture(player, includeTransform: false).ApplyTransform).IsFalse();
 
-		data.Inventory.Capacity = 0;
+		data.Inventory.PackPath = "";
 		player.Stats.Gold = 5;
 		bool rejected = false;
 		try { PlayerSaveCodec.Apply(player, data); } catch (InvalidOperationException) { rejected = true; }

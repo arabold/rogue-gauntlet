@@ -56,6 +56,13 @@ public partial class ItemDetailsView : VBoxContainer
 			AddChild(icon);
 		}
 
+		if (item is Backpack pack)
+		{
+			AddLine($"{pack.Capacity} slots for the rest of this run");
+			AddLine("Replaces your pack immediately, even when full.");
+			return;
+		}
+
 		if (item is CrossbowBolt bolt)
 		{
 			foreach (string line in bolt.Describe()) AddLine(line);

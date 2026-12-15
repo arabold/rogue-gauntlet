@@ -193,7 +193,7 @@ public class CrossbowBoltTest
 	[TestCase]
 	public void TheLoadedStackSurvivesASave()
 	{
-		var inventory = new Inventory { Capacity = 20 };
+		var inventory = new Inventory { Pack = TestFactories.Load<Backpack>("res://scenes/items/backpacks/backpack_adventurer.tres") };
 		inventory.TryAdd(TestFactories.Load<Item>(Bolts + "bolt_fire.tres"), 5);
 		inventory.TryAdd(TestFactories.Load<Item>(Bolts + "bolt_shock.tres"), 3);
 		AssertBool(inventory.Load(inventory.Items[1]).Success).IsTrue();

@@ -259,6 +259,11 @@ public partial class GameNarrator : Node
 		}
 
 		string name = ItemIdentity.ResolveDisplayName(item);
+		if (item is Backpack pack)
+		{
+			GameLog.Player($"[b]{name}[/b] now holds {pack.Capacity} items.", LogSeverity.ItemPickup);
+			return;
+		}
 		if (item is Gold || string.Equals(name, "Gold", StringComparison.OrdinalIgnoreCase))
 		{
 			GameLog.Player($"Picked up [b]{quantity} Gold[/b]", LogSeverity.Gold);

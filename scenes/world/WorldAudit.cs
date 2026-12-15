@@ -396,14 +396,15 @@ public sealed class WorldAudit
 
 	private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-	/// <summary>Every loot pool should offer something at every depth; entries no depth can drop are dead.</summary>
+	/// <summary>Every loot pool should offer something at every depth, unless it fills only some by design; entries no depth
+	/// can drop are dead.</summary>
 	private void CheckLoot()
 	{
 		foreach (var pool in _loot)
 		{
 			string name = FileName(pool.ResourcePath);
 			var empty = LootPlaces.Where(place => !pool.Candidates(place).Any()).Select(place => place.Depth).ToList();
-			if (empty.Count > 0) Gap($"loot pool {name}", $"offers nothing at depths {Ranges(empty)}");
+			if (empty.Count > 0 && !pool.SomeDepthsOnly) Gap($"loot pool {name}", $"offers nothing at depths {Ranges(empty)}");
 			foreach (var entry in (pool.Items ?? []).Where(entry => entry?.Item != null))
 				if (!LootPlaces.Any(place => pool.IsEligibleAt(entry, place)))
 					Dead($"loot pool {name}", $"{FileName(entry.Item.ResourcePath)} drops at no depth from 1 to {LastDepth}");

@@ -133,7 +133,7 @@ public class ItemCurseTest
 	[TestCase]
 	public void AWornCursedItemCannotBeRemovedDisplacedOrDestroyed()
 	{
-		var inventory = new Inventory { Capacity = 10 };
+		var inventory = new Inventory { BaseCapacity = 10 };
 		EquipableItem cursed = Cursed(Ring);
 		InventoryItemSlot entry = Add(inventory, cursed);
 		AssertBool(inventory.Equip(entry, EquipmentSlot.LeftRing).Success).IsTrue();
@@ -160,7 +160,7 @@ public class ItemCurseTest
 	[TestCase]
 	public void ATwoHandedWeaponCannotDisplaceACursedShield()
 	{
-		var inventory = new Inventory { Capacity = 10 };
+		var inventory = new Inventory { BaseCapacity = 10 };
 		InventoryItemSlot shield = Add(inventory, Cursed(Shield));
 		inventory.Equip(shield, EquipmentSlot.ShieldHand);
 		InventoryItemSlot axe = Add(inventory, Create(TwoHandedAxe));
@@ -202,7 +202,7 @@ public class ItemCurseTest
 		AssertBool(removeCurse.IsValidTarget(null, new InventoryItemSlot { Item = knownUncursed })).IsFalse();
 		AssertBool(removeCurse.IsValidTarget(null, new InventoryItemSlot { Item = knownCursed })).IsTrue();
 
-		var inventory = new Inventory { Capacity = 5 };
+		var inventory = new Inventory { BaseCapacity = 5 };
 		InventoryItemSlot entry = Add(inventory, knownCursed);
 		inventory.Equip(entry, EquipmentSlot.LeftRing);
 		EquipableItem changed = null;

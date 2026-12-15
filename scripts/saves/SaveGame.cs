@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 176;
+	public const int CurrentVersion = 177;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -180,7 +180,8 @@ public sealed class PlayerStatsSaveData
 
 public sealed class InventorySaveData
 {
-	public int Capacity { get; set; } = 20;
+	/// <summary>The worn <see cref="Backpack"/>'s definition, which sets the capacity.</summary>
+	public string PackPath { get; set; } = string.Empty;
 	public List<ItemEntrySaveData> Items { get; set; } = [];
 	public List<EquippedItemSaveData> EquippedItems { get; set; } = [];
 	/// <summary>The instance id of the bolt stack a crossbow's heavy shot fires from; empty without bolts.</summary>
@@ -267,6 +268,8 @@ public sealed class RewardSourceSaveData
 	public float Chance { get; set; }
 	public int CountMin { get; set; }
 	public int CountMax { get; set; }
+	/// <summary>The hero's pack capacity when the source opened: replays reroll the same outgrown packs, even after an upgrade.</summary>
+	public int PackCapacity { get; set; }
 	public Vector3SaveData Position { get; set; }
 }
 

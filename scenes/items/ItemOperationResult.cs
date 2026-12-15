@@ -5,6 +5,8 @@ public enum ItemFailure
 	InsufficientSpace, NotOwned, InvalidTarget, ProtectedItem, WorldUnavailable, Busy, InvalidSave, Cursed,
 	/// <summary>No wielded weapon takes the load: a crystal without a wand or staff that can cast it.</summary>
 	NoFittingWeapon,
+	/// <summary>The item would replace something at least as good: a backpack no larger than the worn one.</summary>
+	NotAnUpgrade,
 }
 
 /// <summary>

@@ -5,7 +5,7 @@ using Godot;
 /// <summary>
 /// Headless probe behind the balance model's supply check (<c>simulate.py supply</c>). It generates seeded floors for each
 /// depth, finds every loot source on them (loose pickups, chests, monsters, the gatekeeper) and samples each source's
-/// loot many times through the game's own <see cref="LootTableComponent.GenerateOutcome(LootDropProfile, FloorPlace, RandomNumberGenerator, string)"/>,
+/// loot many times through the game's own <see cref="LootTableComponent.GenerateOutcome(LootDropProfile, FloorPlace, RandomNumberGenerator, string, int)"/>,
 /// then writes the average items per floor as JSON and quits. Nest summons are not counted. Each weapon also counts under
 /// its definition and the mean damage it deals as rolled (quality, affixes and curse included), which the model's
 /// expected weapon draws from.

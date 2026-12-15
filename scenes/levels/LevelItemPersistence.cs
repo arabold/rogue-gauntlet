@@ -86,14 +86,14 @@ public partial class LevelItemPersistence : Node
 		{
 			ValidatePosition(source.Position);
 			if (string.IsNullOrEmpty(source.SourceId) || !float.IsFinite(source.Chance) || source.Chance < 0 || source.Chance > 1
-				|| source.CountMin < 0 || source.CountMax < source.CountMin) { throw new InvalidOperationException("Invalid reward source."); }
+				|| source.PackCapacity < 0 || source.CountMin < 0 || source.CountMax < source.CountMin) { throw new InvalidOperationException("Invalid reward source."); }
 			LootTable table = string.IsNullOrEmpty(source.TablePath) ? null : ResourceLoader.Load<LootTable>(source.TablePath)
 				?? throw new InvalidOperationException("Missing reward table.");
 			ItemCreationPolicy policy = string.IsNullOrEmpty(source.PolicyPath) ? null : ResourceLoader.Load<ItemCreationPolicy>(source.PolicyPath)
 				?? throw new InvalidOperationException("Missing creation policy.");
 			using var rng = _level.CreateSourceLootRng(source.SourceId);
 			RegisterReward(source, LootTableComponent.GenerateOutcome(table, policy, source.Chance, source.CountMin,
-				source.CountMax, _level.Place, rng, source.SourceId));
+				source.CountMax, _level.Place, rng, source.SourceId, source.PackCapacity));
 		}
 		var final = new Dictionary<string, WorldItemSaveData>(_baseline);
 		var removed = new HashSet<string>();

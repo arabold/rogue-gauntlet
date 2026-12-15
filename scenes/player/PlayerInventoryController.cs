@@ -129,18 +129,22 @@ public partial class PlayerInventoryController : Node
 
 	private ItemOperationResult Report(ItemFailure failure)
 	{
-		LastOperationMessage = failure switch
-		{
-			ItemFailure.None => "",
-			ItemFailure.InsufficientSpace => "Backpack full. Make room or combine supplies.",
-			ItemFailure.WorldUnavailable => "Cannot drop an item here.",
-			ItemFailure.InvalidTarget => "That item cannot be used on this target.",
-			ItemFailure.Cursed => "You can't remove it. It is cursed.",
-			ItemFailure.NoFittingWeapon => "Wield a wand or staff that can cast it.",
-			_ => "That item is no longer available for this action.",
-		};
+		LastOperationMessage = Describe(failure);
 		return new(failure);
 	}
+
+	/// <summary>What the hero is told when an item operation fails this way; empty for success.</summary>
+	public static string Describe(ItemFailure failure) => failure switch
+	{
+		ItemFailure.None => "",
+		ItemFailure.NotAnUpgrade => "Your backpack already holds as much or more.",
+		ItemFailure.InsufficientSpace => "Backpack full. Make room or combine supplies.",
+		ItemFailure.WorldUnavailable => "Cannot drop an item here.",
+		ItemFailure.InvalidTarget => "That item cannot be used on this target.",
+		ItemFailure.Cursed => "You can't remove it. It is cursed.",
+		ItemFailure.NoFittingWeapon => "Wield a wand or staff that can cast it.",
+		_ => "That item is no longer available for this action.",
+	};
 
 	/// <summary>
 	/// Reports an operation's result. A cursed item blocking the player's own action teaches them it is cursed; checks
@@ -188,11 +192,21 @@ public partial class PlayerInventoryController : Node
 		finally { IsCommittingItemOperation = false; }
 	}
 
+	/// <summary>
+	/// Whether the hero can take <paramref name="quantity"/> of <paramref name="item"/> now: the item's own say
+	/// (<see cref="Item.CanPickUp"/>), then room in the pack for an item carried there.
+	/// </summary>
+	public ItemOperationResult CanAcquire(Item item, int quantity)
+	{
+		ItemOperationResult own = item.CanPickUp(Player);
+		return own.Success && item.ShowInInventory ? Inventory.CanAdd(item, quantity) : own;
+	}
+
 	private ItemOperationResult Acquire(Item item, int quantity, LootableItem source, Action onCommit = null)
 	{
 		if (IsCommittingItemOperation) { return Report(ItemFailure.Busy); }
 		if (item == null || quantity <= 0 || source?.IsCollected == true) { return Report(ItemFailure.InvalidQuantity); }
-		ItemOperationResult check = item.ShowInInventory ? Inventory.CanAdd(item, quantity) : ItemOperationResult.Ok;
+		ItemOperationResult check = CanAcquire(item, quantity);
 		if (!check.Success) { return Report(check.Failure); }
 		IsCommittingItemOperation = true;
 		try

@@ -33,6 +33,11 @@ public partial class ShopComponent : Node
 	public string Id { get; internal set; } = "";
 	/// <summary>The shelf: one item per offer, sold or not.</summary>
 	public IReadOnlyList<Item> Offers => _offers;
+
+	/// <summary>The shelf as <paramref name="player"/> sees it: the seeded stock without what the hero could never take,
+	/// such as a backpack no larger than the worn one.</summary>
+	public IEnumerable<Item> OffersFor(Player player) => _offers.Where(offer => offer.CanPickUp(player).Success);
+
 	/// <summary>How many of <paramref name="offer"/> it sells as one: a stack of bolts, otherwise one.</summary>
 	public int OfferQuantity(Item offer) => _quantities.GetValueOrDefault(offer, 1);
 
@@ -85,8 +90,10 @@ public partial class ShopComponent : Node
 		if (IsSold(offer)) return new(null, 0, 0, "Sold out");
 		int quantity = OfferQuantity(offer);
 		int price = Profile.Pricing.RetailPrice(offer, _level.Run.Identification) * quantity;
+		ItemOperationResult check = player.InventoryController.CanAcquire(offer, quantity);
 		string reason = price > player.Stats.Gold ? "Not enough gold"
-			: !player.Inventory.CanAdd(offer, quantity).Success ? "Pack is full" : "";
+			: check.Failure == ItemFailure.InsufficientSpace ? "Pack is full"
+			: PlayerInventoryController.Describe(check.Failure);
 		return new(offer, quantity, price, reason);
 	}
 

@@ -1,3 +1,4 @@
+using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ public static class InventorySaveCodec
 {
 	public static InventorySaveData Capture(Inventory inventory)
 	{
-		var data = new InventorySaveData { Capacity = inventory.Capacity };
+		var data = new InventorySaveData { PackPath = inventory.Pack?.DefinitionPath ?? string.Empty };
 		foreach (var entry in inventory.Items) { data.Items.Add(ItemSaveCodec.Capture(entry.Item, entry.Quantity)); }
 		foreach (var pair in inventory.EquippedItems.Where(p => p.Value != null))
 		{
@@ -19,9 +20,11 @@ public static class InventorySaveCodec
 
 	public static Inventory Restore(InventorySaveData data)
 	{
-		if (data == null || data.Capacity <= 0 || data.Items.Count > data.Capacity)
-		{ throw new InvalidOperationException("Invalid saved inventory capacity."); }
-		var inventory = new Inventory { Capacity = data.Capacity };
+		// The hero always wears a pack, and it holds everything carried.
+		var pack = string.IsNullOrEmpty(data?.PackPath) ? null : ResourceLoader.Load(data.PackPath) as Backpack;
+		if (pack == null || data.Items.Count > pack.Capacity)
+		{ throw new InvalidOperationException("Invalid saved backpack."); }
+		var inventory = new Inventory { Pack = pack };
 		var ids = new HashSet<string>();
 		foreach (var record in data.Items)
 		{
