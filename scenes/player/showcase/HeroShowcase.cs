@@ -93,7 +93,7 @@ public partial class HeroShowcase : Node3D
 	/// <summary>A class's starting kit with everything wearable worn, as a new run begins.</summary>
 	public static Inventory StartingGear(CharacterClass characterClass)
 	{
-		Inventory inventory = characterClass.CreateStartingInventory(Mathf.Max(1, characterClass.StartingItems.Count));
+		Inventory inventory = characterClass.CreateStartingInventory();
 		inventory.EquipAll();
 		return inventory;
 	}

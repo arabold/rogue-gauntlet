@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/scrolls.tres" id="pool_scrolls"]
 [ext_resource type="Resource" path="res://scenes/items/loot/pools/weapons.tres" id="pool_weapons"]
 [ext_resource type="Script" uid="uid://cikyvi0i1bfcu" path="res://scenes/components/LootTable.cs" id="table"]
+[ext_resource type="Resource" path="res://scenes/items/loot/pools/backpacks.tres" id="pool_backpacks"]
 
 [sub_resource type="Resource" id="Group_gold"]
 resource_name = "Gold"
@@ -75,7 +76,13 @@ Weight = 7.0
 Pool = ExtResource("pool_crystals")
 metadata/_custom_type_script = ExtResource("group")
 
+[sub_resource type="Resource" id="Group_backpacks"]
+resource_name = "Backpacks"
+script = ExtResource("group")
+Weight = 1.0
+Pool = ExtResource("pool_backpacks")
+
 [resource]
 script = ExtResource("table")
-Groups = [SubResource("Group_gold"), SubResource("Group_food"), SubResource("Group_potions"), SubResource("Group_scrolls"), SubResource("Group_weapons"), SubResource("Group_armor"), SubResource("Group_jewelry"), SubResource("Group_bolts"), SubResource("Group_crystals")]
+Groups = [SubResource("Group_gold"), SubResource("Group_food"), SubResource("Group_potions"), SubResource("Group_scrolls"), SubResource("Group_weapons"), SubResource("Group_armor"), SubResource("Group_jewelry"), SubResource("Group_bolts"), SubResource("Group_crystals"), SubResource("Group_backpacks")]
 metadata/_custom_type_script = ExtResource("table")

@@ -32,6 +32,10 @@
 [ext_resource type="Resource" uid="uid://ddqh0ws61k85u" path="res://scenes/items/potions/potion_vitality_small.tres" id="vitality"]
 [ext_resource type="Resource" uid="uid://5nn8gnmv1h84" path="res://scenes/items/weapons/wand/wand_crooked.tres" id="wand"]
 
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement"]
+[ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_reinforced.tres" id="reinforced"]
+[ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_expedition.tres" id="expedition"]
+
 [sub_resource type="Resource" id="Entry_bread"]
 script = ExtResource("entry")
 Item = ExtResource("bread")
@@ -219,10 +223,39 @@ Pool = SubResource("Pool_bolts")
 Quantity = 2
 DistinctItems = true
 
+[sub_resource type="Resource" id="Band_reinforced"]
+script = ExtResource("placement")
+FromTier = 2
+
+[sub_resource type="Resource" id="Entry_reinforced"]
+script = ExtResource("entry")
+Item = ExtResource("reinforced")
+Placement = SubResource("Band_reinforced")
+
+[sub_resource type="Resource" id="Band_expedition"]
+script = ExtResource("placement")
+FromTier = 4
+
+[sub_resource type="Resource" id="Entry_expedition"]
+script = ExtResource("entry")
+Item = ExtResource("expedition")
+Placement = SubResource("Band_expedition")
+
+[sub_resource type="Resource" id="Pool_backpacks"]
+script = ExtResource("pool")
+Items = [SubResource("Entry_reinforced"), SubResource("Entry_expedition")]
+
+[sub_resource type="Resource" id="Stock_backpacks"]
+script = ExtResource("stock")
+Id = "backpacks"
+Pool = SubResource("Pool_backpacks")
+Quantity = 2
+DistinctItems = true
+
 [resource]
 script = ExtResource("script")
 DisplayName = "Quartermaster"
-Stock = [SubResource("Stock_food"), SubResource("Stock_potions"), SubResource("Stock_scroll"), SubResource("Stock_tool"), SubResource("Stock_weapon"), SubResource("Stock_armor"), SubResource("Stock_bolts")]
+Stock = [SubResource("Stock_food"), SubResource("Stock_potions"), SubResource("Stock_scroll"), SubResource("Stock_tool"), SubResource("Stock_weapon"), SubResource("Stock_armor"), SubResource("Stock_bolts"), SubResource("Stock_backpacks")]
 CreationPolicy = ExtResource("policy")
 Pricing = ExtResource("pricing")
 Buys = 143

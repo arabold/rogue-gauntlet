@@ -29,12 +29,15 @@ public class ItemLifecycleIntegrationTest
 		var pickup = TestFactories.Load<PackedScene>("res://scenes/items/lootable_item.tscn").Instantiate<LootableItem>();
 		pickup.Item = item; pickup.Quantity = 2; pickup.WaitForPlayerExited = true;
 		level.AddWorldNode(pickup, player.GlobalPosition + new Vector3(20, 0, 0));
-		inventory.Capacity = inventory.Items.Count;
+		// A pack exactly as large as what the hero carries is full.
+		Backpack pack = inventory.Pack;
+		inventory.Pack = null;
+		inventory.BaseCapacity = inventory.Items.Count;
 		// Starting supplies may have a compatible stack: fill it before capacity validation.
 		foreach (var entry in inventory.Items.Where(e => e.Item.DefinitionPath == item.DefinitionPath)) { entry.Quantity = entry.Item.MaxStackSize; }
 		AssertBool(controller.TryPickup(pickup).Success).IsFalse();
 		AssertBool(pickup.IsCollected).IsFalse();
-		inventory.Capacity = 20;
+		inventory.Pack = pack;
 		AssertBool(controller.TryPickup(pickup).Success).IsTrue();
 		AssertBool(controller.TryPickup(pickup).Success).IsFalse();
 		var carried = inventory.Items.First(e => e.Item.InstanceId == item.InstanceId);

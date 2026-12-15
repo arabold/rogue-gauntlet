@@ -113,7 +113,7 @@ public partial class Player : CharacterBody3D, IDamageable, ICombatDamageable, I
 		if (characterClass != null)
 		{
 			characterClass.ApplyToStats(Stats);
-			Inventory = characterClass.CreateStartingInventory(Inventory.Capacity);
+			Inventory = characterClass.CreateStartingInventory(Inventory.Pack);
 		}
 		else
 		{

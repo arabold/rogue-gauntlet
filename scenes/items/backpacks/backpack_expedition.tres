@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Backpack" format=3]
+
+[ext_resource type="Script" uid="uid://byspkg034dgj0" path="res://scenes/items/backpacks/Backpack.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/items/backpacks/backpack_expedition.tscn" id="model"]
+
+[resource]
+script = ExtResource("script")
+Capacity = 30
+Name = "Expedition Backpack"
+Scene = ExtResource("model")
+Value = 1000

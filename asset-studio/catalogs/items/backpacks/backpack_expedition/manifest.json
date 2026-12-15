@@ -1,0 +1,121 @@
+{
+  "key": "backpacks/backpack_expedition",
+  "inputs": "687bfe18e5eb874a62437f56e5615497a0a41606c1c63f4dbc2c84fa329217d2",
+  "files": {
+    "backpack_expedition.glb": "04d13a7cb9314906ae8a76d865418f5861e6c0399509704574f35e98902fb39a",
+    "lineup.png": "b00d737684f488d8e61ea439fcc94993cfa5889180e55d8866aa3b3fc677746e"
+  },
+  "metadata": {
+    "report": {
+      "triangles": 3634,
+      "bounds": [
+        [
+          -0.30506524443626404,
+          0.0,
+          -0.2007155641913414
+        ],
+        [
+          0.30506524443626404,
+          0.660992150194943,
+          0.2007155641913414
+        ]
+      ],
+      "dimensions": [
+        0.6101304888725281,
+        0.660992150194943,
+        0.4014311283826828
+      ],
+      "materials": 1,
+      "textures": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "topology": {
+        "components": 37,
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0,
+        "inconsistent_edges": 0,
+        "duplicate_faces": 0,
+        "signed_volume": 0.08443095363561283
+      },
+      "host_fit": null,
+      "warnings": [
+        "37 surface components: visually review intended attachments and gaps; component count cannot establish floating parts"
+      ],
+      "errors": []
+    },
+    "recipe": {
+      "version": 1,
+      "name": "Expedition Backpack",
+      "backend": "procedural",
+      "builder": "backpack",
+      "design": {
+        "style": "expedition"
+      },
+      "atlas": "dungeon",
+      "materials": {
+        "leather": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.5,
+            0.98
+          ]
+        },
+        "leather_light": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.05,
+            0.75
+          ]
+        },
+        "leather_dark": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.5,
+            1
+          ]
+        },
+        "hide": {
+          "swatch": "kaykit_11"
+        },
+        "gold": {
+          "swatch": "kaykit_31"
+        },
+        "cloth": {
+          "swatch": "kaykit_32",
+          "range": [
+            0.32,
+            0.94
+          ]
+        },
+        "hide_dark": {
+          "swatch": "kaykit_03",
+          "range": [
+            0,
+            0.2
+          ]
+        },
+        "scuff": {
+          "swatch": "kaykit_02",
+          "range": [
+            0.02,
+            0.19
+          ]
+        }
+      },
+      "placement": {
+        "pivot": "ground"
+      },
+      "budget": {
+        "triangles": 3800,
+        "materials": 4,
+        "texture_size": 1024
+      },
+      "export": {
+        "glb": "res://assets/custom-items/backpacks/backpack_expedition.glb"
+      }
+    }
+  }
+}

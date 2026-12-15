@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="LootPool" format=3]
+
+[ext_resource type="Script" path="res://scenes/components/LootTableItem.cs" id="entry"]
+[ext_resource type="Script" path="res://scenes/components/LootPool.cs" id="pool"]
+[ext_resource type="Script" path="res://scenes/world/PlacementProfile.cs" id="placement"]
+[ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_reinforced.tres" id="reinforced"]
+[ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_expedition.tres" id="expedition"]
+
+[sub_resource type="Resource" id="Band_reinforced"]
+script = ExtResource("placement")
+FromTier = 1
+FromFloor = 2
+UntilTier = 1
+
+[sub_resource type="Resource" id="Entry_reinforced"]
+script = ExtResource("entry")
+Item = ExtResource("reinforced")
+Placement = SubResource("Band_reinforced")
+
+[sub_resource type="Resource" id="Band_expedition"]
+script = ExtResource("placement")
+FromTier = 3
+FromFloor = 2
+UntilTier = 3
+
+[sub_resource type="Resource" id="Entry_expedition"]
+script = ExtResource("entry")
+Item = ExtResource("expedition")
+Placement = SubResource("Band_expedition")
+
+[resource]
+script = ExtResource("pool")
+Items = [SubResource("Entry_reinforced"), SubResource("Entry_expedition")]
+SomeDepthsOnly = true

@@ -28,7 +28,20 @@ public class ItemCatalogTest
 		return _catalogRoots.OfType<Item>();
 	}
 
-	private static bool ExcludedFromLoot(Item item) => item.ResourcePath.StartsWith("res://scenes/items/tools/", StringComparison.Ordinal)
+	private Backpack _startingPack;
+	/// <summary>The pack the hero wears from the start, as the player scene authors it.</summary>
+	private Backpack StartingPack => _startingPack ??= StartingPackOf(TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").GetState());
+
+	private static Backpack StartingPackOf(SceneState player)
+	{
+		for (int i = 0; i < player.GetNodePropertyCount(0); i++)
+			if (player.GetNodePropertyName(0, i) == "Inventory") return player.GetNodePropertyValue(0, i).As<Inventory>().Pack;
+		return null;
+	}
+
+	/// <summary>Only packs larger than the starting one drop: no hero could take any other.</summary>
+	private bool ExcludedFromLoot(Item item) => item is Backpack pack && !Backpack.IsUseful(pack, StartingPack.Capacity)
+		|| item.ResourcePath.StartsWith("res://scenes/items/tools/", StringComparison.Ordinal)
 		|| item.ResourcePath.StartsWith("res://scenes/items/keys/", StringComparison.Ordinal);
 
 	[TestCase]
@@ -110,20 +123,20 @@ public class ItemCatalogTest
 		const float minimumSize = 0.5f, maximumPickupOnlySize = 1.25f;
 		var catalog = TestFactories.Load<IdentityCatalog>("res://scenes/items/identity/identity_catalog.tres");
 		var models = Definitions().Where(item => item.Scene != null)
-			.Select(item => (item.Scene, Held: item is Weapon or Armor))
+			.Select(item => (item.Scene, Held: item is Weapon or Armor, Pack: item is Backpack))
 			.Concat(catalog.Categories.SelectMany(category => category.AppearancePool.Appearances)
-				.SelectMany(appearance => appearance.Models.Values).Select(scene => (Scene: scene, Held: false)))
+				.SelectMany(appearance => appearance.Models.Values).Select(scene => (Scene: scene, Held: false, Pack: false)))
 			.DistinctBy(model => model.Scene.ResourcePath);
-		foreach (var (scene, held) in models)
+		foreach (var (scene, held, pack) in models)
 		{
 			Node model = scene.Instantiate();
 			Aabb? bounds = LocalMeshBounds(model, Transform3D.Identity);
 			model.Free();
 			float size = bounds?.GetLongestAxisSize() ?? 0f;
-			AssertFloat(size).OverrideFailureMessage($"{scene.ResourcePath} is {size:F2} m, too small to read on the floor").IsGreaterEqual(minimumSize);
+			AssertFloat(size).OverrideFailureMessage($"{scene.ResourcePath} is {size:F2} m, too small to read on the floor").IsGreaterEqual(pack ? .9f : minimumSize);
 			if (!held)
 			{
-				AssertFloat(size).OverrideFailureMessage($"{scene.ResourcePath} is {size:F2} m, oversized next to the hero").IsLessEqual(maximumPickupOnlySize);
+				AssertFloat(size).OverrideFailureMessage($"{scene.ResourcePath} is {size:F2} m, oversized next to the hero").IsLessEqual(pack ? 1.35f : maximumPickupOnlySize);
 			}
 		}
 	}
@@ -156,7 +169,8 @@ public class ItemCatalogTest
 			if (table.Groups.Length > 0)
 			{
 				AssertInt(table.Items.Length).IsEqual(0);
-				AssertFloat(table.Groups.Sum(group => group.Weight)).IsEqual(100);
+				// Groups that drop at every depth share 100; one that fills only some depths adds its weight there.
+				AssertFloat(table.Groups.Where(group => group.Pool?.SomeDepthsOnly != true).Sum(group => group.Weight)).IsEqual(100);
 			}
 			else { AssertInt(table.Items.Length).IsGreater(0); }
 			foreach (var entry in table.Entries)

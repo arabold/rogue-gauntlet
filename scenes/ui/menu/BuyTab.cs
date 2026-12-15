@@ -1,8 +1,8 @@
 using System.Linq;
 
 /// <summary>
-/// The trade's Buy tab: the keeper's shelf, one niche per offer. A sold offer stays on the shelf, dimmed, so the hero
-/// sees what the keeper had.
+/// The trade's Buy tab: the keeper's shelf, one niche per offer the hero could take. A sold offer stays on the shelf,
+/// dimmed, so the hero sees what the keeper had; a pack the hero has outgrown leaves it.
 /// </summary>
 public partial class BuyTab : TradeTab
 {
@@ -12,10 +12,11 @@ public partial class BuyTab : TradeTab
 
 	protected override void Fill()
 	{
-		SyncSlots(Shop.Offers.Count);
-		for (int i = 0; i < Shop.Offers.Count; i++)
+		Item[] offers = [.. Shop.OffersFor(Player)];
+		SyncSlots(offers.Length);
+		for (int i = 0; i < offers.Length; i++)
 		{
-			Item offer = Shop.Offers[i];
+			Item offer = offers[i];
 			ItemSlotPanel panel = List.Panel(i);
 			if (panel.Slot?.Item != offer)
 			{
@@ -24,10 +25,10 @@ public partial class BuyTab : TradeTab
 			panel.Selectable = true;
 			panel.Dimmed = Shop.IsSold(offer);
 		}
-		List.CountLabel.Text = $"{Shop.Offers.Count(offer => !Shop.IsSold(offer))} / {Shop.Offers.Count}";
+		List.CountLabel.Text = $"{offers.Count(offer => !Shop.IsSold(offer))} / {offers.Length}";
 	}
 
-	protected override (ShopQuote One, ShopQuote Stack) Quote(int index) => (Shop.QuotePurchase(Player, Shop.Offers[index]), default);
+	protected override (ShopQuote One, ShopQuote Stack) Quote(int index) => (Shop.QuotePurchase(Player, List.Panel(index).Slot.Item), default);
 
-	protected override string Commit(int index, ShopQuote displayed) => Shop.Buy(Player, Shop.Offers[index], displayed);
+	protected override string Commit(int index, ShopQuote displayed) => Shop.Buy(Player, displayed.Item, displayed);
 }

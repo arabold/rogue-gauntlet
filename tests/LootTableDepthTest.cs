@@ -34,6 +34,56 @@ public class LootTableDepthTest
 	}
 
 	[TestCase]
+	public void ChestRerollsEqualSmallerAndRepeatedPacks()
+	{
+		var place = At(3);
+		var pack = TestFactories.Load<Backpack>("res://scenes/items/backpacks/backpack_reinforced.tres");
+		var apple = TestFactories.Load<Item>("res://scenes/items/food/food/food_apple_red.tres");
+		var packs = new LootTableGroup { Weight = 1000, Pool = new LootPool { Items = [new() { Item = pack }] } };
+		var food = new LootTableGroup { Pool = new LootPool { Items = [new() { Item = apple }] } };
+		var table = new LootTable { Groups = [packs, food] };
+		Item[] Open(int capacity)
+		{
+			using var rng = GenerationRandom.Create(42, "reroll");
+			return [.. LootTableComponent.GenerateOutcome(table, null, 1, 2, 2, place, rng, "chest", capacity).Select(drop => drop.Item)];
+		}
+
+		AssertBool(Open(20) is [Backpack { Capacity: 25 }, FoodItem]).IsTrue();
+		AssertBool(Open(25) is [FoodItem, FoodItem]).IsTrue();
+		AssertBool(Open(30) is [FoodItem, FoodItem]).IsTrue();
+		table.Groups = [packs];
+		AssertInt(Open(30).Length).IsEqual(0);
+	}
+
+	/// <summary>
+	/// Gold and secret chests can turn up every pack the Quartermaster sells, but only on floors before he first stocks
+	/// it: a lucky find comes early, never as a second copy of what the shelf already offers.
+	/// </summary>
+	[TestCase]
+	public void ChestBackpacksCanTurnUpBeforeTheirFirstShop()
+	{
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		var shop = TestFactories.Load<ShopProfile>("res://scenes/shops/quartermaster_profile.tres");
+		FloorPlace[] places = [.. Enumerable.Range(1, (int)atlas.LastDepth).Select(depth => atlas.Place((uint)depth, 42))];
+		Backpack[] packs = [.. shop.Stock.SelectMany(stock => stock.Pool.Items).Select(entry => entry.Item).OfType<Backpack>()];
+		AssertArray(packs).IsNotEmpty();
+		foreach (string rarity in new[] { "uncommon", "rare" })
+		{
+			var table = TestFactories.Load<LootTable>($"res://scenes/items/loot/loot_chest_{rarity}.tres");
+			foreach (Backpack pack in packs)
+			{
+				uint shelved = places.First(place => shop.Stock.Any(stock => stock.Pool.Candidates(place)
+					.Any(candidate => candidate.Entry.Item == pack))).Depth;
+				uint[] found = [.. places.Where(place => table.Entries.Any(entry => entry.Item == pack && entry.IsEligibleAt(place)))
+					.Select(place => place.Depth)];
+				AssertArray(found).OverrideFailureMessage($"{rarity} chests never drop {pack.Name}").IsNotEmpty();
+				AssertBool(found.All(depth => depth < shelved))
+					.OverrideFailureMessage($"{rarity} chests drop {pack.Name} at depth {found.DefaultIfEmpty().Max()}, once the shop sells it from {shelved}").IsTrue();
+			}
+		}
+	}
+
+	[TestCase]
 	public void TieredPoolsDropEquipmentInItsTiersBand()
 	{
 		// Two three-floor realms without overlap: tier 1 drops at depths 1–3, tier 2 from 4 on, and tier 3 never.

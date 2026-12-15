@@ -486,7 +486,7 @@ and `DamagePerDepth`. `fit` shows gauntlet attrition in its own column; re-measu
 
 Shops are bounded by their stock instead of simulated. From the Prison on, the first floor of each realm stands a
 merchant who sells one finite shelf: the Quartermaster's holds two small potions of different types (healing favored),
-two loaves, a scroll, a lockpick, two stacks of special bolts and three pieces of local-tier gear. At most that adds one healing potion per realm,
+two loaves, a scroll, a lockpick, two stacks of special bolts, backpack upgrades and up to three pieces of eligible gear. At most that adds one healing potion per realm,
 less than a fountain's full heal. The model therefore leaves gold out of the run. `supply` reports the gold a floor
 holds, so prices can be checked against it by hand: a thorough hero who clears the Garrison gathers about what the
 Quartermaster's shelf costs, plus what selling spare loot (a fifth of its retail value) brings. Re-measure after

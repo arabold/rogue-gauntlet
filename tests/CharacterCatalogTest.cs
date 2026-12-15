@@ -114,7 +114,7 @@ public partial class CharacterCatalogTest
 		CharacterCatalog catalog = TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath);
 		CharacterClass first = catalog.Classes[0];
 
-		Inventory inventory = first.CreateStartingInventory(20);
+		Inventory inventory = first.CreateStartingInventory();
 
 		AssertInt(inventory.Items.Count).IsEqual(first.StartingItems.Count);
 		int authoredQuantity = first.StartingItems[0].Quantity;
@@ -128,7 +128,7 @@ public partial class CharacterCatalogTest
 	{
 		foreach (CharacterClass characterClass in TestFactories.Load<CharacterCatalog>(CharacterCatalog.DefaultCatalogPath).Classes)
 		{
-			var weapons = characterClass.CreateStartingInventory(20).Items.Select(slot => slot.Item).OfType<Weapon>().ToArray();
+			var weapons = characterClass.CreateStartingInventory().Items.Select(slot => slot.Item).OfType<Weapon>().ToArray();
 			AssertArray(weapons).OverrideFailureMessage($"{characterClass.Id} starts without a weapon").IsNotEmpty();
 			foreach (Weapon weapon in weapons)
 			{

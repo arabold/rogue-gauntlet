@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "name": "Reinforced Backpack",
+  "backend": "procedural",
+  "builder": "backpack",
+  "design": {
+    "style": "reinforced"
+  },
+  "atlas": "dungeon",
+  "materials": {
+    "leather": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.5,
+        0.98
+      ]
+    },
+    "leather_light": {
+      "swatch": "kaykit_04",
+      "range": [
+        0.05,
+        0.75
+      ]
+    },
+    "leather_dark": {
+      "swatch": "kaykit_07",
+      "range": [
+        0.5,
+        1
+      ]
+    },
+    "hide": {
+      "swatch": "kaykit_11"
+    },
+    "stitch": {
+      "swatch": "kaykit_30"
+    },
+    "gold": {
+      "swatch": "kaykit_31"
+    },
+    "scuff": {
+      "swatch": "kaykit_02",
+      "range": [
+        0.02,
+        0.19
+      ]
+    }
+  },
+  "placement": {
+    "pivot": "ground"
+  },
+  "budget": {
+    "triangles": 3800,
+    "materials": 4,
+    "texture_size": 1024
+  },
+  "export": {
+    "glb": "res://assets/custom-items/backpacks/backpack_reinforced.glb"
+  }
+}

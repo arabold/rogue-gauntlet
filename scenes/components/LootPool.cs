@@ -23,6 +23,10 @@ public partial class LootPool : Resource
 	/// <summary>In a pool that drops by tier, the weight multiplier for equipment on its debut depth and the next, so the
 	/// newest gear turns up early instead of drowning among older pieces; 1 turns it off.</summary>
 	[Export(PropertyHint.Range, "1,10,0.5")] public float DebutWeight { get; set; } = 3f;
+	/// <summary>The pool fills only a stretch of the run by design, as backpacks drop only before the shop that sells
+	/// them, so depths where it offers nothing are no coverage gap. A table's group draws nothing from it there, and its
+	/// weight goes to the other groups.</summary>
+	[Export] public bool SomeDepthsOnly { get; set; }
 
 	/// <summary>True if <paramref name="entry"/> may drop at <paramref name="place"/>: equipment in a pool that drops by
 	/// tier from its debut to the end of its tier's band, everything else by its own placement.</summary>
@@ -30,12 +34,13 @@ public partial class LootPool : Resource
 
 	/// <summary>The entries that can enter a weighted draw at <paramref name="place"/>, with their weight there, in
 	/// authored order.</summary>
-	public List<LootCandidate> Candidates(FloorPlace place)
+	public List<LootCandidate> Candidates(FloorPlace place, Func<Item, bool> filter = null)
 	{
 		var debuts = Debuts(place);
 		var candidates = new List<LootCandidate>();
 		foreach (LootTableItem entry in Items ?? [])
-			if (WeightAt(entry, place, debuts) is var weight && weight > 0) candidates.Add(new(entry, weight));
+			if (WeightAt(entry, place, debuts) is var weight && weight > 0 && filter?.Invoke(entry.Item) != false)
+				candidates.Add(new(entry, weight));
 		return candidates;
 	}
 
@@ -46,7 +51,7 @@ public partial class LootPool : Resource
 	/// </summary>
 	public List<LootTableItem> Draw(FloorPlace place, int count, bool distinct, RandomNumberGenerator rng, Func<Item, bool> filter = null)
 	{
-		var candidates = Candidates(place).Where(candidate => filter?.Invoke(candidate.Entry.Item) != false).ToList();
+		var candidates = Candidates(place, filter);
 		var drawn = new List<LootTableItem>();
 		for (int i = 0; i < count && candidates.Count > 0; i++)
 		{

@@ -39,15 +39,17 @@ public partial class LootTableComponent : Node
 
 	/// <summary>Rolls a drop profile: its table, chance, roll count and creation policy. An unset profile drops nothing.</summary>
 	public static System.Collections.Generic.IReadOnlyList<ItemQuantity> GenerateOutcome(LootDropProfile profile, FloorPlace place,
-		RandomNumberGenerator rng, string sourceId) => GenerateOutcome(profile?.Table, profile?.CreationPolicy, profile?.Chance ?? 0f,
-		profile?.CountMin ?? 0, profile?.CountMax ?? 0, place, rng, sourceId);
+		RandomNumberGenerator rng, string sourceId, int packCapacity = 0) => GenerateOutcome(profile?.Table, profile?.CreationPolicy, profile?.Chance ?? 0f,
+		profile?.CountMin ?? 0, profile?.CountMax ?? 0, place, rng, sourceId, packCapacity);
 
 	/// <summary>
 	/// Pure seeded reward generation for the floor at <paramref name="place"/>, also used to rebuild activated sources
-	/// before applying item deltas. Nothing drops without a place.
+	/// before applying item deltas. Nothing drops without a place. A roll that picks a backpack no larger than
+	/// <paramref name="packCapacity"/>, the hero's pack or one this source already dropped, rolls once more without such
+	/// packs, so a chest never yields a pack the hero could not take.
 	/// </summary>
 	public static System.Collections.Generic.IReadOnlyList<ItemQuantity> GenerateOutcome(LootTable table,
-		ItemCreationPolicy policy, float chance, int min, int max, FloorPlace place, RandomNumberGenerator rng, string sourceId)
+		ItemCreationPolicy policy, float chance, int min, int max, FloorPlace place, RandomNumberGenerator rng, string sourceId, int packCapacity = 0)
 	{
 		var result = new System.Collections.Generic.List<ItemQuantity>();
 		if (table == null || rng.Randf() > chance) { return result; }
@@ -55,6 +57,9 @@ public partial class LootTableComponent : Node
 		for (int i = 0; i < rolls; i++)
 		{
 			LootTableItem entry = table.PickEntry(place, rng);
+			if (!Backpack.IsUseful(entry?.Item, packCapacity))
+				entry = table.PickEntry(place, rng, item => Backpack.IsUseful(item, packCapacity));
+			if (entry?.Item is Backpack upgrade) packCapacity = upgrade.Capacity;
 			int quantity = entry?.RollQuantity(place.Depth, rng) ?? 0;
 			if (quantity > 0)
 			{ result.AddRange(ItemFactory.CreateBatch(entry.Item, quantity, policy, place, rng, $"{sourceId}:drop:{i}")); }
@@ -62,14 +67,16 @@ public partial class LootTableComponent : Node
 		return result;
 	}
 
-	public void DropLoot()
+	/// <summary>Drops the source's loot once, for a hero whose pack holds <paramref name="packCapacity"/> (see
+	/// <see cref="GenerateOutcome(LootTable, ItemCreationPolicy, float, int, int, FloorPlace, RandomNumberGenerator, string, int)"/>).</summary>
+	public void DropLoot(int packCapacity = 0)
 	{
 		if (_isDropped) { return; }
 		if (Level == null || LootableItemScene == null) { GD.PushError("Loot source has no world destination."); return; }
 		using var rng = CreateDropRng();
 		string sourceId = ResolvedSourceId;
 		string dropId = string.IsNullOrEmpty(sourceId) ? System.Guid.NewGuid().ToString("N") : sourceId;
-		var entries = GenerateOutcome(Profile, Level.Place, rng, dropId);
+		var entries = GenerateOutcome(Profile, Level.Place, rng, dropId, packCapacity);
 		Level.ItemPersistence.IsCommitting = true;
 		try
 		{
@@ -82,6 +89,7 @@ public partial class LootTableComponent : Node
 			{
 				Level.ItemPersistence.RegisterReward(new RewardSourceSaveData
 				{
+					PackCapacity = packCapacity,
 					SourceId = sourceId, TablePath = Profile?.Table?.ResourcePath ?? "", PolicyPath = Profile?.CreationPolicy?.ResourcePath ?? "",
 					Chance = Profile?.Chance ?? 0f, CountMin = Profile?.CountMin ?? 0, CountMax = Profile?.CountMax ?? 0,
 					Position = LevelItemPersistence.SavePosition(position),

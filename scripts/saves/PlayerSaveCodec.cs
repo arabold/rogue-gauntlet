@@ -210,7 +210,7 @@ public static class PlayerSaveCodec
 		player.ActionManager.ClearActions();
 		inventory.ReleaseAll();
 		inventory.Items.Clear();
-		inventory.Capacity = restored.Capacity;
+		inventory.Pack = restored.Pack;
 		foreach (InventoryItemSlot entry in restored.Items) { inventory.Items.Add(entry); }
 		foreach (EquippedItemSaveData equipment in saveData.EquippedItems)
 		{

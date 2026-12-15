@@ -91,6 +91,7 @@
 [ext_resource type="Resource" uid="uid://bsjf7xrstumxm" path="res://scenes/effects/world/webbed/webbed.tres" id="webbed_effect"]
 [ext_resource type="Material" uid="uid://ur34dif2j2uw" path="res://scenes/effects/shaders/occlusion_xray_mask.tres" id="xray_mask"]
 [ext_resource type="Script" uid="uid://bykopn4l3y34p" path="res://scenes/components/XrayOccluderComponent.cs" id="xray_occluder_script"]
+[ext_resource type="Resource" path="res://scenes/items/backpacks/backpack_adventurer.tres" id="starting_pack"]
 
 [sub_resource type="Resource" id="Resource_3j4b4"]
 script = ExtResource("3_uf5tr")
@@ -104,6 +105,7 @@ metadata/_custom_type_script = ExtResource("3_uf5tr")
 
 [sub_resource type="Resource" id="Resource_yj68g"]
 script = ExtResource("5_8ydkj")
+Pack = ExtResource("starting_pack")
 Items = Array[ExtResource("3_uf5tr")]([SubResource("Resource_3j4b4"), SubResource("Resource_ioxgp")])
 metadata/_custom_type_script = "uid://tqq4nke7m3g1"
 

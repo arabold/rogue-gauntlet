@@ -150,7 +150,9 @@ public partial class MapGenerator
 		{
 			if (IsBlockedLootPoint(point, placedLootPoints, RewardSpacing, arrivalClearance: 0f)) continue;
 			using var rng = CreateSourceLootRng(sourceId);
-			var outcome = LootTableComponent.GenerateOutcome(profile, CurrentPlace, rng, sourceId);
+			// Laid out before the hero arrives, the reward cannot know their pack, so it never holds one: every pack counts
+			// as outgrown and rolls again.
+			var outcome = LootTableComponent.GenerateOutcome(profile, CurrentPlace, rng, sourceId, int.MaxValue);
 			for (int i = 0; i < outcome.Count; i++)
 			{
 				// Fanned out around the spot as a chest throws them, so the pieces do not lie on top of each other.

@@ -48,7 +48,7 @@ The player chooses a Knight and enters with basic equipment and limited backpack
 
 A group of enemies pressures the Knight into a corridor. Positioning and equipment help control the fight. One defeated enemy drops armor, while further exploration reveals a matching key. Opening the optional chest yields an unidentified amulet: wearing it could help now, but waiting for identification avoids an uncertain effect.
 
-With the backpack nearly full, the player chooses between carrying spare armor, food, and another utility item. A shop offers a chance to sell surplus equipment and buy recovery supplies appropriate to this depth. A larger backpack could become a later reward or purchase; its exact availability remains a tuning decision.
+With the backpack nearly full, the player chooses between carrying spare armor, food, and another utility item. A shop offers a chance to sell surplus equipment and buy recovery supplies appropriate to this depth. The hero can save gold for a larger backpack or hope to find one in a chest.
 
 Before descending, the player uses a lamp to explore a dark branch, spending fuel in exchange for better visibility. A later encounter brings a much larger crowd, changing the immediate problem from dueling an enemy to finding space and controlling the approach. The player survives, decides whether current supplies are enough, and descends. Saving and returning preserves discoveries, carried objects, spent fuel, and purchased stock.
 
@@ -139,11 +139,9 @@ Persistence must cover carried items, player-dropped items, remaining floor loot
 
 ### Backpack capacity and carrying choices
 
-Backpack capacity is a gameplay resource. Use **20 occupied slots as the initial tuning proposal**: one individual item takes one slot, and one allowed stack takes one slot. A full backpack can accept more units into an existing compatible stack up to its authored limit; creating a new stack or receiving an individual item requires a free slot. Stack limits remain a tuning decision.
+Start with the **20-slot Adventurer’s Backpack**. Each individual item or stack takes one slot, including equipped gear and keys. Gold takes no space. A full pack can still accept a compatible stack up to its limit. Failed purchases and pickups leave stock and world items intact.
 
-Larger backpacks become available later, increasing carrying capacity without changing which items may stack. Capacity upgrades and contents persist through save/load. The size increments, acquisition method, and timing remain open. Nested bags and separate inventories inside backpacks are outside the initial scope.
-
-Decide whether equipped items, currency, and progression keys count toward the limit before implementing capacity rules. In particular, required progression objects need an access policy that cannot strand the player because the backpack is full. Pickups and purchases must explain capacity failures and preserve the world item or shop stock when acquisition fails.
+The **Reinforced Backpack** holds 25 slots and the **Expedition Backpack** holds 30. Find one early in a chest or buy it from the [Quartermaster](shops.md#the-quartermasters-shelf). A larger pack replaces the current one immediately, even when full. Contents and capacity persist for the run.
 
 ### Use and player knowledge
 
@@ -209,8 +207,7 @@ Crafting, complex survival simulation, broad tool combinations, elaborate mercha
 | Run objective, length, and victory | 25 depths across 6 realms (four of 5 floors, then 3 and 2); World-Anchor victory at Depth 25 | Current direction; the realm order follows the [realm arc](realms-and-monster-design.md#the-realm-arc) |
 | Death and between-run progression | Death ends the run; permanent power undecided | First complete run milestone |
 | Food contamination and detection | Per-instance creation exists; probability and detection need tuning | First-realm balance |
-| Backpack capacity and upgrades | Implemented 20-entry backpack; food/equipment individual; larger packs later | Upgrade integration |
-| Capacity accounting and stack limits | Equipped entries count; currency stays in stats; potion/scroll caps are 20; upgrade size remains open | Backpack upgrade design |
+| Backpack capacity and upgrades | 20 → 25 → 30 slots through chests and shops | Playtest prices and drop rates |
 | Crowd encounter scale and pacing | Mix tactical fights with occasional overwhelming groups; counts and performance targets open | Encounter balancing |
 | Lighting and fuel pacing | Seeded dark floors from depth 4, proposed 20% chance; either-hand lights compete with shields/two-handed weapons; light radius, fuel pacing and enemy response open | Lighting integration |
 | Armor tradeoffs and visual coverage | Small set with readable differences | Armor integration |

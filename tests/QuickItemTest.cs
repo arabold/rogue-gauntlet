@@ -85,7 +85,7 @@ public partial class QuickItemTest
 	[TestCase]
 	public void PickupAutoAssignsLowestUnassignedSlot()
 	{
-		var inventory = new Inventory { Capacity = 10 };
+		var inventory = new Inventory { BaseCapacity = 10 };
 		var quick = AutoFree(new PlayerQuickItemController { Inventory = inventory });
 
 		var potion1 = TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_healing_small.tres");
@@ -111,7 +111,7 @@ public partial class QuickItemTest
 	[TestCase]
 	public void StackableItemReplenishesCountWithoutTakingDuplicateSlot()
 	{
-		var inventory = new Inventory { Capacity = 10 };
+		var inventory = new Inventory { BaseCapacity = 10 };
 		var quick = AutoFree(new PlayerQuickItemController { Inventory = inventory });
 
 		var potion = TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_healing_small.tres");
@@ -132,7 +132,7 @@ public partial class QuickItemTest
 	[TestCase]
 	public void FullQuickBarDoesNotOverwriteAndLeavesBindingsIntact()
 	{
-		var inventory = new Inventory { Capacity = 10 };
+		var inventory = new Inventory { BaseCapacity = 10 };
 		var quick = AutoFree(new PlayerQuickItemController { Inventory = inventory });
 
 		string[] paths = new[]
@@ -170,7 +170,7 @@ public partial class QuickItemTest
 	[TestCase]
 	public void DepletedBindingRemainsReservedAndIsNotOverwrittenByNewItem()
 	{
-		var inventory = new Inventory { Capacity = 10 };
+		var inventory = new Inventory { BaseCapacity = 10 };
 		var quick = AutoFree(new PlayerQuickItemController { Inventory = inventory });
 
 		var potion = TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_healing_small.tres");
@@ -205,7 +205,7 @@ public partial class QuickItemTest
 	[TestCase]
 	public void NonStackableFoodBindsInstanceId()
 	{
-		var inventory = new Inventory { Capacity = 10 };
+		var inventory = new Inventory { BaseCapacity = 10 };
 		var quick = AutoFree(new PlayerQuickItemController { Inventory = inventory });
 
 		var appleDef = TestFactories.Load<Item>("res://scenes/items/food/food/food_apple_red.tres");
