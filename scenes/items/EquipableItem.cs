@@ -102,7 +102,10 @@ public partial class EquipableItem : BuffedItem, ICursable
 	};
 
 	/// <summary>The stats the item shows once identified: its intrinsic stats, then its rolled affixes.</summary>
-	public IEnumerable<StatModifier> AttributeModifiers => BuildIntrinsicModifiers().Concat(AffixModifiers);
+	public IEnumerable<StatModifier> AttributeModifiers => BaseModifiers.Concat(AffixModifiers);
+
+	/// <summary>The stats the item has before any affix: a weapon's damage and crit, armor's points, a ring's own bonus.</summary>
+	public IEnumerable<StatModifier> BaseModifiers => BuildIntrinsicModifiers();
 
 	/// <summary>The stats of the item's rolled affixes.</summary>
 	public IEnumerable<StatModifier> AffixModifiers => Affixes?.Where(affix => affix?.Modifiers != null)

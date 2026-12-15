@@ -74,41 +74,23 @@ public partial class ItemDetailsView : VBoxContainer
 			return;
 		}
 
+		// The item's own numbers lead; handling, requirement and spell are public; rolled bonuses follow.
 		bool known = ItemIdentity.AreStatsKnown(item);
 		if (!known) AddLine("Unidentified");
-
-		switch (equipable)
+		else AddModifierLines(equipable.BaseModifiers, signed: equipable is IdentifiableEquipableItem);
+		if (equipable is Weapon weapon)
 		{
-			case Weapon weapon:
-				if (known)
-				{
-					float min = weapon.ScaledDamageMin, max = weapon.ScaledDamageMax;
-					AddLine(min == max ? $"{min:0} Damage" : $"{min:0}–{max:0} Damage");
-				}
-				string hands = weapon.IsTwoHanded ? "Two-handed" : "One-handed";
-				AddLine($"{SpeedName(weapon.PerformDuration)} · {hands}");
-				Requirement(weapon.RequiredStrength, viewer);
-				// A known spell whose title is another phrase (Fire Rings for Ring of Fire) names it; an unknown one
-				// shows nothing more than the name's "of Unknown Fire Magic".
-				if (weapon is MagicStaff { BoundSpell: { } spell } && ItemIdentity.IsSpellKnown(weapon)
-					&& !ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
-					AddLine(spell.DisplayName, GamePalette.ManaText);
-				if (known)
-				{
-					if (weapon.CritChance != 0) AddLine($"{StatModifier.FormatValue(weapon.CritChance, true)} Crit");
-					AddModifierLines(weapon.AffixModifiers);
-				}
-				break;
-			case Armor armor:
-				if (known) AddLine($"{armor.ScaledArmorPoints} Armor");
-				Requirement(armor.RequiredStrength, viewer);
-				if (known) AddModifierLines(armor.AffixModifiers);
-				break;
-			default:
-				if (known) AddModifierLines(equipable.AttributeModifiers);
-				break;
+			AddLine($"{SpeedName(weapon.PerformDuration)} · {(weapon.IsTwoHanded ? "Two-handed" : "One-handed")}");
 		}
-
+		Requirement(equipable switch { Weapon held => held.RequiredStrength, Armor worn => worn.RequiredStrength, _ => 0 }, viewer);
+		// A known spell whose title is another phrase (Fire Rings for Ring of Fire) names it; an unknown one
+		// shows nothing more than the name's "of Unknown Fire Magic".
+		if (equipable is MagicStaff { BoundSpell: { } spell } staff && ItemIdentity.IsSpellKnown(staff)
+			&& !ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
+		{
+			AddLine(spell.DisplayName, GamePalette.ManaText);
+		}
+		if (known) AddModifierLines(equipable.AffixModifiers);
 		AddCurseLines(equipable);
 	}
 
@@ -183,14 +165,30 @@ public partial class ItemDetailsView : VBoxContainer
 		MoveChild(GetChild(-1), 0);
 	}
 
-	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null)
+	/// <summary>
+	/// One line per stat that shows, "Max Health" for MaxHealth, with a flat Min and Max Damage pair as one range. Bonuses
+	/// and penalties carry their sign; <paramref name="signed"/> off reads a flat number as the item's own (a weapon's
+	/// "5–9 Damage", armor's "12 Armor"), while fractions such as crit or speed keep theirs.
+	/// </summary>
+	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null, bool signed = true)
 	{
-		foreach (StatModifier modifier in modifiers)
+		StatModifier[] shown = [.. modifiers];
+		for (int i = 0; i < shown.Length; i++)
 		{
-			if (modifier.Value != 0f)
+			StatModifier modifier = shown[i];
+			bool own = !signed && !modifier.IsFraction;
+			if (modifier is { Stat: StatType.MinDamage, Op: ModifierOp.Flat } && i + 1 < shown.Length
+				&& shown[i + 1] is { Stat: StatType.MaxDamage, Op: ModifierOp.Flat } max)
 			{
-				// The stat's name as words: "Max Health", not the enum's "MaxHealth".
-				AddLine($"{modifier.FormatValue()} {modifier.Stat.ToString().Capitalize()}", color);
+				i++;
+				if (modifier.Round(modifier.Value) == 0 && max.Round(max.Value) == 0) continue;
+				string range = AttackStats.FormatRange(modifier.Value, max.Value);
+				AddLine($"{(own || modifier.Value < 0 ? "" : "+")}{range} Damage", color);
+			}
+			else if (modifier.Round(modifier.Value) != 0)
+			{
+				string value = own ? $"{modifier.Round(modifier.Value):0}" : modifier.FormatValue();
+				AddLine($"{value} {modifier.Stat.ToString().Capitalize()}", color);
 			}
 		}
 	}
