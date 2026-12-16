@@ -27,8 +27,8 @@ public partial class Item : ObservableResource
 	[Export] public bool IsQuestItem { get; protected set => SetValue(ref field, value); } = false;
 
 	/// <summary>
-	/// The effect of a consumable or bolt, the shape of a bound spell, or the element of a weapon's damage or an armor's
-	/// strongest resistance. Use EffectIconDisplay in the UI so unidentified effects stay hidden. Null for items without a badge.
+	/// The effect of a consumable or bolt, the shape of a bound spell, or the element of a weapon's damage. Use
+	/// EffectIconDisplay in the UI so unidentified effects stay hidden. Null for items without a badge.
 	/// </summary>
 	public virtual Texture2D EffectIcon => null;
 	/// <summary>The color <see cref="EffectIcon"/> is drawn in: white keeps an icon's own colors; an element tints its icon.</summary>

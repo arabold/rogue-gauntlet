@@ -27,9 +27,26 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 		}
 	}
 
-	/// <summary>The badge of <see cref="ElementalDamage"/>'s element, once this weapon's attributes are known.</summary>
-	public override Texture2D EffectIcon => AttributesKnown ? ElementBadges.Damage(ElementalDamage.Element) : null;
+	/// <summary>The bolt badge of <see cref="ElementalDamage"/>'s element, once the attributes are known.</summary>
+	public override Texture2D EffectIcon => AttributesKnown ? DamageBadge(ElementalDamage.Element) : null;
 	public override Color EffectIconTint => GamePalette.Element(ElementalDamage.Element);
+
+	private static readonly Dictionary<DamageElement, Texture2D> DamageBadges = [];
+
+	/// <summary>Loads each element's badge once; null for physical.</summary>
+	private static Texture2D DamageBadge(DamageElement element)
+	{
+		if (DamageBadges.TryGetValue(element, out Texture2D badge)) return badge;
+		string path = element switch
+		{
+			DamageElement.Fire => "res://scenes/items/bolts/icons/fire.svg",
+			DamageElement.Water => "res://scenes/items/bolts/icons/frost.svg",
+			DamageElement.Air => "res://scenes/items/bolts/icons/shock.svg",
+			DamageElement.Earth => "res://scenes/magic/badges/earth.svg",
+			_ => null,
+		};
+		return DamageBadges[element] = path == null ? null : GD.Load<Texture2D>(path);
+	}
 
 	/// <summary>One elemental damage family at most, and only the innate element's on a base that has one.</summary>
 	public override bool Admits(AffixFamily family, IReadOnlyCollection<RolledAffix> held) =>
