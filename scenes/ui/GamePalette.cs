@@ -15,7 +15,6 @@ public static class GamePalette
 	private static readonly Dictionary<string, Color> Cache = [];
 	private static readonly HashSet<string> Reported = [];
 
-	public static Color HealthFill => Get("health_fill");
 	public static Color NumberDamage => Get("number_damage");
 	public static Color NumberCritical => Get("number_critical");
 	public static Color NumberVulnerable => Get("number_vulnerable");

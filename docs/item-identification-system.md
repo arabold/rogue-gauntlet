@@ -62,7 +62,7 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 
 Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and See Invisible and Levitation, each of which needs its system first.
 
-**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its penalty and aura) or Uncursed, and nothing else: types, spells and affixes stay hidden. Magic and Rare gear it reaches is marked `MagicSensed`, except for jewelry whose glow would hint at its type. A weapon glows with its damage element. Otherwise the first qualifying affix sets the glow, using the resistance element or arcane for Intelligence and mana (`SensedMagicAuraRule`). The quality is never secret, so only the color adds knowledge.
+**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its penalty and aura) or Uncursed, and nothing else: types, spells and affixes stay hidden. Magic and Rare gear it reaches is marked `MagicSensed`, except for jewelry whose glow would hint at its type. The first qualifying affix sets the glow: the element of a resistance or an elemental damage bonus, or arcane for Intelligence and mana (`SensedMagicAuraRule`). The quality is never secret, so only the color adds knowledge.
 
 ## Per-item knowledge
 
