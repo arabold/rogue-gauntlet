@@ -67,5 +67,5 @@ public sealed class StatModifierLedger
 	}
 
 	public static bool IsAttackStat(StatType stat) => stat is StatType.MinDamage or StatType.MaxDamage or StatType.CritChance
-		|| WeaponElement.ForStat(stat) != DamageElement.None;
+		|| ResistanceRules.DamageElementOf(stat) != null;
 }

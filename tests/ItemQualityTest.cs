@@ -281,8 +281,8 @@ public class ItemQualityTest
 			{
 				LootRoller.ApplyRoll(weapon, late, rng, policy, ItemQuality.Magic, false);
 				AssertBool(LootRoller.Enchant(weapon, late, rng, policy.QualityLadder)).IsTrue();
-				var elements = weapon.AffixModifiers.Select(m => WeaponElement.ForStat(m.Stat))
-					.Where(e => e != DamageElement.None).ToArray();
+				var elements = weapon.AffixModifiers.Select(m => ResistanceRules.DamageElementOf(m.Stat))
+					.OfType<DamageElement>().ToArray();
 				AssertBool(elements.Length <= 1).IsTrue();
 				found.UnionWith(elements);
 			}

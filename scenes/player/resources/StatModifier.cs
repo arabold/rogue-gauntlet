@@ -28,7 +28,7 @@ public partial class StatModifier : Resource
 
 	/// <summary>True when <see cref="Value"/> is a fraction shown as a percentage, e.g. 0.1 for +10%.</summary>
 	public bool IsFraction => Op == ModifierOp.Percent || Stat == StatType.CritChance || ResistanceRules.IsResistance(Stat)
-		|| WeaponElement.ForStat(Stat) != DamageElement.None;
+		|| ResistanceRules.DamageElementOf(Stat) != null;
 
 	/// <summary>The rounding step for rolled and scaled values: whole percents for fractions, else whole points.</summary>
 	public float Unit => IsFraction ? 0.01f : 1f;

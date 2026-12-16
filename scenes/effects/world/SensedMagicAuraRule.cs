@@ -14,10 +14,9 @@ public partial class SensedMagicAuraRule : ElementAuraRule
 
 	/// <summary>The element of <paramref name="gear"/>'s first affix that serves one; none when no affix does.</summary>
 	public static DamageElement SensedElement(EquipableItem gear) =>
-		gear is Weapon { ElementalDamage.Element: not DamageElement.None } weapon
-			? weapon.ElementalDamage.Element : gear.AffixModifiers
-		.Select(modifier => modifier.Value > 0 ? ElementOf(modifier.Stat) : DamageElement.None)
-		.FirstOrDefault(element => element != DamageElement.None);
+		gear is Weapon { ElementalDamage.Element: not DamageElement.None and var weaponElement } ? weaponElement : gear.AffixModifiers
+			.Select(modifier => modifier.Value > 0 ? ElementOf(modifier.Stat) : DamageElement.None)
+			.FirstOrDefault(element => element != DamageElement.None);
 
 	private static DamageElement ElementOf(StatType stat) => stat is StatType.Intelligence or StatType.MaxMana
 		? DamageElement.Arcane : ResistanceRules.Element(stat) ?? DamageElement.None;

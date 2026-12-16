@@ -600,6 +600,14 @@ def _add_requirements(g: Group, label: str, f: R.TextResource, s: R.Section, nee
         g.add(label, f, s, key, needs.get(attr, 0), exact=True, omitted_at=0)
 
 
+def _add_material_element(g: Group, label: str, f: R.TextResource, s: R.Section, tier: int, table: dict,
+                          element_key: str, amount_key: str):
+    """Writes the element a base's material carries (`table["bases"]`) and its `base_per_tier` for each tier above the first."""
+    if element := table["bases"].get(weapon_base(f)):
+        g.add(label, f, s, element_key, R.csharp_enum("DamageElement").index(element))
+        g.add(label, f, s, amount_key, round(table["base_per_tier"] * (tier - 1), 2))
+
+
 def item_family(f: R.TextResource, s: R.Section) -> tuple[str, str, float] | None:
     """(kit, requirement family, power) of a weapon, armor piece or shield, the kit being its kind, weight or "shield"."""
     tier = int(f.get(s, "Tier", 1))
@@ -691,9 +699,7 @@ def weapons(match=None) -> Group:
         label = f"{name} (T{tier})"
         needs = M.requirements(M.weapon_family(kind, weapon_base(f)), tier, power)
         _add_requirements(g, label, f, s, needs)
-        if element := P.WEAPON_ELEMENTS["bases"].get(weapon_base(f)):
-            g.add(label, f, s, "InnateElement", R.csharp_enum("DamageElement").index(element))
-            g.add(label, f, s, "BaseElementalDamage", round(P.WEAPON_ELEMENTS["base_per_tier"] * (tier - 1), 2))
+        _add_material_element(g, label, f, s, tier, P.WEAPON_ELEMENTS, "InnateElement", "BaseElementalDamage")
         g.add(label, f, s, "DamageMin", lo)
         g.add(label, f, s, "DamageMax", hi)
         g.add(label, f, s, "PerformDuration", perform)
@@ -812,9 +818,7 @@ def armor(match=None) -> Group:
         g.add(f"{name} (T{tier})", f, s, "ArmorPoints", target)
         needs = M.requirements(family, tier, power)
         _add_requirements(g, f"{name} (T{tier})", f, s, needs)
-        if element := P.RESISTANCE["bases"].get(base):
-            g.add(f"{name} (T{tier})", f, s, "ResistedElement", R.csharp_enum("DamageElement").index(element))
-            g.add(f"{name} (T{tier})", f, s, "BaseResistance", round(P.RESISTANCE["base_per_tier"] * (tier - 1), 2))
+        _add_material_element(g, f"{name} (T{tier})", f, s, tier, P.RESISTANCE, "ResistedElement", "BaseResistance")
         if slot == "body":
             g.add(f"{name} (T{tier})", f, s, "SpeedModifier", P.GEAR["weight"][weight]["speed"])
             g.add(f"{name} (T{tier})", f, s, "DodgeDistanceModifier", P.GEAR["weight"][weight]["dodge"])

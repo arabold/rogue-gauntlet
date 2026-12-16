@@ -27,7 +27,7 @@ public class CrossbowBoltTest
 		Player player = harness.Player;
 		Inventory inventory = player.Inventory;
 		AssertBool(harness.ExecuteCommand("equip", Crossbow)).IsTrue();
-		foreach (var stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray()) inventory.RemoveItem(stack, stack.Quantity);
+		RemoveBolts(inventory);
 		var hand = runner.Scene().FindChildren("*", nameof(HandActionPanel), true, false).OfType<HandActionPanel>()
 			.First(panel => panel.Hand == EquipmentSlot.WeaponHand);
 		AssertBool(hand.SecondActionKey.IsDisabled).OverrideFailureMessage("no bolts: no heavy shot").IsTrue();
@@ -76,10 +76,8 @@ public class CrossbowBoltTest
 		var weapon = (Weapon)ItemFactory.Create(TestFactories.Load<Weapon>(Crossbow));
 		weapon.InnateElement = DamageElement.Fire;
 		weapon.BaseElementalDamage = .2f;
-		AssertBool(inventory.TryAdd(weapon).Success).IsTrue();
-		inventory.Equip(inventory.Items.First(entry => entry.Item == weapon), EquipmentSlot.WeaponHand);
-		foreach (var stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray())
-			inventory.RemoveItem(stack, stack.Quantity);
+		AssertBool(TestFactories.Tool<ItemSpawnTool>(runner.Scene()).Give(weapon, equip: true)).IsTrue();
+		RemoveBolts(inventory);
 		AssertBool(inventory.TryAdd(TestFactories.Load<Item>(Bolts + "bolt_frost.tres"), 1).Success).IsTrue();
 		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue();
 		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 6);
@@ -105,7 +103,7 @@ public class CrossbowBoltTest
 		Player player = harness.Player;
 		AssertBool(harness.ExecuteCommand("equip", Crossbow)).IsTrue();
 		Inventory inventory = player.Inventory;
-		foreach (var stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray()) inventory.RemoveItem(stack, stack.Quantity);
+		RemoveBolts(inventory);
 		AssertBool(inventory.TryAdd(TestFactories.Load<Item>(Bolts + "bolt_fire.tres"), 3).Success).IsTrue();
 		var attack = player.AttackController;
 		var input = player.InputController;
@@ -189,7 +187,7 @@ public class CrossbowBoltTest
 	{
 		AssertBool(harness.ExecuteCommand("equip", Crossbow)).IsTrue();
 		Inventory inventory = harness.Player.Inventory;
-		foreach (var stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray()) inventory.RemoveItem(stack, stack.Quantity);
+		RemoveBolts(inventory);
 		var bolt = TestFactories.Load<CrossbowBolt>(Bolts + "bolt_piercing.tres");
 		AssertBool(inventory.TryAdd(bolt, 1).Success).IsTrue();
 		return bolt;
@@ -229,5 +227,10 @@ public class CrossbowBoltTest
 		var restored = InventorySaveCodec.Restore(data);
 		AssertString(restored.LoadedBolts.Item.InstanceId).IsEqual(inventory.Items[1].Item.InstanceId);
 		AssertInt(restored.LoadedBolts.Quantity).IsEqual(3);
+	}
+
+	private static void RemoveBolts(Inventory inventory)
+	{
+		foreach (var stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray()) inventory.RemoveItem(stack, stack.Quantity);
 	}
 }

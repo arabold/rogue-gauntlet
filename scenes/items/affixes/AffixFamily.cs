@@ -16,8 +16,8 @@ public sealed class AffixFamily
 	private AffixFamily(Affix[] tiers, uint[] introductions, uint depth, uint lastDepth)
 	{
 		_tiers = tiers;
-		WeaponDamage = tiers[0].Modifiers.Select(range => WeaponElement.ForStat(range.Stat))
-			.FirstOrDefault(element => element != DamageElement.None);
+		WeaponDamage = tiers[0].Modifiers.Select(range => ResistanceRules.DamageElementOf(range.Stat))
+			.FirstOrDefault(element => element != null) ?? DamageElement.None;
 		Position = PositionAt(introductions, depth, lastDepth);
 		Weight = Position < 0 ? 0f
 			: tiers.Select((tier, index) => Mathf.Max(0f, tier.Weight) * (index == 0 ? 1f : Mathf.Clamp(Position - index + 1, 0f, 1f))).Sum();

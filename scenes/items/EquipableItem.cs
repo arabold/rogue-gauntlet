@@ -196,6 +196,9 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// </summary>
 	protected virtual IEnumerable<StatModifier> BuildIntrinsicModifiers() => [];
 
+	/// <summary>Whether <paramref name="family"/> may join the affixes in <paramref name="held"/>; every family by default.</summary>
+	public virtual bool Admits(AffixFamily family, IReadOnlyCollection<RolledAffix> held) => true;
+
 	/// <summary>
 	/// The identified display name: the lead word, the base name and the tail. Poor and Superior lead with their word
 	/// ("Cracked Broadsword"); Magic and Rare wrap the base name in their first prefix and first suffix ("Vicious

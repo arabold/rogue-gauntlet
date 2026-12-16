@@ -52,10 +52,6 @@ public partial class ActionContainer : RoundSlot
 
 		this.SubscribeUntilExit(
 			SignalBus.Instance,
-			signalBus => signalBus.ItemIdentified += OnItemIdentified,
-			signalBus => signalBus.ItemIdentified -= OnItemIdentified);
-		this.SubscribeUntilExit(
-			SignalBus.Instance,
 			signalBus => signalBus.PlayerActionSlotChanged += OnActionSlotChanged,
 			signalBus => signalBus.PlayerActionSlotChanged -= OnActionSlotChanged);
 		this.SubscribeUntilExit(
@@ -104,13 +100,6 @@ public partial class ActionContainer : RoundSlot
 		RefreshAvailability();
 	}
 
-	/// <summary>Learning from another stack or size leaves this slot's assignment and quantity unchanged.</summary>
-	private void OnItemIdentified(string typeId)
-	{
-		if (_actionSlot?.AssignedAction is ConsumableItem item && item.TypeId == typeId)
-			Overlay.ShowItem(item, _actionSlot.Quantity);
-	}
-
 	private void OnManaChanged(float currentMana, float maxMana)
 	{
 		if (_actionSlot?.AssignedAction is SpellCastAction) RefreshAvailability();
@@ -120,8 +109,9 @@ public partial class ActionContainer : RoundSlot
 	{
 		IPlayerAction assigned = _actionSlot?.AssignedAction;
 		bool depleted = assigned != null && (_actionSlot.Quantity == 0 || !CanAfford(assigned, _player));
-		Icon.Modulate = depleted ? DimmedColor : Colors.White;
-		Overlay.EffectIcon.Modulate = Icon.Modulate;
+		Color tint = depleted ? DimmedColor : Colors.White;
+		Icon.Modulate = tint;
+		Overlay.EffectIcon.Modulate = tint;
 		Shortcut.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || depleted);
 		MouseDefaultCursorShape = !UiScale.TouchEnabled && assigned != null ? CursorShape.PointingHand : CursorShape.Arrow;
 	}

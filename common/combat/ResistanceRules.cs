@@ -18,42 +18,54 @@ public static class ResistanceRules
 	public const float Immune = 1f;
 
 	/// <summary>
-	/// Each element a resistance can name, with the stat that resists it: the one list a resistible element joins.
-	/// Arcane never joins it, so every resistance to it reads 0, whatever a monster, gear or a potion would set.
+	/// Each element a resistance can name, with the stat that resists it and the stat of a weapon's extra damage in it: the
+	/// one list a resistible element joins. Arcane never joins it, so every resistance to it reads 0, whatever a monster,
+	/// gear or a potion would set, and no weapon deals extra arcane damage.
 	/// </summary>
-	private static readonly (DamageElement Element, StatType Stat)[] Resistances =
+	private static readonly (DamageElement Element, StatType Resistance, StatType Damage)[] Stats =
 	[
-		(DamageElement.Fire, StatType.FireResistance),
-		(DamageElement.Earth, StatType.EarthResistance),
-		(DamageElement.Air, StatType.AirResistance),
-		(DamageElement.Water, StatType.WaterResistance),
+		(DamageElement.Fire, StatType.FireResistance, StatType.FireDamage),
+		(DamageElement.Earth, StatType.EarthResistance, StatType.EarthDamage),
+		(DamageElement.Air, StatType.AirResistance, StatType.AirDamage),
+		(DamageElement.Water, StatType.WaterResistance, StatType.WaterDamage),
 	];
 
 	/// <summary>The elements a resistance can name.</summary>
-	public static readonly DamageElement[] Elements = Array.ConvertAll(Resistances, entry => entry.Element);
+	public static readonly DamageElement[] Elements = Array.ConvertAll(Stats, entry => entry.Element);
 
 	/// <summary>The stat that resists <paramref name="element"/>; null for physical damage and arcane.</summary>
 	public static StatType? Stat(DamageElement element)
 	{
-		foreach (var (candidate, stat) in Resistances)
-			if (candidate == element) return stat;
+		foreach (var entry in Stats)
+			if (entry.Element == element) return entry.Resistance;
 		return null;
 	}
 
 	/// <summary>The element <paramref name="stat"/> resists; null for any other stat.</summary>
 	public static DamageElement? Element(StatType stat)
 	{
-		foreach (var (element, candidate) in Resistances)
-			if (candidate == stat) return element;
+		foreach (var entry in Stats)
+			if (entry.Resistance == stat) return entry.Element;
 		return null;
 	}
 
-	public static bool IsResistance(StatType stat)
+	/// <summary>The stat of a weapon's extra damage in <paramref name="element"/>; null for physical damage and arcane.</summary>
+	public static StatType? DamageStat(DamageElement element)
 	{
-		foreach (var (_, candidate) in Resistances)
-			if (candidate == stat) return true;
-		return false;
+		foreach (var entry in Stats)
+			if (entry.Element == element) return entry.Damage;
+		return null;
 	}
+
+	/// <summary>The element of the extra weapon damage <paramref name="stat"/> adds; null for any other stat.</summary>
+	public static DamageElement? DamageElementOf(StatType stat)
+	{
+		foreach (var entry in Stats)
+			if (entry.Damage == stat) return entry.Element;
+		return null;
+	}
+
+	public static bool IsResistance(StatType stat) => Element(stat) != null;
 
 	/// <summary><paramref name="resistance"/> within <see cref="Floor"/> and <paramref name="most"/>, <see cref="Immune"/> unless given.</summary>
 	public static float Clamp(float resistance, float most = Immune) => Math.Clamp(resistance, Floor, most);

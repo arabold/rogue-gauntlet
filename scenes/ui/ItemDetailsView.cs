@@ -212,10 +212,8 @@ public partial class ItemDetailsView : VBoxContainer
 			else if (modifier.Round(modifier.Value) != 0)
 			{
 				string value = own ? $"{modifier.Round(modifier.Value):0}" : modifier.FormatValue();
-				var element = WeaponElement.ForStat(modifier.Stat);
-				if (element == DamageElement.None) element = ResistanceRules.Element(modifier.Stat) ?? DamageElement.None;
-				AddLine($"{value} {modifier.Stat.ToString().Capitalize()}",
-					color ?? (element == DamageElement.None ? null : GamePalette.Element(element)));
+				var element = ResistanceRules.Element(modifier.Stat) ?? ResistanceRules.DamageElementOf(modifier.Stat);
+				AddLine($"{value} {modifier.Stat.ToString().Capitalize()}", color ?? (element is { } e ? GamePalette.Element(e) : null));
 			}
 		}
 	}

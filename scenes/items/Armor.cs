@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 /// <summary>
 /// How heavy a body armor or helmet is. Heavier pieces carry more armor; a heavy body piece slows its wearer and a light
@@ -58,25 +59,28 @@ public partial class Armor : EquipableItem
 	/// <summary>Share of the dodge's distance this armor allows, as a multiplier (0.5 halves it). Quality does not scale it.</summary>
 	[Export] public float DodgeDistanceModifier { get; set => SetValue(ref field, value); } = 1.0f;
 
-	/// <summary>The strongest combined resistance gets the slot badge. The details list every contribution.</summary>
+	/// <summary>
+	/// The element this armor resists most, its material and affixes together, which gets the slot badge (the details
+	/// list every contribution); a tie keeps the material's own element. None when it resists nothing.
+	/// </summary>
 	public DamageElement StrongestResistance
 	{
 		get
 		{
-			var strongest = BaseResistance > 0 ? ResistedElement : DamageElement.None;
-			float best = BaseResistance;
-			// Each resistance family can roll only once. Its bonus adds to the matching material.
-			foreach (var modifier in AffixModifiers)
-			{
-				if (ResistanceRules.Element(modifier.Stat) is not { } element) continue;
-				float total = modifier.Value + (element == ResistedElement ? BaseResistance : 0);
-				if (total <= best) continue;
-				best = total;
-				strongest = element;
-			}
-			return strongest;
+			var totals = new Dictionary<DamageElement, float>();
+			foreach (var modifier in AttributeModifiers)
+				if (ResistanceRules.Element(modifier.Stat) is { } element)
+					totals[element] = totals.GetValueOrDefault(element) + modifier.Value;
+			var strongest = ResistedElement;
+			foreach (var (element, total) in totals)
+				if (total > totals.GetValueOrDefault(strongest)) strongest = element;
+			return totals.GetValueOrDefault(strongest) > 0 ? strongest : DamageElement.None;
 		}
 	}
+
+	/// <summary>The badge of <see cref="StrongestResistance"/>, once this armor's attributes are known.</summary>
+	public override Texture2D EffectIcon => AttributesKnown ? ElementBadges.Resistance(StrongestResistance) : null;
+	public override Color EffectIconTint => GamePalette.Element(StrongestResistance);
 
 	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()
 	{

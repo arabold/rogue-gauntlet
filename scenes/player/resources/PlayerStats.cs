@@ -294,15 +294,30 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 			ResolveWeaponDamageContribution(offhand, out offMin, out offMax);
 			offMin *= scale;
 			offMax *= scale;
-			secondary = offhand.ElementalDamage;
+			secondary = ResolveElementalDamage(offhand);
 		}
 
 		return new AttackStats(min + offMin, max + offMax, crit)
 		{
-			Bonuses = new(weapon?.ElementalDamage ?? default, secondary),
+			Bonuses = new(ResolveElementalDamage(weapon), secondary),
 			OffhandMin = offMin,
 			OffhandMax = offMax,
 		}.Scaled(DamageMultiplier(weapon));
+	}
+
+	/// <summary>
+	/// The extra elemental damage of <paramref name="weapon"/>'s hits: its own element stat, hand-local like its damage
+	/// (<see cref="StatModifierLedger.IsAttackStat"/>), and any the hero's other gear or buffs add. A weapon holds one
+	/// element (<see cref="Weapon.Admits"/>).
+	/// </summary>
+	private WeaponElement ResolveElementalDamage(Weapon weapon)
+	{
+		foreach (var element in ResistanceRules.Elements)
+		{
+			float fraction = ResolveStat(ResistanceRules.DamageStat(element).Value, 0, weapon);
+			if (fraction > 0) return new(element, fraction);
+		}
+		return default;
 	}
 
 	/// <summary>

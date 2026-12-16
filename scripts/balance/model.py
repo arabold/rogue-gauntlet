@@ -279,10 +279,6 @@ class WeaponPower:
     physical: float
     elements: dict[str, float]
 
-    @property
-    def total(self) -> float:
-        return self.physical * (1 + sum(self.elements.values()))
-
 
 def _best(kinds: frozenset, depth: int, name: str, worn: float) -> WeaponPower:
     """
@@ -357,7 +353,7 @@ def fight_value(kind: str, power: WeaponPower, depth: int) -> float:
     w = P.WEAPONS[kind]
     armor = P.ARCHETYPES["standard"]["armor"] * reference_weapon_hit(depth)
     per_target = (net_hit(*spread_range(power.physical * w["hit"], w["spread"]), armor)
-                  + (power.total - power.physical) * w["hit"]) / w["cycle"]
+                  + power.physical * sum(power.elements.values()) * w["hit"]) / w["cycle"]
     return per_target * (1 + w.get("cleave", 0.0) * (P.ENGAGEMENT["melee_cap"] - 1))
 
 
@@ -599,6 +595,10 @@ class Monster:
         """Fraction added to the original hit after each weapon element meets its own resistance."""
         return sum(fraction * self.share(element) for element, fraction in elements.items())
 
+    def struck(self, hit: float, spread: float, elements: dict[str, float]) -> float:
+        """A weapon hit of mean `hit` landing: its physical part through armor, each element's extra share through its resistance."""
+        return net_hit(*spread_range(hit, spread), self.armor) + hit * self.bonus(elements)
+
 
 @functools.cache
 def heaviest_hit(depth: float) -> float:
@@ -698,14 +698,13 @@ def hero_dps(h: Hero, m: Monster, skill: dict) -> float:
         dart = h.hit * w["dart_scale"]
         per_attack = w["darts"] * net_hit(*spread_range(dart, spread), m.armor * P.MAGIC_ARMOR_SHARE)
     else:
-        per_attack = net_hit(*spread_range(h.hit, spread), m.armor) + h.hit * m.bonus(h.elements)
+        per_attack = m.struck(h.hit, spread, h.elements)
     crits = 1 + h.crit * (P.CRIT_MULTIPLIER - 1)
     dps = per_attack * crits / h.cycle * eff * (1 - m.guard)
     if h.heavy:
         # One heavy, which breaks the guard, then swings until it is ready again.
         hv = P.HEAVY
-        raw = h.hit * hv["scale"]
-        heavy = (net_hit(*spread_range(raw, spread), m.armor) + raw * m.bonus(h.elements)) * crits * eff
+        heavy = m.struck(h.hit * hv["scale"], spread, h.elements) * crits * eff
         dps = (heavy + dps * hv["cooldown"]) / (h.heavy + hv["cooldown"])
     if h.spell and h.spell.kind != "MagicGuardDefinition":
         level = h.spell_level
@@ -792,8 +791,7 @@ def duel_cost(m: Monster, h: Hero, skill: dict) -> float:
         first += e["gap"] / e["close_speed"]
     elif h.opener_hit and m.kind == "melee":
         shots = e["gap"] / m.speed / h.opener_cycle * skill["efficiency"]
-        hp -= shots * (net_hit(*spread_range(h.opener_hit, weapon_spread(h.opener)), m.armor)
-                       + h.opener_hit * m.bonus(h.opener_elements))
+        hp -= shots * m.struck(h.opener_hit, weapon_spread(h.opener), h.opener_elements)
 
     def alive_at(t: float) -> float:
         if t < first:
