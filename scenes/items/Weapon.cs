@@ -27,6 +27,9 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 		}
 	}
 
+	/// <summary>The average hit over the base's; extra elemental damage shows as the badge instead.</summary>
+	public override int? BonusOverBase => BonusOver((DamageMin + DamageMax) / 2, StatType.MinDamage, StatType.MaxDamage);
+
 	/// <summary>The bolt badge of <see cref="ElementalDamage"/>'s element, once the attributes are known.</summary>
 	public override Texture2D EffectIcon => AttributesKnown ? DamageBadge(ElementalDamage.Element) : null;
 	public override Color EffectIconTint => GamePalette.Element(ElementalDamage.Element);

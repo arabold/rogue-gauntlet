@@ -122,6 +122,27 @@ public partial class EquipableItem : BuffedItem, ICursable
 	public IEnumerable<StatModifier> AffixModifiers => Affixes?.Where(affix => affix?.Modifiers != null)
 		.SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null) ?? [];
 
+	/// <summary>
+	/// Whole points this item's main number stands above its plain base's, negative below: a weapon's average hit, an
+	/// armor's points. Quality's scale, rolled damage or armor bonuses and a revealed curse all count. Slots show it where a
+	/// stack shows its count ("+2"), as roguelikes show upgrades. Null for gear without such a number and while the
+	/// attributes are hidden, so it never gives an unidentified affix away.
+	/// </summary>
+	public virtual int? BonusOverBase => null;
+
+	/// <summary>
+	/// <see cref="BonusOverBase"/> of the mean of <paramref name="stats"/> over <paramref name="baseValue"/>: the item's
+	/// own modifiers folded flat before percent, as the wearer's stats fold them, and a curse only once it is known.
+	/// </summary>
+	protected int? BonusOver(float baseValue, params StatType[] stats)
+	{
+		if (!AttributesKnown) return null;
+		var ledger = new StatModifierLedger();
+		ledger.Register(this, CurseStatusKnown ? StatModifiers : AttributeModifiers);
+		float mean = stats.Average(stat => ledger.Resolve(stat, 0));
+		return (int)MathF.Round(mean - baseValue, MidpointRounding.AwayFromZero);
+	}
+
 	/// <summary>The curse penalty's stats while cursed; hidden from the item's lines until the curse is revealed.</summary>
 	public IEnumerable<StatModifier> CurseModifiers => CursePenalty?.Where(modifier => modifier != null) ?? [];
 

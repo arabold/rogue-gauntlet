@@ -1,17 +1,26 @@
 using Godot;
 
 /// <summary>
-/// One badge and stack readout shared by the pack, quick actions and equipped hands. It redraws its badge when the run
-/// learns an item type, so a host only says what the slot holds.
+/// One badge and corner number shared by the pack, quick actions and equipped hands. It redraws when the run learns an
+/// item type, so a host only says what the slot holds.
 /// </summary>
 [Tool]
 [GlobalClass]
 public partial class ItemSlotOverlay : Control
 {
+	private static readonly StringName CountLook = "CountLabel";
+	private static readonly StringName BonusLook = "CountBonusLabel";
+	private static readonly StringName PenaltyLook = "CountPenaltyLabel";
+
 	[Export] public TextureRect EffectIcon { get; set; }
-	[Export] public Label QuantityLabel { get; set; }
+	/// <summary>
+	/// The upper right's number: a stack's count, or a weapon's or armor's <see cref="EquipableItem.BonusOverBase"/>, as
+	/// gear never stacks.
+	/// </summary>
+	[Export] public Label CornerLabel { get; set; }
 
 	private Item _item;
+	private int _quantity;
 
 	public override void _Ready()
 	{
@@ -23,15 +32,17 @@ public partial class ItemSlotOverlay : Control
 			signalBus => signalBus.ItemIdentified -= OnItemIdentified);
 	}
 
-	/// <summary>Only stackable items show a count, including an assigned but depleted stack.</summary>
+	/// <summary>Stackable items show a count, including an assigned but depleted stack; gear its bonus unless it has none.</summary>
 	public void ShowItem(Item item, int quantity)
 	{
 		_item = item;
+		_quantity = quantity;
 		EffectIcon.ShowEffectIcon(item);
-		bool stackable = item is { CanStack: true };
-		QuantityLabel.Text = stackable ? $"x{quantity}" : "";
-		QuantityLabel.Visible = stackable;
+		int bonus = (item as EquipableItem)?.BonusOverBase ?? 0;
+		CornerLabel.Text = item is { CanStack: true } ? $"x{quantity}" : bonus != 0 ? StatModifier.FormatValue(bonus, false) : "";
+		CornerLabel.ThemeTypeVariation = bonus switch { > 0 => BonusLook, < 0 => PenaltyLook, _ => CountLook };
+		CornerLabel.Visible = CornerLabel.Text != "";
 	}
 
-	private void OnItemIdentified(string typeId) => EffectIcon.ShowEffectIcon(_item);
+	private void OnItemIdentified(string typeId) => ShowItem(_item, _quantity);
 }

@@ -312,4 +312,48 @@ public class ItemQualityTest
 		AssertThat(badge.SelfModulate).IsEqual(GamePalette.Element(restored.ElementalDamage.Element));
 	}
 
+	/// <summary>
+	/// A gear slot shows how far the item's average hit or armor stands from its plain base's, as roguelikes show
+	/// upgrades: quality's scale, damage or armor affixes once identified, and a curse once revealed.
+	/// </summary>
+	[TestCase]
+	public void GearSlotsShowTheirBonusOverThePlainBase()
+	{
+		var overlay = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/ui/item_slot_overlay.tscn").Instantiate<ItemSlotOverlay>());
+		string Shown(Item item)
+		{
+			overlay.ShowItem(item, 1);
+			return overlay.CornerLabel.Visible ? overlay.CornerLabel.Text : "";
+		}
+		static StatModifier Flat(StatType stat, float value) => new() { Stat = stat, Value = value };
+
+		// A 3-12 base hits 7.5 on average; a superior one scaled to 4-14 hits 9.
+		var sword = new Weapon { DamageMin = 3, DamageMax = 12 };
+		AssertString(Shown(sword)).IsEmpty();
+		sword.MagnitudeScale = 1.2f;
+		AssertString(Shown(sword)).IsEqual("+2");
+		AssertString(overlay.CornerLabel.ThemeTypeVariation).IsEqual("CountBonusLabel");
+
+		// A hidden affix stays hidden; identified, +2-3 damage lifts the base to 10 on average.
+		sword.MagnitudeScale = 1;
+		sword.Affixes = [new RolledAffix { NameFragment = "Vicious", Modifiers = [Flat(StatType.MinDamage, 2), Flat(StatType.MaxDamage, 3)] }];
+		sword.AttributesKnown = false;
+		AssertString(Shown(sword)).IsEmpty();
+		sword.AttributesKnown = true;
+		AssertString(Shown(sword)).IsEqual("+3");
+
+		// A curse counts only once revealed, here dropping the hit to 5, below the base's.
+		sword.CursePenalty = [Flat(StatType.MinDamage, -4), Flat(StatType.MaxDamage, -6)];
+		sword.CurseStatusKnown = false;
+		AssertString(Shown(sword)).IsEqual("+3");
+		sword.CurseStatusKnown = true;
+		AssertString(Shown(sword)).IsEqual("-3");
+		AssertString(overlay.CornerLabel.ThemeTypeVariation).IsEqual("CountPenaltyLabel");
+
+		// Armor counts its points: +3 armor on a 2-point vest.
+		var vest = new Armor { ArmorPoints = 2, Affixes = [new RolledAffix { Modifiers = [Flat(StatType.Armor, 3)] }] };
+		AssertString(Shown(vest)).IsEqual("+3");
+	}
+
 }

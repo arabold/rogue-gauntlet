@@ -42,7 +42,7 @@ public class CrossbowBoltTest
 		AssertBool(inventory.Load(triple).Success).IsTrue();
 		AssertObject(inventory.LoadedBolts).IsSame(triple);
 		AssertBool(hand.SecondActionKey.IsDisabled).IsFalse();
-		AssertString(hand.Overlay.QuantityLabel.Text).IsEqual("x1");
+		AssertString(hand.Overlay.CornerLabel.Text).IsEqual("x1");
 		AssertObject(hand.Overlay.EffectIcon.Texture).IsSame(((CrossbowBolt)triple.Item).EffectIcon);
 
 		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue();
@@ -63,7 +63,7 @@ public class CrossbowBoltTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.BuffController.HasCondition(chilled));
 		AssertObject(inventory.LoadedBolts).IsNull();
 		AssertBool(hand.SecondActionKey.IsDisabled).IsTrue();
-		AssertString(hand.Overlay.QuantityLabel.Text).IsEmpty();
+		AssertString(hand.Overlay.CornerLabel.Text).IsEmpty();
 		AssertObject(hand.Overlay.EffectIcon.Texture).IsNull();
 	}
 

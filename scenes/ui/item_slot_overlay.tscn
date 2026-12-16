@@ -3,11 +3,11 @@
 [ext_resource type="Script" uid="uid://bkc5w4ud4lewi" path="res://scenes/ui/ItemSlotOverlay.cs" id="1_overlay"]
 [ext_resource type="Material" path="res://scenes/ui/effect_icon.tres" id="2_outline"]
 
-[node name="ItemSlotOverlay" type="Control" node_paths=PackedStringArray("EffectIcon", "QuantityLabel")]
+[node name="ItemSlotOverlay" type="Control" node_paths=PackedStringArray("EffectIcon", "CornerLabel")]
 mouse_filter = 2
 script = ExtResource("1_overlay")
 EffectIcon = NodePath("EffectIcon")
-QuantityLabel = NodePath("QuantityLabel")
+CornerLabel = NodePath("CornerLabel")
 
 [node name="EffectIcon" type="TextureRect" parent="."]
 visible = false
@@ -21,7 +21,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="QuantityLabel" type="Label" parent="."]
+[node name="CornerLabel" type="Label" parent="."]
 visible = false
 layout_mode = 1
 anchor_left = 1.0

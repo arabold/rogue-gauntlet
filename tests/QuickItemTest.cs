@@ -302,7 +302,7 @@ public partial class QuickItemTest
 		var container = scene.Instantiate<ActionContainer>();
 		container.Slot = 0;
 		TestFactories.AddToSceneTree(container);
-		var label = container.Overlay.QuantityLabel;
+		var label = container.Overlay.CornerLabel;
 
 		var actionSlot = new ActionSlot();
 		actionSlot.AssignAction(0, potion, null);
@@ -328,7 +328,7 @@ public partial class QuickItemTest
 		// Check inventory item slot panel displays 1 for stackables and empty for non-stackables
 		var itemSlotPanelScene = TestFactories.Load<PackedScene>("res://scenes/ui/item_slot_panel.tscn");
 		var panel = TestFactories.AddToSceneTree(itemSlotPanelScene.Instantiate<ItemSlotPanel>());
-		var panelQtyLabel = panel.Overlay.QuantityLabel;
+		var panelQtyLabel = panel.Overlay.CornerLabel;
 
 		var inventorySlot = new InventoryItemSlot { Item = potion, Quantity = 1 };
 		panel.SetItem(inventorySlot, false);
