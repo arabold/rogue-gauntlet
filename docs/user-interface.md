@@ -70,6 +70,10 @@ Native 3D text is a `WorldLabel3D` (`scenes/components/`): a `Label3D` takes no 
 
 **Item icons** are the items' own models, shown by one scene in every slot (`scenes/ui/item_icon.tscn`, `ItemIcon`: run menu, HUD hand and quick slots). The icon is a little larger than its niche by its `Overhang`, so the model reaches over the edge, and its `Preview` viewport renders at twice the shown size so it stays sharp when the window scales up. `item_icon.gdshader` draws it with a soft dark halo around the silhouette, which stands it off the niche, a worn slot's gold or the game behind the HUD.
 
+Identified weapons show their damage element and armor shows its strongest resistance inside a shield. Loaded bolts take precedence on the crossbow hand. Details list all identified modifiers, including any additional resistances.
+
+**Effect badges** use the same layout in the pack, quick actions and hands (`item_slot_overlay.tscn`). The outlined badge sits at the upper left, the stack count (`x3`) at the upper right and the pack’s equipped check at the lower left. Item details show the same badge above the description. Identifying a potion or scroll reveals its badge across all stacks and sizes while keeping the run’s bottle color or scroll rune. Assign the same `ConsumableItem.Badge` texture to every size of a type. Healing uses the health bar’s red. Other consumables use cream line art like the [special bolts](weapon-attack-system.md#special-bolts).
+
 `HSeparator` draws the scroll-ended divider. `LoadingPips` (`scenes/ui/widgets/`) draws a row of hopping gold diamonds.
 
 ### Game palette

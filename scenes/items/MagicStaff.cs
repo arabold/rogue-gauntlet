@@ -100,7 +100,8 @@ public partial class MagicStaff : RangedWeapon
 	public override void _ValidateProperty(Godot.Collections.Dictionary property)
 	{
 		StringName name = property["name"].AsStringName();
-		if (name == PropertyName.CustomAttackDefinition || name == PropertyName.SecondaryCustomAttackDefinition
+		if (name == PropertyName.InnateElement || name == PropertyName.BaseElementalDamage
+			|| name == PropertyName.CustomAttackDefinition || name == PropertyName.SecondaryCustomAttackDefinition
 			|| name == PropertyName.SecondaryAttackStyle || name == PropertyName.SecondaryMeleeContact
 			|| name == PropertyName.SecondaryDamageMultiplier || name == PropertyName.SecondaryCooldownDuration)
 			property["usage"] = (int)(property["usage"].As<PropertyUsageFlags>() & ~PropertyUsageFlags.Editor);

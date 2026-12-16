@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://c0djfnxymv7kd"]
 
+[ext_resource type="Texture2D" uid="uid://dc2jomm300gwk" path="res://scenes/items/potions/icons/strength.svg" id="badge"]
 [ext_resource type="Script" uid="uid://biu1nosninmw2" path="res://scenes/buffs/AttributeEffect.cs" id="fx_1"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
 
@@ -10,6 +11,7 @@ Points = 3.0
 [resource]
 script = ExtResource("item")
 UseCue = &"strength"
+Badge = ExtResource("badge")
 TypeId = "potion.strength"
 TrueName = "Large Potion of Strength"
 UnidentifiedNameTemplate = "large {descriptor} potion"

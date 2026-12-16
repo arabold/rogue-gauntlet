@@ -36,7 +36,7 @@ public partial class ActionContainer : RoundSlot
 	[Export] public RadialCooldown Cooldown { get; set; }
 	[Export] public KeyBinding Shortcut { get; set; }
 	[Export] public ItemIcon Icon { get; set; }
-	[Export] public Label QuantityLabel { get; set; }
+	[Export] public ItemSlotOverlay Overlay { get; set; }
 	private ActionSlot _actionSlot;
 	private Player _player;
 	private ManaComponent _mana;
@@ -50,6 +50,10 @@ public partial class ActionContainer : RoundSlot
 		Icon.Preview.Scene = PreviewScene;
 		Icon.Filled = PreviewScene != null;
 
+		this.SubscribeUntilExit(
+			SignalBus.Instance,
+			signalBus => signalBus.ItemIdentified += OnItemIdentified,
+			signalBus => signalBus.ItemIdentified -= OnItemIdentified);
 		this.SubscribeUntilExit(
 			SignalBus.Instance,
 			signalBus => signalBus.PlayerActionSlotChanged += OnActionSlotChanged,
@@ -96,8 +100,15 @@ public partial class ActionContainer : RoundSlot
 		// The preview scene is already the run appearance model (see PlayerQuickItemController).
 		Icon.Preview.Scene = action?.PreviewScene;
 		Icon.Filled = action?.PreviewScene != null;
-		QuantityLabel.Text = action?.AssignedAction is Item { CanStack: true } ? $"x{action.Quantity}" : "";
+		Overlay.ShowItem(action?.AssignedAction as Item, action?.Quantity ?? 0);
 		RefreshAvailability();
+	}
+
+	/// <summary>Learning from another stack or size leaves this slot's assignment and quantity unchanged.</summary>
+	private void OnItemIdentified(string typeId)
+	{
+		if (_actionSlot?.AssignedAction is ConsumableItem item && item.TypeId == typeId)
+			Overlay.ShowItem(item, _actionSlot.Quantity);
 	}
 
 	private void OnManaChanged(float currentMana, float maxMana)
@@ -110,6 +121,7 @@ public partial class ActionContainer : RoundSlot
 		IPlayerAction assigned = _actionSlot?.AssignedAction;
 		bool depleted = assigned != null && (_actionSlot.Quantity == 0 || !CanAfford(assigned, _player));
 		Icon.Modulate = depleted ? DimmedColor : Colors.White;
+		Overlay.EffectIcon.Modulate = Icon.Modulate;
 		Shortcut.IsDisabled = Slot != ActionManager.PrimarySlotIndex && (assigned == null || depleted);
 		MouseDefaultCursorShape = !UiScale.TouchEnabled && assigned != null ? CursorShape.PointingHand : CursorShape.Arrow;
 	}

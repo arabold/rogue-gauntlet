@@ -259,4 +259,57 @@ public class ItemQualityTest
 		// Every tier the tables stock drops somewhere; a realm past the last tier (the Sanctum) has none of its own.
 		AssertArray(dropped.Order().ToArray()).IsEqual(stocked.Order().ToArray());
 	}
+
+	/// <summary>Both kinds of martial weapon can find the four elements, but never two on one roll or enchantment.</summary>
+	[TestCase]
+	public void DamageAffixesRespectTheWeaponAndSurviveIdentificationAndSave()
+	{
+		var policy = Policy;
+		var early = TestFactories.Place(5);
+		var late = TestFactories.Place(23);
+		using var rng = GenerationRandom.Create(743, "weapon-elements");
+		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		var bow = Copy<Weapon>("res://scenes/items/weapons/crossbow.tres");
+		var staff = Copy<MagicStaff>("res://scenes/items/weapons/staff.tres");
+		var frost = Copy<Weapon>("res://scenes/items/weapons/sword/sword_frost.tres");
+		var badge = AutoFree(new TextureRect());
+		var found = new HashSet<DamageElement>();
+		foreach (var weapon in new Weapon[] { sword, bow, staff, frost })
+		{
+			found.Clear();
+			for (int i = 0; i < 80; i++)
+			{
+				LootRoller.ApplyRoll(weapon, late, rng, policy, ItemQuality.Magic, false);
+				AssertBool(LootRoller.Enchant(weapon, late, rng, policy.QualityLadder)).IsTrue();
+				var elements = weapon.AffixModifiers.Select(m => WeaponElement.ForStat(m.Stat))
+					.Where(e => e != DamageElement.None).ToArray();
+				AssertBool(elements.Length <= 1).IsTrue();
+				found.UnionWith(elements);
+			}
+			if (weapon == staff) AssertInt(found.Count).IsEqual(0);
+			else if (weapon == frost) AssertBool(found.SetEquals([DamageElement.Water])).IsTrue();
+			else AssertBool(found.SetEquals(ResistanceRules.Elements)).IsTrue();
+		}
+		for (int i = 0; i < 24; i++)
+		{
+			LootRoller.ApplyRoll(sword, early, rng, policy, ItemQuality.Rare, false);
+			AssertFloat(sword.ElementalDamage.Fraction).IsEqual(0);
+		}
+
+		// Choose a rolled bonus on a plain base, so the save must recover the roll from its modifiers.
+		for (int i = 0; i < 40 && sword.ElementalDamage.Fraction == 0; i++)
+			LootRoller.ApplyRoll(sword, late, rng, policy, ItemQuality.Rare, false);
+		AssertBool(sword.ElementalDamage.Fraction > 0).IsTrue();
+		badge.ShowEffectIcon(sword);
+		AssertBool(badge.Visible).IsFalse();
+		var restored = (Weapon)ItemSaveCodec.Restore(ItemSaveCodec.Capture(sword, 1));
+		AssertThat(restored.ElementalDamage).IsEqual(sword.ElementalDamage);
+		badge.ShowEffectIcon(restored);
+		AssertBool(badge.Visible).IsFalse();
+		restored.RevealAttributes();
+		badge.ShowEffectIcon(restored);
+		AssertBool(badge.Visible).IsTrue();
+		AssertThat(badge.SelfModulate).IsEqual(GamePalette.Element(restored.ElementalDamage.Element));
+	}
+
 }

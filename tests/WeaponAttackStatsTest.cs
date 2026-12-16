@@ -169,4 +169,33 @@ public class WeaponAttackStatsTest
 		// The dagger replaces the bare hands; the hero's Strength scales it.
 		AssertFloat(player.Stats.ResolveAttack(dagger).MaxDamage).IsEqualApprox(dagger.ScaledDamageMax * player.Stats.DamageMultiplier(dagger), 0.0001f);
 	}
+
+	/// <summary>Each hand contributes its own bonus at the same point in its damage range, including on a heavy crit.</summary>
+	[TestCase]
+	public void PairedElementsShareTheRollAndRespectOffhandScale()
+	{
+		var stats = new PlayerStats();
+		var sword = Create(Sword);
+		var dagger = Create(Dagger);
+		sword.DamageMin = 10;
+		sword.DamageMax = 20;
+		sword.InnateElement = DamageElement.Fire;
+		sword.BaseElementalDamage = .2f;
+		dagger.DamageMin = dagger.DamageMax = 8;
+		dagger.OffhandDamageScale = .5f;
+		dagger.Affixes = [new RolledAffix { Modifiers = [new StatModifier { Stat = StatType.WaterDamage, Value = .25f }] }];
+		stats.AddWeaponModifiers(sword, sword.StatModifiers);
+		stats.AddWeaponModifiers(dagger, dagger.StatModifiers);
+		var paired = stats.ResolveAttack(sword, dagger).Scaled(2) with { CritChance = 1 };
+		using var random = new RandomNumberGenerator { Seed = 52 };
+		var (amount, critical) = paired.Roll(random, out var bonuses);
+		AssertBool(critical).IsTrue();
+		AssertThat(bonuses.Main.Element).IsEqual(DamageElement.Fire);
+		AssertThat(bonuses.Offhand.Element).IsEqual(DamageElement.Water);
+		AssertFloat(amount * bonuses.Offhand.Fraction).IsEqualApprox(4, .001);
+		AssertFloat(amount * bonuses.Main.Fraction).IsEqualApprox((amount - 16) * .2f, .001);
+		AssertFloat(stats.ResolveAttack(sword).Bonuses.Total).IsEqualApprox(.2f, .001);
+		AssertFloat(stats.ResolveAttack(null).Bonuses.Total).IsEqual(0);
+	}
+
 }

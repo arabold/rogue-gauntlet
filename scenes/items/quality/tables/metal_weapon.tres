@@ -24,11 +24,27 @@
 [ext_resource type="Resource" uid="uid://cst8blm21qo50" path="res://scenes/items/affixes/sharpness/sharp.tres" id="affix_sharp"]
 [ext_resource type="Resource" uid="uid://c45xs48wlsxsj" path="res://scenes/items/affixes/sharpness/vicious.tres" id="affix_vicious"]
 [ext_resource type="Resource" uid="uid://djojns7k2xr0r" path="res://scenes/items/affixes/keenness/vorpal.tres" id="affix_vorpal"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/flaming.tres" id="damage_flaming"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/blazing.tres" id="damage_blazing"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/crushing.tres" id="damage_crushing"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/quaking.tres" id="damage_quaking"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/shocking.tres" id="damage_shocking"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/stormcharged.tres" id="damage_stormcharged"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/freezing.tres" id="damage_freezing"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/glacial.tres" id="damage_glacial"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/of_fire.tres" id="damage_of_fire"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/of_the_phoenix.tres" id="damage_of_the_phoenix"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/of_earth.tres" id="damage_of_earth"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/of_the_golem.tres" id="damage_of_the_golem"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/of_the_wind.tres" id="damage_of_the_wind"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/of_the_tempest.tres" id="damage_of_the_tempest"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/of_frost.tres" id="damage_of_frost"]
+[ext_resource type="Resource" path="res://scenes/items/affixes/elemental_damage/of_winter.tres" id="damage_of_winter"]
 
 [resource]
 script = ExtResource("1_table")
 PoorAdjectives = PackedStringArray("damaged", "chipped", "dull", "rusty", "bent")
 SuperiorAdjectives = PackedStringArray("polished", "honed", "gleaming", "fine")
-Prefixes = [ExtResource("affix_sharp"), ExtResource("affix_vicious"), ExtResource("affix_brutal"), ExtResource("affix_savage"), ExtResource("affix_merciless"), ExtResource("affix_keen"), ExtResource("affix_deadly"), ExtResource("affix_vorpal")]
-Suffixes = [ExtResource("affix_of_the_ox"), ExtResource("affix_of_the_titan"), ExtResource("affix_of_the_giant"), ExtResource("affix_of_the_fox"), ExtResource("affix_of_the_elves"), ExtResource("affix_of_shadows"), ExtResource("affix_of_the_bear"), ExtResource("affix_of_the_troll"), ExtResource("affix_of_the_colossus"), ExtResource("affix_of_the_owl"), ExtResource("affix_of_the_sage"), ExtResource("affix_of_the_magi"), ExtResource("affix_of_vigor"), ExtResource("affix_of_life"), ExtResource("affix_of_the_juggernaut")]
+Prefixes = [ExtResource("affix_sharp"), ExtResource("affix_vicious"), ExtResource("affix_brutal"), ExtResource("affix_savage"), ExtResource("affix_merciless"), ExtResource("affix_keen"), ExtResource("affix_deadly"), ExtResource("affix_vorpal"), ExtResource("damage_flaming"), ExtResource("damage_blazing"), ExtResource("damage_crushing"), ExtResource("damage_quaking"), ExtResource("damage_shocking"), ExtResource("damage_stormcharged"), ExtResource("damage_freezing"), ExtResource("damage_glacial")]
+Suffixes = [ExtResource("affix_of_the_ox"), ExtResource("affix_of_the_titan"), ExtResource("affix_of_the_giant"), ExtResource("affix_of_the_fox"), ExtResource("affix_of_the_elves"), ExtResource("affix_of_shadows"), ExtResource("affix_of_the_bear"), ExtResource("affix_of_the_troll"), ExtResource("affix_of_the_colossus"), ExtResource("affix_of_the_owl"), ExtResource("affix_of_the_sage"), ExtResource("affix_of_the_magi"), ExtResource("affix_of_vigor"), ExtResource("affix_of_life"), ExtResource("affix_of_the_juggernaut"), ExtResource("damage_of_fire"), ExtResource("damage_of_the_phoenix"), ExtResource("damage_of_earth"), ExtResource("damage_of_the_golem"), ExtResource("damage_of_the_wind"), ExtResource("damage_of_the_tempest"), ExtResource("damage_of_frost"), ExtResource("damage_of_winter")]
 metadata/_custom_type_script = ExtResource("1_table")

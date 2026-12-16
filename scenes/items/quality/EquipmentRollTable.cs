@@ -35,13 +35,13 @@ public partial class EquipmentRollTable : Resource
 	/// Rolls up to <paramref name="count"/> affixes eligible on the floor at <paramref name="place"/>: at most one per
 	/// family and at most half the count, rounded up, of each kind. Stops early when nothing eligible remains.
 	/// </summary>
-	public RolledAffix[] RollAffixes(FloorPlace place, int count, RandomNumberGenerator rng)
+	public RolledAffix[] RollAffixes(FloorPlace place, int count, RandomNumberGenerator rng, Weapon weapon = null)
 	{
 		var (prefixes, suffixes) = (AffixFamily.Open(Prefixes, place), AffixFamily.Open(Suffixes, place));
 		var rolled = new List<RolledAffix>();
 		for (int i = 0; i < count; i++)
 		{
-			RolledAffix next = RollNext(prefixes, suffixes, rolled, KindCap(count), rng);
+			RolledAffix next = RollNext(prefixes, suffixes, rolled, KindCap(count), rng, weapon);
 			if (next == null) { break; }
 			rolled.Add(next);
 		}
@@ -52,8 +52,8 @@ public partial class EquipmentRollTable : Resource
 	/// One more affix for an item that already holds <paramref name="existing"/>, under the same family and kind rules
 	/// for the grown count; null when nothing fits. Used by enchantment.
 	/// </summary>
-	public RolledAffix RollAdditional(FloorPlace place, IReadOnlyList<RolledAffix> existing, RandomNumberGenerator rng) =>
-		RollNext(AffixFamily.Open(Prefixes, place), AffixFamily.Open(Suffixes, place), existing, KindCap(existing.Count + 1), rng);
+	public RolledAffix RollAdditional(FloorPlace place, IReadOnlyList<RolledAffix> existing, RandomNumberGenerator rng, Weapon weapon = null) =>
+		RollNext(AffixFamily.Open(Prefixes, place), AffixFamily.Open(Suffixes, place), existing, KindCap(existing.Count + 1), rng, weapon);
 
 	/// <summary>Authoring problems: missing entries, duplicate affixes, an affix listed as both prefix and suffix, or one whose band ends.</summary>
 	public string[] Validate()
@@ -76,11 +76,20 @@ public partial class EquipmentRollTable : Resource
 	private static int KindCap(int count) => (count + 1) / 2;
 
 	private static RolledAffix RollNext(List<AffixFamily> prefixFamilies, List<AffixFamily> suffixFamilies,
-		IReadOnlyCollection<RolledAffix> rolled, int kindCap, RandomNumberGenerator rng)
+		IReadOnlyCollection<RolledAffix> rolled, int kindCap, RandomNumberGenerator rng, Weapon weapon)
 	{
 		var held = rolled.Select(affix => affix.Group).ToHashSet();
+		// Check before picking, so neither a drop nor an enchantment wastes a roll on an incompatible element.
+		bool hasElement = rolled.Any(affix => affix.Modifiers.Any(m => WeaponElement.ForStat(m.Stat) != DamageElement.None));
+		bool Eligible(AffixFamily family)
+		{
+			if (held.Contains(family.Key)) return false;
+			var element = family.WeaponDamage;
+			return element == DamageElement.None || (!hasElement && weapon is not MagicStaff
+				&& (weapon == null || weapon.InnateElement == DamageElement.None || weapon.InnateElement == element));
+		}
 		List<AffixFamily> Open(List<AffixFamily> families, AffixKind kind) => rolled.Count(affix => affix.Kind == kind) >= kindCap ? []
-			: [.. families.Where(family => !held.Contains(family.Key))];
+			: [.. families.Where(Eligible)];
 
 		List<AffixFamily> prefixes = Open(prefixFamilies, AffixKind.Prefix);
 		List<AffixFamily> suffixes = Open(suffixFamilies, AffixKind.Suffix);

@@ -31,12 +31,11 @@ arriving at a depth for each, and `survival` simulates them:
 | --- | --- | --- | --- |
 | Novice | 51% / 35% / 27% | 42% | depth 2: 75%, 3: 35%, 4: 3% |
 | Regular | 67% / 55% / 43% | 53% | depth 4: 40%, 7: 10% |
-| Skilled | 79% / 69% / 55% | 60% | depth 4: 85%, 13: 35%, 25: 3% |
-| Expert | 88% / 80% / 67% | 64% | depth 13: 85%, 25: 35% |
+| Skilled | 79% / 69% / 55% | 60% | depth 4: 85%, 13: 35%, victory 3% |
+| Expert | 88% / 80% / 67% | 64% | depth 13: 85%, victory 35% |
 
-The target depths date from the 24-depth run of three-floor realms, where depth 4 was the first arrival past a
-gatekeeper and 25 the win; they still need re-keying to the gatekeepers on depths 5, 10, 15, 20, 23 and 25 (see
-[remaining work](#remaining-work)). The skill values are preliminary (see [calibration](#calibration)): *skilled* is
+Victory requires clearing the final floor. A death on depth 25 counts as reaching 25 only. The intermediate
+difficulty targets still follow the old three-floor realms (see [remaining work](#remaining-work)). The skill values are preliminary (see [calibration](#calibration)): *skilled* is
 one developer's profile, avoidance measured in the combat arena against slow monsters and efficiency over four floor
 playtests, and the other tiers keep their earlier spacing. The columns hold at the wind-ups they were measured
 against and the melee column against monsters slow enough for full [footwork](#combat-rules-the-model-assumes);
@@ -61,8 +60,8 @@ gain the most from skill, heavy ones the least.
   armor too, so the caster's damage is set low and an elemental blow raises its monster's threat.
 - **Ordinary resistances average out; gatekeepers' count.** The expected hero's resistances stay unmodeled (gear is
   worn for its armor; a base's own resistance, `RESISTANCE`, and the rolled affixes are side bonuses). A monster's
-  resistances meet the hero's elemental damage only, its spells, wand missiles and burns; weapons deal physical damage,
-  which armor alone defends. An ordinary monster's are small and even out (one that resists an element is as weak to
+  resistances apply to spells, wand missiles, burns, elemental bolts and each weapon bonus separately.
+  Only the physical portion of a weapon hit meets armor. An ordinary monster's are small and even out (one that resists an element is as weak to
   another, the rest a quarter weak to one), so floors treat it as neutral. A gatekeeper resists several elements, up to
   outright, as its realm's lesson, so the simulator's gatekeeper resists as the one its realm's encounter catalog
   spawns (`model.gatekeeper_resistances`). The hero's spells and missiles there take the crystal it resists least of
@@ -139,7 +138,9 @@ starts with worn (Poor) weapons at 70% of a tier 1 weapon's damage and wields th
 weapons of the kinds its class picks up (`uses`) found on the floors before, half of the current floor's included,
 each at its [requirement penalty](#gear-requirements) where the class cannot handle it on that depth.
 Each found weapon turns up a Poisson number of times at its measured rate (`WEAPON_SUPPLY`, from `supply --save`), so
-the best one beats a damage `x` with chance `1 − exp(−count above x)`. Most floor weapons come from chests and reward
+the best one beats a damage `x` with chance `1 − exp(−count above x)`. The model ranks weapons by total damage
+against a neutral target, then keeps the expected physical hit and the contribution of each element separate.
+The supply probe measures innate damage (`WEAPON_ELEMENTS`) together with rolled bonuses. Most floor weapons come from chests and reward
 rooms, so the expected hero soon holds most of the on-curve weapon. The Barbarian keeps its one-handed axe until a
 two-handed weapon it can expect does more in its fight than its best one-handed one (`fight_value`: damage a second
 through a standard monster's armor, with the crowd a swing strikes).
@@ -458,8 +459,7 @@ one line:
 - Each nest scene's `SpawnInterval`, `MaximumAlive` and `TotalSummons` ([level design](level-design.md#encounters));
   the model does not play nests.
 
-Class parity holds (all four classes within 10% of the mean over each realm), and a regular hero's ordinary floor still
-costs the classes 34–39% of their health. Area spells gain up to a tenth at depth 5 (Meteor 1.02 → 0.92, Fire Nova
+At regular skill, an ordinary floor costs 34–39% of a hero’s health. Area spells gain up to a tenth at depth 5 (Meteor 1.02 → 0.92, Fire Nova
 1.06 → 0.97), single-target ones barely move.
 
 **Traps** (`params.TRAPS`) count toward attrition. A floor places a few hidden traps (`MapGenerator.MinTraps..MaxTraps`,
@@ -507,8 +507,11 @@ A class passes when each of these holds at regular skill:
   class mean.
 - **Matchups:** floors alone or gatekeepers alone stay within ±25%. Classes are allowed favorable and unfavorable
   fights.
-- **Survival:** odds by depth track the other classes at every skill. Deaths come from variance, so a frailer class
-  needs a lower average cost than a sturdier one to survive as often. Average parity alone is not enough.
+- **Survival and victory.** At regular skill each class must fall within ±5 percentage points of the playable
+  class mean after clearing each gatekeeper, including the final one. Each rate uses all runs started by that
+  class. The reference hero is excluded. A death on the gatekeeper floor fails that milestone. The simulator
+  checks unrounded probabilities and marks outliers with an asterisk. Survival includes healing and carries
+  remaining supplies and health between floors, so similar average damage can still produce different win rates.
 
 | Class | Start STR/DEX/VIT/INT | Growth per level | Kit | Strong against | Weak against |
 | --- | --- | --- | --- | --- | --- |
@@ -517,16 +520,18 @@ A class passes when each of these holds at regular skill:
 | Rogue | 9 / 15 / 11 / 8 | STR .2, DEX .5, VIT .25, INT .15 | dagger, crossbow opener and special bolts, light armor, 2% crit per DEX | gatekeepers | packs |
 | Mage | 6 / 10 / 10 / 15 | STR .1, DEX .1, VIT .3, INT .5 | wand (kites), Fireball, light armor | packs | gatekeepers |
 
-`parity` reports each class against these bands. Survival splits by speed, since footwork multiplies skill: the light
-Rogue gains most from skill and the heavy Knight least. Homing missiles recover only a small share of missed attacks
+`parity` checks all three bands. `survival` also reports regular-skill survival parity alongside the separate
+difficulty targets for each skill. A filtered run that omits a playable class skips the parity check.
+
+Survival splits by speed, since footwork multiplies skill. The light Rogue gains most from skill and the heavy Knight least. Homing missiles recover only a small share of missed attacks
 (`HOMING_ASSIST`): with measured hit rates this low, a larger share made the Mage far safer than the other classes.
 
 ## Using the simulator
 
 ```bash
 uv run scripts/balance/simulate.py                  # hero and standard monster per depth
-uv run scripts/balance/simulate.py survival         # arrival odds per skill and class, against the targets
-uv run scripts/balance/simulate.py parity           # realm, floor and gatekeeper cost per class
+uv run scripts/balance/simulate.py survival         # arrival and victory odds, difficulty targets and survival parity
+uv run scripts/balance/simulate.py parity           # attrition, matchups and survival parity (--floors and --runs)
 uv run scripts/balance/simulate.py fit              # floor budget sized to ATTRITION, then arrival odds
 uv run scripts/balance/simulate.py gear | monsters | classes | xp
 uv run scripts/balance/simulate.py spells           # the Mage's realm cost with each spell as its class spell
@@ -688,8 +693,8 @@ and depth, and a new item by choosing its kind and tier; `derive` fills in the n
 
 1. **Calibrate the first realm.** Measure the novice and regular skill tiers from recorded playtests of the Garrison,
    where most difficulty targets fall, and check a playtest's fight report against the role targets and floor attrition.
-2. **Re-key the arrival targets** (`TARGETS`, and `XP["level_by_depth"]` if needed) to the current realms: the first
-   gatekeeper on depth 5 and the win after depth 25.
+2. **Re-key intermediate arrival targets** (`TARGETS`, and `XP["level_by_depth"]` if needed) to the current realms.
+   The first gatekeeper is on depth 5.
 3. **The Garrison's depths.** Its ordinary monsters are authored for depth 2 and the Warden for depth 3, from the
    three-floor realm, against the model's depths 3 and 5; `audit` notes them. They move when the monsters are next
    re-derived, which ends the deliberate easing above.

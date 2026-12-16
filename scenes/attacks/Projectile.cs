@@ -395,7 +395,7 @@ public partial class Projectile : Node3D, IPooledNode
 			if (_restrictedTarget && (!GodotObject.IsInstanceValid(_assignedTarget) || damageOwner != _assignedTarget)) return;
 			if (!AttackController.IsLivingTarget(damageOwner)) return;
 			if (_pierced.Contains(damageOwner)) return;
-			var (damage, critical) = Hit.Roll(_random);
+			var (damage, critical) = Hit.Roll(_random, out var bonuses);
 			if (critical) GameDebug.Combat("Critical hit!");
 
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.contact", ("execution", _executionId.Sequence), ("target", CombatTrace.Identity(damageOwner)), ("critical", critical), ("raw_damage", damage));
@@ -412,6 +412,7 @@ public partial class Projectile : Node3D, IPooledNode
 				DefenseTraits = _defenseTraits,
 				DeliveryKind = DamageDeliveryKind.Projectile,
 				Element = Element,
+				Bonuses = bonuses,
 				Impact = Impact,
 					Critical = critical,
 					Feedback = _feedback
@@ -578,7 +579,7 @@ public partial class Projectile : Node3D, IPooledNode
 				}
 
 				float damageScale = landing ? 1 : SplashDamageScale;
-				var (amount, critical) = Hit.Roll(_random);
+				var (amount, critical) = Hit.Roll(_random, out var bonuses);
 				float damage = amount * damageScale;
 				if (critical) GameDebug.Combat("Critical impact radius hit!");
 
@@ -603,6 +604,7 @@ public partial class Projectile : Node3D, IPooledNode
 					DefenseTraits = landing ? _defenseTraits : _areaDefenseTraits,
 					DeliveryKind = landing ? DamageDeliveryKind.Projectile : DamageDeliveryKind.AreaImpact,
 					Element = Element,
+					Bonuses = bonuses,
 					// A splash carries no effect: only the struck target is staggered or shoved.
 					Impact = landing ? Impact : Impact with { PoiseDamage = 0 },
 						Critical = critical,

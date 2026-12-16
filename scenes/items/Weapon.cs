@@ -5,6 +5,26 @@ using System;
 [GlobalClass]
 public partial class Weapon : EquipableItem, ICombatAttackAction
 {
+	/// <summary>Element built into the base weapon. An affix can reinforce it but cannot change it.</summary>
+	[Export] public DamageElement InnateElement { get; set => SetValue(ref field, value); }
+	[Export(PropertyHint.Range, "0,1,0.01")] public float BaseElementalDamage { get; set => SetValue(ref field, value); }
+
+	/// <summary>The base and the one possible elemental affix, independent of the wielder's other hand.</summary>
+	public WeaponElement ElementalDamage
+	{
+		get
+		{
+			if (this is MagicStaff) return default;
+			float bonus = InnateElement == DamageElement.None ? 0 : BaseElementalDamage;
+			foreach (var modifier in AffixModifiers)
+			{
+				var element = WeaponElement.ForStat(modifier.Stat);
+				if (element != DamageElement.None) return new(element, bonus + modifier.Value);
+			}
+			return bonus > 0 ? new(InnateElement, bonus) : default;
+		}
+	}
+
 	/// <summary>
 	/// Authored minimum damage bonus at quality scale 1. It adds to the wielder's damage only for attacks made with this
 	/// weapon, never to another weapon's; the wielder gets <see cref="ScaledDamageMin"/>.
@@ -121,6 +141,8 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 		yield return new StatModifier { Stat = StatType.MinDamage, Op = ModifierOp.Flat, Value = ScaledDamageMin };
 		yield return new StatModifier { Stat = StatType.MaxDamage, Op = ModifierOp.Flat, Value = ScaledDamageMax };
 		yield return new StatModifier { Stat = StatType.CritChance, Op = ModifierOp.Flat, Value = CritChance };
+		if (this is not MagicStaff && BaseElementalDamage > 0 && WeaponElement.Stat(InnateElement) is { } stat)
+			yield return new StatModifier { Stat = stat, Value = BaseElementalDamage };
 	}
 
 	/// <summary>Damage and crit modifiers, including rolled affixes and curse penalties, apply only to this weapon's attacks.</summary>

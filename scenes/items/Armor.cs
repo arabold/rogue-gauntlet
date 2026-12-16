@@ -58,6 +58,26 @@ public partial class Armor : EquipableItem
 	/// <summary>Share of the dodge's distance this armor allows, as a multiplier (0.5 halves it). Quality does not scale it.</summary>
 	[Export] public float DodgeDistanceModifier { get; set => SetValue(ref field, value); } = 1.0f;
 
+	/// <summary>The strongest combined resistance gets the slot badge. The details list every contribution.</summary>
+	public DamageElement StrongestResistance
+	{
+		get
+		{
+			var strongest = BaseResistance > 0 ? ResistedElement : DamageElement.None;
+			float best = BaseResistance;
+			// Each resistance family can roll only once. Its bonus adds to the matching material.
+			foreach (var modifier in AffixModifiers)
+			{
+				if (ResistanceRules.Element(modifier.Stat) is not { } element) continue;
+				float total = modifier.Value + (element == ResistedElement ? BaseResistance : 0);
+				if (total <= best) continue;
+				best = total;
+				strongest = element;
+			}
+			return strongest;
+		}
+	}
+
 	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()
 	{
 		yield return new StatModifier { Stat = StatType.Armor, Op = ModifierOp.Flat, Value = ScaledArmorPoints };

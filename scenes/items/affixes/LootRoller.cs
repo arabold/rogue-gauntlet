@@ -31,7 +31,7 @@ public static class LootRoller
 		instance.MagnitudeScale = ladder.RollScale(instance.Quality, place.Atlas.GearProgress(instance.Tier, place.Depth), rng);
 		int count = ladder.RollAffixCount(instance.Quality, place, rng);
 		instance.Affixes = new Godot.Collections.Array<RolledAffix>(
-			count > 0 ? table.RollAffixes(place, count, rng) : System.Array.Empty<RolledAffix>());
+			count > 0 ? table.RollAffixes(place, count, rng, instance as Weapon) : System.Array.Empty<RolledAffix>());
 		instance.AttributesKnown = instance.Quality < ItemQuality.Magic;
 		RollCurse(instance, place, rng, policy, cursed ?? (instance.AlwaysCursed ? true : null));
 		instance.RollIntrinsic(place, rng);
@@ -79,7 +79,7 @@ public static class LootRoller
 		if (!item.IsRuntimeInstance) { throw new System.InvalidOperationException("Cannot enchant a shared definition."); }
 
 		var affixes = new Godot.Collections.Array<RolledAffix>(item.Affixes ?? new Godot.Collections.Array<RolledAffix>());
-		RolledAffix added = item.RollTable.RollAdditional(place, affixes, rng);
+		RolledAffix added = item.RollTable.RollAdditional(place, affixes, rng, item as Weapon);
 		if (added == null)
 		{
 			return false;

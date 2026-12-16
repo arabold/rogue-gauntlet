@@ -24,4 +24,6 @@ Tier = 4
 Name = "Frost Blade"
 Scene = ExtResource("1_scene")
 Value = 800
+InnateElement = 4
+BaseElementalDamage = 0.09
 metadata/_custom_type_script = ExtResource("2_script")

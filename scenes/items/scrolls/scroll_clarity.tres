@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://flquiwhe487i"]
 
+[ext_resource type="Texture2D" uid="uid://coe2cs0nflmjk" path="res://scenes/items/scrolls/icons/clarity.svg" id="badge"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="item"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
@@ -19,6 +20,7 @@ EndMessage = "Your mental clarity subsides."
 
 [resource]
 script = ExtResource("item")
+Badge = ExtResource("badge")
 TypeId = "scroll.clarity"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Clarity"

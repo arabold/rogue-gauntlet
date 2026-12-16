@@ -99,6 +99,8 @@ class Hero:
     opener: str | None = None  # the weapon kind of a ranged opener before closing in
     opener_hit: float = 0.0
     opener_cycle: float = 0.0
+    elements: dict[str, float] = field(default_factory=dict)
+    opener_elements: dict[str, float] = field(default_factory=dict)
 
     @property
     def ranged(self) -> bool:
@@ -271,42 +273,55 @@ def weapon_hit(kind: str, power: float, cls: dict, depth: float) -> float:
     return base * (1 + _profile(cls, "damage_per_str") * (a["STR"] - 10))
 
 
-def _found(kinds: frozenset, depth: int, name: str = None) -> list[tuple[float, float]]:
+@dataclass
+class WeaponPower:
+    """Expected physical power and the extra share of it dealt in each element across possible best weapons."""
+    physical: float
+    elements: dict[str, float]
+
+    @property
+    def total(self) -> float:
+        return self.physical * (1 + sum(self.elements.values()))
+
+
+def _best(kinds: frozenset, depth: int, name: str, worn: float) -> WeaponPower:
     """
-    (sword-equivalent power, expected count) of the `kinds` weapons found before fighting on `depth`: every earlier
-    floor's drops (WEAPON_SUPPLY) and half of this floor's. Power is a weapon's mean hit over its kind's `hit`; one that
-    class `name` cannot handle on `depth` (REQUIREMENTS) hits `penalty` softer and as much less often.
+    Rank drops by total hit on a neutral target. For each distinct power the chance of wielding it is the chance
+    of no stronger drop times the chance of at least one such drop (Poisson). Split ties by their supply, keeping
+    the winning roll's physical and elemental damage separate for armor, weaknesses and immunities.
     """
     keep = (1 - P.REQUIREMENTS["penalty"]) ** 2
     found = {}
     for floor in range(1, depth + 1):
         share = 1.0 if floor < depth else 0.5
-        for kind, mean, count, tier, base in P.WEAPON_SUPPLY.get(floor, []):
-            if kind in kinds:
-                power = mean / P.WEAPONS[kind]["hit"]
-                needs = requirements(weapon_family(kind, base), tier, P.GRADES.get(base, {}).get("power", 1.0))
-                if name and not meets(name, needs, depth):
-                    power *= keep
-                found[power] = found.get(power, 0.0) + count * share
-    return list(found.items())
+        for kind, mean, count, tier, base, element, fraction in P.WEAPON_SUPPLY.get(floor, []):
+            if kind not in kinds or count <= 0:
+                continue
+            power = mean / P.WEAPONS[kind]["hit"]
+            needs = requirements(weapon_family(kind, base), tier, P.GRADES.get(base, {}).get("power", 1.0))
+            if not meets(name, needs, depth):
+                power *= keep
+            total = power * (1 + fraction)
+            if total > worn:
+                found.setdefault(total, []).append((power, element, fraction, count * share))
 
-
-def _expected_best(floor_value: float, found: list[tuple[float, float]]) -> float:
-    """
-    Expected best of `floor_value` and the found items: each power turns up a Poisson number of times with its
-    expected count, so the best exceeds `x` with chance `1 - exp(-count above x)`.
-    """
-    best, count = floor_value, 0.0
-    above = sorted(((p, c) for p, c in found if p > floor_value), reverse=True)
-    for i, (power, c) in enumerate(above):
-        count += c
-        below = above[i + 1][0] if i + 1 < len(above) else floor_value
-        best += (1 - math.exp(-count)) * (power - below)
-    return best
+    remaining, physical, extra = 1.0, 0.0, {}
+    for total in sorted(found, reverse=True):
+        rolls = found[total]
+        count = sum(row[3] for row in rolls)
+        chance = remaining * (1 - math.exp(-count))
+        remaining -= chance
+        for power, element, fraction, weight in rolls:
+            contribution = power * chance * weight / count
+            physical += contribution
+            if fraction:
+                extra[element] = extra.get(element, 0.0) + contribution * fraction
+    physical += remaining * worn
+    return WeaponPower(physical, {element: amount / physical for element, amount in extra.items()})
 
 
 @functools.cache
-def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = None) -> tuple[str, float]:
+def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = None) -> tuple[str, WeaponPower]:
     """
     The weapon kind the expected hero of class `name` wields on `depth` (its opener with `opener`) and that weapon's
     expected sword-equivalent power: the better of the worn starter and the best weapon of the class's `uses` found
@@ -315,24 +330,24 @@ def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = Non
     place of the class's own weapon (the Mage's staff) is found among the class's `uses` of its hands only.
     """
     cls = P.CLASSES[name]
+    worn = P.GEAR["starter"] * reference_weapon_hit(tier_depth(1))
     if kind:
         usable = frozenset(k for k in cls["uses"] if P.WEAPONS[k]["hands"] == P.WEAPONS[kind]["hands"])
-        return kind, _expected_best(P.GEAR["starter"] * reference_weapon_hit(tier_depth(1)), _found(usable, depth, name))
+        return kind, _best(usable, depth, name, worn)
     main = cls["opener"] if opener else cls["weapon"]
     start = main if opener else cls.get("starter", main)
     usable = [main] if opener else cls["uses"]
-    worn = P.GEAR["starter"] * reference_weapon_hit(tier_depth(1))
     hands = frozenset(k for k in usable if P.WEAPONS[k]["hands"] == P.WEAPONS[main]["hands"])
     if P.WEAPONS[start]["hands"] == P.WEAPONS[main]["hands"]:
-        return main, _expected_best(worn, _found(frozenset(usable), depth, name))
-    main_power = _expected_best(worn, _found(hands, depth, name))
-    other_power = _expected_best(worn, _found(frozenset(usable) - hands, depth, name))
+        return main, _best(frozenset(usable), depth, name, worn)
+    main_power = _best(hands, depth, name, worn)
+    other_power = _best(frozenset(usable) - hands, depth, name, worn)
     if fight_value(main, main_power, depth) >= fight_value(start, other_power, depth):
         return main, main_power
     return start, other_power
 
 
-def fight_value(kind: str, power: float, depth: int) -> float:
+def fight_value(kind: str, power: WeaponPower, depth: int) -> float:
     """
     What a `kind` weapon of sword-equivalent `power` does in a melee fight on `depth`: its damage a second through the
     standard monster's armor, and on each other monster of an engaged crowd its `cleave` share. Kinds of the same hands
@@ -341,7 +356,8 @@ def fight_value(kind: str, power: float, depth: int) -> float:
     """
     w = P.WEAPONS[kind]
     armor = P.ARCHETYPES["standard"]["armor"] * reference_weapon_hit(depth)
-    per_target = net_hit(*spread_range(power * w["hit"], w["spread"]), armor) / w["cycle"]
+    per_target = (net_hit(*spread_range(power.physical * w["hit"], w["spread"]), armor)
+                  + (power.total - power.physical) * w["hit"]) / w["cycle"]
     return per_target * (1 + w.get("cleave", 0.0) * (P.ENGAGEMENT["melee_cap"] - 1))
 
 
@@ -521,13 +537,14 @@ def hero(name: str, depth: float) -> Hero:
         armor += slot_armor("shield", "medium", depth)
     weight_avoid = P.GEAR["weight"][cls["armor"]]["avoid"]
     bonus = {k: weight_avoid for k in ("melee", "ranged", "homing", "area")}
-    weapon, power = expected_weapon(name, round(depth), kind=kind or None)
+    weapon, best = expected_weapon(name, round(depth), kind=kind or None)
+    power = best.physical
     # The newest tier's armor, helmet and shield: each the hero cannot handle slows it by the penalty (EquipmentRequirements.cs).
     tier, penalty = tier_at(depth), P.REQUIREMENTS["penalty"]
     pieces = [cls["armor"], cls["armor"]] + (["shield"] if offhand == "shield" else [])
     unmet = sum(not meets(name, requirements(piece, tier), depth) for piece in pieces)
     h = Hero(name=build, depth=depth, level=level, hp=hero_hp(cls, level, depth),
-             armor=armor, weapon=weapon, hit=weapon_hit(weapon, power, cls, depth),
+             armor=armor, weapon=weapon, hit=weapon_hit(weapon, power, cls, depth), elements=best.elements,
              crit=_profile(cls, "crit_per_dex") * a["DEX"], cycle=P.WEAPONS[weapon]["cycle"], avoid_bonus=bonus,
              speed=P.ENGAGEMENT["hero_speed"] * (P.GEAR["weight"][cls["armor"]]["speed"] - penalty * unmet))
     h.mana = P.ATTRIBUTES["mana_base"] + _profile(cls, "mana_per_int") * a["INT"]
@@ -544,7 +561,9 @@ def hero(name: str, depth: float) -> Hero:
             h.mana_scale = 1 + penalty
     if "opener" in cls:
         h.opener = cls["opener"]
-        h.opener_hit = weapon_hit(cls["opener"], expected_weapon(name, round(depth), opener=True)[1], cls, depth)
+        _, opener = expected_weapon(name, round(depth), opener=True)
+        h.opener_hit = weapon_hit(cls["opener"], opener.physical, cls, depth)
+        h.opener_elements = opener.elements
         h.opener_cycle = P.WEAPONS[cls["opener"]]["cycle"]
     return h
 
@@ -576,13 +595,18 @@ class Monster:
         """The share of a hit of `element` that lands (ResistanceRules.Share): all of a physical one (None)."""
         return 1 - self.resistances.get(element, 0.0)
 
+    def bonus(self, elements: dict[str, float]) -> float:
+        """Fraction added to the original hit after each weapon element meets its own resistance."""
+        return sum(fraction * self.share(element) for element, fraction in elements.items())
+
 
 @functools.cache
 def heaviest_hit(depth: float) -> float:
     """The largest average blow among the playable classes' weapons and openers at `depth` (a volley counts whole)."""
     def blow(h: Hero) -> float:
         w = P.WEAPONS[h.weapon]
-        return max(h.hit * w.get("darts", 1) * w.get("dart_scale", 1.0), h.opener_hit)
+        return max(h.hit * (w.get("darts", 1) * w.get("dart_scale", 1.0) + sum(h.elements.values())),
+                   h.opener_hit * (1 + sum(h.opener_elements.values())))
     return max(blow(hero(name, depth)) for name in P.CLASSES if name != "reference")
 
 
@@ -674,13 +698,14 @@ def hero_dps(h: Hero, m: Monster, skill: dict) -> float:
         dart = h.hit * w["dart_scale"]
         per_attack = w["darts"] * net_hit(*spread_range(dart, spread), m.armor * P.MAGIC_ARMOR_SHARE)
     else:
-        per_attack = net_hit(*spread_range(h.hit, spread), m.armor)
+        per_attack = net_hit(*spread_range(h.hit, spread), m.armor) + h.hit * m.bonus(h.elements)
     crits = 1 + h.crit * (P.CRIT_MULTIPLIER - 1)
     dps = per_attack * crits / h.cycle * eff * (1 - m.guard)
     if h.heavy:
         # One heavy, which breaks the guard, then swings until it is ready again.
         hv = P.HEAVY
-        heavy = net_hit(*spread_range(h.hit * hv["scale"], spread), m.armor) * crits * eff
+        raw = h.hit * hv["scale"]
+        heavy = (net_hit(*spread_range(raw, spread), m.armor) + raw * m.bonus(h.elements)) * crits * eff
         dps = (heavy + dps * hv["cooldown"]) / (h.heavy + hv["cooldown"])
     if h.spell and h.spell.kind != "MagicGuardDefinition":
         level = h.spell_level
@@ -767,7 +792,8 @@ def duel_cost(m: Monster, h: Hero, skill: dict) -> float:
         first += e["gap"] / e["close_speed"]
     elif h.opener_hit and m.kind == "melee":
         shots = e["gap"] / m.speed / h.opener_cycle * skill["efficiency"]
-        hp -= shots * net_hit(*spread_range(h.opener_hit, weapon_spread(h.opener)), m.armor)
+        hp -= shots * (net_hit(*spread_range(h.opener_hit, weapon_spread(h.opener)), m.armor)
+                       + h.opener_hit * m.bonus(h.opener_elements))
 
     def alive_at(t: float) -> float:
         if t < first:

@@ -286,16 +286,23 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		float max = ResolveStat(StatType.MaxDamage, weapon == null ? BaseMaxDamage : 0, weapon) * rate;
 		float crit = ResolveStat(StatType.CritChance, BaseCritChance + Dexterity * Coefficient(p => p.CritChancePerDexterity), weapon);
 
+		float offMin = 0, offMax = 0;
+		WeaponElement secondary = default;
 		if (IsEligibleMeleePair(weapon, offhand))
 		{
 			float scale = offhand.OffhandDamageScale * AttackRate(offhand);
-			ResolveWeaponDamageContribution(offhand, out float offMin, out float offMax);
-			min += offMin * scale;
-			max += offMax * scale;
+			ResolveWeaponDamageContribution(offhand, out offMin, out offMax);
+			offMin *= scale;
+			offMax *= scale;
+			secondary = offhand.ElementalDamage;
 		}
 
-		float multiplier = DamageMultiplier(weapon);
-		return new AttackStats(min * multiplier, max * multiplier, crit);
+		return new AttackStats(min + offMin, max + offMax, crit)
+		{
+			Bonuses = new(weapon?.ElementalDamage ?? default, secondary),
+			OffhandMin = offMin,
+			OffhandMax = offMax,
+		}.Scaled(DamageMultiplier(weapon));
 	}
 
 	/// <summary>

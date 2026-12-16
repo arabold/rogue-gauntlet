@@ -24,4 +24,6 @@ Tier = 5
 Name = "Flame Sword"
 Scene = ExtResource("1_scene")
 Value = 1000
+InnateElement = 1
+BaseElementalDamage = 0.12
 metadata/_custom_type_script = ExtResource("2_script")

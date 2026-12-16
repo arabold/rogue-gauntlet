@@ -96,11 +96,15 @@ The odds, scale bands and affix counts live in [quality_ladder.tres](../scenes/i
 | keenness ("Keen") | prefix | critical chance | weapons, jewelry |
 | plating ("Sturdy") | prefix | flat armor | shields, body armor, helmets, jewelry |
 | warding ("Warded") | prefix | armor % | shields, body armor, helmets |
+| fire, earth, air and water damage ("Flaming", "Crushing", "Shocking", "Freezing") | prefix | additional elemental damage from the Prison | metal and wooden weapons except spell weapons |
+| earth, frost, fire and air | suffix | Strength, Vitality, Intelligence or Dexterity plus a smaller elemental damage bonus from the Prison | metal and wooden weapons except spell weapons |
 | fire, earth, air and water resistance ("Fireproof", "Rooted", "Insulated", "Frostproof") | prefix | that element's resistance, from the Prison | shields, body armor, helmets, jewelry |
 | strength, dexterity, vitality, intelligence ("of the Ox", "of the Fox", "of the Bear", "of the Owl") | suffix | attribute | every table |
 | earth, frost, fire and air ("of Earth" → "of the Golem", "of Frost" → "of Winter", "of Fire" → "of the Phoenix", "of the Wind" → "of the Tempest") | suffix | Strength, Vitality, Intelligence or Dexterity with a smaller share of that element's resistance, from the Prison; the same family as the element's prefix, so an item holds one or the other | shields, body armor, helmets, jewelry |
 | health ("of Vigor") | suffix | maximum health | every table |
 | speed ("of Haste") | suffix | speed % | shields, body armor, helmets, jewelry |
+
+**Elemental weapons.** A Magic or Rare weapon can roll one damage element through loot or enchantment. The prefix tiers start at 10–18% and 18–25%, the suffix tiers at 5–10% and 10–15%. The suffixes use the same names and attribute pairings as their resistance counterparts. Each weapon can take only one elemental affix. The Flame Sword, Stone Maul, Storm Trident and Frost Blade already deal fire, earth, air and water damage respectively at any quality. They gain 3% per tier above the first and can roll only their own element as a further bonus. See [elemental hits](weapon-attack-system.md#elemental-hits).
 
 Arcane, the fifth spell element, has no resistance affix, potion or ward: nothing resists it ([contact resolution](combat-system.md#contact-resolution)).
 

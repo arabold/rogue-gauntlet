@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://beihvhdjknaud"]
 
+[ext_resource type="Texture2D" uid="uid://bqerj41ubpeq0" path="res://scenes/items/potions/icons/poison.svg" id="badge"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_1"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
 [ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
@@ -14,6 +15,7 @@ StartMessage = "The potion burns your throat. You feel very sick."
 
 [resource]
 script = ExtResource("item")
+Badge = ExtResource("badge")
 TypeId = "potion.poison"
 TrueName = "Small Potion of Poison"
 UnidentifiedNameTemplate = "small {descriptor} potion"

@@ -4,6 +4,11 @@ using Godot;
 [GlobalClass]
 public partial class ConsumableItem : IdentifiableItem, IPlayerAction
 {
+	/// <summary>Shared by every size of a potion or a scroll type. Hidden until the run learns its identity.</summary>
+	[Export] public Texture2D Badge { get; set => SetValue(ref field, value); }
+	public override Texture2D EffectIcon => Badge;
+	public override Color EffectIconTint => TypeId == "potion.healing" ? GamePalette.HealthFill : Colors.White;
+
 	[Export] public StringName UseCue { get; set => SetValue(ref field, value); } = "";
 	[Export] public bool AllowQuickUse { get; set => SetValue(ref field, value); } = true;
 	[Export] public SpellDefinition Spell { get; set => SetValue(ref field, value); }

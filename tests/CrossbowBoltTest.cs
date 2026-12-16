@@ -42,8 +42,8 @@ public class CrossbowBoltTest
 		AssertBool(inventory.Load(triple).Success).IsTrue();
 		AssertObject(inventory.LoadedBolts).IsSame(triple);
 		AssertBool(hand.SecondActionKey.IsDisabled).IsFalse();
-		AssertString(hand.BoltCount.Text).IsEqual("1");
-		AssertObject(hand.EffectIcon.Texture).IsSame(((CrossbowBolt)triple.Item).EffectIcon);
+		AssertString(hand.Overlay.QuantityLabel.Text).IsEqual("x1");
+		AssertObject(hand.Overlay.EffectIcon.Texture).IsSame(((CrossbowBolt)triple.Item).EffectIcon);
 
 		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue();
 		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 6);
@@ -51,7 +51,7 @@ public class CrossbowBoltTest
 		AssertBool(harness.ExecuteCommand("secondary")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !inventory.Items.Contains(triple)); // spent as the shot starts
 		AssertObject(inventory.LoadedBolts).IsSame(frost);
-		AssertObject(hand.EffectIcon.Texture).OverrideFailureMessage("the slot shows the next stack's effect")
+		AssertObject(hand.Overlay.EffectIcon.Texture).OverrideFailureMessage("the slot shows the next stack's effect")
 			.IsSame(((CrossbowBolt)frost.Item).EffectIcon);
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.HealthComponent.CurrentHealth < 1000);
 
@@ -63,8 +63,36 @@ public class CrossbowBoltTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.BuffController.HasCondition(chilled));
 		AssertObject(inventory.LoadedBolts).IsNull();
 		AssertBool(hand.SecondActionKey.IsDisabled).IsTrue();
-		AssertString(hand.BoltCount.Text).IsEmpty();
-		AssertObject(hand.EffectIcon.Texture).IsNull();
+		AssertString(hand.Overlay.QuantityLabel.Text).IsEmpty();
+		AssertObject(hand.Overlay.EffectIcon.Texture).IsNull();
+	}
+
+	[TestCase]
+	public async Task FrostImmunityStopsTheBoltAndChillButLeavesTheCrossbowsFireDamage()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		var inventory = harness.Player.Inventory;
+		var weapon = (Weapon)ItemFactory.Create(TestFactories.Load<Weapon>(Crossbow));
+		weapon.InnateElement = DamageElement.Fire;
+		weapon.BaseElementalDamage = .2f;
+		AssertBool(inventory.TryAdd(weapon).Success).IsTrue();
+		inventory.Equip(inventory.Items.First(entry => entry.Item == weapon), EquipmentSlot.WeaponHand);
+		foreach (var stack in inventory.Items.Where(entry => entry.Item is CrossbowBolt).ToArray())
+			inventory.RemoveItem(stack, stack.Quantity);
+		AssertBool(inventory.TryAdd(TestFactories.Load<Item>(Bolts + "bolt_frost.tres"), 1).Success).IsTrue();
+		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue();
+		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 6);
+		monster.HurtBoxComponent.SetResistance(DamageElement.Water, ResistanceRules.Immune);
+		var chilled = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/chilled.tres");
+		float before = monster.HealthComponent.CurrentHealth;
+		int contacts = 0;
+		monster.HurtBoxComponent.DamageResolved += (_, _, _) => contacts++;
+		AssertBool(harness.ExecuteCommand("secondary")).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => contacts > 0);
+		AssertInt(contacts).IsEqual(1);
+		AssertFloat(monster.HealthComponent.CurrentHealth).IsLess(before);
+		AssertBool(monster.BuffController.HasCondition(chilled)).IsFalse();
 	}
 
 	[TestCase]

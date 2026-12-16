@@ -17,6 +17,7 @@ public partial class ItemSlotPanel : PanelContainer
 	/// <summary>The slot took the focus, by keys or by the pointer moving onto it; its item is the one to describe.</summary>
 	[Signal] public delegate void ItemHighlightedEventHandler(ItemSlotPanel itemSlotPanel);
 
+	[Export] public ItemSlotOverlay Overlay { get; set; }
 	/// <summary>Opacity of the quality tint (<see cref="GamePalette.Quality(ItemQuality)"/>) behind Magic and Rare equipment.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float QualityTintAlpha { get; set; } = 0.25f;
 	[Export] public Color DefaultColor { get; set; } = new(0.8f, 0.8f, 0.8f, 0.1f);
@@ -31,9 +32,7 @@ public partial class ItemSlotPanel : PanelContainer
 	private SlotTargetingState _targeting;
 	private ColorRect _colorRect;
 	private ItemIcon _icon;
-	private TextureRect _effectIcon;
 	private Preview _preview;
-	private Label _quantityLabel;
 	private Action _unsubscribeSlot = () => { };
 	private Action _unsubscribeItem = () => { };
 	/// <summary>The item whose own <c>Changed</c> relabels this slot, e.g. when its attributes or curse are revealed.</summary>
@@ -81,9 +80,7 @@ public partial class ItemSlotPanel : PanelContainer
 		_glow ??= GetNode<Panel>("%Glow");
 		_colorRect ??= GetNode<ColorRect>("%ColorRect");
 		_icon ??= GetNode<ItemIcon>("%Icon");
-		_effectIcon ??= GetNode<TextureRect>("%EffectIcon");
 		_preview ??= _icon.Preview;
-		_quantityLabel ??= GetNode<Label>("%QuantityLabel");
 	}
 
 	/// <summary>Gives the slot the keyboard focus, if it can take it.</summary>
@@ -143,7 +140,7 @@ public partial class ItemSlotPanel : PanelContainer
 
 	private void OnItemIdentified(string typeId)
 	{
-		// Cheap to refresh unconditionally; only the matching type's name changes (its model stays the same).
+		// Cheap to refresh unconditionally; the matching type gains its name and badge (its model stays the same).
 		Update();
 	}
 
@@ -181,12 +178,10 @@ public partial class ItemSlotPanel : PanelContainer
 		{
 			_preview.ShowItem(Slot.Item);
 			_icon.Filled = true;
-			_quantityLabel.Text = Slot.Item.CanStack ? Slot.Quantity.ToString() : "";
+			Overlay.ShowItem(Slot.Item, Slot.Quantity);
 			// A worn item's niche is lit gold.
 			ThemeTypeVariation = IsEquipped ? Worn : Empty;
 			_equipped.Visible = IsEquipped;
-			// Bolt stacks and crystals look alike, so each names its kind by its effect icon beside the count, as the hand slot does.
-			_effectIcon.ShowEffectIcon(Slot.Item);
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
 			_colorRect.Color = Slot.Item is EquipableItem { Quality: >= ItemQuality.Magic } equipment
@@ -197,10 +192,9 @@ public partial class ItemSlotPanel : PanelContainer
 		{
 			_preview.ShowItem(null);
 			_icon.Filled = false;
-			_quantityLabel.Text = "";
+			Overlay.ShowItem(null, 0);
 			ThemeTypeVariation = Empty;
 			_equipped.Visible = false;
-			_effectIcon.Visible = false;
 			_colorRect.Color = DefaultColor;
 		}
 	}

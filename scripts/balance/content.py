@@ -691,6 +691,9 @@ def weapons(match=None) -> Group:
         label = f"{name} (T{tier})"
         needs = M.requirements(M.weapon_family(kind, weapon_base(f)), tier, power)
         _add_requirements(g, label, f, s, needs)
+        if element := P.WEAPON_ELEMENTS["bases"].get(weapon_base(f)):
+            g.add(label, f, s, "InnateElement", R.csharp_enum("DamageElement").index(element))
+            g.add(label, f, s, "BaseElementalDamage", round(P.WEAPON_ELEMENTS["base_per_tier"] * (tier - 1), 2))
         g.add(label, f, s, "DamageMin", lo)
         g.add(label, f, s, "DamageMax", hi)
         g.add(label, f, s, "PerformDuration", perform)
@@ -713,9 +716,9 @@ def weapons(match=None) -> Group:
                        f"{f.get(s, 'DamageMin'):g}-{f.get(s, 'DamageMax'):g}", f"{lo:g}-{hi:g}",
                        f"{fixed + f.get(s, 'PerformDuration') * (refire or 1.0) * duration_scale:.2f}", f"{cycle:.2f}",
                        _shown_needs(needs)])
-    for base in sorted((set(P.GRADES) | set(P.RESISTANCE["bases"])) - bases) if match is None else []:
+    for base in sorted((set(P.GRADES) | set(P.RESISTANCE["bases"]) | set(P.WEAPON_ELEMENTS["bases"])) - bases) if match is None else []:
         if base not in _armor_bases():
-            g.note(f"params.GRADES or RESISTANCE names {base}, which no weapon or armor file is named after")
+            g.note(f"params.GRADES, WEAPON_ELEMENTS or RESISTANCE names {base}, which no weapon or armor file is named after")
     return g
 
 

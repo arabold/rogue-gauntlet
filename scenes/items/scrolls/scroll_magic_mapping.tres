@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3]
 
+[ext_resource type="Texture2D" uid="uid://1up3ya3y20jc" path="res://scenes/items/scrolls/icons/magic_mapping.svg" id="badge"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
 [ext_resource type="Script" path="res://scenes/items/scrolls/MagicMappingScrollEffect.cs" id="2_effect"]
 
@@ -10,6 +11,7 @@ Message = "A map of this floor unfolds in your mind."
 [resource]
 script = ExtResource("1_scroll")
 Effect = SubResource("Resource_mapping")
+Badge = ExtResource("badge")
 TypeId = "scroll.magic_mapping"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Magic Mapping"

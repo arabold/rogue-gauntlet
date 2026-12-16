@@ -87,6 +87,8 @@ public readonly record struct DamageContext
 	public AttackDefenseTraits DefenseTraits { get; init; }
 	public DamageDeliveryKind DeliveryKind { get; init; }
 	public DamageElement Element { get; init; }
+	/// <summary>Weapon bonuses are relative to Amount, independent of the delivery element (e.g. a frost bolt).</summary>
+	public WeaponBonuses Bonuses { get; init; }
 	/// <summary>Poise removed from a defender with poise; see <see cref="PoiseComponent"/>.</summary>
 	public float PoiseDamage { get; init; }
 	/// <summary>Metres the defender is pushed when the contact interrupts or staggers it; a negative value pulls.</summary>

@@ -29,4 +29,10 @@ public enum StatType
 	EarthResistance,
 	AirResistance,
 	WaterResistance,
+
+	// Extra damage as a fraction of this weapon's hit, before the target's defenses.
+	FireDamage,
+	EarthDamage,
+	AirDamage,
+	WaterDamage,
 }

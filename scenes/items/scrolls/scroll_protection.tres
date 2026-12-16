@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://ctb8db6bp7487"]
 
+[ext_resource type="Texture2D" uid="uid://spmhbg00kb8m" path="res://scenes/items/scrolls/icons/protection.svg" id="badge"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="2_mod"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="4_scroll"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_2"]
@@ -19,6 +20,7 @@ EndMessage = "Your protective ward dissipates."
 
 [resource]
 script = ExtResource("4_scroll")
+Badge = ExtResource("badge")
 TypeId = "scroll.protection"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Protection"
