@@ -137,10 +137,17 @@ public partial class EquipableItem : BuffedItem, ICursable
 	protected int? BonusOver(float baseValue, params StatType[] stats)
 	{
 		if (!AttributesKnown) return null;
-		var ledger = new StatModifierLedger();
-		ledger.Register(this, CurseStatusKnown ? StatModifiers : AttributeModifiers);
-		float mean = stats.Average(stat => ledger.Resolve(stat, 0));
+		var known = CurseStatusKnown ? StatModifiers : AttributeModifiers;
+		float mean = stats.Average(stat => Own(stat, known));
 		return (int)MathF.Round(mean - baseValue, MidpointRounding.AwayFromZero);
+	}
+
+	/// <summary><paramref name="stat"/> as this item's <paramref name="modifiers"/> alone resolve it, flat before percent.</summary>
+	protected float Own(StatType stat, IEnumerable<StatModifier> modifiers)
+	{
+		var ledger = new StatModifierLedger();
+		ledger.Register(this, modifiers);
+		return ledger.Resolve(stat, 0);
 	}
 
 	/// <summary>The curse penalty's stats while cursed; hidden from the item's lines until the curse is revealed.</summary>

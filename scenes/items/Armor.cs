@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 
 /// <summary>
 /// How heavy a body armor or helmet is. Heavier pieces carry more armor; a heavy body piece slows its wearer and a light
@@ -58,11 +59,17 @@ public partial class Armor : EquipableItem
 	/// <summary>Share of the dodge's distance this armor allows, as a multiplier (0.5 halves it). Quality does not scale it.</summary>
 	[Export] public float DodgeDistanceModifier { get; set => SetValue(ref field, value); } = 1.0f;
 
-	/// <summary>
-	/// The armor points over the base's. A shield's percent armor counts on its own points here, though worn it raises
-	/// all of the hero's armor.
-	/// </summary>
+	/// <summary>The armor points over the base's.</summary>
 	public override int? BonusOverBase => BonusOver(ArmorPoints, StatType.Armor);
+
+	/// <summary>
+	/// Worn, the piece adds its armor as one value: its points and flat armor bonuses, raised by its own percent armor
+	/// bonuses (Warded), which count for no other piece. So the wearer's armor is the sum of its pieces, as a weapon's
+	/// damage bonuses count only for that weapon.
+	/// </summary>
+	protected override void RegisterStats(PlayerStats stats) => stats.AddModifiers(this, StatModifiers
+		.Where(modifier => modifier.Stat != StatType.Armor)
+		.Append(new StatModifier { Stat = StatType.Armor, Value = Own(StatType.Armor, StatModifiers) }));
 
 	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()
 	{

@@ -51,14 +51,17 @@ public class InventoryEquipSlotTest
 		foreach (var piece in new[] { plate, hood })
 			piece.RequiredStrength = piece.RequiredDexterity = piece.RequiredIntelligence = 0;
 
+		// A percent armor bonus (Warded) raises its own piece only, so the hero's armor is the sum of its pieces.
+		plate.Affixes = [new RolledAffix { Modifiers = [new StatModifier { Stat = StatType.Armor, Op = ModifierOp.Percent, Value = 0.5f }] }];
 		AssertBool(player.InventoryController.TryEquip(Entry(player, plate)).Success).IsTrue();
 
 		AssertObject(player.Inventory.EquippedItems[EquipmentSlot.Chest]?.Item).IsSame(plate);
-		AssertFloat(player.Stats.Armor).IsEqual(armor + plate.ScaledArmorPoints);
+		AssertFloat(player.Stats.Armor).IsEqualApprox(armor + plate.ScaledArmorPoints * 1.5f, 0.001f);
 		AssertFloat(player.HurtBoxComponent.Armor).IsEqual(player.Stats.Armor);
 		AssertFloat(player.Stats.Speed).IsEqualApprox(speed * plate.SpeedModifier, 0.001f);
 
 		AssertBool(player.InventoryController.TryEquip(Entry(player, hood)).Success).IsTrue();
+		AssertFloat(player.Stats.Armor).IsEqualApprox(armor + plate.ScaledArmorPoints * 1.5f + hood.ScaledArmorPoints, 0.001f);
 
 		AssertFloat(hood.BaseResistance).IsGreater(0);
 		foreach (DamageElement element in ResistanceRules.Elements)
