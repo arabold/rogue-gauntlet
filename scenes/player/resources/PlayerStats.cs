@@ -286,16 +286,38 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		float max = ResolveStat(StatType.MaxDamage, weapon == null ? BaseMaxDamage : 0, weapon) * rate;
 		float crit = ResolveStat(StatType.CritChance, BaseCritChance + Dexterity * Coefficient(p => p.CritChancePerDexterity), weapon);
 
+		float offMin = 0, offMax = 0;
+		WeaponElement secondary = default;
 		if (IsEligibleMeleePair(weapon, offhand))
 		{
 			float scale = offhand.OffhandDamageScale * AttackRate(offhand);
-			ResolveWeaponDamageContribution(offhand, out float offMin, out float offMax);
-			min += offMin * scale;
-			max += offMax * scale;
+			ResolveWeaponDamageContribution(offhand, out offMin, out offMax);
+			offMin *= scale;
+			offMax *= scale;
+			secondary = ResolveElementalDamage(offhand);
 		}
 
-		float multiplier = DamageMultiplier(weapon);
-		return new AttackStats(min * multiplier, max * multiplier, crit);
+		return new AttackStats(min + offMin, max + offMax, crit)
+		{
+			Bonuses = new(ResolveElementalDamage(weapon), secondary),
+			OffhandMin = offMin,
+			OffhandMax = offMax,
+		}.Scaled(DamageMultiplier(weapon));
+	}
+
+	/// <summary>
+	/// The extra elemental damage of <paramref name="weapon"/>'s hits: its own element stat, hand-local like its damage
+	/// (<see cref="StatModifierLedger.IsAttackStat"/>), and any the hero's other gear or buffs add. A weapon holds one
+	/// element (<see cref="Weapon.Admits"/>).
+	/// </summary>
+	private WeaponElement ResolveElementalDamage(Weapon weapon)
+	{
+		foreach (var element in ResistanceRules.Elements)
+		{
+			float fraction = ResolveStat(ResistanceRules.DamageStat(element).Value, 0, weapon);
+			if (fraction > 0) return new(element, fraction);
+		}
+		return default;
 	}
 
 	/// <summary>

@@ -66,5 +66,6 @@ public sealed class StatModifierLedger
 		_sources.Add(source);
 	}
 
-	public static bool IsAttackStat(StatType stat) => stat is StatType.MinDamage or StatType.MaxDamage or StatType.CritChance;
+	public static bool IsAttackStat(StatType stat) => stat is StatType.MinDamage or StatType.MaxDamage or StatType.CritChance
+		|| ResistanceRules.DamageElementOf(stat) != null;
 }

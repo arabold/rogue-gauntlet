@@ -2,8 +2,8 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// Gear whose magic Detect Magic sensed glows with the element its affixes serve: a resistance its element's aura, a
-/// boost to intelligence the arcane one. Other magic has no element and shows nothing, so the glow tells what kind of
+/// Gear whose magic Detect Magic sensed glows with the element its affixes serve: a resistance or an elemental damage
+/// bonus its element's aura, a boost to intelligence the arcane one. Other magic has no element and shows nothing, so the glow tells what kind of
 /// magic an item holds without naming it.
 /// </summary>
 [GlobalClass]
@@ -18,5 +18,5 @@ public partial class SensedMagicAuraRule : ElementAuraRule
 		.FirstOrDefault(element => element != DamageElement.None);
 
 	private static DamageElement ElementOf(StatType stat) => stat is StatType.Intelligence or StatType.MaxMana
-		? DamageElement.Arcane : ResistanceRules.Element(stat) ?? DamageElement.None;
+		? DamageElement.Arcane : ResistanceRules.Element(stat) ?? ResistanceRules.DamageElementOf(stat) ?? DamageElement.None;
 }

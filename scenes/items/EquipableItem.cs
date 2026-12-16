@@ -112,21 +112,60 @@ public partial class EquipableItem : BuffedItem, ICursable
 		_ => QualityAdjective,
 	};
 
-	/// <summary>The stats the item shows once identified: its intrinsic stats, then its rolled affixes.</summary>
-	public IEnumerable<StatModifier> AttributeModifiers => BaseModifiers.Concat(AffixModifiers);
+	/// <summary>
+	/// The stats the item grants once identified: its intrinsic stats, then its rolled affixes as it grants them
+	/// (<see cref="OnBase"/>).
+	/// </summary>
+	public IEnumerable<StatModifier> AttributeModifiers => BaseModifiers.Concat(OnBase(AffixModifiers));
 
 	/// <summary>The stats the item has before any affix: a weapon's damage and crit, armor's points, a ring's own bonus.</summary>
 	public IEnumerable<StatModifier> BaseModifiers => BuildIntrinsicModifiers();
 
-	/// <summary>The stats of the item's rolled affixes.</summary>
+	/// <summary>The stats of the item's rolled affixes, as they read: a percent bonus stays a percentage.</summary>
 	public IEnumerable<StatModifier> AffixModifiers => Affixes?.Where(affix => affix?.Modifiers != null)
 		.SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null) ?? [];
+
+	/// <summary>
+	/// Whole points this item's main number stands above its plain base's, negative below: a weapon's average hit, an
+	/// armor's points. Quality's scale, rolled damage or armor bonuses and a revealed curse all count. Slots show it where a
+	/// stack shows its count ("+2"), as roguelikes show upgrades. Null for gear without such a number and while the
+	/// attributes are hidden, so it never gives an unidentified affix away.
+	/// </summary>
+	public virtual int? BonusOverBase => null;
+
+	/// <summary>
+	/// <see cref="BonusOverBase"/> of the mean of <paramref name="stats"/> over <paramref name="baseValue"/>: the item's
+	/// own modifiers as it grants them (<see cref="OnBase"/>), and a curse only once it is known.
+	/// </summary>
+	protected int? BonusOver(float baseValue, params StatType[] stats)
+	{
+		if (!AttributesKnown) return null;
+		var ledger = new StatModifierLedger();
+		ledger.Register(this, CurseStatusKnown ? StatModifiers : AttributeModifiers);
+		float mean = stats.Average(stat => ledger.Resolve(stat, 0));
+		return (int)MathF.Round(mean - baseValue, MidpointRounding.AwayFromZero);
+	}
+
+	/// <summary>
+	/// <paramref name="modifiers"/> as this item grants them. A percent bonus or penalty to a stat the item has base points
+	/// for (<see cref="BaseModifiers"/>: a weapon's damage, a piece's armor) changes those points only, so it becomes that
+	/// share of them as flat points: it adds to the item's flat bonuses instead of multiplying them, and never reaches the
+	/// wearer's other gear. Other modifiers, such as a percent speed bonus, pass unchanged.
+	/// </summary>
+	public IEnumerable<StatModifier> OnBase(IEnumerable<StatModifier> modifiers)
+	{
+		var points = BaseModifiers.Where(modifier => modifier.Op == ModifierOp.Flat)
+			.GroupBy(modifier => modifier.Stat).ToDictionary(group => group.Key, group => group.Sum(modifier => modifier.Value));
+		return modifiers.Select(modifier => modifier.Op == ModifierOp.Percent && points.TryGetValue(modifier.Stat, out float own)
+			? new StatModifier { Stat = modifier.Stat, Value = own * modifier.Value }
+			: modifier);
+	}
 
 	/// <summary>The curse penalty's stats while cursed; hidden from the item's lines until the curse is revealed.</summary>
 	public IEnumerable<StatModifier> CurseModifiers => CursePenalty?.Where(modifier => modifier != null) ?? [];
 
-	/// <summary>Everything this item grants while equipped: its attributes and any curse penalty.</summary>
-	public IEnumerable<StatModifier> StatModifiers => AttributeModifiers.Concat(CurseModifiers);
+	/// <summary>Everything this item grants while equipped: its attributes and any curse penalty, as it grants them.</summary>
+	public IEnumerable<StatModifier> StatModifiers => AttributeModifiers.Concat(OnBase(CurseModifiers));
 
 	/// <summary>Wearing an item reveals its attributes and whether it is cursed.</summary>
 	public virtual void OnEquipped(Player player)
@@ -195,6 +234,9 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// instance so unequipping reverses exactly them.
 	/// </summary>
 	protected virtual IEnumerable<StatModifier> BuildIntrinsicModifiers() => [];
+
+	/// <summary>Whether <paramref name="family"/> may join the affixes in <paramref name="held"/>; every family by default.</summary>
+	public virtual bool Admits(AffixFamily family, IReadOnlyCollection<RolledAffix> held) => true;
 
 	/// <summary>
 	/// The identified display name: the lead word, the base name and the tail. Poor and Superior lead with their word

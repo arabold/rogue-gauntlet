@@ -82,7 +82,8 @@ public partial class LootSupplyProbe : Node
 		if (item == null) return;
 		if (item is Weapon weapon)
 		{
-			string rolled = $"weapon|{weapon.DefinitionPath}|{MeanDamage(weapon):0.##}";
+			var bonus = weapon.ElementalDamage;
+			string rolled = System.FormattableString.Invariant($"weapon|{weapon.DefinitionPath}|{MeanDamage(weapon):0.##}|{bonus.Element}|{bonus.Fraction:0.##}");
 			totals[rolled] = totals.GetValueOrDefault(rolled) + quantity;
 		}
 		string key = item switch

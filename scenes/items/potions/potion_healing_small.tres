@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://b0ek7egdqm8bc"]
 
+[ext_resource type="Texture2D" uid="uid://brx4wubh7wn7m" path="res://scenes/items/potions/icons/healing.svg" id="badge"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
 [ext_resource type="Resource" uid="uid://rk0gp83fvtsb" path="res://scenes/magic/healing_potion_small.tres" id="spell"]
 
@@ -7,6 +8,7 @@
 script = ExtResource("item")
 UseCue = &"healing"
 Spell = ExtResource("spell")
+Badge = ExtResource("badge")
 TypeId = "potion.healing"
 TrueName = "Small Potion of Healing"
 UnidentifiedNameTemplate = "small {descriptor} potion"

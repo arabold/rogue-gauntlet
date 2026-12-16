@@ -243,6 +243,52 @@ public partial class QuickItemTest
 		AssertString(quick.GetBinding(0).InstanceId).IsEqual(apple3.InstanceId);
 	}
 
+	/// <summary>Identification updates both views in place, including another size of the same potion.</summary>
+	[TestCase]
+	public void ConsumableBadgesFollowDiscoveryAndReassignment()
+	{
+		var small = TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_confusion_small.tres");
+		var large = TestFactories.Load<ConsumableItem>("res://scenes/items/potions/potion_confusion_large.tres");
+		var scroll = TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_identify.tres");
+		var packScene = TestFactories.Load<PackedScene>("res://scenes/ui/item_slot_panel.tscn");
+		var quickScene = TestFactories.Load<PackedScene>("res://scenes/ui/action_container.tscn");
+		GameSession.Instance.ClearSession();
+		try
+		{
+			var pack = TestFactories.AddToSceneTree(packScene.Instantiate<ItemSlotPanel>());
+			var quick = TestFactories.AddToSceneTree(quickScene.Instantiate<ActionContainer>());
+			var packBadge = pack.Overlay.EffectIcon;
+			var action = AutoFree(new ActionSlot());
+			void Show(ConsumableItem item)
+			{
+				pack.SetItem(new InventoryItemSlot { Item = item }, false);
+				action.AssignAction(quick.Slot, item, ItemIdentity.ResolveScene(item));
+				SignalBus.EmitPlayerActionSlotChanged(quick.Slot, action);
+			}
+
+			Show(large);
+			AssertBool(packBadge.Visible || quick.Overlay.EffectIcon.Visible).IsFalse();
+			GameSession.Instance.Run.IdentifyItemType(small, IdentificationSource.Use);
+			AssertBool(packBadge.Visible && quick.Overlay.EffectIcon.Visible).IsTrue();
+			AssertObject(packBadge.Texture).IsEqual(small.EffectIcon);
+			AssertObject(quick.Overlay.EffectIcon.Texture).IsEqual(packBadge.Texture);
+
+			Show(scroll);
+			AssertBool(packBadge.Visible || quick.Overlay.EffectIcon.Visible).IsFalse();
+			GameSession.Instance.Run.IdentifyItemType(scroll, IdentificationSource.Use);
+			AssertBool(packBadge.Visible && quick.Overlay.EffectIcon.Visible).IsTrue();
+			AssertObject(quick.Overlay.EffectIcon.Texture).IsEqual(packBadge.Texture);
+			AssertObject(packBadge.Texture).IsNotEqual(small.EffectIcon);
+
+			Show(null);
+			AssertBool(packBadge.Visible || quick.Overlay.EffectIcon.Visible).IsFalse();
+		}
+		finally
+		{
+			GameSession.Instance.ClearSession();
+		}
+	}
+
 	[TestCase]
 	public void StackableItemsDisplayCountIncludingZeroAndOne()
 	{
@@ -256,7 +302,7 @@ public partial class QuickItemTest
 		var container = scene.Instantiate<ActionContainer>();
 		container.Slot = 0;
 		TestFactories.AddToSceneTree(container);
-		var label = container.GetNode<Label>("%QuantityLabel");
+		var label = container.Overlay.CornerLabel;
 
 		var actionSlot = new ActionSlot();
 		actionSlot.AssignAction(0, potion, null);
@@ -282,14 +328,14 @@ public partial class QuickItemTest
 		// Check inventory item slot panel displays 1 for stackables and empty for non-stackables
 		var itemSlotPanelScene = TestFactories.Load<PackedScene>("res://scenes/ui/item_slot_panel.tscn");
 		var panel = TestFactories.AddToSceneTree(itemSlotPanelScene.Instantiate<ItemSlotPanel>());
-		var panelQtyLabel = panel.GetNode<Label>("%QuantityLabel");
+		var panelQtyLabel = panel.Overlay.CornerLabel;
 
 		var inventorySlot = new InventoryItemSlot { Item = potion, Quantity = 1 };
 		panel.SetItem(inventorySlot, false);
-		AssertString(panelQtyLabel.Text).IsEqual("1");
+		AssertString(panelQtyLabel.Text).IsEqual("x1");
 
 		inventorySlot.Quantity = 4;
-		AssertString(panelQtyLabel.Text).IsEqual("4");
+		AssertString(panelQtyLabel.Text).IsEqual("x4");
 
 		var foodSlot = new InventoryItemSlot { Item = food, Quantity = 1 };
 		panel.SetItem(foodSlot, false);

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3]
 
+[ext_resource type="Texture2D" uid="uid://bf4su85yuitw0" path="res://scenes/items/potions/icons/stone_skin.svg" id="badge"]
 [ext_resource type="Resource" uid="uid://bliwtqg30key4" path="res://scenes/buffs/conditions/stone_skin.tres" id="condition"]
 [ext_resource type="Script" uid="uid://cstatmod0000001" path="res://scenes/player/resources/StatModifier.cs" id="mod"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_1"]
@@ -33,6 +34,7 @@ Look = ExtResource("condition")
 
 [resource]
 script = ExtResource("item")
+Badge = ExtResource("badge")
 TypeId = "potion.stone_skin"
 TrueName = "Small Potion of Stone Skin"
 UnidentifiedNameTemplate = "small {descriptor} potion"

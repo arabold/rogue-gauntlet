@@ -189,6 +189,11 @@ func _labels(theme: Theme) -> void:
 	theme.set_color("font_color", "PenaltyLabel", PALETTE.harm_text)
 	# Numbers on the game: bar values, stack counts and costs.
 	_label_variation(theme, "CountLabel", body_strong, 22, PALETTE.ui_cream, 5)
+	# Gear's bonus over its plain base in a slot's count corner ("+2"): gold above the base, red below.
+	theme.set_type_variation("CountBonusLabel", "CountLabel")
+	theme.set_color("font_color", "CountBonusLabel", PALETTE.ui_gold)
+	theme.set_type_variation("CountPenaltyLabel", "CountLabel")
+	theme.set_color("font_color", "CountPenaltyLabel", PALETTE.harm_text)
 	# Floating world text in the menu buttons' serif. All of it, item and enemy names, prompts, notices and objectives,
 	# shares one size; combat numbers are larger because they vanish within a second.
 	_world_label_variation(theme, "WorldLabel", 32, 8)

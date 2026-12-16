@@ -16,6 +16,7 @@ from pathlib import Path
 # Demon. Every realm ends on its gatekeeper.
 REALMS = [5, 5, 5, 5, 3, 2]
 DEPTHS = sum(REALMS)
+VICTORY = DEPTHS + 1          # only a run that clears the final floor reaches this milestone
 LEVEL_CAP = 25
 
 # --- Difficulty dial: the standard monster against the reference hero ---------------------------
@@ -357,6 +358,10 @@ CLASSES = {
                       growth=dict(STR=0.1, DEX=0.1, VIT=0.3, INT=0.5),
                       weapon="wand", spell="fireball", uses=["wand", "staff"], armor="light"),
 }
+# Extra damage per tier above the first, before any affix. The supply probe measures both together.
+WEAPON_ELEMENTS = dict(base_per_tier=0.03, bases={
+    "sword_flame": "Fire", "warhammer_stone": "Earth", "trident_storm": "Air", "sword_frost": "Water"})
+
 # Elemental resistance on gear: `bases` whose material resists an element (Armor.ResistedElement, a DamageElement) resist
 # `base_per_tier` of it for each tier above the first (a tier 1 base resists nothing), under the rolled affixes. The
 # model leaves the hero's resistances out (`model.monster_dps`), so they are a side bonus, not priced.
@@ -398,6 +403,7 @@ REQUIREMENTS = dict(
     ),
     robe_tier=3,  # robes below it are plain light pieces, at the curve
 )
+SURVIVAL_TOLERANCE = 0.05     # absolute difference from the playable class mean after each gatekeeper
 PARITY_TOLERANCE = 0.10        # every class's realm cost (its floors and the gatekeeper) within +-10% of the class mean
 MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ more: classes have favorable matchups
 
@@ -664,19 +670,19 @@ SKILL = {
 REACTION = dict(spread=0.25, measured_at=dict(melee=0.52, ranged=0.63, homing=0.66))
 REFERENCE_SKILL = "regular"
 
-# Difficulty targets: probability of arriving at a depth (25 = beating the depth-24 gatekeeper).
+# Difficulty targets: probability of reaching a floor or clearing the final gatekeeper.
 # Proposed reading of "hard like Rogue/NetHack/Shattered Pixel Dungeon"; tune them like any other parameter.
 TARGETS = {
     "novice":  {2: 0.75, 3: 0.35, 4: 0.03},   # most die on depths 1-3; the first gatekeeper stops nearly all
     "regular": {4: 0.40, 7: 0.10},            # beating the first gatekeeper is an achievement
-    "skilled": {4: 0.85, 13: 0.35, 25: 0.03},
-    "expert":  {13: 0.85, 25: 0.35},          # experts win about a third of their runs
+    "skilled": {4: 0.85, 13: 0.35, VICTORY: 0.03},
+    "expert":  {13: 0.85, VICTORY: 0.35},          # experts win about a third of their runs
 }
 TARGET_TOLERANCE = 0.10        # absolute probability slack before a target is flagged
 AUDIT_TOLERANCE = 0.10         # relative difference before `simulate.py audit` flags an authored value
 
 # Weapons the floors drop per depth, measured from the game's own loot by `simulate.py supply --save`: for each depth,
-# [kind, mean hit per swing as rolled (quality, affixes, combo), expected count per floor]. Re-measure after loot,
+# [kind, physical hit per swing, expected count per floor, tier, base, element, bonus fraction]. Re-measure after loot,
 # encounter or weapon changes.
 WEAPON_SUPPLY_PATH = Path(__file__).with_name("weapon_supply.json")
 WEAPON_SUPPLY = {int(depth): entries for depth, entries in json.loads(WEAPON_SUPPLY_PATH.read_text())["depths"].items()}

@@ -314,7 +314,7 @@ def fight(h, state, members, skill, rng):
         """VULNERABLE `damage` while a mark, a freeze or a stagger keeps `u` Vulnerable, else 1."""
         return P.VULNERABLE["damage"] if t < max(u.exposed, u.held, u.staggered) else 1.0
 
-    def hit_unit(u, mean, armor_scale=1.0, spread=spread, poise=0.0, element=None):
+    def hit_unit(u, mean, armor_scale=1.0, spread=spread, poise=0.0, element=None, bonuses=None):
         """
         One hit on `u`, harder while it is Vulnerable (`vulnerable`); `poise` wears a gatekeeper's meter; an `element`
         lands its share (`Monster.share`).
@@ -322,8 +322,10 @@ def fight(h, state, members, skill, rng):
         dmg = rng.uniform(*M.spread_range(mean, spread))
         if rng.random() < h.crit:
             dmg *= P.CRIT_MULTIPLIER
-        dmg = M.roll_armor(dmg * vulnerable(u) * u.m.share(element), u.m.armor * armor_scale, rng)
-        u.hp -= dmg
+        dmg *= vulnerable(u)
+        u.hp -= M.roll_armor(dmg * u.m.share(element), u.m.armor * armor_scale, rng)
+        if bonuses:
+            u.hp -= dmg * u.m.bonus(bonuses)
         if poise:
             wear(u, poise)
 
@@ -479,12 +481,13 @@ def fight(h, state, members, skill, rng):
                 bolt = rng.choices(BOLT_KINDS, cum_weights=BOLT_ODDS)[0]
                 mean, armor, poise = h.bolt_hit * bolt["scale"], bolt.get("armor", 1.0), BOLT_POISE + bolt.get("poise", 0.0)
                 element = bolt.get("element")
+                bonuses = h.opener_elements if opening else h.elements
                 others = [u for u in alive if u is not target]
                 # A triple's side bolts strike a lone monster too when it stands close enough for its body to catch them.
                 volley = 1 + (2 if not others and M.bolt_side_hits(bolt, target.radius) else 0)
                 for _ in range(volley):
                     if rng.random() < (1.0 if bolt.get("homing") else eff) * (1 - target.m.guard):
-                        hit_unit(target, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element)
+                        hit_unit(target, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element, bonuses=bonuses)
                 if target.hp > 0:
                     if bolt.get("breaks") and not target.poise_base:
                         stagger(target)
@@ -496,13 +499,13 @@ def fight(h, state, members, skill, rng):
                 for u in others:
                     if bolt.get("splash"):
                         if rng.random() < SP.near(bolt["radius"] + u.radius) and rng.random() < eff:
-                            hit_unit(u, mean * bolt["splash"], armor, spread=BOLT_SPREAD, element=element)
+                            hit_unit(u, mean * bolt["splash"], armor, spread=BOLT_SPREAD, element=element, bonuses=bonuses)
                     elif passes and rng.random() < P.BOLTS["line"]:
                         passes -= 1
                         if rng.random() < eff:
-                            hit_unit(u, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element)
+                            hit_unit(u, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element, bonuses=bonuses)
                     elif rng.random() < extra and rng.random() < eff:
-                        hit_unit(u, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element)
+                        hit_unit(u, mean, armor, spread=BOLT_SPREAD, poise=poise, element=element, bonuses=bonuses)
                 hero_next = t + BOLT_CYCLE
                 continue
             if heavy_time and not opening and t >= heavy_ready:
@@ -510,7 +513,7 @@ def fight(h, state, members, skill, rng):
                 # resists it and loses the push's poise instead.
                 for u in [target] + [u for u in engaged_melee if u is not target]:
                     if rng.random() < eff:
-                        hit_unit(u, h.hit * heavy["scale"], poise=swing_poise * heavy["poise"])
+                        hit_unit(u, h.hit * heavy["scale"], poise=swing_poise * heavy["poise"], bonuses=h.elements)
                         if u.m.boss:
                             wear(u, heavy["push"] * P.POISE["push"])
                     if u.m.kind == "melee" and not u.m.boss:
@@ -521,7 +524,7 @@ def fight(h, state, members, skill, rng):
                 continue
             if opening:
                 if rng.random() < skill["efficiency"] * (1 - target.m.guard):
-                    hit_unit(target, h.opener_hit, spread=opener_spread, poise=opener_poise)
+                    hit_unit(target, h.opener_hit, spread=opener_spread, poise=opener_poise, bonuses=h.opener_elements)
                 hero_next = t + h.opener_cycle
                 continue
             if rng.random() < eff * (1 - target.m.guard):
@@ -530,12 +533,12 @@ def fight(h, state, members, skill, rng):
                         hit_unit(target, h.hit * w["dart_scale"], P.MAGIC_ARMOR_SHARE, poise=swing_poise, element=crystal)
                     mana = min(h.mana, mana + w["darts"] * h.mana_on_hit)
                 else:
-                    hit_unit(target, h.hit, poise=swing_poise)
+                    hit_unit(target, h.hit, poise=swing_poise, bonuses=h.elements)
             # Every other engaged monster is in the swing's arc on its own chance, so a crowd of three can all be struck.
             cleave = w.get("cleave", 0.0)
             for u in [u for u in engaged_melee if u is not target and u.hp > 0] if cleave > 0 else []:
                 if rng.random() < cleave and rng.random() < eff:
-                    hit_unit(u, h.hit, poise=swing_poise)
+                    hit_unit(u, h.hit, poise=swing_poise, bonuses=h.elements)
             hero_next = t + h.cycle
             continue
         for u in sorted(attackers, key=lambda x: x.next):
@@ -593,7 +596,7 @@ def gauntlets(rng) -> dict[int, str]:
 
 
 def run(name, skill_name, rng):
-    """Play one run; returns the depth reached (25 = victory)."""
+    """Return the floor where the hero died, or VICTORY after clearing the final floor."""
     skill = P.SKILL[skill_name]
     state = {"hp": None, "potions": [M.potion_points("small")] * P.SUPPLY["starting_potions"],
              "bolts": P.CLASSES[name.partition("/")[0]].get("bolts", 0)}
@@ -633,7 +636,7 @@ def run(name, skill_name, rng):
             rest(h, state)
             if not fight(h, state, pack, skill, rng):
                 return d
-    return P.DEPTHS + 1
+    return P.VICTORY
 
 
 def rest(h, state):
@@ -753,7 +756,7 @@ def class_mean(costs: dict, part: int) -> dict:
     return {d: sum(costs[n][part][d] for n in CLASS_NAMES) / len(CLASS_NAMES) for d in costs[CLASS_NAMES[0]][part]}
 
 
-def report_parity(floors, seed):
+def report_parity(floors, seed, runs):
     names = ["reference"] + CLASS_NAMES
     costs = class_attrition(names, floors, seed)
     # A realm's ordinary floors are costed by the one before its gatekeeper's.
@@ -768,6 +771,8 @@ def report_parity(floors, seed):
     parity_table(floor, P.MATCHUP_TOLERANCE)
     print(f"Gatekeeper floor: its packs and traps and the gatekeeper (matchup, +-{P.MATCHUP_TOLERANCE:.0%})")
     parity_table(boss, P.MATCHUP_TOLERANCE)
+    jobs = partial(survival_job, P.REFERENCE_SKILL, runs=runs, seed=seed)
+    report_survival_parity(dict(zip(CLASS_NAMES, in_parallel(jobs, CLASS_NAMES))))
 
 
 def spell_job(spell, floors, seed):
@@ -854,6 +859,40 @@ def arrival(reached, depth) -> float:
     return sum(r >= depth for r in reached) / len(reached)
 
 
+def milestone(depth):
+    """Distinguish entering the final floor from clearing it."""
+    return "victory" if depth == P.VICTORY else f"depth {depth}"
+
+
+def survival_parity(reached):
+    """Compare cumulative odds of clearing each realm. A death on the gatekeeper floor misses that boundary."""
+    for gate in GATEKEEPER_DEPTHS:
+        odds = {name: arrival(reached[name], gate + 1) for name in CLASS_NAMES}
+        mean = statistics.mean(odds.values())
+        # Compare before rounding. Exactly five percentage points is still inside the band.
+        outside = [name for name, rate in odds.items() if abs(rate - mean) > P.SURVIVAL_TOLERANCE + 1e-12]
+        yield gate, mean, odds, outside
+
+
+def report_survival_parity(reached):
+    """Use all playable classes for the mean, even when the reference hero is also simulated."""
+    if not all(name in reached for name in CLASS_NAMES):
+        print("Survival parity skipped. Include all playable classes to compare against the class mean.")
+        return
+    runs = len(reached[CLASS_NAMES[0]])
+    print(f"Survival parity ({P.REFERENCE_SKILL}, {runs} runs per class, "
+          f"±{100 * P.SURVIVAL_TOLERANCE:g} percentage points from the mean, * outside)")
+    rows = []
+    failures = 0
+    for gate, mean, odds, outside in survival_parity(reached):
+        label = "victory" if gate == P.DEPTHS else f"cleared {gate}"
+        failures += len(outside)
+        rows.append([label, f"{mean:.1%}"] + [f"{odds[name]:.1%}" + ("*" if name in outside else "")
+                                              for name in CLASS_NAMES])
+    table(["milestone", "class mean"] + CLASS_NAMES, rows)
+    print(f"Survival parity failed at {failures} class milestones." if failures else "Survival parity passed.")
+
+
 def report_fit(floors, seed, rounds=3, runs=1000):
     """
     Sizes FLOOR's budget (a line from depth 1 to 24) and gatekeeper share to ATTRITION, the class mean at
@@ -895,7 +934,7 @@ def report_fit(floors, seed, rounds=3, runs=1000):
     reached = dict(zip(skills, in_parallel(partial(survival_job, name="reference", runs=runs, seed=seed, floor=floor), skills)))
     depths = sorted({d for t in P.TARGETS.values() for d in t})
     print(f"\nArrival odds of the reference hero ({runs} runs) against TARGETS")
-    table(["skill"] + [f"depth {d}" for d in depths],
+    table(["skill"] + [milestone(d) for d in depths],
           [[skill] + [f"{arrival(reached[skill], d):.0%}" + (f" / {P.TARGETS[skill][d]:.0%}" if d in P.TARGETS[skill] else "")
                       for d in depths] for skill in skills])
 
@@ -903,8 +942,8 @@ def report_fit(floors, seed, rounds=3, runs=1000):
 def report_survival(runs, seed, classes):
     jobs = list(itertools.product(P.SKILL, classes))
     results = dict(zip(jobs, in_parallel(partial(survival_job, runs=runs, seed=seed), *zip(*jobs))))
-    print(f"Probability of arriving at a depth ({runs} runs each; 25 = victory)\n")
-    shown = [2, 3, 4, 5, 7, 10, 13, 16, 19, 22, 25]
+    print(f"Probability of reaching each floor and clearing the final floor ({runs} runs each)\n")
+    shown = [d for d in (2, 3, 4, 5, 7, 10, 13, 16, 19, 22) if d < P.DEPTHS] + [P.DEPTHS, P.VICTORY]
     flagged = []
     for skill_name in P.SKILL:
         rows = []
@@ -917,12 +956,13 @@ def report_survival(runs, seed, classes):
             for d, target in P.TARGETS.get(skill_name, {}).items():
                 actual = arrival(reached, d)
                 if abs(actual - target) > P.TARGET_TOLERANCE:
-                    flagged.append(f"{skill_name} {name}: reach {d} = {actual:.0%}, target {target:.0%}")
-        print(f"{skill_name} (targets: " + ", ".join(f"{d}: {p:.0%}" for d, p in P.TARGETS.get(skill_name, {}).items()) + ")")
-        table(["class"] + [str(d) for d in shown], rows)
-    print("Off target:" if flagged else "All targets met.")
+                    flagged.append(f"{skill_name} {name}: {milestone(d)} = {actual:.0%}, target {target:.0%}")
+        print(f"{skill_name} (targets: " + ", ".join(f"{milestone(d)}: {p:.0%}" for d, p in P.TARGETS.get(skill_name, {}).items()) + ")")
+        table(["class"] + [str(d) for d in shown[:-1]] + ["victory"], rows)
+    print("Off difficulty target:" if flagged else "All difficulty targets met.")
     for f in flagged:
         print("  " + f)
+    report_survival_parity({name: results[P.REFERENCE_SKILL, name] for name in classes})
 
 
 # --- Content evaluation ------------------------------------------------------------------------------
@@ -1061,15 +1101,16 @@ def weapon_supply(report: dict) -> dict:
         for key, count in items.items():
             if not key.startswith("weapon|"):
                 continue
-            _, definition, mean = key.split("|")
+            _, definition, mean, element, fraction = key.split("|")
             f = R.load(definition)
             kind = C.weapon_kind(f, f.main)
             if kind is None:
                 continue
             per_swing = round(float(mean) * C.combo_scales(f, f.main)[0] * C.grade(f)[0], 3)
-            entry = (kind, per_swing, int(f.get(f.main, "Tier", 1)), C.weapon_base(f))
+            entry = (kind, per_swing, int(f.get(f.main, "Tier", 1)), C.weapon_base(f), element, float(fraction))
             merged[entry] = merged.get(entry, 0.0) + count
-        supply[depth] = [[kind, mean, round(count, 4), tier, base] for (kind, mean, tier, base), count in sorted(merged.items())]
+        supply[depth] = [[kind, mean, round(count, 4), tier, base, element, bonus]
+                         for (kind, mean, tier, base, element, bonus), count in sorted(merged.items())]
     return supply
 
 
@@ -1521,6 +1562,7 @@ def main():
     oh.add_argument("--seed", type=int, default=1)
     pa = sub.add_parser("parity")
     pa.add_argument("--floors", type=int, default=200)
+    pa.add_argument("--runs", type=int, default=300, help="full runs per class for survival parity")
     pa.add_argument("--seed", type=int, default=1)
     fi = sub.add_parser("fit", help="size the floor budget to ATTRITION and report arrival odds")
     fi.add_argument("--floors", type=int, default=100)
@@ -1577,7 +1619,7 @@ def main():
         case "xp":
             report_xp()
         case "parity":
-            report_parity(args.floors, args.seed)
+            report_parity(args.floors, args.seed, args.runs)
         case "spells":
             report_spells(args.floors, args.seed)
         case "offhand":

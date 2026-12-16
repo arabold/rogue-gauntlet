@@ -28,4 +28,6 @@ Name = "Storm Trident"
 Scene = ExtResource("1_scene")
 Value = 800
 RequiredStrength = 22
+InnateElement = 3
+BaseElementalDamage = 0.09
 metadata/_custom_type_script = ExtResource("2_script")

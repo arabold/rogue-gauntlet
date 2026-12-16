@@ -8,7 +8,7 @@ using System.Linq;
 public partial class ItemDetailsView : VBoxContainer
 {
 	private const int MinWidth = 220;
-	/// <summary>Side of a bolt's effect icon, a little over two lines tall.</summary>
+	/// <summary>Side of an item's effect icon, a little over two lines tall.</summary>
 	private const int EffectIconSize = 48;
 
 	/// <summary>Whether the first line names the item. Off where the name is shown separately, as in the run menu.</summary>
@@ -43,16 +43,15 @@ public partial class ItemDetailsView : VBoxContainer
 		Color qualityColor = GamePalette.Quality(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
 
-		if (EffectIconDisplay.IconFor(item) != null)
+		var (texture, tint) = EffectIconDisplay.Resolve(item);
+		if (texture != null)
 		{
-			var icon = new TextureRect
-			{
-				CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize),
-				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-				SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-			};
-			icon.ShowEffectIcon(item);
+			var icon = new TextureRect { Texture = texture, SelfModulate = tint };
+			icon.Material = GD.Load<ShaderMaterial>("res://scenes/ui/effect_icon.tres");
+			icon.CustomMinimumSize = new Vector2(EffectIconSize, EffectIconSize);
+			icon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+			icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+			icon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
 			AddChild(icon);
 		}
 
@@ -213,7 +212,8 @@ public partial class ItemDetailsView : VBoxContainer
 			else if (modifier.Round(modifier.Value) != 0)
 			{
 				string value = own ? $"{modifier.Round(modifier.Value):0}" : modifier.FormatValue();
-				AddLine($"{value} {modifier.Stat.ToString().Capitalize()}", color);
+				var element = ResistanceRules.Element(modifier.Stat) ?? ResistanceRules.DamageElementOf(modifier.Stat);
+				AddLine($"{value} {modifier.Stat.ToString().Capitalize()}", color ?? (element is { } e ? GamePalette.Element(e) : null));
 			}
 		}
 	}

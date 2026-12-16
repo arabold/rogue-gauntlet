@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://d8pfmnkebusg"]
 
+[ext_resource type="Texture2D" uid="uid://b8gsdmb2koi14" path="res://scenes/items/scrolls/icons/rage.svg" id="badge"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="4_scroll"]
 [ext_resource type="Resource" path="res://scenes/magic/rage_scroll.tres" id="rage_spell"]
 
 [resource]
 script = ExtResource("4_scroll")
 Spell = ExtResource("rage_spell")
+Badge = ExtResource("badge")
 TypeId = "scroll.rage"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Rage"

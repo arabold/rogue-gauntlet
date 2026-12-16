@@ -182,4 +182,36 @@ public partial class EffectRulesTest
 		AssertInt(Landings(7)).IsEqual(landed);
 		AssertString(Effect.DescribeAll([venom]).Single()).EndsWith("(35% chance)");
 	}
+
+	/// <summary>Armor applies only to steel, resistance only to its own element, and the defender reacts once.</summary>
+	[TestCase]
+	public async Task MixedDamageResolvesAsOneHitEvenAgainstAnImmuneTarget()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var _ = runner;
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(3, 0, 0), "Mixed");
+		TestFactories.PrepareCombatMonster(target);
+		var hurt = target.HurtBoxComponent;
+		hurt.SetResistance(DamageElement.Fire, -.5f);
+		hurt.SetResistance(DamageElement.Water, 1);
+		hurt.Armor = 8;
+		int contacts = 0;
+		hurt.DamageResolved += (_, _, _) => contacts++;
+		using var rng = new RandomNumberGenerator { Seed = 71 };
+		var hit = new DamageContext
+		{
+			Amount = 10, OwnerNode = harness.Player, Faction = DamageSourceFlags.Player, Random = rng,
+			Bonuses = new(new(DamageElement.Fire, .2f), new(DamageElement.Water, .4f)),
+			DeliveryKind = DamageDeliveryKind.DirectMelee,
+		};
+		float physical = ArmorRules.Mitigate(10, hurt.Armor, hurt.MinimumDamage, rng);
+		rng.Seed = 71;
+		AssertFloat(hurt.ResolveDamage(in hit).Amount).IsEqualApprox(physical + 3, .001);
+		AssertInt(contacts).IsEqual(1);
+		// A frost bolt on a fiery crossbow can still hurt a water-immune target.
+		var bolt = hit with { Element = DamageElement.Water, DeliveryKind = DamageDeliveryKind.Projectile };
+		AssertFloat(hurt.ResolveDamage(in bolt).Amount).IsEqualApprox(3, .001);
+		AssertInt(contacts).IsEqual(2);
+	}
+
 }

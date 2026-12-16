@@ -259,4 +259,101 @@ public class ItemQualityTest
 		// Every tier the tables stock drops somewhere; a realm past the last tier (the Sanctum) has none of its own.
 		AssertArray(dropped.Order().ToArray()).IsEqual(stocked.Order().ToArray());
 	}
+
+	/// <summary>Both kinds of martial weapon can find the four elements, but never two on one roll or enchantment.</summary>
+	[TestCase]
+	public void DamageAffixesRespectTheWeaponAndSurviveIdentificationAndSave()
+	{
+		var policy = Policy;
+		var early = TestFactories.Place(5);
+		var late = TestFactories.Place(23);
+		using var rng = GenerationRandom.Create(743, "weapon-elements");
+		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		var bow = Copy<Weapon>("res://scenes/items/weapons/crossbow.tres");
+		var staff = Copy<MagicStaff>("res://scenes/items/weapons/staff.tres");
+		var frost = Copy<Weapon>("res://scenes/items/weapons/sword/sword_frost.tres");
+		var badge = AutoFree(new TextureRect());
+		var found = new HashSet<DamageElement>();
+		foreach (var weapon in new Weapon[] { sword, bow, staff, frost })
+		{
+			found.Clear();
+			for (int i = 0; i < 80; i++)
+			{
+				LootRoller.ApplyRoll(weapon, late, rng, policy, ItemQuality.Magic, false);
+				AssertBool(LootRoller.Enchant(weapon, late, rng, policy.QualityLadder)).IsTrue();
+				var elements = weapon.AffixModifiers.Select(m => ResistanceRules.DamageElementOf(m.Stat))
+					.OfType<DamageElement>().ToArray();
+				AssertBool(elements.Length <= 1).IsTrue();
+				found.UnionWith(elements);
+			}
+			if (weapon == staff) AssertInt(found.Count).IsEqual(0);
+			else if (weapon == frost) AssertBool(found.SetEquals([DamageElement.Water])).IsTrue();
+			else AssertBool(found.SetEquals(ResistanceRules.Elements)).IsTrue();
+		}
+		for (int i = 0; i < 24; i++)
+		{
+			LootRoller.ApplyRoll(sword, early, rng, policy, ItemQuality.Rare, false);
+			AssertFloat(sword.ElementalDamage.Fraction).IsEqual(0);
+		}
+
+		// Choose a rolled bonus on a plain base, so the save must recover the roll from its modifiers.
+		for (int i = 0; i < 40 && sword.ElementalDamage.Fraction == 0; i++)
+			LootRoller.ApplyRoll(sword, late, rng, policy, ItemQuality.Rare, false);
+		AssertBool(sword.ElementalDamage.Fraction > 0).IsTrue();
+		badge.ShowEffectIcon(sword);
+		AssertBool(badge.Visible).IsFalse();
+		var restored = (Weapon)ItemSaveCodec.Restore(ItemSaveCodec.Capture(sword, 1));
+		AssertThat(restored.ElementalDamage).IsEqual(sword.ElementalDamage);
+		badge.ShowEffectIcon(restored);
+		AssertBool(badge.Visible).IsFalse();
+		restored.RevealAttributes();
+		badge.ShowEffectIcon(restored);
+		AssertBool(badge.Visible).IsTrue();
+		AssertThat(badge.SelfModulate).IsEqual(GamePalette.Element(restored.ElementalDamage.Element));
+	}
+
+	/// <summary>
+	/// A gear slot shows how far the item's average hit or armor stands from its plain base's, as roguelikes show
+	/// upgrades: quality's scale, damage or armor affixes once identified, and a curse once revealed.
+	/// </summary>
+	[TestCase]
+	public void GearSlotsShowTheirBonusOverThePlainBase()
+	{
+		var overlay = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/ui/item_slot_overlay.tscn").Instantiate<ItemSlotOverlay>());
+		string Shown(Item item)
+		{
+			overlay.ShowItem(item, 1);
+			return overlay.CornerLabel.Visible ? overlay.CornerLabel.Text : "";
+		}
+		static StatModifier Flat(StatType stat, float value) => new() { Stat = stat, Value = value };
+
+		// A 3-12 base hits 7.5 on average; a superior one scaled to 4-14 hits 9.
+		var sword = new Weapon { DamageMin = 3, DamageMax = 12 };
+		AssertString(Shown(sword)).IsEmpty();
+		sword.MagnitudeScale = 1.2f;
+		AssertString(Shown(sword)).IsEqual("+2");
+		AssertString(overlay.CornerLabel.ThemeTypeVariation).IsEqual("CountBonusLabel");
+
+		// A hidden affix stays hidden; identified, +2-3 damage lifts the base to 10 on average.
+		sword.MagnitudeScale = 1;
+		sword.Affixes = [new RolledAffix { NameFragment = "Vicious", Modifiers = [Flat(StatType.MinDamage, 2), Flat(StatType.MaxDamage, 3)] }];
+		sword.AttributesKnown = false;
+		AssertString(Shown(sword)).IsEmpty();
+		sword.AttributesKnown = true;
+		AssertString(Shown(sword)).IsEqual("+3");
+
+		// A curse counts only once revealed, here dropping the hit to 5, below the base's.
+		sword.CursePenalty = [Flat(StatType.MinDamage, -4), Flat(StatType.MaxDamage, -6)];
+		sword.CurseStatusKnown = false;
+		AssertString(Shown(sword)).IsEqual("+3");
+		sword.CurseStatusKnown = true;
+		AssertString(Shown(sword)).IsEqual("-3");
+		AssertString(overlay.CornerLabel.ThemeTypeVariation).IsEqual("CountPenaltyLabel");
+
+		// Armor counts its points: +3 armor on a 2-point vest.
+		var vest = new Armor { ArmorPoints = 2, Affixes = [new RolledAffix { Modifiers = [Flat(StatType.Armor, 3)] }] };
+		AssertString(Shown(vest)).IsEqual("+3");
+	}
+
 }

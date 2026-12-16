@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://dugi60t1urnyh"]
 
+[ext_resource type="Texture2D" uid="uid://csqqk5hr1tet1" path="res://scenes/items/scrolls/icons/identify.svg" id="badge"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
 [ext_resource type="Script" uid="uid://c4twbo4qk7arj" path="res://scenes/items/scrolls/IdentifyScrollEffect.cs" id="2_effect"]
 
@@ -11,6 +12,7 @@ Message = "You study your {item} and learn all its secrets."
 [resource]
 script = ExtResource("1_scroll")
 Effect = SubResource("Resource_identify")
+Badge = ExtResource("badge")
 TypeId = "scroll.identify"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Identification"

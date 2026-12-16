@@ -34,10 +34,14 @@ public class HandActionPanelTest
 		AssertBool(panel.FirstActionKey.IsDisabled).IsFalse();
 		AssertObject(panel.Icon.Preview.Scene).IsNotNull();
 
+		Equip(player, "res://scenes/items/weapons/sword/sword_frost.tres", EquipmentSlot.WeaponHand);
+		AssertBool(panel.Overlay.EffectIcon.Visible).IsTrue();
+		AssertThat(panel.Overlay.EffectIcon.SelfModulate).IsEqual(GamePalette.ElementWater);
+
 		// A spell has an effect badge, but no number that could be mistaken for remaining casts.
 		Equip(player, "res://scenes/items/weapons/wand.tres", EquipmentSlot.WeaponHand);
-		AssertObject(panel.EffectIcon.Texture).IsNotNull();
-		AssertBool(panel.BoltCount.Visible).IsFalse();
+		AssertObject(panel.Overlay.EffectIcon.Texture).IsNotNull();
+		AssertBool(panel.Overlay.CornerLabel.Visible).IsFalse();
 
 		// Off hand with a melee dagger: shown, but it has no off-hand action, so the key is off and the preview dimmed.
 		panel.Hand = EquipmentSlot.ShieldHand;

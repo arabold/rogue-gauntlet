@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="Scroll" format=3 uid="uid://cpc1aw76gd5ue"]
 
+[ext_resource type="Texture2D" uid="uid://dopvm4xt032nw" path="res://scenes/items/scrolls/icons/remove_curse.svg" id="badge"]
 [ext_resource type="Script" uid="uid://tl6phiqa232t" path="res://scenes/items/scrolls/Scroll.cs" id="1_scroll"]
 [ext_resource type="Script" uid="uid://bbujccj7repgb" path="res://scenes/items/scrolls/RemoveCurseScrollEffect.cs" id="2_effect"]
 
@@ -12,6 +13,7 @@ metadata/_custom_type_script = ExtResource("2_effect")
 [resource]
 script = ExtResource("1_scroll")
 Effect = SubResource("Resource_remove_curse")
+Badge = ExtResource("badge")
 TypeId = "scroll.remove_curse"
 IdentityCategory = "scroll"
 TrueName = "Scroll of Remove Curse"

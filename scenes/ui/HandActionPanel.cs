@@ -24,8 +24,7 @@ public partial class HandActionPanel : RoundSlot
 	[Export] public KeyBinding SecondActionKey { get; set; }
 	[Export] public RadialCooldown Cooldown { get; set; }
 	/// <summary>Only ammunition has a numeric count. Spells keep their element and shape badge.</summary>
-	[Export] public Label BoltCount { get; set; }
-	[Export] public TextureRect EffectIcon { get; set; }
+	[Export] public ItemSlotOverlay Overlay { get; set; }
 
 	private Control _touchSecondary;
 
@@ -161,7 +160,8 @@ public partial class HandActionPanel : RoundSlot
 
 		var action = TimedAction;
 		var bolts = action is BoltShotAction && Hand == EquipmentSlot.WeaponHand ? _player?.Inventory?.LoadedBolts : null;
-		ShowEffect(action, bolts);
+		// Loaded ammunition takes priority over the crossbow's own damage bonus.
+		Overlay.ShowItem(bolts?.Item ?? displayedItem, bolts?.Quantity ?? 0);
 		RefreshAvailability(action, bolts);
 	}
 
@@ -194,13 +194,5 @@ public partial class HandActionPanel : RoundSlot
 		bool dim = !usable && (action != null || DisplayedItem != null);
 		if (Icon != null) Icon.Modulate = dim ? DimmedColor : Colors.White;
 		if (FirstActionKey != null) FirstActionKey.IsDisabled = dead || !usable;
-	}
-
-	private void ShowEffect(IPlayerAction action, InventoryItemSlot bolts = null)
-	{
-		EffectIcon?.ShowEffectIcon(bolts?.Item ?? (action as SpellCastAction)?.Focus);
-		if (BoltCount == null) return;
-		BoltCount.Visible = bolts != null;
-		BoltCount.Text = bolts?.Quantity.ToString() ?? "";
 	}
 }

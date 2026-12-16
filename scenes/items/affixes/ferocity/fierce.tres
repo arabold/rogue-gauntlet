@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Affix" format=3 uid="uid://0kvf0snbuvf0"]
+
+[ext_resource type="Script" uid="uid://cb5nn7f4pvq3y" path="res://scenes/items/affixes/Affix.cs" id="1_affix"]
+[ext_resource type="Script" uid="uid://lbqt10kp4dca" path="res://scenes/items/affixes/AffixModifierRange.cs" id="2_range"]
+
+[sub_resource type="Resource" id="Range_0"]
+script = ExtResource("2_range")
+Stat = 7
+Op = 1
+MinValue = 0.15
+MaxValue = 0.2
+metadata/_custom_type_script = ExtResource("2_range")
+
+[sub_resource type="Resource" id="Range_1"]
+script = ExtResource("2_range")
+Stat = 8
+Op = 1
+MinValue = 0.15
+MaxValue = 0.2
+metadata/_custom_type_script = ExtResource("2_range")
+
+[resource]
+script = ExtResource("1_affix")
+NameFragment = "Fierce"
+Group = "ferocity"
+Weight = 6.0
+Modifiers = [SubResource("Range_0"), SubResource("Range_1")]
+metadata/_custom_type_script = ExtResource("1_affix")

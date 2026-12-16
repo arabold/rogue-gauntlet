@@ -55,6 +55,9 @@ public partial class MagicStaff : RangedWeapon
 	public override IIdentifiable HiddenType => Crystal;
 	public override Texture2D EffectIcon => BoundSpell?.Badge;
 	public override Color EffectIconTint => GamePalette.Element(BoundSpell?.Element ?? DamageElement.None);
+	/// <summary>A wand's or staff's element is its spell's: no elemental damage family.</summary>
+	public override bool Admits(AffixFamily family, System.Collections.Generic.IReadOnlyCollection<RolledAffix> held) =>
+		family.WeaponDamage == DamageElement.None;
 
 	public override AttackDefinition PrimaryAttackDefinition => BoundSpell != null ? Missiles?.For(BoundSpell.Element) : null;
 
@@ -100,7 +103,8 @@ public partial class MagicStaff : RangedWeapon
 	public override void _ValidateProperty(Godot.Collections.Dictionary property)
 	{
 		StringName name = property["name"].AsStringName();
-		if (name == PropertyName.CustomAttackDefinition || name == PropertyName.SecondaryCustomAttackDefinition
+		if (name == PropertyName.InnateElement || name == PropertyName.BaseElementalDamage
+			|| name == PropertyName.CustomAttackDefinition || name == PropertyName.SecondaryCustomAttackDefinition
 			|| name == PropertyName.SecondaryAttackStyle || name == PropertyName.SecondaryMeleeContact
 			|| name == PropertyName.SecondaryDamageMultiplier || name == PropertyName.SecondaryCooldownDuration)
 			property["usage"] = (int)(property["usage"].As<PropertyUsageFlags>() & ~PropertyUsageFlags.Editor);

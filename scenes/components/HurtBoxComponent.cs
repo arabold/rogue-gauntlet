@@ -177,7 +177,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 				("execution_source", snapshot.ExecutionId.SourceInstanceId), ("parent_execution", snapshot.Parent.Sequence),
 				("parent_source", snapshot.Parent.SourceInstanceId), ("delivery", snapshot.DeliveryKind.ToString()),
 				("traits", snapshot.DefenseTraits.ToString()), ("incoming", CombatTrace.Vector(snapshot.IncomingDirection)),
-				("raw_damage", snapshot.Amount), ("armor", Armor), ("resistance", resistance),
+				("raw_damage", snapshot.Amount * (1 + snapshot.Bonuses.Total)), ("armor", Armor), ("resistance", resistance),
 				("armor_reduction", armorReduction), ("poise_damage", snapshot.PoiseDamage), ("reaction", reaction?.ToString() ?? "None"),
 				("poise", Poise?.Current), ("zone", zone.ToString()), ("exposed", exposed), ("unaware", unaware), ("critical", snapshot.Critical),
 				("outcome", outcome.ToString()), ("damage", amount), ("health", HealthComponent?.CurrentHealth));
@@ -242,6 +242,9 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		// A push the defender resists wears down its poise instead; a frozen defender reacts to nothing, so keeps it.
 		if (pushes && MovementComponent?.ResistsKnockback == true && Poise?.IsAvailable == true)
 			poiseDamage += Mathf.Abs(contact.ForcedPush) * Poise.Definition.ResistedPushPoise;
+		// The bolt or physical strike and both weapon bonuses share the guarded, exposed amount. Only the
+		// physical portion rolls armor. Combine them before absorption, reaction and on-hit effects.
+		float baseAmount = incomingAmount;
 		// An element's resistance scales its damage (ResistanceRules); a tick's dose already took it, so it takes no more.
 		if (contact.DeliveryKind != DamageDeliveryKind.Status)
 		{
@@ -252,6 +255,14 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 		float armor = contact.BypassArmor || contact.Element != DamageElement.None ? 0 : Armor;
 		float finalDamage = ArmorRules.Mitigate(incomingAmount, armor, MinimumDamage, random);
 		armorReduction = Mathf.Max(0, incomingAmount) - finalDamage;
+		if (contact.Bonuses.Total > 0)
+		{
+			var (main, offhand) = contact.Bonuses;
+			float withheld = main.Fraction * Resistance(main.Element) + offhand.Fraction * Resistance(offhand.Element);
+			finalDamage += baseAmount * (contact.Bonuses.Total - withheld);
+			// Weak, Resisted and Immune describe the whole hit, not a single immune component.
+			resistance = (resistance + withheld) / (1 + contact.Bonuses.Total);
+		}
 		if (unaware) Awareness.NoticeAttacker(contact.OwnerNode);
 		// An aware monster that takes a hit it survives turns on whoever struck it (a possessed ally among them).
 		Node attacker = contact.OwnerNode;

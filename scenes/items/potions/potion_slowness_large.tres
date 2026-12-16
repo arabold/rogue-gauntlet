@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ConsumableItem" format=3 uid="uid://d0whsjng816at"]
 
+[ext_resource type="Texture2D" uid="uid://by8cbk75w8jqm" path="res://scenes/items/potions/icons/slowness.svg" id="badge"]
 [ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 [ext_resource type="Script" uid="uid://c15rgkjymw2e6" path="res://scenes/items/ConsumableItem.cs" id="item"]
@@ -11,6 +12,7 @@ Look = ExtResource("fx_1")
 
 [resource]
 script = ExtResource("item")
+Badge = ExtResource("badge")
 TypeId = "potion.slowness"
 TrueName = "Large Potion of Slowness"
 UnidentifiedNameTemplate = "large {descriptor} potion"

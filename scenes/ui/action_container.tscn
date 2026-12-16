@@ -4,8 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://cr2cd42w861x0" path="res://scenes/components/key_binding.tscn" id="3_ve64a"]
 [ext_resource type="Script" uid="uid://bejk5isolnf3u" path="res://scenes/ui/widgets/RadialCooldown.cs" id="8_radial"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_icon.tscn" id="9_icon"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_slot_overlay.tscn" id="10_overlay"]
 
-[node name="ActionContainer" type="PanelContainer" node_paths=PackedStringArray("Cooldown", "Shortcut", "Icon", "QuantityLabel")]
+[node name="ActionContainer" type="PanelContainer" node_paths=PackedStringArray("Cooldown", "Shortcut", "Icon", "Overlay")]
 custom_minimum_size = Vector2(72, 72)
 mouse_filter = 0
 theme_type_variation = &"RoundSlotPanel"
@@ -13,7 +14,7 @@ script = ExtResource("1_j233v")
 Cooldown = NodePath("Cooldown")
 Shortcut = NodePath("KeyOverlay/Keys/KeyBinding")
 Icon = NodePath("Icon")
-QuantityLabel = NodePath("QuantityContainer/QuantityLabel")
+Overlay = NodePath("ItemSlotOverlay")
 
 [node name="Cooldown" type="Control" parent="."]
 layout_mode = 2
@@ -48,15 +49,5 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="QuantityContainer" type="MarginContainer" parent="."]
+[node name="ItemSlotOverlay" parent="." instance=ExtResource("10_overlay")]
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-mouse_filter = 2
-
-[node name="QuantityLabel" type="Label" parent="QuantityContainer"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"CountLabel"
-horizontal_alignment = 2
-vertical_alignment = 2

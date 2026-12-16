@@ -682,7 +682,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (!_hitTargets.Add(owner)) return;
 		if (target is HurtBoxComponent { HealthComponent: { IsDead: true } }) return;
 		ContactCount++;
-		var (damage, critical) = _currentHit.Roll(_random);
+		var (damage, critical) = _currentHit.Roll(_random, out var bonuses);
 		if (CombatTrace.Enabled) CombatTrace.Write(this, "attack.contact", ("execution", _executionSequence), ("execution_source", GetInstanceId()),
 			("target", CombatTrace.Identity(target)), ("critical", critical), ("raw_damage", damage));
 
@@ -710,6 +710,7 @@ public partial class AttackController : Node, IParryInterruptible
 			DefenseTraits = traits,
 			DeliveryKind = DamageDeliveryKind.DirectMelee,
 			Element = _currentAttack.Element,
+			Bonuses = bonuses,
 			Impact = _currentAttack.Impact,
 			Critical = critical,
 			Feedback = _preparedAttack.Feedback

@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://odq4jte6no0i" path="res://scenes/ui/effect_icon.gdshader" id="1_outline"]
+
+[resource]
+shader = ExtResource("1_outline")

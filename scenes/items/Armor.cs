@@ -58,6 +58,9 @@ public partial class Armor : EquipableItem
 	/// <summary>Share of the dodge's distance this armor allows, as a multiplier (0.5 halves it). Quality does not scale it.</summary>
 	[Export] public float DodgeDistanceModifier { get; set => SetValue(ref field, value); } = 1.0f;
 
+	/// <summary>The armor points over the base's.</summary>
+	public override int? BonusOverBase => BonusOver(ArmorPoints, StatType.Armor);
+
 	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()
 	{
 		yield return new StatModifier { Stat = StatType.Armor, Op = ModifierOp.Flat, Value = ScaledArmorPoints };
