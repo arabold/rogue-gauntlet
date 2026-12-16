@@ -38,12 +38,13 @@
 [ext_resource type="Resource" uid="uid://y6rtir4sos1c" path="res://scenes/items/affixes/resistance/rooted.tres" id="affix_rooted"]
 [ext_resource type="Resource" uid="uid://c6b2uv6lp1do5" path="res://scenes/items/affixes/resistance/stormproof.tres" id="affix_stormproof"]
 [ext_resource type="Resource" uid="uid://dsehjermuqujo" path="res://scenes/items/affixes/plating/sturdy.tres" id="affix_sturdy"]
+[ext_resource type="Resource" uid="uid://bifksgfms7et" path="res://scenes/items/affixes/warding/guarded.tres" id="affix_guarded"]
 [ext_resource type="Resource" uid="uid://cbagr556vb6wj" path="res://scenes/items/affixes/warding/warded.tres" id="affix_warded"]
 
 [resource]
 script = ExtResource("1_table")
 PoorAdjectives = PackedStringArray("damaged", "dented", "cracked", "battered")
 SuperiorAdjectives = PackedStringArray("sturdy", "polished", "fine")
-Prefixes = [ExtResource("affix_sturdy"), ExtResource("affix_fortified"), ExtResource("affix_mithril"), ExtResource("affix_warded"), ExtResource("affix_impenetrable"), ExtResource("affix_fireproof"), ExtResource("affix_dragonscale"), ExtResource("affix_rooted"), ExtResource("affix_bedrock"), ExtResource("affix_insulated"), ExtResource("affix_stormproof"), ExtResource("affix_frostproof"), ExtResource("affix_glacial")]
+Prefixes = [ExtResource("affix_sturdy"), ExtResource("affix_fortified"), ExtResource("affix_mithril"), ExtResource("affix_guarded"), ExtResource("affix_warded"), ExtResource("affix_impenetrable"), ExtResource("affix_fireproof"), ExtResource("affix_dragonscale"), ExtResource("affix_rooted"), ExtResource("affix_bedrock"), ExtResource("affix_insulated"), ExtResource("affix_stormproof"), ExtResource("affix_frostproof"), ExtResource("affix_glacial")]
 Suffixes = [ExtResource("affix_of_the_ox"), ExtResource("affix_of_the_titan"), ExtResource("affix_of_the_giant"), ExtResource("affix_of_the_fox"), ExtResource("affix_of_the_elves"), ExtResource("affix_of_shadows"), ExtResource("affix_of_the_bear"), ExtResource("affix_of_the_troll"), ExtResource("affix_of_the_colossus"), ExtResource("affix_of_the_owl"), ExtResource("affix_of_the_sage"), ExtResource("affix_of_the_magi"), ExtResource("affix_of_vigor"), ExtResource("affix_of_life"), ExtResource("affix_of_the_juggernaut"), ExtResource("affix_of_haste"), ExtResource("affix_of_alacrity"), ExtResource("affix_of_earth"), ExtResource("affix_of_the_golem"), ExtResource("affix_of_frost"), ExtResource("affix_of_winter"), ExtResource("affix_of_fire"), ExtResource("affix_of_the_phoenix"), ExtResource("affix_of_the_wind"), ExtResource("affix_of_the_tempest")]
 metadata/_custom_type_script = ExtResource("1_table")

@@ -138,6 +138,19 @@ public class WeaponAttackStatsTest
 	}
 
 	[TestCase]
+	public void APercentDamageBonusRaisesTheWeaponsBaseOnly()
+	{
+		var stats = new PlayerStats();
+		var sword = Create(Sword);
+		sword.Affixes = [new RolledAffix { Modifiers = [new StatModifier { Stat = StatType.MaxDamage, Value = 4 }] },
+			new RolledAffix { Modifiers = [new StatModifier { Stat = StatType.MaxDamage, Op = ModifierOp.Percent, Value = 0.5f }] }];
+
+		stats.AddWeaponModifiers(sword, sword.StatModifiers);
+
+		AssertFloat(stats.ResolveAttack(sword).MaxDamage).IsEqualApprox(sword.ScaledDamageMax * 1.5f + 4, 0.001f);
+	}
+
+	[TestCase]
 	public void RemovingAWeaponRemovesItsAttackStats()
 	{
 		var stats = new PlayerStats();

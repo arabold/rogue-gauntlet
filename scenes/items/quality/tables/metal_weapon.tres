@@ -20,6 +20,7 @@
 [ext_resource type="Resource" uid="uid://de8q5nf5quhl8" path="res://scenes/items/affixes/strength/of_the_titan.tres" id="affix_of_the_titan"]
 [ext_resource type="Resource" uid="uid://dd0nx2g6ujb4d" path="res://scenes/items/affixes/vitality/of_the_troll.tres" id="affix_of_the_troll"]
 [ext_resource type="Resource" uid="uid://c8ika487qvefi" path="res://scenes/items/affixes/health/of_vigor.tres" id="affix_of_vigor"]
+[ext_resource type="Resource" uid="uid://0kvf0snbuvf0" path="res://scenes/items/affixes/ferocity/fierce.tres" id="affix_fierce"]
 [ext_resource type="Resource" uid="uid://48otsobdermv" path="res://scenes/items/affixes/ferocity/savage.tres" id="affix_savage"]
 [ext_resource type="Resource" uid="uid://cst8blm21qo50" path="res://scenes/items/affixes/sharpness/sharp.tres" id="affix_sharp"]
 [ext_resource type="Resource" uid="uid://c45xs48wlsxsj" path="res://scenes/items/affixes/sharpness/vicious.tres" id="affix_vicious"]
@@ -45,6 +46,6 @@
 script = ExtResource("1_table")
 PoorAdjectives = PackedStringArray("damaged", "chipped", "dull", "rusty", "bent")
 SuperiorAdjectives = PackedStringArray("polished", "honed", "gleaming", "fine")
-Prefixes = [ExtResource("affix_sharp"), ExtResource("affix_vicious"), ExtResource("affix_brutal"), ExtResource("affix_savage"), ExtResource("affix_merciless"), ExtResource("affix_keen"), ExtResource("affix_deadly"), ExtResource("affix_vorpal"), ExtResource("damage_flaming"), ExtResource("damage_blazing"), ExtResource("damage_crushing"), ExtResource("damage_quaking"), ExtResource("damage_shocking"), ExtResource("damage_stormcharged"), ExtResource("damage_freezing"), ExtResource("damage_glacial")]
+Prefixes = [ExtResource("affix_sharp"), ExtResource("affix_vicious"), ExtResource("affix_brutal"), ExtResource("affix_fierce"), ExtResource("affix_savage"), ExtResource("affix_merciless"), ExtResource("affix_keen"), ExtResource("affix_deadly"), ExtResource("affix_vorpal"), ExtResource("damage_flaming"), ExtResource("damage_blazing"), ExtResource("damage_crushing"), ExtResource("damage_quaking"), ExtResource("damage_shocking"), ExtResource("damage_stormcharged"), ExtResource("damage_freezing"), ExtResource("damage_glacial")]
 Suffixes = [ExtResource("affix_of_the_ox"), ExtResource("affix_of_the_titan"), ExtResource("affix_of_the_giant"), ExtResource("affix_of_the_fox"), ExtResource("affix_of_the_elves"), ExtResource("affix_of_shadows"), ExtResource("affix_of_the_bear"), ExtResource("affix_of_the_troll"), ExtResource("affix_of_the_colossus"), ExtResource("affix_of_the_owl"), ExtResource("affix_of_the_sage"), ExtResource("affix_of_the_magi"), ExtResource("affix_of_vigor"), ExtResource("affix_of_life"), ExtResource("affix_of_the_juggernaut"), ExtResource("damage_of_fire"), ExtResource("damage_of_the_phoenix"), ExtResource("damage_of_earth"), ExtResource("damage_of_the_golem"), ExtResource("damage_of_the_wind"), ExtResource("damage_of_the_tempest"), ExtResource("damage_of_frost"), ExtResource("damage_of_winter")]
 metadata/_custom_type_script = ExtResource("1_table")

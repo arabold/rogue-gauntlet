@@ -8,19 +8,20 @@
 script = ExtResource("2_range")
 Stat = 10
 Op = 1
-MinValue = 0.1
-MaxValue = 0.15
+MinValue = 0.8
+MaxValue = 1.0
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("placement_profile")
 FromTier = 2
+FromFloor = 3
 
 [resource]
 script = ExtResource("1_affix")
 NameFragment = "Warded"
 Group = "warding"
 Placement = SubResource("placement")
-Weight = 6.0
+Weight = 5.0
 Modifiers = [SubResource("Range_0")]
 metadata/_custom_type_script = ExtResource("1_affix")
