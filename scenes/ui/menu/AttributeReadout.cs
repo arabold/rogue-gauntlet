@@ -12,8 +12,8 @@ public partial class AttributeReadout : HBoxContainer
 
 	public void Display(float own, float total)
 	{
-		int effective = Mathf.RoundToInt(total);
-		int bonus = effective - Mathf.RoundToInt(own);
+		int effective = PlayerStats.WholeAttribute(total);
+		int bonus = effective - PlayerStats.WholeAttribute(own);
 		ValueLabel.Text = effective.ToString();
 		BonusLabel.ThemeTypeVariation = bonus < 0 ? "PenaltyLabel" : "BonusLabel";
 		BonusLabel.Text = bonus.ToString("(+0);(−0)");

@@ -129,6 +129,16 @@ public partial class PlayerStatsController : Node
 	}
 
 	/// <summary>
+	/// Hands <paramref name="health"/> to the component after a load, once equipment and buffs have set the final maximum,
+	/// and mirrors the clamped value back into <see cref="PlayerStats.Health"/>.
+	/// </summary>
+	public void RestoreHealth(float health)
+	{
+		HealthComponent.SetHealth(health, Stats.MaxHealth);
+		Stats.Health = HealthComponent.CurrentHealth;
+	}
+
+	/// <summary>
 	/// Hands <paramref name="mana"/> to the component, which owns current mana from then on and reports every change into
 	/// <see cref="PlayerStats.Mana"/> for saving and the HUD. Runs at spawn and after a load, once the maximum is final.
 	/// </summary>

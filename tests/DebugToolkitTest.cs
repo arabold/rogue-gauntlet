@@ -191,9 +191,9 @@ public class DebugToolkitTest
 	/// Upgrade to match floor turns the hero into the one the balance model sizes the arena's depth against. Their stats
 	/// match a hero of their class who played up to that depth's level and drank its share of attribute potions, at full
 	/// health, and a second upgrade to a shallower depth replaces the first rather than adding to it, with no level-up
-	/// announced. Each worn piece becomes a Normal, uncursed one of the same kind at the newest tier the floor drops, or
-	/// the kind's highest below it: a T1 wand a T5 one keeping its crystal, heavy T1 body armor heavy T5 armor, and a
-	/// medium helmet, which has no higher tier, a fresh T1 one. The replaced pieces leave the pack.
+	/// announced. Each worn piece becomes the best usable Normal, uncursed one of the same kind up to the newest tier the
+	/// floor drops: for the default Barbarian at depth 25, a T3 wand keeping its crystal, T4 heavy body armor, and the T5
+	/// polar bear medium helmet, all meeting requirements. The replaced pieces leave the pack.
 	/// </summary>
 	[TestCase]
 	public async Task UpgradeToMatchFloorGivesTheModelsHeroOfTheArenaDepth()
@@ -207,8 +207,8 @@ public class DebugToolkitTest
 		var items = TestFactories.Tool<ItemSpawnTool>(runner.Scene());
 		items.Quality = ItemQuality.Rare;
 		var wand = TestFactories.Load<MagicStaff>(WandPath);
-		var deepWand = TestFactories.Load<MagicStaff>("res://scenes/items/weapons/wand/wand_celestial.tres");
-		SpellCrystal crystal = SpellCrystal.In(wand.Crystals).First(c => wand.Accepts(c) && deepWand.Accepts(c));
+		var boneWand = TestFactories.Load<MagicStaff>("res://scenes/items/weapons/wand/wand_bone.tres");
+		SpellCrystal crystal = SpellCrystal.In(wand.Crystals).First(c => wand.Accepts(c) && boneWand.Accepts(c));
 		Item[] staged = [items.Create(wand, crystal), items.Create(TestFactories.Load<Armor>("res://scenes/items/armor/body/knight_armor.tres")),
 			items.Create(TestFactories.Load<Armor>("res://scenes/items/armor/helmet/bear_hood.tres"))];
 		foreach (Item item in staged) AssertBool(items.Give(item, equip: true)).IsTrue();
@@ -219,16 +219,17 @@ public class DebugToolkitTest
 		var hand = (MagicStaff)inventory.EquippedItems[EquipmentSlot.WeaponHand].Item;
 		var body = (Armor)inventory.EquippedItems[EquipmentSlot.Chest].Item;
 		var head = (Armor)inventory.EquippedItems[EquipmentSlot.Head].Item;
-		AssertInt(hand.Tier).IsEqual(5);
+		AssertString(hand.DefinitionPath).IsEqual("res://scenes/items/weapons/wand/wand_bone.tres");
 		AssertBool(hand.IsTwoHanded).IsFalse();
 		AssertObject(hand.Crystal).IsSame(crystal);
-		AssertInt(body.Tier).IsEqual(5);
+		AssertString(body.DefinitionPath).IsEqual("res://scenes/items/armor/body/steel_plate_t4.tres");
 		AssertBool(body.Weight == ((Armor)staged[1]).Weight).IsTrue();
-		AssertInt(head.Tier).IsEqual(5);
+		AssertString(head.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/polar_bear_hood_t5.tres");
 		AssertBool(head.Weight == ((Armor)staged[2]).Weight).IsTrue();
 		foreach (EquipableItem piece in new EquipableItem[] { hand, body, head })
 		{
 			AssertBool(piece.Quality == ItemQuality.Normal && !piece.IsCursed).IsTrue();
+			AssertBool(stats.MeetsRequirements(piece)).IsTrue();
 		}
 		AssertBool(inventory.Items.Any(entry => staged.Contains(entry.Item))).IsFalse();
 
@@ -251,5 +252,98 @@ public class DebugToolkitTest
 		AssertFloat(stats.BaseIntelligence).IsEqualApprox(played.BaseIntelligence, 0.001f);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqualApprox(stats.MaxHealth, 0.001f);
 		AssertInt(announced).IsEqual(0);
+	}
+
+	[TestCase]
+	public async Task UpgradeToMatchFloorEquipsBestUsableGearForEachClass()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var items = TestFactories.Tool<ItemSpawnTool>(runner.Scene());
+		harness.Arena.Depth = 25;
+
+		void EquipPiece(string path, EquipmentSlot? slot = null)
+		{
+			var item = items.Create(TestFactories.Load<Item>(path));
+			AssertBool(items.Give(item, equip: slot == null)).IsTrue();
+			if (slot is { } target)
+			{
+				var entry = harness.Player.Inventory.Items.First(s => ReferenceEquals(s.Item, item));
+				AssertBool(harness.Player.InventoryController.TryEquip(entry, target).Success).IsTrue();
+			}
+		}
+
+		try
+		{
+			// Rogue: wears light armor, must not receive high-INT Mage robes (astral_vestments / amethyst_veil).
+			GameSession.Instance.BeginRun(1, "rogue");
+			EquipPiece("res://scenes/items/armor/body/ranger_coat.tres");
+			EquipPiece("res://scenes/items/armor/helmet/rogue_hood.tres");
+			EquipPiece("res://scenes/items/weapons/dagger.tres", EquipmentSlot.WeaponHand);
+			AssertBool(harness.Hero.UpgradeToMatchFloor()).IsTrue();
+			Inventory inv = harness.Player.Inventory;
+			var rogueBody = (Armor)inv.EquippedItems[EquipmentSlot.Chest].Item;
+			var rogueHead = (Armor)inv.EquippedItems[EquipmentSlot.Head].Item;
+			var rogueWeapon = (Weapon)inv.EquippedItems[EquipmentSlot.WeaponHand].Item;
+			AssertString(rogueBody.DefinitionPath).IsEqual("res://scenes/items/armor/body/nightweave_armor.tres");
+			AssertString(rogueHead.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/veil_of_the_eclipse.tres");
+			AssertString(rogueWeapon.DefinitionPath).IsEqual("res://scenes/items/weapons/dagger/dagger_fang.tres");
+			foreach (EquipableItem piece in new EquipableItem[] { rogueBody, rogueHead, rogueWeapon })
+				AssertBool(harness.Player.Stats.MeetsRequirements(piece)).IsTrue();
+
+			// Mage: at 34 INT without jewelry, picks usable T5 light gear (nightweave_armor, veil_of_the_eclipse) and Celestial Wand;
+			// wearing a Ring of Mind lifts INT to 39 and unlocks Astral Vestments (higher resistance than Nightweave) and Amethyst Veil.
+			GameSession.Instance.BeginRun(1, "mage");
+			EquipPiece("res://scenes/items/armor/body/mage_coat.tres");
+			EquipPiece("res://scenes/items/armor/helmet/wizard_hat.tres");
+			var wand = TestFactories.Load<MagicStaff>(WandPath);
+			var celestial = TestFactories.Load<MagicStaff>("res://scenes/items/weapons/wand/wand_celestial.tres");
+			SpellCrystal crystal = SpellCrystal.In(wand.Crystals).First(c => wand.Accepts(c) && celestial.Accepts(c));
+			AssertBool(items.Give(items.Create(wand, crystal), equip: true)).IsTrue();
+			AssertBool(harness.Hero.UpgradeToMatchFloor()).IsTrue();
+			var mageBody = (Armor)inv.EquippedItems[EquipmentSlot.Chest].Item;
+			var mageHead = (Armor)inv.EquippedItems[EquipmentSlot.Head].Item;
+			var mageWeapon = (MagicStaff)inv.EquippedItems[EquipmentSlot.WeaponHand].Item;
+			AssertString(mageBody.DefinitionPath).IsEqual("res://scenes/items/armor/body/nightweave_armor.tres");
+			AssertString(mageHead.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/veil_of_the_eclipse.tres");
+			AssertString(mageWeapon.DefinitionPath).IsEqual("res://scenes/items/weapons/wand/wand_celestial.tres");
+			AssertObject(mageWeapon.Crystal).IsSame(crystal);
+			foreach (EquipableItem piece in new EquipableItem[] { mageBody, mageHead, mageWeapon })
+				AssertBool(harness.Player.Stats.MeetsRequirements(piece)).IsTrue();
+
+			items.Quality = ItemQuality.Normal;
+			items.Cursed = false;
+			EquipPiece("res://scenes/items/armor/helmet/wizard_hat.tres");
+			EquipPiece("res://scenes/items/jewelry/ring/ring_mind_4.tres", EquipmentSlot.LeftRing);
+			AssertBool(harness.Hero.UpgradeToMatchFloor()).IsTrue();
+			mageBody = (Armor)inv.EquippedItems[EquipmentSlot.Chest].Item;
+			mageHead = (Armor)inv.EquippedItems[EquipmentSlot.Head].Item;
+			AssertString(mageBody.DefinitionPath).IsEqual("res://scenes/items/armor/body/astral_vestments.tres");
+			AssertString(mageHead.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/amethyst_veil.tres");
+			foreach (EquipableItem piece in new EquipableItem[] { mageBody, mageHead })
+				AssertBool(harness.Player.Stats.MeetsRequirements(piece)).IsTrue();
+
+			// Knight: heavy armor, shield, and 1H sword — gets strongest usable T5 gear without exceeding STR 23.
+			GameSession.Instance.BeginRun(1, "knight");
+			EquipPiece("res://scenes/items/armor/body/knight_armor.tres");
+			EquipPiece("res://scenes/items/armor/helmet/knight_helmet.tres");
+			EquipPiece("res://scenes/items/armor/shield/shield_badge_color.tres", EquipmentSlot.ShieldHand);
+			EquipPiece("res://scenes/items/weapons/sword.tres", EquipmentSlot.WeaponHand);
+			AssertBool(harness.Hero.UpgradeToMatchFloor()).IsTrue();
+			var knightBody = (Armor)inv.EquippedItems[EquipmentSlot.Chest].Item;
+			var knightHead = (Armor)inv.EquippedItems[EquipmentSlot.Head].Item;
+			var knightShield = (Armor)inv.EquippedItems[EquipmentSlot.ShieldHand].Item;
+			var knightWeapon = (Weapon)inv.EquippedItems[EquipmentSlot.WeaponHand].Item;
+			AssertString(knightBody.DefinitionPath).IsEqual("res://scenes/items/armor/body/bloodiron_full_plate.tres");
+			AssertString(knightHead.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/bloodiron_cathedral_helm.tres");
+			AssertString(knightShield.DefinitionPath).IsEqual("res://scenes/items/armor/shield/shield_dragon_scale.tres");
+			AssertString(knightWeapon.DefinitionPath).IsEqual("res://scenes/items/weapons/sword/sword_sunblade.tres");
+			foreach (EquipableItem piece in new EquipableItem[] { knightBody, knightHead, knightShield, knightWeapon })
+				AssertBool(harness.Player.Stats.MeetsRequirements(piece)).IsTrue();
+		}
+		finally
+		{
+			GameSession.Instance?.ClearSession();
+		}
 	}
 }
