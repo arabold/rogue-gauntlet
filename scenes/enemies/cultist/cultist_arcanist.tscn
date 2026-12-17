@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://cr1wntvwojd3k" path="res://assets/custom-monsters/cultist/cultist.glb" id="2_glb"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_arcanist_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_arcanist_definition.tres" id="definition"]
+[ext_resource type="PackedScene" uid="uid://726h53wmrh1g" path="res://scenes/items/weapons/staff/staff_horned.tscn" id="held_0"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://dp0meti4mwjon" path="res://scenes/enemies/locomotion/humanoid_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_arcanist_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+
+[sub_resource type="CapsuleShape3D" id="cap_hurt"]
+radius = 0.65
+height = 2.24
+
+[sub_resource type="CapsuleShape3D" id="cap_body"]
+radius = 0.48
+height = 2.16
+
+[node name="CultistArcanist" instance=ExtResource("1_base")]
+Definition = ExtResource("definition")
+
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+
+[node name="CultistBody" parent="Pivot/Model/CultistRig/Skeleton3D" index="0"]
+layers = 8
+
+[node name="StaffHand" type="BoneAttachment3D" parent="Pivot/Model/CultistRig/Skeleton3D"]
+bone_name = "handslot.r"
+
+[node name="Grip" type="Node3D" parent="Pivot/Model/CultistRig/Skeleton3D/StaffHand"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.033309, 0)
+
+[node name="Staff" parent="Pivot/Model/CultistRig/Skeleton3D/StaffHand/Grip" instance=ExtResource("held_0")]
+
+[node name="Item" parent="Pivot/Model/CultistRig/Skeleton3D/StaffHand/Grip/Staff/staff_horned"]
+layers = 8
+
+[node name="WeaponPoints" type="Node3D" parent="Pivot/Model/CultistRig/Skeleton3D/StaffHand/Grip"]
+
+[node name="Muzzle" type="Marker3D" parent="Pivot/Model/CultistRig/Skeleton3D/StaffHand/Grip/WeaponPoints"]
+position = Vector3(0, 1.45, 0)
+
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
+tree_root = ExtResource("locomotion")
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
+position = Vector3(0, 1.12, 0)
+
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("cap_hurt")
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
+shape = SubResource("cap_body")
+
+[node name="CombatAnimationComponent" parent="."]
+Profile = ExtResource("attack_animation_profile")
+
+[node name="ActorActionGateComponent" parent="."]
+AnimationProfile = ExtResource("defense_animation")
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="Nameplate" parent="."]
+position = Vector3(0, 2.65, 0)
+
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../../PoiseComponent")
+
+[node name="AttackController" parent="." node_paths=PackedStringArray("BakedWeapon")]
+BakedWeapon = NodePath("../Pivot/Model/CultistRig/Skeleton3D/StaffHand/Grip/WeaponPoints")
+
+[node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
+Movement = NodePath("../MovementComponent")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+NaturalLocomotionSpeed = 3.1
+
+[editable path="Pivot/Model"]
+[editable path="Pivot/Model/CultistRig/Skeleton3D/StaffHand/Grip/Staff"]
+[editable path="Pivot/Model/CultistRig/Skeleton3D/StaffHand/Grip/Staff/staff_horned"]

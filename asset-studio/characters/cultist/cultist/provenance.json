@@ -1,0 +1,29 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt",
+    "generator": "openai:gpt-image-2 edit (1536x1024, quality high); inputs: freshly rendered 3-view orthographic mage.glb hero proportion anchor and heroes/knight/reference.png"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "openai:gpt-image-2 image edit of reference.png, 2048 x 2048, quality high (draft 2 selected; opposite-facing side profiles verified before split)",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "task_id": "89e72b0f-e258-4bdb-8694-ad11a90ccd29",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true
+  },
+  "authoring": "cultist_rigged.blend: built by `studio.py reconstruct build cultist/cultist` from reconstruction.json on KayKit's standard `skeleton` humanoid rig (scale 1.0, 2.15 m, 6,007 triangles), with dedicated faceless `Void` interior, separated brass `CuffTrim_L/R` and `Sleeve_L/R` + `Fist_L/R`, split `StoleFront`/`StoleBack` skirt weights, darkened `RobeHem` underside (`hem_under`), interior `CoreTorso` support, and empty `handslot.l` / `handslot.r` sockets verified in close-ups."
+}

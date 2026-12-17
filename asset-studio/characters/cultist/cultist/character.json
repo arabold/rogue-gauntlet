@@ -1,0 +1,55 @@
+{
+  "builder": "blender_source",
+  "source": "cultist_rigged.blend",
+  "rig": "skeleton",
+  "scale": 1.0,
+  "triangle_budget": 7000,
+  "animation_fps": 60,
+  "roles": {
+    "Idle": "Idle_Combat",
+    "Walk": "Running_A",
+    "Chop": "1H_Melee_Attack_Chop",
+    "Cast": "Spellcast_Shoot",
+    "Raise": "Spellcast_Raise",
+    "Summon": "Spellcast_Summon"
+  },
+  "clips": [
+    "Idle",
+    "Idle_Combat",
+    "2H_Melee_Idle",
+    "Unarmed_Idle",
+    "Walking_A",
+    "Running_A",
+    "1H_Melee_Attack_Chop",
+    "1H_Melee_Attack_Stab",
+    "1H_Melee_Attack_Slice_Diagonal",
+    "1H_Melee_Attack_Slice_Horizontal",
+    "Unarmed_Melee_Attack_Punch_A",
+    "Spellcast_Raise",
+    "Spellcast_Shoot",
+    "Spellcast_Long",
+    "Spellcast_Summon",
+    "Spellcasting",
+    "Hit_A",
+    "Death_A",
+    "Death_A_Pose",
+    "Blocking",
+    "Block_Attack",
+    "Block_Hit",
+    "Dodge_Backward",
+    "Dodge_Forward",
+    "Dodge_Left",
+    "Dodge_Right"
+  ],
+  "loops": ["Idle", "Idle_Combat", "2H_Melee_Idle", "Unarmed_Idle", "Walking_A", "Running_A"],
+  "blender": {
+    "collection": "COL_Cultist",
+    "rig_object": "ARM_Cultist",
+    "rig_node": "CultistRig",
+    "body_object": "SM_Cultist_Robe",
+    "body_node": "CultistBody"
+  },
+  "export": {
+    "glb": "res://assets/custom-monsters/cultist/cultist.glb"
+  }
+}

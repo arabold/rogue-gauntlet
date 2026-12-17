@@ -1,0 +1,29 @@
+{
+  "kind": "image_to_3d_retopology",
+  "concept": {
+    "image": "reference.png",
+    "prompt": "reference.prompt.txt",
+    "generator": "Nano Banana via image-generator; inputs: Minotaur concept, user-supplied KayKit werewolf detail reference, and initial werewolf draft"
+  },
+  "turnaround": {
+    "image": "turnaround.png",
+    "prompt": "turnaround.prompt.txt",
+    "generator": "Nano Banana via image-generator, 1:1 turnaround edit of reference.png",
+    "views": [
+      "turnaround/front.png",
+      "turnaround/left.png",
+      "turnaround/back.png",
+      "turnaround/right.png"
+    ]
+  },
+  "reconstruction": {
+    "service": "Tripo",
+    "model": "H3.1",
+    "model_version": "v3.1-20260211",
+    "seed": 1,
+    "textured": false,
+    "separate_parts": true,
+    "task_id": "b59535b9-3cdb-48d1-8921-dee436381542"
+  },
+  "authoring": "werewolf_rigged.blend: built by `studio.py reconstruct build werewolf/werewolf` from reconstruction.json on KayKit's large rig, with PounceWindup and Pounce clips authored over the rig's idle and run."
+}

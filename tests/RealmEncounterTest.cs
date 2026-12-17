@@ -303,7 +303,9 @@ public class RealmEncounterTest
 			"res://scenes/enemies/snake/rattlesnake.tscn"],
 			"res://scenes/levels/encounters/bat_roost.tscn", "res://scenes/enemies/golem/stone_golem.tscn"),
 		("cathedral", [Gargoyle, "res://scenes/enemies/medusa/medusa.tscn", "res://scenes/enemies/eye/vigil_eye.tscn", "res://scenes/enemies/undead/wraith.tscn",
-			"res://scenes/enemies/sorceress/evil_sorceress.tscn"], null, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
+			"res://scenes/enemies/sorceress/evil_sorceress.tscn", "res://scenes/enemies/werewolf/werewolf.tscn",
+			"res://scenes/enemies/cultist/cultist_bulwark.tscn", "res://scenes/enemies/cultist/cultist_arcanist.tscn",
+			"res://scenes/enemies/cultist/cultist_zealot.tscn"], null, "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"),
 		("sanctum", [Gargoyle, "res://scenes/enemies/demon/imp.tscn", "res://scenes/enemies/succubus/succubus.tscn"], null, "res://scenes/enemies/demon/demon.tscn"),
 	];
 

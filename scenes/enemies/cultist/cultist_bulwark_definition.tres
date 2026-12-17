@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MonsterDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior_script"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_bulwark_combat.tres" id="combat"]
+[ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
+[ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
+
+[sub_resource type="Resource" id="behavior"]
+script = ExtResource("behavior_script")
+Combat = ExtResource("combat")
+DetectionRange = 16.0
+DetectionAngle = 60.0
+RoamRadius = 6.0
+RoamPauseMax = 2.75
+
+[resource]
+script = ExtResource("definition")
+Id = "cultist_bulwark"
+DisplayName = "Cultist Bulwark"
+Archetype = 4
+BalanceDepth = 22.0
+SpeedScale = 0.95
+ThreatLevel = 25.08
+MaxHealth = 114.0
+MoveSpeed = 3.8
+Armor = 5.0
+Loot = ExtResource("loot")
+Behavior = SubResource("behavior")
