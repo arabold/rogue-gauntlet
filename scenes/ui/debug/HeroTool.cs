@@ -143,6 +143,7 @@ public partial class HeroTool : DebugTool
 			.Where(item => item is EquipableItem { IsCursed: false })
 			.ToHashSet<object>(ReferenceEqualityComparer.Instance);
 		PlayerStats targetStats = player.Stats.CopyWithoutModifiers(replacing);
+		Weapon mainWeapon = player.Inventory.EquippedWeapon;
 		foreach (var (slot, entry) in worn)
 		{
 			var piece = (EquipableItem)entry.Item;
@@ -150,7 +151,9 @@ public partial class HeroTool : DebugTool
 			{
 				continue;
 			}
-			if (FloorPiece(catalog, piece, tier, targetStats) is not { } definition)
+			bool pairedOffhand = slot == EquipmentSlot.ShieldHand && piece is Weapon offhand
+				&& PlayerStats.IsEligibleMeleePair(mainWeapon, offhand);
+			if (FloorPiece(catalog, piece, tier, targetStats, pairedOffhand) is not { } definition)
 			{
 				GD.PushWarning($"No usable piece like {piece.Name} up to tier {tier}; kept it.");
 				continue;
@@ -173,10 +176,11 @@ public partial class HeroTool : DebugTool
 
 	/// <summary>
 	/// The best usable piece up to <paramref name="tier"/> of the same kind as <paramref name="worn"/>: the highest
-	/// armor or DPS the hero meets requirements for, breaking ties by resistance or per-hit damage, tier, and keeping
-	/// the worn item's base definition on an exact tie.
+	/// armor, paired off-hand hit contribution (when <paramref name="pairedOffhand"/> holds), or standalone DPS the
+	/// hero meets requirements for, breaking ties by resistance or per-hit damage, tier, and keeping the worn item's
+	/// base definition on an exact tie.
 	/// </summary>
-	private static EquipableItem FloorPiece(IEnumerable<EquipableItem> catalog, EquipableItem worn, int tier, PlayerStats stats)
+	private static EquipableItem FloorPiece(IEnumerable<EquipableItem> catalog, EquipableItem worn, int tier, PlayerStats stats, bool pairedOffhand = false)
 	{
 		var candidates = catalog.Where(piece => piece.Tier <= tier && !piece.AlwaysCursed && piece.RollTable != null
 			&& piece.GetType() == worn.GetType() && IsSameKind(piece, worn) && stats.MeetsRequirements(piece));
@@ -187,6 +191,12 @@ public partial class HeroTool : DebugTool
 				.ThenByDescending(armor => armor.BaseResistance)
 				.ThenByDescending(armor => armor.Tier)
 				.ThenByDescending(armor => armor.ResourcePath == worn.DefinitionPath ? 1 : 0)
+				.FirstOrDefault(),
+			Weapon when pairedOffhand => candidates.OfType<Weapon>()
+				.OrderByDescending(WeaponOffhandHit)
+				.ThenByDescending(WeaponDps)
+				.ThenByDescending(weapon => weapon.Tier)
+				.ThenByDescending(weapon => weapon.ResourcePath == worn.DefinitionPath ? 1 : 0)
 				.FirstOrDefault(),
 			Weapon => candidates.OfType<Weapon>()
 				.OrderByDescending(WeaponDps)
@@ -200,6 +210,9 @@ public partial class HeroTool : DebugTool
 
 	private static float WeaponAverageHit(Weapon weapon) =>
 		(weapon.DamageMin + weapon.DamageMax) * 0.5f * (1f + weapon.BaseElementalDamage);
+
+	private static float WeaponOffhandHit(Weapon weapon) =>
+		WeaponAverageHit(weapon) * weapon.OffhandDamageScale;
 
 	private static float WeaponDps(Weapon weapon) =>
 		WeaponAverageHit(weapon) / Mathf.Max(0.05f, weapon.PerformDuration);

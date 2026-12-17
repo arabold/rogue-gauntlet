@@ -264,7 +264,7 @@ public class DebugToolkitTest
 
 		void EquipPiece(string path, EquipmentSlot? slot = null)
 		{
-			var item = items.Create(TestFactories.Load<Item>(path));
+			var item = ItemFactory.Create(TestFactories.Load<Item>(path));
 			AssertBool(items.Give(item, equip: slot == null)).IsTrue();
 			if (slot is { } target)
 			{
@@ -275,20 +275,24 @@ public class DebugToolkitTest
 
 		try
 		{
-			// Rogue: wears light armor, must not receive high-INT Mage robes (astral_vestments / amethyst_veil).
+			// Rogue: wears light armor, must not receive high-INT Mage robes (astral_vestments / amethyst_veil),
+			// and dual-wielding daggers picks highest-DPS mainhand (Obsidian Fang) and highest-hit offhand (Heavy Hunting Dirk).
 			GameSession.Instance.BeginRun(1, "rogue");
 			EquipPiece("res://scenes/items/armor/body/ranger_coat.tres");
 			EquipPiece("res://scenes/items/armor/helmet/rogue_hood.tres");
 			EquipPiece("res://scenes/items/weapons/dagger.tres", EquipmentSlot.WeaponHand);
+			EquipPiece("res://scenes/items/weapons/dagger.tres", EquipmentSlot.ShieldHand);
 			AssertBool(harness.Hero.UpgradeToMatchFloor()).IsTrue();
 			Inventory inv = harness.Player.Inventory;
 			var rogueBody = (Armor)inv.EquippedItems[EquipmentSlot.Chest].Item;
 			var rogueHead = (Armor)inv.EquippedItems[EquipmentSlot.Head].Item;
 			var rogueWeapon = (Weapon)inv.EquippedItems[EquipmentSlot.WeaponHand].Item;
+			var rogueOffhand = (Weapon)inv.EquippedItems[EquipmentSlot.ShieldHand].Item;
 			AssertString(rogueBody.DefinitionPath).IsEqual("res://scenes/items/armor/body/nightweave_armor.tres");
 			AssertString(rogueHead.DefinitionPath).IsEqual("res://scenes/items/armor/helmet/veil_of_the_eclipse.tres");
 			AssertString(rogueWeapon.DefinitionPath).IsEqual("res://scenes/items/weapons/dagger/dagger_fang.tres");
-			foreach (EquipableItem piece in new EquipableItem[] { rogueBody, rogueHead, rogueWeapon })
+			AssertString(rogueOffhand.DefinitionPath).IsEqual("res://scenes/items/weapons/dagger/dagger_dirk_t5.tres");
+			foreach (EquipableItem piece in new EquipableItem[] { rogueBody, rogueHead, rogueWeapon, rogueOffhand })
 				AssertBool(harness.Player.Stats.MeetsRequirements(piece)).IsTrue();
 
 			// Mage: at 34 INT without jewelry, picks usable T5 light gear (nightweave_armor, veil_of_the_eclipse) and Celestial Wand;
