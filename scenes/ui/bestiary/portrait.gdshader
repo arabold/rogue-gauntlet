@@ -1,14 +1,18 @@
 shader_type canvas_item;
 
-// Fit the transparent crop to the niche, keeping the feet on the same soft shadow.
+// A bestiary portrait inside its kit niche: the transparent crop fitted feet-down onto a lit stage with a soft
+// shadow, a dark silhouette while unknown, or the live preview as rendered.
 uniform bool live = false;
 uniform bool unknown = false;
 
+// The portrait's size in pixels inside the niche's frame (bestiary_slot.tscn), and its rounded corners.
+const vec2 SIZE = vec2(160.0, 128.0);
+const float RADIUS = 8.0;
+
 void fragment() {
 	vec2 p = UV - 0.5;
-	vec2 aspect = vec2(176.0, 144.0) * TEXTURE_PIXEL_SIZE;
-	vec2 uv = (UV - vec2(0.5, 0.91)) * aspect / min(aspect.x, aspect.y) / 0.86 + vec2(0.5, 1.0);
-	if (live) uv = UV;
+	vec2 aspect = SIZE * TEXTURE_PIXEL_SIZE;
+	vec2 uv = live ? UV : (UV - vec2(0.5, 0.91)) * aspect / min(aspect.x, aspect.y) / 0.86 + vec2(0.5, 1.0);
 	vec4 subject = texture(TEXTURE, uv);
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
 		subject.a = 0.0;
@@ -22,9 +26,7 @@ void fragment() {
 		subject.rgb = vec3(0.035);
 		subject.a *= 0.96 - 0.51 * smoothstep(0.52, 1.0, UV.y + 0.05 * sin(UV.x * 7.0));
 	}
-	vec2 q = abs(p) * vec2(176.0, 144.0) - vec2(74.0, 58.0);
-	float edge = length(max(q, vec2(0.0))) - 14.0;
-	vec3 border = unknown ? vec3(0.33, 0.31, 0.35) : vec3(0.76, 0.58, 0.32);
-	vec3 rgb = mix(stage, subject.rgb, subject.a);
-	COLOR = vec4(mix(rgb, border, smoothstep(-3.0, -1.5, edge)), 1.0 - smoothstep(-1.0, 0.0, edge));
+	vec2 q = abs(p) * SIZE - (SIZE * 0.5 - RADIUS);
+	float edge = length(max(q, vec2(0.0))) - RADIUS;
+	COLOR = vec4(mix(stage, subject.rgb, subject.a), 1.0 - smoothstep(-1.0, 0.0, edge));
 }

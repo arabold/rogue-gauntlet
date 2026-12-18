@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3]
 
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/black_ant.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/ant/black_ant_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -25,10 +24,6 @@ OutsideHabitatWeight = 0.45
 script = ExtResource("definition")
 Id = "black_ant"
 DisplayName = "Black Ant"
-BestiaryDescription = "The dark shell at the head of a mining cavern patrol belongs to its heaviest charger. Give it a clear run past you and save a little room for its smaller companions."
-BestiaryPortrait = ExtResource("portrait")
-BestiaryScene = "res://scenes/enemies/ant/black_ant.tscn"
-BestiaryFrame = Vector3(-0.044, 0.646, 1.964)
 Archetype = 3
 BalanceDepth = 18.0
 SpawnProfile = SubResource("cavern_habitat")

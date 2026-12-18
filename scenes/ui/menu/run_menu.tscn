@@ -39,14 +39,14 @@ PreviousKey = NodePath("Header/Tabs/PreviousKey")
 NextKey = NodePath("Header/Tabs/NextKey")
 ActionMenu = NodePath("ActionMenu")
 
-[node name="Veil" type="ColorRect" parent="."]
+[node name="Veil" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0352941, 0.0235294, 0.0156863, 0.84)
+theme_type_variation = &"VeilPanel"
 
 [node name="Pages" type="Control" parent="."]
 layout_mode = 1
@@ -68,6 +68,10 @@ layout_mode = 1
 [node name="Bestiary" parent="Pages" instance=ExtResource("book")]
 visible = false
 layout_mode = 1
+offset_left = 64.0
+offset_top = 184.0
+offset_right = -64.0
+offset_bottom = -32.0
 
 [node name="System" parent="Pages" instance=ExtResource("4_system")]
 visible = false

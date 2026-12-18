@@ -130,15 +130,18 @@ public class RunLifecycleTest
 
 		menu.HeroScreen.StartButton.EmitSignal(BaseButton.SignalName.Pressed);
 		AssertBool(menu.RunsScreen.Visible).IsTrue();
-		AssertString(menu.RunsTitle.Text).IsEqual("Replace a Run");
+		AssertString(menu.RunsScreen.Title).IsEqual("Replace a Run");
 		AssertBool(GameSession.Instance.IsGameActive).IsFalse();
 
 		// Choosing a run only asks; backing out of the choice returns to the hero.
 		menu.CardRow.GetChild<RunCard>(0).EmitSignal(BaseButton.SignalName.Pressed);
 		AssertBool(menu.ReplaceDialog.Visible).IsTrue();
 		AssertBool(GameSession.Instance.IsGameActive).IsFalse();
-		menu.ReplaceDialog.Hide();
-		menu.RunsBackButton.EmitSignal(BaseButton.SignalName.Pressed);
+		// Cancel answers the dialog first, then leaves the page.
+		var cancel = new InputEventAction { Action = "ui_cancel", Pressed = false };
+		menu.GetViewport().PushInput(cancel);
+		AssertBool(!menu.ReplaceDialog.Visible && menu.RunsScreen.Visible).IsTrue();
+		menu.GetViewport().PushInput(cancel);
 		AssertBool(menu.HeroScreen.Visible).IsTrue();
 	}
 
@@ -163,19 +166,20 @@ public class RunLifecycleTest
 		menu.Open(hero, RunMenuPage.Bestiary);
 		var tab = menu.BestiaryTab;
 		tab.Preview.IdleSeconds = 2;
-		int index = tab.Roster.IndexOf(mimic.Definition);
-		tab.Grid.GetChild<Button>(index).GrabFocus();
+		int index = tab.Entries.ToList().FindIndex(entry => entry.Monster.Id == mimic.Definition.Id);
+		tab.Grid.GetChild<BestiarySlot>(index).Button.GrabFocus();
 		await TestFactories.AwaitPhysicsUntil(runner, () => tab.Preview.Active, 1);
 		AssertInt(tab.Scroll.ScrollVertical).IsGreater(0);
 		AssertString(tab.Heading.Text).IsEqual(mimic.Definition.DisplayName);
 		var clip = tab.Preview.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().Single();
-		string idle = clip.CurrentAnimation;
+		string idle = clip.AssignedAnimation;
 		AssertBool(clip.IsPlaying()).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => clip.IsPlaying() && clip.CurrentAnimation != idle, 3);
-		await TestFactories.AwaitPhysicsUntil(runner, () => clip.CurrentAnimation == idle, 3);
+		// The bite poses on the attack clock, as in combat, then the idle resumes.
+		await TestFactories.AwaitPhysicsUntil(runner, () => clip.AssignedAnimation != idle, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => clip.IsPlaying() && clip.AssignedAnimation == idle, 3);
 		AssertBool(journal.IsUnread(mimic.Definition.Id)).IsFalse();
 		menu.Close();
-		AssertBool(tab.Preview.Active).IsFalse();
+		AssertBool(tab.Preview.Active || tab.Entries.Count > 0).IsFalse();
 	}
 
 	/// <summary>Discovery survives a fresh journal load. Only a deliberate, sustained selection clears a star.</summary>
@@ -185,7 +189,7 @@ public class RunLifecycleTest
 		using var saves = new ScratchSaves();
 		var progress = BestiaryProgress.Current;
 		progress.Discover("skeleton_minion");
-		string path = $"{SaveService.SaveDirectory}/bestiary.json";
+		string path = BestiaryProgress.FilePath;
 		AssertBool(new BestiaryProgress(path).IsUnread("skeleton_minion")).IsTrue();
 		using ISceneRunner runner = TestFactories.LoadScene("res://scenes/menu/main_menu.tscn");
 		var menu = (MainMenu)runner.Scene();
@@ -215,12 +219,25 @@ public class RunLifecycleTest
 		await TestFactories.AwaitPhysicsFrames(runner);
 		AssertInt(tab.Scroll.ScrollVertical).IsGreater(0);
 		AssertString(tab.Heading.Text).IsEqual("Unknown creature");
-		menu.BestiaryBackButton.EmitSignal(BaseButton.SignalName.Pressed);
+		menu.BestiaryScreen.BackButton.EmitSignal(BaseButton.SignalName.Pressed);
 		AssertBool(menu.TitleScreen.Visible && menu.BestiaryButton.Icon == null).IsTrue();
 		var reopened = new BestiaryProgress(path);
 		reopened.Discover("skeleton_minion");
 		AssertBool(reopened.HasSeen("skeleton_minion") && !reopened.IsUnread("skeleton_minion")).IsTrue();
 		AssertBool(SaveService.ListSlots().Any(slot => slot.HasSave)).IsFalse();
+	}
+
+	/// <summary>A damaged journal is kept aside for recovery, and a new one records sightings again.</summary>
+	[TestCase]
+	public void DamagedJournalIsKeptAsideAndReplaced()
+	{
+		using var saves = new ScratchSaves();
+		string file = ProjectSettings.GlobalizePath(BestiaryProgress.FilePath);
+		Directory.CreateDirectory(Path.GetDirectoryName(file));
+		File.WriteAllText(file, "{ \"rat\": tru");
+		new BestiaryProgress(BestiaryProgress.FilePath).Discover("rat");
+		AssertBool(new BestiaryProgress(BestiaryProgress.FilePath).IsUnread("rat")).IsTrue();
+		AssertString(File.ReadAllText(file + ".corrupt")).IsEqual("{ \"rat\": tru");
 	}
 
 	/// <summary>Points saves at a scratch folder, then ends any run and removes the folder, so no state leaks into later suites.</summary>

@@ -12,9 +12,8 @@
 
 [ext_resource type="Script" path="res://scenes/main/BestiaryObserver.cs" id="observer"]
 
-[node name="Main" type="Node" unique_id=488156596 node_paths=PackedStringArray("Bestiary", "ScreenEffects", "Reflections", "DeathScreen")]
+[node name="Main" type="Node" unique_id=488156596 node_paths=PackedStringArray("ScreenEffects", "Reflections", "DeathScreen")]
 script = ExtResource("1_dl2xl")
-Bestiary = NodePath("BestiaryObserver")
 ScreenEffects = NodePath("ScreenEffects")
 Reflections = NodePath("Level/LocalReflections")
 DeathScreen = NodePath("DeathScreen")

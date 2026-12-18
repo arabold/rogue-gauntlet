@@ -9,16 +9,24 @@ using System.Text.Json;
 public sealed class BestiaryProgress
 {
 	private static BestiaryProgress _current;
+	private static string _currentDirectory;
 	private readonly string _path;
 	private readonly Dictionary<string, bool> _entries = new();
 	private readonly bool _readOnly;
 
+	/// <summary>The journal's file, beside the save slots.</summary>
+	public static string FilePath => $"{SaveService.SaveDirectory}/bestiary.json";
+
+	/// <summary>The installation's journal, loaded again only when the save directory moves (as tests do).</summary>
 	public static BestiaryProgress Current
 	{
 		get
 		{
-			string path = $"{SaveService.SaveDirectory}/bestiary.json";
-			if (_current?._path != path) _current = new BestiaryProgress(path);
+			if (_current == null || _currentDirectory != SaveService.SaveDirectory)
+			{
+				_currentDirectory = SaveService.SaveDirectory;
+				_current = new BestiaryProgress(FilePath);
+			}
 			return _current;
 		}
 	}
@@ -33,8 +41,23 @@ public sealed class BestiaryProgress
 				_entries = JsonSerializer.Deserialize(File.ReadAllText(file), SaveJsonContext.Default.BestiaryEntries)
 					?? throw new JsonException("Missing bestiary entries.");
 		}
-		catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
+		catch (JsonException error)
 		{
+			// Damaged for good: keep it aside for recovery and start afresh, rather than dropping every later sighting.
+			try
+			{
+				File.Move(file, file + ".corrupt", true);
+				GD.PushWarning($"Cannot read {_path}; kept it as {_path}.corrupt and started a new journal. {error.Message}");
+			}
+			catch (Exception moveError) when (moveError is IOException or UnauthorizedAccessException)
+			{
+				_readOnly = true;
+				GD.PushWarning($"Cannot read or move {_path}. Leaving it untouched. {moveError.Message}");
+			}
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+		{
+			// Perhaps only locked for now: leave it untouched this session and read it again on the next launch.
 			_readOnly = true;
 			GD.PushWarning($"Cannot read {_path}. Leaving the file untouched. {error.Message}");
 		}
@@ -42,6 +65,8 @@ public sealed class BestiaryProgress
 
 	public bool HasSeen(string id) => _entries.ContainsKey(id);
 	public bool IsUnread(string id) => _entries.TryGetValue(id, out bool read) && !read;
+	/// <summary>Whether any sighting waits to be read; every monster has a page, so this needs no roster.</summary>
+	public bool HasUnread => _entries.ContainsValue(false);
 
 	public void Discover(string id)
 	{

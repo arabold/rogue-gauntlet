@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://bpfa7ixsghn71"]
 
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/vampire_overlord.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://bibf2td6hu837" path="res://scenes/enemies/vampire_overlord/vampire_overlord_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -17,10 +16,6 @@ StayInHomeRoom = true
 script = ExtResource("definition")
 Id = "vampire_overlord"
 DisplayName = "Vampire Overlord"
-BestiaryDescription = "The lord of the Cathedral greets guests with fire. When the purple smoke clears, look up. His second welcome is a great deal more personal."
-BestiaryPortrait = ExtResource("portrait")
-BestiaryScene = "res://scenes/enemies/vampire_overlord/vampire_overlord.tscn"
-BestiaryFrame = Vector3(0.169, 1.519, 4.122)
 Archetype = 7
 BalanceDepth = 23.0
 ThreatLevel = 32.82

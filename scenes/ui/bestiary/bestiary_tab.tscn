@@ -1,71 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/bestiary/BestiaryTab.cs" id="script"]
-[ext_resource type="Script" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/unread.svg" id="star"]
 [ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_preview.tscn" id="preview"]
 [ext_resource type="Texture2D" path="res://assets/ui-kit/divider.png" id="rule"]
-[ext_resource type="Shader" path="res://scenes/ui/bestiary/portrait.gdshader" id="shader"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_minion_definition.tres" id="mob_skeleton_minion"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_warrior_definition.tres" id="mob_skeleton_warrior"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_crossbow_definition.tres" id="mob_skeleton_crossbow"]
-[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_mage_definition.tres" id="mob_skeleton_mage"]
-[ext_resource type="Resource" path="res://scenes/enemies/undead/ghoul_definition.tres" id="mob_ghoul"]
-[ext_resource type="Resource" path="res://scenes/enemies/undead/zombie_walker_definition.tres" id="mob_zombie_walker"]
-[ext_resource type="Resource" path="res://scenes/enemies/rat/rat_definition.tres" id="mob_rat"]
-[ext_resource type="Resource" path="res://scenes/enemies/spider/spiderling_definition.tres" id="mob_spiderling"]
-[ext_resource type="Resource" path="res://scenes/enemies/spider/giant_spider_definition.tres" id="mob_giant_spider"]
-[ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_definition.tres" id="mob_forsaken_warden"]
-[ext_resource type="Resource" path="res://scenes/enemies/bat/giant_bat_definition.tres" id="mob_giant_bat"]
-[ext_resource type="Resource" path="res://scenes/enemies/nymph/nymph_definition.tres" id="mob_nymph"]
-[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_warrior_definition.tres" id="mob_orc_warrior"]
-[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_spearman_definition.tres" id="mob_orc_spearman"]
-[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_shaman_definition.tres" id="mob_orc_shaman"]
-[ext_resource type="Resource" path="res://scenes/enemies/orc/orc_captain_definition.tres" id="mob_orc_captain"]
-[ext_resource type="Resource" path="res://scenes/enemies/undead/ghost_definition.tres" id="mob_ghost"]
-[ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_definition.tres" id="mob_minotaur"]
-[ext_resource type="Resource" path="res://scenes/enemies/rat/sewer_rat_definition.tres" id="mob_sewer_rat"]
-[ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_definition.tres" id="mob_acid_blob"]
-[ext_resource type="Resource" path="res://scenes/enemies/slime/lichen_definition.tres" id="mob_lichen"]
-[ext_resource type="Resource" path="res://scenes/enemies/rat/giant_rat_definition.tres" id="mob_giant_rat"]
-[ext_resource type="Resource" path="res://scenes/enemies/slime/spitting_slime_definition.tres" id="mob_spitting_slime"]
-[ext_resource type="Resource" path="res://scenes/enemies/snake/snake_definition.tres" id="mob_snake"]
-[ext_resource type="Resource" path="res://scenes/enemies/tentacle/sewer_tentacle_definition.tres" id="mob_sewer_tentacle"]
-[ext_resource type="Resource" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres" id="mob_gelatinous_cube"]
-[ext_resource type="Resource" path="res://scenes/enemies/troll/troll_definition.tres" id="mob_troll"]
-[ext_resource type="Resource" path="res://scenes/enemies/ant/soldier_ant_definition.tres" id="mob_soldier_ant"]
-[ext_resource type="Resource" path="res://scenes/enemies/ant/black_ant_definition.tres" id="mob_black_ant"]
-[ext_resource type="Resource" path="res://scenes/enemies/snake/rattlesnake_definition.tres" id="mob_rattlesnake"]
-[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_definition.tres" id="mob_kobold"]
-[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_foreman_definition.tres" id="mob_kobold_foreman"]
-[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_shaman_definition.tres" id="mob_kobold_shaman"]
-[ext_resource type="Resource" path="res://scenes/enemies/kobold/kobold_slinger_definition.tres" id="mob_kobold_slinger"]
-[ext_resource type="Resource" path="res://scenes/enemies/kobold/leprechaun_definition.tres" id="mob_leprechaun"]
-[ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_definition.tres" id="mob_stone_golem"]
-[ext_resource type="Resource" path="res://scenes/enemies/medusa/medusa_definition.tres" id="mob_medusa"]
-[ext_resource type="Resource" path="res://scenes/enemies/snake/snake_summoned_definition.tres" id="mob_snake_summoned"]
-[ext_resource type="Resource" path="res://scenes/enemies/sorceress/evil_sorceress_definition.tres" id="mob_evil_sorceress"]
-[ext_resource type="Resource" path="res://scenes/enemies/eye/vigil_eye_definition.tres" id="mob_vigil_eye"]
-[ext_resource type="Resource" path="res://scenes/enemies/gargoyle/gargoyle_definition.tres" id="mob_gargoyle"]
-[ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_definition.tres" id="mob_wraith"]
-[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_overlord_definition.tres" id="mob_vampire_overlord"]
-[ext_resource type="Resource" path="res://scenes/enemies/demon/imp_definition.tres" id="mob_imp"]
-[ext_resource type="Resource" path="res://scenes/enemies/succubus/succubus_definition.tres" id="mob_succubus"]
-[ext_resource type="Resource" path="res://scenes/enemies/demon/imp_summoned_definition.tres" id="mob_imp_summoned"]
-[ext_resource type="Resource" path="res://scenes/enemies/demon/demon_definition.tres" id="mob_demon"]
-[ext_resource type="Resource" path="res://scenes/enemies/mimic/chest_mimic_definition.tres" id="mob_chest_mimic"]
-
-[sub_resource type="ShaderMaterial" id="portrait"]
-shader = ExtResource("shader")
-shader_parameter/unknown = false
-
-[sub_resource type="ShaderMaterial" id="animated"]
-shader = ExtResource("shader")
-shader_parameter/live = true
-
-[sub_resource type="ShaderMaterial" id="silhouette"]
-shader = ExtResource("shader")
-shader_parameter/unknown = true
+[ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_slot.tscn" id="slot"]
 
 [node name="Bestiary" type="Control" node_paths=PackedStringArray("Content", "Grid", "Count", "Scroll", "Preview", "Heading", "Matchups", "Description")]
 anchors_preset = 15
@@ -76,9 +15,7 @@ grow_vertical = 2
 script = ExtResource("script")
 MenuZIndex = 21
 Star = ExtResource("star")
-Portrait = SubResource("portrait")
-Animated = SubResource("animated")
-Silhouette = SubResource("silhouette")
+SlotScene = ExtResource("slot")
 Content = NodePath("Content")
 Grid = NodePath("Content/Scroll/Margin/Grid")
 Count = NodePath("Content/Count")
@@ -87,7 +24,7 @@ Preview = NodePath("Preview")
 Heading = NodePath("Content/Details/TitleRow/Heading")
 Matchups = NodePath("Content/Details/Matchups")
 Description = NodePath("Content/Details/Description")
-Roster = Array[ExtResource("definition")]([ExtResource("mob_skeleton_minion"), ExtResource("mob_skeleton_warrior"), ExtResource("mob_skeleton_crossbow"), ExtResource("mob_skeleton_mage"), ExtResource("mob_ghoul"), ExtResource("mob_zombie_walker"), ExtResource("mob_rat"), ExtResource("mob_spiderling"), ExtResource("mob_giant_spider"), ExtResource("mob_forsaken_warden"), ExtResource("mob_giant_bat"), ExtResource("mob_nymph"), ExtResource("mob_orc_warrior"), ExtResource("mob_orc_spearman"), ExtResource("mob_orc_shaman"), ExtResource("mob_orc_captain"), ExtResource("mob_ghost"), ExtResource("mob_minotaur"), ExtResource("mob_sewer_rat"), ExtResource("mob_acid_blob"), ExtResource("mob_lichen"), ExtResource("mob_giant_rat"), ExtResource("mob_spitting_slime"), ExtResource("mob_snake"), ExtResource("mob_sewer_tentacle"), ExtResource("mob_gelatinous_cube"), ExtResource("mob_troll"), ExtResource("mob_soldier_ant"), ExtResource("mob_black_ant"), ExtResource("mob_rattlesnake"), ExtResource("mob_kobold"), ExtResource("mob_kobold_foreman"), ExtResource("mob_kobold_shaman"), ExtResource("mob_kobold_slinger"), ExtResource("mob_leprechaun"), ExtResource("mob_stone_golem"), ExtResource("mob_medusa"), ExtResource("mob_snake_summoned"), ExtResource("mob_evil_sorceress"), ExtResource("mob_vigil_eye"), ExtResource("mob_gargoyle"), ExtResource("mob_wraith"), ExtResource("mob_vampire_overlord"), ExtResource("mob_imp"), ExtResource("mob_succubus"), ExtResource("mob_imp_summoned"), ExtResource("mob_demon"), ExtResource("mob_chest_mimic")])
+Roster = "res://scenes/ui/bestiary/bestiary_roster.tres"
 
 [node name="Preview" parent="." instance=ExtResource("preview")]
 

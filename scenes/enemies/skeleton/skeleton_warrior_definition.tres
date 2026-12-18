@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c86b4gny8q8vs"]
 
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/skeleton_warrior.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://3fpex72q8n3i" path="res://scenes/enemies/skeleton/skeleton_warrior_behavior.tres" id="behavior"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
@@ -9,10 +8,6 @@
 script = ExtResource("definition")
 Id = "skeleton_warrior"
 DisplayName = "Skeleton Warrior"
-BestiaryDescription = "A veteran of the old guard, still keeping watch in the Garrison. Hear your blade ring against its guard? Mind the answering stroke."
-BestiaryPortrait = ExtResource("portrait")
-BestiaryScene = "res://scenes/enemies/skeleton/skeleton_warrior.tscn"
-BestiaryFrame = Vector3(-0.287, 1.193, 2.842)
 Archetype = 3
 BalanceDepth = 2.0
 ThreatLevel = 2.33

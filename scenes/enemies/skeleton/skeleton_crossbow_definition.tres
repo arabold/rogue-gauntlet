@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://bnmtu7wkg4jsm"]
 
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/skeleton_crossbow.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://dw3n7flnfbhk1" path="res://scenes/enemies/skeleton/skeleton_crossbow_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/crossbowman.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -9,10 +8,6 @@
 script = ExtResource("script")
 Id = "skeleton_crossbow"
 DisplayName = "Skeleton Crossbowman"
-BestiaryDescription = "Look past the front rank in the Garrison and you’ll spot a pair of bright eyes lining up a shot. Put a pillar between you and the bolt while you deal with the rest."
-BestiaryPortrait = ExtResource("portrait")
-BestiaryScene = "res://scenes/enemies/skeleton/skeleton_crossbow.tscn"
-BestiaryFrame = Vector3(-0.206, 0.835, 2.778)
 Archetype = 5
 BalanceDepth = 2.0
 ThreatLevel = -4.46

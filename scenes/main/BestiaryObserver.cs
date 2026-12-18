@@ -1,13 +1,15 @@
 using Godot;
 
-/// <summary>Only the gameplay scene records sightings. The camera and explored floor must both show the monster.
-/// A mapped room, a distant sensed outline or a sleeping ambush alone never gives an entry away.</summary>
+/// <summary>Only the gameplay scene records sightings, and only in a saved run, never an unsaved playtest. The camera
+/// and explored floor must both show the monster. A mapped room, a distant sensed outline or a sleeping ambush alone never
+/// gives an entry away.</summary>
 [GlobalClass]
 public partial class BestiaryObserver : Node
 {
 	[Export] public Level Level { get; set; }
-	private static readonly StringName EnemyGroup = "enemy";
 	private double _untilPoll;
+
+	public override void _Ready() => SetPhysicsProcess(GameSession.Instance?.IsGameActive == true);
 
 	public override void _PhysicsProcess(double delta)
 	{
@@ -18,7 +20,7 @@ public partial class BestiaryObserver : Node
 		if (camera == null || Level.Discovery == null) return;
 
 		var journal = BestiaryProgress.Current;
-		foreach (Node node in GetTree().GetNodesInGroup(EnemyGroup))
+		foreach (Node node in GetTree().GetNodesInGroup(CombatAllegiance.EnemyGroup))
 		{
 			if (node is not EnemyBase enemy || !enemy.DefinitionValid || journal.HasSeen(enemy.Definition.Id)) continue;
 			if (Level.IsAncestorOf(enemy) && CanSee(enemy, camera, Level.Discovery))

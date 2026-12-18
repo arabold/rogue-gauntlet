@@ -21,7 +21,7 @@ public partial class MonsterAuthoringTest
 	{
 		string root = ProjectSettings.GlobalizePath("res://");
 		var book = TestFactories.Load<PackedScene>("res://scenes/ui/bestiary/bestiary_tab.tscn").Instantiate<BestiaryTab>();
-		var roster = book.Roster.ToDictionary(entry => entry.Id);
+		var roster = TestFactories.Load<BestiaryRoster>(book.Roster).Entries.ToDictionary(entry => entry.Monster.Id);
 		book.Free();
 		var validated = new List<string>();
 		var previews = new HashSet<string>();
@@ -34,11 +34,10 @@ public partial class MonsterAuthoringTest
 			try
 			{
 				if (actor is not EnemyBase enemy) continue;
-				if (!roster.TryGetValue(enemy.Definition.Id, out var entry) || entry != enemy.Definition
-					|| entry.BestiaryFrame.Z <= 0
-					|| entry.BestiaryPortrait == null || string.IsNullOrWhiteSpace(entry.BestiaryDescription))
+				if (!roster.TryGetValue(enemy.Definition.Id, out var entry) || entry.Monster != enemy.Definition
+					|| entry.Frame.Z <= 0 || entry.Portrait == null || string.IsNullOrWhiteSpace(entry.Description))
 					errors.Add($"{path}: Missing or incomplete bestiary entry.");
-				if (entry?.BestiaryScene == path) previews.Add(entry.Id);
+				if (entry?.Scene == path) previews.Add(entry.Monster.Id);
 				validated.Add(path);
 				errors.AddRange(MonsterSceneValidator.Validate(actor).Select(error => $"{path}: {error}"));
 			}

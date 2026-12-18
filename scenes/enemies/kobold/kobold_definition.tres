@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://dhhx7r114qwyo"]
 
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/kobold.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://emt4yi2wp2ew" path="res://scenes/enemies/kobold/kobold_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -16,10 +15,6 @@ RoamPauseMax = 2.5
 script = ExtResource("definition")
 Id = "kobold"
 DisplayName = "Kobold"
-BestiaryDescription = "The miners left their hatchets behind. The little scavengers who found them like to work in company, so draw them through a tight passage if you can."
-BestiaryPortrait = ExtResource("portrait")
-BestiaryScene = "res://scenes/enemies/kobold/kobold.tscn"
-BestiaryFrame = Vector3(-0.369, 0.869, 2.269)
 Archetype = 3
 BalanceDepth = 18.0
 ThreatLevel = 18.22

@@ -62,7 +62,6 @@ public partial class RunMenu : Control
 		ProcessMode = ProcessModeEnum.Always;
 		Visible = false;
 		_tabs = [InventoryTab, NotesTab, BestiaryTab, SystemTab, BuyTab, SellTab];
-		BestiaryTab.UnreadChanged += RefreshBestiary;
 		ShowPages(RunPages);
 		TabStrip.TabClicked += index => ShowTab((int)index);
 		if (UiScale.TouchEnabled)
@@ -79,6 +78,7 @@ public partial class RunMenu : Control
 			_tabs[i].Notified += Notify;
 			_tabs[i].CloseRequested += Close;
 			_tabs[i].ChoiceRequested += OfferChoice;
+			_tabs[i].IconChanged += () => TabStrip.SetTabIcon(index, _tabs[index].TabIcon);
 		}
 		ApplyInputDevice();
 		CloseButton.Pressed += CancelOrClose;
@@ -234,15 +234,16 @@ public partial class RunMenu : Control
 		ShowTab((int)page);
 	}
 
-	private void RefreshBestiary() =>
-		TabStrip.SetTabIcon((int)RunMenuPage.Bestiary, BestiaryTab.UnreadIcon);
-
 	/// <summary>Shows the tabs of <paramref name="pages"/>, the run's own or a trade's, and hides the others.</summary>
 	private void ShowPages(RunMenuPage[] pages)
 	{
 		_pages = pages;
-		RefreshBestiary();
-		for (int i = 0; i < TabStrip.TabCount; i++) TabStrip.SetTabHidden(i, Array.IndexOf(pages, (RunMenuPage)i) < 0);
+		for (int i = 0; i < TabStrip.TabCount; i++)
+		{
+			bool shown = Array.IndexOf(pages, (RunMenuPage)i) >= 0;
+			TabStrip.SetTabHidden(i, !shown);
+			if (shown) TabStrip.SetTabIcon(i, _tabs[i].TabIcon);
+		}
 	}
 
 	/// <summary>Pauses the game on <paramref name="shop"/>'s Buy tab for <paramref name="player"/>, with Sell beside it.</summary>

@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://b4xymowh7hgq"]
 
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/kobold_shaman.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://d0gewd2hfiabn" path="res://scenes/enemies/kobold/kobold_shaman_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -19,10 +18,6 @@ RoamPauseMax = 2.25
 script = ExtResource("definition")
 Id = "kobold_shaman"
 DisplayName = "Kobold Shaman"
-BestiaryDescription = "It’s easy to mistake a shaman’s sparks for the light of the mine crystals. Follow the crackle to its source and approach from an angle to avoid a jab from the staff."
-BestiaryPortrait = ExtResource("portrait")
-BestiaryScene = "res://scenes/enemies/kobold/kobold_shaman.tscn"
-BestiaryFrame = Vector3(-0.456, 0.999, 2.448)
 Archetype = 6
 BalanceDepth = 18.0
 ThreatLevel = 8.77

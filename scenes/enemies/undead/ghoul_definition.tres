@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c8ujlnmyv3wyj"]
 
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/ghoul.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://2ub62ppdblvm" path="res://scenes/enemies/undead/ghoul_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -20,10 +19,6 @@ DyingActionDuration = 0.8
 script = ExtResource("definition")
 Id = "ghoul"
 DisplayName = "Ghoul"
-BestiaryDescription = "Down in the Garrison crypts, a ghoul likes to get in a quick scratch and skip away. Let those claws rake empty air. Chasing it may lead you straight into a walker’s arms."
-BestiaryPortrait = ExtResource("portrait")
-BestiaryScene = "res://scenes/enemies/undead/ghoul.tscn"
-BestiaryFrame = Vector3(-0.1, 0.887, 2.5)
 Archetype = 3
 BalanceDepth = 3.0
 SpeedScale = 1.25

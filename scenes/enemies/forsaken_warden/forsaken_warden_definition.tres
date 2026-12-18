@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://dfsggsxlq7a42"]
 
-[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/forsaken_warden.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://cvwl65tswh5xr" path="res://scenes/enemies/forsaken_warden/forsaken_warden_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/forsaken_warden/forsaken_warden_drop.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -9,10 +8,6 @@
 script = ExtResource("script")
 Id = "forsaken_warden"
 DisplayName = "The Forsaken Warden"
-BestiaryDescription = "The last watch of the Garrison has worn a hollow in the flagstones. Respect the Warden’s guard, and when that heavy boot rises, give the floor some room to shake."
-BestiaryPortrait = ExtResource("portrait")
-BestiaryScene = "res://scenes/enemies/forsaken_warden/forsaken_warden.tscn"
-BestiaryFrame = Vector3(-0.72, 2.2, 6.3)
 Archetype = 7
 BalanceDepth = 3.0
 ThreatLevel = 11.35
