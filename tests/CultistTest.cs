@@ -77,6 +77,20 @@ public partial class CultistTest
 	}
 
 	[TestCase]
+	public async Task ArcanistStillFightsWhenHeroClosesWithinStandAndFightRange()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		// Within StandAndFightDistance (2.2 m), shooter tactics refuses retreat so the orb must stay eligible at close range.
+		var arcanist = TestFactories.SpawnHarnessMonster(harness, ArcanistScene, 1.8f);
+		var hits = TestFactories.FaceOff(harness, arcanist);
+		AssertBool(harness.ExecuteCommand("automation", value: 1)).IsTrue();
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 4);
+		AssertInt(hits.Count).IsGreater(0);
+	}
+
+	[TestCase]
 	public async Task ZealotValidatesAndStrikesWithMace()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();

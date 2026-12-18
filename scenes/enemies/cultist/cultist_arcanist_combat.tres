@@ -28,7 +28,6 @@ Duration = 1.09
 MinDamage = 4.0
 MaxDamage = 8.0
 Cooldown = 3.3
-MinimumRange = 3.0
 MaximumRange = 11.0
 
 [sub_resource type="Resource" id="allies"]
