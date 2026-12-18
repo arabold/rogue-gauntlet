@@ -311,44 +311,6 @@ public partial class MapGenerator
 		HasCardinalNeighbor(x, z, (nx, nz) => Map.IsBridge(nx, nz));
 
 	/// <summary>
-	/// The corridor tiles that read as the basin's shore and take its island floor: open ground, corridors opening onto
-	/// the liquid, and every corridor joined to them across an unwalled edge, so the gaps and corners the shore walks
-	/// left (filled later by corridor routing) match the ground around them. One-wide passages, walled on two opposite
-	/// sides, stop the spread, so tunnels leaving the shore keep the realm's corridor floor.
-	/// </summary>
-	private HashSet<Vector2I> ShoreCorridors()
-	{
-		var shore = new HashSet<Vector2I>();
-		var frontier = new Queue<Vector2I>();
-		for (int x = 0; x < Map.Width; x++)
-		for (int z = 0; z < Map.Height; z++)
-		{
-			if (Map.IsOpenGround(x, z) || (Map.IsCorridor(x, z) && !IsOneWide(x, z)
-				&& HasCardinalNeighbor(x, z, (nx, nz) => Map.IsBasin(nx, nz) && !Map.RequiresInteriorWall(x, z, new Vector2I(nx - x, nz - z)))))
-			{
-				shore.Add(new Vector2I(x, z));
-				frontier.Enqueue(new Vector2I(x, z));
-			}
-		}
-		while (frontier.TryDequeue(out var tile))
-		{
-			foreach (var direction in MapData.CardinalOffsets)
-			{
-				var next = tile + direction;
-				if (!Map.IsWithinBounds(next.X, next.Y) || !Map.IsCorridor(next.X, next.Y) || shore.Contains(next)
-					|| Map.HasWallToward(tile.X, tile.Y, direction) || IsOneWide(next.X, next.Y)) continue;
-				shore.Add(next);
-				frontier.Enqueue(next);
-			}
-		}
-		return shore;
-	}
-
-	private bool IsOneWide(int x, int z) =>
-		(Map.HasWallToward(x, z, Vector2I.Left) && Map.HasWallToward(x, z, Vector2I.Right))
-		|| (Map.HasWallToward(x, z, Vector2I.Up) && Map.HasWallToward(x, z, Vector2I.Down));
-
-	/// <summary>
 	/// Reachable shoreline spots in an open basin where water monsters may lurk, grouped into spatial pockets so
 	/// <see cref="PlaceWaterPacks"/> spreads lurkers around the lake rather than stacking them on one bank.
 	/// </summary>

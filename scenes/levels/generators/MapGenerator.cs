@@ -465,7 +465,7 @@ public partial class MapGenerator : Node3D
 		var islandFloor = CurrentProfile?.Basin?.IslandFloor;
 		var floorLibrary = FloorGridMap.MeshLibrary;
 		var islandItemIds = islandFloor is { Large.Count: > 0 } ? new Dictionary<string, int>() : null;
-		var shore = islandItemIds != null ? ShoreCorridors() : null;
+		var shore = islandItemIds != null ? BasinTiling.ShoreCorridors(Map) : null;
 		for (int x = 0; x < Map.Width; x++)
 		{
 			for (int z = 0; z < Map.Height; z++)
