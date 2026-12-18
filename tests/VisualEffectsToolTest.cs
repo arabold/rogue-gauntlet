@@ -64,16 +64,14 @@ public class VisualEffectsToolTest
 		TestFactories.Press(popup, "Surface marks");
 		AssertBool(mark.IsVisibleInTree() && mark.CanProcess()).IsTrue();
 
-		var probe = level.GetChildren().OfType<LocalReflectionProbe>().Single();
+		var authoredReflections = lighting.Environment.ReflectedLightSource;
 		TestFactories.Press(popup, "Reflections");
-		AssertBool(probe.Visible || probe.IsProcessing()).IsFalse();
 		AssertThat(lighting.Environment.ReflectedLightSource).IsEqual(Godot.Environment.ReflectionSource.Disabled);
 		lighting.IsDark = true;
 		lighting.IsDark = false;
-		AssertBool(probe.Visible || probe.IsProcessing()).IsFalse();
+		AssertThat(lighting.Environment.ReflectedLightSource).IsEqual(Godot.Environment.ReflectionSource.Disabled);
 		TestFactories.Press(popup, "Reflections");
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(probe.Visible && probe.IsProcessing()).IsTrue();
+		AssertThat(lighting.Environment.ReflectedLightSource).IsEqual(authoredReflections);
 	}
 
 	[TestCase]
