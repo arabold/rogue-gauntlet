@@ -21,19 +21,21 @@ public partial class MainMenu : Control
 	[Export] public Label ContinueCaption { get; set; }
 	[Export] public Button NewRunButton { get; set; }
 	[Export] public Button RunsButton { get; set; }
+	[Export] public Button BestiaryButton { get; set; }
 	[Export] public Button QuitButton { get; set; }
 
-	[Export] public Control RunsScreen { get; set; }
-	[Export] public Label RunsTitle { get; set; }
+	[Export] public MenuPage BestiaryScreen { get; set; }
+	[Export] public BestiaryTab Journal { get; set; }
+
+	[Export] public MenuPage RunsScreen { get; set; }
 	/// <summary>Holds one <see cref="RunCard"/> per save slot, in slot order.</summary>
 	[Export] public Container CardRow { get; set; }
-	[Export] public Button RunsBackButton { get; set; }
 
 	[Export] public CharacterPanel HeroScreen { get; set; }
 	[Export] public DeathScreen DeathScreen { get; set; }
 	[Export] public ConfirmDialog ReplaceDialog { get; set; }
 
-	private static readonly StringName Cancel = "ui_cancel", Primary = "PrimaryButton";
+	private static readonly StringName Primary = "PrimaryButton";
 	private RunCard[] _cards = [];
 	/// <summary>The run Continue resumes: the most recently saved one in progress.</summary>
 	private SaveSlotMetadata _latest;
@@ -53,8 +55,15 @@ public partial class MainMenu : Control
 		ContinueButton.Pressed += () => GameSession.Instance.LoadGame(_latest.SlotId);
 		NewRunButton.Pressed += StartNewRun;
 		RunsButton.Pressed += ShowRuns;
+		BestiaryButton.Pressed += () =>
+		{
+			Show(BestiaryScreen);
+			Journal.Open(null);
+			Journal.FocusDefault();
+		};
+		BestiaryScreen.Left += LeaveBestiary;
 		QuitButton.Pressed += () => GetTree().Quit();
-		RunsBackButton.Pressed += LeaveRuns;
+		RunsScreen.Left += LeaveRuns;
 		foreach (RunCard card in _cards)
 		{
 			card.Pressed += () => SelectRun(card);
@@ -74,13 +83,11 @@ public partial class MainMenu : Control
 		ShowTitle();
 	}
 
-	public override void _UnhandledInput(InputEvent @event)
+	private void LeaveBestiary()
 	{
-		if (@event.IsActionReleased(Cancel) && RunsScreen.Visible && !ReplaceDialog.Visible)
-		{
-			LeaveRuns();
-			GetViewport().SetInputAsHandled();
-		}
+		Journal.Close();
+		Show(TitleScreen);
+		BestiaryButton.GrabFocus();
 	}
 
 	private void ShowTitle()
@@ -133,7 +140,7 @@ public partial class MainMenu : Control
 
 	private void ShowRuns()
 	{
-		RunsTitle.Text = _pendingClass != null ? "Replace a Run" : "Runs";
+		RunsScreen.Title = _pendingClass != null ? "Replace a Run" : "Runs";
 		IReadOnlyList<SaveSlotMetadata> slots = SaveService.ListSlots();
 		for (int index = 0; index < _cards.Length && index < slots.Count; index++)
 		{
@@ -187,6 +194,8 @@ public partial class MainMenu : Control
 	{
 		HeroScreen.Close();
 		TitleScreen.Visible = screen == TitleScreen;
+		BestiaryScreen.Visible = screen == BestiaryScreen;
+		if (TitleScreen.Visible) BestiaryButton.Icon = Journal.TabIcon;
 		RunsScreen.Visible = screen == RunsScreen;
 	}
 

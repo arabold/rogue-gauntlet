@@ -6,13 +6,14 @@ public enum RunMenuPage
 {
 	Inventory,
 	Notes,
+	Bestiary,
 	System,
 	Buy,
 	Sell,
 }
 
 /// <summary>
-/// Pauses play for Inventory, Notes and System or a keeper's Buy and Sell pages. Tabs supply the prompts the menu turns
+/// Pauses play for Inventory, Notes, Bestiary and System or a keeper's Buy and Sell pages. Tabs supply the prompts the menu turns
 /// into shortcuts, the tab's own buttons and the popup's choices.
 /// </summary>
 public partial class RunMenu : Control
@@ -20,6 +21,7 @@ public partial class RunMenu : Control
 	[ExportGroup("Tabs")]
 	[Export] public InventoryTab InventoryTab { get; set; }
 	[Export] public RunMenuTab NotesTab { get; set; }
+	[Export] public BestiaryTab BestiaryTab { get; set; }
 	[Export] public RunMenuTab SystemTab { get; set; }
 	[Export] public ShortcutButton CloseButton { get; set; }
 	[Export] public TradeTab BuyTab { get; set; }
@@ -39,7 +41,7 @@ public partial class RunMenu : Control
 
 	private static readonly StringName InventoryAction = "inventory", PauseAction = "pause", CancelAction = "ui_cancel",
 		AcceptAction = "ui_accept", PreviousTabAction = "menu_previous_tab", NextTabAction = "menu_next_tab";
-	private static readonly RunMenuPage[] RunPages = [RunMenuPage.Inventory, RunMenuPage.Notes, RunMenuPage.System],
+	private static readonly RunMenuPage[] RunPages = [RunMenuPage.Inventory, RunMenuPage.Notes, RunMenuPage.Bestiary, RunMenuPage.System],
 		TradePages = [RunMenuPage.Buy, RunMenuPage.Sell];
 
 	private RunMenuTab[] _tabs;
@@ -59,7 +61,7 @@ public partial class RunMenu : Control
 	{
 		ProcessMode = ProcessModeEnum.Always;
 		Visible = false;
-		_tabs = [InventoryTab, NotesTab, SystemTab, BuyTab, SellTab];
+		_tabs = [InventoryTab, NotesTab, BestiaryTab, SystemTab, BuyTab, SellTab];
 		ShowPages(RunPages);
 		TabStrip.TabClicked += index => ShowTab((int)index);
 		if (UiScale.TouchEnabled)
@@ -76,6 +78,7 @@ public partial class RunMenu : Control
 			_tabs[i].Notified += Notify;
 			_tabs[i].CloseRequested += Close;
 			_tabs[i].ChoiceRequested += OfferChoice;
+			_tabs[i].IconChanged += () => TabStrip.SetTabIcon(index, _tabs[index].TabIcon);
 		}
 		ApplyInputDevice();
 		CloseButton.Pressed += CancelOrClose;
@@ -235,7 +238,12 @@ public partial class RunMenu : Control
 	private void ShowPages(RunMenuPage[] pages)
 	{
 		_pages = pages;
-		for (int i = 0; i < TabStrip.TabCount; i++) TabStrip.SetTabHidden(i, Array.IndexOf(pages, (RunMenuPage)i) < 0);
+		for (int i = 0; i < TabStrip.TabCount; i++)
+		{
+			bool shown = Array.IndexOf(pages, (RunMenuPage)i) >= 0;
+			TabStrip.SetTabHidden(i, !shown);
+			if (shown) TabStrip.SetTabIcon(i, _tabs[i].TabIcon);
+		}
 	}
 
 	/// <summary>Pauses the game on <paramref name="shop"/>'s Buy tab for <paramref name="player"/>, with Sell beside it.</summary>
