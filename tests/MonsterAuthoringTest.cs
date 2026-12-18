@@ -20,7 +20,11 @@ public partial class MonsterAuthoringTest
 	public void EveryAuthoredMonsterHasACompleteDefinition()
 	{
 		string root = ProjectSettings.GlobalizePath("res://");
+		var book = TestFactories.Load<PackedScene>("res://scenes/ui/bestiary/bestiary_tab.tscn").Instantiate<BestiaryTab>();
+		var roster = book.Roster.ToDictionary(entry => entry.Id);
+		book.Free();
 		var validated = new List<string>();
+		var previews = new HashSet<string>();
 		var errors = new List<string>();
 		foreach (string file in Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/enemies"), "*.tscn", SearchOption.AllDirectories))
 		{
@@ -29,12 +33,18 @@ public partial class MonsterAuthoringTest
 			var actor = TestFactories.Load<PackedScene>(path).Instantiate<Node>();
 			try
 			{
-				if (actor is not EnemyBase) continue;
+				if (actor is not EnemyBase enemy) continue;
+				if (!roster.TryGetValue(enemy.Definition.Id, out var entry) || entry != enemy.Definition
+					|| entry.BestiaryFrame.Z <= 0
+					|| entry.BestiaryPortrait == null || string.IsNullOrWhiteSpace(entry.BestiaryDescription))
+					errors.Add($"{path}: Missing or incomplete bestiary entry.");
+				if (entry?.BestiaryScene == path) previews.Add(entry.Id);
 				validated.Add(path);
 				errors.AddRange(MonsterSceneValidator.Validate(actor).Select(error => $"{path}: {error}"));
 			}
 			finally { actor.Free(); }
 		}
+		foreach (string missing in roster.Keys.Except(previews)) errors.Add($"No matching preview scene for {missing}.");
 		AssertArray(validated).Contains(TestFactories.MinionScene, TestFactories.WardenScene);
 		AssertString(string.Join("\n", errors)).IsEmpty();
 	}

@@ -18,6 +18,15 @@ public partial class MonsterDefinition : Resource
 	[Export] public string Id { get; set; } = "";
 	[Export] public string DisplayName { get; set; } = "";
 
+	/// <summary>Field notes revealed on first sight. Matchups come from the combat resistances below.</summary>
+	[Export(PropertyHint.MultilineText)] public string BestiaryDescription { get; set; } = "";
+	[Export] public Texture2D BestiaryPortrait { get; set; }
+
+	/// <summary>Load the equipped scene only on selection. A PackedScene reference here would form a dependency cycle.</summary>
+	[Export(PropertyHint.File, "*.tscn")] public string BestiaryScene { get; set; } = "";
+	/// <summary>Camera-local center (X, Y) and orthographic height (Z) enclosing idle and attack poses.</summary>
+	[Export] public Vector3 BestiaryFrame { get; set; } = new(0, 1, 3);
+
 	[ExportGroup("Balance")]
 	/// <summary>The combat role the balance model sizes this monster's stats for.</summary>
 	[Export] public MonsterArchetype Archetype { get; set; }

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/leprechaun.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/kobold/leprechaun_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -19,6 +20,10 @@ HitActionDuration = 0.3
 script = ExtResource("definition")
 Id = "leprechaun"
 DisplayName = "Leprechaun"
+BestiaryDescription = "There’s gold in the Mines, and this little fellow knows exactly which pocket you keep it in. Catch him before he vanishes and you can have it back."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/kobold/leprechaun.tscn"
+BestiaryFrame = Vector3(0.019, 0.579, 1.485)
 Archetype = 1
 BalanceDepth = 8.0
 SpeedScale = 1.15

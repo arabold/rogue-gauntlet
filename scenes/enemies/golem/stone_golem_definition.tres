@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://cee34ghbxq17t"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/stone_golem.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://ckp4e4i43opra" path="res://scenes/enemies/golem/stone_golem_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/golem/stone_golem_drop.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -8,6 +9,10 @@
 script = ExtResource("script")
 Id = "stone_golem"
 DisplayName = "The Stone Golem"
+BestiaryDescription = "Miners say the mountain made itself a pair of fists. When the guardian falls apart, keep an eye on the rubble. The mountain has plenty of stone to spare."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/golem/stone_golem.tscn"
+BestiaryFrame = Vector3(0.019, 2.131, 5.878)
 Archetype = 7
 BalanceDepth = 20.0
 ThreatLevel = 29.77

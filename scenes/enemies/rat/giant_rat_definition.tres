@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/giant_rat.png" id="portrait"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/giant_rat_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -9,6 +10,10 @@
 script = ExtResource("script")
 Id = "giant_rat"
 DisplayName = "Giant Rat"
+BestiaryDescription = "The biggest rat in the Sewer brings a little procession wherever it goes. Slip out of its rush and check behind you for the rest of the family."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/rat/giant_rat.tscn"
+BestiaryFrame = Vector3(0.113, 0.429, 1.399)
 Archetype = 4
 BalanceDepth = 13.0
 SpeedScale = 1.1

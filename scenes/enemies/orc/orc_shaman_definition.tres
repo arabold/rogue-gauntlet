@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://tnhc2gxlk3i6"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/orc_shaman.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://bn7bxkk0iqksb" path="res://scenes/enemies/orc/orc_shaman_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -18,6 +19,10 @@ RoamPauseMax = 2.25
 script = ExtResource("definition")
 Id = "orc_shaman"
 DisplayName = "Orc Shaman"
+BestiaryDescription = "When stones begin to fly through the cell block, listen for a sudden quickening of boots. The shaman lends speed to the whole patrol."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/orc/orc_shaman.tscn"
+BestiaryFrame = Vector3(-0.719, 1.336, 3.454)
 Archetype = 6
 BalanceDepth = 8.0
 ThreatLevel = 2.11

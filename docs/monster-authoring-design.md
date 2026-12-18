@@ -31,6 +31,12 @@ Save the definition as a new `.tres` with a unique ID and display name, and choo
 
 Choose the definition's `Archetype` and `BalanceDepth` and let `simulate.py derive` write its stats (see [strength, placement and rewards](#strength-placement-and-rewards)). Use **Project → Tools → Validate monster scene**: it is read-only and reports missing references, capabilities or clips in the Output panel. Then exercise the actor in the [combat harness](combat-harness.md) and on a generated floor, and add it to a pack in a realm's encounter resource (`scenes/levels/encounters/`) to make it appear in play; `simulate.py audit` checks the pack. Save, reopen and spawn two instances to check independent state. Arbitrary live Resource edits are not supported; reinstantiate to apply policy changes.
 
+### Bestiary
+
+Give each definition a unique, stable **Id**. The journal uses it across runs. Set **Bestiary Description** in the Inspector to a short field note about habitat, behavior and a useful tell. The UI derives icons from resistances, so leave numbers and elemental lists out of the prose. Assign a tightly cropped transparent still of the equipped, awake monster to **Bestiary Portrait**. Store it under `scenes/ui/bestiary/portraits/`. Add the definition to **Roster** on [Bestiary](../scenes/ui/bestiary/bestiary_tab.tscn) in encounter order. Forms sharing a definition share an entry.
+
+Set **Bestiary Scene** to the equipped monster scene. For a disguised variant, use the awake form. The preview takes the model from the combat animation player, loops the locomotion tree’s return state and plays the first attack binding after each idle interval. Set **Bestiary Frame** to the center in camera space (X and Y) and orthographic height (Z) in metres. Check both the resting pose and the widest attack in the slot.
+
 ## Independent capabilities and policies
 
 Components execute capabilities; strategies and actions request them; the [shared action gate](combat-system.md#action-ownership) decides whether they may start. Guard and dodge can accompany any action mix. Shared AI, death, UI and navigation code never names a monster: a new behavior is a new strategy, action, condition or component authored on the monsters that use it.

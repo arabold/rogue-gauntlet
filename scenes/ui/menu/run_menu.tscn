@@ -13,7 +13,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/menu/shortcut_button.tscn" id="shortcut"]
 
-[node name="RunMenu" type="Control" node_paths=PackedStringArray("InventoryTab", "NotesTab", "SystemTab", "CloseButton", "BuyTab", "SellTab", "TabStrip", "GoldLabel", "Banner", "PreviousKey", "NextKey", "ActionMenu")]
+[ext_resource type="PackedScene" path="res://scenes/ui/bestiary/bestiary_tab.tscn" id="book"]
+
+[node name="RunMenu" type="Control" node_paths=PackedStringArray("InventoryTab", "NotesTab", "BestiaryTab", "SystemTab", "CloseButton", "BuyTab", "SellTab", "TabStrip", "GoldLabel", "Banner", "PreviousKey", "NextKey", "ActionMenu")]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -25,6 +27,7 @@ grow_vertical = 2
 script = ExtResource("1_script")
 InventoryTab = NodePath("Pages/Inventory")
 NotesTab = NodePath("Pages/Notes")
+BestiaryTab = NodePath("Pages/Bestiary")
 SystemTab = NodePath("Pages/System")
 CloseButton = NodePath("Header/Close")
 BuyTab = NodePath("Pages/Buy")
@@ -59,6 +62,10 @@ visible = false
 layout_mode = 1
 
 [node name="Notes" parent="Pages" instance=ExtResource("9_notes")]
+visible = false
+layout_mode = 1
+
+[node name="Bestiary" parent="Pages" instance=ExtResource("book")]
 visible = false
 layout_mode = 1
 
@@ -109,9 +116,12 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -480.0
-offset_right = 480.0
-offset_bottom = 94.0
+offset_left = -568.0
+offset_top = 8.0
+offset_right = 568.0
+offset_bottom = 102.0
+scale = Vector2(0.82, 0.82)
+pivot_offset = Vector2(568, 0)
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
@@ -140,12 +150,13 @@ current_tab = 0
 clip_tabs = false
 scrolling_enabled = false
 scroll_to_selected = false
-tab_count = 5
+tab_count = 6
 tab_0/title = "Inventory"
 tab_1/title = "Notes"
-tab_2/title = "System"
-tab_3/title = "Buy"
-tab_4/title = "Sell"
+tab_2/title = "Bestiary"
+tab_3/title = "System"
+tab_4/title = "Buy"
+tab_5/title = "Sell"
 
 [node name="RightGap" type="Control" parent="Header/Tabs"]
 custom_minimum_size = Vector2(24, 0)
@@ -167,9 +178,9 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -344.0
+offset_left = -264.0
 offset_top = 26.0
-offset_right = -144.0
+offset_right = -64.0
 offset_bottom = 74.0
 grow_horizontal = 0
 mouse_filter = 2

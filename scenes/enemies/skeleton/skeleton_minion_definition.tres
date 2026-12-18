@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://j2ya7gaspik2"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/skeleton_minion.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://d3gsgerrcnoql" path="res://scenes/enemies/skeleton/skeleton_minion_behavior.tres" id="behavior"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
@@ -8,6 +9,10 @@
 script = ExtResource("definition")
 Id = "skeleton_minion"
 DisplayName = "Skeleton Minion"
+BestiaryDescription = "The Garrison still drills its recruits long after the flesh has gone. This one remembers how to march straight at you. A step to the side is usually more than it bargained for."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/skeleton/skeleton_minion.tscn"
+BestiaryFrame = Vector3(-0.406, 1.049, 2.475)
 Archetype = 1
 BalanceDepth = 2.0
 ThreatLevel = -6.39

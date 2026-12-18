@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c67rdhywc7m1j"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/medusa.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://bsh5sjg2yfbbx" path="res://scenes/enemies/medusa/medusa_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -19,6 +20,10 @@ HitActionDuration = 0.28
 script = ExtResource("definition")
 Id = "medusa"
 DisplayName = "Medusa"
+BestiaryDescription = "In the Cathedral, even the statues seem to avert their eyes. Follow their example when Medusa readies her gaze, however much you’d like to keep an eye on those snakes."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/medusa/medusa.tscn"
+BestiaryFrame = Vector3(-0.031, 1.194, 3.274)
 Archetype = 6
 BalanceDepth = 22.0
 ThreatLevel = 12.0

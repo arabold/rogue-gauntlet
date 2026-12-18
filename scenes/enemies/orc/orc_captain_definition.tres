@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://mko51t0isqxw"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/orc_captain.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://cf4hb5cy4dipn" path="res://scenes/enemies/orc/orc_captain_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -16,6 +17,10 @@ RoamPauseMax = 2.75
 script = ExtResource("definition")
 Id = "orc_captain"
 DisplayName = "Orc Captain"
+BestiaryDescription = "A roar from the Captain puts fire in the bellies of the Prison guard. Get the patrol away from him if you can. That shield alone deserves your full attention."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/orc/orc_captain.tscn"
+BestiaryFrame = Vector3(-0.425, 1.545, 3.938)
 Archetype = 4
 BalanceDepth = 8.0
 ThreatLevel = 11.23

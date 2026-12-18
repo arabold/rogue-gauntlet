@@ -21,6 +21,10 @@ public partial class MainMenu : Control
 	[Export] public Label ContinueCaption { get; set; }
 	[Export] public Button NewRunButton { get; set; }
 	[Export] public Button RunsButton { get; set; }
+	[Export] public Button BestiaryButton { get; set; }
+	[Export] public Control BestiaryScreen { get; set; }
+	[Export] public BestiaryTab Journal { get; set; }
+	[Export] public Button BestiaryBackButton { get; set; }
 	[Export] public Button QuitButton { get; set; }
 
 	[Export] public Control RunsScreen { get; set; }
@@ -53,6 +57,13 @@ public partial class MainMenu : Control
 		ContinueButton.Pressed += () => GameSession.Instance.LoadGame(_latest.SlotId);
 		NewRunButton.Pressed += StartNewRun;
 		RunsButton.Pressed += ShowRuns;
+		BestiaryButton.Pressed += () =>
+		{
+			Show(BestiaryScreen);
+			Journal.Open(null);
+			Journal.FocusDefault();
+		};
+		BestiaryBackButton.Pressed += LeaveBestiary;
 		QuitButton.Pressed += () => GetTree().Quit();
 		RunsBackButton.Pressed += LeaveRuns;
 		foreach (RunCard card in _cards)
@@ -76,11 +87,23 @@ public partial class MainMenu : Control
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (@event.IsActionReleased(Cancel) && RunsScreen.Visible && !ReplaceDialog.Visible)
+		if (@event.IsActionReleased(Cancel) && BestiaryScreen.Visible)
+		{
+			LeaveBestiary();
+			GetViewport().SetInputAsHandled();
+		}
+		else if (@event.IsActionReleased(Cancel) && RunsScreen.Visible && !ReplaceDialog.Visible)
 		{
 			LeaveRuns();
 			GetViewport().SetInputAsHandled();
 		}
+	}
+
+	private void LeaveBestiary()
+	{
+		Journal.Close();
+		Show(TitleScreen);
+		BestiaryButton.GrabFocus();
 	}
 
 	private void ShowTitle()
@@ -187,6 +210,8 @@ public partial class MainMenu : Control
 	{
 		HeroScreen.Close();
 		TitleScreen.Visible = screen == TitleScreen;
+		BestiaryScreen.Visible = screen == BestiaryScreen;
+		if (TitleScreen.Visible) BestiaryButton.Icon = Journal.UnreadIcon;
 		RunsScreen.Visible = screen == RunsScreen;
 	}
 

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://o0xdcnd1rmqk"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/troll.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://d185c8rworueo" path="res://scenes/enemies/troll/troll_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common_guaranteed.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -8,6 +9,10 @@
 script = ExtResource("script")
 Id = "troll"
 DisplayName = "Troll"
+BestiaryDescription = "A low ceiling in the Mines is a blessing until a troll swings sideways. Get clear of the club altogether. A stout guard can buckle under that much timber."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/troll/troll.tscn"
+BestiaryFrame = Vector3(-0.793, 1.441, 3.96)
 Archetype = 4
 BalanceDepth = 18.0
 ThreatLevel = 20.5

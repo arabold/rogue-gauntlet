@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://bg255vim6tvk"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/evil_sorceress.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://ubq4usfc300i" path="res://scenes/enemies/sorceress/evil_sorceress_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -18,6 +19,10 @@ RoamPauseMax = 2.25
 script = ExtResource("definition")
 Id = "evil_sorceress"
 DisplayName = "Evil Sorceress"
+BestiaryDescription = "The vampire’s court likes its Cathedral cold. Sidestep the lance of ice, but think twice before rushing in. The bitterest frost is right beside her."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/sorceress/evil_sorceress.tscn"
+BestiaryFrame = Vector3(-0.775, 1.377, 3.229)
 Archetype = 6
 BalanceDepth = 22.0
 ThreatLevel = 13.08

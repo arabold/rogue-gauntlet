@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://3cusimtd1ato"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/minotaur.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://cy7ghgonw7wvu" path="res://scenes/enemies/minotaur/minotaur_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/enemies/minotaur/minotaur_drop.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -8,6 +9,10 @@
 script = ExtResource("script")
 Id = "minotaur"
 DisplayName = "The Minotaur"
+BestiaryDescription = "There’s a reason the stonework at the far end of the Prison is cracked. Stand with a wall behind you, wait for the horns to drop, then step aside."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/minotaur/minotaur.tscn"
+BestiaryFrame = Vector3(0.131, 1.871, 5.28)
 Archetype = 7
 BalanceDepth = 10.0
 ThreatLevel = 20.41

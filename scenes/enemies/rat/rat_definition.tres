@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c02xs0bf7lkk4"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/rat.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://b8xy5o2r02imt" path="res://scenes/enemies/rat/rat_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -9,6 +10,10 @@
 script = ExtResource("script")
 Id = "rat"
 DisplayName = "Plague Rat"
+BestiaryDescription = "The quartermaster blamed the missing flour on mice. Then something rushed out from under the Garrison sacks and bit clean through his boot. Give the little teeth a wide berth. They carry venom."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/rat/rat.tscn"
+BestiaryFrame = Vector3(0.056, 0.238, 0.774)
 Archetype = 2
 BalanceDepth = 2.0
 ThreatLevel = -6.2

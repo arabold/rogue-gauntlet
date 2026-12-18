@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://djofnldasixuu"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/skeleton_mage.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://clrqhtcfsyyso" path="res://scenes/enemies/skeleton/skeleton_mage_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/enemy_common.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -8,6 +9,10 @@
 script = ExtResource("script")
 Id = "skeleton_mage"
 DisplayName = "Skeleton Mage"
+BestiaryDescription = "The Garrison’s dead march a little taller in this mage’s company. It mends their bones and stokes their fury. Slip past the escort before it gets comfortable."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/skeleton/skeleton_mage.tscn"
+BestiaryFrame = Vector3(-0.181, 1.277, 2.984)
 Archetype = 6
 BalanceDepth = 2.0
 ThreatLevel = -1.05

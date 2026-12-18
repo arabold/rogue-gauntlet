@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://cy87iqbtra5d5"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/gelatinous_cube.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://v1vr4n6l5lv1" path="res://scenes/enemies/gelatinous_cube/gelatinous_cube_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -20,6 +21,10 @@ DyingActionDuration = 1.6
 script = ExtResource("definition")
 Id = "gelatinous_cube"
 DisplayName = "The Gelatinous Cube"
+BestiaryDescription = "The Sewer’s tidiest resident leaves nothing behind but a sticky trail. Even behind a wall you’ll want to keep moving. It can lob a helping of itself right over the top."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn"
+BestiaryFrame = Vector3(0.019, 1.383, 4.854)
 Archetype = 7
 BalanceDepth = 15.0
 SpeedScale = 0.7

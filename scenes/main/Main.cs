@@ -11,6 +11,9 @@ public partial class Main : Node
 	private Tween _deathScreenDelay;
 	private bool _pausedForDeath;
 
+	/// <summary>Records discoveries for real runs, leaving unsaved playtests out of the player's journal.</summary>
+	[Export] public BestiaryObserver Bestiary { get; set; }
+
 	/// <summary>Full-screen effects bound to the player when it spawns. Optional.</summary>
 	[Export] public ScreenEffectsLayer ScreenEffects { get; set; }
 	/// <summary>Optional nearby-world reflection capture, explicitly bound to the spawned hero.</summary>
@@ -43,6 +46,7 @@ public partial class Main : Node
 		}
 
 		var level = GetNode<Level>("Level");
+		Bestiary?.SetPhysicsProcess(GameSession.Instance?.IsGameActive == true);
 		GameSession.Instance?.ConfigureLevel(level);
 		if (LoadingScreen.Instance?.IsCovering == true)
 		{
@@ -79,6 +83,7 @@ public partial class Main : Node
 
 	private void OnPlayerDeath(Player player)
 	{
+		Bestiary?.SetPhysicsProcess(false);
 		if (DeathScreen == null)
 		{
 			return;

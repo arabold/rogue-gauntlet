@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://c1o2n1fgaqk2x"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/spitting_slime.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://ibqkhlm4eskp" path="res://scenes/enemies/slime/spitting_slime_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -17,6 +18,10 @@ HitActionDuration = 0.3
 script = ExtResource("definition")
 Id = "spitting_slime"
 DisplayName = "Spitting Slime"
+BestiaryDescription = "This shy Sewer dweller prefers to lob its supper a little poison from afar. The puddle stays dangerous after the splash, so pick a fresh patch of ground."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/slime/spitting_slime.tscn"
+BestiaryFrame = Vector3(0.025, 0.49, 1.518)
 Archetype = 5
 BalanceDepth = 13.0
 SpeedScale = 0.45

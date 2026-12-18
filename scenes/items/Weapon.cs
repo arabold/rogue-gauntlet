@@ -37,7 +37,7 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	private static readonly Dictionary<DamageElement, Texture2D> DamageBadges = [];
 
 	/// <summary>Loads each element's badge once; null for physical.</summary>
-	private static Texture2D DamageBadge(DamageElement element)
+	internal static Texture2D DamageBadge(DamageElement element)
 	{
 		if (DamageBadges.TryGetValue(element, out Texture2D badge)) return badge;
 		string path = element switch

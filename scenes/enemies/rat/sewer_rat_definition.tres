@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://b2mrkvbwgovkc"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/sewer_rat.png" id="portrait"]
 [ext_resource type="Resource" uid="uid://dmnxixyyybmhd" path="res://scenes/enemies/rat/sewer_rat_behavior.tres" id="behavior"]
 [ext_resource type="Resource" path="res://scenes/items/loot/drops/beast.tres" id="loot"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="script"]
@@ -8,6 +9,10 @@
 script = ExtResource("script")
 Id = "sewer_rat"
 DisplayName = "Sewer Rat"
+BestiaryDescription = "The Sewer runs thick with cousins of the Garrison rat. One wet nose at the mouth of a pipe usually means a whole pack is about to come pouring out."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/rat/sewer_rat.tscn"
+BestiaryFrame = Vector3(0.056, 0.238, 0.774)
 Archetype = 2
 BalanceDepth = 13.0
 ThreatLevel = 1.58

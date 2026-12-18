@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://cab6xvmkn5xfw"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/imp_summoned.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://d25c0alckkqhd" path="res://scenes/enemies/demon/imp_summoned_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -18,6 +19,10 @@ DyingActionDuration = 1.0
 script = ExtResource("definition")
 Id = "imp_summoned"
 DisplayName = "Summoned Imp"
+BestiaryDescription = "These scraps of mischief answer the Horned Demon’s call in the Sanctum. Keep the great blade in sight while you swat them away. They’re bound to their master."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/demon/imp_summoned.tscn"
+BestiaryFrame = Vector3(0.081, 0.696, 1.935)
 MaxHealth = 12.0
 MoveSpeed = 5.0
 FireResistance = 0.5

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="MonsterDefinition" format=3 uid="uid://bykd5jnkcmtvj"]
 
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/chest_mimic.png" id="portrait"]
 [ext_resource type="Script" uid="uid://ct7oj3p7ppsoa" path="res://scenes/enemies/EnemyBehaviorProfile.cs" id="behavior"]
 [ext_resource type="Resource" uid="uid://ceab3l57udy0w" path="res://scenes/enemies/mimic/chest_mimic_combat.tres" id="combat"]
 [ext_resource type="Script" uid="uid://dj8y4gu681bq" path="res://scenes/enemies/MonsterDefinition.cs" id="definition"]
@@ -20,6 +21,10 @@ DyingActionDuration = 1.5
 script = ExtResource("definition")
 Id = "chest_mimic"
 DisplayName = "Mimic"
+BestiaryDescription = "From the Prison onward, some treasure chests grow impatient if you take too long to open them. A cautious tap from a distance may spare you a very nasty bite."
+BestiaryPortrait = ExtResource("portrait")
+BestiaryScene = "res://scenes/enemies/mimic/chest_mimic.tscn"
+BestiaryFrame = Vector3(0.0, 0.898, 2.667)
 Archetype = 4
 BalanceDepth = 8.0
 SpeedScale = 0.75
