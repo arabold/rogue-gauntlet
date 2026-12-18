@@ -435,6 +435,7 @@ public partial class MapGenerator : Node3D
 		var islandFloor = CurrentProfile?.Basin?.IslandFloor;
 		var floorLibrary = FloorGridMap.MeshLibrary;
 		var islandItemIds = islandFloor is { Large.Count: > 0 } ? new Dictionary<string, int>() : null;
+		var shore = islandItemIds != null ? ShoreCorridors() : null;
 		for (int x = 0; x < Map.Width; x++)
 		{
 			for (int z = 0; z < Map.Height; z++)
@@ -443,7 +444,7 @@ public partial class MapGenerator : Node3D
 				if ((Map.IsCorridor(x, z) || Map.IsConnector(x, z)) && FloorGridMap.GetCellItem(position) < 0)
 				{
 					int tileIndex;
-					if (Map.IsOpenGround(x, z) && islandItemIds != null)
+					if (shore?.Contains(new Vector2I(x, z)) == true)
 					{
 						string itemName = Weighted.Pick(islandFloor.Large, _random.Decoration);
 						if (!islandItemIds.TryGetValue(itemName, out tileIndex))
