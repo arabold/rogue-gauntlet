@@ -84,6 +84,14 @@
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/gargoyle.png" id="gargoyle_portrait"]
 [ext_resource type="Resource" uid="uid://u0chnu56hs8l" path="res://scenes/enemies/undead/wraith_definition.tres" id="wraith"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/wraith.png" id="wraith_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_zealot_definition.tres" id="cultist_zealot"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/cultist_zealot.png" id="cultist_zealot_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_bulwark_definition.tres" id="cultist_bulwark"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/cultist_bulwark.png" id="cultist_bulwark_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_arcanist_definition.tres" id="cultist_arcanist"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/cultist_arcanist.png" id="cultist_arcanist_portrait"]
+[ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_definition.tres" id="werewolf"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/werewolf.png" id="werewolf_portrait"]
 [ext_resource type="Resource" uid="uid://bpfa7ixsghn71" path="res://scenes/enemies/vampire_overlord/vampire_overlord_definition.tres" id="vampire_overlord"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/vampire_overlord.png" id="vampire_overlord_portrait"]
 [ext_resource type="Resource" uid="uid://dtarli5exe7wc" path="res://scenes/enemies/demon/imp_definition.tres" id="imp"]
@@ -474,6 +482,42 @@ Scene = "res://scenes/enemies/undead/wraith.tscn"
 Frame = Vector3(0.05, 1.542, 3.036)
 metadata/_custom_type_script = ExtResource("entry")
 
+[sub_resource type="Resource" id="cultist_zealot_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("cultist_zealot")
+Description = "The Cathedral’s hooded faithful crowd the nave with gilded maces raised. They rush in together and swing wide, so keep their robes in front of you."
+Portrait = ExtResource("cultist_zealot_portrait")
+Scene = "res://scenes/enemies/cultist/cultist_zealot.tscn"
+Frame = Vector3(-0.267, 1.017, 2.358)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="cultist_bulwark_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("cultist_bulwark")
+Description = "Behind a tall iron tower shield, this Cathedral zealot waits for a careless swing. Heavy blows break its guard; light ones only invite a morning star in return."
+Portrait = ExtResource("cultist_bulwark_portrait")
+Scene = "res://scenes/enemies/cultist/cultist_bulwark.tscn"
+Frame = Vector3(-0.019, 1.017, 2.392)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="cultist_arcanist_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("cultist_arcanist")
+Description = "At the back of a Cathedral coven, a horned staff crackles while the others close in. Step aside when the slow orb of lightning drifts your way, and drop the caster before it hardens its allies’ robes."
+Portrait = ExtResource("cultist_arcanist_portrait")
+Scene = "res://scenes/enemies/cultist/cultist_arcanist.tscn"
+Frame = Vector3(-0.388, 1.017, 2.358)
+metadata/_custom_type_script = ExtResource("entry")
+
+[sub_resource type="Resource" id="werewolf_entry"]
+script = ExtResource("entry")
+Monster = ExtResource("werewolf")
+Description = "Deep in the Cathedral, a towering beast stalks the aisles alone. When it crouches low, step off its line—it clears half a hall in a single pounce before tearing in with heavy claws."
+Portrait = ExtResource("werewolf_portrait")
+Scene = "res://scenes/enemies/werewolf/werewolf.tscn"
+Frame = Vector3(0.032, 1.437, 3.483)
+metadata/_custom_type_script = ExtResource("entry")
+
 [sub_resource type="Resource" id="vampire_overlord_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("vampire_overlord")
@@ -530,5 +574,5 @@ metadata/_custom_type_script = ExtResource("entry")
 
 [resource]
 script = ExtResource("roster")
-Entries = Array[ExtResource("entry")]([SubResource("skeleton_minion_entry"), SubResource("skeleton_warrior_entry"), SubResource("skeleton_crossbow_entry"), SubResource("skeleton_mage_entry"), SubResource("ghoul_entry"), SubResource("zombie_walker_entry"), SubResource("rat_entry"), SubResource("spiderling_entry"), SubResource("giant_spider_entry"), SubResource("forsaken_warden_entry"), SubResource("giant_bat_entry"), SubResource("nymph_entry"), SubResource("orc_warrior_entry"), SubResource("orc_spearman_entry"), SubResource("orc_shaman_entry"), SubResource("orc_captain_entry"), SubResource("ghost_entry"), SubResource("minotaur_entry"), SubResource("sewer_rat_entry"), SubResource("acid_blob_entry"), SubResource("lichen_entry"), SubResource("giant_rat_entry"), SubResource("spitting_slime_entry"), SubResource("snake_entry"), SubResource("sewer_tentacle_entry"), SubResource("gelatinous_cube_entry"), SubResource("troll_entry"), SubResource("soldier_ant_entry"), SubResource("black_ant_entry"), SubResource("rattlesnake_entry"), SubResource("kobold_entry"), SubResource("kobold_foreman_entry"), SubResource("kobold_shaman_entry"), SubResource("kobold_slinger_entry"), SubResource("leprechaun_entry"), SubResource("stone_golem_entry"), SubResource("medusa_entry"), SubResource("snake_summoned_entry"), SubResource("evil_sorceress_entry"), SubResource("vigil_eye_entry"), SubResource("gargoyle_entry"), SubResource("wraith_entry"), SubResource("vampire_overlord_entry"), SubResource("imp_entry"), SubResource("succubus_entry"), SubResource("imp_summoned_entry"), SubResource("demon_entry"), SubResource("chest_mimic_entry")])
+Entries = Array[ExtResource("entry")]([SubResource("skeleton_minion_entry"), SubResource("skeleton_warrior_entry"), SubResource("skeleton_crossbow_entry"), SubResource("skeleton_mage_entry"), SubResource("ghoul_entry"), SubResource("zombie_walker_entry"), SubResource("rat_entry"), SubResource("spiderling_entry"), SubResource("giant_spider_entry"), SubResource("forsaken_warden_entry"), SubResource("giant_bat_entry"), SubResource("nymph_entry"), SubResource("orc_warrior_entry"), SubResource("orc_spearman_entry"), SubResource("orc_shaman_entry"), SubResource("orc_captain_entry"), SubResource("ghost_entry"), SubResource("minotaur_entry"), SubResource("sewer_rat_entry"), SubResource("acid_blob_entry"), SubResource("lichen_entry"), SubResource("giant_rat_entry"), SubResource("spitting_slime_entry"), SubResource("snake_entry"), SubResource("sewer_tentacle_entry"), SubResource("gelatinous_cube_entry"), SubResource("troll_entry"), SubResource("soldier_ant_entry"), SubResource("black_ant_entry"), SubResource("rattlesnake_entry"), SubResource("kobold_entry"), SubResource("kobold_foreman_entry"), SubResource("kobold_shaman_entry"), SubResource("kobold_slinger_entry"), SubResource("leprechaun_entry"), SubResource("stone_golem_entry"), SubResource("medusa_entry"), SubResource("snake_summoned_entry"), SubResource("evil_sorceress_entry"), SubResource("vigil_eye_entry"), SubResource("gargoyle_entry"), SubResource("wraith_entry"), SubResource("cultist_zealot_entry"), SubResource("cultist_bulwark_entry"), SubResource("cultist_arcanist_entry"), SubResource("werewolf_entry"), SubResource("vampire_overlord_entry"), SubResource("imp_entry"), SubResource("succubus_entry"), SubResource("imp_summoned_entry"), SubResource("demon_entry"), SubResource("chest_mimic_entry")])
 metadata/_custom_type_script = ExtResource("roster")

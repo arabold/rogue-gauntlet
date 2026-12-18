@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AttackAnimationProfile" format=3]
+
+[ext_resource type="Script" uid="uid://dbpmhvkb54j6i" path="res://scenes/attacks/AttackAnimationBinding.cs" id="binding"]
+[ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("binding")
+Style = &"staff.cast"
+Clip = &"Spellcast_Shoot"
+WindUpClip = &"Spellcast_Raise"
+ContactStart = 0.55
+ContactEnd = 0.72
+
+[sub_resource type="Resource" id="ward"]
+script = ExtResource("binding")
+Style = &"staff.ward"
+Clip = &"Spellcast_Summon"
+ContactStart = 0.45
+ContactEnd = 0.6
+
+[resource]
+script = ExtResource("profile")
+Bindings = [SubResource("cast"), SubResource("ward")]

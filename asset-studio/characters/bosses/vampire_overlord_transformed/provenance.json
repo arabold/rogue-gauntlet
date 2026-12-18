@@ -78,9 +78,9 @@
         12
       ]
     },
-    "notes": "Sealed the Tripo part boundaries, joined compatible triangles into quads, and packed the matte palette. The body uses fitted KayKit Large joints and baked poses. The independent upper-back wings carry continuous membranes with a thickness-aligned rib palette. Repaired both hands to five digits, each with its own claw control.",
+    "notes": "Sealed the Tripo part boundaries, joined compatible triangles into quads, and packed the matte palette. The body uses fitted KayKit Large joints and baked poses. The independent upper-back wings carry continuous membranes with a thickness-aligned rib palette. Rebuilt both hands in Blender with clean faceted palms, five splayed clawed digits per hand, clean palette UVs, and symmetric claw bone alignment and weights. Cleaned face skin/mouth UVs and added symmetric low-poly dark eyebrows and dark-rimmed crimson eyes.",
     "bones": 52,
-    "triangles": 21208,
+    "triangles": 21014,
     "palette_size": [
       1024,
       512

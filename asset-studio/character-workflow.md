@@ -4,7 +4,7 @@ Use this workflow for new enemies, helmets, body armor, and future heroes. The [
 
 ## Approve the design and turnaround
 
-1. Gather actual KayKit game assets of similar proportions and complexity, the project's art direction, and the subject brief. Use their silhouette, facet size, construction and palette as references for an original design. Approve the concept before reconstructing it.
+1. Gather actual KayKit game assets of similar proportions and complexity, the project's art direction, and the subject brief. For regular-sized humanoids, anchor proportions directly to an actual rendered KayKit hero (`assets/custom-heroes/knight.glb` or `mage.glb`, or `characters/heroes/knight/reference.png`) rather than previously generated concept art, and verify the draft side-by-side against a hero at matching standing height (~45% head height, ~1.3× head-to-torso width, ~55% chin/collar line) before generating a turnaround or reconstructing. Use their silhouette, facet size, construction and palette as references for an original design. Approve the concept before reconstructing it.
 2. Create aligned orthographic front, left, back, and right views of the same design. Match pose, scale, framing, and asymmetric details across views. Use empty hands for a character whose weapon comes from the game. Inspect the four views together, then split them into clean individual inputs in the order the reconstruction job expects.
 3. Save the selected concept, turnaround and exact prompts with the source. Use the [shared style prompt](prompts/stylized-fantasy.txt) as input and keep subject-specific decisions beside the asset.
 

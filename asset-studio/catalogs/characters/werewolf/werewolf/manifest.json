@@ -1,0 +1,13 @@
+{
+  "key": "werewolf/werewolf",
+  "inputs": "f1a2e6b13e0f72590f79211117f35b7beea7dfeb6e9ad63611229ab7d8f1889f",
+  "files": {
+    "model.glb": "cd986d6dda03e9bac1d84dd6766e5f2ce70ae58f7c99cf62e703a6e013ebded7",
+    "lineup.png": "55c5cf6b469ac88a336c903aeea03724d3b973640c1eb04a4ce8a518df236c6a",
+    "lineup.gif": "b3ec47d054a660d149e3db2c7a1725882134bad92bfad26fd441014dedbf51c5",
+    "asset.json": "8d18d7418f1e5bcd22b5c2e97b6330fc2da38971e7a1d96e24170eb93228d733"
+  },
+  "metadata": {
+    "engine_import_verified": true
+  }
+}
