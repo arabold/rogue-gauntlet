@@ -130,16 +130,114 @@ public class RunLifecycleTest
 
 		menu.HeroScreen.StartButton.EmitSignal(BaseButton.SignalName.Pressed);
 		AssertBool(menu.RunsScreen.Visible).IsTrue();
-		AssertString(menu.RunsTitle.Text).IsEqual("Replace a Run");
+		AssertString(menu.RunsScreen.Title).IsEqual("Replace a Run");
 		AssertBool(GameSession.Instance.IsGameActive).IsFalse();
 
 		// Choosing a run only asks; backing out of the choice returns to the hero.
 		menu.CardRow.GetChild<RunCard>(0).EmitSignal(BaseButton.SignalName.Pressed);
 		AssertBool(menu.ReplaceDialog.Visible).IsTrue();
 		AssertBool(GameSession.Instance.IsGameActive).IsFalse();
-		menu.ReplaceDialog.Hide();
-		menu.RunsBackButton.EmitSignal(BaseButton.SignalName.Pressed);
+		// Cancel answers the dialog first, then leaves the page.
+		var cancel = new InputEventAction { Action = "ui_cancel", Pressed = false };
+		menu.GetViewport().PushInput(cancel);
+		AssertBool(!menu.ReplaceDialog.Visible && menu.RunsScreen.Visible).IsTrue();
+		menu.GetViewport().PushInput(cancel);
 		AssertBool(menu.HeroScreen.Visible).IsTrue();
+	}
+
+	/// <summary>The disguised chest is visible on the level, but only waking it reveals the creature.</summary>
+	[TestCase]
+	public async Task DisguisedMimicOnlyEntersTheJournalAfterWakingInView()
+	{
+		using var saves = new ScratchSaves();
+		GameSession.Instance.BeginRun(Slot, "barbarian", Seed);
+		using ISceneRunner runner = TestFactories.LoadScene(MainScene);
+		var main = (Main)runner.Scene();
+		var level = main.GetNode<Level>("Level");
+		var hero = (Player)main.GetTree().GetFirstNodeInGroup("player");
+		var mimic = TestFactories.SpawnCombatMonster(level, hero.GlobalPosition + Vector3.Right,
+			"JournalMimic", "res://scenes/enemies/mimic/chest_mimic.tscn");
+		await TestFactories.AwaitPhysicsFrames(runner, 18);
+		var journal = BestiaryProgress.Current;
+		AssertBool(journal.HasSeen(mimic.Definition.Id)).IsFalse();
+		mimic.AmbushComponent.Wake(hero);
+		await TestFactories.AwaitPhysicsUntil(runner, () => journal.IsUnread(mimic.Definition.Id), 2);
+		var menu = main.GetNode<RunMenu>("RunMenu");
+		menu.Open(hero, RunMenuPage.Bestiary);
+		var tab = menu.BestiaryTab;
+		tab.Preview.IdleSeconds = 2;
+		int index = tab.Entries.ToList().FindIndex(entry => entry.Monster.Id == mimic.Definition.Id);
+		tab.Grid.GetChild<BestiarySlot>(index).Button.GrabFocus();
+		await TestFactories.AwaitPhysicsUntil(runner, () => tab.Preview.Active, 1);
+		AssertInt(tab.Scroll.ScrollVertical).IsGreater(0);
+		AssertString(tab.Heading.Text).IsEqual(mimic.Definition.DisplayName);
+		var clip = tab.Preview.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().Single();
+		string idle = clip.AssignedAnimation;
+		AssertBool(clip.IsPlaying()).IsTrue();
+		// The bite poses on the attack clock, as in combat, then the idle resumes.
+		await TestFactories.AwaitPhysicsUntil(runner, () => clip.AssignedAnimation != idle, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => clip.IsPlaying() && clip.AssignedAnimation == idle, 3);
+		AssertBool(journal.IsUnread(mimic.Definition.Id)).IsFalse();
+		menu.Close();
+		AssertBool(tab.Preview.Active || tab.Entries.Count > 0).IsFalse();
+	}
+
+	/// <summary>Discovery survives a fresh journal load. Only a deliberate, sustained selection clears a star.</summary>
+	[TestCase]
+	public async Task BestiaryWorksWithoutASlotAndRemembersWhatWasRead()
+	{
+		using var saves = new ScratchSaves();
+		var progress = BestiaryProgress.Current;
+		progress.Discover("skeleton_minion");
+		string path = BestiaryProgress.FilePath;
+		AssertBool(new BestiaryProgress(path).IsUnread("skeleton_minion")).IsTrue();
+		using ISceneRunner runner = TestFactories.LoadScene("res://scenes/menu/main_menu.tscn");
+		var menu = (MainMenu)runner.Scene();
+		await TestFactories.AwaitPhysicsFrames(runner);
+		AssertObject(menu.BestiaryButton.Icon).IsNotNull();
+		menu.BestiaryButton.EmitSignal(BaseButton.SignalName.Pressed);
+		var tab = menu.Journal;
+		await TestFactories.AwaitPhysicsFrames(runner, 65);
+		AssertBool(progress.IsUnread("skeleton_minion")).IsTrue();
+		AssertBool(tab.Preview.Active).IsTrue();
+		var viewport = tab.GetViewport();
+		viewport.PushInput(new InputEventKey { PhysicalKeycode = Key.Right, Pressed = true });
+		viewport.PushInput(new InputEventKey { PhysicalKeycode = Key.Right, Pressed = false });
+		AssertString(tab.Heading.Text).IsEqual("Unknown creature");
+		AssertInt(tab.Matchups.GetChildCount()).IsEqual(0);
+		AssertBool(tab.Preview.Active).IsFalse();
+		viewport.PushInput(new InputEventJoypadButton { ButtonIndex = JoyButton.DpadLeft, Pressed = true });
+		viewport.PushInput(new InputEventJoypadButton { ButtonIndex = JoyButton.DpadLeft, Pressed = false });
+		AssertString(tab.Heading.Text).IsEqual("Skeleton Minion");
+		AssertBool(tab.Matchups.GetChildren().OfType<TextureRect>().Any(icon => icon.Texture != null)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !progress.IsUnread("skeleton_minion"), 2);
+		for (int row = 0; row < 4; row++)
+		{
+			viewport.PushInput(new InputEventKey { PhysicalKeycode = Key.Down, Pressed = true });
+			viewport.PushInput(new InputEventKey { PhysicalKeycode = Key.Down, Pressed = false });
+		}
+		await TestFactories.AwaitPhysicsFrames(runner);
+		AssertInt(tab.Scroll.ScrollVertical).IsGreater(0);
+		AssertString(tab.Heading.Text).IsEqual("Unknown creature");
+		menu.BestiaryScreen.BackButton.EmitSignal(BaseButton.SignalName.Pressed);
+		AssertBool(menu.TitleScreen.Visible && menu.BestiaryButton.Icon == null).IsTrue();
+		var reopened = new BestiaryProgress(path);
+		reopened.Discover("skeleton_minion");
+		AssertBool(reopened.HasSeen("skeleton_minion") && !reopened.IsUnread("skeleton_minion")).IsTrue();
+		AssertBool(SaveService.ListSlots().Any(slot => slot.HasSave)).IsFalse();
+	}
+
+	/// <summary>A damaged journal is kept aside for recovery, and a new one records sightings again.</summary>
+	[TestCase]
+	public void DamagedJournalIsKeptAsideAndReplaced()
+	{
+		using var saves = new ScratchSaves();
+		string file = ProjectSettings.GlobalizePath(BestiaryProgress.FilePath);
+		Directory.CreateDirectory(Path.GetDirectoryName(file));
+		File.WriteAllText(file, "{ \"rat\": tru");
+		new BestiaryProgress(BestiaryProgress.FilePath).Discover("rat");
+		AssertBool(new BestiaryProgress(BestiaryProgress.FilePath).IsUnread("rat")).IsTrue();
+		AssertString(File.ReadAllText(file + ".corrupt")).IsEqual("{ \"rat\": tru");
 	}
 
 	/// <summary>Points saves at a scratch folder, then ends any run and removes the folder, so no state leaks into later suites.</summary>

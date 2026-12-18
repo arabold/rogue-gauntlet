@@ -162,6 +162,38 @@ public class EquipmentRequirementTest
 		}
 	}
 
+	[TestCase]
+	public void AttributeReadoutMatchesEquipmentRequirementRounding()
+	{
+		var readout = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/ui/menu/attribute_readout.tscn").Instantiate<AttributeReadout>());
+		var stats = new PlayerStats { BaseDexterity = 20.6f };
+		var dagger = Create<Weapon>("res://scenes/items/weapons/dagger.tres");
+
+		readout.Display(stats.BaseDexterity, stats.Dexterity);
+		AssertString(readout.ValueLabel.Text).IsEqual("20");
+		AssertInt(stats.AttributePoints(StatType.Dexterity)).IsEqual(20);
+		dagger.RequiredDexterity = 20;
+		AssertBool(stats.MeetsRequirements(dagger)).IsTrue();
+		dagger.RequiredDexterity = 21;
+		AssertBool(stats.MeetsRequirements(dagger)).IsFalse();
+
+		// Accumulated fractional growth just shy of 21 counts and displays as 21.
+		stats.BaseDexterity = 21f - 1e-5f;
+		readout.Display(stats.BaseDexterity, stats.Dexterity);
+		AssertString(readout.ValueLabel.Text).IsEqual("21");
+		AssertInt(stats.AttributePoints(StatType.Dexterity)).IsEqual(21);
+		AssertBool(stats.MeetsRequirements(dagger)).IsTrue();
+
+		// A +1 ring lifts 20.6 to 21.6: UI shows 21 (+1) and the 21 DEX requirement is met.
+		stats.BaseDexterity = 20.6f;
+		stats.AddModifiers(new object(), [new StatModifier { Stat = StatType.Dexterity, Op = ModifierOp.Flat, Value = 1 }]);
+		readout.Display(stats.BaseDexterity, stats.Dexterity);
+		AssertString(readout.ValueLabel.Text).IsEqual("21");
+		AssertString(readout.BonusLabel.Text).IsEqual("(+1)");
+		AssertBool(stats.MeetsRequirements(dagger)).IsTrue();
+	}
+
 	private static void Equip(Player player, EquipableItem item, EquipmentSlot slot)
 	{
 		AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();

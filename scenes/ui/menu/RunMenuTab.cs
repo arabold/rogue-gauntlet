@@ -21,6 +21,8 @@ public abstract partial class RunMenuTab : Control
 	/// navigate until then.
 	/// </summary>
 	[Signal] public delegate void ChoiceRequestedEventHandler(Control anchor, string label, StringName[] actions);
+	/// <summary><see cref="TabIcon"/> changed; the host redraws it.</summary>
+	[Signal] public delegate void IconChangedEventHandler();
 
 	/// <summary>
 	/// The z index the whole menu takes while this tab shows. The HUD's message feed draws at 20, over the menu; a tab
@@ -32,6 +34,8 @@ public abstract partial class RunMenuTab : Control
 
 	protected Player Player { get; private set; }
 	public virtual IEnumerable<MenuPrompt> Prompts => [];
+	/// <summary>An icon beside the tab's title, such as an unread marker; null for none.</summary>
+	public virtual Texture2D TabIcon => null;
 
 	private readonly List<Action> _unwatch = [];
 

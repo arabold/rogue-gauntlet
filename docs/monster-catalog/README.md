@@ -66,15 +66,20 @@ The Stone Golem guards the Mines' last floor and bat roosts are the realm's nest
 
 ## Cathedral, depths 21–23
 
-The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimics yet: Medusa, the Vigil Eye, wraiths and the Evil Sorceress are its own packs so far, and the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
+The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimics yet: Medusa, the Vigil Eye, wraiths, Gargoyles, Evil Sorceresses, the Cathedral cultists and the Werewolf are its own packs so far, and the rest of each floor's budget goes to every earlier realm's returning monsters until the rest of its [planned cast](../specs/realm-monster-roster-plan.md) lands.
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–23, at most one a floor |
 | [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; bites, pays no rewards and leaves with her | Only through Medusa |
+| [Gargoyle](../../scenes/enemies/gargoyle/gargoyle_definition.tres) | Roaming or disguised among statues, wakes its formation together | From depth 22 through the Sanctum |
 | [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Depths 22–23 |
 | [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; hitting it in melee paralyzes the hero for 2 s | Depths 21–23 |
 | [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 22; favors rooms tagged `crypt` |
+| [Cultist Zealot](../../scenes/enemies/cultist/cultist_zealot_definition.tres) | Standard melee cultist with a gilded mace: closes in with chops and wide sweeps | Pairs and patrols from depth 21 |
+| [Cultist Bulwark](../../scenes/enemies/cultist/cultist_bulwark_definition.tres) | Elite shield-bearer with a morning star and iron tower shield: guards and parries incoming swings and answers with a riposte or shield bash | Cathedral patrols and covens from depth 21 |
+| [Cultist Arcanist](../../scenes/enemies/cultist/cultist_arcanist_definition.tres) | Caster with a horned staff: hurls traveling lightning orbs at range or up close, and bolsters allies with an iron ward | Cathedral patrols and covens from depth 21 |
+| [Werewolf](../../scenes/enemies/werewolf/werewolf_definition.tres) | Elite brute: closes across half a hall with a pounce dash before tearing in with claw swipes and an uninterruptible rending smash | Alone from depth 22, at most one a floor |
 | [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: keeps his distance casting fireballs; at half health purple smoke covers his change to a winged form that also swoops in for a bite, flies back and casts Flash Freeze up close | Depth 23 |
 
 ## Sanctum, depths 24–25

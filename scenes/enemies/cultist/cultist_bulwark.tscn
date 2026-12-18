@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://cr1wntvwojd3k" path="res://assets/custom-monsters/cultist/cultist.glb" id="2_glb"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_bulwark_animation.tres" id="attack_animation_profile"]
+[ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Script" uid="uid://n0br051k4t7s" path="res://scenes/enemies/EnemyDefenseController.cs" id="defense_controller_script"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_bulwark_definition.tres" id="definition"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_bulwark_guard.tres" id="guard_definition"]
+[ext_resource type="Script" uid="uid://bw2ttraept3oh" path="res://scenes/combat/GuardComponent.cs" id="guard_script"]
+[ext_resource type="PackedScene" uid="uid://dl1uw3xnwqbvd" path="res://scenes/items/weapons/mace/morning_star_iron.tscn" id="held_0"]
+[ext_resource type="PackedScene" uid="uid://bq1v5rwmr2tc1" path="res://scenes/items/armor/shield/shield_iron_tower.tscn" id="held_1"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://d3ruwafthjb1y" path="res://scenes/enemies/locomotion/humanoid_walk_locomotion.tres" id="locomotion"]
+[ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_bulwark_poise.tres" id="poise_definition"]
+[ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+
+[sub_resource type="CapsuleShape3D" id="cap_hurt"]
+radius = 0.65
+height = 2.24
+
+[sub_resource type="CapsuleShape3D" id="cap_body"]
+radius = 0.48
+height = 2.16
+
+[node name="CultistBulwark" node_paths=PackedStringArray("GuardComponent", "DefenseController") instance=ExtResource("1_base")]
+Definition = ExtResource("definition")
+GuardComponent = NodePath("GuardComponent")
+DefenseController = NodePath("EnemyDefenseController")
+
+[node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
+
+[node name="CultistBody" parent="Pivot/Model/CultistRig/Skeleton3D" index="0"]
+layers = 8
+
+[node name="WeaponHand" type="BoneAttachment3D" parent="Pivot/Model/CultistRig/Skeleton3D"]
+bone_name = "handslot.r"
+
+[node name="Grip" type="Node3D" parent="Pivot/Model/CultistRig/Skeleton3D/WeaponHand"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.033309, 0)
+
+[node name="MorningStar" parent="Pivot/Model/CultistRig/Skeleton3D/WeaponHand/Grip" instance=ExtResource("held_0")]
+
+[node name="Item" parent="Pivot/Model/CultistRig/Skeleton3D/WeaponHand/Grip/MorningStar/Model"]
+layers = 8
+
+[node name="ShieldHand" type="BoneAttachment3D" parent="Pivot/Model/CultistRig/Skeleton3D"]
+bone_name = "handslot.l"
+
+[node name="Grip" type="Node3D" parent="Pivot/Model/CultistRig/Skeleton3D/ShieldHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.017012, 0.155885)
+
+[node name="Shield" parent="Pivot/Model/CultistRig/Skeleton3D/ShieldHand/Grip" instance=ExtResource("held_1")]
+
+[node name="Item" parent="Pivot/Model/CultistRig/Skeleton3D/ShieldHand/Grip/Shield/Model"]
+layers = 8
+
+[node name="AnimationTree" parent="EnemyBehaviorComponent"]
+tree_root = ExtResource("locomotion")
+
+[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../PoiseComponent")
+position = Vector3(0, 1.12, 0)
+
+[node name="CollisionShape3D" parent="HurtBoxComponent"]
+shape = SubResource("cap_hurt")
+
+[node name="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
+shape = SubResource("cap_body")
+
+[node name="CombatAnimationComponent" parent="."]
+Profile = ExtResource("attack_animation_profile")
+
+[node name="ActorActionGateComponent" parent="."]
+AnimationProfile = ExtResource("defense_animation")
+
+[node name="PoiseComponent" type="Node" parent="." node_paths=PackedStringArray("ActionGate")]
+script = ExtResource("poise_script")
+Definition = ExtResource("poise_definition")
+ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="GuardComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent", "Actor", "MovementComponent", "ActionGate")]
+script = ExtResource("guard_script")
+AnimationComponent = NodePath("../CombatAnimationComponent")
+Actor = NodePath("..")
+MovementComponent = NodePath("../MovementComponent")
+ActionGate = NodePath("../ActorActionGateComponent")
+GuardDef = ExtResource("guard_definition")
+
+[node name="EnemyDefenseController" type="Node" parent="." node_paths=PackedStringArray("Enemy", "GuardComponent")]
+script = ExtResource("defense_controller_script")
+Enemy = NodePath("..")
+GuardComponent = NodePath("../GuardComponent")
+
+[node name="Nameplate" parent="."]
+position = Vector3(0, 2.65, 0)
+
+[node name="FloatingHealthBar" parent="Nameplate" node_paths=PackedStringArray("Poise")]
+Poise = NodePath("../../PoiseComponent")
+
+[node name="AttackController" parent="." node_paths=PackedStringArray("BakedWeapon")]
+BakedWeapon = NodePath("../Pivot/Model/CultistRig/Skeleton3D/WeaponHand/Grip/MorningStar")
+
+[node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
+Movement = NodePath("../MovementComponent")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
+NaturalLocomotionSpeed = 2.4
+
+[editable path="Pivot/Model"]
+[editable path="Pivot/Model/CultistRig/Skeleton3D/WeaponHand/Grip/MorningStar"]
+[editable path="Pivot/Model/CultistRig/Skeleton3D/WeaponHand/Grip/MorningStar/Model"]
+[editable path="Pivot/Model/CultistRig/Skeleton3D/ShieldHand/Grip/Shield"]
+[editable path="Pivot/Model/CultistRig/Skeleton3D/ShieldHand/Grip/Shield/Model"]

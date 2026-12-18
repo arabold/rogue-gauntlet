@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://nqiggp7r6627" path="res://scenes/magic/shared/targeted_spell.tscn" id="base"]
+[ext_resource type="Resource" path="res://scenes/enemies/cultist/cultist_lightning_orb_combat.tres" id="definition"]
+[ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_ball.tscn" id="visual"]
+
+[node name="CultistLightningOrbSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
+Definition = ExtResource("definition")
+VisualScene = ExtResource("visual")
+VisualRoot = NodePath("Visuals")
+
+[node name="Visuals" type="Node3D" parent="."]
+top_level = true
