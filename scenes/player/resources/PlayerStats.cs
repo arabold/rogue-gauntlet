@@ -8,6 +8,16 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	// that registered them so each source can be reversed cleanly without float drift.
 	// Hand-local entries are a weapon's attack stats, which count only for attacks made with that weapon.
 	private readonly StatModifierLedger _modifiers = new();
+	private bool _suppressChanged;
+
+	public override void SetValue<T>(ref T field, T value)
+	{
+		if (!EqualityComparer<T>.Default.Equals(field, value))
+		{
+			field = value;
+			if (!_suppressChanged) EmitChanged();
+		}
+	}
 
 	/// <summary>Registers a single modifier under <paramref name="source"/>.</summary>
 	public void AddModifier(object source, StatModifier modifier)
@@ -131,11 +141,18 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	public float Intelligence => ResolveStat(StatType.Intelligence, BaseIntelligence);
 
 	/// <summary>
+	/// Whole points of an attribute, rounded down with a small float tolerance so accumulated fractional growth never
+	/// falls just short of a whole point. Shared by <see cref="AttributePoints"/> and UI readouts so displayed values
+	/// and item requirements always agree.
+	/// </summary>
+	public static int WholeAttribute(float value) => Mathf.FloorToInt(value + 1e-4f);
+
+	/// <summary>
 	/// <paramref name="attribute"/> in whole points, rounded down as the game counts and shows attributes, from every
 	/// modifier but <paramref name="without"/>'s. What an attribute does (damage, mana, critical chance) keeps the fraction.
 	/// </summary>
 	public int AttributePoints(StatType attribute, object without = null) =>
-		(int)Mathf.Floor(_modifiers.Resolve(attribute, BaseAttribute(attribute), excluding: without));
+		WholeAttribute(_modifiers.Resolve(attribute, BaseAttribute(attribute), excluding: without));
 
 	private float BaseAttribute(StatType attribute) => attribute switch
 	{
@@ -341,6 +358,14 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		return preview.ResolveAttack(weapon);
 	}
 
+	/// <summary>A scratch copy of this sheet without modifiers from <paramref name="excluded"/>, for evaluating gear replacements.</summary>
+	public PlayerStats CopyWithoutModifiers(IReadOnlySet<object> excluded)
+	{
+		var copy = CreateRuntimeCopy();
+		_modifiers.CopyTo(copy._modifiers, entry => !excluded.Contains(entry.Source));
+		return copy;
+	}
+
 	// Defense Stats
 	public float Armor => ResolveStat(StatType.Armor, BaseArmor);
 
@@ -386,25 +411,35 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// <summary>The inverse of <see cref="CreateSaveData"/>.</summary>
 	public void ApplySaveData(PlayerStatsSaveData data)
 	{
-		Health = data.Health;
-		Mana = data.Mana;
-		Xp = data.Xp;
-		XpLevel = data.XpLevel;
-		Gold = data.Gold;
-		BaseStrength = data.BaseStrength;
-		BaseDexterity = data.BaseDexterity;
-		BaseVitality = data.BaseVitality;
-		BaseIntelligence = data.BaseIntelligence;
-		BaseSpeed = data.BaseSpeed;
-		BaseMaxHealth = data.BaseMaxHealth;
-		BaseMaxMana = data.BaseMaxMana;
-		ManaRegenRate = data.ManaRegenRate;
-		BaseMinDamage = data.BaseMinDamage;
-		BaseMaxDamage = data.BaseMaxDamage;
-		BaseCritChance = data.BaseCritChance;
-		BaseArmor = data.BaseArmor;
-		XpModifier = data.XpModifier;
-		GoldModifier = data.GoldModifier;
+		bool wasSuppressed = _suppressChanged;
+		_suppressChanged = true;
+		try
+		{
+			Xp = data.Xp;
+			XpLevel = data.XpLevel;
+			Gold = data.Gold;
+			BaseStrength = data.BaseStrength;
+			BaseDexterity = data.BaseDexterity;
+			BaseVitality = data.BaseVitality;
+			BaseIntelligence = data.BaseIntelligence;
+			BaseSpeed = data.BaseSpeed;
+			BaseMaxHealth = data.BaseMaxHealth;
+			BaseMaxMana = data.BaseMaxMana;
+			ManaRegenRate = data.ManaRegenRate;
+			BaseMinDamage = data.BaseMinDamage;
+			BaseMaxDamage = data.BaseMaxDamage;
+			BaseCritChance = data.BaseCritChance;
+			BaseArmor = data.BaseArmor;
+			XpModifier = data.XpModifier;
+			GoldModifier = data.GoldModifier;
+			Health = data.Health;
+			Mana = data.Mana;
+		}
+		finally
+		{
+			_suppressChanged = wasSuppressed;
+		}
+		if (!_suppressChanged) EmitChanged();
 	}
 
 	/// <summary>XP gained toward the next level, and what that level takes in all (0 at the cap or without a ladder).</summary>
@@ -456,16 +491,25 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// </summary>
 	private void Grow(int levels)
 	{
-		float maxHealth = MaxHealth;
-		XpLevel += levels;
-		if (Profile != null)
+		bool wasSuppressed = _suppressChanged;
+		_suppressChanged = true;
+		try
 		{
-			BaseStrength += Profile.StrengthPerLevel * levels;
-			BaseDexterity += Profile.DexterityPerLevel * levels;
-			BaseVitality += Profile.VitalityPerLevel * levels;
-			BaseIntelligence += Profile.IntelligencePerLevel * levels;
+			float maxHealth = MaxHealth;
+			XpLevel += levels;
+			if (Profile != null)
+			{
+				BaseStrength += Profile.StrengthPerLevel * levels;
+				BaseDexterity += Profile.DexterityPerLevel * levels;
+				BaseVitality += Profile.VitalityPerLevel * levels;
+				BaseIntelligence += Profile.IntelligencePerLevel * levels;
+			}
+			Health = levels >= 0 ? Health + MaxHealth - maxHealth : Mathf.Min(Health, MaxHealth);
 		}
-		Health = levels >= 0 ? Health + MaxHealth - maxHealth : Mathf.Min(Health, MaxHealth);
+		finally
+		{
+			_suppressChanged = wasSuppressed;
+		}
 	}
 
 	/// <summary>

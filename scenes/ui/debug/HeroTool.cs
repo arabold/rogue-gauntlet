@@ -126,11 +126,12 @@ public partial class HeroTool : DebugTool
 	}
 
 	/// <summary>
-	/// Replaces every weapon and armor piece the hero wears with a piece of the same kind (a weapon's class, attack style
-	/// and hands, an armor piece's slots and weight) of the newest tier that drops on <paramref name="place"/>, or the
-	/// highest tier below it the kind has. Each is Normal quality and uncursed, rolled on the floor as dungeon loot is, and
-	/// a wand or staff keeps its crystal: the gear the balance model sizes the floor against, without the bonuses found
-	/// gear adds. Replaced pieces are discarded; a cursed one stays, as does a piece whose kind has no tier to offer.
+	/// Replaces every uncursed weapon and armor piece the hero wears with the best usable piece of the same kind (a
+	/// weapon's class, attack style and hands, an armor piece's slots and weight) that can drop by <paramref name="place"/>'s
+	/// depth, given the hero's upgraded attributes. Each is Normal quality and uncursed, rolled on the floor as dungeon
+	/// loot is, and a wand or staff keeps its crystal: the gear the balance model sizes the floor against, without the
+	/// bonuses found gear adds. Replaced pieces are discarded; a cursed one stays, as does a piece whose kind has no
+	/// usable tier to offer.
 	/// </summary>
 	private void EquipFloorGear(Player player, FloorPlace place)
 	{
@@ -138,12 +139,23 @@ public partial class HeroTool : DebugTool
 		var catalog = GearDirectories.SelectMany(DebugCatalog.Resources<EquipableItem>).Select(entry => entry.Resource).ToList();
 		var worn = player.Inventory.EquippedItems.Where(pair => pair.Value?.Item is Weapon or Armor)
 			.DistinctBy(pair => pair.Value).ToList();
+		var replacing = worn.Select(pair => pair.Value.Item)
+			.Where(item => item is EquipableItem { IsCursed: false })
+			.ToHashSet<object>(ReferenceEqualityComparer.Instance);
+		PlayerStats targetStats = player.Stats.CopyWithoutModifiers(replacing);
+		Weapon mainWeapon = player.Inventory.EquippedWeapon;
 		foreach (var (slot, entry) in worn)
 		{
 			var piece = (EquipableItem)entry.Item;
-			if (FloorPiece(catalog, piece, tier) is not { } definition)
+			if (piece.IsCursed)
 			{
-				GD.PushWarning($"No piece like {piece.Name} up to tier {tier}; kept it.");
+				continue;
+			}
+			bool pairedOffhand = slot == EquipmentSlot.ShieldHand && piece is Weapon offhand
+				&& PlayerStats.IsEligibleMeleePair(mainWeapon, offhand);
+			if (FloorPiece(catalog, piece, tier, targetStats, pairedOffhand) is not { } definition)
+			{
+				GD.PushWarning($"No usable piece like {piece.Name} up to tier {tier}; kept it.");
 				continue;
 			}
 			EquipmentSlot hand = piece is Weapon { IsTwoHanded: true } ? EquipmentSlot.WeaponHand : slot;
@@ -162,12 +174,48 @@ public partial class HeroTool : DebugTool
 		return newest;
 	}
 
-	/// <summary>The first piece by path of the highest tier up to <paramref name="tier"/> that is the same kind as <paramref name="worn"/>.</summary>
-	private static EquipableItem FloorPiece(IEnumerable<EquipableItem> catalog, EquipableItem worn, int tier) => catalog
-		.Where(piece => piece.Tier <= tier && !piece.AlwaysCursed && piece.RollTable != null && piece.GetType() == worn.GetType()
-			&& IsSameKind(piece, worn))
-		.OrderByDescending(piece => piece.Tier)
-		.FirstOrDefault();
+	/// <summary>
+	/// The best usable piece up to <paramref name="tier"/> of the same kind as <paramref name="worn"/>: the highest
+	/// armor, paired off-hand hit contribution (when <paramref name="pairedOffhand"/> holds), or standalone DPS the
+	/// hero meets requirements for, breaking ties by resistance or per-hit damage, tier, and keeping the worn item's
+	/// base definition on an exact tie.
+	/// </summary>
+	private static EquipableItem FloorPiece(IEnumerable<EquipableItem> catalog, EquipableItem worn, int tier, PlayerStats stats, bool pairedOffhand = false)
+	{
+		var candidates = catalog.Where(piece => piece.Tier <= tier && !piece.AlwaysCursed && piece.RollTable != null
+			&& piece.GetType() == worn.GetType() && IsSameKind(piece, worn) && stats.MeetsRequirements(piece));
+		return worn switch
+		{
+			Armor => candidates.OfType<Armor>()
+				.OrderByDescending(armor => armor.ArmorPoints)
+				.ThenByDescending(armor => armor.BaseResistance)
+				.ThenByDescending(armor => armor.Tier)
+				.ThenByDescending(armor => armor.ResourcePath == worn.DefinitionPath ? 1 : 0)
+				.FirstOrDefault(),
+			Weapon when pairedOffhand => candidates.OfType<Weapon>()
+				.OrderByDescending(WeaponOffhandHit)
+				.ThenByDescending(WeaponDps)
+				.ThenByDescending(weapon => weapon.Tier)
+				.ThenByDescending(weapon => weapon.ResourcePath == worn.DefinitionPath ? 1 : 0)
+				.FirstOrDefault(),
+			Weapon => candidates.OfType<Weapon>()
+				.OrderByDescending(WeaponDps)
+				.ThenByDescending(WeaponAverageHit)
+				.ThenByDescending(weapon => weapon.Tier)
+				.ThenByDescending(weapon => weapon.ResourcePath == worn.DefinitionPath ? 1 : 0)
+				.FirstOrDefault(),
+			_ => null,
+		};
+	}
+
+	private static float WeaponAverageHit(Weapon weapon) =>
+		(weapon.DamageMin + weapon.DamageMax) * 0.5f * (1f + weapon.BaseElementalDamage);
+
+	private static float WeaponOffhandHit(Weapon weapon) =>
+		WeaponAverageHit(weapon) * weapon.OffhandDamageScale;
+
+	private static float WeaponDps(Weapon weapon) =>
+		WeaponAverageHit(weapon) / Mathf.Max(0.05f, weapon.PerformDuration);
 
 	private static bool IsSameKind(EquipableItem piece, EquipableItem worn) => (piece, worn) switch
 	{
@@ -226,6 +274,8 @@ public partial class HeroTool : DebugTool
 		player.MovementComponent.Push(Vector3.Zero, 0);
 		player.HealthComponent.SetHealth(player.Stats.MaxHealth, player.Stats.MaxHealth);
 		player.ManaComponent.SetMana(player.Stats.MaxMana, player.Stats.MaxMana);
+		player.Stats.Health = player.HealthComponent.CurrentHealth;
+		player.Stats.Mana = player.ManaComponent.CurrentMana;
 		player.HurtBoxComponent.Poise?.Restore();
 		player.InputController.RequireFreshDefenseInput();
 		if (player.GetNode<AnimationTree>("AnimationTree").Get("parameters/playback").AsGodotObject() is AnimationNodeStateMachinePlayback playback)
