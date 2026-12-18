@@ -352,18 +352,18 @@ public partial class MapGenerator : Node3D
 		PlaceBasin();
 		PlaceCorridors();
 		if (!PlaceWalls()) return false;
-		RemoveWallPropsOffMounts();
-		return true;
+		return RemoveWallPropsOffMounts();
 	}
 
 	/// <summary>
 	/// Rooms hang their decor before the floor walls its corridors. Where a corridor wall then meets a room's wall, a
 	/// junction takes over half of the room's edge and may stand a post behind a prop; those props come down. The rest
-	/// are the floor's <see cref="_wallDecor"/>.
+	/// are the floor's <see cref="_wallDecor"/>. Trap hazards never come down, which would open a free lane through their
+	/// gauntlet: the wall pass keeps their edges whole (<see cref="HazardWallEdges"/>), and a hazard left off its wall all
+	/// the same fails the attempt.
 	/// </summary>
-	private void RemoveWallPropsOffMounts()
+	private bool RemoveWallPropsOffMounts()
 	{
-		var toGrid = WallGridMap.GlobalTransform.AffineInverse();
 		var itemCache = new System.Collections.Generic.Dictionary<int, (Aabb Bounds, Aabb UpperBounds, string Name)>();
 		MountSpan[] MountsAt(Vector2I tile, Vector2I outward) =>
 			WallFootprints.MeasureEdge(WallGridMap, WallStyle.EdgeCell(tile, outward), -outward, Room.TileSize, itemCache).Mounts;
@@ -372,14 +372,44 @@ public partial class MapGenerator : Node3D
 		{
 			foreach (var (node, envelope, inward) in room.WallProps)
 			{
-				var global = node.GlobalTransform;
-				var transform = toGrid * global;
-				var box = transform * envelope;
-				if (!RoomBlueprint.HasWallSupport(box, WallRun.Behind(box, transform.Basis * inward), MountsAt)) node.Free();
-				else _wallDecor.Add(global * envelope);
+				var (box, run) = WallPropInGrid(node, envelope, inward);
+				if (RoomBlueprint.HasWallSupport(box, run, MountsAt)) _wallDecor.Add(node.GlobalTransform * envelope);
+				else if (node is TrapHazard)
+				{
+					GD.Print($"Trap hazard {node.Name} in {room.Name} lost its wall; retrying layout.");
+					return false;
+				}
+				else node.Free();
 			}
 			room.WallProps.Clear();
 		}
+		return true;
+	}
+
+	/// <summary>
+	/// The wall edges, as wall-grid cells, that the rooms' trap hazards hang on. The floor's wall pass keeps them whole, so
+	/// a corridor junction never takes half of one and stands its seam behind a gauntlet's spout.
+	/// </summary>
+	private HashSet<(Vector3I Center, bool Horizontal)> HazardWallEdges()
+	{
+		var edges = new HashSet<(Vector3I Center, bool Horizontal)>();
+		foreach (var room in FloorContent.GetChildren().OfType<Room>())
+		foreach (var (node, envelope, inward) in room.WallProps)
+		{
+			if (node is not TrapHazard) continue;
+			var (_, run) = WallPropInGrid(node, envelope, inward);
+			for (int index = 0; index < run.Length; index++)
+				edges.Add((WallStyle.EdgeCell(run.TileAt(index), run.Outward), run.Outward.X == 0));
+		}
+		return edges;
+	}
+
+	/// <summary>A room's wall prop in the floor's wall grid: its envelope and the run of tile edges it hangs in front of.</summary>
+	private (Aabb Box, WallRun Run) WallPropInGrid(Node3D node, Aabb envelope, Vector3 inward)
+	{
+		var transform = WallGridMap.GlobalTransform.AffineInverse() * node.GlobalTransform;
+		var box = transform * envelope;
+		return (box, WallRun.Behind(box, transform.Basis * inward));
 	}
 
 	private bool AreAllWalkableTilesConnected()
@@ -487,7 +517,8 @@ public partial class MapGenerator : Node3D
 				return id;
 			},
 			dividerCells: _dividerCells, framedEdges: _framedEdges, structural: walls.Pieces,
-			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null);
+			familyOf: borrowed.Count == 0 ? null : tile => borrowed.TryGetValue(tile, out var pieces) ? pieces : null,
+			heldEdges: HazardWallEdges());
 	}
 
 	/// <summary>
