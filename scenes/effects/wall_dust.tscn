@@ -1,11 +1,18 @@
 [gd_scene format=3 uid="uid://df8mvupkbfe2d"]
 
 [ext_resource type="Material" path="res://scenes/magic/shared/clouds/earth_dust_cloud.tres" id="dust"]
-[ext_resource type="Texture2D" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_fade.tres" id="fade"]
 [ext_resource type="Script" uid="uid://bagilta6llhnf" path="res://scenes/effects/WallDust.cs" id="script"]
 
+[sub_resource type="Gradient" id="FadeGradient"]
+offsets = PackedFloat32Array(0, 0.04, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="Fade"]
+gradient = SubResource("FadeGradient")
+
 [sub_resource type="Curve" id="SpreadCurve"]
-_data = [Vector2(0, 0.6), 0.0, 0.6, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+max_value = 2.0
+_data = [Vector2(0, 0.35), 0.0, 1.2, 0, 0, Vector2(1, 1.4), 0.6, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="Spread"]
@@ -13,15 +20,16 @@ curve = SubResource("SpreadCurve")
 
 [sub_resource type="ParticleProcessMaterial" id="Motion"]
 emission_shape = 3
-emission_box_extents = Vector3(0.25, 0.15, 1.2)
+emission_box_extents = Vector3(0.15, 0.08, 1.1)
 direction = Vector3(0, -1, 0)
-spread = 25.0
-initial_velocity_min = 0.2
-initial_velocity_max = 0.8
-gravity = Vector3(0, -0.6, 0)
-scale_min = 0.3
+spread = 10.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+gravity = Vector3(0, -1.6, 0)
+scale_min = 0.35
+scale_max = 0.8
 scale_curve = SubResource("Spread")
-color_ramp = ExtResource("fade")
+color_ramp = SubResource("Fade")
 turbulence_enabled = true
 turbulence_noise_strength = 1.5
 turbulence_noise_scale = 3.0
@@ -34,12 +42,12 @@ material = ExtResource("dust")
 [node name="WallDust" type="GPUParticles3D"]
 layers = 256
 cast_shadow = 0
-visibility_aabb = AABB(-1.5, -3.5, -2, 3, 4.2, 4)
+visibility_aabb = AABB(-1.5, -4.8, -2, 3, 5.6, 4)
 emitting = false
-amount = 80
+amount = 70
 lifetime = 2.2
 one_shot = true
-explosiveness = 0.4
+explosiveness = 0.1
 randomness = 0.5
 local_coords = false
 process_material = SubResource("Motion")
