@@ -350,6 +350,14 @@ func _panels(theme: Theme) -> void:
 	theme.set_stylebox("normal_tip", "VirtualJoystick", _round_control(Color("46372a"), Color(MUTED, 0.60)))
 	theme.set_stylebox("pressed_tip", "VirtualJoystick", _round_control(Color("5b4834"), Color(MUTED, 0.85)))
 
+	# Backdrops: the veil under full-screen pages (the run menu, the title's Runs and Bestiary) leaves the world behind
+	# a hint, and the lighter dim under a dialog keeps the page it asks about readable.
+	for backdrop: Array in [["VeilPanel", 0.84], ["DimPanel", 0.6]]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(INK, backdrop[1])
+		theme.set_type_variation(backdrop[0], "Panel")
+		theme.set_stylebox("panel", backdrop[0], box)
+
 	theme.set_stylebox("separator", "HSeparator", kit("divider", Vector4(80, 0, 80, 0), Vector4(0, 20, 0, 20)))
 	theme.set_constant("separation", "HSeparator", 40)
 

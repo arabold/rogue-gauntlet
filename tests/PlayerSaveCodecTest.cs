@@ -187,4 +187,35 @@ public class PlayerSaveCodecTest
 			GameLog.ResetToDefaults();
 		}
 	}
+
+	[TestCase]
+	public async Task UpgradedHeroHealthAndMaxHealthSurviveFloorTransitionRestore()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		Player player = harness.Player;
+		harness.Arena.Depth = 20;
+		AssertBool(harness.Hero.UpgradeToMatchFloor()).IsTrue();
+		player.BuffController.ApplyBuff(new StatChange
+		{
+			Name = "Vigor",
+			Seconds = 30,
+			Modifiers = [new StatModifier { Stat = StatType.MaxHealth, Value = 25 }],
+		});
+		float expectedMax = player.Stats.MaxHealth;
+		AssertFloat(expectedMax).IsGreater(100);
+		float expectedHealth = expectedMax - 5f;
+		player.HealthComponent.SetHealth(expectedHealth, expectedMax);
+		var saved = JsonSerializer.Deserialize<PlayerSaveData>(JsonSerializer.Serialize(PlayerSaveCodec.Capture(player, includeTransform: false)));
+
+		Player restored = TestFactories.AddToSceneTree(
+			TestFactories.Load<PackedScene>("res://scenes/player/player.tscn").Instantiate<Player>());
+		PlayerSaveCodec.Apply(restored, saved);
+
+		AssertInt(restored.Stats.XpLevel).IsEqual(player.Stats.XpLevel);
+		AssertFloat(restored.Stats.MaxHealth).IsEqualApprox(expectedMax, 0.01f);
+		AssertFloat(restored.Stats.Health).IsEqualApprox(expectedHealth, 0.01f);
+		AssertFloat(restored.HealthComponent.MaxHealth).IsEqualApprox(expectedMax, 0.01f);
+		AssertFloat(restored.HealthComponent.CurrentHealth).IsEqualApprox(expectedHealth, 0.01f);
+	}
 }

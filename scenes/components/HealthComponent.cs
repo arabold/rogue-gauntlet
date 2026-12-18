@@ -6,31 +6,34 @@ public partial class HealthComponent : Node
 	[Signal] public delegate void HealthChangedEventHandler(float currentHealth, float maxHealth);
 	[Signal] public delegate void DiedEventHandler();
 
+	private float _maxHealth = 10;
+	private float _currentHealth = 10;
+
 	[Export]
 	public float MaxHealth
 	{
-		get;
+		get => _maxHealth;
 		set
 		{
-			if (Mathf.IsEqualApprox(field, value)) { return; }
-			field = value;
+			if (Mathf.IsEqualApprox(_maxHealth, value)) { return; }
+			_maxHealth = value;
 			if (!IsNodeReady()) { return; }
-			EmitSignalHealthChanged(CurrentHealth, MaxHealth);
+			EmitSignalHealthChanged(_currentHealth, _maxHealth);
 		}
-	} = 10;
+	}
 
 	[Export]
 	public float CurrentHealth
 	{
-		get;
+		get => _currentHealth;
 		set
 		{
-			if (Mathf.IsEqualApprox(field, value)) { return; }
-			field = value;
+			if (Mathf.IsEqualApprox(_currentHealth, value)) { return; }
+			_currentHealth = value;
 			if (!IsNodeReady()) { return; }
-			EmitSignalHealthChanged(CurrentHealth, MaxHealth);
+			EmitSignalHealthChanged(_currentHealth, _maxHealth);
 		}
-	} = 10;
+	}
 	public bool IsDead => CurrentHealth <= 0;
 	/// <summary>Current health as a share of the maximum; 1 without a positive maximum.</summary>
 	public float Fraction => MaxHealth > 0 ? CurrentHealth / MaxHealth : 1;
@@ -41,22 +44,22 @@ public partial class HealthComponent : Node
 
 	public HealthComponent()
 	{
-		CurrentHealth = MaxHealth;
+		_currentHealth = _maxHealth;
 	}
 
 	public void SetHealth(float health, float maxHealth)
 	{
+		maxHealth = Mathf.Max(0, maxHealth);
 		float clamped = Mathf.Clamp(health, 0, maxHealth);
-		if (clamped != CurrentHealth || maxHealth != MaxHealth)
+		if (Mathf.IsEqualApprox(clamped, _currentHealth) && Mathf.IsEqualApprox(maxHealth, _maxHealth))
 		{
-			MaxHealth = maxHealth;
-			CurrentHealth = clamped;
-			GD.Print($"Updated {GetOwner()?.Name ?? Name} health to {CurrentHealth}/{MaxHealth}.");
-			if (!IsNodeReady())
-			{
-				EmitSignalHealthChanged(CurrentHealth, MaxHealth);
-			}
+			return;
 		}
+
+		_maxHealth = maxHealth;
+		_currentHealth = clamped;
+		GD.Print($"Updated {GetOwner()?.Name ?? Name} health to {_currentHealth}/{_maxHealth}.");
+		EmitSignalHealthChanged(_currentHealth, _maxHealth);
 	}
 
 	/// <summary>Take <paramref name="amount"/> damage; true when the blow was lethal, even when the death guard caught it.</summary>

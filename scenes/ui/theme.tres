@@ -778,6 +778,12 @@ expand_margin_top = 114.0
 expand_margin_right = 64.0
 expand_margin_bottom = 60.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_veil"]
+bg_color = Color(0.07058824, 0.043137256, 0.023529412, 0.84)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dim"]
+bg_color = Color(0.07058824, 0.043137256, 0.023529412, 0.6)
+
 [resource]
 default_font = SubResource("FontVariation_6osoh")
 default_font_size = 28
@@ -867,6 +873,8 @@ DangerTitleLabel/colors/font_color = Color(1, 0.56078434, 0.47843137, 1)
 DangerTitleLabel/constants/outline_size = 8
 DangerTitleLabel/font_sizes/font_size = 64
 DangerTitleLabel/fonts/font = SubResource("FontVariation_3lpac")
+DimPanel/base_type = &"Panel"
+DimPanel/styles/panel = SubResource("StyleBoxFlat_dim")
 DisplayLabel/base_type = &"Label"
 DisplayLabel/colors/font_color = Color(0.96862745, 0.9254902, 0.8235294, 1)
 DisplayLabel/constants/outline_size = 10
@@ -1075,6 +1083,8 @@ ValueLabel/colors/font_color = Color(0.96862745, 0.9254902, 0.8235294, 1)
 ValueLabel/constants/outline_size = 5
 ValueLabel/font_sizes/font_size = 30
 ValueLabel/fonts/font = SubResource("FontVariation_3lpac")
+VeilPanel/base_type = &"Panel"
+VeilPanel/styles/panel = SubResource("StyleBoxFlat_veil")
 VirtualJoystick/styles/normal_joystick = SubResource("StyleBoxFlat_sbf8r")
 VirtualJoystick/styles/normal_tip = SubResource("StyleBoxFlat_wup24")
 VirtualJoystick/styles/pressed_joystick = SubResource("StyleBoxFlat_aq86k")

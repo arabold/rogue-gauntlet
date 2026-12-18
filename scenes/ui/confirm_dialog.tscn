@@ -16,14 +16,14 @@ DetailLabel = NodePath("Frame/Content/Detail")
 ConfirmButton = NodePath("Frame/Content/Buttons/ConfirmButton")
 CancelButton = NodePath("Frame/Content/Buttons/CancelButton")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="Panel" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0352941, 0.0235294, 0.0117647, 0.6)
+theme_type_variation = &"DimPanel"
 
 [node name="Frame" type="PanelContainer" parent="."]
 layout_mode = 1

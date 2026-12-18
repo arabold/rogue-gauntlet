@@ -10,7 +10,7 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Verifies the RunMenu tab order (<c>Inventory</c>, <c>Notes</c>, <c>System</c>), live and
+/// Verifies the RunMenu tab order (<c>Inventory</c>, <c>Notes</c>, <c>Bestiary</c>, <c>System</c>), live and
 /// historical log playback in <see cref="NotesTab"/>, and fixed-size auto-scrolling layout for long item
 /// titles and multi-line item details in <see cref="InventoryTab"/>.
 /// </summary>
@@ -170,7 +170,7 @@ public class RunMenuNotesAndLayoutTest
 			// The run's own tabs; a keeper's Buy and Sell tabs show only while trading.
 			var strip = menu.TabStrip;
 			var shown = Enumerable.Range(0, strip.TabCount).Where(i => !strip.IsTabHidden(i)).Select(strip.GetTabTitle).ToArray();
-			AssertArray(shown).ContainsExactly("Inventory", "Notes", "System");
+			AssertArray(shown).ContainsExactly("Inventory", "Notes", "Bestiary", "System");
 
 			menu.Open(harness.Player, RunMenuPage.Notes);
 			var notes = (NotesTab)menu.NotesTab;
