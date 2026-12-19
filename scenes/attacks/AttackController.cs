@@ -45,6 +45,8 @@ public partial class AttackController : Node, IParryInterruptible
 	/// <summary>The actor's action gate. Unassigned runs attacks without action ownership, phases or hyper-armor.</summary>
 	[Export] public ActorActionGateComponent ActionGate { get; set; }
 	private ActorActionLease _actionLease;
+	/// <summary>The action this attack runs inside (a guard throwing its shield bash); the attack ends with it.</summary>
+	private ActorActionLease _hostLease;
 	public float RecoveryRemaining => IsAttacking ? Mathf.Max(0, (float)_preparedAttack.Duration - _elapsedTime) : 0;
 	/// <summary>
 	/// True once a shot that holds its aim has reached its clip's <see cref="AttackPlayback.RefireStart"/>: the next shot,
@@ -216,7 +218,14 @@ public partial class AttackController : Node, IParryInterruptible
 		if (_execution.IsRunning) return false;
 		if (ActionGate != null)
 		{
-			if (lease.IsValid)
+			if (lease.IsValid && lease.Kind == ActorActionKind.Guard)
+			{
+				// Runs inside the guard: it reports no phase or armor and releases nothing, and ends when the guard does.
+				if (!ActionGate.IsLeaseCurrent(lease)) return false;
+				_hostLease = lease;
+				lease = ActorActionLease.None;
+			}
+			else if (lease.IsValid)
 			{
 				if (lease.Kind is not (ActorActionKind.PrimaryAttack or ActorActionKind.SecondaryTechnique)
 					|| !ActionGate.Adopt(lease, _ => CancelAttack())) return false;
@@ -227,6 +236,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (!_execution.TryStart((float)attack.Duration, def.HitWindowStart, def.HitWindowEnd))
 		{
 			ActionGate?.Release(lease);
+			_hostLease = ActorActionLease.None;
 			return false;
 		}
 		_actionLease = lease;
@@ -330,7 +340,7 @@ public partial class AttackController : Node, IParryInterruptible
 		_projectileAimTarget = null;
 		ResetRelease();
 		ActionGate?.Release(_actionLease);
-		_actionLease = ActorActionLease.None;
+		_actionLease = _hostLease = ActorActionLease.None;
 		_currentAttack = null;
 		_preparedAttack = null;
 		AnimationComponent?.End();
@@ -345,7 +355,8 @@ public partial class AttackController : Node, IParryInterruptible
 		// Death ends any attack; a hit or a push only one outside an uninterruptible window.
 		bool knocked = ActionGate?.IsUnstoppable != true
 			&& (_actor is Player { IsHit: true } || _actor is EnemyBase { MovementComponent.IsPushed: true });
-		if (_actor is Player { IsDead: true } || _actor is EnemyBase { IsDead: true } || knocked)
+		bool hostEnded = _hostLease.IsValid && ActionGate?.IsLeaseCurrent(_hostLease) != true;
+		if (_actor is Player { IsDead: true } || _actor is EnemyBase { IsDead: true } || knocked || hostEnded)
 		{
 			CancelAttack();
 			return;
@@ -441,7 +452,7 @@ public partial class AttackController : Node, IParryInterruptible
 				if (_swoosh == null)
 				{
 					_swoosh = ScenePool.Spawn<MeleeSwoosh>(profile.SwooshScene, GetTree().CurrentScene ?? _actor.GetParent());
-					_swoosh.Initialize(frame, profile.Reach, FindWeaponInstance());
+					_swoosh.Initialize(frame, profile.Reach, FindWeaponInstance(), profile.Volume == MeleeVolume.Radial ? 360 : profile.ArcDegrees);
 				}
 				SampleSwoosh(frame, previous);
 					swooshTriggered = GodotObject.IsInstanceValid(_swoosh);

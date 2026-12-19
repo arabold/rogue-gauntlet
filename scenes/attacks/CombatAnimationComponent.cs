@@ -4,6 +4,8 @@ using Godot;
 [GlobalClass]
 public partial class CombatAnimationComponent : Node
 {
+	/// <summary>The pose's owner let it go; a guard takes its hold pose back once a bash thrown from it ends.</summary>
+	[Signal] public delegate void PoseReleasedEventHandler();
 	[Export] public NodePath AnimationPlayerPath { get; set; }
 	[Export] public NodePath AnimationTreePath { get; set; }
 	[Export] public AttackAnimationProfile Profile { get; set; }
@@ -78,7 +80,13 @@ public partial class CombatAnimationComponent : Node
 
 	public void EndPose(object owner)
 	{
-		if (!ReferenceEquals(owner, _owner) || _owner == null) return;
+		if (ReleasePose(owner)) EmitSignalPoseReleased();
+	}
+
+	/// <summary>Restores the AnimationTree if <paramref name="owner"/> holds the pose; leaving the tree releases it silently.</summary>
+	private bool ReleasePose(object owner)
+	{
+		if (!ReferenceEquals(owner, _owner) || _owner == null) return false;
 		_owner = null;
 		CurrentStyle = "";
 		if (GodotObject.IsInstanceValid(_player)) _player.Stop(true);
@@ -88,6 +96,7 @@ public partial class CombatAnimationComponent : Node
 			if (_treeWasActive && _tree.Get("parameters/playback").AsGodotObject() is AnimationNodeStateMachinePlayback state)
 				state.Start(ReturnState);
 		}
+		return true;
 	}
 
 	public void Begin(AttackPlayback playback)
@@ -108,5 +117,5 @@ public partial class CombatAnimationComponent : Node
 		SamplePose(this, seconds);
 	}
 	public void End() => EndPose(this);
-	public override void _ExitTree() { if (_owner != null) EndPose(_owner); }
+	public override void _ExitTree() => ReleasePose(_owner);
 }

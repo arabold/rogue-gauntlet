@@ -192,15 +192,16 @@ public partial class ActionManager : Node
 		return PrimaryAttackSlot?.TryPerformAction(_player, chain: true) == true;
 	}
 
-	private bool TryPerformCombatSlot(ActionSlot slot)
+	private bool TryPerformCombatSlot(ActionSlot slot, ActorActionLease host = default)
 	{
 		if (_player == null || _player.IsDead || _player.IsHit || slot?.AssignedAction == null) return false;
-		return slot.TryPerformAction(_player);
+		return slot.TryPerformAction(_player, host: host);
 	}
 
 	public bool TryPerformSecondary() => TryPerformCombatSlot(SecondaryTechniqueSlot);
 
-	public bool TryPerformOffhand() => TryPerformCombatSlot(OffhandActionSlot);
+	/// <summary>Performs the off-hand action, inside the <paramref name="host"/> action when given (a shield's bash in its guard).</summary>
+	public bool TryPerformOffhand(ActorActionLease host = default) => TryPerformCombatSlot(OffhandActionSlot, host);
 
 	public void ClearActions()
 	{

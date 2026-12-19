@@ -7,4 +7,5 @@
 script = ExtResource("1_guard")
 ReleaseRecovery = 0.15
 ParryStaggerDuration = 0.9
+BashStyle = &"shield.bash"
 AnimationProfile = ExtResource("animation")

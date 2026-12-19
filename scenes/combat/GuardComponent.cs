@@ -65,12 +65,14 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	private ActorActionLease _guardLease = ActorActionLease.None;
 	private bool _isReactionPlaying;
 	private float _reactionRemaining;
+	private bool _hosting;
 
 	public override void _Ready()
 	{
-
 		ProcessPhysicsPriority = CombatPhysics.Defense;
 		SetPhysicsProcess(false);
+		// A sibling on the same actor: both leave the tree together.
+		if (AnimationComponent != null) AnimationComponent.PoseReleased += OnPoseReleased;
 	}
 
 	public DefenseRequestResult TryBeginGuard(Vector3 facing)
@@ -366,6 +368,28 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	}
 
 	public void ApplyGuardDefinition(GuardDefinition def) => GuardDef = def;
+
+	/// <summary>
+	/// Runs <paramref name="start"/> inside the raised guard, a shield bash thrown from behind it: the action gets the
+	/// guard's lease, which it neither takes over nor releases, and the guard's pose for its own motion. The guard keeps
+	/// protecting and parrying throughout and takes its hold pose back when the action lets the pose go, or at once if
+	/// the action does not start.
+	/// </summary>
+	public bool TryHost(Func<ActorActionLease, bool> start)
+	{
+		if (!IsGuarding || _isReactionPlaying) return false;
+		_hosting = true;
+		StopGuardAnimation();
+		bool started = start(_guardLease);
+		_hosting = false;
+		if (!started) PlayGuardAnimation();
+		return started;
+	}
+
+	private void OnPoseReleased()
+	{
+		if (IsGuarding && !_hosting && !_isReactionPlaying) PlayGuardAnimation();
+	}
 
 	private double _poseElapsed;
 	private void PlayGuardAnimation()

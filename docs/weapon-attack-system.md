@@ -13,7 +13,7 @@ Players and monsters share one attack executor for melee contact, projectiles an
 | --- | --- | --- | --- | --- |
 | Empty | Empty | Punch | Heavy attack (leap slam) | Shove (kick) |
 | One-handed melee | Empty | Quick attack | Heavy attack (leap slam) | Shove (kick) |
-| One-handed melee | Shield | Quick attack | Heavy attack (leap slam) | Shield guard/parry |
+| One-handed melee | Shield | Quick attack | Heavy attack (leap slam) | Shield guard/parry and bash |
 | One-handed melee | One-handed melee | Paired quick attack | Paired leap slam | Weapon or innate guard |
 | One-handed melee | Wand | Quick attack | Heavy attack (leap slam) | Off-hand wand's spell |
 | One-handed melee | Portable light | Quick attack | Heavy attack (leap slam) | Makeshift guard/parry |
@@ -24,7 +24,7 @@ Players and monsters share one attack executor for melee contact, projectiles an
 | Two-handed crossbow | Occupied | Plain bolt | Special bolt | Shove (stock jab) |
 | Two-handed melee | Occupied | Primary | Heavy attack (spin) | Weapon or innate guard |
 
-L follows the off hand; the main hand decides it only when it takes both. A shield, a light or an off-hand wand brings its own action, an off-hand melee weapon guards, a two-handed melee weapon guards with both hands, and an empty off hand shoves, whatever the main hand holds (`PlayerInventoryController.RefreshEffectiveGuard`). Likewise an empty main hand always punches and slams.
+L follows the off hand; the main hand decides it only when it takes both. A shield, a light or an off-hand wand brings its own action (a shield guards and bashes), an off-hand melee weapon guards, a two-handed melee weapon guards with both hands, and an empty off hand shoves, whatever the main hand holds (`PlayerInventoryController.RefreshEffectiveGuard`). Likewise an empty main hand always punches and slams.
 
 The [HUD](user-interface.md#in-run-screens) shows J/K (A/X) together under the main weapon and L (Y) under the off hand. Touch gives each action its own target. A radial fill behind the model indicates remaining cooldown and a dimmed binding identifies the recharging action. Spell actions show their effect badge without a mana number. A loaded crossbow shows the bolt effect and remaining quantity.
 
@@ -40,7 +40,7 @@ K with a melee weapon is its heavy attack: a blow on everything around the hero,
 
 ## Shove
 
-L with nothing in the off hand is its shove (`ShoveAction`): a caster or shooter regains its distance, anyone else clears room. A quick blow over a frontal half circle 2.2 m deep (`shove.tres`) pushes every monster it touches `ShovePush` (3 m) back, enough to regain shooting distance; a gatekeeper resists the push and loses its poise instead. It deals `ShoveDamageScale` (half) of the main hand's hit (a punch's when it is empty) as physical damage and a default hit's poise, costs no mana, takes `ShoveDuration` (0.6 s, slower from a weapon the hero cannot handle) and recharges for `ShoveCooldown` (4 s) after it ends. A staff sweeps (`staff.sweep`), a two-handed crossbow jabs with its stock (`crossbow.bash`) and beside any one-handed weapon or bare hands the hero kicks (`unarmed.kick`): `Weapon.ShoveStyle`. The tunables live in `PlayerAttackController`'s Shove group, which the [balance model](balance-model.md#gear)'s `SHOVE` prices.
+L with nothing in the off hand is its shove (`ShoveAction`): a caster or shooter regains its distance, anyone else clears room. A quick blow over a frontal half circle 2.2 m deep (`shove.tres`, with a half ring of force spreading over it, `melee_swoosh_shove.tscn`) pushes every monster it touches `ShovePush` (3 m) back, enough to regain shooting distance; a gatekeeper resists the push and loses its poise instead. It deals `ShoveDamageScale` (half) of the main hand's hit (a punch's when it is empty) as physical damage and a default hit's poise, costs no mana, takes `ShoveDuration` (0.6 s, slower from a weapon the hero cannot handle) and recharges for `ShoveCooldown` (4 s) after it ends. A shield bashes the same way from inside its guard: pressing L raises the guard, with its parry window, and the same shove goes out from behind the shield (`GuardDefinition.BashStyle`, `shield.bash`), while the guard stays up until the bash ends and for as long as L is held. Only a fresh press bashes, never one held through the recharge, and a press during the recharge only guards; the parry keeps its own rearm, not the bash's. A staff sweeps (`staff.sweep`), a two-handed crossbow jabs with its stock (`crossbow.bash`) and beside any one-handed weapon or bare hands the hero kicks (`unarmed.kick`): `Weapon.ShoveStyle`. The tunables live in `PlayerAttackController`'s Shove group, which the [balance model](balance-model.md#gear)'s `SHOVE` prices.
 
 The leap slam's clip comes from KayKit's medium-rig combat pack, imported as an animation library: `AttackAnimationProfile.Libraries` names it and `InstallLibraries` moves its bone tracks onto each hero's own skeleton when the hero's combat animation resolves, so hero models need no re-export.
 
@@ -98,7 +98,7 @@ The [run menu](user-interface.md#in-run-screens) shows each hand's load above it
 
 ## Off-hand defenses
 
-Shields give dedicated directional blocking and a tight opening parry window on L. A portable light gives a weaker makeshift guard with a parry window, so a torch-bearer can defend without a shield. With a second melee weapon or a two-handed melee weapon, L falls back to the melee weapon's or the player's innate guard; an empty off hand [shoves](#shove) instead. [Guard and parry](combat-system.md#dodge-guard-and-parry) owns the rules.
+Shields give dedicated directional blocking, a tight opening parry window and a [bash](#shove) on L. A portable light gives a weaker makeshift guard with a parry window, so a torch-bearer can defend without a shield. With a second melee weapon or a two-handed melee weapon, L falls back to the melee weapon's or the player's innate guard; an empty off hand [shoves](#shove) instead. [Guard and parry](combat-system.md#dodge-guard-and-parry) owns the rules.
 
 ## Authoring attacks
 
@@ -176,7 +176,7 @@ Melee uses horizontal reach and one shared vertical contact envelope, so visual 
 
 During the contact window, stationary and moving overlaps resolve to one damage owner and one result per swing, and crossing a whole window in one physics step still counts. Walls and blocking props obstruct damage. Facing commits at contact, or `FacingLockLead` seconds earlier when a melee attack authors a lead; an AI attacker tracks its target until then, no faster than `WindUpTurnRate`. Interruption stops further queries. Forward reach and engagement settings must agree with the visible attack.
 
-Optional swooshes follow `TrailBase`/`TrailTip` markers on the equipped weapon or, for a monster whose weapon is baked into its model, on the node its `AttackController.BakedWeapon` names. A monster can also hold one of the game's weapon or shield scenes on a hand-slot `BoneAttachment3D` through the KayKit grip transform, and a `Muzzle` marker under its `BakedWeapon` is where its projectiles leave (the orc spearman's javelins). Natural attacks can use a generic arc; thrusts can omit effects. Fading or disabling the visual never extends or removes damage.
+Optional swooshes follow `TrailBase`/`TrailTip` markers on the equipped weapon or, for a monster whose weapon is baked into its model, on the node its `AttackController.BakedWeapon` names. A monster can also hold one of the game's weapon or shield scenes on a hand-slot `BoneAttachment3D` through the KayKit grip transform, and a `Muzzle` marker under its `BakedWeapon` is where its projectiles leave (the orc spearman's javelins). Natural attacks can use a generic arc; thrusts can omit effects. A ring (`MeleeSwoosh.Ring`) is a shockwave instead of a trail: it spreads over its contact's footprint, all around for a radial contact (the slam) and across the arc for an arc contact (the shove's half ring). Fading or disabling the visual never extends or removes damage.
 
 ## Review
 

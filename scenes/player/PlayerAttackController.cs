@@ -226,16 +226,16 @@ public partial class PlayerAttackController : AttackController
 
 	/// <summary>
 	/// Prepares the shove beside the main hand's <paramref name="weapon"/> (null when it is empty): <see cref="ShoveContact"/>
-	/// in the weapon's <see cref="Weapon.ShoveStyle"/>, pushing <see cref="ShovePush"/> metres, slower from a weapon the
-	/// hero cannot handle. Mutates nothing.
+	/// in the given <paramref name="style"/> (<see cref="ShoveAction.Style"/>), pushing <see cref="ShovePush"/> metres,
+	/// slower from a weapon the hero cannot handle. Mutates nothing.
 	/// </summary>
-	public bool TryPrepareShove(Weapon weapon, out PreparedAttack attack)
+	public bool TryPrepareShove(Weapon weapon, StringName style, out PreparedAttack attack)
 	{
 		attack = null;
 		if (ShoveContact == null) return false;
 		var definition = new AttackDefinition
 		{
-			AttackStyle = weapon?.ShoveStyle ?? Weapon.KickStyle,
+			AttackStyle = style,
 			PoiseDamage = UnarmedPoiseDamage,
 			HitStopDuration = PrimaryHitStop,
 			Effects = ShovePush != 0 ? [new PushEffect { Metres = ShovePush }] : [],
