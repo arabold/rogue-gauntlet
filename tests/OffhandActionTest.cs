@@ -91,7 +91,8 @@ public class OffhandActionTest
 	/// <summary>
 	/// A shield bashes as its guard rises: the press raises the guard and pushes a close pack at least 2.5 m back while the
 	/// guard stays up. A press during the recharge only guards, holding the guard through the recharge never bashes, and
-	/// the next fresh press after it bashes again.
+	/// the next fresh press after it bashes again. A press made just before the recharge ends, while the guard is still
+	/// lowering, raises the guard once it can but does not bash, though the recharge has run out by then.
 	/// </summary>
 	[TestCase]
 	public async Task AShieldBashesFromItsRaisedGuardOnAFreshPressOnly()
@@ -165,6 +166,15 @@ public class OffhandActionTest
 		await Press();
 		await Hold(1);
 		AssertBool(pushed).OverrideFailureMessage("The first fresh press after the recharge did not bash").IsTrue();
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.ShoveRechargeRemaining < 0.1, 6);
+		input.SetGuardIntent(false);
+		await TestFactories.AwaitPhysicsUntil(runner, () => guard.IsGuardRecovering, 1);
+		AssertBool(player.AttackController.ShoveRechargeRemaining > 0 && guard.IsGuardRecovering).IsTrue();
+		await Press();
+		await Hold(0.5f);
+		AssertBool(pushed).OverrideFailureMessage("A press during the recharge bashed once the guard rose after it").IsFalse();
+		AssertBool(player.AttackController.ShoveRechargeRemaining <= 0 && guard.IsGuarding).IsTrue();
 	}
 	/// <summary>
 	/// A bash ends with the guard it rides on: a dodge or a stagger that breaks the guard stops it at once and plays its own
@@ -229,29 +239,46 @@ public class OffhandActionTest
 
 	/// <summary>
 	/// The shove's recharge is the hero's: cutting a kick short refunds nothing, and neither does changing the off hand
-	/// (a wand, then a shield) or the main hand. The first shove after it has run out goes.
+	/// (a wand, then a shield) or the main hand, nor a save restored on a new hero (loading a run, taking the stairs). The
+	/// first shove after it has run out goes.
 	/// </summary>
 	[TestCase]
-	public async Task TheShovesRechargeOutlastsCuttingItShortAndChangingHands()
+	public async Task TheShovesRechargeOutlastsCuttingItShortChangingHandsAndASave()
 	{
+		PlayerActionSaveData saved;
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
-		using var scope = runner;
-		var player = harness.Player;
-		var actions = player.ActionManager;
-		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
-		AssertBool(actions.TryPerformOffhand()).IsTrue();
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		player.ActionGate.CancelCurrent(ActionInterruptReason.NewAction);
-		AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Cutting the kick short refunded it").IsFalse();
+		using (runner)
+		{
+			var player = harness.Player;
+			var actions = player.ActionManager;
+			TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+			AssertBool(actions.TryPerformOffhand()).IsTrue();
+			await TestFactories.AwaitPhysicsFrames(runner, 2);
+			player.ActionGate.CancelCurrent(ActionInterruptReason.NewAction);
+			AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Cutting the kick short refunded it").IsFalse();
 
-		TestFactories.Equip(player, TestFactories.Load<Item>(Wand), EquipmentSlot.ShieldHand);
-		TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
-		AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Swapping the off hand refunded the shove").IsFalse();
-		TestFactories.Equip(player, TestFactories.Load<Item>("res://scenes/items/weapons/axe.tres"), EquipmentSlot.WeaponHand);
-		AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Swapping the main hand refunded the shove").IsFalse();
-		AssertBool(actions.OffhandActionSlot.IsOnCooldown).OverrideFailureMessage("The HUD shows no recharge").IsTrue();
+			TestFactories.Equip(player, TestFactories.Load<Item>(Wand), EquipmentSlot.ShieldHand);
+			TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
+			AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Swapping the off hand refunded the shove").IsFalse();
+			TestFactories.Equip(player, TestFactories.Load<Item>("res://scenes/items/weapons/axe.tres"), EquipmentSlot.WeaponHand);
+			AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Swapping the main hand refunded the shove").IsFalse();
+			AssertBool(actions.OffhandActionSlot.IsOnCooldown).OverrideFailureMessage("The HUD shows no recharge").IsTrue();
+			saved = System.Text.Json.JsonSerializer.Deserialize<PlayerActionSaveData>(
+				System.Text.Json.JsonSerializer.Serialize(PlayerSaveCodec.CaptureActions(player)));
+		}
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => !actions.OffhandActionSlot.IsOnCooldown, 6);
-		AssertBool(actions.TryPerformOffhand()).IsTrue();
+		(runner, harness) = await TestFactories.LoadQuietHarness();
+		using (runner)
+		{
+			var player = harness.Player;
+			var actions = player.ActionManager;
+			TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+			PlayerSaveCodec.ApplyActions(player, saved);
+			AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("A restored save refunded the shove").IsFalse();
+			AssertBool(actions.OffhandActionSlot.IsOnCooldown).OverrideFailureMessage("The restored HUD shows no recharge").IsTrue();
+
+			await TestFactories.AwaitPhysicsUntil(runner, () => !actions.OffhandActionSlot.IsOnCooldown && !player.ActionGate.IsBusy, 6);
+			AssertBool(actions.TryPerformOffhand()).IsTrue();
+		}
 	}
 }
