@@ -103,6 +103,9 @@
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/demon.png" id="demon_portrait"]
 [ext_resource type="Resource" uid="uid://bykd5jnkcmtvj" path="res://scenes/enemies/mimic/chest_mimic_definition.tres" id="chest_mimic"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/chest_mimic.png" id="chest_mimic_portrait"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/sewer_rat.png" id="portrait_sewer_rat"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/spitting_slime.png" id="portrait_spitting_slime"]
+[ext_resource type="Texture2D" path="res://scenes/ui/bestiary/portraits/imp_summoned.png" id="portrait_imp_summoned"]
 
 [sub_resource type="Resource" id="skeleton_minion_entry"]
 script = ExtResource("entry")
@@ -270,7 +273,7 @@ metadata/_custom_type_script = ExtResource("entry")
 script = ExtResource("entry")
 Monster = ExtResource("sewer_rat")
 Description = "The Sewer runs thick with cousins of the Garrison rat. One wet nose at the mouth of a pipe usually means a whole pack is about to come pouring out."
-Portrait = ExtResource("rat_portrait")
+Portrait = ExtResource("portrait_sewer_rat")
 Scene = "res://scenes/enemies/rat/sewer_rat.tscn"
 Frame = Vector3(0.056, 0.238, 0.774)
 metadata/_custom_type_script = ExtResource("entry")
@@ -306,7 +309,7 @@ metadata/_custom_type_script = ExtResource("entry")
 script = ExtResource("entry")
 Monster = ExtResource("spitting_slime")
 Description = "This shy Sewer dweller prefers to lob its supper a little poison from afar. The puddle stays dangerous after the splash, so pick a fresh patch of ground."
-Portrait = ExtResource("acid_blob_portrait")
+Portrait = ExtResource("portrait_spitting_slime")
 Scene = "res://scenes/enemies/slime/spitting_slime.tscn"
 Frame = Vector3(0.025, 0.49, 1.518)
 metadata/_custom_type_script = ExtResource("entry")
@@ -549,7 +552,7 @@ metadata/_custom_type_script = ExtResource("entry")
 script = ExtResource("entry")
 Monster = ExtResource("imp_summoned")
 Description = "These scraps of mischief answer the Horned Demon’s call in the Sanctum. Keep the great blade in sight while you swat them away. They’re bound to their master."
-Portrait = ExtResource("imp_portrait")
+Portrait = ExtResource("portrait_imp_summoned")
 Scene = "res://scenes/enemies/demon/imp_summoned.tscn"
 Frame = Vector3(0.081, 0.696, 1.935)
 metadata/_custom_type_script = ExtResource("entry")

@@ -1,8 +1,9 @@
 using Godot;
 
 /// <summary>
-/// A full-screen page of the title, over its stage: the veil, the header band with the page's title, the content the
-/// owning scene adds as children, and Back. Back and cancel both leave; a dialog over the page answers cancel first.
+/// A full-screen page of the title, over its stage: the veil, the header band with the page's title and Back where the run
+/// menu has it, and the content the owning scene adds as children. Back and cancel both leave; a dialog over the page
+/// answers cancel first.
 /// </summary>
 public partial class MenuPage : Control
 {
@@ -10,7 +11,7 @@ public partial class MenuPage : Control
 	[Signal] public delegate void LeftEventHandler();
 
 	[Export] public Label TitleLabel { get; set; }
-	[Export] public Button BackButton { get; set; }
+	[Export] public ShortcutButton BackButton { get; set; }
 
 	/// <summary>The page's title in the header band.</summary>
 	[Export]
@@ -30,7 +31,19 @@ public partial class MenuPage : Control
 	{
 		TitleLabel.Text = Title;
 		BackButton.Pressed += EmitSignalLeft;
+		VisibilityChanged += ShowBackKey;
 	}
+
+	/// <summary>Follows the input device, so Back shows the key that presses it.</summary>
+	public override void _Input(InputEvent @event)
+	{
+		if (!IsVisibleInTree()) return;
+		bool gamepad = KeyBinding.GamepadActive;
+		KeyBinding.TrackInput(@event);
+		if (gamepad != KeyBinding.GamepadActive) ShowBackKey();
+	}
+
+	private void ShowBackKey() => BackButton.ShowShortcut(KeyBinding.BackAction);
 
 	public override void _UnhandledInput(InputEvent @event)
 	{

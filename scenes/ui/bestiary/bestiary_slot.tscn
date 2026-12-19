@@ -4,19 +4,15 @@
 [ext_resource type="Shader" path="res://scenes/ui/bestiary/portrait.gdshader" id="shader"]
 [ext_resource type="Texture2D" path="res://scenes/ui/bestiary/unread.svg" id="star"]
 
-[sub_resource type="ShaderMaterial" id="still"]
+[sub_resource type="ShaderMaterial" id="known"]
 shader = ExtResource("shader")
 
 [sub_resource type="ShaderMaterial" id="silhouette"]
 shader = ExtResource("shader")
 shader_parameter/unknown = true
 
-[sub_resource type="ShaderMaterial" id="live"]
-shader = ExtResource("shader")
-shader_parameter/live = true
-
 [node name="BestiarySlot" type="PanelContainer" node_paths=PackedStringArray("Button", "Portrait", "Glow", "Star")]
-custom_minimum_size = Vector2(176, 144)
+custom_minimum_size = Vector2(240, 196)
 mouse_filter = 1
 theme_type_variation = &"SlotPanel"
 script = ExtResource("script")
@@ -24,9 +20,8 @@ Button = NodePath("Button")
 Portrait = NodePath("Portrait")
 Glow = NodePath("Glow")
 Star = NodePath("Star")
-Still = SubResource("still")
+Known = SubResource("known")
 Silhouette = SubResource("silhouette")
-Live = SubResource("live")
 
 [node name="Portrait" type="TextureRect" parent="."]
 material = SubResource("silhouette")

@@ -52,6 +52,7 @@ public partial class BestiaryTab : RunMenuTab
 		// Cleared after the release's own press, which arrives first.
 		Scroll.ScrollEnded += () => Callable.From(() => _swiping = false).CallDeferred();
 		Resized += Fit;
+		Preview.Drawn += () => _slots[_selected].ShowLive(Preview.GetTexture());
 		Fit();
 	}
 
@@ -166,7 +167,7 @@ public partial class BestiaryTab : RunMenuTab
 
 	private void ShowPreview()
 	{
-		if (!Preview.Active && Preview.Show(Selected)) _slots[_selected].ShowLive(Preview.GetTexture());
+		if (!Preview.Active) Preview.Show(Selected);
 	}
 
 	private void MarkRead()

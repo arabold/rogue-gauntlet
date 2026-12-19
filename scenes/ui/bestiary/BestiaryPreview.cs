@@ -5,7 +5,8 @@ using System.Linq;
 /// <summary>
 /// One isolated portrait stage. Only the equipped model enters the tree, so its actions cannot find a target, emit
 /// gameplay signals or alter the paused world. Between idles it shows the attacks and casts the monster's actions use,
-/// each timed as in combat, and nothing its animation profile merely binds.
+/// each timed as in combat, and nothing its animation profile merely binds. Its first frame, the idle's start, is the
+/// entry's still portrait (<c>asset-studio/godot/render_bestiary_portraits.gd</c>), so a selection comes alive without a cut.
 /// </summary>
 public partial class BestiaryPreview : SubViewport, ILitWorld
 {
@@ -13,6 +14,12 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 	[Export] public Camera3D Camera { get; set; }
 	/// <summary>Seconds of idle before each attack.</summary>
 	[Export(PropertyHint.Range, "1,20,0.5,suffix:s")] public float IdleSeconds { get; set; } = 4;
+	/// <summary>Frames at least this tall fill the niche. A smaller frame shows its monster smaller, at the square root of
+	/// its share, so a rat or a spiderling reads small beside a hero without shrinking out of sight.</summary>
+	[Export(PropertyHint.Range, "0.5,6,0.1,suffix:m")] public float FullFrame { get; set; } = 2.4f;
+
+	/// <summary>The staged monster's first frame is drawn, so the viewport's texture can replace the still.</summary>
+	[Signal] public delegate void DrawnEventHandler();
 
 	/// <summary>One attack as combat plays it: its clips, and the action's duration they stretch over.</summary>
 	private readonly record struct Demonstration(AttackPlayback Playback, double Duration);
@@ -28,10 +35,17 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 
 	public bool Active => _model != null;
 
+	/// <summary>The one-shot hook on the render that draws a staged monster's first frame.</summary>
+	private Callable FirstDraw => new(this, MethodName.OnFirstDraw);
+
+	private void OnFirstDraw() => EmitSignalDrawn();
+
 	public override void _Ready() => Clear();
 
 	public void Clear()
 	{
+		if (RenderingServer.Singleton.IsConnected(RenderingServer.SignalName.FramePostDraw, FirstDraw))
+			RenderingServer.Singleton.Disconnect(RenderingServer.SignalName.FramePostDraw, FirstDraw);
 		ProcessMode = ProcessModeEnum.Disabled;
 		RenderTargetUpdateMode = UpdateMode.Disabled;
 		_model?.Free();
@@ -40,8 +54,9 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 		_attacks = [];
 	}
 
-	/// <summary>Stages <paramref name="entry"/>'s monster with its combat rig's idle and attacks. False when the scene or
-	/// its idle is missing, which leaves the still portrait.</summary>
+	/// <summary>Stages <paramref name="entry"/>'s monster with its combat rig's idle and attacks, and signals
+	/// <see cref="Drawn"/> once its first frame is in the texture. False when the scene or its idle is missing, which leaves
+	/// the still portrait.</summary>
 	public bool Show(BestiaryEntry entry)
 	{
 		Clear();
@@ -65,15 +80,19 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 		finally { actor.Free(); }
 
 		AddChild(_model);
-		Camera.Position = Camera.Basis * new Vector3(entry.Frame.X, entry.Frame.Y, 12);
-		Camera.Size = entry.Frame.Z;
+		// Zooming out about the model's origin keeps its feet where the frame put them.
+		float zoom = Mathf.Max(1, Mathf.Sqrt(FullFrame / entry.Frame.Z));
+		Camera.Position = Camera.Basis * new Vector3(entry.Frame.X * zoom, entry.Frame.Y * zoom, 12);
+		Camera.Size = entry.Frame.Z * zoom;
 		_animation.Play(_idle);
 		_animation.Advance(0);
 		_next = 0;
 		_attackTime = -1;
 		_untilAttack = IdleSeconds;
-		RenderTargetUpdateMode = UpdateMode.WhenVisible;
+		// Always, not when visible: the texture shows nowhere until this first frame is drawn.
+		RenderTargetUpdateMode = UpdateMode.Always;
 		ProcessMode = ProcessModeEnum.Inherit;
+		RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, FirstDraw, (uint)ConnectFlags.OneShot);
 		return true;
 	}
 
