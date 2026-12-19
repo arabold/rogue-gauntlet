@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Godot.Collections;
 
@@ -39,6 +40,13 @@ public partial class CharacterClass : Resource
 	/// the intended main-hand weapon last.
 	/// </summary>
 	[Export] public Array<InventoryItemSlot> StartingItems { get; set; } = new();
+
+	/// <summary>
+	/// Definition paths of the starting equipment, which the run's loot and shops never repeat (<see cref="RunState.StartingGear"/>):
+	/// a chest holding the coat the hero already wears is no find. Supplies such as potions and bolts keep dropping.
+	/// </summary>
+	public System.Collections.Generic.IEnumerable<string> StartingGear =>
+		StartingItems.Select(slot => slot?.Item).OfType<EquipableItem>().Select(item => item.ResourcePath);
 
 	/// <summary>
 	/// Share of its damage each starting weapon keeps. The kit is worn (Poor quality), so the first weapon the hero finds

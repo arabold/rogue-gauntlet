@@ -38,7 +38,8 @@ Intelligence, so the pool follows INT, and the Rogue gains double crit chance pe
 | Mage | Intelligence; homing wand missiles and Fireball | Wand of Fireball and a pre-identified small healing potion, Mage Coat and Wizard Hat (light) |
 
 All starting equipment is first-tier (T1). Starting weapons are worn: Poor quality at a share of their authored damage
-(`StartingWeaponScale`), so the first weapon found is an upgrade. Armor starts at Normal quality.
+(`StartingWeaponScale`), so the first weapon found is an upgrade. Armor starts at Normal quality. The run never offers the
+hero's own starting equipment again, in drops or on a shelf ([loot eligibility](stats-and-itemization.md#loot-eligibility)).
 
 Only the Mage starts with a healing potion, pre-identified through its `PreIdentifiedTypeIds`. The other three classes
 start without one and must identify healing potions the normal way: a balance choice, not a limitation of the system;

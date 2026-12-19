@@ -153,6 +153,46 @@ public class LootTableDepthTest
 		AssertInt(deals.Count).IsGreater(6);
 	}
 
+	/// <summary>
+	/// No class finds its own starting gear: the weapon and armor pools, and so chests, monsters and shelves, skip the
+	/// run's starting equipment, which they hold for every other class. Each starting piece's kind is dealt without it, so
+	/// another piece of that kind still turns up on the realm's first floor, and the Warden still drops one of its kind.
+	/// </summary>
+	[TestCase]
+	public void NoClassFindsItsOwnStartingGear()
+	{
+		var atlas = TestFactories.Load<WorldAtlas>(TestFactories.AtlasPath);
+		LootPool[] pools = [TestFactories.Load<LootPool>("res://scenes/items/loot/pools/weapons.tres"),
+			TestFactories.Load<LootPool>("res://scenes/items/loot/pools/armor.tres")];
+		var warden = TestFactories.Load<LootTable>("res://scenes/enemies/forsaken_warden/forsaken_warden_loot.tres");
+		static bool SameKind(Item item, EquipableItem piece) => item != piece && item is EquipableItem other
+			&& other.Tier == piece.Tier && other.GetType() == piece.GetType() && other.ValidSlots == piece.ValidSlots;
+		foreach (string id in new[] { "barbarian", "knight", "mage", "rogue" })
+		{
+			var hero = TestFactories.Load<CharacterClass>($"res://scenes/player/classes/class_{id}.tres");
+			var kit = hero.StartingGear.ToHashSet();
+			EquipableItem[] gear = [.. hero.StartingItems.Select(slot => slot?.Item).OfType<EquipableItem>()];
+			Item[] bossDrops = [.. warden.Entries.Where(entry => entry.IsEligibleAt(atlas.Place(5, 1, kit))).Select(entry => entry.Item)];
+			AssertBool(bossDrops.Any(item => kit.Contains(item.ResourcePath))).OverrideFailureMessage(id).IsFalse();
+			foreach (var piece in gear.Where(piece => warden.Entries.Any(entry => entry.Item == piece)))
+				AssertBool(bossDrops.Any(item => SameKind(item, piece))).OverrideFailureMessage($"{id}: Warden {piece.Name}").IsTrue();
+			for (ulong run = 1; run <= 4; run++)
+			{
+				var withoutKit = new HashSet<Item>();
+				for (uint depth = 1; depth <= 8; depth++)
+				{
+					Item[] offered = [.. pools.SelectMany(pool => pool.Candidates(atlas.Place(depth, run, kit))).Select(candidate => candidate.Entry.Item)];
+					AssertBool(offered.Any(item => kit.Contains(item.ResourcePath))).OverrideFailureMessage($"{id}, run {run}, depth {depth}").IsFalse();
+					if (depth == 1)
+						foreach (var piece in gear)
+							AssertBool(offered.Any(item => SameKind(item, piece))).OverrideFailureMessage($"{id}, run {run}: {piece.Name}").IsTrue();
+					withoutKit.UnionWith(pools.SelectMany(pool => pool.Candidates(atlas.Place(depth, run))).Select(candidate => candidate.Entry.Item));
+				}
+				AssertBool(gear.All(withoutKit.Contains)).OverrideFailureMessage($"{id}, run {run}").IsTrue();
+			}
+		}
+	}
+
 	[TestCase]
 	public void TieredPoolsRejectEquipmentPlacements()
 	{

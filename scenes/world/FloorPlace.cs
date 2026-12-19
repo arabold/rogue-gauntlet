@@ -30,8 +30,16 @@ public sealed class FloorPlace
 	/// </summary>
 	public IReadOnlySet<WorldTag> DescentMotifs { get; }
 	public ulong RunSeed { get; }
+	/// <summary>
+	/// Definition paths of the equipment this run's hero started with (<see cref="RunState.StartingGear"/>), which no loot
+	/// or shelf on the floor holds; empty for a run without a class.
+	/// </summary>
+	public IReadOnlySet<string> StartingGear { get; }
 
 	private readonly Dictionary<object, object> _derived = [];
+
+	/// <summary>Whether <paramref name="item"/> is one of the hero's own starting pieces, which loot skips.</summary>
+	public bool IsStartingGear(Item item) => !string.IsNullOrEmpty(item?.ResourcePath) && StartingGear.Contains(item.ResourcePath);
 
 	/// <summary>
 	/// What <paramref name="build"/> derives for <paramref name="key"/> from this place alone (a pool's gear deal), built
@@ -46,8 +54,9 @@ public sealed class FloorPlace
 	}
 
 	internal FloorPlace(WorldAtlas atlas, uint depth, int floor, Realm realm, IReadOnlySet<WorldTag> motifs, WorldTag descentLook,
-		IReadOnlySet<WorldTag> descentMotifs, ulong runSeed)
+		IReadOnlySet<WorldTag> descentMotifs, ulong runSeed, IReadOnlySet<string> startingGear = null)
 	{
+		StartingGear = startingGear ?? new HashSet<string>();
 		Atlas = atlas;
 		Depth = depth;
 		Floor = floor;
