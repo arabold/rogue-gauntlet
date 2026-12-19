@@ -57,12 +57,12 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 | Blindness | vision closes to a circle around the hero | `StateEffect` Blinded + `blinded` (blindness screen effect) |
 | Confusion | movement staggers off course; faint poison overlay | `StateEffect` Confused + `confused` (`ConfusionComponent`) |
 | Mind Vision | every monster on the floor shows through walls and fog and on the floor map, for 45, 90 or 180 s by size | `StateEffect` MindVision + `mind_vision` |
-| Detect Magic | shows which gear and crystals are cursed, the hero's own only (small), also within 30 m (medium) or on the whole floor (large); magic gear glows with its element | `DetectMagicEffect` |
+| Detect Magic | shows which gear and crystals are cursed and names the spells of crystals, wands and staves, the hero's own only (small), also within 30 m (medium) or on the whole floor (large); magic gear glows with its element | `DetectMagicEffect` |
 | Stone Skin | resists fire, earth, air and water by 20%, 30% or 40% by size for 60 s | `StatChange` of the four resistances + `stone_skin` |
 
 Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and See Invisible and Levitation, each of which needs its system first.
 
-**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its penalty and aura) or Uncursed, and nothing else: types, spells and affixes stay hidden. Magic and Rare gear it reaches is marked `MagicSensed`, except for jewelry whose glow would hint at its type. The first qualifying affix sets the glow: the element of a resistance or an elemental damage bonus, or arcane for Intelligence and mana (`SensedMagicAuraRule`). The quality is never secret, so only the color adds knowledge.
+**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its penalty and aura) or Uncursed, and the spell of every crystal, wand and staff among them, learned for the run as socketing or wielding would teach it. Nothing else: affixes and the types of potions, scrolls and jewelry stay hidden, so the scroll of identify remains the way to read one item whole, while the potion reads many items at once. What it reveals stays known; it is never timed. Magic and Rare gear it reaches is marked `MagicSensed`, except for jewelry whose glow would hint at its type. The first qualifying affix sets the glow: the element of a resistance or an elemental damage bonus, or arcane for Intelligence and mana (`SensedMagicAuraRule`). The quality is never secret, so only the color adds knowledge.
 
 ## Per-item knowledge
 
@@ -79,7 +79,7 @@ Type knowledge is per run; attribute and curse knowledge belong to each equipmen
 | Scroll of Identify | ✓ | ✓ | ✓ |
 | Scroll of Enchantment | – | ✓ | ✓ (lifted) |
 | Scroll of Remove Curse | – | – | ✓ (lifted) |
-| Potion of Detect Magic | – | – (an element glow) | ✓ |
+| Potion of Detect Magic | ✓ (spells only) | – (an element glow) | ✓ |
 | Buying from a shop | – | ✓ | ✓ (uncursed) |
 
 Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealCurseStatus()`, `RevealAll()` (equipping, the scroll of identify, shop stock) and `LiftCurse()` (Enchant and Remove Curse). Each emits the item's own `Changed`, which `ItemSlotPanel` follows to relabel just that slot.
@@ -94,7 +94,7 @@ Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealC
 
 ## Spells
 
-A spell is a hidden type that belongs to its crystal (`SpellCrystal : IIdentifiable`, `TypeId` `spell.<file>` from its `SpellDefinition`, such as `spell.fireball`). A wand or staff holding the crystal shares its knowledge (`ItemIdentity.HiddenType`), so learning Fireball names every Fireball crystal and Fireball wand at once. Crystals keep their element's model and wands their element's bolts and aura, so the element is never secret; the name reads it ("Crystal of Unknown Water Magic", "Wand of Unknown Fire Magic"), and the tooltip says "Unknown water spell" without the spell's lines or badge. Wielding the wand or socketing the crystal reveals the spell at once, as wearing reveals jewelry; the scroll of identify does too. An unknown crystal sells at a flat price, like a potion (see [shops](shops.md#prices)).
+A spell is a hidden type that belongs to its crystal (`SpellCrystal : IIdentifiable`, `TypeId` `spell.<file>` from its `SpellDefinition`, such as `spell.fireball`). A wand or staff holding the crystal shares its knowledge (`ItemIdentity.HiddenType`), so learning Fireball names every Fireball crystal and Fireball wand at once. Crystals keep their element's model and wands their element's bolts and aura, so the element is never secret; the name reads it ("Crystal of Unknown Water Magic", "Wand of Unknown Fire Magic"), and the tooltip says "Unknown water spell" without the spell's lines or badge. Wielding the wand or socketing the crystal reveals the spell at once, as wearing reveals jewelry; the scroll of identify and the potion of Detect Magic do too. An unknown crystal sells at a flat price, like a potion (see [shops](shops.md#prices)).
 
 A dropped crystal rolls a curse at equipment's chance (`LootRoller.RollCurse`), hidden until known. Socketing a cursed crystal passes the curse into the weapon (`MagicStaff.Socket`), known at once: the weapon keeps its crystal and stays in hand until Remove Curse lifts it. Remove Curse, Identify and Detect Magic take crystals as targets.
 

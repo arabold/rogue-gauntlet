@@ -9,8 +9,8 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Detect Magic through the real player: the potion shows which carried and nearby items are cursed and which are clean,
-/// lights the curse aura on a cursed pickup, makes magic gear glow with the element its affixes serve, and leaves types,
-/// affixes and items beyond its reach hidden.
+/// lights the curse aura on a cursed pickup, teaches the spells of crystals and wands it reaches, makes magic gear glow
+/// with the element its affixes serve, and leaves jewelry types, affixes and items beyond its reach hidden.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class DetectMagicTest
@@ -19,13 +19,17 @@ public partial class DetectMagicTest
 	private const string Armor = "res://scenes/items/armor/body/barbarian_harness.tres";
 	private const string Ring = "res://scenes/items/jewelry/ring/ring_dexterity_1.tres";
 	private const string Crystal = "res://scenes/items/crystals/crystal_gust.tres";
+	private const string OtherCrystal = "res://scenes/items/crystals/crystal_ice_lance.tres";
+	private const string Wand = "res://scenes/items/weapons/wand.tres";
 
 	[TestCase]
-	public async Task ShowsCursesAndMagicOnCarriedAndNearbyItemsOnly()
+	public async Task ShowsCursesSpellsAndMagicOnCarriedAndNearbyItemsOnly()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
 		var player = harness.Player;
+		GameSession.Instance.StartUnsavedRun(57);
+		var knowledge = GameSession.Instance.Run.Identification;
 		var policy = TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
 		var rng = new RandomNumberGenerator { Seed = 5 };
 		var place = TestFactories.Place(8);
@@ -48,9 +52,12 @@ public partial class DetectMagicTest
 		LootRoller.ApplyRoll((EquipableItem)near.Item, place, rng, policy, ItemQuality.Normal, cursed: true);
 		LootableItem far = Lying(harness, Ring, player.GlobalPosition + new Vector3(60, 0, 0));
 		LootRoller.ApplyRoll((EquipableItem)far.Item, place, rng, policy, ItemQuality.Normal, cursed: true);
+		LootableItem nearWand = Lying(harness, Wand, player.GlobalPosition + new Vector3(-3, 0, 0));
+		LootableItem farCrystal = Lying(harness, OtherCrystal, player.GlobalPosition + new Vector3(-60, 0, 0));
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		ItemAuraPresenter nearAura = near.FindChildren("*", nameof(ItemAuraPresenter), true, false).OfType<ItemAuraPresenter>().Single();
 		AssertObject(nearAura.ActiveEffect).IsNull();
+		AssertBool(ItemIdentity.IsSpellKnown(crystal, knowledge) || ItemIdentity.IsSpellKnown(nearWand.Item, knowledge)).IsFalse();
 
 		var potion = (ConsumableItem)ItemFactory.Create(TestFactories.Load<Item>("res://scenes/items/potions/potion_detect_magic_medium.tres"));
 		AssertBool(Effect.ApplyAll(potion.Effects, player, default)).IsTrue();
@@ -61,6 +68,12 @@ public partial class DetectMagicTest
 		AssertBool(((ICursable)near.Item).CurseStatusKnown).IsTrue();
 		AssertObject(nearAura.ActiveEffect).IsNotNull();
 		AssertBool(((ICursable)far.Item).CurseStatusKnown).IsFalse();
+
+		// Spells it reaches are learned for the run; jewelry keeps its disguise.
+		AssertBool(ItemIdentity.IsSpellKnown(crystal, knowledge)).IsTrue();
+		AssertString(ItemIdentity.ComposeDisplayName(nearWand.Item, knowledge)).IsEqual("Wand of Fireball");
+		AssertBool(ItemIdentity.IsSpellKnown(farCrystal.Item, knowledge)).IsFalse();
+		AssertBool(ItemIdentity.IsTypeKnown(near.Item, knowledge)).IsFalse();
 
 		// Magic shows only as the element its affixes serve; the affixes themselves stay hidden.
 		AssertBool(magicSword.MagicSensed && !magicSword.AttributesKnown).IsTrue();
