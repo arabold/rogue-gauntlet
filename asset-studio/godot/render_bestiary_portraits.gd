@@ -33,15 +33,22 @@ func _render() -> void:
 			push_error("%s: its scene has no combat idle to render" % id)
 			failed = true
 			continue
+		# Hold the idle at its start: this runs after a draw, so the next frame's animations would advance before it.
+		preview.process_mode = Node.PROCESS_MODE_DISABLED
 		await preview.Drawn
 		var image := preview.get_texture().get_image()
 		preview.Clear()
 		if rendered.has(path):
-			if rendered[path].get_data() != image.get_data():
+			# A few edge pixels differ between any two renders; a different model differs far more.
+			if rendered[path].compute_image_metrics(image, false)["mean"] > 0.5:
 				push_error("%s: shares %s with another entry but renders differently; give it its own portrait" % [id, path])
 				failed = true
 			continue
 		rendered[path] = image
-		image.save_png(ProjectSettings.globalize_path(path))
+		var error := image.save_png(ProjectSettings.globalize_path(path))
+		if error != OK:
+			push_error("%s: could not write %s (%s)" % [id, path, error_string(error)])
+			failed = true
+			continue
 		print("%s -> %s" % [id, path])
 	quit(1 if failed else 0)

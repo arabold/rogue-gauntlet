@@ -9,12 +9,15 @@ uniform float rim_power : hint_range(0.5, 8.0) = 2.6;
 uniform float wobble_amount : hint_range(0.0, 0.2) = 0.045;
 uniform float wobble_speed : hint_range(0.0, 8.0) = 2.2;
 uniform float wobble_scale : hint_range(0.0, 8.0) = 2.4;
+// The bestiary preview's own clock, which replaces TIME when set, so its still and live frames wobble alike.
+instance uniform float local_time = -1.0;
 
 void vertex() {
+	float time = local_time < 0.0 ? TIME : local_time;
 	// Rises with height so the oozing foot stays put on the floor.
 	float rise = clamp(VERTEX.y / 2.3, 0.0, 1.0);
-	float wave = sin(TIME * wobble_speed + VERTEX.y * wobble_scale + VERTEX.x * 1.3)
-		+ 0.5 * sin(TIME * wobble_speed * 1.7 + VERTEX.z * wobble_scale);
+	float wave = sin(time * wobble_speed + VERTEX.y * wobble_scale + VERTEX.x * 1.3)
+		+ 0.5 * sin(time * wobble_speed * 1.7 + VERTEX.z * wobble_scale);
 	VERTEX += NORMAL * wave * wobble_amount * rise;
 }
 

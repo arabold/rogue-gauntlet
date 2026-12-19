@@ -21,6 +21,10 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 	/// <summary>The staged monster's first frame is drawn, so the viewport's texture can replace the still.</summary>
 	[Signal] public delegate void DrawnEventHandler();
 
+	/// <summary>The instance uniform a shader animating on <c>TIME</c> reads in its place when it is not negative, so a
+	/// procedural wobble starts from zero here as the still did.</summary>
+	private static readonly StringName LocalTime = "local_time";
+
 	/// <summary>One attack as combat plays it: its clips, and the action's duration they stretch over.</summary>
 	private readonly record struct Demonstration(AttackPlayback Playback, double Duration);
 
@@ -32,13 +36,20 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 	/// <summary>Seconds into the attack playing, or negative while idling.</summary>
 	private double _attackTime = -1;
 	private double _untilAttack;
+	private GeometryInstance3D[] _surfaces = [];
+	private double _localTime;
 
 	public bool Active => _model != null;
 
 	/// <summary>The one-shot hook on the render that draws a staged monster's first frame.</summary>
 	private Callable FirstDraw => new(this, MethodName.OnFirstDraw);
 
-	private void OnFirstDraw() => EmitSignalDrawn();
+	/// <summary>From the first frame on, the viewport renders only while its texture shows.</summary>
+	private void OnFirstDraw()
+	{
+		RenderTargetUpdateMode = UpdateMode.WhenVisible;
+		EmitSignalDrawn();
+	}
 
 	public override void _Ready() => Clear();
 
@@ -52,6 +63,7 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 		_model = null;
 		_animation = null;
 		_attacks = [];
+		_surfaces = [];
 	}
 
 	/// <summary>Stages <paramref name="entry"/>'s monster with its combat rig's idle and attacks, and signals
@@ -86,6 +98,9 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 		Camera.Size = entry.Frame.Z * zoom;
 		_animation.Play(_idle);
 		_animation.Advance(0);
+		_surfaces = [.. _model.FindChildren("*", nameof(GeometryInstance3D), true, false).Cast<GeometryInstance3D>()];
+		_localTime = 0;
+		Tick(0);
 		_next = 0;
 		_attackTime = -1;
 		_untilAttack = IdleSeconds;
@@ -106,8 +121,16 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 				: default)
 			.Where(attack => attack.Playback != null)];
 
+	/// <summary>Advances the clock procedural shaders read instead of <c>TIME</c>.</summary>
+	private void Tick(double delta)
+	{
+		_localTime += delta;
+		foreach (var surface in _surfaces) surface.SetInstanceShaderParameter(LocalTime, _localTime);
+	}
+
 	public override void _Process(double delta)
 	{
+		Tick(delta);
 		if (_attackTime >= 0)
 		{
 			Perform(delta);
