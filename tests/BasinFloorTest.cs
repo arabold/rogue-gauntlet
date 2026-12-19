@@ -185,6 +185,46 @@ public class BasinFloorTest
 		return true;
 	}
 
+	/// <summary>
+	/// The shore's island floor never meets the realm's corridor floor across an open edge, so the corners and gaps the
+	/// shore walk left show no dark seam; only a one-wide tunnel leaving the shore keeps the corridor floor.
+	/// </summary>
+	private static void AssertShoreFloorSeams(MapGenerator generator, MapData map, string label)
+	{
+		var grid = generator.FloorGridMap;
+		var island = generator.CurrentProfile.Basin.IslandFloor.Large.Keys.Select(grid.MeshLibrary.FindItemByName).ToHashSet();
+		bool IsIsland(Vector2I tile) => island.Contains(grid.GetCellItem(map.TileToWorld(tile.X, tile.Y)));
+		bool IsTunnel(Vector2I tile) =>
+			(map.HasWallToward(tile.X, tile.Y, Vector2I.Left) && map.HasWallToward(tile.X, tile.Y, Vector2I.Right))
+			|| (map.HasWallToward(tile.X, tile.Y, Vector2I.Up) && map.HasWallToward(tile.X, tile.Y, Vector2I.Down));
+
+		int shore = 0;
+		for (int x = 0; x < map.Width; x++)
+		for (int z = 0; z < map.Height; z++)
+		{
+			var tile = new Vector2I(x, z);
+			if (!map.IsCorridor(x, z)) continue;
+			if (!IsIsland(tile))
+			{
+				AssertBool(map.IsOpenGround(x, z)).OverrideFailureMessage($"{label}: open shore ground {tile} has corridor floor").IsFalse();
+				continue;
+			}
+			shore++;
+			AssertBool(map.IsWalledCorridor(x, z) && IsTunnel(tile))
+				.OverrideFailureMessage($"{label}: one-wide tunnel {tile} took the shore's floor").IsFalse();
+			foreach (var direction in MapData.CardinalOffsets)
+			{
+				var next = tile + direction;
+				if (!map.IsWithinBounds(next.X, next.Y) || !map.IsCorridor(next.X, next.Y) || IsIsland(next)
+					|| map.HasWallToward(x, z, direction)) continue;
+				AssertBool(IsTunnel(next))
+					.OverrideFailureMessage($"{label}: corridor floor at {next} meets the shore's floor at {tile} across an open edge")
+					.IsTrue();
+			}
+		}
+		AssertInt(shore).OverrideFailureMessage($"{label}: no shore floor laid").IsGreater(0);
+	}
+
 	private static void AssertBasinFloorContracts(Level level, BasinKind expectedKind, string label)
 	{
 		var generator = level.MapGenerator;
@@ -225,6 +265,7 @@ public class BasinFloorTest
 
 		AssertInt(basinCount).OverrideFailureMessage($"{label}: no basin tiles generated").IsGreater(0);
 		AssertInt(bridgeCount).OverrideFailureMessage($"{label}: no bridge tiles generated").IsGreater(0);
+		AssertShoreFloorSeams(generator, map, label);
 
 		// Every open connector must exit onto a walkable corridor (or open ground dock / bridge), never onto unbridged basin.
 		foreach (var room in floor.Rooms)

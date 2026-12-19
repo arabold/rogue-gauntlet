@@ -17,7 +17,6 @@
 [ext_resource type="Resource" path="res://scenes/props/traps/triggered/dart_plate.tres" id="plate_dart"]
 [ext_resource type="Resource" path="res://scenes/props/traps/triggered/dart_plate_hold.tres" id="plate_dart_hold"]
 [ext_resource type="Resource" path="res://scenes/props/traps/triggered/fire_plate.tres" id="plate_fire"]
-[ext_resource type="PackedScene" path="res://scenes/levels/lighting/local_reflections.tscn" id="reflections"]
 [ext_resource type="Resource" path="res://scenes/levels/rooms/room_pool.tres" id="room_pool"]
 [ext_resource type="PackedScene" path="res://scenes/props/chest_secret.tscn" id="secret_reward"]
 [ext_resource type="Resource" path="res://scenes/levels/encounters/threat_profile.tres" id="threat_profile"]
@@ -61,6 +60,3 @@ PickupScene = ExtResource("10_lootitem")
 Lighting = NodePath("../WorldLighting")
 
 [node name="Airflow" parent="." instance=ExtResource("airflow")]
-
-[node name="LocalReflections" parent="." node_paths=PackedStringArray("Lighting") instance=ExtResource("reflections")]
-Lighting = NodePath("../WorldLighting")

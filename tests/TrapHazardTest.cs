@@ -100,6 +100,20 @@ public partial class TrapHazardTest
 	}
 
 	/// <summary>
+	/// A hazard can come down after its gauntlet entered the tree, as a floor takes down a spout that a corridor
+	/// junction leaves without a wall: the gauntlet still wakes, and the hazards left keep firing.
+	/// </summary>
+	[TestCase]
+	public async Task AGauntletKeepsFiringWithTheHazardsLeftWhenOneComesDown()
+	{
+		var (runner, _, gauntlet, spouts) = await Stage<WallSpout>(DartSlit, rows: 2);
+		using var scope = runner;
+		spouts[0].Free();
+		await TestFactories.AwaitPhysicsUntil(runner, () => spouts[1].ShotsFired > 0, 3);
+		AssertBool(gauntlet.IsAwake).IsTrue();
+	}
+
+	/// <summary>
 	/// A wave sweeps along the gauntlet: each row fires a quarter beat after the row before it, and a dart hits a hero
 	/// standing in its lane once per shot.
 	/// </summary>

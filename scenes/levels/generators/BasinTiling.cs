@@ -34,6 +34,53 @@ public static class BasinTiling
 		map.IsWithinBounds(x, z) && (map.IsBasin(x, z) || map.IsBridge(x, z));
 
 	/// <summary>
+	/// The corridor tiles that read as the basin's shore and take its island floor: open ground, corridors opening onto
+	/// the liquid, and every corridor joined to them across an unwalled edge, so the gaps and corners the shore walks
+	/// left (filled later by corridor routing) match the ground around them. One-wide passages, walled on two opposite
+	/// sides, stop the spread, so tunnels leaving the shore keep the realm's corridor floor.
+	/// </summary>
+	public static HashSet<Vector2I> ShoreCorridors(MapData map)
+	{
+		var shore = new HashSet<Vector2I>();
+		var frontier = new Queue<Vector2I>();
+		for (int x = 0; x < map.Width; x++)
+		for (int z = 0; z < map.Height; z++)
+		{
+			if (map.IsOpenGround(x, z) || (map.IsCorridor(x, z) && !IsOneWide(map, x, z) && OpensOntoBasin(map, x, z)))
+			{
+				shore.Add(new Vector2I(x, z));
+				frontier.Enqueue(new Vector2I(x, z));
+			}
+		}
+		while (frontier.TryDequeue(out var tile))
+		{
+			foreach (var direction in MapData.CardinalOffsets)
+			{
+				var next = tile + direction;
+				if (!map.IsWithinBounds(next.X, next.Y) || !map.IsCorridor(next.X, next.Y) || shore.Contains(next)
+					|| map.HasWallToward(tile.X, tile.Y, direction) || IsOneWide(map, next.X, next.Y)) continue;
+				shore.Add(next);
+				frontier.Enqueue(next);
+			}
+		}
+		return shore;
+	}
+
+	private static bool OpensOntoBasin(MapData map, int x, int z)
+	{
+		foreach (var direction in MapData.CardinalOffsets)
+		{
+			int nx = x + direction.X, nz = z + direction.Y;
+			if (map.IsWithinBounds(nx, nz) && map.IsBasin(nx, nz) && !map.RequiresInteriorWall(x, z, direction)) return true;
+		}
+		return false;
+	}
+
+	private static bool IsOneWide(MapData map, int x, int z) =>
+		(map.HasWallToward(x, z, Vector2I.Left) && map.HasWallToward(x, z, Vector2I.Right))
+		|| (map.HasWallToward(x, z, Vector2I.Up) && map.HasWallToward(x, z, Vector2I.Down));
+
+	/// <summary>
 	/// Resolves 4-land isolated puddles and diagonal inner-corner pinches on <see cref="MapTile.Basin"/> tiles so every
 	/// basin tile maps cleanly to one of the six modular shore/center pieces without seam mismatches.
 	/// </summary>

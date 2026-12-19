@@ -2,6 +2,7 @@ namespace RogueGauntlet.Tests;
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using GdUnit4;
 using static GdUnit4.Assertions;
@@ -238,6 +239,20 @@ public class DungeonAtmosphereTest
 			}
 		}
 		AssertInt(walls.Count).OverrideFailureMessage("Dust kept to a single wall.").IsGreater(1);
+	}
+
+	[TestCase]
+	public async Task WallDustReturnsToThePoolOnceItSettles()
+	{
+		var scene = TestFactories.Load<PackedScene>("res://scenes/effects/wall_dust.tscn");
+		var world = TestFactories.AddToSceneTree(new Node3D());
+		// Twice, so a burst the pool hands out again settles as well as a new one.
+		for (int round = 0; round < 2; round++)
+		{
+			var dust = ScenePool.Spawn<WallDust>(scene, world);
+			dust.Play(Vector3.Zero, Vector3.Right);
+			await TestFactories.AwaitPhysicsUntil(world, () => !dust.IsInsideTree() || dust.GetParent() != world, 2 * (float)dust.Lifetime + 1);
+		}
 	}
 
 	private static AtmosphereParticles[] Layers(DungeonAtmosphere air) => air.GetChildren().OfType<AtmosphereParticles>().ToArray();
