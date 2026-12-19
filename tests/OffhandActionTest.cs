@@ -178,7 +178,8 @@ public class OffhandActionTest
 	}
 	/// <summary>
 	/// A bash ends with the guard it rides on: a dodge or a stagger that breaks the guard stops it at once and plays its own
-	/// motion in its place, and lowering the guard (focus loss, the pause) stops it before it lands.
+	/// motion in its place, and lowering the guard (focus loss, the pause) stops it before it lands. A hit the guard
+	/// catches meanwhile plays the guard's reaction while the bash still lands. The harness's L press bashes as the key does.
 	/// </summary>
 	[TestCase]
 	public async Task ABashEndsWithItsGuard()
@@ -209,6 +210,27 @@ public class OffhandActionTest
 			input.PushIntent(PlayerIntent.Offhand);
 			await TestFactories.AwaitPhysicsUntil(runner, () => attacks.IsAttacking, 1);
 		}
+
+		TestFactories.PlaceAt(player, Vector3.Zero);
+		player.MovementComponent.FaceDirection(Vector3.Forward);
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+		AssertBool(harness.ExecuteCommand("press_offhand")).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => attacks.IsAttacking, 1);
+		AssertBool(attacks.IsAttacking).OverrideFailureMessage("The harness's L press did not bash").IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		var caught = player.HurtBoxComponent.ResolveDamage(new DamageContext
+		{
+			Amount = 10, IncomingDirection = Vector3.Back,
+			Faction = DamageSourceFlags.Enemy, DefenseTraits = AttackDefenseTraits.Guardable,
+		});
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+		var reactions = player.GuardComponent.EffectiveDefinition.AnimationProfile;
+		StringName shown = player.GetNode<AnimationPlayer>("Pivot/Character/AnimationPlayer").AssignedAnimation;
+		AssertBool(shown == (caught.Outcome == DamageOutcome.Parried ? reactions.ParryClip : reactions.BlockHitClip))
+			.OverrideFailureMessage($"A {caught.Outcome} hit during the bash played {shown}").IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => monster.MovementComponent.IsPushed, 1);
+		AssertBool(monster.MovementComponent.IsPushed).OverrideFailureMessage("The bash did not land under the reaction").IsTrue();
+		harness.ExecuteCommand("release_guard");
 
 		await Bash();
 		AssertBool(player.DodgeComponent.TryDodge(Vector3.Right) == DefenseRequestResult.Success).IsTrue();

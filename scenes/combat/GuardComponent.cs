@@ -372,8 +372,8 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	/// <summary>
 	/// Runs <paramref name="start"/> inside the raised guard, a shield bash thrown from behind it: the action gets the
 	/// guard's lease, which it neither takes over nor releases, and the guard's pose for its own motion. The guard keeps
-	/// protecting and parrying throughout and takes its hold pose back when the action lets the pose go, or at once if
-	/// the action does not start.
+	/// protecting and parrying throughout, a parry or block taking the pose back for its reaction, and takes its hold pose
+	/// back when the action lets the pose go, or at once if the action does not start.
 	/// </summary>
 	public bool TryHost(Func<ActorActionLease, bool> start)
 	{
@@ -415,7 +415,9 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	private void PlayReaction(StringName clip)
 	{
 		_poseElapsed = 0;
-		if (AnimationComponent?.BeginPose(this, clip, 0.08f) == true)
+		// A bash thrown from the raised guard holds the pose: the reaction takes it over, and the bash lands on its own clock.
+		if (AnimationComponent?.BeginPose(this, clip, 0.08f) == true
+			|| IsGuarding && AnimationComponent?.TakePoseFromAttack(this, clip, 0.08f) == true)
 		{
 			_isReactionPlaying = true;
 			_reactionRemaining = (float)AnimationComponent.PoseLength(this);
