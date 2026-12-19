@@ -13,6 +13,8 @@ using System.Linq;
 public partial class QualityLadder : Resource
 {
 	[Export] public QualityLevel[] Levels { get; set; } = [];
+	/// <summary>The words a Rare's own name is rolled from; none leaves Rares named by their affixes.</summary>
+	[Export] public RareNameProfile RareNames { get; set; }
 	/// <summary>
 	/// The share of a range one roll can land in. The window slides from the range's bottom, where its band starts, to its
 	/// top, where the band ends, so a roll is never maxed out early nor bottomed out late, and averages the range's middle

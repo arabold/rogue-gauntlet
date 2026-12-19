@@ -60,17 +60,36 @@ public static class ItemIdentity
 			return "";
 		}
 
-		string baseName = item is IIdentifiable identifiable && service != null ? service.GetDisplayName(identifiable) : item.Name;
+		string baseName = BaseName(item, service);
 		string curse = item is ICursable { IsCursed: true, CurseStatusKnown: true } ? "cursed" : null;
 		if (item is not EquipableItem equipable)
 		{
 			return TextExtensions.JoinWords(curse, baseName).UpperFirst();
 		}
 
-		string name = !IsTypeKnown(item, service) ? TextExtensions.JoinWords(equipable.QualityWord, baseName)
-			: equipable.ComposeName(baseName, service);
+		// A Rare's own name gives nothing away, so it shows even on jewelry of an unknown type.
+		string name = equipable.HasRareName || IsTypeKnown(item, service) ? equipable.ComposeName(baseName, service)
+			: TextExtensions.JoinWords(equipable.QualityWord, baseName);
 		return TextExtensions.JoinWords(curse, name).UpperFirst();
 	}
+
+	/// <summary>The line under a Rare's own name this run; see <see cref="ComposeBaseLine"/>.</summary>
+	public static string ResolveBaseLine(Item item) => ComposeBaseLine(item, Service);
+
+	/// <summary>
+	/// What a Rare going by its own name is, as far as <paramref name="service"/> knows: "Longsword", "Wand of Fireball",
+	/// "Ring of Strength +3" or a disguise ("Golden ruby ring"). Null for any other item, whose name already says it.
+	/// </summary>
+	public static string ComposeBaseLine(Item item, IdentificationService service)
+	{
+		if (item is not EquipableItem { HasRareName: true } equipable) return null;
+		string baseName = BaseName(item, service);
+		return (IsTypeKnown(item, service) ? equipable.ComposeBaseLine(baseName, service) : baseName).UpperFirst();
+	}
+
+	/// <summary>The item's base name, or its disguise while its type is unknown.</summary>
+	private static string BaseName(Item item, IdentificationService service) =>
+		item is IIdentifiable identifiable && service != null ? service.GetDisplayName(identifiable) : item.Name;
 
 	/// <summary>Whether the spell a crystal, wand or staff carries is known this run; true for every other item.</summary>
 	public static bool IsSpellKnown(Item item) => IsSpellKnown(item, Service);

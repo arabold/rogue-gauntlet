@@ -1,6 +1,6 @@
 # Item knowledge and loot variety
 
-Status: slices 1–3 in progress on `claude/item-knowledge`; slices 4–5 not started. Loot today names a Magic or Rare item only after it is worn or identified, every family has three rungs, Rares share Magic's naming and drop from floor 5. This plan keeps the roguelike mystery while making drops read and feel different from the first floor: names show at once, numbers are learned by use, more rungs and earlier Magic and Rare give more to find, and Rares get names of their own. It builds on [item identification](../item-identification-system.md), [stats and itemization](../stats-and-itemization.md) and [depth-leaning rolls](../stats-and-itemization.md#equipment-quality-affixes-and-enchantment).
+Status: slices 1–3 built on `claude/item-knowledge`; slices 4–5 not started. Loot today names a Magic or Rare item only after it is worn or identified, every family has three rungs, Rares share Magic's naming and drop from floor 5. This plan keeps the roguelike mystery while making drops read and feel different from the first floor: names show at once, numbers are learned by use, more rungs and earlier Magic and Rare give more to find, and Rares get names of their own. It builds on [item identification](../item-identification-system.md), [stats and itemization](../stats-and-itemization.md) and [depth-leaning rolls](../stats-and-itemization.md#equipment-quality-affixes-and-enchantment).
 
 ## Rules
 
@@ -122,7 +122,7 @@ Verify: `EquipmentRollTableTest` ladders climb in order and every rung rolls som
 
 ### 3. Rare names
 
-A Rare is named like a Diablo rare: two evocative words from lists per item kind ("Gloom Fang"), and its tooltip shows the base on a second line ("Longsword"), its two named properties as lines and the rest as unknown properties.
+A Rare is named like a Diablo rare: two evocative words from lists per item kind ("Gloom Fang"), and its tooltip shows the base on a second line ("Longsword"), its two named properties as lines and the rest as unknown properties. A wand or staff keeps its spell after the name ("Gloom Twig of Fireball"). The name gives nothing away, so Rare jewelry shows it while its type is hidden, with the disguise on the second line. First words stay clear of element words, so a name never hints at an element the item lacks.
 
 ```text
 scenes/items/quality/
@@ -137,7 +137,7 @@ scenes/items/
 ```
 
 ```csharp
-// RareNameProfile : Resource
+// RareNameProfile : Resource (built)
 [Export] public string[] FirstWords { get; set; } = [];
 [Export] public Godot.Collections.Dictionary<string, string[]> Nouns { get; set; } = [];
 public string Roll(EquipableItem item, RandomNumberGenerator rng);

@@ -96,6 +96,18 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// </summary>
 	[Export] public bool MagicSensed { get; set => SetValue(ref field, value); }
 
+	/// <summary>
+	/// A Rare's own two-word name ("Gloom Fang"), rolled with it from its kind's words (<see cref="RareNameProfile"/>);
+	/// empty for every other item.
+	/// </summary>
+	[Export] public string RareName { get; set => SetValue(ref field, value ?? ""); } = "";
+
+	/// <summary>The kind a Rare name's noun is picked for (sword, wand, helmet, ring, ...); empty when none fits.</summary>
+	public virtual string NameKind => "";
+
+	/// <summary>Whether the item goes by a Rare's own name, which then takes the place of its affix name.</summary>
+	public bool HasRareName => Quality == ItemQuality.Rare && !string.IsNullOrEmpty(RareName);
+
 	/// <summary>How wearing this item makes it familiar: by time worn unless a kind of gear learns by fighting.</summary>
 	public virtual FamiliarityKind LearnsBy => FamiliarityKind.Wear;
 
@@ -302,12 +314,21 @@ public partial class EquipableItem : BuffedItem, ICursable
 
 	/// <summary>
 	/// The display name: the lead word, the base name and the tail. Poor and Superior lead with their word ("Cracked
-	/// Broadsword"); Magic and Rare wrap the base name in their first prefix and first suffix ("Vicious Broadsword of the
-	/// Ox") from the moment they drop, their numbers hidden until known. Further affixes add stats but no name.
+	/// Broadsword"); Magic wraps the base name in its first prefix and first suffix ("Vicious Broadsword of the Ox") from
+	/// the moment it drops, its numbers hidden until known. A Rare goes by its own name instead ("Gloom Fang"), followed by
+	/// a spell weapon's spell; <see cref="ComposeBaseLine"/> tells what it is.
 	/// </summary>
 	/// <param name="service">The run's knowledge of hidden types, such as a wand's spell; null reads every type as known.</param>
-	public string ComposeName(string baseName, IdentificationService service = null) =>
-		TextExtensions.JoinWords(LeadWord, baseName, NameTail(service));
+	public string ComposeName(string baseName, IdentificationService service = null) => HasRareName
+		? TextExtensions.JoinWords(RareName, IdentityTail(service))
+		: TextExtensions.JoinWords(LeadWord, baseName, NameTail(service));
+
+	/// <summary>
+	/// What the item is, as the line under a Rare's own name shows it: the base name with its identity ("Longsword",
+	/// "Wand of Fireball", "Ring of Strength +3").
+	/// </summary>
+	public string ComposeBaseLine(string baseName, IdentificationService service = null) =>
+		TextExtensions.JoinWords(baseName, BaseTail(service));
 
 	/// <summary>The word before the base name: the first prefix for Magic and Rare, else the Poor or Superior adjective.</summary>
 	protected string LeadWord => Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Prefix) : QualityAdjective.UpperFirst();
@@ -317,7 +338,10 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// Rare.
 	/// </summary>
 	protected virtual string NameTail(IdentificationService service) =>
-		IdentityTail(service) ?? (Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Suffix) : null);
+		BaseTail(service) ?? (Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Suffix) : null);
+
+	/// <summary>The words after the base name that tell what the item is: its identity tail, or jewelry's value.</summary>
+	protected virtual string BaseTail(IdentificationService service) => IdentityTail(service);
 
 	/// <summary>
 	/// Words after the base name that belong to the item's base identity, such as a spell weapon's spell, as far as

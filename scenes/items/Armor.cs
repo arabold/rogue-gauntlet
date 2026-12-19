@@ -64,6 +64,9 @@ public partial class Armor : EquipableItem
 	/// <summary>Armor and shields learn their numbers by the blows their wearer takes.</summary>
 	public override FamiliarityKind LearnsBy => FamiliarityKind.Blows;
 
+	public override string NameKind => ValidSlots.HasFlag(ValidSlots.Head) ? "helmet"
+		: ValidSlots.HasFlag(ValidSlots.ShieldHand) ? "shield" : "body";
+
 	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()
 	{
 		yield return new StatModifier { Stat = StatType.Armor, Op = ModifierOp.Flat, Value = ScaledArmorPoints };

@@ -46,6 +46,9 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	/// <summary>A weapon learns its numbers by the hits it lands.</summary>
 	public override FamiliarityKind LearnsBy => FamiliarityKind.Hits;
 
+	/// <summary>The weapon's kind, the first word of its attack style (sword, axe, blunt, dagger, spear, crossbow).</summary>
+	public override string NameKind => AttackStyle?.ToString().Split('.')[0] ?? "";
+
 	/// <summary>One elemental damage family at most, and only the innate element's on a base that has one.</summary>
 	public override bool Admits(AffixFamily family, IReadOnlyCollection<RolledAffix> held) =>
 		family.WeaponDamage == DamageElement.None

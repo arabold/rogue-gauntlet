@@ -13,7 +13,7 @@ public static class LootRoller
 {
 	/// <summary>
 	/// Rolls a created instance from one RNG in a fixed order: quality, adjective, scale, affix count, affixes, curse, penalty,
-	/// then the item's own intrinsic roll (a spell weapon's spell).
+	/// the item's own intrinsic roll (a spell weapon's spell), then a Rare's own name.
 	/// A forced <paramref name="quality"/> or <paramref name="cursed"/> skips that draw, which the debug spawner uses.
 	/// Harmful types are always cursed, Magic and Rare numbers start hidden (their named properties show), and every rolled
 	/// item starts with an unknown curse status.
@@ -35,6 +35,7 @@ public static class LootRoller
 		instance.AttributesKnown = instance.Quality < ItemQuality.Magic;
 		RollCurse(instance, place, rng, policy, cursed ?? (instance.AlwaysCursed ? true : null));
 		instance.RollIntrinsic(place, rng);
+		instance.RareName = instance.Quality == ItemQuality.Rare ? ladder.RareNames?.Roll(instance, rng) ?? "" : "";
 	}
 
 	/// <summary>
@@ -66,7 +67,8 @@ public static class LootRoller
 	/// <summary>
 	/// Scroll of Enchantment: adds one affix from the item's table eligible on the floor at <paramref name="place"/>, never stacking a
 	/// family it already holds. The quality becomes Magic or Rare to match the new affix count, so the Poor or Superior adjective
-	/// goes while the base scale stays; the item's attributes become known and any curse is lifted.
+	/// goes while the base scale stays; the item's attributes become known and any curse is lifted. An item that becomes Rare
+	/// rolls its own name.
 	/// Spending a found scroll is not depth-fenced beyond affix eligibility. Returns false when nothing could be added.
 	/// </summary>
 	public static bool Enchant(EquipableItem item, FloorPlace place, RandomNumberGenerator rng, QualityLadder ladder)
@@ -91,6 +93,7 @@ public static class LootRoller
 		item.RevealAttributes();
 		item.LiftCurse();
 		item.Quality = affixes.Count > (ladder.Level(ItemQuality.Magic)?.MaxAffixes ?? 0) ? ItemQuality.Rare : ItemQuality.Magic;
+		if (item.Quality == ItemQuality.Rare && string.IsNullOrEmpty(item.RareName)) item.RareName = ladder.RareNames?.Roll(item, rng) ?? "";
 		return true;
 	}
 }

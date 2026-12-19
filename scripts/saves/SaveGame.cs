@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 183;
+	public const int CurrentVersion = 184;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -205,6 +205,8 @@ public sealed class ItemEntrySaveData
 	public bool MagicSensed { get; set; }
 	/// <summary>How far wearing the equipment has taught its hidden numbers, from 0 to 1.</summary>
 	public float Familiarity { get; set; }
+	/// <summary>A Rare's own name; empty for every other item.</summary>
+	public string RareName { get; set; } = string.Empty;
 	public float MagnitudeScale { get; set; }
 	public List<RolledAffixSaveData> Affixes { get; set; } = [];
 	/// <summary>The crystal definition a wand or staff holds; empty for other items.</summary>

@@ -42,6 +42,7 @@ public partial class ItemDetailsView : VBoxContainer
 
 		Color qualityColor = GamePalette.Quality(item);
 		if (ShowName) { AddLine(ItemIdentity.ResolveDisplayName(item), qualityColor); }
+		if (ItemIdentity.ResolveBaseLine(item) is { } baseLine) AddLine(baseLine, qualityColor);
 
 		var (texture, tint) = EffectIconDisplay.Resolve(item);
 		if (texture != null)

@@ -67,7 +67,7 @@ Good and bad outcomes sharing the same disguise pool is what creates the risk an
 ## Per-item knowledge
 
 Type knowledge is per run; attribute and curse knowledge belong to each equipment or crystal instance, and both are saved with the item:
-- An affix's **name** is public: a Magic item drops as "Vicious Broadsword of the Ox", on the floor too, and a Rare shows two of its affixes by name, the first prefix and the first suffix. Its other affixes read "Unknown property" until Detect Magic names them (`EquipableItem.IsNamed`).
+- An affix's **name** is public: a Magic item drops as "Vicious Broadsword of the Ox", on the floor too, and a Rare, which goes by a name of its own ("Gloom Fang"), lists two of its affixes by name, the first prefix and the first suffix. Its other affixes read "Unknown property" until Detect Magic names them (`EquipableItem.IsNamed`).
 - An affix's **numbers** are not. `EquipableItem.AttributesKnown` is false for Magic and Rare items when they drop, and their named properties read "+? Strength". It is true for every other quality, for definitions and for fixed creation. The item's own damage, armor and handling are always public.
 - `CurseStatusKnown` is false for every rolled item, crystals included (`ICursable`, shared by `EquipableItem` and `SpellCrystal`). See [curses](stats-and-itemization.md#equipment-quality-affixes-and-enchantment).
 

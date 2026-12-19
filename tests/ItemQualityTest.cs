@@ -225,6 +225,52 @@ public class ItemQualityTest
 	}
 
 	[TestCase]
+	public void RaresGoByTheirOwnNameAndTheTooltipNamesTheBase()
+	{
+		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		LootRoller.ApplyRoll(sword, TestFactories.Place(12), new RandomNumberGenerator { Seed = 4 }, Policy, ItemQuality.Rare, cursed: false);
+		RareNameProfile names = Ladder.RareNames;
+		string[] words = ItemIdentity.ResolveDisplayName(sword).Split(' ');
+
+		AssertInt(words.Length).IsEqual(2);
+		AssertBool(names.FirstWords.Contains(words[0]) && names.Nouns["sword"].Contains(words[1])).IsTrue();
+		var view = new ItemDetailsView();
+		view.SetItem(sword);
+		List<string> lines = [.. view.GetChildren().OfType<Label>().Select(label => label.Text)];
+		view.Free();
+		AssertString(lines[1]).IsEqual(sword.Name);
+		AssertBool(lines.Any(line => line.Contains("Unknown property"))).IsTrue();
+
+		// A Rare ring keeps its own name while its type is hidden; the line below shows the disguise until identified.
+		var ring = Copy<IdentifiableEquipableItem>("res://scenes/items/jewelry/ring/ring_strength_1.tres");
+		LootRoller.ApplyRoll(ring, TestFactories.Place(12), new RandomNumberGenerator { Seed = 8 }, Policy, ItemQuality.Rare, cursed: false);
+		var service = new IdentificationService();
+		service.Initialize(42);
+		AssertBool(names.Nouns["ring"].Contains(ItemIdentity.ComposeDisplayName(ring, service).Split(' ')[1])).IsTrue();
+		AssertString(ItemIdentity.ComposeBaseLine(ring, service)).IsEqual(service.GetDisplayName(ring).UpperFirst());
+		service.Identify(ring.TypeId);
+		AssertBool(ItemIdentity.ComposeBaseLine(ring, service).StartsWith("Ring of Strength +")).IsTrue();
+
+		// Magic items keep their affix name and no second line.
+		var magic = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		LootRoller.ApplyRoll(magic, TestFactories.Place(12), new RandomNumberGenerator { Seed = 4 }, Policy, ItemQuality.Magic, cursed: false);
+		AssertString(ItemIdentity.ResolveDisplayName(magic)).Contains(magic.Name);
+		AssertObject(ItemIdentity.ResolveBaseLine(magic)).IsNull();
+	}
+
+	[TestCase]
+	public void EveryKindOfLootGearHasRareNames()
+	{
+		string[] kinds = [.. Directory.EnumerateFiles(ProjectSettings.GlobalizePath("res://scenes/items"), "*.tres", SearchOption.AllDirectories)
+			.Select(path => TestFactories.Load<Resource>(ProjectSettings.LocalizePath(path)))
+			.OfType<EquipableItem>().Where(item => item.RollTable != null).Select(item => item.NameKind).Distinct()];
+
+		AssertArray(kinds).Contains("sword", "wand", "staff", "helmet", "body", "shield", "ring", "amulet");
+		AssertArray(Ladder.RareNames.Validate(kinds)).IsEmpty();
+		AssertObject(TestFactories.Load<QualityLadder>("res://scenes/items/quality/quality_ladder_gatekeeper.tres").RareNames).IsSame(Ladder.RareNames);
+	}
+
+	[TestCase]
 	public void JewelryCombinesTypeAndItemKnowledge()
 	{
 		var ring = Copy<IdentifiableEquipableItem>("res://scenes/items/jewelry/ring/ring_strength_1.tres");
