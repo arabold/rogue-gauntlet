@@ -53,20 +53,7 @@ public partial class PlayerInputController : Node
 	}
 
 	/// <summary>Buffer a fresh press as if it came from the input device; used by the combat harness and tests.</summary>
-	public void PushIntent(PlayerIntent intent)
-	{
-		_intents.Push(intent, _clock);
-		if (intent == PlayerIntent.Offhand) _offhandPressReady = OffhandReady;
-	}
-
-	/// <summary>
-	/// Whether the buffered off-hand press came while the off hand's action was ready. A press during the recharge still
-	/// raises a shield's guard once it can rise, but never bashes, even when the recharge runs out before the guard rises.
-	/// </summary>
-	private bool _offhandPressReady;
-
-	private bool OffhandReady => ActionManager?.OffhandActionSlot is { IsOnCooldown: false, AssignedAction: var action }
-		&& action is not ICombatAttackAction { RechargeRemaining: > 0 };
+	public void PushIntent(PlayerIntent intent) => _intents.Push(intent, _clock);
 
 	public override void _Notification(int what)
 	{
@@ -150,8 +137,7 @@ public partial class PlayerInputController : Node
 		if (TryBufferedDodge()) return;
 
 		// 2. Guard: raise while the press is fresh and still held (it may cancel attack recovery), hold, release. A shield
-		// bashes from inside its guard as it rises, only on a fresh press made after the recharge, so neither holding through
-		// the recharge nor a press during it ever bashes.
+		// bashes from inside its guard as it rises, on a fresh press only, so holding through the recharge never bashes.
 		if (!_requireDefenseRelease && IsGuardHeld && Player.GuardComponent?.HasGuard == true && Player.GuardComponent?.IsGuarding == false
 			&& _intents.IsPending(PlayerIntent.Offhand, _clock))
 		{
@@ -167,8 +153,7 @@ public partial class PlayerInputController : Node
 				PointerController?.ConsumePendingAimDirection();
 				PointerController?.CancelOrder();
 				_intents.Clear();
-				if (_offhandPressReady && ActionManager.GetAction(ActionManager.OffhandSlotIndex) != null)
-					Player.GuardComponent.TryHost(ActionManager.TryPerformOffhand);
+				if (ActionManager.GetAction(ActionManager.OffhandSlotIndex) != null) Player.GuardComponent.TryHost(ActionManager.TryPerformOffhand);
 			}
 			else if (guardAim != Vector3.Zero)
 			{
@@ -220,7 +205,7 @@ public partial class PlayerInputController : Node
 				}
 				else if (OffhandActsAlone && _intents.IsPending(PlayerIntent.Offhand, _clock))
 				{
-					TryPerformAimedAction(PlayerIntent.Offhand, () => ActionManager.TryPerformOffhand(), allowCursorFallback: InputComponent.IsOffhandFromCursorKey);
+					TryPerformAimedAction(PlayerIntent.Offhand, ActionManager.TryPerformOffhand, allowCursorFallback: InputComponent.IsOffhandFromCursorKey);
 				}
 			}
 
@@ -242,7 +227,7 @@ public partial class PlayerInputController : Node
 
 		// Offhand action (wand cast, shove): one request per buffered press
 		bool started = OffhandActsAlone && _intents.IsPending(PlayerIntent.Offhand, _clock)
-			&& TryPerformAimedAction(PlayerIntent.Offhand, () => ActionManager.TryPerformOffhand(), allowCursorFallback: InputComponent.IsOffhandFromCursorKey);
+			&& TryPerformAimedAction(PlayerIntent.Offhand, ActionManager.TryPerformOffhand, allowCursorFallback: InputComponent.IsOffhandFromCursorKey);
 
 		// Secondary technique: one request per buffered press
 		if (!started && _intents.IsPending(PlayerIntent.Secondary, _clock))
@@ -285,7 +270,7 @@ public partial class PlayerInputController : Node
 		if (InputComponent.IsDodgeJustPressed()) _intents.Push(PlayerIntent.Dodge, _clock);
 		if (InputComponent.IsOffhandJustPressed())
 		{
-			PushIntent(PlayerIntent.Offhand);
+			_intents.Push(PlayerIntent.Offhand, _clock);
 			PointerController?.CancelOrder();
 			if (!InputComponent.IsOffhandFromCursorKey)
 			{

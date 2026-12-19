@@ -65,14 +65,13 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	private ActorActionLease _guardLease = ActorActionLease.None;
 	private bool _isReactionPlaying;
 	private float _reactionRemaining;
-	private bool _hosting;
 
 	public override void _Ready()
 	{
 		ProcessPhysicsPriority = CombatPhysics.Defense;
 		SetPhysicsProcess(false);
 		// A sibling on the same actor: both leave the tree together.
-		if (AnimationComponent != null) AnimationComponent.PoseReleased += OnPoseReleased;
+		if (AnimationComponent != null) AnimationComponent.AttackPoseReleased += OnAttackPoseReleased;
 	}
 
 	public DefenseRequestResult TryBeginGuard(Vector3 facing)
@@ -320,14 +319,7 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 			if (_reactionRemaining <= 0)
 			{
 				_isReactionPlaying = false;
-				if (IsGuarding)
-				{
-					PlayGuardAnimation();
-				}
-				else if (IsGuardRecovering)
-				{
-					PlayGuardExitAnimation(_guardRecoveryRemaining);
-				}
+				ResumeGuardPose();
 			}
 		}
 
@@ -378,18 +370,20 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 	public bool TryHost(Func<ActorActionLease, bool> start)
 	{
 		if (!IsGuarding || _isReactionPlaying) return false;
-		_hosting = true;
 		StopGuardAnimation();
 		bool started = start(_guardLease);
-		_hosting = false;
 		if (!started) PlayGuardAnimation();
 		return started;
 	}
 
-	/// <summary>Takes the guard's pose back from a bash that ended: the hold while raised, the exit while lowering.</summary>
-	private void OnPoseReleased()
+	private void OnAttackPoseReleased()
 	{
-		if (_hosting || _isReactionPlaying) return;
+		if (!_isReactionPlaying) ResumeGuardPose();
+	}
+
+	/// <summary>Takes the guard's pose back after a reaction or a bash: the hold while raised, the exit while lowering.</summary>
+	private void ResumeGuardPose()
+	{
 		if (IsGuarding) PlayGuardAnimation();
 		else if (IsGuardRecovering) PlayGuardExitAnimation(_guardRecoveryRemaining);
 	}

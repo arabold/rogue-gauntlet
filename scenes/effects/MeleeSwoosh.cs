@@ -177,9 +177,8 @@ public partial class MeleeSwoosh : MeshInstance3D, IPooledNode
 		float spread = 1 - (1 - t) * (1 - t);
 		float outer = _radius * Mathf.Lerp(InnerRadiusScale, 1, spread), inner = outer * Mathf.Lerp(.55f, .85f, spread);
 		float alpha = _tint.A * (1 - t * t);
-		bool full = _ringArc >= Mathf.Tau;
-		DrawBand(Mathf.Max(8, Mathf.CeilToInt(48 * _ringArc / Mathf.Tau)), full ? 0 : -_ringArc / 2, full ? Mathf.Tau : _ringArc / 2,
-			inner, outer, innerAlpha: 0, outerAlpha: alpha, endFade: full ? 0 : RingEndFade);
+		DrawBand(Mathf.Max(8, Mathf.CeilToInt(48 * _ringArc / Mathf.Tau)), -_ringArc / 2, _ringArc / 2,
+			inner, outer, innerAlpha: 0, outerAlpha: alpha, endFade: _ringArc < Mathf.Tau ? RingEndFade : 0);
 	}
 
 	/// <summary>

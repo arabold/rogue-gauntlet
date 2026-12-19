@@ -233,9 +233,9 @@ public partial class ActionSlot : Node
 
 	/// <summary>
 	/// Waits out a recharge the action keeps outside the slot (<see cref="ICombatAttackAction.RechargeRemaining"/>): a shove's
-	/// outlasts cutting it short, swapping hands and a save, so the slot shows it and accepts nothing until it runs out.
+	/// outlasts cutting it short and swapping hands, so the slot shows it and accepts nothing until it runs out.
 	/// </summary>
-	public void ResumeRecharge()
+	private void ResumeRecharge()
 	{
 		if (AssignedAction is not ICombatAttackAction action || action.RechargeRemaining <= 0) return;
 		IsOnCooldown = true;

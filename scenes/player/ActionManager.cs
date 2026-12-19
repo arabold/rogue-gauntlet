@@ -201,7 +201,9 @@ public partial class ActionManager : Node
 	public bool TryPerformSecondary() => TryPerformCombatSlot(SecondaryTechniqueSlot);
 
 	/// <summary>Performs the off-hand action, inside the <paramref name="host"/> action when given (a shield's bash in its guard).</summary>
-	public bool TryPerformOffhand(ActorActionLease host = default) => TryPerformCombatSlot(OffhandActionSlot, host);
+	public bool TryPerformOffhand() => TryPerformCombatSlot(OffhandActionSlot);
+	/// <summary>The off hand's action run inside <paramref name="host"/>: a shield's bash inside its guard.</summary>
+	public bool TryPerformOffhand(ActorActionLease host) => TryPerformCombatSlot(OffhandActionSlot, host);
 
 	public void ClearActions()
 	{

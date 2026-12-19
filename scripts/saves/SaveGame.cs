@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 183;
+	public const int CurrentVersion = 182;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -133,18 +133,13 @@ public sealed class PlayerActionSaveData
 	public float DodgeIntervalRemaining { get; set; }
 	public float ParryRearmRemaining { get; set; }
 	public float RecoveryLockoutRemaining { get; set; }
-	/// <summary>The hero's shove recharge (<see cref="PlayerAttackController.ShoveRechargeRemaining"/>) and its full length.</summary>
-	public float ShoveRechargeRemaining { get; set; }
-	public float ShoveRechargeTotal { get; set; }
 	public void ValidateCombatTimers()
 	{
 		if (DodgeChargesRemaining < 0
 			|| !float.IsFinite(DodgeRechargeRemaining) || DodgeRechargeRemaining < 0
 			|| !float.IsFinite(DodgeIntervalRemaining) || DodgeIntervalRemaining < 0
 			|| !float.IsFinite(ParryRearmRemaining) || ParryRearmRemaining < 0
-			|| !float.IsFinite(RecoveryLockoutRemaining) || RecoveryLockoutRemaining < 0
-			|| !float.IsFinite(ShoveRechargeRemaining) || ShoveRechargeRemaining < 0
-			|| !float.IsFinite(ShoveRechargeTotal) || ShoveRechargeTotal < 0)
+			|| !float.IsFinite(RecoveryLockoutRemaining) || RecoveryLockoutRemaining < 0)
 			throw new System.Text.Json.JsonException("Invalid combat cooldown or recovery duration in current-version save.");
 	}
 }

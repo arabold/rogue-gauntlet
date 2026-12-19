@@ -64,14 +64,6 @@ public partial class PlayerAttackController : AttackController
 		SetProcess(ShoveRechargeRemaining > 0);
 	}
 
-	/// <summary>Restores a saved recharge; the off-hand slot shows it once it resumes (<see cref="ActionSlot.ResumeRecharge"/>).</summary>
-	public void RestoreShoveRecharge(double remaining, double total)
-	{
-		ShoveRechargeRemaining = System.Math.Max(0, remaining);
-		ShoveRechargeTotal = System.Math.Max(ShoveRechargeRemaining, total);
-		SetProcess(ShoveRechargeRemaining > 0);
-	}
-
 	public override void _Process(double delta)
 	{
 		ShoveRechargeRemaining = System.Math.Max(0, ShoveRechargeRemaining - delta);

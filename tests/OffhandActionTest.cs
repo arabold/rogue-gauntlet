@@ -60,28 +60,19 @@ public class OffhandActionTest
 		Wield(TestFactories.Load<Item>(DoubleAxe));
 		AssertBool(Guards()).IsTrue();
 
-		Vector3[] starts = [new(-1, 0, -1.3f), new(1, 0, -1.3f)];
-		EnemyBase[] pack = [.. starts.Select((start, i) => TestFactories.SpawnCombatMonster(runner.Scene(), start, $"Close{i}"))];
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		foreach (var monster in pack)
-		{
-			monster.HealthComponent.SetHealth(500, 500);
-			monster.HurtBoxComponent.Awareness = null;
-		}
+		var pack = await SpawnPack(runner, Pair);
 
 		foreach (Item main in new[] { TestFactories.Load<Item>(Staff), wand, TestFactories.Load<Item>(Crossbow), sword, null })
 		{
 			Wield(main);
 			AssertBool(Guards()).IsFalse();
 			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.OffhandActionSlot.IsOnCooldown, 3);
-			for (int i = 0; i < pack.Length; i++) TestFactories.PlaceAt(pack[i], starts[i]);
+			for (int i = 0; i < pack.Length; i++) TestFactories.PlaceAt(pack[i], Pair[i]);
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 
 			AssertBool(player.ActionManager.TryPerformOffhand()).IsTrue();
-			float Shoved(int i) => pack[i].GlobalPosition.HorizontalDistanceTo(starts[i]);
-			await TestFactories.AwaitPhysicsUntil(runner, () => Enumerable.Range(0, pack.Length).All(i => Shoved(i) >= 2.5f), 2);
-			AssertBool(Enumerable.Range(0, pack.Length).All(i => Shoved(i) >= 2.5f))
-				.OverrideFailureMessage($"{main?.Name ?? "Bare hands"} shoved {string.Join(", ", Enumerable.Range(0, pack.Length).Select(Shoved))} m").IsTrue();
+			await TestFactories.AwaitPhysicsUntil(runner, () => ShovedBack(pack, Pair), 2);
+			AssertShovedBack(pack, Pair, main?.Name ?? "Bare hands");
 
 			await TestFactories.AwaitPhysicsUntil(runner, () => !player.AttackController.IsAttacking
 				&& pack.All(monster => !monster.MovementComponent.IsPushed), 2);
@@ -91,8 +82,7 @@ public class OffhandActionTest
 	/// <summary>
 	/// A shield bashes as its guard rises: the press raises the guard and pushes a close pack at least 2.5 m back while the
 	/// guard stays up. A press during the recharge only guards, holding the guard through the recharge never bashes, and
-	/// the next fresh press after it bashes again. A press made just before the recharge ends, while the guard is still
-	/// lowering, raises the guard once it can but does not bash, though the recharge has run out by then.
+	/// the next fresh press after it bashes again.
 	/// </summary>
 	[TestCase]
 	public async Task AShieldBashesFromItsRaisedGuardOnAFreshPressOnly()
@@ -105,17 +95,8 @@ public class OffhandActionTest
 		player.InputController.SetPhysicsProcess(true);
 		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
 		TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
-
-		Vector3[] starts = [new(-1, 0, -1.3f), new(1, 0, -1.3f)];
-		EnemyBase[] pack = [.. starts.Select((start, i) => TestFactories.SpawnCombatMonster(runner.Scene(), start, $"Close{i}"))];
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		foreach (var monster in pack)
-		{
-			monster.HealthComponent.SetHealth(500, 500);
-			monster.HurtBoxComponent.Awareness = null;
-		}
+		var pack = await SpawnPack(runner, Pair);
 		var guard = player.GuardComponent;
-		var input = player.InputController;
 		bool pushed = false, guardedWhileBashing = false;
 		bool Watch()
 		{
@@ -133,23 +114,20 @@ public class OffhandActionTest
 		}
 		async Task Press()
 		{
-			for (int i = 0; i < pack.Length; i++) TestFactories.PlaceAt(pack[i], starts[i]);
+			for (int i = 0; i < pack.Length; i++) TestFactories.PlaceAt(pack[i], Pair[i]);
 			pushed = false;
-			input.SetGuardIntent(true);
-			input.PushIntent(PlayerIntent.Offhand);
+			harness.ExecuteCommand("press_offhand");
 			await TestFactories.AwaitPhysicsUntil(runner, () => guard.IsGuarding, 1);
 		}
 		async Task Release()
 		{
-			input.SetGuardIntent(false);
+			harness.ExecuteCommand("release_guard");
 			await TestFactories.AwaitPhysicsUntil(runner, () => !guard.IsGuarding && !guard.IsGuardRecovering && !player.AttackController.IsAttacking, 2);
 		}
-		float Shoved(int i) => pack[i].GlobalPosition.HorizontalDistanceTo(starts[i]);
 
 		await Press();
-		await TestFactories.AwaitPhysicsUntil(runner, () => Watch() && Enumerable.Range(0, pack.Length).All(i => Shoved(i) >= 2.5f), 2);
-		AssertBool(Enumerable.Range(0, pack.Length).All(i => Shoved(i) >= 2.5f))
-			.OverrideFailureMessage($"The bash shoved {string.Join(", ", Enumerable.Range(0, pack.Length).Select(Shoved))} m").IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Watch() && ShovedBack(pack, Pair), 2);
+		AssertShovedBack(pack, Pair, "The bash");
 		AssertBool(guardedWhileBashing).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.AttackController.IsAttacking, 2);
 		AssertBool(guard.IsGuarding).IsTrue();
@@ -166,20 +144,12 @@ public class OffhandActionTest
 		await Press();
 		await Hold(1);
 		AssertBool(pushed).OverrideFailureMessage("The first fresh press after the recharge did not bash").IsTrue();
-
-		await TestFactories.AwaitPhysicsUntil(runner, () => player.AttackController.ShoveRechargeRemaining < 0.1, 6);
-		input.SetGuardIntent(false);
-		await TestFactories.AwaitPhysicsUntil(runner, () => guard.IsGuardRecovering, 1);
-		AssertBool(player.AttackController.ShoveRechargeRemaining > 0 && guard.IsGuardRecovering).IsTrue();
-		await Press();
-		await Hold(0.5f);
-		AssertBool(pushed).OverrideFailureMessage("A press during the recharge bashed once the guard rose after it").IsFalse();
-		AssertBool(player.AttackController.ShoveRechargeRemaining <= 0 && guard.IsGuarding).IsTrue();
 	}
+
 	/// <summary>
 	/// A bash ends with the guard it rides on: a dodge or a stagger that breaks the guard stops it at once and plays its own
 	/// motion in its place, and lowering the guard (focus loss, the pause) stops it before it lands. A hit the guard
-	/// catches meanwhile plays the guard's reaction while the bash still lands. The harness's L press bashes as the key does.
+	/// catches meanwhile plays the guard's reaction while the bash still lands.
 	/// </summary>
 	[TestCase]
 	public async Task ABashEndsWithItsGuard()
@@ -187,36 +157,27 @@ public class OffhandActionTest
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		var player = harness.Player;
-		player.GlobalPosition = Vector3.Zero;
 		player.InputController.SetPhysicsProcess(true);
 		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
 		TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
-		// The recharge is not what this covers; a short one keeps the three bashes quick.
+		// The recharge is not what this covers; a short one keeps the four bashes quick.
 		player.AttackController.ShoveCooldown = 0.5f;
-		var monster = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, -1.3f), "Close");
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		monster.HealthComponent.SetHealth(500, 500);
-		monster.HurtBoxComponent.Awareness = null;
+		Vector3 ahead = new(0, 0, -1.3f);
+		var monster = (await SpawnPack(runner, ahead))[0];
 		var (input, gate, attacks) = (player.InputController, player.ActionGate, player.AttackController);
-		var slot = player.ActionManager.OffhandActionSlot;
 		async Task Bash()
 		{
-			input.SetGuardIntent(false);
-			await TestFactories.AwaitPhysicsUntil(runner, () => !slot.IsOnCooldown && gate.CurrentKind == ActorActionKind.None, 8);
+			harness.ExecuteCommand("release_guard");
+			await TestFactories.AwaitPhysicsUntil(runner, () => !player.ActionManager.OffhandActionSlot.IsOnCooldown && gate.CurrentKind == ActorActionKind.None, 8);
 			TestFactories.PlaceAt(player, Vector3.Zero);
-			TestFactories.PlaceAt(monster, new Vector3(0, 0, -1.3f));
+			TestFactories.PlaceAt(monster, ahead);
 			player.MovementComponent.FaceDirection(Vector3.Forward);
-			input.SetGuardIntent(true);
-			input.PushIntent(PlayerIntent.Offhand);
+			harness.ExecuteCommand("press_offhand");
 			await TestFactories.AwaitPhysicsUntil(runner, () => attacks.IsAttacking, 1);
+			AssertBool(attacks.IsAttacking).OverrideFailureMessage("The L press did not bash").IsTrue();
 		}
 
-		TestFactories.PlaceAt(player, Vector3.Zero);
-		player.MovementComponent.FaceDirection(Vector3.Forward);
-		await TestFactories.AwaitPhysicsFrames(runner, 1);
-		AssertBool(harness.ExecuteCommand("press_offhand")).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => attacks.IsAttacking, 1);
-		AssertBool(attacks.IsAttacking).OverrideFailureMessage("The harness's L press did not bash").IsTrue();
+		await Bash();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var caught = player.HurtBoxComponent.ResolveDamage(new DamageContext
 		{
@@ -230,7 +191,6 @@ public class OffhandActionTest
 			.OverrideFailureMessage($"A {caught.Outcome} hit during the bash played {shown}").IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => monster.MovementComponent.IsPushed, 1);
 		AssertBool(monster.MovementComponent.IsPushed).OverrideFailureMessage("The bash did not land under the reaction").IsTrue();
-		harness.ExecuteCommand("release_guard");
 
 		await Bash();
 		AssertBool(player.DodgeComponent.TryDodge(Vector3.Right) == DefenseRequestResult.Success).IsTrue();
@@ -261,46 +221,53 @@ public class OffhandActionTest
 
 	/// <summary>
 	/// The shove's recharge is the hero's: cutting a kick short refunds nothing, and neither does changing the off hand
-	/// (a wand, then a shield) or the main hand, nor a save restored on a new hero (loading a run, taking the stairs). The
-	/// first shove after it has run out goes.
+	/// (a wand, then a shield) or the main hand. The first shove after it has run out goes.
 	/// </summary>
 	[TestCase]
-	public async Task TheShovesRechargeOutlastsCuttingItShortChangingHandsAndASave()
+	public async Task TheShovesRechargeOutlastsCuttingItShortAndChangingHands()
 	{
-		PlayerActionSaveData saved;
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
-		using (runner)
-		{
-			var player = harness.Player;
-			var actions = player.ActionManager;
-			TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
-			AssertBool(actions.TryPerformOffhand()).IsTrue();
-			await TestFactories.AwaitPhysicsFrames(runner, 2);
-			player.ActionGate.CancelCurrent(ActionInterruptReason.NewAction);
-			AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Cutting the kick short refunded it").IsFalse();
+		using var scope = runner;
+		var player = harness.Player;
+		var actions = player.ActionManager;
+		TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
+		AssertBool(actions.TryPerformOffhand()).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		player.ActionGate.CancelCurrent(ActionInterruptReason.NewAction);
+		AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Cutting the kick short refunded it").IsFalse();
 
-			TestFactories.Equip(player, TestFactories.Load<Item>(Wand), EquipmentSlot.ShieldHand);
-			TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
-			AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Swapping the off hand refunded the shove").IsFalse();
-			TestFactories.Equip(player, TestFactories.Load<Item>("res://scenes/items/weapons/axe.tres"), EquipmentSlot.WeaponHand);
-			AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Swapping the main hand refunded the shove").IsFalse();
-			AssertBool(actions.OffhandActionSlot.IsOnCooldown).OverrideFailureMessage("The HUD shows no recharge").IsTrue();
-			saved = System.Text.Json.JsonSerializer.Deserialize<PlayerActionSaveData>(
-				System.Text.Json.JsonSerializer.Serialize(PlayerSaveCodec.CaptureActions(player)));
-		}
+		TestFactories.Equip(player, TestFactories.Load<Item>(Wand), EquipmentSlot.ShieldHand);
+		TestFactories.Equip(player, TestFactories.Load<Item>(Shield), EquipmentSlot.ShieldHand);
+		AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Swapping the off hand refunded the shove").IsFalse();
+		TestFactories.Equip(player, TestFactories.Load<Item>("res://scenes/items/weapons/axe.tres"), EquipmentSlot.WeaponHand);
+		AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("Swapping the main hand refunded the shove").IsFalse();
+		AssertBool(actions.OffhandActionSlot.IsOnCooldown).OverrideFailureMessage("The HUD shows no recharge").IsTrue();
 
-		(runner, harness) = await TestFactories.LoadQuietHarness();
-		using (runner)
-		{
-			var player = harness.Player;
-			var actions = player.ActionManager;
-			TestFactories.Equip(player, TestFactories.Load<Item>(Sword), EquipmentSlot.WeaponHand);
-			PlayerSaveCodec.ApplyActions(player, saved);
-			AssertBool(actions.TryPerformOffhand()).OverrideFailureMessage("A restored save refunded the shove").IsFalse();
-			AssertBool(actions.OffhandActionSlot.IsOnCooldown).OverrideFailureMessage("The restored HUD shows no recharge").IsTrue();
-
-			await TestFactories.AwaitPhysicsUntil(runner, () => !actions.OffhandActionSlot.IsOnCooldown && !player.ActionGate.IsBusy, 6);
-			AssertBool(actions.TryPerformOffhand()).IsTrue();
-		}
+		await TestFactories.AwaitPhysicsUntil(runner, () => !actions.OffhandActionSlot.IsOnCooldown, 6);
+		AssertBool(actions.TryPerformOffhand()).IsTrue();
 	}
+
+	/// <summary>Two monsters close in front of the hero, side by side.</summary>
+	private static readonly Vector3[] Pair = [new(-1, 0, -1.3f), new(1, 0, -1.3f)];
+
+	/// <summary>Monsters at <paramref name="starts"/> the off hand can push around without killing or alerting them.</summary>
+	private static async Task<EnemyBase[]> SpawnPack(ISceneRunner runner, params Vector3[] starts)
+	{
+		EnemyBase[] pack = [.. starts.Select((start, i) => TestFactories.SpawnCombatMonster(runner.Scene(), start, $"Close{i}"))];
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		foreach (var monster in pack)
+		{
+			monster.HealthComponent.SetHealth(500, 500);
+			monster.HurtBoxComponent.Awareness = null;
+		}
+		return pack;
+	}
+
+	private static float[] Shoved(EnemyBase[] pack, Vector3[] starts) =>
+		[.. pack.Select((monster, i) => monster.GlobalPosition.HorizontalDistanceTo(starts[i]))];
+
+	private static bool ShovedBack(EnemyBase[] pack, Vector3[] starts) => Shoved(pack, starts).All(metres => metres >= 2.5f);
+
+	private static void AssertShovedBack(EnemyBase[] pack, Vector3[] starts, string what) =>
+		AssertBool(ShovedBack(pack, starts)).OverrideFailureMessage($"{what} shoved {string.Join(", ", Shoved(pack, starts))} m").IsTrue();
 }
