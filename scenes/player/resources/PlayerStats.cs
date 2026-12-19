@@ -29,7 +29,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		}
 
 		_modifiers.Register(source, [modifier]);
-		EmitChanged();
+		if (!_suppressChanged) EmitChanged();
 	}
 
 	/// <summary>Registers all non-null modifiers under <paramref name="source"/>.</summary>
@@ -54,7 +54,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 			return;
 		}
 
-		if (_modifiers.Register(source, modifiers, isWeapon) > 0)
+		if (_modifiers.Register(source, modifiers, isWeapon) > 0 && !_suppressChanged)
 		{
 			EmitChanged();
 		}
@@ -73,10 +73,30 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	public void RemoveModifiersFrom(object source)
 	{
 		int removed = _modifiers.Remove(source);
-		if (removed > 0)
+		if (removed > 0 && !_suppressChanged)
 		{
 			EmitChanged();
 		}
+	}
+
+	/// <summary>
+	/// Swaps every modifier under <paramref name="source"/> for those <paramref name="register"/> adds, as one change.
+	/// Listeners never see the source half gone, whose passing lower maximum would clamp current health and mana.
+	/// </summary>
+	public void ReplaceModifiers(object source, System.Action register)
+	{
+		bool wasSuppressed = _suppressChanged;
+		_suppressChanged = true;
+		try
+		{
+			_modifiers.Remove(source);
+			register();
+		}
+		finally
+		{
+			_suppressChanged = wasSuppressed;
+		}
+		if (!_suppressChanged) EmitChanged();
 	}
 
 	/// <summary>

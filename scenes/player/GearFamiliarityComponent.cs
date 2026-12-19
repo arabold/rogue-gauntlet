@@ -6,7 +6,8 @@ using System.Linq;
 /// Teaches the hero's worn gear its hidden numbers by use (<see cref="EquipableItem.Learn"/>): every hit the hero lands
 /// counts for the weapons they hold, every blow that reaches them for the armor and shields they wear, and game time for
 /// their jewelry (<see cref="EquipableItem.LearnsBy"/>). Lasting effects' ticks (burning, poison) count for neither.
-/// Only gear with hidden numbers learns, and only while worn; each piece of jewelry counts its own time worn.
+/// Only gear with hidden numbers learns, and only while worn; each piece of jewelry counts its own time worn, and the
+/// component ticks only while some worn jewelry is still learning.
 /// </summary>
 [GlobalClass]
 public partial class GearFamiliarityComponent : Node
@@ -24,19 +25,32 @@ public partial class GearFamiliarityComponent : Node
 
 	public override void _Ready()
 	{
-		if (Player == null || HurtBox == null || Profile == null)
+		if (Player?.Inventory == null || HurtBox == null || Profile == null)
 		{
-			GD.PushError($"{Name}: assign the player, its hurt box and a familiarity profile.");
+			GD.PushError($"{Name}: assign the player (with its inventory), its hurt box and a familiarity profile.");
 			SetPhysicsProcess(false);
 			return;
 		}
 		this.SubscribeUntilExit(SignalBus.Instance, _ => SignalBus.CombatContactResolved += OnContact,
 			_ => SignalBus.CombatContactResolved -= OnContact);
+		this.SubscribeUntilExit(Player.Inventory, inventory => inventory.Changed += OnInventoryChanged,
+			inventory => inventory.Changed -= OnInventoryChanged);
+	}
+
+	/// <summary>
+	/// Something was put on or taken off: time on jewelry taken off is dropped (under a step, and the entry would keep the
+	/// item alive), and ticking resumes until a tick finds nothing left to learn.
+	/// </summary>
+	private void OnInventoryChanged()
+	{
+		if (_worn.Count > 0)
+			foreach (EquipableItem item in _worn.Keys.Except(Player.Inventory.WornGear).ToArray()) _worn.Remove(item);
+		SetPhysicsProcess(true);
 	}
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (Player.Inventory == null) return;
+		bool learning = false;
 		foreach (InventoryItemSlot entry in Player.Inventory.EquippedItems.Values)
 		{
 			if (!Learns(entry, FamiliarityKind.Wear, out EquipableItem item)) continue;
@@ -44,11 +58,16 @@ public partial class GearFamiliarityComponent : Node
 			if (worn < WearStep)
 			{
 				_worn[item] = worn;
+				learning = true;
 				continue;
 			}
 			_worn.Remove(item);
 			Learn(entry, item, worn / Profile.SecondsToLearn);
+			learning |= item.HasHiddenNumbers;
 		}
+		if (learning) return;
+		_worn.Clear();
+		SetPhysicsProcess(false);
 	}
 
 	private void OnContact(in CombatContactFeedback feedback)
@@ -63,7 +82,6 @@ public partial class GearFamiliarityComponent : Node
 	/// <summary>Adds <paramref name="progress"/> to every worn item that learns by <paramref name="kind"/>.</summary>
 	private void Teach(FamiliarityKind kind, float progress)
 	{
-		if (Player.Inventory == null) return;
 		foreach (InventoryItemSlot entry in Player.Inventory.EquippedItems.Values.Distinct().ToArray())
 		{
 			if (Learns(entry, kind, out EquipableItem item)) Learn(entry, item, progress);

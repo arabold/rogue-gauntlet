@@ -35,7 +35,8 @@ public partial class GearFamiliarityTest
 			return item;
 		}
 		var keen = new RolledAffix { NameFragment = "Keen", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.CritChance, Value = 0.05f }] };
-		EquipableItem sword = Wear(Sword, keen), armor = Wear(Armor), ring = Wear(Ring);
+		var sturdy = new RolledAffix { NameFragment = "Sturdy", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.MaxHealth, Value = 50 }] };
+		EquipableItem sword = Wear(Sword, keen), armor = Wear(Armor), ring = Wear(Ring, sturdy);
 		var announced = new System.Collections.Generic.List<EquipableItem>();
 		player.Inventory.EquippedItemChanged += announced.Add;
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
@@ -56,7 +57,7 @@ public partial class GearFamiliarityTest
 		// sword's crit stays in its own hand, so it marks no hero-wide stat.
 		PlayerStats known = player.Stats.KnownView(player.Inventory.WornGear, out var hidden);
 		AssertFloat(player.Stats.Strength - known.Strength).IsEqualApprox(6, 0.001f);
-		AssertBool(hidden.SetEquals([StatType.Strength])).IsTrue();
+		AssertBool(hidden.SetEquals([StatType.Strength, StatType.MaxHealth])).IsTrue();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => { harness.ExecuteCommand("attack"); return sword.AttributesKnown; });
 		AssertFloat(armor.Familiarity).IsEqual(0);
@@ -68,7 +69,10 @@ public partial class GearFamiliarityTest
 		AssertBool(armor.AttributesKnown).IsTrue();
 
 		AssertBool(ring.AttributesKnown).IsFalse();
+		// Learning the ring's health bonus at full health keeps the hero at full health.
+		player.HealthComponent.SetHealth(player.Stats.MaxHealth, player.Stats.MaxHealth);
 		await TestFactories.AwaitPhysicsUntil(runner, () => ring.AttributesKnown);
+		AssertFloat(player.HealthComponent.CurrentHealth).IsEqual(player.Stats.MaxHealth);
 		player.Stats.KnownView(player.Inventory.WornGear, out hidden);
 		AssertInt(hidden.Count).IsEqual(0);
 		player.Inventory.EquippedItemChanged -= announced.Add;

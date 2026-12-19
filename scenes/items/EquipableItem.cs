@@ -258,11 +258,7 @@ public partial class EquipableItem : BuffedItem, ICursable
 	protected internal virtual void RollIntrinsic(FloorPlace place, RandomNumberGenerator rng) { }
 
 	/// <summary>Re-registers a worn item's stats after an in-place change such as enchanting or lifting a curse.</summary>
-	public void RefreshStats(Player player)
-	{
-		player.Stats.RemoveModifiersFrom(this);
-		RegisterStats(player.Stats);
-	}
+	public void RefreshStats(Player player) => player.Stats.ReplaceModifiers(this, () => RegisterStats(player.Stats));
 
 	/// <summary>
 	/// A worn item changed in place (<see cref="Inventory.ChangeItem"/>): re-registers its stats. Items whose change
