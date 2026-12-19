@@ -33,7 +33,7 @@ metadata/_custom_type_script = ExtResource("2_level")
 [sub_resource type="Resource" id="placement_Level_rare"]
 script = ExtResource("placement_profile")
 FromTier = 1
-FromFloor = 5
+FromFloor = 3
 
 [sub_resource type="Resource" id="Level_rare"]
 script = ExtResource("2_level")
@@ -42,7 +42,7 @@ Placement = SubResource("placement_Level_rare")
 StartWeight = 8.0
 WeightPerDepth = 2.0
 MinAffixes = 3
-MaxAffixes = 4
+MaxAffixes = 5
 metadata/_custom_type_script = ExtResource("2_level")
 
 [resource]

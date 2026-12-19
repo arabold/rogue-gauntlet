@@ -52,7 +52,8 @@ public partial class QualityLadder : Resource
 
 	/// <summary>
 	/// An affix count in the quality's range, leaning with the quality's progress through the run
-	/// (<see cref="QualityLevel.ProgressAt"/>): a Rare where Rares first drop carries the fewest affixes, a deep one the most.
+	/// (<see cref="QualityLevel.ProgressAt"/>): a Rare where Rares first drop carries the fewest affixes, a deep one the most,
+	/// each within the <see cref="RollSpread"/> window.
 	/// </summary>
 	public int RollAffixCount(ItemQuality quality, FloorPlace place, RandomNumberGenerator rng)
 	{

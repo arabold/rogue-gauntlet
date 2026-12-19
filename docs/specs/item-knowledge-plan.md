@@ -98,7 +98,7 @@ Verify: tests drive a worn Magic sword through hits in the combat harness and ch
 
 - **Quality ladder:** Magic from floor 1 (start weight 1.0, +1.48 a depth); Rare from floor 3, its affixes 3 → 5 with depth (was 3 → 4). Enchanting grows to five affixes.
 - **Rungs:** about five ordered rungs per family instead of three, each name a range hint: values fill the gaps between today's rungs and never stack wide overlaps ("of the Ox" +1–2, "of the Boar" +2–3, "of the Titan" +3–4, "of the Mammoth" +4–5, "of the Giant" +5–7). Elemental damage and resistance ladders get a middle rung, with the three ranges split evenly over today's span.
-- **Pace past the top rung:** a family's position climbs past its last rung at the slower of its average pace and one rung over the floors left in the run, so more rungs do not make deep rolls grow faster.
+- **Top rung:** more rungs climb past the last one faster (`AffixFamily` is unchanged), so each top rung's range is narrowed until the run's last depth rolls what the three-rung ladder rolled there. Tier weights are refit so each family's weight curve stays the same. Flat and percent pairs keep sharing their ladder depths.
 
 | Family | Rungs, first depth |
 | --- | --- |
@@ -108,9 +108,9 @@ Verify: tests drive a worn Magic sword through hits in the combat harness and ch
 | vitality | of the Bear 1, of the Oak 4, of the Troll 8, of the Mountain 12, of the Colossus 16 |
 | health | of Vigor 1, of Stamina 4, of Life 8, of Fortitude 12, of the Juggernaut 16 |
 | plating | Sturdy 1, Reinforced 4, Fortified 8, Ironclad 12, Mithril 16 |
-| warding | Guarded 1, Shielded 4, Warded 8, Impenetrable 16 |
+| warding | Guarded 1, Shielded 4, Warded 8, Unyielding 12, Impenetrable 16 |
 | sharpness | Sharp 1, Jagged 3, Vicious 6, Cruel 10, Brutal 14 |
-| ferocity | Fierce 1, Savage 6, Ruthless 10, Merciless 14 |
+| ferocity | Fierce 1, Feral 3, Savage 6, Ruthless 10, Merciless 14 |
 | keenness | Keen 4, Biting 8, Deadly 12, Lethal 16, Vorpal 20 |
 | speed | of Haste 6, of Swiftness 10, of Alacrity 14 |
 | elemental damage, prefix | Flaming, Searing, Blazing · Crushing, Shattering, Quaking · Shocking, Thundering, Stormcharged · Freezing, Frigid, Glacial (6, 11, 16) |

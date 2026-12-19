@@ -53,8 +53,9 @@ public class ItemQualityTest
 			for (int i = 0; i < 200; i++) { seen.Add((depth, ladder.Roll(place, rng))); }
 		}
 
-		AssertBool(seen.Contains((1, ItemQuality.Magic))).IsFalse();
-		AssertBool(seen.Any(s => s.Quality == ItemQuality.Rare && s.Depth < 5)).IsFalse();
+		AssertBool(seen.Contains((1, ItemQuality.Magic))).IsTrue();
+		AssertBool(seen.Any(s => s.Quality == ItemQuality.Rare && s.Depth < 3)).IsFalse();
+		AssertBool(seen.Contains((3, ItemQuality.Rare)) || seen.Contains((4, ItemQuality.Rare))).IsTrue();
 		AssertBool(seen.Contains((12, ItemQuality.Magic)) && seen.Contains((12, ItemQuality.Rare))).IsTrue();
 		AssertBool(seen.Contains((24, ItemQuality.Normal)) && seen.Contains((24, ItemQuality.Poor))).IsTrue();
 	}
@@ -117,14 +118,19 @@ public class ItemQualityTest
 		Vector2I band = atlas.GearBand(((EquipableItem)common).Tier);
 		FloorPlace bandStart = atlas.Place((uint)band.X, 1), bandEnd = atlas.Place((uint)band.Y, 1), belowTheRun = atlas.Place(40, 1),
 			rareStart = atlas.Place(rare.Placement.FirstDepthIn(atlas), 1), runEnd = atlas.Place(atlas.LastDepth, 1);
-		for (int i = 0; i < 12; i++)
+		var early = new HashSet<int>();
+		var late = new HashSet<int>();
+		for (int i = 0; i < 40; i++)
 		{
 			AssertFloat(Roll(common, bandStart, ItemQuality.Superior).MagnitudeScale).IsLessEqual(middle);
 			AssertFloat(Roll(common, bandEnd, ItemQuality.Superior).MagnitudeScale).IsGreaterEqual(middle);
 			AssertFloat(Roll(deepest, belowTheRun, ItemQuality.Superior).MagnitudeScale).IsGreater(superior.MaxScale);
-			AssertInt(Roll(common, rareStart, ItemQuality.Rare).Affixes.Count).IsEqual(rare.MinAffixes);
-			AssertInt(Roll(deepest, runEnd, ItemQuality.Rare).Affixes.Count).IsEqual(rare.MaxAffixes);
+			early.Add(Roll(common, rareStart, ItemQuality.Rare).Affixes.Count);
+			late.Add(Roll(deepest, runEnd, ItemQuality.Rare).Affixes.Count);
 		}
+		// Where Rares first drop they carry the fewest affixes or one more; at the run's end the most or one fewer.
+		AssertBool(early.Contains(rare.MinAffixes) && early.Max() < rare.MaxAffixes).IsTrue();
+		AssertBool(late.Contains(rare.MaxAffixes) && late.Min() > rare.MinAffixes).IsTrue();
 	}
 
 	[TestCase]
