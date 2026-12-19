@@ -24,17 +24,20 @@ public partial class GearFamiliarityTest
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
 		var player = harness.Player;
-		EquipableItem Wear(string path)
+		EquipableItem Wear(string path, params RolledAffix[] more)
 		{
 			var item = (EquipableItem)ItemFactory.Create(TestFactories.Load<Item>(path));
 			item.Quality = ItemQuality.Magic;
-			item.Affixes = [new RolledAffix { NameFragment = "of the Ox", Kind = AffixKind.Suffix, Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 2 }] }];
+			item.Affixes = [new RolledAffix { NameFragment = "of the Ox", Kind = AffixKind.Suffix, Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 2 }] }, .. more];
 			item.AttributesKnown = false;
 			AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
 			AssertBool(player.Inventory.Equip(player.Inventory.Items.Single(entry => entry.Item == item)).Success).IsTrue();
 			return item;
 		}
-		EquipableItem sword = Wear(Sword), armor = Wear(Armor), ring = Wear(Ring);
+		var keen = new RolledAffix { NameFragment = "Keen", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.CritChance, Value = 0.05f }] };
+		EquipableItem sword = Wear(Sword, keen), armor = Wear(Armor), ring = Wear(Ring);
+		var announced = new System.Collections.Generic.List<EquipableItem>();
+		player.Inventory.EquippedItemChanged += announced.Add;
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		// A lasting effect's ticks are neither hits nor blows: one the hero lit on a monster, one burning the hero.
 		DamageContext Tick(Node owner, DamageSourceFlags faction) => new()
@@ -49,13 +52,16 @@ public partial class GearFamiliarityTest
 		player.FindChildren("*", nameof(GearFamiliarityComponent), true, false).OfType<GearFamiliarityComponent>().Single()
 			.Profile = new FamiliarityProfile { HitsToLearn = 2, BlowsToLearn = 2, SecondsToLearn = 4 };
 
-		// The sheet still counts the hidden strength, but shows only what is known and marks strength as hidden.
+		// The sheet still counts the hidden strength, but shows only what is known and marks strength as hidden; the
+		// sword's crit stays in its own hand, so it marks no hero-wide stat.
 		PlayerStats known = player.Stats.KnownView(player.Inventory.WornGear, out var hidden);
 		AssertFloat(player.Stats.Strength - known.Strength).IsEqualApprox(6, 0.001f);
 		AssertBool(hidden.SetEquals([StatType.Strength])).IsTrue();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => { harness.ExecuteCommand("attack"); return sword.AttributesKnown; });
 		AssertFloat(armor.Familiarity).IsEqual(0);
+		// Learning is a change to a worn item, which the hand panels redraw from.
+		AssertBool(announced.Contains(sword)).IsTrue();
 
 		for (int blow = 0; blow < 2; blow++)
 			player.HurtBoxComponent.ResolveDamage(20, Vector3.Forward, harness.PracticeTarget, DamageSourceFlags.Enemy);
@@ -65,6 +71,7 @@ public partial class GearFamiliarityTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => ring.AttributesKnown);
 		player.Stats.KnownView(player.Inventory.WornGear, out hidden);
 		AssertInt(hidden.Count).IsEqual(0);
+		player.Inventory.EquippedItemChanged -= announced.Add;
 	}
 
 	[TestCase]

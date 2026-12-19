@@ -370,17 +370,28 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	/// <summary>
 	/// The sheet as the player knows it: worn gear whose numbers are still hidden counts only what is known of it
 	/// (<see cref="EquipableItem.KnownModifiers"/>), so a stat display never gives a hidden number away. This sheet itself
-	/// when nothing worn hides a number. <paramref name="hidden"/> names the stats hidden numbers would change.
+	/// when nothing worn hides a number. <paramref name="hidden"/> names the hero-wide stats hidden numbers would change;
+	/// a weapon's own attack stats count only for its hand (<see cref="HiddenAttackStats"/>).
 	/// </summary>
 	public PlayerStats KnownView(IEnumerable<EquipableItem> worn, out HashSet<StatType> hidden)
 	{
 		EquipableItem[] unfamiliar = [.. worn.Where(item => item is { HasHiddenNumbers: true })];
-		hidden = [.. unfamiliar.SelectMany(item => item.OnBase(item.AffixModifiers)).Select(modifier => modifier.Stat)];
+		hidden = [.. unfamiliar.SelectMany(item => item.OnBase(item.AffixModifiers)
+			.Where(modifier => item is not Weapon || !StatModifierLedger.IsAttackStat(modifier.Stat)))
+			.Select(modifier => modifier.Stat)];
 		if (unfamiliar.Length == 0) return this;
 		PlayerStats view = CopyWithoutModifiers(unfamiliar.ToHashSet<object>());
 		foreach (EquipableItem item in unfamiliar) item.RegisterKnownStats(view);
 		return view;
 	}
+
+	/// <summary>
+	/// The attack stats <paramref name="weapon"/> still hides. They stay in its own hand
+	/// (<see cref="StatModifierLedger.IsAttackStat"/>), so they matter only where that hand's attack is shown.
+	/// </summary>
+	public static IEnumerable<StatType> HiddenAttackStats(Weapon weapon) => weapon is { HasHiddenNumbers: true }
+		? weapon.OnBase(weapon.AffixModifiers).Select(modifier => modifier.Stat).Where(StatModifierLedger.IsAttackStat)
+		: [];
 
 	// Defense Stats
 	public float Armor => ResolveStat(StatType.Armor, BaseArmor);

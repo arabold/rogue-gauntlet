@@ -1,10 +1,12 @@
 using Godot;
+using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
 /// Teaches the hero's worn gear its hidden numbers by use (<see cref="EquipableItem.Learn"/>): every hit the hero lands
 /// counts for the weapons they hold, every blow that reaches them for the armor and shields they wear, and game time for
-/// their jewelry (<see cref="EquipableItem.LearnsBy"/>). Lasting effects' ticks (burning, poison) count for neither. Only gear with hidden numbers learns, and only while worn.
+/// their jewelry (<see cref="EquipableItem.LearnsBy"/>). Lasting effects' ticks (burning, poison) count for neither.
+/// Only gear with hidden numbers learns, and only while worn; each piece of jewelry counts its own time worn.
 /// </summary>
 [GlobalClass]
 public partial class GearFamiliarityComponent : Node
@@ -17,7 +19,8 @@ public partial class GearFamiliarityComponent : Node
 	[Export] public HurtBoxComponent HurtBox { get; set; }
 	[Export] public FamiliarityProfile Profile { get; set; }
 
-	private float _worn;
+	/// <summary>Time each piece of jewelry has been worn since it last learned a step.</summary>
+	private readonly Dictionary<EquipableItem, float> _worn = [];
 
 	public override void _Ready()
 	{
@@ -33,10 +36,19 @@ public partial class GearFamiliarityComponent : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
-		_worn += (float)delta;
-		if (_worn < WearStep) return;
-		Teach(FamiliarityKind.Wear, _worn / Profile.SecondsToLearn);
-		_worn = 0;
+		if (Player.Inventory == null) return;
+		foreach (InventoryItemSlot entry in Player.Inventory.EquippedItems.Values)
+		{
+			if (!Learns(entry, FamiliarityKind.Wear, out EquipableItem item)) continue;
+			float worn = _worn.GetValueOrDefault(item) + (float)delta;
+			if (worn < WearStep)
+			{
+				_worn[item] = worn;
+				continue;
+			}
+			_worn.Remove(item);
+			Learn(entry, item, worn / Profile.SecondsToLearn);
+		}
 	}
 
 	private void OnContact(in CombatContactFeedback feedback)
@@ -52,9 +64,24 @@ public partial class GearFamiliarityComponent : Node
 	private void Teach(FamiliarityKind kind, float progress)
 	{
 		if (Player.Inventory == null) return;
-		foreach (EquipableItem item in Player.Inventory.WornGear.Where(item => item.HasHiddenNumbers && item.LearnsBy == kind).ToArray())
+		foreach (InventoryItemSlot entry in Player.Inventory.EquippedItems.Values.Distinct().ToArray())
 		{
-			if (item.Learn(progress)) SignalBus.EmitItemAttributesLearned(Player, item);
+			if (Learns(entry, kind, out EquipableItem item)) Learn(entry, item, progress);
 		}
+	}
+
+	/// <summary>Whether the worn <paramref name="entry"/> still hides its numbers and learns by <paramref name="kind"/>.</summary>
+	private static bool Learns(InventoryItemSlot entry, FamiliarityKind kind, out EquipableItem item)
+	{
+		item = entry?.Item as EquipableItem;
+		return item is { HasHiddenNumbers: true } && item.LearnsBy == kind;
+	}
+
+	private void Learn(InventoryItemSlot entry, EquipableItem item, float progress)
+	{
+		if (!item.Learn(progress)) return;
+		// Announced as a change to a worn item, so its stats re-register and the hand panels show its numbers.
+		Player.Inventory.ChangeItem<EquipableItem>(entry, _ => { });
+		SignalBus.EmitItemAttributesLearned(Player, item);
 	}
 }
