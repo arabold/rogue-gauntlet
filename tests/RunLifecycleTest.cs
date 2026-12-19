@@ -195,14 +195,19 @@ public class RunLifecycleTest
 		var menu = (MainMenu)runner.Scene();
 		await TestFactories.AwaitPhysicsFrames(runner);
 		AssertObject(menu.BestiaryButton.Icon).IsNotNull();
+		// Opened with a controller, the page's Back shows the controller's button at once, and a key switches it back.
+		var viewport = menu.GetViewport();
+		viewport.PushInput(new InputEventJoypadButton { ButtonIndex = JoyButton.DpadDown, Pressed = true });
+		viewport.PushInput(new InputEventJoypadButton { ButtonIndex = JoyButton.DpadDown, Pressed = false });
 		menu.BestiaryButton.EmitSignal(BaseButton.SignalName.Pressed);
+		AssertBool(menu.BestiaryScreen.BackButton.Hint.UseGamepad).IsTrue();
 		var tab = menu.Journal;
 		await TestFactories.AwaitPhysicsFrames(runner, 65);
 		AssertBool(progress.IsUnread("skeleton_minion")).IsTrue();
 		AssertBool(tab.Preview.Active).IsTrue();
-		var viewport = tab.GetViewport();
 		viewport.PushInput(new InputEventKey { PhysicalKeycode = Key.Right, Pressed = true });
 		viewport.PushInput(new InputEventKey { PhysicalKeycode = Key.Right, Pressed = false });
+		AssertBool(menu.BestiaryScreen.BackButton.Hint.UseGamepad).IsFalse();
 		AssertString(tab.Heading.Text).IsEqual("Unknown creature");
 		AssertInt(tab.Matchups.GetChildCount()).IsEqual(0);
 		AssertBool(tab.Preview.Active).IsFalse();

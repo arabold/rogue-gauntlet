@@ -34,13 +34,15 @@ public partial class MenuPage : Control
 		VisibilityChanged += ShowBackKey;
 	}
 
-	/// <summary>Follows the input device, so Back shows the key that presses it.</summary>
+	/// <summary>
+	/// Follows the input device, so Back shows the key that presses it. A hidden page follows it too, since nothing else on
+	/// the title does: a page a controller opens shows the controller's button at once. Each page compares its own hint,
+	/// so the other page tracking the same input first cannot hide the change from it.
+	/// </summary>
 	public override void _Input(InputEvent @event)
 	{
-		if (!IsVisibleInTree()) return;
-		bool gamepad = KeyBinding.GamepadActive;
 		KeyBinding.TrackInput(@event);
-		if (gamepad != KeyBinding.GamepadActive) ShowBackKey();
+		if (IsVisibleInTree() && BackButton.Hint.UseGamepad != KeyBinding.GamepadActive) ShowBackKey();
 	}
 
 	private void ShowBackKey() => BackButton.ShowShortcut(KeyBinding.BackAction);
