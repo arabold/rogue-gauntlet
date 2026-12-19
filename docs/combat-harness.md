@@ -72,7 +72,8 @@ Scripts are JSON arrays ordered by `Frame` (physics-frame offset), keeping file 
 | `defense` | `Value`: 0 profile default, 1 no defense, 2 always dodge, 3 always guard/parry |
 | `automation` | `Value`: 0 disables monster AI, 1 enables it (movement and attacks) |
 | `attack`, `secondary`, `monster_attack` | No arguments; same action ownership as gameplay |
-| `guard`, `release_guard` | Set or release the hero's held guard intention |
+| `guard`, `release_guard` | Raise the hero's bare guard at once (never a bash, for staging parries and blocks), or release whatever L holds |
+| `press_offhand` | No arguments; presses and holds L through the input controller, as the keyboard and the guard button do: a shield guards and bashes, an empty off hand shoves. `release_guard` lets go |
 | `dodge` | `X`, `Z`: direction; zero resolves current or recent input, then facing. This direct command stays locked after it starts |
 | `press_primary`, `press_secondary`, `press_dodge` | No arguments; buffers a fresh press in the input controller like a button press (acceptance means buffered). A buffered dodge resolves the latest input when accepted and allows its steering correction |
 | `monster_guard`, `monster_dodge` | `X`, `Z`: facing or direction |

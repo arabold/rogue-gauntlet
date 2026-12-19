@@ -18,6 +18,9 @@ casts, not the gaps between them, and worsens the spells' waste on a lone monste
   only beside a ranged main hand).
 - **The shove:** a frontal half circle 2.2 m deep that pushes monsters 3 m back for half the weapon's hit, no mana, 4 s
   cooldown; a staff sweeps, a two-handed crossbow jabs with its stock, any one-handed weapon or bare hands kick.
+- **The shield bash** (2026-12-19): a shield throws the same shove from inside its guard on a fresh L press while it is
+  recharged, so the shield is no weaker a choice than the free kick and a caster able to carry one gains it. The guard
+  and its parry rise at once; the parry keeps its own rearm, not the bash's 4 s. Not yet priced by the balance model.
 - **Spreading volleys:** each dart of a wand's or staff's missile homes on its own monster of the pack.
 
 ## Model results

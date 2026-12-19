@@ -164,6 +164,7 @@ public partial class CombatIntegrationTest
 			await PhysicsFrames(runner, 2);
 			AssertBool(harness.Player.HurtBoxComponent.HasNode("CollisionShape3D/HurtboxDebugMesh")).IsFalse();
 			harness.GetNode<Button>("%Controls/HeroGuard").EmitSignal(BaseButton.SignalName.Pressed);
+			await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.GuardComponent.IsGuarding, 1);
 			AssertBool(harness.Player.GuardComponent.IsGuarding).IsTrue();
 			harness.GetNode<Button>("%Controls/Reset").EmitSignal(BaseButton.SignalName.Pressed);
 			AssertBool(harness.Player.GuardComponent.IsGuarding).IsFalse();
