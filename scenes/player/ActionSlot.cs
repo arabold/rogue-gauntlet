@@ -49,6 +49,7 @@ public partial class ActionSlot : Node
 		SlotIndex = slotIndex;
 		AssignedAction = action;
 		PreviewScene = previewScene;
+		ResumeRecharge();
 	}
 
 	public void CancelExecution(ActionInterruptReason reason)
@@ -80,9 +81,10 @@ public partial class ActionSlot : Node
 	/// it was accepted. <paramref name="chain"/> lets the next primary combo step replace this slot's own attack;
 	/// the action gate decides whether the attack's current phase allows that. While a shot holds its aim
 	/// (<see cref="AttackController.CanRefire"/>) any attack refires: it may replace either attack slot's shot and skips
-	/// the raise (the action's delay).
+	/// the raise (the action's delay). A <paramref name="host"/> lease runs the action inside that action (a shield bash
+	/// inside its guard) instead of taking the gate: the host keeps its lease, and the action still waits out its cooldown.
 	/// </summary>
-	public bool TryPerformAction(Player player, bool chain = false)
+	public bool TryPerformAction(Player player, bool chain = false, ActorActionLease host = default)
 	{
 		bool refire = player.AttackController?.CanRefire == true;
 		bool replacing = (chain || refire) && IsPerformingAction && !IsDelayed && !IsOnCooldown;
@@ -108,8 +110,8 @@ public partial class ActionSlot : Node
 		// Acquire shared action gate lease; a replaced attack is cancelled by the gate before this returns.
 		ActorActionKind kind = ActionKind;
 		ActorActionPhase initialPhase = (delay > 0 || attackAction != null) ? ActorActionPhase.WindUp : ActorActionPhase.Active;
-		var lease = ActorActionLease.None;
-		if (player.ActionGate != null
+		var lease = host;
+		if (!host.IsValid && player.ActionGate != null
 			&& player.ActionGate.TryAcquire(kind, initialPhase, reason => CancelExecution(reason), out lease, refire) != ActorActionRequestResult.Success)
 		{
 			return false;
@@ -117,13 +119,14 @@ public partial class ActionSlot : Node
 
 		// A new generation also ends the replaced execution's wait without completing it.
 		_actor = player;
-		_activeLease = lease;
+		_activeLease = host.IsValid ? ActorActionLease.None : lease;
 		ulong generation = ++_generation;
-		Execute(player, action, attack, generation, delay, duration, cooldown);
+		Execute(player, action, attack, generation, delay, duration, cooldown, lease);
 		return true;
 	}
 
-	private async void Execute(Player player, IPlayerAction action, PreparedAttack attack, ulong generation, double delay, double duration, double cooldown)
+	private async void Execute(Player player, IPlayerAction action, PreparedAttack attack, ulong generation, double delay, double duration,
+		double cooldown, ActorActionLease lease)
 	{
 		var weapon = action as Weapon;
 		var attackAction = action as ICombatAttackAction;
@@ -155,7 +158,7 @@ public partial class ActionSlot : Node
 
 		if (attackAction != null)
 		{
-			if (!attackAction.StartPrepared(player, attack, _activeLease))
+			if (!attackAction.StartPrepared(player, attack, lease))
 			{
 				ReleaseGateLease();
 				Reset();
@@ -224,6 +227,21 @@ public partial class ActionSlot : Node
 		_activeLease = ActorActionLease.None;
 		SetProcess(false);
 		SetPhysicsProcess(false);
+		PublishCooldown();
+		ResumeRecharge();
+	}
+
+	/// <summary>
+	/// Waits out a recharge the action keeps outside the slot (<see cref="ICombatAttackAction.RechargeRemaining"/>): a shove's
+	/// outlasts cutting it short, swapping hands and a save, so the slot shows it and accepts nothing until it runs out.
+	/// </summary>
+	public void ResumeRecharge()
+	{
+		if (AssignedAction is not ICombatAttackAction action || action.RechargeRemaining <= 0) return;
+		IsOnCooldown = true;
+		RemainingTime = action.RechargeRemaining;
+		TotalDuration = System.Math.Max(RemainingTime, action.RechargeTotal);
+		SetProcess(true);
 		PublishCooldown();
 	}
 

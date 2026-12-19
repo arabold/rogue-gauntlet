@@ -196,7 +196,8 @@ through a standard monster's armor, with the crowd a swing strikes).
   reaches the engaged melee monster the hero faces and each other on `arc` (0.8, unmeasured), deals half the weapon's
   hit as physical damage and pushes each 3 m back, held like the heavy's push; gatekeepers lose its poise instead. It
   takes 0.6 s and recharges for 4 s; the simulator shoves whenever a melee monster is engaged and it is ready, before
-  casting. A shield or an off-hand wand takes the key, so `offhand` prices that trade.
+  casting. A shield or an off-hand wand takes the key, so `offhand` prices that trade; a shield also bashes the same
+  shove from inside its guard, which the model does not price yet.
 - **Special bolts** (`BOLTS`): K with a crossbow fires one bolt of the loaded stack ([special
   bolts](weapon-attack-system.md#special-bolts)). Each kind is priced in crossbow hits: its scale on the target, the
   hits it adds on the rest of a pack and the armor it ignores (the elements). The simulator also plays the frost bolt's

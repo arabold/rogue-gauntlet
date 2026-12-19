@@ -145,6 +145,8 @@ public static class PlayerSaveCodec
 		data.DodgeRechargeRemaining = player.DodgeComponent?.RechargeRemaining ?? 0f;
 		data.DodgeIntervalRemaining = player.DodgeComponent?.IntervalRemaining ?? 0f;
 		data.ParryRearmRemaining = player.GuardComponent?.ParryRearmRemaining ?? 0f;
+		data.ShoveRechargeRemaining = (float)(player.AttackController?.ShoveRechargeRemaining ?? 0);
+		data.ShoveRechargeTotal = (float)(player.AttackController?.ShoveRechargeTotal ?? 0);
 		data.RecoveryLockoutRemaining = Mathf.Max(player.ActionGate?.StaggerRemaining ?? 0,
 			Mathf.Max(player.AttackController?.RecoveryRemaining ?? 0,
 			Mathf.Max(player.DodgeComponent?.RecoveryRemaining ?? 0, player.GuardComponent?.RecoveryRemaining ?? 0)));
@@ -200,6 +202,8 @@ public static class PlayerSaveCodec
 		player.MovementComponent?.ResetTransientMotion();
 		player.DodgeComponent?.RestoreCharges(data.DodgeChargesRemaining, data.DodgeRechargeRemaining, data.DodgeIntervalRemaining);
 		player.GuardComponent?.RestoreCooldown(data.ParryRearmRemaining);
+		player.AttackController?.RestoreShoveRecharge(data.ShoveRechargeRemaining, data.ShoveRechargeTotal);
+		player.ActionManager?.OffhandActionSlot?.ResumeRecharge();
 		player.InputController?.RequireFreshDefenseInput();
 		if (data.RecoveryLockoutRemaining > 0) player.ActionGate?.TryStagger(data.RecoveryLockoutRemaining);
 	}
