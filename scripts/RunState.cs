@@ -13,6 +13,8 @@ public enum IdentificationSource
 	Wear,
 	/// <summary>A scroll of identify.</summary>
 	Scroll,
+	/// <summary>Detect Magic sensing a spell.</summary>
+	Sense,
 }
 
 /// <summary>
