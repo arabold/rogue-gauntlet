@@ -98,6 +98,10 @@ public partial class BestiaryPreview : SubViewport, ILitWorld
 		Camera.Size = entry.Frame.Z * zoom;
 		_animation.Play(_idle);
 		_animation.Advance(0);
+		// A skeleton applies a new pose at the next message flush, which Show may run after (the bestiary stages from a
+		// tween), so the first frame would draw the rest pose. Apply it now.
+		foreach (var skeleton in _model.FindChildren("*", nameof(Skeleton3D), true, false).Cast<Skeleton3D>())
+			skeleton.Notification((int)Skeleton3D.NotificationUpdateSkeleton);
 		_surfaces = [.. _model.FindChildren("*", nameof(GeometryInstance3D), true, false).Cast<GeometryInstance3D>()];
 		_localTime = 0;
 		Tick(0);
