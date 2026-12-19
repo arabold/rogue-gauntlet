@@ -4,7 +4,7 @@ using System.Linq;
 /// <summary>
 /// Teaches the hero's worn gear its hidden numbers by use (<see cref="EquipableItem.Learn"/>): every hit the hero lands
 /// counts for the weapons they hold, every blow that reaches them for the armor and shields they wear, and game time for
-/// their jewelry (<see cref="EquipableItem.LearnsBy"/>). Only gear with hidden numbers learns, and only while worn.
+/// their jewelry (<see cref="EquipableItem.LearnsBy"/>). Lasting effects' ticks (burning, poison) count for neither. Only gear with hidden numbers learns, and only while worn.
 /// </summary>
 [GlobalClass]
 public partial class GearFamiliarityComponent : Node
@@ -41,7 +41,9 @@ public partial class GearFamiliarityComponent : Node
 
 	private void OnContact(in CombatContactFeedback feedback)
 	{
-		if (feedback.Outcome is not (DamageOutcome.Damaged or DamageOutcome.Blocked or DamageOutcome.GuardBroken)) return;
+		// A burn's or poison's tick is no hit and no blow, whoever lit it.
+		if (feedback.Context.DeliveryKind == DamageDeliveryKind.Status
+			|| feedback.Outcome is not (DamageOutcome.Damaged or DamageOutcome.Blocked or DamageOutcome.GuardBroken)) return;
 		if (feedback.Target == HurtBox) Teach(FamiliarityKind.Blows, 1f / Profile.BlowsToLearn);
 		else if (feedback.Context.OwnerNode == Player) Teach(FamiliarityKind.Hits, 1f / Profile.HitsToLearn);
 	}

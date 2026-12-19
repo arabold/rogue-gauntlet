@@ -321,10 +321,9 @@ public partial class InventoryTab : ItemGridTab
 		Vitality.Display(stats.BaseVitality, stats.Vitality, hidden.Contains(StatType.Vitality));
 		Intelligence.Display(stats.BaseIntelligence, stats.Intelligence, hidden.Contains(StatType.Intelligence));
 
-		Weapon weapon = Player.Inventory.EquippedWeapon;
-		AttackStats attack = stats.ResolveAttack(weapon, Player.Inventory.EquippedOffhandWeapon);
-		bool damageHidden = hidden.Overlaps([StatType.MinDamage, StatType.MaxDamage, weapon is MagicStaff ? StatType.Intelligence : StatType.Strength]);
-		DamageLabel.Text = AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage) + HiddenMark(damageHidden);
+		Weapon weapon = Player.Inventory.EquippedWeapon, offhand = Player.Inventory.EquippedOffhandWeapon;
+		AttackStats attack = stats.ResolveAttack(weapon, offhand);
+		DamageLabel.Text = AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage) + HiddenMark(hidden.Overlaps(DamageInputs(weapon, offhand)));
 		ArmorLabel.Text = $"{stats.Armor:F0}{HiddenMark(hidden.Contains(StatType.Armor))}";
 		CritLabel.Text = $"{attack.CritChance * 100:F0}%{HiddenMark(hidden.Overlaps([StatType.CritChance, StatType.Dexterity]))}";
 		foreach (ResistanceReadout resistance in Resistances)
@@ -332,6 +331,20 @@ public partial class InventoryTab : ItemGridTab
 	}
 
 	private static string HiddenMark(bool hidden) => hidden ? " (+?)" : "";
+
+	/// <summary>
+	/// The stats an attack's damage depends on (<see cref="PlayerStats.ResolveAttack"/>): the damage range, the attribute
+	/// that scales it, and every attribute either hand asks for, since missing one softens that hand's hits.
+	/// </summary>
+	private static IEnumerable<StatType> DamageInputs(Weapon weapon, Weapon offhand)
+	{
+		yield return StatType.MinDamage;
+		yield return StatType.MaxDamage;
+		yield return weapon is MagicStaff ? StatType.Intelligence : StatType.Strength;
+		foreach (Weapon hand in new[] { weapon, PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null })
+			foreach (StatType attribute in EquipmentRequirements.Attributes)
+				if (hand != null && EquipmentRequirements.Required(hand, attribute) > 0) yield return attribute;
+	}
 
 	/// <summary>
 	/// What wearing offers for <paramref name="entry"/>. Something either slot of a pair takes names the slots instead of

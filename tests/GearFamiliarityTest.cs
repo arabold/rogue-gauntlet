@@ -36,6 +36,15 @@ public partial class GearFamiliarityTest
 		}
 		EquipableItem sword = Wear(Sword), armor = Wear(Armor), ring = Wear(Ring);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		// A lasting effect's ticks are neither hits nor blows: one the hero lit on a monster, one burning the hero.
+		DamageContext Tick(Node owner, DamageSourceFlags faction) => new()
+		{
+			Amount = 3, OwnerNode = owner, SourceNode = owner, Faction = faction, DeliveryKind = DamageDeliveryKind.Status,
+			BypassArmor = true, SuppressHitReaction = true, Random = new RandomNumberGenerator(),
+		};
+		((ICombatDamageable)harness.PracticeTarget).ResolveDamage(Tick(player, DamageSourceFlags.Player));
+		player.HurtBoxComponent.ResolveDamage(Tick(harness.PracticeTarget, DamageSourceFlags.Enemy));
+		AssertFloat(sword.Familiarity + armor.Familiarity).IsEqual(0);
 		// A quick lesson, so a few contacts and seconds teach what a floor of fighting would.
 		player.FindChildren("*", nameof(GearFamiliarityComponent), true, false).OfType<GearFamiliarityComponent>().Single()
 			.Profile = new FamiliarityProfile { HitsToLearn = 2, BlowsToLearn = 2, SecondsToLearn = 4 };
@@ -56,5 +65,18 @@ public partial class GearFamiliarityTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => ring.AttributesKnown);
 		player.Stats.KnownView(player.Inventory.WornGear, out hidden);
 		AssertInt(hidden.Count).IsEqual(0);
+	}
+
+	[TestCase]
+	public void TheShippedLessonsLearnOnTheirLastStep()
+	{
+		var profile = TestFactories.Load<FamiliarityProfile>("res://scenes/player/familiarity_profile.tres");
+		foreach (int steps in new[] { profile.HitsToLearn, profile.BlowsToLearn })
+		{
+			var item = new EquipableItem { Quality = ItemQuality.Magic, AttributesKnown = false };
+			for (int step = 1; step < steps; step++) AssertBool(item.Learn(1f / steps)).IsFalse();
+			AssertBool(item.Learn(1f / steps)).IsTrue();
+			AssertFloat(item.Familiarity).IsEqual(1);
+		}
 	}
 }

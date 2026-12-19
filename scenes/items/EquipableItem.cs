@@ -220,6 +220,12 @@ public partial class EquipableItem : BuffedItem, ICursable
 		|| ReferenceEquals(affix, FirstAffix(AffixKind.Prefix)) || ReferenceEquals(affix, FirstAffix(AffixKind.Suffix));
 
 	/// <summary>
+	/// How close to 1 <see cref="Familiarity"/> counts as whole, so equal steps that add up to 1 (40 hits of 1/40) learn
+	/// on the last step despite float rounding.
+	/// </summary>
+	private const float LearnedTolerance = 1e-4f;
+
+	/// <summary>
 	/// Adds <paramref name="progress"/> to <see cref="Familiarity"/>; reaching 1 reveals the item's numbers. True only for
 	/// the progress that reveals them.
 	/// </summary>
@@ -227,7 +233,8 @@ public partial class EquipableItem : BuffedItem, ICursable
 	{
 		if (AttributesKnown || !(progress > 0)) return false;
 		Familiarity += progress;
-		if (Familiarity < 1f) return false;
+		if (Familiarity < 1f - LearnedTolerance) return false;
+		Familiarity = 1f;
 		RevealAttributes();
 		return true;
 	}
