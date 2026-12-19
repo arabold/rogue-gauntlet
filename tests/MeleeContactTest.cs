@@ -423,8 +423,8 @@ public class MeleeContactTest
 	}
 
 	/// <summary>
-	/// The heavy attack strikes all around: a one-handed weapon's leap slam and a two-handed weapon's spin each land on a
-	/// ring of monsters, the one behind the hero included, and push every one of them back.
+	/// The heavy attack strikes all around: a one-handed weapon's leap slam, a two-handed weapon's spin and the bare hands'
+	/// slam each land on a ring of monsters, the one behind the hero included, and push every one of them back.
 	/// </summary>
 	[TestCase]
 	public async Task HeavyAttackHitsEveryMonsterAroundTheHeroAndPushesThemBack()
@@ -433,9 +433,10 @@ public class MeleeContactTest
 		using var _ = runner;
 		harness.Monsters.Count = 4;
 		AssertBool(harness.ExecuteCommand("defense", value: 1)).IsTrue(); // no defense: dodging the slam is the monsters' counterplay
-		foreach (string weapon in new[] { "longsword.tres", "double_axe.tres" })
+		foreach (string weapon in new[] { "longsword.tres", "double_axe.tres", null })
 		{
-			AssertBool(harness.ExecuteCommand("equip", Weapons + weapon)).IsTrue();
+			if (weapon != null) AssertBool(harness.ExecuteCommand("equip", Weapons + weapon)).IsTrue();
+			else AssertBool(harness.Player.Inventory.Unequip(EquipmentSlot.WeaponHand).Success).IsTrue();
 			AssertBool(harness.ExecuteCommand("spawn", TestFactories.WarriorScene, 2)).IsTrue();
 			var ring = harness.Monsters.Spawned.OfType<EnemyBase>().ToArray();
 			AssertInt(ring.Length).IsEqual(4);
@@ -444,7 +445,7 @@ public class MeleeContactTest
 			Vector3 hero = harness.Player.GlobalPosition;
 			AssertFloat(ring.Max(monster => monster.GlobalPosition.HorizontalDistanceTo(hero))).IsLess(2.5f);
 
-			AssertBool(harness.ExecuteCommand("secondary")).OverrideFailureMessage(weapon).IsTrue();
+			AssertBool(harness.ExecuteCommand("secondary")).OverrideFailureMessage(weapon ?? "bare hands").IsTrue();
 			await TestFactories.AwaitPhysicsUntil(runner, () => ring.All(monster => monster.HealthComponent.CurrentHealth < 1000
 				&& monster.GlobalPosition.HorizontalDistanceTo(hero) > 3.5f));
 		}

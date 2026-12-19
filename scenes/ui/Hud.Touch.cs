@@ -13,12 +13,22 @@ public partial class Hud
 	[Export] public HandActionPanel MainHand { get; set; }
 	[Export] public HandActionPanel OffHand { get; set; }
 	[Export] public ActionContainer[] QuickItems { get; set; } = [];
+	/// <summary>The interact button's glyph for each offer, so the button shows what it will do.</summary>
+	[Export] public InteractionGlyphProfile InteractionGlyphs { get; set; }
 
 	private const float UtilitySize = 96, QuickSize = 84;
+	/// <summary>
+	/// The action buttons' sizes, the distance from the attack's centre to the buttons around it, and how far each touch
+	/// target reaches past its rim. The ring leaves more than two reaches between neighbours, so a thumb that misses a
+	/// button by a little still presses it and never its neighbour.
+	/// </summary>
+	private const float AttackSize = 154, ActionSize = 98, ActionRing = 170, TouchReach = 12;
 
 	private Control _touchLayout;
 	private VirtualJoystick _joystick;
 	private Control _interactButton;
+	private TextureRect _interactGlyph;
+	private string _interactOperation;
 	/// <summary>A display preference shared across floor reloads, independent of the run save.</summary>
 	private static bool _quickItemsExpanded;
 	private TouchScreenButton _badgeTouch;
@@ -44,13 +54,13 @@ public partial class Hud
 
 		if (TouchMap != null)
 		{
-			var map = AddIconPanel(touchReadouts, "Map", "map", UtilitySize);
+			var (map, _) = AddIconPanel(touchReadouts, "Map", "map", UtilitySize);
 			AddTouchTarget(map, activated: TouchMap.ToggleFromHud);
 		}
 
 		var quickItems = new VBoxContainer { Name = "QuickItems", MouseFilter = MouseFilterEnum.Ignore };
 		_touchLayout.AddChild(quickItems);
-		var pouch = AddIconPanel(touchReadouts, "QuickItemPouch", "pouch", UtilitySize);
+		var (pouch, _) = AddIconPanel(touchReadouts, "QuickItemPouch", "pouch", UtilitySize);
 		AddTouchTarget(pouch, activated: () => SetExpanded(!_quickItemsExpanded));
 		foreach (ActionContainer slot in QuickItems)
 		{
@@ -69,20 +79,21 @@ public partial class Hud
 		}
 
 		MainHand.Reparent(_touchLayout, false);
-		MainHand.CustomMinimumSize = new Vector2(154, 154);
+		MainHand.CustomMinimumSize = Vector2.One * AttackSize;
 		OffHand.Reparent(_touchLayout, false);
-		OffHand.CustomMinimumSize = new Vector2(98, 98);
+		OffHand.CustomMinimumSize = Vector2.One * ActionSize;
 
-		var secondary = AddIconPanel(_touchLayout, "SecondaryAction", "secondary", 98, round: true);
-		MainHand.UseTouchPresentation(secondary);
+		// The technique button shows the main hand's technique glyph, which the hand's panel keeps current.
+		var (secondary, techniqueGlyph) = AddIconPanel(_touchLayout, "SecondaryAction", "technique", ActionSize, round: true);
+		MainHand.UseTouchPresentation(secondary, techniqueGlyph);
 		OffHand.UseTouchPresentation();
-		var dodge = AddIconPanel(_touchLayout, "Dodge", "dodge", 98, round: true);
-		_interactButton = AddIconPanel(_touchLayout, "Interact", "hand", 98, round: true);
-		AddTouchTarget(MainHand, MainHand.FirstActionKey.ActionBinding);
-		AddTouchTarget(OffHand, OffHand.FirstActionKey.ActionBinding);
-		AddTouchTarget(secondary, MainHand.SecondActionKey.ActionBinding);
-		AddTouchTarget(dodge, "dodge");
-		AddTouchTarget(_interactButton, "interact");
+		var (dodge, _) = AddIconPanel(_touchLayout, "Dodge", "dodge", ActionSize, round: true);
+		(_interactButton, _interactGlyph) = AddIconPanel(_touchLayout, "Interact", "door", ActionSize, round: true);
+		AddTouchTarget(MainHand, MainHand.FirstActionKey.ActionBinding, reach: TouchReach);
+		AddTouchTarget(OffHand, OffHand.FirstActionKey.ActionBinding, reach: TouchReach);
+		AddTouchTarget(secondary, MainHand.SecondActionKey.ActionBinding, reach: TouchReach);
+		AddTouchTarget(dodge, "dodge", reach: TouchReach);
+		AddTouchTarget(_interactButton, "interact", reach: TouchReach);
 		DesktopActions.Hide();
 
 		_joystick = new VirtualJoystick
@@ -140,16 +151,23 @@ public partial class Hud
 			touchReadouts.Position = upperRight - new Vector2(touchReadouts.Size.X, 0);
 			quickItems.Position = upperRight + new Vector2(-(UtilitySize + QuickSize) / 2, UtilitySize + 8);
 
-			// Leave the pouch column clear even with a short safe area.
+			// The attack sits in the corner. Its technique, the off hand and dodge ring it a quarter circle from its left
+			// to straight above it, an eighth of a turn apart; interact waits further out between the last two. The cluster
+			// steps left to leave the pouch column clear with a short safe area.
 			Vector2 corner = safe.End - new Vector2(48, 32);
+			Vector2 attack = corner - new Vector2(113, AttackSize / 2);
 			float columnBottom = quickItems.Position.Y + quickItems.GetCombinedMinimumSize().Y;
-			if (columnBottom + 8 > corner.Y - 258) corner.X -= UtilitySize;
-			MainHand.Position = corner - new Vector2(190, 154);
-			OffHand.Position = corner - new Vector2(288, 252);
-			secondary.Position = corner - new Vector2(300, 120);
-			dodge.Position = corner - new Vector2(108, 258);
-			_interactButton.Position = corner - new Vector2(202, 360);
+			if (columnBottom + 8 > attack.Y - ActionRing - ActionSize / 2) attack.X -= UtilitySize;
+			MainHand.Position = attack - Vector2.One * AttackSize / 2;
+			Around(secondary, 180, ActionRing);
+			Around(OffHand, 225, ActionRing);
+			Around(dodge, 270, ActionRing);
+			Around(_interactButton, 247.5f, ActionRing + ActionSize + 2 * TouchReach);
 			_joystick.Position = new Vector2(safe.Position.X + 40, corner.Y - _joystick.Size.Y);
+
+			// Centres a button at `degrees` (clockwise from the attack's right, as the screen's y points down) and `distance`.
+			void Around(Control button, float degrees, float distance) =>
+				button.Position = attack + Vector2.Right.Rotated(Mathf.DegToRad(degrees)) * distance - Vector2.One * ActionSize / 2;
 		}
 	}
 
@@ -168,8 +186,14 @@ public partial class Hud
 			_touchLayout.Show();
 			_badgeTouch?.Show();
 		}
-		_interactButton.Visible = _player.InteractionController?.HasActionableOffer == true
-			|| (IsInstanceValid(_interaction) && _interaction.IsActive);
+		var interactions = _player.InteractionController;
+		// A running interaction keeps the glyph it started with; the glyph changes only with the operation.
+		if (interactions?.HasActionableOffer == true && interactions.FocusedOffer.OperationId != _interactOperation)
+		{
+			_interactOperation = interactions.FocusedOffer.OperationId;
+			_interactGlyph.Texture = InteractionGlyphs?.For(interactions.FocusedOffer);
+		}
+		_interactButton.Visible = interactions?.HasActionableOffer == true || (IsInstanceValid(_interaction) && _interaction.IsActive);
 	}
 
 	public override void _Notification(int what)
@@ -206,7 +230,7 @@ public partial class Hud
 
 	private static Texture2D LoadTouchIcon(string icon) => GD.Load<Texture2D>($"res://assets/ui-kit/icon_{icon}.png");
 
-	private static PanelContainer AddIconPanel(Control parent, string name, string icon, float size, bool round = false)
+	private static (PanelContainer Panel, TextureRect Glyph) AddIconPanel(Control parent, string name, string icon, float size, bool round = false)
 	{
 		PanelContainer panel = round ? new RoundSlot() : new PanelContainer();
 		panel.Name = name;
@@ -219,7 +243,7 @@ public partial class Hud
 			Texture = LoadTouchIcon(icon), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
 		};
-		if (icon is "dodge" or "secondary")
+		if (icon is "dodge" or "technique")
 		{
 			// Center the artwork within the rim, keeping the full panel for cooldown and input.
 			var inset = new Control { MouseFilter = MouseFilterEnum.Ignore };
@@ -232,10 +256,14 @@ public partial class Hud
 			glyph.AnchorBottom = center.Y + .4f;
 		}
 		else panel.AddChild(glyph);
-		return panel;
+		return (panel, glyph);
 	}
 
-	private static TouchScreenButton AddTouchTarget(Control owner, string action = "", System.Action activated = null)
+	/// <summary>
+	/// Makes <paramref name="owner"/> a touch target for <paramref name="action"/> or <paramref name="activated"/>. A round
+	/// one reaches <paramref name="reach"/> past its rim, so a press just beside the button still counts.
+	/// </summary>
+	private static TouchScreenButton AddTouchTarget(Control owner, string action = "", System.Action activated = null, float reach = 0)
 	{
 		Shape2D shape = owner is RoundSlot ? new CircleShape2D() : new RectangleShape2D();
 		var target = new TouchScreenButton { Action = action, Shape = shape, ShapeVisible = false, ShapeCentered = true };
@@ -256,7 +284,7 @@ public partial class Hud
 		{
 			Vector2 size = owner is LevelShield shield ? shield.HitSize : owner.Size;
 			target.Position = size * 0.5f;
-			if (shape is CircleShape2D circle) circle.Radius = Mathf.Min(size.X, size.Y) * 0.5f;
+			if (shape is CircleShape2D circle) circle.Radius = Mathf.Min(size.X, size.Y) * 0.5f + reach;
 			if (shape is RectangleShape2D rectangle) rectangle.Size = size;
 		}
 	}

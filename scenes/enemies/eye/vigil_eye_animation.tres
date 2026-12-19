@@ -10,6 +10,13 @@ Clip = &"FocusRay"
 ContactStart = 0.5
 ContactEnd = 0.5
 
+[sub_resource type="Resource" id="flare"]
+script = ExtResource("binding")
+Style = &"eye.flare"
+Clip = &"Blink"
+ContactStart = 0.55
+ContactEnd = 0.6
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("focus_ray")]
+Bindings = [SubResource("focus_ray"), SubResource("flare")]

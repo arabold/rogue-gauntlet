@@ -308,6 +308,7 @@ def fight(h, state, members, skill, rng):
     mana = state.setdefault("mana", h.mana)
     t, last, hero_next = 0.0, 0.0, P.ENGAGEMENT["strike"]
     heavy, heavy_ready, heavy_time = P.HEAVY, 0.0, h.heavy
+    shove, shove_ready, shove_time = P.SHOVE, 0.0, h.shove
     melee_cap = P.ENGAGEMENT["melee_cap"]
 
     def vulnerable(u):
@@ -348,6 +349,16 @@ def fight(h, state, members, skill, rng):
             if u.engage > t:
                 u.engage += seconds
 
+    def push_back(u, metres, until=None):
+        """Pushes `u` `metres` back: a gatekeeper resists and loses the push's poise; anyone else is held back, from
+        `until` when the blow also stops it before then."""
+        if u.m.boss:
+            wear(u, metres * P.POISE["push"])
+            return
+        if until is not None:
+            u.next = max(u.next, until)
+        hold(u, SP.push_seconds(metres, u.m.speed))
+
     def chill(u, seconds):
         """
         Slows `u` for `seconds` (Slowed, MAGIC `slowed` of its speed), a refresh only extending it: a melee monster still
@@ -385,10 +396,7 @@ def fight(h, state, members, skill, rng):
             elif meter and rng.random() < min(1.0, ward_stagger / meter):
                 stagger(u)
         if ward_push:
-            if u.m.boss:
-                wear(u, ward_push * P.POISE["push"])
-            else:
-                hold(u, SP.push_seconds(ward_push, u.m.speed))
+            push_back(u, ward_push)
 
     def rounded(x):
         """`x` rounded at random to a whole count, keeping its mean."""
@@ -430,6 +438,19 @@ def fight(h, state, members, skill, rng):
             if not target.approached:
                 target.approached = True
                 hero_next = t + gap / P.ENGAGEMENT["close_speed"] + P.ENGAGEMENT["strike"]
+                continue
+            if shove_time and not opening and t >= shove_ready and engaged_melee:
+                # The shove reaches the engaged monster the hero faces and each other on its `arc` chance, pushing all but
+                # a gatekeeper back, which loses the push's poise instead.
+                for i, u in enumerate(engaged_melee):
+                    if i and rng.random() >= shove["arc"]:
+                        continue
+                    if rng.random() < eff:
+                        hit_unit(u, h.hit * shove["scale"], poise=P.POISE["hit"], bonuses=h.elements)
+                    if u.m.boss or u.hp > 0:
+                        push_back(u, shove["push"], until=t + shove["contact"] * shove_time)
+                hero_next = t + shove_time
+                shove_ready = hero_next + shove["cooldown"]
                 continue
             if spell and not warding and mana >= spell_mana and (len(alive) >= 2 or target.hp > h.hit):
                 # The target takes the cast's first direct hit and the other contacts fall evenly on the pack, rounded
@@ -527,13 +548,19 @@ def fight(h, state, members, skill, rng):
                     hit_unit(target, h.opener_hit, spread=opener_spread, poise=opener_poise, bonuses=h.opener_elements)
                 hero_next = t + h.opener_cycle
                 continue
-            if rng.random() < eff * (1 - target.m.guard):
-                if "darts" in w:
-                    for _ in range(w["darts"]):
-                        hit_unit(target, h.hit * w["dart_scale"], P.MAGIC_ARMOR_SHARE, poise=swing_poise, element=crystal)
-                    mana = min(h.mana, mana + w["darts"] * h.mana_on_hit)
-                else:
-                    hit_unit(target, h.hit, poise=swing_poise, bonuses=h.elements)
+            if "darts" in w:
+                # Each dart homes on its own monster: the target and the next ones the hero would pick, the darts dealt
+                # out evenly among them, so a lone monster takes them all.
+                marks = [target] + sorted((u for u in reach if u is not target), key=lambda u: u.dps / max(u.hp, 1e-6),
+                                          reverse=True)[:w["darts"] - 1]
+                for k, u in enumerate(marks):
+                    if rng.random() < eff * (1 - u.m.guard):
+                        darts = (k + 1) * w["darts"] // len(marks) - k * w["darts"] // len(marks)
+                        for _ in range(darts):
+                            hit_unit(u, h.hit * w["dart_scale"], P.MAGIC_ARMOR_SHARE, poise=swing_poise, element=crystal)
+                        mana = min(h.mana, mana + darts * h.mana_on_hit)
+            elif rng.random() < eff * (1 - target.m.guard):
+                hit_unit(target, h.hit, poise=swing_poise, bonuses=h.elements)
             # Every other engaged monster is in the swing's arc on its own chance, so a crowd of three can all be struck.
             cleave = w.get("cleave", 0.0)
             for u in [u for u in engaged_melee if u is not target and u.hp > 0] if cleave > 0 else []:

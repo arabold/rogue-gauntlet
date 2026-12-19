@@ -23,6 +23,7 @@ AimingAngle = 55.0
 ProjectileStagger = 0.05
 HomingTurnRate = 480.0
 HomingDelay = 0.1
+SpreadsOverTargets = true
 LaunchSpeedScale = 0.2
 LaunchRampDuration = 0.12
 PoiseDamage = 2.0

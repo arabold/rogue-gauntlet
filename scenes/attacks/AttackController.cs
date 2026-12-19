@@ -108,11 +108,12 @@ public partial class AttackController : Node, IParryInterruptible
 	/// <summary>The last attack to finish without interruption, so a follow-up only runs after recovery.</summary>
 	public AttackIdentity LastCompletedExecutionId { get; private set; }
 
-	// The first release captures the target and fan; staggered projectiles then leave one by one.
+	// The first release captures the targets and fan; staggered projectiles then leave one by one.
 	private bool _releaseStarted;
 	private int _projectilesReleased;
 	private readonly List<Vector3> _releaseDirections = [];
-	private Node3D _releaseTarget;
+	// The aimed target alone, or for a volley that spreads, up to one per projectile ordered across the fan.
+	private readonly List<Node3D> _releaseTargets = [];
 	private Node3D _projectileAimTarget;
 	private Vector3 _projectileAimOrigin;
 	private Vector3 _projectileAimDirection;
@@ -619,7 +620,7 @@ public partial class AttackController : Node, IParryInterruptible
 			else if (_releaseStarted && _releaseDirections.Count > 0)
 			{
 				direction = _releaseDirections[0];
-				warningTarget = _releaseTarget;
+				warningTarget = _releaseTargets.Count > 0 ? _releaseTargets[0] : null;
 				directions = _releaseDirections.ToArray();
 			}
 			else
@@ -762,12 +763,12 @@ public partial class AttackController : Node, IParryInterruptible
 		_releaseStarted = false;
 		_projectilesReleased = 0;
 		_releaseDirections.Clear();
-		_releaseTarget = null;
+		_releaseTargets.Clear();
 	}
 
 	/// <summary>
-	/// Capture the release once per execution: the aim target (also the homing target), the fan of directions and
-	/// the cast/muzzle effects.
+	/// Capture the release once per execution: the aim target (also the homing target, with the others a spreading volley
+	/// takes), the fan of directions and the cast/muzzle effects.
 	/// </summary>
 	private void BeginRelease()
 	{
@@ -783,12 +784,13 @@ public partial class AttackController : Node, IParryInterruptible
 		if (IsProjectileAimLocked)
 		{
 			aimedDirection = _projectileAimDirection;
-			_releaseTarget = _projectileAimTarget;
+			if (_projectileAimTarget != null) _releaseTargets.Add(_projectileAimTarget);
 		}
 		else
 		{
-			_releaseTarget = FindReleaseTarget(_currentAttack.Range, _currentAttack.AimingAngle, out float fallbackHeight, _currentAttack.Flight.Lobs);
-			aimedDirection = _releaseTarget != null ? GetDirectionToTarget(origin, _releaseTarget, fallbackHeight) : GetActorForward();
+			Node3D aimed = FindReleaseTarget(_currentAttack.Range, _currentAttack.AimingAngle, out float fallbackHeight, _currentAttack.Flight.Lobs);
+			aimedDirection = aimed != null ? GetDirectionToTarget(origin, aimed, fallbackHeight) : GetActorForward();
+			if (aimed != null) CaptureSpreadTargets(aimed, aimedDirection);
 		}
 		ScenePool.SpawnAt<Node3D>(_currentAttack.CastEffectScene, _actor, _actor.GlobalPosition, GetActorForward());
 		ScenePool.SpawnAt<Node3D>(_currentAttack.MuzzleEffectScene, _actor, origin, aimedDirection);
@@ -824,16 +826,45 @@ public partial class AttackController : Node, IParryInterruptible
 		while (_projectilesReleased < _releaseDirections.Count
 			&& _elapsedTime >= _currentAttack.HitWindowStart + _projectilesReleased * _currentAttack.ProjectileStagger)
 		{
-			SpawnProjectile(_releaseDirections[_projectilesReleased++]);
+			SpawnProjectile(_projectilesReleased, _releaseDirections[_projectilesReleased]);
+			_projectilesReleased++;
 		}
 	}
 
-	/// <summary>A staggered projectile leaves from the current muzzle; an aim-locked shot keeps its committed origin.</summary>
-	private void SpawnProjectile(Vector3 direction)
+	/// <summary>
+	/// The release's targets: <paramref name="aimed"/>, and for a volley that spreads (<see cref="AttackDefinition.SpreadsOverTargets"/>)
+	/// the next hostiles in aiming order up to one per projectile, sorted across the fan so no two projectiles cross.
+	/// </summary>
+	private void CaptureSpreadTargets(Node3D aimed, Vector3 aimedDirection)
 	{
-		if (!IsProjectileAimLocked && _releaseTarget != null && !IsValidAimTarget(_releaseTarget))
+		_releaseTargets.Add(aimed);
+		int count = Mathf.Max(1, _currentAttack.ProjectileCount);
+		if (!_currentAttack.SpreadsOverTargets || count == 1) return;
+		foreach (Node3D candidate in OrderedHostileTargets(_currentAttack.Range, _currentAttack.AimingAngle, overCover: false))
 		{
-			_releaseTarget = FindReleaseTarget(_currentAttack.Range, _currentAttack.AimingAngle, out _, _currentAttack.Flight.Lobs);
+			if (_releaseTargets.Count >= count) break;
+			if (candidate != aimed) _releaseTargets.Add(candidate);
+		}
+		// The fan opens from the clockwise edge (GetProjectileDirections), so order the targets the same way.
+		Vector3 from = _actor.GlobalPosition;
+		_releaseTargets.Sort((a, b) => SignedAimAngle(a).CompareTo(SignedAimAngle(b)));
+		float SignedAimAngle(Node3D target) => aimedDirection.SignedAngleTo((target.GlobalPosition - from) with { Y = 0 }, Vector3.Up);
+	}
+
+	/// <summary>
+	/// A staggered projectile leaves from the current muzzle; an aim-locked shot keeps its committed origin. Projectile
+	/// <paramref name="index"/> homes on its share of the release's targets; one that died since the release is replaced by
+	/// the best target left.
+	/// </summary>
+	private void SpawnProjectile(int index, Vector3 direction)
+	{
+		Node3D target = null;
+		if (_releaseTargets.Count > 0)
+		{
+			int slot = index * _releaseTargets.Count / _releaseDirections.Count;
+			if (!IsProjectileAimLocked && _releaseTargets[slot] != null && !IsValidAimTarget(_releaseTargets[slot]))
+				_releaseTargets[slot] = FindReleaseTarget(_currentAttack.Range, _currentAttack.AimingAngle, out _, _currentAttack.Flight.Lobs);
+			target = _releaseTargets[slot];
 		}
 		Vector3 origin = IsProjectileAimLocked ? _projectileAimOrigin : GetProjectileOrigin();
 		Projectile projectile = ScenePool.Spawn<Projectile>(CurrentProjectileScene, (GetTree().CurrentScene ?? _actor.GetParent()));
@@ -846,7 +877,7 @@ public partial class AttackController : Node, IParryInterruptible
 			_currentHit.Scaled(_currentAttack.ProjectileDamageScale),
 				_actor, _currentAttack.DefenseTraits, _currentAttack.AreaDefenseTraits, _random.Randi(), CurrentExecutionId,
 				_preparedAttack.Feedback, new ContactPayload(_preparedAttack.Effects));
-		projectile.ConfigureFlight(_currentAttack.Flight, _releaseTarget);
+		projectile.ConfigureFlight(_currentAttack.Flight, target);
 
 		GameDebug.Combat($"{_actor.Name} spawned projectile flying {direction}");
 	}
@@ -962,14 +993,17 @@ public partial class AttackController : Node, IParryInterruptible
 			.FirstOrDefault();
 	}
 
-	private Node3D FindHostileTarget(float range, float aimingAngle, bool overCover)
+	private Node3D FindHostileTarget(float range, float aimingAngle, bool overCover) =>
+		OrderedHostileTargets(range, aimingAngle, overCover).FirstOrDefault();
+
+	/// <summary>Hostiles in range, cone and sight, nearest to the actor's facing first, then nearest.</summary>
+	private IEnumerable<Node3D> OrderedHostileTargets(float range, float aimingAngle, bool overCover)
 	{
 		CombatAllegiance.CollectHostileCandidates(GetTree(), _actor, _hostileBuffer);
 		return _hostileBuffer
 			.Where(candidate => IsValidAimTarget(candidate) && TestLineOfSight(candidate, range, aimingAngle, overCover))
 			.OrderBy(GetAimAngle)
-			.ThenBy(candidate => _actor.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition))
-			.FirstOrDefault();
+			.ThenBy(candidate => _actor.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition));
 	}
 
 	/// <summary>Keep the AI's chosen target when available; never switch targets after accepting an aimed shot.</summary>

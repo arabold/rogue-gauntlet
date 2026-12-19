@@ -5,12 +5,9 @@
 [ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_animation.tres" id="attack_animation_profile"]
 [ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_definition.tres" id="definition"]
-[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
-[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
 [ext_resource type="Resource" uid="uid://blq081stgm4pm" path="res://scenes/effects/combat/impact_surface_profiles/goo.tres" id="goo"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Resource" uid="uid://uosg10rq28dh" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
-[ext_resource type="Script" uid="uid://bkpx5wslxqnj4" path="res://scenes/components/ContactRetaliationComponent.cs" id="retaliation_script"]
 [ext_resource type="PackedScene" uid="uid://db6qsjilcta7e" path="res://scenes/effects/surface_marks/slime_mark.tscn" id="slime_mark"]
 [ext_resource type="Script" uid="uid://cochjkqbuenq3" path="res://scenes/effects/surface_marks/TrailMarksComponent.cs" id="trail_script"]
 
@@ -106,12 +103,6 @@ height = 1.3
 radius = 0.55
 height = 1.15
 
-[sub_resource type="Resource" id="effect_3"]
-script = ExtResource("fx_2")
-Points = -1.0
-Seconds = 3.0
-Look = ExtResource("fx_1")
-
 [node name="AcidBlob" instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
 
@@ -160,10 +151,5 @@ Profile = ExtResource("movement_profile")
 script = ExtResource("trail_script")
 Movement = NodePath("../MovementComponent")
 MarkScene = ExtResource("slime_mark")
-
-[node name="ContactRetaliationComponent" type="Node" parent="." node_paths=PackedStringArray("HurtBox")]
-script = ExtResource("retaliation_script")
-HurtBox = NodePath("../HurtBoxComponent")
-Effects = [SubResource("effect_3")]
 
 [editable path="Pivot/Model"]

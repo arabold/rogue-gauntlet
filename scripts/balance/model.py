@@ -101,6 +101,7 @@ class Hero:
     opener_cycle: float = 0.0
     elements: dict[str, float] = field(default_factory=dict)
     opener_elements: dict[str, float] = field(default_factory=dict)
+    offhand: str | None = None  # "shield", an off-hand wand's spell, or None for an empty off hand
 
     @property
     def ranged(self) -> bool:
@@ -120,6 +121,14 @@ class Hero:
     def heavy(self) -> float:
         """Seconds the main weapon's heavy attack (HEAVY) takes; 0 for ranged weapons, which have none."""
         return 0.0 if self.ranged else heavy_seconds(self.weapon)
+
+    @property
+    def shove(self) -> float:
+        """
+        Seconds the shove (SHOVE) of a ranged main hand with an empty off hand takes; 0 otherwise: a melee hero shoves
+        too, but answers a pack with its heavy attack, so its shove stays unpriced, and an off-hand item takes the key.
+        """
+        return P.SHOVE["seconds"] if self.ranged and not self.offhand else 0.0
 
 
 def focus_level(depth: float) -> int:
@@ -542,7 +551,8 @@ def hero(name: str, depth: float) -> Hero:
     h = Hero(name=build, depth=depth, level=level, hp=hero_hp(cls, level, depth),
              armor=armor, weapon=weapon, hit=weapon_hit(weapon, power, cls, depth), elements=best.elements,
              crit=_profile(cls, "crit_per_dex") * a["DEX"], cycle=P.WEAPONS[weapon]["cycle"], avoid_bonus=bonus,
-             speed=P.ENGAGEMENT["hero_speed"] * (P.GEAR["weight"][cls["armor"]]["speed"] - penalty * unmet))
+             speed=P.ENGAGEMENT["hero_speed"] * (P.GEAR["weight"][cls["armor"]]["speed"] - penalty * unmet),
+             offhand=offhand or None)
     h.mana = P.ATTRIBUTES["mana_base"] + _profile(cls, "mana_per_int") * a["INT"]
     h.mana_regen = h.mana * P.ATTRIBUTES["mana_regen"]
     focus = "darts" in P.WEAPONS[weapon]

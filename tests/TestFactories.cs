@@ -202,6 +202,14 @@ public static partial class TestFactories
 	/// <summary>Moves the arena's practice target out of spell range, so a test's own monsters are the only spell targets.</summary>
 	public static void MovePracticeTargetAway(CombatHarness harness) => harness.PracticeTarget.Position = new Vector3(0, 0, -60);
 
+	/// <summary>Puts a fresh copy of <paramref name="definition"/> in the hero's pack and equips it in <paramref name="hand"/>.</summary>
+	public static void Equip(Player player, Item definition, EquipmentSlot hand)
+	{
+		var item = ItemFactory.Create(definition);
+		Assertions.AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
+		player.Inventory.Equip(player.Inventory.Items.First(entry => ReferenceEquals(entry.Item, item)), hand);
+	}
+
 	/// <summary>The amount a definition scale yields with <see cref="SpellHit"/>.</summary>
 	public static float SpellAmount(float scale) => scale * SpellHit.MaxDamage;
 

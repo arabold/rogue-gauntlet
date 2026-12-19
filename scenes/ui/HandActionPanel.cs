@@ -18,8 +18,25 @@ public partial class HandActionPanel : RoundSlot
 			Refresh();
 		}
 	}
-	/// <summary>The held item's icon; dimmed while the hand has nothing it can do.</summary>
+	/// <summary>
+	/// The held item's icon; dimmed while the hand has nothing it can do. A hand holding nothing shows the empty hand, and
+	/// the off hand of a two-handed weapon that weapon, both faded: the slot always shows what is in the hand.
+	/// </summary>
 	[Export] public ItemIcon Icon { get; set; }
+	/// <summary>The hero's empty right hand, shown by the main hand while it holds nothing (it still punches and slams).</summary>
+	[Export] public PackedScene EmptyMainHand { get; set; }
+	/// <summary>The hero's empty left hand, shown by the off hand while it holds nothing.</summary>
+	[Export] public PackedScene EmptyOffHand { get; set; }
+	/// <summary>
+	/// How large the empty hand is framed, as a share of an item's size. Items fill their slot to read at a glance; a hand
+	/// that large crowds the slot it only marks as free.
+	/// </summary>
+	[Export(PropertyHint.Range, "0.3,1,0.01")] public float EmptyHandSize { get; set; } = 0.72f;
+	/// <summary>
+	/// The glyphs of the touch technique button, which has no item to show. The slots need none: the item, or the empty
+	/// hand, says what the hand does.
+	/// </summary>
+	[Export] public ActionGlyphProfile Glyphs { get; set; }
 	[Export] public KeyBinding FirstActionKey { get; set; }
 	[Export] public KeyBinding SecondActionKey { get; set; }
 	[Export] public RadialCooldown Cooldown { get; set; }
@@ -27,11 +44,20 @@ public partial class HandActionPanel : RoundSlot
 	[Export] public ItemSlotOverlay Overlay { get; set; }
 
 	private Control _touchSecondary;
+	private TextureRect _touchSecondaryGlyph;
+	/// <summary>Whether the slot shows something this hand does not hold itself; set by <see cref="Refresh"/>.</summary>
+	private bool _showsFaded;
+	/// <summary>The icon's authored framing, which items keep.</summary>
+	private float _itemPadding;
 
-	/// <summary>Uses the same equipped item and cooldowns with separately positioned touch targets.</summary>
-	public void UseTouchPresentation(Control secondary = null)
+	/// <summary>
+	/// Uses the same equipped item and cooldowns with separately positioned touch targets. The main hand's technique gets
+	/// its own button, <paramref name="secondary"/>, showing the technique's glyph in <paramref name="secondaryGlyph"/>.
+	/// </summary>
+	public void UseTouchPresentation(Control secondary = null, TextureRect secondaryGlyph = null)
 	{
 		_touchSecondary = secondary;
+		_touchSecondaryGlyph = secondaryGlyph;
 		MouseFilter = MouseFilterEnum.Ignore;
 		FirstActionKey?.Hide();
 		SecondActionKey?.Hide();
@@ -50,6 +76,7 @@ public partial class HandActionPanel : RoundSlot
 
 	public override void _Ready()
 	{
+		if (Icon != null) _itemPadding = Icon.Preview.Padding;
 		ConfigureHand();
 
 		this.SubscribeUntilExit(
@@ -151,17 +178,23 @@ public partial class HandActionPanel : RoundSlot
 		if (!IsNodeReady()) return;
 
 		Item displayedItem = DisplayedItem;
+		// What this hand does not hold itself, its empty hand or the other hand's two-handed weapon, is shown faded.
+		_showsFaded = displayedItem == null || (Hand != EquipmentSlot.WeaponHand && displayedItem is Weapon { IsTwoHanded: true });
 		if (Icon != null)
 		{
-			Icon.Preview.Scene = displayedItem != null ? ItemIdentity.ResolveScene(displayedItem) : null;
+			PackedScene emptyHand = Hand == EquipmentSlot.WeaponHand ? EmptyMainHand : EmptyOffHand;
+			// Framed before the model changes, so the new model renders once at its size.
+			Icon.Preview.Padding = displayedItem != null ? _itemPadding : _itemPadding / EmptyHandSize;
+			Icon.Preview.Scene = displayedItem != null ? ItemIdentity.ResolveScene(displayedItem) : emptyHand;
 			Icon.Preview.Diagonal = displayedItem is Weapon or Armor;
-			Icon.Filled = displayedItem != null;
+			Icon.Filled = Icon.Preview.Scene != null;
 		}
 
 		var action = TimedAction;
 		var bolts = action is BoltShotAction && Hand == EquipmentSlot.WeaponHand ? _player?.Inventory?.LoadedBolts : null;
 		// Loaded ammunition takes priority over the crossbow's own damage bonus.
 		Overlay.ShowItem(bolts?.Item ?? displayedItem, bolts?.Quantity ?? 0);
+		if (Hand == EquipmentSlot.WeaponHand && _touchSecondaryGlyph != null) _touchSecondaryGlyph.Texture = Glyphs?.For(action);
 		RefreshAvailability(action, bolts);
 	}
 
@@ -180,9 +213,10 @@ public partial class HandActionPanel : RoundSlot
 	{
 		bool dead = _player?.IsDead == true;
 		bool affordable = CanAfford(action, _player);
+		Color shown = _showsFaded ? FadedColor : Colors.White;
 		if (Hand == EquipmentSlot.WeaponHand)
 		{
-			if (Icon != null) Icon.Modulate = dead ? DimmedColor : Colors.White;
+			if (Icon != null) Icon.Modulate = (dead ? DimmedColor : Colors.White) * shown;
 			if (FirstActionKey != null) FirstActionKey.IsDisabled = _player == null || dead;
 			bool disabled = dead || action == null || !affordable || (action is BoltShotAction && bolts == null);
 			if (SecondActionKey != null) SecondActionKey.IsDisabled = disabled;
@@ -191,8 +225,7 @@ public partial class HandActionPanel : RoundSlot
 		}
 
 		bool usable = action != null ? affordable : _player?.GuardComponent?.HasGuard == true;
-		bool dim = !usable && (action != null || DisplayedItem != null);
-		if (Icon != null) Icon.Modulate = dim ? DimmedColor : Colors.White;
+		if (Icon != null) Icon.Modulate = (usable ? Colors.White : DimmedColor) * shown;
 		if (FirstActionKey != null) FirstActionKey.IsDisabled = dead || !usable;
 	}
 }

@@ -108,7 +108,7 @@ Each line is one JSON object with `schema`, `run`, a monotonically increasing `s
 | `damage.resolved`, `status.resolved` | Source, owner and execution, the parent attack, delivery and eligibility, incoming direction, raw amount, armor and its roll, poise damage, hit reaction and remaining poise, hit zone, sneak attack, critical roll, outcome, damage and health; statuses applied on hit |
 | `simulation.tick`, `actor.state` | Delta and time scale; actor position, velocity, facing, health, action and phase, attack identity, stagger and defense timers, parry eligibility and dodge immunity |
 
-Monster capabilities and health changes add their own events in the same envelope (`blink.*`, `theft.*`, `ambush.woke`, `actor.collapsed`, `actor.revived`, `actor.died`, `retaliation.applied`, `health.healed`, `status.tick` for a health-over-time loss, which also resolves as `damage.resolved`), and the playtest recorder writes run records (`floor.entered`, `hero.*`, `item.*`) through the same trace.
+Monster capabilities and health changes add their own events in the same envelope (`blink.*`, `theft.*`, `ambush.woke`, `actor.collapsed`, `actor.revived`, `actor.died`, `health.healed`, `status.tick` for a health-over-time loss, which also resolves as `damage.resolved`), and the playtest recorder writes run records (`floor.entered`, `hero.*`, `item.*`) through the same trace.
 
 The analyzer validates schema, run identity, record sequence and monotonic clocks, and summarizes event counts, outcomes, interrupted attacks, damage per target and rejected commands. `--require-complete` rejects a truncated capture. Keep raw records for contact-by-contact analysis; aggregates alone cannot explain timing or geometry.
 

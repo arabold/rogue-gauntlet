@@ -76,6 +76,11 @@ public partial class MagicStaff : RangedWeapon
 
 	public override ICombatAttackAction CreateSecondaryAction() => new SpellCastAction(this);
 
+	private static readonly StringName SweepStyle = "staff.sweep";
+
+	/// <summary>A staff sweeps; a wand kicks.</summary>
+	public override StringName ShoveStyle => IsTwoHanded ? SweepStyle : KickStyle;
+
 	public override void OnEquipped(Player player)
 	{
 		base.OnEquipped(player);

@@ -3,18 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://60kuy55svbg1" path="res://scenes/enemies/slime/acid_blob.tscn" id="blob"]
 [ext_resource type="Resource" path="res://scenes/enemies/slime/lichen_definition.tres" id="definition"]
 [ext_resource type="Texture2D" path="res://assets/custom-monsters/slime/lichen_palette.png" id="palette"]
-[ext_resource type="Resource" path="res://scenes/buffs/conditions/rooted.tres" id="rooted"]
-[ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 
 [sub_resource type="StandardMaterial3D" id="lichen_palette"]
 albedo_texture = ExtResource("palette")
 roughness = 0.95
-
-[sub_resource type="Resource" id="touch_root"]
-script = ExtResource("state_effect")
-State = 7
-Seconds = 1.0
-Look = ExtResource("rooted")
 
 [node name="Lichen" instance=ExtResource("blob")]
 Definition = ExtResource("definition")
@@ -24,8 +16,5 @@ transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
 [node name="AcidBlobBody" parent="Pivot/Model/AcidBlobRig/Skeleton3D" index="0"]
 material_override = SubResource("lichen_palette")
-
-[node name="ContactRetaliationComponent" parent="."]
-Effects = [SubResource("touch_root")]
 
 [editable path="Pivot/Model"]
