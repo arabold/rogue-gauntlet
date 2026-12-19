@@ -21,6 +21,7 @@ Pictures of every weapon and shield definition, by tier, beside the [monster cat
 | ![Heavy Sledge](./warhammer_sledge.png) | [Heavy Sledge](../../scenes/items/weapons/warhammer/warhammer_sledge_t1.tres) | 2H | |
 | ![Short Steel Dagger](./dagger_short.png) | [Short Steel Dagger](../../scenes/items/weapons/dagger/dagger_short.tres) | 1H | Quick |
 | ![Shortsword](./shortsword.png) | [Shortsword](../../scenes/items/weapons/shortsword.tres) | 1H | Quick |
+| ![Spiked Crossbow](./crossbow_spiked.png) | [Spiked Crossbow](../../scenes/items/weapons/crossbow_spiked_t1.tres) | 2H | Crossbow |
 | ![Staff](./staff.png) | [Staff](../../scenes/items/weapons/staff.tres) | 2H | Spell staff |
 | ![Steel Spear](./spear_steel.png) | [Steel Spear](../../scenes/items/weapons/polearm/spear_steel_t1.tres) | 2H | Quick |
 | ![Sword](./sword.png) | [Sword](../../scenes/items/weapons/sword.tres) | 1H | |

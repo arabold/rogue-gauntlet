@@ -62,9 +62,10 @@ public partial class WorldAtlas : Resource
 	/// Where <paramref name="depth"/> lies in the run of <paramref name="runSeed"/>: its realm, realm floor, look and
 	/// motifs, and on a realm's last floor the look of the realm below and its first floor's motifs when the look differs.
 	/// Drawn from the run seed alone, so every floor and every layout attempt of a run agree on it; null without realms.
+	/// <paramref name="startingGear"/> names the hero's starting equipment, which the floor's loot skips.
 	/// </summary>
-	public FloorPlace Place(uint depth, ulong runSeed) =>
-		RealmAt(depth) is { } realm ? Place(depth, realm, FloorOf(depth), realm.MotifsByFloor(runSeed), runSeed) : null;
+	public FloorPlace Place(uint depth, ulong runSeed, IReadOnlySet<string> startingGear = null) =>
+		RealmAt(depth) is { } realm ? Place(depth, realm, FloorOf(depth), realm.MotifsByFloor(runSeed), runSeed, startingGear) : null;
 
 	/// <summary>The place of every floor of <paramref name="realm"/> in the run, indexed by floor (0 unused), its motifs drawn once.</summary>
 	public FloorPlace[] PlacesOf(Realm realm, ulong runSeed)
@@ -75,12 +76,13 @@ public partial class WorldAtlas : Resource
 		return places;
 	}
 
-	private FloorPlace Place(uint depth, Realm realm, int floor, HashSet<WorldTag>[] motifs, ulong runSeed)
+	private FloorPlace Place(uint depth, Realm realm, int floor, HashSet<WorldTag>[] motifs, ulong runSeed,
+		IReadOnlySet<string> startingGear = null)
 	{
 		var below = depth == LastDepthOf(realm) ? RealmAt(depth + 1) : null;
 		bool descends = below?.Look != null && !below.Look.Equals(realm.Look);
 		return new FloorPlace(this, depth, floor, realm, motifs[floor],
-			descends ? below.Look : null, descends ? below.MotifsByFloor(runSeed)[1] : null, runSeed);
+			descends ? below.Look : null, descends ? below.MotifsByFloor(runSeed)[1] : null, runSeed, startingGear);
 	}
 
 	/// <summary>
