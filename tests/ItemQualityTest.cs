@@ -191,8 +191,9 @@ public class ItemQualityTest
 		AssertString(ItemIdentity.ComposeDisplayName(ring, service)).IsEqual("Keen Ring of Strength +2");
 	}
 
+	/// <summary>A Magic item names its properties from the start; use or identify teaches its numbers.</summary>
 	[TestCase]
-	public void MagicItemsHideTheirAttributesUntilIdentified()
+	public void MagicItemsNameTheirPropertiesAndLearnTheirNumbers()
 	{
 		var sword = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
 		var rng = new RandomNumberGenerator { Seed = 4 };
@@ -201,13 +202,16 @@ public class ItemQualityTest
 		var identify = new IdentifyScrollEffect();
 
 		AssertBool(sword.AttributesKnown).IsFalse();
-		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsEqual("Magic Broadsword");
+		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsEqual(sword.ComposeName(sword.Name));
+		AssertBool(sword.Affixes.All(sword.IsNamed)).IsTrue();
 		AssertBool(ItemIdentity.AreStatsKnown(sword)).IsFalse();
 		AssertBool(identify.IsValidTarget(null, slot)).IsTrue();
 
-		sword.RevealAttributes(); // what wearing it does
-		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsEqual(sword.ComposeName(sword.Name));
-		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsNotEqual("Magic Broadsword");
+		AssertBool(sword.Learn(0.6f)).IsFalse();
+		AssertBool(sword.AttributesKnown).IsFalse();
+		AssertBool(sword.Learn(0.6f)).IsTrue();
+		AssertBool(sword.AttributesKnown && ItemIdentity.AreStatsKnown(sword)).IsTrue();
+		AssertBool(sword.Learn(1)).IsFalse();
 		AssertBool(identify.IsValidTarget(null, slot)).IsTrue(); // its curse status is still unknown
 		identify.ApplyToTarget(null, slot);
 		AssertBool(sword.CurseStatusKnown).IsTrue();
@@ -226,9 +230,8 @@ public class ItemQualityTest
 
 		AssertString(ItemIdentity.ComposeDisplayName(ring, service)).IsEqual($"Magic {descriptor} ring");
 		service.Identify(ring.TypeId);
-		AssertString(ItemIdentity.ComposeDisplayName(ring, service)).IsEqual("Magic Ring of Strength");
-		ring.RevealAttributes();
 		AssertBool(ItemIdentity.ComposeDisplayName(ring, service).EndsWith("Ring of Strength +2")).IsTrue();
+		AssertBool(ring.AttributesKnown).IsFalse();
 	}
 
 	[TestCase]
@@ -300,16 +303,26 @@ public class ItemQualityTest
 		for (int i = 0; i < 40 && sword.ElementalDamage.Fraction == 0; i++)
 			LootRoller.ApplyRoll(sword, late, rng, policy, ItemQuality.Rare, false);
 		AssertBool(sword.ElementalDamage.Fraction > 0).IsTrue();
-		badge.ShowEffectIcon(sword);
-		AssertBool(badge.Visible).IsFalse();
 		var restored = (Weapon)ItemSaveCodec.Restore(ItemSaveCodec.Capture(sword, 1));
 		AssertThat(restored.ElementalDamage).IsEqual(sword.ElementalDamage);
-		badge.ShowEffectIcon(restored);
-		AssertBool(badge.Visible).IsFalse();
 		restored.RevealAttributes();
 		badge.ShowEffectIcon(restored);
 		AssertBool(badge.Visible).IsTrue();
 		AssertThat(badge.SelfModulate).IsEqual(GamePalette.Element(restored.ElementalDamage.Element));
+
+		// An element among a Rare's unknown properties shows no badge until Detect Magic names it.
+		var rare = Copy<Weapon>("res://scenes/items/weapons/broadsword.tres");
+		rare.Quality = ItemQuality.Rare;
+		rare.AttributesKnown = false;
+		rare.Affixes = [
+			new RolledAffix { NameFragment = "Sharp", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.MaxDamage, Value = 1 }] },
+			new RolledAffix { NameFragment = "of the Ox", Kind = AffixKind.Suffix, Modifiers = [new StatModifier { Stat = StatType.Strength, Value = 1 }] },
+			new RolledAffix { NameFragment = "Flaming", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.FireDamage, Value = 0.1f }] }];
+		badge.ShowEffectIcon(rare);
+		AssertBool(badge.Visible).IsFalse();
+		rare.MagicSensed = true;
+		badge.ShowEffectIcon(rare);
+		AssertBool(badge.Visible).IsTrue();
 	}
 
 	/// <summary>

@@ -314,18 +314,24 @@ public partial class InventoryTab : ItemGridTab
 			return;
 		}
 
-		PlayerStats stats = Player.Stats;
-		Strength.Display(stats.BaseStrength, stats.Strength);
-		Dexterity.Display(stats.BaseDexterity, stats.Dexterity);
-		Vitality.Display(stats.BaseVitality, stats.Vitality);
-		Intelligence.Display(stats.BaseIntelligence, stats.Intelligence);
+		// Only what the player knows: gear with hidden numbers adds "(+?)" in their place.
+		PlayerStats stats = Player.Stats.KnownView(Player.Inventory.WornGear, out var hidden);
+		Strength.Display(stats.BaseStrength, stats.Strength, hidden.Contains(StatType.Strength));
+		Dexterity.Display(stats.BaseDexterity, stats.Dexterity, hidden.Contains(StatType.Dexterity));
+		Vitality.Display(stats.BaseVitality, stats.Vitality, hidden.Contains(StatType.Vitality));
+		Intelligence.Display(stats.BaseIntelligence, stats.Intelligence, hidden.Contains(StatType.Intelligence));
 
-		AttackStats attack = stats.ResolveAttack(Player.Inventory.EquippedWeapon, Player.Inventory.EquippedOffhandWeapon);
-		DamageLabel.Text = AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage);
-		ArmorLabel.Text = $"{stats.Armor:F0}";
-		CritLabel.Text = $"{attack.CritChance * 100:F0}%";
-		foreach (ResistanceReadout resistance in Resistances) resistance.Display(stats);
+		Weapon weapon = Player.Inventory.EquippedWeapon;
+		AttackStats attack = stats.ResolveAttack(weapon, Player.Inventory.EquippedOffhandWeapon);
+		bool damageHidden = hidden.Overlaps([StatType.MinDamage, StatType.MaxDamage, weapon is MagicStaff ? StatType.Intelligence : StatType.Strength]);
+		DamageLabel.Text = AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage) + HiddenMark(damageHidden);
+		ArmorLabel.Text = $"{stats.Armor:F0}{HiddenMark(hidden.Contains(StatType.Armor))}";
+		CritLabel.Text = $"{attack.CritChance * 100:F0}%{HiddenMark(hidden.Overlaps([StatType.CritChance, StatType.Dexterity]))}";
+		foreach (ResistanceReadout resistance in Resistances)
+			resistance.Display(stats, ResistanceRules.Stat(resistance.Element) is { } stat && hidden.Contains(stat));
 	}
+
+	private static string HiddenMark(bool hidden) => hidden ? " (+?)" : "";
 
 	/// <summary>
 	/// What wearing offers for <paramref name="entry"/>. Something either slot of a pair takes names the slots instead of

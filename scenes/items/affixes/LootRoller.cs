@@ -15,8 +15,8 @@ public static class LootRoller
 	/// Rolls a created instance from one RNG in a fixed order: quality, adjective, scale, affix count, affixes, curse, penalty,
 	/// then the item's own intrinsic roll (a spell weapon's spell).
 	/// A forced <paramref name="quality"/> or <paramref name="cursed"/> skips that draw, which the debug spawner uses.
-	/// Harmful types are always cursed, Magic and Rare attributes start hidden, and every rolled item starts with an
-	/// unknown curse status.
+	/// Harmful types are always cursed, Magic and Rare numbers start hidden (their named properties show), and every rolled
+	/// item starts with an unknown curse status.
 	/// </summary>
 	public static void ApplyRoll(EquipableItem instance, FloorPlace place, RandomNumberGenerator rng, ItemCreationPolicy policy,
 		ItemQuality? quality = null, bool? cursed = null)

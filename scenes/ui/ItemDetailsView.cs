@@ -81,7 +81,7 @@ public partial class ItemDetailsView : VBoxContainer
 		}
 
 		// The item's own numbers lead; handling, requirement and spell are public; rolled bonuses follow.
-		bool known = ItemIdentity.AreStatsKnown(item);
+		bool known = ItemIdentity.IsTypeKnown(item);
 		if (!known) AddLine("Unidentified");
 		else AddModifierLines(equipable.BaseModifiers, signed: equipable is IdentifiableEquipableItem);
 		if (equipable is Weapon weapon)
@@ -96,8 +96,39 @@ public partial class ItemDetailsView : VBoxContainer
 		{
 			AddLine(spell.DisplayName, GamePalette.ManaText);
 		}
-		if (known) AddModifierLines(equipable.AffixModifiers);
+		if (known) AddAffixLines(equipable);
 		AddCurseLines(equipable);
+		if (known) AddFamiliarityLine(equipable);
+	}
+
+	/// <summary>
+	/// The rolled bonuses as far as they are known: with numbers once known; otherwise each named property's stats with
+	/// "?" for the number ("+? Strength"), and a Rare's unnamed ones as "Unknown property".
+	/// </summary>
+	private void AddAffixLines(EquipableItem item)
+	{
+		if (item.AttributesKnown)
+		{
+			AddModifierLines(item.AffixModifiers);
+			return;
+		}
+		RolledAffix[] affixes = [.. (item.Affixes ?? []).Where(affix => affix?.Modifiers != null)];
+		AddModifierLines(affixes.Where(item.IsNamed).SelectMany(affix => affix.Modifiers).Where(modifier => modifier != null), hideValues: true);
+		foreach (RolledAffix _ in affixes.Where(affix => !item.IsNamed(affix))) AddLine("Unknown property");
+	}
+
+	/// <summary>How an item with hidden numbers teaches them, and how far wearing it has come.</summary>
+	private void AddFamiliarityLine(EquipableItem item)
+	{
+		if (!item.HasHiddenNumbers) return;
+		string how = item.LearnsBy switch
+		{
+			FamiliarityKind.Hits => "Land hits with it",
+			FamiliarityKind.Blows => "Take blows wearing it",
+			_ => "Wear it",
+		};
+		int progress = Mathf.FloorToInt(item.Familiarity * 100);
+		AddLine(progress > 0 ? $"{how} to learn its numbers · {progress}%" : $"{how} to learn its numbers");
 	}
 
 	/// <summary>The curse status once known, with the penalty only after the curse itself is revealed.</summary>
@@ -142,16 +173,16 @@ public partial class ItemDetailsView : VBoxContainer
 	};
 
 	/// <summary>
-	/// The hit a spell weapon's damage lines quote: the wielded weapon's actual hit, or for another the hit it would deal
-	/// in its place from what the player knows of it. Null, leaving damage out, without a viewer or while its stats are
-	/// unidentified, so the numbers never reveal hidden affixes or curses.
+	/// The hit a spell weapon's damage lines quote, from what the player knows of the hero and the weapon
+	/// (<see cref="PlayerStats.KnownView"/>): the wielded weapon's hit, or for another the hit it would deal in its place.
+	/// Null, leaving damage out, without a viewer, so the numbers never reveal hidden affixes or curses.
 	/// </summary>
 	private static AttackStats? SpellHit(MagicStaff staff, Player viewer)
 	{
 		if (viewer?.Stats == null) return null;
-		if (ReferenceEquals(viewer.Inventory?.EquippedWeapon, staff)) return viewer.Stats.ResolveAttack(staff);
-		if (!ItemIdentity.AreStatsKnown(staff)) return null;
-		return viewer.Stats.PreviewAttack(staff, staff.CurseStatusKnown ? staff.StatModifiers : staff.AttributeModifiers);
+		PlayerStats known = viewer.Inventory == null ? viewer.Stats : viewer.Stats.KnownView(viewer.Inventory.WornGear, out _);
+		if (ReferenceEquals(viewer.Inventory?.EquippedWeapon, staff)) return known.ResolveAttack(staff);
+		return known.PreviewAttack(staff, staff.KnownModifiers);
 	}
 
 	/// <summary>
@@ -194,7 +225,8 @@ public partial class ItemDetailsView : VBoxContainer
 	/// and penalties carry their sign; <paramref name="signed"/> off reads a flat number as the item's own (a weapon's
 	/// "5–9 Damage", armor's "12 Armor"), while fractions such as crit or speed keep theirs.
 	/// </summary>
-	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null, bool signed = true)
+	private void AddModifierLines(System.Collections.Generic.IEnumerable<StatModifier> modifiers, Color? color = null, bool signed = true,
+		bool hideValues = false)
 	{
 		StatModifier[] shown = [.. modifiers];
 		for (int i = 0; i < shown.Length; i++)
@@ -206,17 +238,20 @@ public partial class ItemDetailsView : VBoxContainer
 			{
 				i++;
 				if (modifier.Round(modifier.Value) == 0 && max.Round(max.Value) == 0) continue;
-				string range = AttackStats.FormatRange(modifier.Value, max.Value);
-				AddLine($"{(own || modifier.Value < 0 ? "" : "+")}{range} Damage", color);
+				string range = hideValues ? HiddenValue(max) : AttackStats.FormatRange(modifier.Value, max.Value);
+				AddLine($"{(own || modifier.Value < 0 || hideValues ? "" : "+")}{range} Damage", color);
 			}
 			else if (modifier.Round(modifier.Value) != 0)
 			{
-				string value = own ? $"{modifier.Round(modifier.Value):0}" : modifier.FormatValue();
+				string value = hideValues ? HiddenValue(modifier) : own ? $"{modifier.Round(modifier.Value):0}" : modifier.FormatValue();
 				var element = ResistanceRules.Element(modifier.Stat) ?? ResistanceRules.DamageElementOf(modifier.Stat);
 				AddLine($"{value} {modifier.Stat.ToString().Capitalize()}", color ?? (element is { } e ? GamePalette.Element(e) : null));
 			}
 		}
 	}
+
+	/// <summary>A number not yet known, as its sign and unit read: "+?", "−?" or "+?%".</summary>
+	private static string HiddenValue(StatModifier modifier) => $"{(modifier.Value < 0 ? "−" : "+")}?{(modifier.IsFraction ? "%" : "")}";
 
 	/// <summary>Adds a line in the theme's text color, or in <paramref name="color"/> when the color itself says something.</summary>
 	private void AddLine(string text, Color? color = null)

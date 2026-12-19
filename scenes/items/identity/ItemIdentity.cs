@@ -49,10 +49,9 @@ public static class ItemIdentity
 	/// <summary>
 	/// The label for <paramref name="item"/> under <paramref name="service"/>'s knowledge, composed once and then
 	/// capitalized: a revealed curse leads with "cursed"; a hidden type reads as the quality word and disguise ("Shiny
-	/// golden ruby ring", "Magic golden ruby ring"); hidden attributes read as quality word and name ("Magic Broadsword");
-	/// known attributes fold in the adjective or affixes and, for jewelry, the signed value ("Vicious Broadsword of the Ox",
-	/// "Shiny Ring of Strength +4"); an unknown spell reads as its element ("Wand of Unknown Fire Magic"). The quality is never
-	/// secret, but affixes and values would leak hidden knowledge.
+	/// golden ruby ring", "Magic golden ruby ring"); a known type folds in the adjective or the named affixes and, for
+	/// jewelry, the signed value ("Vicious Broadsword of the Ox", "Shiny Ring of Strength +4"), whose numbers stay hidden
+	/// until known; an unknown spell reads as its element ("Wand of Unknown Fire Magic").
 	/// </summary>
 	public static string ComposeDisplayName(Item item, IdentificationService service)
 	{
@@ -69,7 +68,7 @@ public static class ItemIdentity
 		}
 
 		string name = !IsTypeKnown(item, service) ? TextExtensions.JoinWords(equipable.QualityWord, baseName)
-			: equipable.AttributesKnown ? equipable.ComposeName(baseName, service) : equipable.ComposeUnidentifiedName(baseName, service);
+			: equipable.ComposeName(baseName, service);
 		return TextExtensions.JoinWords(curse, name).UpperFirst();
 	}
 
@@ -89,8 +88,8 @@ public static class ItemIdentity
 		item is not IIdentifiable identifiable || service == null || service.IsIdentified(identifiable);
 
 	/// <summary>
-	/// Whether the item's lines may show its stats: its type is known and, for equipment, its own attributes
-	/// (unidentified Magic and Rare items hide them).
+	/// Whether every number the item has is known: its type and, for equipment, its affix numbers (unfamiliar Magic and
+	/// Rare items hide them).
 	/// </summary>
 	public static bool AreStatsKnown(Item item) => IsTypeKnown(item) && item is not EquipableItem { AttributesKnown: false };
 

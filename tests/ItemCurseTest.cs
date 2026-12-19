@@ -50,20 +50,35 @@ public class ItemCurseTest
 		return lines;
 	}
 
+	/// <summary>
+	/// A weapon's own damage, handling and requirements are public; its named properties show with "?" for their numbers
+	/// and a Rare's others as unknown properties, until wearing teaches the numbers or identify reads them.
+	/// </summary>
 	[TestCase]
-	public void WeaponHandlingAndRequirementsStayPublicWhileDamageIsUnidentified()
+	public void TooltipsShowNamedPropertiesWithHiddenNumbersUntilKnown()
 	{
 		var sword = (Weapon)Create("res://scenes/items/weapons/longsword.tres");
 		sword.CurseStatusKnown = true;
-		sword.AttributesKnown = true;
 		sword.RequiredDexterity = 12;
 		sword.PerformDuration = 0.45f;
+		static RolledAffix Affix(string name, AffixKind kind, params StatModifier[] modifiers) =>
+			new() { NameFragment = name, Group = name, Kind = kind, Modifiers = modifiers };
+		sword.Affixes = [
+			Affix("Vicious", AffixKind.Prefix, new StatModifier { Stat = StatType.MinDamage, Value = 1 }, new StatModifier { Stat = StatType.MaxDamage, Value = 2 }),
+			Affix("of the Ox", AffixKind.Suffix, new StatModifier { Stat = StatType.Strength, Value = 2 }),
+			Affix("Fireproof", AffixKind.Prefix, new StatModifier { Stat = StatType.FireResistance, Value = 0.1f })];
+		string damage = $"{sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0} Damage";
 		string[] requirements = [$"Requires {sword.RequiredStrength} STR", "Requires 12 DEX"];
-		AssertArray(TooltipLines(sword).Skip(1).ToArray())
-			.ContainsExactly([$"{sword.ScaledDamageMin:0}–{sword.ScaledDamageMax:0} Damage", "Fast · One-handed", .. requirements, "Uncursed"]);
+
 		sword.AttributesKnown = false;
-		sword.PerformDuration = 0.8f;
-		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly(["Unidentified", "Very slow · One-handed", .. requirements, "Uncursed"]);
+		sword.Familiarity = 0.25f;
+		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly([damage, "Fast · One-handed", .. requirements,
+			"+? Damage", "+? Strength", "Unknown property", "Uncursed", "Land hits with it to learn its numbers · 25%"]);
+		sword.MagicSensed = true;
+		AssertArray(TooltipLines(sword).Skip(5).Take(3).ToArray()).ContainsExactly("+? Damage", "+? Strength", "+?% Fire Resistance");
+		sword.AttributesKnown = true;
+		AssertArray(TooltipLines(sword).Skip(1).ToArray()).ContainsExactly([damage, "Fast · One-handed", .. requirements,
+			"+1–2 Damage", "+2 Strength", "+10% Fire Resistance", "Uncursed"]);
 	}
 
 	/// <summary>Heavy armor names what it costs the wearer, its slower step and shorter dodge, beside its points.</summary>
@@ -114,6 +129,9 @@ public class ItemCurseTest
 		EquipableItem shield = Create(Shield);
 		shield.CursePenalty = [new StatModifier { Stat = StatType.Dexterity, Value = -3 }];
 		shield.CurseStatusKnown = false;
+		shield.Quality = ItemQuality.Magic;
+		shield.Affixes = [new RolledAffix { NameFragment = "Sturdy", Kind = AffixKind.Prefix, Modifiers = [new StatModifier { Stat = StatType.Armor, Value = 2 }] }];
+		shield.AttributesKnown = false;
 		static bool ShowsPenalty(List<string> lines) => lines.Any(line => line.Contains(nameof(StatType.Dexterity)));
 		AssertBool(ShowsPenalty(TooltipLines(shield))).IsFalse();
 
@@ -123,10 +141,10 @@ public class ItemCurseTest
 		InventoryItemSlot entry = Add(player.Inventory, shield);
 		AssertBool(player.Inventory.Equip(entry, EquipmentSlot.ShieldHand).Success).IsTrue();
 		AssertFloat(player.Stats.Dexterity).IsEqualApprox(dexterity - 3, 0.001f);
-		// Equipping reveals both the attributes and whether the item is cursed.
-		AssertBool(shield.CurseStatusKnown).IsTrue();
+		// Equipping reveals whether the item is cursed, never its numbers: those come from use.
+		AssertBool(shield.CurseStatusKnown && !shield.AttributesKnown).IsTrue();
 		List<string> revealed = TooltipLines(shield);
-		AssertBool(revealed.Contains("Cursed")).IsTrue();
+		AssertBool(revealed.Contains("Cursed") && revealed.Contains("+? Armor")).IsTrue();
 		AssertBool(ShowsPenalty(revealed)).IsTrue();
 	}
 
@@ -179,7 +197,7 @@ public class ItemCurseTest
 
 		AssertString(ItemIdentity.ResolveDisplayName(sword)).IsEqual("Broadsword");
 		AssertBool(identify.IsValidTarget(null, slot)).IsTrue();
-		sword.RevealAttributes(); // what wearing it does
+		sword.RevealAttributes(); // what learning it by use does
 		AssertBool(sword.CurseStatusKnown).IsFalse();
 
 		identify.ApplyToTarget(null, slot);

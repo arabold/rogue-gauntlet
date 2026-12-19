@@ -30,9 +30,21 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	/// <summary>The average hit over the base's; extra elemental damage shows as the badge instead.</summary>
 	public override int? BonusOverBase => BonusOver((DamageMin + DamageMax) / 2, StatType.MinDamage, StatType.MaxDamage);
 
-	/// <summary>The bolt badge of <see cref="ElementalDamage"/>'s element, once the attributes are known.</summary>
-	public override Texture2D EffectIcon => AttributesKnown ? ElementBadges.Of(ElementalDamage.Element) : null;
-	public override Color EffectIconTint => GamePalette.Element(ElementalDamage.Element);
+	/// <summary>
+	/// The element its hits carry as far as the player knows it: the base's own, or an elemental affix once named
+	/// (<see cref="EquipableItem.IsNamed"/>), since "Flaming" already says fire.
+	/// </summary>
+	public DamageElement KnownElement => BaseModifiers.Concat(Affixes?.Where(affix => affix != null && IsNamed(affix))
+			.SelectMany(affix => affix.Modifiers ?? []) ?? [])
+		.Select(modifier => modifier == null ? null : ResistanceRules.DamageElementOf(modifier.Stat))
+		.FirstOrDefault(element => element != null) ?? DamageElement.None;
+
+	/// <summary>The bolt badge of <see cref="KnownElement"/>.</summary>
+	public override Texture2D EffectIcon => ElementBadges.Of(KnownElement);
+	public override Color EffectIconTint => GamePalette.Element(KnownElement);
+
+	/// <summary>A weapon learns its numbers by the hits it lands.</summary>
+	public override FamiliarityKind LearnsBy => FamiliarityKind.Hits;
 
 	/// <summary>One elemental damage family at most, and only the innate element's on a base that has one.</summary>
 	public override bool Admits(AffixFamily family, IReadOnlyCollection<RolledAffix> held) =>
@@ -171,7 +183,7 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	}
 
 	/// <summary>Damage and crit modifiers, including rolled affixes and curse penalties, apply only to this weapon's attacks.</summary>
-	protected override void RegisterStats(PlayerStats stats) => stats.AddWeaponModifiers(this, StatModifiers);
+	protected override void Register(PlayerStats stats, IEnumerable<StatModifier> modifiers) => stats.AddWeaponModifiers(this, modifiers);
 
 	public virtual void PerformAction(Player player)
 	{
