@@ -386,9 +386,12 @@ public partial class GuardComponent : Node, IDefenseEvaluator
 		return started;
 	}
 
+	/// <summary>Takes the guard's pose back from a bash that ended: the hold while raised, the exit while lowering.</summary>
 	private void OnPoseReleased()
 	{
-		if (IsGuarding && !_hosting && !_isReactionPlaying) PlayGuardAnimation();
+		if (_hosting || _isReactionPlaying) return;
+		if (IsGuarding) PlayGuardAnimation();
+		else if (IsGuardRecovering) PlayGuardExitAnimation(_guardRecoveryRemaining);
 	}
 
 	private double _poseElapsed;

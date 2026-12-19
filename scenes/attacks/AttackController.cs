@@ -45,7 +45,11 @@ public partial class AttackController : Node, IParryInterruptible
 	/// <summary>The actor's action gate. Unassigned runs attacks without action ownership, phases or hyper-armor.</summary>
 	[Export] public ActorActionGateComponent ActionGate { get; set; }
 	private ActorActionLease _actionLease;
-	/// <summary>The action this attack runs inside (a guard throwing its shield bash); the attack ends with it.</summary>
+	/// <summary>
+	/// The action this attack runs inside (a guard throwing its shield bash). The attack ends with it: at once when the host
+	/// is interrupted, so whatever replaces it (a dodge, a stagger) takes the pose, and on its next tick once the host
+	/// releases or lowers into recovery.
+	/// </summary>
 	private ActorActionLease _hostLease;
 	public float RecoveryRemaining => IsAttacking ? Mathf.Max(0, (float)_preparedAttack.Duration - _elapsedTime) : 0;
 	/// <summary>
@@ -221,8 +225,9 @@ public partial class AttackController : Node, IParryInterruptible
 			if (lease.IsValid && lease.Kind == ActorActionKind.Guard)
 			{
 				// Runs inside the guard: it reports no phase or armor and releases nothing, and ends when the guard does.
-				if (!ActionGate.IsLeaseCurrent(lease)) return false;
-				_hostLease = lease;
+				var host = lease;
+				if (!ActionGate.Adopt(host, _ => CancelHosted(host))) return false;
+				_hostLease = host;
 				lease = ActorActionLease.None;
 			}
 			else if (lease.IsValid)
@@ -300,6 +305,12 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	public void CancelAttack() => FinishAttack(true);
 
+	/// <summary>Ends the attack running inside <paramref name="host"/>; one that already ended, or a later one, is left alone.</summary>
+	private void CancelHosted(ActorActionLease host)
+	{
+		if (_hostLease.IsValid && _hostLease.LeaseId == host.LeaseId) CancelAttack();
+	}
+
 	/// <summary>
 	/// End the parried execution and stagger its attacker. An uninterruptible window refuses: the parry still stopped the
 	/// hit, but only death ends the attack.
@@ -355,7 +366,8 @@ public partial class AttackController : Node, IParryInterruptible
 		// Death ends any attack; a hit or a push only one outside an uninterruptible window.
 		bool knocked = ActionGate?.IsUnstoppable != true
 			&& (_actor is Player { IsHit: true } || _actor is EnemyBase { MovementComponent.IsPushed: true });
-		bool hostEnded = _hostLease.IsValid && ActionGate?.IsLeaseCurrent(_hostLease) != true;
+		bool hostEnded = _hostLease.IsValid
+			&& (ActionGate?.IsLeaseCurrent(_hostLease) != true || ActionGate.CurrentPhase == ActorActionPhase.Recovery);
 		if (_actor is Player { IsDead: true } || _actor is EnemyBase { IsDead: true } || knocked || hostEnded)
 		{
 			CancelAttack();

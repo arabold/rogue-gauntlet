@@ -49,6 +49,7 @@ public partial class ActionSlot : Node
 		SlotIndex = slotIndex;
 		AssignedAction = action;
 		PreviewScene = previewScene;
+		ResumeRecharge();
 	}
 
 	public void CancelExecution(ActionInterruptReason reason)
@@ -226,6 +227,21 @@ public partial class ActionSlot : Node
 		_activeLease = ActorActionLease.None;
 		SetProcess(false);
 		SetPhysicsProcess(false);
+		PublishCooldown();
+		ResumeRecharge();
+	}
+
+	/// <summary>
+	/// Waits out a recharge the action keeps outside the slot (<see cref="ICombatAttackAction.RechargeRemaining"/>): a shove's
+	/// outlasts cutting it short and swapping hands, so the slot shows it and accepts nothing until it runs out.
+	/// </summary>
+	private void ResumeRecharge()
+	{
+		if (AssignedAction is not ICombatAttackAction action || action.RechargeRemaining <= 0) return;
+		IsOnCooldown = true;
+		RemainingTime = action.RechargeRemaining;
+		TotalDuration = System.Math.Max(RemainingTime, action.RechargeTotal);
+		SetProcess(true);
 		PublishCooldown();
 	}
 

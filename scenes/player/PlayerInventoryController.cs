@@ -123,7 +123,8 @@ public partial class PlayerInventoryController : Node
 
 	/// <summary>
 	/// The shove beside <paramref name="weapon"/> in <paramref name="style"/>: the one the slot holds while the main hand is
-	/// unchanged, so equipping anything else, a shield for an empty hand included, keeps a running shove and its recharge.
+	/// unchanged, so equipping anything else, a shield for an empty hand included, keeps a running shove. The recharge is
+	/// the hero's either way (<see cref="PlayerAttackController.ShoveRechargeRemaining"/>).
 	/// </summary>
 	private ShoveAction Shove(Weapon weapon, StringName style)
 	{

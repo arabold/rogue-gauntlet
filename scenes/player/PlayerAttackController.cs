@@ -49,6 +49,28 @@ public partial class PlayerAttackController : AttackController
 	[Export(PropertyHint.Range, "0,10,0.1,suffix:s")] public float ShoveCooldown { get; set; } = 4f;
 
 	/// <summary>
+	/// Seconds until the hero may shove again, kick, sweep, jab and bash alike. A shove spends it as it starts, for its own
+	/// length plus <see cref="ShoveCooldown"/>, and it belongs to the hero rather than to the action slot, so neither cutting
+	/// a shove short nor changing hands or weapons refunds it. Counts game time and stops while paused.
+	/// </summary>
+	public double ShoveRechargeRemaining { get; private set; }
+	/// <summary>The full length of the last recharge spent, for the HUD's sweep.</summary>
+	public double ShoveRechargeTotal { get; private set; }
+
+	/// <summary>Spends the shove's recharge as a shove of <paramref name="duration"/> seconds starts.</summary>
+	public void SpendShove(double duration)
+	{
+		ShoveRechargeTotal = ShoveRechargeRemaining = duration + ShoveCooldown;
+		SetProcess(ShoveRechargeRemaining > 0);
+	}
+
+	public override void _Process(double delta)
+	{
+		ShoveRechargeRemaining = System.Math.Max(0, ShoveRechargeRemaining - delta);
+		if (ShoveRechargeRemaining <= 0) SetProcess(false);
+	}
+
+	/// <summary>
 	/// Target locked in at the start of the current attack for aim-assist facing, so the player turns
 	/// to face the enemy they are swinging at instead of needing to line up manually. Null when no
 	/// target was in range/cone; the input controller then falls back to the movement facing.
@@ -77,6 +99,7 @@ public partial class PlayerAttackController : AttackController
 	public override void _Ready()
 	{
 		base._Ready();
+		SetProcess(ShoveRechargeRemaining > 0);
 		Player ??= GetParent<Player>();
 		AttackFinished += OnAttackFinished;
 		// Any other action (dodge, guard, technique, item, stagger) ends the combo.
@@ -232,7 +255,7 @@ public partial class PlayerAttackController : AttackController
 	public bool TryPrepareShove(Weapon weapon, StringName style, out PreparedAttack attack)
 	{
 		attack = null;
-		if (ShoveContact == null) return false;
+		if (ShoveContact == null || ShoveRechargeRemaining > 0) return false;
 		var definition = new AttackDefinition
 		{
 			AttackStyle = style,
