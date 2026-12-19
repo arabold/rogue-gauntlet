@@ -8,6 +8,7 @@
 shader = ExtResource("shader")
 
 [sub_resource type="ShaderMaterial" id="silhouette"]
+resource_local_to_scene = true
 shader = ExtResource("shader")
 shader_parameter/unknown = true
 
