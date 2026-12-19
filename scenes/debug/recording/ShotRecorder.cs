@@ -29,6 +29,8 @@ public partial class ShotRecorder : Node
 
 	private static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip };
 	private static readonly StringName MoveLeft = "move_left", MoveRight = "move_right", MoveUp = "move_up", MoveDown = "move_down";
+	/// <summary>The skeletons' state machine: the rise they spawn in, the stance it ends in, and its playback.</summary>
+	private static readonly StringName RiseState = "Spawn", StandState = "Idle", Playback = "parameters/playback";
 
 	private Shot _shot;
 	private Node _world;
@@ -71,6 +73,9 @@ public partial class ShotRecorder : Node
 		_shot.Steps = _shot.Steps.OrderBy(step => step.At).ToArray();
 		// Door, monster and loot outlines through walls read as stray shapes in footage; a shot may turn them off.
 		GameDebug.DoorXrayEnabled = GameDebug.MonsterXrayEnabled = GameDebug.LootXrayEnabled = _shot.Xray;
+		if (_shot.World == "floor") GameSession.Instance.PrepareUnsavedFloor(_shot.Seed, _shot.Depth);
+		// Before the world enters the tree, so its hero is dressed as the class when it spawns.
+		if (!string.IsNullOrEmpty(_shot.Class)) GameSession.Instance.UseCharacterClass(_shot.Class);
 		if (_shot.World == "room")
 		{
 			_world = RoomScene.Instantiate();
@@ -86,7 +91,6 @@ public partial class ShotRecorder : Node
 		}
 		else
 		{
-			GameSession.Instance.PrepareUnsavedFloor(_shot.Seed, _shot.Depth);
 			_world = FloorScene.Instantiate();
 			AddChild(_world);
 		}
@@ -203,7 +207,9 @@ public partial class ShotRecorder : Node
 			case "spawn":
 				var monsters = _menu.GetTool<MonsterTool>();
 				monsters.Count = step.Count;
+				var known = monsters.Spawned.ToHashSet();
 				monsters.Spawn(ResourceLoader.Load<PackedScene>(step.Path), step.Distance > 0 ? step.Distance : null);
+				foreach (Node3D monster in monsters.Spawned.Where(monster => !known.Contains(monster))) StartStanding(monster);
 				break;
 			case "kill_all": _menu.GetTool<MonsterTool>().KillAll(); break;
 			case "cast": _menu.GetTool<SpellCastTool>().Cast(ResourceLoader.Load<SpellDefinition>(step.Path), step.Level); break;
@@ -357,6 +363,22 @@ public partial class ShotRecorder : Node
 		return floor.Map.TileToWorld(middle.X, middle.Y);
 	}
 
+	/// <summary>
+	/// Starts a spawned monster standing: skeletons rise out of the ground whenever they are made, which play hides by
+	/// spawning them before the hero arrives, while a shot's spawn would show it.
+	/// </summary>
+	private static void StartStanding(Node3D monster)
+	{
+		foreach (AnimationTree tree in monster.FindChildren("*", nameof(AnimationTree), true, false).OfType<AnimationTree>())
+		{
+			if (tree.TreeRoot is AnimationNodeStateMachine machine && machine.HasNode(RiseState) && machine.HasNode(StandState)
+				&& tree.Get(Playback).AsGodotObject() is AnimationNodeStateMachinePlayback playback)
+			{
+				playback.Start(StandState);
+			}
+		}
+	}
+
 	private static void Press(StringName action, float strength)
 	{
 		if (strength > 0.01f) Input.ActionPress(action, Mathf.Min(strength, 1));
@@ -398,6 +420,11 @@ public partial class ShotRecorder : Node
 		public string Room { get; set; } = "";
 		/// <summary>Quarter turns of a harness room.</summary>
 		public int Rotation { get; set; }
+		/// <summary>
+		/// The hero's class id (<c>barbarian</c>, <c>knight</c>, <c>rogue</c>, <c>mage</c>): its model, stats and starting
+		/// gear. Empty, the hero is the player scene's own, the default class's model without its gear.
+		/// </summary>
+		public string Class { get; set; } = "";
 		/// <summary>
 		/// Whether the labels drawn in the world show (monster names and health bars, prompts over doors and chests),
 		/// which the hidden interface takes with it otherwise: on for a shot that wants a boss's name and health bar.
