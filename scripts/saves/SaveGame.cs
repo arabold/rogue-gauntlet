@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 182;
+	public const int CurrentVersion = 184;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -201,8 +201,12 @@ public sealed class ItemEntrySaveData
 	public bool AttributesKnown { get; set; } = true;
 	public List<StatModifierSaveData> CursePenalty { get; set; } = [];
 	public bool CurseStatusKnown { get; set; } = true;
-	/// <summary>Whether Detect Magic sensed the equipment's magic, so it glows with its element.</summary>
+	/// <summary>Whether Detect Magic sensed the equipment's magic, so every property shows its name.</summary>
 	public bool MagicSensed { get; set; }
+	/// <summary>How far wearing the equipment has taught its hidden numbers, from 0 to 1.</summary>
+	public float Familiarity { get; set; }
+	/// <summary>A Rare's own name; empty for every other item.</summary>
+	public string RareName { get; set; } = string.Empty;
 	public float MagnitudeScale { get; set; }
 	public List<RolledAffixSaveData> Affixes { get; set; } = [];
 	/// <summary>The crystal definition a wand or staff holds; empty for other items.</summary>

@@ -8,14 +8,14 @@
 script = ExtResource("2_range")
 Stat = 7
 MinValue = 2.0
-MaxValue = 4.0
+MaxValue = 3.0
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="Range_1"]
 script = ExtResource("2_range")
 Stat = 8
-MinValue = 4.0
-MaxValue = 7.0
+MinValue = 5.0
+MaxValue = 6.0
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="placement"]
@@ -28,6 +28,6 @@ script = ExtResource("1_affix")
 NameFragment = "Brutal"
 Group = "sharpness"
 Placement = SubResource("placement")
-Weight = 4.0
+Weight = 2.0
 Modifiers = [SubResource("Range_0"), SubResource("Range_1")]
 metadata/_custom_type_script = ExtResource("1_affix")

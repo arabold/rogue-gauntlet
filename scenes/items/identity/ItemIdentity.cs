@@ -49,10 +49,9 @@ public static class ItemIdentity
 	/// <summary>
 	/// The label for <paramref name="item"/> under <paramref name="service"/>'s knowledge, composed once and then
 	/// capitalized: a revealed curse leads with "cursed"; a hidden type reads as the quality word and disguise ("Shiny
-	/// golden ruby ring", "Magic golden ruby ring"); hidden attributes read as quality word and name ("Magic Broadsword");
-	/// known attributes fold in the adjective or affixes and, for jewelry, the signed value ("Vicious Broadsword of the Ox",
-	/// "Shiny Ring of Strength +4"); an unknown spell reads as its element ("Wand of Unknown Fire Magic"). The quality is never
-	/// secret, but affixes and values would leak hidden knowledge.
+	/// golden ruby ring", "Magic golden ruby ring"); a known type folds in the adjective or the named affixes and, for
+	/// jewelry, the signed value ("Vicious Broadsword of the Ox", "Shiny Ring of Strength +4"), whose numbers stay hidden
+	/// until known; an unknown spell reads as its element ("Wand of Unknown Fire Magic").
 	/// </summary>
 	public static string ComposeDisplayName(Item item, IdentificationService service)
 	{
@@ -61,17 +60,36 @@ public static class ItemIdentity
 			return "";
 		}
 
-		string baseName = item is IIdentifiable identifiable && service != null ? service.GetDisplayName(identifiable) : item.Name;
+		string baseName = BaseName(item, service);
 		string curse = item is ICursable { IsCursed: true, CurseStatusKnown: true } ? "cursed" : null;
 		if (item is not EquipableItem equipable)
 		{
 			return TextExtensions.JoinWords(curse, baseName).UpperFirst();
 		}
 
-		string name = !IsTypeKnown(item, service) ? TextExtensions.JoinWords(equipable.QualityWord, baseName)
-			: equipable.AttributesKnown ? equipable.ComposeName(baseName, service) : equipable.ComposeUnidentifiedName(baseName, service);
+		// A Rare's own name gives nothing away, so it shows even on jewelry of an unknown type.
+		string name = equipable.HasRareName || IsTypeKnown(item, service) ? equipable.ComposeName(baseName, service)
+			: TextExtensions.JoinWords(equipable.QualityWord, baseName);
 		return TextExtensions.JoinWords(curse, name).UpperFirst();
 	}
+
+	/// <summary>The line under a Rare's own name this run; see <see cref="ComposeBaseLine"/>.</summary>
+	public static string ResolveBaseLine(Item item) => ComposeBaseLine(item, Service);
+
+	/// <summary>
+	/// What a Rare going by its own name is, as far as <paramref name="service"/> knows: "Longsword", "Wand of Fireball",
+	/// "Ring of Strength +3" or a disguise ("Golden ruby ring"). Null for any other item, whose name already says it.
+	/// </summary>
+	public static string ComposeBaseLine(Item item, IdentificationService service)
+	{
+		if (item is not EquipableItem { HasRareName: true } equipable) return null;
+		string baseName = BaseName(item, service);
+		return (IsTypeKnown(item, service) ? equipable.ComposeBaseLine(baseName, service) : baseName).UpperFirst();
+	}
+
+	/// <summary>The item's base name, or its disguise while its type is unknown.</summary>
+	private static string BaseName(Item item, IdentificationService service) =>
+		item is IIdentifiable identifiable && service != null ? service.GetDisplayName(identifiable) : item.Name;
 
 	/// <summary>Whether the spell a crystal, wand or staff carries is known this run; true for every other item.</summary>
 	public static bool IsSpellKnown(Item item) => IsSpellKnown(item, Service);
@@ -89,8 +107,8 @@ public static class ItemIdentity
 		item is not IIdentifiable identifiable || service == null || service.IsIdentified(identifiable);
 
 	/// <summary>
-	/// Whether the item's lines may show its stats: its type is known and, for equipment, its own attributes
-	/// (unidentified Magic and Rare items hide them).
+	/// Whether every number the item has is known: its type and, for equipment, its affix numbers (unfamiliar Magic and
+	/// Rare items hide them).
 	/// </summary>
 	public static bool AreStatsKnown(Item item) => IsTypeKnown(item) && item is not EquipableItem { AttributesKnown: false };
 

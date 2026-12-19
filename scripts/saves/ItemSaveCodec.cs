@@ -23,6 +23,8 @@ public static class ItemSaveCodec
 			data.QualityAdjective = equipment.QualityAdjective;
 			data.AttributesKnown = equipment.AttributesKnown;
 			data.MagicSensed = equipment.MagicSensed;
+			data.Familiarity = equipment.Familiarity;
+			data.RareName = equipment.RareName;
 			data.Affixes = CaptureAffixes(equipment.Affixes);
 		}
 		if (item is ICursable cursable)
@@ -50,6 +52,10 @@ public static class ItemSaveCodec
 			equipment.QualityAdjective = data.QualityAdjective ?? "";
 			equipment.AttributesKnown = data.AttributesKnown;
 			equipment.MagicSensed = data.MagicSensed;
+			if (!float.IsFinite(data.Familiarity) || data.Familiarity < 0f || data.Familiarity > 1f)
+			{ throw new InvalidOperationException("Invalid saved equipment familiarity."); }
+			equipment.Familiarity = data.Familiarity;
+			equipment.RareName = data.RareName ?? "";
 			equipment.Affixes = BuildAffixes(data.Affixes);
 		}
 		if (item is ICursable cursable)

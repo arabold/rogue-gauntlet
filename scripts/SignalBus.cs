@@ -79,6 +79,9 @@ public partial class SignalBus : Node
     public static void EmitItemIdentityRevealed(string typeId, string disguisedName, string trueName, string source) =>
         Instance?.EmitSignalItemIdentityRevealed(typeId, disguisedName, trueName, source);
     public static void EmitItemEquipped(Player player, EquipableItem item) => Instance?.EmitSignalItemEquipped(player, item);
+    /// <summary>Wearing <c>item</c> taught the hero its hidden numbers (<see cref="EquipableItem.Learn"/>).</summary>
+    [Signal] public delegate void ItemAttributesLearnedEventHandler(Player player, EquipableItem item);
+    public static void EmitItemAttributesLearned(Player player, EquipableItem item) => Instance?.EmitSignalItemAttributesLearned(player, item);
     public static void EmitItemUnequipped(Player player, EquipableItem item) => Instance?.EmitSignalItemUnequipped(player, item);
     /// <summary>
     /// Whether the hero handles a worn item well changed (<see cref="PlayerStats.MeetsRequirements"/>): a level, a potion, a
