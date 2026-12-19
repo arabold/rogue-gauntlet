@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ActionGlyphProfile" format=3]
+
+[ext_resource type="Script" uid="uid://bwd6mypekykei" path="res://scenes/ui/ActionGlyphProfile.cs" id="1_profile"]
+[ext_resource type="Texture2D" uid="uid://dfdl1soafxcb6" path="res://assets/ui-kit/icon_technique.png" id="2_technique"]
+[ext_resource type="Texture2D" uid="uid://caxpteouvfnnx" path="res://assets/ui-kit/icon_bolt.png" id="3_bolt"]
+[ext_resource type="Texture2D" uid="uid://dw5taqoqqnvs2" path="res://assets/ui-kit/icon_cast.png" id="4_cast"]
+
+[resource]
+script = ExtResource("1_profile")
+Technique = ExtResource("2_technique")
+Bolt = ExtResource("3_bolt")
+Cast = ExtResource("4_cast")

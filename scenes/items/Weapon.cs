@@ -106,6 +106,16 @@ public partial class Weapon : EquipableItem, ICombatAttackAction
 	/// <summary>The secondary action this weapon assigns while held: its martial technique unless a subclass casts.</summary>
 	public virtual ICombatAttackAction CreateSecondaryAction() => new MartialTechniqueAction(this);
 
+	/// <summary>The kick of a shove with the off hand free, the bare hands' too.</summary>
+	public static readonly StringName KickStyle = "unarmed.kick";
+
+	/// <summary>
+	/// The motion of the shove (<see cref="ShoveAction"/>) on L while the off hand is empty: a one-handed weapon leaves the
+	/// free hand and foot to kick, and two-handed ranged weapons strike with themselves. Null for a two-handed melee weapon,
+	/// which guards with both hands instead.
+	/// </summary>
+	public virtual StringName ShoveStyle => IsTwoHanded ? null : KickStyle;
+
 	/// <summary>
 	/// Whether <paramref name="load"/> can feed this weapon's special, the load the run menu shows above its hand (see
 	/// <see cref="Inventory.Load"/>): bolts for a crossbow, a crystal for a wand or staff. Martial weapons take none.

@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/enemies/slime/acid_blob_slam.tres" id="slam_attack"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+[ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
+[ext_resource type="Resource" path="res://scenes/enemies/slime/acid_spatter_spell.tres" id="spatter_spell"]
 
 [sub_resource type="Resource" id="slam"]
 resource_name = "Slam"
@@ -18,8 +20,22 @@ MinDamage = 2.5
 Cooldown = 2.0
 MaximumRange = 1.6
 
+[sub_resource type="Resource" id="spatter"]
+resource_name = "Acid spatter"
+script = ExtResource("spell_action")
+Spell = ExtResource("spatter_spell")
+BurstsAroundCaster = true
+Style = &"blob.spatter"
+Duration = 1.0
+MinDamage = 1.5
+MaxDamage = 3.0
+Priority = 1
+UsesAttackSlot = false
+Cooldown = 6.0
+MaximumRange = 1.8
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_whmx0")]([SubResource("slam")])
+Actions = Array[ExtResource("1_whmx0")]([SubResource("slam"), SubResource("spatter")])

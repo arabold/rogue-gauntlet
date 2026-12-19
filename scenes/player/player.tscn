@@ -66,7 +66,8 @@
 [ext_resource type="Script" uid="uid://d2nktmasmdw41" path="res://scenes/components/ManaComponent.cs" id="mana_component_script"]
 [ext_resource type="Resource" uid="uid://jk806ggiwrng" path="res://scenes/attacks/melee_profiles/unarmed.tres" id="melee_default"]
 [ext_resource type="Script" uid="uid://bm63kr1lxetb3" path="res://scenes/attacks/MeleeHitDetector.cs" id="melee_detector_script"]
-[ext_resource type="Resource" uid="uid://cuyyx1bawggcc" path="res://scenes/attacks/melee_profiles/spin.tres" id="melee_spin"]
+[ext_resource type="Resource" uid="uid://jvjov2kgoxyr" path="res://scenes/attacks/melee_profiles/slam.tres" id="melee_slam"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/shove.tres" id="melee_shove"]
 [ext_resource type="PackedScene" uid="uid://1oura6mk2siv" path="res://scenes/components/movement_effects_component.tscn" id="movement_effects"]
 [ext_resource type="Resource" uid="uid://b415p8ow2lgw4" path="res://scenes/effects/movement/movement_effect_profiles/medium.tres" id="movement_profile"]
 [ext_resource type="Resource" uid="uid://bg0rq1y4tdnlh" path="res://scenes/buffs/conditions/paralyzed.tres" id="paralyzed_condition"]
@@ -559,7 +560,7 @@ DodgeDirectionMemoryDuration = 0.08
 
 [node name="PlayerAttackController" type="Node" parent="." unique_id=648653454 node_paths=PackedStringArray("AnimationComponent", "ActionGate", "MeleeDetector", "VisualMotion")]
 script = ExtResource("17_sh3lf")
-SpecialMeleeContact = ExtResource("melee_spin")
+SpecialMeleeContact = ExtResource("melee_slam")
 AnimationComponent = NodePath("../CombatAnimationComponent")
 ActionGate = NodePath("../ActorActionGateComponent")
 MeleeDetector = NodePath("../MeleeHitDetector")
@@ -568,6 +569,7 @@ PrimaryFeedbackProfile = ExtResource("combat_feedback_profile")
 SecondaryFeedbackProfile = ExtResource("combat_feedback_profile")
 DefaultMeleeContact = ExtResource("melee_default")
 DefaultProjectileScene = ExtResource("19_projectile")
+ShoveContact = ExtResource("melee_shove")
 
 [node name="MovementComponent" parent="." unique_id=956342266 node_paths=PackedStringArray("Actor", "StairsTrigger", "ActionGate") instance=ExtResource("7_7mjdt")]
 Actor = NodePath("..")

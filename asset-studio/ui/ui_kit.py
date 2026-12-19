@@ -485,15 +485,86 @@ def rect(c, x0, y0, x1, y1, radius=0.0):
     return round_rect(c.x, c.y, x0, y0, x1, y1, radius)
 
 
+def capsule(c, a, b, radius):
+    return segment(c.x, c.y, a, b) - radius
+
+
+def poly(c, points, grow=0.0):
+    return polygon(c.x, c.y, points) - grow
+
+
+def cut(shape, *holes):
+    """`shape` with every hole carved out of it."""
+    for hole in holes:
+        shape = np.maximum(shape, -hole)
+    return shape
+
+
+def star(cx, cy, outer, inner):
+    """The corners of a four-pointed star, its first tip straight up."""
+    return [(cx + (outer if k % 2 == 0 else inner) * math.cos(-math.pi / 2 + k * math.pi / 4),
+             cy + (outer if k % 2 == 0 else inner) * math.sin(-math.pi / 2 + k * math.pi / 4)) for k in range(8)]
+
+
+def icon_shapes(c):
+    """Chunky silhouettes on a 96 px canvas, each with the roughness seed that keeps its outline when the set changes.
+
+    The touch technique button's (K) glyphs: a melee weapon's technique, a crossbow's bolt shot and a spell. Then the other
+    touch buttons: dodge, the floor map, the quick-item pouch and the run menu. Last the interact button's, one per thing
+    the hero can do there: open a chest, open or close a door, unlock it with a key, pick its lock, drink from a fountain
+    and trade with a shopkeeper."""
+    union = np.minimum.reduce
+
+    def padlock(cx, top, width):
+        """A padlock `width` wide whose shackle tops out at `top`, with its keyhole cut through."""
+        shackle = np.maximum(np.abs(disc(c, cx, top + 24, width / 2 - 9)) - 4.5, c.y - (top + 28))
+        body = union([rect(c, cx - width / 2, top + 28, cx + width / 2, top + 66, 7), shackle])
+        return cut(body, disc(c, cx, top + 42, 5), poly(c, [(cx - 2, top + 42), (cx + 2, top + 42), (cx + 4, top + 54),
+                                                          (cx - 4, top + 54)]))
+
+    def pan(cx):
+        """A scale's pan hanging from the beam end at `cx`."""
+        bowl = np.maximum(disc(c, cx, 54, 16), 54 - c.y)
+        return union([bowl, capsule(c, (cx, 28), (cx - 13, 54), 1.8), capsule(c, (cx, 28), (cx + 13, 54), 1.8)])
+
+    return {
+        'technique': (union([capsule(c, (22, 62), (65, 26), 5), capsule(c, (36, 76), (79, 40), 5)]), 111),
+        'bolt': (union([capsule(c, (28, 68), (64, 32), 4.5), poly(c, [(80, 16), (56, 27), (69, 40)], 2.5),
+                        poly(c, [(29, 67), (13, 63), (17, 55), (37, 59)], 2),
+                        poly(c, [(29, 67), (33, 83), (41, 79), (37, 59)], 2)]), 108),
+        'cast': (union([poly(c, star(44, 52, 34, 9), 1.5), poly(c, star(74, 22, 13, 4), 1)]), 113),
+        'dodge': (union([poly(c, [(14, 20), (44, 48), (14, 76), (26, 48)], 3),
+                         poly(c, [(46, 20), (76, 48), (46, 76), (58, 48)], 3)]), 107),
+        'map': (cut(poly(c, [(14, 26), (36, 18), (60, 26), (82, 18), (82, 70), (60, 78), (36, 70), (14, 78)], 3),
+                    union([rect(c, 34, 16, 37, 80, 1), rect(c, 59, 16, 62, 80, 1)])), 109),
+        'pouch': (union([disc(c, 48, 58, 24), poly(c, [(32, 22), (64, 22), (54, 39), (66, 55), (30, 55), (42, 39)], 3)]), 110),
+        'menu': (union([rect(c, 16, y, 80, y + 8, 3) for y in (18, 44, 70)]), 112),
+        'chest': (cut(rect(c, 8, 22, 88, 82, 10), rect(c, 2, 40, 94, 44.5), np.abs(rect(c, 39, 33, 57, 57, 3)) - 2,
+                      capsule(c, (48, 41), (48, 48), 2.5)), 115),
+        'door': (cut(poly(c, [(22, 84), (22, 36)] + [(48 + 26 * np.cos(np.radians(a)), 36 - 26 * np.sin(np.radians(a)))
+                                                     for a in range(180, -1, -15)] + [(74, 84)], 2),
+                     poly(c, [(36, 80), (36, 40), (60, 30), (60, 84)])), 116),
+        'key': (cut(union([disc(c, 28, 48, 18), capsule(c, (40, 48), (82, 48), 5.5), rect(c, 66, 48, 74, 64, 2),
+                           rect(c, 54, 48, 61, 60, 2)]), disc(c, 26, 48, 7)), 117),
+        'lockpick': (union([padlock(37, 16, 46), capsule(c, (44, 62), (80, 26), 3.4), capsule(c, (80, 26), (86, 34), 3.4),
+                            capsule(c, (66, 52), (84, 70), 5.5)]), 118),
+        'drink': (cut(poly(c, [(48, 10)] + [(48 + 24 * np.cos(np.radians(a)), 62 + 24 * np.sin(np.radians(a)))
+                                            for a in range(-30, 211, 15)], 1.5),
+                      capsule(c, (36, 62), (40, 74), 3)), 119),
+        'trade': (union([rect(c, 46, 24, 50, 78, 1), rect(c, 30, 76, 66, 84, 3), capsule(c, (14, 28), (82, 28), 3.5),
+                         disc(c, 48, 22, 6), pan(18), pan(78)]), 120),
+    }
+
+
 def icons(out):
-    """The gold menu icon of the HUD's touch button, and the gold coin."""
+    """The gold action and touch-button icons, and the gold coin."""
     c = Canvas(96, 96)
-    bars = np.minimum.reduce([rect(c, 16, y, 80, y + 8, 3) for y in (18, 44, 70)])
-    # Seed 112 keeps the outline it had as the last of a longer icon set.
-    shape = rough(c, bars, 112, amount=0.18)
-    drop_shadow(c, shape, offset=3, spread=4, opacity=0.5)
-    raised(c, shape, 5, GOLD_DARK, GOLD_LIGHT, outline=2.2)
-    c.save(out / 'icon_menu.png')
+    for name, (shape, seed) in icon_shapes(c).items():
+        c.rgba[:] = 0
+        shape = rough(c, shape, seed, amount=0.18)
+        drop_shadow(c, shape, offset=3, spread=4, opacity=0.5)
+        raised(c, shape, 5, GOLD_DARK, GOLD_LIGHT, outline=2.2)
+        c.save(out / f'icon_{name}.png')
     c = Canvas(32, 32)
     raised(c, disc(c, 16, 16, 12), 5, GOLD_DARK, GOLD_LIGHT, outline=2)
     c.over(GOLD_DARK, fill(np.abs(disc(c, 16, 16, 7)) - 0.9) * 0.7)

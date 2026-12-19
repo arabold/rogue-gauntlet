@@ -78,50 +78,48 @@ public partial class PlayerInventoryController : Node
 		RefreshEffectiveGuard();
 	}
 
+	/// <summary>
+	/// Sets the off-hand action (L) by what the off hand holds, so the main hand never decides it unless it takes both
+	/// hands: an off-hand wand casts its spell, a shield or light guards with its own guard, an off-hand melee weapon guards
+	/// with its guard, the main weapon's or the hero's innate one, and a two-handed melee weapon guards the same way. An
+	/// empty off hand shoves, beside any one-handed weapon, bare hands or a two-handed staff or crossbow.
+	/// </summary>
 	public void RefreshEffectiveGuard()
 	{
 		if (Player?.GuardComponent == null) return;
 
-		GuardDefinition effectiveGuard = null;
+		GuardDefinition guard = Player.Capabilities?.InnateGuard;
+		ICombatAttackAction offhandAction = null;
+		PackedScene preview = null;
 		if (Inventory?.EquippedItems != null)
 		{
 			Weapon weapon = Inventory.EquippedWeapon;
 			EquipableItem offhandItem = Inventory.EquippedItems[EquipmentSlot.ShieldHand]?.Item as EquipableItem;
-
 			if (offhandItem is MagicStaff wand)
 			{
-				ActionManager?.AssignOffhand(new SpellCastAction(wand, EquipmentSlot.ShieldHand), wand.Scene);
-				Player.GuardComponent.ApplyGuardDefinition(null);
-				return;
+				(offhandAction, preview, guard) = (new SpellCastAction(wand, EquipmentSlot.ShieldHand), wand.Scene, null);
 			}
-
-			ActionManager?.AssignOffhand(null, null);
-
-			bool isTwoHanded = weapon != null && weapon.IsTwoHanded;
-			if (isTwoHanded)
+			else if (offhandItem?.Guard != null)
 			{
-				effectiveGuard = (weapon is not MagicStaff and not RangedWeapon)
-					? (weapon.Guard ?? Player?.Capabilities?.InnateGuard)
-					: null;
+				guard = offhandItem.Guard;
 			}
-			else if (offhandItem is Weapon)
+			else if (offhandItem is Weapon || weapon is { ShoveStyle: null })
 			{
-				effectiveGuard = null;
+				guard = weapon?.Guard ?? guard;
 			}
 			else
 			{
-				effectiveGuard = offhandItem?.Guard
-					?? weapon?.Guard
-					?? (weapon is not RangedWeapon ? Player?.Capabilities?.InnateGuard : null);
+				guard = null;
+				// Equipping anything else keeps the shove the slot holds, a running one and its cooldown with it.
+				offhandAction = ActionManager?.GetAction(ActionManager.OffhandSlotIndex) is ShoveAction held && ReferenceEquals(held.Weapon, weapon)
+					? held
+					: new ShoveAction(weapon, Player.AttackController);
 			}
 		}
-		else
-		{
-			ActionManager?.AssignOffhand(null, null);
-			effectiveGuard = Player?.Capabilities?.InnateGuard;
-		}
 
-		Player.GuardComponent.ApplyGuardDefinition(effectiveGuard);
+		// The guard first: assigning the off-hand slot tells the HUD, which reads the guard to tell whether L does anything.
+		Player.GuardComponent.ApplyGuardDefinition(guard);
+		ActionManager?.AssignOffhand(offhandAction, preview);
 	}
 
 	public bool IsCommittingItemOperation { get; private set; }
@@ -458,7 +456,7 @@ public partial class PlayerInventoryController : Node
 		if (item is Weapon && slot == EquipmentSlot.WeaponHand)
 		{
 			ActionManager.AssignPrimary(UnarmedAttackAction.Instance, null);
-			ActionManager.AssignSecondary(null, null);
+			ActionManager.AssignSecondary(new MartialTechniqueAction(null), null);
 		}
 		RefreshEffectiveGuard();
 	}

@@ -115,7 +115,8 @@ GEAR = dict(
 # reach 1.9 m and spears thrust a line at one monster. At most `melee_cap` (ENGAGEMENT) are engaged:
 # crowds of four or more attacking within 2 s were 1 in 138 monster attacks, as the hero's attack slots hold
 # wind-ups to two at once.
-# `darts` split a volley, each dealing `dart_scale` of the hit. One-handed melee kinds share the sword's damage per second and differ
+# `darts` split a volley, each dealing `dart_scale` of the hit and homing on its own monster of the pack, the target first
+# (AttackDefinition.SpreadsOverTargets), so a lone monster takes them all. One-handed melee kinds share the sword's damage per second and differ
 # in hit size (bigger hits cut through armor); two-handed melee kinds trade speed for reach and bigger hits, and deal a
 # fifth more a second than one-handers to pay for the shield they give up: a hero fares about the same with either
 # (`simulate.py offhand barbarian`), the two-hander striking the crowd harder, the shield asking less of its timing. Ranged
@@ -293,6 +294,14 @@ SPELL_LEVELS = {
 # swing's poise (PlayerAttackController.SecondaryPoiseScale). Ranged weapons have none:
 # the crossbow's special bolts and a focus's spell take its key.
 HEAVY = dict(scale=2.5 * 6 / 7, swings=2.0, contact=0.6, cooldown=4.0, push=2.5, poise=2.5)
+
+# The shove (L) of an empty off hand, priced beside a ranged main hand (ShoveAction.cs; PlayerAttackController's Shove group):
+# a frontal half circle 2.2 m deep that pushes the engaged melee monsters it touches `push` metres back, priced like the
+# heavy's push; gatekeepers resist it and lose its poise (POISE `push` a metre) instead. It reaches the monster the hero
+# faces and each other engaged one on `arc` (unmeasured), deals `scale` of the weapon's hit as physical damage and a
+# default hit's poise (POISE `hit`), takes `seconds`, lands `contact` of the way in and is ready again `cooldown` seconds
+# after it ends. The hero shoves whenever a melee monster is engaged and the shove is ready.
+SHOVE = dict(scale=0.5, seconds=0.6, contact=0.35, cooldown=4.0, push=3.0, arc=0.8)
 
 # The crossbow's special bolts (K): the hero's loaded stack, one bolt a shot (CrossbowBolt.cs), fired at a pack of two or
 # more or at a gatekeeper while bolts last. A special shot is a plain shot with a better bolt: it takes WEAPONS'

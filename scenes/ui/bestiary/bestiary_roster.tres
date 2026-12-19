@@ -278,7 +278,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="acid_blob_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("acid_blob")
-Description = "Follow a glistening trail through the Sewer and you may catch up to this sluggish lump. A sword stroke earns you a splash of acid for your trouble. Try a bolt."
+Description = "Follow a glistening trail through the Sewer and you may catch up to this sluggish lump. When it shudders and gathers itself, step back before it bursts."
 Portrait = ExtResource("acid_blob_portrait")
 Scene = "res://scenes/enemies/slime/acid_blob.tscn"
 Frame = Vector3(0.025, 0.49, 1.518)
@@ -287,7 +287,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="lichen_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("lichen")
-Description = "That soft green patch in the Sewer has a surprisingly firm grip. Even a glancing cut can leave your boots rooted to the spot. Keep swinging if it catches you."
+Description = "That soft green patch in the Sewer has a surprisingly firm grip. One slap from it can leave your boots rooted to the spot. Keep swinging if it catches you."
 Portrait = ExtResource("lichen_portrait")
 Scene = "res://scenes/enemies/slime/lichen.tscn"
 Frame = Vector3(0.019, 0.442, 1.369)
@@ -458,7 +458,7 @@ metadata/_custom_type_script = ExtResource("entry")
 [sub_resource type="Resource" id="vigil_eye_entry"]
 script = ExtResource("entry")
 Monster = ExtResource("vigil_eye")
-Description = "High in the Cathedral hangs an eye that never blinks. When the pupil opens wide, step out of its sight. Striking it by hand can leave you quite unable to move."
+Description = "High in the Cathedral hangs an eye that seldom blinks. When the pupil opens wide, step out of its sight; when it blinks at you up close, step back before the flash leaves you quite unable to move."
 Portrait = ExtResource("vigil_eye_portrait")
 Scene = "res://scenes/enemies/eye/vigil_eye.tscn"
 Frame = Vector3(0.062, 1.338, 1.637)

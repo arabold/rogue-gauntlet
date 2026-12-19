@@ -173,7 +173,7 @@ Fixed strength sets two rules:
 
 ## Capabilities
 
-Each capability is a component, action, strategy or data on the monsters that use it; shared AI never names a monster. Flight, ambush, blink, contact retaliation, drain, summons, pounces and transformation reuse the landed components, as do root, sap and gold theft since the earlier-realm variants ([monster authoring](../monster-authoring-design.md)).
+Each capability is a component, action, strategy or data on the monsters that use it; shared AI never names a monster. Flight, ambush, blink, close-range bursts, drain, summons, pounces and transformation reuse the landed components, as do root, sap and gold theft since the earlier-realm variants ([monster authoring](../monster-authoring-design.md)).
 
 | Capability | Users | Proposal |
 | --- | --- | --- |

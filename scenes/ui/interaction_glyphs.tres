@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="InteractionGlyphProfile" format=3]
+
+[ext_resource type="Script" uid="uid://d04e3n4u3wd1e" path="res://scenes/ui/InteractionGlyphProfile.cs" id="1_profile"]
+[ext_resource type="Texture2D" uid="uid://bablxuh1q8l3p" path="res://assets/ui-kit/icon_chest.png" id="2_chest"]
+[ext_resource type="Texture2D" uid="uid://d1n5lnsxvc2fe" path="res://assets/ui-kit/icon_door.png" id="3_door"]
+[ext_resource type="Texture2D" uid="uid://ciri53c0cq76a" path="res://assets/ui-kit/icon_key.png" id="4_key"]
+[ext_resource type="Texture2D" uid="uid://cs2ofxch2nsnm" path="res://assets/ui-kit/icon_lockpick.png" id="5_lockpick"]
+[ext_resource type="Texture2D" uid="uid://cqxrr76ilhitl" path="res://assets/ui-kit/icon_drink.png" id="6_drink"]
+[ext_resource type="Texture2D" uid="uid://vgv2f1p2mqie" path="res://assets/ui-kit/icon_trade.png" id="7_trade"]
+
+[resource]
+script = ExtResource("1_profile")
+Operations = Dictionary[String, Texture2D]({
+"close": ExtResource("3_door"),
+"drink_fountain": ExtResource("6_drink"),
+"key_open": ExtResource("4_key"),
+"open": ExtResource("3_door"),
+"open_chest": ExtResource("2_chest"),
+"pick_open": ExtResource("5_lockpick"),
+"trade": ExtResource("7_trade")
+})

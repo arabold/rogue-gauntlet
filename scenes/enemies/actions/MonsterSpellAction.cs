@@ -17,6 +17,12 @@ public partial class MonsterSpellAction : MonsterTimedAction
 	/// players cast it; a boss's signature cast authors its own, such as an armored slam nothing interrupts.
 	/// </summary>
 	[Export] public AttackDefinition Cast { get; set; }
+	/// <summary>
+	/// A burst around the caster, such as the acid blob's spatter: once wound up it goes off wherever the target has gone,
+	/// so stepping out of its ring during the wind-up escapes it, where an aimed cast would be called off. Its range then
+	/// only decides when it starts.
+	/// </summary>
+	[Export] public bool BurstsAroundCaster { get; set; }
 
 	protected override AttackDefinition Definition => Cast ?? Spell?.Cast;
 	public override float Reach => Definition?.Range ?? float.PositiveInfinity;
@@ -56,12 +62,12 @@ public partial class MonsterSpellAction : MonsterTimedAction
 	private SpellCastContext CastContext(EnemyContext context, Node3D target, AttackStats power) =>
 		new(context.Actor, target, EffectiveTarget.Intent, new SpellPower(Level, power, ApplyDamageScale: false));
 
-	/// <summary>At release the target must still be alive, within range, visible and worth the cast.</summary>
+	/// <summary>At release the target must still be alive and worth the cast, and within range and visible unless the cast bursts around the caster.</summary>
 	private bool CanRelease(EnemyContext context, SpellCastContext cast)
 	{
 		if (context.Actor.IsDead || !GodotObject.IsInstanceValid(cast.Target)) return false;
 		if (cast.Target is IBuffTarget { Health.IsDead: true }) return false;
-		if (!ReferenceEquals(cast.Target, context.Actor)
+		if (!BurstsAroundCaster && !ReferenceEquals(cast.Target, context.Actor)
 			&& (!IsInRange(context.Actor.GlobalPosition.HorizontalDistanceTo(cast.Target.GlobalPosition)) || !context.CanSee(cast.Target))) return false;
 		return context.Actor.SpellCaster.TryResolve(Spell, this, Level, out var spell) && spell.IsUseful(in cast);
 	}

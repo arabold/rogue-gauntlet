@@ -157,7 +157,7 @@ through a standard monster's armor, with the crowd a swing strikes).
   for a one-handed axe or sword, estimated from playtests until one measures it with the traced crowd (see
   [Calibration](#calibration)), other kinds by their arc and reach (0.45 for daggers to 0.65 for two-handed swords).
   At most three melee monsters are engaged at once: crowds of four attacking within two seconds were rare in
-  playtests, as the hero's attack slots let only two wind up together. Spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts: a wand small volleys every 0.5 s, a staff volleys half again as big from a 20% bigger hit every 0.75 s. Both fire the same missile damage a second per point of hit, so a wand's darts refill mana half again as fast and a staff's bigger hit makes its spells hit harder; the staff's hit is fitted so a staff Mage fares as a wand Mage (`simulate.py offhand`). Ranged kinds hit less because the hero kites: a
+  playtests, as the hero's attack slots let only two wind up together. Spears thrust at one and trade the off-hand for a larger hit, and wands and staves fire homing darts: a wand small volleys every 0.5 s, a staff volleys half again as big from a 20% bigger hit every 0.75 s. Each dart homes on its own monster, the target first and then the next ones the hero would pick, so a pack takes one each and a lone monster takes all three. Both fire the same missile damage a second per point of hit, so a wand's darts refill mana half again as fast and a staff's bigger hit makes its spells hit harder; the staff's hit is fitted so a staff Mage fares as a wand Mage (`simulate.py offhand`). Ranged kinds hit less because the hero kites: a
   hero whose main weapon is ranged backs off between shots from a melee monster slower than itself and avoids another
   `kite` share of the melee hits its skill lets through, scaled by `1 − monster speed / hero speed` (unmeasured). Rats
   outrun the hero and cannot be kited. The wand is set so the Mage survives as often as the other classes. The
@@ -191,6 +191,12 @@ through a standard monster's armor, with the crowd a swing strikes).
   kind's swings, which `derive` writes as each weapon's `SecondaryPerformDuration`, and recharges for 4 s spent on
   ordinary swings. It costs every kind the same single-target damage and pays only against packs; the simulator fires
   it whenever it is ready. Ranged weapons have none; the crossbow's special bolts and a focus's spell take the key ([combat roles plan](specs/combat-roles-plan.md)).
+- **Shove** (`SHOVE`): L with an empty off hand ([shove](weapon-attack-system.md#shove)), priced for ranged main hands
+  only: a melee hero answers a pack with its heavy attack, so its shove stays unpriced, as its guard was. It
+  reaches the engaged melee monster the hero faces and each other on `arc` (0.8, unmeasured), deals half the weapon's
+  hit as physical damage and pushes each 3 m back, held like the heavy's push; gatekeepers lose its poise instead. It
+  takes 0.6 s and recharges for 4 s; the simulator shoves whenever a melee monster is engaged and it is ready, before
+  casting. A shield or an off-hand wand takes the key, so `offhand` prices that trade.
 - **Special bolts** (`BOLTS`): K with a crossbow fires one bolt of the loaded stack ([special
   bolts](weapon-attack-system.md#special-bolts)). Each kind is priced in crossbow hits: its scale on the target, the
   hits it adds on the rest of a pack and the armor it ignores (the elements). The simulator also plays the frost bolt's

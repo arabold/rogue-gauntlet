@@ -43,10 +43,11 @@ public partial class QuickItemTest
 		Player player = (await TestFactories.SettleCombatHarness(runner)).Player;
 		ActionManager actions = player.ActionManager;
 
-		// Without a weapon the primary attack falls back to bare hands and there is no technique.
+		// Without a weapon both attacks fall back to bare hands: the punch and the slam.
 		player.Inventory.Unequip(EquipmentSlot.WeaponHand);
 		AssertObject(actions.PrimaryAttackSlot.AssignedAction).IsEqual(UnarmedAttackAction.Instance);
-		AssertObject(actions.SecondaryTechniqueSlot.AssignedAction).IsNull();
+		AssertObject((actions.SecondaryTechniqueSlot.AssignedAction as MartialTechniqueAction)?.Weapon).IsNull();
+		AssertObject(actions.SecondaryTechniqueSlot.AssignedAction).IsInstanceOf<MartialTechniqueAction>();
 
 		// Filling every quick slot leaves the weapon's attacks in place.
 		var axe = new TestWeapon("Battle Axe", "axe.cleave");

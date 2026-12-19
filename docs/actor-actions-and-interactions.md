@@ -12,14 +12,14 @@ Melee is horizontal gameplay with reliable timed contact. Armor mitigates contac
 
 ## Player controls and four item quick-action slots
 
-Primary and secondary are dedicated inputs driven by the main-hand weapon: primary is its basic attack, with an unarmed fallback; secondary is its technique, a heavy attack for a martial weapon or the bound spell of a wand or staff. `L` (or `Q` / Middle Click / Mouse 4) performs the off hand's action: a shield or makeshift guard with its opening parry window, or the off-hand wand's spell; paired melee weapons and two-handed weapons leave it empty ([hand capabilities](weapon-attack-system.md#equipment-and-hand-capabilities)). None of these uses a quick slot.
+Primary and secondary are dedicated inputs driven by the main-hand weapon: primary is its basic attack and secondary its technique, a heavy attack for a martial weapon or the bound spell of a wand or staff. An empty main hand punches and has a heavy attack of its own. `L` (or `Q` / Middle Click / Mouse 4) performs the off hand's action: a shield or makeshift guard with its opening parry window, the off-hand wand's spell, an off-hand weapon's guard, or a shove when the off hand is empty; a two-handed melee weapon guards with both hands ([hand capabilities](weapon-attack-system.md#equipment-and-hand-capabilities)). None of these uses a quick slot.
 
 | Intent | Input behavior | Keyboard | Mouse |
 | --- | --- | --- | --- |
 | Move | Continuous directional input or pathfind to clicked destination | WASD or arrow keys | Left Click / Hold on ground (`WASD` overrides) |
 | Primary | Press or hold to repeat complete attacks at their normal cadence | J | Left Click / Hold on enemy (melee approaches; ranged fires in place; `Shift + Left Click` in place) |
 | Secondary technique or spell | One request per new press; a technique's cooldown, a spell's mana | K | Right Click (melee approaches enemy; ranged & spells fire in place toward cursor) |
-| Off-hand action | Guard while held, or the off-hand wand's spell | L or Q | Middle Click / Mouse 4 (aimed toward cursor) |
+| Off-hand action | Guard while held, the off-hand wand's spell or a shove | L or Q | Middle Click / Mouse 4 (aimed toward cursor) |
 | Dodge | New press; direction from movement, cursor (if standing still), or facing | Space | — |
 | Interact | Hold `E` on one focused target, or click an interactive to walk and auto-channel | E | Left Click on target |
 | Item quick slots | One use per new press; never repeats while held | 1–4 | Left Click HUD slot |
@@ -61,7 +61,7 @@ Picking and opening is one compound verb: a successful channel unlocks and opens
 
 ### Focus, progress and commitment
 
-One eligible nearby target is focused by visibility, reachable range, facing and distance, with a stable tie-break; never through a wall and never revealing a concealed passage. Its prompt shows the verb and bound input, or the unmet prerequisite, such as a missing key. A fresh hold locks target and verb for the attempt, and a progress ring near the hero fills with accepted progress only.
+One eligible nearby target is focused by visibility, reachable range, facing and distance, with a stable tie-break; never through a wall and never revealing a concealed passage. Its prompt shows the verb and bound input, or the unmet prerequisite, such as a missing key. On touch the interact button shows the action's glyph instead of the input, chosen by the offer's operation id, so a new kind of interaction adds its glyph to `scenes/ui/interaction_glyphs.tres`. A fresh hold locks target and verb for the attempt, and a progress ring near the hero fills with accepted progress only.
 
 Starting with `E` requires standing still, in range, with the needed capability and tool and no conflicting action; clicking an interactive with the mouse pathfinds into range on the floor's clearance grid and automatically starts the channel on arrival (or shows its blocked prompt if a key/tool is missing). Releasing `E` (when keyboard-held), moving, clicking elsewhere, or a fresh combat, dodge, or quick-item request cancels the channel first, so the player can abandon a dangerous lock at once but loses the time spent. Health damage, hit stun, death, displacement, lost range or sight, or a target state change also cancel; armor absorbing a hit without a reaction does not. A new attempt needs a fresh press or click.
 

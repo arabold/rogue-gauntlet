@@ -56,7 +56,7 @@ Each realm then has an element that pays and, from the Prison on, monsters whose
 | Monster | Today | Proposed | Resists · weak | Build |
 | --- | --- | --- | --- | --- |
 | Sewer Rat | Venom (35%) | Unchanged | — | |
-| Acid Blob | Plain slam; poison on whoever hits it in melee | **Acid burn:** its slam eats at the hero's armor, which protects 30% less for 6 s, the acid burn the [roster](realm-monster-roster-plan.md#threat-variety) planned. The gear itself is never harmed: the burn is a condition on the hero, with a look, a message and an end like any other. Its skin still poisons whoever strikes it in melee | Water 50% · air 50% | Data: a stat change on armor; look: corroded |
+| Acid Blob | Plain slam; poison on whoever hits it in melee | **Acid burn:** its slam eats at the hero's armor, which protects 30% less for 6 s, the acid burn the [roster](realm-monster-roster-plan.md#threat-variety) planned. The gear itself is never harmed: the burn is a condition on the hero, with a look, a message and an end like any other. Up close it spatters acid around it instead of poisoning whoever strikes it: a ring the hero steps out of | Water 50% · air 50% | Data: a stat change on armor; look: corroded |
 | Spitting Slime | Spit leaves a poison pool; the blob's slam and skin | Unchanged; its slam burns armor as the blob's does | Water 50% · air 50% | |
 | Snake | Venom (60%), lunge, ambush | Unchanged | — | |
 | Sewer Tentacle | Plain sweep, slam and erupting opener | **Grasp:** its erupting opener seizes the hero (Stunned) and squeezes (health over time) until its poise breaks or 2 s pass, the roster's planned grasp | Water 25% · air 25% | Code: a hold its source keeps |
@@ -74,7 +74,7 @@ Each realm then has an element that pays and, from the Prison on, monsters whose
 
 | Monster | Today | Proposed | Resists · weak | Build |
 | --- | --- | --- | --- | --- |
-| Vigil Eye | Physical gaze ray; paralyzes whoever hits it in melee | The focus ray hurts (air); **Bewildering Gaze:** confuses the hero for 3 s on a long cooldown, a gaze like the Medusa's (the pupil widens, turning away avoids it). Paralysis on touch stays | — | Data: `GazeSpell` |
+| Vigil Eye | Physical gaze ray; paralyzes whoever hits it in melee | The focus ray hurts (air); **Bewildering Gaze:** confuses the hero for 3 s on a long cooldown, a gaze like the Medusa's (the pupil widens, turning away avoids it). Up close it flares instead of paralyzing whoever strikes it: a ring the hero steps out of | — | Data: `GazeSpell` |
 | Medusa | Gaze petrifies (Stunned 2 s); calls snakes | Unchanged | — | |
 | Summoned Snake | Plain bite | **The snake's venom**, at the rat's 35% | — | Data |
 | Evil Sorceress | Ice Lance chills, Flash Freeze freezes | Ice Lance; **Ice Prison:** an Ice Wall ring around the hero holds them in for 3 s while the court shoots; **Mirror Image:** two copies of her that cast harmless lances and burst at one hit | Water 25% · fire 25% | Code: a wall around the hero; data: the copies are summons |

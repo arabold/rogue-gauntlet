@@ -91,6 +91,8 @@ public partial class Preview : SubViewport
 		get;
 		set
 		{
+			// Hand slots set it on every refresh; reframing an unchanged value would only render the model again.
+			if (field == value) return;
 			field = value;
 			if (IsNodeReady())
 			{

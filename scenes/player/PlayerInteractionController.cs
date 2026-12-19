@@ -11,7 +11,9 @@ public partial class PlayerInteractionController : Node
 	[Export] public InteractionArea InteractionArea { get; set; }
 
 	public bool ShowActionBinding { get; set; } = true;
-	public bool HasActionableOffer { get; private set; }
+	/// <summary>What the focused target offers this frame, blocked offers included; none without a focus.</summary>
+	public InteractionOffer FocusedOffer { get; private set; }
+	public bool HasActionableOffer => FocusedOffer.IsActionable;
 	public Node FocusedInteractive { get; private set; }
 	public IInteractionTarget FocusedTarget => FocusedInteractive as IInteractionTarget;
 
@@ -135,7 +137,7 @@ public partial class PlayerInteractionController : Node
 	/// newly carried key while the player stays focused.</summary>
 	private void SetFocusedNode(Node node, in InteractionOffer offer = default)
 	{
-		HasActionableOffer = GodotObject.IsInstanceValid(node) && offer.IsActionable;
+		FocusedOffer = GodotObject.IsInstanceValid(node) ? offer : InteractionOffer.None;
 		if (FocusedInteractive != node)
 		{
 			if (FocusedInteractive is InteractiveComponent prevComp)
