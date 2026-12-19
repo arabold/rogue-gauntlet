@@ -62,7 +62,7 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
-columns = 8
+columns = 6
 
 [node name="Details" type="VBoxContainer" parent="Content"]
 layout_mode = 0

@@ -52,6 +52,7 @@ public partial class BestiaryTab : RunMenuTab
 		// Cleared after the release's own press, which arrives first.
 		Scroll.ScrollEnded += () => Callable.From(() => _swiping = false).CallDeferred();
 		Resized += Fit;
+		Preview.Drawn += () => _slots[_selected].ShowLive(Preview.GetTexture());
 		Fit();
 	}
 
@@ -164,9 +165,11 @@ public partial class BestiaryTab : RunMenuTab
 			});
 	}
 
+	/// <summary>Runs as a tween step, after this frame's animations processed, so the first frame drawn is the idle's start,
+	/// the still's own frame.</summary>
 	private void ShowPreview()
 	{
-		if (!Preview.Active && Preview.Show(Selected)) _slots[_selected].ShowLive(Preview.GetTexture());
+		if (!Preview.Active) Preview.Show(Selected);
 	}
 
 	private void MarkRead()
