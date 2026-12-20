@@ -73,12 +73,13 @@ public class DungeonSurfaceFinishTest
 	{
 		var floors = TestFactories.Load<MeshLibrary>("res://scenes/levels/dungeon/FloorMeshLibrary.tres");
 		var stone = TestFactories.Load<SurfaceFinishProfile>("res://scenes/levels/lighting/surface_finishes/stone.tres");
+		var kinds = TestFactories.Load<MaterialKindProfile>("res://scenes/levels/lighting/surface_finishes/material_kinds.tres");
 		int large = floors.FindItemByName("floor_tile_large"), small = floors.FindItemByName("floor_tile_small");
 		var authored = floors.GetItemMesh(large).SurfaceGetMaterial(0);
 		var grid = new GridMap { MeshLibrary = floors };
 		var world = new Node();
 		world.AddChild(grid);
-		var surfaces = new DungeonSurfaceFinish { GridMaps = [grid], Profiles = [stone], Wetness = .8f };
+		var surfaces = new DungeonSurfaceFinish { GridMaps = [grid], Profiles = [stone], Kinds = kinds, Wetness = .8f };
 		world.AddChild(surfaces);
 		TestFactories.AddToSceneTree(world);
 
@@ -93,11 +94,12 @@ public class DungeonSurfaceFinishTest
 		// Tiles that look alike are drawn by one material.
 		AssertObject(grid.MeshLibrary.GetItemMesh(small).SurfaceGetMaterial(0)).IsSame(finished);
 
-		// Squares authored glossy keep their polish; the imported matte, such as their own bedding, has none.
-		var checker = grid.MeshLibrary.GetItemMesh(floors.FindItemByName("floor_checker_large_A"));
-		AssertObject(checker.SurfaceGetMaterial(0)).IsSame(finished);
+		// The imported matte has no polish.
 		AssertFloat(((ShaderMaterial)finished).GetShaderParameter("polish").AsSingle()).IsEqualApprox(0f, .001f);
-		AssertFloat(((ShaderMaterial)checker.SurfaceGetMaterial(1)).GetShaderParameter("polish").AsSingle()).IsGreater(.2f);
+		// Studio tiles carry their kinds, so their polished squares and their bedding alike are drawn by kind.
+		var checker = grid.MeshLibrary.GetItemMesh(floors.FindItemByName("floor_checker_large_A"));
+		for (int surface = 0; surface < checker.GetSurfaceCount(); surface++)
+			AssertObject(((ShaderMaterial)checker.SurfaceGetMaterial(surface)).Shader).IsSame(kinds.Shader);
 
 		// The realm's wetness reaches tiles already drawn.
 		AssertFloat(((ShaderMaterial)finished).GetShaderParameter("wetness").AsSingle()).IsEqual(.8f);
