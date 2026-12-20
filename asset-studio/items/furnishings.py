@@ -678,7 +678,8 @@ def _hay_bale(a, rng, turn=0.0, origin=(0, 0, 0)):
             bale.add(cushion(size, center, .45), 'hay')
     for x in (-.3, .3):
         band = block((.09, height + .2, depth + .2), (x, height / 2, 0), 0)
-        bale.cut(band - cushion((length - .1, height - .08, depth - .08), (0, height / 2, 0), .25), 'rock')
+        # Twine, drawn in the rock's dark swatch.
+        bale.cut(band - cushion((length - .1, height - .08, depth - .08), (0, height / 2, 0), .25), 'rock@rope')
     a.join(bale.build_solid().rotate((0, turn, 0)).translate(tuple(origin)))
 
 

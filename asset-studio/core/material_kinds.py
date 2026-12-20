@@ -25,7 +25,7 @@ SEPARATOR = "@"
 # Tile slot words that name their material, by the slot's first word (`stone_light`, `plank_warm`, `moss_dark`). A
 # recipe's own `kind` wins: `floor_bricks` names its bricks `stone`.
 NAMED = {
-    "stone": "stone", "rock": "stone", "pebble": "stone", "ground": "earth", "plank": "wood", "timber": "wood",
+    "stone": "stone", "rock": "rock", "pebble": "rock", "ground": "earth", "plank": "wood", "timber": "wood",
     "wood": "wood", "iron": "iron_cast", "carpet": "cloth", "moss": "plant", "grass": "plant", "fern": "plant",
     "algae": "plant", "slime": "slime", "crystal": "crystal",
 }

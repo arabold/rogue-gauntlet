@@ -65,7 +65,7 @@
         0.51,
         0.97
       ],
-      "kind": "stone"
+      "kind": "rock"
     },
     "bed": {
       "swatch": "kaykit_03",
@@ -74,7 +74,7 @@
         0.7
       ],
       "roughness": 0.9,
-      "kind": "stone"
+      "kind": "rock"
     },
     "rock": {
       "swatch": "kaykit_00",

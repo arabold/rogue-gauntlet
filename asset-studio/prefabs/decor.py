@@ -67,9 +67,9 @@ MATERIAL_KINDS = {
     "mug": {"decor_browndark": "wood", "decor_metal": "metal_polished"},
     "stones": {"decor_stone": "stone"},
     # Glass bodies, cork stoppers and a paper label.
-    "bottle_green": {"kaykit_20": "crystal", "kaykit_11": "wood", "kaykit_10": "paper"},
-    "bottle_brown": {"kaykit_06": "crystal", "kaykit_11": "wood"},
-    "flask_brown": {"kaykit_06": "crystal", "kaykit_11": "wood"},
+    "bottle_green": {"kaykit_20": "glass", "kaykit_11": "wood", "kaykit_10": "paper"},
+    "bottle_brown": {"kaykit_06": "glass", "kaykit_11": "wood"},
+    "flask_brown": {"kaykit_06": "glass", "kaykit_11": "wood"},
     "candles": {"kaykit_30": "wax", "kaykit_07": "cloth"},
     "candle_melted": {"kaykit_30": "wax", "kaykit_07": "cloth"},
     "candle_lit": {"kaykit_30": "wax", "kaykit_07": "cloth", "kaykit_27": "flame"},

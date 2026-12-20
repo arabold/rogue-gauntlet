@@ -10,6 +10,7 @@ tables, barrels, crates and beds, from about 0.1 at a model's top to 0.86 at its
 emissive copy of the material, and polished metal (gold, silver, steel, copper) a reflective one.
 """
 
+from core import material_kinds
 from core.export import KAYKIT_SAMPLER, MATTE_ROUGHNESS, dungeon_atlas, export_static
 
 # The stretch of a swatch's ramp a slot spans by default: KayKit's props run from about .1 at their top to .86 at their foot.
@@ -52,7 +53,7 @@ EMISSIVE = {'flame', 'liquid', 'lantern_glow'}
 KINDS = {
     'wood': 'wood', 'wood_dark': 'wood', 'bark': 'wood', 'wood_light': 'wood', 'endgrain': 'wood',
     'stone': 'stone', 'stone_dark': 'stone', 'stone_light': 'stone', 'marble': 'stone_polished',
-    'marble_dark': 'stone_polished', 'rock': 'stone', 'rock_dark': 'stone',
+    'marble_dark': 'stone_polished', 'rock': 'rock', 'rock_dark': 'rock',
     'iron': 'iron_cast', 'iron_dark': 'iron_cast', 'band': 'iron_band', 'bolt': 'iron_cast',
     'steel': 'metal_polished', 'pot': 'iron_cast', 'pot_inner': 'pitch',
     'copper': 'metal_polished', 'gold': 'gold', 'trim': 'gold', 'silver': 'metal_polished',
@@ -64,7 +65,7 @@ KINDS = {
     'clay': 'ceramic', 'clay_worn': 'ceramic', 'clay_dark': 'ceramic', 'glaze': 'ceramic', 'glaze_light': 'ceramic',
     # A glowing brew keeps its own material in the game whatever its kind; none says so.
     'liquid': 'none', 'ocean': 'paper', 'land': 'paper',
-    'crust': 'plant', 'crumb': 'plant', 'cheese': 'plant', 'rind': 'plant', 'herb': 'plant', 'lavender': 'plant',
+    'crust': 'food', 'crumb': 'food', 'cheese': 'food', 'rind': 'food', 'herb': 'plant', 'lavender': 'plant',
     'leaf': 'plant',
     'pipe': 'iron_cast', 'pipe_bolt': 'iron_cast', 'slime': 'slime',
     'ore_gold': 'gold', 'ore_crystal': 'crystal', 'ore_crystal_blue': 'crystal', 'lantern_glow': 'flame',
@@ -76,9 +77,10 @@ def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, 
 
     The ramp spans the piece's own height unless `height_range` fixes it, so parts exported apart (a pendulum's blade
     and the shaft it hangs from) shade as one. `kinds` bakes each face's material kind (`KINDS`), for props the game
-    places; creatures built from these slots, such as the gelatinous cube, export without.
+    places; creatures built from these slots, such as the gelatinous cube, export without. A slot may carry its own kind
+    (`slot@kind`, `core.material_kinds`) where its swatch is borrowed from another material.
     """
-    slots = [str(s) for s in piece.slots]
+    slots = [material_kinds.split(s)[0] for s in piece.slots]
     missing = sorted(set(slots) - set(SWATCHES))
     if missing:
         raise ValueError(f'No dungeon swatch for slots {missing}')
