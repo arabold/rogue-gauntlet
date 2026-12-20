@@ -28,4 +28,6 @@ public enum MaterialKind
 	Slime = 19,
 	Pitch = 20,
 	Flame = 21,
+	Glass = 22,
+	Food = 23,
 }

@@ -148,7 +148,21 @@ Relief = 0.4
 Roughness = 0.7
 Damp = 0.6
 
+[sub_resource type="Resource" id="glass"]
+script = ExtResource("2_kind")
+Kind = 22
+Relief = 0.0
+Roughness = 0.15
+Damp = 0.0
+
+[sub_resource type="Resource" id="food"]
+script = ExtResource("2_kind")
+Kind = 23
+Relief = 0.0
+Roughness = 0.92
+Damp = 0.0
+
 [resource]
 script = ExtResource("1_profile")
 Shader = ExtResource("3_shader")
-Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch")]
+Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food")]

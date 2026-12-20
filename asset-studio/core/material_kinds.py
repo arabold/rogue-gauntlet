@@ -19,6 +19,7 @@ KINDS = {
     "none": 0, "stone": 1, "stone_polished": 2, "brick": 3, "earth": 4, "wood": 5, "iron_band": 6, "iron_cast": 7,
     "metal_polished": 8, "gold": 9, "cloth": 10, "leather": 11, "rope": 12, "bone": 13, "wax": 14, "paper": 15,
     "ceramic": 16, "crystal": 17, "plant": 18, "slime": 19, "pitch": 20, "flame": 21,
+    "glass": 22, "food": 23,
 }
 SEPARATOR = "@"
 # Tile slot words that name their material, by the slot's first word (`stone_light`, `plank_warm`, `moss_dark`). A
