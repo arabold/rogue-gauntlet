@@ -91,6 +91,7 @@ public partial class VisualEffectsTool : DebugTool
 		AddToggle(menu, "Monster x-ray", () => GameDebug.MonsterXrayEnabled, value => SetXray(() => GameDebug.MonsterXrayEnabled = value));
 		AddToggle(menu, "Loot x-ray", () => GameDebug.LootXrayEnabled, value => SetXray(() => GameDebug.LootXrayEnabled = value));
 		menu.AddSeparator();
+		AddEffectToggle(menu, "Overhead light", EnvironmentalEffect.OverheadLight);
 		AddEffectToggle(menu, "Atmospheric fog", EnvironmentalEffect.Fog);
 		_ssaoId = AddToggle(menu, "Ambient occlusion", () => Menu?.DebugWorld?.Lighting?.Environment?.SsaoEnabled == true,
 			value => { if (Menu?.DebugWorld?.Lighting?.Environment is { } environment) environment.SsaoEnabled = value; });

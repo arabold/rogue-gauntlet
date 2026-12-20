@@ -10,7 +10,9 @@ public enum EnvironmentalEffect
 	Dust = 4,
 	Drips = 8,
 	Reflections = 16,
-	Wind = 32
+	Wind = 32,
+	/// <summary>The straight-down light and ambient fill; without them only fixtures and the hero light a world.</summary>
+	OverheadLight = 64
 }
 
 /// <summary>
@@ -122,10 +124,11 @@ public partial class WorldLighting : WorldEnvironment
 	{
 		// Inspector edits in the editor must never write into the shared environment resource.
 		if (Engine.IsEditorHint()) return;
-		if (OverheadLight != null) OverheadLight.Visible = !IsDark;
+		bool overhead = !IsDark && IsEffectEnabled(EnvironmentalEffect.OverheadLight);
+		if (OverheadLight != null) OverheadLight.Visible = overhead;
 		if (Environment != null)
 		{
-			Environment.AmbientLightEnergy = IsDark ? 0f : _normalAmbient * AmbientScale;
+			Environment.AmbientLightEnergy = overhead ? _normalAmbient * AmbientScale : 0f;
 			Environment.AmbientLightColor = _normalAmbientColor * AmbientTint;
 			bool reflections = !IsDark && IsEffectEnabled(EnvironmentalEffect.Reflections);
 			bool fog = !IsDark && IsEffectEnabled(EnvironmentalEffect.Fog);
