@@ -75,12 +75,6 @@ expand_margin_bottom = 16.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4wxr8"]
 
-[sub_resource type="FontVariation" id="FontVariation_u62lp"]
-base_font = ExtResource("3_oci2t")
-opentype_features = {
-1819178349: 1
-}
-
 [sub_resource type="FontVariation" id="FontVariation_38nr7"]
 base_font = ExtResource("1_6c4s8")
 variation_opentype = {
@@ -151,6 +145,12 @@ texture_margin_bottom = 26.0
 
 [sub_resource type="FontVariation" id="FontVariation_6osoh"]
 base_font = ExtResource("2_1m12o")
+opentype_features = {
+1819178349: 1
+}
+
+[sub_resource type="FontVariation" id="FontVariation_u62lp"]
+base_font = ExtResource("3_oci2t")
 opentype_features = {
 1819178349: 1
 }
@@ -260,6 +260,9 @@ texture_margin_top = 112.0
 texture_margin_right = 112.0
 texture_margin_bottom = 112.0
 modulate_color = Color(1.25, 0.62, 0.55, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dim"]
+bg_color = Color(0.07058824, 0.043137256, 0.023529412, 0.6)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_uuhoj"]
 
@@ -409,6 +412,26 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hmcpq"]
+content_margin_left = 44.0
+content_margin_top = 14.0
+content_margin_right = 44.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_44nub"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dqo3j"]
+content_margin_left = 44.0
+content_margin_top = 14.0
+content_margin_right = 44.0
+content_margin_bottom = 18.0
+texture = ExtResource("20_3lpac")
+texture_margin_left = 44.0
+texture_margin_top = 8.0
+texture_margin_right = 44.0
+texture_margin_bottom = 70.0
+expand_margin_bottom = 96.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uy4ai"]
 content_margin_left = 36.0
@@ -598,26 +621,6 @@ texture_margin_top = 26.0
 texture_margin_right = 26.0
 texture_margin_bottom = 26.0
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hmcpq"]
-content_margin_left = 44.0
-content_margin_top = 14.0
-content_margin_right = 44.0
-content_margin_bottom = 18.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_44nub"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dqo3j"]
-content_margin_left = 44.0
-content_margin_top = 14.0
-content_margin_right = 44.0
-content_margin_bottom = 18.0
-texture = ExtResource("20_3lpac")
-texture_margin_left = 44.0
-texture_margin_top = 8.0
-texture_margin_right = 44.0
-texture_margin_bottom = 70.0
-expand_margin_bottom = 96.0
-
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pqvoa"]
 content_margin_left = 36.0
 content_margin_top = 8.0
@@ -683,6 +686,9 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_veil"]
+bg_color = Color(0.07058824, 0.043137256, 0.023529412, 0.84)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wup24"]
 bg_color = Color(0.27450982, 0.21568628, 0.16470589, 1)
@@ -777,12 +783,6 @@ expand_margin_left = 64.0
 expand_margin_top = 114.0
 expand_margin_right = 64.0
 expand_margin_bottom = 60.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_veil"]
-bg_color = Color(0.07058824, 0.043137256, 0.023529412, 0.84)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dim"]
-bg_color = Color(0.07058824, 0.043137256, 0.023529412, 0.6)
 
 [resource]
 default_font = SubResource("FontVariation_6osoh")
@@ -993,6 +993,8 @@ OutlinePanel/base_type = &"PanelContainer"
 OutlinePanel/styles/panel = SubResource("StyleBoxTexture_uy4ai")
 Panel/styles/panel = SubResource("StyleBoxFlat_bc63q")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_bc63q")
+PenaltyLabel/base_type = &"ValueLabel"
+PenaltyLabel/colors/font_color = Color(1, 0.56078434, 0.47843137, 1)
 PopupMenu/colors/font_color = Color(0.96862745, 0.9254902, 0.8235294, 1)
 PopupMenu/colors/font_disabled_color = Color(0.8039216, 0.73333335, 0.6039216, 0.5)
 PopupMenu/colors/font_hover_color = Color(1, 0.9647059, 0.8627451, 1)
@@ -1005,8 +1007,6 @@ PopupMenu/font_sizes/font_size = 26
 PopupMenu/fonts/font = SubResource("FontVariation_u62lp")
 PopupMenu/styles/hover = SubResource("StyleBoxFlat_ogos6")
 PopupMenu/styles/panel = SubResource("StyleBoxTexture_j6gew")
-PenaltyLabel/base_type = &"ValueLabel"
-PenaltyLabel/colors/font_color = Color(1, 0.56078434, 0.47843137, 1)
 PrimaryButton/base_type = &"Button"
 PrimaryButton/colors/font_color = Color(0.22745098, 0.14117648, 0.03137255, 1)
 PrimaryButton/colors/font_disabled_color = Color(0.8039216, 0.73333335, 0.6039216, 0.5)
