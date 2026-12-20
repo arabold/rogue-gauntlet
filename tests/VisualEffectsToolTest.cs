@@ -64,6 +64,16 @@ public class VisualEffectsToolTest
 		TestFactories.Press(popup, "Surface marks");
 		AssertBool(mark.IsVisibleInTree() && mark.CanProcess()).IsTrue();
 
+		float authoredAmbient = lighting.Environment.AmbientLightEnergy;
+		var fixture = level.FindChildren("*", "", true, false).OfType<EnvironmentalLightComponent>().First(lit => lit.Light.Visible && lit.Flame.Visible);
+		TestFactories.Press(popup, "Overhead light");
+		AssertBool(lighting.OverheadLight.Visible).IsFalse();
+		AssertFloat(lighting.Environment.AmbientLightEnergy).IsZero();
+		AssertBool(fixture.Light.Visible && fixture.Flame.Visible).IsTrue();
+		TestFactories.Press(popup, "Overhead light");
+		AssertBool(lighting.OverheadLight.Visible).IsTrue();
+		AssertFloat(lighting.Environment.AmbientLightEnergy).IsEqual(authoredAmbient);
+
 		var authoredReflections = lighting.Environment.ReflectedLightSource;
 		TestFactories.Press(popup, "Reflections");
 		AssertThat(lighting.Environment.ReflectedLightSource).IsEqual(Godot.Environment.ReflectionSource.Disabled);

@@ -17,6 +17,10 @@ Camera = NodePath("Camera")
 Lighting = NodePath("WorldLighting")
 
 [node name="WorldLighting" parent="." instance=ExtResource("lighting")]
+AmbientScale = 1.5555556
+
+[node name="OverheadLight" parent="WorldLighting" index="0"]
+light_energy = 0.12
 
 [node name="PlayerLight" parent="." instance=ExtResource("light")]
 position = Vector3(1, 1, 1)
