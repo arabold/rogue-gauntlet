@@ -1,9 +1,9 @@
 {
   "key": "furnishings/goo_barrel",
-  "inputs": "13d9186ccf74a2080c867115042c44b0f699d7da88288158b01746c0cd2c9e91",
+  "inputs": "60e96f4ccf3678c11302e2c7ed3e0b8d2117203537c58a248c65384db6a8930a",
   "files": {
     "goo_barrel.glb": "d6a1a328548db948444a7ce3fee7118c625eee54979dc0b3aaf6f8e88e4e6ff0",
-    "lineup.png": "362e199472eb9b86f32b174da7ec653fa75dd619011114ee69e76dc92589b69b"
+    "lineup.png": "a26bc78cfd7e3509dc0d65645e057ae00fbcf37b0952422c856f92cac7add73d"
   },
   "metadata": {
     "report": {

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/winch",
-  "inputs": "d46463debbce1658f10622b889dc4c84f3624a1543e27b4e14c01720e410c58e",
+  "inputs": "3b4feba5e434f969f6cf700fddc1555fd018f7d5258ae3ab2776c907f57289cb",
   "files": {
-    "winch.glb": "e4bfa81c050bd5bf3699368501cee5b3b374af6bb91ef7b66684177f3be0b972",
-    "lineup.png": "3570118a9734bc799594ed8f23180432259ba48c8b0fd37d33a67f11a2dbb0bb"
+    "winch.glb": "d43a784b880982b6d14eed91613b2c5d597c9c344786dcf22252455cb1cbb717",
+    "lineup.png": "55d39462b5d8fd7cab98e91059d99e0de713bcf5f6fc2f2c971bdb4a2fb532ca"
   },
   "metadata": {
     "report": {

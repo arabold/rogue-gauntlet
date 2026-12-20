@@ -1,9 +1,9 @@
 {
   "key": "furnishings/archery_target",
-  "inputs": "fa4b1639f1ef1b6f15323585eeefab82fb9a696e8eb29beb4c330ae7aac55163",
+  "inputs": "c8498a6c98f42eaa9e163d74d746fed265758081bbb020f380b3c83ad3621d04",
   "files": {
     "archery_target.glb": "d3bcf67dd73c21890d165addc46ccf52df19804cff74c2f5c391e467fd718101",
-    "lineup.png": "de37f81bcc083ffed14b7481961dafe931f0ff04ca82c84979b746d9e3b89294"
+    "lineup.png": "fe364eb3d545ab30ae1fa5bbce50a62f3a773a65c8d35d248a60fffd670fa2a8"
   },
   "metadata": {
     "report": {

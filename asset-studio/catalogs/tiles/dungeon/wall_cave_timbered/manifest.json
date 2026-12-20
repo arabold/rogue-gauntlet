@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave_timbered",
-  "inputs": "c7e40bd4ccaf7e9c38d4f910e990388779d8f07d0824a069d51f04522fc86529",
+  "inputs": "97fa0f48c7c5fccf166a17227eea1e78c70a958a816e8b823b56de2ab204289f",
   "files": {
-    "lineup.png": "c2aab2eb9ac1686957f337a3f3dca87a2e3db26abfda840e99ee5fd426a1e6f6"
+    "lineup.png": "f375aef9ace5bc4d83463b4374cfee71c870af2cfe1c116bd7877023e660c7a5"
   },
   "metadata": {
     "recipe": {
@@ -135,7 +135,7 @@
             0.3,
             0.7
           ],
-          "kind": "stone"
+          "kind": "rock"
         }
       }
     },
@@ -276,11 +276,11 @@
       "errors": []
     },
     "models": {
-      "wall_cave_timbered_A.glb": "5193e23688bd67716c4e367b6bb66220dbd9d38a098a363ad3873be84db4ba5f",
-      "wall_cave_timbered_B.glb": "42f33583c7412438dfbfcb8abcaebfdefbf5bce37b4af36864a3ca79b37af6dd",
-      "wall_cave_timbered_C.glb": "d2dea26c1f36dffda0c6041c93dc8ddca3689b00732d62e4e55fbf6bcf930044",
-      "wall_cave_timbered_D.glb": "bca1af78d886c641b00f2af810fbc0f4da4b39cfa92a4bb1195fe8ef1616585a",
-      "wall_cave_timbered_half_A.glb": "b82545cab3494542b4445b5f97e1a7fcd4f999960a8be93b1d273077949450d3"
+      "wall_cave_timbered_A.glb": "857fdfcdc4524011f189461b612d601702b6a2ff8f497a41554ece257cf212d2",
+      "wall_cave_timbered_B.glb": "7b198e52f5b64cb14ab772d837fa30c4790b4024b22a3470bf40e79d7baa36be",
+      "wall_cave_timbered_C.glb": "7eeb7a2f07893f25a81a1b95eedd13f047135bae561899850e731dd3ac0eb313",
+      "wall_cave_timbered_D.glb": "ba22dd378eb8af693ee22b155c80abebdff6ba3c90c36bf0871f1aa3a17c6c80",
+      "wall_cave_timbered_half_A.glb": "93c9c7dc8b214b8894464feab9ce0b5eb5e3014ab152c53d9d2367c2b9a8d1b2"
     }
   }
 }

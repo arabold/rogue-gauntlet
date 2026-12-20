@@ -1,9 +1,9 @@
 {
   "key": "furnishings/cauldron",
-  "inputs": "45b44fa4d8cf9bd44972c2fe4addea8534badd63de0f1cd18bd5a67b31985d72",
+  "inputs": "718d997433bf7fa722dc1ac64c9749f851c4ee144b1cb95cb4eff732d1ae9d87",
   "files": {
     "cauldron.glb": "6bc0591c890331c653a8819e093098393045cf08f46aaf5686e81c2044486073",
-    "lineup.png": "3ae0e2455e589b292054136c148b6792ad70e710d41eb20809354cbe16cd9d30"
+    "lineup.png": "0c575b63a21b25d21bb633f23cbfa4e5e810e01f87bfeee68d4c382e6247df76"
   },
   "metadata": {
     "report": {

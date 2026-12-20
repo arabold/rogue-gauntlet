@@ -1,9 +1,9 @@
 {
   "key": "furnishings/crystal_cluster_huge",
-  "inputs": "0cbc1f2e8442646d79e99f6f5990c5e058c0534a8f6811650ec74ca5918dae14",
+  "inputs": "842ce1ab18cfd4b987138acd85b9a9244cc31460dd7af1b01bb193f1f5e32413",
   "files": {
-    "crystal_cluster_huge.glb": "fc4e61a704954e3fd39be75b6ccf22d6f16773dcf5c425887ac9583f9c526ae1",
-    "lineup.png": "21b847bbf30de9d944c67a5a0b1014813386f8235090569cd00adafb163b551e"
+    "crystal_cluster_huge.glb": "dd0373654973b85c89f30148d88de4d3c7bbb6826e6fc92c0d702d6ed433dbe8",
+    "lineup.png": "fe371fb2b6a161e1a5dbb8f5b8b0fb1c40eb6ab31f349ad144120ceba6df3658"
   },
   "metadata": {
     "report": {

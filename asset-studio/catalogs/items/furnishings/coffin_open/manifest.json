@@ -1,9 +1,9 @@
 {
   "key": "furnishings/coffin_open",
-  "inputs": "b09a4ac3040e3ae68066664f105476e4450558e8ed5b6cca1681f4b0a4e659e7",
+  "inputs": "caaf9cc1e1eceb20ebec6fc8b840403aabd596b3e263358874949462bd6a609b",
   "files": {
     "coffin_open.glb": "3bee9fe65415d47659b8dd56e24b7776ac524e53f8d777e7c099e396e444ae74",
-    "lineup.png": "42e50ece21e5b279bd75f388ba48eedfaa19d6e72847d228fbb271c9bba8f7ee"
+    "lineup.png": "d91d00e0e8012cc73fc82385abe6290579e5ac1f9d2edf3a1c8e94f2e35afdfb"
   },
   "metadata": {
     "report": {

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/weapon_rack",
-  "inputs": "f31379ce119d72651c9b69893d74e4de7959e8295850cbabc7cca0b808226857",
+  "inputs": "a6c0c83bc8bcd0aee4420e42ff74ef2862e9b9b6060f147d18f3020db43ecfe5",
   "files": {
     "weapon_rack.glb": "c2c12da2ab9b00a4c304a9775dda445756756fbebc4eea88c05a385e139d5266",
-    "lineup.png": "3617071e6aa9eb6f6b9d84a10c98db7b53cca4d508303ff331f1488ddc41fdce"
+    "lineup.png": "db347567a39fd140f5a571d9bcb3610786958e6bd6701f01ecafc52781400012"
   },
   "metadata": {
     "report": {

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/brazier",
-  "inputs": "87b7bc498b9ffafa83ad83ce6fc89cb7acacab54e48fdcb8a7bd5feeb92b1add",
+  "inputs": "7a75047086136c3beece43d580452f7116060eb665e137ecfe1a3ec5499d4985",
   "files": {
     "brazier.glb": "5df30ce84081853041d66b3eaa9212242487ed5bfb43260f6d738644eace8a2b",
-    "lineup.png": "5effbdab10205315980a28a7d853bf185335a980de8caca7a0d95d6375b70640"
+    "lineup.png": "2890aa1793d74eb53189fc8b6a4e0d67b3cecd27532cf8c3e32f48ae43b40921"
   },
   "metadata": {
     "report": {

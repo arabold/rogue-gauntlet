@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave_crumbled",
-  "inputs": "1d037d5adea2edb3b6c10d01bd810e90d39f6b5b12da9c54a1a1e9762d6be08b",
+  "inputs": "34992c2420693d9ec9ef2f6bbe690093fad03fcd281a305d9648b21863a65b18",
   "files": {
-    "lineup.png": "f17e65efe531bf9aa29cafb183ed73a37c2bcccbbe5206bb48cb35837bac2df5"
+    "lineup.png": "6d8238cd420f52f53f295071305b8ad8729edaccc9b7ba0133d77f3f96b5f338"
   },
   "metadata": {
     "recipe": {
@@ -130,7 +130,7 @@
             0.3,
             0.7
           ],
-          "kind": "stone"
+          "kind": "rock"
         }
       }
     },
@@ -223,9 +223,9 @@
       "errors": []
     },
     "models": {
-      "wall_cave_crumbled_A.glb": "057c51013db04cb51464844330dd2027a3d0e70954de91696a5d99d2e1230b14",
-      "wall_cave_crumbled_B.glb": "23ebb7c7ef0bb05e1ab56b0e916b403d69a2688986137c7a49ccea5e8cac167b",
-      "wall_cave_crumbled_C.glb": "cb03f9af78260497a70bf72e2433d443495004f2889b66c4b259204625aefecf"
+      "wall_cave_crumbled_A.glb": "b08e54353cc0189ddce3239a32d90fece80c8445ef5f48eb4b99aceb407920bf",
+      "wall_cave_crumbled_B.glb": "7f50c18fc1a9bfca6120b4f4017c0c746450cb720c2e7b69f20cfcb0fe6d6666",
+      "wall_cave_crumbled_C.glb": "ce9982f01730c73716aaf4c1383a6521634eb95d38ecaac79862eff5258c6190"
     }
   }
 }

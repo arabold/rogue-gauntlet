@@ -1,9 +1,9 @@
 {
   "key": "furnishings/valve",
-  "inputs": "860552340629f72bea71999001da923f712d1151473f684a155e42e6f969875d",
+  "inputs": "4bbc6908e6852958ed688a1d704128a6d1c966bb1ca60a49a87f64b022da687c",
   "files": {
     "valve.glb": "4662c90333126f8ba0b04745ea2c54d0464fd06b14f8103e3ad6960a87e9678a",
-    "lineup.png": "2d11f09bda5ce9074e4b6e742204146e48320e8954658e3aaa328c4a39fafb37"
+    "lineup.png": "1de58fab13c112780da04faea91a5ed037b01f07c4b804d426ec516f7402c9e1"
   },
   "metadata": {
     "report": {

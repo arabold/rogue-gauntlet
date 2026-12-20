@@ -1,9 +1,9 @@
 {
   "key": "furnishings/shackles",
-  "inputs": "cdd1cc1894e42789754c154eef24108de2426d6caf070f4df6f93ca4c36beeb5",
+  "inputs": "65c5aa47ff1d0a68c1471a26237226402d4cff286849575c0f99211f5ac0539d",
   "files": {
     "shackles.glb": "3da2bf24fe609cbe627d6c098a379da610181bcd9eb3479df6ac61af7864e9a4",
-    "lineup.png": "7d957240f9d6c5d6d99f2517e7c243979802fac5ff5ea9fd9c6ae265561fd97b"
+    "lineup.png": "75707398f36c27123e7a3127559cfcb35759c7b536115ebf7e22e8e512c66d4c"
   },
   "metadata": {
     "report": {

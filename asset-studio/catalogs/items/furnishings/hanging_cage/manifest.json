@@ -1,9 +1,9 @@
 {
   "key": "furnishings/hanging_cage",
-  "inputs": "662d24a8a2a08c3cbf3ae3ff3b6eb01181516bd9046ac202749aef5f4b808fe2",
+  "inputs": "a26424a5fa909144011d1bb2897a4b1968c666b3ef0893fd00ad852eb423deca",
   "files": {
     "hanging_cage.glb": "ef07aa7f555718127eef6a62cce906ac8778edf3f9c5b8b8e38f5c4be8d3f78f",
-    "lineup.png": "5f43e2447c13061e8d2f9cb438123cc2c33827867b7bc380ee280262a2b8d36a"
+    "lineup.png": "f72a6aaba7b08ca20db52dedb367e25bc668724c402100f795d42d4d1326b176"
   },
   "metadata": {
     "report": {

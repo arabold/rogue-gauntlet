@@ -1,9 +1,9 @@
 {
   "key": "furnishings/candelabra",
-  "inputs": "e85b3b956537dd9380abfc7fba2f827b35714ff0c1861737b621db0223c1d389",
+  "inputs": "ae4d5d71cc70486bc4fd274f86dff9470717e67a9b2a68af3cd0cdeb3959c242",
   "files": {
     "candelabra.glb": "42c0d9b3273d9c1ad1c0efd7c3dcdbab62e92e11cfd5f7a50f74373269da3a4d",
-    "lineup.png": "edacabf27641ecdd00554d68e7b59256b18b78e93340cd601c3090761ae0dd67"
+    "lineup.png": "19a0c40ab7dbad8ee5e86de371913ed26a9d7a7c096614635a40d02f7839d1af"
   },
   "metadata": {
     "report": {

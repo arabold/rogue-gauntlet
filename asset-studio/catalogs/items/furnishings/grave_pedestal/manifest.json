@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_pedestal",
-  "inputs": "fe8abed40488b5ee72ff4b9e9634fe4453ddbbcb7f15fd7db0801b49f00f8c47",
+  "inputs": "442f80c940c50912a4dc5f53e10a3a657344922675b60d73d8b21abca3e116db",
   "files": {
     "grave_pedestal.glb": "2d35adced30a1fe714d3153834b0c3b74ce62d8536d5a4f61a748def272e26d6",
-    "lineup.png": "c8e5d6546efc952cca386e88a0e04c9e1212a12b0f0dbca70e7277b526ce1c7b"
+    "lineup.png": "de81f531018b202800f5730eb2fc4e9a5bb0164d54e53759a56d53651fcdd714"
   },
   "metadata": {
     "report": {

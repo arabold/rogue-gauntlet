@@ -1,9 +1,9 @@
 {
   "key": "furnishings/ore_vein_a",
-  "inputs": "cbc32b32c9afc7c213dd7d3c69d55a1e1f0e9804b91597c249934caf4d860c04",
+  "inputs": "5fa6711468ed8229963866450d4a21bedee8722b111dd8aec8ee99c3ce33d46e",
   "files": {
-    "ore_vein_a.glb": "0eabf30867cf71ceecbfdc2412423117b1135da41930c942f84b07087f08e52a",
-    "lineup.png": "573ccf0be165604131c4d49e9e2f61c13a55268fcca13e52482978fe1aa2799b"
+    "ore_vein_a.glb": "94ba081f46c806a95ddc561db86ad246b284b5797b52fc527c7bc2cc991148e1",
+    "lineup.png": "6e79f278ccb338af23c531c66e97700f60519312aa8d57b3dd9cb25892572c95"
   },
   "metadata": {
     "report": {

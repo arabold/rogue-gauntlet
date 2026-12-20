@@ -1,9 +1,9 @@
 {
   "key": "furnishings/armor_stand",
-  "inputs": "589ba5c480cb39c80871088b1eabbc3254f018e89d901d188a6deedbc1dd66ea",
+  "inputs": "33467453f80e4bdb6c7eb3a4ae9cc62ec747053e3972e677f04e5e3fc6286c4d",
   "files": {
     "armor_stand.glb": "3ddc18bde03b2000ea9893f56c0b4291d14f6b2542dad69a01ef758a8a2f1f8b",
-    "lineup.png": "6f5e3c2a9e0b28a105e8f1756e69eb61dae4e8f6e5091e18449128c9a2d2066d"
+    "lineup.png": "18d239a611580ee9a1146777e29a545c4d22a595ba10cf328a2c05267d5764ce"
   },
   "metadata": {
     "report": {

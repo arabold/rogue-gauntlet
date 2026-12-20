@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave",
-  "inputs": "14f71f9b67d8e5ac6c293ae3574909cf4d006a087f9238fa9d8714de0efae1d8",
+  "inputs": "8cf2a2bdaf6a61057f6d4ad83e937d22f424d454c0a0a72b0046d2bdfe343902",
   "files": {
-    "lineup.png": "8260ec51f059195001490c5c84bf6fc90c6c122a69e642433f94df32dbb759bb"
+    "lineup.png": "8dbf567f0150e141366dd1cad49f06f5294c6e29b96270347af3b1fc97a83128"
   },
   "metadata": {
     "recipe": {
@@ -159,7 +159,7 @@
             0.3,
             0.7
           ],
-          "kind": "stone"
+          "kind": "rock"
         }
       }
     },
@@ -540,25 +540,25 @@
       "errors": []
     },
     "models": {
-      "wall_cave_A.glb": "2a565f770325d35ff54bbfb1fed91d1758018a719c81c45f781750c76b3350cf",
-      "wall_cave_B.glb": "204ba5006c9cf506ed004a2b820c50a61339c36150faedd1287c43a84c0984df",
-      "wall_cave_C.glb": "2965505deaca187dec3dceb321f7bfe2ce549e11de048ccdd13435a960657318",
-      "wall_cave_D.glb": "bad363711e4837dfe14f3b94158af0866cefd2566a9fc9f099e581398d164b97",
-      "wall_cave_Tsplit_A.glb": "938f4c02afc65b37af0a47689a82a26185a738871c8c912e4abb73aae58e5667",
-      "wall_cave_corner_A.glb": "3ba77c570d48ba1db46674d412621c00f9fa2cae158560d47df0c5fa552db0c5",
-      "wall_cave_corner_B.glb": "adf9de42b78ee2abc5813600e1fab94d69b0977ca24441c02bc1e995c62ef64a",
-      "wall_cave_crossing_A.glb": "48cc2580cfc6968f06acde1b7c0a1059d001b992b47f738205bb5ac1700573d5",
-      "wall_cave_doorway_A.glb": "5e21a18b0dfc49cdb7c659bdc732bd6037015cfba82f1ca32e19437089b49c10",
-      "wall_cave_doorway_B.glb": "4dddf292841cd5d05700d3d34334f447a8aeab40ec41b56b35530540f7ad0d86",
+      "wall_cave_A.glb": "ba624b936df5bbd9d6da9798dc7ef70a8705e4798ee33f82adf6510e7021600e",
+      "wall_cave_B.glb": "b1d02bd19c6c644dcc6e2d40817dbf6dc4ba663eb853e66dbd3c6072672c52ff",
+      "wall_cave_C.glb": "568e1ab0f39562766900d19d6b09aa40baae96e63b1085bc757fbc7aee21c9ba",
+      "wall_cave_D.glb": "2caaba1b12c2fe3fb3199e88295a1df47de87d102f49d0c8ca0b001e91786767",
+      "wall_cave_Tsplit_A.glb": "42b3d3d0c1b94a57bb057b7f44a56b6e435b009da8ee267e7ec6cf4b680d1798",
+      "wall_cave_corner_A.glb": "0ebb8bf531e1908c6cf8f5cf896d09028cf7b84296c43e177099bd7ddb8c2b79",
+      "wall_cave_corner_B.glb": "786137c23c23525c4087c8c0bfd89ac77ba6ad05453a3146186825fb47be1bb5",
+      "wall_cave_crossing_A.glb": "7eec708fc836e257504117f58af9537359cbe2bb7d78a3742beb14c6798fc829",
+      "wall_cave_doorway_A.glb": "0370d3a6918bc46ffa6790e8b5526c0b99d7d07ba20824e39555561d05295a6d",
+      "wall_cave_doorway_B.glb": "681ca5cc76c1be0116bb0a969d452722bf063caaf3fc48f006baa56b883415c1",
       "wall_cave_gate_leaf_A.glb": "a23026b766571e004ca865a6cce45fc3882b9fdac4b56da1ffb2cbcacfc49bf3",
-      "wall_cave_gated_A.glb": "4bf0b491a94eff59d471acba84e2a1a4a7c85376ad65750ee0615742826c9301",
-      "wall_cave_half_A.glb": "ca2fe8200df912a33f7cf52e4000278740fb8f0c9707eca5079cf76f162c2916",
-      "wall_cave_half_B.glb": "a94d05614494fc2c43d8d37f543739dd0ffff32883cff71701f98fe97af46247",
-      "wall_cave_half_endcap_A.glb": "f5e9249e0a00a4e0dc3ea112e659fe7f8f84def77facd6e1f555d70bad46e3c1",
-      "wall_cave_half_endcap_B.glb": "bf8cd45f8575a1012d40aed995a500b599c6a9079bb0f1aa8a88fd74caec45cc",
-      "wall_cave_junction_short_A.glb": "bacab883e62fc929677dfab7659d65f37e7915de06f13abd6adf0930788de6e5",
-      "wall_cave_pillar_A.glb": "fe17e09b07a6f06d272f286b3c776d9cb2b25a8cef1bf3d15226ad6fb4b416ba",
-      "wall_cave_pillar_B.glb": "c87e2872a7633c3a9563091696b0d0ffce55ad0d41cb5e7a00a242ad8257fed1"
+      "wall_cave_gated_A.glb": "88a4aabbed6d549d069ab3ace1d042a57f71d06c0b561bb2fa220f5f1422651d",
+      "wall_cave_half_A.glb": "75be7dcf14d49f569438eb4b66d38152207c7bb4bc0f854663bde78ceb676af4",
+      "wall_cave_half_B.glb": "64b6386c79bdf66dedb82b734061621f3932d3eba766adf0d939aebaf048c3d6",
+      "wall_cave_half_endcap_A.glb": "b8d4f606a626498dfd0c13d58b1839467c4e7063e690df94031d0e9b23904ad7",
+      "wall_cave_half_endcap_B.glb": "74e67c7f9254e6b72718e4b8801f447123b0e08d6e0467ce8517f7c908981acf",
+      "wall_cave_junction_short_A.glb": "e6d8b4eee6659836c698e35f970a2e9ac313de30667f787af8078c58136faca5",
+      "wall_cave_pillar_A.glb": "af55c17b4d00e0df67ca79760880108c3f9005729d038b05d7017abed12beab0",
+      "wall_cave_pillar_B.glb": "745c53e9d8691ff8f3fc8e9390f9b97bc9a917f1d0509fd927568c78524a9e62"
     }
   }
 }

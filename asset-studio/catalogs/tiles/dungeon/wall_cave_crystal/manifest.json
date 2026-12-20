@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave_crystal",
-  "inputs": "88e7ea0203841ed4dc4f22023a13f46e92ae5fb4e15a1cd609da62cfd23351e1",
+  "inputs": "7f4c5cafcd832657cffe21874a3cba8601a6f902f54a8073910d3ddddc977e99",
   "files": {
-    "lineup.png": "5a293515fe6d9c8f4d6ddfa517f22436643105296da4d67880f30b481bc79cc8"
+    "lineup.png": "067b4a6a7627e4fdf5ebff21e1d95280c7f81d83d6a1fb60774f796229745517"
   },
   "metadata": {
     "recipe": {
@@ -163,7 +163,7 @@
             0.3,
             0.7
           ],
-          "kind": "stone"
+          "kind": "rock"
         }
       }
     },
@@ -304,11 +304,11 @@
       "errors": []
     },
     "models": {
-      "wall_cave_crystal_A.glb": "5c933b434b7838252798454c60f9891cc3803488722aa778b841277041143fc3",
-      "wall_cave_crystal_B.glb": "0b6a6171e8bfa17b645a2b57537ad43b79f460cdb346d4383e28b516b70dc9f0",
-      "wall_cave_crystal_C.glb": "4d9c4cc4dde0f70c29f4a8be4c71ca98023c4206e1874e0c4891a0a7b0a0d558",
-      "wall_cave_crystal_D.glb": "d37b95afc75cc357672dceff648bf044a84a52f1d23835bc0a868c19d33b4d1c",
-      "wall_cave_crystal_half_A.glb": "0ec3843196e48fc1357d797d96e67600c71633ae9596bba37cd5aea492c59850"
+      "wall_cave_crystal_A.glb": "572cc20e87be61edb685f9d589f69c688926862fe7e1391347f74bd43e849e70",
+      "wall_cave_crystal_B.glb": "7187b4dfb6e54ced7163b3d5bc4f59f3af78249e5f927e3178100de43015a525",
+      "wall_cave_crystal_C.glb": "d1026ff0d4776605f2b82565b911da80ddbe22b33f9c3718caba369cc376efd2",
+      "wall_cave_crystal_D.glb": "770030c5e4ed6bee96396867deb7318c3261e85de441b1257224ef44068fb8e6",
+      "wall_cave_crystal_half_A.glb": "27a5ab0a97fd2cde9dc327c1ad53dd91ad53e2c69dc40d2aa4fef61c6e5ebed6"
     }
   }
 }

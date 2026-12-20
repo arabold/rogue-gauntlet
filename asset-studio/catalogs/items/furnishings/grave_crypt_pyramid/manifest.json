@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_crypt_pyramid",
-  "inputs": "20593146af65a30fcbddecd147e840e29d217bee42f1b5efc7f1d828907af946",
+  "inputs": "cb6f82b44b98198a3893b026253e17bb398cbadb2b966706cdff573b9c76f64a",
   "files": {
     "grave_crypt_pyramid.glb": "e64395a9b00e1ad8aca3953d001de49bcec2e0918adf69114bed77423952f014",
-    "lineup.png": "e5569f7c5b76e48f8b0097eac71d55bb000f5b99a85ecd1565d4559cf7a38bd8"
+    "lineup.png": "1884b43e25ced689f8fb5a7337948930d7478af4edea0966d5208a9208707257"
   },
   "metadata": {
     "report": {

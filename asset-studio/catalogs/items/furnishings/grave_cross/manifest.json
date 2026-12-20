@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_cross",
-  "inputs": "6a62a41953c912fc9675fba8fa38b24f4b38712ce28fc74aed9ff98bbf826e8b",
+  "inputs": "bfdd796fbf97996f900a43c848b362efca819e8cf83a08bbf57d894ed9d7694a",
   "files": {
     "grave_cross.glb": "d0eb22f43efad0b7d2a5aff14e39d51f9428977a7ac1bc679a8522fca9eb8de7",
-    "lineup.png": "2e1489f5d243cf99b3adf0cc314ac9a3e0aa900742ed567b2648793ed4f707a6"
+    "lineup.png": "5b5727996e4e5233c1f077a8e94b12f5639cdd3c22633576a50ca2a9b1680785"
   },
   "metadata": {
     "report": {

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/fallen_beam",
-  "inputs": "30bfb0032efcedead7b64a95da2118845d3e50a7f70079e8ab918f69694c1a5a",
+  "inputs": "10dcc90772953b0fde64881a01f94a9bbd3d2fafb5971eebdfe917171d50b73e",
   "files": {
     "fallen_beam.glb": "e0f7f6384559b178bf26e3f458f11cb882ded1857acb985b85f8d9f34c9c045c",
-    "lineup.png": "db8f6188a8c3323c061b121e0a423c9fb779674057ef35de4c4d083933ffa361"
+    "lineup.png": "e62a8f20ae7075958955e3c396548ec5361e25d33c416c8365ec6ea7289a0b07"
   },
   "metadata": {
     "report": {

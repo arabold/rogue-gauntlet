@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mine_shaft",
-  "inputs": "f277f974ecbc04ab39f77bca4d551186bb6cc628ab8190f2211e26b4d177029b",
+  "inputs": "a765d43f0aa9477b58c7387a28ecdc86deb458adabe6811f2874adfd8fa5dd86",
   "files": {
-    "mine_shaft.glb": "09e97bfa575af68e351a377693891218f50ec1f866bccb8e53cf650ac13fe934",
-    "lineup.png": "c61951b1819749b810fd203cd01efc4f37e927fbbbb5d5b6a0069066915b590d"
+    "mine_shaft.glb": "00024b7ff2501e03f22e0c3eef8b52ed40a0596604ae40c45afd330187feb834",
+    "lineup.png": "5358c1decdb7fb4f253bc903c214d6366bb5421bef7091447896be5bc80e8736"
   },
   "metadata": {
     "report": {

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/bucket",
-  "inputs": "39bbef385f08adab4cef5ded003d47969fc6a3793f4a618cd37eebda443fbeef",
+  "inputs": "84997c681fcd9a639c5c495155641b4178bfd5aa19865078a751cce2f659491a",
   "files": {
     "bucket.glb": "1bbac57cd7003dc88f640eb704a99a95886a602f2bf853238ae995a59d2f5a09",
-    "lineup.png": "2f69f02e1d6d1076a7feb632090faebf8bf3e8dbe8f14a04f2f548f7ae33645b"
+    "lineup.png": "4cb56424b7679fa4be64a6ad149c3a02fda99cf23bc15f978d1b74df3176e1d5"
   },
   "metadata": {
     "report": {

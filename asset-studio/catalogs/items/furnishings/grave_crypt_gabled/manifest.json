@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_crypt_gabled",
-  "inputs": "b25cd1ea8f9a2d77fe443d3a22da4519db8b0b875084e732447dce875dec0a5d",
+  "inputs": "2c61866e213fcfcd63d0d92e39b7b84f84d629c676c9d36deafb89e59eedf172",
   "files": {
     "grave_crypt_gabled.glb": "16af1a4bd9395ae5e20fa61a7ec68d5c0482ff3aca31cd93e2c1ffa98a597d15",
-    "lineup.png": "f2c8b4759c72e69b70682f77798068004e513d1488fcaa49951a014893f5dba9"
+    "lineup.png": "556d5da8432f83be0dd24822e511dd6a7aaf7c561b527adb20c6e39cb496a713"
   },
   "metadata": {
     "report": {
