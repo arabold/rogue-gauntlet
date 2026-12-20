@@ -22,6 +22,13 @@ static func load_table() -> Dictionary:
 	return table
 
 
+## A digest of the table's content, independent of its formatting. `tag_kaykit_embedded_meshes.gd` stamps it into
+## every environment model's `.import` (`_subresources["kaykit_kinds"]`): Godot re-imports a model whose import
+## settings changed, so a table edit reaches the imported models of every checkout that pulls it.
+static func table_hash(table: Dictionary) -> String:
+	return JSON.stringify(table, "", true).md5_text()
+
+
 ## The pack a surface belongs to: by its albedo texture, or by the folder of the model it was imported from (the
 ## legacy pack has no texture). Empty when the surface is not KayKit environment art.
 static func pack_for(table: Dictionary, material: Material, source_file: String) -> Dictionary:

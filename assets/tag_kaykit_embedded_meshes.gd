@@ -1,7 +1,8 @@
 extends SceneTree
 ## Bakes the KayKit material kinds (`kaykit_material_kinds.json`) into the KayKit meshes embedded in the dungeon mesh
-## libraries and the prop scenes, which the KayKit import (`kaykit_environment_import.gd`) never sees. Re-run it after
-## changing the table or re-embedding a KayKit mesh:
+## libraries and the prop scenes, which the KayKit import (`kaykit_environment_import.gd`) never sees, and stamps the
+## table's digest into every environment model's `.import` so that Godot re-imports those with the new kinds. Re-run
+## it after changing the table or re-embedding a KayKit mesh, and commit the `.import` files it changes:
 ##
 ##   godot --headless --path . --script res://assets/tag_kaykit_embedded_meshes.gd [-- --check]
 ##
@@ -11,6 +12,9 @@ extends SceneTree
 ## Exits 1 on any error.
 
 const Kinds := preload("res://assets/kaykit_material_kinds.gd")
+const IMPORT_SCRIPT := 'import_script/path="res://assets/kaykit_environment_import.gd"'
+const IMPORT_FOLDERS := ["res://assets/kaykit-dungeon-remastered/", "res://assets/kaykit-dungeon-legacy/",
+	"res://assets/kaykit-skeletons/"]
 const TARGETS := [
 	"res://scenes/levels/dungeon/FloorMeshLibrary.tres",
 	"res://scenes/levels/dungeon/WallsMeshLibrary.tres",
@@ -41,10 +45,12 @@ func _process(_delta: float) -> bool:
 	var meshes := 0
 	for path: String in TARGETS:
 		meshes += _tag_file(table, path, check, log)
+	var stamped := _stamp_imports(Kinds.table_hash(table), check, log)
 	for line in log:
 		print(line)
 	var errors := Array(log).filter(func(l: String) -> bool: return l.begins_with("ERROR")).size()
-	print("TAGGED %d meshes in %d files, %d errors%s" % [meshes, TARGETS.size(), errors, " (check only)" if check else ""])
+	print("TAGGED %d meshes in %d files, %d imports stamped, %d errors%s" % [meshes, TARGETS.size(), stamped, errors,
+		" (check only)" if check else ""])
 	quit(1 if errors else 0)
 	return true
 
@@ -67,6 +73,33 @@ func _tag_file(table: Dictionary, path: String, check: bool, log: PackedStringAr
 		var file := FileAccess.open(path, FileAccess.WRITE)
 		file.store_string(text)
 	return tagged
+
+
+## Writes `digest` into the import settings of every model imported with `kaykit_environment_import.gd`; returns how
+## many changed. A changed setting is what makes Godot re-import a model, where a changed import script or table is not.
+func _stamp_imports(digest: String, check: bool, log: PackedStringArray) -> int:
+	var stamp := '_subresources={\n"kaykit_kinds": "%s"\n}' % digest
+	var pattern := RegEx.create_from_string("(?m)^_subresources=\\{[^{}]*\\}")
+	var changed := 0
+	for folder: String in IMPORT_FOLDERS:
+		for file in DirAccess.get_files_at(folder):
+			if not file.ends_with(".import"):
+				continue
+			var path: String = folder + file
+			var text := FileAccess.get_file_as_string(path)
+			if IMPORT_SCRIPT not in text:
+				continue
+			var found := pattern.search(text)
+			if found == null:
+				log.append("ERROR %s: no plain _subresources setting to stamp" % path)
+				continue
+			if found.get_string() == stamp:
+				continue
+			changed += 1
+			if not check:
+				var out := FileAccess.open(path, FileAccess.WRITE)
+				out.store_string(text.substr(0, found.get_start()) + stamp + text.substr(found.get_end()))
+	return changed
 
 
 ## The meshes a library or scene embeds (a `::` sub-resource of its own file), each once.
