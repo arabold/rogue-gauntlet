@@ -128,6 +128,16 @@ public class VisualEffectsToolTest
 		AssertBool(wisp.IsVisibleInTree()).IsFalse();
 		TestFactories.Press(popup, "Smoke and vapor");
 		AssertBool(wisp.IsVisibleInTree()).IsTrue();
+
+		// Smoke takes no floor and blocks nothing: lit or cold, the brazier measures as its bare model.
+		var prop = TestFactories.Load<Prop>("res://scenes/levels/rooms/props/decor/brazier.tres");
+		var model = PropGeometry.FromScene(TestFactories.Load<PackedScene>("res://assets/custom-props/chapel/brazier.glb"), prop.Turn, prop.Blocking)
+			.WithoutBack(prop.WallReach);
+		for (int variant = 0; variant < prop.VariantCount; variant++)
+		{
+			AssertThat(prop.Geometry(variant).Envelope).IsEqual(model.Envelope);
+			AssertThat(prop.Geometry(variant).Solids.Single()).IsEqual(model.Solids.Single());
+		}
 	}
 
 	/// <summary>F1 hides the HUD, its debug menu, the harness panel and the labels drawn in the world for recording, and brings them back.</summary>

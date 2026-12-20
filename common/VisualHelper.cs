@@ -5,6 +5,9 @@ using Godot;
 /// as invisibility and the discovery pulse leave them alone, and finds an actor's own meshes around them.</summary>
 public static class VisualHelper
 {
+	/// <summary>3D render layer 9: effects drawn in the air, such as smoke. A mesh drawn on this layer alone is no part
+	/// of its prop's solid shape (<see cref="PropGeometry"/>).</summary>
+	public const uint EffectsRenderLayer = 1u << 8;
 	// Existing 3D render layer 10 is reserved for debug presentation, outside world-only probes.
 	public const uint DebugRenderLayer = 1u << 9;
 	/// <summary>3D render layer 11: interface drawn in the world (prompts, monster names and health bars, notices), which
