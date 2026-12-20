@@ -10,9 +10,9 @@ Points = -2.0
 Look = ExtResource("fx_1")
 
 [node name="PoisonPool" instance=ExtResource("1_patch")]
-Effects = [SubResource("effect_3")]
-Radius = 1.0
-Lifetime = 5.0
+HeldEffects = [SubResource("effect_3")]
+HoldRadius = 1.0
+HoldLifetime = 5.0
 
 [node name="Puddle" parent="." index="0"]
 transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 1.9, 0, 0, 0)

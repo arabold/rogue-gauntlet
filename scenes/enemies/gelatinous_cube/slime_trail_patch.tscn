@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://k5l1ba274ia7"]
 
-[ext_resource type="Script" uid="uid://rjlonilhj6on" path="res://scenes/components/GooPatch.cs" id="1_patch"]
+[ext_resource type="Script" uid="uid://bt8yphf2k8401" path="res://scenes/magic/shared/LingeringAreaField.cs" id="1_patch"]
 [ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 
@@ -10,7 +10,7 @@ Look = ExtResource("fx_1")
 
 [node name="SlimeTrailPatch" type="Node3D"]
 script = ExtResource("1_patch")
-Effects = [SubResource("effect_3")]
-Radius = 1.3
-Lifetime = 6.5
+HeldEffects = [SubResource("effect_3")]
+HoldRadius = 1.3
+HoldLifetime = 6.5
 ShrinkTime = 0.0

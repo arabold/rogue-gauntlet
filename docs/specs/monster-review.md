@@ -128,7 +128,7 @@ What the moves above need beyond data, each built once and named by role, never 
 | Blink behind | Imp | A blink that lands behind its target instead of within a spread around the caster |
 | Devour | The Horned Demon | Consumes a summoned ally in reach and heals by a share of its health |
 | Drain entry | Succubus, Wraith, Vampire | A Health entry healing the attacker a share of its hit; `DrainComponent` goes |
-| Ground-borne contacts | Every stomp, spear, trap and patch | Contacts marked ground-borne skip flyers |
+| Ground-borne contacts | Every stomp, spear, trap and patch | Built: `GroundBorne` contacts skip `NavigationLayer.Air` flyers |
 
 ## Guards and dodges
 

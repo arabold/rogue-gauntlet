@@ -18,6 +18,8 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	[Export] public CameraShakeProfile CameraShake { get; set; }
 	/// <summary>What defenses do against this area's contacts. An area is never Dodgeable: only leaving it avoids it.</summary>
 	[Export] public AttackDefenseTraits DefenseTraits { get; set; } = AttackDefenseTraits.Guardable;
+	/// <summary>Optional standing-ground zone spawned at the cast origin reusing the cast's visibility.</summary>
+	[Export] public StandingGroundProfile Ground { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public virtual bool IsValidLevel(int level)
@@ -29,7 +31,8 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 			&& IsValidPayload
 			&& SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, i)
 			&& float.IsFinite(ContactDelay) && ContactDelay >= 0
-			&& CameraShake?.IsValid != false;
+			&& CameraShake?.IsValid != false
+			&& Ground?.IsValidLevel(level) != false;
 	}
 
 	/// <summary>Damage per contact, the effect it carries (a push summed over the waves), and the exposure it leaves.</summary>

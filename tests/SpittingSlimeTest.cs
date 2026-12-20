@@ -44,17 +44,17 @@ public class SpittingSlimeTest
 		var player = harness.Player;
 		player.InputController.SetPhysicsProcess(false);
 		var poisoned = TestFactories.Load<StatusCondition>(Poisoned);
-		var pool = ScenePool.Spawn<GooPatch>(TestFactories.Load<PackedScene>(Pool), player.GetParent());
+		var pool = ScenePool.Spawn<LingeringAreaField>(TestFactories.Load<PackedScene>(Pool), player.GetParent());
 		pool.GlobalPosition = player.GlobalPosition;
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.BuffController.HasCondition(poisoned), 1);
 
 		// A save made in the pool leaves its poison out: the restored hero stands elsewhere.
-		AssertBool(BuffSaveCodec.Capture(player).Any(record => record.Name == pool.Effects[0].Name)).IsFalse();
+		AssertBool(BuffSaveCodec.Capture(player).Any(record => record.Name == pool.HeldEffects[0].Name)).IsFalse();
 		// The poison ticks on for as long as the hero stays, longer than any timed dose would last.
 		float entered = player.HealthComponent.CurrentHealth;
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.HealthComponent.CurrentHealth <= entered - 4, 4);
 
-		pool.GlobalPosition = player.GlobalPosition + Vector3.Right * (pool.Radius + 1);
+		pool.GlobalPosition = player.GlobalPosition + Vector3.Right * (pool.HoldRadius + 1);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.BuffController.HasCondition(poisoned), 1);
 		ScenePool.Despawn(pool);
 	}

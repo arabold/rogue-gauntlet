@@ -10,24 +10,25 @@ public partial class LingeringAreaDefinition : SpellContactDefinition
 	[Export] public float[] RadiusByLevel { get; set; } = [3.5f, 5f, 6.5f];
 	/// <summary>Damage per contact as a multiple of the caster's weapon hit: per touch, shard or repel, as the delivery lands them.</summary>
 	[Export] public float[] DamageScaleByLevel { get; set; } = [.375f, .4125f, .45f];
-	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
+	/// <summary>Optional standing-ground zone spawned alongside or after this lingering field.</summary>
+	[Export] public StandingGroundProfile Ground { get; set; }
+
+	public int LevelCount => System.Math.Min(SpellLevels.Max,
+		Delivery?.RequiresRadius == false ? (DamageScaleByLevel?.Length ?? 0) : System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
+
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
+		bool validRadius = Delivery?.RequiresRadius == false || (i >= 0 && i < (RadiusByLevel?.Length ?? 0) && float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0);
 		return IsNamed && Delivery != null && i >= 0 && i < LevelCount
 			&& IsValidPayload
-			&& float.IsFinite(RadiusByLevel[i]) && RadiusByLevel[i] > 0
+			&& validRadius
 			&& float.IsFinite(DamageScaleByLevel[i]) && DamageScaleByLevel[i] > 0
-			&& Delivery.IsValidLevel(level);
+			&& Delivery.IsValidLevel(level)
+			&& Ground?.IsValidLevel(level) != false;
 	}
 
 	/// <summary>Damage per contact, the effect each contact carries and the exposure it leaves.</summary>
-	public IEnumerable<string> DescribeLevel(in SpellPower power)
-	{
-		if (!IsValidLevel(power.Level)) return [];
-		AttackStats contact = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
-		var lines = new List<string> { $"{SpellLevels.Damage(contact)} per {Delivery.ContactName}" };
-		lines.AddRange(Effect.DescribeAll(Effects, power.Level, contact));
-		return lines;
-	}
+	public IEnumerable<string> DescribeLevel(in SpellPower power) =>
+		IsValidLevel(power.Level) ? Delivery.DescribeLevel(this, power) : [];
 }

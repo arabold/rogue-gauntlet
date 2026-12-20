@@ -24,13 +24,13 @@ SPELLS_DIR = "scenes/magic/spells"
 # value is its delivery's class, and the delivery's own properties join the definition's `values`. A delivery missing
 # here is refused rather than priced as another.
 PROJECTILE, TRAVELING, CHAIN, FALLING = "ProjectileDelivery", "TravelingStrikeDelivery", "ChainDelivery", "FallingStrikeDelivery"
-FLAMES, SHARDS, WALL = "SweepingFlameDelivery", "FallingShardDelivery", "RepellingWallDelivery"
-DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING, FLAMES, SHARDS, WALL)
+FLAMES, SHARDS, WALL, STANDING_GROUND = ("SweepingFlameDelivery", "FallingShardDelivery", "RepellingWallDelivery",
+                                      "StandingGroundDelivery")
+DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING, FLAMES, SHARDS, WALL, STANDING_GROUND)
 # The spells with a node of their own rather than a delivery: Life Drain's tethered beams, Tempest's roaming tornadoes,
-# Fire Wall's burning strip and Possession, which only turns monsters.
-DRAIN, WHIRLWIND, FIRE_WALL, POSSESSION = ("LifeDrainDefinition", "WhirlwindDefinition", "FireWallDefinition",
-                                           "PossessionDefinition")
-AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition", WHIRLWIND, FIRE_WALL)
+# and Possession, which only turns monsters.
+DRAIN, WHIRLWIND, POSSESSION = ("LifeDrainDefinition", "WhirlwindDefinition", "PossessionDefinition")
+AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition", WHIRLWIND)
 # Each effect class's amount (Effect.Amount): a lasting effect's seconds, a push's metres, a stagger's poise, a health
 # change's points.
 AMOUNTS = {"HealthEffect": "Points", "PushEffect": "Metres", "StaggerEffect": "Poise", "StateEffect": "Seconds",
@@ -93,12 +93,17 @@ class Spell:
     combat_file: R.TextResource  # the definition its scene casts with, which holds the damage
     combat: R.Section
     entries: tuple = ()        # its effect list, in order (Entry)
-    delivered: dict = field(default_factory=dict)  # the keys its delivery declares, to that delivery's (file, section)
+    delivered: dict = field(default_factory=dict)  # value keys authored elsewhere -> (file, section, property)
     element: str = "None"      # its DamageElement, by name
 
+    def target(self, key: str) -> tuple[R.TextResource, R.Section, str]:
+        """Where `key` is authored: its delivery or standing-ground profile, else the combat definition."""
+        return self.delivered.get(key, (self.combat_file, self.combat, key))
+
     def source(self, key: str) -> tuple[R.TextResource, R.Section]:
-        """Where `key` is authored: in the definition's delivery for a key the delivery declares, else the definition."""
-        return self.delivered.get(key, (self.combat_file, self.combat))
+        """File and section where `key` is authored."""
+        file, section, _ = self.target(key)
+        return file, section
 
     @property
     def levels(self) -> int:
@@ -195,14 +200,26 @@ class Spell:
                     splashes += 1 + others
             return Strikes(direct, splashes, share)
         if k == "AreaDamageDefinition":
-            return Strikes(0, n * self.at("WavesByLevel", level, 1))
+            waves = n * self.at("WavesByLevel", level, 1)
+            if (v.get("HasGround") and not v.get("AppliesStatusOnly") and not v.get("HoldWhileInside")
+                    and v.get("ZoneShape", 0) == 0):
+                covered = self.zone_covered(level, n, r)
+                tick = v.get("ZoneTickInterval") or 0.5
+                ground_ticks = covered * (self.zone_dwell(level, r) / tick)
+                share = v.get("ContactDamageShare", 1.0)
+                total = waves + ground_ticks
+                weighted_share = (waves + ground_ticks * share) / total if total > 0 else 1.0
+                return Strikes(0, total, weighted_share)
+            return Strikes(0, waves)
         if k == DRAIN:  # each beam ticks on its monster while it holds
             return Strikes(min(self.chosen(level), n) * self.ticks(), 0)
         if k == WHIRLWIND:
             return Strikes(0, n * self.at("CountByLevel", level, 1) * P.MAGIC["tornado_touches"])
-        if k == FIRE_WALL:
-            return Strikes(0, n * P.MAGIC["fire_wall_touches"])
         if k == "LingeringAreaDefinition":
+            if v["Delivery"] == STANDING_GROUND:
+                zd = self.at("ZoneDurationByLevel", level, 6.0)
+                touches = n * P.MAGIC["fire_wall_touches"] * (0.5 + 0.5 * zd / 6.0)
+                return Strikes(0, touches, v.get("ContactDamageShare", 1.0))
             if v["Delivery"] == SHARDS:
                 share = min(1.0, ((v["ShardHitRadius"] + r) / self.at("RadiusByLevel", level)) ** 2)
                 return Strikes(0, self.at("ShardsPerSecondByLevel", level) * self.duration * n * share)
@@ -210,6 +227,36 @@ class Spell:
                 return Strikes(0, n * self.repels())
             return Strikes(0, n * P.MAGIC["serpent_touches"])
         return Strikes(0, 0)
+
+    def life(self, level: int) -> float:
+        """How long the spell's active field or standing ground persists."""
+        if self.values.get("Delivery") == STANDING_GROUND:
+            return self.at("ZoneDurationByLevel", level, self.duration)
+        zone = self.at("ZoneDurationByLevel", level, 0.0) if self.values.get("HasGround") else 0.0
+        return max(self.duration, zone)
+
+    def zone_covered(self, level: int, n: float, radius: float) -> float:
+        """Monsters of `n` covered by circular standing ground left by the cast."""
+        if not self.values.get("HasGround") or self.values.get("ZoneShape", 0) != 0:
+            return 0.0
+        zr = min(self.at("ZoneRadiusByLevel", level, 0.0), P.MAGIC["spread"])
+        if zr <= 0:
+            return 0.0
+        if self.aimed:
+            zones = min(self.values.get("ZoneMaxPerCast") or 1, self.at("TargetsByLevel", level, 1))
+            return min(n, zones * (1.0 + near(zr + radius) * max(0.0, n - 1.0)))
+        return min(n, n * near(zr + radius))
+
+    def zone_dwell(self, level: int, radius: float = None) -> float:
+        """Expected seconds a covered monster spends inside circular standing ground (physical crossing scaled by lifetime)."""
+        if not self.values.get("HasGround") or self.values.get("ZoneShape", 0) != 0:
+            return 0.0
+        zr = min(self.at("ZoneRadiusByLevel", level, 0.0), P.MAGIC["spread"])
+        zd = self.at("ZoneDurationByLevel", level, 0.0)
+        if zr <= 0 or zd <= 0:
+            return 0.0
+        r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
+        return min(zd, (zr + r) / monster_speed() * (0.5 + P.MAGIC["zone_presence"] * zd))
 
     def contacts(self, level: int, n: float, radius: float = None) -> float:
         """Damaging contacts one cast lands on `n` monsters, in full hits."""
@@ -229,12 +276,17 @@ class Spell:
 
     def reached(self, level: int, n: float, radius: float = None) -> float:
         """
-        Monsters of `n` one cast's effects reach: an aimed spell's struck ones, those a drain or a possession takes hold
-        of, every one an area covers.
+        Monsters of `n` one cast's effects reach: an aimed spell's struck ones (or its standing ground's covered
+        monsters when `AppliesStatusOnly` is set), those a drain or a possession takes hold of, every one an area covers.
         """
         if self.kind in (DRAIN, POSSESSION):
             return min(self.chosen(level), n)
-        return min(self.strikes(level, n, radius).direct, n) if self.aimed else n
+        base = min(self.strikes(level, n, radius).direct, n) if self.aimed else n
+        if (self.values.get("HasGround") and self.values.get("AppliesStatusOnly")
+                and self.values.get("ZoneShape", 0) == 0):
+            r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
+            return max(base, self.zone_covered(level, n, r))
+        return base
 
     def repels(self) -> float:
         """How often one monster pressing on the Ice Wall is repelled over its life."""
@@ -279,7 +331,17 @@ class Spell:
             return self.reflections(level) * dose
         monsters = self.reached(level, n, radius)
         each = self.carriers(level, n, radius) / monsters if monsters else 0.0
-        return monsters * min(each * dose, self.duration + dose)
+        base = monsters * min(each * dose, self.life(level) + dose)
+        if (self.values.get("HasGround") and self.values.get("AppliesStatusOnly")
+                and self.values.get("ZoneShape", 0) == 0):
+            if entry.kind == "mark" and self.values.get("ExcludeVulnerableMark"):
+                return base
+            if entry.kind != "mark":
+                r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
+                covered = self.zone_covered(level, n, r)
+                dwell = self.zone_dwell(level, r)
+                return max(base, covered * (dwell + dose))
+        return base
 
     def dosed(self, kind: str, level: int, n: float, radius: float = None) -> float:
         """Monster-seconds one cast's `kind` entries keep on `n` monsters, each times its chance (`seconds`)."""
@@ -367,8 +429,12 @@ class Spell:
         if meter <= 0:
             return 0.0
         worn = self.poise_worn(level, n, P.ARCHETYPES[archetype]["radius"])
+        push = self.pushed(level)
         if archetype == "boss":
-            worn += self.pushed(level) * P.POISE["push"]
+            worn += push * P.POISE["push"]
+        elif push > 0:
+            # Monster-only wall slams convert push distance stopped by dungeon walls into poise damage.
+            worn += max(0.0, push - travel(push)) * P.POISE["push"]
         return min(1.0, worn / meter)
 
     def control(self, level: int, n: float, archetype: str = "standard") -> float:
@@ -423,7 +489,7 @@ class Spell:
         if self.kind == DRAIN:
             worth += self.values["LifeStealFraction"] * dealt * heal_worth(level)
         if self.kind == "MagicGuardDefinition":
-            worth += self.at("CapacityScaleByLevel", level) * (soak_worth(level) + self.at("ReflectionByLevel", level))
+            worth += self.at("CapacityScaleByLevel", level) * (soak_worth(level) + self.at("ReflectionByLevel", level) * self.sure())
         return worth
 
     def value(self, level: int, n: float) -> float:
@@ -608,15 +674,34 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
     span = base.get("radius") or (rules["reach"] if s.values.get("RadiusByLevel") else None)
     if span:
         out["RadiusByLevel"] = R.Floats(step(_lerp(span, level, s.levels), steps["RadiusByLevel"]) for level in levels)
+    if "zone_radius" in base:
+        out["ZoneRadiusByLevel"] = R.Floats(
+            step(_lerp(base["zone_radius"], level, s.levels), steps["ZoneRadiusByLevel"]) for level in levels)
+    if "zone_duration" in base:
+        out["ZoneDurationByLevel"] = R.Floats(
+            step(base["zone_duration"] * (1 + rules["dose"] * (level - 1)), steps["ZoneDurationByLevel"]) for level in levels)
     if "density" in base:
         out["ShardsPerSecondByLevel"] = R.Floats(round(base["density"] * r * r) for r in out["RadiusByLevel"])
     doses = {key: [step(first * (1 + rules["dose"] * (level - 1)), steps[key]) for level in levels]
              for key, first in base.get("dose", {}).items()}
     hit = "CapacityScaleByLevel" if s.kind == "MagicGuardDefinition" else "DamageScaleByLevel"
-    count_key, count = base.get("count", (None, 0))
+    count_spec = base.get("count")
+    count_key = count_spec[0] if count_spec else None
+    count = count_spec[1] if count_spec else 0
+    max_count = count_spec[2] if count_spec and len(count_spec) > 2 else None
     share = base.get("share", 1.0)
     share = share if isinstance(share, tuple) else (share,)
+    band = base.get("band")
     series = {key: [] for key in [hit, *doses, *([count_key] if count_key else [])]}
+
+    def band_cap(level: int) -> float:
+        if not band:
+            return cap_worth(level)
+        curve = P.MAGIC["bands"][band]
+        cap = curve[min(level, len(curve)) - 1] * _pool(level) * P.MAGIC["budget"]
+        if band == "signature" and level == 1:
+            cap = min(cap, P.MAGIC["signature_tier1_mana"] * P.MAGIC["budget"])
+        return cap
 
     def trial(level, n, dose, scale):
         """`s` with its levels so far and level `level` at count `n`, the dose share `dose` and hit `scale`."""
@@ -630,13 +715,20 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
         return replace(s, values=s.values | out | now)
 
     for level in levels:
-        target = share[min(level, len(share)) - 1] * cap_worth(level)
+        level_cap = band_cap(level)
+        target = share[min(level, len(share)) - 1] * level_cap
         # No hit is smaller than the level before's, and none below one step, as a definition rejects a zero hit; a
         # ward's capacity only keeps the damage it absorbed.
         floor = series[hit][-1] if series[hit] else steps[hit]
         if s.kind == "MagicGuardDefinition" and level > 1:
             floor *= _focus(level - 1) / _focus(level)
-        counts = [count] if level == 1 else [series[count_key][-1] + 1, series[count_key][-1]] if count_key else [0]
+        if level == 1:
+            counts = [count]
+        elif count_key:
+            prev_n = series[count_key][-1]
+            counts = [prev_n + 1, prev_n] if (max_count is None or prev_n < max_count) else [prev_n]
+        else:
+            counts = [0]
         for n in counts:
             dose = 1.0
             unit = trial(level, n, dose, 1.0)
@@ -657,8 +749,8 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
         for key in series:
             series[key].append(done.values[key][level - 1])
         worth = done.value(level, pack)
-        if worth > cap_worth(level) * 1.005:
-            notes.append(f"level {level} is worth {worth / cap_worth(level):.0%} of the cap, as its hit may not shrink")
+        if worth > level_cap * 1.005:
+            notes.append(f"level {level} is worth {worth / level_cap:.0%} of the cap, as its hit may not shrink")
         if not s.defense and done.damage(level, pack) < rules["damage"] * worth * 0.98:  # past rounding
             notes.append(f"level {level}: damage is {done.damage(level, pack) / worth:.0%} of its worth")
     for key, values in series.items():
@@ -711,6 +803,26 @@ def _timeline_duration(scene: R.TextResource) -> float:
     return scene.get(timeline, "Duration", 0.0) if timeline else 0.0
 
 
+def _read_standing_ground(pf: R.TextResource, ps: R.Section, values: dict, delivered: dict):
+    """Merge a StandingGroundProfile into spell values using non-colliding keys and track writable series."""
+    values["HasGround"] = True
+    values["ZoneShape"] = pf.get(ps, "Shape", 0)
+    values["ZoneRadiusByLevel"] = pf.get(ps, "RadiusByLevel")
+    values["ZoneDurationByLevel"] = pf.get(ps, "DurationByLevel")
+    values["WidthByLevel"] = pf.get(ps, "WidthByLevel")
+    values["ZoneDepth"] = pf.get(ps, "Depth", 1.25)
+    values["ZoneTickInterval"] = pf.get(ps, "TickInterval", 0.5)
+    values["ContactDamageShare"] = pf.get(ps, "ContactDamageShare", 1.0)
+    values["AppliesStatusOnly"] = bool(pf.get(ps, "AppliesStatusOnly", False))
+    values["HoldWhileInside"] = bool(pf.get(ps, "HoldWhileInside", False))
+    values["GroundBorne"] = bool(pf.get(ps, "GroundBorne", True))
+    values["ExcludeVulnerableMark"] = bool(pf.get(ps, "ExcludeVulnerableMark", False))
+    values["ZoneMaxPerCast"] = int(pf.get(ps, "MaxPerCast", 1) or 1)
+    for out_key, prop in (("ZoneRadiusByLevel", "RadiusByLevel"), ("ZoneDurationByLevel", "DurationByLevel"),
+                          ("WidthByLevel", "WidthByLevel")):
+        delivered[out_key] = (pf, ps, prop)
+
+
 @functools.cache
 def catalog() -> dict[str, Spell]:
     """Every spell definition the game holds, by file stem."""
@@ -732,8 +844,12 @@ def catalog() -> dict[str, Spell]:
             values["Delivery"] = xf.class_of(xs)
             if values["Delivery"] not in DELIVERIES:
                 raise ValueError(f"{path.stem}: the balance model does not price {values['Delivery']}")
-            delivered = {key: (xf, xs) for key in _KEYS if xf.get(xs, key) is not None}
+            delivered = {key: (xf, xs, key) for key in _KEYS if xf.get(xs, key) is not None}
             values |= {key: xf.get(xs, key) for key in delivered}
+            if values["Delivery"] == STANDING_GROUND and isinstance(pref := xf.get(xs, "Profile"), R.Ref):
+                _read_standing_ground(*xf.follow(pref), values, delivered)
+        if isinstance(gref := df.get(ds, "Ground"), R.Ref):
+            _read_standing_ground(*df.follow(gref), values, delivered)
         spells[path.stem] = Spell(name=path.stem, title=f.get(f.main, "DisplayName") or path.stem, kind=df.script_class,
                                   values=values, duration=duration, file=f, section=f.main, combat_file=df, combat=ds,
                                   entries=entries(df, ds), delivered=delivered,

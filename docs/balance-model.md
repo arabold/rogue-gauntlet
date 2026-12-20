@@ -241,9 +241,11 @@ through a standard monster's armor, with the crowd a swing strikes).
     Lightning spends a hop each time it returns through the caster. The effects below reach only the monsters a
     contact carrying the effect list lands on: an aimed spell's direct hits and an area spell's every contact, never an
     aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). The simulator plays it the same way.
-  - **Tempest and Fire Wall** land `tornado_touches` (1.5) touches per tornado and `fire_wall_touches` (2.0) per
-    monster in reach, both unmeasured, as the Fire Serpent's `serpent_touches`.
-  - **Its crowd control:** the monster-seconds of attacks a freeze, chill, push or wall stops, each worth `stall_worth(n)` =
+  - **Tempest, Fire Wall and standing ground** land `tornado_touches` (1.5) touches per tornado and `fire_wall_touches` (2.0, scaled with duration) per
+    monster crossing the strip. Circular standing-ground zones (`StandingGroundProfile`) cover nearby pack members in
+    proportion to `near(ZoneRadius + r)` for physical crossing dwell `(ZoneRadius + r) / speed * (0.5 + zone_presence * duration)`,
+    applying either the spell's status-only dose without double-counting the direct hit or direct ticks (`Tremor`).
+  - **Its crowd control:** the monster-seconds of attacks a freeze, chill or push stops, each worth `stall_worth(n)` =
     2h/(n + 1) focus hits on a pack of n (h = the missiles' hits a second). Measured in the combat harness by the hits
     a pack of three lands on an untouchable hero, with and without the effect (the `crowd_control` scenario, read by
     `calibrate`): a second of freeze stops `freeze` (1.0) second of attacks, and a push stops the time it carries the
@@ -290,17 +292,13 @@ through a standard monster's armor, with the crowd a swing strikes).
     weak to it (a design rule, unmeasured). The simulator plays only gatekeepers' resistances, so it does not see
     this premium.
 
-  No cast costs more than half the Mage's pool where its level drops. `derive` builds every spell's levels from one
-  base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at
+  Spells use three mana cost bands (`MAGIC["bands"]`) against the expected Mage's pool: **Tempo** (~26–30% across
+  all tiers), **Control** (50% ceiling), and **Signature** (≤ 45 mana at Tier 1, scaling to 60–75% at Tiers 2–5). `derive` builds every spell's levels from one base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at
   level 1, past the 6 m where shooters and casters stand, and 12 m at level 5, the edge of the default view; each
-  effect's dose grows a fifth of level 1's a level; a cast is worth its share of the cap (a quick bolt's first level half of it, so a wand's first tier casts often), and its hit fills
+  effect's dose and `ZoneDurationByLevel` grow a fifth of level 1's per level; a cast is worth its band share, and its hit fills
   what the effect and the mark leave, never smaller than the level before's nor than one step (a definition rejects a zero hit). An extra wave, target or hop comes only
-  where the cap affords it at that size, which leaves the quick bolts two shots, Chain Lightning four hops, and
-  Ring of Fire, Flash Freeze, Stone Spears and Tremor one wave; Brimstone and Thunderstorm keep their authored six waves, each strike
-  carrying a sixth of a single strike's stagger and a hit rounded to a hundredth of a focus hit (`steps`), so each level's
-  still grows. At least half a cast's worth is damage: where the effect and
-  the mark would take more, the dose gives way (no lower than the level before's), not the damage. A ward's soak and
-  Ice Wall's barrier are defenses and keep their whole dose. `audit` splits each cast's worth into damage, effect and
+  where the band ceiling affords it at that size (at most one `count` series per spell). Brimstone keeps its authored six waves and derives `TargetsByLevel`, while Fireball and Ice Lance cap `TargetsByLevel` at 2. At least half a cast's worth is damage: where the effect and
+  the mark would take more, the dose gives way (no lower than the level before's), not the damage. *Arcane Ward* is a defense and keeps its whole dose. `audit` splits each cast's worth into damage, effect and
   mark, prices it on one standard monster and on a gatekeeper, and notes levels that keep less than half their pack
   worth (aimed spells) or 40% (area spells, mark included).
   - **The off hand** is an item choice of the hero build, not a class flag: `model.hero("knight/frost_ward")` holds

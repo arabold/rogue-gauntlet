@@ -66,12 +66,12 @@ public partial class LifeDrainSpell : Node, ICombatSpell
 			Definition.TickInterval);
 
 		Vector3 start = captured.Origin + Vector3.Up;
-		float width = 0.2f + 0.02f * (level - 1);
+		float width = 0.2f + 0.035f * (level - 1);
 
 		foreach (var target in targets)
 		{
 			if (BeamScene.Instantiate() is not DrainBeamVisual beam) continue;
-			beam.Configure(Definition.Duration, width);
+			beam.Configure(Definition.Duration, width, level);
 			beam.UpdateEndpoints(start, target.GlobalPosition + Vector3.Up);
 			VisualRoot.AddChild(beam);
 			beam.ResetPhysicsInterpolation();

@@ -2,8 +2,10 @@
 
 [ext_resource type="Script" uid="uid://efrogyo2ofos" path="res://scenes/magic/shared/deliveries/FallingShardDelivery.cs" id="delivery_script"]
 [ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
+[ext_resource type="PackedScene" path="res://scenes/magic/water/frost_ground.tscn" id="frost_ground"]
 [ext_resource type="Resource" uid="uid://dyewx46m7t6nt" path="res://scenes/buffs/conditions/chilled.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
+[ext_resource type="Script" uid="uid://yc2xl0cnhaa2" path="res://scenes/magic/shared/StandingGroundProfile.cs" id="ground_script"]
 [ext_resource type="Script" uid="uid://p5m5qxmkeibi" path="res://scenes/magic/shared/LingeringAreaDefinition.cs" id="script"]
 
 [sub_resource type="Resource" id="delivery"]
@@ -11,10 +13,18 @@ script = ExtResource("delivery_script")
 ShardsPerSecondByLevel = PackedFloat32Array(70, 88, 109, 132, 157)
 ShardHitRadius = 1.25
 
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("ground_script")
+VisualScene = ExtResource("frost_ground")
+RadiusByLevel = PackedFloat32Array(8, 9, 10, 11, 12)
+DurationByLevel = PackedFloat32Array(2.5, 3, 3.5, 4, 4.5)
+AppliesStatusOnly = true
+ExcludeVulnerableMark = true
+
 [sub_resource type="Resource" id="effect_3"]
 script = ExtResource("fx_2")
 Look = ExtResource("fx_1")
-AmountByLevel = PackedFloat32Array(0.2, 0.2, 0.3, 0.3, 0.7)
+AmountByLevel = PackedFloat32Array(0.1, 0.3, 0.4, 0.5, 0.7)
 
 [sub_resource type="Resource" id="mark"]
 script = ExtResource("fx_2")
@@ -25,8 +35,9 @@ Look = ExtResource("exposed")
 [resource]
 script = ExtResource("script")
 Delivery = SubResource("delivery")
+Ground = SubResource("ground")
 RadiusByLevel = PackedFloat32Array(8, 9, 10, 11, 12)
-DamageScaleByLevel = PackedFloat32Array(0.05, 0.05, 0.1, 0.1, 0.1)
+DamageScaleByLevel = PackedFloat32Array(0.06, 0.1, 0.13, 0.16, 0.19)
 SpellName = "Hailstorm"
 Element = 4
 Effects = [SubResource("effect_3"), SubResource("mark")]

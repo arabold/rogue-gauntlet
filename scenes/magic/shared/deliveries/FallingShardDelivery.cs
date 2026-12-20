@@ -43,7 +43,7 @@ public partial class FallingShardDelivery : LingeringDelivery
 			_pattern = new HailPattern(field.Cast.Random, delivery.ShardsPerSecondByLevel[field.Level - 1]);
 		}
 
-		public override void Tick(Node3D[] targets, float delta)
+		public override void Tick(IReadOnlyList<Node3D> targets, float delta)
 		{
 			var cast = _field.Cast;
 			if (_storm.IsFalling)

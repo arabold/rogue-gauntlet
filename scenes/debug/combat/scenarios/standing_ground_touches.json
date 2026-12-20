@@ -1,0 +1,23 @@
+[
+  {"Frame": 0, "Command": "equip", "Path": "res://scenes/items/weapons/wand.tres"},
+  {"Frame": 0, "Command": "hero_invulnerable", "Value": 1},
+  {"Frame": 0, "Command": "automation", "Value": 1},
+  {"Frame": 0, "Command": "count", "Value": 3},
+  {"Frame": 0, "Command": "spell", "Path": "res://scenes/magic/spells/fireball.tres"},
+  {"Frame": 0, "Command": "spawn", "Path": "res://scenes/enemies/orc/orc_warrior.tscn", "Value": 4},
+  {"Frame": 60, "Command": "reset"},
+  {"Frame": 60, "Command": "secondary"},
+  {"Frame": 600, "Command": "spell", "Path": "res://scenes/magic/spells/ice_lance.tres"},
+  {"Frame": 600, "Command": "spawn", "Path": "res://scenes/enemies/orc/orc_warrior.tscn", "Value": 4},
+  {"Frame": 660, "Command": "reset"},
+  {"Frame": 660, "Command": "secondary"},
+  {"Frame": 1200, "Command": "spell", "Path": "res://scenes/magic/spells/fire_wall.tres"},
+  {"Frame": 1200, "Command": "spawn", "Path": "res://scenes/enemies/orc/orc_warrior.tscn", "Value": 4},
+  {"Frame": 1260, "Command": "reset"},
+  {"Frame": 1260, "Command": "secondary"},
+  {"Frame": 1800, "Command": "spell", "Path": "res://scenes/magic/spells/tremor.tres"},
+  {"Frame": 1800, "Command": "spawn", "Path": "res://scenes/enemies/orc/orc_warrior.tscn", "Value": 4},
+  {"Frame": 1860, "Command": "reset"},
+  {"Frame": 1860, "Command": "secondary"},
+  {"Frame": 2400, "Command": "reset"}
+]

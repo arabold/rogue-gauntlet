@@ -9,10 +9,12 @@ using System.Collections.Generic;
 public sealed class TargetedVolley
 {
 	private readonly TargetedSpell _spell;
+	private readonly SpellPower _power;
+	private int _spawnedGroundCount;
 
 	internal TargetedVolley(TargetedSpell spell, in AreaCastLifecycle.Cast cast, List<Node3D> candidates, in SpellPower power, SpellEffectGroup group)
 	{
-		_spell = spell; Cast = cast; Candidates = candidates; Group = group;
+		_spell = spell; Cast = cast; Candidates = candidates; Group = group; _power = power;
 		Definition = spell.Definition; Level = power.Level; Shots = Definition.TargetsByLevel[Level - 1];
 		Visibility = AreaVisibility.Capture(cast.World, cast.Origin, Definition.Radius);
 		Hit = power.ResolveDamage(Definition.DamageScaleByLevel[Level - 1]);
@@ -50,6 +52,16 @@ public sealed class TargetedVolley
 
 	/// <summary>The spell's running contact count, which varies cosmetic seeds from cast to cast.</summary>
 	public ulong Sequence => _spell.Sequence;
+
+	/// <summary>Spawns world-owned standing ground at <paramref name="position"/> when authored and within <c>MaxPerCast</c>.</summary>
+	public void SpawnGround(Vector3 position, AreaVisibility sharedVisibility = null)
+	{
+		if (Definition.Ground == null || _spawnedGroundCount >= Definition.Ground.MaxPerCast || !GodotObject.IsInstanceValid(Cast.Caster))
+			return;
+		_spawnedGroundCount++;
+		LingeringAreaField.SpawnStandingGround(Cast.Caster, _spell, Cast, Definition, Definition.Ground, _power,
+			position, Cast.Facing, sharedVisibility: sharedVisibility);
+	}
 
 	/// <summary>Advances <see cref="Sequence"/> and returns it.</summary>
 	public ulong NextSequence() => _spell.NextSequence();

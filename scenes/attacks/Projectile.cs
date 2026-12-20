@@ -53,6 +53,8 @@ public partial class Projectile : Node3D, IPooledNode
 	private ContactPayload _payload;
 	private AttackDefenseTraits _defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable;
 	private AttackDefenseTraits _areaDefenseTraits;
+	/// <summary>Optional callback invoked once when the projectile bursts or expires at its impact point.</summary>
+	public System.Action<Vector3> OnBurst { get; set; }
 	/// <summary>The releasing attack's impact, set by its executor before flight; unset projectiles use the default.</summary>
 	public AttackImpact Impact { get; set; } = AttackImpact.Default;
 	/// <summary>The releasing attack's <see cref="AttackDefinition.ManaOnHit"/>, set by its executor; 0 on every new flight.</summary>
@@ -330,6 +332,7 @@ public partial class Projectile : Node3D, IPooledNode
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.expired", ("execution", _executionId.Sequence));
 			GameDebug.Combat("Projectile reached max range");
 			if (ImpactRadius > 0) ApplyImpactRadiusDamage();
+			NotifyBurst();
 			SpawnExpireEffect();
 			CallDeferred(MethodName.ReturnToPoolOrFree);
 		}
@@ -447,6 +450,7 @@ public partial class Projectile : Node3D, IPooledNode
 			SetHitBoxMonitoring(false, deferred: true);
 
 			ApplyImpactRadiusDamage(damageOwner);
+			NotifyBurst();
 			SpawnEffect(ImpactEffectScene);
 			CallDeferred(MethodName.ReturnToPoolOrFree);
 		}
@@ -518,6 +522,7 @@ public partial class Projectile : Node3D, IPooledNode
 		SetHitBoxMonitoring(false, deferred: true);
 
 		ApplyImpactRadiusDamage();
+		NotifyBurst();
 		SpawnSurfaceAlignedEffect(ImpactEffectScene, hitNormal);
 		int returnVersion = _returnVersion;
 		// The tree's timer outlives a projectile freed with its scene (a level change), so it checks the projectile is still there.
@@ -766,6 +771,7 @@ public partial class Projectile : Node3D, IPooledNode
 		PierceCount = 0;
 		_pierced.Clear();
 		_feedback = null;
+		OnBurst = null;
 		SetPhysicsProcess(false);
 		if (_hitBoxComponent != null)
 		{
@@ -773,6 +779,13 @@ public partial class Projectile : Node3D, IPooledNode
 			_damageCollisionMask = GetDamageCollisionMask();
 			_hitBoxComponent.CollisionMask = _damageCollisionMask;
 		}
+	}
+
+	private void NotifyBurst()
+	{
+		var callback = OnBurst;
+		OnBurst = null;
+		callback?.Invoke(GlobalPosition);
 	}
 
 	private Node GetValidAttacker()

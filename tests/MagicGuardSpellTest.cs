@@ -6,13 +6,13 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// The damage pool and reflection rules every guard shares. Guard definitions differ only in element, capacity and
-/// reflection, so Ember Ward, the one ward in play, stands for all of them.
+/// The damage pool and reflection rules every guard shares. Arcane Ward absorbs all damage types and reflects
+/// unresisted Arcane damage back at each attacker.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class MagicGuardSpellTest
 {
-	/// <summary>Each attacker takes its share of the reflection, carrying the ward's effect: Ember Ward's burn.</summary>
+	/// <summary>Each attacker takes its share of unresisted Arcane reflection when the ward absorbs a blow.</summary>
 	[TestCase]
 	public async Task GuardsAbsorbAndReflectToEveryAttacker()
 	{
@@ -23,18 +23,14 @@ public partial class MagicGuardSpellTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(first); TestFactories.PrepareCombatMonster(second);
 		harness.Player.HurtBoxComponent.Armor = 0;
 		// Two hits that together fill half the guard.
-		var guard = TestFactories.GetSpell<MagicGuardSpell>(harness, "Ember Ward").Definition;
+		var guard = TestFactories.GetSpell<MagicGuardSpell>(harness, "Arcane Ward").Definition;
 		float hit = TestFactories.SpellAmount(guard.CapacityScaleByLevel[0]) / 4;
-		AssertBool(TestFactories.CastSpell(harness, "Ember Ward", 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Arcane Ward", 1)).IsTrue();
 		float health = harness.Player.HealthComponent.CurrentHealth;
 		Hit(harness.Player, first, hit); Hit(harness.Player, second, hit);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(health);
-		var burning = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres");
 		foreach (var attacker in new[] { first, second })
-		{
-			AssertFloat(attacker.HealthComponent.CurrentHealth).IsLess(50);
-			AssertBool(attacker.BuffController.HasCondition(burning)).IsTrue();
-		}
+			AssertFloat(attacker.HealthComponent.CurrentHealth).IsEqualApprox(50 - hit * guard.ReflectionByLevel[0], 0.01f);
 	}
 
 	[TestCase]
@@ -45,9 +41,9 @@ public partial class MagicGuardSpellTest
 		var attacker = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Attacker");
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(attacker);
 		harness.Player.HurtBoxComponent.Armor = 0;
-		var guard = TestFactories.GetSpell<MagicGuardSpell>(harness, "Ember Ward").Definition;
+		var guard = TestFactories.GetSpell<MagicGuardSpell>(harness, "Arcane Ward").Definition;
 		float capacity = TestFactories.SpellAmount(guard.CapacityScaleByLevel[0]);
-		AssertBool(TestFactories.CastSpell(harness, "Ember Ward", 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Arcane Ward", 1)).IsTrue();
 		float health = harness.Player.HealthComponent.CurrentHealth;
 		Hit(harness.Player, attacker, capacity + 5);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(health - 5);
@@ -65,8 +61,8 @@ public partial class MagicGuardSpellTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(attacker);
 		harness.Player.HurtBoxComponent.Armor = 0;
 		harness.Player.HealthComponent.SetHealth(4, 100);
-		var guard = TestFactories.GetSpell<MagicGuardSpell>(harness, "Ember Ward").Definition;
-		AssertBool(TestFactories.CastSpell(harness, "Ember Ward", 1)).IsTrue();
+		var guard = TestFactories.GetSpell<MagicGuardSpell>(harness, "Arcane Ward").Definition;
+		AssertBool(TestFactories.CastSpell(harness, "Arcane Ward", 1)).IsTrue();
 		Hit(harness.Player, attacker, TestFactories.SpellAmount(guard.CapacityScaleByLevel[0]) + 100);
 		AssertBool(harness.Player.HealthComponent.IsDead).IsTrue();
 		AssertFloat(attacker.HealthComponent.CurrentHealth).IsEqual(50 - TestFactories.SpellAmount(guard.CapacityScaleByLevel[0]) * guard.ReflectionByLevel[0]);
@@ -82,12 +78,12 @@ public partial class MagicGuardSpellTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(attacker);
 		attacker.HealthComponent.SetHealth(500, 500);
 		harness.Player.HurtBoxComponent.Armor = 0;
-		var ward = TestFactories.GetSpell<MagicGuardSpell>(harness, "Ember Ward");
+		var ward = TestFactories.GetSpell<MagicGuardSpell>(harness, "Arcane Ward");
 		float drain = TestFactories.SpellAmount(ward.Definition.CapacityScaleByLevel[0]) - 1;
-		AssertBool(TestFactories.CastSpell(harness, "Ember Ward", 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Arcane Ward", 1)).IsTrue();
 		float health = harness.Player.HealthComponent.CurrentHealth;
 		Hit(harness.Player, attacker, drain);
-		AssertBool(TestFactories.CastSpell(harness, "Ember Ward", 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Arcane Ward", 1)).IsTrue();
 		Hit(harness.Player, attacker, drain);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(health);
 		ward.Cancel();
@@ -103,7 +99,7 @@ public partial class MagicGuardSpellTest
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		var attacker = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Attacker");
 		await TestFactories.AwaitPhysicsFrames(runner, 2); TestFactories.PrepareCombatMonster(attacker);
-		AssertBool(TestFactories.CastSpell(harness, "Ember Ward", 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Arcane Ward", 1)).IsTrue();
 		float health = harness.Player.HealthComponent.CurrentHealth;
 		var burn = new HealthOverTime { HitShare = .25f, Element = DamageElement.Fire, Ticks = 2,
 			Look = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/burning.tres") };

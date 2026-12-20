@@ -145,7 +145,7 @@ public partial class VisualEffectTimeline : Node, IPooledNode
 	public void SetLightMultiplier(float multiplier)
 	{
 		_lightMultiplier = multiplier;
-		ApplyLights(Opacity);
+		if (_lightEnergy.Length == Lights.Length) ApplyLights(Opacity);
 	}
 	private void ApplyLights(float opacity)
 	{

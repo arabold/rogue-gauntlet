@@ -14,6 +14,9 @@ public abstract partial class SpellContactDefinition : Resource
 	/// <summary>The element of every contact the spell lands; None is physical.</summary>
 	[Export] public DamageElement Element { get; set; }
 
+	/// <summary>Whether ground-borne contacts (stomps, tremors, floor patches) skip flying enemies (<see cref="NavigationLayer.Air"/>).</summary>
+	[Export] public bool GroundBorne { get; set; }
+
 	/// <summary>
 	/// What each contact does besides damage, from the one effect list: a stagger wears poise, a push throws the monster
 	/// back, a chill slows, a freeze stuns, a burn burns. Each entry grows by its own level ladder

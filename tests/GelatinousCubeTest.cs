@@ -61,13 +61,13 @@ public class GelatinousCubeTest
 		var slowed = TestFactories.Load<StatusCondition>(Slowed);
 		float pace = player.MovementComponent.LocomotionSpeed;
 
-		var patch = ScenePool.Spawn<GooPatch>(TestFactories.Load<PackedScene>(Patch), player.GetParent());
+		var patch = ScenePool.Spawn<LingeringAreaField>(TestFactories.Load<PackedScene>(Patch), player.GetParent());
 		patch.GlobalPosition = player.GlobalPosition;
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.BuffController.HasCondition(slowed), 1);
 		AssertFloat(player.MovementComponent.LocomotionSpeed).IsLess(pace * 0.9f);
 
 		// Stepping off the slime frees the hero at once, long before the patch dries up.
-		patch.GlobalPosition = player.GlobalPosition + Vector3.Right * (patch.Radius + 1);
+		patch.GlobalPosition = player.GlobalPosition + Vector3.Right * (patch.HoldRadius + 1);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !player.BuffController.HasCondition(slowed), 1);
 		AssertFloat(player.MovementComponent.LocomotionSpeed).IsEqualApprox(pace, 0.01f);
 		ScenePool.Despawn(patch);
@@ -79,7 +79,7 @@ public class GelatinousCubeTest
 		var (runner, harness, cube) = await TestFactories.StageHarnessMonster(Cube, 6, ai: false);
 		using var _ = runner;
 		Node world = cube.GetParent();
-		int Patches() => world.GetChildren().OfType<GooPatch>().Count(p => p.Visible && p.IsPhysicsProcessing());
+		int Patches() => world.GetChildren().OfType<LingeringAreaField>().Count(p => p.Visible && p.IsPhysicsProcessing());
 		// A blink across the room is not travel, and the trail starts afresh where the cube lands.
 		int before = Patches();
 		cube.GlobalPosition += Vector3.Left * 10;

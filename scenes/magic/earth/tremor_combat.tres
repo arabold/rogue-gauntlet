@@ -2,9 +2,18 @@
 
 [ext_resource type="Resource" uid="uid://oqabv21x5csf" path="res://scenes/buffs/conditions/exposed.tres" id="exposed"]
 [ext_resource type="Script" uid="uid://dfny560mlok7k" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
+[ext_resource type="Script" uid="uid://yc2xl0cnhaa2" path="res://scenes/magic/shared/StandingGroundProfile.cs" id="ground_script"]
+[ext_resource type="PackedScene" path="res://scenes/magic/earth/quaking_ground.tscn" id="quaking_ground"]
 [ext_resource type="Script" uid="uid://pu66tnh2w8hg" path="res://scenes/magic/shared/AreaDamageDefinition.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/magic/earth/tremor_shake.tres" id="shake"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("ground_script")
+VisualScene = ExtResource("quaking_ground")
+RadiusByLevel = PackedFloat32Array(3, 3.5, 4, 4.5, 5)
+DurationByLevel = PackedFloat32Array(5, 6, 7, 8, 9)
+ContactDamageShare = 0.25
 
 [sub_resource type="Resource" id="stagger_2"]
 script = ExtResource("fx_1")
@@ -19,11 +28,13 @@ Look = ExtResource("exposed")
 
 [resource]
 script = ExtResource("script")
+Ground = SubResource("ground")
 RadiusByLevel = PackedFloat32Array(8, 9, 10, 11, 12)
-DamageScaleByLevel = PackedFloat32Array(1.2, 1.55, 1.85, 2.15, 2.45)
+DamageScaleByLevel = PackedFloat32Array(0.65, 0.7, 0.75, 0.85, 0.9)
 WavesByLevel = PackedInt32Array(1, 1, 1, 1, 1)
 WaveInterval = 0.26
 CameraShake = ExtResource("shake")
+GroundBorne = true
 SpellName = "Tremor"
 Element = 2
 Effects = [SubResource("stagger_2"), SubResource("mark")]

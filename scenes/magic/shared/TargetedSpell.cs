@@ -51,7 +51,11 @@ public partial class TargetedSpell : Node, ICombatSpell
 			if (hit.IsStrike) Strike(hit);
 			else if (AttackController.IsLivingTarget(hit.Target) && AreaSpellTargets.IsVisible(hit.Target, hit.World, hit.Origin)
 				&& AreaSpellTargets.Reaches(hit.Target, hit.Position, Definition.HitRadius))
+			{
 				Direct(hit, hit.Target, Contact(hit, dodgeable: true));
+				if (Definition.Ground != null && Definition.Delivery is not FallingStrikeDelivery)
+					hit.Volley.SpawnGround(hit.Position);
+			}
 		}
 		if (_pending.Count == 0) SetPhysicsProcess(false);
 	}
@@ -62,7 +66,10 @@ public partial class TargetedSpell : Node, ICombatSpell
 	/// </summary>
 	private void Strike(PendingHit hit)
 	{
-		var targets = AreaSpellTargets.Capture(this, hit.Caster, hit.Position, Definition.HitRadius, hit.World);
+		if (Definition.Ground != null && Definition.Delivery is not FallingStrikeDelivery)
+			hit.Volley.SpawnGround(hit.Position);
+		var targets = AreaSpellTargets.Capture(this, hit.Caster, hit.Position, Definition.HitRadius, hit.World,
+			groundBorne: Definition.GroundBorne);
 		if (targets is not { Length: > 0 }) return;
 		// A strike is escaped, not dodged through, its direct hit included; a raised guard still holds it.
 		var contact = Contact(hit, dodgeable: false);
@@ -112,14 +119,17 @@ public partial class TargetedSpell : Node, ICombatSpell
 
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
-		if (!CanCast(in context) || !AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, Definition.Radius, out var cast)
-			|| !ShowsDelivery()) return false;
+		if (!CanCast(in context) || !AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, Definition.Radius, out var cast,
+			Definition.GroundBorne) || !ShowsDelivery()) return false;
 		List<Node3D> candidates = Definition.Delivery.IsArea
 			? cast.Targets.Where(target => AreaSpellTargets.IsEligible(target, cast.World, cast.Origin)).ToList()
 			: AreaSpellTargets.FilterForward(cast.Targets, cast.Origin, cast.Facing, Definition.AimingAngle, cast.World);
 
 		var group = new SpellEffectGroup(); VisualRoot.AddChild(group); _cast.Track(group);
-		Definition.Delivery.Release(new TargetedVolley(this, cast, candidates, context.Power, group));
+		var volley = new TargetedVolley(this, cast, candidates, context.Power, group);
+		Definition.Delivery.Release(volley);
+		if (Definition.Ground != null && Definition.Delivery is FallingStrikeDelivery)
+			volley.SpawnGround(cast.Origin, volley.Visibility);
 		_pending.Sort((a, b) => a.Due.CompareTo(b.Due));
 		if (_pending.Count > 0) SetPhysicsProcess(true);
 		return true;

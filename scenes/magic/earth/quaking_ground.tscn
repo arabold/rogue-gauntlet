@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/magic/earth/quaking_ground.gdshader" id="quaking_shader"]
+[ext_resource type="Script" uid="uid://bpjtlou7q4rfa" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+
+[sub_resource type="ShaderMaterial" id="ground_material"]
+render_priority = -1
+shader = ExtResource("quaking_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/progress = 0.0
+shader_parameter/effect_fade = 1.0
+shader_parameter/brightness = 1.0
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(4, 4)
+
+[node name="QuakingGround" type="Node3D" node_paths=PackedStringArray("Timeline")]
+script = ExtResource("root")
+AuthoredRadius = 2.0
+Timeline = NodePath("Timeline")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+material_override = SubResource("ground_material")
+cast_shadow = 0
+mesh = SubResource("ground_mesh")
+
+[node name="Timeline" type="Node" parent="." node_paths=PackedStringArray("Surfaces")]
+script = ExtResource("timeline")
+Surfaces = [NodePath("../Ground")]
+Duration = 5.0
+FadeIn = 0.06
+FadeOutStart = 0.82
+FreeOnCompletion = false

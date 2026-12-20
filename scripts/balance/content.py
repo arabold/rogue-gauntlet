@@ -754,7 +754,7 @@ def spells(match=None) -> Group:
                         continue
                     g.add(s.title, s.effect.file, s.effect.section, "AmountByLevel", values)
                 else:
-                    g.add(s.title, *s.source(key), key, values)
+                    g.add(s.title, *s.target(key), values)
             for note in notes:
                 g.note(f"{s.title} {note}")
             s = replace(s, values=s.values | series)  # priced on the series as written, so one run settles the mana

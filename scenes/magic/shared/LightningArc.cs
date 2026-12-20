@@ -30,7 +30,7 @@ public partial class LightningArc : MeshInstance3D
 		_end = ToLocal(_target);
 		if (Impact != null) Impact.Position = _end;
 		// Wider (higher-level) bolts flash brighter.
-		Timeline?.SetLightMultiplier(Mathf.Clamp(Width / DefaultWidth, .5f, 1.4f));
+		Timeline?.SetLightMultiplier(Mathf.Clamp(Width / DefaultWidth, .5f, 1.65f));
 		if (Timeline?.StartDelay > 0) return;
 		_built = true;
 		Rebuild();
@@ -51,11 +51,12 @@ public partial class LightningArc : MeshInstance3D
 		_surface.Clear();
 		_surface.Begin(Mesh.PrimitiveType.Triangles);
 		float length = _end.Length();
+		float tierBoost = Mathf.Max(1f, Width / DefaultWidth);
 		float jagged = Mathf.Max(Jaggedness, length * .055f);
-		float forkScale = Mathf.Max(1f, length / 5f);
+		float forkScale = Mathf.Max(1f, length / 5f) * tierBoost;
 
 		AddStrand(steps, side, other, .55f, 1f, jagged, true);
-		AddStrand(steps, side, other, .4f, .45f, jagged * 1.35f, false);
+		AddStrand(steps, side, other, .4f * Mathf.Min(1.35f, tierBoost), .45f, jagged * 1.35f * Mathf.Min(1.25f, tierBoost), false);
 		for (int i = 2; i < steps - 2; i += 3)
 		{
 			float sign = _random.Randf() > .5f ? 1 : -1;

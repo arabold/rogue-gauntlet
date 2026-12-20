@@ -26,6 +26,8 @@ public partial class MagicStaff : RangedWeapon
 		SecondaryPerformDuration = .36f;
 	}
 
+	private static readonly float[] CrystalResistanceByTier = [0f, 0.05f, 0.10f, 0.15f, 0.20f];
+
 	/// <summary>The spell it casts: its crystal's.</summary>
 	public SpellDefinition BoundSpell => Crystal?.Spell;
 
@@ -60,6 +62,22 @@ public partial class MagicStaff : RangedWeapon
 		family.WeaponDamage == DamageElement.None;
 
 	public override AttackDefinition PrimaryAttackDefinition => BoundSpell != null ? Missiles?.For(BoundSpell.Element) : null;
+
+	/// <summary>
+	/// Wielding a socketed elemental crystal passively resists its element by 0 / 5 / 10 / 15 / 20% across Tiers 1–5
+	/// (matching the armor material rule; Arcane crystals grant none).
+	/// </summary>
+	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()
+	{
+		foreach (StatModifier modifier in base.BuildIntrinsicModifiers())
+			yield return modifier;
+		if (BoundSpell != null && ResistanceRules.Stat(BoundSpell.Element) is { } stat)
+		{
+			float bonus = CrystalResistanceByTier[Mathf.Clamp(Tier - 1, 0, CrystalResistanceByTier.Length - 1)];
+			if (bonus > 0f)
+				yield return new StatModifier { Stat = stat, Op = ModifierOp.Flat, Value = bonus };
+		}
+	}
 
 	/// <summary>
 	/// The spell names the item once known this run, whether or not the weapon itself is identified ("Wand of Fireball");

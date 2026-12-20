@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MagicGuardDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://5208m5mnevii" path="res://scenes/magic/shared/MagicGuardDefinition.cs" id="script"]
+
+[resource]
+script = ExtResource("script")
+CapacityScaleByLevel = PackedFloat32Array(0.7, 0.85, 0.8, 0.7, 0.55)
+ReflectionByLevel = PackedFloat32Array(0.5, 0.6, 0.7, 0.8, 0.9)
+SpellName = "Arcane Ward"
+Element = 5
+Effects = []

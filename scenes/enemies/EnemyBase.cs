@@ -18,6 +18,9 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	/// <summary>Navigation size of an actor whose body shape gives none.</summary>
 	public const float DefaultBodyRadius = .5f;
 
+	/// <summary>Whether this enemy navigates in the air (<see cref="NavigationLayer.Air"/>) and skips ground-borne contacts.</summary>
+	public bool IsFlying => EnemyBehaviorComponent?.Navigation?.Layer == NavigationLayer.Air;
+
 	/// <summary>Horizontal radius of <see cref="BodyShape"/>, scale included; <see cref="DefaultBodyRadius"/> without one.</summary>
 	public float BodyRadius => HorizontalRadius(BodyShape) is > 0 and var radius ? radius : DefaultBodyRadius;
 

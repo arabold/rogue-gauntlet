@@ -19,7 +19,7 @@ public class EquipmentRequirementTest
 {
 	private const string Longsword = "res://scenes/items/weapons/longsword.tres";
 	private const string Wand = "res://scenes/items/weapons/wand.tres";
-	private const string FireNova = "res://scenes/magic/spells/fire_nova.tres";
+	private const string FireNova = "res://scenes/magic/spells/fireball.tres";
 	private const string HeavyBody = "res://scenes/items/armor/body/knight_armor.tres";
 	private const string HeavyHelmet = "res://scenes/items/armor/helmet/ironward_cathedral_helm.tres";
 	private const string TowerShield = "res://scenes/items/armor/shield/shield_iron_tower.tres";

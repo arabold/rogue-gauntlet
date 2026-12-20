@@ -56,6 +56,29 @@ public static class CombatAllegiance
 		}
 	}
 
+	/// <summary>
+	/// Appends opposing <see cref="Node3D"/> candidates for a captured side (<paramref name="playerAllied"/>), so
+	/// world-owned fields keep targeting accurately even if the original caster is freed.
+	/// </summary>
+	public static void CollectHostileCandidates(SceneTree tree, bool playerAllied, List<Node3D> results, Node excluded = null)
+	{
+		results.Clear();
+		if (tree == null) return;
+		if (playerAllied)
+		{
+			foreach (Node node in tree.GetNodesInGroup(EnemyGroup))
+				if (node is Node3D candidate && candidate != excluded && IsMonsterHostile(candidate) && !results.Contains(candidate))
+					results.Add(candidate);
+			return;
+		}
+		foreach (Node node in tree.GetNodesInGroup(PlayerGroup))
+			if (node is Node3D candidate && candidate != excluded && IsPlayerAllied(candidate) && !results.Contains(candidate))
+				results.Add(candidate);
+		foreach (Node node in tree.GetNodesInGroup(EnemyGroup))
+			if (node is Node3D candidate && candidate != excluded && IsPlayerAllied(candidate) && !results.Contains(candidate))
+				results.Add(candidate);
+	}
+
 	private static void AddOpponents(SceneTree tree, StringName group, Node actor, List<Node3D> results)
 	{
 		foreach (Node node in tree.GetNodesInGroup(group))

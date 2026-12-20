@@ -33,6 +33,8 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 	[Export] public float StrikeRadius { get; set; } = .4f;
 	/// <summary>Half-cone angle in degrees in which a forward delivery picks its targets (same as magic missiles: 55°).</summary>
 	[Export] public float AimingAngle { get; set; } = AreaSpellTargets.MissileAimingAngle;
+	/// <summary>Optional standing-ground zone left by impacts or across the cast area.</summary>
+	[Export] public StandingGroundProfile Ground { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(TargetsByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
 	public bool IsValidLevel(int level)
 	{
@@ -42,7 +44,8 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 			&& float.IsFinite(Radius) && Radius > 0 && float.IsFinite(HitRadius) && HitRadius > 0
 			&& SplashDamageScale is >= 0 and <= 1 && float.IsFinite(StrikeRadius) && StrikeRadius >= 0
 			&& (Delivery.IsArea || float.IsFinite(AimingAngle) && AimingAngle > 0)
-			&& Delivery.IsValidLevel(level);
+			&& Delivery.IsValidLevel(level)
+			&& Ground?.IsValidLevel(level) != false;
 	}
 
 	/// <summary>Damage per hit, a splash's share below the full hit, the direct hit's effect, then what its delivery adds.</summary>
@@ -53,6 +56,8 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 		List<string> lines = [SpellLevels.Damage(hit) + " per hit"];
 		if (Delivery.Splashes && SplashDamageScale < 1) lines.Add($"{SplashDamageScale:0%} to those beside it");
 		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit));
+		if (Ground != null && Ground.IsValidLevel(power.Level))
+			lines.Add($"Ground patch ({Ground.RadiusAt(power.Level):0.#} m) for {Ground.DurationAt(power.Level):0.#} s");
 		lines.AddRange(Delivery.DescribeLevel(power.Level));
 		return lines;
 	}

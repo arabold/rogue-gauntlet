@@ -524,7 +524,7 @@ def jewelry_values(stat: str, slot: str, tier: int) -> list[float]:
 def hero(name: str, depth: float) -> Hero:
     """
     The expected hero of class `name` at `depth`. After a slash, `name` names its off hand in place of the class's own
-    (`offhand`): `knight/frost_ward` holds a wand of Frost Ward, `knight/shield` a shield and `knight/` nothing. After an
+    (`offhand`): `knight/arcane_ward` holds a wand of Arcane Ward, `knight/shield` a shield and `knight/` nothing. After an
     at sign, its weapon kind in place of the class's own: `mage@staff` holds a staff in both hands. Every hero has a mana
     pool; a focus in the main hand casts the class spell, a wand in the off hand its own.
     """

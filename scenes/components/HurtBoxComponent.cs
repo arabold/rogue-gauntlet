@@ -73,7 +73,27 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	[Export(PropertyHint.Range, "0,5,0.5")] public float MinimumDamage { get; set; } = 1f;
 	[Export] public bool Invulnerable { get; set; } = false;
 
-	public override void _Ready() => RefreshDebugDraw();
+	public override void _Ready()
+	{
+		RefreshDebugDraw();
+		if (MovementComponent != null)
+			this.SubscribeUntilExit(
+				MovementComponent,
+				movement => movement.WallSlammed += OnWallSlammed,
+				movement => movement.WallSlammed -= OnWallSlammed);
+	}
+
+	private void OnWallSlammed(float stoppedDistance)
+	{
+		if (stoppedDistance <= 0f || Poise?.IsAvailable != true || HealthComponent?.IsDead == true) return;
+		float poiseDamage = stoppedDistance * Poise.Definition.ResistedPushPoise;
+		if (poiseDamage <= 0f) return;
+		if (Poise.Apply(poiseDamage))
+		{
+			EmitSignalHitReacted((int)HitReaction.Staggered);
+			CombatTrace.Write(this, "poise.wall_slam", ("stopped_distance", stoppedDistance), ("poise", poiseDamage));
+		}
+	}
 
 	/// <summary>
 	/// Each element's resistance by <see cref="DamageElement"/> (<see cref="ResistanceRules"/>): a fraction of its damage
@@ -319,17 +339,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	{
 		if (Buffs == null || contact.Payload.IsEmpty) return;
 		var context = new EffectContext(contact.Payload.Level, contact.Amount, contact.OwnerNode, attackerFaction, random);
-		foreach (var effect in contact.Payload.Effects)
-		{
-			if (effect == null || effect.RidesHit) continue;
-			float dose = ResistanceRules.Share(Resistance(effect.DoseElement(contact.Element)));
-			bool applied = dose > 0 && effect.TryApply(Buffs.Target, context with { Dose = dose });
-			if (CombatTrace.Enabled)
-				CombatTrace.Write(this, "status.resolved", ("execution_source", contact.ExecutionId.SourceInstanceId),
-					("execution", contact.ExecutionId.Sequence), ("effect", effect.GetType().Name),
-					("look", (effect as LastingEffect)?.Look?.ResourceName), ("chance", effect.Chance), ("dose", dose),
-					("applied", applied));
-		}
+		Effect.ApplyDosed(Buffs.Target, this, in context, contact.Payload.Effects, contact.Element, contact.ExecutionId);
 	}
 
 	/// <summary>The actor's facing: its movement's look direction, or the hurtbox's own forward without one.</summary>

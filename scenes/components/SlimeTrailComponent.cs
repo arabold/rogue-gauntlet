@@ -1,7 +1,7 @@
 using Godot;
 
 /// <summary>
-/// Leaves a trail of patches (such as <see cref="GooPatch"/>) behind a moving actor, one every <see cref="Spacing"/>
+/// Leaves a trail of patches (such as pooled <see cref="LingeringAreaField"/> hold puddles) behind a moving actor, one every <see cref="Spacing"/>
 /// metres it travels on the ground; the gelatinous cube drags its slime this way. The patches join the actor's world, so
 /// floor regeneration clears them, and they come from the scene pool.
 /// </summary>

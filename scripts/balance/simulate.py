@@ -220,7 +220,7 @@ def poisson(rng, lam):
 class Live:
     __slots__ = ("m", "hp", "max", "next", "engage", "support_next", "approached", "lo", "hi", "dps", "uptime", "avoid",
                  "radius", "exposed", "poise", "poise_base", "breaks", "broke_at", "staggered", "held", "chilled",
-                 "avoid_slowed")
+                 "avoid_slowed", "burn_until", "burn_dps")
 
     def __init__(self, m, h, skill, rng, gap):
         self.m, self.hp, self.max = m, m.hp, m.hp
@@ -228,6 +228,8 @@ class Live:
         self.exposed = -1.0    # until when a mark keeps it Vulnerable (VULNERABLE)
         self.held = -1.0       # until when a freeze holds it, Vulnerable as a stagger is
         self.chilled = -1.0    # until when a chill keeps it Slowed, moving at MAGIC `slowed` of its speed
+        self.burn_until = -1.0
+        self.burn_dps = 0.0
         # Gatekeepers carry their poise meter; the staggers of other monsters are not modeled.
         self.poise_base = M.monster_poise(m.archetype) if m.boss else 0.0
         self.poise, self.breaks, self.broke_at, self.staggered = self.poise_base, 0, -math.inf, -1.0
@@ -282,7 +284,10 @@ def fight(h, state, members, skill, rng):
     spell, spell_level, spell_mana = h.spell, h.spell_level, h.spell_mana
     spell_mark = spell.marked(spell_level) if spell else 0.0
     spell_push = spell.pushed(spell_level) * P.POISE["push"] if spell else 0.0
-    spell_burn = spell.lit(spell_level) if spell else 0.0
+    spell_ground = (spell is not None and spell.values.get("HasGround")
+                    and spell.values.get("AppliesStatusOnly") and spell.values.get("ZoneShape", 0) == 0)
+    spell_burns = {}  # (pack size, mean radius): seconds a cast keeps each monster it reaches burning (`spells.lasting`)
+    burn_rate = spell.scale(spell_level) * sum(e.chance * e.hit_share for e in spell.of("burn")) if spell else 0.0
     spell_freeze = spell.amount("freeze", spell_level) if spell else 0.0
     # The attacks a cast takes from one monster it touches, by whether it is a gatekeeper, which resists the freeze and
     # the push (`spells.stall`).
@@ -376,6 +381,17 @@ def fight(h, state, members, skill, rng):
             u.next += late
         u.chilled = end
 
+    def ignite(u, dps, seconds):
+        """Lights or refreshes a burn (ActiveBuff.Reapply): keeps the stronger rate and the longer duration."""
+        if dps <= 0 or seconds <= 0:
+            return
+        if t < u.burn_until:
+            u.burn_dps = max(u.burn_dps, dps)
+            u.burn_until = max(u.burn_until, t + seconds)
+        else:
+            u.burn_dps = dps
+            u.burn_until = t + seconds
+
     def stagger(u):
         """Breaks `u`, a monster without a modeled meter: it loses its attacks and takes harder hits for a stagger."""
         seconds = SP.stagger_seconds(u.m.archetype)
@@ -411,9 +427,20 @@ def fight(h, state, members, skill, rng):
         attackers = set(engaged_melee) | {u for u in alive if u.m.kind != "melee" and t >= u.engage}
         nxt = min([hero_next] + [u.next for u in attackers] + [u.engage for u in alive if u.engage > t] or [hero_next])
         t = max(t, nxt)
-        if h.mana_regen:
-            mana = min(h.mana, mana + h.mana_regen * (t - last))
+        dt = t - last
+        if dt > 0:
+            if h.mana_regen:
+                mana = min(h.mana, mana + h.mana_regen * dt)
+            for u in alive:
+                if u.burn_until > last and u.burn_dps > 0:
+                    active = min(t, u.burn_until) - last
+                    if active > 0:
+                        u.hp -= u.burn_dps * active * vulnerable(u)
         last = t
+        alive = [u for u in units if u.hp > 0]
+        if not alive:
+            state["mana"] = mana
+            return True
         if hero_next <= t:
             if state["hp"] < skill["potion_at"] * h.hp and state["potions"]:
                 # The smallest potion that heals the whole deficit, else the largest.
@@ -469,6 +496,13 @@ def fight(h, state, members, skill, rng):
                 if spell.of("chill") and (n, radius) not in spell_chills:
                     spell_chills[(n, radius)] = spell.lasting("chill", spell_level, n, radius)
                 spell_chill = spell_chills.get((n, radius), 0.0)
+                if burn_rate > 0 and (n, radius) not in spell_burns:
+                    spell_burns[(n, radius)] = spell.lasting("burn", spell_level, n, radius)
+                if spell_ground:
+                    covered = spell.zone_covered(spell_level, n, radius)
+                    ground_odds = max(0.0, (covered - 1.0) / max(1, n - 1)) if n > 1 else 0.0
+                else:
+                    ground_odds = 0.0
                 direct, area = (strikes.direct - first) / n, strikes.area / n
                 for u in alive:
                     touched, worn = False, 0.0
@@ -483,12 +517,14 @@ def fight(h, state, members, skill, rng):
                                 if not u.m.boss:
                                     u.held = max(u.held, t + spell_freeze)
                                 chill(u, spell_chill)
+                    in_ground = spell_ground and ((u is target and touched) or (u is not target and rng.random() < ground_odds and rng.random() < eff))
+                    if in_ground and spell_chill and not touched:
+                        chill(u, spell_chill)
                     meter = M.monster_poise(u.m.archetype)
                     if worn and meter and not u.poise_base and u.hp > 0 and rng.random() < worn / meter:
                         stagger(u)
-                    if touched and spell_burn:
-                        u.hp -= M.roll_armor(h.spell_hit * spell_burn * vulnerable(u) * u.m.share(crystal),
-                                             u.m.armor * P.MAGIC_ARMOR_SHARE, rng)
+                    if (touched or in_ground) and burn_rate > 0:
+                        ignite(u, h.spell_hit * burn_rate * u.m.share(crystal), spell_burns[(n, radius)])
                     if touched and u.m.boss and spell_push:
                         wear(u, spell_push)
                     if u.hp > 0 and touched:

@@ -14,7 +14,7 @@ public partial class LingeringAreaSpell : Node, ICombatSpell
 	public int LevelCount => Definition?.LevelCount ?? 0;
 	public DamageDeliveryKind? Delivery => DamageDeliveryKind.AreaImpact;
 	public IEnumerable<string> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
-	public AttackWarning Warning(int level) => Definition?.IsValidLevel(level) == true ? AttackWarning.Circle(Definition.RadiusByLevel[level - 1]) : default;
+	public AttackWarning Warning(int level) => Definition?.IsValidLevel(level) == true ? Definition.Delivery.Warning(level, Definition) : default;
 	public bool CanCast(in SpellCastContext context) => GodotObject.IsInstanceValid(context.Caster)
 		&& Definition?.IsValidLevel(context.Power.Level) == true && VisualScene != null && VisualRoot != null;
 	private readonly List<LingeringAreaField> _fields = [];
@@ -24,8 +24,13 @@ public partial class LingeringAreaSpell : Node, ICombatSpell
 		SpellPower power = context.Power;
 		int level = power.Level;
 		if (!CanCast(in context)) return false;
+		if (Definition.Delivery.IsWorldOwned)
+		{
+			if (!AreaCastLifecycle.TryCaptureFrame(this, in context, VisualRoot, random, out var frame)) return false;
+			return Definition.Delivery.SpawnField(this, frame, Definition, power);
+		}
 		float radius = Definition.RadiusByLevel[level - 1];
-		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, radius, out var cast)) return false;
+		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, radius, out var cast, Definition.GroundBorne)) return false;
 		Node node = VisualScene.Instantiate();
 		if (node is not VisualEffectInstance visual || !Definition.Delivery.ConfigureVisual(visual, level, radius))
 		{
@@ -34,7 +39,11 @@ public partial class LingeringAreaSpell : Node, ICombatSpell
 		var field = new LingeringAreaField();
 		field.Configure(this, cast, Definition, power, visual);
 		VisualRoot.AddChild(field); field.GlobalPosition = cast.Origin; field.AddChild(visual);
-		visual.SetVisibility(AreaVisibility.Capture(cast.World, cast.Origin, radius));
+		AreaVisibility visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
+		visual.SetVisibility(visibility);
+		if (Definition.Ground != null)
+			LingeringAreaField.SpawnStandingGround(cast.Caster, this, cast, Definition, Definition.Ground, power, cast.Origin, cast.Facing,
+				sharedVisibility: visibility);
 		_fields.RemoveAll(value => !IsInstanceValid(value)); _fields.Add(field);
 		return true;
 	}

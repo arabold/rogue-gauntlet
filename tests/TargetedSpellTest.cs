@@ -23,8 +23,8 @@ public partial class TargetedSpellTest
 	/// </summary>
 	[TestCase("Fireball", 3, 3f, 3f)]
 	[TestCase("Fireball", 3, 10f, 2f)]
-	[TestCase("Lightning Orb", 3, 3f, 3f)]
-	[TestCase("Lightning Orb", 3, 10f, 2f)]
+	[TestCase("Ice Lance", 3, 3f, 3f)]
+	[TestCase("Ice Lance", 3, 10f, 2f)]
 	[TestCase("Chain Lightning", 5, 3f, 3f)]
 	public async Task ALoneMonsterTakesTheFanByItsDistance(string name, int shots, float distance, float fullHits)
 	{
@@ -40,7 +40,7 @@ public partial class TargetedSpellTest
 	}
 
 	[TestCase("Fireball")]
-	[TestCase("Lightning Orb")]
+	[TestCase("Ice Lance")]
 	[TestCase("Brimstone")]
 	public async Task MovingAwayOrCancelingPreventsDelayedHits(string name)
 	{
@@ -105,7 +105,6 @@ public partial class TargetedSpellTest
 	/// </summary>
 	[TestCase("Fireball")]
 	[TestCase("Ice Lance")]
-	[TestCase("Lightning Orb")]
 	public async Task TheMonsterStruckTakesTheHitAndTheEffectAndItsNeighbourTheSplash(string name)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -155,16 +154,16 @@ public partial class TargetedSpellTest
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Lightning Orb");
+		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Ice Lance");
 		await SpawnTarget(runner, new Vector3(0, 0, -4), "Primary");
-		// Both stand 3 m beside the strike: past a standard body's reach of the 2.2 m splash, within a 1 m body's.
-		var small = await SpawnTarget(runner, new Vector3(-3, 0, -4), "Small");
-		var big = await SpawnTarget(runner, new Vector3(3, 0, -4), "Big");
+		// Both stand 2.3 m beside the strike: past a standard body's reach of the 1.6 m splash, within a 1 m body's.
+		var small = await SpawnTarget(runner, new Vector3(-2.3f, 0, -4), "Small");
+		var big = await SpawnTarget(runner, new Vector3(2.3f, 0, -4), "Big");
 		var body = (CapsuleShape3D)big.BodyShape.Shape.Duplicate();
 		body.Radius = 1;
 		big.BodyShape.Shape = body;
 
-		AssertBool(TestFactories.CastSpell(harness, "Lightning Orb", 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Ice Lance", 1)).IsTrue();
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
 		AssertFloat(small.HealthComponent.CurrentHealth).IsEqual(50);
 		AssertFloat(big.HealthComponent.CurrentHealth).IsLess(50);

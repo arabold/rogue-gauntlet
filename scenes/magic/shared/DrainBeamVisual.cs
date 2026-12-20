@@ -18,10 +18,15 @@ public partial class DrainBeamVisual : Node3D
 	private float _age;
 	private readonly ImmediateMesh _mesh = new();
 
-	public void Configure(float duration, float width)
+	public void Configure(float duration, float width, int level = 1)
 	{
+		int tier = Mathf.Clamp(level, 1, SpellLevels.Max);
 		Width = width;
-		if (Timeline != null) Timeline.Duration = duration;
+		if (Timeline != null)
+		{
+			Timeline.Duration = duration;
+			Timeline.SetLightMultiplier(1f + 0.14f * (tier - 1));
+		}
 	}
 
 	public void UpdateEndpoints(Vector3 start, Vector3 end)

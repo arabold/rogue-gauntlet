@@ -231,8 +231,12 @@ GRADES = {
 # - `lone`: a cast on one monster keeps at least this share of its worth on the pack, and `audit` flags a level below
 #   it: aimed spells (`aimed`) and area spells with their mark (`area`).
 MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.6, slowed=0.5, deceleration=16.0, room=5.15,
-             soak=(3.4, 3.8, 4.7, 5.1, 5.2), cast=0.36, serpent_touches=2.0, wall_presence=0.5, projectile=0.2,
-             tornado_touches=1.5, fire_wall_touches=2.0,
+             soak=(3.1, 3.4, 4.1, 4.5, 4.9), cast=0.36, serpent_touches=2.0, wall_presence=0.5, projectile=0.2,
+             tornado_touches=1.5, fire_wall_touches=2.0, zone_presence=0.15,
+             bands=dict(tempo=(0.26, 0.27, 0.28, 0.29, 0.30),
+                        control=(0.50, 0.50, 0.50, 0.50, 0.50),
+                        signature=(0.47, 0.60, 0.65, 0.70, 0.75)),
+             signature_tier1_mana=45.0,
              lone=dict(aimed=0.5, area=0.4))
 
 # The level rules (docs/balance-model.md#gear), which `derive` builds every spell's level series from:
@@ -247,7 +251,7 @@ MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freez
 # Each step is rounded to `steps` (the rest to whole counts), the damage always down.
 SPELL_RULES = dict(reach=(8.0, 12.0), dose=0.2, damage=0.5,
                    steps=dict(DamageScaleByLevel=0.05, CapacityScaleByLevel=0.05, RadiusByLevel=0.1, effect=0.1,
-                              ReflectionByLevel=0.05))
+                              ReflectionByLevel=0.05, ZoneRadiusByLevel=0.1, ZoneDurationByLevel=0.1))
 
 # Each spell's base, by SpellDefinition file stem, which the level rules (SPELL_RULES) build its levels from; series the
 # base leaves out stay as authored. `share` = the share of the cap a cast is worth at each level (the last value holds
@@ -259,30 +263,20 @@ SPELL_RULES = dict(reach=(8.0, 12.0), dose=0.2, damage=0.5,
 # showers), so every level's hit still grows. Every spell costs what it is worth, so `simulate.py offhand` compares a
 # wand of each in the off hand.
 SPELL_LEVELS = {
-    "fireball":        dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
-    "ice_lance":       dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=2.0)),
-    "lightning_orb":   dict(share=(0.5, 1.0), count=("TargetsByLevel", 1), dose=dict(effect=12.0)),
-    "chain_lightning": dict(count=("TargetsByLevel", 3), dose=dict(effect=5.0)),
-    "petrify":         dict(dose=dict(effect=3.0)),
-    "meteor":          dict(dose=dict(effect=2.0), steps=dict(DamageScaleByLevel=0.01)),
-    "rockfall":        dict(count=("WavesByLevel", 2), dose=dict(effect=12.0)),
-    "fire_nova":       dict(count=("WavesByLevel", 1), dose=dict(effect=2.0)),
-    "stone_spears":    dict(count=("WavesByLevel", 1), dose=dict(effect=15.0)),
-    "thunderstorm":    dict(dose=dict(effect=2.5), steps=dict(DamageScaleByLevel=0.01)),
-    "tremor":          dict(count=("WavesByLevel", 1), dose=dict(effect=30.0)),
-    "fire_serpent":    dict(dose=dict(effect=2.0)),
-    "fire_wall":       dict(dose=dict(effect=2.0)),
-    "whirlwind":       dict(count=("CountByLevel", 1), dose=dict(effect=0.6)),
-    "life_drain":      dict(count=("BeamsByLevel", 1)),
-    "gust":            dict(dose=dict(effect=3.0)),
-    "frost_nova":      dict(count=("WavesByLevel", 1), dose=dict(effect=1.0)),
-    "hailstorm":       dict(density=1.09, dose=dict(effect=1.0)),
-    "ice_wall":        dict(share=0.75, radius=(2.6, 5.8), dose=dict(effect=2.0)),
-    "ember_ward":      dict(dose=dict(ReflectionByLevel=0.5, effect=2.0)),
-    "frost_ward":      dict(dose=dict(ReflectionByLevel=0.3, effect=2.0)),
-    "stone_ward":      dict(dose=dict(ReflectionByLevel=0.25, effect=10.0)),
-    "storm_ward":      dict(dose=dict(ReflectionByLevel=0.4, effect=1.5)),
-    "thorn_ward":      dict(dose=dict(ReflectionByLevel=0.45)),
+    "fireball":        dict(band="tempo", count=("TargetsByLevel", 1, 2), zone_radius=(1.4, 1.9), zone_duration=5.0, dose=dict(effect=2.0)),
+    "ice_lance":       dict(band="tempo", count=("TargetsByLevel", 1, 2), zone_radius=(1.4, 2.0), zone_duration=5.0, dose=dict(effect=1.2)),
+    "chain_lightning": dict(band="tempo", count=("TargetsByLevel", 3), dose=dict(effect=5.0)),
+    "rockfall":        dict(band="tempo", count=("WavesByLevel", 2), dose=dict(effect=12.0)),
+    "fire_wall":       dict(band="control", zone_duration=6.0, dose=dict(effect=2.0), steps=dict(DamageScaleByLevel=0.01)),
+    "frost_nova":      dict(band="control", count=("WavesByLevel", 1), dose=dict(effect=1.0)),
+    "gust":            dict(band="control", dose=dict(effect=3.0)),
+    "tremor":          dict(band="control", count=("WavesByLevel", 1), zone_radius=(3.0, 5.0), zone_duration=5.0, dose=dict(effect=30.0)),
+    "arcane_ward":     dict(band="control", dose=dict(ReflectionByLevel=0.5)),
+    "life_drain":      dict(band="control", count=("BeamsByLevel", 1)),
+    "meteor":          dict(band="signature", zone_radius=(3.0, 4.5), zone_duration=5.0, dose=dict(effect=2.0), steps=dict(DamageScaleByLevel=0.01)),
+    "hailstorm":       dict(band="signature", density=1.09, zone_radius=(8.0, 12.0), zone_duration=2.5, dose=dict(effect=0.4), steps=dict(DamageScaleByLevel=0.01)),
+    "whirlwind":       dict(band="signature", count=("CountByLevel", 1), dose=dict(effect=0.6)),
+    "petrify":         dict(band="signature", count=("TargetsByLevel", 1), dose=dict(effect=3.0)),
 }
 
 # The hero's heavy attack (K) with a melee weapon: a full circle, a leap slam one-handed and a spin two-handed, that

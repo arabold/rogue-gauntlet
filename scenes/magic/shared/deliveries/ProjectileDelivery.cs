@@ -34,6 +34,11 @@ public partial class ProjectileDelivery : FanDelivery
 			parentExecution: volley.Cast.Parent, payload: volley.Payload);
 		// The spell's entries, not a weapon's default poise; the projectile's splash carries none.
 		projectile.Impact = new AttackImpact(0, 0);
+		if (definition.Ground != null)
+		{
+			float groundY = volley.Cast.Origin.Y;
+			projectile.OnBurst = hitPos => volley.SpawnGround(hitPos with { Y = groundY });
+		}
 		ConfigureVisual(projectile, level);
 	}
 

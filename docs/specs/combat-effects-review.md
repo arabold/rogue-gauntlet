@@ -10,7 +10,7 @@ Status: slices 1–6 done, crystal art included; a playtest of the mark's follow
 - **Looks are not rules.** Frozen and webbed look different and obey one rule (Stunned); the look tells where the effect came from.
 - **One damage bonus:** Vulnerable, +50% from every hit, never more.
 - **Each spell does what it is.** Fire burns, cold chills or freezes, blows and shocks stagger, wind pushes. The element suggests the effect; the spell decides it ([spell review](#spell-review)). Push and stagger are one family for the player: a push buys distance from a horde, a stagger holds it where hits land harder.
-- **Dose by shape.** An aimed spell's effect rides its direct hits, and its splash only damages. An area spell's effect reaches every monster it touches, and it marks (Vulnerable). A ward's effect rides its reflected hit.
+- **Dose by shape.** An aimed spell's effect rides its direct hits, and its splash only damages. An aimed spell carrying standing ground (*Fireball*, *Ice Lance*, *Brimstone*) applies its single primary effect on direct hits and to walkers entering its zone, without adding a `Vulnerable` mark. An area spell's effect reaches every monster it touches, and it marks (`Vulnerable`) on active hits. A ward's reflection deals unresisted Arcane damage. *(Amended by [elemental spell rework](elemental-spell-rework-plan.md).)*
 - **Damage first.** At least half of a cast's worth on the expected pack is damage, burns included; the effect and the mark share the rest. When the mana cap binds, the effect's dose gives way, not the damage. A ward's soak and Ice Wall's barrier hold monsters off without hitting them, so they stay out of this rule.
 - **Every level is felt:** wider reach, bigger hits and a stronger dose at every level, by the [level rules](../balance-model.md#gear) in place since slice 1.
 - **One price.** An effect is worth the attacks it stops, counted in monster-seconds measured in the harness or the simulator, or the damage it adds, times its chance.
@@ -63,10 +63,8 @@ Every spell, asked what it would do. "Before" is its effect besides damage and t
 | Spell | What it is | Before | What it does |
 | --- | --- | --- | --- |
 | Fireball | A ball of fire that bursts on what it hits | Splash only | **Burns** the struck monster |
-| Brimstone | Burning rocks drop on two monsters a wave | Splash only | **Staggers:** the rock's weight knocks the struck monster down; the fire is its look |
-| Ring of Fire | A ring of flame rolling outward | 0.5 m push | **Burns** everything it passes. Flame does not shove, so the push went |
-| Fire Serpent | A serpent of fire circling the hero | Burn | **Burns** |
-| Ember Ward | A shell of embers | Absorbs, reflects damage | Absorbs; its reflected hit **burns** the attacker |
+| Brimstone | Burning rocks drop on two monsters a wave | Splash only | **Burns** on direct hits and across a shared burning crater *(amended by elemental spell rework)* |
+| Arcane Ward | A violet arcane shell | Replaced the 5 elemental wards | Absorbs all damage and reflects unresisted Arcane damage |
 
 ### Earth
 

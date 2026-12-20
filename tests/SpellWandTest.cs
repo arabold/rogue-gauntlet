@@ -19,9 +19,9 @@ using static GdUnit4.Assertions;
 public partial class SpellWandTest
 {
 	private const string WandPath = "res://scenes/items/weapons/wand.tres";
-	private const string FireNovaPath = "res://scenes/magic/spells/fire_nova.tres";
+	private const string FireNovaPath = "res://scenes/magic/spells/frost_nova.tres";
 	private const string MeteorPath = "res://scenes/magic/spells/meteor.tres";
-	private const string EmberWardPath = "res://scenes/magic/spells/ember_ward.tres";
+	private const string EmberWardPath = "res://scenes/magic/spells/arcane_ward.tres";
 	private const string FireballPath = "res://scenes/magic/spells/fireball.tres";
 	private const string RuneStaffPath = "res://scenes/items/weapons/staff_rune.tres";
 	private const string IceLanceCrystalPath = "res://scenes/items/crystals/crystal_ice_lance.tres";

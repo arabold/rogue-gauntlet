@@ -122,6 +122,32 @@ public abstract partial class Effect : Resource
 		return applied;
 	}
 
+	/// <summary>
+	/// Applies contact <paramref name="effects"/> to <paramref name="target"/> dosed by <paramref name="hurtBox"/>'s
+	/// element resistance, rolling each chance and logging to <see cref="CombatTrace"/>. Shared by hurtboxes and
+	/// status-only standing ground.
+	/// </summary>
+	public static bool ApplyDosed(IBuffTarget target, HurtBoxComponent hurtBox, in EffectContext context,
+		Effect[] effects, DamageElement contactElement, AttackIdentity executionId = default, bool excludeVulnerable = false)
+	{
+		if (target == null || hurtBox == null || effects is not { Length: > 0 }) return false;
+		bool any = false;
+		foreach (var effect in effects)
+		{
+			if (effect == null || effect.RidesHit) continue;
+			if (excludeVulnerable && effect is StateEffect { State: ActorState.Vulnerable }) continue;
+			float dose = ResistanceRules.Share(hurtBox.Resistance(effect.DoseElement(contactElement)));
+			bool applied = dose > 0 && effect.TryApply(target, context with { Dose = dose });
+			any |= applied;
+			if (CombatTrace.Enabled)
+				CombatTrace.Write(hurtBox, "status.resolved", ("execution_source", executionId.SourceInstanceId),
+					("execution", executionId.Sequence), ("effect", effect.GetType().Name),
+					("look", (effect as LastingEffect)?.Look?.ResourceName), ("chance", effect.Chance), ("dose", dose),
+					("applied", applied));
+		}
+		return any;
+	}
+
 	/// <summary>Whether any entry would change something on <paramref name="target"/>.</summary>
 	public static bool AnyUseful(Effect[] effects, IBuffTarget target)
 	{

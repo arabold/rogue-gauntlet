@@ -19,7 +19,7 @@ Look = ExtResource("exposed")
 [resource]
 script = ExtResource("script")
 CountByLevel = PackedInt32Array(1, 1, 1, 1, 1)
-DamageScaleByLevel = PackedFloat32Array(0.65, 0.85, 1, 1.15, 1.3)
+DamageScaleByLevel = PackedFloat32Array(0.55, 1.1, 1.45, 1.8, 2.2)
 SpellName = "Tempest"
 Element = 3
 Effects = [SubResource("push"), SubResource("mark")]
