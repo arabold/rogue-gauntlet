@@ -104,6 +104,8 @@ public readonly record struct DamageContext
 	/// <summary>Periodic status damage can bypass armor and avoid interrupting actions.</summary>
 	public bool BypassArmor { get; init; }
 	public bool SuppressHitReaction { get; init; }
+	/// <summary>Ongoing field damage has no new impact, even when it uses area defenses.</summary>
+	public bool IsLingering { get; init; }
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
 	/// <summary>The contact travelled through the ground, a tremor's wave: the struck body is thrown off its feet. Presentation only.</summary>

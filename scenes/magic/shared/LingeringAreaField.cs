@@ -215,6 +215,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 			Random = Cast.Random,
 			DefenseTraits = AttackDefenseTraits.Guardable,
 			DeliveryKind = DamageDeliveryKind.AreaImpact,
+			IsLingering = true,
 			Element = Definition.Element
 		};
 		Effect[] effects = _profile?.ResolveEffects(Definition) ?? Definition.Effects ?? [];

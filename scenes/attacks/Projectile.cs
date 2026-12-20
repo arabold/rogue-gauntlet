@@ -78,6 +78,7 @@ public partial class Projectile : Node3D, IPooledNode
 	private ProjectileFlight _flight = ProjectileFlight.Straight;
 	private Node3D _homingTarget;
 	private float _flightTime;
+	private float _launchDelay;
 	private bool _lobbing;
 	private Vector3 _lobOrigin;
 	private Vector3 _landing;
@@ -85,6 +86,9 @@ public partial class Projectile : Node3D, IPooledNode
 
 	/// <summary>Whether this flight still steers toward its captured target.</summary>
 	public bool IsHoming => _homingTarget != null;
+
+	/// <summary>Configures a freshly instantiated spell projectile's flight visuals and returns its impact scale.</summary>
+	public virtual float ConfigureSpellVisual(int level) => 1f;
 
 	/// <summary>Restricts this flight to one damage owner; null produces a cosmetic-only projectile.</summary>
 	public void RestrictToTarget(Node target, float effectScale = 1f)
@@ -181,7 +185,7 @@ public partial class Projectile : Node3D, IPooledNode
 		SetHitBoxMonitoring(false, deferred: true);
 	}
 
-	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, ContactPayload payload = default)
+	public void Initialize(Vector3 origin, Vector3 direction, float speed, float range, AttackStats hit, Node attacker = null, AttackDefenseTraits defenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable, AttackDefenseTraits areaDefenseTraits = AttackDefenseTraits.None, ulong randomSeed = 42, AttackIdentity parentExecution = default, CombatFeedbackSettings? feedback = null, ContactPayload payload = default, float launchDelay = 0)
 	{
 		_parentExecution = parentExecution;
 		_feedback = feedback;
@@ -220,11 +224,14 @@ public partial class Projectile : Node3D, IPooledNode
 		}
 		ResetPhysicsInterpolation();
 
+		// Queued shots belong to the cast immediately so cancellation removes the whole volley.
+		_launchDelay = launchDelay;
+		if (_launchDelay > 0) Hide();
 		if (_hitBoxComponent != null)
 		{
 			_damageCollisionMask = GetDamageCollisionMask();
 			_hitBoxComponent.CollisionMask = _damageCollisionMask;
-			SetHitBoxMonitoring(true);
+			SetHitBoxMonitoring(_launchDelay <= 0);
 		}
 	}
 
@@ -300,6 +307,17 @@ public partial class Projectile : Node3D, IPooledNode
 	public override void _PhysicsProcess(double delta)
 	{
 		if (_hasResolvedHit) return;
+
+		if (_launchDelay > 0)
+		{
+			_launchDelay -= (float)delta;
+			if (_launchDelay <= 0)
+			{
+				Show();
+				SetHitBoxMonitoring(true);
+			}
+			return;
+		}
 
 		_flightTime += (float)delta;
 		if (_lobbing)
@@ -380,6 +398,8 @@ public partial class Projectile : Node3D, IPooledNode
 
 	private void ResetFlight()
 	{
+		if (_launchDelay > 0) Show();
+		_launchDelay = 0;
 		_lobbing = false;
 		HideLandingMarker();
 		_flight = ProjectileFlight.Straight;

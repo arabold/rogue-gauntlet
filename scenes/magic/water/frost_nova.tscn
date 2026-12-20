@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://b10ruuy38bg8y" path="res://scenes/magic/shared/clouds/cloud_scale_curve.tres" id="cloud_scale"]
 [ext_resource type="Material" uid="uid://bbagkne8i418h" path="res://scenes/magic/shared/clouds/frozen_mist_cloud.tres" id="frozen_cloud"]
 [ext_resource type="Material" uid="uid://dia3x2krrpqns" path="res://scenes/magic/shared/toon/toon_mote_material.tres" id="mote_material_res"]
-[ext_resource type="Script" uid="uid://1ymhntf8q7qm" path="res://scenes/magic/water/WaterSpellVisual.cs" id="root"]
+[ext_resource type="Script" uid="uid://dmejc3qe2i7pt" path="res://scenes/magic/water/FlashFreezeVisual.cs" id="root"]
 [ext_resource type="Texture2D" uid="uid://caarfli5qlpsq" path="res://scenes/magic/water/toon_ice_spark_life.tres" id="spark_life"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Shader" uid="uid://tljiffyf1phy" path="res://scenes/magic/water/frost_sheet.gdshader" id="wave"]
@@ -110,10 +110,13 @@ _limits = [0.0, 3.0, 0.0, 1.0]
 _data = [Vector2(0, 1.7), 0.0, 0.0, 0, 0, Vector2(0.026, 1), 0.0, 0.0, 0, 0, Vector2(0.09, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[node name="FrostNova" type="Node3D" node_paths=PackedStringArray("Timeline")]
+[node name="FrostNova" type="Node3D" node_paths=PackedStringArray("Timeline", "Spray", "Motes", "Mist")]
 script = ExtResource("root")
 Timeline = NodePath("Timeline")
 Area = true
+Spray = NodePath("FrostGlitter")
+Motes = NodePath("FrostMotes")
+Mist = NodePath("FrozenFog")
 
 [node name="Wave" type="MeshInstance3D" parent="."]
 material_override = SubResource("wave_material")

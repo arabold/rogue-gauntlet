@@ -11,6 +11,7 @@
 script = ExtResource("delivery_script")
 SplashOnImpact = true
 SecondaryShotDamageScale = 0.5
+ShotInterval = 0.08333333
 
 [sub_resource type="Resource" id="ground"]
 script = ExtResource("ground_script")

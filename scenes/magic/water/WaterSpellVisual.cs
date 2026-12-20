@@ -21,7 +21,7 @@ public partial class WaterSpellVisual : VisualEffectInstance, IGuardVisual, IAre
 		ConfigureLevel(level); return true;
 	}
 	public void FlashGuard() { }
-	public void ConfigureLevel(int level)
+	public virtual void ConfigureLevel(int level)
 	{
 		int tier = Mathf.Clamp(level, 1, SpellLevels.Max);
 		Crystals?.ConfigureLevel(tier);

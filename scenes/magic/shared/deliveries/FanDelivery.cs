@@ -48,7 +48,7 @@ public abstract partial class FanDelivery : TargetedDelivery
 			Vector3 landing = target?.GlobalPosition
 				?? volley.Ahead(aim.Rotated(Vector3.Up, Mathf.DegToRad(FanAngle(i - candidates.Count + (aimed != null ? 1 : 0)))), distance);
 			float damageScale = i == 0 ? 1f : SecondaryShotDamageScale;
-			Shoot(volley, start, landing, target, damageScale);
+			Shoot(volley, i, start, landing, target, damageScale);
 		}
 	}
 
@@ -56,7 +56,7 @@ public abstract partial class FanDelivery : TargetedDelivery
 	/// Shows one shot flying from <paramref name="start"/> to land on the floor point <paramref name="landing"/>, aimed at
 	/// <paramref name="target"/> or, in the fan, at no one, scaling its contact hit by <paramref name="damageScale"/>.
 	/// </summary>
-	protected abstract void Shoot(TargetedVolley volley, Vector3 start, Vector3 landing, Node3D target, float damageScale);
+	protected abstract void Shoot(TargetedVolley volley, int index, Vector3 start, Vector3 landing, Node3D target, float damageScale);
 
 	/// <summary>Degrees off the fan's centre for its <paramref name="index"/>-th shot: the centre, then one spacing further out on alternate sides.</summary>
 	private float FanAngle(int index) => (index + 1) / 2 * (index % 2 == 1 ? 1f : -1f) * ScatterSpacing;

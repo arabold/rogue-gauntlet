@@ -30,4 +30,5 @@ Crystals = NodePath("Crystals")
 Shard = SubResource("blade")
 
 [node name="Crystals" type="MultiMeshInstance3D" parent="."]
+physics_interpolation_mode = 2
 cast_shadow = 0
