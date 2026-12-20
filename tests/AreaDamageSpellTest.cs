@@ -149,6 +149,25 @@ public partial class AreaDamageSpellTest
 			.OfType<WallDust>().Where(dust => dust.Emitting && dust.IsVisibleInTree()).ToArray();
 	}
 
+	[TestCase]
+	public async Task TremorsWaveThrowsTheBodiesItHitsOffTheirFeetAndSetsThemDown()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await SettleAtOrigin(runner);
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(4, 0, 0), "Target");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(target);
+		Vector3 rests = target.Pivot.Position;
+		float stands = target.GlobalPosition.X;
+
+		AssertBool(TestFactories.CastSpell(harness, "Tremor", 1)).IsTrue();
+		// Up off its feet and away from where the staff struck.
+		await TestFactories.AwaitPhysicsUntil(runner, () => target.Pivot.Position.Y > rests.Y + .1f, 1);
+		AssertFloat(target.Pivot.GlobalPosition.X).IsGreater(stands);
+		// Then down again where it stood.
+		await TestFactories.AwaitPhysicsUntil(runner, () => target.Pivot.Position.IsEqualApprox(rests), 1);
+	}
+
 	[TestCase("Flash Freeze")]
 	public async Task WaveSpellsSweepOuterTargetsWithinTravelWindow(string name)
 	{

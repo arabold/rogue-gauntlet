@@ -106,6 +106,8 @@ public readonly record struct DamageContext
 	public bool SuppressHitReaction { get; init; }
 	/// <summary>The attacker's critical roll succeeded; <see cref="Amount"/> already includes it. Presentation only.</summary>
 	public bool Critical { get; init; }
+	/// <summary>The contact travelled through the ground, a tremor's wave: the struck body is thrown off its feet. Presentation only.</summary>
+	public bool GroundBorne { get; init; }
 	/// <summary>
 	/// The entries the contact applies once its damage lands (a burn, a chill, a freeze, venom), whatever delivers it; a
 	/// splash carries none. Push and stagger among them already filled <see cref="ForcedPush"/> and
