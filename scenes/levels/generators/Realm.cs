@@ -24,12 +24,15 @@ public partial class Realm : Resource
 	[Export] public DungeonTileFactory Corridors { get; set; }
 	/// <summary>Optional scene-composed floor atmosphere; presentation only, independent of generation streams.</summary>
 	[Export] public AtmosphereProfile Atmosphere { get; set; }
-	/// <summary>Multiplies the shared ambient light on the realm's floors, so a realm built from darker walls and
-	/// floors reads as well as the others; presentation only.</summary>
-	[Export(PropertyHint.Range, "0,4,0.05")] public float AmbientScale { get; set; } = 1f;
-	/// <summary>Multiplies the shared ambient color on the realm's floors, warming the cool dungeon fill where it
-	/// would leave earthen surfaces murky; presentation only.</summary>
-	[Export] public Color AmbientTint { get; set; } = Colors.White;
+	/// <summary>Multiplies the shared fill (overhead and ambient light) on the realm's floors, so a realm built from
+	/// darker walls and floors reads as well as the others; presentation only.</summary>
+	[Export(PropertyHint.Range, "0,4,0.05,or_greater")] public float FillScale { get; set; } = 1f;
+	/// <summary>Multiplies the shared fill's color (overhead and ambient light) on the realm's floors, warming the cool
+	/// dungeon fill where it would leave earthen surfaces murky; presentation only.</summary>
+	[Export] public Color FillTint { get; set; } = Colors.White;
+	/// <summary>How wet the realm's stone and earth are, from dry (0) to soaked (1): how much of them is damp and how
+	/// it shines (<see cref="DungeonSurfaceFinish.Wetness"/>); presentation only.</summary>
+	[Export(PropertyHint.Range, "0,1,0.05")] public float Wetness { get; set; } = .35f;
 	/// <summary>Keepers the generator stands on the realm's floors, each on the floor its placement names.</summary>
 	[Export] public ShopPlacementProfile[] Shops { get; set; } = [];
 	/// <summary>The realm's nest, gatekeeper and mimic; none leaves its floors without special encounters.</summary>
