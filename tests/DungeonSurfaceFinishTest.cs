@@ -83,8 +83,10 @@ public class DungeonSurfaceFinishTest
 		world.AddChild(surfaces);
 		TestFactories.AddToSceneTree(world);
 
+		// The KayKit tiles carry their faces' kinds and are drawn by the kind shader.
 		var finished = grid.MeshLibrary.GetItemMesh(large).SurfaceGetMaterial(0);
 		AssertObject(finished).IsInstanceOf<SurfaceFinishMaterial>();
+		AssertObject(((ShaderMaterial)finished).Shader).IsSame(kinds.Shader);
 		// Effects that fade a tile work on a standard material that looks like the one it was authored with.
 		var source = (BaseMaterial3D)SurfaceFinishMaterial.SourceOf(finished);
 		AssertObject(source.AlbedoTexture).IsSame(((BaseMaterial3D)authored).AlbedoTexture);
