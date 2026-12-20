@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/magic/shared/targeted_spell.tscn" id="base"]
 [ext_resource type="Resource" uid="uid://bu6grxggg0i8j" path="res://scenes/magic/fire/fireball_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/fireball/fireball_visual.tscn" id="visual"]
+[ext_resource type="PackedScene" path="res://scenes/magic/fire/fireball_projectile.tscn" id="visual"]
 
 [node name="FireballSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
 Definition = ExtResource("definition")

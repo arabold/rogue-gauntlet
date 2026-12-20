@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cid1yemjairlv" path="res://scenes/magic/fireball/fireball_visual.tscn" id="base"]
+
+[node name="FireballProjectile" instance=ExtResource("base")]
+
+[node name="VisualPivot" parent="Pivot" index="1"]
+transform = Transform3D(0, 0, 1.32, 0, 1.32, 0, -1.12, 0, 0, 0, 0, 0)
