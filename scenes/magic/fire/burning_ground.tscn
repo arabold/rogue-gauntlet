@@ -4,32 +4,54 @@
 [ext_resource type="Script" uid="uid://bpjtlou7q4rfa" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Shader" uid="uid://b6jg7trv0kqjr" path="res://scenes/magic/fire/burning_ground_flames.gdshader" id="flames"]
-
-[sub_resource type="FastNoiseLite" id="noise"]
-frequency = 0.026
-fractal_octaves = 3
-
-[sub_resource type="NoiseTexture2D" id="turbulence"]
-noise = SubResource("noise")
-seamless = true
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Texture2D" uid="uid://c8nnpux2gtihn" path="res://scenes/effects/assets/FireMask.png" id="mask"]
+[ext_resource type="Resource" uid="uid://bypjdcf5nuu8i" path="res://scenes/effects/flicker_profiles/flame.tres" id="flicker"]
 
 [sub_resource type="ShaderMaterial" id="fire"]
 shader = ExtResource("flames")
-shader_parameter/turbulence = SubResource("turbulence")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/texture_mask = ExtResource("mask")
+shader_parameter/emission_intensity = 1.35
+shader_parameter/time_scale = 3.0
+shader_parameter/texture_scale = Vector2(1, 1)
+shader_parameter/edge_softness = 0.1
 
-[sub_resource type="ParticleProcessMaterial" id="pockets"]
-emission_shape = 6
-emission_ring_axis = Vector3(0, 1, 0)
-emission_ring_height = 0.01
-emission_ring_radius = 1.65
-emission_ring_inner_radius = 0.63
+[sub_resource type="Gradient" id="heat_gradient"]
+offsets = PackedFloat32Array(0, 0.14, 0.5, 1)
+colors = PackedColorArray(1, 0.62, 0.26, 0.8, 1, 0.82, 0.48, 1, 0.75, 0.15, 0.02, 0.6, 0.85, 0.15, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="heat"]
+gradient = SubResource("heat_gradient")
+width = 128
+
+[sub_resource type="Curve" id="growth_curve"]
+_data = [Vector2(0, 0.1), 0.0, 2.5, 0, 0, Vector2(0.55, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="growth"]
+width = 128
+curve = SubResource("growth_curve")
+
+[sub_resource type="ParticleProcessMaterial" id="licks"]
+lifetime_randomness = 0.5
+emission_shape_scale = Vector3(1, 0.1, 1)
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 8.0
+initial_velocity_min = 0.9
+initial_velocity_max = 1.3
 gravity = Vector3(0, 0, 0)
-scale_min = 0.8
-scale_max = 1.15
+linear_accel_min = 2.5
+linear_accel_max = 3.8
+scale_min = 0.9
+scale_max = 1.6
+scale_curve = SubResource("growth")
+color_ramp = SubResource("heat")
 
-[sub_resource type="QuadMesh" id="tongue"]
-size = Vector2(1.24, 1.88)
-center_offset = Vector3(0, 0.94, 0)
+[sub_resource type="QuadMesh" id="lick"]
+size = Vector2(0.58, 0.58)
 
 [sub_resource type="ShaderMaterial" id="ground_material"]
 render_priority = -1
@@ -54,18 +76,105 @@ material_override = SubResource("ground_material")
 cast_shadow = 0
 mesh = SubResource("ground_mesh")
 
-[node name="Flames" type="GPUParticles3D" parent="."]
+[node name="Flames" type="Node3D" parent="."]
+
+[node name="Pocket1" type="GPUParticles3D" parent="Flames"]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0.05, 0.15, -0.1)
+material_override = SubResource("fire")
+cast_shadow = 0
+amount = 22
+lifetime = 1.0
+preprocess = 0.4
+randomness = 0.75
+visibility_aabb = AABB(-0.8, -0.4, -0.8, 1.6, 3, 1.6)
+local_coords = true
+draw_order = 3
+process_material = SubResource("licks")
+draw_pass_1 = SubResource("lick")
+
+[node name="Pocket2" type="GPUParticles3D" parent="Flames"]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 1.15, 0.15, 0.35)
 material_override = SubResource("fire")
 cast_shadow = 0
 amount = 18
-lifetime = 12.0
-explosiveness = 1.0
+lifetime = 1.0
+preprocess = 0.4
+randomness = 0.75
+visibility_aabb = AABB(-0.8, -0.4, -0.8, 1.6, 3, 1.6)
 local_coords = true
-use_fixed_seed = true
-seed = 137
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
-process_material = SubResource("pockets")
-draw_pass_1 = SubResource("tongue")
+draw_order = 3
+process_material = SubResource("licks")
+draw_pass_1 = SubResource("lick")
+
+[node name="Pocket3" type="GPUParticles3D" parent="Flames"]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.45, 0.15, 1.2)
+material_override = SubResource("fire")
+cast_shadow = 0
+amount = 18
+lifetime = 1.0
+preprocess = 0.4
+randomness = 0.75
+visibility_aabb = AABB(-0.8, -0.4, -0.8, 1.6, 3, 1.6)
+local_coords = true
+draw_order = 3
+process_material = SubResource("licks")
+draw_pass_1 = SubResource("lick")
+
+[node name="Pocket4" type="GPUParticles3D" parent="Flames"]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -0.8, 0.15, 0.95)
+material_override = SubResource("fire")
+cast_shadow = 0
+amount = 16
+lifetime = 1.0
+preprocess = 0.4
+randomness = 0.75
+visibility_aabb = AABB(-0.8, -0.4, -0.8, 1.6, 3, 1.6)
+local_coords = true
+draw_order = 3
+process_material = SubResource("licks")
+draw_pass_1 = SubResource("lick")
+
+[node name="Pocket5" type="GPUParticles3D" parent="Flames"]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -1.25, 0.15, -0.3)
+material_override = SubResource("fire")
+cast_shadow = 0
+amount = 18
+lifetime = 1.0
+preprocess = 0.4
+randomness = 0.75
+visibility_aabb = AABB(-0.8, -0.4, -0.8, 1.6, 3, 1.6)
+local_coords = true
+draw_order = 3
+process_material = SubResource("licks")
+draw_pass_1 = SubResource("lick")
+
+[node name="Pocket6" type="GPUParticles3D" parent="Flames"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -0.4, 0.15, -1.25)
+material_override = SubResource("fire")
+cast_shadow = 0
+amount = 16
+lifetime = 1.0
+preprocess = 0.4
+randomness = 0.75
+visibility_aabb = AABB(-0.8, -0.4, -0.8, 1.6, 3, 1.6)
+local_coords = true
+draw_order = 3
+process_material = SubResource("licks")
+draw_pass_1 = SubResource("lick")
+
+[node name="Pocket7" type="GPUParticles3D" parent="Flames"]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, 0.85, 0.15, -1.0)
+material_override = SubResource("fire")
+cast_shadow = 0
+amount = 18
+lifetime = 1.0
+preprocess = 0.4
+randomness = 0.75
+visibility_aabb = AABB(-0.8, -0.4, -0.8, 1.6, 3, 1.6)
+local_coords = true
+draw_order = 3
+process_material = SubResource("licks")
+draw_pass_1 = SubResource("lick")
 
 [node name="Glow" type="OmniLight3D" parent="."]
 position = Vector3(0, 0.85, 0)
@@ -77,8 +186,10 @@ omni_range = 4.5
 script = ExtResource("timeline")
 Surfaces = [NodePath("../Ground")]
 Lights = [NodePath("../Glow")]
-Emitters = [NodePath("../Flames")]
+Emitters = [NodePath("../Flames/Pocket1"), NodePath("../Flames/Pocket2"), NodePath("../Flames/Pocket3"), NodePath("../Flames/Pocket4"), NodePath("../Flames/Pocket5"), NodePath("../Flames/Pocket6"), NodePath("../Flames/Pocket7")]
 Duration = 5.0
 FadeIn = 0.06
 FadeOutStart = 0.82
+FlickerProfile = ExtResource("flicker")
 FreeOnCompletion = false
+StopEmittersOnFadeOut = true

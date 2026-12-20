@@ -4,7 +4,7 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 #include "res://scenes/effects/shaders/ground_overlay.gdshaderinc"
 #include "res://scenes/magic/shared/toon/toon.gdshaderinc"
 
-// Scorched stone with patches of exposed coals beneath the individual flames.
+// Scorched stone with patches of glowing coals beneath the flames.
 uniform float progress = 0.0;
 uniform float effect_fade = 1.0;
 uniform float brightness = 1.0;
@@ -24,6 +24,8 @@ void fragment() {
 	float ash = toon_noise3(vec3(p * 15.0, 0.0));
 	float body = 1.0 - smoothstep(0.65, 1.0, r + 0.28 * (ash - 0.5));
 	float heat = smoothstep(0.44, 0.76, coal + (ash - 0.5) * 0.32);
-	ALBEDO = mix(vec3(0.019, 0.006, 0.004), vec3(1.45, 0.15, 0.008), heat * heat) * brightness;
-	ALPHA = body * 0.87 * effect_fade * entry;
+	// Coals glow in the red and orange of the flames' tips; the flames above keep the pale yellow.
+	vec3 ember = mix(vec3(0.7, 0.14, 0.01), vec3(1.2, 0.42, 0.06), smoothstep(0.3, 0.85, heat));
+	ALBEDO = mix(vec3(0.03, 0.017, 0.012), ember, heat * heat) * brightness;
+	ALPHA = body * mix(0.72, 0.95, heat) * effect_fade * entry;
 }
