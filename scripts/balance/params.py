@@ -263,7 +263,7 @@ SPELL_RULES = dict(reach=(8.0, 12.0), dose=0.2, damage=0.5,
 # showers), so every level's hit still grows. Every spell costs what it is worth, so `simulate.py offhand` compares a
 # wand of each in the off hand.
 SPELL_LEVELS = {
-    "fireball":        dict(band="tempo", count=("TargetsByLevel", 1, 2), zone_radius=(1.4, 1.9), zone_duration=5.0, dose=dict(effect=2.0)),
+    "fireball":        dict(band="tempo", count=("TargetsByLevel", 1, 2), zone_radius=(2.4, 3.2), zone_duration=5.0, dose=dict(effect=2.0)),
     "ice_lance":       dict(band="tempo", count=("TargetsByLevel", 1, 2), zone_radius=(1.4, 2.0), zone_duration=5.0, dose=dict(effect=1.2)),
     "chain_lightning": dict(band="tempo", count=("TargetsByLevel", 3), dose=dict(effect=5.0)),
     "rockfall":        dict(band="tempo", count=("WavesByLevel", 2), dose=dict(effect=12.0)),

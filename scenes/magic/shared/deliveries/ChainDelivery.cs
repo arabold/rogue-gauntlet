@@ -55,17 +55,20 @@ public partial class ChainDelivery : TargetedDelivery
 			}
 			visited.Add(target);
 			Vector3 position = target.GlobalPosition;
-			Arc(volley, start, position + Vector3.Up, hop, delay);
+			Arc(volley, start, position + Vector3.Up, hop, delay, target);
 			volley.ScheduleHit(target, from, position, delay);
 			from = position; start = position + Vector3.Up; atCaster = false;
 		}
 	}
 
-	/// <summary>Shows the <paramref name="hop"/>-th arc from <paramref name="start"/> to <paramref name="end"/>, striking after <paramref name="delay"/>.</summary>
-	private static void Arc(TargetedVolley volley, Vector3 start, Vector3 end, int hop, float delay)
+	/// <summary>
+	/// Shows the <paramref name="hop"/>-th arc from <paramref name="start"/> to <paramref name="end"/>, striking after
+	/// <paramref name="delay"/>; one that strikes a body, <paramref name="struck"/>, leaves its mark on it and the floor.
+	/// </summary>
+	private static void Arc(TargetedVolley volley, Vector3 start, Vector3 end, int hop, float delay, Node3D struck = null)
 	{
 		var arc = volley.VisualScene.Instantiate<LightningArc>();
-		arc.Configure(start, end, volley.SpellId ^ (ulong)hop * 7919UL); arc.Width *= .85f + .18f * (volley.Level - 1);
+		arc.Configure(start, end, volley.SpellId ^ (ulong)hop * 7919UL, struck); arc.Width *= .85f + .18f * (volley.Level - 1);
 		arc.Timeline.StartDelay = delay;
 		volley.Group.AddChild(arc);
 	}

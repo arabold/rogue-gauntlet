@@ -1,0 +1,21 @@
+{
+ "world": "room",
+ "realm": "sewer",
+ "room": "cistern_hall",
+ "seed": 3,
+ "length": 10.5,
+ "xray": false,
+ "steps": [
+  {"at": 0, "do": "doors"},
+  {"at": 0, "do": "invulnerable"},
+  {"at": 0, "do": "teleport", "vector": [-5, -9]},
+  {"at": 0, "do": "give", "path": "res://scenes/items/weapons/staff_rune.tres", "crystal": "res://scenes/items/crystals/crystal_fireball.tres"},
+  {"at": 0, "do": "give", "path": "res://scenes/items/armor/body/mage_coat.tres"},
+  {"at": 0, "do": "give", "path": "res://scenes/items/armor/helmet/wizard_hat.tres"},
+  {"at": 0.1, "do": "ai", "on": false},
+  {"at": 0, "do": "camera", "size": 11, "pitch": 39, "vector": [5, 0], "seconds": 0},
+  {"at": 0.05, "do": "face", "vector": [1, 0]},
+  {"at": 0.2, "do": "spawn", "path": "res://scenes/enemies/orc/orc_warrior.tscn", "count": 1, "distance": 10},
+  {"at": 3.6, "do": "cast", "path": "res://scenes/magic/spells/fireball.tres", "level": 1}
+ ]
+}

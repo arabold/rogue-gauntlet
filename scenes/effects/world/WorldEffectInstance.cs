@@ -26,7 +26,10 @@ public partial class WorldEffectInstance : Node3D
 	private readonly List<ShaderMaterial> _materials = [];
 	private WorldEffectHost _host;
 	private bool _started, _finished;
-	private float _tail, _exitFrom, _amount, _enterFrom, _enteredAt;
+	/// <summary>Detached debris may outlive the surface fade without keeping a skin on the actor.</summary>
+	public virtual float TailDuration => ExitTime;
+	protected float ExitElapsed { get; private set; }
+	private float _exitFrom, _amount, _enterFrom, _enteredAt;
 	private float _lightEnergy;
 	private float _emitterSpeed = float.NaN;
 	private Vector3 _lightOffset;
@@ -78,8 +81,10 @@ public partial class WorldEffectInstance : Node3D
 		Elapsed += step;
 		if (IsEnding)
 		{
-			_tail += step; _amount = _exitFrom * (1 - Mathf.SmoothStep(0, ExitTime, _tail));
-			if (_tail >= ExitTime) { CompletedNaturally = true; Finish(); return; }
+			bool fading = ExitElapsed < ExitTime;
+			ExitElapsed += step; _amount = _exitFrom * (1 - Mathf.SmoothStep(0, ExitTime, ExitElapsed));
+			if (ExitElapsed >= TailDuration) { CompletedNaturally = true; Finish(); return; }
+			if (fading && ExitElapsed >= ExitTime && Surface != null) _host.SurfaceController.Release(this);
 		}
 		else UpdateEnvelope();
 		if (Definition.Lifetime == WorldEffectLifetime.Burst && Elapsed >= Duration && !IsEnding) Stop(false);
@@ -101,7 +106,9 @@ public partial class WorldEffectInstance : Node3D
 	public void Resume()
 	{
 		if (!_started || _finished || !IsEnding) return;
-		IsEnding = false; _tail = 0; _enterFrom = _amount; _enteredAt = Elapsed;
+		if (ExitElapsed >= ExitTime && Surface != null && !_host.SurfaceController.Acquire(this, Definition.Id, Surface, 0))
+		{ Finish(); return; }
+		IsEnding = false; ExitElapsed = 0; _enterFrom = _amount; _enteredAt = Elapsed;
 		foreach (var emitter in Emitters) if (!emitter.OneShot) emitter.Emitting = !IsSuppressed;
 		UpdateEnvelope(); ApplyVisuals();
 	}

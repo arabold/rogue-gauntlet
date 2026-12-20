@@ -1,16 +1,33 @@
 [gd_scene format=3 uid="uid://qigvvrvuqunk"]
 
-[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Script" uid="uid://bdisduhkecm0" path="res://scenes/effects/world/frozen/FrozenEffect.cs" id="script"]
 [ext_resource type="Resource" uid="uid://v4cagjvw3xua" path="res://scenes/magic/water/frozen_profile.tres" id="surface"]
+[ext_resource type="Shader" uid="uid://crkujjrg0bibd" path="res://scenes/effects/world/frozen/frozen_shard.gdshader" id="ice"]
+
+[sub_resource type="ShaderMaterial" id="glass"]
+shader = ExtResource("ice")
+
+[sub_resource type="CylinderMesh" id="blade"]
+material = SubResource("glass")
+top_radius = 0.09
+bottom_radius = 0.68
+height = 1.0
+radial_segments = 5
+rings = 1
 
 [sub_resource type="Curve" id="envelope"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[node name="Frozen" type="Node3D"]
+[node name="Frozen" type="Node3D" node_paths=PackedStringArray("Crystals")]
 script = ExtResource("script")
 Duration = 2.1
-EnterTime = 0.6
-ExitTime = 0.8
+EnterTime = 0.62
+ExitTime = 0.32
 Envelope = SubResource("envelope")
 Surface = ExtResource("surface")
+Crystals = NodePath("Crystals")
+Shard = SubResource("blade")
+
+[node name="Crystals" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
