@@ -61,10 +61,7 @@ public partial class LightningArc : MeshInstance3D
 		_built = true;
 		Rebuild();
 		if (Residue != null && IsInstanceValid(_struck))
-		{
-			var host = _struck switch { EnemyBase monster => monster.WorldEffects, Player player => player.WorldEffects, _ => null };
-			host?.PlayBurst(Residue, (uint)_seed);
-		}
+			WorldEffectHost.Of(_struck)?.PlayBurst(Residue, (uint)_seed);
 		// The scorch joins the cast's group beside the arc, which keeps the group alive until it has faded.
 		if (_groundMark is not Vector3 mark || ScorchScene?.Instantiate() is not Node3D scorch) return;
 		GetParent().AddChild(scorch);
@@ -74,7 +71,8 @@ public partial class LightningArc : MeshInstance3D
 	{
 		const int steps = 16;
 		_random.Seed = _seed + (ulong)_frame * 7919;
-		var (direction, side, other) = GetCameraBasis(this, _end, Vector3.Right, Vector3.Up);
+		Vector3 view = GetViewport()?.GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back;
+		var (direction, side, other) = GetCameraBasis(view, _end, Vector3.Right, Vector3.Up);
 		_surface.Clear();
 		_surface.Begin(Mesh.PrimitiveType.Triangles);
 		float length = _end.Length();
@@ -92,16 +90,18 @@ public partial class LightningArc : MeshInstance3D
 			AddSegment(_surface, _points[i], side * (Width * .46f), mid, side * (Width * .26f), 0, .55f);
 			AddSegment(_surface, mid, side * (Width * .26f), fork, side * (Width * .10f), .55f, 1);
 		}
-		AddImpactForks(side, tierBoost);
+		AddImpactForks(side, view, tierBoost);
 		Mesh = _surface.Commit();
 	}
 
 	/// <summary>Camera-facing orthonormal basis (direction, side, up) for dynamic beam and arc ribbons.</summary>
-	public static (Vector3 Direction, Vector3 Side, Vector3 Up) GetCameraBasis(Node3D node, Vector3 span, Vector3 fallbackDirection, Vector3 fallbackSide)
+	public static (Vector3 Direction, Vector3 Side, Vector3 Up) GetCameraBasis(Node3D node, Vector3 span, Vector3 fallbackDirection, Vector3 fallbackSide) =>
+		GetCameraBasis(node.GetViewport()?.GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back, span, fallbackDirection, fallbackSide);
+
+	private static (Vector3 Direction, Vector3 Side, Vector3 Up) GetCameraBasis(Vector3 view, Vector3 span, Vector3 fallbackDirection, Vector3 fallbackSide)
 	{
 		Vector3 direction = span.Normalized();
 		if (direction.LengthSquared() < .001f) direction = fallbackDirection;
-		Vector3 view = node.GetViewport()?.GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back;
 		Vector3 side = direction.Cross(view).Normalized();
 		if (side.LengthSquared() < .001f) side = fallbackSide;
 		Vector3 up = direction.Cross(side).Normalized();
@@ -112,10 +112,9 @@ public partial class LightningArc : MeshInstance3D
 	/// <see cref="ImpactForks"/> kinked branches whipping out of the struck end in every direction, mostly sideways and
 	/// down around the body, each a ribbon turned to the camera.
 	/// </summary>
-	private void AddImpactForks(Vector3 fallbackSide, float tierBoost)
+	private void AddImpactForks(Vector3 fallbackSide, Vector3 view, float tierBoost)
 	{
 		if (ImpactForks <= 0) return;
-		Vector3 view = GetViewport()?.GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back;
 		for (int i = 0; i < ImpactForks; i++)
 		{
 			Vector3 heading = new Vector3(_random.RandfRange(-1, 1), _random.RandfRange(-.9f, .45f), _random.RandfRange(-1, 1)).Normalized();

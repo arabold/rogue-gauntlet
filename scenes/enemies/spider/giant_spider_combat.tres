@@ -5,8 +5,6 @@
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/giant_spider_contact.tres" id="contact"]
-[ext_resource type="Script" uid="uid://nvgw65nssort" path="res://scenes/enemies/actions/MonsterDashAction.cs" id="dash_action"]
-[ext_resource type="Script" uid="uid://rw0vbabu2n2y" path="res://scenes/combat/DashProfile.cs" id="dash_profile"]
 [ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_1"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_2"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_4"]
@@ -83,12 +81,17 @@ MinimumRange = 3.0
 MaximumRange = 6.5
 Conditions = Array[ExtResource("6_87chv")]([SubResource("target_free")])
 
-[sub_resource type="Resource" id="pounce_dash"]
-script = ExtResource("dash_profile")
-Style = &"spider.pounce"
-Distance = 5.0
-TravelDuration = 0.3
-RecoveryDuration = 0.1
+[sub_resource type="Resource" id="pounce_attack"]
+script = ExtResource("attack_definition")
+MeleeContact = ExtResource("contact")
+Effects = [SubResource("effect_3")]
+PoiseDamage = 8.0
+Commit = 0.5
+HitStopDuration = 0.04
+FacingLockLead = 0.1
+WindUpTurnRate = 540.0
+TravelDistance = 5.0
+SuppressWarning = true
 
 [sub_resource type="Resource" id="target_webbed"]
 script = ExtResource("target_status")
@@ -100,8 +103,13 @@ Multiplier = 8.0
 
 [sub_resource type="Resource" id="pounce"]
 resource_name = "Pounce"
-script = ExtResource("dash_action")
-Dash = SubResource("pounce_dash")
+script = ExtResource("attack_action")
+Attack = SubResource("pounce_attack")
+RiposteEligible = true
+Style = &"spider.pounce"
+Duration = 0.85
+MinDamage = 3.5
+MaxDamage = 8.0
 Weight = 0.4
 Cooldown = 2.5
 MinimumRange = 3.0

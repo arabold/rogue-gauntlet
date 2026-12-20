@@ -20,6 +20,9 @@ public abstract partial class LingeringDelivery : Resource
 	/// <summary>Whether <see cref="LingeringAreaDefinition"/> requires a positive <c>RadiusByLevel</c> entry.</summary>
 	public virtual bool RequiresRadius => true;
 
+	/// <summary>Effects applied by contacts resolved through this delivery.</summary>
+	public virtual Effect[] ResolveEffects(SpellContactDefinition definition) => definition?.Effects ?? [];
+
 	/// <summary>Whether its own data is valid at spell <paramref name="level"/>.</summary>
 	public abstract bool IsValidLevel(int level);
 

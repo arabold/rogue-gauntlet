@@ -4,7 +4,10 @@
 [ext_resource type="PackedScene" path="res://assets/custom-monsters/gargoyle/gargoyle.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/gargoyle/gargoyle_animation.tres" id="attack_animation_profile"]
 [ext_resource type="Resource" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
+[ext_resource type="Script" uid="uid://n0br051k4t7s" path="res://scenes/enemies/EnemyDefenseController.cs" id="defense_controller_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/gargoyle/gargoyle_definition.tres" id="definition"]
+[ext_resource type="Resource" uid="uid://cfypomox8a3fy" path="res://scenes/combat/definitions/humanoid_dodge.tres" id="dodge_def"]
+[ext_resource type="Script" uid="uid://dvvv7pk1tehun" path="res://scenes/combat/DodgeComponent.cs" id="dodge_script"]
 [ext_resource type="PackedScene" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Resource" path="res://scenes/effects/movement/movement_effect_profiles/medium_monster.tres" id="movement_profile"]
 
@@ -100,7 +103,9 @@ height = 2.2
 radius = 0.48
 height = 1.95
 
-[node name="Gargoyle" instance=ExtResource("1_base")]
+[node name="Gargoyle" node_paths=PackedStringArray("DodgeComponent", "DefenseController") instance=ExtResource("1_base")]
+DodgeComponent = NodePath("DodgeComponent")
+DefenseController = NodePath("EnemyDefenseController")
 Definition = ExtResource("definition")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
@@ -135,8 +140,22 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 3.3
 
-[node name="MovementEffectsComponent" parent="."]
+[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dodge")]
+Dodge = NodePath("../DodgeComponent")
 Profile = ExtResource("movement_profile")
+
+[node name="DodgeComponent" type="Node" parent="." node_paths=PackedStringArray("AnimationComponent", "Actor", "MovementComponent", "ActionGate")]
+script = ExtResource("dodge_script")
+AnimationComponent = NodePath("../CombatAnimationComponent")
+Actor = NodePath("..")
+MovementComponent = NodePath("../MovementComponent")
+ActionGate = NodePath("../ActorActionGateComponent")
+DodgeDef = ExtResource("dodge_def")
+
+[node name="EnemyDefenseController" type="Node" parent="." node_paths=PackedStringArray("Enemy", "DodgeComponent")]
+script = ExtResource("defense_controller_script")
+Enemy = NodePath("..")
+DodgeComponent = NodePath("../DodgeComponent")
 
 [node name="AttackCue" parent="."]
 position = Vector3(0, 2.2, -0.6)

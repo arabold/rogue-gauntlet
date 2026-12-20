@@ -56,7 +56,7 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
 		List<string> lines = [SpellLevels.Damage(hit) + " per hit"];
 		if (Delivery.Splashes && SplashDamageScale < 1) lines.Add($"{SplashDamageScale:0%} to those beside it");
-		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit));
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, powerScale: power.EffectScale));
 		if (Ground != null && Ground.IsValidLevel(power.Level))
 			lines.Add($"Ground patch ({Ground.RadiusAt(power.Level):0.#} m) for {Ground.DurationAt(power.Level):0.#} s");
 		lines.AddRange(Delivery.DescribeLevel(power.Level));

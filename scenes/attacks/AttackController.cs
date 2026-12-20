@@ -16,7 +16,7 @@ public partial class AttackController : Node, IParryInterruptible
 	/// <summary>
 	/// A direct melee contact damaged its target, past every defense: the node it hit, the damage it dealt after armor and
 	/// shields, and this controller's random stream, for actor capabilities that act on a landed touch, such as a thief's
-	/// theft (<see cref="TheftComponent"/>) or a drain (<see cref="DrainComponent"/>).
+	/// theft (<see cref="TheftComponent"/>).
 	/// </summary>
 	public event System.Action<Node3D, float, RandomNumberGenerator> ContactDamaged;
 	/// <summary>Whether the attack that just finished ended before its contact window opened; read it in <see cref="AttackFinished"/>.</summary>
@@ -294,10 +294,10 @@ public partial class AttackController : Node, IParryInterruptible
 		: (attack.Definition.IsRanged ? DamageDeliveryKind.Projectile : DamageDeliveryKind.DirectMelee).ToString();
 
 	/// <summary>
-	/// An ordinary blow whose reach the attacker's own body shows: a guardable melee swing that neither travels nor strikes
-	/// all around it.
+	/// An ordinary blow whose reach the attacker's own body shows: a guardable melee swing that neither travels (unless
+	/// suppressed as a beast lunge) nor strikes all around it.
 	/// </summary>
-	private static bool IsPlainSwing(AttackDefinition def) => !def.IsRanged && !def.Travels
+	private static bool IsPlainSwing(AttackDefinition def) => !def.IsRanged && (!def.Travels || def.SuppressWarning)
 		&& def.ThreatTier == AttackThreatTier.Normal && def.MeleeContact.Volume != MeleeVolume.Radial;
 
 	/// <summary>
@@ -1119,27 +1119,29 @@ public partial class AttackController : Node, IParryInterruptible
 	/// forward direction within the aim-assist cone and range, or null when nothing qualifies. Used
 	/// to turn the attacker toward its target so hits do not require pixel-perfect facing.
 	/// </summary>
-	public Node3D FindMeleeAimAssistTarget()
+	public Node3D FindMeleeAimAssistTarget(float reach = 0f)
 	{
 		if (_actor == null)
 		{
 			return null;
 		}
 
+		float maxRange = Mathf.Max(MeleeAimAssistRange,
+			reach > 0 ? reach : (_actor as Player)?.Inventory?.EquippedWeapon?.MeleeContact?.Reach ?? 0f);
 		CombatAllegiance.CollectHostileCandidates(GetTree(), _actor, _hostileBuffer);
 		return _hostileBuffer
-			.Where(target => IsValidAimTarget(target) && WithinMeleeAimAssist(target))
+			.Where(target => IsValidAimTarget(target) && WithinMeleeAimAssist(target, maxRange))
 			.OrderBy(GetAimAngle)
 			.ThenBy(target => new Vector2(_actor.GlobalPosition.X, _actor.GlobalPosition.Z)
 				.DistanceSquaredTo(new Vector2(target.GlobalPosition.X, target.GlobalPosition.Z)))
 			.FirstOrDefault();
 	}
 
-	private bool WithinMeleeAimAssist(Node3D target)
+	private bool WithinMeleeAimAssist(Node3D target, float maxRange)
 	{
 		Vector3 offset = target.GlobalPosition - _actor.GlobalPosition;
 		offset.Y = 0;
-		if (offset.Length() > MeleeAimAssistRange)
+		if (offset.Length() > maxRange)
 		{
 			return false;
 		}

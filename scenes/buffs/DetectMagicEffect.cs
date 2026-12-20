@@ -4,10 +4,10 @@ using Godot;
 
 /// <summary>
 /// The hero senses the magic around them: every weapon, armor, jewel and crystal they carry, and every one lying within
-/// <see cref="Reach"/>, shows whether it is cursed (a curse with its penalty and aura, else "Uncursed"); the spell a crystal,
-/// wand or staff holds is learned for the run, as socketing or wielding it would teach; and Magic and Rare gear glows with
-/// the element its affixes serve (<see cref="SensedMagicAuraRule"/>). Nothing else is identified: affixes and the types of
-/// potions, scrolls and jewelry stay hidden, which keeps the scroll of identify the way to read an item whole.
+/// <see cref="Reach"/>, shows whether it is cursed (a curse with its penalty and aura, else "Uncursed"); and Magic and
+/// Rare gear glows with the element its affixes serve (<see cref="SensedMagicAuraRule"/>). Nothing else is identified:
+/// affixes and the types of potions, scrolls and jewelry stay hidden, which keeps the scroll of identify the way to
+/// read an item whole.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -30,9 +30,6 @@ public partial class DetectMagicEffect : Effect
 	{
 		if (target is not Player player) return false;
 		var sensed = player.Inventory.Items.Select(entry => entry.Item).Concat(LyingItems(player)).OfType<ICursable>().ToList();
-		// Spells first, so the reveal lines name the items as the hero knew them, before any curse leads their names.
-		RunState run = ItemIdentity.RunFor(player.GetAncestorOrNull<Level>());
-		foreach (var item in sensed.OfType<Item>().Where(item => item.HiddenType is SpellCrystal)) run?.IdentifyItemType(item, IdentificationSource.Sense);
 		foreach (var item in sensed) Sense(item);
 		int cursed = sensed.Count(item => item.IsCursed);
 		SignalBus.EmitPlayerStatusMessage(cursed == 0 ? "You sense no curses."
@@ -58,8 +55,8 @@ public partial class DetectMagicEffect : Effect
 			.Select(pickup => pickup.Item);
 	}
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => Reach <= 0
-		? "Senses curses, spells and magic in what you carry"
-		: Reach >= WholeFloor ? "Senses curses, spells and magic in what you carry and everywhere on this floor"
-		: $"Senses curses, spells and magic in what you carry and within {Reach:0} m";
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => Reach <= 0
+		? "Senses curses and magic in what you carry"
+		: Reach >= WholeFloor ? "Senses curses and magic in what you carry and everywhere on this floor"
+		: $"Senses curses and magic in what you carry and within {Reach:0} m";
 }

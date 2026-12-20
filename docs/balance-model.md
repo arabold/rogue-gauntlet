@@ -64,7 +64,7 @@ gain the most from skill, heavy ones the least.
   Only the physical portion of a weapon hit meets armor. An ordinary monster's are small and even out (one that resists an element is as weak to
   another, the rest a quarter weak to one), so floors treat it as neutral. A gatekeeper resists several elements, up to
   outright, as its realm's lesson, so the simulator's gatekeeper resists as the one its realm's encounter catalog
-  spawns (`model.gatekeeper_resistances`). The hero's spells and missiles there take the crystal it resists least of
+  spawns (`model.gatekeeper_resistances`). The hero's spells and missiles there take the crystal (among the four active elements) it resists least of
   the two of different elements a hero carries (`CRYSTALS`), and the crossbow's fire, frost and shock bolts their own
   element; each gatekeeper has a weakness and arcane is never resisted, so a hero who swaps lands 10-20% more on it
   than on a neutral monster.
@@ -237,14 +237,13 @@ through a standard monster's armor, with the crowd a swing strikes).
   - **Its contacts:** a full hit on each monster it strikes directly, and its splash share (`SplashDamageScale`, 0.5
     for aimed spells) on each other monster within its `HitRadius` of the body's edge. Bodies take their archetype's
     `radius` and packs stand `spread` (4 m) apart. Shots beyond the pack fly the spell's fan around the aimed monster
-    at `ENGAGEMENT["ranged"]`, striking it directly only when they pass within reach of its body. A relaying Chain
+    at `ENGAGEMENT["ranged"]`, striking it directly only when they pass within reach of its body; secondary fan bolts scale by `SecondaryShotDamageScale` (0.5 on Fireball). A relaying Chain
     Lightning spends a hop each time it returns through the caster. The effects below reach only the monsters a
     contact carrying the effect list lands on: an aimed spell's direct hits and an area spell's every contact, never an
-    aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). The simulator plays it the same way.
-  - **Tempest, Fire Wall and standing ground** land `tornado_touches` (1.5) touches per tornado and `fire_wall_touches` (2.0, scaled with duration) per
-    monster crossing the strip. Circular standing-ground zones (`StandingGroundProfile`) cover nearby pack members in
+    aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). Crystal rarity (`crystal_supply.json` → `crystal_bonus(depth)`) scales `h.spell_hit` and `ScalesWithPower` primary effects multiplicatively in simulation.
+  - **Standing ground** (`StandingGroundProfile`) zones cover nearby pack members in
     proportion to `near(ZoneRadius + r)` for physical crossing dwell `(ZoneRadius + r) / speed * (0.5 + zone_presence * duration)`,
-    applying either the spell's status-only dose without double-counting the direct hit or direct ticks (`Tremor`).
+    applying either the spell's status-only dose without double-counting the direct hit (*Fireball*, *Flash Freeze*) or direct ticks (*Tremor*).
   - **Its crowd control:** the monster-seconds of attacks a freeze, chill or push stops, each worth `stall_worth(n)` =
     2h/(n + 1) focus hits on a pack of n (h = the missiles' hits a second). Measured in the combat harness by the hits
     a pack of three lands on an untouchable hero, with and without the effect (the `crowd_control` scenario, read by
@@ -292,20 +291,9 @@ through a standard monster's armor, with the crowd a swing strikes).
     weak to it (a design rule, unmeasured). The simulator plays only gatekeepers' resistances, so it does not see
     this premium.
 
-  Spells use three mana cost bands (`MAGIC["bands"]`) against the expected Mage's pool: **Tempo** (~26–30% across
-  all tiers), **Control** (50% ceiling), and **Signature** (≤ 45 mana at Tier 1, scaling to 60–75% at Tiers 2–5). `derive` builds every spell's levels from one base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at
-  level 1, past the 6 m where shooters and casters stand, and 12 m at level 5, the edge of the default view; each
-  effect's dose and `ZoneDurationByLevel` grow a fifth of level 1's per level; a cast is worth its band share, and its hit fills
-  what the effect and the mark leave, never smaller than the level before's nor than one step (a definition rejects a zero hit). An extra wave, target or hop comes only
-  where the band ceiling affords it at that size (at most one `count` series per spell). Brimstone keeps its authored six waves and derives `TargetsByLevel`, while Fireball and Ice Lance cap `TargetsByLevel` at 2. At least half a cast's worth is damage: where the effect and
-  the mark would take more, the dose gives way (no lower than the level before's), not the damage. *Arcane Ward* is a defense and keeps its whole dose. `audit` splits each cast's worth into damage, effect and
-  mark, prices it on one standard monster and on a gatekeeper, and notes levels that keep less than half their pack
-  worth (aimed spells) or 40% (area spells, mark included).
-  - **The off hand** is an item choice of the hero build, not a class flag: `model.hero("knight/frost_ward")` holds
-    that spell's wand in the off hand, `knight/shield` a shield and `knight/` nothing. Support spells cost what they
-    are worth, like every spell, and an off-hand wand's spell scales off a wand's hit for the hero's tier.
-    `simulate.py offhand --cls knight` compares a class's realm cost with each support spell's wand, a shield and
-    nothing.
+  Spells use **Tempo** (26%→50% across Tiers 1–5) and **Control** (`damage_band = (0.15, 0.22)`, up to 50% total cost) mana bands against the expected Mage's pool (`MAGIC["bands"]`, `MAGIC["damage_band"]`), with `MAGIC["burn"] = 0.70` and `MAGIC["chill"] = 0.30` (subtracting overlapping freeze seconds so `freeze` and `chill` do not double-count). `derive` builds every spell's levels from one base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: area reach follows `AreaRadiusByLevel` (constant `10 m` on *Flash Freeze* and *Tremor* via fixed reach exceptions); each effect grows from its `start_level` (`2` for T2-unlocked *Flash Freeze* freeze and *Tremor* stagger) and gives way in priority order while bounded by `SPELL_RULES["max_dose"]` caps (`push=5.5`, `freeze=5.0`, `chill=8.0`, `stagger=60.0`); on Control spells, effects grow up to those caps (skipping zero-marginal-worth saturation jumps) to keep damage within the 15–22% ceiling (or damage exceeds the ceiling only once active effects saturate). An extra wave or target comes only where the band ceiling affords it at that size (at most one `count` series per spell). `audit` splits each cast's worth into damage, effect and mark, and verifies gatekeeper fights using the actual element's spell (*Fireball*, *Chain Lightning*, *Flash Freeze*, or *Tremor*).
+  - **The off hand** is an item choice of the hero build, not a class flag: `model.hero("knight/shield")` holds a shield and `knight/` nothing. Attack crystals cost what they are worth, like every spell, and an off-hand wand's spell scales off a wand's hit for the hero's tier.
+    `simulate.py offhand --cls knight` compares a class's realm cost with a wand, a shield and nothing.
 - <a id="vulnerable"></a>**Vulnerable** (`VULNERABLE`): a mark, a freeze, a stagger, a rear hit or an unaware target
   makes every hit land `damage` (1.5×) harder, ticks included, never twice ([combat system](combat-system.md#facing-and-sneak-attacks)).
   Hero area spells author the mark as a Vulnerable entry of 4 s. The simulator makes what its casts' effects reach,

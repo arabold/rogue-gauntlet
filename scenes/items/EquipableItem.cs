@@ -101,16 +101,19 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// </summary>
 	[Export] public Array<RolledAffix> Affixes { get; set => SetValue(ref field, value); } = [];
 
+	/// <summary>The lowercase quality word for Magic/Rare items, else empty or null.</summary>
+	public static string QualityWordFor(ItemQuality quality) => quality switch
+	{
+		ItemQuality.Magic => "magic",
+		ItemQuality.Rare => "rare",
+		_ => null,
+	};
+
 	/// <summary>
 	/// The lowercase quality word that leads unidentified names: the Poor or Superior adjective, "magic" or "rare"; "" for
 	/// Normal.
 	/// </summary>
-	public string QualityWord => Quality switch
-	{
-		ItemQuality.Magic => "magic",
-		ItemQuality.Rare => "rare",
-		_ => QualityAdjective,
-	};
+	public string QualityWord => QualityWordFor(Quality) ?? QualityAdjective;
 
 	/// <summary>
 	/// The stats the item grants once identified: its intrinsic stats, then its rolled affixes as it grants them

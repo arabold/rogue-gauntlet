@@ -297,7 +297,7 @@ public partial class EnemyDefenseTest
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
-		var monster = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene);
+		var monster = TestFactories.SpawnHarnessMonster(harness, "res://scenes/enemies/orc/orc_spearman.tscn");
 		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/longsword.tres")).IsTrue();
 		monster.DefenseController.Mode = EnemyDefenseMode.Dodge;
 		float initialHp = monster.HealthComponent.CurrentHealth;

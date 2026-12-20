@@ -7,82 +7,93 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Spells as hidden types: a crystal, and a wand or staff holding one, read only the spell's element until the run learns
-/// it, which wielding the weapon or socketing the crystal teaches at once. Dropped crystals may carry a hidden curse,
-/// which passes into the weapon they are socketed into and holds it until Remove Curse.
+/// Crystal identity, rarity and curses: spells on crystals and wands read immediately from pickup, rolled crystals draw
+/// only from {Normal, Magic, Rare} with hidden curses, socketing preserves crystal quality on eject and upgrades same-element
+/// crystals, and curses transfer to the socketed weapon until Remove Curse.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class HiddenSpellTest
 {
 	private const string WandPath = "res://scenes/items/weapons/wand.tres";
 	private const string FireballCrystalPath = "res://scenes/items/crystals/crystal_fireball.tres";
-	private const string IceLanceCrystalPath = "res://scenes/items/crystals/crystal_ice_lance.tres";
-	private const string GustCrystalPath = "res://scenes/items/crystals/crystal_gust.tres";
+	private const string FlashFreezeCrystalPath = "res://scenes/items/crystals/crystal_frost_nova.tres";
+	private const string ChainLightningCrystalPath = "res://scenes/items/crystals/crystal_chain_lightning.tres";
 
 	[TestCase]
-	public void UnknownSpellsReadAsTheirElementUntilTheRunLearnsThem()
+	public void CrystalSpellsAndRarityNamesShowImmediatelyOnPickup()
 	{
 		var service = new IdentificationService();
 		service.Initialize(42);
 		var wand = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(WandPath));
 		var fireball = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(FireballCrystalPath));
-		var iceLance = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(IceLanceCrystalPath));
+		var rareFrost = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(FlashFreezeCrystalPath));
+		rareFrost.Quality = ItemQuality.Rare;
+		var cursedMagic = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(FireballCrystalPath));
+		cursedMagic.Quality = ItemQuality.Magic;
+		cursedMagic.CursePenalty = [new StatModifier { Stat = StatType.Intelligence, Value = -2 }];
+		cursedMagic.RevealCurseStatus();
 
-		AssertString(ItemIdentity.ComposeDisplayName(wand, service)).IsEqual("Wand of Unknown Fire Magic");
-		AssertString(ItemIdentity.ComposeDisplayName(fireball, service)).IsEqual("Crystal of Unknown Fire Magic");
-		AssertString(ItemIdentity.ComposeDisplayName(iceLance, service)).IsEqual("Crystal of Unknown Water Magic");
-		AssertBool(ItemIdentity.IsSpellKnown(wand, service)).IsFalse();
-
-		// Learning a spell names every crystal and weapon carrying it, and no other.
-		service.Identify(fireball.TypeId);
 		AssertString(ItemIdentity.ComposeDisplayName(wand, service)).IsEqual("Wand of Fireball");
 		AssertString(ItemIdentity.ComposeDisplayName(fireball, service)).IsEqual("Crystal of Fireball");
-		AssertString(ItemIdentity.ComposeDisplayName(iceLance, service)).IsEqual("Crystal of Unknown Water Magic");
+		AssertString(ItemIdentity.ComposeDisplayName(rareFrost, service)).IsEqual("Rare Crystal of Flash Freeze");
+		AssertString(ItemIdentity.ComposeDisplayName(cursedMagic, service)).IsEqual("Cursed Magic Crystal of Fireball");
 	}
 
 	[TestCase]
-	public void DroppedCrystalsMayCarryAHiddenCurseThatSavesWithThem()
+	public void DroppedCrystalsRollAllowedQualitiesAndHiddenCursesAndRoundTripThroughSaves()
 	{
 		var policy = TestFactories.Load<ItemCreationPolicy>("res://scenes/items/dungeon_item_policy.tres");
-		Item definition = TestFactories.Load<Item>(GustCrystalPath);
-		var place = TestFactories.Place(6);
-		var dropped = Enumerable.Range(1, 40)
+		Item definition = TestFactories.Load<Item>(ChainLightningCrystalPath);
+		var place = TestFactories.Place(20);
+		var dropped = Enumerable.Range(1, 80)
 			.Select(seed => (SpellCrystal)ItemFactory.Create(definition, policy, place, new RandomNumberGenerator { Seed = (ulong)seed }))
 			.ToArray();
 
+		AssertBool(dropped.All(c => SpellCrystal.IsAllowedQuality(c.Quality))).IsTrue();
+		AssertBool(dropped.Any(c => c.Quality == ItemQuality.Normal)
+			&& dropped.Any(c => c.Quality == ItemQuality.Magic)
+			&& dropped.Any(c => c.Quality == ItemQuality.Rare)).IsTrue();
 		AssertBool(dropped.Any(crystal => crystal.IsCursed) && dropped.Any(crystal => !crystal.IsCursed)).IsTrue();
 		AssertBool(dropped.All(crystal => !crystal.CurseStatusKnown)).IsTrue();
-		var fixedCrystal = (SpellCrystal)ItemFactory.Create(definition);
-		AssertBool(!fixedCrystal.IsCursed && fixedCrystal.CurseStatusKnown).IsTrue();
 
-		SpellCrystal cursed = dropped.First(crystal => crystal.IsCursed);
-		var restored = (SpellCrystal)ItemSaveCodec.Restore(ItemSaveCodec.Capture(cursed, 1));
+		var fixedCrystal = (SpellCrystal)ItemFactory.Create(definition);
+		AssertBool(!fixedCrystal.IsCursed && fixedCrystal.CurseStatusKnown && fixedCrystal.Quality == ItemQuality.Normal).IsTrue();
+
+		SpellCrystal cursedRare = dropped.First(crystal => crystal.IsCursed && crystal.Quality >= ItemQuality.Magic);
+		var restored = (SpellCrystal)ItemSaveCodec.Restore(ItemSaveCodec.Capture(cursedRare, 1));
 		AssertBool(restored.IsCursed && !restored.CurseStatusKnown).IsTrue();
+		AssertObject(restored.Quality).IsEqual(cursedRare.Quality);
 		AssertArray(restored.CurseModifiers.Select(modifier => (modifier.Stat, modifier.Value)).ToArray())
-			.IsEqual(cursed.CurseModifiers.Select(modifier => (modifier.Stat, modifier.Value)).ToArray());
+			.IsEqual(cursedRare.CurseModifiers.Select(modifier => (modifier.Stat, modifier.Value)).ToArray());
 	}
 
 	[TestCase]
-	public async Task WieldingAWandOrSocketingACrystalTeachesItsSpell()
+	public async Task SocketingPreservesCrystalQualityOnEjectAndAllowsSameElementUpgrades()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var player = (await TestFactories.SettleCombatHarness(runner)).Player;
-		GameSession.Instance.StartUnsavedRun(91);
-		var knowledge = GameSession.Instance.Run.Identification;
 		var wand = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(WandPath));
 		InventoryItemSlot wandSlot = Pack(player, wand);
-		var iceLance = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(IceLanceCrystalPath));
-		InventoryItemSlot crystalSlot = Pack(player, iceLance);
-		AssertBool(ItemIdentity.IsSpellKnown(wand, knowledge) || ItemIdentity.IsSpellKnown(iceLance, knowledge)).IsFalse();
-
 		player.Inventory.Equip(wandSlot, EquipmentSlot.WeaponHand);
-		AssertString(ItemIdentity.ComposeDisplayName(wand, knowledge)).IsEqual("Wand of Fireball");
 
-		AssertObject(player.InventoryController.TryLoad(crystalSlot).Failure).IsEqual(ItemFailure.None);
-		AssertBool(ItemIdentity.IsSpellKnown(iceLance, knowledge)).IsTrue();
-		AssertString(ItemIdentity.ComposeDisplayName(wand, knowledge)).IsEqual("Wand of Ice Lances");
-		// The crystal that came out is the Fireball the run already knows.
-		AssertString(ItemIdentity.ComposeDisplayName(crystalSlot.Item, knowledge)).IsEqual("Crystal of Fireball");
+		// Upgrade Fireball Normal -> Magic -> Rare and verify previous crystal quality ejects cleanly.
+		var rareFireball = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(FireballCrystalPath));
+		rareFireball.Quality = ItemQuality.Rare;
+		InventoryItemSlot rareSlot = Pack(player, rareFireball);
+
+		AssertObject(player.InventoryController.TryLoad(rareSlot).Failure).IsEqual(ItemFailure.None);
+		AssertObject(wand.CrystalQuality).IsEqual(ItemQuality.Rare);
+		AssertFloat(wand.CrystalPowerScale).IsEqualApprox(1.30f, 0.001f);
+		AssertObject(((SpellCrystal)rareSlot.Item).Quality).IsEqual(ItemQuality.Normal);
+
+		var frostCrystal = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(FlashFreezeCrystalPath));
+		InventoryItemSlot frostSlot = Pack(player, frostCrystal);
+		AssertObject(player.InventoryController.TryLoad(frostSlot).Failure).IsEqual(ItemFailure.None);
+		AssertString(wand.BoundSpell.DisplayName).IsEqual("Flash Freeze");
+		AssertObject(wand.CrystalQuality).IsEqual(ItemQuality.Normal);
+		var ejectedRare = (SpellCrystal)frostSlot.Item;
+		AssertString(ejectedRare.Spell.DisplayName).IsEqual("Fireball");
+		AssertObject(ejectedRare.Quality).IsEqual(ItemQuality.Rare);
 	}
 
 	[TestCase]
@@ -94,8 +105,8 @@ public partial class HiddenSpellTest
 		var wand = (MagicStaff)ItemFactory.Create(TestFactories.Load<Item>(WandPath));
 		InventoryItemSlot wandSlot = Pack(player, wand);
 		player.Inventory.Equip(wandSlot, EquipmentSlot.WeaponHand);
-		var cursed = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(IceLanceCrystalPath));
-		LootRoller.RollCurse(cursed, TestFactories.Place(8), new RandomNumberGenerator { Seed = 3 }, policy, cursed: true);
+		var cursed = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(FlashFreezeCrystalPath));
+		LootRoller.RollCrystal(cursed, TestFactories.Place(8), new RandomNumberGenerator { Seed = 3 }, policy, ItemQuality.Normal, cursed: true);
 		InventoryItemSlot cursedSlot = Pack(player, cursed);
 
 		// Socketing it curses the wand, known at once; the crystal that comes out is clean.
@@ -105,23 +116,25 @@ public partial class HiddenSpellTest
 		AssertString(ItemIdentity.ResolveDisplayName(wand)).StartsWith("Cursed Wand");
 
 		// The wand now keeps its crystal and stays in hand.
-		InventoryItemSlot gustSlot = Pack(player, ItemFactory.Create(TestFactories.Load<Item>(GustCrystalPath)));
-		AssertObject(player.InventoryController.TryLoad(gustSlot).Failure).IsEqual(ItemFailure.Cursed);
+		InventoryItemSlot airSlot = Pack(player, ItemFactory.Create(TestFactories.Load<Item>(ChainLightningCrystalPath)));
+		AssertObject(player.InventoryController.TryLoad(airSlot).Failure).IsEqual(ItemFailure.Cursed);
 		AssertObject(player.Inventory.Unequip(wandSlot).Failure).IsEqual(ItemFailure.Cursed);
 
 		var removeCurse = new RemoveCurseScrollEffect();
 		AssertBool(removeCurse.IsValidTarget(player, wandSlot)).IsTrue();
 		removeCurse.ApplyToTarget(player, wandSlot);
 		AssertBool(wand.IsCursed).IsFalse();
-		AssertBool(player.InventoryController.TryLoad(gustSlot).Success).IsTrue();
+		AssertBool(player.InventoryController.TryLoad(airSlot).Success).IsTrue();
 
-		// A cursed crystal in the pack takes the scroll too, and so does one not yet known to be clean.
+		// A cursed crystal in the pack takes the scroll too, and so does one whose curse status is unknown.
 		var another = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(FireballCrystalPath));
-		LootRoller.RollCurse(another, TestFactories.Place(8), new RandomNumberGenerator { Seed = 4 }, policy, cursed: true);
+		LootRoller.RollCrystal(another, TestFactories.Place(8), new RandomNumberGenerator { Seed = 4 }, policy, ItemQuality.Normal, cursed: true);
 		InventoryItemSlot anotherSlot = Pack(player, another);
+		AssertBool(ItemIdentity.IsFullyIdentified(another)).IsFalse();
 		AssertBool(removeCurse.IsValidTarget(player, anotherSlot)).IsTrue();
 		removeCurse.ApplyToTarget(player, anotherSlot);
 		AssertBool(!another.IsCursed && another.CurseStatusKnown).IsTrue();
+		AssertBool(ItemIdentity.IsFullyIdentified(another)).IsTrue();
 		AssertBool(removeCurse.IsValidTarget(player, anotherSlot)).IsFalse();
 	}
 

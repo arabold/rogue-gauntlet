@@ -246,8 +246,8 @@ public class InventoryEquipSlotTest
 
 			// A crossbow fills both hands, so only the main hand shows its bolts: none yet. A crystal has nothing to go into.
 			Wield(Carry(player, "res://scenes/items/weapons/crossbow.tres"), EquipmentSlot.WeaponHand);
-			Item iceLance = Carry(player, "res://scenes/items/crystals/crystal_ice_lance.tres");
-			AssertObject(player.InventoryController.TryLoad(Entry(player, iceLance)).Failure).IsEqual(ItemFailure.NoFittingWeapon);
+			Item flashFreeze = Carry(player, "res://scenes/items/crystals/crystal_frost_nova.tres");
+			AssertObject(player.InventoryController.TryLoad(Entry(player, flashFreeze)).Failure).IsEqual(ItemFailure.NoFittingWeapon);
 			ItemSlotPanel Panel(Item item) => gear.List.Panels.Single(p => p.Slot?.Item == item);
 			AssertBool(inventory.TryAdd(TestFactories.Load<Item>("res://scenes/items/bolts/bolt_fire.tres"), 7).Success).IsTrue();
 			InventoryItemSlot fire = inventory.Items.Last();
@@ -267,10 +267,10 @@ public class InventoryEquipSlotTest
 			var off = (MagicStaff)Carry(player, wand);
 			Wield(main, EquipmentSlot.WeaponHand);
 			Wield(off, EquipmentSlot.ShieldHand);
-			Panel(iceLance).FocusSlot();
+			Panel(flashFreeze).FocusSlot();
 			AssertArray(Offers()).ContainsExactly("Main Hand", "Off Hand", "Drop");
 			gear.Invoke("menu_alternate");
-			AssertString(off.BoundSpell.DisplayName).IsEqual("Ice Lance");
+			AssertString(off.BoundSpell.DisplayName).IsEqual("Flash Freeze");
 			AssertString(main.BoundSpell.DisplayName).IsEqual("Fireball");
 		}
 		finally

@@ -50,12 +50,12 @@ public partial class HealthOverTime : LastingEffect
 		else if (loss < 0 && activation.Target?.Health is { IsDead: false } health) health.Heal(-loss);
 	}
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1)
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f)
 	{
 		float loss = LossPerSecond(hit.Average);
 		if (loss < 0) return $"{Verb("Heals")} {SpellLevels.Points(-loss)} a second for {AmountAt(level):0.#} s";
 		// The verb follows what it is, not whether the hit is known: a burn burns, with or without a weapon behind it.
-		string verb = ForSeconds(HitShare > 0 ? "Burns" : "Poisons", level);
+		string verb = ForSeconds(HitShare > 0 ? "Burns" : "Poisons", level, powerScale);
 		return HitShare > 0 && hit.Average <= 0
 			? $"{verb}: {HitShare:P0} of the hit a second"
 			: $"{verb}: {SpellLevels.Points(loss)} damage a second";

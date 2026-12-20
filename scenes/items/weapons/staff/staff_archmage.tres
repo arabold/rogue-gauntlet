@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MagicStaff" format=3 uid="uid://cixwwigtbecux"]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_x2ovl"]
-[ext_resource type="Resource" uid="uid://bn62xktukfd52" path="res://scenes/items/crystals/crystal_whirlwind.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://d068dd3f2iyfg" path="res://scenes/items/crystals/crystal_chain_lightning.tres" id="crystal"]
 [ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/staff_missiles.tres" id="missiles"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/staff/staff_archmage.tscn" id="model"]

@@ -62,7 +62,7 @@ public static class ItemFactory
 		}
 		if (item is SpellCrystal crystal && rollsEquipment)
 		{
-			LootRoller.RollCurse(crystal, place, rng, policy);
+			LootRoller.RollCrystal(crystal, place, rng, policy);
 		}
 		if (item is FoodItem food)
 		{

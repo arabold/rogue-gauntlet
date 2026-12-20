@@ -324,7 +324,7 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 			reaction = ReactToHit(contact, poiseDamage, finalDamage, pushes && !lethal);
 		else if (pushes && !lethal)
 			MovementComponent?.PushForced(contact.IncomingDirection, contact.ForcedPush);
-		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random);
+		if (!isDefended && !lethal) ApplyEffects(contact, attackerFaction, random, finalDamage);
 
 		return isDefended ? Complete(defenseEval.Outcome, finalDamage) : Complete(DamageOutcome.Damaged, finalDamage);
 	}
@@ -335,10 +335,11 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 	/// can resist it outright. Lasting ones belong to the defender, lit by the contact's hit and credited to its
 	/// attacker, so they outlive the spell or blow that set them.
 	/// </summary>
-	private void ApplyEffects(in DamageContext contact, DamageSourceFlags attackerFaction, RandomNumberGenerator random)
+	private void ApplyEffects(in DamageContext contact, DamageSourceFlags attackerFaction, RandomNumberGenerator random, float finalDamage)
 	{
 		if (Buffs == null || contact.Payload.IsEmpty) return;
-		var context = new EffectContext(contact.Payload.Level, contact.Amount, contact.OwnerNode, attackerFaction, random);
+		var context = new EffectContext(contact.Payload.Level, contact.Amount, contact.OwnerNode, attackerFaction, random,
+			PowerScale: contact.Payload.EffectScale, Dealt: finalDamage);
 		Effect.ApplyDosed(Buffs.Target, this, in context, contact.Payload.Effects, contact.Element, contact.ExecutionId);
 	}
 

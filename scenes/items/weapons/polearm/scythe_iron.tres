@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://27my2espg04y"]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_ntow1"]
-[ext_resource type="Resource" uid="uid://baljajeipjrbr" path="res://scenes/attacks/melee_profiles/slash_2h.tres" id="melee_contact"]
+[ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/polearm_chop.tres" id="melee_contact"]
 [ext_resource type="Resource" uid="uid://dk01x8bvtbjs1" path="res://scenes/attacks/combos/sword_2h.tres" id="primary_combo"]
 [ext_resource type="Resource" uid="uid://bjx8v7kbt2xw1" path="res://scenes/items/quality/tables/metal_weapon.tres" id="roll_table"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/polearm/scythe_iron.tscn" id="scene"]

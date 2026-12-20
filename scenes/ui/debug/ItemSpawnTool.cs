@@ -157,11 +157,16 @@ public partial class ItemSpawnTool : DebugTool
 		}
 		if (item is MagicStaff staff && crystal != null)
 		{
-			staff.Crystal = crystal;
+			staff.Crystal = crystal.Definition;
+			staff.CrystalQuality = crystal.Quality;
 		}
-		if (item is SpellCrystal spawnedCrystal && cursed && CreationPolicy != null && Menu?.DebugWorld?.Place is { } crystalPlace)
+		if (item is SpellCrystal spawnedCrystal)
 		{
-			LootRoller.RollCurse(spawnedCrystal, crystalPlace, rng, CreationPolicy, cursed: true);
+			ItemQuality? forcedQuality = quality is { } q && SpellCrystal.IsAllowedQuality(q) ? q : null;
+			if (CreationPolicy?.QualityLadder != null && Menu?.DebugWorld?.Place is { } crystalPlace)
+				LootRoller.RollCrystal(spawnedCrystal, crystalPlace, rng, CreationPolicy, forcedQuality ?? ItemQuality.Normal, cursed);
+			else if (forcedQuality is { } fq)
+				spawnedCrystal.Quality = fq;
 		}
 		return item;
 	}

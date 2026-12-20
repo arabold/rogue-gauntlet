@@ -1,6 +1,6 @@
 [
   {"Frame": 0, "Command": "equip", "Path": "res://scenes/items/weapons/wand.tres"},
-  {"Frame": 0, "Command": "spell", "Path": "res://scenes/magic/spells/gust.tres"},
+  {"Frame": 0, "Command": "spell", "Path": "res://scenes/magic/spells/frost_nova.tres"},
   {"Frame": 0, "Command": "hero_invulnerable", "Value": 1},
   {"Frame": 0, "Command": "automation", "Value": 1},
   {"Frame": 0, "Command": "count", "Value": 3},

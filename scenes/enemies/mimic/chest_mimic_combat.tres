@@ -9,7 +9,12 @@
 [ext_resource type="Resource" path="res://scenes/enemies/mimic/chest_mimic_lash.tres" id="lash_contact"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
+
+[sub_resource type="Resource" id="lash_pull"]
+script = ExtResource("push_effect")
+Metres = -2.0
 
 [sub_resource type="Resource" id="bite_attack"]
 script = ExtResource("attack")
@@ -34,6 +39,7 @@ MaximumRange = 2.1
 [sub_resource type="Resource" id="lash_attack"]
 script = ExtResource("attack")
 MeleeContact = ExtResource("lash_contact")
+Effects = [SubResource("lash_pull")]
 Commit = 0.5
 HitStopDuration = 0.04
 FacingLockLead = 0.12

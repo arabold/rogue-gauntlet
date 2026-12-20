@@ -16,12 +16,23 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 	/// <summary>Seconds between consecutive waves when <see cref="WavesByLevel"/> exceeds 1.</summary>
 	[Export(PropertyHint.Range, "0.05,2,0.01")] public float WaveInterval { get; set; } = .45f;
 
+	/// <summary>Lead delay added before each fall so <see cref="LandingMarkerScene"/> has time to warn on the floor.</summary>
+	[Export(PropertyHint.Range, "0,5,0.05,suffix:s")] public float LeadTime { get; set; }
+
+	/// <summary>Optional <see cref="StrikeLandingMarker"/> scene spawned at each non-cosmetic strike point.</summary>
+	[Export] public PackedScene LandingMarkerScene { get; set; }
+
+	/// <summary>When false, standing ground spawns under each strike landing spot instead of the caster origin.</summary>
+	[Export] public bool GroundAtCastOrigin { get; set; } = true;
+
 	public override bool IsArea => true;
 	public override bool Splashes => true;
-	public override bool SpawnsGroundAtCastOrigin => true;
+	public override bool SpawnsGroundAtCastOrigin => GroundAtCastOrigin;
+	public override bool MarksLandingSpots => LandingMarkerScene != null;
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public override bool CanShow(Node visual) => visual is IFallingStrikeVisual { CanFall: true };
-	public override bool IsValidLevel(int level) => SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, level - 1);
+	public override bool IsValidLevel(int level) => SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, level - 1)
+		&& float.IsFinite(LeadTime) && LeadTime >= 0;
 	public override IEnumerable<string> DescribeLevel(int level) => WavesAt(level) is > 1 and var waves ? [$"{waves} waves"] : [];
 
 	public override void Release(TargetedVolley volley)
@@ -33,16 +44,23 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 		for (int wave = 0; wave < waves; wave++)
 		{
 			float waveDelay = wave * WaveInterval;
+			float strikeDelay = waveDelay + LeadTime;
 			GenerationRandom.Shuffle(candidates, volley.Cast.Random);
 			for (int i = 0; i < count; i++)
 			{
 				Node3D target = i < candidates.Count ? candidates[i] : null;
 				Vector3 position = target?.GlobalPosition ?? volley.ClearSpot(cosmetic);
-				volley.ScheduleStrike(position, Drop(volley, volley.VisualScene, position, i, waveDelay, wave, cosmetic: false));
+				double impact = Drop(volley, volley.VisualScene, position, i, strikeDelay, wave, cosmetic: false);
+				volley.ScheduleStrike(position, impact);
+				if (LandingMarkerScene != null)
+				{
+					var marker = ScenePool.Spawn<StrikeLandingMarker>(LandingMarkerScene, volley.Group);
+					marker.Show(position, volley.Definition.HitRadius, waveDelay, Mathf.Max(0.1f, (float)impact - waveDelay));
+				}
 			}
 			if (volley.DebrisScene != null)
 				for (int i = 0; i < debrisPerWave; i++)
-					Drop(volley, volley.DebrisScene, volley.ClearSpot(cosmetic), count + i, waveDelay, wave, cosmetic: true);
+					Drop(volley, volley.DebrisScene, volley.ClearSpot(cosmetic), count + i, strikeDelay, wave, cosmetic: true);
 		}
 	}
 

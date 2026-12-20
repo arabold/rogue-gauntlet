@@ -50,14 +50,14 @@ public partial class SpellDefinition : Resource
 	/// the spell scene says a cast with <paramref name="hit"/> does, which a null hit (unknown stats) leaves out. The
 	/// scene is instantiated briefly, outside the tree, to read its definition.
 	/// </summary>
-	public List<string> Describe(int level, AttackStats? hit)
+	public List<string> Describe(int level, AttackStats? hit, float effectScale = 1f)
 	{
 		List<string> lines = [$"{DisplayName} (Level {level})"];
 		if (!IsValidLevel(level)) return lines;
 		lines.Add($"{ManaCost(level):0} mana per cast");
 		if (hit is { } known && Instantiate() is { } spell)
 		{
-			lines.AddRange(spell.DescribeLevel(new SpellPower(level, known)));
+			lines.AddRange(spell.DescribeLevel(new SpellPower(level, known, EffectScale: effectScale)));
 			((Node)spell).Free();
 		}
 		return lines;

@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/fire/MeteorStrikeVisual.cs" id="adapter"]
+[ext_resource type="Script" path="res://scenes/magic/fire/FallingMeteorVisual.cs" id="meteor_visual"]
+[ext_resource type="Script" uid="uid://bxjgs18xooi7w" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
+[ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
+[ext_resource type="PackedScene" uid="uid://csdvav1wlsbdv" path="res://scenes/magic/fireball/fireball_impact.tscn" id="impact"]
+
+[sub_resource type="StandardMaterial3D" id="rock_mat"]
+albedo_color = Color(0.28, 0.11, 0.06, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1.0, 0.36, 0.08, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="SphereMesh" id="rock_mesh"]
+material = SubResource("rock_mat")
+radius = 0.42
+height = 0.84
+radial_segments = 10
+rings = 6
+
+[node name="MeteorStrikeVisual" type="Node3D" node_paths=PackedStringArray("Meteor")]
+script = ExtResource("adapter")
+Meteor = NodePath("FallingMeteorVisual")
+
+[node name="Timeline" type="Node" parent="."]
+script = ExtResource("timeline")
+Duration = 0.85
+FadeIn = 0.06
+FadeOutStart = 0.35
+
+[node name="Fall" type="Node" parent="." node_paths=PackedStringArray("Timeline", "Body")]
+script = ExtResource("fall")
+Timeline = NodePath("../Timeline")
+Body = NodePath("../Meteor")
+Start = Vector3(-1.2, 8, 0)
+End = Vector3(0, 0.5, 0)
+HideOnImpact = true
+
+[node name="Meteor" type="Node3D" parent="."]
+
+[node name="Rock" type="MeshInstance3D" parent="Meteor"]
+layers = 256
+cast_shadow = 0
+mesh = SubResource("rock_mesh")
+
+[node name="FallingMeteorVisual" type="Node" parent="." node_paths=PackedStringArray("Timeline", "VisualRoot", "Meteor", "Fall", "Rock")]
+script = ExtResource("meteor_visual")
+Timeline = NodePath("../Timeline")
+VisualRoot = NodePath("..")
+Meteor = NodePath("../Meteor")
+Fall = NodePath("../Fall")
+Rock = NodePath("../Meteor/Rock")
+LandingImpact = ExtResource("impact")

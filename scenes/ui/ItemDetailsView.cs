@@ -89,12 +89,11 @@ public partial class ItemDetailsView : VBoxContainer
 			AddLine($"{SpeedName(weapon.PerformDuration)} · {(weapon.IsTwoHanded ? "Two-handed" : "One-handed")}");
 		}
 		AddRequirementLines(equipable, viewer);
-		// A known spell whose title is another phrase (Fire Rings for Ring of Fire) names it; an unknown one
-		// shows nothing more than the name's "of Unknown Fire Magic".
-		if (equipable is MagicStaff { BoundSpell: { } spell } staff && ItemIdentity.IsSpellKnown(staff)
-			&& !ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
+		if (equipable is MagicStaff { BoundSpell: { } spell } staff)
 		{
-			AddLine(spell.DisplayName, GamePalette.ManaText);
+			if (!ItemIdentity.ResolveDisplayName(item).Contains(spell.DisplayName))
+				AddLine(spell.DisplayName, GamePalette.ManaText);
+			AddCrystalPowerLine(staff.CrystalQuality, "crystal spell power");
 		}
 		if (known) AddModifierLines(equipable.AffixModifiers);
 		AddCurseLines(equipable);
@@ -106,6 +105,13 @@ public partial class ItemDetailsView : VBoxContainer
 		if (!item.CurseStatusKnown) return;
 		AddLine(item.IsCursed ? "Cursed" : "Uncursed", item.IsCursed ? GamePalette.CursedText : GamePalette.UncursedText);
 		AddModifierLines(item.CurseModifiers, GamePalette.CursedText);
+	}
+
+	private void AddCrystalPowerLine(ItemQuality quality, string suffix)
+	{
+		if (quality == ItemQuality.Normal) return;
+		int percent = Mathf.RoundToInt((SpellCrystal.PowerScale(quality) - 1f) * 100f);
+		AddLine($"+{percent}% {suffix}", GamePalette.Quality(quality));
 	}
 
 	/// <summary>Group primary attack durations into readable bands around the default half-second swing.</summary>
@@ -162,21 +168,20 @@ public partial class ItemDetailsView : VBoxContainer
 	private void DescribeCrystal(SpellCrystal crystal, Player viewer, MagicStaff holder)
 	{
 		SpellDefinition spell = crystal.Spell;
+		ItemQuality shownQuality = holder != null ? holder.CrystalQuality : crystal.Quality;
+		float scale = SpellCrystal.PowerScale(shownQuality);
+		AddCrystalPowerLine(shownQuality, "spell power");
 		MagicStaff focus = holder ?? new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
 			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
-		if (!ItemIdentity.IsSpellKnown(crystal))
-		{
-			AddLine(SpellCrystal.UnknownSpellLine(spell.Element), GamePalette.ManaText);
-			AddLine("Socket it in a wielded wand or staff to learn it");
-		}
-		else if (focus == null)
+		if (focus == null)
 		{
 			AddLine(spell.DisplayName, GamePalette.ManaText);
 			AddLine("Socket it in a wielded wand or staff to cast it");
 		}
 		else
 		{
-			foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer))) AddLine(line, GamePalette.ManaText);
+			foreach (string line in spell.Describe(focus.SpellLevel, SpellHit(focus, viewer)?.Scaled(scale), scale))
+				AddLine(line, GamePalette.ManaText);
 			AddLine($"In your {ItemIdentity.ResolveDisplayName(focus)}");
 		}
 		AddCurseLines(crystal);

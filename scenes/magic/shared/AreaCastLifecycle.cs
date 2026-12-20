@@ -95,7 +95,7 @@ public sealed class AreaCastLifecycle
 	{
 		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
 		int waves = definition.WavesAt(level);
-		var payload = definition.PayloadAt(level);
+		var payload = power is { } spellPower ? definition.PayloadAt(in spellPower) : definition.PayloadAt(level);
 		for (int wave = 0; wave < waves; wave++)
 		{
 			var node = visualScene.Instantiate();

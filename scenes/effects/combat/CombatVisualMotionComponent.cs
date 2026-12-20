@@ -44,6 +44,7 @@ public partial class CombatVisualMotionComponent : Node
 		_baseline = VisualOffsetRoot.Position;
 		_baselineBasis = VisualOffsetRoot.Basis;
 		VisualOffsetRoot.Position = _baseline;
+		SetProcess(false);
 	}
 
 	public override void _Process(double delta)
@@ -117,6 +118,7 @@ public partial class CombatVisualMotionComponent : Node
 	{
 		_recoilRemaining = _joltRemaining = 0;
 		_offset = _recoil = Vector3.Zero;
+		SetProcess(false);
 		// Before _Ready no baseline is captured yet, and the root still holds its authored pose.
 		if (!IsNodeReady() || !GodotObject.IsInstanceValid(VisualOffsetRoot)) return;
 		VisualOffsetRoot.Position = _baseline;

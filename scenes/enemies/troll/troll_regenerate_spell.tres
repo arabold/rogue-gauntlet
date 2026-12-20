@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
+[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_1"]
+[ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_4"]
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="spell"]
+
+[sub_resource type="Resource" id="cast"]
+script = ExtResource("attack")
+AttackStyle = &"troll.regenerate"
+HitWindowStart = 1.8
+IsRanged = true
+
+[sub_resource type="Resource" id="buff"]
+script = ExtResource("fx_1")
+Points = 8.0
+Seconds = 5.0
+Name = "Regeneration"
+
+[sub_resource type="Resource" id="effect"]
+resource_name = "Regenerate"
+script = ExtResource("fx_4")
+Effects = [SubResource("buff")]
+
+[resource]
+script = ExtResource("spell")
+DisplayName = "Regenerate"
+SpellScene = ExtResource("scene")
+Effect = SubResource("effect")
+ManaCostByLevel = PackedFloat32Array(0)
+Cast = SubResource("cast")

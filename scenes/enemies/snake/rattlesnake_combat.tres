@@ -4,8 +4,6 @@
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Resource" path="res://scenes/enemies/snake/snake_contact.tres" id="contact"]
-[ext_resource type="Script" uid="uid://nvgw65nssort" path="res://scenes/enemies/actions/MonsterDashAction.cs" id="dash_action"]
-[ext_resource type="Script" uid="uid://rw0vbabu2n2y" path="res://scenes/combat/DashProfile.cs" id="dash_profile"]
 [ext_resource type="Script" uid="uid://b2ecrfjb74yc3" path="res://scenes/player/resources/StatModifier.cs" id="modifier"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="stat_change"]
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
@@ -53,17 +51,27 @@ MaxDamage = 7.0
 Cooldown = 1.9
 MaximumRange = 1.8
 
-[sub_resource type="Resource" id="lunge_dash"]
-script = ExtResource("dash_profile")
-Style = &"bite"
-WindUpDuration = 0.25
-Distance = 3.0
-TravelDuration = 0.35
+[sub_resource type="Resource" id="lunge_attack"]
+script = ExtResource("attack")
+MeleeContact = ExtResource("contact")
+Effects = [SubResource("sap")]
+PoiseDamage = 6.0
+Commit = 0.5
+HitStopDuration = 0.03
+FacingLockLead = 0.1
+WindUpTurnRate = 540.0
+TravelDistance = 3.0
+SuppressWarning = true
 
 [sub_resource type="Resource" id="lunge"]
 resource_name = "Lunge"
-script = ExtResource("dash_action")
-Dash = SubResource("lunge_dash")
+script = ExtResource("action")
+Attack = SubResource("lunge_attack")
+RiposteEligible = true
+Style = &"bite"
+Duration = 0.72
+MinDamage = 3.5
+MaxDamage = 7.0
 Cooldown = 2.2
 MinimumRange = 2.0
 MaximumRange = 4.5

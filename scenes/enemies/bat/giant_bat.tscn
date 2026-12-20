@@ -130,6 +130,9 @@ shape = SubResource("sphere_body")
 [node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
 
+[node name="AttackController" parent="." node_paths=PackedStringArray("Movement")]
+Movement = NodePath("../MovementComponent")
+
 [node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
 

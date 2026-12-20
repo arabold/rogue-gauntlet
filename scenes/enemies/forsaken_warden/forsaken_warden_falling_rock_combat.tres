@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="TargetedSpellDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://mkfa5dmxo11j" path="res://scenes/magic/shared/deliveries/FallingStrikeDelivery.cs" id="delivery_script"]
+[ext_resource type="Script" uid="uid://dfny560mlok7k" path="res://scenes/buffs/StaggerEffect.cs" id="fx_1"]
+[ext_resource type="PackedScene" path="res://scenes/combat/strike_landing_marker.tscn" id="marker"]
+[ext_resource type="Script" uid="uid://dkqqlc4h7sim8" path="res://scenes/magic/shared/TargetedSpellDefinition.cs" id="script"]
+
+[sub_resource type="Resource" id="delivery"]
+script = ExtResource("delivery_script")
+WavesByLevel = PackedInt32Array(1)
+LeadTime = 0.9
+LandingMarkerScene = ExtResource("marker")
+GroundAtCastOrigin = true
+
+[sub_resource type="Resource" id="stagger"]
+script = ExtResource("fx_1")
+Poise = 12.0
+
+[resource]
+script = ExtResource("script")
+Delivery = SubResource("delivery")
+TargetsByLevel = PackedInt32Array(1)
+DamageScaleByLevel = PackedFloat32Array(1)
+Radius = 16.0
+HitRadius = 2.2
+SpellName = "Falling Rock"
+Element = 2
+Effects = [SubResource("stagger")]

@@ -105,9 +105,13 @@ public class ItemCatalogTest
 			AssertBool(ResourceLoader.Exists(wrapperPath)).OverrideFailureMessage($"Missing wrapper {wrapperPath}").IsTrue();
 			int appearanceUses = appearanceModels.Count(path => path == wrapperPath);
 			bool definitionUse = definitionModels.Contains(wrapperPath);
-			AssertBool(appearanceUses == 1 ^ definitionUse)
-				.OverrideFailureMessage($"{wrapperPath}: {appearanceUses} appearances, definition model {definitionUse}").IsTrue();
-			AssertInt(appearanceUses).IsLessEqual(1);
+			// Arcane player crystals are temporarily retired; keep their exported model wrapper validated and intact.
+			if (wrapperPath != "res://scenes/items/crystals/crystal_arcane.tscn")
+			{
+				AssertBool(appearanceUses == 1 ^ definitionUse)
+					.OverrideFailureMessage($"{wrapperPath}: {appearanceUses} appearances, definition model {definitionUse}").IsTrue();
+				AssertInt(appearanceUses).IsLessEqual(1);
+			}
 
 			Node modelNode = TestFactories.Load<PackedScene>(wrapperPath).Instantiate();
 			AssertInt(modelNode.FindChildren("*", "MeshInstance3D", true, false).Count).IsGreater(0);

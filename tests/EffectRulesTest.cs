@@ -12,9 +12,8 @@ using static GdUnit4.Assertions;
 /// monster), Slowed halves movement while it lasts, an attribute potion raises its attribute for good without healing,
 /// every entry lands at its chance on a seeded stream, and an element's resistance scales its damage and its effects'
 /// doses. Freezes
-/// (<see cref="ActorFrozenStatusTest"/>), marks (<see cref="CombatPositioningTest"/>), pushes (<see cref="GustCombatTest"/>),
-/// cures (<see cref="StatusConditionTest"/>) and stat changes (<see cref="ActiveBuffTest"/>) have their own suites;
-/// the ward side of a burn is <see cref="MagicGuardSpellTest"/>.
+/// (<see cref="ActorFrozenStatusTest"/>), marks (<see cref="CombatPositioningTest"/>), pushes (<see cref="AreaDamageSpellTest"/>),
+/// cures (<see cref="StatusConditionTest"/>) and stat changes (<see cref="ActiveBuffTest"/>) have their own suites.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class EffectRulesTest

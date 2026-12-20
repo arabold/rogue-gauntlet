@@ -18,7 +18,7 @@ public sealed class TargetedVolley
 		Definition = spell.Definition; Level = power.Level; Shots = Definition.TargetsByLevel[Level - 1];
 		Visibility = AreaVisibility.Capture(cast.World, cast.Origin, Definition.Radius);
 		Hit = power.ResolveDamage(Definition.DamageScaleByLevel[Level - 1]);
-		Payload = Definition.PayloadAt(Level);
+		Payload = Definition.PayloadAt(in _power);
 	}
 
 	public AreaCastLifecycle.Cast Cast { get; }
@@ -70,14 +70,15 @@ public sealed class TargetedVolley
 	/// A strike on <paramref name="position"/> <paramref name="delay"/> seconds from now: the monster it lands on takes
 	/// the full hit and everyone in its splash their share.
 	/// </summary>
-	public void ScheduleStrike(Vector3 position, double delay) => _spell.Schedule(this, null, Cast.Origin, position, delay, strike: true);
+	public void ScheduleStrike(Vector3 position, double delay, float damageScale = 1f) =>
+		_spell.Schedule(this, null, Cast.Origin, position, delay, strike: true, damageScale);
 
 	/// <summary>
 	/// A focused hit on <paramref name="target"/>, travelling from <paramref name="from"/> to <paramref name="position"/>,
 	/// <paramref name="delay"/> seconds from now; it misses once the target has left the spell's hit radius of that point.
 	/// </summary>
-	public void ScheduleHit(Node3D target, Vector3 from, Vector3 position, double delay) =>
-		_spell.Schedule(this, target, from, position, delay, strike: false);
+	public void ScheduleHit(Node3D target, Vector3 from, Vector3 position, double delay, float damageScale = 1f) =>
+		_spell.Schedule(this, target, from, position, delay, strike: false, damageScale);
 
 	/// <summary>
 	/// The point <paramref name="distance"/> along <paramref name="direction"/>, or the farthest clear one within the spell's

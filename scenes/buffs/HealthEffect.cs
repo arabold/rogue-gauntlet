@@ -15,16 +15,34 @@ public partial class HealthEffect : Effect
 	[Export] public bool OfMaxHealth { get; set; }
 	/// <summary>The element a loss strikes with; None is physical.</summary>
 	[Export] public DamageElement Element { get; set; }
+	/// <summary>When true, heals the attacker (<see cref="EffectContext.Origin"/>) by <see cref="HitShare"/> of post-mitigation damage dealt.</summary>
+	[Export] public bool HealsAttacker { get; set; }
+	/// <summary>Share of <see cref="EffectContext.Dealt"/> healed by the attacker when <see cref="HealsAttacker"/> is enabled.</summary>
+	[Export(PropertyHint.Range, "0,2,0.01")] public float HitShare { get; set; }
 
 	public override float Amount => Points;
 
-	public override bool IsValid => base.IsValid && System.Enum.IsDefined(Element);
+	public override bool IsValid => base.IsValid && System.Enum.IsDefined(Element)
+		&& (!HealsAttacker || (float.IsFinite(HitShare) && HitShare > 0 && Points == 0));
 
 	protected override bool IsValidAmount(float amount) =>
-		float.IsFinite(amount) && amount != 0 && (!OfMaxHealth || Mathf.Abs(amount) <= 1);
+		HealsAttacker
+			? float.IsFinite(amount) && amount >= 0
+			: float.IsFinite(amount) && amount != 0 && (!OfMaxHealth || Mathf.Abs(amount) <= 1);
 
 	protected override bool Apply(IBuffTarget target, in EffectContext context)
 	{
+		if (HealsAttacker)
+		{
+			if (context.Dealt <= 0 || context.Origin is not IBuffTarget { Health: { IsDead: false } attackerHealth })
+				return false;
+			float before = attackerHealth.CurrentHealth;
+			attackerHealth.Heal(context.Dealt * HitShare * PowerFactor(context.PowerScale));
+			if (CombatTrace.Enabled)
+				CombatTrace.Write(context.Origin, "drain.healed", ("target", CombatTrace.Identity(target as Node)),
+					("damage", context.Dealt), ("healed", attackerHealth.CurrentHealth - before));
+			return true;
+		}
 		if (target.Health is not { IsDead: false } health) return false;
 		float points = AmountFor(in context) * (OfMaxHealth ? health.MaxHealth : 1);
 		if (points > 0) health.Heal(points);
@@ -32,14 +50,16 @@ public partial class HealthEffect : Effect
 		return true;
 	}
 
-	public override DamageElement DoseElement(DamageElement contact) => Element;
+	public override DamageElement DoseElement(DamageElement contact) => HealsAttacker ? DamageElement.None : Element;
 
-	/// <summary>A loss always acts; a gain only helps a hurt target.</summary>
+	/// <summary>Draining blows always act; otherwise a loss always acts and a gain only helps a hurt target.</summary>
 	public override bool IsUsefulOn(IBuffTarget target) =>
-		Points < 0 || target?.Health is { IsDead: false, Fraction: < 1 };
+		HealsAttacker || Points < 0 || target?.Health is { IsDead: false, Fraction: < 1 };
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1)
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f)
 	{
+		if (HealsAttacker)
+			return $"Heals the attacker for {HitShare * PowerFactor(powerScale):0%} of damage dealt";
 		float points = AmountAt(level);
 		string amount = OfMaxHealth ? $"{Mathf.Abs(points) * 100:0}% of maximum health" : $"{SpellLevels.Points(Mathf.Abs(points))}";
 		return points > 0 ? $"Heals {amount}" : $"Deals {amount} damage";

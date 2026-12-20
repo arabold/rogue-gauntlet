@@ -6,7 +6,7 @@ using Godot;
 /// affixes and crit raise the spell as they raise its missiles. Later stat or equipment changes never alter a released
 /// spell.
 /// </summary>
-public readonly record struct SpellPower(int Level, AttackStats Hit, bool ApplyDamageScale = true)
+public readonly record struct SpellPower(int Level, AttackStats Hit, bool ApplyDamageScale = true, float EffectScale = 1f)
 {
 	/// <summary>Damage for one contact: scales weapon hits by the spell's multiplier, while authored monster spell hits stand as-is.</summary>
 	public AttackStats ResolveDamage(float scale) => ApplyDamageScale ? Hit.Scaled(scale) : Hit;

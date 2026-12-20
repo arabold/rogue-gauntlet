@@ -38,6 +38,21 @@ public static class LootRoller
 	}
 
 	/// <summary>
+	/// Rolls crystal rarity over <c>{Normal, Magic, Rare}</c> from <see cref="ItemCreationPolicy.QualityLadder"/>
+	/// (unless forced via <paramref name="quality"/>) and rolls a hidden curse.
+	/// </summary>
+	public static void RollCrystal(SpellCrystal instance, FloorPlace place, RandomNumberGenerator rng, ItemCreationPolicy policy,
+		ItemQuality? quality = null, bool? cursed = null)
+	{
+		if (!instance.IsRuntimeInstance) { throw new System.InvalidOperationException("Cannot roll a shared definition."); }
+		System.ArgumentNullException.ThrowIfNull(place);
+		if (quality is { } forced && !SpellCrystal.IsAllowedQuality(forced))
+			throw new System.ArgumentOutOfRangeException(nameof(quality), forced, "Crystals only roll Normal, Magic or Rare.");
+		instance.Quality = quality ?? policy.QualityLadder.Roll(place, rng, SpellCrystal.IsAllowedQuality);
+		RollCurse(instance, place, rng, policy, cursed);
+	}
+
+	/// <summary>
 	/// Curses <paramref name="item"/> at the policy's chance, unless <paramref name="cursed"/> decides, with a penalty
 	/// open on the floor at <paramref name="place"/>, and hides whether it is cursed.
 	/// </summary>

@@ -6,8 +6,12 @@
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" uid="uid://btmhqksirxhak" path="res://scenes/attacks/melee_profiles/troll_club.tres" id="club_contact"]
+[ext_resource type="Script" uid="uid://cvmh60q4trmps" path="res://scenes/enemies/actions/HealthBelowCondition.cs" id="health_below"]
 [ext_resource type="Resource" uid="uid://c1v36ep4sovou" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
+[ext_resource type="Resource" path="res://scenes/enemies/troll/troll_regenerate_spell.tres" id="regen_spell"]
+[ext_resource type="Script" uid="uid://bobjwjhxmjxim" path="res://scenes/enemies/actions/SelfTargetSelector.cs" id="self_target"]
+[ext_resource type="Script" uid="uid://sy45unoi3hs1" path="res://scenes/enemies/actions/MonsterSpellAction.cs" id="spell_action"]
 [ext_resource type="Resource" uid="uid://bbqx6qnpr6qyj" path="res://scenes/enemies/strategies/engagement_tactics.tres" id="tactics"]
 
 [sub_resource type="Resource" id="club_swing"]
@@ -32,8 +36,30 @@ MaxDamage = 25.0
 Cooldown = 2.5
 MaximumStartAngle = 45.0
 
+[sub_resource type="Resource" id="self_below_70"]
+script = ExtResource("health_below")
+Fraction = 0.7
+
+[sub_resource type="Resource" id="self_selector"]
+script = ExtResource("self_target")
+
+[sub_resource type="Resource" id="regenerate"]
+resource_name = "Regenerate"
+script = ExtResource("spell_action")
+Spell = ExtResource("regen_spell")
+Style = &"troll.regenerate"
+Duration = 2.2
+MinDamage = 0.0
+MaxDamage = 0.0
+Priority = 3
+UsesAttackSlot = false
+Cooldown = 14.0
+MaximumRange = 0.0
+Target = SubResource("self_selector")
+Conditions = Array[ExtResource("4_8t3kg")]([SubResource("self_below_70")])
+
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_renyu")]([SubResource("club")])
+Actions = Array[ExtResource("1_renyu")]([SubResource("club"), SubResource("regenerate")])

@@ -156,7 +156,7 @@ public partial class EnemyDefenseController : Node
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (Enemy == null || Enemy.IsDead || Mode == EnemyDefenseMode.None)
+		if (Enemy == null || Enemy.IsDead || Enemy.AmbushComponent?.IsDormant == true || Mode == EnemyDefenseMode.None)
 		{
 			if (GuardComponent?.IsGuarding == true) GuardComponent.EndGuard();
 			_meleeReactionTimer = 0;
@@ -328,7 +328,7 @@ public partial class EnemyDefenseController : Node
 		Vector3 enemyPos = GetPosition(Enemy);
 		Vector3 targetPos = GetPosition(target);
 		float dist = enemyPos.DistanceTo(targetPos);
-		if (dist > MeleeThreatDistance) return;
+		if (dist > EffectiveMeleeThreatRange(attackCtrl)) return;
 		// Sight is meaningful only for a new, nearby melee wind-up, not for every idle opponent tick.
 		if (!CanObserve(target)) return;
 
@@ -384,6 +384,9 @@ public partial class EnemyDefenseController : Node
 		return chosen;
 	}
 
+	private float EffectiveMeleeThreatRange(AttackController attackCtrl, float margin = 0f) =>
+		Mathf.Max(MeleeThreatDistance, (attackCtrl?.CurrentAttack?.MeleeContact?.Reach ?? 0f) + 1.0f) + margin;
+
 	private void TryExecuteMeleeDefense()
 	{
 		if (_pendingMeleeAttacker == null || !GodotObject.IsInstanceValid(_pendingMeleeAttacker)
@@ -395,7 +398,7 @@ public partial class EnemyDefenseController : Node
 		Vector3 enemyPos = GetPosition(Enemy);
 		Vector3 attackerPos = GetPosition(_pendingMeleeAttacker);
 		float dist = enemyPos.DistanceTo(attackerPos);
-		if (dist > MeleeThreatDistance + 0.5f) return;
+		if (dist > EffectiveMeleeThreatRange(_pendingMeleeController, 0.5f)) return;
 
 		EnemyDefenseMode chosen = Mode != EnemyDefenseMode.ProfileDefault ? Mode : _chosenMeleeDefense;
 		// Past the wind-up the reaction is too late for this blow: a dodge comes to nothing, but a guard still rises for

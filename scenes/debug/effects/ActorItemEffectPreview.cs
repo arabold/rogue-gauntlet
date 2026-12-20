@@ -79,7 +79,7 @@ public partial class ActorItemEffectPreview : Node3D, ILitWorld
 		EffectPreviewStage.ClearChildren(Stage);
 		_subject = Subjects.Values.ElementAt(SelectedSubject).Instantiate<Node3D>();
 		EffectPreviewStage.AddSubject(_subject, Stage, _animations);
-		_host = _subject switch { Player player => player.WorldEffects, EnemyBase actor => actor.WorldEffects, _ => null };
+		_host = WorldEffectHost.Of(_subject);
 		bool actorSubject = _host != null;
 		_poseChoice.Disabled = !actorSubject;
 		_teleportButton.Visible = actorSubject && (Effects[SelectedEffect] == TeleportDeparture || Effects[SelectedEffect] == TeleportArrival);

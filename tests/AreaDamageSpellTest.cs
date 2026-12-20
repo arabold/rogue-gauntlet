@@ -22,12 +22,12 @@ public partial class AreaDamageSpellTest
 		var root = runner.Scene();
 		var hit = TestFactories.SpawnCombatMonster(root, new Vector3(2, 0, 0), "Hit");
 		var blocked = TestFactories.SpawnCombatMonster(root, new Vector3(-2, 0, 0), "Blocked");
-		var distant = TestFactories.SpawnCombatMonster(root, new Vector3(10, 0, 0), "Distant");
+		var distant = TestFactories.SpawnCombatMonster(root, new Vector3(12, 0, 0), "Distant");
 		AddWall(root, new Vector3(-1, 1, 0));
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		foreach (var actor in new[] { hit, blocked, distant }) TestFactories.PrepareCombatMonster(actor);
 		float playerHealth = harness.Player.HealthComponent.CurrentHealth;
-		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Gust");
+		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Flash Freeze");
 
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
 		await AwaitContact(runner, spell);
@@ -52,14 +52,14 @@ public partial class AreaDamageSpellTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(near); TestFactories.PrepareCombatMonster(far);
 		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
-		float hit = TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[0]);
-		// Tremor's level-one dose breaks a minion's poise in one contact.
-		AssertFloat(spell.Definition.PayloadAt(1).Carry(default).PoiseDamage).IsGreaterEqual(near.HurtBoxComponent.Poise.Maximum);
+		float hit = TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[1]);
+		// Tremor's level-two dose unlocks poise stagger and breaks a minion's poise in one contact.
+		AssertFloat(spell.Definition.PayloadAt(2).Carry(default).PoiseDamage).IsGreaterEqual(near.HurtBoxComponent.Poise.Maximum);
 
-		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 2)).IsTrue();
 		AssertFloat(near.HealthComponent.CurrentHealth).IsEqual(50);
-		// The seismic wave reaches a third of its radius well before its edge.
-		await TestFactories.AwaitPhysicsUntil(runner, () => near.HealthComponent.CurrentHealth < 50);
+		// Wait for the seismic wave to hit and stagger Near (quaking_ground ticks earlier without staggering).
+		await TestFactories.AwaitPhysicsUntil(runner, () => near.ActionGate.IsStaggered);
 		AssertFloat(far.HealthComponent.CurrentHealth).IsEqual(50);
 		AssertBool(near.ActionGate.IsStaggered).IsTrue();
 		AssertBool(far.ActionGate.IsStaggered).IsFalse();
@@ -86,7 +86,7 @@ public partial class AreaDamageSpellTest
 		AssertFloat(spell.Definition.ContactDelay).IsGreater(0);
 
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
-		leaving.GlobalPosition = new Vector3(10, 0, 0);
+		leaving.GlobalPosition = new Vector3(12, 0, 0);
 		entering.GlobalPosition = new Vector3(-2, 0, 0);
 		harness.Player.GlobalPosition = new Vector3(0, 0, 15); // The area stays where it was cast.
 		await AwaitContact(runner, spell);
@@ -111,7 +111,7 @@ public partial class AreaDamageSpellTest
 		var second = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, 2), "BSecond");
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		TestFactories.PrepareCombatMonster(first); TestFactories.PrepareCombatMonster(second);
-		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Gust");
+		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Flash Freeze");
 		first.HurtBoxComponent.DamageResolved += (_, _, _) => spell.Cancel();
 
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
@@ -133,9 +133,8 @@ public partial class AreaDamageSpellTest
 		root.AddChild(crate);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
-
-		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
 		AssertArray(Falling(root)).IsEmpty(); // The wave has not reached the wall yet.
+		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 1)).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => Falling(root).Length > 0);
 
 		foreach (var dust in Falling(root))
@@ -166,6 +165,29 @@ public partial class AreaDamageSpellTest
 		AssertFloat(target.Pivot.GlobalPosition.X).IsGreater(stands);
 		// Then down again where it stood.
 		await TestFactories.AwaitPhysicsUntil(runner, () => target.Pivot.Position.IsEqualApprox(rests), 1);
+	}
+
+	[TestCase]
+	public async Task LevelOneTremorPushesWithoutPoiseStaggerWhileLevelTwoStaggers()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await SettleAtOrigin(runner);
+		var pushed = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2.5f, 0, 0), "Pushed");
+		var anchoring = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(0, 0, 2.5f), "Anchoring");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(pushed);
+		TestFactories.PrepareCombatMonster(anchoring);
+		pushed.MovementComponent.SetPhysicsProcess(true);
+		anchoring.MovementComponent.SetPhysicsProcess(true);
+		anchoring.MovementComponent.ResistsKnockback = true;
+		var stagger = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor").Definition.Effects.OfType<StaggerEffect>().Single();
+		AssertBool(stagger.ActsAt(1)).IsFalse();
+		AssertBool(stagger.ActsAt(2)).IsTrue();
+
+		AssertBool(TestFactories.CastSpell(harness, "Tremor", 1)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => pushed.GlobalPosition.X > 3.2f, 1);
+		AssertFloat(anchoring.GlobalPosition.Z).IsEqualApprox(2.5f, .05f);
+		AssertFloat(pushed.HurtBoxComponent.Poise.Current).IsEqual(pushed.HurtBoxComponent.Poise.Maximum);
 	}
 
 	[TestCase("Flash Freeze")]

@@ -1,9 +1,0 @@
-[gd_resource type="GradientTexture1D" format=3 uid="uid://6dsmyaymun4b"]
-
-[sub_resource type="Gradient" id="drain_bands"]
-offsets = PackedFloat32Array(0, 0.28, 0.62, 0.86, 1)
-colors = PackedColorArray(0.22, 0.04, 0.42, 1, 0.5, 0.1, 0.92, 1, 0.68, 0.32, 1, 1, 0.84, 0.66, 1, 1, 0.97, 0.94, 1, 1)
-
-[resource]
-gradient = SubResource("drain_bands")
-width = 64

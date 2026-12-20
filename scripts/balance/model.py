@@ -92,7 +92,8 @@ class Hero:
     mana_on_hit: float = 0.0   # mana each landed dart restores (MAGIC)
     spell: SP.Spell | None = None  # the class spell, which scales off the focus's hit
     spell_level: int = 1       # the focus's tier
-    spell_hit: float = 0.0     # the hit of the focus that casts it: the main weapon's, or an off-hand wand's
+    spell_hit: float = 0.0     # the hit of the focus that casts it (with crystal rarity applied)
+    crystal_scale: float = 1.0 # expected SpellCrystal PowerScale (Normal/Magic/Rare) for the hero's spell element
     mana_scale: float = 1.0    # the cast's price over the spell's: more through an off-hand wand the hero cannot handle
     avoid_bonus: dict = field(default_factory=dict)
     speed: float = P.ENGAGEMENT["hero_speed"]   # movement speed in the class's armor
@@ -326,6 +327,32 @@ def _best(kinds: frozenset, depth: int, name: str, worn: float) -> WeaponPower:
 
 
 @functools.cache
+def crystal_bonus(depth: int, element: str) -> float:
+    """
+    Expected SpellPowerScale (1.0 / 1.15 / 1.30) of the best `SpellCrystal` of `element` found by `depth`,
+    over cumulative CRYSTAL_SUPPLY drops via Poisson survival (`Rare -> Magic -> Normal`).
+    """
+    if not P.CRYSTAL_SUPPLY or element in ("None", "", None):
+        return 1.0
+    scales = {"Rare": 1.30, "Magic": 1.15, "Normal": 1.00}
+    counts = {q: 0.0 for q in scales}
+    d = max(1, round(depth))
+    for floor in range(1, d + 1):
+        share = 1.0 if floor < d else 0.5
+        for el, quality, count in P.CRYSTAL_SUPPLY.get(floor, []):
+            if el == element and quality in counts and count > 0:
+                counts[quality] += count * share
+    remaining, expected = 1.0, 0.0
+    for quality, scale in scales.items():
+        if quality == "Normal":
+            break
+        chance = remaining * (1 - math.exp(-counts[quality]))
+        expected += scale * chance
+        remaining -= chance
+    return expected + remaining * 1.00
+
+
+@functools.cache
 def expected_weapon(name: str, depth: int, opener: bool = False, kind: str = None) -> tuple[str, WeaponPower]:
     """
     The weapon kind the expected hero of class `name` wields on `depth` (its opener with `opener`) and that weapon's
@@ -524,7 +551,7 @@ def jewelry_values(stat: str, slot: str, tier: int) -> list[float]:
 def hero(name: str, depth: float) -> Hero:
     """
     The expected hero of class `name` at `depth`. After a slash, `name` names its off hand in place of the class's own
-    (`offhand`): `knight/arcane_ward` holds a wand of Arcane Ward, `knight/shield` a shield and `knight/` nothing. After an
+    (`offhand`): `knight/frost_nova` holds a wand of Flash Freeze, `knight/shield` a shield and `knight/` nothing. After an
     at sign, its weapon kind in place of the class's own: `mage@staff` holds a staff in both hands. Every hero has a mana
     pool; a focus in the main hand casts the class spell, a wand in the off hand its own.
     """
@@ -561,8 +588,10 @@ def hero(name: str, depth: float) -> Hero:
     if spell:
         h.spell = SP.catalog()[spell]
         h.spell_level = focus_level(depth)
+        h.crystal_scale = crystal_bonus(round(depth), h.spell.element)
         # An off-hand wand casts off its own hit, found alongside the main weapon at the same power.
-        h.spell_hit = h.hit if spell != offhand else weapon_hit("wand", power, cls, depth)
+        base_hit = h.hit if spell != offhand else weapon_hit("wand", power, cls, depth)
+        h.spell_hit = base_hit * h.crystal_scale
         if spell == offhand and not meets(name, requirements("wand", tier), depth):
             h.mana_scale = 1 + penalty
     if "opener" in cls:
@@ -716,7 +745,7 @@ def hero_dps(h: Hero, m: Monster, skill: dict) -> float:
         hv = P.HEAVY
         heavy = m.struck(h.hit * hv["scale"], spread, h.elements) * crits * eff
         dps = (heavy + dps * hv["cooldown"]) / (h.heavy + hv["cooldown"])
-    if h.spell and h.spell.kind != "MagicGuardDefinition":
+    if h.spell:
         level = h.spell_level
         dps = rotation_dps(h, dps, h.spell.scale(level) * h.spell.contacts(level, 1) * h.spell_hit * crits * eff * (1 - m.guard),
                            w.get("darts", 1) * eff * (1 - m.guard))

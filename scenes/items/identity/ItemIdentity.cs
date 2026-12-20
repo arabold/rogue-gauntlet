@@ -63,21 +63,16 @@ public static class ItemIdentity
 
 		string baseName = item is IIdentifiable identifiable && service != null ? service.GetDisplayName(identifiable) : item.Name;
 		string curse = item is ICursable { IsCursed: true, CurseStatusKnown: true } ? "cursed" : null;
+		string crystalQuality = item is SpellCrystal crystal ? EquipableItem.QualityWordFor(crystal.Quality)?.UpperFirst() : null;
 		if (item is not EquipableItem equipable)
 		{
-			return TextExtensions.JoinWords(curse, baseName).UpperFirst();
+			return TextExtensions.JoinWords(curse, crystalQuality, baseName).UpperFirst();
 		}
 
 		string name = !IsTypeKnown(item, service) ? TextExtensions.JoinWords(equipable.QualityWord, baseName)
 			: equipable.AttributesKnown ? equipable.ComposeName(baseName, service) : equipable.ComposeUnidentifiedName(baseName, service);
 		return TextExtensions.JoinWords(curse, name).UpperFirst();
 	}
-
-	/// <summary>Whether the spell a crystal, wand or staff carries is known this run; true for every other item.</summary>
-	public static bool IsSpellKnown(Item item) => IsSpellKnown(item, Service);
-
-	public static bool IsSpellKnown(Item item, IdentificationService service) =>
-		item?.HiddenType is not SpellCrystal spell || IsTypeKnown(spell, service);
 
 	/// <summary>
 	/// True for items with no hidden type, or once their type is identified this run. Editor/tests without an active
@@ -94,7 +89,7 @@ public static class ItemIdentity
 	/// </summary>
 	public static bool AreStatsKnown(Item item) => IsTypeKnown(item) && item is not EquipableItem { AttributesKnown: false };
 
-	/// <summary>Stats, any spell and any curse status are known. The scroll of identify targets anything less.</summary>
+	/// <summary>Stats and any curse status are known. The scroll of identify targets anything less.</summary>
 	public static bool IsFullyIdentified(Item item) =>
-		AreStatsKnown(item) && IsSpellKnown(item) && item is not ICursable { CurseStatusKnown: false };
+		AreStatsKnown(item) && item is not ICursable { CurseStatusKnown: false };
 }

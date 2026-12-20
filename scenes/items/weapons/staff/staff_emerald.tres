@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MagicStaff" format=3 uid="uid://bfcyiw1qk72wv"]
 
 [ext_resource type="Script" uid="uid://b8oa1aglmosdk" path="res://scenes/items/affixes/RolledAffix.cs" id="1_6j207"]
-[ext_resource type="Resource" uid="uid://dlu2eelec6g0v" path="res://scenes/items/crystals/crystal_rockfall.tres" id="crystal"]
+[ext_resource type="Resource" uid="uid://c41bnvqqwqkxn" path="res://scenes/items/crystals/crystal_tremor.tres" id="crystal"]
 [ext_resource type="Resource" uid="uid://dci8ukfrwtvrf" path="res://scenes/items/loot/pools/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://scenes/magic/missile/staff_missiles.tres" id="missiles"]
 [ext_resource type="PackedScene" path="res://scenes/items/weapons/staff/staff_emerald.tscn" id="model"]

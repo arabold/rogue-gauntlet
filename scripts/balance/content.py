@@ -753,6 +753,13 @@ def spells(match=None) -> Group:
                         g.note(f"{s.title}: params.SPELL_LEVELS doses an effect, but it lists none")
                         continue
                     g.add(s.title, s.effect.file, s.effect.section, "AmountByLevel", values)
+                elif key in ("burn", "freeze", "chill", "push", "stagger"):
+                    matches = [e for e in (*s.entries, *s.ground_entries) if e.kind == key]
+                    if not matches:
+                        g.note(f"{s.title}: params.SPELL_LEVELS doses {key}, but it lists none")
+                        continue
+                    for e in matches:
+                        g.add(s.title, e.file, e.section, "AmountByLevel", values)
                 else:
                     g.add(s.title, *s.target(key), values)
             for note in notes:

@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bt8yphf2k8401" path="res://scenes/magic/shared/LingeringAreaField.cs" id="field"]
+[ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
+[ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="hot"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/ground_overlay.gdshader" id="ground_shader"]
+[ext_resource type="Shader" uid="uid://b4xt81v3klxae" path="res://scenes/magic/shared/volumetric_cloud.gdshader" id="cloud_shader"]
+[ext_resource type="Texture2D" uid="uid://cumebbjdrcd64" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+
+[sub_resource type="Resource" id="rot_poison"]
+script = ExtResource("hot")
+Points = -2.0
+Look = ExtResource("poisoned")
+
+[sub_resource type="PlaneMesh" id="stain_mesh"]
+size = Vector2(3.2, 3.2)
+
+[sub_resource type="ShaderMaterial" id="stain_mat"]
+shader = ExtResource("ground_shader")
+shader_parameter/color = Color(0.28, 0.36, 0.14, 0.32)
+
+[sub_resource type="SphereMesh" id="puff_mesh"]
+radius = 0.55
+height = 0.85
+radial_segments = 10
+rings = 5
+
+[sub_resource type="ShaderMaterial" id="puff_mat"]
+render_priority = -1
+shader = ExtResource("cloud_shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/highlight_color = Color(0.55, 0.72, 0.25, 1)
+shader_parameter/shadow_color = Color(0.18, 0.26, 0.1, 1)
+shader_parameter/inner_glow_color = Color(0.45, 0.65, 0.18, 1)
+shader_parameter/inner_glow_strength = 0.0
+shader_parameter/rim_strength = 0.2
+shader_parameter/opacity = 0.52
+shader_parameter/noise_scale = 1.25
+shader_parameter/scroll_speed = 0.2
+shader_parameter/erosion = 0.26
+shader_parameter/soft_depth_distance = 0.65
+shader_parameter/brightness = 1.0
+shader_parameter/effect_fade = 1.0
+
+[sub_resource type="ParticleProcessMaterial" id="cloud_process"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.35
+emission_ring_radius = 1.35
+emission_ring_inner_radius = 0.0
+gravity = Vector3(0, 0.35, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.3
+scale_min = 0.65
+scale_max = 1.25
+
+[node name="RotCloud" type="Node3D" node_paths=PackedStringArray("HoldVisual")]
+script = ExtResource("field")
+HeldEffects = [SubResource("rot_poison")]
+HoldRadius = 1.6
+HoldLifetime = 5.0
+ShrinkTime = 0.8
+HoldVisual = NodePath("Cloud")
+
+[node name="Cloud" type="Node3D" parent="."]
+
+[node name="FloorStain" type="MeshInstance3D" parent="Cloud"]
+layers = 64
+cast_shadow = 0
+mesh = SubResource("stain_mesh")
+surface_material_override/0 = SubResource("stain_mat")
+
+[node name="Miasma" type="GPUParticles3D" parent="Cloud"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+amount = 14
+lifetime = 1.6
+process_material = SubResource("cloud_process")
+draw_pass_1 = SubResource("puff_mesh")
+material_override = SubResource("puff_mat")

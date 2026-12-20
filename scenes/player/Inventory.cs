@@ -123,11 +123,12 @@ public partial class Inventory : Resource
 				InventoryItemSlot focus = EquippedItems[hand is { } chosen && hands.Contains(chosen) ? chosen : hands[0]];
 				var staff = (MagicStaff)focus.Item;
 				if (staff.IsCursed) return new(ItemFailure.Cursed, staff);
-				if (staff.Crystal.DefinitionPath == crystal.DefinitionPath) return ItemOperationResult.Ok;
+				if (staff.Crystal.DefinitionPath == crystal.DefinitionPath && staff.CrystalQuality == crystal.Quality)
+					return ItemOperationResult.Ok;
 				using (DeferChanges())
 				{
-					// Crystals do not stack, so the entry is this one crystal: the held one takes its place.
-					entry.Item = ItemFactory.Create(staff.Crystal);
+					// Crystals do not stack, so the entry is this one crystal: the held one takes its place with its quality.
+					entry.Item = staff.CreateEjectedCrystal();
 					ChangeItem<MagicStaff>(focus, held => held.Socket(crystal));
 					NotifyChanged();
 				}

@@ -12,13 +12,13 @@
 
 [sub_resource type="Resource" id="shot_attack"]
 script = ExtResource("attack_definition")
-HitWindowStart = 0.45
+HitWindowStart = 1.1
 DefenseTraits = 3
 IsRanged = true
 ProjectileScene = ExtResource("projectile")
 ProjectileSpeed = 24.0
-ProjectileAimLockDuration = 0.3
-PoiseDamage = 8.0
+ProjectileAimLockDuration = 0.6
+PoiseDamage = 20.0
 Commit = 0.5
 
 [sub_resource type="Resource" id="shot"]

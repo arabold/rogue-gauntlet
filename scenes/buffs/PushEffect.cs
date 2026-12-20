@@ -14,9 +14,9 @@ public partial class PushEffect : Effect
 	public override bool RidesHit => true;
 	protected override bool IsValidAmount(float amount) => float.IsFinite(amount) && amount != 0;
 
-	public override DamageContext Carry(in DamageContext contact, int level) =>
-		contact with { ForcedPush = contact.ForcedPush + AmountAt(level) };
+	public override DamageContext Carry(in DamageContext contact, int level, float powerScale = 1f) =>
+		contact with { ForcedPush = contact.ForcedPush + ScaledAmountAt(level, powerScale) };
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) =>
-		SpellLevels.Pushes(AmountAt(level) * hits);
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) =>
+		SpellLevels.Pushes(ScaledAmountAt(level, powerScale) * hits);
 }

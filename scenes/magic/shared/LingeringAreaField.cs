@@ -47,6 +47,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	public AttackStats CastHit { get; private set; }
 	public DamageSourceFlags CasterFaction { get; private set; }
 	public int Level { get; private set; }
+	public float EffectScale { get; private set; } = 1f;
 	public float Radius { get; private set; }
 	public float Duration { get; private set; }
 	public double Clock { get; private set; }
@@ -58,10 +59,6 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	public StringName SpellKey { get; private set; }
 	public ulong SpawnSequence { get; private set; }
 	public Vector3 Center { get; private set; }
-	public Vector3 StripRight { get; private set; }
-	public Vector3 StripForward { get; private set; }
-	public float StripHalfWidth { get; private set; }
-	public float StripHalfDepth { get; private set; }
 
 	public override void _Ready()
 	{
@@ -103,11 +100,11 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	public void Configure(LingeringAreaSpell source, AreaCastLifecycle.Cast cast, LingeringAreaDefinition definition, in SpellPower power, VisualEffectInstance visual)
 	{
 		ConfigureInternal(source, cast, definition, definition.Delivery, power.ResolveDamage(definition.DamageScaleByLevel[power.Level - 1]),
-			power.Level, cast.Origin, definition.RadiusByLevel[power.Level - 1], 0f, definition.GroundBorne, visual, null, worldOwned: false, ownsVisual: false);
+			power.Level, power.EffectScale, cast.Origin, definition.RadiusByLevel[power.Level - 1], 0f, definition.GroundBorne, visual, null, worldOwned: false, ownsVisual: false);
 	}
 
 	private void ConfigureInternal(Node source, in AreaCastLifecycle.Cast cast, SpellContactDefinition definition, LingeringDelivery delivery,
-		AttackStats hit, int level, Vector3 center, float radius, float duration, bool groundBorne, VisualEffectInstance visual, AreaVisibility visibility,
+		AttackStats hit, int level, float effectScale, Vector3 center, float radius, float duration, bool groundBorne, VisualEffectInstance visual, AreaVisibility visibility,
 		bool worldOwned, bool ownsVisual)
 	{
 		_ended = false;
@@ -119,6 +116,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		_delivery = delivery;
 		CastHit = hit;
 		Level = level;
+		EffectScale = effectScale;
 		Radius = radius;
 		Duration = duration;
 		_groundBorne = groundBorne;
@@ -197,7 +195,9 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 			DeliveryKind = DamageDeliveryKind.AreaImpact,
 			Element = Definition.Element
 		};
-		var contact = Definition.PayloadAt(Level).Carry(_delivery.Contact(in raw));
+		Effect[] effects = _delivery.ResolveEffects(Definition);
+		var payload = SpellContactDefinition.PayloadAt(effects, new SpellPower(Level, CastHit, EffectScale: EffectScale));
+		var contact = payload.Carry(_delivery.Contact(in raw));
 		AreaSpellTargets.Resolve(targets, Cast.World, origin, Cast.Facing, contact, hit, _isActive, afterContact);
 	}
 
@@ -223,22 +223,6 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		return SpawnPooledField(caster, owner, positionedCast, definition, delivery, profile, power, visual, position, radius, visibility);
 	}
 
-	/// <summary>Spawns a pooled world-owned strip standing-ground field (used by <see cref="StandingGroundDelivery"/>).</summary>
-	public static LingeringAreaField SpawnStandingGroundStrip(Node3D caster, Node owner, in AreaCastLifecycle.Cast cast,
-		SpellContactDefinition definition, StandingGroundDelivery delivery, StandingGroundProfile profile, in SpellPower power,
-		VisualEffectInstance visual, Vector3 center, Vector3 stripRight, Vector3 stripForward, float halfWidth, float halfDepth,
-		AreaVisibility visibility)
-	{
-		float boundingRadius = Mathf.Sqrt(halfWidth * halfWidth + halfDepth * halfDepth);
-		LingeringAreaField field = SpawnPooledField(caster, owner, cast, definition, delivery, profile, power, visual, center, boundingRadius, visibility);
-		if (field == null) return null;
-		field.StripRight = stripRight;
-		field.StripForward = stripForward;
-		field.StripHalfWidth = halfWidth;
-		field.StripHalfDepth = halfDepth;
-		return field;
-	}
-
 	private static LingeringAreaField SpawnPooledField(Node3D caster, Node owner, in AreaCastLifecycle.Cast cast,
 		SpellContactDefinition definition, StandingGroundDelivery delivery, StandingGroundProfile profile, in SpellPower power,
 		VisualEffectInstance visual, Vector3 position, float boundingRadius, AreaVisibility visibility)
@@ -258,7 +242,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		visual.ResetPhysicsInterpolation();
 		visual.SetVisibility(visibility);
 		AttackStats resolvedHit = power.ResolveDamage(definition.DamageScaleAt(power.Level));
-		field.ConfigureInternal(owner, cast, definition, delivery, resolvedHit, power.Level, position, boundingRadius,
+		field.ConfigureInternal(owner, cast, definition, delivery, resolvedHit, power.Level, power.EffectScale, position, boundingRadius,
 			profile.DurationAt(power.Level), profile.GroundBorne, visual, visibility, worldOwned: true, ownsVisual: true);
 		return field;
 	}

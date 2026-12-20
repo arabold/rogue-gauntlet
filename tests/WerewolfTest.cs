@@ -26,8 +26,8 @@ public partial class WerewolfTest
 
 		float initialDistance = werewolf.GlobalPosition.DistanceTo(hero.GlobalPosition);
 		AssertBool(harness.ExecuteCommand("automation", value: 1)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => werewolf.DashComponent.IsDashing, 3);
-		await TestFactories.AwaitPhysicsUntil(runner, () => !werewolf.DashComponent.IsDashing, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => werewolf.AttackController.IsAttacking && werewolf.AttackController.CurrentStyle == "werewolf.pounce", 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !werewolf.AttackController.IsAttacking, 3);
 
 		float postPounceDistance = werewolf.GlobalPosition.DistanceTo(hero.GlobalPosition);
 		AssertFloat(postPounceDistance).OverrideFailureMessage($"pounce should close distance (before {initialDistance:0.0} m, after {postPounceDistance:0.0} m)").IsLess(initialDistance - 2.0f);

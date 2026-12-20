@@ -30,6 +30,13 @@ public abstract partial class SpellContactDefinition : Resource
 	/// <summary>The entries a contact at <paramref name="level"/> carries.</summary>
 	public ContactPayload PayloadAt(int level) => new(Effects ?? [], level);
 
+	/// <summary>The entries a contact carrying <paramref name="power"/> delivers.</summary>
+	public ContactPayload PayloadAt(in SpellPower power) => PayloadAt(Effects, in power);
+
+	/// <summary>Explicit <paramref name="effects"/> delivered at <paramref name="power"/> (used by standing ground with overridden effects).</summary>
+	public static ContactPayload PayloadAt(Effect[] effects, in SpellPower power) =>
+		new(effects ?? [], power.Level, power.EffectScale);
+
 	/// <summary>Whether the spell has a name to show.</summary>
 	protected bool IsNamed => !string.IsNullOrWhiteSpace(SpellName);
 

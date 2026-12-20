@@ -49,7 +49,8 @@ public partial class SpellCastAction : RefCounted, ICombatAttackAction
 		if (player.ManaComponent?.CheckCost(ManaCostFor(player.Stats)) != true || !player.AttackController.CanHandoffSpell(_focus)) return false;
 
 		if (!player.AttackController.TryPrepareAttack(Spell.Cast, _focus.AttackStyle, 0, out attack)) return false;
-		var power = new SpellPower(_focus.SpellLevel, player.Stats.ResolveAttack(_focus));
+		var power = new SpellPower(_focus.SpellLevel, player.Stats.ResolveAttack(_focus).Scaled(_focus.CrystalPowerScale),
+			EffectScale: _focus.CrystalPowerScale);
 		var context = new SpellCastContext(player, null, SpellTargetIntent.Hostile, power);
 		if (!player.SpellCaster.TryPrepare(Spell, _focus, in context, out var release))
 		{

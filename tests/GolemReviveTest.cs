@@ -52,7 +52,7 @@ public partial class GolemReviveTest
 	}
 
 	[TestCase]
-	public async Task RocksFallOnAHeroAtRangeAndMeleeHitsUpClose()
+	public async Task StoneSkinAtRangeSeismicSlamAtMidRangeAndMeleeUpClose()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -61,20 +61,25 @@ public partial class GolemReviveTest
 		var hits = TestFactories.FaceOff(harness, golem);
 		await TestFactories.AwaitPhysicsFrames(runner);
 
-		// Out of punch/smash reach it slams the ground, and only after that readable wind-up do rocks land on the hero.
+		// Outside melee reach it raises Stone Skin first.
+		var stoneSkin = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/stone_skin.tres");
+		AssertInt((int)golem.EnemyBehaviorComponent.TryRequestAction(MonsterActionFilter.All)).IsEqual((int)ActorActionRequestResult.Success);
+		await TestFactories.AwaitPhysicsUntil(runner, () => golem.BuffController.HasCondition(stoneSkin), 3);
+		AssertBool(golem.BuffController.HasCondition(stoneSkin)).IsTrue();
+
+		// At mid-range (4.9 m) outside punch/smash reach it uses Seismic Slam.
+		await TestFactories.AwaitPhysicsUntil(runner, () => !golem.AttackController.IsAttacking, 3);
+		TestFactories.PlaceAt(golem, hero.GlobalPosition + Vector3.Forward * 4.9f);
+		await TestFactories.AwaitPhysicsFrames(runner);
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
-		await TestFactories.AwaitPhysicsSeconds(runner, .6f);
-		AssertInt(hits.Count).IsEqual(0);
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 3);
-		// A rock landing on the hero strikes it directly.
-		AssertThat(hits[0].Context.DeliveryKind).IsEqual(DamageDeliveryKind.Projectile);
-		AssertThat(hits[0].Context.Element).IsEqual(DamageElement.Earth);
+		AssertThat(hits[0].Context.DeliveryKind).IsEqual(DamageDeliveryKind.DirectMelee);
 
 		// Up close it punches or smashes instead.
 		await TestFactories.AwaitPhysicsUntil(runner, () => !golem.AttackController.IsAttacking, 3);
 		TestFactories.PlaceAt(golem, hero.GlobalPosition + Vector3.Forward * 2.8f);
 		await TestFactories.AwaitPhysicsFrames(runner);
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Any(hit => hit.Context.DeliveryKind == DamageDeliveryKind.DirectMelee), 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 1 && hits[^1].Context.DeliveryKind == DamageDeliveryKind.DirectMelee, 3);
 	}
 }

@@ -218,6 +218,8 @@ public partial class PlayerAttackController : AttackController
 		if (step == null) return true;
 		attack.Definition.PoiseDamage *= step.PoiseDamageScale;
 		attack.Definition.HitStopDuration *= step.HitStopScale;
+		if (step.BreaksGuard && !attack.Definition.IsRanged)
+			attack.Definition.DefenseTraits |= AttackDefenseTraits.BreaksGuard;
 		attack = attack with { ComboStep = comboStep, DamageScale = step.DamageScale };
 		return true;
 	}
@@ -233,7 +235,7 @@ public partial class PlayerAttackController : AttackController
 		Weapon offhand = Player?.Inventory?.EquippedOffhandWeapon;
 		_activeWeapon = weapon;
 		_activeOffhandWeapon = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
-		_aimAssistTarget = FindMeleeAimAssistTarget();
+		_aimAssistTarget = FindMeleeAimAssistTarget(attack?.Definition?.MeleeContact?.Reach ?? 0f);
 		float multiplier = (isSpecial ? (weapon?.SecondaryDamageMultiplier ?? 2.5f) : 1.0f) * (attack?.DamageScale ?? 1);
 		if (!StartAttack(attack, Player.Stats.ResolveAttack(weapon, _activeOffhandWeapon).Scaled(multiplier), 24, lease)) return false;
 		ResetCombo();

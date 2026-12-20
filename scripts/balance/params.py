@@ -230,53 +230,31 @@ GRADES = {
 #   `derive` builds each level to fit it (SPELL_RULES).
 # - `lone`: a cast on one monster keeps at least this share of its worth on the pack, and `audit` flags a level below
 #   it: aimed spells (`aimed`) and area spells with their mark (`area`).
-MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.6, slowed=0.5, deceleration=16.0, room=5.15,
-             soak=(3.1, 3.4, 4.1, 4.5, 4.9), cast=0.36, serpent_touches=2.0, wall_presence=0.5, projectile=0.2,
-             tornado_touches=1.5, fire_wall_touches=2.0, zone_presence=0.15,
-             bands=dict(tempo=(0.26, 0.27, 0.28, 0.29, 0.30),
-                        control=(0.50, 0.50, 0.50, 0.50, 0.50),
-                        signature=(0.47, 0.60, 0.65, 0.70, 0.75)),
-             signature_tier1_mana=45.0,
+MAGIC = dict(mana_on_hit=2.0, budget=0.115, cap=0.5, pack=3.0, spread=4.0, freeze=1.0, chill=0.30, burn=0.70, slowed=0.5,
+             deceleration=16.0, room=5.15, cast=0.36, projectile=0.2, zone_presence=0.15,
+             bands=dict(tempo=(0.26, 0.34, 0.40, 0.45, 0.50),
+                        control=(0.50, 0.50, 0.50, 0.50, 0.50)),
+             damage_band=dict(tempo=(0.50, None), control=(0.15, 0.22)),
              lone=dict(aimed=0.5, area=0.4))
 
 # The level rules (docs/balance-model.md#gear), which `derive` builds every spell's level series from:
-# - an area spell reaches `reach` metres at level 1 and at its last level, evenly between;
-# - its effect's dose (its first entry but the mark, by its `AmountByLevel`: a status's seconds, a stagger's poise, a
-#   push's metres; a ward's reflection) grows by `dose` of level 1's a level;
-# - a cast is worth its base's `share` of MAGIC `cap` (spells.cap_worth), and the damage per contact fills what the
-#   effect and the mark leave, never below the level before; an extra wave, target or hop comes only when that holds;
-# - at least `damage` of a cast's worth on the expected pack is damage, burns included: when the effect and the mark
-#   would take more, the dose gives way (down to the level before's), not the damage. A ward's soak and Ice Wall's
-#   barrier are defenses and keep their whole dose.
-# Each step is rounded to `steps` (the rest to whole counts), the damage always down.
+# - an area spell reaches `reach` metres at level 1 and at its last level, evenly between (unless a spell overrides `radius`);
+# - active effects start at `start_level` (1 by default) and grow by `dose` per level, within `max_dose` caps;
+# - a cast is worth its band share of MAGIC `cap` (derive band_cap), and damage per contact fills what the effect and
+#   the mark leave, never below the level before; an extra wave or target comes only when that holds;
+# - Tempo keeps at least 50% of cast worth in damage (`damage_band["tempo"]`); Control keeps damage in 15–22%
+#   (`damage_band["control"]`), growing active effects up to `max_dose` before allowing damage above 22% as fallback.
 SPELL_RULES = dict(reach=(8.0, 12.0), dose=0.2, damage=0.5,
-                   steps=dict(DamageScaleByLevel=0.05, CapacityScaleByLevel=0.05, RadiusByLevel=0.1, effect=0.1,
-                              ReflectionByLevel=0.05, ZoneRadiusByLevel=0.1, ZoneDurationByLevel=0.1))
+                   max_dose=dict(push=5.5, freeze=5.0, chill=8.0, stagger=60.0),
+                   steps=dict(DamageScaleByLevel=0.05, RadiusByLevel=0.1, effect=0.1,
+                              ZoneRadiusByLevel=0.1, ZoneDurationByLevel=0.1))
 
-# Each spell's base, by SpellDefinition file stem, which the level rules (SPELL_RULES) build its levels from; series the
-# base leaves out stay as authored. `share` = the share of the cap a cast is worth at each level (the last value holds
-# on): a quick bolt's first level is half the cap so a wand's first tier casts often. `count` = the series that adds a
-# wave, target or hop when the cap affords it, and its level 1 value. `dose` = each effect series' level 1 value.
-# `radius` = the reach at level 1 and the last level where the area rule does not apply (Ice Wall's ring is sized to
-# what it encloses). `density` = Hailstorm's shards a second per square metre of radius, so a wider storm keeps its
-# hail as dense. `steps` = finer rounding than SPELL_RULES' where a strike is a small share of a focus hit (the strike
-# showers), so every level's hit still grows. Every spell costs what it is worth, so `simulate.py offhand` compares a
-# wand of each in the off hand.
+# Each spell's base, by SpellDefinition file stem, which the level rules (SPELL_RULES) build its levels from.
 SPELL_LEVELS = {
-    "fireball":        dict(band="tempo", count=("TargetsByLevel", 1, 2), zone_radius=(2.4, 3.2), zone_duration=5.0, dose=dict(effect=2.0)),
-    "ice_lance":       dict(band="tempo", count=("TargetsByLevel", 1, 2), zone_radius=(1.4, 2.0), zone_duration=5.0, dose=dict(effect=1.2)),
-    "chain_lightning": dict(band="tempo", count=("TargetsByLevel", 3), dose=dict(effect=5.0)),
-    "rockfall":        dict(band="tempo", count=("WavesByLevel", 2), dose=dict(effect=12.0)),
-    "fire_wall":       dict(band="control", zone_duration=6.0, dose=dict(effect=2.0), steps=dict(DamageScaleByLevel=0.01)),
-    "frost_nova":      dict(band="control", count=("WavesByLevel", 1), dose=dict(effect=1.0)),
-    "gust":            dict(band="control", dose=dict(effect=3.0)),
-    "tremor":          dict(band="control", count=("WavesByLevel", 1), zone_radius=(3.0, 5.0), zone_duration=5.0, dose=dict(effect=30.0)),
-    "arcane_ward":     dict(band="control", dose=dict(ReflectionByLevel=0.5)),
-    "life_drain":      dict(band="control", count=("BeamsByLevel", 1)),
-    "meteor":          dict(band="signature", zone_radius=(3.0, 4.5), zone_duration=5.0, dose=dict(effect=2.0), steps=dict(DamageScaleByLevel=0.01)),
-    "hailstorm":       dict(band="signature", density=1.09, zone_radius=(8.0, 12.0), zone_duration=2.5, dose=dict(effect=0.4), steps=dict(DamageScaleByLevel=0.01)),
-    "whirlwind":       dict(band="signature", count=("CountByLevel", 1), dose=dict(effect=0.6)),
-    "petrify":         dict(band="signature", count=("TargetsByLevel", 1), dose=dict(effect=3.0)),
+    "fireball":        dict(band="tempo", count=("TargetsByLevel", 1, 3), zone_radius=(2.4, 2.8), zone_duration=5.0, dose=dict(burn=2.0)),
+    "chain_lightning": dict(band="tempo", count=("TargetsByLevel", 3), dose=dict(stagger=5.0)),
+    "frost_nova":      dict(band="control", radius=(10.0, 10.0), zone_radius=(3.0, 5.0), zone_duration=5.0, dose=dict(chill=1.5, freeze=(2, 2.5))),
+    "tremor":          dict(band="control", radius=(10.0, 10.0), zone_radius=(3.0, 5.0), zone_duration=5.0, dose=dict(stagger=(2, 24.0), push=2.5)),
 }
 
 # The hero's heavy attack (K) with a melee weapon: a full circle, a leap slam one-handed and a spin two-handed, that
@@ -512,9 +490,8 @@ PACKS = [
 # (MonsterDefinition.Escort), authored for the realm's ordinary monsters, and fight beside it. Like the gatekeeper they
 # are outside the floor's pack budget, so its gatekeeper share pays for them.
 GATEKEEPER_ESCORTS = {1: ["fodder", "fodder"]}
-# The spell crystals a hero carries into a gatekeeper fight, each of a different element drawn from the five; its spells
-# and missiles take the one the gatekeeper resists least (unmeasured: a player who swaps wands for the boss). A
-# gatekeeper immune to `carried` elements would leave some fights unwinnable: the simulator caps no fight.
+# The spell crystals a hero carries into a gatekeeper fight, each of a different element drawn from the four; its spells
+# and missiles take the one most effective against the gatekeeper.
 CRYSTALS = dict(carried=2)
 
 # --- Floors, supplies and experience ------------------------------------------------------------
@@ -689,3 +666,6 @@ AUDIT_TOLERANCE = 0.10         # relative difference before `simulate.py audit` 
 # encounter or weapon changes.
 WEAPON_SUPPLY_PATH = Path(__file__).with_name("weapon_supply.json")
 WEAPON_SUPPLY = {int(depth): entries for depth, entries in json.loads(WEAPON_SUPPLY_PATH.read_text())["depths"].items()}
+CRYSTAL_SUPPLY_PATH = Path(__file__).with_name("crystal_supply.json")
+CRYSTAL_SUPPLY = ({int(depth): entries for depth, entries in json.loads(CRYSTAL_SUPPLY_PATH.read_text())["depths"].items()}
+                  if CRYSTAL_SUPPLY_PATH.exists() else {})

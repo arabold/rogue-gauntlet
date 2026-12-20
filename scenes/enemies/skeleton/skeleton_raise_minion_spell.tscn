@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton/skeleton_summoned.tscn" id="minion"]
+[ext_resource type="Script" uid="uid://j8kpty62m3y7" path="res://scenes/magic/shared/SummonProfile.cs" id="profile"]
+[ext_resource type="Script" uid="uid://bkf5ssfg2nj61" path="res://scenes/magic/shared/SummonSpell.cs" id="spell"]
+
+[sub_resource type="Resource" id="summon_profile"]
+resource_name = "Raise Minion"
+script = ExtResource("profile")
+Monster = ExtResource("minion")
+BatchSize = 2
+MaximumAlive = 2
+MinimumDistance = 1.5
+MaximumDistance = 3.0
+
+[node name="RaiseMinion" type="Node"]
+script = ExtResource("spell")
+Profile = SubResource("summon_profile")
