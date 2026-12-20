@@ -1,0 +1,20 @@
+using Godot;
+
+/// <summary>One <see cref="MaterialKind"/>'s light response, wherever a mesh is made of it.</summary>
+[Tool]
+[GlobalClass]
+public partial class MaterialKindFinish : Resource
+{
+	[Export] public MaterialKind Kind { get; set; }
+	/// <summary>How strongly the world's grain shapes the surface: none for cloth, full for rough stone.</summary>
+	[Export(PropertyHint.Range, "0,1.5,0.01")] public float Relief { get; set; } = 1f;
+	[Export(PropertyHint.Range, "0,1,0.01")] public float Roughness { get; set; } = .85f;
+	[Export(PropertyHint.Range, "0,1,0.01")] public float Metallic { get; set; }
+	/// <summary>How much of the world's dampness the material holds.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float Damp { get; set; } = 1f;
+	/// <summary>How strongly fine grit mottles the color: none for dressed stone, full for sand and earth.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float Grit { get; set; }
+	/// <summary>The size of the material's grain against stone's: 1 is stone's fine grain, several times that the
+	/// broad shallow dents of beaten iron.</summary>
+	[Export(PropertyHint.Range, "0.25,8,0.05")] public float GrainSize { get; set; } = 1f;
+}

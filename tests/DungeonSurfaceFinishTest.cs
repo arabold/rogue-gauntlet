@@ -113,4 +113,83 @@ public class DungeonSurfaceFinishTest
 		surfaces.Detailed = true;
 		AssertObject(grid.MeshLibrary.GetItemMesh(large).SurfaceGetMaterial(0)).IsSame(finished);
 	}
+
+	[TestCase]
+	public void MeshesCarryingKindsAreFinishedByKindAndOthersAsBefore()
+	{
+		var atlas = TestFactories.Load<Texture2D>("res://assets/kaykit-dungeon-remastered/dungeon_texture.png");
+		var template = TestFactories.Load<ShaderMaterial>("res://scenes/levels/lighting/surface_finishes/dungeon_surface.tres");
+		var kinds = TestFactories.Load<MaterialKindProfile>("res://scenes/levels/lighting/surface_finishes/material_kinds.tres");
+		var stone = new StandardMaterial3D { AlbedoTexture = atlas, Roughness = .85f };
+		// Metal and gloss that the swatch guesswork leaves alone, on a texture of its own.
+		var gilded = new StandardMaterial3D { AlbedoTexture = new GradientTexture2D(), Roughness = .2f, Metallic = .6f };
+		ArrayMesh tagged = Triangle(stone, MaterialKind.Stone), untagged = Triangle(stone, null);
+		ArrayMesh taggedGilded = Triangle(gilded, MaterialKind.Gold), untaggedGilded = Triangle(gilded, null);
+		var library = new MeshLibrary();
+		ArrayMesh[] meshes = [tagged, untagged, taggedGilded, untaggedGilded];
+		for (int id = 0; id < meshes.Length; id++)
+		{
+			library.CreateItem(id);
+			library.SetItemName(id, $"floor_{id}");
+			library.SetItemMesh(id, meshes[id]);
+		}
+		var grid = new GridMap { MeshLibrary = library };
+		var world = new Node();
+		world.AddChild(grid);
+		var profile = new SurfaceFinishProfile { ItemPrefixes = ["floor_"], Surface = template, Atlas = atlas };
+		var surfaces = new DungeonSurfaceFinish { GridMaps = [grid], Profiles = [profile], Kinds = kinds, Wetness = .8f };
+		world.AddChild(surfaces);
+		TestFactories.AddToSceneTree(world);
+		Material Drawn(int id) => grid.MeshLibrary.GetItemMesh(id).SurfaceGetMaterial(0);
+
+		// Faces that carry kinds are drawn by the kind shader, whatever their texture, metal or gloss.
+		AssertObject(Drawn(0)).IsInstanceOf<SurfaceFinishMaterial>();
+		AssertObject(((ShaderMaterial)Drawn(0)).Shader).IsSame(kinds.Shader);
+		AssertObject(((ShaderMaterial)Drawn(2)).Shader).IsSame(kinds.Shader);
+		AssertObject(SurfaceFinishMaterial.SourceOf(Drawn(2))).IsSame(gilded);
+		// A face of no kind keeps its source's own roughness and metal.
+		var noKind = ((ShaderMaterial)Drawn(2)).GetShaderParameter("kinds").AsVector4Array()[(int)MaterialKind.None];
+		AssertThat(noKind).IsEqual(new Vector4(0, .2f, .6f, 0));
+		// Meshes without kinds are finished exactly as before: by the swatch shader, and metal keeps its own material.
+		AssertObject(((ShaderMaterial)Drawn(1)).Shader).IsSame(template.Shader);
+		AssertObject(Drawn(3)).IsSame(gilded);
+
+		// The realm's wetness reaches both paths.
+		surfaces.Wetness = .1f;
+		AssertFloat(((ShaderMaterial)Drawn(0)).GetShaderParameter("wetness").AsSingle()).IsEqual(.1f);
+		AssertFloat(((ShaderMaterial)Drawn(1)).GetShaderParameter("wetness").AsSingle()).IsEqual(.1f);
+
+		// Props join by kind as tiles do, off the profile's atlas too.
+		var prop = new MeshInstance3D { Name = "floor_prop", Mesh = taggedGilded };
+		world.AddChild(prop);
+		surfaces.Apply(prop);
+		AssertObject(prop.Mesh.SurfaceGetMaterial(0)).IsSame(Drawn(2));
+
+		// Without surface detail both paths draw plain standard materials, and get their surfaces back with it.
+		var detailed = new[] { Drawn(0), Drawn(1), Drawn(2) };
+		surfaces.Detailed = false;
+		for (int id = 0; id < 3; id++) AssertObject(Drawn(id)).IsInstanceOf<StandardMaterial3D>();
+		AssertObject(prop.Mesh.SurfaceGetMaterial(0)).IsInstanceOf<StandardMaterial3D>();
+		surfaces.Detailed = true;
+		for (int id = 0; id < 3; id++) AssertObject(Drawn(id)).IsSame(detailed[id]);
+	}
+
+	/// <summary>One triangle drawn with <paramref name="material"/>, carrying <paramref name="kind"/> in UV2 when given.</summary>
+	private static ArrayMesh Triangle(Material material, MaterialKind? kind)
+	{
+		var arrays = new Godot.Collections.Array();
+		arrays.Resize((int)Mesh.ArrayType.Max);
+		arrays[(int)Mesh.ArrayType.Vertex] = new Vector3[] { new(0, 0, 0), new(1, 0, 0), new(0, 0, 1) };
+		arrays[(int)Mesh.ArrayType.Normal] = new Vector3[] { Vector3.Up, Vector3.Up, Vector3.Up };
+		arrays[(int)Mesh.ArrayType.TexUV] = new Vector2[] { new(.1f, .1f), new(.11f, .1f), new(.1f, .11f) };
+		if (kind is { } carried)
+		{
+			var uv2 = new Vector2(MaterialKindProfile.Carrier(carried), 0);
+			arrays[(int)Mesh.ArrayType.TexUV2] = new Vector2[] { uv2, uv2, uv2 };
+		}
+		var mesh = new ArrayMesh();
+		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+		mesh.SurfaceSetMaterial(0, material);
+		return mesh;
+	}
 }

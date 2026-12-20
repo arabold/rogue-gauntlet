@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/furniture.tres" id="finish_furniture"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/brick.tres" id="finish_brick"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/earth.tres" id="finish_earth"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 [ext_resource type="Resource" uid="uid://cjixvg1wkoig4" path="res://scenes/effects/world/teleport_arrival/teleport_arrival.tres" id="spawn_arrival"]
 [ext_resource type="Script" uid="uid://daooqvjtktlkx" path="res://scenes/levels/lighting/DungeonSurfaceFinish.cs" id="surface_finish"]
 
@@ -31,6 +32,7 @@ SurfaceFinish = NodePath("DungeonSurfaceFinish")
 script = ExtResource("surface_finish")
 GridMaps = [NodePath("../FloorGridMap"), NodePath("../WallGridMap"), NodePath("../DecorationGridMap")]
 Profiles = [ExtResource("finish_cloth"), ExtResource("finish_wet"), ExtResource("finish_grate"), ExtResource("finish_wood"), ExtResource("finish_furniture"), ExtResource("finish_brick"), ExtResource("finish_earth"), ExtResource("finish_stone")]
+Kinds = ExtResource("material_kinds")
 
 [node name="FloorGridMap" type="GridMap" parent="."]
 mesh_library = ExtResource("3_xm338")

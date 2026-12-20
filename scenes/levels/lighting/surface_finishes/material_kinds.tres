@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="MaterialKindProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/lighting/MaterialKindProfile.cs" id="1_profile"]
+[ext_resource type="Script" path="res://scenes/levels/lighting/MaterialKindFinish.cs" id="2_kind"]
+[ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface_kind.gdshader" id="3_shader"]
+
+[sub_resource type="Resource" id="stone"]
+script = ExtResource("2_kind")
+Kind = 1
+Relief = 1.0
+Roughness = 0.84
+Damp = 1.0
+
+[sub_resource type="Resource" id="stone_polished"]
+script = ExtResource("2_kind")
+Kind = 2
+Relief = 0.65
+Roughness = 0.62
+Damp = 1.0
+
+[sub_resource type="Resource" id="brick"]
+script = ExtResource("2_kind")
+Kind = 3
+Relief = 0.45
+Roughness = 0.9
+Damp = 0.7
+Grit = 0.45
+
+[sub_resource type="Resource" id="earth"]
+script = ExtResource("2_kind")
+Kind = 4
+Relief = 1.2
+Roughness = 0.95
+Damp = 0.7
+Grit = 0.8
+
+[sub_resource type="Resource" id="wood"]
+script = ExtResource("2_kind")
+Kind = 5
+Relief = 0.25
+Roughness = 0.72
+Damp = 0.3
+GrainSize = 2.0
+
+[sub_resource type="Resource" id="iron_band"]
+script = ExtResource("2_kind")
+Kind = 6
+Relief = 1.1
+Roughness = 0.45
+Metallic = 0.3
+Damp = 0.25
+GrainSize = 2.5
+
+[sub_resource type="Resource" id="iron_cast"]
+script = ExtResource("2_kind")
+Kind = 7
+Relief = 1.1
+Roughness = 0.5
+Metallic = 0.4
+Damp = 0.4
+GrainSize = 2.5
+
+[sub_resource type="Resource" id="cloth"]
+script = ExtResource("2_kind")
+Kind = 10
+Relief = 0.0
+Roughness = 0.98
+Damp = 0.0
+
+[sub_resource type="Resource" id="pitch"]
+script = ExtResource("2_kind")
+Kind = 20
+Relief = 0.4
+Roughness = 0.7
+Damp = 0.6
+
+[resource]
+script = ExtResource("1_profile")
+Shader = ExtResource("3_shader")
+Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("cloth"), SubResource("pitch")]
