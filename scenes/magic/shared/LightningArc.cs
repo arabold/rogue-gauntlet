@@ -8,7 +8,15 @@ public partial class LightningArc : MeshInstance3D
 	private const float DefaultWidth = .32f;
 	[Export] public float Width { get; set; } = DefaultWidth;
 	[Export] public float Jaggedness { get; set; } = .28f;
+	/// <summary>Short branches that crackle out of the struck end, redrawn with the bolt; none on a plain arc.</summary>
+	[Export(PropertyHint.Range, "0,8,1")] public int ImpactForks { get; set; }
+	/// <summary>Optional aftermath where the arc strikes a body, such as sparks off it and a burn on the floor; it outlives the arc.</summary>
+	[Export] public PackedScene ScorchScene { get; set; }
+	/// <summary>Optional static left on the body the arc strikes, which clings to it and dies out on its own; it deals nothing.</summary>
+	[Export] public WorldEffectDefinition Residue { get; set; }
 	private Vector3 _start, _target, _end;
+	private Vector3? _groundMark;
+	private Node3D _struck;
 	private ulong _seed;
 	private float _age;
 	private int _frame;
@@ -17,12 +25,18 @@ public partial class LightningArc : MeshInstance3D
 	private readonly SurfaceTool _surface = new();
 	private readonly Vector3[] _points = new Vector3[17];
 
-	/// <summary>Sets the local endpoint and cosmetic seed before adding the arc to the tree.</summary>
-	public void Configure(Vector3 start, Vector3 end, ulong seed)
+	/// <summary>
+	/// Sets the endpoints and cosmetic seed before adding the arc to the tree. Once it starts, an arc that strikes a body,
+	/// <paramref name="struck"/>, leaves its <see cref="ScorchScene"/> on the floor where that body stood now and its
+	/// <see cref="Residue"/> on the body.
+	/// </summary>
+	public void Configure(Vector3 start, Vector3 end, ulong seed, Node3D struck = null)
 	{
 		_start = start;
 		_target = end;
 		_seed = seed;
+		_struck = struck;
+		_groundMark = struck?.GlobalPosition;
 	}
 	public override void _Ready()
 	{
@@ -32,16 +46,29 @@ public partial class LightningArc : MeshInstance3D
 		// Wider (higher-level) bolts flash brighter.
 		Timeline?.SetLightMultiplier(Mathf.Clamp(Width / DefaultWidth, .5f, 1.65f));
 		if (Timeline?.StartDelay > 0) return;
-		_built = true;
-		Rebuild();
+		Begin();
 	}
 	public override void _Process(double delta)
 	{
 		if (Timeline != null && !Timeline.Started) return;
-		if (!_built) { _built = true; Rebuild(); return; }
+		if (!_built) { Begin(); return; }
 		_age += (float)delta;
 		if (_age < .07f) return;
 		_age = 0; _frame++; Rebuild();
+	}
+	private void Begin()
+	{
+		_built = true;
+		Rebuild();
+		if (Residue != null && IsInstanceValid(_struck))
+		{
+			var host = _struck switch { EnemyBase monster => monster.WorldEffects, Player player => player.WorldEffects, _ => null };
+			host?.PlayBurst(Residue, (uint)_seed);
+		}
+		// The scorch joins the cast's group beside the arc, which keeps the group alive until it has faded.
+		if (_groundMark is not Vector3 mark || ScorchScene?.Instantiate() is not Node3D scorch) return;
+		GetParent().AddChild(scorch);
+		scorch.GlobalPosition = mark;
 	}
 	private void Rebuild()
 	{
@@ -65,6 +92,7 @@ public partial class LightningArc : MeshInstance3D
 			AddSegment(_surface, _points[i], side * (Width * .46f), mid, side * (Width * .26f), 0, .55f);
 			AddSegment(_surface, mid, side * (Width * .26f), fork, side * (Width * .10f), .55f, 1);
 		}
+		AddImpactForks(side, tierBoost);
 		Mesh = _surface.Commit();
 	}
 
@@ -78,6 +106,27 @@ public partial class LightningArc : MeshInstance3D
 		if (side.LengthSquared() < .001f) side = fallbackSide;
 		Vector3 up = direction.Cross(side).Normalized();
 		return (direction, side, up);
+	}
+
+	/// <summary>
+	/// <see cref="ImpactForks"/> kinked branches whipping out of the struck end in every direction, mostly sideways and
+	/// down around the body, each a ribbon turned to the camera.
+	/// </summary>
+	private void AddImpactForks(Vector3 fallbackSide, float tierBoost)
+	{
+		if (ImpactForks <= 0) return;
+		Vector3 view = GetViewport()?.GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back;
+		for (int i = 0; i < ImpactForks; i++)
+		{
+			Vector3 heading = new Vector3(_random.RandfRange(-1, 1), _random.RandfRange(-.9f, .45f), _random.RandfRange(-1, 1)).Normalized();
+			Vector3 side = heading.Cross(view).Normalized();
+			if (side.LengthSquared() < .001f) side = fallbackSide;
+			float reach = _random.RandfRange(.4f, .95f) * tierBoost;
+			Vector3 tip = _end + heading * reach;
+			Vector3 kink = _end.Lerp(tip, _random.RandfRange(.35f, .6f)) + side * _random.RandfRange(-.22f, .22f) * reach;
+			AddSegment(_surface, _end, side * (Width * .4f), kink, side * (Width * .22f), 0, .55f);
+			AddSegment(_surface, kink, side * (Width * .22f), tip, side * (Width * .05f), .55f, 1);
+		}
 	}
 
 	private void AddStrand(int steps, Vector3 side, Vector3 other, float baseTaper, float widthScale, float jagged, bool recordPoints)

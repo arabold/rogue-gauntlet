@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://db727qqgqd06v" path="res://scenes/magic/air/lightning_arc.tscn" id="base"]
+[ext_resource type="Shader" uid="uid://b6lom3pvuhui5" path="res://scenes/magic/air/lightning_arc.gdshader" id="shader"]
+[ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_scorch.tscn" id="scorch"]
+[ext_resource type="Resource" path="res://scenes/magic/air/lightning_residue.tres" id="residue"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/area_clip_enabled = false
+shader_parameter/area_origin = Vector2(0, 0)
+shader_parameter/area_extent = 1.0
+shader_parameter/core_color = Color(0.95, 1, 0.99, 1)
+shader_parameter/mid_color = Color(0.36, 0.94, 0.9, 1)
+shader_parameter/glow_color = Color(0.26, 0.69, 0.66, 1)
+shader_parameter/effect_fade = 1.0
+shader_parameter/brightness = 2.4
+shader_parameter/core_width = 0.2
+
+[sub_resource type="QuadMesh" id="impact_mesh"]
+size = Vector2(1.9, 1.9)
+
+[node name="ChainLightningArc" instance=ExtResource("base")]
+material_override = SubResource("material")
+Width = 0.3
+Jaggedness = 0.38
+ImpactForks = 4
+ScorchScene = ExtResource("scorch")
+Residue = ExtResource("residue")
+
+[node name="Impact" parent="."]
+mesh = SubResource("impact_mesh")
+
+[node name="Flash" parent="Impact"]
+light_energy = 2.0
+omni_range = 5.0
+
+[node name="Timeline" parent="."]
+Duration = 0.5
+FadeOutStart = 0.45
