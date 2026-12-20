@@ -1,0 +1,22 @@
+{
+ "world": "room",
+ "realm": "sewer",
+ "room": "cistern_hall",
+ "seed": 3,
+ "length": 12.5,
+ "xray": false,
+ "steps": [
+  {"at": 0, "do": "doors"},
+  {"at": 0, "do": "invulnerable"},
+  {"at": 0, "do": "teleport", "vector": [0, -9]},
+  {"at": 0, "do": "give", "path": "res://scenes/items/weapons/staff_rune.tres", "crystal": "res://scenes/items/crystals/crystal_frost_nova.tres"},
+  {"at": 0, "do": "give", "path": "res://scenes/items/armor/body/mage_coat.tres"},
+  {"at": 0, "do": "give", "path": "res://scenes/items/armor/helmet/wizard_hat.tres"},
+  {"at": 0.1, "do": "ai", "on": false},
+  {"at": 0, "do": "camera", "size": 12, "pitch": 46, "seconds": 0},
+  {"at": 0.05, "do": "face", "vector": [-1, -1]},
+  {"at": 0.2, "do": "spawn", "path": "res://scenes/enemies/skeleton/skeleton_warrior.tscn", "count": 5, "distance": 4.3},
+  {"at": 1, "do": "face", "vector": [1, 0]},
+  {"at": 3.6, "do": "cast", "path": "res://scenes/magic/spells/frost_nova.tres", "level": 1}
+ ]
+}
