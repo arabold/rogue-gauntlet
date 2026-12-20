@@ -2,24 +2,21 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 
-/// <summary>Self-contained visual studies for earth spells; no combat or equipment behavior.</summary>
-public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, IFallingStrikeVisual
+/// <summary>Tremor’s expanding ridge and the Warden’s falling boulders share dust and wave rendering.</summary>
+public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrikeVisual
 {
-	public enum EarthKind { Rockfall, Tremor, Spikes, StoneSkin, Obsidian }
+	public enum EarthKind { Rockfall, Tremor }
 	[Export] public EarthKind Kind { get; set; }
 	[Export] public VisualEffectTimeline Timeline { get; set; }
-	[Export] public EarthGuardVisual Guard { get; set; }
 	[Export] public FallingBodyMotion Fall { get; set; }
 	public float StartDelay { get => Timeline.StartDelay; set => Timeline.StartDelay = value; }
 	public bool Cosmetic { get; set; }
 	/// <summary>Seeds the procedural shape of Rockfall's boulder and impact fragments; spawners vary it so a shower's rocks differ.</summary>
 	[Export] public ulong ShapeSeed { get; set; }
 	[Export] public Shader WaveShader { get; set; }
-	/// <summary>Tremor's seismic wave carries its damage; spikes strike as they erupt, so they reach the whole area at once.</summary>
+	/// <summary>Tremor's seismic wave carries its damage.</summary>
 	public AreaFront Front => Kind == EarthKind.Tremor ? Timeline.Front : AreaFront.Instant;
 	[Export] public Shader CrackShader { get; set; }
-	[Export] public Shader AreaStoneShader { get; set; }
-	[Export] public Shader AreaRingShader { get; set; }
 	/// <summary>The area's dust puffs, a soft cloud (<c>earth_dust_cloud.tres</c>) copied per cast so its visibility stays its own.</summary>
 	[Export] public ShaderMaterial AreaDustMaterial { get; set; }
 	/// <summary>Tremor shakes this <see cref="WallDust"/> down the walls its wave reaches; unassigned, the walls stay still.</summary>
@@ -34,7 +31,6 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private const float WallDustSpacing = 2.2f;
 	private static readonly StringName ProgressKey = "progress";
 	private static readonly StringName WaveFrontKey = "wave_front";
-	private static readonly StringName TintKey = "tint";
 	private static readonly StringName EffectFadeKey = "effect_fade";
 	private static readonly StringName FrontRadiusKey = "front_radius";
 	private static readonly StringName HeaveKey = "heave";
@@ -47,7 +43,6 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private static readonly StringName PuffSizeKey = "puff_size";
 	private static readonly StringName DensityKey = "density";
 	private readonly List<(float Time, Vector3 Foot, Vector3 Normal)> _wallDust = [];
-	private readonly List<Node3D> _rocks = [];
 	private readonly List<MeshInstance3D> _rings = [];
 	private Node3D _falling;
 	private Node3D _fragments;
@@ -55,7 +50,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private StandardMaterial3D _glow;
 	private ShaderMaterial _waveMaterial;
 	private ShaderMaterial _crackMaterial;
-	private ShaderMaterial _areaStoneMaterial, _areaRingMaterial, _areaDustMaterial;
+	private ShaderMaterial _areaDustMaterial;
 	private StandardMaterial3D _fragmentMaterial;
 	private QuadMesh _dustMesh;
 	private MeshInstance3D _wave;
@@ -69,23 +64,16 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private float TremorPower => (_level - 1f) / (SpellLevels.Max - 1);
 	private static readonly StringName CrestKey = "crest";
 	private float _areaRadius;
-	public bool IsGuard => Kind is EarthKind.StoneSkin or EarthKind.Obsidian;
-	public bool ConfigureGuard(int level, ulong cosmeticSeed)
-	{
-		if (!IsGuard || Guard == null || Timeline?.Sustained != true) return false;
-		ConfigureLevel(level); return true;
-	}
-	public void FlashGuard() { }
 	public AreaVisibility Visibility { get; private set; }
 	public float PreviewRadius => _areaRadius > 0 ? _areaRadius : (Kind == EarthKind.Tremor ? 3.5f : 3f) + (_level - 1) * 1.5f;
 
 	/// <summary>Sets the presentation tier before the scene enters the tree.</summary>
-	public void ConfigureLevel(int level) { _level = Mathf.Clamp(level, 1, SpellLevels.Max); Guard?.ConfigureLevel(_level); }
+	public void ConfigureLevel(int level) => _level = Mathf.Clamp(level, 1, SpellLevels.Max);
 	/// <summary>Configure an earth area effect to the combat definition's radius before entering the tree.</summary>
 	public bool ConfigureArea(int level, float radius)
 	{
-		if (Kind is not (EarthKind.Tremor or EarthKind.Spikes) || Timeline == null || Timeline.Sustained || !float.IsFinite(Timeline.Duration) || Timeline.Duration <= 0
-			|| WaveShader == null || Timeline.WaveFront == null || AreaStoneShader == null || AreaRingShader == null || AreaDustMaterial == null
+		if (Kind != EarthKind.Tremor || Timeline == null || Timeline.Sustained || !float.IsFinite(Timeline.Duration) || Timeline.Duration <= 0
+			|| WaveShader == null || Timeline.WaveFront == null || AreaDustMaterial == null
 			|| !float.IsFinite(radius) || radius <= 0) return false;
 		ConfigureLevel(level); _areaRadius = radius; return true;
 	}
@@ -103,14 +91,10 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	}
 	public override void _Ready()
 	{
-		if (IsGuard) { Guard?.Build(); SetProcess(false); return; }
 		if (StartDelay > 0) Visible = false;
 		var stone = new StandardMaterial3D { AlbedoColor = new Color(.33f, .26f, .19f), Roughness = .9f };
-		bool area = Kind is EarthKind.Tremor or EarthKind.Spikes;
-		if (area && AreaStoneShader != null) _areaStoneMaterial = new ShaderMaterial { Shader = AreaStoneShader };
-		if (area && AreaRingShader != null) _areaRingMaterial = new ShaderMaterial { Shader = AreaRingShader };
+		bool area = Kind == EarthKind.Tremor;
 		if (area && AreaDustMaterial != null) _areaDustMaterial = (ShaderMaterial)AreaDustMaterial.Duplicate();
-		Material stoneMaterial = _areaStoneMaterial ?? (Material)stone;
 		_dustMesh = new QuadMesh { Size = Vector2.One, Material = _areaDustMaterial ?? (Material)EarthDust.Material(.4f) };
 		_glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(1f, .88f, .66f, .6f) };
 		if (Kind == EarthKind.Rockfall)
@@ -130,21 +114,6 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 			AddLip(); AddDust(Vector3.Zero, .9f, 10 + _level * 2);
 			AddDustBank(); AddGravel();
 		}
-		else if (Kind == EarthKind.Spikes)
-		{
-			AddRing(PreviewRadius * .48f); AddRing(PreviewRadius * .8f); AddWave(PreviewRadius); AddDust(Vector3.Zero, PreviewRadius * .65f, 60 + _level * 20);
-			int count = 10 + _level * 5;
-			for (int i = 0; i < count; i++)
-			{
-				float angle = Mathf.Tau * i / count, radius = PreviewRadius * (.4f + .45f * ((i * 7 % 11) / 10f));
-				float height = 1.4f + (i % 4) * .35f;
-				var position = new Vector3(Mathf.Cos(angle) * radius, -.2f, Mathf.Sin(angle) * radius);
-				AddSpike(stoneMaterial, position, new Vector3(.5f, height, .5f), angle);
-				if (i % 5 == 0) AddDust(position, .7f, 24);
-			}
-			AddCracks();
-		}
-		// The first frame draws before _Process, so pose the opening moment now: spikes flat, rings contracted.
 		Pose(0, 0);
 	}
 
@@ -152,7 +121,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	public void SetVisibility(AreaVisibility visibility)
 	{
 		Visibility = visibility;
-		foreach (var material in new[] { _waveMaterial, _crackMaterial, _areaStoneMaterial, _areaRingMaterial, _areaDustMaterial, _lipMaterial, _rubbleMaterial })
+		foreach (var material in new[] { _waveMaterial, _crackMaterial, _areaDustMaterial, _lipMaterial, _rubbleMaterial })
 			if (material != null) visibility.Apply(material);
 		PlanWallDust(visibility);
 	}
@@ -187,13 +156,6 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 		}
 	}
 
-	private void AddSpike(Material material, Vector3 position, Vector3 size, float angle)
-	{
-		Vector3 outward = new Vector3(position.X, 0, position.Z).Normalized();
-		var rock = new MeshInstance3D { Mesh = FacetedSpikeMesh.Create(size, angle, material, SpikeShape.Pointed), Position = position, Basis = new Basis(Vector3.Up.Cross(outward), .3f) };
-		AddChild(rock); _rocks.Add(rock);
-	}
-
 	private void AddWave(float radius)
 	{
 		if (WaveShader == null) return;
@@ -205,17 +167,12 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	{
 		if (CrackShader == null) return;
 		_crackMaterial = new ShaderMaterial { Shader = CrackShader };
-		int count = Kind == EarthKind.Spikes ? _rocks.Count + 1 : 1;
-		var instances = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = new PlaneMesh { Size = Vector2.One * 3f }, InstanceCount = count };
-		for (int i = 0; i < count; i++)
+		AddChild(new MeshInstance3D
 		{
-			Vector3 position = i == 0 ? Vector3.Zero : _rocks[i - 1].Position;
-			position.Y = .09f;
-			var transform = new Transform3D(new Basis(Vector3.Up, i * 1.7f), position);
-			instances.SetInstanceTransform(i, transform);
-			instances.SetInstanceCustomData(i, new Color(i == 0 ? 0 : new Vector2(position.X, position.Z).Length() / PreviewRadius, 0, 0));
-		}
-		AddChild(new MultiMeshInstance3D { Multimesh = instances, MaterialOverride = _crackMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+			Mesh = new PlaneMesh { Size = Vector2.One * 3f },
+			MaterialOverride = _crackMaterial,
+			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+		});
 	}
 	private void AddFragments()
 	{
@@ -230,7 +187,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private void AddRing(float radius)
 	{
 		var mesh = new TorusMesh { InnerRadius = radius * .95f, OuterRadius = radius, Rings = 20, RingSegments = 4 };
-		var ring = new MeshInstance3D { Mesh = mesh, MaterialOverride = _areaRingMaterial ?? (Material)_glow, Position = new Vector3(0, .08f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+		var ring = new MeshInstance3D { Mesh = mesh, MaterialOverride = _glow, Position = new Vector3(0, .08f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
 		AddChild(ring); _rings.Add(ring);
 	}
 	private void AddDust(Vector3 position, float radius, int amount)
@@ -377,13 +334,6 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 			}
 			foreach (var ring in _rings) ring.Visible = _landed;
 		}
-		else
-		{
-			float erupt = Kind == EarthKind.Spikes ? Mathf.Clamp((time - .10f) / .16f, 0, 1) : Mathf.Clamp(time / .16f, 0, 1);
-			if (Kind == EarthKind.Spikes && time >= .10f && !_landed) { _landed = true; StartDust(); }
-			float shrink = 1 - Mathf.SmoothStep(.65f, 1, progress);
-			foreach (var rock in _rocks) rock.Scale = new Vector3(1, erupt * shrink, 1);
-		}
 		foreach (var ring in _rings) { float scale = Mathf.Lerp(.35f, 1, Mathf.Clamp(progress * 2, 0, 1)); ring.Scale = new Vector3(scale, 1, scale); }
 		float waveProgress = Kind == EarthKind.Rockfall ? Mathf.Clamp((time - Fall.FlightTime) / 1.3f, 0, 1) : progress;
 		_waveMaterial?.SetShaderParameter(ProgressKey, waveProgress);
@@ -393,8 +343,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 		float crackStart = Kind == EarthKind.Rockfall ? Fall.FlightTime : .1f;
 		_crackMaterial?.SetShaderParameter(ProgressKey, Mathf.Clamp((time - crackStart) / (Timeline.Duration - crackStart), 0, 1));
 		float ringAlpha = .8f * (1 - Mathf.SmoothStep(.55f, 1, progress));
-		if (_areaRingMaterial != null) _areaRingMaterial.SetShaderParameter(TintKey, new Color(.95f, .55f, .2f, ringAlpha));
-		else _glow.AlbedoColor = new Color(1.9f, 1.1f, .4f, ringAlpha);
+		_glow.AlbedoColor = new Color(1.9f, 1.1f, .4f, ringAlpha);
 	}
 	/// <summary>Lays Tremor's lip and its front emitters out at the front: heaved while it travels, settling once it stops.</summary>
 	private void PoseFront(float time, float progress)

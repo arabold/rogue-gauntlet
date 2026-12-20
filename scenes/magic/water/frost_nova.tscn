@@ -113,7 +113,6 @@ point_count = 3
 [node name="FrostNova" type="Node3D" node_paths=PackedStringArray("Timeline", "Spray", "Motes", "Mist")]
 script = ExtResource("root")
 Timeline = NodePath("Timeline")
-Area = true
 Spray = NodePath("FrostGlitter")
 Motes = NodePath("FrostMotes")
 Mist = NodePath("FrozenFog")
