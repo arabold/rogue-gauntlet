@@ -48,6 +48,20 @@ public partial class ManaComponent : Node
 		}
 	}
 
+	/// <summary>When enabled (for interactive playtesting harnesses), spells require and spend no mana.</summary>
+	[Export]
+	public bool Unlimited
+	{
+		get;
+		set
+		{
+			if (field == value) return;
+			field = value;
+			if (field && _currentMana < _maxMana) SetMana(_maxMana, _maxMana);
+			else if (IsNodeReady()) EmitSignalManaChanged(_currentMana, _maxMana);
+		}
+	}
+
 	public override void _Ready()
 	{
 		// Overriding _PhysicsProcess enables it at ready; a full pool has nothing to do.
@@ -70,7 +84,7 @@ public partial class ManaComponent : Node
 		EmitSignalManaChanged(_currentMana, _maxMana);
 	}
 
-	public bool CanSpend(float amount) => amount >= 0 && amount <= _currentMana;
+	public bool CanSpend(float amount) => amount >= 0 && (Unlimited || amount <= _currentMana);
 
 	/// <summary>Whether the pool covers <paramref name="cost"/>, announcing a shortfall when it does not; spends nothing.</summary>
 	public bool CheckCost(float cost)
@@ -88,7 +102,7 @@ public partial class ManaComponent : Node
 			return false;
 		}
 
-		SetMana(_currentMana - amount, _maxMana);
+		if (!Unlimited) SetMana(_currentMana - amount, _maxMana);
 		return true;
 	}
 

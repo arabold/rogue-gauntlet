@@ -115,8 +115,18 @@ public static partial class TestFactories
 		return actor.Definition.Behavior.Combat;
 	}
 
-	/// <summary>Load the combat harness scene; the caller owns (and may dispose) the runner.</summary>
-	public static ISceneRunner LoadCombatHarness() => LoadScene("res://scenes/debug/combat/combat_harness.tscn");
+	/// <summary>Load the combat harness scene; tests opt out of its interactive Invulnerable/UnlimitedMana defaults unless <paramref name="keepHeroDebugDefaults"/> is true.</summary>
+	public static ISceneRunner LoadCombatHarness(bool keepHeroDebugDefaults = false)
+	{
+		var runner = LoadScene("res://scenes/debug/combat/combat_harness.tscn");
+		if (!keepHeroDebugDefaults)
+		{
+			var hero = Tool<HeroTool>(runner.Scene());
+			hero.Invulnerable = false;
+			hero.UnlimitedMana = false;
+		}
+		return runner;
+	}
 
 	/// <summary>Let a loaded combat harness finish its first frames and return its controller.</summary>
 	public static async Task<CombatHarness> SettleCombatHarness(ISceneRunner runner, uint frames = 3)
