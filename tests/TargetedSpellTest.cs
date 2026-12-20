@@ -36,7 +36,7 @@ public partial class TargetedSpellTest
 			.IsEqualApprox(500 - fullHits * TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[2]), .01);
 	}
 
-	/// <summary>Both a burn on an actor and a damaging patch under it must leave the camera still after impact.</summary>
+	/// <summary>Burn ticks and a slowing crater must leave the camera still after impact.</summary>
 	[TestCase("Fireball")]
 	[TestCase("Tremor")]
 	public async Task OnlyTheImpactShakesTheCamera(string name)
@@ -51,8 +51,16 @@ public partial class TargetedSpellTest
 			if (contact.Damage > 0) contacts.Add(contact);
 		};
 		AssertBool(TestFactories.CastSpell(harness, name, 1)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => contacts.Count >= 3, 2f);
-		AssertInt(contacts.Count).IsGreaterEqual(3);
+		if (name == "Tremor")
+		{
+			await TestFactories.AwaitPhysicsSeconds(runner, 2f);
+			AssertInt(contacts.Count).IsEqual(1);
+		}
+		else
+		{
+			await TestFactories.AwaitPhysicsUntil(runner, () => contacts.Count >= 3, 2f);
+			AssertInt(contacts.Count).IsGreaterEqual(3);
+		}
 		AssertInt(contacts.Count(hit => hit.CameraImpulse > 0)).IsEqual(1);
 		AssertBool(contacts.Any(hit => hit.CameraImpulse > 0 && hit.Context.DeliveryKind != DamageDeliveryKind.Status
 			&& !hit.Context.IsLingering)).IsTrue();

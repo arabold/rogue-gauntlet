@@ -21,6 +21,8 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	[Export(PropertyHint.Range, "0,3,0.05,suffix:s")] public float ShrinkTime { get; set; } = 0.8f;
 	[Export] public Node3D HoldVisual { get; set; }
 
+	private HashSet<BuffController> _inside = [];
+	private HashSet<BuffController> _previous = [];
 	private readonly List<Node3D> _candidates = [];
 	private readonly Dictionary<Node3D, double> _nextStatusTick = [];
 	private readonly Dictionary<Node3D, double> _sharedNextTick = [];
@@ -158,10 +160,34 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		Node excludedCaster = IsInstanceValid(Cast.Caster) ? Cast.Caster : null;
 		bool playerSide = excludedCaster != null ? CombatAllegiance.IsPlayerAllied(excludedCaster) : IsPlayerSide;
 		AreaSpellTargets.CaptureInto(this, playerSide, Center, Radius * reach, Cast.World, _candidates, excludedCaster, _groundBorne);
-		if (_profile.AppliesStatusOnly)
+		if (_profile.HeldState is { } held)
+			UpdateOccupants(_candidates, held);
+		else if (_profile.AppliesStatusOnly)
 			ApplyStatusTicks(_candidates);
 		else
 			ResolveDirectTicks(_candidates);
+	}
+
+	// Each patch owns its own hold so leaving one overlapping crater cannot cancel another.
+	private void UpdateOccupants(IReadOnlyList<Node3D> targets, StateEffect state)
+	{
+		(_previous, _inside) = (_inside, _previous);
+		_inside.Clear();
+		for (int i = 0; i < targets.Count; i++)
+		{
+			Node3D target = targets[i];
+			if (target is not IBuffTarget { Buffs: { } buffs } || !IsVisibleTarget(target)) continue;
+			if (!_previous.Remove(buffs)) buffs.Hold(state, this, true, narrate: false);
+			_inside.Add(buffs);
+		}
+		Release(_previous);
+	}
+
+	private void Release(HashSet<BuffController> occupants)
+	{
+		foreach (var buffs in occupants)
+			if (GodotObject.IsInstanceValid(buffs) && buffs.IsInsideTree()) buffs.RemoveStatuses(this);
+		occupants.Clear();
 	}
 
 	private void ApplyStatusTicks(IReadOnlyList<Node3D> targets)
@@ -341,6 +367,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 
 	private void ClearSpellState()
 	{
+		Release(_inside);
 		if (IsInGroup(StandingGroundCap.GroupName)) RemoveFromGroup(StandingGroundCap.GroupName);
 		if (GodotObject.IsInstanceValid(Visual))
 		{

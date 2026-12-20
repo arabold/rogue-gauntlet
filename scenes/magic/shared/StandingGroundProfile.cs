@@ -16,6 +16,8 @@ public partial class StandingGroundProfile : Resource
 	[Export(PropertyHint.Range, "0.1,3,0.05,suffix:s")] public float TickInterval { get; set; } = 0.5f;
 	/// <summary>Multiplier applied to the parent cast's resolved hit for direct-contact standing-ground ticks.</summary>
 	[Export(PropertyHint.Range, "0,2,0.05")] public float ContactDamageShare { get; set; } = 1.0f;
+	/// <summary>When assigned, hold this state for occupancy instead of ticking the cast's damage or effects.</summary>
+	[Export] public StateEffect HeldState { get; set; }
 	[Export] public bool AppliesStatusOnly { get; set; }
 	[Export] public bool GroundBorne { get; set; } = true;
 	/// <summary>When true, uses the parent spell's <see cref="SpellContactDefinition.Effects"/>; when false, uses <see cref="Effects"/>.</summary>
@@ -34,13 +36,16 @@ public partial class StandingGroundProfile : Resource
 	{
 		if (!IsValidLevel(power.Level)) return [];
 		List<string> lines = [$"Ground patch ({RadiusAt(power.Level):0.#} m) for {DurationAt(power.Level):0.#} s"];
-		if (!InheritParentEffects && Effects is { Length: > 0 })
+		if (HeldState?.State == ActorState.Slowed)
+			lines.Add("Slows enemies while inside");
+		else if (!InheritParentEffects && Effects is { Length: > 0 })
 			lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit.Scaled(ContactDamageShare), powerScale: power.EffectScale));
 		return lines;
 	}
 
 	public bool IsValidLevel(int level)
 	{
+		if (HeldState?.IsValid == false) return false;
 		if (level < 1 || !float.IsFinite(TickInterval) || TickInterval <= 0 || !float.IsFinite(ContactDamageShare) || ContactDamageShare < 0 || MaxPerCast < 1)
 			return false;
 		if (!InheritParentEffects && !Effect.AreValid(Effects))

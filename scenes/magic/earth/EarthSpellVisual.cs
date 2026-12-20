@@ -60,13 +60,14 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private QuadMesh _dustMesh;
 	private MeshInstance3D _wave;
 	private ShaderMaterial _lipMaterial, _rubbleMaterial, _bankMaterial;
-	/// <summary>Tremor's emitters riding its front: their emission ring follows it outward.</summary>
-	private readonly List<(GpuParticles3D Emitter, ParticleProcessMaterial Process)> _frontEmitters = [];
+	private ParticleProcessMaterial _frontGravel;
 	/// <summary>Tremor's one-shot emitters, loosed as the visual starts.</summary>
 	private readonly List<GpuParticles3D> _startEmitters = [];
 	private bool _started;
 	private bool _landed;
 	private int _level = 1;
+	private float TremorPower => (_level - 1f) / (SpellLevels.Max - 1);
+	private static readonly StringName CrestKey = "crest";
 	private float _areaRadius;
 	public bool IsGuard => Kind is EarthKind.StoneSkin or EarthKind.Obsidian;
 	public bool ConfigureGuard(int level, ulong cosmeticSeed)
@@ -123,7 +124,10 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 		{
 			// The wave is stone and dust: a heaved ridge rolling out over a scuffed band, a dust bank and flung gravel
 			// trailing it, and a burst of dust where the staff struck. The crater it leaves is the quaking ground's.
-			AddWave(PreviewRadius); AddLip(); AddDust(Vector3.Zero, .9f, 10 + _level * 2);
+			_areaDustMaterial?.SetShaderParameter("brightness", .76f);
+			AddWave(PreviewRadius);
+			_waveMaterial?.SetShaderParameter("power", TremorPower);
+			AddLip(); AddDust(Vector3.Zero, .9f, 10 + _level * 2);
 			AddDustBank(); AddGravel();
 		}
 		else if (Kind == EarthKind.Spikes)
@@ -270,10 +274,12 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 		var mesh = new ArrayMesh();
 		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
 		_lipMaterial = new ShaderMaterial { Shader = LipShader };
+		_lipMaterial.SetShaderParameter("lip_height", Mathf.Lerp(.38f, .85f, TremorPower));
+		_lipMaterial.SetShaderParameter("lip_width", Mathf.Lerp(.8f, 1.45f, TremorPower));
 		float reach = PreviewRadius + 1;
 		// The shader moves every vertex out to the front, so the mesh's own bounds would cull it.
 		AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverride = _lipMaterial, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-			CustomAabb = new Aabb(new Vector3(-reach, -.2f, -reach), new Vector3(reach * 2, 1, reach * 2)) });
+			CustomAabb = new Aabb(new Vector3(-reach, -.2f, -reach), new Vector3(reach * 2, 1.8f, reach * 2)) });
 	}
 
 	/// <summary>
@@ -283,7 +289,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 	private void AddDustBank()
 	{
 		if (DustBankShader == null) return;
-		int amount = 90 + _level * 20;
+		int amount = 70 + _level * 12;
 		_bankMaterial = new ShaderMaterial { Shader = DustBankShader };
 		_bankMaterial.SetShaderParameter("count", amount);
 		float reach = PreviewRadius + 3;
@@ -302,30 +308,40 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 		shrink.AddPoint(new Vector2(0, 1)); shrink.AddPoint(new Vector2(.72f, 1)); shrink.AddPoint(new Vector2(1, 0));
 		var shades = new Gradient { Offsets = [0, 1], Colors = [new Color(.62f, .6f, .58f), new Color(1.1f, 1.05f, 1)] };
 		var process = new ParticleProcessMaterial { EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring, EmissionRingAxis = Vector3.Up,
-			EmissionRingHeight = .05f, Direction = Vector3.Up, Spread = 30, InitialVelocityMin = 2.4f, InitialVelocityMax = 4.4f,
-			RadialVelocityMin = .5f, RadialVelocityMax = 1.6f, Gravity = new Vector3(0, -11, 0), AngleMin = -180f, AngleMax = 180f,
-			ParticleFlagRotateY = true, ScaleMin = .55f, ScaleMax = 1.5f, ScaleCurve = new CurveTexture { Curve = shrink },
+			EmissionRingHeight = .05f, Direction = Vector3.Up, Spread = 26, InitialVelocityMin = 3.2f, InitialVelocityMax = 5f + 2.2f * TremorPower,
+			RadialVelocityMin = .6f, RadialVelocityMax = 2.1f, Gravity = new Vector3(0, -14, 0), AngleMin = -180f, AngleMax = 180f,
+			ParticleFlagRotateY = true, AngularVelocityMin = -480, AngularVelocityMax = 480,
+			ScaleMin = .45f, ScaleMax = 1.25f + .85f * TremorPower, ScaleCurve = new CurveTexture { Curve = shrink },
 			ColorInitialRamp = new GradientTexture1D { Gradient = shades },
 			CollisionMode = ParticleProcessMaterial.CollisionModeEnum.Rigid, CollisionBounce = .25f, CollisionFriction = .7f, CollisionUseScale = true };
-		var pebble = FacetedRockMesh.Create(new Vector3(.08f, .06f, .07f), ShapeSeed + 11, _rubbleMaterial);
-		AddFrontEmitter(process, pebble, 40 + _level * 12, 1.2f, .05f);
+		var pebble = FacetedRockMesh.Create(new Vector3(.135f, .105f, .115f), ShapeSeed + 11, _rubbleMaterial);
+		float travel = Timeline.Duration * Mathf.Clamp(Timeline.WaveFront?.TravelFraction ?? 1, .05f, 1);
+		AddGravelEmitter(process, pebble, 42 + _level * 12, 1.65f, travel);
+		_frontGravel = process;
+		// The first stones break loose at the strike, tumbling across the crater behind the faster front.
+		var burst = (ParticleProcessMaterial)process.Duplicate();
+		burst.EmissionRingInnerRadius = .85f;
+		burst.EmissionRingRadius = 1.65f;
+		burst.RadialVelocityMin = 2.8f;
+		burst.RadialVelocityMax = 5.4f;
+		burst.InitialVelocityMin = 4f;
+		burst.InitialVelocityMax = 5.4f + TremorPower * 1.8f;
+		burst.ScaleMax = 1.3f + .55f * TremorPower;
+		var chips = FacetedRockMesh.Create(new Vector3(.105f, .09f, .145f), ShapeSeed + 23, _rubbleMaterial);
+		AddGravelEmitter(burst, chips, 9 + 4 * _level, 1.55f, 0);
 		float reach = PreviewRadius + 2;
 		// The floor the gravel lands on; a little above the plane, where the tiles' tops are.
 		AddChild(new GpuParticlesCollisionBox3D { Size = new Vector3(reach * 2, .2f, reach * 2), Position = new Vector3(0, -.05f, 0) });
 	}
 
-	/// <summary>
-	/// A one-shot emitter whose particles are all loosed while the front travels, each where the front then is: its
-	/// emission ring follows the front (see <see cref="Pose"/>).
-	/// </summary>
-	private void AddFrontEmitter(ParticleProcessMaterial process, Mesh draw, int amount, float lifetime, float height)
+	/// <summary>Launch all pieces immediately at the centre, or spread their release over the wave's travel.</summary>
+	private void AddGravelEmitter(ParticleProcessMaterial process, Mesh draw, int amount, float lifetime, float releaseDuration)
 	{
-		float travel = Timeline.Duration * Mathf.Clamp(Timeline.WaveFront?.TravelFraction ?? 1, .05f, 1);
 		float reach = PreviewRadius + 2;
-		var emitter = new GpuParticles3D { Amount = amount, Lifetime = lifetime, OneShot = true, Explosiveness = Mathf.Clamp(1 - travel / lifetime, 0, 1),
-			ProcessMaterial = process, DrawPass1 = draw, Position = Vector3.Up * height, Emitting = false,
+		var emitter = new GpuParticles3D { Amount = amount, Lifetime = lifetime, OneShot = true, Explosiveness = Mathf.Clamp(1 - releaseDuration / lifetime, 0, 1),
+			ProcessMaterial = process, DrawPass1 = draw, Position = Vector3.Up * .28f, Emitting = false,
 			VisibilityAabb = new Aabb(new Vector3(-reach, -1, -reach), new Vector3(reach * 2, 4, reach * 2)) };
-		AddChild(emitter); _frontEmitters.Add((emitter, process)); _startEmitters.Add(emitter);
+		AddChild(emitter); _startEmitters.Add(emitter);
 	}
 
 	public override void _Process(double delta)
@@ -388,6 +404,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 		float travel = Timeline.Duration * Mathf.Clamp(Timeline.WaveFront?.TravelFraction ?? 1, .05f, 1);
 		// The ridge loses height as it spreads, and sinks back into the floor once the front comes to rest.
 		float heave = Mathf.SmoothStep(0, .05f, time) * (1 - Mathf.SmoothStep(travel, travel + LipSettle, time)) * Mathf.Lerp(1f, .6f, reach);
+		_waveMaterial?.SetShaderParameter(CrestKey, heave);
 		_lipMaterial?.SetShaderParameter(FrontRadiusKey, front);
 		_lipMaterial?.SetShaderParameter(HeaveKey, heave);
 		if (_bankMaterial != null)
@@ -395,15 +412,17 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IGuardVisual, 
 			// The bank trails the lip, drifts on once the front stops, and swells as it thins away.
 			float drift = Mathf.Clamp((time - travel) / BankDrift, 0, 1);
 			float swell = Mathf.Clamp(time / (travel + BankDrift), 0, 1);
-			_bankMaterial.SetShaderParameter(BankRadiusKey, Mathf.Max(.4f, front - .7f) + Mathf.Sin(drift * Mathf.Pi * .5f) * .8f);
-			_bankMaterial.SetShaderParameter(ThicknessKey, Mathf.Lerp(.5f, 1.5f, swell));
-			_bankMaterial.SetShaderParameter(PuffSizeKey, Mathf.Lerp(1.3f, 2.2f, swell));
-			_bankMaterial.SetShaderParameter(DensityKey, Mathf.SmoothStep(0, .15f, time) * (1 - Mathf.SmoothStep(travel + .25f, travel + BankDrift, time)));
+			float lag = Mathf.Min(front * .32f, 1.1f + .85f * TremorPower);
+			_bankMaterial.SetShaderParameter(BankRadiusKey, front - lag + Mathf.Sin(drift * Mathf.Pi * .5f) * lag);
+			_bankMaterial.SetShaderParameter(ThicknessKey, (.85f + 1.6f * swell) * (1f + .55f * TremorPower));
+			_bankMaterial.SetShaderParameter(PuffSizeKey, (1.75f + 1.3f * swell) * (1f + .43f * TremorPower));
+			float density = Mathf.SmoothStep(.03f, .2f, time) * (1 - Mathf.SmoothStep(travel, travel + BankDrift, time));
+			_bankMaterial.SetShaderParameter(DensityKey, density * .74f);
 		}
-		foreach (var (_, process) in _frontEmitters)
+		if (_frontGravel != null)
 		{
-			process.EmissionRingRadius = front + .2f;
-			process.EmissionRingInnerRadius = Mathf.Max(0, front - .3f);
+			_frontGravel.EmissionRingRadius = front + .2f;
+			_frontGravel.EmissionRingInnerRadius = Mathf.Max(0, front - .3f);
 		}
 	}
 

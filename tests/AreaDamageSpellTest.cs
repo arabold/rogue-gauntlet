@@ -53,21 +53,43 @@ public partial class AreaDamageSpellTest
 		TestFactories.PrepareCombatMonster(near); TestFactories.PrepareCombatMonster(far);
 		var spell = TestFactories.GetSpell<AreaDamageSpell>(harness, "Tremor");
 		float hit = TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[1]);
+		int impulses = 0;
+		void CountImpulse(in CameraImpulseRequest request) => impulses++;
+		harness.SubscribeUntilExit(SignalBus.Instance, _ => SignalBus.CameraImpulseRequested += CountImpulse,
+			_ => SignalBus.CameraImpulseRequested -= CountImpulse);
 		// Tremor's level-two dose unlocks poise stagger and breaks a minion's poise in one contact.
 		AssertFloat(spell.Definition.PayloadAt(2).Carry(default).PoiseDamage).IsGreaterEqual(near.HurtBoxComponent.Poise.Maximum);
 
 		AssertBool(TestFactories.CastSpell(harness, spell.DisplayName, 2)).IsTrue();
 		AssertFloat(near.HealthComponent.CurrentHealth).IsEqual(50);
-		// Wait for the seismic wave to hit and stagger Near (quaking_ground ticks earlier without staggering).
+		// Wait for the seismic wave to hit and stagger Near.
 		await TestFactories.AwaitPhysicsUntil(runner, () => near.ActionGate.IsStaggered);
 		AssertFloat(far.HealthComponent.CurrentHealth).IsEqual(50);
 		AssertBool(near.ActionGate.IsStaggered).IsTrue();
 		AssertBool(far.ActionGate.IsStaggered).IsFalse();
 		await AwaitContact(runner, spell);
-		// Near stands inside Tremor's 3 m quaking ground, so it also takes standing-ground ticks while Far takes the wave hit alone.
-		AssertFloat(near.HealthComponent.CurrentHealth).IsLessEqual(50 - hit);
+		AssertFloat(near.HealthComponent.CurrentHealth).IsEqual(50 - hit);
 		AssertFloat(far.HealthComponent.CurrentHealth).IsEqual(50 - hit);
 		AssertBool(far.ActionGate.IsStaggered).IsTrue();
+		AssertBool(near.BuffController.HasState(ActorState.Slowed)).IsTrue();
+		AssertBool(far.BuffController.HasState(ActorState.Slowed)).IsFalse();
+
+		// Cross the rim after the wave, then stay for several former tick intervals.
+		far.GlobalPosition = new Vector3(-2, 0, 0);
+		far.ResetPhysicsInterpolation();
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.5f);
+		AssertBool(far.BuffController.HasState(ActorState.Slowed)).IsTrue();
+		AssertBool(far.ActionGate.IsStaggered).IsFalse();
+		AssertFloat(near.HealthComponent.CurrentHealth).IsEqual(50 - hit);
+		AssertFloat(far.HealthComponent.CurrentHealth).IsEqual(50 - hit);
+		far.GlobalPosition = new Vector3(-6, 0, 0);
+		far.ResetPhysicsInterpolation();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertBool(far.BuffController.HasState(ActorState.Slowed)).IsFalse();
+		AssertBool(near.BuffController.HasState(ActorState.Slowed)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !near.BuffController.HasState(ActorState.Slowed), 5);
+		AssertFloat(near.HealthComponent.CurrentHealth).IsEqual(50 - hit);
+		AssertInt(impulses).IsEqual(1);
 	}
 
 	[TestCase]

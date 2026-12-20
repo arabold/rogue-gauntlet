@@ -76,8 +76,11 @@ public partial class CombatFeedbackController : Node
 			// A blow through the ground throws the body off its feet, whatever its reaction.
 			if (feedback.Context.GroundBorne)
 			{
-				bool jolted = VisualMotion?.Jolt(feedback.IncomingDirection, scale) == true;
-				if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.jolt", ("strength", scale), ("triggered", jolted));
+				// Only the visual offset moves. Target position and the timing of the hit stay unchanged.
+				float tier = Mathf.Clamp((feedback.Context.Payload.Level - 1f) / (SpellLevels.Max - 1), 0, 1);
+				float strength = scale * (1f + .85f * tier);
+				bool jolted = VisualMotion?.Jolt(feedback.IncomingDirection, strength) == true;
+				if (CombatTrace.Enabled) CombatTrace.Write(this, "effect.jolt", ("strength", strength), ("triggered", jolted));
 			}
 			if (feedback.Reaction == HitReaction.Flinch)
 			{

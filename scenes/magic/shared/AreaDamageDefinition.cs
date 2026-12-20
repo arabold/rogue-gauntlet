@@ -14,7 +14,7 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	[Export(PropertyHint.Range, "0.05,2,0.01")] public float WaveInterval { get; set; } = .24f;
 	/// <summary>Seconds between the visual's release and its contact, for delayed eruptions.</summary>
 	[Export(PropertyHint.Range, "0,10,0.05")] public float ContactDelay { get; set; }
-	/// <summary>Optional camera shake requested each time the area reaches a target.</summary>
+	/// <summary>Optional camera shake requested when the area reaches its first target.</summary>
 	[Export] public CameraShakeProfile CameraShake { get; set; }
 	/// <summary>What defenses do against this area's contacts. An area is never Dodgeable: only leaving it avoids it.</summary>
 	[Export] public AttackDefenseTraits DefenseTraits { get; set; } = AttackDefenseTraits.Guardable;

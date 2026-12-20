@@ -243,7 +243,7 @@ through a standard monster's armor, with the crowd a swing strikes).
     aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). Crystal rarity (`crystal_supply.json` → `crystal_bonus(depth)`) scales `h.spell_hit` and `ScalesWithPower` primary effects multiplicatively in simulation.
   - **Standing ground** (`StandingGroundProfile`) zones cover nearby pack members in
     proportion to `near(ZoneRadius + r)` for physical crossing dwell `(ZoneRadius + r) / speed * (0.5 + zone_presence * duration)`,
-    applying either the spell's status-only dose without double-counting the direct hit (*Fireball*, *Flash Freeze*) or direct ticks (*Tremor*).
+    applying status-only doses without double-counting the direct hit (*Fireball*, *Flash Freeze*). Tremor deals damage once. Its crater slow has no separate damage or control credit.
   - **Its crowd control:** the monster-seconds of attacks a freeze, chill or push stops, each worth `stall_worth(n)` =
     2h/(n + 1) focus hits on a pack of n (h = the missiles' hits a second). Measured in the combat harness by the hits
     a pack of three lands on an untouchable hero, with and without the effect (the `crowd_control` scenario, read by

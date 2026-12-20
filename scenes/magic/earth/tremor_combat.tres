@@ -9,12 +9,20 @@
 [ext_resource type="Resource" path="res://scenes/magic/earth/tremor_shake.tres" id="shake"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 
+[ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="slowed"]
+
+[sub_resource type="Resource" id="slow"]
+script = ExtResource("state_effect")
+State = 0
+Seconds = 0.0
+Look = ExtResource("slowed")
+
 [sub_resource type="Resource" id="ground"]
 script = ExtResource("ground_script")
 VisualScene = ExtResource("quaking_ground")
 RadiusByLevel = PackedFloat32Array(3, 3.5, 4, 4.5, 5)
 DurationByLevel = PackedFloat32Array(5, 6, 7, 8, 9)
-ContactDamageShare = 0.25
+HeldState = SubResource("slow")
 InheritParentEffects = false
 
 [sub_resource type="Resource" id="push"]

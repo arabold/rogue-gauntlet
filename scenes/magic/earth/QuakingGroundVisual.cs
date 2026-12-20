@@ -23,12 +23,14 @@ public partial class QuakingGroundVisual : ScaledAreaVisual
 	[Export(PropertyHint.Range, "0,1,0.01,suffix:m")] public float SinkDepth { get; set; } = .3f;
 	private static readonly StringName AgeKey = "age";
 	private float _radius;
+	private float _power;
 	private Node3D _debris;
 
 	public override bool ConfigureArea(int level, float radius)
 	{
 		if (Meters == null || !base.ConfigureArea(level, radius)) return false;
 		_radius = radius;
+		_power = Mathf.Clamp((level - 1f) / (SpellLevels.Max - 1), 0f, 1f);
 		Meters.Scale = new Vector3(AuthoredRadius / radius, 1, AuthoredRadius / radius);
 		if (Breath?.ProcessMaterial is ParticleProcessMaterial process)
 		{
@@ -78,9 +80,10 @@ public partial class QuakingGroundVisual : ScaledAreaVisual
 			Vector3 size = slab
 				? new Vector3(random.RandfRange(2.2f, 3.6f), random.RandfRange(.75f, 1.1f), random.RandfRange(1.8f, 2.8f))
 				: Vector3.One * random.RandfRange(.5f, 1.15f);
+			if (slab) size *= new Vector3(1 + .35f * _power, 1 + .9f * _power, 1 + .28f * _power);
 			// A slab levered up by the quake leans away from the centre; pebbles lie as they fell.
 			var basis = new Basis(Vector3.Up, random.RandfRange(0, Mathf.Tau));
-			if (slab) basis = new Basis(Vector3.Up.Cross(outward).Normalized(), random.RandfRange(.15f, .5f)) * basis;
+			if (slab) basis = new Basis(Vector3.Up.Cross(outward).Normalized(), random.RandfRange(.15f, .5f + .28f * _power)) * basis;
 			position.Y = slab ? random.RandfRange(0, .06f) : .03f;
 			instances.SetInstanceTransform(placed, new Transform3D(basis.Scaled(size), position));
 			float shade = random.RandfRange(.78f, 1.12f);

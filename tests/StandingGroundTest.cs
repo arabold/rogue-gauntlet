@@ -51,7 +51,7 @@ public partial class StandingGroundTest
 	}
 
 	[TestCase]
-	public async Task TremorQuakingGroundDealsDamageWithoutReapplyingPushOrStagger()
+	public async Task TremorQuakingGroundSlowsWithoutDamagePushOrStagger()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -68,7 +68,11 @@ public partial class StandingGroundTest
 			new SpellPower(2, new AttackStats(10, 10, 0)), cast.Origin, cast.Facing);
 		AssertObject(field).IsNotNull();
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => walker.HealthComponent.CurrentHealth < 50, 1.5f);
+		await TestFactories.AwaitPhysicsSeconds(runner, 1.5f);
+		AssertBool(walker.BuffController.HasState(ActorState.Slowed)).IsTrue();
+		AssertFloat(walker.HealthComponent.CurrentHealth).IsEqual(50);
+		field.End();
+		AssertBool(walker.BuffController.HasState(ActorState.Slowed)).IsFalse();
 		AssertBool(walker.MovementComponent.IsPushed).IsFalse();
 		AssertFloat(walker.HurtBoxComponent.Poise.Current).IsEqual(walker.HurtBoxComponent.Poise.Maximum);
 	}

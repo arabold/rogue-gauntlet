@@ -10,7 +10,7 @@ uniform float lip_width = 0.8;
 uniform float lip_height = 0.32;
 // 0 lies flat in the floor, 1 is the full heave; the wave lifts it as it starts and lets it settle once it stops.
 uniform float heave : hint_range(0.0, 1.0) = 1.0;
-uniform float slabs = 150.0;
+uniform float slabs = 64.0;
 uniform vec4 stone_color : source_color = vec4(0.46, 0.4, 0.33, 1.0);
 uniform vec4 dark_stone_color : source_color = vec4(0.24, 0.2, 0.16, 1.0);
 
@@ -21,13 +21,15 @@ varying float across;
 
 void vertex() {
 	float angle = UV.y * TAU;
-	float slab = floor(UV.y * slabs);
+	float slab = floor(fract(UV.y) * slabs);
 	float rise = lip_hash(slab);
 	// The front edge stands taller than the back, so each slab tips forward like a flagstone levered up from behind.
 	float profile = clamp(1.0 - UV.x * UV.x, 0.0, 1.0);
 	float tilt = 1.0 + (lip_hash(slab + 17.0) * 0.8 - 0.1) * UV.x;
-	float height = lip_height * heave * profile * tilt * (0.45 + 0.75 * rise);
-	float radius = front_radius + UV.x * lip_width * 0.5 + (lip_hash(slab + 5.0) - 0.5) * 0.12 * heave;
+	float height = lip_height * heave * profile * tilt * (0.24 + 1.05 * rise);
+	// Keep the stone behind the chalk edge, narrowing the band at the start of the slam.
+	float width = min(lip_width, front_radius * 0.55);
+	float radius = front_radius + (UV.x - 0.87) * width * 0.5 + (lip_hash(slab + 5.0) - 0.5) * 0.29 * heave;
 	VERTEX = vec3(cos(angle) * radius, height + 0.03, sin(angle) * radius);
 	slab_shade = lip_hash(slab + 31.0);
 	across = UV.x;
@@ -41,6 +43,6 @@ void fragment() {
 	vec3 color = mix(dark_stone_color.rgb, stone_color.rgb, 0.35 + 0.65 * slab_shade);
 	ALBEDO = color * mix(0.7, 1.0, smoothstep(-0.6, 0.6, across));
 	// Far from any light the dungeon would swallow the ridge; a little of its own colour keeps its shape readable.
-	EMISSION = ALBEDO * 0.3;
+	EMISSION = ALBEDO * 0.52;
 	ROUGHNESS = 0.9;
 }

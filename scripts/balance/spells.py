@@ -156,7 +156,7 @@ class Spell:
 
     @property
     def has_direct_circle(self) -> bool:
-        return self.has_circle_ground and not self.values.get("AppliesStatusOnly")
+        return self.has_circle_ground and not self.values.get("AppliesStatusOnly") and not self.values.get("HeldState")
 
     @property
     def ground_carries_effects(self) -> bool:
@@ -729,6 +729,7 @@ def _read_standing_ground(pf: R.TextResource, ps: R.Section, values: dict, deliv
     values["ZoneDurationByLevel"] = pf.get(ps, "DurationByLevel")
     values["ZoneTickInterval"] = pf.get(ps, "TickInterval", 0.5)
     values["ContactDamageShare"] = pf.get(ps, "ContactDamageShare", 1.0)
+    values["HeldState"] = bool(pf.get(ps, "HeldState"))
     values["AppliesStatusOnly"] = bool(pf.get(ps, "AppliesStatusOnly", False))
     values["ZoneMaxPerCast"] = int(pf.get(ps, "MaxPerCast", 1) or 1)
     inherit = bool(pf.get(ps, "InheritParentEffects", True))
