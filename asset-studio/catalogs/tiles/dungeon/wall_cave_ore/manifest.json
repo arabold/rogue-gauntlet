@@ -1,6 +1,6 @@
 {
   "key": "dungeon/wall_cave_ore",
-  "inputs": "606cf6ab07dfceaf346f7d690244f61154437c079db59b7000f89914d336c34a",
+  "inputs": "6accc216bff42d8387f985983d370040c632e8c3d8049d341bd9661d20e21258",
   "files": {
     "lineup.png": "69d0a47e73c96e38760207a7ebddbe9be48ca852b1a766816c82740b3c29c435"
   },
@@ -147,7 +147,7 @@
             0.3,
             0.7
           ],
-          "kind": "rock"
+          "kind": "stone"
         }
       }
     },
@@ -240,9 +240,9 @@
       "errors": []
     },
     "models": {
-      "wall_cave_ore_A.glb": "a1ba63e01f40eedba2c7b4643df4ab56c6ce00d4378369078e9e57f5985733bb",
-      "wall_cave_ore_B.glb": "c95482e6d68c0fb9f7fd73d2e516ab9d336dd47e4f0eba5df1cef44ae8d0af96",
-      "wall_cave_ore_half_A.glb": "db92d1070de62032a08f5680c328afbd2e294a37741950a1635a3e9a0ac34457"
+      "wall_cave_ore_A.glb": "0dd17d20e51508933a439c3baeb87166d021fcf286d70942ef0182938c767e69",
+      "wall_cave_ore_B.glb": "543016d072f9848411240c6acaddf9e846ef79ab3184adb434435288de3d4743",
+      "wall_cave_ore_half_A.glb": "52c24378c5636cd88418e1f0e7e96ebedafa7a9c4734f03554200ef37e69935a"
     }
   }
 }
