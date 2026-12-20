@@ -68,7 +68,8 @@ public partial class ChainDelivery : TargetedDelivery
 	private static void Arc(TargetedVolley volley, Vector3 start, Vector3 end, int hop, float delay, Node3D struck = null)
 	{
 		var arc = volley.VisualScene.Instantiate<LightningArc>();
-		arc.Configure(start, end, volley.SpellId ^ (ulong)hop * 7919UL, struck); arc.Width *= .85f + .18f * (volley.Level - 1);
+		arc.Configure(start, end, volley.SpellId ^ (ulong)hop * 7919UL, struck);
+		arc.ConfigureLevel(volley.Level);
 		arc.Timeline.StartDelay = delay;
 		volley.Group.AddChild(arc);
 	}

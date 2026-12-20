@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Script" uid="uid://dg04vmn2op1gd" path="res://scenes/magic/air/LightningResidue.cs" id="script"]
 [ext_resource type="Shader" path="res://scenes/magic/air/lightning_residue.gdshader" id="shader"]
 
 [sub_resource type="Curve" id="envelope"]
@@ -11,12 +11,12 @@ point_count = 5
 render_priority = 0
 shader = ExtResource("shader")
 shader_parameter/core_color = Color(0.95, 1, 0.99, 1)
-shader_parameter/mid_color = Color(0.36, 0.94, 0.9, 1)
-shader_parameter/glow_color = Color(0.26, 0.69, 0.66, 1)
+shader_parameter/mid_color = Color(0.18, 0.94, 1, 1)
+shader_parameter/glow_color = Color(0.07, 0.71, 0.76, 1)
 shader_parameter/envelope = 1.0
 shader_parameter/effect_time = 0.0
 shader_parameter/phase = 0.0
-shader_parameter/brightness = 2.4
+shader_parameter/brightness = 1.65
 shader_parameter/mantle_size = Vector2(3.7, 1.7)
 shader_parameter/crawl = 0.3
 shader_parameter/crackle_rate = 14.0
@@ -26,7 +26,7 @@ top_radius = 0.62
 bottom_radius = 0.56
 height = 1.7
 radial_segments = 28
-rings = 4
+rings = 12
 cap_top = false
 cap_bottom = false
 
