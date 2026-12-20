@@ -48,4 +48,25 @@ public partial class LingeringAreaSpellTest
 		AssertFloat(hits[1]).IsEqualApprox(shard * StateEffect.VulnerableDamageScale, .001);
 		AssertBool(target.ActionGate.IsStaggered).IsFalse();
 	}
+
+	[TestCase]
+	public async Task HailstormHitsTargetWhenCastAwayFromWorldOrigin()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		harness.Player.InputController.SetPhysicsProcess(false);
+		harness.Player.MovementComponent.SetPhysicsProcess(false);
+		harness.Player.GlobalPosition = new Vector3(12, 0, 0);
+		harness.Player.ResetPhysicsInterpolation();
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(14, 0, 0), "FarTarget");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(target);
+		var chilled = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/chilled.tres");
+
+		AssertBool(TestFactories.CastSpell(harness, "Hailstorm", 1)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => target.BuffController.HasCondition(chilled) && target.HealthComponent.CurrentHealth < 50);
+
+		AssertFloat(target.HealthComponent.CurrentHealth).IsLess(50);
+		AssertBool(target.BuffController.HasCondition(chilled)).IsTrue();
+	}
 }

@@ -21,6 +21,7 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 	/// <summary>Optional standing-ground zone spawned at the cast origin reusing the cast's visibility.</summary>
 	[Export] public StandingGroundProfile Ground { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
+	public override float DamageScaleAt(int level) => SpellLevels.At(DamageScaleByLevel, level, 1f);
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public virtual bool IsValidLevel(int level)
 	{

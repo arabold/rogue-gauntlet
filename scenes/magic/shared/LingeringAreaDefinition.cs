@@ -15,6 +15,7 @@ public partial class LingeringAreaDefinition : SpellContactDefinition
 
 	public int LevelCount => System.Math.Min(SpellLevels.Max,
 		Delivery?.RequiresRadius == false ? (DamageScaleByLevel?.Length ?? 0) : System.Math.Min(RadiusByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
+	public override float DamageScaleAt(int level) => SpellLevels.At(DamageScaleByLevel, level, 1f);
 
 	public bool IsValidLevel(int level)
 	{

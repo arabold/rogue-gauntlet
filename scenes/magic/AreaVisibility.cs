@@ -38,7 +38,7 @@ public sealed class AreaVisibility
 				Vector3 position = hit.Position, normal = hit.Normal;
 				_distances[i] = Mathf.Max(0, start.DistanceTo(position) - Padding);
 				// An upright face of the structure (not a prop) is a wall.
-				if (Mathf.Abs(normal.Y) < .5f && (PhysicsServer3D.BodyGetCollisionLayer(hit.ColliderRid) & WorldSight.Structure) != 0)
+				if (WorldSight.IsWall(hit.ColliderRid, normal))
 					_walls.Add((position with { Y = origin.Y }, normal));
 			}
 			image.SetPixel(i, 0, new Color(_distances[i] / extent, 0, 0));

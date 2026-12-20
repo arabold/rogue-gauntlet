@@ -1,6 +1,5 @@
 using Godot;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
 /// Shards falling evenly spread over the area (<see cref="HailPattern"/>) while the storm falls
@@ -36,6 +35,7 @@ public partial class FallingShardDelivery : LingeringDelivery
 		private readonly HailstormVisual _storm;
 		private readonly HailPattern _pattern;
 		private readonly Queue<(Vector3 Point, double Due)> _falling = new();
+		private readonly List<Node3D> _struck = [];
 
 		public Shards(FallingShardDelivery delivery, LingeringAreaField field)
 		{
@@ -56,8 +56,12 @@ public partial class FallingShardDelivery : LingeringDelivery
 			while (_falling.Count > 0 && _falling.Peek().Due <= _field.Clock)
 			{
 				Vector3 point = _falling.Dequeue().Point;
-				var struck = targets.Where(target => AreaSpellTargets.Reaches(target, point, _delivery.ShardHitRadius)).ToArray();
-				if (struck.Length > 0) _field.Resolve(struck, point);
+				_struck.Clear();
+				for (int i = 0; i < targets.Count; i++)
+				{
+					if (AreaSpellTargets.Reaches(targets[i], point, _delivery.ShardHitRadius)) _struck.Add(targets[i]);
+				}
+				if (_struck.Count > 0) _field.Resolve(_struck, point);
 				if (_field.HasEnded) return;
 			}
 		}

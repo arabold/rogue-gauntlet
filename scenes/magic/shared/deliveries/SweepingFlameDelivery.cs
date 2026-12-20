@@ -62,7 +62,7 @@ public partial class SweepingFlameDelivery : LingeringDelivery
 					&& Touches(target, _currentHeads, count))
 					_touched.Add(target);
 			}
-			if (_touched.Count > 0) _field.Resolve(_touched.ToArray(), _field.Cast.Origin, target => _nextTouch[target] = _field.Clock + _delivery.FlameHitCooldown);
+			if (_touched.Count > 0) _field.Resolve(_touched, _field.Cast.Origin, target => _nextTouch[target] = _field.Clock + _delivery.FlameHitCooldown);
 			(_previousHeads, _currentHeads) = (_currentHeads, _previousHeads);
 		}
 

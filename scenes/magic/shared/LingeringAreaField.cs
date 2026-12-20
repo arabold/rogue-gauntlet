@@ -35,6 +35,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	private bool _ownsVisual;
 
 	private BuffController _holding;
+	private Node3D _cachedHoldHero;
 	private double _holdAge;
 	private Vector3 _holdVisualScale = Vector3.One;
 
@@ -81,18 +82,19 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	{
 		_ended = false;
 		Visible = true;
-		_clockReset();
+		ResetClock();
 		if (IsHoldPatch) RestartHoldPatch();
 	}
 
 	public void OnDespawnedToPool()
 	{
 		ReleaseHold();
+		_cachedHoldHero = null;
 		ClearSpellState();
 		SetPhysicsProcess(false);
 	}
 
-	private void _clockReset()
+	private void ResetClock()
 	{
 		Clock = 0;
 		_sharedNextTick.Clear();
@@ -101,16 +103,16 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	public void Configure(LingeringAreaSpell source, AreaCastLifecycle.Cast cast, LingeringAreaDefinition definition, in SpellPower power, VisualEffectInstance visual)
 	{
 		ConfigureInternal(source, cast, definition, definition.Delivery, power.ResolveDamage(definition.DamageScaleByLevel[power.Level - 1]),
-			power.Level, definition.RadiusByLevel[power.Level - 1], 0f, definition.GroundBorne, visual, null, worldOwned: false, ownsVisual: false);
+			power.Level, cast.Origin, definition.RadiusByLevel[power.Level - 1], 0f, definition.GroundBorne, visual, null, worldOwned: false, ownsVisual: false);
 	}
 
 	private void ConfigureInternal(Node source, in AreaCastLifecycle.Cast cast, SpellContactDefinition definition, LingeringDelivery delivery,
-		AttackStats hit, int level, float radius, float duration, bool groundBorne, VisualEffectInstance visual, AreaVisibility visibility,
+		AttackStats hit, int level, Vector3 center, float radius, float duration, bool groundBorne, VisualEffectInstance visual, AreaVisibility visibility,
 		bool worldOwned, bool ownsVisual)
 	{
 		_ended = false;
 		Visible = true;
-		_clockReset();
+		ResetClock();
 		_source = source;
 		Cast = cast;
 		Definition = definition;
@@ -130,13 +132,15 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		IsPlayerSide = CombatAllegiance.IsPlayerAllied(cast.Caster);
 		SpellKey = definition?.SpellName ?? "";
 		SpawnSequence = ++_nextSpawnSequence;
-		Center = GlobalPosition;
-		_isActive = () => !_ended && IsInsideTree();
+		Center = center;
+		_isActive ??= IsFieldActive;
 		if (worldOwned && !IsHoldPatch && !IsInGroup(StandingGroundCap.GroupName))
 			AddToGroup(StandingGroundCap.GroupName);
 		_contacts = delivery.Start(this);
 		SetPhysicsProcess(true);
 	}
+
+	private bool IsFieldActive() => !_ended && IsInsideTree();
 
 	public double NextSharedTickFor(Node3D target) => _sharedNextTick.TryGetValue(target, out double next) ? next : 0d;
 	public void RecordSharedTick(Node3D target, double nextTime) => _sharedNextTick[target] = nextTime;
@@ -203,21 +207,44 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		PackedScene visualOverride = null, AreaVisibility sharedVisibility = null)
 	{
 		if (profile == null || definition == null || !profile.IsValidLevel(power.Level)) return null;
-		Node parent = AreaCastLifecycle.WorldEffectsParent(caster);
-		if (!GodotObject.IsInstanceValid(parent)) return null;
 		PackedScene visualScene = visualOverride ?? profile.VisualScene;
-		if (visualScene == null) return null;
-		Node visualNode = visualScene.Instantiate();
-		if (visualNode is not VisualEffectInstance visual)
-		{
-			visualNode?.Free();
-			return null;
-		}
+		if (visualScene == null || visualScene.Instantiate() is not VisualEffectInstance visual) return null;
 		int level = power.Level;
 		float radius = profile.RadiusAt(level);
-		float duration = profile.DurationAt(level);
-		var delivery = new StandingGroundDelivery { Profile = profile };
+		StandingGroundDelivery delivery = profile.CircleDelivery;
 		if (!delivery.ConfigureVisual(visual, level, radius))
+		{
+			visual.Free();
+			return null;
+		}
+		AreaVisibility visibility = sharedVisibility
+			?? AreaVisibility.Capture(cast.World, position, radius, radius <= 3f ? AreaVisibility.SmallPatchSamples : AreaVisibility.DefaultSamples);
+		AreaCastLifecycle.Cast positionedCast = cast with { Origin = position, Facing = facing };
+		return SpawnPooledField(caster, owner, positionedCast, definition, delivery, profile, power, visual, position, radius, visibility);
+	}
+
+	/// <summary>Spawns a pooled world-owned strip standing-ground field (used by <see cref="StandingGroundDelivery"/>).</summary>
+	public static LingeringAreaField SpawnStandingGroundStrip(Node3D caster, Node owner, in AreaCastLifecycle.Cast cast,
+		SpellContactDefinition definition, StandingGroundDelivery delivery, StandingGroundProfile profile, in SpellPower power,
+		VisualEffectInstance visual, Vector3 center, Vector3 stripRight, Vector3 stripForward, float halfWidth, float halfDepth,
+		AreaVisibility visibility)
+	{
+		float boundingRadius = Mathf.Sqrt(halfWidth * halfWidth + halfDepth * halfDepth);
+		LingeringAreaField field = SpawnPooledField(caster, owner, cast, definition, delivery, profile, power, visual, center, boundingRadius, visibility);
+		if (field == null) return null;
+		field.StripRight = stripRight;
+		field.StripForward = stripForward;
+		field.StripHalfWidth = halfWidth;
+		field.StripHalfDepth = halfDepth;
+		return field;
+	}
+
+	private static LingeringAreaField SpawnPooledField(Node3D caster, Node owner, in AreaCastLifecycle.Cast cast,
+		SpellContactDefinition definition, StandingGroundDelivery delivery, StandingGroundProfile profile, in SpellPower power,
+		VisualEffectInstance visual, Vector3 position, float boundingRadius, AreaVisibility visibility)
+	{
+		Node parent = AreaCastLifecycle.WorldEffectsParent(caster);
+		if (!GodotObject.IsInstanceValid(parent))
 		{
 			visual.Free();
 			return null;
@@ -227,53 +254,13 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		field.GlobalPosition = position;
 		field.ResetPhysicsInterpolation();
 		field.AddChild(visual);
-		visual.GlobalPosition = position;
+		visual.Position = Vector3.Zero;
 		visual.ResetPhysicsInterpolation();
-		AreaVisibility visibility = sharedVisibility
-			?? AreaVisibility.Capture(cast.World, position, radius, radius <= 3f ? AreaVisibility.SmallPatchSamples : AreaVisibility.DefaultSamples);
 		visual.SetVisibility(visibility);
-		AttackStats resolvedHit = ResolveCastHit(definition, power, level);
-		AreaCastLifecycle.Cast positionedCast = cast with { Origin = position, Facing = facing };
-		field.ConfigureInternal(owner, positionedCast, definition, delivery, resolvedHit, level, radius, duration,
-			profile.GroundBorne, visual, visibility, worldOwned: true, ownsVisual: true);
-		return field;
-	}
-
-	/// <summary>Spawns a pooled world-owned strip standing-ground field (used by <see cref="StandingGroundDelivery"/>).</summary>
-	public static LingeringAreaField SpawnStandingGroundStrip(Node3D caster, Node owner, in AreaCastLifecycle.Cast cast,
-		SpellContactDefinition definition, StandingGroundDelivery delivery, StandingGroundProfile profile, in SpellPower power,
-		VisualEffectInstance visual, Vector3 center, Vector3 stripRight, Vector3 stripForward, float halfWidth, float halfDepth,
-		AreaVisibility visibility)
-	{
-		Node parent = AreaCastLifecycle.WorldEffectsParent(caster);
-		if (!GodotObject.IsInstanceValid(parent)) return null;
-		StandingGroundCap.Enforce(caster.GetTree(), caster);
-		var field = ScenePool.Spawn<LingeringAreaField>(GetFieldScene(), parent);
-		field.GlobalPosition = center;
-		field.ResetPhysicsInterpolation();
-		field.AddChild(visual);
-		visual.SetVisibility(visibility);
-		field.StripRight = stripRight;
-		field.StripForward = stripForward;
-		field.StripHalfWidth = halfWidth;
-		field.StripHalfDepth = halfDepth;
-		float boundingRadius = Mathf.Sqrt(halfWidth * halfWidth + halfDepth * halfDepth);
-		AttackStats resolvedHit = ResolveCastHit(definition, power, power.Level);
-		field.ConfigureInternal(owner, cast, definition, delivery, resolvedHit, power.Level, boundingRadius,
+		AttackStats resolvedHit = power.ResolveDamage(definition.DamageScaleAt(power.Level));
+		field.ConfigureInternal(owner, cast, definition, delivery, resolvedHit, power.Level, position, boundingRadius,
 			profile.DurationAt(power.Level), profile.GroundBorne, visual, visibility, worldOwned: true, ownsVisual: true);
 		return field;
-	}
-
-	private static AttackStats ResolveCastHit(SpellContactDefinition definition, in SpellPower power, int level)
-	{
-		float scale = definition switch
-		{
-			TargetedSpellDefinition targeted => targeted.DamageScaleByLevel[level - 1],
-			AreaDamageDefinition area => area.DamageScaleByLevel[level - 1],
-			LingeringAreaDefinition lingering => lingering.DamageScaleByLevel[level - 1],
-			_ => 1f
-		};
-		return power.ResolveDamage(scale);
 	}
 
 	private static PackedScene GetFieldScene() => _fieldScene ??= GD.Load<PackedScene>(FieldScenePath);
@@ -290,8 +277,10 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		}
 		if (HoldVisual != null && ShrinkTime > 0)
 			HoldVisual.Scale = _holdVisualScale * (float)Mathf.Clamp((HoldLifetime - _holdAge) / ShrinkTime, 0.05, 1);
-		BuffController inside = GetTree().GetFirstNodeInGroup(CombatAllegiance.PlayerGroup) is Node3D hero
-			&& hero is IBuffTarget { Buffs: { } statuses } target && target.Health?.IsDead != true && ContainsHoldPoint(hero.GlobalPosition)
+		if (!GodotObject.IsInstanceValid(_cachedHoldHero) || !_cachedHoldHero.IsInsideTree())
+			_cachedHoldHero = GetTree().GetFirstNodeInGroup(CombatAllegiance.PlayerGroup) as Node3D;
+		BuffController inside = _cachedHoldHero is IBuffTarget { Buffs: { } statuses } target
+			&& target.Health?.IsDead != true && ContainsHoldPoint(_cachedHoldHero.GlobalPosition)
 			? statuses : null;
 		if (inside == _holding) return;
 		ReleaseHold();

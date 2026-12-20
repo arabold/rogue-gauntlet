@@ -37,15 +37,17 @@ public partial class StandingGroundProfile : Resource
 	/// <summary>Multiplier applied to the parent cast's resolved hit for direct-contact standing-ground ticks.</summary>
 	[Export(PropertyHint.Range, "0,2,0.05")] public float ContactDamageShare { get; set; } = 1.0f;
 	[Export] public bool AppliesStatusOnly { get; set; }
-	[Export] public bool HoldWhileInside { get; set; }
 	[Export] public bool GroundBorne { get; set; } = true;
 	[Export] public bool ExcludeVulnerableMark { get; set; }
 	[Export(PropertyHint.Range, "1,4,1")] public int MaxPerCast { get; set; } = 1;
 
-	public float RadiusAt(int level) => SeriesValue(RadiusByLevel, level, 0f);
-	public float DurationAt(int level) => SeriesValue(DurationByLevel, level, 0f);
-	public bool IsUnlimitedWidth(int level) => Shape == StandingGroundShape.Strip && WidthByLevel is { Length: > 0 } && SeriesValue(WidthByLevel, level, 0f) <= 0f;
-	public float MaxHalfWidth(int level) => IsUnlimitedWidth(level) ? MaxUnlimitedHalfWidth : SeriesValue(WidthByLevel, level, 0f) * 0.5f;
+	private StandingGroundDelivery _circleDelivery;
+	internal StandingGroundDelivery CircleDelivery => _circleDelivery ??= new StandingGroundDelivery { Profile = this };
+
+	public float RadiusAt(int level) => SpellLevels.At(RadiusByLevel, level, 0f);
+	public float DurationAt(int level) => SpellLevels.At(DurationByLevel, level, 0f);
+	public bool IsUnlimitedWidth(int level) => Shape == StandingGroundShape.Strip && WidthByLevel is { Length: > 0 } && SpellLevels.At(WidthByLevel, level, 0f) <= 0f;
+	public float MaxHalfWidth(int level) => IsUnlimitedWidth(level) ? MaxUnlimitedHalfWidth : SpellLevels.At(WidthByLevel, level, 0f) * 0.5f;
 
 	public bool IsValidLevel(int level)
 	{
@@ -55,16 +57,10 @@ public partial class StandingGroundProfile : Resource
 			return false;
 		if (Shape == StandingGroundShape.Circle)
 			return RadiusByLevel is { Length: > 0 } && float.IsFinite(RadiusAt(level)) && RadiusAt(level) > 0;
-		return WidthByLevel is { Length: > 0 } && float.IsFinite(SeriesValue(WidthByLevel, level, -1f)) && SeriesValue(WidthByLevel, level, -1f) >= 0
+		return WidthByLevel is { Length: > 0 } && float.IsFinite(SpellLevels.At(WidthByLevel, level, -1f)) && SpellLevels.At(WidthByLevel, level, -1f) >= 0
 			&& float.IsFinite(MaxUnlimitedHalfWidth) && MaxUnlimitedHalfWidth > 0
 			&& float.IsFinite(Depth) && Depth > 0
 			&& float.IsFinite(ForwardOffset) && ForwardOffset > 0;
-	}
-
-	private static float SeriesValue(float[] series, int level, float fallback)
-	{
-		if (series is not { Length: > 0 } || level < 1) return fallback;
-		return series[System.Math.Min(level, series.Length) - 1];
 	}
 
 	public override void _ValidateProperty(Godot.Collections.Dictionary property)

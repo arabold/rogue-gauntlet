@@ -16,6 +16,9 @@ public abstract partial class TargetedDelivery : Resource
 	/// <summary>Whether its strikes splash the monsters beside the one they strike.</summary>
 	public virtual bool Splashes => false;
 
+	/// <summary>Whether standing ground leaves one cast-origin patch instead of per-landing patches.</summary>
+	public virtual bool SpawnsGroundAtCastOrigin => false;
+
 	/// <summary>Whether <paramref name="visual"/>, an instance of the spell's visual scene, can show this delivery's shots.</summary>
 	public abstract bool CanShow(Node visual);
 

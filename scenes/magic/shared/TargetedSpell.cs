@@ -53,7 +53,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 				&& AreaSpellTargets.Reaches(hit.Target, hit.Position, Definition.HitRadius))
 			{
 				Direct(hit, hit.Target, Contact(hit, dodgeable: true));
-				if (Definition.Ground != null && Definition.Delivery is not FallingStrikeDelivery)
+				if (Definition.Ground != null && !Definition.Delivery.SpawnsGroundAtCastOrigin)
 					hit.Volley.SpawnGround(hit.Position);
 			}
 		}
@@ -66,7 +66,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 	/// </summary>
 	private void Strike(PendingHit hit)
 	{
-		if (Definition.Ground != null && Definition.Delivery is not FallingStrikeDelivery)
+		if (Definition.Ground != null && !Definition.Delivery.SpawnsGroundAtCastOrigin)
 			hit.Volley.SpawnGround(hit.Position);
 		var targets = AreaSpellTargets.Capture(this, hit.Caster, hit.Position, Definition.HitRadius, hit.World,
 			groundBorne: Definition.GroundBorne);
@@ -128,7 +128,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 		var group = new SpellEffectGroup(); VisualRoot.AddChild(group); _cast.Track(group);
 		var volley = new TargetedVolley(this, cast, candidates, context.Power, group);
 		Definition.Delivery.Release(volley);
-		if (Definition.Ground != null && Definition.Delivery is FallingStrikeDelivery)
+		if (Definition.Ground != null && Definition.Delivery.SpawnsGroundAtCastOrigin)
 			volley.SpawnGround(cast.Origin, volley.Visibility);
 		_pending.Sort((a, b) => a.Due.CompareTo(b.Due));
 		if (_pending.Count > 0) SetPhysicsProcess(true);

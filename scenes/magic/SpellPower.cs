@@ -44,6 +44,10 @@ public static class SpellLevels
 	public static string Pushes(float metres) => metres < 0 ? $"Pulls in {-metres:0.#} m" : $"Pushes back {metres:0.#} m";
 
 
+	/// <summary>1-based clamped lookup into a per-level <paramref name="series"/>, or <paramref name="fallback"/> when absent.</summary>
+	public static float At(float[] series, int level, float fallback = 0f) =>
+		level >= 1 && series is { Length: > 0 } ? series[System.Math.Min(level, series.Length) - 1] : fallback;
+
 	/// <summary>Waves released per cast at <paramref name="level"/>; empty defaults to a single wave.</summary>
 	public static int WavesAt(int[] wavesByLevel, int level) => wavesByLevel is { Length: > 0 } ? wavesByLevel[level - 1] : 1;
 

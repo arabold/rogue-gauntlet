@@ -18,6 +18,7 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 
 	public override bool IsArea => true;
 	public override bool Splashes => true;
+	public override bool SpawnsGroundAtCastOrigin => true;
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public override bool CanShow(Node visual) => visual is IFallingStrikeVisual { CanFall: true };
 	public override bool IsValidLevel(int level) => SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, level - 1);

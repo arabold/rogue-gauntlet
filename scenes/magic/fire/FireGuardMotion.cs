@@ -29,14 +29,20 @@ public partial class FireGuardMotion : Node
 				material.SetShaderParameter(RimWidthKey, 0.38f + 0.04f * _level);
 			}
 		foreach (var emitter in Embers) emitter.Amount = Mathf.Min(80, EmbersPerLevel * _level);
+		SetProcess(false);
 	}
-	public void Flash() => _flash = 1;
+	public void Flash()
+	{
+		_flash = 1;
+		SetProcess(true);
+	}
 	public override void _Process(double delta)
 	{
-		if (_flash <= 0) return;
+		if (_flash <= 0) { SetProcess(false); return; }
 		_flash = Mathf.Max(0, _flash - (float)delta * FlashDecay);
 		foreach (var surface in Surfaces)
 			if (surface.MaterialOverride is ShaderMaterial material) material.SetShaderParameter(HitFlashKey, _flash);
 		Timeline.SetLightMultiplier(_baseLightMultiplier + _flash);
+		if (_flash <= 0) SetProcess(false);
 	}
 }

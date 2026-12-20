@@ -1,6 +1,5 @@
 using Godot;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
 /// A ring of crystals that stays where it was cast and, once they stand, hits every enemy inside and shoves it
@@ -28,11 +27,17 @@ public partial class RepellingWallDelivery : LingeringDelivery
 	private sealed class Repels(RepellingWallDelivery delivery, LingeringAreaField field) : Contacts
 	{
 		private readonly Dictionary<Node3D, double> _nextRepel = [];
+		private readonly List<Node3D> _due = [];
 
 		public override void Tick(IReadOnlyList<Node3D> targets, float delta)
 		{
-			var due = targets.Where(target => !_nextRepel.TryGetValue(target, out double next) || field.Clock >= next).ToArray();
-			if (due.Length > 0) field.Resolve(due, field.Cast.Origin, target => _nextRepel[target] = field.Clock + delivery.RepelSeconds);
+			_due.Clear();
+			for (int i = 0; i < targets.Count; i++)
+			{
+				Node3D target = targets[i];
+				if (!_nextRepel.TryGetValue(target, out double next) || field.Clock >= next) _due.Add(target);
+			}
+			if (_due.Count > 0) field.Resolve(_due, field.Cast.Origin, target => _nextRepel[target] = field.Clock + delivery.RepelSeconds);
 		}
 	}
 }

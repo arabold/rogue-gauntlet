@@ -27,6 +27,7 @@ PROJECTILE, TRAVELING, CHAIN, FALLING = "ProjectileDelivery", "TravelingStrikeDe
 FLAMES, SHARDS, WALL, STANDING_GROUND = ("SweepingFlameDelivery", "FallingShardDelivery", "RepellingWallDelivery",
                                       "StandingGroundDelivery")
 DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING, FLAMES, SHARDS, WALL, STANDING_GROUND)
+CIRCLE_SHAPE = 0
 # The spells with a node of their own rather than a delivery: Life Drain's tethered beams, Tempest's roaming tornadoes,
 # and Possession, which only turns monsters.
 DRAIN, WHIRLWIND, POSSESSION = ("LifeDrainDefinition", "WhirlwindDefinition", "PossessionDefinition")
@@ -168,13 +169,29 @@ class Spell:
         """Whether its worth is a defense the damage-first rule leaves whole: a ward's soak, Ice Wall's barrier."""
         return self.kind == "MagicGuardDefinition" or self.values.get("Delivery") == WALL
 
+    @property
+    def has_circle_ground(self) -> bool:
+        return bool(self.values.get("HasGround") and self.values.get("ZoneShape", CIRCLE_SHAPE) == CIRCLE_SHAPE)
+
+    @property
+    def has_status_circle(self) -> bool:
+        return self.has_circle_ground and bool(self.values.get("AppliesStatusOnly"))
+
+    @property
+    def has_direct_circle(self) -> bool:
+        return self.has_circle_ground and not self.values.get("AppliesStatusOnly")
+
+    @staticmethod
+    def _radius(radius: float | None) -> float:
+        return P.ARCHETYPES["standard"]["radius"] if radius is None else radius
+
     def strikes(self, level: int, n: float, radius: float = None, distance: float = None) -> Strikes:
         """
         The contacts one cast lands on `n` monsters of body `radius` standing together, aimed from `distance` metres
         (ENGAGEMENT `ranged`): a standard monster's by default.
         """
         v, k = self.values, self.kind
-        r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
+        r = self._radius(radius)
         if k == "TargetedSpellDefinition":
             shots = self.at("TargetsByLevel", level, 1)
             if v["Delivery"] == CHAIN:
@@ -201,8 +218,7 @@ class Spell:
             return Strikes(direct, splashes, share)
         if k == "AreaDamageDefinition":
             waves = n * self.at("WavesByLevel", level, 1)
-            if (v.get("HasGround") and not v.get("AppliesStatusOnly") and not v.get("HoldWhileInside")
-                    and v.get("ZoneShape", 0) == 0):
+            if self.has_direct_circle:
                 covered = self.zone_covered(level, n, r)
                 tick = v.get("ZoneTickInterval") or 0.5
                 ground_ticks = covered * (self.zone_dwell(level, r) / tick)
@@ -237,7 +253,7 @@ class Spell:
 
     def zone_covered(self, level: int, n: float, radius: float) -> float:
         """Monsters of `n` covered by circular standing ground left by the cast."""
-        if not self.values.get("HasGround") or self.values.get("ZoneShape", 0) != 0:
+        if not self.has_circle_ground:
             return 0.0
         zr = min(self.at("ZoneRadiusByLevel", level, 0.0), P.MAGIC["spread"])
         if zr <= 0:
@@ -249,13 +265,13 @@ class Spell:
 
     def zone_dwell(self, level: int, radius: float = None) -> float:
         """Expected seconds a covered monster spends inside circular standing ground (physical crossing scaled by lifetime)."""
-        if not self.values.get("HasGround") or self.values.get("ZoneShape", 0) != 0:
+        if not self.has_circle_ground:
             return 0.0
         zr = min(self.at("ZoneRadiusByLevel", level, 0.0), P.MAGIC["spread"])
         zd = self.at("ZoneDurationByLevel", level, 0.0)
         if zr <= 0 or zd <= 0:
             return 0.0
-        r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
+        r = self._radius(radius)
         return min(zd, (zr + r) / monster_speed() * (0.5 + P.MAGIC["zone_presence"] * zd))
 
     def contacts(self, level: int, n: float, radius: float = None) -> float:
@@ -282,10 +298,8 @@ class Spell:
         if self.kind in (DRAIN, POSSESSION):
             return min(self.chosen(level), n)
         base = min(self.strikes(level, n, radius).direct, n) if self.aimed else n
-        if (self.values.get("HasGround") and self.values.get("AppliesStatusOnly")
-                and self.values.get("ZoneShape", 0) == 0):
-            r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
-            return max(base, self.zone_covered(level, n, r))
+        if self.has_status_circle:
+            return max(base, self.zone_covered(level, n, self._radius(radius)))
         return base
 
     def repels(self) -> float:
@@ -332,12 +346,11 @@ class Spell:
         monsters = self.reached(level, n, radius)
         each = self.carriers(level, n, radius) / monsters if monsters else 0.0
         base = monsters * min(each * dose, self.life(level) + dose)
-        if (self.values.get("HasGround") and self.values.get("AppliesStatusOnly")
-                and self.values.get("ZoneShape", 0) == 0):
+        if self.has_status_circle:
             if entry.kind == "mark" and self.values.get("ExcludeVulnerableMark"):
                 return base
             if entry.kind != "mark":
-                r = P.ARCHETYPES["standard"]["radius"] if radius is None else radius
+                r = self._radius(radius)
                 covered = self.zone_covered(level, n, r)
                 dwell = self.zone_dwell(level, r)
                 return max(base, covered * (dwell + dose))
@@ -809,17 +822,12 @@ def _read_standing_ground(pf: R.TextResource, ps: R.Section, values: dict, deliv
     values["ZoneShape"] = pf.get(ps, "Shape", 0)
     values["ZoneRadiusByLevel"] = pf.get(ps, "RadiusByLevel")
     values["ZoneDurationByLevel"] = pf.get(ps, "DurationByLevel")
-    values["WidthByLevel"] = pf.get(ps, "WidthByLevel")
-    values["ZoneDepth"] = pf.get(ps, "Depth", 1.25)
     values["ZoneTickInterval"] = pf.get(ps, "TickInterval", 0.5)
     values["ContactDamageShare"] = pf.get(ps, "ContactDamageShare", 1.0)
     values["AppliesStatusOnly"] = bool(pf.get(ps, "AppliesStatusOnly", False))
-    values["HoldWhileInside"] = bool(pf.get(ps, "HoldWhileInside", False))
-    values["GroundBorne"] = bool(pf.get(ps, "GroundBorne", True))
     values["ExcludeVulnerableMark"] = bool(pf.get(ps, "ExcludeVulnerableMark", False))
     values["ZoneMaxPerCast"] = int(pf.get(ps, "MaxPerCast", 1) or 1)
-    for out_key, prop in (("ZoneRadiusByLevel", "RadiusByLevel"), ("ZoneDurationByLevel", "DurationByLevel"),
-                          ("WidthByLevel", "WidthByLevel")):
+    for out_key, prop in (("ZoneRadiusByLevel", "RadiusByLevel"), ("ZoneDurationByLevel", "DurationByLevel")):
         delivered[out_key] = (pf, ps, prop)
 
 

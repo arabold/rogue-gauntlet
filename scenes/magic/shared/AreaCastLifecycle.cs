@@ -1,7 +1,6 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>Shared capture, contact identity and visual lifetime for one area-spell node.</summary>
 public sealed class AreaCastLifecycle

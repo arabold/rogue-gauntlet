@@ -37,8 +37,11 @@ public partial class LingeringAreaSpell : Node, ICombatSpell
 			node?.Free(); return false;
 		}
 		var field = new LingeringAreaField();
+		VisualRoot.AddChild(field);
+		field.GlobalPosition = cast.Origin;
+		field.ResetPhysicsInterpolation();
+		field.AddChild(visual);
 		field.Configure(this, cast, Definition, power, visual);
-		VisualRoot.AddChild(field); field.GlobalPosition = cast.Origin; field.AddChild(visual);
 		AreaVisibility visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
 		visual.SetVisibility(visibility);
 		if (Definition.Ground != null)

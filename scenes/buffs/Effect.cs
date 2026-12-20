@@ -67,8 +67,7 @@ public abstract partial class Effect : Resource
 	public virtual DamageElement DoseElement(DamageElement contact) => contact;
 
 	/// <summary>The amount it acts with at spell <paramref name="level"/> (0 for none): its ladder's, else its own.</summary>
-	public float AmountAt(int level) => level >= 1 && AmountByLevel is { Length: > 0 } ladder
-		? ladder[System.Math.Min(level, ladder.Length) - 1] : Amount;
+	public float AmountAt(int level) => SpellLevels.At(AmountByLevel, level, Amount);
 
 	/// <summary>The amount one application acts with: its level's, through the dose the target's resistance lets in.</summary>
 	public float AmountFor(in EffectContext context) => context.Dosed(AmountAt(context.Level));

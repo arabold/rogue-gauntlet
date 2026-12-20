@@ -1,11 +1,10 @@
 using Godot;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
 /// Standing-ground delivery supporting <see cref="StandingGroundShape.Circle"/> patches and
-/// <see cref="StandingGroundShape.Strip"/> walls/lanes, plus status-only and <see cref="StandingGroundProfile.HoldWhileInside"/>
-/// floor pools. World-owned fields spawned through <see cref="LingeringAreaField"/> outlive their focus.
+/// <see cref="StandingGroundShape.Strip"/> walls/lanes, plus status-only floor pools. World-owned fields spawned through
+/// <see cref="LingeringAreaField"/> outlive their focus.
 /// </summary>
 [GlobalClass]
 public partial class StandingGroundDelivery : LingeringDelivery
@@ -160,48 +159,18 @@ public partial class StandingGroundDelivery : LingeringDelivery
 	{
 		private readonly Dictionary<Node3D, double> _nextStatusTick = [];
 		private readonly List<Node3D> _due = [];
-		private readonly HashSet<IBuffTarget> _held = [];
-		private readonly List<IBuffTarget> _released = [];
+		private readonly List<LingeringAreaField> _matchingFields = [];
 
 		public override void Tick(IReadOnlyList<Node3D> targets, float delta)
 		{
 			StandingGroundProfile profile = delivery.Profile;
 			if (profile == null) return;
-			if (profile.HoldWhileInside)
-			{
-				UpdateHeld(targets);
-				return;
-			}
 			if (profile.AppliesStatusOnly)
 			{
 				ApplyStatusTicks(targets, profile);
 				return;
 			}
 			ResolveDirectTicks(targets, profile);
-		}
-
-		private void UpdateHeld(IReadOnlyList<Node3D> targets)
-		{
-			_released.Clear();
-			foreach (IBuffTarget held in _held)
-				if (!GodotObject.IsInstanceValid((GodotObject)held) || held.Buffs == null
-					|| held is not Node3D node || !targets.Contains(node) || !IsInside(node))
-					_released.Add(held);
-			for (int i = 0; i < _released.Count; i++)
-			{
-				IBuffTarget exited = _released[i];
-				_held.Remove(exited);
-				if (GodotObject.IsInstanceValid((GodotObject)exited)) exited.Buffs?.RemoveStatuses(field);
-			}
-			for (int i = 0; i < targets.Count; i++)
-			{
-				Node3D target = targets[i];
-				if (!IsInside(target) || target is not IBuffTarget buffTarget || buffTarget.Buffs == null) continue;
-				if (!_held.Add(buffTarget)) continue;
-				foreach (Effect effect in field.Definition.Effects)
-					if (effect is LastingEffect lasting)
-						buffTarget.Buffs.Hold(lasting, field, true, narrate: false);
-			}
 		}
 
 		private void ApplyStatusTicks(IReadOnlyList<Node3D> targets, StandingGroundProfile profile)
@@ -214,9 +183,7 @@ public partial class StandingGroundDelivery : LingeringDelivery
 				if (!IsInside(target)) continue;
 				if (_nextStatusTick.TryGetValue(target, out double next) && clock < next) continue;
 				if (!IsVisible(target)) continue;
-				if (target is not IBuffTarget { Buffs: not null } buffTarget) continue;
-				HurtBoxComponent hurtBox = target is EnemyBase enemy ? enemy.HurtBoxComponent : target is Player player ? player.HurtBoxComponent : null;
-				if (hurtBox == null) continue;
+				if (target is not IBuffTarget { Buffs: not null, HurtBox: { } hurtBox } buffTarget) continue;
 				var context = new EffectContext(field.Level, field.CastHit.Average, casterOrNull, field.CasterFaction, field.Cast.Random);
 				Effect.ApplyDosed(buffTarget, hurtBox, in context, field.Definition.Effects, field.Definition.Element,
 					excludeVulnerable: profile.ExcludeVulnerableMark);
@@ -228,12 +195,12 @@ public partial class StandingGroundDelivery : LingeringDelivery
 		{
 			_due.Clear();
 			double now = FrameClock.Seconds;
-			SceneTree tree = field.GetTree();
+			StandingGroundCap.FillMatchingFields(field.GetTree(), field.CasterId, field.SpellKey, _matchingFields);
 			for (int i = 0; i < targets.Count; i++)
 			{
 				Node3D target = targets[i];
 				if (!IsInside(target)) continue;
-				if (StandingGroundCap.IsOnSharedTickCooldown(tree, field.CasterId, field.SpellKey, target, now)) continue;
+				if (StandingGroundCap.IsOnTickCooldown(_matchingFields, target, now)) continue;
 				_due.Add(target);
 			}
 			if (_due.Count == 0) return;

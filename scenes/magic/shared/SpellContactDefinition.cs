@@ -24,6 +24,9 @@ public abstract partial class SpellContactDefinition : Resource
 	/// </summary>
 	[Export] public Effect[] Effects { get; set; } = [];
 
+	/// <summary>The damage multiplier at spell <paramref name="level"/> (1 for definitions without a ladder).</summary>
+	public virtual float DamageScaleAt(int level) => 1f;
+
 	/// <summary>The entries a contact at <paramref name="level"/> carries.</summary>
 	public ContactPayload PayloadAt(int level) => new(Effects ?? [], level);
 

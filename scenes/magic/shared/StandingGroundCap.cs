@@ -35,6 +35,33 @@ public static class StandingGroundCap
 	}
 
 	/// <summary>
+	/// Populates <paramref name="results"/> with every active standing-ground field belonging to
+	/// (<paramref name="casterId"/>, <paramref name="spellKey"/>).
+	/// </summary>
+	public static void FillMatchingFields(SceneTree tree, ulong casterId, StringName spellKey, List<LingeringAreaField> results)
+	{
+		results.Clear();
+		if (tree == null) return;
+		foreach (Node node in tree.GetNodesInGroup(GroupName))
+		{
+			if (node is LingeringAreaField field && GodotObject.IsInstanceValid(field) && !field.HasEnded
+				&& field.CasterId == casterId && field.SpellKey == spellKey)
+				results.Add(field);
+		}
+	}
+
+	/// <summary>Whether any field in <paramref name="matchingFields"/> holds an unexpired cooldown for <paramref name="target"/>.</summary>
+	public static bool IsOnTickCooldown(List<LingeringAreaField> matchingFields, Node3D target, double now)
+	{
+		if (target == null) return false;
+		for (int i = 0; i < matchingFields.Count; i++)
+		{
+			if (matchingFields[i].NextSharedTickFor(target) > now) return true;
+		}
+		return false;
+	}
+
+	/// <summary>
 	/// Whether any active standing-ground field belonging to (<paramref name="casterId"/>, <paramref name="spellKey"/>)
 	/// already holds an unexpired tick cooldown for <paramref name="target"/>.
 	/// </summary>

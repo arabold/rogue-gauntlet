@@ -47,8 +47,11 @@ public partial class MovementComponent : Node
 	/// The StairsTrigger node that will be used to detect stairs.
 	/// </summary>
 	[Export] public StairsTrigger StairsTrigger { get; set; }
+	/// <summary>When enabled (monsters), pushing into a wall emits <see cref="WallSlammed"/> for poise damage.</summary>
+	[Export] public bool EmitsWallSlam { get; set; }
+
 	/// <summary>
-	/// The gravity strength.
+	/// The Gravity strength.
 	/// </summary>
 	[Export] public float Gravity { get; set; } = 9.8f;
 	/// <summary>
@@ -400,15 +403,13 @@ public partial class MovementComponent : Node
 		Vector3 realVelocity = Actor.GetRealVelocity();
 		GroundSpeed = new Vector2(realVelocity.X, realVelocity.Z).Length();
 
-		if (LastMotionKind == MovementMotionKind.Push && Actor is EnemyBase && _pushStrength > 0.1f && Actor.GetSlideCollisionCount() > 0)
+		if (LastMotionKind == MovementMotionKind.Push && EmitsWallSlam && _pushStrength > 0.1f && Actor.GetSlideCollisionCount() > 0)
 		{
 			for (int i = 0; i < Actor.GetSlideCollisionCount(); i++)
 			{
 				KinematicCollision3D collision = Actor.GetSlideCollision(i);
 				Vector3 normal = collision.GetNormal();
-				Rid collider = collision.GetColliderRid();
-				if (Mathf.Abs(normal.Y) >= 0.5f || !collider.IsValid) continue;
-				if ((PhysicsServer3D.BodyGetCollisionLayer(collider) & WorldSight.Structure) == 0) continue;
+				if (!WorldSight.IsWall(collision.GetColliderRid(), normal)) continue;
 				if (!new Vector3(normal.X, 0f, normal.Z).TryNormalizeHorizontal(out Vector3 flatNormal)
 					|| flatNormal.Dot(_pushDirection) > -0.35f) continue;
 

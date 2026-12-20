@@ -43,17 +43,9 @@ public static class CombatAllegiance
 	/// <summary>Appends every living-group opposing <see cref="Node3D"/> candidate for <paramref name="actor"/> into <paramref name="results"/> without LINQ allocations.</summary>
 	public static void CollectHostileCandidates(SceneTree tree, Node actor, List<Node3D> results)
 	{
-		results.Clear();
-		if (tree == null || !GodotObject.IsInstanceValid(actor)) return;
-		if (IsPlayerAllied(actor))
-		{
-			AddOpponents(tree, EnemyGroup, actor, results);
-		}
-		else if (IsMonsterHostile(actor))
-		{
-			AddOpponents(tree, PlayerGroup, actor, results);
-			AddOpponents(tree, EnemyGroup, actor, results);
-		}
+		if (IsPlayerAllied(actor)) CollectHostileCandidates(tree, playerAllied: true, results, actor);
+		else if (IsMonsterHostile(actor)) CollectHostileCandidates(tree, playerAllied: false, results, actor);
+		else results.Clear();
 	}
 
 	/// <summary>
@@ -66,24 +58,20 @@ public static class CombatAllegiance
 		if (tree == null) return;
 		if (playerAllied)
 		{
-			foreach (Node node in tree.GetNodesInGroup(EnemyGroup))
-				if (node is Node3D candidate && candidate != excluded && IsMonsterHostile(candidate) && !results.Contains(candidate))
-					results.Add(candidate);
+			AddOpponents(tree, EnemyGroup, playerAllied: false, allowEnemies: true, excluded, results);
 			return;
 		}
-		foreach (Node node in tree.GetNodesInGroup(PlayerGroup))
-			if (node is Node3D candidate && candidate != excluded && IsPlayerAllied(candidate) && !results.Contains(candidate))
-				results.Add(candidate);
-		foreach (Node node in tree.GetNodesInGroup(EnemyGroup))
-			if (node is Node3D candidate && candidate != excluded && IsPlayerAllied(candidate) && !results.Contains(candidate))
-				results.Add(candidate);
+		AddOpponents(tree, PlayerGroup, playerAllied: true, allowEnemies: false, excluded, results);
+		AddOpponents(tree, EnemyGroup, playerAllied: true, allowEnemies: true, excluded, results);
 	}
 
-	private static void AddOpponents(SceneTree tree, StringName group, Node actor, List<Node3D> results)
+	private static void AddOpponents(SceneTree tree, StringName group, bool playerAllied, bool allowEnemies, Node excluded, List<Node3D> results)
 	{
 		foreach (Node node in tree.GetNodesInGroup(group))
 		{
-			if (node is Node3D candidate && candidate != actor && AreHostile(actor, candidate) && !results.Contains(candidate))
+			if (node is not Node3D candidate || ReferenceEquals(candidate, excluded)) continue;
+			if (!allowEnemies && candidate is EnemyBase) continue;
+			if (playerAllied ? IsPlayerAllied(candidate) : IsMonsterHostile(candidate))
 				results.Add(candidate);
 		}
 	}
