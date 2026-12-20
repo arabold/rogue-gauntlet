@@ -138,6 +138,42 @@ public partial class HiddenSpellTest
 		AssertBool(removeCurse.IsValidTarget(player, anotherSlot)).IsFalse();
 	}
 
+	[TestCase]
+	public async Task CrystalQualityPricesAndTintsUniformlyAndDebugSpawnerRandomRollsFromLadder()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var pricing = TestFactories.Load<ShopPricingProfile>("res://scenes/shops/shop_pricing.tres");
+		var service = new IdentificationService();
+		service.Initialize(42);
+
+		Item definition = TestFactories.Load<Item>(FireballCrystalPath);
+		var normalCrystal = (SpellCrystal)ItemFactory.Create(definition);
+		var magicCrystal = (SpellCrystal)ItemFactory.Create(definition);
+		magicCrystal.Quality = ItemQuality.Magic;
+		var rareCrystal = (SpellCrystal)ItemFactory.Create(definition);
+		rareCrystal.Quality = ItemQuality.Rare;
+
+		AssertInt(pricing.RetailPrice(magicCrystal, service)).IsGreater(pricing.RetailPrice(normalCrystal, service));
+		AssertInt(pricing.RetailPrice(rareCrystal, service)).IsGreater(pricing.RetailPrice(magicCrystal, service));
+		AssertThat(GamePalette.Quality((Item)rareCrystal)).IsEqual(GamePalette.Quality(ItemQuality.Rare));
+
+		var slotPanel = TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>("res://scenes/ui/item_slot_panel.tscn").Instantiate<ItemSlotPanel>());
+		slotPanel.SetItem(new InventoryItemSlot { Item = rareCrystal, Quantity = 1 }, isEquipped: false);
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+		Color tint = slotPanel.GetNode<ColorRect>("%ColorRect").Color;
+		AssertBool(tint.IsEqualApprox(GamePalette.Quality(ItemQuality.Rare) with { A = slotPanel.QualityTintAlpha })).IsTrue();
+
+		harness.Arena.Depth = 20;
+		var spawner = TestFactories.Tool<ItemSpawnTool>(harness.Arena);
+		spawner.Quality = ItemQuality.Poor;
+		AssertObject(((SpellCrystal)spawner.Create(definition)).Quality).IsEqual(ItemQuality.Normal);
+
+		spawner.Quality = null;
+		var rolled = Enumerable.Range(0, 40).Select(_ => ((SpellCrystal)spawner.Create(definition)).Quality).ToArray();
+		AssertBool(rolled.Any(q => q >= ItemQuality.Magic)).IsTrue();
+	}
+
 	private static InventoryItemSlot Pack(Player player, Item item)
 	{
 		AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();

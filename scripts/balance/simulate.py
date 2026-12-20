@@ -273,6 +273,17 @@ def spells_by_element() -> dict[str, M.SP.Spell]:
     return {s.element: s for s in M.SP.catalog().values()}
 
 
+@cache
+def _spell_elements() -> tuple[str, ...]:
+    return tuple(spells_by_element())
+
+
+@cache
+def _boss_spell_efficiency(element: str, level: int) -> float:
+    spell = spells_by_element()[element]
+    return spell.lone(level, "boss") / max(1.0, spell.mana(level))
+
+
 def fight(h, state, members, skill, rng):
     """Resolve one pack against the hero; mutates `state` (hp, potions, mana, bolts). Returns False when the hero dies."""
     gap = P.ENGAGEMENT["gap"]
@@ -289,11 +300,10 @@ def fight(h, state, members, skill, rng):
     base_spell = h.spell
     crystal = None
     if gatekeeper and (by_element := spells_by_element()):
-        pool_elements = list(by_element)
+        pool_elements = _spell_elements()
         carried = rng.sample(pool_elements, min(P.CRYSTALS["carried"], len(pool_elements)))
         if base_spell:
-            crystal = max(carried, key=lambda e: gatekeeper.share(e) * by_element[e].lone(spell_level, "boss")
-                          / max(1.0, by_element[e].mana(spell_level)))
+            crystal = max(carried, key=lambda e: gatekeeper.share(e) * _boss_spell_efficiency(e, spell_level))
             spell = by_element[crystal]
             spell_mana = spell.mana(spell_level) * h.mana_scale
             effect_scale = M.crystal_bonus(round(h.depth), crystal)
@@ -313,6 +323,8 @@ def fight(h, state, members, skill, rng):
     spell_push = spell.pushed(spell_level, effect_scale) * P.POISE["push"] if spell else 0.0
     spell_ground = bool(spell and spell.has_status_circle)
     ground_carries = spell.ground_carries_effects if spell else True
+    has_chill = bool(spell and spell.of("chill"))
+    wave_poise_limit = int(round(spell.at("WavesByLevel", spell_level, 1))) if (spell and not ground_carries) else None
     spell_burns = {}  # (pack size, mean radius): seconds a cast keeps each monster it reaches burning (`spells.lasting`)
     burn_rate = spell.scale(spell_level) * sum(e.chance * e.hit_share for e in spell.of("burn")) if spell else 0.0
     spell_freeze = spell.amount("freeze", spell_level, effect_scale) if spell else 0.0
@@ -416,22 +428,6 @@ def fight(h, state, members, skill, rng):
         u.staggered = max(u.staggered, t + seconds)
         hold(u, SP.break_hold(seconds))
 
-    def answer(u):
-        """
-        The ward's effect on the attacker its reflected hit strikes: a stagger wears a gatekeeper's meter and breaks any
-        other monster with poise by its share of the meter; a push throws a monster back, a gatekeeper losing poise; a
-        chill slows it.
-        """
-        chill(u, ward_chill)
-        if ward_stagger:
-            meter = M.monster_poise(u.m.archetype)
-            if u.poise_base:
-                wear(u, ward_stagger)
-            elif meter and rng.random() < min(1.0, ward_stagger / meter):
-                stagger(u)
-        if ward_push:
-            push_back(u, ward_push)
-
     def rounded(x):
         """`x` rounded at random to a whole count, keeping its mean."""
         return int(x) + (rng.random() < x % 1)
@@ -499,9 +495,8 @@ def fight(h, state, members, skill, rng):
                 radius = sum(u.radius for u in alive) / n
                 strikes = spell.strikes(spell_level, n, radius)
                 hit, first = spell_hit * spell.scale(spell_level), strikes.direct >= 1
-                if spell.of("chill") and (n, radius) not in spell_chills:
-                    chill_scale = effect_scale if any(e.scales_with_power for e in spell.of("chill")) else 1.0
-                    spell_chills[(n, radius)] = spell.lasting("chill", spell_level, n, radius) * chill_scale
+                if has_chill and (n, radius) not in spell_chills:
+                    spell_chills[(n, radius)] = spell.lasting("chill", spell_level, n, radius, effect_scale)
                 spell_chill = spell_chills.get((n, radius), 0.0)
                 if burn_rate > 0 and (n, radius) not in spell_burns:
                     spell_burns[(n, radius)] = spell.lasting("burn", spell_level, n, radius)
@@ -511,7 +506,6 @@ def fight(h, state, members, skill, rng):
                 else:
                     ground_odds = 0.0
                 direct, area = (strikes.direct - first) / n, strikes.area / n
-                wave_poise_limit = int(round(spell.at("WavesByLevel", spell_level, 1))) if not ground_carries else None
                 for u in alive:
                     touched, worn = False, 0.0
                     contacts = [(hit, direct_poise, True)] * ((u is target and first) + rounded(direct))

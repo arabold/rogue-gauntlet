@@ -162,10 +162,12 @@ public partial class ItemSpawnTool : DebugTool
 		}
 		if (item is SpellCrystal spawnedCrystal)
 		{
-			ItemQuality? forcedQuality = quality is { } q && SpellCrystal.IsAllowedQuality(q) ? q : null;
+			ItemQuality? resolvedQuality = quality is { } q
+				? (SpellCrystal.IsAllowedQuality(q) ? q : ItemQuality.Normal)
+				: null;
 			if (CreationPolicy?.QualityLadder != null && Menu?.DebugWorld?.Place is { } crystalPlace)
-				LootRoller.RollCrystal(spawnedCrystal, crystalPlace, rng, CreationPolicy, forcedQuality ?? ItemQuality.Normal, cursed);
-			else if (forcedQuality is { } fq)
+				LootRoller.RollCrystal(spawnedCrystal, crystalPlace, rng, CreationPolicy, resolvedQuality, cursed);
+			else if (resolvedQuality is { } fq)
 				spawnedCrystal.Quality = fq;
 		}
 		return item;

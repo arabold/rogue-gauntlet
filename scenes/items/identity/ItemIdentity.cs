@@ -63,7 +63,7 @@ public static class ItemIdentity
 
 		string baseName = item is IIdentifiable identifiable && service != null ? service.GetDisplayName(identifiable) : item.Name;
 		string curse = item is ICursable { IsCursed: true, CurseStatusKnown: true } ? "cursed" : null;
-		string crystalQuality = item is SpellCrystal crystal ? EquipableItem.QualityWordFor(crystal.Quality)?.UpperFirst() : null;
+		string crystalQuality = item is SpellCrystal crystal ? crystal.Quality.Word()?.UpperFirst() : null;
 		if (item is not EquipableItem equipable)
 		{
 			return TextExtensions.JoinWords(curse, crystalQuality, baseName).UpperFirst();

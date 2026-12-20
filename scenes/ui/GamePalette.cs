@@ -92,12 +92,7 @@ public static class GamePalette
 	};
 
 	/// <summary>The item's quality color; the quality is never secret, so unidentified items show it too.</summary>
-	public static Color Quality(Item item) => item switch
-	{
-		EquipableItem equipment => Quality(equipment.Quality),
-		SpellCrystal crystal => Quality(crystal.Quality),
-		_ => QualityNeutral,
-	};
+	public static Color Quality(Item item) => item is IQualityItem qualityItem ? Quality(qualityItem.Quality) : QualityNeutral;
 
 	/// <summary>The element's badge tint; white for physical, which keeps an icon as drawn.</summary>
 	public static Color Element(DamageElement element) => element switch

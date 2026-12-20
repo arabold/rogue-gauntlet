@@ -45,12 +45,8 @@ public partial class AreaDamageDefinition : SpellContactDefinition
 		string damage = SpellLevels.Damage(hit);
 		var lines = new List<string> { waves > 1 ? $"{damage} per wave ({waves} waves)" : $"{damage} per hit" };
 		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, waves, power.EffectScale));
-		if (Ground != null && Ground.IsValidLevel(power.Level))
-		{
-			lines.Add($"Ground patch ({Ground.RadiusAt(power.Level):0.#} m) for {Ground.DurationAt(power.Level):0.#} s");
-			if (!Ground.InheritParentEffects && Ground.Effects is { Length: > 0 })
-				lines.AddRange(Effect.DescribeAll(Ground.Effects, power.Level, hit.Scaled(Ground.ContactDamageShare), powerScale: power.EffectScale));
-		}
+		if (Ground != null)
+			lines.AddRange(Ground.DescribeAttached(in power, hit));
 		return lines;
 	}
 }

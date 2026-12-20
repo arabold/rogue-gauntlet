@@ -190,7 +190,7 @@ public sealed class EnemyContext
 	/// <summary>Reuses one perception ray result per physics frame for reach, attack and positioning checks.</summary>
 	public bool HasLineOfSightToTarget()
 	{
-		if (Perception == null || Target == null || !GodotObject.IsInstanceValid(Target)) return false;
+		if (Target == null || !GodotObject.IsInstanceValid(Target)) return false;
 		ulong frame = Engine.GetPhysicsFrames();
 		if (frame != _sightFrame || !ReferenceEquals(Target, _sightTarget))
 		{

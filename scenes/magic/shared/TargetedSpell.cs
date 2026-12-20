@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -39,7 +40,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 	{
 		public Node3D Caster => Volley.Cast.Caster;
 		public World3D World => Volley.Cast.World;
-		public AttackStats HitStats => Mathf.IsEqualApprox(DamageScale, 1f) ? Volley.Hit : Volley.Hit.Scaled(DamageScale);
+		public AttackStats HitStats => Volley.Hit.Scaled(DamageScale);
 	}
 
 	public override void _Ready() => SetPhysicsProcess(false);
@@ -75,19 +76,28 @@ public partial class TargetedSpell : Node, ICombatSpell
 		if (targets is not { Length: > 0 }) return;
 		// A strike is escaped, not dodged through, its direct hit included; a raised guard still holds it.
 		var contact = Contact(hit, dodgeable: false);
-		Node3D struck = targets.Where(target => AreaSpellTargets.Reaches(target, hit.Position, Definition.StrikeRadius)
-				&& AreaSpellTargets.IsVisible(target, hit.World, hit.Position))
-			.OrderBy(target => AreaSpellTargets.EdgeDistance(target, hit.Position)).FirstOrDefault();
+		int struckIndex = -1;
+		float bestDistance = float.PositiveInfinity;
+		for (int i = 0; i < targets.Length; i++)
+		{
+			Node3D candidate = targets[i];
+			if (!AreaSpellTargets.Reaches(candidate, hit.Position, Definition.StrikeRadius)
+				|| !AreaSpellTargets.IsVisible(candidate, hit.World, hit.Position)) continue;
+			float dist = AreaSpellTargets.EdgeDistance(candidate, hit.Position);
+			if (dist < bestDistance) { bestDistance = dist; struckIndex = i; }
+		}
 		bool IsActive() => IsInstanceValid(hit.Caster) && hit.Caster.IsInsideTree();
 		AttackStats hitStats = hit.HitStats;
-		if (struck != null)
+		IReadOnlyList<Node3D> splashTargets = targets;
+		if (struckIndex >= 0)
 		{
-			Direct(hit, struck, contact, hitStats);
+			Direct(hit, targets[struckIndex], contact, hitStats);
 			if (!IsActive()) return;
-			targets = [.. targets.Where(target => target != struck)];
+			targets[struckIndex] = targets[^1];
+			splashTargets = new ArraySegment<Node3D>(targets, 0, targets.Length - 1);
 		}
-		if (Definition.SplashDamageScale > 0)
-			AreaSpellTargets.Resolve(targets, hit.World, hit.Position, Heading(hit), contact, hitStats.Scaled(Definition.SplashDamageScale), IsActive);
+		if (Definition.SplashDamageScale > 0 && splashTargets.Count > 0)
+			AreaSpellTargets.Resolve(splashTargets, hit.World, hit.Position, Heading(hit), contact, hitStats.Scaled(Definition.SplashDamageScale), IsActive);
 	}
 
 	/// <summary>
@@ -168,7 +178,15 @@ public partial class TargetedSpell : Node, ICombatSpell
 		_pending.Clear(); SetPhysicsProcess(false);
 		var visuals = _cast.Cancel();
 		foreach (var group in visuals)
-			if (IsInstanceValid(group)) foreach (var projectile in group.GetChildren().OfType<Projectile>()) projectile.Cancel();
+		{
+			if (!IsInstanceValid(group)) continue;
+			for (int i = group.GetChildCount() - 1; i >= 0; i--)
+			{
+				Node child = group.GetChild(i);
+				if (child is Projectile projectile) projectile.Cancel();
+				if (child is IPooledNode && ScenePool.IsTracked(child)) ScenePool.Despawn(child);
+			}
+		}
 		AreaCastLifecycle.ClearVisuals(visuals);
 	}
 	public override void _ExitTree() => Cancel();

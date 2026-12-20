@@ -115,8 +115,8 @@ void fragment() {
 
 	// Aim charge mask: smoothly sweeps forward during Aiming, locks full on Committed+.
 	float charge_front = clamp(directional_prog - (warp_n - 0.5) * 0.10, 0.0, 1.0);
-	float charge_mask = (shape_mode == 4) ? 1.0 : (1.0 - smoothstep(prog - 0.10, prog + 0.06, charge_front));
-	float lead_plasma = (stage == 0 && shape_mode != 4)
+	float charge_mask = 1.0 - smoothstep(prog - 0.10, prog + 0.06, charge_front);
+	float lead_plasma = (stage == 0)
 		? exp(-pow((charge_front - prog) / 0.06, 2.0)) * step(0.02, prog) * (0.45 + 0.55 * plasma_mist)
 		: 0.0;
 

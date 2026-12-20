@@ -25,18 +25,15 @@ public partial class Slice2MonsterTacticsTest
 	];
 
 	private const string GargoyleStatueScene = "res://scenes/enemies/gargoyle/gargoyle_statue.tscn";
-	private const string CrossbowScene = "res://scenes/enemies/skeleton/skeleton_crossbow.tscn";
 	private const string ZombieScene = "res://scenes/enemies/undead/zombie_walker.tscn";
 	private const string TrollScene = "res://scenes/enemies/troll/troll.tscn";
-	private const string RatScene = "res://scenes/enemies/rat/rat.tscn";
 	private const string WerewolfScene = "res://scenes/enemies/werewolf/werewolf.tscn";
 
 	[TestCase]
 	public async Task FiveDodgersEvadeWhenProvokedWhileSkeletonWarriorHasNoDodge()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 
 		var warrior = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 2.2f);
 		AssertObject(warrior.DodgeComponent).IsNull();
@@ -61,20 +58,20 @@ public partial class Slice2MonsterTacticsTest
 			await TestFactories.AwaitPhysicsUntil(runner, () => dodged, 2);
 			AssertBool(dodged).OverrideFailureMessage($"{scenePath} did not dodge.").IsTrue();
 
+			harness.Player.AttackController.CancelAttack();
 			actor.QueueFree();
-			await TestFactories.AwaitPhysicsUntil(runner, () => !harness.Player.AttackController.IsAttacking, 2);
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
 		}
 	}
 
 	[TestCase]
 	public async Task GargoyleStatueDoesNotDodgeWhileDormantAndDodgesOnceAwake()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 
 		var statue = TestFactories.SpawnHarnessMonster(harness, GargoyleStatueScene, 2.2f);
-		statue.AmbushComponent.WakeDelay = 5.0f;
+		statue.AmbushComponent.WakeDelay = 1.0f;
 		statue.DefenseController.Mode = EnemyDefenseMode.Dodge;
 		statue.DefenseController.ReactionDelay = 0.01f;
 
@@ -84,7 +81,7 @@ public partial class Slice2MonsterTacticsTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => !harness.Player.AttackController.IsAttacking, 2);
 		AssertBool(dodged).IsFalse();
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => !statue.AmbushComponent.IsDormant, 6);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !statue.AmbushComponent.IsDormant, 3);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		harness.Attack();
 		await TestFactories.AwaitPhysicsUntil(runner, () => dodged, 2);
@@ -94,11 +91,10 @@ public partial class Slice2MonsterTacticsTest
 	[TestCase]
 	public async Task CrossbowmanFreezesAimForPointSixSecondsSoSidestepMisses()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 
-		var crossbow = TestFactories.SpawnHarnessMonster(harness, CrossbowScene, 9.0f);
+		var crossbow = TestFactories.SpawnHarnessMonster(harness, TestFactories.CrossbowScene, 9.0f);
 		crossbow.HealthComponent.SetHealth(400, 400);
 		AssertBool(await TestFactories.StartRangedAttack(runner, crossbow, harness.Player, new AttackStats(8, 8, 0))).IsTrue();
 		var activeDef = crossbow.AttackController.CurrentAttack;
@@ -115,9 +111,8 @@ public partial class Slice2MonsterTacticsTest
 	[TestCase]
 	public async Task ZombieWalkerDeathSpawnsStandaloneRotCloudThatPoisonsHero()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 
 		var zombie = TestFactories.SpawnHarnessMonster(harness, ZombieScene, 1.0f);
 		AssertFloat(zombie.DeathComponent.DeathEffectHeight).IsEqualApprox(0f, .001f);
@@ -137,14 +132,13 @@ public partial class Slice2MonsterTacticsTest
 	[TestCase]
 	public async Task TrollRegenerateWindUpIsInterruptedByPoiseBreakBeforeHealing()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 
 		var troll = TestFactories.SpawnHarnessMonster(harness, TrollScene, 2.2f);
 		troll.HealthComponent.SetHealth(100, 200);
 		var action = troll.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Regenerate");
-		var ctx = new EnemyContext(troll, null, null, null, troll.Definition.Behavior, _ => { }) { Target = harness.Player };
+		var ctx = TestFactories.EnemyContextFor(troll, harness.Player);
 		AssertInt((int)action.TryStart(ctx, troll, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		AssertBool(troll.AttackController.IsAttacking).IsTrue();
 
@@ -164,11 +158,10 @@ public partial class Slice2MonsterTacticsTest
 	[TestCase]
 	public async Task BeastLungesSuppressFloorWarningWhileBlackAntChargeKeepsWarning()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 
-		var rat = TestFactories.SpawnHarnessMonster(harness, RatScene, 3.0f);
+		var rat = TestFactories.SpawnHarnessMonster(harness, TestFactories.RatScene, 3.0f);
 		var rush = rat.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "rush");
 		AssertBool(rush.Attack.Travels).IsTrue();
 		AssertBool(rush.Attack.SuppressWarning).IsTrue();

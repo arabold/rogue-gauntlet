@@ -14,8 +14,6 @@ using static GdUnit4.Assertions;
 [TestSuite, RequireGodotRuntime]
 public partial class StandingGroundTest
 {
-	private const string BurningGroundVisual = "res://scenes/magic/fire/burning_ground.tscn";
-	private const string FrostGroundVisual = "res://scenes/magic/water/frost_ground.tscn";
 	private const string GooPatchScene = "res://scenes/enemies/gelatinous_cube/goo_patch.tscn";
 
 	[TestCase]
@@ -105,11 +103,12 @@ public partial class StandingGroundTest
 
 		AssertBool(AreaCastLifecycle.TryCaptureFrame(harness.Player, new SpellCastContext(harness.Player, null, SpellTargetIntent.Hostile,
 			new SpellPower(1, new AttackStats(5, 5, 0))), harness.Player, new RandomNumberGenerator { Seed = 3 }, out var pCast)).IsTrue();
+		var sharedVisibility = AreaVisibility.Capture(pCast.World, pCast.Origin, 4, 64);
 		for (int i = 0; i < StandingGroundCap.MaxPerSide + 2; i++)
 		{
 			LingeringAreaField.SpawnStandingGround(harness.Player, harness.Player, pCast, fireballDef, profile,
 				new SpellPower(1, new AttackStats(5, 5, 0)), new Vector3(-3 - i * 0.2f, 0, 0), Vector3.Forward,
-				sharedVisibility: AreaVisibility.Capture(pCast.World, pCast.Origin, 4, 64));
+				sharedVisibility: sharedVisibility);
 		}
 
 		await TestFactories.AwaitPhysicsFrames(runner, 2);

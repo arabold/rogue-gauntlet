@@ -18,8 +18,8 @@ public partial class TacticalCombatSeamsTest
 	private const string TwoHandedAxe = "res://scenes/items/weapons/battleaxe_starter.tres";
 	private const string Spear = "res://scenes/items/weapons/polearm/spear_steel_t1.tres";
 	private const string TwoHandedSword = "res://scenes/items/weapons/greatsword/greatblade_curved.tres";
+	private const string OrcSpearmanScene = "res://scenes/enemies/orc/orc_spearman.tscn";
 	private const string OrcSpearmanCombat = "res://scenes/enemies/orc/orc_spearman_combat.tres";
-	private const string GargoyleStatueScene = "res://scenes/enemies/gargoyle/gargoyle_statue.tscn";
 	private const string LandingMarkerScenePath = "res://scenes/combat/strike_landing_marker.tscn";
 	private const string RockfallVisualPath = "res://scenes/magic/earth/rockfall.tscn";
 
@@ -34,28 +34,30 @@ public partial class TacticalCombatSeamsTest
 		warrior.DefenseController.GuardHoldDuration = 4.0f;
 	}
 
+	private static async Task ChainThreeStepCombo(ISceneRunner runner, Player player, List<DamageOutcome> outcomes)
+	{
+		var atk = player.AttackController;
+		player.ActionManager.TryPerformPrimary();
+		await TestFactories.AwaitPhysicsUntil(runner, () => atk.ComboStep == 0 && atk.Phase == ActorActionPhase.Recovery, 3);
+		AssertBool(player.ActionManager.TryChainPrimary()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => atk.ComboStep == 1 && atk.Phase == ActorActionPhase.Recovery, 3);
+		AssertBool(player.ActionManager.TryChainPrimary()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => outcomes.Count >= 3, 4);
+	}
+
 	[TestCase]
 	public async Task TwoHandedComboThirdStepBreaksHeldGuardWhenRipostesDisabled()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 		AssertBool(harness.ExecuteCommand("equip", TwoHandedAxe)).IsTrue();
 		var warrior = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 2.2f);
 		warrior.HealthComponent.SetHealth(500, 500);
 		ConfigureNonParryGuard(warrior, riposteEnabled: false);
 
-		var outcomes = new List<DamageOutcome>();
-		warrior.HurtBoxComponent.DamageResolved += (outcome, _, _) => outcomes.Add((DamageOutcome)outcome);
-
-		var atk = harness.Player.AttackController;
+		var outcomes = TestFactories.RecordOutcomes(warrior.HurtBoxComponent);
 		harness.Player.Stats.BaseStrength = 14;
-		harness.Player.ActionManager.TryPerformPrimary();
-		await TestFactories.AwaitPhysicsUntil(runner, () => atk.ComboStep == 0 && atk.Phase == ActorActionPhase.Recovery, 3);
-		AssertBool(harness.Player.ActionManager.TryChainPrimary()).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => atk.ComboStep == 1 && atk.Phase == ActorActionPhase.Recovery, 3);
-		AssertBool(harness.Player.ActionManager.TryChainPrimary()).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => outcomes.Count >= 3, 4);
+		await ChainThreeStepCombo(runner, harness.Player, outcomes);
 
 		AssertInt((int)outcomes[0]).IsEqual((int)DamageOutcome.Blocked);
 		AssertInt((int)outcomes[1]).IsEqual((int)DamageOutcome.Blocked);
@@ -66,9 +68,8 @@ public partial class TacticalCombatSeamsTest
 	[TestCase]
 	public async Task TwoHandedComboWithRiposteEnabledSurvivesCounterAndFinisherLandsUnblocked()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 		AssertBool(harness.ExecuteCommand("equip", TwoHandedAxe)).IsTrue();
 		harness.Player.Stats.BaseStrength = 14;
 		harness.Player.HealthComponent.SetHealth(400, 400);
@@ -78,16 +79,8 @@ public partial class TacticalCombatSeamsTest
 
 		bool riposteTriggered = false;
 		warrior.DefenseController.RiposteTriggered += () => riposteTriggered = true;
-		var outcomes = new List<DamageOutcome>();
-		warrior.HurtBoxComponent.DamageResolved += (outcome, _, _) => outcomes.Add((DamageOutcome)outcome);
-
-		var atk = harness.Player.AttackController;
-		harness.Player.ActionManager.TryPerformPrimary();
-		await TestFactories.AwaitPhysicsUntil(runner, () => atk.ComboStep == 0 && atk.Phase == ActorActionPhase.Recovery, 3);
-		AssertBool(harness.Player.ActionManager.TryChainPrimary()).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => atk.ComboStep == 1 && atk.Phase == ActorActionPhase.Recovery, 3);
-		AssertBool(harness.Player.ActionManager.TryChainPrimary()).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => outcomes.Count >= 3, 4);
+		var outcomes = TestFactories.RecordOutcomes(warrior.HurtBoxComponent);
+		await ChainThreeStepCombo(runner, harness.Player, outcomes);
 
 		AssertBool(riposteTriggered).IsTrue();
 		AssertInt((int)outcomes[0]).IsEqual((int)DamageOutcome.Blocked);
@@ -105,24 +98,13 @@ public partial class TacticalCombatSeamsTest
 		var orcStab = orcCombat.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Spear stab");
 		AssertFloat(orcStab.Attack.MeleeContact.Reach).IsEqualApprox(3.2f, .001f);
 
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
-		// Place warrior 3.7 m ahead: beyond 2H Sword reach (3.1 m), within Player Spear aim-assist & reach (3.9 m).
-		var warrior = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 3.7f);
-		warrior.HealthComponent.SetHealth(500, 500);
-		warrior.DefenseController.Mode = EnemyDefenseMode.Dodge;
-		warrior.DefenseController.ReactionDelay = 0.01f;
-		warrior.DefenseController.DodgeComponent = new DodgeComponent
-		{
-			Name = "TestDodge",
-			Actor = warrior,
-			MovementComponent = warrior.MovementComponent,
-			ActionGate = warrior.ActionGate,
-			DodgeDef = TestFactories.Load<DodgeDefinition>("res://scenes/combat/definitions/humanoid_dodge.tres")
-		};
-		warrior.AddChild(warrior.DefenseController.DodgeComponent);
-		warrior.HurtBoxComponent.RegisterDefenseEvaluator(warrior.DefenseController.DodgeComponent);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		// Place Orc Spearman 3.7 m ahead: beyond 2H Sword reach (3.1 m), within Player Spear aim-assist & reach (3.9 m).
+		var orc = TestFactories.SpawnHarnessMonster(harness, OrcSpearmanScene, 3.7f);
+		orc.HealthComponent.SetHealth(500, 500);
+		orc.DefenseController.Mode = EnemyDefenseMode.Dodge;
+		orc.DefenseController.ReactionDelay = 0.01f;
 
 		AssertBool(harness.ExecuteCommand("equip", TwoHandedSword)).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
@@ -130,53 +112,15 @@ public partial class TacticalCombatSeamsTest
 
 		AssertBool(harness.ExecuteCommand("equip", Spear)).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertObject(harness.Player.AttackController.FindMeleeAimAssistTarget(spearWeapon.MeleeContact.Reach)).IsSame(warrior);
+		AssertObject(harness.Player.AttackController.FindMeleeAimAssistTarget(spearWeapon.MeleeContact.Reach)).IsSame(orc);
 
-		// Move warrior to 4.1 m: past default MeleeThreatDistance (3.8 m), still inside EffectiveMeleeThreatRange (4.9 m).
-		TestFactories.PlaceAt(warrior, harness.Player.Position + Vector3.Forward * 4.1f);
+		// Move Orc Spearman to 4.1 m: past default MeleeThreatDistance (3.8 m), still inside EffectiveMeleeThreatRange (4.9 m).
+		TestFactories.PlaceAt(orc, harness.Player.Position + Vector3.Forward * 4.1f);
 		bool dodged = false;
-		warrior.DefenseController.DodgeComponent.DodgeStarted += _ => dodged = true;
+		orc.DodgeComponent.DodgeStarted += _ => dodged = true;
 		harness.Attack();
 		await TestFactories.AwaitPhysicsUntil(runner, () => !harness.Player.AttackController.IsAttacking, 2);
 		AssertBool(dodged).IsTrue();
-	}
-
-	[TestCase]
-	public async Task DormantGargoyleStatueDoesNotDefendBeforeWaking()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
-		var statue = TestFactories.SpawnHarnessMonster(harness, GargoyleStatueScene, 2.5f);
-		statue.AmbushComponent.WakeDelay = 5.0f;
-		var dodge = new DodgeComponent
-		{
-			Name = "TestDodge",
-			Actor = statue,
-			MovementComponent = statue.MovementComponent,
-			ActionGate = statue.ActionGate,
-			DodgeDef = TestFactories.Load<DodgeDefinition>("res://scenes/combat/definitions/humanoid_dodge.tres")
-		};
-		var defense = new EnemyDefenseController
-		{
-			Name = "EnemyDefenseController",
-			Enemy = statue,
-			DodgeComponent = dodge,
-			Mode = EnemyDefenseMode.Dodge,
-			Target = harness.Player
-		};
-		statue.AddChild(dodge);
-		statue.AddChild(defense);
-		statue.DefenseController = defense;
-
-		bool dodged = false;
-		dodge.DodgeStarted += _ => dodged = true;
-
-		AssertBool(statue.AmbushComponent.IsDormant).IsTrue();
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		harness.Attack();
-		await TestFactories.AwaitPhysicsFrames(runner, 5);
-		AssertBool(dodged).IsFalse();
 	}
 
 	[TestCase]
@@ -199,9 +143,8 @@ public partial class TacticalCombatSeamsTest
 	[TestCase]
 	public async Task FallingStrikeDeliveryMarksLandingSpotsAndSuppressesCasterCircle()
 	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner);
-		TestFactories.MovePracticeTargetAway(harness);
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
 		var delivery = new FallingStrikeDelivery
 		{
 			LeadTime = 0.4f,

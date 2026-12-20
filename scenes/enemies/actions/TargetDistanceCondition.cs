@@ -19,7 +19,7 @@ public partial class TargetDistanceCondition : MonsterActionCondition
 		&& (!RequireLineOfSight || context.HasLineOfSightToTarget());
 
 	public override void Validate(MonsterValidationContext context) =>
-		context.Check(float.IsFinite(MinimumDistance) && MinimumDistance >= 0
+		context.Check(MonsterValidationContext.IsNonnegative(MinimumDistance)
 			&& float.IsFinite(MaximumDistance) && MaximumDistance >= MinimumDistance,
 			"TargetDistanceCondition requires 0 <= MinimumDistance <= MaximumDistance.");
 }

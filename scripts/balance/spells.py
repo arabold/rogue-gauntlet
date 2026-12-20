@@ -23,20 +23,19 @@ SPELLS_DIR = "scenes/magic/spells"
 # The delivery strategies (TargetedDelivery, LingeringDelivery) the model prices, by class: a definition's `Delivery`
 # value is its delivery's class, and the delivery's own properties join the definition's `values`. A delivery missing
 # here is refused rather than priced as another.
-PROJECTILE, TRAVELING, CHAIN, FALLING, STANDING_GROUND = (
-    "ProjectileDelivery", "TravelingStrikeDelivery", "ChainDelivery", "FallingStrikeDelivery", "StandingGroundDelivery"
+PROJECTILE, TRAVELING, CHAIN, FALLING = (
+    "ProjectileDelivery", "TravelingStrikeDelivery", "ChainDelivery", "FallingStrikeDelivery"
 )
-DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING, STANDING_GROUND)
-AREA_KINDS = ("AreaDamageDefinition", "LingeringAreaDefinition")
+DELIVERIES = (PROJECTILE, TRAVELING, CHAIN, FALLING)
+AREA_KINDS = ("AreaDamageDefinition",)
 # Each effect class's amount (Effect.Amount): a lasting effect's seconds, a push's metres, a stagger's poise, a health
 # change's points.
 AMOUNTS = {"HealthEffect": "Points", "PushEffect": "Metres", "StaggerEffect": "Poise", "StateEffect": "Seconds",
            "HealthOverTime": "Seconds", "StatChange": "Seconds", "LookOnlyEffect": "Seconds"}
-# What a state entry does, by its ActorState (StateEffect.cs): a freeze holds, a chill slows, the mark exposes, a
-# possession turns the monster on its pack.
-STATE_KINDS = {"Stunned": "freeze", "Slowed": "chill", "Vulnerable": "mark", "Possessed": "possess"}
+# What a state entry does, by its ActorState (StateEffect.cs): a freeze holds, a chill slows, the mark exposes.
+STATE_KINDS = {"Stunned": "freeze", "Slowed": "chill", "Vulnerable": "mark"}
 # The entry kinds a cast's worth prices; `derive` notes any other, which adds nothing to the worth until it is priced.
-PRICED = ("burn", "freeze", "chill", "mark", "push", "stagger", "possess")
+PRICED = ("burn", "freeze", "chill", "mark", "push", "stagger")
 # The `values` key of a derive trial's series for the entry its level rules dose (SPELL_LEVELS `dose`).
 EFFECT = "effect"
 # The element nothing resists (ResistanceRules never lists it), whose casts are priced at a premium (`Spell.sure`).
@@ -107,7 +106,7 @@ class Spell:
     @property
     def levels(self) -> int:
         v = self.values
-        return len(v.get("DamageScaleByLevel") or v.get("CapacityScaleByLevel") or v.get("TargetsByLevel"))
+        return len(v.get("DamageScaleByLevel") or v.get("TargetsByLevel"))
 
     @property
     def aimed(self) -> bool:
@@ -217,9 +216,7 @@ class Spell:
         return Strikes(0, 0)
 
     def life(self, level: int) -> float:
-        """How long the spell's active field or standing ground persists."""
-        if self.values.get("Delivery") == STANDING_GROUND:
-            return self.at("ZoneDurationByLevel", level, self.duration)
+        """How long the spell's standing ground persists."""
         zone = self.at("ZoneDurationByLevel", level, 0.0) if self.values.get("HasGround") else 0.0
         return max(self.duration, zone)
 
@@ -315,13 +312,15 @@ class Spell:
         """The burn one contact lights on one monster, in focus hits, at its chance: what the simulator deals per cast."""
         return sum(e.chance * e.hit_share * self.scale(level) * self.dose(e, level) for e in self.of("burn"))
 
-    def held(self, level: int, n: float, archetype: str = "standard", sure: float = 1.0, power_scale: float = 1.0) -> float:
+    def held(self, level: int, n: float, archetype: str = "standard", sure: float = 1.0, power_scale: float = 1.0,
+             precomputed_breaks: float = None) -> float:
         """
         Seconds one cast holds the average one of `n` monsters of `archetype`: its freezes, which a gatekeeper never
         takes (StateEffect.Incapacitates), at `sure`, and its poise breaks.
         """
         frozen = 0.0 if archetype == "boss" else self.dosed("freeze", level, n, P.ARCHETYPES[archetype]["radius"], power_scale) / n
-        return frozen * sure + self.breaks(level, n, archetype, power_scale) * stagger_seconds(archetype)
+        broken = self.breaks(level, n, archetype, power_scale) if precomputed_breaks is None else precomputed_breaks
+        return frozen * sure + broken * stagger_seconds(archetype)
 
     def marked(self, level: int) -> float:
         """Seconds one cast's mark keeps a monster it reaches Vulnerable, at its chance."""
@@ -333,7 +332,7 @@ class Spell:
         Monster-seconds of attacks one cast prevents: freezes (`hold_seconds`), chills (`MAGIC["chill"]`), and pushes
         (`push_seconds`). A gatekeeper `resists` freezes and pushes (wearing its poise instead in `breaks`).
         """
-        v, k = self.values, self.kind
+        k = self.kind
         frozen = 0.0 if resists else self.dosed("freeze", level, n, power_scale=power_scale)
         status = hold_seconds(frozen)
         if chill:
@@ -367,9 +366,10 @@ class Spell:
     def control(self, level: int, n: float, archetype: str = "standard", power_scale: float = 1.0) -> float:
         """What one cast's crowd control is worth on `n` monsters of `archetype`, in focus hits."""
         sure = self.sure()
+        broken = self.breaks(level, n, archetype, power_scale)
         return (self.stall(level, n, resists=archetype == "boss", sure=sure, power_scale=power_scale) * stall_worth(n)
-                + break_worth(archetype, n, self.breaks(level, n, archetype, power_scale))
-                + punish_worth(self.held(level, n, archetype, sure, power_scale)))
+                + break_worth(archetype, n, broken)
+                + punish_worth(self.held(level, n, archetype, sure, power_scale, precomputed_breaks=broken)))
 
     def mark(self, level: int, n: float, archetype: str = "standard") -> float:
         """What one cast's mark adds in focus hits beyond what the cast's holds already keep Vulnerable."""
@@ -517,36 +517,6 @@ def _pool(level: int) -> float:
     return M.hero("mage", M.tier_depth(level)).mana
 
 
-@functools.cache
-def heal_worth(level: int) -> float:
-    """
-    What restoring one focus hit of health is worth in focus hits, where a focus of tier `level` is first worn: the
-    monster-seconds of attacks it undoes (the health over a standard monster's damage a second on the expected Mage,
-    `model.monster_dps`) at `stall_worth`, as crowd control is priced. A drain's heal is priced so, unmeasured.
-    """
-    import model as M
-    depth = M.tier_depth(level)
-    m = M.monster("standard", depth)
-    seconds = _focus(level) / M.monster_dps(m, M.hero("mage", depth), P.SKILL[P.REFERENCE_SKILL])
-    return seconds * stall_worth(P.MAGIC["pack"])
-
-
-def soak_worth(level: int) -> float:
-    """
-    What a ward's soak of one focus hit is worth in focus hits, where a focus of tier `level` is first worn: MAGIC
-    `soak` (its step for the tier) times the health it keeps (`heal_worth`).
-    """
-    soak = P.MAGIC["soak"]
-    return soak[min(level, len(soak)) - 1] * heal_worth(level)
-
-
-@functools.cache
-def _focus(level: int) -> float:
-    """The expected Mage's focus hit where a focus of tier `level` is first worn."""
-    import model as M
-    return M.hero("mage", M.tier_depth(level)).spell_hit
-
-
 def cap_worth(level: int) -> float:
     """The most one cast of `level` may be worth: MAGIC `cap` of the pool there, in focus hits at the budget."""
     return P.MAGIC["cap"] * _pool(level) * P.MAGIC["budget"]
@@ -641,7 +611,10 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
         for n in counts:
             cur = {key: (max(lows[key], target_doses[key][level - 1]) if level >= dose_specs[key][0] else 0.0)
                    for key in dose_specs}
-            rest = lambda d: (lambda t: t.control(level, pack) + t.mark(level, pack))(make_trial(level, n, d, 0.0))
+
+            def rest(d: dict) -> float:
+                trial = make_trial(level, n, d, 0.0)
+                return trial.control(level, pack) + trial.mark(level, pack)
 
             def bisect_dose(key: str, lo: float, hi: float, goal: float, keep_lo: bool) -> float:
                 for _ in range(30):
@@ -695,12 +668,13 @@ def derive(s: Spell) -> tuple[dict[str, list], list[str]]:
         for key in series:
             series[key].append(done.values[key][level - 1])
         worth = done.value(level, pack)
+        done_damage = done.damage(level, pack)
         if worth > level_cap * 1.005:
             notes.append(f"level {level} is worth {worth / level_cap:.0%} of the cap, as its hit may not shrink")
-        if done.damage(level, pack) < min_dmg * worth * 0.98:
-            notes.append(f"level {level}: damage is {done.damage(level, pack) / worth:.0%} of its worth")
-        if max_dmg is not None and done.damage(level, pack) > max_dmg * worth * 1.02:
-            notes.append(f"level {level}: effects hit max_dose cap; damage is {done.damage(level, pack) / worth:.0%} of worth")
+        if done_damage < min_dmg * worth * 0.98:
+            notes.append(f"level {level}: damage is {done_damage / worth:.0%} of its worth")
+        if max_dmg is not None and done_damage > max_dmg * worth * 1.02:
+            notes.append(f"level {level}: effects hit max_dose cap; damage is {done_damage / worth:.0%} of worth")
     for key, values in series.items():
         unit = steps.get(key, steps["effect"] if key in dose_specs else None)
         out[key] = R.Floats(step(v, unit) for v in values) if unit else [int(v) for v in values]
@@ -788,8 +762,6 @@ def catalog() -> dict[str, Spell]:
                 raise ValueError(f"{path.stem}: the balance model does not price {values['Delivery']}")
             delivered = {key: (xf, xs, key) for key in _KEYS if xf.get(xs, key) is not None}
             values |= {key: xf.get(xs, key) for key in delivered}
-            if values["Delivery"] == STANDING_GROUND and isinstance(pref := xf.get(xs, "Profile"), R.Ref):
-                ground_entries = _read_standing_ground(*xf.follow(pref), values, delivered)
         if isinstance(gref := df.get(ds, "Ground"), R.Ref):
             ground_entries = _read_standing_ground(*df.follow(gref), values, delivered)
         spells[path.stem] = Spell(name=path.stem, title=f.get(f.main, "DisplayName") or path.stem, kind=df.script_class,

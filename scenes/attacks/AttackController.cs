@@ -1114,6 +1114,8 @@ public partial class AttackController : Node, IParryInterruptible
 	public static bool IsTargetable(Node node) =>
 		IsLivingTarget(node) && (node as EnemyBase ?? node.GetParent() as EnemyBase) is not { IsConcealed: true };
 
+	protected virtual float DefaultAimAssistReach => DefaultMeleeContact?.Reach ?? 0f;
+
 	/// <summary>
 	/// Returns the best target to auto-face for a melee swing: the opponent nearest to the actor's
 	/// forward direction within the aim-assist cone and range, or null when nothing qualifies. Used
@@ -1121,32 +1123,35 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	public Node3D FindMeleeAimAssistTarget(float reach = 0f)
 	{
-		if (_actor == null)
-		{
-			return null;
-		}
+		if (_actor == null) return null;
 
-		float maxRange = Mathf.Max(MeleeAimAssistRange,
-			reach > 0 ? reach : (_actor as Player)?.Inventory?.EquippedWeapon?.MeleeContact?.Reach ?? 0f);
+		float maxRange = Mathf.Max(MeleeAimAssistRange, reach > 0 ? reach : DefaultAimAssistReach);
+		float maxRangeSq = maxRange * maxRange;
+		Vector3 actorPos = _actor.GlobalPosition;
+		Vector3 forward = GetActorForward();
 		CombatAllegiance.CollectHostileCandidates(GetTree(), _actor, _hostileBuffer);
-		return _hostileBuffer
-			.Where(target => IsValidAimTarget(target) && WithinMeleeAimAssist(target, maxRange))
-			.OrderBy(GetAimAngle)
-			.ThenBy(target => new Vector2(_actor.GlobalPosition.X, _actor.GlobalPosition.Z)
-				.DistanceSquaredTo(new Vector2(target.GlobalPosition.X, target.GlobalPosition.Z)))
-			.FirstOrDefault();
-	}
 
-	private bool WithinMeleeAimAssist(Node3D target, float maxRange)
-	{
-		Vector3 offset = target.GlobalPosition - _actor.GlobalPosition;
-		offset.Y = 0;
-		if (offset.Length() > maxRange)
+		Node3D best = null;
+		float bestAngle = float.PositiveInfinity;
+		float bestDistSq = float.PositiveInfinity;
+		for (int i = 0; i < _hostileBuffer.Count; i++)
 		{
-			return false;
+			Node3D candidate = _hostileBuffer[i];
+			if (!IsValidAimTarget(candidate)) continue;
+			Vector3 offset = candidate.GlobalPosition - actorPos;
+			offset.Y = 0;
+			float distSq = offset.LengthSquared();
+			if (distSq > maxRangeSq) continue;
+			float angle = forward.HorizontalAngleTo(offset);
+			if (angle > MeleeAimAssistAngle) continue;
+			if (angle < bestAngle || (Mathf.IsEqualApprox(angle, bestAngle) && distSq < bestDistSq))
+			{
+				best = candidate;
+				bestAngle = angle;
+				bestDistSq = distSq;
+			}
 		}
-
-		return GetAimAngle(target) <= MeleeAimAssistAngle;
+		return best;
 	}
 
 	private float GetAimAngle(Node3D target) => GetActorForward().HorizontalAngleTo(target.GlobalPosition - _actor.GlobalPosition);

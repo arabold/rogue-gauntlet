@@ -15,9 +15,7 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public partial class Slice3BossAndCasterKitsTest
 {
-	private const string MageScene = "res://scenes/enemies/skeleton/skeleton_mage.tscn";
 	private const string SummonedSkeletonScene = "res://scenes/enemies/skeleton/skeleton_summoned.tscn";
-	private const string WardenScene = "res://scenes/enemies/forsaken_warden/forsaken_warden.tscn";
 	private const string MinotaurScene = "res://scenes/enemies/minotaur/minotaur.tscn";
 	private const string CubeScene = "res://scenes/enemies/gelatinous_cube/gelatinous_cube.tscn";
 	private const string SummonedBlobScene = "res://scenes/enemies/slime/acid_blob_summoned.tscn";
@@ -29,7 +27,7 @@ public partial class Slice3BossAndCasterKitsTest
 	[TestCase]
 	public async Task SkeletonMageCastsBoneBoltRaisesMinionsAndEnfeeblesWithWeakened()
 	{
-		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(MageScene, 7.0f, ai: false);
+		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 7.0f, ai: false);
 		using var scope = runner;
 		var actions = mage.Definition.Behavior.Combat.Actions;
 		var bolt = actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Bone Bolt");
@@ -37,7 +35,7 @@ public partial class Slice3BossAndCasterKitsTest
 		AssertBool(bolt.Attack.IsRanged).IsTrue();
 
 		var raise = actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Raise Minion");
-		var ctx = TestContext(mage, harness.Player);
+		var ctx = TestFactories.EnemyContextFor(mage, harness.Player);
 		AssertInt((int)raise.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedSkeletonScene), 3);
@@ -55,20 +53,21 @@ public partial class Slice3BossAndCasterKitsTest
 	[TestCase]
 	public async Task ForsakenWardenFallingRockSpawnsLandingRingAndHitsFromSixteenMetres()
 	{
-		var (runner, harness, warden) = await TestFactories.StageHarnessMonster(WardenScene, 12.0f, ai: false);
+		var (runner, harness, warden) = await TestFactories.StageHarnessMonster(TestFactories.WardenScene, 12.0f, ai: false);
 		using var scope = runner;
 		var action = warden.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Falling Rock");
 		AssertBool(warden.SpellCaster.TryResolve(action.Spell, action, 1, out var spell)).IsTrue();
-		AssertInt((int)spell.Warning(1).Shape).IsEqual((int)AttackWarningShape.None);
+		var targeted = (TargetedSpell)spell;
+		AssertInt((int)targeted.Warning(1).Shape).IsEqual((int)AttackWarningShape.None);
 
 		warden.HealthComponent.TakeDamage(warden.HealthComponent.MaxHealth * 0.55f);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		float startHp = harness.Player.HealthComponent.CurrentHealth;
-		var ctx = TestContext(warden, harness.Player);
+		var ctx = TestFactories.EnemyContextFor(warden, harness.Player);
 		AssertInt((int)action.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
-			warden.GetTree().Root.FindChildren("*", nameof(Node3D), true, false).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
+			targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < startHp, 3);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsLess(startHp);
 	}
@@ -81,7 +80,7 @@ public partial class Slice3BossAndCasterKitsTest
 		harness.Player.HealthComponent.SetHealth(500, 500);
 		var actions = golem.Definition.Behavior.Combat.Actions;
 		var skinAction = actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Stone Skin");
-		var ctx = TestContext(golem, harness.Player);
+		var ctx = TestFactories.EnemyContextFor(golem, harness.Player);
 		AssertBool(skinAction.Conditions.All(c => c.IsMet(ctx, golem))).IsFalse();
 
 		var slam = actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Seismic Slam");
@@ -118,7 +117,7 @@ public partial class Slice3BossAndCasterKitsTest
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => !vamp.AttackController.IsAttacking, 2);
 		var callBats = vamp.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Call Bats");
-		var ctx = TestContext(vamp, harness.Player);
+		var ctx = TestFactories.EnemyContextFor(vamp, harness.Player);
 		AssertInt((int)callBats.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedBatScene), 3);
@@ -134,16 +133,27 @@ public partial class Slice3BossAndCasterKitsTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 
 		var rain = demon.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Hellfire Rain");
-		var ctx = TestContext(demon, harness.Player);
+		AssertBool(demon.SpellCaster.TryResolve(rain.Spell, rain, 1, out var rainSpell)).IsTrue();
+		var targeted = (TargetedSpell)rainSpell;
+		var ctx = TestFactories.EnemyContextFor(demon, harness.Player);
 		AssertInt((int)rain.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
-			demon.GetTree().Root.FindChildren("*", nameof(Node3D), true, false).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
+			targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
+		AssertBool(targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<MeteorStrikeVisual>()
+			.Any(ScenePool.IsTracked)).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			TestFactories.NearestPatch(harness, harness.Player.GlobalPosition) != null, 4);
 		var patch = TestFactories.NearestPatch(harness, harness.Player.GlobalPosition);
 		AssertObject(patch).IsNotNull();
 		AssertFloat(patch.GlobalPosition.HorizontalDistanceTo(demon.GlobalPosition)).IsGreater(2.5f);
+
+		// A second cast reuses pooled MeteorStrikeVisuals cleanly after completion.
+		await TestFactories.AwaitTargetedSpellSettled(runner, targeted);
+		AssertInt((int)rain.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
+		await TestFactories.AwaitPhysicsUntil(runner, () =>
+			targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
+		await TestFactories.AwaitTargetedSpellSettled(runner, targeted);
 	}
 
 	[TestCase]
@@ -154,7 +164,7 @@ public partial class Slice3BossAndCasterKitsTest
 		cube.HealthComponent.TakeDamage(cube.HealthComponent.MaxHealth * 0.55f);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var divide = cube.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Divide");
-		var cubeCtx = TestContext(cube, harness.Player);
+		var cubeCtx = TestFactories.EnemyContextFor(cube, harness.Player);
 		AssertInt((int)divide.TryStart(cubeCtx, cube, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedBlobScene), 3);
@@ -165,13 +175,9 @@ public partial class Slice3BossAndCasterKitsTest
 		minotaur.HealthComponent.TakeDamage(minotaur.HealthComponent.MaxHealth * 0.55f);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var bellow = minotaur.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Bellow");
-		var minCtx = TestContext(minotaur, harness.Player);
+		var minCtx = TestFactories.EnemyContextFor(minotaur, harness.Player);
 		float speedBefore = minotaur.MovementComponent.LocomotionSpeed;
 		AssertInt((int)bellow.TryStart(minCtx, minotaur, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () => minotaur.MovementComponent.LocomotionSpeed > speedBefore * 1.15f, 2);
 	}
-
-	private static EnemyContext TestContext(EnemyBase actor, Node3D target) =>
-		new(actor, actor.MovementComponent, actor.EnemyBehaviorComponent.GetNode<PerceptionComponent>("Perception"),
-			actor.EnemyBehaviorComponent.Navigation, actor.Definition.Behavior, _ => { }) { Target = target };
 }

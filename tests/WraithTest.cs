@@ -40,7 +40,7 @@ public class WraithTest
 
 		// Blocking the sweep starves drain completely even if chip damage passes through.
 		await TestFactories.AwaitPhysicsUntil(runner, () => !wraith.AttackController.IsAttacking, 3);
-		await TestFactories.AwaitPhysicsFrames(runner, 120);
+		await TestFactories.AwaitPhysicsUntil(runner, () => wraith.EnemyBehaviorComponent.CanRequestAction(MonsterActionFilter.AttacksAndSpells), 3);
 		float beforeBlocked = health.CurrentHealth;
 		DamageOutcome? blockedOutcome = null;
 		harness.Player.HurtBoxComponent.DamageResolved += (outcome, _, _) => blockedOutcome = (DamageOutcome)outcome;

@@ -90,12 +90,13 @@ public sealed class AreaCastLifecycle
 	}
 
 	/// <summary>Spawns one configured visual and scheduled contact sweep per wave.</summary>
-	public bool TryReleaseWaves(PackedScene visualScene, Node3D visualRoot, AreaDamageDefinition definition, Cast cast, int level, float radius,
-		AttackStats hit, Action<Node3D> afterContact, Action onFailure, SpellPower? power = null)
+	public bool TryReleaseWaves(PackedScene visualScene, Node3D visualRoot, AreaDamageDefinition definition, Cast cast, float radius,
+		AttackStats hit, Action<Node3D> afterContact, Action onFailure, in SpellPower power)
 	{
+		int level = power.Level;
 		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
 		int waves = definition.WavesAt(level);
-		var payload = power is { } spellPower ? definition.PayloadAt(in spellPower) : definition.PayloadAt(level);
+		var payload = definition.PayloadAt(in power);
 		for (int wave = 0; wave < waves; wave++)
 		{
 			var node = visualScene.Instantiate();
@@ -114,8 +115,8 @@ public sealed class AreaCastLifecycle
 			Schedule(cast, definition.ContactDelay + waveDelay, area.Front, hit, definition.DefenseTraits, payload, afterContact,
 				definition.Element, definition.GroundBorne);
 		}
-		if (definition.Ground != null && power is { } capturedPower)
-			LingeringAreaField.SpawnStandingGround(cast.Caster, cast.Owner, cast, definition, definition.Ground, capturedPower,
+		if (definition.Ground != null)
+			LingeringAreaField.SpawnStandingGround(cast.Caster, cast.Owner, cast, definition, definition.Ground, in power,
 				cast.Origin, cast.Facing, sharedVisibility: visibility);
 		return true;
 	}

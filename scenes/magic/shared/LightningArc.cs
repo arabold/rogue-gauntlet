@@ -94,10 +94,6 @@ public partial class LightningArc : MeshInstance3D
 		Mesh = _surface.Commit();
 	}
 
-	/// <summary>Camera-facing orthonormal basis (direction, side, up) for dynamic beam and arc ribbons.</summary>
-	public static (Vector3 Direction, Vector3 Side, Vector3 Up) GetCameraBasis(Node3D node, Vector3 span, Vector3 fallbackDirection, Vector3 fallbackSide) =>
-		GetCameraBasis(node.GetViewport()?.GetCamera3D()?.GlobalTransform.Basis.Z ?? Vector3.Back, span, fallbackDirection, fallbackSide);
-
 	private static (Vector3 Direction, Vector3 Side, Vector3 Up) GetCameraBasis(Vector3 view, Vector3 span, Vector3 fallbackDirection, Vector3 fallbackSide)
 	{
 		Vector3 direction = span.Normalized();
@@ -155,24 +151,8 @@ public partial class LightningArc : MeshInstance3D
 		AddVertex(surface, b + sideB, u1, 1);
 	}
 
-	public static void AddSegment(ImmediateMesh mesh, Vector3 a, Vector3 sideA, Vector3 b, Vector3 sideB, float u0, float u1)
-	{
-		AddVertex(mesh, a - sideA, u0, 0);
-		AddVertex(mesh, a + sideA, u0, 1);
-		AddVertex(mesh, b - sideB, u1, 0);
-		AddVertex(mesh, b - sideB, u1, 0);
-		AddVertex(mesh, a + sideA, u0, 1);
-		AddVertex(mesh, b + sideB, u1, 1);
-	}
-
 	private static void AddVertex(SurfaceTool surface, Vector3 point, float u, float v)
 	{
 		surface.SetUV(new Vector2(u, v)); surface.AddVertex(point);
-	}
-
-	private static void AddVertex(ImmediateMesh mesh, Vector3 point, float u, float v)
-	{
-		mesh.SurfaceSetUV(new Vector2(u, v));
-		mesh.SurfaceAddVertex(point);
 	}
 }

@@ -7,10 +7,13 @@ using Godot;
 [GlobalClass]
 public partial class StrikeLandingMarker : Node3D, IPooledNode
 {
+	private static readonly StringName ColorKey = "color";
 	private static readonly StringName FillProgressKey = "fill_progress";
 	private static readonly StringName StageKey = "stage";
 
 	[Export] public MeshInstance3D Ring { get; set; }
+	[Export] public AttackThreatTier ThreatTier { get; set; } = AttackThreatTier.Heavy;
+	[Export(PropertyHint.Range, "0,1,0.01")] public float Opacity { get; set; } = 0.78f;
 
 	private ShaderMaterial _material;
 	private float _delay;
@@ -20,32 +23,24 @@ public partial class StrikeLandingMarker : Node3D, IPooledNode
 
 	public override void _Ready()
 	{
-		if (Ring?.MaterialOverride is ShaderMaterial material)
+		if (Ring?.GetActiveMaterial(0) is ShaderMaterial material)
 		{
 			_material = (ShaderMaterial)material.Duplicate();
+			_material.SetShaderParameter(ColorKey, GamePalette.Warning(ThreatTier) with { A = Mathf.Clamp(Opacity, 0f, 1f) });
 			Ring.MaterialOverride = _material;
 		}
-		else if (Ring?.GetActiveMaterial(0) is ShaderMaterial surfaceMaterial)
-		{
-			_material = (ShaderMaterial)surfaceMaterial.Duplicate();
-			Ring.MaterialOverride = _material;
-		}
-		if (!_active)
-		{
-			Visible = false;
-			SetProcess(false);
-		}
+		if (!_active) ResetIdle();
 	}
 
 	public void OnSpawnedFromPool()
 	{
 		_elapsed = 0;
-		_active = false;
-		Visible = false;
-		SetProcess(false);
+		ResetIdle();
 	}
 
-	public void OnDespawnedToPool()
+	public void OnDespawnedToPool() => ResetIdle();
+
+	private void ResetIdle()
 	{
 		_active = false;
 		Visible = false;

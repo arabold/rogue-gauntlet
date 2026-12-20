@@ -173,6 +173,7 @@ public partial class Projectile : Node3D, IPooledNode
 		_assignedTarget = null;
 		_restrictedTarget = false;
 		EffectRoot = null;
+		OnBurst = null;
 		Element = DamageElement.None;
 		_payload = default;
 		_parentExecution = default;

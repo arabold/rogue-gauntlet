@@ -334,7 +334,7 @@ def crystal_bonus(depth: int, element: str) -> float:
     """
     if not P.CRYSTAL_SUPPLY or element in ("None", "", None):
         return 1.0
-    scales = {"Rare": 1.30, "Magic": 1.15, "Normal": 1.00}
+    scales = dict(sorted(P.CRYSTALS["power_scale"].items(), key=lambda kv: kv[1], reverse=True))
     counts = {q: 0.0 for q in scales}
     d = max(1, round(depth))
     for floor in range(1, d + 1):

@@ -11,7 +11,7 @@ using Godot;
 /// </summary>
 [Tool]
 [GlobalClass]
-public partial class SpellCrystal : Item, ICursable
+public partial class SpellCrystal : Item, ICursable, IQualityItem
 {
 	[Export] public SpellDefinition Spell { get; set => SetValue(ref field, value); }
 

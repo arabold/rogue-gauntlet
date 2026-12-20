@@ -228,6 +228,8 @@ public partial class PlayerAttackController : AttackController
 	public MeleeAttackProfile ResolveMeleeContact(Weapon weapon, bool isSpecial) =>
 		isSpecial ? (weapon?.GetEffectiveSecondaryMeleeContact(SpecialMeleeContact) ?? SpecialMeleeContact) : weapon?.MeleeContact;
 
+	protected override float DefaultAimAssistReach => Player?.Inventory?.EquippedWeapon?.MeleeContact?.Reach ?? base.DefaultAimAssistReach;
+
 	/// <summary>Start the accepted snapshot with current actor stats and local aim assistance.</summary>
 	public bool StartPreparedWeaponAttack(PreparedAttack attack, Weapon weapon = null, bool isSpecial = false, ActorActionLease lease = default)
 	{

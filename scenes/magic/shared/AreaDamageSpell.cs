@@ -34,7 +34,7 @@ public partial class AreaDamageSpell : Node, ICombatSpell
 		if (!AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, radius, out var cast, Definition.GroundBorne)) return false;
 		var shake = Definition.CameraShake;
 		Action<Node3D> afterContact = shake != null ? _ => shake.EmitAt(cast.Origin) : null;
-		return _cast.TryReleaseWaves(VisualScene, VisualRoot, Definition, cast, level, radius, hit, afterContact, Cancel, power);
+		return _cast.TryReleaseWaves(VisualScene, VisualRoot, Definition, cast, radius, hit, afterContact, Cancel, in power);
 	}
 
 	/// <summary>Invalidate later contacts and remove this focus's active visuals.</summary>

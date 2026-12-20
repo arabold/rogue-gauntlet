@@ -60,7 +60,7 @@ public partial class HealthEffect : Effect
 	{
 		if (HealsAttacker)
 			return $"Heals the attacker for {HitShare * PowerFactor(powerScale):0%} of damage dealt";
-		float points = AmountAt(level);
+		float points = ScaledAmountAt(level, powerScale);
 		string amount = OfMaxHealth ? $"{Mathf.Abs(points) * 100:0}% of maximum health" : $"{SpellLevels.Points(Mathf.Abs(points))}";
 		return points > 0 ? $"Heals {amount}" : $"Deals {amount} damage";
 	}

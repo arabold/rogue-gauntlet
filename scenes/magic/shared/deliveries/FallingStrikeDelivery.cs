@@ -64,16 +64,34 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 		}
 	}
 
+	private static readonly Dictionary<PackedScene, bool> PooledVisuals = [];
+
 	/// <summary>
 	/// Drops the <paramref name="index"/>-th fall of a wave from <paramref name="scene"/> onto <paramref name="floor"/>
 	/// after <paramref name="delay"/> and returns when it lands; a scene that cannot fall shows nothing.
 	/// </summary>
 	private static double Drop(TargetedVolley volley, PackedScene scene, Vector3 floor, int index, float delay, int wave, bool cosmetic)
 	{
-		Node node = scene.Instantiate();
-		if (node is not IFallingStrikeVisual falling) { node?.Free(); return 0; }
+		Node node = IsPooledVisual(scene) ? ScenePool.Spawn<Node>(scene, volley.Group) : scene.Instantiate();
+		if (node is not IFallingStrikeVisual falling)
+		{
+			if (ScenePool.IsTracked(node)) ScenePool.Despawn(node);
+			else node?.Free();
+			return 0;
+		}
 		// The spell's running count varies each cast's shapes, the wave and index each fall's.
 		ulong shapeSeed = volley.SpellId ^ (volley.Sequence << 8) ^ (ulong)(wave * 31 + index + 1) * 7919UL;
 		return falling.Drop(volley.Group, floor, new FallingStrike(volley.Level, delay, index, cosmetic, shapeSeed, volley.Visibility));
+	}
+
+	private static bool IsPooledVisual(PackedScene scene)
+	{
+		if (scene == null) return false;
+		if (PooledVisuals.TryGetValue(scene, out bool pooled)) return pooled;
+		Node probe = scene.Instantiate();
+		pooled = probe is IPooledNode;
+		probe.Free();
+		PooledVisuals[scene] = pooled;
+		return pooled;
 	}
 }

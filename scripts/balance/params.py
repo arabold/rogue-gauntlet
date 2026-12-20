@@ -491,8 +491,8 @@ PACKS = [
 # are outside the floor's pack budget, so its gatekeeper share pays for them.
 GATEKEEPER_ESCORTS = {1: ["fodder", "fodder"]}
 # The spell crystals a hero carries into a gatekeeper fight, each of a different element drawn from the four; its spells
-# and missiles take the one most effective against the gatekeeper.
-CRYSTALS = dict(carried=2)
+# and missiles take the one most effective against the gatekeeper. `power_scale` mirrors `SpellCrystal.cs`.
+CRYSTALS = dict(carried=2, power_scale=dict(Normal=1.00, Magic=1.15, Rare=1.30))
 
 # --- Floors, supplies and experience ------------------------------------------------------------
 # Floor attrition: the share of max health a hero of REFERENCE_SKILL loses to a floor without potions, averaged over

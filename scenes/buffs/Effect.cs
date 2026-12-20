@@ -142,14 +142,13 @@ public abstract partial class Effect : Resource
 	/// status-only standing ground.
 	/// </summary>
 	public static bool ApplyDosed(IBuffTarget target, HurtBoxComponent hurtBox, in EffectContext context,
-		Effect[] effects, DamageElement contactElement, AttackIdentity executionId = default, bool excludeVulnerable = false)
+		Effect[] effects, DamageElement contactElement, AttackIdentity executionId = default)
 	{
 		if (target == null || hurtBox == null || effects is not { Length: > 0 }) return false;
 		bool any = false;
 		foreach (var effect in effects)
 		{
 			if (effect == null || effect.RidesHit) continue;
-			if (excludeVulnerable && effect is StateEffect { State: ActorState.Vulnerable }) continue;
 			float resist = ResistanceRules.Share(hurtBox.Resistance(effect.DoseElement(contactElement)));
 			float powerFactor = effect.PowerFactor(context.PowerScale);
 			bool applied = resist > 0 && powerFactor > 0 && effect.TryApply(target, context with { Dose = resist });

@@ -1,9 +1,10 @@
 using Godot;
+using System.Collections.Generic;
 
 /// <summary>
 /// Shape, lifetime and behavioral flags for a world-owned circular standing-ground field spawned by
-/// <see cref="StandingGroundDelivery"/> or attached to another spell definition. Damage and burn reference hits come
-/// from the parent cast's resolved hit.
+/// <see cref="LingeringAreaField"/> and attached to a spell definition. Damage and burn reference hits come from the
+/// parent cast's resolved hit.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -17,7 +18,6 @@ public partial class StandingGroundProfile : Resource
 	[Export(PropertyHint.Range, "0,2,0.05")] public float ContactDamageShare { get; set; } = 1.0f;
 	[Export] public bool AppliesStatusOnly { get; set; }
 	[Export] public bool GroundBorne { get; set; } = true;
-	[Export] public bool ExcludeVulnerableMark { get; set; }
 	/// <summary>When true, uses the parent spell's <see cref="SpellContactDefinition.Effects"/>; when false, uses <see cref="Effects"/>.</summary>
 	[Export] public bool InheritParentEffects { get; set; } = true;
 	/// <summary>Profile-owned effects applied instead of the parent spell's when <see cref="InheritParentEffects"/> is false.</summary>
@@ -27,11 +27,17 @@ public partial class StandingGroundProfile : Resource
 	public Effect[] ResolveEffects(SpellContactDefinition parent) =>
 		InheritParentEffects ? (parent?.Effects ?? []) : (Effects ?? []);
 
-	private StandingGroundDelivery _circleDelivery;
-	internal StandingGroundDelivery CircleDelivery => _circleDelivery ??= new StandingGroundDelivery { Profile = this };
-
 	public float RadiusAt(int level) => SpellLevels.At(RadiusByLevel, level, 0f);
 	public float DurationAt(int level) => SpellLevels.At(DurationByLevel, level, 0f);
+
+	public IEnumerable<string> DescribeAttached(in SpellPower power, AttackStats hit)
+	{
+		if (!IsValidLevel(power.Level)) return [];
+		List<string> lines = [$"Ground patch ({RadiusAt(power.Level):0.#} m) for {DurationAt(power.Level):0.#} s"];
+		if (!InheritParentEffects && Effects is { Length: > 0 })
+			lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit.Scaled(ContactDamageShare), powerScale: power.EffectScale));
+		return lines;
+	}
 
 	public bool IsValidLevel(int level)
 	{

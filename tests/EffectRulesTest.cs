@@ -213,4 +213,13 @@ public partial class EffectRulesTest
 		AssertInt(contacts).IsEqual(2);
 	}
 
+	[TestCase]
+	public void HealthEffectDescribeScalesWithPowerOnlyWhenEnabled()
+	{
+		var scaled = new HealthEffect { Points = 10, ScalesWithPower = true };
+		var fixedPoints = new HealthEffect { Points = 10, ScalesWithPower = false };
+		AssertString(scaled.Describe(powerScale: 1.30f)).IsEqual("Heals 13");
+		AssertString(fixedPoints.Describe(powerScale: 1.30f)).IsEqual("Heals 10");
+	}
+
 }

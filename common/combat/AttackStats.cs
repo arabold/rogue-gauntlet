@@ -26,7 +26,7 @@ public readonly record struct AttackStats(float MinDamage, float MaxDamage, floa
 	}
 
 	/// <summary>The range multiplied by <paramref name="scale"/>; the critical chance stays.</summary>
-	public AttackStats Scaled(float scale) => this with
+	public AttackStats Scaled(float scale) => Mathf.IsEqualApprox(scale, 1f) ? this : this with
 	{
 		MinDamage = MinDamage * scale, MaxDamage = MaxDamage * scale,
 		OffhandMin = OffhandMin * scale, OffhandMax = OffhandMax * scale,

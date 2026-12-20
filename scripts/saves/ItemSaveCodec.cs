@@ -16,9 +16,10 @@ public static class ItemSaveCodec
 			ItemPath = item.DefinitionPath, InstanceId = item.InstanceId, Quantity = quantity,
 			Food = item is FoodItem food ? new FoodItemSaveData { IsPoisoned = food.IsPoisoned } : null,
 		};
+		if (item is IQualityItem qualityItem)
+			data.Quality = (int)qualityItem.Quality;
 		if (item is EquipableItem equipment)
 		{
-			data.Quality = (int)equipment.Quality;
 			data.MagnitudeScale = equipment.MagnitudeScale;
 			data.QualityAdjective = equipment.QualityAdjective;
 			data.AttributesKnown = equipment.AttributesKnown;
@@ -30,8 +31,6 @@ public static class ItemSaveCodec
 			data.CursePenalty = CaptureModifiers(cursable.CursePenalty);
 			data.CurseStatusKnown = cursable.CurseStatusKnown;
 		}
-		if (item is SpellCrystal crystalEntry)
-			data.Quality = (int)crystalEntry.Quality;
 		if (item is MagicStaff staff)
 		{
 			data.CrystalPath = staff.Crystal?.ResourcePath ?? "";
