@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_chest_tomb",
-  "inputs": "a86687a23114e96a44a3c3a7765628e07b4a8dd2b13da7f9fb214f92a27cbbf0",
+  "inputs": "487be9872c6e528c91792c6e3c3903be1792d9fc5243666ba32653a7cfd50c28",
   "files": {
-    "grave_chest_tomb.glb": "9b8a5e271da0c26757e815e79e85c0b26a08a924d88279b16ce4656f5fefcb34",
-    "lineup.png": "740fb096a096dcfb351c2a73703b452bddf388f09a6b3123f2faffbb0f413257"
+    "grave_chest_tomb.glb": "947e767801ea396d4a5705eb7ee11604980a51374080cc4650254b98386ad4cc",
+    "lineup.png": "06a64229aa96b35b20ce1b78366b7827a3b03cceb049490a10f07caeb9199dc4"
   },
   "metadata": {
     "report": {

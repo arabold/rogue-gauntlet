@@ -1,9 +1,9 @@
 {
   "key": "furnishings/reliquary",
-  "inputs": "0399680c82bc4f5c46f3798205860e371b4e9e66af84d9b7fb40c5fcd7296985",
+  "inputs": "edc170b8aa12275308b474aa7220beaa7c6b5f331a96945a5357e5cab5515e96",
   "files": {
-    "reliquary.glb": "ef59c6058b794ec77e2829b6f9a7cb068022ae6385ad353c16ca2ea5bebed93f",
-    "lineup.png": "a88a60422e8df4448fede6fc1904bff86c8c4b1ef54511defe655a9c67f3f1c2"
+    "reliquary.glb": "deac681375f426f7fdc780ea9e79cb31d94ac5f4d710971afdfec69030390bba",
+    "lineup.png": "499dc80408c548259d30d97484c767d88c27ec2bb9f41b5e8a171e8fe0bcd300"
   },
   "metadata": {
     "report": {

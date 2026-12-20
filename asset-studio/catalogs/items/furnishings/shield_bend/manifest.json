@@ -1,9 +1,9 @@
 {
   "key": "furnishings/shield_bend",
-  "inputs": "c9f3134e3d0290622c393e7d1f7cb7e53e983e72fb6106e50252ef1d6bcc9958",
+  "inputs": "1b778b5d40e431fc34231ccb5985c68de8a2681cb52d46eff809b9bdda26c20b",
   "files": {
-    "shield_bend.glb": "064e25117d262fbb4b622a193ce2464077826b7d8ab8ea44815965be98165dd6",
-    "lineup.png": "2ce5719631f92e4091d7e7f28c4103b4935e63c6afc800b849dfdcb82b760770"
+    "shield_bend.glb": "6de37d3eb714dd68647a6b79cf879ffc72456215fba9ba83c10404d7e5ca2db8",
+    "lineup.png": "3adc7bb5fc20bb60cbf20b1dc53d5c4b5251d70519e5defc74666bc237f7d9c9"
   },
   "metadata": {
     "report": {

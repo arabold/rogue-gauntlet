@@ -1,9 +1,9 @@
 {
   "key": "fountains/fountain_tiered_mana",
-  "inputs": "550f59eb6ed2fdb738c93ee2063437c1619472f8fc3f8be357936f2736eee0d8",
+  "inputs": "e35727466086e11e444bc4971389593b73025c22d5b163b13a87dd8934a353f7",
   "files": {
-    "fountain_tiered_mana.glb": "58f9615e9d8dc72e83ee4e4784a74e778bf2378e22600f1cc7383aa0af23d3bd",
-    "lineup.png": "a02a2c125f7fc40fe96d1a6e26e654acdf241c4751898f7d24d7158255450730"
+    "fountain_tiered_mana.glb": "a78e3f0570d770655437fadfebb0bde68df65d74febfba7426daa9c6da58621b",
+    "lineup.png": "ce20f863d7a95a4bcad4834b24349ce17fe0c4980ae7fc82c8ba82937067b6ef"
   },
   "metadata": {
     "report": {

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mine_cart_empty",
-  "inputs": "919ceb62cddea7678036b31a839af221ca917d61f8269f4ee1b696b6be1946db",
+  "inputs": "a7ea36c26548a00957ba875233db1adc62311eaf7f11f9290c2d59c27a3b2b63",
   "files": {
-    "mine_cart_empty.glb": "653a03c82b1e77db61429a3d2c0036ee67e34a06984325eacaa74edb766600f8",
-    "lineup.png": "a2e23039b8705d9bfda1591348a2d5ef932d283fbd5f51fa31b1e5d4c881f11a"
+    "mine_cart_empty.glb": "502fbbe2081e49da84c850a434ebf4393f6bc376b4707aa151c64c9eb6d9ba2a",
+    "lineup.png": "74c805c57e86ec6674848cafbba42db04be0e566d88e53b456c6e6b2d3c447ff"
   },
   "metadata": {
     "report": {

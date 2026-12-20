@@ -1,9 +1,9 @@
 {
   "key": "furnishings/torture_rack",
-  "inputs": "1ec4c251074ce709974d3142abe27a37c4287b7b7d4a4b5ea5bb300eaccf208e",
+  "inputs": "135c4e682ff6214682d60c09bb00eaab270b834e418a1c9af0d402d1834e2810",
   "files": {
-    "torture_rack.glb": "67eaa2c5bff35b144f38564210b483e18f455bc09f79dbd71639e62d6472b05e",
-    "lineup.png": "b865d7b395080f8e2f9bcee4cd2d8d4d0c23b2ac4c60deb387005d562d2baf3a"
+    "torture_rack.glb": "380a6d48a2ac5d142da209cfba31f9648bc345bff9ddb0740747b357d4593d3a",
+    "lineup.png": "0031bbb601767bfe14d62f478670e70ca97e0a46888ed30308bd3e88e7beb9c8"
   },
   "metadata": {
     "report": {

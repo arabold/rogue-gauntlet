@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave",
-  "inputs": "6cac63bfe6ff64b4e67ec212371be58fb125f2a5358c3dc2eb429ebd013f1341",
+  "inputs": "14f71f9b67d8e5ac6c293ae3574909cf4d006a087f9238fa9d8714de0efae1d8",
   "files": {
-    "lineup.png": "fb7e8386c1489fee5b9eebb453c4d911ca90d2dd03a9608f48482f742ee012d7"
+    "lineup.png": "8260ec51f059195001490c5c84bf6fc90c6c122a69e642433f94df32dbb759bb"
   },
   "metadata": {
     "recipe": {
@@ -10,6 +10,7 @@
       "name": "Cave wall",
       "concept": "Big faceted boulders heaped between squared timber posts with grain splits; every open end is a post. Doorway and gate frame KayKit's 2 x 2.8 door opening in timber; gate_leaf is the gate's swinging leaf, hinged like KayKit's door leaf; the half endcap slumps into rubble; the pillar is a bound heap of boulders. Rock uses KayKit's rubble swatch.",
       "reference": "wall_cave.reference.png",
+      "palette": "dungeon",
       "kind": "wall",
       "style": "cave",
       "design": {
@@ -51,64 +52,6 @@
           88,
           94
         ]
-      },
-      "materials": {
-        "rock": {
-          "crease": 18,
-          "ramp": [
-            [
-              131,
-              114,
-              101
-            ],
-            [
-              83,
-              71,
-              65
-            ]
-          ]
-        },
-        "rock_light": {
-          "crease": 18,
-          "ramp": [
-            [
-              140,
-              122,
-              108
-            ],
-            [
-              90,
-              77,
-              70
-            ]
-          ]
-        },
-        "rock_dark": {
-          "crease": 18,
-          "ramp": [
-            [
-              112,
-              97,
-              88
-            ],
-            [
-              70,
-              60,
-              55
-            ]
-          ]
-        },
-        "wood": {
-          "crease": 30
-        },
-        "wood_cut": {
-          "crease": 30
-        },
-        "iron": {
-          "metallic": 0.4,
-          "roughness": 0.55,
-          "crease": 30
-        }
       },
       "pieces": {
         "wall": [
@@ -158,6 +101,66 @@
       },
       "export": {
         "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "rock": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.2,
+            0.8
+          ],
+          "crease": 18
+        },
+        "rock_light": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.05,
+            0.55
+          ],
+          "crease": 18
+        },
+        "rock_dark": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.55,
+            0.96
+          ],
+          "crease": 18
+        },
+        "wood": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.45,
+            0.85
+          ],
+          "crease": 30
+        },
+        "wood_cut": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.65,
+            0.96
+          ],
+          "crease": 30
+        },
+        "iron": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.2,
+            0.6
+          ],
+          "metallic": 0.4,
+          "roughness": 0.55,
+          "crease": 30
+        },
+        "footing": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.3,
+            0.7
+          ],
+          "kind": "stone"
+        }
       }
     },
     "report": {
@@ -537,25 +540,25 @@
       "errors": []
     },
     "models": {
-      "wall_cave_A.glb": "c379df00a9f3138ab37b9dac6125c5b210ac5fb686c15cf9e37a6e2c03dc2c8e",
-      "wall_cave_B.glb": "38175a7aeba39b738971fa5693dac2375e7fb93fa7fb4e032dff73abe816414c",
-      "wall_cave_C.glb": "e41056030d1e3ff5dc7ef1d99bdd2c442fc23bbc8b1c3ecc41a4b3532c2965e2",
-      "wall_cave_D.glb": "86ca790d1dbec14eaf87b308c65b3291047a3d45c0297307431558f2e4dadd73",
-      "wall_cave_Tsplit_A.glb": "87378104f58dcf18623c975f41a6e749b037c1e12c2efb3feaede67f21e0045b",
-      "wall_cave_corner_A.glb": "1402c5003f9b027e12153b6eca28b39a8a40a3181e1f6f5c4e0b69de7c51c18c",
-      "wall_cave_corner_B.glb": "3779f36f436cfc49a9b274c21628163a43a9f56e7b7d466b554b78c8088e53f0",
-      "wall_cave_crossing_A.glb": "1e9bd44f0a1b3e224142a450f46ad973664e2549e6a32e8da55374ddd7d5379c",
-      "wall_cave_doorway_A.glb": "b52d00221fc6dd53831b92570b895c08d80e09d4222e516b65a0372897ed961f",
-      "wall_cave_doorway_B.glb": "abfdd83f4f4aab2ae253755669d865eeb5cdbadd0450ce9fffc49839300e26bf",
-      "wall_cave_gate_leaf_A.glb": "cf753a6e6e473c94e96bc28b7e74074995aa258de70cb3d08314e5e72151d5f4",
-      "wall_cave_gated_A.glb": "3aca0affcd16f314bb3c56e06ef9dff34bead60d5c05091093ee2d366589959a",
-      "wall_cave_half_A.glb": "43d8bf7110e158a872effb044a10898df6f3415d3dba4f7f7b77ea7da73984eb",
-      "wall_cave_half_B.glb": "c2e9b58391f55fe124074ffd79d9b3a93f24214b4002de4f3d40d959cd33ff2a",
-      "wall_cave_half_endcap_A.glb": "d6619ecfe9b2e7fb51ac06e8a883002cf23e6d02cd4ac8e4e42368e553a5cc2b",
-      "wall_cave_half_endcap_B.glb": "724c866ba70dcd18e302e676e1435dd3bda7e75d690a3101278d9172e28be808",
-      "wall_cave_junction_short_A.glb": "7e094a4c34fac5cc768f289ae5130be7c781246998178172c47451c7a22e81c3",
-      "wall_cave_pillar_A.glb": "5cf62cb6db85e5a9df6c43c40984b94cfc566463aebebd7db4cfb4846312df8e",
-      "wall_cave_pillar_B.glb": "08088620ec3babf6714fec4ba3de12167ba5ea97a165f6aad813b307e8b94afc"
+      "wall_cave_A.glb": "2a565f770325d35ff54bbfb1fed91d1758018a719c81c45f781750c76b3350cf",
+      "wall_cave_B.glb": "204ba5006c9cf506ed004a2b820c50a61339c36150faedd1287c43a84c0984df",
+      "wall_cave_C.glb": "2965505deaca187dec3dceb321f7bfe2ce549e11de048ccdd13435a960657318",
+      "wall_cave_D.glb": "bad363711e4837dfe14f3b94158af0866cefd2566a9fc9f099e581398d164b97",
+      "wall_cave_Tsplit_A.glb": "938f4c02afc65b37af0a47689a82a26185a738871c8c912e4abb73aae58e5667",
+      "wall_cave_corner_A.glb": "3ba77c570d48ba1db46674d412621c00f9fa2cae158560d47df0c5fa552db0c5",
+      "wall_cave_corner_B.glb": "adf9de42b78ee2abc5813600e1fab94d69b0977ca24441c02bc1e995c62ef64a",
+      "wall_cave_crossing_A.glb": "48cc2580cfc6968f06acde1b7c0a1059d001b992b47f738205bb5ac1700573d5",
+      "wall_cave_doorway_A.glb": "5e21a18b0dfc49cdb7c659bdc732bd6037015cfba82f1ca32e19437089b49c10",
+      "wall_cave_doorway_B.glb": "4dddf292841cd5d05700d3d34334f447a8aeab40ec41b56b35530540f7ad0d86",
+      "wall_cave_gate_leaf_A.glb": "a23026b766571e004ca865a6cce45fc3882b9fdac4b56da1ffb2cbcacfc49bf3",
+      "wall_cave_gated_A.glb": "4bf0b491a94eff59d471acba84e2a1a4a7c85376ad65750ee0615742826c9301",
+      "wall_cave_half_A.glb": "ca2fe8200df912a33f7cf52e4000278740fb8f0c9707eca5079cf76f162c2916",
+      "wall_cave_half_B.glb": "a94d05614494fc2c43d8d37f543739dd0ffff32883cff71701f98fe97af46247",
+      "wall_cave_half_endcap_A.glb": "f5e9249e0a00a4e0dc3ea112e659fe7f8f84def77facd6e1f555d70bad46e3c1",
+      "wall_cave_half_endcap_B.glb": "bf8cd45f8575a1012d40aed995a500b599c6a9079bb0f1aa8a88fd74caec45cc",
+      "wall_cave_junction_short_A.glb": "bacab883e62fc929677dfab7659d65f37e7915de06f13abd6adf0930788de6e5",
+      "wall_cave_pillar_A.glb": "fe17e09b07a6f06d272f286b3c776d9cb2b25a8cef1bf3d15226ad6fb4b416ba",
+      "wall_cave_pillar_B.glb": "c87e2872a7633c3a9563091696b0d0ffce55ad0d41cb5e7a00a242ad8257fed1"
     }
   }
 }

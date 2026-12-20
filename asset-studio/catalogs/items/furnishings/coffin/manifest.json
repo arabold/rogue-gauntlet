@@ -1,9 +1,9 @@
 {
   "key": "furnishings/coffin",
-  "inputs": "ac062301a01124a0c47f872f109de16c407495b28f5544eea83e11db53ae7c5f",
+  "inputs": "3263099101ca23f88846d6c5cb97f8695b39c232bfe815471f6e4de02b16ecda",
   "files": {
-    "coffin.glb": "6e8d0cf69fcb8acde6c8d9c2c5c721b6d99ef6ffaa068204258f0b4f972126bd",
-    "lineup.png": "ea84f983f2ef2f3c404345aa273db4db0fb78ac2f14705b39ceb08f8408e0114"
+    "coffin.glb": "96bb8d6537ebb8cc79d97a6b2de17ffa9577a402f6227dafaaa57935aff0b798",
+    "lineup.png": "824172f732bd1510feda4d5dc53464a4f6d7d08740021ccddf2a0abdc2dcaaa9"
   },
   "metadata": {
     "report": {

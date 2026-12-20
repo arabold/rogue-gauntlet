@@ -1,9 +1,9 @@
 {
   "key": "furnishings/pendulum_rod",
-  "inputs": "776b79f138a64b9736dc2f2c36ea3f43ef232b285212ad7b964e6e1d17ec87e1",
+  "inputs": "e63560b7ace03b08f25e8b9ed86af7cd8c48d11b3b95d1c43a06f1971835fafd",
   "files": {
-    "pendulum_rod.glb": "40e1d7170c70d7331c08409c086d861ad0df4dc0e0fe1c625c0648ebf49b117c",
-    "lineup.png": "05389c1c64cc94d72fcc510e00b9306996166d7c4137f21e0627cbf390bebb56"
+    "pendulum_rod.glb": "95adeb69eba1f464994b73a04bbe2b52e39563e34142e7bb69fbd4b7c28fdea9",
+    "lineup.png": "ef07b714e720d3ccfc9fa0348235a67672b890ebe3cf0f0cf2efaf3029629268"
   },
   "metadata": {
     "report": {

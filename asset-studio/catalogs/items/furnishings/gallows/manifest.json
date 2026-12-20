@@ -1,9 +1,9 @@
 {
   "key": "furnishings/gallows",
-  "inputs": "b70c4f719fff1176cf69c0b352499a063b349d662b57e63f29aecde698715f96",
+  "inputs": "b9199528ac4b41d4393fa26b3161e2d41768b1930e132a53f9d3c54da8a52136",
   "files": {
-    "gallows.glb": "14922c789ced35d1cb2b47f8536377c9e97218e08b42dc083c0cb3821ceda609",
-    "lineup.png": "5455e3a4fbbab8f9ba4eef32be3e094488de8eea01e82775c4f7b10ea461c023"
+    "gallows.glb": "3198436f0967ea37bd289d9b541e1993127805e98a29fda6ec3fd16af296988c",
+    "lineup.png": "378f8eb3d9615fc8dce2864bf45590c091ae7e00ecad5900b4b50ef61ae1a260"
   },
   "metadata": {
     "report": {

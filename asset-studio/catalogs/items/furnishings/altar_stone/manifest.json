@@ -1,9 +1,9 @@
 {
   "key": "furnishings/altar_stone",
-  "inputs": "0bc7b121585256c43b009ee0e9b95e58a56e577cbc06bb2ffb6333a6b4db7e07",
+  "inputs": "875811893ce769ca01b68db83d186e12c2f41ae7f03b826b7d897cfccfeaef56",
   "files": {
-    "altar_stone.glb": "951f10e5fe199ab89653fc10ab07d77127052fab2eed4a0153a1abdfd0a6905d",
-    "lineup.png": "7dc875ac92b8966766c3817661681a1a475f00339ea247b3b56258a8f0db7809"
+    "altar_stone.glb": "bf5ea6ce9bec3c2b66d6725c0bd286618920b682ea70f62bd7ab5b15ffdf6e31",
+    "lineup.png": "8defd048fbcb75c142a5feb68fc011424114b2d89f88c025a5332a936b037331"
   },
   "metadata": {
     "report": {

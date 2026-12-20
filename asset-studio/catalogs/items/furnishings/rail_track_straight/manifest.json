@@ -1,9 +1,9 @@
 {
   "key": "furnishings/rail_track_straight",
-  "inputs": "ec24a6ad5816e1964c265de914bb2180c1f37992de95fb7a693711534ee9acb9",
+  "inputs": "9df35a313ae2279b31bc93a4e87f635dd48b87014c59639e4d9090a9977d3d64",
   "files": {
-    "rail_track_straight.glb": "261407e5a65994348120c5d1a882a1dec38875e6902d449922a6d9cca60bbdcd",
-    "lineup.png": "7fb7776638289cfbd654f5c2f8e39bb16d3cbd5a89ae216ba1d79d32be2dfe4d"
+    "rail_track_straight.glb": "f53c51f2e37ea27ad8893803594a627157b9b5273132380c388f80531e0c690f",
+    "lineup.png": "da897cad5f5e355426c3ec8d7a4fb47c4aac442aed4edbc3a7e0f3cecc896eec"
   },
   "metadata": {
     "report": {

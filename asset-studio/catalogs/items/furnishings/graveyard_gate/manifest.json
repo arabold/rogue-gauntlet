@@ -1,9 +1,9 @@
 {
   "key": "furnishings/graveyard_gate",
-  "inputs": "17a24898c8f45f7c15d0923b00484e3dbb8a13fd5eadf6ee9faaa2175d1f6ff4",
+  "inputs": "90245fd3759616d26fc3c015e8c68390b80b2852d31b43640c7437cfb08576a6",
   "files": {
-    "graveyard_gate.glb": "c540d04481a1ebf2a87b070022ccf7feef5882c4b7b2ee387e7d1454521d1d20",
-    "lineup.png": "498ae061087ebde927cbb68ae344f15c894b8f8d25e14aaf67f929a6c8531889"
+    "graveyard_gate.glb": "17f4f18436ab444ad2d579ef1f26b9d60b122a005aea5970971a07db28f25f18",
+    "lineup.png": "ed59453273a87ef4814b23016fe5117358def13ccc369e33c5905999bf2fbd48"
   },
   "metadata": {
     "report": {

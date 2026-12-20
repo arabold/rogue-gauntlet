@@ -1,9 +1,9 @@
 {
   "key": "furnishings/pressure_plate_frame",
-  "inputs": "77e0cd125dd5526a2af4a8e68d4e6fca906e2efae60b7410d82dd5edb92cdb8a",
+  "inputs": "6d5a8a3d54cb3819762f7d508854b8b519f45afdf79afe7727dd7595cf6090e5",
   "files": {
-    "pressure_plate_frame.glb": "5eac82e0bec717720d940b5e4e52f829977bef47d6f94d8726821b086ab341d8",
-    "lineup.png": "2730e9e2e2344e5e7a9f57612bca913519db98f1d7f7fe2b60c61c2a99ad7a6d"
+    "pressure_plate_frame.glb": "68c52310486d859ff9bff7871eb018dd84d303bfd4b843e66c378cf85bbba69a",
+    "lineup.png": "2bed4d41589061217d5b880f70901aaa4cec96e84c0a06ed93af0570b026a1dd"
   },
   "metadata": {
     "report": {

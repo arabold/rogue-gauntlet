@@ -1,9 +1,9 @@
 {
   "key": "furnishings/furnace",
-  "inputs": "a74a9d5dd574110cb03a81253566df77a2430948955e40f22ec53217416ae9cf",
+  "inputs": "019cf1475eafa3c248bd9bd130f4f0076efe22c909a82c483554a31ec994e8ba",
   "files": {
-    "furnace.glb": "61da8d874fa2ffd0a10319e6835f236d1a70c5c16802a33aa5b7d02c907c6437",
-    "lineup.png": "16a554dc3c60a32eb4853b7f49e0c055983415c9df45a7ab47d5e0d90e2b8b3a"
+    "furnace.glb": "8e220dec373480311a6fe86cf41f83d5f81564f266c105342c810cf303d3c465",
+    "lineup.png": "3bb715558aeac9478583d4c71c44a33efdd1c1dd4cad08779159c46254ba3b60"
   },
   "metadata": {
     "report": {

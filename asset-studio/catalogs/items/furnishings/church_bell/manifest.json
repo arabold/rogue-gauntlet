@@ -1,9 +1,9 @@
 {
   "key": "furnishings/church_bell",
-  "inputs": "d6ec41b2afe3f81be82ed0c7cf6e5ecc78b1049aa87926e41b260453cc2885cd",
+  "inputs": "2607ad6666ad9fe6ddc2a3aa55cf82aa2a3589f31807c79e3927fdeee75a400a",
   "files": {
-    "church_bell.glb": "9516deb2b8690565f53295426d26b5d867370f05d6b61c7e690a1c34f78fe3f9",
-    "lineup.png": "4feb199206f0b383cb5e5c8aba03fc647ba232afca2ae98e89d8d01617dac895"
+    "church_bell.glb": "67e490d8cc6a5dce1886b62409c111574daaf37b3e2122eb63dc8f303b70f078",
+    "lineup.png": "f47bfd87d70c25d5589ef174326fe0dd65a000d48867d7638571862c15beed06"
   },
   "metadata": {
     "report": {

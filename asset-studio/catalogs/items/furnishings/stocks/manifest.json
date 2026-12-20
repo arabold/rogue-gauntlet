@@ -1,9 +1,9 @@
 {
   "key": "furnishings/stocks",
-  "inputs": "d089d1f3d7c2ae60e03672d54f294b8ec1a76d5a5bd7ff622bc81a76814fd869",
+  "inputs": "67ffbafa99b57b15c1b8ac66dfd89b6ab77bcb6e0567902ad284b2b615a65a58",
   "files": {
-    "stocks.glb": "5e5dcb333748c4cff97b302f4447b060f74e70ae64f32470c8e88363fff4f031",
-    "lineup.png": "f52254970726009fc3b2b3cf4bc01b1bccf1182bb4357a85b0839b4932901cfc"
+    "stocks.glb": "30c15b75fd2c3733b87b02fce2d6602bb4b61585dbc4445ae0925008966b05a8",
+    "lineup.png": "3d9905cf17d2fd10294288b1b0953607e3d9dcff31b1253ab0d4b3e8c913ad60"
   },
   "metadata": {
     "report": {

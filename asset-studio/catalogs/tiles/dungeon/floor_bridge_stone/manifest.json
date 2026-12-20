@@ -1,8 +1,8 @@
 {
   "key": "dungeon/floor_bridge_stone",
-  "inputs": "9dd4cae918e558b25861916e997c4d6e9f95d65e1ddc4689252dcbd0d9782f93",
+  "inputs": "8f0d5cc0dbbd59902274ed8290e4d9db1d0b049ef7d6f4979c1c1ad85b633180",
   "files": {
-    "lineup.png": "6761eafdf032f73040ff39296ee184c402788d69c00e1a566240ad524c504dc4"
+    "lineup.png": "1aef3eba68cd8ec050a402fa7667669c79dbf18cf539c8798cea35e31dc2e3eb"
   },
   "metadata": {
     "recipe": {
@@ -70,7 +70,8 @@
           ],
           "metallic": 0.45,
           "roughness": 0.52,
-          "crease": 25
+          "crease": 25,
+          "kind": "iron_cast"
         }
       }
     },
@@ -215,14 +216,14 @@
       "errors": []
     },
     "models": {
-      "floor_bridge_stone_cross_A.glb": "7af23c4da1e53fbd07b65ef6ee34dc82404e9cf2eee22358002a0c341c5752dc",
-      "floor_bridge_stone_end_A.glb": "900993784c40d852dd89edcd63e6617ef346bd4fec85a5d943de9b1670700e9a",
-      "floor_bridge_stone_end_B.glb": "198aaf37364b4cc2ce615a63200a9095fd82aa411e28d70c25a711d26de44d4d",
-      "floor_bridge_stone_single_A.glb": "fd81e6cc382a6adefb65d4cbee16c3e992b402447a169f0bed13325c9dc28960",
-      "floor_bridge_stone_straight_A.glb": "a0bced8b414a041f6f2e96facb166cdaf4c3f9eeaec9970e46cd632d6c0d4295",
-      "floor_bridge_stone_straight_B.glb": "a2f933095fcd40b6ab2e6241d5cc8648c9415606b7d5f1f3c118ef331d67de50",
-      "floor_bridge_stone_tee_A.glb": "4dd43e266441c4958d6754d0ba2a082f97f60ac1614c5a968169cc85c5913d89",
-      "floor_bridge_stone_turn_A.glb": "6ed04f0ed42926d7bd512b6b63aa35a9b8a8e09355d1be0b709c2ab1dfe0277c"
+      "floor_bridge_stone_cross_A.glb": "04d1fa010c994fb8abaa3d88370b1a5245e512cc2e23677de2c586ee9e6596a1",
+      "floor_bridge_stone_end_A.glb": "5adf41b2319c4ec3513f5768217058879a66242e171eb71708be70f29d3dd4fd",
+      "floor_bridge_stone_end_B.glb": "ab5c2e061bdc9c62eea3ae7245ff14642aaac9b9f4a5a9bf33073683c70af7cc",
+      "floor_bridge_stone_single_A.glb": "bd50afb82a1e9107e68a596758fcf13e1692a9104b6575cbafb4ae3303a17734",
+      "floor_bridge_stone_straight_A.glb": "c060939362423b245f0cc53e9f0b584d1175de3f17acfca4e37ab10077d71526",
+      "floor_bridge_stone_straight_B.glb": "40634e1932ef06f3b59d7a918c2ee0a04af66a4c283fc3c423ef456b886d777f",
+      "floor_bridge_stone_tee_A.glb": "b8460a4daf29134d148e20e7fe9fc7bd0ad5e6be67079e985b81b2a146adb938",
+      "floor_bridge_stone_turn_A.glb": "1fb058211a55c43aaeabcfdc7ed67b4c5690ca3eb8b1fb3d63b7b7d65b3d532a"
     }
   }
 }
