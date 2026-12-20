@@ -7,6 +7,8 @@ public enum MaterialKind
 {
 	/// <summary>No kind: the face draws plain, with its material's own roughness and metal.</summary>
 	None = 0,
+	/// <summary>Dressed stone, the default: cut blocks and slabs with flat faces, as in built walls, pillars, stairs
+	/// and carved props.</summary>
 	Stone = 1,
 	StonePolished = 2,
 	Brick = 3,
@@ -30,4 +32,8 @@ public enum MaterialKind
 	Flame = 21,
 	Glass = 22,
 	Food = 23,
+	/// <summary>Rough-hewn stone: split flagstones and other worked stone left coarse, as on dungeon floors.</summary>
+	StoneRough = 24,
+	/// <summary>Natural rock nobody worked: cave walls, boulders, rubble.</summary>
+	Rock = 25,
 }

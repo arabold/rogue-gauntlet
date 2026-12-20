@@ -1,5 +1,5 @@
 {
-	"kinds": {"None": 0, "Stone": 1, "StonePolished": 2, "Brick": 3, "Earth": 4, "Wood": 5, "IronBand": 6, "IronCast": 7, "MetalPolished": 8, "Gold": 9, "Cloth": 10, "Leather": 11, "Rope": 12, "Bone": 13, "Wax": 14, "Paper": 15, "Ceramic": 16, "Crystal": 17, "Plant": 18, "Slime": 19, "Pitch": 20, "Flame": 21, "Glass": 22, "Food": 23},
+	"kinds": {"None": 0, "Stone": 1, "StonePolished": 2, "Brick": 3, "Earth": 4, "Wood": 5, "IronBand": 6, "IronCast": 7, "MetalPolished": 8, "Gold": 9, "Cloth": 10, "Leather": 11, "Rope": 12, "Bone": 13, "Wax": 14, "Paper": 15, "Ceramic": 16, "Crystal": 17, "Plant": 18, "Slime": 19, "Pitch": 20, "Flame": 21, "Glass": 22, "Food": 23, "StoneRough": 24, "Rock": 25},
 	"packs": [
 		{
 			"name": "dungeon",
