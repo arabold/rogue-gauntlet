@@ -68,7 +68,8 @@
       "range": [
         0.57,
         0.97
-      ]
+      ],
+      "kind": "earth"
     },
     "bed": {
       "swatch": "kaykit_03",
@@ -76,7 +77,8 @@
         0.05,
         0.5
       ],
-      "roughness": 0.92
+      "roughness": 0.92,
+      "kind": "earth"
     },
     "rock": {
       "swatch": "kaykit_07",
@@ -101,7 +103,8 @@
         0.75
       ],
       "alpha": 0.55,
-      "roughness": 0.1
+      "roughness": 0.1,
+      "kind": "none"
     }
   }
 }

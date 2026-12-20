@@ -195,4 +195,19 @@ def mushrooms(spec, spots=0, seed='mushrooms', shape='dome'):
     return a.build()
 
 
-KINDS = {'fern': fern, 'bush': bush, 'broadleaf': broadleaf, 'roots': roots, 'mushrooms': mushrooms}
+# What each slot is made of (`core.material_kinds`): the plants are growth, their roots wood like the walls' roots.
+MATERIAL_KINDS = {'moss': 'plant', 'moss_dark': 'plant', 'moss_light': 'plant', 'fern': 'plant', 'fern_dark': 'plant',
+                  'root': 'wood', 'stem': 'plant', 'cap': 'plant', 'gill': 'plant', 'spot': 'plant'}
+
+
+def made_of(build):
+    """`build`, returning its piece with the plants' material kinds attached."""
+    def built(**design):
+        piece = build(**design)
+        piece.kinds = MATERIAL_KINDS
+        return piece
+    return built
+
+
+KINDS = {name: made_of(build) for name, build in
+         {'fern': fern, 'bush': bush, 'broadleaf': broadleaf, 'roots': roots, 'mushrooms': mushrooms}.items()}

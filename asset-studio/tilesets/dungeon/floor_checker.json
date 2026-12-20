@@ -70,7 +70,8 @@
         0.05,
         0.28
       ],
-      "roughness": 0.6
+      "roughness": 0.6,
+      "kind": "stone_polished"
     },
     "stone_light": {
       "swatch": "kaykit_10",
@@ -78,7 +79,8 @@
         0.55,
         0.85
       ],
-      "roughness": 0.6
+      "roughness": 0.6,
+      "kind": "stone_polished"
     },
     "stone_dark": {
       "swatch": "kaykit_00",
@@ -86,7 +88,8 @@
         0.45,
         0.82
       ],
-      "roughness": 0.6
+      "roughness": 0.6,
+      "kind": "stone_polished"
     },
     "stone_darker": {
       "swatch": "kaykit_00",
@@ -94,14 +97,16 @@
         0.65,
         0.96
       ],
-      "roughness": 0.6
+      "roughness": 0.6,
+      "kind": "stone_polished"
     },
     "grout": {
       "swatch": "kaykit_03",
       "range": [
         0.05,
         0.45
-      ]
+      ],
+      "kind": "stone"
     }
   }
 }

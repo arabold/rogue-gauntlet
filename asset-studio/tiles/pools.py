@@ -14,7 +14,7 @@ from functools import lru_cache
 import manifold3d as mf
 import numpy as np
 
-from core import kit
+from core import kit, material_kinds
 from core.color_math import ramp_coordinates
 from core.export import corner_normals
 from tiles import dressing, kaykit, overlays
@@ -24,7 +24,7 @@ HALF = 2.0
 TOP = overlays.FLOOR_TOP
 PIECES = [*overlays.BORDERS, "inner_corner"]
 SOURCE = "floor_foundation_front"
-WALL = "kaykit_00"
+WALL = material_kinds.tag("kaykit_00", "stone")
 # The foundation's front, measured: plinth (0-.2) and coping (top .2) stand .1 proud of a face recessed between
 # .1 bevels, and its swatch runs from .72 at the foot to .28 at the coping's top.
 HEIGHTS = (0, .2, .3, -.3, -.2, 0)

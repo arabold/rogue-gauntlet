@@ -62,7 +62,8 @@
       ],
       "alpha": 0.55,
       "roughness": 0.1,
-      "crease": 30
+      "crease": 30,
+      "kind": "none"
     },
     "bed": {
       "swatch": "kaykit_03",
@@ -70,7 +71,8 @@
         0.05,
         0.5
       ],
-      "roughness": 0.9
+      "roughness": 0.9,
+      "kind": "earth"
     }
   }
 }

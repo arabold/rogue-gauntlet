@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from core import publication
+from core import material_kinds, publication
 from core.export import SHARED_TEXTURES, dungeon_atlas, export_static
 from core.paths import work_root
 from core.publication import digest
@@ -191,6 +191,13 @@ class Family:
             looks[slot] = spec
         return looks
 
+    @staticmethod
+    def kinds(looks):
+        """What each slot is made of (`core.material_kinds`): the recipe's `kind` for it, else what its name says. Slots
+        of neither, and KayKit faces, which carry their own, are left out; the export fails on a face of no kind."""
+        kinds = {slot: look.get("kind") or material_kinds.named(slot) for slot, look in looks.items()}
+        return {slot: material_kinds.check(kind) for slot, kind in kinds.items() if kind}
+
     def floor_look(self, data):
         """`(slot, look, shading height range)` of the floor slot a recipe's `design.floor` (`{"family", "slot"}`) names,
         or None. A shore's dry rim continues that floor, so it takes the floor family's own material and shading."""
@@ -230,14 +237,15 @@ class Family:
             known |= {s for s, spec in looks.items() if "swatch" in spec} | set(shared.swatches)
         for piece, variant, stem in self.tiles(data):
             built = self.build_piece(data, piece, variant)
-            missing = {str(s) for s in built.slots} - known
+            missing = {material_kinds.split(s)[0] for s in built.slots} - known
             if shared is not None:
                 missing = {s for s in missing if not s.startswith("kaykit_")}
             if missing:
                 raise ValueError(f"{self.key}: no colors for slots {sorted(missing)}")
             # `extras` is data the game reads off the model: a wall's decor mount spans, a bridge's deck, a shore's basin.
             export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=looks, crease=30.0,
-                          height_range=HEIGHT_RANGE[data["kind"]], extras=getattr(built, "extras", None), shared_atlas=shared)
+                          height_range=HEIGHT_RANGE[data["kind"]], extras=getattr(built, "extras", None), shared_atlas=shared,
+                          kinds=self.kinds(looks))
             pieces[stem] = (piece, built)
         report = self.validate(data, pieces)
         inputs = self.inputs()

@@ -50,7 +50,8 @@
       ],
       "alpha": 0.55,
       "roughness": 0.1,
-      "crease": 30
+      "crease": 30,
+      "kind": "none"
     },
     "scum": {
       "swatch": "kaykit_16",
@@ -59,7 +60,8 @@
         0.85
       ],
       "roughness": 0.7,
-      "crease": 50
+      "crease": 50,
+      "kind": "slime"
     }
   }
 }

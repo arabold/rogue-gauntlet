@@ -47,13 +47,36 @@ SWATCHES = {
     'ore_gold': 'gold', 'ore_crystal': 'crystal', 'ore_crystal_blue': 'blue', 'lantern_glow': 'gold',
 }
 EMISSIVE = {'flame', 'liquid', 'lantern_glow'}
+# Studio material slot -> what it is made of (`core.material_kinds`), baked into props the game places. Swatches mean
+# several materials (the dark wood swatch is wood, rock, leather and soil), so the slot decides, never its swatch.
+KINDS = {
+    'wood': 'wood', 'wood_dark': 'wood', 'bark': 'wood', 'wood_light': 'wood', 'endgrain': 'wood',
+    'stone': 'stone', 'stone_dark': 'stone', 'stone_light': 'stone', 'marble': 'stone_polished',
+    'marble_dark': 'stone_polished', 'rock': 'stone', 'rock_dark': 'stone',
+    'iron': 'iron_cast', 'iron_dark': 'iron_cast', 'band': 'iron_band', 'bolt': 'iron_cast',
+    'steel': 'metal_polished', 'pot': 'iron_cast', 'pot_inner': 'pitch',
+    'copper': 'metal_polished', 'gold': 'gold', 'trim': 'gold', 'silver': 'metal_polished',
+    'wax': 'wax', 'wick': 'cloth', 'flame': 'flame', 'coal': 'pitch',
+    'cloth_red': 'cloth', 'cloth_blue': 'cloth', 'cloth_green': 'cloth', 'linen': 'cloth', 'leather': 'leather',
+    'parchment': 'paper', 'parchment_dark': 'paper', 'ink': 'paper',
+    'straw': 'plant', 'straw_dark': 'plant', 'hay': 'plant', 'soil': 'earth', 'sand': 'earth', 'rope': 'rope',
+    'bone': 'bone', 'web': 'cloth', 'socket': 'pitch',
+    'clay': 'ceramic', 'clay_worn': 'ceramic', 'clay_dark': 'ceramic', 'glaze': 'ceramic', 'glaze_light': 'ceramic',
+    # A glowing brew keeps its own material in the game whatever its kind; none says so.
+    'liquid': 'none', 'ocean': 'paper', 'land': 'paper',
+    'crust': 'plant', 'crumb': 'plant', 'cheese': 'plant', 'rind': 'plant', 'herb': 'plant', 'lavender': 'plant',
+    'leaf': 'plant',
+    'pipe': 'iron_cast', 'pipe_bolt': 'iron_cast', 'slime': 'slime',
+    'ore_gold': 'gold', 'ore_crystal': 'crystal', 'ore_crystal_blue': 'crystal', 'lantern_glow': 'flame',
+}
 
 
-def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, shared_atlas=None):
+def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, shared_atlas=None, kinds=False):
     """Write `piece` as a GLB on the pack's texture: its one material, plus emissive and polished copies where needed.
 
     The ramp spans the piece's own height unless `height_range` fixes it, so parts exported apart (a pendulum's blade
-    and the shaft it hangs from) shade as one.
+    and the shaft it hangs from) shade as one. `kinds` bakes each face's material kind (`KINDS`), for props the game
+    places; creatures built from these slots, such as the gelatinous cube, export without.
     """
     slots = [str(s) for s in piece.slots]
     missing = sorted(set(slots) - set(SWATCHES))
@@ -74,4 +97,4 @@ def export(path, name, piece, crease=40.0, slot_crease=None, height_range=None, 
     atlas = shared_atlas if shared_atlas is not None else dungeon_atlas(embed=True)
     # Sampled like the pack's own props.
     export_static(path, name, piece, materials=materials, crease=crease, height_range=height_range, shared_atlas=atlas,
-                  sampler=KAYKIT_SAMPLER)
+                  sampler=KAYKIT_SAMPLER, kinds=KINDS if kinds else None)
