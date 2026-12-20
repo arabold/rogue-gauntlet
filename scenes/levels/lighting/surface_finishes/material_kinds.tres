@@ -67,6 +67,80 @@ Relief = 0.0
 Roughness = 0.98
 Damp = 0.0
 
+[sub_resource type="Resource" id="metal_polished"]
+script = ExtResource("2_kind")
+Kind = 8
+Relief = 0.0
+Roughness = 0.35
+Metallic = 0.4
+Damp = 0.0
+
+[sub_resource type="Resource" id="gold"]
+script = ExtResource("2_kind")
+Kind = 9
+Relief = 0.0
+Roughness = 0.35
+Metallic = 0.4
+Damp = 0.0
+
+[sub_resource type="Resource" id="leather"]
+script = ExtResource("2_kind")
+Kind = 11
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="rope"]
+script = ExtResource("2_kind")
+Kind = 12
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="bone"]
+script = ExtResource("2_kind")
+Kind = 13
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="wax"]
+script = ExtResource("2_kind")
+Kind = 14
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="paper"]
+script = ExtResource("2_kind")
+Kind = 15
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="ceramic"]
+script = ExtResource("2_kind")
+Kind = 16
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="crystal"]
+script = ExtResource("2_kind")
+Kind = 17
+Relief = 0.0
+Roughness = 0.35
+Damp = 0.0
+
+[sub_resource type="Resource" id="plant"]
+script = ExtResource("2_kind")
+Kind = 18
+Relief = 0.0
+Roughness = 0.9
+Damp = 0.0
+
+[sub_resource type="Resource" id="slime"]
+script = ExtResource("2_kind")
+Kind = 19
+Relief = 0.0
+Roughness = 0.25
+Metallic = 0.1
+Damp = 0.0
+
 [sub_resource type="Resource" id="pitch"]
 script = ExtResource("2_kind")
 Kind = 20
@@ -77,4 +151,4 @@ Damp = 0.6
 [resource]
 script = ExtResource("1_profile")
 Shader = ExtResource("3_shader")
-Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("cloth"), SubResource("pitch")]
+Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch")]

@@ -10,7 +10,7 @@ using System;
 public partial class MaterialKindProfile : Resource
 {
 	/// <summary>Kinds the surface shader's table holds (<c>MAX_KINDS</c> in <c>dungeon_surface_kind.gdshader</c>);
-	/// a face of a kind past it draws as <see cref="MaterialKind.None"/>.</summary>
+	/// a face baked with a value outside it, negative or past its end, draws as <see cref="MaterialKind.None"/>.</summary>
 	public const int TableSize = 32;
 	/// <summary>The roughness of a kind without a look: the matte environment meshes are imported with.</summary>
 	private const float NeutralRoughness = .85f;
