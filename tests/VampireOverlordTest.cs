@@ -25,7 +25,7 @@ public partial class VampireOverlordTest
 		foreach (var summon in harness.Arena.GetChildren().OfType<EnemyBase>().Where(e => e != boss).ToArray())
 			summon.QueueFree();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		await CastBloodLance(runner, harness, boss, transformation.InitialModel);
+		await CastLifeDrain(runner, harness, boss, transformation.InitialModel);
 
 		boss.HealthComponent.TakeDamage(max * .49f);
 		AssertBool(transformation.IsTransforming).IsFalse();
@@ -40,19 +40,19 @@ public partial class VampireOverlordTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => !transformation.IsTransforming);
 		AssertBool(boss.HurtBoxComponent.Invulnerable).IsFalse();
 
-		// At long range the winged form should still animate and release Blood Lance.
+		// At long range the winged form should still animate and release Life Drain.
 		boss.GlobalPosition = harness.Player.GlobalPosition + Vector3.Forward * 8f;
 		boss.ResetPhysicsInterpolation();
 		await TestFactories.AwaitPhysicsUntil(runner, () => boss.EnemyBehaviorComponent.CanRequestAction(MonsterActionFilter.AttacksAndSpells), 3);
-		await CastBloodLance(runner, harness, boss, transformation.TransformedModel);
+		await CastLifeDrain(runner, harness, boss, transformation.TransformedModel);
 		boss.HealthComponent.TakeDamage(max * .65f);
 		AssertBool(transformation.IsTransforming).IsFalse();
 		AssertInt(boss.HealthPhases.CurrentPhase).IsEqual(1);
 		AssertFloat(boss.HealthComponent.CurrentHealth).IsLess(max * .5f);
 	}
 
-	/// <summary>The visible form's casting hand moves during wind-up, then Blood Lance damages the hero.</summary>
-	private static async Task CastBloodLance(ISceneRunner runner, CombatHarness harness, EnemyBase boss, Node3D model)
+	/// <summary>The visible form's casting hand moves during wind-up, then Life Drain damages the hero.</summary>
+	private static async Task CastLifeDrain(ISceneRunner runner, CombatHarness harness, EnemyBase boss, Node3D model)
 	{
 		var skeleton = (Skeleton3D)model.FindChildren("*", nameof(Skeleton3D), owned: false)[0];
 		int hand = skeleton.FindBone("hand.r");
@@ -60,7 +60,7 @@ public partial class VampireOverlordTest
 		float heroHealth = harness.Player.HealthComponent.CurrentHealth;
 
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
-		AssertString(boss.EnemyBehaviorComponent.RunningAction?.Action.Label).IsEqual("Blood Lance");
+		AssertString(boss.EnemyBehaviorComponent.RunningAction?.Action.Label).IsEqual("Life Drain");
 		await TestFactories.AwaitPhysicsUntil(runner, () => skeleton.GetBoneGlobalPose(hand).Origin.DistanceTo(ready) > .3f, 1);
 		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(heroHealth);
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < heroHealth, 3);

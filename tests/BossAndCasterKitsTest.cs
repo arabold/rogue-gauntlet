@@ -8,8 +8,8 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Boss and caster kit integration tests: Skeleton Mage kit, Forsaken Warden Falling Rock ring, Minotaur Bellow &amp;
-/// resistances, Gelatinous Cube Divide, Stone Golem Seismic Slam &amp; distance-gated Stone Skin, Vampire Overlord
-/// Blood Lance/bats, and Horned Demon Hellfire Rain unblockable rings + per-strike Burning Ground.
+/// resistances, Gelatinous Cube two-stage Divide, Stone Golem Seismic Slam &amp; distance-gated Stone Skin, Vampire Overlord
+/// Life Drain/bats, and Horned Demon Hellfire Rain unblockable rings + per-strike Burning Ground.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -106,21 +106,25 @@ public partial class BossAndCasterKitsTest
 	}
 
 	[TestCase]
-	public async Task VampireOverlordBloodLanceDrainsOnUnblockedHitAndCallsBats()
+	public async Task VampireOverlordLifeDrainTethersAndHealsAndCallsBats()
 	{
 		var (runner, harness, vamp) = await TestFactories.StageHarnessMonster(VampireScene, 6.0f, ai: false);
 		using var scope = runner;
 		vamp.HealthComponent.SetHealth(vamp.HealthComponent.MaxHealth - 50f, vamp.HealthComponent.MaxHealth);
 		float startVampHp = vamp.HealthComponent.CurrentHealth;
-		var lance = vamp.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Blood Lance");
-		AssertBool(vamp.AttackController.TryPrepareAttack(lance.Attack, lance.Style, lance.Duration, out var prepared)
-			&& vamp.AttackController.StartAttack(prepared, new AttackStats(20, 20, 0), 4)).IsTrue();
+		float startHeroHp = harness.Player.HealthComponent.CurrentHealth;
+		var drain = vamp.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Life Drain");
+		AssertBool(vamp.SpellCaster.TryResolve(drain.Spell, drain, 1, out var drainSpell)).IsTrue();
+		var lifeDrain = (LifeDrainSpell)drainSpell;
+		var ctx = TestFactories.EnemyContextFor(vamp, harness.Player);
+		AssertInt((int)drain.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
+		await TestFactories.AwaitPhysicsUntil(runner, () => lifeDrain.VisualRoot.GetChildren().OfType<DrainBeamVisual>().Any(), 3);
 		await TestFactories.AwaitPhysicsUntil(runner, () => vamp.HealthComponent.CurrentHealth > startVampHp, 3);
+		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsLess(startHeroHp);
 		AssertFloat(vamp.HealthComponent.CurrentHealth).IsGreater(startVampHp);
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => !vamp.AttackController.IsAttacking, 2);
 		var callBats = vamp.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Call Bats");
-		var ctx = TestFactories.EnemyContextFor(vamp, harness.Player);
 		AssertInt((int)callBats.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedBatScene), 3);
@@ -175,17 +179,31 @@ public partial class BossAndCasterKitsTest
 	}
 
 	[TestCase]
-	public async Task CubeDivideAndMinotaurBellowAndElementalTradeoffsWork()
+	public async Task CubeDivideAtOneAndTwoThirdsAndMinotaurBellowAndElementalTradeoffsWork()
 	{
 		var (runner, harness, cube) = await TestFactories.StageHarnessMonster(CubeScene, 5.0f, ai: false);
 		using var scope = runner;
-		cube.HealthComponent.TakeDamage(cube.HealthComponent.MaxHealth * 0.55f);
+		int BlobCount() => harness.Arena.GetChildren().OfType<EnemyBase>().Count(e => e.SceneFilePath == SummonedBlobScene);
+		var divideFirst = cube.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Divide");
+		var divideSecond = cube.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Divide (Second Split)");
+
+		// Dropping past 1/3 health lost (<= 67%) reaches phase 1 and splits two Acid Blobs.
+		cube.HealthComponent.TakeDamage(cube.HealthComponent.MaxHealth * 0.40f);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		var divide = cube.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Divide");
+		AssertInt(cube.HealthPhases.CurrentPhase).IsEqual(1);
 		var cubeCtx = TestFactories.EnemyContextFor(cube, harness.Player);
-		AssertInt((int)divide.TryStart(cubeCtx, cube, out _)).IsEqual((int)ActorActionRequestResult.Success);
-		await TestFactories.AwaitPhysicsUntil(runner, () =>
-			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedBlobScene), 3);
+		AssertInt((int)divideFirst.TryStart(cubeCtx, cube, out _)).IsEqual((int)ActorActionRequestResult.Success);
+		await TestFactories.AwaitPhysicsUntil(runner, () => BlobCount() == 2, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !cube.AttackController.IsAttacking, 2);
+
+		// Dropping past 2/3 health lost (<= 33%) reaches phase 2 and splits two more Acid Blobs (4 alive total).
+		cube.HealthComponent.TakeDamage(cube.HealthComponent.MaxHealth * 0.35f);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertInt(cube.HealthPhases.CurrentPhase).IsEqual(2);
+		AssertInt((int)divideSecond.TryStart(cubeCtx, cube, out _)).IsEqual((int)ActorActionRequestResult.Success);
+		await TestFactories.AwaitPhysicsUntil(runner, () => BlobCount() == 4, 3);
+		AssertInt(divideFirst.MaxUses).IsEqual(1);
+		AssertInt(divideSecond.MaxUses).IsEqual(1);
 
 		var minotaur = TestFactories.SpawnHarnessMonster(harness, MinotaurScene, 6.0f);
 		AssertFloat(minotaur.HurtBoxComponent.Resistance(DamageElement.Water)).IsGreater(0f);

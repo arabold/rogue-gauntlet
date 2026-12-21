@@ -404,6 +404,15 @@ public partial class AttackController : Node, IParryInterruptible
 		if (_currentAttack.Travels && !Travel()) return;
 		if (_preparedAttack.Spell != null)
 		{
+			if (_currentAttack.IsRanged && _currentAttack.ProjectileAimLockDuration > 0 && !_releaseStarted)
+			{
+				if (!GodotObject.IsInstanceValid(_projectileAimTarget) || !IsValidAimTarget(_projectileAimTarget))
+				{
+					CancelAttack();
+					return;
+				}
+				UpdateProjectileAim();
+			}
 			if (!_releaseStarted && _elapsedTime >= _currentAttack.HitWindowStart)
 			{
 				_releaseStarted = true;

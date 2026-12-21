@@ -7,11 +7,11 @@
 [ext_resource type="Script" uid="uid://deky2s0gyi4y" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Script" uid="uid://bxyirdru5snar" path="res://scenes/enemies/actions/MonsterBlinkAction.cs" id="blink_action"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/vampire_overlord/vampire_blood_lance.tscn" id="blood_lance_proj"]
 [ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_call_bats_spell.tres" id="call_bats_spell"]
 [ext_resource type="Script" uid="uid://rw0vbabu2n2y" path="res://scenes/combat/DashProfile.cs" id="dash"]
 [ext_resource type="Resource" uid="uid://cgevfjw15fuda" path="res://scenes/effects/world/teleport_departure/teleport_departure.tres" id="departure"]
 [ext_resource type="Script" path="res://scenes/buffs/HealthEffect.cs" id="health_effect"]
+[ext_resource type="Resource" path="res://scenes/enemies/vampire_overlord/vampire_life_drain_spell.tres" id="life_drain_spell"]
 [ext_resource type="Script" uid="uid://ciwi18ereq3i3" path="res://scenes/attacks/MeleeAttackProfile.cs" id="melee"]
 [ext_resource type="Resource" uid="uid://2eu85cihqw52" path="res://scenes/enemies/strategies/maintain_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://drp50rsmlj6er" path="res://scenes/enemies/actions/HealthPhaseCondition.cs" id="phase"]
@@ -25,22 +25,10 @@ Points = 0.0
 HealsAttacker = true
 HitShare = 0.5
 
-[sub_resource type="Resource" id="blood_lance_attack"]
-script = ExtResource("attack_definition")
-DefenseTraits = 3
-Effects = [SubResource("drain_50")]
-IsRanged = true
-ProjectileScene = ExtResource("blood_lance_proj")
-ProjectileSpeed = 16.0
-ProjectileAimLockDuration = 0.25
-Range = 14.0
-PoiseDamage = 12.0
-Commit = 0.5
-
-[sub_resource type="Resource" id="blood_lance"]
-resource_name = "Blood Lance"
-script = ExtResource("attack")
-Attack = SubResource("blood_lance_attack")
+[sub_resource type="Resource" id="life_drain"]
+resource_name = "Life Drain"
+script = ExtResource("spell")
+Spell = ExtResource("life_drain_spell")
 Style = &"vampire.cast"
 Duration = 1.35
 MinDamage = 11.5
@@ -131,4 +119,4 @@ Conditions = Array[ExtResource("2_x41ht")]([SubResource("winged")])
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_hb3aa")]([SubResource("blood_lance"), SubResource("call_bats"), SubResource("swoop"), SubResource("mist_step")])
+Actions = Array[ExtResource("1_hb3aa")]([SubResource("life_drain"), SubResource("call_bats"), SubResource("swoop"), SubResource("mist_step")])

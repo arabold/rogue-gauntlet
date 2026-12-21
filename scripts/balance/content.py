@@ -175,12 +175,16 @@ def _volley(file: R.TextResource, action: R.Section) -> tuple[int, float]:
 
 
 def _elemental(file: R.TextResource, action: R.Section) -> bool:
-    """Whether the action's attack carries an element (`AttackDefinition.Element`), which passes armor."""
+    """Whether the action's attack or spell carries an element, which passes armor."""
     attack = file.get(action, "Attack")
-    if not isinstance(attack, R.Ref):
-        return False
-    af, a = file.follow(attack)
-    return int(af.get(a, "Element", 0) or 0) != 0
+    if isinstance(attack, R.Ref):
+        af, a = file.follow(attack)
+        return int(af.get(a, "Element", 0) or 0) != 0
+    spell = file.get(action, "Spell")
+    if isinstance(spell, R.Ref):
+        sf, s = file.follow(spell)
+        return int(sf.get(s, "Element", 0) or 0) != 0
+    return False
 
 
 # AttackThreatRules.MinimumWindUp (common/combat/DamageContext.cs): seconds from start to contact an attack's threat tier

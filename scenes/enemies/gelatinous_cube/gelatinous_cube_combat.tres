@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="fx_2"]
 [ext_resource type="Resource" uid="uid://b2ekvq6s0slpf" path="res://scenes/buffs/conditions/poisoned.tres" id="fx_4"]
 [ext_resource type="Script" uid="uid://57ggdb5ao0mb" path="res://scenes/buffs/HealthOverTime.cs" id="fx_5"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/gelatinous_cube/goo_glob.tscn" id="goo_glob"]
+[ext_resource type="PackedScene" uid="uid://04ep8p8ppq3i" path="res://scenes/enemies/slime/spit_glob.tscn" id="goo_glob"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" uid="uid://drp50rsmlj6er" path="res://scenes/enemies/actions/HealthPhaseCondition.cs" id="phase"]
 [ext_resource type="Script" uid="uid://bd682raatfvig" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
@@ -121,14 +121,35 @@ MinDamage = 0.0
 MaxDamage = 0.0
 Priority = 2
 UsesAttackSlot = false
-Cooldown = 16.0
+Cooldown = 0.0
+MaxUses = 1
 MaximumRange = 0.0
 Target = SubResource("self_selector")
 Conditions = Array[ExtResource("4_hdodk")]([SubResource("frenzied")])
+
+[sub_resource type="Resource" id="split_twice"]
+script = ExtResource("phase")
+MinimumPhase = 2
+
+[sub_resource type="Resource" id="divide_second"]
+resource_name = "Divide (Second Split)"
+script = ExtResource("spell_action")
+Spell = ExtResource("divide_spell")
+Style = &"cube.divide"
+Duration = 1.4
+MinDamage = 0.0
+MaxDamage = 0.0
+Priority = 2
+UsesAttackSlot = false
+Cooldown = 0.0
+MaxUses = 1
+MaximumRange = 0.0
+Target = SubResource("self_selector")
+Conditions = Array[ExtResource("4_hdodk")]([SubResource("split_twice")])
 
 [resource]
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-Actions = Array[ExtResource("1_22ooh")]([SubResource("engulf"), SubResource("lob"), SubResource("frenzied_lob"), SubResource("divide")])
+Actions = Array[ExtResource("1_22ooh")]([SubResource("engulf"), SubResource("lob"), SubResource("frenzied_lob"), SubResource("divide"), SubResource("divide_second")])
 RepeatWeightMultiplier = 0.35

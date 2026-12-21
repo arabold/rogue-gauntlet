@@ -45,7 +45,7 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | [Giant Rat](../../scenes/enemies/rat/giant_rat_definition.tres) | Brute on the plague rat's scene at the hero's size, in brown fur: a venomous bite and a rush, leading three sewer rats | Hordes from depth 13 |
 | [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Alone on depths 11–20, in pairs on depths 13–15 |
 | [Sewer Tentacle](../../scenes/enemies/tentacle/sewer_tentacle_definition.tres) | Water ambusher rooted in a pool: hidden but for faint bubbles until the hero comes to the bank, then erupts straight into a slam like a trap; stays up and slams and sweeps around the pool | One per room with water, from depth 11 |
-| [The Gelatinous Cube](../../scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres) | Gatekeeper: slow (`Water +50% · Earth +25% · Air −50%`); lobs goo over cover, engulfs up close, drags a slowing trail and divides into two acid blobs below half health | Depth 15 |
+| [The Gelatinous Cube](../../scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres) | Gatekeeper: slow (`Water +50% · Earth +25% · Air −50%`); lobs acid globs (`spit_glob`) over cover, engulfs up close, drags a poisoning `AcidTrailComponent` slick and splits two acid blobs at 1/3 and again at 2/3 health lost | Depth 15 |
 | [Summoned Acid Blob](../../scenes/enemies/slime/acid_blob_summoned_definition.tres) | Acid blob budded off a weakened Gelatinous Cube; pays no rewards and leaves with it | Only through Gelatinous Cube |
 
 ## Mines, depths 16–20
@@ -75,13 +75,13 @@ The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimic
 | [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; venomous bite (35% poison), pays no rewards and leaves with her | Only through Medusa |
 | [Gargoyle](../../scenes/enemies/gargoyle/gargoyle_definition.tres) | Roaming or disguised among statues, wakes its formation together | From depth 22 through the Sanctum |
 | [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Depths 22–23 |
-| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; when the hero is close it blinks and flares, paralyzing whoever stays in the ring for 1.5 s | Depths 21–23 |
+| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Caster that hovers at range on the air grid and fires an instant focus beam after its aim locks; when the hero is close it blinks and flares, paralyzing whoever stays in the ring for 1.5 s | Depths 21–23 |
 | [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 22; favors rooms tagged `crypt` |
 | [Cultist Zealot](../../scenes/enemies/cultist/cultist_zealot_definition.tres) | Standard melee cultist with a gilded mace: closes in with chops and wide sweeps | Pairs and patrols from depth 21 |
 | [Cultist Bulwark](../../scenes/enemies/cultist/cultist_bulwark_definition.tres) | Elite shield-bearer with a morning star and iron tower shield: guards and parries incoming swings and answers with a riposte or shield bash | Cathedral patrols and covens from depth 21 |
 | [Cultist Arcanist](../../scenes/enemies/cultist/cultist_arcanist_definition.tres) | Caster with a horned staff: hurls traveling lightning orbs at range or up close, and bolsters allies with an iron ward | Cathedral patrols and covens from depth 21 |
 | [Werewolf](../../scenes/enemies/werewolf/werewolf_definition.tres) | Elite brute: closes across half a hall with a telegraphed pounce lunge before tearing in with claw swipes and an uninterruptible rending smash | Alone from depth 22, at most one a floor |
-| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: fires draining Blood Lances and calls summoned bats; at half health transforms into a winged form adding draining Swooping Bites and Mist Step blinks | Depth 23 |
+| [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: tethers a draining Arcane Life Drain beam and calls summoned bats; at half health transforms into a winged form adding draining Swooping Bites and Mist Step blinks | Depth 23 |
 | [Summoned Bat](../../scenes/enemies/bat/bat_summoned_definition.tres) | Lesser bat called by the Vampire Overlord; pays no rewards and leaves with him | Only through Vampire Overlord |
 
 ## Sanctum, depths 24–25

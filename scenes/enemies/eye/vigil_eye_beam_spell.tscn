@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/magic/shared/BeamSpell.cs" id="beam_spell"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/eye/vigil_eye_beam.tscn" id="beam_visual"]
+
+[node name="FocusRay" type="Node"]
+script = ExtResource("beam_spell")
+SpellName = "Focus Ray"
+Element = 3
+DefenseTraits = 3
+Range = 18.0
+BeamHalfWidth = 0.45
+OriginHeight = 1.4
+TargetHeight = 1.1
+BeamScene = ExtResource("beam_visual")

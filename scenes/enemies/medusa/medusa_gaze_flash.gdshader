@@ -3,8 +3,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, fog_disabled;
 
 uniform float progress = 0.0;
 uniform float effect_fade = 1.0;
-uniform vec3 core : source_color = vec3(1.0, 1.0, 0.69);
-uniform vec3 corona : source_color = vec3(0.33, 1.0, 0.48);
+uniform vec3 core : source_color = vec3(0.94, 0.86, 1.0);
+uniform vec3 corona : source_color = vec3(0.58, 0.24, 1.0);
 varying vec2 point;
 varying float span;
 

@@ -9,7 +9,7 @@ resource_name = "Divide"
 script = ExtResource("profile")
 Monster = ExtResource("blob")
 BatchSize = 2
-MaximumAlive = 2
+MaximumAlive = 4
 MinimumDistance = 1.6
 MaximumDistance = 3.2
 
