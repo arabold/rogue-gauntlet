@@ -9,7 +9,7 @@ script = ExtResource("fx_1")
 
 [resource]
 script = ExtResource("item")
-UseCue = &"strength"
+UseCue = &"attribute_gain"
 Badge = ExtResource("badge")
 TypeId = "potion.strength"
 TrueName = "Small Potion of Strength"

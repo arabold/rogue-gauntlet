@@ -86,7 +86,7 @@
 [ext_resource type="Resource" uid="uid://dyfkkj5vo8sj6" path="res://scenes/effects/world/healing/healing.tres" id="vfx_healing"]
 [ext_resource type="PackedScene" uid="uid://c55aoxcajexkn" path="res://scenes/effects/world/actor_world_effects.tscn" id="vfx_host"]
 [ext_resource type="Resource" uid="uid://h6do3dts5c4v" path="res://scenes/effects/world/runes/rune_ring.tres" id="vfx_scroll"]
-[ext_resource type="Resource" uid="uid://dhsar5dfh27uq" path="res://scenes/effects/world/strength/strength.tres" id="vfx_strength"]
+[ext_resource type="Resource" uid="uid://dhsar5dfh27uq" path="res://scenes/effects/world/attribute_gain/attribute_gain.tres" id="vfx_attribute_gain"]
 [ext_resource type="Script" uid="uid://xi6k1bn5o4rh" path="res://scenes/effects/world/SurfaceAppearanceController.cs" id="vfx_surface"]
 [ext_resource type="Script" uid="uid://ciaiejkejh513" path="res://scenes/effects/world/ItemUseWorldEffectDriver.cs" id="vfx_use"]
 [ext_resource type="PackedScene" uid="uid://bf70ucyfsdjre" path="res://scenes/components/wall_clip_component.tscn" id="wall_clip"]
@@ -670,7 +670,7 @@ Host = NodePath("../WorldEffects")
 ScrollReading = ExtResource("vfx_scroll")
 Cues = Dictionary[StringName, ExtResource("50_5xbmr")]({
 &"healing": ExtResource("vfx_healing"),
-&"strength": ExtResource("vfx_strength")
+&"attribute_gain": ExtResource("vfx_attribute_gain")
 })
 
 [node name="PoiseComponent" type="Node" parent="." unique_id=877021111 node_paths=PackedStringArray("ActionGate")]

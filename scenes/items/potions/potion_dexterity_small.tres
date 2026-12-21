@@ -10,6 +10,7 @@ Attribute = 1
 
 [resource]
 script = ExtResource("item")
+UseCue = &"attribute_gain"
 Badge = ExtResource("badge")
 TypeId = "potion.dexterity"
 TrueName = "Small Potion of Dexterity"

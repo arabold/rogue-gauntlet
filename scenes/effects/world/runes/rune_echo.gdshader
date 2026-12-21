@@ -10,7 +10,6 @@ void fragment() {
  vec3 color=mix(tint.rgb,vec3(0.86,0.96,1.0),0.18);
  // Fade the whole glyph continuously as the ring expands, without a noise mask.
  float remaining=1.0-smoothstep(0.0,1.0,dissolution);
- ALBEDO=color*1.25;
- EMISSION=color*1.25;
+ ALBEDO=color*1.52;
  ALPHA=stroke*envelope*etch*tint.a*remaining;
 }

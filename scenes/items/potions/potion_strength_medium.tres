@@ -10,7 +10,7 @@ Points = 2.0
 
 [resource]
 script = ExtResource("item")
-UseCue = &"strength"
+UseCue = &"attribute_gain"
 Badge = ExtResource("badge")
 TypeId = "potion.strength"
 TrueName = "Medium Potion of Strength"

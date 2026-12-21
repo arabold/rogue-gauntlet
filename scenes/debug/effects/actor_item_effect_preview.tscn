@@ -21,7 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/debug/stage/sample_floor.tscn" id="sample_floor"]
 [ext_resource type="Script" uid="uid://bvp0r2i0v05g3" path="res://scenes/debug/effects/ActorItemEffectPreview.cs" id="script"]
 [ext_resource type="Resource" path="res://scenes/effects/world/stone_skin/stone_skin.tres" id="stone_skin"]
-[ext_resource type="Resource" path="res://scenes/effects/world/strength/strength.tres" id="strength"]
+[ext_resource type="Resource" path="res://scenes/effects/world/attribute_gain/attribute_gain.tres" id="attribute_gain"]
 [ext_resource type="PackedScene" uid="uid://hshntmwu857e" path="res://scenes/player/player.tscn" id="subject0"]
 [ext_resource type="PackedScene" uid="uid://cp8o80bbyblfj" path="res://scenes/enemies/skeleton/skeleton_minion.tscn" id="subject1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/forsaken_warden/forsaken_warden.tscn" id="subject2"]
@@ -44,7 +44,7 @@ Lighting = NodePath("WorldLighting")
 ItemHostScene = ExtResource("host")
 TeleportDeparture = ExtResource("teleport_departure")
 TeleportArrival = ExtResource("teleport_arrival")
-Effects = [ExtResource("iron_skin"), ExtResource("stone_skin"), ExtResource("healing"), ExtResource("strength"), ExtResource("burning"), ExtResource("level_up"), ExtResource("blessed"), ExtResource("cursed_item"), ExtResource("teleport_departure"), ExtResource("teleport_arrival"), ExtResource("invisibility_effect"), ExtResource("frozen"), ExtResource("chilled"), ExtResource("fire_aura"), ExtResource("water_aura"), ExtResource("earth_aura"), ExtResource("air_aura"), ExtResource("mana")]
+Effects = [ExtResource("iron_skin"), ExtResource("stone_skin"), ExtResource("healing"), ExtResource("attribute_gain"), ExtResource("burning"), ExtResource("level_up"), ExtResource("blessed"), ExtResource("cursed_item"), ExtResource("teleport_departure"), ExtResource("teleport_arrival"), ExtResource("invisibility_effect"), ExtResource("frozen"), ExtResource("chilled"), ExtResource("fire_aura"), ExtResource("water_aura"), ExtResource("earth_aura"), ExtResource("air_aura"), ExtResource("mana")]
 Subjects = Dictionary[String, PackedScene]({
 "Player": ExtResource("subject0"),
 "Ring": ExtResource("subject4"),

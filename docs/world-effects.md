@@ -8,9 +8,9 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 | --- | --- | --- |
 | `healing/healing.tres` | Crimson gathering ribbons, ground pulse and rising motes | Committed healing potion use; drinking from a health fountain |
 | `mana/mana.tres` | The healing burst in cobalt blue | Drinking from a mana fountain |
-| `strength/strength.tres` | Amber rising streaks and pressure ring | Committed strength potion use |
-| `level_up/level_up.tres` | Gold-white rising column, ribbons, sigil and celebration sparks | Each hero level-up |
-| `runes/rune_ring.tres` | Expanding ring of the scroll's own glyphs | Every committed scroll read (see [scroll reading](#scroll-reading-preview)) |
+| `attribute_gain/attribute_gain.tres` | Compact gold ripple and rising glints | Strength, Dexterity, Vitality and Intelligence potions of every size |
+| `level_up/level_up.tres` | Wide gold ripple, ascending shaft of light, ribbons and glints | Each hero level-up |
+| `runes/rune_ring.tres` | Rotating band of the scroll's own glyphs that lifts and releases a resonance wave | Every committed scroll read (see [scroll reading](#scroll-reading-preview)) |
 | `teleport_departure`, `teleport_arrival` | Blue-white contracting and expanding veils with an actor fade | Teleportation, summons and monster arrivals (see [teleportation](#teleportation-and-monster-arrivals)) |
 | `frozen/frozen.tres` | Sustained icy body and gear surface | The `frozen` condition (Flash Freeze) |
 | `chilled/chilled.tres` | Sustained frost-tinted surface | Flash Freeze and Ice Lance chill |
@@ -78,7 +78,7 @@ Weapons with emissive surfaces (the Flame Sword, Stone Maul and Storm Trident, t
 
 ## Item use
 
-`ItemUseWorldEffectDriver` observes the player's runtime `Inventory.ItemConsumed` with an authored cue map; `Player._EnterTree` supplies that inventory and the run's identification. Consumption notifies after the action is applied, the item removed and its type identified, so cancellation, healing ticks, loading and unrelated health changes never trigger a burst. `ConsumableItem.UseCue` is empty by default; the healing and strength potions assign `healing` and `strength`. Every committed scroll read also plays the shared rune ring, configured with the run's exact appearance for that scroll. Fountains play the healing and mana bursts directly after their own drink. Distinct feedback for every potion and scroll type is proposed in the [consumable feedback plan](specs/consumable-feedback-plan.md).
+`ItemUseWorldEffectDriver` observes the player's runtime `Inventory.ItemConsumed` with an authored cue map; `Player._EnterTree` supplies that inventory and the run's identification. Consumption notifies after the action is applied, the item removed and its type identified, so cancellation, healing ticks, loading and unrelated health changes never trigger a burst. `ConsumableItem.UseCue` is empty by default; healing potions assign `healing` and all permanent attribute potions share `attribute_gain`. Every committed scroll read also plays the shared rune ring, configured with the run's exact appearance for that scroll. Fountains play the healing and mana bursts directly after their own drink. Further consumable feedback is proposed in the [consumable feedback plan](specs/consumable-feedback-plan.md).
 
 Player saves and floor travel keep active buffs and conditions owned by the player or its components, with their remaining time and tick progress; equipment restores its own permanent buffs. Holds from the floor (a slime pool, an area spell) are left out, since the restored hero stands elsewhere. Timed equipment buffs and unknown buff types need explicit persistence support before they can be saved.
 
@@ -100,7 +100,7 @@ The camera starts at the game camera's angle; right-drag orbits, the wheel zooms
 
 The **Scroll reading** tab shows the production rune ring beside the selected scroll's assigned paper appearance. Scroll selection, replay, playback speed, a still-frame slider and **Dark level** support inspection. The preview copies the current run's appearance assignment when available; test commands can use a private seeded assignment without changing the run.
 
-Scroll appearances pair `ItemAppearance.GlyphId`, `GlyphMesh` and luminous `GlyphColor` (see [item identification](item-identification-system.md#core-types)). The twelve flat glyph meshes live in `scenes/effects/world/runes/glyphs/`, and `scroll_appearances.tres` assigns them next to the paper models; nothing is extracted or matched by filename at runtime, and a missing glyph mapping makes playback unavailable. `RuneRingEffect` owns ten glyph slots, two faint rims and their matching light; both glyph faces render, and each glyph fades smoothly while the ring expands. The preview samples the same production scene with `Seek`. The consumption driver resolves the appearance through the actor's `Level.Run.Identification` and passes it with `WorldEffectHost.PlayBurstConfigured`; there is no global glyph registry, and runtime material copies never change shared appearances.
+Scroll appearances pair `ItemAppearance.GlyphId`, `GlyphMesh` and luminous `GlyphColor` (see [item identification](item-identification-system.md#core-types)). The twelve flat glyph meshes live in `scenes/effects/world/runes/glyphs/`, and `scroll_appearances.tres` assigns them next to the paper models; nothing is extracted or matched by filename at runtime, and a missing glyph mapping makes playback unavailable. `RuneRingEffect` owns ten glyph slots, a translucent band, an airborne wave and a matching light. The band rises for 1.3 seconds before the glyphs spread and dissolve into the wave. The floor stays clear. The preview samples the same production scene with `Seek`. The consumption driver resolves the appearance through the actor's `Level.Run.Identification` and passes it with `WorldEffectHost.PlayBurstConfigured`; there is no global glyph registry, and runtime material copies never change shared appearances.
 
 ## Teleportation and monster arrivals
 
