@@ -85,7 +85,8 @@ public partial class HurtBoxComponent : Area3D, IDamageable, ICombatDamageable
 
 	private void OnWallSlammed(float stoppedDistance)
 	{
-		if (stoppedDistance <= 0f || Poise?.IsAvailable != true || HealthComponent?.IsDead == true) return;
+		if (stoppedDistance <= 0f || Invulnerable || Poise?.IsAvailable != true || HealthComponent?.IsDead == true
+			|| MovementComponent?.ActionGate?.IsStatusLocked == true) return;
 		float poiseDamage = stoppedDistance * Poise.Definition.ResistedPushPoise;
 		if (poiseDamage <= 0f) return;
 		if (Poise.Apply(poiseDamage))

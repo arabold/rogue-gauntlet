@@ -21,7 +21,6 @@ script = ExtResource("ground_script")
 VisualScene = ExtResource("frost_ground")
 RadiusByLevel = PackedFloat32Array(3, 3.5, 4, 4.5, 5)
 DurationByLevel = PackedFloat32Array(5, 6, 7, 8, 9)
-AppliesStatusOnly = true
 GroundBorne = true
 InheritParentEffects = false
 Effects = [SubResource("ground_chill")]

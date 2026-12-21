@@ -22,7 +22,6 @@ script = ExtResource("ground_script")
 VisualScene = ExtResource("burning_ground")
 RadiusByLevel = PackedFloat32Array(2.4)
 DurationByLevel = PackedFloat32Array(6.0)
-AppliesStatusOnly = true
 MaxPerCast = 6
 
 [sub_resource type="Resource" id="burning_dot"]

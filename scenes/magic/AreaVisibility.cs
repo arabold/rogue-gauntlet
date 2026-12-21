@@ -64,6 +64,16 @@ public sealed class AreaVisibility
 		return new Vector2(offset.X, offset.Z).Length() <= limit;
 	}
 
+	/// <summary>Tests the nearest point on a horizontal circular body footprint toward <see cref="Origin"/>.</summary>
+	public bool ContainsFootprint(Vector3 center, float bodyRadius)
+	{
+		Vector3 flat = (center - Origin) with { Y = 0 };
+		float distance = flat.Length();
+		if (distance <= bodyRadius) return true;
+		Vector3 nearest = Origin + flat * ((distance - bodyRadius) / distance);
+		return Contains(nearest);
+	}
+
 	/// <summary>Binds the boundary to an instance-local compatible shader material.</summary>
 	public void Apply(ShaderMaterial material)
 	{

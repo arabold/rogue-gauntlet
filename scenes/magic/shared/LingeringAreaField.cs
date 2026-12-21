@@ -1,5 +1,4 @@
 using Godot;
-using System;
 using System.Collections.Generic;
 
 /// <summary>
@@ -25,14 +24,8 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	private HashSet<BuffController> _previous = [];
 	private readonly List<Node3D> _candidates = [];
 	private readonly Dictionary<Node3D, double> _nextStatusTick = [];
-	private readonly Dictionary<Node3D, double> _sharedNextTick = [];
-	private readonly List<Node3D> _due = [];
-	private readonly List<LingeringAreaField> _matchingFields = [];
-	private Node _source;
 	private AreaFront _front;
 	private StandingGroundProfile _profile;
-	private Func<bool> _isActive;
-	private ulong _sequence;
 	private bool _ended;
 	private bool _groundBorne;
 
@@ -56,8 +49,6 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	public bool HasEnded => _ended;
 	public bool IsHoldPatch => HeldEffects is { Length: > 0 } && Definition == null;
 	public bool IsPlayerSide { get; private set; }
-	public ulong CasterId { get; private set; }
-	public StringName SpellKey { get; private set; }
 	public ulong SpawnSequence { get; private set; }
 	public Vector3 Center { get; private set; }
 
@@ -96,17 +87,15 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	{
 		Clock = 0;
 		_nextStatusTick.Clear();
-		_sharedNextTick.Clear();
 	}
 
-	private void ConfigureStandingGround(Node source, in AreaCastLifecycle.Cast cast, SpellContactDefinition definition,
+	private void ConfigureStandingGround(in AreaCastLifecycle.Cast cast, SpellContactDefinition definition,
 		StandingGroundProfile profile, AttackStats hit, int level, float effectScale, Vector3 center, float radius,
 		float duration, VisualEffectInstance visual, AreaVisibility visibility)
 	{
 		_ended = false;
 		Visible = true;
 		ResetClock();
-		_source = source;
 		Cast = cast;
 		Definition = definition;
 		_profile = profile;
@@ -119,22 +108,14 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		Visual = visual;
 		Visibility = visibility;
 		_front = visual?.Front ?? AreaFront.Instant;
-		CasterId = GodotObject.IsInstanceValid(cast.Caster) ? cast.Caster.GetInstanceId() : 0;
 		CasterFaction = HurtBoxComponent.GetDamageSource(cast.Caster);
 		IsPlayerSide = CombatAllegiance.IsPlayerAllied(cast.Caster);
-		SpellKey = definition?.SpellName ?? "";
 		SpawnSequence = ++_nextSpawnSequence;
 		Center = center;
-		_isActive ??= IsFieldActive;
 		if (!IsHoldPatch && !IsInGroup(StandingGroundCap.GroupName))
 			AddToGroup(StandingGroundCap.GroupName);
 		SetPhysicsProcess(true);
 	}
-
-	private bool IsFieldActive() => !_ended && IsInsideTree();
-
-	public double NextSharedTickFor(Node3D target) => _sharedNextTick.TryGetValue(target, out double next) ? next : 0d;
-	public void RecordSharedTick(Node3D target, double nextTime) => _sharedNextTick[target] = nextTime;
 
 	public override void _PhysicsProcess(double delta)
 	{
@@ -158,14 +139,11 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		float reach = _front.Reach((float)Clock);
 		if (reach <= 0) return;
 		Node excludedCaster = IsInstanceValid(Cast.Caster) ? Cast.Caster : null;
-		bool playerSide = excludedCaster != null ? CombatAllegiance.IsPlayerAllied(excludedCaster) : IsPlayerSide;
-		AreaSpellTargets.CaptureInto(this, playerSide, Center, Radius * reach, Cast.World, _candidates, excludedCaster, _groundBorne);
+		AreaSpellTargets.CaptureInto(this, IsPlayerSide, Center, Radius * reach, Cast.World, _candidates, excludedCaster, _groundBorne);
 		if (_profile.HeldState is { } held)
 			UpdateOccupants(_candidates, held);
-		else if (_profile.AppliesStatusOnly)
-			ApplyStatusTicks(_candidates);
 		else
-			ResolveDirectTicks(_candidates);
+			ApplyStatusTicks(_candidates);
 	}
 
 	// Each patch owns its own hold so leaving one overlapping crater cannot cancel another.
@@ -176,7 +154,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		for (int i = 0; i < targets.Count; i++)
 		{
 			Node3D target = targets[i];
-			if (target is not IBuffTarget { Buffs: { } buffs } || !IsVisibleTarget(target)) continue;
+			if (target is not IBuffTarget { Buffs: { } buffs, HurtBox: not { Invulnerable: true } } || !IsVisibleTarget(target)) continue;
 			if (!_previous.Remove(buffs)) buffs.Hold(state, this, true, narrate: false);
 			_inside.Add(buffs);
 		}
@@ -199,56 +177,17 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 			Node3D target = targets[i];
 			if (_nextStatusTick.TryGetValue(target, out double next) && Clock < next) continue;
 			if (!IsVisibleTarget(target)) continue;
-			if (target is not IBuffTarget { Buffs: not null, HurtBox: { } hurtBox } buffTarget) continue;
+			if (target is not IBuffTarget { Buffs: not null, HurtBox: { Invulnerable: false } hurtBox } buffTarget) continue;
 			var context = new EffectContext(Level, CastHit.Average, casterOrNull, CasterFaction, Cast.Random, PowerScale: EffectScale);
 			Effect.ApplyDosed(buffTarget, hurtBox, in context, effects, Definition.Element);
 			_nextStatusTick[target] = Clock + _profile.TickInterval;
 		}
 	}
 
-	private void ResolveDirectTicks(IReadOnlyList<Node3D> targets)
-	{
-		_due.Clear();
-		double now = FrameClock.Seconds;
-		StandingGroundCap.FillMatchingFields(GetTree(), CasterId, SpellKey, _matchingFields);
-		for (int i = 0; i < targets.Count; i++)
-		{
-			Node3D target = targets[i];
-			if (StandingGroundCap.IsOnTickCooldown(_matchingFields, target, now)) continue;
-			_due.Add(target);
-		}
-		if (_due.Count == 0) return;
-		Resolve(_due, Center, target => RecordSharedTick(target, now + _profile.TickInterval), _profile.ContactDamageShare);
-	}
-
 	private bool IsVisibleTarget(Node3D target) =>
 		Visibility != null
-			? Visibility.Contains(target.GlobalPosition)
+			? Visibility.ContainsFootprint(target.GlobalPosition, AreaSpellTargets.BodyRadius(target))
 			: AreaSpellTargets.IsVisible(target, Cast.World, Center);
-
-	/// <summary>Hits each visible target from <paramref name="origin"/> with one field contact of the spell's element.</summary>
-	public void Resolve(IReadOnlyList<Node3D> targets, Vector3 origin, Action<Node3D> afterContact = null, float damageShare = 1f)
-	{
-		AttackStats hit = CastHit.Scaled(damageShare);
-		Node caster = IsInstanceValid(Cast.Caster) ? Cast.Caster : null;
-		DamageContext raw = new()
-		{
-			ExecutionId = new AttackIdentity(CasterId, ++_sequence),
-			Parent = Cast.Parent,
-			SourceNode = _source ?? this,
-			OwnerNode = caster,
-			Faction = CasterFaction,
-			Random = Cast.Random,
-			DefenseTraits = AttackDefenseTraits.Guardable,
-			DeliveryKind = DamageDeliveryKind.AreaImpact,
-			IsLingering = true,
-			Element = Definition.Element
-		};
-		Effect[] effects = _profile?.ResolveEffects(Definition) ?? Definition.Effects ?? [];
-		var payload = SpellContactDefinition.PayloadAt(effects, new SpellPower(Level, CastHit, EffectScale: EffectScale));
-		var contact = payload.Carry(raw);
-		AreaSpellTargets.Resolve(targets, Cast.World, origin, Cast.Facing, contact, hit, _isActive, afterContact);
-	}
 
 	/// <summary>Spawns a pooled world-owned circular standing-ground field at <paramref name="position"/>.</summary>
 	public static LingeringAreaField SpawnStandingGround(Node3D caster, Node owner, in AreaCastLifecycle.Cast cast,
@@ -298,7 +237,7 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 		visual.ResetPhysicsInterpolation();
 		visual.SetVisibility(visibility);
 		AttackStats resolvedHit = power.ResolveDamage(definition.DamageScaleAt(power.Level));
-		field.ConfigureStandingGround(owner, cast, definition, profile, resolvedHit, power.Level, power.EffectScale, position, boundingRadius,
+		field.ConfigureStandingGround(cast, definition, profile, resolvedHit, power.Level, power.EffectScale, position, boundingRadius,
 			profile.DurationAt(power.Level), visual, visibility);
 		return field;
 	}
@@ -375,12 +314,13 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 			Visual.QueueFree();
 		}
 		Visual = null;
-		_source = null;
+		Cast = default;
 		Definition = null;
 		_profile = null;
 		Visibility = null;
+		_candidates.Clear();
+		_previous.Clear();
 		_nextStatusTick.Clear();
-		_sharedNextTick.Clear();
 	}
 
 	public void End()
