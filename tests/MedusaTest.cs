@@ -20,8 +20,8 @@ public partial class MedusaTest
 		using var scope = runner;
 		var hero = harness.Player;
 		var medusa = TestFactories.SpawnHarnessMonster(harness, MedusaScene, 3.5f);
-		var petrified = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/petrified.tres");
 		var poisoned = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
+		var petrified = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/petrified.tres");
 		var goo = new StateEffect
 		{
 			State = ActorState.Stunned, Seconds = 1.6f,
@@ -43,6 +43,8 @@ public partial class MedusaTest
 		hero.MovementComponent.SetLookAtDirection(Vector3.Right);
 		hero.MovementComponent.SetInputDirection(Vector3.Right);
 
+		// The gaze alone never poisons. A summoned snake can apply venom on its first bite.
+		AssertBool(hero.BuffController.HasCondition(poisoned)).IsFalse();
 		var serpent = snakes[0];
 		TestFactories.PlaceAt(serpent, hero.GlobalPosition + Vector3.Left);
 		serpent.MovementComponent.SetLookAtDirection(Vector3.Right);
@@ -51,7 +53,6 @@ public partial class MedusaTest
 		serpent.EnemyBehaviorComponent.AIEnabled = true;
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < health, 1.5f);
 		AssertBool(hero.BuffController.HasCondition(petrified)).IsTrue();
-		AssertBool(hero.BuffController.HasCondition(poisoned)).IsFalse();
 		// Held, the hero never turns; a bite's push may still move it, as it moves any held actor.
 		AssertBool((-hero.GlobalBasis.Z).IsEqualApprox(Vector3.Forward)).IsTrue();
 
@@ -75,6 +76,7 @@ public partial class MedusaTest
 		using var scope = runner;
 		var hero = harness.Player;
 		var medusa = TestFactories.SpawnHarnessMonster(harness, MedusaScene, 4);
+		var poisoned = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
 		var petrified = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/petrified.tres");
 		hero.MovementComponent.SetLookAtDirection(Vector3.Forward);
 		medusa.MovementComponent.SetLookAtDirection(Vector3.Back);
@@ -86,6 +88,10 @@ public partial class MedusaTest
 		var cue = medusa.AttackController.Cue;
 		AssertBool(cue.IsVisibleInTree()).IsTrue();
 		AssertBool(cue.Texture.ResourcePath.EndsWith("/gaze.svg")).IsTrue();
+		medusa.Invisible = true;
+		AssertBool(cue.IsVisibleInTree()).IsFalse();
+		medusa.Invisibility.SetInvisible(false, immediate: true);
+		AssertBool(cue.IsVisibleInTree()).IsTrue();
 		hero.MovementComponent.SetLookAtDirection(Vector3.Back);
 		await TestFactories.AwaitPhysicsUntil(runner, () => !medusa.AttackController.IsAttacking);
 		AssertBool(hero.BuffController.HasCondition(petrified)).IsFalse();

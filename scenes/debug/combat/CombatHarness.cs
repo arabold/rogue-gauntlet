@@ -78,6 +78,9 @@ public partial class CombatHarness : CanvasLayer
 				_commands = _commands.OrderBy(c => c.Frame).ToArray();
 				// The input controller keeps running so scripted presses use the real buffer and recovery cancels.
 				Player.InputComponent.DeviceEnabled = false;
+				// Scripted combat scenarios exercise real survival and mana limits rather than interactive playtest defaults.
+				Hero.Invulnerable = false;
+				Hero.UnlimitedMana = false;
 			}
 		}
 		// The hero and spawned monsters (which seed from the world) take the harness seed, so a run replays.

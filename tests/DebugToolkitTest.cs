@@ -350,4 +350,46 @@ public class DebugToolkitTest
 			GameSession.Instance?.ClearSession();
 		}
 	}
+
+	[TestCase]
+	public async Task HeroToolTogglesInvulnerabilityAndUnlimitedManaWithHarnessDefaultsOnly()
+	{
+		using (var runner = TestFactories.LoadCombatHarness(keepHeroDebugDefaults: true))
+		{
+			var harness = await TestFactories.SettleCombatHarness(runner);
+			var hero = harness.Hero;
+			var player = harness.Player;
+			AssertBool(hero.Invulnerable).IsTrue();
+			AssertBool(hero.UnlimitedMana).IsTrue();
+			AssertBool(player.HurtBoxComponent.Invulnerable).IsTrue();
+			AssertBool(player.ManaComponent.Unlimited).IsTrue();
+
+			player.ManaComponent.SetMana(5, 50);
+			AssertBool(player.ManaComponent.TrySpend(200)).IsTrue();
+			AssertFloat(player.ManaComponent.CurrentMana).IsEqual(5);
+			var hit = new DamageContext { Amount = 10, Faction = DamageSourceFlags.Enemy, DeliveryKind = DamageDeliveryKind.DirectMelee, IncomingDirection = Vector3.Forward };
+			AssertObject(player.HurtBoxComponent.ResolveDamage(in hit).Outcome).IsEqual(DamageOutcome.Invulnerable);
+			AssertFloat(player.HealthComponent.CurrentHealth).IsEqual(player.HealthComponent.MaxHealth);
+
+			TestFactories.Press(hero.Popup, "Invulnerable");
+			TestFactories.Press(hero.Popup, "Unlimited mana");
+			AssertBool(hero.Invulnerable).IsFalse();
+			AssertBool(hero.UnlimitedMana).IsFalse();
+			AssertBool(player.ManaComponent.TrySpend(200)).IsFalse();
+			AssertObject(player.HurtBoxComponent.ResolveDamage(in hit).Outcome).IsEqual(DamageOutcome.Damaged);
+			AssertFloat(player.HealthComponent.CurrentHealth).IsLess(player.HealthComponent.MaxHealth);
+		}
+
+		using (var gameRunner = TestFactories.LoadScene("res://scenes/main/main.tscn"))
+		{
+			await TestFactories.AwaitPhysicsFrames(gameRunner, 5);
+			var scene = gameRunner.Scene();
+			var hero = TestFactories.Tool<HeroTool>(scene);
+			var player = scene.GetTree().GetNodesInGroup("player").OfType<Player>().Single();
+			AssertBool(hero.Invulnerable).IsFalse();
+			AssertBool(hero.UnlimitedMana).IsFalse();
+			AssertBool(player.HurtBoxComponent.Invulnerable).IsFalse();
+			AssertBool(player.ManaComponent.Unlimited).IsFalse();
+		}
+	}
 }

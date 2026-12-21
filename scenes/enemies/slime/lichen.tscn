@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/surface_marks/slime_mark.tscn" id="slime_mark"]
+[ext_resource type="Script" path="res://scenes/effects/surface_marks/TrailMarksComponent.cs" id="trail_script"]
 [ext_resource type="PackedScene" uid="uid://60kuy55svbg1" path="res://scenes/enemies/slime/acid_blob.tscn" id="blob"]
 [ext_resource type="Resource" path="res://scenes/enemies/slime/lichen_definition.tres" id="definition"]
 [ext_resource type="Texture2D" path="res://assets/custom-monsters/slime/lichen_palette.png" id="palette"]
@@ -16,5 +18,13 @@ transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
 [node name="AcidBlobBody" parent="Pivot/Model/AcidBlobRig/Skeleton3D" index="0"]
 material_override = SubResource("lichen_palette")
+
+[node name="AcidTrail" parent="."]
+Enabled = false
+
+[node name="SlimeTrail" type="Node3D" parent="." node_paths=PackedStringArray("Movement")]
+script = ExtResource("trail_script")
+Movement = NodePath("../MovementComponent")
+MarkScene = ExtResource("slime_mark")
 
 [editable path="Pivot/Model"]

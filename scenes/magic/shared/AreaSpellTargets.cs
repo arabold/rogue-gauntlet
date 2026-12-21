@@ -23,28 +23,47 @@ public static class AreaSpellTargets
 
 	private static readonly Comparison<Node3D> ByNodePath = (a, b) => string.CompareOrdinal(a.GetPath().ToString(), b.GetPath().ToString());
 
+	/// <summary>Whether a ground-borne contact skips <paramref name="target"/> because it flies (<see cref="NavigationLayer.Air"/>).</summary>
+	public static bool IsGroundExcluded(Node3D target, bool groundBorne) => groundBorne && target is EnemyBase { IsFlying: true };
+
 	/// <summary>
 	/// Living actors on the other side from <paramref name="caster"/> (<see cref="CombatAllegiance"/>) whose body edge lies
 	/// within <paramref name="radius"/> of <paramref name="origin"/>, in node-path order, skipping <paramref name="exclude"/>;
 	/// null for a caster on neither side.
 	/// </summary>
-	public static Node3D[] Capture(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, HashSet<Node3D> exclude = null)
+	public static Node3D[] Capture(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, HashSet<Node3D> exclude = null,
+		bool groundBorne = false)
 	{
 		if (!CombatAllegiance.IsPlayerAllied(caster) && !CombatAllegiance.IsMonsterHostile(caster)) return null;
 		var results = new List<Node3D>();
-		CaptureInto(owner, caster, origin, radius, world, results, exclude);
+		CaptureInto(owner, caster, origin, radius, world, results, exclude, groundBorne);
 		return [.. results];
 	}
 
 	/// <summary><see cref="Capture"/> into a list the caller reuses, for a field that captures every tick.</summary>
 	public static void CaptureInto(Node owner, Node3D caster, Vector3 origin, float radius, World3D world, List<Node3D> results,
-		HashSet<Node3D> exclude = null)
+		HashSet<Node3D> exclude = null, bool groundBorne = false)
 	{
 		CombatAllegiance.CollectHostileCandidates(owner?.GetTree(), caster, results);
+		FilterCaptured(origin, radius, world, results, exclude, groundBorne);
+	}
+
+	/// <summary>Side-captured overload of <see cref="CaptureInto"/> for world-owned fields that may outlive their caster.</summary>
+	public static void CaptureInto(Node owner, bool playerAllied, Vector3 origin, float radius, World3D world, List<Node3D> results,
+		Node excluded = null, bool groundBorne = false)
+	{
+		CombatAllegiance.CollectHostileCandidates(owner?.GetTree(), playerAllied, results, excluded);
+		FilterCaptured(origin, radius, world, results, null, groundBorne);
+	}
+
+	private static void FilterCaptured(Vector3 origin, float radius, World3D world, List<Node3D> results,
+		HashSet<Node3D> exclude, bool groundBorne)
+	{
 		for (int i = results.Count - 1; i >= 0; i--)
 		{
 			var target = results[i];
-			if (exclude?.Contains(target) == true || target is not ICombatDamageable || !AttackController.IsLivingTarget(target)
+			if (exclude?.Contains(target) == true || IsGroundExcluded(target, groundBorne)
+				|| target is not ICombatDamageable || !AttackController.IsLivingTarget(target)
 				|| target.GetWorld3D() != world || !Reaches(target, origin, radius))
 				results.RemoveAt(i);
 		}

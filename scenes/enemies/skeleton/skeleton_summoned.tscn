@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://scenes/enemies/skeleton/skeleton_summoned_definition.tres" id="definition"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/skeleton/skeleton_minion.tscn" id="minion"]
+
+[node name="SummonedSkeleton" instance=ExtResource("minion")]
+Definition = ExtResource("definition")
+
+[node name="DeathComponent" parent="."]
+RewardsEnabled = false
+Delay = 1.5
+FadeDuration = 0.5

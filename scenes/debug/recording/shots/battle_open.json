@@ -29,7 +29,7 @@
    "at": 0,
    "do": "give",
    "path": "res://scenes/items/weapons/staff_rune.tres",
-   "crystal": "res://scenes/items/crystals/crystal_fire_nova.tres"
+   "crystal": "res://scenes/items/crystals/crystal_fireball.tres"
   },
   {
    "at": 0.2,

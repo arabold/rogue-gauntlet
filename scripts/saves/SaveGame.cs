@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 184;
+	public const int CurrentVersion = 189;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -94,15 +94,6 @@ public sealed class PlayerSaveData
 	public InventorySaveData Inventory { get; set; } = new();
 	public PlayerActionSaveData Actions { get; set; } = new();
 	public List<ActiveBuffSaveData> Buffs { get; set; } = [];
-	/// <summary>
-	/// Item instance ID of the equipped spell weapon owning the active ward, or empty without one.
-	/// </summary>
-	public string WardSourceItemInstanceId { get; set; } = string.Empty;
-	/// <summary>
-	/// Remaining capacity of the equipped spell weapon's active ward, or 0 without one. The weapon restores the spell
-	/// and its level, so the capacity is the only state the ward adds.
-	/// </summary>
-	public float WardCapacity { get; set; }
 }
 
 /// <summary>One lasting effect's activation on the player: its kind and settings, its look, its clock and its source.</summary>
@@ -195,7 +186,7 @@ public sealed class ItemEntrySaveData
 	public FoodItemSaveData Food { get; set; }
 	public int Quantity { get; set; }
 
-	// Exact equipment state. Non-equipment records leave quality at -1 and scale at 0.
+	// Quality state: EquipableItem and SpellCrystal (IQualityItem) records persist Quality; non-quality items leave it at -1.
 	public int Quality { get; set; } = -1;
 	public string QualityAdjective { get; set; } = string.Empty;
 	public bool AttributesKnown { get; set; } = true;
@@ -211,6 +202,8 @@ public sealed class ItemEntrySaveData
 	public List<RolledAffixSaveData> Affixes { get; set; } = [];
 	/// <summary>The crystal definition a wand or staff holds; empty for other items.</summary>
 	public string CrystalPath { get; set; } = string.Empty;
+	/// <summary>Rarity of the socketed crystal on a wand or staff.</summary>
+	public int CrystalQuality { get; set; } = (int)ItemQuality.Normal;
 }
 
 public sealed class RolledAffixSaveData

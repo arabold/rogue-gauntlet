@@ -31,13 +31,47 @@ public partial class HeroTool : DebugTool
 	/// </summary>
 	[Export] public LastingEffect[] StatusEffects { get; set; } = [];
 
-	private int _lootMagnetId, _upgradeId;
+	/// <summary>Hero takes incoming contacts without losing health or poise.</summary>
+	[Export]
+	public bool Invulnerable
+	{
+		get => Menu?.Player?.HurtBoxComponent?.Invulnerable ?? _invulnerable;
+		set
+		{
+			_invulnerable = value;
+			if (Menu?.Player?.HurtBoxComponent is { } hurtBox) hurtBox.Invulnerable = value;
+		}
+	}
+
+	/// <summary>Hero spells cast without checking or spending mana.</summary>
+	[Export]
+	public bool UnlimitedMana
+	{
+		get => Menu?.Player?.ManaComponent?.Unlimited ?? _unlimitedMana;
+		set
+		{
+			_unlimitedMana = value;
+			if (Menu?.Player?.ManaComponent is { } mana) mana.Unlimited = value;
+		}
+	}
+
+	private bool _invulnerable, _unlimitedMana;
+	private int _lootMagnetId, _upgradeId, _invulnerableId, _unlimitedManaId;
 	private PopupMenu _statusMenu;
+
+	protected internal override void OnAttached()
+	{
+		if (Menu?.Player is not { } player) return;
+		if (_invulnerable && player.HurtBoxComponent is { } hurtBox) hurtBox.Invulnerable = true;
+		if (_unlimitedMana && player.ManaComponent is { } mana) mana.Unlimited = true;
+	}
 
 	protected override void BuildMenu(PopupMenu menu)
 	{
 		AddAction(menu, "Restore health", Reset);
 		AddAction(menu, "Kill player", Kill);
+		_invulnerableId = AddToggle(menu, "Invulnerable", () => Invulnerable, enabled => Invulnerable = enabled);
+		_unlimitedManaId = AddToggle(menu, "Unlimited mana", () => UnlimitedMana, enabled => UnlimitedMana = enabled);
 		_lootMagnetId = AddToggle(menu, "Loot magnet", () => Menu?.Player?.InventoryController.AttractsLoot ?? false, SetLootMagnet);
 		menu.AddSeparator();
 		_upgradeId = AddAction(menu, "Upgrade to match floor", () => UpgradeToMatchFloor());
@@ -57,6 +91,8 @@ public partial class HeroTool : DebugTool
 	protected override void OnRefresh()
 	{
 		bool noPlayer = Menu?.Player == null;
+		SetDisabled(Popup, _invulnerableId, noPlayer);
+		SetDisabled(Popup, _unlimitedManaId, noPlayer);
 		SetDisabled(Popup, _lootMagnetId, noPlayer);
 		SetDisabled(Popup, _upgradeId, noPlayer || Menu.DebugWorld?.Place == null || ExpectedHero == null || CreationPolicy == null);
 		if (_statusMenu == null) return;

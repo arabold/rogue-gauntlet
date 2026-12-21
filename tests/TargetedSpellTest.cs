@@ -10,8 +10,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Targeted deliveries preserve owner selection and delayed-hit cancellation, strike one monster directly and splash the
-/// rest, and reach to the body's edge. Cases cover the delivery kinds whose code paths differ; Rockfall and Brimstone share
-/// the strike path and differ only in their falling visual.
+/// rest, reach to the body's edge, scale secondary fan shots, and keep the Fireball collision scale constant.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class TargetedSpellTest
@@ -21,10 +20,8 @@ public partial class TargetedSpellTest
 	/// full and far away one in full and the other two's splash. Chain Lightning's five hops relay back through the caster
 	/// every other hop: it, the caster, it, the caster, it.
 	/// </summary>
-	[TestCase("Fireball", 3, 3f, 3f)]
-	[TestCase("Fireball", 3, 10f, 2f)]
-	[TestCase("Lightning Orb", 3, 3f, 3f)]
-	[TestCase("Lightning Orb", 3, 10f, 2f)]
+	[TestCase("Fireball", 3, 3f, 2f)]
+	[TestCase("Fireball", 3, 10f, 1.5f)]
 	[TestCase("Chain Lightning", 5, 3f, 3f)]
 	public async Task ALoneMonsterTakesTheFanByItsDistance(string name, int shots, float distance, float fullHits)
 	{
@@ -39,9 +36,37 @@ public partial class TargetedSpellTest
 			.IsEqualApprox(500 - fullHits * TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[2]), .01);
 	}
 
+	/// <summary>Burn ticks and a slowing crater must leave the camera still after impact.</summary>
 	[TestCase("Fireball")]
-	[TestCase("Lightning Orb")]
-	[TestCase("Brimstone")]
+	[TestCase("Tremor")]
+	public async Task OnlyTheImpactShakesTheCamera(string name)
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		var target = await SpawnTarget(runner, new Vector3(0, 0, -2));
+		target.HealthComponent.SetHealth(500, 500);
+		var contacts = new System.Collections.Generic.List<CombatContactFeedback>();
+		target.HurtBoxComponent.ContactResolved += (in CombatContactFeedback contact) =>
+		{
+			if (contact.Damage > 0) contacts.Add(contact);
+		};
+		AssertBool(TestFactories.CastSpell(harness, name, 1)).IsTrue();
+		if (name == "Tremor")
+		{
+			await TestFactories.AwaitPhysicsSeconds(runner, 2f);
+			AssertInt(contacts.Count).IsEqual(1);
+		}
+		else
+		{
+			await TestFactories.AwaitPhysicsUntil(runner, () => contacts.Count >= 3, 2f);
+			AssertInt(contacts.Count).IsGreaterEqual(3);
+		}
+		AssertInt(contacts.Count(hit => hit.CameraImpulse > 0)).IsEqual(1);
+		AssertBool(contacts.Any(hit => hit.CameraImpulse > 0 && hit.Context.DeliveryKind != DamageDeliveryKind.Status
+			&& !hit.Context.IsLingering)).IsTrue();
+	}
+
+	[TestCase("Fireball")]
 	public async Task MovingAwayOrCancelingPreventsDelayedHits(string name)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -95,8 +120,11 @@ public partial class TargetedSpellTest
 
 		AssertBool(TestFactories.CastSpell(harness, "Fireball", 3)).IsTrue();
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
-		float oneStrike = 50 - TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[2]);
-		foreach (var target in targets) AssertFloat(target.HealthComponent.CurrentHealth).IsEqualApprox(oneStrike, .01);
+		float oneStrike = TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[2]);
+		float primary = ((FanDelivery)spell.Definition.Delivery).SecondaryShotDamageScale;
+		AssertFloat(targets[0].HealthComponent.CurrentHealth).IsEqualApprox(50 - oneStrike, .01);
+		AssertFloat(targets[1].HealthComponent.CurrentHealth).IsEqualApprox(50 - oneStrike * primary, .01);
+		AssertFloat(targets[2].HealthComponent.CurrentHealth).IsEqualApprox(50 - oneStrike * primary, .01);
 	}
 
 	/// <summary>
@@ -104,8 +132,6 @@ public partial class TargetedSpellTest
 	/// splash share, which carries no effect. A spell without a stagger wears no poise, not even a weapon's default.
 	/// </summary>
 	[TestCase("Fireball")]
-	[TestCase("Ice Lance")]
-	[TestCase("Lightning Orb")]
 	public async Task TheMonsterStruckTakesTheHitAndTheEffectAndItsNeighbourTheSplash(string name)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
@@ -124,50 +150,46 @@ public partial class TargetedSpellTest
 		AssertFloat(bystander.HurtBoxComponent.Poise.Current).IsEqual(bystander.HurtBoxComponent.Poise.Maximum);
 	}
 
-	/// <summary>
-	/// Petrify turns the monster it strikes to stone for its seconds, under the petrified look and with its hit, and leaves
-	/// the one beside it untouched: one target, no splash.
-	/// </summary>
-	[TestCase]
-	public async Task PetrifyHoldsTheMonsterStruckForItsSecondsAndNoOneBesideIt()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var primary = await SpawnTarget(runner, new Vector3(0, 0, -4), "Primary");
-		var bystander = await SpawnTarget(runner, new Vector3(1.2f, 0, -4), "Bystander");
-		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Petrify");
-		var petrify = spell.Definition.Effects.OfType<StateEffect>().Single();
-
-		AssertBool(TestFactories.CastSpell(harness, "Petrify", 1)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => primary.Frozen);
-		ulong petrified = Engine.GetPhysicsFrames();
-		AssertFloat(primary.HealthComponent.CurrentHealth).IsEqualApprox(50 - TestFactories.SpellAmount(spell.Definition.DamageScaleByLevel[0]), .01);
-		AssertBool(primary.BuffController.HasCondition(petrify.Look)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => !primary.Frozen, petrify.AmountAt(1) + 1);
-		AssertFloat((Engine.GetPhysicsFrames() - petrified) / (float)Engine.PhysicsTicksPerSecond).IsEqualApprox(petrify.AmountAt(1), .05);
-		AssertFloat(bystander.HealthComponent.CurrentHealth).IsEqual(50);
-		AssertBool(bystander.Frozen).IsFalse();
-	}
-
 	/// <summary>A splash reaches to the body's edge: a big monster beside the strike is caught where a smaller one is not.</summary>
 	[TestCase]
 	public async Task ASplashReachesABigMonsterFartherOut()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Lightning Orb");
+		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Fireball");
 		await SpawnTarget(runner, new Vector3(0, 0, -4), "Primary");
-		// Both stand 3 m beside the strike: past a standard body's reach of the 2.2 m splash, within a 1 m body's.
-		var small = await SpawnTarget(runner, new Vector3(-3, 0, -4), "Small");
-		var big = await SpawnTarget(runner, new Vector3(3, 0, -4), "Big");
+		// Both stand 3.1 m beside the strike: past a standard body's reach of the 2.4 m splash, within a 1 m body's.
+		var small = await SpawnTarget(runner, new Vector3(-3.1f, 0, -4), "Small");
+		var big = await SpawnTarget(runner, new Vector3(3.1f, 0, -4), "Big");
 		var body = (CapsuleShape3D)big.BodyShape.Shape.Duplicate();
 		body.Radius = 1;
 		big.BodyShape.Shape = body;
 
-		AssertBool(TestFactories.CastSpell(harness, "Lightning Orb", 1)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Fireball", 1)).IsTrue();
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
 		AssertFloat(small.HealthComponent.CurrentHealth).IsEqual(50);
 		AssertFloat(big.HealthComponent.CurrentHealth).IsLess(50);
+	}
+
+	[TestCase]
+	public async Task FireballKeepsUnitCollisionScaleAndRestoresItsFlamesOnReuse()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner, 5);
+		TestFactories.MovePracticeTargetAway(harness);
+
+		AssertBool(TestFactories.CastSpell(harness, "Fireball", 5)).IsTrue();
+		var shots = runner.Scene().FindChildren("*", "", true, false).OfType<Projectile>().Where(shot => shot.IsPhysicsProcessing()).ToArray();
+		AssertInt(shots.Length).IsEqual(3);
+		foreach (FireballProjectile shot in shots)
+		{
+			AssertBool(shot.Scale.IsEqualApprox(Vector3.One)).IsTrue();
+			var large = shot.Flames.Scale;
+			shot.ConfigureSpellVisual(1);
+			AssertFloat(shot.Flames.Scale.Length()).IsLess(large.Length());
+			shot.ConfigureSpellVisual(5);
+			AssertBool(shot.Flames.Scale.IsEqualApprox(large)).IsTrue();
+		}
 	}
 
 	[TestCase]
@@ -187,55 +209,6 @@ public partial class TargetedSpellTest
 		AssertFloat(third.HealthComponent.CurrentHealth).IsLess(50);
 	}
 
-	[TestCase("Rockfall")]
-	[TestCase("Brimstone")]
-	public async Task FallingStrikesAimOnceAtATargetAndDamageWhenTheyLand(string name)
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var target = await SpawnTarget(runner, new Vector3(2, 0, 0));
-		var spell = TestFactories.GetSpell<TargetedSpell>(harness, name);
-		var hits = new List<(ulong Frame, ulong Tick)>();
-		var impacts = new List<(ulong Frame, ulong Tick)>();
-		target.HurtBoxComponent.DamageResolved += (_, _, _) => hits.Add(Now());
-
-		AssertBool(TestFactories.CastSpell(harness, name, 1)).IsTrue();
-		// Strikes are the non-cosmetic falls; debris never deals damage.
-		var strikes = runner.Scene().FindChildren("*", "", true, false).Select(node => node switch
-		{
-			EarthSpellVisual { Cosmetic: false, Fall: { } fall } earth => (Visual: (Node3D)earth, Fall: fall),
-			FireSpellVisual { Cosmetic: false, Meteor.Fall: { } fall } fire => (fire, fall),
-			_ => default,
-		}).Where(strike => strike.Visual != null).ToArray();
-		int expectedWaves = ((FallingStrikeDelivery)spell.Definition.Delivery).WavesAt(1);
-		AssertInt(strikes.Length).IsEqual(spell.Definition.TargetsByLevel[0] * expectedWaves);
-		// Exactly one strike per wave is aimed at the target; the excess strikes drop at random.
-		AssertInt(strikes.Count(strike => strike.Visual.GlobalPosition.DistanceTo(target.GlobalPosition) < .1f)).IsEqual(expectedWaves);
-
-		// Damage is scheduled on the physics clock from the visual's authored delay and flight time; the visual lands
-		// on its own timeline.
-		foreach (var (_, fall) in strikes) fall.Impact += () => impacts.Add(Now());
-		await TestFactories.AwaitPhysicsUntil(runner, () => impacts.Count == strikes.Length && !spell.IsPhysicsProcessing());
-
-		AssertInt(hits.Count).IsGreater(0);
-		// Strike 0 targeted the monster and lands directly on it.
-		bool inSync = hits[0].Frame == impacts[0].Frame || Math.Abs((long)hits[0].Tick - (long)impacts[0].Tick) <= 1;
-		AssertBool(inSync).OverrideFailureMessage($"strike 0 hit at {hits[0]} but landed at {impacts[0]} (frame, tick)").IsTrue();
-	}
-
-	[TestCase]
-	public async Task MovingMonsterWithinAoETakesDamage()
-	{
-		using var runner = TestFactories.LoadCombatHarness();
-		var harness = await TestFactories.SettleCombatHarness(runner, 5);
-		var target = await SpawnTarget(runner, new Vector3(0, 0, -3));
-		AssertBool(TestFactories.CastSpell(harness, "Brimstone", 1)).IsTrue();
-		await TestFactories.AwaitPhysicsFrames(runner, 3);
-		// Monster moves 1.5m sideways while the meteor is in flight; still within the 2.5m impact blast.
-		target.GlobalPosition = new Vector3(1.5f, 0, -3);
-		await TestFactories.AwaitPhysicsUntil(runner, () => target.HealthComponent.CurrentHealth < 50);
-	}
-
 	[TestCase]
 	public async Task SpellsTargetThePracticeTarget()
 	{
@@ -248,8 +221,9 @@ public partial class TargetedSpellTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => health.CurrentHealth < before);
 	}
 
-	[TestCase]
-	public async Task ShotsWithoutATargetFlyAFixedFanAhead()
+	[TestCase(2, 2)]
+	[TestCase(5, 3)]
+	public async Task FireballsWithoutATargetLaunchInSequenceAlongAFixedFan(int level, int count)
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
@@ -257,11 +231,24 @@ public partial class TargetedSpellTest
 		harness.Player.MovementComponent.SetPhysicsProcess(false);
 		TestFactories.MovePracticeTargetAway(harness);
 		Vector3 ahead = (-harness.Player.GlobalBasis.Z with { Y = 0 }).Normalized();
-		var spell = WithShotsAtLevelThree(harness, "Fireball", 3);
+		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Fireball");
 
-		AssertBool(TestFactories.CastSpell(harness, "Fireball", 3)).IsTrue();
+		AssertBool(TestFactories.CastSpell(harness, "Fireball", level)).IsTrue();
 		var shots = runner.Scene().FindChildren("*", "", true, false).OfType<Projectile>().Where(shot => shot.IsPhysicsProcessing()).ToArray();
-		AssertInt(shots.Length).IsEqual(3);
+		AssertInt(shots.Length).IsEqual(count);
+		Vector3 origin = shots[0].GlobalPosition;
+		AssertInt(shots.Count(shot => shot.Visible)).IsEqual(1);
+		await TestFactories.AwaitPhysicsUntil(runner, () => shots.All(shot => shot.Visible));
+		await TestFactories.AwaitPhysicsFrames(runner, 1);
+		// Once the last shot is moving, each preceding shot should still have its head start.
+		float previous = float.PositiveInfinity;
+		foreach (var shot in shots)
+		{
+			float distance = shot.GlobalPosition.DistanceTo(origin);
+			AssertFloat(distance).IsGreater(0);
+			AssertFloat(distance).IsLess(previous);
+			previous = distance;
+		}
 		// The first flies straight ahead so directional casting works with no targets; the rest fan out a spacing apart
 		// on alternate sides.
 		float spacing = ((FanDelivery)spell.Definition.Delivery).ScatterSpacing;

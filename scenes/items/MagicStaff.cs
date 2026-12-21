@@ -15,6 +15,8 @@ public partial class MagicStaff : RangedWeapon
 	/// path. A wand or staff is never empty: socketing swaps crystals.
 	/// </summary>
 	[Export] public SpellCrystal Crystal { get; set => SetValue(ref field, value); }
+	/// <summary>Rarity of the socketed crystal (<see cref="ItemQuality.Normal"/> on fresh drops).</summary>
+	[Export] public ItemQuality CrystalQuality { get; set => SetValue(ref field, value); } = ItemQuality.Normal;
 	/// <summary>The crystals a random drop may hold, drawn as the floor drops them.</summary>
 	[Export] public LootPool Crystals { get; protected set => SetValue(ref field, value); }
 	/// <summary>The missile of each element.</summary>
@@ -26,7 +28,10 @@ public partial class MagicStaff : RangedWeapon
 		SecondaryPerformDuration = .36f;
 	}
 
-	/// <summary>The spell it casts: its crystal's.</summary>
+	private static readonly float[] CrystalResistanceByTier = [0f, 0.05f, 0.10f, 0.15f, 0.20f];
+
+	/// <summary>Spell power multiplier granted by the socketed crystal's rarity.</summary>
+	public float CrystalPowerScale => SpellCrystal.PowerScale(CrystalQuality);
 	public SpellDefinition BoundSpell => Crystal?.Spell;
 
 	/// <summary>The bound spell's level: the base item's tier, so deeper weapons carry stronger spells.</summary>
@@ -39,20 +44,30 @@ public partial class MagicStaff : RangedWeapon
 	public override bool Accepts(Item load) => load is SpellCrystal crystal && CanBind(crystal.Spell);
 
 	/// <summary>
-	/// Casts <paramref name="crystal"/>'s spell from now on. A cursed crystal's curse passes into the weapon, known at
-	/// once, so the weapon can no longer be put down or take another crystal until the curse is lifted.
+	/// Casts <paramref name="crystal"/>'s spell from now on at <paramref name="crystal"/>'s quality. A cursed crystal's
+	/// curse passes into the weapon, known at once, so the weapon can no longer be put down or take another crystal
+	/// until the curse is lifted.
 	/// </summary>
 	public void Socket(SpellCrystal crystal)
 	{
 		Crystal = crystal.Definition;
+		CrystalQuality = crystal.Quality;
 		if (!crystal.IsCursed) return;
 		CursePenalty = crystal.CursePenalty;
 		RevealCurseStatus();
 	}
 
+	/// <summary>Creates a pack crystal matching the socketed spell and quality, marked uncursed once safely ejected.</summary>
+	public SpellCrystal CreateEjectedCrystal()
+	{
+		var ejected = (SpellCrystal)ItemFactory.CopyDefinition(Crystal);
+		ejected.Quality = CrystalQuality;
+		ejected.CurseStatusKnown = true;
+		return ejected;
+	}
+
 	public override string LoadName => "Crystal";
 
-	public override IIdentifiable HiddenType => Crystal;
 	public override Texture2D EffectIcon => BoundSpell?.Badge;
 	public override Color EffectIconTint => GamePalette.Element(BoundSpell?.Element ?? DamageElement.None);
 	/// <summary>A wand's or staff's element is its spell's: no elemental damage family.</summary>
@@ -62,11 +77,23 @@ public partial class MagicStaff : RangedWeapon
 	public override AttackDefinition PrimaryAttackDefinition => BoundSpell != null ? Missiles?.For(BoundSpell.Element) : null;
 
 	/// <summary>
-	/// The spell names the item once known this run, whether or not the weapon itself is identified ("Wand of Fireball");
-	/// until then only its element shows ("Wand of Unknown Fire Magic").
+	/// Wielding a socketed elemental crystal passively resists its element by 0 / 5 / 10 / 15 / 20% across Tiers 1–5
+	/// (matching the armor material rule).
 	/// </summary>
-	protected override string IdentityTail(IdentificationService service) => BoundSpell == null ? null
-		: ItemIdentity.IsSpellKnown(this, service) ? BoundSpell.ItemTitle : SpellCrystal.UnknownSpellTitle(BoundSpell.Element);
+	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()
+	{
+		foreach (StatModifier modifier in base.BuildIntrinsicModifiers())
+			yield return modifier;
+		if (BoundSpell != null && ResistanceRules.Stat(BoundSpell.Element) is { } stat)
+		{
+			float bonus = CrystalResistanceByTier[Mathf.Clamp(Tier - 1, 0, CrystalResistanceByTier.Length - 1)];
+			if (bonus > 0f)
+				yield return new StatModifier { Stat = stat, Op = ModifierOp.Flat, Value = bonus };
+		}
+	}
+
+	/// <summary>The spell names the weapon at all times ("Wand of Fireball").</summary>
+	protected override string IdentityTail(IdentificationService service) => BoundSpell?.ItemTitle;
 
 	/// <summary>Draws a crystal it can cast among those that drop at <paramref name="place"/>, by their weights there.</summary>
 	protected internal override void RollIntrinsic(FloorPlace place, RandomNumberGenerator rng)

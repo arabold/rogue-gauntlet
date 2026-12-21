@@ -33,7 +33,7 @@ public enum ValidSlots
 
 [Tool]
 [GlobalClass]
-public partial class EquipableItem : BuffedItem, ICursable
+public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 {
 	/// <summary>
 	/// Type of this item
@@ -141,12 +141,7 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// The lowercase quality word that leads unidentified names: the Poor or Superior adjective, "magic" or "rare"; "" for
 	/// Normal.
 	/// </summary>
-	public string QualityWord => Quality switch
-	{
-		ItemQuality.Magic => "magic",
-		ItemQuality.Rare => "rare",
-		_ => QualityAdjective,
-	};
+	public string QualityWord => Quality.Word() ?? QualityAdjective;
 
 	/// <summary>
 	/// The stats the item grants once identified: its intrinsic stats, then its rolled affixes as it grants them

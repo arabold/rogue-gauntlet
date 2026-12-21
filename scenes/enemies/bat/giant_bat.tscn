@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://lsjnvvah3srb" path="res://assets/custom-monsters/bat/giant_bat.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/bat/giant_bat_animation.tres" id="attack_animation_profile"]
-[ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/bat/giant_bat_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/bat/giant_bat_definition.tres" id="definition"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
@@ -100,10 +99,9 @@ height = 1.7
 [sub_resource type="SphereShape3D" id="sphere_body"]
 radius = 0.4
 
-[node name="GiantBat" node_paths=PackedStringArray("DashComponent") instance=ExtResource("1_base")]
+[node name="GiantBat" instance=ExtResource("1_base")]
 collision_mask = 87
 Definition = ExtResource("definition")
-DashComponent = NodePath("DashComponent")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
@@ -130,6 +128,9 @@ shape = SubResource("sphere_body")
 [node name="CombatAnimationComponent" parent="."]
 Profile = ExtResource("attack_animation_profile")
 
+[node name="AttackController" parent="." node_paths=PackedStringArray("Movement")]
+Movement = NodePath("../MovementComponent")
+
 [node name="ActorActionGateComponent" parent="."]
 AnimationProfile = ExtResource("defense_animation")
 
@@ -147,13 +148,6 @@ NaturalLocomotionSpeed = 4.0
 [node name="MovementEffectsComponent" parent="."]
 Enabled = false
 Profile = ExtResource("movement_profile")
-
-[node name="DashComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
-script = ExtResource("dash_script")
-Actor = NodePath("..")
-MovementComponent = NodePath("../MovementComponent")
-ActionGate = NodePath("../ActorActionGateComponent")
-AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [editable path="Pivot/Model"]
 [editable path="EnemyBehaviorComponent"]

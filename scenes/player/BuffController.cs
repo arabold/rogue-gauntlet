@@ -115,8 +115,9 @@ public partial class BuffController : Node
 	/// </summary>
 	public BuffApplication ApplyBuff(LastingEffect effect, in EffectContext context = default)
 	{
-		if (effect?.IsValid != true || Target == null || !effect.CanApplyTo(Target)
-			|| context.Level < 0) return BuffApplication.Rejected;
+		if (effect?.IsValid != true || Target == null || !effect.ActsAt(context.Level) || !effect.CanApplyTo(Target)
+			|| context.Level < 0 || (effect.AmountByLevel is { Length: > 0 } && effect.AmountFor(in context) <= 0f))
+			return BuffApplication.Rejected;
 		var look = effect.Look;
 		if (look != null && TimedActivationOf(look) is { } existing)
 		{

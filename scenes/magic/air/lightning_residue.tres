@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WorldEffectDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/magic/air/lightning_residue.tscn" id="scene"]
+[ext_resource type="Script" uid="uid://djcqnvoboj80v" path="res://scenes/effects/world/WorldEffectDefinition.cs" id="script"]
+
+[resource]
+resource_name = "Lightning residue"
+script = ExtResource("script")
+Id = &"lightning_residue"
+Scene = ExtResource("scene")

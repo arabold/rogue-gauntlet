@@ -14,6 +14,8 @@ public partial class ActiveBuff : Node
 	public double TickProgress => _tickAccumulator;
 	/// <summary>The hit that set it, before armor; a burn deals its share of it (<see cref="HealthOverTime.HitShare"/>). 0 for none.</summary>
 	public float Hit { get; private set; }
+	/// <summary>Level that applied the current effect, used by its appearance. Untiered effects use the base look.</summary>
+	public int Level { get; private set; }
 	/// <summary>Who set it, credited with its ticks while it lives; null for none (a potion, a restored save).</summary>
 	public Node Origin { get; private set; }
 	/// <summary>The faction its ticks strike as: the setter's, the environment's for none.</summary>
@@ -77,6 +79,7 @@ public partial class ActiveBuff : Node
 	private void Take(in EffectContext context)
 	{
 		Hit = context.Hit;
+		Level = context.Level;
 		Origin = context.Origin;
 		Faction = context.Faction != DamageSourceFlags.None ? context.Faction : DamageSourceFlags.Environment;
 	}

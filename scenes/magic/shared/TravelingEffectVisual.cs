@@ -25,6 +25,7 @@ public partial class TravelingEffectVisual : Node3D
 		_flightTime = Mathf.Max(.08f, origin.DistanceTo(destination) / Mathf.Max(Speed, .01f));
 		Timeline.Duration = _flightTime + .32f;
 		Timeline.FadeOutStart = _flightTime / Timeline.Duration;
+		Timeline.SetLightMultiplier(level <= 1 ? 1f : 1f + 0.12f * (Mathf.Clamp(level, 1, SpellLevels.Max) - 1));
 		Core.Scale = Vector3.One * _size;
 		if (Shell != null) Shell.Scale = Core.Scale;
 		foreach (var trail in Trails) trail.Width *= _size;

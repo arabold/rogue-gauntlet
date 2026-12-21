@@ -184,8 +184,8 @@ public partial class ItemSlotPanel : PanelContainer
 			_equipped.Visible = IsEquipped;
 
 			// The quality is never secret, so unidentified items tint too; only Magic and Rare stand out.
-			_colorRect.Color = Slot.Item is EquipableItem { Quality: >= ItemQuality.Magic } equipment
-				? GamePalette.Quality(equipment.Quality) with { A = QualityTintAlpha }
+			_colorRect.Color = Slot.Item is IQualityItem { Quality: >= ItemQuality.Magic } qualityItem
+				? GamePalette.Quality(qualityItem.Quality) with { A = QualityTintAlpha }
 				: DefaultColor;
 		}
 		else

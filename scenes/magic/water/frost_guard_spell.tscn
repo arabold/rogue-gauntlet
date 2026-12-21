@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://ccgdm3lwlwixo"]
-
-[ext_resource type="PackedScene" uid="uid://y1es010fei60" path="res://scenes/magic/shared/magic_guard_spell.tscn" id="base"]
-[ext_resource type="Resource" uid="uid://bvhe2da4y7trc" path="res://scenes/magic/water/frost_guard_combat.tres" id="definition"]
-[ext_resource type="PackedScene" uid="uid://uv6ltcvs1bjo" path="res://scenes/magic/water/frost_guard.tscn" id="visual"]
-
-[node name="FrostGuardSpell" instance=ExtResource("base")]
-Definition = ExtResource("definition")
-VisualScene = ExtResource("visual")

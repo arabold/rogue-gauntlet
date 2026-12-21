@@ -17,6 +17,13 @@ Clip = &"Lob"
 ContactStart = 0.5
 ContactEnd = 0.5
 
+[sub_resource type="Resource" id="divide"]
+script = ExtResource("binding")
+Style = &"cube.divide"
+Clip = &"Idle"
+ContactStart = 0.45
+ContactEnd = 0.55
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("engulf"), SubResource("lob")]
+Bindings = [SubResource("engulf"), SubResource("lob"), SubResource("divide")]

@@ -8,7 +8,7 @@ public static class EffectIconDisplay
 	/// any spell it carries. Gear keeps a badge of its own rolled stats hidden until those are known.
 	/// </summary>
 	public static (Texture2D Texture, Color Tint) Resolve(Item item) =>
-		item != null && ItemIdentity.IsTypeKnown(item) && ItemIdentity.IsSpellKnown(item) && item.EffectIcon is { } icon
+		item != null && ItemIdentity.IsTypeKnown(item) && item.EffectIcon is { } icon
 			? (icon, item.EffectIconTint) : (null, Colors.White);
 
 	/// <summary>Clear both texture and tint on reassignment.</summary>

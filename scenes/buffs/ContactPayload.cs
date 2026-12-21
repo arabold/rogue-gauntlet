@@ -5,7 +5,7 @@ using System.Linq;
 /// own amount): a blow's, a bolt's, a trap's or a spell's. It rides on the contact, so every delivery applies its entries
 /// alike once damage lands (<see cref="Carry"/>).
 /// </summary>
-public readonly record struct ContactPayload(Effect[] Effects, int Level = 0)
+public readonly record struct ContactPayload(Effect[] Effects, int Level = 0, float EffectScale = 1f)
 {
 	public bool IsEmpty => Effects is not { Length: > 0 };
 
@@ -18,7 +18,8 @@ public readonly record struct ContactPayload(Effect[] Effects, int Level = 0)
 		if (IsEmpty) return contact;
 		var carried = contact with { Payload = this };
 		foreach (var effect in Effects)
-			if (effect is { RidesHit: true } && effect.Rolls(contact.Random)) carried = effect.Carry(carried, Level);
+			if (effect is { RidesHit: true } && effect.ActsAt(Level) && effect.Rolls(contact.Random))
+				carried = effect.Carry(carried, Level, EffectScale);
 		return carried;
 	}
 
@@ -27,5 +28,5 @@ public readonly record struct ContactPayload(Effect[] Effects, int Level = 0)
 	/// <paramref name="hits"/> times on one monster; null for none.
 	/// </summary>
 	public string Describe(AttackStats hit = default, int hits = 1) =>
-		Effect.DescribeAll(Effects, Level, hit, hits).ToArray() is { Length: > 0 } lines ? string.Join(". ", lines) : null;
+		Effect.DescribeAll(Effects, Level, hit, hits, EffectScale).ToArray() is { Length: > 0 } lines ? string.Join(". ", lines) : null;
 }

@@ -7,7 +7,6 @@
 [ext_resource type="Resource" uid="uid://d2cilbyfmuv7f" path="res://scenes/effects/combat/impact_surface_profiles/bone.tres" id="bone"]
 [ext_resource type="Resource" uid="uid://c2noek64mdu6q" path="res://scenes/combat/definitions/creature_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_definition.tres" id="definition"]
-[ext_resource type="Script" uid="uid://dumvd87nc161o" path="res://scenes/components/DrainComponent.cs" id="drain_script"]
 [ext_resource type="AnimationNodeStateMachine" uid="uid://ydm3g8vmq6ga" path="res://scenes/enemies/locomotion/hover_locomotion.tres" id="locomotion"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/wraith_poise.tres" id="poise_definition"]
@@ -98,12 +97,6 @@ NaturalLocomotionSpeed = 5.85
 
 [node name="MovementEffectsComponent" parent="."]
 Enabled = false
-
-[node name="DrainComponent" type="Node" parent="." node_paths=PackedStringArray("AttackController", "Health")]
-script = ExtResource("drain_script")
-AttackController = NodePath("../AttackController")
-Health = NodePath("../HealthComponent")
-Share = 0.5
 
 [node name="WorldEffects" parent="."]
 scale = Vector3(1.25, 1.25, 1.25)

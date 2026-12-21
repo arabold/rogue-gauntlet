@@ -31,10 +31,12 @@ public partial class ShopPricingProfile : Resource
 	{
 		bool known = ItemIdentity.IsTypeKnown(item, knowledge);
 		double value = known ? item.Value : UnknownPrice(item);
-		if (item is EquipableItem gear)
+		if (item is IQualityItem qualityItem)
 		{
-			double premium = known && gear.AttributesKnown ? Math.Min(value * MaxAffixPremium, AffixPremium(gear)) : 0;
-			float multiplier = QualityMultipliers.TryGetValue(gear.Quality, out float configured) ? configured : 1f;
+			float multiplier = QualityMultipliers.TryGetValue(qualityItem.Quality, out float configured) ? configured : 1f;
+			double premium = item is EquipableItem gear && known && gear.AttributesKnown
+				? Math.Min(value * MaxAffixPremium, AffixPremium(gear))
+				: 0;
 			value = value * multiplier + premium;
 		}
 		return (int)Math.Clamp(Math.Round(value, MidpointRounding.AwayFromZero), 1, int.MaxValue);

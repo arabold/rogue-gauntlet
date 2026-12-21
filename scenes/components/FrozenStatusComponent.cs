@@ -80,7 +80,17 @@ public partial class FrozenStatusComponent : Node
 	private void Show(HeldStatusProfile hold, bool active, bool immediate = false)
 	{
 		if (hold.Appearance != null && IsInstanceValid(Effects) && Effects.IsInsideTree())
-			Effects.SetSustained(hold, hold.Appearance, active, 0, immediate: immediate);
+			Effects.SetSustained(hold, hold.Appearance, active, 0,
+				active && hold.Condition == Condition ? ConfigureFrost : null, immediate);
+	}
+
+	/// <summary>The activation owns the tier, so a change of weapon cannot change a freeze in progress.</summary>
+	private bool ConfigureFrost(WorldEffectInstance effect)
+	{
+		if (effect is FrozenEffect frost)
+			foreach (var buff in Statuses.ActiveBuffs)
+				if (buff.Effect.Look == Condition) frost.ConfigureLevel(buff.Level);
+		return true;
 	}
 
 	public override void _ExitTree()

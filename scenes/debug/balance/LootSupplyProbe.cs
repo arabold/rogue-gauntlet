@@ -86,6 +86,11 @@ public partial class LootSupplyProbe : Node
 			string rolled = System.FormattableString.Invariant($"weapon|{weapon.DefinitionPath}|{MeanDamage(weapon):0.##}|{bonus.Element}|{bonus.Fraction:0.##}");
 			totals[rolled] = totals.GetValueOrDefault(rolled) + quantity;
 		}
+		if (item is SpellCrystal crystal)
+		{
+			string rolled = System.FormattableString.Invariant($"crystal|{crystal.Spell?.Element ?? DamageElement.None}|{crystal.Quality}");
+			totals[rolled] = totals.GetValueOrDefault(rolled) + quantity;
+		}
 		string key = item switch
 		{
 			Gold => "gold",

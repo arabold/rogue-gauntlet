@@ -33,10 +33,10 @@ public partial class QualityLadder : Resource
 		return Mathf.Max(0f, progress) * (1f - spread) + spread * rng.Randf();
 	}
 
-	/// <summary>Rolls a quality for a drop on the floor at <paramref name="place"/>; Normal when no level is eligible there.</summary>
-	public ItemQuality Roll(FloorPlace place, RandomNumberGenerator rng)
+	/// <summary>Rolls a quality for a drop on the floor at <paramref name="place"/>; Normal when no eligible level matches.</summary>
+	public ItemQuality Roll(FloorPlace place, RandomNumberGenerator rng, System.Predicate<ItemQuality> filter = null)
 	{
-		QualityLevel[] levels = (Levels ?? []).Where(level => level != null).ToArray();
+		QualityLevel[] levels = (Levels ?? []).Where(level => level != null && (filter == null || filter(level.Quality))).ToArray();
 		float[] weights = levels.Select(level => level.WeightAt(place)).ToArray();
 		return weights.Sum() > 0f ? levels[rng.RandWeighted(weights)].Quality : ItemQuality.Normal;
 	}

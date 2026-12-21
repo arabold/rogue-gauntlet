@@ -13,5 +13,5 @@ AfterwardsWeight = 0.33
 [resource]
 script = ExtResource("pack")
 Id = "slime_sentry"
-Members = PackedStringArray("res://scenes/enemies/slime/spitting_slime.tscn")
+Members = PackedStringArray("res://scenes/enemies/slime/acid_blob.tscn")
 Placements = [SubResource("placement_sewer")]

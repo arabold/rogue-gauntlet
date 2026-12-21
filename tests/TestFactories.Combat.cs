@@ -49,8 +49,8 @@ public static partial class TestFactories
 	}
 
 	/// <summary>The live slime patch nearest <paramref name="point"/>, or null.</summary>
-	public static GooPatch NearestPatch(Node scene, Vector3 point) =>
-		scene.GetTree().Root.FindChildren("*", "", true, false).OfType<GooPatch>().Where(patch => patch.IsPhysicsProcessing())
+	public static LingeringAreaField NearestPatch(Node scene, Vector3 point) =>
+		scene.GetTree().Root.FindChildren("*", "", true, false).OfType<LingeringAreaField>().Where(patch => patch.IsPhysicsProcessing())
 			.OrderBy(patch => patch.GlobalPosition.DistanceTo(point)).FirstOrDefault();
 
 	public static HealthComponent ResetPracticeTarget(CombatHarness harness)

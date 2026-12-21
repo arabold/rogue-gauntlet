@@ -23,6 +23,14 @@ public partial class WorldEffectHost : Node3D
 	public int ActiveInstanceCount => _instances.Count;
 	public int LeaseCount => _sustained.Values.Sum(s => s.Sources.Count);
 	public float PlaybackSpeed { get; set; } = 1;
+
+	/// <summary>Resolves the <see cref="WorldEffectHost"/> owned by a player or enemy actor, or null otherwise.</summary>
+	public static WorldEffectHost Of(Node node) => node switch
+	{
+		EnemyBase monster => monster.WorldEffects,
+		Player player => player.WorldEffects,
+		_ => null,
+	};
 	private sealed class Sustained
 	{
 		public HashSet<object> Sources = [];

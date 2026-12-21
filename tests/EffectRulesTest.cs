@@ -12,9 +12,8 @@ using static GdUnit4.Assertions;
 /// monster), Slowed halves movement while it lasts, an attribute potion raises its attribute for good without healing,
 /// every entry lands at its chance on a seeded stream, and an element's resistance scales its damage and its effects'
 /// doses. Freezes
-/// (<see cref="ActorFrozenStatusTest"/>), marks (<see cref="CombatPositioningTest"/>), pushes (<see cref="GustCombatTest"/>),
-/// cures (<see cref="StatusConditionTest"/>) and stat changes (<see cref="ActiveBuffTest"/>) have their own suites;
-/// the ward side of a burn is <see cref="MagicGuardSpellTest"/>.
+/// (<see cref="ActorFrozenStatusTest"/>), marks (<see cref="CombatPositioningTest"/>), pushes (<see cref="AreaDamageSpellTest"/>),
+/// cures (<see cref="StatusConditionTest"/>) and stat changes (<see cref="ActiveBuffTest"/>) have their own suites.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class EffectRulesTest
@@ -212,6 +211,15 @@ public partial class EffectRulesTest
 		var bolt = hit with { Element = DamageElement.Water, DeliveryKind = DamageDeliveryKind.Projectile };
 		AssertFloat(hurt.ResolveDamage(in bolt).Amount).IsEqualApprox(3, .001);
 		AssertInt(contacts).IsEqual(2);
+	}
+
+	[TestCase]
+	public void HealthEffectDescribeScalesWithPowerOnlyWhenEnabled()
+	{
+		var scaled = new HealthEffect { Points = 10, ScalesWithPower = true };
+		var fixedPoints = new HealthEffect { Points = 10, ScalesWithPower = false };
+		AssertString(scaled.Describe(powerScale: 1.30f)).IsEqual("Heals 13");
+		AssertString(fixedPoints.Describe(powerScale: 1.30f)).IsEqual("Heals 10");
 	}
 
 }

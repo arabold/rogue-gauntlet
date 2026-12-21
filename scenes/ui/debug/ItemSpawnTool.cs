@@ -132,6 +132,9 @@ public partial class ItemSpawnTool : DebugTool
 		return Create(definition, crystal, Quality, Cursed, rng);
 	}
 
+	internal Item Create(Item definition, SpellCrystal crystal, RandomNumberGenerator rng) =>
+		Create(definition, crystal, Quality, Cursed, rng);
+
 	/// <summary>
 	/// A runtime copy of <paramref name="definition"/> rolled from <paramref name="rng"/>. Without a creation policy,
 	/// equipment is copied exactly as authored.
@@ -157,11 +160,18 @@ public partial class ItemSpawnTool : DebugTool
 		}
 		if (item is MagicStaff staff && crystal != null)
 		{
-			staff.Crystal = crystal;
+			staff.Crystal = crystal.Definition;
+			staff.CrystalQuality = crystal.Quality;
 		}
-		if (item is SpellCrystal spawnedCrystal && cursed && CreationPolicy != null && Menu?.DebugWorld?.Place is { } crystalPlace)
+		if (item is SpellCrystal spawnedCrystal)
 		{
-			LootRoller.RollCurse(spawnedCrystal, crystalPlace, rng, CreationPolicy, cursed: true);
+			ItemQuality? resolvedQuality = quality is { } q
+				? (SpellCrystal.IsAllowedQuality(q) ? q : ItemQuality.Normal)
+				: null;
+			if (CreationPolicy?.QualityLadder != null && Menu?.DebugWorld?.Place is { } crystalPlace)
+				LootRoller.RollCrystal(spawnedCrystal, crystalPlace, rng, CreationPolicy, resolvedQuality, cursed);
+			else if (resolvedQuality is { } fq)
+				spawnedCrystal.Quality = fq;
 		}
 		return item;
 	}

@@ -175,12 +175,16 @@ def _volley(file: R.TextResource, action: R.Section) -> tuple[int, float]:
 
 
 def _elemental(file: R.TextResource, action: R.Section) -> bool:
-    """Whether the action's attack carries an element (`AttackDefinition.Element`), which passes armor."""
+    """Whether the action's attack or spell carries an element, which passes armor."""
     attack = file.get(action, "Attack")
-    if not isinstance(attack, R.Ref):
-        return False
-    af, a = file.follow(attack)
-    return int(af.get(a, "Element", 0) or 0) != 0
+    if isinstance(attack, R.Ref):
+        af, a = file.follow(attack)
+        return int(af.get(a, "Element", 0) or 0) != 0
+    spell = file.get(action, "Spell")
+    if isinstance(spell, R.Ref):
+        sf, s = file.follow(spell)
+        return int(sf.get(s, "Element", 0) or 0) != 0
+    return False
 
 
 # AttackThreatRules.MinimumWindUp (common/combat/DamageContext.cs): seconds from start to contact an attack's threat tier
@@ -189,7 +193,7 @@ TIER_WINDUP = dict(normal=0.25, heavy=0.5, unblockable=0.6)
 
 
 def _minimum_windup(file: R.TextResource, action: R.Section) -> float:
-    """The shortest wind-up the action's attack tier allows (AttackThreatRules.ThreatTier on its DefenseTraits)."""
+    """The shortest wind-up the action's attack tier allows, plus tracking lead for long aim locks."""
     attack = file.get(action, "Attack")
     if not isinstance(attack, R.Ref):
         return TIER_WINDUP["normal"]
@@ -198,8 +202,11 @@ def _minimum_windup(file: R.TextResource, action: R.Section) -> float:
     traits = int(raw) if isinstance(raw, (int, float)) else sum(
         bit for name, bit in (("Dodgeable", 1), ("Guardable", 2), ("Parryable", 4), ("BreaksGuard", 8)) if name in str(raw))
     if traits & (2 | 4) == 0:
-        return TIER_WINDUP["unblockable"]
-    return TIER_WINDUP["heavy"] if traits & 8 else TIER_WINDUP["normal"]
+        tier_windup = TIER_WINDUP["unblockable"]
+    else:
+        tier_windup = TIER_WINDUP["heavy"] if traits & 8 else TIER_WINDUP["normal"]
+    aim_lock = float(af.get(a, "ProjectileAimLockDuration", 0) or 0)
+    return max(tier_windup, aim_lock + 0.5) if aim_lock >= 0.5 else tier_windup
 
 
 THREAT_PROFILE = "res://scenes/levels/encounters/threat_profile.tres"
@@ -753,8 +760,15 @@ def spells(match=None) -> Group:
                         g.note(f"{s.title}: params.SPELL_LEVELS doses an effect, but it lists none")
                         continue
                     g.add(s.title, s.effect.file, s.effect.section, "AmountByLevel", values)
+                elif key in SP.PRICED and key != "mark":
+                    matches = [e for e in (*s.entries, *s.ground_entries) if e.kind == key]
+                    if not matches:
+                        g.note(f"{s.title}: params.SPELL_LEVELS doses {key}, but it lists none")
+                        continue
+                    for e in matches:
+                        g.add(s.title, e.file, e.section, "AmountByLevel", values)
                 else:
-                    g.add(s.title, *s.source(key), key, values)
+                    g.add(s.title, *s.target(key), values)
             for note in notes:
                 g.note(f"{s.title} {note}")
             s = replace(s, values=s.values | series)  # priced on the series as written, so one run settles the mana

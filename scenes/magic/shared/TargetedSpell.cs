@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -20,6 +21,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 	public IEnumerable<string> DescribeLevel(in SpellPower power) => Definition?.DescribeLevel(power) ?? [];
 	/// <summary>A forward spell warns with the cone it picks targets in; an area-targeted one with the reach its strikes land in.</summary>
 	public AttackWarning Warning(int level) => Definition?.IsValidLevel(level) != true ? default
+		: Definition.Delivery.MarksLandingSpots ? default
 		: Definition.Delivery.IsArea ? AttackWarning.Circle(Definition.Radius) : AttackWarning.Aimed(Definition.Radius, Definition.AimingAngle);
 	public bool CanCast(in SpellCastContext context) => GodotObject.IsInstanceValid(context.Caster)
 		&& Definition?.IsValidLevel(context.Power.Level) == true && VisualScene != null && VisualRoot != null;
@@ -34,10 +36,11 @@ public partial class TargetedSpell : Node, ICombatSpell
 	/// of where it stood.
 	/// </summary>
 	private sealed record PendingHit(TargetedVolley Volley, Node3D Target, Vector3 Origin, Vector3 Position, AttackIdentity Identity,
-		double Due, bool IsStrike)
+		double Due, bool IsStrike, float DamageScale, Action OnLanding)
 	{
 		public Node3D Caster => Volley.Cast.Caster;
 		public World3D World => Volley.Cast.World;
+		public AttackStats HitStats => Volley.Hit.Scaled(DamageScale);
 	}
 
 	public override void _Ready() => SetPhysicsProcess(false);
@@ -48,10 +51,19 @@ public partial class TargetedSpell : Node, ICombatSpell
 		{
 			var hit = _pending[0]; _pending.RemoveAt(0);
 			if (!IsInstanceValid(hit.Caster) || !hit.Caster.IsInsideTree()) continue;
-			if (hit.IsStrike) Strike(hit);
+			if (hit.IsStrike)
+			{
+				// Queue the next warning before resolving damage so a cancellation during contact clears it too.
+				hit.OnLanding?.Invoke();
+				Strike(hit);
+			}
 			else if (AttackController.IsLivingTarget(hit.Target) && AreaSpellTargets.IsVisible(hit.Target, hit.World, hit.Origin)
 				&& AreaSpellTargets.Reaches(hit.Target, hit.Position, Definition.HitRadius))
-				Direct(hit, hit.Target, Contact(hit, dodgeable: true));
+			{
+				Direct(hit, hit.Target, Contact(hit, dodgeable: true), hit.HitStats);
+				if (Definition.Ground != null && !Definition.Delivery.SpawnsGroundAtCastOrigin)
+					hit.Volley.SpawnGround(hit.Position);
+			}
 		}
 		if (_pending.Count == 0) SetPhysicsProcess(false);
 	}
@@ -62,31 +74,44 @@ public partial class TargetedSpell : Node, ICombatSpell
 	/// </summary>
 	private void Strike(PendingHit hit)
 	{
-		var targets = AreaSpellTargets.Capture(this, hit.Caster, hit.Position, Definition.HitRadius, hit.World);
+		if (Definition.Ground != null && !Definition.Delivery.SpawnsGroundAtCastOrigin)
+			hit.Volley.SpawnGround(hit.Position);
+		var targets = AreaSpellTargets.Capture(this, hit.Caster, hit.Position, Definition.HitRadius, hit.World,
+			groundBorne: Definition.GroundBorne);
 		if (targets is not { Length: > 0 }) return;
 		// A strike is escaped, not dodged through, its direct hit included; a raised guard still holds it.
 		var contact = Contact(hit, dodgeable: false);
-		Node3D struck = targets.Where(target => AreaSpellTargets.Reaches(target, hit.Position, Definition.StrikeRadius)
-				&& AreaSpellTargets.IsVisible(target, hit.World, hit.Position))
-			.OrderBy(target => AreaSpellTargets.EdgeDistance(target, hit.Position)).FirstOrDefault();
-		bool IsActive() => IsInstanceValid(hit.Caster) && hit.Caster.IsInsideTree();
-		if (struck != null)
+		int struckIndex = -1;
+		float bestDistance = float.PositiveInfinity;
+		for (int i = 0; i < targets.Length; i++)
 		{
-			Direct(hit, struck, contact);
-			if (!IsActive()) return;
-			targets = [.. targets.Where(target => target != struck)];
+			Node3D candidate = targets[i];
+			if (!AreaSpellTargets.Reaches(candidate, hit.Position, Definition.StrikeRadius)
+				|| !AreaSpellTargets.IsVisible(candidate, hit.World, hit.Position)) continue;
+			float dist = AreaSpellTargets.EdgeDistance(candidate, hit.Position);
+			if (dist < bestDistance) { bestDistance = dist; struckIndex = i; }
 		}
-		if (Definition.SplashDamageScale > 0)
-			AreaSpellTargets.Resolve(targets, hit.World, hit.Position, Heading(hit), contact, hit.Volley.Hit.Scaled(Definition.SplashDamageScale), IsActive);
+		bool IsActive() => IsInstanceValid(hit.Caster) && hit.Caster.IsInsideTree();
+		AttackStats hitStats = hit.HitStats;
+		IReadOnlyList<Node3D> splashTargets = targets;
+		if (struckIndex >= 0)
+		{
+			Direct(hit, targets[struckIndex], contact, hitStats);
+			if (!IsActive()) return;
+			targets[struckIndex] = targets[^1];
+			splashTargets = new ArraySegment<Node3D>(targets, 0, targets.Length - 1);
+		}
+		if (Definition.SplashDamageScale > 0 && splashTargets.Count > 0)
+			AreaSpellTargets.Resolve(splashTargets, hit.World, hit.Position, Heading(hit), contact, hitStats.Scaled(Definition.SplashDamageScale), IsActive);
 	}
 
 	/// <summary>
 	/// The full hit on <paramref name="target"/>, landing as a projectile along the shot's heading so rear hits count, and
 	/// carrying the spell's effect, which a splash leaves out.
 	/// </summary>
-	private static void Direct(PendingHit hit, Node3D target, DamageContext contact)
+	private static void Direct(PendingHit hit, Node3D target, DamageContext contact, AttackStats hitStats)
 	{
-		var (amount, critical) = hit.Volley.Hit.Roll(hit.Volley.Cast.Random);
+		var (amount, critical) = hitStats.Roll(hit.Volley.Cast.Random);
 		var directed = hit.Volley.Payload.Carry(contact with { DeliveryKind = DamageDeliveryKind.Projectile, IncomingDirection = Heading(hit),
 			Amount = amount, Critical = critical });
 		((ICombatDamageable)target).ResolveDamage(in directed);
@@ -101,7 +126,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 		OwnerNode = hit.Caster,
 		Faction = HurtBoxComponent.GetDamageSource(hit.Caster),
 		Random = hit.Volley.Cast.Random,
-		DefenseTraits = dodgeable ? AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable : AttackDefenseTraits.Guardable,
+		DefenseTraits = dodgeable ? AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable : Definition.Delivery.PointDefenseTraits,
 		DeliveryKind = DamageDeliveryKind.AreaImpact,
 		Element = Definition.Element
 	};
@@ -112,15 +137,17 @@ public partial class TargetedSpell : Node, ICombatSpell
 
 	public bool Cast(in SpellCastContext context, RandomNumberGenerator random)
 	{
-		if (!CanCast(in context) || !AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, Definition.Radius, out var cast)
-			|| !ShowsDelivery()) return false;
+		if (!CanCast(in context) || !AreaCastLifecycle.TryCapture(this, in context, VisualRoot, random, Definition.Radius, out var cast,
+			Definition.GroundBorne) || !ShowsDelivery()) return false;
 		List<Node3D> candidates = Definition.Delivery.IsArea
 			? cast.Targets.Where(target => AreaSpellTargets.IsEligible(target, cast.World, cast.Origin)).ToList()
 			: AreaSpellTargets.FilterForward(cast.Targets, cast.Origin, cast.Facing, Definition.AimingAngle, cast.World);
 
 		var group = new SpellEffectGroup(); VisualRoot.AddChild(group); _cast.Track(group);
-		Definition.Delivery.Release(new TargetedVolley(this, cast, candidates, context.Power, group));
-		_pending.Sort((a, b) => a.Due.CompareTo(b.Due));
+		var volley = new TargetedVolley(this, cast, candidates, context.Power, group);
+		Definition.Delivery.Release(volley);
+		if (Definition.Ground != null && Definition.Delivery.SpawnsGroundAtCastOrigin)
+			volley.SpawnGround(cast.Origin, volley.Visibility);
 		if (_pending.Count > 0) SetPhysicsProcess(true);
 		return true;
 	}
@@ -142,9 +169,15 @@ public partial class TargetedSpell : Node, ICombatSpell
 	}
 
 	/// <summary>A pending hit of <paramref name="volley"/>, landing <paramref name="delay"/> seconds from now; deliveries schedule through <see cref="TargetedVolley"/>.</summary>
-	internal void Schedule(TargetedVolley volley, Node3D target, Vector3 origin, Vector3 position, double delay, bool strike) =>
-		_pending.Add(new PendingHit(volley, target, origin, position, new AttackIdentity(volley.Cast.Caster.GetInstanceId(), ++_sequence),
-			_clock + delay, strike));
+	internal void Schedule(TargetedVolley volley, Node3D target, Vector3 origin, Vector3 position, double delay, bool strike, float damageScale = 1f, Action onLanding = null)
+	{
+		var hit = new PendingHit(volley, target, origin, position, new AttackIdentity(volley.Cast.Caster.GetInstanceId(), ++_sequence),
+			_clock + delay, strike, damageScale, onLanding);
+		// Later waves can schedule new hits while another cast is still in flight.
+		int index = _pending.Count;
+		while (index > 0 && _pending[index - 1].Due > hit.Due) index--;
+		_pending.Insert(index, hit);
+	}
 
 	/// <summary>The running count of scheduled hits and showers, which numbers contacts and varies cosmetic seeds.</summary>
 	internal ulong Sequence => _sequence;
@@ -155,7 +188,15 @@ public partial class TargetedSpell : Node, ICombatSpell
 		_pending.Clear(); SetPhysicsProcess(false);
 		var visuals = _cast.Cancel();
 		foreach (var group in visuals)
-			if (IsInstanceValid(group)) foreach (var projectile in group.GetChildren().OfType<Projectile>()) projectile.Cancel();
+		{
+			if (!IsInstanceValid(group)) continue;
+			for (int i = group.GetChildCount() - 1; i >= 0; i--)
+			{
+				Node child = group.GetChild(i);
+				if (child is Projectile projectile) projectile.Cancel();
+				if (child is IPooledNode && ScenePool.IsTracked(child)) ScenePool.Despawn(child);
+			}
+		}
 		AreaCastLifecycle.ClearVisuals(visuals);
 	}
 	public override void _ExitTree() => Cancel();

@@ -67,4 +67,48 @@ public class AttackIndicatorReuseTest
 		spreadMesh.Changed -= Count;
 		AssertInt(changes).IsZero();
 	}
+
+	[TestCase]
+	public async System.Threading.Tasks.Task SuppressWarningHidesNormalTravellingLungeWhileHeavyTravelWarns()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var actor = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 5);
+		actor.DefenseController.Mode = EnemyDefenseMode.None;
+		var attack = actor.AttackController;
+		attack.Movement = actor.MovementComponent;
+		var contact = new MeleeAttackProfile { Reach = 2.0f, Width = 1.4f };
+
+		var lunge = new AttackDefinition
+		{
+			AttackStyle = "melee",
+			MeleeContact = contact,
+			TravelDistance = 2.5f,
+			SuppressWarning = true,
+			HitWindowStart = 0.2f,
+			HitWindowEnd = 0.4f,
+			DefenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable | AttackDefenseTraits.Parryable
+		};
+		AssertBool(attack.StartAttack(lunge, new AttackStats(4, 6, 0), 1)).IsTrue();
+		AssertBool(attack.Indicator.Visible).IsFalse();
+		attack.CancelAttack();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		var heavyCharge = new AttackDefinition
+		{
+			AttackStyle = "melee",
+			MeleeContact = contact,
+			TravelDistance = 2.5f,
+			SuppressWarning = true, // IsPlainSwing refuses Heavy ThreatTier, so warning remains active.
+			HitWindowStart = 0.35f,
+			HitWindowEnd = 0.55f,
+			DefenseTraits = AttackDefenseTraits.Dodgeable | AttackDefenseTraits.Guardable | AttackDefenseTraits.BreaksGuard
+		};
+		AssertBool(attack.StartAttack(heavyCharge, new AttackStats(4, 6, 0), 1)).IsTrue();
+		AssertBool(attack.Indicator.Visible).IsTrue();
+		attack.SetPhysicsProcess(false);
+		attack._PhysicsProcess(attack.CurrentAttack.HitWindowStart + .001);
+		AssertBool(attack.Indicator.Visible).IsFalse();
+		attack.CancelAttack();
+	}
 }

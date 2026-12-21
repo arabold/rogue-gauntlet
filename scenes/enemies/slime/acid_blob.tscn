@@ -8,8 +8,20 @@
 [ext_resource type="Resource" uid="uid://blq081stgm4pm" path="res://scenes/effects/combat/impact_surface_profiles/goo.tres" id="goo"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
 [ext_resource type="Resource" uid="uid://uosg10rq28dh" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
-[ext_resource type="PackedScene" uid="uid://db6qsjilcta7e" path="res://scenes/effects/surface_marks/slime_mark.tscn" id="slime_mark"]
-[ext_resource type="Script" uid="uid://cochjkqbuenq3" path="res://scenes/effects/surface_marks/TrailMarksComponent.cs" id="trail_script"]
+[ext_resource type="Script" path="res://scenes/enemies/slime/AcidTrailComponent.cs" id="trail_script"]
+[ext_resource type="Shader" path="res://scenes/enemies/slime/acid_ground.gdshader" id="acid_shader"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/poisoned.tres" id="poisoned"]
+[ext_resource type="Script" path="res://scenes/buffs/HealthOverTime.cs" id="poison_script"]
+
+[sub_resource type="ShaderMaterial" id="trail_material"]
+shader = ExtResource("acid_shader")
+shader_parameter/is_trail = true
+
+[sub_resource type="Resource" id="poison"]
+script = ExtResource("poison_script")
+Look = ExtResource("poisoned")
+Points = -0.25
+Ticks = 4.0
 
 [sub_resource type="AnimationNodeAnimation" id="anim_dead"]
 animation = &"Melted"
@@ -147,9 +159,13 @@ NaturalLocomotionSpeed = 2.2
 Enabled = false
 Profile = ExtResource("movement_profile")
 
-[node name="SlimeTrail" type="Node3D" parent="." node_paths=PackedStringArray("Movement")]
+[node name="AcidTrail" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("Movement", "Health")]
+physics_interpolation_mode = 2
+cast_shadow = 0
+material_override = SubResource("trail_material")
 script = ExtResource("trail_script")
 Movement = NodePath("../MovementComponent")
-MarkScene = ExtResource("slime_mark")
+Health = NodePath("../HealthComponent")
+Poison = SubResource("poison")
 
 [editable path="Pivot/Model"]

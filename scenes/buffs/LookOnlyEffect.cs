@@ -20,5 +20,5 @@ public sealed partial class LookOnlyEffect : LastingEffect
 		public override LastingEffect CreateEffect() => new LookOnlyEffect();
 	}
 
-	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1) => "";
+	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => "";
 }

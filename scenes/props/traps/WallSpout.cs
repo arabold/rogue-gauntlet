@@ -72,7 +72,7 @@ public partial class WallSpout : TrapHazard
 		if (awake && untilShot > WindUp) _armedCycle = index;
 		bool winding = awake && _armedCycle == index && untilShot <= WindUp;
 		if (winding) WarnFor(1f - untilShot / WindUp);
-		else if (IsWindingUp) StopWarning(interrupted: true);
+		else if (IsWindingUp) StopWarning();
 	}
 
 	private void WarnFor(float progress)
@@ -87,19 +87,18 @@ public partial class WallSpout : TrapHazard
 		Indicator?.Present(LaneFrame(AttackIndicatorStage.Aiming, progress));
 	}
 
-	private void StopWarning(bool interrupted)
+	private void StopWarning()
 	{
 		IsWindingUp = false;
 		SetWindUpEffect(false);
-		if (!interrupted) Indicator?.Present(LaneFrame(AttackIndicatorStage.Released, 1));
-		Indicator?.End(_shot, interrupted);
+		Indicator?.Clear();
 	}
 
 	private void Fire()
 	{
 		ShotsFired++;
 		var shot = Shot.Fire(this, CurrentDamage, DeriveSeed("trap-shot", $":{ShotsFired}"), _shot);
-		if (IsWindingUp) StopWarning(interrupted: false);
+		if (IsWindingUp) StopWarning();
 		EmitSignalFired(shot);
 	}
 

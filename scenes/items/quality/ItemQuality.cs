@@ -11,3 +11,14 @@ public enum ItemQuality
 	Magic,
 	Rare,
 }
+
+public static class ItemQualityExtensions
+{
+	/// <summary>The lowercase quality word for Magic/Rare items, else null.</summary>
+	public static string Word(this ItemQuality quality) => quality switch
+	{
+		ItemQuality.Magic => "magic",
+		ItemQuality.Rare => "rare",
+		_ => null,
+	};
+}

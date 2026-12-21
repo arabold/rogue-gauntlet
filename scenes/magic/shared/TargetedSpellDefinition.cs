@@ -33,7 +33,10 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 	[Export] public float StrikeRadius { get; set; } = .4f;
 	/// <summary>Half-cone angle in degrees in which a forward delivery picks its targets (same as magic missiles: 55°).</summary>
 	[Export] public float AimingAngle { get; set; } = AreaSpellTargets.MissileAimingAngle;
+	/// <summary>Optional standing-ground zone left by impacts or across the cast area.</summary>
+	[Export] public StandingGroundProfile Ground { get; set; }
 	public int LevelCount => System.Math.Min(SpellLevels.Max, System.Math.Min(TargetsByLevel?.Length ?? 0, DamageScaleByLevel?.Length ?? 0));
+	public override float DamageScaleAt(int level) => SpellLevels.At(DamageScaleByLevel, level, 1f);
 	public bool IsValidLevel(int level)
 	{
 		int i = level - 1;
@@ -42,7 +45,8 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 			&& float.IsFinite(Radius) && Radius > 0 && float.IsFinite(HitRadius) && HitRadius > 0
 			&& SplashDamageScale is >= 0 and <= 1 && float.IsFinite(StrikeRadius) && StrikeRadius >= 0
 			&& (Delivery.IsArea || float.IsFinite(AimingAngle) && AimingAngle > 0)
-			&& Delivery.IsValidLevel(level);
+			&& Delivery.IsValidLevel(level)
+			&& Ground?.IsValidLevel(level) != false;
 	}
 
 	/// <summary>Damage per hit, a splash's share below the full hit, the direct hit's effect, then what its delivery adds.</summary>
@@ -52,7 +56,9 @@ public partial class TargetedSpellDefinition : SpellContactDefinition
 		AttackStats hit = power.ResolveDamage(DamageScaleByLevel[power.Level - 1]);
 		List<string> lines = [SpellLevels.Damage(hit) + " per hit"];
 		if (Delivery.Splashes && SplashDamageScale < 1) lines.Add($"{SplashDamageScale:0%} to those beside it");
-		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit));
+		lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, powerScale: power.EffectScale));
+		if (Ground != null)
+			lines.AddRange(Ground.DescribeAttached(in power, hit));
 		lines.AddRange(Delivery.DescribeLevel(power.Level));
 		return lines;
 	}

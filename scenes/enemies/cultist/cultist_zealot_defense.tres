@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyDefenseStrategy" format=3]
+
+[ext_resource type="Script" uid="uid://6hl67sgwhqnk" path="res://scenes/enemies/strategies/EnemyDefenseStrategy.cs" id="strategy"]
+
+[resource]
+script = ExtResource("strategy")
+DodgeChance = 0.28
+RiposteChance = 0.0
+ReactionDelayMin = 0.2
+ReactionDelayMax = 0.42

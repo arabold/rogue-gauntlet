@@ -220,7 +220,7 @@ def poisson(rng, lam):
 class Live:
     __slots__ = ("m", "hp", "max", "next", "engage", "support_next", "approached", "lo", "hi", "dps", "uptime", "avoid",
                  "radius", "exposed", "poise", "poise_base", "breaks", "broke_at", "staggered", "held", "chilled",
-                 "avoid_slowed")
+                 "avoid_slowed", "burn_until", "burn_dps")
 
     def __init__(self, m, h, skill, rng, gap):
         self.m, self.hp, self.max = m, m.hp, m.hp
@@ -228,6 +228,8 @@ class Live:
         self.exposed = -1.0    # until when a mark keeps it Vulnerable (VULNERABLE)
         self.held = -1.0       # until when a freeze holds it, Vulnerable as a stagger is
         self.chilled = -1.0    # until when a chill keeps it Slowed, moving at MAGIC `slowed` of its speed
+        self.burn_until = -1.0
+        self.burn_dps = 0.0
         # Gatekeepers carry their poise meter; the staggers of other monsters are not modeled.
         self.poise_base = M.monster_poise(m.archetype) if m.boss else 0.0
         self.poise, self.breaks, self.broke_at, self.staggered = self.poise_base, 0, -math.inf, -1.0
@@ -265,42 +267,75 @@ def phase_multiplier(u: Live):
     return mult
 
 
+@cache
+def spells_by_element() -> dict[str, M.SP.Spell]:
+    """Active spells indexed by element name (`Fire`, `Air`, `Water`, `Earth`)."""
+    return {s.element: s for s in M.SP.catalog().values()}
+
+
+@cache
+def _spell_elements() -> tuple[str, ...]:
+    return tuple(spells_by_element())
+
+
+@cache
+def _boss_spell_efficiency(element: str, level: int) -> float:
+    spell = spells_by_element()[element]
+    return spell.lone(level, "boss") / max(1.0, spell.mana(level))
+
+
 def fight(h, state, members, skill, rng):
     """Resolve one pack against the hero; mutates `state` (hp, potions, mana, bolts). Returns False when the hero dies."""
     gap = P.ENGAGEMENT["gap"]
     units = [Live(m, h, skill, rng, gap) for m in members]
     # The element of the hero's spells and missiles: of the CRYSTALS it carries into a gatekeeper fight, each of a
-    # different element drawn from the five, the one the gatekeeper resists least. Other fights draw none.
+    # different element drawn from the four, the one most effective against the gatekeeper. Other fights draw none.
     gatekeeper = next((m for m in members if m.resistances), None)
-    crystal = max(rng.sample([e for e in R.csharp_enum("DamageElement") if e != "None"], P.CRYSTALS["carried"]),
-                  key=gatekeeper.share) if gatekeeper else None
     w = P.WEAPONS[h.weapon]
     spread = M.weapon_spread(h.weapon)
     opener_spread = M.weapon_spread(h.opener) if h.opener else spread
     eff = M.landing_efficiency(h, skill)
     ranged = h.ranged
-    spell, spell_level, spell_mana = h.spell, h.spell_level, h.spell_mana
+    spell_level = h.spell_level
+    base_spell = h.spell
+    crystal = None
+    if gatekeeper and (by_element := spells_by_element()):
+        pool_elements = _spell_elements()
+        carried = rng.sample(pool_elements, min(P.CRYSTALS["carried"], len(pool_elements)))
+        if base_spell:
+            crystal = max(carried, key=lambda e: gatekeeper.share(e) * _boss_spell_efficiency(e, spell_level))
+            spell = by_element[crystal]
+            spell_mana = spell.mana(spell_level) * h.mana_scale
+            effect_scale = M.crystal_bonus(round(h.depth), crystal)
+            spell_hit = (h.spell_hit / h.crystal_scale) * effect_scale
+        else:
+            crystal = max(carried, key=gatekeeper.share)
+            spell, spell_mana, effect_scale, spell_hit = None, 0.0, 1.0, 0.0
+    elif base_spell:
+        spell = base_spell
+        spell_mana = h.spell_mana
+        effect_scale = h.crystal_scale
+        spell_hit = h.spell_hit
+    else:
+        spell, spell_mana, effect_scale, spell_hit = None, 0.0, 1.0, 0.0
+
     spell_mark = spell.marked(spell_level) if spell else 0.0
-    spell_push = spell.pushed(spell_level) * P.POISE["push"] if spell else 0.0
-    spell_burn = spell.lit(spell_level) if spell else 0.0
-    spell_freeze = spell.amount("freeze", spell_level) if spell else 0.0
+    spell_push = spell.pushed(spell_level, effect_scale) * P.POISE["push"] if spell else 0.0
+    spell_ground = bool(spell and spell.has_status_circle)
+    ground_carries = spell.ground_carries_effects if spell else True
+    has_chill = bool(spell and spell.of("chill"))
+    wave_poise_limit = int(round(spell.at("WavesByLevel", spell_level, 1))) if (spell and not ground_carries) else None
+    spell_burns = {}  # (pack size, mean radius): seconds a cast keeps each monster it reaches burning (`spells.lasting`)
+    burn_rate = spell.scale(spell_level) * sum(e.chance * e.hit_share for e in spell.of("burn")) if spell else 0.0
+    spell_freeze = spell.amount("freeze", spell_level, effect_scale) if spell else 0.0
     # The attacks a cast takes from one monster it touches, by whether it is a gatekeeper, which resists the freeze and
-    # the push (`spells.stall`).
-    spell_stall = {resists: spell.stall(spell_level, 1, resists=resists, chill=False) for resists in (False, True)} \
-        if spell else {}
+    # the push (`spells.stall`). Scale stall by effect_scale where ScalesWithPower applies to holds/push.
+    spell_stall = {resists: spell.stall(spell_level, 1, resists=resists, chill=False, power_scale=effect_scale)
+                   for resists in (False, True)} if spell else {}
     spell_chills = {}  # (pack size, mean radius): seconds a cast keeps each monster it reaches Slowed (`spells.lasting`)
-    # A stagger's dose rides on an aimed spell's direct hits and on an area spell's every contact.
-    spell_poise = spell.amount("stagger", spell_level) if spell else 0.0
+    # A stagger's dose rides on an aimed spell's direct hits and on an area spell's active waves.
+    spell_poise = spell.amount("stagger", spell_level, effect_scale) if spell else 0.0
     direct_poise, area_poise = (spell_poise, 0.0) if spell and spell.aimed else (0.0, spell_poise)
-    # A ward soaks hits after armor until it breaks, reflecting a share of each soak at its attacker, and lasts across
-    # fights; the hero raises a new one whenever none stands.
-    warding = spell is not None and spell.kind == "MagicGuardDefinition"
-    ward_capacity = spell.at("CapacityScaleByLevel", spell_level) * h.spell_hit if warding else 0.0
-    ward_reflection = spell.at("ReflectionByLevel", spell_level) if warding else 0.0
-    ward_stagger = spell.amount("stagger", spell_level) if warding else 0.0
-    ward_push = spell.amount("push", spell_level) if warding else 0.0
-    ward_chill = spell.amount("chill", spell_level) if warding else 0.0
-    state.setdefault("ward", 0.0)
     state.setdefault("casts", 0)
     swing_poise = M.weapon_poise(h.weapon)
     opener_poise = M.weapon_poise(h.opener) if h.opener else 0.0
@@ -376,27 +411,22 @@ def fight(h, state, members, skill, rng):
             u.next += late
         u.chilled = end
 
+    def ignite(u, dps, seconds):
+        """Lights or refreshes a burn (ActiveBuff.Reapply): keeps the stronger rate and the longer duration."""
+        if dps <= 0 or seconds <= 0:
+            return
+        if t < u.burn_until:
+            u.burn_dps = max(u.burn_dps, dps)
+            u.burn_until = max(u.burn_until, t + seconds)
+        else:
+            u.burn_dps = dps
+            u.burn_until = t + seconds
+
     def stagger(u):
         """Breaks `u`, a monster without a modeled meter: it loses its attacks and takes harder hits for a stagger."""
         seconds = SP.stagger_seconds(u.m.archetype)
         u.staggered = max(u.staggered, t + seconds)
         hold(u, SP.break_hold(seconds))
-
-    def answer(u):
-        """
-        The ward's effect on the attacker its reflected hit strikes: a stagger wears a gatekeeper's meter and breaks any
-        other monster with poise by its share of the meter; a push throws a monster back, a gatekeeper losing poise; a
-        chill slows it.
-        """
-        chill(u, ward_chill)
-        if ward_stagger:
-            meter = M.monster_poise(u.m.archetype)
-            if u.poise_base:
-                wear(u, ward_stagger)
-            elif meter and rng.random() < min(1.0, ward_stagger / meter):
-                stagger(u)
-        if ward_push:
-            push_back(u, ward_push)
 
     def rounded(x):
         """`x` rounded at random to a whole count, keeping its mean."""
@@ -411,9 +441,20 @@ def fight(h, state, members, skill, rng):
         attackers = set(engaged_melee) | {u for u in alive if u.m.kind != "melee" and t >= u.engage}
         nxt = min([hero_next] + [u.next for u in attackers] + [u.engage for u in alive if u.engage > t] or [hero_next])
         t = max(t, nxt)
-        if h.mana_regen:
-            mana = min(h.mana, mana + h.mana_regen * (t - last))
+        dt = t - last
+        if dt > 0:
+            if h.mana_regen:
+                mana = min(h.mana, mana + h.mana_regen * dt)
+            for u in alive:
+                if u.burn_until > last and u.burn_dps > 0:
+                    active = min(t, u.burn_until) - last
+                    if active > 0:
+                        u.hp -= u.burn_dps * active * vulnerable(u)
         last = t
+        alive = [u for u in units if u.hp > 0]
+        if not alive:
+            state["mana"] = mana
+            return True
         if hero_next <= t:
             if state["hp"] < skill["potion_at"] * h.hp and state["potions"]:
                 # The smallest potion that heals the whole deficit, else the largest.
@@ -422,11 +463,6 @@ def fight(h, state, members, skill, rng):
                 state["potions"].remove(potion)
                 state["hp"] = min(h.hp, state["hp"] + potion)
                 hero_next = t + 1.0
-                continue
-            if warding and state["ward"] <= 0 and mana >= spell_mana:
-                mana -= spell_mana
-                state["ward"], state["casts"] = ward_capacity, state["casts"] + 1
-                hero_next = t + P.MAGIC["cast"]
                 continue
             opening = h.opener_hit and not any(u.m.kind == "melee" and t >= u.engage for u in alive)
             # A melee hero reaches a melee monster only once it has closed in; the first blow lands a swing later.
@@ -452,28 +488,33 @@ def fight(h, state, members, skill, rng):
                 hero_next = t + shove_time
                 shove_ready = hero_next + shove["cooldown"]
                 continue
-            if spell and not warding and mana >= spell_mana and (len(alive) >= 2 or target.hp > h.hit):
-                # The target takes the cast's first direct hit and the other contacts fall evenly on the pack, rounded
-                # at random. Only a landed contact that carries the effect list reaches a monster with the effects (an
-                # aimed spell's splash carries none): its crowd control holds it back, but a gatekeeper resists the
-                # freeze, and the push, which wears down its poise instead; a stagger wears a gatekeeper's meter by the contacts that
-                # carry it, and breaks any other monster with poise by the share of its meter they wore (`spells.breaks`
-                # prices the pack's mean); its mark and freeze land with that first contact, so its later contacts and
-                # its burn land harder; and its chill slows it from then on.
+            if spell and mana >= spell_mana and (len(alive) >= 2 or target.hp > h.hit):
                 mana -= spell_mana
                 state["casts"] += 1
                 n = len(alive)
                 radius = sum(u.radius for u in alive) / n
                 strikes = spell.strikes(spell_level, n, radius)
-                hit, first = h.spell_hit * spell.scale(spell_level), strikes.direct >= 1
-                if spell.of("chill") and (n, radius) not in spell_chills:
-                    spell_chills[(n, radius)] = spell.lasting("chill", spell_level, n, radius)
+                hit, first = spell_hit * spell.scale(spell_level), strikes.direct >= 1
+                if has_chill and (n, radius) not in spell_chills:
+                    spell_chills[(n, radius)] = spell.lasting("chill", spell_level, n, radius, effect_scale)
                 spell_chill = spell_chills.get((n, radius), 0.0)
+                if burn_rate > 0 and (n, radius) not in spell_burns:
+                    spell_burns[(n, radius)] = spell.lasting("burn", spell_level, n, radius)
+                if spell_ground:
+                    covered = spell.zone_covered(spell_level, n, radius)
+                    ground_odds = max(0.0, (covered - 1.0) / max(1, n - 1)) if n > 1 else 0.0
+                else:
+                    ground_odds = 0.0
                 direct, area = (strikes.direct - first) / n, strikes.area / n
                 for u in alive:
                     touched, worn = False, 0.0
                     contacts = [(hit, direct_poise, True)] * ((u is target and first) + rounded(direct))
-                    for mean, poise, carries in contacts + [(hit * strikes.share, area_poise, not spell.aimed)] * rounded(area):
+                    area_hits = rounded(area)
+                    for idx in range(area_hits):
+                        poise = area_poise if (wave_poise_limit is None or idx < wave_poise_limit) else 0.0
+                        carries = (not spell.aimed) and (wave_poise_limit is None or idx < wave_poise_limit)
+                        contacts.append((hit * strikes.share, poise, carries))
+                    for mean, poise, carries in contacts:
                         if rng.random() < eff:
                             hit_unit(u, mean, P.MAGIC_ARMOR_SHARE, poise=poise, element=crystal)
                             worn += poise
@@ -483,12 +524,14 @@ def fight(h, state, members, skill, rng):
                                 if not u.m.boss:
                                     u.held = max(u.held, t + spell_freeze)
                                 chill(u, spell_chill)
+                    in_ground = spell_ground and ((u is target and touched) or (u is not target and rng.random() < ground_odds and rng.random() < eff))
+                    if in_ground and spell_chill and not touched:
+                        chill(u, spell_chill)
                     meter = M.monster_poise(u.m.archetype)
                     if worn and meter and not u.poise_base and u.hp > 0 and rng.random() < worn / meter:
                         stagger(u)
-                    if touched and spell_burn:
-                        u.hp -= M.roll_armor(h.spell_hit * spell_burn * vulnerable(u) * u.m.share(crystal),
-                                             u.m.armor * P.MAGIC_ARMOR_SHARE, rng)
+                    if (touched or in_ground) and burn_rate > 0:
+                        ignite(u, spell_hit * burn_rate * u.m.share(crystal), spell_burns[(n, radius)])
                     if touched and u.m.boss and spell_push:
                         wear(u, spell_push)
                     if u.hp > 0 and touched:
@@ -592,13 +635,6 @@ def fight(h, state, members, skill, rng):
             for _ in range(u.m.darts):
                 dmg = rng.uniform(u.lo, u.hi) * mult
                 dmg = M.roll_armor(dmg, armor, rng)
-                if state["ward"] > 0:
-                    absorbed = min(state["ward"], dmg)
-                    state["ward"] -= absorbed
-                    dmg -= absorbed
-                    u.hp -= absorbed * ward_reflection
-                    if absorbed > 0 and u.hp > 0:
-                        answer(u)
                 chance, extra = u.m.status
                 if dmg > 0 and rng.random() < chance:
                     dmg += extra * (u.lo + u.hi) / 2
@@ -1097,7 +1133,9 @@ def report_supply(depths, seeds, samples, save=False):
     if save:
         path = P.WEAPON_SUPPLY_PATH
         path.write_text(json.dumps(dict(seeds=seeds, samples=samples, depths=weapon_supply(report)), indent=1) + "\n")
-        print(f"Wrote the weapon supply of depths {depths} to {path.name}\n")
+        cpath = P.CRYSTAL_SUPPLY_PATH
+        cpath.write_text(json.dumps(dict(seeds=seeds, samples=samples, depths=crystal_supply(report)), indent=1) + "\n")
+        print(f"Wrote the weapon and crystal supplies of depths {depths} to {path.name} and {cpath.name}\n")
     s = P.SUPPLY
     print(f"Items per floor from the real loot generator ({seeds} floors per depth), against SUPPLY\n")
     rows = []
@@ -1114,6 +1152,21 @@ def report_supply(depths, seeds, samples, save=False):
     table(["depth", "monsters", "healing potions", "model", "healing", "model", "attribute potions", "model", "food",
            "model", "gold", "bolts", "model",
            "gear"], rows)
+
+
+def crystal_supply(report: dict) -> dict:
+    """Crystal drops per depth merged as [element, quality, expected_count]."""
+    supply = {}
+    for depth, items in report.items():
+        merged = {}
+        for key, count in items.items():
+            if not key.startswith("crystal|"):
+                continue
+            _, element, quality = key.split("|")
+            entry = (element, quality)
+            merged[entry] = merged.get(entry, 0.0) + count
+        supply[depth] = [[element, quality, round(count, 4)] for (element, quality), count in sorted(merged.items())]
+    return supply
 
 
 def weapon_supply(report: dict) -> dict:

@@ -46,6 +46,10 @@ public partial class SuccubusTest
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 		var stab = hits.Last();
 		AssertInt((int)stab.Context.DeliveryKind).IsEqual((int)DamageDeliveryKind.DirectMelee);
-		AssertFloat(health.CurrentHealth - before).IsEqualApprox(stab.Damage * succubus.GetNode<DrainComponent>("DrainComponent").Share, .01f);
+		var stabAction = succubus.EnemyBehaviorComponent.Profile.Combat.Actions
+			.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Dagger stab");
+		float share = stabAction.Attack.Effects.OfType<HealthEffect>().First(e => e.HealsAttacker).HitShare;
+		AssertFloat(share).IsEqualApprox(0.5f, .001f);
+		AssertFloat(health.CurrentHealth - before).IsEqualApprox(stab.Damage * share, .01f);
 	}
 }

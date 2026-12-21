@@ -67,4 +67,27 @@ public partial class ManaComponentTest
 		AssertBool(mana.TrySpend(5)).IsTrue();
 		AssertBool(mana.IsPhysicsProcessing()).IsTrue();
 	}
+
+	[TestCase]
+	public void UnlimitedManaAllowsAnyNonNegativeSpendWithoutDepletingPool()
+	{
+		var mana = TestFactories.AddToSceneTree(new ManaComponent());
+		mana.SetMana(10, 50);
+		int changes = 0;
+		mana.ManaChanged += (_, _) => changes++;
+
+		mana.Unlimited = true;
+		AssertFloat(mana.CurrentMana).IsEqual(50);
+		AssertInt(changes).IsEqual(1);
+		AssertBool(mana.CanSpend(200)).IsTrue();
+		AssertBool(mana.CheckCost(200)).IsTrue();
+		AssertBool(mana.TrySpend(200)).IsTrue();
+		AssertFloat(mana.CurrentMana).IsEqual(50);
+		AssertBool(mana.TrySpend(-1)).IsFalse();
+
+		mana.Unlimited = false;
+		AssertBool(mana.CanSpend(60)).IsFalse();
+		AssertBool(mana.TrySpend(20)).IsTrue();
+		AssertFloat(mana.CurrentMana).IsEqual(30);
+	}
 }

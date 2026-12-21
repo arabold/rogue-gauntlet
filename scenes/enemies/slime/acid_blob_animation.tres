@@ -18,6 +18,13 @@ WindUpClip = &"Hit"
 ContactStart = 0.8
 ContactEnd = 0.85
 
+[sub_resource type="Resource" id="spit"]
+script = ExtResource("binding")
+Style = &"slime.spit"
+Clip = &"Attack"
+ContactStart = 0.45
+ContactEnd = 0.45
+
 [resource]
 script = ExtResource("script")
-Bindings = [SubResource("slam"), SubResource("spatter")]
+Bindings = [SubResource("slam"), SubResource("spatter"), SubResource("spit")]

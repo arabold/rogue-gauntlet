@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://c7iqfpnwhqm0e"]
-
-[ext_resource type="PackedScene" path="res://scenes/magic/shared/magic_guard_spell.tscn" id="base"]
-[ext_resource type="Resource" uid="uid://cgfrm0i11j7ew" path="res://scenes/magic/earth/stone_barrier_combat.tres" id="definition"]
-[ext_resource type="PackedScene" path="res://scenes/magic/earth/stone_skin.tscn" id="visual"]
-
-[node name="StoneBarrierSpell" instance=ExtResource("base")]
-Definition = ExtResource("definition")
-VisualScene = ExtResource("visual")

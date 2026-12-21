@@ -168,7 +168,7 @@ public partial class MonsterAuthoringTest
 			definition.Behavior = (EnemyBehaviorProfile)definition.Behavior.Duplicate();
 			definition.Behavior.Combat = (EnemyCombatProfile)definition.Behavior.Combat.Duplicate();
 			var fireball = (MonsterSpellAction)definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>()
-				.Single(action => action.Spell.DisplayName == "Fireball").Duplicate();
+				.First().Duplicate();
 			fireball.Spell = heroFireball;
 			definition.Behavior.Combat.Actions = [fireball];
 			mage.Definition = definition;

@@ -1,7 +1,6 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>Shared capture, contact identity and visual lifetime for one area-spell node.</summary>
 public sealed class AreaCastLifecycle
@@ -38,10 +37,13 @@ public sealed class AreaCastLifecycle
 	private readonly List<PendingContact> _pending = [];
 	/// <summary>One cast's contact, sweeping outward with its front; every actor it reaches counts once.</summary>
 	private sealed record PendingContact(Cast Cast, AreaFront Front, AttackIdentity Identity, AttackStats Hit, AttackDefenseTraits Traits,
-		ContactPayload Payload, Action<Node3D> AfterContact, DamageElement Element, double Start)
+		ContactPayload Payload, Action<Node3D> AfterContact, DamageElement Element, double Start, bool GroundBorne)
 	{
 		public HashSet<Node3D> Reached { get; } = [];
 	}
+
+	/// <summary>Parent node for world-owned effects (such as standing ground) so unequipping a focus leaves them intact.</summary>
+	public static Node WorldEffectsParent(Node3D caster) => GodotObject.IsInstanceValid(caster) ? caster.GetParent() : null;
 	private double _clock;
 	private ulong _sequence, _generation;
 
@@ -63,14 +65,14 @@ public sealed class AreaCastLifecycle
 
 	/// <summary>Capture eligible targets without mutating the world.</summary>
 	public static bool TryCapture(Node owner, in SpellCastContext context, Node3D visualRoot, RandomNumberGenerator random,
-		float radius, out Cast cast)
+		float radius, out Cast cast, bool groundBorne = false)
 	{
 		if (!TryCaptureFrame(owner, in context, visualRoot, random, out var frame))
 		{
 			cast = default;
 			return false;
 		}
-		var targets = AreaSpellTargets.Capture(owner, frame.Caster, frame.Origin, radius, frame.World);
+		var targets = AreaSpellTargets.Capture(owner, frame.Caster, frame.Origin, radius, frame.World, groundBorne: groundBorne);
 		if (targets == null)
 		{
 			cast = default;
@@ -88,12 +90,13 @@ public sealed class AreaCastLifecycle
 	}
 
 	/// <summary>Spawns one configured visual and scheduled contact sweep per wave.</summary>
-	public bool TryReleaseWaves(PackedScene visualScene, Node3D visualRoot, AreaDamageDefinition definition, Cast cast, int level, float radius,
-		AttackStats hit, Action<Node3D> afterContact, Action onFailure)
+	public bool TryReleaseWaves(PackedScene visualScene, Node3D visualRoot, AreaDamageDefinition definition, Cast cast, float radius,
+		AttackStats hit, Action<Node3D> afterContact, Action onFailure, in SpellPower power)
 	{
+		int level = power.Level;
 		var visibility = AreaVisibility.Capture(cast.World, cast.Origin, radius);
 		int waves = definition.WavesAt(level);
-		var payload = definition.PayloadAt(level);
+		var payload = definition.PayloadAt(in power);
 		for (int wave = 0; wave < waves; wave++)
 		{
 			var node = visualScene.Instantiate();
@@ -109,8 +112,12 @@ public sealed class AreaCastLifecycle
 			visual.GlobalPosition = cast.Origin;
 			area.SetAreaVisibility(visibility);
 			Track(visual);
-			Schedule(cast, definition.ContactDelay + waveDelay, area.Front, hit, definition.DefenseTraits, payload, afterContact, definition.Element);
+			Schedule(cast, definition.ContactDelay + waveDelay, area.Front, hit, definition.DefenseTraits, payload, afterContact,
+				definition.Element, definition.GroundBorne);
 		}
+		if (definition.Ground != null)
+			LingeringAreaField.SpawnStandingGround(cast.Caster, cast.Owner, cast, definition, definition.Ground, in power,
+				cast.Origin, cast.Facing, sharedVisibility: visibility);
 		return true;
 	}
 
@@ -121,10 +128,10 @@ public sealed class AreaCastLifecycle
 	/// <paramref name="payload"/>, an area spell's mark among its entries.
 	/// </summary>
 	private void Schedule(Cast cast, float delay, AreaFront front, AttackStats hit, AttackDefenseTraits traits, ContactPayload payload,
-		Action<Node3D> afterContact, DamageElement element)
+		Action<Node3D> afterContact, DamageElement element, bool groundBorne)
 	{
 		var contact = new PendingContact(cast, front with { Delay = front.Delay + delay },
-			new AttackIdentity(cast.Caster.GetInstanceId(), ++_sequence), hit, traits, payload, afterContact, element, _clock);
+			new AttackIdentity(cast.Caster.GetInstanceId(), ++_sequence), hit, traits, payload, afterContact, element, _clock, groundBorne);
 		ulong generation = _generation;
 		if (Sweep(contact) || _generation != generation) return;
 		_pending.Add(contact);
@@ -160,7 +167,7 @@ public sealed class AreaCastLifecycle
 		if (!GodotObject.IsInstanceValid(cast.Owner) || !cast.Owner.IsInsideTree()
 			|| !GodotObject.IsInstanceValid(cast.Caster) || !cast.Caster.IsInsideTree()
 			|| cast.Caster.GetWorld3D() != cast.World) return;
-		var targets = AreaSpellTargets.Capture(cast.Owner, cast.Caster, cast.Origin, radius, cast.World, pending.Reached);
+		var targets = AreaSpellTargets.Capture(cast.Owner, cast.Caster, cast.Origin, radius, cast.World, pending.Reached, pending.GroundBorne);
 		if (targets is not { Length: > 0 }) return;
 		pending.Reached.UnionWith(targets);
 		Hit(pending, targets);
@@ -173,7 +180,8 @@ public sealed class AreaCastLifecycle
 		ulong generation = _generation;
 		var contact = pending.Payload.Carry(new DamageContext { ExecutionId = pending.Identity, Parent = cast.Parent, SourceNode = cast.Owner,
 			OwnerNode = cast.Caster, Faction = HurtBoxComponent.GetDamageSource(cast.Caster), Random = cast.Random,
-			DefenseTraits = pending.Traits, DeliveryKind = DamageDeliveryKind.AreaImpact, Element = pending.Element });
+			DefenseTraits = pending.Traits, DeliveryKind = DamageDeliveryKind.AreaImpact, Element = pending.Element,
+			GroundBorne = pending.GroundBorne });
 		AreaSpellTargets.Resolve(targets, cast.World, cast.Origin, cast.Facing, contact, pending.Hit,
 			() => _generation == generation && cast.Owner.IsInsideTree(), pending.AfterContact);
 	}

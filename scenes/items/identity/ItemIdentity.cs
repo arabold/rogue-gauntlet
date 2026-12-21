@@ -6,8 +6,8 @@ using Godot;
 /// whole run, identified or not; only its label changes from the disguised descriptor to the
 /// true name. Centralizes that logic so world pickups, inventory and action-bar previews and
 /// labels stay consistent, and falls back to the item's own data when no game session
-/// applies, which keeps the editor working. Disguised types have no model of their own; a crystal's spell is hidden
-/// but its model, which shows the element, is its own.
+/// applies, which keeps the editor working. Disguised types have no model of their own; crystals have their own
+/// element-themed models.
 /// </summary>
 public static class ItemIdentity
 {
@@ -51,7 +51,7 @@ public static class ItemIdentity
 	/// capitalized: a revealed curse leads with "cursed"; a hidden type reads as the quality word and disguise ("Shiny
 	/// golden ruby ring", "Magic golden ruby ring"); a known type folds in the adjective or the named affixes and, for
 	/// jewelry, the signed value ("Vicious Broadsword of the Ox", "Shiny Ring of Strength +4"), whose numbers stay hidden
-	/// until known; an unknown spell reads as its element ("Wand of Unknown Fire Magic").
+	/// until known.
 	/// </summary>
 	public static string ComposeDisplayName(Item item, IdentificationService service)
 	{
@@ -62,9 +62,10 @@ public static class ItemIdentity
 
 		string baseName = BaseName(item, service);
 		string curse = item is ICursable { IsCursed: true, CurseStatusKnown: true } ? "cursed" : null;
+		string crystalQuality = item is SpellCrystal crystal ? crystal.Quality.Word()?.UpperFirst() : null;
 		if (item is not EquipableItem equipable)
 		{
-			return TextExtensions.JoinWords(curse, baseName).UpperFirst();
+			return TextExtensions.JoinWords(curse, crystalQuality, baseName).UpperFirst();
 		}
 
 		// A Rare's own name gives nothing away, so it shows even on jewelry of an unknown type.
@@ -91,12 +92,6 @@ public static class ItemIdentity
 	private static string BaseName(Item item, IdentificationService service) =>
 		item is IIdentifiable identifiable && service != null ? service.GetDisplayName(identifiable) : item.Name;
 
-	/// <summary>Whether the spell a crystal, wand or staff carries is known this run; true for every other item.</summary>
-	public static bool IsSpellKnown(Item item) => IsSpellKnown(item, Service);
-
-	public static bool IsSpellKnown(Item item, IdentificationService service) =>
-		item?.HiddenType is not SpellCrystal spell || IsTypeKnown(spell, service);
-
 	/// <summary>
 	/// True for items with no hidden type, or once their type is identified this run. Editor/tests without an active
 	/// session read as known so nothing appears mysteriously disguised.
@@ -112,7 +107,7 @@ public static class ItemIdentity
 	/// </summary>
 	public static bool AreStatsKnown(Item item) => IsTypeKnown(item) && item is not EquipableItem { AttributesKnown: false };
 
-	/// <summary>Stats, any spell and any curse status are known. The scroll of identify targets anything less.</summary>
+	/// <summary>Stats and any curse status are known. The scroll of identify targets anything less.</summary>
 	public static bool IsFullyIdentified(Item item) =>
-		AreStatsKnown(item) && IsSpellKnown(item) && item is not ICursable { CurseStatusKnown: false };
+		AreStatsKnown(item) && item is not ICursable { CurseStatusKnown: false };
 }

@@ -25,6 +25,13 @@ WindUpClip = &"ChargeWindup"
 ContactStart = 0.42
 ContactEnd = 0.9
 
+[sub_resource type="Resource" id="bellow"]
+script = ExtResource("binding")
+Style = &"minotaur.bellow"
+Clip = &"Idle_A"
+ContactStart = 0.45
+ContactEnd = 0.55
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("punch"), SubResource("smash"), SubResource("charge")]
+Bindings = [SubResource("punch"), SubResource("smash"), SubResource("charge"), SubResource("bellow")]

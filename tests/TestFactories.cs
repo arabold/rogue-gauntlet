@@ -115,8 +115,18 @@ public static partial class TestFactories
 		return actor.Definition.Behavior.Combat;
 	}
 
-	/// <summary>Load the combat harness scene; the caller owns (and may dispose) the runner.</summary>
-	public static ISceneRunner LoadCombatHarness() => LoadScene("res://scenes/debug/combat/combat_harness.tscn");
+	/// <summary>Load the combat harness scene; tests opt out of its interactive Invulnerable/UnlimitedMana defaults unless <paramref name="keepHeroDebugDefaults"/> is true.</summary>
+	public static ISceneRunner LoadCombatHarness(bool keepHeroDebugDefaults = false)
+	{
+		var runner = LoadScene("res://scenes/debug/combat/combat_harness.tscn");
+		if (!keepHeroDebugDefaults)
+		{
+			var hero = Tool<HeroTool>(runner.Scene());
+			hero.Invulnerable = false;
+			hero.UnlimitedMana = false;
+		}
+		return runner;
+	}
 
 	/// <summary>Let a loaded combat harness finish its first frames and return its controller.</summary>
 	public static async Task<CombatHarness> SettleCombatHarness(ISceneRunner runner, uint frames = 3)
@@ -302,12 +312,20 @@ public static partial class TestFactories
 	}
 
 	/// <summary>Every damage outcome <paramref name="hero"/>'s hurtbox resolves from now on, in order.</summary>
-	public static List<DamageOutcome> RecordOutcomes(Player hero)
+	public static List<DamageOutcome> RecordOutcomes(Player hero) => RecordOutcomes(hero.HurtBoxComponent);
+
+	/// <summary>Every damage outcome <paramref name="hurtBox"/> resolves from now on, in order.</summary>
+	public static List<DamageOutcome> RecordOutcomes(HurtBoxComponent hurtBox)
 	{
 		var outcomes = new List<DamageOutcome>();
-		hero.HurtBoxComponent.DamageResolved += (outcome, _, _) => outcomes.Add((DamageOutcome)outcome);
+		hurtBox.DamageResolved += (outcome, _, _) => outcomes.Add((DamageOutcome)outcome);
 		return outcomes;
 	}
+
+	/// <summary>AI context wired with <paramref name="actor"/>'s authored movement, perception, navigation, and behavior.</summary>
+	public static EnemyContext EnemyContextFor(EnemyBase actor, Node3D target = null) =>
+		new(actor, actor.MovementComponent, actor.EnemyBehaviorComponent.GetNode<PerceptionComponent>("Perception"),
+			actor.EnemyBehaviorComponent.Navigation, actor.Definition.Behavior, _ => { }) { Target = target };
 
 	/// <summary>Create an inert real monster for area-contact tests.</summary>
 	public static EnemyBase SpawnCombatMonster(Node root, Vector3 position, string name,

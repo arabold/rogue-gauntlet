@@ -13,8 +13,8 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 | `runes/rune_ring.tres` | Expanding ring of the scroll's own glyphs | Every committed scroll read (see [scroll reading](#scroll-reading-preview)) |
 | `teleport_departure`, `teleport_arrival` | Blue-white contracting and expanding veils with an actor fade | Teleportation, summons and monster arrivals (see [teleportation](#teleportation-and-monster-arrivals)) |
 | `frozen/frozen.tres` | Sustained icy body and gear surface | The `frozen` condition (Flash Freeze) |
-| `chilled/chilled.tres` | Sustained frost-tinted surface | Any `slowed` condition (Hailstorm) |
-| `burning/burning.tres` | Sustained flames on the body | The `burning` condition (Solar Flares) |
+| `chilled/chilled.tres` | Sustained frost-tinted surface | Flash Freeze and Ice Lance chill |
+| `burning/burning.tres` | Sustained flames on the body | The `burning` condition (Fireball, Burning Ground, Demon Cleave) |
 | `goo_bound/goo_bound.tres`, `webbed/webbed.tres`, `paralyzed/paralyzed.tres` | Slime coating the hero; a silk shell; colors drained to violet grey under a shivering rose rim | The hero's `goo_bound`, `webbed` and `paralyzed` holds |
 | `invisibility/` | Faint cool edges and a shallow shimmer | The `invisible` condition (see [invisibility](#invisibility)) |
 | `iron_skin/iron_skin.tres`, `stone_skin/stone_skin.tres` | Metallic or fractured-mineral body and gear, with a brief entry accent | The Inspector's **Iron Skin** and **Stone Skin** switches; stone also shows the `petrified` hold on the hero and on monsters |

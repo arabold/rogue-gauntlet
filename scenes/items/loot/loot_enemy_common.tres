@@ -14,7 +14,7 @@
 [sub_resource type="Resource" id="Group_gold"]
 resource_name = "Gold"
 script = ExtResource("group")
-Weight = 39.0
+Weight = 40.0
 Pool = ExtResource("pool_gold")
 metadata/_custom_type_script = ExtResource("group")
 
@@ -63,7 +63,7 @@ metadata/_custom_type_script = ExtResource("group")
 [sub_resource type="Resource" id="Group_crystals"]
 resource_name = "Crystals"
 script = ExtResource("group")
-Weight = 2.0
+Weight = 1.0
 Pool = ExtResource("pool_crystals")
 metadata/_custom_type_script = ExtResource("group")
 

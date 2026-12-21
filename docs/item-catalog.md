@@ -191,15 +191,16 @@ Targeted scrolls open the Pack's targeting mode when read (see [scroll targeting
 | [Scroll of Clarity](../scenes/items/scrolls/scroll_clarity.tres) | `scroll.clarity` | Timed Intelligence |
 | [Scroll of Weakness](../scenes/items/scrolls/scroll_weakness.tres) | `scroll.weakness` | Loss of Strength and speed for 90 s (harmful) |
 
-### Spell crystals (21)
+### Spell crystals (4)
 
-One crystal per spell ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) bands them by realm, and chests and monsters drop them as their own category, more often than wands. One Asset Studio gem per element (fire, ice, air, earth and arcane), tinted in its family's colors. The spell is [hidden](item-identification-system.md#spells) until learned, the element never; a dropped crystal may be cursed and curses the weapon it is socketed into.
+One crystal per element ([spell weapons](weapon-attack-system.md#spell-weapons-wands-and-staves)): **Socket** sets it into a wielded wand or staff and returns the crystal that was in it. The pool ([`crystals.tres`](../scenes/items/loot/pools/crystals.tres)) drops all four from Realm 1 in Normal, Magic (+15% spell power), and Rare (+30% spell power) qualities, tinted in `GamePalette.Quality` colors. One Asset Studio gem per element (fire, ice, air, earth) displays its spell name and element immediately; a dropped crystal may still carry a hidden curse that curses the weapon it is socketed into.
 
-| From realm | Crystals | Value |
+| Crystal | Element & role | Value |
 | --- | --- | --- |
-| 1 | Fireball, Ice Lance, Lightning Orb, Rockfall, Ring of Fire, Flash Freeze, Tremor, Gust | 120 |
-| 2 | Ember Ward, Petrify, Chain Lightning, Brimstone, Life Drain | 180 |
-| 3 | Fire Serpent, Stone Spears, Thunderstorm, Hailstorm, Ice Wall, Possession, Tempest, Fire Wall | 240 |
+| Fireball | Fire (Tempo) | 120 |
+| Chain Lightning | Air (Tempo) | 120 |
+| Flash Freeze | Water (Control) | 120 |
+| Tremor | Earth (Control) | 120 |
 
 ## Access keys and picks
 

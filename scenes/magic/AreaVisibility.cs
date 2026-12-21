@@ -5,9 +5,11 @@ using System.Collections.Generic;
 /// <summary>Captures a conservative radial visibility boundary for one visual-only area cast.</summary>
 public sealed class AreaVisibility
 {
-	private const int Samples = 1024;
+	public const int DefaultSamples = 1024;
+	public const int SmallPatchSamples = 128;
 	private const float Padding = .12f;
-	private readonly float[] _distances = new float[Samples];
+	private readonly int _samples;
+	private readonly float[] _distances;
 	private readonly List<(Vector3 Foot, Vector3 Normal)> _walls = [];
 	public Vector3 Origin { get; }
 	public float Extent { get; }
@@ -15,17 +17,19 @@ public sealed class AreaVisibility
 	/// <summary>Where the boundary meets a wall's face, at the origin's height, with the face's outward normal.</summary>
 	public IReadOnlyList<(Vector3 Foot, Vector3 Normal)> Walls => _walls;
 
-	private AreaVisibility(World3D world, Vector3 origin, float extent)
+	private AreaVisibility(World3D world, Vector3 origin, float extent, int samples)
 	{
 		Origin = origin;
 		Extent = extent;
-		var image = Image.CreateEmpty(Samples, 1, false, Image.Format.Rf);
+		_samples = samples;
+		_distances = new float[_samples];
+		var image = Image.CreateEmpty(_samples, 1, false, Image.Format.Rf);
 		Vector3 start = origin + Vector3.Up;
 		using var ray = PhysicsRayQueryParameters3D.Create(start, start, WorldSight.Blockers);
 		using var hit = new PhysicsIntersectRayResult3D();
-		for (int i = 0; i < Samples; i++)
+		for (int i = 0; i < _samples; i++)
 		{
-			float angle = Mathf.Tau * i / Samples;
+			float angle = Mathf.Tau * i / _samples;
 			Vector3 direction = new(Mathf.Cos(angle), 0, Mathf.Sin(angle));
 			ray.To = start + direction * extent;
 			_distances[i] = extent;
@@ -34,7 +38,7 @@ public sealed class AreaVisibility
 				Vector3 position = hit.Position, normal = hit.Normal;
 				_distances[i] = Mathf.Max(0, start.DistanceTo(position) - Padding);
 				// An upright face of the structure (not a prop) is a wall.
-				if (Mathf.Abs(normal.Y) < .5f && (PhysicsServer3D.BodyGetCollisionLayer(hit.ColliderRid) & WorldSight.Structure) != 0)
+				if (WorldSight.IsWall(hit.ColliderRid, normal))
 					_walls.Add((position with { Y = origin.Y }, normal));
 			}
 			image.SetPixel(i, 0, new Color(_distances[i] / extent, 0, 0));
@@ -43,11 +47,11 @@ public sealed class AreaVisibility
 	}
 
 	/// <summary>Captures blockers at cast time. The resulting mask is owned by the effect instance.</summary>
-	public static AreaVisibility Capture(World3D world, Vector3 origin, float extent)
+	public static AreaVisibility Capture(World3D world, Vector3 origin, float extent, int samples = DefaultSamples)
 	{
 		ArgumentNullException.ThrowIfNull(world);
 		if (extent <= 0) throw new ArgumentOutOfRangeException(nameof(extent));
-		return new AreaVisibility(world, origin, extent);
+		return new AreaVisibility(world, origin, extent, Mathf.Clamp(samples, 16, DefaultSamples));
 	}
 
 	/// <summary>Tests a world point against the same conservative samples used by the shaders.</summary>
@@ -55,8 +59,8 @@ public sealed class AreaVisibility
 	{
 		Vector3 offset = point - Origin;
 		float angle = Mathf.PosMod(Mathf.Atan2(offset.Z, offset.X), Mathf.Tau);
-		int index = Mathf.FloorToInt(angle / Mathf.Tau * Samples) % Samples;
-		float limit = Mathf.Min(_distances[index], Mathf.Min(_distances[(index + Samples - 1) % Samples], _distances[(index + 1) % Samples]));
+		int index = Mathf.FloorToInt(angle / Mathf.Tau * _samples) % _samples;
+		float limit = Mathf.Min(_distances[index], Mathf.Min(_distances[(index + _samples - 1) % _samples], _distances[(index + 1) % _samples]));
 		return new Vector2(offset.X, offset.Z).Length() <= limit;
 	}
 

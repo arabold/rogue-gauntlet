@@ -64,7 +64,7 @@ gain the most from skill, heavy ones the least.
   Only the physical portion of a weapon hit meets armor. An ordinary monster's are small and even out (one that resists an element is as weak to
   another, the rest a quarter weak to one), so floors treat it as neutral. A gatekeeper resists several elements, up to
   outright, as its realm's lesson, so the simulator's gatekeeper resists as the one its realm's encounter catalog
-  spawns (`model.gatekeeper_resistances`). The hero's spells and missiles there take the crystal it resists least of
+  spawns (`model.gatekeeper_resistances`). The hero's spells and missiles there take the crystal (among the four active elements) it resists least of
   the two of different elements a hero carries (`CRYSTALS`), and the crossbow's fire, frost and shock bolts their own
   element; each gatekeeper has a weakness and arcane is never resisted, so a hero who swaps lands 10-20% more on it
   than on a neutral monster.
@@ -237,13 +237,14 @@ through a standard monster's armor, with the crowd a swing strikes).
   - **Its contacts:** a full hit on each monster it strikes directly, and its splash share (`SplashDamageScale`, 0.5
     for aimed spells) on each other monster within its `HitRadius` of the body's edge. Bodies take their archetype's
     `radius` and packs stand `spread` (4 m) apart. Shots beyond the pack fly the spell's fan around the aimed monster
-    at `ENGAGEMENT["ranged"]`, striking it directly only when they pass within reach of its body. A relaying Chain
+    at `ENGAGEMENT["ranged"]`, striking it directly only when they pass within reach of its body; secondary fan bolts scale by `SecondaryShotDamageScale` (0.5 on Fireball). A relaying Chain
     Lightning spends a hop each time it returns through the caster. The effects below reach only the monsters a
     contact carrying the effect list lands on: an aimed spell's direct hits and an area spell's every contact, never an
-    aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). The simulator plays it the same way.
-  - **Tempest and Fire Wall** land `tornado_touches` (1.5) touches per tornado and `fire_wall_touches` (2.0) per
-    monster in reach, both unmeasured, as the Fire Serpent's `serpent_touches`.
-  - **Its crowd control:** the monster-seconds of attacks a freeze, chill, push or wall stops, each worth `stall_worth(n)` =
+    aimed spell's splash (`Projectile`'s impact, a strike's `Direct`). Crystal rarity (`crystal_supply.json` → `crystal_bonus(depth)`) scales `h.spell_hit` and `ScalesWithPower` primary effects multiplicatively in simulation.
+  - **Standing ground** (`StandingGroundProfile`) zones cover nearby pack members in
+    proportion to `near(ZoneRadius + r)` for physical crossing dwell `(ZoneRadius + r) / speed * (0.5 + zone_presence * duration)`,
+    applying status-only doses without double-counting the direct hit (*Fireball*, *Flash Freeze*). Tremor deals damage once. Its crater slow has no separate damage or control credit.
+  - **Its crowd control:** the monster-seconds of attacks a freeze, chill or push stops, each worth `stall_worth(n)` =
     2h/(n + 1) focus hits on a pack of n (h = the missiles' hits a second). Measured in the combat harness by the hits
     a pack of three lands on an untouchable hero, with and without the effect (the `crowd_control` scenario, read by
     `calibrate`): a second of freeze stops `freeze` (1.0) second of attacks, and a push stops the time it carries the
@@ -253,61 +254,23 @@ through a standard monster's armor, with the crowd a swing strikes).
     floors averages `room` (5.15 m), so a push of p carries room·(1 − e^(−p/room)). A gatekeeper resists the push,
     which wears its poise instead, and is never frozen (the rule below), so a freeze is worth nothing on it. A chill halves a monster's speed (`slowed`), which the harness's standing hero
     cannot measure; the simulator plays it instead (a monster still coming arrives later, and an engaged one is easier
-    to step away from and to kite), and each chilled second is priced as `chill` (0.6) second of attacks, fitted so Ice
-    Lance and Ice Wall land at 0.98 and 1.02 of the other spells' mean in `simulate.py spells` (0.3 left the chilling
-    spells 16% strong).
-  - **Its stagger:** the dose of poise on every contact that carries it: an aimed spell's direct hits, an area spell's
-    every contact and a ward's reflected hits (about its capacity times its reflection over a standard monster's hit).
-    A cast lands that poise over the archetype's meter (`POISE` `hits` × `hit`), at most one, as its share of a break
+    to step away from and to kite), and each chilled second is priced as `chill` (0.30) second of attacks.
+  - **Its stagger:** the dose of poise on every contact that carries it (*Chain Lightning*, T2+ *Tremor*):
+    a cast lands that poise over the archetype's meter (`POISE` `hits` × `hit`), at most one, as its share of a break
     on each monster; swarmers have no poise and never break. A break is worth its hold (`break_hold`: `POISE` `hold`,
     0.47 second of attacks for each second of `stagger`, measured on skeleton warriors in `crowd_control`) at
     `stall_worth`. The seconds a spell's break or freeze holds a monster are Vulnerable too, priced like the mark
     (`punish_worth`). The simulator wears a gatekeeper's meter by the contacts that carry the stagger and breaks any
     other monster with poise at the share of its meter those contacts wore.
-  - **Its ward's soak:** each focus hit of damage a ward absorbs is priced as the monster-seconds a standard monster
-    needs to deal it to the Mage, `soak` times over, plus its reflection. The simulator casts a ward before a
-    fight and again once it breaks; a ward absorbs after armor, reflects its share to the attacker and lasts across
-    fights. `soak` has one step per spell level (3.4, 3.8, 4.7, 5.1, 5.2), fitted so the five wards' mean matches
-    the Mage with its attack spell at that level's depths: a soak is worth more the fewer hits the Mage takes a pack,
-    and by depth 25 a ward absorbs about a monster's hit, nearly all a pack lands (one 3.2 left the wards at
-    0.60–0.92 of the class mean, strongest at depth). Storm Ward's stagger still runs about 8% strong.
-  - **A drain's heal:** Life Drain heals the caster a share of the damage it deals, each focus hit of health priced as
-    the monster-seconds a standard monster needs to deal it to the Mage (`spells.heal_worth`), a ward's soak without
-    its fitted `soak` factor; unmeasured, and the simulator does not play the heal.
-  - **A possession:** each possessed second is priced as a held one (`freeze`), the attacks the monster no longer
-    makes; what it does to its pack, and the attacks the pack turns on it, are not priced. Possession has no hit for
-    `derive` to fill, so its targets are authored to keep each level under the cap and `derive` prices its mana alone.
   - **Its mark:** an area spell's Vulnerable entry (4 s), priced by `punish_worth` beyond the seconds its holds
     already make Vulnerable, as Vulnerable never counts twice.
   - **What Vulnerable raises of the cast itself:** the mark or freeze lands with a monster's first contact, so each
     later contact on it and the burn the first one lit land half again (`spells.raised`).
-  - **An element nothing resists:** a cast of fire, earth, air or water is priced on a monster that neither resists
-    nor is weak to it, while an arcane cast (Life Drain, Possession) always lands whole, so it is worth what the other
-    four lose to resistance on the average ordinary monster besides (`spells.sure`): each definition's positive
-    resistance r withholds r of their damage and of their effects' doses alike (`spells.resisted`), about 3% on the
-    2026-12 roster, so an arcane cast's damage and its control and mark are worth that much more. Weaknesses
-    are not credited: an element some monsters resist is worth less per mana than one nobody does, whatever else is
-    weak to it (a design rule, unmeasured). The simulator plays only gatekeepers' resistances, so it does not see
-    this premium.
+  - **Resistances in the simulator:** each element resists or amplifies against monsters that carry it, and `audit` evaluates gatekeeper fights with the actual spell matching the least-resisted element.
 
-  No cast costs more than half the Mage's pool where its level drops. `derive` builds every spell's levels from one
-  base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: an area spell reaches 8 m at
-  level 1, past the 6 m where shooters and casters stand, and 12 m at level 5, the edge of the default view; each
-  effect's dose grows a fifth of level 1's a level; a cast is worth its share of the cap (a quick bolt's first level half of it, so a wand's first tier casts often), and its hit fills
-  what the effect and the mark leave, never smaller than the level before's nor than one step (a definition rejects a zero hit). An extra wave, target or hop comes only
-  where the cap affords it at that size, which leaves the quick bolts two shots, Chain Lightning four hops, and
-  Ring of Fire, Flash Freeze, Stone Spears and Tremor one wave; Brimstone and Thunderstorm keep their authored six waves, each strike
-  carrying a sixth of a single strike's stagger and a hit rounded to a hundredth of a focus hit (`steps`), so each level's
-  still grows. At least half a cast's worth is damage: where the effect and
-  the mark would take more, the dose gives way (no lower than the level before's), not the damage. A ward's soak and
-  Ice Wall's barrier are defenses and keep their whole dose. `audit` splits each cast's worth into damage, effect and
-  mark, prices it on one standard monster and on a gatekeeper, and notes levels that keep less than half their pack
-  worth (aimed spells) or 40% (area spells, mark included).
-  - **The off hand** is an item choice of the hero build, not a class flag: `model.hero("knight/frost_ward")` holds
-    that spell's wand in the off hand, `knight/shield` a shield and `knight/` nothing. Support spells cost what they
-    are worth, like every spell, and an off-hand wand's spell scales off a wand's hit for the hero's tier.
-    `simulate.py offhand --cls knight` compares a class's realm cost with each support spell's wand, a shield and
-    nothing.
+  Spells use **Tempo** (26%→50% across Tiers 1–5) and **Control** (`damage_band = (0.15, 0.22)`, up to 50% total cost) mana bands against the expected Mage's pool (`MAGIC["bands"]`, `MAGIC["damage_band"]`), with `MAGIC["burn"] = 0.70` and `MAGIC["chill"] = 0.30` (subtracting overlapping freeze seconds so `freeze` and `chill` do not double-count). `derive` builds every spell's levels from one base (`SPELL_LEVELS`) and the level rules (`SPELL_RULES`), so every level is felt: area reach follows `AreaRadiusByLevel` (constant `10 m` on *Flash Freeze* and *Tremor* via fixed reach exceptions); each effect grows from its `start_level` (`2` for T2-unlocked *Flash Freeze* freeze and *Tremor* stagger) and gives way in priority order while bounded by `SPELL_RULES["max_dose"]` caps (`push=5.5`, `freeze=5.0`, `chill=8.0`, `stagger=60.0`); on Control spells, effects grow up to those caps (skipping zero-marginal-worth saturation jumps) to keep damage within the 15–22% ceiling (or damage exceeds the ceiling only once active effects saturate). An extra wave or target comes only where the band ceiling affords it at that size (at most one `count` series per spell). `audit` splits each cast's worth into damage, effect and mark, and verifies gatekeeper fights using the actual element's spell (*Fireball*, *Chain Lightning*, *Flash Freeze*, or *Tremor*).
+  - **The off hand** is an item choice of the hero build, not a class flag: `model.hero("knight/shield")` holds a shield and `knight/` nothing. Attack crystals cost what they are worth, like every spell, and an off-hand wand's spell scales off a wand's hit for the hero's tier.
+    `simulate.py offhand --cls knight` compares a class's realm cost with a wand, a shield and nothing.
 - <a id="vulnerable"></a>**Vulnerable** (`VULNERABLE`): a mark, a freeze, a stagger, a rear hit or an unaware target
   makes every hit land `damage` (1.5×) harder, ticks included, never twice ([combat system](combat-system.md#facing-and-sneak-attacks)).
   Hero area spells author the mark as a Vulnerable entry of 4 s. The simulator makes what its casts' effects reach,

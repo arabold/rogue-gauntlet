@@ -123,6 +123,10 @@ RewardsEnabled = false
 ScatterSeparation = 6.0
 ScatterRadius = 10.0
 
+[node name="HeroTool" parent="UI/HUD/DebugMenu" index="5"]
+Invulnerable = true
+UnlimitedMana = true
+
 [node name="Instructions" type="CanvasLayer" parent="." node_paths=PackedStringArray("Player", "ScreenEffects", "Arena", "Items", "Monsters", "Hero", "Recorder")]
 layer = 2
 script = ExtResource("harness")

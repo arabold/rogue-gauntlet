@@ -14,5 +14,5 @@ public partial class AttackIndicatorProfile : Resource
 	[Export] public float ProjectileWidth { get; set; } = 0.28f;
 	[Export(PropertyHint.Range, "0.1,1,0.01")] public float AimConeStartLengthScale { get; set; } = 0.33f;
 	[Export(PropertyHint.Range, "0.5,3,0.1")] public float AimConeGrowthExponent { get; set; } = 1.5f;
-	[Export] public float ReleaseFadeDuration { get; set; } = 0.12f;
+	[Export] public float ReleaseFadeDuration { get; set; } = 0.06f;
 }

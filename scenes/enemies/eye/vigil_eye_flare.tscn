@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bpjtlou7q4rfa" path="res://scenes/magic/shared/ScaledAreaVisual.cs" id="root"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
 [ext_resource type="Script" uid="uid://ctmxwgw03tdwr" path="res://scenes/magic/shared/WaveFront.cs" id="wave_front_script"]
-[ext_resource type="Shader" uid="uid://c1is7qqg1l833" path="res://scenes/magic/arcane/possession_wave.gdshader" id="wave_shader"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/radial_wave.gdshader" id="wave_shader"]
 
 [sub_resource type="Gradient" id="gaze_bands"]
 offsets = PackedFloat32Array(0, 0.22, 0.45, 0.68, 0.86)

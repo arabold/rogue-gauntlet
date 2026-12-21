@@ -17,6 +17,7 @@ DurationScale = 1.3
 DamageScale = 1.5
 PoiseDamageScale = 1.8
 HitStopScale = 1.6
+BreaksGuard = true
 
 [resource]
 script = ExtResource("combo")

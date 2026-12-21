@@ -16,11 +16,16 @@ public partial class AttackController : Node, IParryInterruptible
 	/// <summary>
 	/// A direct melee contact damaged its target, past every defense: the node it hit, the damage it dealt after armor and
 	/// shields, and this controller's random stream, for actor capabilities that act on a landed touch, such as a thief's
-	/// theft (<see cref="TheftComponent"/>) or a drain (<see cref="DrainComponent"/>).
+	/// theft (<see cref="TheftComponent"/>).
 	/// </summary>
 	public event System.Action<Node3D, float, RandomNumberGenerator> ContactDamaged;
 	/// <summary>Whether the attack that just finished ended before its contact window opened; read it in <see cref="AttackFinished"/>.</summary>
 	public bool FinishedBeforeContact { get; private set; }
+	/// <summary>Travel phase of a travelling attack started; <see cref="MovementEffectsComponent"/> smears it.</summary>
+	public event System.Action<Vector3> TravelStarted;
+	/// <summary>Travel phase of a travelling attack ended.</summary>
+	public event System.Action TravelEnded;
+	public bool IsTravelling => _travelling;
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 	[Export] public AttackIndicatorComponent Indicator { get; set; }
 	[Export] public AttackCueComponent Cue { get; set; }
@@ -294,10 +299,10 @@ public partial class AttackController : Node, IParryInterruptible
 		: (attack.Definition.IsRanged ? DamageDeliveryKind.Projectile : DamageDeliveryKind.DirectMelee).ToString();
 
 	/// <summary>
-	/// An ordinary blow whose reach the attacker's own body shows: a guardable melee swing that neither travels nor strikes
-	/// all around it.
+	/// An ordinary blow whose reach the attacker's own body shows: a guardable melee swing that neither travels (unless
+	/// suppressed as a beast lunge) nor strikes all around it.
 	/// </summary>
-	private static bool IsPlainSwing(AttackDefinition def) => !def.IsRanged && !def.Travels
+	private static bool IsPlainSwing(AttackDefinition def) => !def.IsRanged && (!def.Travels || def.SuppressWarning)
 		&& def.ThreatTier == AttackThreatTier.Normal && def.MeleeContact.Volume != MeleeVolume.Radial;
 
 	/// <summary>
@@ -399,15 +404,28 @@ public partial class AttackController : Node, IParryInterruptible
 		if (_currentAttack.Travels && !Travel()) return;
 		if (_preparedAttack.Spell != null)
 		{
+			if (_currentAttack.IsRanged && _currentAttack.ProjectileAimLockDuration > 0 && !_releaseStarted)
+			{
+				if (!GodotObject.IsInstanceValid(_projectileAimTarget) || !IsValidAimTarget(_projectileAimTarget))
+				{
+					CancelAttack();
+					return;
+				}
+				UpdateProjectileAim();
+			}
 			if (!_releaseStarted && _elapsedTime >= _currentAttack.HitWindowStart)
 			{
 				_releaseStarted = true;
 				var execution = _preparedAttack;
 				ReleaseSpell(execution.Spell);
 				if (!ReferenceEquals(execution, _preparedAttack)) return;
-				// The spell shows its own strike, so its warning flashes once and fades rather than covering it.
-				UpdateIndicator(AttackIndicatorStage.Released);
-				Indicator?.End(CurrentExecutionId, false);
+				// The shot replaces its aim lane immediately. Area outlines blend into the burst.
+				if (_warning.Shape == AttackWarningShape.Aimed) Indicator?.Clear();
+				else
+				{
+					UpdateIndicator(AttackIndicatorStage.Released);
+					Indicator?.End(CurrentExecutionId, false);
+				}
 			}
 		}
 		else if (_currentAttack.IsRanged)
@@ -427,7 +445,6 @@ public partial class AttackController : Node, IParryInterruptible
 				{
 					_releaseStarted = true;
 					BeginRelease();
-					UpdateIndicator(AttackIndicatorStage.Released);
 				}
 				ReleaseDueProjectiles();
 			}
@@ -480,9 +497,7 @@ public partial class AttackController : Node, IParryInterruptible
 		}
 		if (!_releaseStarted)
 		{
-			bool overlapsContact = _elapsedTime >= _currentAttack.HitWindowStart && previous <= _currentAttack.HitWindowEnd;
-			if (overlapsContact) UpdateIndicator(AttackIndicatorStage.Attacking);
-			else if (Phase == ActorActionPhase.Recovery) Indicator?.Clear();
+			if (_elapsedTime >= _currentAttack.HitWindowStart) Indicator?.Clear();
 			else UpdateIndicator(HasCommittedFacing ? AttackIndicatorStage.Committed : AttackIndicatorStage.Aiming);
 		}
 		if (!_currentAttack.IsRanged && _elapsedTime >= _currentAttack.HitWindowEnd) CloseContact();
@@ -556,7 +571,11 @@ public partial class AttackController : Node, IParryInterruptible
 			StopTravel();
 			return true;
 		}
-		_travelling = true;
+		if (!_travelling)
+		{
+			_travelling = true;
+			TravelStarted?.Invoke(CommittedFacing);
+		}
 		float window = Mathf.Max(attack.HitWindowEnd - attack.HitWindowStart, .01f);
 		Movement.SetLocomotionOverride(this, CommittedFacing, attack.TravelDistance / window);
 		return true;
@@ -567,6 +586,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (!_travelling) return;
 		_travelling = false;
 		if (GodotObject.IsInstanceValid(Movement)) Movement.ClearLocomotionOverride(this);
+		TravelEnded?.Invoke();
 	}
 
 	/// <summary>Whether the last move met solid level geometry head-on; bodies (the hero, other monsters) never stop a run.</summary>
@@ -644,7 +664,6 @@ public partial class AttackController : Node, IParryInterruptible
 			{
 				direction = _releaseDirections[0];
 				warningTarget = _releaseTargets.Count > 0 ? _releaseTargets[0] : null;
-				directions = _releaseDirections.ToArray();
 			}
 			else
 			{
@@ -658,7 +677,10 @@ public partial class AttackController : Node, IParryInterruptible
 			length = Mathf.Min(length, WorldSight.ClearDistance(_actor.GetWorld3D(), origin, direction, length));
 			if (length <= 0.05f || origin.DistanceTo(target.GlobalPosition) > length + 0.1f)
 			{ Indicator.Clear(); return; }
-			directions ??= GetProjectileDirections(direction).ToArray();
+			// Aim-locked fans also retain only the lanes that have yet to fire.
+			directions = _releaseStarted
+				? _releaseDirections.Skip(_projectilesReleased).ToArray()
+				: GetProjectileDirections(direction).ToArray();
 		}
 		float aimProgress = 1;
 		if (aimed && stage == AttackIndicatorStage.Aiming)
@@ -846,12 +868,16 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	private void ReleaseDueProjectiles()
 	{
+		int before = _projectilesReleased;
 		while (_projectilesReleased < _releaseDirections.Count
 			&& _elapsedTime >= _currentAttack.HitWindowStart + _projectilesReleased * _currentAttack.ProjectileStagger)
 		{
 			SpawnProjectile(_projectilesReleased, _releaseDirections[_projectilesReleased]);
 			_projectilesReleased++;
 		}
+		if (_projectilesReleased == before) return;
+		if (_projectilesReleased == _releaseDirections.Count) Indicator?.Clear();
+		else UpdateIndicator(AttackIndicatorStage.Committed);
 	}
 
 	/// <summary>
@@ -1114,37 +1140,44 @@ public partial class AttackController : Node, IParryInterruptible
 	public static bool IsTargetable(Node node) =>
 		IsLivingTarget(node) && (node as EnemyBase ?? node.GetParent() as EnemyBase) is not { IsConcealed: true };
 
+	protected virtual float DefaultAimAssistReach => DefaultMeleeContact?.Reach ?? 0f;
+
 	/// <summary>
 	/// Returns the best target to auto-face for a melee swing: the opponent nearest to the actor's
 	/// forward direction within the aim-assist cone and range, or null when nothing qualifies. Used
 	/// to turn the attacker toward its target so hits do not require pixel-perfect facing.
 	/// </summary>
-	public Node3D FindMeleeAimAssistTarget()
+	public Node3D FindMeleeAimAssistTarget(float reach = 0f)
 	{
-		if (_actor == null)
-		{
-			return null;
-		}
+		if (_actor == null) return null;
 
+		float maxRange = Mathf.Max(MeleeAimAssistRange, reach > 0 ? reach : DefaultAimAssistReach);
+		float maxRangeSq = maxRange * maxRange;
+		Vector3 actorPos = _actor.GlobalPosition;
+		Vector3 forward = GetActorForward();
 		CombatAllegiance.CollectHostileCandidates(GetTree(), _actor, _hostileBuffer);
-		return _hostileBuffer
-			.Where(target => IsValidAimTarget(target) && WithinMeleeAimAssist(target))
-			.OrderBy(GetAimAngle)
-			.ThenBy(target => new Vector2(_actor.GlobalPosition.X, _actor.GlobalPosition.Z)
-				.DistanceSquaredTo(new Vector2(target.GlobalPosition.X, target.GlobalPosition.Z)))
-			.FirstOrDefault();
-	}
 
-	private bool WithinMeleeAimAssist(Node3D target)
-	{
-		Vector3 offset = target.GlobalPosition - _actor.GlobalPosition;
-		offset.Y = 0;
-		if (offset.Length() > MeleeAimAssistRange)
+		Node3D best = null;
+		float bestAngle = float.PositiveInfinity;
+		float bestDistSq = float.PositiveInfinity;
+		for (int i = 0; i < _hostileBuffer.Count; i++)
 		{
-			return false;
+			Node3D candidate = _hostileBuffer[i];
+			if (!IsValidAimTarget(candidate)) continue;
+			Vector3 offset = candidate.GlobalPosition - actorPos;
+			offset.Y = 0;
+			float distSq = offset.LengthSquared();
+			if (distSq > maxRangeSq) continue;
+			float angle = forward.HorizontalAngleTo(offset);
+			if (angle > MeleeAimAssistAngle) continue;
+			if (angle < bestAngle || (Mathf.IsEqualApprox(angle, bestAngle) && distSq < bestDistSq))
+			{
+				best = candidate;
+				bestAngle = angle;
+				bestDistSq = distSq;
+			}
 		}
-
-		return GetAimAngle(target) <= MeleeAimAssistAngle;
+		return best;
 	}
 
 	private float GetAimAngle(Node3D target) => GetActorForward().HorizontalAngleTo(target.GlobalPosition - _actor.GlobalPosition);

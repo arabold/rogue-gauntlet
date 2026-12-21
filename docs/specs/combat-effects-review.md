@@ -1,6 +1,6 @@
 # Combat effects: one short list
 
-Status: slices 1–6 done, crystal art included; a playtest of the mark's follow-up remains (see the [roadmap](../development-roadmap.md)). This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules. (The color scheme plan is still on its own branch, so its links resolve once both land.)
+Status: slices 1–6 done, later amended by the four-spell crystal trim (documented in [weapon and attack system](../weapon-attack-system.md#elemental-spells) and [item catalog](../item-catalog.md#spell-crystals-4)): one signature spell per element, Normal/Magic/Rare crystal rarity, visible crystal names, and `Effect.ActsAt` zero-amount gating. This plan replaces one-off fixes with one fixed list of effects that every hit, spell, trap, potion, food and scroll draws from, one damage bonus, and one way the [balance model](../balance-model.md) prices them. The [color scheme](color-scheme-plan.md) gives every element and status one color family; this plan does the same for their rules.
 
 ## Rules
 
@@ -9,8 +9,8 @@ Status: slices 1–6 done, crystal art included; a playtest of the mark's follow
 - **One list.** Anything that acts on an actor does it through the list's effects, each with an amount and a chance. Something new must be one of them, or replace one.
 - **Looks are not rules.** Frozen and webbed look different and obey one rule (Stunned); the look tells where the effect came from.
 - **One damage bonus:** Vulnerable, +50% from every hit, never more.
-- **Each spell does what it is.** Fire burns, cold chills or freezes, blows and shocks stagger, wind pushes. The element suggests the effect; the spell decides it ([spell review](#spell-review)). Push and stagger are one family for the player: a push buys distance from a horde, a stagger holds it where hits land harder.
-- **Dose by shape.** An aimed spell's effect rides its direct hits, and its splash only damages. An area spell's effect reaches every monster it touches, and it marks (Vulnerable). A ward's effect rides its reflected hit.
+- **Each element owns one signature crystal ([elemental spells](../weapon-attack-system.md#elemental-spells)).** Fire owns *Fireball*, Air owns *Chain Lightning*, Water owns *Flash Freeze*, and Earth owns *Tremor* (retiring the other elemental and Arcane player crystals; Arcane Ward, Life Drain, Possession, Fire Wall, Brimstone, Rockfall, Petrify, Gust, Tempest, Ice Lance, and Hailstorm are removed from player loot). Monster definitions still author their own spells independently.
+- **Dose by shape.** An aimed spell's effect rides its direct hits, and its splash only damages. An aimed spell carrying standing ground (*Fireball*) applies its single primary effect on direct hits and to walkers entering its zone, without adding a `Vulnerable` mark. An area spell's effect reaches every monster it touches, and it marks (`Vulnerable`) on active hits.
 - **Damage first.** At least half of a cast's worth on the expected pack is damage, burns included; the effect and the mark share the rest. When the mana cap binds, the effect's dose gives way, not the damage. A ward's soak and Ice Wall's barrier hold monsters off without hitting them, so they stay out of this rule.
 - **Every level is felt:** wider reach, bigger hits and a stronger dose at every level, by the [level rules](../balance-model.md#gear) in place since slice 1.
 - **One price.** An effect is worth the attacks it stops, counted in monster-seconds measured in the harness or the simulator, or the damage it adds, times its chance.
@@ -62,41 +62,25 @@ Every spell, asked what it would do. "Before" is its effect besides damage and t
 
 | Spell | What it is | Before | What it does |
 | --- | --- | --- | --- |
-| Fireball | A ball of fire that bursts on what it hits | Splash only | **Burns** the struck monster |
-| Brimstone | Burning rocks drop on two monsters a wave | Splash only | **Staggers:** the rock's weight knocks the struck monster down; the fire is its look |
-| Ring of Fire | A ring of flame rolling outward | 0.5 m push | **Burns** everything it passes. Flame does not shove, so the push went |
-| Fire Serpent | A serpent of fire circling the hero | Burn | **Burns** |
-| Ember Ward | A shell of embers | Absorbs, reflects damage | Absorbs; its reflected hit **burns** the attacker |
+| Fireball | A ball of fire that bursts on what it hits (`SecondaryShotDamageScale = 0.5` on side shots) | Splash only | **Burns** direct hits and walkers in its burning crater |
 
 ### Earth
 
 | Spell | What it is | Before | What it does |
 | --- | --- | --- | --- |
-| Rockfall | Stones crash on a monster, two waves | Splash only | **Staggers:** crushing blows knock it down |
-| Stone Spears | Stone spears erupt under monsters after a beat, wide | Nothing | **Staggers:** the delayed, wider, harder hit |
-| Tremor | A quick shock through the ground | 2.5 m push a wave | **Staggers:** the fast, close hit that stops attacks at once. Its push went, so Gust stays the one spell that throws a crowd away |
-| Stone Ward | A stone shell | Absorbs most, reflects a little | Absorbs most; its reflected hit **staggers** the attacker |
-| Thorn Ward | A shell of thorns | Absorbs, reflects most | Absorbs; **reflects damage**, with no effect |
+| Tremor | A shockwave through the ground + quaking zone | 2.5 m push a wave | **Pushes** at T1+, unlocks poise **Stagger** at T2+, marks, and leaves a direct-tick quaking zone |
 
 ### Air
 
 | Spell | What it is | Before | What it does |
 | --- | --- | --- | --- |
-| Lightning Orb | A fast orb of lightning bursting on impact | Splash only | **Staggers:** the shock locks the struck monster up |
-| Chain Lightning | Lightning arcing from monster to monster, relaying through the hero | Nothing | **Staggers:** a little poise a hop |
-| Gust | A blast of wind outward | 3–5 m push | **Pushes** |
-| Thunderstorm | Lightning striking across a wide field | Nothing | **Staggers:** every strike shocks |
-| Storm Ward | A crackling shell of wind and lightning | Absorbs, reflects damage | Absorbs; its reflected hit **pushes** the attacker back |
+| Chain Lightning | Lightning arcing from monster to monster, relaying through the hero | Nothing | **Staggers:** poise damage per hop (scales with crystal rarity) |
 
 ### Water
 
 | Spell | What it is | Before | What it does |
 | --- | --- | --- | --- |
-| Ice Lance | A shard of ice striking a monster | Splash only | **Chills** (Slowed) the struck monster |
-| Flash Freeze | A burst of frost | 1–1.8 s freeze, 0.5 m push | **Freezes** (Stunned) everything it reaches. Frost does not shove, so the push went |
-| Hailstorm | A storm of hail that keeps falling on an area for a few seconds | Slow I–III while inside | **Chills:** each shard that hits refreshes it, so the chill outlasts the storm by a dose |
-| Ice Wall | A ring of ice that holds monsters out | Barrier, 1.4 m repel | **Barrier:** its shove is the wall itself. Touching it **chills** |
-| Frost Ward | A shell of ice | Absorbs, reflects damage | Absorbs; its reflected hit **chills** the attacker |
+| Flash Freeze | A burst of frost + frost ground (`Slowed`, `GroundBorne`) | 1–1.8 s freeze, 0.5 m push | **Chills** + **Marks** + frost ground at T1; unlocks long **Freezes** (`Stunned`) at T2+ (scales with crystal rarity) |
 
 ### Darts, bolts, monsters and items
 
@@ -113,10 +97,10 @@ Any class can take any style, and the hands decide it, as they do for steel: a t
 | Hands | Style | Spells and effects | Strongest against |
 | --- | --- | --- | --- |
 | Staff | **Caster:** power, its hit about a tier above a wand's | One strong spell: area spells mark and darts cash the marks in, or an aimed spell picks off | Packs, and the shooters and casters 6 m out, which an 8 m reach catches |
-| Wand and shield | **Controller:** defense that needs no mana or timing | Flash Freeze, Ice Wall, Gust and the wards hold the fight while darts work | Gatekeepers and hard hitters, whose attacks are worth stopping |
+| Wand and shield | **Controller:** defense that needs no mana or timing | Flash Freeze and Tremor hold the fight while darts work | Gatekeepers and hard hitters, whose attacks are worth stopping |
 | Two wands, or a crossbow | **Kiter:** one hand holds or slows, the other hits | A freeze or stagger makes the pack Vulnerable for the second hand; a chill or push keeps the distance | Swarmers, which outrun the hero: only a chill keeps them off. Slow brutes, which take longest to walk back from a push |
 | Weapon and an off-hand wand | **Flanker:** the wand sets up, steel cashes in | The mark, a freeze or a stagger makes every swing land 50% harder | Guards and shields (Skeleton Warrior, Orc Captain, the Warden), and slow-turning brutes |
-| Two-handed weapon, or a weapon and an off-hand ward | **Brawler** | Thorn Ward reflects and Stone Ward absorbs; the heavy attack | Packs and swarms closing around the hero |
+| Two-handed weapon | **Brawler** | The heavy attack and elemental weapon hits | Packs and swarms closing around the hero |
 
 Other numbers tilt the choice too: elemental damage passes the armor of brutes and gatekeepers, and stagger and push spoil the long wind-ups of shooters and casters.
 
@@ -142,7 +126,7 @@ This is a roguelike without builds or skill trees: the hero fights with what it 
 
 **A contact's element scales its damage and its effects' doses alike, by (1 − resistance)**, never below nothing. At −50% an actor takes 1.5× the damage and the seconds ("Weak"); at +50% half of both ("Resisted"); at 100% nothing ("Immune"): the fire demon does not catch fire. A lasting effect's seconds take the rule, and its ticks take nothing more, so a burn half as long deals half its damage. Poison has no element, so no resistance shortens it. Poise and knockback resistance stay the body's own defense against control.
 
-- **Monsters resist what they are,** from −100% to 100%: the fire demon is immune to fire, fiery imps fire +50%, and both water −50%, the cold ghost and wraith the reverse, stone golems earth +50% on top of their armor; the [monster review](monster-review.md) sets every monster's. Nothing mixes a realm's resistances. The last realms hold many fire-resistant demons, and the player adapts: another crystal, a second element in the off hand, crossbows or steel. The roster is set against the [realm monster roster](realm-monster-roster-plan.md).
+- **Monsters resist what they are,** capped at ±50% for non-final monsters (only the final boss, the Horned Demon, stays immune to fire at 100%): fiery imps fire +50%, and both water −50%, the cold ghost and wraith the reverse, stone golems earth +50% on top of their armor (capped from +75%, matching the Gelatinous Cube's +50% water); the [monster review](monster-review.md) sets every monster's. Nothing mixes a realm's resistances. The last realms hold many fire-resistant demons, and the player adapts: another crystal, a second element in the off hand, crossbows or steel. The roster is set against the [realm monster roster](realm-monster-roster-plan.md).
 - **The hero's resistances come from gear,** capped at 75%: four affix families, one per element, on body armor, helmets, shields and jewelry, climbing the [depth-leaning ladders](../stats-and-itemization.md#equipment-quality-affixes-and-enchantment). They matter where monsters deal elemental damage: a monster's blow takes an element when the blow is that element, such as a ghost's cold touch or the demon's burning blade ([monster review](monster-review.md#rules)).
 - **A shield protects without timing:** its armor carries its worth ([balance model](../balance-model.md#gear)). Holding guard still blocks frontal hits down to chip damage, and the parry as the shield rises still stops a hit and staggers the attacker, as a bonus for skill.
 

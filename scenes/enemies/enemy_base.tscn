@@ -111,6 +111,7 @@ CastFlareScene = ExtResource("cast_flare")
 [node name="MovementComponent" parent="." node_paths=PackedStringArray("Actor", "ActionGate") instance=ExtResource("4_qc6m8")]
 Actor = NodePath("..")
 ActionGate = NodePath("../ActorActionGateComponent")
+EmitsWallSlam = true
 
 [node name="LootTableComponent" parent="." instance=ExtResource("5_qpnrt")]
 
@@ -245,10 +246,11 @@ NumberScene = ExtResource("damage_number")
 Anchor = NodePath("../Nameplate/FloatingHealthBar")
 Invisibility = NodePath("../InvisibilityComponent")
 
-[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Movement", "Effects") instance=ExtResource("movement_effects")]
+[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Movement", "Effects", "Attack") instance=ExtResource("movement_effects")]
 Movement = NodePath("../MovementComponent")
 Effects = NodePath("../WorldEffects")
 Profile = ExtResource("movement_profile")
+Attack = NodePath("../AttackController")
 
 [node name="AttackCue" parent="." node_paths=PackedStringArray("Host") instance=ExtResource("attack_cue")]
 Host = NodePath("../WorldEffects")

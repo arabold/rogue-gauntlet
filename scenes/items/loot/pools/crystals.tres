@@ -2,27 +2,9 @@
 
 [ext_resource type="Script" uid="uid://b2kapi7dsmanb" path="res://scenes/components/LootTableItem.cs" id="entry"]
 [ext_resource type="Resource" uid="uid://d068dd3f2iyfg" path="res://scenes/items/crystals/crystal_chain_lightning.tres" id="item_chain_lightning"]
-[ext_resource type="Resource" uid="uid://dsluwu02l66w4" path="res://scenes/items/crystals/crystal_ember_ward.tres" id="item_ember_ward"]
 [ext_resource type="Resource" uid="uid://drvpjretfr5m0" path="res://scenes/items/crystals/crystal_fireball.tres" id="item_fireball"]
-[ext_resource type="Resource" uid="uid://8l2n5k71ophy" path="res://scenes/items/crystals/crystal_fire_nova.tres" id="item_fire_nova"]
-[ext_resource type="Resource" uid="uid://b57j7fdogwuej" path="res://scenes/items/crystals/crystal_fire_serpent.tres" id="item_fire_serpent"]
-[ext_resource type="Resource" uid="uid://cfs5j4kd7g5p8" path="res://scenes/items/crystals/crystal_fire_wall.tres" id="item_fire_wall"]
 [ext_resource type="Resource" uid="uid://brcklxkqa6248" path="res://scenes/items/crystals/crystal_frost_nova.tres" id="item_frost_nova"]
-[ext_resource type="Resource" uid="uid://eeu1mu6pvue2" path="res://scenes/items/crystals/crystal_gust.tres" id="item_gust"]
-[ext_resource type="Resource" uid="uid://duadqhum3kipk" path="res://scenes/items/crystals/crystal_hailstorm.tres" id="item_hailstorm"]
-[ext_resource type="Resource" uid="uid://cfde71vb14yfs" path="res://scenes/items/crystals/crystal_ice_lance.tres" id="item_ice_lance"]
-[ext_resource type="Resource" uid="uid://dqqg26rxoqogw" path="res://scenes/items/crystals/crystal_ice_wall.tres" id="item_ice_wall"]
-[ext_resource type="Resource" uid="uid://dnuvsubtrf7hv" path="res://scenes/items/crystals/crystal_life_drain.tres" id="item_life_drain"]
-[ext_resource type="Resource" uid="uid://bg8id3v8y4fni" path="res://scenes/items/crystals/crystal_lightning_orb.tres" id="item_lightning_orb"]
-[ext_resource type="Resource" uid="uid://i3mgs676c3vr" path="res://scenes/items/crystals/crystal_meteor.tres" id="item_meteor"]
-[ext_resource type="Resource" uid="uid://cngw0vp26p352" path="res://scenes/items/crystals/crystal_petrify.tres" id="item_petrify"]
-[ext_resource type="Resource" uid="uid://baf5lgkpfb8uq" path="res://scenes/items/crystals/crystal_possession.tres" id="item_possession"]
-[ext_resource type="Resource" uid="uid://dlu2eelec6g0v" path="res://scenes/items/crystals/crystal_rockfall.tres" id="item_rockfall"]
-[ext_resource type="Resource" uid="uid://257dea0esajl" path="res://scenes/items/crystals/crystal_stone_spears.tres" id="item_stone_spears"]
-[ext_resource type="Resource" uid="uid://mu364j7oxm63" path="res://scenes/items/crystals/crystal_thunderstorm.tres" id="item_thunderstorm"]
 [ext_resource type="Resource" uid="uid://c41bnvqqwqkxn" path="res://scenes/items/crystals/crystal_tremor.tres" id="item_tremor"]
-[ext_resource type="Resource" uid="uid://bn62xktukfd52" path="res://scenes/items/crystals/crystal_whirlwind.tres" id="item_whirlwind"]
-[ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
 [ext_resource type="Script" uid="uid://p7dafq67a6wh" path="res://scenes/components/LootPool.cs" id="pool"]
 
 [sub_resource type="Resource" id="Entry_fireball"]
@@ -30,24 +12,9 @@ script = ExtResource("entry")
 Item = ExtResource("item_fireball")
 metadata/_custom_type_script = ExtResource("entry")
 
-[sub_resource type="Resource" id="Entry_ice_lance"]
+[sub_resource type="Resource" id="Entry_chain_lightning"]
 script = ExtResource("entry")
-Item = ExtResource("item_ice_lance")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_lightning_orb"]
-script = ExtResource("entry")
-Item = ExtResource("item_lightning_orb")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_rockfall"]
-script = ExtResource("entry")
-Item = ExtResource("item_rockfall")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_fire_nova"]
-script = ExtResource("entry")
-Item = ExtResource("item_fire_nova")
+Item = ExtResource("item_chain_lightning")
 metadata/_custom_type_script = ExtResource("entry")
 
 [sub_resource type="Resource" id="Entry_frost_nova"]
@@ -60,98 +27,7 @@ script = ExtResource("entry")
 Item = ExtResource("item_tremor")
 metadata/_custom_type_script = ExtResource("entry")
 
-[sub_resource type="Resource" id="Entry_gust"]
-script = ExtResource("entry")
-Item = ExtResource("item_gust")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="from_realm_2"]
-script = ExtResource("placement_profile")
-FromTier = 2
-
-[sub_resource type="Resource" id="Entry_ember_ward"]
-script = ExtResource("entry")
-Item = ExtResource("item_ember_ward")
-Placement = SubResource("from_realm_2")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_petrify"]
-script = ExtResource("entry")
-Item = ExtResource("item_petrify")
-Placement = SubResource("from_realm_2")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_chain_lightning"]
-script = ExtResource("entry")
-Item = ExtResource("item_chain_lightning")
-Placement = SubResource("from_realm_2")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_meteor"]
-script = ExtResource("entry")
-Item = ExtResource("item_meteor")
-Placement = SubResource("from_realm_2")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="from_realm_3"]
-script = ExtResource("placement_profile")
-FromTier = 3
-
-[sub_resource type="Resource" id="Entry_fire_serpent"]
-script = ExtResource("entry")
-Item = ExtResource("item_fire_serpent")
-Placement = SubResource("from_realm_3")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_stone_spears"]
-script = ExtResource("entry")
-Item = ExtResource("item_stone_spears")
-Placement = SubResource("from_realm_3")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_thunderstorm"]
-script = ExtResource("entry")
-Item = ExtResource("item_thunderstorm")
-Placement = SubResource("from_realm_3")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_hailstorm"]
-script = ExtResource("entry")
-Item = ExtResource("item_hailstorm")
-Placement = SubResource("from_realm_3")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_ice_wall"]
-script = ExtResource("entry")
-Item = ExtResource("item_ice_wall")
-Placement = SubResource("from_realm_3")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_life_drain"]
-script = ExtResource("entry")
-Item = ExtResource("item_life_drain")
-Placement = SubResource("from_realm_2")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_possession"]
-script = ExtResource("entry")
-Item = ExtResource("item_possession")
-Placement = SubResource("from_realm_3")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_whirlwind"]
-script = ExtResource("entry")
-Item = ExtResource("item_whirlwind")
-Placement = SubResource("from_realm_3")
-metadata/_custom_type_script = ExtResource("entry")
-
-[sub_resource type="Resource" id="Entry_fire_wall"]
-script = ExtResource("entry")
-Item = ExtResource("item_fire_wall")
-Placement = SubResource("from_realm_3")
-metadata/_custom_type_script = ExtResource("entry")
-
 [resource]
 script = ExtResource("pool")
-Items = [SubResource("Entry_fireball"), SubResource("Entry_ice_lance"), SubResource("Entry_lightning_orb"), SubResource("Entry_rockfall"), SubResource("Entry_fire_nova"), SubResource("Entry_frost_nova"), SubResource("Entry_tremor"), SubResource("Entry_gust"), SubResource("Entry_ember_ward"), SubResource("Entry_petrify"), SubResource("Entry_chain_lightning"), SubResource("Entry_meteor"), SubResource("Entry_fire_serpent"), SubResource("Entry_stone_spears"), SubResource("Entry_thunderstorm"), SubResource("Entry_hailstorm"), SubResource("Entry_ice_wall"), SubResource("Entry_life_drain"), SubResource("Entry_possession"), SubResource("Entry_whirlwind"), SubResource("Entry_fire_wall")]
+Items = [SubResource("Entry_fireball"), SubResource("Entry_chain_lightning"), SubResource("Entry_frost_nova"), SubResource("Entry_tremor")]
 metadata/_custom_type_script = ExtResource("pool")

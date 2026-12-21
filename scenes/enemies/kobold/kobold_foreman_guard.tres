@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_guard")
 ReleaseRecovery = 0.15
-MovementSpeedMultiplier = 0.5
+MovementSpeedMultiplier = 0.0
 ParryStaggerDuration = 0.9
 AnimationProfile = ExtResource("animation")

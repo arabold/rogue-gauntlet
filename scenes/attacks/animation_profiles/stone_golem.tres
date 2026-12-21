@@ -24,6 +24,13 @@ Clip = &"Melee_2H_Slam"
 ContactStart = 0.34
 ContactEnd = 0.4
 
+[sub_resource type="Resource" id="stone_skin"]
+script = ExtResource("binding")
+Style = &"golem.stone_skin"
+Clip = &"Idle_A"
+ContactStart = 0.45
+ContactEnd = 0.55
+
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("punch"), SubResource("smash"), SubResource("rockfall")]
+Bindings = [SubResource("punch"), SubResource("smash"), SubResource("rockfall"), SubResource("stone_skin")]

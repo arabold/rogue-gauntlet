@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://scenes/enemies/undead/zombie_walker_definition.tres" id="m_monster_definition"]
 [ext_resource type="Resource" path="res://scenes/enemies/undead/zombie_walker_poise.tres" id="poise_definition"]
 [ext_resource type="Script" uid="uid://cyys4uaobcl7w" path="res://scenes/combat/PoiseComponent.cs" id="poise_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/undead/rot_cloud.tscn" id="rot_cloud"]
 [ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="stagger_animation"]
 
 [sub_resource type="AnimationNodeAnimation" id="anim_dead"]
@@ -139,6 +140,10 @@ AnimationProfile = ExtResource("stagger_animation")
 script = ExtResource("poise_script")
 Definition = ExtResource("poise_definition")
 ActionGate = NodePath("../ActorActionGateComponent")
+
+[node name="DeathComponent" parent="."]
+DeathEffect = ExtResource("rot_cloud")
+DeathEffectHeight = 0.0
 
 [node name="LocomotionAnimationComponent" parent="." node_paths=PackedStringArray("Movement", "AnimationTree") instance=ExtResource("locomotion_animation")]
 Movement = NodePath("../MovementComponent")
