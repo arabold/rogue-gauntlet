@@ -64,6 +64,28 @@ public class VisualEffectsToolTest
 		TestFactories.Press(popup, "Surface marks");
 		AssertBool(mark.IsVisibleInTree() && mark.CanProcess()).IsTrue();
 
+		// A chest that arrives after generation, as a mimic's disguise does, is drawn like the floor's own props.
+		var chest = TestFactories.Load<PackedScene>("res://scenes/props/chest.tscn").Instantiate<Node3D>();
+		level.AddWorldNode(chest, new Vector3(0, 40, 0));
+		var lid = chest.GetNode<MeshInstance3D>("chest/chest_lid");
+		AssertObject(lid.GetActiveMaterial(0)).IsInstanceOf<SurfaceFinishMaterial>();
+		TestFactories.Press(popup, "Surface detail (grain, damp, metal)");
+		AssertBool(level.MapGenerator.SurfaceFinish.Detailed).IsFalse();
+		AssertObject(lid.GetActiveMaterial(0)).IsInstanceOf<BaseMaterial3D>();
+		TestFactories.Press(popup, "Surface detail (grain, damp, metal)");
+		AssertBool(level.MapGenerator.SurfaceFinish.Detailed).IsTrue();
+		AssertObject(lid.GetActiveMaterial(0)).IsInstanceOf<SurfaceFinishMaterial>();
+		chest.QueueFree();
+
+		// Every floor and wall tile belongs to a finish, so none stands plain beside its textured neighbors.
+		var finish = level.MapGenerator.SurfaceFinish;
+		foreach (var library in new[] { level.MapGenerator.FloorGridMap.MeshLibrary, level.MapGenerator.WallGridMap.MeshLibrary })
+		{
+			var plain = library.GetItemList().Select(id => library.GetItemName(id))
+				.Where(name => !finish.Profiles.Any(profile => profile.Matches(name)));
+			AssertString(string.Join(", ", plain)).IsEmpty();
+		}
+
 		float authoredAmbient = lighting.Environment.AmbientLightEnergy;
 		var fixture = level.FindChildren("*", "", true, false).OfType<EnvironmentalLightComponent>().First(lit => lit.Light.Visible && lit.Flame.Visible);
 		TestFactories.Press(popup, "Overhead light");
@@ -96,6 +118,26 @@ public class VisualEffectsToolTest
 		int fog = Enumerable.Range(0, popup.ItemCount).Single(i => popup.GetItemText(i) == "Atmospheric fog");
 		AssertBool(popup.IsItemDisabled(blur)).IsTrue();
 		AssertBool(popup.IsItemDisabled(fog)).IsFalse();
+
+		// A cold brazier smolders until smoke is switched off.
+		var brazier = TestFactories.Load<PackedScene>("res://scenes/props/furnishings/brazier_cold.tscn").Instantiate<Node3D>();
+		runner.Scene().AddChild(brazier);
+		var wisp = brazier.FindChildren("*", "", true, false).OfType<PropSmoke>().Single().Visual;
+		AssertBool(wisp.IsVisibleInTree()).IsTrue();
+		TestFactories.Press(popup, "Smoke and vapor");
+		AssertBool(wisp.IsVisibleInTree()).IsFalse();
+		TestFactories.Press(popup, "Smoke and vapor");
+		AssertBool(wisp.IsVisibleInTree()).IsTrue();
+
+		// Smoke takes no floor and blocks nothing: lit or cold, the brazier measures as its bare model.
+		var prop = TestFactories.Load<Prop>("res://scenes/levels/rooms/props/decor/brazier.tres");
+		var model = PropGeometry.FromScene(TestFactories.Load<PackedScene>("res://assets/custom-props/chapel/brazier.glb"), prop.Turn, prop.Blocking)
+			.WithoutBack(prop.WallReach);
+		for (int variant = 0; variant < prop.VariantCount; variant++)
+		{
+			AssertThat(prop.Geometry(variant).Envelope).IsEqual(model.Envelope);
+			AssertThat(prop.Geometry(variant).Solids.Single()).IsEqual(model.Solids.Single());
+		}
 	}
 
 	/// <summary>F1 hides the HUD, its debug menu, the harness panel and the labels drawn in the world for recording, and brings them back.</summary>

@@ -65,7 +65,8 @@ public partial class DiscoveryPulse : Node3D
 		var shown = new Material[count];
 		for (int i = 0; i < count; i++)
 		{
-			shown[i] = state.ActiveMaterial(i);
+			// A finished dungeon tile fades as the standard material it was authored with.
+			shown[i] = SurfaceFinishMaterial.SourceOf(state.ActiveMaterial(i));
 			// Production discovery meshes use StandardMaterial3D. Never modify their shared definitions.
 			if (shown[i] is BaseMaterial3D material)
 			{

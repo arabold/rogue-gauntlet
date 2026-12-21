@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/effects/shaders/smoke_wisp.gdshader" id="1_wisp"]
+[ext_resource type="Script" path="res://scenes/effects/PropSmoke.cs" id="3_smoke"]
+
+[sub_resource type="ShaderMaterial" id="Smoke"]
+shader = ExtResource("1_wisp")
+shader_parameter/tint = Color(0.75, 0.77, 0.8, 0.5)
+shader_parameter/glow = 0.14
+shader_parameter/rise = 0.12
+shader_parameter/strand_width = 0.02
+shader_parameter/sway = 0.24
+shader_parameter/coil = 2.6
+shader_parameter/turn = 0.8
+shader_parameter/haze = 0.3
+
+[sub_resource type="QuadMesh" id="Column"]
+material = SubResource("Smoke")
+size = Vector2(1.8, 3.4)
+center_offset = Vector3(0, 1.7, 0)
+
+[node name="BrazierSmolder" type="Node3D" node_paths=PackedStringArray("Visual")]
+script = ExtResource("3_smoke")
+Visual = NodePath("Wisp")
+
+[node name="Wisp" type="MeshInstance3D" parent="."]
+layers = 256
+cast_shadow = 0
+mesh = SubResource("Column")

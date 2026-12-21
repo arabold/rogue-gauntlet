@@ -10,8 +10,7 @@ OverheadLight = NodePath("OverheadLight")
 
 [node name="OverheadLight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-90, 0, 0)
-light_energy = 0.036
-light_specular = 0.2
+light_energy = 0.11
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 directional_shadow_mode = 0

@@ -1,9 +1,45 @@
 [gd_resource type="Resource" script_class="SurfaceFinishProfile" format=3 uid="uid://bhb701wevdjxx"]
 
 [ext_resource type="Script" uid="uid://b3yb1dkaikel0" path="res://scenes/levels/lighting/SurfaceFinishProfile.cs" id="1_profile"]
+[ext_resource type="Script" path="res://scenes/levels/lighting/SwatchFinish.cs" id="2_swatch"]
+[ext_resource type="ShaderMaterial" path="res://scenes/levels/lighting/surface_finishes/dungeon_surface_wet.tres" id="3_surface"]
+[ext_resource type="Texture2D" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="4_atlas"]
+
+[sub_resource type="Resource" id="stone"]
+script = ExtResource("2_swatch")
+Swatches = Array[Vector2i]([Vector2i(5, 0), Vector2i(1, 0), Vector2i(0, 0), Vector2i(0, 1), Vector2i(2, 1)])
+Relief = 1.0
+Roughness = 0.84
+Damp = 1.0
+
+[sub_resource type="Resource" id="earth"]
+script = ExtResource("2_swatch")
+Swatches = Array[Vector2i]([Vector2i(7, 0)])
+Relief = 1.2
+Roughness = 0.95
+Damp = 0.7
+Grit = 0.8
+
+[sub_resource type="Resource" id="wood"]
+script = ExtResource("2_swatch")
+Swatches = Array[Vector2i]([Vector2i(4, 0), Vector2i(2, 0)])
+Relief = 0.25
+Roughness = 0.72
+Damp = 0.3
+GrainSize = 2.0
+
+[sub_resource type="Resource" id="pitch"]
+script = ExtResource("2_swatch")
+Swatches = Array[Vector2i]([Vector2i(3, 0)])
+Relief = 0.4
+Roughness = 0.7
+Damp = 0.6
 
 [resource]
 script = ExtResource("1_profile")
 ItemPrefixes = PackedStringArray("wall_slimy", "floor_pool", "floor_drain", "floor_gutter")
-Roughness = 0.56
+Roughness = 0.7
 Specular = 0.42
+Surface = ExtResource("3_surface")
+Atlas = ExtResource("4_atlas")
+Materials = [SubResource("stone"), SubResource("earth"), SubResource("wood"), SubResource("pitch")]

@@ -67,4 +67,50 @@ public class DungeonSurfaceFinishTest
 		AssertObject(stagedGrid.MeshLibrary).IsSame(grid.MeshLibrary);
 		AssertFloat(sourceMaterial.Roughness).IsEqual(.85f);
 	}
+
+	[TestCase]
+	public void ShippedTilesAreDrawnByTheSurfaceShaderAndRememberTheirAuthoredMaterial()
+	{
+		var floors = TestFactories.Load<MeshLibrary>("res://scenes/levels/dungeon/FloorMeshLibrary.tres");
+		var stone = TestFactories.Load<SurfaceFinishProfile>("res://scenes/levels/lighting/surface_finishes/stone.tres");
+		int large = floors.FindItemByName("floor_tile_large"), small = floors.FindItemByName("floor_tile_small");
+		var authored = floors.GetItemMesh(large).SurfaceGetMaterial(0);
+		var grid = new GridMap { MeshLibrary = floors };
+		var world = new Node();
+		world.AddChild(grid);
+		var surfaces = new DungeonSurfaceFinish { GridMaps = [grid], Profiles = [stone], Wetness = .8f };
+		world.AddChild(surfaces);
+		TestFactories.AddToSceneTree(world);
+
+		var finished = grid.MeshLibrary.GetItemMesh(large).SurfaceGetMaterial(0);
+		AssertObject(finished).IsInstanceOf<SurfaceFinishMaterial>();
+		// Effects that fade a tile work on a standard material that looks like the one it was authored with.
+		var source = (BaseMaterial3D)SurfaceFinishMaterial.SourceOf(finished);
+		AssertObject(source.AlbedoTexture).IsSame(((BaseMaterial3D)authored).AlbedoTexture);
+		AssertThat(source.AlbedoColor).IsEqual(((BaseMaterial3D)authored).AlbedoColor);
+		AssertObject(WallClippedMaterial.PrivateCopy(finished)?.Copy).IsInstanceOf<BaseMaterial3D>();
+		AssertObject(floors.GetItemMesh(large).SurfaceGetMaterial(0)).IsSame(authored);
+		// Tiles that look alike are drawn by one material.
+		AssertObject(grid.MeshLibrary.GetItemMesh(small).SurfaceGetMaterial(0)).IsSame(finished);
+
+		// Squares authored glossy keep their polish; the imported matte, such as their own bedding, has none.
+		var checker = grid.MeshLibrary.GetItemMesh(floors.FindItemByName("floor_checker_large_A"));
+		AssertObject(checker.SurfaceGetMaterial(0)).IsSame(finished);
+		AssertFloat(((ShaderMaterial)finished).GetShaderParameter("polish").AsSingle()).IsEqualApprox(0f, .001f);
+		AssertFloat(((ShaderMaterial)checker.SurfaceGetMaterial(1)).GetShaderParameter("polish").AsSingle()).IsGreater(.2f);
+
+		// The realm's wetness reaches tiles already drawn.
+		AssertFloat(((ShaderMaterial)finished).GetShaderParameter("wetness").AsSingle()).IsEqual(.8f);
+		surfaces.Wetness = 0f;
+		AssertFloat(((ShaderMaterial)finished).GetShaderParameter("wetness").AsSingle()).IsEqual(0f);
+
+		// Without surface detail the same tiles draw as plain standard materials, and get their surface back with it.
+		surfaces.Detailed = false;
+		var plain = grid.MeshLibrary.GetItemMesh(large).SurfaceGetMaterial(0);
+		AssertObject(plain).IsInstanceOf<BaseMaterial3D>();
+		AssertObject(((BaseMaterial3D)plain).AlbedoTexture).IsSame(((BaseMaterial3D)authored).AlbedoTexture);
+		AssertObject(plain).IsNotSame(authored);
+		surfaces.Detailed = true;
+		AssertObject(grid.MeshLibrary.GetItemMesh(large).SurfaceGetMaterial(0)).IsSame(finished);
+	}
 }

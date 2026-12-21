@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Script" uid="uid://by4lrh28fdn77" path="res://scenes/magic/SpellDefinition.cs" id="definition"]
-[ext_resource type="Resource" path="res://scenes/magic/shared/healing_potion_small_effect.tres" id="effect"]
-[ext_resource type="PackedScene" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
+[ext_resource type="Resource" uid="uid://b0tv1vcpjgs7b" path="res://scenes/magic/shared/healing_potion_small_effect.tres" id="effect"]
+[ext_resource type="PackedScene" uid="uid://c222yl7y45io1" path="res://scenes/magic/shared/effect_spell.tscn" id="scene"]
 
 [sub_resource type="Resource" id="cast"]
 script = ExtResource("attack")

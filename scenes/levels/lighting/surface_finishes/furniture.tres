@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="SurfaceFinishProfile" format=3]
+
+[ext_resource type="Script" uid="uid://b3yb1dkaikel0" path="res://scenes/levels/lighting/SurfaceFinishProfile.cs" id="1_profile"]
+[ext_resource type="Script" path="res://scenes/levels/lighting/SwatchFinish.cs" id="2_swatch"]
+[ext_resource type="ShaderMaterial" path="res://scenes/levels/lighting/surface_finishes/dungeon_surface.tres" id="3_surface"]
+[ext_resource type="Texture2D" path="res://assets/kaykit-dungeon-remastered/dungeon_texture.png" id="4_atlas"]
+
+[sub_resource type="Resource" id="wood"]
+script = ExtResource("2_swatch")
+Swatches = Array[Vector2i]([Vector2i(4, 0), Vector2i(2, 0), Vector2i(7, 0)])
+Relief = 0.25
+Roughness = 0.72
+Damp = 0.3
+GrainSize = 2.0
+
+[sub_resource type="Resource" id="band_iron"]
+script = ExtResource("2_swatch")
+Swatches = Array[Vector2i]([Vector2i(1, 0)])
+Relief = 1.1
+Roughness = 0.45
+Metallic = 0.3
+Damp = 0.25
+GrainSize = 2.5
+
+[sub_resource type="Resource" id="cast_iron"]
+script = ExtResource("2_swatch")
+Swatches = Array[Vector2i]([Vector2i(0, 0), Vector2i(3, 0)])
+Relief = 1.1
+Roughness = 0.5
+Metallic = 0.4
+Damp = 0.4
+GrainSize = 2.5
+
+[resource]
+script = ExtResource("1_profile")
+ItemPrefixes = PackedStringArray("barrel", "keg", "box", "crates", "table", "chair", "stool", "shelf", "shelves", "bed", "sword_shield", "chest", "torch_mounted", "wall_doorway_door")
+Roughness = 0.85
+Specular = 0.3
+Surface = ExtResource("3_surface")
+Atlas = ExtResource("4_atlas")
+Materials = [SubResource("wood"), SubResource("band_iron"), SubResource("cast_iron")]
