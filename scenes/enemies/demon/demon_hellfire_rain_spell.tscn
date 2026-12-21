@@ -7,7 +7,6 @@
 [node name="HellfireRainSpell" node_paths=PackedStringArray("VisualRoot") instance=ExtResource("base")]
 Definition = ExtResource("definition")
 VisualScene = ExtResource("visual")
-DebrisScene = ExtResource("visual")
 VisualRoot = NodePath("Visuals")
 
 [node name="Visuals" type="Node3D" parent="."]

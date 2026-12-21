@@ -13,6 +13,9 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 	/// <summary>Number of staggered waves released per cast at each level; empty releases one wave.</summary>
 	[Export] public int[] WavesByLevel { get; set; } = [];
 
+	/// <summary>Lock one point at a time. Each landing aims the next warning at the same target if still in sight and reach.</summary>
+	[Export] public bool RetargetOnImpact { get; set; }
+
 	/// <summary>Seconds between consecutive waves when <see cref="WavesByLevel"/> exceeds 1.</summary>
 	[Export(PropertyHint.Range, "0.05,2,0.01")] public float WaveInterval { get; set; } = .45f;
 
@@ -41,6 +44,11 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 
 	public override void Release(TargetedVolley volley)
 	{
+		if (RetargetOnImpact)
+		{
+			if (volley.Candidates.Count > 0) Pursue(volley, volley.Candidates[0], 0);
+			return;
+		}
 		var candidates = volley.Candidates;
 		int count = volley.Shots, level = volley.Level;
 		var cosmetic = new RandomNumberGenerator { Seed = volley.SpellId ^ volley.NextSequence() * 7919UL };
@@ -66,6 +74,25 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 				for (int i = 0; i < debrisPerWave; i++)
 					Drop(volley, volley.DebrisScene, volley.ClearSpot(cosmetic), count + i, strikeDelay, wave, cosmetic: true);
 		}
+	}
+
+	/// <summary>Each aim commits immediately. Moving escapes that hit, and leaving the caster's reach ends the rain.</summary>
+	private void Pursue(TargetedVolley volley, Node3D target, int wave)
+	{
+		var cast = volley.Cast;
+		if (!cast.IsCasterAlive(checkHealth: true) || !AreaSpellTargets.IsEligible(target, cast.World, cast.Caster.GlobalPosition)
+			|| !AreaSpellTargets.Reaches(target, cast.Caster.GlobalPosition, volley.Definition.Radius)) return;
+
+		Vector3 position = target.GlobalPosition;
+		double impact = Drop(volley, volley.VisualScene, position, 0, LeadTime, wave, cosmetic: false);
+		if (impact <= 0) return;
+		if (LandingMarkerScene != null && LeadTime > 0)
+		{
+			var marker = ScenePool.Spawn<StrikeLandingMarker>(LandingMarkerScene, volley.Group);
+			marker.Show(position, volley.Definition.HitRadius, 0, LeadTime, DefenseTraits.ThreatTier());
+		}
+		volley.ScheduleStrike(position, impact, onLanding: wave + 1 < WavesAt(volley.Level)
+			? () => Pursue(volley, target, wave + 1) : null);
 	}
 
 	private static readonly Dictionary<PackedScene, bool> PooledVisuals = [];

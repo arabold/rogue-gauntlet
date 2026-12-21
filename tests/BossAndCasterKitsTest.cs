@@ -142,24 +142,36 @@ public partial class BossAndCasterKitsTest
 		var ctx = TestFactories.EnemyContextFor(demon, harness.Player);
 		AssertInt((int)rain.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () =>
-			targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
-		var marker = targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().First(m => m.Visible);
-		AssertInt((int)marker.ThreatTier).IsEqual((int)AttackThreatTier.Unblockable);
-		AssertBool(targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<MeteorStrikeVisual>()
-			.Any(ScenePool.IsTracked)).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () =>
-			TestFactories.NearestPatch(harness, harness.Player.GlobalPosition) != null, 4);
-		var patch = TestFactories.NearestPatch(harness, harness.Player.GlobalPosition);
-		AssertObject(patch).IsNotNull();
-		AssertFloat(patch.GlobalPosition.HorizontalDistanceTo(demon.GlobalPosition)).IsGreater(2.5f);
+		StrikeLandingMarker Warning() => targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren())
+			.OfType<StrikeLandingMarker>().SingleOrDefault(m => m.Visible);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 2);
+		AssertInt((int)Warning().ThreatTier).IsEqual((int)AttackThreatTier.Unblockable);
+		Vector3 first = Warning().GlobalPosition;
+		Vector3 away = (first - demon.GlobalPosition).Normalized();
+		Vector3 sidestep = first + away.Cross(Vector3.Up) * 4;
+		harness.Player.GlobalPosition = sidestep;
+		harness.Player.ResetPhysicsInterpolation();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() == null, 2);
+		AssertObject(TestFactories.NearestPatch(harness, first)).IsNull();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 2);
+		AssertFloat(Warning().GlobalPosition.HorizontalDistanceTo(sidestep)).IsLess(.25f);
+		AssertFloat(TestFactories.NearestPatch(harness, first).GlobalPosition.HorizontalDistanceTo(first)).IsLess(.25f);
 
-		// A second cast reuses pooled MeteorStrikeVisuals cleanly after completion.
-		await TestFactories.AwaitTargetedSpellSettled(runner, targeted);
+		// Leaving reach still lets the committed meteor land, but stops any further pursuit.
+		harness.Player.GlobalPosition = first + away * 7;
+		harness.Player.ResetPhysicsInterpolation();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !targeted.IsPhysicsProcessing(), 2);
+		AssertFloat(TestFactories.NearestPatch(harness, sidestep).GlobalPosition.HorizontalDistanceTo(sidestep)).IsLess(.25f);
+
+		// Staying in reach on a second cast keeps the rain going for five to ten seconds.
+		harness.Player.HurtBoxComponent.Invulnerable = true;
+		harness.Player.GlobalPosition = first;
+		harness.Player.ResetPhysicsInterpolation();
 		AssertInt((int)rain.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
-		await TestFactories.AwaitPhysicsUntil(runner, () =>
-			targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
-		await TestFactories.AwaitTargetedSpellSettled(runner, targeted);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 2);
+		await TestFactories.AwaitPhysicsSeconds(runner, 5);
+		AssertBool(targeted.IsPhysicsProcessing()).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !targeted.IsPhysicsProcessing(), 5);
 	}
 
 	[TestCase]

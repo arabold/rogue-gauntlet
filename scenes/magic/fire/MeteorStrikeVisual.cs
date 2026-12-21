@@ -10,7 +10,10 @@ public partial class MeteorStrikeVisual : Node3D, IFallingStrikeVisual, IPooledN
 {
 	[Export] public FallingMeteorVisual Meteor { get; set; }
 
-	public bool CanFall => Meteor?.Timeline != null && Meteor.Fall != null;
+	[Export] public MeshInstance3D Boulder { get; set; }
+	[Export] public Vector3 HalfExtents { get; set; } = new(.76f, .8f, .72f);
+
+	public bool CanFall => Boulder != null && Meteor?.Timeline != null && Meteor.Fall != null;
 
 	public void OnSpawnedFromPool() { }
 	public void OnDespawnedToPool() { }
@@ -23,6 +26,10 @@ public partial class MeteorStrikeVisual : Node3D, IFallingStrikeVisual, IPooledN
 			else QueueFree();
 			return 0;
 		}
+		// Keep the generated mesh for the pool slot. Each drop exposes a different face without rolling combat RNG.
+		Boulder.Mesh ??= FacetedRockMesh.Create(HalfExtents, strike.ShapeSeed, Boulder.MaterialOverride);
+		var random = new RandomNumberGenerator { Seed = strike.ShapeSeed };
+		Boulder.Rotation = new Vector3(random.Randf() * Mathf.Tau, random.Randf() * Mathf.Tau, 0);
 		Position = floor;
 		Scale = Vector3.One * (strike.Cosmetic ? 0.6f : 1f);
 		ResetPhysicsInterpolation();

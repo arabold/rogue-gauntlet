@@ -4,25 +4,44 @@
 [ext_resource type="Script" path="res://scenes/magic/fire/FallingMeteorVisual.cs" id="meteor_visual"]
 [ext_resource type="Script" uid="uid://bxjgs18xooi7w" path="res://scenes/magic/shared/FallingBodyMotion.cs" id="fall"]
 [ext_resource type="Script" uid="uid://c4a3en40cd2dq" path="res://scenes/magic/shared/VisualEffectTimeline.cs" id="timeline"]
-[ext_resource type="PackedScene" uid="uid://csdvav1wlsbdv" path="res://scenes/magic/fireball/fireball_impact.tscn" id="impact"]
+[ext_resource type="PackedScene" path="res://scenes/magic/fire/meteor_impact.tscn" id="impact"]
 
-[sub_resource type="StandardMaterial3D" id="rock_mat"]
-albedo_color = Color(0.28, 0.11, 0.06, 1)
-roughness = 0.85
-emission_enabled = true
-emission = Color(1.0, 0.36, 0.08, 1)
-emission_energy_multiplier = 2.4
+[ext_resource type="Shader" path="res://scenes/magic/fire/meteor_crust.gdshader" id="crust"]
+[ext_resource type="Shader" path="res://scenes/magic/fire/meteor_wake.gdshader" id="wake"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Material" path="res://scenes/magic/shared/toon/toon_spark_material.tres" id="spark"]
+[ext_resource type="Texture2D" path="res://scenes/magic/fireball/toon_spark_life.tres" id="life"]
 
-[sub_resource type="SphereMesh" id="rock_mesh"]
-material = SubResource("rock_mat")
-radius = 0.42
-height = 0.84
-radial_segments = 10
-rings = 6
+[sub_resource type="ShaderMaterial" id="rock_mat"]
+shader = ExtResource("crust")
 
-[node name="MeteorStrikeVisual" type="Node3D" node_paths=PackedStringArray("Meteor")]
+[sub_resource type="ShaderMaterial" id="fire"]
+shader = ExtResource("wake")
+shader_parameter/noise_tex = ExtResource("noise")
+
+[sub_resource type="QuadMesh" id="tail"]
+size = Vector2(1.95, 3.1)
+
+[sub_resource type="ParticleProcessMaterial" id="embers"]
+particle_flag_align_y = true
+emission_shape = 1
+emission_sphere_radius = 0.75
+direction = Vector3(-0.15, 1, 0)
+spread = 14.0
+initial_velocity_min = 6.0
+initial_velocity_max = 18.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.4
+scale_max = 1.4
+color_ramp = ExtResource("life")
+
+[sub_resource type="QuadMesh" id="ember"]
+size = Vector2(0.055, 0.23)
+
+[node name="MeteorStrikeVisual" type="Node3D" node_paths=PackedStringArray("Meteor", "Boulder")]
 script = ExtResource("adapter")
 Meteor = NodePath("FallingMeteorVisual")
+Boulder = NodePath("Meteor/Rock")
 
 [node name="Timeline" type="Node" parent="."]
 script = ExtResource("timeline")
@@ -36,6 +55,7 @@ Timeline = NodePath("../Timeline")
 Body = NodePath("../Meteor")
 Start = Vector3(-1.2, 8, 0)
 End = Vector3(0, 0.5, 0)
+FlightTime = 0.42
 HideOnImpact = true
 
 [node name="Meteor" type="Node3D" parent="."]
@@ -43,13 +63,33 @@ HideOnImpact = true
 [node name="Rock" type="MeshInstance3D" parent="Meteor"]
 layers = 256
 cast_shadow = 0
-mesh = SubResource("rock_mesh")
+material_override = SubResource("rock_mat")
 
-[node name="FallingMeteorVisual" type="Node" parent="." node_paths=PackedStringArray("Timeline", "VisualRoot", "Meteor", "Fall", "Rock")]
+[node name="Wake" type="MeshInstance3D" parent="Meteor"]
+layers = 256
+cast_shadow = 0
+extra_cull_margin = 3.0
+material_override = SubResource("fire")
+mesh = SubResource("tail")
+
+[node name="Embers" type="GPUParticles3D" parent="Meteor"]
+layers = 256
+material_override = ExtResource("spark")
+cast_shadow = 0
+emitting = false
+amount = 23
+lifetime = 0.16
+local_coords = true
+process_material = SubResource("embers")
+draw_pass_1 = SubResource("ember")
+
+[node name="FallingMeteorVisual" type="Node" parent="." node_paths=PackedStringArray("Timeline", "VisualRoot", "Meteor", "Fall", "Shell", "Emitters")]
 script = ExtResource("meteor_visual")
 Timeline = NodePath("../Timeline")
 VisualRoot = NodePath("..")
 Meteor = NodePath("../Meteor")
 Fall = NodePath("../Fall")
-Rock = NodePath("../Meteor/Rock")
+Shell = NodePath("../Meteor/Wake")
+Emitters = [NodePath("../Meteor/Embers")]
+FadeInTime = 0.05
 LandingImpact = ExtResource("impact")

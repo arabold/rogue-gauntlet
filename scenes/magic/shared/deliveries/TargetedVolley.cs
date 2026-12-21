@@ -70,8 +70,8 @@ public sealed class TargetedVolley
 	/// A strike on <paramref name="position"/> <paramref name="delay"/> seconds from now: the monster it lands on takes
 	/// the full hit and everyone in its splash their share.
 	/// </summary>
-	public void ScheduleStrike(Vector3 position, double delay, float damageScale = 1f) =>
-		_spell.Schedule(this, null, Cast.Origin, position, delay, strike: true, damageScale);
+	public void ScheduleStrike(Vector3 position, double delay, float damageScale = 1f, System.Action onLanding = null) =>
+		_spell.Schedule(this, null, Cast.Origin, position, delay, strike: true, damageScale, onLanding);
 
 	/// <summary>
 	/// A focused hit on <paramref name="target"/>, travelling from <paramref name="from"/> to <paramref name="position"/>,

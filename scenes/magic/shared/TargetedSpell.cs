@@ -36,7 +36,7 @@ public partial class TargetedSpell : Node, ICombatSpell
 	/// of where it stood.
 	/// </summary>
 	private sealed record PendingHit(TargetedVolley Volley, Node3D Target, Vector3 Origin, Vector3 Position, AttackIdentity Identity,
-		double Due, bool IsStrike, float DamageScale = 1f)
+		double Due, bool IsStrike, float DamageScale, Action OnLanding)
 	{
 		public Node3D Caster => Volley.Cast.Caster;
 		public World3D World => Volley.Cast.World;
@@ -51,7 +51,12 @@ public partial class TargetedSpell : Node, ICombatSpell
 		{
 			var hit = _pending[0]; _pending.RemoveAt(0);
 			if (!IsInstanceValid(hit.Caster) || !hit.Caster.IsInsideTree()) continue;
-			if (hit.IsStrike) Strike(hit);
+			if (hit.IsStrike)
+			{
+				// Queue the next warning before resolving damage so a cancellation during contact clears it too.
+				hit.OnLanding?.Invoke();
+				Strike(hit);
+			}
 			else if (AttackController.IsLivingTarget(hit.Target) && AreaSpellTargets.IsVisible(hit.Target, hit.World, hit.Origin)
 				&& AreaSpellTargets.Reaches(hit.Target, hit.Position, Definition.HitRadius))
 			{
@@ -143,7 +148,6 @@ public partial class TargetedSpell : Node, ICombatSpell
 		Definition.Delivery.Release(volley);
 		if (Definition.Ground != null && Definition.Delivery.SpawnsGroundAtCastOrigin)
 			volley.SpawnGround(cast.Origin, volley.Visibility);
-		_pending.Sort((a, b) => a.Due.CompareTo(b.Due));
 		if (_pending.Count > 0) SetPhysicsProcess(true);
 		return true;
 	}
@@ -165,9 +169,15 @@ public partial class TargetedSpell : Node, ICombatSpell
 	}
 
 	/// <summary>A pending hit of <paramref name="volley"/>, landing <paramref name="delay"/> seconds from now; deliveries schedule through <see cref="TargetedVolley"/>.</summary>
-	internal void Schedule(TargetedVolley volley, Node3D target, Vector3 origin, Vector3 position, double delay, bool strike, float damageScale = 1f) =>
-		_pending.Add(new PendingHit(volley, target, origin, position, new AttackIdentity(volley.Cast.Caster.GetInstanceId(), ++_sequence),
-			_clock + delay, strike, damageScale));
+	internal void Schedule(TargetedVolley volley, Node3D target, Vector3 origin, Vector3 position, double delay, bool strike, float damageScale = 1f, Action onLanding = null)
+	{
+		var hit = new PendingHit(volley, target, origin, position, new AttackIdentity(volley.Cast.Caster.GetInstanceId(), ++_sequence),
+			_clock + delay, strike, damageScale, onLanding);
+		// Later waves can schedule new hits while another cast is still in flight.
+		int index = _pending.Count;
+		while (index > 0 && _pending[index - 1].Due > hit.Due) index--;
+		_pending.Insert(index, hit);
+	}
 
 	/// <summary>The running count of scheduled hits and showers, which numbers contacts and varies cosmetic seeds.</summary>
 	internal ulong Sequence => _sequence;

@@ -78,7 +78,9 @@ The Warden's slash is Normal, so blocking it leaves time to counter during its r
 
 ## Spell warnings
 
-A monster's spell cast can author a ground warning through `ICombatSpell.Warning`. A forward spell shows an aim cone that narrows to a lane and disappears on release. Each lane of a staggered projectile spread clears as its shot launches. Melee warnings end as contact starts. Burst circles and Medusa's sector fade over 60 ms at release. Falling Rock and Hellfire Rain keep each landing marker until its own impact.
+A monster's spell cast can author a ground warning through `ICombatSpell.Warning`. A forward spell shows an aim cone that narrows to a lane and disappears on release. Each lane of a staggered projectile spread clears as its shot launches. Melee warnings end as contact starts. Burst circles and Medusa's sector fade over 60 ms at release. Falling Rock keeps its yellow guardable marker until impact. Hellfire Rain clears each red unblockable marker as its meteor starts falling.
+
+In phase two the Horned Demon can call down six meteors over 7.32 seconds. Each warning locks the target’s position for 0.8 seconds before a 0.42-second fall. The impact leaves Burning Ground for six seconds and starts the next warning at the target’s new position. Leaving the demon’s 12 m reach or breaking line of sight by impact stops further warnings. The committed meteor still lands.
 
 ### Monster wind-up icons
 
