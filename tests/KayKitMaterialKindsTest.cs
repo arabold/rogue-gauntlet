@@ -66,11 +66,9 @@ public class KayKitMaterialKindsTest
 						continue;
 					string name = $"{library.GetItemName(id)} surface {surface}";
 					AssertThat(MaterialKindProfile.CarriesKinds(mesh, surface)).OverrideFailureMessage($"{name} has no kinds").IsTrue();
-					// Only vertices a face draws: the KayKit meshes carry a few loose ones that no face uses.
-					var arrays = mesh.SurfaceGetArrays(surface);
-					var uv2 = arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
-					var unknown = arrays[(int)Mesh.ArrayType.Index].AsInt32Array().Distinct()
-						.Select(vertex => (int)Mathf.Round(uv2[vertex].X * 255)).Distinct()
+					// Every vertex, not only those a face draws: a LOD draws copies of them that the full mesh never uses.
+					var unknown = mesh.SurfaceGetArrays(surface)[(int)Mesh.ArrayType.TexUV2].AsVector2Array()
+						.Select(uv2 => (int)Mathf.Round(uv2.X * 255)).Distinct()
 						.Where(kind => kind <= 0 || !Enum.IsDefined((MaterialKind)kind)).ToArray();
 					AssertThat(unknown).OverrideFailureMessage($"{name} carries kinds {string.Join(", ", unknown)}").IsEmpty();
 				}

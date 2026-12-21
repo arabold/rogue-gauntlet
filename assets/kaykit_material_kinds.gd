@@ -53,7 +53,8 @@ static func family_entry(entries: Dictionary, family: String) -> Variant:
 
 
 ## The kind of every vertex of `arrays` (a triangle surface), or an empty array, with an error in `log`, when a vertex
-## would carry two kinds. A face the table does not cover gets 0 and a warning in `log`.
+## would carry two kinds. A face the table does not cover gets 0 and a warning in `log`. A vertex no face draws belongs
+## to a LOD and takes the kind of the drawn vertex it copies (`_with_lod_vertices`).
 static func vertex_kinds(table: Dictionary, pack: Dictionary, family: String, material: Material,
 		arrays: Array, log: PackedStringArray) -> PackedInt32Array:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -73,8 +74,32 @@ static func vertex_kinds(table: Dictionary, pack: Dictionary, family: String, ma
 				log.append("ERROR %s: vertex %d is shared by kinds %d and %d" % [family, v, kinds[v], face_kinds[t]])
 				return PackedInt32Array()
 			kinds[v] = face_kinds[t]
+	return _with_lod_vertices(family, arrays, kinds, log)
+
+
+## `kinds` with every vertex no face draws (-1) given the kind of the drawn vertex it copies. Godot's LOD generation
+## adds such vertices to a surface: a drawn vertex again with another normal, at the same position and UV, which only a
+## LOD's indices use. Left at 0 they would drop the surface's finish wherever the LOD is drawn. One that copies no
+## drawn vertex stays 0, with a warning in `log`.
+static func _with_lod_vertices(family: String, arrays: Array, kinds: PackedInt32Array,
+		log: PackedStringArray) -> PackedInt32Array:
+	if kinds.find(-1) < 0:
+		return kinds
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+	var drawn := {}
 	for v in kinds.size():
-		kinds[v] = maxi(kinds[v], 0)
+		if kinds[v] >= 0:
+			drawn[[vertices[v], uvs[v] if v < uvs.size() else Vector2.ZERO]] = kinds[v]
+	var unmatched := 0
+	for v in kinds.size():
+		if kinds[v] >= 0:
+			continue
+		var kind: int = drawn.get([vertices[v], uvs[v] if v < uvs.size() else Vector2.ZERO], -1)
+		unmatched += 1 if kind < 0 else 0
+		kinds[v] = maxi(kind, 0)
+	if unmatched:
+		log.append("WARNING %s: %d vertices only a LOD draws copy no drawn vertex and have no kind" % [family, unmatched])
 	return kinds
 
 
