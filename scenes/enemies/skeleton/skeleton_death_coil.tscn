@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="base"]
+[ext_resource type="Script" uid="uid://cms5fdndxyt40" path="res://scenes/enemies/skeleton/DeathCoilProjectile.cs" id="script"]
+[ext_resource type="Shader" uid="uid://dfsw3j2c6xlbw" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core"]
+[ext_resource type="Shader" uid="uid://sth8xr6mb2v4" path="res://scenes/enemies/skeleton/death_coil_wake.gdshader" id="wake"]
+[ext_resource type="Shader" uid="uid://cdb0vrhri4ggx" path="res://scenes/enemies/skeleton/death_coil_rim.gdshader" id="rim"]
+[ext_resource type="Texture2D" path="res://scenes/enemies/vampire_overlord/toon_drain_ramp.tres" id="ramp"]
+
+[sub_resource type="Gradient" id="Amethyst"]
+offsets = PackedFloat32Array(0, 0.35, 0.54, 0.73, 1)
+colors = PackedColorArray(0.9, 0.68, 1, 1, 0.44, 0.1, 0.73, 1, 0.14, 0.01, 0.24, 1, 0.09, 0.01, 0.14, 1, 0.04, 0, 0.08, 1)
+
+[sub_resource type="GradientTexture1D" id="DarkRamp"]
+gradient = SubResource("Amethyst")
+width = 64
+
+[sub_resource type="ShaderMaterial" id="Core"]
+render_priority = 1
+shader = ExtResource("core")
+shader_parameter/color_ramp = SubResource("DarkRamp")
+shader_parameter/brightness = 1.0
+shader_parameter/noise_scale = 4.5
+shader_parameter/flow_speed = 2.4
+shader_parameter/pulse = 0.006
+
+[sub_resource type="SphereMesh" id="Orb"]
+material = SubResource("Core")
+radius = 0.30
+height = 0.60
+radial_segments = 24
+rings = 12
+
+[sub_resource type="ShaderMaterial" id="Corona"]
+render_priority = 2
+shader = ExtResource("rim")
+
+[sub_resource type="QuadMesh" id="Rim"]
+material = SubResource("Corona")
+size = Vector2(1.2, 1.2)
+
+[sub_resource type="ShaderMaterial" id="Trail"]
+shader = ExtResource("wake")
+shader_parameter/color_ramp = ExtResource("ramp")
+
+[sub_resource type="PlaneMesh" id="Strip"]
+material = SubResource("Trail")
+subdivide_depth = 71
+
+[node name="SkeletonDeathCoil" node_paths=PackedStringArray("Strands") instance=ExtResource("base")]
+script = ExtResource("script")
+Strands = [NodePath("Pivot/StrandA"), NodePath("Pivot/StrandB")]
+
+[node name="arrow" parent="Pivot" index="1"]
+visible = false
+
+[node name="Orb" type="MeshInstance3D" parent="Pivot"]
+layers = 64
+cast_shadow = 0
+mesh = SubResource("Orb")
+
+[node name="Corona" type="MeshInstance3D" parent="Pivot"]
+layers = 64
+cast_shadow = 0
+mesh = SubResource("Rim")
+
+[node name="StrandA" type="MeshInstance3D" parent="Pivot"]
+layers = 64
+cast_shadow = 0
+extra_cull_margin = 2.5
+mesh = SubResource("Strip")
+
+[node name="StrandB" type="MeshInstance3D" parent="Pivot"]
+rotation = Vector3(0, 0, 3.141593)
+instance_shader_parameters/strand = 1.0
+layers = 64
+cast_shadow = 0
+extra_cull_margin = 2.5
+mesh = SubResource("Strip")
+
+[node name="Glow" type="OmniLight3D" parent="Pivot"]
+light_color = Color(0.59, 0.32, 1, 1)
+light_energy = 0.48
+light_specular = 0.45
+omni_range = 2.45

@@ -25,12 +25,12 @@ public partial class BossAndCasterKitsTest
 	private const string DemonScene = "res://scenes/enemies/demon/demon.tscn";
 
 	[TestCase]
-	public async Task SkeletonMageFiresBoneBoltRaisesMinionsAndEnfeeblesWithWeakened()
+	public async Task SkeletonMageFiresDeathCoilRaisesMinionsAndEnfeeblesWithWeakened()
 	{
 		var (runner, harness, mage) = await TestFactories.StageHarnessMonster(TestFactories.MageScene, 7.0f, ai: false);
 		using var scope = runner;
 		var actions = mage.Definition.Behavior.Combat.Actions;
-		var bolt = actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Bone Bolt");
+		var bolt = actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Death Coil");
 		float heroHp = harness.Player.HealthComponent.CurrentHealth;
 		AssertBool(mage.AttackController.TryPrepareAttack(bolt.Attack, bolt.Style, bolt.Duration, out var prepared)
 			&& mage.AttackController.StartAttack(prepared, new AttackStats(3, 3, 0), 4)).IsTrue();

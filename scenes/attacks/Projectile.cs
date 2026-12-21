@@ -46,7 +46,8 @@ public partial class Projectile : Node3D, IPooledNode
 	[Export] public Node3D LandingMarker { get; set; }
 
 	private HitBoxComponent _hitBoxComponent;
-	private float _distanceTravelled;
+	/// <summary>Distance flown this launch, for visuals that unfurl behind the shot.</summary>
+	protected float DistanceTravelled { get; private set; }
 	private AttackIdentity _executionId;
 	private AttackIdentity _parentExecution;
 	private CombatFeedbackSettings? _feedback;
@@ -200,7 +201,7 @@ public partial class Projectile : Node3D, IPooledNode
 		Hit = hit;
 		_attacker = attacker;
 		_attackerFaction = HurtBoxComponent.GetDamageSource(attacker);
-		_distanceTravelled = 0.0f;
+		DistanceTravelled = 0.0f;
 		_hasResolvedHit = false;
 		_pierced.Clear();
 		ResetFlight();
@@ -344,9 +345,9 @@ public partial class Projectile : Node3D, IPooledNode
 			return;
 		}
 
-		_distanceTravelled += movement.Length();
+		DistanceTravelled += movement.Length();
 
-		if (_distanceTravelled >= Range)
+		if (DistanceTravelled >= Range)
 		{
 			if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.expired", ("execution", _executionId.Sequence));
 			GameDebug.Combat("Projectile reached max range");
@@ -775,7 +776,7 @@ public partial class Projectile : Node3D, IPooledNode
 
 	private void ResetRuntimeState()
 	{
-		_distanceTravelled = 0.0f;
+		DistanceTravelled = 0.0f;
 		_hasResolvedHit = false;
 		ResetFlight();
 		_restrictedTarget = false;
