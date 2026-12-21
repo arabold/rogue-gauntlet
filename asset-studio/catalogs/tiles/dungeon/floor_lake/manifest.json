@@ -1,6 +1,6 @@
 {
   "key": "dungeon/floor_lake",
-  "inputs": "a9f692efe1fb3bc87bd4c3f49b5d5f7b0f58c91a88fa38743042c26d5cf9b139",
+  "inputs": "70e25da8654c49b4e19e9e679c64723221872ce6efe5262bd3d3a5915cd5d637",
   "files": {
     "lineup.png": "49365789c0582ab725af5f57278b1a432bcd37efa9acf784b84f439465fd77a6"
   },
@@ -13,6 +13,9 @@
       "style": "shore",
       "palette": "dungeon",
       "design": {
+        "standing": {
+          "below": 0.02
+        },
         "rim_top": 0.04,
         "drop": 0.42,
         "depth": 0.9,
@@ -352,20 +355,20 @@
       "errors": []
     },
     "models": {
-      "floor_lake_center_A.glb": "8d7c6ed6e81afe0b164654fae4a78b8cff38e0b0c2f8d23a8591448e043f3f62",
-      "floor_lake_center_B.glb": "eecb7cd3d1caf054599aa777c732af5fdefd6c518982c0825376d888019c6b69",
-      "floor_lake_corner_A.glb": "3b01046baba83b534a730f41befa47defedcbf6546a3f33e53ea2199fc57192f",
-      "floor_lake_corner_B.glb": "d3215e9b6b2a1ae6335e076dc3fe6fb56f92e2f1390b1795c1b3d81de2ca3d97",
-      "floor_lake_corner_C.glb": "7c9a7af8f7144c4205bec195155a5740f19f5bc5166044196aa31c511e54eb70",
-      "floor_lake_edge_A.glb": "2c8107bd6ec06c9ffa9281117cf89b30ea56974828552ce197fe7e4a8dd3a358",
-      "floor_lake_edge_B.glb": "7b66b70bbf7ce535e23a22d7c34805fece384e5915414210b0aa1525de270a6b",
-      "floor_lake_edge_C.glb": "c2f67dd818a3cecc0ec1399bd07144857349b48a9ce2606b4bf49aae94a9f989",
-      "floor_lake_inner_corner_A.glb": "0b0d7b5880bd393a898d1a91242e8f382556df3b8e2299d541af0aa232ecfb4e",
-      "floor_lake_inner_corner_B.glb": "d5bea2290ff30b92ad19953b4f8ef995e6367f0a1aee5391fc586af7f5a92047",
-      "floor_lake_runner_A.glb": "651fdc4bb32c9591ef748b11627969d554576cbc6485533084fed96c8150a226",
-      "floor_lake_runner_B.glb": "7acf9bf3d1286a782381950200ed975044cb7aa686ba6249ec75a26e9986f04a",
-      "floor_lake_runner_end_A.glb": "acb15218c7aa1eccfeb0300d79b2d11fc1301f308cac55bbe3b80e328cca0987",
-      "floor_lake_runner_end_B.glb": "0b578d03f524982fe0ef038b0f97e97780dafeaf097913396169fa1457f9e156"
+      "floor_lake_center_A.glb": "3c7478499638878e979edb26e0de423a8e5df71cdfaaa0c3009678ba11196275",
+      "floor_lake_center_B.glb": "36634cb4fe7ce991d5210dd9708f907944370932b0f6b10ae0d1fe1af85ac821",
+      "floor_lake_corner_A.glb": "4fbd9633d772b5fa37ddd18502fe466704b3ca7bc49a165b50a6be9c8154b2d1",
+      "floor_lake_corner_B.glb": "0cc646be186fa7f4ec824a8b8027724137a581a4d81964c9b574b62df520933d",
+      "floor_lake_corner_C.glb": "11d839a37084e296176b352ec52614e86d47144cb039c9d326d75af25899e27e",
+      "floor_lake_edge_A.glb": "2882a50dfb454857e0479ec53b25252e76a06418aa9f0585da588b62f6bdedaa",
+      "floor_lake_edge_B.glb": "8d0927886efa61a582cb228d78b0bda549e7dba44859025722efbd43be7d2c4d",
+      "floor_lake_edge_C.glb": "0fcedcd41d1dbed230071c49e817ae73508ff0ced73b24843e37b70d1bab788c",
+      "floor_lake_inner_corner_A.glb": "78e61fd2279a4dbd4d834420e9cd35ece740eedcf23712f5cd2728441ad35eb8",
+      "floor_lake_inner_corner_B.glb": "802288195ea4a40e98783a7bb323e01485e0b8cd4e07ae919addf740692546db",
+      "floor_lake_runner_A.glb": "f122aa9dba74c56b7b59c6e0e71550bfb58dd6d2815aa79f641feca8388fd820",
+      "floor_lake_runner_B.glb": "a1d13787e8c149455fb6dce211215b0c8496b91af8d4fe698209ad1c920a0dee",
+      "floor_lake_runner_end_A.glb": "9f5325e2179372342c7f9bf5503460e181d8bc29dd8ca0d7820b574b8357cf27",
+      "floor_lake_runner_end_B.glb": "5ffba00b22711134fc07b2c4dff78bf1caa1c49698f5fa828f621f6aeedadc56"
     }
   }
 }
