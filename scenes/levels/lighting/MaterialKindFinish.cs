@@ -17,4 +17,7 @@ public partial class MaterialKindFinish : Resource
 	/// <summary>The size of the material's grain against stone's: 1 is stone's fine grain, several times that the
 	/// broad shallow dents of beaten iron.</summary>
 	[Export(PropertyHint.Range, "0.25,8,0.05")] public float GrainSize { get; set; } = 1f;
+	/// <summary>How strongly the dry surface mirrors light head-on: low for cloth and earth, high for polished stone.
+	/// Damp patches shine with the world's damp specular instead.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float Specular { get; set; } = .3f;
 }

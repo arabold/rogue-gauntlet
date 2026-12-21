@@ -77,12 +77,12 @@ public class VisualEffectsToolTest
 		AssertObject(lid.GetActiveMaterial(0)).IsInstanceOf<SurfaceFinishMaterial>();
 		chest.QueueFree();
 
-		// Every floor and wall tile belongs to a finish, so none stands plain beside its textured neighbors.
-		var finish = level.MapGenerator.SurfaceFinish;
+		// Every floor and wall tile the surface shader can draw is finished, so none stands plain beside its neighbors.
 		foreach (var library in new[] { level.MapGenerator.FloorGridMap.MeshLibrary, level.MapGenerator.WallGridMap.MeshLibrary })
 		{
-			var plain = library.GetItemList().Select(id => library.GetItemName(id))
-				.Where(name => !finish.Profiles.Any(profile => profile.Matches(name)));
+			var plain = library.GetItemList().Where(id => Enumerable.Range(0, library.GetItemMesh(id).GetSurfaceCount())
+					.Any(surface => library.GetItemMesh(id).SurfaceGetMaterial(surface) is BaseMaterial3D material && SurfaceFinishMaterial.Supports(material)))
+				.Select(id => library.GetItemName(id));
 			AssertString(string.Join(", ", plain)).IsEmpty();
 		}
 

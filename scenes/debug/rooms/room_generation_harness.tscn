@@ -4,14 +4,6 @@
 [ext_resource type="Script" uid="uid://bllyvwcwxso5r" path="res://scenes/debug/stage/DebugArena.cs" id="arena"]
 [ext_resource type="PackedScene" path="res://scenes/main/camera/game_camera.tscn" id="camera"]
 [ext_resource type="MeshLibrary" uid="uid://cdkoxk8gs2jhr" path="res://scenes/levels/dungeon/DecorationMeshLibrary.tres" id="decorations"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/cloth.tres" id="finish_cloth"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/stone.tres" id="finish_stone"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/wet_stone.tres" id="finish_wet"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/wood.tres" id="finish_wood"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/grate.tres" id="finish_grate"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/furniture.tres" id="finish_furniture"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/brick.tres" id="finish_brick"]
-[ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/earth.tres" id="finish_earth"]
 [ext_resource type="Resource" path="res://scenes/levels/lighting/surface_finishes/material_kinds.tres" id="material_kinds"]
 [ext_resource type="MeshLibrary" uid="uid://cvb6xl8nh7vws" path="res://scenes/levels/dungeon/FloorMeshLibrary.tres" id="floors"]
 [ext_resource type="Script" uid="uid://dmt5scqvd325o" path="res://scenes/debug/rooms/RoomGenerationHarness.cs" id="harness"]
@@ -56,7 +48,6 @@ Atlas = ExtResource("world_atlas")
 [node name="DungeonSurfaceFinish" type="Node" parent="."]
 script = ExtResource("surface_finish")
 Libraries = [ExtResource("floors"), ExtResource("walls"), ExtResource("decorations")]
-Profiles = [ExtResource("finish_cloth"), ExtResource("finish_wet"), ExtResource("finish_grate"), ExtResource("finish_wood"), ExtResource("finish_furniture"), ExtResource("finish_brick"), ExtResource("finish_earth"), ExtResource("finish_stone")]
 Kinds = ExtResource("material_kinds")
 
 [node name="GameCamera" parent="." instance=ExtResource("camera")]

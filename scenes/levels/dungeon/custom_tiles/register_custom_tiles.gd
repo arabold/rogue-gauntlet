@@ -316,8 +316,8 @@ func _is_pool(name: String) -> bool:
 
 
 ## The studio exports liquids as a translucent stand-in; the game draws them with the water, lake or lava shader.
-## Opaque rock/dirt banks keep their authored recipe materials; runtime matte stone finishes are applied uniformly by
-## `DungeonSurfaceFinish` in both generated floors and harnesses.
+## Opaque rock/dirt banks keep their authored recipe materials; `DungeonSurfaceFinish` finishes them by the kinds they
+## carry in both generated floors and harnesses.
 func _draw_water(name: String, mesh: Mesh) -> void:
 	var shader_path := _pool_shader_for(name)
 	if shader_path.is_empty():

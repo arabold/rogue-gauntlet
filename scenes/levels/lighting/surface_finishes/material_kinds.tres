@@ -2,7 +2,22 @@
 
 [ext_resource type="Script" path="res://scenes/levels/lighting/MaterialKindProfile.cs" id="1_profile"]
 [ext_resource type="Script" path="res://scenes/levels/lighting/MaterialKindFinish.cs" id="2_kind"]
-[ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface_kind.gdshader" id="3_shader"]
+[ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://scenes/levels/lighting/surface_finishes/surface_relief.png" id="4_relief"]
+
+[sub_resource type="ShaderMaterial" id="surface"]
+shader = ExtResource("3_shader")
+shader_parameter/relief_texture = ExtResource("4_relief")
+shader_parameter/relief_size = 10.0
+shader_parameter/grain_depth = 0.5
+shader_parameter/grain_shade = 0.14
+shader_parameter/grit_shade = 0.35
+shader_parameter/damp_cover = 0.65
+shader_parameter/damp_edge = 0.12
+shader_parameter/damp_roughness = 0.26
+shader_parameter/damp_specular = 0.65
+shader_parameter/damp_shade = 0.2
+shader_parameter/damp_upright = 0.45
 
 [sub_resource type="Resource" id="stone"]
 script = ExtResource("2_kind")
@@ -34,6 +49,7 @@ Relief = 1.2
 Roughness = 0.95
 Damp = 0.7
 Grit = 0.8
+Specular = 0.25
 
 [sub_resource type="Resource" id="wood"]
 script = ExtResource("2_kind")
@@ -67,6 +83,7 @@ Kind = 10
 Relief = 0.0
 Roughness = 0.98
 Damp = 0.0
+Specular = 0.18
 
 [sub_resource type="Resource" id="metal_polished"]
 script = ExtResource("2_kind")
@@ -141,6 +158,7 @@ Relief = 0.0
 Roughness = 0.25
 Metallic = 0.1
 Damp = 0.0
+Specular = 0.5
 
 [sub_resource type="Resource" id="pitch"]
 script = ExtResource("2_kind")
@@ -177,8 +195,9 @@ Relief = 1.2
 Roughness = 0.95
 Damp = 0.7
 Grit = 0.8
+Specular = 0.25
 
 [resource]
 script = ExtResource("1_profile")
-Shader = ExtResource("3_shader")
+Surface = SubResource("surface")
 Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food"), SubResource("stone_rough"), SubResource("rock")]
