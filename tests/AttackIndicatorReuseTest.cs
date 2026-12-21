@@ -106,6 +106,9 @@ public class AttackIndicatorReuseTest
 		};
 		AssertBool(attack.StartAttack(heavyCharge, new AttackStats(4, 6, 0), 1)).IsTrue();
 		AssertBool(attack.Indicator.Visible).IsTrue();
+		attack.SetPhysicsProcess(false);
+		attack._PhysicsProcess(attack.CurrentAttack.HitWindowStart + .001);
+		AssertBool(attack.Indicator.Visible).IsFalse();
 		attack.CancelAttack();
 	}
 }

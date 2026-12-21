@@ -8,7 +8,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabl
 
 uniform vec4 color : source_color = vec4(1.0, 0.25, 0.2, 0.5);
 uniform float fill_progress : hint_range(0.0, 1.0) = 0.0;
-uniform int stage = 0; // 0=Aiming, 1=Committed, 2=Attacking, 3=Released
+uniform int stage = 0; // 0=Aiming, 1=Committed, 2=Released
 uniform int shape_mode = 0; // 0=Footprint, 1=Circle, 2=Cone, 3=Line, 4=RadialLandingInward
 uniform float lane_width = 0.28; // A cone's or lane's width at the attacker.
 uniform float lane_far_width = 0.28; // Its width at the far end: a cone's spread, a lane's own width.
@@ -133,7 +133,7 @@ void fragment() {
 
 	float threat_boost = step(1.0, threat_level) * 0.22;
 	float stage_pulse = (stage == 1) ? (0.90 + 0.10 * sin(TIME * 22.0)) : 1.0;
-	float hdr_boost = (stage == 2) ? 1.35 : ((stage == 1) ? 1.15 : 1.02);
+	float hdr_boost = (stage == 1) ? 1.15 : 1.02;
 
 	float mist_energy = (0.14 + 0.62 * plasma_mist) * (0.28 + 0.72 * charge_mask) * center_fade;
 	float vein_energy = (plasma_ridge * 0.88 + surge_crest * 0.45 * charge_mask + core_focus * (0.40 + 0.60 * plasma_ridge) + lead_plasma * 0.80)

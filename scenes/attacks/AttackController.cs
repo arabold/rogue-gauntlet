@@ -410,9 +410,13 @@ public partial class AttackController : Node, IParryInterruptible
 				var execution = _preparedAttack;
 				ReleaseSpell(execution.Spell);
 				if (!ReferenceEquals(execution, _preparedAttack)) return;
-				// The spell shows its own strike, so its warning flashes once and fades rather than covering it.
-				UpdateIndicator(AttackIndicatorStage.Released);
-				Indicator?.End(CurrentExecutionId, false);
+				// The shot replaces its aim lane immediately. Area outlines blend into the burst.
+				if (_warning.Shape == AttackWarningShape.Aimed) Indicator?.Clear();
+				else
+				{
+					UpdateIndicator(AttackIndicatorStage.Released);
+					Indicator?.End(CurrentExecutionId, false);
+				}
 			}
 		}
 		else if (_currentAttack.IsRanged)
@@ -432,7 +436,6 @@ public partial class AttackController : Node, IParryInterruptible
 				{
 					_releaseStarted = true;
 					BeginRelease();
-					UpdateIndicator(AttackIndicatorStage.Released);
 				}
 				ReleaseDueProjectiles();
 			}
@@ -485,9 +488,7 @@ public partial class AttackController : Node, IParryInterruptible
 		}
 		if (!_releaseStarted)
 		{
-			bool overlapsContact = _elapsedTime >= _currentAttack.HitWindowStart && previous <= _currentAttack.HitWindowEnd;
-			if (overlapsContact) UpdateIndicator(AttackIndicatorStage.Attacking);
-			else if (Phase == ActorActionPhase.Recovery) Indicator?.Clear();
+			if (_elapsedTime >= _currentAttack.HitWindowStart) Indicator?.Clear();
 			else UpdateIndicator(HasCommittedFacing ? AttackIndicatorStage.Committed : AttackIndicatorStage.Aiming);
 		}
 		if (!_currentAttack.IsRanged && _elapsedTime >= _currentAttack.HitWindowEnd) CloseContact();
@@ -654,7 +655,6 @@ public partial class AttackController : Node, IParryInterruptible
 			{
 				direction = _releaseDirections[0];
 				warningTarget = _releaseTargets.Count > 0 ? _releaseTargets[0] : null;
-				directions = _releaseDirections.ToArray();
 			}
 			else
 			{
@@ -668,7 +668,10 @@ public partial class AttackController : Node, IParryInterruptible
 			length = Mathf.Min(length, WorldSight.ClearDistance(_actor.GetWorld3D(), origin, direction, length));
 			if (length <= 0.05f || origin.DistanceTo(target.GlobalPosition) > length + 0.1f)
 			{ Indicator.Clear(); return; }
-			directions ??= GetProjectileDirections(direction).ToArray();
+			// Aim-locked fans also retain only the lanes that have yet to fire.
+			directions = _releaseStarted
+				? _releaseDirections.Skip(_projectilesReleased).ToArray()
+				: GetProjectileDirections(direction).ToArray();
 		}
 		float aimProgress = 1;
 		if (aimed && stage == AttackIndicatorStage.Aiming)
@@ -856,12 +859,16 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	private void ReleaseDueProjectiles()
 	{
+		int before = _projectilesReleased;
 		while (_projectilesReleased < _releaseDirections.Count
 			&& _elapsedTime >= _currentAttack.HitWindowStart + _projectilesReleased * _currentAttack.ProjectileStagger)
 		{
 			SpawnProjectile(_projectilesReleased, _releaseDirections[_projectilesReleased]);
 			_projectilesReleased++;
 		}
+		if (_projectilesReleased == before) return;
+		if (_projectilesReleased == _releaseDirections.Count) Indicator?.Clear();
+		else UpdateIndicator(AttackIndicatorStage.Committed);
 	}
 
 	/// <summary>

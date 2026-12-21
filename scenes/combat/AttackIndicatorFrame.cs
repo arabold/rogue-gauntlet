@@ -9,7 +9,7 @@ public readonly record struct AttackIndicatorFrame(AttackIdentity Execution, Att
 	AttackThreatTier ThreatTier, AttackIndicatorShape Shape, Vector3 Origin, Vector3 Direction, float Length,
 	Vector2[] Footprint = null, Vector3[] Directions = null, float AimProgress = 1, float AimHalfAngleDegrees = 0);
 
-public enum AttackIndicatorStage { Aiming, Committed, Attacking, Released }
+public enum AttackIndicatorStage { Aiming, Committed, Released }
 
 /// <summary>
 /// What a warning frame draws, in the shader's <c>shape_mode</c> order (its mode 4, a lob's inward landing ring, is set by
