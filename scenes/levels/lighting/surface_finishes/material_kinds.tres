@@ -30,9 +30,10 @@ GrainSize = 2.5
 [sub_resource type="Resource" id="stone_polished"]
 script = ExtResource("2_kind")
 Kind = 2
-Relief = 0.65
-Roughness = 0.62
-Damp = 1.0
+Relief = 0.1
+Roughness = 0.2
+Damp = 0.0
+Specular = 0.7
 
 [sub_resource type="Resource" id="brick"]
 script = ExtResource("2_kind")
