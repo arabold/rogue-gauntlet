@@ -1,7 +1,7 @@
 /// <summary>
 /// What a face of an environment mesh is made of. The Asset Studio and the KayKit import bake it into the mesh's UV2,
-/// as <c>u = kind / 255</c> with <c>v</c> left at 0, and the game gives each kind its look once
-/// (<see cref="MaterialKindProfile"/>). The values are baked into assets: never renumber one, only add new ones.
+/// as <c>u = kind / 255</c>, with <c>v</c> at 1 where the face stands in water and stays damp in a dry realm, and
+/// the game gives each kind its look once (<see cref="MaterialKindProfile"/>). The values are baked into assets: never renumber one, only add new ones.
 /// </summary>
 public enum MaterialKind
 {

@@ -2,9 +2,10 @@ shader_type spatial;
 // Dungeon environment surfaces, drawn by the material kind baked into each face: UV2's u holds kind / 255
 // (`MaterialKind`), read once per vertex into a flat varying, and the kind selects the response `MaterialKindProfile`
 // gives it. A face of kind 0 (none) draws plain, with its material's own roughness and metal, and so does a value
-// outside the table, negative or past its end. Over the material's color this lays world-anchored grain, grit and damp
-// patches, so neighbouring tiles share one continuous surface whatever their rotation. One texture read beside the
-// color and no discard, so floors keep early depth rejection.
+// outside the table, negative or past its end. UV2's v is 1 on a face that stands in water, which stays damp in a dry
+// realm. Over the material's color this lays world-anchored grain, grit and damp patches, so neighbouring tiles share
+// one continuous surface whatever their rotation. One texture read beside the color and no discard, so floors keep
+// early depth rejection.
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
 const int MAX_KINDS = 32;
@@ -43,17 +44,23 @@ uniform float damp_specular : hint_range(0.0, 1.0) = 0.65;
 uniform float damp_shade : hint_range(0.0, 1.0) = 0.25;
 /// Share of the floor's dampness that walls and other upright faces keep.
 uniform float damp_upright : hint_range(0.0, 1.0) = 0.45;
+/// Share of a face standing in water that is damp whatever the realm: pool rims, shores and slimy walls.
+uniform float standing_cover : hint_range(0.0, 1.0) = 0.6;
+/// Share of that dampness its upright faces keep.
+uniform float standing_upright : hint_range(0.0, 1.0) = 0.8;
 group_uniforms;
 
 varying vec3 world_position;
 varying vec3 world_normal;
 varying flat int kind;
+varying flat float standing;
 
 void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = MODEL_NORMAL_MATRIX * NORMAL;
 	int baked = int(round(UV2.x * 255.0));
 	kind = baked >= 0 && baked < MAX_KINDS ? baked : 0;
+	standing = clamp(UV2.y, 0.0, 1.0);
 }
 
 void fragment() {
@@ -74,8 +81,9 @@ void fragment() {
 	vec2 grain = (relief.rg * 2.0 - 1.0) * relief_amount;
 	float grit = (relief.a * 2.0 - 1.0) * grit_amount;
 	// No cover leaves no patch at all, so a dry world pays for none of the sheen.
-	float cover = damp_cover * wetness;
-	float damp = smoothstep(1.0 - cover, 1.0 - cover + damp_edge, relief.b) * absorbs * (level ? 1.0 : damp_upright);
+	float cover = max(damp_cover * wetness, standing * standing_cover);
+	float upright = mix(damp_upright, standing_upright, standing);
+	float damp = smoothstep(1.0 - cover, 1.0 - cover + damp_edge, relief.b) * absorbs * (level ? 1.0 : upright);
 	// Sparse patches are only damp and dark; where they spread, water stands and shines.
 	float sheen = damp * mix(0.5, 1.0, cover);
 
