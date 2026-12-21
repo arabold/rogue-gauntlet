@@ -56,8 +56,9 @@ uniform float damp_specular : hint_range(0.0, 1.0) = 0.65;
 uniform float damp_shade : hint_range(0.0, 1.0) = 0.25;
 /// Share of the floor's dampness that walls and other upright faces keep.
 uniform float damp_upright : hint_range(0.0, 1.0) = 0.45;
-/// Share of a face standing in water that is damp whatever the realm: pool rims, shores and slimy walls.
-uniform float standing_cover : hint_range(0.0, 1.0) = 0.6;
+/// Share of a face standing in water that is damp whatever the realm: pool rims, shores and fountain basins. Above
+/// `damp_cover`, so such a face is wetter than its surroundings in a soaked realm too.
+uniform float standing_cover : hint_range(0.0, 1.0) = 0.9;
 /// Share of that dampness its upright faces keep.
 uniform float standing_upright : hint_range(0.0, 1.0) = 0.8;
 group_uniforms;
