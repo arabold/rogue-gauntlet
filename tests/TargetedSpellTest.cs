@@ -298,22 +298,31 @@ public partial class TargetedSpellTest
 		var harness = await TestFactories.SettleCombatHarness(runner, 5);
 		TestFactories.MovePracticeTargetAway(harness);
 
-		await SpawnTarget(runner, new Vector3(0, 0, -5), "CenterTarget");
-		await SpawnTarget(runner, new Vector3(-4, 0, -5), "LeftTarget");
-		await SpawnTarget(runner, new Vector3(4, 0, -5), "RightTarget");
+		var center = await SpawnTarget(runner, new Vector3(0, 0, -5), "CenterTarget");
+		var left = await SpawnTarget(runner, new Vector3(-4, 0, -5), "LeftTarget");
+		var right = await SpawnTarget(runner, new Vector3(4, 0, -5), "RightTarget");
 		var lateWalker = await SpawnTarget(runner, new Vector3(-12, 0, -5), "LateWalker");
 
 		var spell = TestFactories.GetSpell<TargetedSpell>(harness, "Fireball");
+		var stagedDef = (TargetedSpellDefinition)spell.Definition.Duplicate();
+		var stagedGround = (StandingGroundProfile)stagedDef.Ground.Duplicate();
+		stagedGround.MaxPerCast = 1;
+		stagedDef.Ground = stagedGround;
+		spell.Definition = stagedDef;
+
 		AssertBool(TestFactories.CastSpell(harness, "Fireball", 5)).IsTrue();
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
+
+		AssertFloat(center.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(left.HealthComponent.CurrentHealth).IsLess(50);
+		AssertFloat(right.HealthComponent.CurrentHealth).IsLess(50);
 
 		var fields = runner.Scene().GetTree().GetNodesInGroup(StandingGroundCap.GroupName)
 			.OfType<LingeringAreaField>()
 			.Where(f => !f.HasEnded && f.IsPlayerSide)
 			.ToArray();
-		AssertInt(fields.Length).IsBetween(1, spell.Definition.Ground.MaxPerCast);
-		foreach (var field in fields)
-			AssertFloat(field.Center.HorizontalDistanceTo(harness.Player.GlobalPosition)).IsGreater(2.5f);
+		AssertInt(fields.Length).IsEqual(1);
+		AssertFloat(fields[0].Center.HorizontalDistanceTo(harness.Player.GlobalPosition)).IsGreater(2.5f);
 
 		AssertFloat(lateWalker.HealthComponent.CurrentHealth).IsEqual(50);
 		lateWalker.GlobalPosition = fields[0].Center + new Vector3(0.5f, 0, 0);
