@@ -24,7 +24,7 @@ from items.furnishing_kit import (block, cushion, post, rod, ball, bend, framed,
                                   rivet, candle, lit, outline, rect, star, disc, facade, floor_plan, jag, painted, bands, strut,
                                   turned, moved, grounded, ring, chain, torus, log, random, bone, skull)
 
-# Colors come from the dungeon texture (`world_surface.SWATCHES`); slots only choose how hard their edges shade:
+# Colors come from the dungeon texture (`world_surface.SLOTS`); slots only choose how hard their edges shade:
 # boards, stone and metal keep crisp facets, cast pots, bowls and soft goods shade smooth.
 CREASE = {
     **{slot: 35 for slot in ('wood', 'wood_dark', 'wood_light', 'endgrain', 'bark', 'stone', 'stone_dark', 'marble',
@@ -678,7 +678,8 @@ def _hay_bale(a, rng, turn=0.0, origin=(0, 0, 0)):
             bale.add(cushion(size, center, .45), 'hay')
     for x in (-.3, .3):
         band = block((.09, height + .2, depth + .2), (x, height / 2, 0), 0)
-        bale.cut(band - cushion((length - .1, height - .08, depth - .08), (0, height / 2, 0), .25), 'rock')
+        # Twine, drawn in the rock's dark swatch.
+        bale.cut(band - cushion((length - .1, height - .08, depth - .08), (0, height / 2, 0), .25), 'rock@rope')
     a.join(bale.build_solid().rotate((0, turn, 0)).translate(tuple(origin)))
 
 

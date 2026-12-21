@@ -23,7 +23,7 @@ from core import publication
 from core.publication import digest
 from items import align, model
 from items.builders import BUILDERS
-from items.designs import FAMILIES, COLORS, MATERIALS, WEAPONS
+from items.designs import FAMILIES, COLORS, MATERIAL_KINDS, MATERIALS, WEAPONS
 from items import forge
 from items import solid
 
@@ -32,8 +32,10 @@ REPO = STUDIO.parent
 OBJECTS = STUDIO / "objects"
 PALETTE = STUDIO / "rigs/item_palette.png"
 BACKENDS = ["source", "prefab", "procedural", "image3d"]
+# The tree of props the game places in its dungeons: their faces carry material kinds (`core.material_kinds`).
+ENVIRONMENT_ROOT = "assets/custom-props"
 # Game art trees an export may write; world props such as fountains share the pipeline but are not inventory items.
-EXPORT_ROOTS = ("assets/custom-items", "assets/custom-props", "assets/custom-monsters")
+EXPORT_ROOTS = ("assets/custom-items", ENVIRONMENT_ROOT, "assets/custom-monsters")
 PLACEMENT = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -197,6 +199,10 @@ class Item:
         root = next((root for root in EXPORT_ROOTS if value.startswith(f"res://{root}/")), EXPORT_ROOTS[0])
         return within(REPO / value[6:], REPO / root)
 
+    def environment(self, data):
+        """Whether the recipe exports a dungeon prop, whose faces carry material kinds; items and creatures do not."""
+        return self.destination(data).is_relative_to(REPO / ENVIRONMENT_ROOT)
+
     def _shared_atlas(self, data):
         """Return the shared dungeon atlas when the recipe uses the pack's dungeon texture."""
         if data.get("atlas") == "dungeon" or data.get("color_mode") == "world":
@@ -341,6 +347,9 @@ class Item:
         """Build locally with one explicit backend; failed AI calls never substitute a different asset."""
         data = self.recipe()
         backend = data["backend"]
+        environment = self.environment(data)
+        if environment and not (backend == "procedural" and data.get("builder") in FAMILIES):
+            raise ValueError(f"{self.key}: dungeon props bake material kinds, which only procedural builders give")
         shared_atlas = self._shared_atlas(data)
         base_dir = self.destination(data).parent if shared_atlas is not None else None
         self.built.parent.mkdir(parents=True, exist_ok=True)
@@ -392,15 +401,19 @@ class Item:
             palette = data.get("palette")
             if backend == "procedural" and data.get("builder") in FAMILIES:
                 from core.export import export_static
+                from items import world_surface
                 # A builder may return its body with named parts the game toggles separately, such as a fountain's liquid.
                 built = FAMILIES[data["builder"]](data.get("design", {}))
                 built_piece, parts = built if isinstance(built, tuple) else (built, None)
-                if data.get("color_mode") == "world":
+                world = data.get("color_mode") == "world"
+                # A prop the game places bakes what each slot is made of, by its surface's table.
+                kinds = (world_surface.KINDS if world else MATERIAL_KINDS) if environment else None
+                if world:
                     # World props share the dungeon pack's texture and material instead of the character surface.
-                    from items import world_surface
                     world_surface.export(str(raw), self.id, built_piece, crease=data.get("crease", 50),
                                          slot_crease={slot: spec["crease"] for slot, spec in data.get("materials", {}).items() if "crease" in spec},
-                                         height_range=data.get("height_range"), shared_atlas=shared_atlas)
+                                         height_range=data.get("height_range"), shared_atlas=shared_atlas,
+                                         kinds=kinds)
                 else:
                     # Weapon recipes start from the shared weapon palette and list only the slots they change.
                     weapon = data["builder"] in WEAPONS
@@ -412,7 +425,7 @@ class Item:
                               **data.get("colors", {})}
                     materials = {**MATERIALS, **(forge.MATERIALS if weapon else {}), **looks, **data.get("materials", {})}
                     export_static(str(raw), self.id, built_piece, colors, materials=materials, crease=data.get("crease", 50),
-                                  parts=parts, shared_atlas=shared_atlas)
+                                  parts=parts, shared_atlas=shared_atlas, kinds=kinds)
                 source = raw
                 model.place(source, self.built, data.get("placement", {}), base_dir=base_dir)
                 return self.finish_build(data)
@@ -599,7 +612,11 @@ class Item:
                 paths.extend(sorted((STUDIO / "items/meshes").glob("*.npz")))
             if data.get("color_mode") == "world":
                 paths.append(STUDIO / "items/world_surface.py")
+            elif self.environment(data):
+                # The table of what its slots are made of (`MATERIAL_KINDS`).
+                paths.append(STUDIO / "items/designs.py")
             paths.append(STUDIO / "core/export.py")
+            paths.append(STUDIO / "core/material_kinds.py")
             paths.append(STUDIO / "core/mesh.py")
             paths.append(STUDIO / "core/color_math.py")
         if data["backend"] in ("procedural", "prefab", "source") and self._shared_atlas(data) is not None:

@@ -102,7 +102,8 @@
         0.7,
         0.96
       ],
-      "roughness": 1.0
+      "roughness": 1.0,
+      "kind": "cloth"
     },
     "band_motif": {
       "swatch": "kaykit_30",
@@ -110,7 +111,8 @@
         0.55,
         0.92
       ],
-      "roughness": 1.0
+      "roughness": 1.0,
+      "kind": "cloth"
     },
     "stripe": {
       "swatch": "kaykit_11",
@@ -118,7 +120,8 @@
         0.05,
         0.35
       ],
-      "roughness": 1.0
+      "roughness": 1.0,
+      "kind": "cloth"
     },
     "carpet_edge": {
       "swatch": "kaykit_32",
@@ -134,7 +137,8 @@
         0.05,
         0.35
       ],
-      "roughness": 1.0
+      "roughness": 1.0,
+      "kind": "cloth"
     }
   }
 }

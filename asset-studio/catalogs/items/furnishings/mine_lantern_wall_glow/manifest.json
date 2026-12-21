@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mine_lantern_wall_glow",
-  "inputs": "929edaad5b2403eac7aa7182e87c9754e4f92013cf812552b6c936e023062630",
+  "inputs": "2a621fef78af65cc41fbc5c5b904de471d312630baeaed1ab8387763215801c7",
   "files": {
-    "mine_lantern_wall_glow.glb": "baf5d3d177f4ceedc0b66f65f809df914186eeed9b58cfb92def9065de1c2699",
-    "lineup.png": "2c0f5eb26844bf3454491615d9f04391b64cd3b06fc7960293b5fcbcace61777"
+    "mine_lantern_wall_glow.glb": "b7fd7bc55843493478defc1b062d8b86af715a6c9e3d61527adc2b4e9ab4fb3d",
+    "lineup.png": "d05a21c2705e0bd66269414e1c407372af6c8bc84aa679493c98ec5fb2cc54ce"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         0.43000006675720215,
         0.35199999809265137
       ],
-      "materials": 2,
+      "materials": 1,
       "textures": [
         [
           1024,

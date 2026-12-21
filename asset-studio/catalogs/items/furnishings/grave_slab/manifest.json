@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_slab",
-  "inputs": "0e7a62d78084b6b67ec7d14405375cf3255caf40548ad4180ebea01ae11151ef",
+  "inputs": "f9c6180ddc6488d71a7f813e2d4f7fef9318471bef9aae6ba1ee7759198c142b",
   "files": {
-    "grave_slab.glb": "e974e3f285099908e801d89911d8d40aa0a11240f46e6a2f89ddfe9a732f4dea",
-    "lineup.png": "31f2344befff3359328b65d97fb8d5b807fee043e88a0819e35ef55e3006845b"
+    "grave_slab.glb": "15988a80fd265ecdb047bcb8300229b5ec78ac107316d41c0319e278d1275a8f",
+    "lineup.png": "fd52f77f3bcd819884f771375c29de79285408faa299a9228a4b392ba06ada0b"
   },
   "metadata": {
     "report": {

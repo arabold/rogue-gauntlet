@@ -5,9 +5,9 @@ using Godot;
 /// <summary>
 /// The hero senses the magic around them: every weapon, armor, jewel and crystal they carry, and every one lying within
 /// <see cref="Reach"/>, shows whether it is cursed (a curse with its penalty and aura, else "Uncursed"); and Magic and
-/// Rare gear glows with the element its affixes serve (<see cref="SensedMagicAuraRule"/>). Nothing else is identified:
-/// affixes and the types of potions, scrolls and jewelry stay hidden, which keeps the scroll of identify the way to
-/// read an item whole.
+/// Rare gear names every property it has, a Rare's unknown ones too (<see cref="EquipableItem.MagicSensed"/>). Nothing
+/// else is identified: affix numbers and the types of potions, scrolls and jewelry stay hidden, which keeps the scroll
+/// of identify the way to read an item whole.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -37,11 +37,11 @@ public partial class DetectMagicEffect : Effect
 		return true;
 	}
 
-	/// <summary>Reveals the curse status, and marks Magic and Rare gear's magic as sensed; jewelry hides its type, so only its curse shows.</summary>
+	/// <summary>Reveals the curse status, and names every property of Magic and Rare gear.</summary>
 	private static void Sense(ICursable item)
 	{
 		item.RevealCurseStatus();
-		if (item is EquipableItem { Quality: >= ItemQuality.Magic } gear and not IIdentifiable) gear.MagicSensed = true;
+		if (item is EquipableItem { Quality: >= ItemQuality.Magic } gear) gear.MagicSensed = true;
 	}
 
 	/// <summary>The items lying uncollected within reach of <paramref name="player"/>.</summary>
@@ -56,7 +56,7 @@ public partial class DetectMagicEffect : Effect
 	}
 
 	public override string Describe(int level = 0, AttackStats hit = default, int hits = 1, float powerScale = 1f) => Reach <= 0
-		? "Senses curses and magic in what you carry"
-		: Reach >= WholeFloor ? "Senses curses and magic in what you carry and everywhere on this floor"
-		: $"Senses curses and magic in what you carry and within {Reach:0} m";
+		? "Senses curses and hidden properties in what you carry"
+		: Reach >= WholeFloor ? "Senses curses and hidden properties in what you carry and everywhere on this floor"
+		: $"Senses curses and hidden properties in what you carry and within {Reach:0} m";
 }

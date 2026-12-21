@@ -1,32 +1,108 @@
 using Godot;
-using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
-/// Applies authored surface finishes to private mesh-library copies before dungeon generation and to mesh-library
-/// visuals emitted at runtime (such as sunken pool props and staged harness rooms). Geometry, tile IDs, collision and
-/// source materials stay intact; metal, deliberate gloss and custom shaders retain their authored finish.
-/// A tool script only because the tool <see cref="MapGenerator"/> exports it; it finishes nothing in the editor, so
-/// the edited scene keeps its authored mesh libraries.
+/// Finishes a world's environment by the material kinds baked into its meshes (<see cref="MaterialKindProfile"/>): the
+/// tiles of its mesh libraries where they are, and environment props as they enter the world, by surface overrides.
+/// No mesh is copied, and geometry, tile IDs, collision and the files on disk stay as authored; the tiles draw as
+/// authored again once the last finished world has left (<see cref="SurfaceFinishMaterials"/>). A surface is finished
+/// because it carries kinds and the surface shader can draw its material; it is drawn by <see cref="Kinds"/>' surface
+/// while the world's <see cref="EnvironmentalEffect.SurfaceDetail"/> is on, wet as the realm's <see cref="Wetness"/>.
+/// Kinds also ride on weapons, armor and monsters, so a mesh node joins only as environment (<see cref="Decides"/>).
+/// A tool script only because the tool <see cref="MapGenerator"/> exports it; it finishes nothing in the editor.
 /// </summary>
 [Tool]
 [GlobalClass]
 public partial class DungeonSurfaceFinish : Node
 {
-	[Export] public GridMap[] GridMaps { get; set; } = [];
-	/// <summary>Optional mesh libraries to index for <see cref="Apply"/> when no static GridMap references them.</summary>
-	[Export] public MeshLibrary[] Libraries { get; set; } = [];
-	/// <summary>The first matching profile wins, so specific finishes precede the stone baseline.</summary>
-	[Export] public SurfaceFinishProfile[] Profiles { get; set; } = [];
+	/// <summary>Props group their environment meshes under a node of this group, the mimic's disguise inside its actor too.</summary>
+	private static readonly StringName PropGroup = "prop";
 
-	private readonly Dictionary<(Mesh, SurfaceFinishProfile), Mesh> _meshes = [];
-	private readonly Dictionary<(BaseMaterial3D, SurfaceFinishProfile), BaseMaterial3D> _materials = [];
-	private readonly Dictionary<MeshLibrary, MeshLibrary> _libraries = [];
-	private readonly Dictionary<Mesh, Mesh> _meshBySource = [];
+	[Export] public GridMap[] GridMaps { get; set; } = [];
+	/// <summary>Mesh libraries to finish that none of <see cref="GridMaps"/> draws, such as one a room is built from later.</summary>
+	[Export] public MeshLibrary[] Libraries { get; set; } = [];
+	/// <summary>The look of every material kind and the surfaces that draw them.</summary>
+	[Export] public MaterialKindProfile Kinds { get; set; }
+
+	/// <summary>How wet the world is, from dry (0) to soaked (1); the generator sets its realm's.</summary>
+	[Export(PropertyHint.Range, "0,1,0.05")]
+	public float Wetness
+	{
+		get;
+		set
+		{
+			field = value;
+			if (_finish != null) _finish.Wetness = value;
+		}
+	} = .35f;
+
+	/// <summary>
+	/// Whether surfaces are drawn by their kinds. Off, they draw plain, under the profile's one
+	/// <see cref="MaterialKindProfile.PlainRoughness"/> and specular, the cheapest a dungeon draws. Follows the world's
+	/// <see cref="EnvironmentalEffect.SurfaceDetail"/> switch where there is one.
+	/// </summary>
+	[Export]
+	public bool Detailed
+	{
+		get;
+		set
+		{
+			field = value;
+			if (_finish != null) _finish.Detailed = value;
+		}
+	} = true;
+
+	private SurfaceFinishMaterials _finish;
+	private WorldLighting _lighting;
+	private Node _world;
+
+	public override void _EnterTree()
+	{
+		// Back in the tree after leaving it, where `_Ready` does not run again.
+		if (IsNodeReady()) Claim();
+	}
 
 	public override void _Ready()
 	{
 		if (Engine.IsEditorHint()) return;
+		if (Kinds?.Surface?.Shader == null || Kinds.PlainSurface == null)
+		{
+			GD.PushError($"{Name}: assign Kinds with its Surface and PlainSurface; the dungeon stays unfinished.");
+			return;
+		}
+		Claim();
+		_lighting = this.GetAncestorOrNull<ILitWorld>()?.Lighting;
+		if (_lighting != null)
+		{
+			this.SubscribeUntilExit(_lighting, world => world.EffectsChanged += ApplyEffects, world => world.EffectsChanged -= ApplyEffects);
+			ApplyEffects();
+		}
+		// Props also arrive after generation, such as the chest a mimic hides as, and must look like the rest.
+		_world = this.GetAncestorOrNull<ILitWorld>() as Node;
+		if (_world != null) this.SubscribeUntilExit(GetTree(), tree => tree.NodeAdded += OnNodeAdded, tree => tree.NodeAdded -= OnNodeAdded);
+	}
+
+	public override void _ExitTree()
+	{
+		_finish?.Release();
+		_finish = null;
+	}
+
+	/// <summary>
+	/// Finishes every <see cref="GridMap"/> library and environment mesh under <paramref name="root"/>, so props placed
+	/// during generation match the tiles.
+	/// </summary>
+	public void Apply(Node root)
+	{
+		if (root == null || _finish == null) return;
+		ApplyRecursive(root, IsEnvironment(root));
+	}
+
+	private void Claim()
+	{
+		if (Engine.IsEditorHint() || _finish != null || Kinds?.Surface?.Shader == null || Kinds.PlainSurface == null) return;
+		_finish = SurfaceFinishMaterials.Claim(Kinds);
+		_finish.Wetness = Wetness;
+		_finish.Detailed = Detailed;
 		foreach (var grid in GridMaps)
 		{
 			if (grid?.MeshLibrary == null)
@@ -34,73 +110,66 @@ public partial class DungeonSurfaceFinish : Node
 				GD.PushError($"{Name}: assign each GridMap and its mesh library.");
 				continue;
 			}
-			grid.MeshLibrary = FinishLibrary(grid.MeshLibrary);
+			_finish.Wear(grid.MeshLibrary);
 		}
 		foreach (var library in Libraries)
 		{
-			if (library != null) FinishLibrary(library);
+			if (library != null) _finish.Wear(library);
 		}
+	}
+
+	private void ApplyRecursive(Node node, bool environment)
+	{
+		environment = Decides(node) ?? environment;
+		if (node is GridMap { MeshLibrary: { } library })
+		{
+			_finish.Wear(library);
+		}
+		else if (environment && node is MeshInstance3D { Mesh: { } mesh } instance)
+		{
+			_finish.Dress(instance, mesh);
+		}
+		else if (environment && node is MultiMeshInstance3D { Multimesh.Mesh: { } shared })
+		{
+			_finish.Wear(shared);
+		}
+		foreach (Node child in node.GetChildren()) ApplyRecursive(child, environment);
+	}
+
+	private void ApplyEffects() => Detailed = _lighting.IsEffectEnabled(EnvironmentalEffect.SurfaceDetail);
+
+	/// <summary>Runs for every node that enters the tree, in play too, so it leaves on the cheapest test first.</summary>
+	private void OnNodeAdded(Node node)
+	{
+		if (node is not MeshInstance3D { Mesh: { } mesh } instance) return;
+		// A mesh with nothing to finish, or finished where it is, leaves its nodes as they are wherever they hang.
+		if (_finish == null || _finish.IsSettled(mesh)) return;
+		if (IsEnvironment(instance) && _world.IsAncestorOf(instance)) _finish.Dress(instance, mesh);
 	}
 
 	/// <summary>
-	/// Swaps every <see cref="GridMap"/> library and mesh-library <see cref="MeshInstance3D"/> under
-	/// <paramref name="root"/> to its cached finished copy so runtime props match GridMap surfaces.
+	/// Whether <paramref name="node"/> is part of the environment: the nearest node above it that
+	/// <see cref="Decides"/> does, and with none it belongs to the world itself.
 	/// </summary>
-	public void Apply(Node root)
+	private bool IsEnvironment(Node node)
 	{
-		if (root == null) return;
-		ApplyRecursive(root);
+		for (; node != null && node != _world; node = node.GetParent())
+		{
+			if (Decides(node) is { } environment) return environment;
+		}
+		return true;
 	}
 
-	private void ApplyRecursive(Node node)
+	/// <summary>
+	/// What <paramref name="node"/> settles for the meshes under it, if anything. Not environment: an actor, a skinned
+	/// body (heroes, monsters, the shopkeeper), an item or coins lying in the world, a pooled effect or projectile, or
+	/// a sub-viewport of its own (item icons in a harness's interface), whose meshes may carry kinds too. Environment:
+	/// a prop, also inside an actor (the mimic's disguise). A lying item is in the prop group as a pointer target and
+	/// stays an item.
+	/// </summary>
+	private static bool? Decides(Node node)
 	{
-		if (node is GridMap { MeshLibrary: not null } grid)
-		{
-			grid.MeshLibrary = FinishLibrary(grid.MeshLibrary);
-		}
-		else if (node is MeshInstance3D { Mesh: not null } instance && _meshBySource.TryGetValue(instance.Mesh, out var finished))
-		{
-			instance.Mesh = finished;
-		}
-		else if (node is MultiMeshInstance3D { Multimesh.Mesh: not null } multi && _meshBySource.TryGetValue(multi.Multimesh.Mesh, out var finishedMulti))
-		{
-			multi.Multimesh.Mesh = finishedMulti;
-		}
-		foreach (Node child in node.GetChildren()) ApplyRecursive(child);
-	}
-
-	private MeshLibrary FinishLibrary(MeshLibrary sourceLibrary)
-	{
-		if (_libraries.TryGetValue(sourceLibrary, out var cached)) return cached;
-		var library = (MeshLibrary)sourceLibrary.Duplicate();
-		foreach (int id in library.GetItemList())
-		{
-			var profile = Profiles.FirstOrDefault(profile => profile?.Matches(library.GetItemName(id)) == true);
-			var source = library.GetItemMesh(id);
-			if (profile == null || source == null) continue;
-			if (!_meshes.TryGetValue((source, profile), out var mesh))
-			{
-				mesh = (Mesh)source.Duplicate();
-				for (int surface = 0; surface < source.GetSurfaceCount(); surface++)
-				{
-					if (source.SurfaceGetMaterial(surface) is not BaseMaterial3D material
-						|| material.Metallic > 0 || material.Roughness < .25f) continue;
-					if (!_materials.TryGetValue((material, profile), out var finish))
-					{
-						finish = (BaseMaterial3D)material.Duplicate();
-						finish.Roughness = profile.Roughness;
-						finish.MetallicSpecular = profile.Specular;
-						_materials.Add((material, profile), finish);
-					}
-					mesh.SurfaceSetMaterial(surface, finish);
-				}
-				_meshes.Add((source, profile), mesh);
-			}
-			_meshBySource.TryAdd(source, mesh);
-			library.SetItemMesh(id, mesh);
-		}
-		_libraries.Add(sourceLibrary, library);
-		_libraries.TryAdd(library, library);
-		return library;
+		if (node is CharacterBody3D or Skeleton3D or LootableItem or CoinStack or IPooledNode or SubViewport) return false;
+		return node.IsInGroup(PropGroup) ? true : null;
 	}
 }

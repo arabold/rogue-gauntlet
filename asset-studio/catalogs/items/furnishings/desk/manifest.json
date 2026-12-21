@@ -1,9 +1,9 @@
 {
   "key": "furnishings/desk",
-  "inputs": "662969a65893ab49f32c339b0e566e04ffedbeb56f58c2b6256281c4ebf2bea1",
+  "inputs": "a3ead8cc05b4b2a439ceba2ad805227325ead17cf3e43ae9cef110ade05f6417",
   "files": {
-    "desk.glb": "f73b006e2aa12b049e6794e1a88f7248253e4ba4c8d1c4abd7dfde3716da41fe",
-    "lineup.png": "94f3e8970424e203567530a6072065b12657f6fe940b63c6e8b89de8a3421e09"
+    "desk.glb": "119d5e482f83a173f2dacffc950bf850199c73965e05522878bc77eef0ab5648",
+    "lineup.png": "58696e05015ad64d69324a22984a31aef006ae60198964d136333f75d510a215"
   },
   "metadata": {
     "report": {

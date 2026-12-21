@@ -69,10 +69,12 @@ public sealed class PropGeometry
 			if (blocking && solids.Count == 0 && bounds.Size != Vector3.Zero) solids.Add(bounds);
 			return new PropGeometry { Envelope = bounds, Solids = blocking ? solids : [] };
 
-			// Static visuals and collision only: light ranges and particles never reserve floor.
+			// Static visuals and collision only: light ranges, particles and meshes drawn on the effects layer alone, such
+			// as a smolder wisp, never reserve floor.
 			void Collect(Node node, Transform3D transform)
 			{
-				if (node is MeshInstance3D { Mesh: not null } mesh) Include(transform * mesh.GetAabb());
+				if (node is MeshInstance3D { Mesh: not null } mesh && (mesh.Layers & ~VisualHelper.EffectsRenderLayer) != 0)
+					Include(transform * mesh.GetAabb());
 				if (node is GridMap grid && grid.MeshLibrary != null)
 					foreach (Vector3I cell in grid.GetUsedCells())
 					{

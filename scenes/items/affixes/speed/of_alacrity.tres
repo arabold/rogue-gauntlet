@@ -8,8 +8,8 @@
 script = ExtResource("2_range")
 Stat = 5
 Op = 1
-MinValue = 0.09
-MaxValue = 0.12
+MinValue = 0.1
+MaxValue = 0.11
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="placement"]
@@ -22,6 +22,6 @@ script = ExtResource("1_affix")
 NameFragment = "of Alacrity"
 Group = "speed"
 Placement = SubResource("placement")
-Weight = 5.0
+Weight = 2.5
 Modifiers = [SubResource("Range_0")]
 metadata/_custom_type_script = ExtResource("1_affix")

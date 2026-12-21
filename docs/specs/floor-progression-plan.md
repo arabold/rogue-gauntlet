@@ -133,7 +133,7 @@ Like Brogue's lake levels, a lake floor is built around one or two large bodies 
 The descent turns hellish in the Sanctum, below the Cathedral. The Anchor's pull has melted the bedrock under the temple, so its halls stand among lava, fire and brimstone, dim and red. Its last floor, the Anchor Sanctum, is where the chain plunges into a lava lake.
 
 - **`hellfire`** on both of the Sanctum's floors switches on scorched and lava-veined walls and obsidian floors (motif-gated surfaces), lava channels and falls from the lava tiles, and brimstone and bone. Lava lake floors fall among these floors.
-- **Atmosphere by motif (concept).** Atmosphere and ambient light are per realm today (`Realm.Atmosphere`, `AmbientScale`, `AmbientTint`). Hellfire floors need their own: a dim red ambient, embers and smoke. Proposed: `RealmMotif` gains optional `Atmosphere`, `AmbientScale` and `AmbientTint`, used on floors carrying it.
+- **Atmosphere by motif (concept).** Atmosphere and ambient light are per realm today (`Realm.Atmosphere`, `FillScale`, `FillTint`). Hellfire floors need their own: a dim red ambient, embers and smoke. Proposed: `RealmMotif` gains optional `Atmosphere`, `FillScale` and `FillTint`, used on floors carrying it.
 - **The Cathedral stays the faithful's temple** (`temple` styles, candlelight and crystal), so the descent goes from candlelight to hellfire, and the Mines → Cathedral border is unchanged.
 
 ### Gear: a different order every run
@@ -180,7 +180,7 @@ Special floors
 
 Lake floors and the hellish depths (after a design pass)
 + scenes/levels/generators/layouts/                   the lake layout: lakes first, rooms on the shores, bridges where corridors cross
-~ scenes/levels/generators/RealmMotif.cs              Atmosphere, AmbientScale, AmbientTint
+~ scenes/levels/generators/RealmMotif.cs              Atmosphere, FillScale, FillTint
 ~ scenes/levels/Level.cs, lighting/WorldLighting.cs   the floor's motif atmosphere
 + scenes/levels/rooms/props/                          bridges and edges (floor-plan props), hellfire walls, floors and lava pieces
 ~ scenes/levels/level.tscn, realms/sanctum.tres       lake floor entries, hellfire motif

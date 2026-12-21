@@ -1,0 +1,205 @@
+[gd_resource type="Resource" script_class="MaterialKindProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/lighting/MaterialKindProfile.cs" id="1_profile"]
+[ext_resource type="Script" path="res://scenes/levels/lighting/MaterialKindFinish.cs" id="2_kind"]
+[ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://scenes/levels/lighting/surface_finishes/surface_relief.png" id="4_relief"]
+[ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface_plain.gdshader" id="5_plain"]
+
+[sub_resource type="ShaderMaterial" id="surface"]
+shader = ExtResource("3_shader")
+shader_parameter/relief_texture = ExtResource("4_relief")
+shader_parameter/relief_size = 10.0
+shader_parameter/grain_depth = 0.5
+shader_parameter/grain_shade = 0.14
+shader_parameter/grit_shade = 0.35
+shader_parameter/damp_cover = 0.65
+shader_parameter/damp_edge = 0.12
+shader_parameter/damp_roughness = 0.26
+shader_parameter/damp_specular = 0.65
+shader_parameter/damp_shade = 0.2
+
+[sub_resource type="Resource" id="stone"]
+script = ExtResource("2_kind")
+Kind = 1
+Relief = 0.35
+Roughness = 0.8
+Damp = 1.0
+GrainSize = 2.5
+
+[sub_resource type="Resource" id="stone_polished"]
+script = ExtResource("2_kind")
+Kind = 2
+Relief = 0.1
+Roughness = 0.2
+Damp = 0.0
+Specular = 0.7
+
+[sub_resource type="Resource" id="brick"]
+script = ExtResource("2_kind")
+Kind = 3
+Relief = 0.45
+Roughness = 0.9
+Damp = 0.7
+Grit = 0.45
+
+[sub_resource type="Resource" id="earth"]
+script = ExtResource("2_kind")
+Kind = 4
+Relief = 1.2
+Roughness = 0.95
+Damp = 0.7
+Grit = 0.8
+Specular = 0.25
+
+[sub_resource type="Resource" id="wood"]
+script = ExtResource("2_kind")
+Kind = 5
+Relief = 0.25
+Roughness = 0.72
+Damp = 0.3
+GrainSize = 2.0
+
+[sub_resource type="Resource" id="iron_band"]
+script = ExtResource("2_kind")
+Kind = 6
+Relief = 1.1
+Roughness = 0.45
+Metallic = 0.3
+Damp = 0.25
+GrainSize = 2.5
+
+[sub_resource type="Resource" id="iron_cast"]
+script = ExtResource("2_kind")
+Kind = 7
+Relief = 1.1
+Roughness = 0.5
+Metallic = 0.4
+Damp = 0.4
+GrainSize = 2.5
+
+[sub_resource type="Resource" id="cloth"]
+script = ExtResource("2_kind")
+Kind = 10
+Relief = 0.0
+Roughness = 0.98
+Damp = 0.0
+Specular = 0.18
+
+[sub_resource type="Resource" id="metal_polished"]
+script = ExtResource("2_kind")
+Kind = 8
+Relief = 0.0
+Roughness = 0.35
+Metallic = 0.4
+Damp = 0.0
+
+[sub_resource type="Resource" id="gold"]
+script = ExtResource("2_kind")
+Kind = 9
+Relief = 0.0
+Roughness = 0.35
+Metallic = 0.4
+Damp = 0.0
+
+[sub_resource type="Resource" id="leather"]
+script = ExtResource("2_kind")
+Kind = 11
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="rope"]
+script = ExtResource("2_kind")
+Kind = 12
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="bone"]
+script = ExtResource("2_kind")
+Kind = 13
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="wax"]
+script = ExtResource("2_kind")
+Kind = 14
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="paper"]
+script = ExtResource("2_kind")
+Kind = 15
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="ceramic"]
+script = ExtResource("2_kind")
+Kind = 16
+Relief = 0.0
+Damp = 0.0
+
+[sub_resource type="Resource" id="crystal"]
+script = ExtResource("2_kind")
+Kind = 17
+Relief = 0.0
+Roughness = 0.35
+Damp = 0.0
+
+[sub_resource type="Resource" id="plant"]
+script = ExtResource("2_kind")
+Kind = 18
+Relief = 0.0
+Roughness = 0.9
+Damp = 0.0
+
+[sub_resource type="Resource" id="slime"]
+script = ExtResource("2_kind")
+Kind = 19
+Relief = 0.0
+Roughness = 0.25
+Metallic = 0.1
+Damp = 0.0
+Specular = 0.5
+
+[sub_resource type="Resource" id="pitch"]
+script = ExtResource("2_kind")
+Kind = 20
+Relief = 0.4
+Roughness = 0.7
+Damp = 0.6
+
+[sub_resource type="Resource" id="glass"]
+script = ExtResource("2_kind")
+Kind = 22
+Relief = 0.0
+Roughness = 0.15
+Damp = 0.0
+
+[sub_resource type="Resource" id="food"]
+script = ExtResource("2_kind")
+Kind = 23
+Relief = 0.0
+Roughness = 0.92
+Damp = 0.0
+
+[sub_resource type="Resource" id="stone_rough"]
+script = ExtResource("2_kind")
+Kind = 24
+Relief = 1.0
+Roughness = 0.84
+Damp = 1.0
+
+[sub_resource type="Resource" id="rock"]
+script = ExtResource("2_kind")
+Kind = 25
+Relief = 1.2
+Roughness = 0.95
+Damp = 0.7
+Grit = 0.8
+Specular = 0.25
+
+[resource]
+script = ExtResource("1_profile")
+Surface = SubResource("surface")
+PlainSurface = ExtResource("5_plain")
+Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food"), SubResource("stone_rough"), SubResource("rock")]

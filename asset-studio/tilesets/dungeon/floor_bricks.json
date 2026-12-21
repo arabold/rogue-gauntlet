@@ -62,28 +62,32 @@
       "range": [
         0.55,
         0.9
-      ]
+      ],
+      "kind": "brick"
     },
     "stone_light": {
       "swatch": "kaykit_04",
       "range": [
         0.35,
         0.65
-      ]
+      ],
+      "kind": "brick"
     },
     "stone_dark": {
       "swatch": "kaykit_04",
       "range": [
         0.75,
         0.96
-      ]
+      ],
+      "kind": "brick"
     },
     "grout": {
       "swatch": "kaykit_00",
       "range": [
         0.65,
         0.96
-      ]
+      ],
+      "kind": "stone"
     }
   }
 }

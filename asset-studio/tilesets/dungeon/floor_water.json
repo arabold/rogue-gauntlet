@@ -6,6 +6,7 @@
   "style": "water",
   "palette": "dungeon",
   "design": {
+    "standing": true,
     "source": {
       "channel": "floor_tile_grate_open",
       "pool": "floor_tile_big_grate_open"
@@ -50,7 +51,8 @@
       ],
       "alpha": 0.55,
       "roughness": 0.1,
-      "crease": 30
+      "crease": 30,
+      "kind": "none"
     },
     "scum": {
       "swatch": "kaykit_16",
@@ -59,7 +61,8 @@
         0.85
       ],
       "roughness": 0.7,
-      "crease": 50
+      "crease": 50,
+      "kind": "slime"
     }
   }
 }

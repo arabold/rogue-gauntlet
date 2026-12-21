@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bbohyjojdvfec" path="res://scenes/items/quality/QualityLadder.cs" id="1_ladder"]
 [ext_resource type="Script" uid="uid://cn4dlhp0abiwo" path="res://scenes/items/quality/QualityLevel.cs" id="2_level"]
 [ext_resource type="Script" uid="uid://dwds4mr2hinpa" path="res://scenes/world/PlacementProfile.cs" id="placement_profile"]
+[ext_resource type="Resource" path="res://scenes/items/quality/rare_names.tres" id="rare_names"]
 
 [sub_resource type="Resource" id="Level_poor"]
 script = ExtResource("2_level")
@@ -30,13 +31,12 @@ metadata/_custom_type_script = ExtResource("2_level")
 [sub_resource type="Resource" id="placement_Level_magic"]
 script = ExtResource("placement_profile")
 FromTier = 1
-FromFloor = 2
 
 [sub_resource type="Resource" id="Level_magic"]
 script = ExtResource("2_level")
 Quality = 3
 Placement = SubResource("placement_Level_magic")
-StartWeight = 1.48
+StartWeight = 1.0
 WeightPerDepth = 1.48
 MinAffixes = 1
 MaxAffixes = 2
@@ -45,7 +45,7 @@ metadata/_custom_type_script = ExtResource("2_level")
 [sub_resource type="Resource" id="placement_Level_rare"]
 script = ExtResource("placement_profile")
 FromTier = 1
-FromFloor = 5
+FromFloor = 3
 
 [sub_resource type="Resource" id="Level_rare"]
 script = ExtResource("2_level")
@@ -54,10 +54,11 @@ Placement = SubResource("placement_Level_rare")
 StartWeight = 0.45
 WeightPerDepth = 0.45
 MinAffixes = 3
-MaxAffixes = 4
+MaxAffixes = 5
 metadata/_custom_type_script = ExtResource("2_level")
 
 [resource]
 script = ExtResource("1_ladder")
+RareNames = ExtResource("rare_names")
 Levels = [SubResource("Level_poor"), SubResource("Level_normal"), SubResource("Level_superior"), SubResource("Level_magic"), SubResource("Level_rare")]
 metadata/_custom_type_script = ExtResource("1_ladder")

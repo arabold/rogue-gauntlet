@@ -1,9 +1,9 @@
 {
   "key": "furnishings/sconce",
-  "inputs": "133044606e1e8009ba337bbc43bad7aceb1fb858b188573446a544912aa5c588",
+  "inputs": "13c2e583f8d1db7819a356ca8aacb9c3f4c5717e4dc7f0c56e0eb00cf1a2caba",
   "files": {
-    "sconce.glb": "16eee4f1bde47759bc589d0879380eb33ff27f22a0e10a6958da76286f5a1b1d",
-    "lineup.png": "ec9068d3e9dfb9dd1f6ff46a2ae3c4a89bc188e16fc6802152b744bae1970fbf"
+    "sconce.glb": "03540be3096103f45830b63275e23b424bf33857e82be689c46386879f43723d",
+    "lineup.png": "5e6ecf9e4a56df28b47fda920df42027c40f3fd24c4b78d77f517961d00e9f61"
   },
   "metadata": {
     "report": {

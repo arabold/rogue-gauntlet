@@ -1,9 +1,9 @@
 {
   "key": "furnishings/grave_table_tomb",
-  "inputs": "932a1d48273ab81560404c0bd2ce577103017dd25b66a0caebb478259c6ed75a",
+  "inputs": "fd0cd25b9bc20e807967a693e39852e403a735618e1722215b99338fa6944c6a",
   "files": {
-    "grave_table_tomb.glb": "f1e1972ce93039e0c5066315fe97b47e678483d6c4502bc711c88fa80a9784ae",
-    "lineup.png": "3eb9170eea680d033557cd6d66e8444f4ee32b516ebf0dcbcf55147677e75d1c"
+    "grave_table_tomb.glb": "0655c230e42169157c02950573f337b5ddd774cccee69f55cc00cb2dbf42a68a",
+    "lineup.png": "541e65a6e31d2dbe5be8e5dc5a45d152085c9bdd5db2e13607b16c6172871566"
   },
   "metadata": {
     "report": {

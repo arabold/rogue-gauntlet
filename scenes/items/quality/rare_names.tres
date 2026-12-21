@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RareNameProfile" format=3]
+
+[ext_resource type="Script" path="res://scenes/items/quality/RareNameProfile.cs" id="1_names"]
+
+[resource]
+script = ExtResource("1_names")
+FirstWords = PackedStringArray("Bale", "Bitter", "Blight", "Bone", "Briar", "Carrion", "Corpse", "Crow", "Dire", "Doom", "Dread", "Dusk", "Fell", "Gall", "Ghast", "Gloom", "Gore", "Grave", "Grim", "Hag", "Hollow", "Iron", "Mire", "Morrow", "Night", "Pale", "Plague", "Raven", "Rot", "Rune", "Shade", "Skull", "Sorrow", "Spite", "Thorn", "Tomb", "Venom", "Vile", "Wither", "Woe", "Wrath", "Wyrm")
+Nouns = Dictionary[String, PackedStringArray]({
+"amulet": PackedStringArray("Heart", "Charm", "Talisman", "Pendant", "Tear", "Locket", "Sigil", "Token", "Star", "Relic", "Seal"),
+"axe": PackedStringArray("Cleaver", "Chopper", "Splitter", "Hew", "Reaver", "Hatchet", "Beak", "Grin", "Gnasher", "Hack", "Crescent"),
+"blunt": PackedStringArray("Knell", "Crusher", "Mallet", "Thumper", "Knuckle", "Bludgeon", "Fist", "Toll", "Gavel", "Breaker", "Pounder"),
+"body": PackedStringArray("Hide", "Shell", "Coat", "Mantle", "Skin", "Carapace", "Husk", "Wrap", "Jerkin", "Garb", "Pelt"),
+"crossbow": PackedStringArray("Volley", "Bolt", "Twang", "Hail", "Quarrel", "Snap", "Flight", "Dart", "Thrum", "Recoil", "Sight"),
+"dagger": PackedStringArray("Sting", "Prick", "Shiv", "Whisper", "Tooth", "Quill", "Barb", "Kiss", "Splinter", "Talon", "Spike"),
+"helmet": PackedStringArray("Crown", "Visor", "Brow", "Cowl", "Hood", "Mask", "Veil", "Circlet", "Dome", "Helm", "Casque"),
+"ring": PackedStringArray("Loop", "Coil", "Band", "Circle", "Spiral", "Knot", "Hoop", "Eye", "Halo", "Whorl", "Clasp"),
+"shield": PackedStringArray("Ward", "Wall", "Bulwark", "Aegis", "Rampart", "Tower", "Guard", "Gate", "Barrier", "Bastion", "Hold"),
+"spear": PackedStringArray("Lance", "Prong", "Reach", "Pike", "Skewer", "Tine", "Horn", "Point", "Spire", "Goad", "Needle"),
+"staff": PackedStringArray("Bough", "Pillar", "Spine", "Crook", "Root", "Stave", "Pole", "Mast", "Trunk", "Cane", "Beam"),
+"sword": PackedStringArray("Edge", "Fang", "Sliver", "Brand", "Razor", "Tongue", "Song", "Bite", "Shard", "Flicker", "Blade"),
+"wand": PackedStringArray("Twig", "Branch", "Rod", "Wisp", "Spark", "Finger", "Spindle", "Sprig", "Whisk", "Baton", "Wick")
+})

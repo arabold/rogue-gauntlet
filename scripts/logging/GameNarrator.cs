@@ -21,6 +21,7 @@ public partial class GameNarrator : Node
 				bus.ItemConsumed += OnItemConsumed;
 				bus.ItemIdentityRevealed += OnItemIdentityRevealed;
 				bus.ItemEquipped += OnItemEquipped;
+				bus.ItemAttributesLearned += OnItemAttributesLearned;
 				bus.ItemUnequipped += OnItemUnequipped;
 				bus.EquipmentRequirementChanged += OnEquipmentRequirementChanged;
 				bus.ItemDropped += OnItemDropped;
@@ -41,6 +42,7 @@ public partial class GameNarrator : Node
 				bus.ItemConsumed -= OnItemConsumed;
 				bus.ItemIdentityRevealed -= OnItemIdentityRevealed;
 				bus.ItemEquipped -= OnItemEquipped;
+				bus.ItemAttributesLearned -= OnItemAttributesLearned;
 				bus.ItemUnequipped -= OnItemUnequipped;
 				bus.EquipmentRequirementChanged -= OnEquipmentRequirementChanged;
 				bus.ItemDropped -= OnItemDropped;
@@ -192,6 +194,13 @@ public partial class GameNarrator : Node
 		{
 			GameLog.Player(DescribeCurseEffect(item), LogSeverity.Warning);
 		}
+	}
+
+	/// <summary>Wearing an item taught its hidden numbers: the log names it, and its tooltip now shows them.</summary>
+	private void OnItemAttributesLearned(Player player, EquipableItem item)
+	{
+		if (item == null) return;
+		GameLog.Player($"You know your [b]{ItemIdentity.ResolveDisplayName(item)}[/b] well now", LogSeverity.Discovery);
 	}
 
 	private static string DescribeCurseEffect(EquipableItem item)

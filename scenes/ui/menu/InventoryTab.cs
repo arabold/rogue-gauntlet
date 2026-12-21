@@ -314,17 +314,41 @@ public partial class InventoryTab : ItemGridTab
 			return;
 		}
 
-		PlayerStats stats = Player.Stats;
-		Strength.Display(stats.BaseStrength, stats.Strength);
-		Dexterity.Display(stats.BaseDexterity, stats.Dexterity);
-		Vitality.Display(stats.BaseVitality, stats.Vitality);
-		Intelligence.Display(stats.BaseIntelligence, stats.Intelligence);
+		// Only what the player knows: gear with hidden numbers adds "(+?)" in their place.
+		PlayerStats stats = Player.Stats.KnownView(Player.Inventory.WornGear, out var hidden);
+		Strength.Display(stats.BaseStrength, stats.Strength, hidden.Contains(StatType.Strength));
+		Dexterity.Display(stats.BaseDexterity, stats.Dexterity, hidden.Contains(StatType.Dexterity));
+		Vitality.Display(stats.BaseVitality, stats.Vitality, hidden.Contains(StatType.Vitality));
+		Intelligence.Display(stats.BaseIntelligence, stats.Intelligence, hidden.Contains(StatType.Intelligence));
 
-		AttackStats attack = stats.ResolveAttack(Player.Inventory.EquippedWeapon, Player.Inventory.EquippedOffhandWeapon);
-		DamageLabel.Text = AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage);
-		ArmorLabel.Text = $"{stats.Armor:F0}";
-		CritLabel.Text = $"{attack.CritChance * 100:F0}%";
-		foreach (ResistanceReadout resistance in Resistances) resistance.Display(stats);
+		Weapon weapon = Player.Inventory.EquippedWeapon, offhand = Player.Inventory.EquippedOffhandWeapon;
+		AttackStats attack = stats.ResolveAttack(weapon, offhand);
+		// A weapon's own attack stats count only where its hand attacks: both hands' damage in a pair, the weapon hand's crit.
+		Weapon pairedOffhand = PlayerStats.IsEligibleMeleePair(weapon, offhand) ? offhand : null;
+		HashSet<StatType> attackHidden = [.. PlayerStats.HiddenAttackStats(weapon)];
+		bool damageHidden = hidden.Overlaps(DamageInputs(weapon, pairedOffhand))
+			|| attackHidden.Concat(PlayerStats.HiddenAttackStats(pairedOffhand)).Any(stat => stat is StatType.MinDamage or StatType.MaxDamage);
+		DamageLabel.Text = AttackStats.FormatRange(attack.MinDamage, attack.MaxDamage) + HiddenMark(damageHidden);
+		ArmorLabel.Text = $"{stats.Armor:F0}{HiddenMark(hidden.Contains(StatType.Armor))}";
+		CritLabel.Text = $"{attack.CritChance * 100:F0}%{HiddenMark(hidden.Overlaps([StatType.CritChance, StatType.Dexterity]) || attackHidden.Contains(StatType.CritChance))}";
+		foreach (ResistanceReadout resistance in Resistances)
+			resistance.Display(stats, ResistanceRules.Stat(resistance.Element) is { } stat && hidden.Contains(stat));
+	}
+
+	private static string HiddenMark(bool hidden) => hidden ? " (+?)" : "";
+
+	/// <summary>
+	/// The hero-wide stats an attack's damage depends on (<see cref="PlayerStats.ResolveAttack"/>): the damage range, the
+	/// attribute that scales it, and every attribute either attacking hand asks for, since missing one softens its hits.
+	/// </summary>
+	private static IEnumerable<StatType> DamageInputs(Weapon weapon, Weapon pairedOffhand)
+	{
+		yield return StatType.MinDamage;
+		yield return StatType.MaxDamage;
+		yield return weapon is MagicStaff ? StatType.Intelligence : StatType.Strength;
+		foreach (Weapon hand in new[] { weapon, pairedOffhand })
+			foreach (StatType attribute in EquipmentRequirements.Attributes)
+				if (hand != null && EquipmentRequirements.Required(hand, attribute) > 0) yield return attribute;
 	}
 
 	/// <summary>

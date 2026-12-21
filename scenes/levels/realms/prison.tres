@@ -40,6 +40,7 @@ Tag = ExtResource("tag_realm_prison")
 Look = ExtResource("tag_look_garrison")
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
+Wetness = 0.55
 Shops = [ExtResource("quartermaster")]
 Encounters = ExtResource("encounters")
 Motifs = [SubResource("motif_warband_0")]

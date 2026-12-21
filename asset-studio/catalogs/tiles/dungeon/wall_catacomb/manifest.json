@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_catacomb",
-  "inputs": "4ea276c1d4be7486b5378ef600de14dc8d95e8399f9af95d0735f6ce1c5e9323",
+  "inputs": "2a2d049b4b3adf1f36e210840bfbddc116d49a2ea122bef1d4939118cb5ba704",
   "files": {
-    "lineup.png": "4ddb581c0942cfd22836cce0cc66e087a7cff28d062176f5a75016799f83a235"
+    "lineup.png": "100acac8317c9530c0359eebeaf1e1b74f59367bcd460584adf7e6eb64d299ae"
   },
   "metadata": {
     "recipe": {
@@ -254,14 +254,14 @@
       "errors": []
     },
     "models": {
-      "wall_catacomb_A.glb": "cf4e3c9dbb482c95b2efd57f6fa527f548c17667193c8a75af20f099ecce1c2a",
-      "wall_catacomb_B.glb": "e6148e6a0a26bebab4e93b703e8f0ff9e944d36c702e847ef3486194f1080a29",
-      "wall_catacomb_C.glb": "4d9dfe8c560f0740588e3a7e39f0fcf3fd8c0a07dd5692e68415d9a28265229c",
-      "wall_catacomb_D.glb": "9987769ddedc4de58355967b682694b1dbc2bcee99e2e3a3d21fae6745e434d6",
-      "wall_catacomb_E.glb": "4df89590fce3f8fb070d2ef2b0de7d2fac260f2c9059e1eda4d3d47bb8cf2a85",
-      "wall_catacomb_F.glb": "4b8b83320df2195924117b275fdd085139b17c97b7d5be876fe3f062d5530b79",
-      "wall_catacomb_half_A.glb": "fc59989dbbd0a212e02e07ba928999fe6e4623f98f4c633e99af395cf1557725",
-      "wall_catacomb_half_B.glb": "a9183b3d1b946d6e55c5f7d78b300ac741e953f6ebf743d5c12cf6ba2c548e82"
+      "wall_catacomb_A.glb": "3adfa6dbbb6718950886e7d15905c9d02bb4e2c56b617ac1720797edd6061497",
+      "wall_catacomb_B.glb": "a477d9aaaaf917b1fc14e03ede214c83a6c67d68cc61c05a27c33f0244f05284",
+      "wall_catacomb_C.glb": "293687999c6948cd120173b8699c09fef5f84dc4cf125f9dc2c7d9af7230e8c5",
+      "wall_catacomb_D.glb": "cab4bc3749e04b296b784152483eae423d17d9cbae6d8120a91cad0ad30086d6",
+      "wall_catacomb_E.glb": "25ec82106afa90f3ea7a29447be04742432cfd7e55c7b8f32e1a72775a781269",
+      "wall_catacomb_F.glb": "776bd5f533e76ae84e9ac9174d5ca2a4ebbb7e7e3facda425bccc43b8be077c2",
+      "wall_catacomb_half_A.glb": "618054aadd6bd22dbccc11c233386b4c446a5981db6379523c05f9c377abb120",
+      "wall_catacomb_half_B.glb": "7603285235784c4d2c52622d1d552d8377736097686322f0031866f46282d471"
     }
   }
 }

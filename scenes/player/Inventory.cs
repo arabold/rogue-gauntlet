@@ -46,6 +46,10 @@ public partial class Inventory : Resource
 	public Weapon EquippedWeapon => EquippedItems[EquipmentSlot.WeaponHand]?.Item as Weapon;
 	public Weapon EquippedOffhandWeapon => EquippedItems[EquipmentSlot.ShieldHand]?.Item as Weapon;
 
+	/// <summary>Every worn piece of gear once, a two-handed weapon in both hands too.</summary>
+	public System.Collections.Generic.IEnumerable<EquipableItem> WornGear =>
+		EquippedItems.Values.Select(slot => slot?.Item).OfType<EquipableItem>().Distinct();
+
 	/// <summary>
 	/// The pack the owner wears: its size is the inventory's <see cref="Capacity"/>. Picking up a larger
 	/// <see cref="Backpack"/> replaces it, even when every slot is taken; the pack itself takes none.

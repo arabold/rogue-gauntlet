@@ -261,8 +261,8 @@ public partial class Level : Node, IDebugWorld
 
 		if (Lighting != null)
 		{
-			Lighting.AmbientScale = MapGenerator.CurrentRealm?.AmbientScale ?? 1f;
-			Lighting.AmbientTint = MapGenerator.CurrentRealm?.AmbientTint ?? Colors.White;
+			Lighting.FillScale = MapGenerator.CurrentRealm?.FillScale ?? 1f;
+			Lighting.FillTint = MapGenerator.CurrentRealm?.FillTint ?? Colors.White;
 		}
 		Atmosphere?.Initialize(Floor, MapGenerator.CurrentRealm?.Atmosphere, Seed);
 		GD.Print("Level is ready");

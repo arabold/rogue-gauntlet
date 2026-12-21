@@ -1,9 +1,9 @@
 {
   "key": "furnishings/candle_plate",
-  "inputs": "df160fc5cd71af8f876ad116e63c0c503d488d5e8943a9ed07304ea7ee8564f7",
+  "inputs": "bcf8f97954af42e43f88e9e32affe5fa6364d7eee3343cd869f411937502346a",
   "files": {
-    "candle_plate.glb": "a384ce6fb0b607580fa91d21e07e7ef810f24582eb815b9fbecc8f0413617442",
-    "lineup.png": "5befc286c2a896af362284fef0fb11769b8cacf2f26e4d9617d14a8b9a601820"
+    "candle_plate.glb": "6fb44da8437e952fc8843995644e5d3251d2f31eaa4ab9cdebc86d4bf4a6f622",
+    "lineup.png": "0ee2fb5430b4e1e70f7d80c836c1fd749010d50798b7fdbf27f9def17999c26c"
   },
   "metadata": {
     "report": {

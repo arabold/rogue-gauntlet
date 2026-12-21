@@ -63,7 +63,8 @@
       ],
       "metallic": 0.45,
       "roughness": 0.52,
-      "crease": 25
+      "crease": 25,
+      "kind": "iron_cast"
     }
   }
 }

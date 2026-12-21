@@ -218,6 +218,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 	private void ApplyRealm(int index)
 	{
 		SelectedRealm = index;
+		if (SurfaceFinish != null) SurfaceFinish.Wetness = Realm.Wetness;
 		Pool = Rooms.ForLook(Realm.Look);
 		_recipes.Clear();
 		// The rooms placed in the realm first, then the pool's other rooms of its look, entrances, exits and gauntlets.

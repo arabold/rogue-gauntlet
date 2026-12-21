@@ -1,9 +1,9 @@
 {
   "key": "furnishings/rail_track_end",
-  "inputs": "43e600d23661854459a2de377c9b022468867caf4282937eac473968c80f8be0",
+  "inputs": "0fe2f5eaf4ce1d1a67e0cde9850c7b6a983b2e56cd648cae4052fc104fbff42d",
   "files": {
-    "rail_track_end.glb": "ad64dadfb9acd90df2f35afc11e25319b86f91da1f37a95bc78bca54d7d3be2a",
-    "lineup.png": "0e0384286e9b8919dd38a4e4179f9fe939780828fc8cceb4f8571b8cadde7915"
+    "rail_track_end.glb": "3587c6e2fe7a18bc7d5585cecbf9fcf4db32ec674bfcd5a02f76b4cf855a0cce",
+    "lineup.png": "12fdd78ac34ce57a345dda13064867ca0bdce2fa4e6ba486e5dabcb7bc2ecc6f"
   },
   "metadata": {
     "report": {

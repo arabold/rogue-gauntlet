@@ -17,6 +17,11 @@ Camera = NodePath("Camera")
 Lighting = NodePath("WorldLighting")
 
 [node name="WorldLighting" parent="." instance=ExtResource("lighting")]
+FillScale = 2.6923077
+
+[node name="OverheadLight" parent="WorldLighting" index="0"]
+light_energy = 0.04457143
+light_specular = 0.2
 
 [node name="PlayerLight" parent="." instance=ExtResource("light")]
 position = Vector3(1, 1, 1)
@@ -24,3 +29,5 @@ position = Vector3(1, 1, 1)
 [node name="Camera" type="Camera3D" parent="."]
 rotation_degrees = Vector3(-14, 20, 0)
 projection = 1
+
+[editable path="WorldLighting"]

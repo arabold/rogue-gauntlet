@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://gj2fk5vj0ktb" path="res://scenes/buffs/PushEffect.cs" id="push_effect"]
 [ext_resource type="PackedScene" path="res://scenes/magic/earth/quaking_ground.tscn" id="quaking_ground"]
 [ext_resource type="Script" uid="uid://pu66tnh2w8hg" path="res://scenes/magic/shared/AreaDamageDefinition.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/magic/earth/tremor_shake.tres" id="shake"]
+[ext_resource type="Resource" uid="uid://cygp554mp5n65" path="res://scenes/magic/earth/tremor_shake.tres" id="shake"]
 [ext_resource type="Script" uid="uid://7x23ota75jfp" path="res://scenes/buffs/StateEffect.cs" id="state_effect"]
 
 [ext_resource type="Resource" uid="uid://c1iv6awaxnrof" path="res://scenes/buffs/conditions/slowed.tres" id="slowed"]

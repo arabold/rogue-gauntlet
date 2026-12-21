@@ -1,9 +1,9 @@
 {
   "key": "furnishings/graveyard_fence",
-  "inputs": "53d0e6dca14b27a74013e646fa6dcfd3b35748637cbea77f68fd781769e424a5",
+  "inputs": "ff13a6402ac1e836f8290453a6183d6edebc72ff40780f46c734a58532546a50",
   "files": {
-    "graveyard_fence.glb": "108dac7a13764adbfe3a5967aae059b84edf61cc43e4fe540722d8cd1ee80d7c",
-    "lineup.png": "d3a9045f262c5c470b6eb6ef2ab5cd0cf7cba5cf4d4f4f1dcc9d2799a3ee1b09"
+    "graveyard_fence.glb": "e6f539250ea14032f0d5fd431640debef3e1b4d4710f91f54971b26a6d927e36",
+    "lineup.png": "a88c6747e0ea438ba36c7be541bb841735d1019a1d124138c14008c481a614eb"
   },
   "metadata": {
     "report": {

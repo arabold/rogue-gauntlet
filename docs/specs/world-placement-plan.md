@@ -131,8 +131,8 @@ public partial class FloorLighting : Resource
 {
 	[Export] public bool Dark { get; set; }
 	[Export] public AtmosphereProfile Atmosphere { get; set; } // null keeps the realm's
-	[Export] public float AmbientScale { get; set; } = 1f;
-	[Export] public Color AmbientTint { get; set; } = Colors.White;
+	[Export] public float FillScale { get; set; } = 1f;
+	[Export] public Color FillTint { get; set; } = Colors.White;
 }
 
 /// <summary>The world: realms in descent order, the run's features and the gear rule. Depths derive from the order.</summary>

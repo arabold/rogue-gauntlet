@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mine_lantern_post_glow",
-  "inputs": "75f475e2d715f3e56645521acace236a28185c4b148fa8690564a4ee52ad2b78",
+  "inputs": "d29ea79bc7cb9f2cf5348a4bf50bc99107d6e71c03fdc4673efde985ddf0012f",
   "files": {
-    "mine_lantern_post_glow.glb": "448036ceceabe154ce7ba3fd60c890e972485e2afe4d10d3858e2b87b042ece3",
-    "lineup.png": "ef2c9f02ddb527845d630341e40be2d9d8cc2dd6790eb09e7ddaadcb98fad414"
+    "mine_lantern_post_glow.glb": "8bc8197e0ea377400b6b05056cde3ff7148bfd6d82022b6778c2887e8f6f5e10",
+    "lineup.png": "d05a21c2705e0bd66269414e1c407372af6c8bc84aa679493c98ec5fb2cc54ce"
   },
   "metadata": {
     "report": {
@@ -25,7 +25,7 @@
         0.42999982833862305,
         0.35199999809265137
       ],
-      "materials": 2,
+      "materials": 1,
       "textures": [
         [
           1024,

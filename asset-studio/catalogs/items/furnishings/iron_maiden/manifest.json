@@ -1,9 +1,9 @@
 {
   "key": "furnishings/iron_maiden",
-  "inputs": "6796ee3ea2bdafa3fecb1ca793d1c06b383da486c1a62a9929404df4a10c44e2",
+  "inputs": "2fb3f7652407620b19be0fd66a979dba6df5b7465fe3e23d54b99e94768624f8",
   "files": {
-    "iron_maiden.glb": "bd155097ca823e47f8a1f16a3846329c4aefcc8084780a20edf84d6551707062",
-    "lineup.png": "67707cb4f1240055db409f7aa8fe89e39b987e2cc3b1b71e95cf9241628b5517"
+    "iron_maiden.glb": "657937674380cadbc6d24e1401ff7cc529d098ef4cca581cb4a5aeb97164836a",
+    "lineup.png": "023f7525675febabbbe3fcd1dc6c8a9b0e1de2c63aec0592eb5ae587eff08c37"
   },
   "metadata": {
     "report": {

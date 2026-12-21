@@ -1,8 +1,8 @@
 {
   "key": "dungeon/floor_bridge_plank",
-  "inputs": "cebb05ca912969c9bdab3c6b8abc8690ceb12a0dc03740e4120d10293a055149",
+  "inputs": "3e8b33cd02d68c95fb31766aeb8df1db6104f95bf28946767e557f78bdb5628e",
   "files": {
-    "lineup.png": "e8e17fd5da1841bd58838ccd0f5f2580a82e5b4441a99ff1cfff2abbef4b395d"
+    "lineup.png": "d9baddc5c4c52ec4452c1551f9b265a5c71acc574bbda3e81b95f8dfa1a0f907"
   },
   "metadata": {
     "recipe": {
@@ -238,14 +238,14 @@
       "errors": []
     },
     "models": {
-      "floor_bridge_plank_cross_A.glb": "f068d301018729105e64276c51397c0a6a10df87f776365881e8b2e01e92372b",
-      "floor_bridge_plank_end_A.glb": "10e65d2f5a3b135f4caf92b348eabdb8b2261cbb0d184276c63f30e65878f582",
-      "floor_bridge_plank_end_B.glb": "34b79eb1bd76df579ff984a8287ecefc1d73e2799b9e7aed81860457227dbad2",
-      "floor_bridge_plank_single_A.glb": "282db96d28937d5e46b33315fadfa2fc805875a01d8bc04f7db8f9e3c1051356",
-      "floor_bridge_plank_straight_A.glb": "5b74c9b733a50c8fd69ba8dd1347272e612a6df609a550a82a9805b5d7fa6d51",
-      "floor_bridge_plank_straight_B.glb": "c15a4a7dda27fa9ec77d9fe6eace7c20d858b82a1c8065d4f0acd7913fcc05d6",
-      "floor_bridge_plank_tee_A.glb": "20ac6835e311e4cd37ee9ccb5e910ecc0ec331f591f0f2bad6b6b1cae1332a6f",
-      "floor_bridge_plank_turn_A.glb": "89a975689006f81af5d8f1d548274fbe42acfbe62c0971e1ad3d0061c8650b6d"
+      "floor_bridge_plank_cross_A.glb": "baff4d9a25e6abc01f6bc3782c109df682661be7f910e920559a6821e03c2d5a",
+      "floor_bridge_plank_end_A.glb": "8125156f600ab779e415d71dcd10d52dbc233b8598b7ebc57492501b6b3363be",
+      "floor_bridge_plank_end_B.glb": "4793f6a2d6bd3b8ca400efae575e3749ac305b2a4ce7e9bad624c3001b42fe81",
+      "floor_bridge_plank_single_A.glb": "6bccb6164915fce3f3512053aa0d41b9c675dc8ed00a3f77f9f9c830f605a138",
+      "floor_bridge_plank_straight_A.glb": "96300eb1302bfe6af1fc02605baf6eb997d2e4e7792477a568fad08d3f2da9fc",
+      "floor_bridge_plank_straight_B.glb": "aee236e4a9052406cc74e235b0299ddea94cd7703e9817d5b9f87019ff30a43c",
+      "floor_bridge_plank_tee_A.glb": "1cef52672e960dd135db654cafbf3d77bd09d21308773e1c753d5c1dc77ee32a",
+      "floor_bridge_plank_turn_A.glb": "c333e1bfe211f26bc83f8db006c8254962aff2fbc72433f688a7fdc30b27eecb"
     }
   }
 }

@@ -12,7 +12,7 @@ pairings with plain KayKit walls are untouched.
 import manifold3d as mf
 import numpy as np
 
-from core import kit
+from core import kit, material_kinds
 from core.export import corner_normals
 from tiles import kaykit
 from tiles.caves import beam
@@ -109,7 +109,9 @@ def goo(r, segment, side, s0, s1, mesh, radius, slot):
     return piece
 
 
-FACE_Z, PANEL_SLOT = .25, "kaykit_01"
+# Studio-built stone and wood on KayKit's own swatches: the wall's panel stone, its dark stone and its plank wood.
+FACE_Z, PANEL_SLOT = .25, material_kinds.tag("kaykit_01", "stone")
+STONE = material_kinds.tag("kaykit_00", "stone")
 # KayKit exaggerates props: fixtures read at the game camera only when they are chunky.
 PIPE, LINK = .3, (.3, .18, .045)
 
@@ -134,7 +136,7 @@ def rect_outline(x0, y0, x1, y1):
     return np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], float)
 
 
-def stone_slab(x0, y0, z0, x1, y1, z1, slot="kaykit_00", chamfer=.025, shade=None):
+def stone_slab(x0, y0, z0, x1, y1, z1, slot=STONE, chamfer=.025, shade=None):
     """A chamfered stone block spanning [x0..x1, y0..y1, z0..z1] with KayKit directional swatch shading."""
     cx, cy, cz = (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2
     hx, hy, hz = abs(x1 - x0) / 2, abs(y1 - y0) / 2, abs(z1 - z0) / 2
@@ -391,7 +393,7 @@ def chain(top, bottom, normal, slots):
 # almost half the wall wide, from just above the plinth to just under the cap, a flattened head,
 # deep enough for real shelves; boards 0.17 thick, 0.7 apart, flush with the face.
 ALCOVE = {"width": 2.04, "sill": .8, "top": 3.12, "rise": .45, "depth": .4, "bevel": .1, "board": .19, "spacing": .7}
-WOOD = ("kaykit_04", .45)  # KayKit's plank swatch, as its wooden floors and shelves use it.
+WOOD = (material_kinds.tag("kaykit_04", "wood"), .45)  # KayKit's plank swatch, as its wooden floors and shelves use it.
 BOARD_T = {"top": .55, "front": .67, "end": .64, "under": .75}
 
 
@@ -402,7 +404,7 @@ def _decor_item(name, at, yaw=0.0, scale=1.0, tilt=0.0):
     return p
 
 
-def _carved_cross(cx, cy, z_back, z_front, w=.38, h=.54, arm=.11, slot="kaykit_00"):
+def _carved_cross(cx, cy, z_back, z_front, w=.38, h=.54, arm=.11, slot=STONE):
     """A chunky raised carved stone cross centered at (cx, cy) on a tomb slab."""
     v = stone_slab(cx - arm / 2, cy - h / 2, z_back, cx + arm / 2, cy + h / 2, z_front, slot=slot, chamfer=.018)
     bar_y = cy + h * .14
@@ -415,7 +417,7 @@ def catacomb_carved(r, kind, ox, length, mesh, slots):
     cx = ox + length / 2
     holes, extras = [], []
     iron = slots.get("iron", "iron")
-    dark, mid = "kaykit_00", PANEL_SLOT
+    dark, mid = STONE, PANEL_SLOT
 
     if kind == "skull_niches":
         # Three arched stone niches across the wall, each with a chunky stone sill, keystone and skull.

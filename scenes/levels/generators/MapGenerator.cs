@@ -1218,6 +1218,7 @@ public partial class MapGenerator : Node3D
 		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed, StartingGear);
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
+		if (realm != null && SurfaceFinish != null) SurfaceFinish.Wetness = realm.Wetness;
 		var lookRooms = Rooms?.ForLook(realm?.Look);
 		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null

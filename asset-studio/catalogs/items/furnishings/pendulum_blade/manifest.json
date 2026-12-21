@@ -1,9 +1,9 @@
 {
   "key": "furnishings/pendulum_blade",
-  "inputs": "81070244b8c72f7083f0df893136b5e3400e44ef3cb49b850d1eb78ba6ea32e1",
+  "inputs": "973e08215ba18d9534f9247892af86215618f768ab8b55f7851aebaab610f71d",
   "files": {
-    "pendulum_blade.glb": "91bf776062361518fd77478b56d6e6713b16def91236852873c2089d7bd71f6a",
-    "lineup.png": "3600aa52a0ec519f567774854e834388242962dfe58e15b1b5d0bd0eb3d9c231"
+    "pendulum_blade.glb": "29c04486cd73e0ebabbc3e47fb41e745a1dc280428e0d6e2c9c89e697aac9141",
+    "lineup.png": "95feeb715861f661daad095d5bc50771600bb19a171da47719eb2d475649efd3"
   },
   "metadata": {
     "report": {

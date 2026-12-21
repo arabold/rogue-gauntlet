@@ -9,8 +9,8 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Detect Magic through the real player: the potion shows which carried and nearby items are cursed and which are clean,
-/// lights the curse aura on a cursed pickup, reveals magic gear's element aura, and leaves jewelry types, affixes and
-/// items beyond its reach hidden.
+/// lights the curse aura on a cursed pickup, names a Rare's unknown properties without their numbers or any glow, and
+/// leaves jewelry types and items beyond its reach hidden.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class DetectMagicTest
@@ -23,7 +23,7 @@ public partial class DetectMagicTest
 	private const string Wand = "res://scenes/items/weapons/wand.tres";
 
 	[TestCase]
-	public async Task ShowsCursesAndMagicOnCarriedAndNearbyItemsOnly()
+	public async Task ShowsCursesAndPropertiesOnCarriedAndNearbyItemsOnly()
 	{
 		using var runner = TestFactories.LoadCombatHarness();
 		var harness = await TestFactories.SettleCombatHarness(runner);
@@ -42,17 +42,24 @@ public partial class DetectMagicTest
 
 		EquipableItem cursedSword = Rolled(Sword, ItemQuality.Normal, cursed: true);
 		EquipableItem cleanArmor = Rolled(Armor, ItemQuality.Normal, cursed: false);
-		EquipableItem magicSword = Rolled(Sword, ItemQuality.Magic, cursed: false);
-		magicSword.Affixes = [new RolledAffix { NameFragment = "Fireproof", Modifiers = [new StatModifier { Stat = StatType.FireResistance, Value = 0.1f }] }];
+		EquipableItem rareSword = Rolled(Sword, ItemQuality.Rare, cursed: false);
+		RolledAffix Affix(string name, AffixKind kind, StatType stat, float value) =>
+			new() { NameFragment = name, Group = name, Kind = kind, Modifiers = [new StatModifier { Stat = stat, Value = value }] };
+		rareSword.Affixes = [Affix("Vicious", AffixKind.Prefix, StatType.MaxDamage, 3), Affix("of the Ox", AffixKind.Suffix, StatType.Strength, 1),
+			Affix("Fireproof", AffixKind.Prefix, StatType.FireResistance, 0.1f)];
+		RolledAffix unknown = rareSword.Affixes[2];
+		AssertBool(rareSword.IsNamed(rareSword.Affixes[0]) && rareSword.IsNamed(rareSword.Affixes[1]) && !rareSword.IsNamed(unknown)).IsTrue();
 		var crystal = (SpellCrystal)ItemFactory.Create(TestFactories.Load<Item>(Crystal));
 		LootRoller.RollCrystal(crystal, place, rng, policy, ItemQuality.Magic, cursed: true);
-		foreach (Item item in new Item[] { cursedSword, cleanArmor, magicSword, crystal }) AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
+		foreach (Item item in new Item[] { cursedSword, cleanArmor, rareSword, crystal }) AssertBool(player.Inventory.TryAdd(item).Success).IsTrue();
 
 		LootableItem near = Lying(harness, Ring, player.GlobalPosition + new Vector3(3, 0, 0));
 		LootRoller.ApplyRoll((EquipableItem)near.Item, place, rng, policy, ItemQuality.Normal, cursed: true);
 		LootableItem far = Lying(harness, Ring, player.GlobalPosition + new Vector3(60, 0, 0));
 		LootRoller.ApplyRoll((EquipableItem)far.Item, place, rng, policy, ItemQuality.Normal, cursed: true);
 		LootableItem nearWand = Lying(harness, Wand, player.GlobalPosition + new Vector3(-3, 0, 0));
+		LootableItem nearMagic = Lying(harness, Sword, player.GlobalPosition + new Vector3(0, 0, 3));
+		LootRoller.ApplyRoll((EquipableItem)nearMagic.Item, place, rng, policy, ItemQuality.Magic, cursed: false);
 		LootableItem farCrystal = Lying(harness, OtherCrystal, player.GlobalPosition + new Vector3(-60, 0, 0));
 		LootRoller.RollCrystal((SpellCrystal)farCrystal.Item, place, rng, policy, ItemQuality.Normal, cursed: false);
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
@@ -75,13 +82,15 @@ public partial class DetectMagicTest
 		AssertString(ItemIdentity.ComposeDisplayName(nearWand.Item, knowledge)).IsEqual("Wand of Fireball");
 		AssertBool(ItemIdentity.IsTypeKnown(near.Item, knowledge)).IsFalse();
 
-		// Magic shows only as the element its affixes serve; the affixes themselves stay hidden.
-		AssertBool(magicSword.MagicSensed && !magicSword.AttributesKnown).IsTrue();
-		AssertObject(SensedMagicAuraRule.SensedElement(magicSword)).IsEqual(DamageElement.Fire);
+		// A Rare's unknown property gets its name, never its number, and clean magic gear shows no glow.
+		AssertBool(rareSword.IsNamed(unknown) && !rareSword.AttributesKnown).IsTrue();
+		AssertBool(((EquipableItem)nearMagic.Item).MagicSensed).IsTrue();
+		ItemAuraPresenter magicAura = nearMagic.FindChildren("*", nameof(ItemAuraPresenter), true, false).OfType<ItemAuraPresenter>().Single();
+		AssertObject(magicAura.ActiveEffect).IsNull();
 		AssertBool(cursedSword.MagicSensed).IsFalse();
-		var restored = (EquipableItem)ItemSaveCodec.Restore(ItemSaveCodec.Capture(magicSword, 1));
-		AssertBool(restored.MagicSensed).IsTrue();
-		AssertString(JsonSerializer.Serialize(ItemSaveCodec.Capture(restored, 1))).IsEqual(JsonSerializer.Serialize(ItemSaveCodec.Capture(magicSword, 1)));
+		var restored = (EquipableItem)ItemSaveCodec.Restore(ItemSaveCodec.Capture(rareSword, 1));
+		AssertBool(restored.IsNamed(restored.Affixes[2])).IsTrue();
+		AssertString(JsonSerializer.Serialize(ItemSaveCodec.Capture(restored, 1))).IsEqual(JsonSerializer.Serialize(ItemSaveCodec.Capture(rareSword, 1)));
 	}
 
 	private static LootableItem Lying(CombatHarness harness, string path, Vector3 position)

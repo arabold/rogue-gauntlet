@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Realm" format=3 uid="uid://cnk2tu2jk2qht"]
 
-[ext_resource type="Resource" uid="uid://dofvn5ixh5y8r" path="res://scenes/levels/lighting/atmosphere_profiles/garrison.tres" id="atmosphere"]
+[ext_resource type="Resource" path="res://scenes/levels/lighting/atmosphere_profiles/sanctum.tres" id="atmosphere"]
 [ext_resource type="Resource" uid="uid://dgvalpfxp3o7c" path="res://scenes/levels/generators/floor_profiles/lava_islands_boss.tres" id="boss"]
 [ext_resource type="Resource" uid="uid://dovhg0sn5opu3" path="res://scenes/levels/generators/floor_profiles/cathedral.tres" id="cathedral"]
 [ext_resource type="Script" uid="uid://bjt1b5adsrpfr" path="res://scenes/levels/generators/FloorPlanChoice.cs" id="choice"]
@@ -31,6 +31,7 @@ Look = ExtResource("tag_look_garrison")
 FloorCount = 2
 Corridors = ExtResource("corridors")
 Atmosphere = ExtResource("atmosphere")
+Wetness = 0.0
 Shops = [ExtResource("quartermaster")]
 Encounters = ExtResource("encounters")
 FloorPlans = [SubResource("plan_lava_islands"), SubResource("plan_cathedral")]

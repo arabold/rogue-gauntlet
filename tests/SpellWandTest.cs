@@ -149,7 +149,8 @@ public partial class SpellWandTest
 		AssertString(ItemIdentity.ComposeDisplayName(fixedWand, null)).IsEqual("Wand of Fireball");
 		fixedWand.Quality = ItemQuality.Magic;
 		fixedWand.AttributesKnown = false;
-		AssertString(ItemIdentity.ComposeDisplayName(fixedWand, null)).IsEqual("Magic Wand of Fireball");
+		fixedWand.Affixes = [new RolledAffix { NameFragment = "Keen", Kind = AffixKind.Prefix }];
+		AssertString(ItemIdentity.ComposeDisplayName(fixedWand, null)).IsEqual("Keen Wand of Fireball");
 	}
 
 	[TestCase]
@@ -164,7 +165,7 @@ public partial class SpellWandTest
 			var lines = TooltipLines(staff, null);
 			AssertInt(lines.Count(line => line.Contains("Chain Lightning"))).IsEqual(1);
 			AssertBool(lines.Any(line => line.Contains("per hit") || line.Contains("per cast"))).IsFalse();
-			AssertBool(lines.Any(line => line.EndsWith(" Damage"))).IsEqual(known);
+			AssertBool(lines.Any(line => line.EndsWith(" Damage"))).IsTrue();
 		}
 		staff.CrystalQuality = ItemQuality.Rare;
 		AssertBool(TooltipLines(staff, null).Any(line => line.Contains("+30% crystal spell power"))).IsTrue();

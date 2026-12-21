@@ -6,6 +6,7 @@
   "style": "shore",
   "palette": "dungeon",
   "design": {
+    "standing": {"below": 0.02},
     "rim_top": 0.04,
     "drop": 0.42,
     "depth": 0.9,
@@ -68,7 +69,8 @@
       "range": [
         0.57,
         0.97
-      ]
+      ],
+      "kind": "earth"
     },
     "bed": {
       "swatch": "kaykit_03",
@@ -76,7 +78,8 @@
         0.05,
         0.5
       ],
-      "roughness": 0.92
+      "roughness": 0.92,
+      "kind": "earth"
     },
     "rock": {
       "swatch": "kaykit_07",
@@ -101,7 +104,8 @@
         0.75
       ],
       "alpha": 0.55,
-      "roughness": 0.1
+      "roughness": 0.1,
+      "kind": "none"
     }
   }
 }

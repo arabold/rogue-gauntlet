@@ -72,4 +72,24 @@ public class WorldLightingTest
 		AssertBool(dark.Environment.SsrEnabled).IsTrue();
 		AssertThat(dark.Environment.ReflectedLightSource).IsEqual(Godot.Environment.ReflectionSource.Sky);
 	}
+
+	/// <summary>A realm of darker surfaces asks for more fill, which the overhead light carries most of.</summary>
+	[TestCase]
+	public void AWorldsFillScaleBrightensTheOverheadLightAndTheAmbient()
+	{
+		var overhead = new DirectionalLight3D { LightEnergy = .1f };
+		var lighting = new WorldLighting { Environment = new Godot.Environment { AmbientLightEnergy = .4f }, OverheadLight = overhead };
+		lighting.AddChild(overhead);
+		var viewport = new SubViewport { OwnWorld3D = true };
+		viewport.AddChild(lighting);
+		TestFactories.AddToSceneTree(viewport);
+
+		lighting.FillScale = 2f;
+		AssertFloat(overhead.LightEnergy).IsEqualApprox(.2f, .0001f);
+		AssertFloat(lighting.Environment.AmbientLightEnergy).IsEqualApprox(.8f, .0001f);
+
+		lighting.IsDark = true;
+		AssertBool(overhead.Visible).IsFalse();
+		AssertFloat(lighting.Environment.AmbientLightEnergy).IsZero();
+	}
 }
