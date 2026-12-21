@@ -17,8 +17,7 @@ public partial class ItemDetailsView : VBoxContainer
 	[Export] public StringName LineVariation { get; set; } = "";
 
 	/// <param name="viewer">The player the item is shown to, whose stats turn a spell weapon's spell into damage numbers.</param>
-	/// <param name="holder">The wand or staff a shown crystal sits in, whose level and hit it reads at.</param>
-	public void SetItem(Item item, Player viewer = null, MagicStaff holder = null)
+	public void SetItem(Item item, Player viewer = null)
 	{
 		// A floor on width so a short item's lines do not collapse to a sliver.
 		CustomMinimumSize = CustomMinimumSize with { X = MinWidth };
@@ -29,11 +28,11 @@ public partial class ItemDetailsView : VBoxContainer
 			child.QueueFree();
 		}
 
-		PopulateDetails(item, viewer, holder);
+		PopulateDetails(item, viewer);
 		this.GetAncestorOrNull<AutoScrollViewport>()?.ResetScroll();
 	}
 
-	private void PopulateDetails(Item item, Player viewer, MagicStaff holder)
+	private void PopulateDetails(Item item, Player viewer)
 	{
 		if (item == null)
 		{
@@ -71,7 +70,7 @@ public partial class ItemDetailsView : VBoxContainer
 
 		if (item is SpellCrystal { Spell: not null } crystal)
 		{
-			DescribeCrystal(crystal, viewer, holder);
+			DescribeCrystal(crystal, viewer);
 			return;
 		}
 
@@ -161,17 +160,16 @@ public partial class ItemDetailsView : VBoxContainer
 	}
 
 	/// <summary>
-	/// What the crystal's spell does at the level and with the hit of <paramref name="holder"/>, else of the first wielded
-	/// wand or staff that takes it, the weapon hand's first. Without one, the spell's name and what the crystal is for. A
-	/// spell not yet learned reads only as its element; a known curse follows.
+	/// What the crystal's spell does at the level and with the hit of the first wielded wand or staff that takes it,
+	/// the weapon hand's first. Without one, the spell's name and what the crystal is for; a known curse follows.
 	/// </summary>
-	private void DescribeCrystal(SpellCrystal crystal, Player viewer, MagicStaff holder)
+	private void DescribeCrystal(SpellCrystal crystal, Player viewer)
 	{
 		SpellDefinition spell = crystal.Spell;
-		ItemQuality shownQuality = holder != null ? holder.CrystalQuality : crystal.Quality;
+		ItemQuality shownQuality = crystal.Quality;
 		float scale = SpellCrystal.PowerScale(shownQuality);
 		AddCrystalPowerLine(shownQuality, "spell power");
-		MagicStaff focus = holder ?? new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
+		MagicStaff focus = new[] { viewer?.Inventory?.EquippedWeapon, viewer?.Inventory?.EquippedOffhandWeapon }
 			.OfType<MagicStaff>().FirstOrDefault(staff => staff.Accepts(crystal));
 		if (focus == null)
 		{

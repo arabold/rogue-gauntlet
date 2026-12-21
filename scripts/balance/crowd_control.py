@@ -1,7 +1,7 @@
 """
-Crowd control, wards and marks measured in the combat harness, for the balance model in params.py: MAGIC `freeze`,
-POISE `hold`, the push's price (`spells.push_seconds`), how many hits a ward soaks, and VULNERABLE `follow`. `simulate.py calibrate`
-reads these traces too.
+Crowd control and marks measured in the combat harness, for the balance model in params.py: MAGIC `freeze`,
+POISE `hold`, the push's price (`spells.push_seconds`), and VULNERABLE `follow`. `simulate.py calibrate` reads these
+traces too.
 
 Each scenario stages a pack of three monsters spawned 4 m around the hero in segments: every `spawn` starts one, and
 its window opens WARMUP seconds later, when the first cast lands; each command in it is one cast.
@@ -14,11 +14,8 @@ its window opens WARMUP seconds later, when the first cast lands; each command i
   prevents the monster-seconds of attacks the pack would have spent on the hits it no longer lands, at the baseline's
   hits per monster-second. Combat rolls barely change the monsters' timing, so seeds differ little and their spread
   understates the error; the casts' phase against the monsters' swings varies over a segment instead.
-- `ward_absorb.json`: the hero holds a tier 1 wand (level 1 spells) and takes the hits; it casts Arcane Ward
-  every 8 s (`reset` refills health and mana before each cast). A ward lasts from its release to the first
-  hit it no longer fully absorbs.
-- `mark_follow.json`: the hero casts Gust at the pack, which marks every monster it damages for 4 s, then fires
-  the wand at whatever stands in front until the next segment.
+- `mark_follow.json`: casts a marking area spell at the pack, then fires the wand at whatever stands in front until the
+  next segment.
 
 Run each scenario headless for several seeds from the repository root (about 45 s a seed for crowd_control.json),
 then read the traces:
@@ -30,9 +27,8 @@ then read the traces:
     done; wait
     python3 scripts/balance/simulate.py calibrate /tmp/cc-*.jsonl
 
-ward_absorb.json runs 9,840 frames and mark_follow.json 4,320; the reader takes any mix of traces. A crowd-control
-trace runs to about 160 MB, so the reader keeps only the records it uses rather than caching whole traces through
-simulate.records.
+mark_follow.json runs 4,320 frames; the reader takes any mix of traces. A crowd-control trace runs to about 160 MB, so
+the reader keeps only the records it uses rather than caching whole traces through simulate.records.
 """
 from __future__ import annotations
 

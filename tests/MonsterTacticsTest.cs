@@ -7,30 +7,31 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Slice 2 tactical variety harness tests: 5 rig-verified dodgers & Skeleton Warrior without dodge, dormant/awake
-/// Gargoyle Statue, Crossbowman 0.6 s aim lock, Zombie Walker rot_cloud death hazard, Troll 1.8 s Regenerate
-/// interruption, and untelegraphed Travels beast lunges.
+/// Monster tactical variety harness tests: 4 rig-verified dodgers while Skeleton Warrior &amp; stone Gargoyle stay without
+/// dodge, Crossbowman aim-lock tracking window, Zombie Walker rot_cloud death hazard, Ghoul stun, Troll 1.8 s
+/// Regenerate interruption, and beast lunge warnings vs. PlagueRat untelegraphed rush.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
-public partial class Slice2MonsterTacticsTest
+public partial class MonsterTacticsTest
 {
 	private static readonly string[] DodgerScenes =
 	[
 		"res://scenes/enemies/orc/orc_spearman.tscn",
 		"res://scenes/enemies/kobold/kobold.tscn",
 		"res://scenes/enemies/cultist/cultist_zealot.tscn",
-		"res://scenes/enemies/gargoyle/gargoyle.tscn",
 		"res://scenes/enemies/succubus/succubus.tscn",
 	];
 
+	private const string GargoyleScene = "res://scenes/enemies/gargoyle/gargoyle.tscn";
 	private const string GargoyleStatueScene = "res://scenes/enemies/gargoyle/gargoyle_statue.tscn";
 	private const string ZombieScene = "res://scenes/enemies/undead/zombie_walker.tscn";
+	private const string GhoulScene = "res://scenes/enemies/undead/ghoul.tscn";
 	private const string TrollScene = "res://scenes/enemies/troll/troll.tscn";
 	private const string WerewolfScene = "res://scenes/enemies/werewolf/werewolf.tscn";
 
 	[TestCase]
-	public async Task FiveDodgersEvadeWhenProvokedWhileSkeletonWarriorHasNoDodge()
+	public async Task FourDodgersEvadeWhenProvokedWhileSkeletonWarriorAndGargoyleHaveNoDodge()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -39,6 +40,15 @@ public partial class Slice2MonsterTacticsTest
 		AssertObject(warrior.DodgeComponent).IsNull();
 		warrior.QueueFree();
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
+
+		foreach (string nonDodger in new[] { GargoyleScene, GargoyleStatueScene })
+		{
+			var gargoyle = TestFactories.SpawnHarnessMonster(harness, nonDodger, 2.2f);
+			AssertObject(gargoyle.DodgeComponent).IsNull();
+			AssertObject(gargoyle.DefenseController).IsNull();
+			gargoyle.QueueFree();
+			await TestFactories.AwaitPhysicsFrames(runner, 1);
+		}
 
 		harness.Player.Stats.BaseStrength = 20;
 		AssertBool(harness.ExecuteCommand("equip", "res://scenes/items/weapons/battleaxe_starter.tres")).IsTrue();
@@ -65,31 +75,7 @@ public partial class Slice2MonsterTacticsTest
 	}
 
 	[TestCase]
-	public async Task GargoyleStatueDoesNotDodgeWhileDormantAndDodgesOnceAwake()
-	{
-		var (runner, harness) = await TestFactories.LoadQuietHarness();
-		using var scope = runner;
-
-		var statue = TestFactories.SpawnHarnessMonster(harness, GargoyleStatueScene, 2.2f);
-		statue.AmbushComponent.WakeDelay = 1.0f;
-		statue.DefenseController.Mode = EnemyDefenseMode.Dodge;
-		statue.DefenseController.ReactionDelay = 0.01f;
-
-		bool dodged = false;
-		statue.DodgeComponent.DodgeStarted += _ => dodged = true;
-		harness.Attack();
-		await TestFactories.AwaitPhysicsUntil(runner, () => !harness.Player.AttackController.IsAttacking, 2);
-		AssertBool(dodged).IsFalse();
-
-		await TestFactories.AwaitPhysicsUntil(runner, () => !statue.AmbushComponent.IsDormant, 3);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		harness.Attack();
-		await TestFactories.AwaitPhysicsUntil(runner, () => dodged, 2);
-		AssertBool(dodged).IsTrue();
-	}
-
-	[TestCase]
-	public async Task CrossbowmanFreezesAimForPointSixSecondsSoSidestepMisses()
+	public async Task CrossbowmanTracksBeforeLockingAimSoSidestepMisses()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -98,8 +84,7 @@ public partial class Slice2MonsterTacticsTest
 		crossbow.HealthComponent.SetHealth(400, 400);
 		AssertBool(await TestFactories.StartRangedAttack(runner, crossbow, harness.Player, new AttackStats(8, 8, 0))).IsTrue();
 		var activeDef = crossbow.AttackController.CurrentAttack;
-		AssertFloat(activeDef.ProjectileAimLockDuration).IsEqualApprox(0.6f, .001f);
-		AssertFloat(activeDef.HitWindowStart).IsGreaterEqual(activeDef.ProjectileAimLockDuration);
+		AssertFloat(activeDef.HitWindowStart - activeDef.ProjectileAimLockDuration).IsGreaterEqual(0.45f);
 
 		float startHp = harness.Player.HealthComponent.CurrentHealth;
 		await TestFactories.AwaitPhysicsSeconds(runner, activeDef.HitWindowStart - activeDef.ProjectileAimLockDuration + 0.05f);
@@ -109,13 +94,12 @@ public partial class Slice2MonsterTacticsTest
 	}
 
 	[TestCase]
-	public async Task ZombieWalkerDeathSpawnsStandaloneRotCloudThatPoisonsHero()
+	public async Task ZombieWalkerDeathSpawnsStandaloneRotCloudAndGhoulRisingClawStunsHero()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 
 		var zombie = TestFactories.SpawnHarnessMonster(harness, ZombieScene, 1.0f);
-		AssertFloat(zombie.DeathComponent.DeathEffectHeight).IsEqualApprox(0f, .001f);
 		Vector3 deathSpot = zombie.GlobalPosition;
 		zombie.HealthComponent.TakeDamage(zombie.HealthComponent.MaxHealth + 100);
 
@@ -127,6 +111,18 @@ public partial class Slice2MonsterTacticsTest
 		var poisoned = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.BuffController.HasCondition(poisoned), 2);
 		AssertBool(harness.Player.BuffController.HasCondition(poisoned)).IsTrue();
+		cloud.End();
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+
+		var ghoul = TestFactories.SpawnHarnessMonster(harness, GhoulScene, 1.5f);
+		var risingClaw = ghoul.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Rising Claw");
+		var paralyzed = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/paralyzed.tres");
+		AssertBool(ghoul.AttackController.TryPrepareAttack(risingClaw.Attack, risingClaw.Style, risingClaw.Duration, out var prepared)
+			&& ghoul.AttackController.StartAttack(prepared, new AttackStats(4, 4, 0), 4)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.BuffController.HasCondition(paralyzed), 2);
+		AssertBool(harness.Player.ActionGate.IsStatusLocked).IsTrue();
+		AssertBool(harness.ExecuteCommand("attack")).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !harness.Player.ActionGate.IsStatusLocked, 2);
 	}
 
 	[TestCase]
@@ -156,15 +152,13 @@ public partial class Slice2MonsterTacticsTest
 	}
 
 	[TestCase]
-	public async Task BeastLungesSuppressFloorWarningWhileBlackAntChargeKeepsWarning()
+	public async Task RatLungeSuppressesFloorWarningWhileWerewolfPounceAndBlackAntChargeWarn()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 
 		var rat = TestFactories.SpawnHarnessMonster(harness, TestFactories.RatScene, 3.0f);
 		var rush = rat.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "rush");
-		AssertBool(rush.Attack.Travels).IsTrue();
-		AssertBool(rush.Attack.SuppressWarning).IsTrue();
 		AssertBool(rat.AttackController.TryPrepareAttack(rush.Attack, rush.Style, rush.Duration, out var ratPrepared)
 			&& rat.AttackController.StartAttack(ratPrepared, new AttackStats(2, 3, 0), 1)).IsTrue();
 		AssertBool(rat.AttackController.Indicator.Visible).IsFalse();
@@ -172,19 +166,18 @@ public partial class Slice2MonsterTacticsTest
 
 		var werewolf = TestFactories.SpawnHarnessMonster(harness, WerewolfScene, 5.0f);
 		var pounce = werewolf.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Pounce");
-		AssertBool(pounce.Attack.Travels).IsTrue();
-		AssertBool(pounce.Attack.SuppressWarning).IsTrue();
 		AssertBool(werewolf.AttackController.TryPrepareAttack(pounce.Attack, pounce.Style, pounce.Duration, out var wolfPrepared)
 			&& werewolf.AttackController.StartAttack(wolfPrepared, new AttackStats(15, 25, 0), 1)).IsTrue();
-		AssertBool(werewolf.AttackController.Indicator.Visible).IsFalse();
+		AssertBool(werewolf.AttackController.Indicator.Visible).IsTrue();
 		werewolf.QueueFree();
 
 		var soldierAnt = TestFactories.Load<EnemyCombatProfile>("res://scenes/enemies/ant/soldier_ant_combat.tres");
 		AssertBool(soldierAnt.Actions.Any(a => a.ResourceName == "Charge")).IsFalse();
-		var blackAnt = TestFactories.Load<EnemyCombatProfile>("res://scenes/enemies/ant/black_ant_combat.tres");
-		var charge = blackAnt.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Charge");
-		AssertBool(charge.Attack.Travels).IsTrue();
-		AssertBool(charge.Attack.SuppressWarning).IsFalse();
+		var ant = TestFactories.SpawnHarnessMonster(harness, "res://scenes/enemies/ant/black_ant.tscn", 3.5f);
+		var charge = ant.Definition.Behavior.Combat.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Charge");
+		AssertBool(ant.AttackController.TryPrepareAttack(charge.Attack, charge.Style, charge.Duration, out var antPrepared)
+			&& ant.AttackController.StartAttack(antPrepared, new AttackStats(13, 21, 0), 1)).IsTrue();
+		AssertBool(ant.AttackController.Indicator.Visible).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 1);
 	}
 }

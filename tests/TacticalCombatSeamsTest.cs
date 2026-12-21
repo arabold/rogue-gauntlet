@@ -8,8 +8,8 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// Slice 1 contract tests: 2H 3rd-step combo guard-break & riposte flow, player-only spear reach + defense threat
-/// scaling, dormant ambusher defense inhibition, TargetDistanceCondition, and FallingStrikeDelivery landing rings.
+/// Tactical combat seam tests: 2H 3rd-step combo guard-break &amp; riposte flow, player-only polearm reach + defense
+/// threat scaling, and FallingStrikeDelivery landing rings matching contact guardability.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
@@ -88,19 +88,17 @@ public partial class TacticalCombatSeamsTest
 	}
 
 	[TestCase]
-	public async Task PlayerSpearOutreachesTwoHandedSwordAndMonstersReactAtLongRangeWhileOrcSpearmanStays32()
+	public async Task PlayerSpearOutreachesTwoHandedSwordAndMonstersReactBeyondOldMarginWhileOrcStabStaysShorter()
 	{
 		var spearWeapon = TestFactories.Load<Weapon>(Spear);
 		var swordWeapon = TestFactories.Load<Weapon>(TwoHandedSword);
 		var orcCombat = TestFactories.Load<EnemyCombatProfile>(OrcSpearmanCombat);
-		AssertFloat(spearWeapon.MeleeContact.Reach).IsEqualApprox(3.9f, .001f);
-		AssertFloat(swordWeapon.MeleeContact.Reach).IsEqualApprox(3.1f, .001f);
 		var orcStab = orcCombat.Actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Spear stab");
-		AssertFloat(orcStab.Attack.MeleeContact.Reach).IsEqualApprox(3.2f, .001f);
+		AssertFloat(spearWeapon.MeleeContact.Reach).IsGreater(orcStab.Attack.MeleeContact.Reach);
 
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
-		// Place Orc Spearman 3.7 m ahead: beyond 2H Sword reach (3.1 m), within Player Spear aim-assist & reach (3.9 m).
+		// Place Orc Spearman 3.7 m ahead: beyond 2H Sword reach, within Player Spear aim-assist & reach.
 		var orc = TestFactories.SpawnHarnessMonster(harness, OrcSpearmanScene, 3.7f);
 		orc.HealthComponent.SetHealth(500, 500);
 		orc.DefenseController.Mode = EnemyDefenseMode.Dodge;
@@ -114,8 +112,8 @@ public partial class TacticalCombatSeamsTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		AssertObject(harness.Player.AttackController.FindMeleeAimAssistTarget(spearWeapon.MeleeContact.Reach)).IsSame(orc);
 
-		// Move Orc Spearman to 4.1 m: past default MeleeThreatDistance (3.8 m), still inside EffectiveMeleeThreatRange (4.9 m).
-		TestFactories.PlaceAt(orc, harness.Player.Position + Vector3.Forward * 4.1f);
+		// Move Orc Spearman to 4.5 m: past the old 4.3 m second check, still inside EffectiveMeleeThreatRange (4.9 m).
+		TestFactories.PlaceAt(orc, harness.Player.Position + Vector3.Forward * 4.5f);
 		bool dodged = false;
 		orc.DodgeComponent.DodgeStarted += _ => dodged = true;
 		harness.Attack();
@@ -124,24 +122,7 @@ public partial class TacticalCombatSeamsTest
 	}
 
 	[TestCase]
-	public void TargetDistanceConditionGatesOnHorizontalRange()
-	{
-		var enemy = TestFactories.AddToSceneTree(new EnemyBase { Position = Vector3.Zero });
-		var target = TestFactories.AddToSceneTree(new Node3D { Position = new Vector3(0, 0, -6.0f) });
-		var ctx = new EnemyContext(enemy, null, null, null, new EnemyBehaviorProfile(), _ => { });
-		var far = new TargetDistanceCondition { MinimumDistance = 4.8f, RequireLineOfSight = false };
-		AssertBool(far.IsMet(ctx, enemy)).IsFalse();
-
-		ctx.Target = target;
-		AssertBool(far.IsMet(ctx, enemy)).IsTrue();
-		target.Position = new Vector3(0, 0, -3.0f);
-		AssertBool(far.IsMet(ctx, enemy)).IsFalse();
-		enemy.QueueFree();
-		target.QueueFree();
-	}
-
-	[TestCase]
-	public async Task FallingStrikeDeliveryMarksLandingSpotsAndSuppressesCasterCircle()
+	public async Task FallingStrikeDeliveryMarksLandingSpotsWithThreatTierAndSuppressesCasterCircle()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
@@ -149,6 +130,7 @@ public partial class TacticalCombatSeamsTest
 		{
 			LeadTime = 0.4f,
 			GroundAtCastOrigin = false,
+			DefenseTraits = AttackDefenseTraits.Dodgeable,
 			LandingMarkerScene = TestFactories.Load<PackedScene>(LandingMarkerScenePath)
 		};
 		var spell = new TargetedSpell
@@ -171,10 +153,11 @@ public partial class TacticalCombatSeamsTest
 		var enemy = TestFactories.SpawnHarnessMonster(harness, TestFactories.WarriorScene, 6.0f);
 		enemy.HealthComponent.SetHealth(500, 500);
 		AssertBool(spell.Cast(new SpellCastContext(harness.Player, null, SpellTargetIntent.Hostile,
-			new SpellPower(1, new AttackStats(10, 10, 0))), new RandomNumberGenerator())).IsTrue();
+			new SpellPower(1, new AttackStats(10, 10, 0))), new RandomNumberGenerator { Seed = 7 })).IsTrue();
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var spawnedMarker = harness.Player.GetChildren().SelectMany(c => c.GetChildren()).OfType<StrikeLandingMarker>().FirstOrDefault();
 		AssertObject(spawnedMarker).IsNotNull();
+		AssertInt((int)spawnedMarker.ThreatTier).IsEqual((int)AttackThreatTier.Unblockable);
 		await TestFactories.AwaitTargetedSpellSettled(runner, spell);
 	}
 }

@@ -14,6 +14,7 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | [Skeleton Warrior](../../scenes/enemies/skeleton/skeleton_warrior_definition.tres) | Melee with guard holding ground and conditional riposte | Depths 1–5 |
 | [Skeleton Crossbowman](../../scenes/enemies/skeleton/skeleton_crossbow_definition.tres) | Projectile-only distance fighter; locks aim 0.6 s before firing | Depths 2–5 |
 | [Skeleton Mage](../../scenes/enemies/skeleton/skeleton_mage_definition.tres) | Bone Bolt physical projectiles, Raise Minion (`skeleton_summoned`) and Enfeeble (`Weakened`) | In warbands from depth 4, bringing two Skeleton Minions |
+| [Summoned Skeleton](../../scenes/enemies/skeleton/skeleton_summoned_definition.tres) | Brittle skeleton raised by a Skeleton Mage; pays no rewards and scatters with its summoner | Only through Skeleton Mage |
 | [Ghoul](../../scenes/enemies/undead/ghoul_definition.tres) | Quick melee skirmisher. Rakes or stuns for 1 s with its rising claw, then backs away | Paired with a Zombie Walker in graveyards and crypts on depths 3–4, fading over the next two floors; returning below, in lower Prison crypts too |
 | [Zombie Walker](../../scenes/enemies/undead/zombie_walker_definition.tres) | Slow, sturdy melee pursuer whose death spawns a lingering rot cloud that poisons whoever stands inside | Alone in graveyards and crypts on depths 3–5 or with a Ghoul on depths 3–4, fading over the next two floors; returning below |
 | [Plague Rat](../../scenes/enemies/rat/rat_definition.tres) | Venomous bite and single-move lunge, then retreat; bounded low-health override | Alone on depth 1, packs of three on depths 1–2, hordes of five from depth 2, packs and hordes favoring rooms tagged `stores`; and bone nests |
@@ -28,7 +29,7 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | [Giant Bat](../../scenes/enemies/bat/giant_bat_definition.tres) | Swarmer that flies on the air grid over water, pits and low solids; bites and swoops, darting erratically so it never holds still | Depths 6–10 and 16–20, and bat roosts |
 | [Nymph](../../scenes/enemies/nymph/nymph_definition.tres) | Thief: jabs and kicks; her first damaging hit steals a pack item, then she runs and blinks away and vanishes with it unless killed first | Depths 6–10, at most one a floor |
 | [Orc Warrior](../../scenes/enemies/orc/orc_warrior_definition.tres) | Armored melee grunt: chop, diagonal and sweep swings, plus self Bloodlust (`Rage`) below 35% health | Depths 6–10 |
-| [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Nimble dodger and shooter: keeps his distance throwing javelins, stabs up close | Sentries from depth 6, guard posts from depth 7, vanguards from depth 8 |
+| [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Skirmisher and shooter: keeps his distance throwing javelins, stabs up close, and occasionally sidesteps attacks | Sentries from depth 6, guard posts from depth 7, vanguards from depth 8 |
 | [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys; Haste on nearby orcs | In warbands from depth 8 |
 | [Orc Captain](../../scenes/enemies/orc/orc_captain_definition.tres) | Brute: morning-star chops and sweeps, shield guard, bash and riposte; rallies nearby orcs with Rage (+25% damage for 30 s) | Guard posts from depth 7, vanguards from depth 8 |
 | [Ghost](../../scenes/enemies/undead/ghost_definition.tres) | Slow, pale drifter that passes through discovered closed doors and walls with walkable floor on both sides. Its chilling touch slows the hero for 3 s | Pairs from depth 7, returning below; favors rooms tagged `graves` and `crypt` |
@@ -46,6 +47,7 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | [Snake](../../scenes/enemies/snake/snake_definition.tres) | Coiled, concealed ambusher that wakes within 3.5 m; venomous bite and lunge | Alone on depths 11–20, in pairs on depths 13–15 |
 | [Sewer Tentacle](../../scenes/enemies/tentacle/sewer_tentacle_definition.tres) | Water ambusher rooted in a pool: hidden but for faint bubbles until the hero comes to the bank, then erupts straight into a slam like a trap; stays up and slams and sweeps around the pool | One per room with water, from depth 11 |
 | [The Gelatinous Cube](../../scenes/enemies/gelatinous_cube/gelatinous_cube_definition.tres) | Gatekeeper: slow (`Water +50% · Earth +25% · Air −50%`); lobs goo over cover, engulfs up close, drags a slowing trail and divides into two acid blobs below half health | Depth 15 |
+| [Summoned Acid Blob](../../scenes/enemies/slime/acid_blob_summoned_definition.tres) | Acid blob budded off a weakened Gelatinous Cube; pays no rewards and leaves with it | Only through Gelatinous Cube |
 
 ## Mines, depths 16–20
 
@@ -71,7 +73,7 @@ The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimic
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–23, at most one a floor |
-| [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; bites, pays no rewards and leaves with her | Only through Medusa |
+| [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; venomous bite (35% poison), pays no rewards and leaves with her | Only through Medusa |
 | [Gargoyle](../../scenes/enemies/gargoyle/gargoyle_definition.tres) | Roaming or disguised among statues, wakes its formation together | From depth 22 through the Sanctum |
 | [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Depths 22–23 |
 | [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Shooter that hovers at range on the air grid and fires a narrow gaze ray after its pupil widens; when the hero is close it blinks and flares, paralyzing whoever stays in the ring for 1.5 s | Depths 21–23 |
@@ -79,9 +81,20 @@ The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimic
 | [Cultist Zealot](../../scenes/enemies/cultist/cultist_zealot_definition.tres) | Standard melee cultist with a gilded mace: closes in with chops and wide sweeps | Pairs and patrols from depth 21 |
 | [Cultist Bulwark](../../scenes/enemies/cultist/cultist_bulwark_definition.tres) | Elite shield-bearer with a morning star and iron tower shield: guards and parries incoming swings and answers with a riposte or shield bash | Cathedral patrols and covens from depth 21 |
 | [Cultist Arcanist](../../scenes/enemies/cultist/cultist_arcanist_definition.tres) | Caster with a horned staff: hurls traveling lightning orbs at range or up close, and bolsters allies with an iron ward | Cathedral patrols and covens from depth 21 |
-| [Werewolf](../../scenes/enemies/werewolf/werewolf_definition.tres) | Elite brute: closes across half a hall with a pounce dash before tearing in with claw swipes and an uninterruptible rending smash | Alone from depth 22, at most one a floor |
+| [Werewolf](../../scenes/enemies/werewolf/werewolf_definition.tres) | Elite brute: closes across half a hall with a telegraphed pounce lunge before tearing in with claw swipes and an uninterruptible rending smash | Alone from depth 22, at most one a floor |
 | [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: fires draining Blood Lances and calls summoned bats; at half health transforms into a winged form adding draining Swooping Bites and Mist Step blinks | Depth 23 |
-| [The Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Final gatekeeper twice the hero's height: a burning greatsword cleave, calls up to two imps, and in phase 2 calls Hellfire Rain meteors leaving Burning Ground (`Fire +100% · Water −50%`) | Depth 25 |
+| [Summoned Bat](../../scenes/enemies/bat/bat_summoned_definition.tres) | Lesser bat called by the Vampire Overlord; pays no rewards and leaves with him | Only through Vampire Overlord |
+
+## Sanctum, depths 24–25
+
+The Horned Demon guards the Sanctum's last floor. Imp flocks and succubi are its own packs so far; the rest of each floor's budget goes to every earlier realm's returning monsters, the Cathedral's among them. It has no nests or mimics.
+
+| Monster definition | Role | Availability |
+| --- | --- | --- |
+| [Imp](../../scenes/enemies/demon/imp_definition.tres) | Swarmer: a small winged demon that blinks around the hero, claws and darts away | Flocks of three from depth 24 |
+| [Succubus](../../scenes/enemies/succubus/succubus_definition.tres) | Standard: nimble dodger; from a few strides a telegraphed kiss pulls the hero 3.5 m to her side, and each dagger stab heals her by half the damage it deals | Alone or in pairs from depth 24 |
+| [Summoned Imp](../../scenes/enemies/demon/imp_summoned_definition.tres) | A lesser imp the Horned Demon calls; claws, pays no rewards and leaves with it | Only through the Horned Demon |
+| [The Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Final gatekeeper twice the hero's height: a burning greatsword cleave, calls up to two imps, and in phase 2 calls Hellfire Rain meteors with unblockable landing rings leaving Burning Ground (`Fire +100% · Water −50%`) | Depth 25 |
 
 ## In any realm from the Prison on
 

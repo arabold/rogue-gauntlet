@@ -4,5 +4,7 @@
 
 [resource]
 script = ExtResource("strategy")
-DodgeChance = 0.4
+DodgeChance = 0.22
 RiposteChance = 0.0
+ReactionDelayMin = 0.24
+ReactionDelayMax = 0.45

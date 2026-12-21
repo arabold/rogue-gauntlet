@@ -170,7 +170,8 @@ public partial class HiddenSpellTest
 		AssertObject(((SpellCrystal)spawner.Create(definition)).Quality).IsEqual(ItemQuality.Normal);
 
 		spawner.Quality = null;
-		var rolled = Enumerable.Range(0, 40).Select(_ => ((SpellCrystal)spawner.Create(definition)).Quality).ToArray();
+		var seeded = new RandomNumberGenerator { Seed = 7 };
+		var rolled = Enumerable.Range(0, 40).Select(_ => ((SpellCrystal)spawner.Create(definition, null, seeded)).Quality).ToArray();
 		AssertBool(rolled.Any(q => q >= ItemQuality.Magic)).IsTrue();
 	}
 

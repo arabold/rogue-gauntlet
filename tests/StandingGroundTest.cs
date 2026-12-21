@@ -143,4 +143,37 @@ public partial class StandingGroundTest
 		AssertBool(tier5.StatModifiers.Any(m => m.Stat == StatType.FireResistance)).IsFalse();
 		AssertFloat(tier5.StatModifiers.First(m => m.Stat == StatType.WaterResistance).Value).IsEqualApprox(0.20f, 0.0001f);
 	}
+
+	[TestCase]
+	public async Task TremorPushesACenteredTargetAlongTheCastersFacing()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var target = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(1, 0, 0), "Centered");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(target);
+		target.GlobalPosition = harness.Player.GlobalPosition;
+		Vector3 facing = (-harness.Player.GlobalBasis.Z).Horizontal().Normalized();
+		AssertBool(TestFactories.CastSpell(harness, "Tremor", 1, seed: 6)).IsTrue();
+		target.MovementComponent._PhysicsProcess(1.0 / 60);
+		AssertFloat(target.MovementComponent.Velocity.Dot(facing)).IsGreater(0.9f);
+	}
+
+	[TestCase]
+	public async Task TremorForcesAFrozenActorOutwardWhileStillUnableToAct()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var monster = TestFactories.SpawnCombatMonster(runner.Scene(), new Vector3(2, 0, 0), "Frozen");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(monster);
+		monster.Frozen = true;
+		Vector3 before = monster.GlobalPosition;
+		AssertBool(TestFactories.CastSpell(harness, "Tremor", 1, seed: 3)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => monster.HealthComponent.CurrentHealth < 50, 2);
+		monster.MovementComponent.SetPhysicsProcess(true);
+		await TestFactories.AwaitPhysicsUntil(runner, () => monster.GlobalPosition.X > before.X + 0.05f, 2);
+		AssertBool(monster.Frozen).IsTrue();
+		AssertBool(monster.ActionGate.IsStatusLocked).IsTrue();
+	}
 }

@@ -45,6 +45,8 @@ public partial class EnemyDefenseController : Node
 			_mode = value;
 			_pendingMeleeAttacker = null;
 			_pendingMeleeController = null;
+			_projectileReactionTimer = 0f;
+			_pendingProjectile = null;
 			_counterPending = false;
 			if (value == EnemyDefenseMode.None) GuardComponent?.EndGuard();
 		}
@@ -71,11 +73,8 @@ public partial class EnemyDefenseController : Node
 	/// </summary>
 	[Export] public float ReactionDelay { get; set; } = 0.04f;
 
-	/// <summary>Distance within which incoming projectiles are tracked.</summary>
-	[Export] public float ProjectileDetectionRadius { get; set; } = 8.0f;
-
-	/// <summary>Distance at which an incoming projectile triggers a dodge or guard.</summary>
-	[Export] public float ProjectileThreatDistance { get; set; } = 4.5f;
+	/// <summary>Distance within which incoming projectiles are observed for reaction.</summary>
+	[Export] public float ProjectileDetectionRadius { get; set; } = 9.0f;
 
 	/// <summary>Fallback duration in seconds to hold guard against an attack before lowering.</summary>
 	[Export] public float GuardHoldDuration { get; set; } = 0.55f;
@@ -89,6 +88,11 @@ public partial class EnemyDefenseController : Node
 	private Node3D _pendingMeleeAttacker;
 	private AttackController _pendingMeleeController;
 	private EnemyDefenseMode _chosenMeleeDefense;
+
+	private float _projectileReactionTimer;
+	private Projectile _pendingProjectile;
+	private AttackIdentity _pendingProjectileId;
+	private EnemyDefenseMode _chosenProjectileDefense;
 
 	private float _pressureRemaining;
 	private float _totalGuardTime;
@@ -160,6 +164,8 @@ public partial class EnemyDefenseController : Node
 		{
 			if (GuardComponent?.IsGuarding == true) GuardComponent.EndGuard();
 			_meleeReactionTimer = 0;
+			_projectileReactionTimer = 0f;
+			_pendingProjectile = null;
 			ResetGuardHold();
 			_counterPending = false;
 			return;
@@ -171,7 +177,13 @@ public partial class EnemyDefenseController : Node
 		if (_guardRestRemaining > 0) _guardRestRemaining -= dt;
 		// A committed (hyper-armored) attack is not abandoned for a guard or dodge, and the gate refuses any defense during
 		// an uninterruptible one, so the monster weighs no threats then and a reaction it had scheduled lapses.
-		if (Enemy.ActionGate?.IsHyperArmored == true) { _meleeReactionTimer = 0; return; }
+		if (Enemy.ActionGate?.IsHyperArmored == true)
+		{
+			_meleeReactionTimer = 0;
+			_projectileReactionTimer = 0f;
+			_pendingProjectile = null;
+			return;
+		}
 		if (_counterPending)
 		{
 			_counterPending = false;
@@ -477,6 +489,25 @@ public partial class EnemyDefenseController : Node
 			return;
 		}
 
+		if (_projectileReactionTimer > 0f)
+		{
+			if (_pendingProjectile == null || !GodotObject.IsInstanceValid(_pendingProjectile)
+				|| (_pendingProjectile.IsInsideTree() && !_pendingProjectile.IsPhysicsProcessing())
+				|| _pendingProjectile.ExecutionId != _pendingProjectileId)
+			{
+				_projectileReactionTimer = 0f;
+				_pendingProjectile = null;
+			}
+			else
+			{
+				_projectileReactionTimer -= dt;
+				if (_projectileReactionTimer <= 0f)
+				{
+					TryExecuteProjectileDefense();
+				}
+			}
+		}
+
 		CollectProjectiles();
 		_activeProjectiles.Clear();
 		for (int i = 0; i < _projectilesBuffer.Count; i++)
@@ -510,32 +541,77 @@ public partial class EnemyDefenseController : Node
 
 			float alignment = toEnemy.Normalized().Dot(projDir.Normalized());
 			if (alignment < 0.60f) continue;
+			if (!CanObserve(projectile)) continue;
 
-			if (dist <= ProjectileThreatDistance && CanObserve(projectile) && _observedProjectiles.Add(projectile.ExecutionId))
+			if (GuardComponent != null && GuardComponent.IsGuarding)
 			{
-				EnemyDefenseMode chosen = ResolveDefenseMode(guardSafe: true);
-				if (CombatTrace.Enabled) CombatTrace.Write(this, "defense.observed", ("source", CombatTrace.Identity(projectile)), ("execution", projectile.ExecutionId.Sequence), ("decision", chosen.ToString()), ("distance", dist));
+				if (_observedProjectiles.Add(projectile.ExecutionId)) _pressureRemaining = PressureWindow;
+				continue;
+			}
 
-				if (chosen == EnemyDefenseMode.Dodge && HasDodgeCapability)
-				{
-					if (!DodgeComponent.IsDodging && DodgeComponent.CooldownRemaining <= 0)
-					{
-						Vector3 lateral = Vector3.Up.Cross(projDir.Normalized()).Normalized();
-						if (_rng.Randf() > 0.5f) lateral = -lateral;
-						if (IsSafeDodge(lateral)) DodgeComponent.TryDodge(lateral);
-						break;
-					}
-				}
-				else if (chosen == EnemyDefenseMode.GuardParry && HasGuardCapability && _guardRestRemaining <= 0)
-				{
-					if (!GuardComponent.IsGuarding && !GuardComponent.IsGuardRecovering)
-					{
-						if (GuardComponent.TryBeginGuard(-projDir.Normalized()) != DefenseRequestResult.Success) continue;
-						_pressureRemaining = PressureWindow;
-						_totalGuardTime = 0f;
-						break;
-					}
-				}
+			if (_projectileReactionTimer > 0f) continue;
+			if (!_observedProjectiles.Add(projectile.ExecutionId)) continue;
+
+			EnemyDefenseMode chosen = ResolveDefenseMode(guardSafe: true);
+			if (chosen == EnemyDefenseMode.None) continue;
+
+			float delay = NextReactionDelay();
+			if (CombatTrace.Enabled) CombatTrace.Write(this, "defense.observed",
+				("source", CombatTrace.Identity(projectile)), ("execution", projectile.ExecutionId.Sequence),
+				("decision", chosen.ToString()), ("distance", dist), ("delay", delay));
+
+			_pendingProjectile = projectile;
+			_pendingProjectileId = projectile.ExecutionId;
+			_chosenProjectileDefense = chosen;
+			if (delay <= 0f)
+			{
+				_projectileReactionTimer = 0f;
+				TryExecuteProjectileDefense();
+			}
+			else
+			{
+				_projectileReactionTimer = delay;
+			}
+			break;
+		}
+	}
+
+	private void TryExecuteProjectileDefense()
+	{
+		Projectile projectile = _pendingProjectile;
+		AttackIdentity expectedId = _pendingProjectileId;
+		_pendingProjectile = null;
+		_projectileReactionTimer = 0f;
+
+		if (projectile == null || !GodotObject.IsInstanceValid(projectile)) return;
+		if (projectile.IsInsideTree() && !projectile.IsPhysicsProcessing()) return;
+		if (projectile.ExecutionId != expectedId || !CanObserve(projectile)) return;
+
+		Vector3 toEnemy = GetPosition(Enemy) - GetPosition(projectile);
+		toEnemy.Y = 0;
+		Vector3 projDir = projectile.Direction;
+		projDir.Y = 0;
+		if (toEnemy.LengthSquared() < 0.001f || projDir.LengthSquared() < 0.001f) return;
+		if (toEnemy.Length() > ProjectileDetectionRadius) return;
+		if (toEnemy.Normalized().Dot(projDir.Normalized()) < 0.60f) return;
+
+		EnemyDefenseMode chosen = Mode != EnemyDefenseMode.ProfileDefault ? Mode : _chosenProjectileDefense;
+		if (chosen == EnemyDefenseMode.Dodge && HasDodgeCapability)
+		{
+			if (!DodgeComponent.IsDodging && DodgeComponent.CooldownRemaining <= 0)
+			{
+				Vector3 lateral = Vector3.Up.Cross(projDir.Normalized()).Normalized();
+				if (_rng.Randf() > 0.5f) lateral = -lateral;
+				if (IsSafeDodge(lateral)) DodgeComponent.TryDodge(lateral);
+			}
+		}
+		else if (chosen == EnemyDefenseMode.GuardParry && HasGuardCapability && _guardRestRemaining <= 0)
+		{
+			if (!GuardComponent.IsGuarding && !GuardComponent.IsGuardRecovering
+				&& GuardComponent.TryBeginGuard(-projDir.Normalized()) == DefenseRequestResult.Success)
+			{
+				_pressureRemaining = PressureWindow;
+				_totalGuardTime = 0f;
 			}
 		}
 	}

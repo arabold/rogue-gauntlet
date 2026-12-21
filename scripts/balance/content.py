@@ -189,7 +189,7 @@ TIER_WINDUP = dict(normal=0.25, heavy=0.5, unblockable=0.6)
 
 
 def _minimum_windup(file: R.TextResource, action: R.Section) -> float:
-    """The shortest wind-up the action's attack tier allows (AttackThreatRules.ThreatTier on its DefenseTraits)."""
+    """The shortest wind-up the action's attack tier allows, plus tracking lead for long aim locks."""
     attack = file.get(action, "Attack")
     if not isinstance(attack, R.Ref):
         return TIER_WINDUP["normal"]
@@ -198,8 +198,11 @@ def _minimum_windup(file: R.TextResource, action: R.Section) -> float:
     traits = int(raw) if isinstance(raw, (int, float)) else sum(
         bit for name, bit in (("Dodgeable", 1), ("Guardable", 2), ("Parryable", 4), ("BreaksGuard", 8)) if name in str(raw))
     if traits & (2 | 4) == 0:
-        return TIER_WINDUP["unblockable"]
-    return TIER_WINDUP["heavy"] if traits & 8 else TIER_WINDUP["normal"]
+        tier_windup = TIER_WINDUP["unblockable"]
+    else:
+        tier_windup = TIER_WINDUP["heavy"] if traits & 8 else TIER_WINDUP["normal"]
+    aim_lock = float(af.get(a, "ProjectileAimLockDuration", 0) or 0)
+    return max(tier_windup, aim_lock + 0.5) if aim_lock >= 0.5 else tier_windup
 
 
 THREAT_PROFILE = "res://scenes/levels/encounters/threat_profile.tres"

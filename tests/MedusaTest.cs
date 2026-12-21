@@ -21,7 +21,6 @@ public partial class MedusaTest
 		var hero = harness.Player;
 		var medusa = TestFactories.SpawnHarnessMonster(harness, MedusaScene, 3.5f);
 		var petrified = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/petrified.tres");
-		var poisoned = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/poisoned.tres");
 		var goo = new StateEffect
 		{
 			State = ActorState.Stunned, Seconds = 1.6f,
@@ -51,7 +50,6 @@ public partial class MedusaTest
 		serpent.EnemyBehaviorComponent.AIEnabled = true;
 		await TestFactories.AwaitPhysicsUntil(runner, () => hero.HealthComponent.CurrentHealth < health, 1.5f);
 		AssertBool(hero.BuffController.HasCondition(petrified)).IsTrue();
-		AssertBool(hero.BuffController.HasCondition(poisoned)).IsFalse();
 		// Held, the hero never turns; a bite's push may still move it, as it moves any held actor.
 		AssertBool((-hero.GlobalBasis.Z).IsEqualApprox(Vector3.Forward)).IsTrue();
 

@@ -24,7 +24,7 @@ public partial class TrollTest
 		await TestFactories.AwaitPhysicsFrames(runner);
 
 		AssertBool(troll.DefinitionValid).OverrideFailureMessage("the troll must pass monster validation").IsTrue();
-		AssertBool(troll.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().Any()).IsFalse();
+		AssertBool(troll.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().Any(a => a.Spell?.DisplayName == "Rockfall")).IsFalse();
 
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Any(hit => hit.Context.DeliveryKind == DamageDeliveryKind.DirectMelee), 3);

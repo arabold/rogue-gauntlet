@@ -9,7 +9,7 @@ script = ExtResource("cast")
 AttackStyle = &"staff.cast"
 HitWindowStart = 0.25
 IsRanged = true
-Range = 9.0
+Range = 14.0
 WindUpTurnRate = 180.0
 
 [resource]

@@ -77,6 +77,7 @@ surface_material_override/0 = SubResource("stain_mat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 amount = 14
 lifetime = 1.6
+local_coords = true
 process_material = SubResource("cloud_process")
 draw_pass_1 = SubResource("puff_mesh")
 material_override = SubResource("puff_mat")

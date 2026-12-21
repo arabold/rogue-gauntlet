@@ -101,9 +101,6 @@ public partial class EquipableItem : BuffedItem, ICursable, IQualityItem
 	/// </summary>
 	[Export] public Array<RolledAffix> Affixes { get; set => SetValue(ref field, value); } = [];
 
-	/// <summary>The lowercase quality word for Magic/Rare items, else empty or null.</summary>
-	public static string QualityWordFor(ItemQuality quality) => quality.Word();
-
 	/// <summary>
 	/// The lowercase quality word that leads unidentified names: the Poor or Superior adjective, "magic" or "rare"; "" for
 	/// Normal.

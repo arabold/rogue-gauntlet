@@ -25,10 +25,14 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 	/// <summary>When false, standing ground spawns under each strike landing spot instead of the caster origin.</summary>
 	[Export] public bool GroundAtCastOrigin { get; set; } = true;
 
+	/// <summary>Defense traits for point strikes (drives both contact resolution and landing ring threat tint).</summary>
+	[Export] public AttackDefenseTraits DefenseTraits { get; set; } = AttackDefenseTraits.Guardable;
+
 	public override bool IsArea => true;
 	public override bool Splashes => true;
 	public override bool SpawnsGroundAtCastOrigin => GroundAtCastOrigin;
 	public override bool MarksLandingSpots => LandingMarkerScene != null;
+	public override AttackDefenseTraits PointDefenseTraits => DefenseTraits;
 	public int WavesAt(int level) => SpellLevels.WavesAt(WavesByLevel, level);
 	public override bool CanShow(Node visual) => visual is IFallingStrikeVisual { CanFall: true };
 	public override bool IsValidLevel(int level) => SpellLevels.IsValidWaves(WavesByLevel, WaveInterval, level - 1)
@@ -55,7 +59,7 @@ public partial class FallingStrikeDelivery : TargetedDelivery
 				if (LandingMarkerScene != null)
 				{
 					var marker = ScenePool.Spawn<StrikeLandingMarker>(LandingMarkerScene, volley.Group);
-					marker.Show(position, volley.Definition.HitRadius, waveDelay, Mathf.Max(0.1f, (float)impact - waveDelay));
+					marker.Show(position, volley.Definition.HitRadius, waveDelay, Mathf.Max(0.1f, (float)impact - waveDelay), DefenseTraits.ThreatTier());
 				}
 			}
 			if (volley.DebrisScene != null)

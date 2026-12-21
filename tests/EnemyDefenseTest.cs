@@ -201,11 +201,11 @@ public partial class EnemyDefenseTest
 	}
 
 	[TestCase]
-	public void ShieldEnemyBlocksIncomingProjectile()
+	public void ShieldEnemyBlocksIncomingProjectileAfterReactionDelay()
 	{
 		var (enemy, controller, guard, hurtbox, health) = CreateShieldEnemy();
 		controller.Mode = EnemyDefenseMode.GuardParry;
-		controller.ProjectileThreatDistance = 5.0f;
+		controller.ProjectileDetectionRadius = 5.0f;
 
 		enemy.Position = new Vector3(0, 0, 0);
 
@@ -223,19 +223,21 @@ public partial class EnemyDefenseTest
 		sceneRoot.AddChild(enemy);
 		sceneRoot.AddChild(projectile);
 
-		controller._PhysicsProcess(0.016f);
+		controller._PhysicsProcess(0.02f);
+		AssertBool(guard.IsGuarding).IsFalse();
 
+		controller._PhysicsProcess(0.05f);
 		AssertBool(guard.IsGuarding).IsTrue();
 
 		sceneRoot.QueueFree();
 	}
 
 	[TestCase]
-	public void DodgeEnemyDodgesIncomingProjectile()
+	public void DodgeEnemyDodgesIncomingProjectileAfterReactionDelay()
 	{
 		var (enemy, controller, dodge, hurtbox, health) = CreateDodgeEnemy();
 		controller.Mode = EnemyDefenseMode.Dodge;
-		controller.ProjectileThreatDistance = 5.0f;
+		controller.ProjectileDetectionRadius = 5.0f;
 
 		enemy.Position = new Vector3(0, 0, 0);
 
@@ -253,8 +255,84 @@ public partial class EnemyDefenseTest
 		sceneRoot.AddChild(enemy);
 		sceneRoot.AddChild(projectile);
 
-		controller._PhysicsProcess(0.016f);
+		controller._PhysicsProcess(0.02f);
+		AssertBool(dodge.IsDodging).IsFalse();
 
+		controller._PhysicsProcess(0.05f);
+		AssertBool(dodge.IsDodging).IsTrue();
+
+		sceneRoot.QueueFree();
+	}
+
+	[TestCase]
+	public void ProjectilePassingBeforeReactionDelayDoesNotTriggerDodge()
+	{
+		var (enemy, controller, dodge, _, _) = CreateDodgeEnemy();
+		controller.Mode = EnemyDefenseMode.Dodge;
+		controller.ReactionDelay = 0.25f;
+
+		enemy.Position = Vector3.Zero;
+		var projectile = new Projectile
+		{
+			Name = "FastBolt",
+			Direction = new Vector3(0, 0, 1),
+			Speed = 24.0f
+		};
+		projectile.Position = new Vector3(0, 0, -2);
+		projectile.AddToGroup("projectile");
+		controller.Target = projectile;
+
+		var sceneRoot = new Node3D();
+		sceneRoot.AddChild(enemy);
+		sceneRoot.AddChild(projectile);
+
+		controller._PhysicsProcess(0.016f);
+		AssertBool(dodge.IsDodging).IsFalse();
+
+		// Bolt passes the monster before the reaction timer completes.
+		projectile.Position = new Vector3(0, 0, 2);
+		controller._PhysicsProcess(0.25f);
+		AssertBool(dodge.IsDodging).IsFalse();
+
+		sceneRoot.QueueFree();
+	}
+
+	[TestCase]
+	public void DormantAmbusherDoesNotDefendUntilAwake()
+	{
+		var (enemy, controller, dodge, _, _) = CreateDodgeEnemy();
+		var ambush = new AmbushComponent { Name = "AmbushComponent", Actor = enemy, WakeClip = "" };
+		enemy.AddChild(ambush);
+		enemy.AmbushComponent = ambush;
+		controller.Mode = EnemyDefenseMode.Dodge;
+		controller.ReactionDelay = 0.01f;
+
+		var (player, attackCtrl) = CreateTestPlayer();
+		controller.Target = player;
+		player.Position = Vector3.Zero;
+		enemy.Position = new Vector3(0, 0, -2);
+
+		var sceneRoot = new Node3D();
+		sceneRoot.AddChild(player);
+		sceneRoot.AddChild(enemy);
+
+		var def = new AttackDefinition
+		{
+			HitWindowStart = 0.3f,
+			HitWindowEnd = 0.6f,
+			MeleeContact = attackCtrl.DefaultMeleeContact
+		};
+		AssertBool(attackCtrl.StartAttack(def, new AttackStats(10, 10, 0), 8)).IsTrue();
+
+		AssertBool(ambush.IsDormant).IsTrue();
+		controller._PhysicsProcess(0.02f);
+		controller._PhysicsProcess(0.05f);
+		AssertBool(dodge.IsDodging).IsFalse();
+
+		ambush.Wake(null);
+		AssertBool(ambush.IsDormant).IsFalse();
+		controller._PhysicsProcess(0.02f);
+		controller._PhysicsProcess(0.05f);
 		AssertBool(dodge.IsDodging).IsTrue();
 
 		sceneRoot.QueueFree();

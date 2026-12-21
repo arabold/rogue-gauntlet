@@ -203,7 +203,7 @@ GRADES = {
 # most of it. Spells scale off the focus's hit like missiles, and their levels follow its tier. Every spell's mana per
 # cast comes from one budget: what a cast is worth on an expected `pack` of standard monsters, in focus hits, over
 # `budget` focus hits per point of mana. spells.py composes that worth (contacts, burns, crowd control, the punish
-# window, a ward's soak, the mark) and documents each part; the rates it reads:
+# window, the mark) and documents each part; the rates it reads:
 # - `spread`: packs stand within this many metres of each other, so a splash reaching r metres beyond the struck
 #   monster's body reaches r / spread of the rest (`spells.near`). `projectile`: a Fireball's StrikeRadius.
 # - `freeze`: the share of its seconds a frozen monster loses, measured in the combat harness
@@ -214,17 +214,8 @@ GRADES = {
 #   5 m pushes on orc warriors). `room`: walls cut pushes short; the free run behind monsters on generated floors is
 #   exponential with this mean in metres (2,825 monster positions, depths 1-25).
 # - `slowed`: a chilled monster's share of its speed (SlowStatusComponent). `chill`: the monster-seconds each chilled
-#   second takes, which the harness's standing hero cannot measure; fitted so the chilling spells sit with the rest in
-#   `simulate.py spells`, which plays the slow itself: at 0.6 Ice Lance and Ice Wall land at 0.98 and 1.02 of the other
-#   spells' mean (200 floors); at 0.3 they ran 16% strong.
-# - `soak`: how many times over a ward's soak is priced as crowd control, one step per spell level, fitted so the five
-#   wards' mean matches the Mage's attack spell at that level's depths (`simulate.py spells`): one 3.2 left the wards
-#   at 0.60-0.92 of the class mean, strongest at depth; Storm Ward's stagger still runs about 8% strong.
-# - `serpent_touches`: how often the Fire Serpent's flames touch each monster in reach; `wall_presence`: the share of
-#   the Ice Wall's life a monster spends pressing on it; `tornado_touches`: how often each of Tempest's tornadoes
-#   touches each monster closing in, about one pass in its 5.5 s of circling; `fire_wall_touches`: how often the Fire
-#   Wall's flames touch a monster crossing it, its 1.25 m strip and two body edges at a walk against 0.5 s ticks. All
-#   are unmeasured.
+#   second takes, which the harness's standing hero cannot measure directly; the simulator plays the slow itself.
+# - `zone_presence`: average fraction of a monster pack caught in a standing-ground zone per second (unmeasured).
 # - `cast`: the seconds a cast takes (MagicStaff.SecondaryPerformDuration).
 # - `cap`: no cast is worth more than this share of the Mage's pool where its level drops, so a full pool holds two;
 #   `derive` builds each level to fit it (SPELL_RULES).

@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://bahu2di4cvhsc" path="res://assets/custom-monsters/beasts/rat.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/rat_animation.tres" id="attack_animation_profile"]
-[ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" uid="uid://emf2cv4ya3ui" path="res://scenes/combat/definitions/humanoid_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/rat/rat_definition.tres" id="definition"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
@@ -101,9 +100,8 @@ height = 0.75
 radius = 0.35
 height = 0.75
 
-[node name="PlagueRat" node_paths=PackedStringArray("DashComponent") instance=ExtResource("1_base")]
+[node name="PlagueRat" instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
-DashComponent = NodePath("DashComponent")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -138,13 +136,5 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 2.0
 
-[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dash")]
-Dash = NodePath("../DashComponent")
+[node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
-
-[node name="DashComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
-script = ExtResource("dash_script")
-Actor = NodePath("..")
-MovementComponent = NodePath("../MovementComponent")
-ActionGate = NodePath("../ActorActionGateComponent")
-AnimationComponent = NodePath("../CombatAnimationComponent")

@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://scenes/enemies/actions/MonsterAttackAction.cs" id="attack_action"]
 [ext_resource type="Script" path="res://scenes/attacks/AttackDefinition.cs" id="attack_definition"]
 [ext_resource type="Resource" path="res://scenes/attacks/melee_profiles/claw.tres" id="claw_contact"]
-[ext_resource type="Resource" path="res://scenes/enemies/gargoyle/gargoyle_defense.tres" id="defense"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/surround.tres" id="flank"]
 [ext_resource type="Resource" path="res://scenes/enemies/strategies/close_distance.tres" id="movement"]
 [ext_resource type="Script" path="res://scenes/enemies/EnemyCombatProfile.cs" id="profile"]
@@ -34,6 +33,5 @@ MaximumRange = 1.5
 script = ExtResource("profile")
 TacticalStrategy = ExtResource("tactics")
 MovementStrategy = ExtResource("movement")
-DefenseStrategy = ExtResource("defense")
 Flank = ExtResource("flank")
 Actions = Array[ExtResource("1_qfrbd")]([SubResource("claw")])

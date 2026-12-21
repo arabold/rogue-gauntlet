@@ -73,7 +73,7 @@ public abstract partial class Effect : Resource
 	public virtual DamageElement DoseElement(DamageElement contact) => contact;
 
 	/// <summary>Crystal rarity multiplier applied to this effect when <see cref="ScalesWithPower"/> is enabled.</summary>
-	protected float PowerFactor(float powerScale) => ScalesWithPower ? powerScale : 1f;
+	protected float PowerFactor(float powerScale) => ScalesWithPower && powerScale > 0f ? powerScale : 1f;
 
 	/// <summary>The amount it acts with at spell <paramref name="level"/> (0 for none): its ladder's, else its own.</summary>
 	public float AmountAt(int level) => SpellLevels.At(AmountByLevel, level, Amount);

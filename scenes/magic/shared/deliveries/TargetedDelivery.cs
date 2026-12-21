@@ -22,6 +22,9 @@ public abstract partial class TargetedDelivery : Resource
 	/// <summary>Whether each strike places its own landing marker, suppressing the caster-centred warning circle.</summary>
 	public virtual bool MarksLandingSpots => false;
 
+	/// <summary>Defense traits carried by strikes landing on a point (rather than a direct projectile hit).</summary>
+	public virtual AttackDefenseTraits PointDefenseTraits => AttackDefenseTraits.Guardable;
+
 	/// <summary>Whether <paramref name="visual"/>, an instance of the spell's visual scene, can show this delivery's shots.</summary>
 	public abstract bool CanShow(Node visual);
 

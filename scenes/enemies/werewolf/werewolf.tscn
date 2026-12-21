@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://cjaslc5xi7y11" path="res://assets/custom-monsters/werewolf/werewolf.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_animation.tres" id="attack_animation_profile"]
-[ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" uid="uid://dmv8tce5y77fd" path="res://scenes/combat/definitions/large_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/werewolf/werewolf_definition.tres" id="definition"]
 [ext_resource type="AnimationNodeStateMachine" uid="uid://02cxvgxhu78r" path="res://scenes/enemies/locomotion/large_locomotion.tres" id="locomotion"]
@@ -22,9 +21,8 @@ height = 3.2
 radius = 0.6
 height = 3.1
 
-[node name="Werewolf" node_paths=PackedStringArray("DashComponent") instance=ExtResource("1_base")]
+[node name="Werewolf" instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
-DashComponent = NodePath("DashComponent")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
 
@@ -83,16 +81,8 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 3.8
 
-[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dash")]
-Dash = NodePath("../DashComponent")
+[node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
-
-[node name="DashComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
-script = ExtResource("dash_script")
-Actor = NodePath("..")
-MovementComponent = NodePath("../MovementComponent")
-ActionGate = NodePath("../ActorActionGateComponent")
-AnimationComponent = NodePath("../CombatAnimationComponent")
 
 [node name="WallClipComponent" parent="." node_paths=PackedStringArray("Target") instance=ExtResource("wall_clip")]
 Target = NodePath("../Pivot")

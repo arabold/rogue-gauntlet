@@ -16,7 +16,7 @@ public enum RunOutcome
 public sealed class SaveGame
 {
 
-	public const int CurrentVersion = 186;
+	public const int CurrentVersion = 187;
 
 	/// <summary>Default class for a new run.</summary>
 	public const string DefaultCharacterClassId = "barbarian";
@@ -186,7 +186,7 @@ public sealed class ItemEntrySaveData
 	public FoodItemSaveData Food { get; set; }
 	public int Quantity { get; set; }
 
-	// Exact equipment state. Non-equipment records leave quality at -1 and scale at 0.
+	// Quality state: EquipableItem and SpellCrystal (IQualityItem) records persist Quality; non-quality items leave it at -1.
 	public int Quality { get; set; } = -1;
 	public string QualityAdjective { get; set; } = string.Empty;
 	public bool AttributesKnown { get; set; } = true;

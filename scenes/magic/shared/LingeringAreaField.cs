@@ -312,8 +312,23 @@ public partial class LingeringAreaField : Node3D, IPooledNode
 	{
 		ReleaseHold();
 		_holdAge = 0;
-		if (HoldVisual != null) HoldVisual.Scale = _holdVisualScale;
+		if (HoldVisual != null)
+		{
+			HoldVisual.Scale = _holdVisualScale;
+			RestartHoldEmitters(HoldVisual);
+		}
 		SetPhysicsProcess(true);
+	}
+
+	private static void RestartHoldEmitters(Node node)
+	{
+		if (node is GpuParticles3D emitter)
+		{
+			emitter.Restart(true);
+			emitter.Emitting = true;
+		}
+		for (int i = 0; i < node.GetChildCount(); i++)
+			RestartHoldEmitters(node.GetChild(i));
 	}
 
 	private void ReleaseHold()

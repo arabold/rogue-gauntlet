@@ -16,7 +16,7 @@ shader_parameter/shape_mode = 4
 shader_parameter/lane_width = 0.28
 shader_parameter/lane_far_width = 0.28
 shader_parameter/lane_length = 1.0
-shader_parameter/threat_level = 1.0
+shader_parameter/threat_level = 0.0
 shader_parameter/plasma_noise = ExtResource("noise")
 
 [node name="StrikeLandingMarker" type="Node3D" node_paths=PackedStringArray("Ring")]

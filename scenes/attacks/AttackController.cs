@@ -21,6 +21,11 @@ public partial class AttackController : Node, IParryInterruptible
 	public event System.Action<Node3D, float, RandomNumberGenerator> ContactDamaged;
 	/// <summary>Whether the attack that just finished ended before its contact window opened; read it in <see cref="AttackFinished"/>.</summary>
 	public bool FinishedBeforeContact { get; private set; }
+	/// <summary>Travel phase of a travelling attack started; <see cref="MovementEffectsComponent"/> smears it.</summary>
+	public event System.Action<Vector3> TravelStarted;
+	/// <summary>Travel phase of a travelling attack ended.</summary>
+	public event System.Action TravelEnded;
+	public bool IsTravelling => _travelling;
 	[Export] public CombatAnimationComponent AnimationComponent { get; set; }
 	[Export] public AttackIndicatorComponent Indicator { get; set; }
 	[Export] public AttackCueComponent Cue { get; set; }
@@ -556,7 +561,11 @@ public partial class AttackController : Node, IParryInterruptible
 			StopTravel();
 			return true;
 		}
-		_travelling = true;
+		if (!_travelling)
+		{
+			_travelling = true;
+			TravelStarted?.Invoke(CommittedFacing);
+		}
 		float window = Mathf.Max(attack.HitWindowEnd - attack.HitWindowStart, .01f);
 		Movement.SetLocomotionOverride(this, CommittedFacing, attack.TravelDistance / window);
 		return true;
@@ -567,6 +576,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (!_travelling) return;
 		_travelling = false;
 		if (GodotObject.IsInstanceValid(Movement)) Movement.ClearLocomotionOverride(this);
+		TravelEnded?.Invoke();
 	}
 
 	/// <summary>Whether the last move met solid level geometry head-on; bodies (the hero, other monsters) never stop a run.</summary>

@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://cvvu87irfmqm1" path="res://scenes/enemies/enemy_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" uid="uid://dgjdbbe3ti01i" path="res://assets/custom-monsters/beasts/spider.glb" id="2_glb"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/spider_animation.tres" id="attack_animation_profile"]
-[ext_resource type="Script" uid="uid://do3ljyw7a886o" path="res://scenes/combat/DashComponent.cs" id="dash_script"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/spider_defense_animation.tres" id="defense_animation"]
 [ext_resource type="Resource" path="res://scenes/enemies/spider/spiderling_definition.tres" id="definition"]
 [ext_resource type="PackedScene" uid="uid://cj8ogf5jcr2x8" path="res://scenes/components/locomotion_animation_component.tscn" id="locomotion_animation"]
@@ -101,9 +100,8 @@ height = 0.8
 radius = 0.3
 height = 0.6
 
-[node name="Spiderling" node_paths=PackedStringArray("DashComponent") instance=ExtResource("1_base")]
+[node name="Spiderling" instance=ExtResource("1_base")]
 Definition = ExtResource("definition")
-DashComponent = NodePath("DashComponent")
 
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
 
@@ -142,13 +140,5 @@ Movement = NodePath("../MovementComponent")
 AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 NaturalLocomotionSpeed = 1.4
 
-[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Dash")]
-Dash = NodePath("../DashComponent")
+[node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
-
-[node name="DashComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "ActionGate", "AnimationComponent")]
-script = ExtResource("dash_script")
-Actor = NodePath("..")
-MovementComponent = NodePath("../MovementComponent")
-ActionGate = NodePath("../ActorActionGateComponent")
-AnimationComponent = NodePath("../CombatAnimationComponent")

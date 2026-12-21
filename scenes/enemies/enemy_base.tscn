@@ -246,10 +246,11 @@ NumberScene = ExtResource("damage_number")
 Anchor = NodePath("../Nameplate/FloatingHealthBar")
 Invisibility = NodePath("../InvisibilityComponent")
 
-[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Movement", "Effects") instance=ExtResource("movement_effects")]
+[node name="MovementEffectsComponent" parent="." node_paths=PackedStringArray("Movement", "Effects", "Attack") instance=ExtResource("movement_effects")]
 Movement = NodePath("../MovementComponent")
 Effects = NodePath("../WorldEffects")
 Profile = ExtResource("movement_profile")
+Attack = NodePath("../AttackController")
 
 [node name="AttackCue" parent="." node_paths=PackedStringArray("Host") instance=ExtResource("attack_cue")]
 Host = NodePath("../WorldEffects")

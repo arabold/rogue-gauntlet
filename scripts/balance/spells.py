@@ -3,11 +3,10 @@ The spells as the game authors them (`scenes/magic/spells/*.tres` and the defini
 one cast is worth in the model's currency: focus hits, the hit of the wand or staff that casts it. A cast's worth is
 each contact's damage scale times the contacts `n` monsters take (a direct hit on each struck monster, its splash
 share on the others), plus its burns, the monster-seconds its crowd control keeps monsters from attacking (a freeze, a
-chill, a push, a wall), the harder hits on what it holds (the punish window), the damage its ward soaks and the missile
-damage its mark adds and the damage a drain heals, at MAGIC's exchange rates, and an arcane spell, which nothing resists,
-the share the four other elements lose to resistance besides (`sure`). `derive` prices every spell from that one
-budget (`mana`) on the expected pack, `audit` compares it with one monster (`lone`), and the simulator casts the Mage's
-spell through `strikes`.
+chill, a push, a stagger), the harder hits on what it holds (the punish window), standing-ground zone ticks/slows, and
+the missile damage its mark adds, at MAGIC's exchange rates. `derive` prices every spell from that one budget (`mana`)
+on the expected pack, `audit` compares it with one monster (`lone`), and the simulator casts the Mage's spell
+through `strikes`.
 """
 from __future__ import annotations
 
