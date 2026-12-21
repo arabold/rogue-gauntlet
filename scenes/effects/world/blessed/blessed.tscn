@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://bx0qpnaqw44c"]
 
 [ext_resource type="PackedScene" uid="uid://sghugbuau0h1" path="res://scenes/effects/world/actor_burst_base.tscn" id="base"]
-[ext_resource type="Shader" uid="uid://b0w0uts02lswh" path="res://scenes/magic/shared/starburst.gdshader" id="starburst"]
+[ext_resource type="Shader" uid="uid://dl720n6c8grhw" path="res://scenes/effects/world/restoration_ribbon.gdshader" id="ribbon"]
+[ext_resource type="Shader" uid="uid://di7u17hpg4tbq" path="res://scenes/effects/world/blessed/blessed_light.gdshader" id="light"]
 
 [sub_resource type="Gradient" id="ParticleGradient"]
 offsets = PackedFloat32Array(0, 0.12, 0.6, 1)
@@ -12,7 +13,7 @@ gradient = SubResource("ParticleGradient")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcess"]
 emission_shape = 1
-emission_sphere_radius = 0.75
+emission_sphere_radius = 1.62
 direction = Vector3(0, 1, 0)
 spread = 20.0
 initial_velocity_min = 0.12
@@ -22,60 +23,52 @@ radial_accel_min = 0.15
 radial_accel_max = 0.5
 tangential_accel_min = 0.15
 tangential_accel_max = 0.35
-scale_min = 0.35
+scale_min = 0.25
+scale_max = 1.32
 color_ramp = SubResource("Ramp")
 
-[sub_resource type="ShaderMaterial" id="StarburstMat"]
-render_priority = 0
-shader = ExtResource("starburst")
-shader_parameter/area_clip_enabled = false
-shader_parameter/area_origin = Vector2(0, 0)
-shader_parameter/area_extent = 1.0
-shader_parameter/progress = 0.0
-shader_parameter/effect_fade = 1.0
-shader_parameter/envelope = 1.0
-shader_parameter/phase = 0.0
-shader_parameter/expand_burst = false
-shader_parameter/primary_color = Color(1, 0.99, 0.96, 1)
-shader_parameter/secondary_color = Color(1, 0.98, 0.92, 1)
-shader_parameter/emission = 1.85
-shader_parameter/star_shape = 0.55
-shader_parameter/star_strength = 0.65
-shader_parameter/core_strength = 0.0
-shader_parameter/streaks1_count = 6.0
-shader_parameter/streaks2_count = 14.0
-shader_parameter/streak_strength = 0.9
-shader_parameter/streak_speed = 1.8
-shader_parameter/pulse = 0.28
+[sub_resource type="QuadMesh" id="ShaftMesh"]
 
-[sub_resource type="QuadMesh" id="StarburstMesh"]
-size = Vector2(2.45, 2.45)
+[sub_resource type="ShaderMaterial" id="Shaft"]
+shader = ExtResource("light")
+shader_parameter/tint = Color(1, 1, 1, 1)
+
+[sub_resource type="PlaneMesh" id="Strip"]
+subdivide_depth = 95
+
+[sub_resource type="ShaderMaterial" id="Flow"]
+shader = ExtResource("ribbon")
+shader_parameter/tint = Color(1, 1, 1, 0.44)
+shader_parameter/current = 2
+shader_parameter/span = 0.46
+shader_parameter/lift = 1
 
 [node name="Blessed" node_paths=PackedStringArray("Layers") instance=ExtResource("base")]
-EnterTime = 0.22
-ExitTime = 0.85
-Layers = [NodePath("GroundSigil"), NodePath("Streaks"), NodePath("Starburst")]
-Tint = Color(1, 0.84, 0.43, 1)
+Layers = [NodePath("Ribbon"), NodePath("LightShaft")]
+Tint = Color(1, 0.86, 0.54, 1)
 Highlight = Color(1, 0.94, 0.76, 1)
-Brightness = 1.45
-LightEnergy = 1.4
-VisualScale = 1.15
+Brightness = 1.25
+LightEnergy = 1.75
+EnterTime = 0.38
+ExitTime = 0.85
 
-[node name="Motes" parent="." index="2"]
-position = Vector3(0, 0.95, 0)
-amount = 44
+[node name="Motes" parent="." index="0"]
+position = Vector3(0, 2.1, 0)
+amount = 45
 lifetime = 0.7
 one_shot = false
 explosiveness = 0.0
 randomness = 0.3
 process_material = SubResource("ParticleProcess")
 
-[node name="Light" parent="." index="3"]
-light_specular = 0.4
-omni_range = 4.2
-
-[node name="Starburst" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.15, 0)
+[node name="Ribbon" type="MeshInstance3D" parent="."]
 cast_shadow = 0
-material_override = SubResource("StarburstMat")
-mesh = SubResource("StarburstMesh")
+extra_cull_margin = 5.0
+material_override = SubResource("Flow")
+mesh = SubResource("Strip")
+
+[node name="LightShaft" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 15.0
+material_override = SubResource("Shaft")
+mesh = SubResource("ShaftMesh")

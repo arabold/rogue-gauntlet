@@ -6,8 +6,8 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 
 | Definition | Presentation | Played by |
 | --- | --- | --- |
-| `healing/healing.tres` | Crimson gathering ribbons, ground pulse and rising motes | Committed healing potion use; drinking from a health fountain |
-| `mana/mana.tres` | The healing burst in cobalt blue | Drinking from a mana fountain |
+| `healing/healing.tres` | Three crimson streams spiral inward to the chest | Committed healing potion use; drinking from a health fountain |
+| `mana/mana.tres` | Two rising cobalt ribbons with bright blue sparks | Drinking from a mana fountain |
 | `attribute_gain/attribute_gain.tres` | Compact gold ripple and rising glints | Strength, Dexterity, Vitality and Intelligence potions of every size |
 | `level_up/level_up.tres` | Wide gold ripple, ascending shaft of light, ribbons and glints | Each hero level-up |
 | `runes/rune_ring.tres` | Rotating band of the scroll's own glyphs that lifts and releases a resonance wave | Every committed scroll read (see [scroll reading](#scroll-reading-preview)) |
@@ -18,7 +18,7 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 | `goo_bound/goo_bound.tres`, `webbed/webbed.tres`, `paralyzed/paralyzed.tres` | Slime coating the hero; a silk shell; colors drained to violet grey under a shivering rose rim | The hero's `goo_bound`, `webbed` and `paralyzed` holds |
 | `invisibility/` | Faint cool edges and a shallow shimmer | The `invisible` condition (see [invisibility](#invisibility)) |
 | `iron_skin/iron_skin.tres`, `stone_skin/stone_skin.tres` | Metallic or fractured-mineral body and gear, with a brief entry accent | The Inspector's **Iron Skin** and **Stone Skin** switches; stone also shows the `petrified` hold on the hero and on monsters |
-| `arcane/arcane.tres`, `blessed/blessed.tres` | Violet counter-rotating strands; a sustained gold shell | Workbench and API only |
+| `arcane/arcane.tres`, `blessed/blessed.tres` | Violet counter-rotating strands; sustained shafts of light, a gold ribbon and drifting dust | Workbench and API only |
 | `cursed_item/cursed_item.tres` | Model-local dark veil, crimson wisps and embers | A known curse on a dropped, held or pictured item (see [item auras](#item-auras)) |
 | `item_aura/{fire,water,earth,air}_aura.tres` | The item aura in orange-gold, deep blue, emerald or pale teal | A wand or staff, by its bound spell's element; magic gear Detect Magic sensed, by its affixes' element |
 
