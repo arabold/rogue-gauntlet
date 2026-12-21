@@ -54,7 +54,7 @@ public sealed class SurfaceFinishMaterials
 		}
 	} = true;
 
-	private Shader Surface => Detailed ? _kinds.Surface.Shader : _kinds.PlainSurface;
+	private Shader Surface => SurfaceShaderComparison.Build(Detailed ? _kinds.Surface.Shader : _kinds.PlainSurface);
 
 	/// <summary>The set for <paramref name="kinds"/>, held until <see cref="Release"/>.</summary>
 	public static SurfaceFinishMaterials Claim(MaterialKindProfile kinds)
@@ -113,6 +113,12 @@ public sealed class SurfaceFinishMaterials
 				instance.SetSurfaceOverrideMaterial(surface, finishes[surface]);
 			}
 		}
+	}
+
+	/// <summary>Draws every claimed set with the shaders its state and <see cref="SurfaceShaderComparison"/> select.</summary>
+	internal static void ReshadeAll()
+	{
+		foreach (var set in Claimed.Values) set.Reshade();
 	}
 
 	private void Reshade()

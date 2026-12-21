@@ -105,6 +105,11 @@ public partial class VisualEffectsTool : DebugTool
 		AddEffectToggle(menu, "Dust and glimmer", EnvironmentalEffect.Dust);
 		AddEffectToggle(menu, "Wind (banners and plants)", EnvironmentalEffect.Wind);
 		AddEffectToggle(menu, "Reflections", EnvironmentalEffect.Reflections);
+		// Temporary, until a test on a phone settles which of these builds ship (SurfaceShaderComparison).
+		PopupMenu surfaceShader = AddSubmenu(menu, "Surface shader (comparing)");
+		AddShaderOption(surfaceShader, "Lambert diffuse", SurfaceShaderOption.Lambert);
+		AddShaderOption(surfaceShader, "Grain read by level of detail", SurfaceShaderOption.LodSampling);
+		AddShaderOption(surfaceShader, "Lower precision", SurfaceShaderOption.RelaxedPrecision);
 		menu.AddSeparator();
 		PopupMenu frameRates = AddSubmenu(menu, "Frame rate limit");
 		foreach (int limit in FrameRateLimits)
@@ -123,6 +128,10 @@ public partial class VisualEffectsTool : DebugTool
 			});
 		_effectIds.Add(id);
 	}
+
+	private void AddShaderOption(PopupMenu menu, string label, SurfaceShaderOption option) =>
+		AddToggle(menu, label, () => SurfaceShaderComparison.Options.HasFlag(option),
+			value => SurfaceShaderComparison.Options = value ? SurfaceShaderComparison.Options | option : SurfaceShaderComparison.Options & ~option);
 
 	protected override void OnRefresh()
 	{
