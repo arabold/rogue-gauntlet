@@ -84,7 +84,7 @@ The Prison shares the garrison's walls but none of its great halls, libraries, c
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| *Monsters* | sewer rat packs, lone blobs, snakes, tentacles in pools | + sewer rat hordes, blob pairs, spitting slime sentries, slime vats | + blob trios, snake pairs | | + the gelatinous cube |
+| *Monsters* | sewer rat packs, lone blobs, snakes, tentacles in pools | + sewer rat hordes, blob pairs, blob sentries, slime vats | + blob trios, snake pairs | | + the gelatinous cube |
 | *Headline* | shop | room | room | room | the gelatinous cube |
 | *Plans* | large cluster, cluster | large cluster, cluster | large cluster, cluster | large cluster | boss |
 | *Motifs* | | | `flooded` on 1–2 of 3–5; `moss` on 4–5, and on 3 in half the runs; `roots` on 5, and on 4 in half the runs | | |

@@ -7,32 +7,35 @@ using GdUnit4;
 using static GdUnit4.Assertions;
 
 /// <summary>
-/// The Sewer's spitting slime lobs a glob that leaves a poison pool where the hero stood; the pool poisons the hero for
+/// The Sewer's acid blob lobs a glob that leaves a poison pool where the hero stood; the pool poisons the hero for
 /// as long as they stand in it and no longer, and a save made inside it leaves the poison out.
 /// </summary>
 [TestSuite]
 [RequireGodotRuntime]
-public class SpittingSlimeTest
+public class AcidBlobTest
 {
-	private const string Slime = "res://scenes/enemies/slime/spitting_slime.tscn";
+	private const string Slime = "res://scenes/enemies/slime/acid_blob.tscn";
 	private const string Pool = "res://scenes/enemies/slime/poison_pool.tscn";
 	private const string Poisoned = "res://scenes/buffs/conditions/poisoned.tres";
 
 	[TestCase]
-	public async Task SpitLeavesAPoisonPoolWhereTheHeroStood()
+	public async Task BlobSpitsAtRangeThenBurstsWhenTheHeroClosesIn()
 	{
-		var (runner, harness, slime) = await TestFactories.StageHarnessMonster(Slime, 7, ai: false);
+		var (runner, harness, slime) = await TestFactories.StageHarnessMonster(Slime, 7);
 		using var _ = runner;
 		var player = harness.Player;
 		var poisoned = TestFactories.Load<StatusCondition>(Poisoned);
 		Vector3 stood = player.GlobalPosition;
 
-		AssertBool(await TestFactories.StartRangedAttack(runner, slime, player, new AttackStats(2, 3, 0))).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => slime.AttackController.CurrentStyle == "slime.spit", 3);
 		await TestFactories.AwaitPhysicsUntil(runner, () => player.BuffController.HasCondition(poisoned), 5);
 
 		var pool = TestFactories.NearestPatch(player, stood);
 		AssertObject(pool).IsNotNull();
 		AssertFloat((pool.GlobalPosition - stood).Length()).IsLess(0.6f);
+
+		TestFactories.PlaceAt(player, slime.GlobalPosition + Vector3.Back * 1.5f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => slime.AttackController.CurrentStyle == "blob.spatter", 3);
 	}
 
 	[TestCase]

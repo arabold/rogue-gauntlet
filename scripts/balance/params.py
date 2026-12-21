@@ -447,7 +447,7 @@ VULNERABLE = dict(damage=1.5, follow=0.5)
 # careless hero with only occasional skeletons, and mixed groups take over from depth 3. From the Prison (depth 6) on,
 # swarms are bats, a lone fodder is a thieving nymph, and orc grunts come in pairs and threes. In the Sewer (depth 11)
 # rats return in packs and hordes, acid blobs ooze in alone or in twos and threes, snakes lie alone or in pairs, and
-# a spitting slime keeps watch alone. Soldier ants hunt the Mines in pairs, and a Medusa (whose snakes she calls
+# an acid blob keeps watch alone. Soldier ants hunt the Mines in pairs, and a Medusa (whose snakes she calls
 # herself) stands alone in the Cathedral. A realm's packs also return on later realms' floors, at a third of their weight
 # (each placement's AfterwardsWeight) and together at most a quarter of a floor's draws (EncounterCatalog.ReturningShare);
 # the floor model below plans only each realm's own packs. A pack's `escort` lists the archetypes its leader brings

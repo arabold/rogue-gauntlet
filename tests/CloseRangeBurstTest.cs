@@ -8,7 +8,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Monsters that punish a hero up close do it with an attack the hero sees coming and can step out of, whatever the hero
-/// wields: the acid blob's spatter burns and the Vigil Eye's flare paralyzes whoever stays in its ring.
+/// wields: the acid blob's spatter poisons and the Vigil Eye's flare paralyzes whoever stays in its ring.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class CloseRangeBurstTest
@@ -18,14 +18,24 @@ public partial class CloseRangeBurstTest
 	private const string Poisoned = "res://scenes/buffs/conditions/poisoned.tres";
 
 	[TestCase]
-	public async Task TheAcidBlobsSpatterBurnsAHeroBesideItAndMissesOneWhoStepsOut()
+	public async Task TheAcidBlobsSpatterPoisonsAHeroBesideItAndMissesOneWhoStepsOut()
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		var poisoned = TestFactories.Load<StatusCondition>(Poisoned);
 		var buffs = harness.Player.BuffController;
 		AssertBool(await Burst(runner, harness, AcidBlobScene, "blob.spatter", stepOut: true, () => buffs.HasCondition(poisoned)))
-			.OverrideFailureMessage("the spatter burned a hero who stepped out of its ring").IsFalse();
+			.OverrideFailureMessage("the spatter poisoned a hero who stepped out of its ring").IsFalse();
+		// The sidestep missed the burst. Walking back after it still exposes the hero to the pool.
+		await TestFactories.AwaitPhysicsUntil(runner, () => buffs.HasCondition(poisoned), 1);
+		float health = harness.Player.HealthComponent.CurrentHealth;
+		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < health, 2);
+		var pool = TestFactories.NearestPatch(harness, harness.Player.GlobalPosition);
+		AssertObject(pool).IsNotNull();
+		await TestFactories.AwaitPhysicsUntil(runner, () => !GodotObject.IsInstanceValid(pool) || !pool.IsPhysicsProcessing(), 6);
+		buffs.ClearBuffs();
+		await TestFactories.AwaitPhysicsSeconds(runner, .6f);
+		AssertBool(buffs.HasCondition(poisoned)).IsFalse();
 		AssertBool(await Burst(runner, harness, AcidBlobScene, "blob.spatter", stepOut: false, () => buffs.HasCondition(poisoned)))
 			.OverrideFailureMessage("the spatter missed a hero standing beside the blob").IsTrue();
 	}
