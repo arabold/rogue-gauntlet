@@ -3,7 +3,8 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Shape, lifetime and behavioral flags for a world-owned circular standing-ground field spawned by
-/// <see cref="LingeringAreaField"/> and attached to a spell definition. Damage and burn reference hits come from the
+/// <see cref="LingeringAreaField"/> and attached to a spell definition. Standing ground either holds
+/// <see cref="HeldState"/> while occupied or applies status effects every <see cref="TickInterval"/> using the
 /// parent cast's resolved hit.
 /// </summary>
 [Tool]
@@ -14,11 +15,8 @@ public partial class StandingGroundProfile : Resource
 	[Export] public float[] RadiusByLevel { get; set; } = [];
 	[Export] public float[] DurationByLevel { get; set; } = [6.0f];
 	[Export(PropertyHint.Range, "0.1,3,0.05,suffix:s")] public float TickInterval { get; set; } = 0.5f;
-	/// <summary>Multiplier applied to the parent cast's resolved hit for direct-contact standing-ground ticks.</summary>
-	[Export(PropertyHint.Range, "0,2,0.05")] public float ContactDamageShare { get; set; } = 1.0f;
-	/// <summary>When assigned, hold this state for occupancy instead of ticking the cast's damage or effects.</summary>
+	/// <summary>When assigned, hold this state for occupancy instead of ticking effects.</summary>
 	[Export] public StateEffect HeldState { get; set; }
-	[Export] public bool AppliesStatusOnly { get; set; }
 	[Export] public bool GroundBorne { get; set; } = true;
 	/// <summary>When true, uses the parent spell's <see cref="SpellContactDefinition.Effects"/>; when false, uses <see cref="Effects"/>.</summary>
 	[Export] public bool InheritParentEffects { get; set; } = true;
@@ -39,14 +37,14 @@ public partial class StandingGroundProfile : Resource
 		if (HeldState?.State == ActorState.Slowed)
 			lines.Add("Slows enemies while inside");
 		else if (!InheritParentEffects && Effects is { Length: > 0 })
-			lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit.Scaled(ContactDamageShare), powerScale: power.EffectScale));
+			lines.AddRange(Effect.DescribeAll(Effects, power.Level, hit, powerScale: power.EffectScale));
 		return lines;
 	}
 
 	public bool IsValidLevel(int level)
 	{
 		if (HeldState?.IsValid == false) return false;
-		if (level < 1 || !float.IsFinite(TickInterval) || TickInterval <= 0 || !float.IsFinite(ContactDamageShare) || ContactDamageShare < 0 || MaxPerCast < 1)
+		if (level < 1 || !float.IsFinite(TickInterval) || TickInterval <= 0 || MaxPerCast < 1)
 			return false;
 		if (!InheritParentEffects && !Effect.AreValid(Effects))
 			return false;

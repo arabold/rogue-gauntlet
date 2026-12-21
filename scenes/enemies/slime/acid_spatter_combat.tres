@@ -13,7 +13,6 @@ VisualScene = ExtResource("pool")
 RadiusByLevel = PackedFloat32Array(2.4)
 DurationByLevel = PackedFloat32Array(6.0)
 TickInterval = 2.5
-AppliesStatusOnly = true
 
 [sub_resource type="Resource" id="acid_burn"]
 script = ExtResource("health_over_time")

@@ -322,9 +322,7 @@ def fight(h, state, members, skill, rng):
     spell_mark = spell.marked(spell_level) if spell else 0.0
     spell_push = spell.pushed(spell_level, effect_scale) * P.POISE["push"] if spell else 0.0
     spell_ground = bool(spell and spell.has_status_circle)
-    ground_carries = spell.ground_carries_effects if spell else True
     has_chill = bool(spell and spell.of("chill"))
-    wave_poise_limit = int(round(spell.at("WavesByLevel", spell_level, 1))) if (spell and not ground_carries) else None
     spell_burns = {}  # (pack size, mean radius): seconds a cast keeps each monster it reaches burning (`spells.lasting`)
     burn_rate = spell.scale(spell_level) * sum(e.chance * e.hit_share for e in spell.of("burn")) if spell else 0.0
     spell_freeze = spell.amount("freeze", spell_level, effect_scale) if spell else 0.0
@@ -447,11 +445,15 @@ def fight(h, state, members, skill, rng):
                 mana = min(h.mana, mana + h.mana_regen * dt)
             for u in alive:
                 if u.burn_until > last and u.burn_dps > 0:
-                    active = min(t, u.burn_until) - last
+                    burn_end = min(t, u.burn_until)
+                    active = burn_end - last
                     if active > 0:
-                        u.hp -= u.burn_dps * active * vulnerable(u)
+                        vuln_end = min(burn_end, max(u.exposed, u.held, u.staggered))
+                        boosted = max(0.0, vuln_end - last)
+                        u.hp -= u.burn_dps * (boosted * P.VULNERABLE["damage"] + (active - boosted))
         last = t
         alive = [u for u in units if u.hp > 0]
+        engaged_melee = [u for u in engaged_melee if u.hp > 0]
         if not alive:
             state["mana"] = mana
             return True
@@ -509,11 +511,7 @@ def fight(h, state, members, skill, rng):
                 for u in alive:
                     touched, worn = False, 0.0
                     contacts = [(hit, direct_poise, True)] * ((u is target and first) + rounded(direct))
-                    area_hits = rounded(area)
-                    for idx in range(area_hits):
-                        poise = area_poise if (wave_poise_limit is None or idx < wave_poise_limit) else 0.0
-                        carries = (not spell.aimed) and (wave_poise_limit is None or idx < wave_poise_limit)
-                        contacts.append((hit * strikes.share, poise, carries))
+                    contacts.extend([(hit * strikes.share, area_poise, not spell.aimed)] * rounded(area))
                     for mean, poise, carries in contacts:
                         if rng.random() < eff:
                             hit_unit(u, mean, P.MAGIC_ARMOR_SHARE, poise=poise, element=crystal)

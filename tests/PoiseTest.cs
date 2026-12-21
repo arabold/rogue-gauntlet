@@ -452,4 +452,39 @@ public class PoiseTest
 		AssertBool(slammed).IsFalse();
 		AssertFloat(harness.Player.HurtBoxComponent.Poise.Current).IsEqual(maxPoise);
 	}
+
+	[TestCase]
+	public async Task WallSlamsDoNotDrainPoiseWhileInvulnerableOrStatusLocked()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		await TestFactories.SettleCombatHarness(runner, 5);
+		var root = runner.Scene();
+		var wall = new StaticBody3D { Position = new Vector3(0, 1, -2.5f), CollisionLayer = WorldSight.Structure };
+		wall.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new Vector3(8, 3, 0.5f) } });
+		root.AddChild(wall);
+
+		var monster = TestFactories.SpawnCombatMonster(root, new Vector3(0, 0, -1.3f), "ProtectedSlamTarget",
+			"res://scenes/enemies/skeleton/skeleton_warrior.tscn");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(monster);
+		monster.MovementComponent.SetPhysicsProcess(true);
+		float maxPoise = monster.HurtBoxComponent.Poise.Maximum;
+		bool staggered = false;
+		monster.HurtBoxComponent.HitReacted += reaction => { if ((HitReaction)reaction == HitReaction.Staggered) staggered = true; };
+
+		monster.HurtBoxComponent.Invulnerable = true;
+		AssertBool(monster.MovementComponent.PushForced(Vector3.Forward, 6f)).IsTrue();
+		await TestFactories.AwaitPhysicsSeconds(runner, 0.4f);
+		AssertFloat(monster.HurtBoxComponent.Poise.Current).IsEqual(maxPoise);
+		AssertBool(staggered).IsFalse();
+
+		monster.HurtBoxComponent.Invulnerable = false;
+		monster.MovementComponent.ResetTransientMotion();
+		monster.GlobalPosition = new Vector3(0, 0, -1.3f);
+		monster.Frozen = true;
+		AssertBool(monster.MovementComponent.PushForced(Vector3.Forward, 6f)).IsTrue();
+		await TestFactories.AwaitPhysicsSeconds(runner, 0.4f);
+		AssertFloat(monster.HurtBoxComponent.Poise.Current).IsEqual(maxPoise);
+		AssertBool(staggered).IsFalse();
+	}
 }

@@ -152,16 +152,7 @@ class Spell:
 
     @property
     def has_status_circle(self) -> bool:
-        return self.has_circle_ground and bool(self.values.get("AppliesStatusOnly"))
-
-    @property
-    def has_direct_circle(self) -> bool:
-        return self.has_circle_ground and not self.values.get("AppliesStatusOnly") and not self.values.get("HeldState")
-
-    @property
-    def ground_carries_effects(self) -> bool:
-        """Whether standing-ground ticks carry effects; False for direct-tick craters that do not inherit/define effects."""
-        return not self.has_direct_circle or self.values.get("InheritParentEffects", True) or bool(self.ground_entries)
+        return self.has_circle_ground and not self.values.get("HeldState")
 
     @staticmethod
     def _radius(radius: float | None) -> float:
@@ -203,14 +194,6 @@ class Spell:
             return Strikes(direct, splashes, share)
         if k == "AreaDamageDefinition":
             waves = n * self.at("WavesByLevel", level, 1)
-            if self.has_direct_circle:
-                covered = self.zone_covered(level, n, r)
-                tick = v.get("ZoneTickInterval") or 0.5
-                ground_ticks = covered * (self.zone_dwell(level, r) / tick)
-                share = v.get("ContactDamageShare", 1.0)
-                total = waves + ground_ticks
-                weighted_share = (waves + ground_ticks * share) / total if total > 0 else 1.0
-                return Strikes(0, total, weighted_share)
             return Strikes(0, waves)
         return Strikes(0, 0)
 
@@ -249,17 +232,15 @@ class Spell:
     def carriers(self, level: int, n: float, radius: float = None) -> float:
         """
         Contacts one cast lands on `n` monsters that carry its effects: an aimed spell's direct hits (a splash carries
-        none), every active contact of an area (excluding non-inheriting damage-only ground ticks).
+        none), every active contact of an area.
         """
-        if self.kind == "AreaDamageDefinition" and not self.ground_carries_effects:
-            return n * self.at("WavesByLevel", level, 1)
         strikes = self.strikes(level, n, radius)
         return strikes.direct if self.aimed else strikes.area
 
     def reached(self, level: int, n: float, radius: float = None) -> float:
         """
         Monsters of `n` one cast's effects reach: an aimed spell's struck ones (or its standing ground's covered
-        monsters when `AppliesStatusOnly` is set), or every one an area covers.
+        monsters when it ticks status effects), or every one an area covers.
         """
         base = min(self.strikes(level, n, radius).direct, n) if self.aimed else n
         if self.has_status_circle:
@@ -727,10 +708,7 @@ def _read_standing_ground(pf: R.TextResource, ps: R.Section, values: dict, deliv
     values["HasGround"] = True
     values["ZoneRadiusByLevel"] = pf.get(ps, "RadiusByLevel")
     values["ZoneDurationByLevel"] = pf.get(ps, "DurationByLevel")
-    values["ZoneTickInterval"] = pf.get(ps, "TickInterval", 0.5)
-    values["ContactDamageShare"] = pf.get(ps, "ContactDamageShare", 1.0)
     values["HeldState"] = bool(pf.get(ps, "HeldState"))
-    values["AppliesStatusOnly"] = bool(pf.get(ps, "AppliesStatusOnly", False))
     values["ZoneMaxPerCast"] = int(pf.get(ps, "MaxPerCast", 1) or 1)
     inherit = bool(pf.get(ps, "InheritParentEffects", True))
     values["InheritParentEffects"] = inherit

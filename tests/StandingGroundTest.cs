@@ -180,4 +180,38 @@ public partial class StandingGroundTest
 		AssertBool(monster.Frozen).IsTrue();
 		AssertBool(monster.ActionGate.IsStatusLocked).IsTrue();
 	}
+
+	[TestCase]
+	public async Task StatusGroundSkipsInvulnerableTargetsAndMatchesBodyEdges()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+
+		var frostDef = TestFactories.Load<AreaDamageDefinition>("res://scenes/magic/water/frost_nova_definition.tres");
+		var tremorDef = TestFactories.Load<AreaDamageDefinition>("res://scenes/magic/earth/tremor_combat.tres");
+		float frostRadius = frostDef.Ground.RadiusAt(2);
+		Vector3 origin = harness.Player.GlobalPosition;
+
+		var invulnerable = TestFactories.SpawnCombatMonster(harness.Arena, origin + new Vector3(1.5f, 0, 0), "Invulnerable");
+		// Center sits outside the 3.5 m patch while its 0.5 m body overlaps it, exercising footprint visibility.
+		var edgeOverlap = TestFactories.SpawnCombatMonster(harness.Arena, origin + new Vector3(-(frostRadius + 0.2f), 0, 0), "EdgeOverlap");
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		TestFactories.PrepareCombatMonster(invulnerable);
+		TestFactories.PrepareCombatMonster(edgeOverlap);
+		invulnerable.HurtBoxComponent.Invulnerable = true;
+
+		AssertBool(AreaCastLifecycle.TryCaptureFrame(harness.Player, new SpellCastContext(harness.Player, null, SpellTargetIntent.Hostile,
+			new SpellPower(2, new AttackStats(10, 10, 0))), harness.Player, new RandomNumberGenerator { Seed = 1 }, out var cast)).IsTrue();
+
+		var frostField = LingeringAreaField.SpawnStandingGround(harness.Player, harness.Player, cast, frostDef, frostDef.Ground,
+			new SpellPower(2, new AttackStats(10, 10, 0)), cast.Origin, cast.Facing);
+		var tremorField = LingeringAreaField.SpawnStandingGround(harness.Player, harness.Player, cast, tremorDef, tremorDef.Ground,
+			new SpellPower(2, new AttackStats(10, 10, 0)), cast.Origin, cast.Facing);
+		AssertObject(frostField).IsNotNull();
+		AssertObject(tremorField).IsNotNull();
+
+		await TestFactories.AwaitPhysicsUntil(runner, () => edgeOverlap.Slowed, 1.5f);
+		AssertBool(edgeOverlap.Slowed).IsTrue();
+		AssertBool(invulnerable.Slowed).IsFalse();
+	}
 }

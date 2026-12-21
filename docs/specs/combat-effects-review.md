@@ -68,7 +68,7 @@ Every spell, asked what it would do. "Before" is its effect besides damage and t
 
 | Spell | What it is | Before | What it does |
 | --- | --- | --- | --- |
-| Tremor | A shockwave through the ground + quaking zone | 2.5 m push a wave | **Pushes** at T1+, unlocks poise **Stagger** at T2+, marks, and leaves a direct-tick quaking zone |
+| Tremor | A shockwave through the ground + quaking zone | 2.5 m push a wave | **Pushes** at T1+, unlocks poise **Stagger** at T2+, marks, and leaves a slowing quaking zone |
 
 ### Air
 
