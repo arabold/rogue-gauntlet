@@ -6,6 +6,7 @@
   "style": "shore",
   "palette": "dungeon",
   "design": {
+    "standing": {"below": 0.02},
     "rim_top": 0.04,
     "drop": 0.42,
     "depth": 0.9,

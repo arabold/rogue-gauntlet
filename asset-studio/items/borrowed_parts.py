@@ -60,7 +60,7 @@ def extract(source, target, keep, kind, offset=(0, 0, 0)):
     texture = g['textures'][material['pbrMetallicRoughness']['baseColorTexture']['index']]
     image = (source.parent / g['images'][texture['source']]['uri']).read_bytes()
     carrier = np.zeros((len(used), 2), np.float32)
-    carrier[:, 0] = material_kinds.carrier(kind)
+    carrier[:] = material_kinds.carrier(kind)
     blobs = [np.ascontiguousarray(position[used] + np.asarray(offset, np.float32), np.float32).tobytes(), np.ascontiguousarray(normal[used], np.float32).tobytes(),
              np.ascontiguousarray(uv[used], np.float32).tobytes(), carrier.tobytes(), faces.tobytes(), image]
     views, binary = [], b''

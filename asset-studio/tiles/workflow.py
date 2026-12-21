@@ -222,6 +222,19 @@ class Family:
     def build_piece(self, data, piece, variant):
         return KINDS[data["kind"]][data["style"]](self.design(data), piece, variant, self.key)
 
+    @staticmethod
+    def standing(design, built, kinds):
+        """`built` with the faces that stand in water flagged (`core.material_kinds`): with `design.standing` true, every
+        face but the liquid's own (kind `none`); with `{"below": y}`, those whose centre lies under `y`."""
+        spec = design.get("standing")
+        if not spec:
+            return built
+        resolved = {s: material_kinds.resolve(s, kinds) for s in {str(s) for s in built.slots}}
+        where = np.array([material_kinds.parse(resolved[str(s)] or "none")[0] != "none" for s in built.slots])
+        if isinstance(spec, dict):
+            where &= built.verts[built.faces][:, :, 1].mean(1) < spec["below"]
+        return material_kinds.standing(built, where)
+
     def build(self):
         """Stage every tile of the family, then validate each one and the shared seams."""
         data = self.recipe()
@@ -235,8 +248,9 @@ class Family:
         known = set(colors)
         if shared is not None:
             known |= {s for s, spec in looks.items() if "swatch" in spec} | set(shared.swatches)
+        kinds = self.kinds(looks)
         for piece, variant, stem in self.tiles(data):
-            built = self.build_piece(data, piece, variant)
+            built = self.standing(data.get("design", {}), self.build_piece(data, piece, variant), kinds)
             missing = {material_kinds.split(s)[0] for s in built.slots} - known
             if shared is not None:
                 missing = {s for s in missing if not s.startswith("kaykit_")}
@@ -245,7 +259,7 @@ class Family:
             # `extras` is data the game reads off the model: a wall's decor mount spans, a bridge's deck, a shore's basin.
             export_static(str(self.staged / f"{stem}.glb"), stem, built, colors, materials=looks, crease=30.0,
                           height_range=HEIGHT_RANGE[data["kind"]], extras=getattr(built, "extras", None), shared_atlas=shared,
-                          kinds=self.kinds(looks))
+                          kinds=kinds)
             pieces[stem] = (piece, built)
         report = self.validate(data, pieces)
         inputs = self.inputs()

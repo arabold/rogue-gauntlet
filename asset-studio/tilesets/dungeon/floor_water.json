@@ -6,6 +6,7 @@
   "style": "water",
   "palette": "dungeon",
   "design": {
+    "standing": true,
     "source": {
       "channel": "floor_tile_grate_open",
       "pool": "floor_tile_big_grate_open"

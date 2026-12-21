@@ -62,8 +62,9 @@ MATERIAL_KINDS = {
     **{book: {cover: "leather", "decor_white": "paper", "decor_metal": "metal_polished"} for book, cover in (
         ("book_purple", "decor_purpledark"), ("book_black", "decor_black"), ("book_gray", "decor_wooddark"),
         ("book_teal", "decor_greendark"), ("book_blue", "decor_bluedark"), ("book_open", "decor_greendark"))},
+    # Its red is the bookmark ribbon.
     "spellbook": {"decor_browndark": "leather", "decor_white": "paper", "decor_metal": "metal_polished",
-                  "decor_red": "crystal"},
+                  "decor_red": "cloth"},
     "mug": {"decor_browndark": "wood", "decor_metal": "metal_polished"},
     "stones": {"decor_stone": "stone"},
     # Glass bodies, cork stoppers and a paper label.
@@ -75,8 +76,8 @@ MATERIAL_KINDS = {
     "candle_lit": {"kaykit_30": "wax", "kaykit_07": "cloth", "kaykit_27": "flame"},
     "coins": {"kaykit_27": "gold"},
     "keyring": {"kaykit_01": "iron_band"},
-    # The ring and hook, gold keys and a rusty one.
-    "keyring_hanging": {"kaykit_01": "iron_band", "kaykit_27": "gold", "kaykit_06": "iron_cast"},
+    # The ring and hook, gold keys and a bronze one.
+    "keyring_hanging": {"kaykit_01": "iron_band", "kaykit_27": "gold", "kaykit_06": "gold"},
     "plate": {"kaykit_05": "ceramic"},
     "crate": {"kaykit_01": "iron_band", "kaykit_04": "wood"},
     "skull": {"kay_skeleton_11": "bone"},

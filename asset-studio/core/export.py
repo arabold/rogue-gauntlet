@@ -464,11 +464,12 @@ def _split_kinds(name, nodes, kinds):
     for node, mesh_name, part in nodes:
         split = {slot: material_kinds.split(slot) for slot in {str(s) for s in part.slots}}
         if face_kinds is not None:
-            missing = sorted({slot for slot, kind in split.values() if kind is None and not kinds.get(slot)})
+            resolved = {s: material_kinds.resolve(s, kinds) for s in split}
+            missing = sorted({split[s][0] for s, kind in resolved.items() if kind is None})
             if missing:
                 raise ValueError(f"{name}: no material kind for slots {missing}")
-            carriers = {s: material_kinds.carrier(kind or kinds[slot]) for s, (slot, kind) in split.items()}
-            face_kinds[node] = np.array([carriers[str(s)] for s in part.slots], float)
+            carriers = {s: material_kinds.carrier(kind) for s, kind in resolved.items()}
+            face_kinds[node] = np.array([carriers[str(s)] for s in part.slots], float).reshape(-1, 2)
         if any(kind is not None for _, kind in split.values()):
             part = part.recolored({s: slot for s, (slot, _) in split.items()})
         stripped.append((node, mesh_name, part))
@@ -491,7 +492,8 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
     false (a world prop's flames follow the height ramp like every other slot).
     A slot may carry its material kind in its name (`slot@kind`, `core.material_kinds`); the name is resolved without
     it. `kinds` (`{slot: kind}`, for slots that carry none) makes this an environment export: every face's kind is
-    written as `TEXCOORD_1`, and a slot of no kind fails, naming the asset and slot. Without it no kind is written.
+    written as `TEXCOORD_1` (`u` the kind, `v` 1 where it stands in water), and a slot of no kind fails, naming the
+    asset and slot. Without it no kind is written.
     """
     w = _Writer()
     nodes = [("Item", name, piece)] + [(node, node, part) for node, part in (parts or {}).items()]
@@ -545,8 +547,7 @@ def export_static(path, name, piece, colors=None, materials=None, crease=50.0, p
                  "NORMAL": w.add(normals.reshape(-1, 3), "VEC3", 5126, 34962),
                  "TEXCOORD_0": w.add(uv, "VEC2", 5126, 34962)}
         if face_kinds is not None:
-            carriers = np.repeat(face_kinds[node], 3)
-            attrs["TEXCOORD_1"] = w.add(np.column_stack([carriers, np.zeros_like(carriers)]), "VEC2", 5126, 34962)
+            attrs["TEXCOORD_1"] = w.add(np.repeat(face_kinds[node], 3, axis=0), "VEC2", 5126, 34962)
         groups = np.fromiter((slot_to_group[str(s)] for s in part.slots), dtype=np.int64, count=len(part.slots))
         f = np.arange(len(tri) * 3).reshape(-1, 3)
         primitives = []

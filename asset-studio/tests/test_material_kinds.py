@@ -66,6 +66,35 @@ class MaterialKindTest(unittest.TestCase):
         np.testing.assert_allclose(carriers[:half], [[material_kinds.KINDS["stone"] / 255, 0]] * half, atol=1e-7)
         np.testing.assert_allclose(carriers[half:], [[material_kinds.KINDS["iron_band"] / 255, 0]] * half, atol=1e-7)
 
+    def test_a_kind_name_carries_the_standing_in_water_flag(self):
+        self.assertEqual(material_kinds.parse("stone_rough+wet"), ("stone_rough", True))
+        self.assertEqual(material_kinds.parse("stone"), ("stone", False))
+        self.assertEqual(material_kinds.carrier("earth+wet"), (material_kinds.KINDS["earth"] / 255, 1.0))
+        self.assertEqual(material_kinds.carrier("earth"), (material_kinds.KINDS["earth"] / 255, 0.0))
+        # A flag on the slot or on the table's kind both reach the face; the slot's own kind wins.
+        self.assertEqual(material_kinds.resolve("bank@+wet", {"bank": "earth"}), "earth+wet")
+        self.assertEqual(material_kinds.resolve("bank", {"bank": "earth+wet"}), "earth+wet")
+        self.assertEqual(material_kinds.resolve("kaykit_00@stone+wet", {"kaykit_00": "rock"}), "stone+wet")
+        for bad in ("stone+damp", "+wet", "wet"):
+            with self.assertRaises(ValueError):
+                material_kinds.check(bad)
+
+    def test_faces_standing_in_water_carry_v_one_and_others_zero(self):
+        piece = two_blocks("stone", "stone")
+        half = len(piece.faces) // 2
+        wet = material_kinds.standing(piece, np.arange(len(piece.faces)) >= half)
+        path = self.tmp / "blocks.glb"
+        export_static(str(path), "blocks", wet, shared_atlas=dungeon_atlas(embed=True), kinds={"stone": "stone"})
+        corners = baked(path)
+        stone = material_kinds.KINDS["stone"] / 255
+        np.testing.assert_allclose(corners[:3 * half], [[stone, 0]] * 3 * half, atol=1e-7)
+        np.testing.assert_allclose(corners[3 * half:], [[stone, 1]] * 3 * half, atol=1e-7)
+        # Without kinds the flag is stripped with the rest of the tag.
+        plain, flagged = self.tmp / "plain.glb", self.tmp / "flagged.glb"
+        export_static(str(plain), "blocks", piece, shared_atlas=dungeon_atlas(embed=True))
+        export_static(str(flagged), "blocks", wet, shared_atlas=dungeon_atlas(embed=True))
+        self.assertEqual(plain.read_bytes(), flagged.read_bytes())
+
     def test_a_slot_of_no_kind_fails_naming_the_asset_and_slot(self):
         with self.assertRaisesRegex(ValueError, r"blocks: no material kind for slots \['wood'\]"):
             export_static(str(self.tmp / "blocks.glb"), "blocks", two_blocks("stone", "wood"),

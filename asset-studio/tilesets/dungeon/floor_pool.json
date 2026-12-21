@@ -6,6 +6,7 @@
   "style": "quay",
   "palette": "dungeon",
   "design": {
+    "standing": true,
     "drop": 0.6,
     "depth": 1.0,
     "thickness": 0.3
