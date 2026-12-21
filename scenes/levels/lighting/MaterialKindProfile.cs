@@ -20,8 +20,11 @@ public partial class MaterialKindProfile : Resource
 	/// </summary>
 	[Export] public ShaderMaterial Surface { get; set; }
 	[Export] public MaterialKindFinish[] Kinds { get; set; } = [];
-	/// <summary>The one matte finish every surface takes without surface detail, the cheapest a dungeon draws: a plain
-	/// standard material cannot tell its faces' kinds apart.</summary>
+	/// <summary>The shader finished materials draw with instead while surface detail is off
+	/// (<c>dungeon_surface_plain.gdshader</c>): the material's color under one matte response, the cheapest a dungeon
+	/// draws.</summary>
+	[Export] public Shader PlainSurface { get; set; }
+	/// <summary>That one matte response: it does not tell a surface's kinds apart.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float PlainRoughness { get; set; } = .9f;
 	[Export(PropertyHint.Range, "0,1,0.01")] public float PlainSpecular { get; set; } = MaterialKindFinish.DrySpecular;
 

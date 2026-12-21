@@ -2,11 +2,13 @@ namespace RogueGauntlet.Tests;
 
 using Godot;
 using GdUnit4;
+using System.Collections.Generic;
+using System.Linq;
 using static GdUnit4.Assertions;
 
 /// <summary>
 /// The environment is finished by the material kinds baked into its meshes: a tagged surface draws by kind, an untagged
-/// one stays as authored, and sources, geometry and collision are never touched.
+/// one stays as authored, nothing is copied, and the tiles are as authored again once no finished world is left.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
 public partial class DungeonSurfaceFinishTest
@@ -46,10 +48,12 @@ public partial class DungeonSurfaceFinishTest
 		var surfaces = new DungeonSurfaceFinish { GridMaps = [grid], Kinds = kinds, Wetness = .8f };
 		world.AddChild(surfaces);
 		TestFactories.AddToSceneTree(world);
-		Material Drawn(int id) => grid.MeshLibrary.GetItemMesh(id).SurfaceGetMaterial(0);
+		Material Drawn(int id) => library.GetItemMesh(id).SurfaceGetMaterial(0);
 
-		// A surface carrying kinds is drawn by kind, whatever the item is called and whatever its texture, metal or gloss.
-		AssertObject(grid.MeshLibrary).IsNotSame(library);
+		// A surface carrying kinds is drawn by kind, whatever the item is called and whatever its texture, metal or
+		// gloss, where it is: the library and its meshes are the ones authored.
+		AssertObject(grid.MeshLibrary).IsSame(library);
+		AssertObject(library.GetItemMesh(0)).IsSame(tagged);
 		AssertObject(Drawn(0)).IsInstanceOf<SurfaceFinishMaterial>();
 		AssertObject(((ShaderMaterial)Drawn(0)).Shader).IsSame(kinds.Surface.Shader);
 		AssertObject(SurfaceFinishMaterial.SourceOf(Drawn(2))).IsSame(gilded);
@@ -57,31 +61,30 @@ public partial class DungeonSurfaceFinishTest
 		var noKind = ((ShaderMaterial)Drawn(2)).GetShaderParameter("kinds").AsVector4Array()[(int)MaterialKind.None];
 		AssertThat(noKind).IsEqual(new Vector4(0, .2f, .6f, 0));
 		// Untagged meshes, and materials the surface shader cannot draw, stay exactly as authored.
-		AssertObject(grid.MeshLibrary.GetItemMesh(1)).IsSame(untagged);
+		AssertObject(Drawn(1)).IsSame(stone);
 		AssertObject(Drawn(3)).IsSame(glass);
-		// Sources, geometry and collision are untouched.
-		AssertObject(tagged.SurfaceGetMaterial(0)).IsSame(stone);
-		AssertObject(library.GetItemMesh(0)).IsSame(tagged);
-		AssertThat(grid.MeshLibrary.GetItemMesh(0).GetAabb()).IsEqual(tagged.GetAabb());
-		AssertThat(grid.MeshLibrary.GetItemMeshTransform(0)).IsEqual(transform);
-		AssertObject(grid.MeshLibrary.GetItemShapes(0)[0].AsGodotObject()).IsSame(shape);
+		// Tile placement and collision are untouched.
+		AssertThat(library.GetItemMeshTransform(0)).IsEqual(transform);
+		AssertObject(library.GetItemShapes(0)[0].AsGodotObject()).IsSame(shape);
 
-		// Props entering the world share the tiles' finishes; actors keep theirs, except a prop they carry (a mimic's
-		// chest), and so does an item lying in the world, which is a prop only to the pointer.
+		// Props entering the world share the tiles' finishes, each on its own node, so their meshes stay as authored
+		// for whatever else draws them: actors keep theirs, except a prop they carry (a mimic's chest), and so does
+		// an item lying in the world, which is a prop only to the pointer.
+		ArrayMesh gildedProp = Triangle(gilded, MaterialKind.Gold), stoneProp = Triangle(stone, MaterialKind.Stone);
 		var room = new Node3D();
-		var prop = new MeshInstance3D { Mesh = taggedGilded };
-		var plainProp = new MeshInstance3D { Mesh = untagged };
+		var prop = new MeshInstance3D { Mesh = gildedProp };
+		var plainProp = new MeshInstance3D { Mesh = Triangle(stone, null) };
 		var lateProp = new MeshInstance3D();
 		var actor = new CharacterBody3D();
-		var actorMesh = new MeshInstance3D { Mesh = tagged };
+		var actorMesh = new MeshInstance3D { Mesh = stoneProp };
 		var disguise = new Node3D();
 		disguise.AddToGroup("prop");
-		var disguiseMesh = new MeshInstance3D { Mesh = tagged };
+		var disguiseMesh = new MeshInstance3D { Mesh = stoneProp };
 		var skeleton = new Skeleton3D();
-		var skinned = new MeshInstance3D { Mesh = tagged };
+		var skinned = new MeshInstance3D { Mesh = stoneProp };
 		var item = new CharacterBody3D();
 		item.AddToGroup("prop");
-		var itemMesh = new MeshInstance3D { Mesh = tagged };
+		var itemMesh = new MeshInstance3D { Mesh = stoneProp };
 		room.AddChild(prop);
 		room.AddChild(plainProp);
 		room.AddChild(lateProp);
@@ -94,34 +97,45 @@ public partial class DungeonSurfaceFinishTest
 		room.AddChild(item);
 		item.AddChild(itemMesh);
 		world.AddChild(room);
-		AssertObject(prop.Mesh.SurfaceGetMaterial(0)).IsSame(Drawn(2));
-		AssertObject(plainProp.Mesh).IsSame(untagged);
-		AssertObject(actorMesh.Mesh).IsSame(tagged);
-		AssertObject(skinned.Mesh).IsSame(tagged);
-		AssertObject(itemMesh.Mesh).IsSame(tagged);
-		AssertObject(disguiseMesh.Mesh.SurfaceGetMaterial(0)).IsSame(Drawn(0));
+		AssertObject(prop.GetActiveMaterial(0)).IsSame(Drawn(2));
+		AssertObject(gildedProp.SurfaceGetMaterial(0)).IsSame(gilded);
+		AssertObject(plainProp.GetActiveMaterial(0)).IsSame(stone);
+		AssertObject(actorMesh.GetActiveMaterial(0)).IsSame(stone);
+		AssertObject(skinned.GetActiveMaterial(0)).IsSame(stone);
+		AssertObject(itemMesh.GetActiveMaterial(0)).IsSame(stone);
+		AssertObject(disguiseMesh.GetActiveMaterial(0)).IsSame(Drawn(0));
 		// A mesh given to a node already in the world waits for the generator's pass over the floor, which changes
 		// nothing else.
-		lateProp.Mesh = tagged;
+		lateProp.Mesh = stoneProp;
 		surfaces.Apply(room);
-		AssertObject(lateProp.Mesh.SurfaceGetMaterial(0)).IsSame(Drawn(0));
-		AssertObject(actorMesh.Mesh).IsSame(tagged);
-		AssertObject(itemMesh.Mesh).IsSame(tagged);
+		AssertObject(lateProp.GetActiveMaterial(0)).IsSame(Drawn(0));
+		AssertObject(actorMesh.GetActiveMaterial(0)).IsSame(stone);
+		AssertObject(itemMesh.GetActiveMaterial(0)).IsSame(stone);
 
 		// The realm's wetness reaches surfaces already drawn.
 		surfaces.Wetness = .1f;
 		AssertFloat(((ShaderMaterial)Drawn(0)).GetShaderParameter("wetness").AsSingle()).IsEqual(.1f);
 
-		// Without surface detail every finished surface draws plain, and gets its surface back with it.
-		var detailed = new[] { Drawn(0), Drawn(2) };
+		// Without surface detail every finished surface draws plain, tiles and props alike, and gets its surface and
+		// its wetness back with it.
 		surfaces.Detailed = false;
-		AssertObject(Drawn(0)).IsInstanceOf<StandardMaterial3D>();
-		AssertObject(Drawn(2)).IsInstanceOf<StandardMaterial3D>();
-		AssertObject(prop.Mesh.SurfaceGetMaterial(0)).IsInstanceOf<StandardMaterial3D>();
+		AssertObject(((ShaderMaterial)Drawn(0)).Shader).IsSame(kinds.PlainSurface);
+		AssertObject(((ShaderMaterial)prop.GetActiveMaterial(0)).Shader).IsSame(kinds.PlainSurface);
 		AssertObject(Drawn(3)).IsSame(glass);
 		surfaces.Detailed = true;
-		AssertObject(Drawn(0)).IsSame(detailed[0]);
-		AssertObject(Drawn(2)).IsSame(detailed[1]);
+		AssertObject(((ShaderMaterial)Drawn(0)).Shader).IsSame(kinds.Surface.Shader);
+		AssertFloat(((ShaderMaterial)Drawn(0)).GetShaderParameter("wetness").AsSingle()).IsEqual(.1f);
+
+		// A second world drawing the same tiles shares their finish, and the tiles are as authored again once the
+		// last finished world has left.
+		var other = new World();
+		other.AddChild(new DungeonSurfaceFinish { Libraries = [library], Kinds = kinds });
+		TestFactories.AddToSceneTree(other);
+		world.GetParent().RemoveChild(world);
+		AssertObject(Drawn(0)).IsInstanceOf<SurfaceFinishMaterial>();
+		other.GetParent().RemoveChild(other);
+		AssertObject(Drawn(0)).IsSame(stone);
+		AssertObject(Drawn(2)).IsSame(gilded);
 	}
 
 	[TestCase]
@@ -131,7 +145,20 @@ public partial class DungeonSurfaceFinishTest
 		var walls = TestFactories.Load<MeshLibrary>("res://scenes/levels/dungeon/WallsMeshLibrary.tres");
 		var kinds = TestFactories.Load<MaterialKindProfile>(KindsPath);
 		int large = floors.FindItemByName("floor_tile_large"), small = floors.FindItemByName("floor_tile_small");
-		var authored = (BaseMaterial3D)floors.GetItemMesh(large).SurfaceGetMaterial(0);
+		// What every surface is authored with, read before the tiles wear their finish.
+		var authored = new List<(MeshLibrary Library, int Id, int Surface, BaseMaterial3D Material)>();
+		foreach (var library in new[] { floors, walls })
+		{
+			foreach (int id in library.GetItemList())
+			{
+				var mesh = library.GetItemMesh(id);
+				for (int surface = 0; surface < mesh.GetSurfaceCount(); surface++)
+				{
+					if (mesh.SurfaceGetMaterial(surface) is BaseMaterial3D material) authored.Add((library, id, surface, material));
+				}
+			}
+		}
+		Material Drawn(MeshLibrary library, int id, int surface) => library.GetItemMesh(id).SurfaceGetMaterial(surface);
 		GridMap floorGrid = new() { MeshLibrary = floors }, wallGrid = new() { MeshLibrary = walls };
 		var world = new Node();
 		world.AddChild(floorGrid);
@@ -139,33 +166,30 @@ public partial class DungeonSurfaceFinishTest
 		world.AddChild(new DungeonSurfaceFinish { GridMaps = [floorGrid, wallGrid], Kinds = kinds });
 		TestFactories.AddToSceneTree(world);
 
-		var finished = floorGrid.MeshLibrary.GetItemMesh(large).SurfaceGetMaterial(0);
+		var finished = Drawn(floors, large, 0);
 		AssertObject(finished).IsInstanceOf<SurfaceFinishMaterial>();
 		// Effects that fade a tile work on a standard material that looks like the one it was authored with.
 		var source = (BaseMaterial3D)SurfaceFinishMaterial.SourceOf(finished);
-		AssertObject(source.AlbedoTexture).IsSame(authored.AlbedoTexture);
+		AssertObject(source.AlbedoTexture).IsSame(authored.First(tile => tile.Library == floors && tile.Id == large).Material.AlbedoTexture);
 		AssertObject(WallClippedMaterial.PrivateCopy(finished)?.Copy).IsInstanceOf<BaseMaterial3D>();
-		AssertObject(floors.GetItemMesh(large).SurfaceGetMaterial(0)).IsSame(authored);
 		// Tiles that look alike are drawn by one material.
-		AssertObject(floorGrid.MeshLibrary.GetItemMesh(small).SurfaceGetMaterial(0)).IsSame(finished);
+		AssertObject(Drawn(floors, small, 0)).IsSame(finished);
 
 		// Every tile keeps its own colors: alike-looking materials on different textures (the crypt walls' bones on the
 		// skeleton sheet) are never merged into one.
-		foreach (var (sourceLibrary, grid) in new[] { (floors, floorGrid), (walls, wallGrid) })
+		foreach (var (library, id, surface, own) in authored)
 		{
-			foreach (int id in sourceLibrary.GetItemList())
-			{
-				Mesh authoredMesh = sourceLibrary.GetItemMesh(id), drawn = grid.MeshLibrary.GetItemMesh(id);
-				for (int surface = 0; surface < authoredMesh.GetSurfaceCount(); surface++)
-				{
-					if (drawn.SurfaceGetMaterial(surface) is not SurfaceFinishMaterial tile) continue;
-					var own = (BaseMaterial3D)authoredMesh.SurfaceGetMaterial(surface);
-					AssertObject(tile.GetShaderParameter("albedo_texture").AsGodotObject())
-						.OverrideFailureMessage($"{sourceLibrary.GetItemName(id)} surface {surface} draws another texture")
-						.IsSame(own.AlbedoTexture);
-				}
-			}
+			if (Drawn(library, id, surface) is not SurfaceFinishMaterial tile) continue;
+			AssertObject(tile.GetShaderParameter("albedo_texture").AsGodotObject())
+				.OverrideFailureMessage($"{library.GetItemName(id)} surface {surface} draws another texture")
+				.IsSame(own.AlbedoTexture);
 		}
+
+		// The shipped libraries are as authored again once the world has left.
+		world.GetParent().RemoveChild(world);
+		var kept = authored.Where(tile => Drawn(tile.Library, tile.Id, tile.Surface) != tile.Material)
+			.Select(tile => tile.Library.GetItemName(tile.Id));
+		AssertString(string.Join(", ", kept)).IsEmpty();
 	}
 
 	/// <summary>One triangle drawn with <paramref name="material"/>, carrying <paramref name="kind"/> in UV2 when given.</summary>

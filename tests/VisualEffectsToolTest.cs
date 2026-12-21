@@ -68,13 +68,12 @@ public class VisualEffectsToolTest
 		var chest = TestFactories.Load<PackedScene>("res://scenes/props/chest.tscn").Instantiate<Node3D>();
 		level.AddWorldNode(chest, new Vector3(0, 40, 0));
 		var lid = chest.GetNode<MeshInstance3D>("chest/chest_lid");
+		var kinds = level.MapGenerator.SurfaceFinish.Kinds;
 		AssertObject(lid.GetActiveMaterial(0)).IsInstanceOf<SurfaceFinishMaterial>();
 		TestFactories.Press(popup, "Surface detail (grain, damp, metal)");
-		AssertBool(level.MapGenerator.SurfaceFinish.Detailed).IsFalse();
-		AssertObject(lid.GetActiveMaterial(0)).IsInstanceOf<BaseMaterial3D>();
+		AssertObject(((ShaderMaterial)lid.GetActiveMaterial(0)).Shader).IsSame(kinds.PlainSurface);
 		TestFactories.Press(popup, "Surface detail (grain, damp, metal)");
-		AssertBool(level.MapGenerator.SurfaceFinish.Detailed).IsTrue();
-		AssertObject(lid.GetActiveMaterial(0)).IsInstanceOf<SurfaceFinishMaterial>();
+		AssertObject(((ShaderMaterial)lid.GetActiveMaterial(0)).Shader).IsSame(kinds.Surface.Shader);
 		chest.QueueFree();
 
 		// Every floor and wall tile the surface shader can draw is finished, so none stands plain beside its neighbors.

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scenes/levels/lighting/MaterialKindFinish.cs" id="2_kind"]
 [ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface.gdshader" id="3_shader"]
 [ext_resource type="Texture2D" path="res://scenes/levels/lighting/surface_finishes/surface_relief.png" id="4_relief"]
+[ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface_plain.gdshader" id="5_plain"]
 
 [sub_resource type="ShaderMaterial" id="surface"]
 shader = ExtResource("3_shader")
@@ -201,4 +202,5 @@ Specular = 0.25
 [resource]
 script = ExtResource("1_profile")
 Surface = SubResource("surface")
+PlainSurface = ExtResource("5_plain")
 Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food"), SubResource("stone_rough"), SubResource("rock")]

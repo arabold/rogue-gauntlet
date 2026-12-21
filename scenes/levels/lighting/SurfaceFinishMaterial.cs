@@ -1,14 +1,17 @@
 using Godot;
 
 /// <summary>
-/// A tile's or prop's authored <see cref="BaseMaterial3D"/> drawn by the dungeon surface shader: the same color, with
-/// each face's material response, from the kind baked into it, and the world-anchored relief. Effects that fade or
-/// restyle a tile go through <see cref="SourceOf"/> and work on the authored material.
+/// A tile's or prop's authored <see cref="BaseMaterial3D"/> drawn as a dungeon surface: the same color, with each
+/// face's material response, from the kind baked into it, and the world-anchored relief; or plain and matte where
+/// its world draws without surface detail (<see cref="SurfaceFinishMaterials"/> picks the shader, and the material
+/// holds both shaders' values). Effects that fade or restyle a tile go through <see cref="SourceOf"/> and work on the
+/// authored material.
 /// </summary>
 public partial class SurfaceFinishMaterial : ShaderMaterial
 {
 	private static readonly StringName AlbedoTexture = "albedo_texture", Albedo = "albedo", Wetness = "wetness",
-		Kinds = "kinds", KindDetail = "kind_detail";
+		Kinds = "kinds", KindDetail = "kind_detail", PlainRoughness = "plain_roughness", PlainMetallic = "plain_metallic",
+		PlainSpecular = "plain_specular";
 
 	/// <summary>An authored material this one renders: tiles that look alike share one surface. Never modified.</summary>
 	[Export] public BaseMaterial3D Source { get; set; }
@@ -31,7 +34,8 @@ public partial class SurfaceFinishMaterial : ShaderMaterial
 
 	/// <summary>
 	/// A private copy of <paramref name="kinds"/>' surface showing <paramref name="source"/>'s color, finished by the
-	/// material kind baked into each face. Faces of no kind keep the source's own roughness and metal.
+	/// material kind baked into each face. Faces of no kind keep the source's own roughness and metal, and so does the
+	/// metal of the plain surface.
 	/// </summary>
 	public static SurfaceFinishMaterial Create(BaseMaterial3D source, MaterialKindProfile kinds)
 	{
@@ -49,6 +53,9 @@ public partial class SurfaceFinishMaterial : ShaderMaterial
 		response[(int)MaterialKind.None] = new Vector4(0, source.Roughness, source.Metallic, 0);
 		material.SetShaderParameter(Kinds, response);
 		material.SetShaderParameter(KindDetail, detail);
+		material.SetShaderParameter(PlainRoughness, kinds.PlainRoughness);
+		material.SetShaderParameter(PlainMetallic, source.Metallic);
+		material.SetShaderParameter(PlainSpecular, kinds.PlainSpecular);
 		return material;
 	}
 
