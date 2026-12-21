@@ -7,8 +7,7 @@ using System.Collections.Generic;
 /// collision and source materials stay intact. A surface is finished because it carries kinds and the surface shader
 /// can draw its material; it is drawn by <see cref="Kinds"/>' surface while the world's
 /// <see cref="EnvironmentalEffect.SurfaceDetail"/> is on, wet as the realm's <see cref="Wetness"/>. Kinds also ride on
-/// weapons, armor and monsters, so a mesh node joins only as environment: on its own in the world or inside a prop,
-/// never inside an actor, a skinned body, an item, a pooled effect or a viewport of its own.
+/// weapons, armor and monsters, so a mesh node joins only as environment (<see cref="Decides"/>).
 /// A tool script only because the tool <see cref="MapGenerator"/> exports it; it finishes nothing in the editor, so
 /// the edited scene keeps its authored mesh libraries.
 /// </summary>
@@ -32,6 +31,7 @@ public partial class DungeonSurfaceFinish : Node
 		get;
 		set
 		{
+			if (field == value) return;
 			field = value;
 			foreach (var finish in _surfaces.Values) finish.Detailed.SetWetness(value);
 		}
@@ -61,7 +61,6 @@ public partial class DungeonSurfaceFinish : Node
 	// Tiles ship one material copy each; those that look alike (texture, color, and the authored gloss and metal that
 	// faces of no kind keep) share one finish.
 	private readonly Dictionary<(Texture2D, Color, float, float, int), Finish> _surfaces = [];
-	private readonly Dictionary<BaseMaterial3D, Finish> _materials = [];
 	private readonly List<(Mesh Mesh, int Surface, Finish Finish)> _slots = [];
 	private WorldLighting _lighting;
 	private Node _world;
@@ -113,7 +112,7 @@ public partial class DungeonSurfaceFinish : Node
 
 	private void ApplyRecursive(Node node, bool environment)
 	{
-		environment = environment ? !StandsApart(node) : node.IsInGroup(PropGroup);
+		environment = Decides(node) ?? environment;
 		if (node is GridMap { MeshLibrary: not null } grid)
 		{
 			grid.MeshLibrary = FinishLibrary(grid.MeshLibrary);
@@ -131,33 +130,40 @@ public partial class DungeonSurfaceFinish : Node
 
 	private void ApplyEffects() => Detailed = _lighting.IsEffectEnabled(EnvironmentalEffect.SurfaceDetail);
 
+	/// <summary>Runs for every node that enters the tree, in play too, so it leaves on the cheapest test first.</summary>
 	private void OnNodeAdded(Node node)
 	{
-		if (node is MeshInstance3D { Mesh: not null } instance && _world.IsAncestorOf(instance) && IsEnvironment(instance))
-			instance.Mesh = FinishMesh(instance.Mesh);
+		if (node is not MeshInstance3D { Mesh: { } mesh } instance) return;
+		// A finished copy, or a mesh with nothing to finish, stays as it is wherever it hangs.
+		if (_meshBySource.TryGetValue(mesh, out var known) && known == mesh) return;
+		if (IsEnvironment(instance) && _world.IsAncestorOf(instance)) instance.Mesh = FinishMesh(mesh);
 	}
 
 	/// <summary>
-	/// Whether <paramref name="node"/> is part of the environment: the nearest prop or body above it decides, and with
-	/// neither it belongs to the world itself.
+	/// Whether <paramref name="node"/> is part of the environment: the nearest node above it that
+	/// <see cref="Decides"/> does, and with none it belongs to the world itself.
 	/// </summary>
 	private bool IsEnvironment(Node node)
 	{
 		for (; node != null && node != _world; node = node.GetParent())
 		{
-			if (node.IsInGroup(PropGroup)) return true;
-			if (StandsApart(node)) return false;
+			if (Decides(node) is { } environment) return environment;
 		}
 		return true;
 	}
 
 	/// <summary>
-	/// Whether <paramref name="node"/> is something other than the environment whose meshes may carry kinds: an actor,
-	/// a skinned body (heroes, monsters, the shopkeeper), an item or coins lying in the world, a pooled effect or
-	/// projectile, or a sub-viewport of its own (item icons in a harness's interface).
+	/// What <paramref name="node"/> settles for the meshes under it, if anything. Not environment: an actor, a skinned
+	/// body (heroes, monsters, the shopkeeper), an item or coins lying in the world, a pooled effect or projectile, or
+	/// a sub-viewport of its own (item icons in a harness's interface), whose meshes may carry kinds too. Environment:
+	/// a prop, also inside an actor (the mimic's disguise). A lying item is in the prop group as a pointer target and
+	/// stays an item.
 	/// </summary>
-	private static bool StandsApart(Node node) =>
-		node is CharacterBody3D or Skeleton3D or LootableItem or CoinStack or IPooledNode or SubViewport;
+	private static bool? Decides(Node node)
+	{
+		if (node is CharacterBody3D or Skeleton3D or LootableItem or CoinStack or IPooledNode or SubViewport) return false;
+		return node.IsInGroup(PropGroup) ? true : null;
+	}
 
 	private MeshLibrary FinishLibrary(MeshLibrary sourceLibrary)
 	{
@@ -198,19 +204,15 @@ public partial class DungeonSurfaceFinish : Node
 
 	private Finish FinishOf(BaseMaterial3D material)
 	{
-		if (_materials.TryGetValue(material, out var finish)) return finish;
 		var key = (material.AlbedoTexture, material.AlbedoColor, material.Roughness, material.Metallic, material.RenderPriority);
-		if (!_surfaces.TryGetValue(key, out finish))
-		{
-			var surface = SurfaceFinishMaterial.Create(material, Kinds);
-			surface.SetWetness(Wetness);
-			var plain = (BaseMaterial3D)material.Duplicate();
-			plain.Roughness = Kinds.PlainRoughness;
-			plain.MetallicSpecular = Kinds.PlainSpecular;
-			finish = new Finish(plain, surface);
-			_surfaces.Add(key, finish);
-		}
-		_materials.Add(material, finish);
+		if (_surfaces.TryGetValue(key, out var finish)) return finish;
+		var surface = SurfaceFinishMaterial.Create(material, Kinds);
+		surface.SetWetness(Wetness);
+		var plain = (BaseMaterial3D)material.Duplicate();
+		plain.Roughness = Kinds.PlainRoughness;
+		plain.MetallicSpecular = Kinds.PlainSpecular;
+		finish = new Finish(plain, surface);
+		_surfaces.Add(key, finish);
 		return finish;
 	}
 }

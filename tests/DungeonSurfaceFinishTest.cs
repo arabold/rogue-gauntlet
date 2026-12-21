@@ -9,9 +9,15 @@ using static GdUnit4.Assertions;
 /// one stays as authored, and sources, geometry and collision are never touched.
 /// </summary>
 [TestSuite, RequireGodotRuntime]
-public class DungeonSurfaceFinishTest
+public partial class DungeonSurfaceFinishTest
 {
 	private const string KindsPath = "res://scenes/levels/lighting/surface_finishes/material_kinds.tres";
+
+	/// <summary>A world of its own, so what enters it later is finished on the way in.</summary>
+	private partial class World : Node, ILitWorld
+	{
+		public WorldLighting Lighting => null;
+	}
 
 	[TestCase]
 	public void TaggedSurfacesDrawByKindAndEverythingElseStaysAsAuthored()
@@ -35,7 +41,7 @@ public class DungeonSurfaceFinishTest
 		library.SetItemMeshTransform(0, transform);
 		library.SetItemShapes(0, new Godot.Collections.Array { shape, Transform3D.Identity });
 		var grid = new GridMap { MeshLibrary = library };
-		var world = new Node();
+		var world = new World();
 		world.AddChild(grid);
 		var surfaces = new DungeonSurfaceFinish { GridMaps = [grid], Kinds = kinds, Wetness = .8f };
 		world.AddChild(surfaces);
@@ -60,10 +66,12 @@ public class DungeonSurfaceFinishTest
 		AssertThat(grid.MeshLibrary.GetItemMeshTransform(0)).IsEqual(transform);
 		AssertObject(grid.MeshLibrary.GetItemShapes(0)[0].AsGodotObject()).IsSame(shape);
 
-		// Props placed in the world share the tiles' finishes; actors keep theirs, except a prop they carry (a mimic's chest).
+		// Props entering the world share the tiles' finishes; actors keep theirs, except a prop they carry (a mimic's
+		// chest), and so does an item lying in the world, which is a prop only to the pointer.
 		var room = new Node3D();
 		var prop = new MeshInstance3D { Mesh = taggedGilded };
 		var plainProp = new MeshInstance3D { Mesh = untagged };
+		var lateProp = new MeshInstance3D();
 		var actor = new CharacterBody3D();
 		var actorMesh = new MeshInstance3D { Mesh = tagged };
 		var disguise = new Node3D();
@@ -71,21 +79,34 @@ public class DungeonSurfaceFinishTest
 		var disguiseMesh = new MeshInstance3D { Mesh = tagged };
 		var skeleton = new Skeleton3D();
 		var skinned = new MeshInstance3D { Mesh = tagged };
+		var item = new CharacterBody3D();
+		item.AddToGroup("prop");
+		var itemMesh = new MeshInstance3D { Mesh = tagged };
 		room.AddChild(prop);
 		room.AddChild(plainProp);
+		room.AddChild(lateProp);
 		room.AddChild(actor);
 		actor.AddChild(actorMesh);
 		actor.AddChild(disguise);
 		disguise.AddChild(disguiseMesh);
 		room.AddChild(skeleton);
 		skeleton.AddChild(skinned);
+		room.AddChild(item);
+		item.AddChild(itemMesh);
 		world.AddChild(room);
-		surfaces.Apply(room);
 		AssertObject(prop.Mesh.SurfaceGetMaterial(0)).IsSame(Drawn(2));
 		AssertObject(plainProp.Mesh).IsSame(untagged);
 		AssertObject(actorMesh.Mesh).IsSame(tagged);
 		AssertObject(skinned.Mesh).IsSame(tagged);
+		AssertObject(itemMesh.Mesh).IsSame(tagged);
 		AssertObject(disguiseMesh.Mesh.SurfaceGetMaterial(0)).IsSame(Drawn(0));
+		// A mesh given to a node already in the world waits for the generator's pass over the floor, which changes
+		// nothing else.
+		lateProp.Mesh = tagged;
+		surfaces.Apply(room);
+		AssertObject(lateProp.Mesh.SurfaceGetMaterial(0)).IsSame(Drawn(0));
+		AssertObject(actorMesh.Mesh).IsSame(tagged);
+		AssertObject(itemMesh.Mesh).IsSame(tagged);
 
 		// The realm's wetness reaches surfaces already drawn.
 		surfaces.Wetness = .1f;
@@ -157,7 +178,7 @@ public class DungeonSurfaceFinishTest
 		arrays[(int)Mesh.ArrayType.TexUV] = new Vector2[] { new(.1f, .1f), new(.11f, .1f), new(.1f, .11f) };
 		if (kind is { } carried)
 		{
-			var uv2 = new Vector2(MaterialKindProfile.Carrier(carried), 0);
+			var uv2 = new Vector2((int)carried / 255f, 0);
 			arrays[(int)Mesh.ArrayType.TexUV2] = new Vector2[] { uv2, uv2, uv2 };
 		}
 		var mesh = new ArrayMesh();

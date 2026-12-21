@@ -12,10 +12,6 @@ public partial class MaterialKindProfile : Resource
 	/// <summary>Kinds the surface shader's table holds (<c>MAX_KINDS</c> in <c>dungeon_surface.gdshader</c>);
 	/// a face baked with a value outside it, negative or past its end, draws as <see cref="MaterialKind.None"/>.</summary>
 	public const int TableSize = 32;
-	/// <summary>The roughness of a kind without a look: the matte environment meshes are imported with.</summary>
-	private const float NeutralRoughness = .85f;
-	/// <summary>The dry specular of a kind without a look, and of faces of no kind.</summary>
-	private const float NeutralSpecular = .3f;
 
 	/// <summary>
 	/// The surface every finished mesh is drawn with: <c>dungeon_surface.gdshader</c> with its relief texture and the
@@ -27,26 +23,24 @@ public partial class MaterialKindProfile : Resource
 	/// <summary>The one matte finish every surface takes without surface detail, the cheapest a dungeon draws: a plain
 	/// standard material cannot tell its faces' kinds apart.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float PlainRoughness { get; set; } = .9f;
-	[Export(PropertyHint.Range, "0,1,0.01")] public float PlainSpecular { get; set; } = NeutralSpecular;
+	[Export(PropertyHint.Range, "0,1,0.01")] public float PlainSpecular { get; set; } = MaterialKindFinish.DrySpecular;
 
 	/// <summary>Whether a mesh surface carries baked kinds: its format has UV2, which nothing else in the game uses.
 	/// Only <see cref="ArrayMesh"/>es can.</summary>
 	public static bool CarriesKinds(Mesh mesh, int surface) =>
 		mesh is ArrayMesh array && (array.SurfaceGetFormat(surface) & Mesh.ArrayFormat.FormatTexUV2) != 0;
 
-	/// <summary>The UV2 <c>u</c> a face of <paramref name="kind"/> carries; <c>v</c> stays 0, reserved.</summary>
-	public static float Carrier(MaterialKind kind) => (int)kind / 255f;
-
 	/// <summary>
 	/// Per kind, as the surface shader reads them: relief, roughness, metallic and damp, and grit, grain size and dry
-	/// specular. <see cref="MaterialKind.None"/> is left neutral here; the material fills it in from its own source.
+	/// specular. A kind without an entry is a finish's defaults without relief or damp, and so is
+	/// <see cref="MaterialKind.None"/> here; the material fills that one in from its own source.
 	/// </summary>
 	public (Vector4[] Response, Vector4[] Detail) Tables()
 	{
 		var response = new Vector4[TableSize];
 		var detail = new Vector4[TableSize];
-		Array.Fill(response, new Vector4(0, NeutralRoughness, 0, 0));
-		Array.Fill(detail, new Vector4(0, 1, NeutralSpecular, 0));
+		Array.Fill(response, new Vector4(0, MaterialKindFinish.MatteRoughness, 0, 0));
+		Array.Fill(detail, new Vector4(0, 1, MaterialKindFinish.DrySpecular, 0));
 		foreach (var finish in Kinds)
 		{
 			int index = (int)(finish?.Kind ?? MaterialKind.None);
