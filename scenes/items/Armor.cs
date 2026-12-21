@@ -61,6 +61,12 @@ public partial class Armor : EquipableItem
 	/// <summary>The armor points over the base's.</summary>
 	public override int? BonusOverBase => BonusOver(ArmorPoints, StatType.Armor);
 
+	/// <summary>Armor and shields learn their numbers by the blows their wearer takes.</summary>
+	public override FamiliarityKind LearnsBy => FamiliarityKind.Blows;
+
+	public override string NameKind => ValidSlots.HasFlag(ValidSlots.Head) ? "helmet"
+		: ValidSlots.HasFlag(ValidSlots.ShieldHand) ? "shield" : "body";
+
 	protected override System.Collections.Generic.IEnumerable<StatModifier> BuildIntrinsicModifiers()
 	{
 		yield return new StatModifier { Stat = StatType.Armor, Op = ModifierOp.Flat, Value = ScaledArmorPoints };

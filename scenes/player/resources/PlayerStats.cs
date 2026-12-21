@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 [GlobalClass]
 public partial class PlayerStats : ObservableResource, IStatModifierTarget
@@ -28,7 +29,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		}
 
 		_modifiers.Register(source, [modifier]);
-		EmitChanged();
+		if (!_suppressChanged) EmitChanged();
 	}
 
 	/// <summary>Registers all non-null modifiers under <paramref name="source"/>.</summary>
@@ -53,7 +54,7 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 			return;
 		}
 
-		if (_modifiers.Register(source, modifiers, isWeapon) > 0)
+		if (_modifiers.Register(source, modifiers, isWeapon) > 0 && !_suppressChanged)
 		{
 			EmitChanged();
 		}
@@ -72,10 +73,30 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 	public void RemoveModifiersFrom(object source)
 	{
 		int removed = _modifiers.Remove(source);
-		if (removed > 0)
+		if (removed > 0 && !_suppressChanged)
 		{
 			EmitChanged();
 		}
+	}
+
+	/// <summary>
+	/// Swaps every modifier under <paramref name="source"/> for those <paramref name="register"/> adds, as one change.
+	/// Listeners never see the source half gone, whose passing lower maximum would clamp current health and mana.
+	/// </summary>
+	public void ReplaceModifiers(object source, System.Action register)
+	{
+		bool wasSuppressed = _suppressChanged;
+		_suppressChanged = true;
+		try
+		{
+			_modifiers.Remove(source);
+			register();
+		}
+		finally
+		{
+			_suppressChanged = wasSuppressed;
+		}
+		if (!_suppressChanged) EmitChanged();
 	}
 
 	/// <summary>
@@ -365,6 +386,32 @@ public partial class PlayerStats : ObservableResource, IStatModifierTarget
 		_modifiers.CopyTo(copy._modifiers, entry => !excluded.Contains(entry.Source));
 		return copy;
 	}
+
+	/// <summary>
+	/// The sheet as the player knows it: worn gear whose numbers are still hidden counts only what is known of it
+	/// (<see cref="EquipableItem.KnownModifiers"/>), so a stat display never gives a hidden number away. This sheet itself
+	/// when nothing worn hides a number. <paramref name="hidden"/> names the hero-wide stats hidden numbers would change;
+	/// a weapon's own attack stats count only for its hand (<see cref="HiddenAttackStats"/>).
+	/// </summary>
+	public PlayerStats KnownView(IEnumerable<EquipableItem> worn, out HashSet<StatType> hidden)
+	{
+		EquipableItem[] unfamiliar = [.. worn.Where(item => item is { HasHiddenNumbers: true })];
+		hidden = [.. unfamiliar.SelectMany(item => item.OnBase(item.AffixModifiers)
+			.Where(modifier => item is not Weapon || !StatModifierLedger.IsAttackStat(modifier.Stat)))
+			.Select(modifier => modifier.Stat)];
+		if (unfamiliar.Length == 0) return this;
+		PlayerStats view = CopyWithoutModifiers(unfamiliar.ToHashSet<object>());
+		foreach (EquipableItem item in unfamiliar) item.RegisterKnownStats(view);
+		return view;
+	}
+
+	/// <summary>
+	/// The attack stats <paramref name="weapon"/> still hides. They stay in its own hand
+	/// (<see cref="StatModifierLedger.IsAttackStat"/>), so they matter only where that hand's attack is shown.
+	/// </summary>
+	public static IEnumerable<StatType> HiddenAttackStats(Weapon weapon) => weapon is { HasHiddenNumbers: true }
+		? weapon.OnBase(weapon.AffixModifiers).Select(modifier => modifier.Stat).Where(StatModifierLedger.IsAttackStat)
+		: [];
 
 	// Defense Stats
 	public float Armor => ResolveStat(StatType.Armor, BaseArmor);

@@ -21,6 +21,6 @@ script = ExtResource("1_affix")
 NameFragment = "of the Troll"
 Group = "vitality"
 Placement = SubResource("placement")
-Weight = 5.0
+Weight = 2.86
 Modifiers = [SubResource("Range_0")]
 metadata/_custom_type_script = ExtResource("1_affix")

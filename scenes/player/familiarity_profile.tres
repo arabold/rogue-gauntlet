@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="FamiliarityProfile" format=3]
+
+[ext_resource type="Script" uid="uid://cpxap7kndhm1h" path="res://scenes/player/FamiliarityProfile.cs" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")

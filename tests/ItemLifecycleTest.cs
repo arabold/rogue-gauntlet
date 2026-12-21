@@ -82,6 +82,8 @@ public class ItemLifecycleTest
 		item.MagnitudeScale = 1.37f;
 		item.QualityAdjective = "shiny";
 		item.AttributesKnown = false;
+		item.Familiarity = 0.4f;
+		item.RareName = "Gloom Loop";
 		item.Affixes.Add(new RolledAffix { NameFragment = "Test", Modifiers = [new StatModifier { Value = 7 }] });
 		var copy = (EquipableItem)ItemFactory.CopyDefinition(item);
 		copy.Affixes[0].Modifiers[0].Value = 99;
@@ -101,6 +103,8 @@ public class ItemLifecycleTest
 		AssertFloat(restoredItem.MagnitudeScale).IsEqual(item.MagnitudeScale);
 		AssertString(restoredItem.QualityAdjective).IsEqual("shiny");
 		AssertBool(restoredItem.AttributesKnown).IsFalse();
+		AssertFloat(restoredItem.Familiarity).IsEqualApprox(0.4f, 1e-6f);
+		AssertString(restoredItem.RareName).IsEqual("Gloom Loop");
 		AssertFloat(restoredItem.Affixes[0].Modifiers[0].Value).IsEqual(7);
 		AssertString(data.EquippedItems[0].ItemInstanceId).IsEqual(item.InstanceId);
 	}

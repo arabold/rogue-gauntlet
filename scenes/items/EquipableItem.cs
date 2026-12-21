@@ -5,6 +5,17 @@ using System.Collections.Generic;
 using System.Linq;
 
 
+/// <summary>How a worn item becomes familiar enough to show its numbers (<see cref="EquipableItem.Familiarity"/>).</summary>
+public enum FamiliarityKind
+{
+	/// <summary>Time worn: jewelry.</summary>
+	Wear,
+	/// <summary>Hits it lands: weapons.</summary>
+	Hits,
+	/// <summary>Blows the wearer takes: armor and shields.</summary>
+	Blows,
+}
+
 /// <summary>
 /// Flags for equipment slots.
 /// </summary>
@@ -49,10 +60,17 @@ public partial class EquipableItem : BuffedItem, ICursable
 	[Export] public float MagnitudeScale { get; set => SetValue(ref field, value); } = 1f;
 
 	/// <summary>
-	/// Whether this instance's attributes (affixes and rolled value) are known. Magic and Rare items are created
-	/// unknown and revealed by wearing or identifying them; definitions and every other quality stay known.
+	/// Whether this instance's affix numbers and every property are known. Magic and Rare items are created unknown: their
+	/// named properties show at once, their numbers once the item is familiar (<see cref="Familiarity"/>), identified or
+	/// enchanted. Definitions and every other quality stay known.
 	/// </summary>
 	[Export] public bool AttributesKnown { get; set => SetValue(ref field, value); } = true;
+
+	/// <summary>
+	/// How far wearing the item has taught its numbers, from 0 to 1 (see <see cref="Learn"/>): hits a weapon lands, blows
+	/// armor takes, time jewelry is worn (<see cref="LearnsBy"/>). Kept on the item, so it is never lost.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float Familiarity { get; set => SetValue(ref field, Mathf.Clamp(value, 0f, 1f)); }
 
 	/// <summary>Harmful types such as the Ring of Frailty are always created cursed (authored).</summary>
 	[Export] public bool AlwaysCursed { get; protected set => SetValue(ref field, value); }
@@ -73,10 +91,28 @@ public partial class EquipableItem : BuffedItem, ICursable
 	[Export] public bool CurseStatusKnown { get; set => SetValue(ref field, value); } = true;
 
 	/// <summary>
-	/// Whether Detect Magic has sensed this item's magic: a Magic or Rare item then glows with the element its affixes
-	/// serve (<see cref="SensedMagicAuraRule"/>), without naming them.
+	/// Whether Detect Magic has sensed this item's magic: every property then shows its name, a Rare's unknown ones too,
+	/// still without numbers (<see cref="IsNamed"/>).
 	/// </summary>
 	[Export] public bool MagicSensed { get; set => SetValue(ref field, value); }
+
+	/// <summary>
+	/// A Rare's own two-word name ("Gloom Fang"), rolled with it from its kind's words (<see cref="RareNameProfile"/>);
+	/// empty for every other item.
+	/// </summary>
+	[Export] public string RareName { get; set => SetValue(ref field, value ?? ""); } = "";
+
+	/// <summary>The kind a Rare name's noun is picked for (sword, wand, helmet, ring, ...); empty when none fits.</summary>
+	public virtual string NameKind => "";
+
+	/// <summary>Whether the item goes by a Rare's own name, which then takes the place of its affix name.</summary>
+	public bool HasRareName => Quality == ItemQuality.Rare && !string.IsNullOrEmpty(RareName);
+
+	/// <summary>How wearing this item makes it familiar: by time worn unless a kind of gear learns by fighting.</summary>
+	public virtual FamiliarityKind LearnsBy => FamiliarityKind.Wear;
+
+	/// <summary>Whether some of the item's numbers are still unknown, so wearing it can teach them.</summary>
+	public bool HasHiddenNumbers => !AttributesKnown;
 
 	/// <summary>
 	/// The base item's ladder rung (1-5) for weapons and armor, independent of its rolled quality. Loot-table depth
@@ -167,10 +203,49 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// <summary>Everything this item grants while equipped: its attributes and any curse penalty, as it grants them.</summary>
 	public IEnumerable<StatModifier> StatModifiers => AttributeModifiers.Concat(OnBase(CurseModifiers));
 
-	/// <summary>Wearing an item reveals its attributes and whether it is cursed.</summary>
+	/// <summary>
+	/// What the player knows the item grants: its base stats, its affix numbers once known and a curse penalty once known.
+	/// The run menu's stat sheet counts only these (<see cref="PlayerStats.KnownView"/>), so it never gives a number away.
+	/// </summary>
+	public IEnumerable<StatModifier> KnownModifiers => BaseModifiers
+		.Concat(AttributesKnown ? OnBase(AffixModifiers) : [])
+		.Concat(CurseStatusKnown ? OnBase(CurseModifiers) : []);
+
+	/// <summary>
+	/// Whether <paramref name="affix"/> shows its name, and so the stats it raises: the first prefix and first suffix
+	/// always, which the item's name carries; every other one, a Rare's unknown properties, once Detect Magic sensed the
+	/// item or its numbers are known.
+	/// </summary>
+	public bool IsNamed(RolledAffix affix) => AttributesKnown || MagicSensed
+		|| ReferenceEquals(affix, FirstAffix(AffixKind.Prefix)) || ReferenceEquals(affix, FirstAffix(AffixKind.Suffix));
+
+	/// <summary>
+	/// How close to 1 <see cref="Familiarity"/> counts as whole, so equal steps that add up to 1 (40 hits of 1/40) learn
+	/// on the last step despite float rounding.
+	/// </summary>
+	private const float LearnedTolerance = 1e-4f;
+
+	/// <summary>
+	/// Adds <paramref name="progress"/> to <see cref="Familiarity"/>; reaching 1 reveals the item's numbers. True only for
+	/// the progress that reveals them.
+	/// </summary>
+	public bool Learn(float progress)
+	{
+		if (AttributesKnown || !(progress > 0)) return false;
+		Familiarity += progress;
+		if (Familiarity < 1f - LearnedTolerance) return false;
+		Familiarity = 1f;
+		RevealAttributes();
+		return true;
+	}
+
+	/// <summary>
+	/// Wearing an item reveals whether it is cursed, a cursed one sticking at once; its numbers still need use
+	/// (<see cref="Learn"/>) or the scroll of identify.
+	/// </summary>
 	public virtual void OnEquipped(Player player)
 	{
-		RevealAll();
+		RevealCurseStatus();
 		HoldEffects(player, true);
 		RegisterStats(player.Stats);
 	}
@@ -183,11 +258,7 @@ public partial class EquipableItem : BuffedItem, ICursable
 	protected internal virtual void RollIntrinsic(FloorPlace place, RandomNumberGenerator rng) { }
 
 	/// <summary>Re-registers a worn item's stats after an in-place change such as enchanting or lifting a curse.</summary>
-	public void RefreshStats(Player player)
-	{
-		player.Stats.RemoveModifiersFrom(this);
-		RegisterStats(player.Stats);
-	}
+	public void RefreshStats(Player player) => player.Stats.ReplaceModifiers(this, () => RegisterStats(player.Stats));
 
 	/// <summary>
 	/// A worn item changed in place (<see cref="Inventory.ChangeItem"/>): re-registers its stats. Items whose change
@@ -196,7 +267,13 @@ public partial class EquipableItem : BuffedItem, ICursable
 	public virtual void OnChangedWhileWorn(Player player) => RefreshStats(player);
 
 	/// <summary>Registers everything this item grants while worn under the item instance.</summary>
-	protected virtual void RegisterStats(PlayerStats stats) => stats.AddModifiers(this, StatModifiers);
+	private void RegisterStats(PlayerStats stats) => Register(stats, StatModifiers);
+
+	/// <summary>Registers what the player knows the item grants (<see cref="KnownModifiers"/>) on a scratch sheet.</summary>
+	public void RegisterKnownStats(PlayerStats sheet) => Register(sheet, KnownModifiers);
+
+	/// <summary>Registers <paramref name="modifiers"/> under the item instance; a weapon keeps its attack stats to itself.</summary>
+	protected virtual void Register(PlayerStats stats, IEnumerable<StatModifier> modifiers) => stats.AddModifiers(this, modifiers);
 
 	/// <summary>Reveals this item's attributes (affixes and rolled value); emits <c>Changed</c> only if they were hidden.</summary>
 	public void RevealAttributes() => AttributesKnown = true;
@@ -239,17 +316,22 @@ public partial class EquipableItem : BuffedItem, ICursable
 	public virtual bool Admits(AffixFamily family, IReadOnlyCollection<RolledAffix> held) => true;
 
 	/// <summary>
-	/// The identified display name: the lead word, the base name and the tail. Poor and Superior lead with their word
-	/// ("Cracked Broadsword"); Magic and Rare wrap the base name in their first prefix and first suffix ("Vicious
-	/// Broadsword of the Ox"). Further affixes add stats but no name.
+	/// The display name: the lead word, the base name and the tail. Poor and Superior lead with their word ("Cracked
+	/// Broadsword"); Magic wraps the base name in its first prefix and first suffix ("Vicious Broadsword of the Ox") from
+	/// the moment it drops, its numbers hidden until known. A Rare goes by its own name instead ("Gloom Fang"), followed by
+	/// a spell weapon's spell; <see cref="ComposeBaseLine"/> tells what it is.
 	/// </summary>
 	/// <param name="service">The run's knowledge of hidden types, such as a wand's spell; null reads every type as known.</param>
-	public string ComposeName(string baseName, IdentificationService service = null) =>
-		TextExtensions.JoinWords(LeadWord, baseName, NameTail(service));
+	public string ComposeName(string baseName, IdentificationService service = null) => HasRareName
+		? TextExtensions.JoinWords(RareName, IdentityTail(service))
+		: TextExtensions.JoinWords(LeadWord, baseName, NameTail(service));
 
-	/// <summary>The name while attributes are hidden: the quality word, base name and identity tail, e.g. "Magic Broadsword".</summary>
-	public string ComposeUnidentifiedName(string baseName, IdentificationService service = null) =>
-		TextExtensions.JoinWords(QualityWord.UpperFirst(), baseName, IdentityTail(service));
+	/// <summary>
+	/// What the item is, as the line under a Rare's own name shows it: the base name with its identity ("Longsword",
+	/// "Wand of Fireball", "Ring of Strength +3").
+	/// </summary>
+	public string ComposeBaseLine(string baseName, IdentificationService service = null) =>
+		TextExtensions.JoinWords(baseName, BaseTail(service));
 
 	/// <summary>The word before the base name: the first prefix for Magic and Rare, else the Poor or Superior adjective.</summary>
 	protected string LeadWord => Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Prefix) : QualityAdjective.UpperFirst();
@@ -259,7 +341,10 @@ public partial class EquipableItem : BuffedItem, ICursable
 	/// Rare.
 	/// </summary>
 	protected virtual string NameTail(IdentificationService service) =>
-		IdentityTail(service) ?? (Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Suffix) : null);
+		BaseTail(service) ?? (Quality >= ItemQuality.Magic ? FirstAffixName(AffixKind.Suffix) : null);
+
+	/// <summary>The words after the base name that tell what the item is: its identity tail, or jewelry's value.</summary>
+	protected virtual string BaseTail(IdentificationService service) => IdentityTail(service);
 
 	/// <summary>
 	/// Words after the base name that belong to the item's base identity, such as a spell weapon's spell, as far as
@@ -269,8 +354,11 @@ public partial class EquipableItem : BuffedItem, ICursable
 	protected virtual string IdentityTail(IdentificationService service) => null;
 
 	/// <summary>The name fragment of the first rolled affix of <paramref name="kind"/>, or null.</summary>
-	protected string FirstAffixName(AffixKind kind) =>
-		Affixes?.FirstOrDefault(affix => affix?.Kind == kind && !string.IsNullOrEmpty(affix.NameFragment))?.NameFragment;
+	protected string FirstAffixName(AffixKind kind) => FirstAffix(kind)?.NameFragment;
+
+	/// <summary>The first rolled affix of <paramref name="kind"/> with a name, which the item's name carries; null if none.</summary>
+	private RolledAffix FirstAffix(AffixKind kind) =>
+		Affixes?.FirstOrDefault(affix => affix?.Kind == kind && !string.IsNullOrEmpty(affix.NameFragment));
 
 	/// <summary>Scales an authored whole value, keeping a nonzero result at least 1 in magnitude.</summary>
 	protected float ScaleWhole(float value) => Scale(value, 1f);

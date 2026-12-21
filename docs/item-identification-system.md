@@ -57,36 +57,40 @@ Potions follow Rogue and NetHack. Effects map onto the [effect list](stats-and-i
 | Blindness | vision closes to a circle around the hero | `StateEffect` Blinded + `blinded` (blindness screen effect) |
 | Confusion | movement staggers off course; faint poison overlay | `StateEffect` Confused + `confused` (`ConfusionComponent`) |
 | Mind Vision | every monster on the floor shows through walls and fog and on the floor map, for 45, 90 or 180 s by size | `StateEffect` MindVision + `mind_vision` |
-| Detect Magic | shows which gear and crystals are cursed and names the spells of crystals, wands and staves, the hero's own only (small), also within 30 m (medium) or on the whole floor (large); magic gear glows with its element | `DetectMagicEffect` |
+| Detect Magic | shows which gear and crystals are cursed, names the spells of crystals, wands and staves and the unknown properties of Rare gear, the hero's own only (small), also within 30 m (medium) or on the whole floor (large) | `DetectMagicEffect` |
 | Stone Skin | resists fire, earth, air and water by 20%, 30% or 40% by size for 60 s | `StatChange` of the four resistances + `stone_skin` |
 
 Good and bad outcomes sharing the same disguise pool is what creates the risk and reward of drinking an unknown potion. Not yet in the catalog: Raise Level (leveling exists, the potion does not), Hallucination (fake monsters), and See Invisible and Levitation, each of which needs its system first.
 
-**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its penalty and aura) or Uncursed, and the spell of every crystal, wand and staff among them, learned for the run as socketing or wielding would teach it. Nothing else: affixes and the types of potions, scrolls and jewelry stay hidden, so the scroll of identify remains the way to read one item whole, while the potion reads many items at once. What it reveals stays known; it is never timed. Magic and Rare gear it reaches is marked `MagicSensed`, except for jewelry whose glow would hint at its type. The first qualifying affix sets the glow: the element of a resistance or an elemental damage bonus, or arcane for Intelligence and mana (`SensedMagicAuraRule`). The quality is never secret, so only the color adds knowledge.
+**Detect Magic** reveals the curse status of every weapon, armor, jewel and crystal it reaches, as Cursed (with its penalty and aura) or Uncursed, and the spell of every crystal, wand and staff among them, learned for the run as socketing or wielding would teach it. Magic and Rare gear it reaches is marked `MagicSensed`: every property shows its name, so a Rare's "Unknown property" lines become "+? Fire Damage". Nothing else: affix numbers and the types of potions, scrolls and jewelry stay hidden, so the scroll of identify remains the way to read one item whole, while the potion reads many items at once. Mostly it finds curses. What it reveals stays known; it is never timed, and it lights no aura of its own.
 
 ## Per-item knowledge
 
 Type knowledge is per run; attribute and curse knowledge belong to each equipment or crystal instance, and both are saved with the item:
-- `EquipableItem.AttributesKnown` is false for Magic and Rare items when they drop. It is true for every other quality, for definitions and for fixed creation.
+- An affix's **name** is public: a Magic item drops as "Vicious Broadsword of the Ox", on the floor too, and a Rare, which goes by a name of its own ("Gloom Fang"), lists two of its affixes by name, the first prefix and the first suffix. Its other affixes read "Unknown property" until Detect Magic names them (`EquipableItem.IsNamed`).
+- An affix's **numbers** are not. `EquipableItem.AttributesKnown` is false for Magic and Rare items when they drop, and their named properties read "+? Strength". It is true for every other quality, for definitions and for fixed creation. The item's own damage, armor and handling are always public.
 - `CurseStatusKnown` is false for every rolled item, crystals included (`ICursable`, shared by `EquipableItem` and `SpellCrystal`). See [curses](stats-and-itemization.md#equipment-quality-affixes-and-enchantment).
 
 | Learned by | Type (run-wide) | This item's attributes | Curse status |
 | --- | --- | --- | --- |
 | Consuming a potion or scroll | ✓ | – | – |
-| Wearing equipment | ✓ (a wand's spell too) | ✓ | ✓ |
+| Equipping | ✓ (a wand's spell too) | – | ✓ |
+| Using it (about a floor of fighting) | – | ✓ | – |
 | Socketing a crystal | ✓ (its spell) | – | ✓ (a curse passes to the weapon) |
 | Trying to remove a worn cursed item | – | – | ✓ (cursed) |
 | Scroll of Identify | ✓ | ✓ | ✓ |
 | Scroll of Enchantment | – | ✓ | ✓ (lifted) |
 | Scroll of Remove Curse | – | – | ✓ (lifted) |
-| Potion of Detect Magic | ✓ (spells only) | – (an element glow) | ✓ |
+| Potion of Detect Magic | ✓ (spells only) | – (names unknown properties) | ✓ |
 | Buying from a shop | – | ✓ | ✓ (uncursed) |
 
-Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealCurseStatus()`, `RevealAll()` (equipping, the scroll of identify, shop stock) and `LiftCurse()` (Enchant and Remove Curse). Each emits the item's own `Changed`, which `ItemSlotPanel` follows to relabel just that slot.
+Each `EquipableItem` owns what is known about it: `RevealAttributes()`, `RevealCurseStatus()` (equipping), `RevealAll()` (the scroll of identify, shop stock) and `LiftCurse()` (Enchant and Remove Curse). Each emits the item's own `Changed`, which `ItemSlotPanel` follows to relabel just that slot.
+
+**Learning by use.** Worn gear with hidden numbers learns them (`EquipableItem.Familiarity`, saved, 0 to 1; `Learn`): a weapon from the hits it lands, armor and shields from the blows that reach their wearer, jewelry from time worn (`LearnsBy`). `GearFamiliarityComponent` on the player counts them, and `familiarity_profile.tres` sets how many make a lesson (40 hits, 12 blows, 4 minutes: about one floor of fighting). The tooltip says how ("Land hits with it to learn its numbers · 25%"), and the log says when ("You know your Vicious Broadsword well now", `SignalBus.ItemAttributesLearned`). The hidden numbers count from the moment the item is worn; the run menu's stat sheet only leaves them out of the values it shows and marks each readout they touch "(+?)" (`PlayerStats.KnownView`).
 
 `ItemIdentity` gates every UI surface that could leak hidden knowledge:
 - `IsTypeKnown(item)` hides a jewelry, potion or scroll type behind its disguise.
-- `AreStatsKnown(item)` additionally needs the item's own attributes, which unidentified Magic and Rare items hide along with their affixes and rolled value. It gates `ItemDetailsView`'s stat lines, which show "Unidentified" instead. The name is then just the quality word and base name: "Magic Broadsword", or "Magic Ring of Strength" once another ring revealed the type.
+- `AreStatsKnown(item)` additionally needs the item's own numbers. Without them `ItemDetailsView` shows the base lines and each named affix with "?" for its value; a Rare's unnamed affixes read "Unknown property". Names never wait on numbers: a known type always shows its full name, prefix and suffix included.
 - `IsSpellKnown(item)` hides a crystal's, wand's or staff's spell: its tooltip lines, badge and name read only the element until the spell is known.
 - `IsFullyIdentified(item)` also needs the spell and the curse status. It is what makes an item a valid target for the scroll of identify.
 
@@ -108,4 +112,4 @@ Scroll effects like identify, enchant, teleport or summon aren't on the effect l
 
 `IdentifiableEquipableItem : EquipableItem, IIdentifiable` (`scenes/items/IdentifiableEquipableItem.cs`) is the ring and amulet base. It duplicates `IdentifiableItem`'s identity exports (the accepted cost of the sibling-branch split) and adds `IntrinsicModifiers`, a plain `StatModifier[]` rather than an effect entry, so two worn instances of the same ring type register their contributions under distinct item-instance sources and reverse independently on unequip. The authored values are the tier's baseline; the item's rolled `MagnitudeScale` scales them and its quality's affixes add to them. There are nine ring types (two worn at once) and seven amulet types (one neck slot), listed in the [catalog](item-catalog.md#jewelry-16-types-68-definitions); amulets give more per piece than rings for that reason. World models come from the run appearance.
 
-Wearing jewelry identifies its type, attributes and curse status for free, as consuming identifies a potion.
+Wearing jewelry identifies its type and curse status for free, as consuming identifies a potion; its affix numbers, like any gear's, come from wearing it a while.

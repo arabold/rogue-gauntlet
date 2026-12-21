@@ -55,6 +55,7 @@ public class LootRollerEnchantTest
 		AssertInt((int)ring.Quality).IsEqual((int)ItemQuality.Rare);
 		AssertInt(ring.Affixes.Count).IsEqual(ladder.Level(ItemQuality.Rare).MaxAffixes);
 		AssertBool(LootRoller.CanEnchant(ring, ladder)).IsFalse();
+		AssertBool(ring.HasRareName).IsTrue();
 	}
 
 	[TestCase]

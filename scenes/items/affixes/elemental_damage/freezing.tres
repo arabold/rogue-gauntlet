@@ -8,12 +8,13 @@
 script = ExtResource("2_range")
 Stat = 20
 MinValue = 0.1
-MaxValue = 0.18
+MaxValue = 0.14
 metadata/_custom_type_script = ExtResource("2_range")
 
 [sub_resource type="Resource" id="placement"]
 script = ExtResource("placement_profile")
 FromTier = 2
+FromFloor = 1
 
 [resource]
 script = ExtResource("1_affix")
