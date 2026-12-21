@@ -127,7 +127,8 @@
       "range": [
         0.5,
         0.85
-      ]
+      ],
+      "kind": "iron_cast"
     },
     "recess_side": {
       "swatch": "kaykit_01",

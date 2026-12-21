@@ -1,27 +1,27 @@
 using Godot;
-using System.Collections.Generic;
-using System.Linq;
 
 /// <summary>
-/// Applies authored surface finishes to private mesh-library copies before dungeon generation and to mesh-library
-/// visuals emitted at runtime (such as sunken pool props and staged harness rooms). Geometry, tile IDs, collision and
-/// source materials stay intact; metal, deliberate gloss and custom shaders retain their authored finish. Tiles a
-/// profile's surface shader can draw get it while the world's <see cref="EnvironmentalEffect.SurfaceDetail"/> is on, and
-/// the realm's <see cref="Wetness"/>.
-/// Props built as their own scenes (chests, doors, stairs) join by the same two signs as tiles: a mesh node named like
-/// a profile's family and colored from that profile's atlas is finished when it enters the world, whenever that is.
-/// A tool script only because the tool <see cref="MapGenerator"/> exports it; it finishes nothing in the editor, so
-/// the edited scene keeps its authored mesh libraries.
+/// Finishes a world's environment by the material kinds baked into its meshes (<see cref="MaterialKindProfile"/>): the
+/// tiles of its mesh libraries where they are, and environment props as they enter the world, by surface overrides.
+/// No mesh is copied, and geometry, tile IDs, collision and the files on disk stay as authored; the tiles draw as
+/// authored again once the last finished world has left (<see cref="SurfaceFinishMaterials"/>). A surface is finished
+/// because it carries kinds and the surface shader can draw its material; it is drawn by <see cref="Kinds"/>' surface
+/// while the world's <see cref="EnvironmentalEffect.SurfaceDetail"/> is on, wet as the realm's <see cref="Wetness"/>.
+/// Kinds also ride on weapons, armor and monsters, so a mesh node joins only as environment (<see cref="Decides"/>).
+/// A tool script only because the tool <see cref="MapGenerator"/> exports it; it finishes nothing in the editor.
 /// </summary>
 [Tool]
 [GlobalClass]
 public partial class DungeonSurfaceFinish : Node
 {
+	/// <summary>Props group their environment meshes under a node of this group, the mimic's disguise inside its actor too.</summary>
+	private static readonly StringName PropGroup = "prop";
+
 	[Export] public GridMap[] GridMaps { get; set; } = [];
-	/// <summary>Optional mesh libraries to index for <see cref="Apply"/> when no static GridMap references them.</summary>
+	/// <summary>Mesh libraries to finish that none of <see cref="GridMaps"/> draws, such as one a room is built from later.</summary>
 	[Export] public MeshLibrary[] Libraries { get; set; } = [];
-	/// <summary>The first matching profile wins, so specific finishes precede the stone baseline.</summary>
-	[Export] public SurfaceFinishProfile[] Profiles { get; set; } = [];
+	/// <summary>The look of every material kind and the surfaces that draw them.</summary>
+	[Export] public MaterialKindProfile Kinds { get; set; }
 
 	/// <summary>How wet the world is, from dry (0) to soaked (1); the generator sets its realm's.</summary>
 	[Export(PropertyHint.Range, "0,1,0.05")]
@@ -31,13 +31,13 @@ public partial class DungeonSurfaceFinish : Node
 		set
 		{
 			field = value;
-			foreach (var finish in _surfaces.Values) (finish.Detailed as SurfaceFinishMaterial)?.SetWetness(value);
+			if (_finish != null) _finish.Wetness = value;
 		}
 	} = .35f;
 
 	/// <summary>
-	/// Whether tiles are drawn by their profile's surface shader. Off, they are plain standard materials with the
-	/// profile's roughness and specular, the cheapest a dungeon draws. Follows the world's
+	/// Whether surfaces are drawn by their kinds. Off, they draw plain, under the profile's one
+	/// <see cref="MaterialKindProfile.PlainRoughness"/> and specular, the cheapest a dungeon draws. Follows the world's
 	/// <see cref="EnvironmentalEffect.SurfaceDetail"/> switch where there is one.
 	/// </summary>
 	[Export]
@@ -46,30 +46,30 @@ public partial class DungeonSurfaceFinish : Node
 		get;
 		set
 		{
-			if (field == value) return;
 			field = value;
-			// The finished meshes are shared, so every tile and prop drawing one follows at once.
-			foreach (var slot in _slots) slot.Mesh.SurfaceSetMaterial(slot.Surface, value ? slot.Finish.Detailed : slot.Finish.Plain);
+			if (_finish != null) _finish.Detailed = value;
 		}
 	} = true;
 
-	/// <summary>A surface's two looks; the same material twice where no surface shader draws it.</summary>
-	private readonly record struct Finish(Material Plain, Material Detailed);
-
-	private readonly Dictionary<(Mesh, SurfaceFinishProfile), Mesh> _meshes = [];
-	private readonly Dictionary<(BaseMaterial3D, SurfaceFinishProfile), Finish> _materials = [];
-	// Tiles ship one material copy each; those that look alike (color and authored gloss) share one finish.
-	private readonly Dictionary<(Color, float, SurfaceFinishProfile), Finish> _surfaces = [];
-	private readonly List<(Mesh Mesh, int Surface, Finish Finish)> _slots = [];
+	private SurfaceFinishMaterials _finish;
 	private WorldLighting _lighting;
 	private Node _world;
-	private readonly Dictionary<MeshLibrary, MeshLibrary> _libraries = [];
-	private readonly Dictionary<Mesh, Mesh> _meshBySource = [];
-	private readonly HashSet<Mesh> _finished = [];
+
+	public override void _EnterTree()
+	{
+		// Back in the tree after leaving it, where `_Ready` does not run again.
+		if (IsNodeReady()) Claim();
+	}
 
 	public override void _Ready()
 	{
 		if (Engine.IsEditorHint()) return;
+		if (Kinds?.Surface?.Shader == null || Kinds.PlainSurface == null)
+		{
+			GD.PushError($"{Name}: assign Kinds with its Surface and PlainSurface; the dungeon stays unfinished.");
+			return;
+		}
+		Claim();
 		_lighting = this.GetAncestorOrNull<ILitWorld>()?.Lighting;
 		if (_lighting != null)
 		{
@@ -79,6 +79,30 @@ public partial class DungeonSurfaceFinish : Node
 		// Props also arrive after generation, such as the chest a mimic hides as, and must look like the rest.
 		_world = this.GetAncestorOrNull<ILitWorld>() as Node;
 		if (_world != null) this.SubscribeUntilExit(GetTree(), tree => tree.NodeAdded += OnNodeAdded, tree => tree.NodeAdded -= OnNodeAdded);
+	}
+
+	public override void _ExitTree()
+	{
+		_finish?.Release();
+		_finish = null;
+	}
+
+	/// <summary>
+	/// Finishes every <see cref="GridMap"/> library and environment mesh under <paramref name="root"/>, so props placed
+	/// during generation match the tiles.
+	/// </summary>
+	public void Apply(Node root)
+	{
+		if (root == null || _finish == null) return;
+		ApplyRecursive(root, IsEnvironment(root));
+	}
+
+	private void Claim()
+	{
+		if (Engine.IsEditorHint() || _finish != null || Kinds?.Surface?.Shader == null || Kinds.PlainSurface == null) return;
+		_finish = SurfaceFinishMaterials.Claim(Kinds);
+		_finish.Wetness = Wetness;
+		_finish.Detailed = Detailed;
 		foreach (var grid in GridMaps)
 		{
 			if (grid?.MeshLibrary == null)
@@ -86,141 +110,66 @@ public partial class DungeonSurfaceFinish : Node
 				GD.PushError($"{Name}: assign each GridMap and its mesh library.");
 				continue;
 			}
-			grid.MeshLibrary = FinishLibrary(grid.MeshLibrary);
+			_finish.Wear(grid.MeshLibrary);
 		}
 		foreach (var library in Libraries)
 		{
-			if (library != null) FinishLibrary(library);
+			if (library != null) _finish.Wear(library);
 		}
 	}
 
-	/// <summary>
-	/// Swaps every <see cref="GridMap"/> library and mesh-library <see cref="MeshInstance3D"/> under
-	/// <paramref name="root"/> to its cached finished copy so runtime props match GridMap surfaces.
-	/// </summary>
-	public void Apply(Node root)
+	private void ApplyRecursive(Node node, bool environment)
 	{
-		if (root == null) return;
-		ApplyRecursive(root);
-	}
-
-	private void ApplyRecursive(Node node)
-	{
-		if (node is GridMap { MeshLibrary: not null } grid)
+		environment = Decides(node) ?? environment;
+		if (node is GridMap { MeshLibrary: { } library })
 		{
-			grid.MeshLibrary = FinishLibrary(grid.MeshLibrary);
+			_finish.Wear(library);
 		}
-		else if (node is MeshInstance3D { Mesh: not null } instance)
+		else if (environment && node is MeshInstance3D { Mesh: { } mesh } instance)
 		{
-			FinishInstance(instance);
+			_finish.Dress(instance, mesh);
 		}
-		else if (node is MultiMeshInstance3D { Multimesh.Mesh: not null } multi && _meshBySource.TryGetValue(multi.Multimesh.Mesh, out var finishedMulti))
+		else if (environment && node is MultiMeshInstance3D { Multimesh.Mesh: { } shared })
 		{
-			multi.Multimesh.Mesh = finishedMulti;
+			_finish.Wear(shared);
 		}
-		foreach (Node child in node.GetChildren()) ApplyRecursive(child);
+		foreach (Node child in node.GetChildren()) ApplyRecursive(child, environment);
 	}
 
 	private void ApplyEffects() => Detailed = _lighting.IsEffectEnabled(EnvironmentalEffect.SurfaceDetail);
 
+	/// <summary>Runs for every node that enters the tree, in play too, so it leaves on the cheapest test first.</summary>
 	private void OnNodeAdded(Node node)
 	{
-		if (node is MeshInstance3D { Mesh: not null } instance && _world.IsAncestorOf(instance)) FinishInstance(instance);
+		if (node is not MeshInstance3D { Mesh: { } mesh } instance) return;
+		// A mesh with nothing to finish, or finished where it is, leaves its nodes as they are wherever they hang.
+		if (_finish == null || _finish.IsSettled(mesh)) return;
+		if (IsEnvironment(instance) && _world.IsAncestorOf(instance)) _finish.Dress(instance, mesh);
 	}
 
 	/// <summary>
-	/// Gives a mesh node its finished mesh: a mesh-library mesh its library's, a scene prop's one by the node's name.
-	/// Other meshes are left alone, and so is a prop no surface shader would draw.
+	/// Whether <paramref name="node"/> is part of the environment: the nearest node above it that
+	/// <see cref="Decides"/> does, and with none it belongs to the world itself.
 	/// </summary>
-	private void FinishInstance(MeshInstance3D instance)
+	private bool IsEnvironment(Node node)
 	{
-		Mesh source = instance.Mesh;
-		if (_finished.Contains(source)) return;
-		if (!_meshBySource.TryGetValue(source, out var mesh))
+		for (; node != null && node != _world; node = node.GetParent())
 		{
-			string name = instance.Name;
-			var profile = Profiles.FirstOrDefault(profile => profile?.Matches(name) == true);
-			if (profile == null || !DrawsOnAtlas(source, profile)) return;
-			mesh = FinishMesh(source, profile);
-			_meshBySource.Add(source, mesh);
+			if (Decides(node) is { } environment) return environment;
 		}
-		instance.Mesh = mesh;
+		return true;
 	}
 
-	private static bool DrawsOnAtlas(Mesh mesh, SurfaceFinishProfile profile)
+	/// <summary>
+	/// What <paramref name="node"/> settles for the meshes under it, if anything. Not environment: an actor, a skinned
+	/// body (heroes, monsters, the shopkeeper), an item or coins lying in the world, a pooled effect or projectile, or
+	/// a sub-viewport of its own (item icons in a harness's interface), whose meshes may carry kinds too. Environment:
+	/// a prop, also inside an actor (the mimic's disguise). A lying item is in the prop group as a pointer target and
+	/// stays an item.
+	/// </summary>
+	private static bool? Decides(Node node)
 	{
-		if (profile.Surface?.Shader == null) return false;
-		for (int surface = 0; surface < mesh.GetSurfaceCount(); surface++)
-		{
-			if (mesh.SurfaceGetMaterial(surface) is BaseMaterial3D material && material.AlbedoTexture == profile.Atlas
-				&& SurfaceFinishMaterial.Supports(material)) return true;
-		}
-		return false;
-	}
-
-	private Finish FinishOf(BaseMaterial3D material, SurfaceFinishProfile profile)
-	{
-		if (profile.Surface?.Shader == null || material.AlbedoTexture != profile.Atlas || !SurfaceFinishMaterial.Supports(material))
-		{
-			var only = Plain(material, profile);
-			return new Finish(only, only);
-		}
-		var key = (material.AlbedoColor, material.Roughness, profile);
-		if (!_surfaces.TryGetValue(key, out var finish))
-		{
-			var surface = SurfaceFinishMaterial.Create(material, profile);
-			surface.SetWetness(Wetness);
-			finish = new Finish(Plain(material, profile), surface);
-			_surfaces.Add(key, finish);
-		}
-		return finish;
-	}
-
-	private static BaseMaterial3D Plain(BaseMaterial3D material, SurfaceFinishProfile profile)
-	{
-		var plain = (BaseMaterial3D)material.Duplicate();
-		plain.Roughness = profile.Roughness;
-		plain.MetallicSpecular = profile.Specular;
-		return plain;
-	}
-
-	private MeshLibrary FinishLibrary(MeshLibrary sourceLibrary)
-	{
-		if (_libraries.TryGetValue(sourceLibrary, out var cached)) return cached;
-		var library = (MeshLibrary)sourceLibrary.Duplicate();
-		foreach (int id in library.GetItemList())
-		{
-			var profile = Profiles.FirstOrDefault(profile => profile?.Matches(library.GetItemName(id)) == true);
-			var source = library.GetItemMesh(id);
-			if (profile == null || source == null) continue;
-			var mesh = FinishMesh(source, profile);
-			_meshBySource.TryAdd(source, mesh);
-			library.SetItemMesh(id, mesh);
-		}
-		_libraries.Add(sourceLibrary, library);
-		_libraries.TryAdd(library, library);
-		return library;
-	}
-
-	/// <summary>A private copy of <paramref name="source"/> wearing <paramref name="profile"/>'s finishes.</summary>
-	private Mesh FinishMesh(Mesh source, SurfaceFinishProfile profile)
-	{
-		if (_meshes.TryGetValue((source, profile), out var mesh)) return mesh;
-		mesh = (Mesh)source.Duplicate();
-		for (int surface = 0; surface < source.GetSurfaceCount(); surface++)
-		{
-			if (source.SurfaceGetMaterial(surface) is not BaseMaterial3D material
-				|| material.Metallic > 0 || material.Roughness < .25f) continue;
-			if (!_materials.TryGetValue((material, profile), out var finish))
-			{
-				finish = FinishOf(material, profile);
-				_materials.Add((material, profile), finish);
-			}
-			mesh.SurfaceSetMaterial(surface, Detailed ? finish.Detailed : finish.Plain);
-			if (finish.Plain != finish.Detailed) _slots.Add((mesh, surface, finish));
-		}
-		_meshes.Add((source, profile), mesh);
-		_finished.Add(mesh);
-		return mesh;
+		if (node is CharacterBody3D or Skeleton3D or LootableItem or CoinStack or IPooledNode or SubViewport) return false;
+		return node.IsInGroup(PropGroup) ? true : null;
 	}
 }

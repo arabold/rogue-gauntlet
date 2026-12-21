@@ -1,8 +1,8 @@
 {
   "key": "dungeon/wall_cave_ore",
-  "inputs": "2898095e97ed0825ea3af6e47402a9da104a20d73be6134f2a8872a0628d0491",
+  "inputs": "6accc216bff42d8387f985983d370040c632e8c3d8049d341bd9661d20e21258",
   "files": {
-    "lineup.png": "49319451d08ee5d77162be6988da34bcc68bd2a4f3334a17949ef849933872e7"
+    "lineup.png": "69d0a47e73c96e38760207a7ebddbe9be48ca852b1a766816c82740b3c29c435"
   },
   "metadata": {
     "recipe": {
@@ -10,6 +10,7 @@
       "name": "Ore-vein cave wall",
       "concept": "Mine rock walls sharing wall_cave's timber seam posts, inlaid with glinting gold-pyrite ore seams, dark fractured pockets, iron mining wedges and a leaning shore prop.",
       "reference": "wall_cave.reference.png",
+      "palette": "dungeon",
       "kind": "wall",
       "style": "cave",
       "design": {
@@ -63,81 +64,6 @@
           57
         ]
       },
-      "materials": {
-        "rock": {
-          "crease": 18,
-          "ramp": [
-            [
-              131,
-              114,
-              101
-            ],
-            [
-              83,
-              71,
-              65
-            ]
-          ]
-        },
-        "rock_light": {
-          "crease": 18,
-          "ramp": [
-            [
-              140,
-              122,
-              108
-            ],
-            [
-              90,
-              77,
-              70
-            ]
-          ]
-        },
-        "rock_dark": {
-          "crease": 18,
-          "ramp": [
-            [
-              112,
-              97,
-              88
-            ],
-            [
-              70,
-              60,
-              55
-            ]
-          ]
-        },
-        "wood": {
-          "crease": 30
-        },
-        "wood_cut": {
-          "crease": 30
-        },
-        "iron": {
-          "metallic": 0.4,
-          "roughness": 0.55,
-          "crease": 30
-        },
-        "ore_gold": {
-          "metallic": 0.35,
-          "roughness": 0.45,
-          "crease": 18,
-          "ramp": [
-            [
-              251,
-              231,
-              129
-            ],
-            [
-              233,
-              81,
-              41
-            ]
-          ]
-        }
-      },
       "pieces": {
         "wall": [
           "A",
@@ -152,6 +78,77 @@
       },
       "export": {
         "folder": "res://assets/custom-tiles/dungeon"
+      },
+      "materials": {
+        "rock": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.2,
+            0.8
+          ],
+          "crease": 18
+        },
+        "rock_light": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.05,
+            0.55
+          ],
+          "crease": 18
+        },
+        "rock_dark": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.55,
+            0.96
+          ],
+          "crease": 18
+        },
+        "wood": {
+          "swatch": "kaykit_04",
+          "range": [
+            0.45,
+            0.85
+          ],
+          "crease": 30
+        },
+        "wood_cut": {
+          "swatch": "kaykit_07",
+          "range": [
+            0.65,
+            0.96
+          ],
+          "crease": 30
+        },
+        "iron": {
+          "swatch": "kaykit_00",
+          "range": [
+            0.2,
+            0.6
+          ],
+          "metallic": 0.4,
+          "roughness": 0.55,
+          "crease": 30
+        },
+        "ore_gold": {
+          "swatch": "kaykit_25",
+          "range": [
+            0.3,
+            0.75
+          ],
+          "metallic": 0.35,
+          "roughness": 0.45,
+          "crease": 18,
+          "kind": "gold"
+        },
+        "footing": {
+          "swatch": "kaykit_01",
+          "range": [
+            0.3,
+            0.7
+          ],
+          "kind": "stone"
+        }
       }
     },
     "report": {
@@ -243,9 +240,9 @@
       "errors": []
     },
     "models": {
-      "wall_cave_ore_A.glb": "6d3b4291fc18c0036f063b10fd599e9b289f9bd7a2e5e6628d1da13608753000",
-      "wall_cave_ore_B.glb": "574533de700c851ccf891d94bec165e8de722083e06ea7c4801d606368ca1acd",
-      "wall_cave_ore_half_A.glb": "0dc9d7761462c0a5df746a86bdde2ae2f3a1fa2b8a6a297bcf0de311f5ef03d5"
+      "wall_cave_ore_A.glb": "0dd17d20e51508933a439c3baeb87166d021fcf286d70942ef0182938c767e69",
+      "wall_cave_ore_B.glb": "543016d072f9848411240c6acaddf9e846ef79ab3184adb434435288de3d4743",
+      "wall_cave_ore_half_A.glb": "52c24378c5636cd88418e1f0e7e96ebedafa7a9c4734f03554200ef37e69935a"
     }
   }
 }

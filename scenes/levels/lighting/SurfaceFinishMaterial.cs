@@ -1,19 +1,17 @@
 using Godot;
 
 /// <summary>
-/// A tile's or prop's authored <see cref="BaseMaterial3D"/> drawn by a <see cref="SurfaceFinishProfile.Surface"/> shader: the same
-/// atlas color, with each swatch's material response and the world-anchored relief. Effects that fade or restyle a
-/// tile go through <see cref="SourceOf"/> and work on the authored material.
+/// A tile's or prop's authored <see cref="BaseMaterial3D"/> drawn as a dungeon surface: the same color, with each
+/// face's material response, from the kind baked into it, and the world-anchored relief; or plain and matte where
+/// its world draws without surface detail (<see cref="SurfaceFinishMaterials"/> picks the shader, and the material
+/// holds both shaders' values). Effects that fade or restyle a tile go through <see cref="SourceOf"/> and work on the
+/// authored material.
 /// </summary>
 public partial class SurfaceFinishMaterial : ShaderMaterial
 {
-	/// <summary>Swatches the surface shader's table holds.</summary>
-	public const int MaxSwatches = 32;
-	private static readonly StringName AlbedoTexture = "albedo_texture", Albedo = "albedo", Specular = "specular",
-		AtlasGrid = "atlas_grid", Swatches = "swatches", SwatchDetail = "swatch_detail", Wetness = "wetness",
-		Polish = "polish";
-	/// <summary>The roughness tiles are imported with, and the gloss below which a tile keeps its own material.</summary>
-	private const float MatteRoughness = .85f, GlossRoughness = .25f;
+	private static readonly StringName AlbedoTexture = "albedo_texture", Albedo = "albedo", Wetness = "wetness",
+		Kinds = "kinds", KindDetail = "kind_detail", PlainRoughness = "plain_roughness", PlainMetallic = "plain_metallic",
+		PlainSpecular = "plain_specular";
 
 	/// <summary>An authored material this one renders: tiles that look alike share one surface. Never modified.</summary>
 	[Export] public BaseMaterial3D Source { get; set; }
@@ -22,8 +20,8 @@ public partial class SurfaceFinishMaterial : ShaderMaterial
 	public static Material SourceOf(Material material) => material is SurfaceFinishMaterial finished ? finished.Source : material;
 
 	/// <summary>
-	/// What the surface shaders reproduce: an opaque, textured, back-culled color. Anything else keeps its authored
-	/// material and takes the profile's roughness and specular alone.
+	/// What the surface shader reproduces: an opaque, textured, back-culled color. Anything else (glass, flames, glowing
+	/// crystals) keeps its authored material.
 	/// </summary>
 	public static bool Supports(BaseMaterial3D source) =>
 		source.ShadingMode == BaseMaterial3D.ShadingModeEnum.PerPixel
@@ -35,30 +33,29 @@ public partial class SurfaceFinishMaterial : ShaderMaterial
 		&& !source.Uv1Triplanar && source.Uv1Scale == Vector3.One && source.Uv1Offset == Vector3.Zero && source.NextPass == null;
 
 	/// <summary>
-	/// How polished <paramref name="source"/> was authored, from matte (0) to gloss (1): a tile smoother than the
-	/// imported matte, such as a crystal or a checkered floor, was made so on purpose and keeps its sheen.
+	/// A private copy of <paramref name="kinds"/>' surface showing <paramref name="source"/>'s color, finished by the
+	/// material kind baked into each face. Faces of no kind keep the source's own roughness and metal, and so does the
+	/// metal of the plain surface.
 	/// </summary>
-	public static float AuthoredPolish(BaseMaterial3D source) =>
-		Mathf.Clamp(Mathf.InverseLerp(MatteRoughness, GlossRoughness, source.Roughness), 0f, 1f);
-
-	/// <summary>A private copy of <paramref name="profile"/>'s surface showing <paramref name="source"/>'s color.</summary>
-	public static SurfaceFinishMaterial Create(BaseMaterial3D source, SurfaceFinishProfile profile)
+	public static SurfaceFinishMaterial Create(BaseMaterial3D source, MaterialKindProfile kinds)
 	{
-		ShaderMaterial template = profile.Surface;
+		ShaderMaterial template = kinds.Surface;
 		var material = new SurfaceFinishMaterial { Shader = template.Shader, Source = source, RenderPriority = source.RenderPriority };
 		foreach (var uniform in template.Shader.GetShaderUniformList())
 		{
 			StringName name = uniform.AsGodotDictionary()["name"].AsStringName();
-			material.SetShaderParameter(name, template.GetShaderParameter(name));
+			Variant value = template.GetShaderParameter(name);
+			if (value.VariantType != Variant.Type.Nil) material.SetShaderParameter(name, value);
 		}
 		material.SetShaderParameter(AlbedoTexture, source.AlbedoTexture);
 		material.SetShaderParameter(Albedo, source.AlbedoColor);
-		material.SetShaderParameter(Specular, profile.Specular);
-		material.SetShaderParameter(AtlasGrid, profile.AtlasGrid);
-		material.SetShaderParameter(Polish, AuthoredPolish(source));
-		var (response, detail) = profile.SwatchTables();
-		material.SetShaderParameter(Swatches, response);
-		material.SetShaderParameter(SwatchDetail, detail);
+		var (response, detail) = kinds.Tables();
+		response[(int)MaterialKind.None] = new Vector4(0, source.Roughness, source.Metallic, 0);
+		material.SetShaderParameter(Kinds, response);
+		material.SetShaderParameter(KindDetail, detail);
+		material.SetShaderParameter(PlainRoughness, kinds.PlainRoughness);
+		material.SetShaderParameter(PlainMetallic, source.Metallic);
+		material.SetShaderParameter(PlainSpecular, kinds.PlainSpecular);
 		return material;
 	}
 

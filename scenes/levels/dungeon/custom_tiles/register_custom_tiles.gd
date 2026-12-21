@@ -316,8 +316,8 @@ func _is_pool(name: String) -> bool:
 
 
 ## The studio exports liquids as a translucent stand-in; the game draws them with the water, lake or lava shader.
-## Opaque rock/dirt banks keep their authored recipe materials; runtime matte stone finishes are applied uniformly by
-## `DungeonSurfaceFinish` in both generated floors and harnesses.
+## Opaque rock/dirt banks keep their authored recipe materials; `DungeonSurfaceFinish` finishes them by the kinds they
+## carry in both generated floors and harnesses.
 func _draw_water(name: String, mesh: Mesh) -> void:
 	var shader_path := _pool_shader_for(name)
 	if shader_path.is_empty():
@@ -341,9 +341,44 @@ func _extract_mesh(path: String) -> Mesh:
 	return mesh
 
 
-## Headless saves drop the file's UID; restore it so uid:// references to the library keep resolving.
+## Headless saves drop UIDs: the file's own, and those of the imported files it references (the KayKit atlas), which
+## only the editor's importer saver writes. Restore both, so uid:// references to the library keep resolving and a
+## re-run leaves the library's header as it was.
 func _save_keeping_uid(library: MeshLibrary, path: String) -> bool:
 	var uid := ResourceLoader.get_resource_uid(path)
+	var reference_uids := _reference_uids(FileAccess.get_file_as_string(path))
 	if ResourceSaver.save(library, path) != OK:
 		return false
+	if not reference_uids.is_empty() and not _restore_reference_uids(path, reference_uids):
+		return false
 	return uid == ResourceUID.INVALID_ID or ResourceSaver.set_uid(path, uid) == OK
+
+
+## The uid of every external resource a saved text resource names, by path.
+func _reference_uids(text: String) -> Dictionary:
+	var uids := {}
+	var pattern := RegEx.create_from_string("(?m)^\\[ext_resource [^\\n]*?uid=\"([^\"]+)\" path=\"([^\"]+)\"")
+	for found in pattern.search_all(text):
+		uids[found.get_string(2)] = found.get_string(1)
+	return uids
+
+
+## Puts the known uids back on the external resources the saver wrote without one.
+func _restore_reference_uids(path: String, uids: Dictionary) -> bool:
+	var text := FileAccess.get_file_as_string(path)
+	var pattern := RegEx.create_from_string("(?m)^(\\[ext_resource type=\"[^\"]+\") path=\"([^\"]+)\"")
+	var restored := ""
+	var end := 0
+	for found in pattern.search_all(text):
+		var reference := found.get_string(2)
+		if not uids.has(reference):
+			continue
+		restored += text.substr(end, found.get_start() - end) + "%s uid=\"%s\" path=\"%s\"" % [found.get_string(1), uids[reference], reference]
+		end = found.get_end()
+	if end == 0:
+		return true
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(restored + text.substr(end))
+	return true

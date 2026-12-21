@@ -24,7 +24,7 @@ STUDIO_DIR = Path(__file__).resolve().parents[1]
 if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
-from core import kit  # noqa: E402
+from core import kit, material_kinds  # noqa: E402
 from core.export import DUNGEON_GRID, DUNGEON_TEXTURE, matte_roughness, sample_swatch_column  # noqa: E402
 
 ASSETS = STUDIO_DIR.parent / "assets"
@@ -54,6 +54,33 @@ DECOR = {
     "plate": ("kaykit-dungeon-remastered/plate_small.gltf", None, None, .8),
     "crate": ("kaykit-dungeon-remastered/box_small.gltf", None, None, .38),
     "skull": ("kaykit-skeletons/Skeleton_Minion.glb", ("Skeleton_Minion_Head", "Skeleton_Minion_Jaw"), None, .5),
+}
+# What each prefab's slots are made of (`core.material_kinds`), attached when a build loads one: a swatch means different
+# materials in different prefabs (the stone swatch is a keyring's iron and a crate's iron bands, brown is a spellbook's
+# leather and a mug's wood), so each prefab names its own. A face of a slot missing here fails to load.
+MATERIAL_KINDS = {
+    **{book: {cover: "leather", "decor_white": "paper", "decor_metal": "metal_polished"} for book, cover in (
+        ("book_purple", "decor_purpledark"), ("book_black", "decor_black"), ("book_gray", "decor_wooddark"),
+        ("book_teal", "decor_greendark"), ("book_blue", "decor_bluedark"), ("book_open", "decor_greendark"))},
+    # Its red is the bookmark ribbon.
+    "spellbook": {"decor_browndark": "leather", "decor_white": "paper", "decor_metal": "metal_polished",
+                  "decor_red": "cloth"},
+    "mug": {"decor_browndark": "wood", "decor_metal": "metal_polished"},
+    "stones": {"decor_stone": "stone"},
+    # Glass bodies, cork stoppers and a paper label.
+    "bottle_green": {"kaykit_20": "glass", "kaykit_11": "wood", "kaykit_10": "paper"},
+    "bottle_brown": {"kaykit_06": "glass", "kaykit_11": "wood"},
+    "flask_brown": {"kaykit_06": "glass", "kaykit_11": "wood"},
+    "candles": {"kaykit_30": "wax", "kaykit_07": "cloth"},
+    "candle_melted": {"kaykit_30": "wax", "kaykit_07": "cloth"},
+    "candle_lit": {"kaykit_30": "wax", "kaykit_07": "cloth", "kaykit_27": "flame"},
+    "coins": {"kaykit_27": "gold"},
+    "keyring": {"kaykit_01": "iron_band"},
+    # The ring and hook, gold keys and a bronze one.
+    "keyring_hanging": {"kaykit_01": "iron_band", "kaykit_27": "gold", "kaykit_06": "gold"},
+    "plate": {"kaykit_05": "ceramic"},
+    "crate": {"kaykit_01": "iron_band", "kaykit_04": "wood"},
+    "skull": {"kay_skeleton_11": "bone"},
 }
 COMPONENTS = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -218,7 +245,7 @@ def _stored(name):
 
 def load(name, at=(0.0, 0.0, 0.0), yaw=0.0, scale=1.0, tilt=0.0):
     """A colored decor prefab, tipped `tilt` degrees about +z onto its side (resting on its new base),
-    turned `yaw` degrees about +y, scaled and set down at `at`."""
+    turned `yaw` degrees about +y, scaled and set down at `at`. Each face carries its material kind in its slot."""
     v, f, slots, n, uv_t, _ = _stored(name)
     v = v * scale
     if tilt:
@@ -228,7 +255,8 @@ def load(name, at=(0.0, 0.0, 0.0), yaw=0.0, scale=1.0, tilt=0.0):
         v = v - [0, v[:, 1].min(), 0]
     a = np.radians(yaw)
     ry = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
-    return kit.Piece(v @ ry.T + np.asarray(at, float), f, slots, normals=n @ ry.T, uv_t=uv_t)
+    piece = kit.Piece(v @ ry.T + np.asarray(at, float), f, slots, normals=n @ ry.T, uv_t=uv_t)
+    return material_kinds.tagged(piece, MATERIAL_KINDS.get(name, {}), f"Decor prefab {name}")
 
 
 def authored(name):

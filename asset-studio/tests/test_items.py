@@ -1028,6 +1028,9 @@ class ItemWorkflowTest(unittest.TestCase):
         self.assertEqual(pg["images"][0]["uri"], "../../kaykit-dungeon-remastered/dungeon_texture.png")
         # Sampled like KayKit's own props: mipmapped, repeating.
         self.assertEqual(pg["samplers"], [{"magFilter": 9729, "minFilter": 9987}])
+        # The prop the game places carries what its faces are made of; the item does not.
+        self.assertTrue(all("TEXCOORD_1" in p["attributes"] for m in pg["meshes"] for p in m["primitives"]))
+        self.assertFalse(any("TEXCOORD_1" in p["attributes"] for m in g["meshes"] for p in m["primitives"]))
         standalone = self.repo / "standalone_prop.glb"
         world_surface.export(str(standalone), "standalone_prop", kit.bevel_box((0.5, 0.5, 0.5), 0.02, "wood"))
         sg, _ = model.read(standalone)

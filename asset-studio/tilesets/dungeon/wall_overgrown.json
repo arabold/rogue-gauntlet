@@ -129,7 +129,8 @@
       "range": [
         0.55,
         0.95
-      ]
+      ],
+      "kind": "wood"
     },
     "fern": {
       "swatch": "kaykit_20",

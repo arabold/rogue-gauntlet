@@ -1,9 +1,9 @@
 {
   "key": "furnishings/mine_lantern_wall",
-  "inputs": "0e8947e78f69ba3212524c807975aae685834d6c6bc009c3312b78d776f7b15e",
+  "inputs": "307261950878da00b1b6e97d28ad0111da393e444a88065b496c9ea661b2c9e1",
   "files": {
-    "mine_lantern_wall.glb": "689bd5b430c5297d10df8e98c05564e176dac1e7543ddf3f9b4ba827e57a90d2",
-    "lineup.png": "dd9122125602b7d889859e2d30500278825f9f30a2349e343809e89b4bd7f484"
+    "mine_lantern_wall.glb": "b5afc8dac0e64c4384a0b4da1692ea9342739dc1bde6c12a070f3de53cec0145",
+    "lineup.png": "15d78fbd15c4f99d2d39709592caeb9d01c69d64afab6543a55ebc02318338c8"
   },
   "metadata": {
     "report": {

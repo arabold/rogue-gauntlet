@@ -64,7 +64,8 @@
       "range": [
         0.51,
         0.97
-      ]
+      ],
+      "kind": "rock"
     },
     "bed": {
       "swatch": "kaykit_03",
@@ -72,7 +73,8 @@
         0.1,
         0.7
       ],
-      "roughness": 0.9
+      "roughness": 0.9,
+      "kind": "rock"
     },
     "rock": {
       "swatch": "kaykit_00",
@@ -98,7 +100,8 @@
       ],
       "alpha": 0.92,
       "emissive": true,
-      "roughness": 0.35
+      "roughness": 0.35,
+      "kind": "flame"
     }
   }
 }

@@ -1,9 +1,9 @@
 {
   "key": "furnishings/ore_vein_crystal_seam",
-  "inputs": "387a3c58ccbeae892e1b56b2b0158a71dc8f8f7c3464c56ba6a412b28ad1bc95",
+  "inputs": "4b1f049d307cbb56dfdf739d167479f9f596158764f2413a9f64fcdcc37ce41d",
   "files": {
-    "ore_vein_crystal_seam.glb": "e42d6a4d38da890262eec01c2c607b54fe36b02481ca08cd4f08aa58e6d71a02",
-    "lineup.png": "a8ac3df4871f5a7b9a5194272443a5ab5e6ef09bc58466e0bbf9318f3e5faa12"
+    "ore_vein_crystal_seam.glb": "775e4ffdf323c3ced8366d3bc04e762dde2953ec124ac2658b0bba60ae1b6c3f",
+    "lineup.png": "ae4bcde0d2d3c7f0ecc3545842a9079c0f54750c3d03ca79393771baa0fdf4d1"
   },
   "metadata": {
     "report": {

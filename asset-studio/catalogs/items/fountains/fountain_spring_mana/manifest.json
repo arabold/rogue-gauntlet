@@ -1,9 +1,9 @@
 {
   "key": "fountains/fountain_spring_mana",
-  "inputs": "a1f8689ef5d0c2db046ecc29e81f33dfe7b6a947d730482c183327c131d0c819",
+  "inputs": "47e6047f43ee2b609a440c2f1e9fd3ce74444180ff8c9e68c8319616bc0cb498",
   "files": {
-    "fountain_spring_mana.glb": "5ad19717c5a92061afb40374927dc6155cbab6f9ef4c277bd23696b01d628630",
-    "lineup.png": "911ea5df861e46057b41c743deb0b8918bd6f72a922c5175711c446377cfb4a5"
+    "fountain_spring_mana.glb": "de9b3ba6927e57a3d8245497c874d937aff24b5a047ba664666790fd204e46d1",
+    "lineup.png": "db3d24fb69922d7ee0473be42eff82d880b25d9368f609d5e4ad437616b601ee"
   },
   "metadata": {
     "report": {

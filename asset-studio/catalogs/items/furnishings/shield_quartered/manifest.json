@@ -1,9 +1,9 @@
 {
   "key": "furnishings/shield_quartered",
-  "inputs": "df2910cde22f59e8b1dfaa49ed9d33d6a423d7c4a2f2d48371c2092cb80bda43",
+  "inputs": "5e2981312289d0a61f8005c2ca38704e0409429c19573e469b13b0c880f70764",
   "files": {
-    "shield_quartered.glb": "803d5f2f6cf463f7810071a30516474d328bd64e78c6d636cd6c7d1310507db8",
-    "lineup.png": "3d438aaacf01cfedea76e4293c7796ebd6cb6e1031bc4ab1be8487d9ec2b6bdf"
+    "shield_quartered.glb": "f680bc5d15bc6200e5d9b8d060f0e91e16b1d58782c39f29152596b1fc8dbf7a",
+    "lineup.png": "563ac03d677ea94979a574c330820664054d304a596a95006b86eb10c2e363ad"
   },
   "metadata": {
     "report": {

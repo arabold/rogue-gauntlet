@@ -1,9 +1,9 @@
 {
   "key": "furnishings/timber_frame_intact",
-  "inputs": "ea0bf42c793784d6cc5801380f683fe4303402e317907765adc8d7b9cd66855d",
+  "inputs": "780372b348a78bcd29b7e86006ca98cecca92fc9a23ff30417f4690ce8d13358",
   "files": {
-    "timber_frame_intact.glb": "e591d5ba4b21f8d6b33e731fb9c7a6bc6522bae0b3cf76fd6f04949eb192cb93",
-    "lineup.png": "e510c7c8c268e74f8580a61a785c9a7e58ff1a860db5eb2fbc6f2a95da491e09"
+    "timber_frame_intact.glb": "8246229da8c1200fc425f43f6a4e5e8ac90d211ae24bbbb2c42b39092a2e5a02",
+    "lineup.png": "12e90567f98ff5dd118f2991eb312a1b137ebe5a31eec08810ff8ac81b357808"
   },
   "metadata": {
     "report": {

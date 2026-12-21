@@ -1,8 +1,8 @@
 {
   "key": "dungeon/floor_lava",
-  "inputs": "a73bf3609e49fa42a98d687950022a2b958698eb60f88ac175edcfd6b3bc2f19",
+  "inputs": "bf5a3d2613ae043cd74451d1e4820d5654456fda102f1d61cfa750a9e6f55c1b",
   "files": {
-    "lineup.png": "c1b8cd5beb5a5a6789f70c78fbd290bd4a3c74c8960f73f1c6912a9d029607ae"
+    "lineup.png": "a8a2f91032a42a16c5caf03a795de9dbd3a0ea93419fc0af787da7d9ad2f3641"
   },
   "metadata": {
     "recipe": {
@@ -71,7 +71,8 @@
           "range": [
             0.51,
             0.97
-          ]
+          ],
+          "kind": "rock"
         },
         "bed": {
           "swatch": "kaykit_03",
@@ -79,7 +80,8 @@
             0.1,
             0.7
           ],
-          "roughness": 0.9
+          "roughness": 0.9,
+          "kind": "rock"
         },
         "rock": {
           "swatch": "kaykit_00",
@@ -105,7 +107,8 @@
           ],
           "alpha": 0.92,
           "emissive": true,
-          "roughness": 0.35
+          "roughness": 0.35,
+          "kind": "flame"
         }
       }
     },
@@ -346,20 +349,20 @@
       "errors": []
     },
     "models": {
-      "floor_lava_center_A.glb": "7303b1509f02bef4be434e5d939b6392d73b39cc39f523d12a11fe6239c786fc",
-      "floor_lava_center_B.glb": "eb5542a9532d545ad7fea4a5072ddf563ddbdcb6750679b99c4ec642955a5026",
-      "floor_lava_corner_A.glb": "02d655fd1535bf2d65d0ae88d5883a391614a571e9688ddbcd4f0457d7cdfbd1",
-      "floor_lava_corner_B.glb": "05fbfc858ff61907cd473b2d50d8f2de515a3ac3ec6fec79ebd64546217861e1",
-      "floor_lava_corner_C.glb": "4e15a35984e676a645c8121e475b918770521d61976544bedb7efe8e42ded323",
-      "floor_lava_edge_A.glb": "3f0819ba1489c47291504979ca573e9ca93c3d5614b94ca9a82b699900c24a8a",
-      "floor_lava_edge_B.glb": "5d8f2da06c56c65dbe4fe6aeaa3e2c97914532b74a9157e5674b46770d3cd407",
-      "floor_lava_edge_C.glb": "e4a071beaedc4f18d1c69f34b8c6088aa482ae8dd60cde719a12766b51af5c0c",
-      "floor_lava_inner_corner_A.glb": "b48237cd89c0859c803ce1b9cda8cb698c8913f078dfb465ba5724e5445d2c83",
-      "floor_lava_inner_corner_B.glb": "e8c2658144d07e3fbd4a840b39cb3e97fead58aa69a23626c55b2f320110ec09",
-      "floor_lava_runner_A.glb": "4c51006a1b24483dfa2d9813820f9b1c4ebb48e80dc6d7425f264626bcf9dd24",
-      "floor_lava_runner_B.glb": "e9767a84f6cf23a62412d4433db6b8ff1e468e311d03e325f7bbbb20278ffafe",
-      "floor_lava_runner_end_A.glb": "caa1a00b78fa79b1e2ef8df19205c4a4f77da9d4da2dac50511385ac17b3968c",
-      "floor_lava_runner_end_B.glb": "ee5c249f23c638e018af060e2d5d5e749d36865234d63aae3148f1894f69c150"
+      "floor_lava_center_A.glb": "879a788167f740d664b47de850c1b5aaff555af176f28d530dc1f165dbca7da2",
+      "floor_lava_center_B.glb": "fbe93006c3423aa48c0c57bf4599039b64f45c893b002f52a547547abc8d6da5",
+      "floor_lava_corner_A.glb": "4fac2e0b17d6763204063d73ca79293f26c83ac742070558d6ac1e70b40915a5",
+      "floor_lava_corner_B.glb": "b9756596dd5b991f961b7857c08383a8febd63b7f4b5c265d65e82ebec1016d2",
+      "floor_lava_corner_C.glb": "1a1814b23374594386037437205e2fe65150da21154fa3e11e64cd6de2839249",
+      "floor_lava_edge_A.glb": "0a7b4a3250860cac4539ea81b295a6c783477922000ea9aef3a67784189c665b",
+      "floor_lava_edge_B.glb": "d84ba03b54cea00f7c7c7db44e6f184382db9d3ed08852f3441c9e1b58f82513",
+      "floor_lava_edge_C.glb": "df68fcb1eded2c8c93b3ff5860a7e5198b53199b7ba2a91cfff65af19771d3f4",
+      "floor_lava_inner_corner_A.glb": "8e52e626904774f6e8c7c0d8d67ae9b3bd638c4be1fcecbee8c232dccd734742",
+      "floor_lava_inner_corner_B.glb": "eb913d08bbd42afb06c90db76dd2b37b88b0e6b9567ad7c59e38cac767b46e73",
+      "floor_lava_runner_A.glb": "6db1646febf4fbe3177d53819936e8302aa2783ffec8b7d96b678593eb647205",
+      "floor_lava_runner_B.glb": "ef5b7396f91ed742f13768da168cb955c457b172d5d2c2bee6a803a3b510608a",
+      "floor_lava_runner_end_A.glb": "abb7a41af4fc3edbc9697205457cfc547bacd6ca8f31542c210457d2deaf3e98",
+      "floor_lava_runner_end_B.glb": "b2ab12a40c1ee85279ae5f482421f877e6a36eac73c794a113ee6dac8d338acb"
     }
   }
 }

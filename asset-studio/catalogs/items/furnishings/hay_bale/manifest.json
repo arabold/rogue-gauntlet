@@ -1,9 +1,9 @@
 {
   "key": "furnishings/hay_bale",
-  "inputs": "610d2dfe7b96680b24f62fbef61ac27994da356eddae2e6cc300163c2c63309d",
+  "inputs": "620fb8038435182c7ca3a6d76e5007adda2f5dc5ad3ebe7437477217b673cbd4",
   "files": {
-    "hay_bale.glb": "8957a31f72df3bcfa26cdaa75bb4b683391e36c8f2eb60c1b87b3b54b6a773b4",
-    "lineup.png": "9e3c52b0ac0b8ec3a7c3f78665318778743842845c353cdfa9f5939c5d71dc6a"
+    "hay_bale.glb": "00ba34ed5143e9a1815abb693e6bd4a3f575e53f9fa7caf8a31db2cec3b3af82",
+    "lineup.png": "66efc9161f9068dda8b673c9a7976edede16b80286245cb6d4026dcc2f510976"
   },
   "metadata": {
     "report": {
