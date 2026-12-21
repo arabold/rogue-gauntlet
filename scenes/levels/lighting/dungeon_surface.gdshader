@@ -54,13 +54,9 @@ uniform float damp_roughness : hint_range(0.0, 1.0) = 0.26;
 uniform float damp_specular : hint_range(0.0, 1.0) = 0.65;
 /// How much moisture darkens the surface.
 uniform float damp_shade : hint_range(0.0, 1.0) = 0.25;
-/// Share of the floor's dampness that walls and other upright faces keep.
-uniform float damp_upright : hint_range(0.0, 1.0) = 0.45;
 /// Share of a face standing in water that is damp whatever the realm: pool rims, shores and fountain basins. Above
 /// `damp_cover`, so such a face is wetter than its surroundings in a soaked realm too.
 uniform float standing_cover : hint_range(0.0, 1.0) = 0.9;
-/// Share of that dampness its upright faces keep.
-uniform float standing_upright : hint_range(0.0, 1.0) = 0.8;
 group_uniforms;
 
 varying vec3 world_position;
@@ -104,8 +100,8 @@ void fragment() {
 	COARSE float grit = (relief.a * 2.0 - 1.0) * grit_amount;
 	// No cover leaves no patch at all, so a dry world pays for none of the sheen.
 	COARSE float cover = max(damp_cover * wetness, standing * standing_cover);
-	COARSE float upright = mix(damp_upright, standing_upright, standing);
-	COARSE float damp = smoothstep(1.0 - cover, 1.0 - cover + damp_edge, relief.b) * absorbs * (level ? 1.0 : upright);
+	// Walls are as damp as the floor at their foot: wetness is the level's, so no wall differs from the one beside it.
+	COARSE float damp = smoothstep(1.0 - cover, 1.0 - cover + damp_edge, relief.b) * absorbs;
 	// Sparse patches are only damp and dark; where they spread, water stands and shines.
 	COARSE float sheen = damp * mix(0.5, 1.0, cover);
 

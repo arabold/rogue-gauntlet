@@ -18,7 +18,6 @@ shader_parameter/damp_edge = 0.12
 shader_parameter/damp_roughness = 0.26
 shader_parameter/damp_specular = 0.65
 shader_parameter/damp_shade = 0.2
-shader_parameter/damp_upright = 0.45
 
 [sub_resource type="Resource" id="stone"]
 script = ExtResource("2_kind")
