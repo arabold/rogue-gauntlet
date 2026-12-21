@@ -459,19 +459,18 @@ def dungeon_atlas(export_dir=None, embed=False):
 def _split_kinds(name, nodes, kinds):
     """`nodes` with every slot stripped of the kind it carries in its name, and, when `kinds` is given, each node's
     per-face `TEXCOORD_1` u (`{node: array}`): a slot's own kind, else `kinds[slot]`. Fails on a slot of neither."""
-    from core.kit import Piece
     from core import material_kinds
     stripped, face_kinds = [], None if kinds is None else {}
     for node, mesh_name, part in nodes:
-        split = [material_kinds.split(slot) for slot in part.slots]
+        split = {slot: material_kinds.split(slot) for slot in {str(s) for s in part.slots}}
         if face_kinds is not None:
-            missing = sorted({slot for slot, kind in split if kind is None and not kinds.get(slot)})
+            missing = sorted({slot for slot, kind in split.values() if kind is None and not kinds.get(slot)})
             if missing:
                 raise ValueError(f"{name}: no material kind for slots {missing}")
-            face_kinds[node] = np.array([material_kinds.carrier(kind or kinds[slot]) for slot, kind in split], float)
-        if any(kind is not None for _, kind in split):
-            part = Piece(part.verts, part.faces, np.array([slot for slot, _ in split], object), normals=part.normals,
-                         uv_t=part.uv_t)
+            carriers = {s: material_kinds.carrier(kind or kinds[slot]) for s, (slot, kind) in split.items()}
+            face_kinds[node] = np.array([carriers[str(s)] for s in part.slots], float)
+        if any(kind is not None for _, kind in split.values()):
+            part = part.recolored({s: slot for s, (slot, _) in split.items()})
         stripped.append((node, mesh_name, part))
     return stripped, face_kinds
 

@@ -133,8 +133,6 @@ def tiered(a, water):
 
 
 DESIGNS = {'font': font, 'chalice': chalice, 'spring': spring, 'tiered': tiered}
-# What each slot is made of (`core.material_kinds`). The liquid glows and keeps its own material whatever its kind.
-MATERIAL_KINDS = {'stone': 'stone', 'stone_dark': 'stone', 'gold': 'gold', 'brass': 'gold', 'liquid': 'none'}
 KINDS = tuple(DESIGNS)
 
 
@@ -145,6 +143,4 @@ def fountain(design):
         raise ValueError(f'Unknown fountain design {kind}')
     basin, water = Assembly(), Assembly()
     DESIGNS[kind](basin, water)
-    piece = basin.build()
-    piece.kinds = MATERIAL_KINDS
-    return piece, {'Liquid': water.build()}
+    return basin.build(), {'Liquid': water.build()}

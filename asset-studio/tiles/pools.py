@@ -14,7 +14,7 @@ from functools import lru_cache
 import manifold3d as mf
 import numpy as np
 
-from core import kit, material_kinds
+from core import kit
 from core.color_math import ramp_coordinates
 from core.export import corner_normals
 from tiles import dressing, kaykit, overlays
@@ -24,7 +24,6 @@ HALF = 2.0
 TOP = overlays.FLOOR_TOP
 PIECES = [*overlays.BORDERS, "inner_corner"]
 SOURCE = "floor_foundation_front"
-WALL = material_kinds.tag("kaykit_00", "stone")
 # The foundation's front, measured: plinth (0-.2) and coping (top .2) stand .1 proud of a face recessed between
 # .1 bevels, and its swatch runs from .72 at the foot to .28 at the coping's top.
 HEIGHTS = (0, .2, .3, -.3, -.2, 0)
@@ -86,7 +85,7 @@ def quay(design, piece, variant, family):
         wall = prism.rotate((0, -90, 0)).translate((HALF, foot, -HALF))
         walls = mf.Manifold.batch_boolean([wall.rotate((0, turn(side), 0)) for side in sides], mf.OpType.Add)
         mesh = walls.to_mesh()
-        stone = kit.Piece(np.asarray(mesh.vert_properties[:, :3], float), np.asarray(mesh.tri_verts), WALL)
+        stone = kit.Piece(np.asarray(mesh.vert_properties[:, :3], float), np.asarray(mesh.tri_verts), dressing.STONE)
         marks = [h if h >= 0 else height + h for h in HEIGHTS]
         stone.uv_t = np.interp(stone.verts[stone.faces][:, :, 1] - foot, marks, SHADES)
         parts.append(stone)

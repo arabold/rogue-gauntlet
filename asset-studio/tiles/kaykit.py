@@ -7,7 +7,7 @@ light caps, the pale plinth band, darker bases. `gradients()` gives every swatch
 
 from functools import lru_cache
 
-from core import kit, material_kinds
+from core import material_kinds
 from prefabs.decor import DUNGEON as SOURCE, gradients, swatch_piece  # noqa: F401
 
 # What the tiles' swatches are made of (`core.material_kinds`): walls, pillars and floors are stone, and the black of
@@ -20,8 +20,4 @@ def load(name):
     """(piece, colors) for one KayKit dungeon tile, each face carrying its material kind in its slot; nodes must carry
     no transforms (true for the walls)."""
     piece, colors, _ = swatch_piece(SOURCE / f"{name}.gltf")
-    unknown = sorted({str(s) for s in piece.slots} - set(MATERIAL_KINDS))
-    if unknown:
-        raise ValueError(f"KayKit tile {name}: no material kind for swatches {unknown}")
-    slots = [material_kinds.tag(slot, MATERIAL_KINDS[slot]) for slot in piece.slots]
-    return kit.Piece(piece.verts, piece.faces, slots, normals=piece.normals, uv_t=piece.uv_t), colors
+    return material_kinds.tagged(piece, MATERIAL_KINDS, f"KayKit tile {name}"), colors

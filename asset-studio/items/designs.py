@@ -20,6 +20,11 @@ MATERIALS = {"wood": {"metallic": 0, "roughness": .85, "crease": 50},
              "paper": {"metallic": 0, "roughness": 1, "crease": 40},
              "glass": {"metallic": .05, "roughness": .3, "crease": 55},
              "liquid": {"metallic": 0, "roughness": .65, "crease": 55}}
+# What the slots of the props the game places off the dungeon texture are made of (`core.material_kinds`): fountains
+# and plants. A fountain's liquid glows and keeps its own material whatever its kind; roots are wood like the walls'.
+MATERIAL_KINDS = {'stone': 'stone', 'stone_dark': 'stone', 'gold': 'gold', 'brass': 'gold', 'liquid': 'none',
+                  'moss': 'plant', 'moss_dark': 'plant', 'moss_light': 'plant', 'fern': 'plant', 'fern_dark': 'plant',
+                  'root': 'wood', 'stem': 'plant', 'cap': 'plant', 'gill': 'plant', 'spot': 'plant'}
 
 
 def sphere(center, radii):

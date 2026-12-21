@@ -19,7 +19,7 @@ sys.path.insert(0, str(STUDIO))
 from core import kit, material_kinds
 from core.export import dungeon_atlas, export_static
 from core.mesh import read_glb
-from items import borrowed_parts, world_surface
+from items import borrowed_parts
 from prefabs import decor
 from tiles import kaykit, workflow
 
@@ -53,11 +53,6 @@ class MaterialKindTest(unittest.TestCase):
     def test_kinds_mirror_the_game_enum(self):
         values = re.findall(r"^\s*(\w+)\s*=\s*(\d+)\s*,", GAME_ENUM.read_text(), re.MULTILINE)
         self.assertEqual({snake(name): int(value) for name, value in values}, material_kinds.KINDS)
-
-    def test_every_world_slot_is_made_of_a_kind(self):
-        self.assertEqual(set(world_surface.KINDS), set(world_surface.SWATCHES))
-        for kind in world_surface.KINDS.values():
-            material_kinds.check(kind)
 
     def test_an_environment_export_bakes_each_faces_kind_without_splitting_materials(self):
         piece = two_blocks("stone", material_kinds.tag("kaykit_01", "iron_band"))

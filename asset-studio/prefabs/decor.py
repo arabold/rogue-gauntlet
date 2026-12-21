@@ -246,11 +246,6 @@ def load(name, at=(0.0, 0.0, 0.0), yaw=0.0, scale=1.0, tilt=0.0):
     """A colored decor prefab, tipped `tilt` degrees about +z onto its side (resting on its new base),
     turned `yaw` degrees about +y, scaled and set down at `at`. Each face carries its material kind in its slot."""
     v, f, slots, n, uv_t, _ = _stored(name)
-    kinds = MATERIAL_KINDS.get(name, {})
-    unknown = sorted({str(s) for s in slots} - set(kinds))
-    if unknown:
-        raise ValueError(f"Decor prefab {name}: no material kind for slots {unknown}")
-    slots = np.array([material_kinds.tag(slot, kinds[slot]) for slot in slots], object)
     v = v * scale
     if tilt:
         t = np.radians(tilt)
@@ -259,7 +254,8 @@ def load(name, at=(0.0, 0.0, 0.0), yaw=0.0, scale=1.0, tilt=0.0):
         v = v - [0, v[:, 1].min(), 0]
     a = np.radians(yaw)
     ry = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
-    return kit.Piece(v @ ry.T + np.asarray(at, float), f, slots, normals=n @ ry.T, uv_t=uv_t)
+    piece = kit.Piece(v @ ry.T + np.asarray(at, float), f, slots, normals=n @ ry.T, uv_t=uv_t)
+    return material_kinds.tagged(piece, MATERIAL_KINDS.get(name, {}), f"Decor prefab {name}")
 
 
 def authored(name):
