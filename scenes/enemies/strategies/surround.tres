@@ -9,3 +9,4 @@ Distance = 3.2
 CommitDistance = 2.6
 Tolerance = 20.0
 MaximumDuration = 2.5
+AttacksWhileCircling = true

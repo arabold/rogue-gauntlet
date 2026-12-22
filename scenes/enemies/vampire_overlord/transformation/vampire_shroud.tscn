@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Shader" path="res://scenes/effects/world/shaders/teleport_rift.gdshader" id="rift"]
+[ext_resource type="Shader" path="res://scenes/effects/world/shaders/smoke_volume.gdshader" id="smoke"]
+[ext_resource type="Texture3D" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_noise.tres" id="noise"]
+
+[sub_resource type="Curve" id="Envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="PlaneMesh" id="RiftMesh"]
+size = Vector2(7, 7)
+
+[sub_resource type="ShaderMaterial" id="Rift"]
+render_priority = -1
+shader = ExtResource("rift")
+shader_parameter/haze_color = Color(0.2, 0.015, 0.06, 1)
+shader_parameter/glow_color = Color(0.62, 0.04, 0.12, 1)
+shader_parameter/core_color = Color(0.8, 0.12, 0.17, 1)
+shader_parameter/brightness = 0.3
+shader_parameter/open_time = 0.7
+
+[sub_resource type="ShaderMaterial" id="Front"]
+render_priority = 1
+shader = ExtResource("smoke")
+shader_parameter/smoke_noise = ExtResource("noise")
+shader_parameter/front_half = true
+
+[sub_resource type="ShaderMaterial" id="Back"]
+render_priority = -11
+shader = ExtResource("smoke")
+shader_parameter/smoke_noise = ExtResource("noise")
+shader_parameter/front_half = false
+
+[sub_resource type="QuadMesh" id="Card"]
+size = Vector2(1, 1)
+
+[node name="VampireShroud" type="Node3D" node_paths=PackedStringArray("Layers")]
+script = ExtResource("script")
+Duration = 1.0
+ExitTime = 1.5
+Envelope = SubResource("Envelope")
+Layers = [NodePath("Rift"), NodePath("SmokeFront"), NodePath("SmokeBack")]
+
+[node name="Rift" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("RiftMesh")
+material_override = SubResource("Rift")
+
+[node name="SmokeFront" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 8.0
+mesh = SubResource("Card")
+material_override = SubResource("Front")
+
+[node name="SmokeBack" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 8.0
+mesh = SubResource("Card")
+material_override = SubResource("Back")

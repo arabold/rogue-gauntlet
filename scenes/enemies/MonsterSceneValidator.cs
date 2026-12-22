@@ -70,6 +70,10 @@ public static class MonsterSceneValidator
 					&& Object<Node>(status, "Host") == effects && Object<Resource>(status, "Condition") != null
 					&& Object<Resource>(status, "Effect") != null, $"{name}: bind this actor's status controller and effect host, and assign its condition and appearance.");
 		}
+		var buffs = actor.GetNodeOrNull<Node>("BuffAppearance");
+		if (buffs != null)
+			Check(Object<Node>(buffs, "Statuses") == statuses && statuses != null && Object<Node>(buffs, "Host") == effects && effects != null,
+				"BuffAppearance: bind this actor's status controller and effect host.");
 		var death = Object<Node>(actor, "DeathComponent");
 		var loot = Object<Node>(actor, "LootTableComponent");
 		var hurtbox = Object<Node>(actor, "HurtBoxComponent");

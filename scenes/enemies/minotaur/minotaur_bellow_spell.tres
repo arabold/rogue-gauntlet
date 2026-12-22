@@ -1,5 +1,7 @@
 [gd_resource type="Resource" script_class="SpellDefinition" format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/magic/shared/cast/crimson_cast_flare.tscn" id="cast_flare"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/bellowing.tres" id="look"]
 [ext_resource type="Script" uid="uid://dirab7d4baxkb" path="res://scenes/attacks/AttackDefinition.cs" id="attack"]
 [ext_resource type="Script" uid="uid://dbnlonn86gkg6" path="res://scenes/buffs/StatChange.cs" id="fx_stat"]
 [ext_resource type="Script" uid="uid://cl7ciwhfv1dkx" path="res://scenes/magic/shared/ApplySpellEffect.cs" id="fx_apply"]
@@ -36,6 +38,7 @@ script = ExtResource("fx_stat")
 Modifiers = [SubResource("mod_min"), SubResource("mod_max")]
 Seconds = 15.0
 Name = "Rage"
+Look = ExtResource("look")
 
 [sub_resource type="Resource" id="haste_buff"]
 script = ExtResource("fx_stat")
@@ -52,6 +55,7 @@ Effects = [SubResource("rage_buff"), SubResource("haste_buff")]
 script = ExtResource("spell")
 DisplayName = "Bellow"
 SpellScene = ExtResource("scene")
+CastFlare = ExtResource("cast_flare")
 Effect = SubResource("effect")
 ManaCostByLevel = PackedFloat32Array(0)
 Cast = SubResource("cast")

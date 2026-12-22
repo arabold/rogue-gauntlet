@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/BuffAppearance.cs" id="appearance"]
+[ext_resource type="Script" path="res://scenes/components/BuffAppearanceComponent.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/raging.tres" id="raging_look"]
+[ext_resource type="Resource" path="res://scenes/effects/world/rage/rage_burst.tres" id="rage_burst_effect"]
+[ext_resource type="Resource" path="res://scenes/effects/world/rage/rage.tres" id="rage_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/bloodlust.tres" id="bloodlust_look"]
+[ext_resource type="Resource" path="res://scenes/effects/world/rage/bloodlust_burst.tres" id="bloodlust_burst_effect"]
+[ext_resource type="Resource" path="res://scenes/effects/world/rage/bloodlust.tres" id="bloodlust_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/bellowing.tres" id="bellowing_look"]
+[ext_resource type="Resource" path="res://scenes/effects/world/rage/bellow_burst.tres" id="bellow_burst_effect"]
+[ext_resource type="Resource" path="res://scenes/effects/world/rage/bellow.tres" id="bellow_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/arcane_ward.tres" id="arcane_ward_look"]
+[ext_resource type="Resource" path="res://scenes/effects/world/arcane_ward/arcane_ward_burst.tres" id="arcane_ward_burst_effect"]
+[ext_resource type="Resource" path="res://scenes/effects/world/arcane_ward/arcane_ward.tres" id="arcane_ward_effect"]
+[ext_resource type="Resource" path="res://scenes/buffs/conditions/regenerating.tres" id="regenerating_look"]
+[ext_resource type="Resource" path="res://scenes/effects/world/healing/healing.tres" id="healing_effect"]
+
+[sub_resource type="Resource" id="raging"]
+script = ExtResource("appearance")
+Condition = ExtResource("raging_look")
+Activation = ExtResource("rage_burst_effect")
+Sustained = ExtResource("rage_effect")
+
+[sub_resource type="Resource" id="bloodlust"]
+script = ExtResource("appearance")
+Condition = ExtResource("bloodlust_look")
+Activation = ExtResource("bloodlust_burst_effect")
+Sustained = ExtResource("bloodlust_effect")
+
+[sub_resource type="Resource" id="bellowing"]
+script = ExtResource("appearance")
+Condition = ExtResource("bellowing_look")
+Activation = ExtResource("bellow_burst_effect")
+Sustained = ExtResource("bellow_effect")
+
+[sub_resource type="Resource" id="arcane_ward"]
+script = ExtResource("appearance")
+Condition = ExtResource("arcane_ward_look")
+Activation = ExtResource("arcane_ward_burst_effect")
+Sustained = ExtResource("arcane_ward_effect")
+
+[sub_resource type="Resource" id="regenerating"]
+script = ExtResource("appearance")
+Condition = ExtResource("regenerating_look")
+Activation = ExtResource("healing_effect")
+PulseSeconds = 1.65
+
+[node name="BuffAppearance" type="Node"]
+script = ExtResource("script")
+Appearances = Array[ExtResource("appearance")]([SubResource("raging"), SubResource("bloodlust"), SubResource("bellowing"), SubResource("arcane_ward"), SubResource("regenerating")])

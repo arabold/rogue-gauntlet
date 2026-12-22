@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://c71hsyyiyu6y4" path="res://scenes/attacks/projectile.tscn" id="base"]
-[ext_resource type="Script" uid="uid://cms5fdndxyt40" path="res://scenes/enemies/skeleton/DeathCoilProjectile.cs" id="script"]
+[ext_resource type="Script" uid="uid://cms5fdndxyt40" path="res://scenes/attacks/UnfurlingProjectile.cs" id="script"]
 [ext_resource type="Shader" uid="uid://dfsw3j2c6xlbw" path="res://scenes/magic/shared/toon/toon_core.gdshader" id="core"]
 [ext_resource type="Shader" uid="uid://sth8xr6mb2v4" path="res://scenes/enemies/skeleton/death_coil_wake.gdshader" id="wake"]
 [ext_resource type="Shader" uid="uid://cdb0vrhri4ggx" path="res://scenes/enemies/skeleton/death_coil_rim.gdshader" id="rim"]

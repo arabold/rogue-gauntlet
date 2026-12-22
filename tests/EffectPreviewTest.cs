@@ -58,7 +58,11 @@ public class EffectPreviewTest
 		var departure = host.InstancesRoot.GetChildren().OfType<WorldEffectInstance>().Single(e => e.Definition == preview.TeleportDeparture);
 		AssertObject(departure.SurfaceEnvelope).IsNotNull();
 		await TestFactories.AwaitPhysicsSeconds(runner, .76f);
-		AssertBool(player.GlobalPosition.IsEqualApprox(destination)).IsTrue(); AssertInt(host.ActiveInstanceCount).IsEqual(1);
+		AssertBool(player.GlobalPosition.IsEqualApprox(destination)).IsTrue();
+		var lingering = host.InstancesRoot.GetChildren().OfType<WorldEffectInstance>().Where(e => !e.IsQueuedForDeletion()).ToArray();
+		AssertBool(lingering.Any(e => e.Definition == preview.TeleportDeparture || e.Definition == preview.TeleportArrival)).IsFalse();
+		// The rift the traveler left by stays behind where it stood.
+		AssertBool(lingering.Where(e => e.Definition == preview.TeleportDeparture.Wake).Any(e => e.GlobalPosition.IsEqualApprox(origin))).IsTrue();
 		// The iron skin shows again once the traveler has arrived.
 		var body = player.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().First(m => m.Name.ToString().EndsWith("_Body"));
 		var skin = ((ShaderMaterial)body.GetActiveMaterial(0)).GetShaderParameter("skin_kind");
@@ -77,7 +81,7 @@ public class EffectPreviewTest
 		destination = player.GlobalPosition + Vector3.Back * 4;
 		TeleportEffect.Play(player, player.WorldEffects, destination, preview.TeleportDeparture, preview.TeleportArrival, 42);
 		var saved = PlayerSaveCodec.Capture(player, true);
-		AssertBool(player.GlobalPosition.IsEqualApprox(destination)).IsTrue(); AssertInt(preview.InstanceCount).IsEqual(0);
+		AssertBool(player.GlobalPosition.IsEqualApprox(destination)).IsTrue();
 		AssertFloat(saved.Position.Z).IsEqual(destination.Z);
 	}
 	[TestCase]
@@ -130,7 +134,7 @@ public class EffectPreviewTest
 		using var runner = TestFactories.LoadScene(Scene); await TestFactories.AwaitPhysicsFrames(runner, 2);
 		var preview = (ActorItemEffectPreview)runner.Scene(); preview.ClearEffects(); var player = preview.Stage.GetChild<Player>(0);
 		player.WorldEffects.PlayBurst(preview.TeleportDeparture, 42);
-		var effect = player.WorldEffects.InstancesRoot.GetChildren().OfType<WorldEffectInstance>().Single(e => !e.IsQueuedForDeletion());
+		var effect = player.WorldEffects.InstancesRoot.GetChildren().OfType<WorldEffectInstance>().Single(e => e.Definition == preview.TeleportDeparture);
 		effect.Seek(.15f);
 		var body = player.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().First(m => m.Name.ToString().EndsWith("_Body"));
 		var depth = (ShaderMaterial)body.GetActiveMaterial(0); var color = (ShaderMaterial)depth.NextPass;

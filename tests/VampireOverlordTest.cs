@@ -30,14 +30,25 @@ public partial class VampireOverlordTest
 		boss.HealthComponent.TakeDamage(max * .49f);
 		AssertBool(transformation.IsTransforming).IsFalse();
 		boss.HealthComponent.TakeDamage(max * .02f);
-		AssertBool(transformation.IsTransforming && transformation.Smoke.Emitting && transformation.InitialModel.Visible).IsTrue();
+		AssertBool(transformation.IsTransforming && transformation.InitialModel.Visible).IsTrue();
 		AssertBool(boss.HurtBoxComponent.Invulnerable).IsTrue();
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsFalse();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => transformation.HasTransformed);
 		AssertBool(transformation.TransformedModel.Visible && !transformation.InitialModel.Visible).IsTrue();
 		AssertFloat(boss.HealthComponent.CurrentHealth).IsEqual(max);
+		// The new form appears with its wings folded and has them open, its feet on the floor, once it can act.
+		var wings = (Skeleton3D)transformation.TransformedModel.FindChildren("*", nameof(Skeleton3D), owned: false)[0];
+		int left = wings.FindBone("wing_leading.l"), right = wings.FindBone("wing_leading.r");
+		float span = 0;
+		wings.SkeletonUpdated += () => span = wings.GetBoneGlobalPose(left).Origin.DistanceTo(wings.GetBoneGlobalPose(right).Origin);
+		await TestFactories.AwaitPhysicsUntil(runner, () => span > 0, 1);
+		float folded = span;
 		await TestFactories.AwaitPhysicsUntil(runner, () => !transformation.IsTransforming);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertFloat(span).IsGreater(folded * 2);
+		AssertFloat(transformation.TransformedModel.Position.Y).IsEqual(0);
+		AssertThat(transformation.TransformedModel.Scale).IsEqual(Vector3.One);
 		AssertBool(boss.HurtBoxComponent.Invulnerable).IsFalse();
 
 		// At long range the winged form should still animate and release Life Drain.

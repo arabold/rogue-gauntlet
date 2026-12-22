@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bvtqukotxhie4" path="res://scenes/attacks/AttackAnimationProfile.cs" id="profile"]
 [ext_resource type="Resource" path="res://scenes/effects/combat/ground_impact_heavy.tres" id="ground_shake"]
 [ext_resource type="PackedScene" path="res://scenes/effects/ground_dust_ring.tscn" id="dust_ring"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ground_crater.tscn" id="crater"]
 
 [sub_resource type="Resource" id="punch"]
 script = ExtResource("binding")
@@ -30,19 +31,13 @@ Style = &"rockfall"
 Clip = &"Melee_2H_Slam"
 GroundShake = ExtResource("ground_shake")
 GroundDust = ExtResource("dust_ring")
+GroundCrater = ExtResource("crater")
 GroundContact = 0.315
 GroundOffset = 3.85
-DustRadius = 2.6
+DustRadius = 1.65
 ContactStart = 0.34
 ContactEnd = 0.4
 
-[sub_resource type="Resource" id="stone_skin"]
-script = ExtResource("binding")
-Style = &"golem.stone_skin"
-Clip = &"Idle_A"
-ContactStart = 0.45
-ContactEnd = 0.55
-
 [resource]
 script = ExtResource("profile")
-Bindings = [SubResource("punch"), SubResource("smash"), SubResource("rockfall"), SubResource("stone_skin")]
+Bindings = [SubResource("punch"), SubResource("smash"), SubResource("rockfall")]

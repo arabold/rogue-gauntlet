@@ -21,10 +21,15 @@ public partial class QuakingGroundVisual : ScaledAreaVisual
 	[Export(PropertyHint.Range, "0.01,1,0.01,suffix:s")] public float HeaveTime { get; set; } = .16f;
 	/// <summary>How far the debris sinks into the floor as the ground fades.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01,suffix:m")] public float SinkDepth { get; set; } = .3f;
+	/// <summary>Stones the blow flings out of the crater, tumbling across the floor; 0 for ground that only quakes.</summary>
+	[Export(PropertyHint.Range, "0,60,1")] public int FlungStoneCount { get; set; }
+	/// <summary>Length of the largest flung stones' unscaled shape.</summary>
+	[Export(PropertyHint.Range, "0.05,0.6,0.01,suffix:m")] public float FlungStoneSize { get; set; } = .2f;
 	private static readonly StringName AgeKey = "age";
 	private float _radius;
 	private float _power;
 	private Node3D _debris;
+	private GpuParticles3D _flung;
 
 	public override bool ConfigureArea(int level, float radius)
 	{
@@ -53,6 +58,7 @@ public partial class QuakingGroundVisual : ScaledAreaVisual
 	{
 		if (Timeline == null || !Timeline.Started) return;
 		Timeline.SetShaderParameter(AgeKey, Timeline.Elapsed);
+		if (_flung != null) { _flung.Restart(); _flung.Emitting = true; _flung = null; }
 		if (!IsInstanceValid(_debris)) return;
 		float heave = Mathf.SmoothStep(0, HeaveTime, Timeline.Elapsed);
 		float sink = Timeline.Progress > Timeline.FadeOutStart ? 1 - Timeline.Opacity : 0;
@@ -94,6 +100,23 @@ public partial class QuakingGroundVisual : ScaledAreaVisual
 		_debris = new Node3D { Name = "Debris" };
 		_debris.AddChild(new MultiMeshInstance3D { Multimesh = instances, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
 		Meters.AddChild(_debris);
+		if (FlungStoneCount > 0) AddFlungStones(visibility.Origin, (ulong)random.Randi());
 		_debris.Position = Vector3.Down * SinkDepth;
+	}
+
+	private void AddFlungStones(Vector3 origin, ulong shape)
+	{
+		var flight = FlungStones.Burst(FlungStones.Flight(_power), _power);
+		// They break loose inside the crater, so its rim shows them leaving.
+		flight.EmissionRingInnerRadius = _radius * .2f;
+		flight.EmissionRingRadius = _radius * .7f;
+		float reach = _radius + 4;
+		// They tumble well past the crater, so only the walls out there clip them.
+		var material = new ShaderMaterial { Shader = RubbleShader };
+		AreaVisibility.Capture(GetWorld3D(), origin, reach, AreaVisibility.SmallPatchSamples).Apply(material);
+		var stone = FacetedRockMesh.Create(new Vector3(.75f, .62f, 1f) * FlungStoneSize, shape, material);
+		_flung = FlungStones.Emitter(flight, stone, FlungStoneCount, 1.7f, 0, reach);
+		Meters.AddChild(_flung);
+		Meters.AddChild(FlungStones.Floor(reach));
 	}
 }

@@ -15,9 +15,9 @@ ContactEnd = 0.62
 [sub_resource type="Resource" id="web"]
 script = ExtResource("binding")
 Style = &"spider.web"
-Clip = &"Attack"
-ContactStart = 0.5
-ContactEnd = 0.6
+Clip = &"web/Shoot"
+ContactStart = 0.39
+ContactEnd = 0.5
 
 [sub_resource type="Resource" id="pounce"]
 script = ExtResource("binding")

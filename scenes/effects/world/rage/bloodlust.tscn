@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
+[ext_resource type="Resource" path="res://scenes/effects/world/rage/bloodlust_profile.tres" id="surface"]
+[ext_resource type="Mesh" path="res://scenes/effects/world/rage/blood_drop.tres" id="drop"]
+[ext_resource type="Texture2D" path="res://scenes/effects/world/rage/blood_drop_shrink.tres" id="shrink"]
+
+[sub_resource type="Curve" id="envelope"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="ParticleProcessMaterial" id="drop_process"]
+particle_flag_align_y = true
+emission_shape = 3
+emission_box_extents = Vector3(0.55, 0.2, 0.38)
+direction = Vector3(0, 1, 0)
+spread = 14.0
+initial_velocity_min = 0.45
+initial_velocity_max = 0.95
+gravity = Vector3(0, 0.2, 0)
+scale_min = 0.5
+scale_max = 1.1
+scale_curve = ExtResource("shrink")
+
+[node name="Bloodlust" type="Node3D" node_paths=PackedStringArray("Emitters")]
+script = ExtResource("script")
+Duration = 1.0
+EnterTime = 0.2
+ExitTime = 1.0
+Envelope = SubResource("envelope")
+Emitters = [NodePath("Drops")]
+Surface = ExtResource("surface")
+
+[node name="Drops" type="GPUParticles3D" parent="."]
+position = Vector3(0, 1.65, 0)
+cast_shadow = 0
+emitting = false
+amount = 5
+lifetime = 1.0
+randomness = 1.0
+use_fixed_seed = true
+visibility_aabb = AABB(-4, -2, -4, 8, 7, 8)
+process_material = SubResource("drop_process")
+draw_pass_1 = ExtResource("drop")

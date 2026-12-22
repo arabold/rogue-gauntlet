@@ -25,7 +25,7 @@ public sealed class FlankRuntime(FlankStrategy settings)
 			return intent;
 		}
 		_elapsed += context.Delta;
-		return new(EnemyMovementGoal.Flank, false, settings.Distance, settings.Arc, settings.OrbitStep);
+		return new(EnemyMovementGoal.Flank, settings.AttacksWhileCircling, settings.Distance, settings.Arc, settings.OrbitStep);
 	}
 
 	/// <summary>Ends the current episode.</summary>

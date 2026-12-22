@@ -22,6 +22,8 @@ public partial class AttackAnimationBinding : Resource
 	/// <summary>Optional ground impact at a normalized execution time independent of damage and spell release.</summary>
 	[Export] public CameraShakeProfile GroundShake { get; set; }
 	[Export] public PackedScene GroundDust { get; set; }
+	/// <summary>Optional broken ground where the blow lands, an <see cref="IAreaSpellVisual"/> as wide as <see cref="DustRadius"/>.</summary>
+	[Export] public PackedScene GroundCrater { get; set; }
 	[Export(PropertyHint.Range, "0.01,1,0.01")] public float GroundContact { get; set; } = .5f;
 	[Export(PropertyHint.Range, "0,6,0.05,suffix:m")] public float GroundOffset { get; set; }
 	[Export(PropertyHint.Range, "0.1,4,0.05,suffix:m")] public float DustRadius { get; set; } = 1f;

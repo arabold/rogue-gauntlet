@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatusCondition" format=3]
+
+[ext_resource type="Script" path="res://scenes/buffs/StatusCondition.cs" id="condition"]
+
+[resource]
+resource_name = "Regenerating"
+script = ExtResource("condition")
+StartMessage = "Your wounds begin to close."
+EndMessage = "Your wounds stop closing."

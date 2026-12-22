@@ -81,7 +81,7 @@ public partial class FrozenStatusComponent : Node
 	{
 		if (hold.Appearance != null && IsInstanceValid(Effects) && Effects.IsInsideTree())
 			Effects.SetSustained(hold, hold.Appearance, active, 0,
-				active && hold.Condition == Condition ? ConfigureFrost : null, immediate);
+				active && hold.Condition == Condition ? ConfigureFrost : null, immediate, () => Statuses.SecondsLeft(hold.Condition));
 	}
 
 	/// <summary>The activation owns the tier, so a change of weapon cannot change a freeze in progress.</summary>

@@ -8,7 +8,7 @@ using static GdUnit4.Assertions;
 
 /// <summary>
 /// Boss and caster kit integration tests: Skeleton Mage kit, Forsaken Warden Falling Rock ring, Minotaur Bellow &amp;
-/// resistances, Gelatinous Cube two-stage Divide, Stone Golem Seismic Slam &amp; distance-gated Stone Skin, Vampire Overlord
+/// resistances, Gelatinous Cube two-stage Divide, Stone Golem Seismic Slam, Vampire Overlord
 /// Life Drain/bats, and Horned Demon Hellfire Rain unblockable rings + per-strike Burning Ground.
 /// </summary>
 [TestSuite]
@@ -107,31 +107,33 @@ public partial class BossAndCasterKitsTest
 	}
 
 	[TestCase]
-	public async Task StoneGolemSeismicSlamHitsAroundAndStoneSkinGatesOnFourPointEightMetres()
+	public async Task StoneGolemSeismicSlamHitsTheHero()
 	{
 		var (runner, harness, golem) = await TestFactories.StageHarnessMonster(GolemScene, 3.0f, ai: false);
 		using var scope = runner;
 		harness.Player.Stats.BaseMaxHealth = 500;
 		harness.Player.HealthComponent.SetHealth(500, harness.Player.Stats.MaxHealth);
 		var actions = golem.Definition.Behavior.Combat.Actions;
-		var skinAction = actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Stone Skin");
-		var ctx = TestFactories.EnemyContextFor(golem, harness.Player);
-		AssertBool(skinAction.Conditions.All(c => c.IsMet(ctx, golem))).IsFalse();
-
 		var slam = actions.OfType<MonsterAttackAction>().First(a => a.ResourceName == "Seismic Slam");
 		float hpBefore = harness.Player.HealthComponent.CurrentHealth;
 		AssertBool(golem.AttackController.TryPrepareAttack(slam.Attack, slam.Style, slam.Duration, out var prepared)
 			&& golem.AttackController.StartAttack(prepared, new AttackStats(15, 15, 0), 4)).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < hpBefore, 3);
+		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsLess(hpBefore);
+		AssertBool(harness.Player.BuffController.HasState(ActorState.Stunned)).IsTrue();
+		float distance = harness.Player.GlobalPosition.DistanceTo(golem.GlobalPosition);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () => !golem.AttackController.IsAttacking, 2);
-		TestFactories.PlaceAt(golem, harness.Player.Position + Vector3.Forward * 6.0f);
-		await TestFactories.AwaitPhysicsFrames(runner, 2);
-		AssertBool(skinAction.Conditions.All(c => c.IsMet(ctx, golem))).IsTrue();
-		AssertInt((int)skinAction.TryStart(ctx, golem, out _)).IsEqual((int)ActorActionRequestResult.Success);
-		var stoneSkin = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/stone_skin.tres");
-		await TestFactories.AwaitPhysicsUntil(runner, () => golem.BuffController.HasCondition(stoneSkin), 2);
-		AssertBool(golem.BuffController.HasCondition(stoneSkin)).IsTrue();
+		// The ground breaks where its fists land, well ahead of its feet, and clears away again.
+		Node3D[] Broken() => harness.GetTree().Root.FindChildren("*", "Node3D", true, false).OfType<Node3D>()
+			.Where(n => n is IAreaSpellVisual && !n.IsQueuedForDeletion()).ToArray();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Broken().Length > 0, 1);
+		Vector3 crater = Broken().Single().GlobalPosition - golem.GlobalPosition;
+		AssertFloat(crater.Dot(-golem.GlobalBasis.Z)).IsGreater(1.5f);
+		// It throws the hero back and lets go of them before the golem has recovered.
+		await TestFactories.AwaitPhysicsUntil(runner, () => !harness.Player.BuffController.HasState(ActorState.Stunned), 1);
+		AssertBool(golem.AttackController.IsAttacking).IsTrue();
+		AssertFloat(harness.Player.GlobalPosition.DistanceTo(golem.GlobalPosition)).IsGreater(distance + 1.5f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Broken().Length == 0, 4);
 	}
 
 	[TestCase]

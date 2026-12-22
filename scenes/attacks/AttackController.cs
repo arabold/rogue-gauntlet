@@ -108,6 +108,8 @@ public partial class AttackController : Node, IParryInterruptible
 	/// </summary>
 	[Export] public float MeleeAimAssistAngle { get; set; } = 90.0f;
 
+	/// <summary>Spell tier an attack's broken ground is drawn at: heavier than a first Tremor, short of a mastered one.</summary>
+	private const int GroundImpactLevel = 3;
 	private readonly AttackExecution _execution = new();
 	private float _elapsedTime => _execution.Elapsed;
 	private AttackDefinition _currentAttack;
@@ -402,7 +404,7 @@ public partial class AttackController : Node, IParryInterruptible
 		if (!_currentAttack.IsRanged && !HasCommittedFacing && _elapsedTime >= _currentAttack.HitWindowStart - _currentAttack.FacingLockLead)
 			CommitMeleeFacing();
 		if (_currentAttack.Travels && !Travel()) return;
-		if (EffectsEnabled && _preparedAttack.Playback is { } cue && (cue.GroundDust != null || cue.GroundShake != null))
+		if (EffectsEnabled && _preparedAttack.Playback is { HasGroundImpact: true } cue)
 		{
 			double contact = _preparedAttack.Duration * cue.GroundContact;
 			if (previous < contact && _elapsedTime >= contact) PlayGroundImpact(cue);
@@ -599,6 +601,18 @@ public partial class AttackController : Node, IParryInterruptible
 		}
 		cue.GroundShake?.EmitAt(origin);
 		ScenePool.SpawnAt<GroundDustRing>(cue.GroundDust, _actor, origin)?.Play(cue.DustRadius);
+		BreakGround(cue.GroundCrater, origin, cue.DustRadius);
+	}
+
+	/// <summary>Leave broken ground of <paramref name="radius"/> at <paramref name="center"/>, up to the walls around it.</summary>
+	private void BreakGround(PackedScene scene, Vector3 center, float radius)
+	{
+		if (scene == null) return;
+		var visual = scene.Instantiate<Node3D>();
+		if (visual is not IAreaSpellVisual area || !area.ConfigureArea(GroundImpactLevel, radius)) { visual.Free(); return; }
+		visual.Position = center;
+		(_actor.GetTree().CurrentScene ?? _actor.GetTree().Root).AddChild(visual);
+		area.SetAreaVisibility(AreaVisibility.Capture(_actor.GetWorld3D(), center, radius, AreaVisibility.SmallPatchSamples));
 	}
 
 	private void StopTravel()

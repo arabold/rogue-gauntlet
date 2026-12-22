@@ -7,7 +7,6 @@
 [sub_resource type="ShaderMaterial" id="Color"]
 render_priority = -9
 shader = ExtResource("fade")
-shader_parameter/light_color = Color(0, 0, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Depth"]
 render_priority = -10

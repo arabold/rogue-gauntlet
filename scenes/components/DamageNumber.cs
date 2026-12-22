@@ -31,7 +31,7 @@ public partial class DamageNumber : Node3D, IPooledNode
 	private Color _color;
 
 	/// <summary>
-	/// The number or word a resolved contact shows, or false when it shows nothing (filtered contacts).
+	/// The number or word a resolved contact shows, or false when it shows nothing (filtered and harmless contacts).
 	/// Damage rounds to whole points and never shows 0 for a hit that did damage; a hit with the Vulnerable bonus or on a
 	/// weakness reads Vulnerable orange; an element the defender is weak to or resists names itself after the number
 	/// ("12 Weak"), and a resisted hit reads muted unless it was critical.

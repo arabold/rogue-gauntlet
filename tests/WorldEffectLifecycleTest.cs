@@ -85,7 +85,7 @@ public class WorldEffectLifecycleTest
 			.Where(id => ResourceLoader.Exists($"res://scenes/effects/world/{id}/{id}.tres"))
 			.Select(id => (Id: id, Profile: AutoFree(Definition(id).Scene.Instantiate<WorldEffectInstance>()).Surface))
 			.Where(skin => skin.Profile?.Kind == SurfaceAppearanceKind.Skin).ToArray();
-		AssertThat(skins.Select(skin => skin.Id)).Contains("frozen", "webbed", "goo_bound", "paralyzed", "chilled");
+		AssertThat(skins.Select(skin => skin.Id)).Contains("frozen", "goo_bound", "paralyzed", "chilled");
 		foreach (var (id, profile) in skins)
 		{
 			var token = new object();

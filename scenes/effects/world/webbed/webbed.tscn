@@ -1,16 +1,29 @@
 [gd_scene format=3 uid="uid://dnnsiflmwg4qj"]
 
 [ext_resource type="Script" uid="uid://clvb3ra0oxwkr" path="res://scenes/effects/world/WorldEffectInstance.cs" id="script"]
-[ext_resource type="Resource" path="res://scenes/effects/world/webbed/webbed_profile.tres" id="surface"]
+[ext_resource type="ArrayMesh" path="res://scenes/effects/world/webbed/web_net.res" id="net"]
+[ext_resource type="Shader" path="res://scenes/effects/world/webbed/web_net.gdshader" id="silk"]
 
 [sub_resource type="Curve" id="envelope"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[node name="Webbed" type="Node3D"]
+[sub_resource type="ShaderMaterial" id="silk_material"]
+render_priority = 0
+shader = ExtResource("silk")
+
+[node name="Webbed" type="Node3D" node_paths=PackedStringArray("Layers")]
 script = ExtResource("script")
 Duration = 2.0
-EnterTime = 0.2
-ExitTime = 0.4
+EnterTime = 0.15
+ExitTime = 0.9
+FadesBeforeRelease = true
+StaysBehind = true
 Envelope = SubResource("envelope")
-Surface = ExtResource("surface")
+Layers = [NodePath("Net")]
+
+[node name="Net" type="MeshInstance3D" parent="."]
+material_override = SubResource("silk_material")
+cast_shadow = 0
+extra_cull_margin = 0.5
+mesh = ExtResource("net")

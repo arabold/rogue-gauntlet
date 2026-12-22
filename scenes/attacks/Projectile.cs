@@ -463,7 +463,7 @@ public partial class Projectile : Node3D, IPooledNode
 			{
 				_pierced.Add(damageOwner);
 				if (CombatTrace.Enabled) CombatTrace.Write(this, "projectile.pierced", ("execution", _executionId.Sequence), ("target", CombatTrace.Identity(damageOwner)));
-				SpawnEffect(ImpactEffectScene);
+				SpawnEffect(ImpactEffectScene, damageOwner);
 				return;
 			}
 
@@ -473,7 +473,7 @@ public partial class Projectile : Node3D, IPooledNode
 
 			ApplyImpactRadiusDamage(damageOwner);
 			NotifyBurst();
-			SpawnEffect(ImpactEffectScene);
+			SpawnEffect(ImpactEffectScene, damageOwner);
 			CallDeferred(MethodName.ReturnToPoolOrFree);
 		}
 	}
@@ -701,7 +701,7 @@ public partial class Projectile : Node3D, IPooledNode
 		return false;
 	}
 
-	private void SpawnEffect(PackedScene effectScene)
+	private void SpawnEffect(PackedScene effectScene, Node struck = null)
 	{
 		if (effectScene == null) return;
 
@@ -712,6 +712,7 @@ public partial class Projectile : Node3D, IPooledNode
 		{
 			effect.LookAt(GlobalPosition + Direction, GetLookAtUpVector(Direction));
 		}
+		OnImpactSpawned(effect, struck, onSurface: false);
 		effect.ResetPhysicsInterpolation();
 	}
 
@@ -747,8 +748,12 @@ public partial class Projectile : Node3D, IPooledNode
 
 		Node3D effect = SpawnImpactVisual(effectScene);
 		effect.GlobalTransform = new Transform3D(new Basis(right, forward, normal).Scaled(Vector3.One * _effectScale), GlobalPosition + normal * 0.03f);
+		OnImpactSpawned(effect, struck: null, onSurface: true);
 		effect.ResetPhysicsInterpolation();
 	}
+
+	/// <summary>Hands a placed impact or expiry effect the flight it ends and the actor it struck, if any; <paramref name="onSurface"/> when it struck a wall or prop.</summary>
+	protected virtual void OnImpactSpawned(Node3D effect, Node struck, bool onSurface) { }
 
 	private Node3D SpawnImpactVisual(PackedScene scene)
 	{

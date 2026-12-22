@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://hshntmwu857e"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/buff_appearance.tscn" id="buff_appearance"]
 [ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
 [ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="Script" uid="uid://cdixyxoip67xq" path="res://scenes/player/Player.cs" id="1_5y8vd"]
@@ -728,6 +729,10 @@ Health = NodePath("../HealthComponent")
 Effects = NodePath("../WorldEffects")
 
 [node name="BurningStatus" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("burning_status_scene")]
+Statuses = NodePath("../BuffController")
+Host = NodePath("../WorldEffects")
+
+[node name="BuffAppearance" parent="." node_paths=PackedStringArray("Statuses", "Host") instance=ExtResource("buff_appearance")]
 Statuses = NodePath("../BuffController")
 Host = NodePath("../WorldEffects")
 

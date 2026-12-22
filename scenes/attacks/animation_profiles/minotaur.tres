@@ -36,6 +36,9 @@ ContactEnd = 0.9
 script = ExtResource("binding")
 Style = &"minotaur.bellow"
 Clip = &"Idle_A"
+GroundDust = ExtResource("dust_ring")
+GroundContact = 0.21
+DustRadius = 2.6
 ContactStart = 0.45
 ContactEnd = 0.55
 

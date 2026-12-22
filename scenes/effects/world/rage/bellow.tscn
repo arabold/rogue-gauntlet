@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/effects/world/rage/rage.tscn" id="base"]
+[ext_resource type="Shader" path="res://scenes/magic/shared/toon/toon_card.gdshader" id="card"]
+[ext_resource type="Texture2D" path="res://scenes/effects/assets/HoleNoise.png" id="noise"]
+[ext_resource type="Script" path="res://scenes/effects/world/rage/BellowEffect.cs" id="script"]
+
+[sub_resource type="Gradient" id="puff_ramp_gradient"]
+offsets = PackedFloat32Array(0, 0.12, 0.5, 1)
+colors = PackedColorArray(0.9, 0.12, 0.1, 0, 0.95, 0.16, 0.12, 0.6, 0.75, 0.06, 0.06, 0.32, 0.5, 0.02, 0.03, 0)
+
+[sub_resource type="GradientTexture1D" id="puff_ramp"]
+gradient = SubResource("puff_ramp_gradient")
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.25), 0.0, 1.8, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="grow_texture"]
+curve = SubResource("grow")
+
+[sub_resource type="ParticleProcessMaterial" id="puff_process"]
+direction = Vector3(0, -0.45, 1)
+spread = 7.0
+initial_velocity_min = 1.5
+initial_velocity_max = 2.1
+damping_min = 1.6
+damping_max = 2.2
+gravity = Vector3(0, 0.5, 0)
+scale_min = 0.8
+scale_max = 1.15
+scale_curve = SubResource("grow_texture")
+color_ramp = SubResource("puff_ramp")
+
+[sub_resource type="ShaderMaterial" id="puff_material"]
+render_priority = 1
+shader = ExtResource("card")
+shader_parameter/noise_texture = ExtResource("noise")
+shader_parameter/inner_color = Color(1, 0.5, 0.4, 1)
+shader_parameter/brightness = 1.2
+shader_parameter/noise_scale = 0.75
+shader_parameter/scroll_speed = 0.5
+shader_parameter/effect_fade = 1.0
+
+[sub_resource type="QuadMesh" id="puff"]
+material = SubResource("puff_material")
+size = Vector2(0.26, 0.26)
+
+[node name="Bellow" node_paths=PackedStringArray("Breath", "Emitters") instance=ExtResource("base")]
+script = ExtResource("script")
+Breath = [NodePath("BreathL"), NodePath("BreathR")]
+ExitTime = 1.5
+Emitters = [NodePath("Embers"), NodePath("BreathL"), NodePath("BreathR")]
+
+[node name="BreathL" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 5
+lifetime = 1.4
+explosiveness = 0.72
+use_fixed_seed = true
+visibility_aabb = AABB(-4, -2, -4, 8, 7, 8)
+process_material = SubResource("puff_process")
+draw_pass_1 = SubResource("puff")
+
+[node name="BreathR" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 5
+lifetime = 1.4
+explosiveness = 0.72
+use_fixed_seed = true
+visibility_aabb = AABB(-4, -2, -4, 8, 7, 8)
+process_material = SubResource("puff_process")
+draw_pass_1 = SubResource("puff")
