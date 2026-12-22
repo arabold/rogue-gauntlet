@@ -62,6 +62,8 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// Authored behavior tuning for this enemy type.
 	/// </summary>
 	[Export] public EnemyBehaviorProfile Profile { get; set; }
+	/// <summary>Optional visual entrance that signals readiness in place of the fixed spawning timer.</summary>
+	[Export] public SpawnAnimationComponent SpawnAnimation { get; set; }
 	private bool _aiEnabled = true;
 	[Export]
 	public bool AIEnabled
@@ -165,6 +167,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		// Ensure to properly initialize the enemy's state with the current selection
 		GameDebug.Ai($"{GetParent().Name} is initialized with {CurrentBehavior} and {CurrentAction}");
 		_actionCooldown.Start(_profile.GetActionDuration(CurrentAction));
+		if (CurrentAction == EnemyAction.Spawning) SpawnAnimation?.Begin();
 
 		if (HealthComponent != null)
 		{
@@ -206,6 +209,10 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 			{
 				_running.Tick(_context, delta);
 				if (_running.IsFinished) SetAction(EnemyAction.None);
+			}
+			else if (CurrentAction == EnemyAction.Spawning && SpawnAnimation != null)
+			{
+				if (SpawnAnimation.Advance(delta)) SetAction(EnemyAction.None);
 			}
 			else if (_actionCooldown.Tick(delta)) SetAction(EnemyAction.None);
 		}
@@ -350,6 +357,7 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	{
 		if (CurrentAction == newAction) return;
 		GameDebug.Ai($"{Actor.Name} is performing {newAction}");
+		if (CurrentAction == EnemyAction.Spawning) SpawnAnimation?.Finish();
 		CurrentAction = newAction;
 		_actionCooldown.Start(_profile.GetActionDuration(newAction));
 		if (newAction != EnemyAction.None) MovementComponent.Stop();

@@ -16,8 +16,8 @@ public partial class SummonSpell : Node, ICombatSpell
 	public IEnumerable<string> DescribeLevel(in SpellPower power) =>
 		Profile == null ? [] : [$"Summon up to {Profile.BatchSize}"];
 
-	public AttackWarning Warning(int level) =>
-		level == 1 && Profile?.IsValid == true ? AttackWarning.Circle(Profile.MaximumDistance) : default;
+	// Placement is harmless. Only the summoned actors' own attacks mark danger.
+	public AttackWarning Warning(int level) => default;
 
 	public bool CanCast(in SpellCastContext context) => TryGetPlacement(in context, out _, out _, out _);
 
@@ -58,12 +58,18 @@ public partial class SummonSpell : Node, ICombatSpell
 				break;
 			}
 			summon.DeathComponent.RewardsEnabled = false;
+			if (summon.EnemyBehaviorComponent.SpawnAnimation is { } entrance) entrance.BatchIndex = spawned;
 			world.AddWorldNode(summon, position);
 			if (!summon.DefinitionValid)
 			{
 				summon.QueueFree();
 				break;
 			}
+			// Face the target from this summon's own position. Self-casts inherit the caster's facing.
+			Vector3 facing = IsInstanceValid(context.Target) && context.Target != caster
+				? context.Target.GlobalPosition - position : -caster.GlobalBasis.Z;
+			summon.MovementComponent.SnapLookAtDirection(facing);
+			summon.ResetPhysicsInterpolation();
 			summon.ConfigureCombatRandom(random.Randi(), "summon");
 			_summons.Add(summon);
 			occupied.Add((summon.GlobalPosition.Xz(), radius));

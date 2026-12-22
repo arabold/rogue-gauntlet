@@ -38,18 +38,25 @@ public partial class BossAndCasterKitsTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => !mage.AttackController.IsAttacking, 2);
 
 		var raise = actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Raise Minion");
+		AssertBool(mage.SpellCaster.TryResolve(raise.Spell, raise, 1, out var summon)).IsTrue();
+		AssertInt((int)summon.Warning(1).Shape).IsEqual((int)AttackWarningShape.None);
 		var ctx = TestFactories.EnemyContextFor(mage, harness.Player);
 		AssertInt((int)raise.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedSkeletonScene), 3);
 		var risen = harness.Arena.GetChildren().OfType<EnemyBase>().First(e => e.SceneFilePath == SummonedSkeletonScene);
 		AssertBool(risen.DeathComponent.RewardsEnabled).IsFalse();
+		var origin = risen.GlobalPosition;
+		AssertFloat((-risen.GlobalBasis.Z).Dot((harness.Player.GlobalPosition - origin).Horizontal().Normalized())).IsGreater(.99f);
+		AssertBool(risen.EnemyBehaviorComponent.TryAttack()).IsFalse();
 
 		await TestFactories.AwaitPhysicsUntil(runner, () => !mage.AttackController.IsAttacking, 2);
 		var enfeeble = actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Enfeeble");
 		AssertInt((int)enfeeble.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		var weakened = TestFactories.Load<StatusCondition>("res://scenes/buffs/conditions/weakened.tres");
 		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.BuffController.HasCondition(weakened), 2);
+		AssertFloat(risen.GlobalPosition.HorizontalDistanceTo(origin)).IsLess(.1f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => risen.EnemyBehaviorComponent.CurrentAction != EnemyAction.Spawning, 5);
 		AssertBool(harness.Player.BuffController.HasCondition(weakened)).IsTrue();
 	}
 
@@ -128,6 +135,14 @@ public partial class BossAndCasterKitsTest
 		AssertInt((int)callBats.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 		await TestFactories.AwaitPhysicsUntil(runner, () =>
 			harness.Arena.GetChildren().OfType<EnemyBase>().Any(e => e.SceneFilePath == SummonedBatScene), 3);
+		var bats = harness.Arena.GetChildren().OfType<EnemyBase>().Where(e => e.SceneFilePath == SummonedBatScene).ToArray();
+		foreach (var bat in bats)
+		{
+			var toHero = (harness.Player.GlobalPosition - bat.GlobalPosition).Horizontal().Normalized();
+			AssertFloat((-bat.GlobalBasis.Z).Dot(toHero)).IsGreater(.99f);
+			AssertBool(bat.EnemyBehaviorComponent.TryAttack()).IsFalse();
+		}
+		await TestFactories.AwaitPhysicsUntil(runner, () => bats.All(b => b.EnemyBehaviorComponent.CurrentAction != EnemyAction.Spawning), 2);
 	}
 
 	[TestCase]
