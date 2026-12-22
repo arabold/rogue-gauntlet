@@ -8,4 +8,4 @@
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
 [node name="Vapor" parent="." instance=ExtResource("2_vapor")]
-position = Vector3(0, 0.98, 0)
+position = Vector3(0, 0.95, 0)
