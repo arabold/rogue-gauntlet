@@ -13,6 +13,8 @@ public partial class TargetedSpell : Node, ICombatSpell
 {
 	[Export] public TargetedSpellDefinition Definition { get; set; }
 	[Export] public PackedScene VisualScene { get; set; }
+	/// <summary>Optional cosmetic burst carried by each actor damaged by a direct or splash hit.</summary>
+	[Export] public WorldEffectDefinition HitBurst { get; set; }
 	[Export] public PackedScene DebrisScene { get; set; }
 	[Export] public Node3D VisualRoot { get; set; }
 	public string DisplayName => Definition?.SpellName ?? "";
@@ -102,19 +104,19 @@ public partial class TargetedSpell : Node, ICombatSpell
 			splashTargets = new ArraySegment<Node3D>(targets, 0, targets.Length - 1);
 		}
 		if (Definition.SplashDamageScale > 0 && splashTargets.Count > 0)
-			AreaSpellTargets.Resolve(splashTargets, hit.World, hit.Position, Heading(hit), contact, hitStats.Scaled(Definition.SplashDamageScale), IsActive);
+			AreaSpellTargets.Resolve(splashTargets, hit.World, hit.Position, Heading(hit), contact, hitStats.Scaled(Definition.SplashDamageScale), IsActive, hitBurst: HitBurst);
 	}
 
 	/// <summary>
 	/// The full hit on <paramref name="target"/>, landing as a projectile along the shot's heading so rear hits count, and
 	/// carrying the spell's effect, which a splash leaves out.
 	/// </summary>
-	private static void Direct(PendingHit hit, Node3D target, DamageContext contact, AttackStats hitStats)
+	private void Direct(PendingHit hit, Node3D target, DamageContext contact, AttackStats hitStats)
 	{
 		var (amount, critical) = hitStats.Roll(hit.Volley.Cast.Random);
 		var directed = hit.Volley.Payload.Carry(contact with { DeliveryKind = DamageDeliveryKind.Projectile, IncomingDirection = Heading(hit),
 			Amount = amount, Critical = critical });
-		((ICombatDamageable)target).ResolveDamage(in directed);
+		AreaSpellTargets.ResolveContact(target, in directed, HitBurst);
 	}
 
 	/// <summary>The contact one pending hit's damage shares; a focused strike can be dodged, a strike on a point only escaped.</summary>

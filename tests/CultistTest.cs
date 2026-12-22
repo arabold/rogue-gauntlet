@@ -1,5 +1,6 @@
 namespace RogueGauntlet.Tests;
 
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using GdUnit4;
@@ -63,6 +64,8 @@ public partial class CultistTest
 		AssertBool(harness.ExecuteCommand("monster_attack")).IsTrue();
 		await TestFactories.AwaitPhysicsUntil(runner, () => hits.Count > 0, 4);
 		AssertInt(hits.Count).IsGreater(0);
+
+		AssertBool(harness.Player.WorldEffects.InstancesRoot.GetChildren().OfType<LightningResidue>().Any(effect => effect.Visible)).IsTrue();
 
 		// Wait until the Arcanist finishes casting, then test its Iron Ward support cast on a Zealot ally.
 		await TestFactories.AwaitPhysicsUntil(runner, () => !arcanist.AttackController.IsAttacking, 3);
