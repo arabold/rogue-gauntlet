@@ -1,0 +1,12 @@
+[gd_resource type="QuadMesh" format=3]
+
+[ext_resource type="Shader" uid="uid://di6oup4qejrsa" path="res://scenes/effects/shaders/glow_mote.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="Material"]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/emission_energy = 3.2
+shader_parameter/pulse_speed = 3.2
+
+[resource]
+material = SubResource("Material")

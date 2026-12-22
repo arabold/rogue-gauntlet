@@ -23,6 +23,8 @@ uniform float coil : hint_range(0.0, 8.0) = 2.6;
 uniform float turn : hint_range(0.0, 4.0) = 0.8;
 /// Strength of the soft haze at the foot of the ribbons.
 uniform float haze : hint_range(0.0, 1.0) = 0.25;
+/// How much of this wisp shows, for one that fades in and out.
+instance uniform float strength : hint_range(0.0, 1.0) = 1.0;
 
 // Height between the two points a ribbon's slope is read from, in column heights.
 const float STEP = 0.02;
@@ -93,7 +95,7 @@ void fragment() {
 	float pool = exp(-across * across / 0.02) * haze * foot * foot * foot;
 	// The ribbons never reach the quad's sides, so nothing ends in a straight cut.
 	float sides = 1.0 - smoothstep(0.36, 0.5, abs(UV.x - 0.5));
-	float coverage = tint.a * fade * sides * (smoke + pool);
+	float coverage = strength * tint.a * fade * sides * (smoke + pool);
 	if (coverage < 0.004) discard;
 	ALBEDO = tint.rgb;
 	EMISSION = tint.rgb * glow;

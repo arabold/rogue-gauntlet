@@ -44,6 +44,8 @@ public partial class MapGenerator : Node3D
 	public RealmFloor CurrentRealmFloor { get; private set; }
 	/// <summary>The floor recipe every layout attempt of the current floor builds with.</summary>
 	public FloorProfile CurrentProfile { get; private set; }
+	/// <summary>The floor's air: its basin's own, else its realm's.</summary>
+	public AtmosphereProfile CurrentAtmosphere => CurrentProfile?.Basin?.Atmosphere ?? CurrentRealm?.Atmosphere;
 	/// <summary>The current attempt's map size in tiles: its profile's <see cref="FloorProfile.MapSize"/>, or the generator's.</summary>
 	public Vector2I FloorSize => CurrentProfile?.MapSize is { X: > 0, Y: > 0 } size ? size : new((int)MapWidth, (int)MapDepth);
 	/// <summary>The current attempt's room budget: its profile's <see cref="FloorProfile.RoomCount"/>, or <see cref="MaxRooms"/>.</summary>
@@ -1218,7 +1220,6 @@ public partial class MapGenerator : Node3D
 		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed, StartingGear);
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
-		if (realm != null && SurfaceFinish != null) SurfaceFinish.Wetness = realm.Wetness;
 		var lookRooms = Rooms?.ForLook(realm?.Look);
 		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null
@@ -1226,6 +1227,8 @@ public partial class MapGenerator : Node3D
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
+		if (realm != null && SurfaceFinish != null)
+			SurfaceFinish.Wetness = CurrentProfile?.Basin?.DriesFloor == true ? 0f : realm.Wetness;
 	}
 
 	private void Reset()

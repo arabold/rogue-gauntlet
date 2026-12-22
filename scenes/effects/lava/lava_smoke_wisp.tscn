@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/effects/shaders/smoke_wisp.gdshader" id="1_wisp"]
+[ext_resource type="Script" path="res://scenes/effects/PropSmoke.cs" id="2_smoke"]
+
+[sub_resource type="ShaderMaterial" id="Smoke"]
+render_priority = 1
+shader = ExtResource("1_wisp")
+shader_parameter/tint = Color(0.8, 0.75, 0.71, 0.5)
+shader_parameter/glow = 0.4
+shader_parameter/rise = 0.09
+shader_parameter/strand_width = 0.028
+shader_parameter/sway = 0.2
+shader_parameter/coil = 1.3
+shader_parameter/turn = 0.8
+shader_parameter/haze = 0.12
+
+[sub_resource type="QuadMesh" id="Column"]
+material = SubResource("Smoke")
+size = Vector2(4.4, 7.4)
+center_offset = Vector3(0, 3.7, 0)
+
+[node name="LavaSmokeWisp" type="Node3D" node_paths=PackedStringArray("Visual")]
+script = ExtResource("2_smoke")
+Visual = NodePath("Wisp")
+
+[node name="Wisp" type="MeshInstance3D" parent="."]
+layers = 256
+cast_shadow = 0
+mesh = SubResource("Column")
