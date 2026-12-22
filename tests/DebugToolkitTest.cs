@@ -172,19 +172,63 @@ public class DebugToolkitTest
 		var golem = Spawn("res://scenes/enemies/golem/stone_golem.tscn");
 		var eye = Spawn("res://scenes/enemies/eye/vigil_eye.tscn");
 		var ghost = Spawn("res://scenes/enemies/undead/ghost.tscn");
+		var skeleton = Spawn(TestFactories.WarriorScene);
 		EnemyBase[] actors = [golem, eye, ghost];
+		Node3D Model(EnemyBase actor) => actor.Pivot.GetNode<Node3D>("Model");
+		float RestHeight(string path)
+		{
+			var fresh = AutoFree(TestFactories.Load<PackedScene>(path).Instantiate<EnemyBase>());
+			return fresh.GetNode<Node3D>("Pivot/Model").Position.Y;
+		}
+		float golemRest = RestHeight("res://scenes/enemies/golem/stone_golem.tscn");
+		float eyeRest = RestHeight("res://scenes/enemies/eye/vigil_eye.tscn");
+		float ghostRest = RestHeight("res://scenes/enemies/undead/ghost.tscn");
+		var skeletonRest = Model(skeleton).Position;
 		var spots = actors.Select(actor => actor.GlobalPosition).ToArray();
 		await TestFactories.AwaitPhysicsFrames(runner, 10);
-		AssertFloat(golem.Pivot.Position.Y).IsLess(0);
-		AssertFloat(eye.Pivot.Position.Y).IsGreater(0);
-		AssertVector(ghost.Pivot.Position).IsEqual(Vector3.Zero);
+		AssertFloat(Model(golem).Position.Y).IsLess(golemRest);
+		AssertFloat(Model(eye).Position.Y).IsGreater(eyeRest);
+		AssertFloat(Model(ghost).Position.Y).IsEqualApprox(ghostRest, .001f);
+
+		// A blow's recoil shifts the visual root without lifting the model out of its entrance.
+		var motion = golem.GetNode<CombatVisualMotionComponent>("CombatVisualMotion");
+		AssertBool(motion.Recoil(Vector3.Right, .2f, .15f)).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 4);
+		AssertFloat(golem.Pivot.Position.Length()).IsGreater(0);
+		AssertFloat(Model(golem).Position.Y).IsLess(golemRest);
+		AssertVector(Model(skeleton).Position).IsEqual(skeletonRest);
 		foreach (var actor in actors) AssertBool(actor.EnemyBehaviorComponent.TryAttack()).IsFalse();
 		await TestFactories.AwaitPhysicsUntil(runner, () => actors.All(actor => actor.EnemyBehaviorComponent.CurrentAction == EnemyAction.None), 2);
+		AssertFloat(Model(golem).Position.Y).IsEqualApprox(golemRest, .001f);
+		AssertFloat(Model(eye).Position.Y).IsEqualApprox(eyeRest, .001f);
 		for (int i = 0; i < actors.Length; i++)
 		{
-			AssertVector(actors[i].Pivot.Position).IsEqual(Vector3.Zero);
 			AssertFloat(actors[i].GlobalPosition.HorizontalDistanceTo(spots[i])).IsLess(.01f);
 		}
+
+		// A skeleton climbs out through its own clip and stays held until that clip ends.
+		StringName State() => skeleton.EnemyBehaviorComponent.Locomotion.Get("parameters/playback")
+			.As<AnimationNodeStateMachinePlayback>().GetCurrentNode();
+		AssertString(State().ToString()).IsEqual("Spawn");
+		AssertBool(skeleton.EnemyBehaviorComponent.CurrentAction == EnemyAction.Spawning).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => skeleton.EnemyBehaviorComponent.CurrentAction == EnemyAction.None, 5);
+		AssertString(State().ToString()).IsNotEqual("Spawn");
+	}
+
+	/// <summary>Placing a monster through the tool ends its authored entrance and plays it again, breach included.</summary>
+	[TestCase]
+	public async Task AReplayedEntranceBreaksTheGroundAgain()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		harness.Monsters.AIEnabled = false;
+		harness.Monsters.Count = 1;
+		var imp = (EnemyBase)harness.Monsters.Spawn(TestFactories.Load<PackedScene>("res://scenes/enemies/demon/imp_summoned.tscn"), animate: true);
+		await TestFactories.AwaitPhysicsFrames(runner, 10);
+		var entrance = (GroundSpawnComponent)imp.EnemyBehaviorComponent.SpawnAnimation;
+		AssertBool(imp.EnemyBehaviorComponent.CurrentAction == EnemyAction.Spawning).IsTrue();
+		AssertBool(entrance.Cracks.IsVisibleInTree()).IsTrue();
+		AssertFloat(entrance.Cracks.GetInstanceShaderParameter("progress").AsSingle()).IsGreater(0);
 	}
 
 	/// <summary>

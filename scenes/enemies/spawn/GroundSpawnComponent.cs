@@ -24,8 +24,15 @@ public partial class GroundSpawnComponent : SpawnAnimationComponent
 	private static readonly StringName StartState = "Start";
 	private static readonly StringName SpawnState = "Spawn";
 
+	/// <summary>Whether the rig climbs out of the ground through its locomotion tree's own spawn clip.</summary>
+	public static bool HasSpawnClip(AnimationTree tree) =>
+		tree?.TreeRoot is AnimationNodeStateMachine states && states.HasNode(SpawnState);
+
 	public override void Begin()
 	{
+		// An entrance can play again, so undo what Finish and the last run left on the breach.
+		Cracks.Visible = true;
+		Cracks.SetInstanceShaderParameter(Progress, 0f);
 		if (Animation != null)
 			_playback = Animation.Get("parameters/playback").As<AnimationNodeStateMachinePlayback>();
 		else

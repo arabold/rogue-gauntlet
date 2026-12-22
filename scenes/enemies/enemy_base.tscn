@@ -88,7 +88,8 @@ Stats = NodePath("ActorStatsComponent")
 [node name="Pivot" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 8.74228e-08, 0, 1, 0, -8.74228e-08, 0, -1, 0, 0, 0)
 
-[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "HealthComponent", "SpawnSurface") instance=ExtResource("2_sr21q")]
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("Actor", "MovementComponent", "HealthComponent", "Locomotion", "SpawnSurface") instance=ExtResource("2_sr21q")]
+Locomotion = NodePath("AnimationTree")
 GroundEntrance = ExtResource("ground_spawn")
 SpawnFade = ExtResource("spawn_fade")
 SpawnSurface = NodePath("../SurfaceAppearanceController")

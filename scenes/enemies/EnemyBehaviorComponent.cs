@@ -64,6 +64,8 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	[Export] public EnemyBehaviorProfile Profile { get; set; }
 	/// <summary>Optional visual entrance that signals readiness in place of the fixed spawning timer.</summary>
 	[Export] public SpawnAnimationComponent SpawnAnimation { get; set; }
+	/// <summary>The rig's locomotion tree. A ground arrival follows its spawn clip when it has one.</summary>
+	[Export] public AnimationTree Locomotion { get; set; }
 	[Export] public PackedScene GroundEntrance { get; set; }
 	[Export] public SurfaceAppearanceController SpawnSurface { get; set; }
 	[Export] public SurfaceAppearanceProfile SpawnFade { get; set; }
@@ -362,7 +364,9 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 		if (_context == null || IsDead || Actor.AmbushComponent is { IsDormant: true }) return;
 		if (SpawnAnimation == null)
 		{
-			SpawnAnimation = CreateEntrance();
+			var entrance = CreateEntrance();
+			if (entrance == null) return;
+			SpawnAnimation = entrance;
 			Actor.AddChild(SpawnAnimation);
 		}
 		else if (CurrentAction == EnemyAction.Spawning) return; // Authored entrance started in _Ready.
@@ -374,15 +378,23 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	/// <summary>Use the navigation layer and body dimensions so new monsters inherit an entrance without extra scene wiring.</summary>
 	private SpawnAnimationComponent CreateEntrance()
 	{
+		// Every monster scene adds its rig as Pivot/Model. Pivot itself carries hit recoil and jolts.
+		var model = Actor.Pivot.GetNodeOrNull<Node3D>("Model");
+		if (model == null)
+		{
+			GD.PushError($"{Actor.Name}: an entrance needs the monster's rig at Pivot/Model.");
+			return null;
+		}
 		if (_navigation.Layer is NavigationLayer.Air or NavigationLayer.Phasing)
 			return new DescentSpawnComponent
 			{
-				Model = Actor.Pivot, Surface = SpawnSurface, Fade = SpawnFade,
+				Model = model, Surface = SpawnSurface, Fade = SpawnFade,
 				MaterializeInPlace = _navigation.Layer == NavigationLayer.Phasing,
 			};
 
 		var ground = GroundEntrance.Instantiate<GroundSpawnComponent>();
-		ground.Model = Actor.Pivot;
+		ground.Model = model;
+		if (GroundSpawnComponent.HasSpawnClip(Locomotion)) ground.Animation = Locomotion;
 		ground.Scale = Vector3.One * Mathf.Clamp(Actor.BodyRadius * 2, .55f, 2.5f);
 		var body = Actor.BodyShape;
 		float height = body.Shape switch
