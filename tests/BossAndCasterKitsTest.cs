@@ -61,7 +61,7 @@ public partial class BossAndCasterKitsTest
 	}
 
 	[TestCase]
-	public async Task ForsakenWardenFallingRockSpawnsGuardableRingAndHitsFromSixteenMetres()
+	public async Task FallingRockLocksEachWarningAndRetargetsOnlyAfterLanding()
 	{
 		var (runner, harness, warden) = await TestFactories.StageHarnessMonster(TestFactories.WardenScene, 12.0f, ai: false);
 		using var scope = runner;
@@ -76,12 +76,34 @@ public partial class BossAndCasterKitsTest
 		var ctx = TestFactories.EnemyContextFor(warden, harness.Player);
 		AssertInt((int)action.TryStart(ctx, harness.Player, out _)).IsEqual((int)ActorActionRequestResult.Success);
 
-		await TestFactories.AwaitPhysicsUntil(runner, () =>
-			targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().Any(m => m.Visible), 2);
-		var marker = targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren()).OfType<StrikeLandingMarker>().First(m => m.Visible);
-		AssertInt((int)marker.ThreatTier).IsEqual((int)AttackThreatTier.Normal);
-		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < startHp, 3);
-		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsLess(startHp);
+		StrikeLandingMarker Warning() => targeted.VisualRoot.GetChildren().SelectMany(g => g.GetChildren())
+			.OfType<StrikeLandingMarker>().SingleOrDefault(m => m.Visible);
+		Vector3 origin = harness.Player.GlobalPosition;
+		Vector3 caster = warden.GlobalPosition;
+		int slams = 0;
+		void CountSlam(in CameraImpulseRequest request)
+		{
+			if (request.Position.HorizontalDistanceTo(caster) < 5) slams++;
+		}
+		harness.SubscribeUntilExit(SignalBus.Instance, _ => SignalBus.CameraImpulseRequested += CountSlam,
+			_ => SignalBus.CameraImpulseRequested -= CountSlam);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 2);
+		AssertInt(slams).IsEqual(1);
+		AssertInt((int)Warning().ThreatTier).IsEqual((int)AttackThreatTier.Unblockable);
+		TestFactories.PlaceAt(harness.Player, origin + Vector3.Right * 4);
+		await TestFactories.AwaitPhysicsFrames(runner, 2);
+		AssertFloat(Warning().GlobalPosition.HorizontalDistanceTo(origin)).IsLess(.1f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() == null, 1.2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 1);
+		AssertFloat(Warning().GlobalPosition.HorizontalDistanceTo(harness.Player.GlobalPosition)).IsLess(.1f);
+		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(startHp);
+		TestFactories.PlaceAt(harness.Player, origin);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() == null, 1.2f);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Warning() != null, 1);
+		AssertFloat(harness.Player.HealthComponent.CurrentHealth).IsEqual(startHp);
+		await TestFactories.AwaitPhysicsUntil(runner, () => harness.Player.HealthComponent.CurrentHealth < startHp, 2);
+		AssertBool(Warning() == null).IsTrue();
+		AssertInt(slams).IsEqual(1);
 	}
 
 	[TestCase]

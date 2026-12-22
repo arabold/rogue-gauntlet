@@ -48,7 +48,11 @@ public partial class CombatAnimationComponent : Node
 			if (!double.IsFinite(windUpLength) || windUpLength <= 0) return false;
 		}
 		playback = new AttackPlayback(style, binding.Clip, length, binding.ContactStart, binding.ContactEnd,
-			binding.WindUpClip, windUpLength, binding.RefireStart, clip.Step > 0 ? clip.Step : 1 / 30.0);
+			binding.WindUpClip, windUpLength, binding.RefireStart, clip.Step > 0 ? clip.Step : 1 / 30.0)
+		{
+			GroundShake = binding.GroundShake, GroundDust = binding.GroundDust, GroundContact = binding.GroundContact,
+			GroundOffset = binding.GroundOffset, DustRadius = binding.DustRadius
+		};
 		return true;
 	}
 

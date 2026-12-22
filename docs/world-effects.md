@@ -12,8 +12,8 @@ Actor and item VFX use reusable scenes under `scenes/effects/world/`. Player and
 | `level_up/level_up.tres` | Wide gold ripple, ascending shaft of light, ribbons and glints | Each hero level-up |
 | `runes/rune_ring.tres` | Rotating band of the scroll's own glyphs that lifts and releases a resonance wave | Every committed scroll read (see [scroll reading](#scroll-reading-preview)) |
 | `teleport_departure`, `teleport_arrival` | Blue-white contracting and expanding veils with an actor fade | Teleportation, summons and monster arrivals (see [teleportation](#teleportation-and-monster-arrivals)) |
-| `frozen/frozen.tres` | Sustained icy body and gear surface | The `frozen` condition (Flash Freeze) |
-| `chilled/chilled.tres` | Sustained frost-tinted surface | Flash Freeze and Ice Lance chill |
+| `frozen/frozen.tres` | Sustained icy body and gear surface | The `frozen` condition (Flash Freeze and Ice Lance) |
+| `chilled/chilled.tres` | Sustained frost-tinted surface | The `chilled` condition |
 | `burning/burning.tres` | Sustained flames on the body | The `burning` condition (Fireball, Burning Ground, Demon Cleave) |
 | `goo_bound/goo_bound.tres`, `webbed/webbed.tres`, `paralyzed/paralyzed.tres` | Slime coating the hero; a silk shell; colors drained to violet grey under a shivering rose rim | The hero's `goo_bound`, `webbed` and `paralyzed` holds |
 | `invisibility/` | Faint cool edges and a shallow shimmer | The `invisible` condition (see [invisibility](#invisibility)) |

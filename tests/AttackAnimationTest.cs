@@ -13,6 +13,33 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class AttackAnimationTest
 {
+	[TestCase]
+	public async Task LeapDustRequiresLandingAndStaysAtContactAfterTheHeroMoves()
+	{
+		var (runner, harness) = await TestFactories.LoadQuietHarness();
+		using var scope = runner;
+		var hero = harness.Player;
+		var attacks = hero.AttackController;
+		var tree = hero.GetTree();
+		var world = tree.CurrentScene ?? tree.Root;
+		GroundDustRing Dust() => world.GetChildren().OfType<GroundDustRing>().SingleOrDefault();
+
+		AssertBool(attacks.TryPrepareWeaponAttack(null, out var leap, isSpecial: true)).IsTrue();
+		AssertBool(attacks.StartPreparedWeaponAttack(leap, isSpecial: true)).IsTrue();
+		await TestFactories.AwaitPhysicsFrames(runner, 3);
+		attacks.CancelAttack();
+		await TestFactories.AwaitPhysicsSeconds(runner, .65f);
+		AssertBool(Dust() == null).IsTrue();
+
+		AssertBool(attacks.StartPreparedWeaponAttack(leap, isSpecial: true)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Dust() != null, 1);
+		var landing = Dust().GlobalPosition;
+		TestFactories.PlaceAt(hero, hero.GlobalPosition + Vector3.Right * 3);
+		await TestFactories.AwaitPhysicsFrames(runner, 4);
+		AssertBool(Dust().GlobalPosition.IsEqualApprox(landing)).IsTrue();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Dust() == null, 1);
+	}
+
 	/// <summary>Sample the rendered pose before Godot restores the animation's unmodified bones.</summary>
 	[TestCase]
 	public async Task WeakenedHumanoidsSlumpAndRecoverWhenTheLastSourceEnds()

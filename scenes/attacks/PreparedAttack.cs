@@ -7,6 +7,13 @@ using Godot;
 public sealed record AttackPlayback(StringName Style, StringName Clip, double ClipLength, float ContactStart, float ContactEnd,
 	StringName WindUpClip = null, double WindUpClipLength = 0, float RefireStart = 0, double KeyStep = 1 / 30.0)
 {
+	/// <summary>Optional dust cue at the instant the animated hands or feet meet the floor.</summary>
+	public CameraShakeProfile GroundShake { get; init; }
+	public PackedScene GroundDust { get; init; }
+	public float GroundContact { get; init; }
+	public float GroundOffset { get; init; }
+	public float DustRadius { get; init; }
+
 	/// <summary>The clip shown at <paramref name="progress"/> of the execution and its time: the wind-up clip, when there is one, until contact.</summary>
 	public (StringName Clip, double Seconds) ClipTime(double progress)
 	{

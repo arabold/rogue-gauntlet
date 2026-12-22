@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://ccpi4nt7nss4u" path="res://scenes/effects/GroundDustRing.cs" id="script"]
+[ext_resource type="Material" uid="uid://crd8og8y6jayo" path="res://scenes/magic/shared/clouds/earth_dust_cloud.tres" id="dust"]
+[ext_resource type="Shader" uid="uid://dj283j4rv51if" path="res://scenes/magic/earth/tremor_dust_bank.gdshader" id="bank"]
+
+[sub_resource type="ShaderMaterial" id="motion"]
+shader = ExtResource("bank")
+
+[sub_resource type="QuadMesh" id="quad"]
+
+[node name="GroundDustRing" type="GPUParticles3D"]
+script = ExtResource("script")
+cast_shadow = 0
+material_override = ExtResource("dust")
+process_material = SubResource("motion")
+draw_pass_1 = SubResource("quad")
+amount = 68
+fixed_fps = 60
+emitting = false
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)

@@ -402,6 +402,11 @@ public partial class AttackController : Node, IParryInterruptible
 		if (!_currentAttack.IsRanged && !HasCommittedFacing && _elapsedTime >= _currentAttack.HitWindowStart - _currentAttack.FacingLockLead)
 			CommitMeleeFacing();
 		if (_currentAttack.Travels && !Travel()) return;
+		if (EffectsEnabled && _preparedAttack.Playback is { } cue && (cue.GroundDust != null || cue.GroundShake != null))
+		{
+			double contact = _preparedAttack.Duration * cue.GroundContact;
+			if (previous < contact && _elapsedTime >= contact) PlayGroundImpact(cue);
+		}
 		if (_preparedAttack.Spell != null)
 		{
 			if (_currentAttack.IsRanged && _currentAttack.ProjectileAimLockDuration > 0 && !_releaseStarted)
@@ -579,6 +584,21 @@ public partial class AttackController : Node, IParryInterruptible
 		float window = Mathf.Max(attack.HitWindowEnd - attack.HitWindowStart, .01f);
 		Movement.SetLocomotionOverride(this, CommittedFacing, attack.TravelDistance / window);
 		return true;
+	}
+
+	/// <summary>Play the floor impact once, even on a miss. Keep a forward smash on this side of a wall.</summary>
+	private void PlayGroundImpact(AttackPlayback cue)
+	{
+		Vector3 origin = _actor.GlobalPosition;
+		Vector3 forward = HasCommittedFacing ? CommittedFacing : GetActorForward();
+		if (cue.GroundOffset > 0)
+		{
+			float clear = WorldSight.ClearDistance(_actor.GetWorld3D(), origin + Vector3.Up * MeleeAttackProfile.BlockingHeight,
+				forward, cue.GroundOffset + .1f);
+			origin += forward * Mathf.Clamp(clear - .1f, 0, cue.GroundOffset);
+		}
+		cue.GroundShake?.EmitAt(origin);
+		ScenePool.SpawnAt<GroundDustRing>(cue.GroundDust, _actor, origin)?.Play(cue.DustRadius);
 	}
 
 	private void StopTravel()

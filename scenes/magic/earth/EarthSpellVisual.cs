@@ -16,7 +16,11 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 	[Export] public Shader WaveShader { get; set; }
 	/// <summary>Tremor's seismic wave carries its damage.</summary>
 	public AreaFront Front => Kind == EarthKind.Tremor ? Timeline.Front : AreaFront.Instant;
-	[Export] public Shader CrackShader { get; set; }
+	[Export] public Material StoneMaterial { get; set; }
+	/// <summary>Visual-only broken ground at the landing site. It has no lingering spell contacts.</summary>
+	[Export] public PackedScene CraterScene { get; set; }
+	[Export] public float CraterRadius { get; set; } = 2.2f;
+	[Export] public PackedScene ImpactDust { get; set; }
 	/// <summary>The area's dust puffs, a soft cloud (<c>earth_dust_cloud.tres</c>) copied per cast so its visibility stays its own.</summary>
 	[Export] public ShaderMaterial AreaDustMaterial { get; set; }
 	/// <summary>Tremor shakes this <see cref="WallDust"/> down the walls its wave reaches; unassigned, the walls stay still.</summary>
@@ -25,7 +29,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 	[Export] public Shader LipShader { get; set; }
 	/// <summary>Lit, wall-clipped broken stone for the gravel Tremor's front flings (<c>rubble.gdshader</c>).</summary>
 	[Export] public Shader RubbleShader { get; set; }
-	/// <summary>Rolls Tremor's dust bank out behind its front, drawn as the area's dust puffs (<c>tremor_dust_bank.gdshader</c>).</summary>
+	/// <summary>Drives Tremor’s dust ring (<c>tremor_dust_bank.gdshader</c>).</summary>
 	[Export] public Shader DustBankShader { get; set; }
 	/// <summary>Bursts along one wall stand at least this far apart, each covering its own stretch.</summary>
 	private const float WallDustSpacing = 2.2f;
@@ -43,16 +47,11 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 	private static readonly StringName PuffSizeKey = "puff_size";
 	private static readonly StringName DensityKey = "density";
 	private readonly List<(float Time, Vector3 Foot, Vector3 Normal)> _wallDust = [];
-	private readonly List<MeshInstance3D> _rings = [];
-	private Node3D _falling;
+	private MeshInstance3D _boulder;
 	private Node3D _fragments;
-	private readonly List<GpuParticles3D> _dust = [];
-	private StandardMaterial3D _glow;
 	private ShaderMaterial _waveMaterial;
-	private ShaderMaterial _crackMaterial;
 	private ShaderMaterial _areaDustMaterial;
-	private StandardMaterial3D _fragmentMaterial;
-	private QuadMesh _dustMesh;
+
 	private MeshInstance3D _wave;
 	private ShaderMaterial _lipMaterial, _rubbleMaterial, _bankMaterial;
 	private ParticleProcessMaterial _frontGravel;
@@ -79,7 +78,7 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 	}
 	public void SetAreaVisibility(AreaVisibility visibility) => SetVisibility(visibility);
 	/// <summary>Rockfall's boulder falls; the other earth visuals do not.</summary>
-	public bool CanFall => Kind == EarthKind.Rockfall && Fall != null && Timeline != null;
+	public bool CanFall => Kind == EarthKind.Rockfall && Fall?.Body != null && Timeline != null;
 	/// <summary>Drops Rockfall's boulder, its shape seeded per fall and its wave's falls staggered slightly.</summary>
 	public double Drop(Node parent, Vector3 floor, in FallingStrike strike)
 	{
@@ -92,27 +91,24 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 	public override void _Ready()
 	{
 		if (StartDelay > 0) Visible = false;
-		var stone = new StandardMaterial3D { AlbedoColor = new Color(.33f, .26f, .19f), Roughness = .9f };
-		bool area = Kind == EarthKind.Tremor;
-		if (area && AreaDustMaterial != null) _areaDustMaterial = (ShaderMaterial)AreaDustMaterial.Duplicate();
-		_dustMesh = new QuadMesh { Size = Vector2.One, Material = _areaDustMaterial ?? (Material)EarthDust.Material(.4f) };
-		_glow = new StandardMaterial3D { ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(1f, .88f, .66f, .6f) };
+		if (AreaDustMaterial != null)
+		{
+			_areaDustMaterial = (ShaderMaterial)AreaDustMaterial.Duplicate();
+			_areaDustMaterial.SetShaderParameter("brightness", .76f);
+			AddDustBank();
+		}
 		if (Kind == EarthKind.Rockfall)
 		{
-			_falling = new Node3D(); AddChild(_falling);
-			Fall.ConfigureBody(_falling); Fall.Impact += OnRockImpact;
-			_falling.AddChild(new MeshInstance3D { Mesh = FacetedRockMesh.Create(new Vector3(.62f, .7f, .56f), ShapeSeed, stone, 2) });
-			AddRing(1.2f); AddWave(2.8f); AddDust(Vector3.Zero, 1.2f, 48); AddCracks(); AddFragments();
+			_boulder = new MeshInstance3D { Mesh = FacetedRockMesh.Create(new Vector3(1.09f, 1.12f, 1f), ShapeSeed, StoneMaterial, 3) };
+			Fall.Body.AddChild(_boulder);
+			Fall.Impact += OnRockImpact;
+			AddWave(CraterRadius); AddFragments();
 		}
 		else if (Kind == EarthKind.Tremor)
 		{
-			// The wave is stone and dust: a heaved ridge rolling out over a scuffed band, a dust bank and flung gravel
-			// trailing it, and a burst of dust where the staff struck. The crater it leaves is the quaking ground's.
-			_areaDustMaterial?.SetShaderParameter("brightness", .76f);
 			AddWave(PreviewRadius);
 			_waveMaterial?.SetShaderParameter("power", TremorPower);
-			AddLip(); AddDust(Vector3.Zero, .9f, 10 + _level * 2);
-			AddDustBank(); AddGravel();
+			AddLip(); AddGravel();
 		}
 		Pose(0, 0);
 	}
@@ -121,8 +117,11 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 	public void SetVisibility(AreaVisibility visibility)
 	{
 		Visibility = visibility;
-		foreach (var material in new[] { _waveMaterial, _crackMaterial, _areaDustMaterial, _lipMaterial, _rubbleMaterial })
+		foreach (var material in new[] { _waveMaterial, _lipMaterial, _rubbleMaterial })
 			if (material != null) visibility.Apply(material);
+		// Airborne dust keeps drifting beyond the damage boundary as it dissipates.
+		if (_areaDustMaterial != null)
+			AreaVisibility.Capture(GetWorld3D(), visibility.Origin, PreviewRadius + 3, AreaVisibility.SmallPatchSamples).Apply(_areaDustMaterial);
 		PlanWallDust(visibility);
 	}
 
@@ -163,43 +162,14 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 		_wave = new MeshInstance3D { Mesh = new PlaneMesh { Size = Vector2.One * radius * 2 }, MaterialOverride = _waveMaterial, Position = Vector3.Up * .06f, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = Kind != EarthKind.Rockfall };
 		AddChild(_wave);
 	}
-	private void AddCracks()
-	{
-		if (CrackShader == null) return;
-		_crackMaterial = new ShaderMaterial { Shader = CrackShader };
-		AddChild(new MeshInstance3D
-		{
-			Mesh = new PlaneMesh { Size = Vector2.One * 3f },
-			MaterialOverride = _crackMaterial,
-			CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
-		});
-	}
 	private void AddFragments()
 	{
-		_fragments = new Node3D { Name = "ImpactFragments", Visible = false };
+		_fragments = new Node3D { Name = "Fragments" };
 		AddChild(_fragments);
-		_fragmentMaterial = new StandardMaterial3D { AlbedoColor = new Color(.33f, .26f, .19f), Roughness = .9f, Transparency = BaseMaterial3D.TransparencyEnum.Alpha };
 		var shapes = new Mesh[3];
-		for (int i = 0; i < shapes.Length; i++) shapes[i] = FacetedRockMesh.Create(new Vector3(.55f, .45f, .5f), ShapeSeed + (ulong)i + 1, _fragmentMaterial);
-		for (int i = 0; i < 7; i++)
-			_fragments.AddChild(new MeshInstance3D { Mesh = shapes[i % shapes.Length], Scale = Vector3.One * (.22f + .07f * (i % 3)) });
-	}
-	private void AddRing(float radius)
-	{
-		var mesh = new TorusMesh { InnerRadius = radius * .95f, OuterRadius = radius, Rings = 20, RingSegments = 4 };
-		var ring = new MeshInstance3D { Mesh = mesh, MaterialOverride = _glow, Position = new Vector3(0, .08f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-		AddChild(ring); _rings.Add(ring);
-	}
-	private void AddDust(Vector3 position, float radius, int amount)
-	{
-		var fade = new Gradient { Offsets = [0, .15f, .65f, 1], Colors = [new Color(1, 1, 1, 0), new Color(1, 1, 1, 1), new Color(1, 1, 1, .65f), new Color(1, 1, 1, 0)] };
-		var spread = new Curve { MaxValue = 2f };
-		spread.AddPoint(new Vector2(0, .55f));
-		spread.AddPoint(new Vector2(.45f, 1.05f));
-		spread.AddPoint(new Vector2(1, 1.45f));
-		var particle = new ParticleProcessMaterial { EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere, EmissionSphereRadius = radius, Direction = Vector3.Up, Spread = 70, InitialVelocityMin = .5f, InitialVelocityMax = 2.0f, AngleMin = -180f, AngleMax = 180f, Gravity = new Vector3(0, .35f, 0), DampingMin = 1.4f, DampingMax = 2.6f, ScaleMin = .85f, ScaleMax = 1.65f, ScaleCurve = new CurveTexture { Curve = spread }, ColorRamp = new GradientTexture1D { Gradient = fade } };
-		var dust = new GpuParticles3D { Amount = amount, Lifetime = 1.3, OneShot = true, Explosiveness = .85f, ProcessMaterial = particle, DrawPass1 = _dustMesh, Position = position + Vector3.Up * .25f, Emitting = false };
-		AddChild(dust); _dust.Add(dust); dust.Emitting = Kind == EarthKind.Tremor;
+		for (int i = 0; i < shapes.Length; i++) shapes[i] = FacetedRockMesh.Create(new Vector3(.55f, .45f, .5f), ShapeSeed + (ulong)i + 1, StoneMaterial);
+		for (int i = 0; i < 13; i++)
+			_fragments.AddChild(new MeshInstance3D { Mesh = shapes[i % shapes.Length] });
 	}
 	/// <summary>Tremor's heaved stone ridge: a flat annulus its shader lays out at the front and lifts into tilted slabs.</summary>
 	private void AddLip()
@@ -239,19 +209,16 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 			CustomAabb = new Aabb(new Vector3(-reach, -.2f, -reach), new Vector3(reach * 2, 1.8f, reach * 2)) });
 	}
 
-	/// <summary>
-	/// The dust bank rolling behind Tremor's front: puffs all loosed at once, each kept at its place in the ring as the
-	/// ring rolls outward (see <see cref="PoseFront"/>).
-	/// </summary>
+	/// <summary>One continuous ring of rolling dust, released at the slam or when a rock lands.</summary>
 	private void AddDustBank()
 	{
 		if (DustBankShader == null) return;
-		int amount = 70 + _level * 12;
+		int amount = 90 + _level * 16;
 		_bankMaterial = new ShaderMaterial { Shader = DustBankShader };
 		_bankMaterial.SetShaderParameter("count", amount);
 		float reach = PreviewRadius + 3;
 		var bank = new GpuParticles3D { Amount = amount, Lifetime = Timeline.Duration - .1f, OneShot = true, Explosiveness = 1, LocalCoords = true,
-			ProcessMaterial = _bankMaterial, DrawPass1 = _dustMesh, Emitting = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+			ProcessMaterial = _bankMaterial, DrawPass1 = new QuadMesh { Size = Vector2.One, Material = _areaDustMaterial }, Emitting = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
 			VisibilityAabb = new Aabb(new Vector3(-reach, -1, -reach), new Vector3(reach * 2, 5, reach * 2)) };
 		AddChild(bank); _startEmitters.Add(bank);
 	}
@@ -315,35 +282,12 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 	/// <summary>Applies the animated state at a moment of the effect.</summary>
 	private void Pose(float time, float progress)
 	{
-		if (Kind == EarthKind.Rockfall)
-		{
-
-			if (_landed)
-			{
-				float impact = Mathf.Clamp((time - Fall.FlightTime) / 1.45f, 0, 1);
-				_fragmentMaterial.AlbedoColor = new Color(.33f, .26f, .19f, 1 - Mathf.SmoothStep(.45f, 1, impact));
-				for (int i = 0; i < _fragments.GetChildCount(); i++)
-				{
-					var fragment = (Node3D)_fragments.GetChild(i);
-					float angle = Mathf.Tau * i / _fragments.GetChildCount();
-					float distance = impact * (1.1f + .2f * (i % 3));
-					fragment.Position = new Vector3(Mathf.Cos(angle) * distance, .15f + 1.2f * impact * (1 - impact), Mathf.Sin(angle) * distance);
-					fragment.Rotation = new Vector3(impact * 4, angle, impact * 3);
-					fragment.Scale = Vector3.One * (.22f + .07f * (i % 3)) * (1 - Mathf.SmoothStep(.45f, 1, impact));
-				}
-			}
-			foreach (var ring in _rings) ring.Visible = _landed;
-		}
-		foreach (var ring in _rings) { float scale = Mathf.Lerp(.35f, 1, Mathf.Clamp(progress * 2, 0, 1)); ring.Scale = new Vector3(scale, 1, scale); }
-		float waveProgress = Kind == EarthKind.Rockfall ? Mathf.Clamp((time - Fall.FlightTime) / 1.3f, 0, 1) : progress;
+		if (Kind == EarthKind.Rockfall) PoseRock(time);
+		float waveProgress = Kind == EarthKind.Rockfall ? Mathf.Clamp((time - Fall.FlightTime) / .48f, 0, 1) : progress;
 		_waveMaterial?.SetShaderParameter(ProgressKey, waveProgress);
 		_waveMaterial?.SetShaderParameter(WaveFrontKey, Timeline.WaveFront?.At(waveProgress) ?? 0);
 		_waveMaterial?.SetShaderParameter(EffectFadeKey, Kind == EarthKind.Tremor ? Timeline.Opacity : 1f);
 		if (Kind == EarthKind.Tremor) PoseFront(time, progress);
-		float crackStart = Kind == EarthKind.Rockfall ? Fall.FlightTime : .1f;
-		_crackMaterial?.SetShaderParameter(ProgressKey, Mathf.Clamp((time - crackStart) / (Timeline.Duration - crackStart), 0, 1));
-		float ringAlpha = .8f * (1 - Mathf.SmoothStep(.55f, 1, progress));
-		_glow.AlbedoColor = new Color(1.9f, 1.1f, .4f, ringAlpha);
 	}
 	/// <summary>Lays Tremor's lip and its front emitters out at the front: heaved while it travels, settling once it stops.</summary>
 	private void PoseFront(float time, float progress)
@@ -359,14 +303,14 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 		if (_bankMaterial != null)
 		{
 			// The bank trails the lip, drifts on once the front stops, and swells as it thins away.
-			float drift = Mathf.Clamp((time - travel) / BankDrift, 0, 1);
+			float drift = Mathf.Clamp((time - travel * .7f) / (BankDrift + travel * .3f), 0, 1);
 			float swell = Mathf.Clamp(time / (travel + BankDrift), 0, 1);
-			float lag = Mathf.Min(front * .32f, 1.1f + .85f * TremorPower);
-			_bankMaterial.SetShaderParameter(BankRadiusKey, front - lag + Mathf.Sin(drift * Mathf.Pi * .5f) * lag);
-			_bankMaterial.SetShaderParameter(ThicknessKey, (.85f + 1.6f * swell) * (1f + .55f * TremorPower));
-			_bankMaterial.SetShaderParameter(PuffSizeKey, (1.75f + 1.3f * swell) * (1f + .43f * TremorPower));
+			float lag = Mathf.Min(front * .19f, 1.1f + .85f * TremorPower);
+			_bankMaterial.SetShaderParameter(BankRadiusKey, front - lag + drift * (lag + 1.65f));
+			_bankMaterial.SetShaderParameter(ThicknessKey, (.37f + .78f * swell) * (1f + .55f * TremorPower));
+			_bankMaterial.SetShaderParameter(PuffSizeKey, (1.42f + 1.1f * swell) * (1f + .43f * TremorPower));
 			float density = Mathf.SmoothStep(.03f, .2f, time) * (1 - Mathf.SmoothStep(travel, travel + BankDrift, time));
-			_bankMaterial.SetShaderParameter(DensityKey, density * .74f);
+			_bankMaterial.SetShaderParameter(DensityKey, density * .62f);
 		}
 		if (_frontGravel != null)
 		{
@@ -375,10 +319,58 @@ public partial class EarthSpellVisual : Node3D, IAreaSpellVisual, IFallingStrike
 		}
 	}
 
+	/// <summary>Loose grit trails the tumbling stone. Reuse those pieces for the outward spray at impact.</summary>
+	private void PoseRock(float time)
+	{
+		float age = Mathf.Max(0, time - Fall.FlightTime);
+		if (age >= 2.2f) { _fragments.Visible = false; return; }
+		if (!_landed) _boulder.Rotation = new Vector3(time * 2.4f, 0, time * 1.2f);
+		int count = _fragments.GetChildCount();
+		for (int i = 0; i < count; i++)
+		{
+			var piece = _fragments.GetChild<Node3D>(i);
+			float angle = Mathf.Tau * i / count + Mathf.DegToRad(ShapeSeed % 360);
+			Vector3 outward = new(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+			if (_landed)
+			{
+				// Five heavy shards tumble a short distance. Chips travel further and settle sooner.
+				bool heavy = i % 3 == 0;
+				float size = heavy ? .82f + .105f * (i % 5) : .22f + .07f * (i % 4);
+				float flight = (heavy ? .38f : .52f) + .043f * (i % 4);
+				float t = age / flight;
+				float roll = Mathf.Min(t / 1.6f, 1);
+				float arc = t < 1 ? t * (1 - t) : Mathf.Max(0, (t - 1) * (1.34f - t));
+				float travel = (heavy ? .75f : 1.45f) + .18f * (i % 5);
+				float sink = Mathf.SmoothStep(heavy ? 1.3f : .8f, 2.15f, age);
+				float height = size * (.33f - sink) + 10 * flight * flight * arc;
+				piece.Position = outward * (.32f + travel * roll * (2 - roll)) + Vector3.Up * height;
+				piece.Scale = Vector3.One * size;
+				piece.Rotation = new Vector3(roll * (3 + i % 4), angle, roll * 4);
+			}
+			else
+			{
+				float lag = (i * 7 % count) / (float)count;
+				piece.Position = Fall.Body.Position + outward * (.55f + .4f * lag) + Vector3.Up * (.35f + lag * time * 4);
+				piece.Scale = Vector3.One * (.22f - .15f * lag);
+				piece.Rotation = new Vector3(time * 6, angle, time * 5);
+			}
+		}
+	}
+
 	private void OnRockImpact()
 	{
-		_landed = true; StartDust(); _fragments.Visible = true;
+		_landed = true;
+		PoseRock(Fall.FlightTime);
 		if (_wave != null) _wave.Visible = true;
+		if (Cosmetic) return;
+		var visibility = AreaVisibility.Capture(GetWorld3D(), GlobalPosition, CraterRadius, AreaVisibility.SmallPatchSamples);
+		SetVisibility(visibility);
+		ScenePool.SpawnAt<GroundDustRing>(ImpactDust, this, GlobalPosition)?.Play(CraterRadius);
+		if (CraterScene == null) return;
+		var crater = CraterScene.Instantiate<QuakingGroundVisual>();
+		crater.Timeline.Duration = Timeline.Duration - Fall.FlightTime;
+		if (!crater.ConfigureArea(_level, CraterRadius)) { crater.Free(); return; }
+		AddChild(crater);
+		crater.SetVisibility(visibility);
 	}
-	private void StartDust() { foreach (var dust in _dust) { dust.Restart(); dust.Emitting = true; } }
 }

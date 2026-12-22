@@ -22,6 +22,8 @@ public partial class SpellDefinition : Resource
 	public static DamageElement ShownElement(DamageElement element) => element == DamageElement.None ? DamageElement.Arcane : element;
 	/// <summary>A self-contained scene whose root implements <see cref="ICombatSpell"/>.</summary>
 	[Export] public PackedScene SpellScene { get; set; }
+	/// <summary>Optional bespoke burst at the casting socket in place of the generic elemental flare.</summary>
+	[Export] public PackedScene CastFlare { get; set; }
 	/// <summary>Optional shared effect strategy assigned to the common effect spell scene.</summary>
 	[Export] public SpellEffect Effect { get; set; }
 	/// <summary>Default cue for a timed cast, including a monster cast that supplies its own attack timing.</summary>
