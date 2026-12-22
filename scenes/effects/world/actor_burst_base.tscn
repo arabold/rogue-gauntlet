@@ -69,5 +69,5 @@ process_material = SubResource("ParticleProcess")
 draw_pass_1 = SubResource("SparkMesh")
 
 [node name="Light" parent="." instance=ExtResource("accent_light")]
-position = Vector3(0, 1.05, 0)
+position = Vector3(0, 1.1, 0)
 omni_range = 4.2
