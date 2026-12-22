@@ -240,7 +240,6 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	private void RegisterRoomRegion(Room room, Vector2I position, ClusterMember member, int clusterId, IEnumerable<Door> doors)
 	{
-		var roomMap = room.Map;
 		var region = new RoomRegion(Floor.Rooms.Count)
 		{
 			TypeId = room.Type?.Id ?? "",
@@ -251,51 +250,13 @@ public partial class MapGenerator : Node3D
 			ClusterId = clusterId,
 		};
 		room.RegionId = region.Id;
-		for (int lx = 0; lx < roomMap.Width; lx++)
-		{
-			for (int lz = 0; lz < roomMap.Height; lz++)
-			{
-				// Floor, doorways and chasms (interior pits, not walkable) reveal with the room.
-				if (!roomMap.IsExplorable(lx, lz))
-				{
-					continue;
-				}
-
-				var tile = new Vector2I(position.X + lx, position.Y + lz);
-				region.Tiles.Add(tile);
-
-				// Only interior floor tiles count as "the player is in this room".
-				// Connectors are doorway thresholds: counting them would announce room entry
-				// when the player merely stands against its closed door, since the
-				// position rounds onto the connector tile.
-				if (roomMap.IsRoom(lx, lz))
-				{
-					Floor.AssignTile(tile, region.Id);
-				}
-
-				if (roomMap.IsConnector(lx, lz))
-				{
-					region.ConnectorTiles.Add(tile);
-				}
-			}
-		}
-
-		foreach (var water in room.WaterTiles) region.WaterTiles.Add(position + water);
-		RegisterDoors(room, position, region, doors);
-		Floor.AddRoom(region);
+		Floor.AddRoom(region, room, position);
+		RegisterInteriorDoors(region, doors);
 	}
 
-	/// <summary>
-	/// Takes over the doors the room set into its doorways, each guarding its doorway's connector (closed, it stops fog
-	/// reveal there), and gives interior doors (cell gates) their room-scoped connection IDs.
-	/// </summary>
-	private void RegisterDoors(Room room, Vector2I position, RoomRegion region, IEnumerable<Door> doors)
+	/// <summary>Gives interior doors (cell gates) their room-scoped connection IDs.</summary>
+	private static void RegisterInteriorDoors(RoomRegion region, IEnumerable<Door> doors)
 	{
-		foreach (var (tile, door) in room.Doors)
-		{
-			Floor.AddDoor(door, position + tile);
-		}
-
 		var interiorIds = new HashSet<string>();
 		foreach (var door in doors.Where(door => door.Interior != null))
 		{

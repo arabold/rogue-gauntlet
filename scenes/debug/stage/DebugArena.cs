@@ -38,6 +38,9 @@ public partial class DebugArena : Node3D, IDebugWorld
 	/// </summary>
 	public (MapData Map, Vector3 Origin)? MapLayout { get; set; }
 
+	/// <summary>The rooms staged on <see cref="MapLayout"/>, so the realm's room-bound marks find theirs. Null on the open floor.</summary>
+	public GeneratedFloor StagedFloor { get; set; }
+
 	/// <summary>The arena's illumination, the game's own, so the arena looks and darkens like a dungeon floor.</summary>
 	[Export] public WorldLighting Lighting { get; set; }
 
@@ -86,14 +89,15 @@ public partial class DebugArena : Node3D, IDebugWorld
 
 	/// <summary>
 	/// Gives the arena its realm's fill light, wetness and air, as a generated floor takes them. A harness that changes
-	/// <see cref="Depth"/> or the staged <see cref="MapLayout"/> calls it again.
+	/// <see cref="Depth"/> or the <see cref="StagedFloor"/> calls it again.
 	/// </summary>
 	public void Dress()
 	{
 		Realm realm = Place?.Realm;
 		Lighting?.ApplyRealm(realm);
 		if (SurfaceFinish != null && realm != null) SurfaceFinish.Wetness = realm.Wetness;
-		Atmosphere?.Initialize(MapLayout?.Map ?? Stage?.Floor?.CreateMap(), realm?.Atmosphere, RunSeed);
+		if (StagedFloor != null) Atmosphere?.Initialize(StagedFloor, realm?.Atmosphere, RunSeed);
+		else Atmosphere?.Initialize(Stage?.Floor?.CreateMap(), realm?.Atmosphere, RunSeed);
 	}
 
 	/// <summary>Adds <paramref name="node"/> as a direct child, positioned before it enters the tree as spawn points do.</summary>

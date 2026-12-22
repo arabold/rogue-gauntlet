@@ -56,6 +56,7 @@ public sealed class AtmosphereContext : IDisposable
 
 	public AtmosphereContext(GeneratedFloor floor, ulong seed) : this(floor.Map, seed) => _floor = floor;
 
+	/// <summary>The air over open paving: it has no rooms, and its edges are no walls (<see cref="WallFaces"/> is empty).</summary>
 	public AtmosphereContext(MapData map, ulong seed)
 	{
 		_map = map;
@@ -117,7 +118,7 @@ public sealed class AtmosphereContext : IDisposable
 	}
 
 	/// <summary>Every wall edge of walkable floor, one face per tile edge, built once per floor.</summary>
-	public IReadOnlyList<WallFace> WallFaces => _wallFaces ??= FindWallFaces();
+	public IReadOnlyList<WallFace> WallFaces => _wallFaces ??= _floor == null ? [] : FindWallFaces();
 
 	private WallFace[] FindWallFaces()
 	{

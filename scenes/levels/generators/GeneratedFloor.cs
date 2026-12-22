@@ -106,6 +106,31 @@ public sealed class GeneratedFloor
 		_rooms.Add(room);
 	}
 
+	/// <summary>
+	/// Adds <paramref name="region"/> with the tiles, water and doors of <paramref name="room"/>, whose tile (0, 0) lies at
+	/// <paramref name="position"/>. Each door guards its doorway's connector: closed, it stops fog reveal there.
+	/// </summary>
+	internal void AddRoom(RoomRegion region, Room room, Vector2I position)
+	{
+		var map = room.Map;
+		for (int x = 0; x < map.Width; x++)
+		for (int z = 0; z < map.Height; z++)
+		{
+			// Floor, doorways and chasms (interior pits, not walkable) reveal with the room.
+			if (!map.IsExplorable(x, z)) continue;
+			var tile = position + new Vector2I(x, z);
+			region.Tiles.Add(tile);
+			// Only interior floor tiles count as "the player is in this room". Connectors are doorway thresholds: counting
+			// them would announce room entry when the player merely stands against its closed door, since the position
+			// rounds onto the connector tile.
+			if (map.IsRoom(x, z)) AssignTile(tile, region.Id);
+			if (map.IsConnector(x, z)) region.ConnectorTiles.Add(tile);
+		}
+		foreach (var water in room.WaterTiles) region.WaterTiles.Add(position + water);
+		foreach (var (tile, door) in room.Doors) AddDoor(door, position + tile);
+		AddRoom(region);
+	}
+
 	internal void AssignTile(Vector2I tile, int roomId)
 	{
 		RequireLive();

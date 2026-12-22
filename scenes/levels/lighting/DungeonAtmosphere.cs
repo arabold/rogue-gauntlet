@@ -42,7 +42,7 @@ public partial class DungeonAtmosphere : Node3D
 	public void Initialize(GeneratedFloor floor, AtmosphereProfile profile, ulong seed) =>
 		Initialize(floor == null ? null : () => new AtmosphereContext(floor, seed), profile);
 
-	/// <summary>Fills the air over a staged <paramref name="map"/> outside any generated floor, such as a harness arena's.</summary>
+	/// <summary>Fills the air over an open <paramref name="map"/> without rooms or walls, such as a harness arena's paving.</summary>
 	public void Initialize(MapData map, AtmosphereProfile profile, ulong seed) =>
 		Initialize(map == null ? null : () => new AtmosphereContext(map, seed), profile);
 

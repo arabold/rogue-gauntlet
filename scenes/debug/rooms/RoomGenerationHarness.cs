@@ -403,6 +403,10 @@ public partial class RoomGenerationHarness : CanvasLayer
 		var corner = TileCenter(Vector2I.Zero) - new Vector3(Room.TileSize, 0, Room.TileSize) / 2;
 		Arena.Bounds = new Rect2(corner.X, corner.Z, siteMap.Width * Room.TileSize, siteMap.Height * Room.TileSize);
 		Arena.MapLayout = (siteMap, site.Position);
+		var floor = new GeneratedFloor(siteMap, site, null);
+		foreach (var (room, offset) in rooms)
+			floor.AddRoom(new RoomRegion(floor.Rooms.Count) { TypeId = room.Type?.Id ?? "" }, room, offset + margin);
+		Arena.StagedFloor = floor;
 		Arena.RebuildNavigation();
 		Arena.Dress();
 		FrameOverview();
