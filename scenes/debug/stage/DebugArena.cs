@@ -5,8 +5,9 @@ using System.Linq;
 /// <summary>
 /// The root of a harness arena: a flat floor outside any generated level that the debug tools act in. Monster navigation
 /// is a clearance grid over <see cref="Bounds"/> built from the arena's static collision, rebuilt when an optional
-/// <see cref="Stage"/> changes its wall arrangement or a harness changes its <see cref="Structure"/>. It lights through
-/// the game's <see cref="WorldLighting"/>.
+/// <see cref="Stage"/> changes its wall arrangement or a harness changes its <see cref="Structure"/>. It looks
+/// like a floor at <see cref="Depth"/>: the game's <see cref="WorldLighting"/>, surfaces and air, tuned by that floor's
+/// realm (<see cref="Dress"/>).
 /// </summary>
 public partial class DebugArena : Node3D, IDebugWorld
 {
@@ -40,7 +41,14 @@ public partial class DebugArena : Node3D, IDebugWorld
 	/// <summary>The arena's illumination, the game's own, so the arena looks and darkens like a dungeon floor.</summary>
 	[Export] public WorldLighting Lighting { get; set; }
 
-	/// <summary>Depth equipment spawned here rolls at, as a floor of <see cref="Atlas"/>.</summary>
+	/// <summary>Draws the arena's stone, wood and metal with the game's surfaces, as damp as the realm.</summary>
+	[Export] public DungeonSurfaceFinish SurfaceFinish { get; set; }
+
+	/// <summary>The realm's haze, dust and drips over the arena's floor.</summary>
+	[Export] public DungeonAtmosphere Atmosphere { get; set; }
+
+	/// <summary>The floor of <see cref="Atlas"/> the arena stands for: spawned equipment rolls at it and
+	/// <see cref="Dress"/> takes its realm's look.</summary>
 	[Export] public uint Depth { get; set; } = 1;
 
 	/// <summary>The world spawned equipment rolls in; without one, the debug spawner leaves equipment unrolled.</summary>
@@ -72,6 +80,20 @@ public partial class DebugArena : Node3D, IDebugWorld
 			Stage.ArrangementChanged += RebuildNavigation;
 		}
 		RebuildNavigation();
+		// A harness that stages its own map dresses the arena with it.
+		if (MapLayout == null) Dress();
+	}
+
+	/// <summary>
+	/// Gives the arena its realm's fill light, wetness and air, as a generated floor takes them. A harness that changes
+	/// <see cref="Depth"/> or the staged <see cref="MapLayout"/> calls it again.
+	/// </summary>
+	public void Dress()
+	{
+		Realm realm = Place?.Realm;
+		Lighting?.ApplyRealm(realm);
+		if (SurfaceFinish != null && realm != null) SurfaceFinish.Wetness = realm.Wetness;
+		Atmosphere?.Initialize(MapLayout?.Map ?? Stage?.Floor?.CreateMap(), realm?.Atmosphere, RunSeed);
 	}
 
 	/// <summary>Adds <paramref name="node"/> as a direct child, positioned before it enters the tree as spawn points do.</summary>

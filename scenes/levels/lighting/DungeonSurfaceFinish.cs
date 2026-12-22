@@ -16,6 +16,8 @@ public partial class DungeonSurfaceFinish : Node
 {
 	/// <summary>Props group their environment meshes under a node of this group, the mimic's disguise inside its actor too.</summary>
 	private static readonly StringName PropGroup = "prop";
+	/// <summary>Items outside a <see cref="LootableItem"/>, such as a coin stack or a workbench's subject.</summary>
+	private static readonly StringName ItemGroup = "item";
 
 	[Export] public GridMap[] GridMaps { get; set; } = [];
 	/// <summary>Mesh libraries to finish that none of <see cref="GridMaps"/> draws, such as one a room is built from later.</summary>
@@ -76,9 +78,12 @@ public partial class DungeonSurfaceFinish : Node
 			this.SubscribeUntilExit(_lighting, world => world.EffectsChanged += ApplyEffects, world => world.EffectsChanged -= ApplyEffects);
 			ApplyEffects();
 		}
-		// Props also arrive after generation, such as the chest a mimic hides as, and must look like the rest.
+		// Props also arrive after generation, such as the chest a mimic hides as, and must look like the rest. What the
+		// world's scene was authored with entered before this node was ready.
 		_world = this.GetAncestorOrNull<ILitWorld>() as Node;
-		if (_world != null) this.SubscribeUntilExit(GetTree(), tree => tree.NodeAdded += OnNodeAdded, tree => tree.NodeAdded -= OnNodeAdded);
+		if (_world == null) return;
+		this.SubscribeUntilExit(GetTree(), tree => tree.NodeAdded += OnNodeAdded, tree => tree.NodeAdded -= OnNodeAdded);
+		Apply(_world);
 	}
 
 	public override void _ExitTree()
@@ -170,6 +175,7 @@ public partial class DungeonSurfaceFinish : Node
 	private static bool? Decides(Node node)
 	{
 		if (node is CharacterBody3D or Skeleton3D or LootableItem or CoinStack or IPooledNode or SubViewport) return false;
+		if (node.IsInGroup(ItemGroup)) return false;
 		return node.IsInGroup(PropGroup) ? true : null;
 	}
 }

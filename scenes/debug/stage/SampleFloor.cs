@@ -34,7 +34,21 @@ public partial class SampleFloor : GridMap
 		}
 	} = 8;
 
+	/// <summary>How far the outermost tiles' centers lie from the floor's.</summary>
+	private int Reach => HalfExtent / Room.TileSize * Room.TileSize;
+
 	public override void _Ready() => Pave();
+
+	/// <summary>The paved tiles as a floor map, for what fills a generated floor. A floor at the world's origin covers the
+	/// map's own <see cref="MapData.WorldBounds"/>.</summary>
+	public MapData CreateMap()
+	{
+		int side = 2 * Reach / Room.TileSize + 1;
+		var map = new MapData(side, side);
+		for (int x = 0; x < side; x++)
+		for (int z = 0; z < side; z++) map.SetTile(x, z, MapTile.Room);
+		return map;
+	}
 
 	private void Pave()
 	{
@@ -47,10 +61,9 @@ public partial class SampleFloor : GridMap
 		}
 
 		Position = Position with { Y = -WalkingSurface(tile) };
-		int reach = HalfExtent / Room.TileSize * Room.TileSize;
-		for (int x = -reach; x <= reach; x += Room.TileSize)
+		for (int x = -Reach; x <= Reach; x += Room.TileSize)
 		{
-			for (int z = -reach; z <= reach; z += Room.TileSize)
+			for (int z = -Reach; z <= Reach; z += Room.TileSize)
 			{
 				SetCellItem(new Vector3I(x, 0, z), tile);
 			}

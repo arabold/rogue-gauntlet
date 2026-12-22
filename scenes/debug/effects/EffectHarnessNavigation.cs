@@ -1,6 +1,6 @@
 using Godot;
 
-/// <summary>Shared tab navigation. Add another authored preview scene here when the spell harness is ready.</summary>
+/// <summary>Shared tab navigation. Another preview joins by its title and scene path.</summary>
 public partial class EffectHarnessNavigation : CanvasLayer
 {
 	[Export] public TabBar Tabs { get; set; }

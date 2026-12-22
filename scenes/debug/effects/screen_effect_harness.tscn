@@ -14,9 +14,6 @@ Effects = [NodePath("Main/ScreenEffects/Blindness"), NodePath("Main/ScreenEffect
 Potions = [ExtResource("3_poison"), ExtResource("4_blindness"), ExtResource("5_confusion"), ExtResource("6_slowness"), ExtResource("7_healing")]
 Controls = NodePath("DebugUI/Panel/Margin/Rows")
 
-[node name="SceneDebugEnvironment" type="Node" parent="."]
-editor_description = "Marker that opts this scene out of SceneDebugBootstrap's floor, light and camera; the gameplay scene provides its own."
-
 [node name="Main" parent="." instance=ExtResource("2_main")]
 
 [node name="DebugUI" type="CanvasLayer" parent="."]
