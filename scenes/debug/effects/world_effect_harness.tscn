@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dydt56wtktxrp"]
 
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/dungeon_surface_finish.tscn" id="surface_finish"]
 [ext_resource type="PackedScene" uid="uid://cs2dyf0ews4ob" path="res://scenes/effects/hit_effect.tscn" id="blood"]
 [ext_resource type="PackedScene" uid="uid://cgi3a5fi0sxu6" path="res://scenes/props/chest.tscn" id="chest"]
 [ext_resource type="PackedScene" uid="uid://dbns86sg2gnll" path="res://scenes/props/door.tscn" id="door"]
@@ -32,14 +33,14 @@ LootModel = ExtResource("loot")
 FloorLibrary = ExtResource("floor")
 WallLibrary = ExtResource("walls")
 
-[node name="SceneDebugEnvironment" type="Node" parent="."]
-
 [node name="PreviewRoot" type="Node3D" parent="."]
 
 [node name="SampleFloor" parent="." instance=ExtResource("sample_floor")]
 HalfExtent = 16
 
 [node name="WorldLighting" parent="." instance=ExtResource("world_lighting")]
+
+[node name="DungeonSurfaceFinish" parent="." instance=ExtResource("surface_finish")]
 
 [node name="HeroLight" parent="." instance=ExtResource("hero_light")]
 position = Vector3(1.5, 0, 1.5)

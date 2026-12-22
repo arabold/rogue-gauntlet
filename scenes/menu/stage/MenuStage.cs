@@ -2,8 +2,8 @@ using System.Linq;
 using Godot;
 
 /// <summary>
-/// The menu's living backdrop: the dungeon's entrance room, assembled by the game's own room builder and lit like a
-/// floor, seen from the game's diagonal but closer and lower, with a hero standing where a run begins. The menu's
+/// The menu's living backdrop: the dungeon's entrance room, assembled by the game's own room builder, lit and
+/// surfaced like a floor, seen from the game's diagonal but closer and lower, with a hero standing where a run begins. The menu's
 /// screens are laid over it and choose which hero stands there.
 /// </summary>
 public partial class MenuStage : Node3D, ILitWorld
