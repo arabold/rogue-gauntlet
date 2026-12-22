@@ -205,6 +205,9 @@ public partial class ShotRecorder : Node
 				monsters.Count = step.Count;
 				monsters.Spawn(ResourceLoader.Load<PackedScene>(step.Path), step.Distance > 0 ? step.Distance : null, step.Animate);
 				break;
+			case "status":
+				_menu.GetTool<HeroTool>().SetStatus(ResourceLoader.Load<StatusCondition>(step.Path), step.On);
+				break;
 			case "kill_all": _menu.GetTool<MonsterTool>().KillAll(); break;
 			case "cast": _menu.GetTool<SpellCastTool>().Cast(ResourceLoader.Load<SpellDefinition>(step.Path), step.Level); break;
 			case "press":

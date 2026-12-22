@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://hshntmwu857e"]
 
+[ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="Script" uid="uid://cdixyxoip67xq" path="res://scenes/player/Player.cs" id="1_5y8vd"]
 [ext_resource type="PackedScene" uid="uid://clvqxenvpgif1" path="res://assets/kaykit-adventurers/Barbarian.glb" id="1_jv6xc"]
 [ext_resource type="Resource" uid="uid://nmu6am3fevbi" path="res://scenes/player/resources/player_stats.tres" id="2_sug4b"]
@@ -521,6 +523,13 @@ Subject = NodePath("..")
 script = ExtResource("12_t4bx0")
 Actor = NodePath("..")
 Health = NodePath("../HealthComponent")
+
+[node name="WeakenedPoseComponent" type="Node" parent="." node_paths=PackedStringArray("VisualRoot", "Statuses", "Gate")]
+script = ExtResource("weakened_pose")
+VisualRoot = NodePath("../Pivot")
+Statuses = NodePath("../BuffController")
+Condition = ExtResource("weakened")
+Gate = NodePath("../ActorActionGateComponent")
 
 [node name="ConfusionComponent" type="Node" parent="." unique_id=700213855 node_paths=PackedStringArray("Input", "Buffs")]
 script = ExtResource("confusion_script")

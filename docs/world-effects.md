@@ -60,6 +60,8 @@ Actor scenes wire status components that turn conditions into looks and behavior
 
 Player and monster roots expose **Invisible**, **Frozen**, **Iron Skin** and **Stone Skin** checkboxes. They set initial conditions and also toggle the actor's own persistent source at runtime. Their `Initial Conditions` list accepts further external condition Resources without adding actor properties; a condition only provides behavior when a component observes it, so adding a poison condition alone creates no periodic damage. `WorldEffectHost.Initial Effects` plays authored visual-only cues; a visual alone grants no condition. Actor scenes also wire `EditorStatusPreview` to their visual root, so those switches and initial conditions show their settled surface in the editor viewport, through temporary renderer overrides that change no saved material property and run no gameplay.
 
+`WeakenedPoseComponent` layers a breathing slump over the hero and monsters with the shared humanoid skeleton while Weakened lasts. The legs keep their normal stride. Attacks retain a slight head drop while their original animation controls the torso and hands. Other actions and holds suspend the pose. The last source ending eases the actor upright.
+
 ## Invisibility
 
 Invisibility is an actor condition (`invisible.tres`) with a sustained cloak look in `scenes/effects/world/invisibility/`, shared by the player and monsters. It renders faint cool edges and a shallow shimmer while preserving animation and equipment; collision, damage, movement, fog and the actor's root visibility are unaffected. Stealth rules and an invisibility item are not designed yet.

@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://cvvu87irfmqm1"]
 
+[ext_resource type="Script" uid="uid://p2qh8j4u8tt3" path="res://scenes/components/WeakenedPoseComponent.cs" id="weakened_pose"]
+[ext_resource type="Resource" uid="uid://13bmyehdln81" path="res://scenes/buffs/conditions/weakened.tres" id="weakened"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/spawn/ground_spawn.tscn" id="ground_spawn"]
 [ext_resource type="Resource" path="res://scenes/enemies/spawn/spawn_fade.tres" id="spawn_fade"]
 [ext_resource type="Script" uid="uid://bh26x2esjipp1" path="res://scenes/enemies/EnemyBase.cs" id="1_j62no"]
@@ -193,6 +195,13 @@ OverheadAnchor = NodePath("../Nameplate")
 script = ExtResource("status_controller")
 Actor = NodePath("..")
 Health = NodePath("../HealthComponent")
+
+[node name="WeakenedPoseComponent" type="Node" parent="." node_paths=PackedStringArray("VisualRoot", "Statuses", "Gate")]
+script = ExtResource("weakened_pose")
+VisualRoot = NodePath("../Pivot")
+Statuses = NodePath("../BuffController")
+Condition = ExtResource("weakened")
+Gate = NodePath("../ActorActionGateComponent")
 
 [node name="ActorStatsComponent" type="Node" parent="." node_paths=PackedStringArray("Movement", "Health", "HurtBox")]
 script = ExtResource("actor_stats_script")
