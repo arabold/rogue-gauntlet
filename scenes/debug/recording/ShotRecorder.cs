@@ -203,7 +203,7 @@ public partial class ShotRecorder : Node
 			case "spawn":
 				var monsters = _menu.GetTool<MonsterTool>();
 				monsters.Count = step.Count;
-				monsters.Spawn(ResourceLoader.Load<PackedScene>(step.Path), step.Distance > 0 ? step.Distance : null);
+				monsters.Spawn(ResourceLoader.Load<PackedScene>(step.Path), step.Distance > 0 ? step.Distance : null, step.Animate);
 				break;
 			case "kill_all": _menu.GetTool<MonsterTool>().KillAll(); break;
 			case "cast": _menu.GetTool<SpellCastTool>().Cast(ResourceLoader.Load<SpellDefinition>(step.Path), step.Level); break;
@@ -416,6 +416,7 @@ public partial class ShotRecorder : Node
 		public double At { get; set; }
 		public string Do { get; set; } = "";
 		public bool On { get; set; } = true;
+		public bool Animate { get; set; }
 		/// <summary>The item, spell or monster scene; <c>enemy</c> for a walk toward the nearest monster; part of a monster scene's path for <c>target</c>.</summary>
 		public string Path { get; set; } = "";
 		public string Action { get; set; } = "";

@@ -73,6 +73,7 @@ public partial class SummonSpell : Node, ICombatSpell
 			Vector3 facing = IsInstanceValid(context.Target) && context.Target != caster
 				? context.Target.GlobalPosition - position : -caster.GlobalBasis.Z;
 			summon.MovementComponent.SnapLookAtDirection(facing);
+			summon.EnemyBehaviorComponent.PlayEntrance(spawned);
 			summon.ResetPhysicsInterpolation();
 			summon.ConfigureCombatRandom(random.Randi(), "summon");
 			_summons.Add(summon);

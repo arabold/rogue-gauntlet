@@ -162,12 +162,12 @@ public partial class MonsterTool : DebugTool
 	/// at the distance a monster's movement and opening action are designed for. Each faces and targets the player with
 	/// this tool's settings applied. Returns the copy straight ahead; null when nothing could spawn.
 	/// </summary>
-	public Node3D Spawn(PackedScene scene, float? distance = null)
+	public Node3D Spawn(PackedScene scene, float? distance = null, bool animate = false)
 	{
 		if (!CanSpawn(scene, out Player player, out IDebugWorld world)) return null;
 		if (!(-player.GlobalBasis.Z).TryNormalizeHorizontal(out Vector3 ahead)) { ahead = Vector3.Forward; }
 		return Place(scene, player, world, (target, index) => FindSpotAround(world, player.GetWorld3D(), player.GlobalPosition,
-			ahead.Rotated(Vector3.Up, Mathf.Tau * index / Count), distance ?? PreferredDistance(target)));
+			ahead.Rotated(Vector3.Up, Mathf.Tau * index / Count), distance ?? PreferredDistance(target)), animate);
 	}
 
 	/// <summary>How far a spawn may land from its distance, as a share of it.</summary>
@@ -206,10 +206,10 @@ public partial class MonsterTool : DebugTool
 	/// </summary>
 	public Node3D Scatter(PackedScene scene)
 	{
-		if (ScatterSeparation <= 0 || Menu?.DebugWorld is not DebugArena arena) return Spawn(scene);
+		if (ScatterSeparation <= 0 || Menu?.DebugWorld is not DebugArena arena) return Spawn(scene, animate: true);
 		if (!CanSpawn(scene, out Player player, out IDebugWorld world)) return null;
 		_scatterRandom ??= GenerationRandom.Create(arena.RunSeed, "debug.monster.scatter");
-		return Place(scene, player, world, (_, _) => FindScatteredPosition(arena, player));
+		return Place(scene, player, world, (_, _) => FindScatteredPosition(arena, player), animate: true);
 	}
 
 	private bool CanSpawn(PackedScene scene, out Player player, out IDebugWorld world)
@@ -222,7 +222,7 @@ public partial class MonsterTool : DebugTool
 	}
 
 	/// <summary>Adds <see cref="Count"/> configured copies of <paramref name="scene"/>, each where <paramref name="positionFor"/> puts it.</summary>
-	private Node3D Place(PackedScene scene, Player player, IDebugWorld world, System.Func<Node3D, int, Vector3> positionFor)
+	private Node3D Place(PackedScene scene, Player player, IDebugWorld world, System.Func<Node3D, int, Vector3> positionFor, bool animate)
 	{
 		Node3D first = null;
 		for (int index = 0; index < Count; index++)
@@ -235,6 +235,7 @@ public partial class MonsterTool : DebugTool
 
 			world.AddWorldNode(target, positionFor(target, index));
 			Prepare(target, player, world, index);
+			if (animate && target is EnemyBase monster) monster.EnemyBehaviorComponent.PlayEntrance(index % 4);
 			_spawned.Add(target);
 			first ??= target;
 			EmitSignalTargetSpawned(target);

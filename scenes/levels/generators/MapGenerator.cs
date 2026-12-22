@@ -23,7 +23,6 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	[Export] public FloorProfile Profile { get; set; }
 	[Export] public MobFactory MobFactory { get; set; }
-	[Export] public WorldEffectDefinition SpawnArrivalEffect { get; set; }
 
 	/// <summary>The shared room catalog: entrances and exits by theme, and the rooms of realms that schedule none.</summary>
 	[Export] public RoomPool Rooms { get; set; }
@@ -827,7 +826,6 @@ public partial class MapGenerator : Node3D
 			Vector3 facing = Map.TileToWorld(gallery ? center : start - axis);
 			var site = new Transform3D(Basis.LookingAt(facing - point), point);
 			var spawn = AddEnemySpawnPoint(pack.AmbushScene, $"{id}:{m}", site);
-			spawn.ArrivalEffect = null;
 			spawn.Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(guards);
 			taken.Add(point);
 		}
@@ -1021,7 +1019,7 @@ public partial class MapGenerator : Node3D
 
 	private SpawnPoint AddEnemySpawnPoint(PackedScene scene, string persistentId, Transform3D transform)
 	{
-		var spawnPoint = new SpawnPoint { SpawnOnStart = true, Scenes = [scene], PersistentId = persistentId, ArrivalEffect = SpawnArrivalEffect };
+		var spawnPoint = new SpawnPoint { SpawnOnStart = true, Scenes = [scene], PersistentId = persistentId };
 		AddChild(spawnPoint);
 		spawnPoint.GlobalTransform = transform;
 		EnemySpawnPoints.Add(spawnPoint);

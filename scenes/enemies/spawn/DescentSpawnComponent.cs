@@ -11,6 +11,9 @@ public partial class DescentSpawnComponent : SpawnAnimationComponent
 	[Export] public float Height { get; set; } = 5f;
 	[Export] public float Duration { get; set; } = .86f;
 
+	/// <summary>Phasing creatures coalesce at their destination without diving.</summary>
+	[Export] public bool MaterializeInPlace { get; set; }
+
 	private Transform3D _rest;
 	private float _elapsed;
 	private float _side;
@@ -33,12 +36,13 @@ public partial class DescentSpawnComponent : SpawnAnimationComponent
 		if (_elapsed >= Duration) return true;
 		float t = _elapsed / Duration;
 		Pose(t);
-		Surface.SetAmount(this, 1 - Mathf.SmoothStep(0, .48f, t));
+		Surface.SetAmount(this, 1 - Mathf.SmoothStep(0, MaterializeInPlace ? 1 : .48f, t));
 		return false;
 	}
 
 	private void Pose(float t)
 	{
+		if (MaterializeInPlace) return;
 		float dive = Mathf.Min(1, t / .78f);
 		float settle = Mathf.Max(0, (t - .78f) / .22f);
 		float bank = _side * Mathf.Sin(Mathf.Pi * dive);

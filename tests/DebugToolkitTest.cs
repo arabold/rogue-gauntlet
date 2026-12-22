@@ -159,6 +159,34 @@ public class DebugToolkitTest
 		await TestFactories.AwaitPhysicsUntil(runner, () => pickup.IsCollected);
 	}
 
+	/// <summary>Ordinary arrivals animate the model while the body holds its spot until the monster can act.</summary>
+	[TestCase]
+	public async Task LiveSpawnsRiseDiveOrMaterializeBeforeActing()
+	{
+		using var runner = TestFactories.LoadCombatHarness();
+		var harness = await TestFactories.SettleCombatHarness(runner);
+		var tool = harness.Monsters;
+		tool.AIEnabled = false;
+		tool.Count = 1;
+		EnemyBase Spawn(string path) => (EnemyBase)tool.Scatter(TestFactories.Load<PackedScene>(path));
+		var golem = Spawn("res://scenes/enemies/golem/stone_golem.tscn");
+		var eye = Spawn("res://scenes/enemies/eye/vigil_eye.tscn");
+		var ghost = Spawn("res://scenes/enemies/undead/ghost.tscn");
+		EnemyBase[] actors = [golem, eye, ghost];
+		var spots = actors.Select(actor => actor.GlobalPosition).ToArray();
+		await TestFactories.AwaitPhysicsFrames(runner, 10);
+		AssertFloat(golem.Pivot.Position.Y).IsLess(0);
+		AssertFloat(eye.Pivot.Position.Y).IsGreater(0);
+		AssertVector(ghost.Pivot.Position).IsEqual(Vector3.Zero);
+		foreach (var actor in actors) AssertBool(actor.EnemyBehaviorComponent.TryAttack()).IsFalse();
+		await TestFactories.AwaitPhysicsUntil(runner, () => actors.All(actor => actor.EnemyBehaviorComponent.CurrentAction == EnemyAction.None), 2);
+		for (int i = 0; i < actors.Length; i++)
+		{
+			AssertVector(actors[i].Pivot.Position).IsEqual(Vector3.Zero);
+			AssertFloat(actors[i].GlobalPosition.HorizontalDistanceTo(spots[i])).IsLess(.01f);
+		}
+	}
+
 	/// <summary>
 	/// The arena's spawn menu scatters monsters around the hero with room to move: each stands in view, within the tool's
 	/// radius, and at least its separation from the hero and from every other monster, copies of one spawn included.

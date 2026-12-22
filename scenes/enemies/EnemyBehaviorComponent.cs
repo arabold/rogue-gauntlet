@@ -64,6 +64,9 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	[Export] public EnemyBehaviorProfile Profile { get; set; }
 	/// <summary>Optional visual entrance that signals readiness in place of the fixed spawning timer.</summary>
 	[Export] public SpawnAnimationComponent SpawnAnimation { get; set; }
+	[Export] public PackedScene GroundEntrance { get; set; }
+	[Export] public SurfaceAppearanceController SpawnSurface { get; set; }
+	[Export] public SurfaceAppearanceProfile SpawnFade { get; set; }
 	private bool _aiEnabled = true;
 	[Export]
 	public bool AIEnabled
@@ -351,6 +354,46 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	public void SetTarget(Node3D target)
 	{
 		_context?.SetTarget(target);
+	}
+
+	/// <summary>Play a live arrival after placement. Floor reconstruction and disguised ambushes stay in their authored poses.</summary>
+	public void PlayEntrance(int index = 0)
+	{
+		if (_context == null || IsDead || Actor.AmbushComponent is { IsDormant: true }) return;
+		if (SpawnAnimation == null)
+		{
+			SpawnAnimation = CreateEntrance();
+			Actor.AddChild(SpawnAnimation);
+		}
+		else if (CurrentAction == EnemyAction.Spawning) return; // Authored entrance started in _Ready.
+		SpawnAnimation.BatchIndex = index;
+		SetAction(EnemyAction.Spawning);
+		SpawnAnimation.Begin();
+	}
+
+	/// <summary>Use the navigation layer and body dimensions so new monsters inherit an entrance without extra scene wiring.</summary>
+	private SpawnAnimationComponent CreateEntrance()
+	{
+		if (_navigation.Layer is NavigationLayer.Air or NavigationLayer.Phasing)
+			return new DescentSpawnComponent
+			{
+				Model = Actor.Pivot, Surface = SpawnSurface, Fade = SpawnFade,
+				MaterializeInPlace = _navigation.Layer == NavigationLayer.Phasing,
+			};
+
+		var ground = GroundEntrance.Instantiate<GroundSpawnComponent>();
+		ground.Model = Actor.Pivot;
+		ground.Scale = Vector3.One * Mathf.Clamp(Actor.BodyRadius * 2, .55f, 2.5f);
+		var body = Actor.BodyShape;
+		float height = body.Shape switch
+		{
+			CapsuleShape3D capsule => capsule.Height,
+			CylinderShape3D cylinder => cylinder.Height,
+			SphereShape3D sphere => sphere.Radius * 2,
+			_ => Actor.BodyRadius * 4,
+		};
+		ground.Depth = body.Position.Y + height * body.Scale.Y * .5f + .35f;
+		return ground;
 	}
 
 	public void SetAction(EnemyAction newAction)
