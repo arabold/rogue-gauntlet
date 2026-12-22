@@ -198,7 +198,7 @@ public partial class BossAndCasterKitsTest
 	{
 		var (runner, harness, cube) = await TestFactories.StageHarnessMonster(CubeScene, 5.0f, ai: false);
 		using var scope = runner;
-		int BlobCount() => harness.Arena.GetChildren().OfType<EnemyBase>().Count(e => e.SceneFilePath == SummonedBlobScene);
+		EnemyBase[] Blobs() => harness.Arena.GetChildren().OfType<EnemyBase>().Where(e => e.SceneFilePath == SummonedBlobScene).ToArray();
 		var divideFirst = cube.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Divide");
 		var divideSecond = cube.Definition.Behavior.Combat.Actions.OfType<MonsterSpellAction>().First(a => a.ResourceName == "Divide (Second Split)");
 
@@ -208,7 +208,12 @@ public partial class BossAndCasterKitsTest
 		AssertInt(cube.HealthPhases.CurrentPhase).IsEqual(1);
 		var cubeCtx = TestFactories.EnemyContextFor(cube, harness.Player);
 		AssertInt((int)divideFirst.TryStart(cubeCtx, cube, out _)).IsEqual((int)ActorActionRequestResult.Success);
-		await TestFactories.AwaitPhysicsUntil(runner, () => BlobCount() == 2, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Blobs().Length == 2, 3);
+		foreach (var blob in Blobs())
+		{
+			AssertFloat(blob.GlobalBasis.Z.Dot(cube.GlobalBasis.Z)).IsGreater(.99f);
+			AssertBool(blob.EnemyBehaviorComponent.TryAttack()).IsFalse();
+		}
 		await TestFactories.AwaitPhysicsUntil(runner, () => !cube.AttackController.IsAttacking, 2);
 
 		// Dropping past 2/3 health lost (<= 33%) reaches phase 2 and splits two more Acid Blobs (4 alive total).
@@ -216,7 +221,8 @@ public partial class BossAndCasterKitsTest
 		await TestFactories.AwaitPhysicsFrames(runner, 2);
 		AssertInt(cube.HealthPhases.CurrentPhase).IsEqual(2);
 		AssertInt((int)divideSecond.TryStart(cubeCtx, cube, out _)).IsEqual((int)ActorActionRequestResult.Success);
-		await TestFactories.AwaitPhysicsUntil(runner, () => BlobCount() == 4, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Blobs().Length == 4, 3);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Blobs().All(b => b.EnemyBehaviorComponent.CurrentAction != EnemyAction.Spawning), 2);
 		AssertInt(divideFirst.MaxUses).IsEqual(1);
 		AssertInt(divideSecond.MaxUses).IsEqual(1);
 

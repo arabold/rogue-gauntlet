@@ -10,6 +10,8 @@
 [ext_resource type="Resource" uid="uid://uosg10rq28dh" path="res://scenes/effects/movement/movement_effect_profiles/small.tres" id="movement_profile"]
 [ext_resource type="Texture2D" uid="uid://cmdut4utko0yk" path="res://assets/custom-monsters/snake/snake_summoned_palette.png" id="palette"]
 
+[ext_resource type="PackedScene" path="res://scenes/enemies/spawn/ground_spawn.tscn" id="entrance"]
+
 [sub_resource type="StandardMaterial3D" id="summon_palette"]
 albedo_texture = ExtResource("palette")
 roughness = 0.85
@@ -75,5 +77,17 @@ NaturalLocomotionSpeed = 3.4
 
 [node name="MovementEffectsComponent" parent="."]
 Profile = ExtResource("movement_profile")
+
+[node name="EnemyBehaviorComponent" parent="." node_paths=PackedStringArray("SpawnAnimation")]
+SpawnAnimation = NodePath("../Entrance")
+
+[node name="Entrance" parent="." node_paths=PackedStringArray("Model", "Pose") instance=ExtResource("entrance")]
+scale = Vector3(0.55, 0.55, 0.55)
+Model = NodePath("../Pivot/Model")
+Pose = NodePath("../CombatAnimationComponent")
+RiseClip = &"Uncoil"
+Duration = 0.84
+Depth = 0.68
+Stagger = 0.09
 
 [editable path="Pivot/Model"]

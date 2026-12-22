@@ -9,6 +9,9 @@ public partial class GroundSpawnComponent : SpawnAnimationComponent
 	[Export] public float Depth { get; set; } = 1.5f;
 	[Export] public float Duration { get; set; } = 1f;
 	[Export] public CpuParticles3D Sparks { get; set; }
+	/// <summary>Optional rig clip sampled as a creature pushes up through the opening.</summary>
+	[Export] public CombatAnimationComponent Pose { get; set; }
+	[Export] public StringName RiseClip { get; set; } = "";
 	[Export] public AnimationTree Animation { get; set; }
 	[Export] public MeshInstance3D Cracks { get; set; }
 	[Export] public CpuParticles3D Rubble { get; set; }
@@ -28,6 +31,7 @@ public partial class GroundSpawnComponent : SpawnAnimationComponent
 		else
 		{
 			_rest = Model.Transform;
+			Pose?.BeginPose(this, RiseClip);
 			_elapsed = -BatchIndex * Stagger;
 			Rise(0);
 			Model.ResetPhysicsInterpolation();
@@ -71,6 +75,13 @@ public partial class GroundSpawnComponent : SpawnAnimationComponent
 	private void Rise(float t)
 	{
 		float lift = Mathf.SmoothStep(.06f, .73f, t);
+		if (Pose != null)
+		{
+			// The rig supplies the curl. Let the head clear the floor before it unfurls.
+			Model.Position = _rest.Origin + Vector3.Down * Depth * (1 - lift);
+			Pose.SamplePose(this, Pose.PoseLength(this) * Mathf.SmoothStep(.44f, 1, t));
+			return;
+		}
 		float tuck = Mathf.Sin(Mathf.Pi * Mathf.SmoothStep(.12f, .96f, t));
 		var pitch = new Basis(Vector3.Right, .51f * tuck);
 		var scale = new Vector3(1 + .12f * tuck, 1 - .25f * tuck, 1 + .12f * tuck);
@@ -79,6 +90,7 @@ public partial class GroundSpawnComponent : SpawnAnimationComponent
 
 	public override void Finish()
 	{
+		Pose?.EndPose(this);
 		if (_playback == null) Model.Transform = _rest;
 		if (Sparks != null) Sparks.Emitting = false;
 		Cracks.Visible = false;

@@ -128,6 +128,9 @@ public partial class MedusaTest
 		foreach (var snake in snakes)
 		{
 			AssertBool(snake.DefinitionValid).IsTrue();
+			var toHero = (harness.Player.GlobalPosition - snake.GlobalPosition).Horizontal().Normalized();
+			AssertFloat((-snake.GlobalBasis.Z).Dot(toHero)).IsGreater(.99f);
+			AssertBool(snake.EnemyBehaviorComponent.TryAttack()).IsFalse();
 			snake.EnemyBehaviorComponent.AIEnabled = false;
 		}
 		await TestFactories.AwaitPhysicsUntil(runner, () => medusa.EnemyBehaviorComponent.CurrentAction == EnemyAction.None);

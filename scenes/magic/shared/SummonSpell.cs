@@ -58,7 +58,11 @@ public partial class SummonSpell : Node, ICombatSpell
 				break;
 			}
 			summon.DeathComponent.RewardsEnabled = false;
-			if (summon.EnemyBehaviorComponent.SpawnAnimation is { } entrance) entrance.BatchIndex = spawned;
+			if (summon.EnemyBehaviorComponent.SpawnAnimation is { } entrance)
+			{
+				entrance.BatchIndex = spawned;
+				entrance.SummonerPosition = caster.GlobalPosition;
+			}
 			world.AddWorldNode(summon, position);
 			if (!summon.DefinitionValid)
 			{
