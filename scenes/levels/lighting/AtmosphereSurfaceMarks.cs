@@ -26,7 +26,7 @@ public partial class AtmosphereSurfaceMarks : AtmosphereEffect
 		if (MarkScene == null) { GD.PushError($"{Name}: assign a MarkScene."); return false; }
 		int count = Mathf.Min(MaximumCount, Mathf.CeilToInt(context.TileCount * MarksPerTile));
 		if (count == 0) return true;
-		var field = context.GetEmission(Height, Height, SamplesPerTile, TileInset, true);
+		var field = context.GetEmission(Height, Height, SamplesPerTile, TileInset, EmissionArea.DryFloor);
 		var positions = field.Positions;
 		using var random = GenerationRandom.Create(context.Seed, GenerationRandom.Cosmetic, SeedKey);
 		// Cycle through each layer's masks from a seeded starting index without advancing placement randomness.

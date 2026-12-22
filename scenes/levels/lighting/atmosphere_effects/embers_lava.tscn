@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://5ixlkwfo240s" path="res://scenes/levels/lighting/AtmosphereParticles.cs" id="1_effect"]
+[ext_resource type="Texture2D" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_ember_cooling.tres" id="2_cooling"]
+[ext_resource type="QuadMesh" path="res://scenes/levels/lighting/atmosphere_effects/atmosphere_ember_mesh.tres" id="3_mesh"]
+
+[sub_resource type="ParticleProcessMaterial" id="Motion"]
+emission_shape = 4
+emission_point_count = 1
+angle_max = 360.0
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.7
+gravity = Vector3(0, 0.05, 0)
+scale_min = 0.08
+scale_max = 0.19
+color_ramp = ExtResource("2_cooling")
+turbulence_enabled = true
+turbulence_noise_strength = 0.8
+turbulence_noise_scale = 1.7
+turbulence_noise_speed = Vector3(0.045, 0.02, -0.03)
+turbulence_influence_min = 0.1
+turbulence_influence_max = 0.3
+
+[node name="LavaEmbers" type="Node3D" node_paths=PackedStringArray("Particles")]
+script = ExtResource("1_effect")
+Category = 4
+Particles = NodePath("Particles")
+ActiveInDarkness = true
+ParticlesPerTile = 1.6
+MaxParticles = 2048
+MobileShare = 0.5
+SeedKey = "lava-embers"
+Area = 2
+MinHeight = 0.0
+MaxHeight = 0.6
+
+[node name="Particles" type="GPUParticles3D" parent="."]
+layers = 256
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 3.0
+preprocess = 3.0
+randomness = 1.0
+local_coords = false
+draw_order = 3
+process_material = SubResource("Motion")
+draw_pass_1 = ExtResource("3_mesh")

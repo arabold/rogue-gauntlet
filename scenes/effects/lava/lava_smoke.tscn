@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/lava/LavaSmoke.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/effects/lava/lava_smoke_wisp.tscn" id="wisp"]
+
+[node name="LavaSmoke" type="Node3D"]
+script = ExtResource("script")
+Wisp = ExtResource("wisp")

@@ -122,6 +122,35 @@ public class BasinFloorTest
 	}
 
 	/// <summary>
+	/// A lava sea is dry and hot whatever realm it lies in: built in the damp Garrison, it has neither its drips and wet
+	/// patches nor its damp stone, and embers rise from the lava itself.
+	/// </summary>
+	[TestCase]
+	public async Task LavaFloorsAreDryAndFullOfEmbersInAnyRealm()
+	{
+		var lavaProfile = TestFactories.Load<FloorProfile>(LavaIslandsProfilePath);
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var _ = runner;
+		TestFactories.Regenerate(level, 5200u, 1u, lavaProfile);
+
+		AssertFloat(level.MapGenerator.CurrentRealm.Wetness).IsGreater(0f);
+		AssertFloat(level.MapGenerator.SurfaceFinish.Wetness).IsEqual(0f);
+		var effects = level.Atmosphere.GetChildren().OfType<AtmosphereEffect>().ToArray();
+		AssertArray(effects.Where(effect => effect.Category is EnvironmentalEffect.Drips or EnvironmentalEffect.SurfaceMarks).ToArray())
+			.OverrideFailureMessage("Water drips or lies on a lava floor.").IsEmpty();
+		var embers = effects.OfType<AtmosphereParticles>().Single(layer => layer.Area == EmissionArea.Basin);
+		AssertBool(embers.Particles.Emitting).IsTrue();
+		using var points = ((ParticleProcessMaterial)embers.Particles.ProcessMaterial).EmissionPointTexture.GetImage();
+		var map = level.Floor.Map;
+		for (int i = 0; i < points.GetWidth(); i++)
+		{
+			Color point = points.GetPixel(i, 0);
+			Vector2I tile = map.WorldToTile(new(point.R, point.G, point.B));
+			AssertBool(map.IsBasin(tile.X, tile.Y)).OverrideFailureMessage($"A lava ember rises from {tile}, off the lava.").IsTrue();
+		}
+	}
+
+	/// <summary>
 	/// Lava spits blobs only out of open lava the hero has explored, never next to a shore or bridge, and keeps at most its
 	/// cap of blobs, and so of lights, in flight.
 	/// </summary>
@@ -173,6 +202,37 @@ public class BasinFloorTest
 		AssertArray(strays.ToArray()).OverrideFailureMessage("A blob left or landed off open lava.").IsEmpty();
 		AssertInt(mostInFlight).OverrideFailureMessage("More blobs, and lights, flew at once than the cap allows.")
 			.IsLessEqual(lava.MaxLive);
+	}
+
+	/// <summary>Smoke curls up only from explored open lava, its wisps apart from each other, and thins out again.</summary>
+	[TestCase]
+	public async Task LavaSmokeComesAndGoesOverExploredOpenLava()
+	{
+		var lavaProfile = TestFactories.Load<FloorProfile>(LavaIslandsProfilePath);
+		var (runner, level) = await TestFactories.LoadLevelScene();
+		using var _ = runner;
+		TestFactories.Regenerate(level, 5200u, 24u, lavaProfile);
+
+		var map = level.Floor.Map;
+		var smoke = level.MapGenerator.FloorContent.GetNode<LavaSmoke>("LavaSmoke");
+		smoke.MinDuration = smoke.MaxDuration = 1f;
+		smoke.MinRest = smoke.MaxRest = .1f;
+		Vector3 view = smoke.Sites[smoke.Sites.Count / 2];
+		var camera = TestFactories.AddToSceneTree(new Camera3D { Current = true, PhysicsInterpolationMode = Node.PhysicsInterpolationModeEnum.Off });
+		camera.LookAtFromPosition(view + new Vector3(0, 12, 9), view);
+		PropSmoke[] Standing() => smoke.GetChildren().OfType<PropSmoke>().Where(wisp => wisp.Visible).ToArray();
+
+		// The fog still hides the lake.
+		await TestFactories.AwaitPhysicsSeconds(runner, 1f);
+		AssertInt(Standing().Length).OverrideFailureMessage("Smoke rose under the fog.").IsEqual(0);
+
+		level.Discovery.RevealAll();
+		await TestFactories.AwaitPhysicsUntil(runner, () => Standing().Length > 1, 10);
+		var wisps = Standing();
+		AssertArray(wisps.Where(wisp => !IsOpenLava(map, wisp.GlobalPosition)).ToArray())
+			.OverrideFailureMessage("Smoke rose off open lava.").IsEmpty();
+		AssertFloat(wisps[0].GlobalPosition.HorizontalDistanceTo(wisps[1].GlobalPosition)).IsGreaterEqual(smoke.Spacing);
+		await TestFactories.AwaitPhysicsUntil(runner, () => !wisps[0].Visible, 3);
 	}
 
 	/// <summary>Whether <paramref name="point"/> lies in a lava tile ringed by lava on all eight sides.</summary>

@@ -6,7 +6,7 @@ using Godot;
 /// <summary>
 /// Open-basin floor realization: emits bridges into the floor GridMap, renders lake/lava surfaces via batched
 /// MultiMesh instances, builds actor-only walking barriers along shores and bridge railings, sets the open liquid's
-/// eruptions going, scatters open-island props without cutting off passage, and exposes shoreline water-monster sites.
+/// ambience going, scatters open-island props without cutting off passage, and exposes shoreline water-monster sites.
 /// </summary>
 public partial class MapGenerator
 {
@@ -19,7 +19,7 @@ public partial class MapGenerator
 
 	/// <summary>
 	/// Emits bridge tiles, batched basin liquid surfaces, actor-only shore/bridge-railing barriers and the open liquid's
-	/// eruptions when the active <see cref="FloorProfile.Basin"/> is configured.
+	/// ambience when the active <see cref="FloorProfile.Basin"/> is configured.
 	/// </summary>
 	private void PlaceBasin()
 	{
@@ -54,7 +54,7 @@ public partial class MapGenerator
 		var basinItemIds = new Dictionary<string, int>();
 		var liquidVisuals = new Dictionary<int, BasinVisualBatchKey?>();
 		var liquidCollisions = new Dictionary<int, BasinCollisionCache?>();
-		List<Vector3> eruptionSites = basin.Eruptions != null ? [] : null;
+		List<Vector3> openSites = [];
 
 		int FindFloorItem(string itemName)
 		{
@@ -154,11 +154,11 @@ public partial class MapGenerator
 						list.Add(tileTransform);
 						// A plain center has liquid all around; with no bridge among it either, blobs leave and land a
 						// whole cell away from any shore or bridge.
-						if (eruptionSites != null && liquidKind == BasinPieceKind.Center && variantIndex == 0
+						if (liquidKind == BasinPieceKind.Center && variantIndex == 0
 							&& !Map.BordersOpen(x, z, flying: false))
 						{
 							float surface = (batchKey.LocalTransform * batchKey.Mesh.GetAabb()).End.Y;
-							eruptionSites.Add((Vector3)world + Vector3.Up * surface);
+							openSites.Add((Vector3)world + Vector3.Up * surface);
 						}
 					}
 				}
@@ -184,7 +184,7 @@ public partial class MapGenerator
 			}
 		}
 
-		PlaceEruptions(basin, eruptionSites);
+		PlaceBasinAmbience(basin, openSites);
 		if (batches.Count == 0) return;
 
 		var surfaceRoot = new Node3D { Name = "BasinSurface" };
@@ -212,22 +212,24 @@ public partial class MapGenerator
 	}
 
 	/// <summary>
-	/// Sets the basin's <see cref="BasinProfile.Eruptions"/> going over its open cells, <paramref name="sites"/> on the
+	/// Sets the basin's <see cref="BasinProfile.Ambience"/> going over its open cells, <paramref name="sites"/> on the
 	/// liquid's surface. Its rolls are cosmetic, so it changes nothing the generator decides.
 	/// </summary>
-	private void PlaceEruptions(BasinProfile basin, List<Vector3> sites)
+	private void PlaceBasinAmbience(BasinProfile basin, List<Vector3> sites)
 	{
-		if (basin.Eruptions == null || sites.Count == 0) return;
-		var node = basin.Eruptions.Instantiate();
-		if (node is not LavaEruptions eruptions)
+		if (sites.Count == 0) return;
+		foreach (var scene in basin.Ambience)
 		{
-			GD.PushError($"{basin.ResourcePath}: Eruptions must have a LavaEruptions root.");
-			node.Free();
-			return;
+			var node = scene?.Instantiate();
+			if (node is not LavaAmbience ambience)
+			{
+				GD.PushError($"{basin.ResourcePath}: every Ambience scene needs a LavaAmbience root.");
+				node?.Free();
+				continue;
+			}
+			ambience.Initialize([.. sites], Seed);
+			FloorContent.AddChild(ambience);
 		}
-		eruptions.Name = "LavaEruptions";
-		eruptions.Initialize([.. sites], Seed);
-		FloorContent.AddChild(eruptions);
 	}
 
 	/// <summary>
