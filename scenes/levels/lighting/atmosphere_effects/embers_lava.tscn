@@ -30,6 +30,7 @@ Particles = NodePath("Particles")
 ActiveInDarkness = true
 ParticlesPerTile = 1.6
 MaxParticles = 2048
+MobileShare = 0.5
 SeedKey = "lava-embers"
 Area = 2
 MinHeight = 0.0

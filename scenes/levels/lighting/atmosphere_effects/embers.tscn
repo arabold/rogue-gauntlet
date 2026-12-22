@@ -30,6 +30,7 @@ Particles = NodePath("Particles")
 ActiveInDarkness = true
 ParticlesPerTile = 1.6
 MaxParticles = 2048
+MobileShare = 0.5
 SeedKey = "embers"
 MinHeight = 0.3
 MaxHeight = 3.2
