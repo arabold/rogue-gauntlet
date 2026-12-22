@@ -9,15 +9,11 @@
 script = ExtResource("arrangement")
 DisplayName = "Default"
 Walls = PackedInt32Array(0, 1, 2)
-BoundaryWalls = PackedInt32Array(0)
-HasWestWall = true
 
 [sub_resource type="Resource" id="one"]
 script = ExtResource("arrangement")
 DisplayName = "One wall"
 Walls = PackedInt32Array(0)
-BoundaryWalls = PackedInt32Array(0)
-HasWestWall = true
 
 [sub_resource type="Resource" id="open"]
 script = ExtResource("arrangement")
@@ -27,22 +23,14 @@ DisplayName = "Open"
 script = ExtResource("arrangement")
 DisplayName = "Small room"
 Walls = PackedInt32Array(3, 4, 5, 6)
-BoundaryWalls = PackedInt32Array(3, 4, 5, 6)
-HasWestWall = true
 
 [sub_resource type="BoxShape3D" id="wall_shape"]
 size = Vector3(1, 4, 8)
 
-[sub_resource type="StandardMaterial3D" id="ground_material"]
-albedo_color = Color(0.13, 0.15, 0.18, 1)
-
-[sub_resource type="PlaneMesh" id="floor"]
-material = SubResource("ground_material")
-size = Vector2(24, 24)
-
-[node name="DebugStage" type="Node3D" node_paths=PackedStringArray("WestWall", "DefaultWalls", "RoomWalls")]
+[node name="DebugStage" type="Node3D" node_paths=PackedStringArray("Floor", "WestWall", "DefaultWalls", "RoomWalls")]
 script = ExtResource("script")
 Arrangements = [SubResource("default"), SubResource("one"), SubResource("open"), SubResource("room")]
+Floor = NodePath("FloorTiles")
 WestWall = NodePath("PreviewWall")
 DefaultWalls = [NodePath("EastWallSouth"), NodePath("EastWallNorth")]
 RoomWalls = [NodePath("RoomWest"), NodePath("RoomEast"), NodePath("RoomNorth"), NodePath("RoomSouth")]
@@ -90,10 +78,6 @@ scale = Vector3(1, 1, 0.5)
 shape = SubResource("wall_shape")
 
 [node name="FloorTiles" parent="." instance=ExtResource("sample_floor")]
-
-[node name="Ground" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.3, 0)
-mesh = SubResource("floor")
 
 [node name="RoomWest" type="StaticBody3D" parent="."]
 position = Vector3(-4, 2, 0)

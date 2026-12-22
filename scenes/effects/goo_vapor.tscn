@@ -1,61 +1,32 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" uid="uid://ctn3og6oo5pcm" path="res://scenes/effects/shaders/air_particle.gdshader" id="1_particle"]
-[ext_resource type="Texture2D" path="res://scenes/effects/smoke_noise.tres" id="2_noise"]
-
-[ext_resource type="Script" path="res://scenes/effects/PropSmoke.cs" id="9_smoke"]
-
-[sub_resource type="Gradient" id="Lifetime"]
-offsets = PackedFloat32Array(0, 0.2, 0.6, 1)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.4, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture1D" id="Fade"]
-gradient = SubResource("Lifetime")
-
-[sub_resource type="Curve" id="Expansion"]
-_data = [Vector2(0, 0.3), 0.0, 0.9, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="Scale"]
-curve = SubResource("Expansion")
-
-[sub_resource type="ParticleProcessMaterial" id="Motion"]
-emission_shape = 1
-emission_sphere_radius = 0.26
-direction = Vector3(0, 1, 0)
-spread = 14.0
-initial_velocity_min = 0.28
-initial_velocity_max = 0.46
-gravity = Vector3(0.01, 0.03, 0.005)
-scale_min = 0.6
-scale_max = 1.1
-scale_curve = SubResource("Scale")
-color_ramp = SubResource("Fade")
+[ext_resource type="Shader" path="res://scenes/effects/shaders/goo_vapor.gdshader" id="1_vapor"]
+[ext_resource type="Script" path="res://scenes/effects/PropSmoke.cs" id="2_smoke"]
 
 [sub_resource type="ShaderMaterial" id="Vapor"]
-shader = ExtResource("1_particle")
-shader_parameter/noise_texture = ExtResource("2_noise")
-shader_parameter/tint = Color(0.55, 0.9, 0.2, 0.5)
-shader_parameter/smoke = 0.55
-shader_parameter/glow = 1.3
+shader = ExtResource("1_vapor")
+shader_parameter/tint = Color(0.45, 0.95, 0.2, 1)
+shader_parameter/strength = 0.2
+shader_parameter/layers = 10.0
+shader_parameter/wisps = 2.4
+shader_parameter/climb = 1.8
+shader_parameter/drift = 0.45
 
-[sub_resource type="QuadMesh" id="Puff"]
+[sub_resource type="PlaneMesh" id="Layer"]
 material = SubResource("Vapor")
-size = Vector2(1.1, 1.1)
+size = Vector2(1, 1)
+
+[sub_resource type="MultiMesh" id="Layers"]
+transform_format = 1
+instance_count = 10
+mesh = SubResource("Layer")
+buffer = PackedFloat32Array(0.8, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.8, 0, 0.82, 0, 0, 0, 0, 1, 0, 0.055, 0, 0, 0.82, 0, 0.84, 0, 0, 0, 0, 1, 0, 0.11, 0, 0, 0.84, 0, 0.86, 0, 0, 0, 0, 1, 0, 0.165, 0, 0, 0.86, 0, 0.88, 0, 0, 0, 0, 1, 0, 0.22, 0, 0, 0.88, 0, 0.9, 0, 0, 0, 0, 1, 0, 0.275, 0, 0, 0.9, 0, 0.92, 0, 0, 0, 0, 1, 0, 0.33, 0, 0, 0.92, 0, 0.94, 0, 0, 0, 0, 1, 0, 0.385, 0, 0, 0.94, 0, 0.96, 0, 0, 0, 0, 1, 0, 0.44, 0, 0, 0.96, 0, 0.98, 0, 0, 0, 0, 1, 0, 0.495, 0, 0, 0.98, 0)
 
 [node name="GooVapor" type="Node3D" node_paths=PackedStringArray("Visual")]
-script = ExtResource("9_smoke")
-Visual = NodePath("Fumes")
+script = ExtResource("2_smoke")
+Visual = NodePath("Layers")
 
-[node name="Fumes" type="GPUParticles3D" parent="."]
+[node name="Layers" type="MultiMeshInstance3D" parent="."]
 layers = 256
 cast_shadow = 0
-amount = 9
-lifetime = 3.4
-preprocess = 3.4
-randomness = 0.7
-visibility_aabb = AABB(-1.2, -0.3, -1.2, 2.4, 3, 2.4)
-local_coords = false
-draw_order = 1
-process_material = SubResource("Motion")
-draw_pass_1 = SubResource("Puff")
+multimesh = SubResource("Layers")

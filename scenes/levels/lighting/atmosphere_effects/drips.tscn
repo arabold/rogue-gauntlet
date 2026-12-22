@@ -33,7 +33,7 @@ MaxParticles = 384
 SeedKey = "ceiling-drips"
 MinHeight = 0.025
 MaxHeight = 0.025
-DryFloorOnly = true
+Area = 1
 SamplesPerTile = 4
 TileInset = 0.25
 

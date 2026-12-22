@@ -43,6 +43,8 @@ public partial class MapGenerator : Node3D
 	public RealmFloor CurrentRealmFloor { get; private set; }
 	/// <summary>The floor recipe every layout attempt of the current floor builds with.</summary>
 	public FloorProfile CurrentProfile { get; private set; }
+	/// <summary>The floor's air: its basin's own, else its realm's.</summary>
+	public AtmosphereProfile CurrentAtmosphere => CurrentProfile?.Basin?.Atmosphere ?? CurrentRealm?.Atmosphere;
 	/// <summary>The current attempt's map size in tiles: its profile's <see cref="FloorProfile.MapSize"/>, or the generator's.</summary>
 	public Vector2I FloorSize => CurrentProfile?.MapSize is { X: > 0, Y: > 0 } size ? size : new((int)MapWidth, (int)MapDepth);
 	/// <summary>The current attempt's room budget: its profile's <see cref="FloorProfile.RoomCount"/>, or <see cref="MaxRooms"/>.</summary>
@@ -237,7 +239,6 @@ public partial class MapGenerator : Node3D
 	/// </summary>
 	private void RegisterRoomRegion(Room room, Vector2I position, ClusterMember member, int clusterId, IEnumerable<Door> doors)
 	{
-		var roomMap = room.Map;
 		var region = new RoomRegion(Floor.Rooms.Count)
 		{
 			TypeId = room.Type?.Id ?? "",
@@ -248,51 +249,13 @@ public partial class MapGenerator : Node3D
 			ClusterId = clusterId,
 		};
 		room.RegionId = region.Id;
-		for (int lx = 0; lx < roomMap.Width; lx++)
-		{
-			for (int lz = 0; lz < roomMap.Height; lz++)
-			{
-				// Floor, doorways and chasms (interior pits, not walkable) reveal with the room.
-				if (!roomMap.IsExplorable(lx, lz))
-				{
-					continue;
-				}
-
-				var tile = new Vector2I(position.X + lx, position.Y + lz);
-				region.Tiles.Add(tile);
-
-				// Only interior floor tiles count as "the player is in this room".
-				// Connectors are doorway thresholds: counting them would announce room entry
-				// when the player merely stands against its closed door, since the
-				// position rounds onto the connector tile.
-				if (roomMap.IsRoom(lx, lz))
-				{
-					Floor.AssignTile(tile, region.Id);
-				}
-
-				if (roomMap.IsConnector(lx, lz))
-				{
-					region.ConnectorTiles.Add(tile);
-				}
-			}
-		}
-
-		foreach (var water in room.WaterTiles) region.WaterTiles.Add(position + water);
-		RegisterDoors(room, position, region, doors);
-		Floor.AddRoom(region);
+		Floor.AddRoom(region, room, position);
+		RegisterInteriorDoors(region, doors);
 	}
 
-	/// <summary>
-	/// Takes over the doors the room set into its doorways, each guarding its doorway's connector (closed, it stops fog
-	/// reveal there), and gives interior doors (cell gates) their room-scoped connection IDs.
-	/// </summary>
-	private void RegisterDoors(Room room, Vector2I position, RoomRegion region, IEnumerable<Door> doors)
+	/// <summary>Gives interior doors (cell gates) their room-scoped connection IDs.</summary>
+	private static void RegisterInteriorDoors(RoomRegion region, IEnumerable<Door> doors)
 	{
-		foreach (var (tile, door) in room.Doors)
-		{
-			Floor.AddDoor(door, position + tile);
-		}
-
 		var interiorIds = new HashSet<string>();
 		foreach (var door in doors.Where(door => door.Interior != null))
 		{
@@ -1216,7 +1179,6 @@ public partial class MapGenerator : Node3D
 		CurrentPlace = Atlas?.Place(DungeonDepth, RunSeed, StartingGear);
 		_encounter = MobFactory?.PlanEncounters(CurrentPlace);
 		var realm = CurrentRealm;
-		if (realm != null && SurfaceFinish != null) SurfaceFinish.Wetness = realm.Wetness;
 		var lookRooms = Rooms?.ForLook(realm?.Look);
 		// Shop and gatekeeper floors are headlined by their keeper or gatekeeper, so they draw no headline room.
 		CurrentRealmFloor = CurrentPlace == null ? null
@@ -1224,6 +1186,8 @@ public partial class MapGenerator : Node3D
 		CurrentGauntlet = GauntletSchedule().FirstOrDefault(entry => entry.Depth == DungeonDepth).Room;
 		_realmRooms = lookRooms?.ForFloor(CurrentRealmFloor, CurrentGauntlet);
 		CurrentProfile = Profile ?? FloorPlanFor(_encounter);
+		if (realm != null && SurfaceFinish != null)
+			SurfaceFinish.Wetness = CurrentProfile?.Basin?.DriesFloor == true ? 0f : realm.Wetness;
 	}
 
 	private void Reset()

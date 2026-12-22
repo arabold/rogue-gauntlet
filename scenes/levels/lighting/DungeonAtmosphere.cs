@@ -39,11 +39,18 @@ public partial class DungeonAtmosphere : Node3D
 	}
 
 	/// <summary>Instantiates the selected scenes after generation and exploration restoration. No preset is a valid clear-air choice.</summary>
-	public void Initialize(GeneratedFloor floor, AtmosphereProfile profile, ulong seed)
+	public void Initialize(GeneratedFloor floor, AtmosphereProfile profile, ulong seed) =>
+		Initialize(floor == null ? null : () => new AtmosphereContext(floor, seed), profile);
+
+	/// <summary>Fills the air over an open <paramref name="map"/> without rooms or walls, such as a harness arena's paving.</summary>
+	public void Initialize(MapData map, AtmosphereProfile profile, ulong seed) =>
+		Initialize(map == null ? null : () => new AtmosphereContext(map, seed), profile);
+
+	private void Initialize(System.Func<AtmosphereContext> createContext, AtmosphereProfile profile)
 	{
 		Clear();
-		if (floor == null || Lighting == null || profile?.Effects is not { Length: > 0 }) return;
-		_context = new(floor, seed);
+		if (createContext == null || Lighting == null || profile?.Effects is not { Length: > 0 }) return;
+		_context = createContext();
 		if (_context.TileCount == 0) { Clear(); return; }
 		foreach (var scene in profile.Effects)
 		{

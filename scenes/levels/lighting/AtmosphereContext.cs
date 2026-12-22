@@ -3,6 +3,17 @@ using System.Collections.Generic;
 using Godot;
 using System.Linq;
 
+/// <summary>Which of a floor's playable tiles an atmosphere effect fills.</summary>
+public enum EmissionArea
+{
+	/// <summary>Every playable tile, chasms and open basins included.</summary>
+	Anywhere,
+	/// <summary>Walkable floor only, for surface-bound effects such as drops and splashes.</summary>
+	DryFloor,
+	/// <summary>An open basin's liquid only, such as a lava lake.</summary>
+	Basin,
+}
+
 /// <summary>Floor-local spatial fields shared by selected effects. Lazy texture caches avoid rebuilding identical emission volumes.</summary>
 public sealed class AtmosphereContext : IDisposable
 {
@@ -38,13 +49,14 @@ public sealed class AtmosphereContext : IDisposable
 	private readonly GeneratedFloor _floor;
 	private readonly List<Vector2I> _tiles = [];
 	private readonly ulong _emissionState;
-	private readonly Dictionary<(float, float, int, float, bool), Emission> _emissions = [];
+	private readonly Dictionary<(float, float, int, float, EmissionArea), Emission> _emissions = [];
 	private HashSet<Vector2I> _secretConnectors;
 	private ImageTexture _floorMask;
 	private WallFace[] _wallFaces;
 
 	public AtmosphereContext(GeneratedFloor floor, ulong seed) : this(floor.Map, seed) => _floor = floor;
 
+	/// <summary>The air over open paving: it has no rooms, and its edges are no walls (<see cref="WallFaces"/> is empty).</summary>
 	public AtmosphereContext(MapData map, ulong seed)
 	{
 		_map = map;
@@ -106,7 +118,7 @@ public sealed class AtmosphereContext : IDisposable
 	}
 
 	/// <summary>Every wall edge of walkable floor, one face per tile edge, built once per floor.</summary>
-	public IReadOnlyList<WallFace> WallFaces => _wallFaces ??= FindWallFaces();
+	public IReadOnlyList<WallFace> WallFaces => _wallFaces ??= _floor == null ? [] : FindWallFaces();
 
 	private WallFace[] FindWallFaces()
 	{
@@ -125,14 +137,21 @@ public sealed class AtmosphereContext : IDisposable
 		return [.. faces];
 	}
 
-	/// <summary>Shares a deterministic spatial field by placement settings, independent of effect ordering or population.</summary>
-	public Emission GetEmission(float minHeight, float maxHeight, int samplesPerTile, float tileInset, bool dryFloorOnly = false)
+	private List<Vector2I> TilesIn(EmissionArea area) => area switch
 	{
-		var key = (minHeight, maxHeight, samplesPerTile, tileInset, dryFloorOnly);
+		EmissionArea.DryFloor => _tiles.FindAll(tile => _map.IsWalkable(tile.X, tile.Y)),
+		EmissionArea.Basin => _tiles.FindAll(tile => _map.IsBasin(tile.X, tile.Y)),
+		_ => _tiles,
+	};
+
+	/// <summary>Shares a deterministic spatial field by placement settings, independent of effect ordering or population.</summary>
+	public Emission GetEmission(float minHeight, float maxHeight, int samplesPerTile, float tileInset, EmissionArea area = EmissionArea.Anywhere)
+	{
+		var key = (minHeight, maxHeight, samplesPerTile, tileInset, area);
 		if (_emissions.TryGetValue(key, out var emission)) return emission;
 		using var random = GenerationRandom.Create(Seed, GenerationRandom.Cosmetic, "atmosphere");
 		random.State = _emissionState;
-		var tiles = dryFloorOnly ? _tiles.FindAll(tile => _map.IsWalkable(tile.X, tile.Y)) : _tiles;
+		var tiles = TilesIn(area);
 		int count = tiles.Count * samplesPerTile;
 		var points = new Vector3[count];
 		float inset = Room.TileSize * tileInset;

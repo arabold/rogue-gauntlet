@@ -30,8 +30,6 @@ public partial class RoomGenerationHarness : CanvasLayer
 	[Export] public ScreenEffectsLayer ScreenEffects { get; set; }
 	/// <summary>The world's draft, bound to every staged room's ambient motion as a floor binds its props.</summary>
 	[Export] public Airflow Airflow { get; set; }
-	/// <summary>Shared surface finishes so staged rooms and mesh-library props shade identically to generated floors.</summary>
-	[Export] public DungeonSurfaceFinish SurfaceFinish { get; set; }
 	/// <summary>The production room pool: each realm's room types and the gauntlets.</summary>
 	[Export] public RoomPool Rooms { get; set; }
 	/// <summary>The world whose realms the realm picker lists, from the surface down.</summary>
@@ -218,7 +216,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 	private void ApplyRealm(int index)
 	{
 		SelectedRealm = index;
-		if (SurfaceFinish != null) SurfaceFinish.Wetness = Realm.Wetness;
+		Arena.Depth = Atlas.FirstDepthOf(Realm);
 		Pool = Rooms.ForLook(Realm.Look);
 		_recipes.Clear();
 		// The rooms placed in the realm first, then the pool's other rooms of its look, entrances, exits and gauntlets.
@@ -350,7 +348,7 @@ public partial class RoomGenerationHarness : CanvasLayer
 
 	/// <summary>
 	/// Replaces the staged site with <paramref name="rooms"/>, placed on <paramref name="map"/> (tile (0, 0) at each
-	/// room's offset), centred on the arena's origin, with corridors outside every doorway and between a group's rooms.
+	/// room's offset), around the arena's origin, with corridors outside every doorway and between a group's rooms.
 	/// Navigation then covers the new site.
 	/// </summary>
 	private void Stage(string id, MapData map, IReadOnlyList<(Room Room, Vector2I Offset)> rooms)
@@ -389,11 +387,9 @@ public partial class RoomGenerationHarness : CanvasLayer
 			site.Free();
 			throw;
 		}
-		// The room map's middle stands on the arena's origin.
-		site.Position = -new Vector3(Margin * Room.TileSize + (map.Width - 1) * Room.TileSize / 2f, 0,
-			Margin * Room.TileSize + (map.Height - 1) * Room.TileSize / 2f);
+		// The site stands where its map places it, around the arena's origin, so the air over the map fills the room.
+		site.Position = siteMap.TileToWorld(0, 0);
 		Arena.Structure.AddChild(site);
-		SurfaceFinish?.Apply(site);
 		Airflow?.Bind(site);
 		_site = site;
 
@@ -407,7 +403,12 @@ public partial class RoomGenerationHarness : CanvasLayer
 		var corner = TileCenter(Vector2I.Zero) - new Vector3(Room.TileSize, 0, Room.TileSize) / 2;
 		Arena.Bounds = new Rect2(corner.X, corner.Z, siteMap.Width * Room.TileSize, siteMap.Height * Room.TileSize);
 		Arena.MapLayout = (siteMap, site.Position);
+		var floor = new GeneratedFloor(siteMap, site, null);
+		foreach (var (room, offset) in rooms)
+			floor.AddRoom(new RoomRegion(floor.Rooms.Count) { TypeId = room.Type?.Id ?? "" }, room, offset + margin);
+		Arena.StagedFloor = floor;
 		Arena.RebuildNavigation();
+		Arena.Dress();
 		FrameOverview();
 	}
 

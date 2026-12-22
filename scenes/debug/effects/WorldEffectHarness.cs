@@ -116,6 +116,8 @@ public partial class WorldEffectHarness : Node3D, ILitWorld
 				break;
 			case WorldEffectPreview.Loot:
 				_lootModel = LootModel.Instantiate<Node3D>(); _lootModel.Position = Vector3.Up;
+				// An item keeps its own materials among the finished surfaces, as one lying in the game does.
+				_lootModel.AddToGroup("item");
 				PreviewRoot.AddChild(_lootModel);
 				PreviewRoot.AddChild(new LootBeam { BeamColor = new Color(1, 0.78f, 0.08f) });
 				LastResult = "Production loot glow and rising particles. Orbit around the model to inspect it.";

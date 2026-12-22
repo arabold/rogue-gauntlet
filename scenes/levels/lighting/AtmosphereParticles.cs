@@ -18,6 +18,13 @@ public partial class AtmosphereParticles : AtmosphereEffect
 		get;
 		set { field = Mathf.Max(1, value); if (IsNodeReady()) Rebuild(); }
 	} = 512;
+	/// <summary>The share of the population kept on the Mobile renderer, whose phones pay for every simulated particle.</summary>
+	[Export(PropertyHint.Range, "0.05,1,0.05")]
+	public float MobileShare
+	{
+		get;
+		set { field = Mathf.Clamp(value, .05f, 1); if (IsNodeReady()) Rebuild(); }
+	} = 1;
 	/// <summary>An optional stable cosmetic stream name; empty uses the shared emission field's simulation seed.</summary>
 	[Export]
 	public string SeedKey
@@ -26,9 +33,9 @@ public partial class AtmosphereParticles : AtmosphereEffect
 		set { field = value; if (IsNodeReady()) Rebuild(); }
 	} = "";
 	[ExportGroup("Placement")]
-	/// <summary>Restricts emission to dry walkable floor for surface-bound effects such as drops and splashes.</summary>
+	/// <summary>The part of the floor particles rise from; the population counts all playable tiles unless this is a basin.</summary>
 	[Export]
-	public bool DryFloorOnly
+	public EmissionArea Area
 	{
 		get;
 		set { field = value; if (IsNodeReady()) Rebuild(); }
@@ -93,7 +100,7 @@ public partial class AtmosphereParticles : AtmosphereEffect
 				Particles.ProcessMaterial = _motion;
 			}
 			float min = Mathf.Min(MinHeight, MaxHeight), max = Mathf.Max(MinHeight, MaxHeight);
-			var emission = Context.GetEmission(min, max, SamplesPerTile, TileInset, DryFloorOnly);
+			var emission = Context.GetEmission(min, max, SamplesPerTile, TileInset, Area);
 			_populated = emission.Count > 0;
 			_motion.EmissionPointTexture = emission.Points;
 			_motion.EmissionPointCount = emission.Count;
@@ -103,7 +110,9 @@ public partial class AtmosphereParticles : AtmosphereEffect
 			Particles.ResetPhysicsInterpolation();
 			Particles.VisibilityAabb = new(new(bounds.Position.X - 2, bottom, bounds.Position.Y - 2),
 				new(bounds.Size.X + 4, max + 4 - bottom, bounds.Size.Y + 4));
-			Particles.Amount = Mathf.Clamp(Mathf.CeilToInt(Context.TileCount * ParticlesPerTile), 1, MaxParticles);
+			int tiles = Area == EmissionArea.Basin ? emission.Count / SamplesPerTile : Context.TileCount;
+			int amount = Mathf.Clamp(Mathf.CeilToInt(tiles * ParticlesPerTile), 1, MaxParticles);
+			Particles.Amount = RenderingServer.GetCurrentRenderingMethod() == "mobile" ? Mathf.CeilToInt(amount * MobileShare) : amount;
 			Particles.UseFixedSeed = true;
 			Particles.Seed = string.IsNullOrEmpty(SeedKey) ? emission.Seed
 				: (uint)GenerationRandom.DeriveSeed(Context.Seed, GenerationRandom.Cosmetic, SeedKey);

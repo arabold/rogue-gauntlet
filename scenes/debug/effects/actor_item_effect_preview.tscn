@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://scenes/effects/world/rage/bellow_burst.tres" id="bellow_burst"]
 [ext_resource type="Resource" path="res://scenes/effects/world/arcane_ward/arcane_ward.tres" id="arcane_ward"]
 [ext_resource type="Resource" path="res://scenes/effects/world/arcane_ward/arcane_ward_burst.tres" id="arcane_ward_burst"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighting/dungeon_surface_finish.tscn" id="surface_finish"]
 [ext_resource type="Resource" path="res://scenes/effects/world/item_aura/air_aura.tres" id="air_aura"]
 [ext_resource type="Resource" path="res://scenes/effects/world/blessed/blessed.tres" id="blessed"]
 [ext_resource type="Resource" path="res://scenes/effects/world/burning/burning.tres" id="burning"]
@@ -61,14 +62,14 @@ Subjects = Dictionary[String, PackedScene]({
 "Warden": ExtResource("subject2")
 })
 
-[node name="SceneDebugEnvironment" type="Node" parent="."]
-
-[node name="Stage" type="Node3D" parent="."]
+[node name="Stage" type="Node3D" parent="." groups=["item"]]
 
 [node name="SampleFloor" parent="." instance=ExtResource("sample_floor")]
 HalfExtent = 16
 
 [node name="WorldLighting" parent="." instance=ExtResource("world_lighting")]
+
+[node name="DungeonSurfaceFinish" parent="." instance=ExtResource("surface_finish")]
 
 [node name="HeroLight" parent="." instance=ExtResource("hero_light")]
 

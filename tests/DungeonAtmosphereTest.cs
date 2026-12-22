@@ -198,7 +198,9 @@ public class DungeonAtmosphereTest
 		map.SetTile(1, 1, MapTile.Room);
 		map.SetTile(2, 2, MapTile.Chasm);
 		using var context = new AtmosphereContext(map, 23);
-		var field = context.GetEmission(.025f, .025f, 4, .25f, true);
+		// Open paving ends without walls, so nothing falls down its edges.
+		AssertInt(context.WallFaces.Count).IsEqual(0);
+		var field = context.GetEmission(.025f, .025f, 4, .25f, EmissionArea.DryFloor);
 		AssertInt(field.Count).IsEqual(4);
 		using var image = field.Points.GetImage();
 		for (int i = 0; i < field.Count; i++)
