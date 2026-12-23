@@ -28,5 +28,8 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/beasts/rat.glb"
+  },
+  "kinds": {
+    "coat": "fur", "eyes": "eye", "muzzle": "skin", "skin": "skin"
   }
 }

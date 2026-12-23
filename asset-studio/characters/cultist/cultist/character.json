@@ -51,5 +51,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/cultist/cultist.glb"
+  },
+  "kinds": {
+    "robe_dark": "cloth", "mantle": "cloth", "hem_under": "cloth", "void": "none", "stole_red": "cloth",
+    "brass": "gold", "brass_buckle": "gold", "belt_leather": "leather", "glove": "leather", "boot": "leather"
   }
 }

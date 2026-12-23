@@ -53,5 +53,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/undead/wraith.glb"
+  },
+  "kinds": {
+    "habit": "cloth", "mantle": "cloth", "lining": "cloth", "gold": "gold", "oxblood": "cloth", "bone": "bone",
+    "socket": "none", "ember": "crystal", "Wraith | Vestment and Skull.001": "bone"
   }
 }

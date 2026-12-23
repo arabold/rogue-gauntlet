@@ -128,37 +128,15 @@
     ]
   },
   "slots": {
-    "Head": [
-      "spirit_blue",
-      "spirit_shade"
-    ],
-    "Shroud": [
-      "shroud",
-      "tail_blue"
-    ],
-    "Collar": [
-      "collar"
-    ],
-    "Sleeve_R": [
-      "shroud",
-      "sleeve_rim"
-    ],
-    "Sleeve_L": [
-      "shroud",
-      "sleeve_rim"
-    ],
-    "Hand_R": [
-      "spirit_blue"
-    ],
-    "Hand_L": [
-      "spirit_blue"
-    ],
-    "Clasp": [
-      "brass"
-    ],
-    "Eyes": [
-      "eye_socket"
-    ]
+    "Head": ["spirit_blue", "spirit_shade", "eye_socket"],
+    "Shroud": ["shroud", "tail_blue"],
+    "Collar": ["collar"],
+    "Sleeve_R": ["shroud", "sleeve_rim"],
+    "Sleeve_L": ["shroud", "sleeve_rim"],
+    "Hand_R": ["spirit_blue"],
+    "Hand_L": ["spirit_blue"],
+    "Clasp": ["brass"],
+    "Eyes": ["eye_socket"]
   },
   "rig": {
     "kind": "authored",
@@ -1048,5 +1026,8 @@
     "holds": {
       "Dead": "Death"
     }
+  },
+  "cleanup": {
+    "Head": {"regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["spirit_shade"], "slot": "spirit_blue"}], "outlines": [{"slot": "eye_socket", "points": [[0.083, 1.245], [0.082, 1.13], [0.112, 1.08], [0.158, 1.068], [0.206, 1.1], [0.232, 1.172]], "tone": 0.5, "facing": -1, "depth": 0.0}]}
   }
 }

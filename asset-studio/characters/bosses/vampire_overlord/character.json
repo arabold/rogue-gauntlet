@@ -35,5 +35,13 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/vampire_overlord/vampire_overlord.glb"
+  },
+  "palette_slots": {
+    "coat": 0, "boot": 1, "gold": 2, "cape": 3, "skin": 6, "hair": 7, "hair_streak": 8, "eye": 9, "brow": 10,
+    "fang": 11, "gem": 14
+  },
+  "kinds": {
+    "coat": "cloth", "boot": "leather", "gold": "gold", "cape": "cloth", "skin": "skin", "hair": "fur",
+    "hair_streak": "fur", "eye": "eye", "brow": "fur", "fang": "bone", "gem": "crystal"
   }
 }

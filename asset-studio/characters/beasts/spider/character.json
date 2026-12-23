@@ -18,5 +18,8 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/beasts/spider.glb"
+  },
+  "kinds": {
+    "eyes": "eye", "shell": "chitin"
   }
 }

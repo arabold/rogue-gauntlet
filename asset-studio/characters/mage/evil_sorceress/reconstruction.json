@@ -141,5 +141,34 @@
       "Boot_L": ["lowerleg.l", "foot.l", "toes.l"],
       "Boot_R": ["lowerleg.r", "foot.r", "toes.r"]
     }
+  },
+  "cleanup": {
+    "Head": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["eye"], "slot": "skin"}
+      ],
+      "outlines": [
+        {"slot": "eye", "points": [[0.098, 1.5061], [0.1139, 1.48], [0.1401, 1.48], [0.156, 1.5061], [0.156, 1.5859], [0.1401, 1.612], [0.1139, 1.612], [0.098, 1.5859]], "tone": 0.4}
+      ]
+    },
+    "CollarMantle": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["silver", "brooch_gem"], "slot": "collar"}
+      ],
+      "outlines": [
+        {"slot": "silver", "points": [[0, 0.958], [0.068, 1.04], [0, 1.112], [-0.068, 1.04]], "mirror": false},
+        {"slot": "brooch_gem", "points": [[0, 0.988], [0.042, 1.04], [0, 1.085], [-0.042, 1.04]], "mirror": false, "tone": 0.4}
+      ]
+    },
+    "HairCrown": {
+      "regions": [
+        {"bounds": [[0, 0.2], [-99, 99], [-99, 1.4]], "from": ["hair", "silver"], "slot": "hair_tie"},
+        {"bounds": [[0, 0.3], [0.46, 99], [1.9, 2.12]], "from": ["silver"], "slot": "hair"}
+      ],
+      "outlines": [
+        {"slot": "hair", "over": ["silver", "hair_tie"], "yaw": 180, "mirror": false, "points": [[-0.45, 1.4], [0.45, 1.4], [0.45, 1.665], [-0.45, 1.665]], "depth": 0.02},
+        {"slot": "silver", "over": ["hair"], "yaw": 180, "mirror": false, "points": [[-0.42, 1.838], [0.42, 1.838], [0.42, 1.95], [-0.42, 1.95]], "depth": 0.3}
+      ]
+    }
   }
 }

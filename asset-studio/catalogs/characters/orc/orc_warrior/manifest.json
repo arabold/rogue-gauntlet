@@ -1,11 +1,11 @@
 {
   "key": "orc/orc_warrior",
-  "inputs": "e9b95df1e4abba454fac462a4ddd82339c820a49cd1c23d0ba193c7300ac7be8",
+  "inputs": "edb823fbcdd2d916b1293f63c1ff24b2d0b3cc6ed700193d50225c6d7836d73b",
   "files": {
-    "model.glb": "3774241aad53a08c0bf8131321413f6cd76e47468fd0b6def090d516ed0a03bd",
-    "lineup.png": "f69a154286f8eca3135af460e8ca46ff2e77167e88a7b1c2738e213a2e88e910",
-    "lineup.gif": "d2b632b399b684833bf56e16185ed145bbf01188be5fa0acb83ec929e78c6769",
-    "asset.json": "bea357b147dc4682d60a5d04dad14a7e3d44a540e29e9f400045f21c166eeb72"
+    "model.glb": "912b1aed4a5649ccdf5959cdbca6b46dae8b87d42cbf39202b013c5f20f23546",
+    "lineup.png": "29090ede79ccffe8682c45fe216172c4c74a1c2ea8135c13c7681edefdeb8039",
+    "lineup.gif": "284f13c0c9b888b4aa607b34026cd8a491ee69cd879304d32ab83f78a234600a",
+    "asset.json": "837c80e548d020ed10a046322d992025b48dc8541a732afa417666c43b298861"
   },
   "metadata": {
     "engine_import_verified": true

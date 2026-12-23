@@ -55,12 +55,64 @@
     "Head": {"pivot": [0, -0.03, 1.52], "scale": [1.31, 1.16, 1.095]}
   },
   "cleanup": {
-    "Head": {"remove_mark": "eye"},
-    "Crown_Top": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]},
-    "Crown_Upper_L": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]},
-    "Crown_Upper_R": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]},
-    "Crown_Outer_L": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]},
-    "Crown_Outer_R": {"regions": [{"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"}]}
+    "Head": {
+      "remove_mark": "eye",
+      "regions": [
+        {"bounds": [[0, 0.22], [-99, 0.05], [1.1, 1.345]], "from": ["jade", "coil_shadow"], "slot": "skin"},
+        {"bounds": [[0, 99], [-99, 99], [1.9, 99]], "from": ["skin"], "slot": "coil_shadow"},
+        {"bounds": [[0.4, 99], [-99, 99], [1.68, 99]], "from": ["skin"], "slot": "coil_shadow"},
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["brow"], "slot": "skin"},
+        {"bounds": [[0, 99], [0.28, 99], [1.5, 99]], "from": ["skin", "eye"], "slot": "coil_shadow"}
+      ],
+      "outlines": [
+        {"slot": "brow", "points": [[0.076, 1.7], [0.088, 1.665], [0.25, 1.712], [0.205, 1.752]]},
+        {"slot": "mouth", "points": [[-0.036, 1.43], [0, 1.421], [0.036, 1.43], [0, 1.436]], "mirror": false, "tone": 0.5}
+      ]
+    },
+    "Crown_Top": {
+      "regions": [
+        {"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"},
+        {"bounds": [[0, 99], [-99, 99], [2.17, 99]], "from": ["belly"], "slot": "jade"}
+      ]
+    },
+    "Crown_Upper_L": {
+      "regions": [
+        {"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"},
+        {"bounds": [[0, 99], [-99, 99], [2.17, 99]], "from": ["belly"], "slot": "jade"},
+        {"bounds": [[0, 99], [0.08, 99], [-99, 99]], "from": ["belly"], "slot": "jade"}
+      ]
+    },
+    "Crown_Upper_R": {
+      "regions": [
+        {"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"},
+        {"bounds": [[0, 99], [-99, 99], [2.17, 99]], "from": ["belly"], "slot": "jade"},
+        {"bounds": [[0, 99], [0.08, 99], [-99, 99]], "from": ["belly"], "slot": "jade"}
+      ]
+    },
+    "Crown_Outer_L": {
+      "regions": [
+        {"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"},
+        {"bounds": [[0, 99], [-99, 99], [2.17, 99]], "from": ["belly"], "slot": "jade"},
+        {"bounds": [[0, 99], [0.08, 99], [-99, 99]], "from": ["belly"], "slot": "jade"}
+      ]
+    },
+    "Crown_Outer_R": {
+      "regions": [
+        {"bounds": [[0, 1], [-1, 1], [1, 3]], "from": ["snake_eye", "snake_pupil"], "slot": "jade"},
+        {"bounds": [[0, 99], [-99, 99], [2.17, 99]], "from": ["belly"], "slot": "jade"},
+        {"bounds": [[0, 99], [0.08, 99], [-99, 99]], "from": ["belly"], "slot": "jade"}
+      ]
+    },
+    "Arm_R": {
+      "regions": [
+        {"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["bracelet"], "slot": "skin"}
+      ]
+    },
+    "Skirt": {
+      "regions": [
+        {"bounds": [[0.2, 0.4], [0, 99], [0.5, 0.8]], "from": ["bronze"], "slot": "plum"}
+      ]
+    }
   },
   "supports": {
     "Eye_L": {"host": "Head", "slot": "eye", "center": [0.157, -0.258, 1.617], "radii": [0.036, 0.029, 0.041], "weights": {"head": 1}},
@@ -74,7 +126,11 @@
     "UpperFarEye_L": {"host": "Crown_Upper_L", "slot": "snake_eye", "center": [0.518, 0.018, 2.155], "radii": [0.022, 0.022, 0.024], "weights": {"crown_upper_l": 1}, "pupil": {"slot": "snake_pupil", "direction": [1, 0.6, 0.25]}},
     "OuterFarEye_L": {"host": "Crown_Outer_L", "slot": "snake_eye", "center": [0.56, 0.104, 1.74], "radii": [0.022, 0.022, 0.024], "weights": {"crown_outer_l": 1}, "pupil": {"slot": "snake_pupil", "direction": [0.25, 1, 0.25]}},
     "UpperFarEye_R": {"host": "Crown_Upper_R", "slot": "snake_eye", "center": [-0.518, 0.018, 2.155], "radii": [0.022, 0.022, 0.024], "weights": {"crown_upper_r": 1}, "pupil": {"slot": "snake_pupil", "direction": [-1, 0.6, 0.25]}},
-    "OuterFarEye_R": {"host": "Crown_Outer_R", "slot": "snake_eye", "center": [-0.56, 0.104, 1.74], "radii": [0.022, 0.022, 0.024], "weights": {"crown_outer_r": 1}, "pupil": {"slot": "snake_pupil", "direction": [-0.25, 1, 0.25]}}
+    "OuterFarEye_R": {"host": "Crown_Outer_R", "slot": "snake_eye", "center": [-0.56, 0.104, 1.74], "radii": [0.022, 0.022, 0.024], "weights": {"crown_outer_r": 1}, "pupil": {"slot": "snake_pupil", "direction": [-0.25, 1, 0.25]}},
+    "Fist_L": {"host": "Arm_L", "slot": "skin", "center": [0.862, 0.073, 1.243], "radii": [0.108, 0.136, 0.128], "weights": {"hand.l": 1}},
+    "Fist_R": {"host": "Arm_R", "slot": "skin", "center": [-0.862, 0.073, 1.243], "radii": [0.108, 0.136, 0.128], "weights": {"hand.r": 1}},
+    "Thumb_L": {"host": "Arm_L", "slot": "skin", "center": [0.85, -0.062, 1.262], "radii": [0.066, 0.052, 0.045], "weights": {"hand.l": 1}},
+    "Thumb_R": {"host": "Arm_R", "slot": "skin", "center": [-0.85, -0.062, 1.262], "radii": [0.066, 0.052, 0.045], "weights": {"hand.r": 1}}
   },
   "contacts": [["Head", "Eye_L"], ["Head", "Eye_R"], ["Crown_Top", "TopEye_L"], ["Crown_Top", "TopEye_R"], ["Crown_Upper_L", "UpperEye_L"], ["Crown_Upper_R", "UpperEye_R"], ["Crown_Outer_L", "OuterEye_L"], ["Crown_Outer_R", "OuterEye_R"], ["Crown_Upper_L", "UpperFarEye_L"], ["Crown_Outer_L", "OuterFarEye_L"], ["Crown_Upper_R", "UpperFarEye_R"], ["Crown_Outer_R", "OuterFarEye_R"]],
   "smooth_angle": 35,

@@ -1,9 +1,8 @@
 # Medusa
 
-[Approved concept](reference_v3.png) · [Turnaround](turnaround.png) · [Game-camera lineup](../../../catalogs/characters/medusa/medusa/lineup.png)
+Built from the approved [third concept](reference_v3.png) on the KayKit skeleton, with an extra head-relative bone for each of the five crown snakes, which the idle and gaze clips move. Edit it by the [character workflow](../../../character-workflow.md).
 
-Tripo reconstructed Medusa from the four approved orthographic views. The [reconstruction settings](reconstruction.json) fit the 13 parts to the KayKit humanoid rig, with a separate head-relative bone for each crown snake. The [Blender source](medusa_rigged.blend) contains the packed palette atlas and the idle, walk, gaze, summon, hit and death clips. The idle and gaze clips move the crown snakes.
-
-The shipped mesh has 6,291 triangles and one palette material. The recipe widens the head by 31% and adds depth and height to match the heroes' proportions. Rounded arm rings form simple fists, and the sandals retain their modeled straps. The brows use the existing sculpted facets, and the fitted button eyes follow the head. Each of the five snakes carries a pair of amber eyes with directional pupils. The amber gaze cue is authored in Godot.
-
-The small summoned snake reuses the existing [snake rig and clips](../../snake/snake/README.md). Its Godot scene scales them down and uses a jade palette.
+- `part_scales` widens the head by 31% and deepens it to match the heroes.
+- `rings` with authored `radii` shape the arms, and `supports` round out the fists. The sandals keep their modeled straps.
+- The brows are colored sculpted facets. The button eyes and the snakes' eyes are `supports`; each snake's pair follows its own bone.
+- The game adds the amber gaze cue. The snakes she summons are the [snake](../../snake/snake/README.md), scaled down with a jade palette.

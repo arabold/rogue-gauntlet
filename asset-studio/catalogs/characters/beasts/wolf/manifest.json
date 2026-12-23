@@ -1,11 +1,11 @@
 {
   "key": "beasts/wolf",
-  "inputs": "2d1c9af736f02d030559d04f158fceb249b791feb2a53117f53437e407b1418a",
+  "inputs": "b2814d7f86687bb8beaf071d98de1cad3ed71cc76f9be03762fe40d352cdeeb1",
   "files": {
-    "model.glb": "0f0937fa05b869f7429bdb39fe56896fff5b61923483a3877e390dc487a98cef",
-    "lineup.png": "54d4d94d3e2e0faf3148926d3010d8e5b00e3d135d189b63611b41093952c57f",
-    "lineup.gif": "9af7f01116ac6e85a9c25b2db008b8ff295b923a3b0a4e637ff29a7764331a9a",
-    "asset.json": "1728e0229c5bae007de63da8ffdfce4bfdbf633bb702769a4882a0ef9efba558"
+    "model.glb": "7befa7ed4ea6411f8a218b53d86443d64935aa3fedb1e1c981c9abddfb3a8fd8",
+    "lineup.png": "a0cc0eb9a3cbfcc2f76384018dfd15a9aa554a8c94d1c399cfe31a564c92a0df",
+    "lineup.gif": "db14ac5bd35c830fde1379f0f76a7412300434f2dd29e5064cdd4feb3f49511d",
+    "asset.json": "490d530c46d508c9ecde3f446de131d43dfc00c71f8d23760ac8c9c19b3a0aa5"
   },
   "metadata": {
     "engine_import_verified": true

@@ -433,7 +433,7 @@ def equip(key):
       shoulder armor, without the hero’s limbs.
     """
     from core.export import export_static, import_settings
-    from items import model
+    from items import item_kinds, model
 
     spec = json.loads(source_path(key).read_text())
     target = spec.get("item", {}).get("glb", "")
@@ -446,13 +446,15 @@ def equip(key):
     built = suit(spec)
     title = "".join(word.capitalize() for word in display.stem.split("_"))
     write_worn(worn, title, built)
+    item_kinds.finish(worn, f"suits/{display.stem}", sorted({str(s) for piece in built.worn.values() for s in piece.slots}))
     import_settings(str(worn), "knight")
     raw = CACHE / f"{display.stem}_display.glb"
     CACHE.mkdir(parents=True, exist_ok=True)
     display_mesh = inventory_torso(built)
-    export_static(str(raw), title, display_mesh, {**built.colors, "lining": (37, 30, 38)},
-                  materials=built.looks)
+    slots = export_static(str(raw), title, display_mesh, {**built.colors, "lining": (37, 30, 38)},
+                          materials=built.looks)
     model.place(raw, display, {"pivot": "ground"})
+    item_kinds.finish(display, f"suits/{display.stem}", slots)
     print(f"{key}: {worn.relative_to(STUDIO.parent)}, {display.relative_to(STUDIO.parent)} "
           f"({sum(len(p.faces) for p in built.worn.values())} triangles worn, "
           f"{len(display_mesh.faces)} shown)")

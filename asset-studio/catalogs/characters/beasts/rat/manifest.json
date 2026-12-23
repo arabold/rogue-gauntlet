@@ -1,11 +1,11 @@
 {
   "key": "beasts/rat",
-  "inputs": "9e2ba4b56a5aaea27f63aeb0ee550eb1bdc6601e54f4c015322a265953b9ffd4",
+  "inputs": "397f09e7f74d5bd7b75e187d2a7d22e2a35a2f6e57aa548e16da0af21ce8903a",
   "files": {
-    "model.glb": "3c5e0fc1a63fdcc87fcd19feaa3611b7daa0cfae9b4cff8722f5f7f6e11180f8",
-    "lineup.png": "4433cff1258f3e7124f164c109ddfa8d410fc2f55e529222d42bb37956119928",
-    "lineup.gif": "baf5175792fa99b705f739a08752da2e477bce1234fa2cba9227ba76423b4c1f",
-    "asset.json": "7ae9415c7d156ebe2423f3830f6596f576a4754052eb112354037d0c46de3bfa"
+    "model.glb": "7c2e37f3c6670c4e50a158233c6dbacb7f90655dc171c885d5deac489f375932",
+    "lineup.png": "cddc0b3ceb79e4cee78d3cdb82f6bcaeef033647440dde92f85aede88744aeaa",
+    "lineup.gif": "5e841872ab2e32da83335ca16b71143de1fdcc5526149b6580597905026e116c",
+    "asset.json": "679e3e54bd57fe7435f35b6e49a33f16b127c174881cc3a0d5e2f5ae6ac67636"
   },
   "metadata": {
     "engine_import_verified": true

@@ -1,11 +1,11 @@
 {
   "key": "demon/demon",
-  "inputs": "75c50b9e69b3bcbcefe50eb53c0a6826ccdebd8ce1d37e39a3a3b27e511b3e81",
+  "inputs": "65b9727b7825e0374deddd574de650e9b3360008bf905617bc69cf8b8f33155d",
   "files": {
-    "model.glb": "65bca6a2bf860c6407fe565fd2b8b062f1462a5395c1512c39bf2257abb1f6d8",
-    "lineup.png": "8a887ad2b5763980c26cce39093690c8ac3e138d8056329a379ff0e6be1c7701",
-    "lineup.gif": "c04069dc52b45099332e0a00a18b2c1782fb99a65a4f79271f41c0234959df16",
-    "asset.json": "2124ed9c626202ac119b7f3e630b4d9dcd496231f3500903d116c9ade60b3d38"
+    "model.glb": "47865b207b53d2b7be837f2e4aedd169757d2579b33037421b2d9b151b6e86ee",
+    "lineup.png": "78f0ad8c73ea8c86ca0da7a2ad0a49ff230067fb05d976d92dec248cfe94fa1c",
+    "lineup.gif": "4147c1b3ee708a12bc2d664680c6dee80d450c5c7647a2fb20c559b9f9fe4f27",
+    "asset.json": "b2302ac9dd3a37dafd0fe27fc7bd943ff17b08edddbd91593602c37fe64c2029"
   },
   "metadata": {
     "engine_import_verified": true

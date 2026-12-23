@@ -47,5 +47,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/undead/ghost.glb"
+  },
+  "kinds": {
+    "spirit_blue": "none", "spirit_shade": "none", "shroud": "cloth", "tail_blue": "cloth", "collar": "cloth",
+    "sleeve_rim": "cloth", "eye_socket": "none", "brass": "gold"
   }
 }

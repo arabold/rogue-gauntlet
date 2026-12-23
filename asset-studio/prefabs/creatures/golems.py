@@ -134,6 +134,10 @@ def moss(piece, cover=0.5, scale=0.26, up=0.3, seed=3, slot="moss"):
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
     field = (_noise(tri.reshape(-1, 3), scale, seed).reshape(-1, 3) - 0.5) * 2.0 + 0.5 + up * n[:, 1:2] - (1.5 - cover)
     field[n[:, 1] <= -0.3] = -1.0
+    # Facets meeting at an edge share one field there, or each would end its moss short of the edge.
+    _, corner = np.unique(np.round(tri.reshape(-1, 3), 5), axis=0, return_inverse=True)
+    corner = corner.ravel()
+    field = (np.bincount(corner, field.ravel()) / np.bincount(corner))[corner].reshape(field.shape)
     # Leave uncovered source triangles intact rather than subdividing every boulder.
     touched = (field.reshape(4, stone.sum(), 3) > 0).any(axis=(0, 2))
     keep = ~stone.copy()

@@ -60,6 +60,8 @@ func _initialize():
 	root.add_child(_vp)
 
 	_cam = Camera3D.new()
+	# Each shot jumps the camera; interpolated, it would be caught on the way.
+	_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_vp.add_child(_cam)
 
 	var key = DirectionalLight3D.new()

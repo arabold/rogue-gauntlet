@@ -36,5 +36,9 @@
     "body_object": "SM_Gargoyle_Torso",
     "body_node": "GargoyleBody"
   },
-  "export": {"glb": "res://assets/custom-monsters/gargoyle/gargoyle.glb"}
+  "export": {"glb": "res://assets/custom-monsters/gargoyle/gargoyle.glb"},
+  "kinds": {
+    "stone": "stone", "limestone": "stone", "horn": "stone", "wing": "stone", "shadow": "none", "ivory": "bone",
+    "amber": "crystal"
+  }
 }

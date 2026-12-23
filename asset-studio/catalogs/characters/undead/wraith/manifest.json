@@ -1,11 +1,11 @@
 {
   "key": "undead/wraith",
-  "inputs": "10e9d918a7ec12f7fe923977649069aba20c59aa05ecde7bc3f6f19ae394318d",
+  "inputs": "c5d416cf622a8302035b9067eb2b55a87650cb6b21290a669aabc9725548ed11",
   "files": {
-    "model.glb": "f0fcf9a81c73b37446d7a5da3d05ad177a76f207d3c8995bd574dbe5b39c2c0b",
-    "lineup.png": "4afdb6881fe349870be79fc2a716cbe6de94e291cd18d514057bdc57e9c1b6e3",
-    "lineup.gif": "a6deef2c4e3f59e42a79d64fa639af0db1a7d2dd427d3145756c00169e12b4e5",
-    "asset.json": "fc79fe29b358cbfc1b8707ea3b7873d980f9fc6d8d78d1a53201b19a74cac6ec"
+    "model.glb": "550dd551a18bbb63926376c24f91169af914fc9d599c64b3f175c77262356228",
+    "lineup.png": "3d63ab3247b0fdfe65be9b22501a109f8aa28ccfeeaf1d3ae6af5496c76897a1",
+    "lineup.gif": "14e6055600361f5971657fea49375d582dd116f9fb7e1a25249bab19531bcf92",
+    "asset.json": "69a9ae13a75be84130a90bc01b15f06b013d6f5bf6002058e81c61945ea4d6c4"
   },
   "metadata": {
     "engine_import_verified": true
