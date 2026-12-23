@@ -79,6 +79,8 @@ def signature(character):
     for name in ['provenance.json','source.blend']:
         if (folder/name).exists():paths.append(folder/name)
     values={str(p.relative_to(STUDIO)):publication.digest(p) for p in paths}
+    # The kinds are baked by palette column, whose order `reconstruction.json` sets. Its other settings are already in the source.
+    values['palette_slots']=actor_kinds.slots(folder,r)
     return hashlib.sha256(json.dumps(values,sort_keys=True).encode()).hexdigest()
 
 

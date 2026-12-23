@@ -40,6 +40,19 @@ def corners(path):
 
 
 class CharacterExportTests(unittest.TestCase):
+    def test_reordering_the_palette_asks_for_a_new_bake(self):
+        c=Character('orc/orc_captain')
+        with tempfile.TemporaryDirectory(dir=Path(c.dir).parent) as folder:
+            for path in Path(c.dir).iterdir():
+                if path.is_file():(Path(folder)/path.name).symlink_to(path)
+            config=Path(folder)/'reconstruction.json';settings=json.loads(config.read_text());config.unlink()
+            with patch.object(workflow,'local',lambda _,value:Path(c.dir)/value),patch.object(c,'dir',folder):
+                config.write_text(json.dumps(settings));before=workflow.signature(c)
+                settings['smooth_angle']=1;config.write_text(json.dumps(settings))
+                self.assertEqual(workflow.signature(c),before)
+                settings['palette']=dict(reversed(settings['palette'].items()));config.write_text(json.dumps(settings))
+                self.assertNotEqual(workflow.signature(c),before)
+
     def test_selected_sources_survive_build_without_donors(self):
         for name in ['wolf','rat','spider']:
             c=Character('beasts/'+name);source=Path(c.dir)/'source.glb';original=source.read_bytes()

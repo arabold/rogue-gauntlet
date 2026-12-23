@@ -8,7 +8,7 @@ using static GdUnit4.Assertions;
 /// <summary>Monsters and items drawn by the material kinds baked into their models: finished in every world, shared between
 /// models of one look, and still their authored material underneath for the effects that restyle surfaces.</summary>
 [TestSuite, RequireGodotRuntime]
-public class ActorSurfaceFinishTest
+public partial class ActorSurfaceFinishTest
 {
 	private static EnemyBase Spawn(string path) =>
 		TestFactories.AddToSceneTree(TestFactories.Load<PackedScene>(path).Instantiate<EnemyBase>());
@@ -27,6 +27,55 @@ public class ActorSurfaceFinishTest
 		AssertInt(first.Length).IsGreater(0);
 		AssertBool(first.SequenceEqual(second)).IsTrue();
 		AssertBool(first.All(material => material.Source != null && WallClippedMaterial.SourceOf(material) == material.Source)).IsTrue();
+	}
+
+	private partial class World : Node, ILitWorld
+	{
+		public WorldLighting Lighting { get; init; }
+	}
+
+	private static World LitWorld(EnvironmentalEffect disabled = EnvironmentalEffect.None)
+	{
+		var world = new World { Lighting = new WorldLighting { DisabledEffects = disabled } };
+		world.AddChild(world.Lighting);
+		return TestFactories.AddToSceneTree(world);
+	}
+
+	/// <summary>The bestiary stages a monster in its own world while the same one stands in the dungeon.</summary>
+	[TestCase]
+	public void AnotherWorldKeepsItsOwnSurfaceDetail()
+	{
+		var scene = TestFactories.Load<PackedScene>("res://scenes/enemies/orc/orc_warrior.tscn");
+		World plain = LitWorld(EnvironmentalEffect.SurfaceDetail), detailed = LitWorld();
+		var live = scene.Instantiate<EnemyBase>();
+		plain.AddChild(live);
+		var shown = scene.Instantiate<EnemyBase>();
+		detailed.AddChild(shown);
+		AssertBool(Finished(live).Any(material => material.Detailed)).IsFalse();
+		AssertBool(Finished(shown).All(material => material.Detailed)).IsTrue();
+		plain.Lighting.DisabledEffects = EnvironmentalEffect.None;
+		AssertBool(Finished(live).All(material => material.Detailed)).IsTrue();
+	}
+
+	/// <summary>The touch HUD moves item previews to another parent.</summary>
+	[TestCase]
+	public void MovingAFinishedModelWatchesTheTreeOnce()
+	{
+		var world = LitWorld();
+		var other = new Node();
+		world.AddChild(other);
+		var model = new Node3D();
+		model.AddChild(new ActorSurfaceFinish
+		{
+			Target = model,
+			Kinds = TestFactories.Load<MaterialKindProfile>("res://scenes/levels/lighting/surface_finishes/material_kinds.tres"),
+		});
+		world.AddChild(model);
+		var tree = world.GetTree();
+		int watches = tree.GetSignalConnectionList(SceneTree.SignalName.NodeAdded).Count;
+		model.Reparent(other);
+		model.Reparent(world);
+		AssertInt(tree.GetSignalConnectionList(SceneTree.SignalName.NodeAdded).Count).IsEqual(watches);
 	}
 
 	[TestCase]
