@@ -1,5 +1,5 @@
 {
-  "triangles": 10585,
+  "triangles": 10821,
   "joints": 23,
   "bounds": [
     [
@@ -39,7 +39,7 @@
     "Running_A"
   ],
   "scale": 0.9,
-  "source_inputs": "f1a2e6b13e0f72590f79211117f35b7beea7dfeb6e9ad63611229ab7d8f1889f",
+  "source_inputs": "689be548f4c737cd3f0df1e18325ef58e4a3cb30011a5a0baa9fa8570166b4a9",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

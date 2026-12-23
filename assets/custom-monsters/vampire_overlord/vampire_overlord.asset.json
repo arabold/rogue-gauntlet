@@ -1,5 +1,5 @@
 {
-  "triangles": 21190,
+  "triangles": 21434,
   "joints": 34,
   "bounds": [
     [
@@ -37,7 +37,7 @@
     "Walk"
   ],
   "scale": 1.0,
-  "source_inputs": "55ea88893f74f5f5a8cecc6694171aceb40a274abaa0443076b8fae5258bc05f",
+  "source_inputs": "8d8bc20de6e233bbc6d4cd8fb933b6ec6de449ec69e16532352a8557cc3e4977",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

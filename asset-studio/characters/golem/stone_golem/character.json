@@ -50,5 +50,11 @@
       "emissive": true
     }
   },
-  "crease": 50
+  "crease": 50,
+  "palette_slots": {
+    "crystal": 0, "glow": 1, "moss": 2, "stone": 3, "stone_dark": 4
+  },
+  "kinds": {
+    "crystal": "crystal", "glow": "crystal", "moss": "plant", "stone": "stone_rough", "stone_dark": "stone_rough"
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "triangles": 2596,
+  "triangles": 3028,
   "joints": 13,
   "bounds": [
     [
@@ -35,7 +35,7 @@
     "Glide"
   ],
   "scale": 1,
-  "source_inputs": "37d6db79a8d3d752dde0b4ee157e48fe4e5a731880d5a4e39c77f31c08e8f42d",
+  "source_inputs": "680dedb7b3ac4527804af3ab1e82cb0a339422b94a61d262f7e46eaaec3ddd33",
   "gameplay": false,
   "provenance": {
     "kind": "image_to_3d_retopology",

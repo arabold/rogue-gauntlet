@@ -3,7 +3,7 @@
   "source": "medusa_rigged.blend",
   "rig": "skeleton",
   "required_bones": ["crown_top", "crown_outer_l", "crown_outer_r", "crown_upper_l", "crown_upper_r"],
-  "triangle_budget": 6500,
+  "triangle_budget": 6800,
   "roles": {
     "Idle": "Medusa_Idle",
     "Walk": "Walking_A",
@@ -20,5 +20,10 @@
     "body_object": "SM_Medusa_Head",
     "body_node": "MedusaBody"
   },
-  "export": {"glb": "res://assets/custom-monsters/medusa/medusa.glb"}
+  "export": {"glb": "res://assets/custom-monsters/medusa/medusa.glb"},
+  "kinds": {
+    "skin": "skin", "eye": "eye", "brow": "fur", "mouth": "skin", "jade": "scale", "coil_shadow": "scale",
+    "belly": "scale", "snake_eye": "eye", "snake_pupil": "eye", "plum": "cloth", "plum_shadow": "cloth",
+    "bronze": "gold", "bracelet": "gold", "belt": "leather", "leather": "leather"
+  }
 }

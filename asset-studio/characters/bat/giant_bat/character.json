@@ -3,7 +3,7 @@
   "source": "giant_bat_rigged.blend",
   "rig": "bat",
   "scale": 0.4,
-  "triangle_budget": 4000,
+  "triangle_budget": 4100,
   "roles": {
     "Idle": "Fly",
     "Walk": "Fly",
@@ -31,5 +31,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/bat/giant_bat.glb"
+  },
+  "kinds": {
+    "fur": "fur", "eye": "eye", "mouth": "skin", "ear_inner": "skin", "nose": "skin", "ruff": "fur",
+    "membrane": "leather", "rib": "skin", "claw": "chitin", "fang": "bone", "foot": "skin"
   }
 }

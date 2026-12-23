@@ -116,6 +116,11 @@ def check_config(config):
         return (isinstance(values, list) and len(values) == size
                 and all(type(v) in (int, float) and math.isfinite(v) and (not positive or v > 0) for v in values))
 
+    def convex(points):
+        turns = [(b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+                 for a, b, c in zip(points, points[1:] + points[:1], points[2:] + points[:2])]
+        return min(turns) >= 0 or max(turns) <= 0
+
     problems = []
     built = config.get("procedural", {})
     if built and "parts" in config:
@@ -230,6 +235,17 @@ def check_config(config):
             if (region.get("slot") not in slots or not region.get("from") or set(region["from"]) - slots
                     or len(bounds) != 3 or not all(vector(b, 2) and b[0] <= b[1] for b in bounds)):
                 problems.append(f"invalid cleanup region on {name}")
+        if "close" in rule and rule["close"] not in slots:
+            problems.append(f"cleanup {name} closes its holes with a slot outside its slots")
+        for outline in rule.get("outlines", []):
+            points = outline.get("points")
+            oval = vector(outline.get("center"), 2) and vector(outline.get("radii"), 2, positive=True)
+            polygon = isinstance(points, list) and len(points) > 2 and all(vector(p, 2) for p in points)
+            if (outline.get("slot") not in slots or set(outline.get("over", [])) - slots or bool(oval) == bool(polygon)
+                    or not 0 <= outline.get("tone", 0) <= 1):
+                problems.append(f"cleanup {name} needs outlines with a part slot and either points or center and radii")
+            elif polygon and not convex(points):
+                problems.append(f"cleanup {name} has a concave outline for {outline['slot']}; split it into convex ones")
         for band in rule.get("bands", []):
             z = band.get("z")
             if band.get("slot") not in slots or not vector(z, 2) or z[0] >= z[1]:

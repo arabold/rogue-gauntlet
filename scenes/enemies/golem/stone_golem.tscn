@@ -31,7 +31,7 @@ HealthPhases = NodePath("HealthPhaseComponent")
 [node name="Model" parent="Pivot" index="0" instance=ExtResource("2_glb")]
 scale = Vector3(1.25, 1.25, 1.25)
 
-[node name="Item" parent="Pivot/Model/Rig_Large/Skeleton3D" index="0"]
+[node name="Body" parent="Pivot/Model/Rig_Large/Skeleton3D" index="0"]
 layers = 8
 
 [node name="AnimationTree" parent="EnemyBehaviorComponent"]

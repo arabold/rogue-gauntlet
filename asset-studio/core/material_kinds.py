@@ -3,7 +3,8 @@
 The game finishes a dungeon surface by its material kind: stone takes relief and damp, wood a grain, polished metal
 its gloss (`scenes/levels/lighting/MaterialKind.cs`, `MaterialKindProfile`). `core.export.export_static` writes each
 face's kind as a second UV set (glTF `TEXCOORD_1`, Godot's UV2): `u = kind / 255`, and `v` 1 on a face that stands in
-water, 0 elsewhere. Only environment exports carry it; characters, monsters and items export without one.
+water, 0 elsewhere. Monsters carry it too, with the coordinates of their grain (`core/actor_kinds.py`); heroes and items
+export without one.
 
 Standing in water is not a material: dressed stone, rock, earth and moss can all stand in it. A kind name carries it
 as a flag, `stone+wet`, wherever a kind name is valid (a tile recipe's `kind`, the slot tables, `slot@kind`), and the
@@ -26,7 +27,7 @@ KINDS = {
     "none": 0, "stone": 1, "stone_polished": 2, "brick": 3, "earth": 4, "wood": 5, "iron_band": 6, "iron_cast": 7,
     "metal_polished": 8, "gold": 9, "cloth": 10, "leather": 11, "rope": 12, "bone": 13, "wax": 14, "paper": 15,
     "ceramic": 16, "crystal": 17, "plant": 18, "slime": 19, "pitch": 20, "flame": 21,
-    "glass": 22, "food": 23, "stone_rough": 24, "rock": 25,
+    "glass": 22, "food": 23, "stone_rough": 24, "rock": 25, "skin": 26, "fur": 27, "scale": 28, "chitin": 29, "eye": 30,
 }
 SEPARATOR = "@"
 # The flag a kind name carries when its faces stand in water: `stone+wet`.

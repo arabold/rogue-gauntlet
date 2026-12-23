@@ -1380,5 +1380,10 @@
   "holds": {
    "Dead": "Death"
   }
- }
+ },
+  "cleanup": {
+    "Eye_L": {"regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["pupil"], "slot": "eye"}], "outlines": [{"slot": "pupil", "center": [0.108, 0.856], "radii": [0.011, 0.036], "sides": 10, "tone": 0.6}]},
+    "Eye_R": {"regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["pupil"], "slot": "eye"}], "outlines": [{"slot": "pupil", "center": [0.108, 0.856], "radii": [0.011, 0.036], "sides": 10, "tone": 0.6}]},
+    "Lock": {"regions": [{"bounds": [[0, 99], [-99, 99], [-99, 99]], "from": ["keyhole"], "slot": "steel"}], "outlines": [{"slot": "keyhole", "points": [[-0.032, 0.69], [0.032, 0.69], [0.019, 0.768], [-0.019, 0.768]], "mirror": false, "tone": 0.6}]}
+  }
 }

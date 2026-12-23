@@ -1,11 +1,11 @@
 {
   "key": "snake/snake",
-  "inputs": "289e4bf7f0eb9474655fca32a8cefda93136a7e7f0ad86c7c37edb61abd6c15b",
+  "inputs": "8b8cfdf7e57d1f5819f4982e565f42e1c453e3440efba664bd41da48130f84eb",
   "files": {
-    "model.glb": "dad8a3b3846d0eea1476b5b781cc734f7434543418804c18565feda36f22bba3",
-    "lineup.png": "099b2e1a64f0fec941f9865cf5afa0e33c64c30ac45575c6a7b167ade56fb45e",
-    "lineup.gif": "01e0ab2ff2d42f4ba123509dd18ba6f463c9337e4bf10ca1089058a8b1fb529f",
-    "asset.json": "20727b650c0627325f4596b9bf66c925a50f80f69410d11e935999fe91c36977"
+    "model.glb": "f9ad0aaf22a70bf1361d4ccb999fc2d8923091f3f1deb960a48e8da6a03c2af7",
+    "lineup.png": "4bfc84ae37d6fb709da94c1de3a5d4136739311f87e1f87692bdde097cef91f4",
+    "lineup.gif": "32becd6dc5d89005ac133c49b665b7a449599b3c69876c5a91e9d7bee37d68c9",
+    "asset.json": "3a472e0558ae9c4fe55aef151b2ea2d41b8bb77369960a5d0761938975407872"
   },
   "metadata": {
     "engine_import_verified": true

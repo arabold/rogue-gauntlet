@@ -9,7 +9,7 @@ import subprocess
 
 import numpy as np
 from PIL import Image, ImageDraw
-from core import creature_rigs as cr, export, mesh, publication
+from core import actor_kinds, creature_rigs as cr, export, mesh, publication
 from core.paths import work_root
 
 STUDIO=Path(__file__).resolve().parents[1]
@@ -65,6 +65,7 @@ def signature(character):
     """Bind review to the actual selected source, palette, profile and implementing code."""
     r=character.recipe();folder=Path(character.dir)
     paths=[Path(character.recipe_path),STUDIO/'core/character_workflow.py',STUDIO/'core/creature_rigs.py',
+           STUDIO/'core/actor_kinds.py',STUDIO/'core/material_kinds.py',
            STUDIO/'core/export.py',STUDIO/'core/mesh.py',STUDIO/'core/color_math.py',STUDIO/'core/rig.py',STUDIO/'core/kit.py',STUDIO/'godot/render_creature.gd',
            STUDIO/'godot/render_armor_fittings.gd',STUDIO/'godot/item_surface_colors.gd']
     if r['builder']=='blender_source':
@@ -103,7 +104,6 @@ def _bound(character,target):
         roots=g['scenes'][g.get('scene',0)]['nodes'];children=list(roots);roots[:]=[len(g['nodes'])]
         g['nodes'].append({'name':'ArtScale','scale':[scale]*3,'children':children})
     g['asset']['generator']=export.GENERATOR
-    # Default build remains byte-for-byte equal to the selected source.
     w.save(str(target))
 
 
@@ -155,6 +155,7 @@ def build(character):
         from core.rigid_export import build_golem
         build_golem(character,target)
     else:_bound(character,target)
+    actor_kinds.finish(target,character.key,character.dir,r)
     p=profile(character);info=validate(target,p)
     if info['triangles']>r.get('triangle_budget',float('inf')):
         raise ValueError('Character exceeds its authored triangle budget')

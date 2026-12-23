@@ -34,5 +34,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/werewolf/werewolf.glb"
+  },
+  "kinds": {
+    "fur_dark": "fur", "fur_light": "fur", "nose": "skin", "eye": "eye", "fang": "bone", "claw": "chitin",
+    "leather": "leather", "iron": "iron_cast", "brass": "gold", "cloth": "cloth"
   }
 }

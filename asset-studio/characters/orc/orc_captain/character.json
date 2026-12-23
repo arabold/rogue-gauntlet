@@ -3,7 +3,7 @@
   "source": "orc_captain_rigged.blend",
   "rig": "skeleton",
   "scale": [1.4, 1.3, 1.4],
-  "triangle_budget": 7200,
+  "triangle_budget": 8000,
   "roles": {
     "Idle": "Idle_Combat",
     "Walk": "Walking_A",
@@ -41,5 +41,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/orc/orc_captain.glb"
+  },
+  "kinds": {
+    "skin": "skin", "eye": "eye", "brow": "fur", "mouth": "skin", "tusk": "bone", "iron": "iron_cast",
+    "bronze": "gold", "leather": "leather", "crimson": "cloth", "horn": "bone", "boot": "leather"
   }
 }

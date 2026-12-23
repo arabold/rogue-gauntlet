@@ -91,6 +91,22 @@ class ConfigCheckTest(unittest.TestCase):
         for message in ("projected mark", "cleanup cut", "invalid pupil"):
             self.assertIn(message, problems)
 
+    def test_outlines_need_a_convex_shape_in_a_part_slot(self):
+        config = json.loads((STUDIO / "characters/undead/ghost/reconstruction.json").read_text())
+        self.assertEqual([], reconstruction.check_config(config))
+        head = next(rule for rule in config["cleanup"].values() if rule.get("outlines"))
+        outline = {key: value for key, value in head["outlines"][0].items() if key not in ("center", "radii", "points")}
+        square = [[0, 0], [1, 0], [1, 1], [0, 1]]
+        for bad, message in ((outline, "either points or center"),
+                             ({**outline, "points": square, "center": [0, 0], "radii": [1, 1]}, "either points or center"),
+                             ({**outline, "points": square, "slot": "missing"}, "part slot"),
+                             ({**outline, "points": [[0, 0], [1, 0], [.2, .2], [0, 1]]}, "concave outline")):
+            with self.subTest(outline=bad):
+                head["outlines"] = [bad]
+                self.assertIn(message, " ".join(reconstruction.check_config(config)))
+        head["outlines"] = [{**outline, "points": square}]
+        self.assertEqual([], reconstruction.check_config(config))
+
     def test_fitted_rings_need_depth_and_ordered_sections(self):
         config = json.loads((STUDIO / "characters/demon/imp/reconstruction.json").read_text())
         self.assertEqual([], reconstruction.check_config(config))

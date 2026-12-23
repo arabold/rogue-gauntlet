@@ -45,5 +45,12 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/eye/floating_eye.glb"
+  },
+  "palette_slots": {
+    "sclera": 0, "iris_rim": 1, "iris": 2, "lid": 3, "mantle": 4, "cradle": 5
+  },
+  "kinds": {
+    "sclera": "eye", "iris_rim": "eye", "iris": "eye", "lid": "skin", "mantle": "skin", "cradle": "gold",
+    "Floating Eye | Pupil": "eye"
   }
 }

@@ -5,6 +5,7 @@ Run: ./.venv/bin/python -m unittest discover -s asset-studio/tests -v
 Exports go to a temporary folder; no Godot run is needed.
 """
 
+import json
 import re
 import shutil
 import sys
@@ -16,11 +17,12 @@ import numpy as np
 
 STUDIO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(STUDIO))
-from core import kit, material_kinds
+from core import actor_kinds, kit, material_kinds
 from core.export import dungeon_atlas, export_static
 from core.mesh import read_glb
 from items import borrowed_parts
 from prefabs import decor
+from studio import Character
 from tiles import kaykit, workflow
 
 GAME_ENUM = STUDIO.parent / "scenes/levels/lighting/MaterialKind.cs"
@@ -132,6 +134,50 @@ class MaterialKindTest(unittest.TestCase):
         g, _, acc = read_glb(target)
         carriers = acc(g["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_1"])
         np.testing.assert_allclose(carriers, [[material_kinds.KINDS["cloth"] / 255, 0]] * len(carriers), atol=1e-7)
+
+
+class ActorKindTest(unittest.TestCase):
+    """Monster exports: every face takes its palette slot's kind, and a slot without one stops the export."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        folder = STUDIO / "characters/beasts/rat"
+        self.recipe = json.loads((folder / "character.json").read_text())
+        self.columns = actor_kinds.slots(folder, self.recipe)
+        self.model = Path(shutil.copy2(folder / "source.glb", self.tmp / "rat.glb"))
+
+    def test_every_face_takes_the_kind_of_its_palette_slot(self):
+        actor_kinds.bake(self.model, "rat", self.columns, self.recipe["kinds"])
+        g, _, acc = read_glb(str(self.model))
+        for primitive in g["meshes"][0]["primitives"]:
+            streams = {key: acc(index) for key, index in primitive["attributes"].items()}
+            columns = np.rint((streams["TEXCOORD_0"][:, 0] * 128 - actor_kinds.CENTER) / actor_kinds.PITCH).astype(int)
+            expected = [material_kinds.KINDS[self.recipe["kinds"][self.columns[c]]] for c in columns.tolist()]
+            np.testing.assert_array_equal(np.rint(streams["TEXCOORD_1"][:, 0] * 255), expected)
+            self.assertEqual(len(streams["TEXCOORD_2"]), len(streams["POSITION"]))
+
+    def test_baking_again_changes_nothing(self):
+        actor_kinds.bake(self.model, "rat", self.columns, self.recipe["kinds"])
+        once = baked(self.model)
+        actor_kinds.bake(self.model, "rat", self.columns, self.recipe["kinds"])
+        np.testing.assert_array_equal(baked(self.model), once)
+
+    def test_a_slot_without_a_kind_fails_by_name(self):
+        kinds = {slot: kind for slot, kind in self.recipe["kinds"].items() if slot != "eyes"}
+        with self.assertRaisesRegex(ValueError, "rat.*eyes"):
+            actor_kinds.bake(self.model, "rat", self.columns, kinds)
+
+    def test_every_shipped_studio_monster_carries_kinds(self):
+        recipes = [p for p in (STUDIO / "characters").glob("*/*/character.json") if "kinds" in json.loads(p.read_text())]
+        self.assertGreater(len(recipes), 30)
+        for path in recipes:
+            with self.subTest(monster=path.parent.name):
+                key = f"{path.parent.parent.name}/{path.parent.name}"
+                g, _, _ = read_glb(str(Character(key).glb))
+                for mesh in g["meshes"]:
+                    for primitive in mesh["primitives"]:
+                        self.assertLessEqual({"TEXCOORD_1", "TEXCOORD_2"}, set(primitive["attributes"]))
 
 
 if __name__ == "__main__":

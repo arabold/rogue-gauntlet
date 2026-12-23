@@ -35,5 +35,9 @@
   "export": {
     "glb": "res://assets/custom-monsters/undead/ghoul.glb"
   },
-  "concept": "turn this mannequin into a gaunt ghoul: pale bluish-grey skin over a skinny body with visible ribs, a hairless head with large pointed ears, big hollow glowing yellow eyes, a wide mouth full of needle teeth, long thin arms ending in big clawed hands, a tattered dark loincloth with hanging rag strips, clawed bare feet; for the whole roster: a chunky stylized dungeon-crawler monster with heroic stylized proportions (big head, short limbs), a bold readable silhouette, exaggerated oversized accessories, a limited palette of four to six flat colors, empty hands (no weapons)"
+  "concept": "turn this mannequin into a gaunt ghoul: pale bluish-grey skin over a skinny body with visible ribs, a hairless head with large pointed ears, big hollow glowing yellow eyes, a wide mouth full of needle teeth, long thin arms ending in big clawed hands, a tattered dark loincloth with hanging rag strips, clawed bare feet; for the whole roster: a chunky stylized dungeon-crawler monster with heroic stylized proportions (big head, short limbs), a bold readable silhouette, exaggerated oversized accessories, a limited palette of four to six flat colors, empty hands (no weapons)",
+  "kinds": {
+    "skin": "skin", "eye_glow": "eye", "socket": "none", "mouth": "skin", "ear_inner": "skin", "tooth": "bone",
+    "nail": "chitin", "cloth": "cloth"
+  }
 }

@@ -34,5 +34,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/minotaur/minotaur.glb"
+  },
+  "kinds": {
+    "hide": "fur", "muzzle": "skin", "mane": "fur", "horn": "chitin", "dark": "skin", "leather": "leather",
+    "brass": "gold", "bronze": "gold", "iron": "iron_cast", "cloth": "cloth", "hoof": "chitin"
   }
 }

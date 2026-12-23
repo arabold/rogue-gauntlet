@@ -19,6 +19,10 @@ transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 [node name="AcidBlobBody" parent="Pivot/Model/AcidBlobRig/Skeleton3D" index="0"]
 material_override = SubResource("lichen_palette")
 
+[node name="ActorSurfaceFinish" parent="."]
+Replaced = 19
+Replacement = 18
+
 [node name="AcidTrail" parent="."]
 Enabled = false
 

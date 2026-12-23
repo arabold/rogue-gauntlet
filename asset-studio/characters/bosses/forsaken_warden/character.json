@@ -39,5 +39,10 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/forsaken_warden/forsaken_warden.glb"
+  },
+  "kinds": {
+    "steel": "iron_band", "brass": "gold", "leather": "leather", "cloth": "cloth", "horn": "chitin",
+    "dark": "pitch", "eye": "eye", "gem": "crystal", "blade": "metal_polished", "blade_edge": "metal_polished",
+    "grip": "leather", "iron": "iron_cast", "shield_red": "wood"
   }
 }

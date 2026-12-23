@@ -3,7 +3,7 @@
   "source": "orc_spearman_rigged.blend",
   "rig": "skeleton",
   "scale": [1.25, 1.15, 1.25],
-  "triangle_budget": 6500,
+  "triangle_budget": 7600,
   "roles": {
     "Idle": "Idle_Combat",
     "Walk": "Walking_A",
@@ -38,5 +38,9 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/orc/orc_spearman.glb"
+  },
+  "kinds": {
+    "skin": "skin", "eye": "eye", "brow": "fur", "mouth": "skin", "tusk": "bone", "leather_tan": "leather",
+    "leather_mid": "leather", "boot": "leather", "cloth": "cloth", "iron": "iron_cast", "wood": "wood"
   }
 }

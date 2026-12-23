@@ -1,11 +1,11 @@
 {
   "key": "bat/giant_bat",
-  "inputs": "1082f63c17749dd290232fafcf3219e84527562beb6b3870f617c30d2960aee2",
+  "inputs": "beca0ddaa4af208a63781a8457690e2bba91aacc10260c317eadf14f77d0d899",
   "files": {
-    "model.glb": "32d9b2d3c1ea95a5c04310c9932e484c678719906f0a607c7d97ce7c5c686dcf",
-    "lineup.png": "7b2db0d4d4ea711ca1fbef41d09246aeeb32131997fc3e2be5f5c8e4b65eea1a",
-    "lineup.gif": "2ee43abc615fa32748dd80a7cf71c0128cdc219b3fef96023b8999a072ba5675",
-    "asset.json": "6f798911cdfe98b9d1dccdb9ce4461b2917bd119bdbd0dd1afefd9f54b2d676a"
+    "model.glb": "ff43f77534eb46ab1711d8aa41869d25f9d0da3149bf43c819ccfb69af7a8b90",
+    "lineup.png": "b8cebe075fb62d362f2dfa4414dd3a35bf4f7edf320d2a5ab2bd2103be0a1970",
+    "lineup.gif": "bbe1f5dc174df837be8cb38595ed2cb7abed03e56fdeb3843b09ef2aad315b14",
+    "asset.json": "6644d9569561a470f55227017f05644d269cf6cc8f41df17c3733d9bc38f042b"
   },
   "metadata": {
     "engine_import_verified": true

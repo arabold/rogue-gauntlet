@@ -5,6 +5,9 @@
 [ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface.gdshader" id="3_shader"]
 [ext_resource type="Texture2D" path="res://scenes/levels/lighting/surface_finishes/surface_relief.png" id="4_relief"]
 [ext_resource type="Shader" path="res://scenes/levels/lighting/dungeon_surface_plain.gdshader" id="5_plain"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface.gdshader" id="6_actor"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface_clipped.gdshader" id="7_clipped"]
+[ext_resource type="Shader" path="res://scenes/effects/shaders/actor_surface_alpha.gdshader" id="8_alpha"]
 
 [sub_resource type="ShaderMaterial" id="surface"]
 shader = ExtResource("3_shader")
@@ -198,8 +201,54 @@ Damp = 0.7
 Grit = 0.8
 Specular = 0.25
 
+[sub_resource type="Resource" id="skin"]
+script = ExtResource("2_kind")
+Kind = 26
+Relief = 0.0
+Roughness = 0.7
+Damp = 0.0
+Specular = 0.4
+
+[sub_resource type="Resource" id="fur"]
+script = ExtResource("2_kind")
+Kind = 27
+Relief = 1.0
+Roughness = 0.97
+Damp = 0.0
+GrainSize = 0.6
+Specular = 0.15
+
+[sub_resource type="Resource" id="scale"]
+script = ExtResource("2_kind")
+Kind = 28
+Relief = 0.35
+Roughness = 0.48
+Damp = 0.0
+GrainSize = 0.8
+Specular = 0.5
+
+[sub_resource type="Resource" id="chitin"]
+script = ExtResource("2_kind")
+Kind = 29
+Relief = 0.3
+Roughness = 0.4
+Damp = 0.0
+GrainSize = 1.5
+Specular = 0.5
+
+[sub_resource type="Resource" id="eye"]
+script = ExtResource("2_kind")
+Kind = 30
+Relief = 0.0
+Roughness = 0.12
+Damp = 0.0
+Specular = 0.7
+
 [resource]
 script = ExtResource("1_profile")
 Surface = SubResource("surface")
 PlainSurface = ExtResource("5_plain")
-Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food"), SubResource("stone_rough"), SubResource("rock")]
+ActorSurface = ExtResource("6_actor")
+ActorSurfaceClipped = ExtResource("7_clipped")
+ActorSurfaceAlpha = ExtResource("8_alpha")
+Kinds = [SubResource("stone"), SubResource("stone_polished"), SubResource("brick"), SubResource("earth"), SubResource("wood"), SubResource("iron_band"), SubResource("iron_cast"), SubResource("metal_polished"), SubResource("gold"), SubResource("cloth"), SubResource("leather"), SubResource("rope"), SubResource("bone"), SubResource("wax"), SubResource("paper"), SubResource("ceramic"), SubResource("crystal"), SubResource("plant"), SubResource("slime"), SubResource("pitch"), SubResource("glass"), SubResource("food"), SubResource("stone_rough"), SubResource("rock"), SubResource("skin"), SubResource("fur"), SubResource("scale"), SubResource("chitin"), SubResource("eye")]

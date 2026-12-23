@@ -21,5 +21,8 @@
     "body_object": "SM_SoldierAnt_Thorax",
     "body_node": "SoldierAntBody"
   },
-  "export": {"glb": "res://assets/custom-monsters/ant/soldier_ant.glb"}
+  "export": {"glb": "res://assets/custom-monsters/ant/soldier_ant.glb"},
+  "kinds": {
+    "dark_chitin": "chitin", "red_chitin": "chitin", "amber": "eye", "ochre_band": "chitin", "ivory": "chitin"
+  }
 }

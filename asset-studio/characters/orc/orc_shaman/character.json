@@ -7,7 +7,7 @@
     1.15,
     1.25
   ],
-  "triangle_budget": 7500,
+  "triangle_budget": 8600,
   "roles": {
     "Idle": "Idle_Combat",
     "Walk": "Walking_A",
@@ -46,5 +46,10 @@
   },
   "export": {
     "glb": "res://assets/custom-monsters/orc/orc_shaman.glb"
+  },
+  "kinds": {
+    "skin": "skin", "eye": "eye", "brow": "fur", "nose": "skin", "tusk": "bone", "bone": "bone", "socket": "none",
+    "socket_nose": "none", "feather": "fur", "feather_band": "cloth", "band_red": "cloth", "fur": "fur",
+    "hide": "leather", "rope": "rope", "charm": "bone", "pouch": "leather", "bead": "wood", "wrap": "cloth"
   }
 }
