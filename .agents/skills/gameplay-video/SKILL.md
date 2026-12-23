@@ -76,6 +76,9 @@ Recording all 28 takes takes about 12 minutes; the render about 4 s per second o
   props and the camera sees their backs. In `vampire_crypt`, `teleport [-3,-3]` + `face [-1,-1]` gives front views.
 - **Dress the hero**: a shot without `class` shows the Barbarian's model without its gear, the player scene's own.
   A `give` equips over the class's kit: the Rogue holds its dagger until given a crossbow.
+- **Give gear the hero can carry**: gear far above the class's attributes roots the hero, so it attacks but never walks
+  (`double_axe_royal` needs 30 Strength, the Barbarian starts with 12). In a shot that walks, pick an item within them,
+  such as `battleaxe_starter`.
 - **Turn the camera, not the fight**: the camera never changes what happens, so when a monster steps in front of the
   hero, change the `yaw` and record again. The class tiles face `[1, 1]` with `yaw` 110 for a three-quarter front
   view; the Knight's orc walks round to that side, so its camera keeps the game's 45.
