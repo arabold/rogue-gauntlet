@@ -73,6 +73,8 @@ func _stage() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = FOV
 	_camera.near = 0.02
+	# Each shot jumps the camera; interpolated, it would be caught on the way.
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_viewport.add_child(_camera)
 	_camera.current = true
 
