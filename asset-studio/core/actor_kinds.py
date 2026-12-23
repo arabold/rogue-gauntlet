@@ -55,18 +55,23 @@ def _width(g, binary, material):
     return int.from_bytes(binary[start + 16:start + 20], "big")
 
 
-def _face_kinds(name, material, width, uv, columns, kinds):
+def _palette_column(uv, width):
+    """The Studio palette column of each face centre."""
+    return np.rint((uv[:, 0] * width - CENTER) / PITCH).astype(int)
+
+
+def _face_kinds(name, material, width, uv, columns, kinds, cell_of):
     """The kind value of each face (`uv`: its corners) of one primitive."""
     if material.get("name") in kinds:
         return np.full(len(uv), material_kinds.carrier(kinds[material["name"]])[0])
     if width is None:
         raise ValueError(f"{name}: material {material.get('name')!r} has no palette; name its kind")
-    cells = np.rint((uv[:, :, 0].mean(1) * width - CENTER) / PITCH).astype(int)
+    cells = cell_of(uv.mean(1), width)
     values, missing = np.zeros(len(uv)), {}
     for cell in np.unique(cells).tolist():
         slot = columns.get(cell)
         if slot not in kinds:
-            missing[slot or f"column {cell}"] = int((cells == cell).sum())
+            missing[slot or f"cell {cell}"] = int((cells == cell).sum())
             continue
         values[cells == cell] = material_kinds.carrier(kinds[slot])[0]
     if missing:
@@ -83,9 +88,9 @@ def _grain(position, tri):
     return np.take_along_axis(corners, np.repeat(planes[:, None], 3, 1), 2), axis
 
 
-def bake(path, name, columns, kinds):
+def bake(path, name, columns, kinds, cell_of=_palette_column):
     """Write the kind and grain streams into the GLB at `path`, in place. `columns` is `slots`, `kinds` maps slots
-    (and picture materials) to kind names. Vertices shared by faces of different kind or projection split."""
+    (and picture materials) to kind names; `cell_of` finds the key into `columns` of face centres. Vertices shared by faces of different kind or projection split."""
     for kind in kinds.values():
         material_kinds.check(kind)
     g, binary, acc = read_glb(str(path))
@@ -100,7 +105,7 @@ def bake(path, name, columns, kinds):
             material = g["materials"][primitive["material"]]
             data = {key: acc(index) for key, index in attributes.items() if key not in ("TEXCOORD_1", "TEXCOORD_2")}
             tri = acc(primitive["indices"]).reshape(-1, 3).astype(int)
-            values = _face_kinds(name, material, _width(g, binary, material), data["TEXCOORD_0"][tri], columns, kinds)
+            values = _face_kinds(name, material, _width(g, binary, material), data["TEXCOORD_0"][tri], columns, kinds, cell_of)
             grain, axis = _grain(data["POSITION"].astype(float) * metres, tri)
             corner = np.column_stack([tri.ravel(), np.repeat(axis, 3), np.repeat(np.rint(values * 255), 3)]).astype(int)
             _, first, inverse = np.unique(corner, axis=0, return_index=True, return_inverse=True)

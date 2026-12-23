@@ -18,6 +18,7 @@ Commands:
     .venv/bin/python asset-studio/studio.py creature --help   (independent creature rigs and motion)
     .venv/bin/python asset-studio/studio.py item --help   (3D-only item recipes and authoring)
     .venv/bin/python asset-studio/studio.py tile --help   (modular floor and wall tile families)
+    .venv/bin/python asset-studio/studio.py kaykit         (material kinds for the KayKit monsters)
     .venv/bin/python asset-studio/studio.py list
     .venv/bin/python asset-studio/studio.py schema [section]
     .venv/bin/python asset-studio/studio.py new heroes/elf --base heroes/hero_base
@@ -409,6 +410,11 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "variant":
         from core.palette_variants import main as variant_main
         variant_main(sys.argv[2:])
+        return
+    # KayKit's own monsters only take the Studio's material kinds.
+    if len(sys.argv) > 1 and sys.argv[1] == "kaykit":
+        from core.kaykit_actors import main as kaykit_main
+        kaykit_main()
         return
     # Items have their own recipes and static-mesh lifecycle; retain character CLI compatibility.
     if len(sys.argv) > 1 and sys.argv[1] == "item":

@@ -7,7 +7,7 @@ using Godot;
 /// every mesh under <see cref="Target"/> that carries them renders its authored material through a
 /// <see cref="WallClippedMaterial"/> with the dungeon's own kind tables. That material also draws the hit flash, and
 /// skins, fades and wall clipping work on it as on any actor's. Monsters that share an authored material share the
-/// finished one. Models without kinds (KayKit's, held items) keep their materials. Kinds follow the world's
+/// finished one. Models without kinds, such as held items, keep their materials. Kinds follow the world's
 /// <see cref="EnvironmentalEffect.SurfaceDetail"/> switch.
 /// </summary>
 [GlobalClass]

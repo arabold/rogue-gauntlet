@@ -127,7 +127,7 @@
 			],
 			"compatibility_group": "kaykit",
 			"acquired": "unknown (predates manifest)",
-			"notes": "Animated skeleton enemies + modular skeleton parts/weapons. Current enemy source."
+			"notes": "Animated skeleton enemies + modular skeleton parts/weapons. Current enemy source. The Minion, Mage and Warrior GLBs carry baked material kinds; run `studio.py kaykit` after replacing them."
 		},
 		{
 			"id": "kenny-input-prompts",

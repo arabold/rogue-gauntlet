@@ -1,0 +1,14 @@
+[
+  {
+    "folder": "assets/kaykit-skeletons",
+    "models": ["Skeleton_Minion.glb", "Skeleton_Mage.glb", "Skeleton_Warrior.glb"],
+    "grid": [8, 4],
+    "materials": {"Glow": "none"},
+    "cells": {
+      "1,1": "bone", "0,2": "paper",
+      "2,0": "cloth", "5,0": "cloth", "7,0": "cloth", "7,1": "cloth", "2,2": "cloth", "5,2": "cloth",
+      "6,0": "leather", "1,2": "leather", "3,2": "leather", "6,2": "leather",
+      "3,0": "iron_band", "4,0": "iron_cast"
+    }
+  }
+]

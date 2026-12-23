@@ -17,7 +17,7 @@ import numpy as np
 
 STUDIO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(STUDIO))
-from core import actor_kinds, kit, material_kinds
+from core import actor_kinds, kaykit_actors, kit, material_kinds
 from core.export import dungeon_atlas, export_static
 from core.mesh import read_glb
 from items import borrowed_parts
@@ -178,6 +178,15 @@ class ActorKindTest(unittest.TestCase):
                 for mesh in g["meshes"]:
                     for primitive in mesh["primitives"]:
                         self.assertLessEqual({"TEXCOORD_1", "TEXCOORD_2"}, set(primitive["attributes"]))
+
+    def test_shipped_kaykit_monsters_match_their_table(self):
+        models = list(kaykit_actors.packs())
+        self.assertTrue(models)
+        for path, columns, kinds, cell_of in models:
+            with self.subTest(monster=path.stem):
+                copy = Path(shutil.copy2(path, self.tmp / path.name))
+                actor_kinds.bake(copy, path.stem, columns, kinds, cell_of)
+                self.assertEqual(copy.read_bytes(), path.read_bytes())
 
 
 if __name__ == "__main__":
