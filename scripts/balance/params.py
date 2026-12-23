@@ -287,7 +287,7 @@ SHOVE = dict(scale=0.5, seconds=0.6, contact=0.35, cooldown=4.0, push=3.0, arc=0
 #   other monster standing in its line at `line` odds (unmeasured).
 # `found` = bolts found per floor at depths 1 and 24 (Poisson), from chests, loose loot and crossbowmen, fitted to
 # `supply`; shops add more (not modeled). A gatekeeper is met with one floor's bolts. The average bolt is worth about
-# 1.34 crossbow hits on one monster and 1.77 on a pack of MAGIC `pack` standard monsters (`model.average_bolt`).
+# 1.34 crossbow hits on one monster and 1.77 on a pack of MAGIC `pack` standard monsters.
 BOLTS = dict(
     kinds=dict(
         seeker=dict(scale=1.6, weight=2.0, homing=True),
@@ -388,7 +388,8 @@ MATCHUP_TOLERANCE = 0.25       # floors alone or gatekeepers alone may differ mo
 # allies.
 # Fodder and swarmers hit softer than the rest, but no longer softly: heavy armor stops most of a bite, light armor does
 # not, and a swarmer's venom passes it.
-# `windup` = seconds from an attack's start to its contact, which `derive` sets through the primary attack's Duration.
+# `windup` = seconds from an attack's start to its contact. It, `cycle` and `speed` time only the simulator's own fights:
+# the game's timing and movement are authored, and `derive` never writes them.
 # Rats bite in 0.25 s and skeletons strike in 0.35 s (the Normal tier's floor is 0.25 s); shooters, casters and the
 # gatekeeper keep their longer, authored tells.
 # `radius` = metres of the body's horizontal radius (EnemyBase.BodyRadius), which spells measure their reach to: the

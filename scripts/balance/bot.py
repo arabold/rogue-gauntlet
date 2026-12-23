@@ -11,11 +11,11 @@ import json
 import re
 import tempfile
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import measured as X
 import model as M
+import traces as T
 
 PATH = Path(__file__).with_name("hero_bot.json")
 LIMIT = 150.0               # seconds after which a fight counts as unfinished
@@ -34,12 +34,10 @@ def recordings(paths) -> list[Path]:
     return [path for date, path in sorted(found) if date >= RULES_SINCE]
 
 
-def read(paths, melee_only=False) -> tuple[list[dict], list[dict]]:
-    """The monsters' attacks and the hero's melee swings in combat traces; `melee_only` drops attacks on a hero who was shooting."""
-    import simulate as S  # it builds on this package's reports
-    attacks = [a for path in paths for a in S.read_trace(path)["attacks"]]
-    monsters = [a for a in attacks if not a["hero"] and a["kind"] and not (melee_only and a["shooting"])]
-    return monsters, [a for a in attacks if a["hero"] and not a["shooting"]]
+def read(paths, melee_only=False) -> list[dict]:
+    """The monsters' attacks in combat traces; `melee_only` drops those on a hero who was shooting."""
+    return [a for path in paths for a in T.read_trace(path)["attacks"]
+            if not a["hero"] and a["kind"] and not (melee_only and a["shooting"])]
 
 
 def trials(keys, seeds, how) -> list[dict]:
@@ -49,25 +47,18 @@ def trials(keys, seeds, how) -> list[dict]:
 
 
 def play(todo: list[dict]) -> list[dict]:
-    """Plays `todo` over several engines; each result gets its fight's `Monsters` attacks and `Swings` from the trace."""
+    """Plays `todo` over several engines; each result gets its fight's `Monsters` attacks from the trace."""
     with tempfile.TemporaryDirectory() as folder:
         todo = [dict(trial, Trace=str(Path(folder) / f"{i}.jsonl")) for i, trial in enumerate(todo)]
-        engines = min(X.WORKERS, len(todo))
-        batches = [list(range(i, len(todo), engines)) for i in range(engines)]
-        results: list[dict] = [{}] * len(todo)
-        with ThreadPoolExecutor(max_workers=engines) as pool:
-            for batch, played in zip(batches, pool.map(lambda batch: X._play([todo[i] for i in batch]), batches)):
-                for i, result in zip(batch, played, strict=True):
-                    results[i] = result
-        for trial, result in zip(todo, results):
-            result["Monsters"], result["Swings"] = read([trial["Trace"]])
-        return results
+        results, errors = X.play_all(todo)
+        if errors:
+            raise RuntimeError("\n".join(errors))
+        return [dict(result, Monsters=read([trial["Trace"]])) for trial, result in zip(todo, results)]
 
 
 def met(paths) -> list[str]:
     """The parties of the depths people were recorded on, down to the last floor of the deepest realm entered."""
-    floors = (json.loads(line) for path in paths for line in path.read_text().splitlines() if '"floor.entered"' in line)
-    deepest = max((floor["data"]["depth"] for floor in floors), default=0)
+    deepest = max((r["data"]["depth"] for path in paths for r in T.records(path) if r["event"] == "floor.entered"), default=0)
     reached = M.realm_depths(deepest)[1] if deepest else 0
     return [key for key, party in X.parties().items() if X.balance_depth(party["scenes"]) <= reached]
 
@@ -86,7 +77,7 @@ def check(paths, seeds: int = 6) -> list[list]:
     share people avoided with its 95% margin, and the share the bot avoided. Only players fighting hand to hand count.
     """
     paths = recordings(paths)
-    people = rates(read(paths, melee_only=True)[0])
+    people = rates(read(paths, melee_only=True))
     bot = rates([a for result in play(trials(met(paths), seeds, skill())) for a in result["Monsters"]])
     rows = []
     for name, (n, share) in sorted(people.items(), key=lambda item: -item[1][0]):

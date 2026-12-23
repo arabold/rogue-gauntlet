@@ -248,26 +248,17 @@ def threat(match=None) -> Group:
     import measured as X  # it lists its parties with this module
 
     g = Group("Threat", headers=["monster or pack", "size", "depth", "standard fights there", "threat level"])
-    prices, outdated = X.prices(), set(X.stale())
-    for key, party in X.parties().items():
-        owners = [owner for owner in party["owners"] if _selected(owner, match)]
-        if not owners:
+    current, outdated = X.prices(), set(X.stale())
+    for path, price in X.owner_prices({key: price for key, price in current.items() if key not in outdated}).items():
+        if not _selected(path, match):
             continue
-        if key in outdated:
-            g.note(f"{party['names'][0]}: changed since it was measured, or never was; run `measure`, then this again")
+        f = R.load(path)
+        name = f.get(f.main, "DisplayName") or f.get(f.main, "Id") or f.path.stem
+        if price is None:
+            g.note(f"{name}: changed since it was measured, or never was; run `measure`, then this again")
             continue
-        price = prices[key]
-        for owner in owners:
-            f = R.load(owner)
-            name = f.get(f.main, "DisplayName") or f.get(f.main, "Id") or f.path.stem
-            g.add(name, f, f.main, "ThreatLevel", round(price["level"], 2))
-            g.rows.append([name, len(party["scenes"]), f"{price['depth']:g}", f"{price['cost']:.2f}", f"{price['level']:.1f}"])
-    for path, price in X.grave_prices().items():
-        if _selected(path, match):
-            f = R.load(path)
-            name = f.get(f.main, "Id")
-            g.add(name, f, f.main, "ThreatLevel", round(price["level"], 2))
-            g.rows.append([name, price["size"], f"{price['depth']:g}", f"{price['cost']:.2f}", f"{price['level']:.1f}"])
+        g.add(name, f, f.main, "ThreatLevel", round(price["level"], 2))
+        g.rows.append([name, price["size"], f"{price['depth']:g}", f"{price['cost']:.2f}", f"{price['level']:.1f}"])
     return g
 
 

@@ -1,11 +1,10 @@
-using System.Linq;
 using Godot;
 
 /// <summary>
 /// Makes a water ambusher hunt along the bank: while its <see cref="AmbushComponent"/> waits submerged it swims to the
 /// spot nearest to where the hero is heading, its tell giving it away, and once a hero has left its reach it dives and
-/// follows again. It never leaves the water (<see cref="WaterPool"/>); without a pool, as in the combat arena, it only
-/// dives and rises in place.
+/// follows again. It never leaves the water it was placed in (<see cref="WaterPool"/>); off a floor's water, as in the
+/// combat arena, it only dives and rises in place.
 /// </summary>
 [GlobalClass]
 public partial class WaterLurkerComponent : Node
@@ -25,18 +24,28 @@ public partial class WaterLurkerComponent : Node
 	/// <summary>How far ahead of a moving hero it swims.</summary>
 	[Export(PropertyHint.Range, "0,2,0.05,suffix:s")] public float LeadSeconds { get; set; } = .4f;
 
+	private Level _level;
 	private WaterPool _pool;
+	private bool _settled;
 	private float _away;
 
-	/// <summary>Gives it the water it may swim in.</summary>
-	internal void SwimIn(WaterPool pool) => _pool = pool;
+	public override void _EnterTree() => _level = this.GetAncestorOrNull<Level>();
 
 	public override void _PhysicsProcess(double delta)
 	{
 		if (Actor?.AmbushComponent is not { } ambush || Actor.IsDead) return;
+		if (!_settled) Settle();
 		var hero = ambush.ClosestPlayer();
 		if (ambush.State == AmbushState.Waiting) Follow(hero, (float)delta);
 		else if (ambush.State == AmbushState.Hunting) DiveWhenAlone(ambush, hero, (float)delta);
+	}
+
+	/// <summary>Finds its water on its first tick, once whoever spawned it has put it in place.</summary>
+	private void Settle()
+	{
+		_settled = true;
+		if (_level?.Floor is { } floor && floor.IsWater(floor.Map.WorldToTile(Actor.GlobalPosition)))
+			_pool = new WaterPool(floor, Actor.GlobalPosition, RoamRange, BankMargin);
 	}
 
 	private void Follow(Player hero, float delta)
@@ -45,7 +54,7 @@ public partial class WaterLurkerComponent : Node
 			|| hero.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) > SenseRange) return;
 		Vector3 heading = TargetLead.Predict(hero, LeadSeconds);
 		if (_pool != null)
-			Actor.GlobalPosition = _pool.Swim(Actor.GlobalPosition, _pool.Nearest(heading), SwimSpeed * delta);
+			Actor.GlobalPosition = _pool.Swim(Actor.GlobalPosition, heading, SwimSpeed * delta);
 		Actor.MovementComponent.FaceDirection(heading - Actor.GlobalPosition);
 	}
 

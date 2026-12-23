@@ -14,8 +14,7 @@ class MeasuredTest(unittest.TestCase):
 
         def play(trials):
             played.extend(trials)
-            return [dict(Seconds=10, Killed=trial["Hit"] > 0, Damage=20 + trial["Seed"], Kinds={"DirectMelee": [5, 20]},
-                         Sources={"res://scenes/enemies/rat/rat.tscn": 20}) for trial in trials]
+            return [dict(Seconds=10, Killed=trial["Hit"] > 0, Damage=20 + trial["Seed"], Kinds={"DirectMelee": [5, 20]}) for trial in trials]
 
         with mock.patch.object(X, "PATH", Path(folder) / "m.json"), mock.patch.object(X, "_play", play):
             return X.measure(["Plague Rat"], seeds=2, **options), X.load(), X.stale(), played

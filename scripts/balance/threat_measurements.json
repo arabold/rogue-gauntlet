@@ -22,10 +22,6 @@
        "dps": 23.5
       }
      },
-     "sources": {
-      "": 23.5,
-      "acid_blob": 24.394
-     },
      "closing": {
       "dps": 29.527,
       "error": 0.028,
@@ -38,10 +34,6 @@
         "hits": 0.4,
         "dps": 5.133
        }
-      },
-      "sources": {
-       "": 5.133,
-       "acid_blob": 24.394
       }
      }
     }
@@ -90,10 +82,6 @@
        "dps": 48.75
       }
      },
-     "sources": {
-      "": 48.75,
-      "acid_blob": 51.192
-     },
      "closing": {
       "dps": 58.767,
       "error": 0.018,
@@ -106,10 +94,6 @@
         "hits": 0.733,
         "dps": 10.133
        }
-      },
-      "sources": {
-       "": 10.133,
-       "acid_blob": 48.634
       }
      }
     }
@@ -158,10 +142,6 @@
        "dps": 53.75
       }
      },
-     "sources": {
-      "": 53.75,
-      "acid_blob": 55.87
-     },
      "closing": {
       "dps": 70.87,
       "error": 0.005,
@@ -174,10 +154,6 @@
         "hits": 1.0,
         "dps": 15.0
        }
-      },
-      "sources": {
-       "": 15.0,
-       "acid_blob": 55.87
       }
      }
     }
@@ -223,9 +199,6 @@
        "dps": 46.14
       }
      },
-     "sources": {
-      "black_ant": 46.14
-     },
      "closing": {
       "dps": 46.14,
       "error": 0.036,
@@ -234,9 +207,6 @@
         "hits": 0.467,
         "dps": 46.14
        }
-      },
-      "sources": {
-       "black_ant": 46.14
       }
      }
     }
@@ -281,10 +251,6 @@
        "dps": 129.952
       }
      },
-     "sources": {
-      "black_ant": 46.14,
-      "soldier_ant": 83.812
-     },
      "closing": {
       "dps": 129.952,
       "error": 0.028,
@@ -293,10 +259,6 @@
         "hits": 1.5,
         "dps": 129.952
        }
-      },
-      "sources": {
-       "black_ant": 46.14,
-       "soldier_ant": 83.812
       }
      }
     }
@@ -336,12 +298,10 @@
      "dps": 0.0,
      "error": 0.0,
      "kinds": {},
-     "sources": {},
      "closing": {
       "dps": 0.0,
       "error": 0.0,
-      "kinds": {},
-      "sources": {}
+      "kinds": {}
      }
     }
    ],
@@ -385,9 +345,6 @@
        "dps": 21.281
       }
      },
-     "sources": {
-      "cultist_arcanist": 21.281
-     },
      "closing": {
       "dps": 21.281,
       "error": 0.033,
@@ -396,9 +353,6 @@
         "hits": 0.3,
         "dps": 21.281
        }
-      },
-      "sources": {
-       "cultist_arcanist": 21.281
       }
      }
     }
@@ -443,9 +397,6 @@
        "dps": 100.547
       }
      },
-     "sources": {
-      "cultist_bulwark": 100.547
-     },
      "closing": {
       "dps": 100.547,
       "error": 0.014,
@@ -454,9 +405,6 @@
         "hits": 0.692,
         "dps": 100.547
        }
-      },
-      "sources": {
-       "cultist_bulwark": 100.547
       }
      }
     }
@@ -501,10 +449,6 @@
        "dps": 247.889
       }
      },
-     "sources": {
-      "cultist_bulwark": 115.175,
-      "cultist_zealot": 132.714
-     },
      "closing": {
       "dps": 247.889,
       "error": 0.013,
@@ -513,10 +457,6 @@
         "hits": 1.575,
         "dps": 247.889
        }
-      },
-      "sources": {
-       "cultist_bulwark": 115.175,
-       "cultist_zealot": 132.714
       }
      }
     }
@@ -569,11 +509,6 @@
        "dps": 25.515
       }
      },
-     "sources": {
-      "cultist_arcanist": 25.972,
-      "cultist_bulwark": 108.273,
-      "cultist_zealot": 121.008
-     },
      "closing": {
       "dps": 257.223,
       "error": 0.024,
@@ -590,11 +525,6 @@
         "hits": 0.258,
         "dps": 23.51
        }
-      },
-      "sources": {
-       "cultist_arcanist": 24.277,
-       "cultist_bulwark": 107.256,
-       "cultist_zealot": 125.69
       }
      }
     }
@@ -639,9 +569,6 @@
        "dps": 100.971
       }
      },
-     "sources": {
-      "cultist_zealot": 100.971
-     },
      "closing": {
       "dps": 100.971,
       "error": 0.013,
@@ -650,9 +577,6 @@
         "hits": 0.867,
         "dps": 100.971
        }
-      },
-      "sources": {
-       "cultist_zealot": 100.971
       }
      }
     }
@@ -697,9 +621,6 @@
        "dps": 249.937
       }
      },
-     "sources": {
-      "cultist_zealot": 249.937
-     },
      "closing": {
       "dps": 249.937,
       "error": 0.018,
@@ -708,9 +629,6 @@
         "hits": 1.733,
         "dps": 249.937
        }
-      },
-      "sources": {
-       "cultist_zealot": 249.937
       }
      }
     }
@@ -764,10 +682,6 @@
        "dps": 25.814
       }
      },
-     "sources": {
-      "demon": 82.117,
-      "imp_summoned": 78.769
-     },
      "closing": {
       "dps": 159.675,
       "error": 0.01,
@@ -784,10 +698,6 @@
         "hits": 1.258,
         "dps": 26.013
        }
-      },
-      "sources": {
-       "demon": 82.317,
-       "imp_summoned": 77.359
       }
      }
     },
@@ -817,10 +727,6 @@
        "dps": 46.989
       }
      },
-     "sources": {
-      "demon": 169.87,
-      "imp_summoned": 75.704
-     },
      "closing": {
       "dps": 253.218,
       "error": 0.009,
@@ -845,10 +751,6 @@
         "hits": 2.0,
         "dps": 50.715
        }
-      },
-      "sources": {
-       "demon": 175.612,
-       "imp_summoned": 77.606
       }
      }
     }
@@ -894,9 +796,6 @@
        "dps": 21.359
       }
      },
-     "sources": {
-      "evil_sorceress": 21.359
-     },
      "closing": {
       "dps": 13.937,
       "error": 0.022,
@@ -909,9 +808,6 @@
         "hits": 0.033,
         "dps": 2.186
        }
-      },
-      "sources": {
-       "evil_sorceress": 13.937
       }
      }
     }
@@ -956,9 +852,6 @@
        "dps": 27.884
       }
      },
-     "sources": {
-      "forsaken_warden": 27.884
-     },
      "closing": {
       "dps": 27.464,
       "error": 0.036,
@@ -967,9 +860,6 @@
         "hits": 0.433,
         "dps": 27.464
        }
-      },
-      "sources": {
-       "forsaken_warden": 27.464
       }
      }
     },
@@ -991,9 +881,6 @@
        "dps": 25.277
       }
      },
-     "sources": {
-      "forsaken_warden": 54.585
-     },
      "closing": {
       "dps": 54.628,
       "error": 0.018,
@@ -1010,9 +897,6 @@
         "hits": 0.125,
         "dps": 15.721
        }
-      },
-      "sources": {
-       "forsaken_warden": 54.628
       }
      }
     },
@@ -1034,9 +918,6 @@
        "dps": 27.744
       }
      },
-     "sources": {
-      "forsaken_warden": 56.223
-     },
      "closing": {
       "dps": 52.693,
       "error": 0.016,
@@ -1053,9 +934,6 @@
         "hits": 0.108,
         "dps": 13.286
        }
-      },
-      "sources": {
-       "forsaken_warden": 52.693
       }
      }
     }
@@ -1100,10 +978,6 @@
        "dps": 70.553
       }
      },
-     "sources": {
-      "forsaken_warden": 39.786,
-      "skeleton_minion": 30.767
-     },
      "closing": {
       "dps": 70.553,
       "error": 0.026,
@@ -1112,10 +986,6 @@
         "hits": 1.5,
         "dps": 70.553
        }
-      },
-      "sources": {
-       "forsaken_warden": 39.786,
-       "skeleton_minion": 30.767
       }
      }
     },
@@ -1137,10 +1007,6 @@
        "dps": 22.242
       }
      },
-     "sources": {
-      "forsaken_warden": 58.633,
-      "skeleton_minion": 28.106
-     },
      "closing": {
       "dps": 89.333,
       "error": 0.008,
@@ -1157,10 +1023,6 @@
         "hits": 0.242,
         "dps": 24.891
        }
-      },
-      "sources": {
-       "forsaken_warden": 59.411,
-       "skeleton_minion": 29.923
       }
      }
     },
@@ -1182,10 +1044,6 @@
        "dps": 24.187
       }
      },
-     "sources": {
-      "forsaken_warden": 63.658,
-      "skeleton_minion": 28.94
-     },
      "closing": {
       "dps": 90.091,
       "error": 0.016,
@@ -1202,10 +1060,6 @@
         "hits": 0.233,
         "dps": 23.702
        }
-      },
-      "sources": {
-       "forsaken_warden": 60.101,
-       "skeleton_minion": 29.99
       }
      }
     }
@@ -1251,9 +1105,6 @@
        "dps": 53.294
       }
      },
-     "sources": {
-      "gargoyle": 53.294
-     },
      "closing": {
       "dps": 53.294,
       "error": 0.047,
@@ -1262,9 +1113,6 @@
         "hits": 0.467,
         "dps": 53.294
        }
-      },
-      "sources": {
-       "gargoyle": 53.294
       }
      }
     }
@@ -1309,9 +1157,6 @@
        "dps": 116.901
       }
      },
-     "sources": {
-      "gargoyle": 116.901
-     },
      "closing": {
       "dps": 116.901,
       "error": 0.049,
@@ -1320,9 +1165,6 @@
         "hits": 0.933,
         "dps": 116.901
        }
-      },
-      "sources": {
-       "gargoyle": 116.901
       }
      }
     }
@@ -1367,9 +1209,6 @@
        "dps": 165.006
       }
      },
-     "sources": {
-      "gargoyle": 165.006
-     },
      "closing": {
       "dps": 165.006,
       "error": 0.037,
@@ -1378,9 +1217,6 @@
         "hits": 1.467,
         "dps": 165.006
        }
-      },
-      "sources": {
-       "gargoyle": 165.006
       }
      }
     }
@@ -1426,9 +1262,6 @@
        "dps": 38.494
       }
      },
-     "sources": {
-      "gelatinous_cube": 38.494
-     },
      "closing": {
       "dps": 38.494,
       "error": 0.046,
@@ -1437,9 +1270,6 @@
         "hits": 0.4,
         "dps": 38.494
        }
-      },
-      "sources": {
-       "gelatinous_cube": 38.494
       }
      }
     },
@@ -1465,11 +1295,6 @@
        "dps": 2.438
       }
      },
-     "sources": {
-      "": 1.625,
-      "acid_blob_summoned": 56.604,
-      "gelatinous_cube": 39.865
-     },
      "closing": {
       "dps": 98.093,
       "error": 0.012,
@@ -1490,11 +1315,6 @@
         "hits": 0.167,
         "dps": 2.438
        }
-      },
-      "sources": {
-       "": 1.625,
-       "acid_blob_summoned": 56.604,
-       "gelatinous_cube": 39.865
       }
      }
     },
@@ -1520,11 +1340,6 @@
        "dps": 5.138
       }
      },
-     "sources": {
-      "": 3.688,
-      "acid_blob_summoned": 67.478,
-      "gelatinous_cube": 43.232
-     },
      "closing": {
       "dps": 114.397,
       "error": 0.018,
@@ -1545,11 +1360,6 @@
         "hits": 0.358,
         "dps": 5.138
        }
-      },
-      "sources": {
-       "": 3.688,
-       "acid_blob_summoned": 67.478,
-       "gelatinous_cube": 43.232
       }
      }
     }
@@ -1594,9 +1404,6 @@
        "dps": 19.464
       }
      },
-     "sources": {
-      "ghost": 19.464
-     },
      "closing": {
       "dps": 19.464,
       "error": 0.036,
@@ -1605,9 +1412,6 @@
         "hits": 0.5,
         "dps": 19.464
        }
-      },
-      "sources": {
-       "ghost": 19.464
       }
      }
     }
@@ -1652,9 +1456,6 @@
        "dps": 39.077
       }
      },
-     "sources": {
-      "ghost": 39.077
-     },
      "closing": {
       "dps": 39.077,
       "error": 0.037,
@@ -1663,9 +1464,6 @@
         "hits": 1.0,
         "dps": 39.077
        }
-      },
-      "sources": {
-       "ghost": 39.077
       }
      }
     }
@@ -1710,9 +1508,6 @@
        "dps": 17.667
       }
      },
-     "sources": {
-      "ghoul": 17.667
-     },
      "closing": {
       "dps": 15.438,
       "error": 0.045,
@@ -1721,9 +1516,6 @@
         "hits": 0.333,
         "dps": 15.438
        }
-      },
-      "sources": {
-       "ghoul": 15.438
       }
      }
     }
@@ -1768,10 +1560,6 @@
        "dps": 81.533
       }
      },
-     "sources": {
-      "ghoul": 18.868,
-      "zombie_walker": 62.665
-     },
      "closing": {
       "dps": 81.533,
       "error": 0.014,
@@ -1780,10 +1568,6 @@
         "hits": 1.14,
         "dps": 81.533
        }
-      },
-      "sources": {
-       "ghoul": 18.868,
-       "zombie_walker": 62.665
       }
      }
     }
@@ -1828,9 +1612,6 @@
        "dps": 27.203
       }
      },
-     "sources": {
-      "giant_bat": 27.203
-     },
      "closing": {
       "dps": 20.88,
       "error": 0.051,
@@ -1839,9 +1620,6 @@
         "hits": 0.433,
         "dps": 20.88
        }
-      },
-      "sources": {
-       "giant_bat": 20.88
       }
      }
     }
@@ -1886,9 +1664,6 @@
        "dps": 89.575
       }
      },
-     "sources": {
-      "giant_bat": 89.575
-     },
      "closing": {
       "dps": 89.586,
       "error": 0.026,
@@ -1897,9 +1672,6 @@
         "hits": 1.667,
         "dps": 89.586
        }
-      },
-      "sources": {
-       "giant_bat": 89.586
       }
      }
     }
@@ -1944,9 +1716,6 @@
        "dps": 148.794
       }
      },
-     "sources": {
-      "giant_bat": 148.794
-     },
      "closing": {
       "dps": 148.794,
       "error": 0.011,
@@ -1955,9 +1724,6 @@
         "hits": 2.675,
         "dps": 148.794
        }
-      },
-      "sources": {
-       "giant_bat": 148.794
       }
      }
     }
@@ -2006,9 +1772,6 @@
        "dps": 4.614
       }
      },
-     "sources": {
-      "giant_rat": 51.245
-     },
      "closing": {
       "dps": 51.245,
       "error": 0.045,
@@ -2021,9 +1784,6 @@
         "hits": 0.5,
         "dps": 4.614
        }
-      },
-      "sources": {
-       "giant_rat": 51.245
       }
      }
     }
@@ -2072,10 +1832,6 @@
        "dps": 23.445
       }
      },
-     "sources": {
-      "giant_rat": 52.079,
-      "sewer_rat": 128.701
-     },
      "closing": {
       "dps": 180.78,
       "error": 0.02,
@@ -2088,10 +1844,6 @@
         "hits": 0.9,
         "dps": 23.445
        }
-      },
-      "sources": {
-       "giant_rat": 52.079,
-       "sewer_rat": 128.701
       }
      }
     }
@@ -2141,9 +1893,6 @@
        "dps": 12.92
       }
      },
-     "sources": {
-      "giant_spider": 39.109
-     },
      "closing": {
       "dps": 30.751,
       "error": 0.03,
@@ -2156,9 +1905,6 @@
         "hits": 1.0,
         "dps": 10.607
        }
-      },
-      "sources": {
-       "giant_spider": 30.751
       }
      }
     }
@@ -2207,10 +1953,6 @@
        "dps": 14.16
       }
      },
-     "sources": {
-      "giant_spider": 30.635,
-      "spiderling": 67.961
-     },
      "closing": {
       "dps": 97.56,
       "error": 0.004,
@@ -2223,10 +1965,6 @@
         "hits": 1.0,
         "dps": 14.16
        }
-      },
-      "sources": {
-       "giant_spider": 30.62,
-       "spiderling": 66.94
       }
      }
     }
@@ -2271,9 +2009,6 @@
        "dps": 27.098
       }
      },
-     "sources": {
-      "imp": 27.098
-     },
      "closing": {
       "dps": 33.556,
       "error": 0.048,
@@ -2282,9 +2017,6 @@
         "hits": 0.367,
         "dps": 33.556
        }
-      },
-      "sources": {
-       "imp": 33.556
       }
      }
     }
@@ -2329,9 +2061,6 @@
        "dps": 105.454
       }
      },
-     "sources": {
-      "imp": 105.454
-     },
      "closing": {
       "dps": 100.895,
       "error": 0.045,
@@ -2340,9 +2069,6 @@
         "hits": 1.05,
         "dps": 100.895
        }
-      },
-      "sources": {
-       "imp": 100.895
       }
      }
     }
@@ -2387,9 +2113,6 @@
        "dps": 42.737
       }
      },
-     "sources": {
-      "kobold": 42.737
-     },
      "closing": {
       "dps": 42.737,
       "error": 0.051,
@@ -2398,9 +2121,6 @@
         "hits": 0.433,
         "dps": 42.737
        }
-      },
-      "sources": {
-       "kobold": 42.737
       }
      }
     }
@@ -2445,9 +2165,6 @@
        "dps": 86.337
       }
      },
-     "sources": {
-      "kobold": 86.337
-     },
      "closing": {
       "dps": 86.337,
       "error": 0.05,
@@ -2456,9 +2173,6 @@
         "hits": 0.867,
         "dps": 86.337
        }
-      },
-      "sources": {
-       "kobold": 86.337
       }
      }
     }
@@ -2507,10 +2221,6 @@
        "dps": 23.25
       }
      },
-     "sources": {
-      "kobold": 86.337,
-      "kobold_shaman": 23.25
-     },
      "closing": {
       "dps": 109.586,
       "error": 0.044,
@@ -2523,10 +2233,6 @@
         "hits": 0.3,
         "dps": 23.25
        }
-      },
-      "sources": {
-       "kobold": 86.337,
-       "kobold_shaman": 23.25
       }
      }
     }
@@ -2575,10 +2281,6 @@
        "dps": 30.457
       }
      },
-     "sources": {
-      "kobold": 46.123,
-      "kobold_slinger": 30.457
-     },
      "closing": {
       "dps": 76.58,
       "error": 0.032,
@@ -2591,10 +2293,6 @@
         "hits": 0.3,
         "dps": 30.457
        }
-      },
-      "sources": {
-       "kobold": 46.123,
-       "kobold_slinger": 30.457
       }
      }
     }
@@ -2639,9 +2337,6 @@
        "dps": 85.614
       }
      },
-     "sources": {
-      "kobold_foreman": 85.614
-     },
      "closing": {
       "dps": 83.925,
       "error": 0.027,
@@ -2650,9 +2345,6 @@
         "hits": 0.667,
         "dps": 83.925
        }
-      },
-      "sources": {
-       "kobold_foreman": 83.925
       }
      }
     }
@@ -2701,11 +2393,6 @@
        "dps": 21.561
       }
      },
-     "sources": {
-      "kobold": 45.667,
-      "kobold_foreman": 78.514,
-      "kobold_shaman": 21.561
-     },
      "closing": {
       "dps": 145.742,
       "error": 0.028,
@@ -2718,11 +2405,6 @@
         "hits": 0.3,
         "dps": 21.561
        }
-      },
-      "sources": {
-       "kobold": 45.667,
-       "kobold_foreman": 78.514,
-       "kobold_shaman": 21.561
       }
      }
     }
@@ -2767,9 +2449,6 @@
        "dps": 18.708
       }
      },
-     "sources": {
-      "kobold_shaman": 18.708
-     },
      "closing": {
       "dps": 10.531,
       "error": 0.039,
@@ -2778,9 +2457,6 @@
         "hits": 0.267,
         "dps": 10.531
        }
-      },
-      "sources": {
-       "kobold_shaman": 10.531
       }
      }
     }
@@ -2825,9 +2501,6 @@
        "dps": 29.546
       }
      },
-     "sources": {
-      "kobold_slinger": 29.546
-     },
      "closing": {
       "dps": 29.546,
       "error": 0.035,
@@ -2836,9 +2509,6 @@
         "hits": 0.3,
         "dps": 29.546
        }
-      },
-      "sources": {
-       "kobold_slinger": 29.546
       }
      }
     }
@@ -2883,9 +2553,6 @@
        "dps": 62.002
       }
      },
-     "sources": {
-      "kobold_slinger": 62.002
-     },
      "closing": {
       "dps": 29.546,
       "error": 0.035,
@@ -2894,9 +2561,6 @@
         "hits": 0.3,
         "dps": 29.546
        }
-      },
-      "sources": {
-       "kobold_slinger": 29.546
       }
      }
     }
@@ -2942,9 +2606,6 @@
        "dps": 8.936
       }
      },
-     "sources": {
-      "leprechaun": 8.936
-     },
      "closing": {
       "dps": 7.504,
       "error": 0.029,
@@ -2953,9 +2614,6 @@
         "hits": 0.2,
         "dps": 7.504
        }
-      },
-      "sources": {
-       "leprechaun": 7.504
       }
      }
     }
@@ -3000,9 +2658,6 @@
        "dps": 24.579
       }
      },
-     "sources": {
-      "lichen": 24.579
-     },
      "closing": {
       "dps": 24.579,
       "error": 0.037,
@@ -3011,9 +2666,6 @@
         "hits": 0.5,
         "dps": 24.579
        }
-      },
-      "sources": {
-       "lichen": 24.579
       }
      }
     }
@@ -3058,9 +2710,6 @@
        "dps": 49.348
       }
      },
-     "sources": {
-      "lichen": 49.348
-     },
      "closing": {
       "dps": 49.348,
       "error": 0.038,
@@ -3069,9 +2718,6 @@
         "hits": 1.0,
         "dps": 49.348
        }
-      },
-      "sources": {
-       "lichen": 49.348
       }
      }
     }
@@ -3116,9 +2762,6 @@
        "dps": 78.851
       }
      },
-     "sources": {
-      "lichen": 78.851
-     },
      "closing": {
       "dps": 78.851,
       "error": 0.023,
@@ -3127,9 +2770,6 @@
         "hits": 1.5,
         "dps": 78.851
        }
-      },
-      "sources": {
-       "lichen": 78.851
       }
      }
     }
@@ -3179,9 +2819,6 @@
        "dps": 18.073
       }
      },
-     "sources": {
-      "snake_summoned": 116.713
-     },
      "closing": {
       "dps": 117.817,
       "error": 0.01,
@@ -3194,9 +2831,6 @@
         "hits": 0.933,
         "dps": 17.957
        }
-      },
-      "sources": {
-       "snake_summoned": 117.817
       }
      }
     }
@@ -3242,9 +2876,6 @@
        "dps": 40.507
       }
      },
-     "sources": {
-      "minotaur": 40.507
-     },
      "closing": {
       "dps": 39.005,
       "error": 0.038,
@@ -3253,9 +2884,6 @@
         "hits": 0.4,
         "dps": 39.005
        }
-      },
-      "sources": {
-       "minotaur": 39.005
       }
      }
     },
@@ -3269,9 +2897,6 @@
        "dps": 53.237
       }
      },
-     "sources": {
-      "minotaur": 53.237
-     },
      "closing": {
       "dps": 48.682,
       "error": 0.042,
@@ -3280,9 +2905,6 @@
         "hits": 0.392,
         "dps": 48.682
        }
-      },
-      "sources": {
-       "minotaur": 48.682
       }
      }
     }
@@ -3328,9 +2950,6 @@
        "dps": 10.237
       }
      },
-     "sources": {
-      "nymph": 10.237
-     },
      "closing": {
       "dps": 8.527,
       "error": 0.043,
@@ -3339,9 +2958,6 @@
         "hits": 0.2,
         "dps": 8.527
        }
-      },
-      "sources": {
-       "nymph": 8.527
       }
      }
     }
@@ -3386,9 +3002,6 @@
        "dps": 73.017
       }
      },
-     "sources": {
-      "orc_captain": 73.017
-     },
      "closing": {
       "dps": 71.419,
       "error": 0.03,
@@ -3397,9 +3010,6 @@
         "hits": 0.667,
         "dps": 71.419
        }
-      },
-      "sources": {
-       "orc_captain": 71.419
       }
      }
     }
@@ -3448,10 +3058,6 @@
        "dps": 22.37
       }
      },
-     "sources": {
-      "orc_captain": 68.577,
-      "orc_spearman": 22.37
-     },
      "closing": {
       "dps": 88.153,
       "error": 0.016,
@@ -3464,10 +3070,6 @@
         "hits": 0.275,
         "dps": 25.893
        }
-      },
-      "sources": {
-       "orc_captain": 62.26,
-       "orc_spearman": 25.893
       }
      }
     }
@@ -3516,11 +3118,6 @@
        "dps": 25.192
       }
      },
-     "sources": {
-      "orc_captain": 57.03,
-      "orc_spearman": 25.192,
-      "orc_warrior": 72.763
-     },
      "closing": {
       "dps": 155.8,
       "error": 0.013,
@@ -3533,11 +3130,6 @@
         "hits": 0.283,
         "dps": 24.086
        }
-      },
-      "sources": {
-       "orc_captain": 55.804,
-       "orc_spearman": 24.086,
-       "orc_warrior": 75.909
       }
      }
     }
@@ -3582,14 +3174,10 @@
        "dps": 3.916
       }
      },
-     "sources": {
-      "orc_shaman": 3.916
-     },
      "closing": {
       "dps": 0.0,
       "error": 0.0,
-      "kinds": {},
-      "sources": {}
+      "kinds": {}
      }
     }
    ],
@@ -3634,9 +3222,6 @@
        "dps": 19.258
       }
      },
-     "sources": {
-      "orc_spearman": 19.258
-     },
      "closing": {
       "dps": 19.527,
       "error": 0.023,
@@ -3645,9 +3230,6 @@
         "hits": 0.4,
         "dps": 19.527
        }
-      },
-      "sources": {
-       "orc_spearman": 19.527
       }
      }
     }
@@ -3693,9 +3275,6 @@
        "dps": 63.578
       }
      },
-     "sources": {
-      "orc_warrior": 63.578
-     },
      "closing": {
       "dps": 63.578,
       "error": 0.026,
@@ -3704,9 +3283,6 @@
         "hits": 0.867,
         "dps": 63.578
        }
-      },
-      "sources": {
-       "orc_warrior": 63.578
       }
      }
     }
@@ -3751,10 +3327,6 @@
        "dps": 79.58
       }
      },
-     "sources": {
-      "nymph": 20.043,
-      "orc_warrior": 59.537
-     },
      "closing": {
       "dps": 79.58,
       "error": 0.02,
@@ -3763,10 +3335,6 @@
         "hits": 1.192,
         "dps": 79.58
        }
-      },
-      "sources": {
-       "nymph": 20.043,
-       "orc_warrior": 59.537
       }
      }
     }
@@ -3811,9 +3379,6 @@
        "dps": 131.323
       }
      },
-     "sources": {
-      "orc_warrior": 131.323
-     },
      "closing": {
       "dps": 131.323,
       "error": 0.018,
@@ -3822,9 +3387,6 @@
         "hits": 1.733,
         "dps": 131.323
        }
-      },
-      "sources": {
-       "orc_warrior": 131.323
       }
      }
     }
@@ -3873,10 +3435,6 @@
        "dps": 4.124
       }
      },
-     "sources": {
-      "orc_shaman": 4.124,
-      "orc_warrior": 138.047
-     },
      "closing": {
       "dps": 142.171,
       "error": 0.02,
@@ -3889,10 +3447,6 @@
         "hits": 0.3,
         "dps": 4.124
        }
-      },
-      "sources": {
-       "orc_shaman": 4.124,
-       "orc_warrior": 138.047
       }
      }
     }
@@ -3937,9 +3491,6 @@
        "dps": 113.628
       }
      },
-     "sources": {
-      "orc_warrior": 113.628
-     },
      "closing": {
       "dps": 113.628,
       "error": 0.032,
@@ -3948,9 +3499,6 @@
         "hits": 1.642,
         "dps": 113.628
        }
-      },
-      "sources": {
-       "orc_warrior": 113.628
       }
      }
     }
@@ -4000,9 +3548,6 @@
        "dps": 3.464
       }
      },
-     "sources": {
-      "rat": 12.062
-     },
      "closing": {
       "dps": 10.444,
       "error": 0.035,
@@ -4015,9 +3560,6 @@
         "hits": 0.3,
         "dps": 2.993
        }
-      },
-      "sources": {
-       "rat": 10.444
       }
      }
     }
@@ -4066,9 +3608,6 @@
        "dps": 12.812
       }
      },
-     "sources": {
-      "rat": 66.381
-     },
      "closing": {
       "dps": 53.187,
       "error": 0.013,
@@ -4081,9 +3620,6 @@
         "hits": 0.808,
         "dps": 10.257
        }
-      },
-      "sources": {
-       "rat": 53.187
       }
      }
     }
@@ -4132,9 +3668,6 @@
        "dps": 13.489
       }
      },
-     "sources": {
-      "rat": 93.489
-     },
      "closing": {
       "dps": 93.489,
       "error": 0.018,
@@ -4147,9 +3680,6 @@
         "hits": 0.917,
         "dps": 13.489
        }
-      },
-      "sources": {
-       "rat": 93.489
       }
      }
     }
@@ -4195,9 +3725,6 @@
        "dps": 40.152
       }
      },
-     "sources": {
-      "rattlesnake": 40.152
-     },
      "closing": {
       "dps": 35.314,
       "error": 0.038,
@@ -4206,9 +3733,6 @@
         "hits": 0.467,
         "dps": 35.314
        }
-      },
-      "sources": {
-       "rattlesnake": 35.314
       }
      }
     }
@@ -4253,9 +3777,6 @@
        "dps": 80.944
       }
      },
-     "sources": {
-      "rattlesnake": 80.944
-     },
      "closing": {
       "dps": 73.617,
       "error": 0.032,
@@ -4264,9 +3785,6 @@
         "hits": 0.933,
         "dps": 73.617
        }
-      },
-      "sources": {
-       "rattlesnake": 73.617
       }
      }
     }
@@ -4315,9 +3833,6 @@
        "dps": 6.574
       }
      },
-     "sources": {
-      "sewer_rat": 23.043
-     },
      "closing": {
       "dps": 19.859,
       "error": 0.036,
@@ -4330,9 +3845,6 @@
         "hits": 0.3,
         "dps": 5.671
        }
-      },
-      "sources": {
-       "sewer_rat": 19.859
       }
      }
     }
@@ -4381,9 +3893,6 @@
        "dps": 24.014
       }
      },
-     "sources": {
-      "sewer_rat": 125.586
-     },
      "closing": {
       "dps": 100.801,
       "error": 0.013,
@@ -4396,9 +3905,6 @@
         "hits": 0.808,
         "dps": 19.274
        }
-      },
-      "sources": {
-       "sewer_rat": 100.801
       }
      }
     }
@@ -4447,9 +3953,6 @@
        "dps": 24.949
       }
      },
-     "sources": {
-      "sewer_rat": 176.864
-     },
      "closing": {
       "dps": 176.864,
       "error": 0.016,
@@ -4462,9 +3965,6 @@
         "hits": 0.917,
         "dps": 24.949
        }
-      },
-      "sources": {
-       "sewer_rat": 176.864
       }
      }
     }
@@ -4510,9 +4010,6 @@
        "dps": 3.947
       }
      },
-     "sources": {
-      "sewer_tentacle": 3.947
-     },
      "closing": {
       "dps": 59.86,
       "error": 0.012,
@@ -4521,9 +4018,6 @@
         "hits": 0.567,
         "dps": 59.86
        }
-      },
-      "sources": {
-       "sewer_tentacle": 59.86
       }
      }
     }
@@ -4569,9 +4063,6 @@
        "dps": 12.855
       }
      },
-     "sources": {
-      "skeleton_crossbow": 12.855
-     },
      "closing": {
       "dps": 12.855,
       "error": 0.034,
@@ -4580,9 +4071,6 @@
         "hits": 0.3,
         "dps": 12.855
        }
-      },
-      "sources": {
-       "skeleton_crossbow": 12.855
       }
      }
     }
@@ -4631,10 +4119,6 @@
        "dps": 9.431
       }
      },
-     "sources": {
-      "skeleton_mage": 9.431,
-      "skeleton_summoned": 26.082
-     },
      "closing": {
       "dps": 33.16,
       "error": 0.03,
@@ -4647,10 +4131,6 @@
         "hits": 0.267,
         "dps": 8.345
        }
-      },
-      "sources": {
-       "skeleton_mage": 8.345,
-       "skeleton_summoned": 24.815
       }
      }
     }
@@ -4695,9 +4175,6 @@
        "dps": 12.976
       }
      },
-     "sources": {
-      "skeleton_minion": 12.976
-     },
      "closing": {
       "dps": 12.976,
       "error": 0.036,
@@ -4706,9 +4183,6 @@
         "hits": 0.5,
         "dps": 12.976
        }
-      },
-      "sources": {
-       "skeleton_minion": 12.976
       }
      }
     }
@@ -4753,9 +4227,6 @@
        "dps": 26.051
       }
      },
-     "sources": {
-      "skeleton_minion": 26.051
-     },
      "closing": {
       "dps": 26.051,
       "error": 0.037,
@@ -4764,9 +4235,6 @@
         "hits": 1.0,
         "dps": 26.051
        }
-      },
-      "sources": {
-       "skeleton_minion": 26.051
       }
      }
     }
@@ -4812,9 +4280,6 @@
        "dps": 18.528
       }
      },
-     "sources": {
-      "skeleton_warrior": 18.528
-     },
      "closing": {
       "dps": 18.528,
       "error": 0.051,
@@ -4823,9 +4288,6 @@
         "hits": 0.433,
         "dps": 18.528
        }
-      },
-      "sources": {
-       "skeleton_warrior": 18.528
       }
      }
     }
@@ -4870,10 +4332,6 @@
        "dps": 32.052
       }
      },
-     "sources": {
-      "skeleton_minion": 13.525,
-      "skeleton_warrior": 18.528
-     },
      "closing": {
       "dps": 32.052,
       "error": 0.045,
@@ -4882,10 +4340,6 @@
         "hits": 0.933,
         "dps": 32.052
        }
-      },
-      "sources": {
-       "skeleton_minion": 13.525,
-       "skeleton_warrior": 18.528
       }
      }
     }
@@ -4934,12 +4388,6 @@
        "dps": 9.666
       }
      },
-     "sources": {
-      "skeleton_mage": 9.666,
-      "skeleton_minion": 19.921,
-      "skeleton_summoned": 18.539,
-      "skeleton_warrior": 39.256
-     },
      "closing": {
       "dps": 83.771,
       "error": 0.039,
@@ -4952,12 +4400,6 @@
         "hits": 0.3,
         "dps": 9.68
        }
-      },
-      "sources": {
-       "skeleton_mage": 9.68,
-       "skeleton_minion": 18.317,
-       "skeleton_summoned": 19.086,
-       "skeleton_warrior": 36.689
       }
      }
     }
@@ -5007,9 +4449,6 @@
        "dps": 17.2
       }
      },
-     "sources": {
-      "snake": 50.539
-     },
      "closing": {
       "dps": 45.314,
       "error": 0.041,
@@ -5022,9 +4461,6 @@
         "hits": 0.842,
         "dps": 16.092
        }
-      },
-      "sources": {
-       "snake": 45.314
       }
      }
     }
@@ -5073,9 +4509,6 @@
        "dps": 22.089
       }
      },
-     "sources": {
-      "snake": 89.068
-     },
      "closing": {
       "dps": 83.267,
       "error": 0.034,
@@ -5088,9 +4521,6 @@
         "hits": 0.975,
         "dps": 21.986
        }
-      },
-      "sources": {
-       "snake": 83.267
       }
      }
     }
@@ -5135,9 +4565,6 @@
        "dps": 39.499
       }
      },
-     "sources": {
-      "soldier_ant": 39.499
-     },
      "closing": {
       "dps": 39.499,
       "error": 0.035,
@@ -5146,9 +4573,6 @@
         "hits": 0.533,
         "dps": 39.499
        }
-      },
-      "sources": {
-       "soldier_ant": 39.499
       }
      }
     }
@@ -5193,9 +4617,6 @@
        "dps": 90.075
       }
      },
-     "sources": {
-      "soldier_ant": 90.075
-     },
      "closing": {
       "dps": 90.075,
       "error": 0.037,
@@ -5204,9 +4625,6 @@
         "hits": 1.067,
         "dps": 90.075
        }
-      },
-      "sources": {
-       "soldier_ant": 90.075
       }
      }
     }
@@ -5256,9 +4674,6 @@
        "dps": 3.419
       }
      },
-     "sources": {
-      "spiderling": 12.844
-     },
      "closing": {
       "dps": 11.134,
       "error": 0.038,
@@ -5271,9 +4686,6 @@
         "hits": 0.342,
         "dps": 2.992
        }
-      },
-      "sources": {
-       "spiderling": 11.134
       }
      }
     }
@@ -5322,9 +4734,6 @@
        "dps": 11.975
       }
      },
-     "sources": {
-      "spiderling": 79.72
-     },
      "closing": {
       "dps": 57.601,
       "error": 0.015,
@@ -5337,9 +4746,6 @@
         "hits": 0.883,
         "dps": 9.649
        }
-      },
-      "sources": {
-       "spiderling": 57.601
       }
      }
     }
@@ -5388,9 +4794,6 @@
        "dps": 12.768
       }
      },
-     "sources": {
-      "spiderling": 104.96
-     },
      "closing": {
       "dps": 99.258,
       "error": 0.011,
@@ -5403,9 +4806,6 @@
         "hits": 0.967,
         "dps": 12.261
        }
-      },
-      "sources": {
-       "spiderling": 99.258
       }
      }
     }
@@ -5451,9 +4851,6 @@
        "dps": 55.582
       }
      },
-     "sources": {
-      "stone_golem": 55.582
-     },
      "closing": {
       "dps": 65.312,
       "error": 0.03,
@@ -5462,9 +4859,6 @@
         "hits": 0.483,
         "dps": 65.312
        }
-      },
-      "sources": {
-       "stone_golem": 65.312
       }
      }
     },
@@ -5478,9 +4872,6 @@
        "dps": 55.058
       }
      },
-     "sources": {
-      "stone_golem": 55.058
-     },
      "closing": {
       "dps": 65.518,
       "error": 0.025,
@@ -5489,9 +4880,6 @@
         "hits": 0.467,
         "dps": 65.518
        }
-      },
-      "sources": {
-       "stone_golem": 65.518
       }
      }
     }
@@ -5537,9 +4925,6 @@
        "dps": 53.123
       }
      },
-     "sources": {
-      "succubus": 53.123
-     },
      "closing": {
       "dps": 53.123,
       "error": 0.051,
@@ -5548,9 +4933,6 @@
         "hits": 0.433,
         "dps": 53.123
        }
-      },
-      "sources": {
-       "succubus": 53.123
       }
      }
     }
@@ -5595,9 +4977,6 @@
        "dps": 107.325
       }
      },
-     "sources": {
-      "succubus": 107.325
-     },
      "closing": {
       "dps": 107.325,
       "error": 0.05,
@@ -5606,9 +4985,6 @@
         "hits": 0.867,
         "dps": 107.325
        }
-      },
-      "sources": {
-       "succubus": 107.325
       }
      }
     }
@@ -5654,9 +5030,6 @@
        "dps": 54.752
       }
      },
-     "sources": {
-      "troll": 54.752
-     },
      "closing": {
       "dps": 54.752,
       "error": 0.046,
@@ -5665,9 +5038,6 @@
         "hits": 0.4,
         "dps": 54.752
        }
-      },
-      "sources": {
-       "troll": 54.752
       }
      }
     }
@@ -5712,10 +5082,6 @@
        "dps": 110.074
       }
      },
-     "sources": {
-      "giant_bat": 55.322,
-      "troll": 54.752
-     },
      "closing": {
       "dps": 106.919,
       "error": 0.009,
@@ -5724,10 +5090,6 @@
         "hits": 1.333,
         "dps": 106.919
        }
-      },
-      "sources": {
-       "giant_bat": 52.166,
-       "troll": 54.752
       }
      }
     }
@@ -5772,9 +5134,6 @@
        "dps": 138.402
       }
      },
-     "sources": {
-      "troll": 138.402
-     },
      "closing": {
       "dps": 138.402,
       "error": 0.051,
@@ -5783,9 +5142,6 @@
         "hits": 0.8,
         "dps": 138.402
        }
-      },
-      "sources": {
-       "troll": 138.402
       }
      }
     }
@@ -5835,10 +5191,6 @@
        "dps": 92.744
       }
      },
-     "sources": {
-      "bat_summoned": 92.744,
-      "vampire_overlord": 62.405
-     },
      "closing": {
       "dps": 142.835,
       "error": 0.012,
@@ -5851,10 +5203,6 @@
         "hits": 1.492,
         "dps": 82.327
        }
-      },
-      "sources": {
-       "bat_summoned": 82.327,
-       "vampire_overlord": 60.508
       }
      }
     },
@@ -5872,10 +5220,6 @@
        "dps": 92.284
       }
      },
-     "sources": {
-      "bat_summoned": 92.284,
-      "vampire_overlord": 62.008
-     },
      "closing": {
       "dps": 142.214,
       "error": 0.022,
@@ -5888,10 +5232,6 @@
         "hits": 1.492,
         "dps": 96.41
        }
-      },
-      "sources": {
-       "bat_summoned": 77.315,
-       "vampire_overlord": 64.899
       }
      }
     }
@@ -5937,9 +5277,6 @@
        "dps": 33.915
       }
      },
-     "sources": {
-      "vigil_eye": 33.915
-     },
      "closing": {
       "dps": 33.915,
       "error": 0.035,
@@ -5948,9 +5285,6 @@
         "hits": 0.3,
         "dps": 33.915
        }
-      },
-      "sources": {
-       "vigil_eye": 33.915
       }
      }
     }
@@ -5996,9 +5330,6 @@
        "dps": 92.996
       }
      },
-     "sources": {
-      "werewolf": 92.996
-     },
      "closing": {
       "dps": 91.146,
       "error": 0.032,
@@ -6007,9 +5338,6 @@
         "hits": 0.5,
         "dps": 91.146
        }
-      },
-      "sources": {
-       "werewolf": 91.146
       }
      }
     }
@@ -6055,9 +5383,6 @@
        "dps": 49.055
       }
      },
-     "sources": {
-      "wraith": 49.055
-     },
      "closing": {
       "dps": 49.055,
       "error": 0.051,
@@ -6066,9 +5391,6 @@
         "hits": 0.433,
         "dps": 49.055
        }
-      },
-      "sources": {
-       "wraith": 49.055
       }
      }
     }
@@ -6113,9 +5435,6 @@
        "dps": 99.103
       }
      },
-     "sources": {
-      "wraith": 99.103
-     },
      "closing": {
       "dps": 99.103,
       "error": 0.05,
@@ -6124,9 +5443,6 @@
         "hits": 0.867,
         "dps": 99.103
        }
-      },
-      "sources": {
-       "wraith": 99.103
       }
      }
     }
@@ -6171,9 +5487,6 @@
        "dps": 26.084
       }
      },
-     "sources": {
-      "zombie_walker": 26.084
-     },
      "closing": {
       "dps": 26.084,
       "error": 0.015,
@@ -6182,9 +5495,6 @@
         "hits": 0.4,
         "dps": 26.084
        }
-      },
-      "sources": {
-       "zombie_walker": 26.084
       }
      }
     }
@@ -6229,9 +5539,6 @@
        "dps": 91.243
       }
      },
-     "sources": {
-      "zombie_walker": 91.243
-     },
      "closing": {
       "dps": 91.243,
       "error": 0.013,
@@ -6240,9 +5547,6 @@
         "hits": 1.167,
         "dps": 91.243
        }
-      },
-      "sources": {
-       "zombie_walker": 91.243
       }
      }
     }
@@ -6287,9 +5591,6 @@
        "dps": 83.684
       }
      },
-     "sources": {
-      "zombie_walker": 83.684
-     },
      "closing": {
       "dps": 83.684,
       "error": 0.01,
@@ -6298,9 +5599,6 @@
         "hits": 1.267,
         "dps": 83.684
        }
-      },
-      "sources": {
-       "zombie_walker": 83.684
       }
      }
     }
@@ -6345,9 +5643,6 @@
        "dps": 83.543
       }
      },
-     "sources": {
-      "zombie_walker": 83.543
-     },
      "closing": {
       "dps": 83.543,
       "error": 0.011,
@@ -6356,9 +5651,6 @@
         "hits": 1.267,
         "dps": 83.543
        }
-      },
-      "sources": {
-       "zombie_walker": 83.543
       }
      }
     }

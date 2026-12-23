@@ -86,6 +86,7 @@ public partial class AmbushComponent : Node
 			(_bodyLayer, _hurtBoxLayer) = (Actor.CollisionLayer, Actor.HurtBoxComponent.CollisionLayer);
 			Actor.CollisionLayer = Actor.HurtBoxComponent.CollisionLayer = 0;
 			Model.Visible = false;
+			if (AnimationTree != null) AnimationTree.Active = false;
 			return;
 		}
 		// Deferred: the actor is still readying its children, and the disguise must not join the monster's x-ray.

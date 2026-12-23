@@ -6,10 +6,11 @@
 [node name="ZombieWalkerBuried" node_paths=PackedStringArray("AmbushComponent") instance=ExtResource("base")]
 AmbushComponent = NodePath("AmbushComponent")
 
-[node name="AmbushComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Model")]
+[node name="AmbushComponent" type="Node" parent="." node_paths=PackedStringArray("Actor", "Model", "AnimationTree")]
 script = ExtResource("ambush")
 Actor = NodePath("..")
 Model = NodePath("../Pivot/Model")
+AnimationTree = NodePath("../EnemyBehaviorComponent/AnimationTree")
 Buried = true
 WakeRadius = 2.6
 WakeDelay = 0.0

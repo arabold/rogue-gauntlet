@@ -81,10 +81,8 @@ def parties() -> dict[str, dict]:
     catalog = R.load(C.ENCOUNTER_CATALOG)
     for ref in catalog.get(catalog.main, "Packs", []):
         pf, ps = catalog.follow(ref)
-        buried = pf.get(ps, "BuriedScene")
-        # `grave_prices` writes the worth of a pack with buried members.
-        add(pf.get(ps, "Id"), C._party(pf.get(ps, "Members", [])), None if buried else pf.path)
-        if buried and (awake := _awake(pf, ps)):
+        add(pf.get(ps, "Id"), C._party(pf.get(ps, "Members", [])), pf.path)
+        if pf.get(ps, "BuriedScene") and (awake := _awake(pf, ps)):
             add(f"{pf.get(ps, 'Id')}, above ground", awake)
     for realm in range(1, len(W.realms()) + 1):
         if scene := W.gatekeeper_scene(realm):
@@ -98,29 +96,32 @@ def _key(scenes: list[str]) -> str:
 
 def _awake(pack, section) -> list[str]:
     """The members of a pack with a `BuriedScene` that stand in its room, escorts included: all but the ones it inherits."""
-    variant = R.load(pack.get(section, "BuriedScene"))
-    base = variant.ext_path(re.search(r'ExtResource\("([^"]+)"\)', variant.root.attrs["instance"]).group(1))
+    base = R.to_res(C._inheritance(pack.get(section, "BuriedScene"))[1].path)
     return C._party([member for member in pack.get(section, "Members", []) if member != base])
 
 
-def grave_prices() -> dict[Path, dict]:
+def _priced(depth: float, cost: float) -> dict:
+    """A price by its `cost` in standard fights at `depth`, with the threat `level` that `ThreatProfile.Cost` turns back into it."""
+    return dict(depth=depth, cost=cost, level=depth + math.log(cost) / math.log(M.cost_growth()))
+
+
+def owner_prices(known: dict[str, dict]) -> dict[Path, dict | None]:
     """
-    What each pack with buried members is worth, by its file: those above ground in full, and what the buried ones add to
-    the whole pack's fight times `params.BURIED_SHARE`.
+    What each monster and pack is worth by the file that holds its threat level, from the party `prices` in `known`; None
+    when a party behind it is missing there. A pack with buried members is worth those above ground in full, and what the
+    buried ones add to the whole pack's fight times `params.BURIED_SHARE`.
     """
-    known, growth, found = prices(), M.cost_growth(), {}
-    catalog = R.load(C.ENCOUNTER_CATALOG)
-    for ref in catalog.get(catalog.main, "Packs", []):
-        pf, ps = catalog.follow(ref)
-        if not pf.get(ps, "BuriedScene"):
-            continue
-        whole, awake = C._party(pf.get(ps, "Members", [])), _awake(pf, ps)
-        if any(party and _key(party) not in known for party in (whole, awake)):
-            continue
-        depth = balance_depth(whole)
-        full, above = (growth ** (known[_key(party)]["level"] - depth) if party else 0 for party in (whole, awake))
-        cost = above + P.BURIED_SHARE * (full - above)
-        found[pf.path] = dict(size=len(whole), depth=depth, cost=cost, level=depth + math.log(cost) / math.log(growth))
+    found = {}
+    for key, party in parties().items():
+        for owner in party["owners"]:
+            pack = R.load(owner)
+            whole, awake = known.get(key), None
+            if whole and pack.get(pack.main, "BuriedScene"):
+                standing, depth = _awake(pack, pack.main), whole["depth"]
+                awake = known.get(_key(standing)) if standing else dict(depth=depth, cost=0)
+                above = awake and awake["cost"] * M.cost_growth() ** (awake["depth"] - depth)
+                whole = awake and _priced(depth, above + P.BURIED_SHARE * (whole["cost"] - above))
+            found[owner] = whole and dict(whole, size=len(party["scenes"]))
     return found
 
 
@@ -230,16 +231,13 @@ def _spread(values: list[float]) -> float:
 def _pressure(runs: list[dict]) -> dict:
     rates = [run["Damage"] / run["Seconds"] for run in runs]
     seconds = sum(run["Seconds"] for run in runs)
-    kinds, sources = defaultdict(lambda: [0.0, 0.0]), defaultdict(float)
+    kinds = defaultdict(lambda: [0.0, 0.0])
     for run in runs:
         for kind, (hits, damage) in run["Kinds"].items():
             kinds[kind][0] += hits / seconds
             kinds[kind][1] += damage / seconds
-        for source, damage in run["Sources"].items():
-            sources[Path(source).stem] += damage / seconds
     return dict(dps=round(statistics.fmean(rates), 3), error=round(_spread(rates), 3),
-                kinds={k: dict(hits=round(h, 3), dps=round(d, 3)) for k, (h, d) in sorted(kinds.items())},
-                sources={k: round(d, 3) for k, d in sorted(sources.items())})
+                kinds={k: dict(hits=round(h, 3), dps=round(d, 3)) for k, (h, d) in sorted(kinds.items())})
 
 
 def _fight(speed: float, runs: list[dict]) -> dict:
@@ -257,6 +255,23 @@ def _summary(party: dict, runs: list[dict], seeds: int) -> dict:
                 fights=[_fight(speed, group) for speed, group in zip(SPEEDS, groups[2 * len(shares):])])
 
 
+def play_all(trials: list[dict]) -> tuple[list[dict | None], list[str]]:
+    """Plays `trials` over several engines at once: their results in order, None for those of an engine that failed, and the failures."""
+    # Dealt out in turn, so each engine gets a like share of the long fights.
+    engines = -(-len(trials) // BATCH)
+    batches = [range(i, len(trials), engines) for i in range(engines)]
+    runs: list[dict | None] = [None] * len(trials)
+    errors = []
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        for batch, future in [(batch, pool.submit(_play, [trials[i] for i in batch])) for batch in batches]:
+            try:
+                for i, result in zip(batch, future.result(), strict=True):
+                    runs[i] = result
+            except (RuntimeError, subprocess.TimeoutExpired) as error:
+                errors.append(str(error))
+    return runs, errors
+
+
 def measure(match: list[str] | None = None, everything: bool = False, seeds: int = SEEDS) -> list[str]:
     """Measures the parties that changed (or `everything`), those matching `match` only, and saves them; returns their keys."""
     known, measured = parties(), load()
@@ -264,19 +279,7 @@ def measure(match: list[str] | None = None, everything: bool = False, seeds: int
     if match:
         keys = [k for k in keys if any(m in k or m in " ".join(known[k]["names"]) for m in match)]
     trials = [(key, trial) for key in keys for trial in _trials(known[key]["scenes"], seeds)]
-    # Dealt out in turn, so each engine gets a like share of the long fights.
-    engines = max(1, -(-len(trials) // BATCH))
-    batches = [list(range(i, len(trials), engines)) for i in range(engines)] if trials else []
-    runs: list[dict | None] = [None] * len(trials)
-    errors = []
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        played = [(batch, pool.submit(_play, [trials[i][1] for i in batch])) for batch in batches]
-        for batch, future in played:
-            try:
-                for i, result in zip(batch, future.result(), strict=True):
-                    runs[i] = result
-            except (RuntimeError, subprocess.TimeoutExpired) as error:
-                errors.append(str(error))
+    runs, errors = play_all([trial for _, trial in trials])
     by_party = defaultdict(list)
     for (key, _), run in zip(trials, runs):
         by_party[key].append(run)
@@ -314,5 +317,5 @@ def prices() -> dict[str, dict]:
     for key, shares in taken.items():
         depth = balance_depth(known[key]["scenes"])
         cost = max(MINIMUM_COST, statistics.fmean(share / usual for share, usual in zip(shares, typical)))
-        found[key] = dict(depth=depth, shares=shares, cost=cost, level=depth + math.log(cost) / math.log(M.cost_growth()))
+        found[key] = dict(_priced(depth, cost), shares=shares)
     return found

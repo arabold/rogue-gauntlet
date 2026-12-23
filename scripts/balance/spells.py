@@ -288,10 +288,6 @@ class Spell:
             worth += e.chance * e.hit_share * self.scale(level) * self.seconds(e, level, n, radius)
         return P.MAGIC["burn"] * worth
 
-    def lit(self, level: int) -> float:
-        """The burn one contact lights on one monster, in focus hits, at its chance: what the simulator deals per cast."""
-        return sum(e.chance * e.hit_share * self.scale(level) * self.dose(e, level) for e in self.of("burn"))
-
     def held(self, level: int, n: float, archetype: str = "standard", sure: float = 1.0, power_scale: float = 1.0,
              precomputed_breaks: float = None) -> float:
         """

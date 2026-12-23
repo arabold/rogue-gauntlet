@@ -23,6 +23,9 @@ public partial class CombatTraceRecorder : Node
 	private readonly Queue<string> _recent = new();
 	public string RecentRecordsJson => "[" + string.Join(",", _recent) + "]";
 
+	/// <summary>Asked once per run of the game: git takes a moment, and tests start a recorder for every arena.</summary>
+	private static string _commit;
+
 	public override void _Ready() => ProcessPhysicsPriority = CombatPhysics.Trace;
 
 	/// <summary>Begin a fresh capture after actors are initialized, before issuing scenario commands.</summary>
@@ -46,7 +49,7 @@ public partial class CombatTraceRecorder : Node
 		{
 			["seed"] = seed, ["physics_ticks_per_second"] = Engine.PhysicsTicksPerSecond,
 			["scene"] = scope.SceneFilePath, ["engine"] = Engine.GetVersionInfo()["string"].AsString(),
-			["commit"] = FindCommit(), ["save_version"] = SaveGame.CurrentVersion,
+			["commit"] = _commit ??= FindCommit(), ["save_version"] = SaveGame.CurrentVersion,
 		});
 	}
 

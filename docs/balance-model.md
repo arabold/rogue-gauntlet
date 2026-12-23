@@ -578,7 +578,7 @@ The formulas price a monster by its first attack, so they miss summons, further 
 without armor who never dodges or guards, and saves the results in
 [`threat_measurements.json`](../scripts/balance/threat_measurements.json):
 
-- **Pressure**: damage per second while nobody dies, by delivery and element and by the monster that dealt it, once for
+- **Pressure**: damage per second while nobody dies, by delivery and element, once for
   each health phase of a gatekeeper. It is measured with the hero standing still, and again walking up to the nearest
   monster: that keeps casters busy backing off, but draws out moves such as the winged Vampire Overlord's bite.
 - **Fights**: the damage a hero standing still takes until the party is dead, against a stand-in who strikes as the model's reference hero of

@@ -88,13 +88,12 @@ public class SewerTentacleTest
 			await TestFactories.AwaitPhysicsFrames(runner, 2);
 			var tentacle = level.FindChildren("*", "", true, false).OfType<EnemyBase>().FirstOrDefault(enemy => enemy.SceneFilePath == Tentacle);
 			if (tentacle == null) continue;
-			bool InWater() => floor.Rooms.Any(room => room.WaterTiles.Contains(floor.Map.WorldToTile(tentacle.GlobalPosition)))
-				|| floor.Map.IsBasin(floor.Map.WorldToTile(tentacle.GlobalPosition).X, floor.Map.WorldToTile(tentacle.GlobalPosition).Y);
+			bool InWater() => floor.IsWater(floor.Map.WorldToTile(tentacle.GlobalPosition));
 			Vector3 home = tentacle.GlobalPosition;
 			// A bank spot it can only reach by swimming.
 			var bank = Enumerable.Range(0, 72).Select(i => home + Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Tau / 24) * (6 + i / 24 * 1.5f))
-				.Where(spot => floor.IsReachable(spot) && Enumerable.Range(0, 8).Any(a => floor.Rooms.Any(room =>
-					room.WaterTiles.Contains(floor.Map.WorldToTile(spot + Vector3.Forward.Rotated(Vector3.Up, a * Mathf.Tau / 8) * 1.5f)))))
+				.Where(spot => floor.IsReachable(spot) && Enumerable.Range(0, 8).Any(a =>
+					floor.IsWater(floor.Map.WorldToTile(spot + Vector3.Forward.Rotated(Vector3.Up, a * Mathf.Tau / 8) * 1.5f))))
 				.Cast<Vector3?>().FirstOrDefault();
 			if (bank is not { } goal) continue;
 			foreach (var other in level.FindChildren("*", "", true, false).OfType<EnemyBase>().Where(enemy => enemy != tentacle)) other.QueueFree();

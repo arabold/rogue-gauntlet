@@ -36,7 +36,7 @@ public partial class HeroBot : Node
 	private readonly HeroBotSkill _skill;
 	private readonly Func<EnemyBase> _target;
 	private readonly Rect2 _bounds;
-	private readonly RandomNumberGenerator _random = new();
+	private readonly RandomNumberGenerator _random;
 	/// <summary>The attacks seen, each with when the player acts on it: never for one they miss.</summary>
 	private readonly Dictionary<AttackIdentity, double> _seen = [];
 	private double _clock, _swingAt, _stepBackUntil;
@@ -47,7 +47,7 @@ public partial class HeroBot : Node
 	public HeroBot(Player hero, HeroBotSkill skill, Func<EnemyBase> target, Rect2 bounds, ulong seed)
 	{
 		(_hero, _skill, _target, _bounds) = (hero, skill, target, bounds);
-		_random.Seed = GenerationRandom.DeriveSeed(seed, "debug.hero.bot");
+		_random = GenerationRandom.Create(seed, "debug.hero.bot");
 	}
 
 	public override void _Ready() => ProcessPhysicsPriority = CombatPhysics.Input;
@@ -146,7 +146,7 @@ public partial class HeroBot : Node
 	private float Reach(EnemyBase target)
 	{
 		MeleeAttackProfile contact = _hero.AttackController.ResolveMeleeContact(_hero.Inventory.EquippedWeapon, false);
-		return contact.Reach - contact.EngagementMargin + target.BodyRadius;
+		return contact.EngagementDistance + target.BodyRadius;
 	}
 
 	private void Steer(Vector3 direction) => _hero.InputComponent.InputDirection = direction;

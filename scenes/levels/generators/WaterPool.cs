@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using Godot;
 
 /// <summary>
@@ -11,15 +9,15 @@ public sealed class WaterPool
 {
 	private const float Half = Room.TileSize / 2f;
 	private readonly Dictionary<Vector2I, Rect2> _water = [];
-	private readonly MapData _map;
+	private Vector2I _here, _there, _next;
 
 	/// <summary>
-	/// Fills out from the tile at <paramref name="home"/> over every joined tile <paramref name="isWater"/> accepts, no
+	/// Fills out from the tile at <paramref name="home"/> over every joined water tile of <paramref name="floor"/>, no
 	/// farther than <paramref name="range"/> from it, so one monster does not hold a whole lake.
 	/// </summary>
-	public WaterPool(MapData map, Vector3 home, Func<Vector2I, bool> isWater, float range, float bankMargin)
+	public WaterPool(GeneratedFloor floor, Vector3 home, float range, float bankMargin)
 	{
-		_map = map;
+		var map = floor.Map;
 		var start = map.WorldToTile(home);
 		var tiles = new HashSet<Vector2I> { start };
 		var open = new Queue<Vector2I>(tiles);
@@ -27,7 +25,7 @@ public sealed class WaterPool
 			foreach (var offset in MapData.CardinalOffsets)
 			{
 				var next = tile + offset;
-				if (isWater(next) && ((Vector3)map.TileToWorld(next)).HorizontalDistanceTo(home) <= range && tiles.Add(next)) open.Enqueue(next);
+				if (floor.IsWater(next) && ((Vector3)map.TileToWorld(next)).HorizontalDistanceTo(home) <= range && tiles.Add(next)) open.Enqueue(next);
 			}
 		foreach (var tile in tiles)
 		{
@@ -40,17 +38,30 @@ public sealed class WaterPool
 		}
 	}
 
-	/// <summary>The spot in the water nearest to <paramref name="point"/>.</summary>
-	public Vector3 Nearest(Vector3 point) => Clamp(NearestTile(point), point);
-
-	/// <summary>Moves from <paramref name="from"/> toward <paramref name="goal"/>, both in the water, by at most <paramref name="distance"/>.</summary>
-	public Vector3 Swim(Vector3 from, Vector3 goal, float distance)
+	/// <summary>
+	/// Moves from <paramref name="from"/>, in the water, toward the spot in it nearest to <paramref name="point"/>, by at
+	/// most <paramref name="distance"/>.
+	/// </summary>
+	public Vector3 Swim(Vector3 from, Vector3 point, float distance)
 	{
-		Vector2I here = NearestTile(from), there = NearestTile(goal);
-		return from.MoveToward(here == there ? goal with { Y = from.Y } : Clamp(NextTile(here, there), goal) with { Y = from.Y }, distance);
+		Vector2I here = NearestTile(from), there = NearestTile(point);
+		// Called every tick while the tiles rarely change, so the way is searched only when they do.
+		if (here != there && (here, there) != (_here, _there)) (_here, _there, _next) = (here, there, NextTile(here, there));
+		Vector3 goal = Clamp(there, point);
+		return from.MoveToward((here == there ? goal : Clamp(_next, goal)) with { Y = from.Y }, distance);
 	}
 
-	private Vector2I NearestTile(Vector3 point) => _water.Keys.MinBy(tile => Clamp(tile, point).HorizontalDistanceTo(point));
+	private Vector2I NearestTile(Vector3 point)
+	{
+		Vector2I nearest = default;
+		float best = float.PositiveInfinity;
+		foreach (Vector2I tile in _water.Keys)
+		{
+			float distance = Clamp(tile, point).HorizontalDistanceTo(point);
+			if (distance < best) (best, nearest) = (distance, tile);
+		}
+		return nearest;
+	}
 
 	private Vector3 Clamp(Vector2I tile, Vector3 point)
 	{

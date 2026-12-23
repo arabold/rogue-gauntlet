@@ -100,6 +100,10 @@ public sealed class GeneratedFloor
 	/// <summary>Where arrivals step off each staircase; generated loot and props never land on them.</summary>
 	public IReadOnlyList<Vector3> StairLandings { get; internal set; } = [];
 
+	/// <summary>Whether <paramref name="tile"/> is water: a pool cut into a room, or a lake's open basin.</summary>
+	public bool IsWater(Vector2I tile) => _rooms.Any(room => room.WaterTiles.Contains(tile))
+		|| BasinKind == BasinKind.Lake && Map.IsWithinBounds(tile.X, tile.Y) && Map.IsBasin(tile.X, tile.Y);
+
 	internal void AddRoom(RoomRegion room)
 	{
 		RequireLive();

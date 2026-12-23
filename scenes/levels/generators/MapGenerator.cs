@@ -838,20 +838,17 @@ public partial class MapGenerator : Node3D
 		var anchor = site.Origin;
 		var members = new List<Vector3> { anchor };
 		var risers = new List<AmbushComponent>();
-		bool anchorTaken = false, buried = false;
+		bool anchorTaken = false, hasGraves = graves is { Count: > 0 };
 		for (int m = 0; m < pack.Members.Length; m++)
 		{
-			bool buries = pack.Buries(pack.Members[m]);
-			if (buries && graves is { Count: > 0 })
+			if (hasGraves && pack.Buries(pack.Members[m]))
 			{
-				var grave = graves.Dequeue();
+				// One standing among the graves would give the others away.
+				if (!graves.TryDequeue(out var grave)) continue;
 				spawnPoints.Add(grave.Origin);
 				AddEnemySpawnPoint(pack.BuriedScene, $"{id}:{m}", grave).Spawned += node => ((EnemyBase)node).AmbushComponent.JoinFormation(risers);
-				buried = true;
 				continue;
 			}
-			// One standing among the graves would give the others away.
-			if (buries && buried) continue;
 			var point = anchor;
 			if (!anchorTaken) anchorTaken = true;
 			else
@@ -1005,11 +1002,6 @@ public partial class MapGenerator : Node3D
 	private void PlaceWaterPacks(IEnumerable<(EncounterPack Pack, int Index)> packs, List<List<Transform3D>> pools, List<Vector3> spawnPoints)
 	{
 		var open = pools.ToList();
-		var water = Floor.Rooms.SelectMany(room => room.WaterTiles).ToHashSet();
-		if (CurrentProfile?.Basin?.SpawnWaterMonsters == true)
-			for (int x = 0; x < Map.Width; x++)
-			for (int z = 0; z < Map.Height; z++)
-				if (Map.IsBasin(x, z)) water.Add(new(x, z));
 		foreach (var (pack, p) in packs)
 		{
 			Transform3D spot = default;
@@ -1026,12 +1018,7 @@ public partial class MapGenerator : Node3D
 				continue;
 			}
 			spawnPoints.Add(spot.Origin);
-			var home = spot.Origin;
-			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot).Spawned += node =>
-			{
-				if (node.GetNodeOrNull<WaterLurkerComponent>("WaterLurkerComponent") is { } lurker)
-					lurker.SwimIn(new WaterPool(Map, home, tile => water.Contains(tile), lurker.RoamRange, lurker.BankMargin));
-			};
+			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
 		}
 	}
 

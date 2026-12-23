@@ -17,7 +17,7 @@ class BotTest(unittest.TestCase):
     def test_check_compares_only_monsters_people_met_often_enough(self):
         people = [attack("Rat", i < 6) for i in range(10)] + [attack("Ghoul", True)]
         fights = [dict(Monsters=[attack("Rat", True), attack("Rat", False), attack("Ghoul", False)])]
-        with mock.patch.object(B, "read", return_value=(people, [])), mock.patch.object(B, "play", return_value=fights):
+        with mock.patch.object(B, "read", return_value=people), mock.patch.object(B, "play", return_value=fights):
             (row,) = B.check([], 1)
         self.assertEqual((row[0], row[1], row[4], row[5]), ("Rat", 10, 2, 0.5))
         self.assertAlmostEqual(row[2], 0.4)

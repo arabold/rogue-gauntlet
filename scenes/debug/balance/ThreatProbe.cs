@@ -40,25 +40,22 @@ public partial class ThreatProbe : Node
 	private sealed record Trial(string[] Scenes, ulong Seed, bool Approach, float LeadHealth, float Warmup, float Seconds, float Hit, float HitInterval,
 		HeroBotSkill Bot = null, uint Depth = 1, string Trace = null);
 
-	/// <summary>What reached the hero: total damage, hits and damage by delivery and element, and damage by the monster that dealt it.</summary>
+	/// <summary>What reached the hero: total damage, and hits and damage by delivery and element.</summary>
 	private sealed class Tally
 	{
 		public double Seconds { get; set; }
 		public bool Killed { get; set; }
 		public double Damage { get; set; }
 		public Dictionary<string, double[]> Kinds { get; } = [];
-		public Dictionary<string, double> Sources { get; } = [];
 
 		public void Add(in CombatContactFeedback contact)
 		{
 			if (contact.Outcome != DamageOutcome.Damaged) return;
 			string kind = contact.Context.Element == DamageElement.None
 				? contact.Context.DeliveryKind.ToString() : $"{contact.Context.DeliveryKind}:{contact.Context.Element}";
-			string source = IsInstanceValid(contact.Context.OwnerNode) ? contact.Context.OwnerNode.SceneFilePath : "";
 			if (!Kinds.TryGetValue(kind, out double[] sum)) Kinds[kind] = sum = [0, 0];
 			sum[0]++;
 			sum[1] += contact.Damage;
-			Sources[source] = Sources.GetValueOrDefault(source) + contact.Damage;
 			Damage += contact.Damage;
 		}
 	}
