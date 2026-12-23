@@ -54,17 +54,18 @@ public partial class BuffAppearanceTest
 		AssertInt(Showing(troll.WorldEffects, "healing")).OverrideFailureMessage("pulses must stop with the buff").IsEqual(0);
 	}
 
-	[TestCase]
-	public async Task ReadingRageShowsItOnTheHero()
+	[TestCase("rage", "rage")]
+	[TestCase("protection", "arcane_ward")]
+	public async Task ReadingABuffScrollShowsItOnTheHero(string name, string effect)
 	{
 		var (runner, harness) = await TestFactories.LoadQuietHarness();
 		using var scope = runner;
 		var hero = harness.Player;
-		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>("res://scenes/items/scrolls/scroll_rage.tres"));
+		var scroll = (Scroll)ItemFactory.CopyDefinition(TestFactories.Load<Scroll>($"res://scenes/items/scrolls/scroll_{name}.tres"));
 		scroll.Set("PerformDuration", 0f);
 		hero.Inventory.TryAdd(scroll, 1);
 		AssertBool(hero.InventoryController.TryUse(hero.Inventory.Items.First(slot => slot?.Item == scroll)).Success).IsTrue();
-		await TestFactories.AwaitPhysicsUntil(runner, () => Showing(hero.WorldEffects, "rage") == 1, 2);
-		AssertInt(Showing(hero.WorldEffects, "rage")).IsEqual(1);
+		await TestFactories.AwaitPhysicsUntil(runner, () => Showing(hero.WorldEffects, effect) == 1, 2);
+		AssertInt(Showing(hero.WorldEffects, effect)).IsEqual(1);
 	}
 }
