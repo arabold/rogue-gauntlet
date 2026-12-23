@@ -904,7 +904,11 @@ public partial class MapGenerator : Node3D
 			}
 			spawnPoints.Add(spot.Origin);
 			if (disguised) AddAmbushSpawnPoint(scene, id, spot, formation);
-			else AddEnemySpawnPoint(scene, id, spot);
+			else
+			{
+				var spawn = AddEnemySpawnPoint(scene, id, spot);
+				if (lurks) GiveLurkSites(spawn, pool);
+			}
 		}
 
 		Transform3D? InPool() => TryPickSpawn(pool, bank => bank.Origin, spawnPoints, out var bank) ? bank : null;
@@ -1007,6 +1011,8 @@ public partial class MapGenerator : Node3D
 
 	/// <summary>How far inside a pool a water monster lurks from the bank it faces.</summary>
 	internal const float WaterSiteInset = .9f;
+	/// <summary>How far along the bank from its site a diving lurker may also come up, still inside the site's tile.</summary>
+	private const float LurkSpread = 1.1f;
 
 	private void AddWaterSitesForTile(Vector2I tile, HashSet<Vector2I> hidden, Func<int, int, bool> isBank, List<Transform3D> sites)
 	{
@@ -1041,6 +1047,16 @@ public partial class MapGenerator : Node3D
 		return pools;
 	}
 
+	/// <summary>Lets a lurker that dives come up anywhere along the banks of its own water.</summary>
+	private static void GiveLurkSites(SpawnPoint spawn, List<Transform3D> pool)
+	{
+		Transform3D[] sites = [.. pool.SelectMany(site => new[] { -LurkSpread, 0, LurkSpread }.Select(side => site.TranslatedLocal(Vector3.Right * side)))];
+		spawn.Spawned += node =>
+		{
+			if (node is EnemyBase { AmbushComponent: { } ambush }) ambush.LurkSites = sites;
+		};
+	}
+
 	/// <summary>Puts each water pack in a pool of its own, at a bank spot spaced from the packs already placed.</summary>
 	private void PlaceWaterPacks(IEnumerable<(EncounterPack Pack, int Index)> packs, List<List<Transform3D>> pools, List<Vector3> spawnPoints)
 	{
@@ -1048,10 +1064,11 @@ public partial class MapGenerator : Node3D
 		foreach (var (pack, p) in packs)
 		{
 			Transform3D spot = default;
+			List<Transform3D> pool = null;
 			bool placed = false;
 			while (!placed && open.Count > 0)
 			{
-				var pool = open[_random.Encounters.RandiRange(0, open.Count - 1)];
+				pool = open[_random.Encounters.RandiRange(0, open.Count - 1)];
 				open.Remove(pool);
 				placed = TryPickSpawn(pool, site => site.Origin, spawnPoints, out spot);
 			}
@@ -1061,7 +1078,8 @@ public partial class MapGenerator : Node3D
 				continue;
 			}
 			spawnPoints.Add(spot.Origin);
-			AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
+			var spawn = AddEnemySpawnPoint(pack.Members[0], $"depth:{DungeonDepth}:pack:{p}:0", spot);
+			GiveLurkSites(spawn, pool);
 		}
 	}
 

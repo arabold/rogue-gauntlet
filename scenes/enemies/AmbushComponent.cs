@@ -13,7 +13,9 @@ using Godot;
 /// <see cref="Buried"/>, out of sight and out of reach, and digs itself out. Using the disguise, coming within
 /// <see cref="WakeRadius"/> in its sight for <see cref="WakeDelay"/>, or hitting it wakes it: it drops any disguise,
 /// plays its <see cref="WakeClip"/> and goes for the hero. The chest mimic waits disguised; the snake lies coiled and
-/// strikes at a hero who comes close, and a zombie waits beside its grave.
+/// strikes at a hero who comes close, and a zombie waits beside its grave. A monster that can go back into hiding, such
+/// as the tentacle, sinks away where it is (<see cref="LieLow"/>) or starts over from another of its
+/// <see cref="LurkSites"/> (<see cref="MonsterDiveAction"/>).
 /// </summary>
 [GlobalClass]
 public partial class AmbushComponent : Node
@@ -21,6 +23,11 @@ public partial class AmbushComponent : Node
 	private static readonly StringName PlayerGroup = "player";
 	// How often a waiting monster looks for the hero; well under any wake delay, and cheaper than every tick.
 	private const float ScanInterval = .15f;
+	// Shortest way to a new hiding spot: time for the nameplate to fade where the monster vanished
+	// instead of pointing to the new one.
+	private const float HideFade = .5f;
+	// It watches along the line its blows take, so a railing it can strike across does not hide the hero.
+	private static readonly Vector3 SightLine = Vector3.Up * MeleeAttackProfile.BlockingHeight;
 
 	[Export] public EnemyBase Actor { get; set; }
 	/// <summary>The monster's own model, hidden while a disguise stands in for it.</summary>
@@ -51,9 +58,19 @@ public partial class AmbushComponent : Node
 	/// <summary>Whether something gave it away; its wake clip may still be playing.</summary>
 	public bool IsAwake => State != AmbushState.Waiting;
 
+	/// <summary>
+	/// Where the monster may lie in wait, each facing the way it watches; the floor hands a water monster the banks of its
+	/// own pool. Empty for one that only ever waits where it spawned.
+	/// </summary>
+	public IReadOnlyList<Transform3D> LurkSites { get; set; } = [];
+	/// <summary>On its unseen way to another site; it stays where it vanished until it gets there.</summary>
+	public bool IsTravelling => !_travel.IsReady;
+	/// <summary>Seconds since its own behavior took over; 0 while dormant.</summary>
+	public double HuntingSeconds => IsDormant ? 0 : FrameClock.Seconds - _huntingSince;
+
 	[Signal] public delegate void WokeEventHandler();
-	/// <summary>It went back to lying in wait (<see cref="LieLow"/>).</summary>
-	[Signal] public delegate void LaidLowEventHandler();
+	/// <summary>It went back into hiding after it had woken (<see cref="LieLow"/>, <see cref="Hide"/>).</summary>
+	[Signal] public delegate void HidEventHandler();
 
 	/// <summary>Only guards placed together share the first sighting or hit, even across successive packs in one room.</summary>
 	internal void JoinFormation(List<AmbushComponent> guards)
@@ -70,7 +87,11 @@ public partial class AmbushComponent : Node
 
 	private Node3D _disguise;
 	private float _near;
-	private float _scan;
+	private Transform3D _site;
+	private Cooldown _travel;
+	private Cooldown _patience;
+	private double _huntingSince;
+	private Cooldown _scan;
 
 	public override void _Ready()
 	{
@@ -91,11 +112,40 @@ public partial class AmbushComponent : Node
 		}
 		// Deferred: the actor is still readying its children, and the disguise must not join the monster's x-ray.
 		if (Disguise != null) Callable.From(PutOnDisguise).CallDeferred();
-		else if (!string.IsNullOrEmpty(DormantClip) && AnimationPlayer?.HasAnimation(DormantClip) == true)
-		{
-			if (AnimationTree != null) AnimationTree.Active = false;
-			AnimationPlayer.Play(DormantClip);
-		}
+		else Rest();
+	}
+
+	/// <summary>Holds the dormant clip, if there is one, in place of the monster's ordinary animation.</summary>
+	private void Rest()
+	{
+		if (string.IsNullOrEmpty(DormantClip) || AnimationPlayer?.HasAnimation(DormantClip) != true) return;
+		if (AnimationTree != null) AnimationTree.Active = false;
+		AnimationPlayer.Play(DormantClip);
+	}
+
+	/// <summary>
+	/// Sends an awake monster back into hiding at <paramref name="site"/>. For <paramref name="travel"/> seconds it is on
+	/// its way: nothing wakes it, no <see cref="Tell"/> shows, and it stays where it vanished. Once there its tell gives it
+	/// away, but for <paramref name="patience"/> more seconds only a hit wakes it, so it does not strike the moment it
+	/// arrives.
+	/// </summary>
+	public void Hide(Transform3D site, float travel, float patience)
+	{
+		if (State != AmbushState.Hunting || Actor.IsDead) return;
+		WaitAgain(patience);
+		_site = site;
+		_travel.Start(Mathf.Max(travel, HideFade));
+		Rest();
+		if (CombatTrace.Enabled) CombatTrace.Write(Actor, "ambush.hid", ("site", CombatTrace.Vector(site.Origin)), ("travel", travel), ("patience", patience));
+		EmitSignalHid();
+	}
+
+	private void Arrive()
+	{
+		Actor.GlobalPosition = _site.Origin;
+		Actor.MovementComponent.SnapLookAtDirection(-_site.Basis.Z);
+		Actor.ResetPhysicsInterpolation();
+		if (Tell != null) Tell.Visible = true;
 	}
 
 	private void PutOnDisguise()
@@ -131,12 +181,21 @@ public partial class AmbushComponent : Node
 	public override void _PhysicsProcess(double delta)
 	{
 		if (State != AmbushState.Waiting) return;
-		_scan -= (float)delta;
-		if (_scan > 0) return;
-		_scan = ScanInterval;
+		if (!_travel.IsReady)
+		{
+			if (_travel.Tick(delta)) Arrive();
+			return;
+		}
+		if (!_patience.IsReady)
+		{
+			_patience.Tick(delta);
+			return;
+		}
+		if (!_scan.Tick(delta)) return;
+		_scan.Start(ScanInterval);
 		var player = ClosestPlayer();
 		bool near = player != null && player.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) <= WakeRadius
-			&& WorldSight.IsClear(Actor.GetWorld3D(), Actor.GlobalPosition + Vector3.Up, player.GlobalPosition + Vector3.Up,
+			&& WorldSight.IsClear(Actor.GetWorld3D(), Actor.GlobalPosition + SightLine, player.GlobalPosition + SightLine,
 				// From underground only walls keep the hero out of its reach, not the graves it lies among.
 				mask: Buried ? WorldSight.Structure : WorldSight.Blockers);
 		_near = near ? _near + ScanInterval : 0;
@@ -149,7 +208,7 @@ public partial class AmbushComponent : Node
 	/// </summary>
 	public void Wake(Node3D target)
 	{
-		if (State != AmbushState.Waiting) return;
+		if (State != AmbushState.Waiting || !_travel.IsReady) return;
 		State = AmbushState.Waking;
 		if (_formation is { } guards)
 		{
@@ -206,6 +265,7 @@ public partial class AmbushComponent : Node
 		if (!GodotObject.IsInstanceValid(Actor) || Actor.IsDead) return;
 		if (AnimationTree != null) AnimationTree.Active = true;
 		State = AmbushState.Hunting;
+		_huntingSince = FrameClock.Seconds;
 		var behavior = Actor.EnemyBehaviorComponent;
 		if (GodotObject.IsInstanceValid(target) && target.IsInsideTree())
 		{
@@ -215,26 +275,33 @@ public partial class AmbushComponent : Node
 	}
 
 	/// <summary>
-	/// Goes back into hiding: sinks into its <see cref="DormantClip"/> through its wake clip in reverse, forgets its target
-	/// and waits to be woken again, by a close hero only after <paramref name="seconds"/>. For ambushers without a disguise.
+	/// Goes back into hiding where it is: sinks into its <see cref="DormantClip"/> through its wake clip in reverse and
+	/// waits to be woken again, by a close hero only after <paramref name="seconds"/>. For ambushers without a disguise.
 	/// </summary>
 	internal void LieLow(float seconds)
 	{
 		if (State != AmbushState.Hunting || Actor.IsDead || Disguise != null) return;
-		State = AmbushState.Waiting;
-		Actor.EnemyBehaviorComponent.SetTarget(null);
-		Actor.EnemyBehaviorComponent.SetBehavior(EnemyBehaviorState.Idle);
+		WaitAgain(seconds);
 		if (AnimationTree != null) AnimationTree.Active = false;
 		if (AnimationPlayer?.HasAnimation(WakeClip) == true) AnimationPlayer.PlayBackwards(WakeClip);
 		if (AnimationPlayer?.HasAnimation(DormantClip) == true) AnimationPlayer.Queue(DormantClip);
 		if (Tell != null) Tell.Visible = true;
-		_near = 0;
-		_scan = seconds;
-		SetPhysicsProcess(true);
-		EmitSignalLaidLow();
+		EmitSignalHid();
 	}
 
-	internal Player ClosestPlayer()
+	/// <summary>Forgets the hero and lies in wait, for <paramref name="patience"/> seconds woken only by a hit.</summary>
+	private void WaitAgain(float patience)
+	{
+		State = AmbushState.Waiting;
+		_near = 0;
+		_scan = default;
+		_patience.Start(patience);
+		Actor.EnemyBehaviorComponent.ForgetTarget();
+		SetPhysicsProcess(true);
+	}
+
+	/// <summary>The nearest living hero, seen or not; null without one.</summary>
+	public Player ClosestPlayer()
 	{
 		Player closest = null;
 		float best = float.PositiveInfinity;

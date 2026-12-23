@@ -15,7 +15,11 @@ public partial class MeleeAttackProfile : Resource
 	// Combat occupies one horizontal plane. This broadphase column covers the game's
 	// visual elevation envelope (including flying/large actors); height is never a weapon stat.
 	public const float ContactHeight = 128;
-	public const float BlockingHeight = 1;
+	/// <summary>
+	/// Height of the line that decides whether something stands between attacker and target. It passes over the railings
+	/// along a bank and their posts (up to 1.43 m), so actors trade blows across them; crates, doors and walls block.
+	/// </summary>
+	public const float BlockingHeight = 1.45f;
 	/// <summary>Cosmetic swoosh height only; does not move the gameplay contact column.</summary>
 	[Export] public float CenterHeight { get; set; } = 1;
 	[Export(PropertyHint.Range, "1,180,1")] public float ArcDegrees { get; set; } = 120;

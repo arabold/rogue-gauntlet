@@ -36,7 +36,10 @@ public partial class WaterLurkerComponent : Node
 		if (Actor?.AmbushComponent is not { } ambush || Actor.IsDead) return;
 		if (!_settled) Settle();
 		var hero = ambush.ClosestPlayer();
-		if (ambush.State == AmbushState.Waiting) Follow(hero, (float)delta);
+		if (ambush.State == AmbushState.Waiting)
+		{
+			if (!ambush.IsTravelling) Follow(hero, (float)delta);
+		}
 		else if (ambush.State == AmbushState.Hunting) DiveWhenAlone(ambush, hero, (float)delta);
 	}
 
@@ -53,7 +56,8 @@ public partial class WaterLurkerComponent : Node
 		if (hero == null || hero.Invisibility?.IsInvisible == true
 			|| hero.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) > SenseRange) return;
 		Vector3 heading = TargetLead.Predict(hero, LeadSeconds);
-		if (_pool != null)
+		// A hero already in reach is waited for, so a dive ends where it came up instead of back where it began.
+		if (_pool != null && hero.GlobalPosition.HorizontalDistanceTo(Actor.GlobalPosition) > Actor.AmbushComponent.WakeRadius)
 			Actor.GlobalPosition = _pool.Swim(Actor.GlobalPosition, heading, SwimSpeed * delta);
 		Actor.MovementComponent.FaceDirection(heading - Actor.GlobalPosition);
 	}

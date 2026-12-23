@@ -276,6 +276,13 @@ public partial class EnemyBehaviorComponent : Node, ICombatAwareness
 	{
 		if (IsDead || _context == null) return;
 		if (CurrentAction == EnemyAction.Acting) SetAction(EnemyAction.None);
+		ForgetTarget();
+	}
+
+	/// <summary>Drops the target and re-scans from idle, as when its allegiance flips or it goes back into hiding.</summary>
+	public void ForgetTarget()
+	{
+		if (IsDead || _context == null) return;
 		_context.Target = null;
 		_context.ResetScanCooldown();
 		_context.ResetReachabilityCache();

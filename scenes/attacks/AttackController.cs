@@ -43,6 +43,8 @@ public partial class AttackController : Node, IParryInterruptible
 	private const float WallHeadOnShare = .5f;
 	/// <summary>The travel warning's length snaps to this step, so the lane is rebuilt only when it changes visibly.</summary>
 	private const float LaneStep = .25f;
+	/// <summary>A travelling body stops at anything it cannot walk over, even a railing its blows reach across.</summary>
+	private const float TravelBlockingHeight = 1;
 	private bool _travelling;
 	// A body this run hit but cannot throw aside; the run ends once it is up against it.
 	private EnemyBase _runBlocker;
@@ -666,7 +668,7 @@ public partial class AttackController : Node, IParryInterruptible
 	private Vector2[] TravelLane(Vector3 origin, Vector3 direction)
 	{
 		float reach = _currentAttack.MeleeContact.Reach;
-		float clear = WorldSight.ClearDistance(_actor.GetWorld3D(), origin + Vector3.Up * MeleeAttackProfile.BlockingHeight,
+		float clear = WorldSight.ClearDistance(_actor.GetWorld3D(), origin + Vector3.Up * TravelBlockingHeight,
 			direction, reach + _currentAttack.TravelDistance);
 		float length = Mathf.Snapped(Mathf.Max(0, clear - reach), LaneStep);
 		if (_lane != null && Mathf.IsEqualApprox(length, _laneLength)) return _lane;

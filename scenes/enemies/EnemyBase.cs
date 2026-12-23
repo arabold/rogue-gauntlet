@@ -159,6 +159,7 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 	public bool IsHiddenFromHero => Invisibility?.IsInvisible == true || IsConcealed;
 
 	public event System.Action HiddenChanged;
+	private void NotifyHiddenChanged() => HiddenChanged?.Invoke();
 
 	/// <summary>The see-through-wall silhouette added when the enemy becomes ready; off while it is hidden from the hero.</summary>
 	public OcclusionXrayComponent Xray { get; private set; }
@@ -190,11 +191,11 @@ public partial class EnemyBase : CharacterBody3D, IDamageable, ICombatDamageable
 		if (_initialPossessed) SetPossessed(true);
 		if (BuffController != null) BuffController.BuffsChanged += OnBuffsChanged;
 		Pivot = GetNode<Node3D>("Pivot");
-		if (Invisibility != null) Invisibility.Changed += () => HiddenChanged?.Invoke();
+		if (Invisibility != null) Invisibility.Changed += NotifyHiddenChanged;
 		if (AmbushComponent != null)
 		{
-			AmbushComponent.Woke += () => HiddenChanged?.Invoke();
-			AmbushComponent.LaidLow += () => HiddenChanged?.Invoke();
+			AmbushComponent.Woke += NotifyHiddenChanged;
+			AmbushComponent.Hid += NotifyHiddenChanged;
 		}
 
 		HealthComponent.Died += StopActing;
