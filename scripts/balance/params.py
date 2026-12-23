@@ -454,7 +454,8 @@ VULNERABLE = dict(damage=1.5, follow=0.5)
 # rats return in packs and hordes, acid blobs ooze in alone or in twos and threes, snakes lie alone or in pairs, and
 # an acid blob keeps watch alone. Soldier ants hunt the Mines in pairs, and a Medusa (whose snakes she calls
 # herself) stands alone in the Cathedral. A realm's packs also return on later realms' floors, at a third of their weight
-# (each placement's AfterwardsWeight) and together at most a quarter of a floor's draws (EncounterCatalog.ReturningShare);
+# (each placement's AfterwardsWeight) and together at most a quarter of a floor's draws (EncounterCatalog.ReturningShare),
+# until their threat lies too far below the floor's depth (EncounterCatalog.ReturningReach);
 # the floor model below plans only each realm's own packs. A pack's `escort` lists the archetypes its leader brings
 # (MonsterDefinition.Escort): they spawn around it and count in the pack's cost and the floor's monster cap. Escorted,
 # the Garrison's skeleton warband costs more, so it debuts on depth 4; later realms' warbands come without an escort.

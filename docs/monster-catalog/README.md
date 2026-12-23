@@ -2,7 +2,7 @@
 
 The tables list every monster the dungeon spawns, realm by realm. Gameplay definitions and policies in Godot Resources are authoritative; this is a reference summary, not a second stat database. See [Monster authoring](../monster-authoring-design.md) for composition, [Level design](../level-design.md#encounters) for encounter budgets and persistence, and [Realm content](../realm-content.md#realm-by-realm) for how each realm's cast grows floor by floor.
 
-The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one file per pack in `packs/`) prices each floor's packs against its budget. Availability lists the depths where a pack's placement introduces it. Placements with an open window return on deeper floors at a third of their weight, together at most a quarter of a floor's draws. Gatekeepers, nests and mimics stay with their realm (`*_encounters.tres`). The realm's second floor turns its first two encounters into destructible nests, and its last floor holds its gatekeeper, if it has one.
+The encounter catalog (`scenes/levels/encounters/encounter_catalog.tres`, one file per pack in `packs/`) prices each floor's packs against its budget. Availability lists the depths where a pack's placement introduces it. Placements with an open window return on deeper floors at a third of their weight, together at most a quarter of a floor's draws, until their threat lies more than 6 levels below the floor's depth; thieves always return. Gatekeepers, nests and mimics stay with their realm (`*_encounters.tres`). The realm's second floor turns its first two encounters into destructible nests, and its last floor holds its gatekeeper, if it has one.
 
 Each Role names the monster's spells. They are the monster's own resources, not the hero's ([shared spell definitions](../weapon-attack-system.md#shared-spell-definitions)): one level, no mana, a cooldown on the casting action, one shot with its full splash, no relay through the caster and no Exposed mark.
 
@@ -27,7 +27,7 @@ Each Role names the monster's spells. They are the monster's own resources, not 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
 | [Giant Bat](../../scenes/enemies/bat/giant_bat_definition.tres) | Swarmer that flies on the air grid over water, pits and low solids; bites and swoops, darting erratically so it never holds still | Depths 6–10 and 16–20, and bat roosts |
-| [Nymph](../../scenes/enemies/nymph/nymph_definition.tres) | Thief: jabs and kicks; her first damaging hit steals a pack item, then she runs and blinks away and vanishes with it unless killed first | Depths 6–10, at most one a floor |
+| [Nymph](../../scenes/enemies/nymph/nymph_definition.tres) | Thief: jabs and kicks; her first damaging hit steals a pack item, then she runs and blinks away and vanishes with it unless killed first | From depth 6 on, at most one a floor on three floors of a run |
 | [Orc Warrior](../../scenes/enemies/orc/orc_warrior_definition.tres) | Armored melee grunt: chop, diagonal and sweep swings, plus self Bloodlust below 35% health | Depths 6–10 |
 | [Orc Spearman](../../scenes/enemies/orc/orc_spearman_definition.tres) | Skirmisher and shooter: keeps his distance throwing javelins, stabs up close, and occasionally sidesteps attacks | Sentries from depth 6, guard posts from depth 7, vanguards from depth 8 |
 | [Orc Shaman](../../scenes/enemies/orc/orc_shaman_definition.tres) | Caster: earth missile volleys; Haste on nearby orcs | In warbands from depth 8 |
@@ -62,7 +62,7 @@ The Stone Golem guards the Mines' last floor and bat roosts are the realm's nest
 | [Kobold Foreman](../../scenes/enemies/kobold/kobold_foreman_definition.tres) | Larger mine leader with a pickaxe and wooden shield: chops, sweeps, guards and shield bashes | Leading bands with a kobold and shaman from depth 18 |
 | [Kobold Shaman](../../scenes/enemies/kobold/kobold_shaman_definition.tres) | Caster with a kobold staff: keeps its distance and calls chain lightning, crackling like the Mines' crystals, onto the hero; jabs a hero who closes in back out of reach | With kobolds from depth 17 |
 | [Kobold Slinger](../../scenes/enemies/kobold/kobold_slinger_definition.tres) | Shooter in blue-grey scales: keeps its distance and slings stones | With a kobold from depth 16, in pairs from depth 17 |
-| [Leprechaun](../../scenes/enemies/kobold/leprechaun_definition.tres) | Thief: a small kobold in green with gold trim that darts in and jabs; its first hit steals half the hero's gold, then it runs and blinks away and vanishes with it unless killed first, dropping the coins | Alone from depth 16, at most one a floor; a rare visitor in the Prison from depth 8 |
+| [Leprechaun](../../scenes/enemies/kobold/leprechaun_definition.tres) | Thief: a small kobold in green with gold trim that darts in and jabs; its first hit steals half the hero's gold, then it runs and blinks away and vanishes with it unless killed first, dropping the coins | Alone from depth 16, at most one a floor on three floors of a run; a rare visitor in the Prison from depth 8 |
 | [The Stone Golem](../../scenes/enemies/golem/stone_golem_definition.tres) | Gatekeeper (`Earth +50% · Fire +25% · Water −50%`): punches, guard-breaking smash, radial Seismic Slam that throws the hero back 3 m and stuns them for 0.8 s, and revives once from rubble | Depth 20 |
 
 ## Cathedral, depths 21–23
@@ -71,16 +71,16 @@ The Vampire Overlord guards the Cathedral's last floor. It has no nests or mimic
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
-| [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–23, at most one a floor |
+| [Medusa](../../scenes/enemies/medusa/medusa_definition.tres) | Elite caster that keeps her distance: calls two small snakes, then a telegraphed gaze that turns a hero still facing her to stone for 2 s | Depths 21–23, at most one a floor on two floors of a run |
 | [Summoned Snake](../../scenes/enemies/snake/snake_summoned_definition.tres) | Small snake Medusa calls; venomous bite (35% poison), pays no rewards and leaves with her | Only through Medusa |
 | [Gargoyle](../../scenes/enemies/gargoyle/gargoyle_definition.tres) | Roaming or disguised among statues, wakes its formation together | From depth 22 through the Sanctum |
-| [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Depths 22–23 |
-| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Caster that hovers at range on the air grid and fires an instant focus beam after its aim locks; when the hero is close it blinks and flares, paralyzing whoever stays in the ring for 1.5 s | Depths 21–23 |
+| [Evil Sorceress](../../scenes/enemies/sorceress/evil_sorceress_definition.tres) | Caster of the vampire's court: keeps her distance behind an ice lance, and a frost nova freezes a hero who closes within 3 m | Alone from depth 22, at most one a floor on two floors of a run |
+| [Vigil Eye](../../scenes/enemies/eye/vigil_eye_definition.tres) | Caster that hovers at range on the air grid and fires an instant focus beam after its aim locks; when the hero is close it blinks and flares, paralyzing whoever stays in the ring for 1.5 s | Depths 21–23, at most one a floor |
 | [Wraith](../../scenes/enemies/undead/wraith_definition.tres) | Floats over pits on the air grid; draws back its scythe for a broad sweep, and every hit heals it by half the damage dealt | Alone from depth 21, in pairs from depth 22; favors rooms tagged `crypt` |
 | [Cultist Zealot](../../scenes/enemies/cultist/cultist_zealot_definition.tres) | Standard melee cultist with a gilded mace: closes in with chops and wide sweeps | Pairs and patrols from depth 21 |
 | [Cultist Bulwark](../../scenes/enemies/cultist/cultist_bulwark_definition.tres) | Elite shield-bearer with a morning star and iron tower shield: guards and parries incoming swings and answers with a riposte or shield bash | Cathedral patrols and covens from depth 21 |
 | [Cultist Arcanist](../../scenes/enemies/cultist/cultist_arcanist_definition.tres) | Caster with a horned staff: hurls traveling lightning orbs at range or up close, and shields allies with an arcane ward | Cathedral patrols and covens from depth 21 |
-| [Werewolf](../../scenes/enemies/werewolf/werewolf_definition.tres) | Elite brute: closes across half a hall with a telegraphed pounce lunge before tearing in with claw swipes and an uninterruptible rending smash | Alone from depth 22, at most one a floor |
+| [Werewolf](../../scenes/enemies/werewolf/werewolf_definition.tres) | Elite brute: closes across half a hall with a telegraphed pounce lunge before tearing in with claw swipes and an uninterruptible rending smash | Alone from depth 22, at most one a floor on two floors of a run |
 | [The Vampire Overlord](../../scenes/enemies/vampire_overlord/vampire_overlord_definition.tres) | Gatekeeper: tethers a draining Arcane Life Drain beam and calls summoned bats; at half health transforms into a winged form adding draining Swooping Bites and Mist Step blinks | Depth 23 |
 | [Summoned Bat](../../scenes/enemies/bat/bat_summoned_definition.tres) | Lesser bat called by the Vampire Overlord; pays no rewards and leaves with him | Only through Vampire Overlord |
 
@@ -90,8 +90,8 @@ The Horned Demon guards the Sanctum's last floor. Imp flocks and succubi are its
 
 | Monster definition | Role | Availability |
 | --- | --- | --- |
-| [Imp](../../scenes/enemies/demon/imp_definition.tres) | Swarmer: a small winged demon that blinks around the hero, claws and darts away | Flocks of three from depth 24 |
-| [Succubus](../../scenes/enemies/succubus/succubus_definition.tres) | Standard: nimble dodger; from a few strides a telegraphed kiss pulls the hero 3.5 m to her side and enfeebles them for 4 s, and each dagger stab heals her by half the damage it deals | Alone or in pairs from depth 24 |
+| [Imp](../../scenes/enemies/demon/imp_definition.tres) | Swarmer: a small winged demon that blinks around the hero, claws and darts away | Flocks of three from depth 24, at most two flocks a floor |
+| [Succubus](../../scenes/enemies/succubus/succubus_definition.tres) | Standard: nimble dodger; from a few strides a telegraphed kiss pulls the hero 3.5 m to her side and enfeebles them for 4 s, and each dagger stab heals her by half the damage it deals | Alone from depth 24, at most one a floor |
 | [Summoned Imp](../../scenes/enemies/demon/imp_summoned_definition.tres) | A lesser imp the Horned Demon calls; claws, pays no rewards and leaves with it | Only through the Horned Demon |
 | [The Horned Demon](../../scenes/enemies/demon/demon_definition.tres) | Final gatekeeper twice the hero's height: a burning greatsword cleave, calls up to two imps, and in phase 2 calls Hellfire Rain meteors with unblockable landing rings leaving Burning Ground (`Fire +100% · Water −50%`) | Depth 25 |
 

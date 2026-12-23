@@ -137,7 +137,7 @@ The Cathedral is the oldest temple of the run ([realm arc](realms-and-monster-de
 
 | | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| *Monsters* | Medusa, Vigil Eyes, wraiths, with every earlier realm's returning packs filling the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, Evil Sorceresses, Gargoyles | + the Vampire Overlord |
+| *Monsters* | Medusa, Vigil Eyes, wraiths, with the stronger packs of earlier realms returning to fill the rest; [proposed cast](specs/realm-monster-roster-plan.md#where-they-appear) | + wraith pairs, Evil Sorceresses, Gargoyles | + the Vampire Overlord |
 | *Headline* | shop | room | the Vampire Overlord |
 | *Plans* | cloister, cluster | cloister, cathedral | boss |
 | *Motifs* | | `vampire` on 2–3 | |
@@ -171,7 +171,7 @@ Below the temple, where the Anchor has melted the bedrock, lie the lava depths a
 
 | | 1 | 2 |
 | --- | --- | --- |
-| *Monsters* | Gargoyles, imp flocks, succubi alone and in pairs, with every earlier realm's returning packs filling the rest | + the Horned Demon |
+| *Monsters* | Gargoyles, imp flocks, a lone succubus, with the stronger packs of earlier realms returning to fill the rest | + the Horned Demon |
 | *Headline* | shop | the Horned Demon |
 | *Plans* | lava islands, cathedral | lava islands (gatekeeper hall) |
 | chapel, side chapel, crypt | ● | ● |

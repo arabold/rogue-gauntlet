@@ -23,4 +23,5 @@ script = ExtResource("pack")
 Id = "lone_leprechaun"
 Members = PackedStringArray("res://scenes/enemies/kobold/leprechaun.tscn")
 Placements = [SubResource("placement_mines"), SubResource("placement_prison")]
+AlwaysReturns = true
 ThreatLevel = 1.2

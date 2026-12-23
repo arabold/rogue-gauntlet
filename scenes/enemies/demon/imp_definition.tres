@@ -21,6 +21,7 @@ Id = "imp"
 DisplayName = "Imp"
 Archetype = 2
 BalanceDepth = 24.5
+MaximumPerFloor = 6
 ThreatLevel = 14.92
 MaxHealth = 140.0
 MoveSpeed = 6.5

@@ -35,7 +35,8 @@ public class RealmEncounterTest
 	/// <summary>The packs a floor at <paramref name="place"/> may draw: those at home there and those returning to it.</summary>
 	private static MonsterPack[] PoolAt(EncounterCatalog catalog, FloorPlace place) =>
 		catalog.Packs.Where(pack => pack.Placements.Where((placement, index) =>
-			placement.Admits(place, pack.PlacementKey(index)) || placement.AfterwardsAt(place, pack.PlacementKey(index)) > 0).Any()).ToArray();
+			placement.Admits(place, pack.PlacementKey(index)) || placement.AfterwardsAt(place, pack.PlacementKey(index)) > 0
+				&& (placement.InOwnRealm(place) || catalog.MayReturn(pack, place.Depth))).Any()).ToArray();
 
 	/// <summary>
 	/// A copy of <paramref name="pack"/> whose placements end with their windows, without a fade that could reach the next
@@ -74,8 +75,9 @@ public class RealmEncounterTest
 		foreach (string path in pool.SelectMany(pack => pack.Members).Distinct().SelectMany(path => definitions[path].Escort).Distinct().Where(path => !definitions.ContainsKey(path)).ToArray())
 			definitions[path] = EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path));
 		string[] Party(MonsterPack pack) => [.. pack.Members.SelectMany(path => definitions[path].Escort.Prepend(path))];
-		// Without pools to lurk in or lairs to live in, the floor draws no water packs and no residents.
-		var costs = pool.Where(pack => pack.Residence != PackResidence.Resides && !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
+		// Without pools to lurk in or lairs to live in, the floor draws no water packs and no residents, nor a rare monster
+		// this run deals to other floors.
+		var costs = pool.Where(pack => pack.Members.All(path => catalog.MeetsThisRun(path, definitions[path], place)) && pack.Residence != PackResidence.Resides && !EncounterCatalog.LivesInWater(pack.Members.Select(path => definitions[path])))
 			.ToDictionary(pack => pack, pack => EncounterCatalog.Cost(pack, depth, threat));
 		float budget = EncounterCatalog.FloorBudget(place, threat);
 		bool limited = false;
@@ -219,6 +221,73 @@ public class RealmEncounterTest
 		}
 		AssertFloat(RatShare(2)).IsGreater(.9f);
 		AssertFloat(RatShare(3)).IsBetween(.12f, .38f);
+	}
+
+	/// <summary>
+	/// A returning pack the hero has outgrown stays behind, while a stronger one of the same monster still comes, and a weak
+	/// pack at home is never cut.
+	/// </summary>
+	[TestCase]
+	public void OutgrownPacksStopReturning()
+	{
+		const string Rat = "res://scenes/enemies/rat/rat.tscn", Skeleton = "res://scenes/enemies/skeleton/skeleton_minion.tscn";
+		Realm above = TestFactories.Realm("above", floors: 10), here = TestFactories.Realm("here", floors: 1);
+		var atlas = new WorldAtlas { Realms = [above, here] };
+		int Rats(float threatLevel, uint depth)
+		{
+			using var catalog = new EncounterCatalog
+			{
+				Packs =
+				[
+					new() { Id = "rats", Members = [Rat], ThreatLevel = threatLevel, Placements = [new PlacementProfile { Requires = [above.Tag], Weight = 100, AfterwardsWeight = 1 }] },
+					new() { Id = "own", Members = [Skeleton], Placements = [new PlacementProfile { Requires = [here.Tag] }] },
+				],
+			};
+			return Enumerable.Range(1, 40).Count(seed =>
+			{
+				using var rng = GenerationRandom.Create((ulong)seed, GenerationRandom.Monsters);
+				return catalog.CreateEnemy(atlas.Place(depth, 1), rng).ResourcePath == Rat;
+			});
+		}
+		AssertInt(Rats(-10, 11)).IsEqual(0);
+		AssertInt(Rats(10, 11)).IsGreater(0);
+		AssertInt(Rats(-10, 10)).IsEqual(40);
+	}
+
+	/// <summary>
+	/// Over whole runs, a monster limited to some floors of a run and a number per floor never exceeds either across all
+	/// its packs, and still shows up in most runs; thieves turn up below their own realm too.
+	/// </summary>
+	[TestCase]
+	public void RareMonstersStayRareAcrossARun()
+	{
+		var (catalog, atlas, threat) = World();
+		var definitions = catalog.Packs.SelectMany(pack => pack.Members).Distinct()
+			.ToDictionary(path => path, path => EncounterCatalog.DefinitionOf(TestFactories.Load<PackedScene>(path)));
+		var rare = definitions.Where(pair => pair.Value.FloorsPerRun > 0).ToDictionary(pair => pair.Key, pair => pair.Value);
+		AssertBool(rare.Count > 0).IsTrue();
+		const int Runs = 6;
+		var met = new HashSet<string>();
+		var thiefDepths = new HashSet<uint>();
+		for (ulong run = 1; run <= Runs; run++)
+		{
+			var floors = rare.Keys.ToDictionary(path => path, _ => 0);
+			for (uint depth = 1; depth <= atlas.LastDepth; depth++)
+			{
+				using var rng = GenerationRandom.Create(GenerationRandom.DeriveSeed(run, "test", $"{depth}"), GenerationRandom.Monsters);
+				foreach (var kind in Members(catalog.CreatePacks(atlas.Place(depth, run), threat, rng)).SelectMany(pack => pack).Where(rare.ContainsKey).GroupBy(path => path))
+				{
+					floors[kind.Key]++;
+					met.Add(kind.Key);
+					AssertInt(kind.Count()).OverrideFailureMessage($"{kind.Key} at depth {depth} of run {run}").IsLessEqual(rare[kind.Key].MaximumPerFloor);
+					if (kind.Key == "res://scenes/enemies/nymph/nymph.tscn") thiefDepths.Add(depth);
+				}
+			}
+			foreach (var (path, count) in floors)
+				AssertInt(count).OverrideFailureMessage($"{path} in run {run}").IsLessEqual(rare[path].FloorsPerRun);
+		}
+		AssertArray(rare.Keys.Except(met).ToArray()).IsEmpty();
+		AssertBool(thiefDepths.Any(depth => depth > atlas.LastDepthOf(atlas.Realms[1]))).IsTrue();
 	}
 
 	/// <summary>

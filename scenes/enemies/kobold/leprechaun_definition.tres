@@ -22,6 +22,7 @@ DisplayName = "Leprechaun"
 Archetype = 1
 BalanceDepth = 8.0
 MaximumPerFloor = 1
+FloorsPerRun = 3
 MaxHealth = 85.0
 MoveSpeed = 5.8
 Loot = ExtResource("loot")

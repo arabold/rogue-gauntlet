@@ -42,6 +42,12 @@ public partial class MonsterDefinition : Resource
 	/// a floor holds this many, its realm draws no more packs with it. 0 leaves it unlimited.
 	/// </summary>
 	[Export(PropertyHint.Range, "0,32")] public int MaximumPerFloor { get; set; }
+	/// <summary>
+	/// Most floors of one run whose packs may hold this monster, so a loner or a thief stays an event: each run deals that
+	/// many of the floors its packs can appear on, and the others never draw a pack with it. Together with a
+	/// <see cref="MaximumPerFloor"/> of 1 it is the most a run can hold. 0 leaves it unlimited.
+	/// </summary>
+	[Export(PropertyHint.Range, "0,25")] public int FloorsPerRun { get; set; }
 	/// <summary>Where floors place it. A water monster lurks alone, so its packs hold only it.</summary>
 	[Export] public MonsterHabitat Habitat { get; set; }
 	/// <summary>Optional room and weight preferences for ordinary land packs.</summary>
@@ -95,6 +101,7 @@ public partial class MonsterDefinition : Resource
 		context.Check(!string.IsNullOrWhiteSpace(DisplayName), "Definition.DisplayName: enter a display name.");
 		context.Check(MonsterValidationContext.IsPositive(BalanceDepth), "Definition.BalanceDepth: must be positive and finite.");
 		context.Check(MaximumPerFloor >= 0, "Definition.MaximumPerFloor: must be 0 (unlimited) or more.");
+		context.Check(FloorsPerRun >= 0, "Definition.FloorsPerRun: must be 0 (unlimited) or more.");
 		if (context.Check(Escort != null, "Definition.Escort: use an empty list for no escort."))
 		{
 			context.Check(Escort.All(path => !string.IsNullOrWhiteSpace(path)), "Definition.Escort: remove empty entries.");

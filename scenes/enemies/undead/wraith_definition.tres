@@ -28,6 +28,7 @@ Id = "wraith"
 DisplayName = "Wraith"
 Archetype = 3
 BalanceDepth = 22.0
+MaximumPerFloor = 2
 ThreatLevel = 21.94
 SpawnProfile = SubResource("crypt_habitat")
 MaxHealth = 510.0

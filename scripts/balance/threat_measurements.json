@@ -6,7 +6,7 @@
     "lone_blob",
     "slime_sentry"
    ],
-   "fingerprint": "3fad16534df04103",
+   "fingerprint": "02c2ac6ede83835b",
    "phases": [
     {
      "below": 1.0,
@@ -66,7 +66,7 @@
    "names": [
     "blob_pair"
    ],
-   "fingerprint": "b11f102a4f2cf6a3",
+   "fingerprint": "89d39b978a08bbd1",
    "phases": [
     {
      "below": 1.0,
@@ -126,7 +126,7 @@
    "names": [
     "blob_trio"
    ],
-   "fingerprint": "4f81d3149c89de0a",
+   "fingerprint": "113cba62569a5e87",
    "phases": [
     {
      "below": 1.0,
@@ -187,7 +187,7 @@
     "Black Ant",
     "lone_black_ant"
    ],
-   "fingerprint": "1ad084970bec27d3",
+   "fingerprint": "fc358114a72cb84a",
    "phases": [
     {
      "below": 1.0,
@@ -239,7 +239,7 @@
    "names": [
     "black_ant_escort"
    ],
-   "fingerprint": "c0cfd0c20b98c006",
+   "fingerprint": "1f330538fc1c2c82",
    "phases": [
     {
      "below": 1.0,
@@ -291,7 +291,7 @@
    "names": [
     "Mimic"
    ],
-   "fingerprint": "c09623cf0af5eed5",
+   "fingerprint": "e62ec3c262a386ea",
    "phases": [
     {
      "below": 1.0,
@@ -333,7 +333,7 @@
    "names": [
     "Cultist Arcanist"
    ],
-   "fingerprint": "3f2a3876b7926bf8",
+   "fingerprint": "2eb43d03299d3aea",
    "phases": [
     {
      "below": 1.0,
@@ -385,7 +385,7 @@
    "names": [
     "Cultist Bulwark"
    ],
-   "fingerprint": "7a60c7479681effa",
+   "fingerprint": "3a8f38aaacc21228",
    "phases": [
     {
      "below": 1.0,
@@ -437,7 +437,7 @@
    "names": [
     "cultist_patrol"
    ],
-   "fingerprint": "45420db785cbce46",
+   "fingerprint": "4d575ff9511e70ba",
    "phases": [
     {
      "below": 1.0,
@@ -489,7 +489,7 @@
    "names": [
     "cultist_coven"
    ],
-   "fingerprint": "165791138e937465",
+   "fingerprint": "c3e765c934edf492",
    "phases": [
     {
      "below": 1.0,
@@ -557,7 +557,7 @@
    "names": [
     "Cultist Zealot"
    ],
-   "fingerprint": "6fa84a4aea7ba48b",
+   "fingerprint": "0db0586be13a78a5",
    "phases": [
     {
      "below": 1.0,
@@ -609,7 +609,7 @@
    "names": [
     "cultist_zealot_pair"
    ],
-   "fingerprint": "41e835e2da102004",
+   "fingerprint": "1c5e846a5ad83f88",
    "phases": [
     {
      "below": 1.0,
@@ -662,7 +662,7 @@
     "Horned Demon",
     "gatekeeper: Horned Demon"
    ],
-   "fingerprint": "8db3bfb12bd32c9c",
+   "fingerprint": "6c43a2f78c9afa6e",
    "phases": [
     {
      "below": 1.0,
@@ -784,7 +784,7 @@
     "Evil Sorceress",
     "lone_sorceress"
    ],
-   "fingerprint": "52a97bc28f2a8800",
+   "fingerprint": "590d96d76e999a5c",
    "phases": [
     {
      "below": 1.0,
@@ -840,7 +840,7 @@
    "names": [
     "The Forsaken Warden"
    ],
-   "fingerprint": "98b2f8eb9f2eb896",
+   "fingerprint": "7ade31a5168647da",
    "phases": [
     {
      "below": 1.0,
@@ -966,7 +966,7 @@
    "names": [
     "gatekeeper: The Forsaken Warden"
    ],
-   "fingerprint": "e4b714e97840a46e",
+   "fingerprint": "c496ca04b6e290a3",
    "phases": [
     {
      "below": 1.0,
@@ -1093,7 +1093,7 @@
     "Gargoyle",
     "lone_gargoyle"
    ],
-   "fingerprint": "bb2c76568121cb8f",
+   "fingerprint": "9d03e25d6db96479",
    "phases": [
     {
      "below": 1.0,
@@ -1145,7 +1145,7 @@
    "names": [
     "gargoyle_sentries"
    ],
-   "fingerprint": "302f4091a16a1942",
+   "fingerprint": "6e5511ce0426c2ea",
    "phases": [
     {
      "below": 1.0,
@@ -1197,7 +1197,7 @@
    "names": [
     "gargoyle_gallery"
    ],
-   "fingerprint": "6a78093c16be22cf",
+   "fingerprint": "167c25229f4bc820",
    "phases": [
     {
      "below": 1.0,
@@ -1250,7 +1250,7 @@
     "The Gelatinous Cube",
     "gatekeeper: The Gelatinous Cube"
    ],
-   "fingerprint": "58a284f29a771b04",
+   "fingerprint": "37176f3682558690",
    "phases": [
     {
      "below": 1.0,
@@ -1392,7 +1392,7 @@
    "names": [
     "Ghost"
    ],
-   "fingerprint": "948162ebf3690340",
+   "fingerprint": "976726674d962633",
    "phases": [
     {
      "below": 1.0,
@@ -1444,7 +1444,7 @@
    "names": [
     "ghost_pair"
    ],
-   "fingerprint": "e7f8d7dc8ac6bdc4",
+   "fingerprint": "bc43c61bb897fa6e",
    "phases": [
     {
      "below": 1.0,
@@ -1496,7 +1496,7 @@
    "names": [
     "Ghoul"
    ],
-   "fingerprint": "370864c38733eaea",
+   "fingerprint": "983e6e9fbb8dd6be",
    "phases": [
     {
      "below": 1.0,
@@ -1548,7 +1548,7 @@
    "names": [
     "haunted_graves"
    ],
-   "fingerprint": "dda38a63bc28779a",
+   "fingerprint": "913643c746ecd22e",
    "phases": [
     {
      "below": 1.0,
@@ -1600,7 +1600,7 @@
    "names": [
     "Giant Bat"
    ],
-   "fingerprint": "60488f5b8cb9f57d",
+   "fingerprint": "bfaf5760f2c66258",
    "phases": [
     {
      "below": 1.0,
@@ -1652,7 +1652,7 @@
    "names": [
     "bat_swarm"
    ],
-   "fingerprint": "eee4efd313bc3b73",
+   "fingerprint": "ebfcfd9db00e6b9e",
    "phases": [
     {
      "below": 1.0,
@@ -1704,7 +1704,7 @@
    "names": [
     "bat_flock"
    ],
-   "fingerprint": "05f9b087d1f1ac98",
+   "fingerprint": "a5c8de74cc0a5614",
    "phases": [
     {
      "below": 1.0,
@@ -1756,7 +1756,7 @@
    "names": [
     "Giant Rat"
    ],
-   "fingerprint": "8ce20a85d5c705a0",
+   "fingerprint": "0333ab5327197f8b",
    "phases": [
     {
      "below": 1.0,
@@ -1816,7 +1816,7 @@
    "names": [
     "giant_rat_horde"
    ],
-   "fingerprint": "8550f807347ccf80",
+   "fingerprint": "89bfd8fe02218236",
    "phases": [
     {
      "below": 1.0,
@@ -1877,7 +1877,7 @@
     "Giant Spider",
     "lone_giant_spider"
    ],
-   "fingerprint": "6d09f6344bbde553",
+   "fingerprint": "ed67993cb145a80f",
    "phases": [
     {
      "below": 1.0,
@@ -1937,7 +1937,7 @@
    "names": [
     "giant_spider_brood"
    ],
-   "fingerprint": "623e6cea80887ae7",
+   "fingerprint": "fa9bc8e4d535c3db",
    "phases": [
     {
      "below": 1.0,
@@ -1997,7 +1997,7 @@
    "names": [
     "Imp"
    ],
-   "fingerprint": "0854f927623f27ca",
+   "fingerprint": "8f577e1f780685c7",
    "phases": [
     {
      "below": 1.0,
@@ -2049,7 +2049,7 @@
    "names": [
     "imp_flock"
    ],
-   "fingerprint": "b43a005b4865964b",
+   "fingerprint": "c82793b8f26f4e81",
    "phases": [
     {
      "below": 1.0,
@@ -2101,7 +2101,7 @@
    "names": [
     "Kobold"
    ],
-   "fingerprint": "a2f96a17f32786ad",
+   "fingerprint": "534a5914d6da38ec",
    "phases": [
     {
      "below": 1.0,
@@ -2153,7 +2153,7 @@
    "names": [
     "kobold_pair"
    ],
-   "fingerprint": "f02e82216e3f2615",
+   "fingerprint": "c785c5ec9a1dd6dc",
    "phases": [
     {
      "below": 1.0,
@@ -2205,7 +2205,7 @@
    "names": [
     "kobold_band"
    ],
-   "fingerprint": "96ed9d92bd80cb3f",
+   "fingerprint": "b283bc46b95af42a",
    "phases": [
     {
      "below": 1.0,
@@ -2265,7 +2265,7 @@
    "names": [
     "kobold_skirmish"
    ],
-   "fingerprint": "64c4f66e3259de36",
+   "fingerprint": "3e7b4a08f1dab85e",
    "phases": [
     {
      "below": 1.0,
@@ -2325,7 +2325,7 @@
    "names": [
     "Kobold Foreman"
    ],
-   "fingerprint": "fcd84517095fe097",
+   "fingerprint": "44b5d1350a856b1a",
    "phases": [
     {
      "below": 1.0,
@@ -2377,7 +2377,7 @@
    "names": [
     "kobold_foreman_band"
    ],
-   "fingerprint": "dcd4003df31b534a",
+   "fingerprint": "24bcec0e09e70117",
    "phases": [
     {
      "below": 1.0,
@@ -2437,7 +2437,7 @@
    "names": [
     "Kobold Shaman"
    ],
-   "fingerprint": "3fe4e1c1375697fe",
+   "fingerprint": "2e80d61d1e32552a",
    "phases": [
     {
      "below": 1.0,
@@ -2489,7 +2489,7 @@
    "names": [
     "Kobold Slinger"
    ],
-   "fingerprint": "465d09c837127a23",
+   "fingerprint": "d073351130dd4e0d",
    "phases": [
     {
      "below": 1.0,
@@ -2541,7 +2541,7 @@
    "names": [
     "slinger_pair"
    ],
-   "fingerprint": "913087c1b015ef67",
+   "fingerprint": "a6d23b093382f205",
    "phases": [
     {
      "below": 1.0,
@@ -2594,7 +2594,7 @@
     "Leprechaun",
     "lone_leprechaun"
    ],
-   "fingerprint": "0641d276e2321c82",
+   "fingerprint": "ae73931e02361f25",
    "phases": [
     {
      "below": 1.0,
@@ -2646,7 +2646,7 @@
    "names": [
     "Lichen"
    ],
-   "fingerprint": "e1183ba004efda15",
+   "fingerprint": "dae5eade0577fa3d",
    "phases": [
     {
      "below": 1.0,
@@ -2698,7 +2698,7 @@
    "names": [
     "lichen_pair"
    ],
-   "fingerprint": "f751716460707c53",
+   "fingerprint": "8ec1232bd8007222",
    "phases": [
     {
      "below": 1.0,
@@ -2750,7 +2750,7 @@
    "names": [
     "lichen_patch"
    ],
-   "fingerprint": "2e83dee99c770762",
+   "fingerprint": "bc44ff493e05f3d0",
    "phases": [
     {
      "below": 1.0,
@@ -2803,7 +2803,7 @@
     "Medusa",
     "lone_medusa"
    ],
-   "fingerprint": "39c7d0e679c32755",
+   "fingerprint": "abd4a08f2780765d",
    "phases": [
     {
      "below": 1.0,
@@ -2864,7 +2864,7 @@
     "The Minotaur",
     "gatekeeper: The Minotaur"
    ],
-   "fingerprint": "175ccb73f64eaf2f",
+   "fingerprint": "1126f0ebc7e2b5f9",
    "phases": [
     {
      "below": 1.0,
@@ -2938,7 +2938,7 @@
     "Nymph",
     "lone_nymph"
    ],
-   "fingerprint": "7b1b1d8357cad623",
+   "fingerprint": "088133d2e3c8a2d8",
    "phases": [
     {
      "below": 1.0,
@@ -2990,7 +2990,7 @@
    "names": [
     "Orc Captain"
    ],
-   "fingerprint": "1784eba2d3a74a69",
+   "fingerprint": "c2c7abab87d8fc14",
    "phases": [
     {
      "below": 1.0,
@@ -3042,7 +3042,7 @@
    "names": [
     "guard_post"
    ],
-   "fingerprint": "713739d80a063583",
+   "fingerprint": "ab955e10d49a87c8",
    "phases": [
     {
      "below": 1.0,
@@ -3102,7 +3102,7 @@
    "names": [
     "vanguard"
    ],
-   "fingerprint": "080971702907c29a",
+   "fingerprint": "32ebf1fe693b9883",
    "phases": [
     {
      "below": 1.0,
@@ -3162,7 +3162,7 @@
    "names": [
     "Orc Shaman"
    ],
-   "fingerprint": "6266f61fdd790f70",
+   "fingerprint": "9180526942d82530",
    "phases": [
     {
      "below": 1.0,
@@ -3210,7 +3210,7 @@
     "Orc Spearman",
     "orc_sentry"
    ],
-   "fingerprint": "0c230dfd2b459bd7",
+   "fingerprint": "9ba10ddcd7841714",
    "phases": [
     {
      "below": 1.0,
@@ -3263,7 +3263,7 @@
     "Orc Warrior",
     "lone_grunt"
    ],
-   "fingerprint": "2aa351edccb5e859",
+   "fingerprint": "bb65ea34f4720e24",
    "phases": [
     {
      "below": 1.0,
@@ -3315,7 +3315,7 @@
    "names": [
     "raiders"
    ],
-   "fingerprint": "014cb8df3bb74235",
+   "fingerprint": "c021d52d187888ae",
    "phases": [
     {
      "below": 1.0,
@@ -3367,7 +3367,7 @@
    "names": [
     "grunt_pair"
    ],
-   "fingerprint": "4768f98731471c67",
+   "fingerprint": "25236f56055f5d67",
    "phases": [
     {
      "below": 1.0,
@@ -3419,7 +3419,7 @@
    "names": [
     "orc_warband"
    ],
-   "fingerprint": "4d15557717c6080a",
+   "fingerprint": "7e5a2b62dad4d6e3",
    "phases": [
     {
      "below": 1.0,
@@ -3479,7 +3479,7 @@
    "names": [
     "grunt_trio"
    ],
-   "fingerprint": "bca8fbb1c737263f",
+   "fingerprint": "649dbe2acde5dd7a",
    "phases": [
     {
      "below": 1.0,
@@ -3532,7 +3532,7 @@
     "Plague Rat",
     "lone_rat"
    ],
-   "fingerprint": "a1cfc82f33984d18",
+   "fingerprint": "2a9de5cba9c6db48",
    "phases": [
     {
      "below": 1.0,
@@ -3592,7 +3592,7 @@
    "names": [
     "rat_pack"
    ],
-   "fingerprint": "7404fd4d8468581b",
+   "fingerprint": "0bfbe6cb0326e3db",
    "phases": [
     {
      "below": 1.0,
@@ -3652,7 +3652,7 @@
    "names": [
     "rat_horde"
    ],
-   "fingerprint": "eada1f8f25c3dbff",
+   "fingerprint": "68f89bf240bf8cb2",
    "phases": [
     {
      "below": 1.0,
@@ -3713,7 +3713,7 @@
     "Rattlesnake",
     "lone_rattlesnake"
    ],
-   "fingerprint": "de505a8959418cb3",
+   "fingerprint": "5e5a0692f59a0835",
    "phases": [
     {
      "below": 1.0,
@@ -3765,7 +3765,7 @@
    "names": [
     "rattlesnake_pair"
    ],
-   "fingerprint": "4fb581b7e6f8e4c4",
+   "fingerprint": "96f374a08f225a26",
    "phases": [
     {
      "below": 1.0,
@@ -3817,7 +3817,7 @@
    "names": [
     "Sewer Rat"
    ],
-   "fingerprint": "e6b3cac03daf9ab7",
+   "fingerprint": "a449e9bda9b7cb6e",
    "phases": [
     {
      "below": 1.0,
@@ -3877,7 +3877,7 @@
    "names": [
     "sewer_rat_pack"
    ],
-   "fingerprint": "a6af39cc990596db",
+   "fingerprint": "e77e6ccdb3e86549",
    "phases": [
     {
      "below": 1.0,
@@ -3937,7 +3937,7 @@
    "names": [
     "sewer_rat_horde"
    ],
-   "fingerprint": "2077f8154c375f81",
+   "fingerprint": "74321922bd9a3c98",
    "phases": [
     {
      "below": 1.0,
@@ -3998,7 +3998,7 @@
     "Sewer Tentacle",
     "lurking_tentacle"
    ],
-   "fingerprint": "02a4d30efab21d04",
+   "fingerprint": "10f0a80e3a7ffca7",
    "phases": [
     {
      "below": 1.0,
@@ -4051,7 +4051,7 @@
     "Skeleton Crossbowman",
     "skeleton_sentry"
    ],
-   "fingerprint": "d4a3dd5f32b6efa5",
+   "fingerprint": "781f66e3058ffbbc",
    "phases": [
     {
      "below": 1.0,
@@ -4103,7 +4103,7 @@
    "names": [
     "Skeleton Mage"
    ],
-   "fingerprint": "614c14e91f825ceb",
+   "fingerprint": "a178f4da30090b88",
    "phases": [
     {
      "below": 1.0,
@@ -4163,7 +4163,7 @@
    "names": [
     "Skeleton Minion"
    ],
-   "fingerprint": "f48776ac542f2463",
+   "fingerprint": "ae63e73df6408eaa",
    "phases": [
     {
      "below": 1.0,
@@ -4215,7 +4215,7 @@
    "names": [
     "fodder_pair"
    ],
-   "fingerprint": "f4251ec6d86b8dbd",
+   "fingerprint": "28b7dbbccc2fc0b5",
    "phases": [
     {
      "below": 1.0,
@@ -4268,7 +4268,7 @@
     "Skeleton Warrior",
     "lone_warrior"
    ],
-   "fingerprint": "ea41498ae19e87eb",
+   "fingerprint": "b7f31943e941c0d7",
    "phases": [
     {
      "below": 1.0,
@@ -4320,7 +4320,7 @@
    "names": [
     "patrol"
    ],
-   "fingerprint": "60e26447d7639766",
+   "fingerprint": "4280376ba3facc45",
    "phases": [
     {
      "below": 1.0,
@@ -4372,7 +4372,7 @@
    "names": [
     "skeleton_warband"
    ],
-   "fingerprint": "626685afe7fe6e4d",
+   "fingerprint": "ba1f4eb1e4ad80f8",
    "phases": [
     {
      "below": 1.0,
@@ -4433,7 +4433,7 @@
     "Snake",
     "lone_snake"
    ],
-   "fingerprint": "cd0156d72f71bf94",
+   "fingerprint": "1001a3c4c83cb604",
    "phases": [
     {
      "below": 1.0,
@@ -4493,7 +4493,7 @@
    "names": [
     "snake_pair"
    ],
-   "fingerprint": "93c5529984c38ff8",
+   "fingerprint": "8745b69315174005",
    "phases": [
     {
      "below": 1.0,
@@ -4553,7 +4553,7 @@
    "names": [
     "Soldier Ant"
    ],
-   "fingerprint": "8e4374186847f311",
+   "fingerprint": "ade42689c1b5f019",
    "phases": [
     {
      "below": 1.0,
@@ -4605,7 +4605,7 @@
    "names": [
     "ant_pair"
    ],
-   "fingerprint": "34bd21f6b0301187",
+   "fingerprint": "0083219b4551f13d",
    "phases": [
     {
      "below": 1.0,
@@ -4658,7 +4658,7 @@
     "Spiderling",
     "lone_spiderling"
    ],
-   "fingerprint": "e2b887bed53c2a21",
+   "fingerprint": "2d6b016b006a9ee7",
    "phases": [
     {
      "below": 1.0,
@@ -4718,7 +4718,7 @@
    "names": [
     "spider_brood"
    ],
-   "fingerprint": "64e66726da51f4b1",
+   "fingerprint": "a6b5d20583485215",
    "phases": [
     {
      "below": 1.0,
@@ -4778,7 +4778,7 @@
    "names": [
     "spider_swarm"
    ],
-   "fingerprint": "e47e18726d3552db",
+   "fingerprint": "33afb0c69a6ca060",
    "phases": [
     {
      "below": 1.0,
@@ -4839,7 +4839,7 @@
     "The Stone Golem",
     "gatekeeper: The Stone Golem"
    ],
-   "fingerprint": "86525a0501bc4e11",
+   "fingerprint": "b54935f79b610815",
    "phases": [
     {
      "below": 1.0,
@@ -4913,7 +4913,7 @@
     "Succubus",
     "lone_succubus"
    ],
-   "fingerprint": "72a1f4b5c3b89d70",
+   "fingerprint": "c946a5bb2a6528b4",
    "phases": [
     {
      "below": 1.0,
@@ -4961,64 +4961,12 @@
     }
    ]
   },
-  "succubus+succubus": {
-   "names": [
-    "succubus_pair"
-   ],
-   "fingerprint": "84a65a3ff200a69d",
-   "phases": [
-    {
-     "below": 1.0,
-     "dps": 107.325,
-     "error": 0.05,
-     "kinds": {
-      "DirectMelee": {
-       "hits": 0.867,
-       "dps": 107.325
-      }
-     },
-     "closing": {
-      "dps": 107.325,
-      "error": 0.05,
-      "kinds": {
-       "DirectMelee": {
-        "hits": 0.867,
-        "dps": 107.325
-       }
-      }
-     }
-    }
-   ],
-   "fights": [
-    {
-     "speed": 0.5,
-     "taken": 3329.56,
-     "error": 0.093,
-     "seconds": 38.7,
-     "finished": 1.0
-    },
-    {
-     "speed": 1.0,
-     "taken": 1104.76,
-     "error": 0.051,
-     "seconds": 13.2,
-     "finished": 1.0
-    },
-    {
-     "speed": 2.0,
-     "taken": 612.42,
-     "error": 0.077,
-     "seconds": 6.4,
-     "finished": 1.0
-    }
-   ]
-  },
   "troll": {
    "names": [
     "Troll",
     "lone_troll"
    ],
-   "fingerprint": "9809416dde8dccae",
+   "fingerprint": "35c146a9aeeb5fed",
    "phases": [
     {
      "below": 1.0,
@@ -5070,7 +5018,7 @@
    "names": [
     "troll_with_bats"
    ],
-   "fingerprint": "367c4ffe3ee498d6",
+   "fingerprint": "dc8910d3c9d683a6",
    "phases": [
     {
      "below": 1.0,
@@ -5122,7 +5070,7 @@
    "names": [
     "troll_pair"
    ],
-   "fingerprint": "b0a4f92923f38fa2",
+   "fingerprint": "d7d6064d94bd9edd",
    "phases": [
     {
      "below": 1.0,
@@ -5175,7 +5123,7 @@
     "Vampire Overlord",
     "gatekeeper: Vampire Overlord"
    ],
-   "fingerprint": "35723f659f651e46",
+   "fingerprint": "42483a2b91428125",
    "phases": [
     {
      "below": 1.0,
@@ -5265,7 +5213,7 @@
     "Vigil Eye",
     "lone_vigil_eye"
    ],
-   "fingerprint": "91afa36f4f35fee0",
+   "fingerprint": "060d43ce8cb9799d",
    "phases": [
     {
      "below": 1.0,
@@ -5318,7 +5266,7 @@
     "Werewolf",
     "lone_werewolf"
    ],
-   "fingerprint": "27ae5ce2829090a3",
+   "fingerprint": "096294da2d592929",
    "phases": [
     {
      "below": 1.0,
@@ -5371,7 +5319,7 @@
     "Wraith",
     "lone_wraith"
    ],
-   "fingerprint": "4d6179c44b41c00f",
+   "fingerprint": "66f20be7b6a29041",
    "phases": [
     {
      "below": 1.0,
@@ -5423,7 +5371,7 @@
    "names": [
     "wraith_pair"
    ],
-   "fingerprint": "5abd32b0d63fbeee",
+   "fingerprint": "90bb3f9d6a429d21",
    "phases": [
     {
      "below": 1.0,
@@ -5475,7 +5423,7 @@
    "names": [
     "Zombie Walker"
    ],
-   "fingerprint": "ae3476803a2d85ba",
+   "fingerprint": "7dad12aff4659cb0",
    "phases": [
     {
      "below": 1.0,
@@ -5527,7 +5475,7 @@
    "names": [
     "restless_graves"
    ],
-   "fingerprint": "aa001e6fc6bec8a2",
+   "fingerprint": "94921985da1c7ada",
    "phases": [
     {
      "below": 1.0,
@@ -5579,7 +5527,7 @@
    "names": [
     "rising_dead"
    ],
-   "fingerprint": "e0caf820f910c973",
+   "fingerprint": "7f5f5d759173cc98",
    "phases": [
     {
      "below": 1.0,
@@ -5631,7 +5579,7 @@
    "names": [
     "grave_horde"
    ],
-   "fingerprint": "e946bf601a18a2e2",
+   "fingerprint": "ab126acb5a1340bb",
    "phases": [
     {
      "below": 1.0,

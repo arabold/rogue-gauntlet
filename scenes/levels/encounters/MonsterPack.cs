@@ -45,6 +45,11 @@ public partial class MonsterPack : Resource
 	[Export(PropertyHint.File, "*.tscn")] public string BuriedScene { get; set; } = "";
 	/// <summary>Where the pack spawns and how often; placements with an afterwards weight keep it returning deeper down.</summary>
 	[Export] public PlacementProfile[] Placements { get; set; } = [];
+	/// <summary>
+	/// Whether the pack returns however far its threat lies below the floor (<see cref="EncounterCatalog.ReturningReach"/>):
+	/// for thieves, whose danger is what they take, not how they fight.
+	/// </summary>
+	[Export] public bool AlwaysReturns { get; set; }
 	/// <summary>How strictly the pack keeps to its members' preferred rooms.</summary>
 	[Export] public PackResidence Residence { get; set; }
 

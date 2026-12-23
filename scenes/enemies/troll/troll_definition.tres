@@ -10,6 +10,7 @@ Id = "troll"
 DisplayName = "Troll"
 Archetype = 4
 BalanceDepth = 18.0
+MaximumPerFloor = 2
 ThreatLevel = 17.93
 MaxHealth = 370.0
 MoveSpeed = 4.0

@@ -21,6 +21,7 @@ Id = "giant_spider"
 DisplayName = "Giant Spider"
 Archetype = 3
 BalanceDepth = 3.0
+MaximumPerFloor = 1
 ThreatLevel = 5.1
 SpawnProfile = ExtResource("spawn")
 MaxHealth = 95.0
